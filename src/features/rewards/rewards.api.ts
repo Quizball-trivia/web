@@ -10,11 +10,27 @@ export interface RewardReceipt {
   kind: RewardReceiptKind;
   coins: number;
   game: string | null;
-  detail: { base?: number; bonus?: number; kind?: string; step?: number; number?: number; days?: number };
+  /** `daily`: a streak receipt that is the day's own coins (not a milestone mark). `kind: "ranked_game"`: a ranked game's flat pay. */
+  detail: { base?: number; bonus?: number; kind?: string; step?: number; number?: number; days?: number; daily?: boolean; topUp?: boolean };
 }
 
 /** What one finish did for the daily streak (null: it did not count for it). */
-export interface FinishStreak { day: string; days: number; extended: boolean; milestone: number | null; freezeEarned: boolean }
+export interface FinishStreak {
+  day: string; days: number; extended: boolean; milestone: number | null; freezeEarned: boolean;
+  /** What that streak day paid (absent on a backend from before the streak paid by the day). */
+  coins?: number;
+}
+
+/**
+ * The streak's coins: what today's Longshot pays (or paid, once done), the streak length that day makes, the next
+ * length that pays more (null at the top) and the whole ladder.
+ */
+export interface StreakPay {
+  today: number;
+  todayDays: number;
+  next: { days: number; coins: number; inDays: number } | null;
+  tiers: Array<{ from: number; coins: number }>;
+}
 
 export type StreakDayState = "win" | "freeze" | "repair" | "missed" | "today" | "pending" | "future" | "before";
 
@@ -34,7 +50,11 @@ export interface StreakState {
   saved: { days: string[]; freezesLeft: number } | null;
   lost: { days: number; lostDay: string; canRepair: boolean; pending: boolean; repairCoins: number; repairUntil: string } | null;
   nextCelebration: number;
+  /** Absent on a backend from before the streak paid by the day. */
+  pay?: StreakPay;
+  /** @deprecated Milestones no longer pay coins. */
   milestones: Array<{ days: number; coins: number; paid: boolean }>;
+  /** @deprecated */
   every: { days: number; coins: number };
 }
 
@@ -57,9 +77,14 @@ export interface FinishRewards {
 
 export type NextGoal =
   | { kind: "placement"; left: number }
-  | { kind: "matchday_today"; number: number; coins: number }
-  | { kind: "calendar"; number: number; step: number; coins: number }
-  | { kind: "streak"; days: number; coins: number; inDays: number };
+  /** Today's Longshot is not done: what completing it pays and the streak length it makes. */
+  | { kind: "streak_today"; days: number; coins: number }
+  /** Today is done: the next streak length that pays more, and the days to it. */
+  | { kind: "streak_next"; days: number; coins: number; inDays: number }
+  /** At the top of the ladder: tomorrow pays the same again. */
+  | { kind: "streak_keep"; days: number; coins: number }
+  /** A backend from before the streak paid by the day (shown as nothing). */
+  | { kind: "matchday_today" | "calendar" | "streak"; coins: number };
 
 export interface RewardsState {
   enabled: true;

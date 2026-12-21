@@ -4334,7 +4334,7 @@
     "receiptStreakEvery": "{days} hari berturut-turut",
     "receiptDebut": "Lencana terbuka: Debut",
     "outcomeReplay": "Game ini sudah mendapat bayaran hari ini. Matchday-mu tetap terhitung.",
-    "outcomeGamesCap": "Jatah 6 game berbayar hari ini sudah habis. Matchday-mu tetap terhitung.",
+    "outcomeGamesCap": "Jatah 4 game berbayar hari ini sudah habis. Matchday-mu tetap terhitung.",
     "outcomeDailiesCap": "Jatah 3 tugas harian berbayar hari ini sudah habis. Matchday-mu tetap terhitung.",
     "outcomeNotEligible": "Game ini tidak dihitung: kamu harus memainkannya dengan sungguh-sungguh.",
     "goalPlacement": "{count} pertandingan penempatan lagi untuk mencapai tier pertamamu",
@@ -4382,7 +4382,13 @@
     },
     "outcomeLeft": "Pertandingan ini tidak dihitung karena kamu keluar.",
     "outcomeDraftShort": "Draft ini tidak dihitung: butuh minimal 6 ronde, dan separuh pilihanmu harus kamu buat sendiri.",
-    "outcomeTooLittle": "Pertandingan ini tidak dihitung: berakhir terlalu cepat, atau kamu terlalu sedikit bermain."
+    "outcomeTooLittle": "Pertandingan ini tidak dihitung: berakhir terlalu cepat, atau kamu terlalu sedikit bermain.",
+    "receiptStreakDay": "Rentetan Longshot: hari ke-{days}",
+    "receiptRanked": "Game peringkat",
+    "outcomeRankedLimit": "Jatah 3 game peringkat berbayar hari ini sudah habis. Game ini tetap dihitung untuk peringkatmu.",
+    "goalStreakToday": "Mainkan Longshot hari ini: hari ke-{days} rentetanmu memberi {coins} koin",
+    "goalStreakNext": "Jaga rentetanmu: hari ke-{days} memberi {coins} koin",
+    "goalStreakKeep": "Kembali besok: Longshot memberi {coins} koin lagi"
   },
   "profileCollection": {
     "shelf": {
@@ -4591,7 +4597,14 @@
       "today": "Hari ini"
     },
     "cancel": "Batal",
-    "repairConfirmBody": "Pulihkan streak untuk hari-hari yang terlewat. Selesaikan Longshot setiap hari agar streak tetap terjaga."
+    "repairConfirmBody": "Pulihkan streak untuk hari-hari yang terlewat. Selesaikan Longshot setiap hari agar streak tetap terjaga.",
+    "startedTitle": "Rentetan dimulai",
+    "payEarned": "Didapat hari ini",
+    "payDay": "Hari ke-{days} rentetanmu",
+    "payNext": "Hari ke-{days} memberi {coins} koin",
+    "payTop": "Level tertinggi: {coins} koin setiap hari",
+    "payGrows": "Makin panjang rentetanmu, makin besar bayarannya: hingga {coins} per hari",
+    "payTomorrow": "Besok"
   },
   "crates": {
     "title": "Undian Piala",

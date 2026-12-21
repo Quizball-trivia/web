@@ -4332,7 +4332,7 @@
     "receiptStreakEvery": "{days} days in a row",
     "receiptDebut": "Badge unlocked: Debut",
     "outcomeReplay": "Already paid for this game today. Your Matchday still counts.",
-    "outcomeGamesCap": "Today's 6 paid games are done. Your Matchday still counts.",
+    "outcomeGamesCap": "Today's 4 paid games are done. Your Matchday still counts.",
     "outcomeDailiesCap": "Today's 3 paid dailies are done. Your Matchday still counts.",
     "outcomeNotEligible": "This game didn't count: it has to be played properly.",
     "outcomeLeft": "This match didn’t count because you left it.",
@@ -4380,7 +4380,13 @@
       "resetIn": "New dailies in {time}",
       "nextBonus": "Next: {days} days",
       "perNewGame": "per new game"
-    }
+    },
+    "receiptStreakDay": "Longshot streak: day {days}",
+    "receiptRanked": "Ranked game",
+    "outcomeRankedLimit": "Today's 3 paid ranked games are done. This one still counts for your rank.",
+    "goalStreakToday": "Play Longshot today: day {days} of your streak pays {coins} coins",
+    "goalStreakNext": "Keep your streak: day {days} pays {coins} coins",
+    "goalStreakKeep": "Come back tomorrow: Longshot pays {coins} coins again"
   },
   "profileCollection": {
     "shelf": {
@@ -4589,7 +4595,14 @@
       "today": "Today"
     },
     "cancel": "Cancel",
-    "repairConfirmBody": "Restore your streak across the missed days. Finish Longshot each day to keep your streak."
+    "repairConfirmBody": "Restore your streak across the missed days. Finish Longshot each day to keep your streak.",
+    "startedTitle": "Streak started",
+    "payEarned": "Earned today",
+    "payDay": "Day {days} of your streak",
+    "payNext": "Day {days} pays {coins} coins",
+    "payTop": "Top level: {coins} coins every day",
+    "payGrows": "Pays more every day you keep your streak, up to {coins}",
+    "payTomorrow": "Tomorrow"
   },
   "crates": {
     "title": "Cup Draw",

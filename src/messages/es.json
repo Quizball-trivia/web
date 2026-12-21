@@ -4332,7 +4332,7 @@
     "receiptStreakEvery": "{days} días seguidos",
     "receiptDebut": "Insignia desbloqueada: Debut",
     "outcomeReplay": "Este juego ya se pagó hoy. Tu jornada sigue contando.",
-    "outcomeGamesCap": "Ya terminaron las 6 partidas pagadas de hoy. Tu jornada sigue contando.",
+    "outcomeGamesCap": "Ya terminaron las 4 partidas pagadas de hoy. Tu jornada sigue contando.",
     "outcomeDailiesCap": "Ya terminaron los 3 retos diarios pagados de hoy. Tu jornada sigue contando.",
     "outcomeNotEligible": "Esta partida no contó: hay que jugarla bien.",
     "outcomeLeft": "Esta partida no contó porque la abandonaste.",
@@ -4380,7 +4380,13 @@
       "resetIn": "Nuevos retos en {time}",
       "nextBonus": "Próximo: {days} días",
       "perNewGame": "por juego nuevo"
-    }
+    },
+    "receiptStreakDay": "Racha de Longshot: día {days}",
+    "receiptRanked": "Partida clasificatoria",
+    "outcomeRankedLimit": "Ya terminaron las 3 clasificatorias pagadas de hoy. Esta sigue contando para tu rango.",
+    "goalStreakToday": "Juega el Longshot de hoy: el día {days} de tu racha paga {coins} monedas",
+    "goalStreakNext": "Mantén tu racha: el día {days} paga {coins} monedas",
+    "goalStreakKeep": "Vuelve mañana: Longshot paga {coins} monedas otra vez"
   },
   "profileCollection": {
     "shelf": {
@@ -4589,7 +4595,14 @@
       "today": "Hoy"
     },
     "cancel": "Cancelar",
-    "repairConfirmBody": "Recupera tu racha cubriendo los días perdidos. Completa Longshot cada día para mantener tu racha."
+    "repairConfirmBody": "Recupera tu racha cubriendo los días perdidos. Completa Longshot cada día para mantener tu racha.",
+    "startedTitle": "Racha iniciada",
+    "payEarned": "Ganado hoy",
+    "payDay": "Día {days} de tu racha",
+    "payNext": "El día {days} paga {coins} monedas",
+    "payTop": "Nivel máximo: {coins} monedas cada día",
+    "payGrows": "Paga más cada día que mantienes tu racha, hasta {coins}",
+    "payTomorrow": "Mañana"
   },
   "crates": {
     "title": "Sorteo de la Copa",

@@ -7,6 +7,9 @@ export function momentForFinish(state: RewardsState): StreakMomentData | null {
   if (!streak?.extended || !isStreakState(state.streak)) return null;
   const receipts = state.finish?.receipts ?? [];
   const paid = receipts.filter((r) => r.kind === "streak" || r.kind === "streak_30");
+  // The day's own coins (a backend from before the streak paid by the day sends neither).
+  const dayCoins = streak.coins ?? receipts.filter((r) => r.kind === "streak" && r.detail.daily).reduce((n, r) => n + r.coins, 0);
+  const pay = state.streak.pay && dayCoins > 0 ? { ...state.streak.pay, coins: dayCoins } : null;
   return {
     kind: streak.milestone ? "milestone" : "extended",
     days: streak.days,
@@ -18,6 +21,7 @@ export function momentForFinish(state: RewardsState): StreakMomentData | null {
     reward: streak.milestone
       ? { coins: paid.reduce((n, r) => n + r.coins, 0), freeze: streak.freezeEarned }
       : null,
+    pay,
   };
 }
 
