@@ -133,6 +133,7 @@
 @source "../components/layout/SidebarWinter.tsx";
 @source "../components/layout/WordAppShell.tsx";
 @source "../components/layout/WordAppShellEntry.tsx";
+@source "../components/layout/app-shell/AccountMenuContent.tsx";
 @source "../components/layout/app-shell/AppShellBanners.tsx";
 @source "../components/layout/app-shell/AppShellCurrencyPills.tsx";
 @source "../components/layout/app-shell/AppShellLobbyDebugBadge.tsx";
@@ -150,6 +151,7 @@
 @source "../components/shared/BoardTrophy.tsx";
 @source "../components/shared/ConnectionQualitySignal.tsx";
 @source "../components/shared/ContactModal.tsx";
+@source "../components/shared/CrestDisc.tsx";
 @source "../components/shared/EventAwardCeremony.tsx";
 @source "../components/shared/LoadingScreen.tsx";
 @source "../components/shared/ModalCloseButton.tsx";
@@ -459,10 +461,12 @@
 @source "../features/profile/season3/collection/playOne.tsx";
 @source "../features/profile/season3/collection/playTime.ts";
 @source "../features/profile/season3/collection/progress.ts";
+@source "../features/profile/season3/ownBestRankKey.ts";
 @source "../features/profile/season3/rankRows.ts";
 @source "../features/profile/season3/seasonGames.ts";
 @source "../features/profile/season3/sections.tsx";
 @source "../features/profile/season3/useNicknameQuota.ts";
+@source "../features/profile/season3/useOwnBestRank.ts";
 @source "../features/rewards/finishEvents.ts";
 @source "../features/rewards/rewards.api.ts";
 @source "../features/rewards/useRewards.ts";
@@ -645,6 +649,7 @@
 @source "../lib/auth/tokenStorage.ts";
 @source "../lib/auth/useGeorgianPhoneAuthAvailability.ts";
 @source "../lib/auth/useIsGuest.ts";
+@source "../lib/auth/useLogOut.ts";
 @source "../lib/auth/validation.ts";
 @source "../lib/avatars.ts";
 @source "../lib/avatars/assetUrl.ts";
