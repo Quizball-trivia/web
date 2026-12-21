@@ -45,6 +45,7 @@ export function useCanvasFrameBudget(): { readonly current: boolean } {
   const slow = useRef(false);
   const frameloop = useThree((state) => state.frameloop);
   const watch = useRef({ avg: 1000 / 60, over: 0 });
+  const crawl = useRef(crawlWatch());
   useEffect(() => {
     slow.current = isSlow3D();
     return subscribe(() => {
@@ -53,8 +54,8 @@ export function useCanvasFrameBudget(): { readonly current: boolean } {
   }, []);
   useEffect(() => {
     watch.current = { avg: 1000 / 60, over: 0 };
+    crawl.current = crawlWatch();
   }, [frameloop]);
-  const crawl = useRef(crawlWatch());
   useFrame((_, delta) => {
     if (frameloop !== 'always') return;
     const ms = delta * 1000;

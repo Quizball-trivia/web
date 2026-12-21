@@ -40,6 +40,7 @@ import { goalsOf, noteGoal } from './zoneMatch.replay';
 import { Volume2, VolumeX } from 'lucide-react';
 import { MatchHudIconButton } from '@/features/possession/components/MatchHudPrimitives';
 import { isMuted, playBgm, stopBgm, toggleMute } from '@/lib/sounds/gameSounds';
+import { instantResult, type AnswerCheck } from './zoneMatch.instant';
 import { useWebGL } from './zoneMatch3d.webgl';
 import { ZoneMatchReadyGate, ZoneMatchStadium, zoneStadiumShows } from './ZoneMatchReadyGate';
 import { canAnswer } from './zoneMatch.answer';
@@ -66,6 +67,8 @@ export interface ZoneMatchServerView {
   idleForfeitAt?: number | null;
   /** The players drafted their categories (engine version 4). */
   chosenCategories?: boolean;
+  /** Holds a tap on the open question against the right option (absent on older servers): right or wrong at once. */
+  answerCheck?: AnswerCheck;
   /** Version 5: both seats' celebration, tifo (theirs from the coin toss on). */
   loadouts?: ZoneSeatLoadouts;
 }
@@ -253,7 +256,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
       m = { ...m, deck: { player: [], opponent: [] }, played: { player: [], opponent: [] }, used: { player: [], opponent: [] }, cardEvents: [] };
     }
     if (m.mcq && answerPending && pendingAnswer && !m.mcq.hidden.player.includes(pendingAnswer.index)) {
-      m = { ...m, mcq: { ...m.mcq, answers: { ...m.mcq.answers, player: pendingAnswer.index } } };
+      m = { ...m, mcq: { ...m.mcq, answers: { ...m.mcq.answers, player: pendingAnswer.index }, mine: instantResult(view.answerCheck, m.mcq.key, pendingAnswer.index) } };
     }
     if (m.numeric && !m.numeric.result && m.numeric.guesses.player.value === null && pendingGuess?.key === m.numeric.key
       && open(pendingGuess)) {
@@ -290,7 +293,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     return m;
     // `tick.half` re-derives it on the half second while a tap's window can still close.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view.match, pendingAnswer, pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, answerPending, clock, tick.half, tick.bans]);
+  }, [view.match, view.answerCheck, pendingAnswer, pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, answerPending, clock, tick.half, tick.bans]);
   const timeLeft = tick.timeLeft;
   const send = room.send;
   // The leave question belongs to the stage it was asked in, and goes once penalties are won: a yes to it then would

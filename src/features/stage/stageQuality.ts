@@ -19,13 +19,14 @@ const SLOW_FOR_MS = 1000;
 export function StageWatchdog({ onSlow }: { onSlow: () => void }) {
   const frameloop = useThree((s) => s.frameloop);
   const w = useRef({ avg: 1000 / 60, over: 0, fired: false, warm: 0 });
+  const crawl = useRef(crawlWatch());
   useEffect(() => {
     const cur = w.current;
     cur.avg = 1000 / 60;
     cur.over = 0;
     cur.warm = 0;
+    crawl.current = crawlWatch();
   }, [frameloop]);
-  const crawl = useRef(crawlWatch());
   useFrame((_, delta) => {
     if (frameloop === 'always' && crawl.current(delta * 1000)) giveUp3D();
     const cur = w.current;

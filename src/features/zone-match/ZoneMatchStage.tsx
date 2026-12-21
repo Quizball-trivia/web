@@ -164,7 +164,8 @@ export function ZoneMatchStage({
 
 
   // Stable between clock ticks, so the pitch never restarts the shot mid-flight.
-  const shotAttacker = shotFrom?.attacker ?? null;
+  // Whoever scored took the shot: a stolen goal is the defender's.
+  const shotAttacker = goal ? goal.scorer : shotFrom?.attacker ?? null;
   const shotResult = goal ? 'goal' : glovesSave ? 'saved' : null;
   const shotMode: ShotMode | undefined = useMemo(
     () => (shotAttacker && shotResult
@@ -221,7 +222,7 @@ export function ZoneMatchStage({
         centerPossessionTrack: true,
         zoneTrack: { column: pitchColumn(shownPossession), attacker: shownPossession.attacker },
         simpleShotAnimation: true,
-        opponentThinking: mcqOpen && state.mcq?.answers.opponent === null,
+        opponentThinking: mcqOpen && state.mcq?.answers.opponent === null && !opponentAnswered,
       },
       // No pitch for now, so no pitch-side celebration: the result card shows the goal.
       showPitch: false,
@@ -233,7 +234,7 @@ export function ZoneMatchStage({
     }),
     [
       state, shownPossession, player, opponent, clockRunning,
-      onQuit, shotMode, shotFrom, attackerIsMe, mirrored, mcqOpen, muted, c,
+      onQuit, shotMode, shotFrom, attackerIsMe, mirrored, mcqOpen, opponentAnswered, muted, c,
     ],
   );
 

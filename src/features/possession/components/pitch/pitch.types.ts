@@ -24,7 +24,8 @@ export interface GoalCoordinates {
 
 export interface PenaltyMode {
   isPlayerShooter: boolean;
-  result: 'pending' | 'goal' | 'saved' | null;
+  /** `miss`: the ball goes wide of the goal, untouched. */
+  result: 'pending' | 'goal' | 'saved' | 'miss' | null;
   phase: 'setup' | 'playing' | 'result';
 }
 

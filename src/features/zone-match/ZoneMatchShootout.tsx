@@ -12,7 +12,9 @@ import { AnimatePresence, motion } from 'motion/react';
 import { PenaltyHUD } from '@/features/possession/components/PenaltyHUD';
 import { PenaltyMatchEndOverlay } from '@/features/possession/components/PenaltyMatchEndOverlay';
 import { cn } from '@/lib/utils';
-import { ZoneMatchFlatPitch } from './ZoneMatchFlatPitch';
+import { useDesktop } from './ZoneMatchCards';
+import { FLAT_PITCH_SHARE, ZoneMatchFlatPitch } from './ZoneMatchFlatPitch';
+import { useWebGL } from './zoneMatch3d.webgl';
 import { ZoneMatch3D } from './ZoneMatch3D';
 import { hudSeatAvatars } from './ZoneMatchSeatBadge';
 import { McqPanel, type ZoneMatchSeat } from './ZoneMatchStage';
@@ -30,6 +32,9 @@ const TIMES_AT = 600;
 /** The scene's side that attacks the shootout's goal: whoever shoots stands there. */
 const slotFor = (goal: 'left' | 'right'): DuelSide => (goal === 'right' ? 'player' : 'opponent');
 const swapSide = (side: DuelSide) => otherZoneSide(side);
+
+/** What the open question takes of a phone's screen: the 2D pitch stays above it. */
+const FLAT_QUESTION_PX = 400;
 
 /** The match state as the 3D scene must see it: the shooter in the slot that attacks the shootout's goal. */
 function sceneState(state: MatchState, swap: boolean): MatchState {
@@ -97,8 +102,10 @@ export function ZoneMatchShootout({
   const showQuestion = (so.step === 'mcq' || so.step === 'battle') && mcq;
   const insets = useMemo(() => ({ top: 96, bottom: showQuestion ? 300 : 0, left: 0, right: 0 }), [showQuestion]);
   const youShoot = shooter === 'player';
-  // Devices without 3D take the kicks on the ranked quiz's 2D pitch.
-  const kickResult = lastKick ? (lastKick.result === 'goal' ? 'goal' : 'saved') : 'pending';
+  // Devices without 3D take the kicks on the ranked quiz's 2D pitch (beside the question on a desktop, above it on a phone).
+  const flat = useWebGL() === false;
+  const desktop = useDesktop();
+  const kickResult = lastKick ? (lastKick.result === 'missed' ? 'miss' : lastKick.result) : 'pending';
   const flatPitch = useMemo(() => ({
     playerPosition: 50,
     playerAvatarUrl: '',
@@ -121,7 +128,7 @@ export function ZoneMatchShootout({
           insets={insets}
           moment={null}
           swapSides={swap}
-          fallback={<ZoneMatchFlatPitch pitch={flatPitch} top={insets.top} bottom={insets.bottom} />}
+          fallback={<ZoneMatchFlatPitch pitch={flatPitch} top={insets.top} bottom={showQuestion ? FLAT_QUESTION_PX : 0} beside={desktop} />}
         />
       </div>
 
@@ -166,7 +173,7 @@ export function ZoneMatchShootout({
 
       {/* The question, then its answers revealed while the points fly. */}
       {showQuestion && (
-        <div className="absolute inset-x-0 bottom-0 z-20 mx-auto w-full max-w-xl px-3 pb-4">
+        <div className="absolute inset-x-0 bottom-0 z-20 mx-auto w-full max-w-xl px-3 pb-4" style={flat && desktop ? { left: FLAT_PITCH_SHARE } : undefined}>
           <ZoneNow now={now}>
             {(t) => <McqPanel state={state} mcq={mcq} now={t} revealed={so.step !== 'mcq'} timeLeft={secondsLeft(t)} onAnswer={onAnswer} opponentName={opponent.name} opponentAnswered={opponentAnswered} />}
           </ZoneNow>

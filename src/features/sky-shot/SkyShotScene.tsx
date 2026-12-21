@@ -1041,6 +1041,8 @@ function Stage({ onFigure, rest, kick, cover, celebrateFrom, intro, ball: ballSt
  * answer box and the result card stay usable while the server's kick clock runs. The play screen shows the result on
  * its own timer when the scene never reports the ball's height.
  */
+/** Without the 3D scene: the beat between a kick and its result. */
+const FLAT_KICK_MS = 700;
 const PlainSky = () => <div className="size-full" style={{ background: "linear-gradient(to bottom, #0b1b52, #2a62c4, #4f9eea)" }} data-sky-shot-scene-failed />;
 
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -1369,6 +1371,13 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
   const overlay = useMemo(() => <><SuitArt customization={look} flag={flag} style={{ ...GEAR_FADE, opacity: 0 }} />{OVERLAY}</>, [look, flag]);
   const [tier] = useState(initialTier);
   const in3D = useSupports3D() !== false;
+  // No ball to watch: the kick counts as landed after a short beat, and the figure the scene posed is put away.
+  const kickKey = kick?.key ?? null;
+  useEffect(() => {
+    if (in3D || kickKey === null) return;
+    const timer = window.setTimeout(() => onApex?.(kickKey), FLAT_KICK_MS);
+    return () => window.clearTimeout(timer);
+  }, [in3D, kickKey, onApex]);
   const spec = TIER_SPEC[tier === "2d" ? "low" : tier];
   // The fans stop once the climb leaves them too small to see move (an old phone: as soon as the ball is up).
   const stadium = useMemo<StadiumStage>(() => ({ theme, detail: detailForTier(tier), exterior: tier === "high", holdAbove: spec.crowd ? 40 : 12 }), [theme, tier, spec.crowd]);
@@ -1393,7 +1402,7 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
       </SceneBoundary>}
       {/* The player's own avatar, as the app draws it everywhere (their skin, hair, shirt and everything they wear),
           beside the ball: placed, posed and dressed every frame by the scene. */}
-      <div ref={keepRoot} className="pointer-events-none absolute left-0 top-0 origin-top-left opacity-0 will-change-transform" style={{ width: FIGURE_W_PX }} data-sky-shot-avatar>
+      <div ref={keepRoot} hidden={!in3D} className="pointer-events-none absolute left-0 top-0 origin-top-left opacity-0 will-change-transform" style={{ width: FIGURE_W_PX }} data-sky-shot-avatar>
         <BoostersArt />
         <SaucerArt />
         <RocketArt />

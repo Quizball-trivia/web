@@ -42,5 +42,7 @@ describe("which devices get 3D", () => {
     expect(run(Array(600).fill(45))).toBe(false);
     expect(run(Array.from({ length: 400 }, (_, i) => (i % 5 ? 150 : 40)))).toBe(false);
     expect(run([16, 1_900, 16, 16, 60_000, 16])).toBe(false);
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    expect(run(Array(20).fill(1_000))).toBe(false);
   });
 });
