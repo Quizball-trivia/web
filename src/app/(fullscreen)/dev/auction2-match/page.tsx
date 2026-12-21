@@ -102,6 +102,7 @@ export default function DevAuction2MatchPage() {
   const [penalties, setPenalties] = useState(false);
   const [managerLot, setManagerLot] = useState(false);
   const [screen, setScreen] = useState<'search' | 'entrance' | 'formation' | 'bidding' | 'tactics' | 'league'>('formation');
+  const [openedAt, setOpenedAt] = useState(() => Date.now());
   // `?screen=bidding` opens straight on that screen.
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get('screen');
@@ -148,7 +149,6 @@ export default function DevAuction2MatchPage() {
   };
   const [selfIndex, setSelfIndex] = useState(0);
   // The setup screens run on a clock; restart it every time one is opened, and keep the frozen lot's clock alive.
-  const [openedAt, setOpenedAt] = useState(() => Date.now());
   // In the preview any bid wins the lot, so the signing can be watched: sold, into the squad, then the next lot.
   const [sold, setSold] = useState(false);
   const [lotNumber, setLotNumber] = useState(0);
