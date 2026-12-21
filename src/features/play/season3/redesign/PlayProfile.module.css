@@ -409,7 +409,7 @@
     font-size: 13px;
   }
 }
-@container (max-width: 320px) {
+@container (max-width: 325px) {
   .ranks .gameIcon {
     display: none;
   }
