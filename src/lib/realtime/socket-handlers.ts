@@ -910,6 +910,8 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
   socket.on('grid:loading_state', (data) => applyGridState('grid:loading_state', data));
   socket.on('grid:countdown', (data) => applyGridState('grid:countdown', data));
   socket.on('grid:state', (data) => applyGridState('grid:state', data));
+  socket.on('grid:checking', (data) => useFootballGridStore.getState().setChecking(data));
+  socket.on('grid:checking_ended', (data) => useFootballGridStore.getState().endChecking(data));
   socket.on('grid:paused', (data) => applyGridState('grid:paused', data));
   socket.on('grid:resumed', (data) => applyGridState('grid:resumed', data));
   socket.on('grid:turn_resolved', (data: FootballGridTurnResolvedPayload) => {
