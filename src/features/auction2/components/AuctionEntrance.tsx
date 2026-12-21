@@ -6,6 +6,8 @@ import { CountryFlag } from '@/components/CountryFlag';
 import { useHideRank } from '@/contexts/HideRankContext';
 import { useLocale } from '@/contexts/LocaleContext';
 import { onlineCopy } from '@/features/online-kit/copy';
+import { StakesByPlace } from '@/features/online-kit/RankStakes';
+import type { RankStakesPayload } from '@/lib/realtime/socket.types';
 import { formatMoney } from '@/features/auction/data';
 import { randomBotAvatar } from '@/features/auction/data/botAvatars';
 import { TIERS } from '@/features/flair/catalog';
@@ -36,8 +38,8 @@ export function entranceTime(remaining: number, index: number) {
   return (ENTRANCE_MS - remaining - index * 1800) / 1000;
 }
 
-function Manager({ seat, index, mine, ranked, endsAt, fallback }: {
-  seat: Auction2Seat; index: number; mine: boolean; ranked: boolean; endsAt: number;
+function Manager({ seat, index, mine, rank, endsAt, fallback }: {
+  seat: Auction2Seat; index: number; mine: boolean; rank: SeatRank | null; endsAt: number;
   fallback?: AvatarCustomization | null;
 }) {
   const { t, locale } = useLocale();
@@ -49,8 +51,9 @@ function Manager({ seat, index, mine, ranked, endsAt, fallback }: {
   const paddle = useRef<SVGGElement | null>(null);
   const numeral = useRef<SVGGElement | null>(null);
   const color = TEAM_COLORS[index];
-  const club = getClub(seat.favoriteClub);
-  const tier = ranked && TIERS.find(value => value === seat.tier);
+  const club = getClub(seat.favoriteClub ?? seat.card?.clubId);
+  const country = seat.country ?? seat.card?.country ?? null;
+  const tier = rank && TIERS.find(value => value === rank.tier);
   const flipped = index >= 2;
   const look = useMemo(() => (seat.avatarCustomization as AvatarCustomization | null) ?? (mine ? fallback : null)
     ?? randomBotAvatar(seat.seatId), [seat.avatarCustomization, seat.seatId, mine, fallback]);
@@ -110,13 +113,15 @@ function Manager({ seat, index, mine, ranked, endsAt, fallback }: {
       <div ref={card} className={styles.card}>
         {mine && <small>{t('common.you')}</small>}
         <strong>{seat.displayName}</strong>
-        {(seat.country || club) && <div className={styles.club}>
-          {seat.country && <CountryFlag code={seat.country} style={{ width: '1.65em', height: '1.15em' }} />}
+        {(country || club) && <div className={styles.club}>
+          {country && <CountryFlag code={country} style={{ width: '1.65em', height: '1.15em' }} />}
           {club && <><img src={club.logo} alt="" /><span>{club.label}</span></>}
         </div>}
-        {ranked && (tier || seat.rp != null) && <div className={styles.rank}>
+        {rank && (tier || rank.elo != null || rank.placement) && <div className={styles.rank}>
           {tier && <img src={`/dev-emblems/patch/${EMBLEM[tier]}.webp`} alt="" />}
-          <div>{tier && t(`tiers.${tier}`)}{seat.rp != null && <b>{seat.rp.toLocaleString(locale)} {onlineCopy(locale).result.rp}</b>}</div>
+          <div>{tier && t(`tiers.${tier}`)}{rank.elo != null
+            ? <b>{rank.elo.toLocaleString(locale)} {onlineCopy(locale).result.rp}</b>
+            : rank.placement && <b>{onlineCopy(locale).result.placement(Math.min(rank.placement.played + 1, rank.placement.needed), rank.placement.needed)}</b>}</div>
         </div>}
         <div className={styles.budget}>{t('auctionGame.budgetLabel')} <b>{formatMoney(seat.budget)}</b></div>
       </div>
@@ -132,11 +137,24 @@ function Manager({ seat, index, mine, ranked, endsAt, fallback }: {
   );
 }
 
-export function AuctionEntrance({ seats, self, ranked, endsAt, fallback }: {
-  seats: Auction2Seat[]; self: string | null; ranked: boolean; endsAt: number | null; fallback?: AvatarCustomization | null;
+type SeatRank = { elo?: number; tier?: string; placement?: { played: number; needed: number } };
+
+/**
+ * A seat's Season 3 rank at this table, as the table was admitted (the stakes answer). Null: not rated, so a seat's old
+ * ladder points are never shown as Elo. Rivals come in seat order; a seat without a shown id is matched by its place.
+ */
+export function seatRank(seats: readonly Auction2Seat[], seat: Auction2Seat, self: string | null, stakes: RankStakesPayload | null): SeatRank | null {
+  if (stakes?.state !== 'rated') return null;
+  if (seat.seatId === self) return stakes;
+  const at = seats.filter((s) => s.seatId !== self).findIndex((s) => s.seatId === seat.seatId);
+  return (seat.userId ? stakes.rivals.find((r) => r.userId === seat.userId) : undefined) ?? stakes.rivals[at] ?? {};
+}
+
+export function AuctionEntrance({ seats, self, stakes, endsAt, fallback }: {
+  seats: Auction2Seat[]; self: string | null; stakes: RankStakesPayload | null; endsAt: number | null; fallback?: AvatarCustomization | null;
 }) {
-  const { t } = useLocale();
-  const showRank = !useHideRank() && ranked;
+  const { t, locale } = useLocale();
+  const showRank = !useHideRank() && stakes?.state === 'rated';
   const clock = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const tick = () => {
@@ -152,9 +170,12 @@ export function AuctionEntrance({ seats, self, ranked, endsAt, fallback }: {
       <header>{t('friend.auction')} {showRank && <b>{t('showdown.ranked')}</b>}</header>
       <div className={styles.seats}>
         {seats.map((seat, index) => <Manager key={seat.seatId} seat={seat} index={index} mine={seat.seatId === self}
-          fallback={fallback} ranked={showRank} endsAt={endsAt ?? 0} />)}
+          fallback={fallback} rank={showRank ? seatRank(seats, seat, self, stakes) : null} endsAt={endsAt ?? 0} />)}
       </div>
-      <footer>{t('auctionGame.formation')} <b ref={clock} /></footer>
+      <div className={styles.foot}>
+        {showRank && <StakesByPlace stakes={stakes} locale={locale} />}
+        <footer>{t('auctionGame.formation')} <b ref={clock} /></footer>
+      </div>
     </div>
   );
 }

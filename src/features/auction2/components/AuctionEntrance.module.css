@@ -31,6 +31,7 @@
 .room header b { color: #ffda31; font-size: .72em; }
 .room footer { border-radius: 3em; font-size: min(1.7cqw,3cqh); padding-right: .35em; }
 .room footer b { border-radius: 50%; background: #ffda31; color: #171311; width: 1.75em; line-height: 1.75; font-size: 1.3em; text-align: center; }
+.foot { display: flex; align-items: center; justify-content: center; gap: 1.2cqw; text-transform: none; }
 .seats {
   width: 95%; height: 100%; display: grid; gap: 1.3cqw;
   grid-template-columns: repeat(4,minmax(0,1fr)); grid-template-rows: 100%;

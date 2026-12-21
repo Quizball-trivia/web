@@ -13,6 +13,7 @@ import { Auction2TournamentScreen } from './components/Auction2TournamentScreen'
 import type { Auction2FormationName, Auction2State } from './types';
 import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
 import { useRankResult } from '@/features/online-kit/useRankResult';
+import { useRankStakesAnswer } from '@/features/online-kit/useRankStakes';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { useAuction2Host } from './host/useAuction2Host';
 import { useAuction2Audio } from './useAuction2Audio';
@@ -69,6 +70,8 @@ export function Auction2Flow({
 
   const selfSeatId = match.selfSeat?.seatId ?? null;
   const rank = useRankResult(state.matchId, SEASON_3_ENABLED && !state.friendly && state.phase === 'finished', 'auction');
+  // As the table was admitted: who is rated, at what Elo, and what each finishing place is worth.
+  const stakes = useRankStakesAnswer('auction', state.matchId, !practice && !state.friendly && state.phase === 'created');
   useAuction2Audio(state, selfSeatId, match.serverOffsetMs);
   useAuction2Host(state, selfSeatId, match.serverOffsetMs, preMatchStage);
   // The server refuses a take-back only once the whole table is ready (the auction is starting): told by its reason, never by how long it took.
@@ -96,7 +99,7 @@ export function Auction2Flow({
 
   if (state.phase === 'created' && preMatchStage && preMatchStage !== 'done') {
     return <AuctionEntrance key={state.matchId} seats={state.seats} self={selfSeatId} fallback={selfCustomization}
-      ranked={!practice && !state.friendly} endsAt={countdownEndsAtMs} />;
+      stakes={stakes} endsAt={countdownEndsAtMs} />;
   }
 
   if (state.phase === 'created') {
