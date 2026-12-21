@@ -12,8 +12,6 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Generated from the API schema; linting its ~800 KB costs more than the rest of a file's rules.
-    "src/types/api.generated.ts",
   ]),
 ]);
 
