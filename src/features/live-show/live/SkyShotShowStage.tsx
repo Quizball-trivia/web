@@ -288,7 +288,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
                 <p className="text-xs font-bold text-white/55">{prompt}</p>
                 {canAnswer && current && (
                   <>
-                    <p className="mt-1 text-xl font-black leading-tight" style={poppins}>{current.name ?? sent?.text ?? (tier !== null ? 'შენი პასუხი ჩაითვალა' : g.missLine)}</p>
+                    <p className="mt-1 text-xl font-black leading-tight" style={poppins}>{current.name ?? (tier !== null ? 'შენი პასუხი ჩაითვალა' : sent?.text ?? g.missLine)}</p>
                     {tier !== null ? <p className="mt-1 text-sm text-white/70">{g.tierLines[tier]}</p> : <p className="mt-1 text-sm text-white/70">{g.missLine}</p>}
                   </>
                 )}

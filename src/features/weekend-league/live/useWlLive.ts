@@ -389,6 +389,21 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
         currentAttemptRef.current = null;
         clearPendingQuestion();
         apply({ kind: 'waiting' });
+      } else {
+        // Still on screen but already closed (its reveal is on the way), or its reveal is up without your verdict: the
+        // snapshot's score holds the answer's points, so a late ack must not add them again.
+        const cur = screenRef.current;
+        const last = snapshot.your_last_answer;
+        const shown = cur.kind === 'question' ? cur.attempt.attempt_id : cur.kind === 'reveal' ? cur.reveal.attempt_id : null;
+        if (last && last.attempt_id === shown) {
+          scoredRef.current.set(last.attempt_id, last.points);
+          if ((cur.kind === 'question' || cur.kind === 'reveal') && cur.answer == null) {
+            const recovered: WlAnswerAck = { accepted: true, ...last };
+            answeredRef.current = recovered;
+            inFlightRef.current = null;
+            apply({ ...cur, answer: recovered });
+          }
+        }
       }
     };
 

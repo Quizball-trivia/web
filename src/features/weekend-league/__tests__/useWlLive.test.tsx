@@ -486,6 +486,31 @@ describe('useWlLive', () => {
       expect(result.current.screen.kind === 'question' && result.current.screen.answer?.accepted).toBe(true);
     });
 
+    it('points a snapshot already holds are not added again by the late reply', () => {
+      const { result } = renderHook(() => useWlLive(TID, 'player'));
+      const live = sky({ deadlineAt: Date.now() - 500 });
+      act(() => fakeSocket.fire('wl:dispatch', live));
+      act(() => result.current.submitAnswer('someone'));
+      fakeSocket.subscribeAck = { ok: true, seq: 1, snapshot: snapshot({ score: 60, your_last_answer: { attempt_id: live.attempt_id, correct: true, points: 60, elapsedMs: 900 } }) };
+      act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+      act(() => fakeSocket.answerSends[0]!.cb(null, { accepted: true, correct: true, points: 60, elapsedMs: 900 }));
+      expect(result.current.score).toBe(60);
+      expect(result.current.screen.kind === 'question' && result.current.screen.answer?.accepted).toBe(true);
+    });
+
+    it('a reconnect during the reveal brings the verdict the dropped reply had', () => {
+      const { result } = renderHook(() => useWlLive(TID, 'player'));
+      const live = sky();
+      act(() => fakeSocket.fire('wl:dispatch', live));
+      act(() => result.current.submitAnswer('someone'));
+      act(() => fakeSocket.fire('disconnect', undefined));
+      act(() => fakeSocket.fire('wl:reveal', { type: 'reveal', tournamentId: TID, seq: 2, serverNowAtEmit: Date.now(), attempt_id: live.attempt_id, evaluation: {}, board: [row(60)] }));
+      fakeSocket.subscribeAck = { ok: true, seq: 2, snapshot: snapshot({ score: 60, your_last_answer: { attempt_id: live.attempt_id, correct: true, points: 60, elapsedMs: 900 } }) };
+      act(() => fakeSocket.fire('connect', undefined));
+      expect(result.current.score).toBe(60);
+      expect(result.current.screen.kind === 'reveal' && result.current.screen.answer?.accepted).toBe(true);
+    });
+
     it('a foreground does not open the box while an answer is still being checked', () => {
       const { result } = renderHook(() => useWlLive(TID, 'player'));
       const live = sky();
