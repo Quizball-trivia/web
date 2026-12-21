@@ -46,6 +46,8 @@ function formatTimeAgo(dateIso: string | null): string {
 export function toRecentMatchSummaries(response: RecentMatchesResponse): RecentMatchSummary[] {
   return response.items.map((item) => ({
     matchId: item.matchId,
+    // An older server sends no game: its rows are Quiz Match and Auction only.
+    game: item.game ?? (item.mode === "auction" ? "auction" : "match"),
     mode: item.mode,
     competition: item.competition ?? (item.mode === "friendly" ? "friendly" : "ranked"),
     status: item.status,
@@ -61,6 +63,7 @@ export function toRecentMatchSummaries(response: RecentMatchesResponse): RecentM
     winnerDecisionMethod: item.winnerDecisionMethod,
     cancelledNoContest: item.cancelledNoContest ?? false,
     rpDelta: item.rpDelta ?? null,
+    apDelta: item.apDelta ?? null,
     placement: item.placement ?? null,
     playerCount: item.playerCount ?? 2,
     opponents: (item.opponents ?? []).map((o) => ({

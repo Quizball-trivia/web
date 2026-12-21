@@ -12,7 +12,8 @@ import { isHubPath, isPlaySurface } from '@/lib/routes/publicHub';
 const ALL_MOBILE_NAV_ITEMS = [
   { path: '/play', labelKey: 'navigation.home', icon: Home },
   { path: '/social', labelKey: 'navigation.friends', icon: Users },
-  { path: '/leaderboard', labelKey: 'navigation.leaderboard', icon: Medal },
+  // A fifth of a 390px phone: the full word broke mid-word in Spanish and Georgian.
+  { path: '/leaderboard', labelKey: 'navigation.leaderboardShort', fullLabelKey: 'navigation.leaderboard', icon: Medal },
   { path: '/events', labelKey: 'navigation.events', icon: CalendarDays },
   { path: '/store', labelKey: 'navigation.store', icon: Gem },
 ] as const;

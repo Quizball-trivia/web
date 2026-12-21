@@ -59,11 +59,15 @@ import ClubSelect from '@/features/onboarding/ClubSelect';
 
 export interface ProfileRecentMatch {
   id: string | number;
+  game: RecentMatchSummary["game"];
   mode: string;
   competition: "friendly" | "placement" | "ranked" | "auction";
   result: 'Win' | 'Loss' | 'Draw';
   time: string;
   rpDelta: number | null;
+  apDelta: number | null;
+  placement: number | null;
+  playerCount: number;
   opponent: string;
   opponentId: string | null;
   opponentIsAi: boolean;
@@ -76,11 +80,15 @@ export interface ProfileRecentMatch {
 export function toProfileRecentMatch(match: RecentMatchSummary): ProfileRecentMatch {
   return {
     id: match.matchId,
+    game: match.game,
     mode: match.mode === "ranked" ? "ranked" : "friendly",
     competition: match.competition,
     result: match.result === "win" ? "Win" : match.result === "loss" ? "Loss" : "Draw",
     time: match.timeLabel,
     rpDelta: match.rpDelta,
+    apDelta: match.apDelta,
+    placement: match.placement,
+    playerCount: match.playerCount,
     opponent: match.opponent.username,
     opponentId: match.opponent.id,
     opponentIsAi: match.opponent.isAi,

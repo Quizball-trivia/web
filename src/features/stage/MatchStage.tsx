@@ -141,6 +141,21 @@ export interface GroundUpright {
 /** The space kept under a ground board for the game's controls (px). */
 const GROUND_FOOT_PHONE = 138;
 const GROUND_FOOT_WIDE = 100;
+/** A docked foot is capped at this share of the stage (`max-h-[45%]`): past it, the panel scrolls. */
+const SET_FOOT_MAX_SHARE = 0.45;
+
+/** The space the camera keeps under a set for its docked foot: the panel as tall as it has been, never under the floor. */
+export function setFootReserve(floor: number, peak: number, stageH: number): number {
+  return Math.max(floor, Math.min(peak, Math.round(stageH * SET_FOOT_MAX_SHARE)));
+}
+
+/** The tallest a value has been since `key` last changed (the stage's size). */
+function usePeak(value: number, key: string): number {
+  const [peak, setPeak] = useState({ key, value });
+  if (peak.key !== key) setPeak({ key, value });
+  else if (value > peak.value) setPeak({ key, value });
+  return peak.key === key ? Math.max(peak.value, value) : value;
+}
 
 /** The ground board's width on the pitch (world units; the pitch is 50 × 30). */
 const GROUND_WORLD_W = 12;
@@ -306,6 +321,7 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
 
   const [root, rootRef] = useBox();
   const [head, headRef] = useBox();
+  const [foot, footRef] = useBox();
   const [board, boardRef, boardEl] = useOffsetSize();
   const [front, setFront] = useState<HTMLDivElement | null>(null);
   // The uprights' elements and their anchors in the board, matched after each render (the board re-renders with the game).
@@ -339,7 +355,10 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
   const bandH = wings ? 0 : root.w > 900 ? Math.max(bandPx, Math.round(root.h * 0.24)) : bandPx;
 
   const sideSet = onSet && set?.dock === 'side' && root.w >= 900;
-  const footH = sideSet || !onSet ? 0 : set?.dock === 'foot' ? (root.w > 640 ? GROUND_FOOT_WIDE : GROUND_FOOT_PHONE) : 0;
+  const footFloor = root.w > 640 ? GROUND_FOOT_WIDE : GROUND_FOOT_PHONE;
+  // The camera follows the foot only when it grows (a prompt or the rules open), never back down every turn.
+  const footPeak = usePeak(foot.h, `${root.w}x${root.h}`);
+  const footH = sideSet || !onSet ? 0 : set?.dock === 'foot' ? setFootReserve(footFloor, footPeak, root.h) : 0;
   const mode = onSet ? 'set' : onGround ? 'ground' : wings ? 'wings' : 'band';
   useEffect(() => onMode?.(mode, { reduced }), [mode, reduced, onMode]);
 
@@ -422,6 +441,7 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
           {onSet && <div ref={setFront} className="pointer-events-none absolute inset-0 z-[14] overflow-hidden" aria-hidden />}
           {!onSet && !wings && <Scoreboard cue={cue} className="absolute left-1/2 z-20 max-w-[60%] -translate-x-1/2 truncate" top={head.h + bandH - 34} />}
           <div
+            ref={onSet && set.dock === 'foot' ? footRef : undefined}
             className={cn(
               'absolute z-20 flex flex-col overflow-y-auto overscroll-contain',
               onSet && set.dock === 'foot' ? 'inset-x-0 bottom-0 max-h-[45%]'

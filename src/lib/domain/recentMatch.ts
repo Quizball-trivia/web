@@ -13,8 +13,12 @@ export interface RecentMatchOpponent {
   placement: number | null;
 }
 
+/** The game a match was played in, by its Play card slug (Kick Off, Tic Tac Toe, Auction). */
+export type RecentMatchGame = "match" | "mini-football-grid" | "auction";
+
 export interface RecentMatchSummary {
   matchId: string;
+  game: RecentMatchGame;
   mode: "friendly" | "ranked" | "auction";
   competition: "friendly" | "placement" | "ranked" | "auction";
   status: "completed" | "abandoned";
@@ -30,6 +34,8 @@ export interface RecentMatchSummary {
   winnerDecisionMethod: WinnerDecisionMethod | null;
   cancelledNoContest: boolean;
   rpDelta: number | null;
+  /** Auction: the Auction Points the match paid (queue only). */
+  apDelta: number | null;
   /** Auction: your finishing place (1 = won); null for 1v1 modes. */
   placement: number | null;
   /** Total players (auction = 3). For "1st of N". */

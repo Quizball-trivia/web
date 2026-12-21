@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { MatchStage, groundTarget, type StageSeat } from '../MatchStage';
+import { MatchStage, groundTarget, setFootReserve, type StageSeat } from '../MatchStage';
 import { createStageCue } from '../stageCue';
 
 const SEATS: StageSeat[] = [
@@ -54,5 +54,15 @@ describe('MatchStage', () => {
     ground.removeAttribute('data-stage-ground');
     expect(groundTarget(cell)).toBeNull();
     stage.remove();
+  });
+});
+
+describe('setFootReserve', () => {
+  it('keeps the whole docked foot clear of the set (Tic Tac Toe at 1440×900: the hint bar covered the bottom row)', () => {
+    expect(setFootReserve(100, 186, 900)).toBe(186);
+  });
+  it('never reserves less than the floor, nor more than the foot can be (it scrolls past 45%)', () => {
+    expect(setFootReserve(100, 0, 900)).toBe(100);
+    expect(setFootReserve(138, 600, 700)).toBe(315);
   });
 });

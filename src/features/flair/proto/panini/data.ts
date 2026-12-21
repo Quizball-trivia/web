@@ -60,10 +60,11 @@ function isPaniniData(v: unknown): v is PaniniData {
   return !!d && Array.isArray(d.pages) && d.pages.length > 0 && !!d.crest && !!d.demo && Array.isArray(d.compare);
 }
 
-export function usePaniniData(): { source: PaniniSource; data: PaniniData } {
-  const [state, setState] = useState<{ source: PaniniSource; data: PaniniData }>({ source: "loading", data: FALLBACK });
+/** `enabled` false: no request (the local file exists only in development; a deployed build answered it with a 404). */
+export function usePaniniData(enabled = true): { source: PaniniSource; data: PaniniData } {
+  const [state, setState] = useState<{ source: PaniniSource; data: PaniniData }>({ source: enabled ? "loading" : "fallback", data: FALLBACK });
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_NATIVE_APP === "1") return;
+    if (!enabled || process.env.NEXT_PUBLIC_NATIVE_APP === "1") return;
     let live = true;
     fetch(PANINI_URL)
       .then((r) => (r.ok ? r.json() : null))
@@ -74,7 +75,7 @@ export function usePaniniData(): { source: PaniniSource; data: PaniniData } {
     return () => {
       live = false;
     };
-  }, []);
+  }, [enabled]);
   return state;
 }
 

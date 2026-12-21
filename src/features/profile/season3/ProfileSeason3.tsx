@@ -61,6 +61,8 @@ import {
 } from "./sections";
 import { useNicknameQuota } from "./useNicknameQuota";
 import { PrivacyCard } from "./collection/PrivacyCard";
+import { usePlayStats } from "./collection/api";
+import { playRecord } from "./overviewStats";
 import { ProfileAlbumStrip, ProfileTabs } from "./collection/ProfileTabs";
 
 const Hidden = dynamic(() => import("./collection/CollectionTab").then((m) => m.Hidden));
@@ -216,8 +218,10 @@ export function ProfileSeason3({
     />
   ) : undefined;
 
-  // Not loaded yet: a dash, never a made-up zero.
-  const overall = matchStatsSummary?.overall;
+  // Not loaded yet: a dash, never a made-up zero. Every game's record (as the Stats tab counts it) when the server has
+  // the Season 3 profile; the Quiz Match table's summary otherwise.
+  const { data: playStats } = usePlayStats(player.id, true);
+  const overall = playRecord(playStats) ?? matchStatsSummary?.overall;
   const num = (n: number | undefined) => (n === undefined ? "–" : n.toLocaleString(locale));
   const stats = [
     { label: t("profileScreen.matches"), value: num(overall?.gamesPlayed) },
@@ -272,9 +276,9 @@ export function ProfileSeason3({
     />
   );
 
-  // RecentMatch only identifies ranked Kick Off results. Never attach those to another game's rank.
+  // Only ranked Kick Off results: never attach another game's results to this rank.
   const form = best?.slug === "match" && !ranksHidden && !recentMatchesLoading && !recentMatchesError
-    ? recentMatches.filter((match) => match.competition === "ranked").slice(0, 3).reverse()
+    ? recentMatches.filter((match) => match.game === "match" && match.competition === "ranked").slice(0, 3).reverse()
         .map((match): FormResult => match.result === "Win" ? "W" : match.result === "Loss" ? "L" : "D")
     : [];
   const bestChip = ranksHidden || rankedProfileLoading ? null : best ? (

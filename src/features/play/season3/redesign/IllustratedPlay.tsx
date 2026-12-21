@@ -19,6 +19,7 @@ import { useModeRank } from "./useModeRank";
 import { useAuthStore } from "@/stores/auth.store";
 import { playPopularityKey } from "@/features/play/playCatalog";
 import { usePlayOrder } from "../../PlayOrderProvider";
+import { formatUnlockIn } from "../../playCards";
 import { orderPlayList } from "../playLayout";
 import { type CardEnv, useCardPlay } from "../Season3Card";
 import type { Season3Card } from "../season3Cards";
@@ -136,8 +137,9 @@ function Sky({ card, env, preview }: CardProps) {
   const today = id && !env.isGuest && board?.day === day && board.me?.userId === id ? board.me : null;
   const score = sample ? sample.score : today?.score;
   const copy = skyShotCopy(locale);
-  const result = score == null ? null : formatAltitude(metresAt(heightOfScore(score))) + " · " + score + "/" + MAX_SCORE + " " + copy.points;
-  const reset = preview ? "9 h 14 min" : env.unlockLabel(card.slug).replace("h ", " h ").replace(/m$/, " min");
+  const result = score == null ? null : formatAltitude(metresAt(heightOfScore(score)), locale) + " · " + score + "/" + MAX_SCORE + " " + copy.points;
+  const unlock = preview ? formatUnlockIn((9 * 60 + 14) * 60_000, locale) : env.unlockLabel(card.slug);
+  const reset = locale === "en" ? unlock.replace("h ", " h ").replace(/m$/, " min") : unlock;
   return (
     <SkyBanner
       onClick={play ? (event) => {

@@ -25,6 +25,7 @@ import { useDailyChallenges } from "@/lib/queries/dailyChallenges.queries";
 import type { DailyChallengeSummary } from "@/lib/domain/dailyChallenge";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { Locale } from "@/lib/i18n/messages";
+import { formatUnit } from "@/lib/i18n/units";
 
 /** App pages a signed-out visitor may open from a card although the mode has no public page: guests play its past days there. */
 export const GUEST_APP_SLUGS = new Set(["sky-shot"]);
@@ -143,17 +144,22 @@ export function formatCountdown(ms: number): string {
   return `${pad(h)}:${pad(m)}:${pad(s)}`;
 }
 
-/** Coarse "7h 23m" label for a time left. */
-export function formatUnlockIn(ms: number): string {
+/** Coarse "7h 23m" label for a time left, with the units in the reader's language outside English. */
+export function formatUnlockIn(ms: number, locale: Locale = "en"): string {
   const totalMinutes = Math.max(0, Math.floor(ms / 60_000));
   const h = Math.floor(totalMinutes / 60);
   const m = totalMinutes % 60;
+  if (locale !== "en") {
+    const minutes = formatUnit(m, "minute", locale);
+    return h > 0 ? `${formatUnit(h, "hour", locale)} ${minutes}` : minutes;
+  }
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
 /** Coarse "7h 23m" label until a game's own reset, by its slug, refreshed every 30s (drives the
  *  per-card "unlocks in" text; minute precision is plenty). Empty until mount. */
 export function useUnlockInLabel(): (slug: string) => string {
+  const { locale } = useLocale();
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     const tick = () => setNow(new Date());
@@ -161,7 +167,7 @@ export function useUnlockInLabel(): (slug: string) => string {
     const id = window.setInterval(tick, 30_000);
     return () => window.clearInterval(id);
   }, []);
-  return useCallback((slug) => (now ? formatUnlockIn(msUntilReset(resetZoneOf(slug), now)) : ""), [now]);
+  return useCallback((slug) => (now ? formatUnlockIn(msUntilReset(resetZoneOf(slug), now), locale) : ""), [now, locale]);
 }
 
 /** Live HH:MM:SS to the daily reset; null until mount (avoids a hydration mismatch). */
