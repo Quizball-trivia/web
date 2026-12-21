@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { PaniniMoment, paniniDemoOn, setPaniniDemo } from "@/features/stickers/PaniniMoment";
-import { SEASON_3_ENABLED } from "@/lib/config";
+import { STICKERS_ENABLED } from "@/lib/config";
 
 /**
  * /dev/sticker-result (local only): switch the Panini preview on, then finish any Season 3 game and the card moment
@@ -13,7 +13,7 @@ import { SEASON_3_ENABLED } from "@/lib/config";
 export default function PaniniPreviewControls() {
   const [on, setOn] = useState(paniniDemoOn);
   const [play, setPlay] = useState(0);
-  if (!SEASON_3_ENABLED) return null;
+  if (!STICKERS_ENABLED) return null;
   const toggle = () => { setPaniniDemo(!on); setOn(!on); };
   return (
     <div className="flex min-h-dvh items-center justify-center bg-surface-page p-4 font-poppins text-white">

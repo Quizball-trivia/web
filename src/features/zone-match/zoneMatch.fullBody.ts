@@ -608,7 +608,7 @@ export function jockeyPose(now: number, phase = 0): FullBodyPose {
 /** @param load 0–1: sinking deeper before the spring of a dive. */
 export function keeperSetPose(now: number, phase = 0, load = 0): FullBodyPose {
   const s = Math.sin(now * 1.8 + phase);
-  return stance(HIP_X.L - 34, HIP_X.R + 34, 4 * s, 54 + 20 * load, 14 + 2 * s);
+  return stance(HIP_X.L - 24, HIP_X.R + 24, 3 * s, 32 + 22 * load, 8 + 2 * s);
 }
 
 /**

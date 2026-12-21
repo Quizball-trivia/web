@@ -163,7 +163,7 @@ export function SkyBanner({
   caption: string;
   reset: string;
   cta: string;
-  /** The member's streak ("7-day streak", or "Start a streak" without one); null for guests. */
+  /** Null while the streak is still unknown, so it never asks a player with a streak to start one. */
   streakLabel: string | null;
   /** What Longshot pays: today's coins before it is played, tomorrow's after (`label` says which). */
   pay: { label: string; coins: number } | null;

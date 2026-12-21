@@ -15,7 +15,7 @@ import { PackOpening } from "@/features/stickers/PackOpening";
 import { SwapDesk } from "@/features/stickers/SwapDesk";
 import { localName } from "@/features/stickers/packSticker";
 import { useStickerAlbum, type StickerAlbum, type StickerGrant } from "@/features/stickers/stickers.api";
-import { SEASON_3_ENABLED } from "@/lib/config";
+import { STICKERS_ENABLED } from "@/lib/config";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { Collapsible } from "./Collapsible";
@@ -28,7 +28,7 @@ import { Collapsible } from "./Collapsible";
  * fixture. Production builds show nothing until the album has a backend and its art a real asset path.
  */
 const nativeAlbum = process.env.NEXT_PUBLIC_NATIVE_APP === "1";
-export const PROFILE_ALBUM_ENABLED = SEASON_3_ENABLED && (nativeAlbum || process.env.NODE_ENV !== "production");
+export const PROFILE_ALBUM_ENABLED = STICKERS_ENABLED && (nativeAlbum || process.env.NODE_ENV !== "production");
 
 /** The player's regional page (§5.0) by their country; everyone else gets the World page. */
 const PAGE_BY_COUNTRY: Readonly<Record<string, string>> = {

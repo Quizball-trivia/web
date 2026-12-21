@@ -8,6 +8,7 @@
  */
 
 import { useLocale } from '@/contexts/LocaleContext';
+import { cn } from '@/lib/utils';
 import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
 import { useRankResult } from '@/features/online-kit/useRankResult';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -478,17 +479,16 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
       {body}
       {state.stage !== 'play' && speaker}
       {tossLayer && (
-        <div className={state.stage === 'lineup' ? undefined : 'fixed inset-0 z-[70] bg-surface-page'} data-zm-kickoff-cover={state.stage === 'lineup' ? undefined : true}>
-          <ScreenFrame wide>
-            <ZoneNow>{(now) => {
-              const lineup = state.stage === 'lineup';
-              const msLeft = state.advanceAt === null ? null : state.advanceAt - now;
-              return (
-                <CoinToss kickoff={state.kickoff} seats={seats} timeLeft={lineup ? (msLeft === null ? null : Math.max(0, Math.ceil(msLeft / 1000))) : 0}
-                  msLeft={lineup ? msLeft : 0} yourFace={view.you === 0 ? 'heads' : 'tails'} />
-              );
-            }}</ZoneNow>
-          </ScreenFrame>
+        // The whole screen, outside the room shell's column (owner 2026-12-21); the speaker stays above it.
+        <div className={cn('fixed inset-0 z-[70] overflow-y-auto overflow-x-hidden', state.stage !== 'lineup' && 'bg-surface-page')} data-zm-kickoff-cover={state.stage === 'lineup' ? undefined : true}>
+          <ZoneNow>{(now) => {
+            const lineup = state.stage === 'lineup';
+            const msLeft = state.advanceAt === null ? null : state.advanceAt - now;
+            return (
+              <CoinToss kickoff={state.kickoff} seats={seats} timeLeft={lineup ? (msLeft === null ? null : Math.max(0, Math.ceil(msLeft / 1000))) : 0}
+                msLeft={lineup ? msLeft : 0} yourFace={view.you === 0 ? 'heads' : 'tails'} />
+            );
+          }}</ZoneNow>
         </div>
       )}
       <IdleWarning at={view.idleForfeitAt} text={c.room.idleWarning} />
@@ -531,7 +531,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
     <FullTime
       rankResult={rank && rank.state !== 'unrated' ? (
         <div className="flex justify-center px-4" data-zm-rank-result={rank.state}>
-          <RankResultPanel className="w-full max-w-md" result={rank} locale={locale} returnTo="/ranked2" />
+          <RankResultPanel animateRank className="w-full max-w-md" result={rank} locale={locale} returnTo="/ranked2" />
         </div>
       ) : null}
       state={view.match}

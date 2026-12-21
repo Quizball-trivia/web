@@ -1,11 +1,11 @@
 "use client";
 
+import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check } from "lucide-react";
 import { aproximadoCopy } from "@/features/aproximado/aproximado.copy";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
-import { SeatFlairAvatar, SeatFlairTitle } from "@/features/flair/SeatFlair";
 import { GameFeedbackSlot } from "@/features/feedback/GameFeedback";
 import { wordSharedCopy } from "@/features/wordgames/copy";
 import { PartyPage, PartyResults, scoreSourceAttr, toPartyStandings, useScoreFlights } from "@/features/wordgames/party";
@@ -250,10 +250,12 @@ function TenableDuelResult({ view, locale, onRoom, onExit, seats, me, rival, own
   return (
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col">
-        <div className={`mt-4 rounded-3xl ${firsts.length === 1 && own?.place === 1 ? "bg-brand-green text-black" : "bg-brand-blue"} px-5 pb-5 pt-4 text-center`}>
+        <div className="mt-4 text-center">
           <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{t.brand.join(" ")}</p>
-          <p className="mt-2 text-3xl font-black" style={poppins}>{firsts.length > 1 ? c.draw : own?.place === 1 ? c.won : c.lost}</p>
-          <p className="mt-1 text-5xl font-black tabular-nums" style={poppins}>{view.seats[me].score} – {view.seats[rival].score}</p>
+          <ResultSeats seats={seats} me={me} rival={rival} youLabel={c.you}
+            heading={firsts.length > 1 ? c.draw : own?.place === 1 ? c.won : c.lost}
+            outcome={firsts.length > 1 ? "draw" : own?.place === 1 ? "win" : "loss"}
+            scores={[view.seats[me].score, view.seats[rival].score]} />
           {seats[rival]?.status === "withdrawn" && <p className="mt-2 text-sm opacity-80">{c.rivalLeft}</p>}
           {forfeitLine(rank, locale) && <p className="mt-2 text-sm opacity-80">{forfeitLine(rank, locale)}</p>}
         </div>
@@ -261,9 +263,7 @@ function TenableDuelResult({ view, locale, onRoom, onExit, seats, me, rival, own
         <div className="mt-4 grid grid-cols-2 gap-2 text-center">
           {[me, rival].map((seat) => (
             <div key={seat} className="flex min-w-0 flex-col items-center rounded-2xl border border-white/10 px-3 py-3">
-              {seats[seat] && <SeatFlairAvatar customization={seats[seat].avatar} flair={seats[seat].flair} width={40} className="mb-1.5" fallback={null} />}
               <p className="w-full truncate text-xs font-bold text-white/70">{seat === me ? c.you : seats[seat]?.name}</p>
-              <SeatFlairTitle flair={seats[seat]?.flair} className="mt-1 justify-center" />
               <p className="mt-1 text-2xl font-black tabular-nums" style={poppins}>{view.seats[seat].found}</p>
               <p className="text-[11px] font-bold uppercase tracking-wide text-white/55">{t.foundStat}</p>
             </div>

@@ -2,7 +2,10 @@ import Image from 'next/image';
 import { CARD_ASPECT } from '@/features/flair/cardShape';
 import { FlairFrame, type FrameRef } from '@/features/flair/FlairFrame';
 import { FrameWindowFigure } from '@/features/flair/FrameWindowFigure';
-import { AvatarDisplay } from '@/components/AvatarDisplay';
+import { CardRig } from '@/features/card-animations/CardFigure';
+import { POSTER, PORTRAIT_POSE } from '@/features/card-animations/moves';
+import { normalizeCountryCode } from '@/lib/geo/countryCode';
+import { AvatarDisplay, AvatarFlag } from '@/components/AvatarDisplay';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import type { AvatarCustomization } from '@/types/game';
 
@@ -21,6 +24,7 @@ const TIER_FRAME_SLUGS: Record<string, string> = {
 };
 
 interface TierFrameAvatarProps {
+  leaderboard?: boolean;
   tier: string;
   /** Localized accessible label for the tier artwork. */
   frameAlt?: string;
@@ -46,6 +50,7 @@ const SIZES = {
 };
 
 export function TierFrameAvatar({
+  leaderboard = false,
   tier,
   frameAlt,
   avatarCustomization,
@@ -62,6 +67,23 @@ export function TierFrameAvatar({
   const slug = TIER_FRAME_SLUGS[tier] ?? 'academy';
   const { frame, avatarSize } = SIZES[size];
   const frameHeight = Math.round(frame * 1.4);
+
+  if (!leaderboard) {
+    const flag = normalizeCountryCode(countryCode);
+    const flagSize = Math.round(frame * 0.24);
+    return (
+      <div className={`relative flex shrink-0 justify-center ${className ?? ''}`} style={{ width: frame, height: frameHeight }}>
+        <CardRig
+          customization={avatarCustomization ?? { base: avatarFallback }}
+          ballId={ballId ?? null}
+          frame={featured ? PORTRAIT_POSE : POSTER}
+          style={{ height: '100%' }}
+          className={mirrorAvatar ? '-scale-x-100' : undefined}
+        />
+        {flag && <AvatarFlag countryCode={flag} style={{ width: flagSize, height: flagSize, right: 0, top: '8%' }} />}
+      </div>
+    );
+  }
 
   if (SEASON_3_ENABLED || fullBody) {
     const flair = flairFrame && flairFrame.kind !== 'tier' ? flairFrame : null;

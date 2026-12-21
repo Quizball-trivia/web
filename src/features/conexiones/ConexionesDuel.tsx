@@ -2,11 +2,10 @@
 
 import { footballText } from "@/components/game/FootballText";
 
-import { motion } from "motion/react";
 import { Check, WifiOff, X } from "lucide-react";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
 import type { Flair } from "@/features/flair/api";
-import { SeatFlairAvatar, SeatFlairTitle } from "@/features/flair/SeatFlair";
+import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { GreenButton, QuietButton, SeatCard, Sheet, TimeBar, TopBar, poppins } from "@/features/wordgames/ui";
 import type { AvatarCustomization } from "@/types/game";
 import { cn } from "@/lib/utils";
@@ -155,24 +154,11 @@ export function ConexionesDuelResult({ locale, state, me, seats, onRoom, onLeave
   const title = winner === null ? c.draw : winner === me ? c.win : c.lose;
   return (
     <div className="flex flex-1 flex-col" data-cx-result>
-      <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={`mt-6 rounded-3xl ${winner === me ? "bg-brand-green text-black" : "bg-brand-blue"} px-5 pb-5 pt-5 text-center`}>
-        <p className="text-4xl font-black uppercase" style={poppins}>{title}</p>
+      <ResultSeats seats={seats} me={me} rival={rival} youLabel={c.you} heading={title}
+        outcome={winner === null ? "draw" : winner === me ? "win" : "loss"}
+        scores={[state.scores[me], state.scores[rival]]}>
         {state.result?.reason === "forfeit" && <p className="mt-1 text-sm font-bold opacity-70">{c.byForfeit}</p>}
-        <div className="mt-5 flex items-center justify-center gap-5">
-          {([me, rival] as CxSeat[]).map((seat, i) => (
-            <div key={seat} className="flex items-center gap-5">
-              {i === 1 && <span className="text-2xl font-black opacity-50">–</span>}
-              <div className="flex flex-col items-center gap-1.5">
-                <SeatFlairAvatar customization={seats[seat].avatar} flair={seats[seat].flair} width={48}
-                  fallback={<div className={cn("rounded-full p-0.5 ring-2", winner === me ? "ring-black/60" : seat === me ? "ring-brand-green" : "ring-white/40")}><DuelAvatar customization={seats[seat].avatar} size="md" /></div>} />
-                <span className="max-w-24 truncate text-xs font-bold opacity-85">{seat === me ? c.you : seats[seat].name}</span>
-                <SeatFlairTitle flair={seats[seat].flair} className="max-w-28 justify-center rounded-full bg-black/55 px-2 py-[3px]" />
-                <span className="text-4xl font-black tabular-nums" style={poppins}>{state.scores[seat]}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </motion.div>
+      </ResultSeats>
       <div className="mt-4 rounded-2xl bg-white/[0.06] p-3">
         <p className="text-xs font-black uppercase tracking-wide text-white/55" style={poppins}>{c.boards}</p>
         <div className="mt-2 grid grid-cols-[auto_repeat(5,minmax(0,1fr))] items-center gap-x-2 gap-y-1.5 text-center text-sm font-black tabular-nums" style={poppins}>

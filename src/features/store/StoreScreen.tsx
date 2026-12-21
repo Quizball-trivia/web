@@ -45,7 +45,7 @@ import { usePlayer } from "@/contexts/PlayerContext";
 import { updateMe } from "@/lib/api/endpoints";
 import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
-import { SEASON_3_ENABLED } from "@/lib/config";
+import { CUP_DRAW_ENABLED, SEASON_3_ENABLED, STICKERS_ENABLED } from "@/lib/config";
 import { CardAnimationsStoreSection } from "@/features/card-animations/CardAnimationsStore";
 import { CosmeticsSections } from "@/features/play-redesign/cosmetics/CosmeticsShop";
 import { FramesStoreSection } from "@/features/flair/store/FramesStoreSection";
@@ -55,26 +55,30 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { SearchGroup, SearchItem, SearchSlot, StoreSearchProvider } from "./search/StoreSearchProvider";
 import { SearchAwareCoins, StoreSearchHeader } from "./search/StoreSearchParts";
 import { SeasonRoadEntry } from "./season-road/SeasonRoadEntry";
+import { RealMoneyShop } from "./coins/CoinsSection";
+import { StoreBundles } from "./coins/StoreBundles";
 import { DressingRoom } from "./layouts/DressingRoom";
 import { asItemRarity, type ItemRarity } from "./rarity";
 
 const STRIPE_PURCHASES_ENABLED = false;
 
 type StoreBlockId =
-  | "new" | "seasonRoad" | "crates" | "stickers" | "coins" | "stripeCoins" | "frames" | "celebrations" | "tifos" | "balls"
+  | "new" | "seasonRoad" | "bundles" | "crates" | "stickers" | "coins" | "stripeCoins" | "frames" | "celebrations" | "tifos" | "balls"
   | "stadiums" | "card-animations" | "jerseys" | "kit" | "hair" | "headwear" | "accessories" | "glasses" | "facialHair";
 
 /**
  * The Season 3 store's blocks. Since 12-05 the store is the Dressing room (layouts/DressingRoom.tsx), whose list sets
  * the order; this array says which blocks exist (`kit` and `accessories` are shown split per slot there). Helplines are
- * sold inside Quiz Match only, never here (owner 12-01).
+ * sold inside Quiz Match only, never here (owner 12-01). Cup Draw, Shmanini packs and the Season Pass are in the list
+ * only while their own switch is on (lib/config; owner 12-21: hidden until finished), the bundles sit on top instead.
  */
-const STORE_ORDER: readonly StoreBlockId[] = [
-  "new", "seasonRoad", "crates", "stickers",
+const UNFINISHED: Partial<Record<StoreBlockId, boolean>> = { crates: CUP_DRAW_ENABLED, stickers: STICKERS_ENABLED };
+const STORE_ORDER: readonly StoreBlockId[] = ([
+  "new", "seasonRoad", "bundles", "crates", "stickers",
   "jerseys", "hair", "frames", "celebrations", "balls", "tifos", "stadiums", "card-animations",
   "glasses", "facialHair", "accessories", "headwear", "kit",
   "coins",
-];
+] as const).filter((id) => UNFINISHED[id] !== false);
 
 /** The store without Season 3 (and the local preview): unchanged. */
 const LEGACY_ORDER: readonly StoreBlockId[] = [
@@ -533,8 +537,9 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   const sections: Record<StoreBlockId, ReactNode> = {
     new: null,
     seasonRoad: searchEnabled && <SeasonRoadEntry />,
-    crates: searchEnabled && <StoreCrates />,
-    stickers: searchEnabled && <StoreStickers />,
+    bundles: searchEnabled && <StoreBundles />,
+    crates: searchEnabled && CUP_DRAW_ENABLED && <StoreCrates />,
+    stickers: searchEnabled && STICKERS_ENABLED && <StoreStickers />,
     coins: <>{searchEnabled && <SearchAwareCoins />}</>,
     stripeCoins: <>{STRIPE_PURCHASES_ENABLED && (
             <motion.section
@@ -714,6 +719,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
           style={s3Coins !== null ? ({ ["--coins" as string]: s3Coins } as CSSProperties) : undefined}>
 
           {searchEnabled ? (
+            <RealMoneyShop>
             <DressingRoom
               present={new Set([
                 ...STORE_ORDER.filter((id) => id !== "new" && id !== "kit" && id !== "accessories"
@@ -735,6 +741,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                 )}
               </>}
             />
+            </RealMoneyShop>
           ) : LEGACY_ORDER.map((id) => <Fragment key={id}>{sections[id]}</Fragment>)}
 
           <PurchaseConfirmModal

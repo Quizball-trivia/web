@@ -618,7 +618,16 @@
     "noOnline": "Κανείς online",
     "expand": "Ανάπτυξη φίλων, {count} online, ειδοποιήσεις: {alerts}",
     "more": "Περισσότεροι φίλοι ({count})",
-    "trigger": "Φίλοι, {count} online, ειδοποιήσεις: {alerts}"
+    "trigger": "Φίλοι, {count} online, ειδοποιήσεις: {alerts}",
+    "idle": "Αδρανής",
+    "lastSeen": "Τελευταία φορά {time}",
+    "hostingRoom": "Φιλοξενεί δωμάτιο",
+    "searching": "Ψάχνει αγώνα",
+    "searchingRanked": "Ψάχνει αγώνα κατάταξης",
+    "inLobby": "Σε λόμπι",
+    "playingRanked": "Παίζει κατάταξης",
+    "playingOnline": "Παίζει online",
+    "playingFriends": "Παίζει με φίλους"
   },
   "socialScreen": {
     "friends": "Φίλοι",
@@ -643,7 +652,15 @@
     "sent": "Στάλθηκε",
     "accept": "Αποδοχή",
     "decline": "Απόρριψη",
-    "pending": "Σε αναμονή"
+    "pending": "Σε αναμονή",
+    "onlineGroup": "Συνδεδεμένοι ({count})",
+    "offlineGroup": "Εκτός σύνδεσης ({count})",
+    "moreActions": "Περισσότερες επιλογές για {name}",
+    "removeConfirm": "Αφαίρεση του {name} από τους φίλους σου;",
+    "remove": "Αφαίρεση",
+    "yourFriends": "Οι φίλοι σου",
+    "otherPlayers": "Άλλοι παίκτες",
+    "message": "Μήνυμα"
   },
   "onboarding": {
     "goBack": "Πίσω",
@@ -3529,7 +3546,6 @@
       "new": "Νέα"
     },
     "dialog": {
-      "blurb": "Ζωντανό ποδοσφαιρικό κουίζ 1 εναντίον 1. Διάλεξε κατηγορίες, κέρδισε την μπάλα, σκόραρε στις ζώνες και τελείωσε στα πέναλτι.",
       "findOpponent": "Βρες αντίπαλο",
       "playFriend": "Παίξε με φίλο",
       "howToPlay": "Πώς παίζεται · Προπόνηση",

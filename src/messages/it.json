@@ -615,7 +615,15 @@
     "sent": "Inviata",
     "accept": "Accetta",
     "decline": "Rifiuta",
-    "pending": "In attesa"
+    "pending": "In attesa",
+    "onlineGroup": "Online ({count})",
+    "offlineGroup": "Offline ({count})",
+    "moreActions": "Altre opzioni per {name}",
+    "removeConfirm": "Rimuovere {name} dai tuoi amici?",
+    "remove": "Rimuovi",
+    "yourFriends": "I tuoi amici",
+    "otherPlayers": "Altri giocatori",
+    "message": "Messaggio"
   },
   "onboarding": {
     "goBack": "Torna indietro",
@@ -3487,7 +3495,6 @@
       "new": "Nuovo"
     },
     "dialog": {
-      "blurb": "Quiz di calcio dal vivo 1 contro 1. Scegli le categorie, conquista il pallone, segna nelle zone e chiudi ai rigori.",
       "findOpponent": "Trova un avversario",
       "playFriend": "Gioca con un amico",
       "howToPlay": "Come si gioca · Allenamento",
@@ -4714,7 +4721,16 @@
     "noOnline": "Nessun amico online",
     "expand": "Espandi amici, {count} online, {alerts} notifiche",
     "more": "Mostra altri {count} amici",
-    "trigger": "Amici, {count} online, {alerts} notifiche"
+    "trigger": "Amici, {count} online, {alerts} notifiche",
+    "idle": "Inattivo",
+    "lastSeen": "Ultimo accesso {time}",
+    "hostingRoom": "Ospita una stanza",
+    "searching": "Cerca una partita",
+    "searchingRanked": "Cerca una partita classificata",
+    "inLobby": "In una lobby",
+    "playingRanked": "Gioca classificata",
+    "playingOnline": "Gioca online",
+    "playingFriends": "Gioca con gli amici"
   },
   "auctionPacks": {
     "title": "Pacchetti dell’Asta",

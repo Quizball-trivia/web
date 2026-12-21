@@ -420,6 +420,7 @@ export function AvatarPicker({
   const cardPreview = (customization: AvatarCustomization, animation: Parameters<typeof RankFrameCard>[0]["animation"] = null, flairFrame: FrameRef | null = null) => (
     <div className="flex flex-col items-center gap-2">
       <RankFrameCard
+        previewFrame={tab === "frame" && !!(flairFrame || customization.frame)}
         portrait
         ballId={ballId}
         flairFrame={flairFrame}

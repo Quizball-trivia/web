@@ -618,7 +618,16 @@
     "noOnline": "Niemand online",
     "expand": "Freundesliste öffnen, {count} online, Mitteilungen: {alerts}",
     "more": "Weitere Freunde anzeigen: {count}",
-    "trigger": "Freunde, {count} online, Mitteilungen: {alerts}"
+    "trigger": "Freunde, {count} online, Mitteilungen: {alerts}",
+    "idle": "Abwesend",
+    "lastSeen": "Zuletzt online {time}",
+    "hostingRoom": "Hostet einen Raum",
+    "searching": "Sucht ein Match",
+    "searchingRanked": "Sucht ein Ranked-Match",
+    "inLobby": "In einer Lobby",
+    "playingRanked": "Spielt Ranked",
+    "playingOnline": "Spielt online",
+    "playingFriends": "Spielt mit Freunden"
   },
   "socialScreen": {
     "friends": "Freunde",
@@ -643,7 +652,15 @@
     "sent": "Gesendet",
     "accept": "Annehmen",
     "decline": "Ablehnen",
-    "pending": "Ausstehend"
+    "pending": "Ausstehend",
+    "onlineGroup": "Online ({count})",
+    "offlineGroup": "Offline ({count})",
+    "moreActions": "Weitere Optionen für {name}",
+    "removeConfirm": "{name} aus deinen Freunden entfernen?",
+    "remove": "Entfernen",
+    "yourFriends": "Deine Freunde",
+    "otherPlayers": "Andere Spieler",
+    "message": "Nachricht"
   },
   "onboarding": {
     "goBack": "Zurück",
@@ -3529,7 +3546,6 @@
       "new": "Neu"
     },
     "dialog": {
-      "blurb": "Live-Fußballquiz 1 gegen 1. Wähle deine Kategorien, erobere den Ball, triff in den Zonen und entscheide es im Elfmeterschießen.",
       "findOpponent": "Gegner finden",
       "playFriend": "Mit Freund spielen",
       "howToPlay": "So geht's · Training",

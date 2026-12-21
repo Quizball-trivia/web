@@ -618,7 +618,16 @@
     "noOnline": "Нет друзей онлайн",
     "expand": "Развернуть список друзей, онлайн: {count}, уведомлений: {alerts}",
     "more": "Показать ещё друзей: {count}",
-    "trigger": "Друзья, онлайн: {count}, уведомлений: {alerts}"
+    "trigger": "Друзья, онлайн: {count}, уведомлений: {alerts}",
+    "idle": "Не активен",
+    "lastSeen": "Был(а) в сети {time}",
+    "hostingRoom": "Создал(а) комнату",
+    "searching": "Ищет матч",
+    "searchingRanked": "Ищет рейтинговый матч",
+    "inLobby": "В лобби",
+    "playingRanked": "Играет рейтинговый",
+    "playingOnline": "Играет онлайн",
+    "playingFriends": "Играет с друзьями"
   },
   "socialScreen": {
     "friends": "Друзья",
@@ -643,7 +652,15 @@
     "sent": "Отправлено",
     "accept": "Принять",
     "decline": "Отклонить",
-    "pending": "В ожидании"
+    "pending": "В ожидании",
+    "onlineGroup": "В сети ({count})",
+    "offlineGroup": "Не в сети ({count})",
+    "moreActions": "Другие действия: {name}",
+    "removeConfirm": "Удалить {name} из друзей?",
+    "remove": "Удалить",
+    "yourFriends": "Твои друзья",
+    "otherPlayers": "Другие игроки",
+    "message": "Написать"
   },
   "onboarding": {
     "goBack": "Назад",
@@ -3529,7 +3546,6 @@
       "new": "Новые"
     },
     "dialog": {
-      "blurb": "Футбольный квиз 1 на 1 в прямом эфире. Выбери категории, отбери мяч, забей в зонах и заверши серией пенальти.",
       "findOpponent": "Найти соперника",
       "playFriend": "Сыграть с другом",
       "howToPlay": "Как играть · Тренировка",

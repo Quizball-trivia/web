@@ -2,10 +2,10 @@
 
 /**
  * The search screen (3D): the match's own stadium and avatar crowd under the evening lights, scarves twirling in the
- * stands, the camera drifting round. Your FUT card and a mystery player's card (a random
- * player in silhouette, "???") stand side by side, knocking a ball back and forth with street tricks (rallyPlays);
- * the big screen counts the search. Found: the floodlights flare up, the stand
- * spells "VS <name>", the camera swoops in, the mystery card flips into the opponent's and the VS pops between them.
+ * stands, the camera still, facing the big screen. You and a mystery player (a random player in silhouette, "???"),
+ * big and without card frames, stand side by side knocking a ball back and forth with street tricks (rallyPlays); the
+ * big screen counts the search. Found: the floodlights flare up, the camera swoops in, the mystery player turns into
+ * the opponent and the two step apart for the VS.
  */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -16,7 +16,7 @@ import { Stadium3D } from '@/features/stadium/Stadium3D';
 import { StadiumPitch } from '@/features/stadium/StadiumLab';
 import { findScene } from '@/features/stadium/crowd/scenes';
 import { cn } from '@/lib/utils';
-import { FRAME_ASPECT, FutCard, cardStatsHeight, hasCardStats, type FutSeat } from '../ZoneMatchFutCard';
+import { FRAME_ASPECT, FutCard, type FutSeat } from '../ZoneMatchFutCard';
 import { useMediaQuery } from '../ZoneMatchCards';
 import { CARD_BY_ID } from '../zoneMatch.cards';
 import { CancelButton, clockText, mysterySeat, useSearchSeconds, type SearchScreenProps } from './searchShared';
@@ -27,7 +27,7 @@ import { useCanvasDpr } from '@/features/stadium/canvasFrameBudget';
 import { fill } from '../zoneMatch.copy';
 import { useZoneCopy } from '../useZoneCopy';
 
-/** In the room's 3 s showdown the VS pops with the flip (≈0.1 s in), so both cards and the VS hold ≥ 2.5 s. */
+/** In the room's showdown (SHOWDOWN_MS) the VS pops with the flip (≈0.1 s in), so both cards and the VS hold ≥ 2.5 s. */
 const VS_AFTER_FLIP_MS = 100;
 
 /** The search state the 3D scene reads every frame: when the opponent was found (canvas clock, s). */
@@ -177,6 +177,7 @@ const LIGHT = { search: { sky: 0.95, sun: 0.95, crowd: 0.95 }, found: { sky: 1.2
 const FLARE = 0.6;
 
 function Lights({ live }: { live: React.RefObject<Live> }) {
+  const search = LIGHT.search;
   const sky = useRef<THREE.HemisphereLight>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
   useFrame(({ clock }) => {
@@ -184,29 +185,27 @@ function Lights({ live }: { live: React.RefObject<Live> }) {
     const d = found === null ? -1 : clock.elapsedTime - found;
     const up = THREE.MathUtils.smoothstep(d, 0, 0.35);
     const flare = d < 0 ? 0 : Math.sin(Math.PI * Math.min(1, d / 0.9)) ** 2 * FLARE;
-    if (sky.current) sky.current.intensity = THREE.MathUtils.lerp(LIGHT.search.sky, LIGHT.found.sky, up) * (1 + flare * 0.5);
-    if (sun.current) sun.current.intensity = THREE.MathUtils.lerp(LIGHT.search.sun, LIGHT.found.sun, up) * (1 + flare);
+    if (sky.current) sky.current.intensity = THREE.MathUtils.lerp(search.sky, LIGHT.found.sky, up) * (1 + flare * 0.5);
+    if (sun.current) sun.current.intensity = THREE.MathUtils.lerp(search.sun, LIGHT.found.sun, up) * (1 + flare);
   });
   return (
     <>
       {/* Cool night sky over warm floodlights. */}
-      <hemisphereLight ref={sky} args={['#a9bcff', '#123a1c', LIGHT.search.sky]} />
-      <directionalLight ref={sun} position={[20, 40, 25]} color="#fff0d8" intensity={LIGHT.search.sun} />
+      <hemisphereLight ref={sky} args={['#a9bcff', '#123a1c', search.sky]} />
+      <directionalLight ref={sun} position={[20, 40, 25]} color="#fff0d8" intensity={search.sun} />
     </>
   );
 }
 
-function Camera({ live, phone, startedAt }: { live: React.RefObject<Live>; phone: boolean; startedAt: number }) {
+/** The stadium stands still (owner 2026-12-21, look A): the camera faces the big screen; found, it swoops in. */
+function Camera({ live, phone }: { live: React.RefObject<Live>; phone: boolean }) {
   useFrame(({ camera, clock }) => {
     const t = clock.elapsedTime;
     const found = live.current.found;
     const swoop = found === null ? 0 : THREE.MathUtils.smootherstep(Math.min(1, (t - found) / 1.6), 0, 1);
-    // From the search's start, not the canvas's: each search opens facing the big screen, and the room's stadium (a new
-    // canvas) picks the drift up where the search left it.
-    const angle = ((Date.now() - startedAt) / 1000) * 0.08;
     // Phones (portrait) stand further back so the big screen and the stands fit across.
     const r = THREE.MathUtils.lerp(phone ? 58 : 38, phone ? 26 : 18, swoop);
-    camera.position.set(Math.sin(angle) * r, THREE.MathUtils.lerp(phone ? 16 : 13, 6, swoop), Math.cos(angle) * r);
+    camera.position.set(0, THREE.MathUtils.lerp(phone ? 16 : 13, 6, swoop), r);
     camera.lookAt(0, THREE.MathUtils.lerp(4, 1.5, swoop), 0);
   });
   return null;
@@ -256,13 +255,14 @@ export function SearchStadium3D({
   // Narrow by the screen's own width (it may sit in a narrower frame than the window), by the window until measured.
   const narrowWindow = useMediaQuery('(max-width: 640px)');
   const phone = viewport ? viewport.w <= 640 : narrowWindow;
-  const cardW = phone ? 128 : CARD_W;
-  // Near enough for the ball to carry between the two figures; the VS fits in the gap once found.
-  const gap = Math.round(cardW * (phone ? 0.36 : 0.62));
+  const view = viewport ?? { w: 0, h: 0 };
+  // The players without their cards' frames (owner 2026-12-21): big figures, the name and RP under the feet. Each
+  // figure fills only the middle of its box, so the boxes overlap a little; the ball still carries between them.
+  const cardW = bareWidth(view, phone);
+  const gap = Math.round(cardW * BARE_GAP);
   const cardH = Math.round(cardW * FRAME_ASPECT);
-  const statsH = hasCardStats(self) || (opponent && hasCardStats(opponent)) ? cardStatsHeight(cardW) : 0;
-  // Until the screen is measured the cards wait (placed at a guess, they'd fly across on the first measure).
-  const lay = cardLayout(viewport ?? { w: 0, h: 0 }, phone, versus, cardW, cardH + statsH, gap);
+  // Until the screen is measured the figures wait (placed at a guess, they'd fly across on the first measure).
+  const lay = bareLayout(view, phone, versus, cardW, cardH, gap);
   const placed = viewport !== null;
   // Who you're warming up with: a random player, in silhouette until the real one is found (your tier's card).
   const [mystery] = useState<FutSeat>(() => givenMystery ?? mysterySeat(self.rankPoints));
@@ -317,7 +317,7 @@ export function SearchStadium3D({
         <StadiumPitch />
         <Stadium3D scene={scene} text="" clock={clock} brightness={brightness} fill={crowd} exterior glow={glow} cutaway />
         <BigScreen show={opponent || reveal ? { kind: 'pair', left: self.name, right: opponent?.name ?? '???' } : { kind: 'search', label: fill(c.search.screenSearching, { clock: '' }).trim(), clock: clockText(seconds), seconds }} />
-        <Camera live={live} phone={phone} startedAt={startedAt} />
+        <Camera live={live} phone={phone} />
       </Canvas>
       )}
       {!hidden && (
@@ -358,23 +358,23 @@ export function SearchStadium3D({
           the opponent's and both fly to the VS: bigger, centred (stacked on phones, you on top). */}
       {placed && (
         <>
-          <motion.div className="pointer-events-none absolute left-0 top-0" style={{ width: cardW, height: cardH + statsH, x: '-50%', y: '-50%' }} initial={false} animate={{ left: lay.self.x, top: lay.self.y, scale: lay.scale }} transition={FLY}>
-            <FutCard seat={self} width={cardW} slots={NO_SLOTS} reaction={rally.reactions.player} shineKey={seconds % 5 === 0 ? seconds : 0} />
+          <motion.div className="pointer-events-none absolute left-0 top-0" style={{ width: cardW, height: cardH, x: '-50%', y: '-50%' }} initial={false} animate={{ left: lay.self.x, top: lay.self.y, scale: lay.scale }} transition={FLY}>
+            <FutCard seat={self} width={cardW} slots={NO_SLOTS} reaction={rally.reactions.player} bare />
           </motion.div>
-          <motion.div className="pointer-events-none absolute left-0 top-0" style={{ width: cardW, height: cardH + statsH, x: '-50%', y: '-50%', perspective: 900 }} initial={false} animate={{ left: lay.rival.x, top: lay.rival.y, scale: lay.scale }} transition={FLY}>
+          <motion.div className="pointer-events-none absolute left-0 top-0" style={{ width: cardW, height: cardH, x: '-50%', y: '-50%', perspective: 900 }} initial={false} animate={{ left: lay.rival.x, top: lay.rival.y, scale: lay.scale }} transition={FLY}>
             <motion.div initial={false} animate={{ rotateY: opponent ? 0 : 180 }} transition={{ duration: 0.6 }} style={{ transformStyle: 'preserve-3d' }} className="relative">
               <div style={{ backfaceVisibility: 'hidden' }}>
                 {opponent ? (
-                  <FutCard seat={opponent} width={cardW} mirror slots={NO_SLOTS} />
+                  <FutCard seat={opponent} width={cardW} mirror slots={NO_SLOTS} bare />
                 ) : <div style={{ width: cardW, height: cardH }} />}
               </div>
               <div className="absolute inset-0" style={{ transform: 'rotateY(180deg)', backfaceVisibility: 'hidden' }}>
-                <FutCard seat={mystery} width={cardW} slots={NO_SLOTS} reaction={rally.reactions.opponent} mirror mystery />
+                <FutCard seat={mystery} width={cardW} slots={NO_SLOTS} reaction={rally.reactions.opponent} mirror mystery bare />
               </div>
             </motion.div>
           </motion.div>
           {!opponent && (
-            <div className="pointer-events-none absolute" style={{ left: lay.self.x - cardW / 2, top: lay.self.y - (cardH + statsH) / 2, width: cardW * 2 + gap, height: cardH }}>
+            <div className="pointer-events-none absolute" style={{ left: lay.self.x - cardW / 2, top: lay.self.y - cardH / 2, width: cardW * 2 + gap, height: cardH }}>
               <RallyFlights play={rally.play} width={cardW} gap={gap} />
             </div>
           )}
@@ -422,7 +422,6 @@ export function StadiumVersus({ self, opponent }: { self: FutSeat; opponent: Fut
 
 const NOOP = () => {};
 const NO_SLOTS: null[] = [null, null, null];
-const CARD_W = 190;
 /** The cards' flight to the VS. */
 const FLY = { type: 'spring', stiffness: 90, damping: 17 } as const;
 /** Room the header takes at the top, and a margin kept at the bottom (px). */
@@ -443,42 +442,48 @@ function useBoxSize(): [{ w: number; h: number } | null, (el: HTMLDivElement | n
   return [size, ref];
 }
 
+/** Bare figures' boxes overlap by this much of a box (a figure fills its middle 66%): about a fifth of a box between them. */
+const BARE_GAP = -0.12;
+/** How tall the figure stands while searching (share of the screen's height), and where its feet are. */
+const FIGURE = { h: 0.46, feet: 0.82, phoneFeet: 0.74 };
+/** A figure is this tall and its feet this low, in box widths (FutCard's cut-out: top 0.065w, 60% of the box tall). */
+const FIG_H = 0.6 * FRAME_ASPECT;
+const FEET = 0.065 + FIG_H;
+
+/** The box width that makes the figure as tall as the look wants, both still fitting across the screen. */
+function bareWidth(view: { w: number; h: number }, phone: boolean) {
+  if (!view.w) return phone ? 160 : 300;
+  const f = FIGURE;
+  const across = (view.w - (phone ? 12 : 64)) / (2 + BARE_GAP);
+  return Math.round(Math.max(96, Math.min(view.h * f.h / FIG_H, across)));
+}
+
 /**
- * Where the two cards (their centres), the VS and the light burst go, and the cards' scale. Searching: side by side
- * near the bottom. Found: centred under the header and as big as fits (up to 1.75×) — side by side on wide screens,
- * stacked on phones (you on top, the VS between).
+ * Bare figures: side by side, feet on a line low on the screen while searching; found, a step bigger, centred under
+ * the header with the VS between them (side by side on phones too: there is no card to stack).
  */
-function cardLayout(view: { w: number; h: number }, phone: boolean, versus: boolean, w: number, h: number, gap: number) {
+function bareLayout(view: { w: number; h: number }, phone: boolean, versus: boolean, w: number, h: number, gap: number) {
+  const f = FIGURE;
   if (!versus) {
-    const y = view.h * (phone ? 0.78 : 0.88) - h / 2;
+    const feet = view.h * (phone ? f.phoneFeet : f.feet);
+    const y = feet - FEET * w + h / 2;
     const left = view.w / 2 - (2 * w + gap) / 2 + w / 2;
-    return { scale: 1, self: { x: left, y }, rival: { x: left + w + gap, y }, vs: { x: view.w / 2, y: y - h * 0.05, size: w * 0.3 }, burst: { x: view.w / 2, y, r: w } };
+    return { scale: 1, self: { x: left, y }, rival: { x: left + w + gap, y }, vs: { x: view.w / 2, y: feet - FIG_H * w * 0.55, size: w * 0.3 }, burst: { x: view.w / 2, y: feet - FIG_H * w * 0.5, r: w } };
   }
-  if (phone) {
-    const top = HEADER.phone;
-    const vsGap = 64;
-    const scale = Math.max(0, Math.min(1.5, (view.h - top - 28 - vsGap) / 2 / h, (view.w - 40) / w));
-    const ch = h * scale;
-    const mid = top + (view.h - top - 28) / 2;
-    return {
-      scale,
-      self: { x: view.w / 2, y: mid - vsGap / 2 - ch / 2 },
-      rival: { x: view.w / 2, y: mid + vsGap / 2 + ch / 2 },
-      vs: { x: view.w / 2, y: mid, size: 56 },
-      burst: { x: view.w / 2, y: mid, r: Math.min(view.w, view.h) * 0.75 },
-    };
-  }
-  const top = HEADER.desktop;
-  const scale = Math.max(1, Math.min(1.75, (view.h - top - 36) / h, (view.w - 120) / (2.7 * w)));
+  const top = phone ? HEADER.phone : HEADER.desktop;
+  // Found: the two step apart for the VS and grow to fill the screen under the header (name and RP under the feet).
+  const between = 0.42;
+  const scale = Math.max(0.6, Math.min(1.6, (view.h - top - 24) / (w * (FEET + 0.32)), (view.w - (phone ? 8 : 80)) / (w * (2 + BARE_GAP + between))));
   const cw = w * scale;
-  const between = cw * 0.7;
-  const y = top + (view.h - top - 36) / 2;
+  const feet = top + (view.h - top - 24) * 0.78;
+  const y = feet - (FEET * w - h / 2) * scale;
+  const dx = (cw * (1 + BARE_GAP + between)) / 2;
   return {
     scale,
-    self: { x: view.w / 2 - between / 2 - cw / 2, y },
-    rival: { x: view.w / 2 + between / 2 + cw / 2, y },
-    vs: { x: view.w / 2, y: y - h * scale * 0.04, size: cw * 0.42 },
-    burst: { x: view.w / 2, y, r: Math.min(view.w * 0.55, (view.h - top) * 0.95) },
+    self: { x: view.w / 2 - dx, y },
+    rival: { x: view.w / 2 + dx, y },
+    vs: { x: view.w / 2, y: feet - FIG_H * cw * 0.55, size: Math.max(44, cw * 0.36) },
+    burst: { x: view.w / 2, y: feet - FIG_H * cw * 0.5, r: Math.min(view.w * 0.55, (view.h - top) * 0.95) },
   };
 }
 

@@ -72,15 +72,19 @@ vi.mock("@/features/football-grid/components/FootballGridModeModal", () => ({
 vi.mock("@/features/codenames/CodenamesModeModal", () => ({ CodenamesModeModal: () => null }));
 vi.mock("@/features/marketing/public/PracticeLayer", () => ({ PracticeDemo: () => null }));
 vi.mock("../RankedModeModal", () => ({ RankedModeModal: () => null }));
-vi.mock("../season3/GameDialog", () => ({
-  GameDialog: ({ onFindOpponent }: { onFindOpponent: () => void }) => (
-    <button onClick={onFindOpponent}>Find opponent</button>
-  ),
-}));
 vi.mock("../PlayModeScreen", async () => {
   const { usePlayModeFlows } = await import("../usePlayModeFlows");
   return {
-    PlayModeScreen: (props: Parameters<typeof usePlayModeFlows>[0]) => usePlayModeFlows(props).modals,
+    PlayModeScreen: (props: Parameters<typeof usePlayModeFlows>[0]) => {
+      const flows = usePlayModeFlows(props);
+      // Season 3: the Kick Off card starts the search itself (no dialog in between).
+      return (
+        <>
+          <button onClick={flows.openRankedFlow}>Kick Off card</button>
+          {flows.modals}
+        </>
+      );
+    },
   };
 });
 
@@ -157,7 +161,7 @@ it("starts one ranked session even with a double click", async () => {
 it.each([
   ["Auction online", "/auction"],
   ["Grid online", "/tic-tac-toe?source=matchmaking&pack=european"],
-  ["Find opponent", "/game"],
+  ["Kick Off card", "/game"],
 ])("starts %s straight away with a wallet that has no ticket field, without checking the wallet", async (button, href) => {
   await openPlay();
   mocks.wallet.mockClear();

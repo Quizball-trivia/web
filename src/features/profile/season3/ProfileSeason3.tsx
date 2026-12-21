@@ -2,12 +2,10 @@
 
 import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
 import { useLocalCosmetic } from "@/features/store/useLocalCosmetic";
-import { STORE_FRAMES } from "@/features/flair/catalog";
-import { useIdentityLoadout, type Flair } from "@/features/flair/api";
+import type { Flair } from "@/features/flair/api";
 import { FormPills, type FormResult } from "@/features/flair/FormPills";
 import { PlayerRank } from "@/features/flair/PlayerRank";
 import { ProfilePins, ProfileTitle } from "@/features/flair/profile/ProfileIdentity";
-import { useCardFrame } from "@/features/flair/useCardFrame";
 import { useProfileStandings } from "@/features/online-kit/useGameStandings";
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -162,9 +160,6 @@ export function ProfileSeason3({
 
   // Own card: the locker answers at once after a change; others see what their public profile says.
   const { locker } = useCardAnimationLocker(isSelf);
-  const { loadout } = useIdentityLoadout(isSelf);
-  const frameChoice = useLocalCosmetic("frame", isSelf && loadout?.enabled === false);
-  const localFrame = STORE_FRAMES.find(def => def.id === frameChoice?.selected);
   const move = useLocalCosmetic("card-animation", isSelf && locker?.enabled === false);
   const animation: CardMoveId | null = isCardMoveId(move?.selected) ? move.selected : isSelf && locker
     ? (locker.enabled && locker.on ? locker.equipped : null)
@@ -263,7 +258,6 @@ export function ProfileSeason3({
 
   const homeStadium = useHomeStadium(isSelf, flair);
   const frame = best ? best.tier : "Academy";
-  const flairFrame = useCardFrame({ customization, flairFrame: flair ? flair.frame : undefined, tier: frame });
   const [pickerTab, setPickerTab] = useState<"animation" | "badges">("animation");
   const rankCard = (
     <RankFrameCard
@@ -271,8 +265,6 @@ export function ProfileSeason3({
       portrait
       ballId={isSelf ? ballId : flair?.ball}
       tierLabel={best ? tierLabel(best.tier) : t("profileScreen.unranked")}
-      rewardFrame
-      flairFrame={localFrame ? { kind: "store", id: localFrame.id } : flairFrame}
       customization={customization}
       animation={animation}
       className="w-[112px] md:w-[150px]"

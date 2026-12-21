@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { useLocale } from "@/contexts/LocaleContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { useStoreWallet } from "@/lib/queries/store.queries";
-import { SEASON_3_ENABLED } from "@/lib/config";
+import { STICKERS_ENABLED } from "@/lib/config";
 import { cn } from "@/lib/utils";
 import { PackOpening } from "./PackOpening";
 import { PackArt } from "./PackArt";
@@ -21,13 +21,14 @@ const HEADER = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpa
 /** The Store's sticker section: the album's progress, packs waiting to be opened, and packs to buy with coins. */
 export function StoreStickers() {
   const { t } = useLocale();
-  const album = useStickerAlbum(SEASON_3_ENABLED);
-  const wallet = useStoreWallet({ enabled: SEASON_3_ENABLED });
+  const album = useStickerAlbum(STICKERS_ENABLED);
+  const wallet = useStoreWallet({ enabled: STICKERS_ENABLED });
   const { buy } = useStickerActions();
   const [armed, setArmed] = useState<PackOfferId | null>(null);
   const [busy, setBusy] = useState(false);
   const [opening, setOpening] = useState<{ grant: StickerGrant; queue: StickerGrant[] } | null>(null);
   const data = album.data;
+  if (!STICKERS_ENABLED) return null;
   if (!data) return (
     <ShelfFallback title={t("stickers.storeTitle")} loading={album.isLoading}>
       {process.env.NODE_ENV === "development" && data === null && (

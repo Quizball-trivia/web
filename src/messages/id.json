@@ -618,7 +618,16 @@
     "noOnline": "Tidak ada teman yang online",
     "expand": "Buka daftar teman, {count} online, {alerts} notifikasi",
     "more": "Tampilkan {count} teman lagi",
-    "trigger": "Teman, {count} online, {alerts} notifikasi"
+    "trigger": "Teman, {count} online, {alerts} notifikasi",
+    "idle": "Tidak aktif",
+    "lastSeen": "Terakhir dilihat {time}",
+    "hostingRoom": "Membuat room",
+    "searching": "Mencari pertandingan",
+    "searchingRanked": "Mencari pertandingan peringkat",
+    "inLobby": "Di lobi",
+    "playingRanked": "Main peringkat",
+    "playingOnline": "Main online",
+    "playingFriends": "Main dengan teman"
   },
   "socialScreen": {
     "friends": "Teman",
@@ -643,7 +652,15 @@
     "sent": "Terkirim",
     "accept": "Terima",
     "decline": "Tolak",
-    "pending": "Menunggu"
+    "pending": "Menunggu",
+    "onlineGroup": "Online ({count})",
+    "offlineGroup": "Offline ({count})",
+    "moreActions": "Opsi lain untuk {name}",
+    "removeConfirm": "Hapus {name} dari temanmu?",
+    "remove": "Hapus",
+    "yourFriends": "Temanmu",
+    "otherPlayers": "Pemain lain",
+    "message": "Pesan"
   },
   "onboarding": {
     "goBack": "Kembali",
@@ -3531,7 +3548,6 @@
       "new": "Baru"
     },
     "dialog": {
-      "blurb": "Kuis sepak bola 1v1 langsung. Pilih kategori, rebut bola, cetak gol di zona, lalu akhiri dengan adu penalti.",
       "findOpponent": "Cari lawan",
       "playFriend": "Main dengan teman",
       "howToPlay": "Cara bermain · Latihan",

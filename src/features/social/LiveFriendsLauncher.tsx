@@ -9,11 +9,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { AvatarDisplay } from "@/components/AvatarDisplay";
 import { useLocale } from "@/contexts/LocaleContext";
 import { profileHandle } from "@/lib/hooks/useProfileNavigation";
-import { gameNames } from "@/lib/lobby/lobbyModes";
 import { useSocialFriends, type SocialPlayer } from "@/lib/queries/social.queries";
 import { friendPresets, type FriendPreset, type FriendActivity } from "@/lib/realtime/friend-chat.types";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useLiveFriends, useInviteFriend } from "./useLiveFriends";
+import { FRIEND_CHAT_EVENT, presenceText, presenceTone, takePendingFriendChat } from "./friendPresence";
 import "@/features/play-redesign/v2/SocialHub.css";
 import "./LiveFriends.css";
 
@@ -48,6 +48,17 @@ export function LiveFriendsLauncher({ viewer, requests }: { viewer: string; requ
     select(null);
     setOpen(false);
   }, []);
+  useEffect(() => {
+    const openChat = () => {
+      const friendId = takePendingFriendChat();
+      if (!friendId) return;
+      select(friendId);
+      setOpen(true);
+    };
+    openChat();
+    window.addEventListener(FRIEND_CHAT_EVENT, openChat);
+    return () => window.removeEventListener(FRIEND_CHAT_EVENT, openChat);
+  }, []);
   const enterInvitedRoom = useCallback(
     (code: string) => {
       const room = "/friend/room/" + code;
@@ -77,7 +88,8 @@ export function LiveFriendsLauncher({ viewer, requests }: { viewer: string; requ
       void client.invalidateQueries({ queryKey: queryKeys.social.friends() });
     }
     lastMissing.current = missing;
-    if (selected && !list.data.some((a) => a.friendId === selected)) queueMicrotask(() => select(null));
+    // The roster decides: a friend added a moment ago is missing from the activity list until it refetches.
+    if (selected && !known.has(selected)) queueMicrotask(() => select(null));
   }, [client, list.data, roster.data, selected]);
   const people = useMemo(() => {
     const byId = new Map(roster.data?.map((p) => [p.id, p]));
@@ -108,14 +120,7 @@ export function LiveFriendsLauncher({ viewer, requests }: { viewer: string; requ
   function label(p: FriendPreset) {
     return p === "game" || p === "again" || p === "come" ? t(`friendsPanel.${p}`) : p;
   }
-  function status(a: FriendActivity) {
-    if (a.status === "online") return t("playSeason3.online");
-    if (a.status === "offline") return t("friendsPanel.offline");
-    if (!a.game || !gameNames[a.game]) return t("friendsPanel.busy");
-    return t(a.status === "hosting" ? "friendsPanel.hosting" : "friendsPanel.playing", {
-      game: t(gameNames[a.game]),
-    });
-  }
+  const status = (a: FriendActivity) => presenceText(a, t);
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [history.data, active?.player.id]);
@@ -143,7 +148,7 @@ export function LiveFriendsLauncher({ viewer, requests }: { viewer: string; requ
         <Dialog.Title asChild>
           <strong className="grow friendDetails">
             <bdi title={nickname(active.player)}>{nickname(active.player)}</bdi>
-            <small className={active.activity.status === "offline" ? "" : "green"}>
+            <small className={{ free: "green", busy: "busy", idle: "idle", offline: "" }[presenceTone(active.activity)]}>
               {status(active.activity)}
             </small>
           </strong>
@@ -247,7 +252,8 @@ export function LiveFriendsLauncher({ viewer, requests }: { viewer: string; requ
           rows.slice(0, limit).map(({ player, activity: a }) => {
             const name = nickname(player);
             const joined = lobby?.members.some((member) => member.userId === player.id);
-            const busy = a.status === "playing" || joined;
+            const tone = presenceTone(a);
+            const busy = tone === "busy" || joined;
             const invited = sent.includes(player.id);
             return (
               <div key={player.id} className="person">
@@ -259,7 +265,7 @@ export function LiveFriendsLauncher({ viewer, requests }: { viewer: string; requ
                     <Portrait player={player} />
                     <span className="friendDetails">
                       <bdi title={name}>{name}</bdi>
-                      <small className={busy ? "amber" : a.status === "offline" ? "" : "green"}>
+                      <small className={busy ? "busy" : tone === "idle" ? "idle" : tone === "offline" ? "" : "green"}>
                         ● {status(a)}
                       </small>
                       {a.unread && <small className="latest">{label(a.unread.last)}</small>}

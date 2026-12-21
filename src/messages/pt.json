@@ -618,7 +618,16 @@
     "noOnline": "Nenhum amigo online",
     "expand": "Expandir amigos, {count} online, notificações: {alerts}",
     "more": "Ver mais amigos: {count}",
-    "trigger": "Amigos, {count} online, notificações: {alerts}"
+    "trigger": "Amigos, {count} online, notificações: {alerts}",
+    "idle": "Ausente",
+    "lastSeen": "Visto por último {time}",
+    "hostingRoom": "Criou uma sala",
+    "searching": "Procurando partida",
+    "searchingRanked": "Procurando partida ranqueada",
+    "inLobby": "Em uma sala",
+    "playingRanked": "Jogando ranqueada",
+    "playingOnline": "Jogando online",
+    "playingFriends": "Jogando com amigos"
   },
   "socialScreen": {
     "friends": "Amigos",
@@ -643,7 +652,15 @@
     "sent": "Enviada",
     "accept": "Aceitar",
     "decline": "Recusar",
-    "pending": "Pendente"
+    "pending": "Pendente",
+    "onlineGroup": "Online ({count})",
+    "offlineGroup": "Offline ({count})",
+    "moreActions": "Mais opções para {name}",
+    "removeConfirm": "Remover {name} dos seus amigos?",
+    "remove": "Remover",
+    "yourFriends": "Seus amigos",
+    "otherPlayers": "Outros jogadores",
+    "message": "Mensagem"
   },
   "onboarding": {
     "goBack": "Voltar",
@@ -3529,7 +3546,6 @@
       "new": "Novos"
     },
     "dialog": {
-      "blurb": "Quiz de futebol 1v1 ao vivo. Escolha suas categorias, ganhe a bola, marque nas zonas e termine nos pênaltis.",
       "findOpponent": "Encontrar adversário",
       "playFriend": "Jogar com um amigo",
       "howToPlay": "Como jogar · Treino",

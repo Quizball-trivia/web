@@ -38,7 +38,7 @@ vi.mock("@/lib/api/client", () => ({
     return answer;
   },
 }));
-vi.mock("@/lib/config", async (orig) => ({ ...(await orig<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true }));
+vi.mock("@/lib/config", async (orig) => ({ ...(await orig<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true, SEASON_ROAD_ENABLED: true }));
 let params = "";
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(params), usePathname: () => "/store/road", useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 // The art itself is drawn elsewhere (3D, canvases): here each picture only says what it is.

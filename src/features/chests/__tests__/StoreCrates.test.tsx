@@ -12,7 +12,7 @@ vi.mock("../crates.api", async (orig) => ({ ...(await orig<typeof import("../cra
 vi.mock("@/stores/auth.store", () => ({
   useAuthStore: Object.assign((selector: (s: typeof auth.state) => unknown) => selector(auth.state), { getState: () => auth.state }),
 }));
-vi.mock("@/lib/config", async (orig) => ({ ...(await orig<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true }));
+vi.mock("@/lib/config", async (orig) => ({ ...(await orig<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true, CUP_DRAW_ENABLED: true }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
 vi.mock("@/features/flair/copy", () => ({ useFlairCopy: () => ({ copy: {} }) }));
 vi.mock("@/features/profile/season3/collection/entry", () => ({ entryName: (e: { name: Record<string, string> }) => e.name.en ?? "" }));

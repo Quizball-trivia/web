@@ -83,14 +83,15 @@ export function ClaimResults({ view, snapshot, locale, onRoom, onExit, game, bra
   return (
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col" data-claim-result={game}>
-        <div className={`mt-4 rounded-3xl ${firsts.length === 1 && firsts[0].seat === me ? "bg-brand-green text-black" : "bg-brand-blue"} px-5 pb-5 pt-4 text-center`}>
+        <div className="mt-4 text-center">
           <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{brand.join(" ")}</p>
-          <p className="mt-2 text-3xl font-black" style={poppins}>{firsts.length > 1 ? c.draw : firsts[0]?.seat === me ? c.won : c.lost}</p>
-          <p className="mt-1 text-5xl font-black tabular-nums" style={poppins}>{score(me)} – {score(rival)}</p>
+          <ResultSeats seats={wordSeats(snapshot, view.seats)} me={me} rival={rival} youLabel={c.you}
+            heading={firsts.length > 1 ? c.draw : firsts[0]?.seat === me ? c.won : c.lost}
+            outcome={firsts.length > 1 ? "draw" : firsts[0]?.seat === me ? "win" : "loss"}
+            scores={[score(me), score(rival)]} />
           <p className="mt-1 text-[11px] font-bold uppercase tracking-wide opacity-65">{stat}</p>
           {view.seats.find((s) => s.seat === rival)?.status === "withdrawn" && <p className="mt-2 text-sm opacity-80">{c.rivalLeft}</p>}
           {forfeitLine(rank, locale) && <p className="mt-2 text-sm opacity-80">{forfeitLine(rank, locale)}</p>}
-          <ResultSeats seats={wordSeats(snapshot, view.seats)} me={me} rival={rival} youLabel={c.you} />
         </div>
         {ranked && <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/play" />}
         {children}

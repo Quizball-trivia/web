@@ -13,7 +13,6 @@ import { MATCHDAY_MIX } from '../zoneMatch.tifos';
 import { MATCH_ROUNDS } from '../zoneMatch.rules';
 import type { MatchBuilder } from './storyboard.fixtures';
 import {
-  DialogScene,
   LabScene,
   PlayCardScene,
   PoolRoomScene,
@@ -53,7 +52,6 @@ export const CHAPTERS: { id: string; title: string }[] = [
 ];
 
 const F = {
-  dialog: 'src/features/play/season3/GameDialog.tsx',
   card: 'src/features/play/season3/Season3Card.tsx',
   draft: 'src/features/zone-match/ZoneMatchDraft.tsx',
   search: 'src/features/zone-match/search/SearchStadium3D.tsx',
@@ -138,22 +136,13 @@ function room(props: Omit<Parameters<typeof RoomScene>[0], 'as'>) {
 
 const ENTRY: StoryStep[] = [
   { id: 'play-card', chapter: '1', title: 'Play page · Kick Off card', status: 'live', file: F.card,
-    caption: 'The Kick Off card on /play (Season 3 page). Tap it: the Clean card dialog opens (tap the card here to try).',
+    caption: 'The Kick Off card on /play (Season 3 page). Tap it: the search starts straight away, no dialog (a signed-out player gets the sign-in prompt, or /ranked2 when guest lobbies are on).',
     render: () => <PlayCardScene /> },
-  { id: 'dialog-guest', chapter: '1', title: 'Dialog · guest', status: 'live', file: F.dialog,
-    caption: 'Signed out: the rank strip says how to get a rank. "Find opponent" sends a guest to /ranked2 only when guest lobbies are on; otherwise the sign-in prompt.',
-    render: () => <DialogScene rank="guest" /> },
-  { id: 'dialog-unplaced', chapter: '1', title: 'Dialog · placement matches left', status: 'live', file: F.dialog,
-    caption: 'A member still in placement: "N placement matches left". Fixture profile (1 of 3 played).',
-    render: () => <DialogScene rank="unplaced" /> },
-  { id: 'dialog-placed', chapter: '1', title: 'Dialog · placed (tier, RP, world rank)', status: 'live', file: F.dialog,
-    caption: 'A placed member: tier, RP bar to the next tier, world position. "Find opponent" → /ranked2.',
-    render: () => <DialogScene rank="placed" /> },
 ];
 
 const SEARCH: StoryStep[] = [
   { id: 'search-none', chapter: '3', title: 'Searching', status: 'live', file: F.search,
-    caption: 'The 3D stadium search: your card bottom-left with empty slots, the "?" card being scanned, the big screen counts up, Cancel. Server pairs you (human or the bot after 10–20 s).',
+    caption: 'Season 3: opening Kick Off online starts the search straight away (no pre-match screen). A still 3D stadium facing the big screen: you and a "???" silhouette, big and without card frames, side by side and knocking a ball about; your name and rank points under you, the big screen counts up, Cancel goes back to Play. Server pairs you (human or the bot after 10–20 s).',
     render: () => <SearchScene /> },
   { id: 'search-found', chapter: '3', title: 'Opponent found → VS', status: 'prototype', file: F.search,
     caption: 'Found (1.5 s in): lights up, the stand spells VS <name>, the camera swoops, the "?" flips into the rival\'s card, VS. The live queue hands its stadium to /sala/<id> on "matched", and the room plays this as its showdown (4.3).',
@@ -189,13 +178,13 @@ const DRAFT: StoryStep[] = [
 
 const INTRO: StoryStep[] = [
   { id: 'room-connecting', chapter: '4', title: 'Room · connecting', status: 'live', file: F.shell,
-    caption: 'Season 3, straight from the search: the room\'s first paint is already the search\'s stadium (same camera drift, same "???" silhouette, your card, stands as full as they got — handed over in memory), the rally carrying on, a small "Connecting…" pill at the foot. Retry/Exit only once stuck, in a panel over the scene. A reload, or flag off: the plain spinner page.',
+    caption: 'Season 3, straight from the search: the room\'s first paint is already the search\'s stadium (same still camera, same "???" silhouette, your figure, stands as full as they got — handed over in memory), the rally carrying on, a small "Connecting…" pill at the foot. Retry/Exit only once stuck, in a panel over the scene. A reload, or flag off: the plain spinner page.',
     render: room({ connecting: true }) },
   { id: 'room-gate', chapter: '4', title: 'Room · ready gate', status: 'live', file: F.shell, dual: true,
     caption: 'Season 3: the same stadium scene carries on (no page change, no dimmed "Joining…" card): your card and the "???" keep rallying, the big screen reads "<you> vs ???", and only a small pill at the foot says "Opponent joining…" or "Ready" with the 20 s gate ring; Leave sits where Cancel was. Usually gone in well under a second (both seats ready → the showdown). Flag off: the shared word-game gate.',
     render: room({ status: 'ready', gate: [true, false] }) },
-  { id: 'showdown', chapter: '4', title: 'Kick-off showdown (VS)', status: 'live', file: `${F.search} · StadiumVersus`, dual: true,
-    caption: 'Season 3: the showdown is 3 s (SHOWDOWN_MS) and the gate\'s own scene plays it — one mounted 3D stadium from the first paint to here: floodlights flare, the camera swoops, the "???" flips into the opponent\'s card (name, avatar, form, club crest), then at 1.1 s both cards fly in big (side by side on desktop, stacked on phones: you on top) with the VS burst. The draft then fades in under it (0.5 s). Flag off: the old ShowdownScreen for the 3 s.',
+  { id: 'showdown', chapter: '4', title: 'Kick-off showdown (VS)', status: 'live', file: F.search, dual: true,
+    caption: 'Season 3: the showdown is 5 s (SHOWDOWN_MS, owner 2026-12-21) and the gate\'s own scene plays it — one mounted 3D stadium from the first paint to here: floodlights flare, the camera swoops, the "???" flips into the opponent (name, avatar, rank points, form), then at 1.1 s both figures move in big, side by side on desktop and phone, with the VS burst. The draft then fades in under it (0.5 s). Flag off: the old ShowdownScreen for the same 5 s.',
     render: room({ build: (b) => b.intro('player', 'showdown').start() }), loop: 6500 },
   ...DRAFT,
   { id: 'categories-chosen', chapter: '4', title: 'Categories reveal · chosen by each player', status: 'live', file: F.categories, dual: true,

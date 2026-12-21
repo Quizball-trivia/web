@@ -14,7 +14,7 @@ import type { MessageKey } from '@/lib/i18n/messages';
 import { useUserPreferences } from '@/lib/preferences/userPreferences';
 import { useRealtimeConnectionHealth } from '@/lib/realtime/connection-health';
 import type { AvatarCustomization } from '@/types/game';
-import { getTierAccent, getTierFrameSrc } from '@/utils/tierVisuals';
+import { getTierAccent } from '@/utils/tierVisuals';
 import { getClub } from '@/lib/clubs';
 import { normalizeCountryCode } from '@/lib/geo/countryCode';
 import { useIsMobile } from '@/hooks/useMobile';
@@ -28,7 +28,6 @@ import { useHideRank } from '@/contexts/HideRankContext';
 // the frame. The character stands in the frame's body.
 function FramedAvatar({
   ballId,
-  frameSrc,
   customization,
   countryCode,
   club,
@@ -38,7 +37,6 @@ function FramedAvatar({
   renderCharacter,
 }: {
   ballId?: string | null;
-  frameSrc: string;
   customization: AvatarCustomization;
   countryCode?: string | null;
   club?: ReturnType<typeof getClub>;
@@ -54,27 +52,18 @@ function FramedAvatar({
   const chipW = Math.round(frameW * 0.22);
   return (
     <div className={cn('relative', className)} style={{ width: frameW, height: frameH }}>
-      {/* Frame — the card backdrop (solid artwork, sits behind everything) */}
-      <Image
-        src={frameSrc}
-        alt=""
-        width={frameW}
-        height={frameH}
-        className="absolute inset-0 z-0 h-full w-full object-contain pointer-events-none"
-      />
-      {/* Character — ON TOP of the frame, centered in the frame body */}
       {renderCharacter || SEASON_3_ENABLED ? (
         // A full-body character stands on the card's lower edge, head into the top.
-        <div className={cn('absolute inset-x-0 bottom-[9%] top-[12%] z-10 flex items-end justify-center', mirror && '-scale-x-100')}>
+        <div className={cn('absolute inset-x-0 bottom-0 top-0 z-10 flex items-end justify-center', mirror && '-scale-x-100')}>
           {renderCharacter
-            ? renderCharacter(customization, Math.round(frameW * 0.6))
-            : <CardRig frame={PORTRAIT_POSE} ballId={ballId ?? null} customization={customization} style={{ width: Math.round(frameW * 0.6) }} />}
+            ? renderCharacter(customization, Math.round(frameW * 0.76))
+            : <CardRig frame={PORTRAIT_POSE} ballId={ballId ?? null} customization={customization} style={{ width: Math.round(frameW * 0.76) }} />}
         </div>
       ) : (
         <div className="absolute inset-x-0 bottom-[8%] top-[22%] z-10 flex items-center justify-center overflow-hidden">
           <AvatarPreview
             customization={customization}
-            width={Math.round(frameW * 0.64)}
+            width={Math.round(frameW * 0.92)}
             className={cn(mirror && '-scale-x-100')}
           />
         </div>
@@ -235,7 +224,6 @@ function PlayerSide({
   const isOpponent = side === 'right';
   const avatarCustomization = info.avatarCustomization ?? { base: info.avatar || 'avatar-1' };
   const { t } = useLocale();
-  const frameSrc = getTierFrameSrc(info.tier ?? 'Academy');
   const tierKey = `tiers.${info.tier}` as MessageKey;
   const tierLabel = info.tier ? (t(tierKey) === tierKey ? info.tier : t(tierKey)) : "";
   const isVertical = variant === 'vertical';
@@ -276,7 +264,6 @@ function PlayerSide({
         {isVertical ? (
           <FramedAvatar
             ballId={info.ballId}
-            frameSrc={frameSrc}
             customization={avatarCustomization}
             countryCode={countryCode}
             club={club}
@@ -288,7 +275,6 @@ function PlayerSide({
           <>
             <FramedAvatar
               ballId={info.ballId}
-              frameSrc={frameSrc}
               customization={avatarCustomization}
               countryCode={countryCode}
               club={club}
@@ -299,7 +285,6 @@ function PlayerSide({
             />
             <FramedAvatar
               ballId={info.ballId}
-              frameSrc={frameSrc}
               customization={avatarCustomization}
               countryCode={countryCode}
               club={club}
@@ -310,7 +295,6 @@ function PlayerSide({
             />
             <FramedAvatar
               ballId={info.ballId}
-              frameSrc={frameSrc}
               customization={avatarCustomization}
               countryCode={countryCode}
               club={club}

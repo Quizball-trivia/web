@@ -618,7 +618,16 @@
     "noOnline": "No friends online",
     "expand": "Expand friends, {count} online, {alerts} notifications",
     "more": "Show {count} more friends",
-    "trigger": "Friends, {count} online, {alerts} notifications"
+    "trigger": "Friends, {count} online, {alerts} notifications",
+    "idle": "Idle",
+    "lastSeen": "Last seen {time}",
+    "hostingRoom": "Hosting a room",
+    "searching": "Finding a match",
+    "searchingRanked": "Finding a ranked match",
+    "inLobby": "In a lobby",
+    "playingRanked": "Playing ranked",
+    "playingOnline": "Playing online",
+    "playingFriends": "Playing with friends"
   },
   "socialScreen": {
     "friends": "Friends",
@@ -643,7 +652,15 @@
     "sent": "Sent",
     "accept": "Accept",
     "decline": "Decline",
-    "pending": "Pending"
+    "pending": "Pending",
+    "onlineGroup": "Online ({count})",
+    "offlineGroup": "Offline ({count})",
+    "moreActions": "More options for {name}",
+    "removeConfirm": "Remove {name} from your friends?",
+    "remove": "Remove",
+    "yourFriends": "Your friends",
+    "otherPlayers": "Other players",
+    "message": "Message"
   },
   "onboarding": {
     "goBack": "Go back",
@@ -3529,7 +3546,6 @@
       "new": "New"
     },
     "dialog": {
-      "blurb": "Live 1v1 football quiz. Pick your categories, win the ball, score in the zones and finish with penalties.",
       "findOpponent": "Find opponent",
       "playFriend": "Play a friend",
       "howToPlay": "How to play · Training",

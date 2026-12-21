@@ -618,7 +618,16 @@
     "noOnline": "Çevrimiçi arkadaş yok",
     "expand": "Arkadaşları göster, {count} çevrimiçi, {alerts} bildirim",
     "more": "{count} arkadaş daha göster",
-    "trigger": "Arkadaşlar, {count} çevrimiçi, {alerts} bildirim"
+    "trigger": "Arkadaşlar, {count} çevrimiçi, {alerts} bildirim",
+    "idle": "Boşta",
+    "lastSeen": "Son görülme {time}",
+    "hostingRoom": "Oda kurdu",
+    "searching": "Maç arıyor",
+    "searchingRanked": "Dereceli maç arıyor",
+    "inLobby": "Lobide",
+    "playingRanked": "Dereceli oynuyor",
+    "playingOnline": "Çevrimiçi oynuyor",
+    "playingFriends": "Arkadaşlarıyla oynuyor"
   },
   "socialScreen": {
     "friends": "Arkadaşlar",
@@ -643,7 +652,15 @@
     "sent": "Gönderildi",
     "accept": "Kabul Et",
     "decline": "Reddet",
-    "pending": "Bekliyor"
+    "pending": "Bekliyor",
+    "onlineGroup": "Çevrimiçi ({count})",
+    "offlineGroup": "Çevrimdışı ({count})",
+    "moreActions": "{name} için diğer seçenekler",
+    "removeConfirm": "{name} arkadaşlarından çıkarılsın mı?",
+    "remove": "Çıkar",
+    "yourFriends": "Arkadaşların",
+    "otherPlayers": "Diğer oyuncular",
+    "message": "Mesaj"
   },
   "onboarding": {
     "goBack": "Geri Dön",
@@ -3529,7 +3546,6 @@
       "new": "Yeni"
     },
     "dialog": {
-      "blurb": "Canlı 1v1 futbol bilgi yarışması. Kategorilerini seç, topu kazan, bölgelerde gol at ve penaltılarla bitir.",
       "findOpponent": "Rakip bul",
       "playFriend": "Arkadaşınla oyna",
       "howToPlay": "Nasıl oynanır · Antrenman",
