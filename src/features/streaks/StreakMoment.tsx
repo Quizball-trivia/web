@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useIsPresent, useReducedMotion } from "motion/react";
 import { Snowflake, X } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
@@ -12,7 +12,7 @@ import { ScoreboardNumber } from "./ScoreboardNumber";
 import { StreakFlame, type FlameMood } from "./StreakFlame";
 import { StreakWeek } from "./StreakWeek";
 import { timeLeft } from "./streakTime";
-import { useShowingMoment } from "@/stores/moment.store";
+import { OPEN_DIALOG, useShowingMoment } from "@/stores/moment.store";
 
 export type StreakMomentKind = "extended" | "milestone" | "saved" | "warning" | "lost";
 
@@ -77,12 +77,7 @@ function useClock(instant: boolean) {
   return (s: number) => instant || elapsed >= s;
 }
 
-/**
- * The streak's big moments, full screen: extended (daily Sky Shot completion), milestone, saved (a freeze held it),
- * warning (evening, today not won yet) and lost (with the repair offer). Skip / Esc close at once; a tap anywhere
- * jumps to the end; reduced motion shows the end with no motion. Actions are inert until they have appeared.
- */
-export function StreakMoment({ data, onClose, onRepair, onPlay, onBuyFreeze, repairing = false }: {
+type StreakMomentProps = {
   data: StreakMomentData;
   onClose: () => void;
   onRepair?: () => void;
@@ -90,7 +85,111 @@ export function StreakMoment({ data, onClose, onRepair, onPlay, onBuyFreeze, rep
   /** saved / warning with no freeze left: offer one (the caller closes the moment and opens the purchase). */
   onBuyFreeze?: () => void;
   repairing?: boolean;
-}) {
+};
+
+/** How long each animation stays before it closes by itself (ms): the burst of a milestone needs the longest. */
+const AUTO_CLOSE_MS: Partial<Record<StreakMomentKind, number>> = { extended: 2200, milestone: 3000, saved: 2400 };
+const AUTO_CLOSE_REDUCED_MS = 1600;
+
+/**
+ * Extended, milestone and saved play as an animation only (owner 12-21, "like Duolingo, and that's it"): the flame,
+ * the number rolling up and the week filling in, then it closes by itself. No buttons, words or coins; a tap or Esc
+ * ends it sooner. Warning and lost keep the full moment (the streak lab only).
+ */
+export function StreakMoment(props: StreakMomentProps) {
+  return props.data.kind in AUTO_CLOSE_MS ? <StreakAnimation data={props.data} onClose={props.onClose} /> : <StreakMomentFull {...props} />;
+}
+
+function StreakAnimation({ data, onClose }: { data: StreakMomentData; onClose: () => void }) {
+  const onTop = useShowingMoment("moment");
+  const { t } = useLocale();
+  const tr = t as unknown as Tr;
+  const reduced = useReducedMotion() ?? false;
+  const closeRef = useRef(onClose);
+  const closed = useRef(false);
+  // Leaving (its exit fade, or the tab hidden): the timer must not count it as seen.
+  const present = useIsPresent();
+  const presentRef = useRef(present);
+  useEffect(() => { closeRef.current = onClose; }, [onClose]);
+  useEffect(() => { presentRef.current = present; }, [present]);
+  const close = useCallback(() => {
+    if (closed.current || !presentRef.current) return;
+    closed.current = true;
+    closeRef.current();
+  }, []);
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Focus sits on the animation while it covers the page, so no hidden button under it can be pressed.
+    const opener = document.activeElement as HTMLElement | null;
+    const root = rootRef.current;
+    root?.focus({ preventScroll: true });
+    // A dialog that opened over it and closed again may drop focus on the page: take it back while nothing else is up.
+    const onFocusIn = (event: FocusEvent) => {
+      if (!root || root.contains(event.target as Node) || otherDialogOpen(root)) return;
+      root.focus({ preventScroll: true });
+    };
+    document.addEventListener("focusin", onFocusIn);
+    return () => {
+      document.removeEventListener("focusin", onFocusIn);
+      const now = document.activeElement;
+      if (!now || now === document.body || root?.contains(now)) opener?.focus?.({ preventScroll: true });
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!present) return;
+    const timer = window.setTimeout(close, reduced ? AUTO_CLOSE_REDUCED_MS : AUTO_CLOSE_MS[data.kind]);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || !onTop()) return;
+      // A dialog opened over the animation (not a moment layer) owns its Escape.
+      if (otherDialogOpen(rootRef.current)) return;
+      close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => { window.clearTimeout(timer); window.removeEventListener("keydown", onKey); };
+  }, [close, onTop, reduced, data.kind, present]);
+
+  const glow = { extended: "bg-brand-orange/25", milestone: "bg-brand-gold/15", saved: "bg-brand-cyan/25" }[data.kind as "extended" | "milestone" | "saved"];
+
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <motion.div
+      ref={rootRef}
+      tabIndex={-1}
+      className="fixed inset-0 z-[95] flex flex-col bg-surface-page text-white outline-none"
+      role="dialog" aria-modal="true" aria-label={streakTitle(data, tr)}
+      onKeyDown={(event) => {
+        if (event.key === "Tab") event.preventDefault();
+        else if (event.key === "Enter" || event.key === " ") { event.preventDefault(); close(); }
+      }}
+      initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? undefined : { opacity: 0 }} transition={{ duration: 0.18 }}
+      onClick={close}
+      data-streak-moment={data.kind}
+      data-streak-animation
+    >
+      <div className={cn("pointer-events-none absolute left-1/2 top-[38%] size-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[110px]", glow)} aria-hidden />
+      <div className="relative mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
+        <Stage data={data} instant={reduced} tr={tr} bare />
+      </div>
+    </motion.div>,
+    document.body,
+  );
+}
+
+/** What the animation says to a screen reader (it shows no words of its own). */
+function streakTitle(data: StreakMomentData, tr: Tr): string {
+  const title = data.kind === "saved" ? tr("streak.savedTitle")
+    : data.kind === "milestone" ? (data.days === 7 ? tr("streak.milestoneTitle7") : data.days === 30 ? tr("streak.milestoneTitle30") : tr("streak.milestoneTitle", { days: data.days }))
+    : tr("streak.extendedTitle");
+  return `${title} · ${data.days} ${tr("streak.dayStreak")}`;
+}
+
+const otherDialogOpen = (root: HTMLElement | null) =>
+  [...document.querySelectorAll(OPEN_DIALOG)].some((el) => el !== root && !root?.contains(el));
+
+/** Warning and lost: the full moment with its words and actions. Skip / Esc close; a tap anywhere jumps to the end. */
+function StreakMomentFull({ data, onClose, onRepair, onPlay, onBuyFreeze, repairing = false }: StreakMomentProps) {
   const onTop = useShowingMoment("moment");
   const { t } = useLocale();
   const tr = t as unknown as Tr;
@@ -166,7 +265,8 @@ export function StreakMoment({ data, onClose, onRepair, onPlay, onBuyFreeze, rep
   );
 }
 
-function Stage({ data, instant, tr }: { data: StreakMomentData; instant: boolean; tr: Tr }) {
+/** `bare`: the animation only (no title or words under it, no reward chips; the caller names it for screen readers). */
+function Stage({ data, instant, tr, bare = false }: { data: StreakMomentData; instant: boolean; tr: Tr; bare?: boolean }) {
   const at = useClock(instant);
   const { locale } = useLocale();
   const { kind } = data;
@@ -256,8 +356,8 @@ function Stage({ data, instant, tr }: { data: StreakMomentData; instant: boolean
         </div>
       )}
 
-      <motion.h2 id="streak-moment-title" className="mt-4 text-balance font-poppins text-[22px] font-bold leading-tight md:text-2xl" {...fade(time.title)}>{title}</motion.h2>
-      {body && <motion.p className="mt-1.5 text-balance text-[14px] leading-snug text-white/70" {...fade(time.title + 0.05)}>{body}</motion.p>}
+      {bare ? null : <motion.h2 id="streak-moment-title" className="mt-4 text-balance font-poppins text-[22px] font-bold leading-tight md:text-2xl" {...fade(time.title)}>{title}</motion.h2>}
+      {body && !bare && <motion.p className="mt-1.5 text-balance text-[14px] leading-snug text-white/70" {...fade(time.title + 0.05)}>{body}</motion.p>}
 
       {kind !== "lost" && (
         <motion.div className="mt-5" {...fade(Math.max(0, time.reveal - 0.15))}>
@@ -268,13 +368,13 @@ function Stage({ data, instant, tr }: { data: StreakMomentData; instant: boolean
         </motion.div>
       )}
 
-      {kind === "milestone" && data.reward && (
+      {kind === "milestone" && data.reward && !bare && (
         <motion.ul className="mt-4 flex flex-nowrap items-center justify-center gap-1.5" {...fade(T.milestone.title)} data-streak-rewards>
           {data.reward.coins > 0 && <Chip><CoinIcon size={14} />+{data.reward.coins.toLocaleString()}</Chip>}
           {data.reward.freeze && <Chip tone="cyan"><Snowflake className="size-3.5" aria-hidden />{tr("streak.freezeEarned")}</Chip>}
         </motion.ul>
       )}
-      {kind === "saved" && (
+      {kind === "saved" && !bare && (
         <motion.p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-brand-cyan/12 px-3 py-1 font-poppins text-[12px] font-bold text-brand-cyan" {...fade(T.saved.title + 0.1)}>
           <Snowflake className="size-3.5" aria-hidden />{tr("streak.freezesLeft", { count: data.freezes })}
         </motion.p>

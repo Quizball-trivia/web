@@ -25,12 +25,12 @@ describe("streak helpers", () => {
     expect(atRisk(base, Date.parse("2026-12-03T10:00:00Z"))).toBe(false);
   });
 
-  it("notices: lost first (once per lost day), else saved (once per covered days)", () => {
+  it("notices: saved once per covered days; a lost streak has none (its repair is in the streak window)", () => {
     expect(noticeFor(base)).toBeNull();
     const saved = noticeFor({ ...base, saved: { days: ["2026-12-02"], freezesLeft: 2 } });
     expect(saved).toMatchObject({ key: "saved:2026-12-02", data: { kind: "saved", revealDay: "2026-12-02", savedCount: 1 } });
     const lost = noticeFor({ ...base, days: 0, lost: { days: 23, lostDay: "2026-12-01", canRepair: true, pending: false, repairCoins: 1000, repairUntil: "2026-12-04T20:00:00Z" } });
-    expect(lost).toMatchObject({ key: "lost:2026-12-01", data: { kind: "lost", days: 23, lost: { canRepair: true } } });
+    expect(lost).toBeNull();
   });
 
   it("a finish that opened today's streak day is a moment; a milestone carries what it paid; other finishes are none", () => {
@@ -45,14 +45,85 @@ describe("streak helpers", () => {
 });
 
 describe("StreakMoment", () => {
-  it("reduced motion shows the final frame at once; Skip and Esc close", () => {
+  it("extended, milestone and saved are an animation only: no buttons or coins, the title for screen readers, closed by itself", () => {
+    // Only the clock: motion keeps the real animation frames, which later tests in this file rely on.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      for (const data of [
+        { kind: "extended" as const, days: 12, rule: "win" as const, week, revealDay: null, freezes: 2, freezesMax: 3 },
+        { kind: "milestone" as const, days: 7, rule: "win" as const, week, freezes: 3, freezesMax: 3, reward: { coins: 300, freeze: true } },
+        { kind: "saved" as const, days: 9, rule: "win" as const, week, revealDay: null, freezes: 0, freezesMax: 3, freezeCoins: 500, savedCount: 1 },
+      ]) {
+        const onClose = vi.fn();
+        const { baseElement, unmount } = render(<StreakMoment data={data} onClose={onClose} onBuyFreeze={() => undefined} />);
+        const root = baseElement.querySelector("[data-streak-animation]")!;
+        expect(root.getAttribute("data-streak-moment")).toBe(data.kind);
+        expect(root.querySelector("[data-scoreboard]")?.getAttribute("data-scoreboard")).toBe(String(data.days));
+        expect(root.querySelectorAll("button")).toHaveLength(0);
+        expect(root.querySelector("[data-streak-rewards]")).toBeNull();
+        expect(root.querySelector("h2")).toBeNull();
+        expect(root.getAttribute("aria-label")).toContain(String(data.days));
+        act(() => { vi.advanceTimersByTime(1_500); });
+        expect(onClose).not.toHaveBeenCalled();
+        act(() => { vi.advanceTimersByTime(200); });
+        expect(onClose).toHaveBeenCalledTimes(1);
+        unmount();
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("holds focus while it covers the page; a dialog opened over it keeps its own Escape", () => {
     const onClose = vi.fn();
-    const { baseElement: container, getByText } = render(<StreakMoment data={{ kind: "extended", days: 12, rule: "win", week, revealDay: null, freezes: 2, freezesMax: 3 }} onClose={onClose} />);
-    expect(container.querySelector("[data-scoreboard]")?.getAttribute("data-scoreboard")).toBe("12");
-    expect(getByText("Streak extended")).toBeTruthy();
-    fireEvent.click(container.querySelector("[data-streak-skip]")!);
-    fireEvent.keyDown(container.querySelector("[data-streak-moment]")!, { key: "Escape" });
-    expect(onClose).toHaveBeenCalledTimes(2);
+    const under = document.createElement("button");
+    document.body.appendChild(under);
+    under.focus();
+    const { baseElement, unmount } = render(<StreakMoment data={{ kind: "saved", days: 5, rule: "win", week, revealDay: null, freezes: 1, freezesMax: 3, savedCount: 1 }} onClose={onClose} />);
+    const root = baseElement.querySelector<HTMLElement>("[data-streak-animation]")!;
+    expect(document.activeElement).toBe(root);
+    const dialog = document.createElement("div");
+    dialog.setAttribute("aria-modal", "true");
+    document.body.appendChild(dialog);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+    dialog.remove();
+    fireEvent.keyDown(root, { key: "Enter" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    unmount();
+    expect(document.activeElement).toBe(under);
+    under.remove();
+  });
+
+  it("a Radix dialog (no aria-modal, its own focus trap) opened over it keeps focus; no tug of war", () => {
+    const { unmount } = render(<StreakMoment data={{ kind: "extended", days: 3, rule: "win", week, revealDay: null, freezes: 0, freezesMax: 3 }} onClose={() => undefined} />);
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("data-state", "open");
+    const inside = document.createElement("button");
+    dialog.appendChild(inside);
+    document.body.appendChild(dialog);
+    let pulls = 0;
+    const trap = (event: FocusEvent) => {
+      if (dialog.contains(event.target as Node) || ++pulls > 50) return;
+      inside.focus();
+    };
+    document.addEventListener("focusin", trap);
+    inside.focus();
+    expect(document.activeElement).toBe(inside);
+    expect(pulls).toBe(0);
+    document.removeEventListener("focusin", trap);
+    dialog.remove();
+    unmount();
+  });
+
+  it("a tap or Esc ends the animation sooner, once", () => {
+    const onClose = vi.fn();
+    const { baseElement, unmount } = render(<StreakMoment data={{ kind: "extended", days: 12, rule: "win", week, revealDay: null, freezes: 2, freezesMax: 3 }} onClose={onClose} />);
+    fireEvent.click(baseElement.querySelector("[data-streak-animation]")!);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    unmount();
   });
 
   it("lost: the ended streak, restore with its price, and maybe later", () => {
@@ -65,26 +136,14 @@ describe("StreakMoment", () => {
   });
 
   it("nothing on screen says bot or opponent", () => {
-    const { baseElement: container } = render(<StreakMoment data={{ kind: "milestone", days: 7, rule: "win", week, freezes: 3, freezesMax: 3, reward: { coins: 300, freeze: true } }} onClose={() => undefined} />);
+    const { baseElement: container, unmount } = render(<StreakMoment data={{ kind: "milestone", days: 7, rule: "win", week, freezes: 3, freezesMax: 3, reward: { coins: 300, freeze: true } }} onClose={() => undefined} />);
     expect(container.textContent).not.toMatch(/bot|opponent|computer/i);
+    unmount();
   });
 });
 
 describe("buying a freeze where it matters", () => {
   const saved = { kind: "saved" as const, days: 9, rule: "win" as const, week, revealDay: null, freezes: 0, freezesMax: 3, freezeCoins: 500, savedCount: 1 };
-
-  it("saved with no freeze left offers another under Continue; with one left it does not", () => {
-    const onBuyFreeze = vi.fn();
-    const { baseElement, unmount } = render(<StreakMoment data={saved} onClose={() => undefined} onBuyFreeze={onBuyFreeze} />);
-    const buy = baseElement.querySelector("[data-streak-moment-buy-freeze]")!;
-    expect(buy.textContent).toMatch(/Get another freeze.*500/);
-    expect(baseElement.querySelector("[data-streak-continue]")!.compareDocumentPosition(buy) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    fireEvent.click(buy);
-    expect(onBuyFreeze).toHaveBeenCalled();
-    unmount();
-    const { baseElement: one } = render(<StreakMoment data={{ ...saved, freezes: 1 }} onClose={() => undefined} onBuyFreeze={onBuyFreeze} />);
-    expect(one.querySelector("[data-streak-moment-buy-freeze]")).toBeNull();
-  });
 
   it("warning with no freeze: Play, Buy a freeze, Later", () => {
     const { baseElement } = render(<StreakMoment data={{ ...saved, kind: "warning", until: new Date(Date.now() + 3_600_000).toISOString() }} onClose={() => undefined} onPlay={() => undefined} onBuyFreeze={() => undefined} />);

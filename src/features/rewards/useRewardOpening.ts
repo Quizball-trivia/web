@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useGameSessionStore } from "@/stores/gameSession.store";
 import { useImmersiveStore } from "@/stores/immersive.store";
-import { momentShowing } from "@/stores/moment.store";
+import { OPEN_DIALOG, momentShowing } from "@/stores/moment.store";
 import { useRankedMatchmakingStore } from "@/stores/rankedMatchmaking.store";
 import { isRewardRoute } from "./rewardRoutes";
 
@@ -31,7 +31,7 @@ export function useRewardOpening(id: string | null): boolean {
     if (!waiting) return;
     let timer = 0;
     const look = () => {
-      if (momentShowing() || document.querySelector("[aria-modal='true']")) timer = window.setTimeout(look, LOOK_AGAIN_MS);
+      if (momentShowing() || document.querySelector(OPEN_DIALOG)) timer = window.setTimeout(look, LOOK_AGAIN_MS);
       else setOpened(id);
     };
     timer = window.setTimeout(look, FIRST_LOOK_MS);

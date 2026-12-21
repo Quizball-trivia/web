@@ -4458,6 +4458,8 @@
       "scopeOwned": "Conseguidos",
       "toGo": "faltan {n}",
       "complete": "completo",
+      "isNew": "Nuevo",
+      "newItems": "Cosas nuevas",
       "locked": "aún no lo tienes",
       "notOwned": "No lo tienes",
       "yourProgress": "Tu progreso",

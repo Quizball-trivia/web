@@ -5,8 +5,8 @@ import { timeoutSignal } from "@/lib/timeoutSignal";
 import type { CollectionEntry } from "@/features/profile/season3/collection/api";
 
 /**
- * The server's unlock feed (/api/v1/unlocks): what the member newly earned, claimed by one device, shown once, marked
- * seen. Typed here until the generated API types carry it. Every answer says whether the feed is on.
+ * The server's unlock feed (/api/v1/unlocks): what the member newly earned, claimed by one device, tagged "New" in the
+ * Collection, marked seen. Typed here until the generated API types carry it. Every answer says whether the feed is on.
  */
 
 export type UnlockKind = "item" | "badge" | "title";
@@ -69,11 +69,11 @@ const NONE: ClaimResult = { enabled: false, claimToken: null, expiresAt: null, e
 /** No answer (offline, timed out, aborted, 5xx, unreadable): the server may have claimed a batch it never told us about. */
 const UNCERTAIN: ClaimResult = { ...NONE, uncertain: true };
 
-/** Claims for `owner` only (another account signed in meanwhile: refused, nothing shown). */
-export async function claimUnlocks(owner: string): Promise<ClaimResult> {
+/** Claims for `owner` only (another account signed in meanwhile: refused, nothing shown). `limit`: the server's default (5) when left out, 20 at most. */
+export async function claimUnlocks(owner: string, limit?: number): Promise<ClaimResult> {
   let res: Response | null;
   try {
-    res = await authed("/claim", { method: "POST", body: "{}" }, owner);
+    res = await authed("/claim", { method: "POST", body: JSON.stringify(limit ? { limit } : {}) }, owner);
   } catch {
     return UNCERTAIN;
   }

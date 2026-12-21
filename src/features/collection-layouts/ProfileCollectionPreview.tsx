@@ -15,6 +15,7 @@ import { OptionCabinet } from "./OptionCabinet";
 import { TAB_LAYOUTS, type TabLayout } from "./preview";
 import { SIM_LEVELS, useSimLevel, type SimLevel } from "./simulate";
 import { LabContext, StickerSheet, Thing, litUp, useHow } from "./shared";
+import { useTakeNewUnlocks } from "@/features/unlock/newUnlocks";
 
 export interface PreviewOwner {
   id: string;
@@ -27,6 +28,8 @@ export interface PreviewOwner {
 /** The layouts' context for one profile (whose items, tap = item sheet, stickers = sticker sheet). */
 export function PreviewProvider({ layout, owner, children }: { layout: TabLayout; owner: PreviewOwner; children: (data: LayoutData) => ReactNode }) {
   const data = useLayoutData("live", { id: owner.id, name: owner.name, customization: owner.customization, album: owner.album });
+  // The member's own Collection, once it can show what is new: its unlocks are taken (and the dot cleared).
+  useTakeNewUnlocks(owner.isSelf && data.isSelf && data.ready);
   const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState<Collectible | null>(null);
   const [sticker, setSticker] = useState<{ page: PaniniPage; sticker: PaniniSticker } | null>(null);

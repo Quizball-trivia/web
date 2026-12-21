@@ -4,42 +4,34 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { AnimatePresence } from "motion/react";
 import { Snowflake } from "lucide-react";
-import { toast } from "sonner";
 import { useLocale } from "@/contexts/LocaleContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
-import { StreakConfirm } from "./StreakConfirm";
 import { cn } from "@/lib/utils";
 import type { StreakState } from "@/features/rewards/rewards.api";
-import { useRewardsViewer } from "@/features/rewards/useRewards";
 import { StreakFlame } from "./StreakFlame";
 import { StreakMoment } from "./StreakMoment";
 import { openStreakSheet } from "./streakSheetStore";
 import { markSeen, noticeFor, seen } from "./streakMoments";
+import { usePageVisible } from "./usePageVisible";
+import { useRewardOpening } from "@/features/rewards/useRewardOpening";
 import { atRisk, timeLeft } from "./streakTime";
-import { useStreakPurchase } from "./useStreakPurchase";
 
 
 const noSubscribe = () => () => {};
 
-/** Play page (Season 3): the once-only "Streak saved" / "Streak lost" moments, the evening card. */
+/**
+ * Play page (Season 3): the once-only "Streak saved" animation (a freeze held it) and the evening card. A lost streak
+ * has no moment (owner 12-21): its repair waits in the streak window.
+ */
 export function StreakNotices({ streak }: { streak: StreakState | null }) {
   const notice = streak ? noticeFor(streak) : null;
   // Read from storage on the client only (the server treats every notice as seen, so nothing flashes on hydration).
   const alreadySeen = useSyncExternalStore(noSubscribe, () => (notice ? seen(notice.key) : true), () => true);
   const [closed, setClosed] = useState<string | null>(null);
-  // The repair confirm is for the account that opened it: another account signing in closes it.
-  const viewer = useRewardsViewer();
-  const [confirmFor, setConfirmFor] = useState<{ owner: string | undefined } | null>(null);
-  const [openedAs, setOpenedAs] = useState(viewer);
-  if (openedAs !== viewer) {
-    setOpenedAs(viewer);
-    setConfirmFor(null);
-  }
-  const confirming = confirmFor !== null && confirmFor.owner === viewer;
-  const purchase = useStreakPurchase();
-  const { t } = useLocale();
-  const tr = t as unknown as (key: string, params?: Record<string, string | number>) => string;
-  const open = notice && !alreadySeen && closed !== notice.key ? notice : null;
+  const visible = usePageVisible();
+  const due = notice && visible && !alreadySeen && closed !== notice.key ? notice : null;
+  // Never under a ceremony or another dialog: it waits until the screen is free.
+  const open = useRewardOpening(due ? `saved:${due.key}` : null) ? due : null;
 
   const close = () => {
     if (!notice) return;
@@ -47,38 +39,12 @@ export function StreakNotices({ streak }: { streak: StreakState | null }) {
     setClosed(notice.key);
   };
 
-  const buyFreeze = () => {
-    close();
-    openStreakSheet("freeze");
-  };
-
-  const repair = async () => {
-    if (!streak?.lost || !confirmFor) return;
-    const ok = await purchase.repair(streak.lost.lostDay, confirmFor.owner);
-    setConfirmFor(null);
-    if (ok) {
-      toast.success(tr("streak.repaired", { days: streak.lost.days }));
-      close();
-    } else {
-      toast.error(tr(purchase.error === "not_enough_coins" ? "streak.notEnoughCoins" : "streak.repairFailed"));
-    }
-  };
-
   return (
     <>
       {streak && <StreakRiskCard streak={streak} />}
       <AnimatePresence>
-        {open && <StreakMoment key={open.key} data={open.data} onClose={close} onRepair={() => setConfirmFor({ owner: viewer })} onBuyFreeze={buyFreeze} repairing={purchase.pending === "repair"} />}
+        {open && <StreakMoment key={open.key} data={open.data} onClose={close} />}
       </AnimatePresence>
-      {streak?.lost && (
-        <StreakConfirm
-          open={confirming} kind="repair"
-          title={tr("streak.repairTitle", { days: streak.lost.days })} body={tr("streak.repairConfirmBody")}
-          action={tr("streak.repairRestore")} coins={streak.lost.repairCoins}
-          affordable pending={purchase.pending === "repair"}
-          onConfirm={() => void repair()} onClose={() => setConfirmFor(null)}
-        />
-      )}
     </>
   );
 }

@@ -4458,6 +4458,8 @@
       "scopeOwned": "Sahip olunan",
       "toGo": "{n} kaldı",
       "complete": "tamam",
+      "isNew": "Yeni",
+      "newItems": "Yeni öğeler",
       "locked": "henüz yok",
       "notOwned": "Henüz yok",
       "yourProgress": "İlerlemen",

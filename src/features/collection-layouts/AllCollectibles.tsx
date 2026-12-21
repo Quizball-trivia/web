@@ -18,7 +18,7 @@ import type { AvatarCustomization } from "@/types/game";
 import { FAMILY, FAMILY_ORDER, SLOT_NAME, byClosest, countOwned, nextUp, type Collectible, type Family } from "./model";
 import { OwnSwitcher, PreviewProvider } from "./ProfileCollectionPreview";
 import { asTabLayout, COLLECTION_LAYOUT_PREVIEW, profileHref } from "./preview";
-import { Bar, Lock, Tap, Thing, TierTag, albumCount, useKindWord, useHow, useLab } from "./shared";
+import { Bar, Lock, Tap, Thing, TierTag, albumCount, newFirst, useHow, useIsNew, useKindWord, useLab } from "./shared";
 
 type View = "type" | "source";
 type Filter = "all" | "earned" | "locked";
@@ -209,7 +209,8 @@ const PREVIEW_ROWS = 3;
 
 function Group({ def, items, filter, preview, onAll, headed }: { def: GroupDef; items: Collectible[]; filter: Filter; preview: boolean; onAll: () => void; headed: boolean }) {
   const { t } = useLocale();
-  const earned = items.filter((c) => c.owned).sort(byClosest);
+  const isNew = useIsNew();
+  const earned = newFirst(items.filter((c) => c.owned).sort(byClosest), isNew);
   const locked = items.filter((c) => !c.owned).sort(byClosest);
   const rows = preview ? locked.slice(0, PREVIEW_ROWS) : locked;
   const cards = preview ? earned.slice(0, 6) : earned;

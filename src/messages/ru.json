@@ -4458,6 +4458,8 @@
       "scopeOwned": "Мои",
       "toGo": "осталось {n}",
       "complete": "собрано всё",
+      "isNew": "Новое",
+      "newItems": "Новые предметы",
       "locked": "ещё нет",
       "notOwned": "Ещё нет",
       "yourProgress": "Твой прогресс",

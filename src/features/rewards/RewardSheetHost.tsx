@@ -6,17 +6,14 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getSocket } from "@/lib/realtime/socket-client";
 import { useAuthStore } from "@/stores/auth.store";
 import { FINISH_EVENT } from "./finishEvents";
-import { ACCOUNT_MISMATCH, fetchGuestTray, fetchRewards, reportTimeZone, type FinishKey, type GuestTray, type RewardsState } from "./rewards.api";
-import { GuestTraySheet } from "./GuestTraySheet";
-import { peekGuestToken } from "@/lib/guest/guestSession";
-import { RewardSheet } from "./RewardSheet";
+import { ACCOUNT_MISMATCH, fetchRewards, reportTimeZone, type FinishKey } from "./rewards.api";
 import { REWARDS_QUERY_KEY, rewardsQueryKey } from "./useRewards";
 import { useRewardOpening } from "./useRewardOpening";
 import { doneWaiting, dropWaitingOf, keepWaiting, waitingRewards } from "./waitingRewards";
-import { StreakMoment } from "@/features/streaks/StreakMoment";
-import { PaniniMoment } from "@/features/stickers/PaniniMoment";
-import { STICKERS_ENABLED } from "@/lib/config";
+import { StreakMoment, type StreakMomentData } from "@/features/streaks/StreakMoment";
 import { markSeen, momentForFinish, seen } from "@/features/streaks/streakMoments";
+import { unlockPendingKey } from "@/features/unlock/useUnlockFeed";
+import { usePageVisible } from "@/features/streaks/usePageVisible";
 
 /** Ask again while a finish is still being counted (a ranked settlement, a match persisted after its end). */
 const RETRY_MS = [0, 800, 1_500, 2_500, 4_000, 6_000];
@@ -39,34 +36,28 @@ const signedInAccount = () => {
 
 /**
  * Mounted once (Season 3 only): hears finishes (API clients, ranked / Tic Tac Toe / Auction socket results), asks the
- * server what each counted for, and shows one reward sheet once the player has left the result for a browsing screen
- * (useRewardOpening): never over the result, a search or another game. One not seen yet survives a reload. Also reports the browser's zone, once a session.
+ * server what each counted for, and plays the streak animation when one extended the streak (owner 12-21: the only thing
+ * after a game; no reward window, card moment or sign-up tray). Waits until the player has left the result for a browsing
+ * screen (useRewardOpening). One not played yet survives a reload. Also reports the browser's zone, once a session.
  */
 export function RewardSheetHost() {
   const authStatus = useAuthStore((state) => state.status);
   const viewer = useAuthStore((state) => (state.status === "authenticated" ? state.user?.id ?? null : null));
   const queryClient = useQueryClient();
-  // One sheet at a time: a second finish while one is open waits for it to close. Each result is the account's that
-  // finished it: only the signed-in viewer's are shown, and a sign-out or another account clears the rest.
-  const [queue, setQueue] = useState<Array<{ owner: string; key: FinishKey; state: RewardsState }>>([]);
+  // One at a time. Each is the account's that finished it: a sign-out or another account clears the rest.
+  const [queue, setQueue] = useState<Array<{ owner: string; key: FinishKey; seenKey: string; moment: StreakMomentData }>>([]);
   const entry = queue.find((e) => e.owner === viewer) ?? null;
-  const sheet = entry?.state ?? null;
-  const [tray, setTray] = useState<{ keys: FinishKey[]; tray: GuestTray } | null>(null);
-  // The daily Sky Shot completion: its streak moment plays before that finish's sheet (once per finish).
-  const [momentDone, setMomentDone] = useState<Set<string>>(() => new Set());
-  // Then the Panini cards and packs that finish brought (nothing new: it closes at once).
-  const [paniniDone, setPaniniDone] = useState<Set<string>>(() => new Set());
   const shown = useRef(new Set<string>());
   const alive = useRef(true);
+  // Bumped on every sign-in change: a look-up begun before it is dropped, even when the same account is back.
+  const session = useRef(0);
   const active = authStatus === "authenticated";
-  const guest = authStatus === "anonymous";
 
   useEffect(() => {
     alive.current = true;
     return () => { alive.current = false; };
   }, []);
 
-  // Another account or signed out: the last one's results are dropped, not kept for later.
   const [queueViewer, setQueueViewer] = useState(viewer);
   if (queueViewer !== viewer) {
     setQueueViewer(viewer);
@@ -81,61 +72,36 @@ export function RewardSheetHost() {
     if (shown.current.has(id)) return;
     shown.current.add(id);
     keepWaiting({ owner, ...key });
+    const began = session.current;
+    const current = () => alive.current && session.current === began && signedInAccount() === owner;
     // Kept for the next page load only when the server could not be asked; a finish that counted for nothing is done.
     let unanswered = false;
     for (const [i, wait] of RETRY_MS.entries()) {
       await new Promise((resolve) => setTimeout(resolve, i === 0 ? SHOW_AFTER_MS : wait));
-      if (!alive.current || signedInAccount() !== owner) return; // signed out or another account: not its finish
-      let state: RewardsState | null | typeof ACCOUNT_MISMATCH;
+      if (!current()) return;
+      let state: Awaited<ReturnType<typeof fetchRewards>>;
       try {
         state = await fetchRewards(key, owner);
         unanswered = false;
       } catch {
         unanswered = true;
-        continue; // a dropped request: ask again
+        continue;
       }
-      if (!state || state === ACCOUNT_MISMATCH) return doneWaiting({ owner, ...key }); // rewards off, signed out, or answered for another account
-      if (signedInAccount() !== owner) return; // another account signed in meanwhile: not its finish
+      if (!state || state === ACCOUNT_MISMATCH) return doneWaiting({ owner, ...key });
+      if (!current()) return;
       if (state.finish) {
         queryClient.setQueryData(rewardsQueryKey(owner), { ...state, finish: null });
-        if (alive.current) setQueue((list) => [...list, { owner, key, state }]);
+        // What this finish unlocked shows as the "New" dot on Profile.
+        void queryClient.invalidateQueries({ queryKey: unlockPendingKey(owner) });
+        const seenKey = `finish:${state.finish.source}:${state.finish.ref}`;
+        const moment = seen(seenKey) ? null : momentForFinish(state);
+        if (!moment) return doneWaiting({ owner, ...key });
+        setQueue((list) => [...list, { owner, key, seenKey, moment }]);
         return;
       }
     }
     if (!unanswered) doneWaiting({ owner, ...key });
   }, [queryClient]);
-
-  // A guest: after a finish, what signing up would keep (the server fills the tray; shown once it holds something).
-  const lookUpTray = useCallback(async (key: FinishKey) => {
-    const id = `guest:${key.source}:${key.ref}`;
-    if (shown.current.has(id)) return;
-    shown.current.add(id);
-    const token = peekGuestToken();
-    if (!token) return;
-    keepWaiting({ owner: "guest", ...key });
-    for (const [i, wait] of RETRY_MS.slice(0, 3).entries()) {
-      await new Promise((resolve) => setTimeout(resolve, i === 0 ? SHOW_AFTER_MS : wait));
-      if (!alive.current) return;
-      const next = await fetchGuestTray(token);
-      // One tray sums every finish waiting: it stands for all of them, so closing it retires them all.
-      if (next?.matchday && !next.claimed) { setTray((prev) => ({ keys: [...(prev?.keys ?? []).filter((k) => k.source !== key.source || k.ref !== key.ref), key], tray: next })); return; }
-    }
-    doneWaiting({ owner: "guest", ...key });
-  }, []);
-
-  useEffect(() => {
-    if (!guest) return;
-    const onFinish = (event: Event) => {
-      const key = (event as CustomEvent<FinishKey>).detail;
-      if (key?.source && key.ref) void lookUpTray(key);
-    };
-    window.addEventListener(FINISH_EVENT, onFinish);
-    // Not seen before a reload: asked for again.
-    const restore = window.setTimeout(() => {
-      for (const { owner, source, ref } of waitingRewards()) if (owner === "guest") void lookUpTray({ source, ref });
-    }, 0);
-    return () => { window.clearTimeout(restore); window.removeEventListener(FINISH_EVENT, onFinish); };
-  }, [guest, lookUpTray]);
 
   useEffect(() => {
     if (!active) return;
@@ -159,19 +125,21 @@ export function RewardSheetHost() {
     };
   }, [active, lookUp]);
 
-  // Not seen before a reload: asked for again. Another account or a sign-out: the last one's are dropped for good.
-  const waitingOwner = viewer ?? (guest ? "guest" : null);
+  // Not played before a reload: asked for again. Another account or a sign-out: the last one's are dropped for good.
   const lastOwner = useRef<string | null>(null);
   useEffect(() => {
-    if (!waitingOwner) return;
-    if (lastOwner.current && lastOwner.current !== waitingOwner) dropWaitingOf(lastOwner.current);
-    lastOwner.current = waitingOwner;
-    if (waitingOwner === "guest") return;
+    if (!viewer && authStatus === "loading") return;
+    if (lastOwner.current !== viewer) session.current += 1;
+    if (lastOwner.current && lastOwner.current !== viewer) dropWaitingOf(lastOwner.current);
+    lastOwner.current = viewer;
+    if (!viewer) return;
+    // Finishes a guest left waiting under an older build (the sign-up tray is gone): nothing will show them.
+    dropWaitingOf("guest");
     const restore = window.setTimeout(() => {
-      for (const { owner, source, ref } of waitingRewards()) if (owner === waitingOwner) void lookUp({ source, ref }, owner);
+      for (const { owner, source, ref } of waitingRewards()) if (owner === viewer) void lookUp({ source, ref }, owner);
     }, 0);
     return () => window.clearTimeout(restore);
-  }, [waitingOwner, lookUp]);
+  }, [viewer, authStatus, lookUp]);
 
   useEffect(() => {
     if (!active) return;
@@ -192,27 +160,26 @@ export function RewardSheetHost() {
     }).catch(() => undefined);
   }, [active, queryClient]);
 
-  const sheetKey = sheet ? `${sheet.finish?.source}:${sheet.finish?.ref}` : "";
-  const open = useRewardOpening(tray && guest ? "tray" : entry ? `${entry.owner}:${sheetKey}` : null);
-  if (tray && guest) {
-    const closeTray = () => { for (const key of tray.keys) doneWaiting({ owner: "guest", ...key }); setTray(null); };
-    return <AnimatePresence>{open && <GuestTraySheet key="tray" tray={tray.tray} onClose={closeTray} />}</AnimatePresence>;
-  }
-  const closeSheet = () => {
-    if (entry) doneWaiting({ owner: entry.owner, ...entry.key });
-    setQueue((list) => list.filter((e) => e !== entry));
-  };
-  const moment = sheet && !momentDone.has(sheetKey) && !seen(`finish:${sheetKey}`) ? momentForFinish(sheet) : null;
-  const closeMoment = () => {
-    markSeen(`finish:${sheetKey}`);
-    setMomentDone((done) => new Set(done).add(sheetKey));
-  };
-  // Keyed by viewer: on an account change the last account's sheet goes at once, without an exit animation.
+  const finishKey = entry ? `${entry.key.source}:${entry.key.ref}` : "";
+  const visible = usePageVisible();
+  const open = useRewardOpening(entry && visible ? `${entry.owner}:${finishKey}` : null);
+  const close = useCallback((done: typeof entry) => {
+    if (!done) return;
+    markSeen(done.seenKey);
+    doneWaiting({ owner: done.owner, ...done.key });
+    setQueue((list) => list.filter((e) => e !== done));
+  }, []);
+  // Another tab may have played it while this one waited (the seen list is shared): retired without playing.
+  const playedElsewhere = open && !!entry && seen(entry.seenKey);
+  useEffect(() => {
+    if (!playedElsewhere) return;
+    const timer = window.setTimeout(() => close(entry), 0);
+    return () => window.clearTimeout(timer);
+  }, [playedElsewhere, entry, close]);
+  // Keyed by viewer: on an account change the last account's moment goes at once, without an exit animation.
   return (
     <AnimatePresence key={viewer ?? "none"} mode="wait">
-      {!open ? null : moment ? <StreakMoment key={`moment:${sheetKey}`} data={moment} onClose={closeMoment} />
-        : sheet && STICKERS_ENABLED && !paniniDone.has(sheetKey) ? <PaniniMoment key={`panini:${sheetKey}`} onClose={() => setPaniniDone((done) => new Set(done).add(sheetKey))} />
-        : sheet && <RewardSheet key={sheetKey} state={sheet} onClose={closeSheet} />}
+      {open && entry && !playedElsewhere && <StreakMoment key={`moment:${finishKey}`} data={entry.moment} onClose={() => close(entry)} />}
     </AnimatePresence>
   );
 }
