@@ -68,9 +68,9 @@ export interface WlLiveState {
 
 /** How long a typed Sky Shot answer may wait for its reply: the server's live check (6 s) and the network. */
 const SKY_ACK_MS = 9_000;
-/** At the reveal the stored answer comes back at once, and the next question is about 4 s away: ask again quickly. */
-const SKY_REVEAL_ACK_MS = 1_500;
-const SKY_REVEAL_RETRY_ACK_MS = 3_000;
+/** At the reveal the stored answer comes back at once, and the next question is about 4 s away: ask again this soon,
+    still listening for the earlier reply (a slow line's first one may be the only one in time). */
+const SKY_REVEAL_AGAIN_MS = 1_500;
 const SKY_REVEAL_RETRIES = 3;
 /** A pause before asking again after a server error (a timeout has already waited). */
 const SKY_ERROR_RETRY_MS = 400;
@@ -604,13 +604,28 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
         setRecovering(attemptId);
       };
 
-      const send = (retriesLeft: number) => {
+      let retriesLeft = !sky ? 2 : isRevealed() ? SKY_REVEAL_RETRIES : 1;
+      let waiting = 0;
+      const again = () => {
+        retriesLeft -= 1;
+        send();
+      };
+      const againIn = (ms: number, still: () => boolean = () => true) => {
+        setTimeout(() => {
+          const live = requestRef.current === request && inFlightRef.current === attemptId && currentAttemptRef.current?.attempt_id === attemptId;
+          if (live && retriesLeft > 0 && still()) again();
+        }, ms);
+      };
+
+      const send = () => {
         // socket.timeout() rewrites ack callbacks to (err, res); our manual
         // event map doesn't model that transform, hence the local cast.
         // Sky Shot: the reply can wait for the live answer check.
         const atReveal = sky && isRevealed();
-        const wait = !sky ? 4_000 : !atReveal ? SKY_ACK_MS : retriesLeft === SKY_REVEAL_RETRIES ? SKY_REVEAL_ACK_MS : SKY_REVEAL_RETRY_ACK_MS;
-        const emitter = connectSocket().timeout(wait) as unknown as {
+        let heard = false;
+        waiting += 1;
+        if (atReveal) againIn(SKY_REVEAL_AGAIN_MS, () => !heard);
+        const emitter = connectSocket().timeout(sky && !atReveal ? SKY_ACK_MS : 4_000) as unknown as {
           emit: (
             event: 'wl:answer',
             data: { tournament_id: string; attempt_id: string; answer: unknown },
@@ -621,6 +636,8 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
           'wl:answer',
           { tournament_id: tournamentId, attempt_id: attemptId, answer },
           (err: Error | null, ack?: WlAnswerAck) => {
+            heard = true;
+            waiting -= 1;
             // Scope everything to the attempt this submit belonged to — a late
             // ack for a previous attempt must not lock or score the next one.
             if (currentAttemptRef.current?.attempt_id !== attemptId) {
@@ -630,6 +647,8 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
             // Only an accepted answer still counts once this send was given up on (a disconnect): anything else would
             // speak for the answer typed after it.
             if (requestRef.current !== request && !ack?.accepted) return;
+            // Settled already, by the snapshot or by the other lookup of this reveal.
+            if (sky && (inFlightRef.current !== attemptId || answeredRef.current?.accepted) && (!ack?.accepted || answeredRef.current?.accepted)) return;
             const cur = screenRef.current;
             const revealed = isRevealed();
             // A server error says nothing about a typed answer, which may be stored already: the same as no reply.
@@ -646,14 +665,13 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
                 keepWaiting();
                 return;
               }
-              if (retriesLeft > 0 && (attempt.deadlineAt > serverNow() || (sky && revealed))) {
-                if (!failed) {
-                  send(retriesLeft - 1);
-                  return;
-                }
-                setTimeout(() => {
-                  if (inFlightRef.current === attemptId && requestRef.current === request) send(retriesLeft - 1);
-                }, SKY_ERROR_RETRY_MS);
+              if (atReveal) {
+                // Another lookup may still answer; a timed-out one has been followed up already.
+                if (failed && retriesLeft > 0) againIn(SKY_ERROR_RETRY_MS);
+                if (waiting > 0 || retriesLeft > 0) return;
+              } else if (retriesLeft > 0 && attempt.deadlineAt > serverNow()) {
+                if (failed) againIn(SKY_ERROR_RETRY_MS);
+                else again();
                 return;
               }
               if (sky && revealed) {
@@ -707,7 +725,7 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
           },
         );
       };
-      send(!sky ? 2 : isRevealed() ? SKY_REVEAL_RETRIES : 1);
+      send();
     },
     [tournamentId, serverNow, setRecovering],
   );

@@ -15,7 +15,7 @@ class FakeSocket {
   handlers = new Map<string, Set<Handler>>();
   emits: Array<{ event: string; data: unknown }> = [];
   /** Captured wl:answer sends: [payload, cb] with timeout-style callbacks. */
-  answerSends: Array<{ data: Record<string, unknown>; timeoutMs: number; cb: (err: Error | null, ack?: WlAnswerAck) => void }> = [];
+  answerSends: Array<{ data: Record<string, unknown>; cb: (err: Error | null, ack?: WlAnswerAck) => void }> = [];
   subscribeCount = 0;
   subscribeAck: { ok: boolean; seq?: number; reason?: string; snapshot?: WlSubscribeSnapshot | null } = { ok: true, seq: 0 };
   /** When true, subscribe acks are held until releaseSubscribeAck(). */
@@ -47,9 +47,10 @@ class FakeSocket {
     for (const ack of acks) ack(this.subscribeAck);
   }
   timeout(timeoutMs: number) {
+    void timeoutMs;
     return {
       emit: (event: string, data: Record<string, unknown>, cb: (err: Error | null, ack?: WlAnswerAck) => void) => {
-        if (event === 'wl:answer') this.answerSends.push({ data, cb, timeoutMs });
+        if (event === 'wl:answer') this.answerSends.push({ data, cb });
       },
     };
   }
@@ -709,14 +710,59 @@ describe('useWlLive', () => {
       }
     });
 
-    it('at the reveal a lost reply is given up on fast enough to ask again before the next question', () => {
-      const { result, live } = open();
-      act(() => fakeSocket.fire('wl:reveal', reveal(live, 60)));
-      expect(fakeSocket.answerSends[0]!.timeoutMs).toBe(9_000);
-      expect(fakeSocket.answerSends[1]!.timeoutMs).toBeLessThanOrEqual(1_500);
-      act(() => fakeSocket.answerSends[1]!.cb(new Error('timeout')));
-      act(() => fakeSocket.answerSends[2]!.cb(null, hit));
-      expect(result.current.screen.kind === 'reveal' && result.current.screen.answer?.accepted).toBe(true);
+    it.each([['the first', 1], ['the second', 2]])('a slow reveal lookup is asked for again, and whichever reply comes first counts once (%s)', (_, winner) => {
+      vi.useFakeTimers();
+      try {
+        const { result, live } = open();
+        act(() => fakeSocket.fire('wl:reveal', reveal(live, 60)));
+        expect(fakeSocket.answerSends).toHaveLength(2);
+        act(() => { vi.advanceTimersByTime(1_500); });
+        expect(fakeSocket.answerSends).toHaveLength(3);
+        act(() => fakeSocket.answerSends[winner]!.cb(null, hit));
+        const nonce = result.current.retryNonce;
+        act(() => fakeSocket.answerSends[3 - winner]!.cb(null, closed));
+        act(() => { vi.advanceTimersByTime(5_000); });
+        expect(fakeSocket.answerSends).toHaveLength(3);
+        expect(result.current.retryNonce).toBe(nonce);
+        expect(result.current.recovering).toBeNull();
+        expect(result.current.score).toBe(60);
+        expect(result.current.screen.kind === 'reveal' && result.current.screen.answer?.accepted).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('reveal lookups that all time out stay open, not a miss', () => {
+      vi.useFakeTimers();
+      try {
+        const { result, live } = open();
+        act(() => fakeSocket.fire('wl:reveal', reveal(live, 60)));
+        const nonce = result.current.retryNonce;
+        act(() => { vi.advanceTimersByTime(1_500); });
+        act(() => { vi.advanceTimersByTime(1_500); });
+        act(() => { vi.advanceTimersByTime(1_500); });
+        act(() => { vi.advanceTimersByTime(1_500); });
+        expect(fakeSocket.answerSends).toHaveLength(5);
+        for (let i = 1; i <= 4; i += 1) act(() => fakeSocket.answerSends[i]!.cb(new Error('timeout')));
+        expect(result.current.recovering).toBe(live.attempt_id);
+        expect(result.current.retryNonce).toBe(nonce);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('a retry waiting after a server error is not sent once the question is gone', () => {
+      vi.useFakeTimers();
+      try {
+        const { live } = open();
+        act(() => fakeSocket.fire('wl:reveal', reveal(live, 60)));
+        act(() => fakeSocket.answerSends[1]!.cb(null, { accepted: false, reason: 'invalid' }));
+        act(() => fakeSocket.fire('wl:game_result', { type: 'game_result', tournamentId: TID, seq: 3, serverNowAtEmit: Date.now(), board: [], eliminated_user_ids: [] }));
+        act(() => { vi.advanceTimersByTime(5_000); });
+        expect(fakeSocket.answerSends).toHaveLength(2);
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it('a failed resubscribe does not keep the box shut: the lost answer is asked about anyway', () => {
