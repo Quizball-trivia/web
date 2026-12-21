@@ -60,7 +60,7 @@ function RankLabel({ slug, rank, points, rate, layer }: {
   slug: string; rank?: number; points?: number; rate: number | null; layer?: boolean;
 }) {
   const { t, locale } = useLocale();
-  const unit = slug === "auction" ? t("leaderboard.colAP") : slug === "mini-football-grid" && !layer ? t("leaderboard.colTP") : t("leaderboard.colRP");
+  const unit = slug === "auction" && !layer ? t("leaderboard.colAP") : slug === "mini-football-grid" && !layer ? t("leaderboard.colTP") : t("leaderboard.colRP");
   if (!rank && rate === null) return <Format slug={slug} />;
   return (
     <>

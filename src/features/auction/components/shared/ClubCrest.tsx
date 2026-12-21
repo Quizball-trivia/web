@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { CrestDisc } from '@/components/shared/CrestDisc';
 import { resolveClubCrestByName } from '@/lib/clubs';
 
 /**
@@ -22,13 +22,10 @@ export function ClubCrest({
   const resolved = resolveClubCrestByName(club ?? null);
   if (!resolved) return null;
   return (
-    <Image
+    <CrestDisc
       src={resolved.logo}
       alt={resolved.label}
-      width={size * 2}
-      height={size * 2}
-      unoptimized
-      className={`object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] ${className}`}
+      className={`shadow-[0_1px_2px_rgba(0,0,0,0.5)] ${className}`}
       style={{ width: size, height: size }}
     />
   );

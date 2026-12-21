@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import { memo, useId, useMemo, type CSSProperties } from "react";
 
 import { ballSrc, tifoColors, tifoGrid, type TifoSignature } from "./items";
@@ -48,6 +49,59 @@ export const TifoPatch = memo(function TifoPatch({ sig, cols = 44, rows = 13, ga
           ))}
         </g>
       )}
+    </svg>
+  );
+});
+
+/**
+ * The stand holds the tifo up as a card stunt: after `delay` seconds the rows flip up from the bottom, a light runs
+ * across the cards, then they go down again and the stand is empty. Plays once; nothing is left on screen after.
+ */
+export const TifoStunt = memo(function TifoStunt({ sig, cols = 26, rows = 10, delay = 2, className }: {
+  sig: TifoSignature;
+  cols?: number;
+  rows?: number;
+  delay?: number;
+  className?: string;
+}) {
+  const grid = useMemo(() => tifoGrid(sig, cols, rows), [sig, cols, rows]);
+  const byRow = useMemo(() => {
+    const out: { r: number; c: number; w: number; v: number }[][] = Array.from({ length: rows }, () => []);
+    for (const k of runs(grid)) out[k.r]?.push(k);
+    return out;
+  }, [grid, rows]);
+  const glow = useId().replace(/:/g, "");
+  const pal = sig.palette;
+  const RISE = 0.05;
+  const SHOW = 2.3;
+  return (
+    <svg viewBox={`0 0 ${cols} ${rows}`} preserveAspectRatio="none" className={className} aria-hidden data-tifo-stunt>
+      <defs>
+        <linearGradient id={glow} x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {byRow.map((line, r) => (
+        <motion.g
+          key={r}
+          style={{ transformBox: "fill-box", transformOrigin: "50% 100%" }}
+          initial={{ scaleY: 0, opacity: 0 }}
+          animate={{ scaleY: [0, 1.15, 1, 1, 0], opacity: [0, 1, 1, 1, 0] }}
+          transition={{ duration: SHOW, delay: delay + (rows - 1 - r) * RISE, times: [0, 0.07, 0.11, 0.84, 0.95], ease: "easeOut" }}
+        >
+          <rect x={0} y={r} width={cols} height={1} fill={pal[0] ?? "#0B1630"} />
+          {line.map((k) => (k.v === 0 ? null : <rect key={k.c} x={k.c} y={r} width={k.w} height={1} fill={pal[k.v % pal.length] ?? pal[1]} />))}
+          <line x1={0} x2={cols} y1={r + 1} y2={r + 1} stroke="rgba(0,0,0,0.28)" strokeWidth={0.08} />
+        </motion.g>
+      ))}
+      <motion.rect
+        y={0} height={rows} width={cols * 0.35} fill={`url(#${glow})`}
+        initial={{ x: -cols * 0.4, opacity: 0 }}
+        animate={{ x: [-cols * 0.4, cols * 1.05], opacity: [0, 1, 1, 0] }}
+        transition={{ duration: 0.8, delay: delay + rows * RISE + 0.35, ease: "easeInOut", opacity: { duration: 0.8, delay: delay + rows * RISE + 0.35, times: [0, 0.15, 0.85, 1] } }}
+      />
     </svg>
   );
 });

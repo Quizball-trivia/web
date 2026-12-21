@@ -48,6 +48,7 @@ export function toRecentMatchSummaries(response: RecentMatchesResponse): RecentM
     matchId: item.matchId,
     mode: item.mode,
     competition: item.competition ?? (item.mode === "friendly" ? "friendly" : "ranked"),
+    game: item.game ?? null,
     status: item.status,
     result: item.result,
     endedAt: item.endedAt,

@@ -1367,6 +1367,7 @@
     "colRank": "ადგილი",
     "colPlayer": "მოთამაშე",
     "colTier": "ლიგა",
+    "colElo": "ელო",
     "colRP": "RP",
     "resetsIn": "განახლდება",
     "season": "სეზონი {n}",
