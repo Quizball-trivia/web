@@ -162,3 +162,8 @@
     right: 400px;
   }
 }
+
+.qbHub.friendsColumn.liveFriends .friendDetails {
+  & .busy { color: hsl(var(--brand-cyan)); }
+  & .idle { color: hsl(var(--brand-orange)); }
+}

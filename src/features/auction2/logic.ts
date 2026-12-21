@@ -1,6 +1,7 @@
 import { playedRating } from './positions';
 import type {
   Auction2Fixture,
+  Auction2Footballer,
   Auction2Lot,
   Auction2MatchEvent,
   Auction2Seat,
@@ -55,6 +56,10 @@ export type TournamentStage =
   | { kind: 'table'; matchday: number }
   /** The pause after a matchday's table in which the managers may change their tactic. */
   | { kind: 'change'; matchday: number; remainingMs: number }
+  /** Both semi-finals at once (five or six managers), after the league and before the final. */
+  | { kind: 'semis'; progress: number; elapsedMs: number }
+  /** A semi-final level after 90 minutes: its shootout, played out before the final (both at once). */
+  | { kind: 'semiShootout'; progress: number; elapsedMs: number }
   | { kind: 'final'; progress: number; elapsedMs: number }
   | { kind: 'shootout'; progress: number; elapsedMs: number }
   | { kind: 'awards'; progress: number }
@@ -76,14 +81,16 @@ export function changeMsAfter(timeline: Auction2Timeline, matchday: number, matc
 
 /**
  * Where the replay is, from the server's start time and timetable:
- * intro, then each matchday followed by the table, the final, a shootout when
- * the final ended level, and the awards.
+ * intro, then each matchday followed by the table, the semi-finals (when the tournament has them), the final, a
+ * shootout when the final ended level, and the awards.
  */
 export function tournamentStageAt(
   elapsedMs: number,
   timeline: Auction2Timeline,
   matchdays: number,
-  finalOnPenalties = false
+  finalOnPenalties = false,
+  semis = false,
+  semisOnPenalties = false
 ): TournamentStage {
   let at = Math.max(0, elapsedMs);
   if (at < timeline.introMs) return { kind: 'intro', progress: at / timeline.introMs };
@@ -97,6 +104,12 @@ export function tournamentStageAt(
     if (at < changeMs) return { kind: 'change', matchday, remainingMs: changeMs - at };
     at -= changeMs;
   }
+  const semiMs = semis ? timeline.semiMs ?? timeline.matchdayMs : 0;
+  if (at < semiMs) return { kind: 'semis', progress: at / semiMs, elapsedMs: at };
+  at -= semiMs;
+  const semiShootoutMs = semis && semisOnPenalties ? timeline.shootoutMs ?? 0 : 0;
+  if (at < semiShootoutMs) return { kind: 'semiShootout', progress: at / semiShootoutMs, elapsedMs: at };
+  at -= semiShootoutMs;
   if (at < timeline.finalMs) return { kind: 'final', progress: at / timeline.finalMs, elapsedMs: at };
   at -= timeline.finalMs;
   const shootoutMs = finalOnPenalties ? timeline.shootoutMs ?? 0 : 0;
@@ -216,7 +229,7 @@ const SPECTACULAR_STYLES = ['bicycle', 'solo', 'chip', 'screamer'];
  */
 export function goalOfTournament(tournament: Auction2Tournament): { fixture: Auction2Fixture; goal: Auction2MatchEvent } | null {
   let best: { fixture: Auction2Fixture; goal: Auction2MatchEvent; points: number } | null = null;
-  for (const fixture of [...tournament.league, tournament.final]) {
+  for (const fixture of [...tournament.league, ...(tournament.semis ?? []), tournament.final]) {
     let home = 0, away = 0;
     for (const event of fixture.events ?? []) {
       if (event.type !== 'goal') continue;
@@ -228,7 +241,7 @@ export function goalOfTournament(tournament: Auction2Tournament): { fixture: Auc
       const notLost = isHome ? fixture.homeGoals >= fixture.awayGoals : fixture.awayGoals >= fixture.homeGoals;
       const points = (event.keeperUp ? 10 : event.style && SPECTACULAR_STYLES.includes(event.style) ? 5 : event.how === 'long_shot' || event.how === 'free_kick' ? 3 : event.style === 'header' ? 1 : 0)
         + (event.minute >= 88 && (lead === 1 || lead === 0) && notLost ? 3 : 0)
-        + (fixture.stage === 'final' ? 2 : 0);
+        + (fixture.stage === 'final' ? 2 : fixture.stage === 'semi' ? 1 : 0);
       if (!best || points > best.points) best = { fixture, goal: event, points };
     }
   }
@@ -259,9 +272,9 @@ export interface TournamentStats {
   mostGoals: Auction2Fixture | null;
 }
 
-/** The whole tournament in numbers: every league game and the final (its 90 minutes; the shootout does not count). */
+/** The whole tournament in numbers: every league game, the semi-finals and the final (90 minutes each; shootouts do not count). */
 export function tournamentStats(tournament: Auction2Tournament): TournamentStats {
-  const fixtures = [...tournament.league, tournament.final];
+  const fixtures = [...tournament.league, ...(tournament.semis ?? []), tournament.final];
   const rows = new Map<string, TeamTournamentStats>(tournament.table.map((row) => [row.seatId, {
     seatId: row.seatId, played: 0, won: 0, drawn: 0, lost: 0, goalsFor: 0, goalsAgainst: 0, cleanSheets: 0,
     shots: 0, shotsOnTarget: 0, possession: 0, expectedGoals: 0, yellowCards: 0,
@@ -364,13 +377,16 @@ export function leagueRounds(tournament: Auction2Tournament): { rounds: 1 | 2; p
 export const roundOfMatchday = (matchday: number, perRound: number): number => Math.max(1, Math.ceil(matchday / Math.max(1, perRound)));
 
 /**
- * A manager's next game once `completed` matchdays have been shown: the league fixture of the next matchday, or the
- * final after the last one (null when he is not in it, or rests that matchday).
+ * A manager's next game once `completed` matchdays have been shown: the league fixture of the next matchday, or after
+ * the last one his semi-final (when the tournament has them) or the final (null when he is not in it, or rests that matchday).
  */
 export function nextMatchOf(tournament: Auction2Tournament, seatId: string | null, completed: number): Auction2Fixture | null {
   if (!seatId) return null;
   const has = (fixture: Auction2Fixture) => fixture.homeSeatId === seatId || fixture.awaySeatId === seatId;
-  if (completed >= leagueMatchdays(tournament)) return has(tournament.final) ? tournament.final : null;
+  if (completed >= leagueMatchdays(tournament)) {
+    if (tournament.semis?.length) return tournament.semis.find(has) ?? null;
+    return has(tournament.final) ? tournament.final : null;
+  }
   return tournament.league.find((fixture) => fixture.matchday === completed + 1 && has(fixture)) ?? null;
 }
 
@@ -387,4 +403,59 @@ export function lastMatchOf(tournament: Auction2Tournament, seatId: string, comp
   return tournament.league
     .filter((fixture) => fixture.matchday <= completed && (fixture.homeSeatId === seatId || fixture.awaySeatId === seatId))
     .sort((x, y) => y.matchday - x.matchday)[0] ?? null;
+}
+
+export interface MarketPick { seatId: string; footballer: Auction2Footballer; price: number }
+export interface MarketReport {
+  /** The best value: far better than what he cost, against every other signing. */
+  steal: MarketPick | null;
+  /** The worst value: a lot of money for what he turned out to be. */
+  flop: MarketPick | null;
+  priciest: MarketPick | null;
+  /** The highest-rated player bought. */
+  best: MarketPick | null;
+  /** Who spent the most, and who kept the most. */
+  spender: { seatId: string; spent: number } | null;
+  saver: { seatId: string; left: number } | null;
+}
+
+/**
+ * The market once bidding is over (ratings are on the table): each signing's value is how far his rating stands above
+ * the field less how far his price does (both in standard deviations), so a cheap 85 is a steal and a dear 72 a flop.
+ */
+export function marketReport(state: Pick<Auction2State, 'seats'>): MarketReport {
+  const picks: MarketPick[] = [];
+  for (const seat of state.seats) {
+    for (const line of Object.values(seat.squad)) {
+      for (const footballer of line) {
+        const price = seat.paid[footballer.id] ?? 0;
+        if (price > 0 && typeof footballer.rating === 'number' && !footballer.academy) picks.push({ seatId: seat.seatId, footballer, price });
+      }
+    }
+  }
+  const spender = state.seats.reduce<MarketReport['spender']>((top, seat) => {
+    const spent = Object.values(seat.paid).reduce((sum, price) => sum + price, 0);
+    return !top || spent > top.spent ? { seatId: seat.seatId, spent } : top;
+  }, null);
+  const saver = state.seats.reduce<MarketReport['saver']>((top, seat) => (!top || seat.budget > top.left ? { seatId: seat.seatId, left: seat.budget } : top), null);
+  if (picks.length === 0) return { steal: null, flop: null, priciest: null, best: null, spender, saver };
+  const spread = (values: number[]) => {
+    const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+    const sd = Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length) || 1;
+    return (value: number) => (value - mean) / sd;
+  };
+  const rating = spread(picks.map((pick) => pick.footballer.rating!));
+  const price = spread(picks.map((pick) => pick.price));
+  const value = (pick: MarketPick) => rating(pick.footballer.rating!) - price(pick.price);
+  const by = (score: (pick: MarketPick) => number) => picks.reduce((top, pick) => (score(pick) > score(top) ? pick : top));
+  const steal = picks.length >= 3 ? by(value) : null;
+  const flop = picks.length >= 3 ? by((pick) => -value(pick)) : null;
+  return {
+    steal,
+    flop: flop && flop !== steal ? flop : null,
+    priciest: by((pick) => pick.price),
+    best: by((pick) => pick.footballer.rating!),
+    spender,
+    saver,
+  };
 }

@@ -1,16 +1,6 @@
 {
   "deviceStore": {
-    "topUpsUnavailable": "Şu anda jeton satın alınamıyor. Mevcut jetonlarını kullanmaya devam edebilirsin.",
-    "month": "Aylık",
-    "year": "Yıllık",
-    "renew": "İptal edilene kadar otomatik yenilenir.",
-    "manage": "Aboneliği yönet",
-    "restore": "Satın alımları geri yükle",
-    "restored": "Satın alımlar geri yüklendi.",
-    "none": "Geri yüklenecek satın alım yok.",
-    "retry": "Tekrar dene veya satın alımlarını geri yükle.",
-    "until": "{date} tarihine kadar etkin",
-    "original": "Aboneliğini satın aldığın yerden yönet."
+    "topUpsUnavailable": "Şu anda jeton satın alınamıyor. Mevcut jetonlarını kullanmaya devam edebilirsin."
   },
   "season3": {
     "eyebrow": "SEZON 3 · SENİN FİKRİN",
@@ -51,7 +41,6 @@
     "redirecting": "Yönlendiriliyor...",
     "beta": "Beta",
     "altCoins": "Jeton",
-    "altTickets": "Bilet",
     "altWorldCupTrophy": "Dünya Kupası Kupası",
     "altAvatar": "Avatar",
     "altLogo": "QuizBall Logosu",
@@ -77,6 +66,8 @@
     "backOnline": "Tekrar çevrimiçi"
   },
   "navigation": {
+    "friends": "Arkadaşlar",
+    "rooms": "Odalar",
     "events": "Etkinlikler",
     "home": "Ana Sayfa",
     "leaderboard": "Sıralama",
@@ -90,7 +81,6 @@
   "matchCancelled": {
     "eyebrow": "Sonuçsuz",
     "title": "Maç iptal edildi",
-    "ticketRefunded": "Giriş biletin iade edildi.",
     "noResult": "Sonuç kaydedilmedi.",
     "playAgain": "Tekrar Oyna",
     "returnToPlay": "Oyuna Dön"
@@ -247,16 +237,9 @@
       "all": "Tümü",
       "noResults": "“{query}” için hiçbir şey bulunamadı",
       "found": "Sonuç olan bölümler: {count}",
-      "helplines": "Jokerler",
       "packs": "Paketler"
     },
     "sessionExpired": "Oturum süresi doldu. Lütfen tekrar giriş yap.",
-    "ticketsAlreadyFull": "Biletler zaten dolu.",
-    "ticketLimitReached": "Limit aşıldı",
-    "ticketUnlocksIn": "{time} içinde açılıyor",
-    "ticketPurchaseLimit": "Günlük bilet satın alma limitine ulaştın (günde 5 bilet).",
-    "ticketPurchaseLimitIn": "Günlük bilet limiti aşıldı. Sonraki alım {time} sonra.",
-    "ticketDailyAllowanceLeft": "Bugün yalnızca {count} bilet daha alabilirsin.",
     "unableToStartCheckout": "Ödemeye başlayamadım.",
     "purchaseCompleted": "Satın alma tamamlandı.",
     "notEnoughCoins": "Yeterli jetonun yok.",
@@ -264,34 +247,15 @@
     "purchaseCancelled": "Satın alma iptal edildi.",
     "couldNotSaveAvatar": "Avatar kaydedilemedi.",
     "notPurchasableYet": "Bu öğe henüz satın alınamaz.",
-    "noCoinBundle": "Şu anda jeton paketi mevcut değil.",
-    "notEnoughTicketSpace": "Yeterli bilet alanın yok.",
-    "unlockBundle": "Paketi Aç",
-    "topUpTicketsDesc": "Sıralamalı arena biletlerini doldur",
     "coinsTitle": "Jetonlar",
     "coinsSubtitle": "Cüzdanını güçlendir",
-    "ticketsTitle": "Biletler",
     "hairTitle": "Saç",
     "glassesTitle": "Gözlükler",
-    "unlock": "Kilidi Aç",
-    "theArena": "Arenanın",
-    "bundleDescription": "Sıralamadaki tırmanışına hızlı başlamak için {tickets} bilet kazan. Biletler, sınırın altındayken saatlik olarak yenilenir.",
-    "ticketsCount": "10 Arena Bileti",
-    "bonusCoinsCount": "5.000 Bonus Jeton",
-    "noAds7Days": "Reklamsız/7 Gün",
-    "xpBoost": "2x DP Artışı",
-    "limitedTimeOffer": "Sınırlı Süreli Teklif",
-    "onlyFor": "Sadece",
-    "proStarterPack": "Pro Başlangıç Paketi",
-    "bestValue": "En İyi Değer",
     "mostPopular": "EN POPÜLER",
     "handful": "Bir Avuç",
     "pouch": "Kese",
     "chest": "Sandık",
     "vault": "Kasa",
-    "ticket": "Bilet",
-    "tickets": "Biletler",
-    "full": "Dolu",
     "facialHairTitle": "Sakal",
     "jerseysTitle": "Forma",
     "owned": "Sahip Olunan",
@@ -544,7 +508,6 @@
     },
     "moreCoins": "{n} daha",
     "newTitle": "Yeni",
-    "helplinesTile": "Kick Off jokerleri",
     "buyCoins": "Jeton al",
     "kit_socks_matchday": "Maç Günü Tozluğu",
     "kit_socks_ever_present_s3": "Hiç Aksatmaz Tozluğu · S3",
@@ -655,7 +618,16 @@
     "noOnline": "Çevrimiçi arkadaş yok",
     "expand": "Arkadaşları göster, {count} çevrimiçi, {alerts} bildirim",
     "more": "{count} arkadaş daha göster",
-    "trigger": "Arkadaşlar, {count} çevrimiçi, {alerts} bildirim"
+    "trigger": "Arkadaşlar, {count} çevrimiçi, {alerts} bildirim",
+    "idle": "Boşta",
+    "lastSeen": "Son görülme {time}",
+    "hostingRoom": "Oda kurdu",
+    "searching": "Maç arıyor",
+    "searchingRanked": "Dereceli maç arıyor",
+    "inLobby": "Lobide",
+    "playingRanked": "Dereceli oynuyor",
+    "playingOnline": "Çevrimiçi oynuyor",
+    "playingFriends": "Arkadaşlarıyla oynuyor"
   },
   "socialScreen": {
     "friends": "Arkadaşlar",
@@ -680,7 +652,15 @@
     "sent": "Gönderildi",
     "accept": "Kabul Et",
     "decline": "Reddet",
-    "pending": "Bekliyor"
+    "pending": "Bekliyor",
+    "onlineGroup": "Çevrimiçi ({count})",
+    "offlineGroup": "Çevrimdışı ({count})",
+    "moreActions": "{name} için diğer seçenekler",
+    "removeConfirm": "{name} arkadaşlarından çıkarılsın mı?",
+    "remove": "Çıkar",
+    "yourFriends": "Arkadaşların",
+    "otherPlayers": "Diğer oyuncular",
+    "message": "Mesaj"
   },
   "onboarding": {
     "goBack": "Geri Dön",
@@ -1436,14 +1416,6 @@
     "invalidRoomCode": "Geçersiz Oda Kodu",
     "srDescription": "Bir oda oluştur veya davet koduyla mevcut bir odaya katıl."
   },
-  "premiumUnlock": {
-    "title": "Premium açıldı!",
-    "month": "Aylık plan",
-    "year": "Yıllık plan",
-    "replay": "Tekrar oynat",
-    "replaySound": "Sesli tekrar oynat",
-    "test": "Test modu"
-  },
   "modeConfirm": {
     "rankedTitlePrefix": "1V1",
     "rankedTitleRest": "Sıralamalı",
@@ -1460,24 +1432,7 @@
     "soloTitleRest": "Antrenman",
     "soloDescription": "Yapay zekaya karşı becerilerini geliştir.",
     "soloStatLeft": "Kendi Temponda",
-    "soloStatRight": "Kazanılan DP",
-    "playForTicket": "{count} Bilet için oyna",
-    "playForTickets": "{count} Bilet için oyna",
-    "outOfTickets": "Biletin bitti",
-    "nextFree": "Sonraki ücretsiz bilete",
-    "unlimited": "Sınırsız bilet",
-    "fromMonthly": "ayda {price}’dan başlayan fiyatlarla",
-    "getPremium": "Premium al",
-    "oneTicket": "1 bilet",
-    "perRanked": "Dereceli maç başına",
-    "playFriends": "Arkadaşlarınla oyna",
-    "noTicketsNeeded": "Bilet gerekmez",
-    "refillRule": "4 saatte 1 ücretsiz bilet · En fazla 3",
-    "packsUnavailable": "Biletler kullanılamıyor",
-    "buyTickets": "Bilet Al",
-    "notEnoughTickets": "Sıralamalı maça başlamak için bir bilete ihtiyacın var.",
-    "youHaveTicket": "{count} Biletin var",
-    "youHaveTickets": "{count} Biletin var"
+    "soloStatRight": "Kazanılan DP"
   },
   "forgotPassword": {
     "title": "Şifreni mi unuttun?",
@@ -1529,7 +1484,6 @@
     "matchComplete": "MAÇ TAMAMLANDI",
     "cancelled": "İptal Edildi",
     "noContest": "Rekabet Yok",
-    "ticketRefunded": "Sıralama bileti iade edildi",
     "addFriend": "Arkadaş Ekle",
     "friendRequestSent": "İstek Gönderildi",
     "acceptFriendRequest": "İsteği Kabul Et",
@@ -1546,6 +1500,12 @@
     "createJoin": "Oluştur / Katıl"
   },
   "friend": {
+    "auctionOptionRounds": "Lig",
+    "auctionRoundsOne": "Tek maç",
+    "auctionRoundsTwo": "İç saha ve deplasman",
+    "auctionOptionKnockout": "Ligden sonra",
+    "auctionKnockoutFinal": "Final (ilk ikisi)",
+    "auctionKnockoutSemis": "Yarı finaller (ilk dört)",
     "createRoom": "Oda Oluştur",
     "joinLobby": "Lobiye Katıl",
     "startNewLobby": "Yeni Bir Oluştur",
@@ -1872,7 +1832,7 @@
     "penaltyAriaLabel": "Penaltı atışları başlıyor: gol atmak için kaleciden daha çok puan kazan; beraberlikler kurtarılır",
     "getReady": "Hazır ol",
     "waitingForReconnect": "Yeniden bağlanmalarını bekliyor",
-    "opponentDisconnectedCancelIfNotReturn": "Geri dönmezse maç iptal edilecek ve biletin iade edilecek",
+    "opponentDisconnectedCancelIfNotReturn": "Geri dönmezse maç iptal edilecek",
     "opponentDisconnectedWinIfNotReturn": "{seconds} saniye içinde geri dönmezse maçı sen kazanırsın",
     "opponentRestoringMatch": "Rakip yeniden bağlanıyor… maçı kurtarıyor",
     "safeLeaveWinIn": "Geri dönmezse {seconds} saniye içinde sen kazanırsın",
@@ -1959,7 +1919,6 @@
     "preparingMatch": "Maç hazırlanıyor...",
     "opponentNoShow": "Rakip gelmedi",
     "alreadyInGame": "Zaten başka bir oyunda veya odadasın. Dereceli oynamadan önce onu bitir ya da ayrıl.",
-    "dbOutagePaused": "Eşleştirme bir süreliğine duraklatıldı — biletin kullanılmadı. Tekrar deneniyor…",
     "matchSetupStuck": "Maç kurulumu takıldı",
     "matchSetupStuckDescription": "Eşleştirmeyi yeniden başlat ve tekrar dene. Sorun devam ederse, arka uç taslağı hazırlarken hala hata veriyor demektir.",
     "restartSearch": "Aramayı Yeniden Başlat",
@@ -2384,8 +2343,6 @@
     "VALIDATION_ERROR": "Geçersiz veri",
     "RATE_LIMIT_EXCEEDED": "Çok fazla istek",
     "EXTERNAL_SERVICE_ERROR": "Hizmet geçici olarak kullanılamıyor",
-    "INSUFFICIENT_TICKETS": "Yeterli bilet yok",
-    "TICKETS_FULL": "Biletler dolu",
     "DAILY_CHALLENGE_ALREADY_COMPLETED": "Günlük meydan okuma zaten tamamlandı",
     "DAILY_CHALLENGE_CONTENT_UNAVAILABLE": "Günlük meydan okuma içeriği kullanılamıyor"
   },
@@ -3155,6 +3112,25 @@
     "noAnswer": "cevap yok"
   },
   "auction2": {
+    "marketReport": "Piyasa raporu",
+    "marketSteal": "Açık artırmanın kelepiri",
+    "marketStealNote": "{manager} {price} ödedi",
+    "marketFlop": "En büyük hayal kırıklığı",
+    "marketFlopNote": "{manager} {price} ödedi",
+    "marketPriciest": "En pahalı transfer",
+    "marketPriciestNote": "{manager} {price} ödedi",
+    "marketBest": "Alınan en iyi oyuncu",
+    "marketBestNote": "{manager} {price} ödedi",
+    "marketSpender": "En çok harcayan",
+    "marketSaver": "En çok parası kalan",
+    "semiFinalN": "Yarı final {n}",
+    "yourSemi": "Senin yarı finalin",
+    "semiFinals": "Yarı finaller",
+    "watchSemisTitle": "Sıradaki: yarı finaller",
+    "watchSemisHint": "Yarı finalde değilsin. {a} ve {b} maçlarını izle.",
+    "otherSemi": "Diğer yarı final",
+    "semiWinnersHint": "Kazananlar finalde oynar.",
+    "semifinalists": "İlk dört yarı finalde oynar",
     "title": "Açık artırma",
     "starting": "Açık artırma başlamak üzere",
     "lotProgress": "Lot {current} · kalan {remaining}",
@@ -3500,7 +3476,6 @@
   "playSeason3": {
     "seeRanked": "Dereceli oyunlara bak",
     "auctionFormat": "4 oyuncu",
-    "extraRankedTickets": "Ek dereceli maç bileti",
     "memberPerks": "Üyelere seriler ve jetonlar",
     "startStreak": "Seri başlat",
     "rankedGames": "Dereceli oyunlar",
@@ -3563,7 +3538,7 @@
     "trending": "Trend",
     "play": "Oyna",
     "quizMatch": "Kick Off",
-    "quizMatchDescription": "Canlı 1'e 1 futbol bilgi yarışması. En fazla 3 joker al, rakibine karşı kategorilerini yasakla ve seç, sonra atak atak ondan fazla gol at.",
+    "quizMatchDescription": "Canlı 1'e 1 futbol bilgi yarışması. Rakibine karşı kategorilerini yasakla ve seç, sonra atak atak ondan fazla gol at.",
     "filter": {
       "quick": "5 dakikanın altında",
       "dailies": "Bugünün görevleri",
@@ -3572,7 +3547,6 @@
       "new": "Yeni"
     },
     "dialog": {
-      "blurb": "Canlı 1v1 futbol bilgi yarışması. Kategorilerini seç, topu kazan, bölgelerde gol at ve penaltılarla bitir.",
       "findOpponent": "Rakip bul",
       "playFriend": "Arkadaşınla oyna",
       "howToPlay": "Nasıl oynanır · Antrenman",
@@ -3713,7 +3687,21 @@
         "you": "Sen",
         "fullTable": "Tüm tablo"
       }
-    }
+    },
+    "ways": {
+      "title": "Tüm oyunlar. Senin tarzında.",
+      "solo": "Solo",
+      "soloLine": "Bulmacayı çöz, rekorunu kır",
+      "online": "Online",
+      "onlineLine": "Rastgele bir rakiple eşleş",
+      "friends": "Arkadaşlarla",
+      "friendsLine": "Oda aç, kodu paylaş"
+    },
+    "weekly": "Bu hafta {n}",
+    "dailyBadgeNew": "Günlük · Bugün yeni",
+    "dailyBadgeDone": "Günlük · Tamam",
+    "boardGames": "Masa oyunları",
+    "boardGamesHint": "Tahtada sırayla oynayın, arkadaşlarınla ya da online rakiple."
   },
   "footballChess": {
     "badge": "Çok yakında",
@@ -4344,7 +4332,6 @@
     "receiptStreak": "{days} günlük seri",
     "receiptStreakEvery": "Üst üste {days} gün",
     "receiptDebut": "Rozet açıldı: İlk Maç",
-    "helplines": "+{count} joker",
     "outcomeReplay": "Bu oyun için bugün zaten ödeme yapıldı. Maç günün yine de sayılır.",
     "outcomeGamesCap": "Bugünün 6 ödemeli oyunu bitti. Maç günün yine de sayılır.",
     "outcomeDailiesCap": "Bugünün 3 ödemeli günlük oyunu bitti. Maç günün yine de sayılır.",
@@ -4355,9 +4342,7 @@
     "goalPlacement": "İlk ligine {count} yerleştirme maçı kaldı",
     "goalMatchdayToday": "Bugün bir oyun bitir: {number}. maç günü {coins} jeton öder",
     "goalCalendar": "Yarın tekrar gel: {number}. maç günü {coins} jeton öder",
-    "goalCalendarHelpline": "Yarın tekrar gel: {number}. maç günü {coins} jeton + bir joker öder",
     "goalStreak": "Longshot: {days} günlük seri {coins} jeton öder",
-    "goalStreakHelpline": "Longshot: {days} günlük seri {coins} jeton + bir joker öder",
     "nextGoal": "Sıradaki hedef",
     "continue": "Devam et",
     "close": "Kapat",
@@ -4814,5 +4799,13 @@
     "busy": "Oda meşgul. Tekrar dene.",
     "notHost": "Yeni ev sahibini yalnızca ev sahibi seçebilir.",
     "noOne": "Önce bir arkadaşını davet et: odayı devredecek kimse yok."
+  },
+  "playProfile": {
+    "label": "Profilin",
+    "openProfile": "{name} profilini aç",
+    "level": "Seviye",
+    "xpLeft": "Sonrakine {n} XP",
+    "customise": "Özelleştir",
+    "store": "Mağaza"
   }
 }

@@ -1,16 +1,6 @@
 {
   "deviceStore": {
-    "topUpsUnavailable": "Pembelian koin saat ini tidak tersedia. Kamu tetap bisa menggunakan koin yang kamu miliki.",
-    "month": "Bulanan",
-    "year": "Tahunan",
-    "renew": "Diperpanjang otomatis hingga dibatalkan.",
-    "manage": "Kelola langganan",
-    "restore": "Pulihkan pembelian",
-    "restored": "Pembelian dipulihkan.",
-    "none": "Tidak ada pembelian untuk dipulihkan.",
-    "retry": "Coba lagi atau pulihkan pembelianmu.",
-    "until": "Aktif hingga {date}",
-    "original": "Kelola langganan di tempat kamu membelinya."
+    "topUpsUnavailable": "Pembelian koin saat ini tidak tersedia. Kamu tetap bisa menggunakan koin yang kamu miliki."
   },
   "season3": {
     "eyebrow": "MUSIM 3 · SUARAMU",
@@ -51,7 +41,6 @@
     "redirecting": "Mengalihkan...",
     "beta": "Beta",
     "altCoins": "Koin",
-    "altTickets": "Tiket",
     "altWorldCupTrophy": "Trofi Piala Dunia",
     "altAvatar": "Avatar",
     "altLogo": "Logo QuizBall",
@@ -77,6 +66,8 @@
     "backOnline": "Kembali online"
   },
   "navigation": {
+    "friends": "Teman",
+    "rooms": "Room",
     "events": "Acara",
     "home": "Beranda",
     "leaderboard": "Papan Peringkat",
@@ -90,7 +81,6 @@
   "matchCancelled": {
     "eyebrow": "Tanpa pemenang",
     "title": "Pertandingan dibatalkan",
-    "ticketRefunded": "Tiket kamu telah dikembalikan.",
     "noResult": "Tidak ada hasil yang dicatat.",
     "playAgain": "Main Lagi",
     "returnToPlay": "Kembali Bermain"
@@ -247,16 +237,9 @@
       "all": "Semua",
       "noResults": "Tidak ada hasil untuk “{query}”",
       "found": "Bagian dengan hasil: {count}",
-      "helplines": "Panduan bantuan",
       "packs": "Paket"
     },
     "sessionExpired": "Sesi berakhir. Silakan masuk lagi.",
-    "ticketsAlreadyFull": "Tiket sudah penuh.",
-    "ticketLimitReached": "Batas tercapai",
-    "ticketUnlocksIn": "Terbuka dalam {time}",
-    "ticketPurchaseLimit": "Kamu sudah mencapai batas pembelian tiket harian (5 tiket per hari).",
-    "ticketPurchaseLimitIn": "Batas tiket harian tercapai. Pembelian berikutnya dalam {time}.",
-    "ticketDailyAllowanceLeft": "Hanya {count} tiket lagi yang bisa dibeli hari ini.",
     "unableToStartCheckout": "Tidak dapat memulai pembayaran.",
     "purchaseCompleted": "Pembelian berhasil.",
     "notEnoughCoins": "Koin tidak cukup.",
@@ -264,34 +247,15 @@
     "purchaseCancelled": "Pembelian dibatalkan.",
     "couldNotSaveAvatar": "Avatar tidak dapat disimpan.",
     "notPurchasableYet": "Item ini belum bisa dibeli.",
-    "noCoinBundle": "Paket koin belum tersedia saat ini.",
-    "notEnoughTicketSpace": "Slot tiket tidak cukup.",
-    "unlockBundle": "Buka Paket",
-    "topUpTicketsDesc": "Isi ulang tiket Arena peringkatmu",
     "coinsTitle": "Koin",
     "coinsSubtitle": "Perkuat dompetmu",
-    "ticketsTitle": "Tiket",
     "hairTitle": "Rambut",
     "glassesTitle": "Kacamata",
-    "unlock": "Buka",
-    "theArena": "Arena",
-    "bundleDescription": "Dapatkan {tickets} untuk memulai pendakian peringkatmu. Tiket terisi ulang setiap jam selama jumlahnya masih di bawah batas.",
-    "ticketsCount": "10 Tiket Arena",
-    "bonusCoinsCount": "5.000 Koin Bonus",
-    "noAds7Days": "Tanpa Iklan/7 Hari",
-    "xpBoost": "Boost XP 2x",
-    "limitedTimeOffer": "Penawaran Waktu Terbatas",
-    "onlyFor": "Hanya untuk",
-    "proStarterPack": "Paket Awal Pro",
-    "bestValue": "Nilai Terbaik",
     "mostPopular": "PALING POPULER",
     "handful": "Segenggam",
     "pouch": "Kantong",
     "chest": "Peti",
     "vault": "Brankas",
-    "ticket": "Tiket",
-    "tickets": "Tiket",
-    "full": "Penuh",
     "facialHairTitle": "Rambut dan Janggut",
     "jerseysTitle": "Jersey",
     "owned": "Dimiliki",
@@ -544,7 +508,6 @@
     },
     "moreCoins": "{n} lagi",
     "newTitle": "Baru",
-    "helplinesTile": "Panduan Kick Off",
     "buyCoins": "Beli koin",
     "kit_socks_matchday": "Kaos Kaki Matchday",
     "kit_socks_ever_present_s3": "Kaos Kaki Selalu Hadir · S3",
@@ -655,7 +618,16 @@
     "noOnline": "Tidak ada teman yang online",
     "expand": "Buka daftar teman, {count} online, {alerts} notifikasi",
     "more": "Tampilkan {count} teman lagi",
-    "trigger": "Teman, {count} online, {alerts} notifikasi"
+    "trigger": "Teman, {count} online, {alerts} notifikasi",
+    "idle": "Tidak aktif",
+    "lastSeen": "Terakhir dilihat {time}",
+    "hostingRoom": "Membuat room",
+    "searching": "Mencari pertandingan",
+    "searchingRanked": "Mencari pertandingan peringkat",
+    "inLobby": "Di lobi",
+    "playingRanked": "Main peringkat",
+    "playingOnline": "Main online",
+    "playingFriends": "Main dengan teman"
   },
   "socialScreen": {
     "friends": "Teman",
@@ -680,7 +652,15 @@
     "sent": "Terkirim",
     "accept": "Terima",
     "decline": "Tolak",
-    "pending": "Menunggu"
+    "pending": "Menunggu",
+    "onlineGroup": "Online ({count})",
+    "offlineGroup": "Offline ({count})",
+    "moreActions": "Opsi lain untuk {name}",
+    "removeConfirm": "Hapus {name} dari temanmu?",
+    "remove": "Hapus",
+    "yourFriends": "Temanmu",
+    "otherPlayers": "Pemain lain",
+    "message": "Pesan"
   },
   "onboarding": {
     "goBack": "Kembali",
@@ -1436,14 +1416,6 @@
     "invalidRoomCode": "Kode Room Tidak Valid",
     "srDescription": "Buat room atau bergabung ke room yang sudah ada dengan kode undangan."
   },
-  "premiumUnlock": {
-    "title": "Premium berhasil dibuka!",
-    "month": "Paket bulanan",
-    "year": "Paket tahunan",
-    "replay": "Putar ulang",
-    "replaySound": "Putar ulang dengan suara",
-    "test": "Mode tes"
-  },
   "modeConfirm": {
     "rankedTitlePrefix": "1V1",
     "rankedTitleRest": "Peringkat",
@@ -1460,24 +1432,7 @@
     "soloTitleRest": "Latihan",
     "soloDescription": "Latih kemampuanmu melawan AI.",
     "soloStatLeft": "Atur Tempo Sendiri",
-    "soloStatRight": "XP yang Didapat",
-    "playForTicket": "Main untuk {count} Tiket",
-    "playForTickets": "Main untuk {count} Tiket",
-    "outOfTickets": "Tiketmu habis",
-    "nextFree": "Tiket gratis berikutnya dalam",
-    "unlimited": "Tiket tanpa batas",
-    "fromMonthly": "mulai {price} per bulan",
-    "getPremium": "Dapatkan Premium",
-    "oneTicket": "1 tiket",
-    "perRanked": "Per pertandingan berperingkat",
-    "playFriends": "Main dengan teman",
-    "noTicketsNeeded": "Tidak perlu tiket",
-    "refillRule": "1 tiket gratis setiap 4 jam · Maks. 3",
-    "packsUnavailable": "Tiket tidak tersedia",
-    "buyTickets": "Beli Tiket",
-    "notEnoughTickets": "Kamu perlu tiket untuk memulai mode peringkat.",
-    "youHaveTicket": "Kamu punya {count} Tiket",
-    "youHaveTickets": "Kamu punya {count} Tiket"
+    "soloStatRight": "XP yang Didapat"
   },
   "forgotPassword": {
     "title": "Lupa kata sandi?",
@@ -1529,7 +1484,6 @@
     "matchComplete": "PERTANDINGAN SELESAI",
     "cancelled": "Dibatalkan",
     "noContest": "Pertandingan tanpa pemenang",
-    "ticketRefunded": "Tiket peringkat dikembalikan",
     "addFriend": "Tambah teman",
     "friendRequestSent": "Permintaan terkirim",
     "acceptFriendRequest": "Terima permintaan",
@@ -1546,6 +1500,12 @@
     "createJoin": "Buat / Gabung"
   },
   "friend": {
+    "auctionOptionRounds": "Liga",
+    "auctionRoundsOne": "Saling bertemu sekali",
+    "auctionRoundsTwo": "Kandang dan tandang",
+    "auctionOptionKnockout": "Setelah liga",
+    "auctionKnockoutFinal": "Final (dua teratas)",
+    "auctionKnockoutSemis": "Semifinal (empat teratas)",
     "createRoom": "Buat Ruang",
     "joinLobby": "Gabung Lobi",
     "startNewLobby": "Buat ruang baru",
@@ -1872,7 +1832,7 @@
     "penaltyAriaLabel": "Adu penalti dimulai: raih poin lebih banyak daripada penjaga gawang untuk mencetak gol; jika seri, tendanganmu ditepis",
     "getReady": "Bersiap",
     "waitingForReconnect": "Menunggu mereka terhubung kembali",
-    "opponentDisconnectedCancelIfNotReturn": "Jika mereka tidak kembali, pertandingan akan dibatalkan dan tiketmu dikembalikan",
+    "opponentDisconnectedCancelIfNotReturn": "Jika mereka tidak kembali, pertandingan akan dibatalkan",
     "opponentDisconnectedWinIfNotReturn": "Kamu menang jika mereka tidak kembali dalam {seconds} dtk",
     "opponentRestoringMatch": "Lawan menghubungkan kembali… memulihkan pertandingan",
     "safeLeaveWinIn": "Kamu menang dalam {seconds} dtk jika mereka tidak kembali",
@@ -1959,7 +1919,6 @@
     "preparingMatch": "Menyiapkan pertandingan...",
     "opponentNoShow": "Lawan tidak muncul",
     "alreadyInGame": "Kamu sedang berada di game atau room lain. Selesaikan atau tinggalkan dulu sebelum bermain di mode peringkat.",
-    "dbOutagePaused": "Pencarian lawan dijeda sebentar — tiketmu belum terpakai. Mencoba lagi…",
     "matchSetupStuck": "Persiapan pertandingan macet",
     "matchSetupStuckDescription": "Mulai ulang pencarian lawan dan coba lagi. Jika terus terjadi, backend masih bermasalah saat menyiapkan draft.",
     "restartSearch": "Mulai Ulang Pencarian",
@@ -2386,8 +2345,6 @@
     "VALIDATION_ERROR": "Data tidak valid",
     "RATE_LIMIT_EXCEEDED": "Terlalu banyak permintaan",
     "EXTERNAL_SERVICE_ERROR": "Layanan tidak tersedia untuk sementara",
-    "INSUFFICIENT_TICKETS": "Tiket tidak cukup",
-    "TICKETS_FULL": "Tiket penuh",
     "DAILY_CHALLENGE_ALREADY_COMPLETED": "Tantangan harian sudah diselesaikan",
     "DAILY_CHALLENGE_CONTENT_UNAVAILABLE": "Konten tantangan harian tidak tersedia"
   },
@@ -3157,6 +3114,25 @@
     "noAnswer": "tanpa jawaban"
   },
   "auction2": {
+    "marketReport": "Laporan pasar",
+    "marketSteal": "Pembelian paling untung",
+    "marketStealNote": "{manager} membayar {price}",
+    "marketFlop": "Pembelian paling gagal",
+    "marketFlopNote": "{manager} membayar {price}",
+    "marketPriciest": "Pembelian termahal",
+    "marketPriciestNote": "{manager} membayar {price}",
+    "marketBest": "Pemain terbaik yang dibeli",
+    "marketBestNote": "{manager} membayar {price}",
+    "marketSpender": "Paling boros",
+    "marketSaver": "Sisa uang terbanyak",
+    "semiFinalN": "Semifinal {n}",
+    "yourSemi": "Semifinalmu",
+    "semiFinals": "Semifinal",
+    "watchSemisTitle": "Berikutnya: semifinal",
+    "watchSemisHint": "Kamu tidak masuk semifinal. Tonton {a} dan {b}.",
+    "otherSemi": "Semifinal lainnya",
+    "semiWinnersHint": "Pemenangnya main di final.",
+    "semifinalists": "Empat teratas main di semifinal",
     "title": "Lelang Pemain",
     "starting": "Lelang akan segera dimulai",
     "lotProgress": "Lot {current} · {remaining} lagi untuk direkrut",
@@ -3502,7 +3478,6 @@
   "playSeason3": {
     "seeRanked": "Lihat game peringkat",
     "auctionFormat": "4 pemain",
-    "extraRankedTickets": "Tiket ranked ekstra",
     "memberPerks": "Rentetan dan koin untuk anggota",
     "startStreak": "Mulai rentetan",
     "rankedGames": "Pertandingan berperingkat",
@@ -3565,7 +3540,7 @@
     "trending": "Sedang tren",
     "play": "Main",
     "quizMatch": "Kick Off",
-    "quizMatchDescription": "Kuis sepak bola 1v1 langsung. Gunakan hingga 3 bantuan, blokir kategori dan susun kategori pilihanmu melawan lawan, lalu raih lebih banyak poin darinya lewat setiap serangan.",
+    "quizMatchDescription": "Kuis sepak bola 1v1 langsung. Blokir kategori dan susun kategori pilihanmu melawan lawan, lalu raih lebih banyak poin darinya lewat setiap serangan.",
     "filter": {
       "quick": "Di bawah 5 menit",
       "dailies": "Misi harian hari ini",
@@ -3574,7 +3549,6 @@
       "new": "Baru"
     },
     "dialog": {
-      "blurb": "Kuis sepak bola 1v1 langsung. Pilih kategori, rebut bola, cetak gol di zona, lalu akhiri dengan adu penalti.",
       "findOpponent": "Cari lawan",
       "playFriend": "Main dengan teman",
       "howToPlay": "Cara bermain · Latihan",
@@ -3715,7 +3689,21 @@
         "you": "Kamu",
         "fullTable": "Peringkat lengkap"
       }
-    }
+    },
+    "ways": {
+      "title": "Semua game. Caramu sendiri.",
+      "solo": "Solo",
+      "soloLine": "Pecahkan teka-teki, kalahkan rekormu",
+      "online": "Online",
+      "onlineLine": "Lawan pemain acak",
+      "friends": "Dengan teman",
+      "friendsLine": "Buka room, bagikan kodenya"
+    },
+    "weekly": "{n} minggu ini",
+    "dailyBadgeNew": "Harian · Baru hari ini",
+    "dailyBadgeDone": "Harian · Selesai",
+    "boardGames": "Game papan",
+    "boardGamesHint": "Main bergiliran di papan dengan teman atau lawan online."
   },
   "footballChess": {
     "badge": "Segera hadir",
@@ -4346,7 +4334,6 @@
     "receiptStreak": "Rangkaian {days} hari",
     "receiptStreakEvery": "{days} hari berturut-turut",
     "receiptDebut": "Lencana terbuka: Debut",
-    "helplines": "+{count} petunjuk",
     "outcomeReplay": "Game ini sudah mendapat bayaran hari ini. Matchday-mu tetap terhitung.",
     "outcomeGamesCap": "Jatah 6 game berbayar hari ini sudah habis. Matchday-mu tetap terhitung.",
     "outcomeDailiesCap": "Jatah 3 tugas harian berbayar hari ini sudah habis. Matchday-mu tetap terhitung.",
@@ -4354,9 +4341,7 @@
     "goalPlacement": "{count} pertandingan penempatan lagi untuk mencapai tier pertamamu",
     "goalMatchdayToday": "Selesaikan satu game hari ini: Matchday {number} memberimu {coins} koin",
     "goalCalendar": "Kembali besok: Matchday {number} memberimu {coins} koin",
-    "goalCalendarHelpline": "Kembali besok: Matchday {number} memberimu {coins} koin + petunjuk",
     "goalStreak": "Longshot: streak {days} hari memberimu {coins} koin",
-    "goalStreakHelpline": "Longshot: streak {days} hari memberimu {coins} koin + petunjuk",
     "nextGoal": "Target berikutnya",
     "continue": "Lanjutkan",
     "close": "Tutup",
@@ -4816,5 +4801,13 @@
     "busy": "Room sedang sibuk. Coba lagi.",
     "notHost": "Hanya host yang bisa memilih host baru.",
     "noOne": "Undang teman dulu: tidak ada orang yang bisa menerima room ini."
+  },
+  "playProfile": {
+    "label": "Profilmu",
+    "openProfile": "Buka profil {name}",
+    "level": "Level",
+    "xpLeft": "{n} XP ke level berikutnya",
+    "customise": "Ubah gaya",
+    "store": "Toko"
   }
 }

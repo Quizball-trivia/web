@@ -1,0 +1,61 @@
+.reveal {
+  --travel: 24px;
+  --shine: #ffdf3666;
+  position: relative;
+  isolation: isolate;
+}
+.downward {
+  --travel: -24px;
+  --shine: #ff735c55;
+}
+.reveal::before {
+  content: "";
+  position: absolute;
+  inset: -20px;
+  z-index: -1;
+  background: radial-gradient(ellipse, var(--shine), transparent 68%);
+  opacity: .32;
+}
+.previous {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 900;
+  text-transform: uppercase;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .segment { transform-origin: left; animation: earn .55s .28s both; }
+  .previous { animation: depart 1s both; }
+  .arrival { animation: arrive .72s .94s both; }
+  .reveal::before { animation: shine 1.15s .9s both; }
+}
+@keyframes earn {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes depart {
+  0%, 62% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(calc(-1 * var(--travel))) scale(.86); }
+}
+@keyframes arrive {
+  0% { opacity: 0; transform: translateY(var(--travel)) scale(.76); }
+  58% { opacity: 1; transform: translateY(0) scale(1.09); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes shine {
+  0% { opacity: 0; transform: scale(.5); }
+  35% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: .32; transform: scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .points { animation: appear .4s 1.15s both; }
+}
+@keyframes appear {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

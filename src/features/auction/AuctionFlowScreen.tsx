@@ -7,7 +7,6 @@ import { GUEST_LOBBIES_ENABLED } from '@/lib/config';
 import { useEnsureGuestPrincipal, useRealtimePrincipal } from '@/lib/realtime/realtime-principal';
 import { useState, useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { RankedTicketOffer } from '@/features/store/tickets/RankedTicketOffer';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useAuthStore } from '@/stores/auth.store';
@@ -479,10 +478,6 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
     return () => window.clearTimeout(id);
   }, [isResultsPhase, resultsRevealed, sawLivePhase]);
 
-  if (error === 'INSUFFICIENT_TICKETS') {
-    return <RankedTicketOffer onClose={() => router.replace('/play')} />;
-  }
-
   if (auction2.state) {
     const scheduled = preMatchSchedule?.matchId === auction2.state.matchId;
     return (
@@ -491,19 +486,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
         state={auction2.state}
         preMatchStage={scheduled ? preMatchStage : null}
         countdownEndsAtMs={scheduled ? preMatchSchedule?.countdownEndsAtMs ?? null : null}
-        lineup={(
-          <Auction2Search
-            joined={seatTotal}
-            total={seatTotal}
-            players={search?.queuedPlayers}
-            botCount={search?.botCount ?? 0}
-            botPlayers={search?.botPlayers}
-            selfUserId={principal.userId}
-            selfDisplayName={username}
-            selfAvatarSeed={avatarSeed}
-            selfAvatarCustomization={avatarCustomization}
-          />
-        )}
+        practice={practiceBot}
         selfCustomization={avatarCustomization}
         playerClubId={authUser?.favorite_club ?? null}
         rematchStatus={rematchStatus}

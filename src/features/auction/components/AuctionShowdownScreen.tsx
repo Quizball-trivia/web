@@ -8,7 +8,6 @@ import { CardRig } from "@/features/card-animations/CardFigure";
 import { PORTRAIT_POSE } from "@/features/card-animations/moves";
 import { AvatarPreview } from '@/components/AvatarPreview';
 import { CountryFlag } from '@/components/CountryFlag';
-import { getTierFrameSrc } from '@/utils/tierVisuals';
 import { getClub } from '@/lib/clubs';
 import { cn } from '@/lib/utils';
 import { SEASON_3_ENABLED } from '@/lib/config';
@@ -41,28 +40,20 @@ function FramedAvatar({
 }) {
   const frameW = width;
   const frameH = Math.round(frameW * 1.58);
-  const frameSrc = getTierFrameSrc('Academy');
   const chipW = Math.round(frameW * 0.22);
   const club = getClub(clubId ?? null);
 
   return (
     <div className={cn('relative', className)} style={{ width: frameW, height: frameH }}>
-      <Image
-        src={frameSrc}
-        alt=""
-        width={frameW}
-        height={frameH}
-        className="absolute inset-0 z-0 h-full w-full object-contain pointer-events-none"
-      />
       {SEASON_3_ENABLED ? (
-        <div className={cn('absolute inset-x-0 bottom-[9%] top-[12%] z-10 flex items-end justify-center', mirror && '-scale-x-100')}>
-          <CardRig frame={PORTRAIT_POSE} ballId={ballId ?? null} customization={customization ?? { base: avatarSeed || 'avatar-1' }} style={{ width: Math.round(frameW * 0.6) }} />
+        <div className={cn('absolute inset-x-0 bottom-0 top-0 z-10 flex items-end justify-center', mirror && '-scale-x-100')}>
+          <CardRig frame={PORTRAIT_POSE} ballId={ballId ?? null} customization={customization ?? { base: avatarSeed || 'avatar-1' }} style={{ width: Math.round(frameW * 0.76) }} />
         </div>
       ) : (
         <div className="absolute inset-x-0 bottom-[8%] top-[22%] z-10 flex items-center justify-center overflow-hidden">
           <AvatarPreview
             customization={customization ?? { base: avatarSeed || 'avatar-1' }}
-            width={Math.round(frameW * 0.64)}
+            width={Math.round(frameW * 0.92)}
             className={cn(mirror && '-scale-x-100')}
           />
         </div>

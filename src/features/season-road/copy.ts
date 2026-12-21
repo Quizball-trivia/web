@@ -6,7 +6,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import type { Locale } from "@/lib/i18n/locale-config";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { fill as fillText } from "@/features/flair/copy";
-import type { RoadHelpline, RoadItemId, RoadSlot } from "./road";
+import type { RoadItemId, RoadSlot } from "./road";
 
 /** Item names for the Road's own set; titles and badges take their names from the flair copy. */
 type NamedItem = Exclude<RoadItemId, "season-regular" | "road-finisher" | "road-badge">;
@@ -28,8 +28,6 @@ export interface RoadCopy {
   equipSoon: string;
   coins: string;
   coinsNote: string;
-  helpline: string;
-  helplineNote: string;
   start: string;
   startNote: string;
   stamp: string;
@@ -47,7 +45,6 @@ export interface RoadCopy {
   lv: string;
   slots: Record<RoadSlot, string>;
   items: Record<NamedItem, string>;
-  helplines: Record<RoadHelpline, string>;
   badgeUpgrades: string;
 }
 
@@ -67,8 +64,6 @@ const en: RoadCopy = {
   equipSoon: "Pass items can be equipped once the Season Pass opens",
   coins: "{n} coins",
   coinsNote: "Coins for the store",
-  helpline: "50/50 helpline",
-  helplineNote: "For Kick Off · 100 coins instead if you haven't played Kick Off this season",
   start: "Start",
   startNote: "Every player starts here",
   stamp: "Season 3 Pass",
@@ -101,7 +96,6 @@ const en: RoadCopy = {
     "road-finisher-look": "Pass Finisher Look",
     "road-finisher-celebration": "Finisher's Lift",
   },
-  helplines: { fifty: "50/50", fans: "Ask the Fans", freeze: "Freeze Frame", second: "Second Ball" },
   badgeUpgrades: "Grades up: Silver at level 25, Gold at level 45",
 };
 
@@ -121,8 +115,6 @@ const de: RoadCopy = {
   equipSoon: "Saisonpass-Items kannst du anlegen, sobald der Saisonpass startet",
   coins: "{n} Münzen",
   coinsNote: "Münzen für den Shop",
-  helpline: "50:50-Joker",
-  helplineNote: "Für Kick Off · stattdessen 100 Münzen, wenn du diese Saison kein Kick Off gespielt hast",
   start: "Start",
   startNote: "Hier startet jeder",
   stamp: "Saisonpass · Saison 3",
@@ -155,7 +147,6 @@ const de: RoadCopy = {
     "road-finisher-look": "Look „Ziel erreicht“",
     "road-finisher-celebration": "Pokal in die Höhe",
   },
-  helplines: { fifty: "50:50", fans: "Frag die Fans", freeze: "Standbild", second: "Zweiter Ball" },
   badgeUpgrades: "Steigt auf: Silber auf Stufe 25, Gold auf Stufe 45",
 };
 
@@ -175,8 +166,6 @@ const el: RoadCopy = {
   equipSoon: "Τα αντικείμενα του πάσου εξοπλίζονται μόλις ανοίξει το Πάσο σεζόν",
   coins: "{n} νομίσματα",
   coinsNote: "Νομίσματα για το κατάστημα",
-  helpline: "Βοήθεια 50/50",
-  helplineNote: "Για το Kick Off · 100 νομίσματα αντί γι' αυτό αν δεν έπαιξες Kick Off αυτή τη σεζόν",
   start: "Αρχή",
   startNote: "Όλοι ξεκινούν από εδώ",
   stamp: "Πάσο σεζόν 3",
@@ -209,7 +198,6 @@ const el: RoadCopy = {
     "road-finisher-look": "Εμφάνιση «Ολοκλήρωση πάσου»",
     "road-finisher-celebration": "Σήκωμα κούπας",
   },
-  helplines: { fifty: "50/50", fans: "Ρώτα τους οπαδούς", freeze: "Πάγωμα", second: "Δεύτερη μπάλα" },
   badgeUpgrades: "Αναβαθμίζεται: Ασημένιο στο επίπεδο 25, Χρυσό στο 45",
 };
 
@@ -229,8 +217,6 @@ const es: RoadCopy = {
   equipSoon: "Los objetos del pase se podrán equipar cuando abra el Pase de temporada",
   coins: "{n} monedas",
   coinsNote: "Monedas para la tienda",
-  helpline: "Comodín 50/50",
-  helplineNote: "Para Kick Off · 100 monedas en su lugar si no has jugado Kick Off esta temporada",
   start: "Salida",
   startNote: "Todos empiezan aquí",
   stamp: "Pase de la temporada 3",
@@ -263,7 +249,6 @@ const es: RoadCopy = {
     "road-finisher-look": "Look Pase completado",
     "road-finisher-celebration": "Levantar la Copa",
   },
-  helplines: { fifty: "50/50", fans: "Pregunta a la grada", freeze: "Congelar", second: "Segunda pelota" },
   badgeUpgrades: "Sube de grado: Plata en el nivel 25, Oro en el 45",
 };
 
@@ -283,8 +268,6 @@ const id: RoadCopy = {
   equipSoon: "Item Pass bisa dipakai setelah Season Pass dimulai",
   coins: "{n} koin",
   coinsNote: "Koin untuk toko",
-  helpline: "Bantuan 50/50",
-  helplineNote: "Untuk Kick Off · jadi 100 koin jika kamu belum bermain Kick Off musim ini",
   start: "Mulai",
   startNote: "Semua pemain mulai dari sini",
   stamp: "Season Pass 3",
@@ -317,7 +300,6 @@ const id: RoadCopy = {
     "road-finisher-look": "Tampilan Penyelesai Umpan",
     "road-finisher-celebration": "Selebrasi Finisher Terangkat",
   },
-  helplines: { fifty: "50/50", fans: "Tanya Suporter", freeze: "Bekukan Momen", second: "Bola Kedua" },
   badgeUpgrades: "Naik tingkat: Perak di level 25, Emas di level 45",
 };
 
@@ -337,8 +319,6 @@ const ar: RoadCopy = {
   equipSoon: "يمكن تجهيز عناصر التذكرة عند فتح تذكرة الموسم",
   coins: "{n} قطعة نقدية",
   coinsNote: "عملات للمتجر",
-  helpline: "مساعدة 50/50",
-  helplineNote: "لمباراة Kick Off · 100 قطعة نقدية بدلًا من ذلك إذا لم تلعب Kick Off هذا الموسم",
   start: "ابدأ",
   startNote: "يبدأ كل لاعب من هنا",
   stamp: "تذكرة الموسم 3",
@@ -371,7 +351,6 @@ const ar: RoadCopy = {
     "road-finisher-look": "إطلالة حاسم البطاقة",
     "road-finisher-celebration": "قفزة الحاسم",
   },
-  helplines: { fifty: "50/50", fans: "اسأل الجماهير", freeze: "تجميد اللحظة", second: "الكرة الثانية" },
   badgeUpgrades: "ترتقي الدرجة: فضية عند المستوى 25، وذهبية عند المستوى 45",
 };
 
@@ -391,8 +370,6 @@ const it: RoadCopy = {
   equipSoon: "Gli oggetti del pass si potranno equipaggiare quando sarà disponibile il Pass stagionale",
   coins: "{n} monete",
   coinsNote: "Monete per il negozio",
-  helpline: "Aiuto 50/50",
-  helplineNote: "Per Kick Off · 100 monete invece, se non hai giocato a Kick Off in questa stagione",
   start: "Inizia",
   startNote: "Ogni giocatore parte da qui",
   stamp: "Pass Stagione 3",
@@ -425,7 +402,6 @@ const it: RoadCopy = {
     "road-finisher-look": "Look da finalizzatore del pass",
     "road-finisher-celebration": "Sollevamento del finalizzatore",
   },
-  helplines: { fifty: "50/50", fans: "Chiedi ai tifosi", freeze: "Fermo immagine", second: "Seconda palla" },
   badgeUpgrades: "Miglioramenti: argento al livello 25, oro al livello 45",
 };
 
@@ -445,8 +421,6 @@ const fr: RoadCopy = {
   equipSoon: "Les objets du pass pourront être équipés à l’ouverture du Pass de saison",
   coins: "{n} pièces",
   coinsNote: "Des pièces pour la boutique",
-  helpline: "Joker 50/50",
-  helplineNote: "Pour Kick Off · 100 pièces à la place si tu n’as pas joué à Kick Off cette saison",
   start: "Départ",
   startNote: "Tout le monde commence ici",
   stamp: "Pass de la saison 3",
@@ -479,7 +453,6 @@ const fr: RoadCopy = {
     "road-finisher-look": "Look Pass terminé",
     "road-finisher-celebration": "Coupe Brandie",
   },
-  helplines: { fifty: "50/50", fans: "Demande aux fans", freeze: "Arrêt sur image", second: "Deuxième ballon" },
   badgeUpgrades: "Évolue : Argent au niveau 25, Or au 45",
 };
 
@@ -499,8 +472,6 @@ const ka: RoadCopy = {
   equipSoon: "საშვის ნივთების მორგება შესაძლებელი იქნება, როცა სეზონის საშვი გაიხსნება",
   coins: "{n} მონეტა",
   coinsNote: "მონეტები მაღაზიისთვის",
-  helpline: "50/50 დახმარება",
-  helplineNote: "Kick Off-ისთვის · თუ ამ სეზონში Kick Off არ გითამაშია, მის ნაცვლად 100 მონეტა",
   start: "სტარტი",
   startNote: "აქედან იწყებს ყველა",
   stamp: "სეზონი 3-ის საშვი",
@@ -533,7 +504,6 @@ const ka: RoadCopy = {
     "road-finisher-look": "„საშვის დამასრულებლის“ იერი",
     "road-finisher-celebration": "თასის აწევა",
   },
-  helplines: { fifty: "50/50", fans: "ჰკითხე გულშემატკივრებს", freeze: "გაყინვა", second: "მეორე ბურთი" },
   badgeUpgrades: "ძლიერდება: ვერცხლი 25-ე დონეზე, ოქრო 45-ზე",
 };
 
@@ -553,8 +523,6 @@ const pt: RoadCopy = {
   equipSoon: "Os itens do passe poderão ser equipados quando o Passe de temporada abrir",
   coins: "{n} moedas",
   coinsNote: "Moedas para a loja",
-  helpline: "Ajuda 50/50",
-  helplineNote: "Para o Kick Off · 100 moedas no lugar se você não jogou Kick Off nesta temporada",
   start: "Largada",
   startNote: "Todo mundo começa aqui",
   stamp: "Passe da temporada 3",
@@ -587,7 +555,6 @@ const pt: RoadCopy = {
     "road-finisher-look": "Visual Fim do passe",
     "road-finisher-celebration": "Taça no Alto",
   },
-  helplines: { fifty: "50/50", fans: "Pergunte à torcida", freeze: "Congelar", second: "Segunda bola" },
   badgeUpgrades: "Evolui: Prata no nível 25, Ouro no 45",
 };
 
@@ -607,8 +574,6 @@ const ru: RoadCopy = {
   equipSoon: "Предметы пропуска можно будет надеть, когда откроется Сезонный пропуск",
   coins: "{n} монет",
   coinsNote: "Монеты для магазина",
-  helpline: "Подсказка 50/50",
-  helplineNote: "Для Kick Off · вместо неё 100 монет, если ты не играл в Kick Off в этом сезоне",
   start: "Старт",
   startNote: "Здесь начинают все",
   stamp: "Пропуск сезона 3",
@@ -641,7 +606,6 @@ const ru: RoadCopy = {
     "road-finisher-look": "Образ «Пропуск пройден»",
     "road-finisher-celebration": "Кубок над головой",
   },
-  helplines: { fifty: "50/50", fans: "Спроси болельщиков", freeze: "Стоп-кадр", second: "Второй мяч" },
   badgeUpgrades: "Растёт: серебро на 25-м уровне, золото на 45-м",
 };
 
@@ -661,8 +625,6 @@ const tr: RoadCopy = {
   equipSoon: "Kart eşyaları, Sezon Kartı açılınca kuşanılabilecek",
   coins: "{n} jeton",
   coinsNote: "Mağaza için jeton",
-  helpline: "50/50 jokeri",
-  helplineNote: "Kick Off için · bu sezon Kick Off oynamadıysan yerine 100 jeton",
   start: "Başlangıç",
   startNote: "Herkes buradan başlar",
   stamp: "3. Sezon Kartı",
@@ -695,7 +657,6 @@ const tr: RoadCopy = {
     "road-finisher-look": "Kartı Bitiren Görünümü",
     "road-finisher-celebration": "Kupayı Kaldır",
   },
-  helplines: { fifty: "50/50", fans: "Taraftara Sor", freeze: "Donmuş Kare", second: "İkinci Top" },
   badgeUpgrades: "Yükselir: 25. seviyede Gümüş, 45. seviyede Altın",
 };
 

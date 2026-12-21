@@ -6,7 +6,7 @@
  */
 
 import { X } from 'lucide-react';
-import { BALL_ITEMS, CELEBRATION_ITEMS, TIFO_ITEMS } from '@/features/play-redesign/helplines/locker';
+import { BALL_ITEMS, CELEBRATION_ITEMS, TIFO_ITEMS } from '@/features/play-redesign/cosmetics/locker';
 import { PICKABLE_STADIUMS, devPicks, useDevPicks, type DevPicks, type MyLoadout } from '@/features/stage/myLoadout';
 import { ALL_AVATAR_PARTS } from '@/lib/avatars/parts';
 

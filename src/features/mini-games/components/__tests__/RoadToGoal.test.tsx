@@ -37,7 +37,7 @@ vi.mock("../../lib/i18n", () => {
 });
 vi.mock("@/lib/queries/store.queries", () => ({
   useStoreWallet: () => ({
-    data: { coins: 1_000, tickets: 0 },
+    data: { coins: 1_000 },
     isError: false,
     refetch: mocks.refetchWallet,
   }),

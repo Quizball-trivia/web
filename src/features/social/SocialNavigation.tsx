@@ -5,8 +5,8 @@ import { Globe2, Users } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 
 const sections = [
-  { id: "rooms", href: "/play/friend", label: "navigation.lobbies", icon: Globe2 },
-  { id: "friends", href: "/social#friends", label: "socialScreen.friends", icon: Users },
+  { id: "friends", href: "/social", label: "navigation.friends", icon: Users },
+  { id: "rooms", href: "/play/friend", label: "navigation.rooms", icon: Globe2 },
 ] as const;
 
 type Props = {
@@ -18,9 +18,9 @@ export function SocialNavigation({ active, incomingCount }: Props) {
   const { t } = useLocale();
   return (
     <>
-      <h1 className="sr-only">{t(active === "rooms" ? "navigation.lobbies" : "socialScreen.friends")}</h1>
+      <h1 className="sr-only">{t(active === "rooms" ? "navigation.rooms" : "navigation.friends")}</h1>
       <nav
-        aria-label={t("navigation.lobbies")}
+        aria-label={t("navigation.friends")}
         className="grid min-w-0 grid-cols-2 gap-2 font-poppins md:w-[22rem] md:shrink-0"
       >
         {sections.map(({ id, href, label, icon: Icon }) => (

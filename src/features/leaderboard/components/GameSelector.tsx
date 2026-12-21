@@ -11,7 +11,6 @@ import { playCardHref } from "@/features/play/playCards";
 import Image from "next/image";
 import { ART, ranked } from "@/features/play/season3/redesign/art";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
-import { isAuctionCardEnabled, isTicTacToeEnabled } from "@/lib/features/playModes";
 import { cn } from "@/lib/utils";
 import { RANKED_SLUGS } from "../boards";
 import { GAME_SELECTOR_HEIGHT_CLASS, GameStripSkeleton } from "./BoardSkeleton";
@@ -113,11 +112,9 @@ function GameStrip({ value, onChange, games }: GameSelectorProps & { games: read
   );
 }
 
-/** The online games start from their dialog on the Play page; a card switched off there gets no Play button here. */
+/** The online games start from their dialog on the Play page. */
 export function playHref(mode: DemoModeCard, isGuest: boolean, locale: Locale): string | null {
-  if (mode.slug === "match") return "/play";
-  if (mode.slug === "mini-football-grid") return isTicTacToeEnabled ? "/play" : null;
-  if (mode.slug === "auction") return isAuctionCardEnabled ? "/play" : null;
+  if (mode.slug === "match" || mode.slug === "mini-football-grid" || mode.slug === "auction") return "/play";
   return playCardHref(mode, isGuest, locale);
 }
 

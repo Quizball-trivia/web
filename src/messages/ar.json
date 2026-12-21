@@ -1,16 +1,6 @@
 {
   "deviceStore": {
-    "topUpsUnavailable": "شراء العملات غير متاح حاليًا. لا يزال بإمكانك استخدام رصيدك.",
-    "month": "شهريًا",
-    "year": "سنويًا",
-    "renew": "يتجدد تلقائيًا حتى الإلغاء.",
-    "manage": "إدارة الاشتراك",
-    "restore": "استعادة المشتريات",
-    "restored": "تمت استعادة المشتريات.",
-    "none": "لا توجد مشتريات لاستعادتها.",
-    "retry": "حاول مجددًا أو استعد مشترياتك.",
-    "until": "ساري حتى {date}",
-    "original": "أدر اشتراكك من المنصة التي اشتريته منها."
+    "topUpsUnavailable": "شراء العملات غير متاح حاليًا. لا يزال بإمكانك استخدام رصيدك."
   },
   "season3": {
     "eyebrow": "الموسم 3 · صوتك",
@@ -51,7 +41,6 @@
     "redirecting": "جارٍ إعادة التوجيه...",
     "beta": "نسخة تجريبية",
     "altCoins": "عملات",
-    "altTickets": "تذاكر",
     "altWorldCupTrophy": "كأس العالم",
     "altAvatar": "الصورة الرمزية",
     "altLogo": "شعار QuizBall",
@@ -77,6 +66,8 @@
     "backOnline": "عادت الشبكة"
   },
   "navigation": {
+    "friends": "الأصدقاء",
+    "rooms": "الغرف",
     "events": "الفعاليات",
     "home": "الرئيسية",
     "leaderboard": "لوحة الصدارة",
@@ -90,7 +81,6 @@
   "matchCancelled": {
     "eyebrow": "لا توجد منافسة",
     "title": "أُلغيت المباراة",
-    "ticketRefunded": "تم رد قيمة تذكرتك.",
     "noResult": "لم تُسجّل أي نتيجة.",
     "playAgain": "العب مجددًا",
     "returnToPlay": "العودة إلى اللعب"
@@ -247,16 +237,9 @@
       "all": "الكل",
       "noResults": "لم يُعثر على نتائج لـ «{query}»",
       "found": "الأقسام التي تضم نتائج: {count}",
-      "helplines": "خطوط المساعدة",
       "packs": "الحزم"
     },
     "sessionExpired": "انتهت صلاحية الجلسة. يُرجى تسجيل الدخول مجددًا.",
-    "ticketsAlreadyFull": "التذاكر ممتلئة بالفعل.",
-    "ticketLimitReached": "تم بلوغ الحد",
-    "ticketUnlocksIn": "يُفتح خلال {time}",
-    "ticketPurchaseLimit": "بلغت الحد اليومي لشراء التذاكر (5 تذاكر يوميًا).",
-    "ticketPurchaseLimitIn": "تم بلوغ الحد اليومي للتذاكر. يمكنك الشراء مجددًا خلال {time}.",
-    "ticketDailyAllowanceLeft": "لم يتبقَّ سوى {count} تذكرة للشراء اليوم.",
     "unableToStartCheckout": "تعذر بدء عملية الدفع.",
     "purchaseCompleted": "اكتملت عملية الشراء.",
     "notEnoughCoins": "لا توجد عملات كافية.",
@@ -264,34 +247,15 @@
     "purchaseCancelled": "أُلغيت عملية الشراء.",
     "couldNotSaveAvatar": "تعذر حفظ الصورة الرمزية.",
     "notPurchasableYet": "لا يمكن شراء هذا العنصر بعد.",
-    "noCoinBundle": "لا تتوفر حزمة عملات حاليًا.",
-    "notEnoughTicketSpace": "لا توجد مساحة كافية للتذاكر.",
-    "unlockBundle": "فتح الحزمة",
-    "topUpTicketsDesc": "أضف رصيدًا إلى تذاكر ساحة المنافسات المصنفة",
     "coinsTitle": "العملات",
     "coinsSubtitle": "عزّز رصيدك",
-    "ticketsTitle": "التذاكر",
     "hairTitle": "الشعر",
     "glassesTitle": "النظارات",
-    "unlock": "فتح",
-    "theArena": "الساحة",
-    "bundleDescription": "احصل على {tickets} لبدء صعودك في التصنيف. تُعاد تعبئة التذاكر كل ساعة ما دمت دون الحد الأقصى.",
-    "ticketsCount": "10 تذاكر للساحة",
-    "bonusCoinsCount": "5,000 عملة إضافية",
-    "noAds7Days": "بدون إعلانات/7 أيام",
-    "xpBoost": "تعزيز نقاط الخبرة بمقدار 2x",
-    "limitedTimeOffer": "عرض لفترة محدودة",
-    "onlyFor": "فقط مقابل",
-    "proStarterPack": "حزمة البداية الاحترافية",
-    "bestValue": "أفضل قيمة",
     "mostPopular": "الأكثر شيوعًا",
     "handful": "كمية صغيرة",
     "pouch": "كيس",
     "chest": "صندوق",
     "vault": "خزنة",
-    "ticket": "تذكرة",
-    "tickets": "تذاكر",
-    "full": "مكتمل",
     "facialHairTitle": "شعر الوجه",
     "jerseysTitle": "قمصان",
     "owned": "مملوك",
@@ -544,7 +508,6 @@
     },
     "moreCoins": "{n} إضافية",
     "newTitle": "جديد",
-    "helplinesTile": "خطوط المساعدة في ضربة البداية",
     "buyCoins": "اشترِ عملات",
     "kit_socks_matchday": "جوارب يوم المباراة",
     "kit_socks_ever_present_s3": "جوارب الحضور الدائم · S3",
@@ -655,7 +618,16 @@
     "noOnline": "لا يوجد أصدقاء متصلون",
     "expand": "توسيع قائمة الأصدقاء، {count} متصلين، {alerts} إشعارات",
     "more": "عرض {count} أصدقاء إضافيين",
-    "trigger": "الأصدقاء، {count} متصلين، {alerts} إشعارات"
+    "trigger": "الأصدقاء، {count} متصلين، {alerts} إشعارات",
+    "idle": "خامل",
+    "lastSeen": "آخر ظهور {time}",
+    "hostingRoom": "يستضيف غرفة",
+    "searching": "يبحث عن مباراة",
+    "searchingRanked": "يبحث عن مباراة مصنّفة",
+    "inLobby": "في غرفة انتظار",
+    "playingRanked": "يلعب مباراة مصنّفة",
+    "playingOnline": "يلعب أونلاين",
+    "playingFriends": "يلعب مع الأصدقاء"
   },
   "socialScreen": {
     "friends": "الأصدقاء",
@@ -680,7 +652,15 @@
     "sent": "أُرسل",
     "accept": "قبول",
     "decline": "رفض",
-    "pending": "قيد الانتظار"
+    "pending": "قيد الانتظار",
+    "onlineGroup": "متصل ({count})",
+    "offlineGroup": "غير متصل ({count})",
+    "moreActions": "خيارات أخرى لـ {name}",
+    "removeConfirm": "إزالة {name} من أصدقائك؟",
+    "remove": "إزالة",
+    "yourFriends": "أصدقاؤك",
+    "otherPlayers": "لاعبون آخرون",
+    "message": "مراسلة"
   },
   "onboarding": {
     "goBack": "العودة",
@@ -1436,14 +1416,6 @@
     "invalidRoomCode": "رمز الغرفة غير صالح",
     "srDescription": "أنشئ غرفة أو انضم إلى غرفة موجودة باستخدام رمز دعوة."
   },
-  "premiumUnlock": {
-    "title": "تم تفعيل مزايا Premium!",
-    "month": "الخطة الشهرية",
-    "year": "الخطة السنوية",
-    "replay": "إعادة العرض",
-    "replaySound": "إعادة العرض مع الصوت",
-    "test": "وضع الاختبار"
-  },
   "modeConfirm": {
     "rankedTitlePrefix": "1 ضد 1",
     "rankedTitleRest": "تنافسي",
@@ -1460,24 +1432,7 @@
     "soloTitleRest": "تدريب",
     "soloDescription": "تدرّب على مهاراتك ضد الذكاء الاصطناعي.",
     "soloStatLeft": "بالوتيرة التي تناسبك",
-    "soloStatRight": "نقاط الخبرة المكتسبة",
-    "playForTicket": "العب مقابل {count} تذكرة",
-    "playForTickets": "العب مقابل {count} تذاكر",
-    "outOfTickets": "نفدت تذاكرك",
-    "nextFree": "التذكرة المجانية التالية خلال",
-    "unlimited": "تذاكر غير محدودة",
-    "fromMonthly": "ابتداءً من {price} شهريًا",
-    "getPremium": "احصل على الاشتراك المميز",
-    "oneTicket": "تذكرة واحدة",
-    "perRanked": "لكل مباراة مصنفة",
-    "playFriends": "العب مع أصدقائك",
-    "noTicketsNeeded": "لا حاجة إلى تذاكر",
-    "refillRule": "تذكرة مجانية واحدة كل 4 ساعات · الحد الأقصى 3",
-    "packsUnavailable": "التذاكر غير متاحة",
-    "buyTickets": "اشترِ التذاكر",
-    "notEnoughTickets": "تحتاج إلى تذكرة لبدء مباراة مصنفة.",
-    "youHaveTicket": "لديك {count} تذكرة",
-    "youHaveTickets": "لديك {count} تذاكر"
+    "soloStatRight": "نقاط الخبرة المكتسبة"
   },
   "forgotPassword": {
     "title": "هل نسيت كلمة المرور؟",
@@ -1529,7 +1484,6 @@
     "matchComplete": "اكتملت المباراة",
     "cancelled": "أُلغيت",
     "noContest": "دون فائز",
-    "ticketRefunded": "استُردت تذكرة المباراة المصنفة",
     "addFriend": "أضف صديقًا",
     "friendRequestSent": "أُرسل الطلب",
     "acceptFriendRequest": "قبول الطلب",
@@ -1546,6 +1500,12 @@
     "createJoin": "إنشاء غرفة / الانضمام إلى غرفة"
   },
   "friend": {
+    "auctionOptionRounds": "الدوري",
+    "auctionRoundsOne": "مواجهة واحدة",
+    "auctionRoundsTwo": "ذهاب وإياب",
+    "auctionOptionKnockout": "بعد الدوري",
+    "auctionKnockoutFinal": "النهائي (الأول والثاني)",
+    "auctionKnockoutSemis": "نصف النهائي (الأربعة الأوائل)",
     "createRoom": "إنشاء غرفة",
     "joinLobby": "الانضمام إلى الردهة",
     "startNewLobby": "إنشاء غرفة جديدة",
@@ -1872,7 +1832,7 @@
     "penaltyAriaLabel": "تبدأ ركلات الترجيح: أحرز نقاطًا أكثر من حارس المرمى لتسجل؛ وعند التعادل يتصدى الحارس للركلة",
     "getReady": "استعد",
     "waitingForReconnect": "بانتظار إعادة اتصال الخصم",
-    "opponentDisconnectedCancelIfNotReturn": "إذا لم يعد الخصم، فستُلغى المباراة ويُردّ إليك ثمن التذكرة",
+    "opponentDisconnectedCancelIfNotReturn": "إذا لم يعد الخصم، فستُلغى المباراة",
     "opponentDisconnectedWinIfNotReturn": "تفوز إذا لم يعد الخصم خلال {seconds}ث",
     "opponentRestoringMatch": "الخصم يعيد الاتصال… جارٍ استعادة المباراة",
     "safeLeaveWinIn": "تفوز بعد {seconds}ث إذا لم يعد الخصم",
@@ -1959,7 +1919,6 @@
     "preparingMatch": "جارٍ تجهيز المباراة...",
     "opponentNoShow": "لم يحضر الخصم",
     "alreadyInGame": "أنت تلعب بالفعل في مباراة أو غرفة أخرى. أنهِها أو غادرها قبل خوض مباراة مصنفة.",
-    "dbOutagePaused": "تم إيقاف البحث عن مباراة مؤقتًا — لم تُستخدم تذكرتك. جارٍ إعادة المحاولة…",
     "matchSetupStuck": "تعثر إعداد المباراة",
     "matchSetupStuckDescription": "أعِد بدء البحث عن مباراة وحاول مجددًا. إذا استمرت المشكلة، فهذا يعني أن الخادم الخلفي لا يزال يواجه عطلًا أثناء تجهيز المسودة.",
     "restartSearch": "إعادة البحث",
@@ -2384,8 +2343,6 @@
     "VALIDATION_ERROR": "بيانات غير صالحة",
     "RATE_LIMIT_EXCEEDED": "عدد كبير جدًا من الطلبات",
     "EXTERNAL_SERVICE_ERROR": "الخدمة غير متاحة مؤقتًا",
-    "INSUFFICIENT_TICKETS": "التذاكر غير كافية",
-    "TICKETS_FULL": "اكتمل عدد التذاكر",
     "DAILY_CHALLENGE_ALREADY_COMPLETED": "أكملت التحدي اليومي بالفعل",
     "DAILY_CHALLENGE_CONTENT_UNAVAILABLE": "محتوى التحدي اليومي غير متاح"
   },
@@ -3155,6 +3112,25 @@
     "noAnswer": "لا إجابة"
   },
   "auction2": {
+    "marketReport": "تقرير السوق",
+    "marketSteal": "صفقة المزاد",
+    "marketStealNote": "{manager} دفع {price}",
+    "marketFlop": "أكبر خيبة",
+    "marketFlopNote": "{manager} دفع {price}",
+    "marketPriciest": "أغلى صفقة",
+    "marketPriciestNote": "{manager} دفع {price}",
+    "marketBest": "أفضل لاعب تم شراؤه",
+    "marketBestNote": "{manager} دفع {price}",
+    "marketSpender": "الأكثر إنفاقًا",
+    "marketSaver": "الأكثر ادخارًا",
+    "semiFinalN": "نصف النهائي {n}",
+    "yourSemi": "نصف نهائيك",
+    "semiFinals": "نصف النهائي",
+    "watchSemisTitle": "التالي: نصف النهائي",
+    "watchSemisHint": "لست في نصف النهائي. شاهد {a} و{b}.",
+    "otherSemi": "نصف النهائي الآخر",
+    "semiWinnersHint": "الفائزان يلعبان النهائي.",
+    "semifinalists": "الأربعة الأوائل يلعبون نصف النهائي",
     "title": "مزاد اللاعبين",
     "starting": "المزاد على وشك أن يبدأ",
     "lotProgress": "اللاعب {current} · متبقٍ للتعاقد مع {remaining}",
@@ -3500,7 +3476,6 @@
   "playSeason3": {
     "seeRanked": "عرض مباريات التصنيف",
     "auctionFormat": "4 لاعبين",
-    "extraRankedTickets": "تذاكر إضافية للمباريات المصنفة",
     "memberPerks": "سلاسل وعملات للأعضاء",
     "startStreak": "ابدأ سلسلة",
     "rankedGames": "مباريات التصنيف",
@@ -3563,7 +3538,7 @@
     "trending": "الأكثر رواجًا",
     "play": "العب",
     "quizMatch": "ضربة البداية",
-    "quizMatchDescription": "اختبار مباشر في كرة القدم 1v1. استخدم حتى 3 وسائل مساعدة، واحظر الفئات واخترها لمواجهتك مع منافسك، ثم تفوق عليه في النقاط هجمةً بعد هجمة.",
+    "quizMatchDescription": "اختبار مباشر في كرة القدم 1v1. احظر الفئات واخترها لمواجهتك مع منافسك، ثم تفوق عليه في النقاط هجمةً بعد هجمة.",
     "filter": {
       "quick": "أقل من 5 دقائق",
       "dailies": "تحديات اليوم",
@@ -3572,7 +3547,6 @@
       "new": "جديد"
     },
     "dialog": {
-      "blurb": "اختبار مباشر في كرة القدم 1v1. اختر الفئات، واستحوذ على الكرة، وسجّل في المناطق، وأنهِ المباراة بركلات الترجيح.",
       "findOpponent": "ابحث عن منافس",
       "playFriend": "العب مع صديق",
       "howToPlay": "كيفية اللعب · التدريب",
@@ -3713,7 +3687,21 @@
         "you": "أنت",
         "fullTable": "الترتيب الكامل"
       }
-    }
+    },
+    "ways": {
+      "title": "كل الألعاب. على طريقتك.",
+      "solo": "فردي",
+      "soloLine": "حل التحدي وحطّم رقمك",
+      "online": "أونلاين",
+      "onlineLine": "العب ضد خصم عشوائي",
+      "friends": "مع الأصدقاء",
+      "friendsLine": "افتح غرفة وشارك الرمز"
+    },
+    "weekly": "{n} هذا الأسبوع",
+    "dailyBadgeNew": "يومي · جديد اليوم",
+    "dailyBadgeDone": "يومي · تم",
+    "boardGames": "ألعاب اللوح",
+    "boardGamesHint": "العب بالأدوار على اللوح مع أصدقائك أو خصم أونلاين."
   },
   "footballChess": {
     "badge": "قريبًا",
@@ -4344,7 +4332,6 @@
     "receiptStreak": "سلسلة متواصلة لمدة {days} يومًا",
     "receiptStreakEvery": "{days} أيام متتالية",
     "receiptDebut": "تم فتح شارة: الظهور الأول",
-    "helplines": "+{count} تلميحًا",
     "outcomeReplay": "سبق الدفع مقابل هذه اللعبة اليوم. لا يزال يوم المباراة يُحتسب.",
     "outcomeGamesCap": "اكتملت الألعاب المدفوعة الست لليوم. لا يزال يوم المباراة يُحتسب.",
     "outcomeDailiesCap": "اكتملت التحديات اليومية المدفوعة الثلاثة لليوم. لا يزال يوم المباراة يُحتسب.",
@@ -4355,9 +4342,7 @@
     "goalPlacement": "تبقى {count} مباريات ترتيبية للوصول إلى درجتك الأولى",
     "goalMatchdayToday": "أكمل مباراة اليوم: يوم المباراة {number} يمنحك {coins} عملة",
     "goalCalendar": "عُد غدًا: يوم المباراة {number} يمنحك {coins} عملة",
-    "goalCalendarHelpline": "عُد غدًا: يوم المباراة {number} يمنحك {coins} عملة + تلميحًا",
     "goalStreak": "Longshot: سلسلة متواصلة لمدة {days} يومًا تمنحك {coins} عملة",
-    "goalStreakHelpline": "Longshot: سلسلة متواصلة لمدة {days} يومًا تمنحك {coins} عملة + تلميحًا",
     "nextGoal": "الهدف التالي",
     "continue": "متابعة",
     "close": "إغلاق",
@@ -4814,5 +4799,13 @@
     "busy": "الغرفة مشغولة. حاول مرة أخرى.",
     "notHost": "يمكن للمضيف وحده اختيار مضيف جديد.",
     "noOne": "ادعُ صديقًا أولًا، فلا يوجد أحد تسلّمه الغرفة."
+  },
+  "playProfile": {
+    "label": "ملفك الشخصي",
+    "openProfile": "افتح ملف {name}",
+    "level": "المستوى",
+    "xpLeft": "{n} XP للمستوى التالي",
+    "customise": "تخصيص",
+    "store": "المتجر"
   }
 }

@@ -1,8 +1,7 @@
 import { createContext, useContext } from 'react';
 
-/** One seat's Season 3 loadout as the server sends it (engine v5): its helpline picks, celebration and tifo. */
+/** One seat's Season 3 loadout as the server sends it (engine v5): its celebration and tifo. */
 export interface ZoneSeatLoadout {
-  helplines: string[];
   celebration: string;
   tifo: string;
 }

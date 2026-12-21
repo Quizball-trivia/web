@@ -48,6 +48,8 @@ export interface Auction2Seat {
   avatarUrl: string | null;
   ballId?: string | null;
   avatarCustomization: unknown | null;
+  country?: string | null;
+  favoriteClub?: string | null;
   tier: string | null;
   rp: number | null;
   /** Season 3, for the versus screen (absent: switched off, a guest, or not read). */
@@ -197,7 +199,7 @@ export interface Auction2Awards {
 
 export interface Auction2Fixture {
   fixtureId: string;
-  stage: 'league' | 'final';
+  stage: 'league' | 'semi' | 'final';
   matchday: number;
   homeSeatId: string;
   awaySeatId: string;
@@ -244,6 +246,8 @@ export interface Auction2Tournament {
   teams: Auction2TeamStrength[];
   league: Auction2Fixture[];
   table: Auction2TableRow[];
+  /** Five or six managers: 1st v 4th and 2nd v 3rd after the league, the winners to the final. */
+  semis?: Auction2Fixture[];
   final: Auction2Fixture;
   championSeatId: string;
   awards?: Auction2Awards;
@@ -265,6 +269,8 @@ export interface Auction2Ranking {
 
 export interface Auction2Timeline {
   introMs: number;
+  /** The last part of the intro: the market report (steals and flops) once the squads have been shown. */
+  marketMs?: number;
   matchdayMs: number;
   tableMs: number;
   /** After this matchday's table the managers may change their tactic… */
@@ -276,6 +282,8 @@ export interface Auction2Timeline {
   /** The talk after this matchday is the January transfer window, `transferMs` long (home-and-away leagues). */
   transferAfterMatchday?: number;
   transferMs?: number;
+  /** Both semi-finals at once, when the tournament has them. */
+  semiMs?: number;
   finalMs: number;
   /** Added only when the final goes to penalties. */
   shootoutMs?: number;

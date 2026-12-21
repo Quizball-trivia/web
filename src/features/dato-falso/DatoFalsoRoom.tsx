@@ -211,13 +211,14 @@ export function DatoFalsoResults({ view, snapshot, locale, onRoom, onExit }: { v
   return (
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col" data-df-result>
-        <div className={`mt-4 rounded-3xl ${firsts.length === 1 && firsts[0].seat === me ? "bg-brand-green text-black" : "bg-brand-blue"} px-5 pb-5 pt-4 text-center`}>
+        <div className="mt-4 text-center">
           <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{t.brand.join(" ")}</p>
-          <p className="mt-2 text-3xl font-black" style={poppins}>{firsts.length > 1 ? c.draw : own?.place === 1 ? c.won : c.lost}</p>
-          <p className="mt-1 text-5xl font-black tabular-nums" style={poppins}>{view.seats[me].score} – {view.seats[rival].score}</p>
+          <ResultSeats seats={seats} me={me} rival={rival} youLabel={c.you}
+            heading={firsts.length > 1 ? c.draw : own?.place === 1 ? c.won : c.lost}
+            outcome={firsts.length > 1 ? "draw" : own?.place === 1 ? "win" : "loss"}
+            scores={[view.seats[me].score, view.seats[rival].score]} />
           {seats[rival]?.status === "withdrawn" && <p className="mt-2 text-sm opacity-80">{c.rivalLeft}</p>}
           {forfeitLine(rank, locale) && <p className="mt-2 text-sm opacity-80">{forfeitLine(rank, locale)}</p>}
-          <ResultSeats seats={seats} me={me} rival={rival} youLabel={c.you} />
         </div>
         {ranked && <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/dato-falso-futbolero" />}
         <div className="mt-4 grid grid-cols-2 gap-2 text-center">

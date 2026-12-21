@@ -34,7 +34,6 @@ const HEAD = { fontFamily: "'Poppins', sans-serif", fontWeight: 700, letterSpaci
 /** How much of the hero's box a reward fills (every reward is fitted to the same box, then drawn at this share). */
 function heroScale(reward: RoadReward): number {
   if (reward.kind === "coins") return 0.7;
-  if (reward.kind === "helpline") return 0.62;
   if (reward.kind === "unknown") return 0.6;
   switch (reward.item.slot) {
     case "ball":
@@ -291,10 +290,7 @@ function Hero({ road, level, index, onIndex, progress, xpPerGame, member, passOn
   let info: string | null = null;
   if (!reward) meta = copy.startNote;
   else if (reward.kind === "coins") meta = copy.coinsNote;
-  else if (reward.kind === "helpline") {
-    meta = flair.games.zone_match;
-    info = copy.helplineNote;
-  } else if (reward.kind === "unknown") {
+  else if (reward.kind === "unknown") {
     meta = reward.slot ? copy.slots[reward.slot] : null;
   } else {
     meta = copy.slots[reward.item.slot];

@@ -16,6 +16,7 @@ import { useRewardOpening } from "./useRewardOpening";
 import { doneWaiting, dropWaitingOf, keepWaiting, waitingRewards } from "./waitingRewards";
 import { StreakMoment } from "@/features/streaks/StreakMoment";
 import { PaniniMoment } from "@/features/stickers/PaniniMoment";
+import { STICKERS_ENABLED } from "@/lib/config";
 import { markSeen, momentForFinish, seen } from "@/features/streaks/streakMoments";
 
 /** Ask again while a finish is still being counted (a ranked settlement, a match persisted after its end). */
@@ -216,7 +217,7 @@ export function RewardSheetHost() {
   return (
     <AnimatePresence key={viewer ?? "none"} mode="wait">
       {!open ? null : moment ? <StreakMoment key={`moment:${sheetKey}`} data={moment} onClose={closeMoment} />
-        : sheet && !paniniDone.has(sheetKey) ? <PaniniMoment key={`panini:${sheetKey}`} onClose={() => setPaniniDone((done) => new Set(done).add(sheetKey))} />
+        : sheet && STICKERS_ENABLED && !paniniDone.has(sheetKey) ? <PaniniMoment key={`panini:${sheetKey}`} onClose={() => setPaniniDone((done) => new Set(done).add(sheetKey))} />
         : sheet && <RewardSheet key={sheetKey} state={sheet} onClose={closeSheet} />}
     </AnimatePresence>
   );

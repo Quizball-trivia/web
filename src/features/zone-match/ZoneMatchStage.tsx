@@ -26,7 +26,7 @@ import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import { MATCH_ROUNDS, pitchColumn, type BattleOutcome, type Possession } from './zoneMatch.rules';
 import { outcomeReason, stealStep, type OutcomeReason } from './zoneMatch.reason';
 import { SIDE_COLOR } from './zoneMatch3d.layout';
-import { CARD_BY_ID, FLOODLIGHT_MS, FREEZE_MS, type CardId, type CardPhase, type OutcomeNote } from './zoneMatch.cards';
+import { CARD_BY_ID, FLOODLIGHT_MS, type CardId, type CardPhase, type OutcomeNote } from './zoneMatch.cards';
 import {
   GLOVES_SAVE_NOTE,
   ATTACKS_EACH,
@@ -45,7 +45,7 @@ import {
   unusedCategories,
 } from './zoneMatch.machine';
 import { CardClash, useDesktop } from './ZoneMatchCards';
-import { AttackCounter, HudLoadouts, LiveCardChips, PlaystyleChoices, type HelplineWallet } from './ZoneMatchHandUI';
+import { AttackCounter, HudLoadouts, LiveCardChips, PlaystyleChoices } from './ZoneMatchHandUI';
 import { CARD_TYPE_THEME, CardFace, CardGlyph } from './ZoneMatchCardFace';
 import { ZoneMatch3D } from './ZoneMatch3D';
 import { hudSeatAvatars } from './ZoneMatchSeatBadge';
@@ -108,10 +108,6 @@ export interface ZoneMatchSeat {
   flair?: Flair | null;
 }
 
-// Helpline notes: their own tints (no brand token matches; kept off Tailwind hex classes per the colour guard).
-const FREEZE_NOTE = 'rgba(11, 95, 138, 0.9)';
-const SHUFFLE_NOTE = 'rgba(138, 75, 0, 0.9)';
-const FANS_POLL_BG = 'rgba(14, 42, 158, 0.4)';
 
 export function ZoneMatchStage({
   state,
@@ -129,7 +125,6 @@ export function ZoneMatchStage({
   onHomeCategory,
   onPickCategory,
   opponentAnswered = false,
-  helplineWallet,
 }: {
   state: MatchState;
   /** The clock to count down against; omitted, the room's (ZoneClockContext), read only by the parts that count. */
@@ -149,8 +144,6 @@ export function ZoneMatchStage({
   onPickCategory: (categoryId: string) => void;
   /** Online: the other side has answered the open question (their answer itself stays hidden). */
   opponentAnswered?: boolean;
-  /** Paid helplines (Ranked 2.0 room): the seat's coins, for the prices on the live chips. */
-  helplineWallet?: HelplineWallet;
 }) {
   const { locale } = useLocale();
   const { c } = useZoneCopy();
@@ -334,7 +327,7 @@ export function ZoneMatchStage({
         <div ref={hudRef} className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col pb-1.5">
           <StageHud model={hudModel} state={state} now={now} running={clockRunning} />
           {/* Each side's playstyles, under its score (the hand lives in the step card now). */}
-          <HudLoadouts state={state} opponentName={opponent.name} phase={handPhase} onPlay={playCard} paid={!!helplineWallet} />
+          <HudLoadouts state={state} opponentName={opponent.name} phase={handPhase} onPlay={playCard} />
           <div className="px-3 sm:px-4">
             <StandingEffects state={state} opponentName={opponent.name} />
           </div>
@@ -417,7 +410,7 @@ export function ZoneMatchStage({
                           )}
                         </ZoneNow>
                       )}
-                      {handPhase === 'live' && <LiveCardChips state={state} onPlay={onLiveCard} wallet={helplineWallet} />}
+                      {handPhase === 'live' && <LiveCardChips state={state} onPlay={onLiveCard} />}
                       {state.battleStep === 'numeric' && state.numeric && (
                         <NumericPanel numeric={state.numeric} dark={numericDark} opponentName={opponent.name} onGuess={onGuess} />
                       )}
@@ -1018,16 +1011,9 @@ export function McqPanel({
     }
   }, [soundKey]);
 
-  // Season 3 helplines on this question (the view already lists the options in this seat's order).
-  const shuffledIn = !!mcq.order?.player && !revealed;
-  const noisy = !revealed && (mcq.noiseUntil?.player ?? 0) > now;
-  const poll = mcq.fans?.player ?? null;
-  const frozen = !revealed && mine === null && state.played.player.includes('freeze-frame');
   return (
-    <div ref={panelRef} className="relative" data-fifty-cut={cutScope} style={chipVars} data-zm-shuffled={shuffledIn || undefined} data-zm-noise={noisy || undefined}>
+    <div ref={panelRef} className="relative" data-fifty-cut={cutScope} style={chipVars}>
       {cutViews.length > 0 && <style>{fiftyCutStyle(cutScope, cutViews)}</style>}
-      {shuffledIn && <style>{shuffleInStyle(cutScope)}</style>}
-      {noisy && <style>{noiseStyle(cutScope)}</style>}
       {(myView !== null || theirView !== null || myMissView !== null || theirMissView !== null) && (
         <style>{pickChipStyle(cutScope, myView, theirView, myResult, myMissView, theirMissView)}</style>
       )}
@@ -1082,26 +1068,6 @@ export function McqPanel({
         </div>
       )}
       {/* Season 3 notes float over the top of the sheet: appearing or going mid-question they never move the answers. */}
-      {(frozen || noisy || (shuffledIn && mine === null)) && (
-        <div className="pointer-events-none absolute inset-x-0 -top-3 z-10 flex -translate-y-full flex-col items-center gap-1" data-zm-item-notes>
-          {frozen && (
-            <span className="rounded-full px-3 py-1 text-center text-[11px] uppercase tracking-[0.1em] text-white shadow" style={{ ...poppins, backgroundColor: FREEZE_NOTE }} data-zm-freeze>
-              ⏸ {fill(c.stage.freezePlus, { s: Math.round(FREEZE_MS / 1000) })}
-            </span>
-          )}
-          {noisy && (
-            <span className="rounded-full bg-brand-red/90 px-3 py-1 text-center text-[11px] uppercase tracking-[0.1em] text-white shadow" style={poppins} data-zm-noise-note>
-              📢 {c.stage.noiseOn}
-            </span>
-          )}
-          {shuffledIn && mine === null && (
-            <span className="rounded-full px-3 py-1 text-center text-[11px] uppercase tracking-[0.1em] text-white shadow" style={{ ...poppins, backgroundColor: SHUFFLE_NOTE }} data-zm-shuffle-note>
-              🔀 {c.stage.shuffled}
-            </span>
-          )}
-        </div>
-      )}
-      {poll && !revealed && <FansPoll poll={poll} options={mcq.question.options} hidden={mcq.hidden.player} />}
       {mcq.firstMiss.player !== null && mine === null && !revealed && (
         <div className="mt-2 text-center text-xs uppercase tracking-[0.12em] text-brand-yellow" style={poppins}>
           {c.stage.secondBallTry}
@@ -1183,46 +1149,6 @@ export function movedOrder(order: readonly number[]): number[] {
 }
 
 /** 50/50: the two answers fade and a red slash runs through each before they go. */
-/** Shuffle Press: the scrambled answers come in one after another (1.2 s), never moving once shown. */
-function shuffleInStyle(scope: string): string {
-  return [
-    ...[0, 1, 2, 3].map((i) => `[data-fifty-cut="${scope}"] [data-mcq-option-index="${i}"]{animation:zm-shuffle-in .45s ${(i * 0.25).toFixed(2)}s ease-out both}`),
-    '@keyframes zm-shuffle-in{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}',
-  ].join('');
-}
-
-/** Crowd Noise: the answers' text shakes and blurs (the buttons themselves stay put, so a tap lands where it aims). */
-function noiseStyle(scope: string): string {
-  return [
-    `[data-fifty-cut="${scope}"] [data-mcq-option-index] > span > span{animation:zm-noise .16s linear infinite alternate}`,
-    '@keyframes zm-noise{0%{transform:translate(-2px,1px) rotate(-1.5deg);filter:blur(1.2px)}50%{transform:translate(2px,-1px) rotate(1deg);filter:blur(.4px)}100%{transform:translate(-1px,-2px) rotate(-.5deg);filter:blur(1.6px)}}',
-  ].join('');
-}
-
-/** Ask the Fans: how the crowd answered, per option (this seat's own poll, in the order it sees the answers). */
-function FansPoll({ poll, options, hidden }: { poll: number[]; options: string[]; hidden: number[] }) {
-  const { c } = useZoneCopy();
-  const top = Math.max(...poll);
-  return (
-    <div className="mt-2.5 rounded-xl border border-brand-blue-soft/50 px-3 py-2" style={{ backgroundColor: FANS_POLL_BG }} data-zm-fans-poll>
-      <div className="mb-1.5 text-center text-[10px] uppercase tracking-[0.14em] text-white/70" style={poppins}>📣 {c.stage.fansSay}</div>
-      <div className="flex flex-col gap-1">
-        {options.map((option, i) =>
-          hidden.includes(i) ? null : (
-            <div key={i} className="flex items-center gap-2" data-zm-fans-row={i}>
-              <span className="w-[42%] whitespace-normal [overflow-wrap:anywhere] leading-snug text-[11px] uppercase text-white/85" style={poppins}>{option}</span>
-              <span className="relative h-3 flex-1 overflow-hidden rounded-full bg-white/10">
-                <motion.span className="absolute inset-y-0 left-0 rounded-full" style={{ background: poll[i] === top ? '#FFE500' : '#3d6bff' }}
-                  initial={{ width: 0 }} animate={{ width: `${poll[i]}%` }} transition={{ duration: 0.6, delay: i * 0.08, ease: 'easeOut' }} />
-              </span>
-              <span className="w-9 text-right text-[11px] tabular-nums text-white" style={poppins}>{poll[i]}%</span>
-            </div>
-          ),
-        )}
-      </div>
-    </div>
-  );
-}
 
 function fiftyCutStyle(scope: string, viewIndexes: number[]): string {
   const target = (i: number) => `[data-fifty-cut="${scope}"] [data-mcq-option-index="${i}"]`;
@@ -1418,7 +1344,7 @@ function OutcomeFeed({ outcome, note, show, opponentName }: { outcome: BattleOut
 function NumericVerdict({ result, precision, unit, opponentName }: { result: NonNullable<NumericDuel['result']>; precision: number; unit: string; opponentName: string }) {
   const { c, locale } = useZoneCopy();
   const v = c.verdict;
-  const fmt = (value: number) => formatValue(value, '', precision, locale).trim();
+  const fmt = (value: number) => formatValue(value, '', precision, locale, unit !== '').trim();
   const row = (side: DuelSide, name: string) => {
     const guess = result.guesses[side];
     const diff = result.diffs[side];

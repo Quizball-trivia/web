@@ -49,7 +49,7 @@ describe("frozen pre-Season 3 Kick Off", () => {
     );
     expect(actual).toEqual({
       ...manifest,
-      "copy/ar.ts": "75f6e87049afa721256f46514425ddfae2b730bd81e0ae7236549c7bfba5552f",
+      "copy/ar.ts": "dda2bbf6e8d4add3ddfe99deb737e156984c2e5202b27b4f45f8feae31a33179",
     });
   });
 });

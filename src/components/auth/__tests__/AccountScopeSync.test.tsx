@@ -25,7 +25,7 @@ vi.mock("@/lib/repositories/store.repo", () => ({
     const hold = server.holdWallet;
     server.holdWallet = null;
     if (hold) await hold;
-    return { coins: server.wallets[owner], tickets: 0, ticketPurchaseCooldown: { canBuy: true, nextAvailableAt: null, remainingSeconds: 0, ticketsRemainingInWindow: 5 } };
+    return { coins: server.wallets[owner] };
   },
   getStoreInventory: vi.fn(),
   listStoreProducts: vi.fn(),
@@ -125,7 +125,7 @@ describe("AccountScopeSync", () => {
   it("does not show another account's cached balance, even one written by another tab", async () => {
     renderApp();
     await waitFor(() => expect(screen.getByTestId("header").textContent).toBe("42450|250"));
-    const cached = JSON.parse(window.localStorage.getItem("quizball_store_wallet_v3") ?? "null");
+    const cached = JSON.parse(window.localStorage.getItem("quizball_store_wallet_v4") ?? "null");
     expect(cached).toMatchObject({ ownerId: "u-a", coins: 42450 });
 
     server.holdWallet = new Promise(() => {});
@@ -149,7 +149,7 @@ describe("AccountScopeSync", () => {
     await waitFor(() => expect(screen.getByTestId("header").textContent).toBe("14550|990"));
     await act(async () => { release(); await new Promise((resolve) => setTimeout(resolve, 20)); });
     expect(screen.getByTestId("header").textContent).toBe("14550|990");
-    expect(JSON.parse(window.localStorage.getItem("quizball_store_wallet_v3") ?? "null")).toMatchObject({ ownerId: "u-b", coins: 14550 });
+    expect(JSON.parse(window.localStorage.getItem("quizball_store_wallet_v4") ?? "null")).toMatchObject({ ownerId: "u-b", coins: 14550 });
   });
 
   it("keeps the cache when the same account's session is refreshed", async () => {
@@ -176,8 +176,8 @@ describe("AccountScopeSync", () => {
     vi.stubEnv("NEXT_PUBLIC_NATIVE_APP", "1");
     const client = renderApp();
     await waitFor(() => expect(screen.getByTestId("header").textContent).toBe("42450|250"));
-    const stale = [["store", "inventory"], ["stickers", "album", "u-a"], ["profile-items", "loadout"], ["auction", "packs", "mine"]];
-    const untouched = [["auction", "packs", "purchase"], ["zone-match", "game"], ["store", "products"]];
+    const stale = [["store", "inventory"], ["stickers", "album", "u-a"], ["profile-items", "loadout"], ["auction", "packs", "mine"], ["sky-shot", "streak", "u-a"]];
+    const untouched = [["auction", "packs", "purchase"], ["zone-match", "game"], ["store", "products"], ["sky-shot", "daily-board", "u-a"]];
     for (const key of [...stale, ...untouched]) client.setQueryData(key, {});
     server.wallets["u-a"] = 42150;
     server.ranks["u-a"] = 255;
@@ -244,7 +244,7 @@ describe("AccountScopeSync", () => {
       act(() => {
         window.dispatchEvent(new StorageEvent("storage", { key, oldValue: session("sub-a", "t1"), newValue: session("sub-a", "t2") }));
         window.dispatchEvent(new StorageEvent("storage", { key: `${key}-code-verifier`, oldValue: null, newValue: "x" }));
-        window.dispatchEvent(new StorageEvent("storage", { key: "quizball_store_wallet_v3", oldValue: null, newValue: "{}" }));
+        window.dispatchEvent(new StorageEvent("storage", { key: "quizball_store_wallet_v4", oldValue: null, newValue: "{}" }));
       });
       expect(bootstrap).not.toHaveBeenCalled();
     });

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 
 import { usePlayOrder } from "@/features/play/PlayOrderProvider";
-import { isAuctionCardEnabled, isTicTacToeEnabled } from "@/lib/features/playModes";
 import { useBoardRank } from "@/lib/queries/leaderboard.queries";
 import { useAuthStore } from "@/stores/auth.store";
 import { RANKED_SLUGS, LEADERBOARD_GAMES, leaderboardGame, rankLayerBoardOf, type LeaderboardMode } from "./boards";
@@ -19,8 +18,6 @@ const RANKS_WAIT_MS = 6000;
 const SESSION_WAIT_MS = 10000;
 
 const slugOf = (mode: LeaderboardMode) => LEADERBOARD_GAMES.find((game) => game.board === mode)?.slug;
-/** The Play page's hot row leaves out the cards it has switched off. */
-const shownOnPlay = (slug: string) => (slug === "auction" ? isAuctionCardEnabled : slug === "mini-football-grid" ? isTicTacToeEnabled : true);
 
 /** Done, and not refreshing an old answer (a cached place may be out of date). */
 const settled = (query: { status: string; fetchStatus: string }) => query.status === "error" || (query.status === "success" && query.fetchStatus !== "fetching");
@@ -75,7 +72,7 @@ export function useLeaderboardGameOrder(enabled: boolean): string[] | null {
       const slug = slugOf(mode);
       if (slug && member) ranks[slug] = query.data?.entry.rank;
     }
-    const order = orderLeaderboardGames(RANKED_SLUGS, popularityOrder(playOrder, shownOnPlay), ranks);
+    const order = orderLeaderboardGames(RANKED_SLUGS, popularityOrder(playOrder), ranks);
     setKept({ viewer, order });
     return order;
   }

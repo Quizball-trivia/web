@@ -7,7 +7,7 @@ import { BALL_STYLES, ballImage, type BallStyle } from "@/features/zone-match/zo
 import { makeBallMaterial, makeToonBallMaterial, createToonGradient } from "@/features/zone-match/zoneMatch3d.balls";
 import { tifoScene } from "@/features/zone-match/zoneMatch.tifos";
 import { celebrationClip } from "@/features/zone-match/zoneMatch3d.director";
-import { CELEBRATION_ITEMS, TIFO_ITEMS, BALL_ITEMS } from "@/features/play-redesign/helplines/locker";
+import { CELEBRATION_ITEMS, TIFO_ITEMS, BALL_ITEMS } from "@/features/play-redesign/cosmetics/locker";
 import { cardAnimation, playedCardAnimation } from "@/features/card-animations/catalog";
 import { StadiumPicture } from "@/features/stadiums/StadiumPicture";
 import { ROAD_COPY } from "../copy";

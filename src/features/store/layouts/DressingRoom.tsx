@@ -21,7 +21,7 @@ const SPLIT_TITLE: Record<string, MessageKey> = {
   earwear: "store.earringsTitle", armwear: "store.armbandsTitle", wristwear: "store.wristbandsTitle", facePaint: "store.facePaintTitle",
 };
 
-/** The list, in this order (owner 12-05): Cup Draw, four football groups, Coins. */
+/** The list, in this order (owner 12-05): Cup Draw (and Shmanini packs) while they are on, four football groups, Coins. */
 const GROUPS: ReadonlyArray<{ id: string; title: MessageKey | null; ids: readonly string[] }> = [
   { id: "draw", title: null, ids: ["crates", "stickers"] },
   { id: "kitBag", title: "store.dressingRoom.kitBag", ids: ["jerseys", "shorts", "socks", "boots"] },
@@ -73,7 +73,8 @@ function toTop() {
 }
 
 /**
- * The Season 3 Store (owner 12-05, "Dressing room"): search on top, then Season Pass, then your player with a list of
+ * The Season 3 Store (owner 12-05, "Dressing room"): search on top, then the bundles (owner 12-21, in the Season Pass
+ * ticket's place; the ticket comes back above them with the Season Road), then your player with a list of
  * sections (left on a laptop, chips beside the player on a phone) and the one section you picked. While searching,
  * every section shows and each hides itself without a match (a section picked from the list narrows it).
  */
@@ -172,6 +173,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
     <>
       {header}
       {sections.seasonRoad}
+      {sections.bundles}
       <div ref={room} className="scroll-mt-4 md:grid md:grid-cols-[280px_1fr] md:gap-8" data-dressing-room data-searching={searching ? "" : undefined}>
         <aside className="md:sticky md:top-4 md:self-start">
           <div className="flex flex-row items-center gap-2 rounded-[18px] bg-white/[0.05] p-3 sm:gap-4 sm:p-4 md:max-h-[calc(100dvh-112px)] md:flex-col md:items-stretch">

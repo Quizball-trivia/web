@@ -24,7 +24,7 @@ export function AppShellMobileBottomNav({ isPathActive, homeHref = '/play', pref
       <nav className="grid grid-cols-5 items-stretch px-1 py-1.5">
         {MOBILE_NAV_ITEMS.map((item) => {
           const isActive = isPathActive(item.path, undefined);
-          const showSocialBadge = item.path === '/play/friend' && socialBadgeCount > 0;
+          const showSocialBadge = item.path === '/social' && socialBadgeCount > 0;
           return (
             <Link
               key={item.path}

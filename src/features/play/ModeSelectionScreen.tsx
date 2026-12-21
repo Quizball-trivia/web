@@ -16,7 +16,6 @@ import { useObjectivesEnabled } from '@/lib/hooks/useObjectivesEnabled';
 import { useActiveEventMode } from '@/lib/hooks/useActiveEventMode';
 
 import { colors } from '@/lib/colors';
-import { isAuctionCardEnabled, isTicTacToeEnabled } from '@/lib/features/playModes';
 import { WeekendLeagueProgressExperimentRail } from '@/features/weekend-league/components/WeekendLeagueProgressExperimentRail';
 import { WEEKEND_LEAGUE_PAUSED } from '@/features/weekend-league/paused';
 import { trackWlBannerClicked, trackWlBannerViewed } from '@/lib/analytics/game-events';
@@ -334,15 +333,12 @@ const SHOW_RECENT_MATCHES = false;
 
 export function ModeSelectionScreen({
   onSelectMode,
-  onCancelRanked,
-  onRankedGame,
   playHomeNotice,
   initialMode,
   onRankedIntercept,
   trainingOffer,
   auctionTraining,
   gridTraining,
-  ticketsRemaining,
   matchStatsSummary = null,
   rankedProfile,
   rankedProfileLoading = false,
@@ -363,7 +359,7 @@ export function ModeSelectionScreen({
   }, []);
   const { isEventMode } = useActiveEventMode();
   const { openRankedFlow, openFriendly, openGridCard, openAuctionCard, openCodenamesCard, rankedDemoOpen, modals } = usePlayModeFlows({
-    onSelectMode, onCancelRanked, onRankedGame, initialMode, onRankedIntercept, trainingOffer, auctionTraining, gridTraining, ticketsRemaining,
+    onSelectMode, initialMode, onRankedIntercept, trainingOffer, auctionTraining, gridTraining,
   });
   // Seeded false so the server and the first client render agree; the
   // session check runs after hydration and only then triggers the entrance.
@@ -633,16 +629,14 @@ export function ModeSelectionScreen({
             className="w-full"
           />
         </div>
-        {isTicTacToeEnabled && (
-          <CompactModeCard
-            bg={colors.red.mid}
-            title={t('play.footballGridTitle')}
-            subtitle={t('play.footballGridSubtitle')}
-            iconSrc={footballGridAssetUrl('/assets/football-grid/card-icon.png')!}
-            ctaLabel={t('common.play')}
-            onClick={openGridCard}
-          />
-        )}
+        <CompactModeCard
+          bg={colors.red.mid}
+          title={t('play.footballGridTitle')}
+          subtitle={t('play.footballGridSubtitle')}
+          iconSrc={footballGridAssetUrl('/assets/football-grid/card-icon.png')!}
+          ctaLabel={t('common.play')}
+          onClick={openGridCard}
+        />
         <CompactModeCard
           bg={colors.green.shadow}
           title={t('play.codenamesTitle')}
@@ -652,16 +646,14 @@ export function ModeSelectionScreen({
           badge={t('play.newBadge')}
           onClick={openCodenamesCard}
         />
-        {isAuctionCardEnabled && (
-          <CompactModeCard
-            bg="#6B2FB3"
-            title={t('play.auctionTitle')}
-            subtitle={t('play.auctionSubtitle')}
-            iconSrc="/assets/auction-card-icon.webp"
-            ctaLabel={t('common.play')}
-            onClick={openAuctionCard}
-          />
-        )}
+        <CompactModeCard
+          bg="#6B2FB3"
+          title={t('play.auctionTitle')}
+          subtitle={t('play.auctionSubtitle')}
+          iconSrc="/assets/auction-card-icon.webp"
+          ctaLabel={t('common.play')}
+          onClick={openAuctionCard}
+        />
       </CardScroller>
 
       {/* ─── 3. Objectives ─── */}

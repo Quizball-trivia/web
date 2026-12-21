@@ -1,16 +1,6 @@
 {
   "deviceStore": {
-    "topUpsUnavailable": "Η αγορά νομισμάτων δεν είναι διαθέσιμη αυτή τη στιγμή. Μπορείς να χρησιμοποιείς τα νομίσματά σου.",
-    "month": "Μηνιαία",
-    "year": "Ετήσια",
-    "renew": "Ανανεώνεται αυτόματα μέχρι την ακύρωση.",
-    "manage": "Διαχείριση συνδρομής",
-    "restore": "Επαναφορά αγορών",
-    "restored": "Οι αγορές αποκαταστάθηκαν.",
-    "none": "Δεν υπάρχουν αγορές για επαναφορά.",
-    "retry": "Δοκίμασε ξανά ή επανάφερε τις αγορές σου.",
-    "until": "Ενεργή μέχρι {date}",
-    "original": "Διαχειρίσου τη συνδρομή από εκεί που την αγόρασες."
+    "topUpsUnavailable": "Η αγορά νομισμάτων δεν είναι διαθέσιμη αυτή τη στιγμή. Μπορείς να χρησιμοποιείς τα νομίσματά σου."
   },
   "season3": {
     "eyebrow": "ΣΕΖΟΝ 3 · Η ΦΩΝΗ ΣΟΥ",
@@ -51,7 +41,6 @@
     "redirecting": "Ανακατεύθυνση...",
     "beta": "Beta",
     "altCoins": "Νομίσματα",
-    "altTickets": "Εισιτήρια",
     "altWorldCupTrophy": "Τρόπαιο Μουντιάλ",
     "altAvatar": "Άβαταρ",
     "altLogo": "Λογότυπο QuizBall",
@@ -77,6 +66,8 @@
     "backOnline": "Πάλι online"
   },
   "navigation": {
+    "friends": "Φίλοι",
+    "rooms": "Δωμάτια",
     "events": "Εκδηλώσεις",
     "home": "Αρχική",
     "leaderboard": "Κατάταξη",
@@ -90,7 +81,6 @@
   "matchCancelled": {
     "eyebrow": "Άκυρος αγώνας",
     "title": "Ο αγώνας ακυρώθηκε",
-    "ticketRefunded": "Σου επιστράφηκε το εισιτήριο.",
     "noResult": "Δεν καταγράφηκε αποτέλεσμα.",
     "playAgain": "Ξαναπαίξε",
     "returnToPlay": "Επιστροφή στο παιχνίδι"
@@ -247,16 +237,9 @@
       "all": "Όλα",
       "noResults": "Δεν βρέθηκε τίποτα για «{query}»",
       "found": "Ενότητες με αποτελέσματα: {count}",
-      "helplines": "Βοήθειες",
       "packs": "Πακέτα"
     },
     "sessionExpired": "Η συνεδρία έληξε. Συνδέσου ξανά.",
-    "ticketsAlreadyFull": "Τα εισιτήρια είναι ήδη γεμάτα.",
-    "ticketLimitReached": "Έφτασες το όριο",
-    "ticketUnlocksIn": "Ξεκλειδώνει σε {time}",
-    "ticketPurchaseLimit": "Έφτασες το ημερήσιο όριο αγοράς εισιτηρίων (5 εισιτήρια την ημέρα).",
-    "ticketPurchaseLimitIn": "Έφτασες το ημερήσιο όριο εισιτηρίων. Μπορείς να αγοράσεις ξανά σε {time}.",
-    "ticketDailyAllowanceLeft": "Μπορείς να αγοράσεις ακόμα {count} εισιτήρια σήμερα.",
     "unableToStartCheckout": "Δεν ήταν δυνατή η έναρξη της αγοράς.",
     "purchaseCompleted": "Η αγορά ολοκληρώθηκε.",
     "notEnoughCoins": "Δεν έχεις αρκετά νομίσματα.",
@@ -264,34 +247,15 @@
     "purchaseCancelled": "Η αγορά ακυρώθηκε.",
     "couldNotSaveAvatar": "Δεν ήταν δυνατή η αποθήκευση του avatar.",
     "notPurchasableYet": "Αυτό το αντικείμενο δεν είναι ακόμα διαθέσιμο για αγορά.",
-    "noCoinBundle": "Δεν υπάρχει διαθέσιμο πακέτο νομισμάτων αυτή τη στιγμή.",
-    "notEnoughTicketSpace": "Δεν υπάρχει αρκετός χώρος για εισιτήρια.",
-    "unlockBundle": "Ξεκλείδωσε το πακέτο",
-    "topUpTicketsDesc": "Πρόσθεσε εισιτήρια για την αρένα κατάταξης",
     "coinsTitle": "Νομίσματα",
     "coinsSubtitle": "Ενίσχυσε το πορτοφόλι σου",
-    "ticketsTitle": "Εισιτήρια",
     "hairTitle": "Μαλλιά",
     "glassesTitle": "Γυαλιά",
-    "unlock": "Ξεκλείδωσε",
-    "theArena": "την Αρένα",
-    "bundleDescription": "Πάρε {tickets} για να ξεκινήσεις δυναμικά την άνοδό σου στην κατάταξη. Τα εισιτήρια αναπληρώνονται κάθε ώρα όσο είσαι κάτω από το όριο.",
-    "ticketsCount": "10 εισιτήρια Αρένας",
-    "bonusCoinsCount": "5.000 μπόνους νομίσματα",
-    "noAds7Days": "Χωρίς διαφημίσεις/7 ημέρες",
-    "xpBoost": "Ενίσχυση XP x2",
-    "limitedTimeOffer": "Προσφορά περιορισμένου χρόνου",
-    "onlyFor": "Μόνο για",
-    "proStarterPack": "Πακέτο εκκίνησης Pro",
-    "bestValue": "Καλύτερη αξία",
     "mostPopular": "ΠΙΟ ΔΗΜΟΦΙΛΕΣ",
     "handful": "Μια χούφτα",
     "pouch": "Πουγκί",
     "chest": "Σεντούκι",
     "vault": "Θησαυροφυλάκιο",
-    "ticket": "Εισιτήριο",
-    "tickets": "Εισιτήρια",
-    "full": "Πλήρες",
     "facialHairTitle": "Τρίχες προσώπου",
     "jerseysTitle": "Φανέλες",
     "owned": "Αποκτήθηκε",
@@ -544,7 +508,6 @@
     },
     "moreCoins": "{n} ακόμα",
     "newTitle": "Νέα",
-    "helplinesTile": "Βοήθειες Kick Off",
     "buyCoins": "Αγόρασε νομίσματα",
     "kit_socks_matchday": "Κάλτσες αγωνιστικής",
     "kit_socks_ever_present_s3": "Κάλτσες Σταθερή παρουσία · S3",
@@ -655,7 +618,16 @@
     "noOnline": "Κανείς online",
     "expand": "Ανάπτυξη φίλων, {count} online, ειδοποιήσεις: {alerts}",
     "more": "Περισσότεροι φίλοι ({count})",
-    "trigger": "Φίλοι, {count} online, ειδοποιήσεις: {alerts}"
+    "trigger": "Φίλοι, {count} online, ειδοποιήσεις: {alerts}",
+    "idle": "Αδρανής",
+    "lastSeen": "Τελευταία φορά {time}",
+    "hostingRoom": "Φιλοξενεί δωμάτιο",
+    "searching": "Ψάχνει αγώνα",
+    "searchingRanked": "Ψάχνει αγώνα κατάταξης",
+    "inLobby": "Σε λόμπι",
+    "playingRanked": "Παίζει κατάταξης",
+    "playingOnline": "Παίζει online",
+    "playingFriends": "Παίζει με φίλους"
   },
   "socialScreen": {
     "friends": "Φίλοι",
@@ -680,7 +652,15 @@
     "sent": "Στάλθηκε",
     "accept": "Αποδοχή",
     "decline": "Απόρριψη",
-    "pending": "Σε αναμονή"
+    "pending": "Σε αναμονή",
+    "onlineGroup": "Συνδεδεμένοι ({count})",
+    "offlineGroup": "Εκτός σύνδεσης ({count})",
+    "moreActions": "Περισσότερες επιλογές για {name}",
+    "removeConfirm": "Αφαίρεση του {name} από τους φίλους σου;",
+    "remove": "Αφαίρεση",
+    "yourFriends": "Οι φίλοι σου",
+    "otherPlayers": "Άλλοι παίκτες",
+    "message": "Μήνυμα"
   },
   "onboarding": {
     "goBack": "Πίσω",
@@ -1436,14 +1416,6 @@
     "invalidRoomCode": "Μη έγκυρος κωδικός δωματίου",
     "srDescription": "Δημιούργησε δωμάτιο ή μπες σε υπάρχον με κωδικό πρόσκλησης."
   },
-  "premiumUnlock": {
-    "title": "Το Premium ενεργοποιήθηκε!",
-    "month": "Μηνιαίο πακέτο",
-    "year": "Ετήσιο πακέτο",
-    "replay": "Επανάληψη",
-    "replaySound": "Επανάληψη με ήχο",
-    "test": "Δοκιμαστική λειτουργία"
-  },
   "modeConfirm": {
     "rankedTitlePrefix": "1V1",
     "rankedTitleRest": "Αγώνας κατάταξης",
@@ -1460,24 +1432,7 @@
     "soloTitleRest": "Εξάσκηση",
     "soloDescription": "Εξασκήσου με αντίπαλο την τεχνητή νοημοσύνη.",
     "soloStatLeft": "Με τον δικό σου ρυθμό",
-    "soloStatRight": "XP που κερδίζεις",
-    "playForTicket": "Παίξε με {count} εισιτήριο",
-    "playForTickets": "Παίξε με {count} εισιτήρια",
-    "outOfTickets": "Τέλος τα εισιτήρια",
-    "nextFree": "Επόμενο δωρεάν εισιτήριο σε",
-    "unlimited": "Απεριόριστα εισιτήρια",
-    "fromMonthly": "από {price} τον μήνα",
-    "getPremium": "Απόκτησε Premium",
-    "oneTicket": "1 εισιτήριο",
-    "perRanked": "Ανά αγώνα κατάταξης",
-    "playFriends": "Παίξε με φίλους",
-    "noTicketsNeeded": "Χωρίς εισιτήρια",
-    "refillRule": "1 δωρεάν εισιτήριο κάθε 4 ώρες · Έως 3",
-    "packsUnavailable": "Μη διαθέσιμα εισιτήρια",
-    "buyTickets": "Αγορά εισιτηρίων",
-    "notEnoughTickets": "Χρειάζεσαι εισιτήριο για να ξεκινήσεις αγώνα κατάταξης.",
-    "youHaveTicket": "Έχεις {count} εισιτήριο",
-    "youHaveTickets": "Έχεις {count} εισιτήρια"
+    "soloStatRight": "XP που κερδίζεις"
   },
   "forgotPassword": {
     "title": "Ξέχασες τον κωδικό σου;",
@@ -1529,7 +1484,6 @@
     "matchComplete": "Ο ΑΓΩΝΑΣ ΟΛΟΚΛΗΡΩΘΗΚΕ",
     "cancelled": "Ακυρώθηκε",
     "noContest": "Δεν έγινε αγώνας",
-    "ticketRefunded": "Επιστράφηκε το εισιτήριο κατάταξης",
     "addFriend": "Πρόσθεσε φίλο",
     "friendRequestSent": "Το αίτημα στάλθηκε",
     "acceptFriendRequest": "Αποδοχή αιτήματος",
@@ -1546,6 +1500,12 @@
     "createJoin": "Δημιουργία / Συμμετοχή"
   },
   "friend": {
+    "auctionOptionRounds": "Πρωτάθλημα",
+    "auctionRoundsOne": "Ένας γύρος",
+    "auctionRoundsTwo": "Εντός και εκτός",
+    "auctionOptionKnockout": "Μετά το πρωτάθλημα",
+    "auctionKnockoutFinal": "Τελικός (οι δύο πρώτοι)",
+    "auctionKnockoutSemis": "Ημιτελικοί (οι τέσσερις πρώτοι)",
     "createRoom": "Δημιούργησε δωμάτιο",
     "joinLobby": "Μπες στο δωμάτιο",
     "startNewLobby": "Δημιούργησε νέο",
@@ -1872,7 +1832,7 @@
     "penaltyAriaLabel": "Ξεκινά η διαδικασία πέναλτι: συγκέντρωσε περισσότερους βαθμούς από τον τερματοφύλακα για να σκοράρεις. Σε ισοπαλία, αποκρούει.",
     "getReady": "Ετοιμάσου",
     "waitingForReconnect": "Αναμονή για την επανασύνδεσή του",
-    "opponentDisconnectedCancelIfNotReturn": "Αν δεν επιστρέψει, ο αγώνας ακυρώνεται και το εισιτήριό σου επιστρέφεται",
+    "opponentDisconnectedCancelIfNotReturn": "Αν δεν επιστρέψει, ο αγώνας ακυρώνεται",
     "opponentDisconnectedWinIfNotReturn": "Κερδίζεις αν δεν επιστρέψει σε {seconds}s",
     "opponentRestoringMatch": "Ο αντίπαλος επανασυνδέεται… επαναφορά αγώνα",
     "safeLeaveWinIn": "Κερδίζεις σε {seconds}s αν δεν επιστρέψει",
@@ -1959,7 +1919,6 @@
     "preparingMatch": "Προετοιμασία αγώνα...",
     "opponentNoShow": "Ο αντίπαλος δεν εμφανίστηκε",
     "alreadyInGame": "Έχεις ήδη άλλο παιχνίδι ή δωμάτιο σε εξέλιξη. Ολοκλήρωσέ το ή φύγε πριν παίξεις σε αγώνα κατάταξης.",
-    "dbOutagePaused": "Η αναζήτηση αγώνα σταμάτησε προσωρινά — το εισιτήριό σου δεν χρησιμοποιήθηκε. Νέα προσπάθεια…",
     "matchSetupStuck": "Η προετοιμασία του αγώνα κόλλησε",
     "matchSetupStuckDescription": "Ξεκίνησε ξανά την αναζήτηση και δοκίμασε ξανά. Αν συνεχιστεί, το σύστημα εξακολουθεί να αποτυγχάνει κατά την προετοιμασία του draft.",
     "restartSearch": "Νέα αναζήτηση",
@@ -2384,8 +2343,6 @@
     "VALIDATION_ERROR": "Μη έγκυρα δεδομένα",
     "RATE_LIMIT_EXCEEDED": "Έγιναν πάρα πολλά αιτήματα",
     "EXTERNAL_SERVICE_ERROR": "Η υπηρεσία δεν είναι προσωρινά διαθέσιμη",
-    "INSUFFICIENT_TICKETS": "Δεν έχεις αρκετά εισιτήρια",
-    "TICKETS_FULL": "Έφτασες το όριο εισιτηρίων",
     "DAILY_CHALLENGE_ALREADY_COMPLETED": "Έχεις ήδη ολοκληρώσει την καθημερινή πρόκληση",
     "DAILY_CHALLENGE_CONTENT_UNAVAILABLE": "Το περιεχόμενο της καθημερινής πρόκλησης δεν είναι διαθέσιμο"
   },
@@ -3155,6 +3112,25 @@
     "noAnswer": "χωρίς απάντηση"
   },
   "auction2": {
+    "marketReport": "Αναφορά αγοράς",
+    "marketSteal": "Η ευκαιρία της δημοπρασίας",
+    "marketStealNote": "{manager} πλήρωσε {price}",
+    "marketFlop": "Η μεγαλύτερη αποτυχία",
+    "marketFlopNote": "{manager} πλήρωσε {price}",
+    "marketPriciest": "Η ακριβότερη μεταγραφή",
+    "marketPriciestNote": "{manager} πλήρωσε {price}",
+    "marketBest": "Ο καλύτερος παίκτης που αγοράστηκε",
+    "marketBestNote": "{manager} πλήρωσε {price}",
+    "marketSpender": "Ο μεγαλύτερος σπάταλος",
+    "marketSaver": "Τα περισσότερα χρήματα",
+    "semiFinalN": "Ημιτελικός {n}",
+    "yourSemi": "Ο ημιτελικός σου",
+    "semiFinals": "Ημιτελικοί",
+    "watchSemisTitle": "Επόμενο: οι ημιτελικοί",
+    "watchSemisHint": "Δεν είσαι στους ημιτελικούς. Δες {a} και {b}.",
+    "otherSemi": "Ο άλλος ημιτελικός",
+    "semiWinnersHint": "Οι νικητές παίζουν τον τελικό.",
+    "semifinalists": "Οι τέσσερις πρώτοι παίζουν στους ημιτελικούς",
     "title": "Δημοπρασία",
     "starting": "Η δημοπρασία ξεκινά σε λίγο",
     "lotProgress": "Παρτίδα {current} · απομένουν {remaining}",
@@ -3500,7 +3476,6 @@
   "playSeason3": {
     "seeRanked": "Παιχνίδια κατάταξης",
     "auctionFormat": "4 παίκτες",
-    "extraRankedTickets": "Έξτρα εισιτήρια κατάταξης",
     "memberPerks": "Σερί και νομίσματα για μέλη",
     "startStreak": "Ξεκίνα σερί",
     "rankedGames": "Αγώνες κατάταξης",
@@ -3563,7 +3538,7 @@
     "trending": "Τάση",
     "play": "Παίξε",
     "quizMatch": "Kick Off",
-    "quizMatchDescription": "Ζωντανό ποδοσφαιρικό κουίζ 1 εναντίον 1. Πάρε έως 3 βοήθειες, απέκλεισε και διάλεξε τις κατηγορίες σου απέναντι στον αντίπαλο και βάλε περισσότερα γκολ επίθεση με επίθεση.",
+    "quizMatchDescription": "Ζωντανό ποδοσφαιρικό κουίζ 1 εναντίον 1. Απέκλεισε και διάλεξε τις κατηγορίες σου απέναντι στον αντίπαλο και βάλε περισσότερα γκολ επίθεση με επίθεση.",
     "filter": {
       "quick": "Κάτω από 5 λεπτά",
       "dailies": "Σημερινές προκλήσεις",
@@ -3572,7 +3547,6 @@
       "new": "Νέα"
     },
     "dialog": {
-      "blurb": "Ζωντανό ποδοσφαιρικό κουίζ 1 εναντίον 1. Διάλεξε κατηγορίες, κέρδισε την μπάλα, σκόραρε στις ζώνες και τελείωσε στα πέναλτι.",
       "findOpponent": "Βρες αντίπαλο",
       "playFriend": "Παίξε με φίλο",
       "howToPlay": "Πώς παίζεται · Προπόνηση",
@@ -3713,7 +3687,21 @@
         "you": "Εσύ",
         "fullTable": "Όλος ο πίνακας"
       }
-    }
+    },
+    "ways": {
+      "title": "Κάθε παιχνίδι. Με τον τρόπο σου.",
+      "solo": "Σόλο",
+      "soloLine": "Λύσε τον γρίφο, σπάσε το ρεκόρ σου",
+      "online": "Online",
+      "onlineLine": "Παίξε με τυχαίο αντίπαλο",
+      "friends": "Με φίλους",
+      "friendsLine": "Άνοιξε δωμάτιο, μοίρασε τον κωδικό"
+    },
+    "weekly": "{n} αυτή την εβδομάδα",
+    "dailyBadgeNew": "Ημερήσιο · Νέο σήμερα",
+    "dailyBadgeDone": "Ημερήσιο · Έγινε",
+    "boardGames": "Επιτραπέζια",
+    "boardGamesHint": "Παίξτε με τη σειρά στο ταμπλό, με φίλους ή online αντίπαλο."
   },
   "footballChess": {
     "badge": "Σύντομα κοντά σου",
@@ -4344,7 +4332,6 @@
     "receiptStreak": "Σερί {days} ημερών",
     "receiptStreakEvery": "{days} ημέρες στη σειρά",
     "receiptDebut": "Ξεκλείδωσες σήμα: Ντεμπούτο",
-    "helplines": "+{count} βοήθεια",
     "outcomeReplay": "Αυτό το παιχνίδι έχει ήδη πληρωθεί σήμερα. Η αγωνιστική σου μετράει κανονικά.",
     "outcomeGamesCap": "Τα 6 παιχνίδια με πληρωμή για σήμερα ολοκληρώθηκαν. Η αγωνιστική σου μετράει κανονικά.",
     "outcomeDailiesCap": "Οι 3 ημερήσιες προκλήσεις με πληρωμή για σήμερα ολοκληρώθηκαν. Η αγωνιστική σου μετράει κανονικά.",
@@ -4355,9 +4342,7 @@
     "goalPlacement": "Ακόμη {count} αγώνες αρχικής κατάταξης για την πρώτη σου κατηγορία",
     "goalMatchdayToday": "Ολοκλήρωσε ένα παιχνίδι σήμερα: η αγωνιστική {number} δίνει {coins} νομίσματα",
     "goalCalendar": "Έλα αύριο: η αγωνιστική {number} δίνει {coins} νομίσματα",
-    "goalCalendarHelpline": "Έλα αύριο: η αγωνιστική {number} δίνει {coins} νομίσματα + μια βοήθεια",
     "goalStreak": "Longshot: σερί {days} ημερών δίνει {coins} νομίσματα",
-    "goalStreakHelpline": "Longshot: σερί {days} ημερών δίνει {coins} νομίσματα + μια βοήθεια",
     "nextGoal": "Επόμενος στόχος",
     "continue": "Συνέχεια",
     "close": "Κλείσιμο",
@@ -4814,5 +4799,13 @@
     "busy": "Το δωμάτιο είναι απασχολημένο. Δοκίμασε ξανά.",
     "notHost": "Μόνο ο οικοδεσπότης μπορεί να επιλέξει νέο οικοδεσπότη.",
     "noOne": "Πρόσκαλεσε πρώτα έναν φίλο: δεν υπάρχει κανείς να του δώσεις το δωμάτιο."
+  },
+  "playProfile": {
+    "label": "Το προφίλ σου",
+    "openProfile": "Άνοιγμα προφίλ του {name}",
+    "level": "Επίπεδο",
+    "xpLeft": "{n} XP για το επόμενο",
+    "customise": "Προσαρμογή",
+    "store": "Κατάστημα"
   }
 }

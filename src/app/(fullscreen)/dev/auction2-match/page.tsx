@@ -12,6 +12,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { setPitchLimbs } from '@/features/auction2/components/MatchPitch';
+import { AuctionEntrance, ENTRANCE_MS } from '@/features/auction2/components/AuctionEntrance';
 import { Auction2SearchDemo } from '@/features/auction2/components/Auction2Search';
 import { DEFAULT_FX, SEARCH_FX_KEYS, type SearchFx } from '@/features/auction2/components/searchFx';
 import { DEFAULT_WALL, WALL_STYLES, type WallStyle } from '@/features/auction2/components/roomWalls';
@@ -95,18 +96,20 @@ const devOffer = (index: number): Auction2TransferOffer => ({
   ],
 });
 
-const TIMELINE = { introMs: 8000, matchdayMs: 48000, tableMs: 7000, changeAfterMatchday: 1, changeEvery: true, changeMs: 7000, transferAfterMatchday: 3, transferMs: 30000, finalMs: 60000, shootoutMs: 40000, awardsMs: 14000 };
+const TIMELINE = { introMs: 20000, marketMs: 12000, matchdayMs: 48000, tableMs: 7000, changeAfterMatchday: 1, changeEvery: true, changeMs: 7000, transferAfterMatchday: 3, transferMs: 30000, semiMs: 40000, finalMs: 60000, shootoutMs: 40000, awardsMs: 14000 };
 
 export default function DevAuction2MatchPage() {
   const [penalties, setPenalties] = useState(false);
   const [managerLot, setManagerLot] = useState(false);
-  const [screen, setScreen] = useState<'search' | 'formation' | 'bidding' | 'tactics' | 'league'>('formation');
+  const [screen, setScreen] = useState<'search' | 'entrance' | 'formation' | 'bidding' | 'tactics' | 'league'>('formation');
+  const [openedAt, setOpenedAt] = useState(() => Date.now());
   // `?screen=bidding` opens straight on that screen.
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get('screen');
     // Read after mount so the server and the first client render agree.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (wanted === 'search' || wanted === 'bidding' || wanted === 'tactics' || wanted === 'league') setScreen(wanted);
+    if (wanted === 'entrance') { setOpenedAt(Date.now()); setScreen('entrance'); }
+    else if (wanted === 'search' || wanted === 'bidding' || wanted === 'tactics' || wanted === 'league') setScreen(wanted);
     // `?lot=manager` puts a manager up instead of a player.
     setManagerLot(new URLSearchParams(window.location.search).get('lot') === 'manager');
   }, []);
@@ -146,11 +149,15 @@ export default function DevAuction2MatchPage() {
   };
   const [selfIndex, setSelfIndex] = useState(0);
   // The setup screens run on a clock; restart it every time one is opened, and keep the frozen lot's clock alive.
-  const [openedAt, setOpenedAt] = useState(() => Date.now());
   // In the preview any bid wins the lot, so the signing can be watched: sold, into the squad, then the next lot.
   const [sold, setSold] = useState(false);
   const [lotNumber, setLotNumber] = useState(0);
   const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    if (screen !== 'entrance') return;
+    const id = window.setTimeout(() => { setOpenedAt(Date.now()); setScreen('formation'); }, ENTRANCE_MS);
+    return () => window.clearTimeout(id);
+  }, [openedAt, screen]);
   const [limbs, setLimbs] = useState(true);
   // Rival managers keep bidding in the preview, so their paddles can be seen going up.
   const [rivalBids, setRivalBids] = useState(1);
@@ -191,12 +198,16 @@ export default function DevAuction2MatchPage() {
   const me = Math.min(selfIndex, seatCount - 1);
   const matchdays = leagueMatchdays(tournament);
   // A team talk follows every matchday's table.
-  // The January window opens only in a home-and-away league (up to four managers); elsewhere every talk is a plain one.
-  const hasWindow = matchdays > TIMELINE.transferAfterMatchday && table.seats.length <= 4;
+  // The January window opens only in a home-and-away league (up to six managers), after its first round; elsewhere every talk is a plain one.
+  const hasWindow = table.seats.length <= 6;
+  const windowAfter = table.seats.length % 2 === 0 ? table.seats.length - 1 : table.seats.length;
+  const semiMs = tournament.semis?.length ? TIMELINE.semiMs : 0;
+  // The semi-finals, and their shootout when one of them ended level.
+  const knockoutMs = semiMs + (semiMs && tournament.semis?.some((tie) => tie.penalties) ? TIMELINE.shootoutMs : 0);
   const timeline = useMemo(() => {
-    if (hasWindow) return TIMELINE;
+    if (hasWindow) return { ...TIMELINE, transferAfterMatchday: windowAfter };
     return { ...TIMELINE, transferAfterMatchday: undefined, transferMs: undefined };
-  }, [hasWindow]);
+  }, [hasWindow, windowAfter]);
   // Where matchday `n` starts: every earlier matchday and table, and the talk (or the January window) after each.
   const startOf = (n: number) => timeline.introMs + (n - 1) * (timeline.matchdayMs + timeline.tableMs)
     + Array.from({ length: n - 1 }, (_, index) => changeMsAfter(timeline, index + 1, matchdays)).reduce((sum, ms) => sum + ms, 0);
@@ -211,7 +222,11 @@ export default function DevAuction2MatchPage() {
       seatId: seat.seatId, userId: seat.seatId, displayName: seat.displayName, avatarUrl: null, avatarCustomization: null,
       tier: null, rp: null, budget: [24, 6, 41, 0][index % 4] * 1_000_000, maxBid: 0, emptySlots: 0, forfeited: false,
       formation: '4-3-3',
-      squad: withPositions(seat.squad as unknown as Auction2Seat['squad']), paid: {},
+      squad: withPositions(seat.squad as unknown as Auction2Seat['squad']),
+      // Invented fees for the market report: roughly by rating, with some over- and under-payment.
+      paid: Object.fromEntries(Object.values(seat.squad as unknown as Auction2Seat['squad']).flat().map((player, at) => [
+        player.id, Math.max(1, Math.round(((player.rating ?? 70) - 62) * 1.6 + ((at * 37 + index * 11) % 29) - 9)) * 1_000_000,
+      ])),
     })),
     currentLot: null, lotsPlayed: 0, lotsRemaining: 0, firstLotAt: null,
     tournament: {
@@ -219,10 +234,10 @@ export default function DevAuction2MatchPage() {
       // A preview of the title chances shown when the squads are done: falling with the squad's overall.
       titleChances: Object.fromEntries(table.seats.map((seat, index, all) => [seat.seatId, Math.round((100 * 2 ** (all.length - index - 1)) / (2 ** all.length - 1))])),
     },
-    transferWindow: hasWindow ? { matchday: TIMELINE.transferAfterMatchday, offers: Object.fromEntries(table.seats.map((seat, index) => [seat.seatId, devOffer(index)])), deals: null } : null,
+    transferWindow: hasWindow ? { matchday: windowAfter, offers: Object.fromEntries(table.seats.map((seat, index) => [seat.seatId, devOffer(index)])), deals: null } : null,
     tournamentStartedAt: new Date(startedAt).toISOString(), tournamentTimeline: timeline,
     rankings: null, createdAt: '', updatedAt: '',
-  }), [startedAt, table, tournament, hasWindow, timeline]);
+  }), [startedAt, table, tournament, hasWindow, timeline, windowAfter]);
 
   if (process.env.NODE_ENV !== 'development') {
     return <div className="flex min-h-dvh items-center justify-center bg-surface-page font-poppins text-white">Dev only</div>;
@@ -281,12 +296,15 @@ export default function DevAuction2MatchPage() {
     ['Squads', 0],
     ...Array.from({ length: matchdays }, (_, index): [string, number] => [`Matchday ${index + 1}`, startOf(index + 1)]),
     ['Team talk', startOf(1) + TIMELINE.matchdayMs + TIMELINE.tableMs],
-    ...(hasWindow ? [['Transfer window', startOf(TIMELINE.transferAfterMatchday) + TIMELINE.matchdayMs + TIMELINE.tableMs] as [string, number]] : []),
+    ...(hasWindow ? [['Transfer window', startOf(windowAfter) + TIMELINE.matchdayMs + TIMELINE.tableMs] as [string, number]] : []),
     ['Table', league - TIMELINE.changeMs - TIMELINE.tableMs],
-    ['Final talk', league - TIMELINE.changeMs],
-    ['Final', league],
-    ...(penalties ? [['Shootout', league + TIMELINE.finalMs] as [string, number]] : []),
-    ['Awards', league + TIMELINE.finalMs + (penalties ? TIMELINE.shootoutMs : 0)],
+    [semiMs ? 'Semis talk' : 'Final talk', league - TIMELINE.changeMs],
+    ['Market report', TIMELINE.introMs - TIMELINE.marketMs],
+    ...(semiMs ? [['Semi-finals', league] as [string, number]] : []),
+    ...(semiMs && penalties ? [['Semi pens', league + semiMs] as [string, number]] : []),
+    ['Final', league + knockoutMs],
+    ...(penalties ? [['Shootout', league + knockoutMs + TIMELINE.finalMs] as [string, number]] : []),
+    ['Awards', league + knockoutMs + TIMELINE.finalMs + (penalties ? TIMELINE.shootoutMs : 0)],
   ];
 
   return (
@@ -296,6 +314,22 @@ export default function DevAuction2MatchPage() {
           <Auction2SearchDemo fx={fx} wall={wall} holdAt={holdAt} />
         </div>
       ) : <Auction2SearchDemo fx={fx} wall={wall} holdAt={holdAt} />)}
+      {screen === 'entrance' && (
+        <AuctionEntrance key={openedAt} endsAt={openedAt + ENTRANCE_MS} ranked self={state.seats[me]?.seatId}
+          seats={state.seats.slice(0, 4).map((seat, i) => ({
+            ...seat, budget: 300_000_000,
+            ballId: ['classic', 'goldflow26', 'goldwaves22', 'goldfinal10'][i],
+            avatarCustomization: [
+              { skin: 'skin_male_white', jersey: 'jersey_arsenal', hair: 'hair_boy_basic' },
+              { skin: 'skin_male_dark_alt', jersey: 'jersey_wl_retro_home', boots: 'boots_golden_samba', hair: 'hair_ronaldo_goat', earwear: 'earwear_studs', socks: 'socks_ever_present_s3' },
+              { skin: 'skin_male_white_alt', jersey: 'jersey_wl_retro_away', boots: 'boots_golden_farewell_06', hair: 'hair_ronaldo_brazil', glasses: 'glasses_aviator', socks: 'socks_ever_present_s3' },
+              { skin: 'skin_male_dark', jersey: 'jersey_wl_retro_training', boots: 'boots_teal_pride_18', hair: 'hair_short_twists', hairColor: 'platinum', facialHair: 'stache_goatee', socks: 'socks_ever_present_s3' },
+            ][i],
+            country: ['AR', 'TR', 'GE', 'ES'][i],
+            favoriteClub: ['arsenal', 'inter-milan', 'ac-milan', 'fc-barcelona'][i],
+            tier: ['GOAT', 'Legend', 'World-Class', 'Captain'][i], rp: [9320, 7840, 5965, 4580][i],
+          }))} />
+      )}
       {screen === 'formation' && (
         <Auction2FormationScreen key={openedAt} endsAtMs={openedAt + 15_000} serverOffsetMs={0} packTitle="World Cup" drawKey="dev" onPick={() => {}} />
       )}
@@ -353,7 +387,7 @@ export default function DevAuction2MatchPage() {
       )}
       {/* On the bidding screen the bar moves out of the way of the controls. */}
       <div className={`fixed z-50 flex flex-wrap gap-1 bg-black/80 p-2 font-poppins text-[11px] text-white ${screen === 'bidding' ? 'left-2 top-16 w-48 rounded-xl opacity-70 hover:opacity-100' : 'inset-x-0 bottom-0 justify-center'}`}>
-        {(['search', 'formation', 'bidding', 'tactics'] as const).map((name) => (
+        {(['search', 'entrance', 'formation', 'bidding', 'tactics'] as const).map((name) => (
           <button key={name} type="button" onClick={() => { setOpenedAt(Date.now()); setScreen(name); }} className={`rounded-md px-2 py-1 capitalize ${screen === name ? 'bg-white text-black' : 'bg-white/15 hover:bg-white/25'}`}>{name}</button>
         ))}
         <button type="button" onClick={() => { setPitchLimbs(!limbs); setLimbs(!limbs); }} className={`rounded-md px-2 py-1 ${limbs ? 'bg-white text-black' : 'bg-white/15 hover:bg-white/25'}`}>Limbs</button>

@@ -86,7 +86,7 @@ const SLOT_KEY: Partial<Record<SlotId, MessageKey>> = {
   cardAnimations: "cardAnimations.title",
   coins: "store.coinsTitle",
 };
-const SLOT_COPY: Partial<Record<SlotId, keyof BrowseCopy>> = { titles: "titles", entrances: "entrances", kit: "kit", helplines: "helplines" };
+const SLOT_COPY: Partial<Record<SlotId, keyof BrowseCopy>> = { titles: "titles", entrances: "entrances", kit: "kit" };
 
 /** A slot's name in the viewer's language (existing store keys where the store has them). */
 export function useSlotName() {

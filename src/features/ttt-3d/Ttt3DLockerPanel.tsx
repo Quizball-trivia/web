@@ -8,7 +8,7 @@
 import type { ReactNode } from 'react';
 import { Gauge, Play, RotateCcw, X } from 'lucide-react';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
-import { BALL_ITEMS, CELEBRATION_ITEMS, RARITY_COLOR, TIFO_ITEMS, useLocker, type CosmeticItem, type CosmeticKind } from '@/features/play-redesign/helplines/locker';
+import { BALL_ITEMS, CELEBRATION_ITEMS, RARITY_COLOR, TIFO_ITEMS, useLocker, type CosmeticItem, type CosmeticKind } from '@/features/play-redesign/cosmetics/locker';
 import { ballImage, type BallStyle } from '@/features/zone-match/zoneMatch.ballSkin';
 import { MATCHDAY_MIX } from '@/features/zone-match/zoneMatch.tifos';
 import { useFpsReading, type FpsMeter, type StageTier, type StageTierChoice } from '@/features/stage/stageTier';

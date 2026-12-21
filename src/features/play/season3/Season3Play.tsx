@@ -20,6 +20,7 @@ import { layoutPlayCards } from "./playLayout";
 import { useRewardsState } from "@/features/rewards/useRewards";
 import { StreakStrip } from "./StreakStrip";
 import { StreakNotices } from "@/features/streaks/StreakNotices";
+import { usePlayerStreak } from "@/features/streaks/usePlayerStreak";
 import { openStreakSheet } from "@/features/streaks/streakSheetStore";
 import { isStreakState, type RewardsState } from "@/features/rewards/rewards.api";
 import { useFavourites } from "./useFavourites";
@@ -84,6 +85,7 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
   const preview = sample === "new" || sample === "done" ? sample : sample === "1";
   const illustrated = !layoutParam && !searchView;
   const bands = !layoutParam;
+  const longshot = usePlayerStreak(!isGuest && illustrated && !preview);
 
   const { ranked, games, daily, other } = layoutPlayCards(cards);
   // Games a member pinned with ☆ keep their own row; without pins the row is not there.
@@ -112,8 +114,11 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
 
       {illustrated ? (
         <>
-          {!isGuest && rewards && isStreakState(rewards.streak) && (
-            <div className="mb-3 empty:hidden"><StreakNotices streak={rewards.streak} /></div>
+          {!isGuest && rewards && isStreakState(rewards.streak) && rewards.streak.rule === "sky_shot" && (
+            <div className="mb-3 empty:hidden">
+              {/* A Longshot finished today can reach Play before the rewards state counts it: no warning then. */}
+              <StreakNotices streak={{ ...rewards.streak, countedToday: rewards.streak.countedToday || longshot.playedToday }} />
+            </div>
           )}
           <IllustratedPlay cards={cards} env={env} preview={preview} />
         </>

@@ -12,7 +12,7 @@ import { buildSeason3Cards } from "../season3Cards";
 const session = vi.hoisted(() => ({ user: null as { id: string } | null, get status() { return this.user ? "authenticated" : "anonymous"; } }));
 vi.mock("@/stores/auth.store", () => ({ useAuthStore: (select: (s: typeof session) => unknown) => select(session) }));
 vi.mock("@/lib/config", async (original) => ({ ...(await original<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true }));
-vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string, values?: { title?: string }) => key === "playSeason3.longshotTitle" ? `The Daily ${values?.title}` : key }) }));
+vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string, values?: { title?: string; count?: number }) => key === "playSeason3.longshotTitle" ? `The Daily ${values?.title}` : key === "playSeason3.streak" ? `${key}:${values?.count}` : key }) }));
 vi.mock("../BandsPlay", () => ({ useRoomEntry: () => ({ code: "" }) }));
 vi.mock("../Season3Card", () => ({ useCardPlay: () => vi.fn() }));
 vi.mock("@/features/leaderboard/rankLayerBoards", () => ({ useRankGames: () => [], useRankLayerBoardRank: () => ({}) }));
@@ -20,6 +20,7 @@ vi.mock("@/lib/queries/leaderboard.queries", () => ({ useBoardRank: () => ({ dat
 vi.mock("@/features/profile/season3/collection/api", () => ({
   usePlayStats: () => ({ data: { visible: true, games: [{ game: "auction", wins: 3, decided: 4 }] } }),
 }));
+vi.mock("../redesign/PlayProfile", () => ({ PlayProfile: () => <div data-play-profile /> }));
 vi.mock("../GameplayPreview", () => ({ GameplayPreview: ({ slug }: { slug: string }) => <video data-preview={slug} /> }));
 
 afterEach(() => {
@@ -31,7 +32,7 @@ it.each([true, false])("previews ranked and library games on keyboard focus with
   session.user = isGuest ? null : { id: "member" };
   const cards = buildSeason3Cards({
     online: [{ id: "auction", title: "Auction", description: "" }],
-    pages: [{ slug: "football-chess", title: "Football Chess", description: "", href: "/chess" }],
+    pages: [{ slug: "football-treble", title: "Football Treble", description: "", href: "/treble" }],
     dailyModes: [], coinModes: [], newSlugs: [], locale: "en",
     isDailyCompleted: () => false, coinRewardFor: () => undefined,
   });
@@ -47,7 +48,7 @@ it.each([true, false])("previews ranked and library games on keyboard focus with
     expect(badge).toHaveTextContent("875 leaderboard.colAP");
     expect(auction).toHaveTextContent("75%");
   }
-  for (const slug of ["auction", "football-chess"]) {
+  for (const slug of ["auction", "football-treble"]) {
     const button = container.querySelector<HTMLButtonElement>(`[data-play-card="${slug}"]`)!;
     act(() => button.focus());
     expect(button.querySelector("video")).toHaveAttribute("data-preview", slug);
@@ -56,7 +57,7 @@ it.each([true, false])("previews ranked and library games on keyboard focus with
   }
 });
 
-it("sorts featured and library cards independently by favourites then weekly players", () => {
+it("sorts ranked cards and the library by weekly players only, whatever was pinned", () => {
   session.user = null;
   const cards = buildSeason3Cards({
     online: [
@@ -64,11 +65,11 @@ it("sorts featured and library cards independently by favourites then weekly pla
       { id: "grid", title: "Tic Tac Toe", description: "" },
       { id: "auction", title: "Auction", description: "" },
     ],
-    pages: ["football-chess", "football-treble"].map(slug => ({ slug, title: slug, description: "", href: "/" + slug })),
+    pages: ["football-horserace", "football-treble"].map(slug => ({ slug, title: slug, description: "", href: "/" + slug })),
     dailyModes: [], coinModes: [], newSlugs: [], locale: "en",
     isDailyCompleted: () => false, coinRewardFor: () => undefined,
   });
-  const weeklyPlayers = { auction: 32, match: 17, "mini-football-grid": 3, "football-chess": 80, "football-treble": 8 };
+  const weeklyPlayers = { auction: 32, match: 17, "mini-football-grid": 3, "football-horserace": 80, "football-treble": 8 };
   const page = (favs: string[]) => (
     <PlayOrderProvider value={{ weeklyPlayers, daily: null, coins: null, hot: null, newSlugs: [] }}>
       <IllustratedPlay cards={cards} preview={false} env={{
@@ -81,9 +82,9 @@ it("sorts featured and library cards independently by favourites then weekly pla
     const card = container.querySelector(`[data-play-card="${slug}"]`)!;
     expect(card.parentElement?.querySelector("[aria-pressed]")).toBeNull();
   }
-  expect(container.querySelector('[data-play-card="football-chess"]')?.parentElement?.querySelector("[aria-pressed]")).toBeTruthy();
-  const slugs = () => Array.from(container.querySelectorAll<HTMLElement>("[data-play-card]"), el => el.dataset.playCard);
-  expect(slugs()).toEqual(["auction", "match", "mini-football-grid", "football-chess", "football-treble"]);
+  expect(container.querySelector("[aria-pressed]")).toBeNull();
+  const slugs = () => Array.from(container.querySelectorAll<HTMLElement>('[data-play-card]:not([data-play-card="friendly"])'), el => el.dataset.playCard);
+  expect(slugs()).toEqual(["auction", "match", "mini-football-grid", "football-horserace", "football-treble"]);
   for (const slug of ["match", "mini-football-grid"]) {
     expect(container.querySelector(`[data-play-card="${slug}"]`)).toHaveTextContent("1v1");
   }
@@ -100,30 +101,38 @@ it("sorts featured and library cards independently by favourites then weekly pla
   fireEvent.pointerLeave(kickOff);
   expect(container.querySelector("video")).toBeNull();
   rerender(page(["mini-football-grid", "football-treble"]));
-  expect(slugs()).toEqual(["mini-football-grid", "auction", "match", "football-treble", "football-chess"]);
+  expect(slugs()).toEqual(["auction", "match", "mini-football-grid", "football-horserace", "football-treble"]);
 });
 
-it("Online lists only games with an opponent search (a friends room alone is not one) and combines with favourites", () => {
-  session.user = null;
+it("lists every game by weekly players with its line and count, board games in their own section, no search or filters", () => {
+  session.user = { id: "member" };
   const cards = buildSeason3Cards({
-    online: [{ id: "codenames", title: "Football Codenames", description: "" }],
-    pages: [{ slug: "football-chess", title: "Football Chess", description: "", href: "/chess" }],
-    dailyModes: DAILY_CHALLENGE_MODES.filter((mode) => mode.slug === "pistas"), coinModes: [], newSlugs: [], locale: "en",
-    isDailyCompleted: () => false, coinRewardFor: () => undefined,
+    online: [{ id: "codenames", title: "Football Codenames", description: "Give clues, find your players" }],
+    pages: [{ slug: "football-treble", title: "Football Treble", description: "", href: "/treble" }],
+    dailyModes: DAILY_CHALLENGE_MODES.filter((mode) => mode.slug === "pistas" || mode.slug === "tenable"), coinModes: [], newSlugs: [], locale: "en",
+    isDailyCompleted: (mode) => mode.slug === "tenable", coinRewardFor: () => undefined,
   });
-  const env = { isGuest: true, favs: ["football-chess"], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
-  // Preview: every ranked queue is open.
-  const { container, getByTitle } = render(<IllustratedPlay cards={cards} env={env} preview />);
-  const online = getByTitle("playSeason3.online");
-  expect(online).toHaveTextContent("1");
-  fireEvent.click(online);
-  expect(container.querySelector('[data-play-card="pistas"]')).toBeInTheDocument();
-  expect(container.querySelector('[data-play-card="football-codenames"]')).toBeNull();
-  expect(container.querySelector('[data-play-card="football-chess"]')).toBeNull();
-  fireEvent.click(getByTitle("playSeason3.favourites"));
-  expect(container.querySelector('[data-play-card="pistas"]')).toBeNull();
-  fireEvent.click(online);
-  expect(container.querySelector('[data-play-card="football-chess"]')).toBeInTheDocument();
+  const weeklyPlayers = { "football-codenames": 2535, pistas: 1542, tenable: 5359, "football-treble": 12 };
+  const env = { isGuest: false, favs: ["pistas"], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
+  const { container } = render(
+    <PlayOrderProvider value={{ weeklyPlayers, daily: null, coins: null, hot: null, newSlugs: [] }}>
+      <IllustratedPlay cards={cards} env={env} preview={false} />
+    </PlayOrderProvider>,
+  );
+  expect(container.querySelector("[data-play-profile]")).toBeInTheDocument();
+  expect(container.querySelector('input[type="search"]')).toBeNull();
+  expect(container).toHaveTextContent("playSeason3.ways.title");
+  const slugs = Array.from(container.querySelectorAll<HTMLElement>('[data-play-card]:not([data-play-card="friendly"])'), el => el.dataset.playCard);
+  expect(slugs).toEqual(["tenable", "pistas", "football-codenames", "football-treble"]);
+  const board = Array.from(container.querySelectorAll("h2")).find(h => h.textContent === "playSeason3.boardGames")!;
+  expect(board.compareDocumentPosition(container.querySelector('[data-play-card="football-codenames"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(board.compareDocumentPosition(container.querySelector('[data-play-card="pistas"]')!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+  expect(container.querySelector('[data-play-card="football-codenames"]')).toHaveTextContent("Give clues, find your players");
+  expect(container.querySelector('[data-play-card="tenable"]')).toHaveTextContent("playSeason3.dailyBadgeDone");
+  expect(container.querySelector('[data-play-card="pistas"]')).toHaveTextContent("playSeason3.dailyBadgeNew");
+  expect(container.querySelector('[data-play-card="tenable"]')).toHaveTextContent("playSeason3.weekly");
+  // Too few players to show a count.
+  expect(container.querySelector('[data-play-card="football-treble"]')).not.toHaveTextContent("playSeason3.weekly");
 });
 
 it("moves from the daily challenge to ranked games only after Longshot is complete", () => {
@@ -148,14 +157,13 @@ it("moves from the daily challenge to ranked games only after Longshot is comple
   expect(sky()).toHaveTextContent("playSeason3.startStreak");
   expect(sky()).toHaveTextContent("+100");
   expect(match()).toHaveTextContent("1v1");
-  expect(sky()).toHaveTextContent("playSeason3.extraRankedTickets");
+  expect(sky()).not.toHaveTextContent(/ticket/i);
   expect(match()).not.toHaveTextContent("%");
   rerender(page(true));
   expect(sky()).toHaveTextContent("playSeason3.streak");
   expect(sky()).toHaveTextContent("+300");
   expect(match()).toHaveTextContent("68%");
   expect(match()).toHaveTextContent("1v1");
-  expect(sky()).toHaveTextContent("playSeason3.extraRankedTickets");
   expect(match()).toHaveTextContent("1,840 leaderboard.colRP");
   expect(queryByRole("link", { name: "playSeason3.seeRanked" })).toBeNull();
   rerender(page("done"));
@@ -171,14 +179,14 @@ it("only previews a settled pointer, and cancels pending or open clips when brow
   session.user = null;
   const cards = buildSeason3Cards({
     online: [{ id: "auction", title: "Auction", description: "" }],
-    pages: [{ slug: "football-chess", title: "Football Chess", description: "", href: "/chess" }],
+    pages: [{ slug: "football-treble", title: "Football Treble", description: "", href: "/treble" }],
     dailyModes: [], coinModes: [], newSlugs: [], locale: "en",
     isDailyCompleted: () => false, coinRewardFor: () => undefined,
   });
   const env = { isGuest: true, favs: [], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
   const { container } = render(<IllustratedPlay cards={cards} env={env} preview={false} />);
   const auction = container.querySelector<HTMLButtonElement>('[data-play-card="auction"]')!;
-  const chess = container.querySelector<HTMLButtonElement>('[data-play-card="football-chess"]')!;
+  const treble = container.querySelector<HTMLButtonElement>('[data-play-card="football-treble"]')!;
   const move = (button: HTMLButtonElement, clientX: number) => fireEvent.pointerMove(button, { pointerType: "mouse", clientX, clientY: 50 });
   const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
   const clip = () => container.querySelector("video");
@@ -186,15 +194,15 @@ it("only previews a settled pointer, and cancels pending or open clips when brow
   move(auction, 12);
   wait(300);
   fireEvent.pointerLeave(auction);
-  move(chess, 20);
+  move(treble, 20);
   wait(400);
   expect(clip()).toBeNull();
-  move(chess, 70);
+  move(treble, 70);
   wait(400);
   expect(clip()).toBeNull();
-  move(chess, 72);
+  move(treble, 72);
   wait(160);
-  expect(clip()).toHaveAttribute("data-preview", "football-chess");
+  expect(clip()).toHaveAttribute("data-preview", "football-treble");
   fireEvent.keyDown(window, { key: "Escape" });
   expect(clip()).toBeNull();
 
@@ -228,6 +236,7 @@ it("uses the account's next unpaid bonus and today's own altitude only in the re
   expect(container.querySelector('[data-play-card="sky-shot"]')).toHaveAccessibleName(/The Daily Longshot/);
   expect(container).toHaveTextContent("playSeason3.memberPerks");
   expect(container).not.toHaveTextContent("rewards.calendarStep");
+  expect(container).not.toHaveTextContent(/playSeason3\.(startS|s)treak/);
   const streak = { rule: "sky_shot", today: releaseDay(), days: 2, countedToday: false, milestones: [
     { days: 3, coins: 100, paid: true }, { days: 7, coins: 325, paid: false },
   ] };
@@ -236,13 +245,22 @@ it("uses the account's next unpaid bonus and today's own altitude only in the re
   rerender(page("a"));
   expect(container).toHaveTextContent("+325");
   expect(container).not.toHaveTextContent("+100");
+  expect(container.querySelector('[data-play-card="sky-shot"]')).toHaveTextContent("playSeason3.streak:2");
+  // A member whose streak is not known yet sees no streak line, not "start a streak".
+  client.setQueryData(rewardsQueryKey("unknown"), null);
+  client.setQueryData(skyShotStreakQuery("unknown", "en").queryKey, null);
+  rerender(page("unknown"));
+  expect(container.querySelector('[data-play-card="sky-shot"] em')).toBeNull();
+  client.setQueryData(skyShotStreakQuery("unknown", "en").queryKey, { current: 0, playedToday: false });
+  rerender(page("unknown"));
+  expect(container.querySelector('[data-play-card="sky-shot"] em')).toHaveTextContent("playSeason3.startStreak");
   const refresh = vi.spyOn(client, "invalidateQueries").mockResolvedValue(undefined);
   client.setQueryData(rewardsQueryKey("stale"), { streak: { ...streak, today: addDays(releaseDay(), -1), countedToday: true } });
   client.setQueryData(skyShotStreakQuery("stale", "en").queryKey, { current: 2, playedToday: false });
   rerender(page("stale"));
   expect(container).toHaveTextContent("playSeason3.questionsToday");
   expect(container).not.toHaveTextContent("playSeason3.seeRanked");
-  expect(refresh).toHaveBeenCalledWith({ queryKey: rewardsQueryKey("stale") });
+  expect(refresh).toHaveBeenCalledWith({ queryKey: rewardsQueryKey("stale") }, { cancelRefetch: false });
   refresh.mockRestore();
   for (const id of ["b", "c"]) {
     client.setQueryData(rewardsQueryKey(id), { streak: { ...streak, countedToday: true } });
@@ -253,4 +271,22 @@ it("uses the account's next unpaid bonus and today's own altitude only in the re
     if (id === "b") expect(container).toHaveTextContent("100 km · 400/700 pts");
     else expect(container).not.toHaveTextContent("400/700");
   }
+});
+
+it("opens the rooms page from the whole Friendly card, with no buttons on it, and lists no Football Chess", () => {
+  session.user = { id: "member" };
+  const cards = buildSeason3Cards({
+    online: [{ id: "ranked", title: "Kick Off", description: "" }],
+    pages: [{ slug: "football-chess", title: "Football Chess", description: "", href: "/chess" }],
+    dailyModes: [], coinModes: [], newSlugs: [], locale: "en",
+    isDailyCompleted: () => false, coinRewardFor: () => undefined,
+  });
+  const env = { isGuest: false, favs: [], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
+  const { container } = render(<IllustratedPlay cards={cards} env={env} preview={false} />);
+  const friendly = container.querySelector('[data-play-card="friendly"]')!;
+  expect(friendly.tagName).toBe("A");
+  expect(friendly).toHaveAttribute("href", "/play/friend");
+  expect(friendly.querySelector("button")).toBeNull();
+  expect(container.querySelector("dialog")).toBeNull();
+  expect(container.querySelector('[data-play-card="football-chess"]')).toBeNull();
 });

@@ -62,7 +62,7 @@ export function useGameStageState() {
   const realtimeDraft = useRealtimeMatchStore((state) => state.draft);
   const realtimeMatch = useRealtimeMatchStore(useShallow((s) => ({
     matchId: s.match?.matchId ?? null,
-    mode: s.match?.mode ?? null,
+    mode: s.match?.mode ?? s.cancelledMatch?.mode ?? null,
     variant: s.match?.variant ?? null,
     opponent: s.match?.opponent ?? null,
     participants: s.match?.participants ?? EMPTY_PARTICIPANTS,

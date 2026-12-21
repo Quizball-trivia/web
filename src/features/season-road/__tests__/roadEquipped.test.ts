@@ -12,7 +12,7 @@ const LOADOUT = "/api/v1/profile-items/loadout" as const;
 const put = (path: RoadEquip["path"], body: Record<string, unknown>): RoadEquip => ({ method: "PUT", path, body });
 
 const zone = (equipped: Partial<ZoneLocker["equipped"]>): ZoneLocker =>
-  ({ enabled: true, helplines: {}, owned: { ball: [], tifo: [], celebration: [] }, equipped: { ball: "classic", tifo: "matchday-mix", celebration: "classic", ...equipped } }) as unknown as ZoneLocker;
+  ({ enabled: true, owned: { ball: [], tifo: [], celebration: [] }, equipped: { ball: "classic", tifo: "matchday-mix", celebration: "classic", ...equipped } }) as unknown as ZoneLocker;
 const cards = (equipped: string, on: boolean): CardAnimationLocker => ({ enabled: true, owned: [], equipped, on } as unknown as CardAnimationLocker);
 const loadout = (o: { frame?: string; stadium?: string; title?: { id: string; ref: string } }): IdentityLoadout =>
   ({

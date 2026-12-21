@@ -8,14 +8,11 @@
  */
 
 import { useLocale } from '@/contexts/LocaleContext';
+import { cn } from '@/lib/utils';
 import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
 import { useRankResult } from '@/features/online-kit/useRankResult';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useQueryClient } from '@tanstack/react-query';
-import { queryKeys } from '@/lib/queries/queryKeys';
-import { useStoreWallet } from '@/lib/queries/store.queries';
-import { useAuthStore } from '@/stores/auth.store';
 import { fill, zoneMatchCopy } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
 import type { RoomClientRules } from '@/features/room/useRoomConnection';
@@ -25,14 +22,13 @@ import type { RankStakesPayload, RoomStatePayload } from '@/lib/realtime/socket.
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { ShowdownScreen } from '@/components/ShowdownScreen';
 import { tierFromRp } from '@/utils/rankedTier';
-import { useZoneItemsSync } from './api/zoneItems';
 import { ZoneLoadoutsContext, ZoneMatchSeedContext, type ZoneSeatLoadouts } from './zoneMatch.loadouts';
 import { seedOf } from '@/features/locker-games/shuffle';
 import { CoinToss } from './ZoneMatchCoinToss';
 import { DeckReveal } from './ZoneMatchCards';
 import { CategoriesReveal } from './ZoneMatchCategories';
 import { ZoneMatchDraft } from './ZoneMatchDraft';
-import { isQueuedMatch } from './zoneMatch.queued';
+import { isZoneQueuedMatch } from './queuedMatch';
 import { FullTime, ScreenFrame, showdownFullBody } from './ZoneMatchPrototype';
 import { ZoneMatchShootout } from './ZoneMatchShootout';
 import { ZoneMatchStage, type ZoneMatchSeat } from './ZoneMatchStage';
@@ -47,7 +43,6 @@ import { ZoneMatchReadyGate, ZoneMatchStadium, zoneStadiumShows } from './ZoneMa
 import { canAnswer } from './zoneMatch.answer';
 import { createZoneClock, useClockValue, useZoneTime, ZoneClockContext, ZoneNow, type ZoneClock } from './zoneMatch.clock';
 import type { CardId } from './zoneMatch.cards';
-import type { HelplineWallet } from './ZoneMatchHandUI';
 import { DRAFT_BANS, draftBans, roundOpening, type Category, type MatchState } from './zoneMatch.machine';
 
 /** The server's view of the match for this seat (backend zone-match.engine viewOf). */
@@ -67,13 +62,9 @@ export interface ZoneMatchServerView {
   cancelReason?: 'idle' | 'players' | null;
   /** When you forfeit for sending nothing (the server's idle limit); null outside the match. */
   idleForfeitAt?: number | null;
-  /** Helplines cost coins in this match (engine version 2); a match begun before that plays them free. */
-  helplinesPaid?: boolean;
   /** The players drafted their categories (engine version 4). */
   chosenCategories?: boolean;
-  /** Season 3 items (engine version 5): each seat plays its own owned picks (used up from its bag, no coins). */
-  items?: boolean;
-  /** Version 5: both seats' celebration, tifo and picks (theirs from the coin toss on). */
+  /** Version 5: both seats' celebration, tifo (theirs from the coin toss on). */
   loadouts?: ZoneSeatLoadouts;
 }
 
@@ -183,74 +174,14 @@ function IdleWarning({ at, text }: { at: number | null | undefined; text: string
   );
 }
 
-/** Refreshes that land together (a spend and its refusal, a burst of them) go out as one, after this quiet spell. */
-const ITEM_REFRESH_DEBOUNCE_MS = 800;
 
-/**
- * Which refresh a change on the board calls for: a coin-priced match (v2/v4) re-reads the wallet when one of its
- * helplines was charged or refused for lack of coins; an items match (v5) re-reads the bag (here and in the other
- * tabs) when one was used up or refused as not owned. Nothing else — an answer refused, a stale command — touches them.
- */
-export function itemRefreshFor(items: boolean, change: { spent: boolean; error: string | null }): 'wallet' | 'locker' | null {
-  if (items) return change.spent || change.error === 'helpline_not_owned' ? 'locker' : null;
-  return change.spent || change.error === 'insufficient_coins' ? 'wallet' : null;
-}
-
-/**
- * The seat's coins for the helpline prices, and the bag kept current while the match spends it. Only on a change that
- * matters (itemRefreshFor), never on the first render (a reload reads them fresh anyway), and debounced.
- */
-export function useHelplineWallet(view: ZoneMatchServerView, error: string | null, matchId: string, enabled = true): HelplineWallet {
-  const authenticated = useAuthStore((st) => st.status === 'authenticated');
-  // v5 shows the server's own picks: the wallet is not needed on the board.
-  const wallet = useStoreWallet({ enabled: enabled && !view.items });
-  const queryClient = useQueryClient();
-  const syncItems = useZoneItemsSync();
-  const spent = view.match.used.player.length;
-  const items = !!view.items;
-  const seen = useRef({ matchId, spent });
-  const timer = useRef<number | null>(null);
-  useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current); }, []);
-  useEffect(() => {
-    const before = seen.current;
-    seen.current = { matchId, spent };
-    if (!authenticated || !enabled) return;
-    const kind = itemRefreshFor(items, { spent: before.matchId === matchId && spent > before.spent, error });
-    if (!kind) return;
-    if (timer.current !== null) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      timer.current = null;
-      if (kind === 'locker') syncItems();
-      else void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
-    }, ITEM_REFRESH_DEBOUNCE_MS);
-  }, [authenticated, enabled, matchId, spent, error, items, queryClient, syncItems]);
-  // A coin-priced match (v2/v4) deals every seat the server's helplines: the tray shows them all (the browser picks
-  // of the old prototype no longer filter it). Version 5: the deck is the server's exact picks.
-  if (view.items) return { coins: null, guest: !authenticated, opponentAnswered: view.opponentAnswered, allowed: null, items: true };
-  return {
-    coins: authenticated ? (wallet.data?.coins ?? null) : 0,
-    guest: !authenticated,
-    opponentAnswered: view.opponentAnswered,
-    allowed: null,
-  };
-}
-
-/**
- * The match board. `walletOverride` (dev storyboard only) stands in for the seat's coins, so a fixture can show the
- * priced, unaffordable and guest helpline chips without reading the store wallet.
- */
-export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: { view: ZoneMatchServerView; snapshot: RoomStatePayload; room: RoomConnection<ZoneMatchCommand>; error: string | null; walletOverride?: HelplineWallet }) {
+export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatchServerView; snapshot: RoomStatePayload; room: RoomConnection<ZoneMatchCommand>; error: string | null }) {
   const { c } = useZoneCopy();
   const clock = useServerClock(room);
   // (Always asked: a match reopened in another tab is as rated as before, and the server says when nothing is at stake.)
   const stakes = useRankStakes('room', snapshot.matchId);
   const seats = useMemo(() => seatsOf(snapshot, view.you, stakes), [snapshot, view.you, stakes]);
-  const liveWallet = useHelplineWallet(view, error, snapshot.matchId, !walletOverride);
-  const helplineWallet = walletOverride ?? liveWallet;
-  const noCoins = error === 'insufficient_coins';
-  const notOwned = error === 'helpline_not_owned';
-  // A helpline the server refused (no coins, not owned any more, or Fog after the other side answered) was never spent.
-  const refused = noCoins || notOwned || error === 'rejected';
+  const refused = error === 'rejected';
   // Optimistic input: a tap shows at once; the server's snapshot (which carries the right answer once this seat is
   // locked) takes over a round-trip later. Keyed to the question so a Substitution or the next duel drops it, and
   // time-bound: a command the server never confirmed must not pin the controls — after the window the player can
@@ -265,7 +196,6 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
   const [pendingPlay, setPendingPlay] = useState<{ duel: number; card: CardId; at: number } | null>(null);
   const [pendingHome, setPendingHome] = useState<{ duel: number; id: string; at: number } | null>(null);
   const [pendingBans, setPendingBans] = useState<Array<{ id: string; at: number }>>([]);
-  // A helpline the server refused comes straight back to the hand (no optimistic "played" left hiding the chips).
   const [seenRefused, setSeenRefused] = useState(false);
   if (refused !== seenRefused) {
     setSeenRefused(refused);
@@ -317,7 +247,11 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
   const state = useMemo(() => {
     const now = clock.now();
     const open = (tap: { at: number } | null) => tap !== null && now - tap.at < OPTIMISTIC_MS;
+    // Older replicas may still send a priced hand during rollout. Legacy playstyles use round windows.
     let m = view.match;
+    if (m.windowMode === 'question' && (m.deck.player.length || m.deck.opponent.length)) {
+      m = { ...m, deck: { player: [], opponent: [] }, played: { player: [], opponent: [] }, used: { player: [], opponent: [] }, cardEvents: [] };
+    }
     if (m.mcq && answerPending && pendingAnswer && !m.mcq.hidden.player.includes(pendingAnswer.index)) {
       m = { ...m, mcq: { ...m.mcq, answers: { ...m.mcq.answers, player: pendingAnswer.index } } };
     }
@@ -492,7 +426,6 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
         muted={muted}
         onToggleMute={() => setMuted(toggleMute())}
         onQuit={() => room.leave()}
-        helplineWallet={view.helplinesPaid || view.items ? helplineWallet : undefined}
         onAnswer={(index, questionId) => {
           // A second tap while the first is in flight or locked is ignored (the server would refuse it); a Second Ball
           // retry, or an unconfirmed tap past the window, goes through.
@@ -546,38 +479,23 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
     <ZoneClockContext.Provider value={clock}>
     <ZoneLoadoutsContext.Provider value={view.loadouts ?? null}>
     <ZoneMatchSeedContext.Provider value={seedOf(snapshot.matchId)}>
-    <div className={sceneStage ? 'min-h-dvh text-white' : 'min-h-dvh bg-surface-page text-white'} data-zm-stage={state.stage} data-zm-step={state.battleStep} data-zm-items={view.items || undefined}>
+    <div className={sceneStage ? 'min-h-dvh text-white' : 'min-h-dvh bg-surface-page text-white'} data-zm-stage={state.stage} data-zm-step={state.battleStep}>
       {body}
       {state.stage !== 'play' && speaker}
       {tossLayer && (
-        <div className={state.stage === 'lineup' ? undefined : 'fixed inset-0 z-[70] bg-surface-page'} data-zm-kickoff-cover={state.stage === 'lineup' ? undefined : true}>
-          <ScreenFrame wide>
-            <ZoneNow>{(now) => {
-              const lineup = state.stage === 'lineup';
-              const msLeft = state.advanceAt === null ? null : state.advanceAt - now;
-              return (
-                <CoinToss kickoff={state.kickoff} seats={seats} timeLeft={lineup ? (msLeft === null ? null : Math.max(0, Math.ceil(msLeft / 1000))) : 0}
-                  msLeft={lineup ? msLeft : 0} yourFace={view.you === 0 ? 'heads' : 'tails'} />
-              );
-            }}</ZoneNow>
-          </ScreenFrame>
+        // The whole screen, outside the room shell's column (owner 2026-12-21); the speaker stays above it.
+        <div className={cn('fixed inset-0 z-[70] overflow-y-auto overflow-x-hidden', state.stage !== 'lineup' && 'bg-surface-page')} data-zm-kickoff-cover={state.stage === 'lineup' ? undefined : true}>
+          <ZoneNow>{(now) => {
+            const lineup = state.stage === 'lineup';
+            const msLeft = state.advanceAt === null ? null : state.advanceAt - now;
+            return (
+              <CoinToss kickoff={state.kickoff} seats={seats} timeLeft={lineup ? (msLeft === null ? null : Math.max(0, Math.ceil(msLeft / 1000))) : 0}
+                msLeft={lineup ? msLeft : 0} yourFace={view.you === 0 ? 'heads' : 'tails'} />
+            );
+          }}</ZoneNow>
         </div>
       )}
       <IdleWarning at={view.idleForfeitAt} text={c.room.idleWarning} />
-      {notOwned && (
-        <div role="alert" className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+76px)] z-[60] flex justify-center px-4" data-zm-not-owned>
-          <span className="rounded-full bg-brand-red px-4 py-2 text-sm font-black uppercase text-white shadow-lg" style={{ fontFamily: "'Poppins', sans-serif" }}>
-            {c.hand.helplineNotOwned}
-          </span>
-        </div>
-      )}
-      {noCoins && (
-        <div role="alert" className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+76px)] z-[60] flex justify-center px-4" data-zm-no-coins>
-          <span className="rounded-full bg-brand-red px-4 py-2 text-sm font-black uppercase text-white shadow-lg" style={{ fontFamily: "'Poppins', sans-serif" }}>
-            {c.hand.notEnoughCoins}
-          </span>
-        </div>
-      )}
     </div>
     </ZoneMatchSeedContext.Provider>
     </ZoneLoadoutsContext.Provider>
@@ -587,14 +505,9 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
 
 function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView; snapshot: RoomStatePayload; onRoom: () => void; onExit: () => void }) {
   const router = useRouter();
-  const [marked] = useState(() => isQueuedMatch(snapshot.matchId));
+  const [marked] = useState(() => isZoneQueuedMatch(snapshot.matchId));
   const stakes = useRankStakes('room', snapshot.matchId);
   const seats = seatsOf(snapshot, view.you, stakes);
-  // Version 5: the bag may have changed at the end (a cancelled match's items, an unused Shuffle Press, come back).
-  const syncItems = useZoneItemsSync();
-  useEffect(() => {
-    if (view.items) syncItems();
-  }, [view.items, syncItems]);
   const verdict = view.end ? { winner: view.end.winner === 'you' ? ('player' as const) : view.end.winner === 'them' ? ('opponent' as const) : null, reason: view.end.reason } : undefined;
   // A queued match goes back into the queue; a friends room goes back to its room for a rematch.
   const toQueue = () => router.push('/ranked2');
@@ -618,8 +531,8 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
     <GoalReplayGate moment={replayGoal} player={seats.player} opponent={seats.opponent}>
     <FullTime
       rankResult={rank && rank.state !== 'unrated' ? (
-        <div className="mx-auto w-full max-w-[498px]" data-zm-rank-result={rank.state}>
-          <RankResultPanel result={rank} locale={locale} returnTo="/ranked2" />
+        <div className="flex justify-center px-4" data-zm-rank-result={rank.state}>
+          <RankResultPanel animateRank className="w-full max-w-md" result={rank} locale={locale} returnTo="/ranked2" />
         </div>
       ) : null}
       state={view.match}
@@ -636,14 +549,10 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
   );
 }
 
-/**
- * Why the match was called off, when it was for inactivity (any other cancel keeps the room's own notice). Only an
- * items match (v5) gives back what was used; coin-priced helplines are not refunded.
- */
 export function zoneMatchCancelled(view: ZoneMatchServerView, locale: string): readonly [string, string] | null {
   if (view.cancelReason !== 'idle') return null;
   const { room } = zoneMatchCopy(locale);
-  return [room.idleCancelledTitle, view.items ? `${room.idleCancelledText} ${room.idleCancelledRefund}` : room.idleCancelledText];
+  return [room.idleCancelledTitle, room.idleCancelledText];
 }
 
 export const zoneMatchScreens: RoomGameScreens<ZoneMatchServerView, ZoneMatchCommand> = {

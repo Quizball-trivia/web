@@ -10,7 +10,7 @@ import { fitTitle } from '@/lib/fitTitle';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { AnimatedCounter } from '@/features/game/results/AnimatedCounter';
-import { useEquippedCelebration } from '@/features/play-redesign/helplines/quizMatchItems';
+import { useEquippedCelebration } from '@/features/play-redesign/cosmetics/quizMatchItems';
 import { useZoneLoadouts } from './zoneMatch.loadouts';
 import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import { FutCard, type FormResult, type FutReaction, type FutSeat } from './ZoneMatchFutCard';
@@ -96,7 +96,7 @@ export function FullTimeCards({
 
   const seatOf = (side: DuelSide): FutSeat => {
     const seat = side === 'player' ? { ...player, name: c.common.you } : opponent;
-    return countsForm ? { ...seat, form: [...(seat.form ?? []), resultFor(winner, side)].slice(-3) } : seat;
+    return countsForm ? { ...seat, form: [...(seat.form ?? []), resultFor(winner, side)].slice(-3) } : { ...seat, rankPoints: null, form: undefined };
   };
 
   const card = (side: DuelSide) => {
@@ -125,7 +125,7 @@ export function FullTimeCards({
                 viewBox="0 0 48 32"
                 role="img"
                 aria-label={c.fullTime.winner}
-                className="pointer-events-none absolute left-1/2 top-0 z-20 h-[9%] w-[26%] text-brand-yellow drop-shadow-[0_0_10px_rgba(255,229,0,0.55)]"
+                className="pointer-events-none absolute left-1/2 -top-[8%] z-20 h-[9%] w-[26%] text-brand-yellow drop-shadow-[0_0_10px_rgba(255,229,0,0.55)]"
                 initial={{ scale: 0, y: 10, x: '-50%' }}
                 animate={{ scale: 1, y: '-78%', x: '-50%' }}
                 transition={{ delay: 0.45, type: 'spring', stiffness: 320, damping: 16 }}

@@ -1,16 +1,6 @@
 {
   "deviceStore": {
-    "topUpsUnavailable": "მონეტების ყიდვა ამჟამად შეუძლებელია. შენს მონეტებს ისევ გამოიყენებ.",
-    "month": "თვიური",
-    "year": "წლიური",
-    "renew": "ავტომატურად განახლდება გაუქმებამდე.",
-    "manage": "გამოწერის მართვა",
-    "restore": "შენაძენების აღდგენა",
-    "restored": "შენაძენები აღდგენილია.",
-    "none": "აღსადგენი შენაძენები არ არის.",
-    "retry": "სცადე ხელახლა ან აღადგინე შენაძენები.",
-    "until": "მოქმედების ბოლო დღეა {date}",
-    "original": "მართე გამოწერა იქ, სადაც შეიძინე."
+    "topUpsUnavailable": "მონეტების ყიდვა ამჟამად შეუძლებელია. შენს მონეტებს ისევ გამოიყენებ."
   },
   "season3": {
     "eyebrow": "სეზონი 3 · შენი აზრი",
@@ -105,7 +95,6 @@
   "matchCancelled": {
     "eyebrow": "შედეგი არ დაფიქსირდა",
     "title": "მატჩი გაუქმდა",
-    "ticketRefunded": "ბილეთი დაგიბრუნდა.",
     "noResult": "მატჩის შედეგი არ ჩაითვალა.",
     "playAgain": "თავიდან თამაში",
     "returnToPlay": "თამაშებზე დაბრუნება"
@@ -134,17 +123,10 @@
       "all": "ყველა",
       "noResults": "„{query}“ ვერ მოიძებნა",
       "found": "განყოფილებები შედეგებით: {count}",
-      "helplines": "დახმარებები",
       "packs": "პაკეტები"
     },
     "partWayfarer": "საბაზისო სათვალე",
     "sessionExpired": "სესია ამოიწურა. გთხოვთ, ხელახლა გაიაროთ ავტორიზაცია.",
-    "ticketsAlreadyFull": "ბილეთების რაოდენობა უკვე მაქსიმალურია.",
-    "ticketLimitReached": "ლიმიტი ამოიწურა",
-    "ticketUnlocksIn": "გაიხსნება {time}-ში",
-    "ticketPurchaseLimit": "დღიური ბილეთის შეძენის ლიმიტი ამოიწურა (დღეში 5 ბილეთი).",
-    "ticketPurchaseLimitIn": "დღიური ბილეთის ლიმიტი ამოიწურა. შემდეგი შესყიდვა {time}-ში.",
-    "ticketDailyAllowanceLeft": "დღეს კიდევ მხოლოდ {count} ბილეთის ყიდვა შეგიძლია.",
     "unableToStartCheckout": "გადახდის დაწყება ვერ მოხერხდა.",
     "purchaseCompleted": "შესყიდვა დასრულებულია.",
     "notEnoughCoins": "არ გაქვთ საკმარისი მონეტები.",
@@ -152,34 +134,15 @@
     "purchaseCancelled": "შესყიდვა გაუქმებულია.",
     "couldNotSaveAvatar": "ავატარის შენახვა ვერ მოხერხდა.",
     "notPurchasableYet": "ამ ნივთის შეძენა ჯერ შეუძლებელია.",
-    "noCoinBundle": "მონეტების პაკეტი ამჟამად მიუწვდომელია.",
-    "notEnoughTicketSpace": "ბილეთებისთვის საკმარისი ადგილი არ არის.",
-    "unlockBundle": "პაკეტის განბლოკვა",
-    "topUpTicketsDesc": "შეავსეთ თქვენი რეიტინგული არენის ბილეთები",
     "coinsTitle": "მონეტები",
     "coinsSubtitle": "შეავსეთ თქვენი საფულე",
-    "ticketsTitle": "ბილეთები",
     "hairTitle": "თმა",
     "glassesTitle": "სათვალე",
-    "unlock": "განბლოკვა",
-    "theArena": "არენა",
-    "bundleDescription": "მიიღეთ {tickets} რეიტინგში წინსვლის დასაწყებად. ბილეთები საათობრივად ივსება, სანამ ლიმიტს არ მიაღწევთ.",
-    "ticketsCount": "10 არენის ბილეთი",
-    "bonusCoinsCount": "5,000 ბონუს მონეტა",
-    "noAds7Days": "რეკლამების გარეშე/7 დღე",
-    "xpBoost": "2x XP ბუსტი",
-    "limitedTimeOffer": "შეზღუდული დროით",
-    "onlyFor": "მხოლოდ",
-    "proStarterPack": "პრო დამწყების პაკეტი",
-    "bestValue": "საუკეთესო ფასი",
     "mostPopular": "ყველაზე პოპულარული",
     "handful": "ერთი მუჭა",
     "pouch": "ქისა",
     "chest": "სკივრი",
     "vault": "საცავი",
-    "ticket": "ბილეთი",
-    "tickets": "ბილეთები",
-    "full": "სავსეა",
     "facialHairTitle": "წვერ-ულვაში",
     "jerseysTitle": "ფორმები",
     "owned": "ფლობთ",
@@ -431,7 +394,6 @@
     },
     "moreCoins": "კიდევ {n}",
     "newTitle": "ახალი",
-    "helplinesTile": "Kick Off-ის დახმარებები",
     "buyCoins": "მონეტების ყიდვა",
     "kit_socks_matchday": "მატჩის დღის გეტრები",
     "kit_socks_ever_present_s3": "„ყოველთვის თამაშში“ გეტრები · S3",
@@ -628,14 +590,6 @@
     "contact": "თუ თვლით, რომ ეს შეცდომაა, დაუკავშირდით მხარდაჭერას.",
     "back": "დასაწყისში დაბრუნება"
   },
-  "premiumUnlock": {
-    "title": "Premium გააქტიურდა!",
-    "month": "თვიური გეგმა",
-    "year": "წლიური გეგმა",
-    "replay": "გამეორება",
-    "replaySound": "ხმით გამეორება",
-    "test": "სატესტო რეჟიმი"
-  },
   "modeConfirm": {
     "rankedTitlePrefix": "1V1",
     "friendlyTitlePrefix": "1V1",
@@ -652,24 +606,7 @@
     "soloTitleRest": "ვარჯიში",
     "soloDescription": "ივარჯიშე და დახვეწე უნარები AI-ს წინააღმდეგ.",
     "soloStatLeft": "საკუთარი ტემპით",
-    "soloStatRight": "მიღებული XP",
-    "playForTicket": "ითამაშე {count} ბილეთით",
-    "playForTickets": "ითამაშე {count} ბილეთით",
-    "outOfTickets": "ბილეთები ამოიწურა",
-    "nextFree": "შემდეგ უფასო ბილეთამდე",
-    "unlimited": "ულიმიტო ბილეთები",
-    "fromMonthly": "თვეში {price}-დან",
-    "getPremium": "მიიღე Premium",
-    "oneTicket": "1 ბილეთი",
-    "perRanked": "სარეიტინგო მატჩზე",
-    "playFriends": "მეგობრები",
-    "noTicketsNeeded": "ბილეთის გარეშე",
-    "refillRule": "1 უფასო ბილეთი ყოველ 4 საათში · მაქს. 3",
-    "packsUnavailable": "ბილეთები მიუწვდომელია",
-    "buyTickets": "ბილეთების ყიდვა",
-    "notEnoughTickets": "რეიტინგულის დასაწყებად ბილეთი გჭირდება.",
-    "youHaveTicket": "შენ გაქვს {count} ბილეთი",
-    "youHaveTickets": "შენ გაქვს {count} ბილეთი"
+    "soloStatRight": "მიღებული XP"
   },
   "forgotPassword": {
     "emailPlaceholder": "you@example.com",
@@ -716,7 +653,6 @@
     "matchComplete": "მატჩი დასრულდა",
     "cancelled": "გაუქმდა",
     "noContest": "შედეგი არ დაფიქსირდა",
-    "ticketRefunded": "რეიტინგული ბილეთი დაბრუნდა",
     "addFriend": "მეგობრად დამატება",
     "friendRequestSent": "მოთხოვნა გაგზავნილია",
     "acceptFriendRequest": "მოთხოვნის მიღება",
@@ -734,7 +670,6 @@
     "preparingMatch": "მატჩის მომზადება...",
     "opponentNoShow": "მეტოქე არ გამოჩნდა",
     "alreadyInGame": "უკვე სხვა თამაშში ან ოთახში ხარ. რეიტინგულ თამაშამდე დაასრულე ან დატოვე ის.",
-    "dbOutagePaused": "მეტოქის ძიება დროებით შეჩერებულია — ბილეთი არ გამოგიყენებია. ვცდით თავიდან…",
     "matchSetupStuck": "მატჩის დაწყება შეფერხდა",
     "matchSetupStuckDescription": "თავიდან სცადე მეტოქის ძიება. თუ პრობლემა განმეორდა, სერვერზე ხარვეზია.",
     "restartSearch": "ძიების თავიდან დაწყება",
@@ -795,7 +730,6 @@
     "redirecting": "გადამისამართება...",
     "beta": "Beta",
     "altCoins": "მონეტები",
-    "altTickets": "ბილეთები",
     "altWorldCupTrophy": "მსოფლიო თასის ტროფეი",
     "altAvatar": "ავატარი",
     "altLogo": "QuizBall-ის ლოგო",
@@ -821,6 +755,8 @@
     "backOnline": "კავშირი აღდგა"
   },
   "navigation": {
+    "friends": "მეგობრები",
+    "rooms": "ოთახები",
     "events": "ივენთები",
     "home": "მთავარი",
     "leaderboard": "ლიდერბორდი",
@@ -911,7 +847,16 @@
     "noOnline": "ონლაინ არავინაა",
     "expand": "მეგობრების სიის გაშლა, ონლაინ · {count}, შეტყობინებები · {alerts}",
     "more": "კიდევ {count} მეგობრის ჩვენება",
-    "trigger": "მეგობრები, ონლაინ · {count}, შეტყობინებები · {alerts}"
+    "trigger": "მეგობრები, ონლაინ · {count}, შეტყობინებები · {alerts}",
+    "idle": "უმოქმედო",
+    "lastSeen": "ბოლოს ნანახი {time}",
+    "hostingRoom": "მასპინძლობს ოთახს",
+    "searching": "ეძებს მატჩს",
+    "searchingRanked": "ეძებს რეიტინგულ მატჩს",
+    "inLobby": "ლობიშია",
+    "playingRanked": "თამაშობს რეიტინგულს",
+    "playingOnline": "თამაშობს ონლაინ",
+    "playingFriends": "თამაშობს მეგობრებთან"
   },
   "socialScreen": {
     "friends": "მეგობრები",
@@ -936,7 +881,15 @@
     "sent": "გაგზავნილია",
     "accept": "მიღება",
     "decline": "უარყოფა",
-    "pending": "მოლოდინში"
+    "pending": "მოლოდინში",
+    "onlineGroup": "ონლაინ ({count})",
+    "offlineGroup": "ოფლაინ ({count})",
+    "moreActions": "მეტი მოქმედება: {name}",
+    "removeConfirm": "წავშალოთ {name} მეგობრებიდან?",
+    "remove": "წაშლა",
+    "yourFriends": "შენი მეგობრები",
+    "otherPlayers": "სხვა მოთამაშეები",
+    "message": "მიწერა"
   },
   "onboarding": {
     "goBack": "უკან დაბრუნება",
@@ -1595,6 +1548,12 @@
     "createJoin": "შექმნა / შეერთება"
   },
   "friend": {
+    "auctionOptionRounds": "ლიგა",
+    "auctionRoundsOne": "ერთმანეთთან ერთხელ",
+    "auctionRoundsTwo": "შინ და გასვლაზე",
+    "auctionOptionKnockout": "ლიგის შემდეგ",
+    "auctionKnockoutFinal": "ფინალი (პირველი ორი)",
+    "auctionKnockoutSemis": "ნახევარფინალები (პირველი ოთხი)",
     "createRoom": "ოთახის შექმნა",
     "joinLobby": "ოთახში შეერთება",
     "startNewLobby": "ახალი ოთახის",
@@ -1921,7 +1880,7 @@
     "penaltyAriaLabel": "პენალტების სერია იწყება: გოლის გასატანად მეკარეზე მეტი ქულა აიღე; ფრე მეკარისაა",
     "getReady": "მოემზადე",
     "waitingForReconnect": "ველოდებით მის დაბრუნებას",
-    "opponentDisconnectedCancelIfNotReturn": "თუ არ დაბრუნდა, მატჩი გაუქმდება და ბილეთი დაგიბრუნდება",
+    "opponentDisconnectedCancelIfNotReturn": "თუ არ დაბრუნდა, მატჩი გაუქმდება",
     "opponentDisconnectedWinIfNotReturn": "თუ არ დაბრუნდა, მოიგებ {seconds} წამში",
     "opponentRestoringMatch": "მოწინააღმდეგე ბრუნდება… მატჩი აღდგება",
     "safeLeaveWinIn": "თუ არ დაბრუნდა, მოიგებ {seconds} წამში",
@@ -2384,8 +2343,6 @@
     "VALIDATION_ERROR": "არასწორი მონაცემები",
     "RATE_LIMIT_EXCEEDED": "ზედმეტად ბევრი მოთხოვნა",
     "EXTERNAL_SERVICE_ERROR": "სერვისი დროებით მიუწვდომელია",
-    "INSUFFICIENT_TICKETS": "არ გაქვთ საკმარისი ბილეთები",
-    "TICKETS_FULL": "ბილეთების რაოდენობა სავსეა",
     "DAILY_CHALLENGE_ALREADY_COMPLETED": "ყოველდღიური გამოწვევა უკვე შესრულებულია",
     "DAILY_CHALLENGE_CONTENT_UNAVAILABLE": "ყოველდღიური გამოწვევის კონტენტი მიუწვდომელია"
   },
@@ -3155,6 +3112,25 @@
     "noAnswer": "პასუხი არ არის"
   },
   "auction2": {
+    "marketReport": "ბაზრის მიმოხილვა",
+    "marketSteal": "აუქციონის ნადავლი",
+    "marketStealNote": "{manager} — {price}",
+    "marketFlop": "ყველაზე დიდი ჩავარდნა",
+    "marketFlopNote": "{manager} — {price}",
+    "marketPriciest": "ყველაზე ძვირი შენაძენი",
+    "marketPriciestNote": "{manager} — {price}",
+    "marketBest": "საუკეთესო ნაყიდი ფეხბურთელი",
+    "marketBestNote": "{manager} — {price}",
+    "marketSpender": "ყველაზე მხარჯველი",
+    "marketSaver": "ყველაზე მეტი ფული დარჩა",
+    "semiFinalN": "ნახევარფინალი {n}",
+    "yourSemi": "შენი ნახევარფინალი",
+    "semiFinals": "ნახევარფინალები",
+    "watchSemisTitle": "შემდეგი: ნახევარფინალები",
+    "watchSemisHint": "ნახევარფინალში არ ხარ. უყურე: {a} და {b}.",
+    "otherSemi": "მეორე ნახევარფინალი",
+    "semiWinnersHint": "გამარჯვებულები ფინალში ითამაშებენ.",
+    "semifinalists": "პირველი ოთხი ნახევარფინალში თამაშობს",
     "title": "აუქციონი",
     "starting": "აუქციონი იწყება",
     "lotProgress": "ლოტი {current} · დარჩა {remaining}",
@@ -3500,7 +3476,6 @@
   "playSeason3": {
     "seeRanked": "სარეიტინგო თამაშები",
     "auctionFormat": "4 მოთამაშე",
-    "extraRankedTickets": "დამატებითი სარეიტინგო ბილეთები",
     "memberPerks": "სერია და მონეტები წევრებისთვის",
     "startStreak": "დაიწყე სერია",
     "rankedGames": "სარეიტინგო თამაშები",
@@ -3563,7 +3538,7 @@
     "trending": "პოპულარული",
     "play": "თამაში",
     "quizMatch": "Kick Off",
-    "quizMatchDescription": "ცოცხალი ფეხბურთის ქვიზი 1-1-ზე. აიღე 3-მდე დახმარება, დაბლოკე და აირჩიე კატეგორიები მეტოქის წინააღმდეგ და გაიტანე მეტი გოლი შეტევა შეტევის შემდეგ.",
+    "quizMatchDescription": "ცოცხალი ფეხბურთის ქვიზი 1-1-ზე. Დაბლოკე და აირჩიე კატეგორიები მეტოქის წინააღმდეგ და გაიტანე მეტი გოლი შეტევა შეტევის შემდეგ.",
     "filter": {
       "quick": "5 წუთამდე",
       "dailies": "დღევანდელი",
@@ -3572,7 +3547,6 @@
       "new": "ახალი"
     },
     "dialog": {
-      "blurb": "ფეხბურთის ცოცხალი ქვიზი 1-1-ზე. აირჩიე კატეგორიები, მოიგე ბურთი, გაიტანე ზონებში და დაასრულე პენალტებით.",
       "findOpponent": "მოძებნე მეტოქე",
       "playFriend": "ითამაშე მეგობართან",
       "howToPlay": "როგორ ვითამაშოთ · ვარჯიში",
@@ -3713,7 +3687,21 @@
         "you": "შენ",
         "fullTable": "სრული ცხრილი"
       }
-    }
+    },
+    "ways": {
+      "title": "ყველა თამაში. შენებურად.",
+      "solo": "სოლო",
+      "soloLine": "ამოხსენი და გააუმჯობესე შენი რეკორდი",
+      "online": "ონლაინ",
+      "onlineLine": "შემთხვევით მეტოქესთან თამაში",
+      "friends": "მეგობრებთან",
+      "friendsLine": "შექმენი ოთახი და გაუზიარე კოდი"
+    },
+    "weekly": "{n} ამ კვირაში",
+    "dailyBadgeNew": "ყოველდღიური · ახალი",
+    "dailyBadgeDone": "ყოველდღიური · შესრულდა",
+    "boardGames": "სამაგიდო თამაშები",
+    "boardGamesHint": "ითამაშე დაფაზე რიგრიგობით, მეგობრებთან ან ონლაინ მეტოქესთან."
   },
   "footballChess": {
     "badge": "მალე დაემატება",
@@ -4344,7 +4332,6 @@
     "receiptStreak": "{days}-დღიანი სერია",
     "receiptStreakEvery": "{days} დღე ზედიზედ",
     "receiptDebut": "ბეიჯი განბლოკილია: დებიუტი",
-    "helplines": "+{count} დახმარება",
     "outcomeReplay": "ამ თამაშისთვის დღეს უკვე მიიღე ანაზღაურება. შენი მატჩის დღე მაინც ითვლება.",
     "outcomeGamesCap": "დღევანდელი 6 ანაზღაურებადი თამაში დასრულდა. შენი მატჩის დღე მაინც ითვლება.",
     "outcomeDailiesCap": "დღევანდელი 3 ანაზღაურებადი დღიური დასრულდა. შენი მატჩის დღე მაინც ითვლება.",
@@ -4355,9 +4342,7 @@
     "goalPlacement": "პირველ ლიგამდე კიდევ {count} საკვალიფიკაციო მატჩია დარჩენილი",
     "goalMatchdayToday": "დაასრულე თამაში დღეს: მატჩის დღე {number} გიხდის {coins} მონეტას",
     "goalCalendar": "დაბრუნდი ხვალ: მატჩის დღე {number} გიხდის {coins} მონეტას",
-    "goalCalendarHelpline": "დაბრუნდი ხვალ: მატჩის დღე {number} გიხდის {coins} მონეტას + დახმარებას",
     "goalStreak": "Longshot: {days}-დღიანი სერია გიხდის {coins} მონეტას",
-    "goalStreakHelpline": "Longshot: {days}-დღიანი სერია გიხდის {coins} მონეტას + დახმარებას",
     "nextGoal": "შემდეგი მიზანი",
     "continue": "გაგრძელება",
     "close": "დახურვა",
@@ -4814,5 +4799,13 @@
     "busy": "ოთახი დაკავებულია. სცადე ხელახლა.",
     "notHost": "ახალი ჰოსტის არჩევა მხოლოდ ჰოსტს შეუძლია.",
     "noOne": "ჯერ მეგობარი მოიწვიე: ოთახის გადასაცემად არავინ არის."
+  },
+  "playProfile": {
+    "label": "შენი პროფილი",
+    "openProfile": "{name}-ის პროფილი",
+    "level": "დონე",
+    "xpLeft": "{n} XP შემდეგამდე",
+    "customise": "მორგება",
+    "store": "მაღაზია"
   }
 }

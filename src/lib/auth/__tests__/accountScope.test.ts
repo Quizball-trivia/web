@@ -20,7 +20,7 @@ describe("isSessionOwnerChange", () => {
   it("is not a change for a same-account token refresh or another key", () => {
     expect(isSessionOwnerChange({ key: KEY, oldValue: session("a", "t1"), newValue: session("a", "t2") })).toBe(false);
     expect(isSessionOwnerChange({ key: `${KEY}-code-verifier`, oldValue: null, newValue: "v" })).toBe(false);
-    expect(isSessionOwnerChange({ key: "quizball_store_wallet_v3", oldValue: null, newValue: "{}" })).toBe(false);
+    expect(isSessionOwnerChange({ key: "quizball_store_wallet_v4", oldValue: null, newValue: "{}" })).toBe(false);
   });
 
   it("falls back to the token's subject when the session carries no user", () => {

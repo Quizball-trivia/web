@@ -3,13 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { GUEST_LOBBIES_ENABLED, RANKED_V2_ENABLED, SEASON_3_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
-import { RankedTicketOffer } from "@/features/store/tickets/RankedTicketOffer";
 import { ModeConfirmModal } from "@/components/shared/ModeConfirmModal";
 import { FriendPlayModal } from "@/components/shared/FriendPlayModal";
 import { TrainingOfferModal } from "@/features/training/components/TrainingOfferModal";
 import { AuctionModeModal } from "@/features/auction/components/AuctionModeModal";
 import { RankedModeModal } from "@/features/play/RankedModeModal";
-import { GameDialog } from "@/features/play/season3/GameDialog";
 import { FootballGridModeModal } from "@/features/football-grid/components/FootballGridModeModal";
 import { CodenamesModeModal } from "@/features/codenames/CodenamesModeModal";
 import { setRoomPreset, writeBoard } from "@/features/codenames/codenames.board";
@@ -26,9 +24,7 @@ import { findPublicGameByModeId, publicGamePath as gamePagePath } from "@/lib/se
 export type PlayMode = "ranked" | "friendly" | "solo";
 
 export interface PlayModeFlowOptions {
-  onSelectMode: (mode: PlayMode, onRankedBlocked?: (reason: "empty" | "unavailable") => void) => void;
-  onCancelRanked?: () => void;
-  onRankedGame?: (href: string, onEmpty: () => void) => void;
+  onSelectMode: (mode: PlayMode) => void;
   /** Opens the normal confirmation modal immediately for deep-linked flows. */
   initialMode?: PlayMode;
   /** If provided, called when ranked card is clicked BEFORE the confirm modal opens.
@@ -54,7 +50,6 @@ export interface PlayModeFlowOptions {
     onPlay: () => void;
     onSkip: () => void;
   };
-  ticketsRemaining?: number;
 }
 
 /**
@@ -63,14 +58,11 @@ export interface PlayModeFlowOptions {
  */
 export function usePlayModeFlows({
   onSelectMode,
-  onCancelRanked,
-  onRankedGame,
   initialMode,
   onRankedIntercept,
   trainingOffer,
   auctionTraining,
   gridTraining,
-  ticketsRemaining,
 }: PlayModeFlowOptions) {
   const { t, locale } = useLocale();
   // Ranked and Friendly open the shared confirmation modal. Daily and the
@@ -83,11 +75,6 @@ export function usePlayModeFlows({
     setPreviousMode(initialMode);
     setSelectedMode(initialMode ?? null);
   }
-  const [emptyGame, setEmptyGame] = useState<string | null>(null);
-  const playRanked = (href: string) => {
-    if (SEASON_3_ENABLED && onRankedGame) onRankedGame(href, () => setEmptyGame(href));
-    else router.push(href);
-  };
   const [auctionModalOpen, setAuctionModalOpen] = useState(false);
   const [auctionOfferOpen, setAuctionOfferOpen] = useState(false);
   // The pack chosen before the Tic Tac Toe offer interrupted "Find opponent" — skipping continues with it.
@@ -163,9 +150,10 @@ export function usePlayModeFlows({
   };
   const openFriendly = () => (isGuest && !GUEST_LOBBIES_ENABLED ? openAuthPrompt() : setSelectedMode('friendly'));
   const [rankedModalOpen, setRankedModalOpen] = useState(false);
-  const openRankedFlow = () => setRankedModalOpen(true);
+  // Season 3: Kick Off's card starts the search straight away (owner 2026-12-21: no dialog in between).
+  const openRankedFlow = () => (SEASON_3_ENABLED ? findRankedOpponents() : setRankedModalOpen(true));
   // "Find opponents": guests sign in; brand-new members get the training offer first. Under the Ranked 2.0 beta,
-  // guests go straight to the queue instead — the beta is built for guest playtests (no RP, no tickets).
+  // guests go straight to the queue instead — the beta is built for guest playtests (no RP).
   const findRankedOpponents = () => {
     setRankedModalOpen(false);
     if (isGuest) {
@@ -176,10 +164,9 @@ export function usePlayModeFlows({
       return;
     }
     if (onRankedIntercept?.()) return;
-    // Season 3: Play goes straight to the match (no training offer, no old-rules confirm); Training stays behind the
-    // dialog's "How to play" link.
+    // Season 3: Play goes straight to the match (no training offer, no old-rules confirm).
     if (SEASON_3_ENABLED) {
-      onSelectMode('ranked', reason => { if (reason === 'empty') setSelectedMode('ranked'); });
+      onSelectMode('ranked');
       return;
     }
     if (trainingOffer?.shouldOffer) {
@@ -229,27 +216,20 @@ export function usePlayModeFlows({
       return;
     }
     // Keep the modal OPEN: the PLAY button switches to its starting spinner
-    // while onSelectMode does its pre-navigation work (ranked refetches the
-    // live wallet before router.push) and the game route loads. Closing the
-    // modal here left the play screen with zero feedback for that window,
-    // which read as "the tap didn't register". The modal unmounts naturally
-    // with the page on navigation.
-    onSelectMode(selectedMode, reason => { if (reason === 'unavailable') setSelectedMode(null); });
+    // while onSelectMode does its pre-navigation work and the game route
+    // loads. Closing the modal here left the play screen with zero feedback
+    // for that window, which read as "the tap didn't register". The modal
+    // unmounts naturally with the page on navigation.
+    onSelectMode(selectedMode);
   };
 
   const modals = (
     <>
-      {emptyGame && <RankedTicketOffer onClose={() => setEmptyGame(null)} />}
       <ModeConfirmModal
         mode={selectedMode !== 'friendly' ? selectedMode : null}
         isOpen={!!selectedMode && selectedMode !== 'friendly'}
-        onOpenChange={open => {
-          if (open) return;
-          if (selectedMode === 'ranked') onCancelRanked?.();
-          setSelectedMode(null);
-        }}
+        onOpenChange={(open) => !open && setSelectedMode(null)}
         onConfirm={handleConfirm}
-        ticketsRemaining={ticketsRemaining}
       />
       {/* Friendly opens the dedicated create/join-room modal (prod parity). */}
       <FriendPlayModal
@@ -285,7 +265,7 @@ export function usePlayModeFlows({
             setAuctionOfferOpen(true);
             return;
           }
-          playRanked('/auction');
+          router.push('/auction');
         }}
         onTraining={startAuctionTraining}
         onPlayWithFriend={isGuest && !GUEST_LOBBIES_ENABLED ? undefined : () => { setAuctionModalOpen(false); void startFriendRoom('auction'); }}
@@ -302,7 +282,7 @@ export function usePlayModeFlows({
           onSkip={() => {
             setAuctionOfferOpen(false);
             auctionTraining.onSkip();
-            playRanked('/auction');
+            router.push('/auction');
           }}
         />
       )}
@@ -325,7 +305,7 @@ export function usePlayModeFlows({
             setGridOffer({ pack });
             return;
           }
-          playRanked(`/tic-tac-toe?source=matchmaking&pack=${pack}`);
+          router.push(`/tic-tac-toe?source=matchmaking&pack=${pack}`);
         }}
         onTraining={startGridTraining}
         onPlayWithFriend={isGuest && !GUEST_LOBBIES_ENABLED ? undefined : () => { setGridModalOpen(false); void startFriendRoom('football_grid'); }}
@@ -345,23 +325,11 @@ export function usePlayModeFlows({
             const pack = gridOffer?.pack ?? 'european';
             setGridOffer(null);
             gridTraining.onSkip();
-            playRanked(`/tic-tac-toe?source=matchmaking&pack=${pack}`);
+            router.push(`/tic-tac-toe?source=matchmaking&pack=${pack}`);
           }}
         />
       )}
-      {SEASON_3_ENABLED ? (
-        <GameDialog
-          isOpen={rankedModalOpen}
-          onOpenChange={setRankedModalOpen}
-          slug="match"
-          title={t('playSeason3.quizMatch')}
-          description={t('playSeason3.dialog.blurb')}
-          onFindOpponent={findRankedOpponents}
-          onPlayFriend={() => { setRankedModalOpen(false); openFriendly(); }}
-          onHowToPlay={startRankedTraining}
-          onTable={() => { setRankedModalOpen(false); router.push('/leaderboard?game=match'); }}
-        />
-      ) : (
+      {!SEASON_3_ENABLED && (
         <RankedModeModal
           isOpen={rankedModalOpen}
           onOpenChange={setRankedModalOpen}

@@ -125,7 +125,7 @@ export function SkyShot({
 }) {
   const { c } = useZoneCopy();
   const { t: translate, locale } = useLocale();
-  const fmt = (value: number, withUnit = false) => formatValue(value, withUnit ? unit : '', precision, locale).trim();
+  const fmt = (value: number, withUnit = false) => formatValue(value, withUnit ? unit : '', precision, locale, unit !== '').trim();
   const scale = skyScale(result, precision);
   // Both balls are yours: every ball in your view wears your skin.
   const ball = useMatchBallImage();

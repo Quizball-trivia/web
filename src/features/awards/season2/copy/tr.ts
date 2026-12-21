@@ -176,6 +176,13 @@ export const tr: SeasonCopy = {
     watchUntil: "{date} tarihine kadar tekrar izle",
     watch: "İzle",
   },
+  card: {
+    watchLine: "Sezonunu izle, ödüllerini al.",
+    claimLine: "Ödüllerin seni bekliyor.",
+    watch: "İzle ve al",
+    claim: "Ödülleri al",
+    hide: "Gizle",
+  },
   team: {
     title: "Sezonun Takımı · S{season}",
     intro: "Her oyun takımda bir mevki: ilk 11, kulübede yedi yedek ve teknik direktör. Her mevki, o oyunun sezondaki en iyilerinden birine gitti.",

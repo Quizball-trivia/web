@@ -98,7 +98,7 @@ vi.mock('@/stores/gameSession.store', () => ({
 }));
 
 vi.mock('@/lib/queries/store.queries', () => ({
-  useStoreWallet: () => ({ data: { coins: 1500, tickets: 7 } }),
+  useStoreWallet: () => ({ data: { coins: 1500 } }),
 }));
 
 vi.mock('@/lib/queries/social.queries', () => ({
@@ -132,6 +132,12 @@ vi.mock('@/lib/realtime/socket-client', () => ({
 
 vi.mock('@/lib/realtime/useRealtimeConnection', () => ({
   useRealtimeConnection: () => undefined,
+}));
+
+const launcher = vi.hoisted(() => ({ released: true }));
+vi.mock('@/components/layout/app-shell/appShell.helpers', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/components/layout/app-shell/appShell.helpers')>()),
+  get FRIENDS_LAUNCHER_RELEASED() { return launcher.released; },
 }));
 
 // Heavy children
@@ -321,6 +327,20 @@ describe('AppShell — children + chrome', () => {
 });
 
 describe('AppShell — floating friends', () => {
+  it('ships switched off in this release', async () => {
+    const actual = await vi.importActual<typeof import('@/components/layout/app-shell/appShell.helpers')>('@/components/layout/app-shell/appShell.helpers');
+    expect(actual.FRIENDS_LAUNCHER_RELEASED).toBe(false);
+  });
+  it('stays hidden while the launcher is not released', () => {
+    launcher.released = false;
+    try {
+      pathnameMock.mockReturnValue('/play');
+      renderShell();
+      expect(screen.queryByTestId('friends-launcher')).not.toBeInTheDocument();
+    } finally {
+      launcher.released = true;
+    }
+  });
   it.each(['/play', '/social', '/play/friend', '/profile/alpha', '/leaderboard', '/settings', '/store', '/collection', '/events', '/daily/challenges'])('mounts one launcher on %s', async (path) => {
     pathnameMock.mockReturnValue(path);
     renderShell();
@@ -648,10 +668,9 @@ describe('AppShell — logout dialog wiring', () => {
 });
 
 describe('AppShell — chrome details', () => {
-  it('renders the navbar coins and tickets from the wallet query', () => {
+  it('renders the navbar coins from the wallet query and no ticket pill', () => {
     renderShell();
     expect(screen.getAllByText('1,500').length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('button', { name: /Tickets.*3/i }).length).toBeGreaterThan(0);
-    expect(screen.getAllByText('3').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: /ticket/i })).toBeNull();
   });
 });

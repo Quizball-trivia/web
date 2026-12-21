@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/api";
 import { expectedUserHeaders, isAccountMismatch } from "@/lib/auth/expectedUser";
-import { SEASON_3_ENABLED } from "@/lib/config";
+import { SEASON_ROAD_ENABLED } from "@/lib/config";
 import { useAuthStore } from "@/stores/auth.store";
 import { roadProgress, toRoadModel, type RoadModel, type RoadView } from "./model";
 import { TYPICAL_XP_PER_GAME, type RoadProgress } from "./road";
@@ -59,7 +59,7 @@ export function useRoad(): RoadState {
   const fixture = useContext(RoadFixtureContext);
   const status = useAuthStore((s) => s.status);
   const viewer = useAuthStore((s) => (s.status === "authenticated" ? s.user?.id : undefined));
-  const on = SEASON_3_ENABLED && viewer !== undefined && fixture === null;
+  const on = SEASON_ROAD_ENABLED && viewer !== undefined && fixture === null;
   const query = useQuery({
     queryKey: roadQueryKey(viewer ?? ""),
     queryFn: ({ queryKey }) => fetchRoad(queryKey[2]),
@@ -76,9 +76,9 @@ export function useRoad(): RoadState {
   if (fixture) {
     return { road, progress, member: true, viewer: viewer ?? "dev", loading: false, off: road === null, failed: false, xpPerGame: TYPICAL_XP_PER_GAME, retry };
   }
-  const member = SEASON_3_ENABLED && status === "authenticated";
-  const loading = SEASON_3_ENABLED && (status === "loading" || (on && query.isLoading));
-  const off = !SEASON_3_ENABLED || (member && (refused(query.error) || (view !== undefined && road === null)));
+  const member = SEASON_ROAD_ENABLED && status === "authenticated";
+  const loading = SEASON_ROAD_ENABLED && (status === "loading" || (on && query.isLoading));
+  const off = !SEASON_ROAD_ENABLED || (member && (refused(query.error) || (view !== undefined && road === null)));
   return {
     road: on ? road : null,
     progress: on ? progress : null,

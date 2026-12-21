@@ -1,4 +1,3 @@
-import { FeaturedBundleCard } from "./components/FeaturedBundleCard";
 import { affordabilityAllowsConfirm, type BuyModalMode } from "./lib/modalAffordability";
 import { BundleCard, type BundleProps } from "./components/BundleCard";
 import { ItemCard } from "./components/ItemCard";
@@ -46,9 +45,9 @@ import { usePlayer } from "@/contexts/PlayerContext";
 import { updateMe } from "@/lib/api/endpoints";
 import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
-import { SEASON_3_ENABLED } from "@/lib/config";
+import { CUP_DRAW_ENABLED, SEASON_3_ENABLED, STICKERS_ENABLED } from "@/lib/config";
 import { CardAnimationsStoreSection } from "@/features/card-animations/CardAnimationsStore";
-import { CosmeticsSections } from "@/features/play-redesign/helplines/CosmeticsShop";
+import { CosmeticsSections } from "@/features/play-redesign/cosmetics/CosmeticsShop";
 import { FramesStoreSection } from "@/features/flair/store/FramesStoreSection";
 import { StadiumsStoreSection } from "@/features/stadiums/store/StadiumsStoreSection";
 import type { StoreSectionId } from "./search/storeSearch";
@@ -56,30 +55,34 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { SearchGroup, SearchItem, SearchSlot, StoreSearchProvider } from "./search/StoreSearchProvider";
 import { SearchAwareCoins, StoreSearchHeader } from "./search/StoreSearchParts";
 import { SeasonRoadEntry } from "./season-road/SeasonRoadEntry";
+import { RealMoneyShop } from "./coins/CoinsSection";
+import { StoreBundles } from "./coins/StoreBundles";
 import { DressingRoom } from "./layouts/DressingRoom";
 import { asItemRarity, type ItemRarity } from "./rarity";
 
 const STRIPE_PURCHASES_ENABLED = false;
 
 type StoreBlockId =
-  | "new" | "seasonRoad" | "crates" | "stickers" | "coins" | "stripeFeatured" | "stripeCoins" | "frames" | "celebrations" | "tifos" | "balls"
+  | "new" | "seasonRoad" | "bundles" | "crates" | "stickers" | "coins" | "stripeCoins" | "frames" | "celebrations" | "tifos" | "balls"
   | "stadiums" | "card-animations" | "jerseys" | "kit" | "hair" | "headwear" | "accessories" | "glasses" | "facialHair";
 
 /**
  * The Season 3 store's blocks. Since 12-05 the store is the Dressing room (layouts/DressingRoom.tsx), whose list sets
  * the order; this array says which blocks exist (`kit` and `accessories` are shown split per slot there). Helplines are
- * sold inside Quiz Match only, never here (owner 12-01).
+ * sold inside Quiz Match only, never here (owner 12-01). Cup Draw, Shmanini packs and the Season Pass are in the list
+ * only while their own switch is on (lib/config; owner 12-21: hidden until finished), the bundles sit on top instead.
  */
-const STORE_ORDER: readonly StoreBlockId[] = [
-  "new", "seasonRoad", "crates", "stickers",
+const UNFINISHED: Partial<Record<StoreBlockId, boolean>> = { crates: CUP_DRAW_ENABLED, stickers: STICKERS_ENABLED };
+const STORE_ORDER: readonly StoreBlockId[] = ([
+  "new", "seasonRoad", "bundles", "crates", "stickers",
   "jerseys", "hair", "frames", "celebrations", "balls", "tifos", "stadiums", "card-animations",
   "glasses", "facialHair", "accessories", "headwear", "kit",
   "coins",
-];
+] as const).filter((id) => UNFINISHED[id] !== false);
 
 /** The store without Season 3 (and the local preview): unchanged. */
 const LEGACY_ORDER: readonly StoreBlockId[] = [
-  "coins", "stripeFeatured", "stripeCoins", "frames", "celebrations", "tifos", "balls", "card-animations",
+  "coins", "stripeCoins", "frames", "celebrations", "tifos", "balls", "card-animations",
   "jerseys", "kit", "hair", "headwear", "accessories", "glasses", "facialHair",
 ];
 
@@ -158,7 +161,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   const queryClient = useQueryClient();
   const { data: productsData } = useStoreProducts(!localPreview);
   const { data: remoteWallet } = useStoreWallet({ enabled: !localPreview });
-  const wallet = localPreview ? { coins: localPreview.coins, tickets: 0, ticketPurchaseCooldown: undefined } : remoteWallet;
+  const wallet = localPreview ? { coins: localPreview.coins } : remoteWallet;
   // Coins still owed after a refund (Season 3 backends; older ones send none).
   const coinDebt = remoteWallet?.coinDebt ?? 0;
   const { data: inventoryData } = useStoreInventory(!localPreview);
@@ -261,13 +264,6 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   const byPrice = <P extends AvatarPart>(list: readonly P[]): P[] =>
     list.map((part, i) => ({ part, i, price: partPriceCoins(part) ?? Number.MAX_SAFE_INTEGER })).sort((a, b) => a.price - b.price || a.i - b.i).map(({ part }) => part);
 
-  const featuredBundleSlug = useMemo(() => {
-    if (productsBySlug.has("coin_pack_1200")) return "coin_pack_1200";
-    if (productsBySlug.has("coin_pack_550")) return "coin_pack_550";
-    const firstCoinPack = (productsData?.items ?? []).find((item) => item.type === "coin_pack");
-    return firstCoinPack?.slug ?? null;
-  }, [productsBySlug, productsData]);
-
   const checkoutMutation = useMutation({
     mutationFn: async (productSlug: string) => createStoreCheckout({ productSlug }),
     onSuccess: (result) => {
@@ -316,7 +312,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
       toast.error(t("store.purchaseFailed"));
     },
     // Re-sync wallet + inventory after EVERY attempt — success or failure — so a
-    // failed purchase never leaves a stale ticket/coin count on screen (which
+    // failed purchase never leaves a stale coin count on screen (which
     // previously made a rejected buy look like it "worked" after a manual reload).
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
@@ -540,33 +536,11 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   /** Every block of the page by id; STORE_ORDER (Season 3) / LEGACY_ORDER place them. */
   const sections: Record<StoreBlockId, ReactNode> = {
     new: null,
-    seasonRoad: searchEnabled && <SeasonRoadEntry membership={remoteWallet?.premium} />,
-    crates: searchEnabled && <StoreCrates />,
-    stickers: searchEnabled && <StoreStickers />,
+    seasonRoad: searchEnabled && <SeasonRoadEntry />,
+    bundles: searchEnabled && <StoreBundles />,
+    crates: searchEnabled && CUP_DRAW_ENABLED && <StoreCrates />,
+    stickers: searchEnabled && STICKERS_ENABLED && <StoreStickers />,
     coins: <>{searchEnabled && <SearchAwareCoins />}</>,
-    stripeFeatured: <>{STRIPE_PURCHASES_ENABLED && (
-            <motion.section
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ type: "spring", stiffness: 200, damping: 20 }}
-            >
-              <FeaturedBundleCard
-                onBuy={() => {
-                  if (!featuredBundleSlug) {
-                    toast.error(t("store.noCoinBundle"));
-                    return;
-                  }
-                  const product = productsBySlug.get(featuredBundleSlug);
-                  setBuyModal({
-                    name: t("store.unlockBundle"),
-                    price: product ? formatUsd(product.priceCents) : "$0.00",
-                    productSlug: featuredBundleSlug,
-                    mode: "stripe",
-                  });
-                }}
-              />
-            </motion.section>
-          )}</>,
     stripeCoins: <>{STRIPE_PURCHASES_ENABLED && (
             <motion.section
               initial={{ opacity: 0, y: 20 }}
@@ -745,6 +719,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
           style={s3Coins !== null ? ({ ["--coins" as string]: s3Coins } as CSSProperties) : undefined}>
 
           {searchEnabled ? (
+            <RealMoneyShop>
             <DressingRoom
               present={new Set([
                 ...STORE_ORDER.filter((id) => id !== "new" && id !== "kit" && id !== "accessories"
@@ -766,6 +741,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                 )}
               </>}
             />
+            </RealMoneyShop>
           ) : LEGACY_ORDER.map((id) => <Fragment key={id}>{sections[id]}</Fragment>)}
 
           <PurchaseConfirmModal

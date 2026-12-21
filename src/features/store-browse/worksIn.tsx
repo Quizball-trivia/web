@@ -43,7 +43,6 @@ const LINES: Partial<Record<SlotId, WorksLine[]>> = {
     { game: "Profile", art: ART("missing-xi"), how: "Under your name on your card", device: "surface" },
   ],
   kit: [{ game: "Profile · seat cards", art: ART("quiz-match"), how: "Your figure wherever your avatar shows", device: "surface" }],
-  helplines: [{ game: "zone_match", art: ART("quiz-match"), how: "Picked before a match, up to 3; used up when played", device: "surface" }],
 };
 
 /** Games where a slot has no honest place (PER-GAME rule 3: "not used", nothing stands in). */

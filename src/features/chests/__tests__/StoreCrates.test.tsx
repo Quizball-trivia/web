@@ -12,7 +12,7 @@ vi.mock("../crates.api", async (orig) => ({ ...(await orig<typeof import("../cra
 vi.mock("@/stores/auth.store", () => ({
   useAuthStore: Object.assign((selector: (s: typeof auth.state) => unknown) => selector(auth.state), { getState: () => auth.state }),
 }));
-vi.mock("@/lib/config", async (orig) => ({ ...(await orig<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true }));
+vi.mock("@/lib/config", async (orig) => ({ ...(await orig<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true, CUP_DRAW_ENABLED: true }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
 vi.mock("@/features/flair/copy", () => ({ useFlairCopy: () => ({ copy: {} }) }));
 vi.mock("@/features/profile/season3/collection/entry", () => ({ entryName: (e: { name: Record<string, string> }) => e.name.en ?? "" }));
@@ -39,7 +39,7 @@ vi.mock("@/features/unlock/UnlockMoment", () => ({
 
 const prize = { key: "p:zz_pebble", kind: "item", slot: "ball", part: "ball", itemId: "zz_pebble", name: { en: "Pebble" }, rarity: "common", earnedOnly: false, acquire: "buy", owned: true, chance: 0 };
 const crate = { id: "kickoff", version: 2, name: { en: "Test" }, price: 300, odds: { common: 100, rare: 0, epic: 0, legendary: 0 }, duplicateCoins: 100, available: true, duplicateChance: 0, items: [{ ...prize, owned: false, chance: 100 }], special: null };
-const wallet = { coins: 700, tickets: 0, ticketPurchaseCooldown: { canBuy: true, nextAvailableAt: null, remainingSeconds: 0, ticketsRemainingInWindow: 0 } };
+const wallet = { coins: 700 };
 const receipt = (requestId: string, over: Record<string, unknown> = {}) => ({ requestId, crateId: "kickoff", version: 2, prize, duplicate: false, coinsSpent: 300, coinsBack: 0, coinsToDebt: 0, replayed: true, ...over });
 
 async function mount() {

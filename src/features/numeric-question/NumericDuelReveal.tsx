@@ -37,7 +37,7 @@ export interface NumericDuelRevealProps {
  */
 export function NumericDuelReveal({ answer, unit, precision, names, guesses, diffs, winner, reason, winnerLabels }: NumericDuelRevealProps) {
   const { t, locale } = useLocale();
-  const format = (value: number, withUnit = true) => formatValue(value, withUnit ? unit : '', precision, locale).trim();
+  const format = (value: number, withUnit = true) => formatValue(value, withUnit ? unit : '', precision, locale, unit !== '').trim();
   const sides: DuelSide[] = ['player', 'opponent'];
 
   return (

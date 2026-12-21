@@ -89,7 +89,8 @@ export function sampleTable(count: number, penalties = false): { seats: SampleSe
   };
 
   const once = sampleRoundRobin(seats.map((seat) => seat.seatId));
-  const calendar = size > 4 ? once : [...once, ...once.map((games) => games.map(([home, away]): [string, string] => [away, home]))];
+  // Up to six managers meet home and away, as on the server.
+  const calendar = size > 6 ? once : [...once, ...once.map((games) => games.map(([home, away]): [string, string] => [away, home]))];
   let played = 0;
   const league = calendar.flatMap((games, round) => games.map(([homeId, awayId], game): Auction2Fixture => ({
     ...replay(NORMAL.league[played++ % NORMAL.league.length], homeId, awayId),
@@ -115,13 +116,23 @@ export function sampleTable(count: number, penalties = false): { seats: SampleSe
     .map((row, index) => ({ ...row, position: index + 1 }));
 
   const source = penalties ? PENALTIES : NORMAL;
-  const final: Auction2Fixture = { ...replay(source.final, table[0].seatId, table[1].seatId), fixtureId: 'final', stage: 'final', matchday: 0 };
+  // Five or six managers: 1st v 4th and 2nd v 3rd, a level game settled on penalties; the winners play the final.
+  const semis = size >= 5 && size <= 6
+    ? ([[0, 3], [1, 2]] as const).map(([a, b], index): Auction2Fixture => {
+      // On penalties (the dev toggle), the first semi-final is the sample's shootout final, kicks and all.
+      const template = penalties && index === 0 ? PENALTIES.final : NORMAL.league[index];
+      const tie: Auction2Fixture = { ...replay(template, table[a].seatId, table[b].seatId), fixtureId: `semi-${index + 1}`, stage: 'semi', matchday: 0 };
+      return tie.winnerSeatId ? tie : { ...tie, penalties: { home: 4, away: 3 }, winnerSeatId: tie.homeSeatId };
+    })
+    : null;
+  const finalists = semis ? semis.map((tie) => tie.winnerSeatId!) : [table[0].seatId, table[1].seatId];
+  const final: Auction2Fixture = { ...replay(source.final, finalists[0], finalists[1]), fixtureId: 'final', stage: 'final', matchday: 0 };
   // The awards go to the finalists' players and, for the rest of the sample's rows, to whoever stands in for them.
   const awardNames = new Map<string, string>();
   base.forEach((seat, index) => castOf(awardNames, seat, seats[index % size]));
-  castOf(awardNames, baseOf(source.final.homeSeatId), seatOf(table[0].seatId));
-  castOf(awardNames, baseOf(source.final.awaySeatId), seatOf(table[1].seatId));
-  const champion = awardNames.get(source.championSeatId) ?? table[0].seatId;
+  castOf(awardNames, baseOf(source.final.homeSeatId), seatOf(finalists[0]));
+  castOf(awardNames, baseOf(source.final.awaySeatId), seatOf(finalists[1]));
+  const champion = awardNames.get(source.championSeatId) ?? finalists[0];
   // A table smaller than the sample folds two of its squads into one: each player is listed once.
   const awards = source.awards ? swap(source.awards, awardNames) : null;
 
@@ -137,6 +148,7 @@ export function sampleTable(count: number, penalties = false): { seats: SampleSe
       }),
       league,
       table,
+      ...(semis ? { semis } : {}),
       final,
       championSeatId: champion,
       ...(awards ? { awards: { ...awards, players: awards.players.filter((row, at) => awards.players.findIndex((other) => other.footballerId === row.footballerId) === at) } } : {}),

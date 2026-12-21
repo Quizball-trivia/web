@@ -1,16 +1,6 @@
 {
   "deviceStore": {
-    "topUpsUnavailable": "No puedes comprar monedas ahora mismo. Puedes seguir usando las que tienes.",
-    "month": "Mensual",
-    "year": "Anual",
-    "renew": "Se renueva automáticamente hasta que lo canceles.",
-    "manage": "Gestionar suscripción",
-    "restore": "Restaurar compras",
-    "restored": "Compras restauradas.",
-    "none": "No hay compras que restaurar.",
-    "retry": "Inténtalo de nuevo o restaura tus compras.",
-    "until": "Activo hasta el {date}",
-    "original": "Gestiona la suscripción donde la compraste."
+    "topUpsUnavailable": "No puedes comprar monedas ahora mismo. Puedes seguir usando las que tienes."
   },
   "season3": {
     "eyebrow": "TEMPORADA 3 · TU OPINIÓN",
@@ -51,7 +41,6 @@
     "redirecting": "Redirigiendo...",
     "beta": "Beta",
     "altCoins": "Monedas",
-    "altTickets": "Tickets",
     "altWorldCupTrophy": "Trofeo de la Copa del Mundo",
     "altAvatar": "Avatar",
     "altLogo": "Logo de QuizBall",
@@ -77,6 +66,8 @@
     "backOnline": "De nuevo en línea"
   },
   "navigation": {
+    "friends": "Amigos",
+    "rooms": "Salas",
     "events": "Eventos",
     "home": "Inicio",
     "leaderboard": "Clasificación",
@@ -90,7 +81,6 @@
   "matchCancelled": {
     "eyebrow": "Sin resultado",
     "title": "Partido cancelado",
-    "ticketRefunded": "Tu entrada ha sido reembolsada.",
     "noResult": "No se registró ningún resultado.",
     "playAgain": "Jugar de nuevo",
     "returnToPlay": "Volver a Jugar"
@@ -247,16 +237,9 @@
       "all": "Todo",
       "noResults": "No se encontró nada para «{query}»",
       "found": "Secciones con resultados: {count}",
-      "helplines": "Comodines",
       "packs": "Packs"
     },
     "sessionExpired": "Sesión expirada. Inicia sesión de nuevo.",
-    "ticketsAlreadyFull": "Los tickets ya están llenos.",
-    "ticketLimitReached": "Límite alcanzado",
-    "ticketUnlocksIn": "Se desbloquea en {time}",
-    "ticketPurchaseLimit": "Has alcanzado el límite diario de compra de tickets (5 por día).",
-    "ticketPurchaseLimitIn": "Límite diario de tickets alcanzado. Próxima compra en {time}.",
-    "ticketDailyAllowanceLeft": "Solo quedan {count} ticket(s) disponibles para comprar hoy.",
     "unableToStartCheckout": "No se pudo iniciar el pago.",
     "purchaseCompleted": "Compra completada.",
     "notEnoughCoins": "No hay suficientes monedas.",
@@ -264,34 +247,15 @@
     "purchaseCancelled": "Compra cancelada.",
     "couldNotSaveAvatar": "No se pudo guardar el avatar.",
     "notPurchasableYet": "Este artículo aún no se puede comprar.",
-    "noCoinBundle": "No hay paquetes de monedas disponibles ahora mismo.",
-    "notEnoughTicketSpace": "No hay espacio suficiente para tickets.",
-    "unlockBundle": "Desbloquear lote",
-    "topUpTicketsDesc": "Recarga tus tickets para la arena clasificatoria",
     "coinsTitle": "Monedas",
     "coinsSubtitle": "Potencia tu monedero",
-    "ticketsTitle": "Tickets",
     "hairTitle": "Pelo",
     "glassesTitle": "Gafas",
-    "unlock": "Desbloquear",
-    "theArena": "la Arena",
-    "bundleDescription": "Consigue {tickets} para empezar tu ascenso clasificatorio. Los tickets se recargan cada hora si estás por debajo del límite.",
-    "ticketsCount": "10 tickets de Arena",
-    "bonusCoinsCount": "5,000 monedas de bonificación",
-    "noAds7Days": "Sin anuncios / 7 días",
-    "xpBoost": "Potenciador XP x2",
-    "limitedTimeOffer": "Oferta por tiempo limitado",
-    "onlyFor": "Solo por",
-    "proStarterPack": "Pack de inicio Pro",
-    "bestValue": "Mejor valor",
     "mostPopular": "MÁS POPULAR",
     "handful": "Puñado",
     "pouch": "Bolsa",
     "chest": "Cofre",
     "vault": "Cámara",
-    "ticket": "Ticket",
-    "tickets": "Tickets",
-    "full": "Lleno",
     "facialHairTitle": "Vello facial",
     "jerseysTitle": "Camisetas",
     "owned": "En propiedad",
@@ -544,7 +508,6 @@
     },
     "moreCoins": "Faltan {n}",
     "newTitle": "Novedades",
-    "helplinesTile": "Comodines de Kick Off",
     "buyCoins": "Comprar monedas",
     "kit_socks_matchday": "Medias de jornada",
     "kit_socks_ever_present_s3": "Medias Siempre presente · S3",
@@ -655,7 +618,16 @@
     "noOnline": "Nadie en línea",
     "expand": "Mostrar amigos, {count} en línea, notificaciones: {alerts}",
     "more": "Ver {count} amigos más",
-    "trigger": "Amigos, {count} en línea, notificaciones: {alerts}"
+    "trigger": "Amigos, {count} en línea, notificaciones: {alerts}",
+    "idle": "Inactivo",
+    "lastSeen": "Visto por última vez {time}",
+    "hostingRoom": "Organiza una sala",
+    "searching": "Buscando partida",
+    "searchingRanked": "Buscando partida clasificatoria",
+    "inLobby": "En una sala",
+    "playingRanked": "Jugando clasificatoria",
+    "playingOnline": "Jugando en línea",
+    "playingFriends": "Jugando con amigos"
   },
   "socialScreen": {
     "friends": "Amigos",
@@ -680,7 +652,15 @@
     "sent": "Enviada",
     "accept": "Aceptar",
     "decline": "Rechazar",
-    "pending": "Pendiente"
+    "pending": "Pendiente",
+    "onlineGroup": "En línea ({count})",
+    "offlineGroup": "Desconectados ({count})",
+    "moreActions": "Más opciones para {name}",
+    "removeConfirm": "¿Quitar a {name} de tus amigos?",
+    "remove": "Quitar",
+    "yourFriends": "Tus amigos",
+    "otherPlayers": "Otros jugadores",
+    "message": "Mensaje"
   },
   "onboarding": {
     "goBack": "Volver",
@@ -1436,14 +1416,6 @@
     "invalidRoomCode": "Código de sala no válido",
     "srDescription": "Crea una sala o únete a una existente con un código de invitación."
   },
-  "premiumUnlock": {
-    "title": "¡Premium desbloqueado!",
-    "month": "Plan mensual",
-    "year": "Plan anual",
-    "replay": "Repetir",
-    "replaySound": "Repetir con sonido",
-    "test": "Modo de prueba"
-  },
   "modeConfirm": {
     "rankedTitlePrefix": "1 contra 1",
     "rankedTitleRest": "Clasificatorio",
@@ -1460,24 +1432,7 @@
     "soloTitleRest": "Práctica",
     "soloDescription": "Practica tus habilidades contra la IA.",
     "soloStatLeft": "A tu ritmo",
-    "soloStatRight": "Gana XP",
-    "playForTicket": "Jugar por {count} ticket",
-    "playForTickets": "Jugar por {count} tickets",
-    "outOfTickets": "Te has quedado sin tickets",
-    "nextFree": "Próximo ticket gratis en",
-    "unlimited": "Tickets ilimitados",
-    "fromMonthly": "desde {price} al mes",
-    "getPremium": "Obtener Premium",
-    "oneTicket": "1 ticket",
-    "perRanked": "Por partida clasificatoria",
-    "playFriends": "Jugar con amigos",
-    "noTicketsNeeded": "Sin tickets",
-    "refillRule": "1 ticket gratis cada 4 horas · Máximo 3",
-    "packsUnavailable": "Tickets no disponibles",
-    "buyTickets": "Comprar tickets",
-    "notEnoughTickets": "Necesitas un ticket para jugar clasificatoria.",
-    "youHaveTicket": "Tienes {count} ticket",
-    "youHaveTickets": "Tienes {count} tickets"
+    "soloStatRight": "Gana XP"
   },
   "forgotPassword": {
     "title": "¿Has olvidado tu contraseña?",
@@ -1529,7 +1484,6 @@
     "matchComplete": "PARTIDO FINALIZADO",
     "cancelled": "Cancelado",
     "noContest": "Sin resultado",
-    "ticketRefunded": "Ticket de clasificatoria devuelto",
     "addFriend": "Añadir amigo",
     "friendRequestSent": "Solicitud enviada",
     "acceptFriendRequest": "Aceptar solicitud",
@@ -1546,6 +1500,12 @@
     "createJoin": "Crear / Unirse"
   },
   "friend": {
+    "auctionOptionRounds": "Liga",
+    "auctionRoundsOne": "Una vuelta",
+    "auctionRoundsTwo": "Ida y vuelta",
+    "auctionOptionKnockout": "Tras la liga",
+    "auctionKnockoutFinal": "Final (dos primeros)",
+    "auctionKnockoutSemis": "Semifinales (cuatro primeros)",
     "createRoom": "Crear sala",
     "joinLobby": "Unirse a sala",
     "startNewLobby": "Crear nueva",
@@ -1872,7 +1832,7 @@
     "penaltyAriaLabel": "Comienza la tanda de penaltis: responde correctamente y más rápido para marcar",
     "getReady": "Prepárate",
     "waitingForReconnect": "Esperando a que se reconecte",
-    "opponentDisconnectedCancelIfNotReturn": "Si no vuelve, el partido se cancelará y se te devolverá la entrada",
+    "opponentDisconnectedCancelIfNotReturn": "Si no vuelve, el partido se cancelará",
     "opponentDisconnectedWinIfNotReturn": "Ganarás si no vuelve en {seconds} s",
     "opponentRestoringMatch": "Oponente reconectando... restaurando partido",
     "safeLeaveWinIn": "Ganarás en {seconds} s si no vuelve",
@@ -1959,7 +1919,6 @@
     "preparingMatch": "Preparando partido...",
     "opponentNoShow": "El rival no se presentó",
     "alreadyInGame": "Ya estás en otra partida o sala. Termínala o sal antes de jugar un clasificatorio.",
-    "dbOutagePaused": "El matchmaking está pausado por un momento — tu ticket no se usó. Reintentando…",
     "matchSetupStuck": "Error al configurar el partido",
     "matchSetupStuckDescription": "Reinicia la búsqueda. Si el problema persiste, el servidor sigue fallando al preparar el draft.",
     "restartSearch": "Reiniciar búsqueda",
@@ -2384,8 +2343,6 @@
     "VALIDATION_ERROR": "Datos no válidos",
     "RATE_LIMIT_EXCEEDED": "Demasiadas solicitudes",
     "EXTERNAL_SERVICE_ERROR": "Servicio no disponible temporalmente",
-    "INSUFFICIENT_TICKETS": "No tienes suficientes tickets",
-    "TICKETS_FULL": "Tickets al máximo",
     "DAILY_CHALLENGE_ALREADY_COMPLETED": "Desafío diario ya completado",
     "DAILY_CHALLENGE_CONTENT_UNAVAILABLE": "Contenido del desafío diario no disponible"
   },
@@ -3155,6 +3112,25 @@
     "noAnswer": "sin respuesta"
   },
   "auction2": {
+    "marketReport": "Informe del mercado",
+    "marketSteal": "El chollo de la subasta",
+    "marketStealNote": "{manager} pagó {price}",
+    "marketFlop": "El gran fiasco",
+    "marketFlopNote": "{manager} pagó {price}",
+    "marketPriciest": "El fichaje más caro",
+    "marketPriciestNote": "{manager} pagó {price}",
+    "marketBest": "El mejor jugador comprado",
+    "marketBestNote": "{manager} pagó {price}",
+    "marketSpender": "El que más gastó",
+    "marketSaver": "El que más dinero guardó",
+    "semiFinalN": "Semifinal {n}",
+    "yourSemi": "Tu semifinal",
+    "semiFinals": "Semifinales",
+    "watchSemisTitle": "A continuación: las semifinales",
+    "watchSemisHint": "No estás en las semifinales. Mira {a} y {b}.",
+    "otherSemi": "La otra semifinal",
+    "semiWinnersHint": "Los ganadores juegan la final.",
+    "semifinalists": "Los cuatro primeros juegan las semifinales",
     "title": "Subasta",
     "starting": "La subasta está a punto de empezar",
     "lotProgress": "Lote {current} · faltan {remaining}",
@@ -3500,7 +3476,6 @@
   "playSeason3": {
     "seeRanked": "Ver clasificatorias",
     "auctionFormat": "4 jugadores",
-    "extraRankedTickets": "Tickets extra para clasificatorias",
     "memberPerks": "Rachas y monedas para miembros",
     "startStreak": "Inicia una racha",
     "rankedGames": "Partidas clasificatorias",
@@ -3563,7 +3538,7 @@
     "trending": "Tendencia",
     "play": "Jugar",
     "quizMatch": "Kick Off",
-    "quizMatchDescription": "Quiz de fútbol 1 contra 1 en vivo. Lleva hasta 3 comodines, veta y elige tus categorías contra tu rival y márcale más goles ataque a ataque.",
+    "quizMatchDescription": "Quiz de fútbol 1 contra 1 en vivo. Veta y elige tus categorías contra tu rival y márcale más goles ataque a ataque.",
     "filter": {
       "quick": "Menos de 5 min",
       "dailies": "Diarios de hoy",
@@ -3572,7 +3547,6 @@
       "new": "Nuevos"
     },
     "dialog": {
-      "blurb": "Quiz de fútbol 1v1 en directo. Elige tus categorías, gana el balón, marca en las zonas y termina con penaltis.",
       "findOpponent": "Buscar rival",
       "playFriend": "Jugar con un amigo",
       "howToPlay": "Cómo se juega · Entrenamiento",
@@ -3713,7 +3687,21 @@
         "you": "Tú",
         "fullTable": "Tabla completa"
       }
-    }
+    },
+    "ways": {
+      "title": "Todos los juegos. A tu manera.",
+      "solo": "Solo",
+      "soloLine": "Resuelve el reto y supera tu récord",
+      "online": "Online",
+      "onlineLine": "Juega contra un rival al azar",
+      "friends": "Con amigos",
+      "friendsLine": "Abre una sala y comparte el código"
+    },
+    "weekly": "{n} esta semana",
+    "dailyBadgeNew": "Diario · Nuevo hoy",
+    "dailyBadgeDone": "Diario · Hecho",
+    "boardGames": "Juegos de tablero",
+    "boardGamesHint": "Juega por turnos en el tablero con amigos o con un rival online."
   },
   "footballChess": {
     "badge": "Próximamente",
@@ -4344,7 +4332,6 @@
     "receiptStreak": "Racha de {days} días",
     "receiptStreakEvery": "{days} días seguidos",
     "receiptDebut": "Insignia desbloqueada: Debut",
-    "helplines": "+{count} comodín",
     "outcomeReplay": "Este juego ya se pagó hoy. Tu jornada sigue contando.",
     "outcomeGamesCap": "Ya terminaron las 6 partidas pagadas de hoy. Tu jornada sigue contando.",
     "outcomeDailiesCap": "Ya terminaron los 3 retos diarios pagados de hoy. Tu jornada sigue contando.",
@@ -4355,9 +4342,7 @@
     "goalPlacement": "Te faltan {count} partidas de posicionamiento para tu primer nivel",
     "goalMatchdayToday": "Termina una partida hoy: la jornada {number} paga {coins} monedas",
     "goalCalendar": "Vuelve mañana: la jornada {number} paga {coins} monedas",
-    "goalCalendarHelpline": "Vuelve mañana: la jornada {number} paga {coins} monedas + un comodín",
     "goalStreak": "Longshot: una racha de {days} días paga {coins} monedas",
-    "goalStreakHelpline": "Longshot: una racha de {days} días paga {coins} monedas + un comodín",
     "nextGoal": "Próximo objetivo",
     "continue": "Continuar",
     "close": "Cerrar",
@@ -4814,5 +4799,13 @@
     "busy": "La sala está ocupada. Inténtalo de nuevo.",
     "notHost": "Solo el anfitrión puede elegir a otro anfitrión.",
     "noOne": "Invita primero a un amigo: no hay nadie a quien pasarle la sala."
+  },
+  "playProfile": {
+    "label": "Tu perfil",
+    "openProfile": "Abrir el perfil de {name}",
+    "level": "Nivel",
+    "xpLeft": "{n} XP para el siguiente",
+    "customise": "Personalizar",
+    "store": "Tienda"
   }
 }

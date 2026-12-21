@@ -13,10 +13,10 @@ import { useSearchParams } from "next/navigation";
 
 import { BallCanvas, type BallLook } from "@/features/balls/BallCanvas";
 import { BallStance } from "@/features/balls/BallStance";
-import { BALL_ITEMS, RARITY_PRICE } from "@/features/play-redesign/helplines/locker";
-import { H, PURPLE, StoreCard } from "@/features/play-redesign/helplines/StoreHelplineOptions";
+import { BALL_ITEMS, RARITY_PRICE } from "@/features/play-redesign/cosmetics/locker";
+import { H, PURPLE, StoreCard } from "@/features/play-redesign/cosmetics/CosmeticControls";
 import { PurchaseConfirmModal } from "@/features/store/components/PurchaseConfirmModal";
-import { QuizMatchShopSheet } from "@/features/play-redesign/helplines/GameShops";
+import { QuizMatchShopSheet } from "@/features/play-redesign/cosmetics/GameShops";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { BALL_STYLES, ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 

@@ -14,6 +14,7 @@ function isAccountQuery([group, kind, detail]: readonly unknown[]) {
   if (group === "store") return kind === "wallet" || kind === "inventory";
   if (group === "auction") return kind === "packs" && detail === "mine";
   if (group === "zone-match") return kind === "locker";
+  if (group === "sky-shot") return kind === "streak";
   return typeof group === "string" && accountGroups.has(group);
 }
 

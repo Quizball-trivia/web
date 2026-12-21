@@ -1,5 +1,6 @@
 "use client";
 
+import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -1020,15 +1021,22 @@ export function MatchDayView({ locale, match, me, rival, slots, seed, secondTeam
     <div className="flex flex-1 flex-col">
       <TopBar brand={c.brand} exitLabel={c.exit} onExit={onExit} wrap />
       <p className="mt-5 text-center text-xs font-bold uppercase tracking-[0.12em] text-white/55" style={poppins}>{c.matchDay}</p>
-      <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-        <SeatHead seat={me} c={c} />
-        <div className="text-center">
-          <motion.p initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="scoreline text-5xl font-black tabular-nums" style={poppins}>{score[0]}–{score[1]}</motion.p>
-          <p className="text-[10px] font-bold uppercase tracking-wide text-white/60" style={poppins}>{c.onTotal}</p>
-          {!over && <p className={cn("mt-1 inline-block rounded px-1.5 text-[10px] font-black tabular-nums", legOver ? "bg-white/15 text-white" : "bg-brand-green-light text-surface-page")} style={poppins}>{legOver ? c.ft : `${minute}'`}</p>}
+      {over ? (
+        <ResultSeats seats={[me, rival]} me={0} rival={1} youLabel={c.you}
+          outcome={won ? "win" : "loss"} scores={[score[0], score[1]]} heading={won ? c.youWin : c.youLose}>
+          <p className="text-xs font-bold uppercase text-white/60">{c.onTotal}</p>
+        </ResultSeats>
+      ) : (
+        <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+          <SeatHead seat={me} c={c} />
+          <div className="text-center">
+            <motion.p initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="scoreline text-5xl font-black tabular-nums" style={poppins}>{score[0]}–{score[1]}</motion.p>
+            <p className="text-[10px] font-bold uppercase tracking-wide text-white/60" style={poppins}>{c.onTotal}</p>
+            {!over && <p className={cn("mt-1 inline-block rounded px-1.5 text-[10px] font-black tabular-nums", legOver ? "bg-white/15 text-white" : "bg-brand-green-light text-surface-page")} style={poppins}>{legOver ? c.ft : `${minute}'`}</p>}
+          </div>
+          <SeatHead seat={rival} c={c} />
         </div>
-        <SeatHead seat={rival} c={c} />
-      </div>
+      )}
       <div className="mt-3 grid grid-cols-2 gap-2">{legRow(0, first)}{legRow(1, second)}</div>
       {seed && !over && (
         <div className="mt-2 grid min-h-8 grid-cols-2 gap-3 text-xs font-semibold leading-4">
@@ -1044,7 +1052,6 @@ export function MatchDayView({ locale, match, me, rival, slots, seed, secondTeam
       ) : (
         <>
           {match.penalties && <p className="mt-1 text-center text-sm font-bold text-white/80">{c.penalties(match.penalties[0], match.penalties[1])}<span className="block text-xs font-medium text-white/65">{c.penaltiesNote}</span></p>}
-          <motion.p initial={reveal ? { scale: 0.7, opacity: 0 } : false} animate={{ scale: 1, opacity: 1 }} className={cn("mt-3 text-center text-2xl font-black uppercase", won ? "text-brand-green-light" : "text-brand-red-light")} style={poppins}>{won ? c.youWin : c.youLose}</motion.p>
           {resultNote && <p className="mt-1 text-center text-sm font-semibold text-white/80">{resultNote}</p>}
           <ul className="mt-5 space-y-2">
             {match.battles.map((b) => (

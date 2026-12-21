@@ -104,8 +104,6 @@ await build({
     'process.env.NEXT_PUBLIC_SEASON_3': '"1"',
     'process.env.NEXT_PUBLIC_GUEST_LOBBIES': '"1"',
     'process.env.NEXT_PUBLIC_DUEL_GAMES': 'window.quizball.enabledDuels',
-    'process.env.NEXT_PUBLIC_TIC_TAC_TOE_ENABLED': '"true"',
-    'process.env.NEXT_PUBLIC_AUCTION_CARD_ENABLED': '"true"',
     'process.env.NEXT_PUBLIC_NATIVE_APP': '"1"',
     'process.env.NODE_ENV': '"production"',
     'process.env': '{}',

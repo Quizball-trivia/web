@@ -58,9 +58,10 @@ function show(count: number, selfSeatId: string, elapsedMs: number, tactics: Rec
 }
 
 describe('the league in rounds', () => {
-  it('reads a ranked table of four as two rounds of three matchdays, a big friendly table as one', () => {
+  it('reads a table of up to six as two rounds, a big friendly table as one', () => {
     expect(leagueRounds(sampleTable(4).tournament)).toEqual({ rounds: 2, perRound: 3 });
-    const big = sampleTable(6).tournament;
+    expect(leagueRounds(sampleTable(6).tournament)).toEqual({ rounds: 2, perRound: 5 });
+    const big = sampleTable(8).tournament;
     expect(leagueRounds(big)).toEqual({ rounds: 1, perRound: leagueMatchdays(big) });
     expect([1, 3, 4, 6].map((matchday) => roundOfMatchday(matchday, 3))).toEqual([1, 1, 2, 2]);
   });

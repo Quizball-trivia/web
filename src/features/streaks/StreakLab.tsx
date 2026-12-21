@@ -29,7 +29,7 @@ function fixture(kind: StreakMomentKind, freezes: number | null): StreakMomentDa
     case "extended":
       return { kind, days: 12, rule: "sky_shot", week: week(["win", "win", "freeze", "win", "win", "future", "future"]), revealDay: day(4), freezes: 2, freezesMax: 3 };
     case "milestone":
-      return { kind, days: 7, rule: "sky_shot", week: week(["win", "win", "win", "win", "win", "win", "win"]), revealDay: day(6), freezes: 3, freezesMax: 3, reward: { coins: 300, helplines: 1, freeze: true } };
+      return { kind, days: 7, rule: "sky_shot", week: week(["win", "win", "win", "win", "win", "win", "win"]), revealDay: day(6), freezes: 3, freezesMax: 3, reward: { coins: 300, freeze: true } };
     case "saved":
       return { kind, days: 9, rule: "sky_shot", week: week(["win", "win", "freeze", "today", "future", "future", "future"]), revealDay: day(2), freezes: freezes ?? 1, freezesMax: 3, freezeCoins: 500, savedCount: 1 };
     case "warning":
@@ -97,7 +97,7 @@ export function StreakLab() {
         <div className="mx-auto flex max-w-4xl justify-end gap-1 px-4 pt-6">
           {(["desktop", "mobile"] as const).map(variant => (
             <div key={variant} className={variant === "desktop" ? "hidden xl:flex" : "flex gap-1 xl:hidden"}>
-              <AppShellCurrencyPills variant={variant} coins={1200} tickets={3} showTickets />
+              <AppShellCurrencyPills variant={variant} coins={1200} />
             </div>
           ))}
         </div>

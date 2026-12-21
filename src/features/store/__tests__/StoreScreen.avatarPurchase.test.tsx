@@ -72,10 +72,22 @@ beforeEach(() => {
   mocks.wallet = { coins: 9_000, coinDebt: 0 };
 });
 
-it("ignores retired ticket packs even if the catalogue is stale", () => {
+it("ignores retired ticket packs even if the catalogue is stale, and offers no Premium", () => {
   const { container } = renderStore();
   expect(container.querySelector('[data-dressing-nav="tickets"]')).toBeNull();
+  expect(screen.queryByText(/ticket|premium/i)).toBeNull();
   expect(mocks.purchaseStoreWithCoins).not.toHaveBeenCalled();
+});
+
+// Owner 12-21: Cup Draw, Shmanini packs and the Season Pass stay out of the Store until finished (their own switches).
+it("lists no Cup Draw, no Shmanini packs and no Season Pass while their switches are off", () => {
+  const { container } = renderStore();
+  expect(container.querySelector('[data-dressing-nav="crates"]')).toBeNull();
+  expect(container.querySelector('[data-dressing-nav="stickers"]')).toBeNull();
+  expect(container.querySelector("[data-store-stickers]")).toBeNull();
+  expect(container.querySelector("[data-season-road-entry]")).toBeNull();
+  expect(screen.queryByText(/crates\.|stickers\./)).toBeNull();
+  expect(container.querySelector('[data-dressing-nav="coins"]')).not.toBeNull();
 });
 
 it("starts store groups collapsed and toggles Kit Bag", () => {

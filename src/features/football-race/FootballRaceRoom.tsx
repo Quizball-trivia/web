@@ -1,5 +1,6 @@
 "use client";
 
+import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { useEffect, useMemo, useState } from "react";
 import { seatAvatar } from "@/features/duel/DuelAvatar";
 import { useSecondsLeft } from "@/features/duel/useDuel";
@@ -106,9 +107,14 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: FootballRac
     return (
       <Frame lang={locale}>
         <div className="flex flex-1 flex-col px-4 pb-6 pt-4">
-          <div className={`mt-4 rounded-3xl px-5 pb-5 pt-4 text-center ${won ? "bg-brand-green text-black" : "bg-brand-blue"}`}>
+          <div className="mt-4 text-center">
             <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{brand.brandA} {brand.brandB}</p>
-            <p className="mt-2 text-3xl font-black" style={poppins}>{firsts.length > 1 ? shared.draw : won ? shared.won : shared.lost}</p>
+            <ResultSeats seats={people} me={race.mySeat} rival={1 - race.mySeat} youLabel={shared.you}
+              heading={firsts.length > 1 ? shared.draw : won ? shared.won : shared.lost}
+              outcome={firsts.length > 1 ? "draw" : won ? "win" : "loss"}
+              scores={[table.find(r => r.seat === race.mySeat)?.position, table.find(r => r.seat !== race.mySeat)?.position]}>
+              <p className="text-xs font-bold">{brand.spaces}</p>
+            </ResultSeats>
             {forfeitLine(rank, locale) && <p className="mt-2 text-sm opacity-80">{forfeitLine(rank, locale)}</p>}
           </div>
           <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/horserace" />

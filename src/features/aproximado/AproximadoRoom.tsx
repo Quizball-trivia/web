@@ -1,5 +1,6 @@
 "use client";
 
+import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { createPortal } from "react-dom";
 import "./compact-guess.css";
 import { footballText } from '@/components/game/FootballText';
@@ -132,7 +133,7 @@ export function GuessInput({ question, copy, locale, busy, onSubmit, autoFocus =
       </label>
       <div className="flex flex-col gap-2 min-[400px]:flex-row">
         <div className={cn("flex h-16 min-w-0 flex-1 items-center rounded-2xl border-[3px] bg-brand-blue transition-colors", invalid ? "border-brand-red-soft" : "border-brand-blue focus-within:border-white/60")}>
-          <input id="aproximado-guess" ref={ref} value={retry !== null ? formatValue(retry, "", question.precision, locale).trim() : text} onChange={(e) => { setText(e.target.value); setInvalid(false); }} inputMode="decimal" enterKeyHint="go"
+          <input id="aproximado-guess" ref={ref} value={retry !== null ? formatValue(retry, "", question.precision, locale, question.unit !== "").trim() : text} onChange={(e) => { setText(e.target.value); setInvalid(false); }} inputMode="decimal" enterKeyHint="go"
             autoComplete="off" placeholder="?" disabled={busy} readOnly={retry !== null} aria-invalid={invalid} aria-describedby="aproximado-question aproximado-unit aproximado-hint"
             className="h-full w-full bg-transparent px-4 text-center text-3xl font-black tabular-nums text-white placeholder:text-white/35 focus:outline-none disabled:opacity-60" style={poppins} />
         </div>
@@ -392,29 +393,37 @@ export function AproximadoPodium({ view, locale, onRoom, onExit, extra = null, r
   const rounds = Math.max(1, view.results.length);
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <div className="text-center">
-        <p className="text-xs font-black uppercase tracking-[0.25em] text-white/60" style={poppins}>{copy.finalTitle}</p>
-        <p className="mt-1 text-3xl font-black text-brand-yellow" style={poppins}>{headline}</p>
-      </div>
-      <div className="flex items-end justify-center gap-3">
-        {order.map((g, i) => (
-          <motion.div key={g.place} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 * i }} className="flex min-w-0 max-w-[8rem] flex-1 flex-col items-center gap-1.5">
-            <span className="flex -space-x-3">
-              {g.seats.slice(0, 3).map((s) => <DuelAvatar key={s.seat} size={g.step === 0 ? "md" : "sm"} flair={seatOf(s.seat).flair} customization={seatOf(s.seat).avatar} />)}
-              {g.seats.length > 3 && <span className="ml-1 self-center text-xs font-black text-white/80">+{g.seats.length - 3}</span>}
-            </span>
-            <span className="w-full text-center text-xs font-black break-words [overflow-wrap:anywhere] leading-tight" style={poppins}>
-              {g.seats.map((s, k) => (
-                <span key={s.seat} className={cn(s.seat === view.mySeat && "text-brand-green-light")}>{k > 0 && " · "}{s.seat === view.mySeat ? copy.you : seatOf(s.seat).name}</span>
-              ))}
-            </span>
-            <div className={cn("flex w-full flex-col items-center justify-start rounded-t-2xl pt-2", height[g.step], tone[g.step])}>
-              <span className="text-2xl font-black leading-none" style={poppins}>{g.place}</span>
-              <span className="text-[11px] font-black tabular-nums">{g.seats[0].points} {copy.colPoints}</span>
-            </div>
-          </motion.div>
-        ))}
-      </div>
+      {view.seats.length === 2 ? (
+        <ResultSeats seats={[seatOf(0), seatOf(1)]} me={view.mySeat} rival={1 - view.mySeat} youLabel={copy.you}
+          heading={headline} outcome={firsts.length > 1 ? "draw" : mine?.place === 1 ? "win" : "loss"}
+          scores={[mine?.points, table.find((row) => row.seat !== view.mySeat)?.points]} />
+      ) : (
+        <>
+          <div className="text-center">
+            <p className="text-xs font-black uppercase tracking-[0.25em] text-white/60" style={poppins}>{copy.finalTitle}</p>
+            <p className="mt-1 text-3xl font-black text-brand-yellow" style={poppins}>{headline}</p>
+          </div>
+          <div className="flex items-end justify-center gap-3">
+            {order.map((g, i) => (
+              <motion.div key={g.place} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 * i }} className="flex min-w-0 max-w-[8rem] flex-1 flex-col items-center gap-1.5">
+                <span className="flex -space-x-3">
+                  {g.seats.slice(0, 3).map((s) => <DuelAvatar key={s.seat} size={g.step === 0 ? "md" : "sm"} flair={seatOf(s.seat).flair} customization={seatOf(s.seat).avatar} />)}
+                  {g.seats.length > 3 && <span className="ml-1 self-center text-xs font-black text-white/80">+{g.seats.length - 3}</span>}
+                </span>
+                <span className="w-full text-center text-xs font-black break-words [overflow-wrap:anywhere] leading-tight" style={poppins}>
+                  {g.seats.map((s, k) => (
+                    <span key={s.seat} className={cn(s.seat === view.mySeat && "text-brand-green-light")}>{k > 0 && " · "}{s.seat === view.mySeat ? copy.you : seatOf(s.seat).name}</span>
+                  ))}
+                </span>
+                <div className={cn("flex w-full flex-col items-center justify-start rounded-t-2xl pt-2", height[g.step], tone[g.step])}>
+                  <span className="text-2xl font-black leading-none" style={poppins}>{g.place}</span>
+                  <span className="text-[11px] font-black tabular-nums">{g.seats[0].points} {copy.colPoints}</span>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </>
+      )}
       <table className="w-full text-sm">
         <thead><tr className="text-[10px] uppercase tracking-wide text-white/50"><th className="w-7 py-1 text-left">#</th><th className="text-left"><span className="sr-only">{copy.colPlayer}</span></th><th className="w-12 pl-2 text-right">{copy.colPoints}</th><th className="w-16 pl-2 text-right leading-tight">{copy.colWins}</th><th className="w-16 pl-2 text-right leading-tight">{copy.colError}</th></tr></thead>
         <tbody>

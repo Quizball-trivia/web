@@ -1,0 +1,149 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+import type { StoreProductDTO } from "@/lib/queries/store.queries";
+
+// The bundles on top of the Store (owner 12-21, where the Season Pass ticket was): the Starter Kit and Season Set from
+// the same shop as the Coins section, one sheet, sold once. Invented catalogue rows only.
+const mocks = vi.hoisted(() => ({ claimed: false, search: "", params: "", purchase: null as unknown, replace: vi.fn(), toastSuccess: vi.fn() }));
+
+const product = (slug: string, type: string, priceCents: number, metadata: unknown): StoreProductDTO => ({
+  id: `${slug}-id`, slug, type: type as StoreProductDTO["type"], name: { en: slug }, description: {}, priceCents,
+  currency: type === "chest" || type === "coin_pack" ? "usd" : "coins", metadata, displayAmount: 0,
+});
+const CATALOGUE = [
+  product("s3_coins_8500", "coin_pack", 499, { season: 3, coins: 8500 }),
+  product("zm_ball_moonrock", "cosmetic", 3000, { game: "zone_match", slot: "ball", itemId: "moonrock", rarity: "rare" }),
+  product("zm_ball_comet", "cosmetic", 3000, { game: "zone_match", slot: "ball", itemId: "comet", rarity: "rare" }),
+  product("zm_cel_orbit", "cosmetic", 5000, { game: "zone_match", slot: "celebration", itemId: "orbit", rarity: "epic" }),
+  product("s3_starter_kit", "chest", 199, { season: 3, chestId: "starter_kit", coins: 5000, limit: "account", contents: [], choice: { options: ["zm_ball_moonrock", "zm_ball_comet"] } }),
+  product("s3_season_set", "chest", 799, { season: 3, chestId: "season_set", coins: 3000, limit: "season", contents: [{ slug: "zm_cel_orbit", quantity: 1 }] }),
+];
+const quote = (productSlug: string, priceCents: number, coins: number) => ({ productSlug, priceCents, coins, totalCoins: coins, converted: [], kind: "chest", choice: null });
+const offers = () => ({
+  tier: "standard",
+  offers: [
+    { slug: "s3_coins_8500", quote: quote("s3_coins_8500", 499, 8500), quoteHash: "p", choices: null },
+    {
+      slug: "s3_starter_kit", quote: quote("s3_starter_kit", 199, 5000), quoteHash: "k", limit: "account", claimed: mocks.claimed, storeValue: 8000,
+      choices: ["zm_ball_moonrock", "zm_ball_comet"].map((slug) => ({ slug, quote: quote("s3_starter_kit", 199, 5000), quoteHash: `k-${slug}` })),
+    },
+    { slug: "s3_season_set", quote: quote("s3_season_set", 799, 3000), quoteHash: "s", limit: "season", claimed: false, storeValue: 11000, choices: null },
+  ],
+});
+
+vi.mock("@/contexts/LocaleContext", () => ({
+  useLocale: () => ({ locale: "en", t: (key: string, values?: Record<string, unknown>) => (values ? `${key} ${JSON.stringify(values)}` : key) }),
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace }), usePathname: () => "/store", useSearchParams: () => new URLSearchParams(mocks.params) }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: mocks.toastSuccess, error: vi.fn(), message: vi.fn() }) }));
+vi.mock("next/image", () => ({
+  // eslint-disable-next-line @next/next/no-img-element -- test stub for next/image
+  default: ({ src, alt }: { src: unknown; alt?: string }) => <img src={typeof src === "string" ? src : ""} alt={alt ?? ""} />,
+}));
+vi.mock("motion/react", () => ({
+  AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  motion: new Proxy({}, {
+    get: () => (props: Record<string, unknown> & { children?: React.ReactNode }) => {
+      const { children, initial, animate, exit, transition, ...rest } = props;
+      void initial; void animate; void exit; void transition;
+      return <div {...rest}>{children}</div>;
+    },
+  }),
+}));
+vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({}), useStoreProducts: () => ({ data: { items: CATALOGUE }, isLoading: false }) }));
+vi.mock("@/stores/auth.store", () => {
+  const state = { status: "authenticated", user: { id: "u1" } };
+  return { useAuthStore: Object.assign((selector?: (s: typeof state) => unknown) => (selector ? selector(state) : state), { getState: () => state }) };
+});
+vi.mock("@/features/store/search/StoreSearchProvider", () => ({ useStoreSearchQuery: () => ({ applied: mocks.search }) }));
+vi.mock("@/features/season-road/SeasonRoadBanners", () => ({ PassStrip: () => <div data-pass-strip /> }));
+vi.mock("../coins/realMoney", async (orig) => ({
+  ...(await orig<typeof import("../coins/realMoney")>()),
+  useRealMoneyOffers: () => ({ data: offers(), isSuccess: true, isError: false, refetch: vi.fn() }),
+  fetchRealMoneyPurchase: async () => mocks.purchase,
+}));
+
+const { CoinsSection, RealMoneyShop } = await import("../coins/CoinsSection");
+const { StoreBundles } = await import("../coins/StoreBundles");
+
+const renderStore = () => render(
+  <QueryClientProvider client={new QueryClient()}>
+    <RealMoneyShop><StoreBundles /><CoinsSection bundles={false} /></RealMoneyShop>
+  </QueryClientProvider>,
+);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.claimed = false;
+  mocks.search = "";
+  mocks.params = "";
+  mocks.purchase = null;
+});
+
+it("shows both bundles on top with their price, and the Coins section keeps only the coin packs", () => {
+  const { container } = renderStore();
+  const strip = container.querySelector("[data-store-bundles]")!;
+  const rows = [...strip.querySelectorAll("[data-store-bundle]")];
+  expect(rows.map((row) => row.getAttribute("data-store-bundle"))).toEqual(["s3_starter_kit", "s3_season_set"]);
+  expect(rows[0]).toHaveTextContent("store.rm.starterKit");
+  expect(rows[0]).toHaveTextContent("store.rm.onceTag");
+  expect(rows[0]).toHaveTextContent("5,000");
+  expect(rows[0]).toHaveTextContent("$1.99");
+  expect(rows[1]).toHaveTextContent("store.rm.seasonSet");
+  expect(rows[1]).toHaveTextContent("$7.99");
+  const coins = container.querySelector("[data-store-coins]")!;
+  expect(coins.querySelector('[data-rm-pack="s3_coins_8500"]')).not.toBeNull();
+  expect(coins.querySelector("[data-rm-chest]")).toBeNull();
+  // The Season Pass strip stays out while the Road's switch is off (the default).
+  expect(container.querySelector("[data-pass-strip]")).toBeNull();
+});
+
+it("a bundle opens the shop's one sheet, with the pick and the price", () => {
+  const { container } = renderStore();
+  fireEvent.click(container.querySelector('[data-store-bundle="s3_starter_kit"]')!);
+  const sheet = () => document.querySelectorAll<HTMLElement>("[data-rm-confirm]");
+  expect(sheet()).toHaveLength(1);
+  expect(sheet()[0]!.querySelectorAll("[data-rm-pick-option]")).toHaveLength(2);
+  expect(within(sheet()[0]!).getByRole("button", { name: /store\.rm\.continue · \$1\.99/ })).toBeDisabled();
+  fireEvent.click(sheet()[0]!.querySelector('[data-rm-pick-option="zm_ball_comet"]')!);
+  expect(sheet()).toHaveLength(1);
+  expect(within(sheet()[0]!).getByRole("button", { name: /store\.rm\.continue · \$1\.99/ })).toBeEnabled();
+});
+
+it("a bundle already claimed is shown as claimed and opens nothing", () => {
+  mocks.claimed = true;
+  const { container } = renderStore();
+  const kit = container.querySelector('[data-store-bundle="s3_starter_kit"]')!;
+  expect(kit).toBeDisabled();
+  expect(kit).toHaveTextContent("store.rm.claimed");
+  fireEvent.click(kit);
+  expect(document.querySelector("[data-rm-confirm]")).toBeNull();
+  expect(container.querySelector('[data-store-bundle="s3_season_set"]')).toBeEnabled();
+});
+
+it("steps aside while searching", () => {
+  mocks.search = "ball";
+  const { container } = renderStore();
+  expect(container.querySelector("[data-store-bundles]")).toBeNull();
+});
+
+it("outside a shop it shows nothing, and the Coins section alone still sells the bundles", () => {
+  const { container } = render(<QueryClientProvider client={new QueryClient()}><StoreBundles /><CoinsSection /></QueryClientProvider>);
+  expect(container.querySelector("[data-store-bundles]")).toBeNull();
+  expect(screen.getAllByText("store.rm.starterKit").length).toBeGreaterThan(0);
+  expect(container.querySelectorAll("[data-rm-chest]")).toHaveLength(2);
+});
+
+// A Season Pass checkout opened before the Road was switched off can still come back paid: with no Road page to open
+// it on, the Store says it is done and drops the return instead of confirming forever.
+it("a paid Season Pass return with the Road off is acknowledged and cleared", async () => {
+  mocks.params = "purchase=success&session=cs_test_pass";
+  mocks.purchase = { status: "completed", productType: "chest", productSlug: "s3_season_pass", quote: { kind: "season_pass" }, result: { totalCoins: 0, coins: 0, converted: [], items: [] } };
+  renderStore();
+  await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledWith("store.purchaseCompleted"));
+  expect(mocks.replace).toHaveBeenCalledWith("/store", { scroll: false });
+  expect(mocks.replace).not.toHaveBeenCalledWith(expect.stringContaining("/store/road"));
+  expect(document.querySelector("[data-real-money-reveal]")).toBeNull();
+});

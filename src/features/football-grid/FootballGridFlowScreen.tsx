@@ -1,5 +1,6 @@
 'use client';
 
+import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { fitTitle } from '@/lib/fitTitle';
 import { FriendlyStage } from '@/features/stage/FriendlyStage';
 import { answerInputProps, composingAnswer, isAndroidSend } from '@/lib/answerKeyboard';
@@ -8,11 +9,10 @@ import { StageLabel } from '@/features/stage/StageLabel';
 import { GuestResultsCta } from '@/features/friend/components/GuestResultsCta';
 import { GUEST_LOBBIES_ENABLED, SEASON_3_ENABLED } from '@/lib/config';
 import { useEnsureGuestPrincipal, useRealtimePrincipal } from '@/lib/realtime/realtime-principal';
-import { FormEvent, Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { FormEvent, Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, Check, LoaderCircle, UserRoundSearch } from 'lucide-react';
-import { RankedTicketOffer } from '@/features/store/tickets/RankedTicketOffer';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
 import { QuitMatchModal } from '@/components/match/QuitMatchModal';
@@ -22,7 +22,7 @@ import { FootballGridPortrait } from './components/FootballGridPortrait';
 import { GridSeriesReview } from './GridSeriesReview';
 import { GRID_REVIEW_COPY } from './gridReview.copy';
 import { GridWinLine } from './components/GridWinLine';
-import { GridChallengeOverlay, GridChallengeResult, ProveItButton } from './components/GridChallenge';
+import { CHALLENGE_REVEAL_MS, GridChallengeOverlay, GridChallengeResult, ProveItButton } from './components/GridChallenge';
 import { SearchStage } from '@/features/search-stage/SearchStage';
 import { tttScene } from '@/features/search-stage/scenes/ttt';
 import { GRID_WIN_LINE_HOLD_MS, gridWinLine } from './winLine';
@@ -44,11 +44,13 @@ import type {
   FootballGridState,
   OpponentInfo,
   FootballGridCommandResultPayload,
-  FootballGridOption,
   FootballGridSeriesInfo,
 } from '@/lib/realtime/socket.types';
 import type { FootballGridLastGameResult } from '@/stores/footballGrid.store';
-import { useFootballGridStore } from '@/stores/footballGrid.store';
+import { liveCheckingFor, useFootballGridStore } from '@/stores/footballGrid.store';
+import { CheckStatus } from './CheckStatus';
+import { AnswerCheck } from '@/features/sky-shot/AnswerCheck';
+import { liveCheckCopy } from './liveCheck.copy';
 import { useFootballGridAnalytics } from './hooks/useFootballGridAnalytics';
 import { useFootballGridAudio } from './hooks/useFootballGridAudio';
 import { useFootballGridBoardPreload } from './hooks/useFootballGridBoardPreload';
@@ -173,10 +175,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: 'Go to sign in',
     unavailable: 'Football Tic Tac Toe is temporarily unavailable',
     unavailableBody: 'We could not start matchmaking right now. Your account and progress are safe.',
-    pickOne: 'Pick the footballer who fits both',
-    typeInstead: 'I know one — type it instead',
-    showOptions: 'Show four options',
-    loadingOptions: 'Finding four footballers…',
     rulesTitle: 'How answers count',
     famClub: 'Club',
     famCountry: 'Country',
@@ -277,10 +275,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: 'შესვლა',
     unavailable: 'იქს ნული დროებით მიუწვდომელია',
     unavailableBody: 'მატჩის ძიება ახლა ვერ დავიწყეთ. შენი ანგარიში და პროგრესი უსაფრთხოდაა.',
-    pickOne: 'აირჩიე ფეხბურთელი, რომელიც ორივე პირობას აკმაყოფილებს',
-    typeInstead: 'ერთი ვიცი — თავად დავწერ',
-    showOptions: 'ოთხი ვარიანტის ჩვენება',
-    loadingOptions: 'ოთხ ფეხბურთელს ვარჩევთ…',
     rulesTitle: 'როგორ ითვლება პასუხები',
     famClub: 'კლუბი',
     famCountry: 'ქვეყანა',
@@ -341,10 +335,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: 'Ir a iniciar sesión',
     unavailable: 'Tic Tac Toe futbolero no está disponible temporalmente',
     unavailableBody: 'No hemos podido iniciar la búsqueda de oponentes. Tu cuenta y tu progreso están seguros.',
-    pickOne: 'Elige al futbolista que cumple las dos pistas',
-    typeInstead: 'Me sé uno: prefiero escribirlo',
-    showOptions: 'Ver cuatro opciones',
-    loadingOptions: 'Buscando cuatro futbolistas…',
     rulesTitle: 'Cómo cuentan las respuestas',
     famClub: 'Club',
     famCountry: 'País',
@@ -485,10 +475,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: 'Girişe git',
     unavailable: 'Futbol XOX geçici olarak kullanılamıyor',
     unavailableBody: 'Şu anda eşleştirmeyi başlatamadık. Hesabın ve ilerlemen güvende.',
-    pickOne: 'İki ipucuna da uyan futbolcuyu seç',
-    typeInstead: 'Birini biliyorum, kendim yazacağım',
-    showOptions: 'Dört seçeneği göster',
-    loadingOptions: 'Dört futbolcu bulunuyor…',
     rulesTitle: 'Cevaplar nasıl sayılır',
     famClub: 'Kulüp',
     famCountry: 'Ülke',
@@ -589,10 +575,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: 'Перейти ко входу',
     unavailable: 'Футбольные крестики-нолики временно недоступны',
     unavailableBody: 'Сейчас не удалось найти соперника. Твой аккаунт и прогресс в безопасности.',
-    pickOne: 'Выбери футболиста, который подходит под обе подсказки',
-    typeInstead: 'Я знаю ответ — введу его сам',
-    showOptions: 'Показать четыре варианта',
-    loadingOptions: 'Ищем четырёх футболистов…',
     rulesTitle: 'Как засчитываются ответы',
     famClub: 'Клуб',
     famCountry: 'Страна',
@@ -693,10 +675,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: 'Ir para o login',
     unavailable: 'Jogo da Velha do Futebol está temporariamente indisponível',
     unavailableBody: 'Não foi possível iniciar a busca por adversários agora. Sua conta e seu progresso estão seguros.',
-    pickOne: 'Escolha o jogador que se encaixa nas duas dicas',
-    typeInstead: 'Já sei um — prefiro digitar',
-    showOptions: 'Ver quatro opções',
-    loadingOptions: 'Procurando quatro jogadores…',
     rulesTitle: 'Como as respostas são contabilizadas',
     famClub: 'Clube',
     famCountry: 'País',
@@ -797,10 +775,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: 'Zur Anmeldung',
     unavailable: 'Fußball Tic Tac Toe ist vorübergehend nicht verfügbar',
     unavailableBody: 'Die Gegnersuche konnte gerade nicht starten. Dein Konto und dein Fortschritt sind sicher.',
-    pickOne: 'Wähle den Fußballer, der zu beiden Hinweisen passt',
-    typeInstead: 'Ich kenne einen — lieber selbst eingeben',
-    showOptions: 'Vier Optionen anzeigen',
-    loadingOptions: 'Suche vier Fußballer…',
     rulesTitle: 'So zählen Antworten',
     famClub: 'Verein',
     famCountry: 'Land',
@@ -901,10 +875,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: "Masuk",
     unavailable: "Tic-Tac-Toe Sepak Bola sedang tidak tersedia",
     unavailableBody: "Kami belum bisa memulai pencarian lawan saat ini. Akun dan progresmu aman.",
-    pickOne: "Pilih pemain yang memenuhi kedua kriteria",
-    typeInstead: "Aku tahu jawabannya — ketik saja",
-    showOptions: "Tampilkan empat pilihan",
-    loadingOptions: "Mencari empat pemain…",
     rulesTitle: "Cara jawaban dihitung",
     famClub: "Klub",
     famCountry: "Negara",
@@ -1005,10 +975,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: "الانتقال إلى تسجيل الدخول",
     unavailable: "إكس أو كرة القدم غير متاح مؤقتًا",
     unavailableBody: "تعذّر بدء البحث عن خصم الآن. حسابك وتقدمك محفوظان.",
-    pickOne: "اختر لاعب كرة القدم الذي تنطبق عليه الصفتان",
-    typeInstead: "أعرف لاعبًا — اكتب اسمه بدلًا من ذلك",
-    showOptions: "عرض أربعة خيارات",
-    loadingOptions: "جارٍ البحث عن أربعة لاعبين…",
     rulesTitle: "كيف تُحتسب الإجابات",
     famClub: "نادٍ",
     famCountry: "البلد",
@@ -1109,10 +1075,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: "Vai all'accesso",
     unavailable: "Il Tris di calcio è temporaneamente non disponibile",
     unavailableBody: "Al momento non è stato possibile avviare la ricerca di un avversario. Il tuo account e i tuoi progressi sono al sicuro.",
-    pickOne: "Scegli il calciatore che corrisponde a entrambi gli indizi",
-    typeInstead: "Ne conosco uno — scrivilo invece",
-    showOptions: "Mostra quattro opzioni",
-    loadingOptions: "Ricerca di quattro calciatori…",
     rulesTitle: "Come vengono valutate le risposte",
     famClub: "Squadra",
     famCountry: "Paese",
@@ -1213,10 +1175,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: 'Se connecter',
     unavailable: 'Morpion foot est temporairement indisponible',
     unavailableBody: 'Impossible de lancer la recherche d’adversaires. Ton compte et ta progression sont en sécurité.',
-    pickOne: 'Choisis le joueur qui correspond aux deux indices',
-    typeInstead: 'J’en connais un — saisis-le directement',
-    showOptions: 'Afficher quatre choix',
-    loadingOptions: 'Recherche de quatre joueurs…',
     rulesTitle: 'Comment les réponses sont validées',
     famClub: 'Club',
     famCountry: 'Pays',
@@ -1317,10 +1275,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: 'Σύνδεση',
     unavailable: 'Η Ποδοσφαιρική τρίλιζα δεν είναι προσωρινά διαθέσιμη',
     unavailableBody: 'Δεν μπορέσαμε να ξεκινήσουμε την αναζήτηση αντιπάλου τώρα. Ο λογαριασμός και η πρόοδός σου είναι ασφαλή.',
-    pickOne: 'Διάλεξε τον ποδοσφαιριστή που ταιριάζει και στα δύο στοιχεία',
-    typeInstead: 'Ξέρω έναν — προτιμώ να τον γράψω',
-    showOptions: 'Δες τέσσερις επιλογές',
-    loadingOptions: 'Αναζήτηση τεσσάρων ποδοσφαιριστών…',
     rulesTitle: 'Πώς μετράνε οι απαντήσεις',
     famClub: 'Σύλλογος',
     famCountry: 'Χώρα',
@@ -1549,9 +1503,14 @@ export function footballGridSeriesGames(format: FootballGridSeriesInfo['format']
   return format === 'bo3' ? 3 : 1;
 }
 
-function useRemaining(deadlineAt: string | null, serverTimeOffsetMs: number): number {
-  const [remaining, setRemaining] = useState(0);
+function useRemaining(deadlineAt: string | null, serverTimeOffsetMs: number, frozen = false, startedAt?: string): number {
+  const [remaining, setRemaining] = useState(() => {
+    const deadline = deadlineAt ? Date.parse(deadlineAt) : NaN;
+    return Number.isFinite(deadline) ? Math.max(0, deadline - (Date.now() + serverTimeOffsetMs)) : 0;
+  });
   useEffect(() => {
+    // A live answer check stops both clocks: the shown time stays where it was until the next state.
+    if (frozen) return;
     const update = () => {
       const deadline = deadlineAt ? Date.parse(deadlineAt) : Number.NaN;
       setRemaining(Number.isFinite(deadline) ? Math.max(0, deadline - (Date.now() + serverTimeOffsetMs)) : 0);
@@ -1559,7 +1518,12 @@ function useRemaining(deadlineAt: string | null, serverTimeOffsetMs: number): nu
     update();
     const interval = window.setInterval(update, 100);
     return () => window.clearInterval(interval);
-  }, [deadlineAt, serverTimeOffsetMs]);
+  }, [deadlineAt, serverTimeOffsetMs, frozen]);
+  // Both players, including a rejoining tab, freeze at the server's original check time.
+  if (frozen && startedAt && deadlineAt) {
+    const left = Date.parse(deadlineAt) - Date.parse(startedAt);
+    if (Number.isFinite(left)) return Math.max(0, left);
+  }
   return remaining;
 }
 
@@ -1808,38 +1772,13 @@ export function GridResultHero({
         </p>
       )}
 
-      {/* Player · score · opponent — mirrors the ranked results hero. */}
-      <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-5">
-        <div className="flex min-w-0 flex-col items-center gap-2">
-          <AvatarDisplay
-            customization={selfCustomization}
-            size="lg"
-            shape="square"
-            assetResolver={resolveGridAvatarAsset}
-          />
-          <span dir="auto" className="w-full truncate text-center text-sm font-semibold uppercase text-white">{selfName}</span>
-        </div>
-
-        <div className="flex flex-col items-center">
-          <div className="scoreline flex h-[44px] min-w-[110px] items-center justify-center rounded-[20px] bg-brand-blue px-5 text-2xl font-semibold tabular-nums text-white sm:h-[51px] sm:min-w-[133px] sm:px-6 sm:text-[36px]">
-            <AnimatedCounter from={0} to={myScore} delay={0.25} />
-            <span className="mx-1 sm:mx-1.5">:</span>
-            <AnimatedCounter from={0} to={theirScore} delay={0.25} />
-          </div>
-          {scoreLabel && <span className="mt-1.5 text-center text-xs font-bold text-white/70">{scoreLabel}</span>}
-        </div>
-
-        <div className="flex min-w-0 flex-col items-center gap-2">
-          <AvatarDisplay
-            customization={opponentCustomization}
-            size="lg"
-            shape="square"
-            className="-scale-x-100"
-            assetResolver={resolveGridAvatarAsset}
-          />
-          <span dir="auto" className="w-full truncate text-center text-sm font-semibold uppercase text-white">{opponentName}</span>
-        </div>
-      </div>
+      <ResultSeats
+        seats={[{ name: selfName, avatar: selfCustomization }, { name: opponentName, avatar: opponentCustomization }]}
+        me={0} rival={1} youLabel={selfName} outcome={tone}
+        scores={[<AnimatedCounter key="self" from={0} to={myScore} delay={0.25} />, <AnimatedCounter key="other" from={0} to={theirScore} delay={0.25} />]}
+      >
+        {scoreLabel && <p className="mt-1.5 text-center text-xs font-bold text-white/70">{scoreLabel}</p>}
+      </ResultSeats>
       {friendTargetId && (
         <div className="mt-2 flex justify-end">
           <AddOpponentFriendButton opponentId={friendTargetId} opponentUsername={opponentName} />
@@ -1969,51 +1908,6 @@ function ThinkingDots() {
 }
 
 /** Loads the release roster once per page and keeps it for every turn. */
-const OPTION_NAME_SIZES = [13, 12, 11, 10, 9];
-const OPTIONS_RETRY_MS = 3_500;
-const OPTIONS_REQUEST_TRIES = 4;
-
-// A long surname must not wrap in the middle: the text shrinks until every word fits on a line.
-function OptionName({ name }: { name: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-
-  useLayoutEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    let fittedWidth = -1;
-    const fit = () => {
-      if (node.clientWidth === fittedWidth) return;
-      fittedWidth = node.clientWidth;
-      node.style.overflowWrap = 'normal';
-      for (const size of OPTION_NAME_SIZES) {
-        node.style.fontSize = `${size}px`;
-        if (node.scrollWidth <= node.clientWidth) return;
-      }
-      node.style.fontSize = '11px';
-      node.style.overflowWrap = 'anywhere';
-    };
-    fit();
-    let live = true;
-    void document.fonts?.ready.then(() => {
-      if (!live) return;
-      fittedWidth = -1;
-      fit();
-    });
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
-    observer?.observe(node);
-    return () => {
-      live = false;
-      observer?.disconnect();
-    };
-  }, [name]);
-
-  return (
-    <span ref={ref} className="min-w-0 flex-1 font-poppins text-[13px] font-bold leading-tight text-white">
-      {name}
-    </span>
-  );
-}
-
 const LOCALIZED_NAME_LOCALES = new Set<string>(['ka', 'ru', 'el']);
 
 function useGridTypeaheadRoster(enabled = true): GridTypeaheadPreparedPlayer[] {
@@ -2056,10 +1950,8 @@ export function FootballGridTurnPanel({
   onReport,
   onCancel,
   roster: rosterOverride,
-  choice,
-  prefersTyping: givenPrefersTyping,
-  onPrefersTypingChange,
   sheetNotice,
+  checkMessage,
   portalSheet = false,
 }: {
   state: FootballGridState;
@@ -2077,35 +1969,20 @@ export function FootballGridTurnPanel({
   onCancel?: () => void;
   /** Training: a fixed roster for the suggestions instead of the fetched one (guests have no session to fetch with). */
   roster?: GridTypeaheadPreparedPlayer[];
-  /**
-   * Pick-from-four: the footballers offered for the selected cell (undefined while they load, null when the cell
-   * has none to offer, which falls back to typing). Absent in a match that is typed only.
-   */
-  choice?: { options: FootballGridOption[] | null | undefined; onPick: (option: FootballGridOption) => void };
-  /** Same phone: the panel is rebuilt for each player, so the screen keeps each one's "type it instead". */
-  prefersTyping?: boolean;
-  onPrefersTypingChange?: (value: boolean) => void;
   /** Said inside the open sheet, where the player is looking (a name that could be several footballers). */
   sheetNotice?: string | null;
+  checkMessage?: string;
   /** The panel sits in a blurred or scrolling box, which would hold the fixed sheet inside it: draw it on the page. */
   portalSheet?: boolean;
 }) {
   const copy = FOOTBALL_GRID_COPY[locale];
-  // The player may always type instead; the choice is remembered for the rest of the match.
-  const [ownPrefersTyping, setOwnPrefersTyping] = useState(false);
-  const prefersTyping = givenPrefersTyping ?? ownPrefersTyping;
-  const setPrefersTyping = (value: boolean) => {
-    setOwnPrefersTyping(value);
-    onPrefersTypingChange?.(value);
-  };
-  const picking = Boolean(choice) && !prefersTyping && choice?.options !== null;
   const fetchedRoster = useGridTypeaheadRoster(rosterOverride === undefined);
   const roster = rosterOverride ?? fetchedRoster;
   const [highlightIndex, setHighlightIndex] = useState(-1);
   const [suggestionsDismissed, setSuggestionsDismissed] = useState(false);
   const suggestions = useMemo(() => (
-    pending || suggestionsDismissed || picking ? [] : searchGridPlayers(roster, answer, locale, 6)
-  ), [roster, answer, locale, pending, suggestionsDismissed, picking]);
+    pending || suggestionsDismissed ? [] : searchGridPlayers(roster, answer, locale, 6)
+  ), [roster, answer, locale, pending, suggestionsDismissed]);
 
   // Picking a suggestion FILLS the box; the player still presses submit. The
   // list spans the whole roster (it cannot be filtered to the cell's valid
@@ -2161,20 +2038,10 @@ export function FootballGridTurnPanel({
   const cellPicked = selectedCell !== null && Boolean(selectedRow) && Boolean(selectedColumn);
   // The form no longer remounts per cell, so refocus the box on every pick.
   const answerInputRef = useRef<HTMLInputElement | null>(null);
-  const optionsRef = useRef<HTMLDivElement | null>(null);
-  const optionsReady = Boolean(choice?.options);
-  // Keyboard focus follows the sheet: the box when typing, the options when picking.
   useEffect(() => {
     if (!isMyTurn || !cellPicked) return;
-    if (!picking) answerInputRef.current?.focus();
-    else optionsRef.current?.focus();
-  }, [cellPicked, isMyTurn, picking, selectedCell]);
-  // The four arriving moves focus onto the first of them, but only while the player is picking: someone who
-  // chose to type keeps their place.
-  useEffect(() => {
-    if (!isMyTurn || !cellPicked || !picking || !optionsReady) return;
-    optionsRef.current?.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus();
-  }, [cellPicked, isMyTurn, optionsReady, picking, selectedCell]);
+    answerInputRef.current?.focus();
+  }, [cellPicked, isMyTurn, selectedCell]);
   // iOS lays fixed elements against the layout viewport, so the on-screen
   // keyboard would cover the sheet's buttons; track the visual viewport instead.
   const [visualBox, setVisualBox] = useState<{top:number;height:number} | null>(null);
@@ -2227,6 +2094,7 @@ export function FootballGridTurnPanel({
                 feedback === 'wrong' || feedback === 'already_used' ? 'border-brand-red/70' : 'border-white/15',
               )}
             >
+              {checkMessage && <CheckStatus message={checkMessage} />}
               <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
               {/* Both criteria in full: logo on a light chip, label wrapping to two lines. */}
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
@@ -2244,57 +2112,13 @@ export function FootballGridTurnPanel({
                   </Fragment>
                 ))}
               </div>
-              {picking && (
-                <div ref={optionsRef} tabIndex={-1} className="mt-3 outline-none" data-grid-anchor="options">
-                  <p className="text-center font-poppins text-[11px] font-bold uppercase tracking-wide text-white/60">
-                    {choice?.options ? copy.pickOne : copy.loadingOptions}
-                  </p>
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    {(choice?.options ?? Array.from({ length: 4 }, () => null)).map((option, index) => (
-                      <button
-                        key={option?.playerId ?? `loading-${index}`}
-                        type="button"
-                        disabled={!option || pending}
-                        onClick={() => { if (option) choice?.onPick(option); }}
-                        className="flex min-h-[4.25rem] min-w-0 items-center gap-2 rounded-xl border-2 border-white/10 bg-white/[0.04] px-2 py-2 text-left transition-colors hover:border-brand-cyan/60 hover:bg-brand-cyan/[0.08] disabled:opacity-50"
-                      >
-                        {option ? (
-                          <>
-                            <FootballGridPortrait source={option.imageUrl} playerId={option.playerId} className="size-8 shrink-0 min-[360px]:size-9 min-[400px]:size-10" />
-                            <OptionName name={localizedPlayerName(locale, option.name, option)} />
-                          </>
-                        ) : (
-                          <span className="mx-auto h-3 w-2/3 animate-pulse rounded-full bg-white/10" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setPrefersTyping(true)}
-                    className="mt-3 w-full text-center font-poppins text-xs font-bold text-white/60 underline decoration-white/25 underline-offset-4"
-                  >
-                    {copy.typeInstead}
-                  </button>
-                </div>
-              )}
-              {!picking && choice && choice.options !== null && (
-                <button
-                  type="button"
-                  onClick={() => setPrefersTyping(false)}
-                  className="mt-3 w-full text-center font-poppins text-xs font-bold text-white/60 underline decoration-white/25 underline-offset-4"
-                >
-                  {copy.showOptions}
-                </button>
-              )}
               {sheetNotice && (
                 <p role="status" data-grid-anchor="sheet-notice" className="mt-3 text-center font-poppins text-xs font-bold text-brand-yellow">{sheetNotice}</p>
               )}
               <input
                 ref={answerInputRef}
                 data-grid-anchor="answer-input"
-                autoFocus={!picking}
-                hidden={picking}
+                autoFocus
                 value={answer}
                 onChange={(event) => handleAnswerChange(event.target.value)}
                 onKeyDown={handleAnswerKeyDown}
@@ -2342,7 +2166,6 @@ export function FootballGridTurnPanel({
                 >
                   {copy.cancelPick}
                 </button>
-                {!picking && (
                   <button
                     type="submit"
                     data-grid-anchor="submit"
@@ -2351,7 +2174,6 @@ export function FootballGridTurnPanel({
                   >
                     {pending ? <LoaderCircle className="mx-auto size-5 animate-spin" /> : copy.submit}
                   </button>
-                )}
               </div>
             </motion.form>
           </motion.div>
@@ -2401,6 +2223,7 @@ export function FootballGridTurnPanel({
         )}
       </AnimatePresence>
 
+      {checkMessage && !(isMyTurn && cellPicked) && <CheckStatus message={checkMessage} />}
       {/* Player search sheet — slides up from the bottom once a cell is picked
           (Tiki-Taka-Toe style): criteria recap, search box, inline suggestions,
           cancel + submit. Closes when the turn resolves or the player cancels. */}
@@ -2718,12 +2541,16 @@ export function FootballGridFlowScreen() {
       : null
   ), [liveState]);
   const finishedMatchId = liveState?.phase === 'terminal' ? liveState.matchId : null;
+  const provedWin = liveState?.phase === 'terminal' && liveState.challenge?.status === 'resolved'
+    && liveState.challenge.pendingWin && liveState.challenge.outcome === 'passed';
   const showingWinLine = winLine !== null && finishedMatchId !== null && finishedMatchId === watchedMatchId && finishedMatchId !== lineShownMatchId;
   useEffect(() => {
     if (!showingWinLine || !finishedMatchId) return;
-    const timer = window.setTimeout(() => setLineShownMatchId(finishedMatchId), SEASON_3_ENABLED ? GRID_WALL_WIN_HOLD_MS : GRID_WIN_LINE_HOLD_MS);
+    const hold = SEASON_3_ENABLED ? GRID_WALL_WIN_HOLD_MS : GRID_WIN_LINE_HOLD_MS;
+    // A win that a "Prove it" quiz just upheld: the deciding answer and its result card are seen first.
+    const timer = window.setTimeout(() => setLineShownMatchId(finishedMatchId), provedWin ? Math.max(hold, CHALLENGE_REVEAL_MS) : hold);
     return () => window.clearTimeout(timer);
-  }, [finishedMatchId, showingWinLine]);
+  }, [finishedMatchId, showingWinLine, provedWin]);
 
   const grid = useRealtimeFootballGrid({
     holdCompletionAck: showingWinLine,
@@ -2761,6 +2588,10 @@ export function FootballGridFlowScreen() {
   const [answer, setAnswer] = useState('');
   const [showQuit, setShowQuit] = useState(false);
   // The match this player has already seen the showdown intro for.
+  // Grid settles once per series, under its series id, even for a one-board series.
+  const finishedSeries = grid.completed?.series ?? grid.series;
+  const gridRank = useRankResult(grid.completed && (!finishedSeries || finishedSeries.finished)
+    ? finishedSeries?.seriesId ?? grid.completed.matchId : null, SEASON_3_ENABLED && source === 'matchmaking', 'grid');
   const [showdownMatchId, setShowdownMatchId] = useState<string | null>(null);
   const viewedRef = useRef(false);
   const engagementEndedRef = useRef(false);
@@ -2774,9 +2605,15 @@ export function FootballGridFlowScreen() {
   const handledTurnResolutionsRef = useRef(new Set<string>());
   const statsRef = useRef({ selections: 0, answers: 0, correct: 0, wrong: 0, passes: 0, timeouts: 0 });
   const latestStateRef = useRef(grid.state);
+  const storedChecking = useFootballGridStore((current) => current.checking);
+  const checking = liveCheckingFor(storedChecking, grid.state);
+  const checkCopy = checking ? liveCheckCopy(locale, checking.actorUserId === selfUserId) : null;
+  const commandBusy = Boolean(grid.pendingCommandId || checking);
   const remaining = useRemaining(
     grid.state?.turnDeadlineAt ?? grid.state?.phaseDeadlineAt ?? grid.state?.reconnectDeadlineAt ?? null,
     grid.serverTimeOffsetMs,
+    checking !== null,
+    checking?.startedAt,
   );
   // While a "Prove it" challenge is being decided nobody is on the clock to answer.
   const isMyTurn = Boolean(grid.state?.phase === 'turn' && grid.state.currentPlayerUserId === selfUserId && !challengeOpen(grid.state));
@@ -2855,8 +2692,7 @@ export function FootballGridFlowScreen() {
   }, [grid.completed]);
 
   // A match that moved the player's Elo shows that, and not the old Tic Tac Toe points beside it.
-  const rank = useRankResult(grid.completed?.matchId ?? null, SEASON_3_ENABLED && source === 'matchmaking', 'grid', grid.series?.seriesId ?? null);
-  const rated = !!rank && rank.state !== 'unrated';
+  const rated = !!gridRank && gridRank.state !== 'unrated';
   const eloGate = SEASON_3_ENABLED && source === 'matchmaking';
 
   useEffect(() => {
@@ -2874,28 +2710,6 @@ export function FootballGridFlowScreen() {
     handledTurnResolutionsRef.current.add(resolutionKey);
     statsRef.current.timeouts += 1;
   }, [grid.turnResolved]);
-
-  // Pick-from-four: ask for the open cell's options whenever they are missing for this turn. A cell left selected
-  // from an earlier turn reopens its sheet on the next one, and that turn has its own four.
-  const optionsTurn = grid.state?.settings?.answerMode === 'choice' && isMyTurn ? grid.state.turnNumber : null;
-  const optionsKnown = Boolean(
-    grid.options && grid.state && selectedCell !== null
-    && grid.options.matchId === grid.state.matchId && grid.options.turnNumber === grid.state.turnNumber
-    && selectedCell in grid.options.byCell,
-  );
-  const requestOptions = grid.actions.requestOptions;
-  useEffect(() => {
-    if (optionsTurn === null || selectedCell === null || optionsKnown) return;
-    requestOptions(selectedCell);
-    // A reply lost to a dropped connection would leave the sheet loading: ask again a few times.
-    let asked = 1;
-    const again = window.setInterval(() => {
-      if (asked >= OPTIONS_REQUEST_TRIES) { window.clearInterval(again); return; }
-      asked += 1;
-      requestOptions(selectedCell);
-    }, OPTIONS_RETRY_MS);
-    return () => window.clearInterval(again);
-  }, [optionsKnown, optionsTurn, requestOptions, selectedCell]);
 
   const handleCancel = () => {
     grid.actions.cancelSearch();
@@ -2927,10 +2741,6 @@ export function FootballGridFlowScreen() {
     const timer = window.setTimeout(() => router.replace('/play/friend'), 2_500);
     return () => window.clearTimeout(timer);
   }, [guestIdle, router]);
-
-  if (grid.error?.code === 'INSUFFICIENT_TICKETS') {
-    return <RankedTicketOffer onClose={() => router.replace('/play')} />;
-  }
 
   // A guest arriving from a room is still resolving its principal for a moment.
   const guestResolving = authStatus === 'anonymous' && principal.kind === 'none' && guestStatus !== 'refused' && GUEST_LOBBIES_ENABLED;
@@ -2980,12 +2790,10 @@ export function FootballGridFlowScreen() {
     if (firstGame && grid.opponent && showdownMatchId !== grid.state.matchId) {
       const opponent = grid.opponent;
       const matchId = grid.state.matchId;
-      if (SEASON_3_ENABLED) {
-        return (
-          <GridShowdown matchId={matchId} rated={source === 'matchmaking'} selfUserId={selfUserId} opponent={opponent}
-            selfName={player.username} selfLook={player.avatarCustomization ?? { base: player.avatar }} onComplete={() => setShowdownMatchId(matchId)} />
-        );
-      }
+      if (SEASON_3_ENABLED) return (
+        <GridShowdown matchId={matchId} rated={source === 'matchmaking'} selfUserId={selfUserId} opponent={opponent}
+          selfName={player.username} selfLook={player.avatarCustomization ?? { base: player.avatar }} onComplete={() => setShowdownMatchId(matchId)} />
+      );
       return (
         <ShowdownScreen
           matchType={source === 'matchmaking' ? 'ranked' : 'friendly'}
@@ -3114,12 +2922,12 @@ export function FootballGridFlowScreen() {
             myScore={myClaims}
             theirScore={theirClaims}
           />
-          {rated && <RankResultPanel result={rank} locale={locale} returnTo="/tic-tac-toe" className="mx-auto mt-4 w-full max-w-md" />}
+          {gridRank && <RankResultPanel className="mx-auto my-4 max-w-md" result={gridRank} locale={locale} returnTo="/tic-tac-toe" />}
           {grid.completed.rewards && (
             <GridRewardChips
               xp={grid.completed.rewards.xp}
               tp={rated ? 0 : grid.completed.rewards.tp ?? 0}
-              coins={grid.completed.rewards.coins}
+              coins={gridRank?.state === 'settled' && gridRank.coins ? 0 : grid.completed.rewards.coins}
             />
           )}
           </div>
@@ -3164,10 +2972,6 @@ export function FootballGridFlowScreen() {
   const reportableAttempt = grid.commandResult?.attemptId ?? null;
   const alreadyReported = Boolean(reportableAttempt && grid.reportedAttemptIds.includes(reportableAttempt));
   const selectedCellIsClaimed = selectedCell !== null && state.claims.some((claim) => claim.cellIndex === selectedCell);
-  // Options belong to one turn: an answer for an earlier turn of this match is never shown.
-  const cellOptions = grid.options && grid.options.matchId === state.matchId && grid.options.turnNumber === state.turnNumber
-    ? grid.options
-    : null;
   const hud = (
         <GridHud
           selfRankPoints={player.rankPoints ?? null}
@@ -3181,7 +2985,7 @@ export function FootballGridFlowScreen() {
           remaining={remaining}
           isMyTurn={isMyTurn}
           copy={copy}
-          pendingCommand={Boolean(grid.pendingCommandId)}
+          pendingCommand={commandBusy}
           myOfferPending={state.drawOffer?.byUserId === selfUserId}
           onSkip={handlePass}
           onOfferDraw={() => { grid.actions.offerDraw(); }}
@@ -3190,7 +2994,7 @@ export function FootballGridFlowScreen() {
   const drawOffer = (
         <AnimatePresence>
           {state.drawOffer && state.drawOffer.byUserId !== selfUserId && state.phase === 'turn' && (
-            <DrawOfferPrompt key="draw-offer" copy={copy} pending={Boolean(grid.pendingCommandId)} onRespond={(accept) => { grid.actions.respondToDraw(accept); }} />
+            <DrawOfferPrompt key="draw-offer" copy={copy} pending={commandBusy} onRespond={(accept) => { grid.actions.respondToDraw(accept); }} />
           )}
         </AnimatePresence>
   );
@@ -3203,24 +3007,19 @@ export function FootballGridFlowScreen() {
             state={state}
             locale={locale}
             isMyTurn={isMyTurn}
+            checkMessage={checkCopy ? [checkCopy.sending, checkCopy.clockPaused].join(' ') : undefined}
             selectedCell={selectedCellIsClaimed ? null : selectedCell}
             answer={answer}
             onAnswerChange={setAnswer}
             onSubmit={handleSubmit}
             onCancel={() => { setSelectedCell(null); setAnswer(''); }}
-            pending={Boolean(grid.pendingCommandId)}
+            pending={commandBusy}
             feedback={feedback}
             reportableAttempt={reportableAttempt}
             alreadyReported={alreadyReported}
             onReport={grid.actions.reportMissingAnswer}
-            choice={state.settings?.answerMode === 'choice' ? {
-              options: selectedCell !== null ? cellOptions?.byCell[selectedCell] : undefined,
-              onPick: (option) => {
-                if (selectedCell !== null && grid.actions.submitAnswer(selectedCell, option.name, option.playerId)) statsRef.current.answers += 1;
-              },
-            } : undefined}
           />}
-          <ProveItButton state={state} selfUserId={selfUserId} locale={locale} pending={Boolean(grid.pendingCommandId)} onCall={() => { grid.actions.callChallenge(); }} />
+          <ProveItButton state={state} selfUserId={selfUserId} locale={locale} pending={commandBusy} onCall={() => { grid.actions.callChallenge(); }} />
           <GridRulesPanel board={state.board} locale={locale} />
         {grid.error && <div className="mt-3 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-center text-xs font-bold text-red-200">{grid.error.message}</div>}
     </>
@@ -3239,18 +3038,27 @@ export function FootballGridFlowScreen() {
             </div>
           )}
           <PhaseOverlay state={state} remaining={remaining} copy={copy} selfDisconnected={connectionDegraded} />
+          {/* A typed answer the list did not know is being checked: both players see it, both clocks wait. */}
+          <AnimatePresence>
+            {checking && checkCopy && (
+              // Above the answer sheet (z-[100]): the mover's sheet stays open while the answer is checked.
+              <div key="live-check" className="pointer-events-none fixed inset-0 z-[110] grid place-items-center px-4">
+                <AnswerCheck text={checking.typed ?? ''} copy={checkCopy} />
+              </div>
+            )}
+          </AnimatePresence>
           <GridChallengeOverlay
             state={state}
             selfUserId={selfUserId}
             rivalName={grid.opponent?.username ?? copy.opponent}
             remaining={remaining}
             locale={locale}
-            pending={Boolean(grid.pendingCommandId)}
+            pending={commandBusy}
             onCall={() => { grid.actions.callChallenge(); }}
             onWaive={() => { grid.actions.waiveChallenge(); }}
-            onAnswer={(picks) => grid.actions.answerChallenge(picks)}
+            onPick={(question, pick) => grid.actions.pickChallenge(question, pick)}
           />
-          <GridChallengeResult state={state} locale={locale} />
+          <GridChallengeResult state={state} locale={locale} serverTimeOffsetMs={grid.serverTimeOffsetMs} />
     </>
   );
   const chrome = (

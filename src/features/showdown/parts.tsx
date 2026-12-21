@@ -15,7 +15,7 @@ import { CountryFlag } from '@/components/CountryFlag';
 import type { ShowdownScreen } from '@/components/ShowdownScreen';
 import { useHideRank } from '@/contexts/HideRankContext';
 import { useLocale } from '@/contexts/LocaleContext';
-import { FormMark } from '@/features/flair/FormPills';
+import { FormPills as SharedFormPills } from '@/features/flair/FormPills';
 import { WovenTag, WovenTitleLabel, type TagFamily } from '@/features/awards/art/completion';
 import { TROPHIES } from '@/features/awards/art/trophies';
 import { HonourCard } from '@/features/awards/card/HonourCard';
@@ -41,9 +41,9 @@ import { isCompletion, specialAward, specialLabel, tagFamily, type ShowdownLoado
 import { MOVE_LOOP, MovingFigure } from './moves';
 
 type V1Props = ComponentProps<typeof ShowdownScreen>;
-export type PlayerInfo = NonNullable<V1Props['playerInfo']>;
+export type PlayerInfo = NonNullable<V1Props['playerInfo']> & { placement?: { played: number; needed: number } };
 export type Layout = 'horizontal' | 'vertical';
-export type Design = 'a' | 'b' | 'c' | 'd' | 'e';
+export type Design = 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
 export const DESIGNS: { id: Design; name: string }[] = [
   { id: 'a', name: 'A · Panorama' },
   { id: 'b', name: 'B · Line-up' },
@@ -313,7 +313,7 @@ export function FormPills({ s, size }: { s: Side; size: number }) {
   if (s.form.length === 0) return null;
   return (
     <span className="inline-flex" style={{ gap: size * 0.2 }} data-showdown-form>
-      {s.form.map((r, k) => <FormMark key={k} r={r} size={size} className="rounded-[5px]" />)}
+      <SharedFormPills form={s.form} size={size} />
     </span>
   );
 }

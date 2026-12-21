@@ -62,3 +62,19 @@ describe('useRankResult', () => {
     expect(emit).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('rank result recovery', () => {
+  it('requests the Grid series, ignores other sources, and stops retrying once settled', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRankResult('series', true, 'grid'));
+    expect(emit).toHaveBeenCalledWith('rank:result_get', { source: 'grid', matchId: 'series' });
+    const receipt = { source: 'grid', matchId: 'series', state: 'settled', deltaRp: 15 };
+    act(() => handlers.get('rank:result')!({ ...receipt, source: 'room' }));
+    expect(result.current).toBeNull();
+    act(() => handlers.get('rank:result')!(receipt));
+    act(() => handlers.get('rank:result')!({ ...receipt, state: 'pending' }));
+    act(() => { vi.advanceTimersByTime(2000); });
+    expect(result.current?.deltaRp).toBe(15);
+    expect(emit).toHaveBeenCalledTimes(1);
+  });
+});

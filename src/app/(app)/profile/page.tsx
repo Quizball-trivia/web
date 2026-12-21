@@ -20,7 +20,7 @@ import { toProfileRecentMatch } from "@/features/profile/ProfileWeb";
 import { MAX_MATCHES_COUNT } from "@/lib/constants/matches";
 import { useEffect } from "react";
 import { useMyAchievements, usePublicProfile } from "@/lib/queries/users.queries";
-import { decodeAvatarCustomization } from "@/lib/avatars";
+import { useSaveAvatar } from "@/features/profile/useSaveAvatar";
 import { trackNicknameChanged, trackFavoriteClubChanged } from "@/lib/analytics/game-events";
 import { translateIn } from "@/lib/i18n/client-messages";
 import {
@@ -35,6 +35,7 @@ export default function ProfilePage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { player, updateStats } = usePlayer();
+  const saveAvatar = useSaveAvatar();
   const authUser = useAuthStore((state) => state.user);
   const setAuthenticated = useAuthStore((state) => state.setAuthenticated);
   const {
@@ -142,23 +143,7 @@ export default function ProfilePage() {
     if (isUpdating) return;
     setIsUpdating(true);
     try {
-      const avatarCustomization = decodeAvatarCustomization(avatarUrl);
-      const updated = avatarCustomization
-        ? await updateMe({ avatar_url: null, avatar_customization: avatarCustomization })
-        : await updateMe({ avatar_url: null, avatar_customization: null });
-      updateStats({ avatarCustomization: avatarCustomization ?? undefined });
-      if (authUser) {
-        setAuthenticated({
-          ...authUser,
-          avatar_url: updated.avatar_url,
-          avatar_customization: updated.avatar_customization ?? avatarCustomization,
-        });
-      }
-      toast.success(t("profile.avatarUpdated"));
-    } catch (error) {
-      toast.error(t("profile.avatarUpdateFailed"), {
-        description: error instanceof Error ? error.message : t("profile.pleaseTryAgain"),
-      });
+      await saveAvatar(avatarUrl);
     } finally {
       setIsUpdating(false);
     }

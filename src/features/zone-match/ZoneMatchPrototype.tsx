@@ -732,6 +732,7 @@ export function FullTime({
             opponentDisplayRp={opponent.rankPoints}
           />
         )}
+        {rankResult}
         {/* Phones hide the names in the hero: the rank badge alone does not say who is who. */}
         {!SEASON_3_ENABLED && (
           <div className="mx-auto -mt-2 flex w-full max-w-[498px] items-start justify-between gap-3 px-1 text-sm font-semibold sm:hidden" data-zm-ft-names>

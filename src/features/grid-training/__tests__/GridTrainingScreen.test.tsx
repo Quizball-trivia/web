@@ -6,7 +6,7 @@ import { GridTrainingScreen } from '../GridTrainingScreen';
 import { GRID_TRAINING_MATCHED_MS, GRID_TRAINING_SEARCH_MS } from '../data/gridTrainingScript';
 
 // The training search runs without a live locker or an authenticated API.
-vi.mock('@/features/play-redesign/helplines/quizMatchItems', () => ({
+vi.mock('@/features/play-redesign/cosmetics/quizMatchItems', () => ({
   useMyCosmetics: () => ({ celebration: 'classic' }),
 }));
 const trackEvent = vi.fn();

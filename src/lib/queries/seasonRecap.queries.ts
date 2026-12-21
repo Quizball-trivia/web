@@ -8,6 +8,22 @@ import { useAuthStore } from "@/stores/auth.store";
 
 const useViewerId = () => useAuthStore((state) => (state.status === "authenticated" ? state.user?.id ?? null : null));
 
+const signedInId = (s: ReturnType<typeof useAuthStore.getState>) => (s.status === "authenticated" ? s.user?.id ?? null : null);
+
+// A playback asked for never outlives the account it was asked in, not even a sign-out and back into the same one (the
+// host is unmounted while signed out, so it cannot notice): the first account change after a request clears it.
+let unwatchAccount: (() => void) | null = null;
+function clearPlaybackOnAccountChange() {
+  if (unwatchAccount) return;
+  const askedBy = signedInId(useAuthStore.getState());
+  unwatchAccount = useAuthStore.subscribe((state) => {
+    if (signedInId(state) === askedBy) return;
+    useRecapState.setState({ replay: null });
+    unwatchAccount?.();
+    unwatchAccount = null;
+  });
+}
+
 const DISMISSED_KEY = "quizball:season-recap-dismissed";
 const readDismissed = (): Record<string, true> => {
   if (typeof window === "undefined") return {};
@@ -45,7 +61,10 @@ export const useRecapState = create<{
     }
     return { dismissed, replay: s.replay === key ? null : s.replay, shownTrophies: [...new Set([...s.shownTrophies, ...trophyIds])] };
   }),
-  play: (key) => set({ replay: key }),
+  play: (key) => {
+    clearPlaybackOnAccountChange();
+    set({ replay: key });
+  },
   stop: (key) => set((s) => (s.replay === key ? { replay: null } : s)),
 }));
 export const recapKey = (viewer: string, season: number) => `${viewer}:${season}`;

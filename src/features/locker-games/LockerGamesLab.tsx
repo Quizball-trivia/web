@@ -2,7 +2,7 @@
 
 import { memo, useMemo, useState, type ReactNode } from "react";
 
-import { RARITY_COLOR, type CosmeticItem } from "@/features/play-redesign/helplines/locker";
+import { RARITY_COLOR, type CosmeticItem } from "@/features/play-redesign/cosmetics/locker";
 import { cn } from "@/lib/utils";
 import { TifoPatch } from "./art";
 import type { PlayMode } from "./clock";

@@ -3,15 +3,11 @@
 /* eslint-disable @next/next/no-img-element -- Small navbar currency icons are static decorative assets. */
 
 /**
- * Coins link to the store. Tickets open the refill details. Desktop and mobile
- * differ only in icon sizing and pill padding, so we expose a
- * `variant` prop instead of duplicating the markup in two layout
- * files.
+ * The coin balance, linked to the store. Desktop and mobile differ only in
+ * icon sizing and pill padding, so we expose a `variant` prop instead of
+ * duplicating the markup in two layout files.
  */
 
-import { useRef, useState } from 'react';
-import { Ticket } from 'lucide-react';
-import { RankedTicketOffer } from '@/features/store/tickets/RankedTicketOffer';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -20,8 +16,6 @@ import { useLocale } from '@/contexts/LocaleContext';
 interface AppShellCurrencyPillsProps {
   variant: 'desktop' | 'mobile';
   coins: number;
-  tickets: number;
-  showTickets: boolean;
 }
 
 /** Season 3: the coin pill opens the store's Coins section (buy coins); its "+" says so. */
@@ -36,22 +30,9 @@ function PlusMark({ size }: { size: number }) {
   );
 }
 
-export function AppShellCurrencyPills({ variant, coins, tickets, showTickets }: AppShellCurrencyPillsProps) {
+export function AppShellCurrencyPills({ variant, coins }: AppShellCurrencyPillsProps) {
   const { t } = useLocale();
   const coinsLabel = SEASON_3_ENABLED ? `${coins.toLocaleString()} · ${t('store.buyCoins')}` : undefined;
-  const [open, setOpen] = useState(false);
-  const ticketButton = useRef<HTMLButtonElement>(null);
-  const ticketPill = showTickets && (
-    <>
-      <button ref={ticketButton} type="button" aria-label={`${t('store.ticketsTitle')} · ${tickets}`} aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
-        className={`flex min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 py-1 text-sm font-black tabular-nums text-white transition-transform active:scale-95 ${tickets === 0 ? 'bg-ticket-empty' : 'bg-brand-green-light'}`}>
-        <Ticket size={17} aria-hidden strokeWidth={2.7} />
-        {tickets}
-      </button>
-      {open && <RankedTicketOffer returnFocusRef={ticketButton} tickets={tickets} onClose={() => setOpen(false)} />}
-    </>
-  );
   if (variant === 'desktop') {
     return (
       <div className="flex items-center gap-3">
@@ -64,7 +45,6 @@ export function AppShellCurrencyPills({ variant, coins, tickets, showTickets }: 
           <span className="text-sm font-black text-black tabular-nums whitespace-nowrap">{coins.toLocaleString()}</span>
           {SEASON_3_ENABLED && <PlusMark size={18} />}
         </Link>
-        {ticketPill}
       </div>
     );
   }
@@ -82,8 +62,6 @@ export function AppShellCurrencyPills({ variant, coins, tickets, showTickets }: 
         <span className="text-sm font-black text-black tabular-nums whitespace-nowrap">{coins.toLocaleString()}</span>
         {SEASON_3_ENABLED && <PlusMark size={18} />}
       </Link>
-
-      {ticketPill}
     </>
   );
 }

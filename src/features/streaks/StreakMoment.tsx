@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "motion/react";
-import { LifeBuoy, Snowflake, X } from "lucide-react";
+import { Snowflake, X } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { cn } from "@/lib/utils";
@@ -29,7 +29,7 @@ export interface StreakMomentData {
   /** What a freeze costs (saved / warning offer one when none is left). */
   freezeCoins?: number;
   /** milestone: what it paid. */
-  reward?: { coins: number; helplines: number; freeze: boolean } | null;
+  reward?: { coins: number; freeze: boolean } | null;
   /** saved: how many freezes this gap used. */
   savedCount?: number;
   /** warning: when today ends. lost: until when a repair is open. */
@@ -271,7 +271,6 @@ function Stage({ data, instant, tr }: { data: StreakMomentData; instant: boolean
       {kind === "milestone" && data.reward && (
         <motion.ul className="mt-4 flex flex-nowrap items-center justify-center gap-1.5" {...fade(T.milestone.title)} data-streak-rewards>
           {data.reward.coins > 0 && <Chip><CoinIcon size={14} />+{data.reward.coins.toLocaleString()}</Chip>}
-          {data.reward.helplines > 0 && <Chip tone="cyan"><LifeBuoy className="size-3.5" aria-hidden />{tr("rewards.helplines", { count: data.reward.helplines })}</Chip>}
           {data.reward.freeze && <Chip tone="cyan"><Snowflake className="size-3.5" aria-hidden />{tr("streak.freezeEarned")}</Chip>}
         </motion.ul>
       )}

@@ -16,6 +16,8 @@ import { FlairFrame, type FrameRef } from "@/features/flair/FlairFrame";
 import type { CardMoveId } from "@/features/card-animations/catalog";
 
 interface RankFrameCardProps {
+  /** Only for previews of the leaderboard cosmetic itself. */
+  previewFrame?: boolean;
   /** Tier whose shield frame art is used as the backdrop. */
   tier: string;
   /** Translated tier name shown under the yellow divider. */
@@ -77,6 +79,7 @@ export function RankFrameCard({
   glow = false,
   sizes = "(min-width: 640px) 160px, 96px",
   rewardFrame = false,
+  previewFrame = false,
   animation = null,
   animationGap,
   animationStill = false,
@@ -89,8 +92,8 @@ export function RankFrameCard({
   const { t } = useLocale();
   const showPortrait = SEASON_3_ENABLED && (portrait || !tierLabel);
   const frameSrc = getTierFrameSrc(tier);
-  const flair = SEASON_3_ENABLED && flairFrame && flairFrame.kind !== "tier" ? flairFrame : null;
-  const framePlace = !flair && rewardFrame ? wlFramePlace(customization.frame) : null;
+  const flair = previewFrame && SEASON_3_ENABLED && flairFrame && flairFrame.kind !== "tier" ? flairFrame : null;
+  const framePlace = previewFrame && !flair && rewardFrame ? wlFramePlace(customization.frame) : null;
   // Figma shrinks long tier names (e.g. WORLD-CLASS, two-line Georgian names).
   const nameSize =
     tierLabel.length <= 8
@@ -124,7 +127,7 @@ export function RankFrameCard({
             : undefined
         }
       >
-        {flair ? (
+        {previewFrame && (flair ? (
           <FlairFrame portrait={showPortrait} playerCard frame={flair} animate={!blurred} words labelled />
         ) : framePlace ? (
           <div className="absolute inset-0"><WlFrameArt place={framePlace} fill /></div>
@@ -136,8 +139,13 @@ export function RankFrameCard({
             sizes={sizes}
             className="object-contain"
           />
-        )}
-        <div className={showPortrait ? PROFILE_FIGURE : cn(
+        ))}
+        <div className={!previewFrame ? cn(
+          "absolute left-1/2 -translate-x-1/2",
+          SEASON_3_ENABLED
+            ? showPortrait ? "top-0 w-[78%]" : caption ? "top-[6%] w-[51%]" : "-top-[5%] w-[55%]"
+            : "top-[6%] w-[91%]",
+        ) : showPortrait ? PROFILE_FIGURE : cn(
           "absolute left-1/2 -translate-x-1/2",
           SEASON_3_ENABLED ? "top-[1.25%] w-[49%]" : framePlace ? "top-[8%] w-[62%]" : "top-[11.5%] w-[76%]",
         )}>

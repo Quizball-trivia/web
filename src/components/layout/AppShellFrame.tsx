@@ -7,6 +7,7 @@ import { Sidebar } from "@/components/layout/Sidebar";
 
 import type { AppShellProps } from "./app-shell/appShell.types";
 import { useAppShellViewModel } from "./app-shell/useAppShellViewModel";
+import { FRIENDS_LAUNCHER_RELEASED } from "./app-shell/appShell.helpers";
 import { AppShellPageChrome } from "./app-shell/AppShellPageChrome";
 import { AppShellBanners } from "./app-shell/AppShellBanners";
 import dynamic from "next/dynamic";
@@ -40,6 +41,7 @@ const WlRewardCeremonyHost = dynamic(() => import("@/features/weekend-league/rew
 export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: ShellChromeComponents }) {
   const { LanguageSwitcher, InPlaceLanguageSwitcher, AppShellProfileMenu, AppShellLogoutDialog } = chrome;
   const vm = useAppShellViewModel();
+  const friendsLauncher = FRIENDS_LAUNCHER_RELEASED && process.env.NEXT_PUBLIC_NATIVE_APP !== "1" && !!vm.friendsViewer;
   const { t, locale } = useLocale();
   const { changeLanguage, savePreference } = useChangeLanguage();
   // Guest mode: signed-out visitors browsing the hub get a Sign-in button
@@ -62,7 +64,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
     event.stopPropagation();
     // Return to what they asked for after sign-in (non-returnable paths fall through to /play).
     rememberPostAuthRedirect(href);
-    if (href.split(/[?#]/)[0] === "/play/friend") openAuthPrompt("social");
+    if (["/play/friend", "/social"].includes(href.split(/[?#]/)[0])) openAuthPrompt("social");
     else openAuthPrompt();
   };
   const signIn = () => {
@@ -90,8 +92,6 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
     immersive,
     isPathActive,
     navbarCoins,
-    navbarTickets,
-    navbarShowTickets,
     socialBadgeCount,
     bellBadgeCount,
     showLobbyDebug,
@@ -145,7 +145,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
                 signInButton
               ) : (
                 <>
-                  <AppShellCurrencyPills variant="desktop" coins={navbarCoins} tickets={navbarTickets} showTickets={navbarShowTickets} />
+                  <AppShellCurrencyPills variant="desktop" coins={navbarCoins} />
 
                   <div className="h-6 w-px bg-border/50" />
 
@@ -192,13 +192,13 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
 
                   {/* No ping pill on mobile — it crowded the row / pushed the
                       card down. It stays on desktop and in-match. shrink-0 keeps
-                      coins/tickets/bell intact. */}
+                      coins/bell intact. */}
                   <div className="z-10 flex shrink-0 items-center gap-2 max-md:gap-1">
                     {isGuest ? (
                       signInButton
                     ) : (
                       <>
-                        <AppShellCurrencyPills variant="mobile" coins={navbarCoins} tickets={navbarTickets} showTickets={navbarShowTickets} />
+                        <AppShellCurrencyPills variant="mobile" coins={navbarCoins} />
                         <NotificationsDropdown badgeCount={bellBadgeCount} />
                       </>
                     )}
@@ -217,7 +217,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
             <div className="xl:hidden">
               <AppShellBanners variant="mobile" vm={vm} />
             </div>
-            <main className={vm.friendsViewer && process.env.NEXT_PUBLIC_NATIVE_APP !== "1" ? "pb-20 xl:px-6 xl:pt-6" : "xl:p-6"}>{children}</main>
+            <main className={friendsLauncher ? "pb-20 xl:px-6 xl:pt-6" : "xl:p-6"}>{children}</main>
             {!isGuest && <SeasonRecapHost />}
             {/* A season recap shows its board trophies itself: the older ceremony waits until it is done. */}
             {!isGuest && !recapPending && <EventAwardCeremony />}
@@ -238,7 +238,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
         </div>
       )}
 
-      {process.env.NEXT_PUBLIC_NATIVE_APP !== "1" && vm.friendsViewer && !vm.leavingLobby && (
+      {friendsLauncher && vm.friendsViewer && !vm.leavingLobby && (
         <LiveFriendsLauncher key={vm.friendsViewer} viewer={vm.friendsViewer} requests={vm.incomingFriendRequestCount} />
       )}
 

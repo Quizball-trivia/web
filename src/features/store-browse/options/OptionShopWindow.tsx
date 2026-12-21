@@ -106,7 +106,7 @@ function Home({ b, open }: { b: Browse; open: (slot: SlotId, tryKey?: string) =>
         const rest = items.filter((i) => i.acquire !== "earn");
         const shelf = earn.length ? [...rest.slice(0, 8), ...earn.slice(0, rest.length ? 2 : 10)] : items.slice(0, 10);
         return (
-          <Shelf key={s} title={slotName(s)} icon={SLOT_ICON[s]} count={s === "coins" || s === "helplines" ? String(items.length) : `${items.length} · ${fill(c.ownedCount, p)}`} onSeeAll={() => open(s)}>
+          <Shelf key={s} title={slotName(s)} icon={SLOT_ICON[s]} count={s === "coins" ? String(items.length) : `${items.length} · ${fill(c.ownedCount, p)}`} onSeeAll={() => open(s)}>
             {shelf.map((i) => <ItemTile key={i.key} item={i} customization={b.look.customization} onSelect={select} onHover={onHover} selected={shownKey === i.key} unseen={i.isNew && b.seen.isUnseen(i.key)} eager compact className="w-[114px] shrink-0 snap-start sm:w-[140px]" />)}
             <button type="button" onClick={() => open(s)} className="flex w-[90px] shrink-0 flex-col items-center justify-center gap-1 rounded-[12px] border border-dashed border-white/20 text-[12px] font-semibold text-white/70 hover:border-white/40">
               <ChevronRight className="size-5" />{c.seeAll}
@@ -219,7 +219,7 @@ export function PlainSlotPage({ b, slot, onBack }: { b: Browse; slot: SlotId; on
       <div className="min-w-0 flex-1 space-y-3">
         <button type="button" onClick={onBack} className="pt-2 text-[13px] font-semibold text-white/60 hover:text-white">← {c.back}</button>
         <h2 className="font-poppins text-[22px] font-bold text-white">{slotName(slot)}</h2>
-        <p className="text-[13px] text-white/60">{slot === "coins" ? c.coinsCashOff : c.helplinesNote}</p>
+        <p className="text-[13px] text-white/60">{c.coinsCashOff}</p>
         <SubChips slot={slot} items={all} api={api} />
         <Grid items={list} customization={b.look.customization} selectedKey={selected} onSelect={(i) => setSelected(i.key)} isUnseen={b.seen.isUnseen} />
       </div>

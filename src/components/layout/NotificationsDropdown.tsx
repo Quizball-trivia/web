@@ -215,8 +215,14 @@ function toNumber(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
+// Tickets are retired: an old notice that only changed tickets has nothing left to show.
+function isTicketOnlyNotice(item: NotificationItem): boolean {
+  const data = (item.data ?? {}) as Record<string, unknown>;
+  return Boolean(toNumber(data.ticketsDelta)) && !toNumber(data.coinsDelta) && !toNumber(data.xpDelta) && !toNumber(data.rpDelta);
+}
+
 // A single signed delta chip. Negatives are red; positives are green and shown
-// larger / brighter (gains should pop). `icon` is an asset path (coins/tickets);
+// larger / brighter (gains should pop). `icon` is an asset path (coins);
 // `label` is used for non-currency deltas (XP/RP).
 function DeltaChip({
   value,
@@ -267,10 +273,9 @@ function NotificationRow({
   const title = getI18nText(item.title, locale);
   const data = (item.data ?? {}) as Record<string, unknown>;
   const coinsDelta = toNumber(data.coinsDelta);
-  const ticketsDelta = toNumber(data.ticketsDelta);
   const xpDelta = toNumber(data.xpDelta);
   const rpDelta = toNumber(data.rpDelta);
-  const hasDeltas = coinsDelta || ticketsDelta || xpDelta || rpDelta;
+  const hasDeltas = coinsDelta || xpDelta || rpDelta;
   // Fall back to the server body text only when there are no structured deltas
   // to render as chips (keeps non-points notification types working).
   // A letter's body is long and opens as a pop-up, so the row shows the title
@@ -319,7 +324,6 @@ function NotificationRow({
         {hasDeltas ? (
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <DeltaChip value={coinsDelta} icon="/assets/coin-1.png?v=2" />
-            <DeltaChip value={ticketsDelta} icon="/assets/ticket-r2.png" />
             <DeltaChip value={xpDelta} label="XP" />
             <DeltaChip value={rpDelta} label="RP" />
           </div>
@@ -343,7 +347,7 @@ export function NotificationsDropdown({ badgeCount }: { badgeCount: number }) {
   const { data: requests } = useFriendRequests();
   const incoming = requests?.incoming ?? [];
   const { data: notificationsData } = useNotifications();
-  const notifications = notificationsData?.items ?? [];
+  const notifications = (notificationsData?.items ?? []).filter((item) => !isTicketOnlyNotice(item));
   const markAllRead = useMarkAllNotificationsRead();
   const markedReadThisOpenRef = useRef(false);
   const totalIncoming = incoming.length + challengeInvites.length;

@@ -77,7 +77,7 @@ export function FramesStoreSection() {
   const coins = (n: number) => n.toLocaleString(locale);
   const preview = (def: StoreFrameDef, width: string) => (
     <div className="flex flex-col items-center gap-2">
-      <RankFrameCard
+      <RankFrameCard previewFrame
         portrait
         {...card}
         customization={customization}
@@ -141,7 +141,7 @@ export function FramesStoreSection() {
               style={!has && product ? ({ ["--price" as string]: product.price } as CSSProperties) : undefined} data-store-frame={def.id}>
               <RarityDot rarity={def.rarity} label={t(`cosmetics.rarity.${def.rarity}` as MessageKey)} />
               <div className={afford.art}>
-                <RankFrameCard
+                <RankFrameCard previewFrame
                   portrait
                   {...card}
                   customization={customization}

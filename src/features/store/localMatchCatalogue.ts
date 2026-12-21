@@ -1,7 +1,7 @@
 import { BALL_STYLES } from "../zone-match/zoneMatch.ballSkin";
 import { ROAD_ITEM_ART, ROAD_ITEM_IDS } from "../season-road/road";
 import { ROAD_COPY } from "../season-road/copy";
-import type { CosmeticItem, CosmeticKind } from "../play-redesign/helplines/locker";
+import type { CosmeticItem, CosmeticKind } from "../play-redesign/cosmetics/locker";
 
 /** Include earned designs in local previews without adding them to the sale catalogue. */
 export function withLocalRewards(kind: CosmeticKind, items: CosmeticItem[]): CosmeticItem[] {

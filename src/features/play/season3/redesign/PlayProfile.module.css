@@ -1,0 +1,468 @@
+/* "A2 home ground, blue": phone = stadium on top, info below; from 640 px the stadium runs under the whole card and
+   fades into the blue info side. Sized by the hero's own width (container queries), not the viewport. */
+.hero {
+  --panel: #1a44f0;
+  --tile: rgba(8, 18, 80, 0.36);
+  --tile-hover: rgba(8, 18, 80, 0.55);
+  container-type: inline-size;
+  margin: 0 0 18px;
+  color: #fff;
+  font-family: Poppins, system-ui, sans-serif;
+}
+.hero a {
+  color: inherit;
+  text-decoration: none;
+}
+.hero button {
+  font: inherit;
+  color: inherit;
+}
+.hero :focus-visible {
+  outline: 3px solid #ffe500;
+  outline-offset: 2px;
+}
+/* The picture side is drawn left to right in every language; the text side follows the page direction. */
+.card {
+  direction: ltr;
+  display: grid;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--panel);
+}
+
+/* Scene: tall enough for the figure's whole box, so the highest ball of any trick stays in the picture. */
+.scene {
+  position: relative;
+  height: 228px;
+  overflow: hidden;
+}
+.stadium {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.04);
+  transform-origin: 50% 92%;
+  filter: brightness(0.85) saturate(0.95);
+}
+/* One long fade from the picture into the panel colour: no seam where the info side starts. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, var(--panel) 0%, color-mix(in srgb, var(--panel) 55%, transparent) 16%, transparent 42%);
+}
+.figure {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 108px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+.shadow {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 1%;
+  height: 7%;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  filter: blur(6px);
+}
+.motionBtn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(7, 16, 19, 0.45);
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+.motionBtn:hover {
+  background: rgba(7, 16, 19, 0.7);
+}
+
+/* Info */
+.info {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  align-content: center;
+  min-width: 0;
+  padding: 2px 14px 14px;
+}
+:global([dir="rtl"]) .info {
+  direction: rtl;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.id {
+  display: flex;
+  flex: 1 1 150px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.flag {
+  width: 24px;
+  height: auto;
+  flex: none;
+  border-radius: 3px;
+}
+.nameText,
+.sub {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.82);
+}
+.crest {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+.crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+.level {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  min-width: 0;
+}
+.levelNum {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #ffe500;
+  color: #10183a;
+  line-height: 1;
+}
+.levelNum small {
+  max-width: 40px;
+  overflow: hidden;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+.levelNum b {
+  font-size: 19px;
+  font-weight: 900;
+}
+.levelTrack {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(8, 18, 80, 0.45);
+  overflow: hidden;
+}
+.levelTrack span {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  min-width: 6px;
+  border-radius: inherit;
+  background: #ffe500;
+}
+/* No "XP to next" line (guests, max level, Road not loaded): one row, so the bar sits level with the badge's middle. */
+.levelBare {
+  grid-template-rows: auto;
+}
+.levelBare .levelNum {
+  grid-row: 1;
+}
+.level em {
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.ranks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.rank {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-block: 5px;
+  padding-inline: 5px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: var(--tile);
+}
+.rank:hover {
+  background: var(--tile-hover);
+}
+.guestIcons img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 65%;
+}
+.rankText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.12;
+}
+.rankText b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 800;
+}
+.rankText small,
+.rankText em {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-style: normal;
+  color: rgba(255, 255, 255, 0.82);
+}
+.rankText em {
+  color: #ffe500;
+}
+/* The game's rank badge (the result screen's emblem set) */
+.emblem {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+.emblemOff {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+/* Guests: the ranked games and the account line in place of the ranks */
+.guestPitch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 7px 12px 7px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  background: var(--tile);
+  text-align: start;
+  cursor: pointer;
+}
+.guestPitch:hover {
+  background: var(--tile-hover);
+}
+.guestIcons {
+  display: flex;
+  flex: none;
+}
+.guestIcons > span {
+  width: 38px;
+  height: 38px;
+  margin-inline-start: -8px;
+  overflow: hidden;
+  border: 2px solid var(--panel);
+  border-radius: 10px;
+  background: var(--c);
+}
+.guestIcons > span:first-child {
+  margin-inline-start: 0;
+}
+.guestText {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+/* Scoped to the hero so `.hero button { font: inherit }` never overrides the buttons' own type. */
+.hero .btnGreen,
+.hero .btnYellow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+}
+.btnGreen svg,
+.btnYellow svg {
+  flex: none;
+}
+.hero .btnGreen {
+  background: #38b60e;
+  color: #10183a;
+}
+.hero .btnGreen:hover {
+  background: #45c81a;
+}
+.hero .btnYellow {
+  background: #ffe500;
+  color: #10183a;
+}
+.hero .btnYellow:hover {
+  background: #f2d900;
+}
+
+@container (max-width: 400px) {
+  .rank {
+    gap: 6px;
+    padding-inline-end: 6px;
+  }
+  /* Five-digit ranks, German "#44.444" included, fit beside the icon. */
+  .rankText b {
+    font-size: 11px;
+    letter-spacing: -0.02em;
+  }
+  .name {
+    gap: 6px;
+    font-size: 18px;
+  }
+  .flag {
+    width: 20px;
+  }
+  .crest {
+    width: 36px;
+    height: 36px;
+  }
+  .emblem {
+    width: 28px;
+    height: 28px;
+  }
+  /* Long game names (German "Fußball Tic Tac Toe") take two lines instead of a clipped one. */
+  .rankText small {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    font-size: 9.5px;
+    line-height: 1.1;
+  }
+  .guestIcons > span {
+    width: 32px;
+    height: 32px;
+  }
+  .guestText {
+    font-size: 13px;
+  }
+}
+@container (max-width: 325px) {
+  /* Badge above the text, so the rank and points get the tile's full width. */
+  .rank {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 6px 8px;
+  }
+  .emblem {
+    width: 22px;
+    height: 22px;
+  }
+  .rankText {
+    width: 100%;
+  }
+}
+
+@container (min-width: 640px) {
+  /* The picture runs under the whole card and fades into the panel colour across the middle. */
+  .card {
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 1fr);
+  }
+  .scene {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    height: auto;
+    min-height: 268px;
+  }
+  .stadium {
+    right: 44%;
+  }
+  .scrim {
+    background:
+      linear-gradient(90deg, transparent 0%, transparent 30%, color-mix(in srgb, var(--panel) 70%, transparent) 46%, var(--panel) 56%),
+      linear-gradient(0deg, rgba(0, 0, 0, 0.28), transparent 30%);
+  }
+  .figure {
+    left: 28%;
+    bottom: 6px;
+    width: 126px;
+  }
+  .info {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 12px;
+    padding: 20px 22px 20px 10px;
+  }
+  .name {
+    font-size: 26px;
+  }
+  .sub {
+    font-size: 13px;
+  }
+  .motionBtn {
+    top: 12px;
+    left: 12px;
+  }
+}

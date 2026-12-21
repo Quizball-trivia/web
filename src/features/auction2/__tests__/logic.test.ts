@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  marketReport,
   minuteAt,
   myLotStatus,
   quickBids,
@@ -137,5 +138,32 @@ describe('tournament replay', () => {
     // A manager who quit drops below everyone who stayed, whatever his points.
     const leader = tableAfter(tournament, 3)[0].seatId;
     expect(tableAfter(tournament, 3, [], new Set([leader])).at(-1)!.seatId).toBe(leader);
+  });
+});
+
+describe('marketReport', () => {
+  const footballer = (id: string, rating: number) => ({ id, name: id, positionGroup: 'MID' as const, imageUrl: null, currentClub: null, nationality: null, league: null, rating });
+  const seat = (seatId: string, budget: number, buys: Array<[string, number, number]>) => ({
+    seatId, budget,
+    squad: { GK: [], DEF: [], MID: buys.map(([id, rating]) => footballer(id, rating)), FWD: [] },
+    paid: Object.fromEntries(buys.map(([id, , price]) => [id, price])),
+  });
+  it('names the cheap star the steal, the dear disappointment the flop, and the biggest spender and saver', () => {
+    const report = marketReport({ seats: [
+      seat('a', 5, [['cheap-star', 88, 4], ['fair', 80, 20]]),
+      seat('b', 40, [['dear-dud', 70, 60], ['fine', 78, 15]]),
+    ] } as never);
+    expect(report.steal?.footballer.id).toBe('cheap-star');
+    expect(report.flop?.footballer.id).toBe('dear-dud');
+    expect(report.priciest?.footballer.id).toBe('dear-dud');
+    expect(report.best?.footballer.id).toBe('cheap-star');
+    expect(report.spender).toEqual({ seatId: 'b', spent: 75 });
+    expect(report.saver).toEqual({ seatId: 'b', left: 40 });
+  });
+  it('has no steal or flop with fewer than three signings', () => {
+    const report = marketReport({ seats: [seat('a', 0, [['x', 80, 10], ['y', 70, 20]])] } as never);
+    expect(report.steal).toBeNull();
+    expect(report.flop).toBeNull();
+    expect(report.priciest?.footballer.id).toBe('y');
   });
 });

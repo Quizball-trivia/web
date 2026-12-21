@@ -4,7 +4,7 @@ import { BadgeUnlockStrip } from "@/features/flair/unlock/BadgeUnlockStrip";
 import { useUnlockFeedEnabled } from "@/features/unlock/useUnlockFeed";
 import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Award, Flame, LifeBuoy, Snowflake, Target, X } from "lucide-react";
+import { Award, Flame, Snowflake, Target, X } from "lucide-react";
 import { StreakFlame } from "@/features/streaks/StreakFlame";
 import { useLocale } from "@/contexts/LocaleContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
@@ -16,7 +16,7 @@ import { useShowingMoment } from "@/stores/moment.store";
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as const;
 
-type Row = { key: string; label: string; coins: number; helplines: number; icon: "coin" | "flame" | "award" };
+type Row = { key: string; label: string; coins: number; icon: "coin" | "flame" | "award" };
 
 function receiptRows(receipts: RewardReceipt[], tr: (key: string, params?: Record<string, string | number>) => string): Row[] {
   const rows: Row[] = [];
@@ -24,14 +24,14 @@ function receiptRows(receipts: RewardReceipt[], tr: (key: string, params?: Recor
   const order: Record<RewardReceipt["kind"], number> = { first_finish: 0, matchday: 1, streak: 2, streak_30: 3, debut: 4 };
   const sorted = [...receipts].sort((a, b) => order[a.kind] - order[b.kind]);
   for (const [i, r] of sorted.entries()) {
-    if (r.kind === "matchday") rows.push({ key: `m${i}`, label: tr("rewards.receiptMatchday", { step: r.detail.step ?? 1 }), coins: r.coins, helplines: r.helplines, icon: "coin" });
+    if (r.kind === "matchday") rows.push({ key: `m${i}`, label: tr("rewards.receiptMatchday", { step: r.detail.step ?? 1 }), coins: r.coins, icon: "coin" });
     else if (r.kind === "first_finish") {
       const daily = r.detail.kind === "daily";
-      rows.push({ key: `f${i}`, label: tr(daily ? "rewards.receiptDaily" : "rewards.receiptFirstFinish"), coins: r.detail.base ?? r.coins, helplines: 0, icon: "coin" });
-      if ((r.detail.bonus ?? 0) > 0) rows.push({ key: `g${i}`, label: tr(daily ? "rewards.receiptPerfect" : "rewards.receiptGood"), coins: r.detail.bonus!, helplines: 0, icon: "coin" });
-    } else if (r.kind === "streak") rows.push({ key: `s${i}`, label: tr("rewards.receiptStreak", { days: r.detail.days ?? 0 }), coins: r.coins, helplines: r.helplines, icon: "flame" });
-    else if (r.kind === "streak_30") rows.push({ key: `e${i}`, label: tr("rewards.receiptStreakEvery", { days: r.detail.days ?? 30 }), coins: r.coins, helplines: 0, icon: "flame" });
-    else if (r.kind === "debut") rows.push({ key: `d${i}`, label: tr("rewards.receiptDebut"), coins: 0, helplines: 0, icon: "award" });
+      rows.push({ key: `f${i}`, label: tr(daily ? "rewards.receiptDaily" : "rewards.receiptFirstFinish"), coins: r.detail.base ?? r.coins, icon: "coin" });
+      if ((r.detail.bonus ?? 0) > 0) rows.push({ key: `g${i}`, label: tr(daily ? "rewards.receiptPerfect" : "rewards.receiptGood"), coins: r.detail.bonus!, icon: "coin" });
+    } else if (r.kind === "streak") rows.push({ key: `s${i}`, label: tr("rewards.receiptStreak", { days: r.detail.days ?? 0 }), coins: r.coins, icon: "flame" });
+    else if (r.kind === "streak_30") rows.push({ key: `e${i}`, label: tr("rewards.receiptStreakEvery", { days: r.detail.days ?? 30 }), coins: r.coins, icon: "flame" });
+    else if (r.kind === "debut") rows.push({ key: `d${i}`, label: tr("rewards.receiptDebut"), coins: 0, icon: "award" });
   }
   return rows;
 }
@@ -141,11 +141,6 @@ export function RewardSheet({ state, onClose }: { state: RewardsState; onClose: 
                   <span className="truncate">{row.label}</span>
                 </span>
                 <span className="flex shrink-0 items-center gap-2 font-poppins text-sm font-bold tabular-nums">
-                  {row.helplines > 0 && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-brand-cyan/15 px-2 py-0.5 text-[11px] text-brand-cyan">
-                      <LifeBuoy className="size-3" aria-hidden />{tr("rewards.helplines", { count: row.helplines })}
-                    </span>
-                  )}
                   {row.coins > 0 && <span className="text-brand-yellow">+{row.coins}</span>}
                 </span>
               </motion.li>

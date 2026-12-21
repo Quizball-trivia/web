@@ -43,7 +43,7 @@ export function useRankResult(matchId: string | null, enabled = true, source: "r
       timer = window.setTimeout(waitTick, WAITING_MS);
     };
     const onResult = (pushed: RankResultPayload) => {
-      if (pushed.matchId !== matchId && (!alsoId || pushed.matchId !== alsoId)) return;
+      if (pushed.source !== source || (pushed.matchId !== matchId && (!alsoId || pushed.matchId !== alsoId))) return;
       const p = pushed.matchId === matchId ? pushed : { ...pushed, matchId };
       // A late "still working" answer never replaces a result that is already in.
       if (done && p.state === "pending") return;
@@ -70,5 +70,5 @@ export function useRankResult(matchId: string | null, enabled = true, source: "r
       s.off("connect", ask);
     };
   }, [matchId, alsoId, enabled, source, queryClient]);
-  return result?.matchId === matchId ? result : null;
+  return enabled && result?.source === source && result.matchId === matchId ? result : null;
 }

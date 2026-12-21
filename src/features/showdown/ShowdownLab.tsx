@@ -18,7 +18,7 @@ import { BadgeMedal } from '@/features/flair/BadgeMedal';
 import { FlairFrame } from '@/features/flair/FlairFrame';
 import { STORE_FRAME_BY_ID, TIERS, tierLabel, type Tier } from '@/features/flair/catalog';
 import { BOARD_CLUB_IDS, clubOf } from '@/features/leaderboard/boards';
-import { BALL_ITEMS } from '@/features/play-redesign/helplines/locker';
+import { BALL_ITEMS } from '@/features/play-redesign/cosmetics/locker';
 import { SCENES, type StadiumId } from '@/features/stadiums/art/scenes';
 import { STADIUM_BY_ID } from '@/features/stadiums/catalog';
 import { YOU_PRESET } from '@/features/stage-games/fixtures';

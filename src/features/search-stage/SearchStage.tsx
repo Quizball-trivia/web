@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { kitOf } from '@/features/card-animations/CardFigure';
-import { useMyCosmetics } from '@/features/play-redesign/helplines/quizMatchItems';
+import { useMyCosmetics } from '@/features/play-redesign/cosmetics/quizMatchItems';
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from '@/features/zone-match/AvatarFullBody';
 import { CELEBRATION_LIST, CLASSIC_CELEBRATION, type Celebration } from '@/features/zone-match/zoneMatch.celebrations';
 import { useAvatarKit } from '@/lib/avatars/kitContext';

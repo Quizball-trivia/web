@@ -11,9 +11,9 @@ import { isHubPath, isPlaySurface } from '@/lib/routes/publicHub';
 
 const ALL_MOBILE_NAV_ITEMS = [
   { path: '/play', labelKey: 'navigation.home', icon: Home },
+  { path: '/social', labelKey: 'navigation.friends', icon: Users },
   { path: '/leaderboard', labelKey: 'navigation.leaderboard', icon: Medal },
   { path: '/events', labelKey: 'navigation.events', icon: CalendarDays },
-  { path: '/play/friend', labelKey: 'navigation.lobbies', icon: Users },
   { path: '/store', labelKey: 'navigation.store', icon: Gem },
 ] as const;
 
@@ -23,6 +23,9 @@ export const MOBILE_NAV_ITEMS = ALL_MOBILE_NAV_ITEMS;
 
 export const HIDE_NAV_PATHS = ['/game', '/onboarding', '/pistas', '/buscaminas', '/ultimo', '/minuto', '/ortak-futbolcu', '/son-harfle', '/daily-grid', '/football-tenable', '/horserace', '/codenames', '/dato-falso-futbolero', '/conexiones-futboleras', '/football-darts-501', '/football-draft'];
 export const HEADER_PATHS = ['/', '/play', '/events', '/leaderboard', '/social', '/profile', '/store', '/career', '/daily'];
+
+/** The floating friends button: built, but not in this release (owner, 2026-12-21). */
+export const FRIENDS_LAUNCHER_RELEASED = false;
 
 // Only browsing surfaces opt in. New game routes should never pick up a floating control.
 const FRIENDS_SCREENS = new Set([
@@ -45,10 +48,10 @@ export function showsHeader(currentPath: string): boolean {
   return HEADER_PATHS.some((p) => (p === '/' ? currentPath === '/' : currentPath.startsWith(p)));
 }
 
-/** Friends, player search and rooms share the Lobbies navigation entry. */
+/** Friends and Rooms share one Friends navigation entry, with tabs to switch between them (owner 12-21). */
 export function navPathOf(currentPath: string): string {
-  if (currentPath === '/play/friend' || currentPath === '/social' || currentPath === '/friend' || currentPath.startsWith('/friend/room/')) {
-    return '/play/friend';
+  if (currentPath === '/social' || currentPath === '/play/friend' || currentPath === '/friend' || currentPath.startsWith('/friend/room/')) {
+    return '/social';
   }
   return isPlaySurface(currentPath) ? '/play' : currentPath;
 }

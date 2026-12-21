@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type HTMLAttributes, type MouseEventHandler, type ReactNode } from "react";
 import Image from "next/image";
-import { ArrowDown, Check, Clock3, Flame, Play, Star, Ticket } from "lucide-react";
+import Link from "next/link";
+import { ArrowDown, Check, Clock3, Flame, Play } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { GAME_DURATIONS } from "../gameDurations";
 import { GameplayPreview } from "../GameplayPreview";
@@ -161,7 +162,8 @@ export function SkyBanner({
   caption: string;
   reset: string;
   cta: string;
-  streakLabel: string;
+  /** Null while the streak is still unknown, so it never asks a player with a streak to start one. */
+  streakLabel: string | null;
   bonus: { days: number; coins: number } | null;
   guest: boolean;
 } & Action) {
@@ -175,13 +177,14 @@ export function SkyBanner({
           {played && <Check size={15} aria-hidden />}
           {played && subtitle ? subtitle : caption}
           {!played && <span><Clock3 size={13} aria-hidden />{t("profileCollection.playStats.minutes", { m: Math.round(GAME_DURATIONS["sky-shot"].medianSec / 60) })}</span>}
-          {!played && <span className={s.tickets}><Ticket size={15} strokeWidth={2.4} aria-hidden />{t("playSeason3.extraRankedTickets")}</span>}
           {played && reset && <span>{reset}</span>}
         </span>
         {!played && <span className="sr-only">{subtitle}</span>}
       </span>
       <span className={s.skyBadges}>
-        <em><Flame size={17} fill="currentColor" aria-hidden />{guest ? <><Coin />{t("playSeason3.memberPerks")}</> : streakLabel}</em>
+        {(guest || streakLabel) && (
+          <em><Flame size={17} fill="currentColor" aria-hidden />{guest ? <><Coin />{t("playSeason3.memberPerks")}</> : streakLabel}</em>
+        )}
         {bonus && bonus.coins > 0 && (
           <span className={s.bonus}>
             {t("rewards.calendarStep", { step: bonus.days })}
@@ -215,12 +218,12 @@ export function SkyBanner({
 export function GameTile({
   game,
   primary,
-  favourite,
-  onFavourite,
   label,
+  description,
+  badge,
+  done,
   onClick,
-}: { game: GameArt; primary?: boolean; favourite?: boolean; onFavourite: () => void; label: ReactNode } & Action) {
-  const { t } = useLocale();
+}: { game: GameArt; primary?: boolean; label: ReactNode; description?: string; badge?: string | null; done?: boolean } & Action) {
   const { show, handlers } = usePreview(game.slug);
   if (primary)
     return (
@@ -245,19 +248,6 @@ export function GameTile({
         </button>
       </div>
     );
-  const starLabel = t(favourite ? "playSeason3.unpin" : "playSeason3.pin", { title: game.title });
-  const star = (
-    <button
-      className={s.star}
-      type="button"
-      aria-pressed={favourite}
-      title={starLabel}
-      aria-label={starLabel}
-      onClick={onFavourite}
-    >
-      <Star size={18} aria-hidden fill={favourite ? "currentColor" : "none"} />
-    </button>
-  );
   return (
     <div className={s.tile}>
       <button
@@ -270,6 +260,7 @@ export function GameTile({
       >
         <span className={s.pic}>
           <LibraryArt game={game} />
+          {badge && <span className={s.dailyBadge} data-done={done || undefined}>{done && <Check size={11} strokeWidth={3.4} aria-hidden />}{badge}</span>}
           {show && (
             <span className={s.clip}>
               <GameplayPreview slug={game.slug} glow={game.color} />
@@ -277,9 +268,9 @@ export function GameTile({
           )}
         </span>
         <b>{game.title}</b>
-        <small>{label}</small>
+        {description && <span className={s.desc}>{description}</span>}
+        {label && <small>{label}</small>}
       </button>
-      {star}
     </div>
   );
 }
@@ -288,52 +279,39 @@ export interface PlayCopy {
   ranked: string;
   friendly: string;
   hint: string;
-  create: string;
-  join: string;
-  more: string;
-  subtitle: string;
 }
 export function PlayGrid({
+  profile,
   sky,
   primary,
   more,
-  onCreate,
-  onJoin,
+  onFriendly,
   copy,
-  pending = false,
 }: {
+  profile?: ReactNode;
   sky: ReactNode;
   primary: ReactNode;
   more: ReactNode;
-  onCreate: () => void;
-  onJoin: () => void;
+  /** Guests without friend rooms sign in first instead (the click is cancelled). */
+  onFriendly?: MouseEventHandler<HTMLAnchorElement>;
   copy: PlayCopy;
-  pending?: boolean;
 }) {
   const preview = useGridPreview();
   return (
     <PreviewContext.Provider value={preview}>
+      {profile}
       {sky}
       <h2 id="ranked-games" tabIndex={-1} className={s.rankedHeading}>{copy.ranked}</h2>
       <div className={s.main4}>
         {primary}
-        <div className={s.rk + " " + s.fr}>
+        {/* One tap to the rooms page: create, join by code or pick a public room there (owner 12-20). */}
+        <Link href="/play/friend" className={s.rk + " " + s.fr} data-play-card="friendly" onClick={onFriendly}>
           <span>
             <b>{copy.friendly}</b>
             <em>{copy.hint}</em>
           </span>
-          <div>
-            <button type="button" className={s.y} onClick={onCreate} disabled={pending}>
-              {copy.create}
-            </button>
-            <button type="button" className={s.w} onClick={onJoin} disabled={pending}>
-              {copy.join}
-            </button>
-          </div>
-        </div>
+        </Link>
       </div>
-      <h2>{copy.more}</h2>
-      {copy.subtitle && <p className={s.sub}>{copy.subtitle}</p>}
       {more}
     </PreviewContext.Provider>
   );

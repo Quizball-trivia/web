@@ -24,7 +24,7 @@ export function OptionDressingRoom({ b }: { b: Browse }) {
     <div className="space-y-5">
       <DressingRoom b={b} slot={slot} onSlot={setSlot} entry={entry} onEntry={setEntry} layout="stage" />
       <div className="grid grid-cols-2 gap-2 pb-24 lg:max-w-[640px] lg:pb-0">
-        {(["helplines", "coins"] as const).filter((s) => (b.bySlot.get(s) ?? []).length > 0).map((s) => {
+        {(["coins"] as const).filter((s) => (b.bySlot.get(s) ?? []).length > 0).map((s) => {
           const Icon = SLOT_ICON[s];
           return (
             <button key={s} type="button" onClick={() => nav.open(s)} className="flex h-14 items-center gap-2.5 rounded-[14px] border border-white/10 bg-store-card px-3 text-left hover:border-white/30">

@@ -15,7 +15,7 @@ export const STORAGE_KEYS = {
   WALKTHROUGH_COMPLETE: 'quizball_walkthrough_complete',
   PLAYER_STATE: 'quizball_player_state',
   USER_PREFERENCES: 'quizball_user_preferences',
-  STORE_WALLET: 'quizball_store_wallet_v3',
+  STORE_WALLET: 'quizball_store_wallet_v4',
   POST_AUTH_REDIRECT: 'quizball_post_auth_redirect',
   MOBILE_VERIFICATION_REMINDER_DISMISSALS: 'quizball_mobile_verification_reminder_dismissals',
 
@@ -41,8 +41,8 @@ const MIGRATIONS: Partial<Record<string, StorageKey>> = {
   'lastWheelSpin': STORAGE_KEYS.WHEEL_SPIN_TIMESTAMP,
 };
 
-// Older wallet caches are dropped, never imported: v1 holds pre-2026-12-12 ticket counts and v2 has no tickets.
-const RETIRED_KEYS = ['quizball_store_wallet', 'quizball_store_wallet_v2'];
+// Older wallet caches are dropped, never imported: v1 and v3 carry retired ranked ticket counts.
+const RETIRED_KEYS = ['quizball_store_wallet', 'quizball_store_wallet_v2', 'quizball_store_wallet_v3'];
 
 // Run migrations once eagerly rather than on every get() call
 let _migrated = false;

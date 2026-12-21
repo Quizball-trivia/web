@@ -638,8 +638,11 @@ function HandShapeArt({ shape, skin, skinShade }: { shape: HandShape; skin: stri
         [6.2, 26, 28, -5.5, 13.4],
         [17.4, 24.5, 25, -15, 13.2],
       ];
+      // Worn, not held: a blue cuff runs back over the wrist and the end of the forearm under a white strap, and the
+      // whole glove is only a little bigger than the bare hand.
       return (
-        <>
+        <g transform="scale(0.86)">
+          <path d="M-17 -30 L17 -30 L21 2 L-21 2 Z" fill={GLOVE_BLUE_DARK} />
           <g transform="translate(16 10) rotate(-48)">
             <path d="M-2 -2 Q-3 13 -1 25" stroke={GLOVE_LIME} strokeWidth={15.2} strokeLinecap="round" fill="none" />
           </g>
@@ -649,9 +652,9 @@ function HandShapeArt({ shape, skin, skinShade }: { shape: HandShape; skin: stri
               <path d={`M0 0 Q${i < 2 ? 1.2 : -1.2} ${(len * 0.55).toFixed(1)} 0 ${len}`} stroke={GLOVE_LIME} strokeWidth={w} strokeLinecap="round" fill="none" />
             </g>
           ))}
-          <rect x={-23} y={-10} width={46} height={11} rx={4} fill={GLOVE_STRAP} />
+          <rect x={-21} y={-16} width={42} height={10} rx={4} fill={GLOVE_STRAP} />
           <path d="M-13 16 Q0 22 13 16" stroke={GLOVE_BLUE_DARK} strokeWidth={3} fill="none" strokeLinecap="round" />
-        </>
+        </g>
       );
     }
     case 'flag':

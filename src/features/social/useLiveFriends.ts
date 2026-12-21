@@ -27,18 +27,21 @@ async function command(cmd: FriendsCommand) {
   return result;
 }
 
-export function useLiveFriends(viewer: string, peer: string | null, rosterVersion: number) {
+export function useSocketVisible() {
+  return useSyncExternalStore(subscribe, () => getSocket().connected && !document.hidden, () => false);
+}
+
+/**
+ * Each friend's presence, shared by the friends panel and the Friends page (one cache entry, one fetcher). Only
+ * the caller that passes `poll` refreshes it on a timer; every caller refetches when the roster changes.
+ */
+export function useFriendActivity(viewer: string | null | undefined, rosterVersion: number, poll: boolean) {
   const client = useQueryClient();
-  const { t } = useLocale();
-  const visible = useSyncExternalStore(
-    subscribe,
-    () => getSocket().connected && !document.hidden,
-    () => false,
-  );
+  const visible = useSocketVisible();
   const list = useQuery({
     queryKey: ["friend-activity", viewer],
-    enabled: visible && !!rosterVersion,
-    refetchInterval: 30_000,
+    enabled: visible && !!viewer && !!rosterVersion,
+    refetchInterval: poll ? 30_000 : false,
     staleTime: 0,
     retry: 1,
     gcTime: 0,
@@ -52,6 +55,13 @@ export function useLiveFriends(viewer: string, peer: string | null, rosterVersio
     if (rosterVersion)
       void client.invalidateQueries({ queryKey: ["friend-activity", viewer] }, { cancelRefetch: false });
   }, [rosterVersion, client, viewer]);
+  return { list, visible };
+}
+
+export function useLiveFriends(viewer: string, peer: string | null, rosterVersion: number) {
+  const client = useQueryClient();
+  const { t } = useLocale();
+  const { list, visible } = useFriendActivity(viewer, rosterVersion, true);
   const unread = list.data?.find((row) => row.friendId === peer)?.unread;
   const history = useQuery({
     queryKey: ["friend-thread", viewer, peer],

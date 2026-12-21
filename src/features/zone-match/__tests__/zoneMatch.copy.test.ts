@@ -40,8 +40,7 @@ describe('zone match copy', () => {
 
   it.each(translated)('%s has no empty strings and left nothing in English that should not be', (code) => {
     // Words that stay the same in a locale's football or game vocabulary.
-    // The Season 3 helplines' names are product names, English in every locale (like the shop's).
-    const sharedSameAsEnglish = /^(brand\[0\]|cards\.(fifty-fifty|var-review|tiki-taka|ask-the-fans|freeze-frame|crowd-noise|shuffle-press)\.name|notes\.first-touch)$/;
+    const sharedSameAsEnglish = /^(brand\[0\]|cards\.(fifty-fifty|var-review|tiki-taka)\.name|notes\.first-touch)$/;
     const same = leaves(ZONE_MATCH_COPY[code] as unknown as Tree).filter(([path, text]) => {
       expect(text.trim().length, `${code}.${path}`).toBeGreaterThan(0);
       return text === enByPath.get(path) && !sharedSameAsEnglish.test(path) && /[A-Za-z]{4}/.test(text);

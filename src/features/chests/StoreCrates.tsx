@@ -20,10 +20,11 @@ import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { useStoreSearchQuery } from "@/features/store/search/StoreSearchProvider";
 import { UnlockMoment, type UnlockItem } from "@/features/unlock/UnlockMoment";
 import { isAccountMismatch } from "@/lib/auth/expectedUser";
-import { SEASON_3_ENABLED } from "@/lib/config";
+import { CUP_DRAW_ENABLED } from "@/lib/config";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { useStoreWallet } from "@/lib/queries/store.queries";
+import { toStoreWallet } from "@/lib/queries/storeWallet";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { MomentLayer, unlockShowing, useMomentStore } from "@/stores/moment.store";
@@ -59,8 +60,8 @@ export function StoreCrates() {
   const queryClient = useQueryClient();
   const router = useRouter();
   const reduce = useReducedMotion() ?? false;
-  const crates = useQuery({ queryKey: [...CRATES_QUERY_KEY, account], queryFn: () => fetchCrates(account!), enabled: SEASON_3_ENABLED && !!account, staleTime: 60_000 });
-  const wallet = useStoreWallet({ enabled: SEASON_3_ENABLED });
+  const crates = useQuery({ queryKey: [...CRATES_QUERY_KEY, account], queryFn: () => fetchCrates(account!), enabled: CUP_DRAW_ENABLED && !!account, staleTime: 60_000 });
+  const wallet = useStoreWallet({ enabled: CUP_DRAW_ENABLED });
   const coins = wallet.data?.coins ?? 0;
 
   // Each piece of UI state names its account; another account signed in = it is simply not shown.
@@ -128,7 +129,7 @@ export function StoreCrates() {
   const shelfKnown = crates.isFetched;
   const shelfUsable = !!crates.data && !crates.data.blocked && crates.data.crates.length > 0;
   useEffect(() => {
-    if (!SEASON_3_ENABLED || !account || !shelfKnown || recovered.current.has(account)) return;
+    if (!CUP_DRAW_ENABLED || !account || !shelfKnown || recovered.current.has(account)) return;
     recovered.current.add(account);
     void (async () => {
       const items: UnlockItem[] = [];
@@ -136,7 +137,7 @@ export function StoreCrates() {
       for (const { receipt, wallet: next } of await recoverOpens(account, shelfUsable)) {
         if (signedInAccount() !== account || !mounted.current) return;
         if (revealedOpens.has(receipt.requestId) || showingOpens.has(receipt.requestId)) continue;
-        queryClient.setQueryData(queryKeys.store.wallet(), next);
+        queryClient.setQueryData(queryKeys.store.wallet(), toStoreWallet(next));
         const listed = queryClient.getQueryData<CratesState | null>([...CRATES_QUERY_KEY, account])?.crates.find((c) => c.id === receipt.crateId);
         hold(receipt.requestId);
         ids.push(receipt.requestId);
@@ -154,12 +155,12 @@ export function StoreCrates() {
 
   const state = crates.data;
   const shelf = !!state && !state.blocked && state.crates.length > 0;
-  const history = useCrateHistory(account, SEASON_3_ENABLED && !shelf);
+  const history = useCrateHistory(account, CUP_DRAW_ENABLED && !shelf);
   // A reveal (a recovered open, say) that lands while the unlock feed's moment plays waits for it to end.
   const feedPlaying = useMomentStore(unlockShowing);
   const revealing = !!reveal && reveal.account === account && reveal.items.length > 0 && !feedPlaying;
   const spinning = !!spin && spin.account === account;
-  if (!SEASON_3_ENABLED || !account) return null;
+  if (!CUP_DRAW_ENABLED || !account) return null;
   const showShelf = shelf && !(searching && !spinning && !revealing);
   // Off, blocked or empty shelf: still the way to the member's receipts, when there are any.
   const showHistoryOnly = !shelf && !searching && (history.data?.opens.length ?? 0) > 0;
@@ -180,7 +181,7 @@ export function StoreCrates() {
       const { receipt, wallet: next } = await confirmOpen(owner, crate.id, crate.version);
       // A reply that lands after another account signed in touches nothing of theirs.
       if (signedInAccount() !== owner) return;
-      queryClient.setQueryData(queryKeys.store.wallet(), next);
+      queryClient.setQueryData(queryKeys.store.wallet(), toStoreWallet(next));
       // Unmounted meanwhile: the next mount's recovery reveals it.
       if (!mounted.current || revealedOpens.has(receipt.requestId) || showingOpens.has(receipt.requestId)) return;
       hold(receipt.requestId);

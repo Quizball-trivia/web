@@ -45,8 +45,8 @@ export function nextGoalText(t: Translate, goal: NextGoal): string {
     case "matchday_today":
       return tr("rewards.goalMatchdayToday", { number: goal.number, coins: goal.coins });
     case "calendar":
-      return tr(goal.helplines > 0 ? "rewards.goalCalendarHelpline" : "rewards.goalCalendar", { number: goal.number, coins: goal.coins });
+      return tr("rewards.goalCalendar", { number: goal.number, coins: goal.coins });
     case "streak":
-      return tr(goal.helplines > 0 ? "rewards.goalStreakHelpline" : "rewards.goalStreak", { days: goal.days, coins: goal.coins });
+      return tr("rewards.goalStreak", { days: goal.days, coins: goal.coins });
   }
 }

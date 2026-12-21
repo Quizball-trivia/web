@@ -7,7 +7,7 @@ import { expectedUserHeaders } from "@/lib/auth/expectedUser";
 import type { StoreProductDTO } from "@/lib/queries/store.queries";
 import { useAuthStore } from "@/stores/auth.store";
 import type { paths } from "@/types/api.generated";
-import type { CosmeticKind, Rarity } from "@/features/play-redesign/helplines/locker";
+import type { CosmeticKind, Rarity } from "@/features/play-redesign/cosmetics/locker";
 
 /*
  * Season 3 real-money products (Stripe Checkout): three coin packs and two bundles (Starter Kit with a ball the buyer

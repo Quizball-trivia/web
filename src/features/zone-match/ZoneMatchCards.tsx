@@ -381,8 +381,7 @@ export function CardInspector({
   onClose,
 }: {
   id: CardId;
-  /** 'use-below': a paid helpline, used only from the priced chips under the question. */
-  blocker: ReturnType<typeof handBlocker> | 'use-below';
+  blocker: ReturnType<typeof handBlocker>;
   onPlay: () => void;
   onClose: () => void;
 }) {

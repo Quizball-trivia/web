@@ -4,7 +4,6 @@ import { useCallback, useRef, useState } from "react";
 
 import { useFlairCopy, type FlairCopy } from "@/features/flair/copy";
 import { PlayerTitle } from "@/features/flair/PlayerTitle";
-import { helplineArt } from "@/features/play-redesign/helplines/helplineDefs";
 import { CardFigure } from "@/features/card-animations/CardFigure";
 import { RankFrameCard } from "@/features/profile/components/RankFrameCard";
 import { useTierLabel } from "@/hooks/useTierLabel";
@@ -66,7 +65,6 @@ const BADGE_SCALE = 0.8;
 
 function fitScale(reward: RoadReward): number {
   if (reward.kind === "coins") return COIN_SCALE;
-  if (reward.kind === "helpline") return ROUND_SCALE;
   if (reward.kind === "unknown") return 0.7;
   if (reward.item.slot === "ball") return ROUND_SCALE;
   if (reward.item.slot === "badge") return BADGE_SCALE;
@@ -96,7 +94,6 @@ export function RewardFit({ reward, hero = false, moving, playing, scale = 1, cl
 
 export function rewardName(reward: RoadReward, copy: RoadCopy, flair: FlairCopy, locale: string): string {
   if (reward.kind === "coins") return fill(copy.coins, { n: reward.amount.toLocaleString(locale) });
-  if (reward.kind === "helpline") return copy.helplines[reward.id];
   if (reward.kind === "unknown") return reward.slot ? copy.slots[reward.slot] : reward.key;
   return itemName(reward.item.id, copy, flair);
 }
@@ -319,10 +316,6 @@ export function RoadRewardArt({ reward, hero = false, moving = hero, className }
   if (reward.kind === "coins") {
     // eslint-disable-next-line @next/next/no-img-element -- the coin's own art, sized by its box
     return <img src={COIN_ART} alt="" draggable={false} className={cn("aspect-square object-contain", className)} />;
-  }
-  if (reward.kind === "helpline") {
-    // eslint-disable-next-line @next/next/no-img-element -- the helpline's own art
-    return <img src={helplineArt(reward.id)} alt="" draggable={false} className={cn("aspect-square object-contain", className)} />;
   }
   if (reward.kind === "unknown") return <UnknownArt className={className} />;
   const { item } = reward;

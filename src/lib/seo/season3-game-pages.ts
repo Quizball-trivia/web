@@ -16,7 +16,6 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
       title: "Kick Off",
       intro: "A live football quiz against one rival. You both draft five categories, take turns to attack, and every right answer moves the ball up the pitch. Score more goals than your rival in ten rounds to win.",
       howToPlay: [
-        "Take up to three helplines into the match, then find a rival.",
         "Each of you bans one category, then you take turns to draft five each.",
         "On your attack, pick one of your categories. Win the question and the ball moves one zone forward; win it in your rival's half and you score.",
         "Both right? A number question decides it: the closest guess wins. Level after ten rounds? Penalties.",
@@ -29,7 +28,6 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
       title: "Kick Off",
       intro: "ცოცხალი საფეხბურთო ქვიზი ერთი მეტოქის წინააღმდეგ. ორივე ირჩევთ ხუთ-ხუთ კატეგორიას, რიგრიგობით უტევთ და ყოველი სწორი პასუხი ბურთს წინ წევს. ათ რაუნდში მეტოქეზე მეტი გოლი გაიტანე და მოიგე.",
       howToPlay: [
-        "მატჩში წაიღე სამამდე დახმარება და იპოვე მეტოქე.",
         "თითოეული ერთ კატეგორიას ბლოკავთ, შემდეგ რიგრიგობით ირჩევთ ხუთ-ხუთს.",
         "შენს შეტევაზე აირჩიე შენი ერთ-ერთი კატეგორია. მოიგე კითხვა და ბურთი ერთი ზონით წინ მიდის; მოიგე მეტოქის ნახევარზე და გოლს გაიტან.",
         "ორივე სწორია? წყვეტს რიცხვითი კითხვა: იგებს უახლოესი პასუხი. ათი რაუნდის შემდეგ ფრეა? პენალტები.",
@@ -42,7 +40,6 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
       title: "Kick Off",
       intro: "Un quiz de fútbol en vivo contra un rival. Cada uno elige cinco categorías, atacan por turnos y cada acierto hace avanzar el balón. Márcale más goles a tu rival en diez rondas para ganar.",
       howToPlay: [
-        "Lleva hasta tres comodines al partido y busca un rival.",
         "Cada uno veta una categoría y luego eligen por turnos cinco cada uno.",
         "En tu ataque, elige una de tus categorías. Gana la pregunta y el balón avanza una zona; gánala en el campo rival y marcas.",
         "¿Aciertan los dos? Decide una pregunta numérica: gana la respuesta más cercana. ¿Empate tras diez rondas? Penaltis.",
@@ -55,7 +52,6 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
       title: "Kick Off",
       intro: "Tek bir rakibe karşı canlı futbol bilgi yarışması. İkiniz de beşer kategori seçersiniz, sırayla atak yaparsınız ve her doğru cevap topu ileri taşır. Kazanmak için on rauntta rakibinden fazla gol at.",
       howToPlay: [
-        "Maça en fazla üç joker al ve bir rakip bul.",
         "Her biriniz bir kategoriyi yasaklar, sonra sırayla beşer kategori seçersiniz.",
         "Kendi atağında kategorilerinden birini seç. Soruyu kazanırsan top bir bölge ilerler; rakip yarı sahada kazanırsan gol atarsın.",
         "İkiniz de doğru mu bildiniz? Sayı sorusu karar verir: en yakın tahmin kazanır. On raunttan sonra eşitlik mi? Penaltılar.",
@@ -68,7 +64,6 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
       title: "Kick Off",
       intro: "Футбольный квиз в прямом эфире против одного соперника. Вы оба выбираете по пять категорий, атакуете по очереди, и каждый верный ответ продвигает мяч вперёд. Забей больше соперника за десять раундов, чтобы победить.",
       howToPlay: [
-        "Возьми в матч до трёх подсказок и найди соперника.",
         "Каждый банит одну категорию, затем вы по очереди выбираете по пять.",
         "В своей атаке выбери одну из своих категорий. Выиграл вопрос — мяч продвигается на одну зону; выиграл на половине соперника — гол.",
         "Оба ответили верно? Решает числовой вопрос: побеждает самый близкий ответ. Ничья после десяти раундов? Пенальти.",
@@ -81,7 +76,6 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
       title: "Kick Off",
       intro: "Um quiz de futebol ao vivo contra um rival. Cada um escolhe cinco categorias, vocês atacam em turnos e cada resposta certa leva a bola para a frente. Marque mais gols que o rival em dez rodadas para vencer.",
       howToPlay: [
-        "Leve até três ajudas para a partida e encontre um rival.",
         "Cada um veta uma categoria e depois vocês escolhem cinco cada um, em turnos.",
         "No seu ataque, escolha uma das suas categorias. Ganhe a pergunta e a bola avança uma zona; ganhe no campo do rival e é gol.",
         "Os dois acertaram? Uma pergunta numérica decide: vence o palpite mais próximo. Empate depois de dez rodadas? Pênaltis.",
@@ -94,7 +88,6 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
       title: "Kick Off",
       intro: "Ein Live-Fußballquiz gegen einen Gegner. Ihr wählt beide fünf Kategorien, greift abwechselnd an, und jede richtige Antwort bringt den Ball nach vorn. Schieß in zehn Runden mehr Tore als dein Gegner, um zu gewinnen.",
       howToPlay: [
-        "Nimm bis zu drei Joker mit ins Match und such dir einen Gegner.",
         "Jeder sperrt eine Kategorie, dann wählt ihr abwechselnd je fünf.",
         "Bei deinem Angriff wählst du eine deiner Kategorien. Gewinnst du die Frage, rückt der Ball eine Zone vor; gewinnst du sie in der gegnerischen Hälfte, ist es ein Tor.",
         "Beide richtig? Eine Schätzfrage entscheidet: Die nächste Schätzung gewinnt. Nach zehn Runden unentschieden? Elfmeterschießen.",
@@ -107,7 +100,6 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
       title: "Kick Off",
       intro: "Kuis sepak bola langsung melawan satu lawan. Kalian memilih lima kategori, bergantian menyerang, dan setiap jawaban benar membawa bola maju. Cetak lebih banyak gol daripada lawan dalam sepuluh ronde untuk menang.",
       howToPlay: [
-        "Bawa hingga tiga bantuan ke pertandingan, lalu cari lawan.",
         "Kalian masing-masing memblokir satu kategori, lalu bergantian memilih lima kategori.",
         "Saat menyerang, pilih salah satu kategorimu. Menangkan pertanyaan dan bola maju satu zona; jika menang di area lawan, kamu mencetak gol.",
         "Kalian sama-sama benar? Pertanyaan angka menentukan pemenang: tebakan terdekat menang. Imbang setelah sepuluh ronde? Adu penalti.",
@@ -120,7 +112,6 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
       title: "ضربة البداية",
       intro: "اختبار كرة قدم مباشر ضد منافس واحد. تختاران معًا خمس فئات، وتهاجمان بالتناوب، وكل إجابة صحيحة تحرك الكرة إلى الأمام في الملعب. سجل أهدافًا أكثر من منافسك خلال 10 جولات لتفوز.",
       howToPlay: [
-        "أحضر معك حتى 3 وسائل مساعدة إلى المباراة، ثم ابحث عن منافس.",
         "يحظر كل منكما فئة واحدة، ثم تختاران بالتناوب خمس فئات لكل منكما.",
         "في هجومك، اختر إحدى فئاتك. اربح السؤال فتتقدم الكرة منطقة واحدة؛ وإذا فزت به في نصف ملعب منافسك تسجل هدفًا.",
         "كلاكما أجاب صحيحًا؟ يحسم سؤال الأرقام النتيجة: يفوز أقرب تخمين. تعادل بعد عشر جولات؟ ركلات الترجيح.",
@@ -133,7 +124,6 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
       title: "Kick Off",
       intro: "Un quiz di calcio in diretta contro un avversario. Scegliete cinque categorie a testa, attaccate a turno e ogni risposta esatta fa avanzare il pallone sul campo. Segna più gol del tuo avversario in dieci turni per vincere.",
       howToPlay: [
-        "Porta in partita fino a tre aiuti, poi trova un avversario.",
         "Ognuno esclude una categoria, poi scegliete a turno cinque categorie a testa.",
         "Quando attacchi, scegli una delle tue categorie. Se vinci la sfida, il pallone avanza di una zona; se vinci nella metà campo avversaria, segni.",
         "Avete risposto entrambi correttamente? Decide una domanda numerica: vince chi si avvicina di più. Pari dopo dieci turni? Si va ai rigori.",
@@ -146,7 +136,6 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
       title: "Kick Off",
       intro: "Un quiz de foot en direct face à un adversaire. Vous choisissez chacun cinq catégories, vous attaquez à tour de rôle et chaque bonne réponse fait avancer le ballon. Marque plus de buts que ton adversaire en dix manches pour gagner.",
       howToPlay: [
-        "Prends jusqu’à trois jokers pour le match, puis trouve un adversaire.",
         "Chacun bannit une catégorie, puis vous en choisissez cinq chacun à tour de rôle.",
         "Sur ton attaque, choisis une de tes catégories. Gagne la question et le ballon avance d’une zone ; gagne-la dans le camp adverse et tu marques.",
         "Vous avez juste tous les deux ? Une question à chiffre tranche : la réponse la plus proche gagne. Égalité après dix manches ? Tirs au but.",
@@ -159,7 +148,6 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
       title: "Kick Off",
       intro: "Ζωντανό ποδοσφαιρικό κουίζ απέναντι σε έναν αντίπαλο. Διαλέγετε από πέντε κατηγορίες, επιτίθεστε εναλλάξ και κάθε σωστή απάντηση φέρνει την μπάλα πιο μπροστά. Βάλε περισσότερα γκολ από τον αντίπαλο σε δέκα γύρους για να κερδίσεις.",
       howToPlay: [
-        "Πάρε έως τρεις βοήθειες στον αγώνα και βρες αντίπαλο.",
         "Ο καθένας αποκλείει μία κατηγορία και μετά διαλέγετε εναλλάξ από πέντε.",
         "Στην επίθεσή σου διάλεξε μία από τις κατηγορίες σου. Κέρδισε την ερώτηση και η μπάλα προχωρά μία ζώνη· κέρδισέ την στο μισό του αντιπάλου και σκοράρεις.",
         "Σωστοί και οι δύο; Αποφασίζει μια αριθμητική ερώτηση: κερδίζει η πιο κοντινή απάντηση. Ισοπαλία μετά από δέκα γύρους; Πέναλτι.",
@@ -491,62 +479,62 @@ export const SEASON3_PAGE_DETAILS: Record<Season3PageSlug, Record<SeoPageLocale,
     en: [
       "Kick Off is Quizball's live 1v1 football quiz. Once you are matched, both players draft from the same list of categories: each of you bans one in secret, then you take turns to pick until you have five each. A category one of you takes is gone for the other, and every ban and pick runs against the clock.",
       "A coin toss decides who kicks off. The match is ten rounds, five attacks each. On your attack you choose one of your categories and you both answer the same question. Win the duel and the ball moves one zone up the pitch; win it in your rival's half and you score. If you are both right, a number question decides the duel and the closest guess wins. If you both miss, the ball changes hands. A defender who is right while the attacker is wrong steals the ball and carries it forward, and close to goal that is a goal straight away.",
-      "Helplines are bought with coins in the store. Take up to three into a match: each works once and is used up only when you play it. Guests play without helplines. Level after ten rounds? Penalties: shooter and keeper answer the same question, and a right answer faster than the keeper's is a goal. Five each, then sudden death.",
+      "Level after ten rounds? Penalties: shooter and keeper answer the same question, and a right answer faster than the keeper's is a goal. Five each, then sudden death.",
     ],
     ka: [
       "Kick Off Quizball-ის ცოცხალი საფეხბურთო ქვიზია 1-1-ზე. მეტოქის პოვნისთანავე ორივე ერთი და იმავე სიიდან ირჩევთ კატეგორიებს: თითოეული ფარულად ბლოკავს ერთს, შემდეგ რიგრიგობით ირჩევთ, სანამ ხუთ-ხუთი არ გექნებათ. კატეგორია, რომელსაც ერთი აიღებს, მეორისთვის აღარ არის ხელმისაწვდომი, ყოველ ბლოკსა და არჩევანს კი დრო აქვს.",
       "ვინ დაიწყებს, მონეტა წყვეტს. მატჩი ათი რაუნდია, თითოეულს ხუთი შეტევა აქვს. შენს შეტევაზე ირჩევ შენს ერთ-ერთ კატეგორიას და ორივე ერთსა და იმავე კითხვას პასუხობთ. მოიგე დუელი და ბურთი ერთი ზონით წინ მიდის; მოიგე მეტოქის ნახევარზე და გოლს გაიტან. თუ ორივე სწორია, დუელს რიცხვითი კითხვა წყვეტს და იგებს უახლოესი პასუხი. თუ ორივე შეცდით, ბურთი მეტოქეს გადადის. დამცველი, რომელიც სწორად პასუხობს, როცა თავდამსხმელი ცდება, ბურთს ართმევს და წინ მიაქვს — კართან ახლოს ეს მაშინვე გოლია.",
-      "დახმარებები მაღაზიაში ქოინებით იყიდება. მატჩში სამამდე წაიღე: თითოეული ერთხელ მუშაობს და იხარჯება მხოლოდ მაშინ, როცა გამოიყენებ. სტუმრები დახმარებების გარეშე თამაშობენ. ათი რაუნდის შემდეგ ფრეა? პენალტები: დამრტყმელი და მეკარე ერთსა და იმავე კითხვას პასუხობენ, ხოლო მეკარეზე სწრაფი სწორი პასუხი გოლია. თითოეულს ხუთი, შემდეგ — პირველ შეცდომამდე.",
+      "ათი რაუნდის შემდეგ ფრეა? პენალტები: დამრტყმელი და მეკარე ერთსა და იმავე კითხვას პასუხობენ, ხოლო მეკარეზე სწრაფი სწორი პასუხი გოლია. თითოეულს ხუთი, შემდეგ — პირველ შეცდომამდე.",
     ],
     es: [
       "Kick Off es el quiz de fútbol 1 contra 1 en vivo de Quizball. Cuando encuentras rival, los dos eligen de la misma lista de categorías: cada uno veta una en secreto y luego eligen por turnos hasta tener cinco cada uno. Una categoría que se lleva uno ya no está para el otro, y cada veto y cada elección van contra el reloj.",
       "Una moneda decide quién saca. El partido dura diez rondas, cinco ataques cada uno. En tu ataque eliges una de tus categorías y los dos responden la misma pregunta. Gana el duelo y el balón avanza una zona; gánalo en el campo rival y marcas. Si aciertan los dos, una pregunta numérica decide el duelo y gana la respuesta más cercana. Si fallan los dos, el balón cambia de manos. Un defensor que acierta cuando el atacante falla roba el balón y lo lleva hacia delante, y cerca de la portería eso es gol directo.",
-      "Los comodines se compran con monedas en la tienda. Lleva hasta tres a un partido: cada uno funciona una vez y solo se gasta cuando lo usas. Los invitados juegan sin comodines. ¿Empate tras diez rondas? Penaltis: el que tira y el portero responden la misma pregunta, y un acierto más rápido que el del portero es gol. Cinco cada uno y luego muerte súbita.",
+      "¿Empate tras diez rondas? Penaltis: el que tira y el portero responden la misma pregunta, y un acierto más rápido que el del portero es gol. Cinco cada uno y luego muerte súbita.",
     ],
     tr: [
       "Kick Off, Quizball'un canlı 1'e 1 futbol bilgi yarışmasıdır. Eşleşince ikiniz de aynı kategori listesinden seçersiniz: her biriniz gizlice bir kategoriyi yasaklar, sonra beşer kategoriniz olana kadar sırayla seçersiniz. Birinizin aldığı kategori diğerine kalmaz ve her yasak ile her seçim süreyle yarışır.",
       "Kimin başlayacağına yazı tura karar verir. Maç on raunttur, her birinize beş atak. Kendi atağında kategorilerinden birini seçersin ve ikiniz de aynı soruyu yanıtlarsınız. Düelloyu kazan, top bir bölge ilerlesin; rakip yarı sahada kazan, gol at. İkiniz de doğru bilirseniz düelloyu bir sayı sorusu belirler ve en yakın tahmin kazanır. İkiniz de yanılırsanız top el değiştirir. Hücumcu yanılırken doğru bilen savunmacı topu kapar ve ileri taşır; kaleye yakınsa bu doğrudan gol olur.",
-      "Jokerler mağazadan jetonla alınır. Maça en fazla üç tane götür: her biri bir kez çalışır ve yalnızca kullandığında harcanır. Misafirler jokersiz oynar. On raunttan sonra eşitlik mi? Penaltılar: atıcı ve kaleci aynı soruyu yanıtlar, kaleciden hızlı doğru cevap goldür. Beşer atış, sonra ani ölüm.",
+      "On raunttan sonra eşitlik mi? Penaltılar: atıcı ve kaleci aynı soruyu yanıtlar, kaleciden hızlı doğru cevap goldür. Beşer atış, sonra ani ölüm.",
     ],
     ru: [
       "Kick Off — футбольный квиз 1 на 1 в прямом эфире от Quizball. Как только соперник найден, вы оба выбираете из одного списка категорий: каждый тайно банит одну, затем вы по очереди берёте категории, пока у каждого не станет пять. Категория, которую взял один, другому уже недоступна, а на каждый бан и выбор даётся ограниченное время.",
       "Кто начинает, решает жребий. Матч длится десять раундов, по пять атак у каждого. В своей атаке ты выбираешь одну из своих категорий, и вы оба отвечаете на один и тот же вопрос. Выиграл дуэль — мяч продвигается на одну зону; выиграл на половине соперника — гол. Если оба ответили верно, дуэль решает числовой вопрос, и побеждает самый близкий ответ. Если оба ошиблись, мяч переходит к сопернику. Защитник, ответивший верно, когда нападающий ошибся, отбирает мяч и продвигает его вперёд, а у самых ворот это сразу гол.",
-      "Подсказки покупаются за монеты в магазине. Бери в матч до трёх: каждая срабатывает один раз и тратится, только когда ты её используешь. Гости играют без подсказок. Ничья после десяти раундов? Пенальти: бьющий и вратарь отвечают на один вопрос, и верный ответ быстрее вратаря — это гол. По пять ударов, затем до первого промаха.",
+      "Ничья после десяти раундов? Пенальти: бьющий и вратарь отвечают на один вопрос, и верный ответ быстрее вратаря — это гол. По пять ударов, затем до первого промаха.",
     ],
     pt: [
       "Kick Off é o quiz de futebol 1x1 ao vivo do Quizball. Assim que o rival aparece, os dois escolhem da mesma lista de categorias: cada um veta uma em segredo e depois vocês escolhem em turnos até ter cinco cada um. Uma categoria que um pega não fica para o outro, e cada veto e escolha corre contra o relógio.",
       "Uma moeda decide quem dá a saída. A partida tem dez rodadas, cinco ataques para cada um. No seu ataque você escolhe uma das suas categorias e os dois respondem à mesma pergunta. Ganhe o duelo e a bola avança uma zona; ganhe no campo do rival e é gol. Se os dois acertam, uma pergunta numérica decide o duelo e vence o palpite mais próximo. Se os dois erram, a bola troca de lado. Um defensor que acerta quando o atacante erra rouba a bola e avança com ela, e perto do gol isso já é gol.",
-      "As ajudas são compradas com moedas na loja. Leve até três para uma partida: cada uma funciona uma vez e só é gasta quando você a usa. Convidados jogam sem ajudas. Empate depois de dez rodadas? Pênaltis: batedor e goleiro respondem à mesma pergunta, e uma resposta certa mais rápida que a do goleiro é gol. Cinco para cada um, depois morte súbita.",
+      "Empate depois de dez rodadas? Pênaltis: batedor e goleiro respondem à mesma pergunta, e uma resposta certa mais rápida que a do goleiro é gol. Cinco para cada um, depois morte súbita.",
     ],
     de: [
       "Kick Off ist Quizballs Live-Fußballquiz 1 gegen 1. Sobald ihr gepaart seid, wählt ihr beide aus derselben Kategorienliste: Jeder sperrt geheim eine Kategorie, dann wählt ihr abwechselnd, bis jeder fünf hat. Eine Kategorie, die einer nimmt, ist für den anderen weg, und jede Sperre und jede Wahl läuft gegen die Uhr.",
       "Ein Münzwurf entscheidet über den Anstoß. Das Match hat zehn Runden, fünf Angriffe für jeden. Bei deinem Angriff wählst du eine deiner Kategorien, und ihr beantwortet beide dieselbe Frage. Gewinnst du das Duell, rückt der Ball eine Zone vor; gewinnst du es in der gegnerischen Hälfte, ist es ein Tor. Liegt ihr beide richtig, entscheidet eine Schätzfrage das Duell, und die nächste Schätzung gewinnt. Liegt ihr beide falsch, wechselt der Ballbesitz. Ein Verteidiger, der richtig liegt, während der Angreifer falsch liegt, erobert den Ball und trägt ihn nach vorn, und nahe am Tor ist das sofort ein Treffer.",
-      "Joker kaufst du mit Münzen im Shop. Nimm bis zu drei mit ins Match: Jeder wirkt einmal und wird nur verbraucht, wenn du ihn einsetzt. Gäste spielen ohne Joker. Nach zehn Runden unentschieden? Elfmeterschießen: Schütze und Torwart beantworten dieselbe Frage, und eine richtige Antwort, die schneller ist als die des Torwarts, ist ein Tor. Fünf für jeden, dann Sudden Death.",
+      "Nach zehn Runden unentschieden? Elfmeterschießen: Schütze und Torwart beantworten dieselbe Frage, und eine richtige Antwort, die schneller ist als die des Torwarts, ist ein Tor. Fünf für jeden, dann Sudden Death.",
     ],
     id: [
       "Kick Off adalah kuis sepak bola 1v1 langsung dari Quizball. Setelah dipertemukan, kalian menyusun pilihan dari daftar kategori yang sama: masing-masing diam-diam melarang satu kategori, lalu bergantian memilih hingga masing-masing punya lima kategori. Kategori yang dipilih salah satu pemain tidak bisa dipilih pemain lainnya, dan setiap larangan serta pilihan dibatasi waktu.",
       "Lempar koin menentukan siapa yang memulai. Pertandingan terdiri dari sepuluh ronde, masing-masing mendapat lima giliran menyerang. Saat menyerang, pilih salah satu kategorimu dan kalian berdua menjawab pertanyaan yang sama. Menangkan duel dan bola maju satu zona di lapangan; menang di area lawan berarti kamu mencetak gol. Jika kalian sama-sama benar, pertanyaan angka menentukan pemenang duel dan tebakan yang paling mendekati menang. Jika kalian sama-sama salah, penguasaan bola berpindah. Bek yang menjawab benar saat penyerang salah merebut bola dan membawanya maju; jika sudah dekat gawang, itu langsung menjadi gol.",
-      "Bantuan dibeli dengan koin di toko. Bawa hingga tiga bantuan ke pertandingan: masing-masing hanya bisa dipakai sekali dan baru terpakai saat kamu menggunakannya. Pemain tamu bermain tanpa bantuan. Imbang setelah sepuluh ronde? Adu penalti: penendang dan penjaga gawang menjawab pertanyaan yang sama, dan jawaban benar yang lebih cepat daripada jawaban penjaga gawang menghasilkan gol. Masing-masing mendapat lima tendangan, lalu lanjut ke babak sudden death.",
+      "Imbang setelah sepuluh ronde? Adu penalti: penendang dan penjaga gawang menjawab pertanyaan yang sama, dan jawaban benar yang lebih cepat daripada jawaban penjaga gawang menghasilkan gol. Masing-masing mendapat lima tendangan, lalu lanjut ke babak sudden death.",
     ],
     ar: [
       "ضربة البداية هي اختبار Quizball مباشر في كرة القدم بين لاعبين 1v1. بعد مطابقتك مع منافس، يختار كلاكما من القائمة نفسها من الفئات: يحظر كل منكما فئة سرًا، ثم تختاران بالتناوب حتى يكون لدى كل منكما خمس فئات. تُستبعد عن الآخر أي فئة يختارها أحدكما، وتجري كل عمليات الحظر والاختيار في وقت محدد.",
       "تحدد القرعة من يبدأ اللعب. تتكون المباراة من عشر جولات، ولكل لاعب خمس هجمات. في هجومك تختار إحدى فئاتك، ويجيب كلاكما عن السؤال نفسه. اربح المواجهة فتتقدم الكرة منطقة واحدة في الملعب؛ وإذا فزت بها في نصف ملعب منافسك تسجل هدفًا. إذا أجاب كلاكما إجابة صحيحة، يحسم سؤال الأرقام المواجهة ويفوز أقرب تخمين. إذا أخطأتما معًا، تنتقل الكرة إلى المنافس. أما المدافع الذي يجيب صحيحًا بينما يخطئ المهاجم فيستولي على الكرة ويتقدم بها، وإذا كان قريبًا من المرمى يسجل هدفًا فورًا.",
-      "تُشترى وسائل المساعدة بالعملات من المتجر. خذ معك حتى ثلاث وسائل إلى المباراة؛ تعمل كل واحدة مرة واحدة ولا تُستهلك إلا عند استخدامها. يلعب الضيوف دون وسائل مساعدة. تعادل بعد عشر جولات؟ ركلات الترجيح: يجيب المسدد وحارس المرمى عن السؤال نفسه، وتُحتسب الإجابة الصحيحة الأسرع من إجابة الحارس هدفًا. خمس ركلات لكل لاعب، ثم الموت المفاجئ.",
+      "تعادل بعد عشر جولات؟ ركلات الترجيح: يجيب المسدد وحارس المرمى عن السؤال نفسه، وتُحتسب الإجابة الصحيحة الأسرع من إجابة الحارس هدفًا. خمس ركلات لكل لاعب، ثم الموت المفاجئ.",
     ],
     it: [
       "Kick Off è il quiz di calcio 1 contro 1 in diretta di Quizball. Dopo l’abbinamento, entrambi scegliete dalla stessa lista di categorie: ognuno ne esclude una in segreto, poi scegliete a turno fino ad averne cinque a testa. La categoria scelta da uno non è più disponibile per l’altro e ogni esclusione e scelta va fatta entro il tempo limite.",
       "Il lancio della moneta decide chi attacca per primo. La partita dura dieci turni, con cinque attacchi a testa. Quando attacchi, scegli una delle tue categorie e rispondete entrambi alla stessa domanda. Se vinci la sfida, il pallone avanza di una zona; se vinci nella metà campo avversaria, segni. Se indovinate entrambi, una domanda numerica decide la sfida e vince chi si avvicina di più. Se sbagliate entrambi, il possesso passa all’avversario. Se il difensore indovina e l’attaccante sbaglia, il difensore recupera il pallone e avanza; vicino alla porta, segna subito.",
-      "Puoi acquistare gli aiuti con le monete nel negozio. Portane fino a tre in partita: ciascuno funziona una volta e viene consumato solo quando lo usi. Chi gioca come ospite non può usare aiuti. Pari dopo dieci turni? Si va ai rigori: rigorista e portiere rispondono alla stessa domanda e, se il rigorista indovina prima del portiere, segna. Cinque rigori a testa, poi si va a oltranza.",
+      "Pari dopo dieci turni? Si va ai rigori: rigorista e portiere rispondono alla stessa domanda e, se il rigorista indovina prima del portiere, segna. Cinque rigori a testa, poi si va a oltranza.",
     ],
     fr: [
       "Kick Off est le quiz de foot en 1v1 en direct de Quizball. Dès que l’adversaire est trouvé, vous choisissez tous les deux dans la même liste de catégories : chacun en bannit une en secret, puis vous choisissez à tour de rôle jusqu’à en avoir cinq chacun. Une catégorie prise par l’un n’est plus disponible pour l’autre, et chaque bannissement et chaque choix se font contre la montre.",
       "Un tirage à pile ou face désigne qui donne le coup d’envoi. Le match dure dix manches, cinq attaques chacun. Sur ton attaque, tu choisis une de tes catégories et vous répondez tous les deux à la même question. Gagne le duel et le ballon avance d’une zone ; gagne-le dans le camp adverse et tu marques. Si vous avez juste tous les deux, une question à chiffre tranche le duel et la réponse la plus proche gagne. Si vous vous trompez tous les deux, le ballon change de camp. Un défenseur qui a juste quand l’attaquant se trompe récupère le ballon et le porte vers l’avant, et près du but, c’est but direct.",
-      "Les jokers s’achètent avec des pièces dans la boutique. Emporte-en jusqu’à trois dans un match : chacun fonctionne une fois et n’est consommé que si tu le joues. Les invités jouent sans jokers. Égalité après dix manches ? Tirs au but : le tireur et le gardien répondent à la même question, et une bonne réponse plus rapide que celle du gardien vaut un but. Cinq chacun, puis mort subite.",
+      "Égalité après dix manches ? Tirs au but : le tireur et le gardien répondent à la même question, et une bonne réponse plus rapide que celle du gardien vaut un but. Cinq chacun, puis mort subite.",
     ],
     el: [
       "Το Kick Off είναι το ζωντανό ποδοσφαιρικό κουίζ 1 εναντίον 1 του Quizball. Μόλις βρεθεί αντίπαλος, διαλέγετε και οι δύο από την ίδια λίστα κατηγοριών: ο καθένας αποκλείει κρυφά μία και μετά διαλέγετε εναλλάξ μέχρι να έχει ο καθένας πέντε. Μια κατηγορία που παίρνει ο ένας δεν μένει για τον άλλον, και κάθε αποκλεισμός και επιλογή γίνεται με χρόνο.",
       "Ένα κέρμα αποφασίζει ποιος ξεκινά. Ο αγώνας έχει δέκα γύρους, πέντε επιθέσεις ο καθένας. Στην επίθεσή σου διαλέγεις μία από τις κατηγορίες σου και απαντάτε και οι δύο στην ίδια ερώτηση. Κέρδισε τη μονομαχία και η μπάλα προχωρά μία ζώνη· κέρδισέ τη στο μισό του αντιπάλου και σκοράρεις. Αν απαντήσετε και οι δύο σωστά, τη μονομαχία κρίνει μια αριθμητική ερώτηση και κερδίζει η πιο κοντινή απάντηση. Αν κάνετε και οι δύο λάθος, η μπάλα αλλάζει χέρια. Ένας αμυντικός που απαντά σωστά ενώ ο επιτιθέμενος κάνει λάθος κλέβει την μπάλα και την πάει μπροστά, και κοντά στην εστία αυτό είναι κατευθείαν γκολ.",
-      "Οι βοήθειες αγοράζονται με νομίσματα στο κατάστημα. Πάρε έως τρεις σε έναν αγώνα: η καθεμία λειτουργεί μία φορά και ξοδεύεται μόνο όταν τη χρησιμοποιήσεις. Οι επισκέπτες παίζουν χωρίς βοήθειες. Ισοπαλία μετά από δέκα γύρους; Πέναλτι: εκτελεστής και τερματοφύλακας απαντούν στην ίδια ερώτηση, και μια σωστή απάντηση πιο γρήγορη από του τερματοφύλακα είναι γκολ. Πέντε ο καθένας, μετά ξαφνικός θάνατος.",
+      "Ισοπαλία μετά από δέκα γύρους; Πέναλτι: εκτελεστής και τερματοφύλακας απαντούν στην ίδια ερώτηση, και μια σωστή απάντηση πιο γρήγορη από του τερματοφύλακα είναι γκολ. Πέντε ο καθένας, μετά ξαφνικός θάνατος.",
     ],
   },
   "football-treble": {

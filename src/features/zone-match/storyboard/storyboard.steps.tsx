@@ -1,28 +1,19 @@
 'use client';
 
 /**
- * Quiz Match, screen by screen and event by event, in the order a player meets them: the Play card → helplines →
+ * Quiz Match, screen by screen and event by event, in the order a player meets them: the Play card →
  * search → the room (VS, the category draft, the reveal) → the match → full time. Each step names its status: Live (a real match does this today),
  * Prototype (only in a dev lab) or Missing (designed or promised on screen, not built).
  */
 
 import type { ReactNode } from 'react';
-import { HELPLINES as HELPLINE_DEFS, type HelplineId } from '@/features/play-redesign/helplines/helplineDefs';
 import { LAB_ENTRIES } from '../zoneMatch.lab';
 import { DRAFT_BAN_MS, DRAFT_DEAL_MS, MCQ_REVEAL_MS, OUTCOME_MS, SHOOTOUT_INTRO_MS, type MatchState } from '../zoneMatch.machine';
 import { MATCHDAY_MIX } from '../zoneMatch.tifos';
 import { MATCH_ROUNDS } from '../zoneMatch.rules';
-import { cardsForPicks } from '../zoneMatch.picks';
-import { ITEM_HELPLINE_CARD } from '../zoneMatch.cards';
 import type { MatchBuilder } from './storyboard.fixtures';
 import {
-  BAG_EMPTY,
-  BAG_SOME,
-  DialogScene,
-  KickoffScene,
   LabScene,
-  PackScene,
-  PickerScene,
   PlayCardScene,
   PoolRoomScene,
   RoomScene,
@@ -52,23 +43,17 @@ export interface StoryStep {
 
 export const CHAPTERS: { id: string; title: string }[] = [
   { id: '1', title: 'Entry' },
-  { id: '2', title: 'Helplines' },
   { id: '3', title: 'Search' },
   { id: '4', title: 'Room intro · category draft' },
   { id: '5', title: 'Match flow' },
   { id: '5b', title: 'Animation catalogue' },
   { id: '5c', title: 'Crowd · home and away, tifos' },
-  { id: '6', title: 'Helplines in the match' },
   { id: '7', title: 'Full time' },
 ];
 
 const F = {
-  dialog: 'src/features/play/season3/GameDialog.tsx',
   card: 'src/features/play/season3/Season3Card.tsx',
-  picker: 'src/features/play-redesign/helplines/HelplinePicker.tsx',
   draft: 'src/features/zone-match/ZoneMatchDraft.tsx',
-  shop: 'src/features/play-redesign/helplines/GameShops.tsx',
-  pack: 'src/features/play-redesign/helplines/HelplineStore.tsx',
   search: 'src/features/zone-match/search/SearchStadium3D.tsx',
   shell: 'src/features/wordgames/RoomGameShell.tsx',
   room: 'src/features/zone-match/ZoneMatchRoom.tsx',
@@ -82,7 +67,6 @@ const F = {
   shootout: 'src/features/zone-match/ZoneMatchShootout.tsx',
   fullTime: 'src/features/zone-match/ZoneMatchPrototype.tsx (FullTime)',
   lab: 'src/features/zone-match/ZoneMatchAnimationLab.tsx + zoneMatch.lab.ts',
-  helplineLab: 'src/features/play-redesign/helplines/HelplineLab.tsx',
 };
 
 // ── Match scripts (the real engine, played with fixed clocks) ───────────────
@@ -134,7 +118,6 @@ const finalLog = (right: number, n = MATCH_ROUNDS + 2) => Array.from({ length: n
 const fullTime = (you: number, them: number): Build => (b) =>
   b.intro('player').patch({ stage: 'fulltime', round: MATCH_ROUNDS, mcq: null, score: { player: you, opponent: them }, answerLog: { player: finalLog(8), opponent: finalLog(6) } }).start();
 
-const chips = { allowed: cardsForPicks(['fifty', 'swap', 'fog']) };
 
 /** Round `round` (0-based), level at `score`–`score`, you attacking from `zone`, the categories used so far set aside. */
 const atRound = (round: number, score: number, zone: 'own' | 'centre' | 'opponent' = 'centre'): Build => (b) => {
@@ -153,66 +136,17 @@ function room(props: Omit<Parameters<typeof RoomScene>[0], 'as'>) {
 
 const ENTRY: StoryStep[] = [
   { id: 'play-card', chapter: '1', title: 'Play page · Kick Off card', status: 'live', file: F.card,
-    caption: 'The Kick Off card on /play (Season 3 page). Tap it: the Clean card dialog opens (tap the card here to try).',
+    caption: 'The Kick Off card on /play (Season 3 page). Tap it: the search starts straight away, no dialog (a signed-out player gets the sign-in prompt, or /ranked2 when guest lobbies are on).',
     render: () => <PlayCardScene /> },
-  { id: 'dialog-guest', chapter: '1', title: 'Dialog · guest', status: 'live', file: F.dialog,
-    caption: 'Signed out: the rank strip says how to get a rank. "Find opponent" sends a guest to /ranked2 only when guest lobbies are on; otherwise the sign-in prompt.',
-    render: () => <DialogScene rank="guest" /> },
-  { id: 'dialog-unplaced', chapter: '1', title: 'Dialog · placement matches left', status: 'live', file: F.dialog,
-    caption: 'A member still in placement: "N placement matches left". Fixture profile (1 of 3 played).',
-    render: () => <DialogScene rank="unplaced" /> },
-  { id: 'dialog-placed', chapter: '1', title: 'Dialog · placed (tier, RP, world rank)', status: 'live', file: F.dialog,
-    caption: 'A placed member: tier, RP bar to the next tier, world position. "Find opponent" → /ranked2.',
-    render: () => <DialogScene rank="placed" /> },
-];
-
-const PICK: StoryStep[] = [
-  { id: 'pick-empty', chapter: '2', title: 'Helplines · empty slots', status: 'live', file: F.picker,
-    caption: '/ranked2 (Season 3 flag; the categories are drafted later, in the match): three empty slots, your bag below with counts. Tap a helpline to slot it; "Auto" fills at random. The bag is your account’s (server locker); a guest sees "Sign in to use helplines" and plays without.',
-    render: () => <PickerScene owned={BAG_SOME} picked={[]} /> },
-  { id: 'pick-three', chapter: '2', title: 'Three picked', status: 'live', file: F.picker,
-    caption: 'Slots full: the picks fly up into the hexes, the others dim, "Find match" pulses. Tap a slot to take one out.',
-    render: () => <PickerScene owned={BAG_SOME} picked={['fifty', 'swap', 'fog']} /> },
-  { id: 'pick-nudge', chapter: '2', title: 'Full · shake nudge', status: 'live', file: F.picker,
-    caption: 'Tapping a 4th helpline while full shakes the slots and says "All 3 slots are full — tap one to swap it out" (tapped for you at 0.9 s and 2.5 s).',
-    render: () => <PickerScene owned={BAG_SOME} picked={['fifty', 'swap', 'fog']} />,
-    clicks: [{ at: 900, target: '[data-helpline-card="fans"]' }, { at: 2500, target: '[data-helpline-card="noise"]' }], loop: 5000 },
-  { id: 'pick-get', chapter: '2', title: "A helpline you don't own · Get", status: 'live', file: F.picker,
-    caption: 'None in your bag: greyed, locked, "Get · price". Get opens the Kick Off shop sheet (next step).',
-    render: () => <PickerScene owned={BAG_SOME} picked={['fifty']} /> },
-  { id: 'pick-shop', chapter: '2', title: 'Shop sheet', status: 'live', file: F.shop,
-    caption: 'The Kick Off game shop over the picker: your bag, 8 single helplines, 4 packs. In the match flow: real coins and products from the server, a pack opens once the server granted it (this storyboard scene runs on browser test coins, never your account’s).',
-    render: () => <PickerScene owned={BAG_SOME} picked={['fifty']} shop /> },
-  { id: 'pick-confirm', chapter: '2', title: 'Purchase confirm', status: 'live', file: 'src/features/store/components/PurchaseConfirmModal.tsx',
-    caption: 'Tapping a price opens the store\'s purchase confirm (tapped for you). Not confirmed here — confirming would spend your browser test coins.',
-    render: () => <PickerScene owned={BAG_SOME} picked={['fifty']} shop />,
-    clicks: [{ at: 1200, target: '[data-game-shop-sheet] section button' }] },
-  { id: 'pick-pack', chapter: '2', title: 'Pack opening', status: 'live', file: F.pack,
-    caption: 'After buying a pack: it floats, tears open with a flash, the helplines flip out one by one, "Added to your bag" (tapped open at 1.2 s).',
-    render: () => <PackScene />, clicks: [{ at: 1200, target: '[data-pack-opening] button' }], loop: 9000 },
-  { id: 'pick-none', chapter: '2', title: 'Play without helplines', status: 'live', file: F.picker,
-    caption: 'Empty bag: every helpline says "Get", the button reads "Play without helplines" and the search starts with none.',
-    render: () => <PickerScene owned={BAG_EMPTY} picked={[]} /> },
 ];
 
 const SEARCH: StoryStep[] = [
-  { id: 'search-none', chapter: '3', title: 'Searching · no helplines', status: 'live', file: F.search,
-    caption: 'The 3D stadium search: your card bottom-left with empty slots, the "?" card being scanned, the big screen counts up, Cancel. Server pairs you (human or the bot after 10–20 s).',
-    render: () => <SearchScene helplines={[]} /> },
-  { id: 'search-three', chapter: '3', title: 'Searching · 3 helplines', status: 'live', file: F.search,
-    caption: 'Your three picks sit in the card\'s slots; every 4 s the player acts the next one out and its tip shows under the cards.',
-    render: () => <SearchScene helplines={['fifty', 'swap', 'fog']} /> },
-  ...HELPLINE_DEFS.map((h): StoryStep => ({
-    id: `search-act-${h.id}`, chapter: '3', title: `Search card acts out · ${h.name}`, status: 'live', file: `${F.search} · zoneMatch.picks REACTION_FOR_HELPLINE`,
-    caption: `${h.name} alone in the card, so it acts every 4 s (first at 0.5 s): the move borrowed from a playstyle reaction, its art on the card, tip "${h.what}".`,
-    render: () => <SearchScene helplines={[h.id]} />,
-  })),
+  { id: 'search-none', chapter: '3', title: 'Searching', status: 'live', file: F.search,
+    caption: 'Season 3: opening Kick Off online starts the search straight away (no pre-match screen). A still 3D stadium facing the big screen: you and a "???" silhouette, big and without card frames, side by side and knocking a ball about; your name and rank points under you, the big screen counts up, Cancel goes back to Play. Server pairs you (human or the bot after 10–20 s).',
+    render: () => <SearchScene /> },
   { id: 'search-found', chapter: '3', title: 'Opponent found → VS', status: 'prototype', file: F.search,
     caption: 'Found (1.5 s in): lights up, the stand spells VS <name>, the camera swoops, the "?" flips into the rival\'s card, VS. The live queue hands its stadium to /sala/<id> on "matched", and the room plays this as its showdown (4.3).',
-    render: () => <SearchScene helplines={['fifty', 'swap', 'fog']} found />, loop: 9000 },
-  { id: 'search-vs-helplines', chapter: '3', title: "VS · the rival's helplines on their card", status: 'missing', file: F.search,
-    caption: "Designed: at the VS the rival's card shows their 3 picks, as yours does. Not built — the server never sends the rival's picks, so their slots stay empty (shown: the closest real screen).",
-    render: () => <SearchScene helplines={['fifty', 'swap', 'fog']} found />, loop: 9000 },
+    render: () => <SearchScene found />, loop: 9000 },
 ];
 
 /** The nth card of the draft's pool grid. */
@@ -244,13 +178,13 @@ const DRAFT: StoryStep[] = [
 
 const INTRO: StoryStep[] = [
   { id: 'room-connecting', chapter: '4', title: 'Room · connecting', status: 'live', file: F.shell,
-    caption: 'Season 3, straight from the search: the room\'s first paint is already the search\'s stadium (same camera drift, same "???" silhouette, your card with your helplines, stands as full as they got — handed over in memory), the rally carrying on, a small "Connecting…" pill at the foot. Retry/Exit only once stuck, in a panel over the scene. A reload, or flag off: the plain spinner page.',
+    caption: 'Season 3, straight from the search: the room\'s first paint is already the search\'s stadium (same still camera, same "???" silhouette, your figure, stands as full as they got — handed over in memory), the rally carrying on, a small "Connecting…" pill at the foot. Retry/Exit only once stuck, in a panel over the scene. A reload, or flag off: the plain spinner page.',
     render: room({ connecting: true }) },
   { id: 'room-gate', chapter: '4', title: 'Room · ready gate', status: 'live', file: F.shell, dual: true,
     caption: 'Season 3: the same stadium scene carries on (no page change, no dimmed "Joining…" card): your card and the "???" keep rallying, the big screen reads "<you> vs ???", and only a small pill at the foot says "Opponent joining…" or "Ready" with the 20 s gate ring; Leave sits where Cancel was. Usually gone in well under a second (both seats ready → the showdown). Flag off: the shared word-game gate.',
     render: room({ status: 'ready', gate: [true, false] }) },
-  { id: 'showdown', chapter: '4', title: 'Kick-off showdown (VS)', status: 'live', file: `${F.search} · StadiumVersus`, dual: true,
-    caption: 'Season 3: the showdown is 3 s (SHOWDOWN_MS) and the gate\'s own scene plays it — one mounted 3D stadium from the first paint to here: floodlights flare, the camera swoops, the "???" flips into the opponent\'s card (name, avatar, form, club crest; their helplines too once the view carries them), then at 1.1 s both cards fly in big (side by side on desktop, stacked on phones: you on top) with the VS burst. The draft then fades in under it (0.5 s). Flag off: the old ShowdownScreen for the 3 s.',
+  { id: 'showdown', chapter: '4', title: 'Kick-off showdown (VS)', status: 'live', file: F.search, dual: true,
+    caption: 'Season 3: the showdown is 5 s (SHOWDOWN_MS, owner 2026-12-21) and the gate\'s own scene plays it — one mounted 3D stadium from the first paint to here: floodlights flare, the camera swoops, the "???" flips into the opponent (name, avatar, rank points, form), then at 1.1 s both figures move in big, side by side on desktop and phone, with the VS burst. The draft then fades in under it (0.5 s). Flag off: the old ShowdownScreen for the same 5 s.',
     render: room({ build: (b) => b.intro('player', 'showdown').start() }), loop: 6500 },
   ...DRAFT,
   { id: 'categories-chosen', chapter: '4', title: 'Categories reveal · chosen by each player', status: 'live', file: F.categories, dual: true,
@@ -278,20 +212,20 @@ const FLOW: StoryStep[] = [
     caption: 'The pick is in (a tap, or the clock\'s random one): the tile flies out of the row to the centre and grows, a flash and a ring behind it, the category\'s name large above — "You attack with" on your screen, "<you> attacks with" on theirs. 2.4 s, then the question opens.',
     render: room({ build: (b) => b.intro('player').start().wait(1200).pick(2, true).snap() }), loop: 4200 },
   { id: 'question-open', chapter: '5', title: 'Question open', status: 'live', file: `${F.stage} (McqPanel)`, dual: true,
-    caption: 'The 3D duel behind, the question sheet over it: round + category, 4 answers, the 12 s clock, helpline chips under it (coin prices). Both get the same question.',
-    render: room({ build: (b) => openQuestion()(b).start(), freezeAt: 2500, wallet: chips }) },
+    caption: 'The 3D duel behind, the question sheet over it: round + category, 4 answers, the 12 s clock. Both get the same question.',
+    render: room({ build: (b) => openQuestion()(b).start(), freezeAt: 2500 }) },
   { id: 'you-answered', chapter: '5', title: 'You answered right · ✓ at once', status: 'live', file: `${F.stage} (McqPanel)`, dual: true,
     caption: 'The tap shows at once as locked (your "You" tag); a round-trip later the server\'s view says whether it was right (`mcq.mine`, owner 11-27): your answer turns green with "You ✓", pops, the right-answer sound plays and the phone buzzes; "Right! · waiting for <rival>". Their screen only shows that you have answered — not what, not whether it was right.',
-    render: room({ build: (b) => openQuestion()(b).wait(1500).start().wait(1200).answer('player', true).snap(), wallet: chips }), loop: 6000 },
+    render: room({ build: (b) => openQuestion()(b).wait(1500).start().wait(1200).answer('player', true).snap() }), loop: 6000 },
   { id: 'you-answered-wrong', chapter: '5', title: 'You answered wrong · ✗ at once', status: 'live', file: `${F.stage} (McqPanel)`, dual: true,
     caption: 'Wrong: your answer turns red with "You ✗" and shakes, the wrong-answer sound and a double buzz; "Wrong · waiting for <rival>". The right answer is NOT shown yet — the server keeps it (and their answer and result) until the reveal, when the green answer and both tags appear as before.',
-    render: room({ build: (b) => openQuestion()(b).wait(1500).start().wait(1200).answer('player', false).snap(), wallet: chips }), loop: 6000 },
+    render: room({ build: (b) => openQuestion()(b).wait(1500).start().wait(1200).answer('player', false).snap() }), loop: 6000 },
   { id: 'second-ball-room', chapter: '5', title: 'Second Ball · wrong at once → retry', status: 'live', file: `${F.stage} (McqPanel)`, dual: true,
-    caption: 'With Second Ball in play the first wrong tap shakes red at once ("Second Ball · wrong · one more try") and stays struck; the retry (right here, at 2.6 s) locks with its own ✓. The rival\'s view does not change. Second Ball is a card of the old loadouts (today\'s helplines are 50/50, Swap, Fog), so only a match stored before helplines meets it.',
-    render: room({ build: (b) => openQuestion()(b).patch((s) => ({ played: { ...s.played, player: ['second-ball'] } })).wait(1500).start().wait(1000).answer('player', false).snap().wait(1600).answer('player', true).snap(), wallet: chips }), loop: 7000 },
+    caption: 'With Second Ball in play the first wrong tap shakes red at once ("Second Ball · wrong · one more try") and stays struck; the retry (right here, at 2.6 s) locks with its own ✓. The rival\'s view does not change. Second Ball is only available in the legacy playstyle mode.',
+    render: room({ build: (b) => openQuestion()(b).patch((s) => ({ played: { ...s.played, player: ['second-ball'] } })).wait(1500).start().wait(1000).answer('player', false).snap().wait(1600).answer('player', true).snap() }), loop: 7000 },
   { id: 'they-answered', chapter: '5', title: 'Opponent answered first', status: 'live', file: `${F.stage} (McqPanel)`, dual: true,
     caption: 'They lock first: you see "answered" by their name, the rival\'s side sees their own locked pick.',
-    render: room({ build: (b) => openQuestion()(b).wait(2000).answer('opponent', false).start(), freezeAt: 0, wallet: chips }) },
+    render: room({ build: (b) => openQuestion()(b).wait(2000).answer('opponent', false).start(), freezeAt: 0 }) },
   { id: 'out-advance', chapter: '5', title: 'Reveal → you right, they wrong · advance', status: 'live', file: `${F.stage} (ResultOverlay)`, dual: true,
     caption: 'Reveal (3 s: both picks shown), then the result: the attacker dribbles past and moves one zone forward; the reason arrow along the pitch.',
     render: room({ build: outcome(true, false) }), loop: 9000 },
@@ -324,7 +258,7 @@ const FLOW: StoryStep[] = [
     render: room({ build: (b) => toNumber(b).wait(2500).guess('player', 85).wait(1500).guess('opponent', 70).wait(600).advance().start().wait(6000).advance().snap() }), loop: 12000 },
   { id: 'hud-late', chapter: '5', title: 'HUD · score, round, attacks left', status: 'live', file: `${F.hand} (AttackCounter) · PossessionMatchViewport`, dual: true,
     caption: 'Round 9 of 10, 1–2: balls under each score count the attacks left; yours says "Last attack". No half-time — one continuous 10-round match.',
-    render: room({ build: (b) => lateMatch(b).start(), freezeAt: 1500, wallet: chips }) },
+    render: room({ build: (b) => lateMatch(b).start(), freezeAt: 1500 }) },
   { id: 'idle-warning', chapter: '5', title: 'Idle-forfeit warning', status: 'live', file: F.room,
     caption: 'Silent for a long time: an orange banner counts down the last 45 s before the server forfeits you (shown here at 40 s).',
     render: room({ build: (b) => openQuestion()(b).start(), freezeAt: 0, idleForfeitIn: 40 }) },
@@ -358,66 +292,6 @@ const CATALOGUE: StoryStep[] = LAB_IDS.map((id) => LAB_ENTRIES.find((e) => e.id 
   render: () => <LabScene entry={e.id} />,
 }));
 
-const HELPLINE_STEPS: StoryStep[] = [
-  { id: 'kickoff-picks', chapter: '6', title: 'Kick-off · both players\' helplines flip', status: 'prototype', file: `${F.picker} (KickoffIntro)`, dual: true,
-    caption: 'Prototype only: both players slide in and each one\'s 3 picks flip over, "Kick-off!". The picker promises "Your opponent sees your picks at kick-off", but the live room has no such reveal.',
-    render: (as) => <KickoffScene as={as} />, loop: 6000 },
-  { id: 'chips', chapter: '6', title: 'Helpline chips with coin prices', status: 'live', file: `${F.hand} (LiveCardChips)`,
-    caption: 'During the question: one chip per helpline you picked that the engine knows (50/50, Swap, Fog), each with its coin price (100/100/150), charged by the server on use.',
-    render: room({ build: (b) => openQuestion()(b).start(), freezeAt: 2500, wallet: chips }) },
-  { id: 'hud-picks', chapter: '6', title: "HUD badges · each side's own picks", status: 'missing', file: `${F.hand} (HudLoadouts)`, dual: true,
-    caption: "Designed (the picker says \"Your opponent sees your picks at kick-off\"): the badges under each score = that player's picks. Not built — the room deck is the same 50/50 · Swap · Fog for everyone; only your own chips are filtered, in the browser (shown: you picked 50/50 + Fog).",
-    render: room({ build: (b) => openQuestion()(b).start(), freezeAt: 2500, wallet: { allowed: cardsForPicks(['fifty', 'fog']) } }) },
-  { id: 'chips-armed', chapter: '6', title: 'Tap → confirm', status: 'live', file: `${F.hand} (LiveCardChips)`,
-    caption: 'Tapping a chip arms it: "Use 50/50 for 100?" with Play / ✕ (tapped for you at 0.8 s).',
-    render: room({ build: (b) => openQuestion()(b).start(), freezeAt: 2500, wallet: chips }), clicks: [{ at: 800, target: '[data-zm-live-chip="fifty-fifty"]' }] },
-  { id: 'use-fifty', chapter: '6', title: '50/50 · you · opponent', status: 'live', file: `${F.stage} (McqPanel · CardMoments)`, dual: true,
-    caption: 'You play 50/50 at 1.5 s: two wrong answers grey out, then go; the chip and your HUD badge turn used. Their screen: a toast "<you> · 50/50" and your badge ticked — their answers are untouched.',
-    render: room({ build: (b) => openQuestion()(b).wait(1500).start().wait(1500).live('player', 'fifty-fifty').snap(), freezeAt: 4000, wallet: chips }), loop: 7000 },
-  { id: 'use-swap', chapter: '6', title: 'Swap Question · you · opponent', status: 'live', file: `${F.stage} (McqPanel · CardMoments)`, dual: true,
-    caption: 'You swap at 1.5 s: a new question flips in for BOTH of you, same clock. Their screen: the toast and the new question.',
-    render: room({ build: (b) => openQuestion()(b).wait(1500).start().wait(1500).live('player', 'substitution').snap(), freezeAt: 4000, wallet: chips }), loop: 7000 },
-  { id: 'use-fog', chapter: '6', title: 'Fog · you · opponent', status: 'live', file: `${F.fog} · ${F.stage}`, dual: true,
-    caption: 'You fog them at 1.5 s: your screen shows the toast only; THEIR answers are fogged until they swipe them clear (try it in the right pane).',
-    render: room({ build: (b) => openQuestion()(b).wait(1500).start().wait(1500).live('player', 'fog').snap(), freezeAt: 4000, wallet: chips }), loop: 9000 },
-  { id: 'fog-late', chapter: '6', title: 'Fog after they answered', status: 'live', file: `${F.hand} (LiveCardChips)`, dual: true,
-    caption: 'Once the rival has answered, the Fog chip disappears (it would be wasted); the server also refuses it ("rejected").',
-    render: room({ build: (b) => openQuestion()(b).wait(1500).answer('opponent', true).start(), freezeAt: 0, wallet: chips }) },
-  { id: 'no-coins', chapter: '6', title: 'Not enough coins', status: 'live', file: `${F.hand} · ${F.room}`,
-    caption: '50 coins: the chips are disabled with "Not enough coins"; a refused tap also shows the red banner (server error insufficient_coins).',
-    render: room({ build: (b) => openQuestion()(b).start(), freezeAt: 2500, wallet: { ...chips, coins: 50 }, error: 'insufficient_coins' }) },
-  { id: 'guest-chips', chapter: '6', title: 'Guest · sign in for helplines', status: 'live', file: F.hand,
-    caption: 'A guest has no coins: the chips are disabled and say to sign in to use helplines.',
-    render: room({ build: (b) => openQuestion()(b).start(), freezeAt: 2500, wallet: { ...chips, coins: 0, guest: true } }) },
-  { id: 'picks-not-in-engine', chapter: '6', title: 'Picked Ask the Fans + Crowd Noise + Fog (v5)', status: 'live', file: `${F.room} · ${F.hand} (LiveCardChips)`,
-    caption: 'A v5 match: your tray is exactly your three picks (no coin prices), a used one stays greyed; the HUD shows both seats\' picks from the coin toss on. A v4 match (an older tab in the pair) still deals 50/50, Swap and Fog for coins.',
-    render: room({ build: (b) => openQuestion()(b).patch(() => ({ items: true, deck: { player: ['ask-the-fans', 'crowd-noise', 'fog'], opponent: ['freeze-frame', 'shuffle-press'] } })).start(), freezeAt: 2500, items: true }) },
-  // Season 3 items (engine v5): the five new helplines in a real match — each seat plays its own picks, used up from
-  // its bag on the server (no coins).
-  ...(['fans', 'freeze', 'second', 'noise', 'shuffle'] as HelplineId[]).map((id): StoryStep => {
-    const h = HELPLINE_DEFS.find((d) => d.id === id)!;
-    const card = ITEM_HELPLINE_CARD[id];
-    const items = (b: MatchBuilder) => b.patch(() => ({ items: true, shuffleNext: { player: false, opponent: false }, deck: { player: [card, 'fifty-fifty', 'fog'], opponent: ['fifty-fifty'] } }));
-    const what: Record<string, string> = {
-      fans: 'You: the fan poll under the answers (right answer on top about 7 times in 10, never certain). Opponent: nothing — the poll is never in their view.',
-      freeze: 'You: "+5 s on your clock", your timer runs 5 s longer. Opponent: their own clock unchanged.',
-      second: 'You answer wrong at 3.4 s → "Second Ball · wrong · one more try", right at 5.2 s. Opponent: nothing until the reveal.',
-      noise: 'Opponent: their answers\' text shakes and blurs for 3 s ("Crowd noise!"); the buttons stay put. Refused once they have answered.',
-      shuffle: 'Lands on the opponent\'s NEXT question: its answers come in a new order from the first paint (a staggered fade-in), never moving after; every tap, 50/50 and the reveal map through it. Shown here on that next question.',
-    };
-    const build = id === 'shuffle'
-      ? (b: MatchBuilder) => items(openQuestion()(b)).patch((s) => ({ mcq: s.mcq ? { ...s.mcq, order: { player: null, opponent: [2, 0, 3, 1] } } : s.mcq })).start()
-      : id === 'second'
-        ? (b: MatchBuilder) => items(openQuestion()(b)).wait(1500).start().wait(1500).live('player', card).snap().wait(400).answer('player', false).snap().wait(1800).answer('player', true).snap()
-        : (b: MatchBuilder) => items(openQuestion()(b)).wait(1500).start().wait(1500).live('player', card).snap();
-    return {
-      id: `items-use-${id}`, chapter: '6', title: `${h.name} · you · opponent`, status: 'live', file: `${F.stage} (McqPanel) · engine v5`, dual: true,
-      caption: `${h.name} in a v5 match: ${what[id]}`,
-      render: room({ build, items: true, freezeAt: id === 'shuffle' ? 2500 : 4500 }), loop: id === 'second' ? 8000 : 7000,
-    };
-  }),
-];
-
 const CROWD_FILE = 'src/features/zone-match/zoneMatch.crowd.ts · stadium/Stadium3D.tsx · stadium/crowd/reactions.ts';
 const crowd = (props: Omit<Parameters<typeof RoomScene>[0], 'as'>) => room({ tifo: MATCHDAY_MIX, ...props });
 
@@ -448,13 +322,13 @@ const CROWD: StoryStep[] = [
     render: crowd({ build: outcome(true, false, 'opponent', 'opponent') }), loop: 11000 },
   { id: 'crowd-big-chance', chapter: '5c', title: 'Big chance · your end rises', status: 'prototype', file: CROWD_FILE, dual: true,
     caption: "You are in their half (a shot is coming): your end does slow jumps with arms up, then flags, scarves, claps and bounces in your colours; theirs waits. Their big chance does the same at their end.",
-    render: crowd({ build: (b) => openQuestion('opponent')(b).start(), freezeAt: 9000, wallet: chips }), loop: 12000 },
+    render: crowd({ build: (b) => openQuestion('opponent')(b).start(), freezeAt: 9000 }), loop: 12000 },
   { id: 'crowd-streak', chapter: '5c', title: '3 right in a row · thunderclap', status: 'prototype', file: CROWD_FILE, dual: true,
     caption: "Your third right answer in a row (6th, 9th…): at the reveal your end does the Viking thunderclap (arms up on the beat, 3.4 s). Same for the rival's end on their streak.",
     render: crowd({ build: (b) => b.intro('player').patch({ answerLog: { player: ['correct', 'correct'], opponent: ['wrong', 'correct'] } }).patch((s) => ({ possession: { attacker: s.possession.attacker, zone: 'centre' } })).pick().wait(2500).start().wait(1500).answer('player', true).wait(800).answer('opponent', false).wait(600).advance().snap().wait(MCQ_REVEAL_MS).advance().snap() }), loop: 12000 },
-  { id: 'crowd-jeer', chapter: '5c', title: 'Helpline against you · whistles', status: 'prototype', file: CROWD_FILE, dual: true,
-    caption: "The rival plays a helpline (50/50 here, at 1.5 s): your end whistles — fingers in mouths, fists shaken (2.6 s). Visual only, no sound yet.",
-    render: crowd({ build: (b) => openQuestion()(b).wait(1500).start().wait(1500).live('opponent', 'fifty-fifty').snap(), freezeAt: 6000, wallet: chips }), loop: 8000 },
+  { id: 'crowd-jeer', chapter: '5c', title: 'Card against you · whistles', status: 'prototype', file: CROWD_FILE, dual: true,
+    caption: "The rival plays a card (50/50 here, at 1.5 s): your end whistles — fingers in mouths, fists shaken (2.6 s). Visual only, no sound yet.",
+    render: crowd({ build: (b) => openQuestion()(b).wait(1500).start().wait(1500).live('opponent', 'fifty-fifty').snap(), freezeAt: 6000 }), loop: 8000 },
   { id: 'crowd-last-round', chapter: '5c', title: 'Last round · phone lights', status: 'prototype', file: CROWD_FILE, dual: true,
     caption: "Round 9 ends (both wrong, ≈12 s in) and the last round starts level: phone lights come on round the bowl and sway, the crowd dims so they read; they stay on through the round while it is level (6 s otherwise).",
     render: crowd({ build: (b) => atRound(8, 1)(b).start().wait(1500).duel(false, false).snap().wait(OUTCOME_MS).advance().snap() }), loop: 24000 },
@@ -489,7 +363,7 @@ const FULL_TIME: StoryStep[] = [
     render: room({ build: (b) => openQuestion()(b).start(), meLeft: true }) },
 ];
 
-export const STEPS: StoryStep[] = [...ENTRY, ...PICK, ...SEARCH, ...INTRO, ...FLOW, ...CATALOGUE, ...CROWD, ...HELPLINE_STEPS, ...FULL_TIME];
+export const STEPS: StoryStep[] = [...ENTRY, ...SEARCH, ...INTRO, ...FLOW, ...CATALOGUE, ...CROWD, ...FULL_TIME];
 
 /** "4.3"-style number of a step within its chapter. */
 export function stepNumber(step: StoryStep): string {
