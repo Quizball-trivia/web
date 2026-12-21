@@ -615,7 +615,15 @@
     "sent": "Inviata",
     "accept": "Accetta",
     "decline": "Rifiuta",
-    "pending": "In attesa"
+    "pending": "In attesa",
+    "onlineGroup": "Online ({count})",
+    "offlineGroup": "Offline ({count})",
+    "moreActions": "Altre opzioni per {name}",
+    "removeConfirm": "Rimuovere {name} dai tuoi amici?",
+    "remove": "Rimuovi",
+    "yourFriends": "I tuoi amici",
+    "otherPlayers": "Altri giocatori",
+    "message": "Messaggio"
   },
   "onboarding": {
     "goBack": "Torna indietro",
@@ -4701,7 +4709,16 @@
     "noOnline": "Nessun amico online",
     "expand": "Espandi amici, {count} online, {alerts} notifiche",
     "more": "Mostra altri {count} amici",
-    "trigger": "Amici, {count} online, {alerts} notifiche"
+    "trigger": "Amici, {count} online, {alerts} notifiche",
+    "idle": "Inattivo",
+    "lastSeen": "Ultimo accesso {time}",
+    "hostingRoom": "Ospita una stanza",
+    "searching": "Cerca una partita",
+    "searchingRanked": "Cerca una partita classificata",
+    "inLobby": "In una lobby",
+    "playingRanked": "Gioca classificata",
+    "playingOnline": "Gioca online",
+    "playingFriends": "Gioca con gli amici"
   },
   "auctionPacks": {
     "title": "Pacchetti dell’Asta",

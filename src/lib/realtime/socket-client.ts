@@ -16,6 +16,7 @@ import {
   recordRealtimeRtt,
 } from './connection-health';
 import type { ClientToServerEvents, ServerToClientEvents } from './socket.types';
+import { installIdleReporter } from './presenceIdle';
 
 let lastDisconnectAtMs: number | null = null;
 let connectionPingIntervalId: ReturnType<typeof setInterval> | null = null;
@@ -39,12 +40,15 @@ export interface RealtimeTokenSource {
   onAuthRefused?: (error: Error) => void;
 }
 let tokenSource: RealtimeTokenSource | null = null;
+let disposeIdleReporter: (() => void) | null = null;
 
 /** Installs (or removes, with null) the token source; the socket is rebuilt so its options match the principal. */
 export function setRealtimeTokenSource(source: RealtimeTokenSource | null): void {
   if (tokenSource === source) return;
   tokenSource = source;
   if (socketInstance) {
+    disposeIdleReporter?.();
+    disposeIdleReporter = null;
     socketInstance.removeAllListeners();
     socketInstance.disconnect();
     socketInstance = null;
@@ -371,6 +375,7 @@ function createSocket(): Socket<ServerToClientEvents, ClientToServerEvents> {
     // A token-source principal is bearer-only: never pair it with Quizball's cookies.
     withCredentials: process.env.NEXT_PUBLIC_NATIVE_APP !== "1" && tokenSource === null,
   });
+  disposeIdleReporter = installIdleReporter(socket);
   socket.on('connect', () => {
     authRecoveryConsecutiveFailures = 0;
     socketDebug('socket authenticated/connected', socketSnapshot(socket));
