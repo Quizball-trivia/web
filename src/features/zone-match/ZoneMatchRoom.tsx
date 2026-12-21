@@ -11,12 +11,13 @@ import { useLocale } from '@/contexts/LocaleContext';
 import { cn } from '@/lib/utils';
 import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
 import { useRankResult } from '@/features/online-kit/useRankResult';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { fill, zoneMatchCopy } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
 import type { RoomClientRules } from '@/features/room/useRoomConnection';
 import type { RoomConnection, RoomGameScreens } from '@/features/wordgames/RoomGameShell';
+import { GameConnectionIndicator } from '@/features/game/GameConnectionIndicator';
 import { useRankStakes } from '@/features/online-kit/useRankStakes';
 import type { RankStakesPayload, RoomStatePayload } from '@/lib/realtime/socket.types';
 import { SEASON_3_ENABLED } from '@/lib/config';
@@ -28,6 +29,7 @@ import { CoinToss } from './ZoneMatchCoinToss';
 import { DeckReveal } from './ZoneMatchCards';
 import { CategoriesReveal } from './ZoneMatchCategories';
 import { ZoneMatchDraft } from './ZoneMatchDraft';
+import { ZoneMatchLeaveDialog } from './ZoneMatchLeaveDialog';
 import { isZoneQueuedMatch } from './queuedMatch';
 import { FullTime, ScreenFrame, showdownFullBody } from './ZoneMatchPrototype';
 import { ZoneMatchShootout } from './ZoneMatchShootout';
@@ -293,6 +295,8 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   }, [view.match, pendingAnswer, pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, answerPending, clock, tick.half, tick.bans]);
   const timeLeft = tick.timeLeft;
   const send = room.send;
+  const [leaveOpen, setLeaveOpen] = useState(false);
+  const askToLeave = useCallback(() => setLeaveOpen(true), []);
 
   // Round one opens on the 3D pitch, not on an empty field while its scene starts: after a coin toss seen here, the
   // toss stays up until the scene has drawn (capped), then the board shows.
@@ -407,7 +411,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
         state={state}
         player={seats.player}
         opponent={seats.opponent}
-        onQuit={() => room.leave()}
+        onQuit={askToLeave}
         onAnswer={(index, questionId) => {
           if (state.mcq?.question.id !== questionId || answerPending || !canAnswer(state.mcq, index)) return;
           setPendingAnswer({ key: state.mcq.key, index, at: clock.now() });
@@ -425,7 +429,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
         opponent={seats.opponent}
         muted={muted}
         onToggleMute={() => setMuted(toggleMute())}
-        onQuit={() => room.leave()}
+        onQuit={askToLeave}
         onAnswer={(index, questionId) => {
           // A second tap while the first is in flight or locked is ignored (the server would refuse it); a Second Ball
           // retry, or an unconfirmed tap past the window, goes through.
@@ -496,6 +500,8 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
         </div>
       )}
       <IdleWarning at={view.idleForfeitAt} text={c.room.idleWarning} />
+      <GameConnectionIndicator />
+      <ZoneMatchLeaveDialog open={leaveOpen} onOpenChange={setLeaveOpen} onLeave={room.leave} />
     </div>
     </ZoneMatchSeedContext.Provider>
     </ZoneLoadoutsContext.Provider>
