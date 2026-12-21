@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/messages/en.json";
 import { useFootballGridStore } from "@/stores/footballGrid.store";
 import { ActiveGridBanner } from "../ActiveGridBanner";
+import { noteFriendGridMatch } from "../gridRejoin";
 
 const env = vi.hoisted(() => ({ path: "/play", connected: true, emit: vi.fn() }));
 vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), usePathname: () => env.path }));
@@ -15,15 +16,15 @@ const match = (phase: string, players = ["u1", "u2"]) => useFootballGridStore.se
 const link = () => screen.queryByRole("link", { name: en.appShell.rejoin });
 
 describe("the way back into a running Tic Tac Toe match", () => {
-  beforeEach(() => { env.path = "/play"; env.connected = true; env.emit.mockClear(); useFootballGridStore.setState({ state: null }); });
+  beforeEach(() => { window.localStorage.clear(); env.path = "/play"; env.connected = true; env.emit.mockClear(); useFootballGridStore.setState({ state: null }); });
 
-  it("shows while the match runs, checks it with the server once, and goes when it ends", () => {
+  it("shows while the match runs without touching it, and goes when it ends", () => {
     match("turn");
     render(<ActiveGridBanner />);
-    expect(link()).toHaveAttribute("href", "/tic-tac-toe");
-    expect(env.emit).toHaveBeenCalledWith("grid:resync", { matchId: "g1" });
+    expect(link()).toHaveAttribute("href", "/tic-tac-toe?source=rejoin");
     act(() => match("paused"));
-    expect(env.emit).toHaveBeenCalledTimes(1);
+    expect(link()).not.toBeNull();
+    expect(env.emit).not.toHaveBeenCalled();
     act(() => match("terminal"));
     expect(link()).toBeNull();
   });
@@ -33,6 +34,15 @@ describe("the way back into a running Tic Tac Toe match", () => {
     render(<ActiveGridBanner />);
     expect(link()).toBeNull();
     expect(env.emit).not.toHaveBeenCalled();
+  });
+
+  it("a friends' match comes back as one; the next match does not", () => {
+    noteFriendGridMatch("g1"); match("turn");
+    const { unmount } = render(<ActiveGridBanner />);
+    expect(link()).toHaveAttribute("href", "/tic-tac-toe?source=friend_lobby");
+    unmount(); noteFriendGridMatch("g0");
+    render(<ActiveGridBanner />);
+    expect(link()).toHaveAttribute("href", "/tic-tac-toe?source=rejoin");
   });
 
   it("not offline, and not for someone else's match", () => {

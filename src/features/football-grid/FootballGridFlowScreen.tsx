@@ -16,6 +16,7 @@ import { AlertTriangle, Check, LoaderCircle, UserRoundSearch } from 'lucide-reac
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
 import { QuitMatchModal } from '@/components/match/QuitMatchModal';
+import { noteFriendGridMatch } from './gridRejoin';
 import { useLocale } from '@/contexts/LocaleContext';
 import { footballGridAssetUrl } from '@/lib/football-grid/assets';
 import { FootballGridPortrait } from './components/FootballGridPortrait';
@@ -2522,6 +2523,8 @@ export function FootballGridFlowScreen() {
     ? 'friend_lobby'
     : sourceParam === 'practice_bot' && principal.kind !== 'member' ? 'practice_bot' : 'matchmaking';
   const practiceBot = source === 'practice_bot' && principal.kind === 'guest';
+  // From the Rejoin card: back into a running match, never a new search (the match may have ended meanwhile).
+  const rejoining = sourceParam === 'rejoin';
   const packParam = searchParams?.get('pack') ?? null;
   const theme = ['european', 'england', 'spain', 'italy', 'germany', 'france', 'brazil', 'turkey', 'argentina', 'georgia'].includes(packParam ?? '')
     ? packParam!
@@ -2560,7 +2563,7 @@ export function FootballGridFlowScreen() {
     theme,
     // A `source` query never authorizes matchmaking: guests only ever arrive from
     // a room — or, for "Play now", start a practice bot match the server gates.
-    autoStart: (source === 'matchmaking' && principal.kind === 'member') || practiceBot,
+    autoStart: (source === 'matchmaking' && principal.kind === 'member' && !rejoining) || practiceBot,
     startMode: practiceBot ? 'practice_bot' : 'queue',
     assetsReady: boardPreload.ready,
   });
@@ -2736,7 +2739,15 @@ export function FootballGridFlowScreen() {
   // A guest with nothing to attach to (direct /tic-tac-toe visit, expired
   // match) has no search to run: back to the friend hub instead of an idle
   // search screen. The grace period lets a reload's grid:state snapshot land.
-  const guestIdle = principal.kind === 'guest' && !practiceBot && !grid.state && !grid.completed && grid.search.state === 'idle' && !grid.error;
+  const friendMatchId = source === 'friend_lobby' && grid.state && grid.state.phase !== 'terminal' ? grid.state.matchId : null;
+  useEffect(() => { if (friendMatchId) noteFriendGridMatch(friendMatchId); }, [friendMatchId]);
+  const nothingToRejoin = rejoining && !grid.state && !grid.completed && grid.search.state === 'idle';
+  useEffect(() => {
+    if (!nothingToRejoin) return;
+    const timer = window.setTimeout(() => router.replace('/play'), 5_000);
+    return () => window.clearTimeout(timer);
+  }, [nothingToRejoin, router]);
+  const guestIdle = !rejoining && principal.kind === 'guest' && !practiceBot && !grid.state && !grid.completed && grid.search.state === 'idle' && !grid.error;
   useEffect(() => {
     if (!guestIdle) return;
     const timer = window.setTimeout(() => router.replace('/play/friend'), 2_500);
