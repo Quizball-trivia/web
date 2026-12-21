@@ -2741,6 +2741,9 @@ export function FootballGridFlowScreen() {
   // search screen. The grace period lets a reload's grid:state snapshot land.
   const friendMatchId = source === 'friend_lobby' && grid.state && grid.state.phase !== 'terminal' ? grid.state.matchId : null;
   useEffect(() => { if (friendMatchId) noteFriendGridMatch(friendMatchId); }, [friendMatchId]);
+  // Once a match (or an error) has been here, an empty screen is a new search the player asked for, with its Cancel.
+  const [arrived, setArrived] = useState(false);
+  if (!arrived && (grid.state || grid.completed || grid.error)) setArrived(true);
   const guestIdle = !rejoining && principal.kind === 'guest' && !practiceBot && !grid.state && !grid.completed && grid.search.state === 'idle' && !grid.error;
   useEffect(() => {
     if (!guestIdle) return;
@@ -2780,7 +2783,7 @@ export function FootballGridFlowScreen() {
       );
     }
     // Waiting for a running match to come back: no search to cancel (a cancel would forfeit the match once it arrives).
-    if ((rejoining || source === 'friend_lobby') && grid.search.state === 'idle') {
+    if (!arrived && (rejoining || source === 'friend_lobby') && grid.search.state === 'idle') {
       return <FootballGridNoticeScreen kind="loading" title={copy.loading} actionLabel={copy.backToPlay} onAction={() => router.push('/play')} />;
     }
     return <SearchScreen playerName={player.username} avatar={player.avatar} customization={player.avatarCustomization} status={grid.search.state} queuedAt={grid.search.queuedAt} onCancel={handleCancel} copy={copy} />;
