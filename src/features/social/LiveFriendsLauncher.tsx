@@ -88,7 +88,8 @@ export function LiveFriendsLauncher({ viewer, requests }: { viewer: string; requ
       void client.invalidateQueries({ queryKey: queryKeys.social.friends() });
     }
     lastMissing.current = missing;
-    if (selected && !list.data.some((a) => a.friendId === selected)) queueMicrotask(() => select(null));
+    // The roster decides: a friend added a moment ago is missing from the activity list until it refetches.
+    if (selected && !known.has(selected)) queueMicrotask(() => select(null));
   }, [client, list.data, roster.data, selected]);
   const people = useMemo(() => {
     const byId = new Map(roster.data?.map((p) => [p.id, p]));

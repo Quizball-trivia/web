@@ -198,12 +198,12 @@ function PresenceDot({ kind }: { kind: PresenceKind }) {
       aria-hidden
       data-kind={kind}
       className={cn(
-        "absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full border-[3px] border-[#101522] sm:size-[18px]",
+        "absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full border-[3px] border-surface-page-alt sm:size-[18px]",
         KIND[kind].dot,
         kind === "searching" && "animate-pulse",
       )}
     >
-      {kind === "idle" && <Moon className="size-2 fill-[#101522] text-[#101522]" strokeWidth={0} />}
+      {kind === "idle" && <Moon className="size-2 fill-surface-page-alt text-surface-page-alt" strokeWidth={0} />}
     </span>
   );
 }
@@ -912,7 +912,10 @@ export function SocialScreen() {
                       player={player}
                       index={0}
                       onSendRequest={handleSendRequest}
-                      onRespond={() => setQuery("")}
+                      onRespond={() => {
+                        setRequestsExpanded(true);
+                        setQuery("");
+                      }}
                       isPending={pendingTargetId === player.id}
                     />
                   ))

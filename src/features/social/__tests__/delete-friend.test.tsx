@@ -268,6 +268,13 @@ describe('Delete Friend Feature', () => {
     expect(screen.queryByText('Marko')).toBeNull();
     expect(screen.getByText('Ana')).toBeInTheDocument();
     expect(screen.getByText('Gio')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Friend requests/i, expanded: true }));
+    expect(screen.queryByRole('button', { name: 'Accept' })).toBeNull();
+    fireEvent.change(field, { target: { value: 'ma' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Respond' }));
+    expect(screen.getByRole('button', { name: /Friend requests/i, expanded: true })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Accept' })).toHaveLength(2);
   });
 
   it('never offers a challenge to a friend an older server marks as seated, and lists every offline friend', () => {
