@@ -70,6 +70,18 @@ describe("an answer in Kick Off, before the server has replied", () => {
     expect(shown()).toBe("0:wrong");
   });
 
+  it("tries more often as the question closes, and not after it has", () => {
+    render(board(NOW + 6_000));
+    tap(0);
+    lost.now = true;
+    const tries: number[] = [];
+    room.resendRetained.mockImplementation(() => { tries.push(Date.now() - NOW); lost.now = false; window.setTimeout(() => { lost.now = true; }, 50); });
+    for (let i = 0; i < 160; i += 1) act(() => { vi.advanceTimersByTime(50); });
+    expect(tries.filter((at) => at > 4_900 && at < 6_000).length).toBeGreaterThanOrEqual(1);
+    expect(tries.length).toBeLessThanOrEqual(9);
+    expect(Math.max(...tries)).toBeLessThanOrEqual(6_100);
+  });
+
   it("a refused tap lets go of the board", () => {
     render(board(NOW + 12_000));
     tap(0);

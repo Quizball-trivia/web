@@ -196,6 +196,9 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   const REFUSAL_BLINK_MS = 600;
   /** An answer whose reply never came is sent again (the same command, counted once), never sooner than this after the last try. */
   const ANSWER_RETRY_MS = 1_500;
+  /** With the question about to close, the tries come closer together: a server just back must still get it in time. */
+  const LAST_TRIES_MS = 2_500;
+  const LAST_RETRY_MS = 500;
   /** Closer to the deadline than this, an answer may reach the server too late: no result is shown before its own. */
   const INSTANT_MARGIN_MS = 1_000;
   const [pendingAnswer, setPendingAnswer] = useState<{ key: number; index: number; at: number; instant: boolean } | null>(null);
@@ -313,10 +316,12 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   const { resendRetained } = room;
   const answerSentAt = useRef(0);
   useEffect(() => {
-    if (tick.lost === null || !answerPending || performance.now() - answerSentAt.current < ANSWER_RETRY_MS) return;
+    const left = (view.match.mcq?.deadline ?? 0) - clock.now();
+    if (tick.lost === null || !answerPending || left <= 0) return;
+    if (performance.now() - answerSentAt.current < (left < LAST_TRIES_MS ? LAST_RETRY_MS : ANSWER_RETRY_MS)) return;
     answerSentAt.current = performance.now();
     resendRetained();
-  }, [tick.lost, answerPending, resendRetained]);
+  }, [tick.lost, answerPending, view.match.mcq?.deadline, clock, resendRetained]);
   const answer = (index: number, questionId: string) => {
     if (state.mcq?.question.id !== questionId) return;
     // A second tap while the first is in flight or locked is ignored (the server would refuse it).
