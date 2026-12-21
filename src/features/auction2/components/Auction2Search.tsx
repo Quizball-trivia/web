@@ -244,7 +244,7 @@ export function Auction2Search({
   // The room needs WebGL; where the browser has none the screen falls back to a plain lineup.
   const room = useWebGL() !== false;
   const seats = Math.max(1, Math.min(MAX_SEATS, total));
-  const { slots, visibleJoined } = useSearchSlots({ total: seats, players, botPlayers, selfUserId, selfDisplayName, selfAvatarCustomization });
+  const { slots: seated, visibleJoined } = useSearchSlots({ total: seats, players, botPlayers, selfUserId, selfDisplayName, selfAvatarCustomization });
   // The server can call the table full before every seat's name has arrived.
   const full = joined >= total && visibleJoined >= seats;
   const elapsed = useElapsedSeconds();
@@ -265,10 +265,10 @@ export function Auction2Search({
   const myBall = useMyCosmetics().ball;
   const colors = useMemo(() => Array.from({ length: MAX_SEATS }, (_, index) => TEAM_COLORS[index % TEAM_COLORS.length]), []);
 
-  const looks = useMemo(() => slots.map((slot) => (slot.avatarCustomization as AvatarCustomization | null | undefined) ?? randomBotAvatar(slot.userId)),
+  const looks = useMemo(() => seated.map((slot) => (slot.avatarCustomization as AvatarCustomization | null | undefined) ?? randomBotAvatar(slot.userId)),
     // A seat's look never changes once it is taken.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [slots.map((slot) => slot.userId).join('|'), selfAvatarCustomization]);
+    [seated.map((slot) => slot.userId).join('|'), selfAvatarCustomization]);
 
   const figures = useRef<(HTMLDivElement | null)[]>([]);
   const labels = useRef<(HTMLDivElement | null)[]>([]);
@@ -283,7 +283,7 @@ export function Auction2Search({
   const pass = useRef<{ from: number; to: number; kickAt: number; before: number; count: number } | null>(null);
   const passBall = useRef<{ ball: HTMLDivElement | null; shadow: HTMLDivElement | null; img: HTMLImageElement | null }>({ ball: null, shadow: null, img: null });
   // Each seat's ball picture: his own match-day ball, the free one when unknown.
-  const ballSrcs = slots.map((slot) => ballImage(portraitBall(slot?.isSelf ? myBall : slot?.ballId)));
+  const ballSrcs = seated.map((slot) => ballImage(portraitBall(slot?.isSelf ? myBall : slot?.ballId)));
   const ballSrcsRef = useRef(ballSrcs);
   useEffect(() => { ballSrcsRef.current = ballSrcs; });
   useEffect(() => {
@@ -297,14 +297,14 @@ export function Auction2Search({
     };
   }, []);
 
-  const arrivalKey = slots.map((slot) => slot?.userId ?? '').join('|');
+  const arrivalKey = seated.map((slot) => slot?.userId ?? '').join('|');
   const arrivals = useMemo(() => {
     const now = performance.now();
     // Whoever left walks in again if he comes back.
-    const here = new Set(slots.map((slot) => slot?.userId));
+    const here = new Set(seated.map((slot) => slot?.userId));
     for (const id of [...joinedAt.keys()]) if (!here.has(id)) joinedAt.delete(id);
     return Array.from({ length: seats }, (_, index) => {
-      const slot = slots[index];
+      const slot = seated[index];
       if (!slot) return 0;
       // Several at once (the match found): one after another, so each entrance is seen.
       if (!joinedAt.has(slot.userId)) joinedAt.set(slot.userId, fx.walkIn ? Math.max(now, ...[...joinedAt.values()].map((at) => at + ARRIVE_GAP_MS)) : now);
@@ -313,15 +313,18 @@ export function Auction2Search({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arrivalKey, seats, fx.walkIn]);
   // Walk-ins: the count on the board turns over as each manager reaches his spot.
-  const [arrivedCount, setArrivedCount] = useState(() => { const now = performance.now(); return arrivals.filter((at) => at && at <= now).length; });
+  const [clock, setClock] = useState(() => performance.now());
   useEffect(() => {
     if (!fx.walkIn) return;
-    const update = () => { const now = performance.now(); setArrivedCount(arrivals.filter((at) => at && at <= now).length); };
+    const update = () => setClock(performance.now());
     const now = performance.now();
-    const ids = [0, ...arrivals.filter((at) => at > now).map((at) => at - now + 20)].map((delay) => window.setTimeout(update, delay));
+    const moments = arrivals.flatMap((at) => (at ? [at - WALK_SECONDS * 1000, at] : [])).filter((at) => at > now);
+    const ids = [0, ...moments.map((at) => at - now + 20)].map((delay) => window.setTimeout(update, delay));
     return () => ids.forEach((id) => window.clearTimeout(id));
   }, [arrivals, fx.walkIn]);
-  const arrived = fx.walkIn ? arrivedCount : Math.min(visibleJoined, seats);
+  const arrived = fx.walkIn ? arrivals.filter((at) => at && at <= clock).length : Math.min(visibleJoined, seats);
+  // His seat stays empty until he walks in, so a table filled at once looks the same as one that filled person by person.
+  const slots = seated.map((slot, index) => (fx.walkIn && arrivals[index] - WALK_SECONDS * 1000 > clock ? undefined : slot));
   /** Found, and everyone is in the room: the board calls the auction. */
   const called = full && arrived >= seats;
 
@@ -586,9 +589,10 @@ export function Auction2Search({
 
       {/* No room to stand in: the lineup as a plain row of names. */}
       {!room && (
-        <div className="absolute inset-x-0 top-[52%] flex flex-wrap items-start justify-center gap-2 px-4">
+        <div className="absolute inset-x-0 top-[44%] flex flex-wrap items-start justify-center gap-3 px-4" style={{ '--u': '0.85px' } as CSSProperties}>
           {Array.from({ length: seats }, (_, index) => {
             const slot = slots[index];
+            if (slot && showdown) return <SeatCard key={index} number={index + 1} info={slot} color={colors[index]} ranked={showdown.ranked && !hideRank} />;
             return (
               <span
                 key={index}
@@ -680,7 +684,7 @@ export function Auction2Search({
       </div>
 
       {/* What the new auction is, a line at a time, while the table fills. */}
-      {!full && total > 3 && (
+      {!called && total > 3 && (
         <div className={`pointer-events-none absolute inset-x-0 z-40 flex justify-center px-4 ${phone ? 'bottom-[max(76px,calc(env(safe-area-inset-bottom)+64px))]' : 'bottom-[5%]'}`}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.p
