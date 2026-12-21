@@ -39,7 +39,8 @@ export const GAME_DURATIONS: Record<string, GameDuration> = {
   "lab-missing-xi": { medianSec: 166, within5MinPct: 89.8, basis: "measured" },
   "daily-statSniper": { medianSec: 176, within5MinPct: 100, basis: "proxy" },
   "shared-player": { medianSec: 225, within5MinPct: 90.5, basis: "measured" },
-  match: { medianSec: 231, within5MinPct: 79.6, basis: "measured" },
+  // Kick Off since Season 3: 145 full matches of its first evening, 2026-12-21 (the ranked quiz before it: 231 s).
+  match: { medianSec: 391, within5MinPct: 9.7, basis: "measured" },
   "daily-cardDetective": { medianSec: 354, within5MinPct: 40.8, basis: "proxy" },
   pistas: { medianSec: 431, within5MinPct: 22.5, basis: "measured" },
   "football-treble": { medianSec: 480, within5MinPct: null, basis: "estimate" },

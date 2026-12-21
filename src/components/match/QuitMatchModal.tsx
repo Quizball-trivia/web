@@ -87,7 +87,7 @@ export function QuitMatchModal({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent
         className={cn(
-          "w-[min(92vw,560px)] max-w-[560px] p-8 sm:p-10 text-center",
+          "w-[min(92vw,560px)] max-w-[560px] max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-8 sm:p-10 text-center",
           "rounded-[20px] border-[3px]",
           "font-poppins",
         )}

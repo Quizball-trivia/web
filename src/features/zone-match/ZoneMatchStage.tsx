@@ -125,6 +125,7 @@ export function ZoneMatchStage({
   onHomeCategory,
   onPickCategory,
   opponentAnswered = false,
+  notice = null,
 }: {
   state: MatchState;
   /** The clock to count down against; omitted, the room's (ZoneClockContext), read only by the parts that count. */
@@ -144,6 +145,8 @@ export function ZoneMatchStage({
   onPickCategory: (categoryId: string) => void;
   /** Online: the other side has answered the open question (their answer itself stays hidden). */
   opponentAnswered?: boolean;
+  /** Connection and inactivity notices, right under the HUD whatever its height. */
+  notice?: ReactNode;
 }) {
   const { locale } = useLocale();
   const { c } = useZoneCopy();
@@ -266,6 +269,8 @@ export function ZoneMatchStage({
   // band under the HUD and the card floats below them, over the hand.
   const desktop = useDesktop();
   const [hudRef, hudHeight] = useBoxHeight<HTMLDivElement>();
+  // A notice moves only the result title down: the question card must not jump under a finger.
+  const [noticeRef, noticeHeight] = useBoxHeight<HTMLDivElement>();
   const [titleRef, titleHeight] = useBoxHeight<HTMLDivElement>();
   const [resultRef, resultHeight] = useBoxHeight<HTMLDivElement>();
   const [areaRef, areaHeight] = useBoxHeight<HTMLDivElement>();
@@ -332,6 +337,7 @@ export function ZoneMatchStage({
             <StandingEffects state={state} opponentName={opponent.name} />
           </div>
         </div>
+        <div ref={noticeRef}>{notice}</div>
       </div>
 
       {/* The step overlay: over the 3D view, under the HUD; it fades in for each step, cross-fades between the steps
@@ -456,7 +462,7 @@ export function ZoneMatchStage({
             opponentName={opponent.name}
             reason={outcomeReason(state, locale)}
             state={state}
-            top={hudHeight + RESULT_TITLE_GAP}
+            top={hudHeight + noticeHeight + RESULT_TITLE_GAP}
             titleRef={titleRef}
             panelRef={resultRef}
             attacks={state.outcome.roundOver ? { player: attacksLeft(state, 'player'), opponent: attacksLeft(state, 'opponent') } : null}
