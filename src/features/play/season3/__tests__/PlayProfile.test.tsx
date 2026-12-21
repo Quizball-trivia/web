@@ -12,7 +12,7 @@ const rankMock = vi.hoisted(() => ({ layer: false }));
 const redirect = vi.hoisted(() => ({ remembered: [] as string[] }));
 const figure = vi.hoisted(() => ({ animations: [] as (string | null)[], customizations: [] as unknown[], reduce: false }));
 const locker = vi.hoisted(() => ({ value: null as { enabled: boolean; on: boolean; equipped: string } | null }));
-const player = vi.hoisted(() => ({ avatarCustomization: null as Record<string, string> | null, xp: undefined as number | undefined, xpToNextLevel: undefined as number | undefined }));
+const player = vi.hoisted(() => ({ username: "striker9", avatarCustomization: null as Record<string, string> | null, xp: undefined as number | undefined, xpToNextLevel: undefined as number | undefined }));
 const roadFlag = vi.hoisted(() => ({ on: true }));
 
 vi.mock("@/stores/auth.store", () => ({ useAuthStore: (select: (s: typeof session) => unknown) => select(session) }));
@@ -20,7 +20,7 @@ vi.mock("@/stores/authPrompt.store", () => ({ useAuthPromptStore: (select: (s: t
 vi.mock("@/contexts/LocaleContext", () => ({
   useLocale: () => ({ locale: "en", t: (key: string, values?: Record<string, unknown>) => (values ? `${key} ${JSON.stringify(values)}` : key) }),
 }));
-vi.mock("@/contexts/PlayerContext", () => ({ usePlayer: () => ({ player: { username: "striker9", level: 4, avatar: "a1", avatarCustomization: player.avatarCustomization, xp: player.xp, xpToNextLevel: player.xpToNextLevel } }) }));
+vi.mock("@/contexts/PlayerContext", () => ({ usePlayer: () => ({ player: { username: player.username, level: 4, avatar: "a1", avatarCustomization: player.avatarCustomization, xp: player.xp, xpToNextLevel: player.xpToNextLevel } }) }));
 vi.mock("@/features/season-road/flag", () => ({ get SEASON_ROAD_ENABLED() { return roadFlag.on; }, SEASON_ROAD_ROUTE: "/store/road" }));
 vi.mock("@/features/card-animations/api", () => ({ useCardAnimationLocker: () => ({ locker: locker.value }) }));
 vi.mock("@/lib/queries/ranked.queries", () => ({ useRankedProfile: () => ({ data: { tier: "Champion" } }) }));
@@ -80,7 +80,7 @@ const screenWidth = vi.hoisted(() => ({ desktop: false }));
 beforeEach(() => {
   screenWidth.desktop = false;
   window.matchMedia = ((query: string) => ({
-    matches: screenWidth.desktop && query === "(min-width: 1280px)",
+    matches: screenWidth.desktop && query === "(min-width: 80rem)",
     media: query,
     addEventListener: () => {},
     removeEventListener: () => {},
@@ -98,6 +98,7 @@ beforeEach(() => {
   figure.reduce = false;
   locker.value = null;
   player.avatarCustomization = null;
+  player.username = "striker9";
   player.xp = undefined;
   player.xpToNextLevel = undefined;
   roadFlag.on = true;
@@ -376,4 +377,15 @@ it("leaves Settings out of the hero's menu on desktop, where the sidebar has it"
   expect(menu).toHaveTextContent("navigation.profile");
   expect(menu).not.toHaveTextContent("navigation.settings");
   expect(menu).toHaveTextContent("accountMenu.logOut");
+});
+
+it("saves nothing for an untouched draft after another tab renamed the player", async () => {
+  session.user = { id: "member", nickname_changes_remaining: 2 };
+  const { rerender } = render(<PlayProfile />);
+  fireEvent.click(screen.getByRole("button", { name: "profileScreen.editNickname" }));
+  player.username = "renamedElsewhere";
+  rerender(<PlayProfile />);
+  fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+  await waitFor(() => expect(screen.queryByRole("textbox")).toBeNull());
+  expect(account.rename).not.toHaveBeenCalled();
 });

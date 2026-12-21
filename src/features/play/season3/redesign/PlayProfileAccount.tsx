@@ -12,8 +12,8 @@ import { useLogOut } from "@/lib/auth/useLogOut";
 import { useAuthStore } from "@/stores/auth.store";
 import s from "./PlayProfile.module.css";
 
-// The width at which the app shell shows its sidebar, which has Settings.
-const SIDEBAR_QUERY = "(min-width: 1280px)";
+// The app shell's sidebar (Tailwind xl, 80rem), which has Settings.
+const SIDEBAR_QUERY = "(min-width: 80rem)";
 function subscribeSidebar(onChange: () => void) {
   const mql = window.matchMedia(SIDEBAR_QUERY);
   mql.addEventListener("change", onChange);
@@ -62,6 +62,8 @@ export function HeroName({ name, sub, flag }: { name: string; sub: string; flag:
   const saveNickname = useSaveNickname();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
+  // The name the editor opened with: an untouched draft saves nothing, even if another tab renamed meanwhile.
+  const [openedWith, setOpenedWith] = useState(name);
   const [saving, setSaving] = useState(false);
   // Phones have no hover title: a tap on the lock says when the next rename is possible.
   const [showWhy, setShowWhy] = useState(false);
@@ -84,7 +86,7 @@ export function HeroName({ name, sub, flag }: { name: string; sub: string; flag:
   const save = async () => {
     const next = draft.trim();
     if (saving) return;
-    if (next === name) return close();
+    if (next === name || next === openedWith.trim()) return close();
     setSaving(true);
     try {
       await saveNickname(next);
@@ -140,6 +142,7 @@ export function HeroName({ name, sub, flag }: { name: string; sub: string; flag:
             className={s.nameEditBtn}
             onClick={() => {
               setDraft(name);
+              setOpenedWith(name);
               setEditing(true);
             }}
             aria-label={t("profileScreen.editNickname")}
