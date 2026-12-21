@@ -1,12 +1,13 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PlayProfile } from "../redesign/PlayProfile";
+import { CARD_ANIMATION_FREE_DEFAULT } from "@/features/card-animations/catalog";
 
 const session = vi.hoisted(() => ({ user: null as { id: string; country?: string } | null }));
 const auth = vi.hoisted(() => ({ open: vi.fn() }));
 const streak = vi.hoisted(() => ({ days: 0, enabled: [] as boolean[] }));
 const figure = vi.hoisted(() => ({ animations: [] as (string | null)[], customizations: [] as unknown[], reduce: false }));
-const locker = vi.hoisted(() => ({ value: null as { on: boolean; equipped: string } | null }));
+const locker = vi.hoisted(() => ({ value: null as { enabled: boolean; on: boolean; equipped: string } | null }));
 const player = vi.hoisted(() => ({ avatarCustomization: null as Record<string, string> | null }));
 
 vi.mock("@/stores/auth.store", () => ({ useAuthStore: (select: (s: typeof session) => unknown) => select(session) }));
@@ -126,15 +127,16 @@ it("stops and restarts the animation, and remembers the choice on this device", 
   expect(again.container.querySelector("[data-figure]")).toHaveAttribute("data-figure", "keepy-ups");
 });
 
-it("keeps a member's player still when they switched Animate my card off, and plays their equipped move otherwise", () => {
+it("plays the member's picked move whatever the card switch says, and keepy-ups for the free default", () => {
   session.user = { id: "member" };
-  locker.value = { on: false, equipped: "rainbow-flick" };
-  const off = render(<PlayProfile />);
-  expect(off.container.querySelector("[data-figure]")).toHaveAttribute("data-figure", "still");
-  off.unmount();
-  locker.value = { on: true, equipped: "rainbow-flick" };
-  const on = render(<PlayProfile />);
-  expect(on.container.querySelector("[data-figure]")).toHaveAttribute("data-figure", "rainbow-flick");
+  locker.value = { enabled: true, on: false, equipped: "rainbow-flick" };
+  const picked = render(<PlayProfile />);
+  expect(picked.container.querySelector("[data-figure]")).toHaveAttribute("data-figure", "rainbow-flick");
+  expect(screen.getByRole("button", { name: "friend.gridPause" })).toBeInTheDocument();
+  picked.unmount();
+  locker.value = { enabled: true, on: true, equipped: CARD_ANIMATION_FREE_DEFAULT };
+  const free = render(<PlayProfile />);
+  expect(free.container.querySelector("[data-figure]")).toHaveAttribute("data-figure", "keepy-ups");
 });
 
 it("hides the pause button under reduced motion and keeps the saved choice", () => {

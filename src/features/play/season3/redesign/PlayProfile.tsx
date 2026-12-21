@@ -9,7 +9,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { CountryFlag } from "@/components/CountryFlag";
 import { CardFigure, usePrefersReducedMotion } from "@/features/card-animations/CardFigure";
 import { useCardAnimationLocker } from "@/features/card-animations/api";
-import { isCardMoveId, type CardMoveId } from "@/features/card-animations/catalog";
+import { CARD_ANIMATION_FREE_DEFAULT, isCardMoveId, type CardMoveId } from "@/features/card-animations/catalog";
 import { useRankGames } from "@/features/leaderboard/rankLayerBoards";
 import { useRoad } from "@/features/season-road/useRoad";
 import { useHomeStadium } from "@/features/stadiums/ProfileStadiumBackdrop";
@@ -53,11 +53,16 @@ function readMotion(): boolean {
 }
 
 function subscribeMotion(listener: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== MOTION_KEY) return;
+    motionThisVisit = null;
+    listener();
+  };
   motionListeners.add(listener);
-  window.addEventListener("storage", listener);
+  window.addEventListener("storage", onStorage);
   return () => {
     motionListeners.delete(listener);
-    window.removeEventListener("storage", listener);
+    window.removeEventListener("storage", onStorage);
   };
 }
 
@@ -67,6 +72,7 @@ function useHeroMotion(): [boolean, (on: boolean) => void] {
   const set = (next: boolean) => {
     try {
       localStorage.setItem(MOTION_KEY, next ? "on" : "off");
+      motionThisVisit = null;
     } catch {
       motionThisVisit = next;
     }
@@ -155,8 +161,10 @@ export function PlayProfile() {
 
   const tier = (!guest && rankedProfile?.tier) || "Academy";
   const own = guest ? undefined : profile?.cardAnimation;
-  // A member who switched "Animate my card" off keeps a still player; everyone else juggles their equipped move.
-  const move: CardMoveId | null = locker && !locker.on ? null : locker?.on ? locker.equipped : own && isCardMoveId(own) ? own : "keepy-ups";
+  // The hero's own pause button is its only switch ("Animate my card" starts off for everyone and governs the card).
+  // It plays the move the player picked, else keepy-ups.
+  const picked = locker?.enabled ? locker.equipped : own && isCardMoveId(own) ? own : null;
+  const move: CardMoveId = picked && picked !== CARD_ANIMATION_FREE_DEFAULT ? picked : "keepy-ups";
   const stadium: HomeStadiumId = (!guest && ownStadium) || "local";
   // A guest's ground is the default one, not theirs. Untranslated names stay off rather than show English.
   const ground = guest ? null : localStadiumName(stadium, locale, catalogue[stadium]);
@@ -223,7 +231,7 @@ export function PlayProfile() {
                 <span style={{ width: `${Math.round(fraction * 100)}%` }} />
               </span>
               {!guest && progress?.nextLevel && <em>{t("playProfile.xpLeft", { n: progress.nextLevel.xpLeft.toLocaleString(locale) })}</em>}
-    
+
           </div>
         ) : (
           <Link href="/store/road" className={s.level} data-profile-level={level}>
@@ -235,7 +243,7 @@ export function PlayProfile() {
                 <span style={{ width: `${Math.round(fraction * 100)}%` }} />
               </span>
               {!guest && progress?.nextLevel && <em>{t("playProfile.xpLeft", { n: progress.nextLevel.xpLeft.toLocaleString(locale) })}</em>}
-    
+
           </Link>
         )}
 

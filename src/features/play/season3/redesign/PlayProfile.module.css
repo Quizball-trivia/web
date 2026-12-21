@@ -263,6 +263,9 @@
   line-height: 1.12;
 }
 .rankText b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: 13px;
   font-weight: 800;
 }
@@ -372,8 +375,15 @@
     padding: 0 10px 0 7px;
     font-size: 14px;
   }
+  /* Long game names (German "Fußball Tic Tac Toe") take two lines instead of a clipped one. */
   .rankText small {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
     font-size: 9.5px;
+    line-height: 1.1;
   }
   .gameIcon {
     width: 28px;
