@@ -1,4 +1,5 @@
-import { act, fireEvent, render } from "@testing-library/react";
+import { StrictMode } from "react";
+import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type Handler = (payload?: unknown) => void;
@@ -17,12 +18,13 @@ const socket = vi.hoisted(() => {
 });
 const account = vi.hoisted(() => ({ signedIn: true, lockerFailed: false }));
 vi.mock("@/lib/config", async (original) => ({ ...(await original<object>()), SEASON_3_ENABLED: true }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const replace = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 vi.mock("@/lib/realtime/socket-client", () => ({ getSocket: () => socket }));
 vi.mock("@/lib/realtime/useRealtimeConnection", () => ({ useRealtimeConnection: () => socket }));
 vi.mock("@/lib/realtime/realtime-principal", () => ({ useRealtimePrincipal: () => ({ kind: "member", userId: "u1" }), useEnsureGuestPrincipal: () => "idle" }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (k: string) => k === "playSeason3.quizMatch" ? "Kick Off" : k }) }));
-vi.mock("../search/SearchStadium3D", () => ({ SearchStadium3D: ({ reveal }: { reveal?: boolean }) => <div data-searching data-found={reveal ? "yes" : "no"} /> }));
+vi.mock("../search/SearchStadium3D", () => ({ SearchStadium3D: ({ reveal, onCancel }: { reveal?: boolean; onCancel: () => void }) => <button data-searching data-found={reveal ? "yes" : "no"} onClick={onCancel} /> }));
 vi.mock("../ZoneMatchPrototype", () => ({ ScreenFrame: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
 vi.mock("../ZoneMatchCardFace", () => ({ PlaystyleBadge: () => null }));
 vi.mock("@/features/play-redesign/cosmetics/CosmeticsShop", () => ({ LoadoutChips: () => null }));
@@ -38,23 +40,24 @@ import { ZoneMatchQueueScreen } from "../ZoneMatchQueueScreen";
 import { retireStadiumHandoff, stadiumHandoff } from "../search/stadiumHandoff";
 
 const starts = () => socket.emitted.filter(([name]) => name === "zone:search_start").map(([, p]) => p!);
-const find = () => fireEvent.click(document.querySelector("[data-zm-find-match]")!);
+const searching = () => waitFor(() => expect(starts()).toHaveLength(1));
 
 describe("Kick Off queue (Season 3)", () => {
-  beforeEach(() => { socket.reset(); account.signedIn = true; account.lockerFailed = false; sessionStorage.clear(); });
+  beforeEach(() => { socket.reset(); replace.mockClear(); account.signedIn = true; account.lockerFailed = false; sessionStorage.clear(); });
 
-  it("searches immediately with only the attempt id", () => {
-    render(<ZoneMatchQueueScreen />);
+  it("searches immediately with only the attempt id", async () => {
+    render(<StrictMode><ZoneMatchQueueScreen /></StrictMode>);
     expect(socket.emitted.some(([name]) => name === "zone:queue_info")).toBe(false);
-    expect(document.querySelector("h1")?.textContent).toBe("Kick Off");
+    expect(document.querySelector("[data-zm-find-match]")).toBeNull();
+    expect(document.querySelector("[data-searching]")).not.toBeNull();
     expect(document.querySelector("[data-helpline-card]")).toBeNull();
-    find();
+    await searching();
     expect(starts()).toEqual([{ attemptId: expect.any(String) }]);
   });
 
-  it("hands its stadium to the room it opens, even when the match comes in the same batch as the first answer", () => {
+  it("hands its stadium to the room it opens, even when the match comes in the same batch as the first answer", async () => {
     render(<ZoneMatchQueueScreen />);
-    find();
+    await searching();
     const attemptId = starts()[0].attemptId;
     act(() => {
       socket.fire("zone:search_state", { state: "searching", searchId: "s1", attemptId, helplines: ["fifty"] });
@@ -69,18 +72,39 @@ describe("Kick Off queue (Season 3)", () => {
     expect(stadiumHandoff("m1")).toBeNull();
   });
 
-  it("a guest plays without helplines", () => {
+  it("cancels an acknowledged search and exits without requeueing", async () => {
+    render(<ZoneMatchQueueScreen />);
+    await searching();
+    const attemptId = starts()[0].attemptId;
+    act(() => socket.fire("zone:search_state", { state: "searching", searchId: "s1", attemptId }));
+    fireEvent.click(document.querySelector("[data-searching]")!);
+    expect(socket.emitted).toContainEqual(["zone:search_cancel", { searchId: "s1", attemptId }]);
+    act(() => socket.fire("zone:search_state", { state: "idle", searchId: "s1", attemptId }));
+    expect(replace).toHaveBeenCalledWith("/play");
+    expect(starts()).toHaveLength(1);
+  });
+
+  it("cancels a pending start when leaving before the first answer", async () => {
+    const { unmount } = render(<ZoneMatchQueueScreen />);
+    await searching();
+    fireEvent.click(document.querySelector("[data-searching]")!);
+    expect(replace).toHaveBeenCalledWith("/play");
+    unmount();
+    expect(socket.emitted).toContainEqual(["zone:search_cancel", { searchId: "*", attemptId: starts()[0].attemptId }]);
+  });
+
+  it("a guest plays without helplines", async () => {
     account.signedIn = false;
     render(<ZoneMatchQueueScreen />);
-    find();
+    await searching();
     expect(starts()[0]).not.toHaveProperty("helplines");
   });
 
-  it("a locker that could not be read leaves Find open, without helplines", () => {
+  it("a locker that could not be read still starts the search, without helplines", async () => {
     account.lockerFailed = true;
     render(<ZoneMatchQueueScreen />);
-    expect(document.querySelector("[data-zm-locker-error]")).not.toBeNull();
-    find();
+    expect(document.querySelector("[data-zm-queue]")).toBeNull();
+    await searching();
     expect(starts()).toHaveLength(1);
     expect(starts()[0].helplines ?? []).toEqual([]);
   });

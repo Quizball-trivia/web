@@ -10,11 +10,8 @@ import { useRouter } from 'next/navigation';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useAuthStore } from '@/stores/auth.store';
 import { ArrowRight } from 'lucide-react';
-import { AnimatePresence } from 'motion/react';
 import { SEASON_3_ENABLED } from '@/lib/config';
-import { QuizMatchShopSheet, type ShopSection } from '@/features/play-redesign/cosmetics/GameShops';
-import { LoadoutChips } from '@/features/play-redesign/cosmetics/CosmeticsShop';
-import { LOCKER_ERROR, useQuizMatchItems } from '@/features/play-redesign/cosmetics/quizMatchItems';
+import { useQuizMatchItems } from '@/features/play-redesign/cosmetics/quizMatchItems';
 import { useEnsureGuestPrincipal, useRealtimePrincipal } from '@/lib/realtime/realtime-principal';
 import { useRealtimeConnection } from '@/lib/realtime/useRealtimeConnection';
 import { getSocket } from '@/lib/realtime/socket-client';
@@ -23,7 +20,6 @@ import { createRealtimeCommandId } from '@/lib/realtime/command-id';
 import type { ZoneMatchSearchStatePayload } from '@/lib/realtime/socket.types';
 import { ScreenFrame } from './ZoneMatchPrototype';
 import { SearchStadium3D } from './search/SearchStadium3D';
-import { useWebGL } from './zoneMatch3d.webgl';
 import { mysterySeat } from './search/searchShared';
 import { handOffStadium, type StadiumHandoff } from './search/stadiumHandoff';
 import type { FutSeat } from './ZoneMatchFutCard';
@@ -36,8 +32,6 @@ export { ZONE_QUEUED_MATCH_KEY };
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
 /** Found, but still here after this long: the room route is stuck; offer it directly. */
 const FOUND_STALL_MS = 8000;
-/** The hidden stadium mounts this long after the queue screen opens (its own entrance first). */
-const STADIUM_WARM_MS = 1200;
 
 export function ZoneMatchQueueScreen() {
   const router = useRouter();
@@ -69,6 +63,8 @@ export function ZoneMatchQueueScreen() {
     attemptRef.current = next;
     setAttemptState(next);
   }, []);
+  const [resumeChecked, setResumeChecked] = useState(false);
+  const started = useRef(false);
   const matchedRef = useRef(false);
   // The match this screen accepted (and when its search began): the found stadium stays until the room opens.
   const [found, setFound] = useState<{ matchId: string; startedAt: number } | null>(null);
@@ -123,7 +119,13 @@ export function ZoneMatchQueueScreen() {
       const a = attemptRef.current;
       const handoff = handoffRef.current ?? (selfRef.current ? { self: selfRef.current, startedAt: a?.startedAt ?? Date.now(), mystery } : null);
       if (SEASON_3_ENABLED && handoff) handOffStadium({ matchId, ...handoff });
-      routerRef.current.push(`/sala/${matchId}`);
+      if (SEASON_3_ENABLED) routerRef.current.replace(`/sala/${matchId}`);
+      else routerRef.current.push(`/sala/${matchId}`);
+    };
+    const exitSearch = () => {
+      started.current = true;
+      setAttempt(null);
+      if (SEASON_3_ENABLED && !matchedRef.current) routerRef.current.replace('/play');
     };
     const onState = (payload: ZoneMatchSearchStatePayload) => {
       const follow = followRef.current;
@@ -138,6 +140,9 @@ export function ZoneMatchQueueScreen() {
           // The server's answer about a session state left over from before may name a match long played; the match
           // announced live (not this screen's question) is the search becoming one now.
           toMatch(payload.matchId);
+        } else if (SEASON_3_ENABLED) {
+          // A stale session no longer has a search to follow. Start our own.
+          setResumeChecked(true);
         }
         return;
       }
@@ -153,7 +158,7 @@ export function ZoneMatchQueueScreen() {
         toMatch(payload.matchId);
         return;
       }
-      if (payload.state === 'idle') setAttempt(null);
+      if (payload.state === 'idle') exitSearch();
     };
     // Back on a new connection while searching: the server may have dropped the search (the last tab disconnected),
     // or matched it while this screen was away. It answers with where the search stands (and an attempt it never
@@ -209,14 +214,29 @@ export function ZoneMatchQueueScreen() {
     socket.emit('zone:search_start', { attemptId: id });
   }, [setAttempt]);
 
-  const [shopOpen, setShopOpen] = useState(false);
-  const [shopFocus, setShopFocus] = useState<ShopSection>();
-  // The categories are drafted in the match itself (ZoneMatchDraft), after the opponent is found.
+  const loading = principal.kind === 'none';
+  // Play online is the confirmation. Defer the emit until the route is mounted
+  // so a Strict Mode mount/cleanup or a quick Back cannot leave a queued start.
+  useEffect(() => {
+    if (!SEASON_3_ENABLED || loading || attempt || found) return;
+    const timer = window.setTimeout(() => {
+      if (started.current || attemptRef.current || matchedRef.current || followRef.current) return;
+      started.current = true;
+      findMatch();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loading, attempt, found, resumeChecked, findMatch]);
 
   const cancel = useCallback(() => {
     // The screen keeps 'searching' until the server confirms idle: a cancel the server missed must not leave a
     // hidden search that pairs behind the player's back.
     const a = attemptRef.current;
+    if (!a?.searchId && SEASON_3_ENABLED) {
+      // Unmount cleanup cancels an unanswered start by attempt id.
+      started.current = true;
+      routerRef.current.replace('/play');
+      return;
+    }
     if (a?.searchId) getSocket().emit('zone:search_cancel', { searchId: a.searchId, attemptId: a.id });
   }, []);
 
@@ -235,52 +255,21 @@ export function ZoneMatchQueueScreen() {
     handoffRef.current = searchStartedAt === null ? null : { self, startedAt: searchStartedAt, mystery };
   }, [searchStartedAt, self, mystery]);
 
-  // Season 3: the stadium is mounted (hidden, one frame drawn) a moment after the queue screen opens shows, so Find opens on a scene
-  // whose WebGL is already up instead of a second or so without stands.
-  const [warm, setWarm] = useState(false);
-  // Only where WebGL works (without it the search keeps its gradient; nothing to warm).
-  const webgl = useWebGL();
   const [openedAt] = useState(() => Date.now());
-  useEffect(() => {
-    if (!SEASON_3_ENABLED) return;
-    const id = window.setTimeout(() => setWarm(true), STADIUM_WARM_MS);
-    return () => window.clearTimeout(id);
-  }, []);
-
   if (!SEASON_3_ENABLED && search) {
     return <SearchStadium3D self={self} deck={[]} startedAt={search.startedAt} opponent={null} onCancel={cancel} />;
   }
-  const loading = principal.kind === 'none';
   if (SEASON_3_ENABLED) {
     // Found: the room may take a moment to open; the search stops counting and its Cancel goes (whatever the queue
     // says meanwhile: a late idle, a followed search's first answer).
-    const searching = !!(search || found);
     return (
       <>
-        {(searching || (warm && webgl === true)) && (
-          <SearchStadium3D self={self} deck={[]} startedAt={found?.startedAt ?? search?.startedAt ?? openedAt} opponent={null}
-            mystery={mystery} onCancel={cancel} reveal={!!found} hidden={!searching} />
-        )}
+        <SearchStadium3D self={self} deck={[]} startedAt={found?.startedAt ?? attempt?.startedAt ?? openedAt} opponent={null}
+          mystery={mystery} onCancel={cancel} reveal={!!found} />
         {found && stalled && (
           <a href={`/sala/${found.matchId}`} className="fixed bottom-[max(20px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 rounded-full bg-brand-yellow px-5 py-2.5 text-sm uppercase text-black" style={poppins} data-zm-open-match>
             {aproximadoCopy(locale).backToRoom}
           </a>
-        )}
-        {!searching && (
-          <ScreenFrame wide>
-            <div data-zm-queue className="mx-auto flex min-h-[65dvh] max-w-xl flex-col items-center justify-center gap-8 px-4 text-center">
-              <h1 className="text-4xl uppercase text-white" style={poppins}>{t('playSeason3.quizMatch')}</h1>
-              <LoadoutChips onChange={(section) => { setShopFocus(section); setShopOpen(true); }} />
-              {items.failed && (
-                <p className="mt-3 font-poppins text-[13px] font-semibold text-brand-yellow" data-zm-locker-error>{LOCKER_ERROR}</p>
-              )}
-              <button type="button" data-zm-find-match disabled={loading} onClick={findMatch} style={poppins}
-                className="flex h-14 w-full max-w-sm items-center justify-center gap-2 rounded-[14px] bg-brand-green uppercase text-white hover:bg-brand-green-deep disabled:opacity-50">
-                {loading ? c.common.loading : <>{c.common.findMatch} <ArrowRight className="size-5" strokeWidth={3} /></>}
-              </button>
-            </div>
-            <AnimatePresence>{shopOpen && <QuizMatchShopSheet focus={shopFocus} onClose={() => setShopOpen(false)} />}</AnimatePresence>
-          </ScreenFrame>
         )}
       </>
     );

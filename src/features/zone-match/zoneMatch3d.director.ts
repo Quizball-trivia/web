@@ -1331,7 +1331,12 @@ const KEEPER_DOWN_S = 1.0;
  * head; the ball gathered into the chest. */
 const KEEPER_ARMS_WIDE: ArmPose = { L: reachArm('L', 30, 290, 190, 'glove'), R: reachArm('R', 466, 290, 170, 'glove') };
 const KEEPER_ARMS_FLARE: ArmPose = { L: reachArm('L', 16, 120, 200, 'glove'), R: reachArm('R', 480, 120, 160, 'glove') };
-const KEEPER_ARMS_SET: ArmPose = { L: reachArm('L', 112, 452, 200, 'glove'), R: reachArm('R', 384, 452, 160, 'glove') };
+/** Set: elbows low by the sides, forearms up and out, gloves open at chest height with the fingers up and the wrists
+ *  straight (owner 2026-12-21: the old hands-on-hips set read wrong). Angles: 0 points down the body, 180 up. */
+const KEEPER_ARMS_SET: ArmPose = {
+  L: { upper: -28, fore: 208, hand: 196, shape: 'glove' },
+  R: { upper: 28, fore: 152, hand: 164, shape: 'glove' },
+};
 /** Gloves worn outside a dive: set and ready in goal (palms out at the waist), or carried by the sides elsewhere. */
 export const GLOVED_ARMS: Record<'ready' | 'down', ArmPose> = {
   ready: KEEPER_ARMS_SET,

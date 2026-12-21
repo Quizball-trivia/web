@@ -13,7 +13,6 @@ import { MATCHDAY_MIX } from '../zoneMatch.tifos';
 import { MATCH_ROUNDS } from '../zoneMatch.rules';
 import type { MatchBuilder } from './storyboard.fixtures';
 import {
-  DialogScene,
   LabScene,
   PlayCardScene,
   PoolRoomScene,
@@ -53,7 +52,6 @@ export const CHAPTERS: { id: string; title: string }[] = [
 ];
 
 const F = {
-  dialog: 'src/features/play/season3/GameDialog.tsx',
   card: 'src/features/play/season3/Season3Card.tsx',
   draft: 'src/features/zone-match/ZoneMatchDraft.tsx',
   search: 'src/features/zone-match/search/SearchStadium3D.tsx',
@@ -138,17 +136,8 @@ function room(props: Omit<Parameters<typeof RoomScene>[0], 'as'>) {
 
 const ENTRY: StoryStep[] = [
   { id: 'play-card', chapter: '1', title: 'Play page · Kick Off card', status: 'live', file: F.card,
-    caption: 'The Kick Off card on /play (Season 3 page). Tap it: the Clean card dialog opens (tap the card here to try).',
+    caption: 'The Kick Off card on /play (Season 3 page). Tap it: the search starts straight away, no dialog (a signed-out player gets the sign-in prompt, or /ranked2 when guest lobbies are on).',
     render: () => <PlayCardScene /> },
-  { id: 'dialog-guest', chapter: '1', title: 'Dialog · guest', status: 'live', file: F.dialog,
-    caption: 'Signed out: the rank strip says how to get a rank. "Find opponent" sends a guest to /ranked2 only when guest lobbies are on; otherwise the sign-in prompt.',
-    render: () => <DialogScene rank="guest" /> },
-  { id: 'dialog-unplaced', chapter: '1', title: 'Dialog · placement matches left', status: 'live', file: F.dialog,
-    caption: 'A member still in placement: "N placement matches left". Fixture profile (1 of 3 played).',
-    render: () => <DialogScene rank="unplaced" /> },
-  { id: 'dialog-placed', chapter: '1', title: 'Dialog · placed (tier, RP, world rank)', status: 'live', file: F.dialog,
-    caption: 'A placed member: tier, RP bar to the next tier, world position. "Find opponent" → /ranked2.',
-    render: () => <DialogScene rank="placed" /> },
 ];
 
 const SEARCH: StoryStep[] = [

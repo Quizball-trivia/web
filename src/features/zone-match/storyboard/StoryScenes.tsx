@@ -10,7 +10,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useLocale } from '@/contexts/LocaleContext';
 import type { RoomStatePayload, RoomStatus } from '@/lib/realtime/socket.types';
 import { RoomGameShell, type RoomConnection, type RoomGameScreens } from '@/features/wordgames/RoomGameShell';
-import { GameDialog, RankStripView } from '@/features/play/season3/GameDialog';
 import { Season3GameCard, type CardEnv } from '@/features/play/season3/Season3Card';
 import { buildSeason3Cards } from '@/features/play/season3/season3Cards';
 import { MATCH_ROUNDS } from '../zoneMatch.rules';
@@ -62,39 +61,9 @@ function useSceneClock(frames: readonly { at: number }[], base: number, freezeAt
 
 // ── Entry ────────────────────────────────────────────────────────────────────
 
-type RankVariant = 'guest' | 'unplaced' | 'placed';
-
-function rankFixture(variant: RankVariant) {
-  if (variant === 'guest') return <RankStripView isGuest profile={undefined} world={null} />;
-  const base = { placementWins: 0, currentWinStreak: 0, lastRankedMatchAt: null };
-  if (variant === 'unplaced') {
-    return <RankStripView isGuest={false} profile={{ ...base, rp: 0, tier: 'Academy', placementStatus: 'in_progress', placementPlayed: 1, placementRequired: 3 }} world={null} />;
-  }
-  return <RankStripView isGuest={false} profile={{ ...base, rp: 1240, tier: 'Rotation', placementStatus: 'placed', placementPlayed: 3, placementRequired: 3 }} world={3412} />;
-}
-
-function QuizMatchDialog({ open, onOpenChange, rank }: { open: boolean; onOpenChange: (open: boolean) => void; rank: RankVariant }) {
-  const { t } = useLocale();
-  return (
-    <GameDialog
-      isOpen={open}
-      onOpenChange={onOpenChange}
-      slug="match"
-      title={t('playSeason3.quizMatch')}
-      description={t('playSeason3.dialog.blurb')}
-      onFindOpponent={noop}
-      onPlayFriend={noop}
-      onHowToPlay={noop}
-      onTable={noop}
-      rankStrip={rankFixture(rank)}
-    />
-  );
-}
-
-/** The Play page's Quiz Match card (the real Season 3 card); tapping it opens the dialog as on /play. */
+/** The Play page's Kick Off card (the real Season 3 card); on /play a tap starts the search, here it does nothing. */
 export function PlayCardScene() {
   const { t, locale } = useLocale();
-  const [open, setOpen] = useState(false);
   const card = useMemo(
     () => buildSeason3Cards({
       online: [{ id: 'ranked', title: t('playSeason3.quizMatch'), description: t('play.rankedModalDescription') }],
@@ -107,26 +76,15 @@ export function PlayCardScene() {
     })[0],
     [t, locale],
   );
-  const env: CardEnv = { isGuest: false, favs: [], onToggleFav: noop, onOpenOnline: () => setOpen(true), onOpenMode: noop, unlockLabel: () => '', showDevReset: false };
+  const env: CardEnv = { isGuest: false, favs: [], onToggleFav: noop, onOpenOnline: noop, onOpenMode: noop, unlockLabel: () => '', showDevReset: false };
   return (
     <div className="min-h-dvh bg-surface-page px-4 pt-6">
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
         <Season3GameCard card={card} env={env} />
       </div>
-      <QuizMatchDialog open={open} onOpenChange={setOpen} rank="placed" />
     </div>
   );
 }
-
-export function DialogScene({ rank }: { rank: RankVariant }) {
-  const [open, setOpen] = useState(true);
-  return (
-    <div className="min-h-dvh bg-surface-page">
-      <QuizMatchDialog open={open} onOpenChange={setOpen} rank={rank} />
-    </div>
-  );
-}
-
 
 // The owner judges the category screens on the real pool (names and pictures), so they are read at runtime from the
 // local API — never written into this public repository. The invented fixtures stand in when the list can't be read.

@@ -87,8 +87,9 @@ export function CategoryTile({
 /** A category's art or icon at a small fixed size, for the banner above each question and card step. */
 function CategoryMark({ category, size }: { category: Category | null; size: number }) {
   return (
-    <span className="grid shrink-0 place-items-center overflow-hidden rounded-[8px] bg-black/25 leading-none" style={{ width: size, height: size, fontSize: size * 0.68 }}>
-      {category?.imageUrl ? <img src={category.imageUrl} alt="" className="size-full object-cover" draggable={false} /> : category?.icon ?? '⚽'}
+    <span className={cn('grid shrink-0 place-items-center leading-none', !category?.imageUrl && 'overflow-hidden rounded-[10px] bg-black/25')} style={{ width: size, height: size, fontSize: size * 0.62 }}>
+      {/* The whole logo, as big as the box (owner 2026-12-21: it read too small, cropped). */}
+      {category?.imageUrl ? <img src={category.imageUrl} alt="" className="size-full object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]" draggable={false} /> : category?.icon ?? '⚽'}
     </span>
   );
 }
@@ -97,8 +98,8 @@ function CategoryMark({ category, size }: { category: Category | null; size: num
 export function CategoryBanner({ category, name, label, compact = false }: { category: Category | null; name: string; label?: string; compact?: boolean }) {
   const { c } = useZoneCopy();
   return (
-    <span className="flex min-w-0 items-center justify-center gap-2" data-zm-category-banner>
-      <CategoryMark category={category} size={compact ? 26 : 28} />
+    <span className="flex min-w-0 items-center justify-center gap-2.5" data-zm-category-banner>
+      <CategoryMark category={category} size={compact ? 34 : 44} />
       <span className="min-w-0 text-left leading-none">
         <span className="block truncate text-[9px] uppercase tracking-[0.1em] text-white/75" style={poppins}>{label ?? c.banner.category}</span>
         <span className="mt-0.5 block truncate text-[15px] uppercase text-white sm:text-lg" style={poppins}>{name}</span>
