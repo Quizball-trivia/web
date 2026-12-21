@@ -132,7 +132,7 @@ describe("the way back into a running room match", () => {
     vi.useFakeTimers();
     try {
       found("m1");
-      useFriendRoomHandoffStore.setState({ found: null }); // a new tab: the browser's memory is all it has
+      useFriendRoomHandoffStore.setState({ found: null, live: null }); // a new tab: the browser's memory is all it has
       render(<ActiveRoomBanner />);
       act(() => { vi.advanceTimersByTime(5_000); });
       expect(env.emit).toHaveBeenCalledTimes(2);
@@ -149,6 +149,16 @@ describe("the way back into a running room match", () => {
     act(() => store().answered(true, 1, "m1"));
     expect(link()).not.toBeNull();
     env.owner = "u2"; rerender(<ActiveRoomBanner />);
+    expect(link()).toBeNull();
+  });
+
+  it("an online game's match has no friend room behind it and still gets its way back", () => {
+    store().setLive({ matchId: "t1", game: "tenable", lobbyId: null } as never);
+    render(<ActiveRoomBanner />);
+    act(() => store().answered(true, 1, "t1"));
+    expect(link()).toHaveAttribute("href", "/sala/t1");
+    expect(store().found).toBeNull(); // nothing for the friend room screen to hand off
+    act(() => store().leftLive("t1"));
     expect(link()).toBeNull();
   });
 

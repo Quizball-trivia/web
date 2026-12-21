@@ -565,6 +565,24 @@ describe('registerSocketHandlers', () => {
     expect(store().sittingOut).toEqual({ matchId: 'F1', lobbyId: 'L20' });
   });
 
+  it('an online queue match (no lobby) is known as live, survives a stale "none", and goes when left or over', () => {
+    registerSocketHandlers();
+    const store = () => useFriendRoomHandoffStore.getState();
+    mockSocket.fire('room:found' as never, { matchId: 'Q7', game: 'tenable', lobbyId: null, startedAt: 10_000 } as never);
+    expect(store().live?.matchId).toBe('Q7');
+    expect(store().found).toBeNull();
+    mockSocket.fire('room:active' as never, null as never, { asOf: 9_500 } as never); // read before the start
+    expect(store().live?.matchId).toBe('Q7');
+    mockSocket.fire('room:active' as never, { matchId: 'Q7', game: 'tenable', lobbyId: null } as never, { asOf: 12_000 } as never);
+    expect(store().lastAnswerMatchId).toBe('Q7');
+    mockSocket.fire('room:state' as never, { matchId: 'Q7', lobbyId: null, status: 'active', serverNow: ENDED_AT, me: { active: false } } as never);
+    expect(store().live).toBeNull();
+    mockSocket.fire('room:active' as never, { matchId: 'Q8', game: 'tenable', lobbyId: null } as never, { asOf: 13_000 } as never);
+    expect(store().live?.matchId).toBe('Q8');
+    mockSocket.fire('room:state' as never, { matchId: 'Q8', lobbyId: null, status: 'completed', serverNow: ENDED_AT } as never);
+    expect(store().live).toBeNull();
+  });
+
   it('review round 5 (#4): the sitting-out half of an ignored (older) reply changes nothing', () => {
     registerSocketHandlers();
     mockSocket.fire('room:active' as never, null as never, { asOf: 20_000 } as never);

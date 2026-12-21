@@ -268,7 +268,9 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
   // A friend room's room game started (or a reconnect points back at a live one): the room screen hands off to /sala.
   socket.on('room:found', (data: RoomFoundPayload) => {
     logger.info('Socket event room:found', data);
-    if (data.lobbyId) useFriendRoomHandoffStore.getState().setFound(data);
+    const handoff = useFriendRoomHandoffStore.getState();
+    if (data.lobbyId) handoff.setFound(data);
+    else handoff.setLive(data);
     // A new match in that room: an earlier match's end says nothing about it any more.
     if (pendingRoomReopen && data.lobbyId === pendingRoomReopen.lobbyId) pendingRoomReopen = null;
   });
@@ -280,12 +282,14 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     // Answers only move forward: one read earlier than an answer already taken (a slower replica) says nothing new,
     // and one read before the start this tab knows of cannot speak about that room any more (live or not).
     if (meta?.asOf != null && handoff.lastAnswerAsOf != null && meta.asOf < handoff.lastAnswerAsOf) return;
-    const fence = handoff.found;
-    if (meta?.asOf != null && fence?.startedAt != null && meta.asOf < fence.startedAt && data?.matchId !== fence.matchId) return;
+    const asOf = meta?.asOf;
+    if (asOf != null && [handoff.found, handoff.live].some((fence) => fence?.startedAt != null && asOf < fence.startedAt && data?.matchId !== fence.matchId)) return;
     if (data?.lobbyId) {
       handoff.setFound(data);
       if (pendingRoomReopen && data.lobbyId === pendingRoomReopen.lobbyId) pendingRoomReopen = null;
-    } else if (!data) {
+    } else if (data) {
+      handoff.setLive(data);
+    } else {
       handoff.ended();
     }
     if (lastActiveRead) lastActiveRead.accepted = true;
@@ -313,8 +317,9 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     const handoff = useFriendRoomHandoffStore.getState();
     if (data.status !== 'completed' && data.status !== 'cancelled') {
       // Left on another device while the others play on: this tab may be on a page without the match screen.
-      if (data.lobbyId && data.me?.active === false && handoff.found?.matchId === data.matchId) {
-        handoff.setSittingOut({ matchId: data.matchId, lobbyId: data.lobbyId });
+      if (data.me?.active === false && handoff.live?.matchId === data.matchId) {
+        if (data.lobbyId) handoff.setSittingOut({ matchId: data.matchId, lobbyId: data.lobbyId });
+        else handoff.leftLive(data.matchId);
       }
       return;
     }

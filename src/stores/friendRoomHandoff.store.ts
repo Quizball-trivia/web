@@ -58,6 +58,8 @@ export function remembersRoomMatch(): boolean {
 
 interface FriendRoomHandoffState {
   found: FriendRoomHandoff | null;
+  /** The room match this player is seated in, from a friend room or an online queue: the way back into it. */
+  live: { matchId: string; startedAt?: number } | null;
   /**
    * A live room match this player is not playing in (left it, withdrawn, or left out at the gate): its room shows, not
    * a spinner. Set by the match screen, and by the server on every connect (`room:sitting_out`), so a reload keeps it.
@@ -76,6 +78,10 @@ interface FriendRoomHandoffState {
   /** Identity changed (sign-in / sign-out): nothing about the previous player's room may steer the new one. */
   reset: () => void;
   setFound: (payload: RoomFoundPayload) => void;
+  /** A live match of an online queue: no friend room behind it, so nothing is handed off. */
+  setLive: (payload: RoomFoundPayload) => void;
+  /** This player's seat in that match is out while the others play on. */
+  leftLive: (matchId: string) => void;
   consume: (matchId: string) => void;
   /**
    * A match ended (its id), or the server says this player has no live seat (no id): drop pointers into it. "No live
@@ -85,7 +91,13 @@ interface FriendRoomHandoffState {
   setSittingOut: (value: { matchId: string; lobbyId: string } | null) => void;
 }
 
-const initial = { found: null, sittingOut: null, endedIds: [] as string[], answers: 0, lastAnswerLive: false, lastAnswerAsOf: null, lastAnswerMatchId: null };
+const initial = { found: null, live: null as FriendRoomHandoffState["live"], sittingOut: null, endedIds: [] as string[], answers: 0, lastAnswerLive: false, lastAnswerAsOf: null, lastAnswerMatchId: null };
+
+const liveFrom = (payload: RoomFoundPayload, current: FriendRoomHandoffState["live"]): FriendRoomHandoffState["live"] => ({
+  matchId: payload.matchId,
+  // A confirmation of the same match (room:active) keeps the start time its room:found carried.
+  startedAt: payload.startedAt ?? (current?.matchId === payload.matchId ? current.startedAt : undefined),
+});
 
 export const useFriendRoomHandoffStore = create<FriendRoomHandoffState>()((set) => ({
   ...initial,
@@ -102,7 +114,16 @@ export const useFriendRoomHandoffStore = create<FriendRoomHandoffState>()((set) 
     if (!sittingOut) keepHint(payload.matchId);
     // A confirmation of the same match (room:active) keeps the start time its room:found carried.
     const startedAt = payload.startedAt ?? (state.found?.matchId === payload.matchId ? state.found.startedAt : undefined);
-    return { found: { ...payload, startedAt, receivedAt: Date.now(), seq: receipts }, sittingOut };
+    return { found: { ...payload, startedAt, receivedAt: Date.now(), seq: receipts }, live: sittingOut ? null : liveFrom(payload, state.live), sittingOut };
+  }),
+  setLive: (payload) => set((state) => {
+    if (state.endedIds.includes(payload.matchId)) return state;
+    keepHint(payload.matchId);
+    return { live: liveFrom(payload, state.live) };
+  }),
+  leftLive: (matchId) => set((state) => {
+    dropHint(matchId);
+    return state.live?.matchId === matchId ? { live: null } : state;
   }),
   consume: (matchId) => set((state) => (state.found?.matchId === matchId ? { found: null } : state)),
   ended: (matchId) => set((state) => {
@@ -110,6 +131,7 @@ export const useFriendRoomHandoffStore = create<FriendRoomHandoffState>()((set) 
     const clearsSittingOut = Boolean(matchId && state.sittingOut?.matchId === matchId);
     return {
       found: !matchId || state.found?.matchId === matchId ? null : state.found,
+      live: !matchId || state.live?.matchId === matchId ? null : state.live,
       sittingOut: clearsSittingOut ? null : state.sittingOut,
       endedIds: matchId && !state.endedIds.includes(matchId) ? [...state.endedIds, matchId].slice(-ENDED_LIMIT) : state.endedIds,
     };
@@ -118,6 +140,6 @@ export const useFriendRoomHandoffStore = create<FriendRoomHandoffState>()((set) 
     if (value && state.endedIds.includes(value.matchId)) return state;
     if (state.sittingOut?.matchId === value?.matchId) return state;
     if (value) dropHint(value.matchId);
-    return { sittingOut: value };
+    return { sittingOut: value, live: value && state.live?.matchId === value.matchId ? null : state.live };
   }),
 }));

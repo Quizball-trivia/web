@@ -33,7 +33,7 @@ function repeatWhileOpen(ask: () => void, done: () => boolean): () => void {
 }
 
 /**
- * Anywhere on the site, a player whose room match (Kick Off's ranked match) is still running gets one tap back to it:
+ * Anywhere on the site, a player whose room match (Kick Off, every online game, a friend room) is still running gets one tap back:
  * a page left by accident goes on without them and is lost as inactivity. A pointer kept from earlier is never shown
  * on its own word: the server is asked first, and only its answer shows the banner.
  */
@@ -43,7 +43,7 @@ export function ActiveRoomBanner({ className }: { className?: string }) {
   const { connected } = useRealtimeConnectionHealth();
   const owner = useRealtimePrincipal().userId;
   const authStatus = useAuthStore((state) => state.status);
-  const matchId = useFriendRoomHandoffStore((state) => (state.found && state.found.matchId !== state.sittingOut?.matchId ? state.found.matchId : null));
+  const matchId = useFriendRoomHandoffStore((state) => state.live?.matchId ?? null);
   const answers = useFriendRoomHandoffStore((state) => state.answers);
   const confirmed = useFriendRoomHandoffStore((state) => (state.lastAnswerLive ? state.lastAnswerMatchId : null));
   const ownScreen = OWN_SCREENS.test(pathname);
