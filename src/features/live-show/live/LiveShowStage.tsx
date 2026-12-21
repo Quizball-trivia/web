@@ -52,6 +52,8 @@ export interface LiveShowStageProps {
   retryNonce: number;
   /** The latest answer ack (Sky Shot shows a wrong typed answer from it). */
   lastAck?: WlAnswerAck | null;
+  /** The attempt whose typed answer is being asked about again after a disconnect. */
+  recovering?: string | null;
   rounds?: ShowRound[] | null;
   /** Before kickoff: the registration / host Start panel. */
   pregamePanel: ReactNode;
@@ -395,6 +397,7 @@ export function LiveShowStage(props: LiveShowStageProps) {
         eliminated={props.eliminated ?? false}
         ack={serverAck}
         lastAck={props.lastAck ?? null}
+        recovering={props.recovering != null && props.recovering === attempt.attempt_id}
         retryNonce={retryNonce}
         onAnswer={onAnswer}
         score={score}
