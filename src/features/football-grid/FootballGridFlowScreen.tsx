@@ -2589,7 +2589,9 @@ export function FootballGridFlowScreen() {
     connectionHealth.phase === 'reconnecting' || connectionHealth.phase === 'disconnected' || connectionHealth.phase === 'error';
   const [selectedCell, setSelectedCell] = useState<number | null>(null);
   const [answer, setAnswer] = useState('');
-  const [showQuit, setShowQuit] = useState(false);
+  // Asked about one running board: it closes when that board ends, and never carries over to the next one of the series.
+  const [quitMatchId, setQuitMatchId] = useState<string | null>(null);
+  const showQuit = quitMatchId !== null && quitMatchId === liveState?.matchId && liveState.phase !== 'terminal';
   // The match this player has already seen the showdown intro for.
   // Grid settles once per series, under its series id, even for a one-board series.
   // Asked by the board id (the server finds its series); a completion without its series still gets its result.
@@ -3076,9 +3078,9 @@ export function FootballGridFlowScreen() {
   );
   const chrome = (
     <>
-      <AuctionLeaveControl ariaLabel={copy.quit} onClick={() => setShowQuit(true)} />
+      <AuctionLeaveControl ariaLabel={copy.quit} onClick={() => setQuitMatchId(liveState?.matchId ?? null)} />
       <AuctionAudioControl />
-      <LeaveMatchModal open={showQuit} onStay={() => setShowQuit(false)} onForfeit={() => grid.actions.forfeit()} />
+      <LeaveMatchModal open={showQuit} onStay={() => setQuitMatchId(null)} onForfeit={() => grid.actions.forfeit()} />
     </>
   );
   if (SEASON_3_ENABLED) {

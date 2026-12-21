@@ -1931,7 +1931,7 @@
     "playerWouldNotGiveUp": "{name} ne",
     "notGiveUp": "baisserait pas les bras",
     "description": "Quitte temporairement la partie et rejoins-la avant la fin du chrono, ou abandonne maintenant.",
-    "onlineDescription": "Si tu quittes temporairement, le match continue sans toi : reviens dans les 30 secondes ou tu risques de perdre. Si tu abandonnes, tu perds tout de suite.",
+    "onlineDescription": "Si tu quittes temporairement, le match continue sans toi et tes tours passent. Reviens vite ou tu risques de perdre. Si tu abandonnes, tu perds tout de suite.",
     "keepPlaying": "Continuer à jouer",
     "leaveTemporary": "Quitter temporairement",
     "forfeitMatch": "Abandonner le match",

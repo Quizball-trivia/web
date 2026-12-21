@@ -1931,7 +1931,7 @@
     "playerWouldNotGiveUp": "{name} no se",
     "notGiveUp": "rendiría",
     "description": "Sal temporalmente y vuelve antes de que acabe el tiempo, o abandona ahora.",
-    "onlineDescription": "Si sales temporalmente, el partido sigue sin ti: vuelve en 30 segundos o podrías perder. Si abandonas, pierdes ya.",
+    "onlineDescription": "Si sales temporalmente, el partido sigue sin ti y pierdes tus turnos. Vuelve pronto o podrías perder. Si abandonas, pierdes ya.",
     "keepPlaying": "Seguir jugando",
     "leaveTemporary": "Salir temporalmente",
     "forfeitMatch": "Abandonar partido",

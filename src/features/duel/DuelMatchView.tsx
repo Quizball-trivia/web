@@ -145,7 +145,7 @@ export function DuelMatchView({ snapshot, locale, copy, secondsLeft, connected, 
         <ResultCard snapshot={snapshot} names={names} copy={copy} locale={locale} onRoom={onRoom} onExit={onLeave} />
       )}
 
-      <LeaveMatchModal open={confirmLeave} onStay={onCancelForfeit} onForfeit={onConfirmForfeit} />
+      <LeaveMatchModal open={confirmLeave && live} onStay={onCancelForfeit} onForfeit={onConfirmForfeit} />
     </Shell>
     </DuelStage>
   );
