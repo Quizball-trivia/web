@@ -20,8 +20,9 @@ const NOW = 1_000_000;
 const RIGHT = 1;
 const seat = (n: number) => ({ userId: `u${n}`, seat: n, slot: n, username: `P${n}`, avatarUrl: null, avatarCustomization: null, isGuest: false, connected: true, active: true, ready: true });
 const held = new Set<string>();
+const lost = { now: false };
 const room = {
-  leave: vi.fn(), nowMs: () => Date.now(), resendRetained: vi.fn(), isSlotBusy: () => true, isSlotPending: (slot: string) => held.has(slot),
+  leave: vi.fn(), nowMs: () => Date.now(), resendRetained: vi.fn(), isSlotBusy: () => !lost.now, isSlotPending: (slot: string) => held.has(slot),
   send: vi.fn((c: { type: string; key: number; index: number }) => { held.add(`answer:${c.key}:${c.index}`); }),
 };
 const board = (deadline: number) => (
@@ -34,7 +35,7 @@ const shown = () => screen.getByTestId("shown").textContent;
 const tap = (i: number) => fireEvent.click(screen.getByText(`option ${i}`));
 
 describe("an answer in Kick Off, before the server has replied", () => {
-  beforeEach(() => { vi.useFakeTimers({ now: NOW }); held.clear(); room.send.mockClear(); });
+  beforeEach(() => { vi.useFakeTimers({ now: NOW }); held.clear(); lost.now = false; room.send.mockClear(); room.resendRetained.mockClear(); });
   afterEach(() => vi.useRealTimers());
 
   it("shows right or wrong at once", () => {
@@ -51,6 +52,18 @@ describe("an answer in Kick Off, before the server has replied", () => {
     tap(RIGHT);
     expect(shown()).toBe("0:wrong");
     expect(room.send).toHaveBeenCalledTimes(1);
+  });
+
+  it("an answer whose reply never came is sent again by itself, about once a second", () => {
+    render(board(NOW + 12_000));
+    tap(0);
+    act(() => { vi.advanceTimersByTime(4_000); });
+    expect(room.resendRetained).not.toHaveBeenCalled();
+    lost.now = true; // the connection gave up waiting
+    for (let i = 0; i < 25; i += 1) act(() => { vi.advanceTimersByTime(100); });
+    expect(room.resendRetained.mock.calls.length).toBeGreaterThanOrEqual(2);
+    expect(room.resendRetained.mock.calls.length).toBeLessThanOrEqual(4);
+    expect(shown()).toBe("0:wrong");
   });
 
   it("a refused tap lets go of the board", () => {

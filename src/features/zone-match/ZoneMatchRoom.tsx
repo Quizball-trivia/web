@@ -194,6 +194,8 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   const OPTIMISTIC_MS = 4_000;
   /** A refused answer lets go of the board after this blink at the latest. */
   const REFUSAL_BLINK_MS = 600;
+  /** An answer whose reply never came is sent again (the same command, counted once) this often. */
+  const ANSWER_RETRY_MS = 1_000;
   /** Closer to the deadline than this, an answer may reach the server too late: no result is shown before its own. */
   const INSTANT_MARGIN_MS = 1_000;
   const [pendingAnswer, setPendingAnswer] = useState<{ key: number; index: number; at: number; instant: boolean } | null>(null);
@@ -236,6 +238,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     return {
       // Your first tap stands for as long as the connection holds it: a second one would show another result for an
       // answer the server may already have taken. Refused, it is let go.
+      lost: pendingAnswer !== null && room.isSlotPending(answerSlot(pendingAnswer)) && !room.isSlotBusy(answerSlot(pendingAnswer)) ? Math.floor(now / ANSWER_RETRY_MS) : null,
       answer: pendingAnswer !== null && (room.isSlotPending(answerSlot(pendingAnswer)) || now - pendingAnswer.at < REFUSAL_BLINK_MS),
       // The other taps' windows are read where the patched view below is derived, on the half second (as it always
       // was), and only while one of them can still be open.
@@ -304,17 +307,16 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   }, [view.match, view.answerCheck, pendingAnswer, pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, answerPending, clock, tick.half, tick.bans]);
   const timeLeft = tick.timeLeft;
   const send = room.send;
+  // The board stays on your first tap, so a lost one is sent again without waiting for another tap.
+  const { resendRetained } = room;
+  useEffect(() => { if (tick.lost !== null) resendRetained(); }, [tick.lost, resendRetained]);
   const answer = (index: number, questionId: string) => {
     if (state.mcq?.question.id !== questionId) return;
-    // A tap after the first only sends that first one again, when its reply never came.
-    if (answerPending && pendingAnswer) {
-      if (!room.isSlotBusy(answerSlot(pendingAnswer))) room.resendRetained();
-      return;
-    }
-    // Nor while one is in flight or locked (the server would refuse it).
-    if (!canAnswer(state.mcq, index)) return;
+    // A second tap while the first is in flight or locked is ignored (the server would refuse it).
+    if (answerPending || !canAnswer(state.mcq, index)) return;
     const { key, deadline, squeeze } = state.mcq;
-    const at = clock.now();
+    // The server's time now, not the clock's last tick.
+    const at = room.nowMs();
     // In the last moments the answer may arrive too late to count: then the server speaks first.
     setPendingAnswer({ key, index, at, instant: at < deadline - (squeeze?.player ?? 0) - INSTANT_MARGIN_MS });
     send({ type: 'answer', key, index });
