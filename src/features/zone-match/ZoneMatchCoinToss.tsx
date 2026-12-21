@@ -45,14 +45,16 @@ const LAMP = '#fffbea';
 
 /** Where everything sits for a stage of this size (px). */
 function stageLayout(w: number, h: number) {
-  const coin = Math.round(Math.min(150, Math.max(96, w * 0.15)));
-  const capH = Math.round(Math.min(h * 0.38, (w * 0.33 * FULL_H) / FULL_W, 330));
+  // Full screen (owner 2026-12-21): everything grows with the screen, up to a big desktop.
+  const coin = Math.round(Math.min(190, Math.max(96, w * 0.15, w >= 640 ? h * 0.17 : 0)));
+  const capH = Math.round(Math.min(h * 0.4, (w * 0.33 * FULL_H) / FULL_W, 440));
   const capW = (capH * FULL_W) / FULL_H;
   const horizon = Math.round(h * (w < 640 ? 0.37 : 0.33));
   const groundY = Math.round(h * 0.73);
-  const rx = Math.round(Math.min(w * 0.36, 300));
+  const rx = Math.round(Math.min(w * 0.36, 420));
   const ry = Math.round(rx * 0.3);
-  const offset = Math.min(w / 2 - capW / 2 - 8, Math.max(w * 0.26, coin * 0.6 + capW / 2 + 40));
+  // Each captain stands on the centre circle's rim, however wide the screen.
+  const offset = Math.min(w / 2 - capW / 2 - 8, rx, Math.max(w * 0.26, coin * 0.6 + capW / 2 + 40));
   const hoverY = groundY - Math.max(coin * 1.1, h * 0.16);
   return {
     w, h, coin, capH, capW, horizon, groundY, rx, ry, offset, hoverY,
@@ -665,7 +667,7 @@ export function CoinToss({
   return (
     <div
       ref={stageRef}
-      className="relative mx-auto h-[calc(100dvh-4.5rem)] max-h-[880px] min-h-[560px] w-full max-w-5xl select-none overflow-hidden rounded-[28px] bg-game-stadium-tunnel text-center text-white ring-1 ring-white/10"
+      className="relative h-dvh min-h-[520px] w-full select-none overflow-hidden bg-game-stadium-tunnel text-center text-white"
       data-zm-coin-toss
       data-zm-coin-face={flipped ? face : undefined}
     >

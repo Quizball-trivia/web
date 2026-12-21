@@ -17,7 +17,7 @@ import type { DuelSide } from '@/features/numeric-question/numericDuel';
 
 const other = (side: DuelSide): DuelSide => (side === 'player' ? 'opponent' : 'player');
 /** The figure's art box on the card (FutCard's cut-out area, then the art inside it). */
-const AREA = { left: 0.27, top: 0.13, width: 0.66, height: 0.6 };
+const AREA = { left: 0.17, top: 0.065, width: 0.66, height: 0.6 };
 const ART = { left: 0.1207, width: 0.7585, top: 0.12, height: 0.88 };
 
 export function toReaction(actor: DuetActor, key: number, duet: boolean): FutReaction {

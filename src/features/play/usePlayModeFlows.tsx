@@ -8,7 +8,6 @@ import { FriendPlayModal } from "@/components/shared/FriendPlayModal";
 import { TrainingOfferModal } from "@/features/training/components/TrainingOfferModal";
 import { AuctionModeModal } from "@/features/auction/components/AuctionModeModal";
 import { RankedModeModal } from "@/features/play/RankedModeModal";
-import { GameDialog } from "@/features/play/season3/GameDialog";
 import { FootballGridModeModal } from "@/features/football-grid/components/FootballGridModeModal";
 import { CodenamesModeModal } from "@/features/codenames/CodenamesModeModal";
 import { setRoomPreset, writeBoard } from "@/features/codenames/codenames.board";
@@ -151,7 +150,8 @@ export function usePlayModeFlows({
   };
   const openFriendly = () => (isGuest && !GUEST_LOBBIES_ENABLED ? openAuthPrompt() : setSelectedMode('friendly'));
   const [rankedModalOpen, setRankedModalOpen] = useState(false);
-  const openRankedFlow = () => setRankedModalOpen(true);
+  // Season 3: Kick Off's card starts the search straight away (owner 2026-12-21: no dialog in between).
+  const openRankedFlow = () => (SEASON_3_ENABLED ? findRankedOpponents() : setRankedModalOpen(true));
   // "Find opponents": guests sign in; brand-new members get the training offer first. Under the Ranked 2.0 beta,
   // guests go straight to the queue instead — the beta is built for guest playtests (no RP).
   const findRankedOpponents = () => {
@@ -164,8 +164,7 @@ export function usePlayModeFlows({
       return;
     }
     if (onRankedIntercept?.()) return;
-    // Season 3: Play goes straight to the match (no training offer, no old-rules confirm); Training stays behind the
-    // dialog's "How to play" link.
+    // Season 3: Play goes straight to the match (no training offer, no old-rules confirm).
     if (SEASON_3_ENABLED) {
       onSelectMode('ranked');
       return;
@@ -330,19 +329,7 @@ export function usePlayModeFlows({
           }}
         />
       )}
-      {SEASON_3_ENABLED ? (
-        <GameDialog
-          isOpen={rankedModalOpen}
-          onOpenChange={setRankedModalOpen}
-          slug="match"
-          title={t('playSeason3.quizMatch')}
-          description={t('playSeason3.dialog.blurb')}
-          onFindOpponent={findRankedOpponents}
-          onPlayFriend={() => { setRankedModalOpen(false); openFriendly(); }}
-          onHowToPlay={startRankedTraining}
-          onTable={() => { setRankedModalOpen(false); router.push('/leaderboard?game=match'); }}
-        />
-      ) : (
+      {!SEASON_3_ENABLED && (
         <RankedModeModal
           isOpen={rankedModalOpen}
           onOpenChange={setRankedModalOpen}
