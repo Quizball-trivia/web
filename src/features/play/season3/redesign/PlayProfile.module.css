@@ -21,17 +21,19 @@
   outline: 3px solid #ffe500;
   outline-offset: 2px;
 }
+/* The picture side is drawn left to right in every language; the text side follows the page direction. */
 .card {
+  direction: ltr;
   display: grid;
   overflow: hidden;
   border-radius: 22px;
   background: var(--panel);
 }
 
-/* Scene */
+/* Scene: tall enough for the figure's whole box, so the highest ball of any trick stays in the picture. */
 .scene {
   position: relative;
-  height: 196px;
+  height: 228px;
   overflow: hidden;
 }
 .stadium {
@@ -51,7 +53,7 @@
   position: absolute;
   left: 50%;
   bottom: 4px;
-  width: clamp(118px, 12cqw, 140px);
+  width: 108px;
   padding: 0;
   border: 0;
   background: none;
@@ -97,8 +99,12 @@
   min-width: 0;
   padding: 2px 14px 14px;
 }
+:global([dir="rtl"]) .info {
+  direction: rtl;
+}
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -106,6 +112,7 @@
 }
 .id {
   display: flex;
+  flex: 1 1 150px;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
@@ -337,11 +344,12 @@
 .btnYellow svg {
   flex: none;
 }
-.btnGreen {
+.hero .btnGreen {
   background: #38b60e;
+  color: #10183a;
 }
-.btnGreen:hover {
-  background: #2d950b;
+.hero .btnGreen:hover {
+  background: #45c81a;
 }
 .hero .btnYellow {
   background: #ffe500;
@@ -380,6 +388,14 @@
     font-size: 13px;
   }
 }
+@container (max-width: 320px) {
+  .ranks .gameIcon {
+    display: none;
+  }
+  .rank {
+    padding: 6px 8px;
+  }
+}
 
 @container (min-width: 640px) {
   /* The picture runs under the whole card and fades into the panel colour across the middle. */
@@ -390,7 +406,7 @@
     grid-column: 1 / -1;
     grid-row: 1;
     height: auto;
-    min-height: 258px;
+    min-height: 268px;
   }
   .stadium {
     right: 44%;
@@ -402,7 +418,8 @@
   }
   .figure {
     left: 28%;
-    bottom: 8px;
+    bottom: 6px;
+    width: 126px;
   }
   .info {
     grid-column: 2;

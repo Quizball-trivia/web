@@ -24,7 +24,8 @@ export function usePlayerStreak(enabled = true) {
   const cached = on && rewards?.streak.rule === "sky_shot" ? rewards.streak : null;
   const staleDay = !!cached?.today && cached.today !== day;
   useEffect(() => {
-    if (staleDay && id) void client.invalidateQueries({ queryKey: rewardsQueryKey(id) });
+    // Every reader of the streak asks; one refresh serves them all.
+    if (staleDay && id) void client.invalidateQueries({ queryKey: rewardsQueryKey(id) }, { cancelRefetch: false });
   }, [client, day, id, staleDay]);
   const member = staleDay ? null : cached;
   return {

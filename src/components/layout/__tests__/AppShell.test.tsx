@@ -327,6 +327,10 @@ describe('AppShell — children + chrome', () => {
 });
 
 describe('AppShell — floating friends', () => {
+  it('ships switched off in this release', async () => {
+    const actual = await vi.importActual<typeof import('@/components/layout/app-shell/appShell.helpers')>('@/components/layout/app-shell/appShell.helpers');
+    expect(actual.FRIENDS_LAUNCHER_RELEASED).toBe(false);
+  });
   it('stays hidden while the launcher is not released', () => {
     launcher.released = false;
     try {

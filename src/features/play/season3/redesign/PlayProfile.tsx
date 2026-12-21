@@ -8,13 +8,14 @@ import { usePlayer } from "@/contexts/PlayerContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import { CountryFlag } from "@/components/CountryFlag";
 import { CardFigure, usePrefersReducedMotion } from "@/features/card-animations/CardFigure";
+import { useCardAnimationLocker } from "@/features/card-animations/api";
 import { isCardMoveId, type CardMoveId } from "@/features/card-animations/catalog";
 import { useRankGames } from "@/features/leaderboard/rankLayerBoards";
 import { useRoad } from "@/features/season-road/useRoad";
 import { useHomeStadium } from "@/features/stadiums/ProfileStadiumBackdrop";
 import { StadiumPicture } from "@/features/stadiums/StadiumPicture";
 import type { HomeStadiumId } from "@/features/stadiums/catalog";
-import { stadiumName, useStadiumCatalogue } from "@/features/stadiums/stadiumNames";
+import { localStadiumName, useStadiumCatalogue } from "@/features/stadiums/stadiumNames";
 import { useMatchTimeOfDay } from "@/features/stadium/timeOfDay";
 import { usePlayerStreak } from "@/features/streaks/usePlayerStreak";
 import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
@@ -23,6 +24,8 @@ import { useRankedProfile } from "@/lib/queries/ranked.queries";
 import { usePublicProfile } from "@/lib/queries/users.queries";
 import { useAuthStore } from "@/stores/auth.store";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
+import { DEFAULT_AVATAR_PRIMARY } from "@/lib/avatars";
+import type { MessageKey } from "@/lib/i18n/messages";
 import type { AvatarCustomization } from "@/types/game";
 import { ranked } from "./art";
 import { useModeRank } from "./useModeRank";
@@ -37,7 +40,7 @@ const GAME_ICON: Record<string, string> = {
 
 const MOTION_KEY = "qb-profile-motion";
 const motionListeners = new Set<() => void>();
-// Where storage is blocked, the choice still holds for this visit.
+// Only where storage is blocked: the choice still holds for this visit.
 let motionThisVisit: boolean | null = null;
 
 function readMotion(): boolean {
@@ -58,21 +61,28 @@ function subscribeMotion(listener: () => void) {
   };
 }
 
-/** The viewer's own choice to stop the hero moving, kept on this device. Reduced motion stops it anyway. */
+/** The viewer's own choice to stop the hero moving, kept on this device. */
 function useHeroMotion(): [boolean, (on: boolean) => void] {
-  const reduce = usePrefersReducedMotion();
   const on = useSyncExternalStore(subscribeMotion, readMotion, () => true);
   const set = (next: boolean) => {
-    motionThisVisit = next;
     try {
       localStorage.setItem(MOTION_KEY, next ? "on" : "off");
-    } catch {}
+    } catch {
+      motionThisVisit = next;
+    }
     motionListeners.forEach((listener) => listener());
   };
-  return [on && !reduce, set];
+  return [on, set];
 }
 
-function RankTile({ slug, title, userId, games }: { slug: string; title: string; userId: string; games: readonly string[] | null }) {
+/** The ranked games' names in the viewer's language. */
+const GAME_TITLE_KEY = {
+  match: "playSeason3.quizMatch",
+  "mini-football-grid": "leaderboard.tabTicTacToe",
+  auction: "auction2.title",
+} as const satisfies Record<string, MessageKey>;
+
+function RankTile({ slug, userId, games }: { slug: keyof typeof GAME_TITLE_KEY; userId: string; games: readonly string[] | null }) {
   const { t, locale } = useLocale();
   const { rank, points } = useModeRank(slug, userId, games);
   const unit = slug === "auction" ? t("leaderboard.colAP") : t("leaderboard.colRP");
@@ -84,7 +94,7 @@ function RankTile({ slug, title, userId, games }: { slug: string; title: string;
       </span>
       <span className={s.rankText}>
         <b>{rankText}</b>
-        <small>{title}</small>
+        <small>{t(GAME_TITLE_KEY[slug])}</small>
         {points != null && <em>{points.toLocaleString(locale)} {unit}</em>}
       </span>
     </Link>
@@ -130,18 +140,26 @@ export function PlayProfile() {
   const ownStadium = useHomeStadium(true, profile?.flair);
   const catalogue = useStadiumCatalogue();
   const time = useMatchTimeOfDay();
-  const [motion, setMotion] = useHeroMotion();
+  const { locker } = useCardAnimationLocker(!!userId);
+  const reduce = usePrefersReducedMotion();
+  const [motionOn, setMotion] = useHeroMotion();
+  const motion = motionOn && !reduce;
+  const guest = !userId;
   const avatar = player.avatarCustomization;
   const base = player.avatar;
-  const customization = useMemo<AvatarCustomization>(() => avatar || ({ base } as AvatarCustomization), [avatar, base]);
+  // Guests all get the same default player, whatever an earlier guest session saved.
+  const customization = useMemo<AvatarCustomization>(
+    () => (guest ? ({ base: DEFAULT_AVATAR_PRIMARY } as AvatarCustomization) : avatar || ({ base } as AvatarCustomization)),
+    [guest, avatar, base],
+  );
 
-  const guest = !userId;
   const tier = (!guest && rankedProfile?.tier) || "Academy";
   const own = guest ? undefined : profile?.cardAnimation;
-  const move: CardMoveId = own && isCardMoveId(own) ? own : "keepy-ups";
+  // A member who switched "Animate my card" off keeps a still player; everyone else juggles their equipped move.
+  const move: CardMoveId | null = locker && !locker.on ? null : locker?.on ? locker.equipped : own && isCardMoveId(own) ? own : "keepy-ups";
   const stadium: HomeStadiumId = (!guest && ownStadium) || "local";
-  // A guest's ground is the default one, not theirs: their line shows the tier only.
-  const ground = guest ? null : stadiumName(stadium, locale, catalogue[stadium]);
+  // A guest's ground is the default one, not theirs. Untranslated names stay off rather than show English.
+  const ground = guest ? null : localStadiumName(stadium, locale, catalogue[stadium]);
   const level = guest ? 1 : road?.level ?? player.level;
   // Max level: a full bar; no Road data yet: an empty one.
   const fraction = guest || !progress ? 0 : progress.nextLevel ? Math.max(0, Math.min(1, progress.nextLevel.fraction)) : 1;
@@ -171,9 +189,11 @@ export function PlayProfile() {
               {figure}
             </Link>
           )}
-          <button type="button" className={s.motionBtn} aria-pressed={!motion} onClick={() => setMotion(!motion)} aria-label={motionLabel} title={motionLabel}>
-            {motion ? <Pause size={14} fill="currentColor" aria-hidden /> : <Play size={14} fill="currentColor" aria-hidden />}
-          </button>
+          {!reduce && (
+            <button type="button" className={s.motionBtn} onClick={() => setMotion(!motion)} aria-label={motionLabel} title={motionLabel}>
+              {motion ? <Pause size={14} fill="currentColor" aria-hidden /> : <Play size={14} fill="currentColor" aria-hidden />}
+            </button>
+          )}
         </div>
 
         <div className={s.info}>
@@ -193,23 +213,38 @@ export function PlayProfile() {
             )}
           </div>
 
+          {guest ? (
+          <div className={s.level} data-profile-level={level}>
+              <span className={s.levelNum}>
+                <small>{t("playProfile.level")}</small>
+                <b>{level}</b>
+              </span>
+              <span className={s.levelTrack}>
+                <span style={{ width: `${Math.round(fraction * 100)}%` }} />
+              </span>
+              {!guest && progress?.nextLevel && <em>{t("playProfile.xpLeft", { n: progress.nextLevel.xpLeft.toLocaleString(locale) })}</em>}
+    
+          </div>
+        ) : (
           <Link href="/store/road" className={s.level} data-profile-level={level}>
-            <span className={s.levelNum}>
-              <small>{t("playProfile.level")}</small>
-              <b>{level}</b>
-            </span>
-            <span className={s.levelTrack}>
-              <span style={{ width: `${Math.round(fraction * 100)}%` }} />
-            </span>
-            {!guest && progress?.nextLevel && <em>{t("playProfile.xpLeft", { n: progress.nextLevel.xpLeft.toLocaleString(locale) })}</em>}
+              <span className={s.levelNum}>
+                <small>{t("playProfile.level")}</small>
+                <b>{level}</b>
+              </span>
+              <span className={s.levelTrack}>
+                <span style={{ width: `${Math.round(fraction * 100)}%` }} />
+              </span>
+              {!guest && progress?.nextLevel && <em>{t("playProfile.xpLeft", { n: progress.nextLevel.xpLeft.toLocaleString(locale) })}</em>}
+    
           </Link>
+        )}
 
           {guest ? (
             <GuestPitch />
           ) : (
             <div className={s.ranks}>
               {ranked.map((game) => (
-                <RankTile key={game.slug} slug={game.slug} title={game.title} userId={userId} games={games} />
+                <RankTile key={game.slug} slug={game.slug as keyof typeof GAME_TITLE_KEY} userId={userId} games={games} />
               ))}
             </div>
           )}

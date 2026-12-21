@@ -31,3 +31,7 @@ export function useStadiumCatalogue(): Partial<Record<HomeStadiumId, StadiumProd
 /** The stadium's name in the viewer's language (the server's product name; an earn-only one's own), else in English. */
 export const stadiumName = (id: HomeStadiumId, locale: string, product?: { name: Record<string, string> } | null) =>
   product?.name[locale] ?? STADIUM_BY_ID[id].names?.[locale] ?? product?.name.en ?? STADIUM_BY_ID[id].name;
+
+/** The stadium's name only where it reads in the viewer's language (null while untranslated or still loading). */
+export const localStadiumName = (id: HomeStadiumId, locale: string, product?: { name: Record<string, string> } | null) =>
+  product?.name[locale] ?? STADIUM_BY_ID[id].names?.[locale] ?? (locale === "en" ? product?.name.en ?? STADIUM_BY_ID[id].name : null);
