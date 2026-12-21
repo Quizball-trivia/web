@@ -1,19 +1,17 @@
 "use client";
 
-import { useEffect } from "react";
 import { GUEST_LOBBIES_ENABLED } from "@/lib/config";
 import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
-import { skyShotBoardQuery, skyShotStreakQuery } from "../gamePage/skyShotBoardQuery";
+import { skyShotBoardQuery } from "../gamePage/skyShotBoardQuery";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChartNoAxesColumnIncreasing, Clock3, Globe, Swords, Trophy, User, UsersRound } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useRankGames } from "@/features/leaderboard/rankLayerBoards";
 import { nextStreakBonus } from "@/features/rewards/MatchdayStreakCard";
-import { rewardsQueryKey, useRewardsState } from "@/features/rewards/useRewards";
+import { usePlayerStreak } from "@/features/streaks/usePlayerStreak";
 import { skyShotCopy } from "@/features/sky-shot/skyShot.copy";
 import { formatAltitude, heightOfScore, MAX_SCORE, metresAt } from "@/features/sky-shot/skyShot.logic";
-import { releaseDay } from "@/features/wordgames/daily/wordDaily.logic";
 import { usePlayStats } from "@/features/profile/season3/collection/api";
 import { playSlugOf, winRate } from "@/features/profile/season3/collection/playTime";
 import { GAME_DURATIONS } from "../gameDurations";
@@ -112,22 +110,10 @@ function Sky({ card, env, preview }: CardProps) {
   const play = useCardPlay(card, env);
   const client = useQueryClient();
   const id = useAuthStore((state) => state.user?.id);
-  const { data } = useQuery({
-    ...skyShotStreakQuery(id, locale),
-    enabled: !preview && !env.isGuest && !!id,
-  });
-  const rewards = useRewardsState();
-  const day = releaseDay();
-  // Rewards are cached by account, while the daily challenge resets at midnight in Buenos Aires.
-  const cachedStreak = !preview && !env.isGuest && rewards?.streak.rule === "sky_shot" ? rewards.streak : null;
-  const staleDay = !!cachedStreak?.today && cachedStreak.today !== day;
-  useEffect(() => {
-    if (staleDay && id) void client.invalidateQueries({ queryKey: rewardsQueryKey(id) });
-  }, [client, day, id, staleDay]);
-  const memberStreak = staleDay ? null : cachedStreak;
+  const { day, member: memberStreak, days, playedToday } = usePlayerStreak(!preview && !env.isGuest);
   const sample = preview ? dailySamples[preview === true ? "returning" : preview] : null;
-  const played = sample ? sample.score !== null : card.dailyDone || !!data?.playedToday || (memberStreak?.today === day && memberStreak.countedToday);
-  const streak = sample?.streak ?? (env.isGuest ? 0 : memberStreak?.days ?? data?.current ?? 0);
+  const played = sample ? sample.score !== null : card.dailyDone || playedToday;
+  const streak = sample?.streak ?? days;
   const bonus = sample ? sample.bonus : memberStreak ? nextStreakBonus(memberStreak) : null;
   const { data: board } = useQuery({
     ...skyShotBoardQuery(id, locale),
@@ -150,7 +136,7 @@ function Sky({ card, env, preview }: CardProps) {
       played={played}
       bonus={played ? null : bonus}
       subtitle={played ? result : copy.tag}
-      streakLabel={streak ? t("playSeason3.streak", { count: streak }) : played ? t("playSeason3.dailyDone") : t("playSeason3.startStreak")}
+      streakLabel={!preview ? null : streak ? t("playSeason3.streak", { count: streak }) : played ? t("playSeason3.dailyDone") : t("playSeason3.startStreak")}
       caption={played ? t("playSeason3.dailyDone") : t("playSeason3.questionsToday")}
       reset={played && reset ? t("playSeason3.newIn") + " " + reset : ""}
       cta={played ? t("playSeason3.table") : t("playSeason3.play")}
@@ -293,7 +279,7 @@ export function IllustratedPlay({ cards, env, preview }: { cards: Season3Card[];
   return (
     <section className={s.frame + " " + s.body} data-play-grid>
       <PlayGrid
-        profile={!env.isGuest && !preview ? <PlayProfile /> : null}
+        profile={!preview ? <PlayProfile /> : null}
         sky={sky && <Sky card={sky} env={env} preview={preview} />}
         primary={primary}
         more={<MoreGames bySlug={bySlug} env={env} preview={preview} />}

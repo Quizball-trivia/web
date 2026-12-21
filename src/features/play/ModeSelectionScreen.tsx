@@ -16,7 +16,6 @@ import { useObjectivesEnabled } from '@/lib/hooks/useObjectivesEnabled';
 import { useActiveEventMode } from '@/lib/hooks/useActiveEventMode';
 
 import { colors } from '@/lib/colors';
-import { isAuctionCardEnabled, isTicTacToeEnabled } from '@/lib/features/playModes';
 import { WeekendLeagueProgressExperimentRail } from '@/features/weekend-league/components/WeekendLeagueProgressExperimentRail';
 import { WEEKEND_LEAGUE_PAUSED } from '@/features/weekend-league/paused';
 import { trackWlBannerClicked, trackWlBannerViewed } from '@/lib/analytics/game-events';
@@ -630,16 +629,14 @@ export function ModeSelectionScreen({
             className="w-full"
           />
         </div>
-        {isTicTacToeEnabled && (
-          <CompactModeCard
-            bg={colors.red.mid}
-            title={t('play.footballGridTitle')}
-            subtitle={t('play.footballGridSubtitle')}
-            iconSrc={footballGridAssetUrl('/assets/football-grid/card-icon.png')!}
-            ctaLabel={t('common.play')}
-            onClick={openGridCard}
-          />
-        )}
+        <CompactModeCard
+          bg={colors.red.mid}
+          title={t('play.footballGridTitle')}
+          subtitle={t('play.footballGridSubtitle')}
+          iconSrc={footballGridAssetUrl('/assets/football-grid/card-icon.png')!}
+          ctaLabel={t('common.play')}
+          onClick={openGridCard}
+        />
         <CompactModeCard
           bg={colors.green.shadow}
           title={t('play.codenamesTitle')}
@@ -649,16 +646,14 @@ export function ModeSelectionScreen({
           badge={t('play.newBadge')}
           onClick={openCodenamesCard}
         />
-        {isAuctionCardEnabled && (
-          <CompactModeCard
-            bg="#6B2FB3"
-            title={t('play.auctionTitle')}
-            subtitle={t('play.auctionSubtitle')}
-            iconSrc="/assets/auction-card-icon.webp"
-            ctaLabel={t('common.play')}
-            onClick={openAuctionCard}
-          />
-        )}
+        <CompactModeCard
+          bg="#6B2FB3"
+          title={t('play.auctionTitle')}
+          subtitle={t('play.auctionSubtitle')}
+          iconSrc="/assets/auction-card-icon.webp"
+          ctaLabel={t('common.play')}
+          onClick={openAuctionCard}
+        />
       </CardScroller>
 
       {/* ─── 3. Objectives ─── */}

@@ -250,7 +250,7 @@ it("uses the account's next unpaid bonus and today's own altitude only in the re
   rerender(page("stale"));
   expect(container).toHaveTextContent("playSeason3.questionsToday");
   expect(container).not.toHaveTextContent("playSeason3.seeRanked");
-  expect(refresh).toHaveBeenCalledWith({ queryKey: rewardsQueryKey("stale") });
+  expect(refresh).toHaveBeenCalledWith({ queryKey: rewardsQueryKey("stale") }, { cancelRefetch: false });
   refresh.mockRestore();
   for (const id of ["b", "c"]) {
     client.setQueryData(rewardsQueryKey(id), { streak: { ...streak, countedToday: true } });

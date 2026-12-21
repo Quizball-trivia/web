@@ -16,13 +16,6 @@ vi.mock('@/lib/config', async (importOriginal) => ({
 // These fixtures exercise the legacy tables when no live rank season is open.
 vi.mock('@/features/online-kit/useRankState', () => ({ fetchRankState: async () => null }));
 
-const playModes = vi.hoisted(() => ({ isAuctionCardEnabled: true, isTicTacToeEnabled: true }));
-vi.mock('@/lib/features/playModes', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/features/playModes')>()),
-  get isAuctionCardEnabled() { return playModes.isAuctionCardEnabled; },
-  get isTicTacToeEnabled() { return playModes.isTicTacToeEnabled; },
-}));
-
 const nav = vi.hoisted(() => ({ search: '', replace: vi.fn(), push: vi.fn() }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: nav.push, replace: nav.replace }),
@@ -91,23 +84,13 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
     expect(screen.getByRole('link', { name: 'Play Kick Off' })).toHaveAttribute('href', '/play');
   });
 
-  it('sends Tic-Tac-Toe and Auction to the Play page, where their dialogs start them, unless their card is off', async () => {
+  it('sends Tic-Tac-Toe and Auction to the Play page, where their dialogs start them', async () => {
     const user = userEvent.setup();
-    const { unmount } = render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
+    render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
     await user.click(await screen.findByRole('radio', { name: 'Tic-Tac-Toe' }));
     expect(await screen.findByRole('link', { name: 'Play Football Tic-Tac-Toe' })).toHaveAttribute('href', '/play');
     await user.click(screen.getByRole('radio', { name: 'Auction' }));
     expect(await screen.findByRole('link', { name: 'Play Auction' })).toHaveAttribute('href', '/play');
-    unmount();
-
-    playModes.isAuctionCardEnabled = false;
-    try {
-      const second = render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-      expect(await screen.findByText('Play Auction to get your rank')).toBeInTheDocument();
-      expect(second.container.querySelector('[data-lb-play]')).toBeNull();
-    } finally {
-      playModes.isAuctionCardEnabled = true;
-    }
   });
 
   it("drops the previous game's standings when switching to Auction", async () => {

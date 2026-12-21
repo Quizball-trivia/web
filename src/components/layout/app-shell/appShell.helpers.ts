@@ -25,6 +25,9 @@ export const MOBILE_NAV_ITEMS = ALL_MOBILE_NAV_ITEMS;
 export const HIDE_NAV_PATHS = ['/game', '/onboarding', '/pistas', '/buscaminas', '/ultimo', '/minuto', '/ortak-futbolcu', '/son-harfle', '/daily-grid', '/football-tenable', '/horserace', '/codenames', '/dato-falso-futbolero', '/conexiones-futboleras', '/football-darts-501', '/football-draft'];
 export const HEADER_PATHS = ['/', '/play', '/events', '/leaderboard', '/social', '/profile', '/store', '/career', '/daily'];
 
+/** The floating friends button: built, but not in this release (owner, 2026-12-21). */
+export const FRIENDS_LAUNCHER_RELEASED = false;
+
 // Only browsing surfaces opt in. New game routes should never pick up a floating control.
 const FRIENDS_SCREENS = new Set([
   '/', '/play', '/play/friend', '/friend', '/social', '/leaderboard', '/events', '/weekend-league',

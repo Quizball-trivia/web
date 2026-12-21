@@ -1,282 +1,450 @@
-/* "B2 compact centre stage": phone 220 px tall, desktop 250 px. Nothing scrolls sideways. */
-.stage {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  height: 236px;
+/* "A2 home ground, blue": phone = stadium on top, info below; from 640 px the stadium runs under the whole card and
+   fades into the blue info side. Sized by the hero's own width (container queries), not the viewport. */
+.hero {
+  --panel: #1a44f0;
+  --tile: rgba(8, 18, 80, 0.36);
+  --tile-hover: rgba(8, 18, 80, 0.55);
+  container-type: inline-size;
   margin: 0 0 18px;
-  padding: 14px 12px 44px;
-  border-radius: 22px;
-  overflow: hidden;
   color: #fff;
   font-family: Poppins, system-ui, sans-serif;
-  background:
-    radial-gradient(60% 75% at 50% 62%, rgba(255, 229, 0, 0.22), transparent 70%),
-    linear-gradient(180deg, #1a3bd6 0%, #0f2399 100%);
 }
-.stage a {
+.hero a {
   color: inherit;
   text-decoration: none;
 }
-.stage :focus-visible {
+.hero button {
+  font: inherit;
+  color: inherit;
+}
+.hero :focus-visible {
   outline: 3px solid #ffe500;
   outline-offset: 2px;
 }
-.pitch {
+/* The picture side is drawn left to right in every language; the text side follows the page direction. */
+.card {
+  direction: ltr;
+  display: grid;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--panel);
+}
+
+/* Scene: tall enough for the figure's whole box, so the highest ball of any trick stays in the picture. */
+.scene {
+  position: relative;
+  height: 228px;
+  overflow: hidden;
+}
+.stadium {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 50% 100%, transparent 58px, rgba(255, 255, 255, 0.13) 59px, rgba(255, 255, 255, 0.13) 61px, transparent 62px),
-    linear-gradient(90deg, transparent calc(50% - 1px), rgba(255, 255, 255, 0.1) calc(50% - 1px), rgba(255, 255, 255, 0.1) calc(50% + 1px), transparent calc(50% + 1px));
+  transform: scale(1.04);
+  transform-origin: 50% 92%;
+  filter: brightness(0.85) saturate(0.95);
 }
-.ranks,
-.stats {
+/* One long fade from the picture into the panel colour: no seam where the info side starts. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, var(--panel) 0%, color-mix(in srgb, var(--panel) 55%, transparent) 16%, transparent 42%);
+}
+.figure {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 108px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+.shadow {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 1%;
+  height: 7%;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  filter: blur(6px);
+}
+.motionBtn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(7, 16, 19, 0.45);
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+.motionBtn:hover {
+  background: rgba(7, 16, 19, 0.7);
+}
+
+/* Info */
+.info {
   position: relative;
+  display: grid;
+  gap: 10px;
+  align-content: center;
+  min-width: 0;
+  padding: 2px 14px 14px;
+}
+:global([dir="rtl"]) .info {
+  direction: rtl;
+}
+.head {
   display: flex;
-  flex-direction: column;
-  gap: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   min-width: 0;
 }
-.stats {
-  align-items: flex-end;
+.id {
+  display: flex;
+  flex: 1 1 150px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.flag {
+  width: 24px;
+  height: auto;
+  flex: none;
+  border-radius: 3px;
+}
+.nameText,
+.sub {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.82);
+}
+.streak {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px 0 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: var(--tile);
+  color: #ff9600;
+  font-size: 15.5px;
+  font-weight: 800;
+}
+.streak b {
+  color: #fff;
+  white-space: nowrap;
+}
+.streakOff {
+  color: rgba(255, 255, 255, 0.5);
+}
+.streakOff b {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.level {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  min-width: 0;
+}
+.levelNum {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #ffe500;
+  color: #10183a;
+  line-height: 1;
+}
+.levelNum small {
+  max-width: 40px;
+  overflow: hidden;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+.levelNum b {
+  font-size: 19px;
+  font-weight: 900;
+}
+.levelTrack {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(8, 18, 80, 0.45);
+  overflow: hidden;
+}
+.levelTrack span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  min-width: 6px;
+  border-radius: inherit;
+  background: #ffe500;
+}
+.level em {
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.ranks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
 }
 .rank {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   min-width: 0;
-  padding: 4px 6px 4px 4px;
+  padding: 5px 8px 5px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 12px;
-  background: rgba(8, 16, 60, 0.45);
-  border-inline-start: 3px solid var(--c);
+  background: var(--tile);
 }
 .rank:hover {
-  background: rgba(8, 16, 60, 0.65);
+  background: var(--tile-hover);
 }
-.cup {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
+.gameIcon {
+  width: 34px;
+  height: 34px;
   flex: none;
-  border-radius: 8px;
-  color: #10183a;
-  background: var(--c);
+  overflow: hidden;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.gameIcon img,
+.guestIcons img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 65%;
 }
 .rankText {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  line-height: 1.1;
+  line-height: 1.12;
 }
 .rankText b {
   overflow: hidden;
-  font-size: 12.5px;
-  font-weight: 800;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-.rankText small {
-  overflow: hidden;
-  font-size: 10px;
-  font-weight: 600;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  opacity: 0.75;
-}
-.rankText em {
-  display: none;
-  font-size: 11px;
-  font-style: normal;
-  font-weight: 700;
-  color: #ffe500;
-}
-.player {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  align-self: end;
-}
-.spot {
-  position: absolute;
-  bottom: -18px;
-  left: 50%;
-  width: 150px;
-  height: 34px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 229, 0, 0.55), rgba(255, 229, 0, 0.12) 70%, transparent);
-}
-.card {
-  position: relative;
-  width: 100px;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
-}
-.name {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  max-width: 120px;
-  margin-top: -14px;
-  padding: 3px 10px;
-  overflow: hidden;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: #10183a;
-  background: #ffe500;
-}
-.flag {
-  flex: none;
-  width: 16px;
-}
-.level {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.level > span:last-child {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-.level small {
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  opacity: 0.75;
-}
-.level em {
-  display: none;
-  font-size: 11px;
-  font-style: normal;
-  opacity: 0.7;
-}
-.ring {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-}
-.ring b {
-  position: absolute;
-  font-size: 18px;
-  font-weight: 800;
-}
-.coins,
-.streak {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  max-width: 100%;
-  padding: 3px 8px 3px 5px;
-  border-radius: 999px;
   font-size: 13px;
   font-weight: 800;
-  font-variant-numeric: tabular-nums;
+}
+.rankText small,
+.rankText em {
+  overflow: hidden;
   white-space: nowrap;
-  background: rgba(8, 16, 60, 0.45);
+  text-overflow: ellipsis;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-style: normal;
+  color: rgba(255, 255, 255, 0.82);
 }
-.streak {
-  padding-inline-start: 8px;
-  font-size: 11px;
-  color: #ffb547;
+.rankText em {
+  color: #ffe500;
 }
-.customise,
-.store {
-  position: absolute;
-  bottom: 10px;
+
+/* Guests: the ranked games and the account line in place of the ranks */
+.guestPitch {
   display: flex;
   align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 7px 12px 7px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  background: var(--tile);
+  text-align: start;
+  cursor: pointer;
+}
+.guestPitch:hover {
+  background: var(--tile-hover);
+}
+.guestIcons {
+  display: flex;
+  flex: none;
+}
+.guestIcons > span {
+  width: 38px;
+  height: 38px;
+  margin-inline-start: -8px;
+  overflow: hidden;
+  border: 2px solid var(--panel);
+  border-radius: 10px;
+  background: var(--c);
+}
+.guestIcons > span:first-child {
+  margin-inline-start: 0;
+}
+.guestText {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 6px;
-  height: 30px;
-  padding: 0 11px;
+}
+.btnGreen,
+.btnYellow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 5px 12px;
+  border: 0;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
 }
-.customise {
-  inset-inline-start: 10px;
-  background: rgba(255, 255, 255, 0.16);
+.btnGreen svg,
+.btnYellow svg {
+  flex: none;
 }
-.store {
-  inset-inline-end: 10px;
+.hero .btnGreen {
+  background: #38b60e;
   color: #10183a;
+}
+.hero .btnGreen:hover {
+  background: #45c81a;
+}
+.hero .btnYellow {
   background: #ffe500;
+  color: #10183a;
 }
-.customise:hover {
-  background: rgba(255, 255, 255, 0.26);
+.hero .btnYellow:hover {
+  background: #f2d900;
 }
-.store:hover {
-  background: #fff176;
-}
-@media (max-width: 359px) {
-  .rankText small,
-  .customise span {
-    display: none;
-  }
-}
-@media (min-width: 768px) {
-  .stage {
-    grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr);
-    gap: 28px;
-    height: 264px;
-    padding: 16px 28px 26px;
-  }
-  .ranks {
-    max-width: 230px;
-  }
-  .rank {
-    padding: 6px 12px 6px 6px;
-  }
-  .rankText em {
-    display: block;
-  }
-  .rankText b {
-    font-size: 16px;
-  }
-  .cup {
-    width: 24px;
-    height: 24px;
-  }
-  .rankText small {
-    font-size: 11px;
-  }
-  .card {
-    width: 120px;
-  }
+
+@container (max-width: 400px) {
   .name {
-    max-width: 170px;
+    gap: 6px;
+    font-size: 18px;
+  }
+  .flag {
+    width: 20px;
+  }
+  .streak {
+    height: 32px;
+    padding: 0 10px 0 7px;
     font-size: 14px;
   }
-  .stats {
-    align-items: flex-end;
-    gap: 10px;
+  /* Long game names (German "Fußball Tic Tac Toe") take two lines instead of a clipped one. */
+  .rankText small {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    font-size: 9.5px;
+    line-height: 1.1;
   }
-  .level {
-    flex-direction: row;
-    gap: 10px;
-    text-align: start;
+  .gameIcon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
   }
-  .level em {
-    display: block;
+  .guestIcons > span {
+    width: 32px;
+    height: 32px;
   }
-  .customise,
-  .store {
-    bottom: 16px;
-    height: 34px;
-    padding: 0 14px;
+  .guestText {
     font-size: 13px;
+  }
+}
+@container (max-width: 320px) {
+  .ranks .gameIcon {
+    display: none;
+  }
+  .rank {
+    padding: 6px 8px;
+  }
+}
+
+@container (min-width: 640px) {
+  /* The picture runs under the whole card and fades into the panel colour across the middle. */
+  .card {
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 1fr);
+  }
+  .scene {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    height: auto;
+    min-height: 268px;
+  }
+  .stadium {
+    right: 44%;
+  }
+  .scrim {
+    background:
+      linear-gradient(90deg, transparent 0%, transparent 30%, color-mix(in srgb, var(--panel) 70%, transparent) 46%, var(--panel) 56%),
+      linear-gradient(0deg, rgba(0, 0, 0, 0.28), transparent 30%);
+  }
+  .figure {
+    left: 28%;
+    bottom: 6px;
+    width: 126px;
+  }
+  .info {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 12px;
+    padding: 20px 22px 20px 10px;
+  }
+  .name {
+    font-size: 26px;
+  }
+  .sub {
+    font-size: 13px;
+  }
+  .motionBtn {
+    top: 12px;
+    left: 12px;
   }
 }
