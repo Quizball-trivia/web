@@ -1,12 +1,12 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import type { StoreProductDTO } from "@/lib/queries/store.queries";
 
 // The bundles on top of the Store (owner 12-21, where the Season Pass ticket was): the Starter Kit and Season Set from
 // the same shop as the Coins section, one sheet, sold once. Invented catalogue rows only.
-const mocks = vi.hoisted(() => ({ claimed: false, search: "" }));
+const mocks = vi.hoisted(() => ({ claimed: false, search: "", params: "", purchase: null as unknown, replace: vi.fn(), toastSuccess: vi.fn() }));
 
 const product = (slug: string, type: string, priceCents: number, metadata: unknown): StoreProductDTO => ({
   id: `${slug}-id`, slug, type: type as StoreProductDTO["type"], name: { en: slug }, description: {}, priceCents,
@@ -36,7 +36,8 @@ const offers = () => ({
 vi.mock("@/contexts/LocaleContext", () => ({
   useLocale: () => ({ locale: "en", t: (key: string, values?: Record<string, unknown>) => (values ? `${key} ${JSON.stringify(values)}` : key) }),
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }), usePathname: () => "/store", useSearchParams: () => new URLSearchParams() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace }), usePathname: () => "/store", useSearchParams: () => new URLSearchParams(mocks.params) }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: mocks.toastSuccess, error: vi.fn(), message: vi.fn() }) }));
 vi.mock("next/image", () => ({
   // eslint-disable-next-line @next/next/no-img-element -- test stub for next/image
   default: ({ src, alt }: { src: unknown; alt?: string }) => <img src={typeof src === "string" ? src : ""} alt={alt ?? ""} />,
@@ -61,6 +62,7 @@ vi.mock("@/features/season-road/SeasonRoadBanners", () => ({ PassStrip: () => <d
 vi.mock("../coins/realMoney", async (orig) => ({
   ...(await orig<typeof import("../coins/realMoney")>()),
   useRealMoneyOffers: () => ({ data: offers(), isSuccess: true, isError: false, refetch: vi.fn() }),
+  fetchRealMoneyPurchase: async () => mocks.purchase,
 }));
 
 const { CoinsSection, RealMoneyShop } = await import("../coins/CoinsSection");
@@ -73,8 +75,11 @@ const renderStore = () => render(
 );
 
 beforeEach(() => {
+  vi.clearAllMocks();
   mocks.claimed = false;
   mocks.search = "";
+  mocks.params = "";
+  mocks.purchase = null;
 });
 
 it("shows both bundles on top with their price, and the Coins section keeps only the coin packs", () => {
@@ -129,4 +134,16 @@ it("outside a shop it shows nothing, and the Coins section alone still sells the
   expect(container.querySelector("[data-store-bundles]")).toBeNull();
   expect(screen.getAllByText("store.rm.starterKit").length).toBeGreaterThan(0);
   expect(container.querySelectorAll("[data-rm-chest]")).toHaveLength(2);
+});
+
+// A Season Pass checkout opened before the Road was switched off can still come back paid: with no Road page to open
+// it on, the Store says it is done and drops the return instead of confirming forever.
+it("a paid Season Pass return with the Road off is acknowledged and cleared", async () => {
+  mocks.params = "purchase=success&session=cs_test_pass";
+  mocks.purchase = { status: "completed", productType: "chest", productSlug: "s3_season_pass", quote: { kind: "season_pass" }, result: { totalCoins: 0, coins: 0, converted: [], items: [] } };
+  renderStore();
+  await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledWith("store.purchaseCompleted"));
+  expect(mocks.replace).toHaveBeenCalledWith("/store", { scroll: false });
+  expect(mocks.replace).not.toHaveBeenCalledWith(expect.stringContaining("/store/road"));
+  expect(document.querySelector("[data-real-money-reveal]")).toBeNull();
 });

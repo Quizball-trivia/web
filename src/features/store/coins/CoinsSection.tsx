@@ -464,9 +464,17 @@ function useShop() {
   const passReturn = purchase?.quote.kind === "season_pass";
   const result = purchase?.status === "completed" && productsLoaded && !duplicate && !passReturn && !freezeReturn ? purchase.result : null;
   const router = useRouter();
+  const passPaid = passReturn && purchase?.status === "completed";
   useEffect(() => {
-    if (SEASON_ROAD_ENABLED && passReturn && returnSession) router.replace(`${SEASON_ROAD_ROUTE}?purchase=success&session=${encodeURIComponent(returnSession)}`);
-  }, [passReturn, returnSession, router]);
+    if (!passReturn || !returnSession) return;
+    if (SEASON_ROAD_ENABLED) router.replace(`${SEASON_ROAD_ROUTE}?purchase=success&session=${encodeURIComponent(returnSession)}`);
+    // The Road is off (lib/config) and a pass checkout opened before that comes back paid: there is no Road page to
+    // open it on, so say it is done and drop the return (refunded, voided and slow ones are told above).
+    else if (passPaid && !duplicate) {
+      toast.success(t("store.purchaseCompleted"));
+      clearReturn();
+    }
+  }, [passReturn, passPaid, duplicate, returnSession, router, clearReturn, t]);
   const paidChest = result && purchase?.productType === "chest" ? chests.find((c) => c.slug === purchase.productSlug) ?? null : null;
   const finish = () => {
     if (!result || !purchase) return;
