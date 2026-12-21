@@ -1,0 +1,72 @@
+.room {
+  position: fixed; inset: 0; isolation: isolate; overflow: hidden;
+  container-type: size;
+  display: grid; grid-template-rows: 12% 76% 12%; justify-items: center; align-items: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: radial-gradient(ellipse at 50% 25%, #996342, #512b1b 60%, #29120c);
+  font-family: 'Poppins', sans-serif;
+  color: white; text-transform: uppercase; font-weight: 900; line-height: 1.1;
+}
+.room::before {
+  content: ''; position: absolute; inset: 0 0 29%; z-index: -2;
+  background: radial-gradient(ellipse at 50% 0%, #ffe4ac45, transparent 69%) 0 0/25% 100%,
+    repeating-linear-gradient(90deg,#34180c99 0 .5%,#edbc6929 .6% .8%,transparent .9% 24%,#230c0677 24.4% 25%),
+    linear-gradient(#190b07,transparent 26%,#260c0766 95%,#190d08 95.5%,#cd9650 96%,#563420 97%);
+}
+.floor {
+  position: absolute; inset: 71% -10% -30%; z-index: -1;
+  background: repeating-linear-gradient(90deg,#211208 0 .18%,transparent .2% 7%),linear-gradient(#482614,#98603a);
+  transform: perspective(65cqw) rotateX(53deg); transform-origin: top;
+}
+.floor::after {
+  content: ''; position: absolute; inset: 3% 16% 0;
+  border: 1cqw solid #d5a451; background: radial-gradient(ellipse,#ad2636,#711324 85%);
+  box-shadow: inset 0 0 0 .5cqw #701324,inset 0 0 0 .7cqw #f0bd6688;
+}
+.room header, .room footer {
+  display: flex; align-items: center; gap: .7em;
+  border: 2px solid #cd9c47; background: #171311; padding: .35em 1em;
+  border-radius: .4em; font-size: min(2.5cqw,4.5cqh);
+}
+.room header b { color: #ffda31; font-size: .72em; }
+.room footer { border-radius: 3em; font-size: min(1.7cqw,3cqh); padding-right: .35em; }
+.room footer b { border-radius: 50%; background: #ffda31; color: #171311; width: 1.75em; line-height: 1.75; font-size: 1.3em; text-align: center; }
+.seats {
+  width: 95%; height: 100%; display: grid; gap: 1.3cqw;
+  grid-template-columns: repeat(4,minmax(0,1fr)); grid-template-rows: 100%;
+}
+.seats article {
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  background: radial-gradient(ellipse at 50% 66%,#ffdfa654,transparent 68%);
+}
+.card {
+  position: relative; opacity: 0; width: 100%; padding: .95em .45em .65em; text-align: center;
+  font-size: min(1.65cqw,2.42cqh); border-radius: 1em; border-top: .25em solid var(--seat);
+  background: linear-gradient(155deg,#122444fa,#070e21f7); box-shadow: 0 .6em 1.5em #0004;
+}
+.card small {
+  position: absolute; top: 0; left: 50%; transform: translate(-50%,-60%); padding: .25em .75em;
+  font-size: .8em; color: #031426; border-radius: 2em; background: var(--seat);
+}
+.card strong, .club span, .rank div { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.card strong { display: block; font-size: 1.4em; }
+.club, .rank, .budget { display: flex; justify-content: center; align-items: center; gap: .42em; }
+.club { text-transform: none; margin: .45em 0; font-weight: 600; }
+.club img { width: 1.65em; height: 1.65em; padding: .1em; border-radius: 50%; object-fit: contain; background: white; }
+.rank img { width: 3.15em; height: 3.15em; object-fit: contain; }
+.rank b { display: block; color: #ffdf23; font-size: 1.2em; margin-top: .15em; }
+.budget { margin-top: .7em; padding-top: .6em; border-top: 1px solid #ffffff24; color: #bdc8df; font-size: .8em; }
+.budget b { color: #91f8bb; font-size: 1.25em; }
+.figure { position: relative; opacity: 0; height: 48%; aspect-ratio: 496 / 840; max-width: 90%; filter: drop-shadow(0 .5cqh .4cqh #0006); display: flex; flex-direction: column; justify-content: flex-end; }
+.figure::before { content: ''; position: absolute; inset: 96% 5% -1%; border-radius: 50%; background: #17090970; }
+@container (aspect-ratio < 11/10) {
+  .seats { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr)); gap: 3cqh 2cqw; }
+  .seats::before { content: ''; position: absolute; inset: 44% 0 auto; height: 6%; z-index: -1; background: linear-gradient(#391c0e,#951629 22% 70%,#dfa952 72% 78%,#442414 79%,#210d08); }
+  .floor { top: 81%; }
+  .figure { height: 42%; }
+  .card { font-size: min(3.3cqw,1.46cqh); padding-block: .75em .45em; }
+  .club { margin: .25em 0; }
+  .budget { margin-top: .4em; padding-top: .4em; }
+  .room header { font-size: 5cqw; }
+  .room footer { font-size: 3.5cqw; }
+}

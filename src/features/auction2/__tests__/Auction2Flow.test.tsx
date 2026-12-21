@@ -11,8 +11,7 @@ vi.mock('@/contexts/LocaleContext', () => ({
 }));
 vi.mock('@/components/AvatarPreview', () => ({ AvatarPreview: () => null }));
 vi.mock('@/components/match/QuitMatchModal', () => ({ QuitMatchModal: () => null }));
-vi.mock('@/features/auction/components/AuctionShowdownScreen', () => ({ AuctionShowdownScreen: () => <div>showdown</div> }));
-vi.mock('@/features/auction/components/screens/MatchCountdown', () => ({ MatchCountdown: () => <div>countdown</div> }));
+vi.mock('../components/AuctionEntrance', () => ({ AuctionEntrance: () => <div>showdown</div> }));
 vi.mock('@/features/auction/components/shared/ScreenBackdrop', () => ({
   ScreenBackdrop: () => null,
   SCREEN_GLOW: { bidding: '', win: '' },
@@ -58,7 +57,7 @@ function match(state: Auction2State, overrides: Partial<UseAuction2MatchResult> 
 }
 
 const flow = (state: Auction2State, result: UseAuction2MatchResult, preMatchStage: 'lineup' | 'showdown' | 'countdown' | 'done' | null) => (
-  <Auction2Flow match={result} state={state} preMatchStage={preMatchStage} countdownEndsAtMs={null} lineup={<div>lineup</div>} onPlayAgain={vi.fn()} onExit={vi.fn()} />
+  <Auction2Flow match={result} state={state} preMatchStage={preMatchStage} countdownEndsAtMs={null} onPlayAgain={vi.fn()} onExit={vi.fn()} />
 );
 function renderFlowView(state: Auction2State, result: UseAuction2MatchResult, preMatchStage: 'lineup' | 'showdown' | 'countdown' | 'done' | null) {
   return render(flow(state, result, preMatchStage));
@@ -74,7 +73,6 @@ function renderFlow(state: Auction2State, result = match(state), preMatchStage: 
       state={state}
       preMatchStage={preMatchStage}
       countdownEndsAtMs={null}
-      lineup={<div>lineup</div>}
       onPlayAgain={vi.fn()}
       onExit={vi.fn()}
     />,
@@ -114,8 +112,16 @@ describe('Auction2Flow', () => {
   });
 
   it('plays the shared pre-match sequence before the first lot', () => {
-    renderFlow(baseState({ phase: 'created', currentLot: null }), undefined, 'showdown');
-    expect(screen.getByText('showdown')).toBeTruthy();
+    const state = baseState({ phase: 'created', currentLot: null });
+    const result = match(state);
+    const view = renderFlowView(state, result, 'lineup');
+    const room = screen.getByText('showdown');
+    for (const phase of ['showdown', 'countdown'] as const) {
+      rerenderFlow(view, state, result, phase);
+      expect(screen.getByText('showdown')).toBe(room);
+    }
+    rerenderFlow(view, state, result, 'done');
+    expect(screen.queryByText('showdown')).toBeNull();
   });
 
   it('lets the manager pick a formation in the seconds before the first lot', () => {

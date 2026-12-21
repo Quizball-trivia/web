@@ -12,6 +12,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { setPitchLimbs } from '@/features/auction2/components/MatchPitch';
+import { AuctionEntrance } from '@/features/auction2/components/AuctionEntrance';
 import { Auction2SearchDemo } from '@/features/auction2/components/Auction2Search';
 import { DEFAULT_FX, SEARCH_FX_KEYS, type SearchFx } from '@/features/auction2/components/searchFx';
 import { DEFAULT_WALL, WALL_STYLES, type WallStyle } from '@/features/auction2/components/roomWalls';
@@ -100,13 +101,14 @@ const TIMELINE = { introMs: 20000, marketMs: 12000, matchdayMs: 48000, tableMs: 
 export default function DevAuction2MatchPage() {
   const [penalties, setPenalties] = useState(false);
   const [managerLot, setManagerLot] = useState(false);
-  const [screen, setScreen] = useState<'search' | 'formation' | 'bidding' | 'tactics' | 'league'>('formation');
+  const [screen, setScreen] = useState<'search' | 'entrance' | 'formation' | 'bidding' | 'tactics' | 'league'>('formation');
   // `?screen=bidding` opens straight on that screen.
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get('screen');
     // Read after mount so the server and the first client render agree.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (wanted === 'search' || wanted === 'bidding' || wanted === 'tactics' || wanted === 'league') setScreen(wanted);
+    if (wanted === 'entrance') { setOpenedAt(Date.now()); setScreen('entrance'); }
+    else if (wanted === 'search' || wanted === 'bidding' || wanted === 'tactics' || wanted === 'league') setScreen(wanted);
     // `?lot=manager` puts a manager up instead of a player.
     setManagerLot(new URLSearchParams(window.location.search).get('lot') === 'manager');
   }, []);
@@ -151,6 +153,11 @@ export default function DevAuction2MatchPage() {
   const [sold, setSold] = useState(false);
   const [lotNumber, setLotNumber] = useState(0);
   const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    if (screen !== 'entrance') return;
+    const id = window.setTimeout(() => { setOpenedAt(Date.now()); setScreen('formation'); }, 5500);
+    return () => window.clearTimeout(id);
+  }, [openedAt, screen]);
   const [limbs, setLimbs] = useState(true);
   // Rival managers keep bidding in the preview, so their paddles can be seen going up.
   const [rivalBids, setRivalBids] = useState(1);
@@ -307,6 +314,14 @@ export default function DevAuction2MatchPage() {
           <Auction2SearchDemo fx={fx} wall={wall} holdAt={holdAt} />
         </div>
       ) : <Auction2SearchDemo fx={fx} wall={wall} holdAt={holdAt} />)}
+      {screen === 'entrance' && (
+        <AuctionEntrance key={openedAt} endsAt={openedAt + 5500} ranked self={state.seats[me]?.seatId}
+          seats={state.seats.slice(0, 4).map((seat, i) => ({
+            ...seat, budget: 300_000_000, country: ['AR', 'TR', 'GE', 'ES'][i],
+            favoriteClub: ['arsenal', 'inter-milan', 'ac-milan', 'fc-barcelona'][i],
+            tier: ['GOAT', 'Legend', 'World-Class', 'Captain'][i], rp: [9320, 7840, 5965, 4580][i],
+          }))} />
+      )}
       {screen === 'formation' && (
         <Auction2FormationScreen key={openedAt} endsAtMs={openedAt + 15_000} serverOffsetMs={0} packTitle="World Cup" drawKey="dev" onPick={() => {}} />
       )}
@@ -364,7 +379,7 @@ export default function DevAuction2MatchPage() {
       )}
       {/* On the bidding screen the bar moves out of the way of the controls. */}
       <div className={`fixed z-50 flex flex-wrap gap-1 bg-black/80 p-2 font-poppins text-[11px] text-white ${screen === 'bidding' ? 'left-2 top-16 w-48 rounded-xl opacity-70 hover:opacity-100' : 'inset-x-0 bottom-0 justify-center'}`}>
-        {(['search', 'formation', 'bidding', 'tactics'] as const).map((name) => (
+        {(['search', 'entrance', 'formation', 'bidding', 'tactics'] as const).map((name) => (
           <button key={name} type="button" onClick={() => { setOpenedAt(Date.now()); setScreen(name); }} className={`rounded-md px-2 py-1 capitalize ${screen === name ? 'bg-white text-black' : 'bg-white/15 hover:bg-white/25'}`}>{name}</button>
         ))}
         <button type="button" onClick={() => { setPitchLimbs(!limbs); setLimbs(!limbs); }} className={`rounded-md px-2 py-1 ${limbs ? 'bg-white text-black' : 'bg-white/15 hover:bg-white/25'}`}>Limbs</button>

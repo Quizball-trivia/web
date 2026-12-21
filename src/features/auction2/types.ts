@@ -47,6 +47,8 @@ export interface Auction2Seat {
   avatarUrl: string | null;
   ballId?: string | null;
   avatarCustomization: unknown | null;
+  country?: string | null;
+  favoriteClub?: string | null;
   tier: string | null;
   rp: number | null;
   budget: number;

@@ -1,15 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { QuitMatchModal } from '@/components/match/QuitMatchModal';
 import type { AvatarCustomization } from '@/types/game';
 import { AUCTION_QUIT_MODAL_THEME } from '@/features/auction/constants/auction.constants';
-import { AuctionShowdownScreen } from '@/features/auction/components/AuctionShowdownScreen';
 import { AuctionLeaveControl } from '@/features/auction/components/shared/AuctionLeaveControl';
-import { MatchCountdown } from '@/features/auction/components/screens/MatchCountdown';
-import { randomBotAvatar } from '@/features/auction/data/botAvatars';
-import type { AuctionPlayer } from '@/features/auction/types';
+import { AuctionEntrance } from './components/AuctionEntrance';
 import { Auction2BiddingScreen } from './components/Auction2BiddingScreen';
 import { AUCTION2_FORMATION_SHAPES, Auction2FormationScreen, Auction2TacticsScreen } from './components/Auction2SetupScreens';
 import { Auction2TournamentScreen } from './components/Auction2TournamentScreen';
@@ -26,8 +23,7 @@ interface Auction2FlowProps {
   /** Where the shared pre-match sequence is; null when this screen joined a match already under way. */
   preMatchStage: 'lineup' | 'showdown' | 'countdown' | 'done' | null;
   countdownEndsAtMs: number | null;
-  /** The full-table lineup, drawn by the search screen so the handoff does not jump. */
-  lineup: ReactNode;
+  practice?: boolean;
   selfCustomization?: AvatarCustomization | null;
   playerClubId?: string | null;
   rematchStatus?: 'pending' | 'unavailable';
@@ -42,7 +38,7 @@ export function Auction2Flow({
   state,
   preMatchStage,
   countdownEndsAtMs,
-  lineup,
+  practice,
   selfCustomization,
   playerClubId,
   rematchStatus,
@@ -52,7 +48,6 @@ export function Auction2Flow({
 }: Auction2FlowProps) {
   const { t, locale } = useLocale();
   const [showQuit, setShowQuit] = useState(false);
-  const [, forceRender] = useState(0);
   const [hiddenErrorAt, setHiddenErrorAt] = useState<number | null>(null);
   const error = match.error;
   useEffect(() => {
@@ -72,25 +67,6 @@ export function Auction2Flow({
   const selfSeatId = match.selfSeat?.seatId ?? null;
   useAuction2Audio(state, selfSeatId, match.serverOffsetMs);
   useAuction2Host(state, selfSeatId, match.serverOffsetMs, preMatchStage);
-  // The showdown and countdown are the existing auction screens; they only need who is at the table.
-  const tablePlayers = useMemo<AuctionPlayer[]>(() => state.seats.map((seat) => ({
-    id: seat.seatId,
-    username: seat.displayName,
-    ballId: seat.ballId,
-    avatarSeed: seat.seatId,
-    avatarCustomization: (seat.avatarCustomization as AvatarCustomization | null)
-      ?? (seat.seatId === selfSeatId ? selfCustomization ?? undefined : undefined)
-      ?? randomBotAvatar(seat.seatId),
-    tier: seat.tier,
-    rp: seat.rp,
-    budget: seat.budget,
-    startingBudget: seat.budget,
-    team: { formation: { name: state.formation, required: state.required, rows: [] }, slots: { GK: [], DEF: [], MID: [], FWD: [] } },
-    // Never told apart on the client.
-    isBot: false,
-    isEliminated: false,
-  })), [selfCustomization, selfSeatId, state.formation, state.required, state.seats]);
-
   // The server refuses a take-back only once the whole table is ready (the auction is starting): told by its reason, never by how long it took.
   const unreadyRefused = error !== null && takeBack !== null && error.at >= takeBack.at && state.phase === 'created' && /every manager is ready/i.test(error.message);
   const ownFormation = match.own && match.own.formation in AUCTION2_FORMATION_SHAPES ? (match.own.formation as Auction2FormationName) : null;
@@ -114,20 +90,9 @@ export function Auction2Flow({
     />
   );
 
-  if (state.phase === 'created' && preMatchStage === 'lineup') return <>{lineup}</>;
-  if (state.phase === 'created' && preMatchStage === 'showdown' && selfSeatId) {
-    return (
-      <AuctionShowdownScreen players={tablePlayers} humanPlayerId={selfSeatId} readyMode="seated" onComplete={() => {}} />
-    );
-  }
-  if (state.phase === 'created' && preMatchStage === 'countdown') {
-    return (
-      <MatchCountdown
-        players={tablePlayers}
-        endsAtMs={countdownEndsAtMs}
-        onComplete={() => forceRender((n) => n + 1)}
-      />
-    );
+  if (state.phase === 'created' && preMatchStage && preMatchStage !== 'done') {
+    return <AuctionEntrance key={state.matchId} seats={state.seats} self={selfSeatId} fallback={selfCustomization}
+      ranked={!practice && !state.friendly} endsAt={countdownEndsAtMs} />;
   }
 
   if (state.phase === 'created') {
