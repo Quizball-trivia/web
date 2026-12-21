@@ -12,6 +12,7 @@ import { poppins } from '@/features/auction/constants/auction.constants';
 /** Auction 1.0's heavy type, for names and amounts. */
 const heavy = { ...poppins, fontWeight: 900 } as const;
 import { randomBotAvatar } from '@/features/auction/data/botAvatars';
+import { kitOf } from '@/features/card-animations/CardFigure';
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from '@/features/zone-match/AvatarFullBody';
 import { ARM, FULL_GROUND, FULL_H, FULL_W, armJoints, idlePose, mixArms, type ArmPose } from '@/features/zone-match/zoneMatch.fullBody';
 import { Howl } from 'howler';
@@ -129,6 +130,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     // A seat's look never changes during a match.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   )), [seats.map((seat) => seat.seatId).join('|'), selfSeatId, selfCustomization]);
+  const kits = useMemo(() => customizations.map(kitOf), [customizations]);
 
   const figures = useRef<(HTMLDivElement | null)[]>([]);
   const labels = useRef<(HTMLDivElement | null)[]>([]);
@@ -352,7 +354,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
           style={{ width: BASE_W }}
         >
           <AvatarFullBody
-            customization={customizations[index]}
+            customization={customizations[index]} kit={kits[index]}
             seed={index}
             movingArms
             onEls={(parts) => { els.current[index] = parts; }}

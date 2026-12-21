@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { CountryFlag } from '@/components/CountryFlag';
 import { useHideRank } from '@/contexts/HideRankContext';
@@ -10,14 +10,16 @@ import { formatMoney } from '@/features/auction/data';
 import { randomBotAvatar } from '@/features/auction/data/botAvatars';
 import { TIERS } from '@/features/flair/catalog';
 import { EMBLEM } from '@/features/showdown/emblems';
+import { kitOf } from '@/features/card-animations/CardFigure';
+import { matchBallImage, portraitBall } from '@/features/zone-match/zoneMatch.ballSkin';
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from '@/features/zone-match/AvatarFullBody';
-import { ARM, armJoints, idlePose, mixArms, type ArmPose } from '@/features/zone-match/zoneMatch.fullBody';
+import { ARM, FULL_H, FULL_W, armJoints, idlePose, mixArms, mixPose, type ArmPose } from '@/features/zone-match/zoneMatch.fullBody';
 import { getClub } from '@/lib/clubs';
 import type { AvatarCustomization } from '@/types/game';
 import type { Auction2Seat } from '../types';
 import { ARMS_BID, ARMS_DOWN, Paddle } from './AuctionRoom';
 import { TEAM_COLORS } from './MatchPitch';
-import { arrivalAt, WALK_SECONDS } from './searchFx';
+import { arrivalAt, BALL_R, entranceJuggle, WALK_SECONDS } from './searchFx';
 import styles from './AuctionEntrance.module.css';
 
 const POSES: ArmPose['L'][] = [
@@ -27,9 +29,11 @@ const POSES: ArmPose['L'][] = [
   { upper: -85, fore: -128, hand: -132, shape: 'point' },
 ];
 
+export const ENTRANCE_MS = 8000;
+
 export function entranceTime(remaining: number, index: number) {
-  // The fourth card lands at 3.15 s, leaving 2.35 s with everyone visible.
-  return (5500 - remaining - index * 800) / 1000;
+  // The fourth card lands at 5.85 s, leaving 2.15 s with everyone visible.
+  return (ENTRANCE_MS - remaining - index * 1450) / 1000;
 }
 
 function Manager({ seat, index, mine, ranked, endsAt, fallback }: {
@@ -40,6 +44,7 @@ function Manager({ seat, index, mine, ranked, endsAt, fallback }: {
   const reduced = useReducedMotion();
   const figure = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
+  const ball = useRef<HTMLImageElement>(null);
   const parts = useRef<FullBodyEls | null>(null);
   const paddle = useRef<SVGGElement | null>(null);
   const numeral = useRef<SVGGElement | null>(null);
@@ -47,19 +52,30 @@ function Manager({ seat, index, mine, ranked, endsAt, fallback }: {
   const club = getClub(seat.favoriteClub);
   const tier = ranked && TIERS.find(value => value === seat.tier);
   const flipped = index >= 2;
-  const look = (seat.avatarCustomization as AvatarCustomization | null) ?? (mine ? fallback : null) ?? randomBotAvatar(seat.seatId);
+  const look = useMemo(() => (seat.avatarCustomization as AvatarCustomization | null) ?? (mine ? fallback : null)
+    ?? randomBotAvatar(seat.seatId), [seat.avatarCustomization, seat.seatId, mine, fallback]);
+  const kit = useMemo(() => kitOf(look), [look]);
 
   useLayoutEffect(() => {
     let frame = 0;
     const tick = () => {
-      const time = reduced ? 5.5 : entranceTime(endsAt - Date.now(), index);
-      const age = Math.max(0, time);
-      const entry = arrivalAt(Math.min(1, age / .75) * WALK_SECONDS);
-      const k = Math.min(1, Math.max(0, (age - .49) / .26));
+      const age = reduced ? 8 : Math.max(0, entranceTime(endsAt - Date.now(), index));
+      const entry = arrivalAt(Math.min(1, age / .64) * WALK_SECONDS);
+      const juggle = entranceJuggle(age);
+      const plant = Math.min(1, Math.max(0, (age - .4) / .26));
+      const settle = Math.min(1, Math.max(0, (age - 1.29) / .31));
+      const idle = idlePose(age, index);
+      const pose = mixPose(mixPose(entry.move?.pose ?? idle, juggle.pose, plant), idle, settle);
       const target = { L: POSES[index % 4], R: ARMS_BID.R };
-      const arms = mixArms(entry.move?.arms ?? ARMS_DOWN, target, k * k * (3 - 2 * k));
-      if (!reduced && index === 1 && age > .75 && age < 1.55) arms.L.hand += 18 * Math.sin((age - .75) * Math.PI * 5);
-      if (parts.current) applyFullBodyPose(parts.current, { ...(entry.move?.pose ?? idlePose(age, index)), arms });
+      const arms = mixArms(juggle.arms, target, settle * settle * (3 - 2 * settle));
+      if (!reduced && index === 1 && age > 1.6 && age < 2.4) arms.L.hand += 18 * Math.sin((age - 1.6) * Math.PI * 5);
+      if (parts.current) applyFullBodyPose(parts.current, { ...pose, arms });
+      if (ball.current) {
+        const { x, y, opacity } = juggle.ball;
+        const spin = Math.min(age, 2.04) * 480;
+        ball.current.style.transform = `translate(${(x - BALL_R) * 50 / BALL_R}%, ${(y - BALL_R) * 50 / BALL_R}%) rotate(${spin}deg)`;
+        ball.current.style.opacity = String(opacity);
+      }
       const { wrist } = armJoints('R', arms.R);
       const angle = arms.R.hand * Math.PI / 180;
       const grip = ARM.hand * .45;
@@ -69,7 +85,7 @@ function Manager({ seat, index, mine, ranked, endsAt, fallback }: {
         figure.current.style.opacity = String(Math.min(1, age * 7));
         figure.current.style.transform = `translateX(${entry.left * (flipped ? 110 : -110)}%) scaleX(${flipped ? -1 : 1})`;
       }
-      const reveal = Math.min(1, Math.max(0, (age - .62) / .13));
+      const reveal = Math.min(1, Math.max(0, (age - 1.27) / .23));
       if (card.current) {
         card.current.style.opacity = String(reveal);
         card.current.style.transform = `translateY(${(1 - reveal) * 10}%)`;
@@ -96,8 +112,12 @@ function Manager({ seat, index, mine, ranked, endsAt, fallback }: {
         <div className={styles.budget}>{t('auctionGame.budgetLabel')} <b>{formatMoney(seat.budget)}</b></div>
       </div>
       <div className={styles.figure} ref={figure}>
-        <AvatarFullBody customization={look} seed={index} movingArms onEls={els => { parts.current = els; }}
-          upperUnderlay={<Paddle number={index + 1} color={color} keep={(group, text) => { paddle.current = group; numeral.current = text; }} />} />
+        <div style={{ position: 'relative', width: '100%' }}>
+          <AvatarFullBody customization={look} kit={kit} seed={index} movingArms onEls={els => { parts.current = els; }}
+            upperUnderlay={<Paddle number={index + 1} color={color} keep={(group, text) => { paddle.current = group; numeral.current = text; }} />} />
+          <img data-auction-ball ref={ball} alt="" src={matchBallImage(portraitBall(seat.ballId))} className={styles.ball}
+            style={{ width: `${200 * BALL_R / FULL_W}%`, height: `${200 * BALL_R / FULL_H}%` }} />
+        </div>
       </div>
     </article>
   );

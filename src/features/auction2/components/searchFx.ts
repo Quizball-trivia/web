@@ -2,6 +2,7 @@ import {
   ANKLE_Y,
   ARM,
   FOOT,
+  FULL_W,
   HIP_X,
   HIP_Y,
   KNEE_Y,
@@ -296,6 +297,18 @@ export function juggleAt(t: number, compact = false): JuggleFrame | null {
   const arms = mixArms(rest, { L: left, R: right }, on);
   const opacity = smooth(t / 0.2) * (1 - smooth((t - (r.seconds - 0.4)) / 0.3));
   return { pose, arms, ball: { x: ball[0], y: ball[1], opacity } };
+}
+
+/** Short entrance: drop from the palm, two alternating touches, then bounce to rest beside the boots. */
+export function entranceJuggle(t: number): JuggleFrame {
+  const touch = COMPACT.touches[1].at;
+  const dt = Math.max(0, t - touch);
+  const end: Pt = [FULL_W - BALL_R, GROUND_Y - BALL_R];
+  const [x, y] = dt < .55
+    ? flight(COMPACT.contact.footR, [end[0] - 25, end[1]], dt / .55, 105)
+    : flight([end[0] - 25, end[1]], end, clamp01((dt - .55) / .24), 28);
+  const frame = juggleAt(Math.min(t, touch + .22), true)!;
+  return dt > 0 ? { ...frame, ball: { x, y, opacity: 1 } } : frame;
 }
 
 /** Which seat juggles `seconds` into the search (one at a time, every thirteen seconds), and how far in. */

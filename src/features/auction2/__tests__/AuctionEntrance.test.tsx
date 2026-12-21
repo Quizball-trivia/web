@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
+import { entranceJuggle } from '../components/searchFx';
 import { AuctionEntrance, entranceTime } from '../components/AuctionEntrance';
 import type { Auction2Seat } from '../types';
 
@@ -7,12 +8,12 @@ vi.mock('@/contexts/LocaleContext', () => ({
   useLocale: () => ({ locale: 'en', t: (key: string) => key.split('.').pop() }),
 }));
 
-it('finishes the walk before the next seat enters and leaves time to read all four cards', () => {
+it('lands both touches before the next seat enters and leaves time to read all four cards', () => {
   for (let i = 0; i < 4; i++) {
-    expect(entranceTime(5500 - i * 800, i)).toBe(0);
-    expect(entranceTime(5500 - (i + 1) * 800, i)).toBeGreaterThan(.75);
+    expect(entranceTime(8000 - i * 1450, i)).toBe(0);
+    expect(entranceTime(8000 - (i + 1) * 1450, i)).toBeGreaterThan(1.25);
   }
-  expect(entranceTime(2350, 3)).toBe(.75);
+  expect(entranceTime(2150, 3)).toBe(1.5);
 });
 
 it('renders all managers, real budgets and only supplied ranks and hides ranks in practice', () => {
@@ -24,6 +25,9 @@ it('renders all managers, real budgets and only supplied ranks and hides ranks i
   }));
   const view = render(<AuctionEntrance seats={seats} self="1" ranked endsAt={Date.now() + 1000} />);
   expect(screen.getAllByRole('article')).toHaveLength(4);
+  const balls = view.container.querySelectorAll<HTMLImageElement>('[data-auction-ball]');
+  expect(balls).toHaveLength(4);
+  balls.forEach(ball => expect(ball.style.transform).toContain("translate("));
   expect(screen.getAllByText('€300M')).toHaveLength(4);
   expect(screen.getAllByText('2,840 RP')).toHaveLength(3);
   expect(screen.getAllByText('Arsenal')).toHaveLength(4);
@@ -31,4 +35,12 @@ it('renders all managers, real budgets and only supplied ranks and hides ranks i
   view.rerender(<AuctionEntrance seats={seats} self="1" ranked={false} endsAt={Date.now() + 1000} />);
   expect(screen.queryByText('ranked')).toBeNull();
   expect(screen.queryByText('2,840 RP')).toBeNull();
+});
+
+it('bounces between the boots and settles on the floor', () => {
+  const at = (time: number) => entranceJuggle(time).ball;
+  expect(at(.8).x).toBeLessThan(at(1.25).x);
+  expect(at(1).y).toBeLessThan(at(.8).y);
+  expect(at(1.55).y).toBeLessThan(at(1.25).y);
+  expect(at(2.1)).toEqual(at(8));
 });

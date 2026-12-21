@@ -12,7 +12,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { setPitchLimbs } from '@/features/auction2/components/MatchPitch';
-import { AuctionEntrance } from '@/features/auction2/components/AuctionEntrance';
+import { AuctionEntrance, ENTRANCE_MS } from '@/features/auction2/components/AuctionEntrance';
 import { Auction2SearchDemo } from '@/features/auction2/components/Auction2Search';
 import { DEFAULT_FX, SEARCH_FX_KEYS, type SearchFx } from '@/features/auction2/components/searchFx';
 import { DEFAULT_WALL, WALL_STYLES, type WallStyle } from '@/features/auction2/components/roomWalls';
@@ -155,7 +155,7 @@ export default function DevAuction2MatchPage() {
   const [phone, setPhone] = useState(false);
   useEffect(() => {
     if (screen !== 'entrance') return;
-    const id = window.setTimeout(() => { setOpenedAt(Date.now()); setScreen('formation'); }, 5500);
+    const id = window.setTimeout(() => { setOpenedAt(Date.now()); setScreen('formation'); }, ENTRANCE_MS);
     return () => window.clearTimeout(id);
   }, [openedAt, screen]);
   const [limbs, setLimbs] = useState(true);
@@ -315,9 +315,17 @@ export default function DevAuction2MatchPage() {
         </div>
       ) : <Auction2SearchDemo fx={fx} wall={wall} holdAt={holdAt} />)}
       {screen === 'entrance' && (
-        <AuctionEntrance key={openedAt} endsAt={openedAt + 5500} ranked self={state.seats[me]?.seatId}
+        <AuctionEntrance key={openedAt} endsAt={openedAt + ENTRANCE_MS} ranked self={state.seats[me]?.seatId}
           seats={state.seats.slice(0, 4).map((seat, i) => ({
-            ...seat, budget: 300_000_000, country: ['AR', 'TR', 'GE', 'ES'][i],
+            ...seat, budget: 300_000_000,
+            ballId: ['classic', 'goldflow26', 'goldwaves22', 'goldfinal10'][i],
+            avatarCustomization: [
+              { skin: 'skin_male_white', jersey: 'jersey_arsenal', hair: 'hair_boy_basic' },
+              { skin: 'skin_male_dark_alt', jersey: 'jersey_wl_retro_home', boots: 'boots_golden_samba', hair: 'hair_ronaldo_goat', earwear: 'earwear_studs', socks: 'socks_ever_present_s3' },
+              { skin: 'skin_male_white_alt', jersey: 'jersey_wl_retro_away', boots: 'boots_golden_farewell_06', hair: 'hair_ronaldo_brazil', glasses: 'glasses_aviator', socks: 'socks_ever_present_s3' },
+              { skin: 'skin_male_dark', jersey: 'jersey_wl_retro_training', boots: 'boots_teal_pride_18', hair: 'hair_short_twists', hairColor: 'platinum', facialHair: 'stache_goatee', socks: 'socks_ever_present_s3' },
+            ][i],
+            country: ['AR', 'TR', 'GE', 'ES'][i],
             favoriteClub: ['arsenal', 'inter-milan', 'ac-milan', 'fc-barcelona'][i],
             tier: ['GOAT', 'Legend', 'World-Class', 'Captain'][i], rp: [9320, 7840, 5965, 4580][i],
           }))} />

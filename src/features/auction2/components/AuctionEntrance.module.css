@@ -70,3 +70,4 @@
   .room header { font-size: 5cqw; }
   .room footer { font-size: 3.5cqw; }
 }
+.ball { position: absolute; top: 0; left: 0; object-fit: contain; filter: drop-shadow(0 .15em .15em #0005); }
