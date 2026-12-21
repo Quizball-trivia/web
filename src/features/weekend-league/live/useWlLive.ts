@@ -68,6 +68,12 @@ export interface WlLiveState {
 
 /** How long a typed Sky Shot answer may wait for its reply: the server's live check (6 s) and the network. */
 const SKY_ACK_MS = 9_000;
+/** At the reveal the stored answer comes back at once, and the next question is about 4 s away: ask again quickly. */
+const SKY_REVEAL_ACK_MS = 1_500;
+const SKY_REVEAL_RETRY_ACK_MS = 3_000;
+const SKY_REVEAL_RETRIES = 3;
+/** A pause before asking again after a server error (a timeout has already waited). */
+const SKY_ERROR_RETRY_MS = 400;
 /** A Sky Shot question can stay open this long past its deadline: an answer sent in time is still being checked. */
 const SKY_LATE_MS = 6_000;
 const openUntil = (attempt: { kind: string; deadlineAt: number }): number => attempt.deadlineAt + (attempt.kind === 'sky_shot' ? SKY_LATE_MS : 0);
@@ -487,6 +493,8 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
         if (!result.ok) {
           setDenied(result.reason ?? 'invalid');
           setSubscribed(false);
+          // Answering needs no subscription: a lost answer still gets its verdict, or its box back.
+          recover();
           return;
         }
         // The role cursor marks the stream head at join — older events are
@@ -496,7 +504,11 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
         setDenied(null);
         setSubscribed(true);
         if (result.snapshot) hydrate(result.snapshot);
-        if (answeredRef.current != null) forgetLost();
+        if (answeredRef.current != null) {
+          // The snapshot settled it: a lookup still on its way has nothing left to ask.
+          inFlightRef.current = null;
+          forgetLost();
+        }
         recover();
       });
     };
@@ -586,8 +598,8 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
         const cur = screenRef.current;
         return cur.kind === 'reveal' && cur.reveal.attempt_id === attemptId;
       };
-      /** The whistle went without a verdict, and a check may still score: the reveal asks for it. */
-      const waitForReveal = () => {
+      /** No verdict yet, and the answer may still have scored: not a miss until the server says so. */
+      const keepWaiting = () => {
         inFlightRef.current = null;
         setRecovering(attemptId);
       };
@@ -596,7 +608,9 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
         // socket.timeout() rewrites ack callbacks to (err, res); our manual
         // event map doesn't model that transform, hence the local cast.
         // Sky Shot: the reply can wait for the live answer check.
-        const emitter = connectSocket().timeout(sky && !isRevealed() ? SKY_ACK_MS : 4_000) as unknown as {
+        const atReveal = sky && isRevealed();
+        const wait = !sky ? 4_000 : !atReveal ? SKY_ACK_MS : retriesLeft === SKY_REVEAL_RETRIES ? SKY_REVEAL_ACK_MS : SKY_REVEAL_RETRY_ACK_MS;
+        const emitter = connectSocket().timeout(wait) as unknown as {
           emit: (
             event: 'wl:answer',
             data: { tournament_id: string; attempt_id: string; answer: unknown },
@@ -618,7 +632,9 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
             if (requestRef.current !== request && !ack?.accepted) return;
             const cur = screenRef.current;
             const revealed = isRevealed();
-            if (err || !ack) {
+            // A server error says nothing about a typed answer, which may be stored already: the same as no reply.
+            const failed = sky && ack != null && !ack.accepted && ack.reason === 'invalid';
+            if (err || !ack || failed) {
               // Timed out / dropped. The backend accepts duplicates
               // idempotently (returns the stored result), so retrying while
               // the window is open is safe — but only while OUR lock is
@@ -627,11 +643,23 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
               if (inFlightRef.current !== attemptId) return;
               if (sky && lostRef.current == null) lostRef.current = { attemptId, answer, askedAtReveal: false };
               if (sky && !revealed && attempt.deadlineAt <= serverNow()) {
-                waitForReveal();
+                keepWaiting();
                 return;
               }
               if (retriesLeft > 0 && (attempt.deadlineAt > serverNow() || (sky && revealed))) {
-                send(retriesLeft - 1);
+                if (!failed) {
+                  send(retriesLeft - 1);
+                  return;
+                }
+                setTimeout(() => {
+                  if (inFlightRef.current === attemptId && requestRef.current === request) send(retriesLeft - 1);
+                }, SKY_ERROR_RETRY_MS);
+                return;
+              }
+              if (sky && revealed) {
+                // Nobody could say: it stays open (never a miss) until a reconnect or the next question.
+                if (lostRef.current?.attemptId === attemptId) lostRef.current.askedAtReveal = false;
+                keepWaiting();
                 return;
               }
               inFlightRef.current = null;
@@ -641,7 +669,7 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
               return;
             }
             if (sky && lostRef.current?.attemptId === attemptId && !ack.accepted && ack.reason === 'closed' && !revealed) {
-              waitForReveal();
+              keepWaiting();
               return;
             }
             inFlightRef.current = null;
@@ -679,7 +707,7 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
           },
         );
       };
-      send(sky ? 1 : 2);
+      send(!sky ? 2 : isRevealed() ? SKY_REVEAL_RETRIES : 1);
     },
     [tournamentId, serverNow, setRecovering],
   );

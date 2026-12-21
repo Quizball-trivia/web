@@ -15,7 +15,7 @@ class FakeSocket {
   handlers = new Map<string, Set<Handler>>();
   emits: Array<{ event: string; data: unknown }> = [];
   /** Captured wl:answer sends: [payload, cb] with timeout-style callbacks. */
-  answerSends: Array<{ data: Record<string, unknown>; cb: (err: Error | null, ack?: WlAnswerAck) => void }> = [];
+  answerSends: Array<{ data: Record<string, unknown>; timeoutMs: number; cb: (err: Error | null, ack?: WlAnswerAck) => void }> = [];
   subscribeCount = 0;
   subscribeAck: { ok: boolean; seq?: number; reason?: string; snapshot?: WlSubscribeSnapshot | null } = { ok: true, seq: 0 };
   /** When true, subscribe acks are held until releaseSubscribeAck(). */
@@ -47,10 +47,9 @@ class FakeSocket {
     for (const ack of acks) ack(this.subscribeAck);
   }
   timeout(timeoutMs: number) {
-    void timeoutMs;
     return {
       emit: (event: string, data: Record<string, unknown>, cb: (err: Error | null, ack?: WlAnswerAck) => void) => {
-        if (event === 'wl:answer') this.answerSends.push({ data, cb });
+        if (event === 'wl:answer') this.answerSends.push({ data, cb, timeoutMs });
       },
     };
   }
@@ -678,6 +677,72 @@ describe('useWlLive', () => {
       act(() => fakeSocket.answerSends[1]!.cb(new Error('timeout')));
       expect(fakeSocket.answerSends).toHaveLength(2);
       expect(second.result.current.screen.kind).toBe('cancelled');
+    });
+
+    it('a server error at the reveal is asked about again, and is never a miss', () => {
+      vi.useFakeTimers();
+      try {
+        const { result, live } = open();
+        act(() => fakeSocket.fire('wl:reveal', reveal(live, 60)));
+        const nonce = result.current.retryNonce;
+        const error: WlAnswerAck = { accepted: false, reason: 'invalid' };
+        for (let i = 1; i <= 4; i += 1) {
+          expect(fakeSocket.answerSends).toHaveLength(i + 1);
+          act(() => fakeSocket.answerSends[i]!.cb(null, error));
+          expect(result.current.recovering).toBe(live.attempt_id);
+          act(() => { vi.advanceTimersByTime(1_000); });
+        }
+        // Nobody could say: still not a miss, and a reconnect asks again.
+        expect(fakeSocket.answerSends).toHaveLength(5);
+        expect(result.current.retryNonce).toBe(nonce);
+        expect(result.current.recovering).toBe(live.attempt_id);
+        drop();
+        fakeSocket.subscribeAck = { ok: true, seq: 2, snapshot: null };
+        act(() => fakeSocket.fire('connect', undefined));
+        expect(fakeSocket.answerSends).toHaveLength(6);
+        act(() => fakeSocket.answerSends[5]!.cb(null, hit));
+        expect(result.current.recovering).toBeNull();
+        expect(result.current.score).toBe(60);
+        expect(result.current.screen.kind === 'reveal' && result.current.screen.answer?.accepted).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('at the reveal a lost reply is given up on fast enough to ask again before the next question', () => {
+      const { result, live } = open();
+      act(() => fakeSocket.fire('wl:reveal', reveal(live, 60)));
+      expect(fakeSocket.answerSends[0]!.timeoutMs).toBe(9_000);
+      expect(fakeSocket.answerSends[1]!.timeoutMs).toBeLessThanOrEqual(1_500);
+      act(() => fakeSocket.answerSends[1]!.cb(new Error('timeout')));
+      act(() => fakeSocket.answerSends[2]!.cb(null, hit));
+      expect(result.current.screen.kind === 'reveal' && result.current.screen.answer?.accepted).toBe(true);
+    });
+
+    it('a failed resubscribe does not keep the box shut: the lost answer is asked about anyway', () => {
+      const { result } = open();
+      drop();
+      fakeSocket.subscribeAck = { ok: false, reason: 'invalid' };
+      act(() => fakeSocket.fire('connect', undefined));
+      expect(fakeSocket.answerSends).toHaveLength(2);
+      act(() => fakeSocket.answerSends[1]!.cb(null, { accepted: false, reason: 'wrong', lock_ms: 0 }));
+      expect(result.current.recovering).toBeNull();
+      act(() => result.current.submitAnswer('second'));
+      expect(fakeSocket.answerSends[2]!.data.answer).toBe('second');
+    });
+
+    it('a lookup that times out after the snapshot settled the answer is not repeated', () => {
+      const { result, live } = open();
+      drop();
+      fakeSocket.subscribeAck = { ok: true, seq: 2, snapshot: snapshot({ score: 60, your_last_answer: { attempt_id: live.attempt_id, correct: true, points: 60, elapsedMs: 900 } }) };
+      fakeSocket.deferSubscribeAck = true;
+      act(() => fakeSocket.fire('connect', undefined));
+      act(() => fakeSocket.fire('wl:reveal', reveal(live, 60)));
+      expect(fakeSocket.answerSends).toHaveLength(2);
+      act(() => fakeSocket.releaseSubscribeAck());
+      act(() => fakeSocket.answerSends[1]!.cb(new Error('timeout')));
+      expect(fakeSocket.answerSends).toHaveLength(2);
+      expect(result.current.score).toBe(60);
     });
 
     it('the next question ends the wait for a lost verdict', () => {
