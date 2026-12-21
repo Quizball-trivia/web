@@ -6,9 +6,11 @@ import type { GamePageCopy, SeoPageLocale } from "./game-pages";
  * SEASON_3_ENABLED is on (game-pages.ts / public-games.ts / game-page-details.ts add them behind the flag). Rules follow
  * today's game code: zone-match (Quiz Match), football-board (Treble, vs 3 computer players), football-chess (vs computer).
  */
-export type Season3PageSlug = "quiz-match" | "football-treble" | "football-chess";
+export type Season3PageSlug = "quiz-match" | "football-treble";
+type PageCopy = Record<Locale, Omit<GamePageCopy, "cta">>;
+type PageDetails = Record<SeoPageLocale, string[]>;
 
-export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<GamePageCopy, "cta">>> = {
+export const SEASON3_PAGE_COPY: Record<Season3PageSlug, PageCopy> = {
   "quiz-match": {
     en: {
       metaTitle: "Kick Off — Live 1v1 Football Quiz | QuizBall",
@@ -313,7 +315,14 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
       reward: "Τα παιχνίδια με τον υπολογιστή δεν χρειάζονται λογαριασμό και δεν μετράνε στην κατάταξη.",
     },
   },
-  "football-chess": {
+};
+
+/**
+ * Football Chess's texts are left out of the build while its switch is off. The variable is read right here, not through
+ * config.ts: only a literal comparison lets the bundler drop the text from the shared client files (next.config.ts
+ * inlines the variable even when it is unset).
+ */
+export const FOOTBALL_CHESS_PAGE_COPY: PageCopy | null = process.env.NEXT_PUBLIC_S3_FOOTBALL_CHESS === "1" ? {
     en: {
       metaTitle: "Football Chess — Tactics and Football Trivia Game | QuizBall",
       metaDescription: "Play Football Chess against the computer: plan three moves for your 7-a-side team, answer one football question, and the faster right answer moves first.",
@@ -470,11 +479,10 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
       ],
       reward: "Οι αγώνες με τον υπολογιστή δεν χρειάζονται λογαριασμό και δεν μετράνε στην κατάταξη.",
     },
-  },
-};
+  } : null;
 
 /** "Rules and details" body of each Season 3 page (a page is only published with a body in every locale). */
-export const SEASON3_PAGE_DETAILS: Record<Season3PageSlug, Record<SeoPageLocale, string[]>> = {
+export const SEASON3_PAGE_DETAILS: Record<Season3PageSlug, PageDetails> = {
   "quiz-match": {
     en: [
       "Kick Off is Quizball's live 1v1 football quiz. Once you are matched, both players draft from the same list of categories: each of you bans one in secret, then you take turns to pick until you have five each. A category one of you takes is gone for the other, and every ban and pick runs against the clock.",
@@ -611,7 +619,9 @@ export const SEASON3_PAGE_DETAILS: Record<Season3PageSlug, Record<SeoPageLocale,
       "Online τραπέζια με άλλους παίκτες έρχονται σύντομα. Προς το παρόν παίζεις στον browser με τον υπολογιστή, χωρίς λογαριασμό.",
     ],
   },
-  "football-chess": {
+};
+
+export const FOOTBALL_CHESS_PAGE_DETAILS: PageDetails | null = process.env.NEXT_PUBLIC_S3_FOOTBALL_CHESS === "1" ? {
     en: [
       "Football Chess is a tactics game on a 9 × 11 pitch with seven players a side. Choose one of six formations, move your players around your own half, and set how much the computer knows and how well it plays. A match is 20 rounds over 90 minutes.",
       "Each round you have 30 seconds to plan up to three moves while the computer plans in secret. Then you both answer the same football question in 12 seconds. Right means your moves happen, wrong means they don't. If you are both right, both plans play and the faster answer moves first: the faster side makes all three moves, the slower side only two. Both wrong: nothing happens. A move that is no longer possible when its turn comes is skipped.",
@@ -684,5 +694,4 @@ export const SEASON3_PAGE_DETAILS: Record<Season3PageSlug, Record<SeoPageLocale,
       "Όλοι μπορούν να πάνε παντού· η θέση αλλάζει μόνο το πόσο καλά. Οι εξτρέμ είναι οι πιο γρήγοροι, οι αμυντικοί κάνουν τάκλιν από κάθε πλευρά, οι πλέιμεϊκερ πασάρουν πάνω από παίκτες, οι επιθετικοί είναι οι καλύτεροι εκτελεστές και ο τερματοφύλακας αποκρούει κάθε σουτ κατευθείαν πάνω του. Για σουτ, σημάδεψε ένα από τα τρία τετράγωνα της εστίας: η εστία δείχνει πόσο γρήγορη πρέπει να είναι η σωστή σου απάντηση, και αν αργήσεις το σουτ φεύγει άουτ.",
       "Αγώνες κατάταξης 1v1 με άλλους παίκτες έρχονται σύντομα. Προς το παρόν παίζεις στον browser με τον υπολογιστή, χωρίς λογαριασμό.",
     ],
-  },
-};
+  } : null;

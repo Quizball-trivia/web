@@ -2,7 +2,7 @@ import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
 import { DAILY_CHALLENGE_SLUGS, dailyChallengePlayPath } from "@/lib/domain/dailyChallengeSlugs";
 import { PUBLIC_GAMES_FOLDER, DAILY_COLLECTION_SLUG } from "./game-page-paths";
 import { FOOTBALL_CHESS_ENABLED, SEASON_3_ENABLED } from "@/lib/config";
-import { SEASON3_PAGE_COPY } from "./season3-game-pages";
+import { FOOTBALL_CHESS_PAGE_COPY, SEASON3_PAGE_COPY } from "./season3-game-pages";
 
 export { PUBLIC_GAMES_FOLDER, DAILY_COLLECTION_SLUG } from "./game-page-paths";
 
@@ -3610,7 +3610,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
 export const SEASON3_GAME_PAGES: GamePageEntry[] = [
   mode("quiz-match", "/ranked2", "match", SEASON3_PAGE_COPY["quiz-match"]),
   mode("football-treble", "/football-treble", "football-treble", SEASON3_PAGE_COPY["football-treble"]),
-  ...(FOOTBALL_CHESS_ENABLED ? [mode("football-chess", "/football-chess", "football-chess", SEASON3_PAGE_COPY["football-chess"])] : []),
+  ...(FOOTBALL_CHESS_ENABLED && FOOTBALL_CHESS_PAGE_COPY ? [mode("football-chess", "/football-chess", "football-chess", FOOTBALL_CHESS_PAGE_COPY)] : []),
 ];
 
 export const GAME_PAGES: GamePageEntry[] = SEASON_3_ENABLED ? [...LIVE_GAME_PAGES, ...SEASON3_GAME_PAGES] : LIVE_GAME_PAGES;
