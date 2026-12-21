@@ -21,6 +21,8 @@ import { GoldMark } from "@/features/flair/PlayerTitle";
 import { WL_FRAME_PARTS } from "@/lib/avatars/frames";
 import { howLine } from "@/features/profile/season3/collection/entry";
 import { cn } from "@/lib/utils";
+import { useNewKeys } from "@/features/unlock/newUnlocks";
+import { NewTag } from "@/features/unlock/NewDot";
 import type { AvatarCustomization } from "@/types/game";
 import type { LayoutData } from "./data";
 import { allHref, type Group, type TabLayout } from "./preview";
@@ -68,15 +70,30 @@ export function Art({ c, lock = "dim", lockStyle, className, still = true }: { c
 }
 
 /** A tappable item: tap opens the item sheet; a mouse hover plays it. */
+/** Just earned and not looked at before this visit (the member's own Collection only): tagged "New", shown first. */
+export function useIsNew(): (c: Collectible) => boolean {
+  const { data } = useLab();
+  const keys = useNewKeys();
+  return (c) => data.isSelf && c.owned && keys.has(c.key);
+}
+
+export function newFirst(list: Collectible[], isNew: (c: Collectible) => boolean): Collectible[] {
+  return [...list.filter(isNew), ...list.filter((c) => !isNew(c))];
+}
+
 export function Tap({ c, children, className, style, label }: { c: Collectible; children: ReactNode; className?: string; style?: CSSProperties; label?: string }) {
   const { open, setActive } = useLab();
+  const { t } = useLocale();
+  const isNew = useIsNew()(c);
+  const name = label ?? c.name;
   return (
-    <button type="button" onClick={() => open(c)} aria-label={label ?? c.name} data-collectible={c.key} data-owned={c.owned || undefined}
+    <button type="button" onClick={() => open(c)} aria-label={isNew ? `${name}, ${t("profileCollection.collection.isNew")}` : name} data-collectible={c.key} data-owned={c.owned || undefined}
       onPointerEnter={(e) => { if (e.pointerType === "mouse") setActive(c.key); }}
       onPointerLeave={(e) => { if (e.pointerType === "mouse") setActive(null); }}
       onFocus={() => setActive(c.key)} onBlur={() => setActive(null)}
       className={cn("group relative block text-left outline-none focus-visible:ring-2 focus-visible:ring-white/70", className)} style={style}>
       {children}
+      {isNew && <NewTag className="absolute left-0.5 top-0.5 z-[2]" aria-hidden />}
     </button>
   );
 }

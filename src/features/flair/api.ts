@@ -42,7 +42,6 @@ export const accountMismatch = (error: unknown): boolean => {
   return isAccountMismatch(error.status, data?.code ?? data?.error?.code ?? null);
 };
 const cabinetKey = (userId: string | undefined) => ["badges", "me", userId ?? "anon"] as const;
-const newKey = (userId: string | undefined) => ["badges", "new", userId ?? "anon"] as const;
 
 const signedInId = () => {
   const s = useAuthStore.getState();
@@ -147,27 +146,6 @@ export function useSetIdentityLoadout() {
     [mutation],
   );
   return { set, busy };
-}
-
-/** Unseen badges granted in the last minutes (the unlock strip); `markSeen` once shown. */
-export function useNewBadges(enabled: boolean) {
-  const { userId, on } = useMember();
-  const queryClient = useQueryClient();
-  const query = useQuery({
-    queryKey: newKey(userId),
-    enabled: on && enabled,
-    staleTime: 0,
-    queryFn: () => apiFetch("get", "/api/v1/badges/me/new"),
-  });
-  const markSeen = useCallback(
-    async (refs: string[]) => {
-      if (refs.length === 0) return;
-      await apiFetch("post", "/api/v1/badges/me/seen", { body: { refs } }).catch(() => undefined);
-      void queryClient.invalidateQueries({ queryKey: cabinetKey(userId) });
-    },
-    [queryClient, userId],
-  );
-  return { badges: query.data?.badges ?? [], refetch: query.refetch, markSeen };
 }
 
 export function useMarkBadgesSeen() {

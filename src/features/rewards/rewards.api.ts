@@ -140,19 +140,6 @@ export async function fetchRewards(finish: FinishKey | undefined, owner: string)
   return state.enabled ? state : null;
 }
 
-export interface GuestTray { matchday: boolean; debut: boolean; coins: number; cap: number; claimed: boolean }
-
-/** A guest session's tray (what signing up keeps); null when off, unknown or unreachable. */
-export async function fetchGuestTray(guestToken: string): Promise<GuestTray | null> {
-  const response = await fetch(`${API_BASE_URL}/api/v1/rewards/guest-tray`, {
-    headers: { Accept: "application/json", "x-guest-token": guestToken },
-    signal: timeoutSignal(10_000),
-  }).catch(() => null);
-  if (!response?.ok) return null;
-  const tray = (await response.json().catch(() => null)) as GuestTray | { enabled: false } | null;
-  return tray && "matchday" in tray ? tray : null;
-}
-
 export class StreakPurchaseError extends Error {
   /** `status`: the HTTP status, 0 when no response came back. */
   constructor(public readonly code: string, public readonly status = 0) { super(code); }

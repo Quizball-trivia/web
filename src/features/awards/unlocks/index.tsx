@@ -104,7 +104,7 @@ function useGroups(): Group[] {
       { id: 'pack', item: 'Shmanini sticker pack', animation: 'Pack opening: the packet tears, stickers turn over (store, road, rank tier)', status: 'exists', play: { kind: 'pack' } },
       { id: 'rank', item: 'Rank up (new tier)', animation: 'Results screen: the old tier frame dims, the new one springs in, “New rank unlocked”', status: 'exists', play: { kind: 'rank' } },
       { id: 'road', item: 'Season Road level up', animation: 'Season Road page: the level header turns over with the bar (plays there only)', status: 'exists', play: null },
-      { id: 'badge-strip', item: 'Badge earned or graded up after a match', animation: 'Reward sheet: the new-badge strip (and the shared card through the unlock feed)', status: 'exists', play: null },
+      { id: 'badge-strip', item: 'Badge earned or graded up after a match', animation: 'No moment (owner 12-21): the Profile dot and a "New" tag in the Collection', status: 'exists', play: null },
     ];
     return [
       { id: 'shared', name: 'Collectibles · shared unlock card', line: 'Everything in the Collection, through the one shared moment (lab: /dev/unlock)', rows: shared },
