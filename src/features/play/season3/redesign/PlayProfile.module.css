@@ -211,7 +211,8 @@
 }
 .levelTrack span {
   position: absolute;
-  inset: 0 auto 0 0;
+  inset-block: 0;
+  inset-inline-start: 0;
   min-width: 6px;
   border-radius: inherit;
   background: #ffe500;
@@ -233,7 +234,8 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 5px 8px 5px 5px;
+  padding-block: 5px;
+  padding-inline: 5px 8px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 12px;
   background: var(--tile);
@@ -363,6 +365,15 @@
 }
 
 @container (max-width: 400px) {
+  .rank {
+    gap: 6px;
+    padding-inline-end: 6px;
+  }
+  /* Long ranks such as German "#14.444" still fit beside the icon. */
+  .rankText b {
+    font-size: 11.5px;
+    letter-spacing: -0.02em;
+  }
   .name {
     gap: 6px;
     font-size: 18px;

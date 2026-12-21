@@ -5,7 +5,9 @@ import { CARD_ANIMATION_FREE_DEFAULT } from "@/features/card-animations/catalog"
 
 const session = vi.hoisted(() => ({ user: null as { id: string; country?: string } | null }));
 const auth = vi.hoisted(() => ({ open: vi.fn() }));
-const streak = vi.hoisted(() => ({ days: 0, enabled: [] as boolean[] }));
+const streak = vi.hoisted(() => ({ days: 0, known: true, enabled: [] as boolean[] }));
+const rankMock = vi.hoisted(() => ({ layer: false }));
+const redirect = vi.hoisted(() => ({ remembered: [] as string[] }));
 const figure = vi.hoisted(() => ({ animations: [] as (string | null)[], customizations: [] as unknown[], reduce: false }));
 const locker = vi.hoisted(() => ({ value: null as { enabled: boolean; on: boolean; equipped: string } | null }));
 const player = vi.hoisted(() => ({ avatarCustomization: null as Record<string, string> | null }));
@@ -24,7 +26,7 @@ vi.mock("@/features/season-road/useRoad", () => ({ useRoad: () => ({ road: { lev
 vi.mock("@/features/streaks/usePlayerStreak", () => ({
   usePlayerStreak: (enabled: boolean) => {
     streak.enabled.push(enabled);
-    return { days: enabled ? streak.days : 0 };
+    return { days: enabled ? streak.days : 0, known: enabled && streak.known };
   },
 }));
 vi.mock("@/features/leaderboard/rankLayerBoards", () => ({ useRankGames: () => [] }));
@@ -42,14 +44,19 @@ vi.mock("@/features/card-animations/CardFigure", () => ({
   },
 }));
 vi.mock("../redesign/useModeRank", () => ({
-  useModeRank: (slug: string) => (slug === "auction" ? { rank: 5, points: 505 } : { rank: null, points: null }),
+  useModeRank: (slug: string) => (slug === "auction" ? { rank: 5, points: 505, layer: rankMock.layer }
+    : slug === "mini-football-grid" ? { rank: 8888, points: 40, layer: rankMock.layer } : { rank: null, points: null, layer: rankMock.layer }),
 }));
+vi.mock("@/lib/auth/postAuthRedirect", () => ({ rememberPostAuthRedirect: (path: string) => redirect.remembered.push(path) }));
 
 beforeEach(() => {
   localStorage.clear();
   auth.open.mockReset();
   streak.days = 0;
+  streak.known = true;
   streak.enabled = [];
+  rankMock.layer = false;
+  redirect.remembered = [];
   figure.animations = [];
   figure.customizations = [];
   figure.reduce = false;
@@ -71,6 +78,7 @@ it("shows a member their player, the one streak, level, ranks, Customise and Sto
   expect(container.querySelector('[data-profile-rank="auction"]')).toHaveTextContent("505 leaderboard.colAP");
   expect(container.querySelector('[data-profile-rank="auction"]')).toHaveTextContent("auction2.title");
   expect(container.querySelector('[data-profile-rank="mini-football-grid"]')).toHaveTextContent("leaderboard.tabTicTacToe");
+  expect(container.querySelector('[data-profile-rank="mini-football-grid"]')).toHaveTextContent("40 leaderboard.colTP");
   expect(container.querySelector('a[href="/store/road"]')).toBeInTheDocument();
   expect(container.querySelector("[data-stadium]")).toHaveAttribute("data-stadium", "tbilisi");
   expect(screen.getByText("tier:Champion · ground:tbilisi")).toBeInTheDocument();
@@ -84,6 +92,20 @@ it("asks a member with no streak yet to start one", () => {
   session.user = { id: "member" };
   const { container } = render(<PlayProfile />);
   expect(container.querySelector("[data-profile-streak]")).toHaveTextContent("playSeason3.startStreak");
+});
+
+it("shows no streak while it is unknown, rather than asking to start one", () => {
+  session.user = { id: "member" };
+  streak.known = false;
+  const { container } = render(<PlayProfile />);
+  expect(container.querySelector("[data-profile-streak]")).toBeNull();
+});
+
+it("shows Tic Tac Toe in RP once its rank layer table is in use", () => {
+  session.user = { id: "member" };
+  rankMock.layer = true;
+  const { container } = render(<PlayProfile />);
+  expect(container.querySelector('[data-profile-rank="mini-football-grid"]')).toHaveTextContent("40 leaderboard.colRP");
 });
 
 it("shows guests the default player and account buttons instead of ranks and the streak", () => {
@@ -102,6 +124,7 @@ it("shows guests the default player and account buttons instead of ranks and the
   expect(figure.customizations.at(-1)).toEqual({ base: "skin_male_white" });
   fireEvent.click(screen.getByRole("button", { name: "welcome.signInTab" }));
   expect(auth.open).toHaveBeenLastCalledWith("signin");
+  expect(redirect.remembered).toEqual(["/play"]);
   fireEvent.click(screen.getByText("welcome.loginDescription"));
   expect(auth.open).toHaveBeenLastCalledWith("signup");
   const createButtons = screen.getAllByRole("button", { name: "welcome.createAccount" });
