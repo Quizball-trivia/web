@@ -66,12 +66,12 @@ function Manager({ seat, index, mine, ranked, endsAt, fallback }: {
       const settle = Math.min(1, Math.max(0, (age - 1.2) / .4));
       const idle = idlePose(age, index);
       const pose = mixPose(mixPose(entry.move?.pose ?? idle, juggle.pose, plant), idle, settle);
-      const trick = paddleTrick(age, index);
       const target = { L: POSES[index], R: { ...ARMS_BID.R, upper: [145, 155, 124, 150][index], hand: [170, 185, 162, 175][index] } };
+      const trick = paddleTrick(age, index, target.R);
       const raise = Math.min(1, Math.max(0, (age - .7) / .82));
       const arms = mixArms(juggle.arms, target, raise * raise * (3 - 2 * raise));
+      arms.R = trick.right;
       if (index === 1 && age > .7 && age < 1.5) {
-        arms.R.upper += 55 * Math.sin((age - .7) * Math.PI / .8) ** 2;
         arms.L.hand += 22 * Math.sin((age - .7) * Math.PI * 5);
       }
       const hop = Math.sin(Math.PI * Math.min(1, age / .4));
@@ -87,7 +87,8 @@ function Manager({ seat, index, mine, ranked, endsAt, fallback }: {
       const { wrist } = armJoints('R', arms.R);
       const angle = arms.R.hand * Math.PI / 180;
       const grip = ARM.hand * .45;
-      paddle.current?.setAttribute('transform', `translate(${wrist[0] + Math.sin(angle) * grip} ${wrist[1] + Math.cos(angle) * grip - trick.lift}) rotate(${trick.spin - arms.R.hand}) scale(${trick.scale})`);
+      paddle.current?.setAttribute('opacity', String(trick.opacity));
+      paddle.current?.setAttribute('transform', `translate(${wrist[0] + Math.sin(angle) * grip} ${wrist[1] + Math.cos(angle) * grip - trick.lift}) rotate(${-arms.R.hand}) rotate(${trick.spin} 0 ${trick.pivot}) scale(${trick.width} 1)`);
       numeral.current?.setAttribute('transform', `rotate(${arms.R.hand})${flipped ? ' scale(-1 1)' : ''}`);
       if (figure.current) {
         figure.current.style.opacity = String(Math.min(1, age * 7));

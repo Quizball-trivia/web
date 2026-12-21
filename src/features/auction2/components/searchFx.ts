@@ -329,17 +329,52 @@ export function entranceJuggle(t: number, index: number): JuggleFrame {
   return { pose, arms, ball: { x: point[0], y: point[1], opacity: 1 } };
 }
 
-// Draw from behind the hip, then twirl, fake a bid, toss and catch, or reverse spin.
-export function paddleTrick(t: number, index: number) {
-  const progress = smooth((t - .72) / .77);
-  const flick = bell(t, .79, 1.45);
-  const scale = smooth((t - .52) / .24);
-  switch (index) {
-    case 0: return { scale, spin: 360 * progress, lift: 0 };
-    case 1: return { scale, spin: -40 * flick, lift: 0 };
-    case 2: return { scale, spin: -360 * progress, lift: 145 * 4 * progress * (1 - progress) };
-    default: return { scale, spin: 100 * flick - 360 * smooth((t - 1) / .54), lift: 0 };
+// Shoulder, elbow and grip angles in the avatar's local coordinates.
+// The paddle sits behind the torso so a tucked grip conceals the draw.
+type DrawKey = [time: number, upper: number, fore: number, hand: number];
+const draws: DrawKey[][] = [
+  // Hip draw into a wrist roll.
+  [[.32, 18, -52, -103], [.63, 32, -85, -146], [.92, 41, 172, 179], [1.28, 61, 174, 175]],
+  // Reach behind the shoulder, flash the edge, then snap up twice.
+  [[.26, 45, -124, -140], [.59, 72, -143, -153], [.85, 99, 171, 179], [1.05, 149, 177, 180], [1.24, 77, 171, 175]],
+  // Scoop low, release with an open hand, catch at chest height.
+  [[.39, 9, -53, -98], [.65, 23, -76, -128], [.84, 43, 162, 176], [1.36, 43, 162, 176], [1.43, 33, 158, 172]],
+  // Sweep across the back, cock the wrist and punch the bid upward.
+  [[.24, 7, -84, -108], [.53, 36, -92, -122], [.83, 56, -155, -170], [1.11, 78, 169, 157], [1.31, 34, 174, 187]],
+];
+
+export function paddleTrick(t: number, index: number, finish: ArmPose['R']) {
+  const keys = draws[index];
+  const start = keys[0][0];
+  let from = ARMS_DOWN_COMPACT.R;
+  let previous = 0;
+  let to = finish;
+  let end = 1.6;
+  for (const [at, upper, fore, hand] of keys) {
+    const key = { upper, fore, hand, shape: 'fist' as const };
+    if (t < at) {
+      to = key;
+      end = at;
+      break;
+    }
+    from = key;
+    previous = at;
   }
+  const progress = smooth((t - previous) / (end - previous));
+  const right = mixArms({ ...ARMS_DOWN_COMPACT, R: from }, { ...ARMS_DOWN_COMPACT, R: to }, progress).R;
+  const toss = index === 2 ? clamp01((t - .84) / .52) : 0;
+  if (toss > .06 && toss < .94) right.shape = 'open';
+  const lift = 170 * 4 * toss * (1 - toss);
+  const spin = [
+    360 * smooth((t - .68) / .65),
+    -25 * bell(t, .82, 1.17),
+    -360 * toss,
+    70 * bell(t, .59, 1.01) - 360 * smooth((t - .94) / .53),
+  ][index];
+  // Roll the paddle around its handle. Keep the handle full length when edge-on.
+  const roll = index === 1 ? smooth((t - .57) / .68) : index === 3 ? smooth((t - .45) / .46) : 0;
+  const width = .08 + .92 * Math.abs(Math.cos(Math.PI * 2 * roll));
+  return { right, spin, lift, width, pivot: index === 2 ? 148 : 0, opacity: smooth((t - start) / .12) };
 }
 
 /** Which seat juggles `seconds` into the search (one at a time, every thirteen seconds), and how far in. */
