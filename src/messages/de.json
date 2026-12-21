@@ -1931,6 +1931,7 @@
     "playerWouldNotGiveUp": "{name} würde",
     "notGiveUp": "nicht aufgeben",
     "description": "Verlasse das Spiel kurz und kehre vor Ablauf des Timers zurück, oder gib jetzt auf.",
+    "onlineDescription": "Wenn du das Match vorübergehend verlässt, läuft es ohne dich weiter: Komm innerhalb von 30 Sekunden zurück, sonst verlierst du vielleicht. Gibst du auf, verlierst du sofort.",
     "keepPlaying": "Weiterspielen",
     "leaveTemporary": "Vorübergehend verlassen",
     "forfeitMatch": "Match aufgeben",

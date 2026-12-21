@@ -1931,6 +1931,7 @@
     "playerWouldNotGiveUp": "{name} tidak akan",
     "notGiveUp": "menyerah",
     "description": "Keluar sementara lalu bergabung kembali sebelum waktu habis, atau nyatakan kalah sekarang.",
+    "onlineDescription": "Jika kamu keluar sementara, pertandingan tetap berjalan tanpamu: kembali dalam 30 detik atau kamu bisa kalah. Jika menyatakan kalah, kamu langsung kalah.",
     "keepPlaying": "Lanjut Bermain",
     "leaveTemporary": "Keluar Sementara",
     "forfeitMatch": "Nyatakan Kalah",

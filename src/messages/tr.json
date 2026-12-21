@@ -1931,6 +1931,7 @@
     "playerWouldNotGiveUp": "{name} asla",
     "notGiveUp": "pes etmezdi",
     "description": "Süresi dolmadan tekrar katılmak için geçici olarak ayrıl veya şimdi pes et.",
+    "onlineDescription": "Geçici olarak ayrılırsan maç sensiz devam eder: 30 saniye içinde geri dön, yoksa kaybedebilirsin. Vazgeçersen hemen kaybedersin.",
     "keepPlaying": "Oynamaya Devam Et",
     "leaveTemporary": "Geçici Ayrıl",
     "forfeitMatch": "Maçtan Vazgeç",

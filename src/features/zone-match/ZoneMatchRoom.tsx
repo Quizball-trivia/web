@@ -29,7 +29,7 @@ import { CoinToss } from './ZoneMatchCoinToss';
 import { DeckReveal } from './ZoneMatchCards';
 import { CategoriesReveal } from './ZoneMatchCategories';
 import { ZoneMatchDraft } from './ZoneMatchDraft';
-import { ZoneMatchLeaveDialog } from './ZoneMatchLeaveDialog';
+import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
 import { isZoneQueuedMatch } from './queuedMatch';
 import { FullTime, ScreenFrame, showdownFullBody } from './ZoneMatchPrototype';
 import { ZoneMatchShootout } from './ZoneMatchShootout';
@@ -523,8 +523,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
           {notices}
         </div>
       )}
-      {/* The dialog stays clickable while it fades out: a yes given after the question closed must not leave. */}
-      <ZoneMatchLeaveDialog open={leaving} onOpenChange={(open) => setLeaveAsked(open ? state.stage : null)} onLeave={() => { if (leaving) room.leave(); }} />
+      <LeaveMatchModal open={leaving} onStay={() => setLeaveAsked(null)} onForfeit={room.leave} />
     </div>
     </ZoneMatchSeedContext.Provider>
     </ZoneLoadoutsContext.Provider>

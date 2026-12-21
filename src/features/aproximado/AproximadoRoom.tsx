@@ -1,5 +1,6 @@
 "use client";
 
+import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { createPortal } from "react-dom";
 import "./compact-guess.css";
@@ -7,7 +8,6 @@ import { footballText } from '@/components/game/FootballText';
 import { useEffect, useRef, useState } from "react";
 import { MotionConfig, motion } from "motion/react";
 import { Check, Clock3, Crosshair, LogOut, Moon, WifiOff, X } from "lucide-react";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useStageSet } from "@/features/stage/set/stageSet";
 import { OffSet } from "@/features/stage/set/OffSet";
 import { cn } from "@/lib/utils";
@@ -258,7 +258,6 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
 }) {
   const copy = aproximadoCopy(locale);
   const [confirmLeave, setConfirmLeave] = useState(leaveConfirmOpen);
-  const leaveButton = useRef<HTMLButtonElement>(null);
   const fmt = (v: number) => formatValue(v, view.question.unit, view.question.precision, locale);
   const me = view.seats.find((s) => s.seat === view.mySeat);
   // Same eligibility as the early close: seats that are in (connected), not idle, not yet answered.
@@ -274,7 +273,7 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
     <div data-closest-guess={view.phase === "guess" ? "" : undefined} className={cn("flex flex-1 flex-col gap-3", party && "pb-[calc(var(--party-dock-height,6.5rem)+env(safe-area-inset-bottom,0px))] lg:pb-0")}>
       <header className="flex items-center gap-2">
         {onLeave && (
-          <button ref={leaveButton} type="button" onClick={() => setConfirmLeave(true)} aria-label={copy.leave} aria-haspopup="dialog" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"><X className="size-4" /></button>
+          <button type="button" onClick={() => setConfirmLeave(true)} aria-label={copy.leave} aria-haspopup="dialog" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"><X className="size-4" /></button>
         )}
         {/* Under 380 px the round and the clock need the row: the game's name only shows where it fits whole. */}
         <Brand copy={copy} className="hidden min-w-0 flex-1 text-[15px] leading-tight min-[380px]:block min-[400px]:text-base" />
@@ -310,24 +309,7 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
       {error && (
         <p role="alert" className="fixed inset-x-4 bottom-6 z-40 mx-auto max-w-sm rounded-xl bg-brand-red-soft/90 px-3 py-2 text-center text-sm font-semibold text-white">{copy.errors[error] ?? copy.errors.default}</p>
       )}
-      {onLeave && (
-        <DialogPrimitive.Root open={confirmLeave} onOpenChange={setConfirmLeave}>
-          <DialogPrimitive.Portal>
-            <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60" />
-            <DialogPrimitive.Content className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-sm rounded-3xl bg-brand-blue p-5 text-center text-white sm:inset-y-0 sm:my-auto sm:h-fit"
-              onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).querySelector<HTMLButtonElement>("[data-keep]")?.focus(); }}
-              // Back to the X that opened it (it lives outside the dialog root, so Radix cannot find it on its own).
-              onCloseAutoFocus={(e) => { e.preventDefault(); leaveButton.current?.focus(); }}>
-              <DialogPrimitive.Title className="text-base font-bold">{copy.leaveConfirm}</DialogPrimitive.Title>
-              <DialogPrimitive.Description className="sr-only">{copy.leave}</DialogPrimitive.Description>
-              <button type="button" onClick={() => { setConfirmLeave(false); onLeave(); }} className="mt-4 h-12 w-full rounded-full bg-brand-red-soft text-sm font-black uppercase text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" style={poppins}>{copy.leaveYes}</button>
-              <DialogPrimitive.Close asChild>
-                <button type="button" data-keep className="mt-2 h-11 w-full rounded-full bg-white/15 text-sm font-bold uppercase text-white hover:bg-black/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" style={poppins}>{copy.leaveNo}</button>
-              </DialogPrimitive.Close>
-            </DialogPrimitive.Content>
-          </DialogPrimitive.Portal>
-        </DialogPrimitive.Root>
-      )}
+      {onLeave && <LeaveMatchModal open={confirmLeave} onStay={() => setConfirmLeave(false)} onForfeit={onLeave} />}
     </div>
   );
   if (!party) return board;

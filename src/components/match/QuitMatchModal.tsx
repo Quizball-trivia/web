@@ -24,7 +24,7 @@
 //     Main Menu CTAs on the results screen; this modal is closer in
 //     spirit to a system dialog so the flat fill reads better.
 
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -83,9 +83,19 @@ export function QuitMatchModal({
     return getRandomFamousPlayer(resolved?.id ?? playerClubId);
   }, [playerClubId, open]);
 
+  // Opened by a plain button, not a Radix trigger: focus goes back to it by hand.
+  const openedFrom = useRef<HTMLElement | null>(null);
+  const keepPlaying = useRef<HTMLButtonElement>(null);
+
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          openedFrom.current = document.activeElement as HTMLElement | null;
+          keepPlaying.current?.focus({ preventScroll: true });
+        }}
+        onCloseAutoFocus={(event) => { event.preventDefault(); openedFrom.current?.focus(); }}
         className={cn(
           "w-[min(92vw,560px)] max-w-[560px] max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-8 sm:p-10 text-center",
           "rounded-[20px] border-[3px]",
@@ -125,6 +135,7 @@ export function QuitMatchModal({
               (no chunky bottom-edge shadow / no press translate, matching
               the Figma comp). */}
           <button
+            ref={keepPlaying}
             type="button"
             onClick={() => onOpenChange(false)}
             className={cn(

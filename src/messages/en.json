@@ -1931,6 +1931,7 @@
     "playerWouldNotGiveUp": "{name} would",
     "notGiveUp": "not give up",
     "description": "Leave temporarily and rejoin before the timer ends, or forfeit now.",
+    "onlineDescription": "Leave temporarily and the match goes on without you: press Rejoin within 30 seconds or you may lose. If you forfeit, you lose now.",
     "keepPlaying": "Keep Playing",
     "leaveTemporary": "Leave Temporary",
     "forfeitMatch": "Forfeit Match",

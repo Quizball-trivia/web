@@ -1,8 +1,9 @@
 "use client";
 
+import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { useEffect, useState } from "react";
 import type { RoomConnection, RoomGameScreens } from "@/features/wordgames/RoomGameShell";
-import { GreenButton, QuietButton, Sheet, poppins, useResendRetained } from "@/features/wordgames/ui";
+import { useResendRetained } from "@/features/wordgames/ui";
 import { useSecondsLeft } from "@/features/duel/useDuel";
 import { wordSharedCopy } from "@/features/wordgames/copy";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
@@ -39,13 +40,7 @@ function Board({ view, snapshot, room, locale, error }: { view: CodenamesServerV
         ? <CodenamesTeams view={shown} locale={locale} error={error} onSend={send} onExit={() => setLeaving(true)} />
         : <CodenamesGame view={shown} locale={locale} busy={busy} sending={sending} error={error} onSend={send} onExit={() => setLeaving(true)} secondsLeft={secondsLeft} />}
       {!room.connected && <p role="status" className="mt-3 text-center text-xs font-semibold text-white/60">{c.offline}</p>}
-      {leaving && (
-        <Sheet label={c.leave} asks>
-          <p className="text-lg font-black" style={poppins}>{c.leaveConfirm}</p>
-          <GreenButton className="mt-5" onClick={() => setLeaving(false)}>{c.leaveNo}</GreenButton>
-          <QuietButton className="mt-3" onClick={() => { setLeaving(false); room.leave(); }}>{c.leaveYes}</QuietButton>
-        </Sheet>
-      )}
+      <LeaveMatchModal open={leaving} onStay={() => setLeaving(false)} onForfeit={() => room.leave()} />
     </>
   );
 }

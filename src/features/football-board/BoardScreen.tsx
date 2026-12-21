@@ -1,5 +1,6 @@
 "use client";
 
+import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { CircleHelp, LogOut } from "lucide-react";
@@ -124,7 +125,8 @@ export function BoardScreen(props: BoardScreenProps) {
         </div>
       </div>
       <AnimatePresence>{rules && <RulesSheet copy={copy} targets={state.config.targets} party={party} extras={extras} onClose={() => setRules(false)} />}</AnimatePresence>
-      {leaving && props.onLeave && (
+      {props.online && props.onLeave && <LeaveMatchModal open={leaving} onStay={() => setLeaving(false)} onForfeit={props.onLeave} />}
+      {leaving && !props.online && props.onLeave && (
         <div role="dialog" aria-modal aria-label={copy.leave.title} onKeyDown={(e) => { if (e.key === "Escape") setLeaving(false); }} className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center">
           <div className="w-full max-w-sm rounded-2xl bg-surface-page-alt p-5 text-center">
             <p className="text-lg font-black" style={poppins}>{copy.leave.title}</p>

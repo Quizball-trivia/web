@@ -1,5 +1,6 @@
 "use client";
 
+import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { useEffect, useMemo, useState } from "react";
 import { Check, Loader2, WifiOff } from "lucide-react";
@@ -8,7 +9,7 @@ import { DuelAvatar } from "@/features/duel/DuelAvatar";
 import { wordSharedCopy } from "@/features/wordgames/copy";
 import { PartyPage, PartyResults, scoreSourceAttr, toPartyStandings, useScoreFlights, type WordSeat } from "@/features/wordgames/party";
 import { wordSeats, type RoomConnection, type RoomGameScreens } from "@/features/wordgames/RoomGameShell";
-import { CountIn, Frame, GreenButton, QuietButton, SeatCard, Sheet, TimeBar, TopBar, poppins, useResendRetained } from "@/features/wordgames/ui";
+import { CountIn, Frame, GreenButton, QuietButton, SeatCard, TimeBar, TopBar, poppins, useResendRetained } from "@/features/wordgames/ui";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
 import { datoFalsoCopy } from "./datoFalso.copy";
@@ -144,13 +145,7 @@ export function DatoFalsoBoard({ view, snapshot, room, locale, error }: { view: 
     </>
   );
 
-  const leaveSheet = leaving && (
-    <Sheet label={c.leave} asks>
-      <p className="text-lg font-black" style={poppins}>{c.leaveConfirm}</p>
-      <GreenButton className="mt-5" onClick={() => setLeaving(false)}>{c.leaveNo}</GreenButton>
-      <QuietButton className="mt-3" onClick={() => { setLeaving(false); room.leave(); }}>{c.leaveYes}</QuietButton>
-    </Sheet>
-  );
+  const leaveSheet = <LeaveMatchModal open={leaving} onStay={() => setLeaving(false)} onForfeit={() => room.leave()} />;
 
   if (!duel) {
     const standings = toPartyStandings({

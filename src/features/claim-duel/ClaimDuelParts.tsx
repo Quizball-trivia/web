@@ -13,7 +13,7 @@ import { MatchReview } from "@/features/online-kit/MatchReview";
 import { useRankResult } from "@/features/online-kit/useRankResult";
 import { wordSharedCopy } from "@/features/wordgames/copy";
 import { wordSeats } from "@/features/wordgames/RoomGameShell";
-import { Frame, GreenButton, QuietButton, SeatCard, Sheet, poppins } from "@/features/wordgames/ui";
+import { Frame, GreenButton, QuietButton, SeatCard } from "@/features/wordgames/ui";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import type { ClaimStanding } from "./countdownDuel.view";
 
@@ -44,18 +44,6 @@ export function DuelSeats({ snapshot, seats: rows, me, locale, outLabel }: { sna
             : outLabel && s.seat !== me && rows.find((r) => r.seat === s.seat)?.out ? <span role="img" aria-label={outLabel} className="grid size-6 shrink-0 place-items-center rounded-full bg-white/15"><Check className="size-3.5" aria-hidden /></span> : undefined} />
       ))}
     </div>
-  );
-}
-
-export function LeaveSheet({ open, onStay, onLeave, locale }: { open: boolean; onStay: () => void; onLeave: () => void; locale: string }) {
-  const c = wordSharedCopy(locale);
-  if (!open) return null;
-  return (
-    <Sheet label={c.leave} asks>
-      <p className="text-lg font-black" style={poppins}>{c.leaveConfirm}</p>
-      <GreenButton className="mt-5" onClick={onStay}>{c.leaveNo}</GreenButton>
-      <QuietButton className="mt-3" onClick={onLeave}>{c.leaveYes}</QuietButton>
-    </Sheet>
   );
 }
 

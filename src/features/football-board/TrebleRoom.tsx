@@ -70,7 +70,7 @@ function TrebleBoard({ view, snapshot, room, locale }: { view: BoardView; snapsh
   const onAction = (action: Action) => room.send({ ...action, window: view.window } as TrebleCommand);
   return (
     <BoardScreen bare state={shown.state} idx={shown.idx} mySeat={mySeat} locale={locale} now={now} avatars={avatars}
-      onAction={onAction} refusals={refusals} onLeave={() => room.leave()} />
+      onAction={onAction} refusals={refusals} online onLeave={() => room.leave()} />
   );
 }
 

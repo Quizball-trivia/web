@@ -15,7 +15,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, Check, LoaderCircle, UserRoundSearch } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
-import { QuitMatchModal } from '@/components/match/QuitMatchModal';
+import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
 import { noteFriendGridMatch } from './gridRejoin';
 import { useLocale } from '@/contexts/LocaleContext';
 import { footballGridAssetUrl } from '@/lib/football-grid/assets';
@@ -3078,7 +3078,7 @@ export function FootballGridFlowScreen() {
     <>
       <AuctionLeaveControl ariaLabel={copy.quit} onClick={() => setShowQuit(true)} />
       <AuctionAudioControl />
-      <QuitMatchModal open={showQuit} onOpenChange={setShowQuit} onConfirm={() => { setShowQuit(false); grid.actions.forfeit(); }} description={copy.quit} />
+      <LeaveMatchModal open={showQuit} onStay={() => setShowQuit(false)} onForfeit={() => grid.actions.forfeit()} />
     </>
   );
   if (SEASON_3_ENABLED) {
