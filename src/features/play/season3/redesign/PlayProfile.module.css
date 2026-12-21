@@ -157,6 +157,102 @@
   object-fit: contain;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
 }
+.headEnd {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.menuBtn,
+.nameEditBtn,
+.nameSave,
+.nameCancel {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.menuBtn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  background: var(--tile);
+}
+.menuBtn:hover,
+.menuBtn[data-state="open"] {
+  background: var(--tile-hover);
+}
+.nameEditBtn {
+  width: 26px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.85);
+}
+.nameEditBtn:hover {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+.nameLocked {
+  cursor: default;
+  color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.07);
+}
+.nameNote {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.82);
+}
+/* While renaming, the field gets the whole row: the crest and menu step aside so a phone still has room to type. */
+.head:has(.nameEdit) .headEnd {
+  display: none;
+}
+.nameEdit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.nameEdit input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  background: rgba(8, 18, 80, 0.45);
+  color: #fff;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+}
+.nameEdit input:focus-visible {
+  outline-offset: 0;
+}
+.nameSave,
+.nameCancel {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+}
+.hero .nameSave {
+  background: #38b60e;
+  color: #10183a;
+}
+.hero .nameCancel {
+  background: var(--tile);
+}
+.nameSave:disabled,
+.nameCancel:disabled,
+.nameEdit input:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 
 .level {
   display: grid;

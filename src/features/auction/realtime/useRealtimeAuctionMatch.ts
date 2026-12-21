@@ -36,6 +36,7 @@ import type {
   AuctionTurnStartedPayload,
   AuctionTurnTimeoutPayload,
   AuctionFormationName,
+  AuctionQueuedPlayerSummary,
   AuctionUiReadyPhase,
   ServerToClientEvents,
 } from '@/lib/realtime/socket.types';
@@ -162,12 +163,7 @@ export type AuctionSearchState = {
   seatsNeeded: number;
   fallbackAt: string | null;
   fallbackAtMs: number | null;
-  queuedPlayers: Array<{
-    userId: string;
-    displayName: string;
-    avatarCustomization?: AvatarCustomization | null;
-    ballId?: string | null;
-  }>;
+  queuedPlayers: AuctionQueuedPlayerSummary[];
   botCount: number;
   botPlayers: Array<{ seatId: string; displayName: string }>;
   humanUserIds?: string[];

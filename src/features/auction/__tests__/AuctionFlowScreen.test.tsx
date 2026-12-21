@@ -117,9 +117,13 @@ const realtimeMock = vi.hoisted(() => ({
 
 // Auction 2.0 has its own hook and tests; here it reports "no 2.0 match" so the
 // classic flow under test is what renders.
+const auction2State = vi.hoisted(() => ({ current: null as unknown }));
+const rankStakes = vi.hoisted(() => ({ current: null as unknown }));
+vi.mock('@/features/online-kit/useRankStakes', () => ({ useRankStakesAnswer: () => rankStakes.current }));
+vi.mock('@/features/auction2/Auction2Flow', () => ({ Auction2Flow: () => <div>auction 2 flow</div> }));
 vi.mock('@/features/auction2/useAuction2Match', () => ({
   useAuction2Match: () => ({
-    state: null, selfSeat: null, lastEvent: null, serverOffsetMs: 0, finished: null, error: null,
+    state: auction2State.current, selfSeat: null, lastEvent: null, serverOffsetMs: 0, finished: null, error: null,
     bid: vi.fn(), out: vi.fn(), forfeit: vi.fn(), reset: vi.fn(),
   }),
   useServerNow: () => Date.now(),
@@ -199,7 +203,7 @@ vi.mock('@/features/auction2/components/Auction2Search', () => ({
   }: {
     joined: number;
     total: number;
-    players?: Array<{ userId: string; displayName: string }>;
+    players?: Array<{ userId: string; displayName: string; rp?: number | null; country?: string | null }>;
     botCount?: number;
     botPlayers?: Array<{ seatId: string; displayName: string }>;
     onCancel?: () => void;
@@ -210,6 +214,7 @@ vi.mock('@/features/auction2/components/Auction2Search', () => ({
         {joined}/{total} players found
       </span>
       {players?.map((player) => <span key={player.userId}>{player.displayName}</span>)}
+      <output>{players?.map((player) => `${player.rp ?? '-'}/${player.country ?? '-'}`).join(' ')}</output>
       {botPlayers?.map((player) => <span key={player.seatId}>{player.displayName}</span>)}
       {botCount && !botPlayers?.length ? <span>AI bidder</span> : null}
       {onCancel && (
@@ -362,6 +367,40 @@ describe('AuctionFlowScreen live mode', () => {
 
     expect(realtimeMock.cancelSearch).toHaveBeenCalledTimes(1);
     expect(pushMock).toHaveBeenCalledWith('/play');
+  });
+
+  it('introduces an Auction 2.0 table in the search room, then hands over to the match', () => {
+    vi.useFakeTimers();
+    try {
+      const now = Date.now();
+      const search = {
+        phase: 'match_found' as const, searchId: 's', locale: 'en' as const, queuedUserCount: 1, seatsNeeded: 3, fallbackAt: null, fallbackAtMs: null,
+        queuedPlayers: [{ userId: 'user-1', displayName: 'Me', rp: 1200 }], botCount: 3, botPlayers: [{ seatId: 'x', displayName: 'Early Name' }],
+        matchId: 'match-1', lineupEndsAtMs: now, showdownEndsAtMs: now + 9_500, countdownEndsAtMs: now + 12_500,
+      };
+      realtimeMock.result = { state: null, humanPlayerId: null, status: 'searching', search };
+      const view = render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      const room = screen.getByTestId('lottie-search');
+      expect(screen.queryByText('Early Name')).toBeNull();
+      auction2State.current = {
+        matchId: 'match-1', phase: 'created',
+        seats: ['Me', 'Second', 'Third', 'Fourth'].map((displayName, index) => ({ seatId: `seat-${index}`, userId: index ? null : 'user-1', displayName, rp: 999, card: { country: 'FR', clubId: null, flair: null } })),
+      };
+      view.rerender(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      expect(screen.getByTestId('lottie-search')).toBe(room);
+      expect(screen.getByText('Fourth')).toBeTruthy();
+      // The queue's own rank until the table's is known, never a seat's old points.
+      expect(screen.getByText('1200/FR -/FR -/FR -/FR')).toBeTruthy();
+      rankStakes.current = { state: 'rated', rivals: [{ userId: 'x', elo: 1300 }, { userId: 'y' }, { userId: 'z', elo: 1500 }, { userId: 'w', elo: 1600 }] };
+      view.rerender(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      expect(screen.getByText('1300/FR -/FR 1500/FR 1600/FR')).toBeTruthy();
+      act(() => { vi.advanceTimersByTime(12_600); });
+      expect(screen.getByText('auction 2 flow')).toBeTruthy();
+    } finally {
+      auction2State.current = null;
+      rankStakes.current = null;
+      vi.useRealTimers();
+    }
   });
 
   it('a search blocked by a running match keeps trying to return to it, then offers a way out', () => {

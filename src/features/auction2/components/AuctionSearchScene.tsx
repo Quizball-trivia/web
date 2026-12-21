@@ -25,13 +25,33 @@ export interface SearchStage {
   fx: SearchFx;
   /** Walk-ins: when each seat's manager reaches his spot (0: nobody on the way). */
   arrivals: number[];
+  /** The showdown: when each manager's card comes up over his head (his lamp flares), and when the camera moves in on the table. */
+  cardsAt?: number[];
+  zoomAt?: number;
+  /** The showdown: when the managers close up into a tight line for the close-up. */
+  gatherAt?: number;
   onFrame: (project: Project, spots: [number, number][], now: number, board: WallRect) => void;
 }
 
 const FOV = 34;
+/** Narrower than this the managers stand shoulder to shoulder. */
+export const TALL_ASPECT = 1.05;
 const HOUSE_LIGHTS_LOW = 0.42;
 const MAX_SEATS = ROOM_SPOTS.length;
 const smooth = (k: number) => { const c = Math.max(0, Math.min(1, k)); return c * c * (3 - 2 * c); };
+
+export const GATHER_MS = 700;
+
+/** The showdown's tighter line: closer together and level, so the camera can come in on all of them. */
+export function gatheredSpots(spots: [number, number][], at: number): [number, number][] {
+  if (at <= 0) return spots;
+  return spots.map(([x, z]) => [x * (1 - 0.3 * at), z + (1.5 - z) * 0.7 * at]);
+}
+
+/** How far the gather has got at `now`: 0 before it starts, 1 once everyone is in. */
+export function gatherProgress(gatherAt: number | undefined, now: number): number {
+  return gatherAt && now >= gatherAt ? smooth((now - gatherAt) / GATHER_MS) : 0;
+}
 
 /** Where the managers stand: in a line on a wide screen, shoulder to shoulder on a tall one. */
 export function searchSpots(total: number, tall: boolean): [number, number][] {
@@ -44,8 +64,9 @@ export function searchSpots(total: number, tall: boolean): [number, number][] {
   });
 }
 
-const BOARD_WIDE: WallRect = { x: 0, y: 4.5, width: 6.2, height: 2.0 };
-const BOARD_TALL: WallRect = { x: 0, y: 6.0, width: 5.6, height: 2.4 };
+// High enough on the wall to clear the managers' cards.
+const BOARD_WIDE: WallRect = { x: 0, y: 5.5, width: 5.2, height: 1.5 };
+const BOARD_TALL: WallRect = { x: 0, y: 9.3, width: 5.6, height: 2.0 };
 
 /** A rectangle with round corners, centred on the origin. */
 function roundedRect(width: number, height: number, radius: number): THREE.Shape {
@@ -108,8 +129,9 @@ function Rig({ stage, levelRef }: { stage: RefObject<SearchStage>; levelRef: Ref
     const t = now / 1000;
     const s = stage.current;
     const aspect = size.width / Math.max(1, size.height);
-    const tall = aspect < 1.05;
-    const spots = searchSpots(s.total, tall);
+    const tall = aspect < TALL_ASPECT;
+    const lined = searchSpots(s.total, tall);
+    const spots = gatheredSpots(lined, gatherProgress(s.gatherAt, now));
     const board: WallRect = tall ? BOARD_TALL : BOARD_WIDE;
     if (frame.current) frame.current.position.set(board.x, board.y, 0);
     if (frameWide.current) frameWide.current.visible = !tall;
@@ -124,19 +146,26 @@ function Rig({ stage, levelRef }: { stage: RefObject<SearchStage>; levelRef: Ref
     levelRef.current += ((isFull ? 1 : HOUSE_LIGHTS_LOW) - levelRef.current) * 0.06;
 
     // Far enough back to keep every manager, paddle included, inside the width, and from the feet to the top of the board inside the height.
-    const halfWidth = spots[spots.length - 1][0] + (tall ? 1.15 : 1.5);
+    const halfWidth = lined[lined.length - 1][0] + (tall ? 1.15 : 1.5);
     const half = Math.tan((FOV * Math.PI) / 360);
-    const distance = Math.max(tall ? 14.5 : 12.5, halfWidth / (half * aspect) + 1.8) - swoop * 0.5;
+    const zoom = s.zoomAt && now >= s.zoomAt ? smooth((now - s.zoomAt) / 1500) : 0;
+    const framed = Math.max(tall ? 14.5 : 12.5, halfWidth / (half * aspect) + 1.8);
+    // The showdown's close-up: in on the managers and their cards, the board left above the frame.
+    // As close as still keeps the whole closed-up line in the width, and boots to cards in the height of a low screen.
+    const edge = Math.max(...spots.map(([x]) => Math.abs(x))) + (tall ? 0.85 : 1.05);
+    const close = Math.max(tall ? 0 : 8.6, edge / (half * aspect) + Math.max(...spots.map(([, z]) => z)) + 0.4);
+    const far = framed - swoop * 0.5;
+    const distance = far - zoom * Math.max(0, far - close);
     const fog = three.scene.fog as THREE.Fog | null;
     if (fog) { fog.near = distance + 5; fog.far = distance + 25; }
     const knock = [0.16, 0.5].reduce((sum, at) => sum + (sinceFull >= at && sinceFull < at + 0.22 ? (1 - (sinceFull - at) / 0.22) : 0), 0);
     // The camera drifts across the room while it waits.
     camera.position.set(
-      Math.sin(t * 0.2) * 1.1 * (1 - swoop * 0.7) + Math.sin(t * 90) * 0.035 * knock,
-      3.2 + Math.sin(t * 0.31) * 0.1 + Math.cos(t * 80) * 0.04 * knock,
+      Math.sin(t * 0.2) * 0.6 * (1 - swoop * 0.7) * (1 - zoom) + Math.sin(t * 90) * 0.035 * knock,
+      3.2 - zoom * 0.9 + Math.sin(t * 0.31) * 0.1 + Math.cos(t * 80) * 0.04 * knock,
       distance,
     );
-    camera.lookAt(0, tall ? 3.5 : 2.0, 0);
+    camera.lookAt(0, (tall ? 3.9 : 2.3) + zoom * (tall ? -0.1 : -0.4), 0);
     camera.updateMatrixWorld();
 
     if (gavel.current) gavel.current.rotation.z = !isFull && s.fx.walkIn ? gavelTap((now - s.arrivals.reduce((last, at) => (at <= now && at > last ? at : last), 0)) / 1000) : gavelAngle(sinceFull);
@@ -158,7 +187,9 @@ function Rig({ stage, levelRef }: { stage: RefObject<SearchStage>; levelRef: Ref
       }
       const lamp = lamps.current[index];
       if (lamp) {
-        const target = filled ? (isFull ? 46 : 34) : 3;
+        const cardAt = s.cardsAt?.[index] ?? 0;
+        const flare = cardAt && now >= cardAt ? Math.max(0, 1 - (now - cardAt) / 700) : 0;
+        const target = (filled ? (isFull ? 46 : 34) : 3) + flare * 60;
         if (s.fx.walkIn && filled && !lit.current[index]) lamp.intensity = target * 1.5;
         else lamp.intensity += (target - lamp.intensity) * 0.08;
         lit.current[index] = filled;
@@ -221,13 +252,13 @@ export default function AuctionSearchScene({ stage, wall }: { stage: RefObject<S
   return (
     <Canvas
       className="!absolute inset-0"
-      dpr={[1, 1.5]}
+      dpr={[1, 2]}
       camera={{ position: [0, 4.3, 12], fov: FOV, near: 0.1, far: 80 }}
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
     >
       <color attach="background" args={['#040818']} />
       <fog attach="fog" args={['#040818', 16, 36]} />
-      <Room level={level} wall={wall} />
+      <Room level={level} wall={wall} stillWithin={4} />
       <Rig stage={stage} levelRef={level} />
     </Canvas>
   );

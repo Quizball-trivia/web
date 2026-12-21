@@ -745,9 +745,9 @@ function BallSprite({ style }: { style: BallStyle }) {
   );
 }
 
-function Stage({ onFigure, rest, kick, cover, intro, ball: ballStyle, stadium, tricks, onAltitude, onApex, onContact }: {
+function Stage({ onFigure, rest, kick, cover, celebrateFrom, intro, ball: ballStyle, stadium, tricks, onAltitude, onApex, onContact }: {
   /** The avatar's pose for this frame, where to draw it (null: out of frame) and what it wears. */
-  onFigure: (pose: FullBodyPose, transform: string | null, gear: FigureGear, trick: CardFrame | null) => void; rest: number; kick: SkyShotKick | null; cover: number; intro: boolean; ball: BallStyle; stadium: StadiumStage;
+  onFigure: (pose: FullBodyPose, transform: string | null, gear: FigureGear, trick: CardFrame | null) => void; rest: number; kick: SkyShotKick | null; cover: number; celebrateFrom: number; intro: boolean; ball: BallStyle; stadium: StadiumStage;
   /** The lobby's freestyle with the ball; empty: the avatar just stands. */
   tricks: readonly Move[];
   onAltitude?: (metres: number, progress: number) => void; onApex?: (key: string) => void; onContact?: (key: string) => void;
@@ -960,7 +960,7 @@ function Stage({ onFigure, rest, kick, cover, intro, ball: ballStyle, stadium, t
     camera.updateMatrixWorld();
 
     // The avatar: its pose for this moment, then pinned to its spot beside the ball as the camera sees it.
-    const celebrates = run !== null && run.apexSent && run.to - run.from >= CELEBRATE_FROM_CLIMB;
+    const celebrates = run !== null && run.apexSent && run.to - run.from >= celebrateFrom;
     let jump = 0;
     let pose: FullBodyPose;
     if (trickFrame) pose = trickFrame.body;
@@ -1304,7 +1304,7 @@ function applyGear(els: GearEls, gear: FigureGear) {
  * The scene alone, sized by its parent. `kick` plays once per key; clearing it leaves the ball waiting at `rest`.
  * `onAltitude` is called from the render loop (write it to the DOM, not to React state).
  */
-export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45, intro = false, ball: ballPick, flag: flagPick, onAltitude, onApex, onContact, className }: {
+export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45, celebrateFrom = CELEBRATE_FROM_CLIMB, intro = false, ball: ballPick, flag: flagPick, onAltitude, onApex, onContact, className }: {
   customization: AvatarCustomization | null;
   /** Picks the look of a player without a saved avatar. */
   seed: number;
@@ -1313,6 +1313,8 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
   kick: SkyShotKick | null;
   /** The share of the scene's height a panel covers from the bottom once a kick has landed: the avatar is framed above it. */
   cover?: number;
+  /** How far a kick must climb (scene units) for a celebration: less where a run's points are scaled down. */
+  celebrateFrom?: number;
   /** The lobby's framing: the avatar posed beside the title. Without it the ball is the centre of the picture. */
   intro?: boolean;
   /** A ball to show instead of yours (the dev lab). */
@@ -1381,7 +1383,7 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
         onCreated={({ camera }) => camera.lookAt(REST_LOOK_X, LOOK_HOME.y, 0)}
       >
         <Suspense fallback={null}>
-          <Stage onFigure={onFigure} rest={rest} kick={kick} cover={cover} intro={intro} ball={ball} stadium={stadium} tricks={tricks} onAltitude={onAltitude} onApex={onApex} onContact={onContact} />
+          <Stage onFigure={onFigure} rest={rest} kick={kick} cover={cover} celebrateFrom={celebrateFrom} intro={intro} ball={ball} stadium={stadium} tricks={tricks} onAltitude={onAltitude} onApex={onApex} onContact={onContact} />
         </Suspense>
       </Canvas>
       </SceneBoundary>

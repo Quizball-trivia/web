@@ -13,6 +13,7 @@ import {
   footAt,
   idlePose,
   mixArms,
+  mixPose,
   reachArm,
   runPose,
   type ArmPose,
@@ -376,6 +377,71 @@ export function paddleTrick(t: number, index: number, finish: ArmPose['R']) {
   const width = .08 + .92 * Math.abs(Math.cos(Math.PI * 2 * roll));
   return { right, spin, lift, width, pivot: index === 2 ? 148 : 0, opacity: smooth((t - start) / .12) };
 }
+
+const FINISH_L: ArmPose['L'][] = [
+  { upper: -60, fore: -165, hand: -175, shape: 'thumb' },
+  { upper: -130, fore: -175, hand: -160, shape: 'open' },
+  { upper: -58, fore: 45, hand: 72, shape: 'fist' },
+  { upper: -85, fore: -128, hand: -132, shape: 'point' },
+];
+const FINISH_R = [[145, 170], [155, 185], [124, 162], [150, 175]];
+const ENTRANCE_HOP = [0, 24, 8, 42];
+const ENTRANCE_LEAN = [-4, 5, -8, 3];
+
+/** How each manager stands at the end of his entrance: his own pose, paddle up. */
+export const entranceFinish = (index: number): ArmPose => ({
+  L: FINISH_L[index],
+  R: { ...ARMS_BID.R, upper: FINISH_R[index][0], hand: FINISH_R[index][1] },
+});
+
+/** Seconds into the walk when the ball leaves his hand, how long the ball and paddle work lasts, and how long he then holds his pose. */
+const ENTRANCE_FROM = 1.1;
+const TRICK_SECONDS = 1.6;
+const FINISH_HOLD = 0.9;
+const RELAX = 0.5;
+/** From the first step until he is back at rest and may fidget, juggle or pass. */
+export const ENTRANCE_SECONDS = ENTRANCE_FROM + TRICK_SECONDS + FINISH_HOLD + RELAX;
+
+export interface EntranceFrame {
+  /** How far from his spot he still is (0–1). */
+  left: number;
+  /** Still on his way, ball in hand. */
+  walking: boolean;
+  pose: FullBodyPose;
+  arms: ArmPose;
+  ball: { x: number; y: number; opacity: number; spin: number };
+  paddle: { spin: number; lift: number; width: number; pivot: number; opacity: number };
+}
+
+/** A manager's entrance, `t` seconds after his first step: in with the ball in his hand, a few touches, his own paddle draw, then his pose. Null once it is over. */
+export function entranceAt(t: number, index: number, seconds: number, rest: ArmPose): EntranceFrame | null {
+  if (t >= ENTRANCE_SECONDS) return null;
+  const age = Math.max(0, t - ENTRANCE_FROM);
+  const walk = arrivalAt(Math.min(t, WALK_SECONDS), rest);
+  const idle = idlePose(seconds, index * 1.7);
+  const juggle = entranceJuggle(age, index);
+  const pose = mixPose(mixPose(walk.move?.pose ?? idle, juggle.pose, smooth((age - 0.18) / 0.22)), idle, smooth((age - 1.2) / 0.4));
+  const hop = Math.sin(Math.PI * clamp01(age / 0.4));
+  pose.bodyY -= ENTRANCE_HOP[index] * hop;
+  pose.lean += ENTRANCE_LEAN[index] * hop;
+  const finish = entranceFinish(index);
+  const trick = paddleTrick(age, index, finish.R);
+  let arms = mixArms(juggle.arms, finish, smooth((age - 0.7) / 0.82));
+  arms.R = trick.right;
+  if (index === 1 && age > 0.7 && age < 1.5) arms.L.hand += 22 * Math.sin((age - 0.7) * Math.PI * 5);
+  const relax = smooth((age - TRICK_SECONDS - FINISH_HOLD) / RELAX);
+  if (relax > 0) arms = mixArms(arms, rest, relax);
+  return {
+    left: walk.left,
+    walking: t < ENTRANCE_FROM,
+    pose,
+    arms,
+    ball: { ...juggle.ball, opacity: 1 - relax, spin: Math.min(age, TRICK_SECONDS) * [480, -390, 630, -540][index] },
+    paddle: trick,
+  };
+}
+/** Where the entrance leaves his ball: beside his boot. */
+export const BALL_REST: Pt = [FULL_W - BALL_R, GROUND_Y - BALL_R];
 
 /** Which seat juggles `seconds` into the search (one at a time, every thirteen seconds), and how far in. */
 export function juggler(seconds: number, free: boolean[]): { seat: number; t: number } | null {

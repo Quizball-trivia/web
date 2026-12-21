@@ -179,7 +179,8 @@
     "levelAndRp": "Livello {level} · {rp} RP",
     "logOut": "Esci",
     "logOutQuestion": "Uscire?",
-    "logOutDescription": "Vuoi davvero uscire dal tuo account?"
+    "logOutDescription": "Vuoi davvero uscire dal tuo account?",
+    "open": "Menu account"
   },
   "dailyQuit": {
     "title": "Abbandonare la partita?",

@@ -38,6 +38,8 @@ import type { AvatarCustomization } from '@/types/game';
 import type { AuctionGameState } from './types';
 import { Auction2Flow } from '@/features/auction2/Auction2Flow';
 import { useAuction2Match } from '@/features/auction2/useAuction2Match';
+import { seatRank } from '@/features/auction2/seatRank';
+import { useRankStakesAnswer } from '@/features/online-kit/useRankStakes';
 
 // The matchmaking search still sends a formation name (the hook requires one),
 // but the SERVER picks the real formation randomly and ignores this value.
@@ -478,15 +480,50 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
     return () => window.clearTimeout(id);
   }, [isResultsPhase, resultsRevealed, sawLivePhase]);
 
+  // Auction 2.0: the search room is also the showdown. One screen (the same element below), so whoever is standing there stays.
+  const table = auction2.state;
+  const introducing = table !== null && table.phase === 'created' && table.seats.length <= 4
+    && preMatchSchedule?.matchId === table.matchId && preMatchStage !== 'done';
+  // As the table was admitted: who is rated, at what Elo, and what each finishing place is worth.
+  const stakes = useRankStakesAnswer('auction', table?.matchId, !practiceBot && !table?.friendly && table?.phase === 'created');
+  const tableSeats = introducing ? table.seats.map((seat) => {
+    const rank = seatRank(table.seats, seat, auction2.selfSeat?.seatId ?? null, stakes);
+    // Until that answer, the rank the queue showed: a seat's own points may be the old ladder's.
+    const queued = stakes ? undefined : search?.queuedPlayers.find((player) => player.userId === seat.userId);
+    return {
+      ...seat,
+      userId: seat.userId ?? seat.seatId,
+      avatarCustomization: seat.avatarCustomization as AvatarCustomization | null,
+      country: seat.country ?? seat.card?.country,
+      favoriteClub: seat.favoriteClub ?? seat.card?.clubId,
+      tier: rank?.tier ?? queued?.tier,
+      rp: rank?.elo ?? queued?.rp,
+      placement: rank?.placement,
+    };
+  }) : undefined;
+  const auction2Search = (
+    <Auction2Search
+      joined={introducing ? table.seats.length : currentJoined}
+      total={introducing ? table.seats.length : seatTotal}
+      players={tableSeats ?? search?.queuedPlayers}
+      botCount={introducing ? 0 : search?.botCount ?? 0}
+      // A four-seat table's own state, a moment behind, says who the rest are and how they look.
+      botPlayers={introducing || seatTotal > 3 ? undefined : search?.botPlayers}
+      selfUserId={principal.userId}
+      selfDisplayName={username}
+      selfAvatarSeed={avatarSeed}
+      selfAvatarCustomization={avatarCustomization}
+      showdown={seatTotal > 3 ? { ranked: !practiceBot && !table?.friendly, stakes } : undefined}
+      onCancel={auctionStarted && !state && !table && !attachMatchId && !foundMatchId ? handleCancelSearch : undefined}
+    />
+  );
+  if (introducing) return auction2Search;
+
   if (auction2.state) {
-    const scheduled = preMatchSchedule?.matchId === auction2.state.matchId;
     return (
       <Auction2Flow
         match={auction2}
         state={auction2.state}
-        preMatchStage={scheduled ? preMatchStage : null}
-        countdownEndsAtMs={scheduled ? preMatchSchedule?.countdownEndsAtMs ?? null : null}
-        practice={practiceBot}
         selfCustomization={avatarCustomization}
         playerClubId={authUser?.favorite_club ?? null}
         rematchStatus={rematchStatus}
@@ -611,20 +648,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
         </div>
       );
     }
-    return (
-      <Auction2Search
-        joined={currentJoined}
-        total={seatTotal}
-        players={search?.queuedPlayers}
-        botCount={search?.botCount ?? 0}
-        botPlayers={search?.botPlayers}
-        selfUserId={principal.userId}
-        selfDisplayName={username}
-        selfAvatarSeed={avatarSeed}
-        selfAvatarCustomization={avatarCustomization}
-        onCancel={auctionStarted && !state && !attachMatchId ? handleCancelSearch : undefined}
-      />
-    );
+    return auction2Search;
   }
 
   // A newly matched table always gets the complete pre-match story even though
