@@ -97,11 +97,12 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: MinutoRanke
   return (
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col px-4 pb-6 pt-4">
-        <div className={`mt-4 rounded-3xl px-5 pb-5 pt-4 text-center ${won ? "bg-brand-green text-black" : "bg-brand-blue"}`}>
+        <div className="mt-4 text-center">
           <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{brand.brandA} {brand.brandB}</p>
-          <p className="mt-2 text-3xl font-black" style={poppins}>{firsts.length > 1 ? shared.draw : won ? shared.won : shared.lost}</p>
-          <p className="mt-1 text-5xl font-black tabular-nums" style={poppins}>{view.scores[me]} – {view.scores[rival]}</p>
-          <ResultSeats seats={seats} me={me} rival={rival} youLabel={shared.you} />
+          <ResultSeats seats={seats} me={me} rival={rival} youLabel={shared.you}
+            heading={firsts.length > 1 ? shared.draw : won ? shared.won : shared.lost}
+            outcome={firsts.length > 1 ? "draw" : won ? "win" : "loss"}
+            scores={[view.scores[me], view.scores[rival]]} />
           {seats[rival]?.status === "withdrawn" && <p className="mt-2 text-sm opacity-80">{shared.rivalLeft}</p>}
           {forfeitLine(rank, locale) && <p className="mt-2 text-sm opacity-80">{forfeitLine(rank, locale)}</p>}
         </div>

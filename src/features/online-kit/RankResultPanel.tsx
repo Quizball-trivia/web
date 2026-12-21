@@ -27,7 +27,7 @@ function tierProgress(rp: number, bands: NonNullable<RankResultPayload["bands"]>
  * the way to the next tier; the coins; and for a guest the prompt to sign up and keep it. `null` result: still asking.
  * Renders nothing for a match that was never ranked.
  */
-export function RankResultPanel({ result, locale, returnTo, className, animateRank = false }: { animateRank?: boolean; result: RankResultPayload | null; locale: string; returnTo: string; className?: string }) {
+export function RankResultPanel({ result, locale, returnTo, className, animateRank = true }: { animateRank?: boolean; result: RankResultPayload | null; locale: string; returnTo: string; className?: string }) {
   const c = onlineCopy(locale).result;
   const tierLabel = useTierLabel();
   const reduced = useReducedMotion() ?? false;

@@ -96,7 +96,7 @@ export function FullTimeCards({
 
   const seatOf = (side: DuelSide): FutSeat => {
     const seat = side === 'player' ? { ...player, name: c.common.you } : opponent;
-    return countsForm ? { ...seat, form: [...(seat.form ?? []), resultFor(winner, side)].slice(-3) } : seat;
+    return countsForm ? { ...seat, form: [...(seat.form ?? []), resultFor(winner, side)].slice(-3) } : { ...seat, rankPoints: null, form: undefined };
   };
 
   const card = (side: DuelSide) => {

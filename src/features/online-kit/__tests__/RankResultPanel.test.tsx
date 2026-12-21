@@ -11,6 +11,10 @@ function panel(fields: Partial<RankResultPayload>, animateRank = true) {
 }
 
 describe("Kick Off rank reveal", () => {
+  it("shows no rank or placement for an unrated game", () => {
+    expect(panel({ state: "unrated", placement: { played: 1, needed: 3 }, tier: "Legend" })).toBeEmptyDOMElement();
+  });
+
   it("keeps the placement counter until a rank is awarded", () => {
     const el = panel({ placed: false, placement: { played: 2, needed: 3 } });
     expect(el.textContent).toContain("Placement match 2 of 3");

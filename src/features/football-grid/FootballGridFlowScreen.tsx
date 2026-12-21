@@ -1,5 +1,6 @@
 'use client';
 
+import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { fitTitle } from '@/lib/fitTitle';
 import { FriendlyStage } from '@/features/stage/FriendlyStage';
 import { answerInputProps, composingAnswer, isAndroidSend } from '@/lib/answerKeyboard';
@@ -1769,38 +1770,13 @@ export function GridResultHero({
         </p>
       )}
 
-      {/* Player · score · opponent — mirrors the ranked results hero. */}
-      <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-5">
-        <div className="flex min-w-0 flex-col items-center gap-2">
-          <AvatarDisplay
-            customization={selfCustomization}
-            size="lg"
-            shape="square"
-            assetResolver={resolveGridAvatarAsset}
-          />
-          <span dir="auto" className="w-full truncate text-center text-sm font-semibold uppercase text-white">{selfName}</span>
-        </div>
-
-        <div className="flex flex-col items-center">
-          <div className="scoreline flex h-[44px] min-w-[110px] items-center justify-center rounded-[20px] bg-brand-blue px-5 text-2xl font-semibold tabular-nums text-white sm:h-[51px] sm:min-w-[133px] sm:px-6 sm:text-[36px]">
-            <AnimatedCounter from={0} to={myScore} delay={0.25} />
-            <span className="mx-1 sm:mx-1.5">:</span>
-            <AnimatedCounter from={0} to={theirScore} delay={0.25} />
-          </div>
-          {scoreLabel && <span className="mt-1.5 text-center text-xs font-bold text-white/70">{scoreLabel}</span>}
-        </div>
-
-        <div className="flex min-w-0 flex-col items-center gap-2">
-          <AvatarDisplay
-            customization={opponentCustomization}
-            size="lg"
-            shape="square"
-            className="-scale-x-100"
-            assetResolver={resolveGridAvatarAsset}
-          />
-          <span dir="auto" className="w-full truncate text-center text-sm font-semibold uppercase text-white">{opponentName}</span>
-        </div>
-      </div>
+      <ResultSeats
+        seats={[{ name: selfName, avatar: selfCustomization }, { name: opponentName, avatar: opponentCustomization }]}
+        me={0} rival={1} youLabel={selfName} outcome={tone}
+        scores={[<AnimatedCounter key="self" from={0} to={myScore} delay={0.25} />, <AnimatedCounter key="other" from={0} to={theirScore} delay={0.25} />]}
+      >
+        {scoreLabel && <p className="mt-1.5 text-center text-xs font-bold text-white/70">{scoreLabel}</p>}
+      </ResultSeats>
       {friendTargetId && (
         <div className="mt-2 flex justify-end">
           <AddOpponentFriendButton opponentId={friendTargetId} opponentUsername={opponentName} />
