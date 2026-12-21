@@ -8,7 +8,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChartNoAxesColumnIncreasing, Clock3, Globe, Swords, Trophy, User, UsersRound } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useRankGames } from "@/features/leaderboard/rankLayerBoards";
-import { nextStreakBonus } from "@/features/rewards/MatchdayStreakCard";
+import type { StreakPay } from "@/features/rewards/rewards.api";
 import { usePlayerStreak } from "@/features/streaks/usePlayerStreak";
 import { skyShotCopy } from "@/features/sky-shot/skyShot.copy";
 import { formatAltitude, heightOfScore, MAX_SCORE, metresAt } from "@/features/sky-shot/skyShot.logic";
@@ -98,11 +98,21 @@ function SampleRank({ slug }: { slug: string }) {
   return <RankLabel slug={slug} {...sample} layer />;
 }
 
+const SAMPLE_TIERS = [{ from: 1, coins: 300 }, { from: 3, coins: 400 }, { from: 7, coins: 500 }, { from: 14, coins: 650 }, { from: 30, coins: 800 }, { from: 60, coins: 1000 }];
+const samplePay = (todayDays: number): StreakPay => {
+  const next = SAMPLE_TIERS.find((tier) => tier.from > todayDays);
+  return { today: coinsOnDay(SAMPLE_TIERS, todayDays), todayDays, next: next ? { days: next.from, coins: next.coins, inDays: next.from - todayDays } : null, tiers: SAMPLE_TIERS };
+};
+/** What the streak day that makes the streak `days` long pays, read off the ladder. */
+function coinsOnDay(tiers: StreakPay["tiers"], days: number): number {
+  return tiers.reduce((coins, tier) => (days >= tier.from ? tier.coins : coins), tiers[0]?.coins ?? 0);
+}
+
 // Illustrative player states for development previews only.
 const dailySamples = {
-  new: { streak: 0, bonus: { days: 3, coins: 100 }, score: null },
-  returning: { streak: 6, bonus: { days: 7, coins: 300 }, score: null },
-  done: { streak: 7, bonus: null, score: 500 },
+  new: { streak: 0, pay: samplePay(1), score: null },
+  returning: { streak: 6, pay: samplePay(7), score: null },
+  done: { streak: 7, pay: samplePay(7), score: 500 },
 };
 
 function Sky({ card, env, preview }: CardProps) {
@@ -114,7 +124,11 @@ function Sky({ card, env, preview }: CardProps) {
   const sample = preview ? dailySamples[preview === true ? "returning" : preview] : null;
   const played = sample ? sample.score !== null : card.dailyDone || playedToday;
   const streak = sample?.streak ?? days;
-  const bonus = sample ? sample.bonus : memberStreak ? nextStreakBonus(memberStreak) : null;
+  // What Longshot pays this player: today's coins (by the streak length today makes), then the next step.
+  const pay: StreakPay | null = sample ? sample.pay : memberStreak?.pay ?? null;
+  const coins = (n: number) => n.toLocaleString(locale);
+  const top = pay ? Math.max(...pay.tiers.map((tier) => tier.coins)) : 0;
+  const nextLine = pay?.next ? t("streak.payNext", { days: pay.next.days, coins: coins(pay.next.coins) }) : pay ? t("streak.payTop", { coins: coins(top) }) : null;
   const { data: board } = useQuery({
     ...skyShotBoardQuery(id, locale),
     enabled: played && !preview && !env.isGuest && !!id,
@@ -134,9 +148,11 @@ function Sky({ card, env, preview }: CardProps) {
       title={card.title}
       guest={env.isGuest && !preview && !played}
       played={played}
-      bonus={played ? null : bonus}
+      pay={!pay ? null : played ? { label: t("streak.payTomorrow"), coins: coinsOnDay(pay.tiers, pay.todayDays + 1) } : { label: t("rewards.calendarToday"), coins: pay.today }}
+      // No streak yet: say that this is the streak game and its pay grows. With one: the next step up.
+      payNote={!pay ? null : !played && streak === 0 ? t("streak.payGrows", { coins: coins(top) }) : nextLine}
       subtitle={played ? result : copy.tag}
-      streakLabel={!preview ? null : streak ? t("playSeason3.streak", { count: streak }) : played ? t("playSeason3.dailyDone") : t("playSeason3.startStreak")}
+      streakLabel={env.isGuest && !preview ? null : streak ? t("playSeason3.streak", { count: streak }) : t("playSeason3.startStreak")}
       caption={played ? t("playSeason3.dailyDone") : t("playSeason3.questionsToday")}
       reset={played && reset ? t("playSeason3.newIn") + " " + reset : ""}
       cta={played ? t("playSeason3.table") : t("playSeason3.play")}

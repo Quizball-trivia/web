@@ -11,6 +11,12 @@ import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUp, CalendarDays, Flame, Pause, Trophy, X } from "lucide-react";
 import { SignInLink } from "@/features/marketing/public/PublicLinks";
+import { ACCOUNT_MISMATCH, fetchRewards, type StreakPay } from "@/features/rewards/rewards.api";
+import { StreakMoment, type StreakMomentData } from "@/features/streaks/StreakMoment";
+import { markSeen, momentForFinish, seen } from "@/features/streaks/streakMoments";
+import { usePlayerStreak } from "@/features/streaks/usePlayerStreak";
+import { CoinIcon } from "@/features/store/components/CoinIcon";
+import { useLocale } from "@/contexts/LocaleContext";
 import { asWordLocale, wordDailyCopy, wordSharedCopy } from "@/features/wordgames/copy";
 import type { WordBoard } from "@/features/wordgames/daily/wordDaily.api";
 import { isLiveDay, puzzleNumber } from "@/features/wordgames/daily/wordDaily.logic";
@@ -158,6 +164,49 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
     return () => { cancelled = true; };
   }, [daily.authReady, member, daily.owner, finished, locale]);
   const shownStreak = member ? streak : null;
+  // What the streak pays (members with the rewards on): for the lobby's note and the result's streak card.
+  const { t } = useLocale();
+  const tr = t as unknown as (key: string, params?: Record<string, string | number>) => string;
+  const pay: StreakPay | null = usePlayerStreak(member).member?.pay ?? null;
+
+  // The streak moment: a run finished in this sitting (never a result opened again) asks what it did for the streak
+  // while its last answer is still on screen, so Finish can play the moment before the result and the ranking.
+  const runId = run?.run.id ?? null;
+  // The run this page has seen unfinished (set while rendering: it must be known in the render that finishes it).
+  const [liveRun, setLiveRun] = useState<string | null>(null);
+  if (runId && state && !state.done && liveRun !== runId) setLiveRun(runId);
+  const owner = daily.owner;
+  const justFinished = member && finished && runId !== null && liveRun === runId;
+  const [streakMoment, setStreakMoment] = useState<{ run: string; data: StreakMomentData } | null>(null);
+  const [momentOpen, setMomentOpen] = useState(false);
+  useEffect(() => {
+    if (!justFinished || !runId) return;
+    const key = `finish:sky_shot:${runId}`;
+    if (seen(key)) return;
+    let cancelled = false;
+    void (async () => {
+      // The finish is counted in the run's own transaction; a retry covers a slow read replica.
+      for (const wait of [0, 500, 1_200]) {
+        if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+        if (cancelled) return;
+        const rewards = await fetchRewards({ source: "sky_shot", ref: runId }, owner).catch(() => null);
+        if (cancelled || rewards === ACCOUNT_MISMATCH) return;
+        if (!rewards) continue;
+        if (!rewards.finish) continue;
+        const data = momentForFinish(rewards);
+        if (data) setStreakMoment({ run: runId, data });
+        return;
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [justFinished, runId, owner]);
+  const readyMoment = streakMoment && streakMoment.run === runId ? streakMoment.data : null;
+  const closeMoment = () => {
+    if (runId) markSeen(`finish:sky_shot:${runId}`);
+    setMomentOpen(false);
+    setStreakMoment(null);
+    daily.setView("end");
+  };
 
   // The day's ranking: for the end screen and for the lobby's ranking panel.
   const [panel, setPanel] = useState<"board" | null>(null);
@@ -397,7 +446,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
                 )}
                 {settled.total !== null && <p className="mt-3 text-xs text-white/50">{g.answers(settled.total)}</p>}
                 {flash && <p className="mt-1 text-xs text-white/50">{flash}</p>}
-                <button type="button" disabled={busy} onClick={() => (state.done ? daily.setView("end") : void daily.next())} className={cn(CTA, "mt-5")} style={poppins}>{lastKick ? g.finish : g.nextKick}</button>
+                <button type="button" disabled={busy} onClick={() => (state.done ? (readyMoment ? setMomentOpen(true) : daily.setView("end")) : void daily.next())} className={cn(CTA, "mt-5")} style={poppins} data-sky-shot-finish={state.done ? "" : undefined}>{lastKick ? g.finish : g.nextKick}</button>
               </div>
             </Sheet>
           )}
@@ -407,7 +456,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   } else if (view === "end" && state?.done) {
     hud = (
       <SkyShotEnd locale={locale} state={state} number={number} board={dayBoard} onBoardRetry={boardFailed ? () => setBoardTry((n) => n + 1) : undefined} boardTitle={boardHeading(d.board.title, day, daily.today, locale)}
-        countdown={countdown} member={member} streak={shownStreak} practiceNote={daily.guestOnPastBoard ? d.guestPast : d.practice}
+        countdown={countdown} member={member} streak={shownStreak} pay={pay} practiceNote={daily.guestOnPastBoard ? d.guestPast : d.practice}
         todayMissing={daily.todayMissing ? <TodayMissingNote locale={locale} day={day} /> : null} signIn={signIn} copied={copied} promptText={promptText}
         onShare={() => void share()} onArchive={() => daily.setView("archive")} onExit={onExit} exitLabel={c.exit} />
     );
@@ -429,9 +478,24 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
         <div className="pointer-events-auto space-y-3">
           {daily.todayMissing && <TodayMissingNote locale={locale} day={day} className={GLASS} />}
           {member && shownStreak && status !== "done" && (
-            <p className={cn(GLASS, "flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold")} data-sky-shot-streak-note>
-              <Flame className="size-4 shrink-0 text-brand-yellow" aria-hidden />{shownStreak.current > 0 ? g.streakKeep(shownStreak.current) : g.streakStart}
-            </p>
+            <div className={cn(GLASS, "rounded-2xl px-4 py-2.5")} data-sky-shot-streak-note>
+              <p className="flex items-center gap-2 text-sm font-bold">
+                <Flame className="size-4 shrink-0 text-brand-yellow" aria-hidden />
+                <span className="min-w-0 flex-1">{shownStreak.current > 0 ? g.streakKeep(shownStreak.current) : g.streakStart}</span>
+                {pay && (
+                  <span className="flex shrink-0 items-center gap-1 rounded-full bg-brand-yellow px-2.5 py-1 text-sm font-black tabular-nums text-black" data-sky-shot-streak-pay={pay.today}>
+                    <CoinIcon size={16} />+{pay.today.toLocaleString(locale)}
+                  </span>
+                )}
+              </p>
+              {/* A streak not started yet, or one that can still pay more: say that the pay grows with it. */}
+              {pay && (
+                <p className="mt-1.5 pl-6 text-xs font-semibold leading-snug text-white/70">
+                  {pay.next ? tr("streak.payNext", { days: pay.next.days, coins: pay.next.coins.toLocaleString(locale) }) + " · " : ""}
+                  {tr("streak.payGrows", { coins: Math.max(...pay.tiers.map((tier) => tier.coins)).toLocaleString(locale) })}
+                </p>
+              )}
+            </div>
           )}
           {!member && signIn("lobby", "block px-2 py-1 text-center text-sm font-semibold text-white hover:underline", g.guestPrompt)}
           {alert}
@@ -477,8 +541,12 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/55 to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black/70 to-transparent" />
       <div className="pointer-events-none absolute inset-0">
-        <div className="relative mx-auto flex h-full max-w-lg flex-col px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-[max(env(safe-area-inset-top),12px)]">{hud}</div>
+        <div className="relative mx-auto flex h-full max-w-lg flex-col px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-[max(env(safe-area-inset-top),12px)]">{momentOpen ? null : hud}</div>
       </div>
+      {/* Longshot done: the streak ticks up over the sky, before the result and the ranking. */}
+      <AnimatePresence>
+        {momentOpen && readyMoment && <StreakMoment key="streak" data={readyMoment} over="scene" onClose={closeMoment} />}
+      </AnimatePresence>
     </div>
   );
 }

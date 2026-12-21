@@ -4316,7 +4316,7 @@
     "receiptStreakEvery": "Üst üste {days} gün",
     "receiptDebut": "Rozet açıldı: İlk Maç",
     "outcomeReplay": "Bu oyun için bugün zaten ödeme yapıldı. Maç günün yine de sayılır.",
-    "outcomeGamesCap": "Bugünün 6 ödemeli oyunu bitti. Maç günün yine de sayılır.",
+    "outcomeGamesCap": "Bugünün 4 ödemeli oyunu bitti. Maç günün yine de sayılır.",
     "outcomeDailiesCap": "Bugünün 3 ödemeli günlük oyunu bitti. Maç günün yine de sayılır.",
     "outcomeNotEligible": "Bu oyun sayılmadı: düzgün oynanması gerekiyor.",
     "outcomeLeft": "Bu maç sayılmadı, çünkü yarıda bıraktın.",
@@ -4364,7 +4364,13 @@
       "resetIn": "Yeni görevler {time} sonra",
       "nextBonus": "Sonraki: {days} gün",
       "perNewGame": "yeni oyun başına"
-    }
+    },
+    "receiptStreakDay": "Longshot serisi: {days}. gün",
+    "receiptRanked": "Dereceli oyun",
+    "outcomeRankedLimit": "Bugünün 3 ödemeli dereceli oyunu bitti. Bu oyun sıralaman için yine de sayılır.",
+    "goalStreakToday": "Bugünkü Longshot’ı oyna: serinin {days}. günü {coins} jeton öder",
+    "goalStreakNext": "Serini koru: {days}. gün {coins} jeton öder",
+    "goalStreakKeep": "Yarın yine gel: Longshot yine {coins} jeton öder"
   },
   "profileCollection": {
     "shelf": {
@@ -4571,7 +4577,14 @@
       "today": "Bugün"
     },
     "cancel": "İptal",
-    "repairConfirmBody": "Kaçırdığın günleri telafi ederek serini geri yükle. Serini korumak için her gün Longshot’ı tamamla."
+    "repairConfirmBody": "Kaçırdığın günleri telafi ederek serini geri yükle. Serini korumak için her gün Longshot’ı tamamla.",
+    "startedTitle": "Seri başladı",
+    "payEarned": "Bugün kazandın",
+    "payDay": "Serinin {days}. günü",
+    "payNext": "{days}. gün {coins} jeton öder",
+    "payTop": "En üst seviye: her gün {coins} jeton",
+    "payGrows": "Serini koruduğun her gün daha çok öder: günde {coins} jetona kadar",
+    "payTomorrow": "Yarın"
   },
   "crates": {
     "title": "Kupa Kurası",

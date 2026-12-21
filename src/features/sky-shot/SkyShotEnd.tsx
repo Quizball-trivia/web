@@ -3,6 +3,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { CalendarDays, Flame, Share2, X } from "lucide-react";
+import { useLocale } from "@/contexts/LocaleContext";
+import type { StreakPay } from "@/features/rewards/rewards.api";
+import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { wordDailyCopy } from "@/features/wordgames/copy";
 import type { WordBoard } from "@/features/wordgames/daily/wordDaily.api";
 import { poppins } from "@/features/wordgames/ui";
@@ -81,6 +84,8 @@ export interface SkyShotEndProps {
   countdown: string | null;
   member: boolean;
   streak: SkyShotStreak | null;
+  /** What the streak pays (members with the rewards on): today's coins once played, and what comes next. */
+  pay?: StreakPay | null;
   /** Under an unranked result: why it is not on the board. */
   practiceNote: string;
   todayMissing?: ReactNode;
@@ -98,9 +103,11 @@ export interface SkyShotEndProps {
  * in the middle, the score and the flight log on the left and the day's ranking on the right.
  */
 export function SkyShotEnd(props: SkyShotEndProps) {
-  const { locale, state, number, board, onBoardRetry, boardTitle, countdown, member, streak, practiceNote, todayMissing, signIn, copied, promptText, onShare, onArchive, onExit, exitLabel } = props;
+  const { locale, state, number, board, onBoardRetry, boardTitle, countdown, member, streak, pay = null, practiceNote, todayMissing, signIn, copied, promptText, onShare, onArchive, onExit, exitLabel } = props;
   const g = skyShotCopy(locale);
   const d = wordDailyCopy(locale);
+  const { t } = useLocale();
+  const tr = t as unknown as (key: string, params?: Record<string, string | number>) => string;
   // The board is read after the run, so its rank is the newer one once it is there.
   const rank = state.ranked ? (board?.me?.rank ?? state.rank) : state.rank;
   const percent = board ? betterThan(rank, board.players) : null;
@@ -140,7 +147,18 @@ export function SkyShotEnd(props: SkyShotEndProps) {
           {member && (
             <div className="flex items-center gap-2.5 px-4" data-sky-shot-streak-card>
               <Flame className={cn("size-6 shrink-0", streakDays ? "text-brand-yellow" : "text-white/40")} aria-hidden />
-              <p className="text-sm font-black leading-snug" style={poppins}>{streakDays > 0 ? g.streak(streakDays) : g.streakStart}</p>
+              <div className="min-w-0">
+                <p className="text-sm font-black leading-snug" style={poppins}>{streakDays > 0 ? g.streak(streakDays) : g.streakStart}</p>
+                {/* Played: what today paid. Not counted (an old day, a practice run): what playing today pays. */}
+                {pay && (
+                  <>
+                    <p className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-sm font-black tabular-nums text-brand-yellow" data-sky-shot-streak-pay={pay.today}>
+                      <CoinIcon size={15} />+{pay.today.toLocaleString(locale)}
+                    </p>
+                    {pay.next && <p className="mt-0.5 text-[11px] font-semibold leading-snug text-white/55">{tr("streak.payNext", { days: pay.next.days, coins: pay.next.coins.toLocaleString(locale) })}</p>}
+                  </>
+                )}
+              </div>
             </div>
           )}
         </div>

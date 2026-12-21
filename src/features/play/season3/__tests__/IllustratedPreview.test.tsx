@@ -154,14 +154,20 @@ it("moves from the daily challenge to ranked games only after Longshot is comple
   const match = () => container.querySelector('[data-play-card="match"]');
   expect(sky()).toHaveAccessibleName(/The Daily Longshot/);
   expect(sky()).toHaveTextContent("The rarer the answer, the higher the ball");
+  // No streak yet: the card still says this is the streak game, what today pays and that the pay grows.
   expect(sky()).toHaveTextContent("playSeason3.startStreak");
-  expect(sky()).toHaveTextContent("+100");
+  expect(sky()).toHaveTextContent("rewards.calendarToday");
+  expect(sky()).toHaveTextContent("+300");
+  expect(sky()).toHaveTextContent("streak.payGrows");
   expect(match()).toHaveTextContent("1v1");
   expect(sky()).not.toHaveTextContent(/ticket/i);
   expect(match()).not.toHaveTextContent("%");
   rerender(page(true));
+  // A streak: its length, what today pays at that length, and the next step up.
   expect(sky()).toHaveTextContent("playSeason3.streak");
-  expect(sky()).toHaveTextContent("+300");
+  expect(sky()).toHaveTextContent("+500");
+  expect(sky()).toHaveTextContent("streak.payNext");
+  expect(sky()).not.toHaveTextContent("streak.payGrows");
   expect(match()).toHaveTextContent("68%");
   expect(match()).toHaveTextContent("1v1");
   expect(match()).toHaveTextContent("1,840 leaderboard.colRP");
@@ -171,7 +177,10 @@ it("moves from the daily challenge to ranked games only after Longshot is comple
   expect(container.querySelector("h2#ranked-games")).toBeInTheDocument();
   expect(sky()).toHaveTextContent("playSeason3.table");
   expect(container).toHaveTextContent("400 km · 500/700 pts");
-  expect(container).not.toHaveTextContent("+300");
+  // Played: the streak stays on the card with what tomorrow pays.
+  expect(container).toHaveTextContent("playSeason3.streak");
+  expect(container).toHaveTextContent("streak.payTomorrow");
+  expect(container).not.toHaveTextContent("rewards.calendarToday");
 });
 
 it("only previews a settled pointer, and cancels pending or open clips when browsing", () => {
@@ -221,7 +230,7 @@ it("only previews a settled pointer, and cancels pending or open clips when brow
   expect(clip()).toBeNull();
 });
 
-it("uses the account's next unpaid bonus and today's own altitude only in the regular view", () => {
+it("uses the account's own streak pay and today's own altitude only in the regular view", () => {
   const cards = buildSeason3Cards({
     online: [], pages: [], dailyModes: DAILY_CHALLENGE_MODES.filter(mode => mode.slug === "sky-shot"),
     coinModes: [], newSlugs: [], locale: "en", isDailyCompleted: () => false, coinRewardFor: () => undefined,
@@ -235,15 +244,16 @@ it("uses the account's next unpaid bonus and today's own altitude only in the re
   const { container, rerender } = render(page(null));
   expect(container.querySelector('[data-play-card="sky-shot"]')).toHaveAccessibleName(/The Daily Longshot/);
   expect(container).toHaveTextContent("playSeason3.memberPerks");
-  expect(container).not.toHaveTextContent("rewards.calendarStep");
-  const streak = { rule: "sky_shot", today: releaseDay(), days: 2, countedToday: false, milestones: [
-    { days: 3, coins: 100, paid: true }, { days: 7, coins: 325, paid: false },
-  ] };
+  expect(container).not.toHaveTextContent("rewards.calendarToday");
+  const tiers = [{ from: 1, coins: 300 }, { from: 3, coins: 400 }, { from: 7, coins: 500 }];
+  const streak = { rule: "sky_shot", today: releaseDay(), days: 2, countedToday: false, milestones: [], pay: { today: 400, todayDays: 3, next: { days: 7, coins: 500, inDays: 4 }, tiers } };
   client.setQueryData(rewardsQueryKey("a"), { streak });
   client.setQueryData(skyShotStreakQuery("a", "en").queryKey, { current: 2, playedToday: false });
   rerender(page("a"));
-  expect(container).toHaveTextContent("+325");
-  expect(container).not.toHaveTextContent("+100");
+  expect(container).toHaveTextContent("playSeason3.streak");
+  expect(container).toHaveTextContent("rewards.calendarToday");
+  expect(container).toHaveTextContent("+400");
+  expect(container).toHaveTextContent("streak.payNext");
   const refresh = vi.spyOn(client, "invalidateQueries").mockResolvedValue(undefined);
   client.setQueryData(rewardsQueryKey("stale"), { streak: { ...streak, today: addDays(releaseDay(), -1), countedToday: true } });
   client.setQueryData(skyShotStreakQuery("stale", "en").queryKey, { current: 2, playedToday: false });
@@ -253,11 +263,14 @@ it("uses the account's next unpaid bonus and today's own altitude only in the re
   expect(refresh).toHaveBeenCalledWith({ queryKey: rewardsQueryKey("stale") }, { cancelRefetch: false });
   refresh.mockRestore();
   for (const id of ["b", "c"]) {
-    client.setQueryData(rewardsQueryKey(id), { streak: { ...streak, countedToday: true } });
+    client.setQueryData(rewardsQueryKey(id), { streak: { ...streak, days: 6, countedToday: true, pay: { today: 400, todayDays: 6, next: { days: 7, coins: 500, inDays: 1 }, tiers } } });
     client.setQueryData(skyShotStreakQuery(id, "en").queryKey, { current: 2, playedToday: id === "c" });
     client.setQueryData(skyShotBoardQuery(id, "en").queryKey, { day: releaseDay(), me: { userId: "b", score: 400 } });
     rerender(page(id));
-    expect(container).not.toHaveTextContent("+325");
+    // Played: tomorrow's coins (day 7 pays 500), no longer today's.
+    expect(container).toHaveTextContent("streak.payTomorrow");
+    expect(container).toHaveTextContent("+500");
+    expect(container).not.toHaveTextContent("rewards.calendarToday");
     if (id === "b") expect(container).toHaveTextContent("100 km · 400/700 pts");
     else expect(container).not.toHaveTextContent("400/700");
   }

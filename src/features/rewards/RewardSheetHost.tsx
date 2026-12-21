@@ -9,7 +9,8 @@ import { FINISH_EVENT } from "./finishEvents";
 import { ACCOUNT_MISMATCH, fetchGuestTray, fetchRewards, reportTimeZone, type FinishKey, type GuestTray, type RewardsState } from "./rewards.api";
 import { GuestTraySheet } from "./GuestTraySheet";
 import { peekGuestToken } from "@/lib/guest/guestSession";
-import { RewardSheet } from "./RewardSheet";
+import { RewardSheet, sheetHasContent } from "./RewardSheet";
+import { useLocale } from "@/contexts/LocaleContext";
 import { REWARDS_QUERY_KEY, rewardsQueryKey } from "./useRewards";
 import { useRewardOpening } from "./useRewardOpening";
 import { doneWaiting, dropWaitingOf, keepWaiting, waitingRewards } from "./waitingRewards";
@@ -45,6 +46,7 @@ export function RewardSheetHost() {
   const authStatus = useAuthStore((state) => state.status);
   const viewer = useAuthStore((state) => (state.status === "authenticated" ? state.user?.id ?? null : null));
   const queryClient = useQueryClient();
+  const { t } = useLocale();
   // One sheet at a time: a second finish while one is open waits for it to close. Each result is the account's that
   // finished it: only the signed-in viewer's are shown, and a sign-out or another account clears the rest.
   const [queue, setQueue] = useState<Array<{ owner: string; key: FinishKey; state: RewardsState }>>([]);
@@ -57,6 +59,9 @@ export function RewardSheetHost() {
   const [paniniDone, setPaniniDone] = useState<Set<string>>(() => new Set());
   const shown = useRef(new Set<string>());
   const alive = useRef(true);
+  // The lookup outlives renders (it waits and retries): it reads the copy function of the render it finishes in.
+  const tRef = useRef(t as unknown as (key: string, params?: Record<string, string | number>) => string);
+  useEffect(() => { tRef.current = t as unknown as (key: string, params?: Record<string, string | number>) => string; }, [t]);
   const active = authStatus === "authenticated";
   const guest = authStatus === "anonymous";
 
@@ -97,6 +102,9 @@ export function RewardSheetHost() {
       if (signedInAccount() !== owner) return; // another account signed in meanwhile: not its finish
       if (state.finish) {
         queryClient.setQueryData(rewardsQueryKey(owner), { ...state, finish: null });
+        // A finish with nothing to tell (a ranked result: its own result screen showed its coins) opens no sheet.
+        const worthShowing = sheetHasContent(state, tRef.current) || momentForFinish(state) !== null;
+        if (!worthShowing) return doneWaiting({ owner, ...key });
         if (alive.current) setQueue((list) => [...list, { owner, key, state }]);
         return;
       }
