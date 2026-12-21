@@ -66,21 +66,6 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: CodenamesSe
 }
 
 export const codenamesScreens: RoomGameScreens<CodenamesServerView, CodenamesServerCommand> = {
-  stage: {
-    cues(prev, next, cue) {
-      if (!prev) cue.onIntro();
-      if (next.result && !prev?.result) {
-        next.players.filter(p => p.team === next.result?.winner).forEach(p => cue.onCelebrate(p.seat));
-      } else if (prev && next.history.length) {
-        const flips = next.history.flatMap(turn => turn.flips);
-        const last = flips.at(-1);
-        if (last && flips.length > prev.history.reduce((n, turn) => n + turn.flips.length, 0)) {
-          if (last.key === `t${next.players.find(p => p.seat === last.seat)?.team}`) cue.onCorrect(last.seat);
-          else cue.onMiss(last.seat);
-        }
-      }
-    },
-  },
   brand: (locale) => codenamesCopy(locale).brand,
   Board,
   Results,
