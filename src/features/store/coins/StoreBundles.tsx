@@ -63,7 +63,7 @@ function PackRow({ pack, price, disabled, onBuy }: { pack: CoinPackView; price: 
   const { t } = useLocale();
   return (
     <button type="button" onClick={onBuy} disabled={disabled} data-store-pack={pack.slug}
-      className="relative flex min-h-[72px] w-full flex-col items-center justify-center gap-1.5 rounded-[14px] border-2 px-1.5 py-2 font-poppins text-white transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page disabled:cursor-not-allowed disabled:hover:brightness-100 sm:flex-row sm:gap-3 sm:px-3"
+      className="relative flex min-h-[72px] w-full flex-col items-center justify-center gap-1.5 rounded-[14px] border-2 px-1.5 py-2 font-poppins text-white transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page disabled:cursor-not-allowed disabled:hover:brightness-100 xl:flex-row xl:gap-3 xl:px-3"
       style={{ backgroundColor: CARD_BG, borderColor: pack.tag ? "#FFE500" : "rgba(186,2,232,0.75)" }}>
       {pack.tag && (
         <span className="absolute -top-2.5 left-1/2 max-w-[94%] -translate-x-1/2 truncate rounded-full bg-brand-yellow px-2 py-0.5 text-[9px] uppercase text-black sm:text-[10px]" style={H}>
@@ -73,7 +73,7 @@ function PackRow({ pack, price, disabled, onBuy }: { pack: CoinPackView; price: 
       <span className="relative size-9 shrink-0 sm:size-11">
         <Image src={pack.art} alt="" fill sizes="44px" className="object-contain" draggable={false} />
       </span>
-      <span className="flex min-w-0 items-center gap-1 text-[14px] tabular-nums sm:flex-1 sm:text-[18px]" style={H}>
+      <span className="flex min-w-0 items-center gap-1 text-[14px] tabular-nums xl:flex-1 sm:text-[18px]" style={H}>
         <CoinIcon size={16} />{pack.coins.toLocaleString()}<span className="sr-only"> {t("common.altCoins")}</span>
       </span>
       <span className={cn("flex min-h-8 max-w-full shrink-0 items-center justify-center rounded-[10px] px-2.5 py-1 text-center text-[13px] uppercase tabular-nums text-white sm:min-h-10 sm:px-3.5 sm:text-[15px]", disabled && "opacity-50")}

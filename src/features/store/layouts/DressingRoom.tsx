@@ -34,6 +34,8 @@ const GROUPS: ReadonlyArray<{ id: string; title: MessageKey | null; ids: readonl
 ];
 
 const outsideSearch = new Set(["crates", "stickers"]);
+/** The real-money offers on top of the page (StoreOffers): not a section of the list, but links still point at it. */
+const OFFERS_ID = "coins";
 
 interface Props {
   /** Every block of the page by id (STORE_ORDER's and the split slots'). */
@@ -116,7 +118,15 @@ export function DressingRoom({ sections, present, counts, header, customization 
       const url = new URL(link.href, window.location.href);
       const raw = decodeURIComponent(url.hash.slice(1));
       const id = ALIAS[raw] ?? raw;
-      if (url.origin !== window.location.origin || url.pathname !== window.location.pathname || url.search || !ids.includes(id)) return;
+      if (url.origin !== window.location.origin || url.pathname !== window.location.pathname || url.search) return;
+      // The coin pill (`/store#coins`): the offers on top of the page, which a search hides. Clear it, then go up to them.
+      if (id === OFFERS_ID) {
+        e.preventDefault();
+        clearSearch?.();
+        toTop();
+        return;
+      }
+      if (!ids.includes(id)) return;
       e.preventDefault();
       if (outsideSearch.has(id)) clearSearch?.();
       else if (searchKey) setPick({ key: searchKey, id });
