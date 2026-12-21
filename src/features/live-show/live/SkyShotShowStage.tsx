@@ -57,7 +57,7 @@ const seedOf = (text: string) => [...text].reduce((sum, ch) => (sum * 31 + ch.ch
 
 interface Kicked { tier: number | null; points: number; name: string | null }
 
-export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnswer, eliminated, ack, lastAck, retryNonce, onAnswer, score, rank, alive, selfUserId, board, onExit }: {
+export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnswer, eliminated, ack, lastAck, recovering = false, retryNonce, onAnswer, score, rank, alive, selfUserId, board, onExit }: {
   attempt: WlDispatchEventPayload;
   /** Questions in the round. */
   total: number;
@@ -70,6 +70,8 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
   eliminated: boolean;
   ack: WlAnswerAck | null;
   lastAck: WlAnswerAck | null;
+  /** Your answer's reply was lost to a disconnect and is being asked for again: still being checked, not a miss. */
+  recovering?: boolean;
   retryNonce: number;
   onAnswer: (answer: unknown) => void;
   score: number;
@@ -91,7 +93,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
 
   // An answer waiting for its ack, for this question only; one that never hears back stops blocking after a while.
   const [pendingRaw, setPendingRaw] = useState<{ id: string; at: number } | null>(null);
-  const pending = pendingRaw !== null && pendingRaw.id === id && now - pendingRaw.at < PENDING_MAX_MS;
+  const pending = recovering || (pendingRaw !== null && pendingRaw.id === id && now - pendingRaw.at < PENDING_MAX_MS);
   const setPending = (on: boolean) => setPendingRaw(on ? { id, at: now } : null);
 
   // Your kicks so far, by question.
