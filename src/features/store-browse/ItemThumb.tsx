@@ -99,7 +99,7 @@ export function Art({ item, customization }: { item: BrowseItem; customization: 
       return <CardAnimStill id={art.id} customization={customization} />;
     case "frame":
       return (
-        <RankFrameCard tier="Academy" tierLabel="" customization={customization} flairFrame={art.frame} className="w-[58%] max-w-[104px] sm:w-[58%]" sizes="104px" />
+        <RankFrameCard previewFrame tier="Academy" tierLabel="" customization={customization} flairFrame={art.frame} className="w-[58%] max-w-[104px] sm:w-[58%]" sizes="104px" />
       );
     case "title":
       return (

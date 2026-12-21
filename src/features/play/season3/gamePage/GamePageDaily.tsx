@@ -174,7 +174,7 @@ function MiniBoard({ title, data, loading, error, onRetry, unit, points }: {
                   <div className="flex items-center gap-3 rounded-[14px] bg-brand-blue px-3 py-2.5 font-poppins text-white" data-sky-shot-board-me>
                     <span className="w-11 shrink-0 text-center text-[14px] font-black">–</span>
                     <span className="h-[44px] w-[31px] shrink-0" dir="ltr">
-                      <TierFrameAvatar tier="" avatarCustomization={viewer?.avatar_customization} avatarFallback={viewer?.avatar_url || userId} countryCode={viewer?.country} size="sm" className="origin-top-left scale-[0.7]" />
+                      <TierFrameAvatar leaderboard tier="" avatarCustomization={viewer?.avatar_customization} avatarFallback={viewer?.avatar_url || userId} countryCode={viewer?.country} size="sm" className="origin-top-left scale-[0.7]" />
                     </span>
                     <span className="min-w-0 flex-1 [overflow-wrap:anywhere] font-fun text-[15px] font-black uppercase">{t("playSeason3.gamePage.skyShot.you")}</span>
                     <span className="max-w-[40%] text-end text-[13px] font-bold [overflow-wrap:anywhere]">{t("playSeason3.gamePage.skyShot.notPlayed")}</span>
@@ -209,7 +209,7 @@ function BoardRow({ row, mine, unit, points, locale }: { row: WordBoardRow; mine
         <span className={cn("w-11 shrink-0 text-center text-[14px] font-black tabular-nums", top3 && !mine && "text-brand-yellow")}>{row.rank.toLocaleString(locale)}</span>
         {/* The small tier card shrunk to row height (44 × 62 at its smallest). */}
         <span className="h-[44px] w-[31px] shrink-0" dir="ltr">
-          <TierFrameAvatar tier={row.tier ?? ""} avatarCustomization={row.avatarCustomization} avatarFallback={row.avatarUrl || row.userId} countryCode={row.country} size="sm" className="origin-top-left scale-[0.7]" />
+          <TierFrameAvatar leaderboard tier={row.tier ?? ""} avatarCustomization={row.avatarCustomization} avatarFallback={row.avatarUrl || row.userId} countryCode={row.country} size="sm" className="origin-top-left scale-[0.7]" />
         </span>
         <span className="min-w-0 flex-1 [overflow-wrap:anywhere] font-fun text-[15px] font-black uppercase">{row.username}</span>
         <span className="shrink-0 text-[14px] font-bold tabular-nums">

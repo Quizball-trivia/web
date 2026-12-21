@@ -9,6 +9,8 @@ vi.mock("@/lib/config", async (importOriginal) => ({ ...(await importOriginal<ty
 vi.mock("@/components/AvatarDisplay", () => ({ AvatarDisplay: () => <div data-testid="plain-avatar" />, AvatarFlag: () => null }));
 vi.mock("@/components/AvatarPreview", () => ({ AvatarPreview: () => <div data-testid="figure" /> }));
 
+const { TierFrameAvatar } = await import("@/components/TierFrameAvatar");
+const { RankFrameCard } = await import("@/features/profile/components/RankFrameCard");
 const { FutCard } = await import("@/features/zone-match/ZoneMatchFutCard");
 const { SeatFlairAvatar, SeatFlairTitle } = await import("../SeatFlair");
 const { wordSeats } = await import("@/features/wordgames/RoomGameShell");
@@ -29,14 +31,28 @@ const wrap = (node: React.ReactNode) => render(<FixedLocaleProvider locale="en">
 describe("seat flair (Season 3 on)", () => {
   afterEach(cleanup);
 
-  it("draws the frame and the title where the seat wears them, the same ball pose without a shield otherwise", () => {
+  it("reserves the shield for leaderboard rows, even with a frame equipped", () => {
+    const frame = { kind: "store", id: "frame_chalk" } as const;
+    const { container } = wrap(<>
+      <TierFrameAvatar tier="Legend" avatarCustomization={LOOK} flairFrame={frame} />
+      <RankFrameCard tier="Legend" tierLabel="Legend" customization={LOOK} flairFrame={frame} portrait />
+      <TierFrameAvatar tier="Academy" avatarCustomization={LOOK} />
+    </>);
+    expect(container.querySelector('[data-flair-frame], [data-frame-figure], img[src*="_frame.png"]')).toBeNull();
+    cleanup();
+    wrap(<TierFrameAvatar leaderboard tier="Legend" avatarCustomization={LOOK} flairFrame={frame} />);
+    expect(document.querySelector('[data-flair-frame="frame_chalk"]')).not.toBeNull();
+    expect(document.querySelector('[data-frame-figure="store"]')).not.toBeNull();
+  });
+
+  it("keeps equipped titles and balls without drawing a frame on game seats", () => {
     wrap(
       <>
         <SeatFlairAvatar customization={LOOK} flair={{ ...FRAMED, ball: "winter" }} width={46} fallback={<div data-testid="fallback" />} />
         <SeatFlairTitle flair={FRAMED} />
       </>,
     );
-    expect(document.querySelector('[data-flair-frame="frame_chalk"]')).not.toBeNull();
+    expect(document.querySelector("[data-flair-frame]")).toBeNull();
     expect(screen.queryByTestId("fallback")).toBeNull();
     expect(document.querySelector('img[src*="winter.webp"]')).not.toBeNull();
     expect(screen.getByText("Hat-Trick Hero")).toBeInTheDocument();
@@ -62,9 +78,10 @@ describe("seat flair (Season 3 on)", () => {
     const { container } = wrap(
       <FutCard width={140} slots={[]} seat={{
         name: "Rival", avatarCustomization: LOOK, rankPoints: null,
-        ballId: "leather", flair: { ...PLAIN, ball: "winter" },
+        ballId: "leather", flair: { ...FRAMED, ball: "winter" },
       }} />,
     );
+    expect(container.querySelector("[data-fut-frame], [data-flair-frame]")).toBeNull();
     const sprites = container.querySelectorAll('img[src*="/assets/balls/toon/"]');
     expect(sprites).toHaveLength(4);
     for (const sprite of sprites) expect(sprite.getAttribute("src")).toContain("/winter.webp");
@@ -90,12 +107,11 @@ describe("seat flair (Season 3 on)", () => {
         selfUserId="seat-1" onPlayAgain={() => {}} onMainMenu={() => {}} hideXp useGivenRanks
       />,
     );
-    // The podium draws each framed seat twice (phone and desktop sizes); the title once, in its block.
-    expect(document.querySelectorAll('[data-flair-frame="frame_chalk"]').length).toBe(2);
+    expect(document.querySelector("[data-flair-frame]")).toBeNull();
     expect(screen.getAllByText("Hat-Trick Hero")).toHaveLength(1);
   });
 
-  it("a 1v1 result names both players, each in their frame with their title", () => {
+  it("a 1v1 result keeps both players and their titles without frames", () => {
     const seats = [
       { seat: 0, name: "Player 0", avatar: LOOK, status: "in" as const, score: 3, flair: PLAIN },
       { seat: 1, name: "Player 1", avatar: LOOK, status: "withdrawn" as const, score: 1, flair: FRAMED },
@@ -103,7 +119,7 @@ describe("seat flair (Season 3 on)", () => {
     wrap(<ResultSeats seats={seats} me={0} rival={1} youLabel="You" />);
     expect(screen.getByText("You")).toBeInTheDocument();
     expect(screen.getByText("Player 1")).toBeInTheDocument();
-    expect(document.querySelectorAll('[data-flair-frame="frame_chalk"]')).toHaveLength(1);
+    expect(document.querySelector("[data-flair-frame]")).toBeNull();
     expect(document.querySelectorAll('img[src*="classic.webp"]')).toHaveLength(2);
     expect(screen.getByText("Hat-Trick Hero")).toBeInTheDocument();
   });

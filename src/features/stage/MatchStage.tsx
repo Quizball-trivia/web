@@ -15,7 +15,7 @@ import { standTeams } from '@/features/zone-match/zoneMatch.crowd';
 import type { BallStyle } from '@/features/zone-match/zoneMatch.ballSkin';
 import { CardFigure } from '@/features/card-animations/CardFigure';
 import type { CardAnimationId } from '@/features/card-animations/catalog';
-import { FlairFrame, type FrameRef } from '@/features/flair/FlairFrame';
+import type { FrameRef } from '@/features/flair/FlairFrame';
 import { PlayerTitle } from '@/features/flair/PlayerTitle';
 import type { PlayerTitleValue } from '@/features/flair/catalog';
 import type { StandTeams } from '@/features/stadium/Stadium3D';
@@ -237,18 +237,13 @@ function Scoreboard({ cue, className, top }: { cue: StageCue; className?: string
   );
 }
 
-/** A seat in a header bar: framed figure doing its card animation, name, title. For screens whose HUD has no seats. */
+/** A seat in a header bar: figure doing its card animation, name, title. For screens whose HUD has no seats. */
 export function StageSeatCard({ seat, color, align = 'left', animate = true, compact = false }: { seat: StageSeat; color: string; align?: 'left' | 'right'; animate?: boolean; compact?: boolean }) {
-  const { frame, title, cardAnimation } = seat.items;
+  const { title, cardAnimation } = seat.items;
   return (
     <div className={cn('flex min-w-0 items-center gap-2', align === 'right' && 'flex-row-reverse text-right', compact && 'gap-1')} data-stage-seat-card>
       <div className={cn('relative h-[58px] w-[40px] shrink-0', compact && 'origin-left scale-[0.8]')}>
-        {frame && (
-          <div className="absolute inset-0">
-            <FlairFrame frame={frame} size="row" />
-          </div>
-        )}
-        <div className={cn('absolute left-1/2 w-[34px] -translate-x-1/2', frame ? 'top-[2px]' : 'top-0')}>
+        <div className="absolute left-1/2 top-0 w-[34px] -translate-x-1/2">
           <CardFigure customization={seat.look} animation={animate ? cardAnimation ?? null : null} />
         </div>
       </div>
