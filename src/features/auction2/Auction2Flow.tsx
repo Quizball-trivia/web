@@ -6,16 +6,13 @@ import { QuitMatchModal } from '@/components/match/QuitMatchModal';
 import type { AvatarCustomization } from '@/types/game';
 import { AUCTION_QUIT_MODAL_THEME } from '@/features/auction/constants/auction.constants';
 import { AuctionLeaveControl } from '@/features/auction/components/shared/AuctionLeaveControl';
-import { AuctionEntrance } from './components/AuctionEntrance';
 import { Auction2BiddingScreen } from './components/Auction2BiddingScreen';
 import { AUCTION2_FORMATION_SHAPES, Auction2FormationScreen, Auction2TacticsScreen } from './components/Auction2SetupScreens';
 import { Auction2TournamentScreen } from './components/Auction2TournamentScreen';
 import type { Auction2FormationName, Auction2State } from './types';
 import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
 import { useRankResult } from '@/features/online-kit/useRankResult';
-import { useRankStakesAnswer } from '@/features/online-kit/useRankStakes';
 import { SEASON_3_ENABLED } from '@/lib/config';
-import { useAuction2Host } from './host/useAuction2Host';
 import { useAuction2Audio } from './useAuction2Audio';
 import type { UseAuction2MatchResult } from './useAuction2Match';
 
@@ -24,10 +21,6 @@ const ERROR_VISIBLE_MS = 2_500;
 interface Auction2FlowProps {
   match: UseAuction2MatchResult;
   state: Auction2State;
-  /** Where the shared pre-match sequence is; null when this screen joined a match already under way. */
-  preMatchStage: 'lineup' | 'showdown' | 'countdown' | 'done' | null;
-  countdownEndsAtMs: number | null;
-  practice?: boolean;
   selfCustomization?: AvatarCustomization | null;
   playerClubId?: string | null;
   rematchStatus?: 'pending' | 'unavailable';
@@ -36,13 +29,10 @@ interface Auction2FlowProps {
   onExit: () => void;
 }
 
-/** One Auction 2.0 match from the showdown to the final standings. */
+/** One Auction 2.0 match from the formation pick to the final standings; the showdown before it is the search screen's. */
 export function Auction2Flow({
   match,
   state,
-  preMatchStage,
-  countdownEndsAtMs,
-  practice,
   selfCustomization,
   playerClubId,
   rematchStatus,
@@ -70,10 +60,7 @@ export function Auction2Flow({
 
   const selfSeatId = match.selfSeat?.seatId ?? null;
   const rank = useRankResult(state.matchId, SEASON_3_ENABLED && !state.friendly && state.phase === 'finished', 'auction');
-  // As the table was admitted: who is rated, at what Elo, and what each finishing place is worth.
-  const stakes = useRankStakesAnswer('auction', state.matchId, !practice && !state.friendly && state.phase === 'created');
   useAuction2Audio(state, selfSeatId, match.serverOffsetMs);
-  useAuction2Host(state, selfSeatId, match.serverOffsetMs, preMatchStage);
   // The server refuses a take-back only once the whole table is ready (the auction is starting): told by its reason, never by how long it took.
   const unreadyRefused = error !== null && takeBack !== null && error.at >= takeBack.at && state.phase === 'created' && /every manager is ready/i.test(error.message);
   const ownFormation = match.own && match.own.formation in AUCTION2_FORMATION_SHAPES ? (match.own.formation as Auction2FormationName) : null;
@@ -97,13 +84,8 @@ export function Auction2Flow({
     />
   );
 
-  if (state.phase === 'created' && preMatchStage && preMatchStage !== 'done') {
-    return <AuctionEntrance key={state.matchId} seats={state.seats} self={selfSeatId} fallback={selfCustomization}
-      stakes={stakes} endsAt={countdownEndsAtMs} />;
-  }
-
   if (state.phase === 'created') {
-    // The shared pre-match sequence is over (or was missed): the last seconds before the first lot are for the formation.
+    // The showdown is over (or was missed): the last seconds before the first lot are for the formation.
     return (
       <>
         <Auction2FormationScreen

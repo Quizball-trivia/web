@@ -277,7 +277,7 @@ export function Lectern({ groupRef, gavelRef }: { groupRef?: RefObject<THREE.Gro
 }
 
 /** The room itself: its lights, floor, carpet and back wall. */
-export function Room({ level, wall: style = DEFAULT_WALL }: { level?: RefObject<number>; wall?: WallStyle }) {
+export function Room({ level, wall: style = DEFAULT_WALL, stillWithin }: { level?: RefObject<number>; wall?: WallStyle; stillWithin?: number }) {
   const ambient = useRef<THREE.AmbientLight>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
   const lamp = useRef<THREE.PointLight>(null);
@@ -348,7 +348,7 @@ export function Room({ level, wall: style = DEFAULT_WALL }: { level?: RefObject<
           </mesh>
         </>
       )}
-      {style === 'gallery' && <ShirtFrames level={level} />}
+      {style === 'gallery' && <ShirtFrames level={level} stillWithin={stillWithin} />}
       {style === 'trophies' && <TrophyCases />}
     </>
   );
