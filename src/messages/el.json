@@ -1482,6 +1482,12 @@
     "createJoin": "Δημιουργία / Συμμετοχή"
   },
   "friend": {
+    "auctionOptionRounds": "Πρωτάθλημα",
+    "auctionRoundsOne": "Ένας γύρος",
+    "auctionRoundsTwo": "Εντός και εκτός",
+    "auctionOptionKnockout": "Μετά το πρωτάθλημα",
+    "auctionKnockoutFinal": "Τελικός (οι δύο πρώτοι)",
+    "auctionKnockoutSemis": "Ημιτελικοί (οι τέσσερις πρώτοι)",
     "createRoom": "Δημιούργησε δωμάτιο",
     "joinLobby": "Μπες στο δωμάτιο",
     "startNewLobby": "Δημιούργησε νέο",
@@ -3088,6 +3094,19 @@
     "noAnswer": "χωρίς απάντηση"
   },
   "auction2": {
+    "marketReport": "Αναφορά αγοράς",
+    "marketSteal": "Η ευκαιρία της δημοπρασίας",
+    "marketStealNote": "{manager} πλήρωσε {price}",
+    "marketFlop": "Η μεγαλύτερη αποτυχία",
+    "marketFlopNote": "{manager} πλήρωσε {price}",
+    "marketPriciest": "Η ακριβότερη μεταγραφή",
+    "marketPriciestNote": "{manager} πλήρωσε {price}",
+    "marketBest": "Ο καλύτερος παίκτης που αγοράστηκε",
+    "marketBestNote": "{manager} πλήρωσε {price}",
+    "marketSpender": "Ο μεγαλύτερος σπάταλος",
+    "marketSaver": "Τα περισσότερα χρήματα",
+    "semiFinalN": "Ημιτελικός {n}",
+    "yourSemi": "Ο ημιτελικός σου",
     "semiFinals": "Ημιτελικοί",
     "watchSemisTitle": "Επόμενο: οι ημιτελικοί",
     "watchSemisHint": "Δεν είσαι στους ημιτελικούς. Δες {a} και {b}.",

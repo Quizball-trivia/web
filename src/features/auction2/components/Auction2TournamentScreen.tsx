@@ -42,6 +42,7 @@ import { useServerNow } from '../useAuction2Match';
 import { FootballerPhoto, PositionBadge, RatingChip, SeatAvatar, SeatFigure } from './Auction2Bits';
 import { Auction2MatchView, colorOfSeat, teamOf } from './Auction2MatchView';
 import { Auction2GoalOfTournament } from './Auction2GoalOfTournament';
+import { Auction2MarketReport } from './Auction2MarketReport';
 import { Auction2Podium } from './Auction2Podium';
 import { MatchPitch } from './MatchPitch';
 import { SquadOnPitch, TacticPicker, tacticLabel } from './Auction2SetupScreens';
@@ -111,9 +112,14 @@ export function Auction2TournamentScreen({
   const semis = tournament.semis ?? [];
   const hasSemis = semis.length > 0;
   const semiMs = hasSemis ? timeline.semiMs ?? timeline.matchdayMs : 0;
+  // A semi-final level after ninety minutes has its shootout played out before the final.
+  const semisOnPenalties = semis.some((fixture) => fixture.penalties);
+  const semiShootoutMs = semisOnPenalties ? timeline.shootoutMs ?? 0 : 0;
   const stage = replayOver || startedAt === null
     ? ({ kind: 'done' } as const)
-    : tournamentStageAt(now - startedAt, timeline, matchdays, onPenalties, hasSemis);
+    : tournamentStageAt(now - startedAt, timeline, matchdays, onPenalties, hasSemis, semisOnPenalties);
+  // The last part of the intro is the market report: the steals and the flops, once every rating is out.
+  const marketShown = stage.kind === 'intro' && Boolean(timeline.marketMs) && stage.progress * timeline.introMs >= timeline.introMs - (timeline.marketMs ?? 0);
 
   const completedMatchdays = stage.kind === 'intro'
     ? 0
@@ -123,7 +129,7 @@ export function Auction2TournamentScreen({
   // The change window pushes back everything that comes after it.
   const pausedBefore = (matchday: number) => Array.from({ length: Math.max(0, matchday - 1) }, (_, index) => changeMsAfter(timeline, index + 1, matchdays)).reduce((sum, ms) => sum + ms, 0);
   const leagueEndsAt = (startedAt ?? 0) + timeline.introMs + matchdays * (timeline.matchdayMs + timeline.tableMs) + pausedBefore(matchdays + 1);
-  const finalStartsAt = leagueEndsAt + semiMs;
+  const finalStartsAt = leagueEndsAt + semiMs + semiShootoutMs;
   const matchdayStartedAt = (matchday: number) => (startedAt ?? 0) + timeline.introMs + (matchday - 1) * (timeline.matchdayMs + timeline.tableMs) + pausedBefore(matchday);
   const quit = useMemo(() => new Set(state.seats.filter((seat) => seat.forfeited).map((seat) => seat.seatId)), [state.seats]);
   const table = tableAfter(tournament, completedMatchdays, [], quit);
@@ -164,13 +170,13 @@ export function Auction2TournamentScreen({
 
   return (
     <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col">
-      <div className={`relative z-10 mx-auto flex w-full flex-1 flex-col gap-4 px-3 pb-8 pt-14 sm:px-6 sm:pt-8 ${stage.kind === 'matchday' || (stage.kind === 'intro' && bigTable) ? 'max-w-6xl' : stage.kind === 'awards' || stage.kind === 'done' ? 'max-w-4xl' : 'max-w-3xl'}`}>
+      <div className={`relative z-10 mx-auto flex w-full flex-1 flex-col gap-4 px-3 pb-8 pt-14 sm:px-6 sm:pt-8 ${stage.kind === 'matchday' || stage.kind === 'semis' || stage.kind === 'semiShootout' || (stage.kind === 'intro' && bigTable && !marketShown) ? 'max-w-6xl' : stage.kind === 'awards' || stage.kind === 'done' || marketShown ? 'max-w-5xl' : 'max-w-3xl'}`}>
         <h1 className="text-center text-xl uppercase tracking-wide text-white sm:text-2xl" style={poppins}>
-          {stage.kind === 'intro' && t('auction2.squadsReady')}
+          {stage.kind === 'intro' && t(marketShown ? 'auction2.marketReport' : 'auction2.squadsReady')}
           {stage.kind === 'matchday' && t('auction2.matchday', { n: stage.matchday })}
           {stage.kind === 'table' && t('auction2.leagueTable')}
           {stage.kind === 'change' && (watchingFinal ? t(hasSemis ? 'auction2.watchSemisTitle' : 'auction2.watchFinalTitle') : t('auction2.changeTitle'))}
-          {stage.kind === 'semis' && t('auction2.semiFinals')}
+          {(stage.kind === 'semis' || stage.kind === 'semiShootout') && t('auction2.semiFinals')}
           {stage.kind === 'final' && t('auction2.final')}
           {stage.kind === 'shootout' && t('auction2.final')}
           {(stage.kind === 'awards' || stage.kind === 'done') && t('auction2.finalStandings')}
@@ -178,10 +184,11 @@ export function Auction2TournamentScreen({
         {(stage.kind === 'matchday' || stage.kind === 'table') && <RoundLine tournament={tournament} matchday={stage.matchday} />}
         {stage.kind === 'change' && !watchingFinal && <RoundLine tournament={tournament} matchday={stage.matchday + 1} upcoming />}
 
-        {stage.kind === 'intro' && tournament.titleChances && (
+        {marketShown && <Auction2MarketReport state={state} selfSeatId={self} />}
+        {stage.kind === 'intro' && !marketShown && tournament.titleChances && (
           <p className="-mt-2 text-center text-[11px] text-white/60" style={poppins}>{t('auction2.titleChanceHint')}</p>
         )}
-        {stage.kind === 'intro' && (
+        {stage.kind === 'intro' && !marketShown && (
           // Every manager's eleven, side by side, with the tactic they chose now revealed.
           <div className={bigTable ? `grid gap-3 sm:grid-cols-2 lg:grid-cols-3 ${state.seats.length > 6 ? 'xl:grid-cols-4' : ''}` : 'grid gap-3 sm:grid-cols-2'}>
             {state.seats.map((seat, index) => {
@@ -343,42 +350,32 @@ export function Auction2TournamentScreen({
           </div>
         )}
 
-        {stage.kind === 'semis' && (() => {
-          // Both semi-finals at once: a manager in one watches his own on the pitch, everyone else the first.
-          const mine = semis.find(playsOn) ?? semis[0];
-          const other = semis.find((fixture) => fixture !== mine);
-          const scoreOf = (fixture: Auction2Fixture) => {
-            const script = scripts.get(fixture.fixtureId);
-            return script ? scoreAt(script, fixture, stage.elapsedMs) : scoreAtMinute(fixture, Math.min(90, Math.floor(stage.progress * 100)));
-          };
+        {(stage.kind === 'semis' || stage.kind === 'semiShootout') && (() => {
+          // Both semi-finals at once, each on its own full pitch: the viewer's own (if he is in one) first.
+          const mine = semis.find(playsOn);
+          const ordered = mine ? [mine, ...semis.filter((fixture) => fixture !== mine)] : semis;
           return (
-            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_350px]">
-              <Auction2MatchView
-                key={mine.fixtureId}
-                state={state}
-                fixture={mine}
-                stageMs={semiMs}
-                stageStartedAt={leagueEndsAt}
-                now={now}
-                serverOffsetMs={serverOffsetMs}
-                selfSeatId={self}
-                onScore={(home, away) => setLiveScore((old) => (old && old.fixtureId === mine.fixtureId && old.home === home && old.away === away ? old : { fixtureId: mine.fixtureId, home, away }))}
-              />
-              {other && (
-                <aside className="flex flex-col gap-2 lg:sticky lg:top-4">
-                  <p className="px-1 text-xs uppercase tracking-wide text-white/70" style={poppins}>{t('auction2.otherSemi')}</p>
-                  <OtherMatch
+            <div className="grid items-start gap-4 lg:grid-cols-2">
+              {ordered.map((fixture, index) => (
+                <div key={fixture.fixtureId} className="flex min-w-0 flex-col gap-2">
+                  <p className="px-1 text-xs uppercase tracking-wide text-white/70" style={poppins}>
+                    {t('auction2.semiFinalN', { n: semis.indexOf(fixture) + 1 })}{mine === fixture ? ` · ${t('auction2.yourSemi')}` : ''}
+                  </p>
+                  <Auction2MatchView
                     state={state}
-                    fixture={other}
-                    score={scoreOf(other)}
-                    script={scripts.get(other.fixtureId) ?? null}
-                    elapsedMs={stage.elapsedMs}
+                    fixture={fixture}
+                    stageMs={semiMs}
                     stageStartedAt={leagueEndsAt}
+                    now={now}
                     serverOffsetMs={serverOffsetMs}
+                    selfSeatId={self}
+                    // Only a semi-final that ended level has a shootout; the other sits at full time meanwhile.
+                    shootout={stage.kind === 'semiShootout' && fixture.penalties ? { startedAt: leagueEndsAt + semiMs, durationMs: semiShootoutMs } : null}
+                    onScore={index === 0 ? (home, away) => setLiveScore((old) => (old && old.fixtureId === fixture.fixtureId && old.home === home && old.away === away ? old : { fixtureId: fixture.fixtureId, home, away })) : undefined}
                   />
-                  <p className="px-1 text-[11px] text-white/50" style={poppins}>{t('auction2.semiWinnersHint')}</p>
-                </aside>
-              )}
+                </div>
+              ))}
+              <p className="text-center text-[11px] text-white/50 lg:col-span-2" style={poppins}>{t('auction2.semiWinnersHint')}</p>
             </div>
           );
         })()}

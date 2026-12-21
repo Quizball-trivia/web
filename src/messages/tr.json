@@ -1482,6 +1482,12 @@
     "createJoin": "Oluştur / Katıl"
   },
   "friend": {
+    "auctionOptionRounds": "Lig",
+    "auctionRoundsOne": "Tek maç",
+    "auctionRoundsTwo": "İç saha ve deplasman",
+    "auctionOptionKnockout": "Ligden sonra",
+    "auctionKnockoutFinal": "Final (ilk ikisi)",
+    "auctionKnockoutSemis": "Yarı finaller (ilk dört)",
     "createRoom": "Oda Oluştur",
     "joinLobby": "Lobiye Katıl",
     "startNewLobby": "Yeni Bir Oluştur",
@@ -3088,6 +3094,19 @@
     "noAnswer": "cevap yok"
   },
   "auction2": {
+    "marketReport": "Piyasa raporu",
+    "marketSteal": "Açık artırmanın kelepiri",
+    "marketStealNote": "{manager} {price} ödedi",
+    "marketFlop": "En büyük hayal kırıklığı",
+    "marketFlopNote": "{manager} {price} ödedi",
+    "marketPriciest": "En pahalı transfer",
+    "marketPriciestNote": "{manager} {price} ödedi",
+    "marketBest": "Alınan en iyi oyuncu",
+    "marketBestNote": "{manager} {price} ödedi",
+    "marketSpender": "En çok harcayan",
+    "marketSaver": "En çok parası kalan",
+    "semiFinalN": "Yarı final {n}",
+    "yourSemi": "Senin yarı finalin",
     "semiFinals": "Yarı finaller",
     "watchSemisTitle": "Sıradaki: yarı finaller",
     "watchSemisHint": "Yarı finalde değilsin. {a} ve {b} maçlarını izle.",

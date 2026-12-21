@@ -264,6 +264,8 @@ export interface Auction2Ranking {
 
 export interface Auction2Timeline {
   introMs: number;
+  /** The last part of the intro: the market report (steals and flops) once the squads have been shown. */
+  marketMs?: number;
   matchdayMs: number;
   tableMs: number;
   /** After this matchday's table the managers may change their tactic… */
