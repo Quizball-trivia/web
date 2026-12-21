@@ -1,6 +1,7 @@
 "use client";
 
 import { LobbyHubLayout } from "./LobbyHubLayout";
+import { SocialNavigation } from "./SocialNavigation";
 import { useFrameResolver } from "@/features/flair/useCardFrame";
 import { wlFramePlace } from "@/lib/avatars/frames";
 import { WlFrameAvatar } from "@/features/weekend-league/rewards/WlFrame";
@@ -838,7 +839,7 @@ export function SocialScreen() {
   };
 
   return (
-    <LobbyHubLayout header={<h1 className="py-4 font-poppins text-2xl font-bold uppercase text-white md:text-3xl">{t("navigation.friends")}</h1>}>
+    <LobbyHubLayout header={<SocialNavigation active="friends" incomingCount={requestsQuery.data?.incomingCount ?? 0} />}>
       <div className="mx-auto max-w-3xl pb-6 font-fun">
         <div className="relative w-full">
           <Search
