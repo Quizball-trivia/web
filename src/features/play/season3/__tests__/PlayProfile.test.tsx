@@ -1,0 +1,108 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { PlayProfile } from "../redesign/PlayProfile";
+
+const session = vi.hoisted(() => ({ user: null as { id: string; country?: string } | null }));
+const auth = vi.hoisted(() => ({ open: vi.fn() }));
+const streak = vi.hoisted(() => ({ days: 0, enabled: [] as boolean[] }));
+const figure = vi.hoisted(() => ({ animations: [] as (string | null)[] }));
+
+vi.mock("@/stores/auth.store", () => ({ useAuthStore: (select: (s: typeof session) => unknown) => select(session) }));
+vi.mock("@/stores/authPrompt.store", () => ({ useAuthPromptStore: (select: (s: typeof auth) => unknown) => select(auth) }));
+vi.mock("@/contexts/LocaleContext", () => ({
+  useLocale: () => ({ locale: "en", t: (key: string, values?: Record<string, unknown>) => (values ? `${key} ${JSON.stringify(values)}` : key) }),
+}));
+vi.mock("@/contexts/PlayerContext", () => ({ usePlayer: () => ({ player: { username: "striker9", level: 4, avatar: "a1", avatarCustomization: null } }) }));
+vi.mock("@/lib/queries/ranked.queries", () => ({ useRankedProfile: () => ({ data: { tier: "Champion" } }) }));
+vi.mock("@/lib/queries/users.queries", () => ({ usePublicProfile: () => ({ data: { cardAnimation: "keepy-ups", flair: null } }) }));
+vi.mock("@/features/zone-match/api/zoneItems", () => ({ useOwnedBall: () => null }));
+vi.mock("@/features/season-road/useRoad", () => ({ useRoad: () => ({ road: { level: 26 }, progress: { nextLevel: { fraction: 0.5, xpLeft: 120 } } }) }));
+vi.mock("@/features/streaks/usePlayerStreak", () => ({
+  usePlayerStreak: (enabled: boolean) => {
+    streak.enabled.push(enabled);
+    return { days: enabled ? streak.days : 0 };
+  },
+}));
+vi.mock("@/features/leaderboard/rankLayerBoards", () => ({ useRankGames: () => [] }));
+vi.mock("@/hooks/useTierLabel", () => ({ useTierLabel: () => (tier: string) => `tier:${tier}` }));
+vi.mock("@/features/stadiums/ProfileStadiumBackdrop", () => ({ useHomeStadium: () => "tbilisi" }));
+vi.mock("@/features/stadiums/StadiumPicture", () => ({ StadiumPicture: ({ id }: { id: string }) => <div data-stadium={id} /> }));
+vi.mock("@/features/stadium/timeOfDay", () => ({ useMatchTimeOfDay: () => "day" }));
+vi.mock("@/features/stadiums/stadiumNames", () => ({ useStadiumCatalogue: () => ({}), stadiumName: (id: string) => `ground:${id}` }));
+vi.mock("@/features/card-animations/CardFigure", () => ({
+  usePrefersReducedMotion: () => false,
+  CardFigure: ({ animation }: { animation: string | null }) => {
+    figure.animations.push(animation);
+    return <div data-figure={animation ?? "still"} />;
+  },
+}));
+vi.mock("../redesign/useModeRank", () => ({
+  useModeRank: (slug: string) => (slug === "auction" ? { rank: 5, points: 505 } : { rank: null, points: null }),
+}));
+
+beforeEach(() => {
+  localStorage.clear();
+  auth.open.mockReset();
+  streak.days = 0;
+  streak.enabled = [];
+  figure.animations = [];
+});
+
+afterEach(cleanup);
+
+it("shows a member their player, the one streak, level, ranks, Customise and Store, without coins", () => {
+  session.user = { id: "member", country: "GE" };
+  streak.days = 3;
+  const { container } = render(<PlayProfile />);
+  expect(container.querySelector('[data-play-profile="member"]')).toBeInTheDocument();
+  expect(screen.getByText("striker9")).toBeInTheDocument();
+  expect(container.querySelector("[data-profile-streak]")).toHaveTextContent('playSeason3.streak {"count":3}');
+  expect(container.querySelector('[data-profile-level="26"]')).toBeInTheDocument();
+  expect(container.querySelector('[data-profile-rank="auction"]')).toHaveTextContent("#5");
+  expect(container.querySelector('[data-profile-rank="auction"]')).toHaveTextContent("505 leaderboard.colAP");
+  expect(container.querySelector("[data-stadium]")).toHaveAttribute("data-stadium", "tbilisi");
+  expect(screen.getByText("tier:Champion · ground:tbilisi")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "playProfile.customise" })).toHaveAttribute("href", "/profile");
+  expect(screen.getByRole("link", { name: "playProfile.store" })).toHaveAttribute("href", "/store");
+  expect(container.querySelector('a[href="/store#coins"]')).toBeNull();
+  expect(streak.enabled.every(Boolean)).toBe(true);
+});
+
+it("asks a member with no streak yet to start one", () => {
+  session.user = { id: "member" };
+  const { container } = render(<PlayProfile />);
+  expect(container.querySelector("[data-profile-streak]")).toHaveTextContent("playSeason3.startStreak");
+});
+
+it("shows guests the default player and account buttons instead of ranks and the streak", () => {
+  session.user = null;
+  const { container } = render(<PlayProfile />);
+  expect(container.querySelector('[data-play-profile="guest"]')).toBeInTheDocument();
+  expect(screen.getByText("settings.guest")).toBeInTheDocument();
+  expect(container.querySelector("[data-stadium]")).toHaveAttribute("data-stadium", "local");
+  expect(screen.getByText("tier:Academy")).toBeInTheDocument();
+  expect(container.querySelector('[data-profile-level="1"]')).toBeInTheDocument();
+  expect(container.querySelector("[data-profile-streak]")).toBeNull();
+  expect(container.querySelector("[data-profile-rank]")).toBeNull();
+  expect(streak.enabled.some(Boolean)).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: "welcome.signInTab" }));
+  expect(auth.open).toHaveBeenLastCalledWith("signin");
+  fireEvent.click(screen.getByText("welcome.loginDescription"));
+  expect(auth.open).toHaveBeenLastCalledWith("signup");
+  fireEvent.click(screen.getAllByRole("button", { name: "welcome.createAccount" })[0]);
+  expect(auth.open).toHaveBeenLastCalledWith("signup");
+});
+
+it("stops and restarts the animation, and remembers the choice on this device", () => {
+  session.user = { id: "member" };
+  const { container, unmount } = render(<PlayProfile />);
+  expect(container.querySelector("[data-figure]")).toHaveAttribute("data-figure", "keepy-ups");
+  fireEvent.click(screen.getByRole("button", { name: "friend.gridPause" }));
+  expect(container.querySelector("[data-figure]")).toHaveAttribute("data-figure", "still");
+  expect(localStorage.getItem("qb-profile-motion")).toBe("off");
+  unmount();
+  const again = render(<PlayProfile />);
+  expect(again.container.querySelector("[data-figure]")).toHaveAttribute("data-figure", "still");
+  fireEvent.click(screen.getByRole("button", { name: "friend.gridPlay" }));
+  expect(again.container.querySelector("[data-figure]")).toHaveAttribute("data-figure", "keepy-ups");
+});

@@ -134,6 +134,12 @@ vi.mock('@/lib/realtime/useRealtimeConnection', () => ({
   useRealtimeConnection: () => undefined,
 }));
 
+const launcher = vi.hoisted(() => ({ released: true }));
+vi.mock('@/components/layout/app-shell/appShell.helpers', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/components/layout/app-shell/appShell.helpers')>()),
+  get FRIENDS_LAUNCHER_RELEASED() { return launcher.released; },
+}));
+
 // Heavy children
 vi.mock('@/features/social/LiveFriendsLauncher', () => ({
   LiveFriendsLauncher: ({ viewer, requests }: { viewer: string; requests: number }) =>
@@ -321,6 +327,16 @@ describe('AppShell — children + chrome', () => {
 });
 
 describe('AppShell — floating friends', () => {
+  it('stays hidden while the launcher is not released', () => {
+    launcher.released = false;
+    try {
+      pathnameMock.mockReturnValue('/play');
+      renderShell();
+      expect(screen.queryByTestId('friends-launcher')).not.toBeInTheDocument();
+    } finally {
+      launcher.released = true;
+    }
+  });
   it.each(['/play', '/social', '/play/friend', '/profile/alpha', '/leaderboard', '/settings', '/store', '/collection', '/events', '/daily/challenges'])('mounts one launcher on %s', async (path) => {
     pathnameMock.mockReturnValue(path);
     renderShell();

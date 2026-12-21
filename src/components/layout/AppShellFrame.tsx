@@ -7,6 +7,7 @@ import { Sidebar } from "@/components/layout/Sidebar";
 
 import type { AppShellProps } from "./app-shell/appShell.types";
 import { useAppShellViewModel } from "./app-shell/useAppShellViewModel";
+import { FRIENDS_LAUNCHER_RELEASED } from "./app-shell/appShell.helpers";
 import { AppShellPageChrome } from "./app-shell/AppShellPageChrome";
 import { AppShellBanners } from "./app-shell/AppShellBanners";
 import dynamic from "next/dynamic";
@@ -236,7 +237,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
         </div>
       )}
 
-      {process.env.NEXT_PUBLIC_NATIVE_APP !== "1" && vm.friendsViewer && !vm.leavingLobby && (
+      {FRIENDS_LAUNCHER_RELEASED && process.env.NEXT_PUBLIC_NATIVE_APP !== "1" && vm.friendsViewer && !vm.leavingLobby && (
         <LiveFriendsLauncher key={vm.friendsViewer} viewer={vm.friendsViewer} requests={vm.incomingFriendRequestCount} />
       )}
 

@@ -162,7 +162,8 @@ export function SkyBanner({
   caption: string;
   reset: string;
   cta: string;
-  streakLabel: string;
+  /** Null when the profile hero above already shows the streak. */
+  streakLabel: string | null;
   bonus: { days: number; coins: number } | null;
   guest: boolean;
 } & Action) {
@@ -181,7 +182,9 @@ export function SkyBanner({
         {!played && <span className="sr-only">{subtitle}</span>}
       </span>
       <span className={s.skyBadges}>
-        <em><Flame size={17} fill="currentColor" aria-hidden />{guest ? <><Coin />{t("playSeason3.memberPerks")}</> : streakLabel}</em>
+        {(guest || streakLabel) && (
+          <em><Flame size={17} fill="currentColor" aria-hidden />{guest ? <><Coin />{t("playSeason3.memberPerks")}</> : streakLabel}</em>
+        )}
         {bonus && bonus.coins > 0 && (
           <span className={s.bonus}>
             {t("rewards.calendarStep", { step: bonus.days })}

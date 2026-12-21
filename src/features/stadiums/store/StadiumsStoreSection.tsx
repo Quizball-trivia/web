@@ -9,7 +9,7 @@
  */
 
 import { useStadiumPreview } from "../useStadiumPreview";
-import { useMemo, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 
 import { useLocale } from "@/contexts/LocaleContext";
@@ -18,14 +18,17 @@ import afford from "@/features/store/afford.module.css";
 import { BuyButton, TickIcon } from "@/features/store/components/BuyButton";
 import { TileName } from "@/features/store/components/TileName";
 import { PurchaseConfirmModal } from "@/features/store/components/PurchaseConfirmModal";
-import { RarityDot, isItemRarity, type ItemRarity } from "@/features/store/rarity";
+import { RarityDot } from "@/features/store/rarity";
 import { ShelfFallback } from "@/features/store/ShelfFallback";
 import { SearchItem } from "@/features/store/search/StoreSearchProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
 import { useStoreProducts, useStoreWallet } from "@/lib/queries/store.queries";
 import { useAuthStore } from "@/stores/auth.store";
-import { STADIUMS, STADIUM_BY_ID, type HomeStadiumId } from "../catalog";
+import { STADIUMS, type HomeStadiumId } from "../catalog";
+import { isStadiumId, stadiumName, useStadiumCatalogue } from "../stadiumNames";
+
+export { stadiumName, useStadiumCatalogue, type StadiumProduct } from "../stadiumNames";
 import { StadiumPicture } from "../StadiumPicture";
 
 const HEADER = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1 } as const;
@@ -40,7 +43,6 @@ const FAILURE_KEY = {
   failed: "store.purchaseFailed",
 } as const satisfies Record<ProfileItemBuyFailure, MessageKey>;
 
-const isStadiumId = (id: unknown): id is HomeStadiumId => typeof id === "string" && id in STADIUM_BY_ID;
 
 /** The loadout's stadium part (absent on a server that predates it). */
 export function stadiumLoadout(loadout: IdentityLoadout | null): { equipped: HomeStadiumId | null; owned: HomeStadiumId[] } {
@@ -50,31 +52,6 @@ export function stadiumLoadout(loadout: IdentityLoadout | null): { equipped: Hom
     owned: (part?.owned ?? []).filter(isStadiumId),
   };
 }
-
-export interface StadiumProduct {
-  slug: string;
-  price: number;
-  rarity: ItemRarity | null;
-  name: Record<string, string>;
-}
-
-/** Stadiums on sale: stadium id → product (the store catalogue's active profile stadiums). */
-export function useStadiumCatalogue(): Partial<Record<HomeStadiumId, StadiumProduct>> {
-  const products = useStoreProducts();
-  return useMemo(() => {
-    const out: Partial<Record<HomeStadiumId, StadiumProduct>> = {};
-    for (const p of products.data?.items ?? []) {
-      const m = (p.metadata ?? {}) as { game?: string; slot?: string; itemId?: string; rarity?: unknown; acquire?: string };
-      if (p.type !== "cosmetic" || m.game !== "profile" || m.slot !== "stadium" || !isStadiumId(m.itemId) || m.acquire === "earn") continue;
-      out[m.itemId] = { slug: p.slug, price: p.priceCents, rarity: isItemRarity(m.rarity) ? m.rarity : null, name: p.name };
-    }
-    return out;
-  }, [products.data]);
-}
-
-/** The stadium's name in the viewer's language (the server's product name; an earn-only one's own), else in English. */
-export const stadiumName = (id: HomeStadiumId, locale: string, product?: { name: Record<string, string> } | null) =>
-  product?.name[locale] ?? STADIUM_BY_ID[id].names?.[locale] ?? product?.name.en ?? STADIUM_BY_ID[id].name;
 
 export function StadiumsStoreSection() {
   const { t, locale } = useLocale();

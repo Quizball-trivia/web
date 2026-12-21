@@ -7,7 +7,6 @@ import { demoText, findDemoMode } from "@/features/demos/demoModes";
 import { DAILY_CHALLENGE_MODES, inOrder, useDailyCompletion } from "@/features/play/playCards";
 import { usePlayOrder } from "@/features/play/PlayOrderProvider";
 import { SEASON_3_ENABLED } from "@/lib/config";
-import { isAuctionCardEnabled, isTicTacToeEnabled } from "@/lib/features/playModes";
 import { buildSeason3Cards, type OnlineCardInput, type PageCardInput } from "./season3Cards";
 
 /** Off the Season 3 Play page (owner 12-06; may come back). Their pages still open by link. */
@@ -23,9 +22,9 @@ export function useSeason3Cards() {
     const codenames = findDemoMode("football-codenames");
     const online: OnlineCardInput[] = [
       { id: "ranked", title: t("playSeason3.quizMatch"), description: t("playSeason3.quizMatchDescription") },
-      ...(isTicTacToeEnabled ? [{ id: "grid" as const, title: t("play.footballGridTitle"), description: t("play.gridRulesDescription") }] : []),
+      { id: "grid", title: t("play.footballGridTitle"), description: t("play.gridRulesDescription") },
       { id: "codenames", title: t("play.codenamesTitle"), description: codenames ? demoText(codenames.description, locale) : t("play.codenamesSubtitle") },
-      ...(isAuctionCardEnabled ? [{ id: "auction" as const, title: t("play.auctionTitle"), description: t("play.auctionRulesDescription") }] : []),
+      { id: "auction", title: t("play.auctionTitle"), description: t("play.auctionRulesDescription") },
     ];
     // Season 3's new games, both against the computer: Football Treble and Football Chess.
     const pages: PageCardInput[] = SEASON_3_ENABLED ? [
