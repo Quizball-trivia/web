@@ -486,19 +486,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
         state={auction2.state}
         preMatchStage={scheduled ? preMatchStage : null}
         countdownEndsAtMs={scheduled ? preMatchSchedule?.countdownEndsAtMs ?? null : null}
-        lineup={(
-          <Auction2Search
-            joined={seatTotal}
-            total={seatTotal}
-            players={search?.queuedPlayers}
-            botCount={search?.botCount ?? 0}
-            botPlayers={search?.botPlayers}
-            selfUserId={principal.userId}
-            selfDisplayName={username}
-            selfAvatarSeed={avatarSeed}
-            selfAvatarCustomization={avatarCustomization}
-          />
-        )}
+        practice={practiceBot}
         selfCustomization={avatarCustomization}
         playerClubId={authUser?.favorite_club ?? null}
         rematchStatus={rematchStatus}

@@ -2,6 +2,7 @@ import {
   ANKLE_Y,
   ARM,
   FOOT,
+  FULL_W,
   HIP_X,
   HIP_Y,
   KNEE_Y,
@@ -296,6 +297,84 @@ export function juggleAt(t: number, compact = false): JuggleFrame | null {
   const arms = mixArms(rest, { L: left, R: right }, on);
   const opacity = smooth(t / 0.2) * (1 - smooth((t - (r.seconds - 0.4)) / 0.3));
   return { pose, arms, ball: { x: ball[0], y: ball[1], opacity } };
+}
+
+// Each arrival ends by 1.6s, including the small rebound on the carpet.
+const ENTRANCES = ([
+  [{ at: .59, part: 'footL', h: 0 }, { at: 1.01, part: 'footR', h: 165 }],
+  [{ at: .54, part: 'knee', h: 0 }, { at: .98, part: 'footL', h: 100 }],
+  [{ at: .5, part: 'footR', h: 0 }, { at: .78, part: 'footR', h: 85 }, { at: 1.07, part: 'footL', h: 95 }],
+  [{ at: .49, part: 'footL', h: 0 }, { at: .85, part: 'knee', h: 70 }, { at: 1.15, part: 'footR', h: 45 }],
+] satisfies Touch[][]).map(touches => routine(touches, true));
+
+export function entranceJuggle(t: number, index: number): JuggleFrame {
+  const r = ENTRANCES[index];
+  const landing: Pt = [FULL_W - BALL_R, GROUND_Y - BALL_R];
+  const bounce: Pt = [landing[0] - 28, landing[1]];
+  const next = r.touches.findIndex(hit => hit.at > t);
+  const last = r.touches[r.touches.length - 1];
+  let point: Pt;
+  if (next >= 0) {
+    const from = r.touches[next - 1];
+    const to = r.touches[next];
+    const start = from?.at ?? .16;
+    point = flight(from ? r.contact[from.part] : HOLD_AT, r.contact[to.part], clamp01((t - start) / (to.at - start)), to.h);
+  } else if (t < 1.42) {
+    point = flight(r.contact[last.part], bounce, (t - last.at) / (1.42 - last.at), 68);
+  } else {
+    point = flight(bounce, landing, clamp01((t - 1.42) / .18), 19);
+  }
+  const pose = legsAt(r.touches, t, 1, r.headFrom, r.headTo);
+  const arms = mixArms({ L: HOLD_L, R: ARMS_DOWN_COMPACT.R }, ARMS_DOWN_COMPACT, smooth((t - .16) / .23));
+  return { pose, arms, ball: { x: point[0], y: point[1], opacity: 1 } };
+}
+
+// Shoulder, elbow and grip angles in the avatar's local coordinates.
+// The paddle sits behind the torso so a tucked grip conceals the draw.
+type DrawKey = [time: number, upper: number, fore: number, hand: number];
+const draws: DrawKey[][] = [
+  // Hip draw into a wrist roll.
+  [[.32, 18, -52, -103], [.63, 32, -85, -146], [.92, 41, 172, 179], [1.28, 61, 174, 175]],
+  // Reach behind the shoulder, flash the edge, then snap up twice.
+  [[.26, 45, -124, -140], [.59, 72, -143, -153], [.85, 99, 171, 179], [1.05, 149, 177, 180], [1.24, 77, 171, 175]],
+  // Scoop low, release with an open hand, catch at chest height.
+  [[.39, 9, -53, -98], [.65, 23, -76, -128], [.84, 43, 162, 176], [1.36, 43, 162, 176], [1.43, 33, 158, 172]],
+  // Sweep across the back, cock the wrist and punch the bid upward.
+  [[.24, 7, -84, -108], [.53, 36, -92, -122], [.83, 56, -155, -170], [1.11, 78, 169, 157], [1.31, 34, 174, 187]],
+];
+
+export function paddleTrick(t: number, index: number, finish: ArmPose['R']) {
+  const keys = draws[index];
+  const start = keys[0][0];
+  let from = ARMS_DOWN_COMPACT.R;
+  let previous = 0;
+  let to = finish;
+  let end = 1.6;
+  for (const [at, upper, fore, hand] of keys) {
+    const key = { upper, fore, hand, shape: 'fist' as const };
+    if (t < at) {
+      to = key;
+      end = at;
+      break;
+    }
+    from = key;
+    previous = at;
+  }
+  const progress = smooth((t - previous) / (end - previous));
+  const right = mixArms({ ...ARMS_DOWN_COMPACT, R: from }, { ...ARMS_DOWN_COMPACT, R: to }, progress).R;
+  const toss = index === 2 ? clamp01((t - .84) / .52) : 0;
+  if (toss > .06 && toss < .94) right.shape = 'open';
+  const lift = 170 * 4 * toss * (1 - toss);
+  const spin = [
+    360 * smooth((t - .68) / .65),
+    -25 * bell(t, .82, 1.17),
+    -360 * toss,
+    70 * bell(t, .59, 1.01) - 360 * smooth((t - .94) / .53),
+  ][index];
+  // Roll the paddle around its handle. Keep the handle full length when edge-on.
+  const roll = index === 1 ? smooth((t - .57) / .68) : index === 3 ? smooth((t - .45) / .46) : 0;
+  const width = .08 + .92 * Math.abs(Math.cos(Math.PI * 2 * roll));
+  return { right, spin, lift, width, pivot: index === 2 ? 148 : 0, opacity: smooth((t - start) / .12) };
 }
 
 /** Which seat juggles `seconds` into the search (one at a time, every thirteen seconds), and how far in. */
