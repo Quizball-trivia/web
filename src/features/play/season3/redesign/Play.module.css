@@ -415,8 +415,7 @@ a.fr {
   }
   .rankSlot:first-child .rk > span:not(.rankClip) {
     justify-content: center;
-    left: 5%;
-    direction: ltr;
+    inset-inline-start: 5%;
   }
   .rankSlot:first-child .format { font-size: clamp(10px, 3.2cqw, 12px); max-width: 62%; }
   .rankSlot:first-child .rk b {
@@ -454,6 +453,20 @@ a.fr {
   .fr:dir(rtl)::before {
     transform: scaleX(-1);
   }
+  /* Mirrored by position and mask only: the posters carry lettering that must not read backwards. */
+  .rankSlot:first-child .rk:dir(rtl)::before {
+    left: 0;
+    right: auto;
+    mask-image: linear-gradient(270deg, transparent, black 19%);
+  }
+  .rankSlot:not(:first-child) .rk:dir(rtl)::before {
+    left: 0;
+    right: auto;
+    mask-image: linear-gradient(transparent 3%, black 28%), linear-gradient(270deg, transparent, black 9%);
+  }
+  .rankSlot:not(:first-child) .rk[data-play-card="mini-football-grid"]:dir(rtl)::before {
+    mask-image: linear-gradient(transparent, black 14%), linear-gradient(270deg, transparent, black 10%);
+  }
   .fr::before {
     inset-inline: auto 0;
     width: min(36%, 127px);
@@ -469,6 +482,9 @@ a.fr {
     height: auto;
     mask-image: linear-gradient(90deg, transparent, black 19%), linear-gradient(transparent 10%, black 34%);
     mask-composite: intersect;
+  }
+  .rankSlot:not(:first-child) .rk:dir(rtl)::before {
+    mask-image: linear-gradient(270deg, transparent, black 19%), linear-gradient(transparent 10%, black 34%);
   }
 }
 /* library */

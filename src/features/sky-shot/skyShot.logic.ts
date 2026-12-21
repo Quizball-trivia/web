@@ -1,4 +1,6 @@
 import type { WordDailyCalendar } from "@/features/wordgames/daily/wordDaily.logic";
+import type { Locale } from "@/lib/i18n/locale-config";
+import { formatUnit } from "@/lib/i18n/units";
 
 /** Same calendar as the backend (sky-shot.days.ts). */
 export const SKY_SHOT_CALENDAR: WordDailyCalendar = { contentStart: "2026-12-13", rankedStart: "2026-12-21", publishedDays: "open" };
@@ -68,8 +70,13 @@ export function metresAt(y: number): number {
   return ALTITUDE_MARKS[ALTITUDE_MARKS.length - 1].metres;
 }
 
-/** "9 m", "850 m", "3.2 km", "400 km", "36,000 km". */
-export function formatAltitude(metres: number): string {
+/** "9 m", "850 m", "3.2 km", "400 km", "36,000 km"; with a locale, its own units and separators. */
+export function formatAltitude(metres: number, locale?: Locale): string {
+  if (locale && locale !== "en") {
+    if (metres < 1_000) return formatUnit(Math.round(metres), "meter", locale);
+    const km = metres / 1_000;
+    return formatUnit(km < 10 ? Math.round(km * 10) / 10 : Math.round(km), "kilometer", locale, 1);
+  }
   if (metres < 1_000) return `${Math.round(metres)} m`;
   const km = metres / 1_000;
   return `${km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString("en-US")} km`;

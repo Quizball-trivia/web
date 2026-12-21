@@ -174,7 +174,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
               <div className={playHub ? "px-4 max-md:bg-play-ink max-[375px]:px-2 md:pb-5 md:pt-6" : gamePage ? "px-4 pb-1 pt-4 md:pb-5 md:pt-6" : "px-4 pb-3 pt-4 max-[360px]:px-2"}>
                 <div className={`relative flex items-center justify-between gap-2 ${playHub ? "max-md:h-20 max-md:gap-1 md:mb-3" : gamePage ? "md:mb-3" : "mb-3"}`}>
                   {playHub && (
-                    <div className="relative mr-auto shrink-0 md:hidden">
+                    <div className="relative me-auto shrink-0 md:hidden">
                       <AppLogo size="sm" />
                       <LogoSnow />
                     </div>

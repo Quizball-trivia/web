@@ -98,6 +98,16 @@ describe("daily reset clock", () => {
     expect(formatUnlockIn(2.5 * 3600_000)).toBe("2h 30m");
     expect(formatUnlockIn(59_000)).toBe("0m");
   });
+
+  it("writes the units in the reader's language outside English (Arabic keeps Latin digits)", () => {
+    const left = (11 * 60 + 37) * 60_000;
+    expect(formatUnlockIn(left, "en")).toBe("11h 37m");
+    expect(formatUnlockIn(left, "ar")).toBe("11 س 37 د");
+    expect(formatUnlockIn(left, "ru")).toBe("11 ч 37 мин");
+    expect(formatUnlockIn(left, "es")).toBe("11 h 37 min");
+    expect(formatUnlockIn(5 * 60_000, "ka")).toBe("5 წთ");
+    expect(formatUnlockIn(left, "ar")).not.toMatch(/[a-z]/i);
+  });
 });
 
 describe("search", () => {

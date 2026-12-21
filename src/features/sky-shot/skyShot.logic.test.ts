@@ -39,6 +39,14 @@ describe("sky shot logic", () => {
     expect(formatAltitude(384_400_000)).toBe("384,400 km");
   });
 
+  it("formats altitude in the reader's units when given a language", () => {
+    expect(formatAltitude(90, "en")).toBe("90 m");
+    expect(formatAltitude(90, "ru")).toBe("90 м");
+    expect(formatAltitude(3_240, "de")).toBe("3,2 km");
+    expect(formatAltitude(90, "ar")).not.toMatch(/[a-z]/i);
+    expect(formatAltitude(90, "ar")).toContain("90");
+  });
+
   it("builds the share row without an answer in it", () => {
     expect(shareRow([{ tier: 0 }, { tier: 4 }, { tier: null }, { tier: 2 }, { tier: 3 }])).toBe("🥅🚀⬛☁️🎈");
   });

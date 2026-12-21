@@ -37,7 +37,7 @@ export function AppShellMobileBottomNav({ isPathActive, homeHref = '/play', pref
               )}
             >
               <item.icon className="size-5 shrink-0" />
-              <span className="max-w-full text-center text-[clamp(9px,2.6vw,11px)] leading-tight [overflow-wrap:anywhere]">{t(item.labelKey as MessageKey)}</span>
+              <span className="block max-w-full truncate px-0.5 text-center text-[clamp(9px,2.6vw,11px)] leading-tight">{t(item.labelKey as MessageKey)}</span>
               {showSocialBadge && (
                 <span className="absolute right-1 top-1 min-w-4 rounded-full bg-red-500 px-1 py-0.5 text-center text-[9px] font-black text-white">
                   {socialBadgeCount > 99 ? '99+' : socialBadgeCount}
