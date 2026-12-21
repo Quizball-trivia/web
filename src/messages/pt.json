@@ -1931,6 +1931,7 @@
     "playerWouldNotGiveUp": "{name} não",
     "notGiveUp": "desistiria",
     "description": "Saia temporariamente e volte antes do fim do tempo, ou desista agora.",
+    "onlineDescription": "Se você sair temporariamente, a partida continua sem você e seus turnos passam. Volte logo ou poderá perder. Se desistir, perde agora.",
     "keepPlaying": "Continuar jogando",
     "leaveTemporary": "Sair temporariamente",
     "forfeitMatch": "Desistir da partida",

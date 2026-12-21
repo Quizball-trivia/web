@@ -1,12 +1,13 @@
 "use client";
 
+import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { useEffect, useState, type ReactNode } from "react";
 import type { AvatarCustomization } from "@/types/game";
 import { duelCopy, type DuelCopy } from "@/features/duel/duel.copy";
 import type { Seat } from "@/features/duel/duel.views";
 import { wordSharedCopy } from "@/features/wordgames/copy";
 import { wordSeats, type RoomConnection, type RoomGameScreens } from "@/features/wordgames/RoomGameShell";
-import { Frame, GreenButton, QuietButton, Sheet, TopBar, poppins, useResendRetained } from "@/features/wordgames/ui";
+import { Frame, GreenButton, QuietButton, TopBar, useResendRetained } from "@/features/wordgames/ui";
 import type { Locale } from "@/lib/i18n/locale";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import type { RoomSetSpec } from "@/features/stage/set/show";
@@ -87,13 +88,7 @@ export function duelRankedScreens<V extends DuelRankedView, C>(game: {
             copy: duelCopy(locale as Locale), locale: locale as Locale, finished: view.over, busy: room.inFlight > 0 || unconfirmed, send: (command) => room.send(command), secondsLeft: seconds,
           })}
         </div>
-        {leaving && (
-          <Sheet label={shared.leave} asks>
-            <p className="text-lg font-black" style={poppins}>{shared.leaveConfirm}</p>
-            <GreenButton className="mt-5" onClick={() => setLeaving(false)}>{shared.leaveNo}</GreenButton>
-            <QuietButton className="mt-3" onClick={() => { setLeaving(false); room.leave(); }}>{shared.leaveYes}</QuietButton>
-          </Sheet>
-        )}
+        <LeaveMatchModal open={leaving} onStay={() => setLeaving(false)} onForfeit={() => room.leave()} />
       </>
     );
   }

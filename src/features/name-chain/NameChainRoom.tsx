@@ -1,5 +1,6 @@
 "use client";
 
+import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { GameBrief } from "@/features/online-kit/GameBrief";
 import { nameChainReview } from "@/features/online-kit/reviewRows";
@@ -160,13 +161,7 @@ function Board({ view, snapshot, room, locale, error }: { view: NameChainView; s
       )}
     </>
   );
-  const leaveSheet = leaving && (
-    <Sheet label={c.leave} asks>
-      <p className="text-lg font-black" style={poppins}>{c.leaveConfirm}</p>
-      <GreenButton className="mt-5" onClick={() => setLeaving(false)}>{c.leaveNo}</GreenButton>
-      <QuietButton className="mt-3" onClick={() => { setLeaving(false); room.leave(); }}>{c.leaveYes}</QuietButton>
-    </Sheet>
-  );
+  const leaveSheet = <LeaveMatchModal open={leaving} onStay={() => setLeaving(false)} onForfeit={() => room.leave()} />;
 
   if (!duel) {
     const standings = toPartyStandings({
