@@ -123,7 +123,11 @@ export const useFriendRoomHandoffStore = create<FriendRoomHandoffState>()((set) 
   }),
   leftLive: (matchId) => set((state) => {
     dropHint(matchId);
-    return state.live?.matchId === matchId ? { live: null } : state;
+    return {
+      live: state.live?.matchId === matchId ? null : state.live,
+      // A seat that is out stays out: an answer read before that must not bring the match back.
+      endedIds: state.endedIds.includes(matchId) ? state.endedIds : [...state.endedIds, matchId].slice(-ENDED_LIMIT),
+    };
   }),
   consume: (matchId) => set((state) => (state.found?.matchId === matchId ? { found: null } : state)),
   ended: (matchId) => set((state) => {

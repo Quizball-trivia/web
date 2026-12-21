@@ -323,6 +323,7 @@
 @source "../features/flair/profile/ProfileIdentity.tsx";
 @source "../features/flair/proto/panini/data.ts";
 @source "../features/flair/useCardFrame.ts";
+@source "../features/football-grid/ActiveGridBanner.tsx";
 @source "../features/football-race/FootballRaceDailyBoard.tsx";
 @source "../features/football-race/race.copy.ts";
 @source "../features/football-race/race.daily.ts";
@@ -471,6 +472,7 @@
 @source "../features/rewards/rewards.api.ts";
 @source "../features/rewards/useRewards.ts";
 @source "../features/room/ActiveRoomBanner.tsx";
+@source "../features/room/RejoinCard.tsx";
 @source "../features/season-road/PassShowcase.tsx";
 @source "../features/season-road/RoadLevelLine.tsx";
 @source "../features/season-road/RoadRewardArt.tsx";

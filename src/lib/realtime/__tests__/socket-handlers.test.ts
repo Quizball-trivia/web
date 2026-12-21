@@ -577,6 +577,8 @@ describe('registerSocketHandlers', () => {
     expect(store().lastAnswerMatchId).toBe('Q7');
     mockSocket.fire('room:state' as never, { matchId: 'Q7', lobbyId: null, status: 'active', serverNow: ENDED_AT, me: { active: false } } as never);
     expect(store().live).toBeNull();
+    mockSocket.fire('room:active' as never, { matchId: 'Q7', game: 'tenable', lobbyId: null } as never, { asOf: 12_500 } as never); // read before leaving, late
+    expect(store().live).toBeNull();
     mockSocket.fire('room:active' as never, { matchId: 'Q8', game: 'tenable', lobbyId: null } as never, { asOf: 13_000 } as never);
     expect(store().live?.matchId).toBe('Q8');
     mockSocket.fire('room:state' as never, { matchId: 'Q8', lobbyId: null, status: 'completed', serverNow: ENDED_AT } as never);

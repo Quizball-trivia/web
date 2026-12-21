@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Swords } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { getSocket } from "@/lib/realtime/socket-client";
 import { useRealtimeConnectionHealth } from "@/lib/realtime/connection-health";
@@ -11,6 +9,7 @@ import { peekGuestToken } from "@/lib/guest/guestSession";
 import { ensureGuestPrincipal, useRealtimePrincipal } from "@/lib/realtime/realtime-principal";
 import { useAuthStore } from "@/stores/auth.store";
 import { remembersRoomMatch, useFriendRoomHandoffStore } from "@/stores/friendRoomHandoff.store";
+import { RejoinCard } from "./RejoinCard";
 
 /** The room screens follow the pointer themselves; a banner there would repeat them. */
 const OWN_SCREENS = /^\/(sala|friend\/room)(\/|$)/;
@@ -77,15 +76,5 @@ export function ActiveRoomBanner({ className }: { className?: string }) {
   }, [since, matchId]);
 
   if (!reachable || !matchId || !answered || confirmed !== matchId) return null;
-  return (
-    <div className={className} data-active-room>
-      <div className="flex items-center gap-3 rounded-2xl border-2 border-brand-blue/70 bg-brand-blue/20 px-3 py-3 sm:px-4">
-        <span className="hidden size-9 shrink-0 min-[400px]:flex items-center justify-center rounded-full bg-brand-blue text-white"><Swords className="size-4" aria-hidden /></span>
-        <p className="min-w-0 flex-1 text-sm font-semibold text-white">{t("appShell.returnToLiveMatch")}</p>
-        <Link href={`/sala/${matchId}`} className="shrink-0 rounded-full bg-brand-blue px-4 py-2 text-xs font-black uppercase text-white hover:bg-brand-blue/85">
-          {t("appShell.rejoin")}
-        </Link>
-      </div>
-    </div>
-  );
+  return <RejoinCard className={className} href={`/sala/${matchId}`} title={t("appShell.returnToLiveMatch")} action={t("appShell.rejoin")} />;
 }

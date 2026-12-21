@@ -317,9 +317,9 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     const handoff = useFriendRoomHandoffStore.getState();
     if (data.status !== 'completed' && data.status !== 'cancelled') {
       // Left on another device while the others play on: this tab may be on a page without the match screen.
-      if (data.me?.active === false && handoff.live?.matchId === data.matchId) {
-        if (data.lobbyId) handoff.setSittingOut({ matchId: data.matchId, lobbyId: data.lobbyId });
-        else handoff.leftLive(data.matchId);
+      if (data.me?.active === false) {
+        if (!data.lobbyId) handoff.leftLive(data.matchId);
+        else if (handoff.live?.matchId === data.matchId) handoff.setSittingOut({ matchId: data.matchId, lobbyId: data.lobbyId });
       }
       return;
     }

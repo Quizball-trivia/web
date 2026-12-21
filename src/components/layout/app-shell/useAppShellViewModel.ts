@@ -178,7 +178,8 @@ export function useAppShellViewModel() {
     !inLobbyRoom &&
     !currentPath.startsWith('/game');
   // Auction "still in a live auction — rejoin" banner. Route-gated off /auction
-  // (the auction flow screen owns the in-match handshake there) and /game.
+  // (the auction flow screen owns the in-match handshake there) and /game. Its link must not clear the store:
+  // the auction screen reads the match id from it on mount, and it clears on the next auction event.
   const showAuctionRejoinBanner =
     !!activeAuctionMatch &&
     !inLobbyRoom &&
@@ -356,16 +357,6 @@ export function useAppShellViewModel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handleRejoinMatch is recreated every render; the offer key + ref guard make this fire at most once per offer
   }, [autoRejoinOffer?.key]);
 
-  // Rejoin a live auction from the home/play banner. Navigating to /auction
-  // remounts AuctionFlowScreen, which captures the match id from this store in
-  // a mount-time lazy initializer — so the store must NOT be cleared here or
-  // the screen reads null and starts a fresh search instead of re-attaching.
-  // The banner is already route-gated off /auction; the store clears naturally
-  // on the next auction:state / match_finished event.
-  const handleRejoinAuction = () => {
-    router.push('/auction');
-  };
-
   const handleReturnToDraft = () => {
     if (!activeDraftBanner) return;
 
@@ -486,7 +477,6 @@ export function useAppShellViewModel() {
     handleLeaveLobby,
     leavingLobby: lobbyCommands.isLeaving,
     handleRejoinMatch,
-    handleRejoinAuction,
     handleReturnToDraft,
     handleForfeitRejoin,
     handleViewCompletedMatch,
