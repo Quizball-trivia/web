@@ -260,7 +260,7 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
               {/* Avatar inside tier card frame */}
               <div className="relative mb-2 sm:mb-3 z-10 shrink-0">
                 <div className="hidden sm:block">
-                  <TierFrameAvatar
+                  <TierFrameAvatar leaderboard
                     featured
                     ballId={entry.flair?.ball}
                     tier={entry.tier}
@@ -272,7 +272,7 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
                   />
                 </div>
                 <div className="block sm:hidden">
-                  <TierFrameAvatar
+                  <TierFrameAvatar leaderboard
                     featured
                     ballId={entry.flair?.ball}
                     tier={entry.tier}

@@ -20,6 +20,7 @@ import type { UserProgression } from '@/lib/domain/progression';
 import { PartyRewardNotice } from './PartyRewardNotice';
 import type { PartyRewardsView } from './usePartyRewards';
 
+import { ResultSeats } from '@/features/online-kit/ResultSeats';
 import { FriendlyStage } from '@/features/stage/FriendlyStage';
 
 interface PartyQuizResultsScreenProps {
@@ -437,6 +438,9 @@ export function PartyQuizResultsScreen({
   const rest = standings.filter((standing) => !podium.includes(standing));
   const selfWon = finalResults.winnerId === selfUserId;
   const selfStanding = standings.find((standing) => standing.userId === selfUserId) ?? null;
+  const opponent = standings.length === 2 && selfStanding && useGivenRanks && podium.length === 2
+    ? standings.find((row) => !row.isSelf)
+    : null;
   const ownRewards = rewards?.matchId === finalResults.matchId ? rewards : null;
   const showRewards = !hideXp && ownRewards !== null && ownRewards.status !== 'ineligible';
   const xpEarned = ownRewards?.xpEarned ?? 0;
@@ -488,7 +492,25 @@ export function PartyQuizResultsScreen({
         </motion.div>
 
         {/* ─── Podium ─── */}
-        {podium.length > 0 && (
+        {opponent && selfStanding ? (
+          <ResultSeats
+            seats={[selfStanding, opponent].map(row => ({
+              name: row.username, avatar: row.avatarCustomization ?? { base: row.avatarUrl ?? undefined }, flair: row.flair,
+            }))}
+            me={0} rival={1} youLabel={selfStanding.username}
+            outcome={selfWon ? 'win' : finalResults.winnerId ? 'loss' : 'draw'}
+            scores={[selfStanding.totalPoints, opponent.totalPoints]}
+          >
+            <div className="mt-2 grid grid-cols-2 gap-3 text-xs text-white/75">
+              {[selfStanding, opponent].map(row => (
+                <div key={row.userId}>
+                  {row.isSelf && <span className="block text-brand-orange">{t('common.you')}</span>}
+                  {rowDetail?.[row.userId] && <DetailLine text={rowDetail[row.userId]} />}
+                </div>
+              ))}
+            </div>
+          </ResultSeats>
+        ) : podium.length > 0 && (
           <div
             className={cn(
               'mt-10 grid grid-rows-[auto_minmax(8rem,auto)] gap-x-2 gap-y-0 sm:mt-12 sm:grid-rows-[auto_minmax(10rem,auto)] sm:gap-x-3',

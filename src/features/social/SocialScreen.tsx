@@ -2,9 +2,6 @@
 
 import { LobbyHubLayout } from "./LobbyHubLayout";
 import { SocialNavigation } from "./SocialNavigation";
-import { useFrameResolver } from "@/features/flair/useCardFrame";
-import { wlFramePlace } from "@/lib/avatars/frames";
-import { WlFrameAvatar } from "@/features/weekend-league/rewards/WlFrame";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
@@ -220,21 +217,6 @@ function CardAvatar({ player, kind }: { player: SocialPlayer; kind?: PresenceKin
 
 function CardAvatarArt({ player }: { player: SocialPlayer }) {
   const tier = player.ranked?.tier ?? "Academy";
-  // Season 3: a store frame from the avatar while the server says items are on (no flair on this list).
-  const flairFrame = useFrameResolver()(player.avatarCustomization, undefined, tier);
-  const framePlace = wlFramePlace(player.avatarCustomization?.frame);
-  if (framePlace && player.avatarCustomization) {
-    return (
-      <div className="shrink-0">
-        <div className="block sm:hidden">
-          <WlFrameAvatar ballId={player.ballId} place={framePlace} customization={player.avatarCustomization} fullBody size="xs" />
-        </div>
-        <div className="hidden sm:block">
-          <WlFrameAvatar ballId={player.ballId} place={framePlace} customization={player.avatarCustomization} fullBody size="sm" />
-        </div>
-      </div>
-    );
-  }
   return (
     <div className="shrink-0">
       <div className="block sm:hidden">
@@ -242,8 +224,6 @@ function CardAvatarArt({ player }: { player: SocialPlayer }) {
           ballId={player.ballId}
           tier={tier}
           avatarCustomization={player.avatarCustomization ?? { base: player.avatarUrl ?? undefined }}
-          flairFrame={flairFrame}
-          fullBody
           size="sm"
         />
       </div>
@@ -252,8 +232,6 @@ function CardAvatarArt({ player }: { player: SocialPlayer }) {
           ballId={player.ballId}
           tier={tier}
           avatarCustomization={player.avatarCustomization ?? { base: player.avatarUrl ?? undefined }}
-          flairFrame={flairFrame}
-          fullBody
           size="md"
         />
       </div>

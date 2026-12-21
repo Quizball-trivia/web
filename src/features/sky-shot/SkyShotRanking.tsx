@@ -41,7 +41,7 @@ export function SkyShotRanking({ board, title, empty, players, unit, member, fai
       <>
         <span className="w-11 shrink-0 text-center text-xl font-black tabular-nums text-white" style={poppins}>#{r.rank}</span>
         <span className="shrink-0">
-          <TierFrameAvatar tier={r.tier ?? ""} avatarCustomization={r.avatarCustomization} avatarFallback={r.avatarUrl || r.userId} countryCode={r.country} size="md" />
+          <TierFrameAvatar leaderboard tier={r.tier ?? ""} avatarCustomization={r.avatarCustomization} avatarFallback={r.avatarUrl || r.userId} countryCode={r.country} size="md" />
         </span>
         <span className="min-w-0 flex-1 truncate text-base font-black uppercase text-white" style={poppins}>{r.username}</span>
         <span className="shrink-0 text-lg font-bold tabular-nums text-white" style={poppins}>{r.score.toLocaleString()}</span>

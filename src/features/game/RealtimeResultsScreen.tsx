@@ -214,7 +214,7 @@ export function RealtimeResultsScreen(props: RealtimeResultsScreenProps) {
         playerScore={playerScore}
         opponentScore={opponentScore}
         totalGamesLabel={totalGamesLabel}
-        preMatchRankedProfile={preMatchRankedProfile}
+        preMatchRankedProfile={matchType === 'ranked' ? preMatchRankedProfile : null}
         playerTier={playerTier}
         playerDisplayRp={playerDisplayRp}
         opponentTier={opponentTier}

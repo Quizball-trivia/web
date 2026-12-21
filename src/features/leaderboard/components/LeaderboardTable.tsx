@@ -136,7 +136,7 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
                       {SEASON_3_ENABLED && !compact ? (
                         // One full-body figure per row (they are heavy), shrunk to the phone size below `sm`.
                         <div className="h-[62px] w-[44px] shrink-0 sm:h-[81px] sm:w-[58px]">
-                          <TierFrameAvatar
+                          <TierFrameAvatar leaderboard
                             ballId={entry.flair?.ball}
                             tier={entry.tier}
                             frameAlt={entry.tier ? tierLabelOf(entry.tier) : ""}
@@ -151,7 +151,7 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
                       ) : (
                         <>
                           <div className={compact ? "block" : "block sm:hidden"}>
-                            <TierFrameAvatar
+                            <TierFrameAvatar leaderboard
                               ballId={entry.flair?.ball}
                               flairFrame={SEASON_3_ENABLED ? frameOf(entry.avatarCustomization, entry.flair, entry.tier) : undefined}
                               tier={entry.tier}
@@ -165,7 +165,7 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
                           {/* Season 3 compact rows keep only the small figure (the large one is never shown there). */}
                           {!(SEASON_3_ENABLED && compact) && (
                             <div className={compact ? "hidden" : "hidden sm:block"}>
-                              <TierFrameAvatar
+                              <TierFrameAvatar leaderboard
                                 ballId={entry.flair?.ball}
                                 tier={entry.tier}
                                 frameAlt={entry.tier ? tierLabelOf(entry.tier) : ""}
