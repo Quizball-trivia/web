@@ -10,6 +10,7 @@ import { useAppShellViewModel } from "./app-shell/useAppShellViewModel";
 import { FRIENDS_LAUNCHER_RELEASED } from "./app-shell/appShell.helpers";
 import { AppShellPageChrome } from "./app-shell/AppShellPageChrome";
 import { AppShellBanners } from "./app-shell/AppShellBanners";
+import { ActiveRoomBanner } from "@/features/room/ActiveRoomBanner";
 import dynamic from "next/dynamic";
 import { AppShellCurrencyPills } from "./app-shell/AppShellCurrencyPills";
 import { AppShellLobbyDebugBadge } from "./app-shell/AppShellLobbyDebugBadge";
@@ -217,6 +218,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
           {/* Shared page mount: chrome can be responsive, but route children must only mount once. */}
           {/* Below xl the document scrolls. Let the two-column game preview and store sidebar stick to that scrollport. */}
           <div className="min-h-0 flex-1 overflow-y-auto pb-20 lg:max-xl:has-[[data-play-index-aside]]:overflow-clip md:max-xl:has-[[data-dressing-room]]:overflow-clip xl:overscroll-contain xl:pb-0 xl:scrollbar-hide">
+            <ActiveRoomBanner className="px-4 pt-4 xl:px-6" />
             <div className="hidden xl:block">
               <AppShellBanners variant="desktop" vm={vm} />
             </div>

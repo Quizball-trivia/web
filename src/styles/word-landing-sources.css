@@ -470,6 +470,7 @@
 @source "../features/rewards/finishEvents.ts";
 @source "../features/rewards/rewards.api.ts";
 @source "../features/rewards/useRewards.ts";
+@source "../features/room/ActiveRoomBanner.tsx";
 @source "../features/season-road/PassShowcase.tsx";
 @source "../features/season-road/RoadLevelLine.tsx";
 @source "../features/season-road/RoadRewardArt.tsx";
@@ -691,6 +692,7 @@
 @source "../lib/i18n/secondsShort.ts";
 @source "../lib/i18n/signupLocale.ts";
 @source "../lib/i18n/typography.ts";
+@source "../lib/i18n/units.ts";
 @source "../lib/i18n/useChangeLanguage.ts";
 @source "../lib/i18n/useDocumentLanguage.ts";
 @source "../lib/lobby/lobbyModes.ts";

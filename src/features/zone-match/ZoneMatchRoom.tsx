@@ -168,10 +168,8 @@ function IdleWarning({ at, text }: { at: number | null | undefined; text: string
   });
   if (left === null) return null;
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+76px)] z-[60] flex justify-center px-4" data-zm-idle-warning>
-      <div className="rounded-full bg-brand-orange px-4 py-2 text-center text-sm font-black uppercase text-white shadow-lg" style={{ fontFamily: "'Poppins', sans-serif" }}>
-        {fill(text, { s: left })}
-      </div>
+    <div className="rounded-full bg-brand-orange px-4 py-2 text-center text-sm font-black uppercase text-white shadow-lg" style={{ fontFamily: "'Poppins', sans-serif" }} data-zm-idle-warning>
+      {fill(text, { s: left })}
     </div>
   );
 }
@@ -295,8 +293,13 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   }, [view.match, pendingAnswer, pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, answerPending, clock, tick.half, tick.bans]);
   const timeLeft = tick.timeLeft;
   const send = room.send;
-  const [leaveOpen, setLeaveOpen] = useState(false);
-  const askToLeave = useCallback(() => setLeaveOpen(true), []);
+  // The leave question belongs to the stage it was asked in, and goes once penalties are won: a yes to it then would
+  // turn a finished match into a forfeit.
+  const [leaveAsked, setLeaveAsked] = useState<MatchState['stage'] | null>(null);
+  const decided = !!state.shootout?.winner;
+  const leaving = leaveAsked === state.stage && !decided;
+  const stage = state.stage;
+  const askToLeave = useCallback(() => { if (!decided) setLeaveAsked(stage); }, [decided, stage]);
 
   // Round one opens on the 3D pitch, not on an empty field while its scene starts: after a coin toss seen here, the
   // toss stays up until the scene has drawn (capped), then the board shows.
@@ -499,9 +502,12 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
           }}</ZoneNow>
         </div>
       )}
-      <IdleWarning at={view.idleForfeitAt} text={c.room.idleWarning} />
-      <GameConnectionIndicator />
-      <ZoneMatchLeaveDialog open={leaveOpen} onOpenChange={setLeaveOpen} onLeave={room.leave} />
+      {/* Below the header, clear of the score and the clock; above the coin toss. */}
+      <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+76px)] z-[75] flex flex-col items-center gap-2 px-4">
+        <GameConnectionIndicator inline />
+        <IdleWarning at={view.idleForfeitAt} text={c.room.idleWarning} />
+      </div>
+      <ZoneMatchLeaveDialog open={leaving} onOpenChange={(open) => setLeaveAsked(open ? state.stage : null)} onLeave={room.leave} />
     </div>
     </ZoneMatchSeedContext.Provider>
     </ZoneLoadoutsContext.Provider>

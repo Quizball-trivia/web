@@ -10,6 +10,8 @@ const api = vi.hoisted(() => ({ fetchRewards: vi.fn(), ACCOUNT_MISMATCH: "accoun
 const seenKeys = vi.hoisted(() => new Set<string>());
 
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
+// The game preloads its 3D scene; that import could outlive the test and fail the run.
+vi.mock("./SkyShotScene", () => ({ SkyShotScene: () => null }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
 vi.mock("@/features/wordgames/daily/useWordDaily", () => ({ useWordDaily: () => daily.current, useServerNow: () => Date.parse("2026-12-22T12:00:00Z") }));
 vi.mock("@/features/rewards/rewards.api", async (original) => ({ ...(await original<typeof import("@/features/rewards/rewards.api")>()), ...api }));
