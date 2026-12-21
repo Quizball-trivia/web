@@ -168,6 +168,23 @@ describe("when a reward opens", () => {
     expect(shown()).toBeNull();
   });
 
+  it("signing out and back in within one tick also drops a look-up in flight", async () => {
+    nav.path = "/play";
+    let answer: (v: unknown) => void = () => undefined;
+    api.fetchRewards.mockImplementationOnce(() => new Promise((r) => { answer = r; }));
+    render(tree());
+    finish("r3");
+    await pass(1_000);
+    expect(api.fetchRewards).toHaveBeenCalledTimes(1);
+    act(() => {
+      useAuthStore.setState({ status: "anonymous", user: null });
+      useAuthStore.setState({ status: "authenticated", user: { id: "member-1" } as never });
+    });
+    await act(async () => { answer({ enabled: true, finish: { source: "minuto", ref: "r3" } }); });
+    await pass(3_000);
+    expect(shown()).toBeNull();
+  });
+
   it("a guest's finish shows nothing (no sign-up tray) and asks the server nothing", async () => {
     useAuthStore.setState({ status: "anonymous", user: null });
     nav.path = "/play";

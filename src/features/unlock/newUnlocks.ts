@@ -66,13 +66,15 @@ const LEASE_MS = 2 * 60_000;
 const COLLECTION_CACHE_MS = 10_000;
 /** An account's finished run starts again only after this, so a count that stays up cannot spin the loop. */
 const RESTART_AFTER_MS = 10_000;
+/** A run the server failed (no answer, refused, /seen failed) waits out the lease before it is tried again. */
+const HOLD_AFTER_FAILURE_MS = LEASE_MS + 5_000;
 
 let running: { user: string } | null = null;
-const lastEnd = new Map<string, number>();
+const nextRunAt = new Map<string, number>();
 /** Tests only: no run in progress, none just finished. */
 export function resetNewUnlockRuns(): void {
   running = null;
-  lastEnd.clear();
+  nextRunAt.clear();
 }
 
 /**
@@ -102,7 +104,7 @@ export function useTakeNewUnlocks(active: boolean): void {
   const countedAt = query.dataUpdatedAt;
   useEffect(() => {
     if (!waiting || !userId || running?.user === userId) return;
-    const wait = (lastEnd.get(userId) ?? 0) + RESTART_AFTER_MS - Date.now();
+    const wait = (nextRunAt.get(userId) ?? 0) - Date.now();
     if (wait > 0) {
       const again = window.setTimeout(() => void queryClient.invalidateQueries({ queryKey: unlockPendingKey(userId) }), wait);
       return () => window.clearTimeout(again);
@@ -111,25 +113,27 @@ export function useTakeNewUnlocks(active: boolean): void {
     running = run;
     const mine = () => running === run && liveRef.current && viewerId() === userId;
     let stuck = false;
+    let failed = false;
     let took = 0;
     void (async () => {
       try {
         for (let round = 0; round < MAX_ROUNDS; round++) {
           if (!mine()) return;
           const claim = await claimUnlocks(userId, BATCH);
-          if (claim.uncertain) { stuck = true; return; }
-          if (!claim.enabled || !claim.claimToken || claim.events.length === 0) return;
+          if (claim.uncertain) { stuck = failed = true; return; }
+          if (!claim.enabled) { failed = true; return; }
+          if (!claim.claimToken || claim.events.length === 0) return;
           if (!mine()) { stuck = true; return; }
           useNewUnlocksStore.getState().add(userId, claim.events.map((e) => e.entry.key));
           took += claim.events.length;
           const ids = claim.events.map((e) => e.id);
           let seen = await markUnlocksSeen(userId, claim.claimToken, ids);
           if (!seen.ok && seen.retry) seen = await markUnlocksSeen(userId, claim.claimToken, ids);
-          if (!seen.ok) { stuck = true; return; }
+          if (!seen.ok) { stuck = failed = true; return; }
         }
       } finally {
         if (running === run) running = null;
-        lastEnd.set(userId, Date.now());
+        nextRunAt.set(userId, Date.now() + (failed ? HOLD_AFTER_FAILURE_MS : RESTART_AFTER_MS));
         void queryClient.invalidateQueries({ queryKey: unlockPendingKey(userId) });
         if (took > 0) {
           // Seen badges clear the cabinet's marker; the Collection reads what was just earned as owned (again once the

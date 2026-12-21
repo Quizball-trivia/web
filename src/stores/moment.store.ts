@@ -7,8 +7,8 @@ import { create } from "zustand";
  * The feed neither claims nor plays while a result or moment shows, a crate reveal waits for the feed's moment, a result
  * sheet closing is the feed's cue, and only the top-most layer answers Escape.
  */
-/** An open dialog of another kind: ours set aria-modal; a Radix dialog does not, but marks itself open. */
-export const OPEN_DIALOG = "[aria-modal='true'], [role='dialog'][data-state='open'], [role='alertdialog'][data-state='open']";
+/** An open dialog or menu of another kind: ours set aria-modal; Radix dialogs and menus do not, but mark themselves open. */
+export const OPEN_DIALOG = "[aria-modal='true'], [role='dialog'][data-state='open'], [role='alertdialog'][data-state='open'], [role='menu'][data-state='open']";
 
 export type MomentKind = "result" | "moment" | "unlock";
 interface Layer { id: number; kind: MomentKind }

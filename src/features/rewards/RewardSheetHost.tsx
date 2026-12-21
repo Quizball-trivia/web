@@ -55,7 +55,14 @@ export function RewardSheetHost() {
 
   useEffect(() => {
     alive.current = true;
-    return () => { alive.current = false; };
+    const idOf = (s: ReturnType<typeof useAuthStore.getState>) => (s.status === "authenticated" ? s.user?.id ?? null : null);
+    const stop = useAuthStore.subscribe((now, before) => {
+      if (idOf(now) !== idOf(before)) session.current += 1;
+    });
+    return () => {
+      alive.current = false;
+      stop();
+    };
   }, []);
 
   const [queueViewer, setQueueViewer] = useState(viewer);
@@ -129,7 +136,6 @@ export function RewardSheetHost() {
   const lastOwner = useRef<string | null>(null);
   useEffect(() => {
     if (!viewer && authStatus === "loading") return;
-    if (lastOwner.current !== viewer) session.current += 1;
     if (lastOwner.current && lastOwner.current !== viewer) dropWaitingOf(lastOwner.current);
     lastOwner.current = viewer;
     if (!viewer) return;

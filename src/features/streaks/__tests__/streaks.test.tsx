@@ -117,6 +117,40 @@ describe("StreakMoment", () => {
     unmount();
   });
 
+  it("a dialog that opens over it mid-way holds the end until it closes (nothing ends unseen)", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const onClose = vi.fn();
+      const { unmount } = render(<StreakMoment data={{ kind: "extended", days: 4, rule: "win", week, revealDay: null, freezes: 0, freezesMax: 3 }} onClose={onClose} />);
+      const letter = document.createElement("div");
+      letter.setAttribute("role", "dialog");
+      letter.setAttribute("data-state", "open");
+      document.body.appendChild(letter);
+      act(() => { vi.advanceTimersByTime(5_000); });
+      expect(onClose).not.toHaveBeenCalled();
+      letter.remove();
+      act(() => { vi.advanceTimersByTime(600); });
+      expect(onClose).toHaveBeenCalledTimes(1);
+      unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("an open Radix menu (role=menu, no aria-modal) keeps focus too", () => {
+    const { unmount } = render(<StreakMoment data={{ kind: "saved", days: 2, rule: "win", week, revealDay: null, freezes: 1, freezesMax: 3, savedCount: 1 }} onClose={() => undefined} />);
+    const menu = document.createElement("div");
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("data-state", "open");
+    const item = document.createElement("button");
+    menu.appendChild(item);
+    document.body.appendChild(menu);
+    item.focus();
+    expect(document.activeElement).toBe(item);
+    menu.remove();
+    unmount();
+  });
+
   it("a tap or Esc ends the animation sooner, once", () => {
     const onClose = vi.fn();
     const { baseElement, unmount } = render(<StreakMoment data={{ kind: "extended", days: 12, rule: "win", week, revealDay: null, freezes: 2, freezesMax: 3 }} onClose={onClose} />);

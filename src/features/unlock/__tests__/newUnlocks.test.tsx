@@ -143,6 +143,26 @@ describe("the New dot instead of the unlock moment", () => {
     state.mockRestore();
   });
 
+  it("a claim with no answer holds the account for the lease, not the short pause", async () => {
+    pending = 2;
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    try {
+      api.claimUnlocks.mockResolvedValueOnce({ enabled: false, claimToken: null, expiresAt: null, expiresInMs: 0, events: [], uncertain: true })
+        .mockResolvedValueOnce(claim([event(1), event(2)])).mockResolvedValue(claim([], null as never));
+      mount(true);
+      await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+      expect(api.claimUnlocks).toHaveBeenCalledTimes(1);
+      await act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
+      expect(api.claimUnlocks).toHaveBeenCalledTimes(1);
+      await act(async () => { await vi.advanceTimersByTimeAsync(110_000); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+      expect(api.claimUnlocks.mock.calls.length).toBeGreaterThanOrEqual(2);
+      expect(api.markUnlocksSeen).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("coming back right after leaving: the run starts again once the short pause is over", async () => {
     pending = 2;
     let release: (v: unknown) => void = () => undefined;

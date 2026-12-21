@@ -48,7 +48,8 @@ export function AllCollectiblesPage() {
   const album = usePlayerAlbum(ownerId, isSelf ? user?.country ?? null : visited.data?.country ?? null);
   if (!ownerId) return <div className="mx-auto mt-10 h-40 max-w-[1240px] animate-pulse rounded-[18px] bg-white/[0.04]" />;
   return (
-    <PreviewProvider layout={layout} owner={{ id: ownerId, name, customization: customization ?? null, album, isSelf }}>
+    // One group, the album or only what is still to earn would hide what is new: those views leave it waiting.
+    <PreviewProvider layout={layout} owner={{ id: ownerId, name, customization: customization ?? null, album, isSelf }} takeNew={!params.get("group") && params.get("filter") !== "locked"}>
       {(data) => (
         <>
           <Catalogue back={profileHref(layout, isSelf ? null : ownerId)} loading={data.loading} />

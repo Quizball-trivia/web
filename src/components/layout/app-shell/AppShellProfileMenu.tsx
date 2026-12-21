@@ -126,7 +126,7 @@ export function AppShellProfileMenu({
         <DropdownMenuItem
           className="rounded-[12px] px-3 py-2.5 font-poppins text-sm font-semibold text-white focus:bg-white/15 focus:text-white"
           onClick={() => {
-            if (!hasNew) return router.push('/profile');
+            if (!phoneDot) return router.push('/profile');
             router.push('/profile?tab=collection');
             openOwnCollection();
           }}

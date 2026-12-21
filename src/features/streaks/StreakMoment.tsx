@@ -139,7 +139,12 @@ function StreakAnimation({ data, onClose }: { data: StreakMomentData; onClose: (
 
   useEffect(() => {
     if (!present) return;
-    const timer = window.setTimeout(close, reduced ? AUTO_CLOSE_REDUCED_MS : AUTO_CLOSE_MS[data.kind]);
+    // Covered by a dialog that opened meanwhile (a letter, a ceremony): it ends only once it can be seen again.
+    const end = () => {
+      if (otherDialogOpen(rootRef.current)) timer = window.setTimeout(end, 500);
+      else close();
+    };
+    let timer = window.setTimeout(end, reduced ? AUTO_CLOSE_REDUCED_MS : AUTO_CLOSE_MS[data.kind]);
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || !onTop()) return;
       // A dialog opened over the animation (not a moment layer) owns its Escape.
