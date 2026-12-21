@@ -4465,6 +4465,8 @@
       "scopeOwned": "Meus",
       "toGo": "faltam {n}",
       "complete": "completo",
+      "isNew": "Novo",
+      "newItems": "Itens novos",
       "locked": "ainda não tem",
       "notOwned": "Não tem",
       "yourProgress": "Seu progresso",

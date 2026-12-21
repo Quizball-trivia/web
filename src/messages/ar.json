@@ -4465,6 +4465,8 @@
       "scopeOwned": "التي تملكها",
       "toGo": "متبقي {n}",
       "complete": "مكتمل",
+      "isNew": "جديد",
+      "newItems": "عناصر جديدة",
       "locked": "غير مملوك بعد",
       "notOwned": "غير مملوك",
       "yourProgress": "تقدمك",

@@ -21,6 +21,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { LogOut, Settings, User, Users } from 'lucide-react';
+import { openOwnCollection, useHasNewUnlocks } from '@/features/unlock/newUnlocks';
+import { NewDot } from '@/features/unlock/NewDot';
 import type { PlayerStats } from '@/types/game';
 
 // Signed-out headers never render this menu, so they do not need the avatar
@@ -58,6 +60,9 @@ export function AppShellProfileMenu({
   const unit = t('leaderboard.colRP');
   // Until the standings are read the pill waits; "Unranked" only for a read that found no rank.
   const waiting = SEASON_3_ENABLED && !known;
+  const hasNew = useHasNewUnlocks();
+  // Computers have the dotted Profile link in the sidebar; phones reach the profile only through this avatar.
+  const phoneDot = hasNew && !isDesktop;
 
   const trigger = isDesktop ? (
     <button data-qb-profile-trigger="desktop" className="flex items-center gap-3 rounded-full px-1 py-1 hover:bg-white/5 transition-colors focus:outline-none">
@@ -80,15 +85,18 @@ export function AppShellProfileMenu({
     </button>
   ) : (
     <button data-qb-profile-trigger="mobile" className="flex min-w-0 items-center gap-2 rounded-full focus:outline-none">
-      <TierFrameAvatar
-        className={compactOnPhone ? "max-md:scale-110" : undefined}
-        tier={tier}
-        ballId={ballId}
-        avatarCustomization={playerStats.avatarCustomization || { base: playerStats.avatar }}
-        avatarFallback={playerStats.avatar}
-        countryCode={authUserCountry ?? undefined}
-        size="sm"
-      />
+      <span className="relative shrink-0">
+        <TierFrameAvatar
+          className={compactOnPhone ? "max-md:scale-110" : undefined}
+          tier={tier}
+          ballId={ballId}
+          avatarCustomization={playerStats.avatarCustomization || { base: playerStats.avatar }}
+          avatarFallback={playerStats.avatar}
+          countryCode={authUserCountry ?? undefined}
+          size="sm"
+        />
+        {phoneDot && <NewDot className="absolute -right-0.5 -top-0.5 z-10" />}
+      </span>
       <div className={`flex min-w-0 flex-col items-start text-left ${compactOnPhone ? "max-md:sr-only" : ""}`}>
         <div className="max-w-[min(100%,8.5rem)] truncate text-sm max-[360px]:text-xs font-black uppercase tracking-[0.03em] text-white">
           {playerStats.username}
@@ -122,10 +130,15 @@ export function AppShellProfileMenu({
         </DropdownMenuLabel>
         <DropdownMenuItem
           className="rounded-[12px] px-3 py-2.5 font-poppins text-sm font-semibold text-white focus:bg-white/15 focus:text-white"
-          onClick={() => router.push('/profile')}
+          onClick={() => {
+            if (!phoneDot) return router.push('/profile');
+            router.push('/profile?tab=collection');
+            openOwnCollection();
+          }}
         >
           <User className="mr-2 h-4 w-4 text-brand-yellow" />
           <span>{t('navigation.profile')}</span>
+          {phoneDot && <NewDot className="ml-auto" />}
         </DropdownMenuItem>
         <DropdownMenuItem
           className="rounded-[12px] px-3 py-2.5 font-poppins text-sm font-semibold text-white focus:bg-white/15 focus:text-white"

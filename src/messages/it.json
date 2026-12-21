@@ -4428,6 +4428,8 @@
       "scopeOwned": "Posseduti",
       "toGo": "Ancora {n}",
       "complete": "completato",
+      "isNew": "Nuovo",
+      "newItems": "Nuovi oggetti",
       "locked": "non ancora posseduto",
       "notOwned": "Non posseduto",
       "yourProgress": "I tuoi progressi",
