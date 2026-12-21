@@ -618,7 +618,16 @@
     "noOnline": "Aucun ami en ligne",
     "expand": "Afficher les amis, {count} en ligne, notifications : {alerts}",
     "more": "Voir plus d’amis ({count})",
-    "trigger": "Amis, {count} en ligne, notifications : {alerts}"
+    "trigger": "Amis, {count} en ligne, notifications : {alerts}",
+    "idle": "Inactif",
+    "lastSeen": "Vu pour la dernière fois {time}",
+    "hostingRoom": "Héberge une salle",
+    "searching": "Cherche un match",
+    "searchingRanked": "Cherche un match classé",
+    "inLobby": "Dans un salon",
+    "playingRanked": "Joue en classé",
+    "playingOnline": "Joue en ligne",
+    "playingFriends": "Joue avec des amis"
   },
   "socialScreen": {
     "friends": "Amis",
@@ -643,7 +652,15 @@
     "sent": "Envoyée",
     "accept": "Accepter",
     "decline": "Refuser",
-    "pending": "En attente"
+    "pending": "En attente",
+    "onlineGroup": "En ligne ({count})",
+    "offlineGroup": "Hors ligne ({count})",
+    "moreActions": "Plus d’options pour {name}",
+    "removeConfirm": "Retirer {name} de tes amis ?",
+    "remove": "Retirer",
+    "yourFriends": "Tes amis",
+    "otherPlayers": "Autres joueurs",
+    "message": "Message"
   },
   "onboarding": {
     "goBack": "Retour",

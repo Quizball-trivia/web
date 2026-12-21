@@ -2,6 +2,8 @@
 
 import { lobbyErrorKey } from "@/lib/lobby/lobbyErrors";
 import { LobbyHubLayout } from "@/features/social/LobbyHubLayout";
+import { SocialNavigation } from "@/features/social/SocialNavigation";
+import { useIncomingFriendRequestCount } from "@/lib/queries/social.queries";
 import { useEnsureGuestPrincipal } from "@/lib/realtime/realtime-principal";
 import { useRealtimePrincipal } from "@/lib/realtime/realtime-principal";
 import { useState, useEffect, useCallback } from "react";
@@ -17,6 +19,11 @@ import { toast } from "sonner";
 import { logger } from "@/utils/logger";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useLobbyCommandMachine } from "./hooks/useLobbyCommandMachine";
+
+function RoomsNavigation() {
+  const { data: count = 0 } = useIncomingFriendRequestCount();
+  return <SocialNavigation active="rooms" incomingCount={count} />;
+}
 
 export function FriendMatchHubPage() {
   const { t, locale } = useLocale();
@@ -162,7 +169,13 @@ export function FriendMatchHubPage() {
 
   return (
     <LobbyHubLayout
-      header={<h1 className="py-4 font-poppins text-2xl font-bold uppercase text-white md:text-3xl">{t("navigation.rooms")}</h1>}
+      header={
+        principal.kind === "member" ? (
+          <RoomsNavigation />
+        ) : (
+          <h1 className="py-4 font-poppins text-2xl font-bold uppercase text-white md:text-3xl">{t("navigation.rooms")}</h1>
+        )
+      }
     >
       <CreateJoinPanel
         initialAction={initialAction}

@@ -618,7 +618,16 @@
     "noOnline": "لا يوجد أصدقاء متصلون",
     "expand": "توسيع قائمة الأصدقاء، {count} متصلين، {alerts} إشعارات",
     "more": "عرض {count} أصدقاء إضافيين",
-    "trigger": "الأصدقاء، {count} متصلين، {alerts} إشعارات"
+    "trigger": "الأصدقاء، {count} متصلين، {alerts} إشعارات",
+    "idle": "خامل",
+    "lastSeen": "آخر ظهور {time}",
+    "hostingRoom": "يستضيف غرفة",
+    "searching": "يبحث عن مباراة",
+    "searchingRanked": "يبحث عن مباراة مصنّفة",
+    "inLobby": "في غرفة انتظار",
+    "playingRanked": "يلعب مباراة مصنّفة",
+    "playingOnline": "يلعب أونلاين",
+    "playingFriends": "يلعب مع الأصدقاء"
   },
   "socialScreen": {
     "friends": "الأصدقاء",
@@ -643,7 +652,15 @@
     "sent": "أُرسل",
     "accept": "قبول",
     "decline": "رفض",
-    "pending": "قيد الانتظار"
+    "pending": "قيد الانتظار",
+    "onlineGroup": "متصل ({count})",
+    "offlineGroup": "غير متصل ({count})",
+    "moreActions": "خيارات أخرى لـ {name}",
+    "removeConfirm": "إزالة {name} من أصدقائك؟",
+    "remove": "إزالة",
+    "yourFriends": "أصدقاؤك",
+    "otherPlayers": "لاعبون آخرون",
+    "message": "مراسلة"
   },
   "onboarding": {
     "goBack": "العودة",

@@ -108,11 +108,13 @@ const SIZES = {
 };
 
 /** An avatar standing in its Weekend League frame, with the place title on the ribbon. */
-export function WlFrameAvatar({ place, customization, ballId, size = 'lg' }: {
+export function WlFrameAvatar({ place, customization, ballId, size = 'lg', fullBody = false }: {
   place: WlFramePlace;
   customization: AvatarCustomization;
   size?: keyof typeof SIZES;
   ballId?: string | null;
+  /** The whole figure even before Season 3 is switched on. */
+  fullBody?: boolean;
 }) {
   const { t } = useLocale();
   const s = SIZES[size];
@@ -120,7 +122,7 @@ export function WlFrameAvatar({ place, customization, ballId, size = 'lg' }: {
   return (
     <div className="relative shrink-0" style={{ width: s.width, height }}>
       <WlFrameArt place={place} width={s.width} />
-      {SEASON_3_ENABLED ? (
+      {SEASON_3_ENABLED || fullBody ? (
         // Season 3: the whole figure, hair under the crest to boots on the title ribbon.
         <div className="absolute left-1/2 -translate-x-1/2" style={{ top: Math.round(height * 0.03) }}>
           <CardRig frame={size === "lg" || size === "xl" ? PORTRAIT_POSE : POSTER} ballId={ballId ?? null} customization={customization} style={{ width: Math.round(s.width * 0.56) }} />

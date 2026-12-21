@@ -5,13 +5,12 @@
  * these without dragging extra deps.
  */
 
-import { CalendarDays, DoorOpen, Home, Medal, Gem, Users } from 'lucide-react';
+import { CalendarDays, Home, Medal, Gem, Users } from 'lucide-react';
 import type { MessageKey } from '@/lib/i18n/messages';
 import { isHubPath, isPlaySurface } from '@/lib/routes/publicHub';
 
 const ALL_MOBILE_NAV_ITEMS = [
   { path: '/play', labelKey: 'navigation.home', icon: Home },
-  { path: '/play/friend', labelKey: 'navigation.rooms', icon: DoorOpen },
   { path: '/social', labelKey: 'navigation.friends', icon: Users },
   { path: '/leaderboard', labelKey: 'navigation.leaderboard', icon: Medal },
   { path: '/events', labelKey: 'navigation.events', icon: CalendarDays },
@@ -49,12 +48,11 @@ export function showsHeader(currentPath: string): boolean {
   return HEADER_PATHS.some((p) => (p === '/' ? currentPath === '/' : currentPath.startsWith(p)));
 }
 
-/** Rooms (browse, create, join, a room itself) and Friends are separate navigation entries (owner 12-20). */
+/** Friends and Rooms share one Friends navigation entry, with tabs to switch between them (owner 12-21). */
 export function navPathOf(currentPath: string): string {
-  if (currentPath === '/play/friend' || currentPath === '/friend' || currentPath.startsWith('/friend/room/')) {
-    return '/play/friend';
+  if (currentPath === '/social' || currentPath === '/play/friend' || currentPath === '/friend' || currentPath.startsWith('/friend/room/')) {
+    return '/social';
   }
-  if (currentPath === '/social') return '/social';
   return isPlaySurface(currentPath) ? '/play' : currentPath;
 }
 

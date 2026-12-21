@@ -15,7 +15,6 @@ import type { MessageKey } from "@/lib/i18n/messages";
 
 const NAV_ITEMS = [
   { path: "/play", labelKey: "navigation.play" },
-  { path: "/play/friend", labelKey: "navigation.rooms" },
   { path: "/social", labelKey: "navigation.friends" },
   { path: "/leaderboard", labelKey: "navigation.leaderboard" },
   { path: "/events", labelKey: "navigation.events" },
