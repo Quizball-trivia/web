@@ -119,7 +119,9 @@ export function sampleTable(count: number, penalties = false): { seats: SampleSe
   // Five or six managers: 1st v 4th and 2nd v 3rd, a level game settled on penalties; the winners play the final.
   const semis = size >= 5 && size <= 6
     ? ([[0, 3], [1, 2]] as const).map(([a, b], index): Auction2Fixture => {
-      const tie: Auction2Fixture = { ...replay(NORMAL.league[index], table[a].seatId, table[b].seatId), fixtureId: `semi-${index + 1}`, stage: 'semi', matchday: 0 };
+      // On penalties (the dev toggle), the first semi-final is the sample's shootout final, kicks and all.
+      const template = penalties && index === 0 ? PENALTIES.final : NORMAL.league[index];
+      const tie: Auction2Fixture = { ...replay(template, table[a].seatId, table[b].seatId), fixtureId: `semi-${index + 1}`, stage: 'semi', matchday: 0 };
       return tie.winnerSeatId ? tie : { ...tie, penalties: { home: 4, away: 3 }, winnerSeatId: tie.homeSeatId };
     })
     : null;

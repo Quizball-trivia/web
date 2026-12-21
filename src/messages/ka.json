@@ -1530,6 +1530,12 @@
     "createJoin": "შექმნა / შეერთება"
   },
   "friend": {
+    "auctionOptionRounds": "ლიგა",
+    "auctionRoundsOne": "ერთმანეთთან ერთხელ",
+    "auctionRoundsTwo": "შინ და გასვლაზე",
+    "auctionOptionKnockout": "ლიგის შემდეგ",
+    "auctionKnockoutFinal": "ფინალი (პირველი ორი)",
+    "auctionKnockoutSemis": "ნახევარფინალები (პირველი ოთხი)",
     "createRoom": "ოთახის შექმნა",
     "joinLobby": "ოთახში შეერთება",
     "startNewLobby": "ახალი ოთახის",
@@ -3088,6 +3094,19 @@
     "noAnswer": "პასუხი არ არის"
   },
   "auction2": {
+    "marketReport": "ბაზრის მიმოხილვა",
+    "marketSteal": "აუქციონის ნადავლი",
+    "marketStealNote": "{manager} — {price}",
+    "marketFlop": "ყველაზე დიდი ჩავარდნა",
+    "marketFlopNote": "{manager} — {price}",
+    "marketPriciest": "ყველაზე ძვირი შენაძენი",
+    "marketPriciestNote": "{manager} — {price}",
+    "marketBest": "საუკეთესო ნაყიდი ფეხბურთელი",
+    "marketBestNote": "{manager} — {price}",
+    "marketSpender": "ყველაზე მხარჯველი",
+    "marketSaver": "ყველაზე მეტი ფული დარჩა",
+    "semiFinalN": "ნახევარფინალი {n}",
+    "yourSemi": "შენი ნახევარფინალი",
     "semiFinals": "ნახევარფინალები",
     "watchSemisTitle": "შემდეგი: ნახევარფინალები",
     "watchSemisHint": "ნახევარფინალში არ ხარ. უყურე: {a} და {b}.",

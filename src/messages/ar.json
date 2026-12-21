@@ -1482,6 +1482,12 @@
     "createJoin": "إنشاء غرفة / الانضمام إلى غرفة"
   },
   "friend": {
+    "auctionOptionRounds": "الدوري",
+    "auctionRoundsOne": "مواجهة واحدة",
+    "auctionRoundsTwo": "ذهاب وإياب",
+    "auctionOptionKnockout": "بعد الدوري",
+    "auctionKnockoutFinal": "النهائي (الأول والثاني)",
+    "auctionKnockoutSemis": "نصف النهائي (الأربعة الأوائل)",
     "createRoom": "إنشاء غرفة",
     "joinLobby": "الانضمام إلى الردهة",
     "startNewLobby": "إنشاء غرفة جديدة",
@@ -3088,6 +3094,19 @@
     "noAnswer": "لا إجابة"
   },
   "auction2": {
+    "marketReport": "تقرير السوق",
+    "marketSteal": "صفقة المزاد",
+    "marketStealNote": "{manager} دفع {price}",
+    "marketFlop": "أكبر خيبة",
+    "marketFlopNote": "{manager} دفع {price}",
+    "marketPriciest": "أغلى صفقة",
+    "marketPriciestNote": "{manager} دفع {price}",
+    "marketBest": "أفضل لاعب تم شراؤه",
+    "marketBestNote": "{manager} دفع {price}",
+    "marketSpender": "الأكثر إنفاقًا",
+    "marketSaver": "الأكثر ادخارًا",
+    "semiFinalN": "نصف النهائي {n}",
+    "yourSemi": "نصف نهائيك",
     "semiFinals": "نصف النهائي",
     "watchSemisTitle": "التالي: نصف النهائي",
     "watchSemisHint": "لست في نصف النهائي. شاهد {a} و{b}.",

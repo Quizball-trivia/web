@@ -1482,6 +1482,12 @@
     "createJoin": "Buat / Gabung"
   },
   "friend": {
+    "auctionOptionRounds": "Liga",
+    "auctionRoundsOne": "Saling bertemu sekali",
+    "auctionRoundsTwo": "Kandang dan tandang",
+    "auctionOptionKnockout": "Setelah liga",
+    "auctionKnockoutFinal": "Final (dua teratas)",
+    "auctionKnockoutSemis": "Semifinal (empat teratas)",
     "createRoom": "Buat Ruang",
     "joinLobby": "Gabung Lobi",
     "startNewLobby": "Buat ruang baru",
@@ -3090,6 +3096,19 @@
     "noAnswer": "tanpa jawaban"
   },
   "auction2": {
+    "marketReport": "Laporan pasar",
+    "marketSteal": "Pembelian paling untung",
+    "marketStealNote": "{manager} membayar {price}",
+    "marketFlop": "Pembelian paling gagal",
+    "marketFlopNote": "{manager} membayar {price}",
+    "marketPriciest": "Pembelian termahal",
+    "marketPriciestNote": "{manager} membayar {price}",
+    "marketBest": "Pemain terbaik yang dibeli",
+    "marketBestNote": "{manager} membayar {price}",
+    "marketSpender": "Paling boros",
+    "marketSaver": "Sisa uang terbanyak",
+    "semiFinalN": "Semifinal {n}",
+    "yourSemi": "Semifinalmu",
     "semiFinals": "Semifinal",
     "watchSemisTitle": "Berikutnya: semifinal",
     "watchSemisHint": "Kamu tidak masuk semifinal. Tonton {a} dan {b}.",

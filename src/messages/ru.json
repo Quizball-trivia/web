@@ -1482,6 +1482,12 @@
     "createJoin": "Создать / Войти"
   },
   "friend": {
+    "auctionOptionRounds": "Лига",
+    "auctionRoundsOne": "Один круг",
+    "auctionRoundsTwo": "Два круга",
+    "auctionOptionKnockout": "После лиги",
+    "auctionKnockoutFinal": "Финал (первые двое)",
+    "auctionKnockoutSemis": "Полуфиналы (первая четвёрка)",
     "createRoom": "Создать комнату",
     "joinLobby": "Войти в лобби",
     "startNewLobby": "Создать новую",
@@ -3088,6 +3094,19 @@
     "noAnswer": "нет ответа"
   },
   "auction2": {
+    "marketReport": "Итоги рынка",
+    "marketSteal": "Находка аукциона",
+    "marketStealNote": "{manager} заплатил {price}",
+    "marketFlop": "Главный провал",
+    "marketFlopNote": "{manager} заплатил {price}",
+    "marketPriciest": "Самая дорогая покупка",
+    "marketPriciestNote": "{manager} заплатил {price}",
+    "marketBest": "Лучший купленный игрок",
+    "marketBestNote": "{manager} заплатил {price}",
+    "marketSpender": "Больше всех потратил",
+    "marketSaver": "Больше всех сэкономил",
+    "semiFinalN": "Полуфинал {n}",
+    "yourSemi": "Твой полуфинал",
     "semiFinals": "Полуфиналы",
     "watchSemisTitle": "Далее: полуфиналы",
     "watchSemisHint": "Ты не в полуфинале. Смотри {a} и {b}.",

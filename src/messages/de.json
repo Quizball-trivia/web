@@ -1482,6 +1482,12 @@
     "createJoin": "Erstellen / Beitreten"
   },
   "friend": {
+    "auctionOptionRounds": "Liga",
+    "auctionRoundsOne": "Einmal gegeneinander",
+    "auctionRoundsTwo": "Hin- und Rückspiel",
+    "auctionOptionKnockout": "Nach der Liga",
+    "auctionKnockoutFinal": "Finale (die ersten zwei)",
+    "auctionKnockoutSemis": "Halbfinale (die ersten vier)",
     "createRoom": "Raum erstellen",
     "joinLobby": "Lobby beitreten",
     "startNewLobby": "Neuen",
@@ -3088,6 +3094,19 @@
     "noAnswer": "keine Antwort"
   },
   "auction2": {
+    "marketReport": "Marktbericht",
+    "marketSteal": "Schnäppchen der Auktion",
+    "marketStealNote": "{manager} zahlte {price}",
+    "marketFlop": "Größter Flop",
+    "marketFlopNote": "{manager} zahlte {price}",
+    "marketPriciest": "Teuerster Transfer",
+    "marketPriciestNote": "{manager} zahlte {price}",
+    "marketBest": "Bester gekaufter Spieler",
+    "marketBestNote": "{manager} zahlte {price}",
+    "marketSpender": "Größter Geldausgeber",
+    "marketSaver": "Am meisten Geld übrig",
+    "semiFinalN": "Halbfinale {n}",
+    "yourSemi": "Dein Halbfinale",
     "semiFinals": "Halbfinale",
     "watchSemisTitle": "Als Nächstes: die Halbfinals",
     "watchSemisHint": "Du bist nicht im Halbfinale. Schau {a} und {b}.",

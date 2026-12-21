@@ -1,6 +1,7 @@
 import { playedRating } from './positions';
 import type {
   Auction2Fixture,
+  Auction2Footballer,
   Auction2Lot,
   Auction2MatchEvent,
   Auction2Seat,
@@ -57,6 +58,8 @@ export type TournamentStage =
   | { kind: 'change'; matchday: number; remainingMs: number }
   /** Both semi-finals at once (five or six managers), after the league and before the final. */
   | { kind: 'semis'; progress: number; elapsedMs: number }
+  /** A semi-final level after 90 minutes: its shootout, played out before the final (both at once). */
+  | { kind: 'semiShootout'; progress: number; elapsedMs: number }
   | { kind: 'final'; progress: number; elapsedMs: number }
   | { kind: 'shootout'; progress: number; elapsedMs: number }
   | { kind: 'awards'; progress: number }
@@ -86,7 +89,8 @@ export function tournamentStageAt(
   timeline: Auction2Timeline,
   matchdays: number,
   finalOnPenalties = false,
-  semis = false
+  semis = false,
+  semisOnPenalties = false
 ): TournamentStage {
   let at = Math.max(0, elapsedMs);
   if (at < timeline.introMs) return { kind: 'intro', progress: at / timeline.introMs };
@@ -103,6 +107,9 @@ export function tournamentStageAt(
   const semiMs = semis ? timeline.semiMs ?? timeline.matchdayMs : 0;
   if (at < semiMs) return { kind: 'semis', progress: at / semiMs, elapsedMs: at };
   at -= semiMs;
+  const semiShootoutMs = semis && semisOnPenalties ? timeline.shootoutMs ?? 0 : 0;
+  if (at < semiShootoutMs) return { kind: 'semiShootout', progress: at / semiShootoutMs, elapsedMs: at };
+  at -= semiShootoutMs;
   if (at < timeline.finalMs) return { kind: 'final', progress: at / timeline.finalMs, elapsedMs: at };
   at -= timeline.finalMs;
   const shootoutMs = finalOnPenalties ? timeline.shootoutMs ?? 0 : 0;
@@ -396,4 +403,59 @@ export function lastMatchOf(tournament: Auction2Tournament, seatId: string, comp
   return tournament.league
     .filter((fixture) => fixture.matchday <= completed && (fixture.homeSeatId === seatId || fixture.awaySeatId === seatId))
     .sort((x, y) => y.matchday - x.matchday)[0] ?? null;
+}
+
+export interface MarketPick { seatId: string; footballer: Auction2Footballer; price: number }
+export interface MarketReport {
+  /** The best value: far better than what he cost, against every other signing. */
+  steal: MarketPick | null;
+  /** The worst value: a lot of money for what he turned out to be. */
+  flop: MarketPick | null;
+  priciest: MarketPick | null;
+  /** The highest-rated player bought. */
+  best: MarketPick | null;
+  /** Who spent the most, and who kept the most. */
+  spender: { seatId: string; spent: number } | null;
+  saver: { seatId: string; left: number } | null;
+}
+
+/**
+ * The market once bidding is over (ratings are on the table): each signing's value is how far his rating stands above
+ * the field less how far his price does (both in standard deviations), so a cheap 85 is a steal and a dear 72 a flop.
+ */
+export function marketReport(state: Pick<Auction2State, 'seats'>): MarketReport {
+  const picks: MarketPick[] = [];
+  for (const seat of state.seats) {
+    for (const line of Object.values(seat.squad)) {
+      for (const footballer of line) {
+        const price = seat.paid[footballer.id] ?? 0;
+        if (price > 0 && typeof footballer.rating === 'number' && !footballer.academy) picks.push({ seatId: seat.seatId, footballer, price });
+      }
+    }
+  }
+  const spender = state.seats.reduce<MarketReport['spender']>((top, seat) => {
+    const spent = Object.values(seat.paid).reduce((sum, price) => sum + price, 0);
+    return !top || spent > top.spent ? { seatId: seat.seatId, spent } : top;
+  }, null);
+  const saver = state.seats.reduce<MarketReport['saver']>((top, seat) => (!top || seat.budget > top.left ? { seatId: seat.seatId, left: seat.budget } : top), null);
+  if (picks.length === 0) return { steal: null, flop: null, priciest: null, best: null, spender, saver };
+  const spread = (values: number[]) => {
+    const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+    const sd = Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length) || 1;
+    return (value: number) => (value - mean) / sd;
+  };
+  const rating = spread(picks.map((pick) => pick.footballer.rating!));
+  const price = spread(picks.map((pick) => pick.price));
+  const value = (pick: MarketPick) => rating(pick.footballer.rating!) - price(pick.price);
+  const by = (score: (pick: MarketPick) => number) => picks.reduce((top, pick) => (score(pick) > score(top) ? pick : top));
+  const steal = picks.length >= 3 ? by(value) : null;
+  const flop = picks.length >= 3 ? by((pick) => -value(pick)) : null;
+  return {
+    steal,
+    flop: flop && flop !== steal ? flop : null,
+    priciest: by((pick) => pick.price),
+    best: by((pick) => pick.footballer.rating!),
+    spender,
+    saver,
+  };
 }

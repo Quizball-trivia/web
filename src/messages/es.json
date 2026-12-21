@@ -1482,6 +1482,12 @@
     "createJoin": "Crear / Unirse"
   },
   "friend": {
+    "auctionOptionRounds": "Liga",
+    "auctionRoundsOne": "Una vuelta",
+    "auctionRoundsTwo": "Ida y vuelta",
+    "auctionOptionKnockout": "Tras la liga",
+    "auctionKnockoutFinal": "Final (dos primeros)",
+    "auctionKnockoutSemis": "Semifinales (cuatro primeros)",
     "createRoom": "Crear sala",
     "joinLobby": "Unirse a sala",
     "startNewLobby": "Crear nueva",
@@ -3088,6 +3094,19 @@
     "noAnswer": "sin respuesta"
   },
   "auction2": {
+    "marketReport": "Informe del mercado",
+    "marketSteal": "El chollo de la subasta",
+    "marketStealNote": "{manager} pagó {price}",
+    "marketFlop": "El gran fiasco",
+    "marketFlopNote": "{manager} pagó {price}",
+    "marketPriciest": "El fichaje más caro",
+    "marketPriciestNote": "{manager} pagó {price}",
+    "marketBest": "El mejor jugador comprado",
+    "marketBestNote": "{manager} pagó {price}",
+    "marketSpender": "El que más gastó",
+    "marketSaver": "El que más dinero guardó",
+    "semiFinalN": "Semifinal {n}",
+    "yourSemi": "Tu semifinal",
     "semiFinals": "Semifinales",
     "watchSemisTitle": "A continuación: las semifinales",
     "watchSemisHint": "No estás en las semifinales. Mira {a} y {b}.",

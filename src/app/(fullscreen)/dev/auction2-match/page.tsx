@@ -95,7 +95,7 @@ const devOffer = (index: number): Auction2TransferOffer => ({
   ],
 });
 
-const TIMELINE = { introMs: 8000, matchdayMs: 48000, tableMs: 7000, changeAfterMatchday: 1, changeEvery: true, changeMs: 7000, transferAfterMatchday: 3, transferMs: 30000, semiMs: 40000, finalMs: 60000, shootoutMs: 40000, awardsMs: 14000 };
+const TIMELINE = { introMs: 20000, marketMs: 12000, matchdayMs: 48000, tableMs: 7000, changeAfterMatchday: 1, changeEvery: true, changeMs: 7000, transferAfterMatchday: 3, transferMs: 30000, semiMs: 40000, finalMs: 60000, shootoutMs: 40000, awardsMs: 14000 };
 
 export default function DevAuction2MatchPage() {
   const [penalties, setPenalties] = useState(false);
@@ -195,6 +195,8 @@ export default function DevAuction2MatchPage() {
   const hasWindow = table.seats.length <= 6;
   const windowAfter = table.seats.length % 2 === 0 ? table.seats.length - 1 : table.seats.length;
   const semiMs = tournament.semis?.length ? TIMELINE.semiMs : 0;
+  // The semi-finals, and their shootout when one of them ended level.
+  const knockoutMs = semiMs + (semiMs && tournament.semis?.some((tie) => tie.penalties) ? TIMELINE.shootoutMs : 0);
   const timeline = useMemo(() => {
     if (hasWindow) return { ...TIMELINE, transferAfterMatchday: windowAfter };
     return { ...TIMELINE, transferAfterMatchday: undefined, transferMs: undefined };
@@ -213,7 +215,11 @@ export default function DevAuction2MatchPage() {
       seatId: seat.seatId, userId: seat.seatId, displayName: seat.displayName, avatarUrl: null, avatarCustomization: null,
       tier: null, rp: null, budget: [24, 6, 41, 0][index % 4] * 1_000_000, maxBid: 0, emptySlots: 0, forfeited: false,
       formation: '4-3-3',
-      squad: withPositions(seat.squad as unknown as Auction2Seat['squad']), paid: {},
+      squad: withPositions(seat.squad as unknown as Auction2Seat['squad']),
+      // Invented fees for the market report: roughly by rating, with some over- and under-payment.
+      paid: Object.fromEntries(Object.values(seat.squad as unknown as Auction2Seat['squad']).flat().map((player, at) => [
+        player.id, Math.max(1, Math.round(((player.rating ?? 70) - 62) * 1.6 + ((at * 37 + index * 11) % 29) - 9)) * 1_000_000,
+      ])),
     })),
     currentLot: null, lotsPlayed: 0, lotsRemaining: 0, firstLotAt: null,
     tournament: {
@@ -286,10 +292,12 @@ export default function DevAuction2MatchPage() {
     ...(hasWindow ? [['Transfer window', startOf(windowAfter) + TIMELINE.matchdayMs + TIMELINE.tableMs] as [string, number]] : []),
     ['Table', league - TIMELINE.changeMs - TIMELINE.tableMs],
     [semiMs ? 'Semis talk' : 'Final talk', league - TIMELINE.changeMs],
+    ['Market report', TIMELINE.introMs - TIMELINE.marketMs],
     ...(semiMs ? [['Semi-finals', league] as [string, number]] : []),
-    ['Final', league + semiMs],
-    ...(penalties ? [['Shootout', league + semiMs + TIMELINE.finalMs] as [string, number]] : []),
-    ['Awards', league + semiMs + TIMELINE.finalMs + (penalties ? TIMELINE.shootoutMs : 0)],
+    ...(semiMs && penalties ? [['Semi pens', league + semiMs] as [string, number]] : []),
+    ['Final', league + knockoutMs],
+    ...(penalties ? [['Shootout', league + knockoutMs + TIMELINE.finalMs] as [string, number]] : []),
+    ['Awards', league + knockoutMs + TIMELINE.finalMs + (penalties ? TIMELINE.shootoutMs : 0)],
   ];
 
   return (
