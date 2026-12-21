@@ -118,7 +118,7 @@ export function GuestProgressCard({ locale, className, onBlocked, requireConfirm
   const best = state.progress.games[0];
   // (Nothing to name yet: a first match still being played or settled. The line still offers the way out.)
   const parts = [
-    ...(best ? [best.placed && best.tier && best.rp !== undefined ? `${tierLabel(best.tier)} · ${best.rp} RP` : c.placement(best.placement.played, best.placement.needed)] : []),
+    ...(best ? [best.placed && best.tier && best.rp !== undefined ? `${tierLabel(best.tier)} · ${best.rp} ${onlineCopy(locale).result.rp}` : c.placement(best.placement.played, best.placement.needed)] : []),
     ...(state.progress.coins > 0 ? [c.coins(state.progress.coins)] : []),
   ];
   return (

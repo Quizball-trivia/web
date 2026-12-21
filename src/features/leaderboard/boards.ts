@@ -27,10 +27,10 @@ export interface LeaderboardGame {
   rankLayer?: RankLayerBoard;
 }
 
-/** Rank-layer games whose legacy table stays until their ranked queue opens: Quiz Match (zone match) and Tic Tac Toe (Grid). */
-export type RankLayerBoard = "zone_match" | "football_grid";
+/** Rank-layer games whose legacy table stays until their ranked queue opens: Quiz Match (zone match), Tic Tac Toe (Grid) and Auction. */
+export type RankLayerBoard = "zone_match" | "football_grid" | "auction";
 
-/** Season 3 game selector: Quiz Match, then the ranked waves in rollout order, Auction (own points, not ranked) last. */
+/** Season 3 game selector: Quiz Match, then the ranked waves in rollout order, Auction last. */
 export const LEADERBOARD_GAMES: readonly LeaderboardGame[] = [
   { slug: "match", board: "ranked", rankLayer: "zone_match" },
   { slug: "tenable", board: "tenable", rankKey: "tenable" },
@@ -49,7 +49,7 @@ export const LEADERBOARD_GAMES: readonly LeaderboardGame[] = [
   { slug: "ultimo", board: "ultimo", rankKey: "ultimo" },
   { slug: "daily-countdown", board: "countdown", rankKey: "countdown" },
   { slug: "daily-careerPath", board: "career_path", rankKey: "career_path" },
-  { slug: "auction", board: "auction" },
+  { slug: "auction", board: "auction", rankLayer: "auction" },
 ];
 
 /** The leaderboard and profile ranks share the same three tables. */

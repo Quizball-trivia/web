@@ -12,7 +12,6 @@ vi.mock("@/features/unlock/useUnlockFeed", () => ({ useUnlockFeedEnabled: () => 
 
 const { StreakMoment } = await import("../StreakMoment");
 const { momentForFinish } = await import("../streakMoments");
-const { sheetHasContent } = await import("@/features/rewards/RewardSheet");
 
 afterEach(cleanup);
 
@@ -74,22 +73,5 @@ describe("the streak moment after Longshot", () => {
     render(<StreakMoment data={{ ...top, pay: { ...top.pay!, next: null } }} onClose={() => undefined} />);
     expect(document.querySelector("[data-streak-pay-next]")).toHaveTextContent("streak.payTop:1,000");
     expect(document.querySelector('[aria-current="step"]')).toHaveAttribute("data-tier", "60");
-  });
-});
-
-describe("what a reward sheet has to tell", () => {
-  const tr = (key: string) => key;
-  const withReceipts = (receipts: unknown[], finish: Record<string, unknown> = {}) => ({ ...state({ days: 2 }), finish: { ...state({ days: 2 }).finish!, receipts, ...finish } }) as unknown as RewardsState;
-
-  it("the day's streak coins, a ranked game's pay and a token first finish are rows", () => {
-    expect(sheetHasContent(withReceipts([{ kind: "streak", coins: 300, game: null, detail: { days: 2, daily: true } }]), tr)).toBe(true);
-    expect(sheetHasContent(withReceipts([{ kind: "first_finish", coins: 100, game: "auction", detail: { base: 100, bonus: 0, kind: "ranked_game" } }]), tr)).toBe(true);
-    expect(sheetHasContent(withReceipts([{ kind: "first_finish", coins: 25, game: "pistas", detail: { base: 25, bonus: 0, kind: "daily" } }]), tr)).toBe(true);
-  });
-
-  it("a rated result (no receipts) and a zero-coin streak mark have nothing to show; a capped ranked game explains itself", () => {
-    expect(sheetHasContent(withReceipts([], { outcome: "replay" }), tr)).toBe(false);
-    expect(sheetHasContent(withReceipts([{ kind: "streak", coins: 0, game: null, detail: { days: 3 } }], { outcome: "replay" }), tr)).toBe(false);
-    expect(sheetHasContent(withReceipts([], { outcome: "capped", reason: "ranked_limit" }), tr)).toBe(true);
   });
 });

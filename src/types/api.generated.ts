@@ -1198,6 +1198,8 @@ export interface paths {
                                 mode: "friendly" | "ranked" | "auction";
                                 /** @enum {string} */
                                 competition: "friendly" | "placement" | "ranked" | "auction";
+                                /** @enum {string|null} */
+                                game?: "football_grid" | null;
                                 /** @enum {string} */
                                 status: "completed" | "abandoned";
                                 /** @enum {string} */
@@ -3025,7 +3027,7 @@ export interface paths {
                                     /** Format: uuid */
                                     productId: string;
                                     /** @enum {string} */
-                                    type: "cosmetic";
+                                    type: "cosmetic" | "avatar";
                                     quantity: number;
                                     from: string;
                                     value: number;
@@ -3155,7 +3157,7 @@ export interface paths {
                                         /** Format: uuid */
                                         productId: string;
                                         /** @enum {string} */
-                                        type: "cosmetic";
+                                        type: "cosmetic" | "avatar";
                                         quantity: number;
                                         from: string;
                                         value: number;
@@ -3198,7 +3200,7 @@ export interface paths {
                                             /** Format: uuid */
                                             productId: string;
                                             /** @enum {string} */
-                                            type: "cosmetic";
+                                            type: "cosmetic" | "avatar";
                                             quantity: number;
                                             from: string;
                                             value: number;
@@ -3318,7 +3320,7 @@ export interface paths {
                                     /** Format: uuid */
                                     productId: string;
                                     /** @enum {string} */
-                                    type: "cosmetic";
+                                    type: "cosmetic" | "avatar";
                                     quantity: number;
                                     from: string;
                                     value: number;
@@ -3341,7 +3343,7 @@ export interface paths {
                                     /** Format: uuid */
                                     productId: string;
                                     /** @enum {string} */
-                                    type: "cosmetic";
+                                    type: "cosmetic" | "avatar";
                                     quantity: number;
                                 }[];
                                 converted: {
@@ -17264,6 +17266,8 @@ export interface components {
                 mode: "friendly" | "ranked" | "auction";
                 /** @enum {string} */
                 competition: "friendly" | "placement" | "ranked" | "auction";
+                /** @enum {string|null} */
+                game?: "football_grid" | null;
                 /** @enum {string} */
                 status: "completed" | "abandoned";
                 /** @enum {string} */
@@ -17586,7 +17590,7 @@ export interface components {
                     /** Format: uuid */
                     productId: string;
                     /** @enum {string} */
-                    type: "cosmetic";
+                    type: "cosmetic" | "avatar";
                     quantity: number;
                     from: string;
                     value: number;

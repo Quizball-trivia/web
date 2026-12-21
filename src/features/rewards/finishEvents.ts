@@ -3,7 +3,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import type { FinishKey } from "./rewards.api";
 
 /**
- * A finished game the server may have counted for the Season 3 rewards: the reward sheet asks what it counted for.
+ * A finished game the server may have counted for the Season 3 rewards: the reward host asks what it counted for.
  * Fired by the API clients (daily games, Buscaminas, Draft, Guess the Goal) and the host's socket listeners (ranked,
  * Tic Tac Toe, Auction); the server decides whether anything counted.
  */

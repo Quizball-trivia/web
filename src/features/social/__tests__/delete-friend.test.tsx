@@ -201,8 +201,8 @@ describe('Delete Friend Feature', () => {
       isSuccess: true,
     } as unknown as ReturnType<typeof socialQueries.useSocialFriends>);
     queryClient.setQueryData(['friend-activity', 'me'], [
-      { friendId: 'Nika', status: 'online', idle: true },
-      { friendId: 'Gio', status: 'offline', lastSeenAt: Date.now() - 2 * 3_600_000 },
+      { friendId: 'Nika', status: 'online', idle: true, unread: { count: 2, last: 'again' } },
+      { friendId: 'Gio', status: 'offline', lastSeenAt: Date.now() - 2 * 3_600_000, unread: { count: 12, last: 'game' } },
       { friendId: 'Dato', status: 'playing', stage: 'playing', mode: 'ranked', game: 'football_grid' },
       { friendId: 'Eka', status: 'hosting', game: 'friendly_possession', inviteCode: 'ROOM42' },
       { friendId: 'Lasha', status: 'online' },
@@ -242,6 +242,10 @@ describe('Delete Friend Feature', () => {
     expect(screen.getByText('Idle')).toBeInTheDocument();
     expect(screen.getByText('Last seen 2h ago')).toBeInTheDocument();
     expect(screen.getAllByText('Challenge')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Chat with Nika · 2' })).toHaveTextContent('2');
+    expect(screen.getByRole('button', { name: 'Chat with Gio · 12' })).toHaveTextContent('9+');
+    expect(screen.getByRole('button', { name: 'Chat with Lasha' })).not.toHaveTextContent(/\d/);
+    expect(screen.getAllByTestId('friend-chat-unread')).toHaveLength(2);
     expect([...container.querySelectorAll('[data-presence]')].map((line) => line.getAttribute('data-presence'))).toEqual([
       'join',
       'online',

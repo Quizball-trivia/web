@@ -41,7 +41,10 @@ const WlRewardCeremonyHost = dynamic(() => import("@/features/weekend-league/rew
 export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: ShellChromeComponents }) {
   const { LanguageSwitcher, InPlaceLanguageSwitcher, AppShellProfileMenu, AppShellLogoutDialog } = chrome;
   const vm = useAppShellViewModel();
-  const friendsLauncher = FRIENDS_LAUNCHER_RELEASED && process.env.NEXT_PUBLIC_NATIVE_APP !== "1" && !!vm.friendsViewer;
+  const friendsPanel = process.env.NEXT_PUBLIC_NATIVE_APP !== "1" && !!vm.friendsViewer;
+  const friendsLauncher = FRIENDS_LAUNCHER_RELEASED && friendsPanel;
+  // The Friends page Message button still needs the chat panel while the floating button is off.
+  const friendsChatOnly = !FRIENDS_LAUNCHER_RELEASED && friendsPanel && vm.currentPath === "/social";
   const { t, locale } = useLocale();
   const { changeLanguage, savePreference } = useChangeLanguage();
   // Guest mode: signed-out visitors browsing the hub get a Sign-in button
@@ -238,8 +241,13 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
         </div>
       )}
 
-      {friendsLauncher && vm.friendsViewer && !vm.leavingLobby && (
-        <LiveFriendsLauncher key={vm.friendsViewer} viewer={vm.friendsViewer} requests={vm.incomingFriendRequestCount} />
+      {(friendsLauncher || friendsChatOnly) && vm.friendsViewer && !vm.leavingLobby && (
+        <LiveFriendsLauncher
+          key={vm.friendsViewer}
+          viewer={vm.friendsViewer}
+          requests={vm.incomingFriendRequestCount}
+          chatOnly={friendsChatOnly}
+        />
       )}
 
       <AppShellLogoutDialog

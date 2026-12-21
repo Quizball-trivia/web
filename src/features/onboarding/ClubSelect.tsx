@@ -3,6 +3,7 @@ import Select, { components, type OptionProps, type SingleValueProps, type Group
 import { selectableClubs, type Club } from '@/lib/clubs';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useAuthStore } from '@/stores/auth.store';
+import { CrestDisc } from "@/components/shared/CrestDisc";
 
 interface ClubSelectProps {
   value: string;
@@ -38,8 +39,7 @@ function ClubOption(props: OptionProps<Club, false, ClubGroup>) {
   return (
     <components.Option {...props}>
       <span className="flex items-center gap-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={data.logo} alt="" className="h-6 w-6 shrink-0 object-contain" />
+        <CrestDisc src={data.logo} className="size-6" />
         <span>{data.label}</span>
       </span>
     </components.Option>
@@ -51,8 +51,7 @@ function ClubSingleValue(props: SingleValueProps<Club, false, ClubGroup>) {
   return (
     <components.SingleValue {...props}>
       <span className="flex min-w-0 items-center justify-center gap-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={data.logo} alt="" className="h-6 w-6 shrink-0 object-contain" />
+        <CrestDisc src={data.logo} className="size-6" />
         <span className="truncate">{data.label}</span>
       </span>
     </components.SingleValue>

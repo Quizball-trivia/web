@@ -1,4 +1,5 @@
 import en from "@/messages/en.json";
+import { SEASON_3_ENABLED } from "@/lib/config";
 import type { Locale } from "./locale-config";
 import type { MessageKey } from "./messages";
 
@@ -52,8 +53,14 @@ function messageValue(dictionary: MessageDictionary | undefined, key: MessageKey
   return typeof value === "string" ? value : undefined;
 }
 
+/** Season 3 ranks are Elo ratings: the copy written for ranked points names the new unit. */
+function inSeasonUnit(dictionary: MessageDictionary | undefined, text: string): string {
+  if (!SEASON_3_ENABLED || !text.includes("RP")) return text;
+  return text.replace(/\bRP\b/g, messageValue(dictionary, "leaderboard.colElo") ?? "Elo");
+}
+
 export function translateDictionary(dictionary: MessageDictionary | undefined, key: MessageKey, params?: Record<string, string | number>): string {
-  const template = messageValue(dictionary, key) ?? messageValue(en, key) ?? key;
+  const template = inSeasonUnit(dictionary, messageValue(dictionary, key) ?? messageValue(en, key) ?? key);
   return params ? template.replace(/\{(\w+)\}/g, (match, name: string) => params[name] === undefined ? match : String(params[name])) : template;
 }
 

@@ -375,6 +375,7 @@ export function buildCatalog({ products, owned, t, flair, c, partName }: BuildIn
         line.kind === "coins" ? fill(t("store.rm.coins"), { count: line.coins.toLocaleString() })
           : line.kind === "cardAnimation" ? t(CARD_ANIMATION_NAME_KEY[line.itemId as CardAnimationId] ?? "cardAnimations.title")
             : line.kind === "frame" ? STORE_FRAMES.find((f) => f.id === line.itemId)?.name ?? line.itemId
+              : line.kind === "jersey" ? partName(line.name?.en ?? line.itemId)
               : [...BALL_ITEMS, ...CELEBRATION_ITEMS, ...TIFO_ITEMS].find((x) => x.id === line.itemId)?.name ?? line.itemId),
       art: { kind: "image", src: chest.tier === "season_set" ? "/assets/store/coin_vault.webp" : "/assets/store/coin_pouch.webp" },
       order: 10 + order,

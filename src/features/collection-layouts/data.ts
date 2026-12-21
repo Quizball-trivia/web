@@ -20,6 +20,8 @@ export type DataSource = "live" | "fixture";
 export interface LayoutData {
   source: DataSource;
   loading: boolean;
+  /** The live catalogue is fully loaded (not the fixture, not failed). */
+  ready: boolean;
   items: Collectible[];
   album: PlayerAlbum | null;
   owner: AvatarCustomization | null;
@@ -83,6 +85,7 @@ export function useLayoutData(want: DataSource, profile?: ProfileOwner): LayoutD
   return {
     source,
     loading: live && (query.isLoading || !!hasNextPage),
+    ready: live && query.status === "success" && !hasNextPage,
     items,
     album,
     owner: profile ? profile.customization : live ? ((user?.avatar_customization ?? {}) as AvatarCustomization) : ({} as AvatarCustomization),
