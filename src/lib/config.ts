@@ -33,7 +33,8 @@ export const SEASON_3_ENABLED = process.env.NEXT_PUBLIC_SEASON_3 === "1";
 /**
  * Season 3 features that are not finished (owner 12-21): hidden from every screen, on staging too, so staging matches
  * what goes to production. Each is off unless its own variable is "1" (and Season 3 is on); the server has a matching
- * switch (SEASON3_STICKERS_ENABLED, SEASON3_CRATES_ENABLED, SEASON3_ROAD_ENABLED) that must be on as well.
+ * switch (SEASON3_STICKERS_ENABLED, SEASON3_CRATES_ENABLED, SEASON3_ROAD_ENABLED, SEASON3_FOOTBALL_CHESS_ENABLED) that
+ * must be on as well.
  */
 const season3Feature = (value: string | undefined) => SEASON_3_ENABLED && value === "1";
 /** Shmanini: sticker packs in the Store, the album, cards and packs after a game. */
@@ -42,6 +43,8 @@ export const STICKERS_ENABLED = season3Feature(process.env.NEXT_PUBLIC_S3_STICKE
 export const CUP_DRAW_ENABLED = season3Feature(process.env.NEXT_PUBLIC_S3_CUP_DRAW);
 /** Season Road and Season Pass: Season XP, levels, level rewards, the pass. */
 export const SEASON_ROAD_ENABLED = season3Feature(process.env.NEXT_PUBLIC_S3_SEASON_ROAD);
+/** Football Chess: its Play card and search result, its game page, its public pages and /football-chess. */
+export const FOOTBALL_CHESS_ENABLED = season3Feature(process.env.NEXT_PUBLIC_S3_FOOTBALL_CHESS);
 const ALL_ROOM_GAMES: readonly RoomGameId[] = ["aproximado", "shared_player", "name_chain", "tenable", "football_race", "codenames", "dato_falso", "conexiones", "darts501", "draft", "zone_match", ...(SEASON_3_ENABLED ? (["countdown", "career_path", "football_treble"] as const) : [])];
 const ROOM_GAMES_DISABLED = (process.env.NEXT_PUBLIC_ROOM_GAMES_DISABLED ?? "").split(",").map((game) => game.trim());
 /** Room games (2–6 players) offered in friend rooms: all of them, minus NEXT_PUBLIC_ROOM_GAMES_DISABLED (as the backend's room.config.ts). */

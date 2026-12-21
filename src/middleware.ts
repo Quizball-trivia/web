@@ -7,6 +7,7 @@ import { DAILY_CHALLENGE_SLUGS } from "@/lib/domain/dailyChallengeSlugs";
 import { PUBLIC_GAMES_FOLDER, dailyCollectionPath, gamePageSlug, previousGamePagePaths } from "@/lib/seo/game-pages";
 import { PUBLISHED_PUBLIC_GAMES } from "@/lib/seo/public-games";
 import { API_BASE_URL } from "@/lib/config";
+import { isHiddenFeaturePath } from "@/lib/routes/hiddenFeaturePaths";
 import { canAccessDemos, gamePreviewFrameAncestors, isGamePreviewPath } from "@/lib/demos-access";
 import { isPartnerNamespacePath, partnerBasePath, partnerFromHost, type PartnerSlug } from "@/features/partner/partnerHosts";
 import { partnerFrameAncestors } from "@/features/partner/partnerOrigins";
@@ -270,6 +271,13 @@ export async function middleware(req: NextRequest) {
     return new NextResponse("Not found", {
       status: 404,
       headers: { "Content-Type": "text/plain; charset=utf-8", "Content-Security-Policy": csp, "X-Robots-Tag": "noindex, nofollow" },
+    });
+  }
+
+  if (isHiddenFeaturePath(decodedPath(pathname))) {
+    return new NextResponse("Not found", {
+      status: 404,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Content-Security-Policy": csp, "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "private, no-store" },
     });
   }
 

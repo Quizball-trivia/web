@@ -1,18 +1,28 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SEO_PAGE_LOCALES } from "@/lib/seo/game-pages";
-import { SEASON3_PAGE_COPY, SEASON3_PAGE_DETAILS, type Season3PageSlug } from "@/lib/seo/season3-game-pages";
 
-const SLUGS: Season3PageSlug[] = ["quiz-match", "football-treble", "football-chess"];
+const SLUGS = ["quiz-match", "football-treble", "football-chess"] as const;
 const MODES = ["quizMatch", "treble", "chess"];
 
-async function load(flag: boolean) {
+async function load(flag: boolean, chess = flag) {
   vi.resetModules();
   vi.stubEnv("NEXT_PUBLIC_SEASON_3", flag ? "1" : "");
+  vi.stubEnv("NEXT_PUBLIC_S3_FOOTBALL_CHESS", chess ? "1" : "");
   const pages = await import("@/lib/seo/game-pages");
   const games = await import("@/lib/seo/public-games");
   const details = await import("@/lib/seo/game-page-details");
   const hub = await import("@/lib/routes/publicHub");
   return { pages, games, details, hub };
+}
+
+/** Every Season 3 page's texts, Football Chess's included (they exist only with its switch on). */
+async function loadTexts() {
+  await load(true);
+  const texts = await import("@/lib/seo/season3-game-pages");
+  return {
+    copy: { ...texts.SEASON3_PAGE_COPY, "football-chess": texts.FOOTBALL_CHESS_PAGE_COPY! },
+    details: { ...texts.SEASON3_PAGE_DETAILS, "football-chess": texts.FOOTBALL_CHESS_PAGE_DETAILS! },
+  };
 }
 
 afterEach(() => {
@@ -31,6 +41,35 @@ describe("Season 3 game pages — flag off", () => {
     }
     expect(games.PUBLISHED_PUBLIC_GAMES.some((game) => MODES.includes(game.modeId))).toBe(false);
     expect(hub.isGuestAllowedPath("/football-treble")).toBe(false);
+    expect(hub.isGuestAllowedPath("/football-chess")).toBe(false);
+  });
+});
+
+describe("Season 3 game pages — Football Chess hidden", () => {
+  it("publishes the other two games and nothing of Football Chess", async () => {
+    const { pages, games, details, hub } = await load(true, false);
+    expect(details.GAME_PAGE_DETAILS["football-chess"]).toBeUndefined();
+    expect(details.GAME_PAGE_DETAILS["football-treble"]).toBeDefined();
+    const texts = await import("@/lib/seo/season3-game-pages");
+    expect(texts.FOOTBALL_CHESS_PAGE_COPY).toBeNull();
+    expect(texts.FOOTBALL_CHESS_PAGE_DETAILS).toBeNull();
+    expect(pages.SEASON3_GAME_PAGES.map((page) => page.slug)).toEqual(["quiz-match", "football-treble"]);
+    expect(games.findPublicGameByModeId("chess")).toBeNull();
+    expect(games.findPublishedGame("en", "football-games", "football-chess")).toBeNull();
+    expect(games.findPublishedGame("es", "juegos-de-futbol", "ajedrez-futbolero")).toBeNull();
+    expect(games.guestCardHref({ slug: "football-chess" }, "en")).toBeNull();
+    expect(hub.isGuestAllowedPath("/football-chess")).toBe(false);
+    expect(hub.isGuestAllowedPath("/football-treble")).toBe(true);
+    for (const game of games.PUBLISHED_PUBLIC_GAMES) {
+      const related = games.relatedPublishedGames(game);
+      expect(related, game.modeId).toHaveLength(3);
+      expect(related.map((g) => g.modeId)).not.toContain("chess");
+    }
+  });
+
+  it("stays off when only its own variable is set (Season 3 off)", async () => {
+    const { games, hub } = await load(false, true);
+    expect(games.findPublicGameByModeId("chess")).toBeNull();
     expect(hub.isGuestAllowedPath("/football-chess")).toBe(false);
   });
 });
@@ -75,21 +114,23 @@ describe("Season 3 game pages — flag on", () => {
 });
 
 describe("Season 3 page copy", () => {
-  it("has a title-led meta title, at least three steps and a body in every locale", () => {
+  it("has a title-led meta title, at least three steps and a body in every locale", async () => {
+    const texts = await loadTexts();
     for (const slug of SLUGS) {
       for (const locale of SEO_PAGE_LOCALES) {
-        const copy = SEASON3_PAGE_COPY[slug][locale];
+        const copy = texts.copy[slug][locale];
         expect(copy.metaTitle.startsWith(copy.title), `${slug} ${locale}`).toBe(true);
         expect(copy.howToPlay.length, `${slug} ${locale}`).toBeGreaterThanOrEqual(3);
-        expect(SEASON3_PAGE_DETAILS[slug][locale].length, `${slug} ${locale}`).toBeGreaterThan(0);
+        expect(texts.details[slug][locale].length, `${slug} ${locale}`).toBeGreaterThan(0);
       }
     }
   });
 
-  it("follows French typography", () => {
+  it("follows French typography", async () => {
+    const texts = await loadTexts();
     for (const slug of SLUGS) {
-      const copy = SEASON3_PAGE_COPY[slug].fr;
-      for (const text of [copy.title, copy.metaTitle, copy.metaDescription, copy.intro, copy.reward, ...copy.howToPlay, ...SEASON3_PAGE_DETAILS[slug].fr]) {
+      const copy = texts.copy[slug].fr;
+      for (const text of [copy.title, copy.metaTitle, copy.metaDescription, copy.intro, copy.reward, ...copy.howToPlay, ...texts.details[slug].fr]) {
         expect(text, `${slug} straight apostrophe`).not.toMatch(/\p{L}'\p{L}/u);
         expect(text, `${slug} plain space before mark`).not.toMatch(/ [;:!?»]|« /);
         expect(text, `${slug} no space before mark`).not.toMatch(/[\p{L}\d][;!?](?:\s|$)|\p{L}:(?:\s|$)/u);

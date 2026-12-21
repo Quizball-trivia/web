@@ -2,7 +2,7 @@ import type { Locale } from "@/lib/i18n/locale";
 import { campaignHubPath, campaignPublicSlug, type CampaignQuizLocale } from "@/features/campaign-quiz/campaignQuiz.routes";
 import { GAME_PAGES, SEO_PAGE_LOCALES, dailyCollectionPath, gamePagePath, isSeoPageLocale, type GamePageEntry, type SeoPageLocale } from "./game-pages";
 import { GAME_PAGE_DETAILS } from "./game-page-details";
-import { SEASON_3_ENABLED } from "@/lib/config";
+import { FOOTBALL_CHESS_ENABLED, SEASON_3_ENABLED } from "@/lib/config";
 export { engineEmitsEvents, FULL_GAME_DEMO_SLUGS, isFullGameDemo, SIGN_IN_PATH } from "./public-game-runtime";
 
 /**
@@ -110,7 +110,7 @@ const SEASON3_GAME_META: PublicGameMeta[] = [
  */
 const season3Live = (meta: PublicGameMeta): PublicGameMeta => (meta.modeId === "ranked" ? { ...meta, demoSlug: undefined, card: false } : meta);
 
-export const PUBLIC_GAME_META: PublicGameMeta[] = SEASON_3_ENABLED ? [...LIVE_GAME_META.map(season3Live), ...SEASON3_GAME_META] : LIVE_GAME_META;
+export const PUBLIC_GAME_META: PublicGameMeta[] = SEASON_3_ENABLED ? [...LIVE_GAME_META.map(season3Live), ...SEASON3_GAME_META.filter((meta) => FOOTBALL_CHESS_ENABLED || meta.modeId !== "chess")] : LIVE_GAME_META;
 
 export type PublicGame = GamePageEntry & PublicGameMeta;
 

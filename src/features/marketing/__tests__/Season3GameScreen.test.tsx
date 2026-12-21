@@ -24,7 +24,7 @@ let game: (modeId: string) => PublicGame;
 beforeAll(async () => {
   vi.resetModules();
   vi.stubEnv("NEXT_PUBLIC_SEASON_3", "1");
-  for (const key of ["NEXT_PUBLIC_RANKED_V2", "NEXT_PUBLIC_ZONE_BOT", "NEXT_PUBLIC_GUEST_LOBBIES"]) vi.stubEnv(key, "1");
+  for (const key of ["NEXT_PUBLIC_S3_FOOTBALL_CHESS", "NEXT_PUBLIC_RANKED_V2", "NEXT_PUBLIC_ZONE_BOT", "NEXT_PUBLIC_GUEST_LOBBIES"]) vi.stubEnv(key, "1");
   ({ PublicGameScreen: PracticeScreen } = await import("../PublicGameScreen"));
   ({ Season3GameScreen: Screen } = await import("../Season3GameScreen"));
   const { findPublicGameByModeId } = await import("@/lib/seo/public-games");
