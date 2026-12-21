@@ -90,7 +90,7 @@ jobs:
         with:
           name: shard-ok-${{ matrix.shard }}
           path: shard-ok.txt
-          retention-days: 1
+          retention-days: 30
           overwrite: true
 
   # Builds the merge result, which Vercel's branch preview does not: two branches can each build and still clash.
