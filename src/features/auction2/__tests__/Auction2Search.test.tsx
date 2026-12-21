@@ -34,6 +34,27 @@ describe('walking in to the search room', () => {
     unmount();
   });
 
+  it('brings managers found together in one after another', () => {
+    const { container, rerender } = render(screenFor(table.slice(0, 1), 'search'));
+    pass(5000);
+    expect(onBoard(container)).toBe('1');
+    rerender(screenFor(table, 'search'));
+    pass(1600);
+    expect(onBoard(container)).toBe('2');
+    pass(900);
+    expect(onBoard(container)).toBe('3');
+    pass(900);
+    expect(onBoard(container)).toBe('4');
+  });
+
+  it('keeps the server\'s seat order when you are not first', () => {
+    const { container } = render(
+      <Auction2Search joined={2} total={4} players={table.slice(0, 2)} selfUserId="b" selfDisplayName="b" />,
+    );
+    const names = [...container.querySelectorAll('.border-white\\/20')].map((el) => el.textContent);
+    expect(names).toEqual(['a', 'b']);
+  });
+
   it('starts over for a new search', () => {
     const first = render(screenFor(table, 'search'));
     pass(2000);

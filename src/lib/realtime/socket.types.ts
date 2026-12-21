@@ -1395,6 +1395,11 @@ export interface AuctionQueuedPlayerSummary {
   avatarCustomization?: AvatarCustomization | null;
   /** The match-day ball they equipped (the free one when missing). */
   ballId?: string | null;
+  /** What the card over his head says; missing from an older server. */
+  country?: string | null;
+  favoriteClub?: string | null;
+  tier?: string | null;
+  rp?: number | null;
 }
 
 export interface AuctionSearchCancelledPayload {

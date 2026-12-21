@@ -16,6 +16,11 @@ type SearchPlayer = {
   avatarCustomization?: AvatarCustomization | null;
   /** The match-day ball they equipped, when the server sends it. */
   ballId?: string | null;
+  country?: string | null;
+  favoriteClub?: string | null;
+  tier?: string | null;
+  rp?: number | null;
+  budget?: number;
 };
 
 const EMPTY_SEARCH_PLAYERS: SearchPlayer[] = [];
@@ -58,9 +63,14 @@ export interface SearchSlot {
   isSelf: boolean;
   avatarCustomization?: AvatarCustomization | null;
   ballId?: string | null;
+  country?: string | null;
+  favoriteClub?: string | null;
+  tier?: string | null;
+  rp?: number | null;
+  budget?: number;
 }
 
-/** Who is at the table so far: you first, then everyone else in the order they arrive. */
+/** Who is at the table so far, in the server's order: the match seats them the same way, so nobody changes places when it starts. */
 export function useSearchSlots({
   total,
   players = EMPTY_SEARCH_PLAYERS,
@@ -106,16 +116,15 @@ export function useSearchSlots({
   });
 
   const selfPlayer = players.find((player) => player.userId === selfUserId);
-  const rivals = players.filter((player) => player.userId !== selfUserId);
-  const humanSlots = [
-    {
-      userId: selfUserId ?? 'self',
-      displayName: selfPlayer?.displayName || selfDisplayName || t('auctionGame.youLabel'),
-      isSelf: true,
-      avatarCustomization: selfPlayer?.avatarCustomization ?? selfAvatarCustomization,
-    },
-    ...rivals.map((player) => ({ ...player, isSelf: false })),
-  ].slice(0, total);
+  const self = {
+    ...selfPlayer,
+    userId: selfUserId ?? 'self',
+    displayName: selfPlayer?.displayName || selfDisplayName || t('auctionGame.youLabel'),
+    isSelf: true,
+    avatarCustomization: selfPlayer?.avatarCustomization ?? selfAvatarCustomization,
+  };
+  const others = players.map((player) => (player === selfPlayer ? self : { ...player, isSelf: false }));
+  const humanSlots: SearchSlot[] = (selfPlayer ? others : [self, ...others]).slice(0, total);
   const namedBotSlots = visibleBots
     .slice(0, Math.max(0, total - humanSlots.length))
     .map((player) => ({

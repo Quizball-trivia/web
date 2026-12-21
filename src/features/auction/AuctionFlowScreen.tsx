@@ -478,15 +478,37 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
     return () => window.clearTimeout(id);
   }, [isResultsPhase, resultsRevealed, sawLivePhase]);
 
+  // Auction 2.0: the search room is also the showdown. One screen (the same element below), so whoever is standing there stays.
+  const table = auction2.state;
+  const introducing = table !== null && table.phase === 'created' && table.seats.length <= 4
+    && preMatchSchedule?.matchId === table.matchId && preMatchStage !== 'done';
+  const auction2Search = (
+    <Auction2Search
+      joined={introducing ? table.seats.length : currentJoined}
+      total={introducing ? table.seats.length : seatTotal}
+      players={introducing
+        ? table.seats.map((seat) => ({
+          ...seat, userId: seat.userId ?? seat.seatId, avatarCustomization: seat.avatarCustomization as AvatarCustomization | null,
+        }))
+        : search?.queuedPlayers}
+      botCount={introducing ? 0 : search?.botCount ?? 0}
+      // A four-seat table's own state, a moment behind, says who the rest are and how they look.
+      botPlayers={introducing || seatTotal > 3 ? undefined : search?.botPlayers}
+      selfUserId={principal.userId}
+      selfDisplayName={username}
+      selfAvatarSeed={avatarSeed}
+      selfAvatarCustomization={avatarCustomization}
+      showdown={seatTotal > 3 ? { ranked: !practiceBot && !table?.friendly } : undefined}
+      onCancel={auctionStarted && !state && !table && !attachMatchId && !foundMatchId ? handleCancelSearch : undefined}
+    />
+  );
+  if (introducing) return auction2Search;
+
   if (auction2.state) {
-    const scheduled = preMatchSchedule?.matchId === auction2.state.matchId;
     return (
       <Auction2Flow
         match={auction2}
         state={auction2.state}
-        preMatchStage={scheduled ? preMatchStage : null}
-        countdownEndsAtMs={scheduled ? preMatchSchedule?.countdownEndsAtMs ?? null : null}
-        practice={practiceBot}
         selfCustomization={avatarCustomization}
         playerClubId={authUser?.favorite_club ?? null}
         rematchStatus={rematchStatus}
@@ -611,20 +633,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
         </div>
       );
     }
-    return (
-      <Auction2Search
-        joined={currentJoined}
-        total={seatTotal}
-        players={search?.queuedPlayers}
-        botCount={search?.botCount ?? 0}
-        botPlayers={search?.botPlayers}
-        selfUserId={principal.userId}
-        selfDisplayName={username}
-        selfAvatarSeed={avatarSeed}
-        selfAvatarCustomization={avatarCustomization}
-        onCancel={auctionStarted && !state && !attachMatchId ? handleCancelSearch : undefined}
-      />
-    );
+    return auction2Search;
   }
 
   // A newly matched table always gets the complete pre-match story even though

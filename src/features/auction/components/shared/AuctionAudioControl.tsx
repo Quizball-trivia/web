@@ -1,11 +1,10 @@
 'use client';
 
 import { useEffect } from 'react';
-import { AudioLines, Mic, Music2, Volume1, Volume2, VolumeX } from 'lucide-react';
+import { AudioLines, Music2, Volume1, Volume2, VolumeX } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { setUserPreferences, useUserPreferences } from '@/lib/preferences/userPreferences';
 import { isMuted, setMuted } from '@/lib/sounds/gameSounds';
-import { useHostPresent } from '@/features/auction2/host/useAuction2Host';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/components/ui/utils';
@@ -70,9 +69,7 @@ function AudioPreferenceRow({ checked, description, icon: Icon, label, onChecked
  */
 export function AuctionAudioControl() {
   const { t } = useLocale();
-  const { soundEnabled, musicEnabled, hostVoiceEnabled } = useUserPreferences();
-  // Only in a match that has a host, and only for the players he speaks to.
-  const hostPresent = useHostPresent();
+  const { soundEnabled, musicEnabled } = useUserPreferences();
   const enabledCount = Number(soundEnabled) + Number(musicEnabled);
   const TriggerIcon = enabledCount === 0 ? VolumeX : enabledCount === 1 ? Volume1 : Volume2;
 
@@ -81,10 +78,10 @@ export function AuctionAudioControl() {
   // enabled. Disabling both remains scoped to Auction and does not unexpectedly
   // mute the rest of the app.
   useEffect(() => {
-    if ((soundEnabled || musicEnabled || (hostPresent && hostVoiceEnabled)) && isMuted()) {
+    if ((soundEnabled || musicEnabled) && isMuted()) {
       setMuted(false, { resumeBgm: musicEnabled });
     }
-  }, [hostPresent, hostVoiceEnabled, musicEnabled, soundEnabled]);
+  }, [musicEnabled, soundEnabled]);
 
   const updatePreference = (key: 'soundEnabled' | 'musicEnabled', checked: boolean) => {
     const nextMusicEnabled = key === 'musicEnabled' ? checked : musicEnabled;
@@ -139,18 +136,6 @@ export function AuctionAudioControl() {
               label={t('auctionGame.soundEffects')}
               onCheckedChange={(checked) => updatePreference('soundEnabled', checked)}
             />
-            {hostPresent && (
-              <AudioPreferenceRow
-                checked={hostVoiceEnabled}
-                description={t('auctionGame.hostVoiceDescription')}
-                icon={Mic}
-                label={t('auctionGame.hostVoice')}
-                onCheckedChange={(checked) => {
-                  if (checked && isMuted()) setMuted(false, { resumeBgm: musicEnabled });
-                  setUserPreferences({ hostVoiceEnabled: checked });
-                }}
-              />
-            )}
           </div>
         </PopoverContent>
       </Popover>
