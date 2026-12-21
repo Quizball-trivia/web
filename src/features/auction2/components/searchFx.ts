@@ -299,16 +299,47 @@ export function juggleAt(t: number, compact = false): JuggleFrame | null {
   return { pose, arms, ball: { x: ball[0], y: ball[1], opacity } };
 }
 
-/** Short entrance: drop from the palm, two alternating touches, then bounce to rest beside the boots. */
-export function entranceJuggle(t: number): JuggleFrame {
-  const touch = COMPACT.touches[1].at;
-  const dt = Math.max(0, t - touch);
-  const end: Pt = [FULL_W - BALL_R, GROUND_Y - BALL_R];
-  const [x, y] = dt < .55
-    ? flight(COMPACT.contact.footR, [end[0] - 25, end[1]], dt / .55, 105)
-    : flight([end[0] - 25, end[1]], end, clamp01((dt - .55) / .24), 28);
-  const frame = juggleAt(Math.min(t, touch + .22), true)!;
-  return dt > 0 ? { ...frame, ball: { x, y, opacity: 1 } } : frame;
+// Each arrival ends by 1.6s, including the small rebound on the carpet.
+const ENTRANCES = ([
+  [{ at: .59, part: 'footL', h: 0 }, { at: 1.01, part: 'footR', h: 165 }],
+  [{ at: .54, part: 'knee', h: 0 }, { at: .98, part: 'footL', h: 100 }],
+  [{ at: .5, part: 'footR', h: 0 }, { at: .78, part: 'footR', h: 85 }, { at: 1.07, part: 'footL', h: 95 }],
+  [{ at: .49, part: 'footL', h: 0 }, { at: .85, part: 'knee', h: 70 }, { at: 1.15, part: 'footR', h: 45 }],
+] satisfies Touch[][]).map(touches => routine(touches, true));
+
+export function entranceJuggle(t: number, index: number): JuggleFrame {
+  const r = ENTRANCES[index];
+  const landing: Pt = [FULL_W - BALL_R, GROUND_Y - BALL_R];
+  const bounce: Pt = [landing[0] - 28, landing[1]];
+  const next = r.touches.findIndex(hit => hit.at > t);
+  const last = r.touches[r.touches.length - 1];
+  let point: Pt;
+  if (next >= 0) {
+    const from = r.touches[next - 1];
+    const to = r.touches[next];
+    const start = from?.at ?? .16;
+    point = flight(from ? r.contact[from.part] : HOLD_AT, r.contact[to.part], clamp01((t - start) / (to.at - start)), to.h);
+  } else if (t < 1.42) {
+    point = flight(r.contact[last.part], bounce, (t - last.at) / (1.42 - last.at), 68);
+  } else {
+    point = flight(bounce, landing, clamp01((t - 1.42) / .18), 19);
+  }
+  const pose = legsAt(r.touches, t, 1, r.headFrom, r.headTo);
+  const arms = mixArms({ L: HOLD_L, R: ARMS_DOWN_COMPACT.R }, ARMS_DOWN_COMPACT, smooth((t - .16) / .23));
+  return { pose, arms, ball: { x: point[0], y: point[1], opacity: 1 } };
+}
+
+// Draw from behind the hip, then twirl, fake a bid, toss and catch, or reverse spin.
+export function paddleTrick(t: number, index: number) {
+  const progress = smooth((t - .72) / .77);
+  const flick = bell(t, .79, 1.45);
+  const scale = smooth((t - .52) / .24);
+  switch (index) {
+    case 0: return { scale, spin: 360 * progress, lift: 0 };
+    case 1: return { scale, spin: -40 * flick, lift: 0 };
+    case 2: return { scale, spin: -360 * progress, lift: 145 * 4 * progress * (1 - progress) };
+    default: return { scale, spin: 100 * flick - 360 * smooth((t - 1) / .54), lift: 0 };
+  }
 }
 
 /** Which seat juggles `seconds` into the search (one at a time, every thirteen seconds), and how far in. */

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import { entranceJuggle } from '../components/searchFx';
+import { entranceJuggle, paddleTrick } from '../components/searchFx';
 import { AuctionEntrance, entranceTime } from '../components/AuctionEntrance';
 import type { Auction2Seat } from '../types';
 
@@ -8,12 +8,9 @@ vi.mock('@/contexts/LocaleContext', () => ({
   useLocale: () => ({ locale: 'en', t: (key: string) => key.split('.').pop() }),
 }));
 
-it('lands both touches before the next seat enters and leaves time to read all four cards', () => {
-  for (let i = 0; i < 4; i++) {
-    expect(entranceTime(8000 - i * 1450, i)).toBe(0);
-    expect(entranceTime(8000 - (i + 1) * 1450, i)).toBeGreaterThan(1.25);
-  }
-  expect(entranceTime(2150, 3)).toBe(1.5);
+it('finishes the fourth trick with three seconds left', () => {
+  for (let i = 0; i < 4; i++) expect(entranceTime(10_000 - i * 1800, i)).toBe(0);
+  expect(entranceTime(3000, 3)).toBe(1.6);
 });
 
 it('renders all managers, real budgets and only supplied ranks and hides ranks in practice', () => {
@@ -37,10 +34,13 @@ it('renders all managers, real budgets and only supplied ranks and hides ranks i
   expect(screen.queryByText('2,840 RP')).toBeNull();
 });
 
-it('bounces between the boots and settles on the floor', () => {
-  const at = (time: number) => entranceJuggle(time).ball;
-  expect(at(.8).x).toBeLessThan(at(1.25).x);
-  expect(at(1).y).toBeLessThan(at(.8).y);
-  expect(at(1.55).y).toBeLessThan(at(1.25).y);
-  expect(at(2.1)).toEqual(at(8));
+it('gives each seat different touches and paddle work, then settles all four', () => {
+  const seats = [0, 1, 2, 3];
+  expect(new Set(seats.map(i => entranceJuggle(.67, i).ball.y)).size).toBe(4);
+  expect(new Set(seats.map(i => JSON.stringify(paddleTrick(1.09, i)))).size).toBe(4);
+  for (const i of seats) {
+    expect(entranceJuggle(1.6, i).ball).toEqual(entranceJuggle(10, i).ball);
+    expect(paddleTrick(0, i).scale).toBe(0);
+    expect(paddleTrick(1.6, i)).toEqual(paddleTrick(10, i));
+  }
 });

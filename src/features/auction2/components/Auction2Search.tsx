@@ -16,7 +16,7 @@ import { useWebGL } from '@/features/zone-match/zoneMatch3d.webgl';
 import { useUserPreferences } from '@/lib/preferences/userPreferences';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { useMyCosmetics } from '@/features/play-redesign/cosmetics/quizMatchItems';
-import { matchBallImage, portraitBall } from '@/features/zone-match/zoneMatch.ballSkin';
+import { ballImage, portraitBall } from '@/features/zone-match/zoneMatch.ballSkin';
 import { ARMS_BID, BASE_H, BASE_W, Paddle, paddleRaise } from './AuctionRoom';
 import { ROOM_AVATAR_HEIGHT, ROOM_SPOTS, ROOM_WALL_Z, type Project, type WallRect } from './AuctionRoomScene';
 import type { SearchStage } from './AuctionSearchScene';
@@ -198,7 +198,7 @@ export function Auction2Search({
   const pass = useRef<{ from: number; to: number; kickAt: number; before: number; count: number } | null>(null);
   const passBall = useRef<{ ball: HTMLDivElement | null; shadow: HTMLDivElement | null; img: HTMLImageElement | null }>({ ball: null, shadow: null, img: null });
   // Each seat's ball picture: his own match-day ball, the free one when unknown.
-  const ballSrcs = slots.map((slot) => matchBallImage(portraitBall(slot?.isSelf ? myBall : slot?.ballId)));
+  const ballSrcs = slots.map((slot) => ballImage(portraitBall(slot?.isSelf ? myBall : slot?.ballId)));
   const ballSrcsRef = useRef(ballSrcs);
   useEffect(() => { ballSrcsRef.current = ballSrcs; });
   useEffect(() => {

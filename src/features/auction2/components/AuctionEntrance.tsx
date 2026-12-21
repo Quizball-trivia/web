@@ -11,15 +11,15 @@ import { randomBotAvatar } from '@/features/auction/data/botAvatars';
 import { TIERS } from '@/features/flair/catalog';
 import { EMBLEM } from '@/features/showdown/emblems';
 import { kitOf } from '@/features/card-animations/CardFigure';
-import { matchBallImage, portraitBall } from '@/features/zone-match/zoneMatch.ballSkin';
+import { ballImage, portraitBall } from '@/features/zone-match/zoneMatch.ballSkin';
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from '@/features/zone-match/AvatarFullBody';
 import { ARM, FULL_H, FULL_W, armJoints, idlePose, mixArms, mixPose, type ArmPose } from '@/features/zone-match/zoneMatch.fullBody';
 import { getClub } from '@/lib/clubs';
 import type { AvatarCustomization } from '@/types/game';
 import type { Auction2Seat } from '../types';
-import { ARMS_BID, ARMS_DOWN, Paddle } from './AuctionRoom';
+import { ARMS_BID, Paddle } from './AuctionRoom';
 import { TEAM_COLORS } from './MatchPitch';
-import { arrivalAt, BALL_R, entranceJuggle, WALK_SECONDS } from './searchFx';
+import { arrivalAt, BALL_R, entranceJuggle, paddleTrick, WALK_SECONDS } from './searchFx';
 import styles from './AuctionEntrance.module.css';
 
 const POSES: ArmPose['L'][] = [
@@ -29,11 +29,11 @@ const POSES: ArmPose['L'][] = [
   { upper: -85, fore: -128, hand: -132, shape: 'point' },
 ];
 
-export const ENTRANCE_MS = 8000;
+export const ENTRANCE_MS = 10_000;
 
 export function entranceTime(remaining: number, index: number) {
-  // The fourth card lands at 5.85 s, leaving 2.15 s with everyone visible.
-  return (ENTRANCE_MS - remaining - index * 1450) / 1000;
+  // Stagger movement slightly less than the stat cards so the finale fits.
+  return (ENTRANCE_MS - remaining - index * 1800) / 1000;
 }
 
 function Manager({ seat, index, mine, ranked, endsAt, fallback }: {
@@ -59,33 +59,41 @@ function Manager({ seat, index, mine, ranked, endsAt, fallback }: {
   useLayoutEffect(() => {
     let frame = 0;
     const tick = () => {
-      const age = reduced ? 8 : Math.max(0, entranceTime(endsAt - Date.now(), index));
-      const entry = arrivalAt(Math.min(1, age / .64) * WALK_SECONDS);
-      const juggle = entranceJuggle(age);
-      const plant = Math.min(1, Math.max(0, (age - .4) / .26));
-      const settle = Math.min(1, Math.max(0, (age - 1.29) / .31));
+      const age = reduced ? 10 : Math.max(0, entranceTime(endsAt - Date.now(), index));
+      const entry = arrivalAt(Math.min(1, age / [.53, .45, .41, .39][index]) * WALK_SECONDS);
+      const juggle = entranceJuggle(age, index);
+      const plant = Math.min(1, Math.max(0, (age - .18) / .22));
+      const settle = Math.min(1, Math.max(0, (age - 1.2) / .4));
       const idle = idlePose(age, index);
       const pose = mixPose(mixPose(entry.move?.pose ?? idle, juggle.pose, plant), idle, settle);
-      const target = { L: POSES[index % 4], R: ARMS_BID.R };
-      const arms = mixArms(juggle.arms, target, settle * settle * (3 - 2 * settle));
-      if (!reduced && index === 1 && age > 1.6 && age < 2.4) arms.L.hand += 18 * Math.sin((age - 1.6) * Math.PI * 5);
+      const trick = paddleTrick(age, index);
+      const target = { L: POSES[index], R: { ...ARMS_BID.R, upper: [145, 155, 124, 150][index], hand: [170, 185, 162, 175][index] } };
+      const raise = Math.min(1, Math.max(0, (age - .7) / .82));
+      const arms = mixArms(juggle.arms, target, raise * raise * (3 - 2 * raise));
+      if (index === 1 && age > .7 && age < 1.5) {
+        arms.R.upper += 55 * Math.sin((age - .7) * Math.PI / .8) ** 2;
+        arms.L.hand += 22 * Math.sin((age - .7) * Math.PI * 5);
+      }
+      const hop = Math.sin(Math.PI * Math.min(1, age / .4));
+      pose.bodyY -= [0, 24, 8, 42][index] * hop;
+      pose.lean += [-4, 5, -8, 3][index] * hop;
       if (parts.current) applyFullBodyPose(parts.current, { ...pose, arms });
       if (ball.current) {
         const { x, y, opacity } = juggle.ball;
-        const spin = Math.min(age, 2.04) * 480;
+        const spin = Math.min(age, 1.6) * [480, -390, 630, -540][index];
         ball.current.style.transform = `translate(${(x - BALL_R) * 50 / BALL_R}%, ${(y - BALL_R) * 50 / BALL_R}%) rotate(${spin}deg)`;
         ball.current.style.opacity = String(opacity);
       }
       const { wrist } = armJoints('R', arms.R);
       const angle = arms.R.hand * Math.PI / 180;
       const grip = ARM.hand * .45;
-      paddle.current?.setAttribute('transform', `translate(${wrist[0] + Math.sin(angle) * grip} ${wrist[1] + Math.cos(angle) * grip}) rotate(${-arms.R.hand})`);
+      paddle.current?.setAttribute('transform', `translate(${wrist[0] + Math.sin(angle) * grip} ${wrist[1] + Math.cos(angle) * grip - trick.lift}) rotate(${trick.spin - arms.R.hand}) scale(${trick.scale})`);
       numeral.current?.setAttribute('transform', `rotate(${arms.R.hand})${flipped ? ' scale(-1 1)' : ''}`);
       if (figure.current) {
         figure.current.style.opacity = String(Math.min(1, age * 7));
         figure.current.style.transform = `translateX(${entry.left * (flipped ? 110 : -110)}%) scaleX(${flipped ? -1 : 1})`;
       }
-      const reveal = Math.min(1, Math.max(0, (age - 1.27) / .23));
+      const reveal = Math.min(1, Math.max(0, (age - .77 - index * .2) / .23));
       if (card.current) {
         card.current.style.opacity = String(reveal);
         card.current.style.transform = `translateY(${(1 - reveal) * 10}%)`;
@@ -115,7 +123,7 @@ function Manager({ seat, index, mine, ranked, endsAt, fallback }: {
         <div style={{ position: 'relative', width: '100%' }}>
           <AvatarFullBody customization={look} kit={kit} seed={index} movingArms onEls={els => { parts.current = els; }}
             upperUnderlay={<Paddle number={index + 1} color={color} keep={(group, text) => { paddle.current = group; numeral.current = text; }} />} />
-          <img data-auction-ball ref={ball} alt="" src={matchBallImage(portraitBall(seat.ballId))} className={styles.ball}
+          <img data-auction-ball ref={ball} alt="" src={ballImage(portraitBall(seat.ballId))} className={styles.ball}
             style={{ width: `${200 * BALL_R / FULL_W}%`, height: `${200 * BALL_R / FULL_H}%` }} />
         </div>
       </div>
