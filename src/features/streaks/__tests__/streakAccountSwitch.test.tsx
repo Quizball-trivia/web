@@ -112,22 +112,15 @@ describe("streak purchases stay with the account that opened them", () => {
     expect(baseElement.querySelector("[data-streak-sheet]")).toBeNull();
   });
 
-  it("the lost-streak repair confirm from the Play notice: sends for its account; closes on account change", async () => {
+  it("a lost streak shows nothing over the Play page (owner 12-21); the streak window still offers the repair", async () => {
     const streak = { ...base, days: 0, lost };
-    const { baseElement } = wrap(<StreakNotices streak={streak} />);
-    await waitFor(() => expect(baseElement.querySelector("[data-streak-repair-buy]")).not.toBeNull());
-    await waitFor(() => expect((baseElement.querySelector("[data-streak-repair-buy]") as HTMLButtonElement).disabled).toBe(false));
-    fireEvent.click(baseElement.querySelector("[data-streak-repair-buy]")!);
-    expect(confirmOf(baseElement, "repair")).not.toBeNull();
-    signIn("user-b");
-    await waitFor(() => expect(confirmOf(baseElement, "repair")).toBeNull());
-    expect(api.repairStreak).not.toHaveBeenCalled();
-
-    signIn("user-a");
-    fireEvent.click(baseElement.querySelector("[data-streak-repair-buy]")!);
-    await act(async () => { fireEvent.click(baseElement.querySelector('[data-streak-confirm="repair"] [data-streak-confirm-buy]')!); });
-    await waitFor(() => expect(api.repairStreak).toHaveBeenCalledTimes(1));
-    expect(api.repairStreak.mock.calls[0]!.slice(1)).toEqual(["2026-12-01", "user-a"]);
+    const notices = wrap(<StreakNotices streak={streak} />);
+    expect(notices.baseElement.querySelector("[data-streak-moment]")).toBeNull();
+    notices.unmount();
+    const { baseElement } = wrap(<StreakSheetHost streak={streak} coins={5000} />);
+    act(() => openStreakSheet());
+    await waitFor(() => expect(baseElement.querySelector("[data-streak-panel-repair-buy]")).not.toBeNull());
+    act(() => closeStreakSheet());
   });
 });
 

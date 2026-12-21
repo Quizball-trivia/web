@@ -4466,6 +4466,8 @@
       "scopeOwned": "Dimiliki",
       "toGo": "Tinggal {n} lagi",
       "complete": "selesai",
+      "isNew": "Baru",
+      "newItems": "Item baru",
       "locked": "belum dimiliki",
       "notOwned": "Belum dimiliki",
       "yourProgress": "Progresmu",

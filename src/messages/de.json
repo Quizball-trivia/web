@@ -4464,6 +4464,8 @@
       "scopeOwned": "Im Besitz",
       "toGo": "noch {n}",
       "complete": "komplett",
+      "isNew": "Neu",
+      "newItems": "Neue Sachen",
       "locked": "noch nicht im Besitz",
       "notOwned": "Nicht im Besitz",
       "yourProgress": "Dein Fortschritt",

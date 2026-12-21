@@ -6,9 +6,10 @@ import Link from "next/link";
 
 import type { CollectionSlot } from "@/features/profile/season3/collection/api";
 import { cn } from "@/lib/utils";
+import { NewDot } from "@/features/unlock/NewDot";
 import { Goal, Summary } from "./OptionBento";
 import { byClosest, byRarest, countOwned, nextUp, type Collectible } from "./model";
-import { Art, Bar, Lock, SeeAll, Seal, Sticker, StickerTap, Tap, TierTag, albumCount, useLab, useOwnedStickers, useSeeAll, Wrap } from "./shared";
+import { Art, Bar, Lock, Seal, SeeAll, Sticker, StickerTap, Tap, TierTag, Wrap, albumCount, newFirst, useIsNew, useLab, useOwnedStickers, useSeeAll } from "./shared";
 
 const CASES: readonly { id: CollectionSlot; wide?: boolean }[] = [
   { id: "frame" }, { id: "jersey" }, { id: "kit" }, { id: "ball" }, { id: "celebration" }, { id: "card_animation" }, { id: "style" },
@@ -94,25 +95,27 @@ function Pedestal({ c }: { c: Collectible }) {
   );
 }
 
-function CaseHead({ group, name, have, total }: { group: string; name: string; have: number; total: number }) {
+function CaseHead({ group, name, have, total, fresh = false }: { group: string; name: string; have: number; total: number; fresh?: boolean }) {
   const { t } = useLocale();
+  const label = `${t("profileCollection.shelf.view")} · ${name}${fresh ? ` · ${t("profileCollection.collection.newItems")}` : ""}`;
   const href = useSeeAll()(group);
   const body = (
     <>
-      <span className="min-w-0 flex-auto [overflow-wrap:anywhere] font-poppins text-[12px] font-bold uppercase tracking-[0.02em] text-white/90 sm:text-[12.5px] sm:tracking-[0.06em]">{name}</span>
+      <span className="min-w-0 flex-auto [overflow-wrap:anywhere] font-poppins text-[12px] font-bold uppercase tracking-[0.02em] text-white/90 sm:text-[12.5px] sm:tracking-[0.06em]">{name}{fresh && <NewDot className="ms-1.5 inline-block align-middle" />}</span>
       <span className={cn("shrink-0 font-poppins text-[12px] font-bold tabular-nums", have === total ? "text-[#E9C85B]" : "text-white")}>{have}<span className="text-white/40">/{total}</span></span>
       {href && <span aria-hidden className="text-white/40">›</span>}
     </>
   );
   return href
-    ? <Link href={href} className="-mx-1.5 -my-2 flex min-h-11 flex-wrap items-center gap-1.5 rounded-[10px] px-1.5 hover:bg-white/[0.04]" aria-label={`${t("profileCollection.shelf.view")} · ${name}`}>{body}</Link>
+    ? <Link href={href} className="-mx-1.5 -my-2 flex min-h-11 flex-wrap items-center gap-1.5 rounded-[10px] px-1.5 hover:bg-white/[0.04]" aria-label={label}>{body}</Link>
     : <div className="flex items-center gap-2">{body}</div>;
 }
 
 /** A type's case: earned pieces lit on the shelf, then (owner) the closest locked ones dimmed, then "+N locked". */
 function Case({ slot, wide, items, self }: { slot: CollectionSlot; wide?: boolean; items: Collectible[]; self: boolean }) {
   const { t } = useLocale();
-  const sorted = [...items].sort(byClosest);
+  const isNew = useIsNew();
+  const sorted = newFirst([...items].sort(byClosest), isNew);
   const earned = sorted.filter((c) => c.owned);
   const per = wide ? 2 : 4;
   const shown = (self ? sorted : earned).slice(0, per);
@@ -120,7 +123,7 @@ function Case({ slot, wide, items, self }: { slot: CollectionSlot; wide?: boolea
   const phoneRest = items.length - (wide ? shown.length : Math.min(2, shown.length));
   return (
     <section className={cn("flex min-w-0 flex-col gap-1 rounded-[16px] bg-white/[0.035] p-3 md:p-3.5", wide && "col-span-2 xl:col-span-1")} data-case={slot}>
-      <CaseHead group={slot} name={t(`profileCollection.collection.slots.${slot}`)} have={earned.length} total={items.length} />
+      <CaseHead group={slot} name={t(`profileCollection.collection.slots.${slot}`)} have={earned.length} total={items.length} fresh={items.some(isNew)} />
       {shown.length === 0 ? (
         <p className="flex min-h-[86px] items-center font-poppins text-[12px] text-white/40">{t("profileCollection.collection.emptyOther")}</p>
       ) : (
@@ -146,14 +149,15 @@ function Case({ slot, wide, items, self }: { slot: CollectionSlot; wide?: boolea
 /** Titles as plaques with their seal, medals beside them. */
 function HonourCase({ items, self }: { items: Collectible[]; self: boolean }) {
   const { t } = useLocale();
-  const sorted = [...items].sort(byClosest);
+  const isNew = useIsNew();
+  const sorted = newFirst([...items].sort(byClosest), isNew);
   const list = self ? sorted : sorted.filter((c) => c.owned);
   const titles = list.filter((c) => c.slot === "title").slice(0, 3);
   const medals = list.filter((c) => c.slot === "badge").slice(0, 5);
   const have = countOwned(items);
   return (
     <section className="col-span-2 flex min-w-0 flex-col gap-2.5 rounded-[16px] bg-white/[0.035] p-3 md:p-3.5" data-case="honours">
-      <CaseHead group="honours" name={t("profileCollection.shelf.honours")} have={have} total={items.length} />
+      <CaseHead group="honours" name={t("profileCollection.shelf.honours")} have={have} total={items.length} fresh={items.some(isNew)} />
       <div className="grid gap-2.5 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-center">
         <div className="grid grid-cols-5 gap-1.5">
           {medals.map((c) => (

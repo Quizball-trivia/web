@@ -35,7 +35,7 @@ export function useNextItemText(progress: RoadProgress, xpPerGame: number): { le
 /**
  * Progress to the next Road ITEM, not the next level (most levels only pay 50 coins): "Next item: Road Celebration
  * (L10) · 340 XP left · ~4 games", with a bar across the stretch since the last item. One component for the Road, the
- * store banner, the Play strip and the reward sheet.
+ * store banner and the Play strip.
  */
 export function NextItemLine({ progress, xpPerGame, bar = true, className }: { progress: RoadProgress; xpPerGame: number; bar?: boolean; className?: string }) {
   const { lead, detail, fraction, complete } = useNextItemText(progress, xpPerGame);

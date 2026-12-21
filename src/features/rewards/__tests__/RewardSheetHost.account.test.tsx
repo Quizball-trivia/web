@@ -4,25 +4,20 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useAuthStore } from "@/stores/auth.store";
 import type { RewardsState } from "../rewards.api";
 
-const api = vi.hoisted(() => ({ ACCOUNT_MISMATCH: "account_mismatch", fetchRewards: vi.fn(), fetchGuestTray: vi.fn(), reportTimeZone: vi.fn() }));
+const api = vi.hoisted(() => ({ ACCOUNT_MISMATCH: "account_mismatch", fetchRewards: vi.fn(), reportTimeZone: vi.fn() }));
 vi.mock("@/lib/config", async (orig) => ({ ...(await orig<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true }));
 const nav = vi.hoisted(() => ({ path: "/play" }));
 vi.mock("next/navigation", () => ({ usePathname: () => nav.path }));
 vi.mock("../rewards.api", () => api);
 vi.mock("@/lib/realtime/socket-client", () => ({ getSocket: () => ({ on: vi.fn(), off: vi.fn() }) }));
-vi.mock("@/lib/guest/guestSession", () => ({ peekGuestToken: () => null }));
-vi.mock("../GuestTraySheet", () => ({ GuestTraySheet: () => null }));
-vi.mock("@/features/stickers/PaniniMoment", () => ({ PaniniMoment: ({ onClose }: { onClose: () => void }) => { queueMicrotask(onClose); return null; } }));
-vi.mock("@/features/streaks/StreakMoment", () => ({ StreakMoment: () => null }));
-vi.mock("@/features/streaks/streakMoments", () => ({ momentForFinish: () => null, seen: () => true, markSeen: vi.fn() }));
-// A long exit, as the real sheet animates out: an account change must not wait for it.
-vi.mock("../RewardSheet", async () => {
+vi.mock("@/features/streaks/streakMoments", () => ({ momentForFinish: (state: unknown) => state, seen: () => false, markSeen: vi.fn() }));
+// A long exit, as the real moment animates out: an account change must not wait for it.
+vi.mock("@/features/streaks/StreakMoment", async () => {
   const { motion } = await import("motion/react");
   return {
-    RewardSheet: ({ state }: { state: RewardsState & { who: string } }) => (
-      <motion.div data-sheet={state.who} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 10 } }} />
+    StreakMoment: ({ data }: { data: RewardsState & { who: string } }) => (
+      <motion.div data-sheet={data.who} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 10 } }} />
     ),
-    sheetHasContent: () => true,
   };
 });
 
@@ -53,7 +48,7 @@ beforeEach(() => {
 });
 afterEach(() => as(null));
 
-describe("reward sheets stay with the account that finished", () => {
+describe("reward moments stay with the account that finished", () => {
   it("one account: its result shows, asked for as that account", async () => {
     mount();
     finish("r1");
@@ -93,12 +88,12 @@ describe("reward sheets stay with the account that finished", () => {
     expect(sheet()).toBeNull();
   });
 
-  it("A's sheet on screen or queued is cleared when B signs in or A signs out, and not shown again later", async () => {
+  it("A's moment on screen or queued is cleared when B signs in or A signs out, and not shown again later", async () => {
     mount();
     finish("r4");
     finish("r5");
     await waitFor(() => expect(sheet()).toBe("a"), { timeout: 2500 });
-    // Gone at once, not after the sheet's exit animation.
+    // Gone at once, not after the moment's exit animation.
     as("user-b");
     expect(sheet()).toBeNull();
     as("user-a");

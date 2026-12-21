@@ -4464,6 +4464,8 @@
       "scopeOwned": "Δικά μου",
       "toGo": "μένουν {n}",
       "complete": "πλήρες",
+      "isNew": "Νέο",
+      "newItems": "Νέα αντικείμενα",
       "locked": "δεν το έχεις ακόμα",
       "notOwned": "Δεν το έχεις",
       "yourProgress": "Η πρόοδός σου",
