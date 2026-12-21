@@ -216,11 +216,11 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
           {/* As in the daily game, the question makes way for the kick; the sheet repeats it. */}
           {!revealed && !(canAnswer && current) && (
             <motion.div key={`prompt-${id}`} initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -30, opacity: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-              className={cn(GLASS, 'pointer-events-auto mt-3 flex items-center gap-3 rounded-3xl p-3 shadow-2xl shadow-black/40')}>
+              className={cn(GLASS, 'pointer-events-auto flex items-center gap-3 rounded-3xl shadow-2xl shadow-black/40', compact ? 'mt-2 p-2' : 'mt-3 p-3')}>
               <TimerRing seconds={ready ? Math.ceil(msLeft / 1000) : Math.round(windowMs / 1000)} share={ready ? msLeft / windowMs : 1} urgent={ready && msLeft <= 5_000} />
               <div className="min-w-0">
                 <p className="text-[10px] font-black uppercase tracking-[0.22em] text-brand-yellow">{g.kick(q + 1, total)}</p>
-                <p className="text-lg font-black leading-tight" style={poppins} data-sky-shot-prompt>{prompt}</p>
+                <p className={cn('font-black leading-tight', compact ? 'text-sm' : prompt.length > 90 ? 'text-base' : 'text-lg')} style={poppins} data-sky-shot-prompt>{prompt}</p>
               </div>
             </motion.div>
           )}
@@ -247,7 +247,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
           </div>
         )}
 
-        <AltitudeGauge marker={canAnswer ? marker : undefined} score={banked * scale} />
+        {!compact && <AltitudeGauge marker={canAnswer ? marker : undefined} score={banked * scale} />}
         <div className="flex-1" />
 
         {canAnswer && !revealed && !closed && (now < attempt.deadlineAt || pending) && (

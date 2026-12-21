@@ -208,7 +208,7 @@ function DevOrshabatobaLive() {
         question: { prompt: ka('დაასახელეთ კლუბები, რომლებიც ჩრდილოეთის ლიგის ფინალში თამაშობდნენ'), show: { kind: 'sky_shot' } },
       } as unknown as WlDispatchEventPayload;
       const answer = { accepted: true, correct: true, points: 30, elapsedMs: 2_000, sky: { tier: 1, name: ka('რეალ ბრიზა') } } as never;
-      if (s === 'sky-ask') screen = { kind: 'question', attempt: { ...attempt, deadlineAt: t0 + 60_000 }, answer: null };
+      if (s === 'sky-ask') screen = { kind: 'question', attempt: { ...attempt, deadlineAt: t0 + 60_000, question: { prompt: ka('დაასახელე ჩრდილოეთის ან სამხრეთის ლიგის მოთამაშე, რომელიც ფინალში რეალ ბრიზას ან პუერტო აზულის კაპიტანი ყოფილა') } }, answer: null };
       else if (s === 'sky') screen = { kind: 'question', attempt, answer };
       else {
         const row = (id: string, name: string, tier: number, count: number) => ({ id, name: ka(name), tier, points: [10, 30, 60, 85, 100][tier], count });
