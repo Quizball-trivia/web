@@ -18,7 +18,7 @@ import { usePartyRewards } from "@/features/party/usePartyRewards";
 import { getSocket } from "@/lib/realtime/socket-client";
 import type { MatchFinalResultsPayload } from "@/lib/realtime/socket.types";
 import { logger } from "@/utils/logger";
-import { useGameStageTransitions } from "@/lib/match/useGameStageTransitions";
+import { useGameStageTransitions, type RankedJoinRefusal } from "@/lib/match/useGameStageTransitions";
 import { useRankedMatchmakingStore } from "@/stores/rankedMatchmaking.store";
 import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
 import { resolveAvatarUrl } from "@/lib/avatars";
@@ -228,9 +228,9 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
 
   // Declared before the hook so its ranked guard can leave matchmaking; exitToPlay is defined below.
   const exitToPlayRef = useRef<(source?: ExitToPlaySource) => void>(() => {});
-  const handleRankedBlocked = useCallback(() => {
+  const handleRankedBlocked = useCallback((reason: RankedJoinRefusal) => {
     // The search never started: leave the screen only. No queue/lobby leave — that would pull the player out of their room.
-    toast.error(t("matchmaking.alreadyInGame"));
+    toast.error(t(reason === "active_match" ? "matchmaking.alreadyInGame" : "errors.EXTERNAL_SERVICE_ERROR"));
     exitToPlayRef.current("ranked_blocked");
   }, [t]);
 
