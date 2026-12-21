@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useLocale } from "@/contexts/LocaleContext";
 import { getSocket } from "@/lib/realtime/socket-client";
@@ -27,8 +27,31 @@ async function command(cmd: FriendsCommand) {
   return result;
 }
 
-export function useSocketVisible() {
-  return useSyncExternalStore(subscribe, () => getSocket().connected && !document.hidden, () => false);
+const unsubscribed = () => () => {};
+
+/** `enabled: false` never touches the socket, so a signed-out visitor does not construct one. */
+export function useSocketVisible(enabled = true) {
+  return useSyncExternalStore(
+    enabled ? subscribe : unsubscribed,
+    () => enabled && getSocket().connected && !document.hidden,
+    () => false,
+  );
+}
+
+// One refresh for a burst of replies and receipts, however many listeners heard it. A refresh already
+// running is replaced, so a message that lands during it is not lost to the older answer.
+const pendingRefresh = new Map<string, ReturnType<typeof setTimeout>>();
+function refreshActivity(client: QueryClient, viewer: string) {
+  if (pendingRefresh.has(viewer)) return;
+  pendingRefresh.set(
+    viewer,
+    setTimeout(() => {
+      pendingRefresh.delete(viewer);
+      const activity = { queryKey: ["friend-activity", viewer] };
+      // Invalidate alone would join a first load still in flight (no data yet) and keep its older answer.
+      void client.cancelQueries(activity).then(() => client.invalidateQueries(activity));
+    }, 150),
+  );
 }
 
 /**
@@ -37,7 +60,7 @@ export function useSocketVisible() {
  */
 export function useFriendActivity(viewer: string | null | undefined, rosterVersion: number, poll: boolean) {
   const client = useQueryClient();
-  const visible = useSocketVisible();
+  const visible = useSocketVisible(!!viewer);
   const list = useQuery({
     queryKey: ["friend-activity", viewer],
     enabled: visible && !!viewer && !!rosterVersion,
@@ -56,6 +79,25 @@ export function useFriendActivity(viewer: string | null | undefined, rosterVersi
       void client.invalidateQueries({ queryKey: ["friend-activity", viewer] }, { cancelRefetch: false });
   }, [rosterVersion, client, viewer]);
   return { list, visible };
+}
+
+/**
+ * Unread friend messages for the Friends tab badge on every page: loaded once, then refreshed only when a message or
+ * read receipt arrives (no timer). Shares the presence cache with the Friends page and the chat panel.
+ */
+export function useUnreadFriendMessages(viewer: string | null) {
+  const client = useQueryClient();
+  const { list } = useFriendActivity(viewer, viewer ? 1 : 0, false);
+  useEffect(() => {
+    if (!viewer) return;
+    const socket = getSocket();
+    const changed = () => refreshActivity(client, viewer);
+    socket.on("friends:changed", changed);
+    return () => {
+      socket.off("friends:changed", changed);
+    };
+  }, [client, viewer]);
+  return list.data?.reduce((sum, row) => sum + (row.unread?.count ?? 0), 0) ?? 0;
 }
 
 export function useLiveFriends(viewer: string, peer: string | null, rosterVersion: number) {
@@ -77,26 +119,16 @@ export function useLiveFriends(viewer: string, peer: string | null, rosterVersio
   });
   useEffect(() => {
     const socket = getSocket();
-    let refresh: ReturnType<typeof setTimeout> | undefined;
     const changed = (event: { friendId: string; read?: boolean }) => {
       if (document.hidden) return;
       if (!event.read && event.friendId === peer) {
         void client.invalidateQueries({ queryKey: ["friend-thread", viewer, peer] });
       }
-      // Coalesce a burst of replies and the following receipt into one presence refresh.
-      if (!refresh)
-        refresh = setTimeout(() => {
-          refresh = undefined;
-          void client.invalidateQueries({ queryKey: ["friend-activity", viewer] });
-        }, 150);
+      refreshActivity(client, viewer);
     };
     socket.on("friends:changed", changed);
     return () => {
       socket.off("friends:changed", changed);
-      if (refresh) {
-        clearTimeout(refresh);
-        void client.invalidateQueries({ queryKey: ["friend-activity", viewer] });
-      }
     };
   }, [client, peer, viewer]);
   const through = history.data?.findLast((row) => row.from === peer)?.id;

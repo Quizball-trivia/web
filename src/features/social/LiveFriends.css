@@ -155,12 +155,37 @@
 }
 
 /* Keep invite actions reachable even when a chat is open. */
-[data-shell="app"]:has(> .liveFriends) [data-challenge-invite] {
+[data-shell="app"]:has(> .liveFriends:not(.chatOnly)) [data-challenge-invite],
+[data-shell="app"]:has(> .liveFriends.chatOnly .friendsList) [data-challenge-invite] {
   top: calc(76px + env(safe-area-inset-top));
   bottom: auto;
   @media (min-width: 56rem) {
     right: 400px;
   }
+}
+
+/* Chat-only (floating button off): no button to sit above. */
+.qbHub.friendsColumn.liveFriends.chatOnly .friendsList {
+  bottom: var(--foot);
+  /* Leaves room above for the friend's row, even on a short landscape screen. */
+  max-height: calc(100dvh - var(--foot) - 64px - env(safe-area-inset-top));
+}
+
+/* Phones and short screens: a shorter chat. */
+@media (max-width: 55.99rem), (max-height: 760px) {
+  .qbHub.friendsColumn.liveFriends.chatOnly .thread [role="log"] {
+    height: clamp(96px, 20dvh, 200px);
+  }
+}
+
+/* Room below the list while a chat is open, so any friend's row can sit above the panel. It appears at once
+   and shrinks gently on close, so a page scrolled to the end settles instead of jumping. */
+[data-shell="app"]:has(> .liveFriends.chatOnly) main {
+  transition: padding-bottom 0.35s ease;
+}
+[data-shell="app"]:has(> .liveFriends.chatOnly .friendsList) main {
+  padding-bottom: 100dvh;
+  transition: none;
 }
 
 .qbHub.friendsColumn.liveFriends .friendDetails {

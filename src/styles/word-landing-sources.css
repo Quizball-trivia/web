@@ -559,9 +559,15 @@
 @source "../features/streaks/streakMoments.ts";
 @source "../features/streaks/streakSheetStore.ts";
 @source "../features/streaks/streakTime.ts";
+@source "../features/streaks/usePageVisible.ts";
 @source "../features/streaks/useStreakPurchase.ts";
 @source "../features/tenable/tenable.copy.ts";
 @source "../features/tenable/tenable.game.ts";
+@source "../features/unlock/NewDot.tsx";
+@source "../features/unlock/newUnlocks.ts";
+@source "../features/unlock/unlockRoutes.ts";
+@source "../features/unlock/unlocks.api.ts";
+@source "../features/unlock/useUnlockFeed.ts";
 @source "../features/weekend-league/rewards/WlFrame.tsx";
 @source "../features/weekend-league/rewards/WlRewardCeremony.tsx";
 @source "../features/weekend-league/rewards/WlRewardCeremonyHost.tsx";

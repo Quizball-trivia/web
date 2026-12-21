@@ -3,24 +3,18 @@ import { act, cleanup, render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useAuthStore } from "@/stores/auth.store";
 import { useGameSessionStore } from "@/stores/gameSession.store";
+import { useMomentStore } from "@/stores/moment.store";
 import { useRankedMatchmakingStore } from "@/stores/rankedMatchmaking.store";
 
 const nav = vi.hoisted(() => ({ path: "/minuto" }));
-const api = vi.hoisted(() => ({ ACCOUNT_MISMATCH: "account_mismatch", fetchRewards: vi.fn(), fetchGuestTray: vi.fn(), reportTimeZone: vi.fn() }));
+const api = vi.hoisted(() => ({ ACCOUNT_MISMATCH: "account_mismatch", fetchRewards: vi.fn(), reportTimeZone: vi.fn() }));
 vi.mock("next/navigation", () => ({ usePathname: () => nav.path }));
 vi.mock("@/lib/config", async (orig) => ({ ...(await orig<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true }));
 vi.mock("../rewards.api", () => api);
 vi.mock("@/lib/realtime/socket-client", () => ({ getSocket: () => ({ on: vi.fn(), off: vi.fn() }) }));
-vi.mock("@/lib/guest/guestSession", () => ({ peekGuestToken: () => "guest-token" }));
-vi.mock("../GuestTraySheet", () => ({ GuestTraySheet: ({ onClose }: { onClose: () => void }) => <button data-sheet="tray" onClick={onClose} /> }));
-vi.mock("@/features/stickers/PaniniMoment", () => ({ PaniniMoment: ({ onClose }: { onClose: () => void }) => { queueMicrotask(onClose); return null; } }));
-vi.mock("@/features/streaks/StreakMoment", () => ({ StreakMoment: () => null }));
-vi.mock("@/features/streaks/streakMoments", () => ({ momentForFinish: () => null, seen: () => true, markSeen: vi.fn() }));
-vi.mock("../RewardSheet", () => ({
-  RewardSheet: ({ state, onClose }: { state: { finish: { ref: string } }; onClose: () => void }) => <button data-sheet={state.finish.ref} onClick={onClose} />,
-  // The real rule (a row or a note to show) is the sheet's own; here a finish says it with `empty`.
-  sheetHasContent: (state: { finish: { empty?: boolean } }) => !state.finish.empty,
-}));
+const streak = vi.hoisted(() => ({ earned: true, seen: new Set<string>() }));
+vi.mock("@/features/streaks/streakMoments", () => ({ momentForFinish: (state: unknown) => (streak.earned ? state : null), seen: (key: string) => streak.seen.has(key), markSeen: vi.fn() }));
+vi.mock("@/features/streaks/StreakMoment", () => ({ StreakMoment: ({ data, onClose }: { data: { finish: { ref: string }; pay?: unknown }; onClose: () => void }) => <button data-sheet={data.finish.ref} data-pay={data.pay ? "yes" : "no"} onClick={onClose} /> }));
 
 const { RewardSheetHost } = await import("../RewardSheetHost");
 const { FINISH_EVENT } = await import("../finishEvents");
@@ -38,6 +32,8 @@ const finish = (ref: string) => act(() => { window.dispatchEvent(new CustomEvent
 beforeEach(() => {
   vi.useFakeTimers();
   vi.clearAllMocks();
+  streak.earned = true;
+  streak.seen.clear();
   nav.path = "/minuto";
   window.sessionStorage.clear();
   window.sessionStorage.setItem("quizball:rewards:zone-sync", "1");
@@ -69,16 +65,6 @@ describe("when a reward opens", () => {
     expect(shown()).toBe("second");
     act(() => sheet()!.click());
     await pass(3_000);
-    expect(shown()).toBeNull();
-    expect(JSON.parse(window.sessionStorage.getItem("quizball:rewards:waiting")!)).toEqual([]);
-  });
-
-  it("a finish with nothing to tell (a ranked result, paid on its own result screen) opens no sheet and is not kept waiting", async () => {
-    nav.path = "/play";
-    api.fetchRewards.mockImplementation(async (key?: { ref: string }) => (key ? { enabled: true, finish: { source: "rank:zone", ref: key.ref, empty: true } } : null));
-    render(tree());
-    finish("ranked-1");
-    await pass(8_000);
     expect(shown()).toBeNull();
     expect(JSON.parse(window.sessionStorage.getItem("quizball:rewards:waiting")!)).toEqual([]);
   });
@@ -131,16 +117,91 @@ describe("when a reward opens", () => {
     expect(shown()).toBe("r1");
   });
 
-  it("a guest's tray waits the same way", async () => {
-    api.fetchGuestTray.mockResolvedValue({ matchday: 1, claimed: false });
-    useAuthStore.setState({ status: "anonymous", user: null });
+  it("a finish that did not extend the streak opens nothing at all and is not asked for again (no reward window)", async () => {
+    streak.earned = false;
+    nav.path = "/play";
+    const layers: number[] = [];
+    const off = useMomentStore.subscribe((s) => layers.push(s.layers.length));
     const view = render(tree());
+    finish("r1");
+    await pass(4_000);
+    off();
+    expect(view.container.innerHTML).toBe("");
+    expect(document.body.querySelector("[data-sheet]")).toBeNull();
+    expect(layers.every((n) => n === 0)).toBe(true);
+    expect(JSON.parse(window.sessionStorage.getItem("quizball:rewards:waiting")!)).toEqual([]);
+  });
+
+  it("one another tab played while this one waited is retired without playing", async () => {
+    const view = render(tree());
+    finish("r1");
+    await pass(3_000);
+    expect(shown()).toBeNull();
+    streak.seen.add("finish:minuto:r1");
+    nav.path = "/play";
+    view.rerender(tree());
+    await pass(2_000);
+    expect(shown()).toBeNull();
+    expect(JSON.parse(window.sessionStorage.getItem("quizball:rewards:waiting")!)).toEqual([]);
+  });
+
+  it("signing out drops the member's waiting finishes; signing back in does not replay them", async () => {
+    render(tree());
+    finish("r1");
+    await pass(3_000);
+    expect(JSON.parse(window.sessionStorage.getItem("quizball:rewards:waiting")!)).toHaveLength(1);
+    act(() => useAuthStore.setState({ status: "anonymous", user: null }));
+    await pass(200);
+    expect(JSON.parse(window.sessionStorage.getItem("quizball:rewards:waiting")!)).toEqual([]);
+  });
+
+  it("a finish heard just before signing out and back in is not looked up again", async () => {
+    nav.path = "/play";
+    render(tree());
+    finish("r2");
+    await pass(300);
+    act(() => useAuthStore.setState({ status: "anonymous", user: null }));
+    await pass(100);
+    act(() => useAuthStore.setState({ status: "authenticated", user: { id: "member-1" } as never }));
+    await pass(8_000);
+    expect(api.fetchRewards).not.toHaveBeenCalledWith(expect.objectContaining({ ref: "r2" }), "member-1");
+    expect(shown()).toBeNull();
+  });
+
+  it("signing out and back in within one tick also drops a look-up in flight", async () => {
+    nav.path = "/play";
+    let answer: (v: unknown) => void = () => undefined;
+    api.fetchRewards.mockImplementationOnce(() => new Promise((r) => { answer = r; }));
+    render(tree());
+    finish("r3");
+    await pass(1_000);
+    expect(api.fetchRewards).toHaveBeenCalledTimes(1);
+    act(() => {
+      useAuthStore.setState({ status: "anonymous", user: null });
+      useAuthStore.setState({ status: "authenticated", user: { id: "member-1" } as never });
+    });
+    await act(async () => { answer({ enabled: true, finish: { source: "minuto", ref: "r3" } }); });
+    await pass(3_000);
+    expect(shown()).toBeNull();
+  });
+
+  it("a Longshot streak missed in the game plays here as the plain animation: its coins stay with Longshot", async () => {
+    nav.path = "/play";
+    api.fetchRewards.mockImplementation(async (key?: { ref: string }) => (key ? { enabled: true, finish: { source: "sky_shot", ref: key.ref }, pay: { coins: 300 } } : null));
+    render(tree());
+    finish("run-1");
+    await pass(3_000);
+    expect(shown()).toBe("run-1");
+    expect(sheet()!.dataset.pay).toBe("no");
+  });
+
+  it("a guest's finish shows nothing (no sign-up tray) and asks the server nothing", async () => {
+    useAuthStore.setState({ status: "anonymous", user: null });
+    nav.path = "/play";
+    render(tree());
     finish("g1");
     await pass(5_000);
     expect(shown()).toBeNull();
-    nav.path = "/play";
-    view.rerender(tree());
-    await pass(1_000);
-    expect(shown()).toBe("tray");
+    expect(api.fetchRewards).not.toHaveBeenCalled();
   });
 });

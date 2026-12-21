@@ -18,6 +18,14 @@ import "@/features/play-redesign/v2/SocialHub.css";
 import "./LiveFriends.css";
 
 const compact = (count: number) => (count > 99 ? "99+" : count);
+/** The box that scrolls the friend list: the window on phones, an inner column on wide desktops. */
+function scrollerOf(node: Element): Element | Window {
+  for (let el = node.parentElement; el; el = el.parentElement) {
+    const { overflowY } = getComputedStyle(el);
+    if ((overflowY === "auto" || overflowY === "scroll") && el.scrollHeight > el.clientHeight) return el;
+  }
+  return window;
+}
 function Portrait({ player }: { player: SocialPlayer }) {
   return (
     <AvatarDisplay
@@ -28,7 +36,16 @@ function Portrait({ player }: { player: SocialPlayer }) {
   );
 }
 
-export function LiveFriendsLauncher({ viewer, requests }: { viewer: string; requests: number }) {
+/** `chatOnly`: no floating button or list; the panel opens only on a friend's chat (Friends page Message button). */
+export function LiveFriendsLauncher({
+  viewer,
+  requests,
+  chatOnly = false,
+}: {
+  viewer: string;
+  requests: number;
+  chatOnly?: boolean;
+}) {
   const { t, locale } = useLocale();
   const router = useRouter();
   const roster = useSocialFriends();
@@ -38,7 +55,11 @@ export function LiveFriendsLauncher({ viewer, requests }: { viewer: string; requ
   const [offline, setOffline] = useState(false);
   const [limit, setLimit] = useState(30);
   const log = useRef<HTMLDivElement>(null);
-  const peer = open && roster.data?.some((p) => p.id === selected) ? selected : null;
+  const returnFocus = useRef<string | null>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  // Chat-only has no list to fall back to: a chat that went away closes the panel.
+  const shown = open && (!chatOnly || !!selected);
+  const peer = shown && roster.data?.some((p) => p.id === selected) ? selected : null;
   const { list, history, send, visible } = useLiveFriends(viewer, peer, roster.dataUpdatedAt);
   const lobby = useRealtimeMatchStore((s) => s.lobby);
   const invites = useRealtimeMatchStore((s) => s.challengeInvites.length);
@@ -48,17 +69,28 @@ export function LiveFriendsLauncher({ viewer, requests }: { viewer: string; requ
     select(null);
     setOpen(false);
   }, []);
+  const openPeer = useRef<string | null>(null);
+  useEffect(() => {
+    openPeer.current = shown ? selected : null;
+  }, [shown, selected]);
   useEffect(() => {
     const openChat = () => {
       const friendId = takePendingFriendChat();
       if (!friendId) return;
+      // The same friend's Message button again closes the chat it opened.
+      if (openPeer.current === friendId) {
+        openPeer.current = null;
+        close();
+        return;
+      }
+      returnFocus.current = friendId;
       select(friendId);
       setOpen(true);
     };
     openChat();
     window.addEventListener(FRIEND_CHAT_EVENT, openChat);
     return () => window.removeEventListener(FRIEND_CHAT_EVENT, openChat);
-  }, []);
+  }, [close]);
   const enterInvitedRoom = useCallback(
     (code: string) => {
       const room = "/friend/room/" + code;
@@ -105,6 +137,20 @@ export function LiveFriendsLauncher({ viewer, requests }: { viewer: string; requ
       );
   }, [roster.data, list.data]);
   const active = people.find((p) => p.player.id === peer);
+  const ready = !!active;
+  useEffect(() => {
+    if (!chatOnly || !shown || !selected) return;
+    // Where the panel sits over the list: lift that friend's Message button above it so it can close the chat.
+    const frame = requestAnimationFrame(() => {
+      const button = document.querySelector(`[data-friend-chat="${CSS.escape(selected)}"]`);
+      const bubble = button?.getBoundingClientRect();
+      const panel = sheet.current?.getBoundingClientRect();
+      if (!button || !bubble || !panel || bubble.right < panel.left || bubble.left > panel.right) return;
+      const overlap = bubble.bottom + 12 - panel.top;
+      if (overlap > 0) scrollerOf(button).scrollBy({ top: overlap, behavior: "smooth" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [chatOnly, shown, selected, ready]);
   const online = people.filter((p) => p.activity.status !== "offline");
   const away = people.filter((p) => p.activity.status === "offline");
   const unseen = people.reduce((sum, p) => sum + (p.activity.unread?.count ?? 0), 0);
@@ -138,12 +184,14 @@ export function LiveFriendsLauncher({ viewer, requests }: { viewer: string; requ
       <X />
     </Dialog.Close>
   );
-  const panel = !open ? null : active ? (
+  const panel = !shown ? null : active ? (
     <>
       <div className="line">
-        <button aria-label={t("friendsPanel.back")} onClick={() => select(null)}>
-          <ArrowLeft />
-        </button>
+        {!chatOnly && (
+          <button aria-label={t("friendsPanel.back")} onClick={() => select(null)}>
+            <ArrowLeft />
+          </button>
+        )}
         <Portrait player={active.player} />
         <Dialog.Title asChild>
           <strong className="grow friendDetails">
@@ -189,6 +237,13 @@ export function LiveFriendsLauncher({ viewer, requests }: { viewer: string; requ
         </div>
       </div>
     </>
+  ) : chatOnly ? (
+    <div className="line">
+      <Dialog.Title className="grow">
+        {list.isError || roster.isError ? t("errors.INTERNAL_ERROR") : t("common.loading")}
+      </Dialog.Title>
+      {closeButton}
+    </div>
   ) : (
     <>
       <div className="line">
@@ -320,19 +375,47 @@ export function LiveFriendsLauncher({ viewer, requests }: { viewer: string; requ
     </>
   );
   return (
-    <div className="qbHub friendsColumn liveFriends" lang={locale}>
-      <Dialog.Root modal={false} open={open} onOpenChange={(value) => (value ? setOpen(true) : close())}>
-        <Dialog.Trigger
-          className="friendsTrigger"
-          aria-label={t("friendsPanel.trigger", { count: online.length, alerts })}
-        >
-          <Users />
-          {compact(online.length)}
-          {alerts > 0 && <b>{compact(alerts)}</b>}
-        </Dialog.Trigger>
-        <Dialog.Content className="friendsList" aria-describedby={undefined}>
-          {panel}
-        </Dialog.Content>
+    <div className={chatOnly ? "qbHub friendsColumn liveFriends chatOnly" : "qbHub friendsColumn liveFriends"} lang={locale}>
+      <Dialog.Root modal={false} open={shown} onOpenChange={(value) => (value ? setOpen(true) : close())}>
+        {!chatOnly && (
+          <Dialog.Trigger
+            className="friendsTrigger"
+            aria-label={t("friendsPanel.trigger", { count: online.length, alerts })}
+          >
+            <Users />
+            {compact(online.length)}
+            {alerts > 0 && <b>{compact(alerts)}</b>}
+          </Dialog.Trigger>
+        )}
+        {panel && (
+          <Dialog.Content
+            ref={sheet}
+            className="friendsList"
+            aria-describedby={undefined}
+            onInteractOutside={(event) => {
+              // A Message button toggles or switches the chat itself; closing first would reopen it on click.
+              const target = event.detail.originalEvent.target;
+              if (target instanceof Element && target.closest("[data-friend-chat]")) event.preventDefault();
+            }}
+            onCloseAutoFocus={(event) => {
+              // No trigger to return to: go back to that friend's Message button, unless the user focused elsewhere.
+              const friendId = returnFocus.current;
+              returnFocus.current = null;
+              if (!chatOnly || !friendId) return;
+              const focused = document.activeElement;
+              if (focused && focused !== document.body) {
+                event.preventDefault();
+                return;
+              }
+              const origin = document.querySelector<HTMLElement>(`[data-friend-chat="${CSS.escape(friendId)}"]`);
+              if (!origin) return;
+              event.preventDefault();
+              origin.focus({ preventScroll: true });
+            }}
+          >
+            {panel}
+          </Dialog.Content>
+        )}
       </Dialog.Root>
     </div>
   );

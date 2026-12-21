@@ -56,11 +56,11 @@ const GROUPS: Array<{ title: string; intro: string; moments: Moment[] }> = [
   },
   {
     title: "Unlocks (badges, titles, items)",
-    intro: "The shared unlock moment: one card per new thing, with Wear / See in collection. Queued, one at a time.",
+    intro: "Owner 12-21: no unlock moment in the app. A new thing shows as a red dot on Profile and a \"New\" tag in the Collection. The card below is the lab only.",
     moments: [
       {
         name: "New badge / title / frame / item",
-        when: "Whenever a badge, title or item is granted: achievements, Road levels, crates, awards, Old Guard.",
+        when: "Lab only. In the app: the Profile dot and the Collection tag, whenever a badge, title or item is granted.",
         note: "Badges with no art yet show a generic medal: Old Guard, Season Road, Top Fan, Clean Sweep, Perfect Ten, Time on the Ball, First Edition, Voice of the Fans, Bug Hunter.",
         links: [
           { label: "One of every kind", href: "/dev/unlock?all=1" },
@@ -89,26 +89,21 @@ const GROUPS: Array<{ title: string; intro: string; moments: Moment[] }> = [
   },
   {
     title: "After a game",
-    intro: "Shown over or after the result screen.",
+    intro: "Owner 12-21: only the streak animation, back on a browsing screen; nothing else after a game.",
     moments: [
       {
-        name: "Streak moment",
-        when: "The first online win of the day keeps or starts the streak; freezes and repairs.",
+        name: "Streak animation",
+        when: "The first Sky Shot daily of the day extends the streak; a freeze that saved it plays on Play. Animation only, closes by itself; repairs live in the streak window.",
         links: [{ label: "Streak lab", href: "/dev/streak" }],
       },
       {
-        name: "Shmanini card drop",
-        when: "A sticker card can drop at the end of a Season 3 game.",
+        name: "Shmanini card drop (lab only)",
+        when: "Not shown after games any more (owner 12-21): dropped cards and packs wait in the album.",
         links: [
           { label: "Card drop over a result", href: "/dev/sticker-result" },
           { label: "Pack openings", href: "/dev/sticker-pack" },
           { label: "Shmanini album moments", href: "/dev/panini" },
         ],
-      },
-      {
-        name: "Matchday reward sheet",
-        when: "After a finished game: Matchday progress, first-finish and good-result Season XP, the calendar.",
-        note: "No dev preview yet: play any game on localhost with rewards on.",
       },
     ],
   },

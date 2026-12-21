@@ -177,6 +177,7 @@
   cursor: pointer;
 }
 .menuBtn {
+  position: relative;
   width: 36px;
   height: 36px;
   background: var(--tile);

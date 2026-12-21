@@ -59,8 +59,11 @@ vi.mock("../redesign/useModeRank", () => ({
     : { rank: null, points: null, tier: "Not-a-tier", layer: rankMock.layer }),
 }));
 vi.mock("@/features/profile/useSaveNickname", () => ({ useSaveNickname: () => account.rename }));
+const unlocks = vi.hoisted(() => ({ hasNew: false, openCollection: vi.fn() }));
+const routerPush = vi.hoisted(() => vi.fn());
+vi.mock("@/features/unlock/newUnlocks", () => ({ useHasNewUnlocks: () => unlocks.hasNew, openOwnCollection: unlocks.openCollection }));
 vi.mock("@/lib/auth/useLogOut", () => ({ useLogOut: () => account.logOut }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: routerPush, replace: vi.fn() }) }));
 // The dropdown renders its items inline, so the menu's entries are reachable without a pointer.
 vi.mock("@/components/ui/dropdown-menu", () => {
   const Frag = ({ children }: { children?: React.ReactNode }) => <>{children}</>;
@@ -79,6 +82,9 @@ const screenWidth = vi.hoisted(() => ({ desktop: false }));
 
 beforeEach(() => {
   screenWidth.desktop = false;
+  unlocks.hasNew = false;
+  unlocks.openCollection.mockReset();
+  routerPush.mockReset();
   window.matchMedia = ((query: string) => ({
     matches: screenWidth.desktop && query === "(min-width: 80rem)",
     media: query,
@@ -388,4 +394,19 @@ it("saves nothing for an untouched draft after another tab renamed the player", 
   fireEvent.click(screen.getByRole("button", { name: "common.save" }));
   await waitFor(() => expect(screen.queryByRole("textbox")).toBeNull());
   expect(account.rename).not.toHaveBeenCalled();
+});
+
+it("carries the new-unlocks dot on phones, and its Profile entry opens the Collection", () => {
+  session.user = { id: "member" };
+  unlocks.hasNew = true;
+  const { container, unmount } = render(<PlayProfile />);
+  expect(container.querySelector("[data-profile-menu] [data-new-dot]")).toBeInTheDocument();
+  expect(container.querySelector("[data-profile-menu]")).toHaveAccessibleName("accountMenu.open, profileCollection.collection.newItems");
+  fireEvent.click(screen.getByRole("button", { name: /navigation\.profile/ }));
+  expect(routerPush).toHaveBeenCalledWith("/profile?tab=collection");
+  expect(unlocks.openCollection).toHaveBeenCalledTimes(1);
+  unmount();
+  // On desktop the sidebar's Profile link has the dot.
+  screenWidth.desktop = true;
+  expect(render(<PlayProfile />).container.querySelector("[data-new-dot]")).toBeNull();
 });

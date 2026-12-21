@@ -3025,7 +3025,7 @@ export interface paths {
                                     /** Format: uuid */
                                     productId: string;
                                     /** @enum {string} */
-                                    type: "cosmetic";
+                                    type: "cosmetic" | "avatar";
                                     quantity: number;
                                     from: string;
                                     value: number;
@@ -3155,7 +3155,7 @@ export interface paths {
                                         /** Format: uuid */
                                         productId: string;
                                         /** @enum {string} */
-                                        type: "cosmetic";
+                                        type: "cosmetic" | "avatar";
                                         quantity: number;
                                         from: string;
                                         value: number;
@@ -3198,7 +3198,7 @@ export interface paths {
                                             /** Format: uuid */
                                             productId: string;
                                             /** @enum {string} */
-                                            type: "cosmetic";
+                                            type: "cosmetic" | "avatar";
                                             quantity: number;
                                             from: string;
                                             value: number;
@@ -3318,7 +3318,7 @@ export interface paths {
                                     /** Format: uuid */
                                     productId: string;
                                     /** @enum {string} */
-                                    type: "cosmetic";
+                                    type: "cosmetic" | "avatar";
                                     quantity: number;
                                     from: string;
                                     value: number;
@@ -3341,7 +3341,7 @@ export interface paths {
                                     /** Format: uuid */
                                     productId: string;
                                     /** @enum {string} */
-                                    type: "cosmetic";
+                                    type: "cosmetic" | "avatar";
                                     quantity: number;
                                 }[];
                                 converted: {
@@ -17586,7 +17586,7 @@ export interface components {
                     /** Format: uuid */
                     productId: string;
                     /** @enum {string} */
-                    type: "cosmetic";
+                    type: "cosmetic" | "avatar";
                     quantity: number;
                     from: string;
                     value: number;

@@ -8,6 +8,8 @@ import { AccountMenuContent } from "@/components/layout/app-shell/AccountMenuCon
 import { AppShellLogoutDialog } from "@/components/layout/app-shell/AppShellLogoutDialog";
 import { useNicknameQuota } from "@/features/profile/season3/useNicknameQuota";
 import { useSaveNickname } from "@/features/profile/useSaveNickname";
+import { NewDot } from "@/features/unlock/NewDot";
+import { useHasNewUnlocks } from "@/features/unlock/newUnlocks";
 import { useLogOut } from "@/lib/auth/useLogOut";
 import { useAuthStore } from "@/stores/auth.store";
 import s from "./PlayProfile.module.css";
@@ -28,15 +30,19 @@ export function HeroAccountMenu({ name, level, rankPoints }: { name: string; lev
   const buttonRef = useRef<HTMLButtonElement>(null);
   // Owner 12-21: Settings on phones and tablets; hidden where the sidebar already offers it.
   const sidebar = useSyncExternalStore(subscribeSidebar, () => window.matchMedia(SIDEBAR_QUERY).matches, () => false);
+  // Computers have the dotted Profile link in the sidebar; phones reach the profile through this menu.
+  const showNew = useHasNewUnlocks() && !sidebar;
+  const label = t("accountMenu.open");
   return (
     <>
       <DropdownMenu dir={locale === "ar" ? "rtl" : "ltr"}>
         <DropdownMenuTrigger asChild>
-          <button ref={buttonRef} type="button" className={s.menuBtn} aria-label={t("accountMenu.open")} title={t("accountMenu.open")} data-profile-menu>
+          <button ref={buttonRef} type="button" className={s.menuBtn} aria-label={showNew ? `${label}, ${t("profileCollection.collection.newItems")}` : label} title={label} data-profile-menu>
             <Menu size={18} aria-hidden />
+            {showNew && <NewDot className="absolute -right-0.5 -top-0.5" />}
           </button>
         </DropdownMenuTrigger>
-        <AccountMenuContent username={name} level={level} rankPoints={rankPoints} align="end" showSettings={!sidebar} onRequestLogout={() => setConfirm(true)} />
+        <AccountMenuContent username={name} level={level} rankPoints={rankPoints} align="end" showSettings={!sidebar} showNew={showNew} onRequestLogout={() => setConfirm(true)} />
       </DropdownMenu>
       {/* Opened from a menu item, not a trigger of its own: a cancelled log-out hands focus back to the menu button. */}
       <AppShellLogoutDialog

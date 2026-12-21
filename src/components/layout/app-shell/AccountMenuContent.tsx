@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { LogOut, Settings, User, Users } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
+import { openOwnCollection } from '@/features/unlock/newUnlocks';
+import { NewDot } from '@/features/unlock/NewDot';
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -17,11 +19,13 @@ interface AccountMenuContentProps {
   align: 'start' | 'end';
   /** The Play hero leaves Settings out where the desktop sidebar already has it (owner 12-21). */
   showSettings?: boolean;
+  /** Unseen unlocks: Profile carries the red dot and opens the Collection. */
+  showNew?: boolean;
   onRequestLogout: () => void;
 }
 
 /** The account dropdown (Profile, Settings, Log out): the navbar's profile menu and the Play hero share it. */
-export function AccountMenuContent({ username, level, rankPoints, align, showSettings = true, onRequestLogout }: AccountMenuContentProps) {
+export function AccountMenuContent({ username, level, rankPoints, align, showSettings = true, showNew = false, onRequestLogout }: AccountMenuContentProps) {
   const router = useRouter();
   const { t } = useLocale();
   return (
@@ -43,10 +47,15 @@ export function AccountMenuContent({ username, level, rankPoints, align, showSet
       </DropdownMenuLabel>
       <DropdownMenuItem
         className="rounded-[12px] px-3 py-2.5 font-poppins text-sm font-semibold text-white focus:bg-white/15 focus:text-white"
-        onClick={() => router.push('/profile')}
+        onClick={() => {
+          if (!showNew) return router.push('/profile');
+          router.push('/profile?tab=collection');
+          openOwnCollection();
+        }}
       >
         <User className="me-2 h-4 w-4 text-brand-yellow" />
         <span>{t('navigation.profile')}</span>
+        {showNew && <NewDot className="ms-auto" />}
       </DropdownMenuItem>
       {showSettings && <DropdownMenuItem
         className="rounded-[12px] px-3 py-2.5 font-poppins text-sm font-semibold text-white focus:bg-white/15 focus:text-white"

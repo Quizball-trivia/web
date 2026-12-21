@@ -31,6 +31,7 @@ import { useStoreWallet } from '@/lib/queries/store.queries';
 import { useIncomingFriendRequestCount } from '@/lib/queries/social.queries';
 import { useUnreadNotificationCount } from '@/lib/queries/notifications.queries';
 import { getSocket } from '@/lib/realtime/socket-client';
+import { useUnreadFriendMessages } from '@/features/social/useLiveFriends';
 import { logger } from '@/utils/logger';
 import { useLobbyCommandMachine } from '@/features/friend/hooks/useLobbyCommandMachine';
 
@@ -216,7 +217,14 @@ export function useAppShellViewModel() {
   // Two separate badges: the SOCIAL tab counts what that tab resolves (friend
   // requests + challenge invites); the BELL counts general notifications. The
   // old combined number double-badged every WL notification on both icons.
-  const socialBadgeCount = incomingFriendRequestCount + challengeInviteCount;
+  // Unread friend chat counts too, so a message is seen from any page. The native app has no friend chat; games
+  // pause it (no nav to badge) and it catches up when they end.
+  const unreadFriendMessages = useUnreadFriendMessages(
+    principal.kind === 'member' && process.env.NEXT_PUBLIC_NATIVE_APP !== '1' && !immersive && !inDailyChallengeGame
+      ? principal.userId
+      : null,
+  );
+  const socialBadgeCount = incomingFriendRequestCount + challengeInviteCount + unreadFriendMessages;
   const bellBadgeCount = unreadNotificationCount;
 
   // The socket manager and the debug poll exist for members only: a guest on

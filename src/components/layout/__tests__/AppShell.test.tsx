@@ -124,6 +124,8 @@ const socketStub = {
   },
   off: () => socketStub,
   emit: socketEmitMock,
+  timeout: () => socketStub,
+  emitWithAck: vi.fn(async () => ({ ok: true, friends: [] as unknown[] })),
 };
 vi.mock('@/lib/realtime/socket-client', () => ({
   connectSocket: () => socketStub,
@@ -147,8 +149,8 @@ vi.mock('@/components/layout/app-shell/appShell.helpers', async (importOriginal)
 
 // Heavy children
 vi.mock('@/features/social/LiveFriendsLauncher', () => ({
-  LiveFriendsLauncher: ({ viewer, requests }: { viewer: string; requests: number }) =>
-    <button data-testid="friends-launcher">{viewer} {requests}</button>,
+  LiveFriendsLauncher: ({ viewer, requests, chatOnly }: { viewer: string; requests: number; chatOnly?: boolean }) =>
+    <button data-testid="friends-launcher" data-chat-only={String(!!chatOnly)}>{viewer} {requests}</button>,
 }));
 vi.mock('@/components/layout/Sidebar', () => ({
   Sidebar: ({ currentPath, socialBadgeCount, prefetchRoutes }: { currentPath: string; socialBadgeCount: number; prefetchRoutes?: boolean }) => (
@@ -331,6 +333,21 @@ describe('AppShell — children + chrome', () => {
   });
 });
 
+describe('AppShell — Friends tab badge', () => {
+  it('adds unread friend messages to friend requests', async () => {
+    socketStub.emitWithAck.mockResolvedValueOnce({
+      ok: true,
+      friends: [
+        { friendId: 'a', status: 'online', unread: { count: 3, last: 'again' } },
+        { friendId: 'b', status: 'offline' },
+      ],
+    });
+    pathnameMock.mockReturnValue('/play');
+    renderShell();
+    await waitFor(() => expect(screen.getByTestId('sidebar')).toHaveAttribute('data-social-badge', '5'));
+  });
+});
+
 describe('AppShell — floating friends', () => {
   it('ships switched off in this release', async () => {
     const actual = await vi.importActual<typeof import('@/components/layout/app-shell/appShell.helpers')>('@/components/layout/app-shell/appShell.helpers');
@@ -345,6 +362,21 @@ describe('AppShell — floating friends', () => {
     } finally {
       launcher.released = true;
     }
+  });
+  it('keeps the chat panel for the Friends page Message button while the launcher is not released', async () => {
+    launcher.released = false;
+    try {
+      pathnameMock.mockReturnValue('/social');
+      renderShell();
+      expect(await screen.findByTestId('friends-launcher')).toHaveAttribute('data-chat-only', 'true');
+    } finally {
+      launcher.released = true;
+    }
+  });
+  it('mounts the full launcher, not chat-only, once released', async () => {
+    pathnameMock.mockReturnValue('/social');
+    renderShell();
+    expect(await screen.findByTestId('friends-launcher')).toHaveAttribute('data-chat-only', 'false');
   });
   it.each(['/play', '/social', '/play/friend', '/profile/alpha', '/leaderboard', '/settings', '/store', '/collection', '/events', '/daily/challenges'])('mounts one launcher on %s', async (path) => {
     pathnameMock.mockReturnValue(path);
