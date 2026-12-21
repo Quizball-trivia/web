@@ -143,29 +143,19 @@
   font-weight: 600;
   color: rgba(255, 255, 255, 0.82);
 }
-.streak {
+.crest {
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 13px 0 9px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  background: var(--tile);
-  color: #ff9600;
-  font-size: 15.5px;
-  font-weight: 800;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
 }
-.streak b {
-  color: #fff;
-  white-space: nowrap;
-}
-.streakOff {
-  color: rgba(255, 255, 255, 0.5);
-}
-.streakOff b {
-  color: rgba(255, 255, 255, 0.78);
+.crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
 }
 
 .level {
@@ -217,6 +207,13 @@
   border-radius: inherit;
   background: #ffe500;
 }
+/* No "XP to next" line (guests, max level, Road not loaded): one row, so the bar sits level with the badge's middle. */
+.levelBare {
+  grid-template-rows: auto;
+}
+.levelBare .levelNum {
+  grid-row: 1;
+}
 .level em {
   font-size: 12.5px;
   font-style: normal;
@@ -243,15 +240,6 @@
 .rank:hover {
   background: var(--tile-hover);
 }
-.gameIcon {
-  width: 34px;
-  height: 34px;
-  flex: none;
-  overflow: hidden;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.1);
-}
-.gameIcon img,
 .guestIcons img {
   width: 100%;
   height: 100%;
@@ -283,6 +271,18 @@
 }
 .rankText em {
   color: #ffe500;
+}
+/* The game's rank badge (the result screen's emblem set) */
+.emblem {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+.emblemOff {
+  opacity: 0.45;
+  filter: grayscale(1);
 }
 
 /* Guests: the ranked games and the account line in place of the ranks */
@@ -328,8 +328,9 @@
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
-.btnGreen,
-.btnYellow {
+/* Scoped to the hero so `.hero button { font: inherit }` never overrides the buttons' own type. */
+.hero .btnGreen,
+.hero .btnYellow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -381,10 +382,13 @@
   .flag {
     width: 20px;
   }
-  .streak {
-    height: 32px;
-    padding: 0 10px 0 7px;
-    font-size: 14px;
+  .crest {
+    width: 36px;
+    height: 36px;
+  }
+  .emblem {
+    width: 28px;
+    height: 28px;
   }
   /* Long game names (German "Fußball Tic Tac Toe") take two lines instead of a clipped one. */
   .rankText small {
@@ -396,11 +400,6 @@
     font-size: 9.5px;
     line-height: 1.1;
   }
-  .gameIcon {
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
-  }
   .guestIcons > span {
     width: 32px;
     height: 32px;
@@ -410,8 +409,9 @@
   }
 }
 @container (max-width: 325px) {
-  .ranks .gameIcon {
-    display: none;
+  .emblem {
+    width: 22px;
+    height: 22px;
   }
   .rank {
     padding: 6px 8px;
