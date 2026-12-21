@@ -343,7 +343,6 @@ export const fr: ZoneMatchCopy = {
     revealedAtShowdown: 'Révélation des styles de jeu au duel · {s} s',
     queueNotice: 'Classé 2.0 (bêta) — file d’attente de test sans RP. Si personne d’autre ne cherche, tu joueras contre notre bot d’entraînement.',
     notAvailable: 'Classé 2.0 n’est pas encore disponible',
-    leaveConfirm: 'Si tu quittes maintenant, tu perds le match et tu ne pourras pas revenir.',
     idleWarning: 'Toujours là ? Réponds ou choisis pour rester · forfait dans {s} s',
     idleCancelledTitle: 'Match arrêté',
     idleCancelledText: 'Personne n’a joué depuis trop longtemps.',

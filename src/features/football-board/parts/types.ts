@@ -29,6 +29,8 @@ export interface BoardScreenProps {
   /** A way off the result besides playing again (an online table: back to the game's page). */
   exit?: { label: string; onExit: () => void };
   onLeave?: () => void;
+  /** A live match on the server: leaving for a moment is possible. */
+  online?: boolean;
 }
 
 /** What the board and its middle need on top of the screen's props: the copy and the current effects. */

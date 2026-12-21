@@ -1,5 +1,6 @@
 "use client";
 
+import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { useState } from "react";
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
@@ -16,7 +17,7 @@ import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
 import { brandOf, claimCopy } from "./claimDuel.copy";
 import { careerDuelStage } from "./claimDuel.cues";
-import { ClaimResults, DuelSeats, LeaveSheet, useMsLeft, DuelReview } from "./ClaimDuelParts";
+import { ClaimResults, DuelSeats, useMsLeft, DuelReview } from "./ClaimDuelParts";
 import type { CareerDuelCommand, CareerDuelView } from "./careerDuel.view";
 
 interface BoardProps { view: CareerDuelView; snapshot: RoomStatePayload; room: RoomConnection<CareerDuelCommand>; locale: string; error: string | null }
@@ -88,7 +89,7 @@ function Board({ view, snapshot, room, locale, error }: BoardProps) {
         </>
       ))}
       {error && <p role="alert" className="mt-2 text-center text-sm font-semibold text-brand-red-light">{errors[error] ?? errors.default}</p>}
-      <LeaveSheet open={leaving} onStay={() => setLeaving(false)} onLeave={() => { setLeaving(false); room.leave(); }} locale={locale} />
+      <LeaveMatchModal open={leaving} onStay={() => setLeaving(false)} onForfeit={() => room.leave()} />
     </div>
   );
 }

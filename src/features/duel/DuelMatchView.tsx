@@ -1,5 +1,6 @@
 "use client";
 
+import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { AnimatePresence, motion } from "motion/react";
 import { Loader2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -144,15 +145,7 @@ export function DuelMatchView({ snapshot, locale, copy, secondsLeft, connected, 
         <ResultCard snapshot={snapshot} names={names} copy={copy} locale={locale} onRoom={onRoom} onExit={onLeave} />
       )}
 
-      {confirmLeave && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center" role="dialog" aria-modal="true">
-          <div className="w-full max-w-sm rounded-3xl bg-brand-blue p-5 text-center text-white">
-            <p className="text-base font-bold">{copy.forfeit.confirm}</p>
-            <button type="button" onClick={onConfirmForfeit} className="mt-4 h-12 w-full rounded-full bg-brand-red-soft text-sm font-black uppercase text-white" style={poppins}>{copy.forfeit.yes}</button>
-            <button type="button" onClick={onCancelForfeit} className="mt-2 h-11 w-full rounded-full bg-white/15 text-sm font-bold uppercase text-white hover:bg-black/15" style={poppins}>{copy.forfeit.no}</button>
-          </div>
-        </div>
-      )}
+      <LeaveMatchModal open={confirmLeave && live} onStay={onCancelForfeit} onForfeit={onConfirmForfeit} />
     </Shell>
     </DuelStage>
   );

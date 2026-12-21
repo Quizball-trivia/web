@@ -1,5 +1,6 @@
 "use client";
 
+import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { onlineCopy } from "@/features/online-kit/copy";
 import { onlineGameById } from "@/features/online-kit/onlineGames";
 import { RankResultPanel } from "@/features/online-kit/RankResultPanel";
@@ -7,7 +8,7 @@ import { useRankResult } from "@/features/online-kit/useRankResult";
 import { useEffect, useMemo, useState } from "react";
 import { wordSharedCopy } from "@/features/wordgames/copy";
 import { wordSeats, type RoomConnection, type RoomGameScreens } from "@/features/wordgames/RoomGameShell";
-import { CountIn, Frame, GreenButton, QuietButton, Sheet, TopBar, poppins, useResendRetained } from "@/features/wordgames/ui";
+import { CountIn, Frame, TopBar, useResendRetained } from "@/features/wordgames/ui";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { conexionesCopy } from "./conexiones.copy";
 import { tryKey, type CxSeat } from "./conexiones.logic";
@@ -61,13 +62,7 @@ export function ConexionesBoardScreen({ view, snapshot, room, locale, error }: {
   if (!error && errorFor !== null) setErrorFor(null);
   const refused = error && errorFor === turnKey ? (error === "repeat" ? c.repeatHint : c.refused) : null;
 
-  const leaveSheet = leaving && (
-    <Sheet label={shared.leave} asks>
-      <p className="text-lg font-black" style={poppins}>{shared.leaveConfirm}</p>
-      <GreenButton className="mt-5" onClick={() => setLeaving(false)}>{shared.leaveNo}</GreenButton>
-      <QuietButton className="mt-3" onClick={() => { setLeaving(false); room.leave(); }}>{shared.leaveYes}</QuietButton>
-    </Sheet>
-  );
+  const leaveSheet = <LeaveMatchModal open={leaving} onStay={() => setLeaving(false)} onForfeit={() => room.leave()} />;
 
   if (view.phase === "intro") {
     return (

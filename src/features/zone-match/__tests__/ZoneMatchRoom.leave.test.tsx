@@ -2,11 +2,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { wordSharedCopy } from "@/features/wordgames/copy";
 import en from "@/messages/en.json";
-import { zoneMatchCopy } from "../zoneMatch.copy";
 import { ZoneMatchBoard, type ZoneMatchServerView } from "../ZoneMatchRoom";
 
+const push = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), useRouter: () => ({ push }) }));
 const health = vi.hoisted(() => ({ phase: "connected" }));
 vi.mock("@/lib/realtime/connection-health", async (original) => ({ ...(await original<object>()), useRealtimeConnectionHealth: () => health }));
 vi.mock("@/features/online-kit/useRankStakes", () => ({ useRankStakes: () => null }));
@@ -15,7 +15,7 @@ vi.mock("../ZoneMatchStage", () => ({ ZoneMatchStage: ({ onQuit, notice }: { onQ
 vi.mock("../ZoneMatchShootout", () => ({ ZoneMatchShootout: ({ onQuit }: { onQuit: () => void }) => <button type="button" onClick={onQuit}>x</button> }));
 vi.mock("../zoneMatch.replay", () => ({ noteGoal: vi.fn(), goalsOf: () => [] }));
 
-const copy = { ...wordSharedCopy("en"), leaveConfirm: zoneMatchCopy("en").room.leaveConfirm };
+const copy = { leaveConfirm: en.quitMatch.onlineDescription, leaveYes: en.quitMatch.forfeitMatch };
 const seat = (n: number) => ({ userId: `u${n}`, seat: n, slot: n, username: `P${n}`, avatarUrl: null, avatarCustomization: null, isGuest: false, connected: true, active: true, ready: true });
 const board = (stage: string, leave: () => void, shootout?: object) => (
   <ZoneMatchBoard
@@ -68,6 +68,15 @@ describe("leaving a Kick Off match", () => {
     expect(yes.isConnected).toBe(true);
     fireEvent.click(yes);
     styles.mockRestore();
+    expect(leave).not.toHaveBeenCalled();
+  });
+
+  it("leaving for a moment goes to Play and forfeits nothing", () => {
+    const leave = vi.fn();
+    render(board("play", leave));
+    fireEvent.click(screen.getByText("x"));
+    fireEvent.click(screen.getByRole("button", { name: en.quitMatch.leaveTemporary }));
+    expect(push).toHaveBeenCalledWith("/play");
     expect(leave).not.toHaveBeenCalled();
   });
 

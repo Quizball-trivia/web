@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/AvatarDisplay", () => ({ AvatarDisplay: () => <span /> }));
 
 import { AproximadoBoard } from "../AproximadoRoom";
@@ -17,18 +18,21 @@ describe("leave confirmation", () => {
     const onLeave = vi.fn();
     render(<AproximadoBoard view={view("guess")} locale="en" secondsLeft={10} busy={false} onGuess={vi.fn()} onLeave={onLeave} />);
     const x = screen.getByRole("button", { name: "Leave the match" });
+    x.focus();
     fireEvent.click(x);
-    expect(screen.getByRole("dialog")).toBeTruthy();
-    expect(document.activeElement?.textContent).toBe("Keep playing");
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
+    expect(document.activeElement?.textContent).toBe("Keep Playing");
     await act(async () => { fireEvent.keyDown(document.activeElement!, { key: "Escape" }); });
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
     await waitFor(() => expect(document.activeElement).toBe(x));
+    x.focus();
     fireEvent.click(x);
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Keep playing" })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Keep Playing" })); });
     await waitFor(() => expect(document.activeElement).toBe(x));
     expect(onLeave).not.toHaveBeenCalled();
+    x.focus();
     fireEvent.click(x);
-    fireEvent.click(screen.getByRole("button", { name: "Leave" }));
+    fireEvent.click(screen.getByRole("button", { name: "Forfeit Match" }));
     expect(onLeave).toHaveBeenCalledTimes(1);
   });
 });

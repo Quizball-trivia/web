@@ -1,5 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { crawlWatch, giveUp3D } from '@/lib/graphics/support3d';
 import { lowEndDevice } from '@/lib/lowEndDevice';
 
 /** Frames this slow on average (ms), for this long, while drawing continuously: the device can't hold the scene. */
@@ -44,6 +45,7 @@ export function useCanvasFrameBudget(): { readonly current: boolean } {
   const slow = useRef(false);
   const frameloop = useThree((state) => state.frameloop);
   const watch = useRef({ avg: 1000 / 60, over: 0 });
+  const crawl = useRef(crawlWatch());
   useEffect(() => {
     slow.current = isSlow3D();
     return subscribe(() => {
@@ -52,10 +54,14 @@ export function useCanvasFrameBudget(): { readonly current: boolean } {
   }, []);
   useEffect(() => {
     watch.current = { avg: 1000 / 60, over: 0 };
+    crawl.current = crawlWatch();
   }, [frameloop]);
   useFrame((_, delta) => {
-    if (slow.current || frameloop !== 'always') return;
+    if (frameloop !== 'always') return;
     const ms = delta * 1000;
+    // Already in the cheap mode and still crawling: this device gets the 2D version.
+    if (crawl.current(ms)) giveUp3D();
+    if (slow.current) return;
     const w = watch.current;
     // A gap this long is a pause (hidden tab, first frame), not a slow frame: start the window over.
     if (ms > 1000) {

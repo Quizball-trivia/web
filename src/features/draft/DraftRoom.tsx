@@ -1,9 +1,10 @@
 "use client";
 
+import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { useEffect, useMemo, useState } from "react";
 import { wordSharedCopy } from "@/features/wordgames/copy";
 import { wordSeats, type RoomConnection, type RoomGameScreens } from "@/features/wordgames/RoomGameShell";
-import { Frame, Sheet, QuietButton, GreenButton, useResendRetained } from "@/features/wordgames/ui";
+import { Frame, useResendRetained } from "@/features/wordgames/ui";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { aproximadoCopy } from "@/features/aproximado/aproximado.copy";
 import { draftCopy } from "./draft.copy";
@@ -55,13 +56,7 @@ function Board({ view, snapshot, room, locale, error }: { view: DraftRoomView; s
         onPick={(playerId, slotId) => { if (myTurn && !unconfirmed && room.inFlight === 0) room.send({ type: "pick", round: view.round, turn: view.turn, playerId, slotId }); }}
         onAcademy={(slotId) => { if (myTurn && !unconfirmed && room.inFlight === 0) room.send({ type: "academy", round: view.round, turn: view.turn, slotId }); }}
         onRespin={() => undefined} onExit={() => setLeaving(true)} />
-      {leaving && (
-        <Sheet label={shared.leave} asks>
-          <p className="text-lg font-black">{shared.leaveConfirm}</p>
-          <GreenButton className="mt-5" onClick={() => setLeaving(false)}>{shared.leaveNo}</GreenButton>
-          <QuietButton className="mt-3" onClick={() => { setLeaving(false); room.leave(); }}>{shared.leaveYes}</QuietButton>
-        </Sheet>
-      )}
+      <LeaveMatchModal open={leaving} onStay={() => setLeaving(false)} onForfeit={() => room.leave()} />
     </>
   );
 }

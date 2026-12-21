@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { lowEndDevice } from '@/lib/lowEndDevice';
+import { supports3D, useSupports3D } from '@/lib/graphics/support3d';
 
 export type StageTier = 'high' | 'medium' | 'low' | '2d';
 export type StageTierChoice = StageTier | 'auto';
@@ -33,25 +34,10 @@ export const TIER_SPEC: Record<Exclude<StageTier, '2d'>, StageTierSpec> = {
 
 export const stepDown = (tier: StageTier): StageTier => STAGE_TIERS[Math.min(STAGE_TIERS.length - 1, STAGE_TIERS.indexOf(tier) + 1)];
 
-let webgl2: boolean | null = null;
-/** Can this browser run the stage at all (the bundled three.js needs WebGL 2)? One throwaway context. */
-export function hasWebGL2(): boolean {
-  if (webgl2 !== null) return webgl2;
-  try {
-    const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2');
-    webgl2 = gl !== null;
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  } catch {
-    webgl2 = false;
-  }
-  return webgl2;
-}
-
 /** The tier to start at, before measuring anything. */
 export function initialTier(): StageTier {
   if (typeof window === 'undefined') return '2d';
-  if (!hasWebGL2()) return '2d';
+  if (!supports3D()) return '2d';
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
   if (lowEndDevice() || saveData) return 'low';
   const phone = window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth <= 640;
@@ -119,6 +105,8 @@ export function useStageTier(choice: StageTierChoice): { tier: StageTier | null;
   const [stepped, setStepped] = useState(0);
   const onSlow = useCallback(() => setStepped((n) => n + 1), []);
   useEffect(sampleCadence, []);
+  // Given up on during the match (support3d): the 2D board takes over, whatever was chosen.
+  if (useSupports3D() === false) return { tier: '2d', onSlow, stepped };
   if (choice !== 'auto') return { tier: start === '2d' && choice !== '2d' ? '2d' : start === null ? null : choice, onSlow, stepped };
   if (start === null) return { tier: null, onSlow, stepped };
   let tier = start;

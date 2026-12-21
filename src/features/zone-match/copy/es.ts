@@ -348,7 +348,6 @@ export const es: ZoneMatchCopy = {
     revealedAtShowdown: 'Sus estilos se revelarán al mostrar las selecciones · {s} s',
     queueNotice: 'Ranked 2.0 beta: una cola de prueba sin RP en juego. Si nadie más está buscando partido, jugarás contra nuestro bot de práctica.',
     notAvailable: 'Ranked 2.0 aún no está disponible',
-    leaveConfirm: 'Si sales ahora, pierdes el partido y no podrás volver.',
     idleWarning: '¿Sigues ahí? Responde o elige para seguir · derrota en {s} s',
     idleCancelledTitle: 'Partido suspendido',
     idleCancelledText: 'Nadie jugó durante demasiado tiempo.',
