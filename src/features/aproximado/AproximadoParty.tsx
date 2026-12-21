@@ -7,6 +7,7 @@ import { PartyQuizResultsScreen } from "@/features/party/PartyQuizResultsScreen"
 import type { PartyStandingViewModel } from "@/features/party/realtime/partyQuizScreen.types";
 import type { MatchFinalResultsPayload, MatchParticipant } from "@/lib/realtime/socket.types";
 import { aproximadoCopy } from "./aproximado.copy";
+import { sharedWins } from "./aproximado.rules";
 import type { AproximadoRoomView } from "./aproximado.views";
 
 /** Seats stand in for user ids on the Party Quiz pieces (the room view knows seats, names and avatars). */
@@ -43,6 +44,7 @@ export function toPartyStandings(view: AproximadoRoomView, holding = false, labe
       isSelf: s.seat === view.mySeat,
       rankShift: 0,
       roundDelta: holding ? null : gained?.get(s.seat) ?? null,
+      ...(s.flair !== undefined ? { flair: s.flair } : {}),
     }));
 }
 
@@ -96,6 +98,7 @@ export function AproximadoPartyResults({ view, locale, onRoom, onExit }: { view:
   const participants: MatchParticipant[] = view.seats.map((s) => ({
     userId: idOf(s.seat), seat: s.seat, avatarUrl: null, avatarCustomization: s.avatar,
     username: s.status === "withdrawn" ? `${s.name} · ${copy.withdrawn}` : s.name,
+    ...(s.flair !== undefined ? { flair: s.flair } : {}),
   }));
   const finalResults: MatchFinalResultsPayload = {
     matchId: "room",
@@ -106,7 +109,7 @@ export function AproximadoPartyResults({ view, locale, onRoom, onExit }: { view:
     resultVersion: 1,
   };
   const rounds = Math.max(1, view.results.length);
-  const rowDetail = Object.fromEntries(table.map((s) => [idOf(s.seat), copy.resultDetail(s.roundWins, Math.round((s.totalError / rounds) * 100))]));
+  const rowDetail = Object.fromEntries(table.map((s) => [idOf(s.seat), `${copy.resultDetail(s.roundWins, Math.round((s.totalError / rounds) * 100))}${sharedWins(view.results, s.seat) > 0 ? ` · ${copy.winsShared(sharedWins(view.results, s.seat))}` : ""}`]));
   return (
     <PartyQuizResultsScreen finalResults={finalResults} participants={participants} selfUserId={idOf(view.mySeat)}
       onPlayAgain={onRoom} onMainMenu={onExit} headline={headline} hideXp correctLabel={copy.colWins} useGivenRanks

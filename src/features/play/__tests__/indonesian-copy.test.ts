@@ -2,18 +2,19 @@ import { describe, expect, it } from "vitest";
 import { conexionesCopy } from "../../conexiones/conexiones.copy";
 import { d501Copy } from "../../darts501/d501.copy";
 import { datoFalsoCopy } from "../../dato-falso/datoFalso.copy";
-import { matchesQuery } from "../gameSearch";
 import { ALL_DEMO_MODES } from "../../demos/demoModes";
 import { draftCopy } from "../../draft/draft.copy";
 import { pistasCopy, textFor } from "../../pistas/pistas.copy";
 import { skyShotCopy } from "../../sky-shot/skyShot.copy";
 import { nameChainCopy, sharedPlayerCopy, wordSharedCopy } from "../../wordgames/copy";
+import { matchesSearch, modeSearchTexts } from "../playCards";
 
 describe("Indonesian game copy", () => {
-  it("provides an Indonesian game title and description", () => {
+  it("finds a game using its Indonesian title and description", () => {
     const mode = ALL_DEMO_MODES.find((card) => card.title.id === "Tebak Gol")!;
-    expect(matchesQuery(mode, "TEBAK GOL")).toBe(true);
-    expect(matchesQuery(mode, "diputar ulang di papan taktik")).toBe(true);
+    const texts = modeSearchTexts(mode);
+    expect(matchesSearch(texts, "TEBAK GOL")).toBe(true);
+    expect(texts).toContain(mode.description.id);
   });
 
   it("uses Indonesian clues and falls back when a translation is absent", () => {

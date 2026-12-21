@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useMemo } from "react";
 import { Play } from "lucide-react";
@@ -9,6 +10,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useDailyChallenges } from "@/lib/queries/dailyChallenges.queries";
 import { useLocale } from "@/contexts/LocaleContext";
 import { dailyChallengePlayPath } from "@/lib/domain/dailyChallengeSlugs";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import { library } from "@/features/play/season3/redesign/art";
 
 /** Curated pool the "up next" row draws from, in preference order. */
 const NEXT_UP_SLUGS = [
@@ -23,6 +26,9 @@ const NEXT_UP_SLUGS = [
 ];
 
 const MODE_BY_SLUG = new Map(ALL_DEMO_MODES.map((mode) => [mode.slug, mode]));
+
+/** Season 3: the same matchday artwork as the Play page, so a suggestion looks like the card it opens. */
+const PLAY_ART = new Map(library.map((game) => [game.slug, `/assets/play-redesign/matchday/flat/${game.image}`]));
 
 function hrefFor(mode: DemoModeCard): string {
   if (mode.dailyType) return dailyChallengePlayPath(mode.dailyType);
@@ -84,7 +90,8 @@ function NextUpSuggestions({
 
   const suggestions = useMemo(
     () =>
-      NEXT_UP_SLUGS.map((slug) => MODE_BY_SLUG.get(slug))
+      // Season 3 drops the coin games and True or False (owner 12-06), so it never suggests them.
+      NEXT_UP_SLUGS.filter((slug) => !(SEASON_3_ENABLED && (slug === "mini-final-third" || slug === "daily-trueFalse"))).map((slug) => MODE_BY_SLUG.get(slug))
         .filter((mode): mode is DemoModeCard => Boolean(mode))
         // Never recommend the challenge just played, or anything already
         // finished today — every card here must be startable right now.
@@ -110,10 +117,21 @@ function NextUpSuggestions({
             className="group flex flex-col overflow-hidden rounded-xl bg-brand-blue transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           >
             <div className="relative aspect-video w-full overflow-hidden">
-              <DemoModeArt
-                slug={mode.slug}
-                className="size-full transition-transform duration-300 group-hover:scale-[1.05]"
-              />
+              {SEASON_3_ENABLED && PLAY_ART.has(mode.slug) ? (
+                <Image
+                  unoptimized
+                  src={PLAY_ART.get(mode.slug)!}
+                  alt=""
+                  fill
+                  sizes="(max-width: 480px) 33vw, 160px"
+                  className="object-cover transition-transform duration-300 group-hover:scale-[1.05]"
+                />
+              ) : (
+                <DemoModeArt
+                  slug={mode.slug}
+                  className="size-full transition-transform duration-300 group-hover:scale-[1.05]"
+                />
+              )}
               <span className="absolute bottom-1.5 right-1.5 grid size-7 place-items-center rounded-full bg-brand-yellow text-black">
                 <Play className="size-3.5" />
               </span>

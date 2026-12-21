@@ -53,3 +53,11 @@ describe("Stat Sniper rooms on the Party Quiz pieces", () => {
     expect(screen.getByText(/P2 · Se fue/)).toBeTruthy();
   });
 });
+
+it("keeps a walkover in the standings without a solo podium", () => {
+  const seats = [seat(0, 0), seat(1, 0, { status: "withdrawn" }), seat(2, 0, { status: "withdrawn" })];
+  const standings = seats.map(({ seat }) => ({ seat, points: 0, roundWins: 0, totalError: 1, answered: 0, place: seat === 0 ? 1 : 2 }));
+  render(<AproximadoPartyResults locale="es" onRoom={vi.fn()} onExit={vi.fn()} view={view({ phase: "over", seats, standings })} />);
+  expect(document.querySelector('[data-testid^="party-podium-block-"]')).toBeNull();
+  expect(screen.getByText(/P2 · Se fue/)).toBeTruthy();
+});

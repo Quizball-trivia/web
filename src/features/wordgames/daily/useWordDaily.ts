@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { peekGuestToken } from "@/lib/guest/guestSession";
 import { useAuthStore } from "@/stores/auth.store";
 import { DailyGameApiError, isNetworkFailure, type WordDailyApi, type WordRun, type WordRunStateBase } from "./wordDaily.api";
+import { isTodayMissing } from "./TodayMissingNote";
 import { addDays, isClosedDay, playableDays, releaseDay, type WordDailyCalendar } from "./wordDaily.logic";
 
 export type WordDailyView = "intro" | "play" | "end" | "archive";
@@ -28,6 +29,11 @@ const RESYNC_TIMEOUT_MS = 4_000;
 const OFFLINE_RETRY_MS = 5_000;
 /** The server keeps an answer valid this long past its deadline; after it, the clock has decided. */
 const GRACE_MS = 1_500;
+/** While the server is checking an answer this tab did not send (a reload in the middle of a check), it is read this often. */
+const CHECK_POLL_MS = 1_000;
+/** When the server has decided an open clock (or an answer it is still checking), and its copy is worth reading again. */
+const settlesAt = (s: WordRunStateBase): number =>
+  (!s.open ? Infinity : s.checkingUntil ? Date.parse(s.checkingUntil) : s.deadline ? Date.parse(s.deadline) + GRACE_MS : Infinity);
 
 /** Whether a response may replace the run on screen: another run, or a newer version of this one. A same-version reply
  * never takes back a day-close disclosure (a last guess answered after the midnight read would hide the answers again). */
@@ -76,6 +82,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
 }) {
   const [today, setToday] = useState(() => releaseDay());
   const [versions, setVersions] = useState<Record<string, number> | null | undefined>(undefined);
+  /** The release day the index was read on: right after midnight the old index says nothing about the new day. */
+  const [indexDay, setIndexDay] = useState<string | null>(null);
   const [boardsAttempt, setBoardsAttempt] = useState(0);
   const firstTodayRef = useRef(today);
   const days = useMemo(() => playableDays(calendar, today).filter((d) => !versions || d in versions), [calendar, today, versions]);
@@ -85,11 +93,13 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   const owner = authStatus === "authenticated" && userId ? userId : "guest";
   const authReady = authStatus !== "loading";
   const newest = days[0] ?? null;
-  const guestLockedOut = owner === "guest" && newest !== null && !isClosedDay(newest, today);
-  // Guests only open closed days; members also open today's (ranked) board.
-  const openableDays = useMemo(() => (owner === "guest" ? days.filter((d) => isClosedDay(d, today)) : days), [days, owner, today]);
+  const pastOnly = owner === "guest" && !api.practice;
+  const guestLockedOut = pastOnly && newest !== null && !isClosedDay(newest, today);
+  const openableDays = useMemo(() => (pastOnly ? days.filter((d) => isClosedDay(d, today)) : days), [days, pastOnly, today]);
   const day = (chosenDay && openableDays.includes(chosenDay) ? chosenDay : null) ?? openableDays[0] ?? null;
-  const guestOnPastBoard = owner === "guest" && day !== null && isClosedDay(day, today);
+  /** Today has no stored board: the screens say so, and nobody is invited to sign in "to play today". */
+  const todayMissing = isTodayMissing(versions, indexDay, today, calendar.contentStart);
+  const guestOnPastBoard = owner === "guest" && !todayMissing && day !== null && isClosedDay(day, today);
   const contentVersion = day && versions ? versions[day] : undefined;
 
   const [entry, setEntry] = useState<{ owner: string; day: string; run: WordRun<State> } | null>(null);
@@ -146,7 +156,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     let cancelled = false;
     // After a correction or a new Argentine day the cached index is stale.
     api.boards(boardsAttempt > 0 || today !== firstTodayRef.current)
-      .then((data) => { if (!cancelled) setVersions(data.days ?? {}); })
+      .then((data) => { if (!cancelled) { setVersions(data.days ?? {}); setIndexDay(today); } })
       // Only a first load that fails is an error screen; a refresh that fails keeps what was loaded.
       .catch(() => { if (!cancelled) setVersions((loaded) => loaded ?? null); });
     return () => { cancelled = true; };
@@ -174,7 +184,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   const [closeReadAttempt, setCloseReadAttempt] = useState(0);
   useEffect(() => {
     if (!authReady || !day || contentVersion === undefined) return;
-    if (owner === "guest" && !peekGuestToken()) return;
+    if (owner === "guest" && !(api.practice ?? { peekGuestToken }).peekGuestToken()) return;
     let cancelled = false;
     api.current(day, locale)
       .then((data) => {
@@ -340,7 +350,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     if (inFlightRef.current || !expiryDueRef.current) return;
     expiryDueRef.current = false;
     const s = runRef.current?.state;
-    if (s?.open && s.deadline && serverNow() >= Date.parse(s.deadline) + GRACE_MS) {
+    if (s && (serverNow() >= settlesAt(s) || (s.open && s.checkingUntil))) {
       void exclusive("sync", async () => { const { owner: o, day: d } = currentRef.current; if (d) await resync(o, d); });
     }
   };
@@ -404,15 +414,24 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   };
 
   // The clock ran out (past the grace): the server settles it. Ask for its copy (after any move in flight).
-  const deadline = state?.open ? state.deadline : null;
+  const due = state ? settlesAt(state) : Infinity;
   useEffect(() => {
-    if (!deadline || !day) return;
-    const wait = Date.parse(deadline) + GRACE_MS + 250 - serverNow();
+    if (due === Infinity || !day) return;
+    const wait = due + 250 - serverNow();
     const timer = window.setTimeout(() => { expiryDueRef.current = true; pumpRef.current(); }, Math.max(0, wait));
     return () => window.clearTimeout(timer);
     // serverNow reads refs only.
      
-  }, [deadline, day, owner]);
+  }, [due, day, owner]);
+
+  // An answer is being checked and this tab is not the one waiting for it: read the run until the verdict is in (a
+  // failed read is simply tried again on the next tick), so the clock it gives back is never spent waiting here.
+  const checking = Boolean(state?.open && state.checkingUntil);
+  useEffect(() => {
+    if (!checking || !day) return;
+    const timer = window.setInterval(() => { expiryDueRef.current = true; pumpRef.current(); }, CHECK_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [checking, day, owner]);
 
   /** Opens (or re-opens) the run of the board on screen; resolves to it once the play view is up. */
   const play = useCallback(async (): Promise<WordRun<State> | null> => {
@@ -436,7 +455,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   };
 
   return {
-    today, day, days: openableDays, versions, authReady, owner, guestLockedOut, guestOnPastBoard,
+    today, day, days: openableDays, versions, authReady, owner, guestLockedOut, guestOnPastBoard, todayMissing,
     run, state, view, setView, pending, notice, clock, boardRefresh,
     play, openDay,
     /** A server call is in flight (read at once, ahead of the `pending` render): a tap now would be dropped. */

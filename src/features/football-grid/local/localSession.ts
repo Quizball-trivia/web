@@ -15,7 +15,6 @@ export interface LocalSnapshot {
   series: LocalSeries;
   opener: LocalSeat;
   blocked: Record<LocalSeat, FootballGridOption[]>;
-  typing: Record<LocalSeat, boolean>;
   played: string[];
   /** The running turn's clock: which turn it belongs to and when it runs out. A reload does not refill it. */
   deadline: { turn: string; at: number } | null;
@@ -42,7 +41,7 @@ export function parseLocalSnapshot(raw: string | null, now: number): LocalSnapsh
     if (!saved || saved.v !== 1 || !saved.deal?.ticket || !saved.game || !saved.series || !saved.settings) return null;
     // A ticket begins with the moment the server stops accepting it; a board that is about to lapse is not resumed.
     if (!(Number(saved.deal.ticket.split('.')[0]) > now + 60_000)) return null;
-    return saved;
+    return { ...saved, settings: { ...saved.settings, answers: 'type' } };
   } catch {
     return null;
   }

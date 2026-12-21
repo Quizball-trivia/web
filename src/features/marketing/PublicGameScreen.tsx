@@ -1,6 +1,12 @@
+import { SIGN_UP_PATH } from "@/lib/seo/public-game-runtime";
+import { guestRankCopy } from "./public/guestRankCopy";
+import { AccessText } from "./public/AccessText";
+import { HowToPlay } from "./public/HowToPlay";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import { GameDetailPreview } from "@/features/play/season3/GameplayPreview";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { DemoModeArt } from "@/features/demos/DemoModeArt";
+import { PublicGameArt, type PanelLook } from "./public/PublicGameArt";
 import type { SeoPageLocale } from "@/lib/seo/game-pages";
 import { GAME_PAGE_DETAILS } from "@/lib/seo/game-page-details";
 import { HOME_COPY } from "@/lib/seo/home-copy";
@@ -12,6 +18,8 @@ import { BuscaminasBanner } from "./public/BuscaminasBanner";
 import { DeferredWordDailyBoard } from "./public/DeferredWordDailyBoard";
 import { SignInLink } from "./public/PublicLinks";
 import { PublicPageBoard } from "./public/PublicPageBoard";
+
+const HERO_PANEL: PanelLook = { className: "size-full", artClassName: "size-[82%]", sizes: "(min-width: 768px) 200px, calc((100vw - 32px) * 0.47)" };
 
 const L: Record<SeoPageLocale, { compete: string; competeText: string; howTo: string; details: string; related: string; all: string; account: string; accountText: string; start: string; note: string; exit: string; guest: string; guestDaily: string; startDaily: string; accountDaily: string; coinLabel: string; coinStart: string; coinNote: string; coinAccountText: string; member: string; english: string; noteDaily: string; loading: string; sampleFallback: string; accountTextDaily: string; playNow: string; playNowLabel: string; playNowNote: string; training: string; trainingText: string; ranked: string; rankedText: string; samePhone: string }> = {
   en: { compete: "Play online", competeText: "Sign up to play real opponents online, earn ranked points and get on the leaderboards.", howTo: "How to play", details: "Rules and details", related: "Related games", all: "All football games", account: "Play the real thing", accountText: "The practice round above is a sample. Sign in to play today's real game, keep your results and earn coins.", start: "Play training", note: "No account needed. Sample content, bot opponents where relevant, virtual points only, nothing is saved.", exit: "Exit practice", guest: "Guest practice", guestDaily: "Sneak peek", startDaily: "Try the game", accountDaily: "Play for coins", member: "Play", english: "The practice round is in English for now.", noteDaily: "A fixed sample round, the same every day. No account needed; your sample score isn't saved.", accountTextDaily: "Sign in to play today's real challenge for coins and keep your streak.", loading: "Loading today's set…", sampleFallback: "Sample round (today's set could not be loaded)" , coinLabel: "Sneak peek · 1,000 practice coins", coinStart: "Try the game", coinNote: "A fixed sample with sample odds and practice coins. No account rewards; nothing is saved.", coinAccountText: "Sign in to stake real coins from your wallet, with the live odds and the day's leaderboards.", playNow: "Play now", playNowLabel: "Quick match", playNowNote: "No account needed. Jump straight into a match; nothing counts toward the rankings.", training: "Play training", trainingText: "Learn the rules in a short guided round before you play.", ranked: "Play ranked", rankedText: "Sign up to earn ranked points and get on the leaderboard.", samePhone: "Two players on this phone" },
@@ -34,7 +42,7 @@ type FullGameCopy = { label: string; start: string; note: string; account: strin
 const BUSCAMINAS_PAGE: Record<SeoPageLocale, FullGameCopy> = {
   en: { label: "New board every day · no account needed", start: "Play now", note: "5 quick rounds, plus an optional extended challenge. As a guest you play yesterday's board; with an account, today's board and the leaderboard.", account: "More football games", accountText: "Create an account to play Tic Tac Toe, Auction and ranked matches against real opponents, and earn coins." },
   ka: { label: "ყოველდღე ახალი დაფა · ანგარიშის გარეშე", start: "თამაში", note: "5 სწრაფი რაუნდი და სურვილისამებრ გაფართოებული გამოწვევა. სტუმრად გუშინდელ დაფას თამაშობ; ანგარიშით — დღევანდელს და რეიტინგს.", account: "მეტი საფეხბურთო თამაში", accountText: "შექმენი ანგარიში, ითამაშე Tic Tac Toe, აუქციონი და რეიტინგული მატჩები ნამდვილ მეტოქეებთან და დააგროვე ქოინები." },
-  es: { label: "Tablero nuevo cada día · sin cuenta", start: "Jugar ahora", note: "5 rondas rápidas y un desafío extendido opcional. Sin cuenta jugás el tablero de ayer; con cuenta, el de hoy y el ranking.", account: "Más juegos de fútbol", accountText: "Creá tu cuenta para jugar el Tic Tac Toe futbolero, la Subasta futbolera y ¿Quién sabe más de fútbol? 1v1 contra rivales reales, y ganar monedas." },
+  es: { label: "Tablero nuevo cada día · sin cuenta", start: "Jugar ahora", note: "5 rondas rápidas y un desafío extendido opcional. Sin cuenta juegas el tablero de ayer; con cuenta, el de hoy y el ranking.", account: "Más juegos de fútbol", accountText: "Crea tu cuenta para jugar el Tic Tac Toe futbolero, la Subasta futbolera y ¿Quién sabe más de fútbol? 1v1 contra rivales reales, y ganar monedas." },
   tr: { label: "Her gün yeni tahta · hesap gerekmez", start: "Oyna", note: "5 hızlı tur ve isteğe bağlı uzatma meydan okuması. Misafir olarak dünün tahtasını oynarsın; hesapla bugününkünü ve sıralamayı.", account: "Daha fazla futbol oyunu", accountText: "Futbol XOX, Açık Artırma ve gerçek rakiplere karşı dereceli maçlar oynamak ve jeton kazanmak için hesap oluştur." },
   ru: { label: "Новая доска каждый день · аккаунт не нужен", start: "Играть сейчас", note: "5 быстрых раундов и расширенный челлендж по желанию. Гость играет на вчерашней доске, а с аккаунтом доступны сегодняшняя доска и рейтинг.", account: "Больше футбольных игр", accountText: "Создай аккаунт, чтобы играть в крестики-нолики, аукцион и рейтинговые матчи 1 на 1 с реальными соперниками и зарабатывать монеты." },
   pt: { label: "Tabuleiro novo todo dia · sem precisar de conta", start: "Jogue agora", note: "5 rodadas rápidas e um desafio estendido opcional. Como visitante, você joga no tabuleiro de ontem; com uma conta, no de hoje e no ranking.", account: "Mais jogos de futebol", accountText: "Crie uma conta para jogar Jogo da velha de futebol, Leilão de jogadores e partidas ranqueadas contra adversários reais e ganhar moedas." },
@@ -49,7 +57,7 @@ const BUSCAMINAS_PAGE: Record<SeoPageLocale, FullGameCopy> = {
 const PISTAS_PAGE: Record<SeoPageLocale, FullGameCopy> = {
   en: { label: "10 new players every day · no account needed", start: "Play now", note: "10 players, 10 clues each. As a guest you play past days; with an account, today's clues and the leaderboard.", account: "More football games", accountText: "Create an account to play Tic Tac Toe, Auction and ranked matches against real opponents, and earn coins." },
   ka: { label: "ყოველდღე 10 ახალი მოთამაშე · ანგარიშის გარეშე", start: "თამაში", note: "10 მოთამაშე, თითოეულს 10 მინიშნება. სტუმრად წინა დღეებს თამაშობ; ანგარიშით — დღევანდელს და რეიტინგს.", account: "მეტი საფეხბურთო თამაში", accountText: "შექმენი ანგარიში, ითამაშე Tic Tac Toe, აუქციონი და რეიტინგული მატჩები ნამდვილ მეტოქეებთან და დააგროვე ქოინები." },
-  es: { label: "10 jugadores nuevos cada día · sin cuenta", start: "Jugar ahora", note: "10 jugadores, 10 pistas cada uno. Sin cuenta jugás los días anteriores; con cuenta, las pistas de hoy y el ranking.", account: "Más juegos de fútbol", accountText: "Creá tu cuenta para jugar el Tic Tac Toe futbolero, la Subasta futbolera y ¿Quién sabe más de fútbol? 1v1 contra rivales reales, y ganar monedas." },
+  es: { label: "10 jugadores nuevos cada día · sin cuenta", start: "Jugar ahora", note: "10 jugadores, 10 pistas cada uno. Sin cuenta juegas los días anteriores; con cuenta, las pistas de hoy y el ranking.", account: "Más juegos de fútbol", accountText: "Crea tu cuenta para jugar el Tic Tac Toe futbolero, la Subasta futbolera y ¿Quién sabe más de fútbol? 1v1 contra rivales reales, y ganar monedas." },
   tr: { label: "Her gün 10 yeni oyuncu · hesap gerekmez", start: "Oyna", note: "10 oyuncu, her birine 10 ipucu. Misafir olarak önceki günleri oynarsın; hesapla bugünün ipuçlarını ve sıralamayı.", account: "Daha fazla futbol oyunu", accountText: "Futbol XOX, Açık Artırma ve gerçek rakiplere karşı dereceli maçlar oynamak ve jeton kazanmak için hesap oluştur." },
   ru: { label: "10 новых игроков каждый день · аккаунт не нужен", start: "Играть сейчас", note: "10 игроков, по 10 подсказок на каждого. Гость играет за прошлые дни, а с аккаунтом доступны сегодняшние подсказки и рейтинг.", account: "Больше футбольных игр", accountText: "Создай аккаунт, чтобы играть в крестики-нолики, аукцион и рейтинговые матчи 1 на 1 с реальными соперниками и зарабатывать монеты." },
   pt: { label: "10 jogadores novos todo dia · sem precisar de conta", start: "Jogue agora", note: "10 jogadores, 10 dicas para cada um. Como visitante, você joga os dias anteriores; com uma conta, vê as dicas de hoje e entra no ranking.", account: "Mais jogos de futebol", accountText: "Crie uma conta para jogar Jogo da velha de futebol, Leilão de jogadores e partidas ranqueadas contra adversários reais e ganhar moedas." },
@@ -64,7 +72,7 @@ const PISTAS_PAGE: Record<SeoPageLocale, FullGameCopy> = {
 const ULTIMO_PAGE: Record<SeoPageLocale, FullGameCopy> = {
   en: { label: "5 new categories every day · no account needed", start: "Play now", note: "5 lists, one shrinking clock. As a guest you play past days; with an account, today's categories and the leaderboard.", account: "More football games", accountText: "Create an account to play Tic Tac Toe, Auction and ranked matches against real opponents, and earn coins." },
   ka: { label: "ყოველდღე 5 ახალი კატეგორია · ანგარიშის გარეშე", start: "თამაში", note: "5 სია და მცირდებადი საათი. სტუმრად წინა დღეებს თამაშობ; ანგარიშით — დღევანდელს და რეიტინგს.", account: "მეტი საფეხბურთო თამაში", accountText: "შექმენი ანგარიში, ითამაშე Tic Tac Toe, აუქციონი და რეიტინგული მატჩები ნამდვილ მეტოქეებთან და დააგროვე ქოინები." },
-  es: { label: "5 categorías nuevas cada día · sin cuenta", start: "Jugar ahora", note: "5 listas y un reloj que se acorta. Sin cuenta jugás los días anteriores; con cuenta, las categorías de hoy y el ranking.", account: "Más juegos de fútbol", accountText: "Creá tu cuenta para jugar el Tic Tac Toe futbolero, la Subasta futbolera y ¿Quién sabe más de fútbol? 1v1 contra rivales reales, y ganar monedas." },
+  es: { label: "5 categorías nuevas cada día · sin cuenta", start: "Jugar ahora", note: "5 listas y un reloj que se acorta. Sin cuenta juegas los días anteriores; con cuenta, las categorías de hoy y el ranking.", account: "Más juegos de fútbol", accountText: "Crea tu cuenta para jugar el Tic Tac Toe futbolero, la Subasta futbolera y ¿Quién sabe más de fútbol? 1v1 contra rivales reales, y ganar monedas." },
   tr: { label: "Her gün 5 yeni kategori · hesap gerekmez", start: "Oyna", note: "5 liste, kısalan bir süre. Misafir olarak önceki günleri oynarsın; hesapla bugünün kategorilerini ve sıralamayı.", account: "Daha fazla futbol oyunu", accountText: "Futbol XOX, Açık Artırma ve gerçek rakiplere karşı dereceli maçlar oynamak ve jeton kazanmak için hesap oluştur." },
   ru: { label: "5 новых категорий каждый день · аккаунт не нужен", start: "Играть сейчас", note: "5 списков и таймер, который отсчитывает время. Гость играет за прошлые дни, а с аккаунтом доступны сегодняшние категории и рейтинг.", account: "Больше футбольных игр", accountText: "Создай аккаунт, чтобы играть в крестики-нолики, аукцион и рейтинговые матчи 1 на 1 с реальными соперниками и зарабатывать монеты." },
   pt: { label: "5 categorias novas todo dia · sem precisar de conta", start: "Jogue agora", note: "5 listas e um cronômetro regressivo. Como visitante, você joga os dias anteriores; com uma conta, acessa as categorias de hoje e o ranking.", account: "Mais jogos de futebol", accountText: "Crie uma conta para jogar Jogo da velha de futebol, Leilão de jogadores e partidas ranqueadas contra adversários reais e ganhar moedas." },
@@ -79,7 +87,7 @@ const ULTIMO_PAGE: Record<SeoPageLocale, FullGameCopy> = {
 const MINUTO_PAGE: Record<SeoPageLocale, FullGameCopy> = {
   en: { label: "10 famous goals every day · no account needed", start: "Play now", note: "Guess the minute of 10 famous goals. As a guest you play past days; with an account, today's goals and the leaderboard.", account: "More football games", accountText: "Create an account to play Tic Tac Toe, Auction and ranked matches against real opponents, and earn coins." },
   ka: { label: "ყოველდღე 10 ცნობილი გოლი · ანგარიშის გარეშე", start: "თამაში", note: "გამოიცანი 10 ცნობილი გოლის წუთი. სტუმრად წინა დღეებს თამაშობ; ანგარიშით — დღევანდელს და რეიტინგს.", account: "მეტი საფეხბურთო თამაში", accountText: "შექმენი ანგარიში, ითამაშე Tic Tac Toe, აუქციონი და რეიტინგული მატჩები ნამდვილ მეტოქეებთან და დააგროვე ქოინები." },
-  es: { label: "10 goles famosos cada día · sin cuenta", start: "Jugar ahora", note: "Adiviná el minuto de 10 goles famosos. Sin cuenta jugás los días anteriores; con cuenta, los goles de hoy y el ranking.", account: "Más juegos de fútbol", accountText: "Creá tu cuenta para jugar el Tic Tac Toe futbolero, la Subasta futbolera y ¿Quién sabe más de fútbol? 1v1 contra rivales reales, y ganar monedas." },
+  es: { label: "10 goles famosos cada día · sin cuenta", start: "Jugar ahora", note: "Adivina el minuto de 10 goles famosos. Sin cuenta juegas los días anteriores; con cuenta, los goles de hoy y el ranking.", account: "Más juegos de fútbol", accountText: "Crea tu cuenta para jugar el Tic Tac Toe futbolero, la Subasta futbolera y ¿Quién sabe más de fútbol? 1v1 contra rivales reales, y ganar monedas." },
   tr: { label: "Her gün 10 ünlü gol · hesap gerekmez", start: "Oyna", note: "10 ünlü golün dakikasını tahmin et. Misafir olarak önceki günleri oynarsın; hesapla bugünün gollerini ve sıralamayı.", account: "Daha fazla futbol oyunu", accountText: "Futbol XOX, Açık Artırma ve gerçek rakiplere karşı dereceli maçlar oynamak ve jeton kazanmak için hesap oluştur." },
   ru: { label: "10 знаменитых голов каждый день · аккаунт не нужен", start: "Играть сейчас", note: "Угадай минуту 10 знаменитых голов. Гость играет за прошлые дни, а с аккаунтом доступны сегодняшние голы и рейтинг.", account: "Больше футбольных игр", accountText: "Создай аккаунт, чтобы играть в крестики-нолики, аукцион и рейтинговые матчи 1 на 1 с реальными соперниками и зарабатывать монеты." },
   pt: { label: "10 gols famosos todo dia · sem precisar de conta", start: "Jogue agora", note: "Adivinhe o minuto de 10 gols famosos. Como visitante, você joga os dias anteriores; com uma conta, acessa os gols de hoje e o ranking.", account: "Mais jogos de futebol", accountText: "Crie uma conta para jogar Jogo da velha de futebol, Leilão de jogadores e partidas ranqueadas contra adversários reais e ganhar moedas." },
@@ -94,7 +102,7 @@ const MINUTO_PAGE: Record<SeoPageLocale, FullGameCopy> = {
 const STAT_SNIPER_PAGE: Record<SeoPageLocale, FullGameCopy> = {
   en: { ...MINUTO_PAGE.en, label: "10 new football numbers every day · no account needed", note: "10 real football numbers. As a guest you play today's; with an account your score goes on the leaderboard." },
   ka: { ...MINUTO_PAGE.ka, label: "ყოველდღე ფეხბურთის 10 ახალი რიცხვი · ანგარიშის გარეშე", note: "ფეხბურთის 10 ნამდვილი რიცხვი. სტუმრად დღევანდელს თამაშობ; ანგარიშით შენი ქულა რეიტინგში ხვდება." },
-  es: { ...MINUTO_PAGE.es, label: "10 cifras nuevas del fútbol cada día · sin cuenta", note: "10 cifras reales del fútbol. Sin cuenta jugás las de hoy; con cuenta, tu puntaje entra al ranking." },
+  es: { ...MINUTO_PAGE.es, label: "10 cifras nuevas del fútbol cada día · sin cuenta", note: "10 cifras reales del fútbol. Sin cuenta juegas las de hoy; con cuenta, tu puntaje entra al ranking." },
   tr: { ...MINUTO_PAGE.tr, label: "Her gün 10 yeni futbol sayısı · hesap gerekmez", note: "10 gerçek futbol sayısı. Misafir olarak bugününkünü oynarsın; hesapla puanın sıralamaya girer." },
   ru: { ...MINUTO_PAGE.ru, label: "10 новых футбольных чисел каждый день · аккаунт не нужен", note: "10 настоящих футбольных чисел. Гость играет в сегодняшний выпуск, а с аккаунтом результат попадёт в рейтинг." },
   pt: { ...MINUTO_PAGE.pt, label: "10 novos números do futebol todo dia · sem precisar de conta", note: "10 números reais do futebol. Como visitante, você joga o desafio de hoje; com uma conta, sua pontuação entra no ranking." },
@@ -109,7 +117,7 @@ const STAT_SNIPER_PAGE: Record<SeoPageLocale, FullGameCopy> = {
 const SHARED_PLAYER_PAGE: Record<SeoPageLocale, FullGameCopy> = {
   en: { ...ULTIMO_PAGE.en, label: "10 new club pairs every day · no account needed", note: "10 pairs, 20 seconds each. As a guest you play past days; with an account, today's pairs and the leaderboard." },
   ka: { ...ULTIMO_PAGE.ka, label: "ყოველდღე 10 ახალი წყვილი · ანგარიშის გარეშე", note: "10 წყვილი, თითოზე 20 წამი. სტუმრად წინა დღეებს თამაშობ; ანგარიშით — დღევანდელს და რეიტინგს." },
-  es: { ...ULTIMO_PAGE.es, label: "10 pares de clubes nuevos cada día · sin cuenta", note: "10 pares, 20 segundos cada uno. Sin cuenta jugás los días anteriores; con cuenta, los pares de hoy y el ranking." },
+  es: { ...ULTIMO_PAGE.es, label: "10 pares de clubes nuevos cada día · sin cuenta", note: "10 pares, 20 segundos cada uno. Sin cuenta juegas los días anteriores; con cuenta, los pares de hoy y el ranking." },
   tr: { ...ULTIMO_PAGE.tr, label: "Her gün 10 yeni eşleşme · hesap gerekmez", note: "10 eşleşme, her biri 20 saniye. Misafir olarak önceki günleri oynarsın; hesapla bugünün eşleşmelerini ve sıralamayı." },
   ru: { ...ULTIMO_PAGE.ru, label: "10 новых пар клубов каждый день · аккаунт не нужен", note: "10 пар, по 20 секунд на каждую. Гость играет за прошлые дни, а с аккаунтом доступны сегодняшние пары и рейтинг." },
   pt: { ...ULTIMO_PAGE.pt, label: "10 novos pares de times todo dia · sem precisar de conta", note: "10 pares, 20 segundos para cada um. Como visitante, você joga os dias anteriores; com uma conta, acessa os pares de hoje e o ranking." },
@@ -124,7 +132,7 @@ const SHARED_PLAYER_PAGE: Record<SeoPageLocale, FullGameCopy> = {
 const NAME_CHAIN_PAGE: Record<SeoPageLocale, FullGameCopy> = {
   en: { ...ULTIMO_PAGE.en, label: "3 new chains every day · no account needed", note: "3 chains, 10 seconds per name. As a guest you play past days; with an account, today's chains and the leaderboard." },
   ka: { ...ULTIMO_PAGE.ka, label: "ყოველდღე 3 ახალი ჯაჭვი · ანგარიშის გარეშე", note: "3 ჯაჭვი, თითო სახელზე 10 წამი. სტუმრად წინა დღეებს თამაშობ; ანგარიშით — დღევანდელს და რეიტინგს." },
-  es: { ...ULTIMO_PAGE.es, label: "3 cadenas nuevas cada día · sin cuenta", note: "3 cadenas, 10 segundos por nombre. Sin cuenta jugás los días anteriores; con cuenta, las cadenas de hoy y el ranking." },
+  es: { ...ULTIMO_PAGE.es, label: "3 cadenas nuevas cada día · sin cuenta", note: "3 cadenas, 10 segundos por nombre. Sin cuenta juegas los días anteriores; con cuenta, las cadenas de hoy y el ranking." },
   tr: { ...ULTIMO_PAGE.tr, label: "Her gün 3 yeni zincir · hesap gerekmez", note: "3 zincir, her isim için 10 saniye. Misafir olarak önceki günleri oynarsın; hesapla bugünün zincirlerini ve sıralamayı." },
   ru: { ...ULTIMO_PAGE.ru, label: "3 новые цепочки каждый день · аккаунт не нужен", note: "3 цепочки, по 10 секунд на имя. Гость играет за прошлые дни, а с аккаунтом доступны сегодняшние цепочки и рейтинг." },
   pt: { ...ULTIMO_PAGE.pt, label: "3 novas sequências todo dia · sem precisar de conta", note: "3 sequências, 10 segundos por nome. Como visitante, você joga os dias anteriores; com uma conta, acessa as sequências de hoje e o ranking." },
@@ -139,7 +147,7 @@ const NAME_CHAIN_PAGE: Record<SeoPageLocale, FullGameCopy> = {
 const FOOTBALL_HORSERACE_PAGE: Record<SeoPageLocale, FullGameCopy> = {
   en: { ...NAME_CHAIN_PAGE.en, label: "A new race every day · no account needed", start: "Play now", note: "Your nation against three. As a guest you play past days; with an account, today's race and the leaderboard." },
   ka: { ...NAME_CHAIN_PAGE.ka, label: "ყოველდღე ახალი დოღი · ანგარიშის გარეშე", start: "თამაში", note: "შენი ნაკრები სამის წინააღმდეგ. სტუმრად წინა დღეებს თამაშობ; ანგარიშით — დღევანდელს და რეიტინგს." },
-  es: { ...NAME_CHAIN_PAGE.es, label: "Una carrera nueva cada día · sin cuenta", start: "Jugar ahora", note: "Tu selección contra tres. Sin cuenta jugás los días anteriores; con cuenta, la carrera de hoy y el ranking." },
+  es: { ...NAME_CHAIN_PAGE.es, label: "Una carrera nueva cada día · sin cuenta", start: "Jugar ahora", note: "Tu selección contra tres. Sin cuenta juegas los días anteriores; con cuenta, la carrera de hoy y el ranking." },
   tr: { ...NAME_CHAIN_PAGE.tr, label: "Her gün yeni bir yarış · hesap gerekmez", start: "Oyna", note: "Milli takımın üç rakibe karşı. Misafir olarak önceki günleri oynarsın; hesapla bugünün yarışını ve sıralamayı." },
   ru: { ...NAME_CHAIN_PAGE.ru, label: "Новая гонка каждый день · аккаунт не нужен", start: "Играть сейчас", note: "Твоя сборная против трёх. Гость играет за прошлые дни, а с аккаунтом доступны сегодняшняя гонка и рейтинг." },
   pt: { ...NAME_CHAIN_PAGE.pt, label: "Uma nova corrida todo dia · sem precisar de conta", start: "Jogue agora", note: "Sua seleção contra outras três. Como visitante, você joga os dias anteriores; com uma conta, acessa a corrida de hoje e o ranking." },
@@ -154,7 +162,7 @@ const FOOTBALL_HORSERACE_PAGE: Record<SeoPageLocale, FullGameCopy> = {
 const FOOTBALL_CODENAMES_PAGE: Record<SeoPageLocale, FullGameCopy> = {
   en: { ...NAME_CHAIN_PAGE.en, label: "A new board every day · no account needed", start: "Play now", note: "Pictures: 20 cards, 3 clues, 8 to find. Words: a new 25-word board every time. As a guest you play past days; with an account, today's board and the leaderboard." },
   ka: { ...NAME_CHAIN_PAGE.ka, label: "ყოველდღე ახალი დაფა · ანგარიშის გარეშე", start: "თამაში", note: "სურათები: 20 ბარათი, 3 მინიშნება, 8 საპოვნი. სიტყვები: ყოველ ჯერზე ახალი დაფა 25 სიტყვით. სტუმრად წინა დღეებს თამაშობ; ანგარიშით — დღევანდელს და რეიტინგს." },
-  es: { ...NAME_CHAIN_PAGE.es, label: "Un tablero nuevo cada día · sin cuenta", start: "Jugar ahora", note: "Imágenes: 20 cartas, 3 pistas, 8 para encontrar. Palabras: un tablero nuevo de 25 palabras cada vez. Sin cuenta jugás los días anteriores; con cuenta, el tablero de hoy y el ranking." },
+  es: { ...NAME_CHAIN_PAGE.es, label: "Un tablero nuevo cada día · sin cuenta", start: "Jugar ahora", note: "Imágenes: 20 cartas, 3 pistas, 8 para encontrar. Palabras: un tablero nuevo de 25 palabras cada vez. Sin cuenta juegas los días anteriores; con cuenta, el tablero de hoy y el ranking." },
   tr: { ...NAME_CHAIN_PAGE.tr, label: "Her gün yeni bir tahta · hesap gerekmez", start: "Oyna", note: "Resimler: 20 kart, 3 ipucu, bulunacak 8 kart. Kelimeler: her seferinde 25 kelimelik yeni tahta. Misafir olarak önceki günleri oynarsın; hesapla bugünün tahtasını ve sıralamayı." },
   ru: { ...NAME_CHAIN_PAGE.ru, label: "Новое поле каждый день · аккаунт не нужен", start: "Играть сейчас", note: "Картинки: 20 карточек, 3 подсказки, 8 нужно найти. Слова: каждый раз новое поле из 25 слов. Гость играет за прошлые дни, а с аккаунтом доступны сегодняшнее поле и рейтинг." },
   pt: { ...NAME_CHAIN_PAGE.pt, label: "Um tabuleiro novo todo dia · sem precisar de conta", start: "Jogue agora", note: "Imagens: 20 cartas, 3 dicas, encontre 8. Palavras: um tabuleiro novo de 25 palavras a cada vez. Como visitante, você joga os dias anteriores; com uma conta, acessa o tabuleiro de hoje e o ranking." },
@@ -169,7 +177,7 @@ const FOOTBALL_CODENAMES_PAGE: Record<SeoPageLocale, FullGameCopy> = {
 const DATO_FALSO_PAGE: Record<SeoPageLocale, FullGameCopy> = {
   en: { ...NAME_CHAIN_PAGE.en, label: "10 new cards every day · no account needed", start: "Play now", note: "One footballer, five facts, one fake. As a guest you play past days; with an account, today's cards and the leaderboard." },
   ka: { ...NAME_CHAIN_PAGE.ka, label: "ყოველდღე 10 ახალი ბარათი · ანგარიშის გარეშე", start: "თამაში", note: "ერთი ფეხბურთელი, ხუთი ფაქტი, ერთი ყალბი. სტუმრად წინა დღეებს თამაშობ; ანგარიშით — დღევანდელ ბარათებს და რეიტინგს." },
-  es: { ...NAME_CHAIN_PAGE.es, label: "10 cartas nuevas cada día · sin cuenta", start: "Jugar ahora", note: "Un futbolista, cinco datos, uno falso. Sin cuenta jugás los días anteriores; con cuenta, las cartas de hoy y el ranking." },
+  es: { ...NAME_CHAIN_PAGE.es, label: "10 cartas nuevas cada día · sin cuenta", start: "Jugar ahora", note: "Un futbolista, cinco datos, uno falso. Sin cuenta juegas los días anteriores; con cuenta, las cartas de hoy y el ranking." },
   tr: { ...NAME_CHAIN_PAGE.tr, label: "Her gün 10 yeni kart · hesap gerekmez", start: "Oyna", note: "Bir futbolcu, beş bilgi, biri yanlış. Misafir olarak önceki günleri oynarsın; hesapla bugünün kartlarını ve sıralamayı." },
   ru: { ...NAME_CHAIN_PAGE.ru, label: "10 новых карточек каждый день · аккаунт не нужен", start: "Играть сейчас", note: "Один футболист, пять фактов, один ложный. Гость играет за прошлые дни, а с аккаунтом доступны сегодняшние карточки и рейтинг." },
   pt: { ...NAME_CHAIN_PAGE.pt, label: "10 cartas novas todo dia · sem precisar de conta", start: "Jogue agora", note: "Um jogador de futebol, cinco fatos, um falso. Como visitante, você joga os dias anteriores; com uma conta, acessa as cartas de hoje e o ranking." },
@@ -184,7 +192,7 @@ const DATO_FALSO_PAGE: Record<SeoPageLocale, FullGameCopy> = {
 const CONEXIONES_PAGE: Record<SeoPageLocale, FullGameCopy> = {
   en: { ...NAME_CHAIN_PAGE.en, label: "A new board every day · no account needed", start: "Play now", note: "16 footballers, 4 hidden links. As a guest you play past boards; with an account, today's board and the leaderboard." },
   ka: { ...NAME_CHAIN_PAGE.ka, label: "ყოველდღე ახალი დაფა · ანგარიშის გარეშე", start: "თამაში", note: "16 ფეხბურთელი, 4 დამალული კავშირი. სტუმრად წინა დაფებს თამაშობ; ანგარიშით — დღევანდელს და რეიტინგს." },
-  es: { ...NAME_CHAIN_PAGE.es, label: "Un tablero nuevo cada día · sin cuenta", start: "Jugar ahora", note: "16 futbolistas, 4 conexiones ocultas. Sin cuenta jugás los tableros anteriores; con cuenta, el tablero de hoy y el ranking." },
+  es: { ...NAME_CHAIN_PAGE.es, label: "Un tablero nuevo cada día · sin cuenta", start: "Jugar ahora", note: "16 futbolistas, 4 conexiones ocultas. Sin cuenta juegas los tableros anteriores; con cuenta, el tablero de hoy y el ranking." },
   tr: { ...NAME_CHAIN_PAGE.tr, label: "Her gün yeni bir tahta · hesap gerekmez", start: "Oyna", note: "16 futbolcu, 4 gizli bağlantı. Misafir olarak önceki tahtaları oynarsın; hesapla bugünün tahtasını ve sıralamayı." },
   ru: { ...NAME_CHAIN_PAGE.ru, label: "Новое поле каждый день · аккаунт не нужен", start: "Играть сейчас", note: "16 футболистов, 4 скрытые связи. Гость играет за прошлые поля, а с аккаунтом доступны сегодняшнее поле и рейтинг." },
   pt: { ...NAME_CHAIN_PAGE.pt, label: "Um tabuleiro novo todo dia · sem precisar de conta", start: "Jogue agora", note: "16 jogadores, 4 conexões escondidas. Como visitante, você joga os tabuleiros anteriores; com uma conta, acessa o tabuleiro de hoje e o ranking." },
@@ -199,7 +207,7 @@ const CONEXIONES_PAGE: Record<SeoPageLocale, FullGameCopy> = {
 const DARTS501_PAGE: Record<SeoPageLocale, FullGameCopy> = {
   en: { ...NAME_CHAIN_PAGE.en, label: "One leg a day · no account needed", start: "Play now", note: "Start on 501: each dart is a footballer from the category and his number comes off. Check out between 0 and −10. As a guest you play past days; with an account, today's game and the leaderboard." },
   ka: { ...NAME_CHAIN_PAGE.ka, label: "ერთი ლეგი დღეში · ანგარიშის გარეშე", start: "თამაში", note: "დაიწყე 501-დან: ყოველი ისარი კატეგორიის ფეხბურთელია და მისი რიცხვი გაკლდება. დაასრულე 0-დან −10-მდე. სტუმრად წინა დღეებს თამაშობ; ანგარიშით — დღევანდელ თამაშს და რეიტინგს." },
-  es: { ...NAME_CHAIN_PAGE.es, label: "Una partida por día · sin cuenta", start: "Jugar ahora", note: "Empezás en 501: cada dardo es un futbolista de la categoría y su número se resta. Cerrá entre 0 y −10. Sin cuenta jugás los días anteriores; con cuenta, el juego de hoy y el ranking." },
+  es: { ...NAME_CHAIN_PAGE.es, label: "Una partida por día · sin cuenta", start: "Jugar ahora", note: "Empiezas en 501: cada dardo es un futbolista de la categoría y su número se resta. Cierra entre 0 y −10. Sin cuenta juegas los días anteriores; con cuenta, el juego de hoy y el ranking." },
   tr: { ...NAME_CHAIN_PAGE.tr, label: "Günde bir leg · hesap gerekmez", start: "Oyna", note: "501'den başla: her ok kategoriden bir futbolcu, sayısı puanından düşer. 0 ile −10 arasında bitir. Misafir olarak önceki günleri oynarsın; hesapla bugünün oyununu ve sıralamayı." },
   ru: { ...NAME_CHAIN_PAGE.ru, label: "Один лег в день · аккаунт не нужен", start: "Играть сейчас", note: "Начинаешь с 501: каждый дротик — футболист из категории, его число вычитается. Закрой от 0 до −10. Гость играет за прошлые дни, а с аккаунтом доступны сегодняшняя игра и рейтинг." },
   pt: { ...NAME_CHAIN_PAGE.pt, label: "Uma partida por dia · sem precisar de conta", start: "Jogue agora", note: "Comece no 501: cada dardo é um jogador da categoria e o número dele sai da pontuação. Feche entre 0 e −10. Como visitante, você joga os dias anteriores; com uma conta, acessa o jogo de hoje e o ranking." },
@@ -214,7 +222,7 @@ const DARTS501_PAGE: Record<SeoPageLocale, FullGameCopy> = {
 const DRAFT_PAGE: Record<SeoPageLocale, FullGameCopy> = {
   en: { ...NAME_CHAIN_PAGE.en, label: "A new draft every day · no account needed", start: "Play now", note: "Spin a club and season, sign a player, repeat until your XI is full, then play the season. As a guest you play past days and free play; with an account, today's draft and the leaderboards." },
   ka: { ...NAME_CHAIN_PAGE.ka, label: "ყოველდღე ახალი დრაფტი · ანგარიშის გარეშე", start: "თამაში", note: "დაატრიალე კლუბი და სეზონი, აიყვანე ფეხბურთელი, შეავსე 11 და ითამაშე სეზონი. სტუმრად წინა დღეებსა და თავისუფალ თამაშს თამაშობ; ანგარიშით დღევანდელ დრაფტს და რეიტინგებს." },
-  es: { ...NAME_CHAIN_PAGE.es, label: "Un draft nuevo cada día · sin cuenta", start: "Jugar ahora", note: "Girá un club y una temporada, fichá a un jugador, completá tu once y jugá la temporada. Sin cuenta jugás los días anteriores y el juego libre; con cuenta, el draft de hoy y los rankings." },
+  es: { ...NAME_CHAIN_PAGE.es, label: "Un draft nuevo cada día · sin cuenta", start: "Jugar ahora", note: "Gira un club y una temporada, ficha a un jugador, completa tu once y juega la temporada. Sin cuenta juegas los días anteriores y el juego libre; con cuenta, el draft de hoy y los rankings." },
   tr: { ...NAME_CHAIN_PAGE.tr, label: "Her gün yeni bir draft · hesap gerekmez", start: "Oyna", note: "Bir kulüp ve sezon çevir, oyuncu al, ilk 11'ini tamamla ve sezonu oyna. Misafir olarak önceki günleri ve serbest oyunu oynarsın; hesapla bugünün draftını ve sıralamaları." },
   ru: { ...NAME_CHAIN_PAGE.ru, label: "Новый драфт каждый день · аккаунт не нужен", start: "Играть сейчас", note: "Крути клуб и сезон, бери игрока, собери состав из 11 и сыграй сезон. Гость играет за прошлые дни и в свободной игре, а с аккаунтом доступны сегодняшний драфт и рейтинги." },
   pt: { ...NAME_CHAIN_PAGE.pt, label: "Um draft novo todo dia · sem precisar de conta", start: "Jogue agora", note: "Gire um clube e uma temporada, contrate um jogador, complete seu time e jogue a temporada. Como visitante, você joga os dias anteriores e o jogo livre; com uma conta, acessa o draft de hoje e os rankings." },
@@ -244,7 +252,7 @@ const GUESS_THE_GOAL_PAGE: Record<SeoPageLocale, FullGameCopy> = {
 const TENABLE_PAGE: Record<SeoPageLocale, FullGameCopy> = {
   en: { ...ULTIMO_PAGE.en, label: "A new top 10 every day · past days free, no account", note: "One hidden list, 3 lives. As a guest you play past days; with an account, today's list and the leaderboard." },
   ka: { ...ULTIMO_PAGE.ka, label: "ყოველდღე ახალი ტოპ 10 · წინა დღეები უფასოდ, ანგარიშის გარეშე", note: "ერთი დამალული სია, 3 სიცოცხლე. სტუმრად წინა დღეებს თამაშობ; ანგარიშით — დღევანდელს და რეიტინგს." },
-  es: { ...ULTIMO_PAGE.es, label: "Un top 10 nuevo cada día · días anteriores gratis, sin cuenta", note: "Una lista oculta, 3 vidas. Sin cuenta jugás los días anteriores; con cuenta, la lista de hoy y el ranking." },
+  es: { ...ULTIMO_PAGE.es, label: "Un top 10 nuevo cada día · días anteriores gratis, sin cuenta", note: "Una lista oculta, 3 vidas. Sin cuenta juegas los días anteriores; con cuenta, la lista de hoy y el ranking." },
   tr: { ...ULTIMO_PAGE.tr, label: "Her gün yeni bir Top 10 · önceki günler ücretsiz, hesapsız", note: "Tek gizli liste, 3 can. Misafir olarak önceki günleri oynarsın; hesapla bugünün listesini ve sıralamayı." },
   ru: { ...ULTIMO_PAGE.ru, label: "Новый топ-10 каждый день · прошлые дни бесплатно, без аккаунта", note: "Один скрытый список, 3 жизни. Гость играет за прошлые дни, а с аккаунтом доступны сегодняшний список и рейтинг." },
   pt: { ...ULTIMO_PAGE.pt, label: "Novo top 10 todo dia · dias anteriores grátis, sem conta", note: "Uma lista escondida, 3 vidas. Como visitante, você joga os dias anteriores; com uma conta, acessa a lista de hoje e o ranking." },
@@ -273,9 +281,10 @@ export function PublicGameScreen({ game, locale }: { game: PublicGame; locale: S
   const crossLinkGame = game.modeId === "triviaMines" ? findPublicGameByModeId("buscaminas") : game.modeId === "buscaminas" ? findPublicGameByModeId("triviaMines") : null;
   const crossLinkHref = crossLinkGame ? publicGamePath(crossLinkGame, locale) : null;
   // Tic Tac Toe and Auction (owner, 2026-09-16): the hero is "Play now" (a live
-  // match against bots for guests), the bottom card hosts the scripted training,
+  // match against bots for guests). The scripted Auction tutorial predates Season 3,
   // and "Play ranked" above the Top 10 is the sign-up CTA. Ranked keeps its layout.
   const botPlay = game.modeId === "grid" || game.modeId === "auction";
+  const season3Auction = SEASON_3_ENABLED && game.modeId === "auction";
   const playNowGuestHref = game.modeId === "grid" ? "/tic-tac-toe?source=practice_bot&pack=european" : "/auction?source=practice_bot";
   const playNowMemberHref = game.modeId === "grid" ? "/tic-tac-toe?source=matchmaking&pack=european" : "/auction";
   return (
@@ -316,14 +325,18 @@ export function PublicGameScreen({ game, locale }: { game: PublicGame; locale: S
           )}
         </div>
         <div className="md:col-start-2 md:row-span-2 md:row-start-1">
-          <div className="overflow-hidden rounded-2xl bg-brand-blue">
-            <div className="aspect-video w-full"><DemoModeArt slug={game.artSlug} className="size-full" priority sizes="(min-width: 1024px) 436px, (min-width: 768px) calc((100vw - 64px) / 2.2), calc(100vw - 32px)" /></div>
-          </div>
+          {SEASON_3_ENABLED ? <GameDetailPreview slug={game.artSlug} /> : (
+            <div className="overflow-hidden rounded-2xl bg-brand-blue">
+              <div className="aspect-video w-full"><PublicGameArt slug={game.artSlug} className="size-full" priority sizes="(min-width: 1024px) 436px, (min-width: 768px) calc((100vw - 64px) / 2.2), calc(100vw - 32px)" panel={HERO_PANEL} /></div>
+            </div>
+          )}
           {botPlay && (
             <section aria-label={labels.ranked} className="mt-6 rounded-2xl bg-brand-blue p-5">
               <h2 className="text-lg font-bold uppercase">{labels.ranked}</h2>
-              <p className="mt-2 text-sm text-white/85">{labels.rankedText}</p>
-              <SignInLink placement="game_page_ranked" modeId={game.modeId} returnTo={game.playPath} className="mt-4 inline-flex h-11 items-center rounded-full bg-brand-yellow px-6 text-sm font-bold uppercase tracking-wide text-black hover:bg-brand-yellow-deep">{labels.ranked}</SignInLink>
+              {SEASON_3_ENABLED ? (
+                <AccessText guest={<p className="mt-2 text-sm text-white/85">{guestRankCopy[locale].practice}</p>} member={null} />
+              ) : <p className="mt-2 text-sm text-white/85">{labels.rankedText}</p>}
+              <SignInLink href={SEASON_3_ENABLED ? SIGN_UP_PATH : undefined} memberLabel={labels.ranked} placement="game_page_ranked" modeId={game.modeId} returnTo={game.playPath} className="mt-4 inline-flex h-11 items-center rounded-full bg-brand-yellow px-6 text-sm font-bold uppercase tracking-wide text-black hover:bg-brand-yellow-deep">{SEASON_3_ENABLED ? guestRankCopy[locale].signup : labels.ranked}</SignInLink>
             </section>
           )}
           {(game.modeId === "ranked" || game.modeId === "grid" || game.modeId === "auction") && <PublicPageBoard modeId={game.modeId} locale={locale} playPath={game.playPath} />}
@@ -334,27 +347,17 @@ export function PublicGameScreen({ game, locale }: { game: PublicGame; locale: S
         </div>
 
         <div className="md:col-start-1 md:row-start-2">
-      <section className="mt-4 max-w-3xl md:mt-0">
-        <h2 className="text-xl font-bold uppercase md:text-2xl">{labels.howTo}</h2>
-        <ol className="mt-4 space-y-3">
-          {copy.howToPlay.map((step, index) => (
-            <li key={step} className="flex gap-3">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-yellow text-sm font-black text-black">{index + 1}</span>
-              <p className="pt-0.5 text-sm leading-relaxed text-white/85 md:text-base">{step}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+          <HowToPlay title={labels.howTo} steps={copy.howToPlay} />
 
       {details.length > 0 && (
         <section className="mt-12 max-w-3xl">
           <h2 className="text-xl font-bold uppercase md:text-2xl">{labels.details}</h2>
           {details.map((paragraph) => <p key={paragraph} className="mt-3 text-sm leading-relaxed text-white/75 md:text-base">{paragraph}</p>)}
-          <p className="mt-3 text-sm font-semibold text-brand-yellow">{copy.reward}</p>
+          {!season3Auction && <p className="mt-3 text-sm font-semibold text-brand-yellow">{copy.reward}</p>}
         </section>
       )}
 
-      {botPlay ? (
+      {season3Auction ? null : botPlay ? (
         <section className="mt-12 max-w-3xl">
           <h2 className="text-lg font-bold uppercase">{labels.training}</h2>
           <p className="mt-2 text-sm text-white/75">{labels.trainingText}</p>

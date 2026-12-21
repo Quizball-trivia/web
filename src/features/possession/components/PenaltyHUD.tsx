@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { MAX_PENALTY_ROUNDS } from '../types/possession.types';
@@ -36,6 +36,8 @@ interface PenaltyHUDProps {
   timeRemaining: number;
   phase: Phase;
   onQuit?: () => void;
+  /** Replaces each side's tier-shield avatar (e.g. Quiz Match's full-body seat cards). */
+  renderAvatar?: (side: 'player' | 'opponent') => ReactNode;
 }
 
 export function PenaltyHUD({
@@ -56,6 +58,7 @@ export function PenaltyHUD({
   timeRemaining,
   phase,
   onQuit,
+  renderAvatar,
 }: PenaltyHUDProps) {
   const { t } = useLocale();
 
@@ -150,7 +153,7 @@ export function PenaltyHUD({
 
       <div className="flex items-center justify-between gap-1 px-12 sm:gap-3 sm:px-3">
         <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-3">
-          <MatchHudAvatar customization={playerAvatarCustomization} side="player" rankPoints={playerRankPoints} />
+          {renderAvatar ? renderAvatar('player') : <MatchHudAvatar customization={playerAvatarCustomization} side="player" rankPoints={playerRankPoints} />}
           <div className="min-w-0">
             <div className="hidden truncate text-xs font-bold text-white/85 sm:block">{playerName}</div>
             <div className="text-2xl font-black leading-6 tabular-nums text-white sm:text-3xl sm:leading-7">{penaltyPlayerScore}</div>
@@ -195,7 +198,7 @@ export function PenaltyHUD({
               {opponentPoints} {t('possession.pointsLabel')}
             </div>
           </div>
-          <MatchHudAvatar customization={opponentAvatarCustomization} side="opponent" rankPoints={opponentRankPoints} />
+          {renderAvatar ? renderAvatar('opponent') : <MatchHudAvatar customization={opponentAvatarCustomization} side="opponent" rankPoints={opponentRankPoints} />}
         </div>
       </div>
       {/* Penalty score pips */}

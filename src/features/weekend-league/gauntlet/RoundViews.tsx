@@ -15,6 +15,7 @@ import { findClubByName, indexedClubCrest } from '@/lib/clubs';
 import { poppins } from '../constants';
 import type { RoundDef } from './gauntlet.types';
 import { AnswerBtn, GauntletHeader, QuestionCard, RoundProgressDashes, type AnswerState } from './RoundChrome';
+import { cn } from '@/lib/utils';
 import { upperText } from '@/lib/i18n/typography';
 
 export interface RoundHeaderModel {
@@ -180,6 +181,9 @@ export function CareerPathCard({ heading, items }: { heading: string; items: Car
   );
 }
 
+/** A label word too long for the tile (ΓΙΟΥΒΕΝΤΟΥΣ, ФИОРЕНТИНА) is set smaller instead of breaking in the middle. */
+const chipLabelSize = (label: string) => (label.split(/[\s-]+/).some((word) => word.length >= 9) ? 'text-[8px] leading-tight tracking-tight sm:text-[10px] sm:leading-tight' : 'text-[10px] leading-tight');
+
 /** One club in the chain: crest when we can resolve one (with the name under
  *  it), a text chip otherwise — never a bare unlabelled logo. */
 export function CareerChip({ item }: { item: CareerItem }) {
@@ -198,7 +202,7 @@ export function CareerChip({ item }: { item: CareerItem }) {
           {initials}
         </span>
         {item.label && (
-          <span className="line-clamp-2 w-full break-words text-center font-poppins text-[10px] font-bold uppercase leading-tight text-white/70">
+          <span className={cn("w-full text-center font-poppins font-bold uppercase text-white/70 [overflow-wrap:anywhere]", chipLabelSize(item.label))}>
             {item.label}
           </span>
         )}
@@ -207,17 +211,20 @@ export function CareerChip({ item }: { item: CareerItem }) {
   }
   return (
     <span className="flex w-16 flex-col items-center gap-1 sm:w-20">
-      <Image
-        src={src}
-        alt={item.label ?? ''}
-        width={96}
-        height={96}
-        className="size-11 object-contain sm:size-14"
-        unoptimized
-        onError={() => setFailed((prev) => new Set(prev).add(src))}
-      />
+      {/* White tile: dark crests (Juventus, Newcastle…) vanish on the dark boards. */}
+      <span className="flex size-11 items-center justify-center rounded-[10px] bg-white p-1 sm:size-14">
+        <Image
+          src={src}
+          alt={item.label ?? ''}
+          width={96}
+          height={96}
+          className="size-full object-contain"
+          unoptimized
+          onError={() => setFailed((prev) => new Set(prev).add(src))}
+        />
+      </span>
       {item.label && (
-        <span className="line-clamp-2 w-full break-words text-center font-poppins text-[10px] font-bold uppercase leading-tight text-white/70">
+        <span className={cn("w-full text-center font-poppins font-bold uppercase text-white/70 [overflow-wrap:anywhere]", chipLabelSize(item.label))}>
           {item.label}
         </span>
       )}

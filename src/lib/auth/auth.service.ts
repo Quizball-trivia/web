@@ -5,6 +5,7 @@ import { normalizeEmail } from "@/lib/auth/normalizeEmail";
 import { logger } from "@/utils/logger";
 import type { components, paths } from "@/types/api.generated";
 import {
+  getSupabaseAccessToken,
   getSupabaseClient,
   setSupabaseSession,
   signOutLocal,
@@ -317,6 +318,11 @@ export async function forgotPassword(email: string, redirectTo: string): Promise
 
 export async function resetPassword(newPassword: string, accessToken?: string): Promise<void> {
   logger.info("Auth reset password start");
+  if (!accessToken && process.env.NEXT_PUBLIC_NATIVE_APP === "1") {
+    const sessionToken = await getSupabaseAccessToken();
+    if (!sessionToken) throw new Error("Signed out");
+    accessToken = sessionToken;
+  }
   if (accessToken) {
     await api.POST("/api/v1/auth/reset-password", {
       body: { new_password: newPassword } satisfies ResetPasswordPayload,

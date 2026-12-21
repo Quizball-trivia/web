@@ -1,15 +1,21 @@
 "use client";
 
+import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { useEffect, useMemo, useState } from "react";
 import { seatAvatar } from "@/features/duel/DuelAvatar";
 import { useSecondsLeft } from "@/features/duel/useDuel";
 import { wordSharedCopy } from "@/features/wordgames/copy";
 import type { RoomConnection, RoomGameScreens } from "@/features/wordgames/RoomGameShell";
-import { GreenButton, QuietButton, Sheet, poppins, useResendRetained } from "@/features/wordgames/ui";
+import { Frame, GreenButton, QuietButton, Sheet, poppins, useResendRetained } from "@/features/wordgames/ui";
+import { onlineCopy } from "@/features/online-kit/copy";
+import { onlineGameById } from "@/features/online-kit/onlineGames";
+import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPanel";
+import { useRankResult } from "@/features/online-kit/useRankResult";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { raceCopy } from "./race.copy";
 import { toServerDraft, toServerRaceView, toServerWording, type FootballRaceCommand, type FootballRaceServerView } from "./race.server";
 import { RaceBoard, RaceDraft, RaceIntro, RaceResults, RaceTrack, RevealCard } from "./RaceRoom";
+import { raceStage } from "./race.cues";
 
 /** How long the pick that crossed the line stays on screen before the result table. */
 const FINALE_MS = 3_500;
@@ -20,7 +26,7 @@ function usePeople(snapshot: RoomStatePayload, seats: number) {
     const bySeat = new Map(snapshot.seats.filter((s) => s.seat !== null).map((s) => [s.seat!, s]));
     return Array.from({ length: seats }, (_, seat) => {
       const who = bySeat.get(seat);
-      return { seat, name: who?.username ?? "—", avatar: seatAvatar(who ?? { userId: String(seat), avatarCustomization: null, avatarUrl: null, isGuest: true }) };
+      return { seat, flair: who?.flair, name: who?.username ?? "—", avatar: seatAvatar(who ?? { userId: String(seat), avatarCustomization: null, avatarUrl: null, isGuest: true }) };
     });
   }, [snapshot.seats, seats]);
 }
@@ -69,6 +75,9 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: FootballRac
   const people = usePeople(snapshot, view.seats.length);
   const race = toServerRaceView(view, people);
   const [finale, setFinale] = useState(view.finale !== null);
+  const shared = wordSharedCopy(locale);
+  const ranked = snapshot.lobbyId === null && onlineGameById(snapshot.game) !== null;
+  const rank = useRankResult(snapshot.matchId, ranked);
   useEffect(() => {
     if (!finale) return;
     const id = window.setTimeout(() => setFinale(false), FINALE_MS);
@@ -89,10 +98,38 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: FootballRac
       </div>
     );
   }
+  if (ranked) {
+    // A ranked 1v1 of the online queue: the result with its rank change, and the next search instead of a room.
+    const table = race.standings ?? [];
+    const firsts = table.filter((r) => r.place === 1);
+    const won = firsts.length === 1 && firsts[0].seat === race.mySeat;
+    const brand = raceCopy(locale);
+    return (
+      <Frame lang={locale}>
+        <div className="flex flex-1 flex-col px-4 pb-6 pt-4">
+          <div className="mt-4 text-center">
+            <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{brand.brandA} {brand.brandB}</p>
+            <ResultSeats seats={people} me={race.mySeat} rival={1 - race.mySeat} youLabel={shared.you}
+              heading={firsts.length > 1 ? shared.draw : won ? shared.won : shared.lost}
+              outcome={firsts.length > 1 ? "draw" : won ? "win" : "loss"}
+              scores={[table.find(r => r.seat === race.mySeat)?.position, table.find(r => r.seat !== race.mySeat)?.position]}>
+              <p className="text-xs font-bold">{brand.spaces}</p>
+            </ResultSeats>
+            {forfeitLine(rank, locale) && <p className="mt-2 text-sm opacity-80">{forfeitLine(rank, locale)}</p>}
+          </div>
+          <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/horserace" />
+          <div className="flex-1" />
+          <GreenButton className="mt-6" onClick={onRoom}>{onlineCopy(locale).result.findNew}</GreenButton>
+          <QuietButton className="mt-3" onClick={onExit}>{shared.exit}</QuietButton>
+        </div>
+      </Frame>
+    );
+  }
   return <RaceResults view={race} locale={locale} onRoom={onRoom} onExit={onExit} />;
 }
 
 export const footballRaceScreens: RoomGameScreens<FootballRaceServerView, FootballRaceCommand> = {
+  stage: raceStage,
   brand: (locale) => { const copy = raceCopy(locale); return [copy.brandA, copy.brandB] as const; },
   Board,
   Results,

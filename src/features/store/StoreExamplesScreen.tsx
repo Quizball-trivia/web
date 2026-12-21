@@ -11,6 +11,7 @@ import { customizationFromAvatarValue } from '@/lib/avatars';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { AvatarCustomization } from '@/types/game';
 import { StoreScreen } from './StoreScreen';
+import { AvatarKitProvider } from '@/lib/avatars/kitContext';
 import { freshLocalStore, LOCAL_STORE_KEY, purchaseLocalPart, readLocalStore, serializeLocalStore, type LocalStoreState } from './localStorePreview';
 
 export function StoreExamplesScreen() {
@@ -18,7 +19,7 @@ export function StoreExamplesScreen() {
   const current = useRef(state);
   const [ready, setReady] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
-  const [category, setCategory] = useState("hair");
+  const [category, setCategory] = useState("kit");
   const [search, setSearch] = useState("");
   const { locale, setLocale, t } = useLocale();
   useEffect(() => {
@@ -39,6 +40,7 @@ export function StoreExamplesScreen() {
   const localPreview = { ...state, onEquip, onPurchase, category, search };
   if (!ready) return <p className="p-8 text-white">{t("store.previewLoading")}</p>;
   return (
+    <AvatarKitProvider value>
     <main className="min-h-screen bg-background text-white">
       <header className="mx-auto max-w-5xl px-4 pt-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -52,7 +54,7 @@ export function StoreExamplesScreen() {
           </select>
         </div>
         <section aria-label={t("store.previewEquipped")} className="mt-6 flex flex-wrap items-center justify-center gap-6 rounded-3xl border border-white/15 bg-store-card px-6 py-8 sm:justify-between">
-          <div className="pt-5"><AvatarPreview customization={state.customization} width={210} /></div>
+          <div className="pt-5"><AvatarPreview customization={state.customization} width={190} fullBody /></div>
           <div className="flex min-w-0 flex-col gap-4">
             <div className="flex items-center gap-3"><AvatarDisplay customization={state.customization} size="lg" /><AvatarDisplay customization={state.customization} size="sm" shape="square" /></div>
             <p className="text-sm text-white/60">{t("store.previewSizes")}</p>
@@ -65,7 +67,7 @@ export function StoreExamplesScreen() {
       </header>
       <nav aria-label={t("store.previewCategories")} className="sticky top-0 z-20 mx-auto mt-6 max-w-5xl border-y border-white/10 bg-background/95 px-4 py-3 backdrop-blur">
         <div className="flex gap-2 overflow-x-auto pb-3">
-          {[['hair',t('store.previewPlayerHair')],['jerseys',t('store.jerseysTitle')],['headwear',t('store.headwearTitle')],['accessories',t('store.accessoriesTitle')],['glasses',t('profile.avatarPicker.tabGlasses')],['facialHair',t('profile.avatarPicker.tabFacialHair')],['all',t('store.previewAll')]].map(([id,label]) => <button key={id} type="button" aria-pressed={category === id} onClick={() => setCategory(id)} className="shrink-0 rounded-full border border-white/20 px-4 py-2 text-sm aria-pressed:border-fuchsia-500 aria-pressed:bg-fuchsia-950">{label}</button>)}
+          {[['kit',t('store.kitTitle')],['hair',t('store.previewPlayerHair')],['jerseys',t('store.jerseysTitle')],['headwear',t('store.headwearTitle')],['accessories',t('store.accessoriesTitle')],['glasses',t('profile.avatarPicker.tabGlasses')],['facialHair',t('profile.avatarPicker.tabFacialHair')],['all',t('store.previewAll')]].map(([id,label]) => <button key={id} type="button" aria-pressed={category === id} onClick={() => setCategory(id)} className="shrink-0 rounded-full border border-white/20 px-4 py-2 text-sm aria-pressed:border-fuchsia-500 aria-pressed:bg-fuchsia-950">{label}</button>)}
         </div>
         <input type="search" aria-label={t("store.previewFind")} placeholder={t("store.previewSearch")} value={search} onChange={e => setSearch(e.target.value)} className="w-full rounded-xl border border-white/15 bg-store-card px-4 py-2 text-sm" />
       </nav>
@@ -75,5 +77,6 @@ export function StoreExamplesScreen() {
         catch { toast.error(t('store.previewStorageError')); }
       }} />
     </main>
+    </AvatarKitProvider>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALTITUDE_MARKS, ballSkinFor, GEAR_LEVELS, gearLevelAt, betterThan, formatAltitude, heightOfScore, MAX_SCORE, metresAt, nextBallSkin, shareRow, TOP_Y, verdictOf } from "./skyShot.logic";
+import { ALTITUDE_MARKS, GEAR_LEVELS, gearLevelAt, betterThan, formatAltitude, heightOfScore, MAX_SCORE, metresAt, shareRow, TOP_Y, verdictOf } from "./skyShot.logic";
 
 describe("sky shot logic", () => {
   it("shows each mark's metres at its own height and climbs in between", () => {
@@ -28,7 +28,7 @@ describe("sky shot logic", () => {
     expect(gearLevelAt(heightOfScore(290))).toBe(3);
     expect(gearLevelAt(heightOfScore(490))).toBe(5);
     expect(gearLevelAt(heightOfScore(690))).toBe(7);
-    expect(GEAR_LEVELS.map((level) => level.id)).toEqual(["goggles", "balloon", "wings", "helmet", "saucer", "boosters", "rocket", "ship"]);
+    expect(GEAR_LEVELS.map((level) => level.id)).toEqual(["goggles", "balloon", "wings", "helmet", "saucer", "boosters", "rocket", "moon"]);
   });
 
   it("formats altitude", () => {
@@ -37,6 +37,14 @@ describe("sky shot logic", () => {
     expect(formatAltitude(3_240)).toBe("3.2 km");
     expect(formatAltitude(400_000)).toBe("400 km");
     expect(formatAltitude(384_400_000)).toBe("384,400 km");
+  });
+
+  it("formats altitude in the reader's units when given a language", () => {
+    expect(formatAltitude(90, "en")).toBe("90 m");
+    expect(formatAltitude(90, "ru")).toBe("90 м");
+    expect(formatAltitude(3_240, "de")).toBe("3,2 km");
+    expect(formatAltitude(90, "ar")).not.toMatch(/[a-z]/i);
+    expect(formatAltitude(90, "ar")).toContain("90");
   });
 
   it("builds the share row without an answer in it", () => {
@@ -53,15 +61,5 @@ describe("sky shot logic", () => {
 
   it("bands the final score", () => {
     expect([0, 99, 100, 250, 399, 400, 499, 500, 700].map(verdictOf)).toEqual([0, 0, 1, 2, 2, 3, 3, 4, 4]);
-  });
-
-  it("earns balls by streak and names the next one", () => {
-    expect(ballSkinFor(0).id).toBe("match");
-    expect(ballSkinFor(3).id).toBe("flame");
-    expect(ballSkinFor(13).id).toBe("gold");
-    expect(ballSkinFor(400).id).toBe("galaxy");
-    expect(nextBallSkin(0)).toMatchObject({ skin: { id: "flame" }, days: 3 });
-    expect(nextBallSkin(5)).toMatchObject({ skin: { id: "gold" }, days: 2 });
-    expect(nextBallSkin(30)).toBeNull();
   });
 });

@@ -19,6 +19,7 @@ export function GuestHubRedirect() {
   const status = useAuthStore((state) => state.status);
   const signingIn = searchParams.get("signin") === "1";
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_NATIVE_APP === "1") return;
     if (status === "anonymous" && !signingIn) router.replace(hubPath(locale));
   }, [status, signingIn, locale, router]);
   return null;

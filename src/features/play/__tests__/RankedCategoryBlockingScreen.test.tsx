@@ -137,7 +137,8 @@ vi.mock('@/lib/queries/ranked.queries', () => ({
   useRankedProfile: () => ({ data: { rp: 1000 } }),
 }));
 
-vi.mock('@/lib/avatars', () => ({
+vi.mock('@/lib/avatars', async (load) => ({
+  ...await load<typeof import('@/lib/avatars')>(),
   resolveAvatarUrl: (value: string | null | undefined) => value ?? 'avatar-fallback',
 }));
 
@@ -155,6 +156,7 @@ vi.mock('@/utils/logger', () => ({
 }));
 
 vi.mock('@/components/AvatarDisplay', () => ({
+  AvatarFlag: () => null,
   AvatarDisplay: () => <div data-testid="avatar" />,
 }));
 

@@ -8,6 +8,8 @@
   --color-fut-border: #7c5e1e;
   --color-fut-pitch: #1f4a1f;
   --color-fut-menu: #0f1a2e;
+  /* Auction 2.0: the gold frame the lot hangs in on the back wall. */
+  --color-auction-frame: #d7a53a;
   /* Sky Shot: its night-sky panels. */
   --color-skyshot-night: #070b24;
   --color-skyshot-deep: #0a0f3a;
@@ -53,6 +55,20 @@
   /* Surface palette */
   --color-store-card: hsl(var(--store-card));
   --color-store-accent: hsl(var(--store-accent));
+  /* Season Road night palette (the Road set and the Season Pass) */
+  --color-lobby-deep: #1a35a1;
+  --color-rank-panel: #1a2337;
+  --color-rank-panel-hover: #263552;
+  --color-road-stub: #f2ead3;
+  --color-road-stub-hover: #fff7df;
+  --color-road-night: #0E1B3D;
+  --color-road-ink: #0A1433;
+  --color-road-deep: #050B1F;
+  /* 3D game overlays */
+  --color-stage-ink: #0a0f1c;
+  --color-stage-panel: #141b2e;
+  --color-stage-pitch: #0b2414;
+  --color-stage-muted: #5b6170;
   --color-surface-page: hsl(var(--surface-page));
   --color-surface-page-alt: hsl(var(--surface-page-alt));
   --color-surface-page-deep: hsl(var(--surface-page-deep));
@@ -75,6 +91,8 @@
   --color-surface-tournament-panel-from: hsl(var(--surface-tournament-panel-from));
   --color-surface-tournament-panel-via: hsl(var(--surface-tournament-panel-via));
   --color-surface-auth-input: hsl(var(--surface-auth-input));
+  --color-surface-play-card: hsl(var(--surface-play-card));
+  --color-surface-play-card-hover: hsl(var(--surface-play-card-hover));
 
   /* Brand variants */
   --color-brand-green-deep: hsl(var(--brand-green-deep));
@@ -84,6 +102,9 @@
   --color-brand-red-light: hsl(var(--brand-red-light));
   --color-brand-red-deep: hsl(var(--brand-red-deep));
   --color-brand-cyan-deep: hsl(var(--brand-cyan-deep));
+  --color-brand-red-pale: hsl(var(--brand-red-pale));
+  --color-brand-blue-soft: hsl(var(--brand-blue-soft));
+  --color-brand-blue-light: hsl(var(--brand-blue-light));
 
   /* Brand accent variants */
   --color-brand-orange-light: hsl(var(--brand-orange-light));
@@ -121,4 +142,17 @@
   --color-game-collection-green: #0e2f14;
   --color-game-collection-purple: #2a1240;
   --color-game-collection-shadow: #12081f;
+}
+
+/* Shared by the Play shell, list controls and preview panels. */
+@theme static {
+  --color-play-ink: #0b1020;
+  --color-play-nav: #080d1b;
+  --color-play-panel: #141b33;
+  --color-play-panel-hover: #1c2547;
+  --color-play-muted: #a9b4d6;
+  --color-play-ordinal: #7c89b5;
+  --color-play-invite: #c9d2ff;
+  --color-play-room: #1a2fb8;
+  --color-play-divider: #232c4f;
 }

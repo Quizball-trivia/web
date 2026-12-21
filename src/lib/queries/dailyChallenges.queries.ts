@@ -8,6 +8,7 @@ import {
 } from "@/lib/repositories/dailyChallenges.repo";
 import { toDailyChallengeSession } from "@/lib/mappers/dailyChallenge.mapper";
 import type { CompleteDailyChallengeRequest, DailyChallengeSummary, DailyChallengeType } from "@/lib/domain/dailyChallenge";
+import { DONE_TODAY_QUERY_KEY } from "@/features/play/season3/playApi";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useAuthStore } from "@/stores/auth.store";
 import {
@@ -99,7 +100,10 @@ export function useCompleteDailyChallenge(challengeType: DailyChallengeType) {
     },
     onSettled: async () => {
       // Reconcile with the server (rewards, exact availability) once done.
-      await queryClient.invalidateQueries({ queryKey: queryKeys.dailyChallenges.all });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.dailyChallenges.all }),
+        queryClient.invalidateQueries({ queryKey: DONE_TODAY_QUERY_KEY }),
+      ]);
     },
   });
 }

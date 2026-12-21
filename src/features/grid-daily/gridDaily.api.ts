@@ -30,6 +30,7 @@ export interface GridDailyRun {
 export type GridDailyGuess = GridDailyRun & { outcome: "correct" | "wrong" | "ambiguous" | "already_used" };
 
 export interface GridDailyBoardRow {
+  ballId?: string;
   rank: number;
   userId: string;
   username: string;

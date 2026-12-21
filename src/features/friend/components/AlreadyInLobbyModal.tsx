@@ -1,3 +1,4 @@
+import { lobbyErrorKey } from "@/lib/lobby/lobbyErrors";
 import { useEffect } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -63,7 +64,7 @@ export function AlreadyInLobbyModal({
     void lobbyCommands.leaveLobby().then((result) => {
       if (!result) return;
       if (!result.ok) {
-        toast.error(result.message);
+        toast.error(t(lobbyErrorKey(result.code, "leave")));
         return;
       }
       resetRealtime();

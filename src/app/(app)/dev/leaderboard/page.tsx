@@ -19,5 +19,5 @@ function PreviewWithScenario() {
   const scenario = params.get("s") ?? "global";
   const member = params.get("as") === "member";
   if (scenario === "trophies") return <TrophiesPreview />;
-  return <LeaderboardPreview key={`${scenario}-${member}`} scenario={scenario} member={member} />;
+  return <LeaderboardPreview key={`${scenario}-${member}`} scenario={scenario} member={member} game={params.get("game")} />;
 }

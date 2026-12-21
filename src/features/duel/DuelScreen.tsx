@@ -1,5 +1,8 @@
 "use client";
 
+import { RoomConnecting } from "@/features/room/RoomConnecting";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import { reloadGame } from "@/lib/reloadGame";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -79,6 +82,10 @@ function DuelRoom({ matchId }: { matchId: string }) {
     router.push(roomPath);
   };
 
+  if (!snapshot && SEASON_3_ENABLED) {
+    return <Shell><RoomConnecting error={error} fatal={fatal} connected={duel.connected} resync={duel.resync} principal={duel.principal}
+      guestStatus={duel.guestStatus} locale={locale} onExit={() => router.push("/play")} /></Shell>;
+  }
   if (!snapshot) {
     const stuck = fatal ?? (error || stalled || duel.guestStatus === "refused" ? error ?? "default" : null);
     const retry = () => {
@@ -87,7 +94,7 @@ function DuelRoom({ matchId }: { matchId: string }) {
       setAttempt((n) => n + 1);
       // A socket that never came up cannot resync; a fresh page load re-runs the whole connection.
       if (duel.connected) duel.resync();
-      else window.location.reload();
+      else reloadGame();
     };
     return (
       <Shell>
@@ -109,6 +116,6 @@ function DuelRoom({ matchId }: { matchId: string }) {
     <DuelMatchView snapshot={snapshot} locale={locale as Locale} copy={copy} secondsLeft={secondsLeft} connected={duel.connected} busy={duel.inFlight > 0}
       error={error} confirmLeave={confirmLeave} onSend={duel.send} onExit={exit}
       onConfirmForfeit={() => { setConfirmLeave(false); duel.forfeit(); }} onCancelForfeit={() => setConfirmLeave(false)}
-      onRoom={() => router.push(roomPath)} onLeave={() => router.push("/play")} />
+      onRoom={() => router.push(roomPath)} onLeave={() => router.push("/play")} nowMs={duel.nowMs} />
   );
 }

@@ -1,14 +1,19 @@
 "use client";
 
+import { ResultSeats } from "@/features/online-kit/ResultSeats";
+import { createPortal } from "react-dom";
+import "./compact-guess.css";
 import { footballText } from '@/components/game/FootballText';
 import { useEffect, useRef, useState } from "react";
 import { MotionConfig, motion } from "motion/react";
 import { Check, Clock3, Crosshair, LogOut, Moon, WifiOff, X } from "lucide-react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { useStageSet } from "@/features/stage/set/stageSet";
+import { OffSet } from "@/features/stage/set/OffSet";
 import { cn } from "@/lib/utils";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
 import { aproximadoCopy, displayUnit, formatValue, type AproximadoCopy } from "./aproximado.copy";
-import { parseGuess, type RoundResult, type Standing } from "./aproximado.rules";
+import { parseGuess, sharedWins, type RoundResult, type Standing } from "./aproximado.rules";
 import type { AproximadoRoomView, PublicQuestion, RoomSeatView } from "./aproximado.views";
 import { scoreSourceAttr, toPartyStandings, useRoomScoreFlights } from "./AproximadoParty";
 import { PartyScoreFlights, PartyStandingsPill, PartyStandingsSidebar } from "@/features/party-kit";
@@ -17,10 +22,10 @@ import { useLocale } from "@/contexts/LocaleContext";
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 
 /** Full-height frame every room screen sits in; wider on desktop for the chalkboard. */
-export function AproximadoFrame({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
+export function AproximadoFrame({ children, wide = false, clear = false }: { clear?: boolean; children: React.ReactNode; wide?: boolean }) {
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-dvh bg-surface-page-alt text-white">
+      <div className={cn("min-h-dvh text-white", !clear && "bg-surface-page-alt")}>
         <div className={cn("mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pb-6 pt-4", wide ? "lg:max-w-5xl lg:px-8" : "lg:max-w-3xl")}>{children}</div>
       </div>
     </MotionConfig>
@@ -69,7 +74,7 @@ export function RosterStrip({ seats, mySeat, copy, gained }: { seats: RoomSeatVi
               me ? "border-brand-green bg-brand-green/15" : "border-white/10 bg-white/[0.05]", out && "opacity-45 grayscale", s.status === "away" && "opacity-70")}>
             {/* Avatar and total on top, the name below at the box's full width, so it never needs cutting. */}
             <span className={cn("flex items-center", duel ? "gap-2.5" : "flex-col gap-1")}>
-              <span className="relative shrink-0"><DuelAvatar size={duel ? "sm" : "xs"} customization={s.avatar} /><SeatBadge s={s} revealed={gained !== undefined} /></span>
+              <span className="relative shrink-0"><DuelAvatar size={duel ? "sm" : "xs"} flair={s.flair} customization={s.avatar} /><SeatBadge s={s} revealed={gained !== undefined} /></span>
               {duel && <span className="text-3xl font-black tabular-nums leading-none" style={poppins}>{s.score}</span>}
             </span>
             <span className={cn("block w-full font-black uppercase text-white/80 break-words [overflow-wrap:anywhere] leading-tight", duel ? "text-[11px] tracking-wide" : "text-[10px]")} style={poppins}>{me ? copy.you : s.name}</span>
@@ -128,7 +133,7 @@ export function GuessInput({ question, copy, locale, busy, onSubmit, autoFocus =
       </label>
       <div className="flex flex-col gap-2 min-[400px]:flex-row">
         <div className={cn("flex h-16 min-w-0 flex-1 items-center rounded-2xl border-[3px] bg-brand-blue transition-colors", invalid ? "border-brand-red-soft" : "border-brand-blue focus-within:border-white/60")}>
-          <input id="aproximado-guess" ref={ref} value={retry !== null ? formatValue(retry, "", question.precision, locale).trim() : text} onChange={(e) => { setText(e.target.value); setInvalid(false); }} inputMode="decimal" enterKeyHint="go"
+          <input id="aproximado-guess" ref={ref} value={retry !== null ? formatValue(retry, "", question.precision, locale, question.unit !== "").trim() : text} onChange={(e) => { setText(e.target.value); setInvalid(false); }} inputMode="decimal" enterKeyHint="go"
             autoComplete="off" placeholder="?" disabled={busy} readOnly={retry !== null} aria-invalid={invalid} aria-describedby="aproximado-question aproximado-unit aproximado-hint"
             className="h-full w-full bg-transparent px-4 text-center text-3xl font-black tabular-nums text-white placeholder:text-white/35 focus:outline-none disabled:opacity-60" style={poppins} />
         </div>
@@ -195,7 +200,7 @@ export function Chalkboard({ result, question, seats, mySeat, copy, locale }: {
           {result.winners.length === 0 ? copy.nobody : result.winners.length > 1 ? copy.roundTie : result.winners[0] === mySeat ? copy.youWonRound : copy.roundWinner(winnerNames[0])}
         </p>
       </div>
-      <NumberLine result={result} seats={seats} mySeat={mySeat} />
+      <OffSet><NumberLine result={result} seats={seats} mySeat={mySeat} /></OffSet>
       {/* 4–6 players on desktop: two columns (1 2 / 3 4 / 5 6) so the whole board fits a laptop screen. */}
       <ol className={cn("mt-2 grid gap-1.5", rows.length > 3 && "lg:grid-cols-2")}>
         {rows.map((e) => {
@@ -204,7 +209,7 @@ export function Chalkboard({ result, question, seats, mySeat, copy, locale }: {
           return (
             <li key={e.seat} className={cn("flex items-center gap-2 rounded-xl px-2 py-1.5", me ? "bg-brand-green/25" : "bg-black/15")}>
               <span className="w-5 text-center text-sm font-black text-white/60" style={poppins}>{e.rank ?? "–"}</span>
-              <DuelAvatar size="xs" customization={seat.avatar} />
+              <DuelAvatar size="xs" flair={seat.flair} customization={seat.avatar} />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-black break-words [overflow-wrap:anywhere] leading-tight" style={poppins}>{me ? copy.you : seat.name}</span>
                 <span className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-[11px] text-white/60">
@@ -240,8 +245,8 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
   view: AproximadoRoomView; locale: string; secondsLeft: number | null; busy: boolean; onGuess: (value: number) => void;
   /** This round's guess that was sent but never answered: offered again as-is (see GuessInput). */
   retry?: number | null;
-  /** "party": the Party Quiz page (standings sidebar on desktop, standings bar on phones). "classic": the seat strip. */
-  layout?: "party" | "classic";
+  /** "stage": two players on the show set, which keeps the score. "party": the Party Quiz page (standings sidebar on desktop, standings bar on phones). "classic": the seat strip. */
+  layout?: "party" | "classic" | "stage";
   /** This screen's own connection (false = the offline banner; the box waits until it is back). */
   connected?: boolean;
   /** A refused command's code (not_open, already_answered, withdrawn, invalid). */
@@ -261,11 +266,12 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
   const pending = view.seats.filter((s) => s.status === "in" && !s.answered && !s.idle).length;
   const active = view.seats.filter((s) => s.status !== "withdrawn");
   const gained = view.phase !== "guess" && view.reveal ? new Map(view.reveal.entries.map((e) => [e.seat, e.points])) : undefined;
+  const onSet = useStageSet() !== null;
   const party = layout === "party";
   const { flights, holding } = useRoomScoreFlights(view, party);
   const standings = party ? toPartyStandings(view, holding, copy) : [];
   const board = (
-    <div className={cn("flex flex-1 flex-col gap-3", party && "pb-24 lg:pb-0")}>
+    <div data-closest-guess={view.phase === "guess" ? "" : undefined} className={cn("flex flex-1 flex-col gap-3", party && "pb-[calc(var(--party-dock-height,6.5rem)+env(safe-area-inset-bottom,0px))] lg:pb-0")}>
       <header className="flex items-center gap-2">
         {onLeave && (
           <button ref={leaveButton} type="button" onClick={() => setConfirmLeave(true)} aria-label={copy.leave} aria-haspopup="dialog" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"><X className="size-4" /></button>
@@ -282,11 +288,14 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
       <p className="sr-only" aria-live="assertive">{view.phase === "guess" && secondsLeft !== null && secondsLeft <= 5 && secondsLeft > 0 ? copy.hurry : ""}</p>
       {view.phase === "guess" && <p className="sr-only" aria-live="polite">{copy.answeredOf(active.filter((s) => s.answered).length, active.length)}</p>}
       {!connected && <p role="status" className="rounded-xl bg-brand-orange/15 px-3 py-2 text-center text-xs font-semibold text-brand-orange-light">{copy.offline}</p>}
-      {!party && <RosterStrip seats={view.seats} mySeat={view.mySeat} copy={copy} gained={gained} />}
+      {layout === "classic" && <RosterStrip seats={view.seats} mySeat={view.mySeat} copy={copy} gained={gained} />}
+      {/* The set keeps the score on its own plates; a device without it reads it here. */}
+      {layout === "stage" && <OffSet><RosterStrip seats={view.seats} mySeat={view.mySeat} copy={copy} gained={gained} /></OffSet>}
       <QuestionCard question={view.question} copy={copy} />
       <RoundDots view={view} />
       {/* Phones keep the guess box near the thumb; reveals and desktop follow the question (no gap, nothing pushed off-screen). */}
-      <div className={view.phase === "guess" ? "mt-auto lg:mt-1" : "mt-1"}>
+      <div className={cn(view.phase === "guess" ? "mt-auto lg:mt-1" : "mt-1",
+        view.phase === "guess" && me && !me.answered && me.status !== "withdrawn" && cn("sticky z-20 bg-surface-page-alt lg:relative lg:bg-transparent", party ? "bottom-[calc(var(--party-dock-height,6.5rem)+env(safe-area-inset-bottom,0px))] lg:bottom-0" : "bottom-[env(safe-area-inset-bottom,0px)] lg:bottom-0"))}>
         {view.phase === "guess" && me && !me.answered && me.status !== "withdrawn" ? (
           <GuessInput key={view.round} question={view.question} copy={copy} locale={locale} busy={busy || !connected} autoFocus={!confirmLeave} onSubmit={onGuess} retry={retry} />
         ) : view.phase === "guess" ? (
@@ -323,11 +332,11 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
   );
   if (!party) return board;
   return (
-    <div className="grid flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div className={cn("grid min-w-0 flex-1 gap-4", !onSet && "lg:grid-cols-[minmax(0,1fr)_320px]")}>
       {board}
       <PartyStandingsSidebar standings={standings} roundResolved={view.phase === "reveal"} showOptions={view.phase === "guess"} />
       <PartyStandingsPill standings={standings} flyingTo={flights.map((f) => f.userId)} />
-      <PartyScoreFlights scoreFlights={flights} />
+      {typeof document !== "undefined" && createPortal(<PartyScoreFlights scoreFlights={flights} />, document.body)}
     </div>
   );
 }
@@ -345,7 +354,7 @@ export function AproximadoIntro({ seats, mySeat, scoring, locale, secondsLeft }:
       <ul className={cn("mx-auto grid w-full max-w-sm gap-3", seats.length === 2 || seats.length === 4 ? "grid-cols-2" : "grid-cols-3")}>
         {seats.map((s, i) => (
           <motion.li key={s.seat} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.08 * i }} className="flex min-w-0 flex-col items-center gap-1.5">
-            <DuelAvatar size="md" customization={s.avatar} />
+            <DuelAvatar size="md" flair={s.flair} customization={s.avatar} />
             <span className={cn("w-full text-center text-xs font-black break-words [overflow-wrap:anywhere] leading-tight", s.seat === mySeat && "text-brand-green-light")} style={poppins}>{s.seat === mySeat ? copy.you : s.name}</span>
           </motion.li>
         ))}
@@ -361,7 +370,11 @@ export function AproximadoIntro({ seats, mySeat, scoring, locale, secondsLeft }:
 }
 
 /** The end: a podium for the top three (two in a 1v1), then everyone with points, round wins and average error. */
-export function AproximadoPodium({ view, locale, onRoom, onExit }: { view: AproximadoRoomView; locale: string; onRoom: () => void; onExit: () => void }) {
+export function AproximadoPodium({ view, locale, onRoom, onExit, extra = null, roomLabel }: {
+  view: AproximadoRoomView; locale: string; onRoom: () => void; onExit: () => void;
+  /** Shown above the buttons (a ranked table's rank panel); the main button's label when it is not "back to the room". */
+  extra?: React.ReactNode; roomLabel?: string;
+}) {
   const copy = aproximadoCopy(locale);
   const table: Standing[] = view.standings ?? [];
   const seatOf = (n: number) => view.seats.find((s) => s.seat === n)!;
@@ -380,29 +393,37 @@ export function AproximadoPodium({ view, locale, onRoom, onExit }: { view: Aprox
   const rounds = Math.max(1, view.results.length);
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <div className="text-center">
-        <p className="text-xs font-black uppercase tracking-[0.25em] text-white/60" style={poppins}>{copy.finalTitle}</p>
-        <p className="mt-1 text-3xl font-black text-brand-yellow" style={poppins}>{headline}</p>
-      </div>
-      <div className="flex items-end justify-center gap-3">
-        {order.map((g, i) => (
-          <motion.div key={g.place} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 * i }} className="flex min-w-0 max-w-[8rem] flex-1 flex-col items-center gap-1.5">
-            <span className="flex -space-x-3">
-              {g.seats.slice(0, 3).map((s) => <DuelAvatar key={s.seat} size={g.step === 0 ? "md" : "sm"} customization={seatOf(s.seat).avatar} />)}
-              {g.seats.length > 3 && <span className="ml-1 self-center text-xs font-black text-white/80">+{g.seats.length - 3}</span>}
-            </span>
-            <span className="w-full text-center text-xs font-black break-words [overflow-wrap:anywhere] leading-tight" style={poppins}>
-              {g.seats.map((s, k) => (
-                <span key={s.seat} className={cn(s.seat === view.mySeat && "text-brand-green-light")}>{k > 0 && " · "}{s.seat === view.mySeat ? copy.you : seatOf(s.seat).name}</span>
-              ))}
-            </span>
-            <div className={cn("flex w-full flex-col items-center justify-start rounded-t-2xl pt-2", height[g.step], tone[g.step])}>
-              <span className="text-2xl font-black leading-none" style={poppins}>{g.place}</span>
-              <span className="text-[11px] font-black tabular-nums">{g.seats[0].points} {copy.colPoints}</span>
-            </div>
-          </motion.div>
-        ))}
-      </div>
+      {view.seats.length === 2 ? (
+        <ResultSeats seats={[seatOf(0), seatOf(1)]} me={view.mySeat} rival={1 - view.mySeat} youLabel={copy.you}
+          heading={headline} outcome={firsts.length > 1 ? "draw" : mine?.place === 1 ? "win" : "loss"}
+          scores={[mine?.points, table.find((row) => row.seat !== view.mySeat)?.points]} />
+      ) : (
+        <>
+          <div className="text-center">
+            <p className="text-xs font-black uppercase tracking-[0.25em] text-white/60" style={poppins}>{copy.finalTitle}</p>
+            <p className="mt-1 text-3xl font-black text-brand-yellow" style={poppins}>{headline}</p>
+          </div>
+          <div className="flex items-end justify-center gap-3">
+            {order.map((g, i) => (
+              <motion.div key={g.place} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 * i }} className="flex min-w-0 max-w-[8rem] flex-1 flex-col items-center gap-1.5">
+                <span className="flex -space-x-3">
+                  {g.seats.slice(0, 3).map((s) => <DuelAvatar key={s.seat} size={g.step === 0 ? "md" : "sm"} flair={seatOf(s.seat).flair} customization={seatOf(s.seat).avatar} />)}
+                  {g.seats.length > 3 && <span className="ml-1 self-center text-xs font-black text-white/80">+{g.seats.length - 3}</span>}
+                </span>
+                <span className="w-full text-center text-xs font-black break-words [overflow-wrap:anywhere] leading-tight" style={poppins}>
+                  {g.seats.map((s, k) => (
+                    <span key={s.seat} className={cn(s.seat === view.mySeat && "text-brand-green-light")}>{k > 0 && " · "}{s.seat === view.mySeat ? copy.you : seatOf(s.seat).name}</span>
+                  ))}
+                </span>
+                <div className={cn("flex w-full flex-col items-center justify-start rounded-t-2xl pt-2", height[g.step], tone[g.step])}>
+                  <span className="text-2xl font-black leading-none" style={poppins}>{g.place}</span>
+                  <span className="text-[11px] font-black tabular-nums">{g.seats[0].points} {copy.colPoints}</span>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </>
+      )}
       <table className="w-full text-sm">
         <thead><tr className="text-[10px] uppercase tracking-wide text-white/50"><th className="w-7 py-1 text-left">#</th><th className="text-left"><span className="sr-only">{copy.colPlayer}</span></th><th className="w-12 pl-2 text-right">{copy.colPoints}</th><th className="w-16 pl-2 text-right leading-tight">{copy.colWins}</th><th className="w-16 pl-2 text-right leading-tight">{copy.colError}</th></tr></thead>
         <tbody>
@@ -411,17 +432,19 @@ export function AproximadoPodium({ view, locale, onRoom, onExit }: { view: Aprox
             return (
               <tr key={s.seat} className={cn("border-t border-white/10", s.seat === view.mySeat && "bg-brand-green/15", seat.status === "withdrawn" && "opacity-50")}>
                 <td className="py-2 font-black" style={poppins}>{s.place}</td>
-                <td className="py-2"><span className="flex items-center gap-2"><DuelAvatar size="xs" customization={seat.avatar} /><span className="min-w-0 font-bold break-words [overflow-wrap:anywhere] leading-tight">{s.seat === view.mySeat ? copy.you : seat.name}</span>{seat.status === "withdrawn" && <span className="text-[10px] uppercase text-white/50">{copy.withdrawn}</span>}</span></td>
+                <td className="py-2"><span className="flex items-center gap-2"><DuelAvatar size="xs" flair={seat.flair} customization={seat.avatar} /><span className="min-w-0 font-bold break-words [overflow-wrap:anywhere] leading-tight">{s.seat === view.mySeat ? copy.you : seat.name}</span>{seat.status === "withdrawn" && <span className="text-[10px] uppercase text-white/50">{copy.withdrawn}</span>}</span></td>
                 <td className="py-2 text-right font-black tabular-nums" style={poppins}>{s.points}</td>
-                <td className="py-2 text-right tabular-nums">{s.roundWins}</td>
+                <td className="py-2 text-right tabular-nums">{s.roundWins}{sharedWins(view.results, s.seat) > 0 && <span className="block text-[10px] font-semibold leading-tight text-white/55">{copy.winsShared(sharedWins(view.results, s.seat))}</span>}</td>
                 <td className="py-2 text-right tabular-nums text-white/70">{Math.round((s.totalError / rounds) * 100)}%</td>
               </tr>
             );
           })}
         </tbody>
       </table>
+      {view.results.some((r) => r.winners.length > 1) && <p className="-mt-3 text-xs text-white/60">{copy.winsSharedNote}</p>}
+      {extra}
       <div className="mt-auto flex flex-col gap-2">
-        <button type="button" onClick={onRoom} className="h-12 rounded-full bg-brand-green text-sm font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>{copy.backToRoom}</button>
+        <button type="button" onClick={onRoom} className="h-12 rounded-full bg-brand-green text-sm font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>{roomLabel ?? copy.backToRoom}</button>
         <button type="button" onClick={onExit} className="h-11 rounded-full bg-white/10 text-sm font-bold uppercase tracking-wide text-white/85 hover:bg-white/15" style={poppins}>{copy.exit}</button>
       </div>
     </div>
@@ -429,8 +452,11 @@ export function AproximadoPodium({ view, locale, onRoom, onExit }: { view: Aprox
 }
 
 /** A full-screen notice: the match was cancelled, you left it, or it started without you. */
-/** `message`: a game's own title and text for this notice (why its match was cancelled), instead of the generic one. */
-export function AproximadoNotice({ kind, locale, onRoom, message }: { kind: "cancelled" | "left" | "excluded" | "finished"; locale: string; onRoom: () => void; message?: readonly [string, string] | null }) {
+/**
+ * `message`: a game's own title and text for this notice (why its match was cancelled), instead of the generic one.
+ * `roomLabel`: what the button says when there is no room to go back to (an online match searches again).
+ */
+export function AproximadoNotice({ kind, locale, onRoom, message, roomLabel }: { kind: "cancelled" | "left" | "excluded" | "finished"; locale: string; onRoom: () => void; message?: readonly [string, string] | null; roomLabel?: string }) {
   const copy = aproximadoCopy(locale);
   const [title, text] = message ?? (kind === "cancelled" ? [copy.cancelledTitle, copy.cancelledText] : kind === "left" ? [copy.youLeftTitle, copy.youLeftText]
     : kind === "finished" ? [copy.finishedTitle, copy.finishedText] : [copy.excludedTitle, copy.excludedText]);
@@ -438,7 +464,7 @@ export function AproximadoNotice({ kind, locale, onRoom, message }: { kind: "can
     <div role="status" className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
       <p className="text-2xl font-black" style={poppins}>{title}</p>
       <p className="max-w-xs text-sm text-white/70">{text}</p>
-      <button type="button" onClick={onRoom} className="mt-4 h-12 w-full max-w-xs rounded-full bg-brand-green text-sm font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>{copy.backToRoom}</button>
+      <button type="button" onClick={onRoom} className="mt-4 h-12 w-full max-w-xs rounded-full bg-brand-green text-sm font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>{roomLabel ?? copy.backToRoom}</button>
     </div>
   );
 }

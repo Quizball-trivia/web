@@ -182,7 +182,7 @@ describe('registerSocketHandlers', () => {
 
     const state = useRealtimeMatchStore.getState();
     expect(state.match).toBeNull();
-    expect(state.cancelledMatch).toEqual({ matchId: 'match-abandoned' });
+    expect(state.cancelledMatch).toEqual({ matchId: 'match-abandoned', mode: 'ranked' });
     expect(state.error).toBeNull();
     expect(queryClient.invalidateQueries).toHaveBeenCalledWith({
       queryKey: queryKeys.store.wallet(),
@@ -190,6 +190,19 @@ describe('registerSocketHandlers', () => {
     expect(queryClient.invalidateQueries).toHaveBeenCalledWith({
       queryKey: queryKeys.ranked.profile(),
     });
+  });
+
+  it('keeps the ranked mode of a reloaded match that is cancelled before it is loaded again', () => {
+    registerSocketHandlers();
+    useRealtimeMatchStore.setState({
+      match: null,
+      rejoinMatch: { matchId: 'match-reloaded', mode: 'ranked' } as never,
+      sessionState: { state: 'IN_MATCH', activeMatchId: 'match-reloaded' } as never,
+    });
+
+    mockSocket.fire('error', { code: 'MATCH_ABANDONED', message: 'Match abandoned' });
+
+    expect(useRealtimeMatchStore.getState().cancelledMatch).toEqual({ matchId: 'match-reloaded', mode: 'ranked' });
   });
 
   it('cancels the rehydrated active match when no live match is loaded', () => {

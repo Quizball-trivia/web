@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FootballGridState } from '@/lib/realtime/socket.types';
 import { useFootballGridStore } from '@/stores/footballGrid.store';
@@ -71,6 +72,103 @@ describe('useRealtimeFootballGrid', () => {
     act(() => connectHandler?.());
     expect(socket.emit).toHaveBeenCalledWith('grid:practice_bot_start', { locale: 'en', theme: 'european' });
     expect(socket.emit).not.toHaveBeenCalledWith('grid:search_start', expect.anything());
+    unmount();
+  });
+
+  it('starts a fresh search when a matched search is left over from a finished match', async () => {
+    useFootballGridStore.setState({ search: { state: 'matched', searchId: null }, state: null });
+    const { unmount } = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+    await waitFor(() => expect(socket.emit).toHaveBeenCalledWith('grid:search_start', { locale: 'en', theme: 'european' }));
+    unmount();
+  });
+
+  it('keeps the delayed start when a result is redelivered during the stale-result window', () => {
+    vi.useFakeTimers();
+    const terminal = state({ phase: 'terminal', status: 'completed' as never, stateVersion: 5 });
+    useFootballGridStore.setState({ state: terminal, completed: { matchId: 'match-1', state: terminal } as never });
+    const { unmount } = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+    act(() => { vi.advanceTimersByTime(100); });
+    act(() => useFootballGridStore.setState({ completed: { matchId: 'match-1', state: { ...terminal, stateVersion: 6 } } as never }));
+    act(() => { vi.advanceTimersByTime(300); });
+    expect(socket.emit).toHaveBeenCalledWith('grid:search_start', { locale: 'en', theme: 'european' });
+    unmount();
+  });
+
+  const searchStarts = () => socket.emit.mock.calls.filter(([event]) => event === 'grid:search_start').length;
+
+  it('does not queue a new match by itself when a resumed match ends', () => {
+    vi.useFakeTimers();
+    useFootballGridStore.setState({ search: { state: 'matched', searchId: null }, state: state({ phase: 'turn' as never, status: 'active' as never }) });
+    const { unmount } = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+    const terminal = state({ phase: 'terminal', status: 'completed' as never, stateVersion: 9 });
+    act(() => useFootballGridStore.setState({ state: terminal, completed: { matchId: 'match-1', state: terminal } as never }));
+    act(() => { vi.advanceTimersByTime(1_000); });
+    expect(searchStarts()).toBe(0);
+    unmount();
+  });
+
+  it('does not start another search when a running search moves to pairing', () => {
+    useFootballGridStore.setState({ search: { state: 'searching', searchId: 's-1' } });
+    const { unmount } = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+    act(() => useFootballGridStore.setState({ search: { state: 'pairing', searchId: 's-1' } }));
+    expect(searchStarts()).toBe(0);
+    unmount();
+  });
+
+  it('keeps a match found during the stale-result window', () => {
+    vi.useFakeTimers();
+    const terminal = state({ phase: 'terminal', status: 'completed' as never, stateVersion: 5 });
+    useFootballGridStore.setState({ state: terminal, completed: { matchId: 'match-1', state: terminal } as never });
+    const { unmount } = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+    const handoff = state({ matchId: 'match-2' });
+    act(() => useFootballGridStore.setState({ state: handoff, completed: null, search: { state: 'matched', searchId: null } }));
+    act(() => { vi.advanceTimersByTime(300); });
+    expect(useFootballGridStore.getState().state?.matchId).toBe('match-2');
+    expect(searchStarts()).toBe(0);
+    unmount();
+  });
+
+  it('sends one search when the player presses Play again during the stale-result window', () => {
+    vi.useFakeTimers();
+    const terminal = state({ phase: 'terminal', status: 'completed' as never, stateVersion: 5 });
+    useFootballGridStore.setState({ state: terminal, completed: { matchId: 'match-1', state: terminal } as never });
+    const { result, unmount } = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+    act(() => result.current.actions.startSearch());
+    act(() => { vi.advanceTimersByTime(300); });
+    expect(searchStarts()).toBe(1);
+    unmount();
+  });
+
+  it('does not search after the player cancels during the stale-result window', () => {
+    vi.useFakeTimers();
+    const terminal = state({ phase: 'terminal', status: 'completed' as never, stateVersion: 5 });
+    useFootballGridStore.setState({ state: terminal, completed: { matchId: 'match-1', state: terminal } as never });
+    const { result, unmount } = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+    act(() => result.current.actions.cancelSearch());
+    act(() => { vi.advanceTimersByTime(300); });
+    expect(searchStarts()).toBe(0);
+    unmount();
+  });
+
+  it('still starts when disabled and enabled again during the stale-result window', () => {
+    vi.useFakeTimers();
+    const terminal = state({ phase: 'terminal', status: 'completed' as never, stateVersion: 5 });
+    useFootballGridStore.setState({ state: terminal, completed: { matchId: 'match-1', state: terminal } as never });
+    const hook = renderHook(({ on }: { on: boolean }) => useRealtimeFootballGrid({ enabled: on, selfUserId: 'self', locale: 'en' }), { initialProps: { on: true } });
+    hook.rerender({ on: false });
+    hook.rerender({ on: true });
+    act(() => { vi.advanceTimersByTime(300); });
+    expect(searchStarts()).toBe(1);
+    hook.unmount();
+  });
+
+  it('starts after a stale result under React Strict Mode', () => {
+    vi.useFakeTimers();
+    const terminal = state({ phase: 'terminal', status: 'completed' as never, stateVersion: 5 });
+    useFootballGridStore.setState({ state: terminal, completed: { matchId: 'match-1', state: terminal } as never });
+    const { unmount } = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }), { wrapper: StrictMode });
+    act(() => { vi.advanceTimersByTime(300); });
+    expect(searchStarts()).toBe(1);
     unmount();
   });
 

@@ -1,7 +1,9 @@
 import type { WordDailyCalendar } from "@/features/wordgames/daily/wordDaily.logic";
+import type { Locale } from "@/lib/i18n/locale-config";
+import { formatUnit } from "@/lib/i18n/units";
 
 /** Same calendar as the backend (sky-shot.days.ts). */
-export const SKY_SHOT_CALENDAR: WordDailyCalendar = { contentStart: "2026-12-13", rankedStart: "2026-12-20", publishedDays: "open" };
+export const SKY_SHOT_CALENDAR: WordDailyCalendar = { contentStart: "2026-12-13", rankedStart: "2026-12-21", publishedDays: "open" };
 
 /** One mark per rarity tier, most obvious first: the pips, the summary and the share row. */
 export const TIER_EMOJI = ["🥅", "🏟️", "☁️", "🎈", "🚀"] as const;
@@ -37,7 +39,8 @@ export const heightOfScore = (score: number): number => (Math.max(0, Math.min(MA
 /**
  * What the avatar picks up on the way, one step at every mark: a pilot's goggles and scarf, a hot-air balloon overhead,
  * wings in its place, a space helmet (the air is gone: goggles and scarf come off), a flying saucer to stand on, rocket
- * boosters under the saucer, a rocket to ride in its place, and at the very top, by the Moon, a spaceship of its own. The
+ * boosters under the saucer, a rocket to ride in its place, and at the very top a landing on the Moon in a space suit, the
+ * country's flag planted beside you. The
  * jetpack itself comes with leaving the grass.
  */
 export const GEAR_LEVELS = [
@@ -48,7 +51,7 @@ export const GEAR_LEVELS = [
   { id: "saucer", score: 400 },
   { id: "boosters", score: 500 },
   { id: "rocket", score: 600 },
-  { id: "ship", score: MAX_SCORE },
+  { id: "moon", score: MAX_SCORE },
 ] as const;
 export type GearId = (typeof GEAR_LEVELS)[number]["id"];
 /** How many of the gear levels a player at scene height `y` has reached: 0 on the way to the first, 8 at the very top. */
@@ -67,8 +70,13 @@ export function metresAt(y: number): number {
   return ALTITUDE_MARKS[ALTITUDE_MARKS.length - 1].metres;
 }
 
-/** "9 m", "850 m", "3.2 km", "400 km", "36,000 km". */
-export function formatAltitude(metres: number): string {
+/** "9 m", "850 m", "3.2 km", "400 km", "36,000 km"; with a locale, its own units and separators. */
+export function formatAltitude(metres: number, locale?: Locale): string {
+  if (locale && locale !== "en") {
+    if (metres < 1_000) return formatUnit(Math.round(metres), "meter", locale);
+    const km = metres / 1_000;
+    return formatUnit(km < 10 ? Math.round(km * 10) / 10 : Math.round(km), "kilometer", locale, 1);
+  }
   if (metres < 1_000) return `${Math.round(metres)} m`;
   const km = metres / 1_000;
   return `${km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString("en-US")} km`;
@@ -87,20 +95,3 @@ export function betterThan(rank: number | undefined, players: number): number | 
 /** The verdict band of a final score: 0 (grounded) to 4 (out of this world). */
 export const verdictOf = (score: number): number => (score >= 500 ? 4 : score >= 400 ? 3 : score >= 200 ? 2 : score >= 100 ? 1 : 0);
 
-/** Balls earned by keeping a streak alive (the current streak decides: miss a day and it is back to the match ball). */
-export const BALL_SKINS = [
-  { id: "match", streak: 0, tint: "#ffffff", glow: "#ffffff" },
-  { id: "flame", streak: 3, tint: "#ffb36b", glow: "#ff6a1a" },
-  { id: "gold", streak: 7, tint: "#ffd95a", glow: "#ffc400" },
-  { id: "ice", streak: 14, tint: "#a8e6ff", glow: "#4fc3ff" },
-  { id: "galaxy", streak: 30, tint: "#c9a6ff", glow: "#8a4dff" },
-] as const;
-export type BallSkin = (typeof BALL_SKINS)[number];
-export type BallSkinId = BallSkin["id"];
-
-export const ballSkinFor = (streak: number): BallSkin => [...BALL_SKINS].reverse().find((skin) => streak >= skin.streak) ?? BALL_SKINS[0];
-/** The next ball to earn and the days still to go; null once every ball is earned. */
-export function nextBallSkin(streak: number): { skin: BallSkin; days: number } | null {
-  const next = BALL_SKINS.find((skin) => skin.streak > streak);
-  return next ? { skin: next, days: next.streak - streak } : null;
-}

@@ -1,6 +1,8 @@
 import type { AvatarCustomization } from "@/types/game";
 
 export interface LeaderboardEntry {
+  /** Season 3: frame + stamp, earned title, pin 1 (absent: switched off or an older backend). */
+  flair?: import("@/features/flair/api").Flair | null;
   id: string;
   rank: number;
   username: string;

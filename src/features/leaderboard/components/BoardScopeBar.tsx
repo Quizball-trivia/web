@@ -20,6 +20,8 @@ interface BoardScopeBarProps {
   accentHex?: string;
   /** Rendered at the end of the view row (the season select). */
   trailing?: React.ReactNode;
+  /** A game without a table has no Players/Standings choice. */
+  hideViewToggle?: boolean;
   onSelectKind: (kind: BoardKind) => void;
   onOpenPicker: (kind: "country" | "club") => void;
   onViewChange: (view: BoardView) => void;
@@ -34,6 +36,7 @@ export function BoardScopeBar({
   pointsUnit,
   accentHex,
   trailing,
+  hideViewToggle = false,
   onSelectKind,
   onOpenPicker,
   onViewChange,
@@ -58,6 +61,7 @@ export function BoardScopeBar({
     },
   ];
 
+  const besideCard = !!(groupKind && groupValue);
   return (
     <div className="space-y-3">
       <div
@@ -79,50 +83,54 @@ export function BoardScopeBar({
                 else onOpenPicker(tab.kind as "country" | "club");
               }}
               className={cn(
-                "flex h-10 items-center justify-center gap-2 rounded-lg text-[11px] font-black uppercase tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+                "flex min-h-10 min-w-0 items-center justify-center gap-1 px-1 py-1 max-sm:text-[10px] max-sm:tracking-normal sm:gap-2 rounded-lg text-[11px] font-black uppercase tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
                 active ? "text-black" : "text-white/55 hover:text-white",
               )}
               style={active ? { backgroundColor: accent } : undefined}
             >
               {tab.icon}
-              <span className="truncate">{tab.label}</span>
+              <span className="min-w-0 leading-tight [overflow-wrap:anywhere]">{tab.label}</span>
             </button>
           );
         })}
       </div>
 
       {groupKind && groupValue && (
+        <div className={cn(trailing && "flex items-stretch gap-2")}>
         <button
           type="button"
           aria-haspopup="dialog"
           onClick={() => onOpenPicker(groupKind)}
-          className="flex w-full items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-left transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:px-4"
+          className="flex w-full min-w-0 flex-[3] items-center gap-2 rounded-xl border-2 px-2 sm:gap-3 py-2.5 text-left transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:px-4"
           style={{ borderColor: accent }}
         >
           <BoardBadge kind={groupKind} value={groupValue} className={groupKind === "club" ? "size-9" : "text-[28px]"} />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-base font-black uppercase tracking-wide text-white sm:text-lg">
+            <span className="block text-sm [overflow-wrap:anywhere] font-black uppercase tracking-wide text-white sm:text-lg">
               {boardName(groupKind, groupValue, locale)}
             </span>
             {/* The line keeps its place until the standings arrive, so the card does not grow. */}
-            <span className="block truncate text-[10px] font-bold uppercase tracking-[0.12em] text-white/50">
+            {!hideViewToggle && <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-white/50">
               {!group
                 ? "\u00a0"
                 : SHOW_PLAYER_COUNTS
                   ? t("leaderboard.selectorMeta", { rank: group.rank, players: group.players.toLocaleString(), score: group.score.toLocaleString(), unit: pointsUnit })
                   : t("leaderboard.selectorMetaShort", { rank: group.rank, score: group.score.toLocaleString(), unit: pointsUnit })}
-            </span>
+            </span>}
           </span>
           <span className="flex shrink-0 items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wide text-white">
-            {groupKind === "club" ? t("leaderboard.selectorChangeClub") : t("leaderboard.selectorChangeCountry")}
+            <span className={cn(trailing && "max-sm:sr-only")}>{groupKind === "club" ? t("leaderboard.selectorChangeClub") : t("leaderboard.selectorChangeCountry")}</span>
             <ChevronDown className="size-3.5" aria-hidden />
           </span>
         </button>
+        {trailing && <div className="flex min-w-[80px] flex-1">{trailing}</div>}
+        </div>
       )}
 
-      {(groupKind || trailing) && (
+      {/* The season sits beside the board card when there is one, else on this row. */}
+      {((groupKind && !hideViewToggle) || (trailing && !besideCard)) && (
         <div className="flex min-h-11 items-center justify-between gap-3">
-          {groupKind ? (
+          {groupKind && !hideViewToggle ? (
             <div role="tablist" aria-label={t("leaderboard.viewTablistAriaLabel")} className="inline-flex rounded-lg border border-white/10 bg-black/40 p-1">
               {(["players", "standings"] as const).map((value) => {
                 const active = view === value;
@@ -149,7 +157,7 @@ export function BoardScopeBar({
           ) : (
             <span />
           )}
-          {trailing}
+          {!besideCard && trailing}
         </div>
       )}
     </div>

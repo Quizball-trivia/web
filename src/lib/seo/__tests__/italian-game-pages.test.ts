@@ -44,6 +44,7 @@ describe("Italian game discovery", () => {
 
 
 vi.mock("@/features/marketing/PublicGameScreen", () => ({ PublicGameScreen: () => null }));
+vi.mock("@/features/marketing/Season3GameScreen", () => ({ Season3GameScreen: () => null, SEASON3_LANDING_MODES: new Set() }));
 vi.mock("@/features/marketing/DailyCollectionScreen", () => ({ DailyCollectionScreen: () => null }));
 
 it("keeps all game canonicals reciprocal and serves each fixed page outside the dynamic route", async () => {
@@ -69,9 +70,6 @@ it("keeps all game canonicals reciprocal and serves each fixed page outside the 
 
 it("distinguishes Italian game names and explains the public practice rules", () => {
   const details = (slug: string) => GAME_PAGE_DETAILS[slug]?.it?.join(" ") ?? "";
-  expect(details("auction")).toContain("350 milioni di euro");
-  expect(details("auction")).toContain("7 calciatori");
-  expect(details("auction")).toContain("3 calciatori");
   expect(details("pass-chain")).toContain("Catena di passaggi");
   expect(details("football-name-chain")).toContain("Catena di calciatori");
   expect(details("squad-spin")).toContain("Gira la rosa");

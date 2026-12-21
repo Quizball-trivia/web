@@ -3,7 +3,7 @@
 /**
  * Controller hook for the AppShell split. Owns every store/router/
  * query read the layout needs, the four effects that keep the shell
- * in sync (nowTick, lobby-banner-clear-in-room, socket connect/
+ * in sync (lobby banner suppression, socket connect/
  * disconnect, ranked-geo-hint storage sync), every derived flag for
  * banner visibility, and the eight UI callbacks the shell wires to
  * its buttons.
@@ -15,6 +15,7 @@
 import { useImmersiveStore } from '@/stores/immersive.store';
 import { useRealtimePrincipal } from '@/lib/realtime/realtime-principal';
 import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { useShallow } from 'zustand/shallow';
 import { usePathname, useRouter } from 'next/navigation';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -24,20 +25,25 @@ import { useRealtimeMatchStore } from '@/stores/realtimeMatch.store';
 import { useRankedMatchmakingStore } from '@/stores/rankedMatchmaking.store';
 import { useAuctionActiveMatchStore } from '@/stores/auctionActiveMatch.store';
 import { useGameSessionStore } from '@/stores/gameSession.store';
+import { useRewardsState } from '@/features/rewards/useRewards';
+import { isStreakState } from '@/features/rewards/rewards.api';
 import { useStoreWallet } from '@/lib/queries/store.queries';
 import { useIncomingFriendRequestCount } from '@/lib/queries/social.queries';
 import { useUnreadNotificationCount } from '@/lib/queries/notifications.queries';
 import { getSocket } from '@/lib/realtime/socket-client';
+import { useUnreadFriendMessages } from '@/features/social/useLiveFriends';
 import { logger } from '@/utils/logger';
 import { useLobbyCommandMachine } from '@/features/friend/hooks/useLobbyCommandMachine';
 
 import { readCachedRankedGeoHint, type RankedGeoHint } from '@/lib/match/rankedGeoHint';
 import {
   HIDE_NAV_PATHS,
+  showsFriendsLauncher,
   isPathActive as isPathActiveHelper,
   navPathOf,
   showsHeader,
 } from './appShell.helpers';
+import { useLogOut } from '@/lib/auth/useLogOut';
 
 export function useAppShellViewModel() {
   const pathname = usePathname();
@@ -45,11 +51,12 @@ export function useAppShellViewModel() {
   const { t, locale } = useLocale();
   const { player: playerStats } = usePlayer();
   const { data: storeWallet } = useStoreWallet();
+  const streak = useRewardsState()?.streak;
   const { data: incomingFriendRequestCount = 0 } = useIncomingFriendRequestCount();
   const unreadNotificationCount = useUnreadNotificationCount();
   const authUser = useAuthStore((state) => state.user);
   const authStatus = useAuthStore((state) => state.status);
-  const logout = useAuthStore((state) => state.logout);
+  const handleLogout = useLogOut();
   const lobby = useRealtimeMatchStore((state) => state.lobby);
   const draft = useRealtimeMatchStore((state) => state.draft);
   const matchBanner = useRealtimeMatchStore(useShallow((s) => ({
@@ -80,18 +87,11 @@ export function useAppShellViewModel() {
   // Read after mount (see the sync effect): the cached hint lives in browser storage, which the server render cannot see.
   const [rankedGeoHintDebug, setRankedGeoHintDebug] = useState<RankedGeoHint | null>(null);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
-  const [nowTick, setNowTick] = useState(() => Date.now());
   const lobbyCommands = useLobbyCommandMachine();
   // One connection owner for members AND resolved guests (friend rooms).
   const principal = useRealtimePrincipal();
 
   const isAuthenticated = authStatus === 'authenticated';
-  useEffect(() => {
-    if (suppressLobbyBannerUntil === null) return;
-    const id = setInterval(() => setNowTick(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, [suppressLobbyBannerUntil]);
-
   const currentPath = pathname ?? '/';
   // A daily-challenge GAME (`/daily/challenges/<type>`) is an immersive fullscreen
   // experience like a ranked match — hide the app header AND bottom nav so they
@@ -103,9 +103,7 @@ export function useAppShellViewModel() {
   const navPath = navPathOf(currentPath);
   const showNav = !inDailyChallengeGame && !immersive && !HIDE_NAV_PATHS.some((path) => currentPath.startsWith(path));
   const inLobbyRoom = currentPath.startsWith('/friend/room');
-  const lobbyBannerSuppressed =
-    suppressLobbyBannerReason !== null ||
-    (suppressLobbyBannerUntil !== null && suppressLobbyBannerUntil > nowTick);
+  const lobbyBannerSuppressed = suppressLobbyBannerReason !== null || suppressLobbyBannerUntil !== null;
   const lobbyIncludesCurrentUser =
     !!principal.userId &&
     !!lobby &&
@@ -128,10 +126,16 @@ export function useAppShellViewModel() {
     !currentPath.startsWith('/game');
 
   useEffect(() => {
-    if (inLobbyRoom && suppressLobbyBannerReason !== null) {
+    if (!lobbyBannerSuppressed) return;
+    if (inLobbyRoom) {
       clearLobbyBannerSuppression();
+      return;
     }
-  }, [clearLobbyBannerSuppression, inLobbyRoom, suppressLobbyBannerReason]);
+    // Restore the return/leave controls even if a handoff never reaches the room.
+    if (suppressLobbyBannerUntil === null) return;
+    const timer = setTimeout(clearLobbyBannerSuppression, Math.max(0, suppressLobbyBannerUntil - Date.now()));
+    return () => clearTimeout(timer);
+  }, [clearLobbyBannerSuppression, inLobbyRoom, lobbyBannerSuppressed, suppressLobbyBannerUntil]);
 
   const draftOpponent = lobby?.members.find((member) => member.userId !== authUser?.id);
   const activeDraftBanner = lobby?.status === 'active' && draft
@@ -213,7 +217,14 @@ export function useAppShellViewModel() {
   // Two separate badges: the SOCIAL tab counts what that tab resolves (friend
   // requests + challenge invites); the BELL counts general notifications. The
   // old combined number double-badged every WL notification on both icons.
-  const socialBadgeCount = incomingFriendRequestCount + challengeInviteCount;
+  // Unread friend chat counts too, so a message is seen from any page. The native app has no friend chat; games
+  // pause it (no nav to badge) and it catches up when they end.
+  const unreadFriendMessages = useUnreadFriendMessages(
+    principal.kind === 'member' && process.env.NEXT_PUBLIC_NATIVE_APP !== '1' && !immersive && !inDailyChallengeGame
+      ? principal.userId
+      : null,
+  );
+  const socialBadgeCount = incomingFriendRequestCount + challengeInviteCount + unreadFriendMessages;
   const bellBadgeCount = unreadNotificationCount;
 
   // The socket manager and the debug poll exist for members only: a guest on
@@ -245,12 +256,6 @@ export function useAppShellViewModel() {
     };
   }, [isAuthenticated]);
 
-  const handleLogout = async () => {
-    await logout();
-    // Land on the guest Play page — the landing no longer exists.
-    router.replace('/play');
-  };
-
   const isPathActive = (path: string, exact?: boolean) => isPathActiveHelper(navPath, path, exact);
 
   const handleReturnToLobby = () => {
@@ -275,12 +280,17 @@ export function useAppShellViewModel() {
     if (lobbyCommands.isLeaving) return;
     void lobbyCommands.leaveLobby()
       .then((result) => {
-        if (!result?.ok) return;
+        if (!result) return;
+        if (!result.ok) {
+          toast.error(t('friend.toastLeaveFailed'));
+          return;
+        }
         resetRealtime();
         useRankedMatchmakingStore.getState().clearRankedMatchmaking();
       })
       .catch((error) => {
         logger.warn('Failed to leave lobby', { error });
+        toast.error(t('friend.toastLeaveFailed'));
       });
   };
 
@@ -417,6 +427,9 @@ export function useAppShellViewModel() {
     // Player / auth
     playerStats,
     authUser,
+    friendsViewer: principal.kind === 'member' && showsFriendsLauncher(currentPath, immersive, lobby?.status === 'waiting')
+      ? principal.userId : null,
+    incomingFriendRequestCount,
     // Route
     currentPath,
     navPath,
@@ -449,6 +462,8 @@ export function useAppShellViewModel() {
     showForfeitPendingBanner,
     showPartyDropoutBanner,
     // Currency + badges
+    navbarStreak: isStreakState(streak) ? streak : null,
+    streakCoins: storeWallet?.coins ?? null,
     navbarCoins,
     socialBadgeCount,
     bellBadgeCount,
@@ -469,6 +484,7 @@ export function useAppShellViewModel() {
     handleReturnToLobby,
     handleReturnToRankedLobby,
     handleLeaveLobby,
+    leavingLobby: lobbyCommands.isLeaving,
     handleRejoinMatch,
     handleRejoinAuction,
     handleReturnToDraft,

@@ -9,6 +9,9 @@ import { WordDailyLeaderboard, WordDailyScreen } from "@/features/wordgames/dail
 import type { WordBoardRow } from "@/features/wordgames/daily/wordDaily.api";
 import type { EngineEventDetail } from "@/lib/analytics/public-games.analytics";
 import { darts501DailyApi, type D501ServerRun } from "./d501.api";
+import { SoloStage } from "@/features/wordgames/SoloStage";
+import { d501Stage } from "./d501.cues";
+import { soloDartsView } from "./d501.solo";
 import { toSoloState } from "./d501.adapt";
 import { d501Copy } from "./d501.copy";
 import { D501_CALENDAR, d501DailyGame } from "./d501.game";
@@ -33,6 +36,7 @@ export function D501Daily({ locale, onExit, onEvent, initialDay, onDay }: {
   });
   const { state, day } = daily;
   const solo = useMemo(() => (state ? toSoloState(state) : null), [state]);
+  const onStage = useMemo(() => (solo ? soloDartsView(solo) : null), [solo]);
   // The end sheet stays on the play screen until the player asks for the result (the last dart's moment).
   const [resultFor, setResultFor] = useState<string | null>(null);
   // Compared with the current run's key: a result seen on another day or account does not carry over.
@@ -94,6 +98,7 @@ export function D501Daily({ locale, onExit, onEvent, initialDay, onDay }: {
     <WordDailyScreen game={game} locale={locale} daily={shown} status={status} archive={archive} banner={banner}
       onStart={() => { void daily.play().then((run) => { if (run) daily.setView(run.state.done && resultFor === runKey ? "end" : "play"); }); }}
       onExit={onExit}
+      stage={(screen) => (onStage ? <SoloStage spec={d501Stage} view={onStage} run={runKey} locale={locale}>{screen}</SoloStage> : screen)}
       play={play} end={daily.view === "end" ? end : null} />
   );
 }

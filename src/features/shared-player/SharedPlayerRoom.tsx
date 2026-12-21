@@ -1,5 +1,6 @@
 "use client";
 
+import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, X } from "lucide-react";
@@ -13,7 +14,14 @@ import { AnswerBox, Chips, Dots, Frame, GreenButton, QuietButton, RefusedReports
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
 import type { SharedPlayerCommand, SharedPlayerResult, SharedPlayerView } from "./sharedPlayer.view";
+import { KICK_LAND_MS } from "@/features/stage/stageTiming";
 import { labelColon } from "@/lib/i18n/typography";
+import { onlineCopy } from "@/features/online-kit/copy";
+import { onlineGameById } from "@/features/online-kit/onlineGames";
+import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPanel";
+import { useRankResult } from "@/features/online-kit/useRankResult";
+import { useStageSet } from "@/features/stage/set/stageSet";
+import { sharedPlayerStage } from "./sharedPlayer.cues";
 
 const RACE_MS = 10_000;
 
@@ -39,6 +47,8 @@ function Board({ view, snapshot, room, locale, error }: { view: SharedPlayerView
   const duel = view.format === "duel";
   const rival = duel ? (me === 0 ? 1 : 0) : -1;
   const racing = view.phase === "race" || view.phase === "settle";
+  // On the show set the crests and the scores are the scene.
+  const onSet = useStageSet() !== null;
   const msLeft = useMsLeft(view.deadline, room.nowMs);
   const lockLeft = useMsLeft(racing ? view.myLockedUntil : null, room.nowMs);
   const answered = view.myHit !== null;
@@ -107,7 +117,7 @@ function Board({ view, snapshot, room, locale, error }: { view: SharedPlayerView
         {error && <p role="alert" className="text-sm font-semibold text-brand-red-light">{roomCopy.errors[error] ?? roomCopy.errors.default}</p>}
       </div>
       <div className="flex-1" />
-      <AnswerBox placeholder={c.placeholder} say={c.say} disabled={note !== null} note={note}
+      <AnswerBox className={duel ? undefined : "bottom-[calc(var(--party-dock-height,6.5rem)+env(safe-area-inset-bottom,0px))] z-20 lg:bottom-0"} placeholder={c.placeholder} say={c.say} disabled={note !== null} note={note}
         onSubmit={(text) => room.send({ type: "answer", round: view.round, attempt: view.myAttempt, text })} />
     </>
   );
@@ -167,15 +177,16 @@ function Board({ view, snapshot, room, locale, error }: { view: SharedPlayerView
     <div className="flex flex-1 flex-col">
       <CrestPreload crests={view.crests} />
       {top}
-      <div className="mt-3 flex gap-2">
-        {mine && <SeatCard name={c.you} avatar={mine.avatar} tone="you" active={racing && !answered} score={mine.score} marks={<Dots filled={Math.min(view.pointsToWin, mine.score)} total={view.pointsToWin} tone="you" />} />}
-        {theirs && <SeatCard name={theirs.status === "away" ? `${theirs.name} · ${c.away}` : theirs.name} avatar={theirs.avatar} tone="rival" active={racing && !view.seats[rival].answered} score={theirs.score} marks={<Dots filled={Math.min(view.pointsToWin, theirs.score)} total={view.pointsToWin} tone="rival" />} />}
+      <div className={cn("mt-3 flex gap-2", onSet && "hidden")}>
+        {mine && <SeatCard name={c.you} avatar={mine.avatar} flair={mine.flair} tone="you" active={racing && !answered} score={mine.score} marks={<Dots filled={Math.min(view.pointsToWin, mine.score)} total={view.pointsToWin} tone="you" />} />}
+        {theirs && <SeatCard name={theirs.status === "away" ? `${theirs.name} · ${c.away}` : theirs.name} avatar={theirs.avatar} flair={theirs.flair} tone="rival" active={racing && !view.seats[rival].answered} score={theirs.score} marks={<Dots filled={Math.min(view.pointsToWin, theirs.score)} total={view.pointsToWin} tone="rival" />} />}
       </div>
-      {tiles}
+      {!onSet && tiles}
       {countdown}
+      {onSet && view.clubs && <p className="mt-4 text-center text-lg font-black leading-tight" style={poppins}>{view.clubs[0].name} <span className="text-white/40">×</span> {view.clubs[1].name}</p>}
       {race}
       {view.phase === "reveal" && result && (
-        <Sheet label={verdict ?? ""}>
+        <RoundCard inline={onSet} late={result.winners.length === 1} label={verdict ?? ""}>
           <p className="text-xs font-bold uppercase tracking-wide text-white/75">{result.clubs[0].name} × {result.clubs[1].name}</p>
           <p className="mt-2 text-2xl font-black" style={poppins}>{verdict}</p>
           <ul className="mt-2 space-y-1 text-sm font-semibold">
@@ -188,10 +199,20 @@ function Board({ view, snapshot, room, locale, error }: { view: SharedPlayerView
             <span>{last ? "" : g.next}</span>
             <span className="font-black tabular-nums text-white" style={poppins}>{view.seats[me].score} – {view.seats[rival].score}</span>
           </div>
-        </Sheet>
+        </RoundCard>
       )}
       {leaveSheet}
     </div>
+  );
+}
+
+/** A round's result: a sheet over the board, or in the game's column when the show set plays it out beside it. */
+function RoundCard({ inline, late, label, children }: { inline: boolean; late: boolean; label: string; children: React.ReactNode }) {
+  if (!inline) return <Sheet label={label}>{children}</Sheet>;
+  return (
+    <motion.section aria-label={label} aria-live="polite" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: late ? KICK_LAND_MS / 1000 : 0, duration: 0.3 }} className="mt-4 rounded-3xl bg-brand-blue px-5 pb-5 pt-4 text-white">
+      {children}
+    </motion.section>
   );
 }
 
@@ -214,6 +235,9 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: SharedPlaye
   const me = view.mySeat;
   const own = table.find((r) => r.seat === me);
   const firsts = table.filter((r) => r.place === 1);
+  // A ranked table of the online queue (no lobby): its rank change, and the next search instead of a room.
+  const ranked = snapshot.lobbyId === null && onlineGameById(snapshot.game) !== null;
+  const rank = useRankResult(snapshot.matchId, ranked);
   if (view.format === "party") {
     return (
       <PartyResults seats={seats} standings={table} mySeat={me} headline={own?.place === 1 ? (firsts.length > 1 ? c.tieFirst : c.youWon) : c.youPlace(own?.place ?? table.length)}
@@ -225,12 +249,16 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: SharedPlaye
   return (
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col">
-        <div className="mt-4 rounded-3xl bg-brand-blue px-5 pb-5 pt-4 text-center">
-          <p className="text-xs font-black uppercase tracking-[0.2em] text-white/75">{g.brand.join(" ")}</p>
-          <p className="mt-2 text-3xl font-black" style={poppins}>{firsts.length > 1 ? c.draw : own?.place === 1 ? c.won : c.lost}</p>
-          <p className="mt-1 text-5xl font-black tabular-nums" style={poppins}>{view.seats[me].score} – {view.seats[rival].score}</p>
-          {rivalLeft && <p className="mt-2 text-sm text-white/80">{c.rivalLeft}</p>}
+        <div className="mt-4 text-center">
+          <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{g.brand.join(" ")}</p>
+          <ResultSeats seats={seats} me={me} rival={rival} youLabel={c.you}
+            heading={firsts.length > 1 ? c.draw : own?.place === 1 ? c.won : c.lost}
+            outcome={firsts.length > 1 ? "draw" : own?.place === 1 ? "win" : "loss"}
+            scores={[view.seats[me].score, view.seats[rival].score]} />
+          {rivalLeft && <p className="mt-2 text-sm opacity-80">{c.rivalLeft}</p>}
+          {forfeitLine(rank, locale) && <p className="mt-2 text-sm opacity-80">{forfeitLine(rank, locale)}</p>}
         </div>
+        {ranked && <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/ortak-futbolcu" />}
         <p className="mt-4 text-xs font-black uppercase tracking-wide text-white/60">{g.summary}</p>
         <ul className="mt-2 space-y-1.5">
           {view.results.map((r) => {
@@ -245,7 +273,7 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: SharedPlaye
           })}
         </ul>
         <div className="flex-1" />
-        <GreenButton className="mt-6" onClick={onRoom}>{c.backToRoom}</GreenButton>
+        <GreenButton className="mt-6" onClick={onRoom}>{ranked ? onlineCopy(locale).result.findNew : c.backToRoom}</GreenButton>
         <QuietButton className="mt-3" onClick={onExit}>{c.exit}</QuietButton>
       </div>
     </Frame>
@@ -253,6 +281,7 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: SharedPlaye
 }
 
 export const sharedPlayerScreens: RoomGameScreens<SharedPlayerView, SharedPlayerCommand> = {
+  stage: sharedPlayerStage,
   brand: (locale) => sharedPlayerCopy(locale).brand,
   Board,
   Results,

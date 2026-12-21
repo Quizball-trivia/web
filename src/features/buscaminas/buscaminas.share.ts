@@ -33,7 +33,7 @@ export function decodeShare(code: string | null | undefined): ShareResult | null
 }
 
 export const SHARE_COPY: Record<ShareLocale, { brandA: string; brandB: string; points: string; challenge: string; title: (n: number, s: number) => string; description: string; open: string }> = {
-  es: { brandA: "Buscaminas", brandB: "futbolero", points: "pts", challenge: "¿Me superás?", title: (n, s) => `Buscaminas futbolero #${n}: ${s} pts`, description: "16 jugadores, 12 cumplen la consigna y 4 son minas. ¿Cuántos puntos hacés vos?", open: "Jugar el Buscaminas futbolero" },
+  es: { brandA: "Buscaminas", brandB: "futbolero", points: "pts", challenge: "¿Me superas?", title: (n, s) => `Buscaminas futbolero #${n}: ${s} pts`, description: "16 jugadores, 12 cumplen la consigna y 4 son minas. ¿Cuántos puntos haces tú?", open: "Jugar el Buscaminas futbolero" },
   en: { brandA: "Football", brandB: "Minesweeper", points: "pts", challenge: "Can you beat me?", title: (n, s) => `Football Minesweeper #${n}: ${s} pts`, description: "16 players, 12 fit the clue and 4 are mines. How many points can you get?", open: "Play Football Minesweeper" },
   ka: { brandA: "საფეხბურთო", brandB: "მაღაროები", points: "ქულა", challenge: "მაჯობებ?", title: (n, s) => `საფეხბურთო მაღაროები #${n}: ${s} ქულა`, description: "16 მოთამაშე, 12 შეესაბამება, 4 მაღაროა. რამდენ ქულას აიღებ?", open: "ითამაშე" },
   tr: { brandA: "Futbol", brandB: "Mayın Tarlası", points: "puan", challenge: "Beni geçebilir misin?", title: (n, s) => `Futbol Mayın Tarlası #${n}: ${s} puan`, description: "16 oyuncu, 12'si uyar, 4'ü mayın. Kaç puan alırsın?", open: "Oyna" },

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion } from "motion/react";
 import { Bomb, Check, Shuffle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useStageSet } from "@/features/stage/set/stageSet";
 import type { DuelCopy } from "./duel.copy";
 import type { BuscaminasDuelView, Seat } from "./duel.views";
 import { SEAT_LABEL, SEAT_RING } from "./duel.seats";
@@ -57,6 +58,8 @@ function DuelCard({ card, index, mySeat, copy, enabled, onPick }: {
   card: BuscaminasDuelView["cards"][number]; index: number; mySeat: Seat; copy: DuelCopy; enabled: boolean; onPick: () => void;
 }) {
   const [failed, setFailed] = useState(false);
+  // On a phone the wall above has the faces: the board is the same sixteen places as name keys.
+  const onSet = useStageSet() !== null;
   const mine = card.fits === false;
   const picked = card.pick !== null;
   const revealedOnly = !picked && card.fits !== null;
@@ -81,28 +84,28 @@ function DuelCard({ card, index, mySeat, copy, enabled, onPick }: {
           : enabled ? "border-white/15 hover:border-white/40" : "border-white/10",
       )}
     >
-      <div className="relative aspect-[4/5] w-full bg-white/[0.04]">
+      <div className={cn("relative w-full bg-white/[0.04]", onSet ? "aspect-[4/5] [@media(max-height:940px)]:aspect-[6/5] max-[899px]:absolute max-[899px]:inset-0 max-[899px]:aspect-auto max-[899px]:[&>img]:hidden" : "aspect-[4/5]")}>
         {failed ? (
-          <div className="flex size-full items-center justify-center text-lg font-black text-white/40" style={poppins}>{initials}</div>
+          <div className={cn("flex size-full items-center justify-center text-lg font-black text-white/40", onSet && "max-[899px]:hidden")} style={poppins}>{initials}</div>
         ) : (
           <Image src={card.img} alt="" fill unoptimized sizes="96px" draggable={false} onError={() => setFailed(true)} className={cn("object-cover", mine && "saturate-50")} />
         )}
         {mine && picked && <div className="absolute inset-0 bg-brand-red-soft/35" />}
         {(picked || (revealedOnly && mine)) && (
-          <span className={cn("absolute right-1 top-1 flex size-5 items-center justify-center rounded-full", mine ? "bg-brand-red-soft text-white" : "bg-brand-green text-black")}>
+          <span className={cn("absolute right-1 top-1 flex size-5 items-center justify-center rounded-full", onSet && "max-[899px]:right-0.5 max-[899px]:top-0.5 max-[899px]:size-3.5", mine ? "bg-brand-red-soft text-white" : "bg-brand-green text-black")}>
             {mine ? <Bomb className="size-3" strokeWidth={2.5} /> : <Check className="size-3.5" strokeWidth={3.5} />}
           </span>
         )}
         {card.pick?.auto && (
-          <span className="absolute left-1 top-1 flex items-center gap-0.5 rounded-full bg-black/70 px-1.5 py-0.5 text-[8px] font-black uppercase text-white/85">
+          <span className={cn("absolute left-1 top-1 flex items-center gap-0.5 rounded-full bg-black/70 px-1.5 py-0.5 text-[8px] font-black uppercase text-white/85", onSet && "max-[899px]:hidden")}>
             <Shuffle className="size-2.5" />{copy.bm.random}
           </span>
         )}
       </div>
-      <span className={cn("flex min-h-[26px] items-center justify-center px-1 py-0.5 text-center font-black uppercase leading-[1.1] [overflow-wrap:anywhere]",
-        card.name.length > 11 ? "text-[9px]" : "text-[10px]",
+      <span className={cn(onSet && "max-[899px]:relative max-[899px]:min-h-[42px] max-[899px]:w-full", onSet && (picked || (revealedOnly && mine)) && "max-[899px]:pt-4", "flex min-h-[26px] items-center justify-center px-1 py-0.5 text-center font-black uppercase leading-[1.1] [overflow-wrap:anywhere]",
+        card.name.length > 11 || (onSet && card.name.length > 9) ? "text-[9px]" : "text-[10px]",
         mine && picked ? "text-brand-red-soft" : card.pick ? SEAT_LABEL[card.pick.seat === mySeat ? "me" : "rival"] : "text-white")} style={poppins}>
-        {card.name}
+        <bdi>{card.name}</bdi>
       </span>
     </motion.button>
   );

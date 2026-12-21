@@ -18,8 +18,9 @@ const StatSniper = dynamic(() => import("./StatSniperPageBoard").then((module) =
 
 export type PageBoardMode = "ranked" | "grid" | "auction" | "buscaminas" | "pistas" | "ultimo" | "minuto" | "statSniper";
 
-export function PublicPageBoard({ modeId, locale, playPath, className }: { modeId: PageBoardMode; locale: Locale; playPath: string; className?: string }) {
-  if (modeId === "ranked" || modeId === "grid" || modeId === "auction") return <TopTen board={modeId} locale={locale} />;
+/** `title` / `compact` override the Top 10 heading and row style (the Season 3 Quiz Match page reads the ranked board). */
+export function PublicPageBoard({ modeId, locale, playPath, className, title, compact }: { modeId: PageBoardMode; locale: Locale; playPath: string; className?: string; title?: string; compact?: boolean }) {
+  if (modeId === "ranked" || modeId === "grid" || modeId === "auction") return <TopTen board={modeId} locale={locale} title={title} compact={compact} />;
   if (modeId === "buscaminas") return <Buscaminas locale={locale} className={className} />;
   if (modeId === "pistas") return <Pistas locale={locale} className={className} />;
   if (modeId === "ultimo") return <Ultimo locale={locale} className={className} />;

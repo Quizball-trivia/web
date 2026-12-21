@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DemoDailyChallenge } from "@/features/demos/DemoDailyChallenge";
 import { DemoBackButton } from "@/features/demos/DemoBackButton";
 import { PlayRoomWithFriendsButton } from "@/features/aproximado/PlayRoomWithFriendsButton";
@@ -9,10 +9,11 @@ import { guestFetch } from "@/lib/guest/guestSession";
 import { useAuthStore } from "@/stores/auth.store";
 import type { DailyChallengeSession } from "@/lib/domain/dailyChallenge";
 import type { Locale } from "@/lib/i18n/locale";
+import { attemptOf, guestAttemptTransport } from "@/features/daily/verified/attemptApi";
 
 const COPY: Record<Locale, { resultCta: string; loadError: string; retry: string }> = {
   en: { resultCta: "Sign up to get on the leaderboard", loadError: "Today's game didn't load.", retry: "Try again" },
-  es: { resultCta: "Creá tu cuenta y entrá al ranking", loadError: "No pudimos cargar el juego de hoy.", retry: "Reintentar" },
+  es: { resultCta: "Crea tu cuenta y entra al ranking", loadError: "No pudimos cargar el juego de hoy.", retry: "Reintentar" },
   ka: { resultCta: "შექმენი ანგარიში და მოხვდი რეიტინგში", loadError: "დღევანდელი თამაში ვერ ჩაიტვირთა.", retry: "თავიდან ცდა" },
   tr: { resultCta: "Hesap oluştur, sıralamaya gir", loadError: "Bugünün oyunu yüklenemedi.", retry: "Tekrar dene" },
   ru: { resultCta: "Зарегистрируйся, чтобы попасть в рейтинг", loadError: "Сегодняшняя игра не загрузилась.", retry: "Попробуй ещё раз" },
@@ -72,20 +73,23 @@ export function StatSniperPublicPlay({ locale, modeId, pagePath, playPath, onExi
     loadSession(locale, attempt)
       .then((value) => {
         if (!live) return;
-        if (value?.challengeType === "statSniper" && value.questions.length > 0) setSession(value);
+        if (value?.challengeType === "statSniper" && (attemptOf(value) || value.questions.length > 0)) setSession(value);
         else setFailed(true);
       })
       .catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [guest, locale, attempt]);
 
+  const transport = useMemo(() => guestAttemptTransport(locale), [locale]);
   const complete = useCallback(async (score: number) => {
+    // Season 3: a verified attempt was recorded by the server with its last answer.
+    if (attemptOf(session)) return;
     const save = () => guestFetch("/api/v1/guest/daily-challenges/statSniper/complete", { method: "POST", body: { score }, locale });
     try { return await save(); } catch {
       await new Promise((resolve) => setTimeout(resolve, 1000));
       return save();
     }
-  }, [locale]);
+  }, [locale, session]);
   // "Play again" reloads the set: results left open past midnight must not replay yesterday's numbers as today's.
   const handleEvent = useCallback((event: "start" | "complete" | "replay", detail?: { score?: number }) => {
     onEvent(event, detail);
@@ -121,6 +125,7 @@ export function StatSniperPublicPlay({ locale, modeId, pagePath, playPath, onExi
       onExit={onExit}
       onEvent={handleEvent}
       onRemoteComplete={complete}
+      attemptTransport={transport}
       confirmQuit={false}
       boardSlot={<StatSniperPageBoard locale={locale} modeId={modeId} playPath={playPath} onSignUp={onLeaveToRealGame} className="mt-6 lg:mt-0" />}
       resultCta={{ modeId, returnTo: playPath, label: c.resultCta, ...leave }}

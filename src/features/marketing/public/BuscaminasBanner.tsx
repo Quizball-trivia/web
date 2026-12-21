@@ -8,7 +8,7 @@ import type { SeoPageLocale } from "@/lib/seo/game-pages";
 type BuscaminasBannerLocale = SeoPageLocale | "pt" | "de" | "fr" | "el" | "it" | "id" | "ar";
 
 const TO_TRIVIA: Record<BuscaminasBannerLocale, { title: string; text: string }> = {
-  es: { title: "¿Buscabas Minas de trivia?", text: "El juego de casillas con defensas ocultos, preguntas y monedas sigue acá." },
+  es: { title: "¿Buscabas Minas de trivia?", text: "El juego de casillas con defensas ocultos, preguntas y monedas sigue aquí." },
   en: { title: "Looking for Trivia Mines?", text: "The tile game with hidden defenders, questions and coins is here." },
   ka: { title: "ეძებ ტრივია-მაღაროებს?", text: "უჯრების თამაში დამალული მცველებით, კითხვებით და ქოინებით აქაა." },
   tr: { title: "Bilgi Mayınları'nı mı arıyorsun?", text: "Gizli defanslı, sorulu ve jetonlu kare oyunu burada." },

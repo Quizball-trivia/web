@@ -1,5 +1,6 @@
 "use client";
 
+import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { useEffect, useMemo, useState } from "react";
 import { Check, Loader2, WifiOff } from "lucide-react";
 import { aproximadoCopy } from "@/features/aproximado/aproximado.copy";
@@ -15,6 +16,12 @@ import { DfClaim, DfJokers, DfOptions, DfVerdict, type DfPicker } from "./DatoFa
 import { toRoomView, type DatoFalsoServerView } from "./datoFalso.server";
 import { useRevealSound } from "./datoFalso.sounds";
 import type { DfCommand, DfRoomView } from "./datoFalso.view";
+import { onlineCopy } from "@/features/online-kit/copy";
+import { onlineGameById } from "@/features/online-kit/onlineGames";
+import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPanel";
+import { useRankResult } from "@/features/online-kit/useRankResult";
+import { OffSet } from "@/features/stage/set/OffSet";
+import { datoFalsoStage } from "./datoFalso.cues";
 
 export type DfRoomLink = Pick<RoomConnection<DfCommand>, "send" | "nowMs" | "inFlight" | "retained" | "connected" | "resendRetained" | "leave">;
 
@@ -116,7 +123,7 @@ export function DatoFalsoBoard({ view, snapshot, room, locale, error }: { view: 
       {view.phase === "card" && card && (
         <>
           <div className="flex-1" />
-          <div className={cn("sticky bottom-0 z-20 mt-5 space-y-3 bg-surface-page-alt/95 pb-1 pt-2", !duel && "bottom-[104px] lg:bottom-0")}>
+          <div className="relative z-20 mt-2 space-y-2 pb-[max(0.25rem,env(safe-area-inset-bottom,0px))] pt-1 lg:mt-5 lg:space-y-3">
             {locked ? (
               <p className="flex h-14 items-center justify-center gap-2 rounded-full bg-white/[0.07] text-sm font-black uppercase tracking-wide text-white/80" style={poppins} data-df-locked>
                 {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4 text-brand-green-light" strokeWidth={3} aria-hidden />}
@@ -173,10 +180,10 @@ export function DatoFalsoBoard({ view, snapshot, room, locale, error }: { view: 
   return (
     <div className="flex flex-1 flex-col">
       {top}
-      <div className="mt-3 flex gap-2">
-        {mineSeat && <SeatCard name={c.you} avatar={mineSeat.avatar} tone="you" active={false} score={mineSeat.score} />}
-        {theirs && <SeatCard name={theirs.name} avatar={theirs.avatar} tone="rival" active={false} score={theirs.score} marks={status(rival)} />}
-      </div>
+      <OffSet><div className="mt-3 flex gap-2">
+        {mineSeat && <SeatCard name={c.you} avatar={mineSeat.avatar} flair={mineSeat.flair} tone="you" active={false} score={mineSeat.score} />}
+        {theirs && <SeatCard name={theirs.name} avatar={theirs.avatar} flair={theirs.flair} tone="rival" active={false} score={theirs.score} marks={status(rival)} />}
+      </div></OffSet>
       {body}
       {leaveSheet}
     </div>
@@ -191,6 +198,9 @@ export function DatoFalsoResults({ view, snapshot, locale, onRoom, onExit }: { v
   const me = view.mySeat;
   const own = table.find((r) => r.seat === me);
   const firsts = table.filter((r) => r.place === 1);
+  // A ranked table of the online queue (no lobby): its rank change, and the next search instead of a room.
+  const ranked = snapshot.lobbyId === null && onlineGameById(snapshot.game) !== null;
+  const rank = useRankResult(snapshot.matchId, ranked);
   if (view.format === "party") {
     return (
       <PartyResults seats={seats} standings={table} mySeat={me} headline={own?.place === 1 ? (firsts.length > 1 ? c.tieFirst : c.youWon) : c.youPlace(own?.place ?? table.length)}
@@ -201,12 +211,16 @@ export function DatoFalsoResults({ view, snapshot, locale, onRoom, onExit }: { v
   return (
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col" data-df-result>
-        <div className="mt-4 rounded-3xl bg-brand-blue px-5 pb-5 pt-4 text-center">
-          <p className="text-xs font-black uppercase tracking-[0.2em] text-white/75">{t.brand.join(" ")}</p>
-          <p className="mt-2 text-3xl font-black" style={poppins}>{firsts.length > 1 ? c.draw : own?.place === 1 ? c.won : c.lost}</p>
-          <p className="mt-1 text-5xl font-black tabular-nums" style={poppins}>{view.seats[me].score} – {view.seats[rival].score}</p>
-          {seats[rival]?.status === "withdrawn" && <p className="mt-2 text-sm text-white/80">{c.rivalLeft}</p>}
+        <div className="mt-4 text-center">
+          <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{t.brand.join(" ")}</p>
+          <ResultSeats seats={seats} me={me} rival={rival} youLabel={c.you}
+            heading={firsts.length > 1 ? c.draw : own?.place === 1 ? c.won : c.lost}
+            outcome={firsts.length > 1 ? "draw" : own?.place === 1 ? "win" : "loss"}
+            scores={[view.seats[me].score, view.seats[rival].score]} />
+          {seats[rival]?.status === "withdrawn" && <p className="mt-2 text-sm opacity-80">{c.rivalLeft}</p>}
+          {forfeitLine(rank, locale) && <p className="mt-2 text-sm opacity-80">{forfeitLine(rank, locale)}</p>}
         </div>
+        {ranked && <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/dato-falso-futbolero" />}
         <div className="mt-4 grid grid-cols-2 gap-2 text-center">
           {[me, rival].map((seat) => (
             <div key={seat} className="rounded-2xl border border-white/10 px-3 py-3">
@@ -218,7 +232,7 @@ export function DatoFalsoResults({ view, snapshot, locale, onRoom, onExit }: { v
           ))}
         </div>
         <div className="flex-1" />
-        <GreenButton className="mt-6" onClick={onRoom}>{c.backToRoom}</GreenButton>
+        <GreenButton className="mt-6" onClick={onRoom}>{ranked ? onlineCopy(locale).result.findNew : c.backToRoom}</GreenButton>
         <QuietButton className="mt-3" onClick={onExit}>{c.exit}</QuietButton>
       </div>
     </Frame>
@@ -227,6 +241,7 @@ export function DatoFalsoResults({ view, snapshot, locale, onRoom, onExit }: { v
 
 /** The room runtime's screens: the server view, drawn by the same board and results the playground shows. */
 export const datoFalsoScreens: RoomGameScreens<DatoFalsoServerView, DfCommand> = {
+  stage: datoFalsoStage,
   brand: (locale) => datoFalsoCopy(locale).brand,
   Board: ({ view, ...rest }) => <DatoFalsoBoard view={toRoomView(view)} {...rest} />,
   Results: ({ view, ...rest }) => <DatoFalsoResults view={toRoomView(view)} {...rest} />,

@@ -4,8 +4,10 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { ProfileScreen } from "@/features/profile/ProfileScreen";
+import { ProfileSeason3 } from "@/features/profile/season3/ProfileSeason3";
+import { SEASON_3_ENABLED } from "@/lib/config";
 import { usePlayer } from "@/contexts/PlayerContext";
-import { getMe, updateMe } from "@/lib/api/endpoints";
+import { updateMe } from "@/lib/api/endpoints";
 import { ApiError } from "@/lib/api/api";
 import { toast } from "sonner";
 import { useAuthStore } from "@/stores/auth.store";
@@ -18,21 +20,18 @@ import { toProfileRecentMatch } from "@/features/profile/ProfileWeb";
 import { MAX_MATCHES_COUNT } from "@/lib/constants/matches";
 import { useEffect } from "react";
 import { useMyAchievements, usePublicProfile } from "@/lib/queries/users.queries";
-import { decodeAvatarCustomization } from "@/lib/avatars";
-import { trackNicknameChanged, trackFavoriteClubChanged } from "@/lib/analytics/game-events";
+import { useSaveAvatar } from "@/features/profile/useSaveAvatar";
+import { useSaveNickname } from "@/features/profile/useSaveNickname";
+import { trackFavoriteClubChanged } from "@/lib/analytics/game-events";
 import { translateIn } from "@/lib/i18n/client-messages";
-import {
-  formatCooldownDate,
-  getNicknameCooldown,
-  getNicknameRejection,
-  type NicknameRejection,
-} from "@/lib/api/nicknameErrors";
 
 export default function ProfilePage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { player, updateStats } = usePlayer();
+  const { player } = usePlayer();
+  const saveAvatar = useSaveAvatar();
+  const saveNickname = useSaveNickname();
   const authUser = useAuthStore((state) => state.user);
   const setAuthenticated = useAuthStore((state) => state.setAuthenticated);
   const {
@@ -69,68 +68,11 @@ export default function ProfilePage() {
     router.replace(cleaned ? `?${cleaned}` : window.location.pathname, { scroll: false });
   }, [purchaseStatus, queryClient, router, searchParams, t]);
 
-  // Every rejection used to collapse into one "failed to update" toast, leaving
-  // the user unsure whether to pick another name, wait, or retry.
-  const describeNicknameRejection = (
-    rejection: NicknameRejection | null,
-    error: unknown,
-  ): string => {
-    switch (rejection) {
-      case "taken":
-        return t("profile.nicknameTaken");
-      case "recently_released":
-        return t("profile.nicknameRecentlyReleased");
-      case "prohibited_content":
-        return t("profile.nicknameProhibited");
-      case "empty":
-        return t("profile.nicknameEmpty");
-      case "cooldown": {
-        const nextAvailableAt = getNicknameCooldown(error)?.nextAvailableAt;
-        return nextAvailableAt
-          ? t("profileScreen.nicknameCooldownUntil", {
-              date: formatCooldownDate(new Date(nextAvailableAt), locale),
-            })
-          : t("profileScreen.nicknameNoChangesLeft");
-      }
-      default:
-        return t("profile.pleaseTryAgain");
-    }
-  };
-
   const handleNameChange = async (name: string) => {
     if (isUpdating) return;
     setIsUpdating(true);
     try {
-      const updated = await updateMe({ nickname: name });
-      updateStats({ username: name });
-      // Take the whole response, not a spread of the stale user: it carries the
-      // decremented quota, so the profile locks itself on the last change
-      // instead of still offering one.
-      setAuthenticated(updated);
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.users.publicProfile(updated.id),
-      });
-      try {
-        trackNicknameChanged();
-      } catch (analyticsError) {
-        console.error('Analytics tracking failed', analyticsError);
-      }
-      toast.success(t("profile.nicknameUpdated"));
-    } catch (error) {
-      const rejection = getNicknameRejection(error);
-
-      if (rejection === "cooldown") {
-        // Pull the authoritative quota so the profile switches to the locked
-        // state instead of still offering an edit the server keeps rejecting.
-        void getMe()
-          .then((fresh) => setAuthenticated(fresh))
-          .catch(() => undefined);
-      }
-
-      toast.error(t("profile.nicknameUpdateFailed"), {
-        description: describeNicknameRejection(rejection, error),
-      });
-      throw error;
+      await saveNickname(name);
     } finally {
       setIsUpdating(false);
     }
@@ -140,23 +82,7 @@ export default function ProfilePage() {
     if (isUpdating) return;
     setIsUpdating(true);
     try {
-      const avatarCustomization = decodeAvatarCustomization(avatarUrl);
-      const updated = avatarCustomization
-        ? await updateMe({ avatar_url: null, avatar_customization: avatarCustomization })
-        : await updateMe({ avatar_url: null, avatar_customization: null });
-      updateStats({ avatarCustomization: avatarCustomization ?? undefined });
-      if (authUser) {
-        setAuthenticated({
-          ...authUser,
-          avatar_url: updated.avatar_url,
-          avatar_customization: updated.avatar_customization ?? avatarCustomization,
-        });
-      }
-      toast.success(t("profile.avatarUpdated"));
-    } catch (error) {
-      toast.error(t("profile.avatarUpdateFailed"), {
-        description: error instanceof Error ? error.message : t("profile.pleaseTryAgain"),
-      });
+      await saveAvatar(avatarUrl);
     } finally {
       setIsUpdating(false);
     }
@@ -216,6 +142,46 @@ export default function ProfilePage() {
       setIsUpdating(false);
     }
   };
+
+  if (SEASON_3_ENABLED) {
+    return (
+      <ProfileSeason3
+        viewMode="self"
+        player={{
+          ...player,
+          // The signed-in account, never the context's placeholder player.
+          id: authUser?.id ?? player.id,
+          username: authUser?.nickname ?? player.username,
+          level: authUser?.progression?.level ?? 0,
+          achievements,
+          badges: [],
+        }}
+        avatarUrl={authUser?.avatar_url ?? null}
+        country={authUser?.country ?? null}
+        favoriteClub={authUser?.favorite_club ?? null}
+        preferredLanguage={authUser?.preferred_language ?? null}
+        globalRank={userRanks?.globalRank ?? null}
+        matchStatsSummary={matchStatsSummary}
+        rankedProfile={rankedProfile ?? null}
+        rankedProfileLoading={rankedProfileLoading}
+        boards={ownPublicProfile?.boards ?? null}
+        cardAnimation={ownPublicProfile?.cardAnimation ?? null}
+        flair={ownPublicProfile?.flair ?? null}
+        recentMatches={recentMatches.map(toProfileRecentMatch)}
+        recentMatchesLoading={recentMatchesLoading}
+        recentMatchesError={recentMatchesError instanceof Error && recentMatches.length === 0 ? recentMatchesError.message : null}
+        previousNicknames={ownPublicProfile?.previousNicknames ?? []}
+        nicknameChangesRemaining={authUser?.nickname_changes_remaining}
+        nicknameChangesTotal={authUser?.nickname_changes_total}
+        nicknameNextChangeAt={authUser?.nickname_next_change_at ?? null}
+        onNameChange={handleNameChange}
+        onAvatarChange={handleAvatarChange}
+        onClubChange={handleClubChange}
+        onLanguageChange={handleLanguageChange}
+        isUpdating={isUpdating}
+      />
+    );
+  }
 
   return (
     <ProfileScreen

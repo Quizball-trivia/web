@@ -1,4 +1,5 @@
 import { getSocket, getSocketDebugSnapshot, isTokenSourceRealtime, logSocketDebug } from './socket-client';
+import { noteServerTime } from './serverClock';
 import { useRealtimeMatchStore } from '@/stores/realtimeMatch.store';
 import { useRankedMatchmakingStore } from '@/stores/rankedMatchmaking.store';
 import { useAuctionActiveMatchStore } from '@/stores/auctionActiveMatch.store';
@@ -89,6 +90,8 @@ function clearGridCancelBusy(): void {
 const _lastGridResyncAtByMatchId = new Map<string, number>();
 /** Accepted lobby:state updates (a counter): did the server speak about the lobby since we asked? */
 let lobbyStateReceipts = 0;
+/** Newest broadcast applied per room (server ms), to drop one that arrives late. */
+const lobbySnapshotAt = new Map<string, number>();
 /** A room match end seen while its room still shows active: reopen it only on the server's confirming answer. */
 let pendingRoomReopen: { lobbyId: string; endedAt: number; lobbyMark: number } | null = null;
 /** The room:active of the read whose room:sitting_out comes next (same `asOf`), and whether it was taken. */
@@ -194,6 +197,9 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     logger.info('Socket event notification:new', { notificationId: data.id, type: data.type });
     const queryClient = getQueryClient();
     queryClient?.invalidateQueries({ queryKey: queryKeys.notifications.all });
+    if (data.type === 'friend_request') {
+      void queryClient?.invalidateQueries({ queryKey: queryKeys.social.requests() });
+    }
     const locale = normalizeLocale(storage.get<string>(STORAGE_KEYS.LOCALE, 'en'));
     const title = getI18nText(data.title, locale);
     if (title) toast.info(title);
@@ -231,6 +237,17 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
         cancelledAt: rankedState.rankedCancelRequestedAt,
       });
       return;
+    }
+    // A broadcast that stalled behind a newer one (e.g. a Ready push overtaken by a host change) would restore the
+    // room as it was before.
+    if (typeof data.snapshotAtMs === 'number') {
+      const newest = lobbySnapshotAt.get(data.lobbyId);
+      if (newest !== undefined && data.snapshotAtMs < newest) {
+        logger.warn('Ignoring lobby state older than one already applied', { lobbyId: data.lobbyId, snapshotAtMs: data.snapshotAtMs, newest });
+        return;
+      }
+      lobbySnapshotAt.set(data.lobbyId, data.snapshotAtMs);
+      noteServerTime(data.snapshotAtMs);
     }
     lobbyStateReceipts += 1;
     store.setLobby(data);
@@ -344,7 +361,9 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
       const current = useRealtimeMatchStore.getState();
       const matchId = current.match?.matchId ?? current.sessionState?.activeMatchId;
       if (matchId) {
-        current.setMatchCancelled({ matchId });
+        const rejoin = current.rejoinMatch?.matchId === matchId ? current.rejoinMatch : null;
+        const mode = current.match?.mode ?? rejoin?.mode;
+        current.setMatchCancelled(mode ? { matchId, mode } : { matchId });
         const qc = getQueryClient();
         if (qc) {
           void qc.invalidateQueries({ queryKey: queryKeys.store.wallet() });
@@ -843,13 +862,26 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
   socket.on('auction2:state', (data) => {
     auctionStore.setFromAuction2State(data, useRealtimeMatchStore.getState().selfUserId);
   });
+  // The result always goes to its own player; a match that ended while this tab was offline is asked about on reconnect.
   socket.on('auction2:finished', () => {
     auctionStore.clear();
+  });
+  socket.on('auction2:error', (data) => {
+    if (data.code === 'auction2_match_not_found' || data.code === 'auction2_not_in_match') auctionStore.clear();
+  });
+  socket.on('connect', () => {
+    const active = useAuctionActiveMatchStore.getState().activeAuctionMatch;
+    if (active?.v2) socket.emit('auction2:sync', { matchId: active.matchId });
   });
   socket.on('auction:rejoin_available', (data: AuctionRejoinAvailablePayload) => {
     logger.info('Socket event auction:rejoin_available', { matchId: data.matchId });
     auctionStore.setFromRejoinAvailable(data);
   });
+  const refreshRankedWallet = () => {
+    void getQueryClient()?.invalidateQueries({ queryKey: queryKeys.store.wallet() });
+  };
+  socket.on('auction:match_found', refreshRankedWallet);
+
   socket.on('auction:match_finished', (data: AuctionMatchFinishedPayload) => {
     const selfUserId = useRealtimeMatchStore.getState().selfUserId;
     if (!selfUserId || data.state.seats.some((seat) => seat.userId === selfUserId)) {
@@ -880,6 +912,7 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     gridStore.setSearchState(data);
   });
   socket.on('grid:match_found', (data: FootballGridMatchFoundPayload) => {
+    refreshRankedWallet();
     const gridStore = useFootballGridStore.getState();
     logger.info('Socket event grid:match_found', {
       matchId: data.matchId,
@@ -910,6 +943,8 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
   socket.on('grid:loading_state', (data) => applyGridState('grid:loading_state', data));
   socket.on('grid:countdown', (data) => applyGridState('grid:countdown', data));
   socket.on('grid:state', (data) => applyGridState('grid:state', data));
+  socket.on('grid:checking', (data) => useFootballGridStore.getState().setChecking(data));
+  socket.on('grid:checking_ended', (data) => useFootballGridStore.getState().endChecking(data));
   socket.on('grid:paused', (data) => applyGridState('grid:paused', data));
   socket.on('grid:resumed', (data) => applyGridState('grid:resumed', data));
   socket.on('grid:turn_resolved', (data: FootballGridTurnResolvedPayload) => {
@@ -929,6 +964,7 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     useFootballGridStore.getState().setCommandResult(data);
   });
   socket.on('grid:completed', (data: FootballGridCompletedPayload) => {
+    refreshRankedWallet();
     logger.info('Socket event grid:completed', {
       matchId: data.matchId,
       stateVersion: data.terminalStateVersion,
@@ -995,6 +1031,12 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
   });
   socket.on('grid:options', (data) => {
     useFootballGridStore.getState().setOptions(data);
+  });
+  socket.on('grid:answers', (data) => {
+    useFootballGridStore.getState().setAnswers(data);
+  });
+  socket.on('grid:review', (data) => {
+    useFootballGridStore.getState().setReview(data);
   });
   socket.on('grid:report_received', ({ attemptId }) => {
     logger.info('Socket event grid:report_received', { attemptId });

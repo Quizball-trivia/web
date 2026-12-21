@@ -79,6 +79,11 @@ export function footballGridAssetUrl(value: string | null | undefined): string |
   if (!source.startsWith(prefix)) return null;
   const relative = source.slice(prefix.length);
   if (!relative || relative.split('/').some((segment) => segment === '.' || segment === '..')) return null;
+  // Use the assets packaged with the native client. Player photos outside
+  // this set still come from the configured first-party storage bucket.
+  if (process.env.NEXT_PUBLIC_NATIVE_APP === '1' && /^(flags|clubs|competitions|leagues|managers|reviewed-clubs|reviewed-players|wildcards)\/[\w.-]+$/i.test(relative)) {
+    return prefix + encodeAssetPath(relative);
+  }
   return `${FOOTBALL_GRID_CDN_BASE_URL}/${encodeAssetPath(relative)}`;
 }
 

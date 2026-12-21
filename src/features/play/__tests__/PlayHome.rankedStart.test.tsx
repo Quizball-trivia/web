@@ -1,87 +1,172 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-const mocks = vi.hoisted(() => ({
-  push: vi.fn(),
-  startSession: vi.fn(),
-  resetRealtime: vi.fn(),
-  clearRankedMatchmaking: vi.fn(),
-  markRankedQueueIntent: vi.fn(),
-  fetchQuery: vi.fn(),
-  toastError: vi.fn(),
-}));
-
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: mocks.push, replace: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
-}));
-vi.mock("@tanstack/react-query", () => ({
-  useQueryClient: () => ({ fetchQuery: mocks.fetchQuery, invalidateQueries: vi.fn() }),
-}));
-vi.mock("sonner", () => ({ toast: { error: mocks.toastError } }));
-vi.mock("@/lib/config", () => ({ RANKED_V2_ENABLED: false, ZONE_BOT_ENABLED: false }));
-vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ t: (key: string) => key }) }));
-vi.mock("@/features/ads/ManualAdSlot", () => ({ ManualAdSlot: () => null }));
-vi.mock("@/features/play/MobileVerificationReminderExperiment", () => ({ MobileVerificationReminderExperiment: () => null }));
-vi.mock("@/stores/authPrompt.store", () => ({
-  useAuthPromptStore: (selector: (state: { open: () => void }) => unknown) => selector({ open: vi.fn() }),
-}));
-vi.mock("@/stores/auth.store", () => ({
-  useAuthStore: (selector: (state: { status: string }) => unknown) => selector({ status: "authenticated" }),
-}));
-vi.mock("@/stores/gameSession.store", () => ({
-  useGameSessionStore: (selector: (state: { startSession: typeof mocks.startSession }) => unknown) =>
-    selector({ startSession: mocks.startSession }),
-}));
-vi.mock("@/stores/realtimeMatch.store", () => ({
-  useRealtimeMatchStore: Object.assign(
-    (selector: (state: { reset: typeof mocks.resetRealtime }) => unknown) => selector({ reset: mocks.resetRealtime }),
-    { getState: () => ({ sessionState: null, setSessionState: vi.fn() }) },
-  ),
-}));
-vi.mock("@/stores/rankedMatchmaking.store", () => ({
-  useRankedMatchmakingStore: { getState: () => ({ clearRankedMatchmaking: mocks.clearRankedMatchmaking }) },
-}));
-vi.mock("@/lib/queries/categories.queries", () => ({ useCategoriesList: () => ({ data: undefined }) }));
-vi.mock("@/lib/queries/featuredCategories.queries", () => ({ useFeaturedCategories: () => ({ data: undefined }) }));
-vi.mock("@/lib/queries/stats.queries", () => ({ useMatchStatsSummary: () => ({ data: null }) }));
-vi.mock("@/lib/queries/ranked.queries", () => ({
-  useRankedProfile: () => ({ data: { placementStatus: "placed", placementPlayed: 3 }, isLoading: false }),
-}));
-vi.mock("@/lib/analytics/game-events", () => ({
-  markRankedQueueIntent: mocks.markRankedQueueIntent,
-  trackModeSelected: vi.fn(),
-}));
-vi.mock("@/lib/auth/useIsGuest", () => ({ useIsGuest: () => false }));
-vi.mock("@/lib/realtime/socket-client", () => ({ logSocketDebug: vi.fn() }));
-vi.mock("@/features/training/hooks/useTrainingCompletion", () => ({
-  useTrainingCompletion: () => ({ isComplete: () => true, markComplete: vi.fn() }),
-}));
-vi.mock("@/features/play/ModeSelectionScreen", () => ({
-  ModeSelectionScreen: (props: { onSelectMode: (mode: "ranked") => void }) => (
-    <button type="button" onClick={() => props.onSelectMode("ranked")}>Play ranked</button>
-  ),
-}));
-
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, expect, it, vi } from "vitest";
+import { translate } from "@/lib/i18n/messages";
+import { useAuthPromptStore } from "@/stores/authPrompt.store";
+import { useGameSessionStore } from "@/stores/gameSession.store";
 import { PlayHome } from "../PlayHome";
 
-describe("PlayHome ranked start", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
+// Keep PlayHome, its mode flow, the real confirmation dialog, query cache and session store together.
+const mocks = vi.hoisted(() => ({
+  guest: false,
+  push: vi.fn(),
+  wallet: vi.fn(),
+  reset: vi.fn(),
+  search: new URLSearchParams(),
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: mocks.push }),
+  useSearchParams: () => mocks.search,
+}));
+vi.mock("@/lib/config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/config")>()),
+  SEASON_3_ENABLED: true,
+  RANKED_V2_ENABLED: false,
+  ZONE_BOT_ENABLED: false,
+}));
+vi.mock("@/contexts/LocaleContext", () => ({
+  useLocale: () => ({ locale: "en", t: translate.bind(null, "en") }),
+}));
+vi.mock("@/stores/auth.store", () => ({
+  useAuthStore: Object.assign(
+    (read: (state: object) => unknown) => read(mocks.guest ? { status: "anonymous" } : { status: "authenticated", user: { id: "player" } }),
+    { getState: () => ({ user: { id: "player" } }) },
+  ),
+}));
+vi.mock("@/stores/realtimeMatch.store", () => ({
+  useRealtimeMatchStore: Object.assign(() => mocks.reset, { getState: () => ({ sessionState: null }) }),
+}));
+vi.mock("@/lib/auth/useIsGuest", () => ({ useIsGuest: () => mocks.guest }));
+vi.mock("@/lib/repositories/store.repo", () => ({ getStoreWallet: mocks.wallet }));
+vi.mock("@/lib/queries/categories.queries", () => ({ useCategoriesList: () => ({}) }));
+vi.mock("@/lib/queries/featuredCategories.queries", () => ({ useFeaturedCategories: () => ({}) }));
+vi.mock("@/lib/queries/stats.queries", () => ({ useMatchStatsSummary: () => ({}) }));
+vi.mock("@/lib/queries/ranked.queries", () => ({ useRankedProfile: () => ({}) }));
+vi.mock("@/lib/analytics/game-events", () => ({
+  markRankedQueueIntent: vi.fn(),
+  trackModeSelected: vi.fn(),
+}));
+vi.mock("@/lib/realtime/socket-client", () => ({ logSocketDebug: vi.fn() }));
+vi.mock("@/lib/hooks/useActiveEventMode", () => ({ useActiveEventMode: () => ({ isEventMode: false }) }));
+vi.mock("@/hooks/useMobile", () => ({ useIsMobile: () => false }));
+vi.mock("@/features/training/hooks/useTrainingCompletion", () => ({
+  useTrainingCompletion: () => ({ isComplete: () => true }),
+}));
+vi.mock("@/features/friend/hooks/useDirectFriendRoom", () => ({ useDirectFriendRoom: () => ({}) }));
+vi.mock("@/features/ads/ManualAdSlot", () => ({ ManualAdSlot: () => null }));
+vi.mock("../MobileVerificationReminderExperiment", () => ({
+  MobileVerificationReminderExperiment: () => null,
+}));
+vi.mock("@/components/shared/FriendPlayModal", () => ({ FriendPlayModal: () => null }));
+vi.mock("@/features/training/components/TrainingOfferModal", () => ({ TrainingOfferModal: () => null }));
+vi.mock("@/features/auction/components/AuctionModeModal", () => ({
+  AuctionModeModal: ({ onFindOnline }: { onFindOnline: () => void }) => (
+    <button onClick={onFindOnline}>Auction online</button>
+  ),
+}));
+vi.mock("@/features/football-grid/components/FootballGridModeModal", () => ({
+  FootballGridModeModal: ({ onFindOnline }: { onFindOnline: (pack: string) => void }) => (
+    <button onClick={() => onFindOnline("european")}>Grid online</button>
+  ),
+}));
+vi.mock("@/features/codenames/CodenamesModeModal", () => ({ CodenamesModeModal: () => null }));
+vi.mock("@/features/marketing/public/PracticeLayer", () => ({ PracticeDemo: () => null }));
+vi.mock("../RankedModeModal", () => ({ RankedModeModal: () => null }));
+vi.mock("../PlayModeScreen", async () => {
+  const { usePlayModeFlows } = await import("../usePlayModeFlows");
+  return {
+    PlayModeScreen: (props: Parameters<typeof usePlayModeFlows>[0]) => {
+      const flows = usePlayModeFlows(props);
+      // Season 3: the Kick Off card starts the search itself (no dialog in between).
+      return (
+        <>
+          <button onClick={flows.openRankedFlow}>Kick Off card</button>
+          {flows.modals}
+        </>
+      );
+    },
+  };
+});
 
-  it("starts the ranked queue without a wallet check or a store redirect", async () => {
-    render(<PlayHome />);
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.guest = false;
+  useAuthPromptStore.getState().close();
+  mocks.search = new URLSearchParams();
+  // A wallet from a backend that no longer sends any ticket field.
+  mocks.wallet.mockResolvedValue({ coins: 0 });
+  useGameSessionStore.getState().reset();
+});
 
-    fireEvent.click(screen.getByRole("button", { name: "Play ranked" }));
+async function openPlay() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const page = () => (
+    <QueryClientProvider client={client}>
+      <PlayHome />
+    </QueryClientProvider>
+  );
+  const view = render(page());
+  await waitFor(() => expect(client.isFetching()).toBe(0));
+  return () => view.rerender(page());
+}
 
-    await vi.waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/game"));
-    expect(mocks.startSession).toHaveBeenCalledWith(
-      expect.objectContaining({ mode: "ranked", matchType: "ranked" }),
-    );
-    expect(mocks.markRankedQueueIntent).toHaveBeenCalledWith("mode_select");
-    expect(mocks.fetchQuery).not.toHaveBeenCalled();
-    expect(mocks.push).not.toHaveBeenCalledWith("/store");
-    expect(mocks.toastError).not.toHaveBeenCalled();
-  });
+const playButton = () => screen.getByRole("button", { name: /^play$/i });
+
+it("closes the ranked deep-link confirmation and prompts a signed-out visitor before starting", async () => {
+  mocks.guest = true;
+  mocks.search.set("mode", "ranked");
+  await openPlay();
+  fireEvent.click(playButton());
+  expect(useAuthPromptStore.getState()).toMatchObject({ isOpen: true, intent: "signin" });
+  expect(screen.queryByRole("button", { name: /^play$/i })).toBeNull();
+  expect(mocks.reset).not.toHaveBeenCalled();
+  expect(mocks.push).not.toHaveBeenCalled();
+});
+
+it("shows the ranked confirmation with a plain Play button and no ticket cost or balance", async () => {
+  mocks.search.set("mode", "ranked");
+  await openPlay();
+  expect(playButton()).toBeVisible();
+  expect(document.body).not.toHaveTextContent(/ticket/i);
+  expect(screen.queryByRole("img", { name: /ticket/i })).toBeNull();
+});
+
+it.each(["close", "back"])("starts nothing when the ranked confirmation is dismissed by %s", async (action) => {
+  const rerender = await openPlay();
+  mocks.search.set("mode", "ranked");
+  rerender();
+  expect(playButton()).toBeVisible();
+  if (action === "close") {
+    fireEvent.click(screen.getAllByRole("button", { name: /close/i })[0]);
+  } else {
+    mocks.search.delete("mode");
+    rerender();
+  }
+  await waitFor(() => expect(screen.queryByRole("button", { name: /^play$/i })).toBeNull());
+  expect(mocks.reset).not.toHaveBeenCalled();
+  expect(mocks.push).not.toHaveBeenCalled();
+});
+
+it("starts one ranked session even with a double click", async () => {
+  mocks.search.set("mode", "ranked");
+  await openPlay();
+  const button = playButton();
+  fireEvent.click(button);
+  fireEvent.click(button);
+  await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/game"));
+  expect(mocks.push).toHaveBeenCalledTimes(1);
+  expect(useGameSessionStore.getState().stage).toBe("matchmaking");
+});
+
+it.each([
+  ["Auction online", "/auction"],
+  ["Grid online", "/tic-tac-toe?source=matchmaking&pack=european"],
+  ["Kick Off card", "/game"],
+])("starts %s straight away with a wallet that has no ticket field, without checking the wallet", async (button, href) => {
+  await openPlay();
+  mocks.wallet.mockClear();
+  fireEvent.click(screen.getByText(button));
+  await waitFor(() => expect(mocks.push).toHaveBeenCalledWith(href));
+  expect(mocks.push).toHaveBeenCalledTimes(1);
+  expect(mocks.wallet).not.toHaveBeenCalled();
 });

@@ -1,3 +1,6 @@
+import type { Flair } from '@/features/flair/api';
+import type { Auction2Manager } from './managers';
+import type { Auction2Position } from './positions';
 /**
  * Auction 2.0 wire types. They mirror the backend's public projection
  * (quizball-backend: src/modules/auction/v2/auction2.public.ts) one to one.
@@ -9,7 +12,8 @@
 export type PositionGroup = 'GK' | 'DEF' | 'MID' | 'FWD';
 export type Auction2Phase = 'created' | 'bidding' | 'lot_result' | 'tactics' | 'tournament' | 'finished';
 export type Auction2FormationName = '4-3-3' | '4-4-2' | '3-5-2';
-export type Auction2Tactic = 'balanced' | 'counter' | 'aggressive';
+/** 'manager': the style of the manager the seat bought. */
+export type Auction2Tactic = 'balanced' | 'counter' | 'aggressive' | 'manager';
 export type Auction2LotResolution = 'sold' | 'assigned' | 'unsold';
 
 export interface Auction2Footballer {
@@ -25,20 +29,38 @@ export interface Auction2Footballer {
   /** Present only once the player is sold. */
   rating?: number;
   academy?: boolean;
+  /** The exact position he is known for, and others he also plays. Missing: at home anywhere in his line. */
+  position?: Auction2Position | null;
+  altPositions?: Auction2Position[];
+  /** For a squad member: the slot of his line he stands in (left to right), and whether he plays there. */
+  slotIndex?: number;
+  slot?: Auction2Position;
+  outOfPosition?: boolean;
+  /** In a lineup the manager set himself: the rating points his slot costs him. */
+  penalty?: number;
 }
 
 export interface Auction2Seat {
+  canAddFriend?: true;
   seatId: string;
   userId: string | null;
   displayName: string;
   avatarUrl: string | null;
+  ballId?: string | null;
   avatarCustomization: unknown | null;
+  country?: string | null;
+  favoriteClub?: string | null;
   tier: string | null;
   rp: number | null;
+  /** Season 3, for the versus screen (absent: switched off, a guest, or not read). */
+  card?: { country: string | null; clubId: string | null; flair: Flair | null };
   budget: number;
   maxBid: number;
   emptySlots: number;
   forfeited: boolean;
+  /** The manager this seat bought, and whether this match auctions managers at all. */
+  manager?: Auction2Manager | null;
+  managerNeeded?: boolean;
   /** The shape this manager is buying for; the default for everyone until the first lot opens. */
   formation?: string;
   required?: Record<PositionGroup, number>;
@@ -52,7 +74,10 @@ export interface Auction2Seat {
 export interface Auction2Lot {
   lotId: string;
   lotIndex: number;
-  positionGroup: PositionGroup;
+  /** A line of the squad, or 'MGR' for a manager lot. */
+  positionGroup: PositionGroup | 'MGR';
+  /** Set on a manager lot. */
+  manager?: Auction2Manager | null;
   footballer: Auction2Footballer;
   eligibleSeatIds: string[];
   outSeatIds: string[];
@@ -174,7 +199,7 @@ export interface Auction2Awards {
 
 export interface Auction2Fixture {
   fixtureId: string;
-  stage: 'league' | 'final';
+  stage: 'league' | 'semi' | 'final';
   matchday: number;
   homeSeatId: string;
   awaySeatId: string;
@@ -221,9 +246,13 @@ export interface Auction2Tournament {
   teams: Auction2TeamStrength[];
   league: Auction2Fixture[];
   table: Auction2TableRow[];
+  /** Five or six managers: 1st v 4th and 2nd v 3rd after the league, the winners to the final. */
+  semis?: Auction2Fixture[];
   final: Auction2Fixture;
   championSeatId: string;
   awards?: Auction2Awards;
+  /** Each manager's chance to win the title, in whole percent, simulated when the league started. */
+  titleChances?: Record<string, number>;
 }
 
 export interface Auction2Ranking {
@@ -240,12 +269,62 @@ export interface Auction2Ranking {
 
 export interface Auction2Timeline {
   introMs: number;
+  /** The last part of the intro: the market report (steals and flops) once the squads have been shown. */
+  marketMs?: number;
   matchdayMs: number;
   tableMs: number;
+  /** After this matchday's table the managers may change their tactic… */
+  changeAfterMatchday?: number;
+  /** …and after every later matchday's table too: a team talk before each match, the final included. */
+  changeEvery?: boolean;
+  /** …for this long. */
+  changeMs?: number;
+  /** The talk after this matchday is the January transfer window, `transferMs` long (home-and-away leagues). */
+  transferAfterMatchday?: number;
+  transferMs?: number;
+  /** Both semi-finals at once, when the tournament has them. */
+  semiMs?: number;
   finalMs: number;
   /** Added only when the final goes to penalties. */
   shootoutMs?: number;
   awardsMs?: number;
+}
+
+/** January transfer window: one player of the spun club and season (Football Draft's squads and season ratings). */
+export interface Auction2TransferPlayer {
+  id: string;
+  name: string;
+  /** The line he plays, then the others he covers. */
+  lines: PositionGroup[];
+  position: Auction2Position | null;
+  rating: number;
+  fee: number;
+  apps: number;
+  goals: number;
+}
+
+export interface Auction2TransferOffer {
+  clubId: string;
+  club: string;
+  season: string;
+  leagueId: string;
+  players: Auction2TransferPlayer[];
+}
+
+export interface Auction2TransferDeal {
+  seatId: string;
+  club: string;
+  season: string;
+  in: { id: string; name: string; rating: number };
+  out: { id: string; name: string; rating: number | null };
+  fee: number;
+}
+
+/** Every manager's spin is public; what each picks stays his until the window closes, then the deals are public. */
+export interface Auction2TransferWindow {
+  matchday: number;
+  offers: Record<string, Auction2TransferOffer> | null;
+  deals: Auction2TransferDeal[] | null;
 }
 
 export interface Auction2State {
@@ -255,7 +334,10 @@ export interface Auction2State {
   formation: string;
   required: Record<PositionGroup, number>;
   category: { id: string; slug: string; title: Record<string, string> } | null;
-  rules: { minBid: number; bidStep: number; bidClockMs: number };
+  /** Started from a friendly room: "play again" opens a new room, not the ranked queue. */
+  friendly?: true;
+  /** `raiseClockMs`: the clock every bid restarts once a lot has a bid (ranked: shorter). Older servers send none. */
+  rules: { minBid: number; bidStep: number; bidClockMs: number; raiseClockMs?: number };
   seats: Auction2Seat[];
   currentLot: Auction2Lot | null;
   lotsPlayed: number;
@@ -266,9 +348,15 @@ export interface Auction2State {
   tournament: Auction2Tournament | null;
   tournamentStartedAt: string | null;
   tournamentTimeline: Auction2Timeline;
+  /** True once the team talk has closed and the rest of the league was replayed with the new tactics. */
+  tournamentRevised?: boolean;
+  /** How many team talks have closed: after each one the matches still to come are new. */
+  tournamentRevisions?: number;
   rankings: Auction2Ranking[] | null;
   createdAt: string;
   updatedAt: string;
+  /** The January transfer window, when this league has one. Absent from older servers. */
+  transferWindow?: Auction2TransferWindow | null;
 }
 
 export type Auction2StateEvent =
@@ -289,7 +377,11 @@ export interface Auction2StatePayload {
   serverNow: string;
   event: Auction2StateEvent;
   /** Only when the server answers this screen's own sync: this manager's choices, hidden from the table until revealed. */
-  own?: { formation: string; tactic: Auction2Tactic | null; tacticReady: boolean };
+  own?: {
+    formation: string; tactic: Auction2Tactic | null; tacticReady: boolean; formationReady?: boolean; nextTactic?: Auction2Tactic | null; lineup?: { formation: string; order: string[] } | null;
+    /** His pick in the January window: absent = none yet, null = he signs nobody. */
+    transfer?: { inId: string; outId: string } | null;
+  };
 }
 
 export interface Auction2FinishedPayload {

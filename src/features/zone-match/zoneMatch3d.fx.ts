@@ -8,7 +8,7 @@
 
 import { FLOODLIGHT_MS, TIKI_TAKA_DUELS, type CardId } from './zoneMatch.cards';
 import { outcomeReason, type OutcomeReason } from './zoneMatch.reason';
-import { activeCards, sabotageOn, type CardEvent, type MatchState } from './zoneMatch.machine';
+import { activeCards, roundOpening, sabotageOn, type CardEvent, type MatchState } from './zoneMatch.machine';
 import type { ZoneSide } from './zoneMatch.rules';
 
 export interface ResultCard {
@@ -60,7 +60,7 @@ const FOG_STEPS = ['reveal', 'mcq', 'mcqReveal'];
 
 export function cardFx(state: MatchState, moment: CardEvent | null): CardFx {
   // A round's category pick still holds the last duel's cards: nothing is in play until the next duel's reveal.
-  const playing = state.stage === 'play' && state.battleStep !== 'cards' && state.battleStep !== 'category';
+  const playing = state.stage === 'play' && state.battleStep !== 'cards' && !roundOpening(state);
   const active = playing ? activeCards(state) : { player: [], opponent: [] };
   const holder = (card: CardId): ZoneSide | null => SIDES.find((side) => active[side].includes(card)) ?? null;
   const homes = SIDES.filter((side) => active[side].includes('home-advantage'));
@@ -99,7 +99,7 @@ export function cardFx(state: MatchState, moment: CardEvent | null): CardFx {
       return side && state.mcq?.firstMiss[side] == null ? side : null;
     })(),
     booked: SIDES.filter((side) => {
-      const duel = state.battleStep === 'category' ? state.duelNo + 1 : state.duelNo;
+      const duel = roundOpening(state) ? state.duelNo + 1 : state.duelNo;
       return state.stage === 'play' && state.yellowThrough[side] > 0 && duel <= state.yellowThrough[side];
     }),
     offside: holder('offside-trap'),

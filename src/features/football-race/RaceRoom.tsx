@@ -40,11 +40,12 @@ const TONES = ["bg-brand-blue", "bg-brand-orange", "bg-brand-purple", "bg-brand-
 /** The nation's flag; an invented nation (no flag) gets a coloured badge with its letters. */
 export function NationFlag({ nation, round = false, className }: { nation: RaceNation; round?: boolean; className?: string }) {
   const shape = round ? "rounded-full" : "rounded-[4px]";
-  if (nation.flag) {
+  const [failedFlag, setFailedFlag] = useState<string>();
+  if (nation.flag && failedFlag !== nation.flag) {
     return (
       <span aria-hidden className={cn("relative inline-block shrink-0 overflow-hidden bg-white/10", shape, className)}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={footballGridAssetUrl(`/assets/football-grid/flags/${nation.flag}.svg`) ?? undefined} alt="" className="absolute inset-0 size-full object-cover" />
+        <img onError={() => setFailedFlag(nation.flag ?? undefined)} src={footballGridAssetUrl(`/assets/football-grid/flags/${nation.flag}.svg`) ?? undefined} alt="" className="absolute inset-0 size-full object-cover" />
       </span>
     );
   }
@@ -98,7 +99,7 @@ export function RaceTrack({ view, copy, locale }: { view: RaceView; copy: RaceCo
                 className={cn("flex items-stretch border-b border-white/30 last:border-b-0", me && "bg-brand-green/30", s.status === "left" && "opacity-50")}>
                 <div className="flex w-[5.25rem] shrink-0 items-center gap-1.5 border-r-2 border-white/70 px-1.5 py-1 lg:w-36">
                   <span className="relative shrink-0">
-                    {s.avatar && <DuelAvatar size="xs" customization={s.avatar} />}
+                    {s.avatar && <DuelAvatar size="xs" flair={s.flair} customization={s.avatar} />}
                     {view.phase === "pick" && s.picked && (
                       <span className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full bg-brand-green ring-2 ring-fut-pitch"><Check className="size-2.5" strokeWidth={4} /></span>
                     )}
@@ -119,9 +120,9 @@ export function RaceTrack({ view, copy, locale }: { view: RaceView; copy: RaceCo
                   </div>
                   {/* The flag travels inside an inset box, so on a narrow lane it never leaves the pitch at either end. */}
                   <div className={cn("absolute inset-y-0", tight ? "inset-x-3.5" : "inset-x-[1.125rem]")}>
-                    <motion.span className="absolute top-1/2 z-10" initial={false} style={{ x: "-50%", y: "-50%" }}
+                    <motion.span className="absolute top-1/2 z-10 flex" initial={false} style={{ x: "-50%", y: "-50%" }}
                       animate={{ left: `${(at / view.target) * 100}%` }} transition={{ type: "spring", stiffness: 240, damping: 22 }}>
-                      <NationFlag nation={s.nation} round className={cn("block ring-2", tight ? "size-6" : "size-8", me ? "ring-brand-yellow" : "ring-white")} />
+                      <NationFlag nation={s.nation} round className={cn("ring-2", tight ? "size-6" : "size-8", me ? "ring-brand-yellow" : "ring-white")} />
                       {s.position > view.target && (
                         <span className="absolute -left-2 -top-1.5 rounded-full bg-brand-yellow px-1 text-[9px] font-black text-black" style={poppins}>+{s.position - view.target}</span>
                       )}
@@ -314,7 +315,7 @@ export function RevealCard({ view, wording, copy, locale }: { view: RaceView; wo
   return (
     <motion.section key={`${view.round}-${index}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} role="status" className="rounded-3xl bg-white px-4 py-4 text-surface-page shadow-lg">
       <div className="flex items-center gap-2">
-        {picker.avatar && <DuelAvatar size="xs" customization={picker.avatar} />}
+        {picker.avatar && <DuelAvatar size="xs" flair={picker.flair} customization={picker.avatar} />}
         <p className="min-w-0 flex-1 text-xs font-bold text-surface-page/70 break-words">{item.auto ? copy.autoPicked(mine ? copy.you : picker.name) : mine ? copy.youPicked : copy.picked(picker.name)}</p>
         {total > 1 && <span className="shrink-0 rounded-full bg-surface-page/10 px-2 py-0.5 text-[10px] font-black tabular-nums" style={poppins}>{copy.step(index + 1, total)}</span>}
       </div>
@@ -424,7 +425,7 @@ export function RaceIntro({ view, wording, locale, secondsLeft }: { view: RaceVi
         {view.seats.map((s, i) => (
           <motion.li key={s.seat} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.08 * i }} className="flex min-w-0 flex-col items-center gap-1.5">
             <span className="relative">
-              {s.avatar && <DuelAvatar size="md" customization={s.avatar} />}
+              {s.avatar && <DuelAvatar size="md" flair={s.flair} customization={s.avatar} />}
               <NationFlag nation={s.nation} round className="absolute -bottom-1 -right-2 size-7 ring-2 ring-surface-page-alt" />
             </span>
             <span className="w-full text-center text-sm font-black uppercase leading-tight break-words [overflow-wrap:anywhere]" style={poppins}>{l10n(s.nation.name, locale)}</span>
@@ -476,7 +477,7 @@ export function RaceResults({ view, locale, onRoom, onExit }: { view: RaceView; 
 
 /** Before the race: the dealt nations, picked in turn. On your turn tap one; a taken nation shows who took it. */
 export function RaceDraft({ nations, seats, mySeat, draft, tournament, locale, secondsLeft, onPick, busy = false }: {
-  nations: RaceNation[]; seats: Array<{ seat: number; name: string; avatar?: AvatarCustomization }>; mySeat: number; draft: DraftState;
+  nations: RaceNation[]; seats: Array<{ seat: number; name: string; flair?: import("@/features/flair/api").Flair | null; avatar?: AvatarCustomization }>; mySeat: number; draft: DraftState;
   tournament: L10n | null; locale: string; secondsLeft: number | null; onPick: (nationId: string) => void; busy?: boolean;
 }) {
   const copy = raceCopy(locale);
@@ -503,7 +504,7 @@ export function RaceDraft({ nations, seats, mySeat, draft, tournament, locale, s
           return (
             <li key={seat} className={cn("flex w-16 flex-col items-center gap-1 rounded-2xl py-1.5", i === draft.turn && !draft.done && "bg-brand-yellow/15 ring-2 ring-brand-yellow")}>
               <span className="relative">
-                {s.avatar && <DuelAvatar size="sm" customization={s.avatar} />}
+                {s.avatar && <DuelAvatar size="sm" flair={s.flair} customization={s.avatar} />}
                 {nation && <NationFlag nation={nation} round className="absolute -bottom-1 -right-2 size-6 ring-2 ring-surface-page-alt" />}
               </span>
               <span className={cn("w-full text-center text-[10px] font-black leading-tight break-words", seat === mySeat ? "text-brand-yellow" : "text-white/70")} style={poppins}>{seat === mySeat ? copy.you : s.name}</span>
@@ -525,7 +526,7 @@ export function RaceDraft({ nations, seats, mySeat, draft, tournament, locale, s
               <span className="text-center text-sm font-black uppercase leading-tight break-words" style={poppins}>{l10n(n.name, locale)}</span>
               {by >= 0 && (
                 <span className="absolute right-2 top-2 flex items-center gap-1 text-[10px] font-bold text-white/70">
-                  {seats[by].avatar && <DuelAvatar size="xs" customization={seats[by].avatar!} />}
+                  {seats[by].avatar && <DuelAvatar size="xs" flair={seats[by].flair} customization={seats[by].avatar!} />}
                   {draft.auto[by] && <span>{copy.draftAuto}</span>}
                 </span>
               )}

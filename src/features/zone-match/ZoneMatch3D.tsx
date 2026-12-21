@@ -8,14 +8,19 @@
  */
 
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { motion } from 'motion/react';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
 import type { AvatarCustomization } from '@/types/game';
 import type { CardEvent, MatchState } from './zoneMatch.machine';
 import { otherZoneSide, type ZoneSide } from './zoneMatch.rules';
-import type { DirectorInput } from './zoneMatch3d.director';
-import type { SceneInsets } from './ZoneMatch3DScene';
+import type { DirectorInput, GoalBeats } from './zoneMatch3d.director';
+import { slowWindow, type SlowMoClock } from './zoneMatch.replay';
+import type { SceneInsets, ZoneMatch3DSceneProps } from './ZoneMatch3DScene';
+import { useMyStadium } from '@/features/stage/myLoadout';
+import { detailForTier } from '@/features/stadiums/themes';
+import type { ThemeDetail } from '@/features/stadium/theme';
+import { initialTier } from '@/features/stage/stageTier';
 import { cardFx, type CardFx } from './zoneMatch3d.fx';
 import type { Mark } from './zoneMatch.reason';
 import { CutoutLayer, createCutoutRegistry } from './ZoneMatch3DCutouts';
@@ -23,11 +28,18 @@ import { useWebGL } from './zoneMatch3d.webgl';
 import type { SceneClock } from './zoneMatch3d.clock';
 import { SIDE_COLOR } from './zoneMatch3d.layout';
 import { useZoneCopy } from './useZoneCopy';
+import { useEquippedCelebration, useEquippedTifo } from '@/features/play-redesign/cosmetics/quizMatchItems';
+import { useZoneLoadouts, useZoneMatchSeed } from './zoneMatch.loadouts';
+import { SEASON_3_ENABLED } from '@/lib/config';
+import type { StandTeams } from '@/features/stadium/Stadium3D';
+import { crowdInput, standTeams, type CrowdInput } from './zoneMatch.crowd';
+import { TifoOverride } from './zoneMatch.tifos';
 
 // Raw colours live in style objects: the brand-colour audit forbids hex Tailwind classes.
 const MUD_BROWN = '#4a2e17';
 const YOU_INK = '#1645FF';
-const FRAME_BG = '#07111d';
+/** Behind the canvas until its first frame (WebGL check, scene build): dark stands over the pitch, not a dark field. */
+const FRAME_BG = 'linear-gradient(180deg, #07111d 0%, #142036 20%, #1d5c45 30%, #2c7f5c 100%)';
 const MARK_RIGHT = '#58CC02';
 const BOOKED_YELLOW = '#FFD60A';
 const MARK_WRONG = '#FF4B4B';
@@ -37,14 +49,25 @@ const ZoneMatch3DScene = dynamic(() => import('./ZoneMatch3DScene'), { ssr: fals
 export interface ZoneMatch3DSeat {
   name: string;
   avatarCustomization: AvatarCustomization | null;
+  /** Favourite club: the colours of that player's half of the stands (Season 3). */
+  clubId?: string | null;
+}
+
+/** Season 3: the two halves' colours, from the real seats (stable while the seats' looks don't change). */
+export function useStandTeams(player: ZoneMatch3DSeat, opponent: ZoneMatch3DSeat): StandTeams | null {
+  const { avatarCustomization: a, clubId: ac } = player;
+  const { avatarCustomization: b, clubId: bc } = opponent;
+  return useMemo(() => (SEASON_3_ENABLED ? standTeams({ avatarCustomization: a, clubId: ac }, { avatarCustomization: b, clubId: bc }) : null), [a, ac, b, bc]);
 }
 
 const FALLBACK_AVATAR: AvatarCustomization = { skin: 'skin_male_white', jersey: 'jersey_green', hair: 'hair_boy_basic' };
 
 /** What the director needs from the match: which duel, the step it is at, and the cards that shape the result. */
 export function directorInput(
-  state: Pick<MatchState, 'battleStep' | 'possession' | 'outcome' | 'outcomeFrom' | 'outcomeNote' | 'duelNo'>,
+  state: Pick<MatchState, 'battleStep' | 'possession' | 'outcome' | 'outcomeFrom' | 'outcomeNote' | 'duelNo'> & Partial<Pick<MatchState, 'score'>>,
   fx: Pick<CardFx, 'results' | 'gloves' | 'goldenBoot'>,
+  salt = 0,
+  celebrations?: DirectorInput['celebrations'],
 ): DirectorInput {
   if (state.battleStep === 'outcome' && state.outcome && state.outcomeFrom) {
     const attacker = state.outcomeFrom.attacker;
@@ -54,7 +77,9 @@ export function directorInput(
       from: state.outcomeFrom,
       outcome: state.outcome,
       key: `outcome-${state.duelNo}-${state.outcome.kind}`,
-      seed: state.duelNo,
+      // Goals count up, so no match repeats a goal or a celebration; the salt varies where each match starts.
+      seed: salt + (state.outcome.kind === 'goal' && state.score ? state.score.player + state.score.opponent : state.duelNo),
+      celebrations,
       cards: {
         results: fx.results,
         note: state.outcomeNote,
@@ -166,7 +191,10 @@ export function ZoneMatch3D({
   moment,
   swapSides = false,
   underlay,
+  replay,
 }: {
+  /** The full-time replay of a goal: the scene runs on this clock (slow through the shot) from another camera. */
+  replay?: SlowMoClock;
   state: MatchState;
   /** The card moment the 2D pop-up shows right now (CardMoments); the scene plays its effect alongside. */
   moment: CardEvent | null;
@@ -183,9 +211,45 @@ export function ZoneMatch3D({
   underlay?: ReactNode;
 }) {
   const fx = useMemo(() => cardFx(state, moment), [state, moment]);
-  const input = useMemo(() => directorInput(state, fx), [state, fx]);
+  const matchSeed = useZoneMatchSeed();
+  const [salt] = useState(() => (matchSeed ? matchSeed % 1000 : Math.floor(Math.random() * 1000)));
+  // Your goals play the celebration you equipped (Season 3); a v5 match sends both seats' (the scorer's plays for both
+  // viewers), otherwise the opponent's cycle the free set. In a swapped shootout view you stand in the other slot.
+  const loadouts = useZoneLoadouts();
+  const equippedCelebration = useEquippedCelebration();
+  const mine = loadouts?.you.celebration ?? equippedCelebration;
+  const theirs = loadouts?.them.celebration ?? null;
+  const celebrations = useMemo(() => {
+    if (!mine && !theirs) return undefined;
+    const you = swapSides ? 'opponent' : 'player';
+    const them = swapSides ? 'player' : 'opponent';
+    return { ...(mine ? { [you]: mine } : {}), ...(theirs ? { [them]: theirs } : {}) };
+  }, [mine, theirs, swapSides]);
+  const input = useMemo(() => {
+    const base = directorInput(state, fx, salt, celebrations);
+    // As the replay's goal starts, the director hands its beats over: the clock slows from just before the boot meets
+    // the ball until the net has taken it.
+    return replay ? { ...base, replay: { arm: (beats: GoalBeats) => replay.arm(slowWindow(beats)) } } : base;
+  }, [state, fx, salt, celebrations, replay]);
+  // Season 3: home and away halves that follow the match, and both seats' tifos (from the server's loadouts in v5).
+  const teams = useStandTeams(player, opponent);
+  const equippedTifo = useEquippedTifo();
+  const override = useContext(TifoOverride);
+  const tifo = override === undefined ? loadouts?.you.tifo ?? equippedTifo : override;
+  // A v5 match: the opponent's tifo goes up too (their first goal; the kick-off / last round when it is theirs).
+  const theirTifo = loadouts ? loadouts.them.tifo : undefined;
+  const crowd = useMemo(() => (teams ? crowdInput(state, teams, tifo, swapSides, theirTifo) : null), [state, teams, tifo, swapSides, theirTifo]);
+  // Your home stadium (the profile's pick), drawn in as much detail as the device's 3D tier allows.
+  const homeTheme = useMyStadium().theme?.stadium ?? null;
+  const detail = useRef<ThemeDetail | null>(null);
+  const stadium = useMemo(() => {
+    if (!homeTheme) return null;
+    // Probed once, and only with a stadium to draw.
+    detail.current ??= detailForTier(initialTier());
+    return { theme: homeTheme, detail: detail.current };
+  }, [homeTheme]);
   // The sky shot labels each ball itself: the nameplates step out of its sky.
-  return <ZoneMatch3DView input={input} fx={fx} player={player} opponent={opponent} insets={insets} fallback={fallback} plates={state.battleStep !== 'numericReveal'} swapSides={swapSides} underlay={underlay} />;
+  return <ZoneMatch3DView input={input} fx={fx} player={player} opponent={opponent} insets={insets} fallback={fallback} plates={state.battleStep !== 'numericReveal' && !replay} swapSides={swapSides} underlay={underlay} teams={teams} crowd={crowd} clock={replay} stadium={stadium} />;
 }
 
 /** The 3D view from the director's input and the card effects directly (the match above; the dev animation lab). */
@@ -200,7 +264,15 @@ export function ZoneMatch3DView({
   clock,
   swapSides = false,
   underlay,
+  teams = null,
+  crowd = null,
+  stadium = null,
 }: {
+  /** Season 3 crowd (zoneMatch.crowd): home and away colours, and what the match says to them. */
+  teams?: StandTeams | null;
+  crowd?: CrowdInput | null;
+  /** Your home stadium (the profile's pick); omitted: the default bowl. */
+  stadium?: ZoneMatch3DSceneProps['stadium'];
   input: DirectorInput;
   fx: CardFx;
   player: ZoneMatch3DSeat;
@@ -222,10 +294,12 @@ export function ZoneMatch3DView({
   const onFailure = useCallback(() => setFailed(true), []);
   const inputRef = useRef<DirectorInput>(input);
   const fxRef = useRef<CardFx>(fx);
+  const crowdRef = useRef<CrowdInput | null>(crowd);
   useLayoutEffect(() => {
     inputRef.current = input;
     fxRef.current = fx;
-  }, [input, fx]);
+    crowdRef.current = crowd;
+  }, [input, fx, crowd]);
   const insetsRef = useRef<SceneInsets>(insets);
   useLayoutEffect(() => {
     insetsRef.current = insets;
@@ -271,7 +345,7 @@ export function ZoneMatch3DView({
       aria-hidden
     >
       {webgl && (
-        <ZoneMatch3DScene input={inputRef} fx={fxRef} cutouts={cutouts} plates={plates} anchors={anchors} swapColors={swapSides} overlays={overlays} insets={insetsRef} visible={visibleRef} onFailure={onFailure} clock={clock} />
+        <ZoneMatch3DScene input={inputRef} fx={fxRef} cutouts={cutouts} plates={plates} anchors={anchors} swapColors={swapSides} overlays={overlays} insets={insetsRef} visible={visibleRef} onFailure={onFailure} clock={clock} teams={teams} crowd={crowdRef} stadium={stadium} />
       )}
       {/* Speed lines for a sprint or a break; the scene sets their opacity. */}
       <div

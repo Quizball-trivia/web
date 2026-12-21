@@ -1,5 +1,6 @@
 import { avatarAssetUrl } from "./assetUrl";
 import { COLLECTION_PARTS } from "./collection";
+import { KIT_PARTS, type KitColors, type KitSlot } from "./kit";
 import type { AvatarCustomization } from "@/types/game";
 
 /**
@@ -20,7 +21,7 @@ import type { AvatarCustomization } from "@/types/game";
  * group bounding rect for these and the visual fit is good).
  */
 
-export type AvatarSlot = "jersey" | "facialHair" | "glasses" | "hair" | "headwear" | "earwear" | "armwear" | "wristwear" | "facePaint";
+export type AvatarSlot = "jersey" | "facialHair" | "glasses" | "hair" | "headwear" | "earwear" | "armwear" | "wristwear" | "facePaint" | KitSlot;
 type AvatarSkinId = NonNullable<AvatarCustomization["skin"]>;
 type AvatarHairId = NonNullable<AvatarCustomization["hair"]>;
 type AvatarGlassesId = NonNullable<AvatarCustomization["glasses"]>;
@@ -57,6 +58,10 @@ export interface AvatarPart {
   hairFrontPercent?: number;
   storeHairFrontPercent?: number;
   clipPath?: string;
+  /** Shorts, socks and boots are drawn in code from these colours; `asset` stays empty. */
+  kit?: KitColors;
+  /** Famous boots: their own item picture, drawn from photos of the real pair. */
+  art?: string;
   free?: boolean;
   priceCoins?: number;
   productSlug?: string;
@@ -736,6 +741,7 @@ export const EXTRA_PARTS = COLLECTION_PARTS.filter(p => (EXTRA_SLOTS as readonly
 
 export const ALL_AVATAR_PARTS: AvatarPart[] = [
   ...EXTRA_PARTS,
+  ...KIT_PARTS,
   ...JERSEY_PARTS,
   ...HAIR_PARTS,
   ...GLASSES_PARTS,

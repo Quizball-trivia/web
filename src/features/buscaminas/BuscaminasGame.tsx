@@ -14,14 +14,19 @@ import { findPublicGameByModeId, relatedPublishedGames } from "@/lib/seo/public-
 import { PublicCardGrid } from "@/features/marketing/public/PublicCards";
 import type { Locale } from "@/lib/i18n/locale";
 import {
-  TARGETS_PER_ROUND, addDays, dailyMaxScore, dailyResults, dailyRoundsFor, dailyRoundsOf, dailyScoreOf, defaultDayFor, extendedRoundsPlayed, isDailyDone, isLiveDay, playableDays, puzzleDayFor, puzzleNumber, releaseDay, resultGrid,
+  LAUNCH_DAY, TARGETS_PER_ROUND, addDays, dailyMaxScore, dailyResults, dailyRoundsFor, dailyRoundsOf, dailyScoreOf, defaultDayFor, extendedRoundsPlayed, isDailyDone, isLiveDay, playableDays, puzzleDayFor, puzzleNumber, releaseDay, resultGrid,
   type BuscaminasCard, type BuscaminasDay, type BuscaminasRound, type RoundResult,
 } from "./buscaminas.logic";
 import { clearRun, finishedScores, inProgressDays, loadRun, saveRun, streakFrom } from "./buscaminas.storage";
+import { isTodayMissing, TodayMissingNote } from "@/features/wordgames/daily/TodayMissingNote";
 import { BuscaminasLeaderboard } from "./BuscaminasLeaderboard";
 import { SignInLink } from "@/features/marketing/public/PublicLinks";
 import { BuscaminasApiError, buscaminasApi, describeFailure, isNetworkFailure, type BuscaminasRun, type BuscaminasRunState } from "@/lib/repositories/buscaminas.repo";
 import { buscaminasCopy, promptFor } from "./buscaminas.copy";
+import { useStageSet } from "@/features/stage/set/stageSet";
+import { SoloStage } from "@/features/wordgames/SoloStage";
+import { buscaminasStage } from "./buscaminas.stage";
+import { soloMinesView } from "./buscaminas.solo";
 import { encodeShare } from "./buscaminas.share";
 import { actionOf, trackActionError, trackActionRecovered, trackArchiveOpen, trackLoadError, trackReport, trackRoundEnd, trackRunComplete, trackRunStart, trackShare } from "./buscaminas.analytics";
 import { PlayWithFriendButton } from "@/features/duel/PlayWithFriendButton";
@@ -55,11 +60,16 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
 }) {
   const c = buscaminasCopy(locale);
   const [today, setToday] = useState(() => releaseDay());
-  const days = useMemo(() => playableDays(today), [today]);
+  const [versions, setVersions] = useState<Record<string, number> | undefined>(undefined);
+  /** The release day the index was read on: an index from before midnight says nothing about the new day. */
+  const [indexDay, setIndexDay] = useState<string | null>(null);
+  const todayMissing = isTodayMissing(versions, indexDay, today, LAUNCH_DAY);
+  const days = useMemo(() => playableDays(today).filter((d) => !todayMissing || !versions || d in versions), [today, todayMissing, versions]);
   // An archive pick or a started board stays put; otherwise the screen follows today's puzzle across midnight.
   const [chosenDay, setChosenDay] = useState<string | null>(() => (initialDay && playableDays(releaseDay()).includes(initialDay) ? initialDay : null));
   const [lockedDay, setLockedDay] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const firstTodayRef = useRef(today);
   const startedRef = useRef(false);
   const replayPendingRef = useRef(false);
   const currentDayRef = useRef<string | null>(null);
@@ -70,12 +80,13 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
   const userId = useAuthStore((s) => s.user?.id);
   const owner = authStatus === "authenticated" && userId ? userId : "guest";
   const liveDay = puzzleDayFor(today);
-  const day = chosenDay ?? lockedDay ?? defaultDayFor(today, owner !== "guest");
-  const guestOnPastBoard = owner === "guest" && !isLiveDay(day, today) && isLiveDay(liveDay, today);
+  // Nothing stored for today: the newest stored day opens, and the screen says it is an older one.
+  const day = chosenDay ?? lockedDay ?? ((todayMissing ? days[0] : undefined) ?? defaultDayFor(today, owner !== "guest"));
+  const live = isLiveDay(liveDay, today) && !todayMissing;
+  const guestOnPastBoard = owner === "guest" && !isLiveDay(day, today) && live;
   const guestOnYesterday = guestOnPastBoard && day === addDays(liveDay, -1);
   // Guests can't open today's live board; they see it listed as needing an account instead.
-  const openableDays = useMemo(() => (owner === "guest" && isLiveDay(liveDay, today) ? days.filter((d) => d !== liveDay) : days), [days, liveDay, owner, today]);
-  const [versions, setVersions] = useState<Record<string, number> | undefined>(undefined);
+  const openableDays = useMemo(() => (owner === "guest" && live ? days.filter((d) => d !== liveDay) : days), [days, live, liveDay, owner]);
   const authReady = authStatus !== "loading";
   const [attempt, setAttempt] = useState(0);
   const loadKey = `${day}#${attempt}#${owner}`;
@@ -83,6 +94,8 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
   const [failedKey, setFailedKey] = useState<string | null>(null);
   const content = loaded?.key === loadKey ? loaded.data : null;
   const loadFailed = failedKey === loadKey;
+  /** The index holds no day at all and the board could not be had: today's is simply not there yet. */
+  const noBoard = loadFailed && todayMissing && days.length === 0;
   const [run, setRun] = useState<BuscaminasRun | null>(null);
   const [view, setView] = useState<View>("intro");
   const [pending, setPending] = useState<string | null>(null);
@@ -112,12 +125,13 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(boardsUrl, { signal: controller.signal })
+    const fresh = today !== firstTodayRef.current;
+    fetch(fresh ? `${boardsUrl}?r=${today}` : boardsUrl, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { days?: Record<string, number> } | null) => { if (data?.days) setVersions(data.days); })
+      .then((data: { days?: Record<string, number> } | null) => { if (data?.days) { setVersions(data.days); setIndexDay(today); } })
       .catch(() => {});
     return () => controller.abort();
-  }, []);
+  }, [today]);
 
   const loadRetriedRef = useRef(new Set<string>());
   useEffect(() => {
@@ -364,10 +378,16 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
     setView(target === day && state && isDailyDone(state) ? "end" : "intro");
   };
 
-  return (
+  const onStage = useMemo(() => (view === "play" && content && round && state ? soloMinesView(state, round, content.rounds.length) : null), [view, content, round, state]);
+  const screen = (
     <div ref={scrollRef} className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center text-white">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3">
-        {loadFailed ? (
+        {noBoard ? (
+          <Centered>
+            <TodayMissingNote locale={locale} day={null} />
+            {onExit && <ExitLink label={c.exit} onExit={onExit} />}
+          </Centered>
+        ) : loadFailed ? (
           <Centered>
             <p className="text-center text-sm text-white/80">{c.loadError}</p>
             <button type="button" onClick={() => setAttempt((n) => n + 1)} className="mt-4 h-11 rounded-full bg-brand-yellow px-6 text-sm font-black uppercase text-black" style={poppins}>{c.retry}</button>
@@ -378,15 +398,16 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
         ) : view === "archive" ? (
           <Archive locale={locale} days={openableDays} lockedLiveDay={openableDays.length !== days.length ? liveDay : null} versions={versions} today={today} current={day} currentState={state} onBack={() => setView(state && isDailyDone(state) ? "end" : "intro")} onOpen={openDay} />
         ) : view === "end" && state ? (
-          <EndScreen locale={locale} day={day} liveDay={isLiveDay(liveDay, today) ? liveDay : null} guestOnYesterday={guestOnYesterday} state={state} days={days} versions={versions} boardRefresh={boardRefresh} totalRounds={content.rounds.length} onExtended={() => { setView("play"); scrollRef.current?.scrollTo?.({ top: 0 }); }} onArchive={() => setView("archive")} onExit={onExit} />
+          <EndScreen locale={locale} day={day} liveDay={live ? liveDay : null} todayMissing={todayMissing} guestOnYesterday={guestOnYesterday} state={state} days={days} versions={versions} boardRefresh={boardRefresh} totalRounds={content.rounds.length} onExtended={() => { setView("play"); scrollRef.current?.scrollTo?.({ top: 0 }); }} onArchive={() => setView("archive")} onExit={onExit} />
         ) : view === "intro" || !round || !state ? (
-          <Intro locale={locale} number={puzzleNumber(day)} shortRun={(state ? dailyRoundsOf(state) : dailyRoundsFor(day)) < content.rounds.length} state={state} busy={pending === "start"} notice={notice} guestOnPastBoard={guestOnPastBoard} guestOnYesterday={guestOnYesterday} onStart={start} onArchive={() => setView("archive")} onExit={onExit} />
+          <Intro locale={locale} number={puzzleNumber(day)} shortRun={(state ? dailyRoundsOf(state) : dailyRoundsFor(day)) < content.rounds.length} state={state} busy={pending === "start"} notice={notice} guestOnPastBoard={guestOnPastBoard} guestOnYesterday={guestOnYesterday} todayMissingDay={todayMissing ? day : null} onStart={start} onArchive={() => setView("archive")} onExit={onExit} />
         ) : (
           <Board locale={locale} content={content} round={round} state={state} pending={pending} notice={notice} onPick={pick} onBank={bank} onNext={advance} onExit={onExit} />
         )}
       </div>
     </div>
   );
+  return onStage ? <SoloStage spec={buscaminasStage} view={onStage} run={`${owner}:${day}`} locale={locale}>{screen}</SoloStage> : screen;
 }
 
 function Centered({ children }: { children: React.ReactNode }) {
@@ -406,7 +427,7 @@ function Brand({ locale, className }: { locale: Locale; className?: string }) {
   );
 }
 
-function Intro({ locale, number, shortRun, state, busy, notice, guestOnPastBoard, guestOnYesterday, onStart, onArchive, onExit }: { locale: Locale; number: number; shortRun: boolean; state: BuscaminasRunState | null; busy: boolean; notice: string | null; guestOnPastBoard: boolean; guestOnYesterday: boolean; onStart: () => void; onArchive: () => void; onExit?: () => void }) {
+function Intro({ locale, number, shortRun, state, busy, notice, guestOnPastBoard, guestOnYesterday, todayMissingDay, onStart, onArchive, onExit }: { locale: Locale; number: number; shortRun: boolean; state: BuscaminasRunState | null; busy: boolean; notice: string | null; guestOnPastBoard: boolean; guestOnYesterday: boolean; todayMissingDay: string | null; onStart: () => void; onArchive: () => void; onExit?: () => void }) {
   const c = buscaminasCopy(locale);
   const inProgress = Boolean(state && (state.round > 0 || state.picked.length > 0 || state.results.length > 0));
   return (
@@ -417,6 +438,7 @@ function Intro({ locale, number, shortRun, state, busy, notice, guestOnPastBoard
       <div className="flex flex-1 flex-col justify-center">
         <Brand locale={locale} className="text-3xl leading-none" />
         <p className="mt-2 text-sm font-bold text-white/60" style={poppins}>#{number}</p>
+        {todayMissingDay && <TodayMissingNote locale={locale} day={todayMissingDay} className="mt-4" />}
         {guestOnPastBoard && notice !== buscaminasCopy(locale).guestYesterday && (
           <div className="mt-4 rounded-2xl border border-brand-yellow/60 bg-brand-yellow/10 px-4 py-3">
             <p className="text-sm text-white/90">{guestOnYesterday ? c.guestYesterday : c.board.guestPlay}</p>
@@ -454,6 +476,7 @@ function Board({ locale, content, round, state, pending, notice, onPick, onBank,
   onPick: (card: BuscaminasCard) => void; onBank: () => void; onNext: () => void; onExit?: () => void;
 }) {
   const c = buscaminasCopy(locale);
+  const onSet = useStageSet() !== null;
   const targets = TARGETS_PER_ROUND;
   const found = state.found;
   const settled = state.settled;
@@ -496,7 +519,7 @@ function Board({ locale, content, round, state, pending, notice, onPick, onBank,
       </ol>
       </div>
 
-      <motion.div key={round.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-3 rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-3">
+      <motion.div key={round.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-2 rounded-2xl border border-white/10 bg-white/[0.07] px-3 py-2 sm:px-4 sm:py-3">
         <h2 className="text-balance text-center text-[17px] font-black leading-snug" style={poppins}>{promptFor(round.prompt, locale)}</h2>
       </motion.div>
 
@@ -509,7 +532,7 @@ function Board({ locale, content, round, state, pending, notice, onPick, onBank,
         </div>
       </div>
 
-      <div className="mt-3 grid grid-cols-4 gap-2">
+      <div className={cn("mt-3 grid grid-cols-4 gap-2", onSet && "max-[899px]:gap-1.5 max-[899px]:mt-2")}>
         {round.cards.map((card, index) => (
           <PlayerCard
             key={card.id}
@@ -528,7 +551,7 @@ function Board({ locale, content, round, state, pending, notice, onPick, onBank,
         ))}
       </div>
 
-      <div className="mt-auto pt-4">
+      <div className={cn("mt-auto pt-4", onSet && "min-[900px]:sticky bottom-0 max-[899px]:pt-2 -mx-2 rounded-t-2xl min-[900px]:bg-slate-950 px-2 pb-1")}>
         {notice && <p role="alert" className="mb-2 rounded-xl bg-brand-red-soft/20 px-3 py-2 text-center text-sm font-semibold">{notice}</p>}
         {settled ? (
           <div className="flex flex-col gap-2">
@@ -542,13 +565,13 @@ function Board({ locale, content, round, state, pending, notice, onPick, onBank,
           </div>
         ) : (
           <div className="flex flex-col gap-1.5">
-            <button type="button" onClick={onBank} disabled={found < 1 || pending !== null} className="h-14 rounded-full bg-brand-yellow text-base font-black uppercase tracking-wide text-black transition-opacity hover:bg-brand-yellow-deep disabled:opacity-40" style={poppins}>
+            <button type="button" onClick={onBank} disabled={found < 1 || pending !== null} className="min-h-12 py-2 sm:min-h-14 rounded-full bg-brand-yellow text-base font-black uppercase tracking-wide text-black transition-opacity hover:bg-brand-yellow-deep disabled:opacity-40" style={poppins}>
               {c.bank(found)}
             </button>
-            {found < 1 && <p className="text-center text-xs text-white/50">{c.bankHint}</p>}
+            {found < 1 && <p className={cn("text-center text-xs text-white/50", onSet && "max-[899px]:hidden")}>{c.bankHint}</p>}
           </div>
         )}
-        <button type="button" onClick={report} disabled={reported === round.id} className="mx-auto mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-white/45 hover:text-white/75 disabled:text-white/60">
+        <button type="button" onClick={report} disabled={reported === round.id} className="mx-auto mt-2.5 flex items-center gap-1.5 text-[11px] font-semibold text-white/45 hover:text-white/75 disabled:text-white/60">
           <Flag className="size-3" /> {reported === round.id ? c.reported : c.report}
         </button>
       </div>
@@ -561,6 +584,8 @@ function PlayerCard({ card, index, picked, mine, revealOk, revealMine, revealed,
   labels: { mine: string; fit: string }; onPick: () => void;
 }) {
   const [failed, setFailed] = useState(false);
+  // On a phone the wall above has the faces: the board is the same sixteen places as name keys.
+  const onSet = useStageSet() !== null;
   const hit = picked && !mine;
   const missedTarget = revealed && !picked && revealOk;
   const hiddenMine = revealed && !picked && revealMine;
@@ -586,25 +611,25 @@ function PlayerCard({ card, index, picked, mine, revealOk, revealMine, revealed,
           : "border-white/10 hover:border-white/35",
       )}
     >
-      <div className="relative aspect-[4/5] w-full bg-white/[0.04]">
+      <div className={cn("relative w-full bg-white/[0.04]", onSet ? "aspect-[4/5] [@media(max-height:940px)]:aspect-[6/5] max-[899px]:absolute max-[899px]:inset-0 max-[899px]:aspect-auto max-[899px]:[&>img]:hidden" : "aspect-[4/5]")}>
         {failed ? (
-          <div className="flex size-full items-center justify-center text-lg font-black text-white/40" style={poppins}>{initials}</div>
+          <div className={cn("flex size-full items-center justify-center text-lg font-black text-white/40", onSet && "max-[899px]:hidden")} style={poppins}>{initials}</div>
         ) : (
           <Image src={card.img} alt="" fill unoptimized sizes="96px" draggable={false} onError={() => setFailed(true)} className={cn("object-cover", mine && "saturate-50")} />
         )}
         {mine && <div className="absolute inset-0 bg-brand-red-soft/35" />}
         {(hit || mine || hiddenMine) && (
-          <span className={cn("absolute right-1 top-1 flex size-5 items-center justify-center rounded-full", hit ? "bg-brand-green-light text-black" : "bg-brand-red-soft text-white")}>
+          <span className={cn("absolute right-1 top-1 flex size-5 items-center justify-center rounded-full", onSet && "max-[899px]:right-0.5 max-[899px]:top-0.5 max-[899px]:size-3.5", hit ? "bg-brand-green-light text-black" : "bg-brand-red-soft text-white")}>
             {hit ? <Check className="size-3.5" strokeWidth={3.5} /> : <Bomb className="size-3" strokeWidth={2.5} />}
           </span>
         )}
       </div>
-      <span className={cn("flex min-h-[26px] items-center justify-center px-1 py-0.5 text-center font-black uppercase leading-[1.1] [overflow-wrap:anywhere]", card.name.length > 11 ? "text-[9px]" : "text-[10px]", hit ? "text-brand-green-light" : mine ? "text-brand-red-soft" : "text-white")} style={poppins}>{card.name}</span>
+      <span className={cn(onSet && "max-[899px]:relative max-[899px]:min-h-[42px] max-[899px]:w-full", onSet && (hit || mine || hiddenMine) && "max-[899px]:pt-4", "flex min-h-[26px] items-center justify-center px-1 py-0.5 text-center font-black uppercase leading-[1.1] [overflow-wrap:anywhere]", card.name.length > 11 || (onSet && card.name.length > 9) ? "text-[9px]" : "text-[10px]", hit ? "text-brand-green-light" : mine ? "text-brand-red-soft" : "text-white")} style={poppins}>{card.name}</span>
     </motion.button>
   );
 }
 
-function EndScreen({ locale, day, liveDay, guestOnYesterday, state, days, versions, boardRefresh, totalRounds, onExtended, onArchive, onExit }: { locale: Locale; day: string; liveDay: string | null; guestOnYesterday: boolean; state: BuscaminasRunState; days: string[]; versions?: Record<string, number>; boardRefresh: number; totalRounds: number; onExtended: () => void; onArchive: () => void; onExit?: () => void }) {
+function EndScreen({ locale, day, liveDay, todayMissing, guestOnYesterday, state, days, versions, boardRefresh, totalRounds, onExtended, onArchive, onExit }: { locale: Locale; day: string; liveDay: string | null; todayMissing: boolean; guestOnYesterday: boolean; state: BuscaminasRunState; days: string[]; versions?: Record<string, number>; boardRefresh: number; totalRounds: number; onExtended: () => void; onArchive: () => void; onExit?: () => void }) {
   const rankedDay = day === liveDay;
   const c = buscaminasCopy(locale);
   // The result is the daily run's: its score, squares and share. The extended challenge is offered (or summed up) below.
@@ -657,13 +682,14 @@ function EndScreen({ locale, day, liveDay, guestOnYesterday, state, days, versio
       trackShare({ puzzleId: day, method: "copy", result: "failed", score });
     }
   };
-  const isToday = day === days[0];
+  const isToday = day === days[0] && !todayMissing;
 
   return (
     <div className="flex flex-1 flex-col">
       {onExit && (
         <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
       )}
+      {todayMissing && <TodayMissingNote locale={locale} day={day} className="mt-3" />}
       <div className="mt-2 rounded-3xl bg-brand-blue p-5 text-center">
         <Brand locale={locale} className="text-lg" />
         <p className="text-xs font-bold text-white/70" style={poppins}>#{number}{dailyTotal < totalRounds ? ` · ${c.end.daily}` : ""}</p>
@@ -672,7 +698,7 @@ function EndScreen({ locale, day, liveDay, guestOnYesterday, state, days, versio
         {state.ranked && state.rank ? (
           <p className="mx-auto mt-3 w-fit rounded-full bg-brand-yellow px-4 py-1 text-sm font-black text-black" style={poppins}>{c.board.rank(state.rank)}</p>
         ) : (
-          <p className="mt-3 text-xs text-white/70">{guest ? (guestOnYesterday ? c.guestYesterday : c.board.guestPlay) : rankedDay ? null : c.board.unranked}</p>
+          <p className="mt-3 text-xs text-white/70">{guest && !todayMissing ? (guestOnYesterday ? c.guestYesterday : c.board.guestPlay) : rankedDay ? null : c.board.unranked}</p>
         )}
         <p aria-hidden className="mt-4 whitespace-pre text-xl leading-snug tracking-[0.12em]">{grid}</p>
         <dl className="mt-4 grid grid-cols-3 gap-2 text-center">

@@ -17,9 +17,11 @@ import { storage, STORAGE_KEYS } from "@/utils/storage";
  * principal first, then opens the game in practice-bot mode; a member goes to
  * the normal online flow. When guest play is refused (provisioning off, rate
  * limit) the visitor is sent to sign in, like every other member-only CTA.
+ * `guestHref: null` = guests cannot play this game (sign in instead);
+ * `guestSession: false` = a local game that needs no server principal.
  */
-export function PlayNowLink({ modeId, locale, guestHref, memberHref, className, children }: {
-  modeId: string; locale: string; guestHref: string; memberHref: string; className?: string; children: ReactNode;
+export function PlayNowLink({ modeId, locale, guestHref, memberHref, guestSession = true, className, children }: {
+  modeId: string; locale: string; guestHref: string | null; memberHref: string; guestSession?: boolean; className?: string; children: ReactNode;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -37,9 +39,15 @@ export function PlayNowLink({ modeId, locale, guestHref, memberHref, className, 
       router.push(memberHref);
       return;
     }
+    if (!guestHref) {
+      rememberPostAuthRedirect(pathname);
+      trackPlayNowClick({ modeId, access: "guest", destination: SIGN_IN_PATH });
+      router.push(SIGN_IN_PATH);
+      return;
+    }
     setBusy(true);
     try {
-      const guest = await ensureGuestPrincipal(locale);
+      const guest = guestSession ? await ensureGuestPrincipal(locale) : true;
       if (!guest) {
         rememberPostAuthRedirect(pathname);
         trackPlayNowClick({ modeId, access: "guest", destination: SIGN_IN_PATH });

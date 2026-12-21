@@ -46,9 +46,11 @@ const QUIZBALL_HOST_RULE = {
   headers: [{ key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }],
 };
 const QUIZBALL_NO_FRAMING_RULE = {
-  source: "/((?!demos(?:/|$)|dev/games(?:/|$)).*)",
+  // Local development also leaves the Quiz Match storyboard (/dev/quiz-match) to the CSP, so it can frame its own pages.
+  source: process.env.NODE_ENV === "development" ? "/((?!demos(?:/|$)|dev/games(?:/|$)|dev/quiz-match(?:/|$)).*)" : "/((?!demos(?:/|$)|dev/games(?:/|$)).*)",
   missing: [{ type: "host" as const, value: partnerHostPattern() }],
-  headers: [{ key: "X-Frame-Options", value: "DENY" }],
+  // Local development: our own dev pages (/dev/devices) may frame the app.
+  headers: [{ key: "X-Frame-Options", value: process.env.NODE_ENV === "development" ? "SAMEORIGIN" : "DENY" }],
 };
 
 // The partner launch URL carries a one-time token; no request from that page may repeat it in a Referer.
@@ -59,7 +61,16 @@ const PARTNER_HOST_RULE = {
 };
 
 const nextConfig: NextConfig = {
-  productionBrowserSourceMaps: true,
+  // Next inlines a NEXT_PUBLIC_ variable only when it is set. This one is inlined unset too, so the bundler can drop
+  // the hidden game's page texts (src/lib/seo/season3-game-pages.ts).
+  env: { NEXT_PUBLIC_S3_FOOTBALL_CHESS: process.env.NEXT_PUBLIC_S3_FOOTBALL_CHESS ?? "" },
+  // Keep the preview webpack worker within Vercel’s memory limit. Production retains source maps.
+  productionBrowserSourceMaps: process.env.VERCEL_ENV !== "preview",
+  // A custom webpack hook (the staging experiments below) turns Next's separate build worker off by default, so the
+  // client, server and edge compiles share one heap: the Season 3 app no longer fits in it (staging OOM 2026-12-11).
+  ...(startupRequestLimitEnabled(process.env) || deferredShellChromeEnabled(process.env)
+    ? { experimental: { webpackBuildWorker: true } }
+    : {}),
   // Staging-preview-only, explicit build-time opt-in. Roll back by unsetting the flag
   // and rebuilding staging, or by reverting this isolated change. Main is inert.
   ...(startupRequestLimitEnabled(process.env) ? {

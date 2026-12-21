@@ -15,8 +15,9 @@
  * Guarded by NODE_ENV — production code paths are untouched.
  */
 
-import { useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useMemo, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { ShowdownLab } from '@/features/showdown/ShowdownLab';
 import { ShowdownScreen } from '@/components/ShowdownScreen';
 import { setUserPreferences, useUserPreferences } from '@/lib/preferences/userPreferences';
 
@@ -66,7 +67,16 @@ export default function DevShowdownPage() {
       </div>
     );
   }
-  return <DevShowdownContent />;
+  return (
+    <Suspense>
+      <Version />
+    </Suspense>
+  );
+}
+
+/** `?v=2`: Showdown v2 with its season loadouts (features/showdown). */
+function Version() {
+  return useSearchParams().get('v') === '2' ? <ShowdownLab /> : <DevShowdownContent />;
 }
 
 function DevShowdownContent() {

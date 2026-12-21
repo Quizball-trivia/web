@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { FORMATIONS, createEmptyTeam } from '../../data';
 import type { AuctionGameState, AuctionPlayer } from '../../types';
 import { AuctionResultsScreen } from '../AuctionResultsScreen';
@@ -90,4 +91,21 @@ describe('AuctionResultsScreen — forfeit hides the ongoing match', () => {
     renderScreen({ state: trainingState });
     expect(screen.getAllByText('Players: 0/3').length).toBeGreaterThan(0);
   });
+});
+
+const sendFriend = vi.hoisted(() => vi.fn().mockResolvedValue({ status: 'pending' }));
+vi.mock('@/lib/repositories/social.repo', () => ({
+  getFriends: async () => ({ friends: [] }),
+  getFriendRequests: async () => ({ incoming: [], outgoing: [], incomingCount: 0 }),
+  createFriendRequest: sendFriend,
+}));
+
+it('sends to the eligible rival account on the three-seat podium', async () => {
+  const result = state();
+  result.players[1].friendTargetId = 'rival-account';
+  render(<QueryClientProvider client={new QueryClient()}>
+    <AuctionResultsScreen state={result} humanPlayerId="seat-human" onPlayAgain={vi.fn()} onExit={vi.fn()} />
+  </QueryClientProvider>);
+  fireEvent.click(screen.getByRole('button', { name: /add friend/i }));
+  await waitFor(() => expect(sendFriend).toHaveBeenCalledWith({ targetUserId: 'rival-account' }));
 });

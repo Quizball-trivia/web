@@ -49,7 +49,7 @@ async function openBoardAndTap() {
   await act(async () => { fireEvent.click(card); });
   return card;
 }
-const connectionLost = () => screen.queryByText("Se cortó la conexión. Probá de nuevo.");
+const connectionLost = () => screen.queryByText("Se cortó la conexión. Prueba de nuevo.");
 
 describe("Buscaminas when a move gets no answer from the server", () => {
   it("shows the move when the server had already applied it (answer lost on the way back)", async () => {

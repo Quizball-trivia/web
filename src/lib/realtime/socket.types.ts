@@ -1,4 +1,5 @@
 import type { AvatarCustomization } from "@/types/game";
+import type { Flair } from '@/features/flair/api';
 import type { components } from "@/types/api.generated";
 
 /** Localized text map (e.g. { en, ka }) as served by the API/socket. */
@@ -19,7 +20,7 @@ export interface LobbySeenGame {
 
 export type LobbyGameMode = 'friendly_possession' | 'friendly_party_quiz' | 'football_grid' | 'ranked_sim' | 'auction' | 'duel' | 'room_game';
 /** Games for 2–6 players in one friend room (lobby game mode 'room_game'). */
-export type RoomGameId = 'aproximado' | 'shared_player' | 'name_chain' | 'tenable' | 'football_race' | 'codenames' | 'dato_falso' | 'conexiones' | 'darts501' | 'draft' | 'zone_match';
+export type RoomGameId = 'aproximado' | 'shared_player' | 'name_chain' | 'tenable' | 'football_race' | 'codenames' | 'dato_falso' | 'conexiones' | 'darts501' | 'draft' | 'zone_match' | 'countdown' | 'career_path' | 'football_treble';
 /** Daily mini-games that can be played as a friend duel (lobby game mode 'duel'). */
 export type DuelGameId = 'buscaminas' | 'pistas' | 'ultimo' | 'minuto';
 /**
@@ -61,6 +62,8 @@ export interface LobbyMember {
   isHost: boolean;
   /** Account-less guest (friend rooms only). */
   isGuest?: boolean;
+  /** Season 3: frame + stamp, earned title, pin 1 (absent: switched off). */
+  flair?: Flair | null;
 }
 
 export interface MatchParticipant {
@@ -72,10 +75,14 @@ export interface MatchParticipant {
   rankPoints?: number;
   country?: string;
   countryCode?: string;
+  /** Season 3 room games: frame + stamp, earned title, pin 1. */
+  flair?: Flair | null;
 }
 
 export interface LobbyState {
   lobbyId: string;
+  /** Server ms when a broadcast read the room (absent on snapshots from acks and older servers). */
+  snapshotAtMs?: number;
   mode: MatchMode;
   status: LobbyStatus;
   inviteCode: string | null;
@@ -85,6 +92,10 @@ export interface LobbyState {
   settings: LobbySettings;
   members: LobbyMember[];
 }
+
+export type LobbyTransferHostResult =
+  | { ok: true }
+  | { ok: false; code: 'NOT_IN_LOBBY' | 'NOT_HOST' | 'LOBBY_NOT_WAITING' | 'NOT_FRIENDLY' | 'NOT_MEMBER' | 'MEMBER_AWAY' | 'SAME_USER' | 'RATE_LIMITED' | 'LOBBY_BUSY' | 'TRANSFER_FAILED' | 'EXPIRED'; message: string };
 
 export interface LobbySettings {
   gameMode: LobbyGameMode;
@@ -96,6 +107,8 @@ export interface LobbySettings {
   roomOptions?: Record<string, unknown> | null;
   /** This backend lets a Tic Tac Toe room set its own rules; absent on an older backend. */
   gridRules?: boolean;
+  /** Auction rooms with paid packs on: the paid packs the host holds. */
+  auctionPacksUnlocked?: string[];
   friendlyRandom: boolean;
   friendlyCategoryAId: string | null;
   friendlyCategoryBId: string | null;
@@ -132,7 +145,18 @@ export interface DraftResumePayload {
   lobbyId: string;
 }
 
+/** Season 3: the bought ball, celebration and tifo a player wears on a 3D set (a missing slot: the free one). */
+export interface StageItemsPayload {
+  ball?: string;
+  celebration?: string;
+  tifo?: string;
+}
+
 export interface OpponentInfo {
+  ballId?: string;
+  items?: StageItemsPayload;
+  /** Season 3 Tic Tac Toe: frame, title, badges and home stadium. */
+  flair?: Flair | null;
   id: string;
   username: string;
   avatarUrl: string | null;
@@ -863,6 +887,8 @@ export interface PublicAuctionTeam {
 }
 
 export interface PublicAuctionPlayer {
+  ballId?: string;
+  canAddFriend?: true;
   seatId: string;
   userId?: string | null;
   displayName: string;
@@ -1012,6 +1038,7 @@ export interface FootballGridCriterionView {
   labelFr?: string | null;
   labelIt?: string | null;
   labelId?: string | null;
+  labelAr?: string | null;
   labelEl?: string | null;
   assetKey: string | null;
   difficulty: FootballGridDifficulty;
@@ -1035,6 +1062,36 @@ export interface FootballGridPlayerState {
   pauseBudgetRemainingMs: number;
   /** A declined draw offer locks the offerer out until this turn number. */
   drawOfferLockedUntilTurn?: number;
+  /** "Prove it": this player still has their one challenge of the series. Absent when the idea is switched off. */
+  challengeAvailable?: boolean;
+}
+
+export type FootballGridChallengeQuestionKind = 'nationality' | 'position' | 'birth_decade';
+
+export interface FootballGridChallengeQuestion {
+  kind: FootballGridChallengeQuestionKind;
+  /** Nationality: country names. Position: GK | DEF | MID | FWD. Birth decade: the decade's first year. */
+  options: string[];
+}
+
+/**
+ * "Prove it": one player doubts the other really knew the footballer they just named.
+ * 'window' — the answer would win the board and `byUserId` may still challenge it; 'quiz' — `targetUserId` is
+ * answering quick questions about the footballer; 'resolved' — the last challenge's outcome, kept for display.
+ * The clock for 'window' and 'quiz' is the state's turnDeadlineAt.
+ */
+export interface FootballGridChallenge {
+  status: 'window' | 'quiz' | 'resolved';
+  byUserId: string;
+  targetUserId: string;
+  cellIndex: number;
+  playerName: string;
+  /** The challenged answer completes a line: the board is decided once the challenge is. */
+  pendingWin: boolean;
+  questions?: FootballGridChallengeQuestion[];
+  outcome?: 'passed' | 'failed' | 'timeout';
+  picks?: Array<number | null> | null;
+  correct?: number[];
 }
 
 export interface FootballGridDrawOffer {
@@ -1056,6 +1113,8 @@ export interface FootballGridSeriesInfo {
 }
 
 export interface FootballGridClaimState {
+  /** False when the clues and player record leave fewer than two quiz questions. */
+  challengeable?: boolean;
   cellIndex: number;
   footballPlayerId: string;
   displayName?: string;
@@ -1085,6 +1144,7 @@ export interface FootballGridState {
   reconnectDeadlineAt: string | null;
   completionReason: FootballGridCompletionReason | null;
   drawOffer?: FootballGridDrawOffer | null;
+  challenge?: FootballGridChallenge | null;
   /** The rules this series plays by; absent on an older backend, which plays the standard game. */
   settings?: FootballGridSettings;
 }
@@ -1102,6 +1162,7 @@ export interface FootballGridOption {
   nameKa: string | null;
   nameRu?: string | null;
   nameEl?: string | null;
+  nameAr?: string | null;
   imageUrl: string | null;
 }
 
@@ -1112,6 +1173,20 @@ export interface FootballGridOptionsPayload {
   turnNumber: number;
   stateVersion: number;
   options: FootballGridOption[] | null;
+}
+
+/** Accepted answers of one cell of a finished board, best known first (`total` can exceed the list); null: not available. */
+export interface FootballGridAnswersPayload {
+  matchId: string;
+  cellIndex: number;
+  total: number;
+  players: FootballGridOption[] | null;
+}
+
+/** The finished boards of a series, in order; null: not available. */
+export interface FootballGridReviewPayload {
+  matchId: string;
+  boards: FootballGridState[] | null;
 }
 
 export interface FootballGridSearchStartPayload {
@@ -1134,15 +1209,86 @@ export interface FootballGridSubmitAnswerPayload extends FootballGridVersionedCo
   optionPlayerId?: string;
 }
 
+/** The ranked 1v1 queue of a room game: where this player's search stands. Never says what kind of player the opponent is. */
+export interface RoomSearchStatePayload {
+  state: 'idle' | 'searching' | 'found';
+  searchId: string | null;
+  game?: string;
+  createdAt?: string;
+  serverNow: string;
+  matchId?: string;
+  /** The other seat, for the found moment (Season 3: with its flair, absent when switched off or not read in time). */
+  opponent?: { userId: string; username: string; avatarUrl: string | null; avatarCustomization: AvatarCustomization | null; country: string | null; isGuest: boolean; flair?: Flair | null };
+  /** An online table (several seats): every other seat, in seat order (`opponent` is the first of them). */
+  opponents?: Array<NonNullable<RoomSearchStatePayload['opponent']>>;
+  /** Season 3, with `opponent`: the searcher's own flair, from the same read. */
+  selfFlair?: Flair | null;
+  /** An online table while searching: how many people (this player included) would sit at its table now. A count only. */
+  seated?: number;
+  reason?: 'expired' | 'cancelled' | 'unavailable' | 'no_opponent' | 'offline' | 'claimed' | 'other_queue';
+}
+
+export type RatedSource = 'room' | 'grid' | 'zone' | 'auction';
+
+/** What a rated match is worth to the player asking, fixed when the table formed. Nothing here tells what the others stand to win or lose. */
+export interface RankStakesPayload {
+  source: RatedSource;
+  matchId: string;
+  game: string;
+  state: 'rated' | 'unrated';
+  /** In placement: no Elo and no stakes yet. */
+  placement?: { played: number; needed: number };
+  elo?: number;
+  tier?: string;
+  /** One value per finishing place, first to last. */
+  stakes?: number[];
+  draw?: number;
+  /** Meeting the same player again and again: worth half. */
+  half?: boolean;
+  rivals: Array<{ userId: string; elo?: number; tier?: string }>;
+}
+
+/** A rated match's result for the player asking: still being worked out, no contest, or the player's own change. */
+export interface RankResultPayload {
+  source: RatedSource;
+  matchId: string;
+  game: string;
+  state: 'pending' | 'no_contest' | 'settled' | 'unrated';
+  cause?: string;
+  result?: 'win' | 'loss' | 'draw';
+  forfeit?: boolean;
+  /** `waiting`: other placement matches still being played (one left early that plays on). */
+  placement?: { played: number; needed: number; waiting?: number };
+  placed?: boolean;
+  rp?: number;
+  deltaRp?: number;
+  tier?: string;
+  previousTier?: string;
+  coins?: number;
+  /** Why the result paid no coins ('daily_limit': the day's ranked coins are used up; the rank still counts). */
+  coinsNote?: 'daily_limit' | 'participation' | 'forfeit' | 'held' | 'voided' | 'refused';
+  /** With coinsNote 'held': coins decided and waiting for a check. */
+  pendingCoins?: number;
+  provisional?: boolean;
+  /** A guest: the coins signing up would pay (held from its ranked matches, capped). */
+  guestCoins?: number;
+  bands?: Array<{ tier: string; minRp: number }>;
+}
+
 /** Zone match (Ranked 2.0 beta) queue: searching -> matched (the match itself arrives as room:found). */
 export interface ZoneMatchSearchStatePayload {
   state: 'idle' | 'searching' | 'matched';
   searchId: string | null;
   queuedAt?: string;
   fallbackAt?: string;
+  /** The start attempt this answers (a newer screen's own id): a screen acts only on its own attempt or search. */
+  attemptId?: string;
   matchId?: string;
   lobbyId?: string;
-  vsBot?: boolean;
+  /** 'searching' only: the searcher's last Quiz Match results (W/D/L, newest first; up to 3). */
+  form?: Array<'W' | 'D' | 'L'>;
+  /** 'searching' only: the searcher's favourite club (catalogue id), null when none. */
+  clubId?: string | null;
 }
 
 export interface FootballGridSearchStatePayload {
@@ -1174,7 +1320,8 @@ export interface FootballGridStatePayload {
 export interface FootballGridCommandResultPayload {
   matchId: string;
   commandId: string;
-  outcome: 'correct' | 'wrong' | 'ambiguous' | 'already_used' | 'pass' | 'draw_offered' | 'draw_accepted' | 'draw_declined';
+  outcome: 'correct' | 'wrong' | 'ambiguous' | 'already_used' | 'pass' | 'draw_offered' | 'draw_accepted' | 'draw_declined'
+    | 'challenge_called' | 'challenge_answered' | 'challenge_picked' | 'challenge_waived';
   stateVersion: number;
   resolvedPlayerId: string | null;
   attemptId: string | null;
@@ -1269,6 +1416,13 @@ export interface AuctionQueuedPlayerSummary {
   displayName: string;
   /** Saved layered avatar so every waiting-room client renders the same outfit. */
   avatarCustomization?: AvatarCustomization | null;
+  /** The match-day ball they equipped (the free one when missing). */
+  ballId?: string | null;
+  /** What the card over his head says; missing from an older server. */
+  country?: string | null;
+  favoriteClub?: string | null;
+  tier?: string | null;
+  rp?: number | null;
 }
 
 export interface AuctionSearchCancelledPayload {
@@ -1647,7 +1801,7 @@ export interface LobbyChallengeInvitePayload {
   inviteCode: string;
   fromUser: LobbyChallengeUser;
   expiresAt: string;
-  gameMode: LobbyChallengeGameMode;
+  gameMode: LobbyGameMode;
 }
 
 export interface LobbyChallengeCreatedPayload {
@@ -1655,7 +1809,7 @@ export interface LobbyChallengeCreatedPayload {
   lobbyId: string;
   inviteCode: string;
   toUserId: string;
-  gameMode: LobbyChallengeGameMode;
+  gameMode: LobbyGameMode;
 }
 
 export interface LobbyChallengeStatusPayload {
@@ -1687,6 +1841,8 @@ export type MatchCluesAnswerPayload =
   | MatchCluesAnswerGiveUpPayload;
 
 export interface DuelSeatPayload {
+  items?: StageItemsPayload;
+  flair?: Flair | null;
   seat: 0 | 1;
   userId: string;
   username: string;
@@ -1749,9 +1905,19 @@ export interface RoomSeatPayload {
   admitted: boolean;
   /** False once the player left (at the gate or mid-match) or was withdrawn. */
   active: boolean;
+  /** Quiz Match only: the seat's last results (W/D/L, newest first; up to 3). */
+  form?: Array<'W' | 'D' | 'L'>;
+  /** Quiz Match only: the seat's favourite club (catalogue id, see getClub), null when none. */
+  clubId?: string | null;
+  /** Quiz Match only: the seat's country (two letters), null when none. */
+  country?: string | null;
+  /** Season 3: frame + stamp, earned title, pin 1 (absent: not read yet, or switched off). */
+  flair?: Flair | null;
+  /** Season 3: what the seat wears on a 3D set (absent: not read yet, switched off, or only free items). */
+  items?: StageItemsPayload;
 }
 
-export interface RoomStandingPayload { seat: number; userId: string; points: number; roundWins: number; place: number; withdrawn: boolean }
+export interface RoomStandingPayload { seat: number; userId: string; points: number; roundWins: number; place: number; withdrawn: boolean; /** An online table: the coins this seat won. */ coins?: number }
 
 /** Full snapshot of a room match for one player; `view` is game-specific (null until admitted and started). */
 export interface RoomStatePayload {
@@ -1797,6 +1963,8 @@ export interface DuelCommandResultPayload {
 }
 
 export interface ClientToServerEvents {
+  'presence:idle': (data: { idle: boolean }) => void;
+  'friends:command': (command: import('./friend-chat.types').FriendsCommand, ack: (result: import('./friend-chat.types').FriendsResult) => void) => void;
   'wl:subscribe': (
     data: { tournament_id: string; role: 'player' | 'spectator'; last_seq?: number },
     ack?: (result: WlSubscribeAck) => void
@@ -1806,6 +1974,8 @@ export interface ClientToServerEvents {
     data: { tournament_id: string; attempt_id: string; answer: unknown },
     ack?: (result: WlAnswerAck) => void
   ) => void;
+  'lobby:resync': () => void;
+  'lobby:auction_rematch': (matchId: string, ack: (inviteCode: string | null) => void) => void;
   'lobby:create': (
     data: {
       mode: MatchMode;
@@ -1819,7 +1989,8 @@ export interface ClientToServerEvents {
     },
     ack?: (result: LobbyCreateResult) => void
   ) => void;
-  'lobby:challenge': (data: { toUserId: string; gameMode?: LobbyChallengeGameMode }) => void;
+  'lobby:invite_friend': (data: { toUserId: string; existingLobbyId: string }) => void;
+  'lobby:challenge': (data: { toUserId: string; requireIdle?: boolean; gameMode?: LobbyChallengeGameMode }) => void;
   'lobby:challenge_accept': (data: { invitationId: string }) => void;
   'lobby:challenge_decline': (data: { invitationId: string }) => void;
   'lobby:join_by_code': (
@@ -1842,6 +2013,10 @@ export interface ClientToServerEvents {
     friendlyCategoryBId?: string | null;
     isPublic?: boolean;
   }) => void;
+  /** Host only, waiting friend rooms: hand the host role to another member who is here. */
+  'lobby:transfer_host': (data: { lobbyId?: string; toUserId: string; deadlineAt?: number }, ack?: (result: LobbyTransferHostResult) => void) => void;
+  /** A member (not the host) of an Auction room asks the host to unlock a paid pack. */
+  'lobby:auction_pack_ask': (data: { lobbyId?: string; pack: string }, ack?: (reply: { result: 'sent' | 'wait' | 'refused' }) => void) => void;
   'lobby:start': (data?: { lobbyId?: string; seen?: LobbySeenGame; locale?: 'en' | 'ka' | 'es' | 'tr' | 'ru' | 'pt' | 'de' | 'fr' | 'el' | 'it' | 'id' | 'ar' }) => void;
   'ranked:queue_join': (data?: RankedQueueJoinPayload) => void;
   'ranked:queue_leave': () => void;
@@ -1853,8 +2028,10 @@ export interface ClientToServerEvents {
   'auction:bid': (data: AuctionBidPayload) => void;
   'auction2:bid': (data: { matchId: string; lotId: string; amount: number }) => void;
   'auction2:out': (data: { matchId: string; lotId: string }) => void;
-  'auction2:formation': (data: { matchId: string; formation: '4-3-3' | '4-4-2' | '3-5-2' }) => void;
-  'auction2:tactic': (data: { matchId: string; tactic: 'balanced' | 'counter' | 'aggressive'; ready: boolean }) => void;
+  'auction2:formation': (data: { matchId: string; formation: '4-3-3' | '4-4-2' | '3-5-2'; ready?: boolean }) => void;
+  'auction2:tactic': (data: { matchId: string; tactic: 'balanced' | 'counter' | 'aggressive' | 'manager'; ready: boolean }) => void;
+  'auction2:transfer': (data: { matchId: string; choice: { inId: string; outId: string } | null }) => void;
+  'auction2:lineup': (data: { matchId: string; formation: string; order: string[] }) => void;
   'auction2:sync': (data: { matchId?: string }) => void;
   'auction2:forfeit': (data: { matchId: string }) => void;
   'auction:fold': (data: AuctionFoldPayload) => void;
@@ -1875,9 +2052,21 @@ export interface ClientToServerEvents {
   'room:report': (data: { matchId: string; round: number; text: string }) => void;
   /** Where this player stands in their room's match: answered with room:active + room:sitting_out. */
   'room:pointer': () => void;
+  'room:search_start': (data: { game: string; searchId: string; locale?: string }) => void;
+  'room:search_cancel': (data: { searchId: string | null }) => void;
+  'room:search_sync': () => void;
+  'rank:preview_get': (data: { source: 'room' | 'grid'; matchId: string }) => void;
+  'rank:result_get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
+  'rank:stakes_get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
   'grid:search_start': (data?: FootballGridSearchStartPayload) => void;
-  'zone:search_start': () => void;
-  'zone:search_cancel': (data: { searchId: string }) => void;
+  /** `attemptId`: the screen's id for this start (older screens send nothing). */
+  'zone:search_start': (data?: { attemptId: string }) => void;
+  /** Which zone match versions the server's queue deals (answered with one zone:queue_info). */
+  'zone:queue_info': () => void;
+  /** `searchId` '*': whatever search the user has — or, with `attemptId`, only that attempt's. */
+  'zone:search_cancel': (data: { searchId: string; attemptId?: string }) => void;
+  /** A searching screen that reconnected: where its search stands (answered with one zone:search_state). */
+  'zone:search_sync': (data: { searchId?: string | null; attemptId?: string }) => void;
   /** Guest "Play now" (public Tic Tac Toe page): immediate bot pairing, no queue, no rewards. */
   'grid:practice_bot_start': (data?: FootballGridSearchStartPayload) => void;
   'grid:search_cancel': (data: { searchId: string }) => void;
@@ -1887,10 +2076,17 @@ export interface ClientToServerEvents {
   'grid:pass': (data: FootballGridVersionedCommandPayload) => void;
   'grid:draw_offer': (data: FootballGridVersionedCommandPayload) => void;
   'grid:draw_respond': (data: FootballGridVersionedCommandPayload & { accept: boolean }) => void;
+  'grid:challenge_call': (data: FootballGridVersionedCommandPayload) => void;
+  'grid:challenge_answer': (data: FootballGridVersionedCommandPayload & { picks: Array<number | null> }) => void;
+  /** "Prove it", one answer at a time: `question` is the next one, `pick` its option index. */
+  'grid:challenge_pick': (data: FootballGridVersionedCommandPayload & { question: number; pick: number }) => void;
+  'grid:challenge_waive': (data: FootballGridVersionedCommandPayload) => void;
   'grid:resync': (data: { matchId: string }) => void;
   'grid:completed_ack': (data: { matchId: string; terminalStateVersion: number; ackToken: string }) => void;
   'grid:forfeit': (data: FootballGridVersionedCommandPayload) => void;
   'grid:options_request': (data: { matchId: string; cellIndex: number }) => void;
+  'grid:answers_request': (data: { matchId: string; cellIndex: number }) => void;
+  'grid:review_request': (data: { matchId: string }) => void;
   'grid:report_missing_answer': (data: { attemptId: string }) => void;
   'grid:rematch_accept': (data: { matchId: string; commandId: string; expectedSeriesVersion: number }) => void;
   'grid:rematch_decline': (data: { matchId: string; expectedSeriesVersion: number }) => void;
@@ -2105,10 +2301,23 @@ export type WlAnswerAck =
   /** carry: money-drop only — the amount that survived this question. */
   /** answer_id: the option the server accepted (one-tap kinds), which a retry or second tab may not have tapped. */
   | { accepted: true; correct: boolean; points: number; elapsedMs: number; carry?: number; answer_id?: string; correct_id?: string; sky?: { name: Record<string, string>; tier: number } }
-  /** wrong / locked: Sky Shot only — type again once lock_ms has passed. */
-  | { accepted: false; reason: 'closed' | 'not_participant' | 'duplicate' | 'unknown_attempt' | 'invalid' | 'wrong' | 'locked'; lock_ms?: number };
+  /** wrong / unsure (the live check could not confirm it) / locked: Sky Shot only — type again once lock_ms has passed. */
+  | { accepted: false; reason: 'closed' | 'not_participant' | 'duplicate' | 'unknown_attempt' | 'invalid' | 'wrong' | 'unsure' | 'locked'; lock_ms?: number };
+
+/** A typed Tic Tac Toe answer is being live-checked. `typed` is null for a rival who may not see wrong answers. */
+export interface GridCheckingPayload {
+  startedAt?: string;
+  matchId: string;
+  actorUserId: string;
+  cellIndex: number;
+  typed: string | null;
+  turnNumber: number;
+  stateVersion: number;
+  until: string;
+}
 
 export interface ServerToClientEvents {
+  'friends:changed': (event: { friendId: string; read?: boolean }) => void;
   'error': (data: ErrorPayload) => void;
   /** Partner (Freecroco) socket: its partner session ended; the socket closes right after. */
   'partner:session_ended': (data: { reason: string }) => void;
@@ -2128,6 +2337,11 @@ export interface ServerToClientEvents {
   'session:blocked': (data: SessionBlockedPayload) => void;
   'auth:force_logout': (data: ForceLogoutPayload) => void;
   'lobby:state': (data: LobbyState) => void;
+  /** The room has a new host (handed over by the old one). The room's state follows. */
+  'lobby:host_changed': (data: { lobbyId: string; fromUserId: string; toUserId: string; username: string }) => void;
+  'lobby:auction_pack_asked': (data: { lobbyId: string; pack: string; userId: string; username: string }) => void;
+  /** This account's paid Auction packs changed (bought, refunded, restored). */
+  'auction:packs_changed': (data: { packs: string[] }) => void;
   'lobby:challenge_created': (data: LobbyChallengeCreatedPayload) => void;
   'lobby:challenge_received': (data: LobbyChallengeInvitePayload) => void;
   'lobby:challenge_status': (data: LobbyChallengeStatusPayload) => void;
@@ -2189,6 +2403,7 @@ export interface ServerToClientEvents {
   'grid:error': (data: ErrorPayload) => void;
   'grid:search_state': (data: FootballGridSearchStatePayload) => void;
   'zone:search_state': (data: ZoneMatchSearchStatePayload) => void;
+  'zone:queue_info': (data: { versions: number[] }) => void;
   'duel:found': (data: DuelFoundPayload) => void;
   /** Sent on every connect: the player's live duel, or null (a remembered duel has ended). */
   'duel:active': (data: DuelFoundPayload | null) => void;
@@ -2201,12 +2416,20 @@ export interface ServerToClientEvents {
   /** Sent on every connect: the live match of this player's room that they no longer play in, or null. */
   'room:sitting_out': (data: RoomSittingOutPayload | null, meta?: RoomPointerMeta) => void;
   'room:state': (data: RoomStatePayload) => void;
+  'room:search_state': (data: RoomSearchStatePayload) => void;
+  'rank:preview': (data: RankPreviewPayload) => void;
+  'rank:result': (data: RankResultPayload) => void;
+  'rank:stakes': (data: RankStakesPayload) => void;
   'room:command_result': (data: DuelCommandResultPayload) => void;
   'room:error': (data: ErrorPayload & { matchId?: string }) => void;
   'grid:match_found': (data: FootballGridMatchFoundPayload) => void;
   'grid:loading_state': (data: FootballGridStatePayload) => void;
   'grid:countdown': (data: FootballGridStatePayload & { countdownEndsAt: string }) => void;
   'grid:state': (data: FootballGridStatePayload) => void;
+  /** A typed answer is being live-checked; the next state ends it. */
+  'grid:checking': (data: GridCheckingPayload) => void;
+  /** No check is running for this state version (any shown one is over). */
+  'grid:checking_ended': (data: { matchId: string; stateVersion: number }) => void;
   'grid:command_result': (data: FootballGridCommandResultPayload) => void;
   'grid:turn_resolved': (data: FootballGridTurnResolvedPayload) => void;
   'grid:paused': (data: FootballGridStatePayload) => void;
@@ -2214,10 +2437,19 @@ export interface ServerToClientEvents {
   'grid:completed': (data: FootballGridCompletedPayload) => void;
   'grid:report_received': (data: { reportId: string; attemptId: string }) => void;
   'grid:options': (data: FootballGridOptionsPayload) => void;
+  'grid:answers': (data: FootballGridAnswersPayload) => void;
+  'grid:review': (data: FootballGridReviewPayload) => void;
   'grid:rematch_state': (data: FootballGridRematchStatePayload) => void;
   'warmup:state': (data: WarmupStatePayload) => void;
   'warmup:tapped': (data: WarmupTappedPayload) => void;
   'warmup:over': (data: WarmupOverPayload) => void;
   'warmup:restarted': (data: WarmupRestartedPayload) => void;
   'warmup:scores': (data: WarmupScoresPayload) => void;
+}
+
+export interface RankPreviewPayload {
+  source: 'room' | 'grid';
+  matchId: string;
+  game: string;
+  deltas?: { win: number; loss: number; draw?: number };
 }

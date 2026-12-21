@@ -3,7 +3,8 @@
 /**
  * The Monday show's Sky Shot round, in Sky Shot's own screen: the 3D pitch, your footballer kicking, the ball climbing
  * by how rare each answer is. The show's clock, live leaderboard and reveal run it; type until an answer fits (a wrong
- * one locks the box for a second).
+ * one locks the box for a second). An answer the list does not hold is checked live, as in the daily game; the clock is
+ * everybody's, so it keeps running, but the answer counts from the moment it was sent.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -14,16 +15,24 @@ import { poppins } from '@/features/wordgames/ui';
 import { usePlayerAvatar } from '@/hooks/usePlayerAvatar';
 import { cn } from '@/lib/utils';
 import type { WlAnswerAck, WlDispatchEventPayload } from '@/lib/realtime/socket.types';
+import { AnswerCheck } from '@/features/sky-shot/AnswerCheck';
 import { skyShotCopy } from '@/features/sky-shot/skyShot.copy';
-import { BALL_SKINS, formatAltitude, heightOfScore, MAX_SCORE, metresAt, TIER_EMOJI, TOP_Y } from '@/features/sky-shot/skyShot.logic';
+import { formatAltitude, heightOfScore, MAX_SCORE, metresAt, TIER_EMOJI, TOP_Y } from '@/features/sky-shot/skyShot.logic';
 import { AltitudeGauge, altitudeOfScore, Burst, Chips, GLASS, Logo, Pips, ROUND, Sheet, TIER_GLOW, TimerRing, useVisibleViewport } from '@/features/sky-shot/skyShot.hud';
 import type { SkyShotKick } from '@/features/sky-shot/SkyShotScene';
 
 const SkyShotScene = dynamic(() => import('@/features/sky-shot/SkyShotScene').then((m) => m.SkyShotScene), { ssr: false });
 
 const APEX_FALLBACK_MS = 6_500;
-const PENDING_MAX_MS = 5_000;
+/** Past the answer's own wait for a reply (useWlLive): only a send that got lost is given up on. */
+const PENDING_MAX_MS = 20_000;
+/** How long the question may stay open past its deadline while answers are still being checked. */
+const CHECKS_END_MS = 6_000;
 const TIER_POINTS = [10, 30, 60, 85, 100];
+const CLOCK_LINE = 'დრო ითვლება გაგზავნის მომენტიდან';
+
+/** Kicks that climb this far (scene units) get a celebration in the daily game; the show's climbs are scaled down. */
+const CELEBRATE_FROM = 11;
 
 const g = skyShotCopy('ka');
 
@@ -80,6 +89,11 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
   // The scene's sky holds a run of 7 perfect kicks; the show's run is `total`, so its points are scaled onto it.
   const scale = MAX_SCORE / (Math.max(1, total) * 100);
 
+  // An answer waiting for its ack, for this question only; one that never hears back stops blocking after a while.
+  const [pendingRaw, setPendingRaw] = useState<{ id: string; at: number } | null>(null);
+  const pending = pendingRaw !== null && pendingRaw.id === id && now - pendingRaw.at < PENDING_MAX_MS;
+  const setPending = (on: boolean) => setPendingRaw(on ? { id, at: now } : null);
+
   // Your kicks so far, by question.
   const [kicks, setKicks] = useState<Map<number, Kicked & { id: string }>>(() => new Map());
   const got = ack?.accepted && ack.correct ? ack : null;
@@ -88,7 +102,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
   if (canAnswer && got && (mine?.id !== id || mine.tier === null)) {
     const tier = got.sky?.tier ?? Math.max(0, TIER_POINTS.indexOf(got.points));
     setKicks(new Map(kicks).set(q, { id, tier, points: got.points, name: pick(got.sky?.name) || null }));
-  } else if (canAnswer && revealed && !got && mine?.id !== id) {
+  } else if (canAnswer && revealed && !got && !pending && mine?.id !== id) {
     setKicks(new Map(kicks).set(q, { id, tier: null, points: 0, name: null }));
   }
   const current = mine?.id === id ? mine : null;
@@ -124,19 +138,16 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
   const setDraft = (text: string) => setTyped({ id, text });
   const [sentRaw, setSent] = useState<{ id: string; text: string } | null>(null);
   const sent = sentRaw?.id === id ? sentRaw : null;
-  // An answer waiting for its ack, for this question only; one that never hears back stops blocking after a while.
-  const [pendingRaw, setPendingRaw] = useState<{ id: string; at: number } | null>(null);
-  const pending = pendingRaw !== null && pendingRaw.id === id && now - pendingRaw.at < PENDING_MAX_MS;
-  const setPending = (on: boolean) => setPendingRaw(on ? { id, at: now } : null);
-  const [wrongRaw, setWrong] = useState<{ n: number; id: string; text: string } | null>(null);
+  const [wrongRaw, setWrong] = useState<{ n: number; id: string; text: string; unsure: boolean } | null>(null);
   const wrong = wrongRaw?.id === id ? wrongRaw : null;
   const [lockedUntil, setLockedUntil] = useState(0);
   const [ackSeen, setAckSeen] = useState<WlAnswerAck | null>(lastAck);
   if (lastAck && lastAck !== ackSeen) {
     setAckSeen(lastAck);
     setPending(false);
-    if (!lastAck.accepted && lastAck.reason === 'wrong') {
-      setWrong((w) => ({ n: (w?.n ?? 0) + 1, id, text: sent?.text ?? '' }));
+    if (!lastAck.accepted && (lastAck.reason === 'wrong' || lastAck.reason === 'unsure')) {
+      const unsure = lastAck.reason === 'unsure';
+      setWrong((w) => ({ n: (w?.n ?? 0) + 1, id, text: sent?.text ?? '', unsure }));
       setDraft('');
       if ((lastAck.lock_ms ?? 0) > 0) setLockedUntil(now + lastAck.lock_ms!);
     } else if (!lastAck.accepted && lastAck.reason === 'locked') {
@@ -172,6 +183,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
   const msLeft = open ? Math.max(0, attempt.deadlineAt - now) : 0;
   const found = rowsOf(attempt.evaluation?.['sky_found']);
   const missed = rowsOf(attempt.evaluation?.['sky_missed']);
+  const fits = typeof attempt.evaluation?.['sky_total'] === 'number' ? attempt.evaluation['sky_total'] : null;
   const tier = current?.tier ?? null;
   const prompt = pick(attempt.question['prompt']);
   const showResult = canAnswer && current && (landed || revealed);
@@ -181,7 +193,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
     const startsIn = Math.max(0, Math.ceil((attempt.playableAt - now) / 1000));
     hud = (
       <>
-        <Header onExit={onExit} pips={pips} q={null} total={total} height={altitudeOfScore(banked * scale)} rank={rank} alive={alive} canAnswer={canAnswer} eliminated={eliminated} />
+        <Header onExit={onExit} pips={pips} q={null} total={total} points={score} rank={rank} alive={alive} canAnswer={canAnswer} eliminated={eliminated} />
         <div className="mt-6">
           <Logo words={g.brand} className="text-6xl" />
           <p className="mt-3 max-w-[13rem] text-xs font-bold leading-snug text-white/85 drop-shadow">{g.tag}</p>
@@ -198,32 +210,36 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
   } else {
     hud = (
       <>
-        <Header onExit={onExit} pips={pips} q={revealed ? null : q} total={total} height={<span ref={altitude} data-sky-shot-altitude>{altitudeOfScore(banked * scale)}</span>} rank={rank} alive={alive} canAnswer={canAnswer} eliminated={eliminated} />
+        <Header onExit={onExit} pips={pips} q={revealed ? null : q} total={total} points={score} rank={rank} alive={alive} canAnswer={canAnswer} eliminated={eliminated} compact={compact} outOf={attempt.round_index === 0} />
 
         <AnimatePresence>
-          {!revealed && (
+          {/* As in the daily game, the question makes way for the kick; the sheet repeats it. */}
+          {!revealed && !(canAnswer && current) && (
             <motion.div key={`prompt-${id}`} initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -30, opacity: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-              className={cn(GLASS, 'pointer-events-auto mt-3 flex items-center gap-3 rounded-3xl p-3 shadow-2xl shadow-black/40')}>
-              <TimerRing seconds={ready ? Math.ceil(msLeft / 1000) : Math.round(windowMs / 1000)} share={ready ? msLeft / windowMs : 1} urgent={ready && msLeft <= 3_000} />
+              className={cn(GLASS, 'pointer-events-auto flex items-center gap-3 rounded-3xl shadow-2xl shadow-black/40', compact ? 'mt-2 p-2' : 'mt-3 p-3')}>
+              <TimerRing seconds={ready ? Math.ceil(msLeft / 1000) : Math.round(windowMs / 1000)} share={ready ? msLeft / windowMs : 1} urgent={ready && msLeft <= 5_000} />
               <div className="min-w-0">
                 <p className="text-[10px] font-black uppercase tracking-[0.22em] text-brand-yellow">{g.kick(q + 1, total)}</p>
-                <p className="text-lg font-black leading-tight" style={poppins} data-sky-shot-prompt>{prompt}</p>
+                <p className={cn('font-black leading-tight', compact ? 'text-sm' : prompt.length > 90 ? 'text-base' : 'text-lg')} style={poppins} data-sky-shot-prompt>{prompt}</p>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* The height lives in the top bar (a big counter here covered the footballer); a kick's climb shows to the
-            side, clear of him. A phone keyboard leaves little room: the answer box wins. */}
-        {canAnswer && current && !compact && (
-          <div className="pointer-events-none mt-2 flex justify-end">
+        {/* The climb, as in the daily game: the number everyone watches, and the tier it earned once the ball is up there.
+            A phone keyboard leaves little room: the answer box wins. */}
+        {canAnswer && current && (
+          <div className={cn('pointer-events-none mt-3 flex flex-col items-center text-center', compact && 'hidden')}>
+            <p className="text-[11px] font-black uppercase tracking-[0.3em] text-white/70">{g.altitude}</p>
+            <span ref={altitude} className="text-6xl font-black italic leading-none tabular-nums drop-shadow-[0_4px_0_rgba(0,0,0,0.4)]" style={poppins} data-sky-shot-altitude>{altitudeOfScore(banked * scale)}</span>
             <AnimatePresence>
-              {landed && current && (
-                <motion.div key={kickKey} initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 16 }} className="relative">
+              {landed && (
+                <motion.div key={kickKey} initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 16 }} className="relative mt-2">
                   {tier !== null && tier >= 2 && <Burst colour={TIER_GLOW[tier]} />}
-                  <p className="flex items-center gap-2 rounded-full border border-white/15 bg-black/55 px-3 py-1 text-sm font-black tabular-nums backdrop-blur-md" style={{ ...poppins, color: tier === null ? '#ffffff' : TIER_GLOW[tier] }} data-sky-shot-climb>
+                  <p className="flex items-center gap-2 rounded-full border border-white/15 bg-black/55 py-1 pl-3 pr-1 text-base font-black tabular-nums backdrop-blur-md" style={{ ...poppins, color: tier === null ? '#ffffff' : TIER_GLOW[tier] }} data-sky-shot-climb>
                     <span aria-hidden>{tier === null ? '💨' : TIER_EMOJI[tier]}</span>
                     <span>{tier === null ? g.miss : `▲ ${formatAltitude(metresAt(heightOfScore((banked + current.points) * scale)) - metresAt(heightOfScore(banked * scale)))}`}</span>
+                    <span className="rounded-full bg-brand-yellow px-2.5 py-0.5 text-black">+{current.points}</span>
                   </p>
                 </motion.div>
               )}
@@ -231,17 +247,19 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
           </div>
         )}
 
-        <AltitudeGauge marker={canAnswer ? marker : undefined} score={banked * scale} />
+        {!compact && <AltitudeGauge marker={canAnswer ? marker : undefined} score={banked * scale} />}
         <div className="flex-1" />
 
-        {canAnswer && !revealed && !closed && now < attempt.deadlineAt && (
+        {canAnswer && !revealed && !closed && (now < attempt.deadlineAt || pending) && (
           <div className="pointer-events-auto">
             <div className="mb-2 min-h-6 text-center" aria-live="polite">
               <AnimatePresence mode="wait">
-                {wrong && !pending && (
+                {pending ? (
+                  <AnswerCheck key="checking" text={sent?.text ?? ''} copy={g} clockLine={CLOCK_LINE} />
+                ) : wrong && (
                   <motion.p key={wrong.n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, x: [0, -8, 8, -4, 0] }} exit={{ opacity: 0 }}
-                    className="mx-auto w-fit max-w-full truncate rounded-full bg-brand-red-soft px-4 py-1 text-sm font-black text-white shadow-lg">
-                    {g.wrong(wrong.text)}
+                    className={cn('mx-auto w-fit max-w-full rounded-2xl px-4 py-1 text-sm font-black leading-snug shadow-lg', wrong.unsure ? 'line-clamp-2 bg-brand-yellow text-black' : 'truncate bg-brand-red-soft text-white')}>
+                    {wrong.unsure ? g.unsure(wrong.text) : g.wrong(wrong.text)}
                   </motion.p>
                 )}
               </AnimatePresence>
@@ -249,12 +267,15 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
             <form onSubmit={(e) => { e.preventDefault(); submit(); }} className={cn(GLASS, 'flex items-center gap-2 rounded-full p-2 shadow-2xl shadow-black/50', lockLeft > 0 && 'border-brand-red-soft')}>
               {/* readOnly, not disabled: a disabled input drops focus and closes the phone keyboard between guesses. */}
               <input ref={input} value={draft} readOnly={!canType} onChange={(e) => { setDraft(e.target.value.slice(0, 60)); if (wrong) setWrong(null); }} autoComplete="off" autoCapitalize="words" autoCorrect="off" spellCheck={false} enterKeyHint="send"
-                placeholder={note ?? g.placeholder} aria-label={g.placeholder}
+                placeholder={pending ? '' : note ?? g.placeholder} aria-label={g.placeholder}
                 className={cn('h-12 min-w-0 flex-1 bg-transparent px-4 text-lg font-bold text-white outline-none placeholder:text-white/45', !canType && 'opacity-60')} style={poppins} />
               <button type="submit" disabled={!canType || !draft.trim()} aria-label="OK"
                 className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-yellow text-black shadow-[0_3px_0_#b98a00] transition-transform active:translate-y-0.5 disabled:opacity-40"><ArrowUp className="size-6" strokeWidth={3} /></button>
             </form>
           </div>
+        )}
+        {canAnswer && !revealed && !closed && !pending && now >= attempt.deadlineAt && now < attempt.deadlineAt + CHECKS_END_MS && (
+          <p className={cn(GLASS, 'pointer-events-auto mx-auto w-fit rounded-full px-4 py-2 text-sm font-bold text-white/85')} role="status">{wrong ? (wrong.unsure ? `„${wrong.text}“ ვერ დადასტურდა` : g.wrong(wrong.text)) : 'დრო ამოიწურა · პასუხები მოწმდება…'}</p>
         )}
         {!canAnswer && !revealed && (
           <p className={cn(GLASS, 'pointer-events-auto mx-auto flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-bold text-white/85')}><Eye className="size-4" aria-hidden />{eliminated ? 'გავარდი · უყურებ' : 'უყურებ'}</p>
@@ -267,11 +288,11 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
                 <p className="text-xs font-bold text-white/55">{prompt}</p>
                 {canAnswer && current && (
                   <>
-                    <p className="mt-1 text-xl font-black leading-tight" style={poppins}>{current.name ?? sent?.text ?? g.missLine}</p>
+                    <p className="mt-1 text-xl font-black leading-tight" style={poppins}>{current.name ?? (tier !== null ? 'შენი პასუხი ჩაითვალა' : sent?.text ?? g.missLine)}</p>
                     {tier !== null ? <p className="mt-1 text-sm text-white/70">{g.tierLines[tier]}</p> : <p className="mt-1 text-sm text-white/70">{g.missLine}</p>}
                   </>
                 )}
-                {!revealed && <p className="mt-3 text-xs font-bold text-white/50">დაელოდე, სანამ დრო ამოიწურება…</p>}
+                {!revealed && <p className="mt-3 text-xs font-bold text-white/50">{now < attempt.deadlineAt ? <>დაელოდე, სანამ დრო ამოიწურება · <span className="tabular-nums text-brand-yellow">{Math.ceil(msLeft / 1000)}</span></> : 'დრო ამოიწურა · პასუხები მოწმდება…'}</p>}
                 {revealed && found.length > 0 && (
                   <>
                     <p className="mt-4 text-[11px] font-black uppercase tracking-[0.18em] text-white/55">{TIER_EMOJI[0]} {g.obvious}</p>
@@ -284,6 +305,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
                     <Chips names={missed.map((r) => pick(r.name))} />
                   </>
                 )}
+                {revealed && fits !== null && <p className="mt-3 text-xs text-white/50">{g.answers(fits)}</p>}
                 {revealed && <div className="mt-4 xl:hidden">{board}</div>}
               </div>
             </Sheet>
@@ -295,7 +317,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
 
   return (
     <div lang="ka" className="fixed inset-x-0 z-[110] select-none overflow-hidden bg-skyshot-deep font-fun text-white" style={{ top: viewport?.top ?? 0, height: viewport ? viewport.height : '100dvh' }} data-sky-shot>
-      <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={seed} rest={banked * scale} kick={canAnswer ? kick : null} cover={intro ? 0.6 : 0.47} intro={intro} skin={BALL_SKINS[0]} onAltitude={onAltitude} onApex={onApex} />
+      <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={seed} rest={banked * scale} celebrateFrom={CELEBRATE_FROM * scale} kick={canAnswer ? kick : null} cover={intro ? 0.6 : 0.47} intro={intro} onAltitude={onAltitude} onApex={onApex} />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/55 to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black/70 to-transparent" />
       <div className="pointer-events-none absolute inset-0">
@@ -307,27 +329,30 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
   );
 }
 
-function Header({ onExit, pips, q, total, height, rank, alive, canAnswer, eliminated }: {
+function Header({ onExit, pips, q, total, points, rank, alive, canAnswer, eliminated, compact = false, outOf = true }: {
   onExit: () => void;
   pips: ReadonlyArray<{ tier: number | null }>;
   q: number | null;
   total: number;
-  /** Your height so far (the show score, in metres). */
-  height: ReactNode;
+  points: number;
   rank: number | null;
   alive: number;
   canAnswer: boolean;
   eliminated: boolean;
+  /** A phone keyboard is up: the kicks' row makes room for the answer box. */
+  compact?: boolean;
+  /** The round is the whole show so far: its best possible score is worth showing. */
+  outOf?: boolean;
 }) {
   return (
     <header className="pointer-events-auto flex flex-wrap items-center justify-between gap-y-1">
       <button type="button" onClick={onExit} aria-label="გასვლა" className={ROUND}><X className="size-5" /></button>
       {/* Ten pips are wider than a phone's top bar: their own row there, shrunk to fit. */}
-      <div className="order-last flex h-8 w-full justify-center sm:order-none sm:w-auto"><div className="origin-top scale-[0.8] sm:scale-100"><Pips results={pips} current={canAnswer ? q : null} total={total} /></div></div>
+      <div className={cn('order-last h-8 w-full justify-center sm:order-none sm:flex sm:w-auto', compact ? 'hidden' : 'flex')}><div className="origin-top scale-[0.8] sm:scale-100"><Pips results={pips} current={canAnswer ? q : null} total={total} /></div></div>
       {canAnswer ? (
         <p className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-white/15 bg-black/45 pl-1 pr-3 font-black tabular-nums backdrop-blur-md" style={poppins}>
           <span className="rounded-full bg-brand-yellow px-2 py-0.5 text-sm text-black">{rank != null ? placeOf(rank) : '–'}</span>
-          <span className="text-lg text-brand-yellow" data-daily-score>{height}</span>
+          <span dir="ltr"><span className="text-lg text-brand-yellow" data-daily-score>{points}</span>{outOf && <span className="text-[11px] text-white/55">/{total * 100}</span>}</span>
         </p>
       ) : (
         <span className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-3 text-sm font-black tabular-nums backdrop-blur-md" style={poppins}>

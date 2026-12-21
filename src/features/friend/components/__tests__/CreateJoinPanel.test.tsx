@@ -69,11 +69,38 @@ describe("CreateJoinPanel", () => {
     });
   });
 
+  it("shows create, join by code and the public switch together, with no dialog", () => {
+    render(<CreateJoinPanel />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("switch")).not.toBeChecked();
+    expect(screen.getByPlaceholderText("friend.roomCodePlaceholder")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "friend.createRoom" })).toBeInTheDocument();
+    expect(mocks.socketEmit).not.toHaveBeenCalled();
+  });
+
+  it("focuses the code field when linked to join", () => {
+    render(<CreateJoinPanel initialAction="join" />);
+    expect(screen.getByPlaceholderText("friend.roomCodePlaceholder")).toHaveFocus();
+  });
+
+  it("only makes the room public when explicitly selected", () => {
+    render(<CreateJoinPanel />);
+    fireEvent.click(screen.getByRole("switch"));
+    expect(screen.getByRole("switch")).toBeChecked();
+    expect(screen.getByText("friend.publicAnyoneCanFind")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "friend.createRoom" }));
+    expect(mocks.socketEmit).toHaveBeenCalledWith(
+      "lobby:create",
+      expect.objectContaining({ isPublic: true }),
+      expect.any(Function),
+    );
+  });
+
   it("creates a lobby through the ack-driven command machine", () => {
     const onActionTriggered = vi.fn();
     render(<CreateJoinPanel onActionTriggered={onActionTriggered} />);
 
-    fireEvent.click(screen.getByText("friend.createRoom"));
+    fireEvent.click(screen.getByRole("button", { name: "friend.createRoom" }));
 
     expect(onActionTriggered).toHaveBeenCalledOnce();
     expect(mocks.socketEmit).toHaveBeenCalledWith("lobby:create", {
@@ -90,14 +117,18 @@ describe("CreateJoinPanel", () => {
     fireEvent.change(screen.getByPlaceholderText("friend.roomCodePlaceholder"), {
       target: { value: "abc123" },
     });
-    fireEvent.click(screen.getByText("friend.joinLobby"));
+    fireEvent.click(screen.getByText("friendPlay.join"));
 
     expect(onActionTriggered).toHaveBeenCalledOnce();
     expect(mocks.trackFriendInviteAccepted).toHaveBeenCalledWith("ABC123");
-    expect(mocks.socketEmit).toHaveBeenCalledWith("lobby:join_by_code", {
-      inviteCode: "ABC123",
-      correlationId: expect.any(String),
-    }, expect.any(Function));
+    expect(mocks.socketEmit).toHaveBeenCalledWith(
+      "lobby:join_by_code",
+      {
+        inviteCode: "ABC123",
+        correlationId: expect.any(String),
+      },
+      expect.any(Function),
+    );
   });
 
   it("joins when a full invite link is pasted into the code field", () => {
@@ -107,13 +138,17 @@ describe("CreateJoinPanel", () => {
     fireEvent.change(screen.getByPlaceholderText("friend.roomCodePlaceholder"), {
       target: { value: "https://quizball.test/friend/room/abc123?from=share" },
     });
-    fireEvent.click(screen.getByText("friend.joinLobby"));
+    fireEvent.click(screen.getByText("friendPlay.join"));
 
     expect(onActionTriggered).toHaveBeenCalledOnce();
     expect(mocks.trackFriendInviteAccepted).toHaveBeenCalledWith("ABC123");
-    expect(mocks.socketEmit).toHaveBeenCalledWith("lobby:join_by_code", {
-      inviteCode: "ABC123",
-      correlationId: expect.any(String),
-    }, expect.any(Function));
+    expect(mocks.socketEmit).toHaveBeenCalledWith(
+      "lobby:join_by_code",
+      {
+        inviteCode: "ABC123",
+        correlationId: expect.any(String),
+      },
+      expect.any(Function),
+    );
   });
 });

@@ -1,11 +1,17 @@
 "use client";
 
+import { ResultSeats } from "@/features/online-kit/ResultSeats";
+import { onlineCopy } from "@/features/online-kit/copy";
+import { onlineGameById } from "@/features/online-kit/onlineGames";
+import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPanel";
+import { useRankResult } from "@/features/online-kit/useRankResult";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { Target } from "lucide-react";
 import { aproximadoCopy } from "@/features/aproximado/aproximado.copy";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
 import { SuggestBox, type SuggestLookup } from "@/features/tenable/SuggestBox";
+import { GameBrief } from "@/features/online-kit/GameBrief";
 import { wordSharedCopy } from "@/features/wordgames/copy";
 import { PartyPage, PartyResults, scoreSourceAttr, toPartyStandings, useScoreFlights, type WordSeat } from "@/features/wordgames/party";
 import { wordSeats, type RoomConnection, type RoomGameScreens } from "@/features/wordgames/RoomGameShell";
@@ -14,7 +20,10 @@ import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
 import { DartFeedback, DartLog, Dartboard, useCountTo } from "./D501Board";
 import { CategoryCard } from "./D501Solo";
+import { useStageSet } from "@/features/stage/set/stageSet";
+import { D501Stage, D501_TONES, useD501Stage } from "./D501Stage";
 import { d501Copy } from "./d501.copy";
+import { d501Stage } from "./d501.cues";
 import { D501_ANSWER_FLOOR, checkoutWindow } from "./d501.rules";
 import { d501Places, type D501Command, type D501Seat, type D501View } from "./d501.view";
 
@@ -76,6 +85,11 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
   const unconfirmed = useResendRetained(room);
   const busy = room.inFlight > 0 || unconfirmed;
   const [leaving, setLeaving] = useState(false);
+  const stage3d = useD501Stage();
+  // On the show set the giant board and the score plates are the scene: the column keeps only what is played with.
+  const onSet = useStageSet() !== null;
+  // My flights are green, everyone else's blue; the light ring is the colour of whoever is at the oche.
+  const flightTone = (seat: number) => (seat === me ? D501_TONES.mine : D501_TONES.rival);
   const legsToWin = duel ? Math.floor(view.legs / 2) + 1 : view.legs;
   const gains = useMemo(() => view.seats.map((s) => (view.phase === "legEnd" && view.legEnd?.winner === s.seat ? 1 : 0)), [view.seats, view.phase, view.legEnd]);
   const { flights, holding } = useScoreFlights(!duel && view.phase === "legEnd" ? `l${view.leg}` : null, gains);
@@ -108,6 +122,7 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
         <Target className="size-3.5 shrink-0" aria-hidden />{window_ ? t.window(window_.low, window_.high) : t.maxHint}
         {window_ && view.outs != null && <span className={cn("ml-auto shrink-0 rounded-full px-2 py-0.5 text-[11px]", myTurn ? "bg-black/15" : "bg-white/15")}>{t.outs(view.outs)}</span>}
       </p>
+      {onSet && thrower && <p className={cn("mt-1 text-xs font-bold tabular-nums", myTurn ? "text-black/75" : "text-white/80")}>{t.dartsLeft(Math.max(0, view.maxDarts - thrower.dartsUsed))}</p>}
       <TimeBar className="mt-2" share={msLeft / view.turnMs} urgent={msLeft <= 5_000} />
     </div>
   );
@@ -133,7 +148,7 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
     </section>
   );
   const answerBox = view.phase === "turn" && (
-    <SuggestBox className={cn("z-20", !duel && "bottom-[104px] lg:bottom-0")} kind={view.current.kind} release={view.current.release} locale={locale} lookup={lookup}
+    <SuggestBox className={duel ? "z-20" : "relative z-[1] bottom-auto before:!hidden"} overlayList={!duel} compact={duel} kind={view.current.kind} release={view.current.release} locale={locale} lookup={lookup}
       placeholder={t.placeholder} say={t.say} disabled={!myTurn || busy || !room.connected} note={busy ? t.sending : !room.connected ? c.offline : t.waiting}
       floor={D501_ANSWER_FLOOR} floorHint={t.typeMore} onSubmit={(text, pick) => room.send({ type: "throw", epoch: view.epoch, attempt: view.attempt, text, pick })} />
   );
@@ -146,18 +161,22 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
   );
   const middle = (
     <>
-      {view.phase === "intro" && <CountIn label={c.startsIn} value={Math.max(1, secs)} />}
+      {view.phase === "intro" && <><CountIn label={c.startsIn} value={Math.max(1, secs)} /><GameBrief game="darts501" locale={locale} /></>}
       <CategoryCard className="mt-3" locale={locale} category={view.current} />
-      {board}
-      {turnCard}
+      {!duel && turnCard}
+      {!duel && answerBox}
+      {stage3d && !onSet && <D501Stage className={duel ? "mt-3 h-44 shrink-0 sm:h-60" : "mt-2 h-32 shrink-0 sm:h-44"} darts={view.darts} tone={flightTone} ringOf={flightTone} ring={view.turn !== null && view.turn !== me ? D501_TONES.rival : D501_TONES.mine} />}
+      {duel && !onSet && board}
+      {duel && turnCard}
       {feedbackLine}
+      {!duel && board}
       {legEnd}
       <div className="mt-3 flex items-start gap-3">
-        <Dartboard darts={view.darts} className="hidden size-24 shrink-0 sm:block" />
-        <DartLog className="min-w-0 flex-1" locale={locale} darts={view.darts} who={nameOf} limit={3} />
+        {stage3d === false && !onSet && <Dartboard darts={view.darts} className="hidden size-24 shrink-0 sm:block" />}
+        <DartLog className="min-w-0 flex-1" locale={locale} darts={view.darts} who={nameOf} limit={onSet ? 4 : stage3d ? 2 : 3} />
       </div>
-      <div className="flex-1" />
-      {answerBox}
+      {duel && <div className="flex-1" />}
+      {duel && answerBox}
     </>
   );
 
@@ -197,6 +216,9 @@ export function D501Results({ view, snapshot, locale, onRoom, onExit }: { view: 
   const me = view.mySeat;
   const own = table.find((r) => r.seat === me);
   const firsts = table.filter((r) => r.place === 1);
+  // A ranked table of the online queue (no lobby): its rank change, and the next search instead of a room.
+  const ranked = snapshot.lobbyId === null && onlineGameById(snapshot.game) !== null;
+  const rank = useRankResult(snapshot.matchId, ranked);
   if (view.format === "party") {
     return (
       <PartyResults seats={seats} standings={table} mySeat={me} headline={own?.place === 1 ? (firsts.length > 1 ? c.tieFirst : c.youWon) : c.youPlace(own?.place ?? table.length)}
@@ -208,24 +230,39 @@ export function D501Results({ view, snapshot, locale, onRoom, onExit }: { view: 
   return (
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col">
-        <div className={cn("mt-4 rounded-3xl px-5 pb-5 pt-4 text-center", won ? "bg-brand-green text-black" : "bg-brand-blue")}>
+        <div className="mt-4 text-center">
           <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{t.brand.join(" ")}</p>
-          <p className="mt-2 text-3xl font-black" style={poppins}>{firsts.length > 1 ? c.draw : won ? c.won : c.lost}</p>
-          <p className="mt-1 text-5xl font-black tabular-nums" style={poppins}>{view.seats[me].legsWon} – {view.seats[rival].legsWon}</p>
+          <ResultSeats seats={seats} me={me} rival={rival} youLabel={c.you}
+            heading={firsts.length > 1 ? c.draw : won ? c.won : c.lost}
+            outcome={firsts.length > 1 ? "draw" : won ? "win" : "loss"}
+            scores={[view.seats[me].legsWon, view.seats[rival].legsWon]} />
           <p className="mt-1 text-xs font-bold uppercase tracking-wide opacity-70">{t.legsStat}</p>
           {seats[rival]?.status === "withdrawn" && <p className="mt-2 text-sm opacity-80">{c.rivalLeft}</p>}
+          {forfeitLine(rank, locale) && <p className="mt-2 text-sm opacity-80">{forfeitLine(rank, locale)}</p>}
         </div>
+        {ranked && <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/football-darts-501" />}
+        {view.legLog && view.legLog.length > 0 && (
+          <ul data-d501-legs className="mt-4 space-y-1.5">
+            {view.legLog.map((leg, i) => (
+              <li key={i} className="grid grid-cols-[1fr_auto_1fr] items-center rounded-xl bg-white/[0.07] px-4 py-2 text-center tabular-nums" style={poppins}>
+                <span className={cn("text-lg font-black", leg.winner === me ? "text-brand-green-light" : "text-white/70")}>{leg.left[me]}</span>
+                <span className="text-xs font-bold uppercase text-white/60">{t.legOf(i + 1, view.legs)}</span>
+                <span className={cn("text-lg font-black", leg.winner === rival ? "text-white" : "text-white/70")}>{leg.left[rival]}</span>
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="mt-4 grid grid-cols-2 gap-2 text-center">
           {[me, rival].map((seat) => (
             <div key={seat} className="rounded-2xl border border-white/10 px-3 py-3">
               <p className="truncate text-xs font-bold text-white/70">{seat === me ? c.you : seats[seat]?.name}</p>
               <p className="mt-1 text-2xl font-black tabular-nums" style={poppins}>{view.seats[seat].leftTotal}</p>
-              <p className="text-[11px] font-bold uppercase tracking-wide text-white/55">{t.left}</p>
+              <p className="text-[11px] font-bold uppercase tracking-wide text-white/55">{t.leftAll}</p>
             </div>
           ))}
         </div>
         <div className="flex-1" />
-        <GreenButton className="mt-6" onClick={onRoom}>{c.backToRoom}</GreenButton>
+        <GreenButton className="mt-6" onClick={onRoom}>{ranked ? onlineCopy(locale).result.findNew : c.backToRoom}</GreenButton>
         <QuietButton className="mt-3" onClick={onExit}>{c.exit}</QuietButton>
       </div>
     </Frame>
@@ -237,4 +274,5 @@ export const d501Screens: RoomGameScreens<D501View, D501Command> = {
   Board: D501Board,
   Results: D501Results,
   wide: (view) => view.format === "party",
+  stage: d501Stage,
 };

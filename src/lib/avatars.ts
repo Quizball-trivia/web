@@ -1,4 +1,4 @@
-import { wlFramePlace } from "@/lib/avatars/frames";
+import { isKnownFrameId } from "@/lib/avatars/frames";
 import type { AvatarCustomization } from "@/types/game";
 import {
   EXTRA_SLOTS,
@@ -13,6 +13,7 @@ import {
   SKIN_IDS,
   getSkinPart,
 } from "@/lib/avatars/parts";
+import { KIT_SLOTS } from "@/lib/avatars/kit";
 
 /** Available avatar color keys (kept for legacy callers — used only by the picker swatch hint). */
 export const AVATAR_COLORS = ["green", "blue", "yellow", "red", "violet", "pink"] as const;
@@ -92,14 +93,18 @@ export function isAvatarUrl(avatar: string): boolean {
  *   { skin: 'skin_male_white', jersey: 'jersey_green', hair: 'hair_boy_basic' }
  *   → 'qb-avatar:skin_male_white?jersey=jersey_green&hair=hair_boy_basic'
  */
+// An avatar save carries a Weekend League frame only: store and season frames are set by the profile loadout, and the
+// server keeps a stored one when a save has no frame (so a save can neither drop it nor fail on it while items are off).
+const knownFrame = (id: string | null | undefined) => isKnownFrameId(id, false, []);
+
 export function encodeAvatarCustomization(c: AvatarCustomization): string {
   const params = new URLSearchParams();
   if (c.jersey) params.set("jersey", c.jersey);
   if (c.hair) params.set("hair", c.hair);
   if (c.glasses) params.set("glasses", c.glasses);
   if (c.facialHair) params.set("facial", c.facialHair);
-  for (const slot of EXTRA_SLOTS) if (c[slot]) params.set(slot, c[slot]!);
-  if (wlFramePlace(c.frame)) params.set("frame", c.frame!);
+  for (const slot of [...EXTRA_SLOTS, ...KIT_SLOTS]) if (c[slot]) params.set(slot, c[slot]!);
+  if (knownFrame(c.frame)) params.set("frame", c.frame!);
   if (c.hairColor && c.hairColor !== "natural") params.set("hairColor", c.hairColor);
   const qs = params.toString();
   return `${AVATAR_URI_PREFIX}${c.skin}${qs ? `?${qs}` : ""}`;
@@ -120,12 +125,12 @@ export function decodeAvatarCustomization(value: string | null | undefined): Ava
     hair: readKnownParam(params.get("hair"), HAIR_IDS),
     glasses: readKnownParam(params.get("glasses"), GLASSES_IDS),
     facialHair: readKnownParam(params.get("facial"), FACIAL_HAIR_IDS),
-    ...Object.fromEntries(EXTRA_SLOTS.flatMap(slot => {
+    ...Object.fromEntries([...EXTRA_SLOTS, ...KIT_SLOTS].flatMap(slot => {
       const id = params.get(slot);
       return id && getAvatarPart(id)?.slot === slot ? [[slot, id]] : [];
     })),
     ...(readKnownParam(params.get("hairColor"), HAIR_COLORS) ? { hairColor: readKnownParam(params.get("hairColor"), HAIR_COLORS) } : {}),
-    ...(wlFramePlace(params.get("frame")) ? { frame: params.get("frame")! } : {}),
+    ...(knownFrame(params.get("frame")) ? { frame: params.get("frame")! } : {}),
   };
 }
 
@@ -177,6 +182,8 @@ export const HAIR_COLORS = ['natural', 'platinum', 'ginger', 'silver', 'blue_tip
 /** Preserve explicit empty slots and all local wardrobe fields in every renderer. */
 export function resolveAvatarCustomization(c: AvatarCustomization): AvatarCustomization {
   const defaults = customizationFromAvatarValue(c.base);
-  const structured = ['skin', 'jersey', 'hair', 'glasses', 'facialHair', 'frame', ...EXTRA_SLOTS].some(slot => Object.prototype.hasOwnProperty.call(c, slot));
+  // Kit slots do not count: equipping boots alone must not drop the default shirt and hair.
+  // Nor does a frame: it is drawn round the card, and equipping one alone must not strip the default look.
+  const structured = ['skin', 'jersey', 'hair', 'glasses', 'facialHair', ...EXTRA_SLOTS].some(slot => Object.prototype.hasOwnProperty.call(c, slot));
   return structured ? { ...c, skin: c.skin ?? defaults.skin } : { ...defaults, ...c };
 }

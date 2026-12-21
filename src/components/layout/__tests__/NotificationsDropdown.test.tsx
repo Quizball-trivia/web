@@ -69,14 +69,14 @@ vi.mock("@/lib/analytics/game-events", () => ({
 import { NotificationsDropdown } from "../NotificationsDropdown";
 
 describe("NotificationsDropdown historical wallet notifications", () => {
-  it("explains historical ticket changes with the stored body and never renders ticket chips", () => {
+  it("hides ticket-only notices and shows mixed ones without ticket chips or text", () => {
     const { container } = render(<NotificationsDropdown badgeCount={0} />);
 
-    expect(screen.getByText("Wallet update")).toBeInTheDocument();
-    expect(screen.getByText("Your balance changed.")).toBeInTheDocument();
+    expect(screen.queryByText("Wallet update")).not.toBeInTheDocument();
+    expect(screen.queryByText("Your balance changed.")).not.toBeInTheDocument();
 
     expect(screen.getByText("Admin grant")).toBeInTheDocument();
-    expect(screen.getByText("You received a grant.")).toBeInTheDocument();
+    expect(screen.queryByText("You received a grant.")).not.toBeInTheDocument();
     expect(screen.getByText(/\+50/)).toBeInTheDocument();
     expect(screen.getByText(/\+10/)).toBeInTheDocument();
     expect(screen.queryByText(/\+2\b/)).not.toBeInTheDocument();

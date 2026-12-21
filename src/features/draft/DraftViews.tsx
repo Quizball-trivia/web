@@ -1,5 +1,6 @@
 "use client";
 
+import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -10,13 +11,17 @@ import { GreenButton, QuietButton, TopBar, poppins } from "@/features/wordgames/
 import type { AvatarCustomization } from "@/types/game";
 import { draftCopy, type DraftText } from "./draft.copy";
 import type { ChallengeTarget } from "./draft.engine";
+import { tieGoals } from "./draft.match";
+import { MINUTES, useMatchMinute } from "./draft.clock";
 import { ShareSheet, useEscape } from "./DraftShareCard";
+import { SpinCard, useReels, type Rolling } from "./DraftReels";
+import { SigningCard, useRunningNumber, useSigning, type Signing } from "./DraftSigning";
 import {
-  ACADEMY_RATING, BUDGET, FORMATIONS, XI, budgetFor, destination, effective, inXi, lines, matchDayGoals, matchGoals, priceOf, rateSeason, seasonStats, shareSquares, spentOn, wallet,
-  type ClubSeason, type DraftPlayer, type Era, type FormationId, type League, type Lines, type MatchDay, type MatchResult, type Pick, type Prediction, type Pos, type SeasonResult, type Slot, type Variant,
+  ACADEMY_RATING, BUDGET, FORMATIONS, XI, budgetFor, destination, effective, inXi, lines, priceOf, rateSeason, seasonStats, shareSquares, spentOn, wallet,
+  type ClubSeason, type DraftPlayer, type Era, type FormationId, type League, type Lines, type MatchDay, type Pick, type Prediction, type Pos, type SeasonResult, type Slot, type Variant,
 } from "./draft.rules";
 
-const surname = (name: string) => name.split(" ").slice(1).join(" ") || name;
+export const surname = (name: string) => name.split(" ").slice(1).join(" ") || name;
 const variantName = (c: DraftText, v: Variant) => (v === "knowledge" ? c.knowledge : v === "budget" ? c.budget : c.classic);
 const euros = (m: number) => `€${m}M`;
 
@@ -159,51 +164,12 @@ function FormationMark({ id }: { id: FormationId }) {
   );
 }
 
-// ── Spin ───────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-/** Two reels, slot-machine style: while spinning they roll through club names and seasons, then land with a bounce. */
-export function SpinCard({ c, spin, league, spinning, armed, pool = [], tight }: { c: DraftText; spin: ClubSeason; league: League; spinning?: boolean; armed?: boolean; pool?: string[]; tight?: boolean }) {
-  const [tick, setTick] = useState(0);
-  useEffect(() => {
-    if (!spinning) return;
-    const t = setInterval(() => setTick((v) => v + 1), 70);
-    return () => clearInterval(t);
-  }, [spinning]);
-  const rollingClub = pool.length ? pool[tick % pool.length] : "· · ·";
-  const rollingSeason = `${1995 + ((tick * 7) % 31)}/${String((1996 + ((tick * 7) % 31)) % 100).padStart(2, "0")}`;
-  return (
-    <div className="grid grid-cols-[1fr_auto] items-stretch gap-2" aria-live="polite">
-      <Reel label={c.club} value={armed ? "?" : spinning ? rollingClub : spin.club} spinning={spinning} sub={league.name} tone="blue" tight={tight} />
-      <Reel label={c.season} value={armed ? "?" : spinning ? rollingSeason : spin.season} spinning={spinning} sub={!armed && spin.legend ? c.legendTag : undefined} tone="yellow" tight={tight} />
-    </div>
-  );
-}
-
-/** A long club name steps down a size, because one long word cannot wrap and would be cut off on a small phone. */
-const reelSize = (value: string) => {
-  const longestWord = Math.max(...value.split(" ").map((word) => word.length));
-  return longestWord >= 13 ? "text-sm" : value.length > 20 ? "text-base" : "text-lg";
-};
-
-function Reel({ label, value, sub, spinning, tone, tight }: { label: string; value: string; sub?: string; spinning?: boolean; tone: "blue" | "yellow"; tight?: boolean }) {
-  const blue = tone === "blue";
-  return (
-    <motion.div animate={spinning ? { y: [0, -1.5, 0] } : { y: 0, scale: [1, 1.04, 1] }} transition={spinning ? { repeat: Infinity, duration: 0.14 } : { duration: 0.35, ease: "easeOut" }}
-      className={cn("relative min-w-0 overflow-hidden rounded-2xl px-3 shadow-lg", tight ? "py-1.5" : "py-2", blue ? "bg-brand-blue text-white" : "min-w-[6.25rem] bg-brand-yellow text-surface-page")}>
-      <span aria-hidden className={cn("pointer-events-none absolute inset-x-0 top-0 h-1/2", blue ? "bg-white/10" : "bg-white/25")} />
-      <p className={cn("relative text-[10px] font-bold uppercase tracking-[0.12em]", tight && "sr-only", blue ? "text-white/70" : "text-surface-page/70")} style={poppins}>{label}</p>
-      <p className={cn("relative line-clamp-2 break-words font-black leading-tight", spinning ? "truncate text-lg blur-[0.6px]" : reelSize(value))} style={poppins}>{value}</p>
-      {sub && !tight && <p className={cn("relative truncate text-[11px] font-semibold", blue ? "text-white/75" : "text-surface-page/75")}>{sub}</p>}
-    </motion.div>
-  );
-}
-
 // ── Pitch ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Rating tiers in brand colours: yellow stars, green good, blue the rest. */
 export const tierBg = (r: number) => (r >= 85 ? "bg-brand-yellow text-surface-page" : r >= 75 ? "bg-brand-green text-white" : "bg-brand-blue text-white");
 
-export function DraftPitch({ slots, picks, highlight = [], hideRatings, onSlot, onEmptySlot, className, academy, compact, goals, tight }: {
+export function DraftPitch({ slots, picks, highlight = [], hideRatings, onSlot, onEmptySlot, className, academy, compact, goals, tight, signing = null, lineup = false }: {
   slots: Slot[]; picks: (Pick | null)[]; highlight?: string[]; hideRatings?: boolean; onSlot?: (slotId: string) => void; className?: string; academy: string;
   /** Tapping an empty slot that is not highlighted (the phone picker jumps to that position). */
   onEmptySlot?: (slot: Slot) => void;
@@ -213,6 +179,10 @@ export function DraftPitch({ slots, picks, highlight = [], hideRatings, onSlot, 
   goals?: Record<string, number>;
   /** Short phones: smaller discs, names kept. */
   tight?: boolean;
+  /** A card on its way to its place: the place fills when it touches down. */
+  signing?: Signing | null;
+  /** The team walks out: keeper first, then line by line. */
+  lineup?: boolean;
 }) {
   const reduce = useReducedMotion();
   return (
@@ -220,24 +190,25 @@ export function DraftPitch({ slots, picks, highlight = [], hideRatings, onSlot, 
       {/* The Ranked 1.0 turf (the Auction pitch uses the same asset): goals top and bottom. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/assets/stadium-green-vertical.webp" alt="" aria-hidden draggable={false} className="absolute inset-0 size-full object-fill" />
-      <div aria-hidden className="absolute inset-0 bg-black/10" />
+      <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 42%, rgba(255,255,255,0.16), transparent 45%, rgba(0,0,0,0.42) 100%)" }} />
       {slots.map((slot, i) => {
-        const p = picks[i];
+        const p = signing && !signing.down && signing.slot.id === slot.id ? null : picks[i];
         const lit = highlight.includes(slot.id);
         const r = p ? effective(p) : 0;
         const goal = goals?.[slot.id];
+        const arrives = lineup ? 0.15 + ((90 - slot.y) / 90) * 0.9 + (slot.x / 100) * 0.12 : 0;
         const body = (
           <>
             {goal != null && <motion.span key={goal} initial={reduce ? false : { scale: 0.4, y: 6, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 500, damping: 20 }} className="absolute inset-x-0 -top-4 z-10 mx-auto w-fit rounded-full bg-brand-green-light px-1.5 py-px text-[10px] font-black tabular-nums text-surface-page shadow" style={poppins}>{goal}&apos;</motion.span>}
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span key={p ? p.player.id : "empty"} initial={reduce ? false : { scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 420, damping: 16 }}
+            <AnimatePresence mode="popLayout" initial={lineup}>
+              <motion.span key={p ? p.player.id : "empty"} initial={reduce ? false : { scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 420, damping: 16, delay: p ? arrives : 0 }}
                 className={cn("mx-auto flex items-center justify-center rounded-full font-black tabular-nums shadow-[0_3px_10px_rgba(0,0,0,0.45)]", compact ? "size-7 text-[10px]" : tight ? "size-8 text-xs" : cn("size-10", !p && slot.label.length > 2 ? "text-[11px]" : "text-sm"),
                   p ? (p.academy ? "bg-white/30 text-white ring-2 ring-white/60" : cn(hideRatings ? "bg-brand-green text-white" : tierBg(r), "ring-2 ring-white"))
                     : lit ? "border-[3px] border-brand-yellow bg-brand-yellow/25 text-brand-yellow" : "border-2 border-dashed border-white/70 bg-black/25 text-white")} style={poppins}>
                 {p ? (hideRatings ? "✓" : r) : slot.label}
               </motion.span>
             </AnimatePresence>
-            {!compact && p && <span className={cn("mx-auto block max-w-full truncate rounded-full bg-black/60 px-1.5 py-px font-bold leading-tight text-white", tight ? "mt-0.5 text-[9px]" : "mt-1 text-[10px]")}>{p.academy ? academy : surname(p.player.name)}</span>}
+            {!compact && p && <motion.span key={p.player.id} initial={reduce || !arrives ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: arrives, duration: 0.15 }} className={cn("mx-auto block max-w-full truncate rounded-full bg-black/60 px-1.5 py-px font-bold leading-tight text-white", tight ? "mt-0.5 text-[9px]" : "mt-1 text-[10px]")}>{p.academy ? academy : surname(p.player.name)}</motion.span>}
           </>
         );
         const style = { left: `${slot.x}%`, top: `${slot.y}%` };
@@ -248,6 +219,7 @@ export function DraftPitch({ slots, picks, highlight = [], hideRatings, onSlot, 
             ? <button key={slot.id} type="button" onClick={() => onEmptySlot(slot)} aria-label={slot.label} className="absolute w-[4.5rem] -translate-x-1/2 -translate-y-1/2 text-center" style={style}>{body}</button>
             : <div key={slot.id} className="absolute w-[4.5rem] -translate-x-1/2 -translate-y-1/2 text-center" style={style}>{body}</div>;
       })}
+      {signing && <SigningCard key={signing.key} signing={signing} hidden={!!hideRatings} academy={academy} name={surname(signing.pick.player.name)} />}
     </div>
   );
 }
@@ -322,18 +294,19 @@ export function SquadList({ c, players, slots, picks, taken, variant, pos, onPos
       <ul key={`${pos}|${players[0]?.id ?? ""}`} className={cn("space-y-1", phone && (purse
           ? (short ? "h-[max(9rem,calc(100dvh-33rem))]" : shared ? "h-[clamp(9rem,calc(100dvh-41.5rem),19rem)]" : "h-[clamp(9rem,calc(100dvh-39.75rem),19rem)]")
           : (short ? "h-[max(9rem,calc(100dvh-31rem))]" : shared ? "h-[clamp(9rem,calc(100dvh-40.5rem),19rem)]" : "h-[clamp(9rem,calc(100dvh-38.75rem),19rem)]")), phone && roomBelow && "pb-14", phone && "overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden")}>
+        {players.length === 0 && Array.from({ length: phone ? 5 : 9 }, (_, i) => <FaceDown key={`back-${i}`} at={i} lively={!!disabled} phone={phone} />)}
         {!list.some(signable) && academyRow}
         {list.map((p, i) => {
           const takenBy = isTaken(p.id);
           const open = signable(p);
           return (
-            <motion.li key={p.id} initial={reduce ? false : { opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: Math.min(i, 8) * 0.03, duration: 0.2 }}>
+            <motion.li key={p.id} initial={reduce ? false : { opacity: 0, rotateX: -90 }} animate={{ opacity: 1, rotateX: 0 }} transition={{ delay: Math.min(i, 9) * 0.045, type: "spring", stiffness: 340, damping: 22 }} style={{ transformPerspective: 500 }}>
               <div className={cn("flex items-center gap-2 rounded-xl px-2.5 transition-colors", phone ? "py-1" : "py-1.5", open ? "bg-surface-card/90 hover:bg-brand-blue/25" : "bg-white/[0.02] opacity-60")}>
                 <button type="button" disabled={!open} onClick={() => onSelect(p.id)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left disabled:cursor-not-allowed">
                   <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-black tabular-nums shadow-md", hidden ? "bg-brand-blue/40 text-white" : tierBg(rated(p)))} style={poppins}>{hidden ? "?" : rated(p)}</span>
                   <span className="min-w-0 flex-1">
                     <span className={cn("block truncate text-sm font-bold", !open && "text-white/40 line-through decoration-white/30")}>{p.name}</span>
-                    <span className="block truncate text-[11px] text-white/65">{tooDear(p) ? c.tooExpensive : !open ? unavailable(c, p, picks, takenBy) : hidden ? [p.pos, ...(p.alt ?? [])].map((x) => c.posShort[x]).join(" / ") : phone ? shortStat(c, p).join(" · ") : statLine(c, p)}</span>
+                    <span className="line-clamp-2 text-[11px] leading-tight text-white/65">{tooDear(p) ? c.tooExpensive : !open ? unavailable(c, p, picks, takenBy) : hidden ? [p.pos, ...(p.alt ?? [])].map((x) => c.posShort[x]).join(" / ") : phone ? shortStat(c, p).join(" · ") : statLine(c, p)}</span>
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-0.5">
                     {maxPrice !== null && <span className={cn("text-sm font-black tabular-nums", priceTone(priceOf(p), tooDear(p), each))} style={poppins}>{euros(priceOf(p))}</span>}
@@ -348,6 +321,18 @@ export function SquadList({ c, players, slots, picks, taken, variant, pos, onPos
         {list.some(signable) && academyRow}
       </ul>
     </div>
+  );
+}
+
+/** A squad row before it is known: the back of the card, shimmering while the reels roll. */
+function FaceDown({ at, lively, phone }: { at: number; lively: boolean; phone?: boolean }) {
+  const reduce = useReducedMotion();
+  return (
+    <li aria-hidden className={cn("relative flex items-center gap-2.5 overflow-hidden rounded-xl bg-surface-card/70 px-2.5", phone ? "h-11" : "h-12")} style={{ opacity: 1 - at * 0.085 }}>
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-blue/50 text-sm font-black text-white/60" style={poppins}>?</span>
+      <span className="h-2.5 rounded-full bg-white/10" style={{ width: `${34 + ((at * 17) % 26)}%` }} />
+      {lively && !reduce && <motion.span className="absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/15 to-transparent" initial={{ left: "-40%" }} animate={{ left: "120%" }} transition={{ duration: 0.75, delay: at * 0.06, repeat: Infinity, ease: "linear" }} />}
+    </li>
   );
 }
 
@@ -397,12 +382,14 @@ export function RatingSheet({ c, player, spin, teams, onClose }: { c: DraftText;
 
 // ── The draft board (solo, duel, room) ─────────────────────────────────────────────────────────────────────────────
 
-export interface BoardSeat { name: string; avatar: AvatarCustomization | null; picks: (Pick | null)[]; me: boolean; active: boolean; note?: string | null }
+export interface BoardSeat { flair?: import("@/features/flair/api").Flair | null; name: string; avatar: AvatarCustomization | null; picks: (Pick | null)[]; me: boolean; active: boolean; note?: string | null }
 
-export function DraftBoard({ locale, slots, spin, league, variant, round, seats, myPicks, taken, respins, respinCost, coins, mode, notice, spinning, armed = false, seconds, waitingFor, side, pool, feed = null, initialWhy = null, initialTeam = null, undoName = null, onUndo, onSpin, onPick, onRespin, onExit, budget = BUDGET.total, onAcademy }: {
+export function DraftBoard({ locale, slots, spin, league, variant, round, seats, myPicks, taken, respins, respinCost, coins, mode, notice, spinning, armed = false, seconds, waitingFor, side, pool, feed = null, initialWhy = null, initialTeam = null, undoName = null, onUndo, onSpin, onReelStop, onPick, onRespin, onExit, budget = BUDGET.total, onAcademy }: {
   locale: string; slots: Slot[]; spin: ClubSeason; league: League; variant: Variant; round: number; seats: BoardSeat[]; myPicks: (Pick | null)[];
   taken: { playerId: string; by: string }[]; respins: number; respinCost: number | null; coins: number | null; mode: "daily" | "free" | "duel" | "room" | "challenge";
-  notice: string | null; spinning?: boolean;
+  notice: string | null; spinning?: Rolling;
+  /** Each time a reel stops. */
+  onReelStop?: () => void;
   /** Solo: the next spin is ready and waits for the player's own press. */
   armed?: boolean; onSpin?: () => void;
   seconds?: number | null; waitingFor?: string | null; side?: ReactNode;
@@ -419,6 +406,9 @@ export function DraftBoard({ locale, slots, spin, league, variant, round, seats,
 }) {
   const c = draftCopy(locale);
   const hidden = variant === "knowledge";
+  const reels = useReels(spinning ?? false, onReelStop);
+  const rolling = !armed && reels < 2;
+  const signing = useSigning(slots, myPicks);
   const [target, setTarget] = useState<string | null>(null);
   const [why, setWhy] = useState<DraftPlayer | null>(() => spin.players.find((p) => p.id === initialWhy) ?? null);
   const [pos, setPos] = useState<PickerTab>("ALL");
@@ -431,7 +421,7 @@ export function DraftBoard({ locale, slots, spin, league, variant, round, seats,
   if (seenKey !== `${spin.id}|${filledCount}`) { setSeenKey(`${spin.id}|${filledCount}`); setPos("ALL"); setTarget(null); }
   const shared = mode === "duel" || mode === "room";
   // The squad stays hidden until the reels land.
-  const players = spinning || armed ? [] : spin.players;
+  const players = rolling || armed ? [] : spin.players;
   const targetSlot = slots.find((x) => x.id === target) ?? null;
   // "All" and the tapped place's own tab keep the tapped place; another position's tab is a new choice.
   const changeTab = (at: PickerTab) => { setPos(at); if (at !== "ALL" && at !== targetSlot?.pos) setTarget(null); };
@@ -466,8 +456,8 @@ export function DraftBoard({ locale, slots, spin, league, variant, round, seats,
       )}
       <div className="mt-2 grid grid-cols-1 gap-3 lg:mt-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-4">
         <div className="min-w-0 space-y-2.5 lg:sticky lg:top-3 lg:space-y-3">
-          <SpinCard c={c} spin={spin} league={league} spinning={spinning} armed={armed} pool={pool} tight={short} />
-          <DraftPitch slots={slots} picks={myPicks} highlight={target ? [target] : []} hideRatings={hidden} academy={c.academy} tight={short} className={short ? "h-[14.5rem]" : "aspect-[4/3.25] lg:aspect-[3/3.4]"}
+          <SpinCard c={c} spin={spin} league={league} spinning={spinning} stage={reels} armed={armed} pool={pool} tight={short} />
+          <DraftPitch signing={signing} slots={slots} picks={myPicks} highlight={target ? [target] : []} hideRatings={hidden} academy={c.academy} tight={short} className={short ? "h-[14.5rem]" : "aspect-[4/3.25] lg:aspect-auto lg:h-[calc(100dvh-27rem)] lg:min-h-[20rem]"}
             onSlot={() => setTarget(null)} onEmptySlot={(slot) => { setPos(slot.pos); setTarget(slot.id); }} />
           {armed && <p className="pb-20 text-center text-sm font-semibold text-white/70 lg:pb-0">{c.spinHint}</p>}
           {armed && onSpin && (
@@ -477,16 +467,16 @@ export function DraftBoard({ locale, slots, spin, league, variant, round, seats,
           )}
           <div className={cn("lg:hidden", armed && "hidden")}>
             <p className={cn("mb-1.5 text-center text-[11px] font-semibold text-white/70", short && "hidden")} aria-live="polite">{hint}</p>
-            <SquadList phone shared={shared} short={short} roomBelow={!!notice} budget={budget} onAcademy={armed || spinning || waitingFor ? undefined : onAcademy} c={c} players={players} slots={slots} picks={myPicks} taken={taken} variant={variant} pos={pos} onPos={changeTab}
-              target={target} onSelect={choose} onWhy={setWhy} disabled={!!waitingFor || spinning} />
+            <SquadList phone shared={shared} short={short} roomBelow={!!notice} budget={budget} onAcademy={armed || rolling || waitingFor ? undefined : onAcademy} c={c} players={players} slots={slots} picks={myPicks} taken={taken} variant={variant} pos={pos} onPos={changeTab}
+              target={target} onSelect={choose} onWhy={setWhy} disabled={!!waitingFor || rolling} />
           </div>
           {!shared && !armed && (
             <div className="space-y-1.5">
               <div className="grid grid-cols-2 gap-2">
                 {(["club", "season"] as const).map((kind) => (
-                  <motion.button key={kind} type="button" aria-label={kind === "club" ? c.newClub : c.newSeason} whileTap={{ scale: 0.96 }} onClick={() => onRespin(kind)} disabled={spinning || (respins === 0 && respinCost === null)}
+                  <motion.button key={kind} type="button" aria-label={kind === "club" ? c.newClub : c.newSeason} whileTap={{ scale: 0.96 }} onClick={() => onRespin(kind)} disabled={rolling || (respins === 0 && respinCost === null)}
                     className={cn("flex min-w-0 items-center justify-center gap-1.5 rounded-full bg-brand-blue px-2 text-xs font-black text-white shadow-lg hover:bg-brand-blue/90 disabled:opacity-40", short ? "h-9" : "h-10")} style={poppins}>
-                    <RefreshCw className={cn("size-3.5 shrink-0", spinning && "animate-spin")} aria-hidden /><span className="min-w-0 truncate">{kind === "club" ? c.newClub : c.newSeason}</span>
+                    <RefreshCw className={cn("size-3.5 shrink-0", rolling && "animate-spin")} aria-hidden /><span className="min-w-0 truncate">{kind === "club" ? c.newClub : c.newSeason}</span>
                   </motion.button>
                 ))}
               </div>
@@ -505,7 +495,7 @@ export function DraftBoard({ locale, slots, spin, league, variant, round, seats,
             <h2 className="text-sm font-black uppercase" style={poppins}>{c.squad}</h2>
             <p className="text-xs text-white/70">{hint}</p>
           </div>
-          <SquadList budget={budget} onAcademy={armed || spinning || waitingFor ? undefined : onAcademy} c={c} players={players} slots={slots} picks={myPicks} taken={taken} variant={variant} pos={pos} onPos={changeTab} target={target} onSelect={choose} onWhy={setWhy} disabled={!!waitingFor || spinning} />
+          <SquadList budget={budget} onAcademy={armed || rolling || waitingFor ? undefined : onAcademy} c={c} players={players} slots={slots} picks={myPicks} taken={taken} variant={variant} pos={pos} onPos={changeTab} target={target} onSelect={choose} onWhy={setWhy} disabled={!!waitingFor || rolling} />
         </div>
       </div>
       {/* No exit animation: a button still fading out could be pressed after the next squad is on screen. */}
@@ -526,11 +516,17 @@ export function DraftBoard({ locale, slots, spin, league, variant, round, seats,
 /** Budget: money left, places to fill and the even share per place, with a bar of what is spent. */
 function WalletStrip({ c, money, total }: { c: DraftText; money: { left: number; open: number; each: number }; total: number }) {
   const reduce = useReducedMotion();
+  const left = useRunningNumber(money.left);
+  // What the last signing cost, floating off the total.
+  const [seen, setSeen] = useState({ left: money.left, cost: 0, n: 0 });
+  if (seen.left !== money.left) setSeen((x) => ({ left: money.left, cost: x.left - money.left, n: x.n + 1 }));
   const spentShare = Math.min(1, Math.max(0, (total - money.left) / total));
   return (
     <div className="mt-2 rounded-xl bg-white/[0.05] px-3 py-1.5" role="status" aria-live="polite">
       <div className="flex items-baseline justify-between gap-2 text-xs font-bold tabular-nums" style={poppins}>
-        <motion.span key={money.left} initial={reduce ? false : { opacity: 0.4, y: -4 }} animate={{ opacity: 1, y: 0 }} className="shrink-0 text-base font-black text-brand-yellow">{euros(money.left)}</motion.span>
+        <span className="relative shrink-0 text-base font-black text-brand-yellow">{euros(left)}
+          {seen.cost > 0 && !reduce && <motion.span key={seen.n} aria-hidden className="absolute left-full top-0 ml-2 whitespace-nowrap text-brand-red-light" initial={{ opacity: 0, y: 6 }} animate={{ opacity: [0, 1, 1, 0], y: -6 }} transition={{ duration: 1.3, times: [0, 0.15, 0.7, 1] }}>−{euros(seen.cost)}</motion.span>}
+        </span>
         {money.open > 0 && <span className="min-w-0 truncate text-right text-white/80">{c.eachPlace(money.each)}</span>}
       </div>
       <div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10" aria-hidden>
@@ -561,7 +557,7 @@ function SeatChip({ seat, slots, c, hidden, tight, onOpen }: { seat: BoardSeat; 
   useEffect(() => { if (seat.active) self.current?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }, [seat.active]);
   return (
     <button ref={self} type="button" onClick={onOpen} aria-label={seat.me ? c.yourTeam : c.teamOf(seat.name)} className={cn("flex min-w-[8.5rem] flex-1 items-center gap-2 rounded-2xl px-2.5 text-left", tight ? "py-1" : "py-2", seat.active ? (seat.me ? "bg-brand-green/15 ring-2 ring-brand-green" : "bg-brand-blue/25 ring-2 ring-brand-blue") : "bg-surface-card")}>
-      {seat.avatar ? <DuelAvatar customization={seat.avatar} size="xs" /> : <span className="size-8 rounded-full bg-white/15" />}
+      {seat.avatar ? <DuelAvatar flair={seat.flair} customization={seat.avatar} size="xs" /> : <span className="size-8 rounded-full bg-white/15" />}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-xs font-bold text-white/80">{seat.me ? c.you : seat.name}{seat.note ? ` · ${seat.note}` : ""}</span>
         <span className="block text-lg font-black leading-none tabular-nums" style={poppins}>{hidden ? `${n}/11` : <>{n ? Math.round(team.overall) : "–"}<span className="ml-1 text-[10px] font-bold text-white/70">{n}/11</span></>}</span>
@@ -614,7 +610,7 @@ export function XiReady({ locale, slots, picks, variant, undoName, onUndo, onPla
       <h2 className={cn("text-center font-black uppercase", short ? "mt-2 text-xl" : "mt-4 text-2xl")} style={poppins}>{c.xiReady}</h2>
       {notice && <p role="status" className="mt-2 rounded-xl bg-surface-card px-3 py-2 text-center text-xs font-semibold text-white ring-1 ring-brand-yellow/60">{notice}</p>}
       <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
-        <DraftPitch slots={slots} picks={picks} hideRatings={hidden} academy={c.academy} tight={short} className={short ? "h-[14.5rem]" : "aspect-[4/3.6]"} />
+        <DraftPitch lineup slots={slots} picks={picks} hideRatings={hidden} academy={c.academy} tight={short} className={short ? "h-[14.5rem]" : "aspect-[4/3.6]"} />
         {!hidden && <LineBars c={c} team={lines(slots, picks)} />}
       </div>
       {(variant === "budget" || (prediction && !hidden)) && (
@@ -632,129 +628,6 @@ export function XiReady({ locale, slots, picks, variant, undoName, onUndo, onPla
 }
 
 // ── Season ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-const MINUTES = 90;
-/** The match clock: reaches the whistle just before the match leaves the screen, so the final score can be read. */
-function useMatchMinute(round: number, ms: number, final: boolean): number {
-  const reduce = useReducedMotion();
-  const [clock, setClock] = useState({ round, minute: 0 });
-  useEffect(() => {
-    if (final || reduce) return;
-    const start = performance.now();
-    let frame = 0;
-    const tick = (now: number) => {
-      const minute = Math.min(MINUTES, Math.floor(((now - start) / (ms * 0.85)) * MINUTES));
-      setClock((c) => (c.round === round && c.minute === minute ? c : { round, minute }));
-      if (minute < MINUTES) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [round, ms, final, reduce]);
-  if (final || reduce) return MINUTES;
-  return clock.round === round ? clock.minute : 0;
-}
-
-function FormStrip({ season, played, live }: { season: SeasonResult; played: number; live: number | null }) {
-  return (
-    <div aria-hidden className="grid gap-1" style={{ gridTemplateColumns: `repeat(${Math.ceil(season.games / 2)}, minmax(0, 1fr))` }}>
-      {season.matches.map((m, i) => (
-        <span key={m.round} className={cn("h-2 rounded-sm transition-colors", i < played ? (m.gf > m.ga ? "bg-brand-green" : m.gf === m.ga ? "bg-white/55" : "bg-brand-red-soft") : i === live ? "animate-pulse bg-brand-yellow" : "bg-white/10")} />
-      ))}
-    </div>
-  );
-}
-
-export function SeasonTicker({ locale, seed, season, slots, picks, variant, upTo, matchTime, holding = false, onGoal, onSkip }: {
-  locale: string; seed: string; season: SeasonResult; slots: Slot[]; picks: (Pick | null)[]; variant: Variant; upTo: number;
-  /** How long the match on screen lasts. */
-  matchTime: number;
-  /** Stay on the match that just ended the perfect run. */
-  holding?: boolean;
-  onGoal?: (mine: boolean) => void;
-  onSkip: () => void;
-}) {
-  const c = draftCopy(locale);
-  const over = upTo >= season.games;
-  const final = holding || over;
-  const live = season.matches[final ? Math.max(0, upTo - 1) : upTo];
-  const minute = useMatchMinute(live.round, matchTime, final);
-  const allGoals = useMemo(() => matchGoals(seed, live, slots, picks), [seed, live, slots, picks]);
-  const goals = allGoals.filter((g) => g.minute <= minute);
-  const mine = goals.filter((g) => g.mine), theirs = goals.filter((g) => !g.mine);
-  const heard = useRef({ round: 0, count: 0 });
-  useEffect(() => {
-    if (final) return;
-    if (heard.current.round !== live.round) heard.current = { round: live.round, count: 0 };
-    for (const g of goals.slice(heard.current.count)) onGoal?.(g.mine);
-    heard.current.count = goals.length;
-  }, [goals, live.round, final, onGoal]);
-  const badges: Record<string, number> = {};
-  for (const g of mine) if (g.slotId) badges[g.slotId] = g.minute;
-  const nameOf = (slotId: string | null) => {
-    const p = picks[slots.findIndex((x) => x.id === slotId)];
-    return !p || p.academy ? c.academy : surname(p.player.name);
-  };
-  const played = season.matches.slice(0, upTo);
-  const w = played.filter((m) => m.gf > m.ga).length, d = played.filter((m) => m.gf === m.ga).length, l = played.length - w - d;
-  const firstDrop = season.matches.find((m) => m.gf <= m.ga);
-  const dropped = firstDrop && upTo >= firstDrop.round ? firstDrop : null;
-  const whistle = minute >= MINUTES;
-  const race = season.race?.[Math.min(upTo, season.games) - 1];
-  return (
-    <div className="flex flex-1 flex-col gap-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-6 lg:pt-4">
-      <div className="flex min-w-0 flex-col gap-2.5">
-        <div className="flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-br from-brand-blue to-surface-card px-4 py-2">
-          <p className="min-w-0 text-[11px] font-black uppercase leading-tight tracking-wide text-white/80 tabular-nums" style={poppins}>{c.matchweek(live.round, season.games)}</p>
-          <div className="flex shrink-0 items-baseline gap-3 tabular-nums" style={poppins}>
-            {([[w, c.w, "text-brand-green-light"], [d, c.d, "text-white"], [l, c.l, "text-brand-red-light"]] as const).map(([v, label, tone]) => (
-              <span key={label} className={cn("text-2xl font-black leading-none", tone)}>{v}<span className="ml-0.5 text-[10px] font-bold text-white/60">{label}</span></span>
-            ))}
-            <span className="text-sm font-black text-white/80">{w * 3 + d} {c.pts}</span>
-          </div>
-        </div>
-        <FormStrip season={season} played={upTo} live={final ? null : upTo} />
-        <div aria-live="polite" className="flex min-h-6 justify-center">
-          {played.length > 0 && (holding && dropped
-            ? <motion.p key="ended" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="max-w-full rounded-2xl bg-brand-red-soft px-3 py-1 text-center text-xs font-black text-white" style={poppins}>{c.runEnded(dropped.round, `${dropped.gf}–${dropped.ga}`, `${dropped.home ? c.vs : "@"} ${dropped.opponent.name}`)}</motion.p>
-            : !dropped
-              ? <p className="max-w-full rounded-2xl bg-brand-yellow px-3 py-1 text-center text-xs font-black text-surface-page tabular-nums" style={poppins}>{c.stillPerfect(played.length)}</p>
-              : race && <p className={cn("max-w-full rounded-2xl px-3 py-1 text-center text-xs font-black tabular-nums", race.position === 1 ? "bg-brand-green text-white" : "bg-surface-card text-white")} style={poppins}>{race.position === 1 ? c.raceTop(race.gap, race.leader) : c.raceOff(race.position, race.gap, race.leader)}</p>)}
-        </div>
-        <div className="rounded-2xl bg-surface-card px-3 py-2.5">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
-            <p className="truncate text-sm font-black" style={poppins}>{c.you}</p>
-            <div className="text-center">
-              <p className="text-3xl font-black leading-none tabular-nums" style={poppins}>{mine.length}–{theirs.length}</p>
-              <p className={cn("mt-1 inline-block rounded px-1.5 text-[10px] font-black tabular-nums", whistle ? "bg-white/15 text-white" : "bg-brand-green-light text-surface-page")} style={poppins}>{whistle ? c.ft : `${minute}'`}</p>
-            </div>
-            <p className="line-clamp-2 text-right text-sm font-bold leading-tight text-white/85">{live.home ? c.vs : "@"} {live.opponent.name}</p>
-          </div>
-          <div className="mt-1.5 grid h-8 grid-cols-2 gap-3 overflow-hidden text-[11px] font-semibold leading-4">
-            <p className="text-brand-green-light">{mine.slice(-2).map((g) => <span key={g.minute} className="block truncate tabular-nums">{g.minute}&apos; {nameOf(g.slotId)}</span>)}</p>
-            <p className="text-right text-brand-red-light tabular-nums">{theirs.slice(-2).map((g) => <span key={g.minute} className="block">{g.minute}&apos;</span>)}</p>
-          </div>
-        </div>
-        <ol className="hidden space-y-1 text-sm [@media(min-height:800px)]:block lg:block">
-          {played.slice(-6).reverse().map((m, i) => <SeasonRow key={m.round} c={c} m={m} desktopOnly={i >= 2} />)}
-        </ol>
-      </div>
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5 lg:flex-none">
-        <DraftPitch slots={slots} picks={picks} hideRatings={variant === "knowledge"} academy={c.academy} goals={badges} className="min-h-[13rem] flex-1 lg:aspect-[3/3.4] lg:flex-none" />
-        <QuietButton onClick={onSkip}>{c.skip}</QuietButton>
-      </div>
-    </div>
-  );
-}
-
-function SeasonRow({ c, m, desktopOnly }: { c: DraftText; m: MatchResult; desktopOnly: boolean }) {
-  return (
-    <motion.li initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.15 }} className={cn("items-center gap-2 rounded-xl bg-surface-card/80 px-3 py-1.5", desktopOnly ? "hidden lg:flex" : "flex")}>
-      <span className={cn("flex size-5 items-center justify-center rounded text-[10px] font-black", m.gf > m.ga ? "bg-brand-green text-surface-page" : m.gf === m.ga ? "bg-white/20" : "bg-brand-red-soft text-surface-page")} style={poppins}>{m.gf > m.ga ? c.w : m.gf === m.ga ? c.d : c.l}</span>
-      <span className="min-w-0 flex-1 truncate">{m.home ? c.vs : "@"} {m.opponent.name}</span>
-      <span className="font-black tabular-nums" style={poppins}>{m.gf}–{m.ga}</span>
-    </motion.li>
-  );
-}
 
 /** Who did what in the season just watched: built from the same goals the season showed. */
 function SeasonAwards({ c, seed, season, slots, picks }: { c: DraftText; seed: string; season: SeasonResult; slots: Slot[]; picks: (Pick | null)[] }) {
@@ -1042,7 +915,7 @@ function CountUp({ to, className }: { to: number; className?: string }) {
 }
 
 const CONFETTI = ["bg-brand-yellow", "bg-brand-green-light", "bg-brand-blue", "bg-white", "bg-brand-red-soft"];
-function Confetti() {
+export function Confetti() {
   const reduce = useReducedMotion();
   if (reduce) return null;
   return (
@@ -1078,10 +951,12 @@ function LineBars({ c, team }: { c: DraftText; team: Lines }) {
 const LEG_REVEAL_MS = 8000;
 const LEG_BEAT_MS = 1200;
 
-export function MatchDayView({ locale, match, me, rival, slots, seed, reveal = false, onFinish, onGoal, onBack, backLabel, onAgain, onExit, resultNote }: {
+export function MatchDayView({ locale, match, me, rival, slots, seed, secondTeam = false, reveal = false, onFinish, onGoal, onBack, backLabel, onAgain, onExit, resultNote }: {
   locale: string; match: MatchDay; me: BoardSeat; rival: BoardSeat; slots: Slot[];
   /** Names the scorers; the same pairing always shows the same goals. */
   seed?: string;
+  /** The viewer is the tie's second team: away in the first leg. */
+  secondTeam?: boolean;
   /** Play both legs out on a clock before showing the result. */
   reveal?: boolean; onFinish?: (won: boolean) => void; onGoal?: (mine: boolean) => void;
   /** A head-to-head from the result screen returns there instead of starting a new draft. */
@@ -1108,7 +983,7 @@ export function MatchDayView({ locale, match, me, rival, slots, seed, reveal = f
     finished.current = true;
     onFinish?.(won);
   }, [over, won, onFinish]);
-  const legGoals = useMemo(() => (seed ? match.legs.map((score, i) => matchDayGoals(`${seed}|${i}`, score, slots, me.picks, rival.picks)) : [[], []]), [seed, match.legs, slots, me.picks, rival.picks]);
+  const legGoals = useMemo(() => (seed ? tieGoals(seed, match.legs, slots, me.picks, rival.picks, secondTeam) : [[], []]), [seed, match.legs, slots, me.picks, rival.picks, secondTeam]);
   // Each leg's score so far; a finished leg counts in full.
   const sofar = (i: 0 | 1): [number, number] => {
     if (over || i < leg) return match.legs[i];
@@ -1132,8 +1007,8 @@ export function MatchDayView({ locale, match, me, rival, slots, seed, reveal = f
   };
   const legRow = (i: 0 | 1, s: [number, number]) => (
     <div className={cn("rounded-xl px-2 py-1.5 text-center", !over && i === leg ? "bg-brand-blue" : "bg-surface-card")}>
-      <p className="text-[11px] font-bold leading-tight text-white/75">{c.legN(i + 1)} · {i === 0 ? c.legHome : c.legAway}</p>
-      <p className={cn("text-xl font-black tabular-nums leading-tight", !over && i > leg && "text-white/30")} style={poppins}>{s[0]}–{s[1]}</p>
+      <p className="text-[11px] font-bold leading-tight text-white/75">{c.legN(i + 1)} · {(i === 0) !== secondTeam ? c.legHome : c.legAway}</p>
+      <p className={cn("scoreline text-xl font-black tabular-nums leading-tight", !over && i > leg && "text-white/30")} style={poppins}>{s[0]}–{s[1]}</p>
     </div>
   );
   const pitches = (
@@ -1146,15 +1021,22 @@ export function MatchDayView({ locale, match, me, rival, slots, seed, reveal = f
     <div className="flex flex-1 flex-col">
       <TopBar brand={c.brand} exitLabel={c.exit} onExit={onExit} wrap />
       <p className="mt-5 text-center text-xs font-bold uppercase tracking-[0.12em] text-white/55" style={poppins}>{c.matchDay}</p>
-      <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-        <SeatHead seat={me} c={c} />
-        <div className="text-center">
-          <motion.p initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-5xl font-black tabular-nums" style={poppins}>{score[0]}–{score[1]}</motion.p>
-          <p className="text-[10px] font-bold uppercase tracking-wide text-white/60" style={poppins}>{c.onTotal}</p>
-          {!over && <p className={cn("mt-1 inline-block rounded px-1.5 text-[10px] font-black tabular-nums", legOver ? "bg-white/15 text-white" : "bg-brand-green-light text-surface-page")} style={poppins}>{legOver ? c.ft : `${minute}'`}</p>}
+      {over ? (
+        <ResultSeats seats={[me, rival]} me={0} rival={1} youLabel={c.you}
+          outcome={won ? "win" : "loss"} scores={[score[0], score[1]]} heading={won ? c.youWin : c.youLose}>
+          <p className="text-xs font-bold uppercase text-white/60">{c.onTotal}</p>
+        </ResultSeats>
+      ) : (
+        <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+          <SeatHead seat={me} c={c} />
+          <div className="text-center">
+            <motion.p initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="scoreline text-5xl font-black tabular-nums" style={poppins}>{score[0]}–{score[1]}</motion.p>
+            <p className="text-[10px] font-bold uppercase tracking-wide text-white/60" style={poppins}>{c.onTotal}</p>
+            {!over && <p className={cn("mt-1 inline-block rounded px-1.5 text-[10px] font-black tabular-nums", legOver ? "bg-white/15 text-white" : "bg-brand-green-light text-surface-page")} style={poppins}>{legOver ? c.ft : `${minute}'`}</p>}
+          </div>
+          <SeatHead seat={rival} c={c} />
         </div>
-        <SeatHead seat={rival} c={c} />
-      </div>
+      )}
       <div className="mt-3 grid grid-cols-2 gap-2">{legRow(0, first)}{legRow(1, second)}</div>
       {seed && !over && (
         <div className="mt-2 grid min-h-8 grid-cols-2 gap-3 text-xs font-semibold leading-4">
@@ -1170,7 +1052,6 @@ export function MatchDayView({ locale, match, me, rival, slots, seed, reveal = f
       ) : (
         <>
           {match.penalties && <p className="mt-1 text-center text-sm font-bold text-white/80">{c.penalties(match.penalties[0], match.penalties[1])}<span className="block text-xs font-medium text-white/65">{c.penaltiesNote}</span></p>}
-          <motion.p initial={reveal ? { scale: 0.7, opacity: 0 } : false} animate={{ scale: 1, opacity: 1 }} className={cn("mt-3 text-center text-2xl font-black uppercase", won ? "text-brand-green-light" : "text-brand-red-light")} style={poppins}>{won ? c.youWin : c.youLose}</motion.p>
           {resultNote && <p className="mt-1 text-center text-sm font-semibold text-white/80">{resultNote}</p>}
           <ul className="mt-5 space-y-2">
             {match.battles.map((b) => (
@@ -1196,7 +1077,7 @@ export function MatchDayView({ locale, match, me, rival, slots, seed, reveal = f
 function SeatHead({ seat, c }: { seat: BoardSeat; c: DraftText }) {
   return (
     <div className="flex min-w-0 flex-col items-center gap-1">
-      {seat.avatar ? <DuelAvatar customization={seat.avatar} size="sm" /> : <span className="size-12 rounded-full bg-white/15" />}
+      {seat.avatar ? <DuelAvatar flair={seat.flair} customization={seat.avatar} size="sm" /> : <span className="size-12 rounded-full bg-white/15" />}
       <p className="w-full truncate text-center text-xs font-bold">{seat.me ? c.you : seat.name}</p>
     </div>
   );
@@ -1220,7 +1101,7 @@ export function RoomTable({ locale, rows, slots, initialTeam = null, againLabel,
           <li key={r.seat.name}>
            <button type="button" onClick={() => setTeamSeat(r.seat.name)} aria-label={r.seat.me ? c.yourTeam : c.teamOf(r.seat.name)} className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left", r.seat.me ? "bg-brand-green/15 ring-1 ring-brand-green" : "bg-surface-card")}>
             <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-black", medal[i] ?? "bg-white/10")} style={poppins}>{i + 1}</span>
-            {r.seat.avatar ? <DuelAvatar customization={r.seat.avatar} size="xs" /> : <span className="size-8 rounded-full bg-white/15" />}
+            {r.seat.avatar ? <DuelAvatar flair={r.seat.flair} customization={r.seat.avatar} size="xs" /> : <span className="size-8 rounded-full bg-white/15" />}
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{r.seat.me ? c.you : r.seat.name}</p><p className="text-[11px] text-white/70">{c.teamRating} {Math.round(r.team)} · {c.finish[r.season.finish]}</p></div>
             <div className="text-right"><p className="text-lg font-black tabular-nums" style={poppins}>{record(r.season)}</p><p className="text-[11px] text-white/70 tabular-nums">{r.season.points} {c.pts}</p></div>
            </button>

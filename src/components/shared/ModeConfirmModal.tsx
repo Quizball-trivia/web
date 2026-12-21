@@ -125,6 +125,7 @@ export function ModeConfirmModal({
     isEventMode && isRanked ? t("modeConfirm.rankedTitleRestEvent") : t(config.titleRestKey);
   const handlePrimaryClick = () => {
     if (starting) return;
+
     setStarting(true);
     onConfirm();
   };

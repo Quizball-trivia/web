@@ -12,7 +12,12 @@ import { footballGridAssetUrl } from '@/lib/football-grid/assets';
 
 describe('avatar browser cache', () => {
   it('versions every registered skin and avatar layer from the exact existing image bytes', () => {
-    for (const part of [...SKIN_PARTS, ...ALL_AVATAR_PARTS]) {
+    // Shorts, socks and boots are drawn in code; only famous boots carry a picture.
+    const assets = [
+      ...SKIN_PARTS,
+      ...ALL_AVATAR_PARTS.flatMap((part) => (!part.kit ? [part] : part.art ? [{ id: part.id, asset: part.art }] : [])),
+    ];
+    for (const part of assets) {
       const url = new URL(part.asset, 'https://quizball.io');
       const bytes = readFileSync(join(process.cwd(), 'public', url.pathname));
       expect(url.searchParams.get('v'), part.id).toBe(createHash('sha256').update(bytes).digest('hex').slice(0, 16));

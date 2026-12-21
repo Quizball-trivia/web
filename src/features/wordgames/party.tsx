@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { PartyResultsScreen, PartyScoreFlights, PartyStandingsPill, PartyStandingsSidebar, PARTY_SUCCESS_FLIGHT_MS, isUsableScoreAnchor, type PartyStandingViewModel, type ScoreFlight } from "@/features/party-kit";
 import type { MatchFinalResultsPayload, MatchParticipant } from "@/lib/realtime/socket.types";
+import type { Flair } from "@/features/flair/api";
 import type { AvatarCustomization } from "@/types/game";
 
 /**
@@ -12,7 +14,7 @@ import type { AvatarCustomization } from "@/types/game";
 const idOf = (seat: number) => `seat-${seat}`;
 
 /** A seat as the screens know it: who it is, and where it stands. */
-export interface WordSeat { seat: number; name: string; avatar: AvatarCustomization; status: "in" | "away" | "withdrawn"; score: number }
+export interface WordSeat { seat: number; name: string; avatar: AvatarCustomization; status: "in" | "away" | "withdrawn"; score: number; flair?: Flair | null }
 export interface WordStanding { seat: number; points: number; roundWins: number; place: number }
 
 /**
@@ -34,6 +36,7 @@ export function toPartyStandings({ seats, mySeat, answered, labels, hold, gains 
       userId: idOf(s.seat), username: s.name, avatarUrl: null, avatarCustomization: s.avatar, rank: rankOf(s), totalPoints: shown(s), answered: answered(s.seat),
       status: s.status === "in" ? "active" : "dropped", statusLabel: s.status === "withdrawn" ? labels.left : s.status === "away" ? labels.away : undefined,
       isLeader: !out(s) && top > 0 && shown(s) === top, isSelf: s.seat === mySeat, rankShift: 0, roundDelta: gains ? gains[s.seat] || null : null,
+      ...(s.flair !== undefined ? { flair: s.flair } : {}),
     }));
 }
 
@@ -78,10 +81,11 @@ export function useScoreFlights(key: string | null, gains: readonly number[]): {
 export function PartyPage({ standings, flights, resolved, children }: { standings: PartyStandingViewModel[]; flights: ScoreFlight[]; resolved: boolean; children: ReactNode }) {
   return (
     <div className="grid flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <div className="flex min-w-0 flex-1 flex-col pb-24 lg:pb-0">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col pb-[calc(var(--party-dock-height,6.5rem)+env(safe-area-inset-bottom,0px))] lg:pb-0">{children}</div>
       <PartyStandingsSidebar standings={standings} roundResolved={resolved} showOptions={!resolved} />
       <PartyStandingsPill standings={standings} flyingTo={flights.map((f) => f.userId)} />
-      <PartyScoreFlights scoreFlights={flights} />
+      {/* On the page itself: flights are placed in viewport coordinates, and a staged room's panel is transformed. */}
+      {typeof document === "undefined" ? null : createPortal(<PartyScoreFlights scoreFlights={flights} />, document.body)}
     </div>
   );
 }
@@ -95,6 +99,7 @@ export function PartyResults({ seats, standings, mySeat, headline, statLabel, de
   const participants: MatchParticipant[] = seats.map((s) => ({
     userId: idOf(s.seat), seat: s.seat, avatarUrl: null, avatarCustomization: s.avatar,
     username: s.status === "withdrawn" ? `${s.name} · ${leftLabel}` : s.name,
+    ...(s.flair !== undefined ? { flair: s.flair } : {}),
   }));
   const finalResults: MatchFinalResultsPayload = {
     matchId: "room", winnerId: firsts.length === 1 ? idOf(firsts[0].seat) : null, players: {},

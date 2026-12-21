@@ -8,21 +8,17 @@ import { cn } from "@/lib/utils";
 /** A Tic Tac Toe room's rules. Mirrors the backend's footballGridRoomOptionsSchema. */
 export const GRID_ROOM_ROUNDS = ["bo3", "bo5", "bo7"] as const;
 export const GRID_ROOM_TURN_SECONDS = [20, 40, 60] as const;
-export const GRID_ROOM_ANSWERS = ["type", "choice"] as const;
 export const GRID_ROOM_DIFFICULTIES = ["mixed", "easy", "normal", "hard"] as const;
 
 export interface GridRoomOptionsValue {
   rounds: (typeof GRID_ROOM_ROUNDS)[number];
   turnSeconds: (typeof GRID_ROOM_TURN_SECONDS)[number];
-  answers: (typeof GRID_ROOM_ANSWERS)[number];
+  answers: "type";
   difficulty: (typeof GRID_ROOM_DIFFICULTIES)[number];
 }
 
 const ROUND_LABELS: Record<GridRoomOptionsValue["rounds"], MessageKey> = {
   bo3: "friend.gridRoundsBo3", bo5: "friend.gridRoundsBo5", bo7: "friend.gridRoundsBo7",
-};
-const ANSWER_LABELS: Record<GridRoomOptionsValue["answers"], MessageKey> = {
-  type: "friend.gridAnswersType", choice: "friend.gridAnswersChoice",
 };
 const DIFFICULTY_LABELS: Record<GridRoomOptionsValue["difficulty"], MessageKey> = {
   mixed: "friend.roomDifficultyMixed", easy: "friend.roomDifficultyEasy",
@@ -34,7 +30,7 @@ export function readGridRoomOptions(raw: Record<string, unknown> | null | undefi
   return {
     rounds: GRID_ROOM_ROUNDS.find((value) => value === raw?.rounds) ?? "bo3",
     turnSeconds: GRID_ROOM_TURN_SECONDS.find((value) => value === raw?.turnSeconds) ?? 40,
-    answers: GRID_ROOM_ANSWERS.find((value) => value === raw?.answers) ?? "type",
+    answers: "type",
     difficulty: GRID_ROOM_DIFFICULTIES.find((value) => value === raw?.difficulty) ?? "mixed",
   };
 }
@@ -104,7 +100,6 @@ export function GridRoomOptions({ options, canEdit, onChange }: {
       {row("friend.roomOptionDifficulty", "difficulty", GRID_ROOM_DIFFICULTIES, (value) => t(DIFFICULTY_LABELS[value]))}
       {row("friend.gridOptionRounds", "rounds", GRID_ROOM_ROUNDS, (value) => t(ROUND_LABELS[value]))}
       {row("friend.gridOptionTurn", "turnSeconds", GRID_ROOM_TURN_SECONDS, (value) => t("friend.gridTurnSeconds", { n: value }))}
-      {row("friend.gridOptionAnswers", "answers", GRID_ROOM_ANSWERS, (value) => t(ANSWER_LABELS[value]))}
       {!canEdit && <p className="text-[11px] text-white/50">{t("friend.roomOptionsHostOnly")}</p>}
     </div>
   );

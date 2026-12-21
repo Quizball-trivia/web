@@ -1,5 +1,6 @@
 "use client";
 
+import { lobbyErrorKey } from "@/lib/lobby/lobbyErrors";
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -49,7 +50,7 @@ export function useDirectFriendRoom({ onFallback }: { onFallback: () => void }) 
       router.push(`/friend/room/${result.inviteCode}?source=create`);
       return;
     }
-    if (result && !result.ok) toast.error(result.code === "DUEL_UNAVAILABLE" ? t("friend.errorDuelUnavailable") : result.message);
+    if (result && !result.ok) toast.error(t(lobbyErrorKey(result.code, "create")));
     onFallback();
   }, [beginLobbyHandoff, createLobby, isBusy, isGuest, locale, onFallback, openAuthPrompt, router, t]);
 

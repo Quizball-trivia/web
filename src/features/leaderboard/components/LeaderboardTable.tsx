@@ -1,5 +1,10 @@
 import Image from "next/image";
+import { useFrameResolver } from "@/features/flair/useCardFrame";
+import { useFlairCopy } from "@/features/flair/copy";
+import { titleView } from "@/features/flair/display";
+import { PlayerTitle } from "@/features/flair/PlayerTitle";
 import { TierFrameAvatar } from "@/components/TierFrameAvatar";
+import { SEASON_3_ENABLED } from "@/lib/config";
 import type { LeaderboardEntry } from "@/lib/domain/leaderboard";
 import { cn } from "@/lib/utils";
 import { getTierAccent } from "@/utils/tierVisuals";
@@ -40,7 +45,12 @@ const poppins = {
 
 export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMode, pointsLabel, compact = false }: LeaderboardTableProps) {
   const { t } = useLocale();
+  const hasTiers = entries.some(entry => !!entry.tier);
+  const playerColumns = compact ? (hasTiers ? "col-span-5" : "col-span-8") : (hasTiers ? "col-span-7 sm:col-span-4" : "col-span-7");
+  const tierColumns = !hasTiers ? "hidden" : compact ? "col-span-3" : "hidden sm:block sm:col-span-3";
   const tierLabelOf = useTierLabel();
+  const frameOf = useFrameResolver();
+  const { copy: flairCopy, locale: flairLocale } = useFlairCopy();
   const { isEventMode: regionEventMode } = useActiveEventMode();
   const isEventMode = eventMode ?? regionEventMode;
   return (
@@ -49,11 +59,11 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
       <div className={cn(
         "grid grid-cols-12 px-3 pb-3 text-[10px] font-fun font-black uppercase text-white/45",
         // Compact columns are narrow: long headings (Georgian) wrap inside their own column instead of running into the next.
-        compact ? "gap-2 tracking-[0.04em] leading-tight [&>div]:min-w-0 [&>div]:[overflow-wrap:anywhere]" : "gap-2 tracking-[0.18em] sm:gap-4 sm:px-4 sm:text-xs",
+        compact ? "gap-2 tracking-[0.04em] leading-tight [&>div]:min-w-0 [&>div]:[overflow-wrap:anywhere]" : "gap-2 [overflow-wrap:anywhere] sm:tracking-[0.12em] sm:gap-4 sm:px-4 sm:text-xs",
       )}>
-        <div className={cn(compact ? "col-span-2" : "col-span-3", "text-center")}>{t('leaderboard.colRank')}</div>
-        <div className={cn(compact ? "col-span-5" : "col-span-4", "text-left")}>{t('leaderboard.colPlayer')}</div>
-        <div className={cn(compact ? "col-span-3" : "col-span-2 sm:col-span-3", "text-center")}>{t('leaderboard.colTier')}</div>
+        <div className={cn(compact ? "col-span-2" : "col-span-2 sm:col-span-3", "text-center")}>{t('leaderboard.colRank')}</div>
+        <div className={cn(playerColumns, "text-left")}>{t('leaderboard.colPlayer')}</div>
+        <div className={cn(tierColumns, "text-center")}>{t('leaderboard.colTier')}</div>
         <div className={cn(compact ? "col-span-2" : "col-span-3 sm:col-span-2", "text-center")}>{pointsLabel ?? t('leaderboard.colRP')}</div>
       </div>
 
@@ -112,7 +122,7 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
                     style={isEventMode && isFirst ? { backgroundColor: '#FF6C0A' } : undefined}
                   >
                     {/* Rank */}
-                    <div className={cn(compact ? "col-span-2" : "col-span-3", "flex items-center justify-center gap-1.5 sm:gap-2")}>
+                    <div className={cn(compact ? "col-span-2" : "col-span-2 sm:col-span-3", "flex items-center justify-center gap-1.5 sm:gap-2")}>
                       <span
                         className={cn(compact ? "text-base" : "text-xl sm:text-2xl", "tabular-nums font-black text-white")}
                         style={poppins}
@@ -122,43 +132,73 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
                     </div>
 
                     {/* Player */}
-                    <div className={cn(compact ? "col-span-5 gap-2" : "col-span-4 gap-2 sm:gap-3", "flex items-center justify-start min-w-0")}>
-                      <div className={compact ? "block" : "block sm:hidden"}>
-                        <TierFrameAvatar
-                          tier={entry.tier}
-                          frameAlt={tierLabelOf(entry.tier)}
-                          avatarCustomization={entry.avatarCustomization}
-                          avatarFallback={entry.avatar || "avatar-1"}
-                          countryCode={entry.country}
-                          size="sm"
-                        />
-                      </div>
-                      <div className={compact ? "hidden" : "hidden sm:block"}>
-                        <TierFrameAvatar
-                          tier={entry.tier}
-                          frameAlt={tierLabelOf(entry.tier)}
-                          avatarCustomization={entry.avatarCustomization}
-                          avatarFallback={entry.avatar || "avatar-1"}
-                          countryCode={entry.country}
-                          size="md"
-                        />
-                      </div>
-                      <span className={compact
-                        ? "min-w-0 whitespace-normal [overflow-wrap:break-word] [word-break:normal] text-xs leading-tight font-fun font-black uppercase text-white"
-                        : "truncate text-sm sm:text-base font-fun font-black uppercase text-white"}>
-                        {entry.username}
+                    <div className={cn(playerColumns, "gap-2 sm:gap-3", "flex items-center justify-start min-w-0")}>
+                      {SEASON_3_ENABLED && !compact ? (
+                        // One full-body figure per row (they are heavy), shrunk to the phone size below `sm`.
+                        <div className="h-[62px] w-[44px] shrink-0 sm:h-[81px] sm:w-[58px]">
+                          <TierFrameAvatar leaderboard
+                            ballId={entry.flair?.ball}
+                            tier={entry.tier}
+                            frameAlt={entry.tier ? tierLabelOf(entry.tier) : ""}
+                            avatarCustomization={entry.avatarCustomization}
+                            avatarFallback={entry.avatar || "avatar-1"}
+                            countryCode={entry.country}
+                            size="md"
+                            flairFrame={frameOf(entry.avatarCustomization, entry.flair, entry.tier)}
+                            className="origin-top-left scale-[0.76] sm:scale-100"
+                          />
+                        </div>
+                      ) : (
+                        <>
+                          <div className={compact ? "block" : "block sm:hidden"}>
+                            <TierFrameAvatar leaderboard
+                              ballId={entry.flair?.ball}
+                              flairFrame={SEASON_3_ENABLED ? frameOf(entry.avatarCustomization, entry.flair, entry.tier) : undefined}
+                              tier={entry.tier}
+                              frameAlt={entry.tier ? tierLabelOf(entry.tier) : ""}
+                              avatarCustomization={entry.avatarCustomization}
+                              avatarFallback={entry.avatar || "avatar-1"}
+                              countryCode={entry.country}
+                              size="sm"
+                            />
+                          </div>
+                          {/* Season 3 compact rows keep only the small figure (the large one is never shown there). */}
+                          {!(SEASON_3_ENABLED && compact) && (
+                            <div className={compact ? "hidden" : "hidden sm:block"}>
+                              <TierFrameAvatar leaderboard
+                                ballId={entry.flair?.ball}
+                                tier={entry.tier}
+                                frameAlt={entry.tier ? tierLabelOf(entry.tier) : ""}
+                                avatarCustomization={entry.avatarCustomization}
+                                avatarFallback={entry.avatar || "avatar-1"}
+                                countryCode={entry.country}
+                                size="md"
+                              />
+                            </div>
+                          )}
+                        </>
+                      )}
+                      <span className="flex min-w-0 flex-col">
+                        <span title={entry.username} className={compact
+                          ? "min-w-0 truncate text-xs leading-tight font-fun font-black uppercase text-white"
+                          : "[overflow-wrap:anywhere] text-sm sm:text-base font-fun font-black uppercase text-white"}>
+                          {entry.username}
+                        </span>
+                        {SEASON_3_ENABLED && entry.flair?.title && (
+                          <PlayerTitle title={titleView(entry.flair.title, flairCopy, flairLocale)} size="sm" className="mt-0.5" />
+                        )}
                       </span>
                     </div>
 
                     {/* Tier */}
-                    <div className={cn(compact ? "col-span-3" : "col-span-2 sm:col-span-3", "min-w-0 text-center")}>
+                    <div className={cn(tierColumns, "min-w-0 text-center")}>
                       <span
                         className={compact
                           ? "block whitespace-normal text-[10px] leading-tight font-fun font-black uppercase tracking-wide"
                           : "block truncate text-[10px] sm:text-sm font-fun font-black uppercase tracking-wide"}
                         style={{ color: (isEventMode && isFirst) || isCurrentUser ? "#FFFFFF" : tierAccent }}
                       >
-                        {entry.tier || !compact ? tierLabelOf(entry.tier) : t('profileScreen.unranked')}
+                        {entry.tier ? tierLabelOf(entry.tier) : t('profileScreen.unranked')}
                       </span>
                     </div>
 

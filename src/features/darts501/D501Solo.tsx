@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { useStageSet } from "@/features/stage/set/stageSet";
 import { cn } from "@/lib/utils";
 import { wordDailyCopy } from "@/features/wordgames/copy";
 import { DailyEnd } from "@/features/wordgames/daily/WordDailyShell";
 import { TopBar, poppins } from "@/features/wordgames/ui";
 import { SuggestBox, type SuggestLookup } from "@/features/tenable/SuggestBox";
-import { DartFeedback, DartLog, Dartboard, ScorePanel, dartEmoji } from "./D501Board";
+import { DartFeedback, DartLog, Dartboard, dartEmoji } from "./D501Board";
+import { D501ScoreStage } from "./D501Stage";
 import { d501Copy, d501UnitLabel } from "./d501.copy";
 import { D501_CALENDAR, d501DailyGame } from "./d501.game";
-import { D501, D501_ANSWER_FLOOR } from "./d501.rules";
+import { checkoutWindow, D501, D501_ANSWER_FLOOR } from "./d501.rules";
 import { dartsThrown, type D501Category, type D501SoloState } from "./d501.view";
 
 export { D501_CALENDAR, d501DailyGame };
@@ -35,13 +37,24 @@ export function D501PlayView({ locale, number, state, pending, notice, lookup, o
   const d = wordDailyCopy(locale);
   const used = dartsThrown(state.darts);
   const done = state.status === "done";
+  // The giant board behind shows what is left and where the darts went; this column keeps the darts in hand.
+  const onSet = useStageSet() !== null;
+  const window_ = state.remaining > 0 ? checkoutWindow(state.remaining) : null;
   return (
     <div className="flex flex-1 flex-col">
       <TopBar wrap brand={c.brand} exitLabel={d.exit} onExit={onExit} right={<span className="shrink-0 text-xs font-black uppercase tracking-wide text-white/55" style={poppins}>#{number}</span>} />
       <CategoryCard className="mt-3" locale={locale} category={state.category} />
-      <div className="mt-3"><ScorePanel locale={locale} remaining={state.remaining} dartsUsed={used} maxDarts={state.maxDarts} darts={state.darts} outs={state.outs} /></div>
+      {onSet
+        ? !done && <div className="mt-2"><p className="flex items-baseline justify-between px-1 text-xs font-bold text-white/80 tabular-nums"><span><span className="text-2xl font-black text-white" style={poppins}>{Math.max(0, state.remaining)}</span> {c.left}</span><span>{c.dartsLeft(Math.max(0, state.maxDarts - used))}</span></p>
+          {state.remaining > 0 && (
+            <p className="mt-1 flex items-center justify-between gap-2 px-1 text-xs font-bold text-white/65" data-d501-window>
+              <span>{window_ ? c.window(window_.low, window_.high) : c.maxHint}</span>
+              {window_ && state.outs != null && <span className="shrink-0 rounded-full bg-white/15 px-2 py-0.5 text-[11px] text-white/85">{c.outs(state.outs)}</span>}
+            </p>
+          )}</div>
+        : <div className="mt-3"><D501ScoreStage locale={locale} remaining={state.remaining} dartsUsed={used} maxDarts={state.maxDarts} darts={state.darts} outs={state.outs} /></div>}
       {!done && <div className="mt-3"><DartFeedback locale={locale} last={state.last} /></div>}
-      <DartLog className="mt-2" locale={locale} darts={state.darts} limit={4} />
+      <DartLog className="mt-2" locale={locale} darts={state.darts} limit={3} />
       {notice && <p role="alert" className="mt-3 rounded-2xl bg-brand-red-soft/15 px-4 py-3 text-sm font-semibold text-brand-red-light">{notice}</p>}
       <div className="flex-1" />
       {!done && (
@@ -90,7 +103,7 @@ export function D501EndView({ locale, number, state, guestOnPastBoard, leaderboa
   const result = out ? c.darts(used) : c.endLeft(state.remaining);
   return (
     <DailyEnd game={d501DailyGame(locale)} locale={locale} day={state.day} shareText={c.shareText(number, result, dartEmoji(state.darts))}
-      guestOnPastBoard={guestOnPastBoard} ranked={state.ranked} rank={state.rank} leaderboard={leaderboard} friends={friends} onArchive={onArchive} onExit={onExit}>
+      guestOnPastBoard={guestOnPastBoard} ranked={state.ranked} rank={state.rank} lost={!out} leaderboard={leaderboard} friends={friends} onArchive={onArchive} onExit={onExit}>
       <div className={cn("rounded-3xl px-5 pb-5 pt-4 text-center", out ? "bg-brand-green text-black" : "bg-brand-blue")}>
         <p className={cn("text-xs font-black uppercase tracking-[0.2em]", out ? "text-black/70" : "text-white/75")}>{c.title} #{number}</p>
         <div className="mx-auto mt-3 flex items-center justify-center gap-4">

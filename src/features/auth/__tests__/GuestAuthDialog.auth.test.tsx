@@ -101,11 +101,13 @@ vi.mock('@/lib/auth/google-identity', () => ({
 
 const trackLoginCompletedMock = vi.fn();
 const trackAuthStartedMock = vi.fn();
+const trackAuthPanelShownMock = vi.fn();
+const trackSignupPageViewMock = vi.fn();
 vi.mock('@/lib/analytics/game-events', () => ({
   trackInAppBrowserBlocked: vi.fn(),
   trackLoginCompleted: (method: string) => trackLoginCompletedMock(method),
-  trackSignupPageView: vi.fn(),
-  trackAuthPanelShown: vi.fn(),
+  trackSignupPageView: () => trackSignupPageViewMock(),
+  trackAuthPanelShown: (mode: string) => trackAuthPanelShownMock(mode),
   trackAuthStarted: (method: string, mode: string) => trackAuthStartedMock(method, mode),
 }));
 
@@ -168,10 +170,25 @@ beforeEach(() => {
   lastGoogleButtonCredentialCb = null;
   trackLoginCompletedMock.mockClear();
   trackAuthStartedMock.mockClear();
+  trackAuthPanelShownMock.mockClear();
+  trackSignupPageViewMock.mockClear();
 });
 
 afterEach(() => {
   act(() => useAuthPromptStore.getState().close());
+});
+
+describe('GuestAuthDialog — analytics', () => {
+  it('records the panel each button asked for, from its first frame', () => {
+    render(<GuestAuthDialog />);
+    act(() => useAuthPromptStore.getState().open('signup'));
+    expect(trackAuthPanelShownMock.mock.calls).toEqual([['signup']]);
+    expect(trackSignupPageViewMock).toHaveBeenCalledTimes(1);
+    act(() => useAuthPromptStore.getState().close());
+    act(() => useAuthPromptStore.getState().open('signin'));
+    expect(trackAuthPanelShownMock.mock.calls).toEqual([['signup'], ['signin']]);
+    expect(trackSignupPageViewMock).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('GuestAuthDialog — Google', () => {

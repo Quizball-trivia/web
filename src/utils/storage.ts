@@ -41,7 +41,7 @@ const MIGRATIONS: Partial<Record<string, StorageKey>> = {
   'lastWheelSpin': STORAGE_KEYS.WHEEL_SPIN_TIMESTAMP,
 };
 
-// Older wallet caches are dropped, never imported: v1–v3 come from the ticket era and can hold a stale coin balance.
+// Older wallet caches are dropped, never imported: v1 and v3 carry retired ranked ticket counts.
 const RETIRED_KEYS = ['quizball_store_wallet', 'quizball_store_wallet_v2', 'quizball_store_wallet_v3'];
 
 // Run migrations once eagerly rather than on every get() call

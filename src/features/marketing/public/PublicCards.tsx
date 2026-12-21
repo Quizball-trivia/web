@@ -1,16 +1,16 @@
-import { DemoModeArt } from "@/features/demos/DemoModeArt";
 import type { Locale } from "@/lib/i18n/locale";
 import { HOME_COPY } from "@/lib/seo/home-copy";
 import type { PublicSurface } from "@/lib/analytics/public-games.analytics";
 import { cardHref, type PublicGame } from "@/lib/seo/public-games";
 import { GameCardLink } from "./PublicLinks";
 import { DeferredCardArt } from "./DeferredCardArt";
+import { PublicGameArt } from "./PublicGameArt";
 
 function GameCard({ game, locale, surface, deferArtwork }: { game: PublicGame; locale: Locale; surface: PublicSurface; deferArtwork?: boolean }) {
   const copy = HOME_COPY[locale].cards;
   const text = game.copy[locale];
-  const badge = game.guest === "demo" ? copy.practice : copy.accountRequired;
-  const Art = deferArtwork ? DeferredCardArt : DemoModeArt;
+  const badge = game.guest === "demo" ? copy.practice : game.guest === "live" ? copy.guest : copy.accountRequired;
+  const Art = deferArtwork ? DeferredCardArt : PublicGameArt;
   return (
     <GameCardLink
       href={cardHref(game, locale)}
@@ -28,7 +28,7 @@ function GameCard({ game, locale, surface, deferArtwork }: { game: PublicGame; l
         <h3 className="line-clamp-2 text-sm font-semibold uppercase md:text-base">{text.title}</h3>
         <p className="mt-1 line-clamp-2 text-xs text-white md:text-sm">{text.intro}</p>
         <span className="mt-2 inline-block text-xs font-bold uppercase tracking-wide text-brand-yellow">
-          {game.destination.kind === "quiz" ? copy.quizPage : game.guest === "demo" ? copy.guest : copy.playLabel}
+          {game.destination.kind === "quiz" ? copy.quizPage : game.guest === "app" ? copy.playLabel : copy.guest}
         </span>
       </div>
     </GameCardLink>

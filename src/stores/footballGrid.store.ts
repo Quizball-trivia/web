@@ -1,12 +1,15 @@
 import { create } from 'zustand';
 import type {
+  GridCheckingPayload,
   ErrorPayload,
+  FootballGridAnswersPayload,
   FootballGridCommandResultPayload,
   FootballGridCompletedPayload,
   FootballGridMatchFoundPayload,
   FootballGridOption,
   FootballGridOptionsPayload,
   FootballGridRematchStatePayload,
+  FootballGridReviewPayload,
   FootballGridSearchStatePayload,
   FootballGridSeriesInfo,
   FootballGridState,
@@ -23,9 +26,26 @@ export interface FootballGridLastGameResult {
   series: FootballGridSeriesInfo;
 }
 
+/** A typed answer the server is live-checking, for the state version it was typed on; any newer state ends it. */
+export type FootballGridChecking = GridCheckingPayload;
+
+/** The check still holds for this state: same match, same version, still a turn, not run out. */
+export function liveCheckingFor(checking: FootballGridChecking | null, state: FootballGridState | null, nowMs?: number): FootballGridChecking | null {
+  if (!checking || !state || state.phase !== 'turn') return null;
+  if (checking.matchId !== state.matchId || checking.stateVersion !== state.stateVersion) return null;
+  // A little past the cutoff the server has decided; the state is on its way.
+  return nowMs === undefined || Date.parse(checking.until) + 3_000 > nowMs ? checking : null;
+}
+
+/** A command is still being decided: one this tab sent, or a live check seen after a reload (the server holds the move). */
+export function gridCommandBusy(current: Pick<FootballGridStoreState, 'pendingCommandId' | 'checking' | 'state'>): boolean {
+  return Boolean(current.pendingCommandId || liveCheckingFor(current.checking, current.state));
+}
+
 interface FootballGridStoreState {
   search: FootballGridSearchStatePayload;
   state: FootballGridState | null;
+  checking: FootballGridChecking | null;
   supersededMatchIds: string[];
   /** Best-of-N progress for the current match's series; null for legacy single games. */
   series: FootballGridSeriesInfo | null;
@@ -38,6 +58,9 @@ interface FootballGridStoreState {
   lastTurnResolved: FootballGridTurnResolvedPayload | null;
   /** The four footballers offered this turn, by cell (null = the cell has none to offer); stale once the turn moves on. */
   options: { matchId: string; turnNumber: number; byCell: Record<number, FootballGridOption[] | null> } | null;
+  /** The result's review: accepted answers by `matchId:cell`, and the finished boards of the series. */
+  answers: Record<string, FootballGridAnswersPayload>;
+  review: FootballGridReviewPayload | null;
   pendingCommandId: string | null;
   reportedAttemptIds: string[];
   searchCancellationPending: boolean;
@@ -46,11 +69,18 @@ interface FootballGridStoreState {
   setSearchState: (payload: FootballGridSearchStatePayload) => void;
   setMatchFound: (payload: FootballGridMatchFoundPayload) => void;
   setState: (payload: FootballGridStatePayload) => void;
+  setChecking: (payload: GridCheckingPayload) => void;
+  /** No check runs for this state version any more (decided, or its move was cancelled). */
+  endChecking: (payload: { matchId: string; stateVersion: number }) => void;
+  /** A check past its cutoff (plus grace) that nothing ended: drop it; the caller asks the server for the state. */
+  expireChecking: (until: string) => void;
   setCompleted: (payload: FootballGridCompletedPayload) => void;
   setRematch: (payload: FootballGridRematchStatePayload) => void;
   setCommandResult: (payload: FootballGridCommandResultPayload) => void;
   setTurnResolved: (payload: FootballGridTurnResolvedPayload) => void;
   setOptions: (payload: FootballGridOptionsPayload) => void;
+  setAnswers: (payload: FootballGridAnswersPayload) => void;
+  setReview: (payload: FootballGridReviewPayload) => void;
   markCommandPending: (commandId: string | null) => void;
   clearCommandFeedback: () => void;
   markAttemptReported: (attemptId: string) => void;
@@ -72,6 +102,7 @@ function resetGridState() {
   return {
     search: IDLE_SEARCH,
     state: null,
+    checking: null,
     supersededMatchIds: [],
     series: null,
     lastGameResult: null,
@@ -82,6 +113,8 @@ function resetGridState() {
     lastCommandResult: null,
     lastTurnResolved: null,
     options: null,
+    answers: {},
+    review: null,
     pendingCommandId: null,
     reportedAttemptIds: [],
     searchCancellationPending: false,
@@ -134,6 +167,7 @@ function lastGameResultFrom(payload: FootballGridCompletedPayload): FootballGrid
 export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
   search: IDLE_SEARCH,
   state: null,
+  checking: null,
   supersededMatchIds: [],
   series: null,
   lastGameResult: null,
@@ -144,6 +178,8 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
   lastCommandResult: null,
   lastTurnResolved: null,
   options: null,
+  answers: {},
+  review: null,
   pendingCommandId: null,
   reportedAttemptIds: [],
   searchCancellationPending: false,
@@ -191,6 +227,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
         capabilities: payload.capabilities,
         lastGameResult: payload.state.phase === 'turn' ? null : current.lastGameResult,
         pendingCommandId: payload.state.stateVersion > current.state.stateVersion ? null : current.pendingCommandId,
+        checking: liveCheckingFor(current.checking, payload.state, Date.now() + serverOffset(payload.serverNow)),
         serverTimeOffsetMs: serverOffset(payload.serverNow),
       };
     }
@@ -212,6 +249,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
       lastTurnResolved: null,
       options: null,
       pendingCommandId: null,
+      checking: null,
       reportedAttemptIds: [],
       searchCancellationPending: false,
       error: null,
@@ -219,10 +257,24 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
     };
   }),
 
+  setChecking: (payload) => set((current) => (
+    liveCheckingFor(payload, current.state, Date.now() + current.serverTimeOffsetMs) ? { checking: payload } : current
+  )),
+
+  expireChecking: (until) => set((current) => (current.checking?.until === until ? { checking: null } : current)),
+
+  endChecking: (payload) => set((current) => (
+    current.checking?.matchId === payload.matchId && current.checking.stateVersion <= payload.stateVersion
+      ? { checking: null }
+      : current
+  )),
+
   setState: (payload) => set((current) => {
     if (shouldIgnoreSnapshot(current, payload)) return current;
+    const serverTimeOffsetMs = serverOffset(payload.serverNow);
     return {
       state: payload.state,
+      checking: liveCheckingFor(current.checking, payload.state, Date.now() + serverTimeOffsetMs),
       supersededMatchIds: retireCurrentMatch(current, payload.matchId),
       series: payload.series ?? current.series,
       // The splash has done its job once the new game is actually being played.
@@ -232,7 +284,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
       rematch: current.state?.matchId === payload.matchId ? current.rematch : null,
       pendingCommandId: current.state?.matchId === payload.matchId
         && payload.state.stateVersion <= current.state.stateVersion ? current.pendingCommandId : null,
-      serverTimeOffsetMs: serverOffset(payload.serverNow),
+      serverTimeOffsetMs,
     };
   }),
 
@@ -245,6 +297,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
       || isOlderState(current.state, payload.state) || isPreviousSeriesGame(current, payload)) return current;
     return {
       state: payload.state,
+      checking: null,
       supersededMatchIds: retireCurrentMatch(current, payload.matchId),
       completed: payload,
       series: payload.series ?? current.series,
@@ -293,6 +346,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
     if (shouldIgnoreSnapshot(current, payload)) return current;
     return {
       state: payload.state,
+      checking: null,
       supersededMatchIds: retireCurrentMatch(current, payload.matchId),
       lastTurnResolved: payload,
       pendingCommandId: null,
@@ -316,12 +370,20 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
       },
     };
   }),
+  setAnswers: (payload) => set((current) => {
+    const key = `${payload.matchId}:${payload.cellIndex}`;
+    // A late failure must not wipe a list already on screen.
+    if (!payload.players && current.answers[key]?.players) return current;
+    return { answers: { ...current.answers, [key]: payload } };
+  }),
+  setReview: (payload) => set((current) => (current.completed?.matchId === payload.matchId ? { review: payload } : current)),
   clearCommandFeedback: () => set({ lastCommandResult: null }),
   markAttemptReported: (attemptId) => set((current) => ({
     reportedAttemptIds: current.reportedAttemptIds.includes(attemptId)
       ? current.reportedAttemptIds
       : [...current.reportedAttemptIds, attemptId],
   })),
+  // A check outlives errors: only a newer state, the server's "check ended" or its own expiry end it.
   setError: (payload) => set({ error: payload, pendingCommandId: null }),
   recordPreviousGameResult: (payload) => set((current) => {
     const result = lastGameResultFrom(payload);

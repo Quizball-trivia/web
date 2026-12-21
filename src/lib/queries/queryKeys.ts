@@ -24,6 +24,12 @@ export const queryKeys = {
     detail: (id: string) =>
       [...queryKeys.questions.all, "detail", id] as const,
   },
+  seasonRecap: {
+    all: ["seasonRecap"] as const,
+    mine: () => [...queryKeys.seasonRecap.all, "mine"] as const,
+    honours: (userId: string) => [...queryKeys.seasonRecap.all, "honours", userId] as const,
+    team: (season: number) => [...queryKeys.seasonRecap.all, "team", season] as const,
+  },
   eventAwards: {
     all: ["eventAwards"] as const,
     mine: () => [...queryKeys.eventAwards.all, "mine"] as const,

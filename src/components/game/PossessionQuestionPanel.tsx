@@ -1,7 +1,7 @@
 'use client';
 
 import { footballText } from '@/components/game/FootballText';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Volume2, VolumeX, X } from 'lucide-react';
 import type { GameQuestion } from '@/lib/domain/gameQuestion';
@@ -48,6 +48,8 @@ interface PossessionQuestionPanelProps {
   totalQuestions: number;
   /** Replaces the "QUESTION x/y" pill text (modes that count rounds, not questions). */
   counterLabel?: string;
+  /** Takes the pill over from the counter text (the zone match puts the question's category there). */
+  counterContent?: ReactNode;
   timeRemaining: number | null;
 
   showOptions: boolean;
@@ -146,6 +148,7 @@ export function PossessionQuestionPanel({
   qIndex,
   totalQuestions,
   counterLabel,
+  counterContent,
   timeRemaining,
   showOptions,
   selectedAnswer,
@@ -248,7 +251,7 @@ export function PossessionQuestionPanel({
         fontSize: partyMatchHeader ? 'clamp(12px, 3vw, 18px)' : 'clamp(14px, 2.2vw, 26px)',
       }}
     >
-      {questionCounterLabel}
+      {counterContent ?? questionCounterLabel}
     </div>
   );
 

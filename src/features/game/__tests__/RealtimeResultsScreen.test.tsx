@@ -166,7 +166,7 @@ describe('RealtimeResultsScreen — result heading branches', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: /cancelled/i })).toBeInTheDocument();
     expect(screen.getByText(/no contest/i)).toBeInTheDocument();
-    expect(screen.queryByText(/refund/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/ticket|refund/i)).not.toBeInTheDocument();
     expect(screen.queryByText('+1')).not.toBeInTheDocument();
   });
 
@@ -177,6 +177,17 @@ describe('RealtimeResultsScreen — result heading branches', () => {
 });
 
 describe('RealtimeResultsScreen — ranked vs friendly branching', () => {
+  it('offers the opponent action for a ranked result only', () => {
+    const ranked = renderResults({ matchType: 'ranked' });
+    expect(screen.getByRole('button', { name: /add friend opponent/i })).toBeEnabled();
+    ranked.unmount();
+    const cancelled = renderResults({ matchType: 'ranked', cancelledNoContest: true });
+    expect(screen.queryByRole('button', { name: /add friend/i })).toBeNull();
+    cancelled.unmount();
+    renderResults({ matchType: 'friendly' });
+    expect(screen.queryByRole('button', { name: /add friend/i })).toBeNull();
+  });
+
   const buildRankedOutcome = (
     overrides: Partial<RankedMatchOutcomePayload['byUserId'][string]> = {},
   ): RankedMatchOutcomePayload => ({

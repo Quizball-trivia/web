@@ -29,12 +29,29 @@ function store(token: string): void {
   try { window.localStorage.setItem(STORAGE_KEY, token); } catch { /* private mode: the in-memory copy carries the visit */ }
 }
 
-async function mint(locale: string): Promise<string> {
+async function mint(locale: string, persist = true): Promise<string> {
   const res = await fetch(`${API_BASE_URL}/api/v1/guest/session`, { method: "POST", headers: { "Content-Type": "application/json", 'x-quizball-platform': CLIENT_PLATFORM }, body: JSON.stringify({ locale }), signal: timeoutSignal(10_000) });
   if (!res.ok) throw new GuestApiError(`Guest session failed (${res.status})`, res.status);
   const { token } = (await res.json()) as { token: string };
-  store(token);
+  if (persist) store(token);
   return token;
+}
+
+/** Practice only. Never persist the token or attach it to a later sign-up. */
+export function createPracticeSession() {
+  let token: string | null = null;
+  let pending: Promise<string> | null = null;
+  return {
+    peekGuestToken: () => token,
+    async getGuestToken(locale: string) {
+      if (token) return token;
+      pending ??= mint(locale, false).then(value => (token = value)).finally(() => { pending = null; });
+      return pending;
+    },
+    forgetGuestToken(rejected: string) {
+      if (token === rejected) token = null;
+    },
+  };
 }
 
 /** One mint per browser even with several first-use tabs: the Web Lock serialises them and the loser re-reads storage. */

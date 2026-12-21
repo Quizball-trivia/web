@@ -2,7 +2,7 @@
 import "@/styles/application-utilities.css";
 
 import { nameChainDailyGame } from "@/features/wordgames/daily/wordDaily.games";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Check } from "lucide-react";
 import { nameChainCopy, nameChainDailyCopy, wordDailyCopy, wordSharedCopy } from "@/features/wordgames/copy";
@@ -14,6 +14,10 @@ import { AnswerBox, Chips, GreenButton, QuietButton, RefusedReports, TimeBar, To
 import type { EngineEventDetail } from "@/lib/analytics/public-games.analytics";
 import { cn } from "@/lib/utils";
 import { Lettered } from "./Lettered";
+import { OffSet } from "@/features/stage/set/OffSet";
+import { SoloStage } from "@/features/wordgames/SoloStage";
+import { nameChainStage } from "./nameChain.cues";
+import { soloChainView } from "./nameChain.solo";
 import { NameChainPractice } from "./NameChainPractice";
 import { nameChainPracticeCopy } from "./nameChainPractice.copy";
 
@@ -69,6 +73,7 @@ export function NameChainDaily({ locale, onExit, onEvent, initialDay, onDay }: {
     // A chain is started only by a click: a reload never burns its clock.
     if (run && fresh(run.state)) await daily.next();
   };
+  const onStage = useMemo(() => (state ? soloChainView(state) : null), [state]);
   const status = state?.done ? "done" : state && (state.chain > 0 || state.open || state.settled) ? "started" : "new";
 
   let play = null;
@@ -91,6 +96,7 @@ export function NameChainDaily({ locale, onExit, onEvent, initialDay, onDay }: {
       <div className="flex flex-1 flex-col">
         <TopBar brand={game.brand} seconds={state.open ? Math.ceil(msLeft / 1000) : null} exitLabel={c.exit} onExit={() => (onExit ? onExit() : daily.setView("intro"))}
           right={<span className="shrink-0 text-[11px] font-black uppercase tracking-wide text-white/55">{gd.chainOf(state.chain + 1, state.totalChains)}</span>} />
+        <OffSet>
         <div className="mt-3 flex items-center justify-between rounded-2xl bg-white/[0.05] px-4 py-2">
           <span className="text-xs font-bold uppercase tracking-wide text-white/60">{gd.soFar(total)}</span>
           <span className="text-2xl font-black tabular-nums" style={poppins} data-daily-score>{total}</span>
@@ -110,6 +116,7 @@ export function NameChainDaily({ locale, onExit, onEvent, initialDay, onDay }: {
             </div>
           </div>
         )}
+        </OffSet>
         {state.open && (
           <>
             <div className="mt-3 rounded-2xl bg-brand-green px-4 py-3 text-white shadow-lg shadow-black/20">
@@ -196,7 +203,8 @@ export function NameChainDaily({ locale, onExit, onEvent, initialDay, onDay }: {
       <span className="mt-0.5 block text-xs font-semibold text-white/60">{gp.hint}</span>
     </button>
   );
-  return <WordDailyScreen game={game} locale={locale} daily={daily} status={status} onStart={() => void start()} onExit={onExit} play={play} end={end} secondary={practice} />;
+  return <WordDailyScreen game={game} locale={locale} daily={daily} status={status} onStart={() => void start()} onExit={onExit} play={play} end={end} secondary={practice}
+    stage={(screen) => (onStage ? <SoloStage spec={nameChainStage} view={onStage} run={runScope} locale={locale} clock={daily.clock}>{screen}</SoloStage> : screen)} />;
 }
 
 export { NameChainDailyBoard } from "@/features/wordgames/daily/WordDailyPageBoards";

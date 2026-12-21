@@ -27,6 +27,8 @@ export interface AuctionActiveMatch {
   opponentName: string | null;
   /** `active` = auto-attachable state snapshot; `rejoin` = server prompted opt-in. */
   source: 'active' | 'rejoin';
+  /** Auction 2.0: after a reconnect the server is asked whether this match is still theirs (it answers on `auction2:*`). */
+  v2?: true;
 }
 
 interface AuctionActiveMatchState {
@@ -90,7 +92,7 @@ export const useAuctionActiveMatchStore = create<AuctionActiveMatchState>((set) 
       return;
     }
     // Seats are never told apart as human or bot here, so the banner names nobody.
-    set({ activeAuctionMatch: { matchId: payload.matchId, opponentName: null, source: 'active' } });
+    set({ activeAuctionMatch: { matchId: payload.matchId, opponentName: null, source: 'active', v2: true } });
   },
   setFromRejoinAvailable: (payload) => {
     set({

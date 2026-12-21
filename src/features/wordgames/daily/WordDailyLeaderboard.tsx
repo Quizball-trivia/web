@@ -1,19 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import { WordDailyLeaderboardRows } from "./WordDailyLeaderboardRows";
-import type { LeaderboardEntry } from "@/lib/domain/leaderboard";
+import { toEntry } from "./wordBoardEntry";
 import { useAuthStore } from "@/stores/auth.store";
 import { wordDailyCopy } from "../copy";
 import { DailySignIn } from "./WordDailySignIn";
 import type { WordDailyGame } from "./wordDaily.games";
 import type { WordBoard, WordBoardRow } from "./wordDaily.api";
+import { boardHeading } from "./TodayMissingNote";
 import { latestDay, puzzleNumber, releaseDay } from "./wordDaily.logic";
-
-const toEntry = (row: WordBoardRow, myId: string | undefined, formatPoints?: (row: WordBoardRow) => string): LeaderboardEntry => ({
-  id: row.userId, rank: row.rank, username: row.username, avatar: row.avatarUrl || row.userId, avatarCustomization: row.avatarCustomization,
-  country: row.country, tier: row.tier ?? "", rankPoints: row.score, isCurrentUser: row.userId === myId, trend: "same", trendValue: 0,
-  ...(formatPoints ? { pointsText: formatPoints(row) } : {}),
-});
 
 /** The day's top scores in the shared leaderboard rows. `refreshKey` refetches after the viewer finishes a ranked run. */
 export function WordDailyLeaderboard({ game, locale, load, day, refreshKey = 0, limit = 10, placement = "page", className, pointsLabel, pointsHint, formatPoints }: {
@@ -68,14 +63,16 @@ export function WordDailyLeaderboard({ game, locale, load, day, refreshKey = 0, 
     const t = window.setTimeout(() => setNudge({ day: today, n: nudge + 1 }), 20_000);
     return () => window.clearTimeout(t);
   }, [stale, today, nudge]);
-  if (board === null || boardDay === null) return null;
+  // An older board nobody is on (nothing stored for today) says nothing about today.
+  if (board === null || boardDay === null || (!day && board && board.day < today && board.top.length === 0)) return null;
   const shownDay = board?.day ?? boardDay;
   const entries = board?.top.slice(0, limit).map((row) => toEntry(row, myId, formatPoints)) ?? [];
   const meOutside = board?.me && !entries.some((entry) => entry.isCurrentUser) ? toEntry(board.me, myId, formatPoints) : null;
+  const heading = day ? c.title : boardHeading(c.title, board?.day, today, locale);
   return (
-    <section aria-label={c.title} className={className}>
+    <section aria-label={heading} className={className}>
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold uppercase">{c.title} {shownDay && <span className="text-white/60">#{puzzleNumber(game.calendar, shownDay)}</span>}</h2>
+        <h2 className="text-lg font-bold uppercase">{heading} {shownDay && <span className="text-white/60">#{puzzleNumber(game.calendar, shownDay)}</span>}</h2>
         {board && board.players > 0 && <span className="text-xs text-white/60">{c.players(board.players)}</span>}
       </div>
       {board === undefined ? (

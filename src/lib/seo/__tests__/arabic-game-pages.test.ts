@@ -54,6 +54,7 @@ describe("Arabic game discovery", () => {
 });
 
 vi.mock("@/features/marketing/PublicGameScreen", () => ({ PublicGameScreen: () => null }));
+vi.mock("@/features/marketing/Season3GameScreen", () => ({ Season3GameScreen: () => null, SEASON3_LANDING_MODES: new Set() }));
 vi.mock("@/features/marketing/DailyCollectionScreen", () => ({ DailyCollectionScreen: () => null }));
 
 it("keeps all game canonicals reciprocal and serves each fixed page outside the dynamic route", async () => {

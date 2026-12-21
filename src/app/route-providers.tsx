@@ -2,15 +2,17 @@
 
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { lazy, useState } from "react";
 import type { Locale } from "@/lib/i18n/messages";
 import type { MessageDictionary } from "@/lib/i18n/client-messages";
 import type { PartnerSlug } from "@/features/partner/partnerHosts";
 import { SeoProviders } from "./seo-providers";
 import { isLightweightSeoRoute } from "@/lib/seo/lightweight-routes";
 
-const FullProviders = dynamic(() =>
-  import("./providers").then((module) => module.Providers),
+// Keep the shell split from SEO routes without a server-only next/dynamic
+// preload sibling. The first client render must use the same tree for useId.
+const FullProviders = lazy(() =>
+  import("./providers").then(({ Providers }) => ({ default: Providers })),
 );
 
 const PartnerProviders = dynamic(() =>
@@ -20,17 +22,17 @@ const PartnerProviders = dynamic(() =>
 // Direct imports in each entry keep unrelated locale assets out of startup.
 // All entries use the same Providers/contexts, never a separate auth tree.
 const LocaleAssetProviders = {
-  es: dynamic(() => import("./locale-asset-providers.es").then((module) => module.LocaleAssetProviders)),
-  tr: dynamic(() => import("./locale-asset-providers.tr").then((module) => module.LocaleAssetProviders)),
-  ka: dynamic(() => import("./locale-asset-providers.ka").then((module) => module.LocaleAssetProviders)),
-  ru: dynamic(() => import("./locale-asset-providers.ru").then((module) => module.LocaleAssetProviders)),
-  pt: dynamic(() => import("./locale-asset-providers.pt").then((module) => module.LocaleAssetProviders)),
-  de: dynamic(() => import("./locale-asset-providers.de").then((module) => module.LocaleAssetProviders)),
-  fr: dynamic(() => import("./locale-asset-providers.fr").then((module) => module.LocaleAssetProviders)),
-  it: dynamic(() => import("./locale-asset-providers.it").then((module) => module.LocaleAssetProviders)),
-  id: dynamic(() => import("./locale-asset-providers.id").then((module) => module.LocaleAssetProviders)),
-  el: dynamic(() => import("./locale-asset-providers.el").then((module) => module.LocaleAssetProviders)),
-  ar: dynamic(() => import("./locale-asset-providers.ar").then((module) => module.LocaleAssetProviders)),
+  es: lazy(() => import("./locale-asset-providers.es").then(({ LocaleAssetProviders }) => ({ default: LocaleAssetProviders }))),
+  tr: lazy(() => import("./locale-asset-providers.tr").then(({ LocaleAssetProviders }) => ({ default: LocaleAssetProviders }))),
+  ka: lazy(() => import("./locale-asset-providers.ka").then(({ LocaleAssetProviders }) => ({ default: LocaleAssetProviders }))),
+  ru: lazy(() => import("./locale-asset-providers.ru").then(({ LocaleAssetProviders }) => ({ default: LocaleAssetProviders }))),
+  pt: lazy(() => import("./locale-asset-providers.pt").then(({ LocaleAssetProviders }) => ({ default: LocaleAssetProviders }))),
+  de: lazy(() => import("./locale-asset-providers.de").then(({ LocaleAssetProviders }) => ({ default: LocaleAssetProviders }))),
+  fr: lazy(() => import("./locale-asset-providers.fr").then(({ LocaleAssetProviders }) => ({ default: LocaleAssetProviders }))),
+  el: lazy(() => import("./locale-asset-providers.el").then(({ LocaleAssetProviders }) => ({ default: LocaleAssetProviders }))),
+  it: lazy(() => import("./locale-asset-providers.it").then(({ LocaleAssetProviders }) => ({ default: LocaleAssetProviders }))),
+  id: lazy(() => import("./locale-asset-providers.id").then(({ LocaleAssetProviders }) => ({ default: LocaleAssetProviders }))),
+  ar: lazy(() => import("./locale-asset-providers.ar").then(({ LocaleAssetProviders }) => ({ default: LocaleAssetProviders }))),
 };
 
 type RouteProvidersProps = {

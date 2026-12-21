@@ -21,7 +21,9 @@ import { StatSniperGame } from "@/features/daily/StatSniperGame";
 import { QuitGameDialog } from "@/features/daily/QuitGameDialog";
 import { DailyChallengeIntro } from "@/features/daily/components/DailyChallengeIntro";
 import { consumeDailyChallengeSession } from "@/features/daily/dailyChallengeSessionPrefetch";
-import { DAILY_CHALLENGE_VISUALS } from "@/lib/domain/dailyChallengeVisuals";
+import { CircleCheck } from "lucide-react";
+import { StatSniperLeaderboard } from "@/features/daily/StatSniperLeaderboard";
+import { DONE_TODAY_QUERY_KEY } from "@/features/play/season3/playApi";
 import { useCompleteDailyChallenge } from "@/lib/queries/dailyChallenges.queries";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { usePlayer } from "@/contexts/PlayerContext";
@@ -35,6 +37,7 @@ import {
   type DailyChallengeCompletionSuccess,
   isDailyChallengeAlreadyCompletedError,
 } from "@/lib/queries/dailyChallengeCompletion";
+import { attemptOf, finishedAttempts, memberAttemptTransport } from "@/features/daily/verified/attemptApi";
 
 
 export default function ChallengePage() {
@@ -77,7 +80,7 @@ export default function ChallengePage() {
     // Treat "back" before completion as a quit. handleComplete sets
     // completeOnceRef.current = true; we only fire `daily_challenge_quit`
     // when no completion has been recorded for this session.
-    if (challengeType && !completeOnceRef.current) {
+    if (challengeType && session?.challengeType === challengeType && !completeOnceRef.current) {
       try {
         trackDailyChallengeQuit({
           challengeType,
@@ -91,7 +94,7 @@ export default function ChallengePage() {
       }
     }
     router.replace("/play");
-  }, [challengeType, router]);
+  }, [challengeType, router, session]);
 
   // The completion write, once per session. Games that show a leaderboard call it
   // before their results screen; everything else goes through handleComplete.
@@ -101,6 +104,32 @@ export default function ChallengePage() {
       if (!challengeType) return Promise.resolve();
       if (persistRef.current) return persistRef.current;
       completeOnceRef.current = true;
+      // Season 3: a verified attempt was recorded by the server when its last item closed; nothing is sent from here.
+      const attempt = attemptOf(session);
+      if (attempt) {
+        const verifiedRun = (async () => {
+          const finished = finishedAttempts.get(attempt.id)
+            ?? (await memberAttemptTransport.get(attempt.id).then((r) => r.attempt).catch(() => null));
+          const completion = finished?.result?.completion;
+          if (completion) {
+            try {
+              trackDailyChallengeCompleted({ challengeType, score: finished?.result?.score ?? score, xpAwarded: completion.xpAwarded });
+            } catch (error) {
+              console.error('Analytics trackDailyChallengeCompleted failed', error);
+            }
+            try {
+              if (completion.xpAwarded > 0) addXP(completion.xpAwarded);
+            } catch (error) {
+              console.error('Applying XP reward failed', error);
+            }
+          }
+          await invalidateAfterComplete().catch((invalidateError) => {
+            console.error('Post-completion invalidation failed', invalidateError);
+          });
+        })();
+        persistRef.current = verifiedRun;
+        return verifiedRun;
+      }
       const run = (async () => {
         // Only a failed completion WRITE may surface the failure toast and
         // re-arm the once-guard; post-write side effects (analytics, local XP,
@@ -154,7 +183,7 @@ export default function ChallengePage() {
       persistRef.current = run;
       return run;
     },
-    [addXP, challengeType, completeMutation, invalidateAfterComplete, t]
+    [addXP, challengeType, completeMutation, invalidateAfterComplete, session, t]
   );
 
   const handleComplete = useCallback(
@@ -208,6 +237,11 @@ export default function ChallengePage() {
       })
       .catch((error: unknown) => {
         if (cancelled) return;
+        if (isDailyChallengeAlreadyCompletedError(error)) {
+          // Another device may have finished today's game while this hub was open.
+          void queryClient.invalidateQueries({ queryKey: queryKeys.dailyChallenges.all });
+          void queryClient.invalidateQueries({ queryKey: DONE_TODAY_QUERY_KEY });
+        }
         setSessionError(error);
       })
       .finally(() => {
@@ -218,7 +252,7 @@ export default function ChallengePage() {
     return () => {
       cancelled = true;
     };
-  }, [challengeType, locale, sessionAttempt]);
+  }, [challengeType, locale, sessionAttempt, queryClient]);
 
   const sessionTypeMismatch = Boolean(
     challengeType
@@ -273,19 +307,42 @@ export default function ChallengePage() {
   }, [handleBack]);
 
   useEffect(() => {
-    if (typeof window === "undefined" || guardPushed.current) return undefined;
-    window.history.pushState({ gameGuard: true }, "");
-    guardPushed.current = true;
+    if (typeof window === "undefined") return;
+    if (!guardPushed.current) {
+      window.history.pushState({ ...window.history.state, gameGuard: true }, "");
+      guardPushed.current = true;
+    }
     const handlePopState = () => {
-      window.history.pushState({ gameGuard: true }, "");
+      if (!session || session.challengeType !== challengeType) {
+        router.replace("/play");
+        return;
+      }
+      window.history.pushState({ ...window.history.state, gameGuard: true }, "");
       setShowBrowserBackDialog(true);
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
+  }, [session, challengeType, router]);
 
   if (!challengeType) {
     return null;
+  }
+
+  if (isDailyChallengeAlreadyCompletedError(sessionError)) {
+    return (
+      <div className="fixed inset-0 z-40 overflow-y-auto bg-surface-page px-4 py-8 font-poppins">
+        <div className="mx-auto flex min-h-full max-w-md flex-col justify-center gap-6">
+          <div className="rounded-3xl bg-surface-card p-6 text-center text-white">
+            <CircleCheck className="mx-auto size-12 text-brand-green" aria-hidden />
+            <h2 className="mt-4 text-lg font-bold">{t("dailyGames.hubUnavailable")}</h2>
+            <button type="button" onClick={handleBack} className="mt-5 min-h-12 w-full rounded-full bg-brand-yellow px-4 py-2 text-sm font-bold text-black">
+              {t("dailyGames.unavailableBack")}
+            </button>
+          </div>
+          {challengeType === "statSniper" && <StatSniperLeaderboard />}
+        </div>
+      </div>
+    );
   }
 
   if (sessionError || sessionTypeMismatch) {
@@ -327,11 +384,9 @@ export default function ChallengePage() {
     );
   }
 
-  // Play the "get ready" intro first; the game (and its timer) only mounts
-  // after it finishes, so the countdown never starts before the player is ready.
-  if (!introDone) {
-    return <DailyChallengeIntro title={session.title} onDone={() => setIntroDone(true)} />;
-  }
+  // PLAY on the game page starts the run (owner 12-20: no Start card): the short "get ready" intro plays by itself and the
+  // game (and its timer) mounts after it, so the clock never runs before the first question is on screen.
+  if (!introDone) return <DailyChallengeIntro title={session.title} onDone={() => setIntroDone(true)} />;
 
   return (
     <>

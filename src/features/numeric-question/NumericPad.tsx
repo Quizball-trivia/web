@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { Delete } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { SEASON_3_ENABLED } from '@/lib/config';
 import { useLocale } from '@/contexts/LocaleContext';
 import { intlNumberLocale } from '@/features/aproximado/aproximado.copy';
 import {
@@ -49,6 +50,8 @@ export function NumericPad({ precision, unit, locked, disabled = false, compact 
   const [text, setText] = useState('');
   const inactive = locked || disabled;
   const guess = parsePadText(text);
+  // Season 3's compact pad (the Quiz Match): a neutral locked guess and an "enter your guess" prompt. Off: as before.
+  const s3Compact = compact && SEASON_3_ENABLED;
 
   const press = useCallback(
     (key: NumericPadKey) => {
@@ -93,17 +96,25 @@ export function NumericPad({ precision, unit, locked, disabled = false, compact 
         className={cn(
           'flex flex-col items-center justify-center rounded-[20px] px-4 text-center transition-colors',
           compact ? 'h-[58px]' : 'h-[76px]',
-          locked ? 'bg-brand-green' : 'bg-brand-blue',
+          // Compact (the zone match): a locked guess stays neutral — green would read as "correct" before the reveal.
+          locked ? (s3Compact ? 'bg-white/15 ring-1 ring-inset ring-white/45' : 'bg-brand-green') : 'bg-brand-blue',
         )}
       >
         <div
-          className={cn('max-w-full truncate leading-none tabular-nums text-white', compact ? 'text-[28px]' : 'text-[34px]', !text && 'text-white/40')}
+          className={s3Compact ? cn(
+            'max-w-full truncate leading-none tabular-nums text-white',
+            text ? 'text-[28px]' : 'text-[17px]',
+            !text && 'text-white/60',
+          ) : cn('max-w-full truncate leading-none tabular-nums text-white', compact ? 'text-[28px]' : 'text-[34px]', !text && 'text-white/40')}
           style={poppins}
         >
-          {text ? formatPadText(text, intlNumberLocale(locale)) : '?'}
+          {text ? formatPadText(text, intlNumberLocale(locale)) : s3Compact ? t('numericDraft.enterGuess') : '?'}
         </div>
         {unit && (
-          <div className={cn('text-[11px] uppercase tracking-[0.12em] text-white/70', compact ? 'mt-1' : 'mt-1.5')} style={poppins}>
+          <div
+            className={s3Compact ? 'mt-1 text-[13px] font-semibold text-white/90' : cn('text-[11px] uppercase tracking-[0.12em] text-white/70', compact ? 'mt-1' : 'mt-1.5')}
+            style={poppins}
+          >
             {unit}
           </div>
         )}

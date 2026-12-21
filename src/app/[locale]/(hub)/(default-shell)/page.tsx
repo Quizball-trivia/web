@@ -47,9 +47,8 @@ export default async function Page({ params }: { params: Params }) {
       <JsonLd data={structuredData} />
       <JsonLd data={buildFaqStructuredData(copy.faq)} />
       <HubMemberRedirect />
-      <HubIntro locale={locale} />
       <PlayOrderProvider value={playOrder}>
-        <PlayHome beforeFooter={<HubBody locale={locale} />} />
+        <PlayHome intro={<HubIntro locale={locale} />} beforeFooter={<HubBody locale={locale} />} />
       </PlayOrderProvider>
     </>
   );

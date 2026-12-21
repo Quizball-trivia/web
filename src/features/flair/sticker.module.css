@@ -1,0 +1,210 @@
+/*
+ * Panini sticker finishes. Everything that moves is transform or opacity on its own layer, without blend modes or
+ * filters, so the compositor runs it. The idle sweep pauses off screen (data-paused) and under reduced motion.
+ */
+
+.sticker {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 3 / 4;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tilt {
+  position: absolute;
+  inset: 0;
+  border-radius: 5cqw;
+  padding: 2.6cqw;
+  background: #f6f4ef;
+  box-shadow: 0 2.5cqw 7cqw rgba(0, 0, 0, 0.45);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sticker[data-live="true"] .tilt {
+  transition: none;
+  will-change: transform;
+}
+
+.sticker[data-finish="shiny"] .tilt {
+  background: linear-gradient(135deg, #fafafa, #c9d1d8 28%, #ffffff 48%, #b4bdc5 68%, #f2f2f2);
+  box-shadow: 0 0 0 0.7cqw #e9d48a, 0 2.5cqw 7cqw rgba(0, 0, 0, 0.45);
+}
+
+.sticker[data-finish="extra"] .tilt {
+  background: linear-gradient(135deg, #fff3b0, #d4a017 30%, #fff1a8 50%, #b8860b 72%, #ffe27a);
+  box-shadow: 0 0 0 0.7cqw #8a6508, 0 2.5cqw 8cqw rgba(212, 160, 23, 0.35);
+}
+
+.inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 2.8cqw;
+  background: #10181c;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.layer {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Holo foil: a rainbow band twice the card's size, slid by transform. */
+.foil {
+  inset: -50%;
+  opacity: 0.55;
+  transform: translate3d(-8%, -6%, 0);
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 95, 162, 0.22) 38%,
+    rgba(255, 215, 94, 0.28) 44%,
+    rgba(255, 255, 255, 0.42) 49%,
+    rgba(95, 255, 200, 0.28) 54%,
+    rgba(95, 180, 255, 0.22) 60%,
+    transparent 68%
+  );
+}
+
+.sticker[data-finish="extra"] .foil {
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 214, 102, 0.22) 39%,
+    rgba(255, 246, 200, 0.5) 49%,
+    rgba(212, 160, 23, 0.25) 58%,
+    transparent 68%
+  );
+}
+
+.sweep {
+  animation: sweep 5.5s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  0% { transform: translate3d(-32%, -22%, 0); }
+  45%, 100% { transform: translate3d(32%, 22%, 0); }
+}
+
+.sticker[data-paused="true"] .sweep {
+  animation-play-state: paused;
+}
+
+/* While the pointer drives the sheen, the idle sweep steps back. */
+.sticker[data-live="true"] .sweep {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.sheen {
+  inset: -50%;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.sticker[data-live="true"] .sheen {
+  opacity: 0.85;
+}
+
+.glare {
+  width: 120%;
+  height: 120%;
+  left: -10%;
+  top: -10%;
+  opacity: 0;
+  transition: opacity 0.25s;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 45%);
+}
+
+.sticker[data-live="true"] .glare {
+  opacity: 1;
+}
+
+/* Pack flip: two faces, rotated by transform only. */
+.flip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+.flip[data-shown="false"] {
+  transform: rotateY(180deg);
+}
+
+.flip[data-instant="true"] {
+  transition: none;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+/* "+1" rising off a double. */
+.rise {
+  animation: rise 1.1s ease-out forwards;
+}
+
+@keyframes rise {
+  0% { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.9); }
+  20% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(0, -26px, 0) scale(1); }
+}
+
+/* Pack tear: the strip lifts away, the wrapper drops. */
+.strip {
+  transition: transform 0.45s ease-in, opacity 0.45s ease-in;
+}
+
+.torn .strip {
+  transform: translate3d(12%, -140%, 0) rotate(8deg);
+  opacity: 0;
+}
+
+.body {
+  transition: transform 0.5s ease-in 0.15s, opacity 0.5s ease-in 0.15s;
+}
+
+.torn .body {
+  transform: translate3d(0, 30%, 0) scale(0.92);
+  opacity: 0;
+}
+
+.meterFill {
+  transform-origin: left center;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep {
+    animation: none !important;
+  }
+  .rise {
+    display: none;
+  }
+  .tilt,
+  .flip,
+  .strip,
+  .body,
+  .meterFill {
+    transition: none !important;
+  }
+}

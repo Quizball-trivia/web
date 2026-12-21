@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const flags = vi.hoisted(() => ({ enabled: true }));
-vi.mock("@/lib/config", () => ({ API_BASE_URL: "http://api.test", get GUEST_LOBBIES_ENABLED() { return flags.enabled; } }));
+vi.mock("@/lib/config", () => ({ API_BASE_URL: "http://api.test", SEASON_3_ENABLED: false, get GUEST_LOBBIES_ENABLED() { return flags.enabled; } }));
 const guestTokens = vi.hoisted(() => ({ next: ["tok-1", "tok-2"], forgotten: [] as string[] }));
 vi.mock("@/lib/guest/guestSession", () => ({
   GUEST_TOKEN_HEADER: "x-guest-token",

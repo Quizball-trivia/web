@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ChevronUp, Crown } from "lucide-react";
+import { SeatFlairAvatar } from "@/features/flair/SeatFlair";
 import { AvatarDisplay } from "@/components/AvatarDisplay";
 import { useLocale } from "@/contexts/LocaleContext";
 import { cn } from "@/lib/utils";
@@ -70,7 +71,7 @@ export function PartyStandingsPill({ standings, palette = "medals", flyingTo = [
         className="flex w-full items-center gap-2 rounded-2xl border-2 border-white/15 bg-surface-page px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
         <RankPill rank={me.rank} palette={palette} className="h-8 min-w-8 px-1 text-sm" />
         <span data-party-score-anchor={me.userId} data-party-score-anchor-placement="mobile-bottom">
-          <AvatarDisplay customization={avatarOf(me)} size="xs" className="size-8" />
+          <SeatFlairAvatar customization={avatarOf(me)} flair={me.flair} width={23} fallback={<AvatarDisplay customization={avatarOf(me)} size="xs" className="size-8" />} />
         </span>
         <span className="flex min-w-0 flex-col leading-tight">
           <span className="text-base font-black tabular-nums text-white" style={poppins}>{me.totalPoints} <Delta p={me} className="text-xs" /></span>
@@ -80,7 +81,7 @@ export function PartyStandingsPill({ standings, palette = "medals", flyingTo = [
           <span className="ml-auto flex shrink-0 items-center gap-1.5">
             <Crown className="size-4 text-brand-gold" aria-hidden />
             <span data-party-score-anchor={leader.userId} data-party-score-anchor-placement="mobile-bottom">
-              <AvatarDisplay customization={avatarOf(leader)} size="xs" className="size-7" />
+              <SeatFlairAvatar customization={avatarOf(leader)} flair={leader.flair} width={20} fallback={<AvatarDisplay customization={avatarOf(leader)} size="xs" className="size-7" />} />
             </span>
             <span className="text-sm font-black tabular-nums text-white" style={poppins}>{leader.totalPoints}</span>
           </span>
@@ -116,7 +117,7 @@ function StandingsSheet({ standings, palette, open, onOpenChange, returnFocusTo 
                 <motion.div layout key={p.userId}
                   className={cn("flex items-center gap-2 rounded-xl px-2 py-2", p.isSelf && style.tint, p.isSelf && "ring-1 ring-white/15", p.status === "dropped" && "opacity-50 grayscale")}>
                   <RankPill rank={p.rank} palette={palette} className="h-7 min-w-7 text-xs" />
-                  <AvatarDisplay customization={avatarOf(p)} size="xs" className="size-8" />
+                  <SeatFlairAvatar customization={avatarOf(p)} flair={p.flair} width={23} fallback={<AvatarDisplay customization={avatarOf(p)} size="xs" className="size-8" />} />
                   <span className="min-w-0 flex-1 break-words text-sm font-bold leading-tight text-white [overflow-wrap:anywhere]">
                     {p.username}
                     {p.status === "dropped" && (

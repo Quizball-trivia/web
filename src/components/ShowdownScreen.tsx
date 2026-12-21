@@ -1,9 +1,12 @@
 "use client";
 
 import Image from 'next/image';
-import { useEffect, type ReactNode } from 'react';
+import { QueryClientContext } from '@tanstack/react-query';
+import { useContext, useEffect, type ReactNode } from 'react';
 import { Wifi } from 'lucide-react';
 import { motion } from 'motion/react';
+import { CardRig } from "@/features/card-animations/CardFigure";
+import { PORTRAIT_POSE } from "@/features/card-animations/moves";
 import { AvatarPreview } from '@/components/AvatarPreview';
 import { CountryFlag } from '@/components/CountryFlag';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -11,18 +14,21 @@ import type { MessageKey } from '@/lib/i18n/messages';
 import { useUserPreferences } from '@/lib/preferences/userPreferences';
 import { useRealtimeConnectionHealth } from '@/lib/realtime/connection-health';
 import type { AvatarCustomization } from '@/types/game';
-import { getTierAccent, getTierFrameSrc } from '@/utils/tierVisuals';
+import { getTierAccent } from '@/utils/tierVisuals';
 import { getClub } from '@/lib/clubs';
 import { normalizeCountryCode } from '@/lib/geo/countryCode';
 import { useIsMobile } from '@/hooks/useMobile';
 import { cn } from '@/lib/utils';
+import { useOwnedBall } from '@/features/zone-match/api/zoneItems';
+import { SEASON_3_ENABLED } from '@/lib/config';
 import { useHideRank } from '@/contexts/HideRankContext';
+import { CrestDisc } from '@/components/shared/CrestDisc';
 
 // Standing avatar character displayed inside its tier rank frame. The frame IS
 // the card; the flag sits top-left and the club badge top-right, both inside
 // the frame. The character stands in the frame's body.
 function FramedAvatar({
-  frameSrc,
+  ballId,
   customization,
   countryCode,
   club,
@@ -31,7 +37,7 @@ function FramedAvatar({
   className,
   renderCharacter,
 }: {
-  frameSrc: string;
+  ballId?: string | null;
   customization: AvatarCustomization;
   countryCode?: string | null;
   club?: ReturnType<typeof getClub>;
@@ -47,25 +53,18 @@ function FramedAvatar({
   const chipW = Math.round(frameW * 0.22);
   return (
     <div className={cn('relative', className)} style={{ width: frameW, height: frameH }}>
-      {/* Frame — the card backdrop (solid artwork, sits behind everything) */}
-      <Image
-        src={frameSrc}
-        alt=""
-        width={frameW}
-        height={frameH}
-        className="absolute inset-0 z-0 h-full w-full object-contain pointer-events-none"
-      />
-      {/* Character — ON TOP of the frame, centered in the frame body */}
-      {renderCharacter ? (
+      {renderCharacter || SEASON_3_ENABLED ? (
         // A full-body character stands on the card's lower edge, head into the top.
-        <div className={cn('absolute inset-x-0 bottom-[9%] top-[12%] z-10 flex items-end justify-center', mirror && '-scale-x-100')}>
-          {renderCharacter(customization, Math.round(frameW * 0.6))}
+        <div className={cn('absolute inset-x-0 bottom-0 top-0 z-10 flex items-end justify-center', mirror && '-scale-x-100')}>
+          {renderCharacter
+            ? renderCharacter(customization, Math.round(frameW * 0.76))
+            : <CardRig frame={PORTRAIT_POSE} ballId={ballId ?? null} customization={customization} style={{ width: Math.round(frameW * 0.76) }} />}
         </div>
       ) : (
         <div className="absolute inset-x-0 bottom-[8%] top-[22%] z-10 flex items-center justify-center overflow-hidden">
           <AvatarPreview
             customization={customization}
-            width={Math.round(frameW * 0.64)}
+            width={Math.round(frameW * 0.92)}
             className={cn(mirror && '-scale-x-100')}
           />
         </div>
@@ -89,14 +88,7 @@ function FramedAvatar({
           className="absolute right-[10%] top-[8%] z-20 flex items-center justify-center"
           style={{ width: Math.round(chipW * 1.25), height: Math.round(chipW * 1.25) }}
         >
-          <Image
-            src={club.logo}
-            alt={club.label}
-            width={80}
-            height={80}
-            unoptimized
-            className="h-full w-full object-contain drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]"
-          />
+          <CrestDisc src={club.logo} alt={club.label} className="size-full shadow-[0_1px_3px_rgba(0,0,0,0.5)]" />
         </div>
       )}
     </div>
@@ -106,15 +98,18 @@ function FramedAvatar({
 /** Draws the character in the card instead of the upper-body avatar (e.g. a full-body figure), at `width`. */
 export type RenderCharacter = (customization: AvatarCustomization, width: number) => ReactNode;
 
-type MatchResultLetter = 'W' | 'L' | 'D';
+export type MatchResultLetter = 'W' | 'L' | 'D';
 
 interface ShowdownPlayerInfo {
+  ballId?: string | null;
   username: string;
   avatar: string;
   avatarCustomization?: AvatarCustomization | null;
   rankPoints?: number;
   level?: number;
   tier?: string;
+  /** Season 3: the player's own placement games so far, while the Elo is hidden (the rank row says which game this is). */
+  placement?: { played: number; needed: number };
   country?: string;
   countryCode?: string;
   /** Direct flag emoji from backend (legacy). Prefer `countryCode`. */
@@ -225,7 +220,6 @@ function PlayerSide({
   const isOpponent = side === 'right';
   const avatarCustomization = info.avatarCustomization ?? { base: info.avatar || 'avatar-1' };
   const { t } = useLocale();
-  const frameSrc = getTierFrameSrc(info.tier ?? 'Academy');
   const tierKey = `tiers.${info.tier}` as MessageKey;
   const tierLabel = info.tier ? (t(tierKey) === tierKey ? info.tier : t(tierKey)) : "";
   const isVertical = variant === 'vertical';
@@ -258,25 +252,25 @@ function PlayerSide({
         transition={{ delay: 0.5, type: 'spring', stiffness: 200 }}
         className={
           isVertical
-            ? "relative flex w-[210px] sm:w-[250px] items-center justify-center"
+            ? "relative flex items-center justify-center"
             : "relative flex w-[150px] sm:w-[250px] md:w-[300px] items-center justify-center"
         }
       >
         {/* Rank-frame avatar — frame is the card; flag + club sit inside it. */}
         {isVertical ? (
           <FramedAvatar
-            frameSrc={frameSrc}
+            ballId={info.ballId}
             customization={avatarCustomization}
             countryCode={countryCode}
             club={club}
-            width={210}
+            width={hideRank ? 142 : 108}
             mirror={isOpponent}
             renderCharacter={renderCharacter}
           />
         ) : (
           <>
             <FramedAvatar
-              frameSrc={frameSrc}
+              ballId={info.ballId}
               customization={avatarCustomization}
               countryCode={countryCode}
               club={club}
@@ -286,7 +280,7 @@ function PlayerSide({
               className="sm:hidden"
             />
             <FramedAvatar
-              frameSrc={frameSrc}
+              ballId={info.ballId}
               customization={avatarCustomization}
               countryCode={countryCode}
               club={club}
@@ -296,7 +290,7 @@ function PlayerSide({
               className="hidden sm:block md:hidden"
             />
             <FramedAvatar
-              frameSrc={frameSrc}
+              ballId={info.ballId}
               customization={avatarCustomization}
               countryCode={countryCode}
               club={club}
@@ -318,7 +312,7 @@ function PlayerSide({
           transition={{ delay: 0.7 }}
           className={
             isVertical
-              ? "mt-4 flex h-10 w-[170px] items-center justify-center rounded-[12px] bg-brand-yellow text-[17px] uppercase text-surface-page"
+              ? "mt-1 flex h-8 w-[155px] items-center justify-center rounded-[12px] bg-brand-yellow text-[17px] uppercase text-surface-page"
               : "mt-2 sm:mt-4 flex h-7 w-[100px] items-center justify-center rounded-[10px] bg-brand-yellow text-[12px] uppercase text-surface-page sm:h-12 sm:w-[220px] sm:rounded-[14px] sm:text-[22px] md:w-[260px] md:text-[24px]"
           }
           style={poppins}
@@ -334,7 +328,7 @@ function PlayerSide({
         transition={{ delay: 0.8 }}
         className={
           isVertical
-            ? "mt-2 max-w-[200px] truncate text-center text-[19px] uppercase text-white"
+            ? "mt-1 max-w-[250px] truncate text-center text-[16px] uppercase text-white"
             : "mt-2 sm:mt-4 max-w-[120px] truncate text-center text-sm uppercase text-white sm:max-w-[260px] sm:text-3xl"
         }
         style={poppins}
@@ -400,7 +394,22 @@ function PlayerSide({
   );
 }
 
-export function ShowdownScreen({
+export function ShowdownScreen(props: ShowdownScreenProps) {
+  // Standalone training and previews can render without the account query provider.
+  const client = useContext(QueryClientContext);
+  if (!client || !SEASON_3_ENABLED || props.renderCharacter || props.playerInfo?.ballId !== undefined) {
+    return <ShowdownView {...props} />;
+  }
+  return <AccountShowdown {...props} />;
+}
+
+function AccountShowdown(props: ShowdownScreenProps) {
+  const ballId = useOwnedBall();
+  return <ShowdownView {...props} ownedBall={ballId} />;
+}
+
+function ShowdownView({
+  ownedBall,
   playerUsername,
   playerAvatar,
   opponentUsername,
@@ -412,7 +421,7 @@ export function ShowdownScreen({
   renderCharacter,
   wrapperClassName = 'min-h-screen',
   variant = 'auto',
-}: ShowdownScreenProps) {
+}: ShowdownScreenProps & { ownedBall?: string | null }) {
   const { t } = useLocale();
   const { pingIndicatorEnabled } = useUserPreferences();
   const connectionHealth = useRealtimeConnectionHealth();
@@ -426,7 +435,7 @@ export function ShowdownScreen({
   const isMobile = useIsMobile();
   const resolvedVariant = variant === 'auto' ? (isMobile ? 'vertical' : 'horizontal') : variant;
 
-  const playerData: ShowdownPlayerInfo = { ...playerInfo, username: playerUsername, avatar: playerAvatar };
+  const playerData: ShowdownPlayerInfo = { ballId: ownedBall, ...playerInfo, username: playerUsername, avatar: playerAvatar };
   const opponentData: ShowdownPlayerInfo = { ...opponentInfo, username: opponentUsername, avatar: opponentAvatar };
   const localPingMs = connectionHealth.rttMs;
   const playerPingMs = playerData.pingMs ?? localPingMs;
@@ -447,7 +456,7 @@ export function ShowdownScreen({
   if (isVertical) {
     return (
       <div className={`relative flex flex-col items-center justify-center overflow-hidden bg-surface-page px-4 ${wrapperClassName}`}>
-        <div className="relative z-10 flex flex-col items-center justify-center gap-5 py-6">
+        <div className="relative z-10 flex flex-col items-center justify-center gap-2 py-2 [@media(max-height:640px)]:scale-[0.82]">
           {/* Opponent on top — same content order as the player (card → stats)
               so the stats appear BELOW the avatar on both sides. `reversed`
               only controls the entrance direction (slides in from above). */}

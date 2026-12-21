@@ -81,6 +81,7 @@ export function MatchCountdown({ players, endsAtMs, onComplete }: MatchCountdown
                   >
                     <FramedAvatar
                       width={LINEUP_CARD_WIDTH}
+                      ballId={p.ballId}
                       customization={p.avatarCustomization}
                       avatarSeed={p.avatarSeed}
                       tier={p.tier}

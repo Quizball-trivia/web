@@ -1,9 +1,9 @@
 'use client';
 
 /**
- * Fog (the opponent's sabotage): the whole question — the prompt and the answers, everything below the round / timer
- * row — is fogged over like a misted window, and the player wipes it clear with the mouse or a finger. Only the wiped
- * parts show (wiping is a drag: the mouse button held, or a finger); a tap on an answer still hidden by fog does nothing.
+ * Fog (the opponent's sabotage): the answers are fogged over like a misted window (the question itself stays readable),
+ * and the player wipes them clear: a swipe with a finger, the mouse moving over them, or a tap on a spot. Once enough is
+ * wiped the rest lifts by itself, so it costs a second of attention, not the whole question.
  *
  * The fog is a canvas over the panel that never takes pointer events itself: the panel's own pointer events wipe it
  * (destination-out with a soft brush), and clicks are caught in the capture phase and stopped where the fog is still
@@ -14,9 +14,11 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { motion } from 'motion/react';
 import { useZoneCopy } from './useZoneCopy';
 
-const BRUSH = 46;
+const BRUSH = 74;
 /** Fog this opaque (0–255) at a point stops a tap there. */
-const BLOCKS_TAP = 120;
+const BLOCKS_TAP = 150;
+/** Wiped this share of the glass: the rest lifts by itself. */
+const LIFTS_AT = 0.4;
 
 function paintFog(ctx: CanvasRenderingContext2D, w: number, h: number, seed: number) {
   let s = seed;
@@ -54,6 +56,7 @@ export function FogWipe({ panelRef, seed }: { panelRef: RefObject<HTMLDivElement
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [top, setTop] = useState(0);
   const [wiped, setWiped] = useState(false);
+  const [lifted, setLifted] = useState(false);
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -64,11 +67,14 @@ export function FogWipe({ panelRef, seed }: { panelRef: RefObject<HTMLDivElement
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     let size = { w: 0, h: 0, top: 0 };
 
-    // The fog starts under the round / timer row, so the clock stays readable.
+    // The card hides the answers: the fog starts at the first answer, so the clock and the question stay readable.
     const layout = () => {
       const box = panel.getBoundingClientRect();
+      const firstAnswer = panel.querySelector('[data-mcq-option-index]');
       const header = panel.querySelector('[data-question-panel]')?.firstElementChild;
-      const t = header ? Math.max(0, header.getBoundingClientRect().bottom - box.top + 6) : 0;
+      const t = firstAnswer
+        ? Math.max(0, firstAnswer.getBoundingClientRect().top - box.top - 6)
+        : header ? Math.max(0, header.getBoundingClientRect().bottom - box.top + 6) : 0;
       const w = Math.round(box.width);
       const h = Math.round(box.height - t);
       if (w === size.w && h === size.h && t === size.top) return;
@@ -98,23 +104,43 @@ export function FogWipe({ panelRef, seed }: { panelRef: RefObject<HTMLDivElement
         const px = from.x + ((x - from.x) * i) / steps;
         const py = from.y + ((y - from.y) * i) / steps;
         const g = ctx.createRadialGradient(px, py, 0, px, py, BRUSH);
-        g.addColorStop(0, 'rgba(0,0,0,0.9)');
-        g.addColorStop(0.6, 'rgba(0,0,0,0.5)');
+        g.addColorStop(0, 'rgba(0,0,0,1)');
+        g.addColorStop(0.65, 'rgba(0,0,0,0.85)');
         g.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = g;
         ctx.fillRect(px - BRUSH, py - BRUSH, 2 * BRUSH, 2 * BRUSH);
       }
       last = { x, y };
       setWiped(true);
+      checkLift();
     };
-    // Wiping is a drag — the mouse button held, or a finger / pen on the glass — so the fog takes some effort.
+    let lastCheck = 0;
+    let gone = false;
+    const checkLift = () => {
+      const stamp = performance.now();
+      if (gone || stamp - lastCheck < 120 || canvas.width < 2 || canvas.height < 2) return;
+      lastCheck = stamp;
+      const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const step = 4 * 16;
+      let clear = 0;
+      let total = 0;
+      for (let i = 3; i < data.length; i += step) {
+        total += 1;
+        if (data[i] < BLOCKS_TAP) clear += 1;
+      }
+      if (clear / Math.max(1, total) >= LIFTS_AT) {
+        gone = true;
+        setLifted(true);
+      }
+    };
     let down: { x: number; y: number; moved: number } | null = null;
     const press = (e: PointerEvent) => {
       down = { x: e.clientX, y: e.clientY, moved: 0 };
       last = null;
     };
     const move = (e: PointerEvent) => {
-      const dragging = e.pointerType === 'mouse' ? (e.buttons & 1) === 1 : down !== null;
+      // A mouse only has to pass over it; a finger has to be on the glass.
+      const dragging = e.pointerType === 'mouse' ? true : down !== null;
       if (!dragging) {
         last = null;
         return;
@@ -145,9 +171,18 @@ export function FogWipe({ panelRef, seed }: { panelRef: RefObject<HTMLDivElement
     const click = (e: MouseEvent) => {
       const drag = wasDrag;
       wasDrag = false;
-      if (drag || fogAt(e) > BLOCKS_TAP) {
+      if (gone) return;
+      const thick = fogAt(e) > BLOCKS_TAP;
+      if (drag || thick) {
         e.preventDefault();
         e.stopPropagation();
+      }
+      // A tap on the fog clears that spot, instead of seeming to do nothing.
+      if (thick) {
+        const p = local(e);
+        last = null;
+        wipe(p.x, p.y);
+        last = null;
       }
     };
     panel.addEventListener('pointermove', move);
@@ -174,7 +209,7 @@ export function FogWipe({ panelRef, seed }: { panelRef: RefObject<HTMLDivElement
       className="pointer-events-none absolute inset-x-0 bottom-0 z-20 overflow-hidden rounded-[22px]"
       style={{ top }}
       initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
+      animate={{ opacity: lifted ? 0 : 1 }}
       exit={{ opacity: 0, transition: { duration: 0.5 } }}
       transition={{ duration: 0.45 }}
     >

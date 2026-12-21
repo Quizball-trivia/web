@@ -215,6 +215,12 @@ function toNumber(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
+// Tickets are retired: an old notice that only changed tickets has nothing left to show.
+function isTicketOnlyNotice(item: NotificationItem): boolean {
+  const data = (item.data ?? {}) as Record<string, unknown>;
+  return Boolean(toNumber(data.ticketsDelta)) && !toNumber(data.coinsDelta) && !toNumber(data.xpDelta) && !toNumber(data.rpDelta);
+}
+
 // A single signed delta chip. Negatives are red; positives are green and shown
 // larger / brighter (gains should pop). `icon` is an asset path (coins);
 // `label` is used for non-currency deltas (XP/RP).
@@ -271,15 +277,12 @@ function NotificationRow({
   const rpDelta = toNumber(data.rpDelta);
   const hasDeltas = coinsDelta || xpDelta || rpDelta;
   // Fall back to the server body text only when there are no structured deltas
-  // to render as chips (keeps non-points notification types working). Ticket
-  // chips are gone, so the stored body is the only thing that explains an old
-  // notification that also changed tickets.
+  // to render as chips (keeps non-points notification types working).
   // A letter's body is long and opens as a pop-up, so the row shows the title
   // only and reopens the letter when tapped.
-  const hasHistoricalTickets = Boolean(toNumber(data.ticketsDelta));
   const isLetter = isLetterNotification(item);
   const reopenLetter = useLetterPromptStore((state) => state.reopen);
-  const body = !isLetter && (!hasDeltas || hasHistoricalTickets) && item.body ? getI18nText(item.body, locale) : null;
+  const body = !isLetter && !hasDeltas && item.body ? getI18nText(item.body, locale) : null;
 
   const created = new Date(item.createdAt);
   const relative = formatRelativeTime(item.createdAt);
@@ -344,7 +347,7 @@ export function NotificationsDropdown({ badgeCount }: { badgeCount: number }) {
   const { data: requests } = useFriendRequests();
   const incoming = requests?.incoming ?? [];
   const { data: notificationsData } = useNotifications();
-  const notifications = notificationsData?.items ?? [];
+  const notifications = (notificationsData?.items ?? []).filter((item) => !isTicketOnlyNotice(item));
   const markAllRead = useMarkAllNotificationsRead();
   const markedReadThisOpenRef = useRef(false);
   const totalIncoming = incoming.length + challengeInvites.length;
@@ -410,6 +413,9 @@ export function NotificationsDropdown({ badgeCount }: { badgeCount: number }) {
       setPendingChallengeAction(null);
     };
     const handleError = (payload: ErrorPayload) => {
+      if (payload.code === "LOBBY_CHALLENGE_NOT_FOUND" || payload.code === "LOBBY_CHALLENGE_NOT_PENDING") {
+        removeChallengeInvite(pendingChallengeAction.invitationId);
+      }
       if (!payload.code.startsWith("LOBBY_CHALLENGE") && payload.code !== "TRANSITION_IN_PROGRESS") return;
       setPendingChallengeAction(null);
     };
@@ -420,7 +426,7 @@ export function NotificationsDropdown({ badgeCount }: { badgeCount: number }) {
       socket.off("lobby:challenge_status", handleStatus);
       socket.off("error", handleError);
     };
-  }, [beginLobbyHandoff, pendingChallengeAction, router, setOpen]);
+  }, [beginLobbyHandoff, pendingChallengeAction, removeChallengeInvite, router, setOpen]);
 
   const handleAcceptChallenge = (invite: LobbyChallengeInvite) => {
     if (pendingChallengeAction) return;

@@ -5,3 +5,4 @@ const COIN_SAMPLE_DEMO_SLUGS = new Set(["mini-trivia-mines", "mini-final-third",
 /** Dailies and coin samples report their own events; training is timed by its launcher. */
 export const engineEmitsEvents = (demoSlug: string | undefined): boolean => Boolean(demoSlug?.startsWith("daily-")) || COIN_SAMPLE_DEMO_SLUGS.has(demoSlug ?? "") || isFullGameDemo(demoSlug);
 export const SIGN_IN_PATH = "/play?signin=1";
+export const SIGN_UP_PATH = SIGN_IN_PATH + "&signup=1";

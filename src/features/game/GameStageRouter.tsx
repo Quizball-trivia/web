@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { markSeason3Return } from '@/features/season3/season3.repo';
 import { toast } from "sonner";
 import { MatchmakingMapScreen } from "@/components/match/MatchmakingMapScreen";
-import { ShowdownScreen } from "@/components/ShowdownScreen";
+import { QuizMatchShowdown } from "@/features/showdown/QuizMatchShowdown";
 import { RankedCategoryBlockingScreen } from "@/features/play/RankedCategoryBlockingScreen";
 import { RealtimeResultsScreen } from "./RealtimeResultsScreen";
 import { ManualAdSlot } from '@/features/ads/ManualAdSlot';
@@ -30,6 +30,8 @@ import { useEnsureGuestPrincipal } from '@/lib/realtime/realtime-principal';
 import { AuctionTrainingScreen } from '@/features/auction-training/AuctionTrainingScreen';
 import { GridTrainingScreen } from '@/features/grid-training/GridTrainingScreen';
 import { TrainingMatchScreen } from "@/features/training/TrainingMatchScreen";
+import { useGameSessionStore } from "@/stores/gameSession.store";
+import { QUESTION_COUNT } from "@/lib/constants/game";
 import { useGameStageState } from "@/features/game/hooks/useGameStageState";
 import {
   markExitToPlayPending,
@@ -116,6 +118,16 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
     stableProgression,
   } = useGameStageState();
 
+  const startSession = useGameSessionStore(state => state.startSession);
+  const replayRanked = () => {
+    markRankedQueueIntent("play_again");
+    resetRealtime();
+    clearRankedMatchmaking();
+    // Replayed results after a reload have no local session to advance.
+    if (!config) startSession({ mode: "ranked", matchType: "ranked", questionCount: QUESTION_COUNT });
+    else setStage("matchmaking");
+  };
+
   const finalResults = realtimeMatch.finalResults;
   const resultMatchId = finalResults?.matchId ?? realtimeMatch.matchId ?? null;
   const partyRewards = usePartyRewards(resultMatchId, selfUserId, isPartyQuizMatch && Boolean(finalResults));
@@ -191,7 +203,7 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
     });
   }, [eligibleWinStreakCount, resultMatchId, winStreakExperimentVariant]);
 
-  const returningToLobbyRef = useRef(false);
+  const exitNavigationRef = useRef(false);
   const forfeitedMatchIdRef = useRef<string | null>(null);
   const showingFinalResultsFromReplay = stage === "idle" && Boolean(realtimeMatch.finalResults);
   const [rankedBootNotice, setRankedBootNotice] = useState<{ id: string; message: string } | null>(null);
@@ -236,6 +248,8 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
   const showdownType = matchType === "ranked" ? "ranked" : "friendly";
 
   const exitToPlay = useCallback((source: ExitToPlaySource = "generic") => {
+    // The idle-stage fallback must not replace the chosen destination after reset.
+    exitNavigationRef.current = true;
     const final = realtimeMatch.finalResults;
     const finalResultVersion = typeof final?.resultVersion === "number" ? final.resultVersion : null;
     const exitAnalytics = {
@@ -390,7 +404,7 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
       return;
     }
 
-    returningToLobbyRef.current = true;
+    exitNavigationRef.current = true;
     exitCompletedMatchToLobby();
     resetGameSession();
     router.push(`/friend/room/${inviteCode}?source=rematch`);
@@ -408,7 +422,7 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
   useEffect(() => {
     if (
       stage === "idle" &&
-      !returningToLobbyRef.current &&
+      !exitNavigationRef.current &&
       !realtimeMatch.finalResults &&
       !cancelledMatch
     ) {
@@ -570,16 +584,7 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
   if (cancelledMatch) {
     return (
       <CancelledMatchScreen
-        onPlayAgain={() => {
-          if (matchType === "ranked") {
-            markRankedQueueIntent("play_again");
-            resetRealtime();
-            clearRankedMatchmaking();
-            setStage("matchmaking");
-            return;
-          }
-          exitToPlay("generic");
-        }}
+        onPlayAgain={matchType === "ranked" ? replayRanked : () => exitToPlay("generic")}
         onReturnToPlay={() => exitToPlay("generic")}
       />
     );
@@ -683,6 +688,7 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
       if (isPartyQuizMatch && final) {
         return (
           <PartyQuizResultsScreen
+            showStadium
             finalResults={final}
             participants={realtimeMatch?.participants ?? []}
             selfUserId={selfUserId}
@@ -819,11 +825,7 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
                 winStreakExperimentVariant,
                 winStreakCount: eligibleWinStreakCount,
               });
-              markRankedQueueIntent("play_again");
-              resetRealtime();
-              clearRankedMatchmaking();
-              setStage("matchmaking");
-              return;
+              return replayRanked();
             }
             if (!realtimeMatch.matchId) {
               logger.warn("Play Again clicked for friendly without an active match id");
@@ -857,7 +859,7 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
     const oppCountry = oppInfo?.country ?? oppGeo?.country ?? oppGeo?.countryName ?? oppGeo?.country_name;
     const oppCountryCode = oppInfo?.countryCode ?? oppGeo?.countryCode ?? oppGeo?.country_code;
     return (
-      <ShowdownScreen
+      <QuizMatchShowdown
         matchType={showdownType}
         playerUsername={player.username}
         playerAvatar={playerGameAvatar}
@@ -880,6 +882,7 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
           username: oppInfo.username,
           avatar: showdownOpponentAvatar,
           avatarCustomization: oppInfo.avatarCustomization,
+          ballId: oppInfo.ballId,
           rankPoints: opponentRankPoints ?? 0,
           tier: tierFromRp(opponentRankPoints ?? 0),
           country: oppCountry,

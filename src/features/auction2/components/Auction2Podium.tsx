@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { AddOpponentFriendButton } from '@/features/game/results/AddOpponentFriendButton';
 import { Crown, Trophy } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { AvatarCustomization } from '@/types/game';
@@ -12,7 +13,7 @@ import { celebratePose, idlePose, type ArmPose } from '@/features/zone-match/zon
 import { seatOf } from '../logic';
 import type { Auction2FinishedPayload, Auction2Seat, Auction2State, Auction2Tournament } from '../types';
 import { ARMS_DOWN } from './AuctionRoom';
-import { RatingChip } from './Auction2Bits';
+import { RatingChip, SeatAvatar } from './Auction2Bits';
 import { colorOfSeat } from './Auction2MatchView';
 
 /** Champion, beaten finalist, then the two who missed the final by league position. */
@@ -36,9 +37,15 @@ const STEP = [
 const STAGE_ORDER = [1, 0, 2, 3];
 const CONFETTI = ['#FFD84D', '#38B60E', '#ffffff', '#4DA3FF', '#FF5A5A'];
 
+/** How many stand on the podium: all of a table of up to four (the ranked game), the first three of a bigger one. */
+export function podiumPlaces(finishers: number): number {
+  return finishers > 4 ? 3 : finishers;
+}
+
 /**
- * The end of the tournament as a podium: the four managers stand on their steps,
- * the champion jumps under the lights with confetti coming down.
+ * The end of the tournament as a podium: the managers stand on their steps,
+ * the champion jumps under the lights with confetti coming down. A friendly
+ * table of more than four puts its first three there and lists the rest below.
  */
 export function Auction2Podium({ state, tournament, selfSeatId, selfCustomization, finished }: {
   state: Auction2State;
@@ -62,6 +69,14 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
       ?? randomBotAvatar(seat.seatId)
   ));
   const els = useRef<(FullBodyEls | null)[]>([]);
+  const onPodium = podiumPlaces(seats.length);
+  const forfeitedOf = (seatId: string) => state.rankings?.find((ranking) => ranking.seatId === seatId)?.forfeited ?? false;
+  const rewards = finished && (
+    <span className="text-center text-[10px] tabular-nums text-brand-green sm:text-xs">
+      {t('auction2.coins', { count: finished.coins })}
+      {finished.auctionPoints !== null && <><br />{t('auction2.auctionPoints', { count: finished.auctionPoints })}</>}
+    </span>
+  );
 
   useEffect(() => {
     if (still) return;
@@ -106,12 +121,12 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
       </motion.div>
 
       <ol className="relative mx-auto mt-3 flex max-w-2xl items-end justify-center gap-1 sm:gap-3">
-        {STAGE_ORDER.filter((rank) => rank < seats.length).map((rank) => {
+        {STAGE_ORDER.filter((rank) => rank < onPodium).map((rank) => {
           const seat = seats[rank];
           const step = STEP[rank];
           const mine = seat.seatId === selfSeatId;
           const team = tournament.teams.find((entry) => entry.seatId === seat.seatId);
-          const forfeited = state.rankings?.find((ranking) => ranking.seatId === seat.seatId)?.forfeited ?? false;
+          const forfeited = forfeitedOf(seat.seatId);
           return (
             <motion.li
               key={seat.seatId}
@@ -134,24 +149,53 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
               <div className={`flex w-full flex-col items-center justify-start rounded-t-xl bg-gradient-to-b pt-1.5 shadow-[inset_0_2px_0_rgba(255,255,255,0.35)] ${step.height} ${step.face}`}>
                 <span className={`text-2xl leading-none tabular-nums sm:text-4xl ${step.text}`}>{rank + 1}</span>
               </div>
-              <div className="flex w-full flex-col items-center gap-1 pb-4 pt-2">
+              <div className="@container flex w-full flex-col items-center gap-1 pb-4 pt-2">
                 <p className={`flex max-w-full items-center gap-1.5 text-xs sm:text-sm ${mine ? 'text-brand-yellow' : 'text-white'}`}>
                   <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: colorOfSeat(state, seat.seatId) }} aria-hidden="true" />
                   <span className="truncate">{seat.displayName}</span>
                 </p>
                 {team && <RatingChip rating={Math.round(team.overall)} size="sm" />}
                 {forfeited && <span className="text-[9px] uppercase text-white/50">{t('auction2.left')}</span>}
-                {mine && finished && (
-                  <span className="text-center text-[10px] tabular-nums text-brand-green sm:text-xs">
-                    {t('auction2.coins', { count: finished.coins })}
-                    {finished.auctionPoints !== null && <><br />{t('auction2.auctionPoints', { count: finished.auctionPoints })}</>}
-                  </span>
+                {mine && rewards}
+                {state.phase === 'finished' && !state.friendly && selfSeatId && !mine && seat.canAddFriend && seat.userId && (
+                  <AddOpponentFriendButton compact opponentId={seat.userId} opponentUsername={seat.displayName} />
                 )}
               </div>
             </motion.li>
           );
         })}
       </ol>
+
+      {seats.length > onPodium && (
+        // Everyone below the podium, in finishing order.
+        <ol start={onPodium + 1} className="relative mx-auto grid max-w-2xl gap-1.5 pb-4 sm:grid-cols-2">
+          {seats.slice(onPodium).map((seat, index) => {
+            const rank = onPodium + index;
+            const mine = seat.seatId === selfSeatId;
+            const team = tournament.teams.find((entry) => entry.seatId === seat.seatId);
+            const forfeited = forfeitedOf(seat.seatId);
+            return (
+              <motion.li
+                key={seat.seatId}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1 + index * 0.08 }}
+                className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 ${mine ? 'border-brand-yellow/60 bg-brand-yellow/10' : 'border-white/10 bg-black/35'}`}
+                aria-label={`${rank + 1}. ${seat.displayName}`}
+              >
+                <span className="w-5 shrink-0 text-center text-sm tabular-nums text-white/60">{rank + 1}</span>
+                <span className={`shrink-0 rounded-full ${forfeited ? 'opacity-40 grayscale' : ''}`} style={{ boxShadow: `0 0 0 2px ${colorOfSeat(state, seat.seatId)}` }}>
+                  <SeatAvatar seat={seat} size={26} selfCustomization={mine ? selfCustomization : null} />
+                </span>
+                <span className={`min-w-0 flex-1 truncate text-xs sm:text-sm ${mine ? 'text-brand-yellow' : 'text-white'}`}>{seat.displayName}</span>
+                {forfeited && <span className="shrink-0 text-[9px] uppercase text-white/50">{t('auction2.left')}</span>}
+                {mine && rewards}
+                {team && <RatingChip rating={Math.round(team.overall)} size="sm" />}
+              </motion.li>
+            );
+          })}
+        </ol>
+      )}
     </section>
   );
 }

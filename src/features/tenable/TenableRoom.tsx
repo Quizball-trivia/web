@@ -1,5 +1,6 @@
 "use client";
 
+import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check } from "lucide-react";
@@ -15,8 +16,14 @@ import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
 import { sendTenableFeedback } from "./tenable.api";
 import { tenableCopy } from "./tenable.copy";
+import { onlineCopy } from "@/features/online-kit/copy";
+import { onlineGameById } from "@/features/online-kit/onlineGames";
+import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPanel";
+import { useRankResult } from "@/features/online-kit/useRankResult";
 import { Lives, TenableTower } from "./TenableTower";
-import type { TenableCommand, TenableView } from "./tenable.view";
+import { liveScore, type TenableCommand, type TenableView } from "./tenable.view";
+import { OffSet, OnSet } from "@/features/stage/set/OffSet";
+import { tenableStage } from "./tenable.cues";
 
 /** What the board needs from the room connection (the playground hands in a stand-in). */
 export type TenableRoomLink = Pick<RoomConnection<TenableCommand>, "send" | "nowMs" | "inFlight" | "retained" | "connected" | "resendRetained" | "leave" | "report">;
@@ -37,7 +44,7 @@ export function TenableBoard({ view, snapshot, room, locale, error, lookup }: { 
   const c = wordSharedCopy(locale);
   const t = tenableCopy(locale);
   const roomCopy = aproximadoCopy(locale);
-  const seatRows = useMemo(() => view.seats.map((s) => ({ seat: s.seat, status: s.status, score: s.score })), [view.seats]);
+  const seatRows = useMemo(() => view.seats.map((s) => ({ seat: s.seat, status: s.status, score: liveScore(view, s.seat) })), [view]);
   const seats = useMemo(() => wordSeats(snapshot, seatRows), [snapshot, seatRows]);
   const me = view.mySeat;
   const duel = view.format === "duel";
@@ -51,7 +58,7 @@ export function TenableBoard({ view, snapshot, room, locale, error, lookup }: { 
   const busy = room.inFlight > 0 || unconfirmed;
   const [leaving, setLeaving] = useState(false);
   const gains = useMemo(() => view.seats.map((s) => (view.phase === "listEnd" ? view.listPoints?.[s.seat] ?? 0 : 0)), [view.seats, view.phase, view.listPoints]);
-  const { flights, holding } = useScoreFlights(!duel && view.phase === "listEnd" ? `l${view.list}` : null, gains);
+  const { flights } = useScoreFlights(!duel && view.phase === "listEnd" ? `l${view.list}` : null, gains);
 
   // My answers this list refused (a real footballer read as not on the list): reportable once the list is revealed.
   const refused = useRefused();
@@ -107,19 +114,18 @@ export function TenableBoard({ view, snapshot, room, locale, error, lookup }: { 
       {error && <p role="alert" className="mt-1 text-sm font-semibold text-brand-red-light">{roomCopy.errors[error] ?? roomCopy.errors.default}</p>}
     </div>
   );
-  const tower = view.phase !== "intro" && (
-    <div className="mt-3">
-      <TenableTower list={view.current} slots={view.slots} mySeat={me} fresh={view.phase === "turn" ? fresh : null} hiddenLabel={t.hidden} asOfLabel={t.asOf} compact dense={!duel}
-        finder={(seat) => seatOf(seat)?.avatar ?? null} />
-    </div>
-  );
   const outOfLives = view.seats[me].lives === 0;
   const waitingNote = outOfLives ? t.youOut : busy ? t.sending : !room.connected ? c.offline : t.waiting;
   const answerBox = view.phase === "turn" && (
-    // On phones the party standings bar is pinned to the bottom: the answer box sticks above it.
-    <SuggestBox className={cn("z-20", !duel && "bottom-[104px] lg:bottom-0")} kind={view.current.kind} release={view.current.release} locale={locale} lookup={lookup}
+    <SuggestBox className={duel ? "z-20" : "relative z-[1] bottom-auto before:!hidden"} overlayList={!duel} compact={duel} kind={view.current.kind} release={view.current.release} locale={locale} lookup={lookup}
       placeholder={t.placeholder} say={t.say} disabled={!myTurn || busy || !room.connected} note={waitingNote}
       onSubmit={(text, pick) => room.send({ type: "answer", epoch: view.epoch, attempt: view.attempt, text, pick })} />
+  );
+  const tower = view.phase !== "intro" && (
+    <div className="mt-3">
+      <TenableTower list={view.current} slots={view.slots} mySeat={me} fresh={view.phase === "turn" ? fresh : null} hiddenLabel={t.hidden} asOfLabel={t.asOf} compact dense={!duel} answer={!duel && answerBox}
+        finder={(seat) => seatOf(seat)?.avatar ?? null} />
+    </div>
   );
   const leaveSheet = leaving && (
     <Sheet label={c.leave} asks>
@@ -133,7 +139,8 @@ export function TenableBoard({ view, snapshot, room, locale, error, lookup }: { 
   if (!duel) {
     const standings = toPartyStandings({
       seats, mySeat: me, answered: (seat) => view.phase !== "turn" || view.turn !== seat, labels: { away: c.away, left: c.left },
-      hold: holding ? gains : null, gains: view.phase === "listEnd" && !holding ? gains : null,
+      // The table already counted this list as it was played: nothing is held back for the flights.
+      hold: null, gains: view.phase === "listEnd" ? gains : null,
     }).map((row) => {
       const seat = seats.find((s) => `seat-${s.seat}` === row.userId);
       const out = seat && view.phase === "turn" && seat.status === "in" && view.seats[seat.seat].lives === 0;
@@ -164,8 +171,6 @@ export function TenableBoard({ view, snapshot, room, locale, error, lookup }: { 
             </div>
           )}
           {tower}
-          <div className="flex-1" />
-          {answerBox}
         </PartyPage>
         {leaveSheet}
       </>
@@ -177,11 +182,13 @@ export function TenableBoard({ view, snapshot, room, locale, error, lookup }: { 
   return (
     <div className="flex flex-1 flex-col">
       {top}
-      <div className="mt-3 flex gap-2">
-        {mine && <SeatCard name={c.you} avatar={mine.avatar} tone="you" active={myTurn} score={mine.score} marks={<Lives lives={view.seats[me].lives} max={view.maxLives} label={t.livesLeft(view.seats[me].lives)} small />} />}
-        {theirs && <SeatCard name={theirs.status === "away" ? `${theirs.name} · ${c.away}` : theirs.name} avatar={theirs.avatar} tone="rival" active={view.phase === "turn" && view.turn === rival} score={theirs.score}
+      <OffSet><div className="mt-3 flex gap-2">
+        {mine && <SeatCard name={c.you} avatar={mine.avatar} flair={mine.flair} tone="you" active={myTurn} score={mine.score} marks={<Lives lives={view.seats[me].lives} max={view.maxLives} label={t.livesLeft(view.seats[me].lives)} small />} />}
+        {theirs && <SeatCard name={theirs.status === "away" ? `${theirs.name} · ${c.away}` : theirs.name} avatar={theirs.avatar} flair={theirs.flair} tone="rival" active={view.phase === "turn" && view.turn === rival} score={theirs.score}
           marks={<Lives lives={view.seats[rival].lives} max={view.maxLives} label={t.livesLeft(view.seats[rival].lives)} small />} />}
-      </div>
+      </div></OffSet>
+      {/* On the set the lives are dots on the towers: said here for a screen reader. */}
+      <OnSet><p className="sr-only">{c.you}: {t.livesLeft(view.seats[me].lives)}. {theirs?.name ?? c.rival}: {t.livesLeft(view.seats[rival].lives)}.</p></OnSet>
       {view.phase === "intro" && <CountIn label={c.startsIn} value={Math.max(1, secs)} />}
       {turnCard}
       {feedbackLine}
@@ -199,7 +206,7 @@ export function TenableBoard({ view, snapshot, room, locale, error, lookup }: { 
               </div>
             ))}
           </div>
-          <p className="mt-2 text-sm text-white/80"><span className="font-black tabular-nums" style={poppins}>{view.seats[me].score} – {view.seats[rival].score}</span>{!view.final && <> · {t.nextList}</>}</p>
+          <p className="mt-2 text-sm text-white/80"><span className="scoreline font-black tabular-nums" style={poppins}>{view.seats[me].score} – {view.seats[rival].score}</span>{!view.final && <> · {t.nextList}</>}</p>
           {reports}
         </section>
       )}
@@ -228,34 +235,52 @@ export function TenableResults({ view, snapshot, locale, onRoom, onExit }: { vie
     );
   }
   const rival = me === 0 ? 1 : 0;
+  // A ranked table of the online queue (no lobby): its rank change, and the next search instead of a room.
+  const ranked = snapshot.lobbyId === null && onlineGameById(snapshot.game) !== null;
+  return <TenableDuelResult {...{ view, locale, onRoom, onExit, seats, me, rival, own, firsts, feedback, ranked }} matchId={snapshot.matchId} />;
+}
+
+function TenableDuelResult({ view, locale, onRoom, onExit, seats, me, rival, own, firsts, feedback, ranked, matchId }: {
+  view: TenableView; locale: string; onRoom: () => void; onExit: () => void; seats: ReturnType<typeof wordSeats>; me: number; rival: number;
+  own: { place: number } | undefined; firsts: unknown[]; feedback: React.ReactNode; ranked: boolean; matchId: string;
+}) {
+  const c = wordSharedCopy(locale);
+  const t = tenableCopy(locale);
+  const rank = useRankResult(matchId, ranked);
   return (
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col">
-        <div className="mt-4 rounded-3xl bg-brand-blue px-5 pb-5 pt-4 text-center">
-          <p className="text-xs font-black uppercase tracking-[0.2em] text-white/75">{t.brand.join(" ")}</p>
-          <p className="mt-2 text-3xl font-black" style={poppins}>{firsts.length > 1 ? c.draw : own?.place === 1 ? c.won : c.lost}</p>
-          <p className="mt-1 text-5xl font-black tabular-nums" style={poppins}>{view.seats[me].score} – {view.seats[rival].score}</p>
-          {seats[rival]?.status === "withdrawn" && <p className="mt-2 text-sm text-white/80">{c.rivalLeft}</p>}
+        <div className="mt-4 text-center">
+          <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{t.brand.join(" ")}</p>
+          <ResultSeats seats={seats} me={me} rival={rival} youLabel={c.you}
+            heading={firsts.length > 1 ? c.draw : own?.place === 1 ? c.won : c.lost}
+            outcome={firsts.length > 1 ? "draw" : own?.place === 1 ? "win" : "loss"}
+            scores={[view.seats[me].score, view.seats[rival].score]} />
+          {seats[rival]?.status === "withdrawn" && <p className="mt-2 text-sm opacity-80">{c.rivalLeft}</p>}
+          {forfeitLine(rank, locale) && <p className="mt-2 text-sm opacity-80">{forfeitLine(rank, locale)}</p>}
         </div>
+        {ranked && <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/football-tenable" />}
         <div className="mt-4 grid grid-cols-2 gap-2 text-center">
           {[me, rival].map((seat) => (
-            <div key={seat} className="rounded-2xl border border-white/10 px-3 py-3">
-              <p className="truncate text-xs font-bold text-white/70">{seat === me ? c.you : seats[seat]?.name}</p>
+            <div key={seat} className="flex min-w-0 flex-col items-center rounded-2xl border border-white/10 px-3 py-3">
+              <p className="w-full truncate text-xs font-bold text-white/70">{seat === me ? c.you : seats[seat]?.name}</p>
               <p className="mt-1 text-2xl font-black tabular-nums" style={poppins}>{view.seats[seat].found}</p>
               <p className="text-[11px] font-bold uppercase tracking-wide text-white/55">{t.foundStat}</p>
             </div>
           ))}
         </div>
         <div className="flex-1" />
-        <GreenButton className="mt-6" onClick={onRoom}>{c.backToRoom}</GreenButton>
+        <GreenButton className="mt-6" onClick={onRoom}>{ranked ? onlineCopy(locale).result.findNew : c.backToRoom}</GreenButton>
         <QuietButton className="mt-3" onClick={onExit}>{c.exit}</QuietButton>
-        {feedback}
+        {/* The feedback card asks whether the player would play this online: not after a ranked match. */}
+        {!ranked && feedback}
       </div>
     </Frame>
   );
 }
 
 export const tenableScreens: RoomGameScreens<TenableView, TenableCommand> = {
+  stage: tenableStage,
   brand: (locale) => tenableCopy(locale).brand,
   Board: TenableBoard,
   Results: TenableResults,

@@ -1,5 +1,9 @@
 "use client";
 
+import { onlineCopy } from "@/features/online-kit/copy";
+import { onlineGameById } from "@/features/online-kit/onlineGames";
+import { RankResultPanel } from "@/features/online-kit/RankResultPanel";
+import { useRankResult } from "@/features/online-kit/useRankResult";
 import { useEffect, useMemo, useState } from "react";
 import { wordSharedCopy } from "@/features/wordgames/copy";
 import { wordSeats, type RoomConnection, type RoomGameScreens } from "@/features/wordgames/RoomGameShell";
@@ -9,6 +13,7 @@ import { conexionesCopy } from "./conexiones.copy";
 import { tryKey, type CxSeat } from "./conexiones.logic";
 import { toDuelState, type ConexionesServerView, type CxCommand } from "./conexiones.server";
 import { ConexionesDuelResult, ConexionesDuelView, type CxDuelSeat } from "./ConexionesDuel";
+import { conexionesStage } from "./conexiones.cues";
 
 type Link = Pick<RoomConnection<CxCommand>, "send" | "nowMs" | "inFlight" | "retained" | "connected" | "resendRetained" | "leave">;
 
@@ -29,7 +34,7 @@ function useDuelSeats(snapshot: RoomStatePayload, view: ConexionesServerView, aw
     const rows = wordSeats(snapshot, view.seats.map((s) => ({ seat: s.seat, status: s.status, score: view.scores[s.seat] ?? 0 })));
     const of = (seat: number): CxDuelSeat => {
       const row = rows.find((r) => r.seat === seat)!;
-      return { name: row.name, avatar: row.avatar, away: row.status === "away" ? awayLabel : null };
+      return { name: row.name, avatar: row.avatar, away: row.status === "away" ? awayLabel : null, ...(row.flair !== undefined ? { flair: row.flair } : {}) };
     };
     return [of(0), of(1)];
   }, [snapshot, view.seats, view.scores, awayLabel]);
@@ -102,15 +107,20 @@ export function ConexionesBoardScreen({ view, snapshot, room, locale, error }: {
 export function ConexionesResultsScreen({ view, snapshot, locale, onRoom, onExit }: { view: ConexionesServerView; snapshot: RoomStatePayload; locale: string; onRoom: () => void; onExit: () => void }) {
   const seats = useDuelSeats(snapshot, view, wordSharedCopy(locale).away);
   const state = useMemo(() => toDuelState(view), [view]);
+  // A ranked table of the online queue (no lobby): its rank change, and the next search instead of a room.
+  const ranked = snapshot.lobbyId === null && onlineGameById(snapshot.game) !== null;
+  const rank = useRankResult(snapshot.matchId, ranked);
   return (
     <Frame lang={locale}>
-      <ConexionesDuelResult locale={locale} state={state} me={view.mySeat === 1 ? 1 : 0} seats={seats} onRoom={onRoom} onLeave={onExit} />
+      <ConexionesDuelResult locale={locale} state={state} me={view.mySeat === 1 ? 1 : 0} seats={seats} onRoom={onRoom} onLeave={onExit}
+        extra={ranked ? <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/conexiones-futboleras" /> : null} roomLabel={ranked ? onlineCopy(locale).result.findNew : undefined} />
     </Frame>
   );
 }
 
 /** The room runtime's screens: the server view, drawn by the same views the playground shows. */
 export const conexionesScreens: RoomGameScreens<ConexionesServerView, CxCommand> = {
+  stage: conexionesStage,
   brand: (locale) => conexionesCopy(locale).brand,
   Board: ({ view, snapshot, room, locale, error }) => <ConexionesBoardScreen view={view} snapshot={snapshot} room={room} locale={locale} error={error} />,
   Results: (props) => <ConexionesResultsScreen {...props} />,

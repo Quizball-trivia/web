@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useState } from "react";
 
 /**
  * The landing page's full sign-in flow (Google / Facebook / email / phone OTP,
@@ -26,18 +26,21 @@ export function GuestAuthDialog() {
   const close = useAuthPromptStore((state) => state.close);
   const auth = useWelcomeAuthController();
   // Each opening shows the panel its button asked for (create account or sign in), once: a tab the player picks
-  // afterwards stays picked, and a later plain "sign in" never reopens on a registration left from before.
-  const setModeRef = useRef(auth.handleAuthModeChange);
-  useLayoutEffect(() => { setModeRef.current = auth.handleAuthModeChange; });
-  useEffect(() => {
-    if (isOpen) setModeRef.current(intent === "signup" ? "signup" : "signin");
-  }, [isOpen, intent]);
+  // afterwards stays picked, and a later plain "sign in" never reopens on a registration left from before. It is
+  // applied while rendering, so the dialog (and its analytics) never sees the previous panel for a frame.
+  const wanted = isOpen ? intent : null;
+  const [applied, setApplied] = useState<typeof wanted>(null);
+  if (wanted !== applied) {
+    setApplied(wanted);
+    if (wanted) auth.handleAuthModeChange(wanted === "signin" ? "signin" : "signup");
+  }
   const phoneAuthAvailability = useGeorgianPhoneAuthAvailability();
 
   return (
     <>
       <WelcomeLoginDialog
         open={isOpen}
+        requireGuestConfirmation={intent === "social"}
         googleClientId={auth.googleClientId}
         disableGoogleIdentityOverlay={auth.disableGoogleIdentityOverlay}
         authMode={auth.authMode}

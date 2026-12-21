@@ -16,13 +16,18 @@ import { SignInLink } from "@/features/marketing/public/PublicLinks";
 import type { Locale } from "@/lib/i18n/locale";
 import { PistasApiError, isNetworkFailure, pistasApi, type PistasReview, type PistasRun, type PistasRunState } from "@/lib/repositories/pistas.repo";
 import {
-  CLUES_PER_ROUND, MAX_SCORE, addDays, isClosedDay, isLiveDay, playableDays, pointsFor, puzzleNumber, releaseDay, resultGrid, resultTone,
+  CLUES_PER_ROUND, CONTENT_START, MAX_SCORE, addDays, isClosedDay, isLiveDay, playableDays, pointsFor, puzzleNumber, releaseDay, resultGrid, resultTone,
   type PistasClue, type ResultTone, type RoundResult,
 } from "./pistas.logic";
 import { clearRun, finishedFromServer, finishedScores, inProgressDays, loadRun, saveRun, streakFrom } from "./pistas.storage";
 import { pistasCopy, textFor } from "./pistas.copy";
 import { TONE_BAR, TONE_CHIP, TONE_ON_CARD } from "./pistas.tones";
 import { encodePistasShare } from "./pistas.share";
+import { OffSet } from "@/features/stage/set/OffSet";
+import { SoloStage } from "@/features/wordgames/SoloStage";
+import { pistasStage } from "./pistas.stage";
+import { soloCluesView } from "./pistas.solo";
+import { isTodayMissing, TodayMissingNote } from "@/features/wordgames/daily/TodayMissingNote";
 import { PistasLeaderboard } from "./PistasLeaderboard";
 import { PlayWithFriendButton } from "@/features/duel/PlayWithFriendButton";
 import { trackActionError, trackArchiveOpen, trackLoadError, trackReport, trackRoundEnd, trackRunComplete, trackRunStart, trackShare } from "./pistas.analytics";
@@ -49,6 +54,8 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const [versions, setVersions] = useState<Record<string, number> | null | undefined>(undefined);
   /** Bumped to re-read the published boards, e.g. after a content correction (content_changed). */
   const [boardsAttempt, setBoardsAttempt] = useState(0);
+  /** The release day the index was read on: an index from before midnight says nothing about the new day. */
+  const [indexDay, setIndexDay] = useState<string | null>(null);
   const firstTodayRef = useRef(today);
   // Calendar-eligible days that the server has actually published (a missing day is never offered).
   const days = useMemo(() => playableDays(today).filter((d) => !versions || d in versions), [today, versions]);
@@ -75,7 +82,8 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const openableDays = useMemo(() => (owner === "guest" ? days.filter((d) => isClosedDay(d, today)) : days), [days, owner, today]);
   const openable = (d: string | null) => (d && openableDays.includes(d) ? d : null);
   const day = openable(chosenDay) ?? openable(lockedDay) ?? openableDays[0] ?? null;
-  const guestOnPastBoard = owner === "guest" && day !== null && isClosedDay(day, today);
+  const todayMissing = isTodayMissing(versions, indexDay, today, CONTENT_START);
+  const guestOnPastBoard = owner === "guest" && !todayMissing && day !== null && isClosedDay(day, today);
   // A run is only ever shown (or saved) for the player and board it belongs to: a day or account switch can't leak it.
   const [entry, setEntry] = useState<{ owner: string; day: string; run: PistasRun } | null>(null);
   const run = entry && entry.owner === owner && entry.day === day ? entry.run : null;
@@ -108,7 +116,7 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
     let cancelled = false;
     // After a correction or a new Argentine day the cached index is stale.
     pistasApi.boards(boardsAttempt > 0 || today !== firstTodayRef.current)
-      .then((data) => { if (!cancelled) setVersions(data.days ?? {}); })
+      .then((data) => { if (!cancelled) { setVersions(data.days ?? {}); setIndexDay(today); } })
       .catch((error: unknown) => {
         if (cancelled) return;
         setVersions(null);
@@ -332,9 +340,10 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
     setView(target === day && state?.done ? "end" : "intro");
   };
 
-  return (
+  const onStage = useMemo(() => (view === "play" && day && state ? soloCluesView(state, locale, c.missed) : null), [view, day, state, locale, c.missed]);
+  const screen = (
     <div ref={scrollRef} className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center text-white">
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3">
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3 [@media(max-height:600px)]:py-1">
         {versions === null ? (
           <Centered>
             <p className="text-center text-sm text-white/80">{c.loadError}</p>
@@ -345,6 +354,7 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
           <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p></Centered>
         ) : !day ? (
           <Centered>
+            {todayMissing && <TodayMissingNote locale={locale} day={null} className="mb-5" />}
             <Brand locale={locale} className="text-3xl" />
             <p className="mt-3 text-center text-sm text-white/75">{guestLockedOut ? c.guestYesterday : c.intro.soon}</p>
             {guestLockedOut && <SignInLink placement="pistas_intro" modeId="pistas" returnTo="/pistas" className="mt-4 inline-flex h-10 items-center rounded-full bg-brand-yellow px-5 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep">{c.playToday}</SignInLink>}
@@ -353,15 +363,16 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
         ) : view === "archive" ? (
           <Archive locale={locale} days={openableDays} lockedLiveDay={guestLockedOut ? newest : null} versions={versions} today={today} current={day} currentState={state} onBack={() => setView(state?.done ? "end" : "intro")} onOpen={openDay} />
         ) : view === "end" && state ? (
-          <EndScreen locale={locale} day={day} today={today} state={state} days={days} versions={versions} boardRefresh={boardRefresh} guestOnPastBoard={guestOnPastBoard} onArchive={() => setView("archive")} onExit={onExit} />
+          <EndScreen locale={locale} day={day} today={today} state={state} days={days} versions={versions} boardRefresh={boardRefresh} guestOnPastBoard={guestOnPastBoard} todayMissing={todayMissing} onArchive={() => setView("archive")} onExit={onExit} />
         ) : view === "play" && state ? (
           <Play key={`${run?.run.id ?? "run"}-${state.round}`} locale={locale} day={day} contentVersion={contentVersion ?? 0} state={state} pending={pending} notice={notice} onReveal={reveal} onGuess={guess} onGiveUp={giveUp} onNext={advance} onExit={onExit} />
         ) : (
-          <Intro locale={locale} number={puzzleNumber(day)} state={state} busy={pending === "start"} notice={notice} guestOnPastBoard={guestOnPastBoard} guestLockedOut={guestLockedOut} onStart={start} onArchive={() => setView("archive")} onExit={onExit} />
+          <Intro locale={locale} number={puzzleNumber(day)} state={state} busy={pending === "start"} notice={notice} guestOnPastBoard={guestOnPastBoard} guestLockedOut={guestLockedOut} todayMissingDay={todayMissing ? day : null} onStart={start} onArchive={() => setView("archive")} onExit={onExit} />
         )}
       </div>
     </div>
   );
+  return onStage ? <SoloStage spec={pistasStage} view={onStage} run={`${owner}:${day}`} locale={locale}>{screen}</SoloStage> : screen;
 }
 
 function Centered({ children }: { children: React.ReactNode }) {
@@ -381,8 +392,10 @@ function Brand({ locale, className }: { locale: Locale; className?: string }) {
   );
 }
 
-export function Intro({ locale, number, state, busy, notice, guestOnPastBoard, guestLockedOut, onStart, onArchive, onExit }: {
+export function Intro({ locale, number, state, busy, notice, guestOnPastBoard, guestLockedOut, todayMissingDay = null, onStart, onArchive, onExit }: {
   locale: Locale; number: number; state: PistasRunState | null; busy: boolean; notice: string | null; guestOnPastBoard: boolean; guestLockedOut: boolean;
+  /** Today has no puzzle: the older day this screen opens instead. */
+  todayMissingDay?: string | null;
   onStart: () => void; onArchive: () => void; onExit?: () => void;
 }) {
   const c = pistasCopy(locale);
@@ -404,6 +417,7 @@ export function Intro({ locale, number, state, busy, notice, guestOnPastBoard, g
             <SignInLink placement="pistas_intro" modeId="pistas" returnTo="/pistas" className="mt-2 inline-flex h-9 items-center rounded-full bg-brand-yellow px-4 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep">{c.playToday}</SignInLink>
           </div>
         )}
+        {todayMissingDay && <TodayMissingNote locale={locale} day={todayMissingDay} className="mt-4" />}
         <div className="relative mt-5 aspect-video w-full overflow-hidden rounded-2xl bg-game-art-night" aria-hidden>
           <Image src="/assets/demos/game-modes/pistas.webp" alt="" fill sizes="(max-width: 480px) 100vw, 448px" className="object-cover" priority />
         </div>
@@ -476,10 +490,16 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onRe
   // Keep the newest clue and the next "reveal" row above the panel after every reveal, wrong guess or settle (scroll-margin below holds the panel's height).
   const clueCount = state.clues.length;
   useEffect(() => {
-    newestClueRef.current?.scrollIntoView({ block: "nearest" });
-    revealRowRef.current?.scrollIntoView({ block: "nearest" });
+    const align = () => {
+      revealRowRef.current?.scrollIntoView({ block: "nearest" });
+      newestClueRef.current?.scrollIntoView({ block: "nearest" });
+    };
+    align();
+    // Keyboard resizing can pan WKWebView toward the input after autofocus.
+    window.addEventListener("resize", align);
+    return () => window.removeEventListener("resize", align);
   }, [roundKey, clueCount, state.wrongGuesses, settled, panelHeight]);
-  const clearOfPanel = { scrollMarginBottom: panelHeight + 8 };
+  const clearOfPanel = { scrollMarginTop: 42, scrollMarginBottom: panelHeight + 8 };
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -494,7 +514,7 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onRe
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex items-center gap-3">
+      <header className="flex items-center gap-3 [@media(max-height:600px)]:sticky [@media(max-height:600px)]:top-0 [@media(max-height:600px)]:z-20 [@media(max-height:600px)]:bg-surface-page-alt">
         {onExit && (
           <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-4" /></button>
         )}
@@ -511,6 +531,8 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onRe
         })}
       </ol>
 
+      {/* The points, the badges and the score are up on the set when there is one. */}
+      <OffSet>
       <div className="mt-3 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.07] px-3 py-2">
         <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-xl bg-brand-yellow text-black">
           <motion.span key={settled ? "s" : state.pointsInPlay} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="text-2xl font-black leading-none tabular-nums" style={poppins}>
@@ -534,6 +556,7 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onRe
           <p className="text-lg font-black tabular-nums" style={poppins}>{state.score}</p>
         </div>
       </div>
+      </OffSet>
 
       <ol className="mt-3 flex flex-col gap-1.5" aria-label={c.kinds.fact}>
         {Array.from({ length: CLUES_PER_ROUND }, (_, i) => {
@@ -563,7 +586,7 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onRe
             );
           }
           return (
-            <li key={`${roundKey}-l${n}`} aria-label={c.clueLocked} className={cn("flex h-8 items-center gap-2 rounded-xl border border-white/[0.06] bg-black/20 pl-3 pr-2", beyondCeiling && "opacity-35")}>
+            <li key={`${roundKey}-l${n}`} aria-label={c.clueLocked} className={cn("flex [@media(max-height:600px)]:hidden h-8 items-center gap-2 rounded-xl border border-white/[0.06] bg-black/20 pl-3 pr-2", beyondCeiling && "opacity-35")}>
               <Lock className="size-3 text-white/30" />
               <span className={cn("flex-1", beyondCeiling && "h-px bg-white/20")} />
               <span className="flex size-6 items-center justify-center rounded-md text-[11px] font-black tabular-nums text-white/35" style={poppins}>{points}</span>
@@ -572,7 +595,7 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onRe
         })}
       </ol>
 
-      <div ref={panelRef} className="sticky bottom-0 mt-auto bg-gradient-to-t from-surface-page-alt via-surface-page-alt/95 to-transparent pb-1 pt-4">
+      <div ref={panelRef} className="sticky bottom-0 z-10 mt-auto bg-surface-page-alt pb-1 pt-2">
         {notice && <p role="alert" className="mb-2 rounded-xl bg-brand-red-soft/20 px-3 py-2 text-center text-sm font-semibold">{notice}</p>}
         {settled ? (
           <div className="flex flex-col gap-2">
@@ -600,9 +623,9 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onRe
                 </motion.div>
               )}
             </AnimatePresence>
-            <div className="flex items-baseline justify-between gap-2">
-              <label htmlFor="pistas-guess" className="shrink-0 text-[11px] font-black uppercase tracking-wide text-white/60" style={poppins}>{c.inputLabel}</label>
-              <span id="pistas-guess-hint" className="truncate text-[10.5px] text-white/40">{c.inputHint}</span>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+              <label htmlFor="pistas-guess" className="min-w-0 text-[11px] font-black uppercase tracking-wide text-white/60" style={poppins}>{c.inputLabel}</label>
+              <span id="pistas-guess-hint" className="text-[11px] leading-snug text-white/65">{c.inputHint}</span>
             </div>
             <div className="flex gap-2">
               <input
@@ -636,8 +659,8 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onRe
   );
 }
 
-export function EndScreen({ locale, day, today, state, days, versions, boardRefresh, guestOnPastBoard, onArchive, onExit }: {
-  locale: Locale; day: string; today: string; state: PistasRunState; days: string[]; versions?: Record<string, number>; boardRefresh: number; guestOnPastBoard: boolean;
+export function EndScreen({ locale, day, today, state, days, versions, boardRefresh, guestOnPastBoard, todayMissing = false, onArchive, onExit }: {
+  locale: Locale; day: string; today: string; state: PistasRunState; days: string[]; versions?: Record<string, number>; boardRefresh: number; guestOnPastBoard: boolean; todayMissing?: boolean;
   onArchive: () => void; onExit?: () => void;
 }) {
   const c = pistasCopy(locale);
@@ -690,6 +713,7 @@ export function EndScreen({ locale, day, today, state, days, versions, boardRefr
           <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
         </header>
       )}
+      {todayMissing && <TodayMissingNote locale={locale} day={day} className="mb-4" />}
       <div className="rounded-3xl bg-brand-blue p-5 text-center">
         <Brand locale={locale} className="text-lg" />
         <p className="text-xs font-bold text-white/70" style={poppins}>#{number}</p>
@@ -698,7 +722,7 @@ export function EndScreen({ locale, day, today, state, days, versions, boardRefr
         {state.ranked && state.rank ? (
           <p className="mx-auto mt-3 w-fit rounded-full bg-brand-yellow px-4 py-1 text-sm font-black text-black" style={poppins}>{c.board.rank(state.rank)}</p>
         ) : (
-          <p className="mt-3 text-xs text-white/70">{guest ? (guestOnPastBoard ? c.guestYesterday : c.board.guestPlay) : live ? null : c.board.unranked}</p>
+          <p className="mt-3 text-xs text-white/70">{guest && !todayMissing ? (guestOnPastBoard ? c.guestYesterday : c.board.guestPlay) : live ? null : c.board.unranked}</p>
         )}
         <ol aria-hidden className="mx-auto mt-4 grid max-w-[18rem] grid-cols-10 gap-1">
           {results.map((r, i) => <li key={i} className="flex"><ResultChip result={r} tones={TONE_ON_CARD} className="h-7 w-full text-[11px]" /></li>)}
@@ -821,7 +845,7 @@ function Archive({ locale, days, lockedLiveDay, versions, today, current, curren
   const unfinished = useMemo(() => inProgressDays(days, owner, versions), [days, owner, versions]);
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex items-center gap-3">
+      <header className="flex items-center gap-3 [@media(max-height:600px)]:sticky [@media(max-height:600px)]:top-0 [@media(max-height:600px)]:z-20 [@media(max-height:600px)]:bg-surface-page-alt">
         <button type="button" onClick={onBack} aria-label={c.archive.back} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
         <h2 className="text-2xl font-black uppercase" style={poppins}>{c.archive.title}</h2>
       </header>

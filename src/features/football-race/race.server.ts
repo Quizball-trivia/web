@@ -71,7 +71,7 @@ export function toServerWording(v: FootballRaceServerView): RaceWording {
 }
 
 /** The server view as the screens' RaceView; `people` gives each seat's name and face (from the room snapshot). */
-export function toServerRaceView(v: FootballRaceServerView, people: Array<{ name: string; avatar: AvatarCustomization }>): RaceView {
+export function toServerRaceView(v: FootballRaceServerView, people: Array<{ name: string; flair?: import("@/features/flair/api").Flair | null; avatar: AvatarCustomization }>): RaceView {
   const nations = new Map(v.nations.map((n, i) => [n.id, nationOf(n, i)]));
   const placeholder: RaceNation = { id: "?", code: "?", name: same("…"), tier: 0 };
   return {
@@ -82,7 +82,7 @@ export function toServerRaceView(v: FootballRaceServerView, people: Array<{ name
     finish: "instant",
     suddenDeath: false,
     seats: v.seats.map((s) => ({
-      seat: s.seat, name: people[s.seat]?.name ?? "—", avatar: people[s.seat]?.avatar,
+      seat: s.seat, name: people[s.seat]?.name ?? "—", flair: people[s.seat]?.flair, avatar: people[s.seat]?.avatar,
       nation: (s.nation && nations.get(s.nation)) || placeholder, position: s.position, picked: s.picked,
       ...(s.status === "away" ? { status: "away" as const } : s.status === "withdrawn" ? { status: "left" as const } : {}),
     })),

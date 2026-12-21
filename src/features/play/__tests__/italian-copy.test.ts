@@ -7,13 +7,14 @@ import { draftCopy } from "../../draft/draft.copy";
 import { pistasCopy, textFor } from "../../pistas/pistas.copy";
 import { skyShotCopy } from "../../sky-shot/skyShot.copy";
 import { nameChainCopy, sharedPlayerCopy, wordSharedCopy } from "../../wordgames/copy";
-import { matchesQuery } from "../gameSearch";
+import { matchesSearch, modeSearchTexts } from "../playCards";
 
 describe("Italian game copy", () => {
   it("finds a game using its Italian title and description", () => {
     const mode = ALL_DEMO_MODES.find((card) => card.title.it === "Indovina il gol")!;
-    expect(matchesQuery(mode, "INDOVINA IL GOL")).toBe(true);
-    expect(matchesQuery(mode, mode.description.it!)).toBe(true);
+    const texts = modeSearchTexts(mode);
+    expect(matchesSearch(texts, "INDOVINA IL GOL")).toBe(true);
+    expect(texts).toContain(mode.description.it);
   });
 
   it("uses Italian clues and falls back when a translation is absent", () => {

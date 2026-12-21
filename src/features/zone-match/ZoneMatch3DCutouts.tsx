@@ -9,7 +9,7 @@
  * Touch boots, a Yellow Card's tint and lock, the card activation hop, and the celebration confetti.
  */
 
-import { useMemo, useRef, type RefObject } from 'react';
+import { memo, useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { SceneClock } from './zoneMatch3d.clock';
@@ -103,7 +103,8 @@ function UpperBadges({ els }: { els: CutoutEls }) {
 }
 
 /** One cut-out: the full-body avatar, with the card badges and confetti on the main figures. */
-function Figure({ customization, seed, els, main, side }: { customization: AvatarCustomization | null; seed: number; els: CutoutEls; main: boolean; side: ZoneSide }) {
+// Memoised: the match room re-renders 10× a second (its clock); the cut-outs are posed through refs.
+const Figure = memo(function Figure({ customization, seed, els, main, side }: { customization: AvatarCustomization | null; seed: number; els: CutoutEls; main: boolean; side: ZoneSide }) {
   return (
     <div
       ref={(el) => keep(els, 'root', el)}
@@ -161,7 +162,7 @@ function Figure({ customization, seed, els, main, side }: { customization: Avata
       )}
     </div>
   );
-}
+});
 
 /** The DOM layer over the canvas: both players and their ghost copies. */
 export function CutoutLayer({ registry: reg, customizations }: { registry: CutoutRegistry; customizations: Record<ZoneSide, AvatarCustomization | null> }) {

@@ -33,9 +33,14 @@ export interface UseAuction2MatchResult {
   bid: (amount: number) => void;
   out: () => void;
   /** Before the first lot: the shape to buy for. */
-  setFormation: (formation: Auction2FormationName) => void;
+  /** `ready` locks the choice in; the first lot opens once every manager has. */
+  setFormation: (formation: Auction2FormationName, ready?: boolean) => void;
   /** Before the league: `ready` locks the choice in. */
   setTactic: (tactic: Auction2Tactic, ready: boolean) => void;
+  /** January transfer window: one signing, or none (`null`). */
+  setTransfer: (choice: { inId: string; outId: string } | null) => void;
+  /** After the auction: the shape and who stands in each of its slots (one footballer id per slot, goalkeeper first). */
+  setLineup: (formation: string, order: string[]) => void;
   forfeit: () => void;
   /** Forget the match on this screen (after it ended, before queueing again). */
   reset: () => void;
@@ -151,16 +156,29 @@ export function useAuction2Match(params: { enabled: boolean; selfUserId: string 
     socket.emit('auction2:out', { matchId: current.matchId, lotId: current.currentLot.lotId });
   }, [socket]);
 
-  const setFormation = useCallback((formation: Auction2FormationName) => {
+  const setFormation = useCallback((formation: Auction2FormationName, ready = false) => {
     const current = stateRef.current;
     if (!current) return;
-    socket.emit('auction2:formation', { matchId: current.matchId, formation });
+    socket.emit('auction2:formation', { matchId: current.matchId, formation, ready });
   }, [socket]);
 
   const setTactic = useCallback((tactic: Auction2Tactic, ready: boolean) => {
     const current = stateRef.current;
     if (!current) return;
     socket.emit('auction2:tactic', { matchId: current.matchId, tactic, ready });
+  }, [socket]);
+
+  /** January transfer window: sign one player in place of one of your own, or nobody (`null`). */
+  const setTransfer = useCallback((choice: { inId: string; outId: string } | null) => {
+    const current = stateRef.current;
+    if (!current) return;
+    socket.emit('auction2:transfer', { matchId: current.matchId, choice });
+  }, [socket]);
+
+  const setLineup = useCallback((formation: string, order: string[]) => {
+    const current = stateRef.current;
+    if (!current) return;
+    socket.emit('auction2:lineup', { matchId: current.matchId, formation, order });
   }, [socket]);
 
   const reset = useCallback(() => {
@@ -188,8 +206,8 @@ export function useAuction2Match(params: { enabled: boolean; selfUserId: string 
   );
 
   // Signed out while the screen stayed up: the match that was on it belongs to nobody here.
-  if (!enabled) return { state: null, selfSeat: null, lastEvent: null, serverOffsetMs, finished: null, error: null, bid, out, setFormation, setTactic, forfeit, reset, own: null, lost: false };
-  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, bid, out, setFormation, setTactic, forfeit, reset, own, lost };
+  if (!enabled) return { state: null, selfSeat: null, lastEvent: null, serverOffsetMs, finished: null, error: null, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, reset, own: null, lost: false };
+  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, reset, own, lost };
 }
 
 /** Re-renders on an interval and returns the server's current time; for countdowns and the league replay. */

@@ -1,11 +1,13 @@
-import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { FootballGridState } from '@/lib/realtime/socket.types';
-import { FOOTBALL_GRID_COPY, GridHud } from '../FootballGridFlowScreen';
+import { FOOTBALL_GRID_COPY, FootballGridTurnPanel, GridHud, GridResultHero, gridFriendTarget } from '../FootballGridFlowScreen';
 
 vi.mock('@/components/AvatarDisplay', () => ({ AvatarDisplay: () => <div data-testid="avatar" /> }));
 vi.mock('@/features/possession/components/MatchHudPrimitives', () => ({ MatchHudAvatar: () => <div data-testid="avatar" /> }));
 vi.mock('@/lib/football-grid/assets', () => ({
+  footballGridClubLogoUrl: () => null,
   footballGridAssetUrl: (path: string) => path,
   resolveGridAvatarAsset: (key: string) => key,
   FOOTBALL_GRID_CDN_BASE_URL: '',
@@ -68,4 +70,53 @@ describe('GridHud', () => {
     expect((screen.getByRole('button', { name: 'Request draw' }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText('Declined — try again in a few turns')).toBeTruthy();
   });
+});
+
+const sendFriend = vi.hoisted(() => vi.fn().mockResolvedValue({ status: 'pending' }));
+vi.mock('@/lib/repositories/social.repo', () => ({
+  getFriends: async () => ({ friends: [] }),
+  getFriendRequests: async () => ({ incoming: [], outgoing: [], incomingCount: 0 }),
+  createFriendRequest: sendFriend,
+}));
+
+describe('matchmade grid results', () => {
+  const completed = turnState({ status: 'completed', phase: 'terminal', completionReason: 'line' });
+
+  it('sends to the opponent account and disables repeat requests', async () => {
+    render(<QueryClientProvider client={new QueryClient()}>
+      <GridResultHero copy={copy} title="Win" tone="win" selfName="Me" selfCustomization={{ base: 'a' }}
+        opponentName="Rival" opponentCustomization={{ base: 'b' }} myScore={3} theirScore={2}
+        friendTargetId={gridFriendTarget(completed, opponent, 'me', true)} />
+    </QueryClientProvider>);
+    fireEvent.click(screen.getByRole('button', { name: /add friend rival/i }));
+    await waitFor(() => expect(sendFriend).toHaveBeenCalledWith({ targetUserId: 'opp' }));
+    expect(screen.getByRole('button', { name: /request sent/i })).toBeDisabled();
+  });
+
+  it('requires permission, a played match and a matching opponent', () => {
+    expect(gridFriendTarget(completed, opponent, 'me', false)).toBeUndefined();
+    expect(gridFriendTarget(completed, null, 'me', true)).toBeUndefined();
+    for (const id of ['me', 'stale']) {
+      expect(gridFriendTarget(completed, { ...opponent, id }, 'me', true)).toBeUndefined();
+    }
+    for (const state of [
+      turnState(),
+      { ...completed, status: 'cancelled' as const },
+      { ...completed, completionReason: 'loading_no_show' as const },
+    ]) expect(gridFriendTarget(state, opponent, 'me', true)).toBeUndefined();
+  });
+
+  it('offers add friend for computer opponents too, so the button gives nothing away', () => {
+    const vsBot = { ...completed, players: [completed.players[0], { ...completed.players[1], isBot: true }] as FootballGridState['players'] };
+    expect(gridFriendTarget(vsBot, opponent, 'me', true)).toBe('opp');
+  });
+});
+
+it('only shows the typing field even on a legacy choice board', async () => {
+  const state = turnState({ settings: { answerMode: 'choice', turnMs: 40000, boardDifficulty: null } });
+  render(<FootballGridTurnPanel state={state} locale="en" isMyTurn selectedCell={0} roster={[]}
+    answer="" onAnswerChange={vi.fn()} onSubmit={vi.fn()} />);
+  await waitFor(() => expect(document.querySelector('[data-grid-anchor="answer-input"]')).toBeVisible());
+  expect(document.querySelector('[data-grid-anchor="options"]')).toBeNull();
+  expect(screen.queryByText(/show four|pick from four/i)).toBeNull();
 });

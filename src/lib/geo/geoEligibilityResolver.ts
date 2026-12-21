@@ -42,6 +42,14 @@ export function peekGeoEligibility(url: string): GeoApiResponse | null {
 }
 
 export function subscribeGeoEligibility(url: string, listener: Listener): () => void {
+  if (process.env.NEXT_PUBLIC_NATIVE_APP === "1") {
+    const isGeorgia = (window as {quizball?:{isGeorgia?:boolean}}).quizball?.isGeorgia === true;
+    const result: GeoApiResponse = {isGeorgia, countryCode:isGeorgia?"GE":null,
+      isGeoExperimentEnabled:false, showBetson:false, source:"unknown"};
+    if (!entries.has(url)) entries.set(url, {result, expiresAt:Infinity,retryAt:0,pending:false,listeners:new Set()});
+    listener(entries.get(url)!.result);
+    return ()=>{};
+  }
   let entry = entries.get(url);
   if (!entry) {
     entry = { result: null, expiresAt: 0, retryAt: 0, pending: false, listeners: new Set() };

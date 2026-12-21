@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2, Swords, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -17,6 +17,24 @@ export function ChallengeInvitePrompt() {
   const router = useRouter();
   const { t } = useLocale();
   const invites = useRealtimeMatchStore((state) => state.challengeInvites);
+  const sent = useRealtimeMatchStore((state) => state.sentChallenges);
+  const removeInvite = useRealtimeMatchStore((state) => state.removeChallengeInvite);
+  // A status event may be missed during reconnect. Expire both sides, including
+  // dismissed invitations still visible in notifications, on the same deadline.
+  useEffect(() => {
+    const deadlines = [
+      ...invites.map(item => ({ invitationId: item.invitationId, expiresAt: Date.parse(item.expiresAt) })),
+      ...sent,
+    ];
+    if (!deadlines.length) return;
+    const next = Math.min(...deadlines.map(item => item.expiresAt));
+    const timer = setTimeout(() => {
+      for (const item of deadlines) {
+        if (item.expiresAt <= Date.now() || !Number.isFinite(item.expiresAt)) removeInvite(item.invitationId);
+      }
+    }, Math.max(0, next - Date.now()));
+    return () => clearTimeout(timer);
+  }, [invites, sent, removeInvite]);
   const beginLobbyHandoff = useRealtimeMatchStore((state) => state.beginLobbyHandoff);
   const [pendingAction, setPendingAction] = useState<"accept" | null>(null);
   const [pendingAcceptId, setPendingAcceptId] = useState<string | null>(null);
@@ -49,6 +67,9 @@ export function ChallengeInvitePrompt() {
       setPendingAcceptId(null);
     };
     const handleError = (payload: ErrorPayload) => {
+      if (payload.code === "LOBBY_CHALLENGE_NOT_FOUND" || payload.code === "LOBBY_CHALLENGE_NOT_PENDING") {
+        removeInvite(pendingAcceptId);
+      }
       if (!payload.code.startsWith("LOBBY_CHALLENGE") && payload.code !== "TRANSITION_IN_PROGRESS") return;
       setPendingAction(null);
       setPendingAcceptId(null);
@@ -60,7 +81,7 @@ export function ChallengeInvitePrompt() {
       socket.off("lobby:challenge_status", handleStatus);
       socket.off("error", handleError);
     };
-  }, [beginLobbyHandoff, pendingAcceptId, router]);
+  }, [beginLobbyHandoff, pendingAcceptId, removeInvite, router]);
 
   const handleAccept = () => {
     if (!invite || pendingAction) return;
@@ -96,6 +117,7 @@ export function ChallengeInvitePrompt() {
       <AnimatePresence>
         {invite && (
           <motion.div
+            data-challenge-invite
             initial={{ opacity: 0, y: 18, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.98 }}

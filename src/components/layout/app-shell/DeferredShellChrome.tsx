@@ -6,6 +6,7 @@ import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type 
 import { FaFacebookF, FaInstagram } from "react-icons/fa";
 import { CountryFlag } from "@/components/CountryFlag";
 import { useLocale } from "@/contexts/LocaleContext";
+import { SEASON_3_ENABLED } from "@/lib/config";
 import { LOCALES } from "@/lib/i18n/locale-config";
 import { isLocale } from "@/lib/i18n/locale";
 import { isWordGameLandingPath } from "@/lib/word-game-critical-assets";
@@ -145,7 +146,7 @@ function MemberProfile(props: ProfileProps) {
     <div aria-hidden="true" className="shrink-0" style={{ width: 44, height: 62 }} />
     <div className={desktop ? "text-left" : "flex min-w-0 flex-col items-start text-left"}>
       <div className={desktop ? "text-sm font-black uppercase tracking-wide text-white" : "max-w-[8.5rem] truncate text-sm font-black uppercase tracking-[0.03em] text-white"}>{props.playerStats.username}</div>
-      {desktop ? <div className="mt-0.5 inline-flex items-center rounded-full bg-brand-yellow px-2.5 py-0.5 text-xs font-black text-black">{props.playerStats.rankPoints ?? 0}RP</div> : <div className="mt-1 inline-flex flex-col items-center self-start rounded-full bg-brand-yellow px-3 py-1 font-black uppercase leading-none text-black"><span className="text-[12px] tabular-nums">{props.playerStats.rankPoints ?? 0}</span><span className="text-[9px] tracking-wide">RP</span></div>}
+      {desktop ? <div className="mt-0.5 inline-flex items-center rounded-full bg-brand-yellow px-2.5 py-0.5 text-xs font-black text-black">{SEASON_3_ENABLED ? "…" : `${props.playerStats.rankPoints ?? 0}RP`}</div> : <div className="mt-1 inline-flex items-baseline gap-1 whitespace-nowrap self-start rounded-full bg-brand-yellow px-2 py-1 font-black uppercase leading-none text-black"><span className="text-[12px] tabular-nums">{SEASON_3_ENABLED ? "…" : props.playerStats.rankPoints ?? 0}</span>{!SEASON_3_ENABLED && <span className="text-[9px] tracking-wide">RP</span>}</div>}
       <span className="sr-only">{t("common.loading")}</span>
     </div>
     {failed && <><LoadError /><button type="button" onClick={retry}>{t("common.tryAgain")}</button></>}

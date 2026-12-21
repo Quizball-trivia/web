@@ -10,7 +10,7 @@
  * upper body leans / shifts with one CSS transform — animation never touches layout.
  */
 
-import { useLayoutEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, memo, useLayoutEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { AvatarPreview } from '@/components/AvatarPreview';
 import { resolveAvatarCustomization } from '@/lib/avatars';
 import { getAvatarPart, getSkinPart } from '@/lib/avatars/parts';
@@ -29,6 +29,7 @@ import {
   mixHex,
   shade,
   type FullBodyColors,
+  type ArmPose,
   type FullBodyPose,
   type HandShape,
 } from './zoneMatch.fullBody';
@@ -66,8 +67,6 @@ const jerseyAt = ([x, y]: Pt): Pt => [JERSEY_X + x * JERSEY_K, JERSEY_Y + y * JE
  * runs from x 77 to 291, the sleeves stick out past it): from the outer shoulder down to the armpit.
  */
 const SLEEVE_CUT: Record<'L' | 'R', [Pt, Pt]> = { L: [[95, 28], [77, 148]], R: [[273, 28], [291, 148]] };
-/** The moving sleeve's round shoulder cap, on the shoulder joint (upper canvas units; the arm turns under it). */
-const SHOULDER_CAP = { L: [150, 300] as Pt, R: [345, 300] as Pt, r: 36 };
 
 function hemClip(jersey: string | undefined, armsOff = false): string {
   const lift = (jersey && HEM_LIFT[jersey]) || 0;
@@ -104,10 +103,12 @@ export interface FullBodyEls {
   shorts: SVGPathElement | null;
   folds: SVGPathElement | null;
   /** Moving arms (celebrations): each arm's upper arm, forearm and hand, and the hand's shapes. */
-  arms: Partial<Record<'L' | 'R', { upper: SVGGElement | null; fore: SVGGElement | null; hand: SVGGElement | null; shapes: Partial<Record<HandShape, SVGGElement | null>> }>>;
+  arms: Partial<Record<'L' | 'R', { upper: SVGGElement | null; fore: SVGGElement | null; hand: SVGGElement | null; shapes: Partial<Record<HandShape, SVGGElement | null>>; sleeve?: SVGPathElement | null; cuff?: SVGPathElement | null; front?: SVGGElement | null; frontArm?: SVGPathElement | null; frontCuff?: SVGPathElement | null }>>;
   /** movingArms 'auto': the art (clipped with or without its own arms) and the moving arms' layers, switched per pose. */
   art?: HTMLDivElement | null;
   armLayers?: (SVGSVGElement | null)[];
+  /** The arms last posed, so a sleeve drawn later (its cuff once the colours are known) starts in place. */
+  lastArms?: ArmPose;
 }
 
 const FALLBACK: AvatarCustomization = { skin: 'skin_male_white', jersey: 'jersey_green', hair: 'hair_boy_basic' };
@@ -201,6 +202,7 @@ export function applyFullBodyPose(els: FullBodyEls, pose: FullBodyPose) {
     for (const layer of els.armLayers ?? []) if (layer && (layer.style.display === 'none') === shown) layer.style.display = shown ? '' : 'none';
   }
   if (pose.arms) {
+    els.lastArms = pose.arms;
     for (const side of ['L', 'R'] as const) {
       const a = pose.arms[side];
       const g = els.arms[side];
@@ -208,10 +210,22 @@ export function applyFullBodyPose(els: FullBodyEls, pose: FullBodyPose) {
       const [sx, sy] = ARM.shoulder[side];
       const { elbow, wrist } = armJoints(side, a);
       g.upper?.setAttribute('transform', `translate(${sx} ${sy}) rotate(${(-a.upper).toFixed(1)})`);
+      if (g.sleeve || g.cuff || g.front) {
+        const { sleeve, cuff, arm } = sleeveShape(side, a.upper);
+        g.sleeve?.setAttribute('d', sleeve);
+        g.cuff?.setAttribute('d', cuff);
+        g.frontArm?.setAttribute('d', arm);
+        g.frontCuff?.setAttribute('d', cuff);
+        const front = Math.abs(a.upper) <= FRONT_UPPER_MAX ? 'inline' : 'none';
+        if (g.front && g.front.getAttribute('display') !== front) g.front.setAttribute('display', front);
+      }
       g.fore?.setAttribute('transform', `translate(${elbow[0].toFixed(1)} ${elbow[1].toFixed(1)}) rotate(${(-a.fore).toFixed(1)})`);
       // (The hand art is drawn small: scaled up to the art's chunky hands.)
       g.hand?.setAttribute('transform', `translate(${wrist[0].toFixed(1)} ${wrist[1].toFixed(1)}) rotate(${(-a.hand).toFixed(1)}) scale(${side === 'R' ? -1.35 : 1.35} 1.35)`);
-      for (const [shape, el] of Object.entries(g.shapes)) el?.setAttribute('display', shape === a.shape ? 'inline' : 'none');
+      for (const [shape, el] of Object.entries(g.shapes)) {
+        const display = shape === a.shape ? 'inline' : 'none';
+        if (el && el.getAttribute('display') !== display) el.setAttribute('display', display);
+      }
     }
   }
   if (els.upper) {
@@ -258,7 +272,8 @@ function Boot({ x, c, tone }: { x: number; c: FullBodyColors; tone: (hex: string
   );
 }
 
-function Leg({ x, c, side, els, pad = false }: { x: number; c: FullBodyColors; side: 'L' | 'R'; els: FullBodyEls; pad?: boolean }) {
+// Memoised (and the upper art below): a parent re-rendering on a clock (a match room's, 10× a second) skips the legs.
+const Leg = memo(function Leg({ x, c, side, els, pad = false }: { x: number; c: FullBodyColors; side: 'L' | 'R'; els: FullBodyEls; pad?: boolean }) {
   const back = side === 'L';
   /** Outward, away from the other leg. */
   const o = back ? -1 : 1;
@@ -295,7 +310,7 @@ function Leg({ x, c, side, els, pad = false }: { x: number; c: FullBodyColors; s
       </g>
     </g>
   );
-}
+});
 
 function keepJoint(els: FullBodyEls, joint: Joint, el: SVGGElement | null) {
   els.joints[joint] = el;
@@ -367,53 +382,223 @@ export function KeeperGloves({ customization }: { customization: AvatarCustomiza
   );
 }
 
-const HAND_SHAPES: HandShape[] = ['open', 'flat', 'fist', 'point', 'thumb', 'shaka', 'heart', 'ok', 'glove', 'grip', 'flag'];
+const HAND_SHAPES: HandShape[] = [
+  'open',
+  'relaxed',
+  'curl',
+  'flat',
+  'fist',
+  'point',
+  'thumb',
+  'shaka',
+  'heart',
+  'ok',
+  'glove',
+  'grip',
+  'flag',
+  'cornerflag',
+  'phone',
+];
 
 /** The keeper gloves' colours (as Glove): blue backhand, lime finger pads, white wrist strap. */
 const GLOVE_BLUE = '#1645FF';
 const GLOVE_BLUE_DARK = '#0E2FB0';
 const GLOVE_LIME = '#58CC02';
+const GLOVE_LIME_DARK = '#3E9A00';
 const GLOVE_STRAP = '#F4F6F8';
 
 /**
  * A hand, wrist at (0, 0), the fingers towards +y, the thumb on the +x side (the right hand is drawn mirrored):
- * a palm, four fingers (out, or curled to a knuckle) and a thumb, posed per shape. Flat fills like the art.
+ * a palm, four chunky rounded fingers (out, relaxed, curled, or closed to a fist) and a thumb, posed per shape.
+ * Flat fills like the avatar's own art, with subtle skinShade creases.
  */
 function HandShapeArt({ shape, skin, skinShade }: { shape: HandShape; skin: string; skinShade: string }) {
-  // Drawn like the art's own hands: one flat, chunky shape — a broad rounded palm wider than the wrist, thick fingers
-  // with round tips, curled fingers as a row of round bumps, a thick thumb.
-  const finger = (x: number, len: number, key: string, tilt = 0) => (
-    <rect key={key} x={x - 7.5} y={22} width={15} height={len + 10} rx={7.5} fill={skin} transform={tilt ? `rotate(${tilt} ${x} 26)` : undefined} />
-  );
-  const knuckle = (x: number, key: string) => <circle key={key} cx={x} cy={35} r={9} fill={skin} />;
-  const thumb = (angle: number, len: number) => (
-    <g transform={`translate(16 10) rotate(${-angle})`}>
-      <rect x={-8} y={-4} width={16} height={len + 4} rx={8} fill={skin} />
+  // Note: SVG `rotate(deg)` is clockwise (+deg tips +y towards −x); `rotate(-angle)` tips +y towards +x (thumb side).
+  const finger = (x: number, y0: number, len: number, key: string, tilt = 0, w = 11.2, bend = 0) => (
+    <g key={key} transform={`translate(${x} ${y0}) rotate(${tilt})`}>
+      <path d={`M0 0 Q${bend} ${(len * 0.55).toFixed(1)} ${(bend * 0.65).toFixed(1)} ${len}`} stroke={skin} strokeWidth={w} strokeLinecap="round" fill="none" />
     </g>
   );
-  const xs = [-14, -4.7, 4.7, 14];
-  const palm = <rect x={-22} y={-12} width={44} height={48} rx={18} fill={skin} />;
-  const crease = <path d="M-11 18 Q0 23 11 18" stroke={skinShade} strokeWidth={3} fill="none" strokeLinecap="round" />;
-  const curled = xs.map((x, i) => knuckle(x, `k${i}`));
+  const thumb = (angle: number, len: number, y = 7, w = 12.8, bend = -2.2) => (
+    <g transform={`translate(12 ${y}) rotate(${-angle})`}>
+      <path d={`M-2 -3 Q${bend} ${(len * 0.52).toFixed(1)} ${(bend * 0.55).toFixed(1)} ${len}`} stroke={skin} strokeWidth={w} strokeLinecap="round" fill="none" />
+    </g>
+  );
+  // Gently flared palm: matches the forearm's wrist cap at y=0 and widens softly to the sloped knuckle line.
+  const palm = (
+    <path
+      d="M-12.5 -4 Q-12.5 -11 0 -11 Q12.5 -11 12.5 -4 Q17 4 18 15 Q18 22 10 23 L-10 21 Q-18 20 -18 13 Q-17 3 -12.5 -4 Z"
+      fill={skin}
+    />
+  );
+  const palmCrease = <path d="M-8.5 11.5 Q1 16.5 10.5 11" stroke={skinShade} strokeWidth={2.5} fill="none" strokeLinecap="round" />;
+  const fistCore = (
+    <>
+      <path d="M-13 -4 Q-13 -10 0 -10 Q13 -10 13 -4 Q18 4 18.5 16 Q18.5 24 11 25 L-11 24 Q-18.5 23 -18.5 15 Q-18 3 -13 -4 Z" fill={skin} />
+      {[
+        [-12.6, 20.5, 14],
+        [-4.2, 22, 15.5],
+        [4.2, 22.5, 16],
+        [12.6, 21, 14.5],
+      ].map(([x, cy, h], i) => (
+        <rect key={`k${i}`} x={x - 5.2} y={cy - h / 2} width={10.4} height={h} rx={5.2} fill={skin} />
+      ))}
+      {[-8.4, 0, 8.4].map((x, i) => (
+        <path key={`c${i}`} d={`M${x} 14.5 V26.5`} stroke={skinShade} strokeWidth={2.3} strokeLinecap="round" />
+      ))}
+    </>
+  );
+  const tuckedThumb = (
+    <>
+      <path d="M13 15.5 Q3 19.5 -7 17" stroke={skinShade} strokeWidth={3.4} fill="none" strokeLinecap="round" />
+      {thumb(-84, 19, 9.5, 12.2, 2.2)}
+      <path d="M9 5.5 Q1 6.5 -5 8.5" stroke={skinShade} strokeWidth={2.1} fill="none" strokeLinecap="round" />
+    </>
+  );
   switch (shape) {
-    case 'open':
-      return <>{thumb(-60, 30)}{palm}{xs.map((x, i) => finger(x, [24, 30, 30, 25][i], `f${i}`, -x * 0.7))}{crease}</>;
-    case 'flat':
-      return <>{thumb(-14, 26)}{palm}{xs.map((x, i) => finger(x * 0.85, [24, 28, 28, 24][i], `f${i}`))}</>;
-    case 'fist':
-      return <>{palm}{curled}{thumb(-95, 24)}</>;
-    case 'point':
-      return <>{palm}{curled.slice(0, 3)}{finger(14, 36, 'i')}{thumb(-95, 22)}</>;
-    case 'thumb':
-      return <>{palm}{curled}{thumb(0, 36)}</>;
-    case 'shaka':
-      // Hang loose: a fist with the thumb up and the little finger stuck out to the side.
+    case 'open': {
+      // Natural length order (middle longest, ring/index next, pinky shortest & lower), chunky tips with a gentle bend.
+      const specs: [number, number, number, number, number, number][] = [
+        [-14.8, 15, 20.5, 20, 10.4, 1.8],
+        [-5.4, 19, 27.5, 7, 10.8, 1.2],
+        [4.6, 20.5, 30.5, -4, 11, -0.8],
+        [13.8, 19, 27.5, -15, 10.8, -1.8],
+      ];
       return (
         <>
-          <g transform="rotate(80 -13 30)">{finger(-13, 26, 'p')}</g>
+          {thumb(50, 25, 8, 12.6, -2.8)}
           {palm}
-          {curled.slice(1)}
-          {thumb(0, 34)}
+          {specs.map(([x, y0, len, tilt, w, bend], i) => finger(x, y0, len, `f${i}`, tilt, w, bend))}
+          {palmCrease}
+          <path d="M11 4.5 Q6.5 9.5 8.5 15" stroke={skinShade} strokeWidth={2.2} fill="none" strokeLinecap="round" />
+        </>
+      );
+    }
+    case 'relaxed': {
+      // Loose everyday resting hand: fingers gathered & gently curled, thumb resting comfortably alongside.
+      const specs: [number, number, number, number, number, number][] = [
+        [-13, 14.5, 15, 5, 10.4, 2.2],
+        [-4.6, 18.2, 20.5, 1, 10.8, 1.8],
+        [4, 19.4, 23, -2, 11, 1.4],
+        [12.2, 18, 20.5, -5, 10.8, 1],
+      ];
+      return (
+        <>
+          {thumb(31, 21.5, 8.5, 12.2, -3)}
+          {palm}
+          {specs.map(([x, y0, len, tilt, w, bend], i) => finger(x, y0, len, `f${i}`, tilt, w, bend))}
+          {[-8.8, -0.3, 8.2].map((x, i) => (
+            <path key={`g${i}`} d={`M${x} 21 Q${x + 0.8} 29 ${x + 1} ${[33, 38, 36][i]}`} stroke={skinShade} strokeWidth={2.2} fill="none" strokeLinecap="round" />
+          ))}
+          <path d="M12.5 9.5 Q9.5 15 11.5 20.5" stroke={skinShade} strokeWidth={2.1} fill="none" strokeLinecap="round" />
+          <path d="M-7.5 13 Q1.5 17.5 10 13" stroke={skinShade} strokeWidth={2.4} fill="none" strokeLinecap="round" />
+        </>
+      );
+    }
+    case 'curl': {
+      // Half-curled / hooking fingers (beckon pull-in, cupped ear): visibly hooked forward over the knuckles with a bold crease.
+      const pads: [number, number, number, number, number, number][] = [
+        [-13.8, 14.5, 14.5, 9, 10.4, 2.6],
+        [-5, 18, 18.5, 3, 10.8, 1.6],
+        [4.2, 19, 20, -3, 11, -1.2],
+        [13, 18, 18.5, -9, 10.8, -2.6],
+      ];
+      return (
+        <>
+          {thumb(38, 20, 8.5, 12.2, -5.2)}
+          {palm}
+          {pads.map(([x, y0, len, tilt, w, bend], i) => finger(x, y0, len, `c${i}`, tilt, w, bend))}
+          <path d="M-13 24 Q1 30.5 14 23.5" stroke={skinShade} strokeWidth={3} fill="none" strokeLinecap="round" />
+          {[-9, -0.4, 8.6].map((x, i) => (
+            <path key={`g${i}`} d={`M${x} 21.5 V${[33, 38, 35][i]}`} stroke={skinShade} strokeWidth={2.3} strokeLinecap="round" />
+          ))}
+        </>
+      );
+    }
+    case 'flat': {
+      // Four chunky rounded fingers pressed neatly together, preserving staggered scalloped tips.
+      const specs: [number, number, number, number][] = [
+        [-12.8, 15, 19.5, 10.4],
+        [-4.4, 18, 25.5, 11],
+        [4.2, 19.2, 28, 11.2],
+        [12.4, 18, 25.5, 11],
+      ];
+      return (
+        <>
+          {thumb(17, 21.5, 9, 12, -2.4)}
+          {palm}
+          {specs.map(([x, y0, len, w], i) => finger(x, y0, len, `f${i}`, [2, 0, 0, -2][i], w, [1, 0.4, -0.4, -1][i]))}
+          {[-8.6, -0.1, 8.3].map((x, i) => (
+            <path key={`g${i}`} d={`M${x} 21 V${[37, 45, 42][i]}`} stroke={skinShade} strokeWidth={2.2} strokeLinecap="round" />
+          ))}
+          <path d="M13 10 Q11 18 14 26" stroke={skinShade} strokeWidth={2.2} fill="none" strokeLinecap="round" />
+        </>
+      );
+    }
+    case 'fist':
+      return (
+        <>
+          {fistCore}
+          {tuckedThumb}
+        </>
+      );
+    case 'point':
+      return (
+        <>
+          <path d="M-13 -4 Q-13 -10 0 -10 Q13 -10 13 -4 Q18 4 18.5 16 Q18.5 24 10 24 L-11 23.5 Q-18.5 22.5 -18.5 15 Q-18 3 -13 -4 Z" fill={skin} />
+          {[
+            [-12.6, 20.5, 13.5],
+            [-4.6, 21.8, 15],
+            [3.4, 21.5, 15],
+          ].map(([x, cy, h], i) => (
+            <rect key={`k${i}`} x={x - 5} y={cy - h / 2} width={10} height={h} rx={5} fill={skin} />
+          ))}
+          {[-8.6, -0.6].map((x, i) => (
+            <path key={`c${i}`} d={`M${x} 14.5 V26`} stroke={skinShade} strokeWidth={2.3} strokeLinecap="round" />
+          ))}
+          {finger(12.2, 18.5, 38, 'i', -2.5, 12.6, -1.1)}
+          {tuckedThumb}
+        </>
+      );
+    case 'thumb':
+      // Modeled on the avatar's own raised thumbs-up art: smooth outer palm rising into a chunky upright thumb,
+      // with four plump curled fingers stacked neatly along the inner (−x) edge.
+      return (
+        <>
+          <path d="M-12 -6 Q-12 -11 0 -11 Q12 -11 14 -3 Q18 8 18 22 Q18 30 8 31 L-12 31 Q-18 30 -18 20 Q-17 6 -12 -6 Z" fill={skin} />
+          {thumb(14, 34, 18, 13.6, -2.2)}
+          {[
+            [4.5, 23, 9.2],
+            [12.5, 26.5, 9.6],
+            [20.5, 27.5, 9.8],
+            [28.5, 25, 9.6],
+          ].map(([cy, w, h], i) => (
+            <rect key={`f${i}`} x={-25 + (27.5 - w) * 0.35} y={cy - h / 2} width={w} height={h} rx={h / 2} fill={skin} />
+          ))}
+          {[8.5, 16.5, 24.5].map((y, i) => (
+            <path key={`c${i}`} d={`M-23 ${y} Q-13 ${y + 1.4} -5 ${y}`} stroke={skinShade} strokeWidth={2.3} fill="none" strokeLinecap="round" />
+          ))}
+          <path d="M5 18 Q1 24 3 30" stroke={skinShade} strokeWidth={2.2} fill="none" strokeLinecap="round" />
+        </>
+      );
+    case 'shaka':
+      // Hang loose: chunky curved thumb and pinky flaring out-and-up to opposite sides, compact curled middle fingers.
+      return (
+        <>
+          {finger(-12.5, 16, 27, 'p', 62, 11.4, -3)}
+          {thumb(62, 30, 8.5, 12.8, -3.2)}
+          <path d="M-13 -4 Q-13 -10 0 -10 Q13 -10 13 -4 Q17.5 4 17.5 16 Q17.5 23 10 24 L-10 23.5 Q-17.5 22.5 -17.5 15 Q-17 3 -13 -4 Z" fill={skin} />
+          {[
+            [-6, 20.5, 14],
+            [1.8, 22, 15.5],
+            [9.6, 20.5, 14],
+          ].map(([x, cy, h], i) => (
+            <rect key={`k${i}`} x={x - 5} y={cy - h / 2} width={10} height={h} rx={5} fill={skin} />
+          ))}
+          {[-2.1, 5.7].map((x, i) => (
+            <path key={`c${i}`} d={`M${x} 14.5 V26`} stroke={skinShade} strokeWidth={2.3} strokeLinecap="round" />
+          ))}
+          <path d="M-8 14 Q2 17 11 13.5" stroke={skinShade} strokeWidth={2.3} fill="none" strokeLinecap="round" />
         </>
       );
     case 'heart':
@@ -421,34 +606,57 @@ function HandShapeArt({ shape, skin, skinShade }: { shape: HandShape; skin: stri
       // heart, the thumb points down and in to its tip — two hands side by side make the whole heart.
       return (
         <>
-          {palm}
-          <path d="M-6 24 C-4 68 -26 86 -35 54" stroke={skin} strokeWidth={20} fill="none" strokeLinecap="round" />
-          <path d="M-16 2 Q-28 -8 -35 -24" stroke={skin} strokeWidth={15} fill="none" strokeLinecap="round" />
+          <path d="M-13 -6 Q-13 -11 0 -11 Q13 -11 15 -2 Q18 10 16.5 24 Q14.5 32 4 32 L-14 31 Q-19 28 -18 14 Q-17 2 -13 -6 Z" fill={skin} />
+          <path d="M-5 21 C-3 66 -26 84 -35 52" stroke={skin} strokeWidth={19} fill="none" strokeLinecap="round" />
+          <path d="M-14 2 Q-27 -8 -35 -24" stroke={skin} strokeWidth={14.5} fill="none" strokeLinecap="round" />
+          <path d="M-11 26 Q-12 46 -22 52" stroke={skinShade} strokeWidth={2.4} fill="none" strokeLinecap="round" />
+          <path d="M-11 8 Q-4 13 -3 22" stroke={skinShade} strokeWidth={2.2} fill="none" strokeLinecap="round" />
         </>
       );
-    case 'ok':
+    case 'ok': {
+      // Three chunky raised fingers in natural length order + a generous open loop formed by curved index & thumb.
+      const raised: [number, number, number, number, number, number][] = [
+        [-14.8, 15, 20.5, 22, 10.5, 1.8],
+        [-6.2, 19, 27, 9, 10.8, 1.2],
+        [2.8, 20, 28.5, -3, 11, -0.6],
+      ];
       return (
         <>
           {palm}
-          {xs.slice(0, 3).map((x, i) => finger(x - 2, [24, 28, 26][i], `f${i}`))}
-          <circle cx={18} cy={34} r={11} stroke={skin} strokeWidth={10} fill="none" />
+          {raised.map(([x, y0, len, tilt, w, bend], i) => finger(x, y0, len, `f${i}`, tilt, w, bend))}
+          <path d="M10.5 19 C10.5 38.5 30 40 30 26 C30 13.5 19 10 12.5 8" stroke={skin} strokeWidth={8.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M25.5 26.5 Q28 28 30.2 26" stroke={skinShade} strokeWidth={2.2} fill="none" strokeLinecap="round" />
+          <path d="M-8 12 Q0 16 7 12" stroke={skinShade} strokeWidth={2.3} fill="none" strokeLinecap="round" />
         </>
       );
-    case 'glove':
-      // A keeper's glove, open and spread: padded and bigger than a hand, the fingers fanned for the ball.
+    }
+    case 'glove': {
+      // A keeper's glove, open and spread: thick padded fingers in natural length order, lime pads over blue backhand.
+      const gFingers: [number, number, number, number, number][] = [
+        [-17.8, 22, 20.5, 16, 13],
+        [-6.2, 25, 26.5, 5.5, 13.4],
+        [6.2, 26, 28, -5.5, 13.4],
+        [17.4, 24.5, 25, -15, 13.2],
+      ];
+      // Worn, not held: a blue cuff runs back over the wrist and the end of the forearm under a white strap, and the
+      // whole glove is only a little bigger than the bare hand.
       return (
-        <>
-          <g transform="translate(17 10) rotate(55)">
-            <rect x={-8} y={-2} width={16} height={34} rx={8} fill={GLOVE_LIME} />
+        <g transform="scale(0.86)">
+          <path d="M-17 -30 L17 -30 L21 2 L-21 2 Z" fill={GLOVE_BLUE_DARK} />
+          <g transform="translate(16 10) rotate(-48)">
+            <path d="M-2 -2 Q-3 13 -1 25" stroke={GLOVE_LIME} strokeWidth={15.2} strokeLinecap="round" fill="none" />
           </g>
-          <rect x={-25} y={-6} width={50} height={46} rx={16} fill={GLOVE_BLUE} />
-          {[-17, -6, 5, 16].map((x, i) => (
-            <rect key={x} x={x - 7} y={28} width={14} height={[30, 36, 36, 31][i]} rx={7} fill={GLOVE_LIME} transform={`rotate(${(-x * 0.6).toFixed(1)} ${x} 30)`} />
+          <rect x={-23} y={-6} width={46} height={42} rx={15} fill={GLOVE_BLUE} />
+          {gFingers.map(([x, y0, len, tilt, w], i) => (
+            <g key={`gf${i}`} transform={`translate(${x} ${y0}) rotate(${tilt})`}>
+              <path d={`M0 0 Q${i < 2 ? 1.2 : -1.2} ${(len * 0.55).toFixed(1)} 0 ${len}`} stroke={GLOVE_LIME} strokeWidth={w} strokeLinecap="round" fill="none" />
+            </g>
           ))}
-          <rect x={-25} y={-10} width={50} height={12} rx={4} fill={GLOVE_STRAP} />
-          <path d="M-15 18 Q0 24 15 18" stroke={GLOVE_BLUE_DARK} strokeWidth={3} fill="none" strokeLinecap="round" />
-        </>
+          <rect x={-21} y={-16} width={42} height={10} rx={4} fill={GLOVE_STRAP} />
+          <path d="M-13 16 Q0 22 13 16" stroke={GLOVE_BLUE_DARK} strokeWidth={3} fill="none" strokeLinecap="round" />
+        </g>
       );
+    }
     case 'flag':
       // A fist round the offside flag's pole: the pole runs on past the knuckles, the checked flag at its end.
       return (
@@ -459,21 +667,54 @@ function HandShapeArt({ shape, skin, skinShade }: { shape: HandShape; skin: stri
               [0, 1, 2].map((row) => <rect key={`${col}${row}`} x={col * 32} y={row * 28} width={32} height={28} fill={(col + row) % 2 ? '#FFE500' : '#FF3B3B'} />),
             )}
           </g>
-          {palm}
-          {curled}
-          {thumb(-95, 22)}
+          {fistCore}
+          {tuckedThumb}
+        </>
+      );
+    case 'phone':
+      // Phone sign: wide chunky thumb (to the ear) and pinky (to the mouth) curving subtly inward like a handset.
+      return (
+        <>
+          {finger(-12, 16.5, 27.5, 'p', 76, 11.4, 4.4)}
+          {thumb(82, 31, 8, 12.8, -4.4)}
+          <path d="M-13 -4 Q-13 -10 0 -10 Q13 -10 13 -4 Q17.5 4 17.5 16 Q17.5 23 10 24 L-10 23.5 Q-17.5 22.5 -17.5 15 Q-17 3 -13 -4 Z" fill={skin} />
+          {[
+            [-6, 20.5, 14],
+            [1.8, 22, 15.5],
+            [9.6, 20.5, 14],
+          ].map(([x, cy, h], i) => (
+            <rect key={`k${i}`} x={x - 5} y={cy - h / 2} width={10} height={h} rx={5} fill={skin} />
+          ))}
+          {[-2.1, 5.7].map((x, i) => (
+            <path key={`c${i}`} d={`M${x} 14.5 V26`} stroke={skinShade} strokeWidth={2.3} strokeLinecap="round" />
+          ))}
+          <path d="M-8 14 Q2 17 11 13.5" stroke={skinShade} strokeWidth={2.3} fill="none" strokeLinecap="round" />
+        </>
+      );
+    case 'cornerflag':
+      // A fist round a short corner flag: a white pole with red bands, a plain yellow flag at its top.
+      return (
+        <>
+          <rect x={-5} y={-20} width={10} height={160} rx={5} fill="#F4F6F8" />
+          {[0, 1].map((i) => <rect key={i} x={-5} y={34 + i * 40} width={10} height={16} fill="#E5484D" />)}
+          <path d="M5 92 L70 108 L5 140Z" fill="#FFD400" stroke="#C99A00" strokeWidth={3} strokeLinejoin="round" />
+          {fistCore}
+          {tuckedThumb}
         </>
       );
     case 'grip':
-      // The glove closed round the ball: the fingers curled over its top.
+      // The glove closed round the ball: thick lime fingers curled over its top with subtle finger creases.
       return (
         <>
-          <rect x={-25} y={-6} width={50} height={46} rx={16} fill={GLOVE_BLUE} />
-          <path d="M-22 34 Q0 62 22 34" stroke={GLOVE_LIME} strokeWidth={20} fill="none" strokeLinecap="round" />
-          <g transform="translate(18 8) rotate(-80)">
-            <rect x={-8} y={-2} width={16} height={28} rx={8} fill={GLOVE_LIME} />
+          <rect x={-23} y={-6} width={46} height={42} rx={15} fill={GLOVE_BLUE} />
+          <path d="M-19 31 Q0 57 19 31" stroke={GLOVE_LIME} strokeWidth={19} fill="none" strokeLinecap="round" />
+          {[-9, 0, 9].map((x, i) => (
+            <path key={`gc${i}`} d={`M${x} 33 V${i === 1 ? 45 : 43}`} stroke={GLOVE_LIME_DARK} strokeWidth={2.4} strokeLinecap="round" />
+          ))}
+          <g transform="translate(17 9) rotate(-74)">
+            <path d="M-2 -2 Q2 10 1 22" stroke={GLOVE_LIME} strokeWidth={15} strokeLinecap="round" fill="none" />
           </g>
-          <rect x={-25} y={-10} width={50} height={12} rx={4} fill={GLOVE_STRAP} />
+          <rect x={-23} y={-10} width={46} height={11} rx={4} fill={GLOVE_STRAP} />
         </>
       );
   }
@@ -496,10 +737,13 @@ function sampleSleeve(url: string) {
     if (!ctx) return;
     ctx.drawImage(img, 0, 0);
     // From inside the left sleeve out to its cuff: the main colour part-way, the last opaque colour is the cuff.
+    // (Measured on the 354 px wide jerseys; the collection's are drawn at 2×.)
+    if (!img.naturalWidth) return;
+    const k = img.naturalWidth / 354;
     const hex = (d: Uint8ClampedArray) => `#${[d[0], d[1], d[2]].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
     const opaque: Uint8ClampedArray[] = [];
     for (let i = 0; i <= 20; i += 1) {
-      const d = ctx.getImageData(Math.round(60 - 2.6 * i), Math.round(60 + 4 * i), 1, 1).data;
+      const d = ctx.getImageData(Math.round((60 - 2.6 * i) * k), Math.round((60 + 4 * i) * k), 1, 1).data;
       if (d[3] > 200) opaque.push(d);
     }
     if (!opaque.length) return;
@@ -527,16 +771,102 @@ function useSleeveColors(url: string | null): SleeveColors | null {
   );
 }
 
-/** Arm thickness: one width from the shoulder to the wrist, round at the elbow, so the joints don't show. */
+/** Upper-arm thickness (round at the elbow) and tapered wrist radius so bent wrists stay clean. */
 const ARM_W = 46;
+const WRIST_R = 17;
+/**
+ * The sleeve is cloth, not a part: its top stays sewn to the shirt's armhole (where the art's own sleeve is cut away, from
+ * the shoulder seam to the armpit) and only its hem goes with the arm, so it stretches and folds as the arm moves. It is
+ * drawn behind the shirt, so the armhole's edge is the seam it comes out of and the shirt's pattern is never covered.
+ */
+const SLEEVE = { hem: 66, half: 30, cuff: 11, lift: 8 };
+/**
+ * Below this (the arm under shoulder height) the upper arm out of the sleeve and the cuff are drawn again in front of the
+ * shirt, so a hanging arm sits over the shirt's side instead of half behind it; raised higher, they stay behind (the arms
+ * go up behind the head). At this angle the arm is clear of the shirt and the head, so the switch never shows.
+ */
+const FRONT_UPPER_MAX = 120;
+/** The shirt's shoulder line as it reaches the armhole, heading out from the neck (slightly down). */
+const SHOULDER_SLOPE = { L: [-0.91, 0.42] as Pt, R: [0.91, 0.42] as Pt };
+const SEAM = {
+  L: { top: jerseyAt(SLEEVE_CUT.L[0]), pit: jerseyAt(SLEEVE_CUT.L[1]) },
+  R: { top: jerseyAt(SLEEVE_CUT.R[0]), pit: jerseyAt(SLEEVE_CUT.R[1]) },
+};
+
+/** Where the lines a + t·da and b − k·db meet, if ahead of both points (t, k > 0). */
+function meet(a: Pt, da: Pt, b: Pt, db: Pt): Pt | null {
+  const det = da[0] * db[1] - da[1] * db[0];
+  if (Math.abs(det) < 1e-3) return null;
+  const t = ((b[0] - a[0]) * db[1] - (b[1] - a[1]) * db[0]) / det;
+  const k = ((b[0] - a[0]) * da[1] - (b[1] - a[1]) * da[0]) / det;
+  return t > 0 && k > 0 ? [a[0] + da[0] * t, a[1] + da[1] * t] : null;
+}
+
+/** The upper arm from just inside the sleeve's hem to the elbow, its end rounded like the forearm's top. */
+function upperArmBelow(c: Pt, u: Pt, n: Pt, elbow: Pt): string {
+  const h = ARM_W / 2;
+  const at = (p: Pt, k: number, back = 0): Pt => [p[0] + n[0] * k - u[0] * back, p[1] + n[1] * k - u[1] * back];
+  const a = at(c, h, 4);
+  const b = at(c, -h, 4);
+  const ea = at(elbow, h);
+  const eb = at(elbow, -h);
+  const flip = n[0] * u[1] - n[1] * u[0] > 0 ? 1 : 0;
+  return `M${fmt(a)} L${fmt(ea)} A${h} ${h} 0 0 ${flip} ${fmt(eb)} L${fmt(b)} Z`;
+}
+
+/** The sleeve and its cuff band for an upper arm pointing `upper` degrees (see armJoints), in the upper body's units. */
+export function sleeveShape(side: 'L' | 'R', upper: number): { sleeve: string; cuff: string; arm: string } {
+  const [jx, jy] = ARM.shoulder[side];
+  const r = (upper * Math.PI) / 180;
+  const u: Pt = [Math.sin(r), Math.cos(r)];
+  const n: Pt = [Math.cos(r), -Math.sin(r)];
+  // Raised overhead, a short sleeve rides up and bunches at the shoulder instead of stretching into a tube.
+  const reach = SLEEVE.hem - 24 * Math.min(1, Math.max(0, (Math.abs(upper) - 110) / 70));
+  const c: Pt = [jx + u[0] * reach, jy + u[1] * reach];
+  const p1: Pt = [c[0] + n[0] * SLEEVE.half, c[1] + n[1] * SLEEVE.half];
+  const p2: Pt = [c[0] - n[0] * SLEEVE.half, c[1] - n[1] * SLEEVE.half];
+  // A little above the seam's top: behind the shirt it is hidden, and it meets the shirt's own shoulder line.
+  const top: Pt = [SEAM[side].top[0], SEAM[side].top[1] - SLEEVE.lift];
+  const { pit } = SEAM[side];
+  const inward = side === 'L' ? 1 : -1;
+  // The same hem corner always joins the shoulder seam (the arm's top side: outward when it hangs, upward when it is out,
+  // toward the head when it is up), so the cloth never flips over mid-swing.
+  const [pa, pb] = side === 'R' ? [p1, p2] : [p2, p1];
+  // Over the shoulder the cloth leaves along the shirt's shoulder line and turns down (or up) the arm; when those never
+  // meet ahead (the arm across the body), it runs straight.
+  // Where the arm runs almost along the shoulder line (about 65° out) the two lines meet far away: the bend is kept
+  // within the sleeve's own length, so the cloth never shoots out into a spike.
+  const slope = SHOULDER_SLOPE[side];
+  const span = Math.hypot(pa[0] - top[0], pa[1] - top[1]);
+  const corner = meet(top, slope, pa, u) ?? meet(top, slope, pa, [-u[0], -u[1]]);
+  const along = corner ? (corner[0] - top[0]) * slope[0] + (corner[1] - top[1]) * slope[1] : span * 0.5;
+  const reachOut = Math.min(Math.max(along, 0), span * 0.6);
+  const round: Pt = [top[0] + slope[0] * reachOut, top[1] + slope[1] * reachOut];
+  const under: Pt = [(pb[0] + pit[0]) / 2 + (jx - (pb[0] + pit[0]) / 2) * 0.12, (pb[1] + pit[1]) / 2 + (jy - (pb[1] + pit[1]) / 2) * 0.12];
+  const hem: Pt = [c[0] + u[0] * 6, c[1] + u[1] * 6];
+  const band = (q: Pt): Pt => [q[0] - u[0] * SLEEVE.cuff, q[1] - u[1] * SLEEVE.cuff];
+  const qa = band(pa);
+  const qb = band(pb);
+  const bandMid: Pt = [c[0] - u[0] * (SLEEVE.cuff - 6), c[1] - u[1] * (SLEEVE.cuff - 6)];
+  return {
+    // Closed a little inside the armhole, under the shirt, so its edge never shows the background through.
+    sleeve: `M${fmt(top)} Q${fmt(round)} ${fmt(pa)} Q${fmt(hem)} ${fmt(pb)} Q${fmt(under)} ${fmt(pit)} L${fmt([pit[0] + inward * 10, pit[1]])} L${fmt([top[0] + inward * 10, top[1] + SLEEVE.lift])} Z`,
+    cuff: `M${fmt(qa)} L${fmt(pa)} Q${fmt(hem)} ${fmt(pb)} L${fmt(qb)} Q${fmt(bandMid)} ${fmt(qa)} Z`,
+    arm: upperArmBelow(c, u, n, [jx + u[0] * ARM.upper, jy + u[1] * ARM.upper]),
+  };
+}
+
+const FOREARM_PATH = `M-${ARM_W / 2} 0.9 A${ARM_W / 2} ${ARM_W / 2} 0 1 1 ${ARM_W / 2} 0.9 L${WRIST_R} ${(ARM.fore + 0.7).toFixed(1)} A${WRIST_R} ${WRIST_R} 0 0 1 -${WRIST_R} ${(ARM.fore + 0.7).toFixed(1)} Z`;
+
+type ArmLayerProps = { colors: FullBodyColors; els: FullBodyEls; jerseyUrl: string | null; auto?: boolean };
+const armSlot = (els: FullBodyEls, side: 'L' | 'R') => (els.arms[side] ??= { upper: null, fore: null, hand: null, shapes: {} });
+const ARM_SVG_CLASS = 'pointer-events-none absolute inset-x-0 top-0 w-full overflow-visible';
 
 /**
- * The moving arms, in front of the body: each upper arm comes out of its own short sleeve (the jersey's sleeve colour
- * and cuff band, sampled from its art) under a round shoulder cap, so it turns with the arm and never leaves a gap;
- * the forearm and the hand follow.
+ * Behind the shirt: each upper arm and its sleeve (the jersey's sleeve colour and cuff band, sampled from its art),
+ * reshaped every frame by applyFullBodyPose.
  */
-function MovingArms({ colors, els, jerseyUrl, auto = false }: { colors: FullBodyColors; els: FullBodyEls; jerseyUrl: string | null; auto?: boolean }) {
-  const arm = (side: 'L' | 'R') => (els.arms[side] ??= { upper: null, fore: null, hand: null, shapes: {} });
+export const MovingArmsBack = memo(function MovingArmsBack({ colors, els, jerseyUrl, auto = false }: ArmLayerProps) {
   const sleeve = useSleeveColors(jerseyUrl);
   const cloth = sleeve?.main ?? colors.shorts;
   return (
@@ -544,26 +874,51 @@ function MovingArms({ colors, els, jerseyUrl, auto = false }: { colors: FullBody
       ref={(el) => {
         if (auto) (els.armLayers ??= [])[0] = el;
       }}
-      className="pointer-events-none absolute inset-x-0 top-0 w-full overflow-visible"
+      className={ARM_SVG_CLASS}
       style={{ aspectRatio: '496 / 543', display: auto ? 'none' : undefined }}
       viewBox="0 0 496 543"
       aria-hidden
     >
       {(['L', 'R'] as const).map((side) => (
         <g key={side}>
-          <g ref={(el) => void (arm(side).upper = el)}>
-            <rect x={-ARM_W / 2} y={-ARM_W / 2} width={ARM_W} height={ARM.upper + ARM_W} rx={ARM_W / 2} fill={colors.skin} />
-            {/* The short sleeve round the top of the arm, with the jersey's cuff band. */}
-            <rect x={-33} y={-24} width={66} height={92} rx={14} fill={cloth} />
-            {sleeve?.trim && <rect x={-33} y={56} width={66} height={13} rx={5} fill={sleeve.trim} />}
+          <g ref={(el) => void (armSlot(els, side).upper = el)}>
+            <rect x={-ARM_W / 2} y={0} width={ARM_W} height={ARM.upper + ARM_W / 2} rx={ARM_W / 2} fill={colors.skin} />
           </g>
-          <circle cx={SHOULDER_CAP[side][0]} cy={SHOULDER_CAP[side][1]} r={SHOULDER_CAP.r} fill={cloth} />
-          <g ref={(el) => void (arm(side).fore = el)}>
-            <rect x={-ARM_W / 2} y={-ARM_W / 2} width={ARM_W} height={ARM.fore + ARM_W / 2 + 6} rx={ARM_W / 2} fill={colors.skin} />
+          <path ref={(el) => void (armSlot(els, side).sleeve = el)} d={sleeveShape(side, els.lastArms?.[side].upper ?? 0).sleeve} fill={cloth} />
+          {sleeve?.trim && <path ref={(el) => void (armSlot(els, side).cuff = el)} d={sleeveShape(side, els.lastArms?.[side].upper ?? 0).cuff} fill={sleeve.trim} />}
+        </g>
+      ))}
+    </svg>
+  );
+});
+
+/** In front of the shirt: the forearms and hands, so a hand can come across the body (and, arm lowered, the upper arm out of the sleeve). */
+// Memoised: dozens of hand shapes, and a parent (a card in a search screen) can re-render several times a second.
+export const MovingArmsFront = memo(function MovingArmsFront({ colors, els, jerseyUrl, auto = false }: ArmLayerProps) {
+  const sleeve = useSleeveColors(jerseyUrl);
+  return (
+    <svg
+      ref={(el) => {
+        if (auto) (els.armLayers ??= [])[1] = el;
+      }}
+      className={ARM_SVG_CLASS}
+      style={{ aspectRatio: '496 / 543', display: auto ? 'none' : undefined }}
+      viewBox="0 0 496 543"
+      aria-hidden
+    >
+      {(['L', 'R'] as const).map((side) => (
+        <g key={side}>
+          <g ref={(el) => void (armSlot(els, side).front = el)} display={Math.abs(els.lastArms?.[side].upper ?? 0) <= FRONT_UPPER_MAX ? 'inline' : 'none'}>
+            <path ref={(el) => void (armSlot(els, side).frontArm = el)} d={sleeveShape(side, els.lastArms?.[side].upper ?? 0).arm} fill={colors.skin} />
+            {/* The hem band (trim, or the sleeve's own colour when it has none), so the arm leaves the sleeve over the shirt. */}
+            <path ref={(el) => void (armSlot(els, side).frontCuff = el)} d={sleeveShape(side, els.lastArms?.[side].upper ?? 0).cuff} fill={sleeve?.trim ?? sleeve?.main ?? colors.shorts} />
           </g>
-          <g ref={(el) => void (arm(side).hand = el)}>
+          <g ref={(el) => void (armSlot(els, side).fore = el)}>
+            <path d={FOREARM_PATH} fill={colors.skin} />
+          </g>
+          <g ref={(el) => void (armSlot(els, side).hand = el)}>
             {HAND_SHAPES.map((shape) => (
-              <g key={shape} display="none" ref={(el) => void (arm(side).shapes[shape] = el)}>
+              <g key={shape} display="none" ref={(el) => void (armSlot(els, side).shapes[shape] = el)}>
                 <HandShapeArt shape={shape} skin={colors.skin} skinShade={colors.skinShade} />
               </g>
             ))}
@@ -572,7 +927,11 @@ function MovingArms({ colors, els, jerseyUrl, auto = false }: { colors: FullBody
       ))}
     </svg>
   );
-}
+});
+
+const UpperArt = memo(function UpperArt({ customization }: { customization: AvatarCustomization }) {
+  return <AvatarPreview customization={customization} width="100%" />;
+});
 
 export function AvatarFullBody({
   customization,
@@ -588,6 +947,7 @@ export function AvatarFullBody({
   shinPads = false,
   gloves = false,
   movingArms = false,
+  kit,
 }: {
   customization: AvatarCustomization | null;
   /** Picks the boots. */
@@ -613,12 +973,19 @@ export function AvatarFullBody({
   movingArms?: boolean | 'auto';
   /** Drawn behind the upper body and moving with it (a card held in the hand, gripped by the fingers). */
   upperUnderlay?: ReactNode;
+  /** The lower body's colours from elsewhere (a profile card's equipped shorts, socks and boots); keep it memoised. */
+  kit?: Partial<FullBodyColors>;
 }) {
+  // By value: callers often rebuild the same look every render, and the colours, legs and art below key on it.
+  // An explicitly empty slot (`hair: undefined`) is not the same look as a missing one (the default): kept in the key.
+  const lookKey = customization ? JSON.stringify(customization, (_, v: unknown) => (v === undefined ? '\u0000undefined' : v)) : '';
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const look = useMemo(() => customization ?? FALLBACK, [lookKey]);
   // The same defaults AvatarPreview fills in (e.g. the default jersey), so the shorts match what is drawn.
-  const resolved = useMemo(() => resolveAvatarCustomization(customization ?? FALLBACK), [customization]);
+  const resolved = useMemo(() => resolveAvatarCustomization(look), [look]);
   const jerseyUrl = getAvatarPart(resolved.jersey)?.asset ?? null;
   const colors = useMemo(() => {
-    const base = fullBodyColors(resolved, seed);
+    const base = { ...fullBodyColors(resolved, seed), ...kit };
     if (!muddy) return base;
     return {
       ...base,
@@ -627,7 +994,7 @@ export function AvatarFullBody({
       sockShade: mixHex(base.sockShade, MUD, 0.55),
       sockBand: mixHex(base.sockBand, MUD, 0.35),
     };
-  }, [resolved, seed, muddy]);
+  }, [resolved, seed, muddy, kit]);
   const colorsL = useMemo(() => ({ ...colors, ...bootColors?.L }), [colors, bootColors?.L]);
   const colorsR = useMemo(() => ({ ...colors, ...bootColors?.R }), [colors, bootColors?.R]);
   const [els] = useState<FullBodyEls>(() => ({ upper: null, legs: null, joints: {}, shorts: null, folds: null, arms: {} }));
@@ -654,6 +1021,7 @@ export function AvatarFullBody({
         style={{ transformOrigin: `50% ${((HIP_Y / UPPER_H) * 100).toFixed(1)}%` }}
       >
         {upperUnderlay}
+        {movingArms && <MovingArmsBack colors={colors} els={els} jerseyUrl={jerseyUrl} auto={movingArms === 'auto'} />}
         <div
           ref={(el) => {
             if (movingArms === 'auto') keepArt(els, el);
@@ -663,9 +1031,9 @@ export function AvatarFullBody({
           data-clip-art={hemClip(resolved.jersey, false)}
           data-clip-arms={hemClip(resolved.jersey, true)}
         >
-          <AvatarPreview customization={customization ?? FALLBACK} width="100%" />
+          <UpperArt customization={look} />
         </div>
-        {movingArms && <MovingArms colors={colors} els={els} jerseyUrl={jerseyUrl} auto={movingArms === 'auto'} />}
+        {movingArms && <MovingArmsFront colors={colors} els={els} jerseyUrl={jerseyUrl} auto={movingArms === 'auto'} />}
         {gloves && (
           <div className="pointer-events-none absolute inset-x-0 top-0" style={{ aspectRatio: '496 / 543' }}>
             <KeeperGloves customization={customization} />

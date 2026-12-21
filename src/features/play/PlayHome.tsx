@@ -1,14 +1,13 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Season3Trailer } from "@/features/season3/Season3Trailer";
 import { ManualAdSlot } from '@/features/ads/ManualAdSlot';
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { useAuthStore } from "@/stores/auth.store";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { RANKED_V2_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
-import { ModeSelectionScreen } from "@/features/play/ModeSelectionScreen";
+import { RANKED_V2_ENABLED, SEASON_3_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
+import { PlayModeScreen } from "@/features/play/PlayModeScreen";
 import { useGameSessionStore } from "@/stores/gameSession.store";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -29,17 +28,19 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
 import { logSocketDebug } from "@/lib/realtime/socket-client";
 import { MobileVerificationReminderExperiment } from "@/features/play/MobileVerificationReminderExperiment";
+import { RecapPlayCard } from "@/features/awards/season2/RecapPlayCard";
 import { useTrainingCompletion } from "@/features/training/hooks/useTrainingCompletion";
 
 /** The Play screen body, shared by /play (members) and the locale hubs (guests). */
-export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
+export function PlayHome({ intro, beforeFooter }: { intro?: ReactNode; beforeFooter?: ReactNode } = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const introBelowGames = SEASON_3_ENABLED && !searchParams.get("layout");
   // Public pages send guests here with ?signin=1: open the sign-in dialog at once.
   const openAuthPrompt = useAuthPromptStore((state) => state.open);
   const authStatus = useAuthStore((state) => state.status);
   useEffect(() => {
-    if (searchParams.get("signin") === "1" && authStatus === "anonymous") openAuthPrompt();
+    if (searchParams.get("signin") === "1" && authStatus === "anonymous") openAuthPrompt(searchParams.get("signup") === "1" ? "signup" : "signin");
   }, [searchParams, authStatus, openAuthPrompt]);
   const { t } = useLocale();
   const startSession = useGameSessionStore((state) => state.startSession);
@@ -127,11 +128,13 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
     return items;
   };
 
+  const initialMode = searchParams.get("mode") === "ranked" ? "ranked" : undefined;
+
   const startMatch = async (params: {
     mode: "solo" | "ranked" | "quizball" | "buzzer";
     matchType?: "ranked" | "friendly";
   }) => {
-    // Always clear stale realtime state before opening a new game flow.
+    // Clear stale realtime state only when opening a new game flow.
     const previousSessionState = useRealtimeMatchStore.getState().sessionState;
     resetRealtime();
     if (params.mode === "ranked" && previousSessionState) {
@@ -148,7 +151,6 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
     // For ranked mode, start matchmaking without pre-fetching questions
     // Questions will be fetched after category blocking
     if (params.mode === "ranked") {
-      logSocketDebug("ranked start requested from play screen");
       markRankedQueueIntent("mode_select");
       startSession({
         ...params,
@@ -203,16 +205,12 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
   };
 
   return (
-    <div className="relative min-h-full overflow-hidden">
+    <div className="relative min-h-full overflow-clip">
       <div className="relative z-10">
-        <ModeSelectionScreen
-          playHomeNotice={
-            <>
-              <MobileVerificationReminderExperiment />
-              <Season3Trailer />
-            </>
-          }
-          initialMode={searchParams.get("mode") === "ranked" ? "ranked" : undefined}
+        {!introBelowGames && intro}
+        <PlayModeScreen
+          playHomeNotice={<><MobileVerificationReminderExperiment /><RecapPlayCard /></>}
+          initialMode={initialMode}
           onSelectMode={(mode) => {
             trackModeSelected(mode);
             if (mode === "solo") {
@@ -233,7 +231,7 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
           matchStatsSummary={matchStatsSummary}
           rankedProfile={rankedProfile ?? null}
           rankedProfileLoading={rankedProfileLoading}
-          beforeFooter={beforeFooter}
+          beforeFooter={introBelowGames && intro ? <>{intro}{beforeFooter}</> : beforeFooter}
           adSlot={<ManualAdSlot placement="lobby" />}
           trainingOffer={{ shouldOffer: shouldOfferTraining, onPlayTraining: startTraining, onSkip: skipTraining }}
           auctionTraining={{ shouldOffer: shouldOfferAuctionTraining, onPlay: startAuctionTraining, onSkip: skipAuctionTraining }}

@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "@/lib/config";
+import { observeRunResponse } from "@/features/rewards/finishEvents";
 import { getSupabaseAccessToken } from "@/lib/auth/supabase";
 import { GUEST_TOKEN_HEADER, forgetGuestToken, getGuestToken, peekGuestToken } from "@/lib/guest/guestSession";
 import { useAuthStore } from "@/stores/auth.store";
@@ -108,6 +109,7 @@ async function call<T>(path: string, method: "GET" | "POST", body: unknown, loca
     const data = payload as { code?: string; message?: string; error?: { code?: string } } | null;
     throw new BuscaminasApiError(data?.code ?? data?.error?.code ?? data?.message ?? `Request failed (${response.status})`, response.status);
   }
+  observeRunResponse("/api/v1/buscaminas", path, payload);
   return payload as T;
 }
 

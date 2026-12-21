@@ -1,3 +1,4 @@
+import { peekGuestToken } from "@/lib/guest/guestSession";
 import { CLIENT_GAME_VERSIONS, CLIENT_ROOM_GAMES } from "./clientGames";
 import { io, type Socket } from 'socket.io-client';
 import { API_BASE_URL } from '@/lib/config';
@@ -15,6 +16,7 @@ import {
   recordRealtimeRtt,
 } from './connection-health';
 import type { ClientToServerEvents, ServerToClientEvents } from './socket.types';
+import { installIdleReporter } from './presenceIdle';
 
 let lastDisconnectAtMs: number | null = null;
 let connectionPingIntervalId: ReturnType<typeof setInterval> | null = null;
@@ -38,12 +40,15 @@ export interface RealtimeTokenSource {
   onAuthRefused?: (error: Error) => void;
 }
 let tokenSource: RealtimeTokenSource | null = null;
+let disposeIdleReporter: (() => void) | null = null;
 
 /** Installs (or removes, with null) the token source; the socket is rebuilt so its options match the principal. */
 export function setRealtimeTokenSource(source: RealtimeTokenSource | null): void {
   if (tokenSource === source) return;
   tokenSource = source;
   if (socketInstance) {
+    disposeIdleReporter?.();
+    disposeIdleReporter = null;
     socketInstance.removeAllListeners();
     socketInstance.disconnect();
     socketInstance = null;
@@ -357,13 +362,20 @@ function createSocket(): Socket<ServerToClientEvents, ClientToServerEvents> {
     // storms at token-expiry boundaries → players stuck frozen mid-match).
     auth: (cb) => {
       void ensureValidAccessToken()
-        .then((token) => cb({ token: token ?? undefined, games: [...CLIENT_ROOM_GAMES, ...CLIENT_GAME_VERSIONS] }))
+        // An account's connection also carries the browser's guest token (if it ever played as a guest): the server
+        // binds that guest session to the account when this connection is the one that creates it.
+        .then((token) => {
+          // Season 3 (strict guest binding); off, the handshake is exactly the pre-Season 3 one.
+          const guestToken = process.env.NEXT_PUBLIC_SEASON_3 === "1" && tokenSource === null ? peekGuestToken() : null;
+          cb({ token: token ?? undefined, games: [...CLIENT_ROOM_GAMES, ...CLIENT_GAME_VERSIONS], ...(guestToken && guestToken !== token ? { guestToken } : {}) });
+        })
         .catch(() => cb({ token: undefined, games: [...CLIENT_ROOM_GAMES, ...CLIENT_GAME_VERSIONS] }));
     },
     transports: ['websocket'],
     // A token-source principal is bearer-only: never pair it with Quizball's cookies.
-    withCredentials: tokenSource === null,
+    withCredentials: process.env.NEXT_PUBLIC_NATIVE_APP !== "1" && tokenSource === null,
   });
+  disposeIdleReporter = installIdleReporter(socket);
   socket.on('connect', () => {
     authRecoveryConsecutiveFailures = 0;
     socketDebug('socket authenticated/connected', socketSnapshot(socket));

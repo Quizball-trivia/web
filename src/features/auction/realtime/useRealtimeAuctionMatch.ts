@@ -36,6 +36,7 @@ import type {
   AuctionTurnStartedPayload,
   AuctionTurnTimeoutPayload,
   AuctionFormationName,
+  AuctionQueuedPlayerSummary,
   AuctionUiReadyPhase,
   ServerToClientEvents,
 } from '@/lib/realtime/socket.types';
@@ -107,6 +108,8 @@ export interface UseRealtimeAuctionMatchResult {
   /** Server resume "get ready" countdown end (this client's clock). */
   resumeCountdownEndsAtMs: number | null;
   search: AuctionSearchState | null;
+  /** A new search was refused because this player is still in a match or a friend room. */
+  blockedBy: 'match' | 'lobby' | null;
   /** Coins this client earned for the finished match (500 win / 300 finish / 0). null until settled. */
   coinsAwarded: number | null;
   /** Auction Points this client earned (1st 50 / 2nd 30 / 3rd 10 / 0 forfeit).
@@ -160,11 +163,7 @@ export type AuctionSearchState = {
   seatsNeeded: number;
   fallbackAt: string | null;
   fallbackAtMs: number | null;
-  queuedPlayers: Array<{
-    userId: string;
-    displayName: string;
-    avatarCustomization?: AvatarCustomization | null;
-  }>;
+  queuedPlayers: AuctionQueuedPlayerSummary[];
   botCount: number;
   botPlayers: Array<{ seatId: string; displayName: string }>;
   humanUserIds?: string[];
@@ -240,6 +239,7 @@ export function useRealtimeAuctionMatch({
   }, [resumeCountdownEndsAtMs]);
   const [search, setSearch] = useState<AuctionSearchState | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [blockedBy, setBlockedBy] = useState<'match' | 'lobby' | null>(null);
   const startRequestedRef = useRef(false);
   // Latches once autoStart has queued a search and never resets for the life
   // of this mount. startRequestedRef resets on auth flaps (session refresh
@@ -415,6 +415,7 @@ export function useRealtimeAuctionMatch({
     setPause(null);
     setDisconnectedSeatIds([]);
     setError(null);
+    setBlockedBy(null);
     setRealtimeState(EMPTY_AUCTION_REALTIME_STATE);
     ignoredMatchIdsRef.current.clear();
     activeMatchIdRef.current = null;
@@ -804,6 +805,10 @@ export function useRealtimeAuctionMatch({
       }
       clearPendingForMatch(null);
       soloPickSentRef.current = null;
+      if (payload.code === 'auction_search_blocked') {
+        setBlockedBy(payload.meta?.reason === 'lobby' ? 'lobby' : 'match');
+        setSearchValue(null);
+      }
       setError(friendlyAuctionError(payload, locale));
     };
     const rememberMatchId = (matchId: string | undefined | null) => {
@@ -1279,6 +1284,7 @@ export function useRealtimeAuctionMatch({
     rejoinAvailable,
     resumeCountdownEndsAtMs,
     search,
+    blockedBy,
     coinsAwarded,
     apEarned,
     selfForfeited,

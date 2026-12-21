@@ -5,6 +5,8 @@ import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 
 import { AvatarDisplay } from '@/components/AvatarDisplay';
+import type { Flair } from '@/features/flair/api';
+import { SeatFlairAvatar, SeatFlairTitle } from '@/features/flair/SeatFlair';
 import { LoadingScreen } from '@/components/shared/LoadingScreen';
 import { MEDAL_HEX, type RankPalette } from './realtime/partyQuizScreen.helpers';
 import type { AchievementUnlockPayload, MatchFinalResultsPayload, MatchParticipant, MatchStandingPayload } from '@/lib/realtime/socket.types';
@@ -18,7 +20,11 @@ import type { UserProgression } from '@/lib/domain/progression';
 import { PartyRewardNotice } from './PartyRewardNotice';
 import type { PartyRewardsView } from './usePartyRewards';
 
+import { ResultSeats } from '@/features/online-kit/ResultSeats';
+import { FriendlyStage } from '@/features/stage/FriendlyStage';
+
 interface PartyQuizResultsScreenProps {
+  showStadium?: boolean;
   finalResults: MatchFinalResultsPayload;
   participants: MatchParticipant[];
   selfUserId: string;
@@ -48,6 +54,7 @@ interface StandingRow extends MatchStandingPayload {
   username: string;
   avatarUrl: string | null;
   avatarCustomization?: AvatarCustomization | null;
+  flair?: Flair | null;
   isSelf: boolean;
   isWinner: boolean;
 }
@@ -196,10 +203,20 @@ function PodiumBlock({ standing, displayIndex, count, palette = 'medals', detail
         transition={{ delay: 0.3 + displayIndex * 0.12, type: 'spring', stiffness: 260, damping: 18 }}
         className={cn('relative z-10 row-start-1 flex h-16 items-end justify-center self-end sm:h-24', column, lift.avatar)}
       >
-        <AvatarDisplay
+        {/* Season 3: the player's frame in a box as tall as the avatar (64 / 96 px). */}
+        <SeatFlairAvatar
           customization={standing.avatarCustomization ?? { base: standing.avatarUrl ?? undefined }}
-          size="lg"
-          className="size-16 sm:size-24"
+          flair={standing.flair}
+          width={46}
+          className="sm:hidden"
+          fallback={<AvatarDisplay customization={standing.avatarCustomization ?? { base: standing.avatarUrl ?? undefined }} size="lg" className="size-16 sm:size-24" />}
+        />
+        <SeatFlairAvatar
+          customization={standing.avatarCustomization ?? { base: standing.avatarUrl ?? undefined }}
+          flair={standing.flair}
+          width={68}
+          className="hidden sm:block"
+          fallback={null}
         />
       </motion.div>
 
@@ -238,6 +255,7 @@ function PodiumBlock({ standing, displayIndex, count, palette = 'medals', detail
         >
           {standing.username}
         </div>
+        <SeatFlairTitle flair={standing.flair} className="-mt-0.5 justify-center rounded-full bg-black/55 px-2 py-[3px]" />
         <div className={cn('font-poppins text-3xl font-extrabold tabular-nums leading-none sm:text-4xl', scoreTextOnBlock)}>
           {standing.totalPoints}
         </div>
@@ -293,16 +311,18 @@ function RankRow({ standing, displayIndex, palette = 'medals', detail }: { stand
           {standing.rank}
         </span>
 
-        <AvatarDisplay
+        <SeatFlairAvatar
           customization={standing.avatarCustomization ?? { base: standing.avatarUrl ?? undefined }}
-          size="sm"
-          className="shrink-0"
+          flair={standing.flair}
+          width={34}
+          fallback={<AvatarDisplay customization={standing.avatarCustomization ?? { base: standing.avatarUrl ?? undefined }} size="sm" className="shrink-0" />}
         />
 
         <div className="min-w-0 flex-1">
           <span className="block truncate font-poppins text-base font-semibold text-white">
             {standing.username}
           </span>
+          <SeatFlairTitle flair={standing.flair} />
           {detail && <span className="block font-poppins text-xs font-medium leading-tight text-white/60">{detail}</span>}
         </div>
 
@@ -340,6 +360,7 @@ export function PartyQuizResultsScreen({
   hideXp = false,
   correctLabel,
   pointsLabel,
+  showStadium = false,
   useGivenRanks = false,
   palette = 'medals',
   notOnPodium = [],
@@ -372,6 +393,7 @@ export function PartyQuizResultsScreen({
           username: participant?.username ?? 'Player',
           avatarUrl: participant?.avatarUrl ?? null,
           avatarCustomization: participant?.avatarCustomization ?? null,
+          ...(participant?.flair !== undefined ? { flair: participant.flair } : {}),
           isSelf: standing.userId === selfUserId,
           isWinner: finalResults.winnerId === standing.userId,
         };
@@ -392,6 +414,7 @@ export function PartyQuizResultsScreen({
           username: participant?.username ?? 'Player',
           avatarUrl: participant?.avatarUrl ?? null,
           avatarCustomization: participant?.avatarCustomization ?? null,
+          ...(participant?.flair !== undefined ? { flair: participant.flair } : {}),
           isSelf: userId === selfUserId,
           isWinner: finalResults.winnerId === userId,
         };
@@ -415,6 +438,9 @@ export function PartyQuizResultsScreen({
   const rest = standings.filter((standing) => !podium.includes(standing));
   const selfWon = finalResults.winnerId === selfUserId;
   const selfStanding = standings.find((standing) => standing.userId === selfUserId) ?? null;
+  const opponent = standings.length === 2 && selfStanding && useGivenRanks && podium.length === 2
+    ? standings.find((row) => !row.isSelf)
+    : null;
   const ownRewards = rewards?.matchId === finalResults.matchId ? rewards : null;
   const showRewards = !hideXp && ownRewards !== null && ownRewards.status !== 'ineligible';
   const xpEarned = ownRewards?.xpEarned ?? 0;
@@ -436,10 +462,13 @@ export function PartyQuizResultsScreen({
       : t('partyResults.tied'));
 
   return (
-    <div className="relative min-h-dvh overflow-hidden bg-surface-page-alt text-white">
+    <div className="relative min-h-dvh shrink-0 overflow-x-clip bg-surface-page-alt text-white">
       <AppShellPageChrome />
       <AnimatePresence>{selfWon && <CelebrationBurst />}</AnimatePresence>
 
+      <FriendlyStage winner={finalResults.winnerId ?? null} players={showStadium ? [...standings]
+        .sort((a, b) => Number(b.isSelf) - Number(a.isSelf) || a.userId.localeCompare(b.userId))
+        .map(s => ({ id: s.userId, name: s.username, look: s.avatarCustomization ?? { base: s.avatarUrl ?? undefined } })) : []}>
       <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-4 py-6 sm:px-6 sm:py-10">
         {/* ─── Header ─── */}
         <motion.div
@@ -463,7 +492,25 @@ export function PartyQuizResultsScreen({
         </motion.div>
 
         {/* ─── Podium ─── */}
-        {podium.length > 0 && (
+        {opponent && selfStanding ? (
+          <ResultSeats
+            seats={[selfStanding, opponent].map(row => ({
+              name: row.username, avatar: row.avatarCustomization ?? { base: row.avatarUrl ?? undefined }, flair: row.flair,
+            }))}
+            me={0} rival={1} youLabel={selfStanding.username}
+            outcome={selfWon ? 'win' : finalResults.winnerId ? 'loss' : 'draw'}
+            scores={[selfStanding.totalPoints, opponent.totalPoints]}
+          >
+            <div className="mt-2 grid grid-cols-2 gap-3 text-xs text-white/75">
+              {[selfStanding, opponent].map(row => (
+                <div key={row.userId}>
+                  {row.isSelf && <span className="block text-brand-orange">{t('common.you')}</span>}
+                  {rowDetail?.[row.userId] && <DetailLine text={rowDetail[row.userId]} />}
+                </div>
+              ))}
+            </div>
+          </ResultSeats>
+        ) : podium.length > 0 && (
           <div
             className={cn(
               'mt-10 grid grid-rows-[auto_minmax(8rem,auto)] gap-x-2 gap-y-0 sm:mt-12 sm:grid-rows-[auto_minmax(10rem,auto)] sm:gap-x-3',
@@ -569,6 +616,7 @@ export function PartyQuizResultsScreen({
         </motion.div>
         {footer}
       </div>
+      </FriendlyStage>
       <AnimatePresence>
         {isReturningToLobby && (
           <motion.div
@@ -589,6 +637,8 @@ export function PartyQuizResultsScreen({
 
 function podiumByPlaces<T extends { userId: string; rank: number }>(standings: T[], notOnPodium: readonly string[]): T[] {
   const eligible = standings.filter((standing) => standing.rank <= 3 && !notOnPodium.includes(standing.userId));
+  // Keep the winner and players who left in one table for a walkover.
+  if (eligible.length < 2) return [];
   const podium: T[] = [];
   for (const place of [...new Set(eligible.map((standing) => standing.rank))].sort((a, b) => a - b)) {
     const group = eligible.filter((standing) => standing.rank === place);

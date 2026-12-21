@@ -5,6 +5,8 @@ import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import { LOADOUT_BUDGET, deckCost, randomDeck, type CardId } from '../zoneMatch.cards';
 import { MATCH_ROUNDS, otherZoneSide, type BattleOutcome } from '../zoneMatch.rules';
 import {
+  CATEGORY_PICK_MS,
+  CATEGORY_SHOWN_MS,
   IDLE,
   activeCards,
   cardBlocker,
@@ -167,7 +169,30 @@ describe('one continuous match of ten rounds', () => {
     const picked = reducer(s, { type: 'PICK_CATEGORY', side: s.kickoff, categoryId: chosen.id, content, now });
     expect(picked.roundCategory).toEqual(chosen);
     expect(picked.usedCategories[s.kickoff]).toEqual([chosen.id]);
-    expect(picked.battleStep).not.toBe('category');
+    // The pick is shown to both sides first; the duel (its cards or its question) opens after that.
+    expect(picked.battleStep).toBe('categoryShown');
+    expect(picked.advanceAt).toBe(now + CATEGORY_SHOWN_MS);
+    expect(picked.mcq).toBeNull();
+    expect(picked.duelNo).toBe(s.duelNo);
+    // No second pick while it is on show, from either side.
+    const other = s.categories[s.kickoff][0];
+    expect(reducer(picked, { type: 'PICK_CATEGORY', side: s.kickoff, categoryId: other.id, content, now: now + 100 })).toBe(picked);
+    const opened = reducer(picked, { type: 'ADVANCE', content, now: now + CATEGORY_SHOWN_MS });
+    expect(opened.roundCategory).toEqual(chosen);
+    expect(opened.duelNo).toBe(s.duelNo + 1);
+    expect(['cards', 'mcq']).toContain(opened.battleStep);
+  });
+
+  it("shows the clock's own pick the same way when the attacker lets the time run out", () => {
+    let now = 1_000;
+    let s = reducer(IDLE, { type: 'RESTART', categoryPool: categories, decks: { player: randomDeck(), opponent: randomDeck() }, windowMode: 'round', now });
+    while (s.stage !== 'play') s = reducer(s, { type: 'ADVANCE', content, now: (now += 20_000) });
+    expect(s.battleStep).toBe('category');
+    const timedOut = reducer(s, { type: 'ADVANCE', content, now: (now += CATEGORY_PICK_MS) });
+    expect(timedOut.battleStep).toBe('categoryShown');
+    expect(s.categories[s.kickoff]).toContainEqual(timedOut.roundCategory);
+    expect(timedOut.usedCategories[s.kickoff]).toEqual([timedOut.roundCategory!.id]);
+    expect(timedOut.advanceAt).toBe(now + CATEGORY_SHOWN_MS);
   });
 });
 
@@ -258,6 +283,18 @@ describe('card fixes', () => {
 const RESTART_BASE = { type: 'RESTART', categoryPool: categories, windowMode: 'round', now: 0 } as const;
 
 describe('decks at the showdown', () => {
+  it('deals the categories straight after the VS screen (helplines are the same for everyone: no deck reveal)', () => {
+    const mine: CardId[] = ['fifty-fifty', 'fog', 'tiki-taka'];
+    let s = reducer(IDLE, { type: 'RESTART', categoryPool: categories, decks: { player: mine, opponent: randomDeck() }, windowMode: 'round', now: 0 });
+    expect(s.stage).toBe('showdown');
+    expect(s.deck.player).toEqual(mine);
+    expect(deckCost(s.deck.opponent)).toBeLessThanOrEqual(LOADOUT_BUDGET);
+    s = reducer(s, { type: 'ADVANCE', content, now: s.advanceAt! });
+    expect(s.stage).toBe('categories');
+    expect(s.categories.player).toHaveLength(5);
+  });
+
+
   it('never starts a match with an illegal deck', () => {
     const s = reducer(IDLE, {
       type: 'RESTART',
@@ -428,5 +465,59 @@ describe('penalty shootout', () => {
     expect(s.stage).toBe('fulltime');
     expect(s.shootout?.winner).toBe('player');
     expect(s.shootout?.kicks).toHaveLength(12);
+  });
+
+  it('still level after sudden death: the faster side across the shootout wins', () => {
+    let s = reducer(IDLE, { type: 'LAB_SHOOTOUT', categoryPool: categories, opener: 'player', now: 0 });
+    let now = 0;
+    for (let guard = 0; guard < 400 && s.stage === 'shootout'; guard += 1) {
+      now = (s.advanceAt ?? now) + 1;
+      if (s.shootout?.step === 'mcq' && s.mcq) {
+        // Both always right in the same points bucket (every kick saved), the opponent a little slower each time.
+        const right = s.mcq.question.correctIndex;
+        s = reducer(s, { type: 'ANSWER', side: 'player', index: right, now: s.mcq.startedAt + 600 });
+        s = reducer(s, { type: 'ANSWER', side: 'opponent', index: right, now: s.mcq!.startedAt + 900 });
+      }
+      s = reducer(s, { type: 'ADVANCE', content, now });
+    }
+    expect(s.stage).toBe('fulltime');
+    expect(s.shootout?.kicks).toHaveLength(16);
+    expect(s.shootout?.kicks.every((k) => k.result === 'saved')).toBe(true);
+    expect(s.shootout?.winner).toBe('player');
+    expect(s.shootout?.decidedBy).toBe('time');
+  });
+});
+
+describe("the number question is about the round's category", () => {
+  // Invented: three categories with one question each and four made-up numbers of their own.
+  const ids = ['c0', 'c1', 'c2'];
+  const stat = (categoryId: string | undefined, n: number) => ({ ...SAMPLE_NUMERIC_QUESTIONS[0], id: `${categoryId ?? 'old'}-n${n}`, ...(categoryId ? { categoryId } : {}) });
+  const own = ids.flatMap((id) => [0, 1, 2, 3].map((n) => stat(id, n)));
+  /** Both answer the first question of `categoryId` right; where the engine goes next. */
+  const bothRight = (numerics: ReturnType<typeof stat>[], categoryId: string, usedNumericIds: string[] = []) => {
+    const pack: Content = { ...content, mcqByCategory: Object.fromEntries(ids.map((id, i) => [id, [{ ...questions[i], categoryId: id }]])), numerics };
+    let s: MatchState = { ...IDLE, stage: 'play', battleStep: 'category', categoryPool: categories, categories: { player: categories.slice(0, 5), opponent: categories.slice(5, 10) }, usedNumericIds, possession: { attacker: 'player', zone: 'centre' } };
+    s = reducer(s, { type: 'PICK_CATEGORY', side: 'player', categoryId, content: pack, now: 0 });
+    s = reducer(s, { type: 'ADVANCE', content: pack, now: s.advanceAt! });
+    const index = s.mcq!.question.correctIndex;
+    const opened = s.mcq!.startedAt;
+    s = reducer(s, { type: 'ANSWER', side: 'player', index, now: opened + 100 });
+    s = reducer(s, { type: 'ANSWER', side: 'opponent', index, now: opened + 200 });
+    s = reducer(s, { type: 'ADVANCE', content: pack, now: s.advanceAt! });
+    return reducer(s, { type: 'ADVANCE', content: pack, now: s.advanceAt! });
+  };
+
+  it('always comes from that category', () => {
+    for (const id of ids) for (let i = 0; i < 25; i += 1) expect(bothRight(own, id).numeric!.question.categoryId).toBe(id);
+  });
+
+  it("is settled by lot when the category has none left, never by another category's", () => {
+    const s = bothRight(own, 'c1', [0, 1, 2, 3].map((n) => `c1-n${n}`));
+    expect(s.numeric).toBeNull();
+    expect(s.outcomeNote).toBe('out-of-numerics');
+  });
+
+  it('plays on with numbers that have no category, as older packs do', () => {
+    expect(bothRight([stat(undefined, 1), stat(undefined, 2)], 'c0').numeric).not.toBeNull();
   });
 });

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Star, Zap } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { AvatarPreview } from '@/components/AvatarPreview';
+import { TierFrameAvatar } from '@/components/TierFrameAvatar';
 import type { AvatarCustomization } from '@/types/game';
 import { randomBotAvatar } from '@/features/auction/data/botAvatars';
 import { POS_COLORS, poppins } from '@/features/auction/constants/auction.constants';
@@ -33,6 +34,25 @@ export function SeatAvatar({
       aria-hidden="true"
     >
       <AvatarPreview customization={customization} width={size} />
+    </div>
+  );
+}
+
+/** A manager's full-body figure in his rank card, as on the leaderboard. */
+export function SeatFigure({ seat, selfCustomization = null, small = false, className = '' }: { seat: Auction2Seat; selfCustomization?: AvatarCustomization | null; small?: boolean; className?: string }) {
+  const customization = (seat.avatarCustomization as AvatarCustomization | null)
+    ?? selfCustomization
+    ?? randomBotAvatar(seat.seatId);
+  return (
+    <div className={`h-[62px] w-[44px] shrink-0 ${small ? '' : 'sm:h-[81px] sm:w-[58px]'} ${className}`} aria-hidden="true">
+      <TierFrameAvatar
+        fullBody
+        tier={seat.tier ?? ''}
+        ballId={seat.ballId}
+        avatarCustomization={customization}
+        size="md"
+        className={`origin-top-left scale-[0.76] ${small ? '' : 'sm:scale-100'}`}
+      />
     </div>
   );
 }
@@ -80,6 +100,31 @@ export function PositionBadge({ position, small = false }: { position: PositionG
       style={{ ...poppins, backgroundColor: POS_COLORS[position] }}
     >
       {position}
+    </span>
+  );
+}
+
+/** The position on a card: the one he is known for, then the others he also plays. Falls back to his line when none is on file. */
+export function CardPositions({ footballer, small = false }: { footballer: Pick<Auction2Footballer, 'position' | 'altPositions' | 'positionGroup'>; small?: boolean }) {
+  if (!footballer.position) return <PositionBadge position={footballer.positionGroup} small={small} />;
+  const others = (footballer.altPositions ?? []).filter((position) => position !== footballer.position);
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1">
+      <span
+        className={`inline-flex items-center justify-center rounded-md font-bold text-black ${small ? 'h-4 min-w-7 px-1 text-[9px]' : 'h-6 min-w-10 px-2 text-xs'}`}
+        style={{ ...poppins, backgroundColor: POS_COLORS[footballer.positionGroup] }}
+      >
+        {footballer.position}
+      </span>
+      {others.map((position) => (
+        <span
+          key={position}
+          className={`inline-flex items-center justify-center rounded-md border font-bold ${small ? 'h-4 min-w-6 px-1 text-[8px]' : 'h-6 min-w-9 px-1.5 text-[11px]'}`}
+          style={{ ...poppins, borderColor: POS_COLORS[footballer.positionGroup], color: POS_COLORS[footballer.positionGroup] }}
+        >
+          {position}
+        </span>
+      ))}
     </span>
   );
 }

@@ -1,6 +1,8 @@
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
 import { DAILY_CHALLENGE_SLUGS, dailyChallengePlayPath } from "@/lib/domain/dailyChallengeSlugs";
 import { PUBLIC_GAMES_FOLDER, DAILY_COLLECTION_SLUG } from "./game-page-paths";
+import { FOOTBALL_CHESS_ENABLED, SEASON_3_ENABLED } from "@/lib/config";
+import { FOOTBALL_CHESS_PAGE_COPY, SEASON3_PAGE_COPY } from "./season3-game-pages";
 
 export { PUBLIC_GAMES_FOLDER, DAILY_COLLECTION_SLUG } from "./game-page-paths";
 
@@ -90,6 +92,10 @@ const LOCALIZED_SLUGS: Record<string, Partial<Record<Locale, string>>> = {
   "football-darts-501": { ar: "سهام-كرة-القدم-501", id: "dart-sepak-bola-501", it: "freccette-calcio-501", es: "dardos-futboleros-501", tr: "futbol-dart-oyunu", ru: "futbolnyy-darts-501", pt: "dardos-com-jogadores-de-futebol", de: "fussball-darts-501" , fr: "flechettes-foot-501", el: "podosfairika-velakia-501" },
   // Working names: the owner has not chosen the final ones. KA follows EN.
   "football-draft-game": { ar: "درافت-كرة-القدم", id: "draft-sepak-bola", it: "draft-calcio", es: "draft-de-futbol", tr: "futbol-draft-oyunu", ru: "futbolnyy-draft", pt: "draft-de-futebol", de: "fussball-draft-spiel", fr: "draft-de-foot", el: "podosfairiko-draft" },
+  // Season 3 (pages only with the flag on). Working slugs from the in-game names; the owner has not chosen SEO names yet.
+  "quiz-match": { ar: "مبارزة-الأسئلة", id: "duel-kuis", it: "quiz-match", tr: "quiz-maci", ru: "kviz-match" },
+  "football-treble": { ar: "الثلاثية", id: "treble", it: "triplete", es: "triplete-futbolero", tr: "futbol-treble", ru: "futbolnyy-trebl", pt: "triplice-do-futebol", de: "fussball-triple", fr: "triple-du-foot", el: "podosfairiko-trempl" },
+  "football-chess": { ar: "شطرنج-كرة-القدم", id: "catur-sepak-bola", it: "scacchi-calcio", es: "ajedrez-futbolero", tr: "futbol-satranci", ru: "futbolnye-shakhmaty", pt: "xadrez-do-futebol", de: "fussball-schach", fr: "echecs-du-foot", el: "podosfairiko-skaki" },
 };
 
 /** Earlier ES slugs; the middleware 308s them so indexed pages keep their ranking. */
@@ -167,7 +173,7 @@ function mode(
   };
 }
 
-export const GAME_PAGES: GamePageEntry[] = [
+const LIVE_GAME_PAGES: GamePageEntry[] = [
   daily("clues", {
     en: {
       metaTitle: "Who Am I? — Guess the Footballer (Who Are Ya style) Daily Game",
@@ -1543,99 +1549,99 @@ export const GAME_PAGES: GamePageEntry[] = [
   mode("auction", "/auction", "auction", {
     en: {
       metaTitle: "Football Auction Game | QuizBall",
-      metaDescription: "Play Quizball's Football Auction game online. Bid for footballers and build your team, with guest play available without creating an account.",
+      metaDescription: "Football Auction gives you €300M to sign 11 players. Outbid three rivals, set your tactics and finish in the top two to reach the final.",
       title: "Football Auction Game",
-      intro: "Build a football team through an auction. Make your bids, watch the available budget and choose the players you want. Read the round's rules before starting and play as a guest without creating an account.",
-      howToPlay: ["Players come up one by one with clues about who they are.", "Bid against the other managers; the highest bid signs the player.", "Fill your line-up within the budget.", "The best-rated complete team wins."],
-      reward: "Coin rewards and rank need an account; guest auctions are practice.",
+      intro: "You have €300M and 11 shirts to fill. Bid against three other managers for real footballers. You know who’s up for sale, but you only see their rating once the deal is done. Can your XI win the final?",
+      howToPlay: ["Four managers sit at the table. Everyone starts with €300M and signs 11 players for the formation they chose.", "Each lot is a real footballer: you see his photo, position, club and league. His rating stays hidden until he is sold.", "Each bid restarts the 10-second clock. The highest bidder signs the player when time runs out.", "The squads play a simulated league, then first and second meet in the final. Win the final to win the auction."],
+      reward: "Practise against bots as a guest. Sign in to play ranked and earn Auction Points.",
     },
     ka: {
       metaTitle: "საფეხბურთო აუქციონი | QuizBall",
-      metaDescription: "ითამაშე Quizball-ის საფეხბურთო აუქციონი ონლაინ. ივაჭრე ფეხბურთელებზე და ააწყვე გუნდი; სტუმრად თამაში ანგარიშის გარეშე.",
+      metaDescription: "საფეხბურთო აუქციონში €300 მილიონით 11 ფეხბურთელი შეიძინე. შეარჩიე ტაქტიკა და მოხვდი საუკეთესო ორ გუნდში, რომ ფინალში ითამაშო.",
       title: "საფეხბურთო აუქციონი",
-      intro: "ააწყვე გუნდი აუქციონით. დადე ფსონები, უყურე ბიუჯეტს და აირჩიე შენი ფეხბურთელები. წაიკითხე რაუნდის წესები და ითამაშე სტუმრად.",
-      howToPlay: ["ფეხბურთელები სათითაოდ გამოდიან მინიშნებებით.", "ივაჭრე სხვა მენეჯერების წინააღმდეგ; მაქსიმალური ფსონი ფეხბურთელს იძენს.", "შეავსე შემადგენლობა ბიუჯეტის ფარგლებში.", "საუკეთესო რეიტინგის სრული გუნდი იგებს."],
-      reward: "ქოინების ჯილდოებს და რეიტინგს ანგარიში სჭირდება; სტუმრის აუქციონი სავარჯიშოა.",
+      intro: "შენ და კიდევ სამ მენეჯერს თითოეულს €300 მილიონი გაქვთ. შეიძინე 11 ფეხბურთელი. იცი, ვის ყიდულობ, მაგრამ მის რეიტინგს მხოლოდ გაყიდვის შემდეგ ნახავ. შეძლებს შენი გუნდი ფინალის მოგებას?",
+      howToPlay: ["მაგიდასთან ოთხი მენეჯერი ზის. ყველა იწყებს €300 მილიონით და ყიდულობს 11 ფეხბურთელს არჩეული სქემისთვის.", "ყოველი ლოტი ნამდვილი ფეხბურთელია: ხედავ მის ფოტოს, პოზიციას, კლუბსა და ლიგას. რეიტინგი დამალულია, სანამ არ გაიყიდება.", "ყოველ ახალ შეთავაზებაზე ათვლა 10 წამიდან იწყება. დროის ამოწურვისას ფეხბურთელი ყველაზე მაღალ ფასად იყიდება.", "გუნდები თამაშობენ სიმულირებულ ლიგას, შემდეგ პირველი და მეორე ფინალში ხვდებიან. მოიგე ფინალი და მოიგებ აუქციონს."],
+      reward: "სტუმრად ივარჯიშე ბოტებთან. შედი ანგარიშზე, რომ რეიტინგში ითამაშო და აუქციონის ქულები დააგროვო.",
     },
     es: {
       metaTitle: "Subasta futbolera: juego de subasta de jugadores de fútbol | QuizBall",
-      metaDescription: "Juega a la subasta futbolera online, la subasta de jugadores de fútbol: puja por futbolistas y forma tu equipo, con partidas de invitado sin crear cuenta.",
+      metaDescription: "En la subasta futbolera tienes 300 M€ para fichar a 11 jugadores. Elige tu táctica y acaba entre los dos primeros para disputar la final.",
       title: "Subasta futbolera",
-      intro: "Forma un equipo de fútbol en una subasta. Haz tus pujas, vigila el presupuesto y elige a los jugadores que quieres. Lee las reglas de la ronda antes de empezar y juega como invitado.",
-      howToPlay: ["Los jugadores salen uno a uno con pistas sobre quiénes son.", "Puja contra los demás mánagers; la puja más alta ficha al jugador.", "Completa tu once dentro del presupuesto.", "Gana el equipo completo mejor valorado."],
-      reward: "Las monedas y el rango requieren cuenta; las subastas de invitado son de práctica.",
+      intro: "Tienes 300 M€ y once puestos que cubrir. Puja contra otros tres mánagers por futbolistas reales. Sabes quién sale a subasta, pero su valoración se revela al cerrar la venta. ¿Ganará tu once la final?",
+      howToPlay: ["Cuatro mánagers se sientan a la mesa. Todos empiezan con 300M € y fichan 11 jugadores para la formación que eligieron.", "Cada lote es un futbolista real: ves su foto, posición, club y liga. Su valoración sigue oculta hasta que se vende.", "Cada puja reinicia los 10 segundos. Al agotarse el tiempo, la oferta más alta se lleva al jugador.", "Las plantillas juegan una liga simulada y luego el primero y el segundo se enfrentan en la final. Gana la final para ganar la subasta."],
+      reward: "Practica contra bots como invitado. Inicia sesión para competir y ganar puntos de subasta.",
     },
     tr: {
       metaTitle: "Futbol Açık Artırma Oyunu | QuizBall",
-      metaDescription: "Quizball'un futbol açık artırma oyununu çevrimiçi oyna. Futbolculara teklif ver, kadronu kur; hesap açmadan misafir olarak dene.",
+      metaDescription: "Futbol müzayedesinde 300 milyon avroyla 11 oyuncu al. Taktiğini seç ve finale çıkmak için ligi ilk ikide bitir.",
       title: "Futbol Açık Artırma Oyunu",
-      intro: "Açık artırmayla bir futbol takımı kur. Teklif ver, bütçeni takip et ve istediğin oyuncuları seç. Başlamadan önce tur kurallarını oku; hesap açmadan misafir olarak oynayabilirsin.",
-      howToPlay: ["Oyuncular kim olduklarına dair ipuçlarıyla tek tek gelir.", "Diğer menajerlere karşı teklif ver; en yüksek teklif oyuncuyu alır.", "Kadronu bütçenin içinde tamamla.", "En yüksek puanlı tam kadro kazanır."],
-      reward: "Jeton ödülleri ve sıralama hesap gerektirir; misafir açık artırmaları alıştırmadır.",
+      intro: "300 milyon avron ve doldurman gereken 11 yer var. Gerçek futbolcular için üç rakiple yarış. Oyuncunun kim olduğunu biliyorsun ama puanını ancak satıştan sonra göreceksin. İlk on birin finali kazanabilir mi?",
+      howToPlay: ["Masada dört menajer oturur. Herkes 300 Milyon Euro ile başlar ve seçtiği diziliş için 11 oyuncu alır.", "Her lot gerçek bir futbolcudur: fotoğrafını, mevkisini, kulübünü ve ligini görürsün. Reytingi satılana kadar gizli kalır.", "Her teklif süreyi 10 saniyeye sıfırlar. Süre dolunca en yüksek teklifi veren oyuncuyu alır.", "Kadrolar simüle edilen bir lig oynar, ardından birinci ile ikinci finalde karşılaşır. Açık artırmayı kazanmak için finali kazan."],
+      reward: "Misafir olarak botlarla antrenman yap. Dereceli oynamak ve müzayede puanı kazanmak için giriş yap.",
     },
     ru: {
       metaTitle: "Футбольный аукцион: собери команду мечты | QuizBall",
-      metaDescription: "Играй в футбольный аукцион Quizball онлайн: выбирай футболистов и собирай команду. Можно играть гостем, без регистрации.",
+      metaDescription: "На футбольном аукционе у тебя 300 млн евро на 11 игроков. Выбери тактику и займи одно из первых двух мест в лиге, чтобы выйти в финал.",
       title: "Футбольный аукцион: собери команду мечты",
-      intro: "Собери футбольную команду на аукционе. Делай предложения, следи за бюджетом и выбирай нужных игроков. Перед началом прочитай правила раунда. Можно играть гостем, без регистрации.",
-      howToPlay: ["Игроки появляются по одному, вместе с подсказками о том, кто они.", "Соревнуйся с другими менеджерами: игрок достанется тому, кто предложит больше.", "Собери состав, не выходя за бюджет.", "Побеждает команда с самым высоким рейтингом среди полных составов."],
-      reward: "Монеты и место в рейтинге доступны после входа в аккаунт; игра гостем — тренировка.",
+      intro: "У тебя 300 млн евро на 11 футболистов. Торгуйся с тремя соперниками. Имя игрока известно сразу, а рейтинг откроется только после продажи. Сможет ли твоя команда выиграть финал?",
+      howToPlay: ["За столом четыре менеджера. Каждый начинает с €300M и покупает 11 игроков под выбранную схему.", "Каждый лот — настоящий футболист: ты видишь его фото, позицию, клуб и лигу. Рейтинг скрыт, пока игрок не продан.", "Каждая ставка заново запускает таймер на 10 секунд. Когда время истечёт, игрок достанется тому, кто предложил больше.", "Составы играют симуляцию лиги, затем первый и второй встречаются в финале. Выиграй финал, чтобы выиграть аукцион."],
+      reward: "Гости тренируются с ботами. Войди в аккаунт, чтобы играть в рейтинговом режиме и получать очки аукциона.",
     },
     pt: {
       metaTitle: "Leilão de jogadores",
-      metaDescription: "Leilão de jogadores: dê lances, monte seu time com o orçamento disponível e jogue online no QuizBall. Entre como visitante sem criar uma conta.",
+      metaDescription: "No leilão de futebol, contrate 11 jogadores com €300 milhões. Escolha sua tática e termine a liga entre os dois primeiros para chegar à final.",
       title: "Leilão de jogadores",
-      intro: "Monte um time de futebol em um leilão. Faça seus lances, acompanhe o orçamento disponível e escolha os jogadores. Leia as regras da rodada antes de começar; você também pode jogar como visitante, sem criar uma conta.",
-      howToPlay: ["Os jogadores aparecem um por um com dicas sobre quem são.", "Dê lances contra os outros técnicos; o maior lance contrata o jogador.", "Complete sua escalação dentro do orçamento.", "A equipe completa com a melhor avaliação vence."],
-      reward: "As moedas e a classificação exigem uma conta; leilões como visitante servem para treinar.",
+      intro: "Você tem €300 milhões para montar seu time de 11 jogadores. Dispute cada contratação com três rivais. Você sabe quem está à venda, mas só vê a nota depois da venda. Seu time vai ganhar a final?",
+      howToPlay: ["Quatro treinadores sentam à mesa. Todos começam com €300M e contratam 11 jogadores para a formação que escolheram.", "Cada lote é um jogador real: você vê a foto, a posição, o clube e a liga. A nota fica escondida até ele ser vendido.", "Cada lance reinicia os 10 segundos. Quando o tempo acaba, quem deu o maior lance contrata o jogador.", "Os elencos jogam uma liga simulada, depois o primeiro e o segundo se enfrentam na final. Vença a final para vencer o leilão."],
+      reward: "Treine contra bots como convidado. Entre na sua conta para jogar no ranqueado e ganhar pontos de leilão.",
     },
     de: {
       metaTitle: "Fußball-Auktion: Ersteigere dein Traumteam",
-      metaDescription: "Spiele die Fußball-Auktion online, ersteigere Spieler und stelle dein Traumteam zusammen. Probiere das Quiz als Gast im Browser aus, ohne ein Konto anzulegen.",
+      metaDescription: "Bei der Fußballauktion hast du 300 Mio. € für elf Spieler. Wähle deine Taktik und erreiche als Erster oder Zweiter das Finale.",
       title: "Fußball-Auktion: Ersteigere dein Traumteam",
-      intro: "Stelle dein Fußballteam bei einer Auktion zusammen. Gib Gebote ab, behalte dein verfügbares Budget im Blick und wähle deine Spieler. Lies vor dem Start die Rundenregeln. Du kannst auch ohne Konto als Gast spielen.",
-      howToPlay: ["Die Spieler erscheinen nacheinander mit Hinweisen zu ihrer Identität.", "Biete gegen die anderen Trainer; das höchste Gebot holt den Spieler.", "Stelle deine Aufstellung innerhalb des Budgets zusammen.", "Das stärkste vollständige Team gewinnt das Match."],
-      reward: "Münzen und Rang gibt es mit Konto; Auktionen als Gast dienen zum Üben.",
+      intro: "Du hast 300 Mio. € für deine Startelf. Biete gegen drei andere Manager auf echte Fußballer. Den Namen kennst du sofort, die Bewertung siehst du erst nach dem Verkauf. Gewinnt deine Elf das Finale?",
+      howToPlay: ["Vier Manager sitzen am Tisch. Jeder startet mit €300M und verpflichtet 11 Spieler für die gewählte Formation.", "Jedes Los ist ein echter Fußballer: Du siehst Foto, Position, Verein und Liga. Seine Wertung bleibt verborgen, bis er verkauft ist.", "Jedes Gebot startet die zehn Sekunden neu. Bei Ablauf erhält der Höchstbietende den Spieler.", "Die Kader spielen eine simulierte Liga, dann treffen Erster und Zweiter im Finale aufeinander. Gewinne das Finale, um die Auktion zu gewinnen."],
+      reward: "Trainiere als Gast gegen Bots. Melde dich an, um in der Rangliste zu spielen und Auktionspunkte zu sammeln.",
     },
     id: {
       metaTitle: "Lelang Pemain Bola Online – Susun Tim Impian | Quizball",
       metaDescription: "Ikuti lelang pemain bola online. Atur anggaran, ajukan tawaran, dan susun tim impianmu. Kamu bisa mencoba mode latihan gratis tanpa akun.",
       title: "Lelang Pemain",
       intro: "Susun tim impianmu lewat lelang. Pelajari petunjuk yang tersedia, atur anggaran, dan ajukan tawaran sebelum waktu habis.",
-      howToPlay: ["Pemain dilelang satu per satu. Gunakan petunjuk untuk memperkirakan siapa pemainnya.", "Bersainglah dengan manajer lain. Penawar tertinggi mendapatkan pemain tersebut.", "Gunakan anggaran €350 juta untuk merekrut 1 kiper, 2 bek, 2 gelandang, dan 2 penyerang.", "Skor tertinggi menang. Cari pemain yang nilainya melebihi harga belinya dan manfaatkan bonus kekompakan tim."],
+      howToPlay: ["Pemain dilelang satu per satu. Gunakan petunjuk untuk memperkirakan siapa pemainnya.", "Bersainglah dengan manajer lain. Penawar tertinggi mendapatkan pemain tersebut.", "Sisakan anggaran yang cukup untuk setiap posisi dalam formasi pilihanmu.", "Lengkapi skuad dan lihat hasil pertandingan untuk mengetahui pemenangnya."],
       reward: "Bermain sebagai tamu hanya untuk latihan. Masuk untuk mendapatkan koin dan naik peringkat.",
     },
     ar: {
       metaTitle: "لعبة مزاد اللاعبين | QuizBall",
-      metaDescription: "زايد على لاعبين مجهولي الهوية بميزانية €350M. استدلّ على كل لاعب من 5 إحصائيات وكوّن فريقًا من 7 لاعبين. الانسجام يضاعف أرباحك.",
+      metaDescription: "يمنحك مزاد كرة القدم €300M للتعاقد مع 11 لاعبًا. تغلب بالمزايدة على ثلاثة منافسين، واضبط تكتيكاتك، وأنهِ البطولة ضمن أول مركزين لتبلغ النهائي.",
       title: "مزاد اللاعبين",
-      intro: "هل تعرف اللاعب من إحصائياته؟ زايد لضمّه قبل منافسيك. اشترِ بأقل من قيمته الحالية وارفع أرباحك باختيار لاعبين ينسجمون معًا.",
-      howToPlay: ["يبدأ كل مدرب بميزانية €350M ليضم 7 لاعبين: حارس مرمى ومدافعين ولاعبي وسط ومهاجمين.", "يُعرض في كل جولة لاعب مجهول الهوية. تظهر إحصائيات موسم حقيقي من مسيرته واحدة تلو الأخرى، مع تلميحين عن مشواره.", "تبقى قيمة اللاعب الحالية مخفية حتى انتهاء المزاد. ربحك هو الفرق بين تلك القيمة وما دفعته، وإذا دفعت أكثر تُخصم الخسارة من رصيد نقاطك.", "بعد اكتمال الفرق، يفوز صاحب أعلى مجموع من النقاط. تُضرب الأرباح في معامل الانسجام، ولا تتضاعف الخسائر."],
-      reward: "تدرّب كضيف ضد الروبوتات. سجّل الدخول لكسب العملات والتقدّم في تصنيف المزاد.",
+      intro: "لديك €300M و11 قميصًا لملئها. زايد ثلاثة مدربين آخرين لضم لاعبي كرة قدم حقيقيين. تعرف اللاعبين المعروضين للبيع، لكنك لا ترى تقييمهم إلا بعد إتمام الصفقة. هل يستطيع فريقك الفوز بالنهائي؟",
+      howToPlay: ["يجلس أربعة مدربين إلى الطاولة. يبدأ الجميع بـ€300M ويضم كل منهم 11 لاعبًا للتشكيلة التي اختارها.", "كل لاعب معروض هو لاعب كرة قدم حقيقي: ترى صورته ومركزه وناديه ودوريه. يظل تقييمه مخفيًا حتى بيعه.", "تعيد كل مزايدة ضبط المؤقت إلى 10 ثوانٍ. يضم أعلى مزايد اللاعب عند انتهاء الوقت.", "تخوض التشكيلات دوريًا محاكى، ثم يلتقي صاحبا المركزين الأول والثاني في النهائي. فز بالنهائي لتفز بالمزاد."],
+      reward: "تدرّب ضد الروبوتات كضيف. سجّل الدخول للعب ضمن التصنيف وكسب نقاط المزاد.",
     },
     it: {
       metaTitle: "Asta di calcio online – Crea la tua squadra | Quizball",
       metaDescription: "Gioca online ad Asta su Quizball. Fai offerte per i calciatori e costruisci la tua squadra. Puoi giocare come ospite senza creare un account.",
       title: "Asta di calcio",
       intro: "Costruisci una squadra di calcio con un’asta. Fai le tue offerte, tieni d’occhio il budget disponibile e scegli i calciatori che vuoi. Leggi le regole del turno prima di iniziare e gioca come ospite senza creare un account.",
-      howToPlay: ["I calciatori vengono proposti uno alla volta, con indizi sulla loro identità.", "Fai un’offerta contro gli altri allenatori: il miglior offerente si aggiudica il calciatore.", "Acquista calciatori sotto il loro valore di mercato e crea intesa nella rosa.", "Vince chi ottiene più punti grazie al profitto e al bonus intesa."],
+      howToPlay: ["I calciatori vengono proposti uno alla volta, con indizi sulla loro identità.", "Fai un’offerta contro gli altri allenatori: il miglior offerente si aggiudica il calciatore.", "Completa la formazione titolare rispettando il budget.", "Vince la squadra completa con la valutazione più alta."],
       reward: "Per ricevere monete e scalare la classifica serve un account; le aste da ospite sono solo allenamento.",
     },
     fr: {
       metaTitle: "Enchères foot : recrute ton équipe de rêve | QuizBall",
-      metaDescription: "Recrute ton équipe de rêve dans un draft façon mercato de football. Gère ton budget, choisis tes joueurs et joue en invité sans inscription sur QuizBall.",
+      metaDescription: "Aux enchères foot, recrute onze joueurs avec 300 M€. Choisis ta tactique et termine parmi les deux premiers du championnat pour jouer la finale.",
       title: "Enchères foot : recrute ton équipe de rêve",
-      intro: "Compose ton équipe de rêve dans un draft façon mercato. Fais tes offres, surveille ton budget et choisis tes joueurs. Lis les règles avant de jouer en invité, sans inscription.",
-      howToPlay: ["Les joueurs apparaissent un par un avec des indices pour les reconnaître.", "Enchéris face aux autres entraîneurs ; l’offre la plus élevée recrute le joueur.", "Complète ta compo sans dépasser le budget.", "L’équipe complète la mieux notée remporte la partie."],
-      reward: "Les récompenses en pièces et le rang nécessitent un compte ; les parties en invité servent à t’entraîner.",
+      intro: "Tu as 300 M€ pour composer ton onze. Affronte trois autres managers aux enchères. Tu connais le nom du joueur, mais sa note ne se dévoile qu’à la vente. Ton équipe gagnera-t-elle la finale ?",
+      howToPlay: ["Quatre managers s’assoient à la table. Chacun commence avec 300 M€ et recrute 11 joueurs pour la formation qu’il a choisie.", "Chaque lot est un vrai footballeur : tu vois sa photo, son poste, son club et son championnat. Sa note reste cachée jusqu’à la vente.", "Chaque offre relance le chrono de 10 secondes. À la fin, la meilleure offre remporte le joueur.", "Les effectifs jouent un championnat simulé, puis le premier et le deuxième s’affrontent en finale. Gagne la finale pour remporter les enchères."],
+      reward: "Entraîne-toi contre des bots en tant qu’invité. Connecte-toi pour jouer en classé et gagner des points d’enchères.",
     },
     el: {
       metaTitle: "Δημοπρασία ποδοσφαιριστών: φτιάξε την ομάδα των ονείρων σου",
-      metaDescription: "Παίξε τη Δημοπρασία ποδοσφαιριστών ως επισκέπτης, χωρίς εγγραφή. Διεκδίκησε παίκτες και φτιάξε ομάδα με το διαθέσιμο όριο· δες τους κανόνες πριν αρχίσεις.",
+      metaDescription: "Στη δημοπρασία ποδοσφαιριστών έχεις 300 εκατ. € για 11 παίκτες. Διάλεξε τακτική και τερμάτισε στην πρώτη δυάδα για να παίξεις στον τελικό.",
       title: "Δημοπρασία ποδοσφαιριστών: φτιάξε την ομάδα των ονείρων σου",
-      intro: "Φτιάξε ποδοσφαιρική ομάδα σε δημοπρασία. Κάνε προσφορές, παρακολούθησε το διαθέσιμο όριο και διάλεξε τους παίκτες που θέλεις. Διάβασε τους κανόνες του γύρου πριν αρχίσεις και παίξε ως επισκέπτης χωρίς εγγραφή.",
-      howToPlay: ["Οι παίκτες εμφανίζονται ένας ένας μαζί με στοιχεία για το ποιοι είναι.", "Ανταγωνίσου τους άλλους προπονητές στις προσφορές· η υψηλότερη προσφορά αποκτά τον παίκτη.", "Συμπλήρωσε την ενδεκάδα σου μέσα στο διαθέσιμο όριο.", "Κερδίζει η καλύτερη πλήρης ομάδα."],
-      reward: "Για ανταμοιβές νομισμάτων και θέση χρειάζεται λογαριασμός· οι δημοπρασίες επισκεπτών είναι για εξάσκηση.",
+      intro: "Έχεις 300 εκατ. € για να φτιάξεις την ενδεκάδα σου. Διεκδίκησε πραγματικούς παίκτες απέναντι σε τρεις μάνατζερ. Ξέρεις ποιος πωλείται, αλλά η βαθμολογία του εμφανίζεται μετά την πώληση. Θα κερδίσεις τον τελικό;",
+      howToPlay: ["Τέσσερις μάνατζερ κάθονται στο τραπέζι. Όλοι ξεκινούν με €300M και αποκτούν 11 παίκτες για τη διάταξη που διάλεξαν.", "Κάθε παρτίδα είναι ένας αληθινός ποδοσφαιριστής: βλέπεις φωτογραφία, θέση, ομάδα και πρωτάθλημα. Η βαθμολογία του μένει κρυφή μέχρι να πουληθεί.", "Κάθε προσφορά ξεκινά ξανά τα 10 δευτερόλεπτα. Όταν λήξει ο χρόνος, ο παίκτης πηγαίνει στον πλειοδότη.", "Οι ομάδες παίζουν ένα προσομοιωμένο πρωτάθλημα και μετά ο πρώτος και ο δεύτερος συναντιούνται στον τελικό. Κέρδισε τον τελικό για να κερδίσεις τη δημοπρασία."],
+      reward: "Κάνε προπόνηση με bot ως επισκέπτης. Συνδέσου για να παίξεις στην κατάταξη και να κερδίσεις πόντους δημοπρασίας.",
     },
   }),
   mode("friendly", "/friend", "match", {
@@ -1660,7 +1666,7 @@ export const GAME_PAGES: GamePageEntry[] = [
       metaDescription: "Reta a un amigo a un partido de trivia de fútbol en Quizball. Crea o únete a una partida amistosa en tu navegador.",
       title: "Juega un partido amistoso de trivia de fútbol",
       intro: "Juega un partido de trivia futbolera con un amigo. Crea una sala o únete con la invitación y responded cara a cara. Los puntos de clasificación y los premios de la Weekend League pertenecen a sus modos competitivos.",
-      howToPlay: ["Crea una sala y comparte la invitación, o únete a la sala de un amigo.", "Los dos respondéis las mismas preguntas contrarreloj.", "Las respuestas correctas más rápidas puntúan más.", "Gana quien tenga más puntos tras la última pregunta."],
+      howToPlay: ["Crea una sala y comparte la invitación, o únete a la sala de un amigo.", "Los dos responden las mismas preguntas contrarreloj.", "Las respuestas correctas más rápidas puntúan más.", "Gana quien tenga más puntos tras la última pregunta."],
       reward: "Los amistosos no dan puntos de clasificación.",
     },
     tr: {
@@ -2146,12 +2152,12 @@ export const GAME_PAGES: GamePageEntry[] = [
       reward: "გუშინდელი დაფა ანგარიშის გარეშე ითამაშე; დღევანდელისთვის, სერიისა და დღის რეიტინგისთვის შედი ანგარიშში.",
     },
     es: {
-      metaTitle: "Buscaminas futbolero — Encontrá a los 12 y esquivá las 4 minas | QuizBall",
-      metaDescription: "El buscaminas futbolero de jugadores (buscaminas de fútbol): 5 rondas rápidas de 16 futbolistas y un desafío extendido opcional. Tocá a los 12 que cumplen la consigna y esquivá las 4 minas. Un tablero nuevo cada día.",
+      metaTitle: "Buscaminas futbolero — Encuentra a los 12 y esquiva las 4 minas | QuizBall",
+      metaDescription: "El buscaminas futbolero de jugadores (buscaminas de fútbol): 5 rondas rápidas de 16 futbolistas y un desafío extendido opcional. Toca a los 12 que cumplen la consigna y esquiva las 4 minas. Un tablero nuevo cada día.",
       title: "Buscaminas futbolero",
-      intro: "Cada ronda muestra 16 futbolistas y una consigna. Doce la cumplen y cuatro son minas. Encontrá a los correctos, plantate antes de pisar una mina. La partida del día son 5 rondas rápidas; si querés más, siguen 15 rondas más difíciles en el desafío extendido.",
-      howToPlay: ["Leé la consigna: una temporada de un club, la planilla de una final, dónde nacieron…", "Tocá a los jugadores que la cumplen. Cada acierto suma un punto al pozo de la ronda.", "Si tocás una mina perdés los puntos de esa ronda. Plantate cuando quieras para guardarlos.", "Encontrá a los 12 para una ronda perfecta con +3 de bonus. Compartí tus 5 cuadraditos."],
-      reward: "Sin cuenta jugás el tablero de ayer; con tu cuenta, el de hoy, tu racha y el ranking del día.",
+      intro: "Cada ronda muestra 16 futbolistas y una consigna. Doce la cumplen y cuatro son minas. Encuentra a los correctos, plántate antes de pisar una mina. La partida del día son 5 rondas rápidas; si quieres más, siguen 15 rondas más difíciles en el desafío extendido.",
+      howToPlay: ["Lee la consigna: una temporada de un club, la planilla de una final, dónde nacieron…", "Toca a los jugadores que la cumplen. Cada acierto suma un punto al pozo de la ronda.", "Si tocas una mina pierdes los puntos de esa ronda. Plántate cuando quieras para guardarlos.", "Encuentra a los 12 para una ronda perfecta con +3 de bonus. Comparte tus 5 cuadraditos."],
+      reward: "Sin cuenta juegas el tablero de ayer; con tu cuenta, el de hoy, tu racha y el ranking del día.",
     },
     tr: {
       metaTitle: "Futbol Mayın Tarlası — 12'yi Bul, 4 Mayından Kaç | QuizBall",
@@ -2244,12 +2250,12 @@ export const GAME_PAGES: GamePageEntry[] = [
       reward: "წინა დღეები ანგარიშის გარეშე ითამაშე; დღევანდელისთვის, სერიისა და დღის რეიტინგისთვის შედი ანგარიშში.",
     },
     es: {
-      metaTitle: "Pistas futboleras — Adiviná el jugador con 10 pistas | QuizBall",
-      metaDescription: "Pistas futboleras online: 10 jugadores por día con 10 pistas cada uno. Adiviná con la primera y ganás 10 puntos, o jugá 1 vs 1 contra un amigo.",
+      metaTitle: "Pistas futboleras — Adivina el jugador con 10 pistas | QuizBall",
+      metaDescription: "Pistas futboleras online: 10 jugadores por día con 10 pistas cada uno. Adivina con la primera y ganas 10 puntos, o juega 1 vs 1 contra un amigo.",
       title: "Pistas futboleras",
-      intro: "Un futbolista oculto y diez pistas que van de lo más difícil a lo más fácil. Pedí las pistas de a una, escribí el apellido cuando lo tengas y sumá hasta 10 puntos por jugador. Diez jugadores nuevos cada día.",
-      howToPlay: ["La primera pista es gratis: de dónde es, en qué puesto juega, un dato vago…", "Revelá pistas de a una. Cada pista que abrís baja los puntos en juego de 10 a 1.", "Escribí el apellido (las tildes no importan). Si le errás, tenés un intento más y como máximo tres pistas.", "Diez jugadores por día, 100 puntos como máximo. Compartí tus diez cuadraditos."],
-      reward: "Sin cuenta jugás los días anteriores; con tu cuenta, las pistas de hoy, tu racha y el ranking del día.",
+      intro: "Un futbolista oculto y diez pistas que van de lo más difícil a lo más fácil. Pide las pistas de a una, escribe el apellido cuando lo tengas y suma hasta 10 puntos por jugador. Diez jugadores nuevos cada día.",
+      howToPlay: ["La primera pista es gratis: de dónde es, en qué puesto juega, un dato vago…", "Revela pistas de a una. Cada pista que abres baja los puntos en juego de 10 a 1.", "Escribe el apellido (las tildes no importan). Si fallas, tienes un intento más y como máximo tres pistas.", "Diez jugadores por día, 100 puntos como máximo. Comparte tus diez cuadraditos."],
+      reward: "Sin cuenta juegas los días anteriores; con tu cuenta, las pistas de hoy, tu racha y el ranking del día.",
     },
     tr: {
       metaTitle: "Futbolcu Tahmin Etme Oyunu — 10 İpucuyla Oyuncuyu Bil | QuizBall",
@@ -2343,11 +2349,11 @@ export const GAME_PAGES: GamePageEntry[] = [
     },
     es: {
       metaTitle: "Adivina el minuto exacto del gol — ¿En qué minuto? futbolero | QuizBall",
-      metaDescription: "Juego online de fútbol: 10 goles famosos por día del Mundial, la Champions y la Copa América. Adiviná en qué minuto entró cada gol: el minuto exacto vale 3 puntos. Jugá solo o 1 vs 1 con un amigo.",
+      metaDescription: "Juego online de fútbol: 10 goles famosos por día del Mundial, la Champions y la Copa América. Adivina en qué minuto entró cada gol: el minuto exacto vale 3 puntos. Juega solo o 1 vs 1 con un amigo.",
       title: "Adivina el minuto exacto del gol",
-      intro: "¿En qué minuto? Un gol famoso, el partido y el goleador: vos decís el minuto. Diez goles por día de finales del Mundial, noches de Champions y clásicos de la Copa América. El minuto exacto vale 3 puntos, quedar cerca también suma, y podés desafiar a un amigo a un duelo 1 vs 1 donde el que más se acerca se lleva el gol.",
-      howToPlay: ["Mirá la tarjeta: el partido, el resultado final, la instancia y quién hizo el gol.", "Escribí el minuto en que creés que entró. El tiempo añadido se suma: 90+3 es el minuto 93.", "Minuto exacto: 3 puntos. A 2 minutos o menos: 2. A 5 o menos: 1.", "Diez goles por día, 30 puntos como máximo. Compartí tus diez cuadraditos o jugá 1 vs 1 con un amigo."],
-      reward: "Sin cuenta jugás los días anteriores; con tu cuenta, los goles de hoy, tu racha y el ranking del día.",
+      intro: "¿En qué minuto? Un gol famoso, el partido y el goleador: tú dices el minuto. Diez goles por día de finales del Mundial, noches de Champions y clásicos de la Copa América. El minuto exacto vale 3 puntos, quedar cerca también suma, y puedes desafiar a un amigo a un duelo 1 vs 1 donde el que más se acerca se lleva el gol.",
+      howToPlay: ["Mira la tarjeta: el partido, el resultado final, la instancia y quién hizo el gol.", "Escribe el minuto en que crees que entró. El tiempo añadido se suma: 90+3 es el minuto 93.", "Minuto exacto: 3 puntos. A 2 minutos o menos: 2. A 5 o menos: 1.", "Diez goles por día, 30 puntos como máximo. Comparte tus diez cuadraditos o juega 1 vs 1 con un amigo."],
+      reward: "Sin cuenta juegas los días anteriores; con tu cuenta, los goles de hoy, tu racha y el ranking del día.",
     },
     tr: {
       metaTitle: "Gol Dakikası Tahmin Oyunu — Kaçıncı Dakika? | QuizBall",
@@ -2440,12 +2446,12 @@ export const GAME_PAGES: GamePageEntry[] = [
       reward: "წინა დღეები ანგარიშის გარეშე ითამაშე; დღევანდელისთვის, სერიისა და დღის რეიტინგისთვის შედი ანგარიშში.",
     },
     es: {
-      metaTitle: "Último en pie futbolero — Nombrá todas las respuestas | QuizBall",
-      metaDescription: "5 categorías por día con listas cerradas: un plantel mundialista, los campeones de la Libertadores. Nombrá respuestas con el reloj cada vez más corto, o jugá 1 vs 1 con un amigo.",
+      metaTitle: "Último en pie futbolero — Nombra todas las respuestas | QuizBall",
+      metaDescription: "5 categorías por día con listas cerradas: un plantel mundialista, los campeones de la Libertadores. Nombra respuestas con el reloj cada vez más corto, o juega 1 vs 1 con un amigo.",
       title: "Último en pie futbolero",
-      intro: "Cada día llegan cinco categorías futboleras con lista cerrada: un plantel mundialista, los campeones de la Libertadores, los goleadores de un club. Nombrá las respuestas una tras otra mientras el reloj se acorta con cada acierto, de 20 segundos a 6. Tres errores seguidos o el reloj en cero y se termina la categoría.",
-      howToPlay: ["Leé la categoría: la lista es cerrada, así que cada respuesta está bien o está mal.", "Nombrá respuestas una tras otra. El reloj arranca en 20 segundos y se acorta con cada acierto, hasta 6.", "Tres errores seguidos o el reloj en cero terminan la categoría. Cada respuesta suma 1 punto.", "Nombrá la lista completa y te llevás +5 de bonus. Compartí tus cinco cuadraditos."],
-      reward: "Sin cuenta jugás los días anteriores; con tu cuenta, las categorías de hoy, tu racha y el ranking del día.",
+      intro: "Cada día llegan cinco categorías futboleras con lista cerrada: un plantel mundialista, los campeones de la Libertadores, los goleadores de un club. Nombra las respuestas una tras otra mientras el reloj se acorta con cada acierto, de 20 segundos a 6. Tres errores seguidos o el reloj en cero y se termina la categoría.",
+      howToPlay: ["Lee la categoría: la lista es cerrada, así que cada respuesta está bien o está mal.", "Nombra respuestas una tras otra. El reloj arranca en 20 segundos y se acorta con cada acierto, hasta 6.", "Tres errores seguidos o el reloj en cero terminan la categoría. Cada respuesta suma 1 punto.", "Nombra la lista completa y te llevas +5 de bonus. Comparte tus cinco cuadraditos."],
+      reward: "Sin cuenta juegas los días anteriores; con tu cuenta, las categorías de hoy, tu racha y el ranking del día.",
     },
     tr: {
       metaTitle: "Futbolcu Sayma Oyunu — Süre Bitmeden Listeyi Say | QuizBall",
@@ -2538,12 +2544,12 @@ export const GAME_PAGES: GamePageEntry[] = [
       reward: "წინა დღეები ანგარიშის გარეშე ითამაშე; დღევანდელი ათი წყვილისთვის და დღის რეიტინგისთვის შედი ანგარიშში.",
     },
     es: {
-      metaTitle: "Jugador en común — Nombrá un futbolista que jugó en los dos clubes | QuizBall",
-      metaDescription: "Juego diario de fútbol: aparecen dos clubes y tenés 20 segundos para nombrar a un jugador que pasó por los dos. 10 pares por día, o competí con hasta 5 amigos en una sala.",
+      metaTitle: "Jugador en común — Nombra un futbolista que jugó en los dos clubes | QuizBall",
+      metaDescription: "Juego diario de fútbol: aparecen dos clubes y tienes 20 segundos para nombrar a un jugador que pasó por los dos. 10 pares por día, o compite con hasta 5 amigos en una sala.",
       title: "Jugador en común",
-      intro: "Aparecen dos clubes en pantalla: Boca y River, Real Madrid y Barcelona, América y Chivas. Tenés 20 segundos para escribir un futbolista que jugó en los dos. Diez pares cada día, un punto por cada uno que encontrás y un ranking diario para los más rápidos.",
-      howToPlay: ["Los dos escudos aparecen al mismo tiempo.", "Escribí cualquier futbolista que jugó en los dos clubes. Alcanza con el apellido y se perdonan errores de tipeo.", "Tenés 20 segundos por par. Una respuesta incorrecta te frena 1 segundo, así que tirar nombres al azar no sirve.", "Cada par encontrado vale 1 punto. Con el mismo puntaje, el más rápido queda arriba. Compartí tu resultado o desafiá a tus amigos en una sala."],
-      reward: "Sin cuenta jugás los días anteriores; con tu cuenta, los diez pares de hoy y el ranking del día.",
+      intro: "Aparecen dos clubes en pantalla: Boca y River, Real Madrid y Barcelona, América y Chivas. Tienes 20 segundos para escribir un futbolista que jugó en los dos. Diez pares cada día, un punto por cada uno que encuentras y un ranking diario para los más rápidos.",
+      howToPlay: ["Los dos escudos aparecen al mismo tiempo.", "Escribe cualquier futbolista que jugó en los dos clubes. Alcanza con el apellido y se perdonan errores de tipeo.", "Tienes 20 segundos por par. Una respuesta incorrecta te frena 1 segundo, así que tirar nombres al azar no sirve.", "Cada par encontrado vale 1 punto. Con el mismo puntaje, el más rápido queda arriba. Comparte tu resultado o desafía a tus amigos en una sala."],
+      reward: "Sin cuenta juegas los días anteriores; con tu cuenta, los diez pares de hoy y el ranking del día.",
     },
     tr: {
       metaTitle: "Ortak Futbolcu Bulma Oyunu — İki Takımda da Oynayan Futbolcuyu Bul | QuizBall",
@@ -2637,11 +2643,11 @@ export const GAME_PAGES: GamePageEntry[] = [
     },
     es: {
       metaTitle: "Cadena de futbolistas — El juego de la última letra | QuizBall",
-      metaDescription: "El juego de palabras encadenadas del fútbol: nombrá un futbolista que empiece con la última letra del anterior. 10 segundos por nombre, tres cadenas por día, o jugá con amigos.",
+      metaDescription: "El juego de palabras encadenadas del fútbol: nombra un futbolista que empiece con la última letra del anterior. 10 segundos por nombre, tres cadenas por día, o juega con amigos.",
       title: "Cadena de futbolistas",
-      intro: "Te damos un futbolista; vos respondés con otro cuyo nombre empiece con la última letra del suyo. Tenés 10 segundos por nombre y el reloj se acorta a medida que la cadena crece. Tres cadenas por día: ¿cuántos futbolistas podés nombrar?",
-      howToPlay: ["El juego te da un futbolista para empezar y te muestra la letra que necesitás.", "Escribí un futbolista cuyo nombre o apellido empiece con esa letra. Anthony Martial sirve para la A y para la M.", "Tenés 10 segundos por nombre; cada cinco nombres el reloj se acorta un segundo. Ningún futbolista vale dos veces.", "Cuando se acaba el reloj termina la cadena y empieza otra. Tres cadenas por día; tu puntaje es cada futbolista que nombraste."],
-      reward: "Sin cuenta jugás los días anteriores; con tu cuenta, las cadenas de hoy y el ranking del día.",
+      intro: "Te damos un futbolista; tú respondes con otro cuyo nombre empiece con la última letra del suyo. Tienes 10 segundos por nombre y el reloj se acorta a medida que la cadena crece. Tres cadenas por día: ¿cuántos futbolistas puedes nombrar?",
+      howToPlay: ["El juego te da un futbolista para empezar y te muestra la letra que necesitas.", "Escribe un futbolista cuyo nombre o apellido empiece con esa letra. Anthony Martial sirve para la A y para la M.", "Tienes 10 segundos por nombre; cada cinco nombres el reloj se acorta un segundo. Ningún futbolista vale dos veces.", "Cuando se acaba el reloj termina la cadena y empieza otra. Tres cadenas por día; tu puntaje es cada futbolista que nombraste."],
+      reward: "Sin cuenta juegas los días anteriores; con tu cuenta, las cadenas de hoy y el ranking del día.",
     },
     tr: {
       metaTitle: "Son Harfle Futbolcu — Son Harften Futbolcu Bulma Oyunu | QuizBall",
@@ -2734,12 +2740,12 @@ export const GAME_PAGES: GamePageEntry[] = [
       reward: "წინა დღეები ანგარიშის გარეშე ითამაშე; დღევანდელი დოღისთვის და დღის რეიტინგისთვის შედი ანგარიშში.",
     },
     es: {
-      metaTitle: "Carrera de caballos futbolera — Elegí la estadística y corré | QuizBall",
-      metaDescription: "La carrera de caballos futbolera: tu selección contra tres en un torneo. Elegí las estadísticas que lidera y llegá primero a la meta. Una carrera por día, o de 2 a 4 amigos en una sala.",
+      metaTitle: "Carrera de caballos futbolera — Elige la estadística y corre | QuizBall",
+      metaDescription: "La carrera de caballos futbolera: tu selección contra tres en un torneo. Elige las estadísticas que lidera y llega primero a la meta. Una carrera por día, o de 2 a 4 amigos en una sala.",
       title: "Carrera de caballos futbolera",
-      intro: "Elegí una selección en un torneo: Uruguay en la Copa América, Marruecos en el Mundial. Tres selecciones rivales corren contra vos. Elegí una estadística que creas que lidera tu selección, como más goles en un partido o menos goles recibidos, y si acertás tu bandera avanza un casillero. Si te equivocás, avanza la selección que de verdad la lidera.",
-      howToPlay: ["La carrera del día es un torneo y cuatro selecciones, las mismas para todos: elegí la tuya y las otras tres son tus rivales. Vos necesitás cinco casilleros, cada rival tres.", "Elegí una estadística de la lista o escribila: victorias, penales, vallas invictas, tarjetas rojas, remontadas y más. Cada estadística es un dato real de ese torneo.", "La selección que lidera la estadística avanza un casillero, la haya elegido quien la haya elegido. Si hay empate, avanzan todas las que comparten el primer lugar.", "Llegá a la meta antes que las rivales, con la menor cantidad de elecciones. Cinco de cinco es una carrera perfecta."],
-      reward: "Sin cuenta jugás los días anteriores; con tu cuenta, la carrera de hoy y el ranking del día.",
+      intro: "Elige una selección en un torneo: Uruguay en la Copa América, Marruecos en el Mundial. Tres selecciones rivales corren contra ti. Elige una estadística que creas que lidera tu selección, como más goles en un partido o menos goles recibidos, y si aciertas tu bandera avanza un casillero. Si te equivocas, avanza la selección que de verdad la lidera.",
+      howToPlay: ["La carrera del día es un torneo y cuatro selecciones, las mismas para todos: elige la tuya y las otras tres son tus rivales. Tú necesitas cinco casilleros, cada rival tres.", "Elige una estadística de la lista o escríbela: victorias, penales, vallas invictas, tarjetas rojas, remontadas y más. Cada estadística es un dato real de ese torneo.", "La selección que lidera la estadística avanza un casillero, la haya elegido quien la haya elegido. Si hay empate, avanzan todas las que comparten el primer lugar.", "Llega a la meta antes que las rivales, con la menor cantidad de elecciones. Cinco de cinco es una carrera perfecta."],
+      reward: "Sin cuenta juegas los días anteriores; con tu cuenta, la carrera de hoy y el ranking del día.",
     },
     tr: {
       metaTitle: "Futbol At Yarışı — İstatistiği Seç, Milli Takımınla Yarış | QuizBall",
@@ -2832,12 +2838,12 @@ export const GAME_PAGES: GamePageEntry[] = [
       reward: "წინა დღეები ანგარიშის გარეშე ითამაშე; დღევანდელი დაფისთვის და დღის რეიტინგისთვის შედი ანგარიშში.",
     },
     es: {
-      metaTitle: "Codenames Futbolero — Una pista, encontrá tus cartas | QuizBall",
-      metaDescription: "El Codenames futbolero: 20 cartas con dibujos, una pista de fútbol y un número. Encontrá tus 8 cartas y esquivá el Autogol. Un tablero nuevo por día, o de 2 a 8 amigos en equipos.",
+      metaTitle: "Codenames Futbolero — Una pista, encuentra tus cartas | QuizBall",
+      metaDescription: "El Codenames futbolero: 20 cartas con dibujos, una pista de fútbol y un número. Encuentra tus 8 cartas y esquiva el Autogol. Un tablero nuevo por día, o de 2 a 8 amigos en equipos.",
       title: "Codenames Futbolero",
-      intro: "Veinte cartas con dibujos de fútbol: caricaturas de leyendas, estadios famosos y memes futboleros. Tu Ojeador da una pista futbolera y un número, como “Ferguson · 2” o “Mano de Dios · 1”, y vos encontrás las cartas que señala. Ocho cartas son de tu equipo y una es el Autogol: si la das vuelta, se termina la partida.",
-      howToPlay: ["El tablero del día son 20 cartas, las mismas para todos: 8 son tuyas, 7 del rival, 4 neutrales y una es el Autogol. Solo el Ojeador sabe cuál es cuál.", "El Ojeador bot te da tres pistas, de a una: una palabra de fútbol y un número, como “Real Madrid · 3”. El número dice a cuántas de tus cartas apunta.", "Da vuelta una carta que creas que encaja. Si acertás, seguís con la pista; una carta rival o neutral la termina y llega la siguiente.", "Encontrá las 8 antes de que se acaben las pistas. El Autogol termina la partida al instante. Compartí tu tablero y subí en el ranking del día."],
-      reward: "Sin cuenta jugás los días anteriores; con tu cuenta, el tablero de hoy y el ranking del día.",
+      intro: "Veinte cartas con dibujos de fútbol: caricaturas de leyendas, estadios famosos y memes futboleros. Tu Ojeador da una pista futbolera y un número, como “Ferguson · 2” o “Mano de Dios · 1”, y tú encuentras las cartas que señala. Ocho cartas son de tu equipo y una es el Autogol: si la das vuelta, se termina la partida.",
+      howToPlay: ["El tablero del día son 20 cartas, las mismas para todos: 8 son tuyas, 7 del rival, 4 neutrales y una es el Autogol. Solo el Ojeador sabe cuál es cuál.", "El Ojeador bot te da tres pistas, de a una: una palabra de fútbol y un número, como “Real Madrid · 3”. El número dice a cuántas de tus cartas apunta.", "Da vuelta una carta que creas que encaja. Si aciertas, sigues con la pista; una carta rival o neutral la termina y llega la siguiente.", "Encuentra las 8 antes de que se acaben las pistas. El Autogol termina la partida al instante. Comparte tu tablero y sube en el ranking del día."],
+      reward: "Sin cuenta juegas los días anteriores; con tu cuenta, el tablero de hoy y el ranking del día.",
     },
     tr: {
       metaTitle: "Futbol Codenames — Tek İpucuyla Kartlarını Bul | QuizBall",
@@ -2930,12 +2936,12 @@ export const GAME_PAGES: GamePageEntry[] = [
       reward: "წინა დღეები ანგარიშის გარეშე ითამაშე; დღევანდელი ბარათებისა და დღის რეიტინგისთვის შედი ანგარიშში.",
     },
     es: {
-      metaTitle: "Dato falso futbolero — Encontrá el dato falso | QuizBall",
+      metaTitle: "Dato falso futbolero — Encuentra el dato falso | QuizBall",
       metaDescription: "Dato falso futbolero: un futbolista, una afirmación y cinco opciones. Cuatro son verdaderas y una es falsa. 10 cartas por día, dos comodines, o de 2 a 6 amigos en una sala.",
       title: "Dato falso futbolero",
-      intro: "Un futbolista, una afirmación y cinco opciones: “jugó en TODOS estos clubes”, “usó TODOS estos dorsales”. Cuatro son verdaderas y una es falsa. Encontrá la que no encaja antes de que se acaben los 30 segundos.",
-      howToPlay: ["Cada carta muestra a un futbolista y una afirmación, como todos los clubes en los que jugó, las ligas, los Mundiales a los que fue convocado, sus dorsales o sus títulos, con cinco opciones debajo.", "Cuatro opciones son verdaderas y una es falsa. Tocá la que creés que es falsa y confirmala. Tenés 30 segundos por carta.", "Acertar vale +1. Dos comodines, uno de cada por día: Descartar 2 tacha dos opciones verdaderas y Doble o nada da +2 si acertás y −1 si fallás.", "Son diez cartas por día, las mismas para todos. Al terminar ves tu puntaje, compartís tu grilla y subís en el ranking del día."],
-      reward: "Sin cuenta jugás los días anteriores; con tu cuenta, las cartas de hoy y el ranking del día.",
+      intro: "Un futbolista, una afirmación y cinco opciones: “jugó en TODOS estos clubes”, “usó TODOS estos dorsales”. Cuatro son verdaderas y una es falsa. Encuentra la que no encaja antes de que se acaben los 30 segundos.",
+      howToPlay: ["Cada carta muestra a un futbolista y una afirmación, como todos los clubes en los que jugó, las ligas, los Mundiales a los que fue convocado, sus dorsales o sus títulos, con cinco opciones debajo.", "Cuatro opciones son verdaderas y una es falsa. Toca la que crees que es falsa y confírmala. Tienes 30 segundos por carta.", "Acertar vale +1. Dos comodines, uno de cada por día: Descartar 2 tacha dos opciones verdaderas y Doble o nada da +2 si aciertas y −1 si fallas.", "Son diez cartas por día, las mismas para todos. Al terminar ves tu puntaje, compartes tu grilla y subes en el ranking del día."],
+      reward: "Sin cuenta juegas los días anteriores; con tu cuenta, las cartas de hoy y el ranking del día.",
     },
     tr: {
       metaTitle: "Hangisi Yanlış? — Yanlış Futbol Bilgisini Bul | QuizBall",
@@ -3028,12 +3034,12 @@ export const GAME_PAGES: GamePageEntry[] = [
       reward: "წინა დაფები ანგარიშის გარეშე ითამაშე; დღევანდელი დაფისა და დღის რეიტინგისთვის შედი ანგარიშში.",
     },
     es: {
-      metaTitle: "Conexiones futboleras — Encontrá los grupos ocultos | QuizBall",
-      metaDescription: "Conexiones futboleras: 16 futbolistas esconden 4 grupos de 4. Encontrá la conexión de cada uno antes de 4 errores. Un tablero nuevo por día, o un 1v1 con un amigo.",
+      metaTitle: "Conexiones futboleras — Encuentra los grupos ocultos | QuizBall",
+      metaDescription: "Conexiones futboleras: 16 futbolistas esconden 4 grupos de 4. Encuentra la conexión de cada uno antes de 4 errores. Un tablero nuevo por día, o un 1v1 con un amigo.",
       title: "Conexiones futboleras",
-      intro: "Dieciséis futbolistas, cuatro grupos ocultos de cuatro, y cada grupo comparte una conexión. Descubrí qué los une, elegí a los cuatro y enviá. Ojo con las trampas: hay jugadores que parecen entrar en dos grupos.",
-      howToPlay: ["Cada tablero tiene 16 futbolistas que esconden 4 grupos de 4. Elegí 4 jugadores que compartan una conexión y tocá Enviar.", "Si acertás, el grupo queda fijo. Un intento fallido cuenta como un error, y si tres de tus cuatro son correctos te avisa «¡Te faltó uno!». Con cuatro errores se termina el tablero. Repetir un cuarteto que ya probaste no cuesta nada.", "El tablero del día es el mismo para todos. El ranking ordena primero por grupos encontrados, después por menos errores y después por tiempo. Al terminar, compartí tu grilla, y los tableros anteriores los podés rejugar cuando quieras.", "Con un amigo jugás un 1v1 en 5 tableros. Se juega por turnos, con un intento por turno, acierto o fallo. Cuando ya salieron 3 grupos, a quien le toca elige la última conexión entre 4 opciones y gana un punto si acierta. No hay monedas ni RP en juego."],
-      reward: "Sin cuenta jugás los días anteriores; con tu cuenta, el tablero de hoy y el ranking del día.",
+      intro: "Dieciséis futbolistas, cuatro grupos ocultos de cuatro, y cada grupo comparte una conexión. Descubre qué los une, elige a los cuatro y envía. Ojo con las trampas: hay jugadores que parecen entrar en dos grupos.",
+      howToPlay: ["Cada tablero tiene 16 futbolistas que esconden 4 grupos de 4. Elige 4 jugadores que compartan una conexión y toca Enviar.", "Si aciertas, el grupo queda fijo. Un intento fallido cuenta como un error, y si tres de tus cuatro son correctos te avisa «¡Te faltó uno!». Con cuatro errores se termina el tablero. Repetir un cuarteto que ya probaste no cuesta nada.", "El tablero del día es el mismo para todos. El ranking ordena primero por grupos encontrados, después por menos errores y después por tiempo. Al terminar, comparte tu grilla, y los tableros anteriores los puedes rejugar cuando quieras.", "Con un amigo juegas un 1v1 en 5 tableros. Se juega por turnos, con un intento por turno, acierto o fallo. Cuando ya salieron 3 grupos, a quien le toca elige la última conexión entre 4 opciones y gana un punto si acierta. No hay monedas ni RP en juego."],
+      reward: "Sin cuenta juegas los días anteriores; con tu cuenta, el tablero de hoy y el ranking del día.",
     },
     tr: {
       metaTitle: "Futbol Connections — Gizli Grupları Bul | QuizBall",
@@ -3127,11 +3133,11 @@ export const GAME_PAGES: GamePageEntry[] = [
     },
     es: {
       metaTitle: "Dardos futboleros 501 — Dardos con futbolistas | QuizBall",
-      metaDescription: "Dardos futboleros 501: empezá en 501 y nombrá futbolistas de la categoría; su número se resta. Cerrá entre 0 y −10. Una partida por día o salas de 2 a 6.",
+      metaDescription: "Dardos futboleros 501: empieza en 501 y nombra futbolistas de la categoría; su número se resta. Cierra entre 0 y −10. Una partida por día o salas de 2 a 6.",
       title: "Dardos futboleros 501",
-      intro: "Dardos con futbolistas. Empezás en 501 y cada dardo es un futbolista de la categoría del día: su número en ella se resta de tu puntaje. Quedate entre 0 y −10 para cerrar, con la menor cantidad de dardos posible.",
-      howToPlay: ["Empezás en 501. Nombrá a un futbolista de la categoría: es tu dardo, y su número (partidos, goles o lo que cuente la categoría) se resta de tu puntaje.", "Cerrás si quedás entre 0 y −10. Un número de más de 180 no suma, y si te pasás de −10 el dardo se gasta y tu puntaje queda igual. Un nombre que no está en la categoría también gasta un dardo y no suma.", "Tenés 10 dardos. Un nombre que ya tiraste, o uno que no encontramos, no cuesta nada: revisá la ortografía y volvé a tirar. El ranking del día ordena primero por menos dardos y después por cercanía a 0.", "Con amigos, abrí una sala de 2 a 6 jugadores. Tiran por turnos, cada uno sobre su propio 501. Cuando alguien cierra, se termina la ronda y gana la manga quien está más cerca de 0. Se juega al mejor de 3 mangas."],
-      reward: "Sin cuenta jugás los días anteriores; con tu cuenta, el juego de hoy y el ranking del día.",
+      intro: "Dardos con futbolistas. Empiezas en 501 y cada dardo es un futbolista de la categoría del día: su número en ella se resta de tu puntaje. Quédate entre 0 y −10 para cerrar, con la menor cantidad de dardos posible.",
+      howToPlay: ["Empiezas en 501. Nombra a un futbolista de la categoría: es tu dardo, y su número (partidos, goles o lo que cuente la categoría) se resta de tu puntaje.", "Cierras si quedas entre 0 y −10. Un número de más de 180 no suma, y si te pasas de −10 el dardo se gasta y tu puntaje queda igual. Un nombre que no está en la categoría también gasta un dardo y no suma.", "Tienes 10 dardos. Un nombre que ya tiraste, o uno que no encontramos, no cuesta nada: revisa la ortografía y vuelve a tirar. El ranking del día ordena primero por menos dardos y después por cercanía a 0.", "Con amigos, abre una sala de 2 a 6 jugadores. Tiran por turnos, cada uno sobre su propio 501. Cuando alguien cierra, se termina la ronda y gana la manga quien está más cerca de 0. Se juega al mejor de 3 mangas."],
+      reward: "Sin cuenta juegas los días anteriores; con tu cuenta, el juego de hoy y el ranking del día.",
     },
     tr: {
       metaTitle: "Futbol Dart Oyunu 501 — Futbolcularla Dart | QuizBall",
@@ -3224,12 +3230,12 @@ export const GAME_PAGES: GamePageEntry[] = [
       reward: "უფასოა, ჩამოტვირთვა არ სჭირდება. წინა დღეები და თავისუფალი თამაში ანგარიშის გარეშე ითამაშე; დღევანდელი დრაფტისა და რეიტინგისთვის შედი ანგარიშში.",
     },
     es: {
-      metaTitle: "Draft futbolero: armá tu once con temporadas reales | QuizBall",
-      metaDescription: "Draft futbolero: girá un club y una temporada reales, fichá un jugador, armá tu once y jugá la temporada. Un draft por día, juego libre y salas de 2 a 6.",
+      metaTitle: "Draft futbolero: arma tu once con temporadas reales | QuizBall",
+      metaDescription: "Draft futbolero: gira un club y una temporada reales, ficha un jugador, arma tu once y juega la temporada. Un draft por día, juego libre y salas de 2 a 6.",
       title: "Draft futbolero",
-      intro: "Girá un club y una temporada reales, fichá a uno de sus jugadores y repetí hasta tener tu once completo. Después tu equipo juega una temporada de liga simulada y ves cuánto valían tus elecciones.",
-      howToPlay: ["Girá un club y una temporada reales y fichá a uno de sus jugadores. Repetí hasta completar los 11 puestos de tu equipo.", "Tenés €300M para comprar tu once. Los mejores jugadores cuestan más, así que una ganga con menos valoración puede ser la compra inteligente, y un juvenil de 50 siempre es gratis.", "Después tu equipo juega una temporada de liga simulada. Cada día hay un draft nuevo, con los mismos giros para todos y un ranking. Cuando ya jugaste el de hoy, podés abrir cualquier equipo del ranking y jugar tu once contra él.", "En juego libre elegís la liga (Premier League, LaLiga, Serie A, Bundesliga o Ligue 1), la época y la formación. Con amigos, desafiá a alguien con los mismos giros o abrí una sala en vivo de 2 a 6, donde un jugador elegido ya no está disponible y los cruces de equipo contra equipo se definen a dos partidos, ida y vuelta."],
-      reward: "Gratis y sin descargas. Sin cuenta jugás los días anteriores y el juego libre; con tu cuenta, el draft de hoy y el ranking.",
+      intro: "Gira un club y una temporada reales, ficha a uno de sus jugadores y repite hasta tener tu once completo. Después tu equipo juega una temporada de liga simulada y ves cuánto valían tus elecciones.",
+      howToPlay: ["Gira un club y una temporada reales y ficha a uno de sus jugadores. Repite hasta completar los 11 puestos de tu equipo.", "Tienes €300M para comprar tu once. Los mejores jugadores cuestan más, así que una ganga con menos valoración puede ser la compra inteligente, y un juvenil de 50 siempre es gratis.", "Después tu equipo juega una temporada de liga simulada. Cada día hay un draft nuevo, con los mismos giros para todos y un ranking. Cuando ya jugaste el de hoy, puedes abrir cualquier equipo del ranking y jugar tu once contra él.", "En juego libre eliges la liga (Premier League, LaLiga, Serie A, Bundesliga o Ligue 1), la época y la formación. Con amigos, desafía a alguien con los mismos giros o abre una sala en vivo de 2 a 6, donde un jugador elegido ya no está disponible y los cruces de equipo contra equipo se definen a dos partidos, ida y vuelta."],
+      reward: "Gratis y sin descargas. Sin cuenta juegas los días anteriores y el juego libre; con tu cuenta, el draft de hoy y el ranking.",
     },
     tr: {
       metaTitle: "Futbol Draftı: Gerçek Sezonlardan İlk 11 Kur | QuizBall",
@@ -3323,11 +3329,11 @@ export const GAME_PAGES: GamePageEntry[] = [
     },
     es: {
       metaTitle: "Adivina el Top 10 de fútbol — Un top 10 oculto por día | QuizBall",
-      metaDescription: "Adivina el Top 10 de fútbol: una lista oculta por día. Nombrá a los jugadores, técnicos, clubes o selecciones que están en ella antes de que te gane la torre. 3 vidas, ranking diario o salas con amigos.",
+      metaDescription: "Adivina el Top 10 de fútbol: una lista oculta por día. Nombra a los jugadores, técnicos, clubes o selecciones que están en ella antes de que te gane la torre. 3 vidas, ranking diario o salas con amigos.",
       title: "Adivina el Top 10 de fútbol",
-      intro: "Una lista top 10 oculta cada día: los goleadores de la Champions, los fichajes más caros, los técnicos con más títulos. Nombrá a los que están. Cada acierto sube a su puesto en la torre; con tres errores gana la torre. ¿Llegás a los diez?",
-      howToPlay: ["Leé el título de la lista de hoy: dice exactamente qué tienen en común los diez.", "Escribí un nombre o elegilo de las sugerencias. Un acierto aparece en su puesto con su número.", "Un futbolista real que no está en la lista te cuesta una vida. Repetir uno que ya está, o un nombre que no conocemos, no cuesta nada. Tenés 3 vidas.", "Tu puntaje es cuántos de los diez encontraste. Compartí tu torre o jugá lo mismo con amigos: por turnos sobre una misma torre, cada puesto vale su número."],
-      reward: "Sin cuenta jugás los días anteriores; con tu cuenta, la lista de hoy y el ranking del día.",
+      intro: "Una lista top 10 oculta cada día: los goleadores de la Champions, los fichajes más caros, los técnicos con más títulos. Nombra a los que están. Cada acierto sube a su puesto en la torre; con tres errores gana la torre. ¿Llegas a los diez?",
+      howToPlay: ["Lee el título de la lista de hoy: dice exactamente qué tienen en común los diez.", "Escribe un nombre o elígelo de las sugerencias. Un acierto aparece en su puesto con su número.", "Un futbolista real que no está en la lista te cuesta una vida. Repetir uno que ya está, o un nombre que no conocemos, no cuesta nada. Tienes 3 vidas.", "Tu puntaje es cuántos de los diez encontraste. Comparte tu torre o juega lo mismo con amigos: por turnos sobre una misma torre, cada puesto vale su número."],
+      reward: "Sin cuenta juegas los días anteriores; con tu cuenta, la lista de hoy y el ranking del día.",
     },
     tr: {
       metaTitle: "Futbol Top 10 — Gizli İlk 10 Listesini Tahmin Et | QuizBall",
@@ -3420,7 +3426,7 @@ export const GAME_PAGES: GamePageEntry[] = [
       reward: "ნამდვილ ქოინებს ანგარიში სჭირდება; სტუმრის რაუნდი სავარჯიშოა.",
     },
     es: {
-      metaTitle: "Minas de trivia — esquivá a los defensas con preguntas de fútbol | QuizBall",
+      metaTitle: "Minas de trivia — esquiva a los defensas con preguntas de fútbol | QuizBall",
       metaDescription: "Abre casillas, esquiva a los cuatro defensas y haz crecer el bote. Responde preguntas de fútbol para descubrir dónde se esconden. Practica como invitado, juega por monedas con cuenta.",
       title: "Minas de trivia",
       intro: "Veinticinco casillas esconden cuatro defensas. Abre casillas seguras, responde preguntas para explorar y retira antes de que te entren.",
@@ -3599,6 +3605,15 @@ export const GAME_PAGES: GamePageEntry[] = [
     },
   }),
 ];
+
+/** Season 3 games: their pages exist only while SEASON_3_ENABLED is on (flag off = 404, no sitemap or hreflang entry). */
+export const SEASON3_GAME_PAGES: GamePageEntry[] = [
+  mode("quiz-match", "/ranked2", "match", SEASON3_PAGE_COPY["quiz-match"]),
+  mode("football-treble", "/football-treble", "football-treble", SEASON3_PAGE_COPY["football-treble"]),
+  ...(FOOTBALL_CHESS_ENABLED && FOOTBALL_CHESS_PAGE_COPY ? [mode("football-chess", "/football-chess", "football-chess", FOOTBALL_CHESS_PAGE_COPY)] : []),
+];
+
+export const GAME_PAGES: GamePageEntry[] = SEASON_3_ENABLED ? [...LIVE_GAME_PAGES, ...SEASON3_GAME_PAGES] : LIVE_GAME_PAGES;
 
 export function findGamePage(section: GamePageSection, slug: string): GamePageEntry | null {
   return GAME_PAGES.find((entry) => entry.section === section && entry.slug === slug) ?? null;

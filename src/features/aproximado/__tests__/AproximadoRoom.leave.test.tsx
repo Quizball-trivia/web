@@ -33,3 +33,16 @@ describe("leave confirmation", () => {
   });
 });
 
+
+it("keeps the active guess in the mobile answer dock", () => {
+  const round = view("guess");
+  render(<AproximadoBoard layout="stage" view={{ ...round, myGuess: null, seats: round.seats.map(seat => ({ ...seat, answered: false })) }} locale="en" secondsLeft={10} busy={false} onGuess={vi.fn()} />);
+  expect(screen.getByRole("textbox").closest(".sticky")?.classList.contains("bottom-[env(safe-area-inset-bottom,0px)]")).toBe(true);
+});
+
+it("reserves the standings bar below a party guess on short phones", () => {
+  const round = view("guess");
+  render(<AproximadoBoard layout="party" view={{ ...round, myGuess: null, seats: round.seats.map(seat => ({ ...seat, answered: false })) }} locale="en" secondsLeft={10} busy={false} onGuess={vi.fn()} />);
+  expect(screen.getByRole("textbox").closest("[data-closest-guess]")).toBeTruthy();
+  expect(screen.getByRole("textbox").closest(".sticky")?.classList.contains("bottom-[calc(var(--party-dock-height,6.5rem)+env(safe-area-inset-bottom,0px))]")).toBe(true);
+});

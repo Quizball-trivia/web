@@ -1,23 +1,30 @@
+import { useState } from "react";
 import { AvatarDisplay } from "@/components/AvatarDisplay";
+import { SeatFlairAvatar, SeatFlairTitle } from "@/features/flair/SeatFlair";
+import { HostCrown } from "./host/HostControls";
 import { DEFAULT_AVATAR_PRIMARY, DEFAULT_AVATAR_SECONDARY } from "@/lib/avatars";
 import type { HeadToHeadSummary } from "@/lib/domain";
 import type { LobbyMember } from "@/lib/realtime/socket.types";
 import { buildFriendInvitePath, buildFriendInviteUrl } from "@/lib/auth/postAuthRedirect";
 import { copyToClipboard } from "@/utils/clipboard";
 import { cn } from "@/lib/utils";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useLocale } from "@/contexts/LocaleContext";
 import { trackFriendInviteSent } from "@/lib/analytics/game-events";
 
 interface LobbyHeaderProps {
+  rosterScene?: React.ReactNode;
   lobbyName?: string | null;
   lobbyCode: string | null;
   me?: LobbyMember;
   members: LobbyMember[];
   h2hSummary: HeadToHeadSummary | null;
   /** Max players for the current mode (classic 2, party quiz 6, ranked sim 2). */
-  maxMembers: number;
+  /** Null while the server has not said how many seats the room has. */
+  maxMembers: number | null;
+  /** The host taps another member to hand them the room; absent for everyone else. */
+  onPickHost?: (userId: string) => void;
 }
 
 const labelStyle = {
@@ -64,12 +71,14 @@ function InviteCopyButton({
 }
 
 export function LobbyHeader({
+  rosterScene,
   lobbyName,
   lobbyCode,
   me,
   members,
   h2hSummary,
   maxMembers,
+  onPickHost,
 }: LobbyHeaderProps) {
   const { t } = useLocale();
   const inviteUrl = lobbyCode ? buildFriendInviteUrl(lobbyCode) : null;
@@ -101,6 +110,7 @@ export function LobbyHeader({
     }
   };
 
+  const [details, setDetails] = useState(false);
   const roster = members.length > 0 ? members : me ? [me] : [];
   const opponents = roster.filter((member) => member.userId !== me?.userId);
   const showHeadToHead = Boolean(h2hSummary && opponents.length === 1 && h2hSummary.total > 0);
@@ -108,8 +118,8 @@ export function LobbyHeader({
   const poppins = "'Poppins', sans-serif";
 
   return (
-    <div className="rounded-[20px] bg-surface-card/40 p-5">
-      <div className="flex flex-col gap-6">
+    <>
+      <div className="rounded-t-[20px] bg-surface-card/40 p-5 pb-3 mb-0!">
         <div className="flex flex-row items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
             <h1
@@ -176,7 +186,7 @@ export function LobbyHeader({
                 style={{ fontFamily: poppins, fontWeight: 600, fontSize: 22, lineHeight: 1 }}
               >
                 {roster.length}
-                <span className="ml-1 text-sm text-white/45">/ {maxMembers}</span>
+                {maxMembers !== null && <span className="ml-1 text-sm text-white/45">/ {maxMembers}</span>}
               </div>
             </div>
 
@@ -208,23 +218,47 @@ export function LobbyHeader({
           </div>
         </div>
 
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+      </div>
+      {rosterScene && (
+        <div className={cn("relative mb-0!", details && "[&_[data-winter-pitch]]:rounded-b-none!")}>
+          {rosterScene}
+          <button type="button" aria-expanded={details} onClick={() => setDetails(!details)}
+            className="absolute top-2 left-2 flex min-h-11 items-center gap-2 rounded-xl bg-black/65 px-3 text-xs text-white">
+            <Users size={16}/>{t("friend.lobbySize")} {roster.length}{maxMembers !== null && `/${maxMembers}`}
+          </button>
+        </div>
+      )}
+      {(!rosterScene || details) && <div className="sticky top-0 z-20 flex gap-5 overflow-x-auto rounded-b-[20px] bg-surface-card/95 px-5 py-3 backdrop-blur-md xl:top-16">
+
           {roster.map((member) => {
             const isMe = member.userId === me?.userId;
             const avatarBase =
               member.avatarUrl ?? (isMe ? DEFAULT_AVATAR_PRIMARY : DEFAULT_AVATAR_SECONDARY);
+            const pickable = Boolean(onPickHost) && !isMe;
 
             return (
               <div
                 key={member.userId}
-                className="flex flex-col items-start"
+                className="flex shrink-0 items-center"
               >
-                <div className="flex w-16 flex-col items-center">
-                  <div className="relative mb-2">
-                    <AvatarDisplay
+                <div className="flex items-center gap-3">
+                  <div className="relative shrink-0">
+                    {pickable && (
+                      <button type="button" data-pick-host={member.userId} onClick={() => onPickHost?.(member.userId)}
+                        aria-label={`${t("lobbyHost.makeHost")}: ${member.username}`} title={t("lobbyHost.makeHost")}
+                        className="absolute inset-0 z-30 rounded-full ring-brand-yellow transition-shadow hover:ring-2 focus-visible:ring-2 focus-visible:outline-none" />
+                    )}
+                    <SeatFlairAvatar
                       customization={member.avatarCustomization ?? { base: avatarBase }}
-                      size="md"
-                      className="rounded-full"
+                      flair={member.flair}
+                      width={52}
+                      fallback={
+                        <AvatarDisplay
+                          customization={member.avatarCustomization ?? { base: avatarBase }}
+                          size="md"
+                          className="rounded-full"
+                        />
+                      }
                     />
                     {member.isReady ? (
                       <span
@@ -235,22 +269,17 @@ export function LobbyHeader({
                         <Check className="size-4" strokeWidth={3.5} />
                       </span>
                     ) : null}
-                    {member.isHost ? (
-                      <span
-                        className="absolute -top-2 -right-2 rounded-full bg-brand-orange px-1.5 py-[2px] uppercase text-white"
-                        style={{ fontFamily: poppins, fontWeight: 600, fontSize: 8, letterSpacing: '0.06em' }}
-                      >
-                        {t("friend.host")}
-                      </span>
-                    ) : null}
+                    {member.isHost ? <HostCrown className="absolute -top-2 -right-3 z-20" /> : null}
                   </div>
 
+                  <div className="max-w-28">
                   <div
-                    className="truncate text-white text-center max-w-full"
+                    className="truncate text-white max-w-full"
                     style={{ fontFamily: poppins, fontWeight: 600, fontSize: 14 }}
                   >
                     {member.username}
                   </div>
+                  <SeatFlairTitle flair={member.flair} className="mt-0.5 justify-center" />
                   {member.isGuest && (
                     <div
                       className="mt-0.5 rounded-full bg-white/10 px-1.5 py-[1px] uppercase text-white/60"
@@ -265,12 +294,12 @@ export function LobbyHeader({
                   >
                     {isMe ? t("friend.you") : member.isReady ? t("friend.ready") : t("friend.waiting")}
                   </div>
+                  </div>
                 </div>
               </div>
             );
           })}
-        </div>
-      </div>
-    </div>
+      </div>}
+    </>
   );
 }

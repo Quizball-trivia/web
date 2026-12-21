@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, LogOut } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
+import { useImmersiveStore } from '@/stores/immersive.store';
 import { useAuthStore } from '@/stores/auth.store';
 import type {
   WlBoardRow,
@@ -123,6 +124,12 @@ export interface WlLiveFlowUiProps {
 }
 
 export function WlLiveFlow({ tournamentId, ...ui }: WlLiveFlowUiProps & { tournamentId: string }) {
+  // The live game replaces the league hub without changing its URL.
+  useEffect(() => {
+    const { enter, leave } = useImmersiveStore.getState();
+    enter();
+    return leave;
+  }, []);
   const live = useWlLive(tournamentId, ui.role);
   const selfUserId = useAuthStore((s) => s.user?.id ?? null);
   // Rewards settle just after the final. A player's is tracked by the result

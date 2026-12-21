@@ -207,7 +207,7 @@ const id = {
   "notifications.challengeReceivedToast": "Tantangan dari {name}",
   "notifications.challengeAccepted": "Tantangan diterima",
   "notifications.challengeDeclined": "Tantangan ditolak",
-  "notifications.challengeExpired": "Tantangan kedaluwarsa",
+  "notifications.challengeExpired": "Tantangan kedaluwarsa"
 } satisfies Record<keyof typeof en, string>;
 
 const ar = {
@@ -230,7 +230,7 @@ const ar = {
   "notifications.challengeReceivedToast": "تحدٍ من {name}",
   "notifications.challengeAccepted": "تم قبول التحدي",
   "notifications.challengeDeclined": "تم رفض التحدي",
-  "notifications.challengeExpired": "انتهت صلاحية التحدي",
+  "notifications.challengeExpired": "انتهت صلاحية التحدي"
 } satisfies Record<keyof typeof en, string>;
 
 const it = {
@@ -253,7 +253,7 @@ const it = {
   "notifications.challengeReceivedToast": "Sfida da {name}",
   "notifications.challengeAccepted": "Sfida accettata",
   "notifications.challengeDeclined": "Sfida rifiutata",
-  "notifications.challengeExpired": "Sfida scaduta",
+  "notifications.challengeExpired": "Sfida scaduta"
 } satisfies Record<keyof typeof en, string>;
 
 const el = {

@@ -1,0 +1,265 @@
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { parseAuctionFriendlyOptions, type AuctionFriendlyOptions } from "@/lib/queries/auctionFriendly.queries";
+
+vi.mock("@/contexts/LocaleContext", () => ({
+  useLocale: () => ({ locale: "es", t: (key: string, params?: Record<string, unknown>) => (params ? `${key} ${JSON.stringify(params)}` : key) }),
+}));
+
+const socket = vi.hoisted(() => {
+  const emitWithAck = vi.fn();
+  return { emit: vi.fn(), on: vi.fn(), off: vi.fn(), emitWithAck, timeout: () => ({ emitWithAck }) };
+});
+vi.mock("@/lib/realtime/socket-client", () => ({ getSocket: () => socket }));
+
+const { AuctionRoomOptions, defaultAuctionFormat, readAuctionRoomOptions, writeAuctionRoomOptions } = await import("../AuctionRoomOptions");
+const { packInPlay } = await import("@/features/auction-packs/packs");
+
+/** Invented packs. */
+const CATALOG: AuctionFriendlyOptions = {
+  enabled: true,
+  packs: [
+    { slug: "everyone", title: { en: "Everyone", es: "Todos" }, cards: 260, maxPlayers: 10, paid: false, priceCents: 0, productSlug: null, cover: [] },
+    { slug: "small-cup", title: { en: "Small Cup" }, cards: 70, maxPlayers: 4, paid: false, priceCents: 0, productSlug: null, cover: [] },
+    { slug: "legends", title: { en: "Legends", es: "Leyendas" }, cards: 140, maxPlayers: 8, paid: false, priceCents: 0, productSlug: null, cover: [] },
+  ],
+  budgets: [150, 300, 500],
+  clocks: [7, 10, 15, 20],
+  defaults: { budget: 300, clock: 10, managers: true },
+  maxPlayers: 10,
+  bundle: null,
+};
+
+/** The same packs with paid packs on: "everyone" free, the others $0.99, all of them $1.49. */
+const PAID: AuctionFriendlyOptions = {
+  ...CATALOG,
+  packs: CATALOG.packs.map((pack) => pack.slug === "everyone" ? pack : { ...pack, paid: true, priceCents: 99, productSlug: `auction_pack_${pack.slug}` }),
+  bundle: { productSlug: "auction_pack_all", priceCents: 149, packs: ["small-cup", "legends"] },
+};
+
+const withQuery = (ui: React.ReactElement) => <QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>;
+
+const option = (name: string) => document.querySelector(`[data-auction-option="${name}"]`) as HTMLButtonElement;
+
+describe("AuctionRoomOptions", () => {
+  it("reads the room's options with the server's defaults for anything missing or no longer offered", () => {
+    const none = { rounds: null, knockout: null };
+    expect(readAuctionRoomOptions(null, CATALOG)).toEqual({ pack: null, budget: 300, clock: 10, managers: true, ...none });
+    expect(readAuctionRoomOptions({ pack: "legends", budget: 500, clock: 7, managers: false, rounds: 1, knockout: "semis" }, CATALOG))
+      .toEqual({ pack: "legends", budget: 500, clock: 7, managers: false, rounds: 1, knockout: "semis" });
+    expect(readAuctionRoomOptions({ budget: 999, clock: "10", managers: "yes", rounds: 3, knockout: "quarters" }, CATALOG)).toEqual({ pack: null, budget: 300, clock: 10, managers: true, ...none });
+  });
+
+  it("writes exactly the keys the server accepts, and no pack until one is chosen", () => {
+    expect(writeAuctionRoomOptions({ pack: null, budget: 150, clock: 20, managers: false, rounds: null, knockout: null })).toEqual({ budget: 150, clock: 20, managers: false });
+    expect(Object.keys(writeAuctionRoomOptions({ pack: "legends", budget: 300, clock: 10, managers: true, rounds: 2, knockout: "final" }))).toEqual(["pack", "budget", "clock", "managers", "rounds", "knockout"]);
+  });
+
+  it("shows the table's default format until the host chooses, and no semi-finals below four players", () => {
+    expect(defaultAuctionFormat(4)).toEqual({ rounds: 2, knockout: "final" });
+    expect(defaultAuctionFormat(6)).toEqual({ rounds: 2, knockout: "semis" });
+    expect(defaultAuctionFormat(8)).toEqual({ rounds: 1, knockout: "final" });
+  });
+
+  it("knows which pack the room will really be dealt, as the server does", () => {
+    const none = new Set<string>();
+    expect(packInPlay(CATALOG.packs, null, none, 6)?.slug).toBe("everyone");
+    expect(packInPlay(CATALOG.packs, "legends", none, 8)?.slug).toBe("legends");
+    // The room grew past the chosen pack: the server deals the first that seats it.
+    expect(packInPlay(CATALOG.packs, "small-cup", none, 5)?.slug).toBe("everyone");
+    expect(packInPlay(CATALOG.packs, "gone", none, 2)?.slug).toBe("everyone");
+    expect(packInPlay([CATALOG.packs[1]], "small-cup", none, 6)).toBeNull();
+    // Paid packs: only the host's (or free ones) can be dealt.
+    expect(packInPlay(PAID.packs, "legends", none, 3)?.slug).toBe("everyone");
+    expect(packInPlay(PAID.packs, "legends", new Set(["legends"]), 3)?.slug).toBe("legends");
+  });
+
+  it("shows each pack with its localized title, its cards and its table size, and marks the one in play", () => {
+    render(<AuctionRoomOptions options={null} catalog={CATALOG} memberCount={2} canEdit onChange={vi.fn()} />);
+    expect(option("pack:everyone").textContent).toContain("Todos");
+    expect(option("pack:everyone").textContent).toContain('auctionPacks.cards {"count":"260"}');
+    expect(option("pack:legends").textContent).toContain('auctionPacks.fits {"players":8}');
+    // No Spanish title: the English one.
+    expect(option("pack:small-cup").textContent).toContain("Small Cup");
+    expect(option("pack:everyone").getAttribute("aria-pressed")).toBe("true");
+    expect(option("budget:300").getAttribute("aria-pressed")).toBe("true");
+    expect(option("clock:10").getAttribute("aria-pressed")).toBe("true");
+    expect(option("managers:true").getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByText("friend.roomOptionsHostOnly")).toBeNull();
+  });
+
+  it("sends the host's choice, and a second one made before the room answers builds on the first", () => {
+    const onChange = vi.fn();
+    render(<AuctionRoomOptions options={null} catalog={CATALOG} memberCount={3} canEdit onChange={onChange} />);
+    fireEvent.click(option("pack:legends"));
+    expect(onChange).toHaveBeenLastCalledWith({ pack: "legends", budget: 300, clock: 10, managers: true });
+    fireEvent.click(option("budget:500"));
+    fireEvent.click(option("clock:20"));
+    fireEvent.click(option("managers:false"));
+    expect(onChange).toHaveBeenLastCalledWith({ pack: "legends", budget: 500, clock: 20, managers: false });
+  });
+
+  it("keeps the newest choice when the echo of an older one arrives late", () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<AuctionRoomOptions options={null} catalog={CATALOG} memberCount={3} canEdit onChange={onChange} />);
+    fireEvent.click(option("budget:500"));
+    fireEvent.click(option("clock:20"));
+    // The room echoes the first change only.
+    rerender(<AuctionRoomOptions options={{ budget: 500, clock: 10, managers: true }} catalog={CATALOG} memberCount={3} canEdit onChange={onChange} />);
+    fireEvent.click(option("managers:false"));
+    expect(onChange).toHaveBeenLastCalledWith({ budget: 500, clock: 20, managers: false });
+  });
+
+  it("does not let the host choose a pack that cannot seat the room, and says why", () => {
+    const onChange = vi.fn();
+    render(<AuctionRoomOptions options={null} catalog={CATALOG} memberCount={6} canEdit onChange={onChange} />);
+    expect(option("pack:small-cup").disabled).toBe(true);
+    expect(option("pack:small-cup").getAttribute("data-pack-tag")).toBe("full");
+    fireEvent.click(option("pack:small-cup"));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(option("pack:legends").disabled).toBe(false);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("warns when the room has grown past the chosen pack, naming the pack that will be played", () => {
+    render(<AuctionRoomOptions options={{ pack: "small-cup" }} catalog={CATALOG} memberCount={5} canEdit onChange={vi.fn()} />);
+    expect(screen.getByRole("alert").textContent).toBe('friend.auctionPackWarning {"pack":"Small Cup","players":4,"count":5,"fallback":"Todos"}');
+    expect(option("pack:everyone").getAttribute("aria-pressed")).toBe("true");
+    expect(option("pack:small-cup").getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("offers a retry when the auction catalog is empty", () => {
+    const client = new QueryClient();
+    render(<QueryClientProvider client={client}>
+      <AuctionRoomOptions options={null} catalog={{ ...CATALOG, packs: [] }} memberCount={2} canEdit onChange={vi.fn()} />
+    </QueryClientProvider>);
+    expect(screen.getByRole("alert")).toHaveTextContent("friend.auctionNoPackWarning");
+    expect(screen.getByRole("button", { name: "friend.retry" })).toBeEnabled();
+  });
+
+  it("warns when no pack can seat the room", () => {
+    render(<AuctionRoomOptions options={null} catalog={{ ...CATALOG, packs: [CATALOG.packs[1]] }} memberCount={6} canEdit onChange={vi.fn()} />);
+    expect(screen.getByRole("alert").textContent).toBe('friend.auctionNoPackWarning {"count":6}');
+  });
+
+  it("shows everyone else the choices, read-only", () => {
+    const onChange = vi.fn();
+    render(<AuctionRoomOptions options={{ pack: "legends", budget: 150, clock: 15, managers: false }} catalog={CATALOG} memberCount={3} canEdit={false} onChange={onChange} />);
+    expect(option("pack:legends").getAttribute("aria-pressed")).toBe("true");
+    expect(option("budget:150").getAttribute("aria-pressed")).toBe("true");
+    expect(option("clock:15").getAttribute("aria-pressed")).toBe("true");
+    expect(option("managers:false").getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(option("budget:500"));
+    fireEvent.click(option("pack:everyone"));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByText("friend.roomOptionsHostOnly")).toBeTruthy();
+  });
+});
+
+describe("parseAuctionFriendlyOptions", () => {
+  it("reads the server's answer", () => {
+    expect(parseAuctionFriendlyOptions({
+      enabled: true,
+      packs: [{ slug: "everyone", title: { en: "Everyone" }, cards: 260, maxPlayers: 10 }],
+      budgets: [150, 300, 500], clocks: [7, 10, 15, 20], defaults: { budget: 300, clock: 10, managers: true }, maxPlayers: 10,
+    })).toEqual({ ...CATALOG, packs: [CATALOG.packs[0]].map((pack) => ({ ...pack, title: { en: "Everyone" } })) });
+  });
+
+  it("reads the legacy auction's answer (no defaults at all) and anything malformed as nothing to set", () => {
+    const legacy = parseAuctionFriendlyOptions({ enabled: false, packs: [], budgets: [], clocks: [], maxPlayers: 0 });
+    expect(legacy.enabled).toBe(false);
+    expect(legacy.packs).toEqual([]);
+    expect(parseAuctionFriendlyOptions(null).enabled).toBe(false);
+    expect(parseAuctionFriendlyOptions({ enabled: "yes", packs: [{ title: {} }, { slug: "ok", title: { en: 5 } }] })).toMatchObject({ enabled: false, packs: [{ slug: "ok", title: {}, cards: 0, maxPlayers: 0 }] });
+  });
+});
+
+describe("AuctionRoomOptions with paid packs", () => {
+  it("the host sees prices on packs not held, the bundle, and can pick only free or held packs", () => {
+    const onChange = vi.fn();
+    render(withQuery(<AuctionRoomOptions lobbyId="lobby-1" options={null} catalog={PAID} unlocked={["small-cup"]} memberCount={3} canEdit onChange={onChange} />));
+    expect(option("pack:everyone").getAttribute("data-pack-tag")).toBe("playing");
+    expect(option("pack:small-cup").getAttribute("data-pack-tag")).toBe("yours");
+    expect(option("pack:legends").getAttribute("data-pack-tag")).toBe("price");
+    // Only legends is missing: the bundle ($1.49) costs more than it ($0.99), so it is not pushed.
+    expect(document.querySelector("[data-auction-bundle]")).toBeNull();
+    fireEvent.click(option("pack:small-cup"));
+    expect(onChange).toHaveBeenLastCalledWith({ pack: "small-cup", budget: 300, clock: 10, managers: true });
+    onChange.mockClear();
+    fireEvent.click(option("pack:legends"));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-pack-sheet="legends"]')).not.toBeNull();
+  });
+
+  it("closes the former host's pack sheet on handover and keeps it closed when they return", () => {
+    const show = (host: boolean) => withQuery(<AuctionRoomOptions lobbyId="room" options={null} catalog={PAID} memberCount={2} canEdit={host} isHost={host} onChange={vi.fn()} />);
+    const { rerender } = render(show(true));
+    fireEvent.click(option("pack:legends"));
+    expect(document.querySelector("[data-pack-sheet]")).not.toBeNull();
+    rerender(show(false));
+    expect(document.querySelector("[data-pack-sheet]")).toBeNull();
+    rerender(show(true));
+    expect(document.querySelector("[data-pack-sheet]")).toBeNull();
+  });
+
+  it("does not offer Ask host for an unavailable pack", () => {
+    const catalog = { ...PAID, packs: PAID.packs.map((pack) => ({ ...pack, productSlug: null })) };
+    render(withQuery(<AuctionRoomOptions lobbyId="room" options={null} catalog={catalog} memberCount={2} canEdit={false} onChange={vi.fn()} />));
+    expect(option("pack:legends").disabled).toBe(true);
+    expect(option("pack:legends").getAttribute("data-pack-tag")).toBe("locked");
+  });
+
+  it("offers the bundle while it beats the missing packs one by one", () => {
+    render(withQuery(<AuctionRoomOptions lobbyId="lobby-1" options={null} catalog={PAID} unlocked={[]} memberCount={3} canEdit onChange={vi.fn()} />));
+    expect(document.querySelector("[data-auction-bundle]")?.textContent).toContain('auctionPacks.save {"percent":24}');
+  });
+
+  it("a member who is not the host asks the host for a pack; it shows as asked once the server confirms, until the host changes", async () => {
+    socket.emitWithAck.mockReset().mockResolvedValue({ result: "sent" });
+    const props = { lobbyId: "lobby-1", options: null, catalog: PAID, unlocked: ["small-cup"], memberCount: 3, canEdit: false, onChange: vi.fn() };
+    const { rerender } = render(withQuery(<AuctionRoomOptions {...props} hostUserId="host-a" />));
+    expect(option("pack:small-cup").getAttribute("data-pack-tag")).toBe("hostOwns");
+    expect(option("pack:legends").getAttribute("data-pack-tag")).toBe("ask");
+    fireEvent.click(option("pack:legends"));
+    expect(socket.emitWithAck).toHaveBeenCalledWith("lobby:auction_pack_ask", { lobbyId: "lobby-1", pack: "legends" });
+    await waitFor(() => expect(option("pack:legends").getAttribute("data-pack-tag")).toBe("asked"));
+    rerender(withQuery(<AuctionRoomOptions {...props} hostUserId="host-b" />));
+    expect(option("pack:legends").getAttribute("data-pack-tag")).toBe("ask");
+  });
+
+  it("an ask the server holds back (asked a moment ago) is not shown as sent", async () => {
+    socket.emitWithAck.mockReset().mockResolvedValue({ result: "wait" });
+    render(withQuery(<AuctionRoomOptions lobbyId="lobby-1" options={null} catalog={PAID} unlocked={[]} memberCount={3} canEdit={false} onChange={vi.fn()} />));
+    fireEvent.click(option("pack:legends"));
+    await waitFor(() => expect(socket.emitWithAck).toHaveBeenCalled());
+    await Promise.resolve();
+    expect(option("pack:legends").getAttribute("data-pack-tag")).toBe("ask");
+  });
+
+  it("handed a room whose pick they may not play: the new host can pick the pack in play, and a budget change drops the pick", () => {
+    const onChange = vi.fn();
+    render(withQuery(<AuctionRoomOptions lobbyId="lobby-1" options={{ pack: "legends", budget: 300 }} catalog={PAID} unlocked={[]} memberCount={3} canEdit isHost onChange={onChange} />));
+    expect(option("pack:everyone").getAttribute("data-pack-tag")).toBe("playing");
+    expect(option("pack:everyone").disabled).toBe(false);
+    fireEvent.click(option("budget:500"));
+    expect(onChange).toHaveBeenLastCalledWith({ budget: 500, clock: 10, managers: true });
+    fireEvent.click(option("pack:everyone"));
+    expect(onChange).toHaveBeenLastCalledWith({ pack: "everyone", budget: 500, clock: 10, managers: true });
+  });
+
+  it("everyone ready (the host can't edit): free and held packs can't be picked, buying stays open", () => {
+    const onChange = vi.fn();
+    render(withQuery(<AuctionRoomOptions lobbyId="lobby-1" options={null} catalog={PAID} unlocked={["small-cup"]} memberCount={3} canEdit={false} isHost onChange={onChange} />));
+    expect(option("pack:small-cup").disabled).toBe(true);
+    expect(option("pack:legends").disabled).toBe(false);
+    fireEvent.click(option("pack:legends"));
+    expect(document.querySelector('[data-pack-sheet="legends"]')).not.toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("warns when the host's pick is no longer theirs, naming what the room plays", () => {
+    render(withQuery(<AuctionRoomOptions lobbyId="lobby-1" options={{ pack: "legends" }} catalog={PAID} unlocked={[]} memberCount={3} canEdit onChange={vi.fn()} />));
+    expect(screen.getByRole("alert").textContent).toBe('auctionPacks.lockedStart {"fallback":"Todos"}');
+  });
+});

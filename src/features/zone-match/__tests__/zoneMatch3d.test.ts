@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pitchColumn, resolveBattle, type AttackZone, type Possession, type ZoneSide } from '../zoneMatch.rules';
 import { GOAL_X, columnAt, duelSpots } from '../zoneMatch3d.layout';
-import { buildScript } from '../zoneMatch3d.director';
+import { CELEBRATIONS, GOAL_STYLES, TACKLE_STYLES, buildScript } from '../zoneMatch3d.director';
 
 const SIDES: ZoneSide[] = ['player', 'opponent'];
 const ZONES: AttackZone[] = ['own', 'centre', 'opponent'];
@@ -18,6 +18,32 @@ describe('duelSpots', () => {
       expect(s.keeper).toBe(p.zone === 'opponent');
       if (s.keeper) expect(Math.abs(s.defender.x)).toBeGreaterThan(GOAL_X - 1);
     }
+  });
+});
+
+describe('outcome variety', () => {
+  const centre: Possession = { attacker: 'player', zone: 'centre' };
+  const onGoal: Possession = { attacker: 'player', zone: 'opponent' };
+
+  it('wins the ball four different ways, each ending settled with the ball off the runner', () => {
+    const outcome = resolveBattle(centre, 'opponent');
+    const scripts = TACKLE_STYLES.map((_, seed) => buildScript(centre, outcome, seed));
+    expect(new Set(scripts.map((script) => script.kind)).size).toBe(TACKLE_STYLES.length);
+    for (const script of scripts) {
+      expect(script.actor('player', script.end + 0.01).kind).toBe('settle');
+      expect(script.actor('opponent', script.end + 0.01).kind).toBe('settle');
+      expect(script.ball(script.end + 0.01).kind).toBe('loose');
+    }
+  });
+
+  it('scores four different ways, and a celebration for every goal of a match', () => {
+    const outcome = resolveBattle(onGoal, 'player');
+    const ballMid = GOAL_STYLES.map((_, seed) => {
+      const frame = buildScript(onGoal, outcome, seed).ball(1.1);
+      return frame.kind === 'at' ? `${frame.y.toFixed(2)},${frame.z.toFixed(2)}` : frame.kind;
+    });
+    expect(new Set(ballMid).size).toBe(GOAL_STYLES.length);
+    expect(new Set(CELEBRATIONS).size).toBeGreaterThanOrEqual(10);
   });
 });
 

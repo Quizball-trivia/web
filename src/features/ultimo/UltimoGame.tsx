@@ -13,11 +13,12 @@ import { seatAvatar } from "@/features/duel/DuelAvatar";
 import { PlayWithFriendButton } from "@/features/duel/PlayWithFriendButton";
 import { UltimoApiError, isNetworkFailure, ultimoApi, type UltimoAnswerResult, type UltimoRun, type UltimoRunState } from "@/lib/repositories/ultimo.repo";
 import {
-  TIER_EMOJI, addDays, isClosedDay, isLiveDay, playableDays, puzzleNumber, releaseDay, tierOf,
+  CONTENT_START, TIER_EMOJI, addDays, isClosedDay, isLiveDay, playableDays, puzzleNumber, releaseDay, tierOf,
   type CategoryResult,
 } from "./ultimo.logic";
 import { textFor, ultimoCopy } from "./ultimo.copy";
 import { encodeUltimoShare } from "./ultimo.share";
+import { isTodayMissing, TodayMissingNote } from "@/features/wordgames/daily/TodayMissingNote";
 import { UltimoLeaderboard } from "./UltimoLeaderboard";
 import { ULTIMO_SOUNDS, type UltimoSoundMoment } from "./ultimo.sounds";
 import {
@@ -53,6 +54,8 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const [today, setToday] = useState(() => releaseDay());
   const [versions, setVersions] = useState<Record<string, number> | null | undefined>(undefined);
   const [boardsAttempt, setBoardsAttempt] = useState(0);
+  /** The release day the index was read on: an index from before midnight says nothing about the new day. */
+  const [indexDay, setIndexDay] = useState<string | null>(null);
   const firstTodayRef = useRef(today);
   const days = useMemo(() => playableDays(today).filter((d) => !versions || d in versions), [today, versions]);
   const [chosenDay, setChosenDay] = useState<string | null>(initialDay ?? null);
@@ -65,7 +68,8 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
   // Guests only open closed days; members also open today's (ranked) board.
   const openableDays = useMemo(() => (owner === "guest" ? days.filter((d) => isClosedDay(d, today)) : days), [days, owner, today]);
   const day = (chosenDay && openableDays.includes(chosenDay) ? chosenDay : null) ?? openableDays[0] ?? null;
-  const guestOnPastBoard = owner === "guest" && day !== null && isClosedDay(day, today);
+  const todayMissing = isTodayMissing(versions, indexDay, today, CONTENT_START);
+  const guestOnPastBoard = owner === "guest" && !todayMissing && day !== null && isClosedDay(day, today);
   const contentVersion = day && versions ? versions[day] : undefined;
 
   // A run is only ever shown for the player and board it belongs to: a day or account switch can't leak it.
@@ -118,7 +122,7 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
     let cancelled = false;
     // After a correction or a new Argentine day the cached index is stale.
     ultimoApi.boards(boardsAttempt > 0 || today !== firstTodayRef.current)
-      .then((data) => { if (!cancelled) setVersions(data.days ?? {}); })
+      .then((data) => { if (!cancelled) { setVersions(data.days ?? {}); setIndexDay(today); } })
       .catch(() => { if (!cancelled) setVersions(null); });
     return () => { cancelled = true; };
   }, [boardsAttempt, today]);
@@ -368,6 +372,7 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
           <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p></Centered>
         ) : !day ? (
           <Centered>
+            {todayMissing && <TodayMissingNote locale={locale} day={null} className="mb-5" />}
             <Brand locale={locale} className="text-3xl" />
             <p className="mt-3 text-center text-sm text-white/75">{guestLockedOut ? c.guestYesterday : c.soon}</p>
             {guestLockedOut && signIn("mt-4 inline-flex h-10 items-center rounded-full bg-brand-yellow px-5 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep", c.playToday)}
@@ -376,12 +381,12 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
         ) : view === "archive" ? (
           <UltimoArchiveView locale={locale} days={openableDays} today={today} current={day} onBack={() => setView(state?.done ? "end" : "intro")} onOpen={openDay} />
         ) : view === "end" && state?.done ? (
-          <EndScreen locale={locale} day={day} today={today} state={state} boardRefresh={boardRefresh} guestOnPastBoard={guestOnPastBoard} onArchive={() => setView("archive")} onExit={onExit} />
+          <EndScreen locale={locale} day={day} today={today} state={state} boardRefresh={boardRefresh} guestOnPastBoard={guestOnPastBoard} todayMissing={todayMissing} onArchive={() => setView("archive")} onExit={onExit} />
         ) : view === "play" && state && run ? (
           <Play key={run.run.id} locale={locale} state={state} clock={clock} pending={pending} notice={notice} feedback={feedback}
             onBegin={() => void begin()} onSay={say} onNext={() => void nextCategory()} onResult={() => setView("end")} onExit={onExit} />
         ) : (
-          <UltimoIntroView locale={locale} number={puzzleNumber(day)} state={state} busy={pending !== null} notice={notice} guestOnPastBoard={guestOnPastBoard} guestLockedOut={guestLockedOut}
+          <UltimoIntroView locale={locale} number={puzzleNumber(day)} state={state} busy={pending !== null} notice={notice} guestOnPastBoard={guestOnPastBoard} guestLockedOut={guestLockedOut} todayMissingDay={todayMissing ? day : null}
             slots={{ signIn, friend: <PlayWithFriendButton game="ultimo" locale={locale} className="mt-3" /> }} onStart={() => void play()} onArchive={() => setView("archive")} onExit={onExit} />
         )}
     </UltimoFrame>
@@ -422,8 +427,8 @@ function Play({ clock, ...props }: Omit<Parameters<typeof UltimoPlayView>[0], "n
 }
 
 /** The result screen with its live parts: the share text (sent or copied), the friend button and the leaderboard. */
-function EndScreen({ locale, day, today, state, boardRefresh, guestOnPastBoard, onArchive, onExit }: {
-  locale: Locale; day: string; today: string; state: UltimoRunState; boardRefresh: number; guestOnPastBoard: boolean; onArchive: () => void; onExit?: () => void;
+function EndScreen({ locale, day, today, state, boardRefresh, guestOnPastBoard, todayMissing = false, onArchive, onExit }: {
+  locale: Locale; day: string; today: string; state: UltimoRunState; boardRefresh: number; guestOnPastBoard: boolean; todayMissing?: boolean; onArchive: () => void; onExit?: () => void;
 }) {
   const c = ultimoCopy(locale);
   const number = puzzleNumber(day);
@@ -444,7 +449,7 @@ function EndScreen({ locale, day, today, state, boardRefresh, guestOnPastBoard, 
     } catch { return false; }
   };
   return (
-    <UltimoEndView locale={locale} day={day} state={state} guestOnPastBoard={guestOnPastBoard} onShare={share} onCopy={copy} onArchive={onArchive} onExit={onExit}
+    <UltimoEndView locale={locale} day={day} state={state} guestOnPastBoard={guestOnPastBoard} todayMissing={todayMissing} onShare={share} onCopy={copy} onArchive={onArchive} onExit={onExit}
       slots={{
         friend: <PlayWithFriendButton game="ultimo" locale={locale} className="mt-3" />,
         // Like Pistas: a past (or pre-launch) board ends on today's leaderboard, the one there is still a rank to win on.

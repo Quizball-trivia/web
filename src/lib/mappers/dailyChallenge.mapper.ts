@@ -8,7 +8,8 @@ function getPutInOrderInstruction(direction: string): string {
 }
 
 export function toDailyChallengeSession(session: ApiDailyChallengeSession): DailyChallengeSession {
-  if (session.challengeType !== "putInOrder") {
+  // A verified attempt (Season 3) carries no rounds: they open one at a time.
+  if (session.challengeType !== "putInOrder" || !Array.isArray(session.rounds)) {
     return session;
   }
 

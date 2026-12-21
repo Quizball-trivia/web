@@ -30,7 +30,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('Stat Sniper start screen, scoring explanation and personal best', () => {
+describe('Stat Sniper auto-start, scoring explanation and personal best', () => {
   const session = (personalBest?: number | null): StatSniperSession => ({
     challengeType: 'statSniper',
     title: 'Closest Wins',
@@ -41,16 +41,10 @@ describe('Stat Sniper start screen, scoring explanation and personal best', () =
     questions: [{ id: 'q1', difficulty: 'easy', kind: 'goals', prompt: 'How many goals?', unit: 'goals', value: 60, min: 0, max: 100, step: 1 }],
   });
 
-  it('does not start the clock until Start is tapped', () => {
+  it('starts on its own: the first number and its clock run without a Start tap', () => {
     vi.useFakeTimers();
     render(<StatSniperGame session={session(40)} demo practice onBack={vi.fn()} onComplete={vi.fn()} />);
-    expect(screen.getByTestId('stat-sniper-start')).toBeInTheDocument();
-    expect(screen.getByText('Target: beat 40%')).toBeInTheDocument();
-    act(() => { vi.advanceTimersByTime(60_000); });
-    // Nothing locked in while waiting on the start screen.
-    expect(screen.queryByText(/Answer:/)).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /^start$/i }));
+    expect(screen.queryByTestId('stat-sniper-start')).not.toBeInTheDocument();
     expect(screen.getByText('How many goals?')).toBeInTheDocument();
     for (let second = 0; second < 21; second += 1) act(() => { vi.advanceTimersByTime(1000); });
     act(() => { vi.advanceTimersByTime(10); });
@@ -59,7 +53,6 @@ describe('Stat Sniper start screen, scoring explanation and personal best', () =
 
   it('explains distance → points after each guess and celebrates a new personal best', async () => {
     render(<StatSniperGame session={session(40)} demo onBack={vi.fn()} onComplete={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: /^start$/i }));
     // The slider starts at the midpoint (50): 10 off on a 0–100 range → 10% → 60 points.
     fireEvent.click(screen.getByRole('button', { name: /lock it in/i }));
     expect(screen.getByText('You: 50')).toBeInTheDocument();

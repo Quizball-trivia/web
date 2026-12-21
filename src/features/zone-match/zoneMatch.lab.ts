@@ -11,7 +11,7 @@ import { GLOVES_SAVE_NOTE, IDLE, MCQ_MS, NUMERIC_MS, type MatchState } from './z
 import { otherZoneSide, resolveBattle, type AttackZone, type BattleMods, type BattleOutcome, type Possession, type ZoneSide } from './zoneMatch.rules';
 import { CELEBRATION_LIST } from './zoneMatch.celebrations';
 import { keeperSave, kneeSlideMove, slideTackleMove, tackledMove, type ReactionFrame, type SaveKind } from './ZoneMatchFutReactions';
-import { CELEBRATIONS, buildScript, type DirectorMode } from './zoneMatch3d.director';
+import { CELEBRATIONS, GOAL_STYLES, TACKLE_STYLES, buildScript, type DirectorMode } from './zoneMatch3d.director';
 import { NO_CARDS, type CardFx, type ResultCard, type ScriptCards } from './zoneMatch3d.fx';
 import {
   STAND,
@@ -130,6 +130,9 @@ function outcomeScene(zone: AttackZone, winner: 'A' | 'D' | null, mods: BattleMo
 
 const result = (card: CardId, side: ZoneSide, against: CardId | null = null): ResultCard => ({ card, side, against });
 
+const GOAL_STYLE_LABEL: Record<(typeof GOAL_STYLES)[number], string> = { drive: 'Power drive', low: 'Low finish', curl: 'Curler', chip: 'Chip' };
+const TACKLE_STYLE_LABEL: Record<(typeof TACKLE_STYLES)[number], string> = { slide: 'Slide tackle', poke: 'Toe-poke', recovery: 'Recovery from behind', intercept: 'Heavy touch cut out' };
+
 const OUTCOMES: LabEntry[] = [
   { id: 'advance-own', group: 'outcome', label: 'Dribble past · own half', about: 'Attacker wins the duel and carries the ball into midfield.', source: 'advanceScript', scene: outcomeScene('own', 'A', {}) },
   { id: 'advance-centre', group: 'outcome', label: 'Dribble past · midfield', about: 'Attacker wins in midfield and reaches the shooting zone.', source: 'advanceScript', scene: outcomeScene('centre', 'A', {}) },
@@ -138,7 +141,14 @@ const OUTCOMES: LabEntry[] = [
   { id: 'advance-tiki', group: 'outcome', label: 'Passing move · Tiki-Taka', about: 'Tiki-Taka: ghost team-mates pass the ball upfield.', source: 'advanceScript (tiki)', scene: outcomeScene('own', 'A', { attackerSteps: 2 }, { results: (A) => [result('tiki-taka', A)] }) },
   { id: 'long-ball-lands', group: 'outcome', label: 'Long Ball lands', about: 'A long ball over the top, two zones forward.', source: 'longBallScript (lands)', scene: outcomeScene('own', 'A', { attackerSteps: 2 }, { note: 'Long Ball lands' }) },
   { id: 'long-ball-cut', group: 'outcome', label: 'Long Ball cut out', about: 'The defender reads the long ball and wins it.', source: 'longBallScript (cut out)', scene: outcomeScene('own', 'D', { defenderZone: 'centre' }, { note: 'Long Ball cut out' }) },
-  { id: 'tackle', group: 'outcome', label: 'Slide tackle', about: 'Defender wins: slide tackle, the attacker sprawls.', source: 'tackleScript', scene: outcomeScene('centre', 'D', {}) },
+  ...TACKLE_STYLES.map((style, seed): LabEntry => ({
+    id: seed === 0 ? 'tackle' : `tackle-${style}`,
+    group: 'outcome',
+    label: TACKLE_STYLE_LABEL[style],
+    about: 'The defender wins the ball: the duel number picks one of four ways.',
+    source: seed === 0 ? 'tackleScript' : `standingTackleScript('${style}')`,
+    scene: outcomeScene('centre', 'D', {}, { seed }),
+  })),
   { id: 'tackle-counter', group: 'outcome', label: 'Tackle + Counter-Attack', about: 'Counter-Attack: the defender wins it and breaks forward.', source: 'tackleScript (counter)', scene: outcomeScene('centre', 'D', { defenderSteps: 1 }, { results: (_A, D) => [result('counter-attack', D)] }) },
   { id: 'offside', group: 'outcome', label: 'Offside trap', about: 'Offside Trap: the line steps up, the flag goes up.', source: 'offsideScript', scene: outcomeScene('centre', 'D', {}, { note: 'Offside trap!' }) },
   { id: 'loose', group: 'outcome', label: 'Loose ball (both wrong)', about: 'Both wrong: the ball squirts loose and changes sides.', source: 'looseBallScript', scene: outcomeScene('centre', null, {}) },
@@ -146,23 +156,21 @@ const OUTCOMES: LabEntry[] = [
   { id: 'steal-score', group: 'outcome', label: 'Steal and score', about: 'Defender wins it near the attacker’s goal and scores at once.', source: 'stealScoreScript', scene: outcomeScene('own', 'D', { cleanSteal: true }) },
 ];
 
-const CELEBRATION_LABEL: Record<string, string> = {
-  celebrate_siu: 'Siu',
-  celebrate_sky: 'Sky point',
-  celebrate_samba: 'Samba',
-  celebrate: 'Jump',
-  celebrate_fold: 'Arms folded',
-};
 
 const GOALS: LabEntry[] = [
-  ...CELEBRATIONS.map((name, seed): LabEntry => ({
-    id: `goal-${seed}`,
-    group: 'goal',
-    label: `Goal · ${CELEBRATION_LABEL[name] ?? name}`,
-    about: `Shot past the keeper, then the "${CELEBRATION_LABEL[name] ?? name}" celebration (the duel number picks it).`,
-    source: `shotScript('goal') · ${name}`,
-    scene: outcomeScene('opponent', 'A', {}, { seed }),
-  })),
+  // Goals count up through a match: the count picks the shot and the celebration.
+  ...CELEBRATIONS.map((name, seed): LabEntry => {
+    const shot = GOAL_STYLE_LABEL[GOAL_STYLES[seed % GOAL_STYLES.length]];
+    const celebration = CELEBRATION_LIST[seed].label;
+    return {
+      id: `goal-${seed}`,
+      group: 'goal',
+      label: `Goal ${seed + 1} · ${shot} · ${celebration}`,
+      about: `${shot}, then the ${celebration} celebration.`,
+      source: `shotScript('goal') · ${name}`,
+      scene: outcomeScene('opponent', 'A', {}, { seed }),
+    };
+  }),
   { id: 'goal-golden', group: 'goal', label: 'Golden Boot goal', about: 'Golden Boot: a golden ball with a trail.', source: "shotScript('goal', golden)", scene: outcomeScene('opponent', 'A', {}, { results: (A) => [result('golden-boot', A)], goldenBoot: true }) },
   { id: 'goal-golden-bus', group: 'goal', label: 'Golden Boot through the bus', about: 'The golden shot goes through Park the Bus.', source: "shotScript('goal', throughBus)", scene: outcomeScene('opponent', 'A', {}, { results: (A) => [result('golden-boot', A, 'park-the-bus')], goldenBoot: true }) },
   { id: 'goal-golden-gloves', group: 'goal', label: 'Golden Boot through Gloves', about: 'The golden shot beats Goalkeeper Gloves.', source: "shotScript('goal', throughGloves)", scene: outcomeScene('opponent', 'A', {}, { results: (A) => [result('golden-boot', A)], goldenBoot: true, keeperGloves: true }) },

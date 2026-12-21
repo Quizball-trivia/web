@@ -1,0 +1,44 @@
+.stage {
+  container-type: inline-size;
+  display: grid;
+  height: 100%;
+  place-items: center;
+  align-content: center;
+  gap: 5%;
+  background: radial-gradient(ellipse at top, #1841a2, #0b1020);
+  font-weight: 800;
+  color: white;
+}
+.stage b { font-size: 9cqw; }
+.stage > span {
+  background: #ffffff17;
+  padding: 2cqw 5cqw;
+  border-radius: 3cqw;
+  font-size: 5cqw;
+}
+.mines, .road {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1cqw;
+  width: 62cqw;
+}
+.road { grid-template-columns: repeat(4, 1fr); width: 84cqw; }
+.stage div span {
+  display: grid;
+  place-items: center;
+  border-radius: 2cqw;
+  aspect-ratio: 1;
+  font-size: 5cqw;
+  background: #1645ff;
+}
+.stage div span[data-step], .stage .reveal {
+  background: #ffe500;
+  color: #0b1020;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage div span[data-step], .stage .reveal { animation: answer 5s infinite both; }
+}
+@keyframes answer {
+  0%, 18% { background: #ffffff21; color: transparent; }
+  23%, 90% { background: #ffe500; color: #0b1020; }
+}

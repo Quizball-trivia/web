@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Season3Trailer } from '../Season3Trailer';
 
 const fixture = vi.hoisted(() => ({
-  status: 'authenticated', match: false, claim: vi.fn(), track: vi.fn(),
+  desktop: true, status: 'authenticated', match: false, claim: vi.fn(), track: vi.fn(),
 }));
+vi.mock('@/hooks/useIsDesktop', () => ({ useIsDesktop: () => fixture.desktop }));
 vi.mock('@/stores/auth.store', () => ({
   useAuthStore: (select: (s: unknown) => unknown) => select({ status: fixture.status, user: { id: 'member' } }),
 }));
@@ -25,6 +26,7 @@ describe('Season 3 trailer', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-12-15T10:00:00Z'));
     fixture.status = 'authenticated';
+    fixture.desktop = true;
     fixture.match = false;
     fixture.claim.mockResolvedValue(true);
   });
@@ -88,6 +90,19 @@ describe('Season 3 trailer', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByRole('button')).toBeVisible();
     expect(fixture.claim).toHaveBeenCalledTimes(status === 'anonymous' ? 0 : 1);
+  });
+
+  it.each(['anonymous', 'authenticated'])('keeps mobile %s visits out of the trailer campaign', async status => {
+    fixture.status = status;
+    fixture.desktop = false;
+    const { rerender } = render(<Season3Trailer />);
+    await settle();
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(fixture.claim).not.toHaveBeenCalled();
+    expect(fixture.track).not.toHaveBeenCalled();
+    fixture.desktop = true;
+    rerender(<Season3Trailer />);
+    expect(screen.getByRole('button')).toBeVisible();
   });
 
   it('does not interrupt a match or show a stale launch date after midnight in Tbilisi', async () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  marketReport,
   minuteAt,
   myLotStatus,
   quickBids,
@@ -74,6 +75,24 @@ describe('tournament replay', () => {
     expect(tournamentStageAt(league + 6000, timeline, 3)).toEqual({ kind: 'final', progress: 0.5, elapsedMs: 6000 });
   });
 
+  it('opens a team talk after every matchday table, the last one before the final', () => {
+    const talks = { ...timeline, changeAfterMatchday: 1, changeEvery: true, changeMs: 7000 };
+    const round = 14000 + 7000;
+    for (let matchday = 1; matchday <= 3; matchday++) {
+      const opens = 6000 + matchday * 14000 + (matchday - 1) * 7000;
+      expect(tournamentStageAt(opens - 1, talks, 3)).toEqual({ kind: 'table', matchday });
+      expect(tournamentStageAt(opens, talks, 3)).toEqual({ kind: 'change', matchday, remainingMs: 7000 });
+      expect(tournamentStageAt(opens + 6999, talks, 3)).toEqual({ kind: 'change', matchday, remainingMs: 1 });
+    }
+    expect(tournamentStageAt(6000 + round, talks, 3)).toMatchObject({ kind: 'matchday', matchday: 2, elapsedMs: 0 });
+    expect(tournamentStageAt(6000 + 3 * round, talks, 3)).toMatchObject({ kind: 'final', elapsedMs: 0 });
+    // A timetable that names one matchday only keeps its single talk, and none before the final.
+    const once = { ...timeline, changeAfterMatchday: 1, changeMs: 7000 };
+    expect(tournamentStageAt(6000 + 14000, once, 3)).toMatchObject({ kind: 'change', matchday: 1 });
+    expect(tournamentStageAt(6000 + 2 * 14000 + 7000, once, 3)).toMatchObject({ kind: 'matchday', matchday: 3 });
+    expect(tournamentStageAt(6000 + 3 * 14000 + 7000, once, 3)).toMatchObject({ kind: 'final', elapsedMs: 0 });
+  });
+
   it('plays the shootout only when the final went to penalties, then the awards', () => {
     expect(tournamentStageAt(league + 12000, timeline, 3)).toEqual({ kind: 'awards', progress: 0 });
     expect(tournamentStageAt(league + 12000 + 5000, timeline, 3)).toEqual({ kind: 'done' });
@@ -119,5 +138,32 @@ describe('tournament replay', () => {
     // A manager who quit drops below everyone who stayed, whatever his points.
     const leader = tableAfter(tournament, 3)[0].seatId;
     expect(tableAfter(tournament, 3, [], new Set([leader])).at(-1)!.seatId).toBe(leader);
+  });
+});
+
+describe('marketReport', () => {
+  const footballer = (id: string, rating: number) => ({ id, name: id, positionGroup: 'MID' as const, imageUrl: null, currentClub: null, nationality: null, league: null, rating });
+  const seat = (seatId: string, budget: number, buys: Array<[string, number, number]>) => ({
+    seatId, budget,
+    squad: { GK: [], DEF: [], MID: buys.map(([id, rating]) => footballer(id, rating)), FWD: [] },
+    paid: Object.fromEntries(buys.map(([id, , price]) => [id, price])),
+  });
+  it('names the cheap star the steal, the dear disappointment the flop, and the biggest spender and saver', () => {
+    const report = marketReport({ seats: [
+      seat('a', 5, [['cheap-star', 88, 4], ['fair', 80, 20]]),
+      seat('b', 40, [['dear-dud', 70, 60], ['fine', 78, 15]]),
+    ] } as never);
+    expect(report.steal?.footballer.id).toBe('cheap-star');
+    expect(report.flop?.footballer.id).toBe('dear-dud');
+    expect(report.priciest?.footballer.id).toBe('dear-dud');
+    expect(report.best?.footballer.id).toBe('cheap-star');
+    expect(report.spender).toEqual({ seatId: 'b', spent: 75 });
+    expect(report.saver).toEqual({ seatId: 'b', left: 40 });
+  });
+  it('has no steal or flop with fewer than three signings', () => {
+    const report = marketReport({ seats: [seat('a', 0, [['x', 80, 10], ['y', 70, 20]])] } as never);
+    expect(report.steal).toBeNull();
+    expect(report.flop).toBeNull();
+    expect(report.priciest?.footballer.id).toBe('y');
   });
 });

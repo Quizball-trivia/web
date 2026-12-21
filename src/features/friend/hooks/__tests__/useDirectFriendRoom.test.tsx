@@ -46,7 +46,7 @@ describe("useDirectFriendRoom", () => {
     await act(async () => { await result.current.startFriendRoom("football_grid"); });
     expect(push).not.toHaveBeenCalled();
     expect(beginLobbyHandoff).not.toHaveBeenCalled();
-    expect(toast.error).toHaveBeenCalledWith("You are already in a room");
+    expect(toast.error).toHaveBeenCalledWith("friend.errorAlreadySeated");
     expect(onFallback).toHaveBeenCalledTimes(1);
   });
 

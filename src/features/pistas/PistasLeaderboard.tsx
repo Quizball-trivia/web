@@ -8,6 +8,7 @@ import { pistasApi, type PistasLeaderboard as Board, type PistasLeaderboardRow }
 import { SignInLink } from "@/features/marketing/public/PublicLinks";
 import { cn } from "@/lib/utils";
 import { latestDay, puzzleNumber, releaseDay } from "./pistas.logic";
+import { boardHeading } from "@/features/wordgames/daily/TodayMissingNote";
 import { pistasCopy } from "./pistas.copy";
 import { trackLeaderboardView } from "./pistas.analytics";
 
@@ -55,14 +56,17 @@ export function PistasLeaderboard({ locale, day, refreshKey = 0, limit = 10, pla
     return () => { cancelled = true; };
   }, [boardDay, refreshKey, authStatus, placement, locale]);
 
-  if (board === null || !boardDay) return null;
+  // An older board nobody is on says nothing about today.
+  if (board === null || !boardDay || (!day && board && board.day < today && board.top.length === 0)) return null;
   const entries = board?.top.slice(0, limit).map((row) => toEntry(row, myId)) ?? [];
   const meOutside = board?.me && !entries.some((entry) => entry.isCurrentUser) ? toEntry(board.me, myId) : null;
 
+  const heading = day ? c.title : boardHeading(c.title, board?.day, today, locale);
+
   return (
-    <section aria-label={c.title} className={cn("", className)}>
+    <section aria-label={heading} className={cn("", className)}>
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold uppercase">{c.title} <span className="text-white/60">#{puzzleNumber(board?.day ?? boardDay)}</span></h2>
+        <h2 className="text-lg font-bold uppercase">{heading} <span className="text-white/60">#{puzzleNumber(board?.day ?? boardDay)}</span></h2>
         {board && board.players > 0 && <span className="text-xs text-white/60">{c.players(board.players)}</span>}
       </div>
       {board === undefined ? (

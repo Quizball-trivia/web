@@ -97,6 +97,8 @@ export interface PartyDropoutStatus extends MatchPartyDropoutPayload {
 
 export interface CancelledMatchStatus {
   matchId: string;
+  /** Kept so Play Again still knows a ranked match after the match itself is cleared. */
+  mode?: 'friendly' | 'ranked';
 }
 
 export interface DevPossessionAnimation {
@@ -106,6 +108,7 @@ export interface DevPossessionAnimation {
 }
 
 export type LobbyChallengeInvite = LobbyChallengeInvitePayload;
+export type SentChallenge = { invitationId: string; lobbyId: string; toUserId: string; expiresAt: number };
 export type LobbyBannerSuppressionReason = 'challenge';
 
 /**
@@ -117,6 +120,7 @@ export type LobbyBannerSuppressionReason = 'challenge';
 export interface RealtimeState {
   lobby: LobbyState | null;
   challengeInvites: LobbyChallengeInvite[];
+  sentChallenges: SentChallenge[];
   pendingLobbyHandoffCode: string | null;
   suppressLobbyBannerUntil: number | null;
   suppressLobbyBannerReason: LobbyBannerSuppressionReason | null;
@@ -142,6 +146,7 @@ export interface RealtimeState {
   setSelfUserId: (userId: string | null) => void;
   setLobby: (lobby: LobbyState) => void;
   addChallengeInvite: (invite: LobbyChallengeInvite) => void;
+  recordSentChallenge: (item: SentChallenge) => void;
   removeChallengeInvite: (invitationId: string) => void;
   beginLobbyHandoff: (inviteCode: string) => void;
   clearLobbyHandoff: () => void;

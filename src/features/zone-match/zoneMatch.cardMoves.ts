@@ -74,13 +74,15 @@ const runArms = (phase: number): ArmPose => {
 };
 /** Both fists up in a V, arms straight, well clear of his head. */
 const ARMS_V: ArmPose = { L: seg(-165, -172, -172, 'fist'), R: seg(165, 172, 172, 'fist') };
+/** Upper arms out level, forearms straight up: the way down from the V. */
+const GOALPOST: ArmPose = { L: seg(-100, -178, -178, 'fist'), R: seg(100, 178, 178, 'fist') };
 /** Hands on hips, elbows out: the stop between any pose and the art's own raised arms. */
 const ARMS_MID: ArmPose = { L: seg(-52, 14, 14, 'flat'), R: seg(52, -14, -14, 'flat') };
 /** The art's own raised arms, with the left forearm's angle wound the outward way round, so a straight blend from the
  * hips swings the hands out and up — never across his chest. */
 const REST_OUT: ArmPose = { L: { ...ARMS_REST.L, fore: ARMS_REST.L.fore - 360, hand: ARMS_REST.L.hand - 360 }, R: ARMS_REST.R };
 /** Arms out-down at the art's own shoulder angles, forearms still hanging: the forearm only flips up after this. */
-const PREP: ArmPose = { L: seg(ARMS_REST.L.upper, -25, -25, 'open'), R: seg(ARMS_REST.R.upper, 25, 25, 'open') };
+const PREP: ArmPose = { L: seg(ARMS_REST.L.upper * 0.6, -25, -25, 'open'), R: seg(ARMS_REST.R.upper * 0.6, 25, 25, 'open') };
 /** A straight blend of the angles (no short way round), the elbow a beat behind the shoulder. */
 function mixLinear(a: ArmPose, b: ArmPose, k: number): ArmPose {
   const ku = smooth(k);
@@ -103,12 +105,14 @@ function chain(keys: [number, ArmPose][], t: number): ArmPose {
 const toRest = (from: ArmPose, t: number, t0: number, t1: number): ArmPose | undefined => {
   if (t >= t1) return undefined;
   const d = t1 - t0;
+  // From the V both arms come down together as a goalpost (upper arms out, forearms still up), never one at a time.
+  if (from === ARMS_V) return chain([[t0, ARMS_V], [t0 + 0.5 * d, GOALPOST], [t1 - 0.05, REST_OUT]], t);
   const keys: [number, ArmPose][] = [[t0, from], [t0 + 0.2 * d, ARMS_DOWN], [t0 + 0.42 * d, ARMS_MID], [t1 - 0.17, PREP], [t1 - 0.12, REST_OUT]];
   // The forearms flip up one after the other (the right first), each in a blink: never both fists up mid-swing.
   return { L: chain(keys.map(([k, a]) => [k + 0.12, a]), t).L, R: chain(keys, t).R };
 };
 /** From the art's own arms (k 0) to `target` (k 1), via the hips. */
-const fromRest = (target: ArmPose, k: number): ArmPose => chain([[0, REST_OUT], [0.2, PREP], [0.5, ARMS_MID], [1, target]], k);
+const fromRest = (target: ArmPose, k: number): ArmPose => chain([[0, REST_OUT], [0.12, PREP], [0.45, ARMS_MID], [1, target]], k);
 /** Arms folded across his chest: upper arms a little out, forearms level, one over the other. */
 const ARMS_FOLDED: ArmPose = { L: seg(-22, 92, 92, 'flat'), R: seg(22, -86, -86, 'flat') };
 
@@ -136,13 +140,16 @@ const NUTMEG_GHOST_X = [432, 395] as const;
 const NUTMEG_FROM = -20;
 const NUTMEG_REST = 405;
 export const NUTMEG_POKE_POINT: [number, number] = [NUTMEG_FROM, BALL_Y];
+/** The flick's peak: the boot meets the ball, and only then does it go. */
+const NUTMEG_FLICK = [NUTMEG.poke - 0.02, NUTMEG.poke + 0.16] as const;
+const NUTMEG_CONTACT = NUTMEG_FLICK[0] + 0.4 * (NUTMEG_FLICK[1] - NUTMEG_FLICK[0]);
 function nutmegBallX(t: number): number {
   const start = FOOT.R + 50 + NUTMEG_SHIFT.base * SHIFT_ART;
   if (t < NUTMEG.arrive) return lerp(-200, start, smooth(t / NUTMEG.arrive));
   if (t < NUTMEG.drag[0]) return start;
   if (t < NUTMEG.poke) return lerp(start, NUTMEG_FROM, smooth((t - NUTMEG.drag[0]) / (NUTMEG.drag[1] - NUTMEG.drag[0])));
   // Hit hard as the boot comes through it, slowing on the grass.
-  return lerp(NUTMEG_FROM, NUTMEG_REST, 1 - (1 - clamp01((t - NUTMEG.poke - 0.07) / (NUTMEG.rest - NUTMEG.poke - 0.07))) ** 2.2);
+  return lerp(NUTMEG_FROM, NUTMEG_REST, 1 - (1 - clamp01((t - NUTMEG_CONTACT) / (NUTMEG.rest - NUTMEG_CONTACT))) ** 2.2);
 }
 export function nutmegMove(t: number, now: number, duet = false): ReactionFrame {
   const s = NUTMEG_SHIFT;
@@ -154,14 +161,14 @@ export function nutmegMove(t: number, now: number, duet = false): ReactionFrame 
   else if (t < NUTMEG.poke) body = mixPose({ ...crouchPose(0.2), lean: 6 }, soleOn(figX), smooth((t - NUTMEG.arrive) / 0.15));
   else if (t < NUTMEG.poke + 0.2) {
     // The poke: the right boot flicks out to the right off the ball.
-    const k = bell(t, NUTMEG.poke - 0.02, NUTMEG.poke + 0.2);
+    const k = bell(t, NUTMEG_FLICK[0], NUTMEG_FLICK[1] + 0.04);
     body = mixPose(soleOn(NUTMEG_FROM - shift * SHIFT_ART), { ...STAND, hipR: STAND.hipR + 34, kneeR: 20, ankleR: -10, lean: -4 }, k);
   } else if (t < NUTMEG.rest) body = runPose((t - NUTMEG.poke) * 3.2, 1);
   else if (duet) body = mixPose(runPose((NUTMEG.rest - NUTMEG.poke) * 3.2, 1), celebratePose(t - NUTMEG.rest), smooth((t - NUTMEG.rest) / 0.15));
   else body = mixPose(runPose((NUTMEG.rest - NUTMEG.poke) * 3.2, 1), soleOn(NUTMEG_REST - shift * SHIFT_ART), smooth((t - NUTMEG.rest) / 0.2));
   const arms =
     t < NUTMEG.poke + 0.2
-      ? track<ArmPose>([[0, ARMS_DOWN], [NUTMEG.poke - 0.1, ARMS_DOWN], [NUTMEG.poke + 0.05, { L: seg(-50, -40, -40, 'open'), R: seg(20, 10, 10, 'open') }]], t, mixArms)
+      ? track<ArmPose>([[0, ARMS_DOWN], [NUTMEG.poke - 0.1, ARMS_DOWN], [NUTMEG.poke + 0.05, { L: seg(-35, -22, -22, 'open'), R: seg(20, 10, 10, 'open') }]], t, mixArms)
       : t < NUTMEG.rest
         ? runArms((t - NUTMEG.poke) * 1.6)
         : t < NUTMEG.end - 0.45
@@ -169,14 +176,15 @@ export function nutmegMove(t: number, now: number, duet = false): ReactionFrame 
           : toRest(ARMS_V, t, NUTMEG.end - 0.45, NUTMEG.end);
   // The defender: in, biting on the drag (across, low), legs wide as it goes through, turning to watch it go, gone.
   // Bites on the drag (well across), then back to block — legs wide as it comes.
-  const gx = track<number>([[0, NUTMEG_GHOST_X[0]], [NUTMEG.drag[0], NUTMEG_GHOST_X[0]], [NUTMEG.drag[1] - 0.1, 365], [NUTMEG.poke, NUTMEG_GHOST_X[1]]], t, num);
-  const ghostPose = track<FullBodyPose>([[0.2, STAND], [NUTMEG.drag[0], { ...crouchPose(0.3), lean: 10 }], [NUTMEG.poke, WIDE], [NUTMEG.through + 0.1, WIDE], [NUTMEG.rest, { ...STAND, lean: -8 }]], t, mixPose);
+  const gx = track<number>([[0, NUTMEG_GHOST_X[0]], [NUTMEG.drag[0], NUTMEG_GHOST_X[0]], [NUTMEG.drag[1] - 0.1, 395], [NUTMEG.poke, NUTMEG_GHOST_X[1]]], t, num);
+  const ghostPose = track<FullBodyPose>([[0.2, STAND], [NUTMEG.drag[0], { ...crouchPose(0.3), lean: 10 }], [NUTMEG.drag[1] - 0.1, { ...crouchPose(0.4), lean: 22 }], [NUTMEG.poke, WIDE], [NUTMEG.through + 0.1, WIDE], [NUTMEG.rest, { ...STAND, lean: -8 }]], t, mixPose);
   const ghost = {
     x: gx,
     scale: GHOST_SCALE,
     pose: ghostPose,
     // Gone once he's turned, so our man runs round into clear space.
-    opacity: smooth((t - 0.1) / 0.3) * (1 - smooth((t - 1.6) / 0.3)),
+    opacity: smooth(t / 0.25) * (1 - smooth((t - 1.6) / 0.3)) * (t > NUTMEG.poke - 0.1 && t < NUTMEG.through + 0.1 ? 0.6 : 1),
+    front: t > NUTMEG.poke - 0.1 && t < NUTMEG.through + 0.1,
     facing: -1 as const,
     // Turns to watch it go once it's through — a snap, never edge-on.
     spin: t > NUTMEG.through + 0.1 ? 180 : 0,
@@ -188,17 +196,17 @@ export function nutmegMove(t: number, now: number, duet = false): ReactionFrame 
 
 /* ── High Press: sprint at him, nick it off his toe, away with it ─────────── */
 
-export const PRESS = { go: 0.3, nick: 1.1, gone: 1.6, end: 2.6 };
+export const PRESS = { go: 0.15, nick: 1.1, gone: 1.6, end: 2.6 };
 const PRESS_SHIFT = { from: -26, at: -4 };
 const PRESS_BALL: [number, number] = [372, BALL_Y];
 const PRESS_KEEP_X = 145;
 export const PRESS_NICK_POINT = PRESS_BALL;
 export function highPressMove(t: number, now: number): ReactionFrame {
-  const shift = track<number>([[0, PRESS_SHIFT.from], [PRESS.go, PRESS_SHIFT.from], [PRESS.nick, PRESS_SHIFT.at], [PRESS.gone, -12], [PRESS.end, -12]], t, num);
+  const shift = track<number>([[0, PRESS_SHIFT.from], [PRESS.go, PRESS_SHIFT.from], [PRESS.go + 0.35, lerp(PRESS_SHIFT.from, PRESS_SHIFT.at, 0.4)], [PRESS.nick, PRESS_SHIFT.at], [PRESS.gone, -12], [PRESS.end, -12]], t, num);
   // On his toes pointing at him, the sprint in (really covering ground), the lunge with the right boot to the ball,
   // the ball hooked back under his sole.
   const lunge = (() => {
-    const bodyY = STAND.bodyY + 50;
+    const bodyY = STAND.bodyY + 65;
     const r = footAt('R', PRESS_BALL[0] - PRESS_SHIFT.at * SHIFT_ART - 12, GROUND_Y - 40, 0, bodyY);
     const l = footAt('L', FOOT.L - 40, GROUND_Y - 37, 0, bodyY);
     return { hipL: l.hip, kneeL: l.knee, ankleL: l.ankle, hipR: r.hip, kneeR: r.knee, ankleR: r.ankle, lean: 26, bodyX: 0, bodyY };
@@ -210,7 +218,8 @@ export function highPressMove(t: number, now: number): ReactionFrame {
   else body = mixPose(lunge, soleOn(PRESS_KEEP_X - shift * SHIFT_ART), smooth((t - PRESS.nick - 0.2) / 0.4));
   // Pointing at him (at his chest, not past him), arms pumping in the sprint, a fist when it's his.
   const point: ArmPose = { L: seg(-14, -6, 0, 'open'), R: seg(62, 58, 58, 'point') };
-  const fist: ArmPose = { L: seg(-12, -4, -2, 'open'), R: seg(105, 178, 178, 'fist') };
+  // A fist pump: elbow down by his side, the fist up at the shoulder.
+  const fist: ArmPose = { L: seg(-12, -4, -2, 'open'), R: seg(62, 170, 170, 'fist') };
   const arms =
     t < PRESS.go + 0.05
       ? point
@@ -223,17 +232,18 @@ export function highPressMove(t: number, now: number): ReactionFrame {
   const bx = t < PRESS.nick ? PRESS_BALL[0] : lerp(PRESS_BALL[0], PRESS_KEEP_X, 1 - (1 - clamp01((t - PRESS.nick) / (PRESS.gone - PRESS.nick))) ** 2);
   const ball = ballAt([bx, BALL_Y], shift, t < PRESS.nick ? 0 : -((PRESS_BALL[0] - bx) / BALL_R) * 57, Math.min(smooth(t / 0.2), smooth((PRESS.end - 0.02 - t) / 0.3)));
   // The defender, ball at his feet: rushed — a flinch, a stumble as it's taken (on the spot, inside the card), gone.
-  const ghostPose = { ...track<FullBodyPose>([[0, STAND], [PRESS.nick - 0.25, { ...crouchPose(0.2), lean: -8 }], [PRESS.nick + 0.1, { ...crouchPose(0.5), lean: -18 }], [PRESS.gone, { ...crouchPose(0.3), lean: -10 }]], t, mixPose), arms: fromRest({ L: seg(-25, -40, -40, 'open'), R: seg(25, 40, 40, 'open') }, smooth((t - PRESS.nick) / 0.35)) };
+  const ghostPose = { ...track<FullBodyPose>([[0, STAND], [PRESS.nick - 0.25, { ...crouchPose(0.2), lean: -8 }], [PRESS.nick + 0.1, { ...crouchPose(0.5), lean: -18 }], [PRESS.gone, { ...crouchPose(0.3), lean: -10 }]], t, mixPose), arms: fromRest({ L: seg(-10, -4, -2, 'open'), R: seg(62, 74, 74, 'open') }, smooth((t - PRESS.nick) / 0.3)) };
   // Knocked back a step as it's taken, leaning back, still inside the card.
   const knocked = smooth((t - PRESS.nick) / 0.3);
   const ghost = {
-    x: lerp(440, 400, smooth(t / 0.6)) + 25 * knocked,
-    front: t > PRESS.nick + 0.3,
+    x: lerp(418, 385, smooth(t / 0.6)) + 32 * knocked,
+    front: t > PRESS.nick,
     scale: GHOST_SCALE,
     pose: ghostPose,
-    opacity: smooth(t / 0.25) * (1 - smooth((t - 1.75) / 0.35)),
+    opacity: smooth(t / 0.25) * (1 - smooth((t - 1.95) / 0.3)),
     facing: -1 as const,
-    tilt: -15 * bell(t, PRESS.nick - 0.05, PRESS.gone + 0.3),
+    // Knocked off balance as it's taken, and held there until he fades.
+    tilt: -15 * smooth((t - PRESS.nick) / 0.2) * (1 - smooth((t - 1.8) / 0.3)),
   };
   return frame({ ...body, arms }, { shift, ghost, ball });
 }
@@ -241,35 +251,40 @@ export function highPressMove(t: number, now: number): ReactionFrame {
 /* ── Time Wasting: sits on the ball and checks his watch ──────────────────── */
 
 export const WASTE = { sit: [0.3, 0.95] as const, watch: [0.95, 1.75] as const, stretch: [1.75, 2.05] as const, up: [2.05, 2.65] as const, end: 2.85 };
+/** Sat on the ball, the right ankle crossed over the left knee. */
+const WASTE_CROSSED = (): FullBodyPose => ({ ...WASTE_SEAT, hipR: 58, kneeR: 166, ankleR: -25 });
 const WASTE_SEAT: FullBodyPose = (() => {
   // Sat on the ball: thighs out level either side, shins straight down to the grass, leaning back.
   const bodyY = GROUND_Y - 37 - 150 - 505;
   // The left leg stretched straight out, heel on the grass; the right thigh out, shin down.
-  return { hipL: -90, kneeL: -20, ankleL: 20, hipR: 90, kneeR: 90, ankleR: 0, lean: -22, bodyX: 0, bodyY };
+  return { hipL: -90, kneeL: -20, ankleL: 20, hipR: 90, kneeR: 90, ankleR: 0, lean: -10, bodyX: 0, bodyY };
 })();
 export function timeWastingMove(t: number, now: number): ReactionFrame {
   // The ball rolls in under him; he sits down on it; crosses a leg and holds his wrist up in front of him, looking at
   // the watch; a big stretch with the palms up over his head; up again, slowly.
-  const seat = smooth((t - WASTE.sit[0]) / (WASTE.sit[1] - WASTE.sit[0])) * (1 - smooth((t - WASTE.up[0]) / (WASTE.up[1] - WASTE.up[0])));
+  const seat = smooth((t - WASTE.sit[0]) / (WASTE.sit[0] + 0.42 - WASTE.sit[0])) * (1 - smooth((t - WASTE.up[0]) / (WASTE.up[1] - WASTE.up[0])));
   // One foot tapping, lazily.
   const tap = Math.max(0, Math.sin(t * 9)) * bell(t, WASTE.watch[0], WASTE.watch[1]);
   // Down through a squat (knees bend, hips drop), then back onto the ball.
-  const down = t < WASTE.up[0] ? track<FullBodyPose>([[WASTE.sit[0], idlePose(now)], [WASTE.sit[0] + 0.35, crouchPose(0.85)], [WASTE.sit[1], WASTE_SEAT]], t, mixPose) : mixPose(idlePose(now), WASTE_SEAT, seat);
-  const body = { ...down, ankleR: down.ankleR - 22 * tap };
+  const down = t < WASTE.up[0] ? track<FullBodyPose>([[WASTE.sit[0], idlePose(now)], [WASTE.sit[0] + 0.22, crouchPose(0.85)], [WASTE.sit[0] + 0.42, WASTE_SEAT]], t, mixPose) : mixPose(idlePose(now), WASTE_SEAT, seat);
+  const crossed = smooth((t - WASTE.watch[0]) / 0.2) * (1 - smooth((t - WASTE.stretch[1]) / 0.2));
+  const sat = mixPose(down, WASTE_CROSSED(), crossed);
+  const body = { ...sat, ankleL: sat.ankleL - 18 * tap };
   // The left forearm level across his chest (the watch), the right hand planted behind him on the ball.
-  const watch: ArmPose = { L: seg(-15, 148, 128, 'flat'), R: seg(28, 18, 18, 'flat') };
+  // The left forearm level across his chest, the right forefinger tapping its wrist: "look at the time".
+  const watch: ArmPose = { L: seg(-30, 95, 100, 'flat'), R: seg(40, -15, -25, 'point') };
   // The stretch: both hands up, meeting over his head (elbows bent, inside the card).
-  const stretch: ArmPose = { L: seg(-150, 140, 140, 'open'), R: seg(150, -140, -140, 'open') };
+  const stretch: ArmPose = { L: seg(-158, -178, -178, 'open'), R: seg(158, 178, 178, 'open') };
   // Getting up: hands pushing on his knees.
   const push: ArmPose = { L: seg(-35, -20, -20, 'flat'), R: seg(35, 20, 20, 'flat') };
-  const arms = t < WASTE.up[1] ? track<ArmPose>([[0, ARMS_DOWN], [WASTE.sit[1], ARMS_DOWN], [WASTE.watch[0], watch], [WASTE.watch[1], watch], [WASTE.stretch[0] + 0.12, stretch], [WASTE.stretch[1], stretch], [WASTE.up[0] + 0.12, push], [WASTE.up[1] - 0.05, push]], t, mixArms) : toRest(push, t, WASTE.up[1], WASTE.end);
+  const arms = t < WASTE.up[1] ? track<ArmPose>([[0, ARMS_DOWN], [WASTE.sit[1], ARMS_DOWN], [WASTE.watch[0], watch], [WASTE.watch[1], watch], [WASTE.stretch[0] + 0.12, stretch], [WASTE.stretch[1], stretch], [WASTE.stretch[1] + 0.12, { L: seg(-28, -165, -165, 'open'), R: seg(28, 165, 165, 'open') }], [WASTE.up[0] + 0.14, push], [WASTE.up[1] - 0.05, push]], t, mixArms) : toRest(push, t, WASTE.up[1], WASTE.end);
   const bx = t < 0.35 ? lerp(620, FULL_W / 2, 1 - (1 - t / 0.35) ** 2) : FULL_W / 2;
   // Behind him once he's sat on it.
   const ballY = BALL_Y - 48 * seat;
   const ball = ballAt([bx, ballY], 0, ((620 - bx) / BALL_R) * -57, Math.min(smooth(t / 0.12), smooth((WASTE.end - 0.05 - t) / 0.25)), { behind: t >= WASTE.sit[0] });
   // A slow sway while he sits (nowhere to be), longer in the stretch.
   const shift = 4 * seat;
-  return frame({ ...body, arms }, { ball: { ...ball, x: ball.x - shift * SHIFT_ART }, shift, tilt: 2 * Math.sin(t * 2.4) * seat, lift: 3 * bell(t, WASTE.stretch[0], WASTE.stretch[1] + 0.1) * seat });
+  return frame({ ...body, arms }, { ball: { ...ball, x: ball.x - shift * SHIFT_ART }, shift, tilt: 1 * Math.sin(t * 2.4) * seat, lift: 3 * bell(t, WASTE.stretch[0], WASTE.stretch[1] + 0.1) * seat });
 }
 
 /* ── Super Sub: on from the touchline, the star back ─────────────────────── */
@@ -283,21 +298,21 @@ export function superSubMove(t: number, now: number): ReactionFrame {
   let body: FullBodyPose;
   if (t < SUPER.arrive) body = runPose(t * 3.4, 1.1);
   else if (t < SUPER.jump[0]) body = mixPose(runPose(SUPER.arrive * 3.4, 1.1), crouchPose(0.95), smooth((t - SUPER.arrive) / 0.1));
-  else if (jumping) body = celebratePose(t - SUPER.jump[0]);
+  else if (jumping) body = mixPose(crouchPose(0.95), celebratePose(t - SUPER.jump[0]), smooth((t - SUPER.jump[0]) / 0.08));
   else body = mixPose(celebratePose(SUPER.jump[1] - SUPER.jump[0]), idlePose(now), smooth((t - SUPER.jump[1]) / 0.2));
   // One big jump (a crouch first), then a smaller one.
   const j = t - SUPER.jump[0];
-  const lift = jumping ? (j < 0.85 ? 16 : 9) * Math.sin(Math.PI * clamp01(((j % 0.85) / 0.85 - 0.15) / 0.6)) : 0;
+  const lift = jumping ? (j < 0.85 ? 16 : 9) * Math.sin(Math.PI * clamp01(((j % 0.85) / 0.85) / 0.7)) : 0;
   // Arms down and back in the crouch, thrown up as he takes off.
   const back: ArmPose = { L: seg(-22, -30, -30, 'open'), R: seg(22, 30, 30, 'open') };
-  const arms = t < SUPER.arrive ? runArms(t * 1.7) : t < SUPER.jump[1] ? track<ArmPose>([[SUPER.arrive, runArms(0)], [SUPER.arrive + 0.1, back], [SUPER.jump[0], back], [SUPER.jump[0] + 0.03, { L: seg(-60, -150, -150, 'fist'), R: seg(60, 150, 150, 'fist') }], [SUPER.jump[0] + 0.07, ARMS_V]], t, mixArms) : toRest(ARMS_V, t, SUPER.jump[1], SUPER.end);
+  const arms = t < SUPER.arrive ? runArms(t * 1.7) : t < SUPER.jump[1] ? track<ArmPose>([[SUPER.arrive, runArms(0)], [SUPER.arrive + 0.1, back], [SUPER.jump[0], back], [SUPER.jump[0] + 0.03, { L: seg(-40, -175, -175, 'fist'), R: seg(40, 175, 175, 'fist') }], [SUPER.jump[0] + 0.05, GOALPOST], [SUPER.jump[0] + 0.08, ARMS_V]], t, mixArms) : toRest(ARMS_V, t, SUPER.jump[1], SUPER.end);
   // He jumps a little to the right of the ratings.
   return frame({ ...body, arms }, { shift: shift + 3 * smooth((t - SUPER.arrive) / 0.3), lift, clipEdge: t < SUPER.arrive });
 }
 
 /* ── Feint: shapes to shoot, doesn't — the Cruyff turn ──────────────────── */
 
-export const FEINT = { wind: [0.15, 0.55] as const, hold: 0.8, cut: [0.8, 1.1] as const, away: [1.1, 1.65] as const, end: 2.2 };
+export const FEINT = { wind: [0.15, 0.55] as const, hold: 0.8, cut: [0.94, 1.32] as const, away: [1.32, 1.8] as const, end: 2.3 };
 const FEINT_SHIFT = { base: -6, away: -22 };
 const FEINT_BALL_X = FOOT.R + 50 + FEINT_SHIFT.base * SHIFT_ART;
 const FEINT_CUT_X = FOOT.L - 25 + FEINT_SHIFT.base * SHIFT_ART;
@@ -317,7 +332,7 @@ export function feintMove(t: number, now: number): ReactionFrame {
   const windArms: ArmPose = { L: seg(-150, -170, -170, 'open'), R: seg(34, 20, 20, 'open') };
   const arms =
     t < FEINT.cut[1]
-      ? chain([[0, ARMS_DOWN], [FEINT.wind[0] + 0.15, { L: seg(-25, 165, 165, 'open'), R: seg(20, 15, 15, 'open') }], [FEINT.wind[1], windArms], [FEINT.hold, windArms], [FEINT.cut[1], ARMS_DOWN]], t)
+      ? chain([[0, ARMS_DOWN], [FEINT.wind[0] + 0.15, { L: seg(-40, -150, -150, 'open'), R: seg(20, 15, 15, 'open') }], [FEINT.wind[1], windArms], [FEINT.hold, windArms], [FEINT.hold + 0.2, ARMS_DOWN]], t)
       : t < FEINT.away[1]
         ? runArms((t - FEINT.away[0]) * 1.5)
         : t < FEINT.end - 0.4
@@ -329,12 +344,12 @@ export function feintMove(t: number, now: number): ReactionFrame {
   if (t < FEINT.cut[0]) bx = FEINT_BALL_X;
   else if (t < FEINT.cut[1]) bx = lerp(FEINT_BALL_X, FEINT_CUT_X, smooth((t - FEINT.cut[0]) / (FEINT.cut[1] - FEINT.cut[0])));
   else bx = FEINT_CUT_X + (shift - FEINT_SHIFT.base) * SHIFT_ART - 30 * smooth((t - FEINT.cut[1]) / 0.3);
-  const ball = ballAt([bx, BALL_Y], shift, -((FEINT_BALL_X - bx) / BALL_R) * 57, Math.min(smooth(t / 0.15), smooth((FEINT.end - 0.02 - t) / 0.3)), { behind: t > FEINT.cut[0] + 0.05 && t < FEINT.cut[1] - 0.05 });
+  const ball = ballAt([bx, BALL_Y], shift, -((FEINT_BALL_X - bx) / BALL_R) * 57, Math.min(smooth(t / 0.15), smooth((FEINT.end - 0.02 - t) / 0.3)), { behind: t > FEINT.cut[0] + 0.45 * (FEINT.cut[1] - FEINT.cut[0]) && t < FEINT.cut[0] + 0.7 * (FEINT.cut[1] - FEINT.cut[0]) });
   // The defender throws himself in front of a shot that never comes: a block slide along the grass (the slide tackle,
   // started as the wind-up peaks), then up.
   const g = slideTackleMove(Math.min(1.2, clamp01((t - 0.32) / 1.55) * 1.7));
   const ghost = {
-    x: lerp(390, 350, smooth((t - 0.55) / 0.3)),
+    x: lerp(385, 305, smooth((t - 0.55) / 0.45)),
     front: t > 0.5,
     scale: 0.5,
     pose: g.body,
@@ -350,6 +365,8 @@ export function feintMove(t: number, now: number): ReactionFrame {
 
 export const POKER = { line1: [0.3, 0.85] as const, line2: [0.95, 1.35] as const, back: [1.35, 1.8] as const, end: 2.2 };
 const POKER_SHIFT = -12;
+/** The attacker a little bigger than the usual see-through opponent: his backlifts must read at card size. */
+const POKER_GHOST_SCALE = 0.74;
 export function pokerFaceMove(t: number, duet = false): ReactionFrame {
   // Arms folded across his chest from the start, chin up, perfectly still (no idle sway).
   const arms = t < POKER.end - 0.4 ? ARMS_FOLDED : toRest(ARMS_FOLDED, t, POKER.end - 0.4, POKER.end);
@@ -358,21 +375,21 @@ export function pokerFaceMove(t: number, duet = false): ReactionFrame {
   const held = (t0: number, t1: number) => smooth((t - t0) / 0.15) * (1 - smooth((t - t1 + 0.12) / 0.12));
   const wind = Math.max(held(POKER.line1[0], POKER.line1[1]), 0.9 * held(POKER.line2[0], POKER.line2[1]));
   const backing = smooth((t - POKER.back[0]) / (POKER.back[1] - POKER.back[0]));
-  const gx = 405 + 20 * smooth((t - POKER.line1[1]) / 0.15) + 20 * smooth((t - POKER.line2[1]) / 0.15);
+  const gx = 392 + 25 * smooth((t - POKER.line1[1]) / 0.2) + 40 * smooth((t - POKER.line2[1]) / 0.3);
   const ghost = {
     x: gx,
-    scale: GHOST_SCALE,
+    scale: POKER_GHOST_SCALE,
     front: true,
     // A real backlift (thigh back, leaning back, arms out wide), frozen at the top; then slumped as he backs off.
     pose: {
-      ...mixPose(mixPose(STAND, { ...STAND, hipR: -52, kneeR: 80, ankleR: -10, lean: -12 }, wind), { ...crouchPose(0.15), lean: 16 }, backing),
+      ...mixPose(mixPose(STAND, { ...STAND, hipL: STAND.hipL - 8, hipR: -68, kneeR: 112, ankleR: -14, lean: -14 }, wind), { ...crouchPose(0.15), lean: -6 }, backing),
       arms: mixArms(mixArms(ARMS_DOWN, { L: seg(-38, -28, -28, 'open'), R: seg(30, 22, 22, 'open') }, wind), { L: seg(-6, -2, -2, 'open'), R: seg(6, 2, 2, 'open') }, backing),
     },
     opacity: smooth(t / 0.25) * (1 - smooth((t - 1.7) / 0.22)),
     facing: -1 as const,
   };
   // His ball sits in front of him (towards our man), and goes back with him.
-  const bx = gx - GHOST_SCALE * 120;
+  const bx = gx - POKER_GHOST_SCALE * 95;
   const ball = { x: bx - POKER_SHIFT * SHIFT_ART, y: BALL_Y + 0.15 * BALL_R, rot: 0, ring: 0, opacity: ghost.opacity, scale: 0.85, behind: true };
   // In a duet the ball is the real attacker's, on his card.
   return frame({ ...body, arms }, { ghost, ball: duet ? undefined : ball, shift: POKER_SHIFT });
@@ -408,20 +425,23 @@ export function screamerMove(t: number, now: number): ReactionFrame {
   const strikeArms: ArmPose = { L: seg(-150, -160, -160, 'open'), R: seg(30, 20, 20, 'open') };
   const arms =
     t < SCREAM.strikeFrom
-      ? runArms((t - SCREAM.run[0]) * 1.9)
+      ? (() => {
+          const s = Math.sin((t - SCREAM.run[0]) * 1.9 * Math.PI * 2);
+          return { L: seg(-14 + 14 * s, -50 + 14 * s, -50, 'fist'), R: seg(14 + 14 * s, 50 + 14 * s, 50, 'fist') };
+        })()
       : t < SCREAM.end - 0.45
         ? track<ArmPose>([[SCREAM.strikeFrom, runArms(0)], [SCREAM_CONTACT_AT - 0.05, strikeArms], [SCREAM_CONTACT_AT + 0.4, strikeArms], [SCREAM_CONTACT_AT + 0.48, ARMS_V]], t, mixArms)
         : toRest(ARMS_V, t, SCREAM.end - 0.45, SCREAM.end);
   let ball: ReactionBall | undefined;
   if (d < 0) ball = ballAt(SCREAM_BALL, shift, 0, smooth((t - 0.1) / 0.15));
-  else if (d < 0.8) {
+  else if (d < 0.6) {
     // Up and away towards the top corner, shrinking into the distance, a long flame behind it.
     ball = {
-      ...ballAt(screamFlight(d), shift, Math.min(d, 0.35) * 1800, smooth((0.8 - d) / 0.3)),
-      scale: 1 - 0.4 * smooth(d / 0.35),
+      ...ballAt(screamFlight(d), shift, Math.min(d, 0.35) * 1800, smooth((0.6 - d) / 0.2)),
+      scale: 1 - 0.55 * smooth(d / 0.35),
       ring: d < 0.07 ? d / 0.07 : 0,
       gold: true,
-      trail: [0.025, 0.05, 0.075, 0.1].map((back) => inFigure(screamFlight(Math.max(0, d - back)), shift)),
+      trail: [0.02, 0.04, 0.06, 0.08, 0.1, 0.12, 0.14].map((back) => inFigure(screamFlight(Math.max(0, d - back)), shift)),
     };
   }
   // The whole card shudders as it's struck.
@@ -429,4 +449,7 @@ export function screamerMove(t: number, now: number): ReactionFrame {
   return frame({ ...body, arms }, { shift: shift + 0.6 * shake, lift: 4 * follow, tilt: shake, ball, clipEdge: shift < -12 });
 }
 
-export { ARMS_MID, ARMS_DOWN, PREP, REST_OUT, chain, fromRest, mixLinear };
+/** fromRest with the left arm a beat behind the right: the two forearms never drop at once. */
+const fromRestStaggered = (target: ArmPose, k: number): ArmPose => ({ R: fromRest(target, k).R, L: fromRest(target, clamp01((k - 0.25) / 0.75)).L });
+
+export { ARMS_MID, ARMS_DOWN, PREP, REST_OUT, NUTMEG_CONTACT, chain, fromRest, fromRestStaggered, mixLinear, toRest };

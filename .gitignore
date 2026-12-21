@@ -48,6 +48,8 @@ next-env.d.ts
 # secrets / local data
 # Local-only game data packs with real answers (dev playground): never committed.
 /public/dev-data/
+# Local real-data packs for dev labs (real answers: never committed, never under public/).
+/.dev-data/
 *.key
 *.crt
 *.cer

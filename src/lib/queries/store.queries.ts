@@ -9,6 +9,7 @@ import {
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { storage, STORAGE_KEYS } from "@/utils/storage";
 import { useAuthStore } from "@/stores/auth.store";
+import { toStoreWallet, type StoreWallet } from "./storeWallet";
 
 export interface StoreProductDTO {
   id: string;
@@ -85,23 +86,29 @@ const STORE_WALLET_QUERY_OPTIONS = {
   refetchOnWindowFocus: true,
 } as const;
 
-/** Coins only: the API still sends deprecated ticket fields for old clients, and they are dropped here. */
-export interface StoreWallet {
-  coins: number;
-}
+export type { StoreWallet };
 
-type CachedWallet = StoreWallet & { updatedAt: number };
+type CachedWallet = { ownerId: string; coins: number; updatedAt: number };
 
-function readCachedWallet(): CachedWallet | null {
+
+function readCachedWallet(): Omit<CachedWallet, "ownerId"> | null {
   const cached = storage.get<Partial<CachedWallet> | null>(STORAGE_KEYS.STORE_WALLET, null);
   if (!cached || typeof cached.coins !== "number" || typeof cached.updatedAt !== "number") {
     return null;
   }
+  // One copy is shared by every tab and account of this browser: only the signed-in account's own balance may show.
+  const ownerId = currentOwnerId();
+  if (!ownerId || cached.ownerId !== ownerId) return null;
   return { coins: cached.coins, updatedAt: cached.updatedAt };
 }
 
-function writeCachedWallet(wallet: StoreWallet): void {
+function currentOwnerId(): string | null {
+  return useAuthStore.getState().user?.id ?? null;
+}
+
+function writeCachedWallet(wallet: StoreWallet, ownerId: string): void {
   storage.set(STORAGE_KEYS.STORE_WALLET, {
+    ownerId,
     coins: wallet.coins,
     updatedAt: Date.now(),
   } satisfies CachedWallet);
@@ -131,9 +138,11 @@ export function useStoreProducts(enabled = true) {
 export const getStoreWalletQuery = () => ({
   queryKey: queryKeys.store.wallet(),
   queryFn: async (): Promise<StoreWallet> => {
+    const ownerId = currentOwnerId();
     const response = await getStoreWallet();
-    const wallet: StoreWallet = { coins: response.coins };
-    writeCachedWallet(wallet);
+    const wallet = toStoreWallet(response);
+    // A balance read for an account that has since signed out of this tab must not seed the next one.
+    if (ownerId && currentOwnerId() === ownerId) writeCachedWallet(wallet, ownerId);
     return wallet;
   },
   initialData: ((): StoreWallet | undefined => {

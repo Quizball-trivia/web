@@ -1,8 +1,8 @@
 "use client";
 
-import { wlFramePlace } from "@/lib/avatars/frames";
-import { WlFrameAvatar } from "@/features/weekend-league/rewards/WlFrame";
-import { useEffect, useState } from "react";
+import { LobbyHubLayout } from "./LobbyHubLayout";
+import { SocialNavigation } from "./SocialNavigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -13,23 +13,31 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import {
   Bell,
   Check,
+  ChevronDown,
   Clock3,
+  DoorOpen,
+  Gamepad2,
   Loader2,
+  MessageCircle,
+  Moon,
+  MoreHorizontal,
   Search,
   Swords,
+  Trophy,
   UserCheck,
+  UserMinus,
   UserPlus,
   Users,
   X,
+  type LucideIcon,
 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { toast } from "sonner";
 import { ApiError } from "@/lib/api/api";
 import { TierFrameAvatar } from "@/components/TierFrameAvatar";
 import { getSocket } from "@/lib/realtime/socket-client";
-import type { ErrorPayload, LobbyChallengeCreatedPayload } from "@/lib/realtime/socket.types";
+import { useFriendActivity, useInviteFriend } from "./useLiveFriends";
 import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
-import { trackChallengeInviteSent } from "@/lib/analytics/game-events";
 import {
   useFriendRequests,
   useSocialFriends,
@@ -41,7 +49,30 @@ import {
 import { removeFriend } from "@/lib/repositories/social.repo";
 import { useFriendRequestMutations } from "@/features/social/hooks/useFriendRequestMutations";
 
-type Tab = "friends" | "find";
+import { useRealtimePrincipal } from "@/lib/realtime/realtime-principal";
+import type { FriendActivity } from "@/lib/realtime/friend-chat.types";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  openFriendChat,
+  presenceKind,
+  presenceRank,
+  presenceText,
+  presenceTone,
+  type PresenceKind,
+} from "./friendPresence";
 
 type TranslateFn = (key: MessageKey, params?: Record<string, string | number>) => string;
 
@@ -61,7 +92,10 @@ function getRankedDisplay(player: SocialPlayer, t: TranslateFn) {
   if (ranked.placementStatus !== "placed") {
     return {
       level,
-      tierLabel: t("notifications.tierPlacement", { played: ranked.placementPlayed, required: ranked.placementRequired }),
+      tierLabel: t("notifications.tierPlacement", {
+        played: ranked.placementPlayed,
+        required: ranked.placementRequired,
+      }),
       rpLabel: t("notifications.rpLabel", { rp: 0 }),
       highlightClass: "text-brand-green-light",
     };
@@ -90,12 +124,7 @@ function getRankedDisplay(player: SocialPlayer, t: TranslateFn) {
 function getApiErrorMessage(error: unknown, fallback: string) {
   if (error instanceof ApiError) {
     const payload = error.data;
-    if (
-      payload &&
-      typeof payload === "object" &&
-      "message" in payload &&
-      typeof payload.message === "string"
-    ) {
+    if (payload && typeof payload === "object" && "message" in payload && typeof payload.message === "string") {
       return payload.message;
     }
   }
@@ -107,51 +136,92 @@ function getApiErrorMessage(error: unknown, fallback: string) {
   return fallback;
 }
 
-const CARD_BASE =
-  "flex items-center gap-3 rounded-2xl border-2 bg-transparent px-3 py-3";
+const CARD_BASE = "relative flex items-center gap-3 overflow-hidden rounded-2xl border px-3 py-2.5 sm:py-3";
 
 const PILL_BASE =
   "flex shrink-0 items-center justify-center gap-1.5 rounded-full h-9 w-9 px-0 sm:w-auto sm:px-3.5 font-poppins text-[11px] font-semibold uppercase text-white transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40";
 
-const PILL_LABEL = "hidden sm:inline";
+const PILL_LABEL = "sr-only sm:not-sr-only";
 
 function CardShell({
   variant = "default",
+  accent,
+  highlight,
   children,
   index,
 }: {
   variant?: "default" | "alert";
+  /** A thin bar on the left in the friend's state colour. */
+  accent?: string;
+  highlight?: boolean;
   children: React.ReactNode;
   index: number;
 }) {
-  const borderClass = variant === "alert" ? "border-brand-red" : "border-brand-green";
+  const surface =
+    variant === "alert"
+      ? "border-2 border-brand-red bg-transparent"
+      : highlight
+        ? "border-brand-yellow/40 bg-brand-yellow/[0.07]"
+        : "border-white/10 bg-white/[0.04]";
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: index * 0.04, ease: "easeOut" }}
-      className={`${CARD_BASE} ${borderClass}`}
+      transition={{ duration: 0.3, delay: Math.min(index, 4) * 0.025, ease: "easeOut" }}
+      className={cn(CARD_BASE, surface, accent && "pl-4")}
     >
+      {accent && <span aria-hidden className={cn("absolute inset-y-0 left-0 w-1", accent)} />}
       {children}
     </motion.div>
   );
 }
 
-function CardAvatar({ player }: { player: SocialPlayer }) {
-  const tier = player.ranked?.tier ?? 'Academy';
-  const framePlace = wlFramePlace(player.avatarCustomization?.frame);
-  if (framePlace && player.avatarCustomization) {
-    return (
-      <div className="shrink-0">
-        <div className="block sm:hidden"><WlFrameAvatar place={framePlace} customization={player.avatarCustomization} size="xs" /></div>
-        <div className="hidden sm:block"><WlFrameAvatar place={framePlace} customization={player.avatarCustomization} size="sm" /></div>
-      </div>
-    );
-  }
+const KIND: Record<PresenceKind, { dot: string; text: string; icon?: LucideIcon }> = {
+  join: { dot: "bg-brand-yellow", text: "text-brand-yellow", icon: DoorOpen },
+  online: { dot: "bg-brand-green-light", text: "text-brand-green-light" },
+  searching: { dot: "bg-brand-cyan", text: "text-brand-cyan", icon: Search },
+  lobby: { dot: "bg-brand-purple", text: "text-brand-purple", icon: Users },
+  ranked: { dot: "bg-brand-orange", text: "text-brand-orange", icon: Trophy },
+  playing: { dot: "bg-brand-blue-light", text: "text-brand-blue-light", icon: Gamepad2 },
+  idle: { dot: "bg-brand-slate-light", text: "text-brand-slate-light", icon: Moon },
+  offline: { dot: "bg-brand-slate", text: "text-white/45" },
+};
+
+type Presence = { kind: PresenceKind; text: string };
+
+function PresenceDot({ kind }: { kind: PresenceKind }) {
+  return (
+    <span
+      aria-hidden
+      data-kind={kind}
+      className={cn(
+        "absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full border-[3px] border-surface-page-alt sm:size-[18px]",
+        KIND[kind].dot,
+        kind === "searching" && "animate-pulse",
+      )}
+    >
+      {kind === "idle" && <Moon className="size-2 fill-surface-page-alt text-surface-page-alt" strokeWidth={0} />}
+    </span>
+  );
+}
+
+function CardAvatar({ player, kind }: { player: SocialPlayer; kind?: PresenceKind }) {
+  if (!kind) return <CardAvatarArt player={player} />;
+  return (
+    <div className={cn("relative shrink-0", kind === "offline" && "opacity-55 grayscale")}>
+      <CardAvatarArt player={player} />
+      <PresenceDot kind={kind} />
+    </div>
+  );
+}
+
+function CardAvatarArt({ player }: { player: SocialPlayer }) {
+  const tier = player.ranked?.tier ?? "Academy";
   return (
     <div className="shrink-0">
       <div className="block sm:hidden">
         <TierFrameAvatar
+          ballId={player.ballId}
           tier={tier}
           avatarCustomization={player.avatarCustomization ?? { base: player.avatarUrl ?? undefined }}
           size="sm"
@@ -159,6 +229,7 @@ function CardAvatar({ player }: { player: SocialPlayer }) {
       </div>
       <div className="hidden sm:block">
         <TierFrameAvatar
+          ballId={player.ballId}
           tier={tier}
           avatarCustomization={player.avatarCustomization ?? { base: player.avatarUrl ?? undefined }}
           size="md"
@@ -168,7 +239,17 @@ function CardAvatar({ player }: { player: SocialPlayer }) {
   );
 }
 
-function CardIdentity({ player }: { player: SocialPlayer }) {
+function PresenceLine({ presence }: { presence: Presence }) {
+  const { text, icon: Icon } = KIND[presence.kind];
+  return (
+    <p data-presence={presence.kind} className={cn("mt-0.5 flex items-start gap-1 text-xs font-bold", text)}>
+      {Icon && <Icon aria-hidden className="mt-px size-3.5 shrink-0" />}
+      <span className="line-clamp-2 sm:line-clamp-1">{presence.text}</span>
+    </p>
+  );
+}
+
+function CardIdentity({ player, presence }: { player: SocialPlayer; presence?: Presence }) {
   const { t } = useLocale();
   const rankedDisplay = getRankedDisplay(player, t);
   const isPendingDeletion = player.pendingDeletion === true;
@@ -176,7 +257,12 @@ function CardIdentity({ player }: { player: SocialPlayer }) {
   return (
     <div className="min-w-0 flex-1">
       <div className="flex items-center gap-2">
-        <p className="truncate font-poppins text-sm font-semibold uppercase text-white">
+        <p
+          className={cn(
+            "truncate font-poppins text-sm font-semibold uppercase",
+            presence?.kind === "offline" ? "text-white/60" : "text-white",
+          )}
+        >
           {player.nickname ?? "Unknown"}
         </p>
         {isPendingDeletion && (
@@ -185,7 +271,13 @@ function CardIdentity({ player }: { player: SocialPlayer }) {
           </span>
         )}
       </div>
-      <div className="mt-0.5 flex items-center gap-2">
+      {presence && <PresenceLine presence={presence} />}
+      <div
+        className={cn(
+          "mt-0.5 flex-wrap items-center gap-x-1.5 gap-y-0.5 [overflow-wrap:anywhere]",
+          presence ? "hidden sm:flex" : "flex",
+        )}
+      >
         <span className="text-[11px] font-bold text-brand-slate">Lvl {rankedDisplay.level}</span>
         <span className="text-[11px] font-bold text-brand-slate">·</span>
         <span className={`text-[11px] font-bold ${rankedDisplay.highlightClass}`}>{rankedDisplay.tierLabel}</span>
@@ -199,15 +291,12 @@ function CardIdentity({ player }: { player: SocialPlayer }) {
 // Avatar + name region that links to the player's profile. The card's action
 // buttons (challenge/add/accept/…) sit OUTSIDE this wrapper so they aren't
 // swallowed by the navigation click.
-function CardPersonLink({ player }: { player: SocialPlayer }) {
+function CardPersonLink({ player, presence }: { player: SocialPlayer; presence?: Presence }) {
   const nav = useProfileNavigation(player.id, false, player.nickname);
   return (
-    <div
-      {...nav.handlers}
-      className={cn("flex min-w-0 flex-1 items-center gap-3 rounded-xl", nav.className)}
-    >
-      <CardAvatar player={player} />
-      <CardIdentity player={player} />
+    <div {...nav.handlers} className={cn("flex min-w-0 flex-1 items-center gap-3 rounded-xl", nav.className)}>
+      <CardAvatar player={player} kind={presence?.kind} />
+      <CardIdentity player={player} presence={presence} />
     </div>
   );
 }
@@ -217,21 +306,13 @@ function PlayerCard({
   index,
   onSendRequest,
   onRespond,
-  onChallenge,
-  onRemove,
   isPending,
-  isChallenging,
-  isRemoving,
 }: {
   player: SocialPlayer;
   index: number;
   onSendRequest?: (id: string) => void;
   onRespond?: () => void;
-  onChallenge?: (id: string) => void;
-  onRemove?: (id: string) => void;
   isPending?: boolean;
-  isChallenging?: boolean;
-  isRemoving?: boolean;
 }) {
   const { t } = useLocale();
   const isPendingDeletion = player.pendingDeletion === true;
@@ -242,30 +323,6 @@ function PlayerCard({
       <CardPersonLink player={player} />
 
       <div className="flex shrink-0 items-center gap-2">
-        {onChallenge && player.friendStatus === "friends" && (
-          <button
-            type="button"
-            onClick={() => onChallenge(player.id)}
-            disabled={isPendingDeletion || isChallenging}
-            className={`${PILL_BASE} bg-brand-cyan`}
-          >
-            {isChallenging ? <Loader2 className="size-3.5 animate-spin" /> : <Swords className="size-3.5" />}
-            <span className={PILL_LABEL}>{t("socialScreen.challenge")}</span>
-          </button>
-        )}
-
-        {onRemove && player.friendStatus === "friends" && (
-          <button
-            type="button"
-            onClick={() => onRemove(player.id)}
-            disabled={isRemoving}
-            className={`${PILL_BASE} bg-brand-red sm:w-9! sm:px-0!`}
-            title={t("socialScreen.removeFriend")}
-          >
-            {isRemoving ? <Loader2 className="size-4 animate-spin" /> : <X className="size-4" />}
-          </button>
-        )}
-
         {player.friendStatus === "none" && onSendRequest && (
           <button
             type="button"
@@ -286,17 +343,13 @@ function PlayerCard({
         )}
 
         {player.friendStatus === "pending_received" && (
-          <button
-            type="button"
-            onClick={onRespond}
-            className={`${PILL_BASE} bg-brand-orange`}
-          >
+          <button type="button" onClick={onRespond} className={`${PILL_BASE} bg-brand-orange`}>
             <Bell className="size-3.5" />
             <span className={PILL_LABEL}>{t("socialScreen.respond")}</span>
           </button>
         )}
 
-        {player.friendStatus === "friends" && !onChallenge && (
+        {player.friendStatus === "friends" && (
           <span className={`${PILL_BASE} bg-brand-slate`}>
             <UserCheck className="size-3.5" />
             <span className={PILL_LABEL}>{t("socialScreen.friends")}</span>
@@ -304,6 +357,166 @@ function PlayerCard({
         )}
       </div>
     </CardShell>
+  );
+}
+
+const CHAT_AVAILABLE = process.env.NEXT_PUBLIC_NATIVE_APP !== "1";
+
+function FriendRow({
+  player,
+  activity,
+  presenceKnown,
+  index,
+  onChallenge,
+  onJoin,
+  onRemove,
+  isChallenging,
+  challengeDisabled,
+  joinDisabled,
+  isRemoving,
+  removalBusy,
+  now,
+}: {
+  player: SocialPlayer;
+  activity: FriendActivity | undefined;
+  presenceKnown: boolean;
+  index: number;
+  onChallenge: (id: string) => void;
+  onJoin: (inviteCode: string) => void;
+  onRemove: (id: string) => void;
+  isChallenging: boolean;
+  challengeDisabled: boolean;
+  joinDisabled: boolean;
+  isRemoving: boolean;
+  removalBusy: boolean;
+  now: number;
+}) {
+  const { t } = useLocale();
+  const isPendingDeletion = player.pendingDeletion === true;
+  const kind = presenceKind(activity);
+  const name = player.nickname ?? "Unknown";
+  const presence = presenceKnown ? { kind, text: presenceText(activity, t, now) } : undefined;
+  const joinable = kind === "join";
+  const unread = activity?.unread?.count ?? 0;
+
+  return (
+    <CardShell
+      variant={isPendingDeletion ? "alert" : "default"}
+      accent={presence && kind !== "offline" ? KIND[kind].dot : undefined}
+      highlight={joinable}
+      index={index}
+    >
+      <CardPersonLink player={player} presence={presence} />
+
+      <div className="flex shrink-0 items-center gap-2">
+        {joinable ? (
+          <button
+            type="button"
+            onClick={() => onJoin(activity!.inviteCode!)}
+            disabled={joinDisabled}
+            className={`${PILL_BASE} bg-brand-yellow text-black!`}
+          >
+            <UserPlus className="size-3.5" />
+            <span className={PILL_LABEL}>{t("friendPlay.join")}</span>
+          </button>
+        ) : (
+          (!presenceKnown || kind === "online" || kind === "idle") && (
+            <button
+              type="button"
+              onClick={() => onChallenge(player.id)}
+              disabled={isPendingDeletion || isChallenging || challengeDisabled}
+              className={`${PILL_BASE} bg-brand-cyan`}
+            >
+              {isChallenging ? <Loader2 className="size-3.5 animate-spin" /> : <Swords className="size-3.5" />}
+              <span className={PILL_LABEL}>{t("socialScreen.challenge")}</span>
+            </button>
+          )
+        )}
+
+        {CHAT_AVAILABLE && (
+          <button
+            type="button"
+            data-friend-chat={player.id}
+            onClick={() => openFriendChat(player.id)}
+            aria-label={t("friendsPanel.chat", { name }) + (unread ? " · " + unread : "")}
+            title={t("socialScreen.message")}
+            className="relative grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+          >
+            <MessageCircle className="size-4" />
+            {unread > 0 && (
+              <span
+                data-testid="friend-chat-unread"
+                className="absolute -right-1 -top-1 min-w-4 rounded-full bg-red-500 px-1 py-0.5 text-center text-[9px] font-black leading-none text-white"
+              >
+                {unread > 9 ? "9+" : unread}
+              </span>
+            )}
+          </button>
+        )}
+
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            data-friend-more={player.id}
+            aria-label={t("socialScreen.moreActions", { name })}
+            disabled={removalBusy}
+            className="grid size-9 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40"
+          >
+            {isRemoving ? <Loader2 className="size-4 animate-spin" /> : <MoreHorizontal className="size-5" />}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-44">
+            <DropdownMenuItem variant="destructive" onSelect={() => onRemove(player.id)}>
+              <UserMinus className="size-4" />
+              {t("socialScreen.removeFriend")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </CardShell>
+  );
+}
+
+function RemoveFriendDialog({
+  name,
+  returnFocusTo,
+  onCancel,
+  onConfirm,
+}: {
+  name: string | null;
+  returnFocusTo: string | null;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const { t } = useLocale();
+  return (
+    <AlertDialog open={name !== null} onOpenChange={(open) => !open && onCancel()}>
+      <AlertDialogContent
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          if (returnFocusTo) document.querySelector<HTMLElement>(`[data-friend-more="${CSS.escape(returnFocusTo)}"]`)?.focus();
+        }}
+        className="w-[min(92vw,420px)] max-w-[420px] rounded-[20px] border-[3px] p-7 text-center font-poppins shadow-none"
+        style={{ background: "linear-gradient(to bottom, #1645FF 35%, #1A35A1)", borderColor: "#1A35A1" }}
+      >
+        <AlertDialogTitle className="text-xl font-semibold uppercase text-white [overflow-wrap:anywhere]">
+          {t("socialScreen.removeConfirm", { name: name ?? "" })}
+        </AlertDialogTitle>
+        <AlertDialogDescription className="sr-only">{t("socialScreen.removeFriend")}</AlertDialogDescription>
+        <div className="mt-6 flex flex-col gap-3">
+          <AlertDialogAction
+            onClick={onConfirm}
+            className="h-12 w-full rounded-[20px] bg-brand-red font-semibold uppercase text-white transition hover:bg-brand-red hover:brightness-110"
+          >
+            {t("socialScreen.remove")}
+          </AlertDialogAction>
+          <AlertDialogCancel
+            onClick={onCancel}
+            className="h-12 w-full rounded-[20px] border-[3px] border-white/40 bg-transparent font-semibold uppercase text-white transition hover:bg-white/10 hover:text-white"
+          >
+            {t("common.cancel")}
+          </AlertDialogCancel>
+        </div>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 
@@ -362,93 +575,121 @@ function RequestCard({
   );
 }
 
+const HEADER = "font-poppins text-sm font-semibold uppercase tracking-wide text-white/70";
+
 function SectionHeader({ title }: { title: string }) {
+  return <h2 className={HEADER}>{title}</h2>;
+}
+
+function GroupHeader({ title, online }: { title: string; online: boolean }) {
   return (
-    <h2 className="font-poppins text-base md:text-lg font-semibold uppercase text-white">
+    <h2 className={cn(HEADER, "flex items-center gap-2")}>
+      <span aria-hidden className={cn("size-2 rounded-full", online ? "bg-brand-green-light" : "bg-brand-slate")} />
       {title}
     </h2>
   );
 }
 
+function Disclosure({
+  title,
+  expanded,
+  toggle,
+  badge,
+}: {
+  title: string;
+  expanded: boolean;
+  toggle: () => void;
+  badge?: number;
+}) {
+  return (
+    <h2>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={toggle}
+        className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 font-poppins text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-white/[0.08]"
+      >
+        <span className="min-w-0 flex-1 truncate text-left">{title}</span>
+        {badge ? (
+          <span className="grid h-6 min-w-6 place-items-center rounded-full bg-brand-red px-1.5 text-xs font-bold text-white">
+            {badge}
+          </span>
+        ) : null}
+        <ChevronDown aria-hidden className={cn("size-5 shrink-0 text-white/70 transition-transform", expanded && "rotate-180")} />
+      </button>
+    </h2>
+  );
+}
+
 export function SocialScreen() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const router = useRouter();
 
-  const [activeTab, setActiveTab] = useState<Tab>("friends");
+  const [sentExpanded, setSentExpanded] = useState(false);
+  const [requestsExpanded, setRequestsExpanded] = useState(false);
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+  const [lastRemoveId, setLastRemoveId] = useState<string | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
+  useEffect(() => {
+    const followLink = () => {
+      if (location.hash === "#find") searchRef.current?.focus();
+      if (location.hash === "#friends" || !location.hash) setQuery("");
+    };
+    followLink();
+    window.addEventListener("hashchange", followLink);
+    return () => window.removeEventListener("hashchange", followLink);
+  }, []);
   const [pendingTargetId, setPendingTargetId] = useState<string | null>(null);
   const [pendingRemoveId, setPendingRemoveId] = useState<string | null>(null);
-  const [pendingChallengeId, setPendingChallengeId] = useState<string | null>(null);
-  const suppressLobbyBanner = useRealtimeMatchStore((state) => state.suppressLobbyBanner);
-  const clearLobbyBannerSuppression = useRealtimeMatchStore((state) => state.clearLobbyBannerSuppression);
-  const beginLobbyHandoff = useRealtimeMatchStore((state) => state.beginLobbyHandoff);
+  const viewer = useRealtimePrincipal().userId;
+  const lobby = useRealtimeMatchStore((state) => state.lobby);
+  const hosting = lobby?.hostUserId === viewer && lobby.status === "waiting" && lobby.mode === "friendly";
+  const enterInvitedRoom = useCallback((code: string) => {
+    useRealtimeMatchStore.getState().beginLobbyHandoff(code);
+    router.push(`/friend/room/${code}?source=challenge`);
+  }, [router]);
+  const { pending, sent, inSession, invite } = useInviteFriend(
+    hosting ? lobby.lobbyId : undefined,
+    enterInvitedRoom,
+  );
   const [pendingRequestAction, setPendingRequestAction] = useState<{
     requestId: string;
     action: "accept" | "decline";
   } | null>(null);
 
-  const debouncedQuery = useDebounce(query.trim(), 400);
+  const debouncedQuery = useDebounce(query.trim(), 180);
 
   const friendsQuery = useSocialFriends();
   const requestsQuery = useFriendRequests();
   const searchQuery = useSocialSearch(debouncedQuery);
 
-  const {
-    sendRequestMutation,
-    acceptRequestMutation,
-    declineRequestMutation,
-    invalidateSocialQueries,
-  } = useFriendRequestMutations({
-    send: {
-      success: t('social.toastRequestSent'),
-      error: (error) => getApiErrorMessage(error, t('social.toastFailedSend')),
-    },
-    accept: {
-      success: t('social.toastRequestAccepted'),
-      error: (error) => getApiErrorMessage(error, t('social.toastFailedAccept')),
-    },
-    decline: {
-      success: t('social.toastRequestDeclined'),
-      error: (error) => getApiErrorMessage(error, t('social.toastFailedDecline')),
-    },
-  });
+  const { sendRequestMutation, acceptRequestMutation, declineRequestMutation, invalidateSocialQueries } =
+    useFriendRequestMutations({
+      send: {
+        success: t("social.toastRequestSent"),
+        error: (error) => getApiErrorMessage(error, t("social.toastFailedSend")),
+      },
+      accept: {
+        success: t("social.toastRequestAccepted"),
+        error: (error) => getApiErrorMessage(error, t("social.toastFailedAccept")),
+      },
+      decline: {
+        success: t("social.toastRequestDeclined"),
+        error: (error) => getApiErrorMessage(error, t("social.toastFailedDecline")),
+      },
+    });
 
   const removeFriendMutation = useMutation({
     mutationFn: (friendUserId: string) => removeFriend(friendUserId),
     onSuccess: async () => {
       await invalidateSocialQueries();
-      toast.success(t('social.toastFriendRemoved'));
+      toast.success(t("social.toastFriendRemoved"));
     },
     onError: (error) => {
-      toast.error(getApiErrorMessage(error, t('social.toastFailedRemove')));
+      toast.error(getApiErrorMessage(error, t("social.toastFailedRemove")));
     },
   });
-
-  useEffect(() => {
-    const socket = getSocket();
-    const handleChallengeCreated = (payload: LobbyChallengeCreatedPayload) => {
-      if (pendingChallengeId !== payload.toUserId) return;
-      beginLobbyHandoff(payload.inviteCode);
-      suppressLobbyBanner(8000, "challenge");
-      setPendingChallengeId(null);
-      router.push(`/friend/room/${payload.inviteCode}?source=challenge`);
-    };
-    const handleChallengeError = (payload: ErrorPayload) => {
-      if (!payload.code.startsWith("LOBBY_CHALLENGE") && payload.code !== "TRANSITION_IN_PROGRESS") {
-        return;
-      }
-      setPendingChallengeId(null);
-      clearLobbyBannerSuppression();
-      toast.error(payload.message || t("socialScreen.challengeFailed"));
-    };
-
-    socket.on("lobby:challenge_created", handleChallengeCreated);
-    socket.on("error", handleChallengeError);
-    return () => {
-      socket.off("lobby:challenge_created", handleChallengeCreated);
-      socket.off("error", handleChallengeError);
-    };
-  }, [beginLobbyHandoff, clearLobbyBannerSuppression, pendingChallengeId, router, suppressLobbyBanner, t]);
 
   const handleRemoveFriend = async (friendUserId: string) => {
     if (pendingRemoveId) return;
@@ -465,12 +706,16 @@ export function SocialScreen() {
   };
 
   const handleChallenge = (friendUserId: string) => {
-    if (pendingChallengeId) return;
-    setPendingChallengeId(friendUserId);
-    suppressLobbyBanner(8000, "challenge");
-    trackChallengeInviteSent(friendUserId);
-    getSocket().emit("lobby:challenge", { toUserId: friendUserId });
+    if (!getSocket().connected) {
+      toast.error(t("socialScreen.challengeFailed"));
+      return;
+    }
+    invite(friendUserId);
     toast.info(t("socialScreen.challengeSending"));
+  };
+
+  const handleJoin = (inviteCode: string) => {
+    router.push(`/friend/room/${inviteCode}?source=public_lobby`);
   };
 
   const handleSendRequest = async (targetUserId: string) => {
@@ -478,6 +723,8 @@ export function SocialScreen() {
     setPendingTargetId(targetUserId);
     try {
       await sendRequestMutation.mutateAsync(targetUserId);
+    } catch {
+      // The mutation reports the failure and leaves the button available for retry.
     } finally {
       setPendingTargetId(null);
     }
@@ -503,224 +750,273 @@ export function SocialScreen() {
     }
   };
 
-  const friends = friendsQuery.data ?? [];
+  // The friends panel polls the same entry; without the panel (native shell) this page polls it itself.
+  const { list: activityQuery, visible } = useFriendActivity(viewer, friendsQuery.dataUpdatedAt, !CHAT_AVAILABLE);
+  const activity = activityQuery.data;
+  const now = Math.max(Date.now(), activityQuery.dataUpdatedAt);
+  const activityById = useMemo(() => new Map(activity?.map((row) => [row.friendId, row])), [activity]);
+  const presenceKnown = activity !== undefined;
+  const friends = useMemo(() => friendsQuery.data ?? [], [friendsQuery.data]);
+  const orderedFriends = useMemo(() => {
+    const name = (player: SocialPlayer) => player.nickname ?? "";
+    return [...friends].sort((a, b) => {
+      const left = activityById.get(a.id);
+      const right = activityById.get(b.id);
+      return (
+        presenceRank(left) - presenceRank(right) ||
+        (right?.lastSeenAt ?? 0) - (left?.lastSeenAt ?? 0) ||
+        name(a).localeCompare(name(b), locale)
+      );
+    });
+  }, [friends, activityById, locale]);
+  const onlineFriends = orderedFriends.filter((friend) => presenceTone(activityById.get(friend.id)) !== "offline");
+  const offlineFriends = orderedFriends.filter((friend) => presenceTone(activityById.get(friend.id)) === "offline");
   const incomingRequests = requestsQuery.data?.incoming ?? [];
   const outgoingRequests = requestsQuery.data?.outgoing ?? [];
-  const incomingCount = requestsQuery.data?.incomingCount ?? 0;
-  const searchResults = searchQuery.data ?? [];
+  const term = query.trim().toLocaleLowerCase(locale);
+  const matchingFriends = term
+    ? orderedFriends.filter((friend) => friend.nickname?.toLocaleLowerCase(locale).includes(term))
+    : [];
+  const friendIds = new Set(friends.map((friend) => friend.id));
+  const searchResults = (searchQuery.data ?? []).filter((player) => !friendIds.has(player.id));
   const friendsLoading = friendsQuery.isLoading || requestsQuery.isLoading;
-  const friendsError =
-    friendsQuery.isError || requestsQuery.isError
-      ? t('social.errorFriendsLoad')
-      : null;
-  const searchActive = debouncedQuery.length >= SEARCH_MIN_CHARS;
-  const isSearching = searchActive && searchQuery.isLoading;
-  const searchError = searchQuery.isError ? t('social.errorSearchFailed') : null;
+  const friendsError = friendsQuery.isError || requestsQuery.isError ? t("social.errorFriendsLoad") : null;
+  const globalSearchActive = query.trim().length >= SEARCH_MIN_CHARS;
+  // A term too short for the player search only filters friends; with no match the full list stays.
+  const searchActive = globalSearchActive || matchingFriends.length > 0;
+  const isSearching = query.trim() !== debouncedQuery || searchQuery.isLoading || searchQuery.isPlaceholderData;
+  const searchError = searchQuery.isError ? t("social.errorSearchFailed") : null;
   const hasNoSocialData =
     friendsQuery.isSuccess &&
     requestsQuery.isSuccess &&
     friends.length === 0 &&
     incomingRequests.length === 0 &&
     outgoingRequests.length === 0;
+  const confirmRemoveName = confirmRemoveId
+    ? (friends.find((friend) => friend.id === confirmRemoveId)?.nickname ?? "")
+    : null;
 
-  const TABS: Array<{ id: Tab; label: string; icon: typeof Users }> = [
-    { id: "friends", label: t("socialScreen.friends"), icon: Users },
-    { id: "find", label: t("socialScreen.findFriends"), icon: Search },
-  ];
+  const renderFriend = (friend: SocialPlayer, index: number) => {
+    const friendActivity = activityById.get(friend.id);
+    return (
+      <FriendRow
+        key={friend.id}
+        player={friend}
+        activity={friendActivity}
+        presenceKnown={presenceKnown}
+        index={index}
+        onChallenge={handleChallenge}
+        onJoin={handleJoin}
+        onRemove={(id) => {
+          setConfirmRemoveId(id);
+          setLastRemoveId(id);
+        }}
+        isChallenging={pending === friend.id}
+        challengeDisabled={
+          !!pending ||
+          (inSession && !hosting) ||
+          sent.includes(friend.id) ||
+          !!lobby?.members.some((member) => member.userId === friend.id)
+        }
+        joinDisabled={!visible || inSession || !!pending}
+        isRemoving={pendingRemoveId === friend.id}
+        removalBusy={!!pendingRemoveId}
+        now={now}
+      />
+    );
+  };
 
   return (
-    <div className="min-h-screen font-fun">
-      <div className="mx-auto w-full max-w-2xl px-3 py-4 md:max-w-3xl md:px-4 md:py-6">
-        <h1 className="font-poppins text-xl md:text-2xl font-semibold uppercase text-white">
-          {t("socialScreen.title")}
-        </h1>
-
-        {/* Tab pill — Figma styling at original compact size */}
-        <div className="mt-3 rounded-2xl border-2 border-brand-green p-1.5">
-          <div className="grid grid-cols-2 gap-1.5">
-            {TABS.map((tab) => {
-              const isActive = activeTab === tab.id;
-              const Icon = tab.icon;
-              const tabIncomingBadge = tab.id === "friends" && incomingCount > 0;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex h-10 items-center justify-center gap-2 rounded-xl font-poppins text-sm font-semibold uppercase transition-colors ${
-                    isActive ? "bg-brand-green text-white" : "text-white hover:bg-white/5"
-                  }`}
-                >
-                  <Icon className="size-4" />
-                  {tab.label}
-                  {tabIncomingBadge && (
-                    <span className="rounded-full bg-brand-red px-1.5 py-0.5 text-[10px] font-black text-white">
-                      {incomingCount}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+    <LobbyHubLayout header={<SocialNavigation active="friends" incomingCount={requestsQuery.data?.incomingCount ?? 0} />}>
+      <div className="mx-auto max-w-3xl pb-6 font-fun">
+        <div className="relative w-full">
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-white/55 sm:left-5 sm:size-5"
+          />
+          <input
+            ref={searchRef}
+            aria-label={t("socialScreen.searchByUsername")}
+            type="text"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setQuery("");
+            }}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t("socialScreen.searchByUsername")}
+            className="h-12 w-full rounded-[20px] bg-brand-blue pl-9 pr-10 font-poppins text-sm font-semibold uppercase tracking-[.06em] text-white outline-none placeholder:text-white/45 focus:ring-2 focus:ring-white sm:h-14 sm:pl-14 sm:text-base"
+          />
+          {query && (
+            <button
+              type="button"
+              aria-label={t("store.search.clear")}
+              onClick={() => {
+                setQuery("");
+                searchRef.current?.focus();
+              }}
+              className="absolute right-1 grid size-11 place-items-center top-1/2 -translate-y-1/2 text-white/70 transition-colors hover:text-white"
+            >
+              <X className="size-4" />
+            </button>
+          )}
         </div>
 
-        <div className="mt-5">
-          <AnimatePresence mode="wait">
-            {activeTab === "friends" ? (
-              <motion.div
-                key="friends"
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -8 }}
-                transition={{ duration: 0.2 }}
-                className="space-y-8"
-              >
-                {friendsLoading ? (
-                  <div className="flex items-center justify-center py-16">
-                    <Loader2 className="size-8 animate-spin text-brand-green" />
-                  </div>
-                ) : friendsError ? (
-                  <div className="rounded-2xl border-2 border-brand-red p-6 text-center">
-                    <p className="font-poppins text-sm font-semibold text-brand-red-light">{friendsError}</p>
-                  </div>
-                ) : hasNoSocialData ? (
-                  <div className="rounded-2xl border-2 border-brand-green p-8 text-center">
-                    <div className="mx-auto mb-3 flex size-14 items-center justify-center rounded-full bg-brand-blue">
-                      <Users className="size-7 text-white" />
-                    </div>
-                    <h3 className="mb-1 font-poppins text-base font-semibold uppercase text-white">
-                      {t("socialScreen.noFriendsYet")}
-                    </h3>
-                    <p className="mb-4 font-poppins text-xs font-semibold uppercase text-white/50">
-                      {t("socialScreen.searchPrompt")}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("find")}
-                      className="rounded-xl bg-brand-green px-5 py-2.5 font-poppins text-sm font-semibold uppercase text-white hover:brightness-110 transition-all"
-                    >
-                      {t("socialScreen.findFriends")}
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    {incomingRequests.length > 0 && (
-                      <section className="space-y-3">
-                        <SectionHeader title={t("socialScreen.incomingRequests", { count: incomingRequests.length })} />
-                        {incomingRequests.map((item, index) => (
-                          <RequestCard
-                            key={item.requestId}
-                            item={item}
-                            index={index}
-                            type="incoming"
-                            onAccept={handleAcceptRequest}
-                            onDecline={handleDeclineRequest}
-                            isPending={pendingRequestAction?.requestId === item.requestId}
-                          />
-                        ))}
-                      </section>
-                    )}
-
-                    {outgoingRequests.length > 0 && (
-                      <section className="space-y-3">
-                        <SectionHeader title={t("socialScreen.sentRequests", { count: outgoingRequests.length })} />
-                        {outgoingRequests.map((item, index) => (
-                          <RequestCard
-                            key={item.requestId}
-                            item={item}
-                            index={index}
-                            type="outgoing"
-                          />
-                        ))}
-                      </section>
-                    )}
-
-                    {friends.length > 0 && (
-                      <section className="space-y-3">
-                        <SectionHeader title={t("socialScreen.friendsList", { count: friends.length })} />
-                        {friends.map((friend, index) => (
-                          <PlayerCard
-                            key={friend.id}
-                            player={friend}
-                            index={index}
-                            onChallenge={handleChallenge}
-                            onRemove={handleRemoveFriend}
-                            isChallenging={pendingChallengeId === friend.id}
-                            isRemoving={pendingRemoveId === friend.id}
-                          />
-                        ))}
-                      </section>
-                    )}
-                  </>
+        {searchActive ? (
+          <div className="mt-5 space-y-5" aria-live="polite">
+            {matchingFriends.length > 0 && (
+              <section className="space-y-3">
+                <SectionHeader title={t("socialScreen.yourFriends")} />
+                {matchingFriends.map(renderFriend)}
+              </section>
+            )}
+            {globalSearchActive && (
+              <section className="space-y-3">
+                {matchingFriends.length > 0 && searchResults.length > 0 && (
+                  <SectionHeader title={t("socialScreen.otherPlayers")} />
                 )}
-              </motion.div>
-            ) : (
-              <motion.div
-                key="find"
-                initial={{ opacity: 0, x: 8 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 8 }}
-                transition={{ duration: 0.2 }}
-                className="space-y-3"
-              >
-                {!searchActive && !isSearching && (
-                  <div className="pt-8 md:pt-12 pb-5 text-center">
-                    <h2 className="font-poppins text-3xl md:text-4xl font-semibold uppercase text-white">
-                      {t("socialScreen.findYourRivals")}
-                    </h2>
-                    <p className="mt-2 font-poppins text-xs md:text-sm font-semibold uppercase text-white/50">
-                      {t("socialScreen.searchPlayerToAdd")}
-                    </p>
-                  </div>
-                )}
-
-                <div className="relative mx-auto w-full max-w-md">
-                  <input
-                    type="text"
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder={t("socialScreen.searchByUsername")}
-                    className="h-11 w-full rounded-[10px] bg-brand-blue px-10 text-center font-poppins text-sm font-semibold uppercase text-white outline-none placeholder:text-white/50 focus:ring-2 focus:ring-white"
-                  />
-                  {query && (
-                    <button
-                      type="button"
-                      onClick={() => setQuery("")}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 transition-colors hover:text-white"
-                    >
-                      <X className="size-4" />
-                    </button>
-                  )}
-                </div>
-
                 {isSearching ? (
                   <div className="flex items-center justify-center py-12">
                     <Loader2 className="size-7 animate-spin text-brand-green" />
                   </div>
                 ) : searchError ? (
-                  <p className="pt-8 text-center font-poppins text-sm font-semibold uppercase text-brand-red-light">{searchError}</p>
-                ) : searchActive && searchResults.length === 0 ? (
-                  <div className="pt-8 text-center">
-                    <h2 className="font-poppins text-xl md:text-2xl font-semibold uppercase text-white">{t("socialScreen.noPlayersFound")}</h2>
-                    <p className="mt-2 font-poppins text-[11px] md:text-xs font-semibold uppercase text-white/50">{t("socialScreen.tryDifferentUsername")}</p>
-                  </div>
-                ) : !searchActive ? null : (
-                  searchResults.map((player, index) => (
+                  <p className="pt-8 text-center font-poppins text-sm font-semibold uppercase text-brand-red-light">
+                    {searchError}
+                  </p>
+                ) : searchResults.length === 0 ? (
+                  matchingFriends.length === 0 && (
+                    <div className="pt-8 text-center">
+                      <h2 className="font-poppins text-xl md:text-2xl font-semibold uppercase text-white">
+                        {t("socialScreen.noPlayersFound")}
+                      </h2>
+                      <p className="mt-2 font-poppins text-[11px] md:text-xs font-semibold uppercase text-white/50">
+                        {t("socialScreen.tryDifferentUsername")}
+                      </p>
+                    </div>
+                  )
+                ) : (
+                  searchResults.map((player) => (
                     <PlayerCard
                       key={player.id}
                       player={player}
-                      index={index}
+                      index={0}
                       onSendRequest={handleSendRequest}
-                      onRespond={() => setActiveTab("friends")}
+                      onRespond={() => {
+                        setRequestsExpanded(true);
+                        setQuery("");
+                      }}
                       isPending={pendingTargetId === player.id}
                     />
                   ))
                 )}
-              </motion.div>
+              </section>
             )}
-          </AnimatePresence>
-        </div>
+          </div>
+        ) : (
+          <div className="mt-5 space-y-6">
+            {friendsLoading ? (
+              <div className="flex items-center justify-center py-16">
+                <Loader2 className="size-8 animate-spin text-brand-green" />
+              </div>
+            ) : friendsError ? (
+              <div className="rounded-2xl border-2 border-brand-red p-6 text-center">
+                <p className="font-poppins text-sm font-semibold text-brand-red-light">{friendsError}</p>
+              </div>
+            ) : hasNoSocialData ? (
+              <div className="rounded-2xl border-2 border-brand-green p-8 text-center">
+                <div className="mx-auto mb-3 flex size-14 items-center justify-center rounded-full bg-brand-blue">
+                  <Users className="size-7 text-white" />
+                </div>
+                <h3 className="mb-1 font-poppins text-base font-semibold uppercase text-white">
+                  {t("socialScreen.noFriendsYet")}
+                </h3>
+                <p className="mb-4 font-poppins text-xs font-semibold uppercase text-white/50">
+                  {t("socialScreen.searchPrompt")}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => searchRef.current?.focus()}
+                  className="rounded-xl bg-brand-green px-5 py-2.5 font-poppins text-sm font-semibold uppercase text-white hover:brightness-110 transition-all"
+                >
+                  {t("socialScreen.findFriends")}
+                </button>
+              </div>
+            ) : (
+              <>
+                {incomingRequests.length > 0 && (
+                  <section className="space-y-3">
+                    <Disclosure
+                      title={t("friendsPanel.requests")}
+                      badge={incomingRequests.length}
+                      expanded={requestsExpanded}
+                      toggle={() => setRequestsExpanded((value) => !value)}
+                    />
+                    {requestsExpanded && incomingRequests.map((item, index) => (
+                      <RequestCard
+                        key={item.requestId}
+                        item={item}
+                        index={index}
+                        type="incoming"
+                        onAccept={handleAcceptRequest}
+                        onDecline={handleDeclineRequest}
+                        isPending={pendingRequestAction?.requestId === item.requestId}
+                      />
+                    ))}
+                  </section>
+                )}
+
+                {friends.length > 0 &&
+                  (presenceKnown ? (
+                    <>
+                      <section className="space-y-3">
+                        <GroupHeader online title={t("socialScreen.onlineGroup", { count: onlineFriends.length })} />
+                        {onlineFriends.length === 0 ? (
+                          <p className="py-2 text-sm font-semibold text-white/45">{t("friendsPanel.noOnline")}</p>
+                        ) : (
+                          onlineFriends.map(renderFriend)
+                        )}
+                      </section>
+                      {offlineFriends.length > 0 && (
+                        <section className="space-y-3">
+                          <GroupHeader online={false} title={t("socialScreen.offlineGroup", { count: offlineFriends.length })} />
+                          {offlineFriends.map(renderFriend)}
+                        </section>
+                      )}
+                    </>
+                  ) : (
+                    <section className="space-y-3">
+                      <SectionHeader title={t("socialScreen.friendsList", { count: friends.length })} />
+                      {orderedFriends.map(renderFriend)}
+                    </section>
+                  ))}
+
+                {outgoingRequests.length > 0 && (
+                  <section className="space-y-3">
+                    <Disclosure
+                      title={t("socialScreen.sentRequests", { count: outgoingRequests.length })}
+                      expanded={sentExpanded}
+                      toggle={() => setSentExpanded((value) => !value)}
+                    />
+                    {sentExpanded &&
+                      outgoingRequests.map((item, index) => (
+                        <RequestCard key={item.requestId} item={item} index={index} type="outgoing" />
+                      ))}
+                  </section>
+                )}
+              </>
+            )}
+          </div>
+        )}
       </div>
-    </div>
+      <RemoveFriendDialog
+        name={confirmRemoveName}
+        returnFocusTo={lastRemoveId}
+        onCancel={() => setConfirmRemoveId(null)}
+        onConfirm={() => {
+          const id = confirmRemoveId;
+          setConfirmRemoveId(null);
+          if (id) void handleRemoveFriend(id);
+        }}
+      />
+    </LobbyHubLayout>
   );
 }

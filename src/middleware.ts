@@ -1,4 +1,5 @@
 import { internalArabicSlug } from "@/lib/seo/arabic-route-segment";
+import { checkStagingAccess } from "@/lib/staging-access";
 import { googleAnalyticsId } from "@/lib/analytics/google-analytics";
 import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LOCALE, HTML_LANG, type Locale } from "@/lib/i18n/locale";
@@ -6,6 +7,7 @@ import { DAILY_CHALLENGE_SLUGS } from "@/lib/domain/dailyChallengeSlugs";
 import { PUBLIC_GAMES_FOLDER, dailyCollectionPath, gamePageSlug, previousGamePagePaths } from "@/lib/seo/game-pages";
 import { PUBLISHED_PUBLIC_GAMES } from "@/lib/seo/public-games";
 import { API_BASE_URL } from "@/lib/config";
+import { isHiddenFeaturePath } from "@/lib/routes/hiddenFeaturePaths";
 import { canAccessDemos, gamePreviewFrameAncestors, isGamePreviewPath } from "@/lib/demos-access";
 import { isPartnerNamespacePath, partnerBasePath, partnerFromHost, type PartnerSlug } from "@/features/partner/partnerHosts";
 import { partnerFrameAncestors } from "@/features/partner/partnerOrigins";
@@ -102,6 +104,8 @@ function frameAncestors(pathname: string, partner: PartnerSlug | null, host: str
   // Staging and local development only: HQ (in the CMS) shows the game previews, and the playground frames its own preview page.
   const previews = gamePreviewFrameAncestors(pathname, host);
   if (previews) return `frame-ancestors ${previews}`;
+  // Local development only: the Quiz Match storyboard and /dev/devices (phone + desktop side by side) frame our own pages.
+  if (process.env.NODE_ENV === "development") return "frame-ancestors 'self'";
   return "frame-ancestors 'none'";
 }
 
@@ -248,10 +252,15 @@ function arabicDestination(pathname: string) {
 }
 
 export async function middleware(req: NextRequest) {
+  const access = await checkStagingAccess(req);
+  if (access) return access;
+
   const { pathname } = req.nextUrl;
   if (/^\/[^/]+\/ar-(games|quizzes)(?:\/|$)/.test(decodedPath(pathname))) {
     return new NextResponse("Not found", { status: 404 });
   }
+  // Additional staging matches only need the password check.
+  if (pathname.startsWith("/api/") || pathname.startsWith("/_next/") || pathname.includes(".")) return NextResponse.next();
   const nonce = generateNonce();
   const partner = partnerFromHost(req.headers.get("host"));
   const csp = buildCsp(nonce, pathname, partner, req.headers.get("host"));
@@ -262,6 +271,13 @@ export async function middleware(req: NextRequest) {
     return new NextResponse("Not found", {
       status: 404,
       headers: { "Content-Type": "text/plain; charset=utf-8", "Content-Security-Policy": csp, "X-Robots-Tag": "noindex, nofollow" },
+    });
+  }
+
+  if (isHiddenFeaturePath(decodedPath(pathname))) {
+    return new NextResponse("Not found", {
+      status: 404,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Content-Security-Policy": csp, "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "private, no-store" },
     });
   }
 
@@ -404,7 +420,10 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // Skip Next internals and static files. We still match /, /about, /terms,
-  // /privacy for redirects, and all other routes for the x-pathname header.
-  matcher: ["/((?!_next/|api/|.*\\..*).*)"],
+  matcher: [
+    "/((?!_next/|api/|.*\\..*).*)",
+    // Also protect API routes and dotted paths on staging. Leave the public
+    // Next.js runtime and image optimizer out of application middleware.
+    { source: "/((?!_next/static/|_next/image$).*)", has: [{ type: "host", value: "(?:staging\\.quizball\\.io|.+\\.vercel\\.app)" }] },
+  ],
 };

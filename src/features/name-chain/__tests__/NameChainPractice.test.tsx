@@ -1,5 +1,8 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, fireEvent, render as renderView, screen, waitFor } from "@testing-library/react";
+
+const render = (ui: React.ReactElement) => renderView(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>);
 
 const call = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/repositories/dailyGameApi", async (importOriginal) => ({ ...(await importOriginal<object>()), createDailyGameCall: () => call }));
@@ -10,7 +13,11 @@ import { DailyGameApiError } from "@/lib/repositories/dailyGameApi";
 const step = (over: object) => ({ alphabet: "latin", result: null, links: [], letter: "", last: null, could: [], exhausted: false, ...over });
 const link = (pid: string, game: string, given = false) => ({ pid, name: game, game, given });
 
-afterEach(() => { cleanup(); call.mockReset(); });
+beforeEach(() => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+});
+afterEach(() => { vi.unstubAllGlobals(); cleanup(); call.mockReset(); });
 
 describe("NameChainPractice", () => {
   it("plays an untimed chain on the practice route and shows the names that could have answered", async () => {

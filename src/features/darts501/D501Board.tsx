@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, animate, motion } from "motion/react";
+import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react";
 import { Check, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { poppins } from "@/features/wordgames/ui";
@@ -24,8 +24,12 @@ export function useCountTo(value: number): number {
 }
 
 const SEGMENTS = 20;
+/** A dart is in the air this long (seconds); the board takes the hit as it lands. */
+export const DART_FLIGHT_S = 0.26;
+/** Where a dart starts its flight from, relative to where it lands: up and to the right, the way its shaft points. */
+const FLIGHT_FROM = { x: 46, y: -54 };
 /** Where a dart sits on the board: hits land on the board, a checkout in the bull, a miss off it. Same dart, same spot. */
-function spot(dart: Dart): { x: number; y: number } {
+export function spot(dart: Pick<Dart, "id" | "verdict">): { x: number; y: number } {
   const h = Math.abs(Math.imul(dart.id + 7, 2654435761) >>> 0);
   const angle = ((h % 360) * Math.PI) / 180;
   const r = dart.verdict === "checkout" ? 0.05 : dart.verdict === "score" ? 0.22 + ((h >> 9) % 60) / 100 : dart.verdict === "bust" || dart.verdict === "over180" || dart.verdict === "bogey" ? 0.9 : 1.08;
@@ -41,27 +45,96 @@ export function Dartboard({ darts, className }: { darts: readonly Dart[]; classN
     return `M ${p(r0, a0)} L ${p(r1, a0)} A ${r1} ${r1} 0 0 1 ${p(r1, a1)} L ${p(r0, a1)} A ${r0} ${r0} 0 0 0 ${p(r0, a0)} Z`;
   };
   const thrown = darts.filter((d) => THROWN.has(d.verdict) && d.verdict !== "time");
+  const still = useReducedMotion();
+  const last = thrown[thrown.length - 1];
+  // The newest dart that stuck in the board: the board gives a little as it lands.
+  const hit = last && last.verdict !== "miss" ? last.id : null;
   return (
     <svg viewBox="-4 -4 108 108" className={cn("overflow-visible", className)} aria-hidden>
-      <circle cx="50" cy="50" r="49" className="fill-black/40" />
-      {Array.from({ length: SEGMENTS }, (_, i) => (
-        <g key={i}>
-          <path d={wedge(i, 7, 44)} className={i % 2 ? "fill-surface-card" : "fill-white/[0.08]"} />
-          <path d={wedge(i, 27, 31)} className={i % 2 ? "fill-brand-blue" : "fill-brand-green"} />
-          <path d={wedge(i, 40, 44)} className={i % 2 ? "fill-brand-blue" : "fill-brand-green"} />
-        </g>
-      ))}
-      <circle cx="50" cy="50" r="7" className="fill-brand-green" />
-      <circle cx="50" cy="50" r="3" className="fill-brand-yellow" />
+      <motion.g
+        key={still ? "board" : `board-${hit ?? "rest"}`}
+        // A hit remounts the group, and it must start from rest for the recoil's keyframes to play.
+        initial={{ scale: 1 }}
+        animate={still || hit === null ? { scale: 1 } : { scale: [1, 0.965, 1.01, 1] }}
+        transition={{ delay: DART_FLIGHT_S, duration: 0.32, times: [0, 0.25, 0.65, 1], ease: "easeOut" }}
+        // Origins are in the board's own (viewBox) coordinates, not the group's bounding box.
+        style={{ originX: "50px", originY: "50px", transformBox: "view-box" }}
+      >
+        <circle cx="50" cy="50" r="49" className="fill-black/40" />
+        {Array.from({ length: SEGMENTS }, (_, i) => (
+          <g key={i}>
+            <path d={wedge(i, 7, 44)} className={i % 2 ? "fill-surface-card" : "fill-white/[0.08]"} />
+            <path d={wedge(i, 27, 31)} className={i % 2 ? "fill-brand-blue" : "fill-brand-green"} />
+            <path d={wedge(i, 40, 44)} className={i % 2 ? "fill-brand-blue" : "fill-brand-green"} />
+          </g>
+        ))}
+        <circle cx="50" cy="50" r="7" className="fill-brand-green" />
+        <circle cx="50" cy="50" r="3" className="fill-brand-yellow" />
+      </motion.g>
       <AnimatePresence>
         {thrown.map((d) => {
           const { x, y } = spot(d);
           const bad = d.verdict === "bust" || d.verdict === "over180" || d.verdict === "bogey";
+          const stroke = bad ? "stroke-brand-red-light" : d.verdict === "miss" ? "stroke-white/40" : "stroke-white";
+          const fill = bad ? "fill-brand-red-light" : d.verdict === "miss" ? "fill-white/40" : "fill-brand-yellow";
+          const dart = (
+            <>
+              <line x1={x} y1={y} x2={x + 6} y2={y - 7} strokeWidth="1.6" strokeLinecap="round" className={stroke} />
+              {/* The flight: two fins at the tail. */}
+              <path d={`M ${x + 6} ${y - 7} l 3.4 -0.9 l -1.2 -2.9 Z M ${x + 6} ${y - 7} l -0.9 -3.4 l 2.9 1.2 Z`} className={fill} />
+              <circle cx={x} cy={y} r="1.9" className={fill} />
+            </>
+          );
+          if (still) {
+            return (
+              <motion.g key={d.id} initial={{ opacity: 0, scale: 2.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 22 }} style={{ originX: `${x}px`, originY: `${y}px`, transformBox: "view-box" }}>
+                {dart}
+              </motion.g>
+            );
+          }
           return (
-            <motion.g key={d.id} initial={{ opacity: 0, scale: 2.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 22 }} style={{ originX: `${x}px`, originY: `${y}px` }}>
-              <line x1={x} y1={y} x2={x + 6} y2={y - 7} strokeWidth="1.6" strokeLinecap="round" className={bad ? "stroke-brand-red-light" : d.verdict === "miss" ? "stroke-white/40" : "stroke-white"} />
-              <circle cx={x} cy={y} r="1.9" className={bad ? "fill-brand-red-light" : d.verdict === "miss" ? "fill-white/40" : "fill-brand-yellow"} />
-            </motion.g>
+            <g key={d.id} data-d501-dart={d.verdict}>
+              {/* Thrown in from where its shaft points, fast at the end; a dart that scores nothing shivers as it sticks. */}
+              <motion.g
+                initial={{ x: FLIGHT_FROM.x, y: FLIGHT_FROM.y, opacity: 0, scale: 1.7 }}
+                animate={{ x: 0, y: 0, opacity: 1, scale: 1, rotate: bad ? [0, 0, -9, 7, -4, 0] : 0 }}
+                transition={{
+                  x: { duration: DART_FLIGHT_S, ease: "easeIn" },
+                  y: { duration: DART_FLIGHT_S, ease: [0.5, 0, 0.9, 0.6] },
+                  scale: { duration: DART_FLIGHT_S, ease: "easeIn" },
+                  opacity: { duration: DART_FLIGHT_S * 0.4 },
+                  rotate: { duration: DART_FLIGHT_S + 0.5, times: [0, DART_FLIGHT_S / (DART_FLIGHT_S + 0.5), 0.55, 0.72, 0.88, 1] },
+                }}
+                style={{ originX: `${x}px`, originY: `${y}px`, transformBox: "view-box" }}
+              >
+                {dart}
+              </motion.g>
+              {/* Where it lands: a ring off the tip (gold and twice for a checkout, red for a dart that scores nothing). */}
+              {d.verdict !== "miss" && (
+                <motion.circle
+                  cx={x}
+                  cy={y}
+                  fill="none"
+                  strokeWidth="1.2"
+                  className={bad ? "stroke-brand-red-light" : "stroke-brand-yellow"}
+                  initial={{ r: 1.5, opacity: 0 }}
+                  animate={{ r: d.verdict === "checkout" ? 26 : 9, opacity: [0, 0.9, 0] }}
+                  transition={{ delay: DART_FLIGHT_S, duration: d.verdict === "checkout" ? 0.9 : 0.45, ease: "easeOut" }}
+                />
+              )}
+              {d.verdict === "checkout" && (
+                <motion.circle
+                  cx={x}
+                  cy={y}
+                  fill="none"
+                  strokeWidth="1.6"
+                  className="stroke-brand-yellow"
+                  initial={{ r: 1.5, opacity: 0 }}
+                  animate={{ r: 44, opacity: [0, 0.8, 0] }}
+                  transition={{ delay: DART_FLIGHT_S + 0.18, duration: 1.1, ease: "easeOut" }}
+                />
+              )}
+            </g>
           );
         })}
       </AnimatePresence>
@@ -123,7 +196,7 @@ export function DartLog({ locale, darts, who, limit = 6, className }: { locale: 
                 <p className={cn("truncate font-bold", !counted && "text-white/60", d.verdict === "miss" && "line-through decoration-white/40")}>{d.name ?? d.text}</p>
                 {who && <p className="truncate text-[11px] font-semibold text-white/45">{who(d.by)}</p>}
               </div>
-              {d.stat !== null && <span className={cn("shrink-0 text-xs font-black tabular-nums", counted ? "text-white" : "text-white/45 line-through")} style={poppins}>−{d.stat}</span>}
+              {d.stat !== null && <span className={cn("shrink-0 text-xs font-black tabular-nums", counted ? "text-white" : "text-white/45 line-through")} style={poppins}>{counted ? "−" : ""}{d.stat}</span>}
               {t && <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wide", TAG_TONE[d.verdict as keyof typeof TAG_TONE])}>{t}</span>}
               <span className="w-10 shrink-0 text-right text-base font-black tabular-nums" style={poppins}>{d.after}</span>
             </motion.li>

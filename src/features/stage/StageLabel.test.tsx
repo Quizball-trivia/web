@@ -3,6 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { StageLabel } from './StageLabel';
 
 describe('fixed stage labels', () => {
+  it('scales a wide surname as a whole on the Odd One Out podium', () => {
+    const view = render(<StageLabel keepWords className="h-full">Dace</StageLabel>);
+    const text = screen.getByText('Dace');
+    Object.defineProperties(text.parentElement!, { clientWidth: { value: 200 }, clientHeight: { value: 120 } });
+    Object.defineProperties(text, { offsetWidth: { value: 250 }, offsetHeight: { value: 90 } });
+    view.rerender(<StageLabel keepWords className="h-full">Dace Thornwick</StageLabel>);
+    expect(text.style.transform).toBe('scale(0.8)');
+  });
+
   it('keeps the complete name when a label wraps and restores scale for a shorter name', () => {
     const view = render(<StageLabel className="h-full">Lionel Messi</StageLabel>);
     const text = screen.getByText('Lionel Messi');

@@ -116,7 +116,7 @@ export function useTicTacToeUserRank(
   });
 }
 
-export function useLeaderboardSeasons() {
+export function useLeaderboardSeasons(enabled = true) {
   const sessionKnown = useAuthStore((state) => state.status !== 'loading');
   return useQuery({
     queryKey: queryKeys.leaderboard.seasons(),
@@ -125,7 +125,7 @@ export function useLeaderboardSeasons() {
       if (error) throw new Error('Failed to fetch leaderboard seasons');
       return data;
     },
-    enabled: sessionKnown,
+    enabled: enabled && sessionKnown,
     staleTime: 5 * 60 * 1000,
   });
 }

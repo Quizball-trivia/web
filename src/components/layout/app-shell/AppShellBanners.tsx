@@ -65,7 +65,6 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
     showRankedLobbyBanner,
     showDraftBanner,
     showRejoinBanner,
-    activeAuctionMatch,
     showAuctionRejoinBanner,
     handleRejoinAuction,
     showCompletedMatchBanner,
@@ -74,6 +73,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
     handleReturnToLobby,
     handleReturnToRankedLobby,
     handleLeaveLobby,
+    leavingLobby,
     handleRejoinMatch,
     handleReturnToDraft,
     handleForfeitRejoin,
@@ -93,8 +93,6 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
   const rejoinActiveKey = isDesktop ? 'appShell.matchStillActiveAgainst' : 'appShell.matchActiveVs';
   const rejoinDescKey = isDesktop ? 'appShell.returnToLiveMatch' : 'appShell.returnToContinue';
   const rejoinLabel = isDesktop ? 'appShell.rejoinMatch' : 'appShell.rejoin';
-  const auctionOpponentName = activeAuctionMatch?.opponentName ?? t('appShell.opponentFallback');
-  const auctionTitleKey = isDesktop ? 'appShell.auctionStillActiveAgainst' : 'appShell.auctionActiveVs';
   const auctionDescKey = isDesktop ? 'appShell.returnToLiveAuction' : 'appShell.returnToContinue';
   const rankedDescKey = isDesktop
     ? 'appShell.returnToMatchmakingOrLeave'
@@ -269,7 +267,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-white">
-                    {t(auctionTitleKey, { name: auctionOpponentName })}
+                    {t('appShell.auctionStillOn')}
                   </p>
                   <p className="text-xs text-white/70">{t(auctionDescKey)}</p>
                 </div>
@@ -315,16 +313,17 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
                   size="sm"
                   className={`${btnH} ${buttonExtra} bg-brand-green text-white hover:bg-brand-green-deep`}
                   onClick={handleReturnToLobby}
-                  disabled={!lobbyCode}
+                  disabled={leavingLobby || !lobbyCode}
                 >
                   {t(lobbyReturnLabel)} {isDesktop && arrow}
                 </Button>
                 <Button
                   size="sm"
                   className={`${btnH} ${buttonExtra} bg-brand-red-soft text-white hover:bg-brand-red-soft/90`}
+                  disabled={leavingLobby}
                   onClick={handleLeaveLobby}
                 >
-                  {t('appShell.leave')} {isDesktop && xIcon}
+                  {t(leavingLobby ? 'friend.leavingLobby' : 'appShell.leave')} {isDesktop && xIcon}
                 </Button>
               </div>
             </div>
@@ -360,6 +359,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
                 <Button
                   size="sm"
                   className={`${btnH} ${buttonExtra} bg-brand-blue text-white hover:bg-brand-blue/90`}
+                  disabled={leavingLobby}
                   onClick={handleReturnToRankedLobby}
                 >
                   {t(rankedReturnLabel)} {isDesktop && arrow}
@@ -367,9 +367,10 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
                 <Button
                   size="sm"
                   className={`${btnH} ${buttonExtra} bg-brand-red-soft text-white hover:bg-brand-red-soft/90`}
+                  disabled={leavingLobby}
                   onClick={handleLeaveLobby}
                 >
-                  {t('appShell.leave')} {isDesktop && xIcon}
+                  {t(leavingLobby ? 'friend.leavingLobby' : 'appShell.leave')} {isDesktop && xIcon}
                 </Button>
               </div>
             </div>

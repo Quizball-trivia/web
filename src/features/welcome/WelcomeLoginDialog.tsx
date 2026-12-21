@@ -8,6 +8,7 @@ import { ModalCloseButton } from '@/components/shared/ModalCloseButton';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { GoogleCredential } from '@/lib/auth/google-identity';
 import { WelcomeGoogleButton } from './WelcomeGoogleButton';
+import { GuestProgressCard } from '@/features/online-kit/GuestProgressCard';
 import { WelcomeFacebookButton } from './WelcomeFacebookButton';
 import { WelcomeEmailAuthForm } from './WelcomeEmailAuthForm';
 import { WelcomePhoneAuthForm } from './WelcomePhoneAuthForm';
@@ -17,6 +18,7 @@ import type { AuthFieldErrors } from '@/lib/auth/validation';
 
 interface WelcomeLoginDialogProps {
   open: boolean;
+  requireGuestConfirmation?: boolean;
   googleClientId: string;
   disableGoogleIdentityOverlay: boolean;
   authMode: AuthPanelMode;
@@ -59,6 +61,7 @@ interface WelcomeLoginDialogProps {
 
 export function WelcomeLoginDialog({
   open,
+  requireGuestConfirmation = false,
   googleClientId,
   disableGoogleIdentityOverlay,
   authMode,
@@ -99,7 +102,12 @@ export function WelcomeLoginDialog({
   onForgotSubmit,
 }: WelcomeLoginDialogProps) {
   useAuthPanelTracking(open, authMode);
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  // Season 3: no sign-up while this browser's guest progress is still being read (or could not be): the visitor always
+  // chooses first whether that progress is theirs.
+  const [guestBlocked, setGuestBlocked] = useState(requireGuestConfirmation);
+  // Auth requests carry the current guest token. Keep providers and forms unmounted until Social's choice is made.
+  const awaitingGuestChoice = requireGuestConfirmation && guestBlocked;
   // Phone is no longer its own tab — it lives under Sign In as an Email|Phone
   // method toggle (only one form shows at a time, keeping the modal short).
   // Two tabs remain; coerce any legacy 'phone' mode to 'signin'.
@@ -159,9 +167,12 @@ export function WelcomeLoginDialog({
                 )}
               </DialogDescription>
             </DialogHeader>
-            {!inOtpStep ? (
+            {(!inOtpStep || requireGuestConfirmation) && (
+              <GuestProgressCard locale={locale} className="mt-5" onBlocked={setGuestBlocked} requireConfirmation={requireGuestConfirmation} />
+            )}
+            {!inOtpStep && !awaitingGuestChoice ? (
               <>
-                <div className="mt-6 space-y-3">
+                <div className={`mt-6 space-y-3 ${guestBlocked ? 'opacity-50' : ''}`} inert={guestBlocked} data-signin-blocked={guestBlocked || undefined}>
                   <WelcomeGoogleButton
                     clientId={googleClientId}
                     onClick={onGoogleLogin}
@@ -177,7 +188,7 @@ export function WelcomeLoginDialog({
                   )}
                 </div>
 
-                <div className="my-5 flex items-center gap-3">
+                <div className="my-5 flex items-center gap-3" inert={guestBlocked}>
                   <div className="h-px flex-1 bg-white/20" />
                   <button
                     type="button"
@@ -199,8 +210,8 @@ export function WelcomeLoginDialog({
               </>
             ) : null}
 
-            {showAdvancedAuth ? (
-              <div id="welcome-auth-options" className="space-y-4">
+            {showAdvancedAuth && !awaitingGuestChoice ? (
+              <div id="welcome-auth-options" className={`space-y-4 ${guestBlocked ? 'opacity-50' : ''}`} inert={guestBlocked}>
                 {!inOtpStep ? (
                   <div className="grid grid-cols-2 gap-1 rounded-full bg-black/18 p-1">
                     {authModes.map((mode) => (

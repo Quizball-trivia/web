@@ -1,0 +1,35 @@
+import {
+  Bomb, CardsThree, ChartBar, CheckSquare, Coins, Crosshair, Detective, Gavel, GridNine, Horse, Hourglass,
+  IdentificationCard, LinkSimple, ListNumbers, MagnifyingGlass, Path, Question, Sneaker, Shuffle, SoccerBall,
+  Strategy, Target, Timer, Trophy, UserFocus, Users, type Icon,
+} from "@phosphor-icons/react";
+
+/** Prototype only: one colour + one symbol per game, so each is recognisable at a glance (NYT Games / Apple Arcade style). */
+export const IDENTITY: Record<string, { color: string; Icon: Icon }> = {
+  match: { color: "#2FA84F", Icon: Trophy },
+  "football-draft": { color: "#1F5BFF", Icon: Strategy },
+  "football-darts-501": { color: "#E0322B", Icon: Target },
+  "mini-football-grid": { color: "#7B3FE4", Icon: GridNine },
+  "conexiones-futboleras": { color: "#E8A400", Icon: LinkSimple },
+  auction: { color: "#C2410C", Icon: Gavel },
+  "football-codenames": { color: "#0F766E", Icon: Detective },
+  tenable: { color: "#4338CA", Icon: ListNumbers },
+  minuto: { color: "#F59E0B", Icon: Timer },
+  "shared-player": { color: "#DB2777", Icon: Users },
+  "name-chain": { color: "#0891B2", Icon: Path },
+  "football-horserace": { color: "#65A30D", Icon: Horse },
+  "dato-falso-futbolero": { color: "#BE123C", Icon: Question },
+  buscaminas: { color: "#374151", Icon: Bomb },
+  pistas: { color: "#9333EA", Icon: MagnifyingGlass },
+  "daily-careerPath": { color: "#0369A1", Icon: Shuffle },
+  "daily-cardDetective": { color: "#B45309", Icon: IdentificationCard },
+  "lab-missing-xi": { color: "#15803D", Icon: UserFocus },
+  "daily-passChain": { color: "#2563EB", Icon: SoccerBall },
+  "mini-guess-the-goal": { color: "#16A34A", Icon: Crosshair },
+  "daily-statSniper": { color: "#DC2626", Icon: ChartBar },
+  "daily-moneyDrop": { color: "#CA8A04", Icon: Coins },
+  "daily-countdown": { color: "#7C3AED", Icon: Hourglass },
+  "daily-trueFalse": { color: "#0D9488", Icon: CheckSquare },
+  "mini-final-third": { color: "#EA580C", Icon: Sneaker },
+  "mini-squad-spin": { color: "#9D174D", Icon: CardsThree },
+};

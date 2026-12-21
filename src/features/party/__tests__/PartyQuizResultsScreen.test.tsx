@@ -49,6 +49,20 @@ describe('PartyQuizResultsScreen', () => {
     expect(screen.getByText('+37')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Some rewards could not be saved. Please contact support.');
   });
+  it('keeps the table and replay controls scrollable in a short flex stage', () => {
+    const { container } = render(<PartyQuizResultsScreen finalResults={makeFinalResults()} participants={participants}
+      selfUserId="high-score" onPlayAgain={vi.fn()} onMainMenu={vi.fn()} />);
+    expect(container.firstElementChild).toHaveClass('shrink-0');
+    expect(container.firstElementChild).not.toHaveClass('overflow-hidden');
+  });
+
+  it('shows the full standings instead of a lone winner block when the others leave', () => {
+    render(<PartyQuizResultsScreen finalResults={makeFinalResults()} participants={participants} useGivenRanks
+      notOnPodium={['mid-score', 'low-score']} selfUserId="high-score" onPlayAgain={vi.fn()} onMainMenu={vi.fn()} />);
+    expect(screen.queryByTestId(/party-podium-block/)).toBeNull();
+    for (const player of participants) expect(screen.getByText(player.username)).toBeInTheDocument();
+  });
+
   it('renders the highest score as the tallest first-place podium block', () => {
     render(
       <PartyQuizResultsScreen

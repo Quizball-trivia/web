@@ -1,4 +1,5 @@
 import { TierFrameAvatar } from "@/components/TierFrameAvatar";
+import { useFrameResolver } from "@/features/flair/useCardFrame";
 import type { LeaderboardEntry } from "@/lib/domain/leaderboard";
 import { getTierAccent } from "@/utils/tierVisuals";
 import { Trophy } from "lucide-react";
@@ -20,6 +21,7 @@ const poppins = {
 } as const;
 
 export function UserRankStrip({ userEntry, pointsUnit = "RP", hideTier = false }: UserRankStripProps) {
+  const frameOf = useFrameResolver();
   const { isEventMode } = useActiveEventMode();
   const tierAccent = getTierAccent(userEntry.tier);
   return (
@@ -29,12 +31,14 @@ export function UserRankStrip({ userEntry, pointsUnit = "RP", hideTier = false }
     >
       {/* Avatar + trophy badge */}
       <div className="relative shrink-0">
-        <TierFrameAvatar
+        <TierFrameAvatar leaderboard
+          ballId={userEntry.flair?.ball}
           tier={userEntry.tier}
           avatarCustomization={userEntry.avatarCustomization ?? { base: userEntry.avatar || "avatar-1" }}
           avatarFallback={userEntry.avatar || "avatar-1"}
           countryCode={userEntry.country}
           size="md"
+          flairFrame={frameOf(userEntry.avatarCustomization, userEntry.flair, userEntry.tier)}
         />
         <div className="absolute -top-1 -left-1 z-20 flex size-5 items-center justify-center rounded-full bg-brand-yellow shadow-sm ring-2 ring-black">
           <Trophy className="size-3 text-black" strokeWidth={2.5} />
@@ -54,7 +58,7 @@ export function UserRankStrip({ userEntry, pointsUnit = "RP", hideTier = false }
             <span className="truncate" style={{ color: tierAccent }}>{userEntry.tier}</span>
           )}
           <span className="tabular-nums shrink-0 text-white">
-            {userEntry.rankPoints.toLocaleString()} {pointsUnit}
+            {userEntry.pointsText ?? <>{userEntry.rankPoints.toLocaleString()} {pointsUnit}</>}
           </span>
         </div>
       </div>

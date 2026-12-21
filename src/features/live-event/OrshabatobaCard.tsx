@@ -92,7 +92,7 @@ function CtaButton({ children, onClick, disabled, tone = 'green' }: {
 
 /**
  * The ორშაბათობა card on /events (Georgian only), laid out like the Weekend League promo card: the hosts, the title,
- * the registered count and one CTA. No countdown here: the 1-minute countdown appears only after the host's Start.
+ * the registered count and one CTA. No countdown here: the 30-second countdown appears only after the host's Start.
  */
 export function EventLobby({
   copy, registered, status, entered, registering, onRegister, signedOut, onSignIn, host, error, compact,

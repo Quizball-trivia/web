@@ -40,6 +40,16 @@ export const SOUND_FILES = {
   auctionFinished: "/sounds/auction/mixkit-free/finish-crowd-ovation.mp3",
   // Synthesised for Quizball (scratch generator, stdlib only); no third-party audio.
   codenamesOwnGoal: "/sounds/codenames/own-goal.mp3",
+  // Winter pack opening, synthesised by scripts/generate-pack-sounds.py.
+  packShake: "/sounds/packs/shake.mp3",
+  packTear: "/sounds/packs/tear.mp3",
+  packFlip1: "/sounds/packs/flip-1.mp3",
+  packFlip2: "/sounds/packs/flip-2.mp3",
+  packFlip3: "/sounds/packs/flip-3.mp3",
+  packFlip4: "/sounds/packs/flip-4.mp3",
+  packFlip5: "/sounds/packs/flip-5.mp3",
+  packCascade: "/sounds/packs/cascade.mp3",
+  packReveal: "/sounds/packs/reveal.mp3",
 } as const;
 
 const BGM_FILES = {
@@ -47,7 +57,8 @@ const BGM_FILES = {
   // Auction deliberately shares ranked's stadium loop so both competitive
   // modes feel like part of the same QuizBall match family.
   auction: "/sounds/ranked_demo.mp3",
-  kickoff: "/sounds/gameplay_soundtrack.m4a",
+  // "Football Quiz Anthem" (made in ElevenLabs for QuizBall, December 2026): the match soundtrack.
+  kickoff: "/sounds/football_quiz_anthem.m4a",
   search: "/sounds/quizball-search.mp3",
 } as const;
 
@@ -59,10 +70,10 @@ export const GAME_SOUND_VOLUME = {
   sfx: 0.3,
   rankedBgm: 0.025,
   auctionBgm: 0.025,
-  // The kickoff track is mastered ~8 dB louder than the search loop
-  // (-9.7 vs -17.8 LUFS), so it's played quieter to match search's
-  // perceived level. 0.025 * 10^(-8/20) ≈ 0.01.
-  kickoffBgm: 0.01,
+  // The match soundtrack is mastered ~4.5 dB louder than the search loop, so it is played quieter to sit at the
+  // same level: it measures 3.4 dB under the track it replaced (which played at 0.01), and
+  // 0.01 * 10^(3.4/20) ≈ 0.015.
+  kickoffBgm: 0.015,
   searchBgm: 0.025,
 } as const;
 // Flip to true to re-enable the ranked BGM loop. Wiring stays in place
@@ -90,6 +101,15 @@ const SOUND_VOLUME: Partial<Record<SoundName, number>> = {
   auctionWarning: 0.28,
   auctionFinished: 0.22,
   codenamesOwnGoal: 0.6,
+  packShake: 0.42,
+  packTear: 0.4,
+  packFlip1: 0.38,
+  packFlip2: 0.38,
+  packFlip3: 0.38,
+  packFlip4: 0.38,
+  packFlip5: 0.38,
+  packCascade: 0.36,
+  packReveal: 0.42,
 };
 
 function getSound(name: SoundName): Howl {
@@ -181,8 +201,8 @@ export function preloadSfx(...names: SoundName[]) {
 export function preloadAll() {
   ensureMutePreferenceLoaded();
   if (_muted) return;
-  // Football Draft preloads its own clips, so other games do not download them.
-  (Object.keys(SOUND_FILES) as SoundName[]).filter((name) => !name.startsWith("draft")).forEach(getSound);
+  // Football Draft and the pack opening preload their own clips, so other screens do not download them.
+  (Object.keys(SOUND_FILES) as SoundName[]).filter((name) => !name.startsWith("draft") && !name.startsWith("pack")).forEach(getSound);
 }
 
 /** Unload all sounds (cleanup) */

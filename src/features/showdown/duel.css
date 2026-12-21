@@ -1,0 +1,47 @@
+[data-duel-panels] [data-showdown-info] {
+  text-shadow: 0 2px 5px #0009;
+  isolation: isolate;
+}
+[data-duel-panels] [data-showdown-bug] { background: #0c1426; }
+[data-duel-panels] [data-showdown-info]::before {
+  content: "";
+  position: absolute;
+  inset: -5% -3%;
+  z-index: -1;
+  background: linear-gradient(155deg, #111f3cf5, #070e21f5);
+  border-radius: 18px;
+  border-top: 3px solid #1cb0f6;
+  box-shadow: 0 10px 32px #0004;
+}
+[data-duel-panels] [data-showdown-info="opponent"]::before { border-color: #e8443c; }
+[data-showdown-stakes] {
+  display: flex;
+  gap: .45em;
+  line-height: 1;
+  font-size: clamp(13px, min(1.32vw, 2.1vh), 22px);
+  font-weight: 700;
+  color: #e5ecff;
+  font-variant-numeric: tabular-nums;
+}
+[data-duel-panels]:not([data-showdown-layout]) [data-showdown-stakes] {
+  flex-direction: column;
+  margin-left: .6em;
+  padding-left: 1.25em;
+  border-left: 1px solid #ffffff35;
+}
+[data-showdown-stakes] > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65em;
+}
+[data-showdown-stakes] strong { font-weight: 900; font-size: 1.2em; }
+[data-showdown-layout="stacked"] [data-showdown-stakes] {
+  font-size: clamp(10px, 2.8vw, 12px);
+  justify-content: space-around;
+  width: 100%;
+}
+[data-showdown-layout="stacked"] [data-showdown-stakes] > span {
+  flex-direction: column;
+  gap: .24em;
+}

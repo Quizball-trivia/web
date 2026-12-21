@@ -27,7 +27,9 @@ function isConflictError(error: unknown) {
 export function AddOpponentFriendButton({
   opponentId,
   opponentUsername,
+  compact = false,
 }: {
+  compact?: boolean;
   opponentId: string;
   opponentUsername: string;
 }) {
@@ -105,6 +107,16 @@ export function AddOpponentFriendButton({
     ? `${t('results.addFriend')} ${opponentLabel}`
     : t('results.addFriend');
 
+  // Four podium columns can be narrower than a translated label. Keep the accessible name.
+  const layout = compact
+    ? 'h-9 min-w-9 max-w-full gap-1 px-1.5 text-[10px] leading-tight sm:px-2 sm:text-[10px] [&_svg]:shrink-0'
+    : '';
+  const label = (text: string, short: string) => compact ? (
+    <span className="hidden min-w-0 [overflow-wrap:anywhere] @[76px]:inline">
+      <span className="@[150px]:hidden">{short}</span>
+      <span className="hidden @[150px]:inline">{text}</span>
+    </span>
+  ) : text;
   const spring = { type: 'spring' as const, stiffness: 420, damping: 28 };
   const motionProps = {
     initial: { opacity: 0, scale: 0.92, y: 2 },
@@ -148,41 +160,46 @@ export function AddOpponentFriendButton({
   };
 
   return (
-    <motion.div layout className="inline-flex" aria-live="polite">
+    <motion.div layout className="inline-flex max-w-full" aria-live="polite">
       {relationship.status === 'none' && (
         <motion.button
           key="add"
           type="button"
           aria-label={addAriaLabel}
+          title={addAriaLabel}
           onClick={handleSendRequest}
-          className={cn(BASE_CLASS, 'bg-brand-green hover:bg-brand-green-deep')}
+          className={cn(BASE_CLASS, layout, 'bg-brand-green hover:bg-brand-green-deep')}
           {...motionProps}
         >
           <UserPlus className="size-3.5 sm:size-4" />
-          {t('results.addFriend')}
+          {label(t('results.addFriend'), t('socialScreen.add'))}
         </motion.button>
       )}
 
       {relationship.status === 'sent' && (
         <motion.button
           key="sent"
+          title={t('results.friendRequestSent')}
+          aria-label={compact ? t('results.friendRequestSent') + ' ' + opponentLabel : undefined}
           type="button"
           disabled
-          className={cn(BASE_CLASS, 'bg-white/10 text-white/70 ring-1 ring-white/15')}
+          className={cn(BASE_CLASS, layout, 'bg-white/10 text-white/70 ring-1 ring-white/15')}
           {...motionProps}
         >
           <Check className="size-3.5 text-brand-green-light sm:size-4" />
-          {t('results.friendRequestSent')}
+          {label(t('results.friendRequestSent'), t('socialScreen.sent'))}
         </motion.button>
       )}
 
       {relationship.status === 'received' && (
         <motion.button
           key="accept"
+          title={t('results.acceptFriendRequest')}
+          aria-label={compact ? t('results.acceptFriendRequest') + ' ' + opponentLabel : undefined}
           type="button"
           onClick={handleAcceptRequest}
           disabled={acceptRequestMutation.isPending}
-          className={cn(BASE_CLASS, 'bg-brand-orange hover:bg-brand-orange-deep disabled:opacity-70')}
+          className={cn(BASE_CLASS, layout, 'bg-brand-orange hover:bg-brand-orange-deep disabled:opacity-70')}
           {...motionProps}
         >
           {acceptRequestMutation.isPending ? (
@@ -190,18 +207,20 @@ export function AddOpponentFriendButton({
           ) : (
             <Check className="size-3.5 sm:size-4" />
           )}
-          {t('results.acceptFriendRequest')}
+          {label(t('results.acceptFriendRequest'), t('socialScreen.accept'))}
         </motion.button>
       )}
 
       {relationship.status === 'friends' && (
         <motion.span
           key="friends"
-          className={cn(BASE_CLASS, 'bg-brand-blue text-white')}
+          title={t('results.friends')}
+          aria-label={compact ? t('results.friends') + ' ' + opponentLabel : undefined}
+          className={cn(BASE_CLASS, layout, 'bg-brand-blue text-white')}
           {...motionProps}
         >
           <Users className="size-3.5 sm:size-4" />
-          {t('results.friends')}
+          {label(t('results.friends'), t('socialScreen.friends'))}
         </motion.span>
       )}
     </motion.div>

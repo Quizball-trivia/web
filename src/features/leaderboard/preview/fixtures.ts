@@ -113,3 +113,26 @@ export function boardStandingFor(scope: BoardScope): BoardStanding | null {
 /** Standings view: the viewer is outside Barça's top 10 (rank 16), so they need points to count. */
 export const GROUP_STANDING: BoardStanding = { rank: 16, total: 1029, nextTarget: null, topTenSlot: null, topTenGap: 512 };
 export const GROUP_STANDING_COUNTS: BoardStanding = { rank: 7, total: 2291, nextTarget: null, topTenSlot: 7, topTenGap: null };
+
+/** Season 3 preview: the same invented players, reshuffled per game so each game's board reads as its own. */
+export function boardForGame(rows: LeaderboardEntry[], gameIndex: number): LeaderboardEntry[] {
+  if (gameIndex === 0) return rows;
+  const scale = 1 - (gameIndex % 5) * 0.06;
+  return rows
+    .map((row, i) => {
+      if (row.isCurrentUser) return row;
+      const points = Math.round(row.rankPoints * scale);
+      return { ...row, id: `${row.id}-g${gameIndex}`, username: NAMES[(i + gameIndex * 7) % NAMES.length], avatar: `avatar-${((i + gameIndex) % 8) + 1}`, rankPoints: points, tier: tierFor(points) };
+    })
+    .sort((a, b) => b.rankPoints - a.rankPoints)
+    .map((row, i) => ({ ...row, rank: i + 1 }));
+}
+
+/** The viewer's place on a reshuffled board, read from those same rows. */
+export function standingOnRows(rows: LeaderboardEntry[], scope: BoardScope): BoardStanding | null {
+  const mine = rows.find((row) => row.isCurrentUser);
+  const base = boardStandingFor(scope);
+  if (!mine || !base) return base;
+  const ahead = rows.find((row) => row.rank === mine.rank - 1);
+  return { ...base, rank: mine.rank, nextTarget: ahead ? { username: ahead.username, rank: ahead.rank, gap: ahead.rankPoints - mine.rankPoints + 1 } : null };
+}

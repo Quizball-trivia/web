@@ -1,7 +1,7 @@
 "use client";
 import "@/styles/application-utilities.css";
 
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { wordDailyCopy } from "@/features/wordgames/copy";
 import { useWordDaily } from "@/features/wordgames/daily/useWordDaily";
 import { isLiveDay, puzzleNumber } from "@/features/wordgames/daily/wordDaily.logic";
@@ -11,6 +11,9 @@ import type { EngineEventDetail } from "@/lib/analytics/public-games.analytics";
 import { datoFalsoCopy } from "./datoFalso.copy";
 import { datoFalsoDailyApi, toSoloState, type DatoFalsoDailyState, type DatoFalsoResult } from "./datoFalso.daily";
 import { DATO_FALSO_CALENDAR, datoFalsoDailyGame } from "./datoFalso.game";
+import { SoloStage } from "@/features/wordgames/SoloStage";
+import { datoFalsoStage } from "./datoFalso.cues";
+import { soloOddView } from "./datoFalso.solo";
 import { DatoFalsoEndView, DatoFalsoPlayView } from "./DatoFalsoSolo";
 
 export { datoFalsoDailyGame };
@@ -37,7 +40,8 @@ export function DatoFalsoDaily({ locale, onExit, onEvent, initialDay, onDay }: {
     if (run && fresh(run.state)) await daily.next();
   };
   const status: "new" | "started" | "done" = state?.done ? "done" : state && (state.card > 0 || state.open || state.settled) ? "started" : "new";
-  const solo = state ? toSoloState(state, locale) : null;
+  const solo = useMemo(() => (state ? toSoloState(state, locale) : null), [state, locale]);
+  const onStage = useMemo(() => (solo ? soloOddView(solo) : null), [solo]);
   const number = day ? puzzleNumber(DATO_FALSO_CALENDAR, day) : 0;
   const exit = () => (onExit ? onExit() : daily.setView("intro"));
 
@@ -65,5 +69,6 @@ export function DatoFalsoDaily({ locale, onExit, onEvent, initialDay, onDay }: {
       leaderboard={<WordDailyLeaderboard game={game} locale={locale} load={loadBoard} pointsLabel={c.pointsStat} day={isLiveDay(DATO_FALSO_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />} />
   ) : null;
 
-  return <WordDailyScreen game={game} locale={locale} daily={daily} status={status} onStart={() => void start()} onExit={onExit} play={play} end={end} />;
+  return <WordDailyScreen game={game} locale={locale} daily={daily} status={status} onStart={() => void start()} onExit={onExit} play={play} end={end}
+    stage={(screen) => (onStage ? <SoloStage spec={datoFalsoStage} view={onStage} run={`${daily.owner}:${day}`} locale={locale} clock={clock}>{screen}</SoloStage> : screen)} />;
 }

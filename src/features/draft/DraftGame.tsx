@@ -11,13 +11,16 @@ import { Frame, GreenButton, QuietButton } from "@/features/wordgames/ui";
 import { useAuthStore } from "@/stores/auth.store";
 import { draftCopy } from "./draft.copy";
 import { DRAFT_SOUNDS, preloadDraftSounds, type DraftSoundMoment } from "./draft.sounds";
-import { ChallengeIntro, DraftBoard, DraftIntro, DraftLeaderboard, DraftSetup, MatchDayView, SeasonResultView, SeasonTicker, TeamSheet, XiReady, type BoardRow, type BoardSeat, type DraftSetupValues } from "./DraftViews";
+import { ChallengeIntro, DraftBoard, DraftIntro, DraftLeaderboard, DraftSetup, MatchDayView, SeasonResultView, TeamSheet, XiReady, type BoardRow, type BoardSeat, type DraftSetupValues } from "./DraftViews";
+import { SeasonTicker } from "./DraftSeason";
+import type { Rolling } from "./DraftReels";
 import { boardRowsOf } from "./DraftBoardPage";
 import { draftApi, reasonOf, withRetry, type ChallengeView, type DraftToday, type RunEnvelope, type RunKind, type TieResponse } from "./draft.api";
 import { FORMATIONS, SEASON_PACE, matchMs, type ClubSeason, type League, type MatchDay, type Pick, type Variant } from "./draft.rules";
 import type { ChallengeTarget } from "./draft.engine";
 
-const ROLL_MS = 1000;
+/** At full speed for at least this long, then the reels brake one after the other (DraftReels). */
+const ROLL_MS = 700;
 /** Stored a moment ago: this is the first time it is played. An older one opens straight at its result. */
 const isNewTie = (t: TieResponse) => Date.now() - Date.parse(t.at) < 20_000;
 const ME = (picks: (Pick | null)[], name: string): BoardSeat => ({ name, avatar: null, picks, me: true, active: true });
@@ -72,8 +75,11 @@ export function DraftGame({ locale, onExit, onEvent, initialDay, onDay, initialC
   const [kind, setKind] = useState<RunKind>({ daily: "budget" });
   const [pending, setPending] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [rolling, setRolling] = useState(false);
+  const [rolling, setRolling] = useState<Rolling>(false);
   const [upTo, setUpTo] = useState(0);
+  const [fast, setFast] = useState(false);
+  /** The speed of the match on screen: a press on 2× counts from the next one, so the clock never jumps. */
+  const [matchSpeed, setMatchSpeed] = useState(1);
   const [heldFor, setHeldFor] = useState<string | null>(null);
   const [setup, setSetup] = useState<DraftSetupValues>({ leagueId: "pl", era: "all", formation: "4-3-3", variant: "budget", seats: 2 });
   const [challenge, setChallenge] = useState<ChallengeView | null>(null);
@@ -220,9 +226,9 @@ export function DraftGame({ locale, onExit, onEvent, initialDay, onDay, initialC
     if (!state?.armed) return;
     sfx("spin"); setRolling(true);
     const at = Date.now();
-    const next = await move("spin");
+    await move("spin");
     const wait = Math.max(0, ROLL_MS - (Date.now() - at));
-    setTimeout(() => { setRolling(false); if (next) sfx("land"); }, wait);
+    setTimeout(() => setRolling(false), wait);
   }, [state?.armed, move, sfx]);
 
   const finishDraft = useCallback(async () => {
@@ -233,6 +239,8 @@ export function DraftGame({ locale, onExit, onEvent, initialDay, onDay, initialC
   }, [move, sfx, onEvent]);
 
   // The season on the clock.
+  const fastRef = useRef(fast);
+  useEffect(() => { fastRef.current = fast; }, [fast]);
   const season = state?.result?.season ?? null;
   const firstDrop = season ? season.matches.findIndex((m) => m.gf <= m.ga) : -1;
   const holding = !!season && firstDrop >= 0 && upTo === firstDrop + 1 && heldFor !== env?.run.id;
@@ -240,9 +248,9 @@ export function DraftGame({ locale, onExit, onEvent, initialDay, onDay, initialC
     if (screen !== "season" || !season) return;
     if (upTo >= season.games) { sfx("fullTime"); const t = setTimeout(() => setScreen("result"), SEASON_PACE.end); return () => clearTimeout(t); }
     if (holding) { const t = setTimeout(() => setHeldFor(env?.run.id ?? null), SEASON_PACE.runEnded); return () => clearTimeout(t); }
-    const t = setTimeout(() => setUpTo((v) => v + 1), matchMs(season, upTo));
+    const t = setTimeout(() => { setUpTo((v) => v + 1); setMatchSpeed(fastRef.current ? 2 : 1); }, matchMs(season, upTo) / matchSpeed);
     return () => clearTimeout(t);
-  }, [screen, season, upTo, holding, sfx, env?.run.id]);
+  }, [screen, season, upTo, holding, matchSpeed, sfx, env?.run.id]);
 
   const resultSounded = useRef<string | null>(null);
   useEffect(() => {
@@ -366,12 +374,12 @@ export function DraftGame({ locale, onExit, onEvent, initialDay, onDay, initialC
         <XiReady locale={locale} slots={slots} picks={myPicks} variant={state.variant} budget={state.budget ?? undefined} prediction={state.prediction} notice={state.notice === "academy" ? c.academyNotice : null} undoName={state.canUndo ? state.undoName || c.academyKid : null} onUndo={() => void move("undo")} onPlay={() => void finishDraft()} onExit={exit} />
       ) : screen === "draft" && state && league ? (
         <DraftBoard locale={locale} slots={slots} spin={(state.spin ? { ...state.spin, clubId: state.spin.id, leagueId: league.id } : { id: "", clubId: "", club: "", season: "", leagueId: league.id, legend: false, finish: 0, players: [] }) as ClubSeason} league={league} variant={state.variant} round={state.round}
-          seats={[ME(myPicks, c.you)]} myPicks={myPicks} taken={[]} respins={state.respins} respinCost={state.respinCost} coins={null} mode={"daily" in kind ? "daily" : "free"} notice={notice} spinning={rolling} armed={state.armed && !rolling} onSpin={() => void spinNow()} pool={state.pool}
+          seats={[ME(myPicks, c.you)]} myPicks={myPicks} taken={[]} respins={state.respins} respinCost={state.respinCost} coins={null} mode={"daily" in kind ? "daily" : "free"} notice={notice} spinning={rolling} onReelStop={() => sfx("land")} armed={state.armed && !rolling} onSpin={() => void spinNow()} pool={state.pool}
           budget={state.budget ?? undefined} undoName={state.canUndo ? state.undoName || c.academyKid : null} onUndo={() => void move("undo")} onAcademy={(slotId) => { void move("academy", { slotId }).then((next) => { if (next) sfx("sign"); }); }}
           onPick={(playerId, slotId) => { const p = state.spin?.players.find((x) => x.id === playerId); void move("pick", { playerId, slotId }).then((next) => { if (next) sfx(p && state.variant !== "knowledge" && p.rating >= 85 ? "signStar" : "sign"); }); }}
-          onRespin={(k) => { setRolling(true); void move("respin", { kind: k }).then((next) => { if (next && next.state.spin?.id !== state.spin?.id) { sfx("respin"); setTimeout(() => setRolling(false), ROLL_MS); } else setRolling(false); }); }} onExit={exit} />
+          onRespin={(k) => { setRolling(k === "season" ? "season" : true); void move("respin", { kind: k }).then((next) => { if (next && next.state.spin?.id !== state.spin?.id) { sfx("respin"); setTimeout(() => setRolling(false), ROLL_MS); } else setRolling(false); }); }} onExit={exit} />
       ) : screen === "season" && season && state?.result ? (
-        <SeasonTicker locale={locale} seed={state.result.goalSeed} season={season} slots={slots} picks={myPicks} variant={state.variant} upTo={upTo} matchTime={matchMs(season, upTo)} holding={holding} onGoal={(mine) => sfx(mine ? "goal" : "conceded")} onSkip={() => setScreen("result")} />
+        <SeasonTicker locale={locale} seed={state.result.goalSeed} season={season} slots={slots} picks={myPicks} variant={state.variant} upTo={upTo} matchTime={matchMs(season, upTo) / matchSpeed} fast={fast} onFast={() => setFast((v) => !v)} holding={holding} onGoal={(mine) => sfx(mine ? "goal" : "conceded")} onSkip={() => setScreen("result")} />
       ) : screen === "versus" && tie && state ? (
         <MatchDayView key={tie.id} locale={locale} match={tie.result as MatchDay} me={ME(myPicks, c.you)} rival={{ name: tie.rivalName, avatar: null, picks: tie.opponentPicks, me: false, active: false }} slots={slots} seed={tie.seed} reveal={!seenTies.includes(tie.id)}
           onFinish={(won) => { if (!seenTies.includes(tie.id)) { sfx(won ? "matchWin" : "defeat"); setSeenTies((x) => [...x, tie.id]); } }} onGoal={(mine) => sfx(mine ? "goal" : "conceded")} onBack={() => setScreen("result")} onExit={exit} />

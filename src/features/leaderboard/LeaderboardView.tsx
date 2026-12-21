@@ -14,7 +14,7 @@ import type {
 } from "@/lib/domain/leaderboard";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
-import type { LeaderboardMode } from "./boards";
+import { isGameBoard, type LeaderboardMode } from "./boards";
 import { BoardContext, GuestCta, VisitorNotice } from "./components/BoardContext";
 import { BoardPicker } from "./components/BoardPicker";
 import { BoardScopeBar } from "./components/BoardScopeBar";
@@ -44,6 +44,8 @@ const MODE_TABS: { value: LeaderboardMode; labelKey: MessageKey }[] = [
 
 export interface LeaderboardViewProps {
   mode: LeaderboardMode;
+  /** Season 3: the rank layer's table stands in for this mode's legacy one (RP and tiers; Quiz Match keeps its past seasons). */
+  rankLayer?: boolean;
   onModeChange: (mode: LeaderboardMode) => void;
   seasonOptions: LeaderboardSelectOption<string>[];
   seasonValue: string;
@@ -84,36 +86,48 @@ export interface LeaderboardViewProps {
   onSignIn?: () => void;
 
   isEventMode: boolean;
+  /** Replaces the Ranked/Auction/Tic-Tac-Toe tabs (per-game tables prototype). */
+  modeTabs?: React.ReactNode;
+  title?: string;
+  subtitle?: string;
+  /** Season 3: the game has no ranked table yet, so the board stays empty under the chosen filter. */
+  noBoard?: boolean;
+  /** Season 3: shown where the rank strip goes when the viewer has no rank on this game (always, for `noBoard`). */
+  playCta?: React.ReactNode;
 }
 
 export function LeaderboardView(props: LeaderboardViewProps) {
   const {
-    mode, onModeChange, seasonOptions, seasonValue, onSeasonChange, isArchivedView, seasonsPending = false,
+    mode, rankLayer = false, onModeChange, seasonOptions, seasonValue, onSeasonChange, isArchivedView, seasonsPending = false,
     scope, view, countryChoice, clubChoice, myCountry, myClub,
     onSelectKind, onSelectGroup, onViewChange, pickerKind, onOpenPicker, onClosePicker,
     pickerStandings, standings, standingsLoading,
     entries, isError, userEntry, viewerPending = false, boardStanding, groupStanding,
-    currentPlayerId, onEntryClick, onSignIn, isEventMode,
+    currentPlayerId, onEntryClick, onSignIn, isEventMode, modeTabs, title: titleOverride, subtitle: subtitleOverride, noBoard = false, playCta,
   } = props;
   const { t, locale } = useLocale();
 
-  const isAuction = mode === "auction";
-  const isTicTacToe = mode === "ticTacToe";
+  const isAuction = mode === "auction" && !rankLayer;
+  const isTicTacToe = mode === "ticTacToe" && !rankLayer;
   const isRanked = mode === "ranked";
-  const pointsUnit = isAuction ? t("leaderboard.colAP") : isTicTacToe ? t("leaderboard.colTP") : t("leaderboard.colRP");
-  const subtitle = isAuction ? t("leaderboard.auctionSubtitle") : isTicTacToe ? t("leaderboard.ticTacToeSubtitle") : t("leaderboard.subtitle");
+  // A per-game ranked table (Season 3): RP and tiers like Quiz Match's, no season picker yet.
+  const isGame = rankLayer || isGameBoard(mode);
+  // An archived season was played for ranked points (the profile says RP for it too); only the live layer is Elo.
+  const pointsUnit = isAuction ? t("leaderboard.colAP") : isTicTacToe ? t("leaderboard.colTP") : isArchivedView ? "RP" : t("leaderboard.colRP");
+  const subtitle = subtitleOverride ?? (modeTabs ? null : isAuction ? t("leaderboard.auctionSubtitle") : isTicTacToe ? t("leaderboard.ticTacToeSubtitle") : t("leaderboard.subtitle"));
   const accentHex = isEventMode ? "#FF6C0A" : undefined;
 
   const groupKind = scope.kind === "global" ? null : scope.kind;
   const groupValue = scope.kind === "country" ? scope.country : scope.kind === "club" ? scope.club : null;
   const mine = groupKind === "country" ? myCountry : groupKind === "club" ? myClub : null;
   const isVisitor = !!groupKind && !!groupValue && groupValue !== mine;
-  const showStandings = !!groupKind && view === "standings";
+  const showStandings = !noBoard && !rankLayer && !!groupKind && view === "standings";
   const topThree = entries ? entries.slice(0, 3) : [];
-  const seasonPicker = !isRanked || showStandings
+  const besideCard = !!groupKind && !!groupValue;
+  const seasonPicker = noBoard || !isRanked || showStandings
     ? undefined
     : seasonsPending
-      ? <SeasonSelectSkeleton />
+      ? <SeasonSelectSkeleton className={besideCard ? "h-full w-full rounded-xl" : undefined} />
       : seasonOptions.length > 1
         ? (
           <LeaderboardSelect
@@ -124,24 +138,30 @@ export function LeaderboardView(props: LeaderboardViewProps) {
             value={seasonValue}
             onChange={onSeasonChange}
             accentHex={accentHex}
+            fill={besideCard}
           />
         )
-        // No past season (or the list failed): keep the row the skeleton held, so the board does not jump up.
-        : <div aria-hidden className="invisible"><SeasonSelectSkeleton /></div>;
+        // No past season (or the list failed): keep the row the skeleton held, so the board does not jump up. Beside the board card the card holds the row.
+        : besideCard ? undefined : <div aria-hidden className="invisible"><SeasonSelectSkeleton /></div>;
+  const boardHeading = groupKind === "club" && groupValue
+    ? t("leaderboard.fansHeading", { name: boardName("club", groupValue, locale) })
+    : groupKind === "country" && groupValue
+      ? t("leaderboard.countryHeading", { name: boardName("country", groupValue, locale) })
+      : t("leaderboard.rankings");
 
   return (
     <div className="relative flex flex-col bg-transparent font-fun" style={{ minHeight: "calc(100vh - 4rem)" }}>
       <div className="flex-1 container max-w-3xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-6 space-y-5 sm:space-y-6">
-        <div className="flex items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
           <div className="min-w-0">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl uppercase text-white" style={poppinsTitle}>
-              {t("leaderboard.title")}
+            <h1 className="text-[clamp(28px,8.6vw,36px)] sm:text-5xl md:text-6xl uppercase text-white" style={poppinsTitle}>
+              {titleOverride ?? t("leaderboard.title")}
             </h1>
-            <p className="mt-2 text-[11px] sm:text-[13px] font-black uppercase tracking-[0.08em] text-white/70">{subtitle}</p>
+            {subtitle && <p className="mt-2 text-[11px] sm:text-[13px] font-black uppercase tracking-[0.08em] text-white/70">{subtitle}</p>}
           </div>
           {userEntry && (
             <div
-              className="shrink-0 text-right text-2xl sm:text-3xl md:text-4xl tabular-nums text-brand-yellow drop-shadow-[0_2px_12px_rgba(255,229,0,0.25)]"
+              className="ml-auto shrink-0 text-right text-[clamp(18px,5.6vw,24px)] sm:text-3xl md:text-4xl tabular-nums text-brand-yellow drop-shadow-[0_2px_12px_rgba(255,229,0,0.25)]"
               style={poppinsTitle}
             >
               {userEntry.rankPoints.toLocaleString()} {pointsUnit}
@@ -151,7 +171,7 @@ export function LeaderboardView(props: LeaderboardViewProps) {
 
         {/* Mode tabs + season, then the board picker. */}
         <div className="space-y-4">
-          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-white/10">
+          {modeTabs ?? <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-white/10">
             <div className="flex items-center gap-4 sm:gap-7" role="tablist" aria-label={t("leaderboard.modeTablistAriaLabel")}>
               {MODE_TABS.map((tab) => {
                 const isActive = mode === tab.value;
@@ -180,7 +200,7 @@ export function LeaderboardView(props: LeaderboardViewProps) {
                 );
               })}
             </div>
-          </div>
+          </div>}
 
           <BoardScopeBar
             scope={scope}
@@ -191,12 +211,13 @@ export function LeaderboardView(props: LeaderboardViewProps) {
             standings={pickerStandingsFor(scope, standings)}
             pointsUnit={pointsUnit}
             trailing={seasonPicker}
+            hideViewToggle={noBoard || rankLayer}
             onSelectKind={onSelectKind}
             onOpenPicker={onOpenPicker}
             onViewChange={onViewChange}
           />
 
-          {isArchivedView && !showStandings && (
+          {!noBoard && isArchivedView && !showStandings && (
             <p className="text-right text-[10px] font-bold uppercase tracking-[0.18em] text-brand-yellow/80">
               {t("leaderboard.finalStandings")}
             </p>
@@ -204,11 +225,13 @@ export function LeaderboardView(props: LeaderboardViewProps) {
         </div>
 
         {/* Where the viewer stands on this board. The slot keeps one height while the session and rank load, whatever ends up in it. */}
-        {!showStandings ? (
+        {noBoard ? (
+          playCta
+        ) : !showStandings ? (
           <div className={VIEWER_SLOT_CLASS}>
             {userEntry && !isVisitor ? (
               <div className="relative space-y-2">
-                <UserRankStrip userEntry={userEntry} pointsUnit={pointsUnit} hideTier={!isRanked} />
+                <UserRankStrip userEntry={userEntry} pointsUnit={pointsUnit} hideTier={!isRanked && !isGame} />
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   {groupKind && groupValue && boardStanding && boardStanding.rank <= 3 && (
                     <TopBadge kind={groupKind} value={groupValue} rank={boardStanding.rank as 1 | 2 | 3} />
@@ -231,13 +254,20 @@ export function LeaderboardView(props: LeaderboardViewProps) {
               <GuestCta kind={scope.kind} value={groupValue} onSignIn={onSignIn} />
             ) : isVisitor && groupKind && groupValue ? (
               <VisitorNotice kind={groupKind} value={groupValue} mine={mine} onGoMine={() => mine && onSelectGroup(groupKind, mine)} />
-            ) : null}
+            ) : (playCta ?? null)}
           </div>
         ) : (
           onSignIn && <GuestCta kind={scope.kind} value={groupValue} onSignIn={onSignIn} />
         )}
 
-        {showStandings && groupKind ? (
+        {noBoard ? (
+          <div className="space-y-3" data-lb-no-board>
+            <h2 className="text-2xl sm:text-3xl uppercase text-white" style={poppinsTitle}>{boardHeading}</h2>
+            <div className="rounded-[10px] border-2 border-white/10 px-4 py-8 text-center">
+              <p className="text-sm font-fun font-black uppercase tracking-wide text-white/60">{t("leaderboard.noRanksYet")}</p>
+            </div>
+          </div>
+        ) : showStandings && groupKind ? (
           standingsLoading ? (
             <BoardSkeleton withPodium={false} />
           ) : (
@@ -271,15 +301,11 @@ export function LeaderboardView(props: LeaderboardViewProps) {
                   </div>
                 )}
                 <div className="space-y-3">
-                  <h2 className="text-2xl sm:text-3xl uppercase text-white" style={poppinsTitle}>{groupKind === "club" && groupValue
-                      ? t("leaderboard.fansHeading", { name: boardName("club", groupValue, locale) })
-                      : groupKind === "country" && groupValue
-                        ? t("leaderboard.countryHeading", { name: boardName("country", groupValue, locale) })
-                        : t("leaderboard.rankings")}</h2>
+                  <h2 className="text-2xl sm:text-3xl uppercase text-white" style={poppinsTitle}>{boardHeading}</h2>
                   {entries.length === 0 ? (
                     <div className="rounded-[10px] border-2 border-white/10 px-4 py-8 text-center">
                       <p className="text-sm font-fun font-black uppercase tracking-wide text-white/60">
-                        {groupKind ? t("leaderboard.boardEmpty") : isAuction ? t("leaderboard.auctionEmpty") : t("leaderboard.ticTacToeEmpty")}
+                        {groupKind || isGame ? t("leaderboard.boardEmpty") : isAuction ? t("leaderboard.auctionEmpty") : t("leaderboard.ticTacToeEmpty")}
                       </p>
                     </div>
                   ) : (

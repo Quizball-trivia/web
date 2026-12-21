@@ -123,7 +123,7 @@ export function toRoomView(v: CodenamesServerView, snapshot: RoomStatePayload): 
       const who = bySeat.get(p.seat);
       return {
         seat: p.seat, team: p.team, scout: p.scout, sawKey: p.sawKey, status: p.status, name: who?.username ?? "—",
-        avatar: seatAvatar(who ?? { userId: String(p.seat), avatarCustomization: null, avatarUrl: null, isGuest: true }),
+        flair: who?.flair, avatar: seatAvatar(who ?? { userId: String(p.seat), avatarCustomization: null, avatarUrl: null, isGuest: true }),
       };
     }),
     starting: v.starting,

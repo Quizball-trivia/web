@@ -13,10 +13,12 @@ import { wordDailyCopy } from "../copy";
 import { Brand, Frame, GreenButton, poppins } from "../ui";
 import { puzzleNumber } from "./wordDaily.logic";
 import { DailySignIn, YELLOW_PILL } from "./WordDailySignIn";
+import { PlayRankedLink } from "@/features/online-kit/PlayRankedLink";
 import type { WordDailyGame } from "./wordDaily.games";
 export { DailySignIn } from "./WordDailySignIn";
 export { WordDailyLeaderboard } from "./WordDailyLeaderboard";
 export type { WordDailyGame } from "./wordDaily.games";
+import { TodayMissingNote } from "./TodayMissingNote";
 import type { WordDailyNotice } from "./useWordDaily";
 
 export function Centered({ children }: { children: ReactNode }) {
@@ -89,6 +91,8 @@ export function DailyIntro({ game, locale, number, status, busy, notice, guestOn
       <div className="flex-1" />
       <GreenButton className="mt-6" disabled={busy} onClick={onStart}>{status === "done" ? c.seeResult : status === "started" ? c.resume : c.play}</GreenButton>
       {secondary && <div className="mt-3">{secondary}</div>}
+      {/* Season 3: the game's ranked 1v1 queue (draws nothing unless the flag and the backend's release state say so). */}
+      {!friends && game.roomGame && <PlayRankedLink roomGame={game.roomGame} locale={locale} className="mt-3" />}
       {friends ?? <PlayRoomWithFriends game={game} locale={locale} className="mt-3" />}
       {onArchive && <button type="button" onClick={onArchive} className="mx-auto mt-3 min-h-9 text-sm font-bold text-white/60 underline-offset-4 hover:text-white hover:underline">{c.archive}</button>}
     </div>
@@ -118,8 +122,10 @@ export function DailyArchive({ game, locale, days, today, current, onBack, onOpe
 }
 
 /** The end of a run: the game's own result card, then share, friends, archive and the day's ranking. */
-export function DailyEnd({ game, locale, day, shareText, guestOnPastBoard, ranked, rank, children, leaderboard, onArchive, onExit, friends }: {
+export function DailyEnd({ game, locale, day, shareText, guestOnPastBoard, ranked, rank, lost = false, children, leaderboard, onArchive, onExit, friends }: {
   game: WordDailyGame; locale: string; day: string; shareText: string; guestOnPastBoard: boolean; ranked: boolean; rank?: number;
+  /** The run was lost: its place on the board is left to the table, not cheered. */
+  lost?: boolean;
   children: ReactNode; leaderboard: ReactNode; onArchive: () => void; onExit?: () => void; friends?: ReactNode;
 }) {
   const c = wordDailyCopy(locale);
@@ -144,7 +150,7 @@ export function DailyEnd({ game, locale, day, shareText, guestOnPastBoard, ranke
         </header>
       )}
       {children}
-      {ranked && rank !== undefined && <p className="mx-auto mt-3 w-fit rounded-full bg-brand-yellow px-4 py-1 text-sm font-black text-black" style={poppins}>{c.rank(rank)}</p>}
+      {ranked && !lost && rank !== undefined && <p className="mx-auto mt-3 w-fit rounded-full bg-brand-yellow px-4 py-1 text-sm font-black text-black" style={poppins}>{c.rank(rank)}</p>}
       {!ranked && <p className="mt-3 text-center text-xs text-white/60">{guestOnPastBoard ? c.guestPast : c.practice}</p>}
       {guestOnPastBoard && <div className="mt-3 text-center"><DailySignIn game={game} placement="end">{c.playToday}</DailySignIn></div>}
       <div className="mt-5 grid grid-cols-2 gap-2">
@@ -159,12 +165,14 @@ export function DailyEnd({ game, locale, day, shareText, guestOnPastBoard, ranke
 }
 
 /** The states every word-game daily shares around its play and end screens. */
-export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, play, end, wide = false, picker, secondary, archive, banner }: {
+export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, play, end, wide = false, picker, secondary, archive, banner: ownBanner, stage }: {
   game: WordDailyGame; locale: string;
   daily: {
     versions: Record<string, number> | null | undefined; authReady: boolean; day: string | null; days: string[]; today: string; view: "intro" | "play" | "end" | "archive";
     setView: (view: "intro" | "play" | "end" | "archive") => void; pending: string | null; notice: WordDailyNotice | null; guestLockedOut: boolean; guestOnPastBoard: boolean;
     openDay: (day: string) => void; reload: () => void;
+    /** Today has no stored board: every screen but the play one says so (a game with its own `banner` says it itself). */
+    todayMissing?: boolean;
   };
   status: "new" | "started" | "done";
   onStart: () => void; onExit?: () => void;
@@ -182,9 +190,13 @@ export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, 
   archive?: ReactNode;
   /** A note on the intro (DailyIntro's `banner`). */
   banner?: ReactNode;
+  /** Puts the play screen on the show set (SoloStage). */
+  stage?: (screen: ReactNode) => ReactNode;
 }) {
   const c = wordDailyCopy(locale);
   const { day } = daily;
+  const missingNote = !ownBanner && daily.todayMissing ? <TodayMissingNote locale={locale} day={day} /> : null;
+  const banner = ownBanner ?? missingNote;
   let body: ReactNode;
   if (daily.versions === null) {
     body = (
@@ -211,7 +223,7 @@ export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, 
   } else if (daily.view === "archive") {
     body = <DailyArchive game={game} locale={locale} days={daily.days} today={daily.today} current={day} onBack={() => daily.setView(status === "done" ? "end" : "intro")} onOpen={daily.openDay} />;
   } else if (daily.view === "end" && end) {
-    body = end;
+    body = missingNote ? <div className="flex flex-1 flex-col">{missingNote}<div className="mt-3 flex flex-1 flex-col">{end}</div></div> : end;
   } else if (daily.view === "play" && play) {
     body = play;
   } else {
@@ -220,5 +232,7 @@ export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, 
         guestOnPastBoard={daily.guestOnPastBoard} guestLockedOut={daily.guestLockedOut} onStart={onStart} onArchive={() => daily.setView("archive")} onExit={onExit} picker={picker} secondary={secondary} banner={banner} />
     );
   }
-  return <Frame lang={locale} wide={wide && daily.view === "play" && play !== null}>{body}</Frame>;
+  const playing = body === play && play !== null;
+  const screen = <Frame lang={locale} wide={wide && playing}>{body}</Frame>;
+  return playing && stage ? stage(screen) : screen;
 }

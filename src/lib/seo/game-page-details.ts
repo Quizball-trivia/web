@@ -1,4 +1,6 @@
 import type { SeoPageLocale } from "./game-pages";
+import { FOOTBALL_CHESS_ENABLED, SEASON_3_ENABLED } from "@/lib/config";
+import { FOOTBALL_CHESS_PAGE_DETAILS, SEASON3_PAGE_DETAILS } from "./season3-game-pages";
 
 /**
  * The body copy of each published game page (rules, scoring, limits, tips),
@@ -6,7 +8,7 @@ import type { SeoPageLocale } from "./game-pages";
  * A page is only published (public-games.ts `page: true`) once it has a body
  * here in every locale — templated pages with five strings are not indexed.
  */
-export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, string[]>>> = {
+const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, string[]>>> = {
   ranked: {
     en: [
       "Ranked is Quizball's competitive mode: a live one-against-one football trivia match against a real opponent, played for ranked points (RP). Three categories are drawn from the catalogue; each player bans one, and the match is played in the category that survives. Twelve questions in two halves, with a category re-draw at half-time.",
@@ -145,64 +147,64 @@ export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, str
   },
   auction: {
     en: [
-      "Football Auction is a bidding game for up to four managers. Footballers come up one at a time, hidden behind clues about their career, position and value. Managers bid from a shared starting budget; the highest bid when the hammer falls signs the player, and the clues reveal who you really bought.",
-      "The aim is a complete line-up in the chosen formation. Overpay early and you will be outbid for the players you need later; wait too long and the good ones are gone. When every squad is full, teams are rated and the best complete team wins the round.",
-      "The practice auction on this page runs against bots with virtual budget and no saved result. In the app, signed-in players bid against real managers, earn coins and climb the auction rank.",
+      "Bidding starts at €3M. The game reserves €3M for each remaining slot, even when you go all in. Raise by +1 or +5, type your own amount, go all in, or fold to leave the lot for good.",
+      "If nobody bids, managers who need that position can lose up to €3M. A manager short of spare cash may be assigned the player instead.",
+      "After the auction, set your lineup and tactics: Balanced, Counter or Aggressive. A player out of position loses a rating point.",
     ],
     ka: [
-      "საფეხბურთო აუქციონი ოთხ მენეჯერამდე ვაჭრობის თამაშია. ფეხბურთელები სათითაოდ გამოდიან მინიშნებების უკან — კარიერა, პოზიცია, ღირებულება. მენეჯერები საერთო საწყისი ბიუჯეტიდან ვაჭრობენ; ჩაქუჩის დაცემისას მაქსიმალური ფსონი ფეხბურთელს იძენს და მინიშნებები ამხელს, ვინ იყიდე.",
-      "მიზანი არჩეულ სქემაში სრული შემადგენლობაა. ადრე გადაიხადე მეტი — მოგვიანებით საჭირო ფეხბურთელებზე გაგასწრებენ; დიდხანს დაელოდე — კარგები წავლენ. როცა ყველა გუნდი შევსებულია, გუნდები ფასდება და საუკეთესო სრული გუნდი იგებს.",
-      "ამ გვერდის სავარჯიშო აუქციონი ბოტების წინააღმდეგ ვირტუალური ბიუჯეტით თამაშდება და შედეგი არ ინახება. აპლიკაციაში ავტორიზებული მოთამაშეები ნამდვილ მენეჯერებთან ვაჭრობენ, აგროვებენ ქოინებს და ადიან აუქციონის რეიტინგში.",
+      "საწყისი ფასი €3 მილიონია. დარჩენილი ყოველი ადგილისთვის თამაში €3 მილიონს გინახავს, მაშინაც კი, როცა მთელ თანხას დებ. აწიე ფასი +1-ით ან +5-ით, ჩაწერე შენი თანხა, წადი ვა-ბანკზე ან დატოვე ლოტი საბოლოოდ.",
+      "თუ ფასს არავინ შესთავაზებს, მენეჯერებს, რომლებსაც ეს პოზიცია სჭირდებათ, შესაძლოა €3 მილიონამდე ჩამოეჭრათ. თუ თავისუფალი თანხა არ გყოფნის, შესაძლოა ფეხბურთელი შენს გუნდს მიაკუთვნონ.",
+      "აუქციონის შემდეგ დააყენე შემადგენლობა და ტაქტიკა: დაბალანსებული, კონტრშეტევა ან აგრესიული. პოზიციის გარეთ მოთამაშე ერთ რეიტინგულ ქულას კარგავს.",
     ],
     es: [
-      "La subasta de fútbol es un juego de pujas para hasta cuatro mánagers. Los futbolistas salen uno a uno, ocultos tras pistas sobre su carrera, posición y valor. Los mánagers pujan con un presupuesto inicial común; la puja más alta al caer el martillo ficha al jugador y las pistas revelan a quién compraste.",
-      "El objetivo es un once completo en la formación elegida. Si pagas de más al principio te superarán en las pujas por los jugadores que necesitas después; si esperas demasiado, los buenos se habrán ido. Cuando todas las plantillas están completas, se valoran los equipos y gana el mejor equipo completo.",
-      "La subasta de práctica de esta página se juega contra bots con presupuesto virtual y sin resultado guardado. En la app, los jugadores registrados pujan contra mánagers reales, ganan monedas y suben en el rango de subasta.",
+      "La puja mínima es de 3 M€. Incluso si vas con todo, se reservan 3 M€ por cada puesto pendiente. Sube +1 o +5, escribe tu propia cantidad, ve con todo o retírate para dejar el lote definitivamente.",
+      "Si nadie puja, quienes necesitan esa posición pueden perder hasta 3 M€. Si falta saldo libre, se les puede asignar el jugador.",
+      "Tras la subasta, prepara tu alineación y tu táctica: equilibrada, contraataque o agresiva. Un jugador fuera de posición pierde un punto de valoración.",
     ],
     tr: [
-      "Futbol Müzayedesi dört menajere kadar oynanan bir açık artırma oyunudur. Futbolcular teker teker, kariyerleri, mevkileri ve değerleri hakkındaki ipuçlarının arkasına gizlenmiş olarak gelir. Menajerler ortak bir başlangıç bütçesinden teklif verir; tokmak indiğinde en yüksek teklif oyuncuyu alır ve ipuçları kimi aldığını ortaya çıkarır.",
-      "Amaç, seçilen dizilişte eksiksiz bir kadro kurmaktır. Erken aşamada fazla öde, sonra ihtiyacın olan oyuncularda geride kalırsın; çok bekle, iyiler gider. Her kadro dolduğunda takımlar puanlanır ve en iyi eksiksiz takım turu kazanır.",
-      "Bu sayfadaki alıştırma müzayedesi sanal bütçeyle botlara karşı oynanır ve sonuç kaydedilmez. Uygulamada giriş yapmış oyuncular gerçek menajerlere karşı teklif verir, jeton kazanır ve müzayede sıralamasında yükselir.",
+      "Teklifler 3 milyon avrodan başlar. Tüm paranı yatırsan bile kalan her yer için 3 milyon avro ayrılır. +1 veya +5 artır, kendi tutarını yaz, her şeyini ortaya koy ya da çekilip lotu tamamen bırak.",
+      "Kimse teklif vermezse o mevkiye ihtiyacı olanlar 3 milyon avroya kadar ceza alabilir. Serbest bütçe yetmezse oyuncu takıma atanabilir.",
+      "Açık artırmadan sonra kadronu ve taktiğini belirle: Dengeli, Kontra veya Agresif. Mevkisinin dışında oynayan oyuncu bir reyting puanı kaybeder.",
     ],
     ru: [
-      "Футбольный аукцион — игра для четырёх менеджеров. Футболисты появляются по одному, скрытые за подсказками об их карьере, позиции и стоимости. Менеджеры делают предложения из общего стартового бюджета. Когда молоток опускается, игрок достаётся тому, кто предложил больше всех, а подсказки раскрывают, кого ты приобрёл.",
-      "Цель — собрать полный состав под выбранную схему. Переплатишь в начале — позже соперники перебьют твои предложения за нужных игроков; будешь ждать слишком долго — лучших разберут. Когда все составы собраны, команды получают оценки, и раунд выигрывает лучший полный состав.",
-      "В тренировочном аукционе на этой странице ты играешь против ботов с виртуальным бюджетом, результат не сохраняется. В приложении игроки, выполнившие вход, соревнуются за футболистов с реальными менеджерами, зарабатывают монеты и поднимаются в рейтинге аукциона.",
+      "Ставки начинаются с 3 млн евро. Даже при ставке ва-банк на каждое оставшееся место резервируется 3 млн евро. Повышай на +1 или +5, впиши свою сумму, иди ва-банк или выйди из торгов за этот лот насовсем.",
+      "Если ставок нет, те, кому нужна эта позиция, могут потерять до 3 млн евро. Если свободных средств мало, игрока могут назначить в команду.",
+      "После аукциона выбери состав и тактику: сбалансированную, контратаку или агрессивную. Игрок не на своей позиции теряет одно очко рейтинга.",
     ],
     pt: [
-      "Leilão de jogadores é um jogo de lances para até quatro técnicos. Os jogadores de futebol aparecem um por vez, escondidos por dicas sobre carreira, posição e valor. Os técnicos dão lances a partir de um orçamento inicial compartilhado; quando o martelo bate, o maior lance leva o jogador, e as dicas revelam quem você comprou.",
-      "O objetivo é montar uma escalação completa na formação escolhida. Se pagar demais no começo, outros técnicos podem levar os jogadores de que você vai precisar depois; se esperar muito, os melhores já terão saído. Quando todos os elencos estiverem completos, os times serão avaliados e o melhor vence a rodada.",
-      "O leilão de treino desta página é contra bots, usa um orçamento virtual e não salva o resultado. No app, jogadores conectados dão lances contra técnicos reais, ganham moedas e sobem no ranking do leilão.",
+      "Os lances começam em €3 milhões. Mesmo se apostar tudo, ficam reservados €3 milhões para cada vaga restante. Aumente +1 ou +5, digite seu próprio valor, vá com tudo ou desista para sair do lote de vez.",
+      "Se ninguém der um lance, quem precisa da posição pode perder até €3 milhões. Se faltar saldo livre, o jogador pode ir direto para o time.",
+      "Depois do leilão, defina sua escalação e sua tática: equilibrada, contra-ataque ou agressiva. Um jogador fora de posição perde um ponto de nota.",
     ],
     de: [
-      "Fußball-Auktion ist ein Bietspiel für bis zu vier Trainer. Nacheinander erscheint jeweils ein Spieler, verborgen hinter Hinweisen zu seiner Karriere, Position und seinem Wert. Die Trainer bieten aus einem gemeinsamen Startbudget. Fällt der Hammer, bekommt der Spieler mit dem höchsten Gebot den Zuschlag; die Hinweise zeigen, wen du tatsächlich verpflichtet hast.",
-      "Ziel ist eine vollständige Aufstellung in der gewählten Formation. Bietest du früh zu viel, werden dir später die Spieler weggeschnappt, die du brauchst. Wartest du zu lange, sind die guten Spieler weg. Sobald alle Kader voll sind, werden die Mannschaften bewertet und die beste vollständige Mannschaft gewinnt die Runde.",
-      "Die Übungsauktion auf dieser Seite läuft gegen Bots, mit virtuellem Budget und ohne gespeichertes Ergebnis. In der App bieten angemeldete Spieler gegen echte Trainer, sammeln Münzen und steigen in der Auktionsrangliste auf.",
+      "Gebote starten bei 3 Mio. €. Selbst wenn du alles setzt, bleiben für jeden weiteren freien Platz 3 Mio. € reserviert. Erhöhe um +1 oder +5, tippe deinen eigenen Betrag, geh All-in oder steig aus und verlasse das Los endgültig.",
+      "Bietet niemand, können Manager mit Bedarf auf dieser Position bis zu 3 Mio. € verlieren. Bei knappem Restbudget kann ihnen der Spieler zugeteilt werden.",
+      "Nach der Auktion legst du Aufstellung und Taktik fest: ausgewogen, Konter oder aggressiv. Ein Spieler auf fremder Position verliert einen Wertungspunkt.",
     ],
     id: [
       "Setiap pemain dilelang satu per satu. Perhatikan petunjuk tentang posisi dan perjalanan kariernya sebelum menentukan berapa banyak yang ingin kamu keluarkan.",
-      "Sisihkan anggaran untuk setiap posisi dalam skuad berisi 7 pemain. Jika terlalu banyak menghabiskan dana di awal, kamu bisa kalah bersaing saat pemain incaranmu muncul.",
+      "Sisihkan anggaran untuk setiap posisi dalam formasi pilihanmu. Jika terlalu banyak menghabiskan dana di awal, kamu bisa kalah bersaing saat pemain incaranmu muncul.",
       "Kamu bisa mencoba lelang melawan bot dengan anggaran virtual. Hasil latihan tidak disimpan. Masuk dengan akunmu untuk bersaing dengan manajer lain dan naik peringkat.",
     ],
     ar: [
-      "زايد على لاعبين مجهولي الهوية بميزانية €350M. استدلّ على كل لاعب من 5 إحصائيات وكوّن فريقًا من 7 لاعبين. الانسجام يضاعف أرباحك. يبدأ كل مدرب بميزانية €350M ليضم 7 لاعبين: حارس مرمى ومدافعين ولاعبي وسط ومهاجمين.",
-      "تبقى قيمة اللاعب الحالية مخفية حتى انتهاء المزاد. ربحك هو الفرق بين تلك القيمة وما دفعته، وإذا دفعت أكثر تُخصم الخسارة من رصيد نقاطك. يزداد الانسجام بين لاعبي النادي أو الدوري أو المنتخب نفسه. تضيف كل نقطة انسجام نحو 10% إلى أرباحك.",
-      "يمكنك التدرب ضد الروبوتات بميزانية افتراضية من دون حفظ النتيجة. سجّل الدخول لمواجهة مدربين حقيقيين وكسب العملات والتقدّم في التصنيف.",
+      "تبدأ المزايدة عند €3M. تحجز اللعبة €3M لكل خانة متبقية، حتى عندما تضع كل ما لديك. زايد بمقدار +1 أو +5، أو أدخل مبلغك بنفسك، أو زايد بكل رصيدك، أو انسحب لتترك اللاعب نهائيًا.",
+      "إذا لم يزايد أحد، فقد يخسر المدربون الذين يحتاجون إلى هذا المركز ما يصل إلى €3M. وقد يُسند اللاعب بدلًا من ذلك إلى مدرب لا يملك ما يكفي من الأموال الاحتياطية.",
+      "بعد المزاد، اضبط تشكيلتك وتكتيكاتك: متوازن أو مرتد أو هجومي. يخسر اللاعب نقطة تقييم إذا لعب في غير مركزه.",
     ],
     it: [
-      "Nell’asta di calcio online sfidi altri due manager. Ognuno parte con 350 milioni di euro e deve ingaggiare 7 calciatori: un portiere, due difensori, due centrocampisti e due attaccanti. Usa gli indizi sulla carriera e le statistiche per capire chi è il calciatore misterioso prima di fare un’offerta.",
-      "Il valore attuale di ogni calciatore viene svelato solo dopo l’acquisto. Se spendi meno di quanto vale, guadagni la differenza. Se spendi troppo, perdi punti. I giocatori dello stesso club, campionato o Paese aumentano l’intesa e moltiplicano i guadagni. Vince chi totalizza più punti.",
-      "Nell’asta di allenamento giochi contro i bot con un budget virtuale e una rosa ridotta a 3 calciatori. Il risultato non viene salvato. Accedi per sfidare altri giocatori e scalare la classifica dell’Asta.",
+      "Asta è un gioco di offerte per un massimo di quattro partecipanti. I calciatori vengono proposti uno alla volta, nascosti da indizi sulla carriera, sul ruolo e sul valore. I partecipanti fanno offerte a partire da un budget condiviso; quando il martelletto cala, chi ha offerto di più si aggiudica il calciatore e gli indizi rivelano chi ha acquistato.",
+      "L’obiettivo è completare la formazione titolare nel modulo scelto. Se spendi troppo all’inizio, gli altri ti supereranno per i calciatori che ti servono più avanti; se aspetti troppo, i migliori saranno già stati acquistati. Quando tutte le rose sono al completo, le squadre vengono valutate e vince il turno la migliore formazione completa.",
+      "L’asta di allenamento in questa pagina si svolge contro dei bot, con un budget virtuale e senza salvare il risultato. Nell’app, i giocatori che hanno effettuato l’accesso fanno offerte contro partecipanti reali, guadagnano monete e salgono nella classifica dell’Asta.",
     ],
     fr: [
-      "Enchères foot est un jeu d’offres pour 4 entraîneurs maximum. Les joueurs apparaissent un par un, cachés derrière des indices sur leur carrière, leur poste et leur valeur. Les entraîneurs font des offres à partir d’un budget commun ; au coup de marteau, le joueur rejoint l’équipe qui a fait l’offre la plus élevée, et les indices révèlent qui tu as recruté.",
-      "Avec la formation choisie, ton objectif est de composer un onze complet. Si tu proposes trop tôt un montant élevé, tes adversaires peuvent obtenir les joueurs qu’il te faudra ensuite ; si tu attends trop, les meilleurs seront partis. Quand tous les effectifs sont complets, les équipes sont évaluées et le meilleur onze remporte la manche.",
-      "Sur cette page, la partie d’entraînement se déroule contre des bots avec un budget virtuel, sans résultat sauvegardé. Dans l’app, les joueurs connectés font des offres face à de vrais entraîneurs, gagnent des pièces et montent dans le classement des Enchères foot.",
+      "Les offres démarrent à 3 M€. Même si tu mises tout, le jeu réserve 3 M€ pour chaque place restante. Monte de +1 ou +5, saisis ton propre montant, fais tapis ou couche-toi pour quitter le lot définitivement.",
+      "Sans offre, les managers qui ont besoin de ce poste peuvent perdre jusqu’à 3 M€. Si le budget disponible est trop faible, le joueur peut leur être attribué.",
+      "Après les enchères, règle ta composition et ta tactique : équilibrée, contre-attaque ou agressive. Un joueur hors de son poste perd un point de note.",
     ],
     el: [
-      "Η Δημοπρασία ποδοσφαιριστών είναι παιχνίδι δημοπρασίας για έως τέσσερις προπονητές. Οι ποδοσφαιριστές εμφανίζονται ένας ένας, κρυμμένοι πίσω από στοιχεία για την καριέρα, τη θέση και την αξία τους. Οι προπονητές κάνουν προσφορές από κοινό αρχικό απόθεμα νομισμάτων· η υψηλότερη προσφορά όταν κλείσει η δημοπρασία αποκτά τον παίκτη, και τα στοιχεία αποκαλύπτουν ποιον πήρες.",
-      "Στόχος είναι να συμπληρώσεις ενδεκάδα με τον σχηματισμό που διάλεξες. Αν ξοδέψεις πολλά από νωρίς, θα σου λείψουν νομίσματα για τους παίκτες που χρειάζεσαι μετά· αν περιμένεις πολύ, οι καλοί θα έχουν φύγει. Όταν συμπληρωθούν όλα τα ρόστερ, οι ομάδες αξιολογούνται και κερδίζει η καλύτερη πλήρης ομάδα.",
-      "Η προπόνηση στη δημοπρασία αυτής της σελίδας γίνεται απέναντι σε bot, με εικονικά νομίσματα και χωρίς αποθηκευμένο αποτέλεσμα. Στην εφαρμογή, οι συνδεδεμένοι παίκτες κάνουν προσφορές απέναντι σε πραγματικούς προπονητές, κερδίζουν νομίσματα και ανεβαίνουν στην κατάταξη της δημοπρασίας.",
+      "Οι προσφορές ξεκινούν από 3 εκατ. €. Ακόμη κι αν τα δώσεις όλα, το παιχνίδι κρατά 3 εκατ. € για κάθε κενή θέση που απομένει. Ανέβασε κατά +1 ή +5, γράψε το δικό σου ποσό, πήγαινε all in ή αποσύρσου για να αφήσεις οριστικά την παρτίδα.",
+      "Αν δεν γίνει προσφορά, όσοι χρειάζονται τη θέση μπορεί να χάσουν έως 3 εκατ. €. Αν δεν περισσεύουν χρήματα, μπορεί να τους δοθεί ο παίκτης.",
+      "Μετά τη δημοπρασία, όρισε ενδεκάδα και τακτική: ισορροπημένη, αντεπίθεση ή επιθετική. Ένας παίκτης εκτός θέσης χάνει έναν βαθμό.",
     ],
   },
   "money-drop": {
@@ -654,9 +656,9 @@ export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, str
     ],
     es: [
       "Pistas futboleras es un juego de adivinar el jugador con una escalera de pistas. Cada día hay diez futbolistas ocultos y cada uno tiene diez pistas que arrancan vagas —de qué continente es, en qué puesto juega, con qué pierna le pega— y terminan con los datos que lo delatan: una final famosa, un pase, un récord.",
-      "Vos decidís cuántas pistas necesitás. Si escribís el apellido correcto con la primera pista ganás diez puntos, y cada pista que revelás baja un punto lo que está en juego, hasta un solo punto con la décima. Errarle no es el final: tenés un intento más y como máximo tres pistas para corregirlo.",
-      "Cada día a la medianoche (hora de Argentina) llegan diez jugadores nuevos. Sin cuenta jugás las pistas de los días anteriores y ves todas las respuestas; con tu cuenta jugás las de hoy, entrás al ranking del día y sumás racha. Al final tenés diez cuadraditos de colores para compartir.",
-      "También podés jugar Pistas futboleras 1 contra 1 con un amigo online: mandale el link de la sala, ven las mismas pistas al mismo tiempo y el primero que escribe el apellido correcto se lleva los puntos. Si le errás, tu rival tiene como máximo tres pistas más para sacarlo.",
+      "Tú decides cuántas pistas necesitas. Si escribes el apellido correcto con la primera pista ganas diez puntos, y cada pista que revelas baja un punto lo que está en juego, hasta un solo punto con la décima. Errarle no es el final: tienes un intento más y como máximo tres pistas para corregirlo.",
+      "Cada día a la medianoche (hora de Argentina) llegan diez jugadores nuevos. Sin cuenta juegas las pistas de los días anteriores y ves todas las respuestas; con tu cuenta juegas las de hoy, entras al ranking del día y sumas racha. Al final tienes diez cuadraditos de colores para compartir.",
+      "También puedes jugar Pistas futboleras 1 contra 1 con un amigo online: mándale el link de la sala, ven las mismas pistas al mismo tiempo y el primero que escribe el apellido correcto se lleva los puntos. Si fallas, tu rival tiene como máximo tres pistas más para sacarlo.",
     ],
     tr: [
       "Futbolcu Tahmin Etme Oyunu, ipucu merdiveniyle oynanan bir futbolcu tahmin oyunudur. Her gün on gizli futbolcu var ve her birinin belirsizden kesine giden on ipucu var.",
@@ -727,10 +729,10 @@ export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, str
       "შეგიძლია მეგობართან ერთადაც ითამაშო ონლაინ, პირისპირ: გაუგზავნე ოთახის ბმული და ორივე ერთსა და იმავე გოლს ხედავთ. თითოეული წერს წუთს ისე, რომ მეორისას ვერ ხედავს, შემდეგ ორივე პასუხი ჩანს: ზუსტი წუთი 3 ქულაა, თუ არა — უფრო ახლო პასუხი 1 ქულას იღებს.",
     ],
     es: [
-      "Adivina el minuto exacto del gol es el juego de los streams: aparece un gol famoso con el partido, el resultado final, la instancia y el goleador, y vos decís en qué minuto entró. ¿En qué minuto? Diez goles por día de finales y eliminatorias del Mundial, cruces de Champions, la Eurocopa y la Copa América.",
-      "El minuto exacto vale 3 puntos. Si quedás a dos minutos o menos sumás 2, a cinco o menos 1, y más lejos no suma, así que un día perfecto son 30 puntos. El tiempo añadido se suma al minuto: un gol en el 90+3 es el minuto 93 y uno en el 45+2 es el 47.",
-      "Cada minuto se comprueba con dos registros independientes del partido antes de usar el gol. Cada día a la medianoche (hora de Argentina) llegan diez goles nuevos. Sin cuenta jugás los días anteriores; con tu cuenta jugás los de hoy, entrás al ranking del día y sumás racha. Al final tenés diez cuadraditos de colores para compartir.",
-      "También podés jugarlo 1 contra 1 con un amigo online, como en los streams: mandale el link de la sala y los dos ven el mismo gol al mismo tiempo. Cada uno escribe su minuto sin ver el del otro y después se revelan los dos: el minuto exacto se lleva 3 puntos y, si no, el que quedó más cerca se lleva 1.",
+      "Adivina el minuto exacto del gol es el juego de los streams: aparece un gol famoso con el partido, el resultado final, la instancia y el goleador, y tú dices en qué minuto entró. ¿En qué minuto? Diez goles por día de finales y eliminatorias del Mundial, cruces de Champions, la Eurocopa y la Copa América.",
+      "El minuto exacto vale 3 puntos. Si quedas a dos minutos o menos sumas 2, a cinco o menos 1, y más lejos no suma, así que un día perfecto son 30 puntos. El tiempo añadido se suma al minuto: un gol en el 90+3 es el minuto 93 y uno en el 45+2 es el 47.",
+      "Cada minuto se comprueba con dos registros independientes del partido antes de usar el gol. Cada día a la medianoche (hora de Argentina) llegan diez goles nuevos. Sin cuenta juegas los días anteriores; con tu cuenta juegas los de hoy, entras al ranking del día y sumas racha. Al final tienes diez cuadraditos de colores para compartir.",
+      "También puedes jugarlo 1 contra 1 con un amigo online, como en los streams: mándale el link de la sala y los dos ven el mismo gol al mismo tiempo. Cada uno escribe su minuto sin ver el del otro y después se revelan los dos: el minuto exacto se lleva 3 puntos y, si no, el que quedó más cerca se lleva 1.",
     ],
     tr: [
       "Gol Dakikası Tahmin Oyunu yayınlardaki oyundur: ekranda maçı, final skoru, turu ve golü atanla birlikte ünlü bir gol belirir ve sen golün kaçıncı dakikada atıldığını söylersin. Her gün Dünya Kupası finallerinden ve eleme gecelerinden, Şampiyonlar Ligi'nden, EURO'dan ve Copa América'dan on gol.",
@@ -802,9 +804,9 @@ export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, str
     ],
     es: [
       "Jugador en común es el juego de los videos: dos clubes, una pregunta. ¿Quién jugó en los dos? Cada día hay diez pares, desde clásicos que casi no comparten jugadores hasta clubes con decenas de nombres en común.",
-      "Tenés 20 segundos por par y alcanza con un solo futbolista. Escribí el apellido, el nombre completo o el apodo; los acentos no importan y se perdonan errores de tipeo. Una respuesta incorrecta bloquea la casilla un segundo. Las cesiones cuentan: si fue jugador del primer equipo, vale.",
-      "Los pares nuevos llegan cada día a la medianoche de Argentina. Sin cuenta jugás los días anteriores y ves respuestas de ejemplo de cada par; con tu cuenta jugás los diez pares de hoy y tenés una partida que cuenta para el ranking del día, donde el empate se define por velocidad. Las respuestas de hoy no se muestran hasta que termina el día.",
-      "Con amigos es todavía mejor. Abrí una sala, compartí el link y hasta seis juegan los mismos pares: en un 1 contra 1 la primera respuesta correcta se lleva el punto, y con tres o más el primero suma 3, el segundo 2 y los demás que acierten 1. El anfitrión elige la liga: Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Süper Lig o los clubes más grandes mezclados.",
+      "Tienes 20 segundos por par y alcanza con un solo futbolista. Escribe el apellido, el nombre completo o el apodo; los acentos no importan y se perdonan errores de tipeo. Una respuesta incorrecta bloquea la casilla un segundo. Las cesiones cuentan: si fue jugador del primer equipo, vale.",
+      "Los pares nuevos llegan cada día a la medianoche de Argentina. Sin cuenta juegas los días anteriores y ves respuestas de ejemplo de cada par; con tu cuenta juegas los diez pares de hoy y tienes una partida que cuenta para el ranking del día, donde el empate se define por velocidad. Las respuestas de hoy no se muestran hasta que termina el día.",
+      "Con amigos es todavía mejor. Abre una sala, comparte el link y hasta seis juegan los mismos pares: en un 1 contra 1 la primera respuesta correcta se lleva el punto, y con tres o más el primero suma 3, el segundo 2 y los demás que acierten 1. El anfitrión elige la liga: Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Süper Lig o los clubes más grandes mezclados.",
     ],
     tr: [
       "Ortak Futbolcu, videolardan bildiğin oyun: iki kulüp, tek soru. İkisinde de kim oynadı? Her gün on eşleşme var; neredeyse hiç ortak oyuncusu olmayan rakiplerden onlarca ortak ismi olan kulüplere kadar.",
@@ -866,43 +868,43 @@ export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, str
       "Football Tenable is the top 10 game: one hidden list a day, and your job is to name who is on it. The lists are football's own records: all-time Champions League scorers, Premier League appearances, the biggest transfer fees, World Cup top scorers, managers with the most trophies, the clubs and countries that won the most.",
       "Every right answer climbs into its ranked slot with its figure, so you learn the order as you play. A real footballer who is not on the list costs one of your three lives; a name already on the tower, a name that fits several people or a name we do not know costs nothing. Suggestions appear as you type, from every footballer we know, so they never give the list away.",
       "A new list arrives every day at midnight Argentina time. Without an account you can play the previous days; signed-in players get today's list and the daily leaderboard, ranked by how many of the ten they found and then by lives left. Today's missing answers stay hidden until the day is over.",
-      "With friends it becomes a race for the slots. Open a room for 2 to 6 players and take turns on one shared tower: each slot is worth its number, so the tenth is worth ten points; a wrong answer or running out of time costs one of your two lives per list. Three lists, and the highest total wins.",
+      "With friends it becomes a race for the slots. Open a room for 2 to 6 players and take turns on one shared tower: each slot is worth its number, so the tenth is worth ten points; a wrong answer or running out of time costs one of your three lives per list. Three lists, and the highest total wins.",
     ],
     ka: [
       "ფეხბურთის ტოპ 10 ერთი დამალული სიის თამაშია: ყოველდღე ახალი სია და შენი ამოცანაა დაასახელო, ვინ არის მასში. სიები ფეხბურთის რეკორდებია: ჩემპიონთა ლიგის ბომბარდირები, პრემიერ ლიგაში ყველაზე მეტი მატჩი, ყველაზე ძვირი ტრანსფერები, მსოფლიო ჩემპიონატის ბომბარდირები, ყველაზე ტიტულოვანი მწვრთნელები, კლუბები და ქვეყნები.",
       "ყოველი სწორი პასუხი თავის ადგილას ადის თავისი მაჩვენებლით, ასე რომ თამაშისას რიგსაც სწავლობ. ნამდვილი ფეხბურთელი, რომელიც სიაში არ არის, სამიდან ერთ სიცოცხლეს გაკარგვინებს; უკვე გახსნილი, რამდენიმე ადამიანზე მორგებული ან უცნობი სახელი არაფერი ჯდება. მინიშნებები ყველა ცნობილი ფეხბურთელიდან ჩნდება, ასე რომ სიას არ ამხელს.",
       "ახალი სია ყოველდღე შუაღამისას ჩნდება (არგენტინის დროით). ანგარიშის გარეშე წინა დღეებს თამაშობ; ანგარიშით — დღევანდელ სიას და დღის რეიტინგს, სადაც ჯერ ნაპოვნი ადგილები ითვლება, მერე დარჩენილი სიცოცხლეები. დღევანდელი ვერ ნაპოვნი პასუხები დღის დასრულებამდე დამალულია.",
-      "მეგობრებთან ეს ადგილებისთვის შეჯიბრია. გახსენი ოთახი 2-დან 6 მოთამაშემდე და რიგრიგობით ითამაშეთ ერთ კოშკზე: ყოველი ადგილი იმდენი ქულა ღირს, რა ნომერიც აქვს; შეცდომა ან დროის ამოწურვა სიაზე ორიდან ერთ სიცოცხლეს გაკარგვინებს. სამი სია და იგებს ყველაზე მეტი ქულის მქონე.",
+      "მეგობრებთან ეს ადგილებისთვის შეჯიბრია. გახსენი ოთახი 2-დან 6 მოთამაშემდე და რიგრიგობით ითამაშეთ ერთ კოშკზე: ყოველი ადგილი იმდენი ქულა ღირს, რა ნომერიც აქვს; შეცდომა ან დროის ამოწურვა სიაზე სამიდან ერთ სიცოცხლეს გაკარგვინებს. სამი სია და იგებს ყველაზე მეტი ქულის მქონე.",
     ],
     es: [
-      "Adivina el Top 10 de fútbol es el juego de la lista oculta: una por día, y tenés que nombrar a los que están. Las listas son los récords del fútbol: goleadores históricos de la Champions, más partidos en la Liga, los fichajes más caros, goleadores de los Mundiales, los técnicos con más títulos, los clubes y las selecciones más ganadoras.",
-      "Cada acierto sube a su puesto con su número, así que aprendés el orden mientras jugás. Un futbolista real que no está en la lista te cuesta una de tus tres vidas; un nombre que ya está en la torre, uno que sirve para varias personas o uno que no conocemos no cuesta nada. Las sugerencias salen de todos los futbolistas que conocemos, así que nunca delatan la lista.",
-      "Cada día llega una lista nueva a la medianoche de Argentina. Sin cuenta jugás los días anteriores; con tu cuenta, la lista de hoy y el ranking del día, ordenado por cuántos de los diez encontraste y después por las vidas que te quedaron. Las respuestas que faltan de hoy se muestran cuando termina el día.",
-      "Con amigos es una carrera por los puestos. Abrí una sala de 2 a 6 jugadores y jueguen por turnos sobre una misma torre: cada puesto vale su número, así que el décimo vale diez puntos; un error o quedarse sin tiempo cuesta una de tus dos vidas por lista. Tres listas y gana el que más suma.",
+      "Adivina el Top 10 de fútbol es el juego de la lista oculta: una por día, y tienes que nombrar a los que están. Las listas son los récords del fútbol: goleadores históricos de la Champions, más partidos en la Liga, los fichajes más caros, goleadores de los Mundiales, los técnicos con más títulos, los clubes y las selecciones más ganadoras.",
+      "Cada acierto sube a su puesto con su número, así que aprendes el orden mientras juegas. Un futbolista real que no está en la lista te cuesta una de tus tres vidas; un nombre que ya está en la torre, uno que sirve para varias personas o uno que no conocemos no cuesta nada. Las sugerencias salen de todos los futbolistas que conocemos, así que nunca delatan la lista.",
+      "Cada día llega una lista nueva a la medianoche de Argentina. Sin cuenta juegas los días anteriores; con tu cuenta, la lista de hoy y el ranking del día, ordenado por cuántos de los diez encontraste y después por las vidas que te quedaron. Las respuestas que faltan de hoy se muestran cuando termina el día.",
+      "Con amigos es una carrera por los puestos. Abre una sala de 2 a 6 jugadores y jueguen por turnos sobre una misma torre: cada puesto vale su número, así que el décimo vale diez puntos; un error o quedarse sin tiempo cuesta una de tus tres vidas por lista. Tres listas y gana el que más suma.",
     ],
     tr: [
       "Futbol Top 10, gizli liste oyunudur: her gün bir liste ve görevin listede kim olduğunu bulmak. Listeler futbolun rekorlarıdır: Şampiyonlar Ligi'nin tüm zamanların golcüleri, Süper Lig'de en çok maça çıkanlar, en pahalı transferler, Dünya Kupası golcüleri, en çok kupa kazanan teknik direktörler, en başarılı kulüpler ve milli takımlar.",
       "Her doğru cevap rakamıyla birlikte kendi sırasına çıkar; oynarken sıralamayı da öğrenirsin. Listede olmayan gerçek bir futbolcu üç canından birine mal olur; zaten kulede olan, birden fazla kişiye uyan ya da tanımadığımız bir isim hiçbir şey götürmez. Öneriler tanıdığımız tüm futbolculardan gelir, yani listeyi asla ele vermez.",
       "Her gün Arjantin saatiyle gece yarısı yeni bir liste gelir. Hesapsız önceki günleri oynarsın; hesapla bugünün listesini ve günün sıralamasını, önce bulduğun isim sayısına sonra kalan canlarına göre. Bugünün bulunamayan cevapları gün bitince gösterilir.",
-      "Arkadaşlarla sıralar için bir yarışa dönüşür. 2-6 kişilik bir oda aç ve tek bir kulede sırayla oynayın: her sıra kendi numarası kadar puan, yani onuncu sıra on puan; yanlış cevap ya da süre bitmesi liste başına iki canından birini götürür. Üç liste ve en çok puanı toplayan kazanır.",
+      "Arkadaşlarla sıralar için bir yarışa dönüşür. 2-6 kişilik bir oda aç ve tek bir kulede sırayla oynayın: her sıra kendi numarası kadar puan, yani onuncu sıra on puan; yanlış cevap ya da süre bitmesi liste başına üç canından birini götürür. Üç liste ve en çok puanı toplayan kazanır.",
     ],
     ru: [
       "«Угадай футбольный топ-10» — игра со скрытым списком: каждый день один список, и твоя задача — назвать тех, кто в нём. Списки — это рекорды футбола: лучшие бомбардиры Лиги чемпионов за всю историю, рекордсмены АПЛ по числу матчей, самые дорогие трансферы, лучшие бомбардиры чемпионатов мира, самые титулованные тренеры, клубы и сборные с наибольшим числом трофеев.",
       "Каждый верный ответ встаёт на своё место в рейтинге вместе со своим показателем, так что порядок запоминается прямо во время игры. Настоящий футболист, которого нет в списке, стоит одной из трёх жизней; имя, которое уже в башне, подходит нескольким людям или нам незнакомо, ничего не стоит. Подсказки при вводе берутся из всех известных нам футболистов, поэтому список они не выдают.",
       "Новый список появляется каждый день в полночь по времени Аргентины. Без аккаунта можно играть в прошлые дни; вошедшие игроки получают сегодняшний список и ежедневный рейтинг — сначала по числу найденных из десяти, затем по оставшимся жизням. Ненайденные сегодняшние ответы скрыты до конца дня.",
-      "С друзьями это гонка за места. Открой комнату на 2–6 игроков и ходите по очереди на одной общей башне: каждое место стоит столько очков, какой у него номер, так что десятое приносит десять очков; ошибка или истёкшее время отнимают одну из двух жизней на список. Три списка — побеждает тот, у кого больше всего очков.",
+      "С друзьями это гонка за места. Открой комнату на 2–6 игроков и ходите по очереди на одной общей башне: каждое место стоит столько очков, какой у него номер, так что десятое приносит десять очков; ошибка или истёкшее время отнимают одну из трёх жизней на список. Три списка — побеждает тот, у кого больше всего очков.",
     ],
     pt: [
       "Acerte o top 10 do futebol é o jogo do top 10: uma lista escondida por dia, e seu objetivo é dizer quem está nela. As listas trazem recordes do futebol: artilheiros de todos os tempos da Champions League, jogos pela Premier League, maiores valores de transferência, artilheiros da Copa do Mundo, técnicos com mais títulos e os clubes e países com mais conquistas.",
       "Cada resposta certa sobe para sua posição no ranking e mostra o número, para você descobrir a ordem enquanto joga. Um jogador real que não está na lista custa uma das suas três vidas; um nome que já está na lista, que pode servir para várias pessoas ou que não conhecemos não custa nada. Enquanto você digita, aparecem sugestões de todos os jogadores que conhecemos, sem revelar a lista.",
       "Uma lista nova chega todos os dias à meia-noite, no horário da Argentina. Sem uma conta, você pode jogar os dias anteriores; jogadores conectados recebem a lista de hoje e aparecem no ranking diário, ordenados pelo número de nomes encontrados entre os dez e, depois, pelas vidas restantes. As respostas que faltam ficam escondidas até o fim do dia.",
-      "Com amigos, vira uma corrida pelas posições. Abra uma sala para 2 a 6 jogadores e se revezem em uma torre compartilhada: cada posição vale o número correspondente, então a décima vale dez pontos; uma resposta errada ou o tempo esgotado custa uma das duas vidas por lista. São três listas, e vence quem fizer mais pontos.",
+      "Com amigos, vira uma corrida pelas posições. Abra uma sala para 2 a 6 jogadores e se revezem em uma torre compartilhada: cada posição vale o número correspondente, então a décima vale dez pontos; uma resposta errada ou o tempo esgotado custa uma das três vidas por lista. São três listas, e vence quem fizer mais pontos.",
     ],
     de: [
       "Top 10 erraten ist das Top-10-Spiel: jeden Tag eine verborgene Liste, auf der du die gesuchten Namen finden musst. Die Listen drehen sich um Fußballrekorde: Torschützen der Champions League aller Zeiten, Einsätze in der Premier League, höchste Ablösesummen, WM-Torschützen, Trainer mit den meisten Titeln sowie die erfolgreichsten Vereine und Länder.",
       "Jede richtige Antwort erscheint mit ihrer Zahl auf dem passenden Rang. So lernst du die Reihenfolge beim Spielen kennen. Ein echter Spieler, der nicht auf der Liste steht, kostet eines deiner drei Leben. Ein Name, der schon auf der Liste steht, auf mehrere Spieler zutrifft oder uns unbekannt ist, kostet nichts. Beim Tippen erscheinen Vorschläge aus allen Spielern, die wir kennen; sie verraten die Liste also nicht.",
       "Jeden Tag um Mitternacht in Argentinien erscheint eine neue Liste. Ohne Konto kannst du die vergangenen Tage spielen; angemeldete Spieler bekommen die heutige Liste und die Tages-Rangliste. Gewertet wird danach, wie viele der zehn Namen du gefunden hast, dann nach den übrigen Leben. Fehlende Antworten des heutigen Tages bleiben verborgen, bis der Tag vorbei ist.",
-      "Mit Freunden wird es ein Wettlauf um die Plätze. Öffne einen Raum für 2 bis 6 Spieler und spielt abwechselnd auf derselben Rangliste. Jeder Platz zählt so viele Punkte wie seine Nummer; für den zehnten Platz gibt es also zehn Punkte. Eine falsche Antwort oder abgelaufene Zeit kostet eines deiner zwei Leben pro Liste. Es gibt drei Listen, und die höchste Gesamtpunktzahl gewinnt.",
+      "Mit Freunden wird es ein Wettlauf um die Plätze. Öffne einen Raum für 2 bis 6 Spieler und spielt abwechselnd auf derselben Rangliste. Jeder Platz zählt so viele Punkte wie seine Nummer; für den zehnten Platz gibt es also zehn Punkte. Eine falsche Antwort oder abgelaufene Zeit kostet eines deiner drei Leben pro Liste. Es gibt drei Listen, und die höchste Gesamtpunktzahl gewinnt.",
     ],
     id: [
       "Tebak Top 10 adalah game menebak daftar 10 besar: satu daftar tersembunyi setiap hari, dan tugasmu menebak siapa saja yang ada di dalamnya. Daftarnya berisi rekor sepak bola: pencetak gol terbanyak sepanjang masa di Liga Champions, penampilan terbanyak di Liga Inggris, biaya transfer terbesar, pencetak gol terbanyak Piala Dunia, manajer dengan trofi terbanyak, serta klub dan negara yang paling banyak meraih gelar.",
@@ -920,19 +922,19 @@ export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, str
       "Football Tenable è un quiz sulle classifiche di calcio: ogni giorno c’è una lista nascosta e tu devi indovinare chi ne fa parte. Le liste raccolgono record del calcio: i migliori marcatori di sempre in Champions League, le presenze in Premier League, i trasferimenti più costosi, i migliori marcatori dei Mondiali, gli allenatori con più trofei e i club e le nazionali più vincenti.",
       "Ogni risposta giusta occupa la posizione corretta in classifica e mostra il relativo dato, così scopri l’ordine mentre giochi. Se nomini un vero calciatore che non è nella lista, perdi una delle tre vite; un nome già sulla classifica, un nome che può indicare più persone o uno che non riconosciamo non costa nulla. Mentre scrivi, compaiono suggerimenti tra tutti i calciatori che conosciamo: non rivelano mai la lista.",
       "Ogni giorno a mezzanotte, ora dell’Argentina, arriva una nuova lista. Senza un account puoi giocare quelle dei giorni precedenti; se accedi, trovi la lista di oggi e la classifica giornaliera, ordinata in base a quanti dei dieci nomi hai trovato e poi alle vite rimaste. Le risposte mancanti di oggi restano nascoste fino alla fine della giornata.",
-      "Con gli amici diventa una corsa per conquistare le posizioni. Apri una stanza per 2-6 giocatori e giocate a turno sulla stessa classifica: ogni posizione vale quanto il suo numero, quindi la decima vale dieci punti; una risposta errata o il tempo scaduto ti costa una delle due vite per lista. Si giocano tre liste e vince chi totalizza più punti.",
+      "Con gli amici diventa una corsa per conquistare le posizioni. Apri una stanza per 2-6 giocatori e giocate a turno sulla stessa classifica: ogni posizione vale quanto il suo numero, quindi la decima vale dieci punti; una risposta errata o il tempo scaduto ti costa una delle tre vite per lista. Si giocano tre liste e vince chi totalizza più punti.",
     ],
     fr: [
       "Dans Devine le top 10, découvre chaque jour une liste cachée et trouve qui y figure. Les listes reposent sur les records du foot : meilleurs buteurs de tous les temps en Ligue des champions, apparitions en Premier League, plus gros transferts, meilleurs buteurs de la Coupe du monde, entraîneurs les plus titrés, clubs et sélections qui ont remporté le plus de titres.",
       "Chaque bonne réponse prend sa place dans le classement, avec le chiffre associé : tu découvres l’ordre en jouant. Un vrai joueur qui ne figure pas dans la liste te coûte l’une de tes 3 vies ; un nom déjà dans le classement, un nom qui peut correspondre à plusieurs joueurs ou un nom inconnu ne coûte rien. Des suggestions apparaissent pendant la saisie parmi tous les joueurs connus du jeu ; elles ne révèlent donc jamais la liste.",
       "Une nouvelle liste arrive chaque jour à minuit, heure d’Argentine. Sans inscription, tu peux jouer aux jours précédents ; les joueurs connectés ont accès à la liste du jour et au classement quotidien, établi selon le nombre de joueurs trouvés parmi les 10, puis le nombre de vies restantes. Les réponses manquantes du jour restent cachées jusqu’à la fin de la journée.",
-      "Entre amis, c’est une course aux places : ouvre un salon pour 2 à 6 joueurs et jouez à tour de rôle sur un classement partagé. Chaque place vaut le nombre indiqué : la dixième rapporte 10 points ; une mauvaise réponse ou la fin du chrono coûte l’une de tes 2 vies pour la liste. 3 listes, et le meilleur total l’emporte.",
+      "Entre amis, c’est une course aux places : ouvre un salon pour 2 à 6 joueurs et jouez à tour de rôle sur un classement partagé. Chaque place vaut le nombre indiqué : la dixième rapporte 10 points ; une mauvaise réponse ou la fin du chrono coûte l’une de tes 3 vies pour la liste. 3 listes, et le meilleur total l’emporte.",
     ],
     el: [
       "Το Βρες το Top 10 είναι παιχνίδι δεκάδας: κάθε μέρα υπάρχει μία κρυφή λίστα και πρέπει να ονομάσεις όσους περιλαμβάνει. Οι λίστες βασίζονται σε ποδοσφαιρικά ρεκόρ: πρώτοι σκόρερ όλων των εποχών στο Champions League, συμμετοχές στην Premier League, μεγαλύτερα ποσά μεταγραφών, πρώτοι σκόρερ Μουντιάλ, προπονητές με τα περισσότερα τρόπαια και σύλλογοι ή χώρες με τις περισσότερες νίκες.",
       "Κάθε σωστή απάντηση ανεβαίνει στη θέση της στη λίστα μαζί με τον αριθμό της, ώστε να μαθαίνεις τη σειρά παίζοντας. Ένας πραγματικός ποδοσφαιριστής που δεν βρίσκεται στη λίστα κοστίζει μία από τις τρεις ζωές σου· όνομα που υπάρχει ήδη στον πύργο, όνομα που ταιριάζει σε περισσότερους από έναν ή όνομα που δεν γνωρίζουμε δεν κοστίζει τίποτα. Καθώς γράφεις, εμφανίζονται προτάσεις από όλους τους ποδοσφαιριστές που γνωρίζουμε, χωρίς να αποκαλύπτουν τη λίστα.",
       "Κάθε μέρα τα μεσάνυχτα, ώρα Αργεντινής, εμφανίζεται νέα λίστα. Χωρίς λογαριασμό μπορείς να παίξεις τις προηγούμενες ημέρες· οι συνδεδεμένοι παίκτες παίρνουν τη σημερινή λίστα και τον ημερήσιο πίνακα κατάταξης, όπου προηγείται όποιος βρήκε περισσότερα από τα δέκα ονόματα και μετά όποιος έχει περισσότερες ζωές. Οι σημερινές απαντήσεις που λείπουν μένουν κρυφές ως το τέλος της ημέρας.",
-      "Με φίλους γίνεται αγώνας για τις θέσεις. Άνοιξε δωμάτιο για 2 έως 6 παίκτες και παίξτε με έναν κοινό πύργο: κάθε θέση αξίζει όσους βαθμούς δείχνει, οπότε η δέκατη αξίζει δέκα· μια λάθος απάντηση ή η λήξη του χρόνου αφαιρεί μία από τις δύο ζωές σου ανά λίστα. Τρεις λίστες, και κερδίζει το μεγαλύτερο σύνολο βαθμών.",
+      "Με φίλους γίνεται αγώνας για τις θέσεις. Άνοιξε δωμάτιο για 2 έως 6 παίκτες και παίξτε με έναν κοινό πύργο: κάθε θέση αξίζει όσους βαθμούς δείχνει, οπότε η δέκατη αξίζει δέκα· μια λάθος απάντηση ή η λήξη του χρόνου αφαιρεί μία από τις τρεις ζωές σου ανά λίστα. Τρεις λίστες, και κερδίζει το μεγαλύτερο σύνολο βαθμών.",
     ],
   },
   "football-name-chain": {
@@ -949,10 +951,10 @@ export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, str
       "მეგობრებთან ეს გამოვარდნის თამაშია. გახსენი ოთახი 2-დან 6 მოთამაშემდე და რიგრიგობით ითამაშეთ ერთ ჯაჭვზე: ვისაც დრო ამოეწურება, რაუნდიდან ვარდება, ბოლოს დარჩენილი იღებს ქულას, ხოლო პირველი, ვინც 3 ქულას დააგროვებს, იგებს.",
     ],
     es: [
-      "Cadena de futbolistas es el juego de las palabras encadenadas, pero con futbolistas. Cada nombre tiene que empezar con la última letra del anterior, así que una respuesta prepara la siguiente: una cadena que termina en una letra difícil es una trampa que te ponés vos mismo.",
-      "Vale el nombre o el apellido, así que Anthony Martial sirve para la A y para la M, y la letra siguiente es la última del nombre por el que se lo conoce. Los acentos no cuentan. Tenés 10 segundos por nombre, una respuesta incorrecta solo te cuesta el tiempo que tardaste y ningún futbolista vale dos veces en el día.",
-      "Cada día hay tres cadenas, cada una desde un futbolista conocido distinto. Tu puntaje es la suma de todos los nombres de las tres, y el reloj se acorta un segundo cada cinco nombres, hasta seis segundos. Las cadenas nuevas llegan a la medianoche de Argentina; sin cuenta jugás los días anteriores, y con tu cuenta las cadenas de hoy y el ranking del día.",
-      "Con amigos es por eliminación. Abrí una sala de 2 a 6 jugadores y jueguen por turnos sobre una misma cadena: al que se le acaba el tiempo queda fuera de la ronda, el último en pie se lleva el punto y gana el primero en llegar a 3.",
+      "Cadena de futbolistas es el juego de las palabras encadenadas, pero con futbolistas. Cada nombre tiene que empezar con la última letra del anterior, así que una respuesta prepara la siguiente: una cadena que termina en una letra difícil es una trampa que te pones tú mismo.",
+      "Vale el nombre o el apellido, así que Anthony Martial sirve para la A y para la M, y la letra siguiente es la última del nombre por el que se lo conoce. Los acentos no cuentan. Tienes 10 segundos por nombre, una respuesta incorrecta solo te cuesta el tiempo que tardaste y ningún futbolista vale dos veces en el día.",
+      "Cada día hay tres cadenas, cada una desde un futbolista conocido distinto. Tu puntaje es la suma de todos los nombres de las tres, y el reloj se acorta un segundo cada cinco nombres, hasta seis segundos. Las cadenas nuevas llegan a la medianoche de Argentina; sin cuenta juegas los días anteriores, y con tu cuenta las cadenas de hoy y el ranking del día.",
+      "Con amigos es por eliminación. Abre una sala de 2 a 6 jugadores y jueguen por turnos sobre una misma cadena: al que se le acaba el tiempo queda fuera de la ronda, el último en pie se lleva el punto y gana el primero en llegar a 3.",
     ],
     tr: [
       "Son Harfle Futbolcu, kelime zinciri oyununun futbolcularla oynanan hâli. Her isim bir öncekinin son harfiyle başlamak zorunda; yani verdiğin her cevap bir sonrakini hazırlar. Zor bir harfle biten isim, kendine kurduğun tuzaktır.",
@@ -1025,8 +1027,8 @@ export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, str
     es: [
       "La carrera de caballos futbolera es la carrera de estadísticas de los videos de fútbol, convertida en un juego para todos los días. Cada jugador tiene una selección y cada elección es una pregunta sobre los datos reales: ¿tu selección lidera esta estadística o no? Avanza la que la lidera, así que una mala elección empuja a un rival.",
       "Las estadísticas salen de los registros abiertos de todos los partidos internacionales: Mundial, Eurocopa, Copa América, Copa Africana, Copa Asiática, Copa Oro, Eliminatorias, clasificación a la Eurocopa y la Liga de Naciones, desde los primeros partidos hasta hoy. Hay 69 tipos de estadística en 10 torneos, desde goles y victorias hasta penales en contra, goles en contra y el jugador más veterano, y cada una se puede mirar en toda la historia o en una época reciente. Después de cada elección ves el número de cada selección y el partido que está detrás.",
-      "Cada día a la medianoche de Argentina llega una carrera nueva, con selecciones repartidas para que sea pareja. Sin cuenta jugás los días anteriores; con tu cuenta jugás la de hoy y entrás al ranking del día, donde ganar con menos elecciones te deja más arriba.",
-      "Con amigos es una carrera de verdad. Abrí una sala de 2 a 4 jugadores y elegí el torneo, o dejalo al azar. Se turnan para elegir sus selecciones y después, en cada ronda, todos eligen una estadística al mismo tiempo y en secreto. Las elecciones se muestran de la más rápida a la más lenta y cada una hace avanzar a su líder: gana la primera bandera que cruza la meta.",
+      "Cada día a la medianoche de Argentina llega una carrera nueva, con selecciones repartidas para que sea pareja. Sin cuenta juegas los días anteriores; con tu cuenta juegas la de hoy y entras al ranking del día, donde ganar con menos elecciones te deja más arriba.",
+      "Con amigos es una carrera de verdad. Abre una sala de 2 a 4 jugadores y elige el torneo, o déjalo al azar. Se turnan para elegir sus selecciones y después, en cada ronda, todos eligen una estadística al mismo tiempo y en secreto. Las elecciones se muestran de la más rápida a la más lenta y cada una hace avanzar a su líder: gana la primera bandera que cruza la meta.",
     ],
     tr: [
       "Futbol At Yarışı, futbol videolarındaki istatistik yarışının her gün oynanabilen oyun hâli. Her oyuncunun bir milli takımı var ve her seçim gerçek verilerle ilgili bir soru: Takımın bu istatistikte önde mi, değil mi? Önde olan takım ilerler; yani yanlış seçim bir rakibi öne iter.",
@@ -1101,8 +1103,8 @@ export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, str
     es: [
       "El Codenames futbolero es el clásico juego de palabras por equipos, jugado con cartas de fútbol con dibujos. Un jugador, el Ojeador, sabe qué carta es de qué equipo y da una sola pista futbolera con un número. Los demás adivinan a qué cartas apunta, y cada carta equivocada ayuda al rival o corta el turno.",
       "Las 20 cartas son dibujos de fútbol: caricaturas de leyendas, estadios famosos y memes futboleros. La pista puede ser cualquier cosa del fútbol: un jugador, un club, un técnico, un estadio, una selección o un momento famoso, como “Mourinho · 2” o “Mano de Dios · 1”. En cada tablero una carta es el Autogol, y darla vuelta termina la partida.",
-      "Cada día a la medianoche de Argentina llega un tablero nuevo, el mismo para todos. El Ojeador bot da tres pistas; encontrá tus 8 cartas antes de que se acaben. Una carta equivocada termina esa pista y el Autogol termina la partida. Sin cuenta jugás los días anteriores; con tu cuenta jugás el de hoy y entrás al ranking del día, donde más cartas encontradas te dejan más arriba. Al terminar, compartí tu tablero.",
-      "Con amigos es un juego por equipos. Abrí una sala de 2 a 8 jugadores y repártanse en dos equipos, Local y Visitante. Cada uno elige lado como Ojeador, que ve de quién es cada carta, o como adivinador; un equipo sin Ojeador juega con el Ojeador bot. Los Ojeadores escriben cualquier pista futbolera y un número, su equipo da vuelta las cartas y gana el primer equipo que encuentra todas las suyas, salvo que alguien dé vuelta el Autogol antes. No hay monedas ni RP en juego.",
+      "Cada día a la medianoche de Argentina llega un tablero nuevo, el mismo para todos. El Ojeador bot da tres pistas; encuentra tus 8 cartas antes de que se acaben. Una carta equivocada termina esa pista y el Autogol termina la partida. Sin cuenta juegas los días anteriores; con tu cuenta juegas el de hoy y entras al ranking del día, donde más cartas encontradas te dejan más arriba. Al terminar, comparte tu tablero.",
+      "Con amigos es un juego por equipos. Abre una sala de 2 a 8 jugadores y repártanse en dos equipos, Local y Visitante. Cada uno elige lado como Ojeador, que ve de quién es cada carta, o como adivinador; un equipo sin Ojeador juega con el Ojeador bot. Los Ojeadores escriben cualquier pista futbolera y un número, su equipo da vuelta las cartas y gana el primer equipo que encuentra todas las suyas, salvo que alguien dé vuelta el Autogol antes. No hay monedas ni RP en juego.",
       "Hay dos tableros. Imágenes es el del día: 20 dibujos de fútbol. Palabras son 25 palabras con un sentido futbolero y otro de todos los días, como BANCO o PALO, y el Ojeador las une con una sola pista. Los tableros de Palabras son de práctica: uno nuevo cada vez, todos los que quieras. En una sala el anfitrión elige el tablero y puede poner un tiempo por turno de 60 segundos, 90 segundos o 2 minutos; al terminar la partida, todos ven a qué cartas apuntaba cada pista.",
     ],
     tr: [
@@ -1184,9 +1186,9 @@ export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, str
     ],
     es: [
       "Dato falso futbolero es un juego de encontrar el engaño sobre futbolistas. Cada carta muestra un jugador, una afirmación sobre su carrera y cinco opciones. Cuatro son verdaderas y una es falsa: tu trabajo es encontrar la falsa.",
-      "La afirmación cambia de carta en carta: jugó en TODOS estos clubes, jugó en la liga de TODOS estos países, jugó TODOS estos Mundiales, usó TODOS estos dorsales, ganó TODAS estas competiciones. Tocá la opción que creés que es falsa y confirmala. Tenés 30 segundos por carta y acertar suma +1.",
-      "Cada día a la medianoche de Argentina llega un juego nuevo de 10 cartas, el mismo para todos. Dos comodines ayudan una vez al día cada uno: Descartar 2 tacha dos opciones verdaderas y Doble o nada hace que la carta valga +2 si acertás y −1 si fallás. Sin cuenta jugás los días anteriores; con tu cuenta jugás las cartas de hoy y entrás al ranking del día. Al terminar, compartí tu grilla de aciertos y errores.",
-      "Con amigos es una carrera por el dato falso. Abrí una sala de 2 a 6 jugadores y todos reciben la misma carta al mismo tiempo, con 20 segundos para responder. Acertar suma +1, tenés los mismos dos comodines una vez por partida y nadie ve tu comodín hasta que se revela la carta.",
+      "La afirmación cambia de carta en carta: jugó en TODOS estos clubes, jugó en la liga de TODOS estos países, jugó TODOS estos Mundiales, usó TODOS estos dorsales, ganó TODAS estas competiciones. Toca la opción que crees que es falsa y confírmala. Tienes 30 segundos por carta y acertar suma +1.",
+      "Cada día a la medianoche de Argentina llega un juego nuevo de 10 cartas, el mismo para todos. Dos comodines ayudan una vez al día cada uno: Descartar 2 tacha dos opciones verdaderas y Doble o nada hace que la carta valga +2 si aciertas y −1 si fallas. Sin cuenta juegas los días anteriores; con tu cuenta juegas las cartas de hoy y entras al ranking del día. Al terminar, comparte tu grilla de aciertos y errores.",
+      "Con amigos es una carrera por el dato falso. Abre una sala de 2 a 6 jugadores y todos reciben la misma carta al mismo tiempo, con 20 segundos para responder. Acertar suma +1, tienes los mismos dos comodines una vez por partida y nadie ve tu comodín hasta que se revela la carta.",
     ],
     tr: [
       "Hangisi Yanlış?, futbolcular üzerine yanlış bilgiyi bulma oyunu. Her kart bir oyuncuyu, kariyeriyle ilgili bir iddiayı ve beş seçeneği gösterir. Seçeneklerin dördü doğru, biri yanlıştır; işin yanlış olanı bulmak.",
@@ -1258,8 +1260,8 @@ export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, str
     ],
     es: [
       "Conexiones futboleras es un juego de agrupar futbolistas. Cada tablero muestra 16 jugadores que esconden cuatro grupos de cuatro, y cada grupo comparte una conexión. Tu trabajo es encontrar los cuatro grupos antes de quedarte sin errores.",
-      "Elegí cuatro jugadores y tocá Enviar. Si comparten una conexión, el grupo queda fijo. Un intento fallido cuenta como un error, y si tres de tus cuatro son correctos te avisa «¡Te faltó uno!». Con cuatro errores se termina el tablero, y repetir un cuarteto que ya probaste no cuesta nada. Ojo con las trampas: hay jugadores que parecen entrar en más de un grupo.",
-      "Cada día llega un tablero nuevo, el mismo para todos. Sin cuenta jugás los tableros anteriores; con tu cuenta jugás el tablero de hoy y entrás al ranking del día, que ordena por grupos encontrados, después por menos errores y después por tiempo. Al terminar, compartí tu grilla. Cualquier tablero anterior se puede rejugar.",
+      "Elige cuatro jugadores y toca Enviar. Si comparten una conexión, el grupo queda fijo. Un intento fallido cuenta como un error, y si tres de tus cuatro son correctos te avisa «¡Te faltó uno!». Con cuatro errores se termina el tablero, y repetir un cuarteto que ya probaste no cuesta nada. Ojo con las trampas: hay jugadores que parecen entrar en más de un grupo.",
+      "Cada día llega un tablero nuevo, el mismo para todos. Sin cuenta juegas los tableros anteriores; con tu cuenta juegas el tablero de hoy y entras al ranking del día, que ordena por grupos encontrados, después por menos errores y después por tiempo. Al terminar, comparte tu grilla. Cualquier tablero anterior se puede rejugar.",
       "Con un amigo es un 1v1 en cinco tableros. Juegan por turnos y cada turno es un intento: acierto o fallo. Cuando ya salieron tres grupos, a quien le toca elige la última conexión entre cuatro opciones y gana un punto si acierta. No hay nada en juego: ni monedas ni RP.",
     ],
     tr: [
@@ -1331,9 +1333,9 @@ export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, str
       "მეგობრებთან ერთად ოთახია 2-დან 6 მოთამაშემდე. რიგრიგობით ისვრით, თითოეული საკუთარ 501-ზე, და ყოველ სვლას საათი აქვს. დასრულების შემდეგ რაუნდი სრულდება და ლეგს იგებს ის, ვინც 0-თან ყველაზე ახლოსაა; თუ არავინ დაასრულა, ყველაზე დაბალი ქულა იღებს. თითოეულ მოთამაშეს ლეგზე 10 ისარი აქვს და მატჩი 3 ლეგიდან საუკეთესოა. 180-ზე მეტი, −10-ზე ქვემოთ, არასწორი სახელი ან დროის ამოწურვა ქულას არ იძლევა.",
     ],
     es: [
-      "Dardos futboleros 501 es un juego de dardos con futbolistas. Empezás en 501 y cada dardo es un futbolista de la categoría del día: su número en esa categoría, por ejemplo partidos o goles, se resta de tu puntaje. Nombrá jugadores, mirá cómo baja el total y tratá de cerrar con la menor cantidad de dardos posible.",
-      "Cerrás si quedás entre 0 y −10, así que no hace falta clavar el cero exacto. Un número de más de 180 no suma, y si te pasás de −10 el dardo se gasta y tu puntaje queda como estaba. Un nombre que no está en la categoría también gasta un dardo sin sumar. Un nombre que ya tiraste, uno que no encontramos o uno que encaja con más de un jugador no cuesta nada: volvés a tirar. Una partida individual tiene 10 dardos.",
-      "Hay una partida por día, con la misma categoría para todos. Sin cuenta jugás los días anteriores; con tu cuenta jugás el juego de hoy y entrás al ranking del día, que ordena primero por menos dardos y después por cercanía a 0. Si no cerrás, el juego te dice cuántos jugadores habrían cerrado desde tu puntaje final, y sus nombres aparecen cuando termina el día. Al terminar, compartí tu fila de dardos.",
+      "Dardos futboleros 501 es un juego de dardos con futbolistas. Empiezas en 501 y cada dardo es un futbolista de la categoría del día: su número en esa categoría, por ejemplo partidos o goles, se resta de tu puntaje. Nombra jugadores, mira cómo baja el total y trata de cerrar con la menor cantidad de dardos posible.",
+      "Cierras si quedas entre 0 y −10, así que no hace falta clavar el cero exacto. Un número de más de 180 no suma, y si te pasas de −10 el dardo se gasta y tu puntaje queda como estaba. Un nombre que no está en la categoría también gasta un dardo sin sumar. Un nombre que ya tiraste, uno que no encontramos o uno que encaja con más de un jugador no cuesta nada: vuelves a tirar. Una partida individual tiene 10 dardos.",
+      "Hay una partida por día, con la misma categoría para todos. Sin cuenta juegas los días anteriores; con tu cuenta juegas el juego de hoy y entras al ranking del día, que ordena primero por menos dardos y después por cercanía a 0. Si no cierras, el juego te dice cuántos jugadores habrían cerrado desde tu puntaje final, y sus nombres aparecen cuando termina el día. Al terminar, comparte tu fila de dardos.",
       "Con amigos es una sala de 2 a 6 jugadores. Tiran por turnos, cada uno sobre su propio 501, con un reloj por turno. Después de un cierre se termina la ronda y gana la manga quien está más cerca de 0; si nadie cierra, se la lleva el puntaje más bajo. Cada jugador tiene 10 dardos por manga y el partido es al mejor de 3 mangas. Más de 180, pasarte de −10, un nombre que no vale o quedarte sin tiempo no suma.",
     ],
     tr: [
@@ -1405,10 +1407,10 @@ export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, str
       "მეგობრებთან თამაშის ორი გზა არსებობს. გამოიწვიე მეგობარი იმავე დატრიალებებზე და შეადარეთ თქვენი გუნდები, ან გახსენი ცოცხალი ოთახი 2-დან 6 მოთამაშემდე, სადაც აყვანილი ფეხბურთელი სხვისთვის აღარ არის ხელმისაწვდომი. გუნდებს შორის გამარჯვებული ორი მატჩის ჯამით ვლინდება, შინ და გასვლაზე. თამაში უფასოა, ბრაუზერში მუშაობს და ჩამოტვირთვა არ სჭირდება.",
     ],
     es: [
-      "Draft futbolero es un juego de armar plantel con la historia real del fútbol. En cada turno girás un club y una temporada reales y fichás a uno de sus jugadores, hasta completar tu once. Después tu equipo juega una temporada de liga simulada y la tabla te dice qué tan bien lo armaste.",
-      "Jugás con presupuesto de fichajes: comprás tu once con €300M. Los mejores jugadores cuestan más, así que una ganga con menos valoración puede ser la compra inteligente, y un juvenil de 50 siempre es gratis. Si gastás todo en estrellas, el resto del once lo paga.",
-      "Cada día hay un draft nuevo, con los mismos giros para todos y un ranking. Sin cuenta jugás los días anteriores; con tu cuenta jugás el draft de hoy y entrás al ranking. Cuando ya jugaste el de hoy, podés abrir cualquier equipo del ranking y jugar tu once contra él. En juego libre elegís la liga (Premier League, LaLiga, Serie A, Bundesliga o Ligue 1), la época y la formación.",
-      "Con amigos hay dos formas de jugar. Desafiá a un amigo con los mismos giros y comparen lo que armó cada uno, o abrí una sala en vivo de 2 a 6 jugadores, donde un futbolista elegido ya no está disponible para los demás. Los cruces de equipo contra equipo se definen a dos partidos, ida y vuelta. Es gratis, se juega en el navegador y no hay nada que descargar.",
+      "Draft futbolero es un juego de armar plantel con la historia real del fútbol. En cada turno giras un club y una temporada reales y fichas a uno de sus jugadores, hasta completar tu once. Después tu equipo juega una temporada de liga simulada y la tabla te dice qué tan bien lo armaste.",
+      "Juegas con presupuesto de fichajes: compras tu once con 300 millones de euros. Los mejores jugadores cuestan más, así que una ganga con menos valoración puede ser la compra inteligente, y un juvenil de 50 siempre es gratis. Si gastas todo en estrellas, el resto del once lo paga.",
+      "Cada día hay un draft nuevo, con los mismos giros para todos y un ranking. Sin cuenta juegas los días anteriores; con tu cuenta juegas el draft de hoy y entras al ranking. Cuando ya jugaste el de hoy, puedes abrir cualquier equipo del ranking y jugar tu once contra él. En juego libre eliges la liga (Premier League, LaLiga, Serie A, Bundesliga o Ligue 1), la época y la formación.",
+      "Con amigos hay dos formas de jugar. Desafía a un amigo con los mismos giros y comparen lo que armó cada uno, o abre una sala en vivo de 2 a 6 jugadores, donde un futbolista elegido ya no está disponible para los demás. Los cruces de equipo contra equipo se definen a dos partidos, ida y vuelta. Es gratis, se juega en el navegador y no hay nada que descargar.",
     ],
     tr: [
       "Futbol Draftı, gerçek futbol tarihiyle oynanan bir kadro kurma oyunudur. Her turda gerçek bir kulüp ve sezon çevirir, o kadrodan bir oyuncu alırsın; bunu ilk 11'in tamamlanana kadar sürdürürsün. Sonra takımın simüle edilen bir lig sezonu oynar ve puan durumu kadroyu ne kadar iyi kurduğunu gösterir.",
@@ -1479,10 +1481,10 @@ export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, str
       "„ბოლომდე დარჩენილი“ მეგობართან ერთადაც ითამაშება ონლაინ, პირისპირ, როგორც სტრიმებზე: გაუგზავნე ოთახის ბმული და რიგრიგობით დაასახელეთ პასუხები ერთი და იმავე სიიდან. ვინც ბოლომდე დარჩება, კატეგორიას იგებს, ხოლო პირველი, ვინც 3 კატეგორიას მოიგებს, დუელს იგებს.",
     ],
     es: [
-      "Último en pie futbolero es un juego de listas. Cada día hay cinco categorías futboleras y cada una es una lista cerrada: un plantel mundialista, todos los campeones de la Copa Libertadores, los goleadores de un club. Nombrás respuestas una tras otra y cada acierto vale un punto.",
-      "El reloj es lo que lo hace difícil. Para la primera respuesta tenés 20 segundos y cada respuesta que nombrás acorta el reloj siguiente, hasta 6 segundos. Tres errores seguidos o un reloj que llega a cero terminan la categoría. Si nombrás la lista entera, te llevás +5 de bonus sobre los puntos.",
-      "Cada día a la medianoche (hora de Argentina) llegan categorías nuevas. Sin cuenta jugás los días anteriores y ves todas las respuestas; con tu cuenta jugás las de hoy, entrás al ranking del día y sumás racha. Al final tenés cinco cuadraditos de colores para compartir: amarillo por una lista completa, verde por la mitad o más, azul por algunas y negro por ninguna.",
-      "También podés jugar Último en pie futbolero 1 contra 1 con un amigo online, como en los streams: mandale el link de la sala y se turnan para nombrar respuestas de la misma lista. El que queda en pie gana la categoría y el primero en ganar 3 categorías se lleva el duelo.",
+      "Último en pie futbolero es un juego de listas. Cada día hay cinco categorías futboleras y cada una es una lista cerrada: un plantel mundialista, todos los campeones de la Copa Libertadores, los goleadores de un club. Nombras respuestas una tras otra y cada acierto vale un punto.",
+      "El reloj es lo que lo hace difícil. Para la primera respuesta tienes 20 segundos y cada respuesta que nombras acorta el reloj siguiente, hasta 6 segundos. Tres errores seguidos o un reloj que llega a cero terminan la categoría. Si nombras la lista entera, te llevas +5 de bonus sobre los puntos.",
+      "Cada día a la medianoche (hora de Argentina) llegan categorías nuevas. Sin cuenta juegas los días anteriores y ves todas las respuestas; con tu cuenta juegas las de hoy, entras al ranking del día y sumas racha. Al final tienes cinco cuadraditos de colores para compartir: amarillo por una lista completa, verde por la mitad o más, azul por algunas y negro por ninguna.",
+      "También puedes jugar Último en pie futbolero 1 contra 1 con un amigo online, como en los streams: mándale el link de la sala y se turnan para nombrar respuestas de la misma lista. El que queda en pie gana la categoría y el primero en ganar 3 categorías se lleva el duelo.",
     ],
     tr: [
       "Futbolcu Sayma Oyunu bir liste oyunudur. Her gün beş futbol kategorisi vardır ve her biri kapalı bir listedir: bir Dünya Kupası kadrosu, Copa Libertadores'in tüm şampiyonları, bir kulübün en çok gol atanları. Cevapları art arda sayarsın ve her doğru cevap bir puandır.",
@@ -1555,7 +1557,7 @@ export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, str
     es: [
       "El buscaminas futbolero convierte un quiz de fútbol en un tablero de minas hecho de jugadores. Cada ronda tiene una consigna y dieciséis cartas con cara y nombre. Doce futbolistas la cumplen y cuatro son minas. Las consignas van desde la temporada de un club y la planilla de una final famosa hasta dónde nació un jugador o en qué Mundial hizo un gol.",
       "Cada acierto suma un punto al pozo de la ronda. Pisar una mina termina la ronda y borra ese pozo, así que la decisión de verdad es cuándo plantarse. Encontrar a los doce es una ronda perfecta que vale quince puntos. Un día completo son veinte rondas que se ponen cada vez más difíciles, con un máximo de trescientos puntos.",
-      "Cada día a la medianoche de Argentina llega un tablero nuevo. Sin cuenta jugás el tablero del día anterior y ves todas las respuestas al terminar cada ronda; con tu cuenta jugás el de hoy, entrás al ranking del día y sumás racha. Al final te llevás una grilla de veinte cuadraditos de colores para compartir con tus amigos.",
+      "Cada día a la medianoche de Argentina llega un tablero nuevo. Sin cuenta juegas el tablero del día anterior y ves todas las respuestas al terminar cada ronda; con tu cuenta juegas el de hoy, entras al ranking del día y sumas racha. Al final te llevas una grilla de veinte cuadraditos de colores para compartir con tus amigos.",
       "El buscaminas futbolero también se juega 1 contra 1 con un amigo online, como en los streams: eligen jugadores por turnos y el que toca un impostor le regala los puntos de la ronda al rival. Si encuentran a los 12, suman los dos.",
     ],
     tr: [
@@ -2110,3 +2112,8 @@ export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, str
     ],
   },
 };
+
+/** Season 3 page bodies join only with the flag on (see SEASON3_GAME_PAGES). */
+export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, string[]>>> = SEASON_3_ENABLED
+  ? { ...LIVE_GAME_PAGE_DETAILS, ...SEASON3_PAGE_DETAILS, ...(FOOTBALL_CHESS_ENABLED && FOOTBALL_CHESS_PAGE_DETAILS ? { "football-chess": FOOTBALL_CHESS_PAGE_DETAILS } : {}) }
+  : LIVE_GAME_PAGE_DETAILS;

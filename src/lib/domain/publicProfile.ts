@@ -36,4 +36,13 @@ export interface PublicProfile {
   headToHead: HeadToHeadSummary | null;
   globalRank: RankPosition | null;
   countryRank: RankPosition | null;
+  /** Season 3: the card animation that plays on this profile (null/absent: still). */
+  cardAnimation?: string | null;
+  /** Season 3: frame + stamp, earned title, 3 pinned badges (null: switched off). */
+  flair?: import("@/features/flair/api").Flair | null;
+  /** Season 3: places on the global Tic Tac Toe and Auction boards. */
+  boards?: {
+    ticTacToe: { rank: number; total: number; points: number } | null;
+    auction: { rank: number; total: number; points: number } | null;
+  };
 }

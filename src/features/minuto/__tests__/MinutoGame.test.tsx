@@ -9,7 +9,12 @@ vi.mock("@/stores/auth.store", () => ({ useAuthStore: (select: (s: typeof auth) 
 vi.mock("@/lib/repositories/minuto.repo", async (importOriginal) => ({ ...(await importOriginal<object>()), minutoApi: api }));
 vi.mock("@/lib/preferences/userPreferences", () => ({ useUserPreferences: () => ({ soundEnabled: false }) }));
 vi.mock("@/lib/sounds/gameSounds", () => ({ playSfx: vi.fn() }));
-vi.mock("@/lib/guest/guestSession", () => ({ peekGuestToken: () => "guest-token" }));
+vi.mock("@/lib/guest/guestSession", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/guest/guestSession")>(),
+  peekGuestToken: () => "guest-token",
+  getGuestToken: async () => "guest-token",
+  forgetGuestToken: vi.fn(),
+}));
 vi.mock("@/features/marketing/public/PublicLinks", () => ({ SignInLink: ({ children }: { children: React.ReactNode }) => <a href="#sign-in">{children}</a> }));
 vi.mock("@/features/marketing/public/PublicCards", () => ({ PublicCardGrid: () => null }));
 vi.mock("@/features/duel/PlayWithFriendButton", () => ({ PlayWithFriendButton: () => null }));

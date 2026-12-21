@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
 import { poppins } from "@/features/wordgames/ui";
 import type { AvatarCustomization } from "@/types/game";
+import { useStageSet } from "@/features/stage/set/stageSet";
 import { cn } from "@/lib/utils";
 import type { TenableList, TenableSlot } from "./tenable.view";
 
@@ -15,7 +16,7 @@ const ROW_PX = 44;
  * The tower: ten slots, #1 on top. A found answer climbs from the foot of the tower into its slot; you are brand green,
  * everyone else brand blue (with the finder's face in rooms); slots revealed unfound at the end are dashed.
  */
-export function TenableTower({ list, slots, mySeat = 0, fresh, finder, hiddenLabel, asOfLabel, compact = false, dense = false, wrapNames = false, stateLabels }: {
+export function TenableTower({ list, slots, mySeat = 0, fresh, finder, hiddenLabel, asOfLabel, compact = false, dense = false, wrapNames = false, answer, stateLabels }: {
   list: TenableList; slots: readonly TenableSlot[]; mySeat?: number;
   /** Rank that was just found: it climbs. */
   fresh: number | null;
@@ -24,12 +25,16 @@ export function TenableTower({ list, slots, mySeat = 0, fresh, finder, hiddenLab
   hiddenLabel: string; asOfLabel: (d: string) => string; compact?: boolean;
   /** Rooms on phones: shorter rows, so the tower and the answer box fit above the standings bar. */
   dense?: boolean;
+  /** Party controls stay next to the question even when the list is taller than the screen. */
+  answer?: React.ReactNode;
   /** The result: rows grow so a long name wraps in full instead of being cut off. */
   wrapNames?: boolean;
   /** Screen-reader words for a slot you found and a slot revealed unfound (the result; colour and outline alone say nothing). */
   stateLabels?: { found: string; missed: string };
 }) {
   const reduced = useReducedMotion();
+  // Beside the show set's own tower only the list's title is left here (the result sheet, which wraps names, keeps it all).
+  const onSet = useStageSet() !== null && !wrapNames;
   return (
     <section className={cn("rounded-3xl border border-white/10 bg-black/20", compact ? "p-2" : "p-2.5")} aria-label={list.title}>
       <header className={cn("px-2 text-center", compact ? "pb-2" : "pb-2.5 pt-1")}>
@@ -38,7 +43,8 @@ export function TenableTower({ list, slots, mySeat = 0, fresh, finder, hiddenLab
         {list.note && <p className="mt-0.5 text-[11px] font-semibold text-white/70">{footballText(list.note)}</p>}
         {list.asOf && <p className="mt-0.5 text-[11px] font-semibold text-white/50">{footballText(asOfLabel(list.asOf))}</p>}
       </header>
-      <ol className={cn("relative", compact ? "space-y-1" : "space-y-1.5")}>
+      {answer}
+      <ol className={cn("relative", onSet && "min-[900px]:hidden", compact ? "space-y-1" : "space-y-1.5")}>
         {slots.map((slot) => {
           const shown = slot.name !== null;
           const mine = shown && !slot.missed && slot.by === mySeat;
@@ -51,6 +57,8 @@ export function TenableTower({ list, slots, mySeat = 0, fresh, finder, hiddenLab
                 "relative flex items-center gap-2.5 rounded-2xl px-2 transition-colors",
                 wrapNames ? (compact ? "min-h-9 py-1" : "min-h-11 py-1.5") : dense ? "min-h-8 lg:min-h-9" : compact ? "min-h-9" : "min-h-11",
                 !shown && "bg-white/[0.05]",
+                // On a phone the stage has the whole tower: only the names already found are repeated where they can be read.
+                !shown && onSet && "hidden",
                 mine && "bg-brand-green/20 ring-1 ring-brand-green",
                 theirs && "bg-brand-blue/30 ring-1 ring-brand-blue",
                 slot.missed && "border border-dashed border-white/25",

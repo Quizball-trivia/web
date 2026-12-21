@@ -29,15 +29,37 @@ export const LOBBY_MODES: Readonly<Record<LobbyGameMode, LobbyModeCapabilities>>
   room_game: { capacity: 8, playable: 8, guestAllowed: true, hostStart: { min: 2, max: 8 }, needsCategories: false, promotesToPartyQuiz: false },
 };
 
-export const ROOM_GAMES: readonly RoomGameId[] = ["aproximado", "shared_player", "name_chain", "tenable", "football_race", "codenames", "dato_falso", "conexiones", "darts501", "draft", "zone_match"];
+export const ROOM_GAMES: readonly RoomGameId[] = ["aproximado", "shared_player", "name_chain", "tenable", "football_race", "codenames", "dato_falso", "conexiones", "darts501", "draft", "zone_match", "countdown", "career_path", "football_treble"];
 
 /** Seats of a room game without its own cap (the room mode holds eight; only Football Codenames uses them). */
 const ROOM_GAME_DEFAULT_SEATS = 6;
 /** Room games with their own seat cap (mirrors the backend's ROOM_GAME_MAX_SEATS). */
-const ROOM_GAME_MAX_SEATS: Partial<Record<RoomGameId, number>> = { football_race: 4, codenames: 8, conexiones: 2, zone_match: 2 };
+const ROOM_GAME_MAX_SEATS: Partial<Record<RoomGameId, number>> = { football_race: 4, codenames: 8, conexiones: 2, zone_match: 2, countdown: 2, career_path: 2 };
 
-/** Members a mode choice can play: a room game may seat fewer than its mode. */
-export function choicePlayable(choice: { gameMode: LobbyGameMode; roomGame?: RoomGameId | null }): number {
+/**
+ * How many people a friendly auction room seats and starts with. The server decides: the legacy auction is three
+ * seats (bots fill the empty ones, so one person may start); Auction 2.0 is the room itself, two to ten people.
+ * `LOBBY_MODES.auction` holds the legacy numbers; a screen that knows better passes what the server said.
+ */
+export interface AuctionRoomSize { min: number; max: number }
+export const LEGACY_AUCTION_ROOM: AuctionRoomSize = { min: 1, max: 3 };
+
+/**
+ * The auction room's size from what `GET /auction/friendly-options` answered (null while it is not known). A room
+ * that already holds more than the legacy three can only be an Auction 2.0 room, whatever the answer was.
+ */
+export function auctionRoomSize(
+  options: { enabled: boolean; maxPlayers: number } | null | undefined,
+  memberCount = 0,
+): AuctionRoomSize {
+  if (options?.enabled && options.maxPlayers >= 2) return { min: 2, max: options.maxPlayers };
+  if (!options && memberCount > LEGACY_AUCTION_ROOM.max) return { min: 2, max: Math.max(10, memberCount) };
+  return LEGACY_AUCTION_ROOM;
+}
+
+/** Members a mode choice can play: a room game may seat fewer than its mode, an auction room as many as the server says. */
+export function choicePlayable(choice: { gameMode: LobbyGameMode; roomGame?: RoomGameId | null }, auction?: AuctionRoomSize | null): number {
+  if (choice.gameMode === "auction" && auction) return auction.max;
   const playable = LOBBY_MODES[choice.gameMode].playable;
   if (choice.gameMode !== "room_game") return playable;
   return Math.min(playable, ROOM_GAME_MAX_SEATS[choice.roomGame ?? ROOM_GAMES[0]] ?? ROOM_GAME_DEFAULT_SEATS);
@@ -55,7 +77,10 @@ export const ROOM_GAME_LABEL_KEYS: Readonly<Record<RoomGameId, { tab: MessageKey
   conexiones: { tab: "friend.roomTabConexiones", title: "friend.roomConexiones", description: "friend.roomConexionesDescription" },
   darts501: { tab: "friend.roomTabDarts501", title: "friend.roomDarts501", description: "friend.roomDarts501Description" },
   draft: { tab: "friend.roomTabDraft", title: "friend.roomDraft", description: "friend.roomDraftDescription" },
-  zone_match: { tab: "friend.roomTabZoneMatch", title: "friend.roomZoneMatch", description: "friend.roomZoneMatchDescription" },
+  countdown: { tab: "friend.roomTabCountdown", title: "friend.roomCountdown", description: "friend.roomCountdownDescription" },
+  career_path: { tab: "friend.roomTabCareerPath", title: "friend.roomCareerPath", description: "friend.roomCareerPathDescription" },
+  football_treble: { tab: "friend.roomTabTreble", title: "friend.roomTreble", description: "friend.roomTrebleDescription" },
+  zone_match: { tab: "playSeason3.quizMatch", title: "playSeason3.quizMatch", description: "friend.roomZoneMatchDescription" },
 };
 
 /** Labels of a room game, or null for one this build does not know (a lobby set up by a newer client). */
@@ -88,7 +113,8 @@ export function isDuelGameEnabled(value: unknown, enabled: readonly DuelGameId[]
   return isDuelGameId(value) && enabled.includes(value);
 }
 
-export function canHostStart(mode: LobbyGameMode | null | undefined, memberCount: number, roomGame?: RoomGameId | null): boolean {
+export function canHostStart(mode: LobbyGameMode | null | undefined, memberCount: number, roomGame?: RoomGameId | null, auction?: AuctionRoomSize | null): boolean {
+  if (mode === "auction" && auction) return memberCount >= auction.min && memberCount <= auction.max;
   const shape = lobbyModeCapabilities(mode).hostStart;
   const max = mode === "room_game" ? Math.min(shape?.max ?? 0, choicePlayable({ gameMode: mode, roomGame })) : shape?.max ?? 0;
   return shape !== null && memberCount >= shape.min && memberCount <= max;
@@ -112,3 +138,14 @@ export function settingsChoiceKey(settings: { gameMode: LobbyGameMode; duelGame?
     roomGame: gameMode === "room_game" ? settings?.roomGame ?? null : null,
   });
 }
+
+/** Localized names shared by live presence and public room cards. */
+export const gameNames: Record<string, MessageKey> = {
+  friendly_possession: "playSeason3.quizMatch",
+  friendly_party_quiz: "friend.partyQuiz",
+  football_grid: "friend.footballGrid",
+  auction: "friend.auction",
+  ranked_sim: "playSeason3.ranked",
+  ...DUEL_GAME_LABEL_KEYS,
+  ...Object.fromEntries(Object.entries(ROOM_GAME_LABEL_KEYS).map(([id, labels]) => [id, labels.title])),
+};

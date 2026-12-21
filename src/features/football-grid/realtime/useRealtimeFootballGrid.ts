@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useRealtimeMatchSocket } from '@/lib/realtime/useRealtimeConnection';
-import { useFootballGridStore } from '@/stores/footballGrid.store';
+import { gridCommandBusy as commandBusy, useFootballGridStore } from '@/stores/footballGrid.store';
 import type { FootballGridState } from '@/lib/realtime/socket.types';
 import { createRealtimeCommandId } from '@/lib/realtime/command-id';
 import { markGridMatchLeftBehind } from '@/lib/realtime/socket-handlers';
@@ -29,6 +29,35 @@ interface UseRealtimeFootballGridOptions {
 const PENDING_COMMAND_TIMEOUT_MS = 5_000;
 const BARRIER_RETRY_INITIAL_MS = 1_000;
 const BARRIER_RETRY_MAX_MS = 4_000;
+
+/** A "Prove it" challenge is being decided: no answers, passes or draw offers until it is. */
+export function challengeOpen(state: FootballGridState): boolean {
+  return state.challenge?.status === 'window' || state.challenge?.status === 'quiz';
+}
+
+/** The challenged footballer's name: sent with the quiz and the result, read off the square before that. */
+export function challengePlayerName(state: FootballGridState): string {
+  const challenge = state.challenge;
+  if (!challenge) return '';
+  return challenge.playerName || state.claims.find((claim) => claim.cellIndex === challenge.cellIndex)?.displayName || '';
+}
+
+/**
+ * Whether `selfUserId` may call "Prove it" right now: on the rival's answer that would win the board ('window'), or
+ * at the start of their own turn on the square the rival claimed the turn before.
+ */
+export function challengeTarget(state: FootballGridState, selfUserId: string | null): { cellIndex: number; playerName: string } | null {
+  if (!selfUserId || state.phase !== 'turn') return null;
+  const me = state.players.find((player) => player.userId === selfUserId);
+  if (!me?.challengeAvailable) return null;
+  const open = state.challenge;
+  if (open?.status === 'window') {
+    return open.byUserId === selfUserId ? { cellIndex: open.cellIndex, playerName: challengePlayerName(state) } : null;
+  }
+  if (open?.status === 'quiz' || state.currentPlayerUserId !== selfUserId) return null;
+  const last = state.claims.find((claim) => claim.challengeable !== false && claim.claimantUserId !== selfUserId && claim.turnNumber === state.turnNumber - 1);
+  return last ? { cellIndex: last.cellIndex, playerName: last.displayName ?? '' } : null;
+}
 
 function versionedCommand(state: FootballGridState) {
   return {
@@ -72,17 +101,29 @@ export function useRealtimeFootballGrid({
   const commandResult = useFootballGridStore((current) => current.lastCommandResult);
   const turnResolved = useFootballGridStore((current) => current.lastTurnResolved);
   const options = useFootballGridStore((current) => current.options);
+  const answers = useFootballGridStore((current) => current.answers);
+  const review = useFootballGridStore((current) => current.review);
   const pendingCommandId = useFootballGridStore((current) => current.pendingCommandId);
   const reportedAttemptIds = useFootballGridStore((current) => current.reportedAttemptIds);
   const error = useFootballGridStore((current) => current.error);
   const serverTimeOffsetMs = useFootballGridStore((current) => current.serverTimeOffsetMs);
   const autoStartAttemptedRef = useRef(false);
+  const autoStartTimerRef = useRef<number | null>(null);
   const searchSuppressedRef = useRef(false);
   const barrierCommandRef = useRef<{ key: string; commandId: string } | null>(null);
   const acknowledgedCompletionTokenRef = useRef<string | null>(null);
 
+  // A pending stale-result start; true when one was cancelled before it ran.
+  const cancelAutoStartTimer = useCallback(() => {
+    if (autoStartTimerRef.current === null) return false;
+    window.clearTimeout(autoStartTimerRef.current);
+    autoStartTimerRef.current = null;
+    return true;
+  }, []);
+
   const startSearch = useCallback(() => {
     if (!enabled) return;
+    cancelAutoStartTimer();
     searchSuppressedRef.current = false;
     autoStartAttemptedRef.current = true;
     // Mark BEFORE the reset: beginFreshSearch() nulls the match, so this is the
@@ -90,34 +131,54 @@ export function useRealtimeFootballGrid({
     markGridMatchLeftBehind(useFootballGridStore.getState().state?.matchId);
     useFootballGridStore.getState().beginFreshSearch();
     emitStart();
-  }, [emitStart, enabled]);
+  }, [cancelAutoStartTimer, emitStart, enabled]);
 
   useEffect(() => {
-    if (!enabled || !autoStart || autoStartAttemptedRef.current || searchSuppressedRef.current) return;
+    if (!enabled || !autoStart || searchSuppressedRef.current) {
+      // A start that never ran may run once the screen asks again.
+      if (cancelAutoStartTimer()) autoStartAttemptedRef.current = false;
+      return;
+    }
+    if (autoStartAttemptedRef.current) return;
+    // Opening onto a live match resumes it. That is not a request for a new
+    // search, not even after that match ends.
+    if (state && state.phase !== 'terminal') {
+      autoStartAttemptedRef.current = true;
+      return;
+    }
     // A terminal state does NOT block auto-start: setCompleted writes both
-    // `completed` and a terminal `state`, so guarding on `state` alone made the
-    // stale-result branch below unreachable and stranded the player on an old
-    // results screen instead of starting the search they asked for.
-    if ((state && state.phase !== 'terminal') || search.state !== 'idle') return;
+    // `completed` and a terminal `state`. A `matched` search left over from a
+    // finished match is not a live search either; searching/pairing are.
+    if (search.state === 'searching' || search.state === 'pairing') return;
+    autoStartAttemptedRef.current = true;
     if (completed) {
       // A redelivered result from a match that terminated while the user was
       // away (e.g. a disconnect forfeit) landed just as they pressed PLAY.
       // Let the ack effect commit it first (rAF), then clear it and start the
       // fresh search — ranked/auction parity: the PLAY intent always wins
-      // over a stale result screen. The guard is set now, not in the timer:
-      // any store write inside the 250ms window re-runs this effect, and the
-      // cleanup would otherwise cancel and re-arm the timer indefinitely.
-      autoStartAttemptedRef.current = true;
-      const timerId = window.setTimeout(() => {
-        markGridMatchLeftBehind(useFootballGridStore.getState().state?.matchId);
-        useFootballGridStore.getState().beginFreshSearch();
+      // over a stale result screen. The timer lives in a ref so a redelivery
+      // inside the window cannot cancel it; it re-checks the store when it fires.
+      autoStartTimerRef.current = window.setTimeout(() => {
+        autoStartTimerRef.current = null;
+        const latest = useFootballGridStore.getState();
+        if (latest.state && latest.state.phase !== 'terminal') return;
+        if (latest.search.state === 'searching' || latest.search.state === 'pairing') return;
+        markGridMatchLeftBehind(latest.state?.matchId);
+        latest.beginFreshSearch();
         emitStart();
       }, 250);
-      return () => window.clearTimeout(timerId);
+      return;
     }
-    autoStartAttemptedRef.current = true;
+    if (search.state === 'matched') {
+      markGridMatchLeftBehind(useFootballGridStore.getState().state?.matchId);
+      useFootballGridStore.getState().beginFreshSearch();
+    }
     emitStart();
-  }, [autoStart, completed, emitStart, enabled, search.state, state]);
+  }, [autoStart, cancelAutoStartTimer, completed, emitStart, enabled, search.state, state]);
+
+  useEffect(() => () => {
+    if (cancelAutoStartTimer()) autoStartAttemptedRef.current = false;
+  }, [cancelAutoStartTimer]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -193,8 +254,24 @@ export function useRealtimeFootballGrid({
     return () => window.clearInterval(intervalId);
   }, [activeMatchId, activeMatchIsTerminal, enabled, handoffAcknowledged, socket]);
 
+  // A live answer check holds the command until its cutoff: the watchdog waits that long, plus the usual grace.
+  const checkingUntil = useFootballGridStore((current) => current.checking?.until ?? null);
+  // A check nothing ended by its cutoff (a lost event, a tab restored mid-check) is dropped and the state fetched again.
+  useEffect(() => {
+    if (!enabled || !checkingUntil) return;
+    const timerId = window.setTimeout(() => {
+      const latest = useFootballGridStore.getState();
+      if (latest.checking?.until !== checkingUntil) return;
+      latest.expireChecking(checkingUntil);
+      if (latest.state?.matchId) socket.emit('grid:resync', { matchId: latest.state.matchId });
+    }, Math.max(0, Date.parse(checkingUntil) + 3_000 - (Date.now() + serverTimeOffsetMs)));
+    return () => window.clearTimeout(timerId);
+  }, [checkingUntil, enabled, serverTimeOffsetMs, socket]);
   useEffect(() => {
     if (!enabled || !pendingCommandId) return;
+    const checkingLeftMs = checkingUntil
+      ? Date.parse(checkingUntil) - (Date.now() + serverTimeOffsetMs)
+      : 0;
     const timerId = window.setTimeout(() => {
       const latest = useFootballGridStore.getState();
       if (latest.pendingCommandId !== pendingCommandId) return;
@@ -202,9 +279,9 @@ export function useRealtimeFootballGrid({
       if (latest.state?.matchId) {
         socket.emit('grid:resync', { matchId: latest.state.matchId });
       }
-    }, PENDING_COMMAND_TIMEOUT_MS);
+    }, Math.max(PENDING_COMMAND_TIMEOUT_MS, checkingLeftMs + PENDING_COMMAND_TIMEOUT_MS));
     return () => window.clearTimeout(timerId);
-  }, [enabled, pendingCommandId, socket]);
+  }, [checkingUntil, enabled, pendingCommandId, serverTimeOffsetMs, socket]);
 
   // The terminal outbox is acknowledged only after React has committed the
   // full results payload. A reload before this effect simply causes the server
@@ -225,20 +302,22 @@ export function useRealtimeFootballGrid({
   const cancelSearch = useCallback(() => {
     searchSuppressedRef.current = true;
     startPendingRef.current = false;
+    cancelAutoStartTimer();
     const current = useFootballGridStore.getState();
     current.requestSearchCancellation();
     if (current.search.searchId) socket.emit('grid:search_cancel', { searchId: current.search.searchId });
-  }, [socket]);
+  }, [cancelAutoStartTimer, socket]);
 
-  const submitAnswer = useCallback((cellIndex: number, text: string, optionPlayerId?: string) => {
+  const submitAnswer = useCallback((cellIndex: number, text: string) => {
     const current = useFootballGridStore.getState();
     const snapshot = current.state;
     if (
       !snapshot ||
       !selfUserId ||
       snapshot.phase !== 'turn' ||
+      challengeOpen(snapshot) ||
       snapshot.currentPlayerUserId !== selfUserId ||
-      current.pendingCommandId ||
+      commandBusy(current) ||
       snapshot.claims.some((claim) => claim.cellIndex === cellIndex) ||
       !text.trim()
     ) return false;
@@ -249,25 +328,9 @@ export function useRealtimeFootballGrid({
       cellIndex,
       text: text.trim(),
       locale,
-      ...(optionPlayerId && { optionPlayerId }),
     });
     return true;
   }, [locale, selfUserId, socket]);
-
-  /** Asks for the four footballers to pick from for a cell; the answer arrives in `options`. */
-  const requestOptions = useCallback((cellIndex: number) => {
-    const snapshot = useFootballGridStore.getState().state;
-    if (
-      !snapshot ||
-      !selfUserId ||
-      snapshot.settings?.answerMode !== 'choice' ||
-      snapshot.phase !== 'turn' ||
-      snapshot.currentPlayerUserId !== selfUserId ||
-      snapshot.claims.some((claim) => claim.cellIndex === cellIndex)
-    ) return false;
-    socket.emit('grid:options_request', { matchId: snapshot.matchId, cellIndex });
-    return true;
-  }, [selfUserId, socket]);
 
   const pass = useCallback(() => {
     const current = useFootballGridStore.getState();
@@ -276,8 +339,9 @@ export function useRealtimeFootballGrid({
       !snapshot ||
       !selfUserId ||
       snapshot.phase !== 'turn' ||
+      challengeOpen(snapshot) ||
       snapshot.currentPlayerUserId !== selfUserId ||
-      current.pendingCommandId
+      commandBusy(current)
     ) return false;
     const command = versionedCommand(snapshot);
     current.markCommandPending(command.commandId);
@@ -287,7 +351,8 @@ export function useRealtimeFootballGrid({
 
   const forfeit = useCallback(() => {
     const current = useFootballGridStore.getState();
-    if (!current.state || current.state.phase === 'terminal' || current.pendingCommandId) return false;
+    // A confirmed quit goes out even while another command waits: the player has already closed the game.
+    if (!current.state || current.state.phase === 'terminal') return false;
     const command = versionedCommand(current.state);
     current.markCommandPending(command.commandId);
     socket.emit('grid:forfeit', command);
@@ -298,7 +363,7 @@ export function useRealtimeFootballGrid({
   const offerDraw = useCallback(() => {
     const current = useFootballGridStore.getState();
     const snapshot = current.state;
-    if (!snapshot || !selfUserId || snapshot.phase !== 'turn' || snapshot.drawOffer || current.pendingCommandId) return false;
+    if (!snapshot || !selfUserId || snapshot.phase !== 'turn' || challengeOpen(snapshot) || snapshot.drawOffer || commandBusy(current)) return false;
     const me = snapshot.players.find((player) => player.userId === selfUserId);
     if (me && (me.drawOfferLockedUntilTurn ?? 0) > snapshot.turnNumber) return false;
     const command = versionedCommand(snapshot);
@@ -310,10 +375,46 @@ export function useRealtimeFootballGrid({
   const respondToDraw = useCallback((accept: boolean) => {
     const current = useFootballGridStore.getState();
     const snapshot = current.state;
-    if (!snapshot || !selfUserId || !snapshot.drawOffer || snapshot.drawOffer.byUserId === selfUserId || current.pendingCommandId) return false;
+    if (!snapshot || !selfUserId || !snapshot.drawOffer || snapshot.drawOffer.byUserId === selfUserId || commandBusy(current)) return false;
     const command = versionedCommand(snapshot);
     current.markCommandPending(command.commandId);
     socket.emit('grid:draw_respond', { ...command, accept });
+    return true;
+  }, [selfUserId, socket]);
+
+  /** "Prove it": doubts the rival's last answer. They get a quick quiz on that footballer. */
+  const callChallenge = useCallback(() => {
+    const current = useFootballGridStore.getState();
+    const snapshot = current.state;
+    if (!snapshot || commandBusy(current) || !challengeTarget(snapshot, selfUserId)) return false;
+    const command = versionedCommand(snapshot);
+    current.markCommandPending(command.commandId);
+    socket.emit('grid:challenge_call', command);
+    return true;
+  }, [selfUserId, socket]);
+
+  /** The challenged player's answer to the next quiz question; the server judges it at once. */
+  const pickChallenge = useCallback((question: number, pick: number) => {
+    const current = useFootballGridStore.getState();
+    const snapshot = current.state;
+    if (!snapshot || !selfUserId || commandBusy(current)) return false;
+    if (snapshot.challenge?.status !== 'quiz' || snapshot.challenge.targetUserId !== selfUserId) return false;
+    if ((snapshot.challenge.picks?.length ?? 0) !== question) return false;
+    const command = versionedCommand(snapshot);
+    current.markCommandPending(command.commandId);
+    socket.emit('grid:challenge_pick', { ...command, question, pick });
+    return true;
+  }, [selfUserId, socket]);
+
+  /** Lets a board-winning answer stand without challenging it. */
+  const waiveChallenge = useCallback(() => {
+    const current = useFootballGridStore.getState();
+    const snapshot = current.state;
+    if (!snapshot || !selfUserId || commandBusy(current)) return false;
+    if (snapshot.challenge?.status !== 'window' || snapshot.challenge.byUserId !== selfUserId) return false;
+    const command = versionedCommand(snapshot);
+    current.markCommandPending(command.commandId);
+    socket.emit('grid:challenge_waive', command);
     return true;
   }, [selfUserId, socket]);
 
@@ -323,6 +424,10 @@ export function useRealtimeFootballGrid({
     socket.emit('grid:report_missing_answer', { attemptId });
     return true;
   }, [socket]);
+
+  /** The result's review: both replies land in the store. */
+  const requestReview = useCallback((matchId: string) => { socket.emit('grid:review_request', { matchId }); }, [socket]);
+  const requestAnswers = useCallback((matchId: string, cellIndex: number) => { socket.emit('grid:answers_request', { matchId, cellIndex }); }, [socket]);
 
   const acceptRematch = useCallback(() => {
     const current = useFootballGridStore.getState();
@@ -347,8 +452,9 @@ export function useRealtimeFootballGrid({
 
   const clear = useCallback(() => {
     searchSuppressedRef.current = true;
+    cancelAutoStartTimer();
     useFootballGridStore.getState().clear();
-  }, []);
+  }, [cancelAutoStartTimer]);
 
   const clearCommandFeedback = useCallback(() => {
     useFootballGridStore.getState().clearCommandFeedback();
@@ -372,6 +478,8 @@ export function useRealtimeFootballGrid({
     commandResult,
     turnResolved,
     options,
+    answers,
+    review,
     pendingCommandId,
     reportedAttemptIds,
     error,
@@ -380,12 +488,16 @@ export function useRealtimeFootballGrid({
       startSearch,
       cancelSearch,
       submitAnswer,
-      requestOptions,
       pass,
       forfeit,
       offerDraw,
       respondToDraw,
+      callChallenge,
+      pickChallenge,
+      waiveChallenge,
       reportMissingAnswer,
+      requestReview,
+      requestAnswers,
       acceptRematch,
       declineRematch,
       clearCommandFeedback,

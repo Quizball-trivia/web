@@ -21,6 +21,14 @@ export const PROP_ARMS = 4;
 export const PROP_LINK = 5;
 export const PROP_TWIRL = 6;
 
+/** Arm poses (the 3D crowd draws them when its atlas has poses; PROP_ARMS also reads as ARMS_UP there). */
+export const ARMS_NONE = 0;
+export const ARMS_UP = 1;
+export const ARMS_HEAD = 2;
+export const ARMS_CLAP = 3;
+export const ARMS_JEER = 4;
+export const ARM_POSES = 5;
+
 export type FanState = {
   /** Offsets in stage-width percent (the renderer converts to px). */
   ox: Float32Array;
@@ -33,6 +41,8 @@ export type FanState = {
   propA: Float32Array;
   propB: Float32Array;
   propColor: Uint8Array;
+  /** ARMS_* pose. */
+  arms: Uint8Array;
 };
 
 export function createFanState(count: number): FanState {
@@ -46,6 +56,7 @@ export function createFanState(count: number): FanState {
     propA: new Float32Array(count),
     propB: new Float32Array(count),
     propColor: new Uint8Array(count),
+    arms: new Uint8Array(count),
   };
 }
 
@@ -59,6 +70,7 @@ export function resetFanState(s: FanState) {
   s.propA.fill(0);
   s.propB.fill(0);
   s.propColor.fill(0);
+  s.arms.fill(ARMS_NONE);
 }
 
 export type SceneEnv = {
@@ -310,10 +322,11 @@ export const torches: Mechanic = {
             continue;
           }
           const p = clamp01((t - onAt) / 0.25);
+          // Only the phones light up: each fan keeps their own shirt (painting the whole stand the torch colour turned
+          // it into one cream block).
           out.prop[i] = PROP_TORCH;
           out.propA[i] =
             p * (0.72 + 0.28 * Math.sin(t * 11 + crowd.seed[i] * 0.03));
-          out.color[i] = 1;
           out.scale[i] = 0.55 + 0.35 * p;
         }
       },

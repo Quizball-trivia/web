@@ -111,13 +111,15 @@ export function LiveCardChips({ state, onPlay }: { state: MatchState; onPlay: (c
   const current = armed && armed.key === key ? armed.id : null;
   return (
     <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 border-t border-white/10 pt-2.5" data-zm-live-chips>
-      <span className="text-[10px] uppercase tracking-[0.12em] text-white/50" style={poppins}>{c.hand.liveCard}</span>
+      <span className="text-[10px] uppercase tracking-[0.12em] text-white/50" style={poppins}>{c.reveal.playstyles}</span>
       {playable.map((id) => {
         const name = c.cards[id].name;
         if (current === id) {
           return (
             <span key={id} className="flex items-center gap-1 rounded-full bg-brand-yellow/15 p-1 pl-2.5 ring-2 ring-brand-yellow">
-              <span className="text-[11px] uppercase text-white" style={poppins}>{fill(c.hand.playConfirm, { card: name })}</span>
+              <span className="text-[11px] uppercase text-white" style={poppins}>
+                {fill(c.hand.playConfirm, { card: name })}
+              </span>
               <button
                 type="button"
                 onClick={() => {
@@ -148,12 +150,12 @@ export function LiveCardChips({ state, onPlay }: { state: MatchState; onPlay: (c
             type="button"
             onClick={() => setArmed({ key, id })}
             whileTap={{ scale: 0.95 }}
-            className="flex h-11 items-center gap-1.5 rounded-full border-2 border-brand-yellow/60 bg-white/[0.06] py-1 pl-1 pr-3 text-[12px] uppercase text-white hover:bg-white/[0.12]"
+            className="flex h-11 items-center gap-1.5 rounded-full border-2 border-brand-yellow/60 bg-white/[0.06] py-1 pl-1 pr-2 text-[12px] uppercase text-white hover:bg-white/[0.12] disabled:cursor-not-allowed disabled:border-white/15 disabled:opacity-50 disabled:hover:bg-white/[0.06]"
             style={poppins}
             data-zm-live-chip={id}
           >
             <PlaystyleBadge id={id} size={30} showName={false} showCost={false} playable />
-            {fill(c.common.playCard, { card: name })}
+            {name}
           </motion.button>
         );
       })}
@@ -222,7 +224,7 @@ export function HudLoadouts({
   const [mine, setMine] = useState<CardId | null>(null);
   const [theirs, setTheirs] = useState(false);
   const them = opponentPublicView(state);
-  const blocker = mine ? handBlocker(state, mine, phase) : null;
+  const blocker = !mine ? null : handBlocker(state, mine, phase);
   return (
     <>
       <div className="flex items-center justify-between gap-2 px-3 sm:px-6">
@@ -256,7 +258,7 @@ export function HudLoadouts({
  * Under a side's score: one ball per attack it gets. Spent attacks fade out, the attack being played pulses in the
  * side's colour, and the line under them says how many are left.
  */
-export function AttackCounter({ state, side }: { state: MatchState; side: 'player' | 'opponent' }) {
+export function AttackCounter({ state, side, name }: { state: MatchState; side: 'player' | 'opponent'; name?: string }) {
   const { c, locale } = useZoneCopy();
   const left = attacksLeft(state, side);
   const done = ATTACKS_EACH - left;
@@ -266,7 +268,7 @@ export function AttackCounter({ state, side }: { state: MatchState; side: 'playe
   const live = state.stage === 'play' && left > 0 && attacker === side && !(result && state.outcome?.roundOver);
   const label = left === 0 ? c.hand.noAttacksLeft : live ? (left === 1 ? c.hand.lastAttack : fill(c.hand.attackOf, { n: done + 1, total: ATTACKS_EACH })) : counted(locale, c.hand.attacksLeft, left);
   // Phones have under 50px beside the clock: the count only (the pulsing ball marks the attack under way).
-  const short = left === 0 ? c.hand.noneLeft : live && left === 1 ? c.hand.lastOne : fill(c.hand.nLeft, { n: left });
+  const short = left === 0 ? c.hand.noneLeft : live && left === 1 ? c.hand.lastOne : counted(locale, c.hand.attacksShort, left);
   const right = side === 'opponent';
   return (
     <div
@@ -275,6 +277,13 @@ export function AttackCounter({ state, side }: { state: MatchState; side: 'playe
       data-zm-attacks={side}
       data-zm-attacks-left={left}
     >
+      {/* Phones: the HUD hides the names, so they go here — with a ball by whoever is attacking now. */}
+      {name && (
+        <div className={cn('flex max-w-[84px] items-center gap-1 text-[9px] font-bold leading-none text-white/85 sm:hidden', right && 'flex-row-reverse')}>
+          {live && <span aria-label={c.hand.attacking}>⚽</span>}
+          <span className="truncate">{name}</span>
+        </div>
+      )}
       <div className={cn('flex items-center gap-[2px] sm:gap-1', right && 'flex-row-reverse')}>
         {Array.from({ length: ATTACKS_EACH }, (_, i) => {
           const spent = i < done;

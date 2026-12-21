@@ -1,5 +1,7 @@
 "use client";
 
+import { answerInputProps, composingAnswer } from '@/lib/answerKeyboard';
+
 import { footballText } from '@/components/game/FootballText';
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 
@@ -8,9 +10,16 @@ import { DailyChallengeHeader } from "./components/DailyChallengeHeader";
 import { DailyGameStage } from "./components/DailyGameStage";
 import { DailyChallengeCompleteModal } from "./components/DailyChallengeCompleteModal";
 import { PersonalBestNote } from "./components/PersonalBestNote";
+import { useDailyAttempt } from "./verified/useDailyAttempt";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import { Check, Lightbulb, ArrowRight, Send, X } from "lucide-react";
 import type { CountdownSession } from "@/lib/domain/dailyChallenge";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import { OffSet } from "@/features/stage/set/OffSet";
+import { SoloStage } from "@/features/wordgames/SoloStage";
+import { useStageDeadline } from "./stage/useStageDeadline";
+import { countdownStage } from "./stage/countdown.stage";
+import type { CountdownSetView } from "./stage/CountdownSetPins";
 import { useLocale } from "@/contexts/LocaleContext";
 import { playSfx } from "@/lib/sounds/gameSounds";
 import {
@@ -38,13 +47,18 @@ interface CountdownGameProps {
   practice?: boolean;
 }
 
+/** The beat between two lists: the last one is over, the next one (and its clock) has not started. */
+const NEXT_LIST_BEAT_MS = 2_500;
+
 export function CountdownGame({ session, onBack, onComplete, practice = false }: CountdownGameProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const TIME_PER_ROUND = session.secondsPerRound;
+  // Season 3: a server-verified attempt — guesses are judged on the server, a round's answers arrive once it is over.
+  const verified = useDailyAttempt(session);
   // Daily Countdown is exactly 2 rounds — cap here so it stays consistent even
   // if the backend config ever returns more.
-  const [questions] = useState<CountdownQuestion[]>(() =>
-    session.rounds.slice(0, 2).map((round) => ({
+  const [legacyQuestions] = useState<CountdownQuestion[]>(() =>
+    verified ? [] : session.rounds.slice(0, 2).map((round) => ({
       ...round,
       answerGroups: round.answerGroups.map((group) => ({
         display: group.display,
@@ -52,13 +66,31 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
       })),
     }))
   );
-  const [currentRound, setCurrentRound] = useState(0);
-  const [timeRemaining, setTimeRemaining] = useState(TIME_PER_ROUND);
+  const questions: CountdownQuestion[] = verified
+    ? Array.from({ length: verified.attempt.itemCount }, (_, i) => {
+      const item = verified.item<{ id: string; category: string; prompt: string }>(i);
+      const reveal = verified.reveal<{ answerGroups: Array<{ display: string }> }>(i);
+      return {
+        id: item?.id ?? `round-${i}`,
+        category: item?.category ?? "",
+        prompt: item?.prompt ?? "",
+        answerGroups: (reveal?.answerGroups ?? []).map((group) => ({ display: group.display, acceptedAnswers: [] })),
+      };
+    })
+    : legacyQuestions;
+  const [currentRound, setCurrentRound] = useState(() => verified?.startIndex ?? 0);
+  const [timeRemaining, setTimeRemaining] = useState(() => verified?.startSeconds(TIME_PER_ROUND) ?? TIME_PER_ROUND);
   const [inputValue, setInputValue] = useState("");
-  const [foundAnswers, setFoundAnswers] = useState<string[]>([]);
+  const [composing, setComposing] = useState(false);
+  const [foundAnswers, setFoundAnswers] = useState<string[]>(() => (verified ? verified.item<{ found: string[] }>(verified.startIndex)?.found ?? [] : []));
   const [recentAnswer, setRecentAnswer] = useState<string | null>(null);
   const [showQuitDialog, setShowQuitDialog] = useState(false);
   const [finished, setFinished] = useState(false);
+  /** The list coming up, during the beat before it; null while a list is being played. */
+  const [upNext, setUpNext] = useState<number | null>(null);
+  /** The next list could not be served: the beat waits for a retry instead of starting a round with no list. */
+  const [openFailed, setOpenFailed] = useState(false);
+  const [openTry, setOpenTry] = useState(0);
   const [allRoundAnswers, setAllRoundAnswers] = useState<string[][]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   // Guards round advancement against double-fire: handleRoundEnd is reachable
@@ -67,9 +99,10 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
   // pushing currentRound past questions.length and stranding the loading state.
   const advancedFromRoundRef = useRef(-1);
 
-  const currentQuestion = questions[currentRound];
+  // Verified: a round is playable once the server has served it.
+  const currentQuestion = verified && !verified.item(currentRound) ? undefined : questions[currentRound];
   const isGameActive =
-    !finished && questions.length > 0 && currentRound < questions.length && timeRemaining > 0;
+    !finished && upNext === null && questions.length > 0 && currentRound < questions.length && timeRemaining > 0;
   const totalRounds = questions.length;
   // Final tally for the result screen: answers the player found across all
   // rounds vs the total findable across every round.
@@ -84,21 +117,53 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
     if (advancedFromRoundRef.current === currentRound) return;
     advancedFromRoundRef.current = currentRound;
 
-    if (currentRound < questions.length - 1) {
-      // No "round finished" overlay — go straight to the next question.
+    const nextRound = () => {
+      // A short beat first: the next list is asked for (which starts its clock) only once the beat is over.
       setAllRoundAnswers((prev) => [...prev, foundAnswers]);
-      setCurrentRound((prev) => prev + 1);
-      setTimeRemaining(TIME_PER_ROUND);
       setFoundAnswers([]);
+      setComposing(false);
       setInputValue("");
       setRecentAnswer(null);
-    } else {
+      setUpNext(currentRound + 1);
+    };
+    const finish = () => {
       // Last round done — record the final tally and show the result screen
       // (like the other daily challenges) instead of leaving immediately.
       setAllRoundAnswers((prev) => [...prev, foundAnswers]);
       setFinished(true);
+    };
+    const last = currentRound >= questions.length - 1;
+    if (verified) {
+      // The round ends on the server too (its answers come back with it).
+      const round = currentRound;
+      void verified.act(round, { type: "skip" }).catch(() => undefined)
+        .finally(() => (last ? finish() : nextRound()));
+      return;
     }
-  }, [TIME_PER_ROUND, currentRound, foundAnswers, questions]);
+    if (!last) nextRound();
+    else finish();
+  }, [currentRound, foundAnswers, questions, verified]);
+
+  // The end of the beat: the next list is served, its clock starts with it.
+  const openRef = useRef(verified?.open);
+  useEffect(() => { openRef.current = verified?.open; });
+  useEffect(() => {
+    if (upNext === null) return;
+    let live = true;
+    const start = () => {
+      if (!live) return;
+      setCurrentRound(upNext);
+      setTimeRemaining(TIME_PER_ROUND);
+      setUpNext(null);
+      setOpenFailed(false);
+      setOpenTry(0);
+    };
+    const timer = setTimeout(() => {
+      if (openRef.current) void openRef.current(upNext).then(start, () => { if (live) setOpenFailed(true); });
+      else start();
+    }, openTry === 0 ? NEXT_LIST_BEAT_MS : 0);
+    return () => { live = false; clearTimeout(timer); };
+  }, [TIME_PER_ROUND, upNext, openTry]);
 
   // Tick down once per second while the round is live.
   useEffect(() => {
@@ -117,19 +182,38 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
     roundEndedRef.current = false;
   }, [currentRound]);
   useEffect(() => {
-    if (finished || timeRemaining > 0 || questions.length === 0 || roundEndedRef.current) return;
+    if (finished || upNext !== null || timeRemaining > 0 || questions.length === 0 || roundEndedRef.current) return;
     roundEndedRef.current = true;
     // Defer out of the effect body so the round-advance state updates don't
     // cascade synchronously during this render pass.
     const id = setTimeout(() => handleRoundEnd(), 0);
     return () => clearTimeout(id);
-  }, [timeRemaining, finished, questions.length, handleRoundEnd]);
+  }, [timeRemaining, finished, upNext, questions.length, handleRoundEnd]);
 
   useEffect(() => {
     if (inputRef.current && !finished) {
       inputRef.current.focus();
     }
   }, [currentRound, finished]);
+
+  const handleRoundEndRef = useRef(handleRoundEnd);
+  useEffect(() => { handleRoundEndRef.current = handleRoundEnd; });
+  // Verified: the server judges each guess (one at a time, in order); a found answer comes back by name.
+  const checkVerified = useCallback(
+    async (answer: string): Promise<boolean> => {
+      if (!verified || !normalizeAnswer(answer)) return false;
+      const step = await verified.act<{ accepted: boolean; display?: string }>(currentRound, { type: "guess", text: answer.trim().slice(0, 80) })
+        .catch(() => null);
+      const display = step?.feedback?.accepted ? step.feedback.display : undefined;
+      if (!display) return false;
+      setFoundAnswers((prev) => (prev.includes(display) ? prev : [...prev, display]));
+      setRecentAnswer(display);
+      setTimeout(() => setRecentAnswer(null), 1500);
+      if (step?.resolved) handleRoundEndRef.current();
+      return true;
+    },
+    [verified, currentRound]
+  );
 
   const checkAnswer = useCallback(
     (answer: string) => {
@@ -141,7 +225,7 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
 
       const matchedDisplay = countdownMatch(answer, currentQuestion.answerGroups, foundAnswers);
       if (matchedDisplay) {
-        setFoundAnswers((prev) => [...prev, matchedDisplay]);
+        setFoundAnswers((prev) => (prev.includes(matchedDisplay) ? prev : [...prev, matchedDisplay]));
         setRecentAnswer(matchedDisplay);
         setTimeout(() => setRecentAnswer(null), 1500);
         return true;
@@ -166,27 +250,43 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
       lastAutoCheckedRef.current = "";
       return;
     }
-    if (trimmed.length < 3 || trimmed.toLowerCase() === lastAutoCheckedRef.current) return;
+    if (composing || trimmed.length < 3 || trimmed.toLowerCase() === lastAutoCheckedRef.current) return;
 
     autoCheckDebounceRef.current = setTimeout(() => {
       autoCheckDebounceRef.current = null;
       lastAutoCheckedRef.current = trimmed.toLowerCase();
+      if (verified) {
+        void checkVerified(trimmed).then((ok) => {
+          // Clear only if the field still holds what was checked (the player may have typed on).
+          if (!ok) return;
+          playSfx("dailyCorrect");
+          setInputValue((current) => (current.trim() === trimmed ? "" : current));
+          lastAutoCheckedRef.current = "";
+        });
+        return;
+      }
       if (checkAnswer(trimmed)) {
         playSfx("dailyCorrect");
         setInputValue("");
         lastAutoCheckedRef.current = "";
       }
-    }, 150);
+    }, verified ? 300 : 150);
 
     return () => {
       if (autoCheckDebounceRef.current) clearTimeout(autoCheckDebounceRef.current);
     };
-  }, [inputValue, checkAnswer]);
+  }, [composing, inputValue, checkAnswer, checkVerified, verified]);
 
   // Manual submit on Enter or the Send button. No answer suggestions are
   // ever shown (they'd leak the answers); a guess is only revealed once accepted.
   const submitInput = () => {
     if (inputValue.trim()) {
+      if (verified) {
+        const value = inputValue;
+        setInputValue("");
+        void checkVerified(value).then((ok) => playSfx(ok ? "dailyCorrect" : "wrongAnswer"));
+        return;
+      }
       playSfx(checkAnswer(inputValue) ? "dailyCorrect" : "wrongAnswer");
       setInputValue("");
     }
@@ -196,6 +296,13 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
     handleRoundEnd();
   };
 
+  // Season 3: the rounds play on the show set; the clock and the answers found are up there.
+  const deadline = useStageDeadline(SEASON_3_ENABLED && currentQuestion && !finished && upNext === null && timeRemaining > 0 ? `${currentRound}` : null, timeRemaining);
+  const foundBefore = allRoundAnswers.reduce((sum, arr) => sum + arr.length, 0);
+  const onStage = useMemo<CountdownSetView>(() => ({
+    round: currentRound, rounds: totalRounds, found: foundAnswers, score: foundBefore + foundAnswers.length, deadline, seconds: timeRemaining, total: TIME_PER_ROUND,
+  }), [currentRound, totalRounds, foundAnswers, foundBefore, deadline, timeRemaining, TIME_PER_ROUND]);
+
   // When the game has finished, render only the result modal over a clean
   // backdrop — never fall through to the "loading questions" fallback below.
   if (finished) {
@@ -203,6 +310,7 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
       <div className="fixed inset-0 z-40 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat">
         <DailyChallengeCompleteModal
         practice={practice}
+        challengeType={session.challengeType}
           open
           title={session.title}
           correct={totalFound}
@@ -217,7 +325,7 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
           }
           // Score = raw answers found; the backend pays the per-answer coin
           // reward (COINS_PER_SCORE_POINT.countdown), so no client multiplier.
-          onDone={(nextPath) => onComplete(totalFound, nextPath)}
+          onDone={(nextPath) => onComplete(verified?.attempt.result?.score ?? totalFound, nextPath)}
         />
       </div>
     );
@@ -231,8 +339,8 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
     );
   }
 
-  return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat font-poppins text-white">
+  const game = (
+    <div className={SEASON_3_ENABLED ? "flex w-full flex-1 flex-col font-poppins text-white" : "fixed inset-0 z-40 flex flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat font-poppins text-white"}>
       {/* Header + gameplay travel together inside the shared stage. */}
       <DailyGameStage
         header={
@@ -241,31 +349,51 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
             currentIndex={currentRound}
             total={totalRounds}
             timeLeft={timeRemaining}
+            hideTimer={upNext !== null}
             centerLabel={t("dailyGames.roundOf", { n: currentRound + 1, total: totalRounds })}
             className="px-0 pt-0"
           />
         }
       >
-        <CountdownBoard
+        {upNext !== null ? (
+          <div role="status" data-testid="countdown-next-list" className="w-full rounded-[20px] bg-surface-card/40 px-5 py-8 text-center backdrop-blur-sm">
+            <p className="text-sm font-semibold text-brand-green-light">{t("dailyGames.countdownListFound", { n: allRoundAnswers.at(-1)?.length ?? 0 })}</p>
+            <p className="mt-2 text-2xl font-black text-white">{t("dailyGames.countdownNext", { n: upNext + 1, total: totalRounds })}</p>
+            <p className="mt-2 text-sm font-medium text-white/65">{t("dailyGames.countdownNextNote")}</p>
+            {openFailed && (
+              <div className="mt-4 flex flex-col items-center gap-2">
+                <p className="text-sm text-white/80">{t("common.tryAgainHint")}</p>
+                <button type="button" onClick={() => { setOpenFailed(false); setOpenTry((n) => n + 1); }} className="h-10 rounded-full bg-brand-yellow px-5 text-sm font-black uppercase text-black">{t("common.tryAgain")}</button>
+              </div>
+            )}
+          </div>
+        ) : <CountdownBoard
           category={currentQuestion.category}
           prompt={currentQuestion.prompt}
           inputRef={inputRef}
           inputValue={inputValue}
           onInputChange={setInputValue}
+          onComposingChange={setComposing}
           onSubmit={submitInput}
           recentAnswer={recentAnswer}
           foundAnswers={foundAnswers}
           isLastRound={currentRound >= totalRounds - 1}
           onSkip={handleSkipRound}
-        />
+        />}
       </DailyGameStage>
+    </div>
+  );
+
+  return (
+    <>
+      <SoloStage spec={countdownStage} view={onStage} run={`countdown:${questions[0].id}`} locale={locale}>{game}</SoloStage>
 
       <QuitGameDialog
         open={showQuitDialog}
         onOpenChange={setShowQuitDialog}
         onQuit={onBack}
       />
-    </div>
+    </>
   );
 }
 
@@ -344,6 +472,7 @@ export interface CountdownBoardProps {
   inputRef: React.RefObject<HTMLInputElement | null>;
   inputValue: string;
   onInputChange: (value: string) => void;
+  onComposingChange?: (composing: boolean) => void;
   onSubmit: () => void;
   recentAnswer: string | null;
   foundAnswers: string[];
@@ -358,6 +487,7 @@ export function CountdownBoard({
   inputRef,
   inputValue,
   onInputChange,
+  onComposingChange,
   onSubmit,
   recentAnswer,
   foundAnswers,
@@ -383,11 +513,15 @@ export function CountdownBoard({
           type="text"
           value={inputValue}
           onChange={(e) => onInputChange(e.target.value)}
+          onCompositionStart={() => onComposingChange?.(true)}
+          onCompositionEnd={() => onComposingChange?.(false)}
+          onBlur={() => onComposingChange?.(false)}
+          {...answerInputProps}
           onKeyDown={(e) => {
+            if (composingAnswer(e)) return;
             if (e.key === "Enter") onSubmit();
           }}
           placeholder={t("dailyGames.pressEnterPlaceholder")}
-          autoComplete="off"
           autoCapitalize="off"
           className="font-poppins h-14 w-full rounded-[14px] border-none bg-brand-blue px-5 pr-14 text-center text-base uppercase text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none"
           style={{
@@ -412,7 +546,7 @@ export function CountdownBoard({
     </div>
 
     {/* Recent Answer Feedback */}
-    {recentAnswer && (
+    {recentAnswer && <OffSet>
       <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 animate-in fade-in zoom-in duration-300">
         <div className="bg-surface-card rounded-[20px] border border-brand-green-light/40 p-6 px-8">
           <div className="flex items-center gap-3">
@@ -426,7 +560,7 @@ export function CountdownBoard({
           </div>
         </div>
       </div>
-    )}
+    </OffSet>}
 
     {/* Answers found — soft list with green chips, matching ranked. */}
     <div className="px-1.5 sm:px-0">
@@ -465,7 +599,7 @@ export function CountdownBoard({
     >
       <ArrowRight className="size-4" />
       {isLastRound
-        ? t("dailyGames.viewResults")
+        ? t("dailyGames.countdownFinish")
         : t("dailyGames.skipToNextRound")}
     </button>
     </div>

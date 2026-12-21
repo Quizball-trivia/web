@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useFootballGridStore } from '../footballGrid.store';
+import { gridCommandBusy, useFootballGridStore } from '../footballGrid.store';
 import type { FootballGridState, FootballGridSeriesInfo } from '@/lib/realtime/socket.types';
 
 function state(overrides: Partial<FootballGridState> = {}): FootballGridState {
@@ -159,5 +159,95 @@ describe('Grid snapshot delivery ordering', () => {
     store.beginFreshSearch();
     store.setMatchFound(found('active-match', 8));
     expect(useFootballGridStore.getState().state?.matchId).toBe('active-match');
+  });
+
+  it('keeps a square\'s answers when a late failure arrives, and drops the review of another match', () => {
+    const store = useFootballGridStore.getState();
+    const players = [{ playerId: 'p1', name: 'Invented One', nameKa: null, nameRu: null, nameEl: null, imageUrl: null }];
+    store.setAnswers({ matchId: 'match-1', cellIndex: 2, total: 1, players } as never);
+    store.setAnswers({ matchId: 'match-1', cellIndex: 2, total: 0, players: null } as never);
+    expect(useFootballGridStore.getState().answers['match-1:2'].players).toEqual(players);
+    store.setReview({ matchId: 'another', boards: [] } as never);
+    expect(useFootballGridStore.getState().review).toBeNull();
+  });
+});
+
+describe('Live answer check', () => {
+  beforeEach(() => useFootballGridStore.getState().clear());
+  const payload = { matchId: 'match-1', get serverNow() { return new Date().toISOString(); }, series: null };
+  const checking = (overrides: Partial<{ stateVersion: number; until: string; matchId: string }> = {}) => ({
+    matchId: 'match-1', actorUserId: 'self', cellIndex: 4, typed: 'Ivo Lumen', turnNumber: 1, stateVersion: 1,
+    until: new Date(Date.now() + 10_000).toISOString(), ...overrides,
+  });
+
+  it('uses the corrected server clock to discard a check on a same-turn resync', () => {
+    const store = useFootballGridStore.getState();
+    store.setState({ ...payload, state: state() });
+    store.setChecking(checking());
+    store.setState({ ...payload, serverNow: new Date(Date.now() + 30_000).toISOString(), state: state() });
+    expect(useFootballGridStore.getState().checking).toBeNull();
+  });
+
+  it('holds only for the state version it was typed on', () => {
+    const store = useFootballGridStore.getState();
+    store.setState({ ...payload, state: state() });
+    store.setChecking(checking());
+    expect(useFootballGridStore.getState().checking?.typed).toBe('Ivo Lumen');
+    store.setState({ ...payload, state: state() });
+    expect(useFootballGridStore.getState().checking).not.toBeNull();
+    store.setState({ ...payload, state: state({ stateVersion: 2, currentPlayerUserId: 'rival' }) });
+    expect(useFootballGridStore.getState().checking).toBeNull();
+  });
+
+  it('ignores a check that arrives after its move was resolved, for another match, or already run out', () => {
+    const store = useFootballGridStore.getState();
+    store.setState({ ...payload, state: state({ stateVersion: 2 }) });
+    store.setChecking(checking());
+    store.setChecking(checking({ stateVersion: 2, matchId: 'other' }));
+    store.setChecking(checking({ stateVersion: 2, until: new Date(Date.now() - 10_000).toISOString() }));
+    expect(useFootballGridStore.getState().checking).toBeNull();
+  });
+
+  it('outlives an unrelated error, and ends on its own expiry, the next match and a fresh start', () => {
+    const store = useFootballGridStore.getState();
+    store.setState({ ...payload, state: state() });
+    store.setChecking(checking());
+    store.setError({ code: 'COMMAND_FAILED', message: 'failed' });
+    expect(useFootballGridStore.getState().checking).not.toBeNull();
+    expect(gridCommandBusy(useFootballGridStore.getState())).toBe(true);
+    store.expireChecking('another-check');
+    expect(useFootballGridStore.getState().checking).not.toBeNull();
+    store.expireChecking(useFootballGridStore.getState().checking!.until);
+    expect(useFootballGridStore.getState().checking).toBeNull();
+
+    store.setChecking(checking());
+    store.setMatchFound({ ...payload, matchId: 'match-2', state: state({ matchId: 'match-2' }), opponent: { id: 'rival', username: 'Rival', avatarUrl: null }, capabilities: { canAddFriend: true, canChallenge: true } });
+    expect(useFootballGridStore.getState().checking).toBeNull();
+
+    store.clear();
+    store.setState({ ...payload, state: state() });
+    store.setChecking(checking());
+    store.clear();
+    expect(useFootballGridStore.getState().checking).toBeNull();
+  });
+
+  it('blocks new moves while a check restored after a reload runs, even with no command of this tab', () => {
+    const store = useFootballGridStore.getState();
+    store.setState({ ...payload, state: state() });
+    expect(gridCommandBusy(useFootballGridStore.getState())).toBe(false);
+    store.setChecking(checking());
+    expect(useFootballGridStore.getState().pendingCommandId).toBeNull();
+    expect(gridCommandBusy(useFootballGridStore.getState())).toBe(true);
+  });
+
+  it('ends when the server says the check is over, even if the move was cancelled and the state did not move', () => {
+    const store = useFootballGridStore.getState();
+    store.setState({ ...payload, state: state() });
+    store.setChecking(checking());
+    store.endChecking({ matchId: 'other', stateVersion: 1 });
+    expect(useFootballGridStore.getState().checking).not.toBeNull();
+    store.endChecking({ matchId: 'match-1', stateVersion: 1 });
+    expect(useFootballGridStore.getState().checking).toBeNull();
+    expect(gridCommandBusy(useFootballGridStore.getState())).toBe(false);
   });
 });

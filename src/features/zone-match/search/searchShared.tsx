@@ -26,14 +26,26 @@ export interface SearchScreenProps {
   onCancel: () => void;
 }
 
+const elapsedSeconds = (startedAt: number) => Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+
 /** Seconds searched so far, ticking. */
-export function useSearchSeconds(startedAt: number): number {
-  const [now, setNow] = useState(() => Date.now());
+export function useSearchSeconds(startedAt: number, active = true): number {
+  const [tick, setTick] = useState(() => ({ startedAt, seconds: elapsedSeconds(startedAt) }));
   useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 250);
+    if (!active) return;
+    // Polled 4× a second, but a new value (a re-render of the whole screen) only when the second changes.
+    let shown = -1;
+    const update = () => {
+      const seconds = elapsedSeconds(startedAt);
+      if (seconds === shown) return;
+      shown = seconds;
+      setTick((t) => (t.startedAt === startedAt && t.seconds === seconds ? t : { startedAt, seconds }));
+    };
+    update();
+    const id = window.setInterval(update, 250);
     return () => window.clearInterval(id);
-  }, []);
-  return Math.max(0, Math.floor((now - startedAt) / 1000));
+  }, [active, startedAt]);
+  return tick.startedAt === startedAt ? tick.seconds : elapsedSeconds(startedAt);
 }
 
 export const clockText = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -50,6 +62,9 @@ export function randomSeat(seed: number): FutSeat {
   } as AvatarCustomization;
   return { name: pick(NAMES, 4), avatarCustomization: avatar, rankPoints: 200 + (Math.abs(Math.imul(seed, 7919)) % 1400) };
 }
+
+/** Who you warm up with while searching: a random player in silhouette, at your tier. */
+export const mysterySeat = (rankPoints: number | null | undefined): FutSeat => ({ ...randomSeat(Math.floor(Math.random() * 1e6)), name: '???', rankPoints: rankPoints ?? null });
 
 export function CancelButton({ onCancel, className = '' }: { onCancel: () => void; className?: string }) {
   const { c } = useZoneCopy();

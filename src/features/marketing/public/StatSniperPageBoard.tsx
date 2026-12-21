@@ -12,7 +12,7 @@ const PUBLIC_BOARD_POLL_MS = 60_000;
 
 export const STAT_SNIPER_JOIN_COPY: Record<Locale, { text: string; signUp: string }> = {
   en: { text: "Create an account to get your score on today's leaderboard.", signUp: "Create account" },
-  es: { text: "Creá tu cuenta para que tu puntaje entre al ranking de hoy.", signUp: "Crear cuenta" },
+  es: { text: "Crea tu cuenta para que tu puntaje entre al ranking de hoy.", signUp: "Crear cuenta" },
   ka: { text: "შექმენი ანგარიში, რომ შენი ქულა დღევანდელ რეიტინგში მოხვდეს.", signUp: "ანგარიშის შექმნა" },
   tr: { text: "Puanının bugünün sıralamasına girmesi için hesap oluştur.", signUp: "Hesap oluştur" },
   ru: { text: "Создай аккаунт, чтобы твой результат попал в сегодняшний рейтинг.", signUp: "Создать аккаунт" },

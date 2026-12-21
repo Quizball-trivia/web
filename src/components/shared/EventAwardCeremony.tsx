@@ -1,5 +1,6 @@
 'use client';
 
+import { useRecapState } from "@/lib/queries/seasonRecap.queries";
 import { useState } from 'react';
 
 import { WorldCupUnlockOverlay } from '@/components/shared/WorldCupUnlockOverlay';
@@ -21,8 +22,10 @@ export function EventAwardCeremony() {
   const [dismissedIds, setDismissedIds] = useState<string[]>([]);
   useRewardSessionVersion();
 
+  // Board trophies the season recap already showed wait for its acknowledgement instead of playing a second time.
+  const shownInRecap = useRecapState((state) => state.shownTrophies);
   const pending = (awards ?? []).find(
-    (award) => !award.seen && !dismissedIds.includes(award.id),
+    (award) => !award.seen && !dismissedIds.includes(award.id) && !shownInRecap.includes(award.id),
   );
   // A badge that arrives while a Weekend League reward reveal is already on
   // screen waits for it, so two full-screen ceremonies never overlap.

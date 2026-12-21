@@ -1,5 +1,7 @@
 "use client";
 
+import { answerInputProps, composingAnswer } from '@/lib/answerKeyboard';
+
 /** Typed-answer field + submit, styled exactly like the ranked Who Am I board
  *  (CluesBoard): blue pill input, green pill button, stacked. */
 export function DailyAnswerInput({
@@ -9,6 +11,7 @@ export function DailyAnswerInput({
   placeholder,
   submitLabel,
   disabled = false,
+  showPrompt = false,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -16,17 +19,21 @@ export function DailyAnswerInput({
   placeholder: string;
   submitLabel: string;
   disabled?: boolean;
+  showPrompt?: boolean;
 }) {
   return (
-    <div className="mt-4 space-y-2">
+    <div className={showPrompt ? "mt-4 space-y-2 [@media(max-height:600px)]:mt-1 [@media(max-height:600px)]:space-y-1 [@media(max-height:600px)]:[&>input]:h-11 [@media(max-height:600px)]:[&>button]:h-11" : "mt-4 space-y-2"}>
+      {showPrompt && <p className="text-center text-sm font-semibold leading-tight text-white">{placeholder}</p>}
       <input
         type="text"
         value={value}
-        placeholder={placeholder}
+        placeholder={showPrompt ? undefined : placeholder}
         disabled={disabled}
         autoFocus
         onChange={(event) => onChange(event.target.value)}
+        {...answerInputProps}
         onKeyDown={(event) => {
+          if (composingAnswer(event)) return;
           if (event.key === "Enter") {
             event.preventDefault();
             onSubmit();

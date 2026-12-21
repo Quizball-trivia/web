@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/contexts/LocaleContext";
 import { usePlayer } from "@/contexts/PlayerContext";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import { TierFrameAvatar } from "@/components/TierFrameAvatar";
 import { AvatarDisplay } from "@/components/AvatarDisplay";
 import { getStatSniperLeaderboard } from "@/lib/repositories/dailyChallenges.repo";
 import type { StatSniperLeaderboard as Board } from "@/lib/domain/dailyChallenge";
@@ -66,7 +68,7 @@ export function StatSniperLeaderboard({ refreshKey = 0, fetcher = getStatSniperL
               <div key={entry.userId} className={cn("grid grid-cols-12 items-center gap-2 px-3 py-2.5", mine ? "bg-brand-green" : "hover:bg-white/[0.03]")}>
                 <div className="col-span-3 text-center text-lg font-black tabular-nums text-white" style={poppins}>#{entry.rank}</div>
                 <div className="col-span-6 flex min-w-0 items-center gap-2">
-                  <AvatarDisplay customization={(entry.avatarCustomization ?? {}) as AvatarCustomization} size="xs" countryCode={entry.country} />
+                  {SEASON_3_ENABLED ? <TierFrameAvatar leaderboard tier="Academy" avatarCustomization={(entry.avatarCustomization ?? {}) as AvatarCustomization} countryCode={entry.country} ballId={entry.ballId} size="sm" /> : <AvatarDisplay customization={(entry.avatarCustomization ?? {}) as AvatarCustomization} size="xs" countryCode={entry.country} />}
                   <span className="truncate font-fun text-sm font-black uppercase text-white">{mine ? t("statSniper.you") : entry.username}</span>
                 </div>
                 <div className="col-span-3 text-center text-sm font-black tabular-nums text-white" style={poppins}>{entry.score}%</div>

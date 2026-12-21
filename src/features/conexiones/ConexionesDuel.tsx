@@ -2,9 +2,10 @@
 
 import { footballText } from "@/components/game/FootballText";
 
-import { motion } from "motion/react";
 import { Check, WifiOff, X } from "lucide-react";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
+import type { Flair } from "@/features/flair/api";
+import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { GreenButton, QuietButton, SeatCard, Sheet, TimeBar, TopBar, poppins } from "@/features/wordgames/ui";
 import type { AvatarCustomization } from "@/types/game";
 import { cn } from "@/lib/utils";
@@ -13,7 +14,7 @@ import { DUEL_MISSES, NAME_MS, TURN_MS, namesOf, textIn, type CxDuelState, type 
 import { ConexionesGrid } from "./ConexionesBoard";
 
 /** `away`: disconnected right now (a room match); its own label says so to a screen reader. */
-export interface CxDuelSeat { name: string; avatar: AvatarCustomization; away?: string | null }
+export interface CxDuelSeat { name: string; avatar: AvatarCustomization; away?: string | null; flair?: Flair | null }
 
 function lastLine(c: ConexionesCopy, last: CxLast, who: string, mine: boolean) {
   if (mine && last.kind !== "repeat") return c.mine[last.kind];
@@ -54,8 +55,8 @@ export function ConexionesDuelView({ locale, state, me, seats, selected, msLeft,
       <TopBar wrap brand={c.brand} seconds={live ? Math.ceil(msLeft / 1000) : null} exitLabel={c.leave} onExit={onExit}
         right={<span className="shrink-0 text-[11px] font-black uppercase tracking-wide text-white/55 tabular-nums" style={poppins}>{c.boardOf(state.index + 1, state.boards.length)}</span>} />
       <div className="mt-3 flex gap-2">
-        <SeatCard name={c.you} avatar={seats[me].avatar} tone="you" active={live && myTurn} score={state.scores[me]} />
-        <SeatCard name={seats[rival].name} avatar={seats[rival].avatar} tone="rival" active={live && !myTurn} score={state.scores[rival]}
+        <SeatCard name={c.you} avatar={seats[me].avatar} flair={seats[me].flair} tone="you" active={live && myTurn} score={state.scores[me]} />
+        <SeatCard name={seats[rival].name} avatar={seats[rival].avatar} flair={seats[rival].flair} tone="rival" active={live && !myTurn} score={state.scores[rival]}
           marks={seats[rival].away ? <span role="img" aria-label={seats[rival].away} title={seats[rival].away} data-cx-rival="away" className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-red-soft/80"><WifiOff className="size-3.5 text-white" /></span> : undefined} />
       </div>
       {live && <TimeBar className="mt-2" share={msLeft / totalMs} urgent={msLeft <= 10_000} />}
@@ -99,7 +100,7 @@ export function ConexionesDuelView({ locale, state, me, seats, selected, msLeft,
       )}
 
       {state.phase === "turn" && (
-        <div className="sticky bottom-0 mt-4 grid grid-cols-[1fr_2fr] gap-2 bg-surface-page-alt/95 pb-1 pt-2">
+        <div className="mt-2 grid grid-cols-[1fr_2fr] gap-2 pb-[max(0.25rem,env(safe-area-inset-bottom,0px))] pt-2">
           <QuietButton className="h-14" onClick={onClear}>{c.clear}</QuietButton>
           <GreenButton disabled={!myTurn || selected.length !== 4 || pending} onClick={onSubmit}>
             {!myTurn ? c.rivalTurn(seats[rival].name) : selected.length === 4 ? c.submit : c.pickFour(selected.length)}
@@ -142,8 +143,10 @@ function BoardSheet({ state, me, seats, locale, onNext }: { state: CxDuelState; 
   );
 }
 
-export function ConexionesDuelResult({ locale, state, me, seats, onRoom, onLeave }: {
+export function ConexionesDuelResult({ locale, state, me, seats, onRoom, onLeave, extra = null, roomLabel }: {
   locale: string; state: CxDuelState; me: CxSeat; seats: [CxDuelSeat, CxDuelSeat]; onRoom: () => void; onLeave: () => void;
+  /** Shown above the buttons (a ranked table's rank panel); the main button's label when it is not "back to the room". */
+  extra?: React.ReactNode; roomLabel?: string;
 }) {
   const c = conexionesCopy(locale);
   const rival: CxSeat = me === 0 ? 1 : 0;
@@ -151,22 +154,11 @@ export function ConexionesDuelResult({ locale, state, me, seats, onRoom, onLeave
   const title = winner === null ? c.draw : winner === me ? c.win : c.lose;
   return (
     <div className="flex flex-1 flex-col" data-cx-result>
-      <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mt-6 rounded-3xl bg-brand-blue px-5 pb-5 pt-5 text-center">
-        <p className="text-4xl font-black uppercase" style={poppins}>{title}</p>
-        {state.result?.reason === "forfeit" && <p className="mt-1 text-sm font-bold text-white/70">{c.byForfeit}</p>}
-        <div className="mt-5 flex items-center justify-center gap-5">
-          {([me, rival] as CxSeat[]).map((seat, i) => (
-            <div key={seat} className="flex items-center gap-5">
-              {i === 1 && <span className="text-2xl font-black text-white/50">–</span>}
-              <div className="flex flex-col items-center gap-1.5">
-                <div className={cn("rounded-full p-0.5 ring-2", seat === me ? "ring-brand-green" : "ring-white/40")}><DuelAvatar customization={seats[seat].avatar} size="md" /></div>
-                <span className="max-w-24 truncate text-xs font-bold text-white/85">{seat === me ? c.you : seats[seat].name}</span>
-                <span className="text-4xl font-black tabular-nums" style={poppins}>{state.scores[seat]}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </motion.div>
+      <ResultSeats seats={seats} me={me} rival={rival} youLabel={c.you} heading={title}
+        outcome={winner === null ? "draw" : winner === me ? "win" : "loss"}
+        scores={[state.scores[me], state.scores[rival]]}>
+        {state.result?.reason === "forfeit" && <p className="mt-1 text-sm font-bold opacity-70">{c.byForfeit}</p>}
+      </ResultSeats>
       <div className="mt-4 rounded-2xl bg-white/[0.06] p-3">
         <p className="text-xs font-black uppercase tracking-wide text-white/55" style={poppins}>{c.boards}</p>
         <div className="mt-2 grid grid-cols-[auto_repeat(5,minmax(0,1fr))] items-center gap-x-2 gap-y-1.5 text-center text-sm font-black tabular-nums" style={poppins}>
@@ -183,7 +175,8 @@ export function ConexionesDuelResult({ locale, state, me, seats, onRoom, onLeave
         </div>
       </div>
       <div className="flex-1" />
-      <GreenButton className="mt-6" onClick={onRoom}>{c.backToRoom}</GreenButton>
+      {extra}
+      <GreenButton className="mt-6" onClick={onRoom}>{roomLabel ?? c.backToRoom}</GreenButton>
       <QuietButton className="mt-2" onClick={onLeave}>{c.leave}</QuietButton>
     </div>
   );

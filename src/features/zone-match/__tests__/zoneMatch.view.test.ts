@@ -46,20 +46,27 @@ describe('seat views', () => {
     expect(flipped.deck.player).toEqual(s.deck.opponent);
   });
 
-  it('hides the right answer while a seat can answer; a locked seat gets its own feedback', () => {
+  it('hides the right answer before the reveal; a locked seat learns only whether its own answer was right', () => {
     let s = play(9, (x) => x.stage === 'play' && x.battleStep === 'mcq');
-    s = reducer(s, { type: 'ANSWER', side: 'opponent', index: 2, now: s.mcq!.startedAt + 300 });
+    const right = s.mcq!.question.correctIndex;
+    const wrong = (right + 1) % 4;
+    s = reducer(s, { type: 'ANSWER', side: 'opponent', index: wrong, now: s.mcq!.startedAt + 300 });
     for (const seat of ['player', 'opponent'] as const) {
       const view = seatView(s, seat);
       expect(view.state.mcq!.answers.opponent).toBeNull();
       expect(view.state.feed).toEqual([]);
+      // Nobody sees the right option before the reveal, a locked seat included.
+      expect(view.state.mcq!.question.correctIndex).toBe(HIDDEN_ANSWER);
     }
-    // The seat still answering sees no right answer; the locked seat may know it (instant own right/wrong).
-    expect(seatView(s, 'player').state.mcq!.question.correctIndex).toBe(HIDDEN_ANSWER);
-    expect(seatView(s, 'opponent').state.mcq!.question.correctIndex).toBe(s.mcq!.question.correctIndex);
-    // The opponent seat sees its own answer as "player"; the player seat only that they answered.
-    expect(seatView(s, 'opponent').state.mcq!.answers.player).toBe(2);
+    // The locked seat (opponent, seen as "player") gets its own result at once; the seat still answering nothing.
+    expect(seatView(s, 'opponent').state.mcq!.answers.player).toBe(wrong);
+    expect(seatView(s, 'opponent').state.mcq!.mine).toBe('wrong');
+    expect(seatView(s, 'player').state.mcq!.mine).toBeUndefined();
     expect(seatView(s, 'player').opponentAnswered).toBe(true);
+    // The other seat's view is the same whether that answer was right or wrong: only "they answered".
+    const ifRight = reducer(play(9, (x) => x.stage === 'play' && x.battleStep === 'mcq'), { type: 'ANSWER', side: 'opponent', index: right, now: s.mcq!.startedAt + 300 });
+    expect(seatView(ifRight, 'opponent').state.mcq!.mine).toBe('correct');
+    expect(JSON.stringify(seatView(ifRight, 'player'))).toBe(JSON.stringify(seatView(s, 'player')));
   });
 
   it('shows the answer once the question is over', () => {

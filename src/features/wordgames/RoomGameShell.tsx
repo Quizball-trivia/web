@@ -1,21 +1,31 @@
 "use client";
 
+import { reloadGame } from "@/lib/reloadGame";
+import { onlineCopy } from "@/features/online-kit/copy";
+import { OnlineMatchEnded } from "@/features/online-kit/OnlineMatchEnded";
+import { onlineGameById, onlineQueuePath } from "@/features/online-kit/onlineGames";
 import { useEffect, useState, type ComponentType } from "react";
 import { useRouter } from "next/navigation";
-import { RANKED_V2_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
+import { RANKED_V2_ENABLED, SEASON_3_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
 import { MotionConfig } from "motion/react";
 import { Check, Loader2 } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { AproximadoNotice } from "@/features/aproximado/AproximadoRoom";
 import { aproximadoCopy } from "@/features/aproximado/aproximado.copy";
 import { DuelAvatar, seatAvatar } from "@/features/duel/DuelAvatar";
+import { SeatFlairAvatar, SeatFlairTitle } from "@/features/flair/SeatFlair";
 import { useSecondsLeft } from "@/features/duel/useDuel";
 import type { useRoomConnection } from "@/features/room/useRoomConnection";
+import { RoomConnecting } from "@/features/room/RoomConnecting";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
 import { useFriendRoomHandoffStore } from "@/stores/friendRoomHandoff.store";
 import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
+import { isZoneQueuedMatch } from "@/features/zone-match/queuedMatch";
 import type { WordSeat } from "./party";
+import { ROOM_STAGE_MAX_SEATS, RoomStage, type RoomStageSpec } from "./RoomStage";
+import { useRoomShowdown } from "@/features/room/roomShowdown";
+import { RoomShowdown } from "@/features/showdown/RoomShowdown";
 import { Brand, Frame, poppins } from "./ui";
 
 export type RoomConnection<C> = ReturnType<typeof useRoomConnection<C>>;
@@ -25,7 +35,11 @@ export function wordSeats(snapshot: RoomStatePayload, seats: ReadonlyArray<{ sea
   const bySeat = new Map(snapshot.seats.filter((s) => s.seat !== null).map((s) => [s.seat!, s]));
   return seats.map((s) => {
     const who = bySeat.get(s.seat);
-    return { seat: s.seat, status: s.status, score: s.score, name: who?.username ?? "—", avatar: seatAvatar(who ?? { userId: String(s.seat), avatarCustomization: null, avatarUrl: null, isGuest: true }) };
+    return {
+      seat: s.seat, status: s.status, score: s.score, name: who?.username ?? "—",
+      avatar: seatAvatar(who ?? { userId: String(s.seat), avatarCustomization: null, avatarUrl: null, isGuest: true }),
+      ...(SEASON_3_ENABLED && who && who.flair !== undefined ? { flair: who.flair } : {}),
+    };
   });
 }
 
@@ -37,27 +51,72 @@ export interface RoomGameScreens<V, C> {
   Results: ComponentType<{ view: V; snapshot: RoomStatePayload; locale: string; onRoom: () => void; onExit: () => void }>;
   /** True while the board uses the wide (standings sidebar) layout. */
   wide: (view: V) => boolean;
+  /** True while the board fills a desktop and sets its own width (a pool of big cards): the frame adds no column. */
+  full?: (view: V) => boolean;
   /** A game that shows no clock at all: the ready gate keeps its deadline but does not count it down on screen. */
   clockless?: boolean;
   /** The game's own title and text for a cancelled match (null: the generic notice). */
-  cancelled?: (view: V, locale: string) => readonly [string, string] | null;
+  cancelled?: (view: V, locale: string, snapshot: RoomStatePayload) => readonly [string, string] | null;
+  /** The game's own title and text for a seat no longer in a match that goes on (null: the generic "you left"). */
+  removed?: (view: V, locale: string, snapshot: RoomStatePayload) => readonly [string, string] | null;
+  /** The game's own ready gate (waiting for every seat to load); the generic one when absent. */
+  ReadyGate?: ComponentType<RoomReadyGateProps>;
+  /**
+   * A scene drawn behind the screens (a 3D stadium): one element, mounted from the first paint and never remounted
+   * while it shows, so connecting, the ready gate and the board's opening read as one scene. The frame over it is
+   * clear while `shows` says so (and the screens then draw only what goes on top); after that the scene is told it is
+   * no longer showing, to fade away over the screen that follows.
+   */
+  /**
+   * Season 3: the match plays on the 3D match stage (the stadium behind, the seats' figures acting out the game), for
+   * the board and the result. A game with its own `backdrop` does not use it.
+   */
+  stage?: RoomStageSpec<V>;
+  backdrop?: {
+    shows: (matchId: string | null, snapshot: RoomStatePayload | null, view: V | null) => boolean;
+    Scene: ComponentType<RoomBackdropProps<V>>;
+  };
 }
 
+/** Season 3 off: how long the plain "connecting" spinner waits before offering Retry (as before Season 3). */
 const LOADING_LIMIT_MS = 8_000;
+
+export interface RoomBackdropProps<V> {
+  matchId: string | null;
+  snapshot: RoomStatePayload | null;
+  view: V | null;
+  showing: boolean;
+}
+
+export interface RoomReadyGateProps {
+  snapshot: RoomStatePayload;
+  /** Seconds left before the gate closes (null: no deadline known). */
+  seconds: number | null;
+  error: string | null;
+  leaving: boolean;
+  onLeave: () => void;
+}
 
 /**
  * A room match of one of the word games: everything around the board (connecting, the ready gate, the notices for a
  * cancelled match, a seat that left or was left out, a match whose content is gone) is the same for every game.
  */
-export function RoomGameShell<V, C>({ room, screens }: { room: RoomConnection<C>; screens: RoomGameScreens<V, C> }) {
+export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: RoomConnection<C>; screens: RoomGameScreens<V, C>; matchId?: string | null }) {
   const router = useRouter();
   const { locale } = useLocale();
   const copy = aproximadoCopy(locale);
   const { snapshot, error, fatal, clearError, resync } = room;
   const lobby = useRealtimeMatchStore((state) => state.lobby);
   // A queue match has no joinable friend room: its way back is the Ranked 2.0 queue — when the queue is on.
-  const fallbackPath = snapshot?.game === "zone_match" && RANKED_V2_ENABLED && ZONE_BOT_ENABLED ? "/ranked2" : "/play/friend";
-  const roomPath = snapshot?.lobbyId && lobby?.lobbyId === snapshot.lobbyId && lobby.inviteCode ? `/friend/room/${lobby.inviteCode}?source=rematch` : fallbackPath;
+  // A ranked table of the online queue (Season 3; no lobby behind it): back to that game's search.
+  const online = SEASON_3_ENABLED && snapshot && snapshot.lobbyId === null ? onlineGameById(snapshot.game) : null;
+  // A Kick Off match found by the Ranked 2.0 queue (web or the native app's) has a lobby behind it, but its way back is
+  // still that queue: the queue screen marked it, so the queue is open here.
+  const zoneQueued = snapshot?.game === "zone_match" && isZoneQueuedMatch(snapshot.matchId);
+  const fallbackPath = online ? onlineQueuePath(online)
+    : zoneQueued || (snapshot?.lobbyId === null && snapshot.game === "zone_match" && RANKED_V2_ENABLED && ZONE_BOT_ENABLED) ? "/ranked2"
+    : "/play/friend";
+  const roomPath = !zoneQueued && snapshot?.lobbyId && lobby?.lobbyId === snapshot.lobbyId && lobby.inviteCode ? `/friend/room/${lobby.inviteCode}?source=rematch` : fallbackPath;
   const view = (snapshot?.view ?? null) as V | null;
   // Out of a live match (left it, or left out at the gate): the room screen shows the room, not a "preparing" hand-off.
   const setSittingOut = useFriendRoomHandoffStore((state) => state.setSittingOut);
@@ -74,8 +133,9 @@ export function RoomGameShell<V, C>({ room, screens }: { room: RoomConnection<C>
     return () => window.clearTimeout(id);
   }, [error, clearError, hasSnapshot]);
 
+  // Season 3 off: the connecting screen as before (RoomConnecting is Season 3's).
   const [stalled, setStalled] = useState(false);
-  const loading = !hasSnapshot && !fatal;
+  const loading = !SEASON_3_ENABLED && !hasSnapshot && !fatal;
   useEffect(() => {
     if (!loading) return;
     const id = window.setTimeout(() => setStalled(true), LOADING_LIMIT_MS);
@@ -96,19 +156,30 @@ export function RoomGameShell<V, C>({ room, screens }: { room: RoomConnection<C>
     if (error) setLeavingGate(false);
   }
   const toRoom = () => router.push(roomPath);
+  const roomLabel = online ? onlineCopy(locale).result[online.table ? "findTable" : "findNew"] : fallbackPath === "/ranked2" ? onlineCopy(locale).result.findNew : undefined;
   const exit = () => router.push("/play");
   const quiet = "h-11 rounded-full bg-white/10 px-6 text-sm font-bold uppercase";
 
+  // Season 3: a 1v1 opens on the showdown while the gate is open (the seat says ready after it: see roomShowdown).
+  const showdownOn = useRoomShowdown(snapshot, Boolean(fatal || error || screens.ReadyGate));
+
+  const backdrop = screens.backdrop;
+  const sceneOn = !!backdrop && !fatal && backdrop.shows(matchId ?? snapshot?.matchId ?? null, snapshot, view);
+
   let body: React.ReactNode;
+  let results: React.ReactNode = null;
   let wide = false;
+  let full = false;
+  // The board or the result of a match this seat played in: what the match stage stands behind.
+  let onStage = false;
   if (fatal && snapshot) {
     body = (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
         <p role="alert" className="text-white/80">{copy.errors[fatal] ?? copy.errors.default}</p>
-        <button type="button" onClick={toRoom} className={quiet} style={poppins}>{copy.backToRoom}</button>
+        <button type="button" onClick={toRoom} className={quiet} style={poppins}>{roomLabel ?? copy.backToRoom}</button>
       </div>
     );
-  } else if (!snapshot) {
+  } else if (!snapshot && !SEASON_3_ENABLED) {
     const stuck = fatal ?? (error || stalled || room.guestStatus === "refused" ? error ?? "default" : null);
     body = (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
@@ -116,31 +187,46 @@ export function RoomGameShell<V, C>({ room, screens }: { room: RoomConnection<C>
         {!stuck && <p className="text-sm text-white/60">{copy.connecting}</p>}
         {stuck && (
           <div className="flex gap-2">
-            <button type="button" onClick={() => (room.connected ? room.resync() : window.location.reload())} className={quiet} style={poppins}>{copy.retry}</button>
+            <button type="button" onClick={() => (room.connected ? room.resync() : reloadGame())} className={quiet} style={poppins}>{copy.retry}</button>
             <button type="button" onClick={exit} className={quiet} style={poppins}>{copy.exit}</button>
           </div>
         )}
       </div>
     );
+  } else if (!snapshot) {
+    body = <RoomConnecting error={error} fatal={fatal} connected={room.connected} resync={resync} principal={room.principal} guestStatus={room.guestStatus} locale={locale} onExit={exit} overlay={sceneOn} />;
+  // (An unranked table has no rank to work out: its game's own notice says what happened.)
+  } else if (snapshot.status === "cancelled" && online && !online.table) {
+    results = <OnlineMatchEnded snapshot={snapshot} locale={locale} onFindNew={toRoom} onExit={exit} />;
   } else if (snapshot.status === "cancelled") {
-    body = <AproximadoNotice kind="cancelled" locale={locale} onRoom={toRoom} message={view && screens.cancelled ? screens.cancelled(view, locale) : null} />;
+    body = <AproximadoNotice kind="cancelled" locale={locale} onRoom={toRoom} roomLabel={roomLabel} message={view && screens.cancelled ? screens.cancelled(view, locale, snapshot) : null} />;
   } else if (snapshot.status === "ready" && !snapshot.me.active) {
-    body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} />;
+    body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} roomLabel={roomLabel} />;
+  } else if (showdownOn) {
+    results = <RoomShowdown snapshot={snapshot} fallbackName={screens.brand(locale).join(" ")} />;
+  } else if (snapshot.status === "ready" && screens.ReadyGate) {
+    body = (
+      <screens.ReadyGate snapshot={snapshot} seconds={screens.clockless ? null : gateSeconds} error={error ? copy.errors[error] ?? copy.errors.default : null}
+        leaving={leavingGate} onLeave={() => { clearError(); setLeavingGate(true); room.leave(); }} />
+    );
   } else if (snapshot.status === "ready") {
     const seats = snapshot.seats.filter((s) => s.active).sort((a, b) => a.slot - b.slot);
     body = (
       <div className="flex flex-1 flex-col justify-center gap-6">
         <div className="text-center">
-          <Brand words={screens.brand(locale)} className="text-4xl leading-none" />
+          <Brand words={screens.brand(locale)} fit className="leading-none" />
           <p className="mt-3 text-sm font-black uppercase tracking-[0.2em] text-white/60" style={poppins} aria-live="polite">{copy.gateTitle}</p>
         </div>
         <ul className={cn("mx-auto grid w-full max-w-sm gap-3", seats.length === 2 || seats.length === 4 ? "grid-cols-2" : "grid-cols-3")}>
           {seats.map((s) => (
             <li key={s.userId} className={cn("flex min-w-0 flex-col items-center gap-1.5", !s.ready && "opacity-60")}>
-              <DuelAvatar size="md" customization={seatAvatar(s)} />
+              {SEASON_3_ENABLED
+                ? <SeatFlairAvatar customization={seatAvatar(s)} flair={s.flair} width={46} fallback={<DuelAvatar size="md" customization={seatAvatar(s)} />} />
+                : <DuelAvatar size="md" customization={seatAvatar(s)} />}
               <span className={cn("w-full break-words text-center text-xs font-black leading-tight [overflow-wrap:anywhere]", s.userId === snapshot.me.userId && "text-brand-green-light")} style={poppins}>
                 {s.userId === snapshot.me.userId ? copy.you : s.username}
               </span>
+              {SEASON_3_ENABLED && <SeatFlairTitle flair={s.flair} className="justify-center" />}
               <span className={cn("flex items-center gap-1 text-[11px] font-bold", s.ready ? "text-brand-green-light" : "text-white/60")}>
                 {s.ready ? <><Check className="size-3" aria-hidden />{copy.gateReady}</> : copy.gateWaiting}
               </span>
@@ -156,18 +242,30 @@ export function RoomGameShell<V, C>({ room, screens }: { room: RoomConnection<C>
       </div>
     );
   } else if (snapshot.status === "completed" && !view && snapshot.me.admitted) {
-    body = <AproximadoNotice kind="finished" locale={locale} onRoom={toRoom} />;
+    body = <AproximadoNotice kind="finished" locale={locale} onRoom={toRoom} roomLabel={roomLabel} />;
   } else if (!snapshot.me.admitted && !snapshot.me.left) {
-    body = <AproximadoNotice kind="excluded" locale={locale} onRoom={toRoom} />;
+    body = <AproximadoNotice kind="excluded" locale={locale} onRoom={toRoom} roomLabel={roomLabel} />;
   } else if (snapshot.status === "completed" && view) {
-    return <MotionConfig reducedMotion="user"><screens.Results view={view} snapshot={snapshot} locale={locale} onRoom={toRoom} onExit={exit} /></MotionConfig>;
+    wide = screens.wide(view);
+    onStage = snapshot.me.admitted;
+    results = <screens.Results view={view} snapshot={snapshot} locale={locale} onRoom={toRoom} onExit={exit} />;
   } else if (!snapshot.me.active) {
-    body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} />;
+    body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} roomLabel={roomLabel} message={view && screens.removed ? screens.removed(view, locale, snapshot) : null} />;
   } else if (view) {
     wide = screens.wide(view);
+    full = screens.full?.(view) ?? false;
+    onStage = true;
     body = <screens.Board view={view} snapshot={snapshot} room={room} locale={locale} error={error} />;
   } else {
     body = <div className="flex flex-1 items-center justify-center"><Loader2 className="size-8 animate-spin text-white/60" /></div>;
   }
-  return <MotionConfig reducedMotion="user"><Frame lang={locale} wide={wide}>{body}</Frame></MotionConfig>;
+  const staged = SEASON_3_ENABLED && !backdrop && onStage && snapshot && snapshot.seats.filter((s) => s.seat !== null).length <= ROOM_STAGE_MAX_SEATS ? screens.stage ?? null : null;
+  return (
+    <MotionConfig reducedMotion="user">
+      {backdrop && <backdrop.Scene matchId={matchId ?? snapshot?.matchId ?? null} snapshot={snapshot} view={view} showing={sceneOn} />}
+      {staged && snapshot && view
+        ? <RoomStage key={snapshot.matchId} spec={staged} snapshot={snapshot} view={view} wide={wide} locale={locale} nowMs={room.nowMs}>{results ?? <Frame lang={locale} wide={wide} clear>{body}</Frame>}</RoomStage>
+        : results ?? <Frame lang={locale} wide={wide} full={full} clear={sceneOn}>{body}</Frame>}
+    </MotionConfig>
+  );
 }

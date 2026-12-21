@@ -1,0 +1,22 @@
+/* The scene's one moving layer: the floodlight haze over the bowl breathes slowly. */
+.shimmer {
+  animation: shimmer 4.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+  }
+}

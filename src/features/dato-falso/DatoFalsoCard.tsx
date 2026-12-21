@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { Check, Scissors, Trophy, UserRound } from "lucide-react";
 import { optimizedRemoteImageProps } from "@/lib/images/remoteImage";
+import { useStageSet } from "@/features/stage/set/stageSet";
 import { cn } from "@/lib/utils";
 import { poppins } from "@/features/wordgames/ui";
 import type { DatoFalsoCopy } from "./datoFalso.copy";
@@ -17,7 +18,7 @@ function RemoteImg({ src, width, className, onGone }: { src: string; width: numb
   return <img {...props} alt="" decoding="async" onError={() => (raw ? onGone?.() : setRaw(true))} className={className} />;
 }
 
-function Portrait({ src, className }: { src: string | null; className?: string }) {
+export function DfPortrait({ src, className }: { src: string | null; className?: string }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
     return <span aria-hidden className={cn("grid place-items-center bg-white/10 text-white/50", className)}><UserRound className="size-1/2" /></span>;
@@ -28,9 +29,10 @@ function Portrait({ src, className }: { src: string | null; className?: string }
 /** The player (or coach) and the claim, "Played for ALL these clubs" with the ALL in red. */
 export function DfClaim({ card, copy, className }: { card: DfCard; copy: DatoFalsoCopy; className?: string }) {
   const [before, key, after] = copy.claims[card.category];
+  const onSet = useStageSet() !== null;
   return (
     <div className={cn("flex items-center gap-3.5", className)}>
-      <Portrait key={card.subject.portrait ?? ""} src={card.subject.portrait} className="size-[72px] shrink-0 rounded-2xl ring-2 ring-white/15" />
+      <DfPortrait key={card.subject.portrait ?? ""} src={card.subject.portrait} className={cn("shrink-0 rounded-2xl ring-2 ring-white/15", onSet ? "size-[72px] max-[899px]:hidden" : "size-[72px]")} />
       <div className="min-w-0 flex-1">
         <p className="text-[11px] font-black uppercase tracking-[0.12em] text-brand-yellow">{copy.eyebrow}</p>
         <p className="mt-0.5 text-xl font-black leading-tight text-white" style={poppins}>{card.subject.name}</p>
@@ -51,7 +53,7 @@ function Shirt({ number, className }: { number: string; className?: string }) {
   );
 }
 
-function Art({ art, className }: { art: DfArt; className?: string }) {
+export function DfArtwork({ art, className }: { art: DfArt; className?: string }) {
   if (art.kind === "shirt") return <Shirt number={art.number} className={className} />;
   if (art.kind === "text") return art.src ? <RemoteImg key={art.src} src={art.src} width={128} className={cn("object-contain opacity-80", className)} /> : <Trophy aria-hidden className={cn("p-1.5 text-brand-yellow", className)} strokeWidth={1.75} />;
   return <RemoteImg key={art.src} src={art.src} width={128} className={cn("object-contain", art.kind === "flag" && "rounded-sm shadow-sm shadow-black/40", className)} />;
@@ -68,9 +70,10 @@ export function DfOptions({ card, copy, removed, selected, reveal, myPick, picke
   card: DfCard; copy: DatoFalsoCopy; removed: readonly string[]; selected: string | null;
   reveal: { fake: string } | null; myPick: string | null; pickers?: (option: string) => DfPicker[]; disabled: boolean; onSelect: (option: string) => void;
 }) {
+  const onSet = useStageSet() !== null;
   return (
-    <div className="@container mt-4">
-      <ul className="grid gap-2 @xl:grid-cols-5">
+    <div className={cn("@container mt-4", onSet && "max-[899px]:mt-2")}>
+      <ul className={cn(onSet && (reveal ? "max-[899px]:!gap-1" : "max-[899px]:!grid-cols-2"), "grid gap-2 @xl:grid-cols-5")}>
         {card.options.map((o, i) => (
           <OptionTile key={o.id} option={o} number={i + 1} copy={copy} gone={removed.includes(o.id)} selected={selected === o.id} mine={myPick === o.id}
             state={!reveal ? "open" : reveal.fake === o.id ? "fake" : "true"} pickers={reveal && pickers ? pickers(o.id) : []}
@@ -86,11 +89,14 @@ function OptionTile({ option, number, copy, gone, selected, mine, state, pickers
   state: "open" | "fake" | "true"; pickers: DfPicker[]; disabled: boolean; onSelect: () => void;
 }) {
   const revealed = state !== "open";
+  // Under the show set on a phone the column is short: smaller rows, so all five are in reach at once.
+  const onSet = useStageSet() !== null;
   return (
     <li>
       <motion.button type="button" onClick={onSelect} disabled={disabled} aria-pressed={selected} data-df-option={option.id} data-df-state={gone ? "removed" : state}
         animate={gone ? { opacity: 0.28, scale: 0.97 } : { opacity: state === "true" && !mine ? 0.7 : 1, scale: 1 }}
         className={cn(
+          onSet && "max-[899px]:!py-0.5",
           "relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border-2 px-3 py-2 text-left transition-colors @xl:h-full @xl:flex-col @xl:justify-start @xl:gap-0 @xl:px-2 @xl:pb-2.5 @xl:pt-2 @xl:text-center",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:cursor-default",
           state === "fake" ? "border-brand-red-soft bg-brand-red-soft/15"
@@ -100,11 +106,11 @@ function OptionTile({ option, number, copy, gone, selected, mine, state, pickers
         )}>
         <span className="absolute left-2 top-1.5 hidden text-[10px] font-black text-white/40 @xl:block" style={poppins}>{number}</span>
         {state === "true" && <Check aria-hidden className="hidden size-4 text-brand-green-light @xl:absolute @xl:right-2 @xl:top-1.5 @xl:block" strokeWidth={3} />}
-        <span className="relative grid size-12 shrink-0 place-items-center @xl:mt-3 @xl:aspect-square @xl:size-auto @xl:w-full @xl:rounded-xl @xl:bg-white/[0.06] @xl:p-3">
-          <Art art={option.art} className={cn("max-h-full max-w-full", option.art.kind === "flag" ? "w-11 @xl:w-full" : "size-11 @xl:size-full")} />
+        <span className={cn(onSet && "max-[899px]:!size-9", "relative grid size-12 shrink-0 place-items-center @xl:mt-3 @xl:aspect-square @xl:size-auto @xl:w-full @xl:rounded-xl @xl:bg-white/[0.06] @xl:p-3")}>
+          <DfArtwork art={option.art} className={cn("max-h-full max-w-full", option.art.kind === "flag" ? "w-11 @xl:w-full" : "size-11 @xl:size-full")} />
           {state === "fake" && (
             <motion.span initial={{ scale: 1.8, opacity: 0, rotate: -18 }} animate={{ scale: 1, opacity: 1, rotate: -12 }} transition={{ type: "spring", stiffness: 420, damping: 18 }}
-              className="absolute inset-x-[-6px] top-1/2 -translate-y-1/2 rounded-md border-2 border-brand-red-soft bg-surface-page-alt/90 px-1 py-0.5 text-center text-[10px] font-black uppercase tracking-wider text-brand-red-light @xl:text-sm" style={poppins}>
+              className={cn("absolute inset-x-[-6px] top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md border-2 border-brand-red-soft bg-surface-page-alt/90 px-1 py-0.5 text-center font-black uppercase text-brand-red-light @xl:text-sm", copy.fakeStamp.length > 5 ? "text-[8px]" : "text-[10px] tracking-wider")} style={poppins}>
               {copy.fakeStamp}
             </motion.span>
           )}

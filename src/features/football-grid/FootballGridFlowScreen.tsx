@@ -1,10 +1,16 @@
 'use client';
 
+import { ResultSeats } from "@/features/online-kit/ResultSeats";
+import { fitTitle } from '@/lib/fitTitle';
+import { FriendlyStage } from '@/features/stage/FriendlyStage';
+import { answerInputProps, composingAnswer, isAndroidSend } from '@/lib/answerKeyboard';
+
 import { StageLabel } from '@/features/stage/StageLabel';
 import { GuestResultsCta } from '@/features/friend/components/GuestResultsCta';
-import { GUEST_LOBBIES_ENABLED } from '@/lib/config';
+import { GUEST_LOBBIES_ENABLED, SEASON_3_ENABLED } from '@/lib/config';
 import { useEnsureGuestPrincipal, useRealtimePrincipal } from '@/lib/realtime/realtime-principal';
-import { FormEvent, Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { FormEvent, Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, Check, LoaderCircle, UserRoundSearch } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -13,8 +19,16 @@ import { QuitMatchModal } from '@/components/match/QuitMatchModal';
 import { useLocale } from '@/contexts/LocaleContext';
 import { footballGridAssetUrl } from '@/lib/football-grid/assets';
 import { FootballGridPortrait } from './components/FootballGridPortrait';
+import { GridSeriesReview } from './GridSeriesReview';
+import { GRID_REVIEW_COPY } from './gridReview.copy';
 import { GridWinLine } from './components/GridWinLine';
+import { CHALLENGE_REVEAL_MS, GridChallengeOverlay, GridChallengeResult, ProveItButton } from './components/GridChallenge';
+import { SearchStage } from '@/features/search-stage/SearchStage';
+import { tttScene } from '@/features/search-stage/scenes/ttt';
 import { GRID_WIN_LINE_HOLD_MS, gridWinLine } from './winLine';
+import { GRID_WALL_WIN_HOLD_MS } from './stage/gridWall';
+import { LiveGridStage } from './stage/LiveGridStage';
+import type { GridMiss } from './stage/GridWallStage';
 import {
   loadGridTypeaheadRoster,
   searchGridPlayers,
@@ -30,11 +44,13 @@ import type {
   FootballGridState,
   OpponentInfo,
   FootballGridCommandResultPayload,
-  FootballGridOption,
   FootballGridSeriesInfo,
 } from '@/lib/realtime/socket.types';
 import type { FootballGridLastGameResult } from '@/stores/footballGrid.store';
-import { useFootballGridStore } from '@/stores/footballGrid.store';
+import { liveCheckingFor, useFootballGridStore } from '@/stores/footballGrid.store';
+import { CheckStatus } from './CheckStatus';
+import { AnswerCheck } from '@/features/sky-shot/AnswerCheck';
+import { liveCheckCopy } from './liveCheck.copy';
 import { useFootballGridAnalytics } from './hooks/useFootballGridAnalytics';
 import { useFootballGridAudio } from './hooks/useFootballGridAudio';
 import { useFootballGridBoardPreload } from './hooks/useFootballGridBoardPreload';
@@ -43,7 +59,10 @@ import { AuctionLeaveControl } from '@/features/auction/components/shared/Auctio
 import { KickoffCountdownOverlay } from '@/features/possession/components/KickoffCountdownOverlay';
 import { MatchHudAvatar } from '@/features/possession/components/MatchHudPrimitives';
 import { ShowdownScreen } from '@/components/ShowdownScreen';
-import type { AvatarCustomization } from '@/types/game';
+import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
+import { useRankResult } from '@/features/online-kit/useRankResult';
+import { HideRankProvider } from '@/contexts/HideRankContext';
+import { GridShowdown } from './GridShowdown';
 import { cn } from '@/lib/utils';
 import {
   trackFootballGridEngagementEnded,
@@ -52,12 +71,13 @@ import {
 } from '@/features/mini-games/footballGrid.analytics';
 import { MiniGameShell } from '@/features/mini-games/components/MiniGameShell';
 import { useRealtimeConnectionHealth } from '@/lib/realtime/connection-health';
+import { AddOpponentFriendButton } from '@/features/game/results/AddOpponentFriendButton';
 import { AnimatedCounter } from '@/features/game/results/AnimatedCounter';
 import { CoinRewardChip, RewardChip } from '@/features/game/results/RankedProgressionPanel';
 import { CriterionAsset } from './components/CriterionAsset';
 import { criterionPresentation } from './criterionPresentation';
 import { BOTH_CLUES_EXPLANATION, criterionExplanation } from './criterionExplanation';
-import { useRealtimeFootballGrid } from './realtime/useRealtimeFootballGrid';
+import { challengeOpen, useRealtimeFootballGrid } from './realtime/useRealtimeFootballGrid';
 import type { Locale } from '@/lib/i18n/messages';
 import { criterionLabel as localizedCriterionLabel } from './criterionLabel';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
@@ -155,10 +175,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: 'Go to sign in',
     unavailable: 'Football Tic Tac Toe is temporarily unavailable',
     unavailableBody: 'We could not start matchmaking right now. Your account and progress are safe.',
-    pickOne: 'Pick the footballer who fits both',
-    typeInstead: 'I know one — type it instead',
-    showOptions: 'Show four options',
-    loadingOptions: 'Finding four footballers…',
     rulesTitle: 'How answers count',
     famClub: 'Club',
     famCountry: 'Country',
@@ -259,10 +275,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: 'შესვლა',
     unavailable: 'იქს ნული დროებით მიუწვდომელია',
     unavailableBody: 'მატჩის ძიება ახლა ვერ დავიწყეთ. შენი ანგარიში და პროგრესი უსაფრთხოდაა.',
-    pickOne: 'აირჩიე ფეხბურთელი, რომელიც ორივე პირობას აკმაყოფილებს',
-    typeInstead: 'ერთი ვიცი — თავად დავწერ',
-    showOptions: 'ოთხი ვარიანტის ჩვენება',
-    loadingOptions: 'ოთხ ფეხბურთელს ვარჩევთ…',
     rulesTitle: 'როგორ ითვლება პასუხები',
     famClub: 'კლუბი',
     famCountry: 'ქვეყანა',
@@ -323,10 +335,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: 'Ir a iniciar sesión',
     unavailable: 'Tic Tac Toe futbolero no está disponible temporalmente',
     unavailableBody: 'No hemos podido iniciar la búsqueda de oponentes. Tu cuenta y tu progreso están seguros.',
-    pickOne: 'Elige al futbolista que cumple las dos pistas',
-    typeInstead: 'Me sé uno: prefiero escribirlo',
-    showOptions: 'Ver cuatro opciones',
-    loadingOptions: 'Buscando cuatro futbolistas…',
     rulesTitle: 'Cómo cuentan las respuestas',
     famClub: 'Club',
     famCountry: 'País',
@@ -467,10 +475,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: 'Girişe git',
     unavailable: 'Futbol XOX geçici olarak kullanılamıyor',
     unavailableBody: 'Şu anda eşleştirmeyi başlatamadık. Hesabın ve ilerlemen güvende.',
-    pickOne: 'İki ipucuna da uyan futbolcuyu seç',
-    typeInstead: 'Birini biliyorum, kendim yazacağım',
-    showOptions: 'Dört seçeneği göster',
-    loadingOptions: 'Dört futbolcu bulunuyor…',
     rulesTitle: 'Cevaplar nasıl sayılır',
     famClub: 'Kulüp',
     famCountry: 'Ülke',
@@ -571,10 +575,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: 'Перейти ко входу',
     unavailable: 'Футбольные крестики-нолики временно недоступны',
     unavailableBody: 'Сейчас не удалось найти соперника. Твой аккаунт и прогресс в безопасности.',
-    pickOne: 'Выбери футболиста, который подходит под обе подсказки',
-    typeInstead: 'Я знаю ответ — введу его сам',
-    showOptions: 'Показать четыре варианта',
-    loadingOptions: 'Ищем четырёх футболистов…',
     rulesTitle: 'Как засчитываются ответы',
     famClub: 'Клуб',
     famCountry: 'Страна',
@@ -675,10 +675,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: 'Ir para o login',
     unavailable: 'Jogo da Velha do Futebol está temporariamente indisponível',
     unavailableBody: 'Não foi possível iniciar a busca por adversários agora. Sua conta e seu progresso estão seguros.',
-    pickOne: 'Escolha o jogador que se encaixa nas duas dicas',
-    typeInstead: 'Já sei um — prefiro digitar',
-    showOptions: 'Ver quatro opções',
-    loadingOptions: 'Procurando quatro jogadores…',
     rulesTitle: 'Como as respostas são contabilizadas',
     famClub: 'Clube',
     famCountry: 'País',
@@ -779,10 +775,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: 'Zur Anmeldung',
     unavailable: 'Fußball Tic Tac Toe ist vorübergehend nicht verfügbar',
     unavailableBody: 'Die Gegnersuche konnte gerade nicht starten. Dein Konto und dein Fortschritt sind sicher.',
-    pickOne: 'Wähle den Fußballer, der zu beiden Hinweisen passt',
-    typeInstead: 'Ich kenne einen — lieber selbst eingeben',
-    showOptions: 'Vier Optionen anzeigen',
-    loadingOptions: 'Suche vier Fußballer…',
     rulesTitle: 'So zählen Antworten',
     famClub: 'Verein',
     famCountry: 'Land',
@@ -883,10 +875,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: "Masuk",
     unavailable: "Tic-Tac-Toe Sepak Bola sedang tidak tersedia",
     unavailableBody: "Kami belum bisa memulai pencarian lawan saat ini. Akun dan progresmu aman.",
-    pickOne: "Pilih pemain yang memenuhi kedua kriteria",
-    typeInstead: "Aku tahu jawabannya — ketik saja",
-    showOptions: "Tampilkan empat pilihan",
-    loadingOptions: "Mencari empat pemain…",
     rulesTitle: "Cara jawaban dihitung",
     famClub: "Klub",
     famCountry: "Negara",
@@ -987,10 +975,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: "الانتقال إلى تسجيل الدخول",
     unavailable: "إكس أو كرة القدم غير متاح مؤقتًا",
     unavailableBody: "تعذّر بدء البحث عن خصم الآن. حسابك وتقدمك محفوظان.",
-    pickOne: "اختر لاعب كرة القدم الذي تنطبق عليه الصفتان",
-    typeInstead: "أعرف لاعبًا — اكتب اسمه بدلًا من ذلك",
-    showOptions: "عرض أربعة خيارات",
-    loadingOptions: "جارٍ البحث عن أربعة لاعبين…",
     rulesTitle: "كيف تُحتسب الإجابات",
     famClub: "نادٍ",
     famCountry: "البلد",
@@ -1091,10 +1075,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: "Vai all'accesso",
     unavailable: "Il Tris di calcio è temporaneamente non disponibile",
     unavailableBody: "Al momento non è stato possibile avviare la ricerca di un avversario. Il tuo account e i tuoi progressi sono al sicuro.",
-    pickOne: "Scegli il calciatore che corrisponde a entrambi gli indizi",
-    typeInstead: "Ne conosco uno — scrivilo invece",
-    showOptions: "Mostra quattro opzioni",
-    loadingOptions: "Ricerca di quattro calciatori…",
     rulesTitle: "Come vengono valutate le risposte",
     famClub: "Squadra",
     famCountry: "Paese",
@@ -1195,10 +1175,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: 'Se connecter',
     unavailable: 'Morpion foot est temporairement indisponible',
     unavailableBody: 'Impossible de lancer la recherche d’adversaires. Ton compte et ta progression sont en sécurité.',
-    pickOne: 'Choisis le joueur qui correspond aux deux indices',
-    typeInstead: 'J’en connais un — saisis-le directement',
-    showOptions: 'Afficher quatre choix',
-    loadingOptions: 'Recherche de quatre joueurs…',
     rulesTitle: 'Comment les réponses sont validées',
     famClub: 'Club',
     famCountry: 'Pays',
@@ -1299,10 +1275,6 @@ export const FOOTBALL_GRID_COPY = {
     goSignIn: 'Σύνδεση',
     unavailable: 'Η Ποδοσφαιρική τρίλιζα δεν είναι προσωρινά διαθέσιμη',
     unavailableBody: 'Δεν μπορέσαμε να ξεκινήσουμε την αναζήτηση αντιπάλου τώρα. Ο λογαριασμός και η πρόοδός σου είναι ασφαλή.',
-    pickOne: 'Διάλεξε τον ποδοσφαιριστή που ταιριάζει και στα δύο στοιχεία',
-    typeInstead: 'Ξέρω έναν — προτιμώ να τον γράψω',
-    showOptions: 'Δες τέσσερις επιλογές',
-    loadingOptions: 'Αναζήτηση τεσσάρων ποδοσφαιριστών…',
     rulesTitle: 'Πώς μετράνε οι απαντήσεις',
     famClub: 'Σύλλογος',
     famCountry: 'Χώρα',
@@ -1364,13 +1336,13 @@ export function GridHud({
   const live = state.phase === 'turn';
   return (
     <div className="px-1 py-2">
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-        <div className="flex min-w-0 items-center gap-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 max-sm:px-9">
+        <div className="flex min-w-0 items-center gap-2 max-sm:flex-col max-sm:gap-0">
           <MatchHudAvatar customization={selfCustomization ?? null} side="player" rankPoints={selfRankPoints} />
-          <span className="truncate font-poppins text-xs font-black uppercase text-white">{selfName}</span>
+          <span dir="auto" className="max-w-full truncate font-poppins text-xs font-black uppercase text-white">{selfName}</span>
         </div>
         <div className="flex flex-col items-center">
-          <div className="flex h-9 min-w-[88px] items-center justify-center rounded-xl bg-brand-blue px-3 font-poppins text-xl font-black tabular-nums text-white">
+          <div className="scoreline flex h-9 min-w-[88px] items-center justify-center rounded-xl bg-brand-blue px-3 font-poppins text-xl font-black tabular-nums text-white">
             {myWins}<span className="mx-1.5 text-white/60">–</span>{theirWins}
           </div>
           {series && series.format !== 'single' && (
@@ -1379,8 +1351,8 @@ export function GridHud({
             </span>
           )}
         </div>
-        <div className="flex min-w-0 items-center justify-end gap-2">
-          <span className="truncate font-poppins text-xs font-black uppercase text-white">{opponent?.username ?? copy.opponent}</span>
+        <div className="flex min-w-0 items-center justify-end gap-2 max-sm:flex-col-reverse max-sm:gap-0">
+          <span dir="auto" className="max-w-full truncate font-poppins text-xs font-black uppercase text-white">{opponent?.username ?? copy.opponent}</span>
           <MatchHudAvatar
             customization={opponent?.avatarCustomization ?? { base: opponent?.avatarUrl ?? undefined }}
             side="opponent"
@@ -1389,7 +1361,7 @@ export function GridHud({
           />
         </div>
       </div>
-      <div className="mt-3 flex items-center gap-3">
+      <div className="mt-2 flex items-center gap-3">
         <span
           className={cn(
             'shrink-0 rounded-full px-3 py-1 font-poppins text-[11px] font-black uppercase tracking-wide',
@@ -1498,14 +1470,14 @@ export function SeriesSplash({
       <div className="mt-7 grid w-full max-w-md grid-cols-[1fr_auto_1fr] items-center gap-3">
         <div className="flex min-w-0 flex-col items-center gap-2">
           <AvatarDisplay customization={selfCustomization} size="lg" shape="square" assetResolver={resolveGridAvatarAsset} />
-          <span className="w-full truncate text-sm font-semibold uppercase">{selfName}</span>
+          <span dir="auto" className="w-full truncate text-center text-sm font-semibold uppercase">{selfName}</span>
         </div>
-        <div className="flex h-[51px] min-w-[120px] items-center justify-center rounded-[20px] bg-brand-blue px-6 text-[32px] font-semibold tabular-nums">
+        <div className="scoreline flex h-[51px] min-w-[120px] items-center justify-center rounded-[20px] bg-brand-blue px-6 text-[32px] font-semibold tabular-nums">
           {myWins}<span className="mx-1.5 text-white/60">–</span>{theirWins}
         </div>
         <div className="flex min-w-0 flex-col items-center gap-2">
           <AvatarDisplay customization={opponent?.avatarCustomization ?? { base: opponent?.avatarUrl ?? undefined }} size="lg" shape="square" className="-scale-x-100" assetResolver={resolveGridAvatarAsset} />
-          <span className="w-full truncate text-sm font-semibold uppercase">{opponent?.username ?? copy.opponent}</span>
+          <span dir="auto" className="w-full truncate text-center text-sm font-semibold uppercase">{opponent?.username ?? copy.opponent}</span>
         </div>
       </div>
       <p className="mt-4 text-xs font-black uppercase tracking-wide text-brand-yellow">{lead}</p>
@@ -1531,9 +1503,14 @@ export function footballGridSeriesGames(format: FootballGridSeriesInfo['format']
   return format === 'bo3' ? 3 : 1;
 }
 
-function useRemaining(deadlineAt: string | null, serverTimeOffsetMs: number): number {
-  const [remaining, setRemaining] = useState(0);
+function useRemaining(deadlineAt: string | null, serverTimeOffsetMs: number, frozen = false, startedAt?: string): number {
+  const [remaining, setRemaining] = useState(() => {
+    const deadline = deadlineAt ? Date.parse(deadlineAt) : NaN;
+    return Number.isFinite(deadline) ? Math.max(0, deadline - (Date.now() + serverTimeOffsetMs)) : 0;
+  });
   useEffect(() => {
+    // A live answer check stops both clocks: the shown time stays where it was until the next state.
+    if (frozen) return;
     const update = () => {
       const deadline = deadlineAt ? Date.parse(deadlineAt) : Number.NaN;
       setRemaining(Number.isFinite(deadline) ? Math.max(0, deadline - (Date.now() + serverTimeOffsetMs)) : 0);
@@ -1541,7 +1518,12 @@ function useRemaining(deadlineAt: string | null, serverTimeOffsetMs: number): nu
     update();
     const interval = window.setInterval(update, 100);
     return () => window.clearInterval(interval);
-  }, [deadlineAt, serverTimeOffsetMs]);
+  }, [deadlineAt, serverTimeOffsetMs, frozen]);
+  // Both players, including a rejoining tab, freeze at the server's original check time.
+  if (frozen && startedAt && deadlineAt) {
+    const left = Date.parse(deadlineAt) - Date.parse(startedAt);
+    if (Number.isFinite(left)) return Math.max(0, left);
+  }
   return remaining;
 }
 
@@ -1553,16 +1535,6 @@ const GRID_ACCENT = '#E04242';
 const FOOTBALL_GRID_BOARD_REVEAL_MS = 3_000;
 
 const resolveGridAvatarAsset = (asset: string) => footballGridAssetUrl(asset) ?? GRID_AVATAR_FALLBACK;
-
-/** Fixed roster the opponent card cycles through while searching (deterministic — no hydration drift). */
-const SEARCH_CYCLE_AVATARS: AvatarCustomization[] = [
-  { skin: 'skin_male_white', hair: 'hair_ronaldo_goat', jersey: 'jersey_real' },
-  { skin: 'skin_male_dark', hair: 'hair_cornrows', jersey: 'jersey_barcelona' },
-  { skin: 'skin_male_white_alt', hair: 'hair_wave', jersey: 'jersey_liverpool', facialHair: 'beard' },
-  { skin: 'skin_male_dark_alt', hair: 'hair_buzz', jersey: 'jersey_brazil_retro' },
-  { skin: 'skin_male_white', hair: 'hair_curly_crop', jersey: 'jersey_milan', glasses: 'glasses_wayfarer' },
-  { skin: 'skin_male_dark', hair: 'hair_hamsik', jersey: 'jersey_psg_retro' },
-];
 
 // The board assembles during the 5s pre-match countdown: headers and cells
 // pop in one by one (mount-time stagger — the board is hidden behind the
@@ -1616,7 +1588,7 @@ export function CriterionHeader({
   );
 }
 
-function ClaimedCell({ claim, isMine, claimedLabel, displayName }: { claim: FootballGridClaimState; isMine: boolean; claimedLabel: string; displayName?: string | null }) {
+function ClaimedCell({ claim, isMine, claimedLabel, displayName, portrait }: { claim: FootballGridClaimState; isMine: boolean; claimedLabel: string; displayName?: string | null; portrait?: ReactNode }) {
   return (
     <motion.div
       initial={{ scale: 0.4, opacity: 0 }}
@@ -1624,12 +1596,14 @@ function ClaimedCell({ claim, isMine, claimedLabel, displayName }: { claim: Foot
       transition={{ type: 'spring', stiffness: 420, damping: 18 }}
       className="absolute inset-0 flex flex-col items-center justify-center gap-1 overflow-hidden p-1"
     >
-      <FootballGridPortrait
-        source={claim.imageUrl}
-        playerId={claim.footballPlayerId}
-        className="size-11 shadow-[0_5px_15px_rgba(0,0,0,.35)] sm:size-12"
-      />
-      <StageLabel className={cn('w-full flex-1 text-center font-poppins text-[9px] font-black leading-tight sm:text-[10px]', isMine ? 'text-brand-cyan' : 'text-brand-red-soft')}>
+      {portrait ?? (
+        <FootballGridPortrait
+          source={claim.imageUrl}
+          playerId={claim.footballPlayerId}
+          className="size-11 shadow-[0_5px_15px_rgba(0,0,0,.35)] sm:size-12"
+        />
+      )}
+      <StageLabel className={cn('w-full flex-1 font-poppins text-[9px] font-black leading-tight sm:text-[10px]', isMine ? 'text-brand-cyan' : 'text-brand-red-soft')}>
         {displayName ?? claim.displayName ?? claimedLabel}
       </StageLabel>
       <motion.span
@@ -1653,6 +1627,7 @@ export function MatchBoard({
   highlightCells = null,
   activeUserId,
   takeableCells = null,
+  renderPortrait,
 }: {
   state: FootballGridState;
   selfUserId: string;
@@ -1667,6 +1642,8 @@ export function MatchBoard({
   selectableCells?: number[] | null;
   /** Training: the completed line, lit up before the results. */
   highlightCells?: number[] | null;
+  /** Dev labs with invented players (no photos): draws a claim's face instead of the portrait image. */
+  renderPortrait?: (claim: FootballGridClaimState) => ReactNode;
 }) {
   const claims = useMemo(() => new Map(state.claims.map((claim) => [claim.cellIndex, claim])), [state.claims]);
   // Claims carry the canonical English name; Georgian, Russian and Greek players see the roster's name in their alphabet.
@@ -1677,7 +1654,7 @@ export function MatchBoard({
     const player = localizedNames ? rosterById.get(claim.footballPlayerId) : undefined;
     return player ? localizedPlayerName(locale, claim.displayName ?? player.nameEn, player) : null;
   };
-  const isMyTurn = state.phase === 'turn' && state.currentPlayerUserId === (activeUserId ?? selfUserId);
+  const isMyTurn = state.phase === 'turn' && state.currentPlayerUserId === (activeUserId ?? selfUserId) && !challengeOpen(state);
   return (
     <motion.div
       variants={BOARD_BUILD_CONTAINER}
@@ -1724,7 +1701,7 @@ export function MatchBoard({
                 !selectable && !claim && 'opacity-60',
               )}
             >
-              {claim ? <ClaimedCell claim={claim} isMine={claim.claimantUserId === selfUserId} claimedLabel={FOOTBALL_GRID_COPY[locale].claimed} displayName={claimName(claim)} /> : (
+              {claim ? <ClaimedCell claim={claim} isMine={claim.claimantUserId === selfUserId} claimedLabel={FOOTBALL_GRID_COPY[locale].claimed} displayName={name} portrait={renderPortrait?.(claim)} /> : (
                 <span className="absolute inset-0 grid place-items-center font-poppins text-lg font-black text-white/15">·</span>
               )}
             </motion.button>
@@ -1733,6 +1710,19 @@ export function MatchBoard({
       ])}
     </motion.div>
   );
+}
+
+export function gridFriendTarget(
+  state: FootballGridState,
+  opponent: OpponentInfo | null,
+  selfId: string,
+  allowed: boolean,
+): string | undefined {
+  if (!allowed || !opponent || opponent.isAiOpponent || opponent.id === selfId) return;
+  if (state.phase !== 'terminal' || state.status === 'cancelled' || state.completionReason === 'loading_no_show'
+      || state.completionReason === 'administrative_cancel') return;
+  // Computer players included, like Auction: a button only people get would give them away.
+  return state.players.find((player) => player.userId === opponent.id)?.userId;
 }
 
 /** Results hero — title, why-it-ended note, avatars and the claims/series score (shared with the training results). */
@@ -1745,8 +1735,10 @@ export function GridResultHero({
   selfCustomization,
   opponentName,
   opponentCustomization,
+  friendTargetId,
   myScore,
   theirScore,
+  scoreLabel,
 }: {
   copy: FootballGridCopy;
   title: string;
@@ -1756,17 +1748,21 @@ export function GridResultHero({
   selfCustomization: Parameters<typeof AvatarDisplay>[0]['customization'];
   opponentName: string;
   opponentCustomization: Parameters<typeof AvatarDisplay>[0]['customization'];
+  friendTargetId?: string;
   myScore: number;
   theirScore: number;
+  /** What the score counts, when it is not the squares of one board. */
+  scoreLabel?: string | null;
 }) {
   return (
     <>
       <p className="text-xs font-black uppercase tracking-[0.22em] text-white/40">{copy.title}</p>
       <h1
         className={cn(
-          'mt-2 font-poppins text-[2.5rem] font-black uppercase leading-[1.3] tracking-[0] sm:text-[3rem]',
+          'mt-2 font-poppins text-[length:min(2.5rem,var(--fit))] font-black uppercase leading-[1.3] tracking-[0] sm:text-[3rem]',
           tone === 'win' ? 'text-brand-green' : tone === 'draw' ? 'text-brand-yellow' : 'text-brand-red',
         )}
+        style={fitTitle(title, '5rem')}
       >
         {title}
       </h1>
@@ -1776,37 +1772,18 @@ export function GridResultHero({
         </p>
       )}
 
-      {/* Player · score · opponent — mirrors the ranked results hero. */}
-      <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-5">
-        <div className="flex min-w-0 flex-col items-center gap-2">
-          <AvatarDisplay
-            customization={selfCustomization}
-            size="lg"
-            shape="square"
-            assetResolver={resolveGridAvatarAsset}
-          />
-          <span className="w-full truncate text-sm font-semibold uppercase text-white">{selfName}</span>
+      <ResultSeats
+        seats={[{ name: selfName, avatar: selfCustomization }, { name: opponentName, avatar: opponentCustomization }]}
+        me={0} rival={1} youLabel={selfName} outcome={tone}
+        scores={[<AnimatedCounter key="self" from={0} to={myScore} delay={0.25} />, <AnimatedCounter key="other" from={0} to={theirScore} delay={0.25} />]}
+      >
+        {scoreLabel && <p className="mt-1.5 text-center text-xs font-bold text-white/70">{scoreLabel}</p>}
+      </ResultSeats>
+      {friendTargetId && (
+        <div className="mt-2 flex justify-end">
+          <AddOpponentFriendButton opponentId={friendTargetId} opponentUsername={opponentName} />
         </div>
-
-        <div className="flex flex-col items-center">
-          <div className="flex h-[44px] min-w-[110px] items-center justify-center rounded-[20px] bg-brand-blue px-5 text-2xl font-semibold tabular-nums text-white sm:h-[51px] sm:min-w-[133px] sm:px-6 sm:text-[36px]">
-            <AnimatedCounter from={0} to={myScore} delay={0.25} />
-            <span className="mx-1 sm:mx-1.5">:</span>
-            <AnimatedCounter from={0} to={theirScore} delay={0.25} />
-          </div>
-        </div>
-
-        <div className="flex min-w-0 flex-col items-center gap-2">
-          <AvatarDisplay
-            customization={opponentCustomization}
-            size="lg"
-            shape="square"
-            className="-scale-x-100"
-            assetResolver={resolveGridAvatarAsset}
-          />
-          <span className="w-full truncate text-sm font-semibold uppercase text-white">{opponentName}</span>
-        </div>
-      </div>
+      )}
     </>
   );
 }
@@ -1931,51 +1908,6 @@ function ThinkingDots() {
 }
 
 /** Loads the release roster once per page and keeps it for every turn. */
-const OPTION_NAME_SIZES = [13, 12, 11, 10, 9];
-const OPTIONS_RETRY_MS = 3_500;
-const OPTIONS_REQUEST_TRIES = 4;
-
-// A long surname must not wrap in the middle: the text shrinks until every word fits on a line.
-function OptionName({ name }: { name: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-
-  useLayoutEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    let fittedWidth = -1;
-    const fit = () => {
-      if (node.clientWidth === fittedWidth) return;
-      fittedWidth = node.clientWidth;
-      node.style.overflowWrap = 'normal';
-      for (const size of OPTION_NAME_SIZES) {
-        node.style.fontSize = `${size}px`;
-        if (node.scrollWidth <= node.clientWidth) return;
-      }
-      node.style.fontSize = '11px';
-      node.style.overflowWrap = 'anywhere';
-    };
-    fit();
-    let live = true;
-    void document.fonts?.ready.then(() => {
-      if (!live) return;
-      fittedWidth = -1;
-      fit();
-    });
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
-    observer?.observe(node);
-    return () => {
-      live = false;
-      observer?.disconnect();
-    };
-  }, [name]);
-
-  return (
-    <span ref={ref} className="min-w-0 flex-1 font-poppins text-[13px] font-bold leading-tight text-white">
-      {name}
-    </span>
-  );
-}
-
 const LOCALIZED_NAME_LOCALES = new Set<string>(['ka', 'ru', 'el']);
 
 function useGridTypeaheadRoster(enabled = true): GridTypeaheadPreparedPlayer[] {
@@ -2018,10 +1950,9 @@ export function FootballGridTurnPanel({
   onReport,
   onCancel,
   roster: rosterOverride,
-  choice,
-  prefersTyping: givenPrefersTyping,
-  onPrefersTypingChange,
   sheetNotice,
+  checkMessage,
+  portalSheet = false,
 }: {
   state: FootballGridState;
   locale: Locale;
@@ -2038,33 +1969,20 @@ export function FootballGridTurnPanel({
   onCancel?: () => void;
   /** Training: a fixed roster for the suggestions instead of the fetched one (guests have no session to fetch with). */
   roster?: GridTypeaheadPreparedPlayer[];
-  /**
-   * Pick-from-four: the footballers offered for the selected cell (undefined while they load, null when the cell
-   * has none to offer, which falls back to typing). Absent in a match that is typed only.
-   */
-  choice?: { options: FootballGridOption[] | null | undefined; onPick: (option: FootballGridOption) => void };
-  /** Same phone: the panel is rebuilt for each player, so the screen keeps each one's "type it instead". */
-  prefersTyping?: boolean;
-  onPrefersTypingChange?: (value: boolean) => void;
   /** Said inside the open sheet, where the player is looking (a name that could be several footballers). */
   sheetNotice?: string | null;
+  checkMessage?: string;
+  /** The panel sits in a blurred or scrolling box, which would hold the fixed sheet inside it: draw it on the page. */
+  portalSheet?: boolean;
 }) {
   const copy = FOOTBALL_GRID_COPY[locale];
-  // The player may always type instead; the choice is remembered for the rest of the match.
-  const [ownPrefersTyping, setOwnPrefersTyping] = useState(false);
-  const prefersTyping = givenPrefersTyping ?? ownPrefersTyping;
-  const setPrefersTyping = (value: boolean) => {
-    setOwnPrefersTyping(value);
-    onPrefersTypingChange?.(value);
-  };
-  const picking = Boolean(choice) && !prefersTyping && choice?.options !== null;
   const fetchedRoster = useGridTypeaheadRoster(rosterOverride === undefined);
   const roster = rosterOverride ?? fetchedRoster;
   const [highlightIndex, setHighlightIndex] = useState(-1);
   const [suggestionsDismissed, setSuggestionsDismissed] = useState(false);
   const suggestions = useMemo(() => (
-    pending || suggestionsDismissed || picking ? [] : searchGridPlayers(roster, answer, locale, 6)
-  ), [roster, answer, locale, pending, suggestionsDismissed, picking]);
+    pending || suggestionsDismissed ? [] : searchGridPlayers(roster, answer, locale, 6)
+  ), [roster, answer, locale, pending, suggestionsDismissed]);
 
   // Picking a suggestion FILLS the box; the player still presses submit. The
   // list spans the whole roster (it cannot be filtered to the cell's valid
@@ -2087,6 +2005,18 @@ export function FootballGridTurnPanel({
   };
 
   const handleAnswerKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    // Composition keys belong to the keyboard's candidate list, even
+    // when WebKit exposes only the legacy IME key code.
+    if (composingAnswer(event)) {
+      if (event.key === 'Enter') event.preventDefault();
+      return;
+    }
+    if (isAndroidSend(event)) {
+      event.preventDefault();
+      if (highlightIndex >= 0 && suggestions[highlightIndex]) pickSuggestion(highlightIndex);
+      else if (!pending && answer.trim()) event.currentTarget.form?.requestSubmit();
+      return;
+    }
     if (suggestions.length === 0) return;
     if (event.key === 'ArrowDown') {
       event.preventDefault();
@@ -2108,27 +2038,17 @@ export function FootballGridTurnPanel({
   const cellPicked = selectedCell !== null && Boolean(selectedRow) && Boolean(selectedColumn);
   // The form no longer remounts per cell, so refocus the box on every pick.
   const answerInputRef = useRef<HTMLInputElement | null>(null);
-  const optionsRef = useRef<HTMLDivElement | null>(null);
-  const optionsReady = Boolean(choice?.options);
-  // Keyboard focus follows the sheet: the box when typing, the options when picking.
   useEffect(() => {
     if (!isMyTurn || !cellPicked) return;
-    if (!picking) answerInputRef.current?.focus();
-    else optionsRef.current?.focus();
-  }, [cellPicked, isMyTurn, picking, selectedCell]);
-  // The four arriving moves focus onto the first of them, but only while the player is picking: someone who
-  // chose to type keeps their place.
-  useEffect(() => {
-    if (!isMyTurn || !cellPicked || !picking || !optionsReady) return;
-    optionsRef.current?.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus();
-  }, [cellPicked, isMyTurn, optionsReady, picking, selectedCell]);
+    answerInputRef.current?.focus();
+  }, [cellPicked, isMyTurn, selectedCell]);
   // iOS lays fixed elements against the layout viewport, so the on-screen
   // keyboard would cover the sheet's buttons; track the visual viewport instead.
-  const [keyboardInset, setKeyboardInset] = useState(0);
+  const [visualBox, setVisualBox] = useState<{top:number;height:number} | null>(null);
   useEffect(() => {
     const viewport = typeof window !== 'undefined' ? window.visualViewport : null;
     if (!viewport || !(isMyTurn && cellPicked)) return;
-    const update = () => setKeyboardInset(Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop));
+    const update = () => setVisualBox({top:viewport.offsetTop, height:viewport.height});
     const frame = window.requestAnimationFrame(update);
     viewport.addEventListener('resize', update);
     viewport.addEventListener('scroll', update);
@@ -2136,7 +2056,7 @@ export function FootballGridTurnPanel({
       window.cancelAnimationFrame(frame);
       viewport.removeEventListener('resize', update);
       viewport.removeEventListener('scroll', update);
-      setKeyboardInset(0);
+      setVisualBox(null);
     };
   }, [cellPicked, isMyTurn]);
 
@@ -2144,6 +2064,122 @@ export function FootballGridTurnPanel({
     localizedCriterionLabel(criterion, locale)
   );
 
+  const sheet = (
+      <AnimatePresence>
+        {isMyTurn && cellPicked && selectedRow && selectedColumn && (
+          <motion.div
+            key="answer-sheet"
+            className="fixed inset-x-0 top-0 z-[100] flex items-end justify-center sm:items-center"
+            style={visualBox ?? {bottom:0}}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onKeyDown={(event) => {
+              // Escape closes the sheet once the suggestion list is already gone.
+              if (composingAnswer(event)) return;
+              if (event.key === 'Escape' && suggestions.length === 0) { event.preventDefault(); onCancel?.(); }
+            }}
+          >
+            <button type="button" aria-label={copy.cancelPick} onClick={onCancel} className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" />
+            <motion.form
+              role="dialog"
+              aria-modal="true"
+              onSubmit={(event) => { if (!cellPicked) { event.preventDefault(); return; } onSubmit(event); }}
+              initial={{ y: 48, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 48, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+              className={cn(
+                'relative max-h-full overflow-y-auto w-full max-w-md rounded-t-3xl border-t-2 bg-surface-card px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4 shadow-2xl shadow-black/50 sm:rounded-3xl sm:border-2 sm:pb-4',
+                feedback === 'wrong' || feedback === 'already_used' ? 'border-brand-red/70' : 'border-white/15',
+              )}
+            >
+              {checkMessage && <CheckStatus message={checkMessage} />}
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
+              {/* Both criteria in full: logo on a light chip, label wrapping to two lines. */}
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                {[selectedRow, selectedColumn].map((criterion, index) => (
+                  <Fragment key={`${index === 0 ? 'row' : 'col'}-${criterion.id}`}>
+                    {index === 1 && <span className="font-poppins text-lg font-black text-white/40">×</span>}
+                    <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
+                      <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-white/90 p-1.5">
+                        <CriterionAsset criterion={criterion} className="size-full text-surface-card ring-0" />
+                      </div>
+                      <span className="break-words font-poppins text-[11px] font-black uppercase leading-tight text-white [overflow-wrap:anywhere]">
+                        {criterionLabel(criterion)}
+                      </span>
+                    </div>
+                  </Fragment>
+                ))}
+              </div>
+              {sheetNotice && (
+                <p role="status" data-grid-anchor="sheet-notice" className="mt-3 text-center font-poppins text-xs font-bold text-brand-yellow">{sheetNotice}</p>
+              )}
+              <input
+                ref={answerInputRef}
+                data-grid-anchor="answer-input"
+                autoFocus
+                value={answer}
+                onChange={(event) => handleAnswerChange(event.target.value)}
+                onKeyDown={handleAnswerKeyDown}
+                placeholder={copy.answerPlaceholder}
+                maxLength={100}
+                {...answerInputProps}
+                role="combobox"
+                aria-expanded={suggestions.length > 0}
+                aria-controls="grid-typeahead-listbox"
+                className="mt-3 h-12 w-full rounded-xl border-none bg-brand-blue px-3 text-base font-bold text-white outline-none placeholder:text-white/60"
+                style={locale === 'ar' ? { textAlign: 'right' } : undefined}
+              />
+              <ul
+                id="grid-typeahead-listbox"
+                role="listbox"
+                className={cn('mt-2 max-h-[min(14rem,23dvh)] overflow-y-auto rounded-xl bg-white/[0.04]', suggestions.length === 0 && 'hidden')}
+              >
+                {suggestions.map((suggestion, index) => (
+                  <li key={suggestion.id} role="option" aria-selected={index === highlightIndex}>
+                    <button
+                      type="button"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => pickSuggestion(index)}
+                      onMouseEnter={() => setHighlightIndex(index)}
+                      className={cn(
+                        'flex w-full items-baseline justify-between gap-2 border-b border-white/5 px-3 py-3 text-start last:border-b-0',
+                        index === highlightIndex ? 'bg-brand-blue/40' : 'hover:bg-white/5',
+                      )}
+                    >
+                      <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] font-poppins text-sm font-bold text-white">
+                        {localizedPlayerName(locale, suggestion.nameEn, suggestion)}
+                      </span>
+                      {localizedPlayerName(locale, suggestion.nameEn, suggestion) !== suggestion.nameEn && (
+                        <span className="shrink-0 font-poppins text-[10px] font-semibold text-white/40">{suggestion.nameEn}</span>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  onClick={onCancel}
+                  className="h-12 flex-1 rounded-xl border-2 border-white/15 font-poppins text-xs font-black uppercase tracking-wide text-white/80 hover:bg-white/5"
+                >
+                  {copy.cancelPick}
+                </button>
+                  <button
+                    type="submit"
+                    data-grid-anchor="submit"
+                    disabled={!answer.trim() || pending}
+                    className="h-12 flex-[1.4] rounded-xl bg-brand-green font-poppins text-xs font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep disabled:opacity-50"
+                  >
+                    {pending ? <LoaderCircle className="mx-auto size-5 animate-spin" /> : copy.submit}
+                  </button>
+              </div>
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
+  );
   return (
     <div className="mt-3 flex-1">
       <AnimatePresence mode="wait">
@@ -2152,7 +2188,8 @@ export function FootballGridTurnPanel({
             key="opponent-turn"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            // Gone at once when the turn comes back: a fade here kept "Opponent is thinking" up under "Your turn".
+            exit={{ opacity: 0, transition: { duration: 0 } }}
             className="rounded-2xl border-2 border-brand-red-soft/30 bg-brand-red-soft/[0.06] p-3 text-center"
           >
             <span className="inline-flex items-baseline font-poppins text-sm font-black uppercase tracking-wide text-brand-red-soft">
@@ -2186,165 +2223,11 @@ export function FootballGridTurnPanel({
         )}
       </AnimatePresence>
 
+      {checkMessage && !(isMyTurn && cellPicked) && <CheckStatus message={checkMessage} />}
       {/* Player search sheet — slides up from the bottom once a cell is picked
           (Tiki-Taka-Toe style): criteria recap, search box, inline suggestions,
           cancel + submit. Closes when the turn resolves or the player cancels. */}
-      <AnimatePresence>
-        {isMyTurn && cellPicked && selectedRow && selectedColumn && (
-          <motion.div
-            key="answer-sheet"
-            className="fixed inset-x-0 top-0 z-[100] flex items-end justify-center sm:items-center"
-            style={{ bottom: keyboardInset }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onKeyDown={(event) => {
-              // Escape closes the sheet once the suggestion list is already gone.
-              if (event.key === 'Escape' && suggestions.length === 0) { event.preventDefault(); onCancel?.(); }
-            }}
-          >
-            <button type="button" aria-label={copy.cancelPick} onClick={onCancel} className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" />
-            <motion.form
-              role="dialog"
-              aria-modal="true"
-              onSubmit={(event) => { if (!cellPicked) { event.preventDefault(); return; } onSubmit(event); }}
-              initial={{ y: 48, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 48, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-              className={cn(
-                'relative w-full max-w-md rounded-t-3xl border-t-2 bg-surface-card px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4 shadow-2xl shadow-black/50 sm:rounded-3xl sm:border-2 sm:pb-4',
-                feedback === 'wrong' || feedback === 'already_used' ? 'border-brand-red/70' : 'border-white/15',
-              )}
-            >
-              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
-              {/* Both criteria in full: logo on a light chip, label wrapping to two lines. */}
-              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-                {[selectedRow, selectedColumn].map((criterion, index) => (
-                  <Fragment key={`${index === 0 ? 'row' : 'col'}-${criterion.id}`}>
-                    {index === 1 && <span className="font-poppins text-lg font-black text-white/40">×</span>}
-                    <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
-                      <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-white/90 p-1.5">
-                        <CriterionAsset criterion={criterion} className="size-full text-surface-card ring-0" />
-                      </div>
-                      <span className="break-words font-poppins text-[11px] font-black uppercase leading-tight text-white [overflow-wrap:anywhere]">
-                        {criterionLabel(criterion)}
-                      </span>
-                    </div>
-                  </Fragment>
-                ))}
-              </div>
-              {picking && (
-                <div ref={optionsRef} tabIndex={-1} className="mt-3 outline-none" data-grid-anchor="options">
-                  <p className="text-center font-poppins text-[11px] font-bold uppercase tracking-wide text-white/60">
-                    {choice?.options ? copy.pickOne : copy.loadingOptions}
-                  </p>
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    {(choice?.options ?? Array.from({ length: 4 }, () => null)).map((option, index) => (
-                      <button
-                        key={option?.playerId ?? `loading-${index}`}
-                        type="button"
-                        disabled={!option || pending}
-                        onClick={() => { if (option) choice?.onPick(option); }}
-                        className="flex min-h-[4.25rem] min-w-0 items-center gap-2 rounded-xl border-2 border-white/10 bg-white/[0.04] px-2 py-2 text-left transition-colors hover:border-brand-cyan/60 hover:bg-brand-cyan/[0.08] disabled:opacity-50"
-                      >
-                        {option ? (
-                          <>
-                            <FootballGridPortrait source={option.imageUrl} playerId={option.playerId} className="size-8 shrink-0 min-[360px]:size-9 min-[400px]:size-10" />
-                            <OptionName name={localizedPlayerName(locale, option.name, option)} />
-                          </>
-                        ) : (
-                          <span className="mx-auto h-3 w-2/3 animate-pulse rounded-full bg-white/10" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setPrefersTyping(true)}
-                    className="mt-3 w-full text-center font-poppins text-xs font-bold text-white/60 underline decoration-white/25 underline-offset-4"
-                  >
-                    {copy.typeInstead}
-                  </button>
-                </div>
-              )}
-              {!picking && choice && choice.options !== null && (
-                <button
-                  type="button"
-                  onClick={() => setPrefersTyping(false)}
-                  className="mt-3 w-full text-center font-poppins text-xs font-bold text-white/60 underline decoration-white/25 underline-offset-4"
-                >
-                  {copy.showOptions}
-                </button>
-              )}
-              {sheetNotice && (
-                <p role="status" data-grid-anchor="sheet-notice" className="mt-3 text-center font-poppins text-xs font-bold text-brand-yellow">{sheetNotice}</p>
-              )}
-              <input
-                ref={answerInputRef}
-                data-grid-anchor="answer-input"
-                autoFocus={!picking}
-                hidden={picking}
-                value={answer}
-                onChange={(event) => handleAnswerChange(event.target.value)}
-                onKeyDown={handleAnswerKeyDown}
-                placeholder={copy.answerPlaceholder}
-                maxLength={100}
-                autoComplete="off"
-                role="combobox"
-                aria-expanded={suggestions.length > 0}
-                aria-controls="grid-typeahead-listbox"
-                className="mt-3 h-12 w-full rounded-xl border-none bg-brand-blue px-3 text-base font-bold text-white outline-none placeholder:text-white/60"
-              />
-              <ul
-                id="grid-typeahead-listbox"
-                role="listbox"
-                className={cn('mt-2 max-h-56 overflow-y-auto rounded-xl bg-white/[0.04]', suggestions.length === 0 && 'hidden')}
-              >
-                {suggestions.map((suggestion, index) => (
-                  <li key={suggestion.id} role="option" aria-selected={index === highlightIndex}>
-                    <button
-                      type="button"
-                      onMouseDown={(event) => { event.preventDefault(); pickSuggestion(index); }}
-                      onMouseEnter={() => setHighlightIndex(index)}
-                      className={cn(
-                        'flex w-full items-baseline justify-between gap-2 border-b border-white/5 px-3 py-3 text-left last:border-b-0',
-                        index === highlightIndex ? 'bg-brand-blue/40' : 'hover:bg-white/5',
-                      )}
-                    >
-                      <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] font-poppins text-sm font-bold text-white">
-                        {localizedPlayerName(locale, suggestion.nameEn, suggestion)}
-                      </span>
-                      {localizedPlayerName(locale, suggestion.nameEn, suggestion) !== suggestion.nameEn && (
-                        <span className="shrink-0 font-poppins text-[10px] font-semibold text-white/40">{suggestion.nameEn}</span>
-                      )}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-3 flex gap-2">
-                <button
-                  type="button"
-                  onClick={onCancel}
-                  className="h-12 flex-1 rounded-xl border-2 border-white/15 font-poppins text-xs font-black uppercase tracking-wide text-white/80 hover:bg-white/5"
-                >
-                  {copy.cancelPick}
-                </button>
-                {!picking && (
-                  <button
-                    type="submit"
-                    data-grid-anchor="submit"
-                    disabled={!answer.trim() || pending}
-                    className="h-12 flex-[1.4] rounded-xl bg-brand-green font-poppins text-xs font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep disabled:opacity-50"
-                  >
-                    {pending ? <LoaderCircle className="mx-auto size-5 animate-spin" /> : copy.submit}
-                  </button>
-                )}
-              </div>
-            </motion.form>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {portalSheet ? createPortal(sheet, document.body) : sheet}
     </div>
   );
 }
@@ -2409,12 +2292,6 @@ export function SearchScreen({
   copy: FootballGridCopy;
 }) {
   const paired = status === 'pairing' || status === 'matched';
-  const [cycleIndex, setCycleIndex] = useState(0);
-  useEffect(() => {
-    if (opponent || paired) return;
-    const interval = window.setInterval(() => setCycleIndex((index) => (index + 1) % SEARCH_CYCLE_AVATARS.length), 650);
-    return () => window.clearInterval(interval);
-  }, [opponent, paired]);
   // Elapsed search clock (ranked/auction parity): starts when the search
   // screen mounts, freezes once an opponent is locked in.
   // Stamped inside the effect: Date.now() during render is impure (and lints).
@@ -2430,88 +2307,25 @@ export function SearchScreen({
     return () => window.clearInterval(interval);
   }, [opponent, paired, queuedAt]);
   const elapsedLabel = `${Math.floor(elapsedSeconds / 60)}:${String(elapsedSeconds % 60).padStart(2, '0')}`;
-  const opponentCustomization = opponent
-    ? opponent.avatarCustomization ?? { base: opponent.avatarUrl ?? undefined }
-    : SEARCH_CYCLE_AVATARS[cycleIndex];
   return (
     <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 py-10 text-white" style={GRID_BACKGROUND_STYLE}>
-      <div className="relative z-10 w-full max-w-xl text-center">
+      <div className="relative z-10 w-full max-w-4xl text-center">
         <h1 className="text-3xl font-black uppercase tracking-tight sm:text-5xl">{opponent || status === 'pairing' ? copy.ready : copy.searching}</h1>
         <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-white/55 sm:text-base">{opponent ? copy.getReady : status === 'pairing' ? copy.matching : copy.searchingBody}</p>
         {!opponent && !paired && (
           <p className="mt-2 font-poppins text-lg font-black tabular-nums text-white/70">{elapsedLabel}</p>
         )}
 
-        <div className="relative mx-auto my-10 grid max-w-sm grid-cols-[1fr_auto_1fr] items-center gap-4">
-          <div className="rounded-[28px] bg-brand-blue p-4 shadow-[0_14px_40px_rgba(22,69,255,.35)]">
-            <AvatarDisplay customization={customization ?? { base: avatar }} size="lg" className="mx-auto" assetResolver={resolveGridAvatarAsset} />
-            <p className="mt-2 truncate text-sm font-black text-white">{playerName}</p>
-          </div>
-          <div className="relative z-10 grid place-items-center">
-            <motion.div
-              className="relative grid size-12 place-items-center rounded-full bg-white text-lg font-black text-surface-page shadow-[0_10px_30px_rgba(0,0,0,.4)]"
-              animate={opponent ? { scale: [1, 1.25, 1], rotate: [0, -8, 8, 0] } : { scale: 1 }}
-              transition={{ duration: 0.6, ease: 'easeInOut' }}
-            >
-              VS
-            </motion.div>
-          </div>
-          <div className="relative overflow-hidden rounded-[28px] bg-brand-yellow p-4 text-surface-page shadow-[0_14px_40px_rgba(255,229,0,.22)]">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div
-                key={opponent ? 'opponent' : paired ? 'silhouette' : cycleIndex}
-                initial={{ opacity: 0, rotateY: 90, scale: 0.8 }}
-                animate={{ opacity: opponent ? 1 : 0.85, rotateY: 0, scale: 1 }}
-                exit={{ opacity: 0, rotateY: -90, scale: 0.8 }}
-                transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-                style={{ transformPerspective: 600 }}
-              >
-                <AvatarDisplay
-                  customization={opponentCustomization}
-                  size="lg"
-                  className={cn('mx-auto -scale-x-100', !opponent && paired && 'opacity-50 brightness-0')}
-                  assetResolver={resolveGridAvatarAsset}
-                />
-              </motion.div>
-            </AnimatePresence>
-            {opponent ? (
-              <p className="mt-2 truncate text-sm font-black">{opponent.username}</p>
-            ) : (
-              <div className="mx-auto mt-3 h-3 w-20 animate-pulse rounded-full bg-black/15" />
-            )}
-          </div>
+        <div className="my-8 sm:my-10">
+          <SearchStage
+            scene={tttScene}
+            me={{ name: playerName, customization: customization ?? { base: avatar } }}
+            opponent={opponent ? { name: opponent.username, customization: opponent.avatarCustomization ?? { base: opponent.avatarUrl ?? undefined } } : null}
+            found={Boolean(opponent)}
+            countdown={countdownSeconds}
+            waitingLabel={copy.searchingBody}
+          />
         </div>
-
-        {countdownSeconds !== null ? (
-          <div className="mb-9 grid h-24 place-items-center">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.p
-                key={countdownSeconds}
-                initial={{ scale: 0.5, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 1.4, opacity: 0 }}
-                transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-                className="text-7xl font-black tabular-nums text-brand-yellow"
-              >
-                {countdownSeconds}
-              </motion.p>
-            </AnimatePresence>
-          </div>
-        ) : (
-          <div className="mx-auto mb-9 grid w-36 grid-cols-3 gap-2">
-            {Array.from({ length: 9 }, (_, index) => (
-              <motion.span
-                key={index}
-                className="aspect-square rounded-lg bg-white/[0.06]"
-                animate={{
-                  backgroundColor: ['rgba(255,255,255,.06)', index % 2 ? '#1645ff' : '#ffe500', 'rgba(255,255,255,.06)'],
-                  scale: [1, 1.12, 1],
-                }}
-                transition={{ repeat: Infinity, duration: 1.8, delay: (index % 3) * 0.14 + Math.floor(index / 3) * 0.14, ease: 'easeInOut' }}
-              />
-            ))}
-          </div>
-        )}
 
         {!opponent && (
           <button type="button" onClick={onCancel} className="rounded-2xl border border-white/15 px-6 py-3 text-sm font-bold text-white/70 transition hover:bg-white/5 hover:text-white">
@@ -2613,7 +2427,7 @@ export function PhaseOverlay({ state, remaining, copy, selfDisconnected = false 
   // blurring everything out.
   if (state.phase === 'countdown') {
     return (
-      <div className="pointer-events-none absolute inset-x-0 top-2 z-30 flex justify-center">
+      <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 z-30 flex justify-center">
         <motion.div
           initial={{ y: -16, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -2684,10 +2498,17 @@ export function completionNote(reason: FootballGridCompletionReason | null, won:
   }
 }
 
+/** Under a series result, a note about how one board ended says it is about the last board. */
+export function resultNote(state: Pick<FootballGridState, 'completionReason'>, won: boolean, draw: boolean, copy: FootballGridCopy, locale: Locale, series: boolean) {
+  const note = completionNote(state.completionReason, won, draw, copy);
+  if (!note || !series || (state.completionReason !== 'board_dead' && state.completionReason !== 'draw_agreed')) return note;
+  return `${GRID_REVIEW_COPY[locale].lastBoard}${labelColon(locale)} ${note}`;
+}
+
 export function FootballGridFlowScreen() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { locale } = useLocale();
+  const { locale, t } = useLocale();
   const copy = FOOTBALL_GRID_COPY[locale];
   const { player } = usePlayer();
   const authStatus = useAuthStore((current) => current.status);
@@ -2720,12 +2541,16 @@ export function FootballGridFlowScreen() {
       : null
   ), [liveState]);
   const finishedMatchId = liveState?.phase === 'terminal' ? liveState.matchId : null;
+  const provedWin = liveState?.phase === 'terminal' && liveState.challenge?.status === 'resolved'
+    && liveState.challenge.pendingWin && liveState.challenge.outcome === 'passed';
   const showingWinLine = winLine !== null && finishedMatchId !== null && finishedMatchId === watchedMatchId && finishedMatchId !== lineShownMatchId;
   useEffect(() => {
     if (!showingWinLine || !finishedMatchId) return;
-    const timer = window.setTimeout(() => setLineShownMatchId(finishedMatchId), GRID_WIN_LINE_HOLD_MS);
+    const hold = SEASON_3_ENABLED ? GRID_WALL_WIN_HOLD_MS : GRID_WIN_LINE_HOLD_MS;
+    // A win that a "Prove it" quiz just upheld: the deciding answer and its result card are seen first.
+    const timer = window.setTimeout(() => setLineShownMatchId(finishedMatchId), provedWin ? Math.max(hold, CHALLENGE_REVEAL_MS) : hold);
     return () => window.clearTimeout(timer);
-  }, [finishedMatchId, showingWinLine]);
+  }, [finishedMatchId, showingWinLine, provedWin]);
 
   const grid = useRealtimeFootballGrid({
     holdCompletionAck: showingWinLine,
@@ -2763,6 +2588,11 @@ export function FootballGridFlowScreen() {
   const [answer, setAnswer] = useState('');
   const [showQuit, setShowQuit] = useState(false);
   // The match this player has already seen the showdown intro for.
+  // Grid settles once per series, under its series id, even for a one-board series.
+  // Asked by the board id (the server finds its series); a completion without its series still gets its result.
+  const finishedSeries = grid.completed?.series;
+  const gridRank = useRankResult(grid.completed && (!finishedSeries || finishedSeries.finished) ? grid.completed.matchId : null,
+    SEASON_3_ENABLED && source === 'matchmaking', 'grid', finishedSeries?.seriesId ?? null);
   const [showdownMatchId, setShowdownMatchId] = useState<string | null>(null);
   const viewedRef = useRef(false);
   const engagementEndedRef = useRef(false);
@@ -2776,11 +2606,18 @@ export function FootballGridFlowScreen() {
   const handledTurnResolutionsRef = useRef(new Set<string>());
   const statsRef = useRef({ selections: 0, answers: 0, correct: 0, wrong: 0, passes: 0, timeouts: 0 });
   const latestStateRef = useRef(grid.state);
+  const storedChecking = useFootballGridStore((current) => current.checking);
+  const checking = liveCheckingFor(storedChecking, grid.state);
+  const checkCopy = checking ? liveCheckCopy(locale, checking.actorUserId === selfUserId) : null;
+  const commandBusy = Boolean(grid.pendingCommandId || checking);
   const remaining = useRemaining(
     grid.state?.turnDeadlineAt ?? grid.state?.phaseDeadlineAt ?? grid.state?.reconnectDeadlineAt ?? null,
     grid.serverTimeOffsetMs,
+    checking !== null,
+    checking?.startedAt,
   );
-  const isMyTurn = Boolean(grid.state?.phase === 'turn' && grid.state.currentPlayerUserId === selfUserId);
+  // While a "Prove it" challenge is being decided nobody is on the clock to answer.
+  const isMyTurn = Boolean(grid.state?.phase === 'turn' && grid.state.currentPlayerUserId === selfUserId && !challengeOpen(grid.state));
 
   useEffect(() => {
     latestStateRef.current = grid.state;
@@ -2855,6 +2692,10 @@ export function FootballGridFlowScreen() {
     completedMatchIdsRef.current.add(grid.completed.matchId);
   }, [grid.completed]);
 
+  // A match that moved the player's Elo shows that, and not the old Tic Tac Toe points beside it.
+  const rated = !!gridRank && gridRank.state !== 'unrated';
+  const eloGate = SEASON_3_ENABLED && source === 'matchmaking';
+
   useEffect(() => {
     if (!grid.commandResult) return;
     if (handledCommandIdsRef.current.has(grid.commandResult.commandId)) return;
@@ -2870,28 +2711,6 @@ export function FootballGridFlowScreen() {
     handledTurnResolutionsRef.current.add(resolutionKey);
     statsRef.current.timeouts += 1;
   }, [grid.turnResolved]);
-
-  // Pick-from-four: ask for the open cell's options whenever they are missing for this turn. A cell left selected
-  // from an earlier turn reopens its sheet on the next one, and that turn has its own four.
-  const optionsTurn = grid.state?.settings?.answerMode === 'choice' && isMyTurn ? grid.state.turnNumber : null;
-  const optionsKnown = Boolean(
-    grid.options && grid.state && selectedCell !== null
-    && grid.options.matchId === grid.state.matchId && grid.options.turnNumber === grid.state.turnNumber
-    && selectedCell in grid.options.byCell,
-  );
-  const requestOptions = grid.actions.requestOptions;
-  useEffect(() => {
-    if (optionsTurn === null || selectedCell === null || optionsKnown) return;
-    requestOptions(selectedCell);
-    // A reply lost to a dropped connection would leave the sheet loading: ask again a few times.
-    let asked = 1;
-    const again = window.setInterval(() => {
-      if (asked >= OPTIONS_REQUEST_TRIES) { window.clearInterval(again); return; }
-      asked += 1;
-      requestOptions(selectedCell);
-    }, OPTIONS_RETRY_MS);
-    return () => window.clearInterval(again);
-  }, [optionsKnown, optionsTurn, requestOptions, selectedCell]);
 
   const handleCancel = () => {
     grid.actions.cancelSearch();
@@ -2961,6 +2780,10 @@ export function FootballGridFlowScreen() {
   // The server countdown is 8 s: the kickoff gate holds for the first 5, then
   // the board mounts and builds in over the last 3 before the first turn.
   // A missing/zero deadline means "no countdown data": show the board rather than a frozen gate.
+  const stagePlayers = source === 'friend_lobby' && grid.opponent && selfUserId ? [
+    { id: selfUserId, name: player.username, look: player.avatarCustomization ?? { base: player.avatar } },
+    { id: grid.opponent.id, name: grid.opponent.username, look: grid.opponent.avatarCustomization ?? { base: grid.opponent.avatarUrl ?? undefined }, items: grid.opponent.items },
+  ] : [];
   const boardRevealing = grid.state?.phase === 'countdown' && (remaining <= 0 || remaining <= FOOTBALL_GRID_BOARD_REVEAL_MS);
   const gateSeconds = Math.max(1, Math.ceil((remaining - FOOTBALL_GRID_BOARD_REVEAL_MS) / 1_000));
   if (grid.state && (grid.state.phase === 'handoff' || grid.state.phase === 'loading' || (grid.state.phase === 'countdown' && !boardRevealing))) {
@@ -2968,9 +2791,13 @@ export function FootballGridFlowScreen() {
     if (firstGame && grid.opponent && showdownMatchId !== grid.state.matchId) {
       const opponent = grid.opponent;
       const matchId = grid.state.matchId;
+      if (SEASON_3_ENABLED) return (
+        <GridShowdown matchId={matchId} rated={source === 'matchmaking'} selfUserId={selfUserId} opponent={opponent}
+          selfName={player.username} selfLook={player.avatarCustomization ?? { base: player.avatar }} onComplete={() => setShowdownMatchId(matchId)} />
+      );
       return (
         <ShowdownScreen
-          matchType="friendly"
+          matchType={source === 'matchmaking' ? 'ranked' : 'friendly'}
           playerUsername={player.username}
           playerAvatar={player.avatar}
           opponentUsername={opponent.username}
@@ -2986,6 +2813,7 @@ export function FootballGridFlowScreen() {
             username: opponent.username,
             avatar: opponent.avatarUrl ?? '',
             avatarCustomization: opponent.avatarCustomization,
+            ballId: opponent.ballId,
             isAi: opponent.isAiOpponent,
             pingMs: opponent.pingMs,
           }}
@@ -3006,7 +2834,7 @@ export function FootballGridFlowScreen() {
       );
     }
     return (
-      <>
+      <FriendlyStage players={stagePlayers}>
         {/* The pre-board screens froze silently when the transport dropped
             (observed: countdown stuck at 1) — surface the drop here too. */}
         {connectionDegraded && (
@@ -3017,7 +2845,9 @@ export function FootballGridFlowScreen() {
             </div>
           </div>
         )}
-        {/* Ranked's kickoff gate: tier-framed avatars with ready ticks, 5 s puck. */}
+        {/* Ranked's kickoff gate: tier-framed avatars with ready ticks, 5 s puck. Season 3 rates each game by Elo
+            (shown on the versus screen), so the Season 2 points stay off this gate. */}
+        <HideRankScope on={eloGate}>
         <KickoffCountdownOverlay
           countdownDisplay={grid.state.phase === 'countdown' ? gateSeconds : 5}
           phase="kickoff"
@@ -3031,13 +2861,17 @@ export function FootballGridFlowScreen() {
           opponentAvatarBase={grid.opponent?.avatarUrl ?? undefined}
           playerAvatarCustomization={player.avatarCustomization}
           opponentAvatarCustomization={grid.opponent?.avatarCustomization ?? null}
-          playerRankPoints={player.rankPoints ?? null}
-          opponentRankPoints={grid.opponent?.rp ?? null}
+          playerRankPoints={eloGate ? null : player.rankPoints ?? null}
+          opponentRankPoints={eloGate ? null : grid.opponent?.rp ?? null}
           playerReady={grid.state.phase === 'countdown' || Boolean(grid.state.players.find((p) => p.userId === selfUserId)?.ready)}
           opponentReady={grid.state.phase === 'countdown' || Boolean(grid.state.players.find((p) => p.userId !== selfUserId)?.ready)}
-          className="h-dvh min-h-dvh w-screen bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat"
+          className={cn(
+            "w-full bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat",
+            SEASON_3_ENABLED && stagePlayers.length === 2 ? "h-full min-h-0" : "h-dvh min-h-dvh",
+          )}
         />
-      </>
+        </HideRankScope>
+      </FriendlyStage>
     );
   }
 
@@ -3068,6 +2902,7 @@ export function FootballGridFlowScreen() {
     const rematchPending = grid.rematch?.status === 'pending';
     const accepted = Boolean(grid.rematch?.acceptedUserIds.includes(selfUserId));
     return (
+      <FriendlyStage players={stagePlayers} winner={grid.state.winnerUserId ?? null}>
       <main className="min-h-dvh overflow-y-auto bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 py-10 text-white" style={GRID_BACKGROUND_STYLE}>
         <div className="mx-auto max-w-3xl text-center font-poppins">
           <div className="mx-auto max-w-xl">
@@ -3077,32 +2912,35 @@ export function FootballGridFlowScreen() {
             tone={seriesDone
               ? (!seriesDone.winnerUserId ? 'draw' : seriesDone.winnerUserId === selfUserId ? 'win' : 'loss')
               : won ? 'win' : draw ? 'draw' : 'loss'}
-            note={completionNote(grid.state.completionReason, won, draw, copy)}
+            note={resultNote(grid.state, won, draw, copy, locale, Boolean(seriesDone))}
+            scoreLabel={seriesDone ? GRID_REVIEW_COPY[locale].boardsWon : null}
             selfName={player.username}
             selfCustomization={player.avatarCustomization ?? { base: player.avatar }}
             opponentName={grid.opponent?.username ?? copy.opponent}
             opponentCustomization={grid.opponent?.avatarCustomization ?? { base: grid.opponent?.avatarUrl ?? undefined }}
+            friendTargetId={gridFriendTarget(grid.state, grid.opponent, selfUserId,
+              principal.kind === 'member' && source === 'matchmaking' && grid.capabilities?.canAddFriend === true)}
             myScore={myClaims}
             theirScore={theirClaims}
           />
+          {gridRank && <RankResultPanel className="mx-auto my-4 max-w-md" result={gridRank} locale={locale} returnTo="/tic-tac-toe" />}
           {grid.completed.rewards && (
             <GridRewardChips
               xp={grid.completed.rewards.xp}
-              tp={grid.completed.rewards.tp ?? 0}
-              coins={grid.completed.rewards.coins}
+              tp={rated ? 0 : grid.completed.rewards.tp ?? 0}
+              coins={gridRank?.state === 'settled' && gridRank.coins ? 0 : grid.completed.rewards.coins}
             />
           )}
           </div>
 
-          {grid.completed.samples.length > 0 && (
-            <ResultSampleGallery
-              samples={grid.completed.samples}
-              board={grid.state.board}
-              locale={locale}
-              title={copy.sampleAnswers}
-              body={copy.sampleAnswersBody}
-            />
-          )}
+          <GridSeriesReview
+            last={grid.state}
+            boards={grid.review?.matchId === grid.completed.matchId ? grid.review.boards : null}
+            answers={grid.answers}
+            selfUserId={selfUserId}
+            onRequestReview={grid.actions.requestReview}
+            onRequestAnswers={grid.actions.requestAnswers}
+          />
 
           <div className="mx-auto mt-7 max-w-xl space-y-3">
             {rematchPending && (
@@ -3117,11 +2955,15 @@ export function FootballGridFlowScreen() {
               <button type="button" onClick={handleFindNew} className="w-full rounded-2xl bg-brand-green px-6 py-4 font-black uppercase text-white transition-colors hover:bg-brand-green-deep">{copy.newOpponent}</button>
             )}
             {rematchPending && !accepted && <button type="button" onClick={grid.actions.declineRematch} className="w-full rounded-2xl border border-white/15 px-6 py-4 font-bold text-white/70">{copy.declineRematch}</button>}
+            {source === 'friend_lobby' && !rematchPending && (
+              <button type="button" onClick={() => { grid.actions.clear(); router.push('/play/friend'); }} className="w-full rounded-2xl bg-brand-blue px-6 py-4 font-bold text-white">{t('friendHub.title')}</button>
+            )}
             <GuestResultsCta />
             <button type="button" onClick={() => { grid.actions.clear(); router.push('/play'); }} className="w-full rounded-2xl border border-white/15 px-6 py-4 font-bold text-white/70">{copy.backToPlay}</button>
           </div>
         </div>
       </main>
+      </FriendlyStage>
     );
   }
 
@@ -3131,22 +2973,7 @@ export function FootballGridFlowScreen() {
   const reportableAttempt = grid.commandResult?.attemptId ?? null;
   const alreadyReported = Boolean(reportableAttempt && grid.reportedAttemptIds.includes(reportableAttempt));
   const selectedCellIsClaimed = selectedCell !== null && state.claims.some((claim) => claim.cellIndex === selectedCell);
-  // Options belong to one turn: an answer for an earlier turn of this match is never shown.
-  const cellOptions = grid.options && grid.options.matchId === state.matchId && grid.options.turnNumber === state.turnNumber
-    ? grid.options
-    : null;
-  return (
-    <>
-      <MiniGameShell
-        title={copy.title}
-        accent="#1CB0F6"
-        hideHeader
-        disclaimer={false}
-        backgroundImageUrl={GRID_BACKGROUND}
-        wide
-        scrollable
-      >
-        <div className="mx-auto mt-14 flex w-full max-w-[26rem] flex-1 flex-col sm:mt-16 sm:max-w-[28rem]">
+  const hud = (
         <GridHud
           selfRankPoints={player.rankPoints ?? null}
           opponentRankPoints={grid.opponent?.rp ?? null}
@@ -3159,44 +2986,47 @@ export function FootballGridFlowScreen() {
           remaining={remaining}
           isMyTurn={isMyTurn}
           copy={copy}
-          pendingCommand={Boolean(grid.pendingCommandId)}
+          pendingCommand={commandBusy}
           myOfferPending={state.drawOffer?.byUserId === selfUserId}
           onSkip={handlePass}
           onOfferDraw={() => { grid.actions.offerDraw(); }}
         />
+  );
+  const drawOffer = (
         <AnimatePresence>
           {state.drawOffer && state.drawOffer.byUserId !== selfUserId && state.phase === 'turn' && (
-            <DrawOfferPrompt key="draw-offer" copy={copy} pending={Boolean(grid.pendingCommandId)} onRespond={(accept) => { grid.actions.respondToDraw(accept); }} />
+            <DrawOfferPrompt key="draw-offer" copy={copy} pending={commandBusy} onRespond={(accept) => { grid.actions.respondToDraw(accept); }} />
           )}
         </AnimatePresence>
-        <div className="mt-3" />
-        <div className="relative">
-          <MatchBoard state={state} selfUserId={selfUserId} locale={locale} selectedCell={selectedCell} onSelect={(cell) => { statsRef.current.selections += 1; setSelectedCell(cell); setAnswer(''); grid.actions.clearCommandFeedback(); }} />
-          {showingWinLine && winLine && <GridWinLine cells={winLine} tone={state.winnerUserId === selfUserId ? 'self' : 'rival'} />}
-        </div>
+  );
+  const boardFor = (shown: FootballGridState) => (
+    <MatchBoard state={shown} selfUserId={selfUserId} locale={locale} selectedCell={selectedCell} onSelect={(cell) => { statsRef.current.selections += 1; setSelectedCell(cell); setAnswer(''); grid.actions.clearCommandFeedback(); }} />
+  );
+  const panels = (
+    <>
           {state.phase !== 'terminal' && <FootballGridTurnPanel
             state={state}
             locale={locale}
             isMyTurn={isMyTurn}
+            checkMessage={checkCopy ? [checkCopy.sending, checkCopy.clockPaused].join(' ') : undefined}
             selectedCell={selectedCellIsClaimed ? null : selectedCell}
             answer={answer}
             onAnswerChange={setAnswer}
             onSubmit={handleSubmit}
             onCancel={() => { setSelectedCell(null); setAnswer(''); }}
-            pending={Boolean(grid.pendingCommandId)}
+            pending={commandBusy}
             feedback={feedback}
             reportableAttempt={reportableAttempt}
             alreadyReported={alreadyReported}
             onReport={grid.actions.reportMissingAnswer}
-            choice={state.settings?.answerMode === 'choice' ? {
-              options: selectedCell !== null ? cellOptions?.byCell[selectedCell] : undefined,
-              onPick: (option) => {
-                if (selectedCell !== null && grid.actions.submitAnswer(selectedCell, option.name, option.playerId)) statsRef.current.answers += 1;
-              },
-            } : undefined}
           />}
+          <ProveItButton state={state} selfUserId={selfUserId} locale={locale} pending={commandBusy} onCall={() => { grid.actions.callChallenge(); }} />
           <GridRulesPanel board={state.board} locale={locale} />
         {grid.error && <div className="mt-3 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-center text-xs font-bold text-red-200">{grid.error.message}</div>}
+    </>
+  );
+  const strips = (
+    <>
           {/* Non-blocking transport warning during live play (auction parity):
               the paused overlay only appears once the SERVER pauses the match,
               which lags the local drop — this strip covers that gap. */}
@@ -3209,11 +3039,86 @@ export function FootballGridFlowScreen() {
             </div>
           )}
           <PhaseOverlay state={state} remaining={remaining} copy={copy} selfDisconnected={connectionDegraded} />
-        </div>
-      </MiniGameShell>
+          {/* A typed answer the list did not know is being checked: both players see it, both clocks wait. */}
+          <AnimatePresence>
+            {checking && checkCopy && (
+              // Above the answer sheet (z-[100]): the mover's sheet stays open while the answer is checked.
+              <div key="live-check" className="pointer-events-none fixed inset-0 z-[110] grid place-items-center px-4">
+                <AnswerCheck text={checking.typed ?? ''} copy={checkCopy} />
+              </div>
+            )}
+          </AnimatePresence>
+          <GridChallengeOverlay
+            state={state}
+            selfUserId={selfUserId}
+            rivalName={grid.opponent?.username ?? copy.opponent}
+            remaining={remaining}
+            locale={locale}
+            pending={commandBusy}
+            onCall={() => { grid.actions.callChallenge(); }}
+            onWaive={() => { grid.actions.waiveChallenge(); }}
+            onPick={(question, pick) => grid.actions.pickChallenge(question, pick)}
+          />
+          <GridChallengeResult state={state} locale={locale} serverTimeOffsetMs={grid.serverTimeOffsetMs} />
+    </>
+  );
+  const chrome = (
+    <>
       <AuctionLeaveControl ariaLabel={copy.quit} onClick={() => setShowQuit(true)} />
       <AuctionAudioControl />
       <QuitMatchModal open={showQuit} onOpenChange={setShowQuit} onConfirm={() => { setShowQuit(false); grid.actions.forfeit(); }} description={copy.quit} />
     </>
   );
+  if (SEASON_3_ENABLED) {
+    const resolved = grid.turnResolved;
+    const wall: GridMiss | null = resolved && resolved.matchId === state.matchId && (resolved.outcome === 'wrong' || resolved.outcome === 'already_used' || resolved.outcome === 'timeout')
+      ? { key: `${resolved.matchId}:${resolved.state.stateVersion}`, userId: resolved.actorUserId, cell: resolved.outcome === 'timeout' ? null : resolved.cellIndex }
+      : null;
+    return (
+      <LiveGridStage
+        me={{ name: player.username, look: player.avatarCustomization ?? { base: player.avatar } }}
+        rival={{ name: grid.opponent?.username ?? copy.opponent, look: grid.opponent?.avatarCustomization ?? { base: grid.opponent?.avatarUrl ?? undefined }, items: grid.opponent?.items }}
+        state={state}
+        selfUserId={selfUserId}
+        locale={locale}
+        selectedCell={selectedCellIsClaimed ? null : selectedCell}
+        miss={wall}
+        tense={state.phase === 'turn' && remaining > 0 && remaining <= 5_000}
+        header={<div className="mx-auto w-full max-w-[28rem] px-2 pt-1">{hud}{drawOffer}</div>}
+        board={boardFor}
+        foot={panels}
+        overlay={<>{strips}{chrome}</>}
+      />
+    );
+  }
+  return (
+    <>
+      <MiniGameShell
+        title={copy.title}
+        accent="#1CB0F6"
+        hideHeader
+        disclaimer={false}
+        backgroundImageUrl={GRID_BACKGROUND}
+        wide
+        scrollable
+      >
+        <div className="mx-auto mt-14 flex w-full max-w-[26rem] flex-1 flex-col sm:mt-16 sm:max-w-[28rem]">
+        {hud}
+        {drawOffer}
+        <div className="mt-3" />
+        <div className="relative">
+          {boardFor(state)}
+          {showingWinLine && winLine && <GridWinLine cells={winLine} tone={state.winnerUserId === selfUserId ? 'self' : 'rival'} />}
+        </div>
+        {panels}
+        {strips}
+        </div>
+      </MiniGameShell>
+      {chrome}
+    </>
+  );
+}
+
+function HideRankScope({ on, children }: { on: boolean; children: ReactNode }) {
+  return on ? <HideRankProvider>{children}</HideRankProvider> : <>{children}</>;
 }

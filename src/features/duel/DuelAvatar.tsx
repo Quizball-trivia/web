@@ -1,5 +1,7 @@
 "use client";
 
+import { SeatFlairAvatar } from "@/features/flair/SeatFlair";
+import type { DuelSeatPayload } from "@/lib/realtime/socket.types";
 import { AvatarDisplay } from "@/components/AvatarDisplay";
 import { randomBotAvatar } from "@/features/auction/data/botAvatars";
 import { cn } from "@/lib/utils";
@@ -7,9 +9,9 @@ import type { AvatarCustomization } from "@/types/game";
 
 interface AvatarSource {
   userId: string;
-  avatarCustomization: AvatarCustomization | null;
+  avatarCustomization?: AvatarCustomization | null;
   avatarUrl: string | null;
-  isGuest: boolean;
+  isGuest?: boolean;
 }
 
 /**
@@ -27,14 +29,15 @@ export function seatAvatar(source: AvatarSource): AvatarCustomization {
   return randomBotAvatar(source.userId);
 }
 
-export function DuelAvatar({ customization, size, className }: {
+export function DuelAvatar({ customization, size, className, flair }: {
+  flair?: DuelSeatPayload["flair"];
   customization: AvatarCustomization;
   size: "xs" | "sm" | "md" | "lg";
   className?: string;
 }) {
   return (
     <span className={cn("inline-flex shrink-0", className)}>
-      <AvatarDisplay customization={customization} size={size} />
+      <SeatFlairAvatar customization={customization} flair={flair} width={{ xs: 26, sm: 34, md: 48, lg: 64 }[size]} fallback={<AvatarDisplay customization={customization} size={size} />} />
     </span>
   );
 }

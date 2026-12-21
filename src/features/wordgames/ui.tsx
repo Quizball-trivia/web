@@ -7,23 +7,29 @@ import { cn } from "@/lib/utils";
 import { useLocale } from "@/contexts/LocaleContext";
 import { secondsShort } from "@/lib/i18n/secondsShort";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
+import type { Flair } from "@/features/flair/api";
+import { SeatFlairAvatar } from "@/features/flair/SeatFlair";
 import type { AvatarCustomization } from "@/types/game";
 
 /** Shared pieces of the word games (name chain, played for both), in the look of the other solo + duel games. */
 export const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 
 /** `lang` matters: upper-casing follows it, and Turkish turns i into İ. */
-export function Frame({ lang, wide = false, children }: { lang: string; wide?: boolean; children: ReactNode }) {
+/** `clear`: no background of its own, for a game scene drawn behind the screen (RoomGameScreens.backdrop). */
+/** `full`: no column of its own on a desktop; the screen sets its own width (RoomGameScreens.full). */
+export function Frame({ lang, wide = false, full = false, clear = false, children }: { lang: string; wide?: boolean; full?: boolean; clear?: boolean; children: ReactNode }) {
   return (
-    <div lang={lang} className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center text-white">
-      <div className={cn("mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3", wide && "lg:max-w-5xl lg:px-8")}>{children}</div>
+    <div lang={lang} className={cn("fixed inset-0 z-40 flex flex-col overflow-y-auto text-white", !clear && "bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center")}>
+      <div className={cn("mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3", full ? "md:max-w-none md:px-0" : wide && "lg:max-w-5xl")}>{children}</div>
     </div>
   );
 }
 
-export function Brand({ words, className }: { words: readonly [string, string] | readonly string[]; className?: string }) {
+/** `fit`: a page title (36px), smaller when its longest word (German compounds) would not fit a phone's width. */
+export function Brand({ words, className, fit }: { words: readonly [string, string] | readonly string[]; className?: string; fit?: boolean }) {
+  const longest = fit ? Math.max(...words.join(" ").split(/\s+/).map((word) => word.length)) : 0;
   return (
-    <p className={cn("font-black uppercase tracking-tight", className)} style={poppins}>
+    <p className={cn("font-black uppercase tracking-tight", className)} style={fit ? { ...poppins, fontSize: `min(2.25rem, calc((min(100vw, 28rem) - 2rem) / ${(longest * 0.76).toFixed(2)}))` } : poppins}>
       {words[0]} <span className="text-brand-green-light">{words[1]}</span>
     </p>
   );
@@ -53,15 +59,17 @@ export function ClockPill({ seconds }: { seconds: number }) {
 }
 
 /** A seat: you are brand green, the rival brand blue; the active seat carries the ring. */
-export function SeatCard({ name, avatar, tone, active, score, unit, marks }: {
+export function SeatCard({ name, avatar, tone, active, score, unit, marks, flair }: {
   name: string; avatar: AvatarCustomization; tone: "you" | "rival"; active: boolean; score: number; unit?: string; marks?: ReactNode;
+  /** Season 3: the seat's frame (the title is left to the gate and the result: no room for it beside the marks). */
+  flair?: Flair | null;
 }) {
   const ring = tone === "you" ? "bg-brand-green/15 ring-2 ring-brand-green" : "bg-brand-blue/25 ring-2 ring-brand-blue";
   return (
     <div className={cn("flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-3 py-2 transition-colors", active ? ring : "bg-white/[0.05]")}>
-      <DuelAvatar customization={avatar} size="xs" />
+      <SeatFlairAvatar customization={avatar} flair={flair} width={23} fallback={<DuelAvatar customization={avatar} size="xs" />} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-xs font-bold text-white/80">{name}</p>
+        <p className="text-xs font-bold text-white/80"><span dir="auto" className="inline-block max-w-full truncate align-bottom">{name}</span></p>
         <p className="text-2xl font-black leading-none tabular-nums" style={poppins}>{score}{unit && <span className="ml-1 text-xs font-bold text-white/55">{unit}</span>}</p>
       </div>
       {marks}
@@ -100,10 +108,10 @@ export function AnswerBox({ placeholder, say, disabled, note, onSubmit, classNam
     input.current?.focus({ preventScroll: true });
   };
   return (
-    <form className={cn("sticky bottom-0 mt-3 space-y-2 bg-surface-page-alt/95 pb-1 pt-2", className)} onSubmit={(e) => { e.preventDefault(); submit(); }}>
+    <form className={cn("answer-dock sticky bottom-[env(safe-area-inset-bottom,0px)] mt-3 space-y-2 pb-1 pt-2", className)} onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <input ref={input} value={draft} disabled={disabled} onChange={(e) => setDraft(e.target.value.slice(0, 60))} autoComplete="off" autoCapitalize="words" autoCorrect="off" spellCheck={false} enterKeyHint="send"
         placeholder={disabled && note ? note : placeholder} aria-label={placeholder}
-        className="font-poppins h-14 w-full rounded-[20px] border-none bg-brand-blue px-5 text-center text-base uppercase text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none disabled:opacity-50"
+        className={cn("font-poppins h-14 w-full rounded-[20px] border-none bg-brand-blue px-5 text-center text-base uppercase text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none disabled:opacity-50", disabled && note && "text-ellipsis placeholder:text-sm placeholder:normal-case placeholder:tracking-normal")}
         style={{ fontWeight: 600, letterSpacing: "0.08em", boxShadow: "0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)" }} />
       <button type="submit" disabled={disabled || !draft.trim()}
         className="font-poppins h-14 w-full rounded-[20px] bg-brand-green uppercase text-white outline-none transition-colors hover:bg-brand-green-deep disabled:cursor-not-allowed disabled:opacity-40"
