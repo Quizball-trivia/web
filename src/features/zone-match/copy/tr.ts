@@ -348,7 +348,6 @@ export const tr: ZoneMatchCopy = {
     revealedAtShowdown: 'Oyun stilleri yüzleşmede açığa çıkar · {s} sn',
     queueNotice: 'Ranked 2.0 beta — RP riski olmayan bir deneme sırası. Başka kimse aramıyorsa antrenman botumuzla oynarsın.',
     notAvailable: 'Ranked 2.0 henüz kullanılamıyor',
-    leaveConfirm: 'Şimdi çıkarsan maçı kaybedersin ve geri dönemezsin.',
     idleWarning: 'Orada mısın? Kalmak için cevap ver ya da seç · {s} sn içinde hükmen mağlubiyet',
     idleCancelledTitle: 'Maç iptal edildi',
     idleCancelledText: 'Uzun süre kimse oynamadı.',

@@ -155,6 +155,7 @@ export function usePitchSceneModel({
   const showPenResult = isPenalty && penaltyMode.phase === 'result' && penaltyMode.result;
   const isGoal = showPenResult && penaltyMode.result === 'goal';
   const isSave = showPenResult && penaltyMode.result === 'saved';
+  const isWide = showPenResult && penaltyMode.result === 'miss';
 
   // Shot result state
   const shotResultActive = isShot && shotMode.result !== 'pending';
@@ -249,6 +250,12 @@ export function usePitchSceneModel({
         y: [penaltyBallStart.y, penaltyBallStart.y, goal.saveTarget.y + 2, goal.saveTarget.y + 24],
       };
     }
+    if (isWide) {
+      return {
+        x: [penaltyBallStart.x, penaltyBallStart.x, goal.goalLineX + 40 * goal.inward],
+        y: [penaltyBallStart.y, penaltyBallStart.y, goal.goalTarget.y - 74],
+      };
+    }
     if (useSimpleShotAnimation && isShotGoal) return simpleShotTarget;
     if (useSimpleShotAnimation && isShotSave) return simpleShotTarget;
     if (useSimpleShotAnimation && isShotMiss) return simpleShotTarget;
@@ -338,11 +345,11 @@ export function usePitchSceneModel({
     }
     // Position ball at the boundary between blue and red zones
     return { x: possessionBoundaryX, y: 112 };
-  }, [isGoal, isSave, useSimpleShotAnimation, isShotGoal, simpleShotTarget, isShotSave, isShotMiss, isPenalty, isShot, shotMode, shotVariant, goal, penaltyBallStart, penaltySaveShieldX, penaltySaveDeflectX, shotBallOriginX, shotBallOriginY, simpleShotOriginX, simpleShotOriginY, possessionBoundaryX]);
+  }, [isGoal, isSave, isWide, useSimpleShotAnimation, isShotGoal, simpleShotTarget, isShotSave, isShotMiss, isPenalty, isShot, shotMode, shotVariant, goal, penaltyBallStart, penaltySaveShieldX, penaltySaveDeflectX, shotBallOriginX, shotBallOriginY, simpleShotOriginX, simpleShotOriginY, possessionBoundaryX]);
   const ballTransition = useMemo(() => {
     // Penalty: hold the ball still through the shooter's wind-up, then
     // launch exactly on the same contact beat as the SFX.
-    if (isGoal) return {
+    if (isGoal || isWide) return {
       duration: PENALTY_BALL_GOAL_FLIGHT_MS / 1000,
       delay: PENALTY_KICK_CONTACT_MS / 1000,
       times: [0, 0.56, 1],
@@ -375,7 +382,7 @@ export function usePitchSceneModel({
     if (isShotSave) return { duration: shotVariant === 1 ? 0.6 : 0.5, ease: [0.3, 0, 0.2, 1] as const, times: [0, 0.5, 1] };
     if (isShotMiss) return { duration: shotVariant === 1 ? 0.45 : 0.55, ease: [0.2, 0, 0.6, 1] as const };
     return { type: 'spring' as const, stiffness: 160, damping: 12, mass: 0.7 };
-  }, [isGoal, isSave, useSimpleShotAnimation, simpleShotReturnToCenter, isShotGoal, isShotSave, isShotMiss, shotVariant]);
+  }, [isGoal, isSave, isWide, useSimpleShotAnimation, simpleShotReturnToCenter, isShotGoal, isShotSave, isShotMiss, shotVariant]);
   const ballOpacity = isShotMiss && !useSimpleShotAnimation ? 0.3 : 1;
   const shotGoalNetDelay = useSimpleShotAnimation ? 0.95 : 0.35;
   const simpleShotBallAnimate = simpleShotReturnToCenter && isShotGoal

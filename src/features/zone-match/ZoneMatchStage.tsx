@@ -45,6 +45,8 @@ import {
   unusedCategories,
 } from './zoneMatch.machine';
 import { CardClash, useDesktop } from './ZoneMatchCards';
+import { useWebGL } from './zoneMatch3d.webgl';
+import { FLAT_PITCH_SHARE, ZoneMatchFlatPitch } from './ZoneMatchFlatPitch';
 import { AttackCounter, HudLoadouts, LiveCardChips, PlaystyleChoices } from './ZoneMatchHandUI';
 import { CARD_TYPE_THEME, CardFace, CardGlyph } from './ZoneMatchCardFace';
 import { ZoneMatch3D } from './ZoneMatch3D';
@@ -162,7 +164,8 @@ export function ZoneMatchStage({
 
 
   // Stable between clock ticks, so the pitch never restarts the shot mid-flight.
-  const shotAttacker = shotFrom?.attacker ?? null;
+  // Whoever scored took the shot: a stolen goal is the defender's.
+  const shotAttacker = goal ? goal.scorer : shotFrom?.attacker ?? null;
   const shotResult = goal ? 'goal' : glovesSave ? 'saved' : null;
   const shotMode: ShotMode | undefined = useMemo(
     () => (shotAttacker && shotResult
@@ -219,7 +222,7 @@ export function ZoneMatchStage({
         centerPossessionTrack: true,
         zoneTrack: { column: pitchColumn(shownPossession), attacker: shownPossession.attacker },
         simpleShotAnimation: true,
-        opponentThinking: mcqOpen && state.mcq?.answers.opponent === null,
+        opponentThinking: mcqOpen && state.mcq?.answers.opponent === null && !opponentAnswered,
       },
       // No pitch for now, so no pitch-side celebration: the result card shows the goal.
       showPitch: false,
@@ -231,7 +234,7 @@ export function ZoneMatchStage({
     }),
     [
       state, shownPossession, player, opponent, clockRunning,
-      onQuit, shotMode, shotFrom, attackerIsMe, mirrored, mcqOpen, muted, c,
+      onQuit, shotMode, shotFrom, attackerIsMe, mirrored, mcqOpen, opponentAnswered, muted, c,
     ],
   );
 
@@ -268,6 +271,8 @@ export function ZoneMatchStage({
   // Desktop (and tablet landscape): the card floats between the players, one each side. Phone: the players stand in the
   // band under the HUD and the card floats below them, over the hand.
   const desktop = useDesktop();
+  const flat = useWebGL() === false;
+  const pitch = useMemo(() => hudModel(null).pitchProps, [hudModel]);
   const [hudRef, hudHeight] = useBoxHeight<HTMLDivElement>();
   // A notice moves only the result title down: the question card must not jump under a finger.
   const [noticeRef, noticeHeight] = useBoxHeight<HTMLDivElement>();
@@ -294,6 +299,8 @@ export function ZoneMatchStage({
 
   const clearStep = state.battleStep === 'cards' || state.battleStep === 'reveal';
   const overlayStyle: CSSProperties & { '--party-dock-height': string } = {
+    // Beside the 2D pitch, not over it.
+    ...(flat && desktop ? { paddingLeft: FLAT_PITCH_SHARE } : {}),
     // PossessionQuestionPanel scrolls its answers into view inside the card: the hand is below it, not over it.
     '--party-dock-height': '0.75rem',
   };
@@ -308,18 +315,7 @@ export function ZoneMatchStage({
           opponent={opponent}
           insets={insets}
           moment={moment}
-          fallback={
-            <div className="absolute inset-0 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat">
-              <div
-                className="absolute flex items-center px-3 transition-[top,bottom] duration-300 ease-out"
-                style={{ top: insets.top, bottom: insets.bottom, left: insets.left, right: insets.right }}
-              >
-                <div className="mx-auto w-full max-w-lg overflow-hidden rounded-[20px] bg-surface-page/80 pb-2">
-                  <BallStrip possession={duelPossession(state)} />
-                </div>
-              </div>
-            </div>
-          }
+          fallback={<ZoneMatchFlatPitch pitch={pitch} top={hudHeight} bottom={insets.bottom} beside={desktop} />}
         />
       </div>
 
@@ -577,11 +573,6 @@ function roundLabel(state: MatchState, c: ZoneMatchCopy): string {
   return round === MATCH_ROUNDS ? c.stage.lastRound : fill(c.stage.round, { n: round, total: MATCH_ROUNDS });
 }
 
-/** The attacker of the duel on screen: during the result, the side that just attacked (the next one comes after). */
-function duelPossession(state: MatchState): Possession {
-  return state.battleStep === 'outcome' && state.outcomeFrom ? state.outcomeFrom : state.possession;
-}
-
 /** The round's first step: the attacker picks one of their categories (yours to tap; theirs to watch). */
 function CategoryPick({ state, now, opponentName, onPick }: { state: MatchState; now?: number; opponentName: string; onPick: (categoryId: string) => void }) {
   const { c } = useZoneCopy();
@@ -691,46 +682,6 @@ function CategoryShown({ category, side, opponentName }: { category: Category; s
           <CategoryTile category={category} side={side} selected layoutId={`zm-cat-${category.id}`} />
         </div>
       </div>
-    </div>
-  );
-}
-
-/** Where the ball is: your side, the centre or theirs, lit in the attacker's colour; the ball rolls when it moves.
- *  The 3D duel view replaces it; it stays as that view's fallback without WebGL. */
-function BallStrip({ possession }: { possession: Possession }) {
-  const { c } = useZoneCopy();
-  const ballSrc = useMatchBallImage();
-  const column = pitchColumn(possession);
-  const mine = possession.attacker === 'player';
-  return (
-    <div className="relative mx-3 mt-2 flex items-center gap-1">
-      <span className="h-6 w-1 rounded-full bg-brand-blue/70" title={c.stage.yourGoal} />
-      <div className="relative h-9 flex-1">
-        <div dir="ltr" className="absolute inset-0 grid grid-cols-3 gap-1">
-          {c.pitch.zones.map((label, zone) => (
-            <div
-              key={label}
-              className={cn(
-                'grid place-items-end justify-center rounded-lg pb-0.5 text-[9px] uppercase tracking-wide transition-colors duration-500',
-                zone === column ? (mine ? 'bg-brand-blue/45 text-white' : 'bg-brand-red-soft/45 text-white') : 'bg-white/[0.06] text-white/45',
-              )}
-              style={poppins}
-            >
-              {label}
-            </div>
-          ))}
-        </div>
-        <motion.img
-          src={ballSrc}
-          alt=""
-          draggable={false}
-          className="absolute top-[3px] size-5 -translate-x-1/2 drop-shadow-[0_2px_3px_rgba(0,0,0,0.5)]"
-          initial={false}
-          animate={{ left: `${((column + 0.5) / 3) * 100}%`, rotate: column * 180 }}
-          transition={{ type: 'spring', stiffness: 120, damping: 16 }}
-        />
-      </div>
-      <span className="h-6 w-1 rounded-full bg-brand-red-soft/70" title={c.stage.theirGoal} />
     </div>
   );
 }

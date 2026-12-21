@@ -1,4 +1,5 @@
 "use client";
+import { useSupports3D } from "@/lib/graphics/support3d";
 import "@/styles/application-utilities.css";
 
 /**
@@ -41,6 +42,8 @@ const SkyShotScene = dynamic(() => import("./SkyShotScene").then((m) => m.SkySho
 const ROUTE = "/sky-shot";
 /** The result waits for the ball to reach its height; a scene that never reports it (no WebGL) must not hide it. */
 const APEX_FALLBACK_MS = 6_500;
+/** Without the 3D scene there is no ball to wait for: only a beat between the kick and its result. */
+const FLAT_KICK_MS = 700;
 /** How high a run with this score has climbed, as the counter writes it. */
 const altitudeOfScore = (score: number) => formatAltitude(metresAt(heightOfScore(score)));
 const TIER_GLOW = ["#ffffff", "#7dd3ff", "#8dffb0", "#ffd24a", "#ff8cf0"] as const;
@@ -252,13 +255,14 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
     if (marker.current) marker.current.style.bottom = `${Math.max(0, Math.min(1, progress)) * 100}%`;
   }, []);
   const kickTop = heightOfScore(banked + kickPoints);
+  const flat = useSupports3D() === false;
   useEffect(() => {
     if (!kickKey) return;
     // A scene that never reports (no WebGL, a texture that failed) must not hold the result back, nor leave the
     // counter where the kick started: after this long the kick has landed at its height either way.
-    const timer = window.setTimeout(() => { setApexKey(kickKey); onAltitude(Math.round(metresAt(kickTop)), kickTop / TOP_Y); }, APEX_FALLBACK_MS);
+    const timer = window.setTimeout(() => { setApexKey(kickKey); onAltitude(Math.round(metresAt(kickTop)), kickTop / TOP_Y); }, flat ? FLAT_KICK_MS : APEX_FALLBACK_MS);
     return () => window.clearTimeout(timer);
-  }, [kickKey, kickTop, onAltitude]);
+  }, [kickKey, kickTop, flat, onAltitude]);
   const landed = kickKey !== null && apexKey === kickKey;
   const seed = useMemo(() => seedOf(daily.owner), [daily.owner]);
 

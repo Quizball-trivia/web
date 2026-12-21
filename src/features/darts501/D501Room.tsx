@@ -1,5 +1,6 @@
 "use client";
 
+import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { onlineCopy } from "@/features/online-kit/copy";
 import { onlineGameById } from "@/features/online-kit/onlineGames";
@@ -15,7 +16,7 @@ import { GameBrief } from "@/features/online-kit/GameBrief";
 import { wordSharedCopy } from "@/features/wordgames/copy";
 import { PartyPage, PartyResults, scoreSourceAttr, toPartyStandings, useScoreFlights, type WordSeat } from "@/features/wordgames/party";
 import { wordSeats, type RoomConnection, type RoomGameScreens } from "@/features/wordgames/RoomGameShell";
-import { CountIn, Frame, GreenButton, QuietButton, Sheet, TimeBar, TopBar, poppins, useResendRetained } from "@/features/wordgames/ui";
+import { CountIn, Frame, GreenButton, QuietButton, TimeBar, TopBar, poppins, useResendRetained } from "@/features/wordgames/ui";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
 import { DartFeedback, DartLog, Dartboard, useCountTo } from "./D501Board";
@@ -152,13 +153,7 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
       placeholder={t.placeholder} say={t.say} disabled={!myTurn || busy || !room.connected} note={busy ? t.sending : !room.connected ? c.offline : t.waiting}
       floor={D501_ANSWER_FLOOR} floorHint={t.typeMore} onSubmit={(text, pick) => room.send({ type: "throw", epoch: view.epoch, attempt: view.attempt, text, pick })} />
   );
-  const leaveSheet = leaving && (
-    <Sheet label={c.leave} asks>
-      <p className="text-lg font-black" style={poppins}>{c.leaveConfirm}</p>
-      <GreenButton className="mt-5" onClick={() => setLeaving(false)}>{c.leaveNo}</GreenButton>
-      <QuietButton className="mt-3" onClick={() => { setLeaving(false); room.leave(); }}>{c.leaveYes}</QuietButton>
-    </Sheet>
-  );
+  const leaveSheet = <LeaveMatchModal open={leaving} onStay={() => setLeaving(false)} onForfeit={() => room.leave()} />;
   const middle = (
     <>
       {view.phase === "intro" && <><CountIn label={c.startsIn} value={Math.max(1, secs)} /><GameBrief game="darts501" locale={locale} /></>}

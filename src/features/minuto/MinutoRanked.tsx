@@ -1,5 +1,6 @@
 "use client";
 
+import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { useEffect, useState } from "react";
 import { duelCopy } from "@/features/duel/duel.copy";
 import type { MinutoDuelView, Seat } from "@/features/duel/duel.views";
@@ -13,7 +14,7 @@ import { useRankResult } from "@/features/online-kit/useRankResult";
 import type { RoomClientRules } from "@/features/room/useRoomConnection";
 import { wordSharedCopy } from "@/features/wordgames/copy";
 import { wordSeats, type RoomConnection, type RoomGameScreens } from "@/features/wordgames/RoomGameShell";
-import { Frame, GreenButton, QuietButton, Sheet, TopBar, poppins, useResendRetained } from "@/features/wordgames/ui";
+import { Frame, GreenButton, QuietButton, TopBar, useResendRetained } from "@/features/wordgames/ui";
 import type { Locale } from "@/lib/i18n/locale";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { minutoCopy } from "./minuto.copy";
@@ -72,13 +73,7 @@ function Board({ view, snapshot, room, locale }: { view: MinutoRankedView; snaps
           copy={duelCopy(locale as Locale)} locale={locale as Locale} finished={view.over} busy={room.inFlight > 0 || unconfirmed}
           onGuess={(minute) => room.send({ type: "guess", round: view.round, minute })} />
       </div>
-      {leaving && (
-        <Sheet label={shared.leave} asks>
-          <p className="text-lg font-black" style={poppins}>{shared.leaveConfirm}</p>
-          <GreenButton className="mt-5" onClick={() => setLeaving(false)}>{shared.leaveNo}</GreenButton>
-          <QuietButton className="mt-3" onClick={() => { setLeaving(false); room.leave(); }}>{shared.leaveYes}</QuietButton>
-        </Sheet>
-      )}
+      <LeaveMatchModal open={leaving} onStay={() => setLeaving(false)} onForfeit={() => room.leave()} />
     </>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
@@ -14,7 +15,7 @@ import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
 import { brandOf, claimCopy } from "./claimDuel.copy";
 import { countdownDuelStage } from "./claimDuel.cues";
-import { ClaimResults, DuelSeats, LeaveSheet, useMsLeft, DuelReview } from "./ClaimDuelParts";
+import { ClaimResults, DuelSeats, useMsLeft, DuelReview } from "./ClaimDuelParts";
 import type { CountdownDuelCommand, CountdownDuelView } from "./countdownDuel.view";
 
 interface BoardProps { view: CountdownDuelView; snapshot: RoomStatePayload; room: RoomConnection<CountdownDuelCommand>; locale: string; error: string | null }
@@ -92,7 +93,7 @@ function Board({ view, snapshot, room, locale, error }: BoardProps) {
         {error && open ? (refused ? (room.refused ? `${room.refused.text}: ${refused}` : refused) : errors[error] ?? errors.default) : ""}
       </p>
       {open && <AnswerBox key={view.list} placeholder={t.placeholder} say={c.say} disabled={!room.connected} note={c.offline} onSubmit={send} className="mt-1" />}
-      <LeaveSheet open={leaving} onStay={() => setLeaving(false)} onLeave={() => { setLeaving(false); room.leave(); }} locale={locale} />
+      <LeaveMatchModal open={leaving} onStay={() => setLeaving(false)} onForfeit={() => room.leave()} />
     </div>
   );
 }

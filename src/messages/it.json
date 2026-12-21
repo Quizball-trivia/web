@@ -1894,6 +1894,7 @@
     "playerWouldNotGiveUp": "{name} non",
     "notGiveUp": "si arrenderebbe",
     "description": "Esci momentaneamente e rientra prima che scada il timer, oppure abbandona la partita.",
+    "onlineDescription": "Se esci momentaneamente, la partita continua senza di te e perdi i tuoi turni. Rientra presto o potresti perdere. Se abbandoni, perdi subito.",
     "keepPlaying": "Continua a giocare",
     "leaveTemporary": "Esci momentaneamente",
     "forfeitMatch": "Abbandona la partita",

@@ -1,12 +1,13 @@
 "use client";
 
+import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { useEffect, useMemo, useState } from "react";
 import { seatAvatar } from "@/features/duel/DuelAvatar";
 import { useSecondsLeft } from "@/features/duel/useDuel";
 import { wordSharedCopy } from "@/features/wordgames/copy";
 import type { RoomConnection, RoomGameScreens } from "@/features/wordgames/RoomGameShell";
-import { Frame, GreenButton, QuietButton, Sheet, poppins, useResendRetained } from "@/features/wordgames/ui";
+import { Frame, GreenButton, QuietButton, poppins, useResendRetained } from "@/features/wordgames/ui";
 import { onlineCopy } from "@/features/online-kit/copy";
 import { onlineGameById } from "@/features/online-kit/onlineGames";
 import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPanel";
@@ -58,13 +59,7 @@ function Board({ view, snapshot, room, locale, error }: { view: FootballRaceServ
     <>
       {body}
       {!room.connected && <p role="status" className="mt-3 text-center text-xs font-semibold text-white/60">{c.offline}</p>}
-      {leaving && (
-        <Sheet label={c.leave} asks>
-          <p className="text-lg font-black" style={poppins}>{c.leaveConfirm}</p>
-          <GreenButton className="mt-5" onClick={() => setLeaving(false)}>{c.leaveNo}</GreenButton>
-          <QuietButton className="mt-3" onClick={() => { setLeaving(false); room.leave(); }}>{c.leaveYes}</QuietButton>
-        </Sheet>
-      )}
+      <LeaveMatchModal open={leaving} onStay={() => setLeaving(false)} onForfeit={() => room.leave()} />
     </>
   );
 }

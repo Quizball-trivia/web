@@ -24,6 +24,7 @@ import { initialTier } from '@/features/stage/stageTier';
 import { cardFx, type CardFx } from './zoneMatch3d.fx';
 import type { Mark } from './zoneMatch.reason';
 import { CutoutLayer, createCutoutRegistry } from './ZoneMatch3DCutouts';
+import { giveUp3D } from '@/lib/graphics/support3d';
 import { useWebGL } from './zoneMatch3d.webgl';
 import type { SceneClock } from './zoneMatch3d.clock';
 import { SIDE_COLOR } from './zoneMatch3d.layout';
@@ -291,7 +292,8 @@ export function ZoneMatch3DView({
 }) {
   const webgl = useWebGL();
   const [failed, setFailed] = useState(false);
-  const onFailure = useCallback(() => setFailed(true), []);
+  // The rest of the match screen lays itself out for the 2D pitch too.
+  const onFailure = useCallback(() => { setFailed(true); giveUp3D(); }, []);
   const inputRef = useRef<DirectorInput>(input);
   const fxRef = useRef<CardFx>(fx);
   const crowdRef = useRef<CrowdInput | null>(crowd);

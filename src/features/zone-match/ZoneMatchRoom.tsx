@@ -29,7 +29,7 @@ import { CoinToss } from './ZoneMatchCoinToss';
 import { DeckReveal } from './ZoneMatchCards';
 import { CategoriesReveal } from './ZoneMatchCategories';
 import { ZoneMatchDraft } from './ZoneMatchDraft';
-import { ZoneMatchLeaveDialog } from './ZoneMatchLeaveDialog';
+import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
 import { isZoneQueuedMatch } from './queuedMatch';
 import { FullTime, ScreenFrame, showdownFullBody } from './ZoneMatchPrototype';
 import { ZoneMatchShootout } from './ZoneMatchShootout';
@@ -40,6 +40,7 @@ import { goalsOf, noteGoal } from './zoneMatch.replay';
 import { Volume2, VolumeX } from 'lucide-react';
 import { MatchHudIconButton } from '@/features/possession/components/MatchHudPrimitives';
 import { isMuted, playBgm, stopBgm, toggleMute } from '@/lib/sounds/gameSounds';
+import { instantResult, type AnswerCheck } from './zoneMatch.instant';
 import { useWebGL } from './zoneMatch3d.webgl';
 import { ZoneMatchReadyGate, ZoneMatchStadium, zoneStadiumShows } from './ZoneMatchReadyGate';
 import { canAnswer } from './zoneMatch.answer';
@@ -66,6 +67,8 @@ export interface ZoneMatchServerView {
   idleForfeitAt?: number | null;
   /** The players drafted their categories (engine version 4). */
   chosenCategories?: boolean;
+  /** Holds a tap on the open question against the right option (absent on older servers): right or wrong at once. */
+  answerCheck?: AnswerCheck;
   /** Version 5: both seats' celebration, tifo (theirs from the coin toss on). */
   loadouts?: ZoneSeatLoadouts;
 }
@@ -81,6 +84,8 @@ export type ZoneMatchCommand =
   | { type: 'home'; duel: number; categoryId: string }
   | { type: 'answer'; key: number; index: number }
   | { type: 'guess'; key: number; value: number };
+
+const answerSlot = (a: { key: number; index: number }) => `answer:${a.key}:${a.index}`;
 
 /**
  * One command per moment: settled once the view shows it or the moment has passed. An answer's slot carries the option,
@@ -187,7 +192,16 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   // time-bound: a command the server never confirmed must not pin the controls — after the window the player can
   // simply tap again (the connection's own retry keeps the first command safe from double counting).
   const OPTIMISTIC_MS = 4_000;
-  const [pendingAnswer, setPendingAnswer] = useState<{ key: number; index: number; at: number } | null>(null);
+  /** A refused answer lets go of the board after this blink at the latest. */
+  const REFUSAL_BLINK_MS = 600;
+  /** An answer whose reply never came is sent again (the same command, counted once), never sooner than this after the last try. */
+  const ANSWER_RETRY_MS = 1_500;
+  /** With the question about to close, the tries come closer together: a server just back must still get it in time. */
+  const LAST_TRIES_MS = 2_500;
+  const LAST_RETRY_MS = 500;
+  /** Closer to the deadline than this, an answer may reach the server too late: no result is shown before its own. */
+  const INSTANT_MARGIN_MS = 1_000;
+  const [pendingAnswer, setPendingAnswer] = useState<{ key: number; index: number; at: number; instant: boolean } | null>(null);
   const [pendingGuess, setPendingGuess] = useState<{ key: number; value: number; at: number } | null>(null);
   // Every other button gets the same instant feedback: a tap patches the view the way the server is about to, and
   // the snapshot takes over a round-trip later. All keyed to their moment and time-bound like the answer overlay.
@@ -225,7 +239,10 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   const taps = [pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, ...pendingBans];
   const tick = useClockValue(clock, (now) => {
     return {
-      answer: pendingAnswer !== null && now - pendingAnswer.at < OPTIMISTIC_MS,
+      // Your first tap stands for as long as the connection holds it: a second one would show another result for an
+      // answer the server may already have taken. Refused, it is let go.
+      lost: pendingAnswer !== null && room.isSlotPending(answerSlot(pendingAnswer)) && !room.isSlotBusy(answerSlot(pendingAnswer)) ? Math.floor(now / 500) : null,
+      answer: pendingAnswer !== null && (room.isSlotPending(answerSlot(pendingAnswer)) || now - pendingAnswer.at < REFUSAL_BLINK_MS),
       // The other taps' windows are read where the patched view below is derived, on the half second (as it always
       // was), and only while one of them can still be open.
       half: taps.some((tap) => tap !== null && now - tap.at < OPTIMISTIC_MS + 500) ? Math.floor(now / 500) : null,
@@ -253,7 +270,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
       m = { ...m, deck: { player: [], opponent: [] }, played: { player: [], opponent: [] }, used: { player: [], opponent: [] }, cardEvents: [] };
     }
     if (m.mcq && answerPending && pendingAnswer && !m.mcq.hidden.player.includes(pendingAnswer.index)) {
-      m = { ...m, mcq: { ...m.mcq, answers: { ...m.mcq.answers, player: pendingAnswer.index } } };
+      m = { ...m, mcq: { ...m.mcq, answers: { ...m.mcq.answers, player: pendingAnswer.index }, mine: pendingAnswer.instant ? instantResult(view.answerCheck, m.mcq.key, pendingAnswer.index) : undefined } };
     }
     if (m.numeric && !m.numeric.result && m.numeric.guesses.player.value === null && pendingGuess?.key === m.numeric.key
       && open(pendingGuess)) {
@@ -290,9 +307,33 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     return m;
     // `tick.half` re-derives it on the half second while a tap's window can still close.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view.match, pendingAnswer, pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, answerPending, clock, tick.half, tick.bans]);
+  }, [view.match, view.answerCheck, pendingAnswer, pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, answerPending, clock, tick.half, tick.bans]);
   const timeLeft = tick.timeLeft;
   const send = room.send;
+  // The board stays on your first tap, so a lost one is sent again without waiting for another tap.
+  // The pause holds across errors: a busy or rate-limited server puts the answer straight back here, and an immediate
+  // resend would turn that into a loop.
+  const { resendRetained } = room;
+  const answerSentAt = useRef(0);
+  useEffect(() => {
+    const left = (view.match.mcq?.deadline ?? 0) - clock.now();
+    if (tick.lost === null || !answerPending || left <= 0) return;
+    if (performance.now() - answerSentAt.current < (left < LAST_TRIES_MS ? LAST_RETRY_MS : ANSWER_RETRY_MS)) return;
+    answerSentAt.current = performance.now();
+    resendRetained();
+  }, [tick.lost, answerPending, view.match.mcq?.deadline, clock, resendRetained]);
+  const answer = (index: number, questionId: string) => {
+    if (state.mcq?.question.id !== questionId) return;
+    // A second tap while the first is in flight or locked is ignored (the server would refuse it).
+    if (answerPending || !canAnswer(state.mcq, index)) return;
+    const { key, deadline, squeeze } = state.mcq;
+    // The server's time now, not the clock's last tick.
+    const at = room.nowMs();
+    // In the last moments the answer may arrive too late to count: then the server speaks first.
+    setPendingAnswer({ key, index, at, instant: at < deadline - (squeeze?.player ?? 0) - INSTANT_MARGIN_MS });
+    answerSentAt.current = performance.now();
+    send({ type: 'answer', key, index });
+  };
   // The leave question belongs to the stage it was asked in, and goes once penalties are won: a yes to it then would
   // turn a finished match into a forfeit.
   const [leaveAsked, setLeaveAsked] = useState<MatchState['stage'] | null>(null);
@@ -423,11 +464,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
         player={seats.player}
         opponent={seats.opponent}
         onQuit={askToLeave}
-        onAnswer={(index, questionId) => {
-          if (state.mcq?.question.id !== questionId || answerPending || !canAnswer(state.mcq, index)) return;
-          setPendingAnswer({ key: state.mcq.key, index, at: clock.now() });
-          send({ type: 'answer', key: state.mcq.key, index });
-        }}
+        onAnswer={answer}
       />
     );
   } else if (state.stage === 'play') {
@@ -442,13 +479,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
         muted={muted}
         onToggleMute={() => setMuted(toggleMute())}
         onQuit={askToLeave}
-        onAnswer={(index, questionId) => {
-          // A second tap while the first is in flight or locked is ignored (the server would refuse it); a Second Ball
-          // retry, or an unconfirmed tap past the window, goes through.
-          if (state.mcq?.question.id !== questionId || answerPending || !canAnswer(state.mcq, index)) return;
-          setPendingAnswer({ key: state.mcq.key, index, at: clock.now() });
-          send({ type: 'answer', key: state.mcq.key, index });
-        }}
+        onAnswer={answer}
         onGuess={(value) => {
           if (!state.numeric || state.numeric.guesses.player.value !== null) return;
           setPendingGuess({ key: state.numeric.key, value, at: clock.now() });
@@ -523,8 +554,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
           {notices}
         </div>
       )}
-      {/* The dialog stays clickable while it fades out: a yes given after the question closed must not leave. */}
-      <ZoneMatchLeaveDialog open={leaving} onOpenChange={(open) => setLeaveAsked(open ? state.stage : null)} onLeave={() => { if (leaving) room.leave(); }} />
+      <LeaveMatchModal open={leaving} onStay={() => setLeaveAsked(null)} onForfeit={room.leave} />
     </div>
     </ZoneMatchSeedContext.Provider>
     </ZoneLoadoutsContext.Provider>

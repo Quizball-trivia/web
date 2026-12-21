@@ -348,7 +348,6 @@ export const de: ZoneMatchCopy = {
     revealedAtShowdown: 'Spielstile werden bei der Enthüllung aufgedeckt · {s}s',
     queueNotice: 'Ranked 2.0 Beta – Testwarteschlange ohne RP. Wenn niemand anderes sucht, spielst du gegen unseren Trainingsbot.',
     notAvailable: 'Ranked 2.0 ist noch nicht verfügbar',
-    leaveConfirm: 'Wenn du jetzt gehst, verlierst du das Spiel und kannst nicht zurückkommen.',
     idleWarning: 'Noch da? Antworte oder wähle, um dabeizubleiben · Aufgabe in {s} s',
     idleCancelledTitle: 'Spiel abgesagt',
     idleCancelledText: 'Zu lange hat niemand gespielt.',
