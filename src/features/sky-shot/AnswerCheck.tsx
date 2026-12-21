@@ -12,9 +12,10 @@ const LOOKING_UP_MS = 2_500;
 /**
  * Shown while a typed answer is being checked: what was typed, a light running over it, and that the clock waits.
  * Nothing is rendered (or read out) for an answer that comes back at once; `immediate` for a check already running
- * (a reload). `notice` replaces the clock line when there is something more urgent to say (the connection is gone).
+ * (a reload). `notice` replaces the clock line when there is something more urgent to say (the connection is gone);
+ * `clockLine` when the clock does not wait (the Monday show, where everybody shares it).
  */
-export function AnswerCheck({ text, copy, immediate = false, notice }: { text: string; copy: Pick<SkyShotCopy, "sending" | "lookingUp" | "clockPaused">; immediate?: boolean; notice?: string | null }) {
+export function AnswerCheck({ text, copy, immediate = false, notice, clockLine }: { text: string; copy: Pick<SkyShotCopy, "sending" | "lookingUp" | "clockPaused">; immediate?: boolean; notice?: string | null; clockLine?: string }) {
   const [lookingUp, setLookingUp] = useState(false);
   const [shown, setShown] = useState(immediate);
   const reduce = useReducedMotion();
@@ -38,7 +39,7 @@ export function AnswerCheck({ text, copy, immediate = false, notice }: { text: s
       <span className="min-w-0 flex-1">
         {text && <span className="block truncate text-lg font-black leading-tight" style={poppins}><bdi>{text}</bdi></span>}
         <span className="block text-sm font-bold leading-snug text-black/75">{lookingUp ? copy.lookingUp : copy.sending}</span>
-        <span className={notice ? "block text-xs font-bold text-brand-red" : "block text-xs font-semibold text-black/55"}>{notice ?? copy.clockPaused}</span>
+        <span className={notice ? "block text-xs font-bold text-brand-red" : "block text-xs font-semibold text-black/55"}>{notice ?? clockLine ?? copy.clockPaused}</span>
       </span>
       {/* The light that reads the answer. */}
       <motion.span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-brand-blue/20 to-transparent motion-reduce:hidden"

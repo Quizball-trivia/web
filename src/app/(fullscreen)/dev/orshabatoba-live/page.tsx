@@ -3,7 +3,8 @@
 /**
  * /dev/orshabatoba-live?s=<state>: the ორშაბათობა show stage driven by a fake WL live stream, one frozen moment per
  * state, so every screen can be eyeballed (and screenshotted) without a server. States: lobby, host, countdown, tf,
- * mcq, zoom, evo, odd, fake, reveal, intro, final, spectator, sky, sky-reveal.
+ * mcq, zoom, evo, odd, fake, reveal, intro, final, spectator, sky, sky-ask (type an
+ * answer: it stays with the check), sky-reveal.
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -201,13 +202,14 @@ function DevOrshabatobaLive() {
         evaluation: { correct_id: 'a' }, answered: 240, distribution: { a: 150, b: 40, c: 30, d: 20 }, board: BOARD } as unknown as WlRevealEventPayload;
       screen = { kind: 'reveal', attempt, reveal, answer: { accepted: true, correct: true, points: 90, elapsedMs: 2100 } };
     } else if (s === 'final') screen = { kind: 'final_result', result: { type: 'final_result', tournamentId: 'dev', seq: 99, board: BOARD, champion_user_id: 'u0' } as never, champion: true };
-    else if (s === 'sky' || s === 'sky-reveal') {
+    else if (s === 'sky' || s === 'sky-ask' || s === 'sky-reveal') {
       const attempt = {
         ...dispatch('tf', t0 - 4_000, 0), attempt_id: 'att-sky', kind: 'sky_shot', round_index: SKY_ROUND, question_index: 3,
         question: { prompt: ka('დაასახელეთ კლუბები, რომლებიც ჩრდილოეთის ლიგის ფინალში თამაშობდნენ'), show: { kind: 'sky_shot' } },
       } as unknown as WlDispatchEventPayload;
       const answer = { accepted: true, correct: true, points: 30, elapsedMs: 2_000, sky: { tier: 1, name: ka('რეალ ბრიზა') } } as never;
-      if (s === 'sky') screen = { kind: 'question', attempt, answer };
+      if (s === 'sky-ask') screen = { kind: 'question', attempt: { ...attempt, deadlineAt: t0 + 60_000, question: { prompt: ka('დაასახელე ჩრდილოეთის ან სამხრეთის ლიგის მოთამაშე, რომელიც ფინალში რეალ ბრიზას ან პუერტო აზულის კაპიტანი ყოფილა') } }, answer: null };
+      else if (s === 'sky') screen = { kind: 'question', attempt, answer };
       else {
         const row = (id: string, name: string, tier: number, count: number) => ({ id, name: ka(name), tier, points: [10, 30, 60, 85, 100][tier], count });
         const reveal = { type: 'reveal', tournamentId: 'dev', seq: 11, attempt_id: attempt.attempt_id, game_index: 0, round_index: SKY_ROUND, question_index: 3, kind: 'sky_shot',
