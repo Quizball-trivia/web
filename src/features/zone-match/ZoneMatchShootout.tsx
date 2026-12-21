@@ -12,6 +12,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { PenaltyHUD } from '@/features/possession/components/PenaltyHUD';
 import { PenaltyMatchEndOverlay } from '@/features/possession/components/PenaltyMatchEndOverlay';
 import { cn } from '@/lib/utils';
+import { ZoneMatchFlatPitch } from './ZoneMatchFlatPitch';
 import { ZoneMatch3D } from './ZoneMatch3D';
 import { hudSeatAvatars } from './ZoneMatchSeatBadge';
 import { McqPanel, type ZoneMatchSeat } from './ZoneMatchStage';
@@ -96,6 +97,19 @@ export function ZoneMatchShootout({
   const showQuestion = (so.step === 'mcq' || so.step === 'battle') && mcq;
   const insets = useMemo(() => ({ top: 96, bottom: showQuestion ? 300 : 0, left: 0, right: 0 }), [showQuestion]);
   const youShoot = shooter === 'player';
+  // Devices without 3D take the kicks on the ranked quiz's 2D pitch.
+  const kickResult = lastKick ? (lastKick.result === 'goal' ? 'goal' : 'saved') : 'pending';
+  const flatPitch = useMemo(() => ({
+    playerPosition: 50,
+    playerAvatarUrl: '',
+    opponentAvatarUrl: '',
+    playerAvatarCustomization: player.avatarCustomization,
+    opponentAvatarCustomization: opponent.avatarCustomization,
+    playerName: player.name,
+    opponentName: opponent.name,
+    targetGoal: so.goal,
+    penaltyMode: { isPlayerShooter: youShoot, result: kickResult, phase: kickResult === 'pending' ? 'playing' : 'result' } as const,
+  }), [player, opponent, so.goal, youShoot, kickResult]);
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-surface-page text-white" data-zm-shootout={so.step}>
@@ -107,7 +121,7 @@ export function ZoneMatchShootout({
           insets={insets}
           moment={null}
           swapSides={swap}
-          fallback={<div className="absolute inset-0 bg-surface-page-alt" />}
+          fallback={<ZoneMatchFlatPitch pitch={flatPitch} top={insets.top} bottom={insets.bottom} />}
         />
       </div>
 

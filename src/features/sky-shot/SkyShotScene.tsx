@@ -22,6 +22,7 @@ import type { StadiumTheme, ThemeDetail } from "@/features/stadium/theme";
 import { detailForTier } from "@/features/stadiums/themes";
 import { useMyStadium } from "@/features/stage/myLoadout";
 import { initialTier, TIER_SPEC } from "@/features/stage/stageTier";
+import { useSupports3D } from "@/lib/graphics/support3d";
 import { BALL_STYLES, ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from "@/features/zone-match/AvatarFullBody";
 import { celebratePose, FULL_GROUND, FULL_H, FULL_W, idlePose, STAND, strikePose, type FullBodyPose } from "@/features/zone-match/zoneMatch.fullBody";
@@ -1040,11 +1041,13 @@ function Stage({ onFigure, rest, kick, cover, celebrateFrom, intro, ball: ballSt
  * answer box and the result card stay usable while the server's kick clock runs. The play screen shows the result on
  * its own timer when the scene never reports the ball's height.
  */
+const PlainSky = () => <div className="size-full" style={{ background: "linear-gradient(to bottom, #0b1b52, #2a62c4, #4f9eea)" }} data-sky-shot-scene-failed />;
+
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   render() {
-    if (this.state.failed) return <div className="size-full" style={{ background: "linear-gradient(to bottom, #0b1b52, #2a62c4, #4f9eea)" }} data-sky-shot-scene-failed />;
+    if (this.state.failed) return <PlainSky />;
     return this.props.children;
   }
 }
@@ -1365,6 +1368,7 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
   const look = customization ?? FALLBACK_AVATAR;
   const overlay = useMemo(() => <><SuitArt customization={look} flag={flag} style={{ ...GEAR_FADE, opacity: 0 }} />{OVERLAY}</>, [look, flag]);
   const [tier] = useState(initialTier);
+  const in3D = useSupports3D() !== false;
   const spec = TIER_SPEC[tier === "2d" ? "low" : tier];
   // The fans stop once the climb leaves them too small to see move (an old phone: as soon as the ball is up).
   const stadium = useMemo<StadiumStage>(() => ({ theme, detail: detailForTier(tier), exterior: tier === "high", holdAbove: spec.crowd ? 40 : 12 }), [theme, tier, spec.crowd]);
@@ -1374,7 +1378,7 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
   const tricks = useMemo(() => (reduced ? [] : FREESTYLE.map((id) => moveFor(id, headTop))), [reduced, headTop]);
   return (
     <div className={cn("overflow-hidden", className)}>
-      <SceneBoundary>
+      {!in3D ? <PlainSky /> : <SceneBoundary>
       <Canvas
         shadows={spec.shadows ? { type: THREE.PCFShadowMap } : false}
         dpr={spec.dpr}
@@ -1386,7 +1390,7 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
           <Stage onFigure={onFigure} rest={rest} kick={kick} cover={cover} celebrateFrom={celebrateFrom} intro={intro} ball={ball} stadium={stadium} tricks={tricks} onAltitude={onAltitude} onApex={onApex} onContact={onContact} />
         </Suspense>
       </Canvas>
-      </SceneBoundary>
+      </SceneBoundary>}
       {/* The player's own avatar, as the app draws it everywhere (their skin, hair, shirt and everything they wear),
           beside the ball: placed, posed and dressed every frame by the scene. */}
       <div ref={keepRoot} className="pointer-events-none absolute left-0 top-0 origin-top-left opacity-0 will-change-transform" style={{ width: FIGURE_W_PX }} data-sky-shot-avatar>

@@ -4,6 +4,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { crawlWatch, giveUp3D } from '@/lib/graphics/support3d';
 import { pageSlowFrameMs, type FpsMeter } from './stageTier';
 
 export * from './stageTier';
@@ -24,7 +25,9 @@ export function StageWatchdog({ onSlow }: { onSlow: () => void }) {
     cur.over = 0;
     cur.warm = 0;
   }, [frameloop]);
+  const crawl = useRef(crawlWatch());
   useFrame((_, delta) => {
+    if (frameloop === 'always' && crawl.current(delta * 1000)) giveUp3D();
     const cur = w.current;
     if (cur.fired || frameloop !== 'always') return;
     const ms = delta * 1000;

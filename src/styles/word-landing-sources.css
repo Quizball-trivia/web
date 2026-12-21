@@ -678,6 +678,7 @@
 @source "../lib/geo/countryCode.ts";
 @source "../lib/geo/geoEligibilityResolver.ts";
 @source "../lib/geo/useGeoEligibility.ts";
+@source "../lib/graphics/support3d.ts";
 @source "../lib/guest/guestJourney.ts";
 @source "../lib/guest/guestSession.ts";
 @source "../lib/hooks/useActiveEventMode.ts";
