@@ -8,6 +8,7 @@ import { poppins } from "@/features/wordgames/ui";
 import { useTierLabel } from "@/hooks/useTierLabel";
 import type { RankResultPayload } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
+import { EMBLEM } from "@/features/showdown/emblems";
 import { onlineCopy } from "./copy";
 
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0");
@@ -45,13 +46,14 @@ export function RankResultPanel({ result, locale, returnTo, className }: { resul
       </div>
     );
   }
+  const emblem = result.tier && Object.hasOwn(EMBLEM, result.tier) ? EMBLEM[result.tier as keyof typeof EMBLEM] : null;
   const placement = result.placement ?? null;
   const delta = result.deltaRp ?? null;
   const bands = result.bands ?? [];
   const progress = result.placed && result.rp !== undefined && bands.length > 0 ? tierProgress(result.rp, bands) : null;
   const tierMoved = result.tier && result.previousTier && result.tier !== result.previousTier && delta !== null;
   return (
-    <motion.div className={shell} data-rank-result="settled" aria-live="polite"
+    <motion.div className={cn(shell, "relative overflow-hidden bg-gradient-to-b from-white/5 to-transparent", result.result === "win" ? "border-brand-green/40" : result.result === "loss" ? "border-brand-red-rust/40" : "border-brand-yellow/30")} data-rank-result="settled" aria-live="polite"
       initial={reduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
       {!result.placed && placement && (
         <>
@@ -67,11 +69,14 @@ export function RankResultPanel({ result, locale, returnTo, className }: { resul
           <p className="text-xs font-black uppercase tracking-[0.18em] text-white/60" style={poppins}>
             {placement ? c.placed : tierMoved ? (delta! > 0 ? c.promoted : c.relegated) : onlineCopy(locale).ranked}
           </p>
-          <p className="mt-1 text-2xl font-black" style={poppins} data-rank-tier={result.tier}>{tierLabel(result.tier)}</p>
+          <div className="mt-1 flex items-center justify-center gap-2">
+            {emblem && <span aria-hidden className="size-12 shrink-0 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(/dev-emblems/patch/${emblem}.webp)` }} />}
+            <p className="min-w-0 break-words text-xl font-black uppercase sm:text-2xl" style={poppins} data-rank-tier={result.tier}>{tierLabel(result.tier)}</p>
+          </div>
           <p className="mt-1 flex items-center justify-center gap-2 text-lg font-black tabular-nums" style={poppins}>
             <span>{result.rp} {c.rp}</span>
             {delta !== null && (
-              <span data-rank-delta={delta} className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm", delta > 0 ? "bg-brand-green text-white" : delta < 0 ? "bg-brand-red-rust text-white" : "bg-white/15 text-white/80")}>
+              <span data-rank-delta={delta} className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm", delta > 0 ? "bg-brand-green text-surface-page" : delta < 0 ? "bg-brand-red-rust text-white" : "bg-white/15 text-white/80")}>
                 {delta > 0 ? <TrendingUp className="size-3.5" aria-hidden /> : delta < 0 ? <TrendingDown className="size-3.5" aria-hidden /> : null}
                 {signed(delta)} {c.rp}
               </span>

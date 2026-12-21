@@ -698,7 +698,6 @@ export function FullTime({
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-surface-page-alt p-3 md:p-6">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat" />
       <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative z-10 my-auto w-full max-w-[1280px] space-y-4 font-poppins md:space-y-6">
-        {rankResult}
         {SEASON_3_ENABLED ? (
           <FullTimeCards
             player={player}
@@ -733,6 +732,7 @@ export function FullTime({
             opponentDisplayRp={opponent.rankPoints}
           />
         )}
+        {rankResult}
         {/* Phones hide the names in the hero: the rank badge alone does not say who is who. */}
         {!SEASON_3_ENABLED && (
           <div className="mx-auto -mt-2 flex w-full max-w-[498px] items-start justify-between gap-3 px-1 text-sm font-semibold sm:hidden" data-zm-ft-names>

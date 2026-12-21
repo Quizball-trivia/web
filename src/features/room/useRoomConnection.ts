@@ -5,6 +5,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { createRealtimeCommandId } from "@/lib/realtime/command-id";
 import { useEnsureGuestPrincipal, useRealtimePrincipal } from "@/lib/realtime/realtime-principal";
 import { useRealtimeConnection } from "@/lib/realtime/useRealtimeConnection";
+import { roomShowdownHoldMs, roomShowdownWanted } from "./roomShowdown";
 import type { DuelCommandResultPayload, ErrorPayload, RoomStatePayload } from "@/lib/realtime/socket.types";
 
 const FATAL_ERRORS = new Set(["room_not_found", "not_in_match"]);
@@ -208,9 +209,31 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
   // across new snapshots until the ready shows (or the gate closes), asks for the state every READY_RETRY_MS, and the
   // ready goes out again with the state that answers.
   const readyWatchdog = useRef<number | null>(null);
-  useEffect(() => () => { if (readyWatchdog.current) window.clearTimeout(readyWatchdog.current); }, []);
+  // Season 3: a 1v1 seat says ready once its showdown has played (see roomShowdown), timed from the gate's first state.
+  const [showdownPlayed, setShowdownPlayed] = useState<string | null>(null);
+  const showdownTimer = useRef<{ matchId: string; due: number; id: number } | null>(null);
+  useEffect(() => () => {
+    if (readyWatchdog.current) window.clearTimeout(readyWatchdog.current);
+    if (showdownTimer.current) window.clearTimeout(showdownTimer.current.id);
+  }, []);
   useEffect(() => {
-    if (!socket?.connected || !snapshot || snapshot.status !== "ready" || snapshot.me.ready || !snapshot.me.active) return;
+    // A match this player can no longer open (fatal) is never readied, also after a showdown's hold.
+    if (fatal || !socket?.connected || !snapshot || snapshot.status !== "ready" || snapshot.me.ready || !snapshot.me.active) return;
+    if (roomShowdownWanted(snapshot) && showdownPlayed !== snapshot.matchId) {
+      const clock = clockRef.current;
+      const nowPerf = performance.now();
+      const serverNow = clock ? clock.serverMs + (nowPerf - clock.perfMs) : Date.now();
+      const due = nowPerf + roomShowdownHoldMs(snapshot.phaseDeadlineAt, serverNow);
+      const held = showdownTimer.current;
+      // A newer state can bring the ready forward (its deadline closer than first thought), never push it back.
+      if (held?.matchId !== snapshot.matchId || due < held.due - 50) {
+        if (held) window.clearTimeout(held.id);
+        const heldMatch = snapshot.matchId;
+        const at = held?.matchId === heldMatch ? Math.min(due, held.due) : due;
+        showdownTimer.current = { matchId: heldMatch, due: at, id: window.setTimeout(() => setShowdownPlayed(heldMatch), Math.max(0, at - nowPerf)) };
+      }
+      return;
+    }
     const key = `${snapshot.matchId}:${snapshot.stateVersion}`;
     if (readySent.current === key) return;
     // A game this build cannot draw is never readied: the gate leaves the seat out instead of starting a blank board.
@@ -225,7 +248,7 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
       readyWatchdog.current = window.setTimeout(watch, READY_RETRY_MS);
     };
     if (!readyWatchdog.current) readyWatchdog.current = window.setTimeout(watch, READY_RETRY_MS);
-  }, [socket, snapshot, matchId, locale, connected]);
+  }, [socket, snapshot, matchId, locale, connected, showdownPlayed, fatal]);
 
   // The server thinks this seat is away while this screen is connected (a check that raced a reconnect): say so.
   const selfAwayKey = useRef<string | null>(null);
