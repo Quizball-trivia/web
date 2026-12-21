@@ -14,7 +14,6 @@ const screen = (game: LocalGame, stage = 'play') => ({
   series: newLocalSeries(),
   opener: 1 as const,
   blocked: { 1: [], 2: [] },
-  typing: { 1: false, 2: true },
   played: ['board'],
   deadline: { turn: '1:4', at: NOW + 9_000 },
 });
@@ -29,7 +28,7 @@ function wonByLine(): LocalGame {
 describe('localSnapshotOf', () => {
   it('keeps a running turn with its clock', () => {
     const game = claimLocalCell(newLocalGame(1, DEFAULT_LOCAL_SETTINGS), 0, player('a'));
-    expect(localSnapshotOf(screen(game))).toMatchObject({ stage: 'play', deadline: { turn: '1:4', at: NOW + 9_000 }, typing: { 2: true } });
+    expect(localSnapshotOf(screen(game))).toMatchObject({ stage: 'play', deadline: { turn: '1:4', at: NOW + 9_000 } });
   });
 
   it('counts a game that has just been won, although the screen still shows its board', () => {
@@ -42,6 +41,12 @@ describe('localSnapshotOf', () => {
 });
 
 describe('parseLocalSnapshot', () => {
+  it('resumes an old pick-four game with typed answers', () => {
+    const old = JSON.parse(stored());
+    old.settings.answers = 'choice';
+    expect(parseLocalSnapshot(JSON.stringify(old), NOW)?.settings.answers).toBe('type');
+  });
+
   const stored = () => JSON.stringify(localSnapshotOf(screen(newLocalGame(1, DEFAULT_LOCAL_SETTINGS))));
 
   it('reads back what was kept', () => {

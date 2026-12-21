@@ -308,7 +308,7 @@ export function useRealtimeFootballGrid({
     if (current.search.searchId) socket.emit('grid:search_cancel', { searchId: current.search.searchId });
   }, [cancelAutoStartTimer, socket]);
 
-  const submitAnswer = useCallback((cellIndex: number, text: string, optionPlayerId?: string) => {
+  const submitAnswer = useCallback((cellIndex: number, text: string) => {
     const current = useFootballGridStore.getState();
     const snapshot = current.state;
     if (
@@ -328,25 +328,9 @@ export function useRealtimeFootballGrid({
       cellIndex,
       text: text.trim(),
       locale,
-      ...(optionPlayerId && { optionPlayerId }),
     });
     return true;
   }, [locale, selfUserId, socket]);
-
-  /** Asks for the four footballers to pick from for a cell; the answer arrives in `options`. */
-  const requestOptions = useCallback((cellIndex: number) => {
-    const snapshot = useFootballGridStore.getState().state;
-    if (
-      !snapshot ||
-      !selfUserId ||
-      snapshot.settings?.answerMode !== 'choice' ||
-      snapshot.phase !== 'turn' ||
-      snapshot.currentPlayerUserId !== selfUserId ||
-      snapshot.claims.some((claim) => claim.cellIndex === cellIndex)
-    ) return false;
-    socket.emit('grid:options_request', { matchId: snapshot.matchId, cellIndex });
-    return true;
-  }, [selfUserId, socket]);
 
   const pass = useCallback(() => {
     const current = useFootballGridStore.getState();
@@ -504,7 +488,6 @@ export function useRealtimeFootballGrid({
       startSearch,
       cancelSearch,
       submitAnswer,
-      requestOptions,
       pass,
       forfeit,
       offerDraw,
