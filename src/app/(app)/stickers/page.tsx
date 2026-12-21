@@ -4,12 +4,13 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { PaniniAlbumPage } from "@/features/stickers/PaniniAlbumPage";
-import { SEASON_3_ENABLED } from "@/lib/config";
+import { STICKERS_ENABLED } from "@/lib/config";
 
+/** The Shmanini album. While stickers are off (lib/config) the address only sends back to the Store. */
 export default function StickersPage() {
   const router = useRouter();
   useEffect(() => {
-    if (!SEASON_3_ENABLED) router.replace("/store");
+    if (!STICKERS_ENABLED) router.replace("/store");
   }, [router]);
-  return SEASON_3_ENABLED ? <PaniniAlbumPage /> : null;
+  return STICKERS_ENABLED ? <PaniniAlbumPage /> : null;
 }

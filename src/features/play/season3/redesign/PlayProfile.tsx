@@ -11,6 +11,7 @@ import { CardFigure, usePrefersReducedMotion } from "@/features/card-animations/
 import { useCardAnimationLocker } from "@/features/card-animations/api";
 import { CARD_ANIMATION_FREE_DEFAULT, isCardMoveId, type CardMoveId } from "@/features/card-animations/catalog";
 import { useRankGames } from "@/features/leaderboard/rankLayerBoards";
+import { SEASON_ROAD_ENABLED, SEASON_ROAD_ROUTE } from "@/features/season-road/flag";
 import { useRoad } from "@/features/season-road/useRoad";
 import { useHomeStadium } from "@/features/stadiums/ProfileStadiumBackdrop";
 import { StadiumPicture } from "@/features/stadiums/StadiumPicture";
@@ -179,8 +180,24 @@ export function PlayProfile() {
   // A guest's ground is the default one, not theirs. Untranslated names stay off rather than show English.
   const ground = guest ? null : localStadiumName(stadium, locale, catalogue[stadium]);
   const level = guest ? 1 : road?.level ?? player.level;
+  // Season Road off (lib/config): the bar is the player's own level, as before the Road, and opens nothing.
+  const ownLevel = !SEASON_ROAD_ENABLED && !guest && player.xpToNextLevel > 0;
   // Max level: a full bar; no Road data yet: an empty one.
-  const fraction = guest || !progress ? 0 : progress.nextLevel ? Math.max(0, Math.min(1, progress.nextLevel.fraction)) : 1;
+  const fraction = ownLevel ? Math.max(0, Math.min(1, player.xp / player.xpToNextLevel))
+    : guest || !progress ? 0 : progress.nextLevel ? Math.max(0, Math.min(1, progress.nextLevel.fraction)) : 1;
+  const xpLeft = ownLevel ? Math.max(0, Math.ceil(player.xpToNextLevel - player.xp)) : guest ? null : progress?.nextLevel?.xpLeft ?? null;
+  const levelBar = (
+    <>
+      <span className={s.levelNum}>
+        <small>{t("playProfile.level")}</small>
+        <b>{level}</b>
+      </span>
+      <span className={s.levelTrack}>
+        <span style={{ width: `${Math.round(fraction * 100)}%` }} />
+      </span>
+      {xpLeft !== null && <em>{t("playProfile.xpLeft", { n: xpLeft.toLocaleString(locale) })}</em>}
+    </>
+  );
   const name = guest ? t("settings.guest") : player.username;
   const motionLabel = motion ? t("friend.gridPause") : t("friend.gridPlay");
   const figure = (
@@ -231,31 +248,9 @@ export function PlayProfile() {
             )}
           </div>
 
-          {guest ? (
-          <div className={s.level} data-profile-level={level}>
-              <span className={s.levelNum}>
-                <small>{t("playProfile.level")}</small>
-                <b>{level}</b>
-              </span>
-              <span className={s.levelTrack}>
-                <span style={{ width: `${Math.round(fraction * 100)}%` }} />
-              </span>
-              {!guest && progress?.nextLevel && <em>{t("playProfile.xpLeft", { n: progress.nextLevel.xpLeft.toLocaleString(locale) })}</em>}
-
-          </div>
-        ) : (
-          <Link href="/store/road" className={s.level} data-profile-level={level}>
-              <span className={s.levelNum}>
-                <small>{t("playProfile.level")}</small>
-                <b>{level}</b>
-              </span>
-              <span className={s.levelTrack}>
-                <span style={{ width: `${Math.round(fraction * 100)}%` }} />
-              </span>
-              {!guest && progress?.nextLevel && <em>{t("playProfile.xpLeft", { n: progress.nextLevel.xpLeft.toLocaleString(locale) })}</em>}
-
-          </Link>
-        )}
+          {guest || !SEASON_ROAD_ENABLED
+            ? <div className={s.level} data-profile-level={level}>{levelBar}</div>
+            : <Link href={SEASON_ROAD_ROUTE} className={s.level} data-profile-level={level}>{levelBar}</Link>}
 
           {guest ? (
             <GuestPitch />
