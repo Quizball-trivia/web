@@ -1155,6 +1155,7 @@
     "colRank": "Peringkat",
     "colPlayer": "Pemain",
     "colTier": "Tingkat",
+    "colElo": "Elo",
     "colRP": "RP",
     "resetsIn": "Reset dalam",
     "season": "Musim {n}",

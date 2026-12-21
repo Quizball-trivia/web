@@ -17,7 +17,8 @@ import { fill, zoneMatchCopy } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
 import type { RoomClientRules } from '@/features/room/useRoomConnection';
 import type { RoomConnection, RoomGameScreens } from '@/features/wordgames/RoomGameShell';
-import type { RoomStatePayload } from '@/lib/realtime/socket.types';
+import { useRankStakes } from '@/features/online-kit/useRankStakes';
+import type { RankStakesPayload, RoomStatePayload } from '@/lib/realtime/socket.types';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { ShowdownScreen } from '@/components/ShowdownScreen';
 import { tierFromRp } from '@/utils/rankedTier';
@@ -27,7 +28,7 @@ import { CoinToss } from './ZoneMatchCoinToss';
 import { DeckReveal } from './ZoneMatchCards';
 import { CategoriesReveal } from './ZoneMatchCategories';
 import { ZoneMatchDraft } from './ZoneMatchDraft';
-import { ZONE_QUEUED_MATCH_KEY } from './ZoneMatchQueueScreen';
+import { isZoneQueuedMatch } from './queuedMatch';
 import { FullTime, ScreenFrame, showdownFullBody } from './ZoneMatchPrototype';
 import { ZoneMatchShootout } from './ZoneMatchShootout';
 import { ZoneMatchStage, type ZoneMatchSeat } from './ZoneMatchStage';
@@ -137,12 +138,13 @@ const KICKOFF_COVER_MS = 2500;
 /** How long before an idle forfeit the warning shows. */
 const IDLE_WARNING_S = 45;
 
-function seatsOf(snapshot: RoomStatePayload, you: number): { player: ZoneMatchSeat; opponent: ZoneMatchSeat } {
+function seatsOf(snapshot: RoomStatePayload, you: number, stakes: RankStakesPayload | null): { player: ZoneMatchSeat; opponent: ZoneMatchSeat } {
   const at = (seat: number): ZoneMatchSeat => {
     const s = snapshot.seats.find((x) => x.seat === seat);
     // The server sends the form newest first; the card reads it oldest first.
     return {
-      name: s?.username ?? '—', avatarCustomization: s?.avatarCustomization ?? null, rankPoints: null, form: s?.form?.slice().reverse(), clubId: s?.clubId ?? null,
+      name: s?.username ?? '—', avatarCustomization: s?.avatarCustomization ?? null, rankPoints: null,
+      tier: (seat === you ? stakes?.tier : stakes?.rivals.find((r) => r.userId === s?.userId)?.tier) ?? undefined, form: s?.form?.slice().reverse(), clubId: s?.clubId ?? null,
       ...(s?.flair !== undefined ? { flair: s.flair } : {}),
     };
   };
@@ -176,7 +178,9 @@ function IdleWarning({ at, text }: { at: number | null | undefined; text: string
 export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatchServerView; snapshot: RoomStatePayload; room: RoomConnection<ZoneMatchCommand>; error: string | null }) {
   const { c } = useZoneCopy();
   const clock = useServerClock(room);
-  const seats = useMemo(() => seatsOf(snapshot, view.you), [snapshot, view.you]);
+  // (Always asked: a match reopened in another tab is as rated as before, and the server says when nothing is at stake.)
+  const stakes = useRankStakes('room', snapshot.matchId);
+  const seats = useMemo(() => seatsOf(snapshot, view.you, stakes), [snapshot, view.you, stakes]);
   const refused = error === 'rejected';
   // Optimistic input: a tap shows at once; the server's snapshot (which carries the right answer once this seat is
   // locked) takes over a round-trip later. Keyed to the question so a Substitution or the next duel drops it, and
@@ -311,8 +315,8 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   // The coin toss, in one place from its own stage through the cover (the same toss, not a second one starting over).
   const tossLayer = state.stage === 'lineup' || coverKickoff;
 
-  // The play screen has its own speaker button; every other screen with the soundtrack on shows this one.
-  const speaker = musicOn && (
+  // The play screen has its own speaker button; every other screen with the soundtrack on shows this one (not the versus screen: the rival's flag is there).
+  const speaker = musicOn && !(SEASON_3_ENABLED && state.stage === 'showdown') && (
     <MatchHudIconButton onClick={() => setMuted(toggleMute())} aria-label={muted ? c.stage.unmute : c.stage.mute} className="fixed left-3 top-3 z-[80] sm:left-4 sm:top-4" data-zm-mute>
       {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
     </MatchHudIconButton>
@@ -501,21 +505,18 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
 
 function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView; snapshot: RoomStatePayload; onRoom: () => void; onExit: () => void }) {
   const router = useRouter();
-  const seats = seatsOf(snapshot, view.you);
+  const [marked] = useState(() => isZoneQueuedMatch(snapshot.matchId));
+  const stakes = useRankStakes('room', snapshot.matchId);
+  const seats = seatsOf(snapshot, view.you, stakes);
   const verdict = view.end ? { winner: view.end.winner === 'you' ? ('player' as const) : view.end.winner === 'them' ? ('opponent' as const) : null, reason: view.end.reason } : undefined;
-  const queued = useMemo(() => {
-    try {
-      return sessionStorage.getItem(ZONE_QUEUED_MATCH_KEY) === snapshot.matchId;
-    } catch {
-      return false;
-    }
-  }, [snapshot.matchId]);
   // A queued match goes back into the queue; a friends room goes back to its room for a rematch.
   const toQueue = () => router.push('/ranked2');
   // Season 3: a queue match that was rated shows what it did to the player's Quiz Match rank. Nothing is drawn for an
   // unrated match (a friends room, or Quiz Match's ranked switch off: the server answers "unrated").
   const { locale } = useLocale();
-  const rank = useRankResult(snapshot.matchId, SEASON_3_ENABLED && queued);
+  const rank = useRankResult(snapshot.matchId, SEASON_3_ENABLED);
+  // A friends room has its lobby to go back to; a queue match has none (also when reopened in another tab, with no mark there).
+  const queued = snapshot.lobbyId === null || marked || !!stakes || (!!rank && rank.state !== 'unrated');
   // Full time opens on the winning goal, replayed (a match decided on the score, whose goal was seen here).
   const replayGoal = useMemo(() => {
     const { player: mine, opponent: theirs } = view.match.score;

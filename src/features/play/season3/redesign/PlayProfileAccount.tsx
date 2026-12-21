@@ -7,6 +7,7 @@ import { DropdownMenu, DropdownMenuTrigger } from "@/components/ui/dropdown-menu
 import { AccountMenuContent } from "@/components/layout/app-shell/AccountMenuContent";
 import { AppShellLogoutDialog } from "@/components/layout/app-shell/AppShellLogoutDialog";
 import { useNicknameQuota } from "@/features/profile/season3/useNicknameQuota";
+import { useOwnBestRankState } from "@/features/profile/season3/useOwnBestRank";
 import { useSaveNickname } from "@/features/profile/useSaveNickname";
 import { NewDot } from "@/features/unlock/NewDot";
 import { useHasNewUnlocks } from "@/features/unlock/newUnlocks";
@@ -23,9 +24,11 @@ function subscribeSidebar(onChange: () => void) {
 }
 
 /** Profile, Settings and Log out on the hero (owner 12-21: moved here from the navbar's avatar). */
-export function HeroAccountMenu({ name, level, rankPoints }: { name: string; level: number; rankPoints: number | null }) {
+export function HeroAccountMenu({ name, level }: { name: string; level: number }) {
   const { t, locale } = useLocale();
   const logOut = useLogOut();
+  // The best Elo of any ranked game, as on the profile; no number before the first rank.
+  const { best } = useOwnBestRankState();
   const [confirm, setConfirm] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   // Owner 12-21: Settings on phones and tablets; hidden where the sidebar already offers it.
@@ -42,7 +45,7 @@ export function HeroAccountMenu({ name, level, rankPoints }: { name: string; lev
             {showNew && <NewDot className="absolute -right-0.5 -top-0.5" />}
           </button>
         </DropdownMenuTrigger>
-        <AccountMenuContent username={name} level={level} rankPoints={rankPoints} align="end" showSettings={!sidebar} showNew={showNew} onRequestLogout={() => setConfirm(true)} />
+        <AccountMenuContent username={name} level={level} rankPoints={best?.rp ?? null} align="end" showSettings={!sidebar} showNew={showNew} onRequestLogout={() => setConfirm(true)} />
       </DropdownMenu>
       {/* Opened from a menu item, not a trigger of its own: a cancelled log-out hands focus back to the menu button. */}
       <AppShellLogoutDialog

@@ -11,6 +11,10 @@ import { Auction2BiddingScreen } from './components/Auction2BiddingScreen';
 import { AUCTION2_FORMATION_SHAPES, Auction2FormationScreen, Auction2TacticsScreen } from './components/Auction2SetupScreens';
 import { Auction2TournamentScreen } from './components/Auction2TournamentScreen';
 import type { Auction2FormationName, Auction2State } from './types';
+import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
+import { useRankResult } from '@/features/online-kit/useRankResult';
+import { useRankStakesAnswer } from '@/features/online-kit/useRankStakes';
+import { SEASON_3_ENABLED } from '@/lib/config';
 import { useAuction2Host } from './host/useAuction2Host';
 import { useAuction2Audio } from './useAuction2Audio';
 import type { UseAuction2MatchResult } from './useAuction2Match';
@@ -65,6 +69,9 @@ export function Auction2Flow({
   const [takeBack, setTakeBack] = useState<{ at: number; formation: Auction2FormationName } | null>(null);
 
   const selfSeatId = match.selfSeat?.seatId ?? null;
+  const rank = useRankResult(state.matchId, SEASON_3_ENABLED && !state.friendly && state.phase === 'finished', 'auction');
+  // As the table was admitted: who is rated, at what Elo, and what each finishing place is worth.
+  const stakes = useRankStakesAnswer('auction', state.matchId, !practice && !state.friendly && state.phase === 'created');
   useAuction2Audio(state, selfSeatId, match.serverOffsetMs);
   useAuction2Host(state, selfSeatId, match.serverOffsetMs, preMatchStage);
   // The server refuses a take-back only once the whole table is ready (the auction is starting): told by its reason, never by how long it took.
@@ -92,7 +99,7 @@ export function Auction2Flow({
 
   if (state.phase === 'created' && preMatchStage && preMatchStage !== 'done') {
     return <AuctionEntrance key={state.matchId} seats={state.seats} self={selfSeatId} fallback={selfCustomization}
-      ranked={!practice && !state.friendly} endsAt={countdownEndsAtMs} />;
+      stakes={stakes} endsAt={countdownEndsAtMs} />;
   }
 
   if (state.phase === 'created') {
@@ -162,6 +169,7 @@ export function Auction2Flow({
           transferSynced={match.own !== null}
           transferRefusedAt={error?.code === 'auction2_transfer_refused' ? error.at : null}
           finished={match.finished}
+          rankResult={rank && rank.state !== 'unrated' ? <RankResultPanel result={rank} locale={locale} returnTo="/auction" className="mx-auto mt-4 w-full max-w-md" /> : null}
           rematchStatus={rematchStatus}
           onCreateRoom={onCreateRoom}
           onPlayAgain={onPlayAgain}

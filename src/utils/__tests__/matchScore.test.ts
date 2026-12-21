@@ -59,4 +59,9 @@ describe('formatMatchScore', () => {
       badgeI18nKey: null,
     });
   });
+
+  it('shows no goal score for Tic Tac Toe, a forfeit still marked', () => {
+    expect(formatMatchScore({ ...baseMatch, game: 'football_grid', winnerDecisionMethod: 'total_points' })).toMatchObject({ score: '', suffix: null });
+    expect(formatMatchScore({ ...baseMatch, game: 'football_grid', winnerDecisionMethod: 'forfeit' })).toMatchObject({ score: '', badge: 'FF' });
+  });
 });

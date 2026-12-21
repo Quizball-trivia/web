@@ -13,6 +13,7 @@
  */
 
 import { motion, useReducedMotion } from 'motion/react';
+import { useCallback, useState } from 'react';
 import {
   Fig, FrameBorder, Grass, StadiumPanorama, VsDisc, px, useKind, useU, type DesignProps, type MobilePanel, type Side,
 } from './parts';
@@ -20,6 +21,15 @@ import { CornerMedallions, FramePanel, panelMetrics } from './framePanel';
 
 const T = { side: 0.05, scene: 0.2, fig: 0.35, lower: 0.7, vs: 0.8 };
 const EASE = [0.2, 0.8, 0.2, 1] as const;
+
+/** The tifo whole on the stand beside the figure: hung at 44% of the half and 40% of the panorama wide, it would be cut by the edge. */
+function tifoBeside(half: number, sceneH: number, figH: number, margin: number) {
+  const hung = sceneH * 0.86 * (400 / 240) * 0.4;
+  const free = half * 0.58 - figH * 0.27;
+  // (An arm may cover its inner end.)
+  const width = Math.min(hung, Math.max(80, free * 1.12 - margin));
+  return { scale: width / hung, dx: margin + width / 2 - half * 0.44 };
+}
 
 /** One half (wide): the panorama inside the frame border, the figure, the lower third on the app background. */
 function WideHalf({ s, pair, pingLabel, w, h }: { s: Side; pair: Side; pingLabel: string; w: number; h: number }) {
@@ -32,13 +42,15 @@ function WideHalf({ s, pair, pingLabel, w, h }: { s: Side; pair: Side; pingLabel
   const sceneH = h - 2 * b - lower;
   const grass = sceneH * 0.2;
   const figH = sceneH * 0.8;
+  const tifo = tifoBeside(w / 2 - 2 * b, sceneH, figH, px(u, 14));
   return (
     <motion.section
       initial={reduce ? { opacity: 0 } : { x: you ? '-30%' : '30%', opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: T.side, duration: 0.5, ease: EASE }}
       className="relative min-w-0 flex-1 overflow-hidden" data-showdown-side={s.side}>
       <div className="absolute overflow-hidden" style={{ left: b, right: b, top: b, height: sceneH }} data-showdown-scene={s.stadium}>
         <motion.div initial={reduce ? false : { scale: 1.08 }} animate={{ scale: 1 }} transition={{ delay: T.scene, duration: 0.9, ease: EASE }} className="absolute inset-0" style={{ transformOrigin: '50% 100%' }}>
-          <StadiumPanorama id={s.stadium} night={s.night} h={`${(sceneH * 0.86).toFixed(0)}px`} bottom={`${(grass * 0.85).toFixed(0)}px`} x={you ? '44%' : '56%'} scene={s.loadout.stadiumScene} tifo={s.loadout.tifo} />
+          <StadiumPanorama id={s.stadium} night={s.night} h={`${(sceneH * 0.86).toFixed(0)}px`} bottom={`${(grass * 0.85).toFixed(0)}px`} x={you ? '44%' : '56%'} scene={s.loadout.stadiumScene}
+            tifo={s.loadout.tifo && <div className="absolute inset-0" style={{ transform: `translateX(${you ? tifo.dx : -tifo.dx}px) scale(${tifo.scale})`, transformOrigin: '50% 56%' }}>{s.loadout.tifo}</div>} />
           <Grass night={s.night} style={{ height: grass }} />
         </motion.div>
         <div className="absolute" style={{ height: figH, bottom: grass * 0.3, left: you ? '58%' : '42%', transform: 'translateX(-50%)' }}>
@@ -81,9 +93,12 @@ function Band({ s, pingLabel, w, h, place }: { s: Side; pingLabel: string; w: nu
   const inner = h - 2 * b;
   const strip = place === 'strip';
   const pm = panelMetrics(u, 'sm', strip ? 'strip' : 'tall', [s], false);
+  // The strip's own height once laid out: a rank that takes two lines makes it taller than the estimate.
+  const [stripH, setStripH] = useState(0);
+  const onStrip = useCallback((m: { height: number }) => setStripH(m.height), []);
   const inset = px(u, 6);
   // Strip: the scene above it, the strip on the grass along the bottom. Corner: the scene fills the band.
-  const floor = strip ? pm.height + inset : 0;
+  const floor = strip ? Math.max(pm.height, stripH) + inset : 0;
   const sceneH = inner - floor;
   const grass = sceneH * 0.2;
   const figH = sceneH * (strip ? 0.9 : 0.84);
@@ -107,7 +122,7 @@ function Band({ s, pingLabel, w, h, place }: { s: Side; pingLabel: string; w: nu
         </div>
         <motion.div initial={reduce ? { opacity: 0 } : strip ? { y: 30, opacity: 0 } : { x: you ? 30 : -30, opacity: 0 }} animate={{ x: 0, y: 0, opacity: 1 }} transition={{ delay: T.lower, duration: 0.4, ease: EASE }}
           className="absolute" style={strip ? { left: inset, right: inset, bottom: inset } : { bottom: inset, ...(you ? { right: inset } : { left: inset }) }} data-showdown-lower-third>
-          <FramePanel s={s} w={strip ? w - 2 * b - 2 * inset : (w - 2 * b) * 0.52} size="sm" orient={strip ? 'strip' : 'tall'} pingLabel={pingLabel} end={!strip && you} delay={T.lower + 0.1} reduce={reduce} medallions={false} />
+          <FramePanel s={s} w={strip ? w - 2 * b - 2 * inset : (w - 2 * b) * 0.52} size="sm" orient={strip ? 'strip' : 'tall'} pingLabel={pingLabel} end={!strip && you} delay={T.lower + 0.1} reduce={reduce} medallions={false} onMetrics={strip ? onStrip : undefined} />
         </motion.div>
         {(s.loadout.featuredSticker || s.loadout.cardAnimation) && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: T.lower + 0.25, duration: 0.3 }}
@@ -126,10 +141,10 @@ function Band({ s, pingLabel, w, h, place }: { s: Side; pingLabel: string; w: nu
   );
 }
 
-export function DesignA({ you, them, layout, gameMode, ranked, pingLabel, w, h, mobilePanel = 'strip' }: DesignProps) {
+export function DesignA({ you, them, layout, gameMode, ranked, pingLabel, w, h, mobilePanel = 'strip', stakes }: DesignProps) {
   const u = useU();
   const reduce = !!useReducedMotion();
-  const { kind, kickoff } = useKind(ranked, gameMode);
+  const { kind } = useKind(ranked, gameMode);
   const vs = { initial: reduce ? { opacity: 0 } : { scale: 0.5, opacity: 0 }, animate: { scale: 1, opacity: 1 }, transition: { delay: T.vs, type: 'spring' as const, stiffness: 220, damping: 15 } };
   if (layout === 'vertical') {
     const strip = px(u, 54);
@@ -137,10 +152,11 @@ export function DesignA({ you, them, layout, gameMode, ranked, pingLabel, w, h, 
     return (
       <div className="flex h-full w-full flex-col" data-design="a">
         <Band s={them} pingLabel={pingLabel} w={w} h={band} place={mobilePanel} />
-        <motion.div {...vs} className="relative z-10 grid shrink-0 items-center gap-2.5 px-3" style={{ height: strip, gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)' }} data-showdown-vs>
-          <span className="min-w-0 truncate text-right text-[12px] font-semibold uppercase leading-none text-white" data-showdown-mode>{gameMode}</span>
+        <motion.div {...vs} className="relative z-10 flex shrink-0 items-center justify-center gap-2.5 px-3" style={{ height: strip }} data-showdown-vs>
+          {/* (A narrow phone gives the stakes the room: the tier pills name the game already.) */}
+          {!(stakes && w < 380) && <span className="min-w-0 truncate text-right text-[12px] font-semibold uppercase leading-none text-white" data-showdown-mode>{gameMode}</span>}
           <VsDisc size={px(u, 42)} />
-          <span className="min-w-0 truncate text-left text-[11px] font-semibold uppercase leading-none tracking-[0.04em] text-white/60" data-showdown-kind>{kind} · {kickoff}</span>
+          {stakes ?? <span dir="auto" className="min-w-0 truncate text-left text-[11px] font-semibold uppercase leading-none tracking-[0.04em] text-white/60" data-showdown-kind>{kind}</span>}
         </motion.div>
         <Band s={you} pingLabel={pingLabel} w={w} h={band} place={mobilePanel} />
       </div>
@@ -157,12 +173,13 @@ export function DesignA({ you, them, layout, gameMode, ranked, pingLabel, w, h, 
         <motion.div initial={reduce ? { opacity: 0 } : { y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: T.vs - 0.2, duration: 0.35 }}
           className="flex items-stretch overflow-hidden rounded-[10px] bg-surface-page text-white" style={{ height: px(u, 40), boxShadow: '0 0 0 2px rgba(255,255,255,0.12)' }} data-showdown-bug>
           {gameMode && <span className="flex items-center whitespace-nowrap px-4 font-semibold uppercase leading-none" style={{ fontSize: px(u, 15) }} data-showdown-mode>{gameMode}</span>}
-          <span className="flex items-center whitespace-nowrap bg-white/[0.08] px-4 font-semibold uppercase leading-none tracking-[0.12em] text-white/75" style={{ fontSize: px(u, 11.5) }} data-showdown-kind><span className="min-w-0 truncate">{kind} · {kickoff}</span></span>
+          <span className="flex items-center whitespace-nowrap bg-white/[0.08] px-4 font-semibold uppercase leading-none tracking-[0.12em] text-white/75" style={{ fontSize: px(u, 11.5) }} data-showdown-kind><span dir="auto" className="min-w-0 truncate">{kind}</span></span>
         </motion.div>
       </div>
       <div className="absolute inset-x-0 z-10 flex justify-center" style={{ top: b + sceneH * 0.5 - px(u, 52) }}>
         <motion.div {...vs} data-showdown-vs><VsDisc size={px(u, 104)} ring={0.07} /></motion.div>
       </div>
+      {stakes && <div className="absolute inset-x-0 z-10 flex justify-center" style={{ top: b + sceneH * 0.5 + px(u, 66) }}>{stakes}</div>}
     </div>
   );
 }

@@ -93,7 +93,7 @@ describe('matchmade grid results', () => {
     expect(screen.getByRole('button', { name: /request sent/i })).toBeDisabled();
   });
 
-  it('requires permission, a played match and a matching human opponent', () => {
+  it('requires permission, a played match and a matching opponent', () => {
     expect(gridFriendTarget(completed, opponent, 'me', false)).toBeUndefined();
     expect(gridFriendTarget(completed, null, 'me', true)).toBeUndefined();
     for (const id of ['me', 'stale']) {
@@ -103,8 +103,12 @@ describe('matchmade grid results', () => {
       turnState(),
       { ...completed, status: 'cancelled' as const },
       { ...completed, completionReason: 'loading_no_show' as const },
-      { ...completed, players: [completed.players[0], { ...completed.players[1], isBot: true }] as FootballGridState['players'] },
     ]) expect(gridFriendTarget(state, opponent, 'me', true)).toBeUndefined();
+  });
+
+  it('offers add friend for computer opponents too, so the button gives nothing away', () => {
+    const vsBot = { ...completed, players: [completed.players[0], { ...completed.players[1], isBot: true }] as FootballGridState['players'] };
+    expect(gridFriendTarget(vsBot, opponent, 'me', true)).toBe('opp');
   });
 });
 

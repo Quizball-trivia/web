@@ -59,6 +59,12 @@ describe("profileRanks with Kick Off / Tic Tac Toe on the rank layer", () => {
   const bands = [{ tier: "Academy", minRp: 0 }, { tier: "Reserve", minRp: 400 }, { tier: "Bench", minRp: 600 }, { tier: "Rotation", minRp: 800 }];
   const tttBoard = { ticTacToe: { rank: 40, total: 300, points: 120 }, auction: null };
 
+  it("two games in the same tier: the best rank is the higher number", () => {
+    const standing = (rp: number) => ({ placed: true, placement: { played: 3, needed: 3 }, rp, tier: "Rotation", rank: 4, bands });
+    expect(profileRanks(null, null, null, { match: standing(1110), auction: standing(1180) }).best).toMatchObject({ slug: "auction", rp: 1180 });
+    expect(profileRanks(null, null, null, { match: standing(1190), auction: standing(1180) }).best).toMatchObject({ slug: "match", rp: 1190 });
+  });
+
   it("a Kick Off standing replaces the legacy ranked row (one row, the rank layer's), and sets the best rank", () => {
     const { rows, best } = profileRanks(ranked({ rp: 1700 }), { rank: 88, total: 900 }, null, { match: { placed: true, placement: { played: 3, needed: 3 }, rp: 650, tier: "Bench", rank: 12, bands } });
     expect(rows.filter((row) => row.slug === "match")).toEqual([{ kind: "tiered", slug: "match", tier: "Bench", rp: 650, rank: 12, progress: 25, next: { tier: "Rotation", rpToGo: 150 } }]);

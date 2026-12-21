@@ -17,6 +17,8 @@ export interface RecentMatchSummary {
   matchId: string;
   mode: "friendly" | "ranked" | "auction";
   competition: "friendly" | "placement" | "ranked" | "auction";
+  /** Set when the mode does not say the game (Tic Tac Toe is stored as a friendly match). */
+  game: "football_grid" | null;
   status: "completed" | "abandoned";
   result: "win" | "loss" | "draw";
   endedAt: string | null;

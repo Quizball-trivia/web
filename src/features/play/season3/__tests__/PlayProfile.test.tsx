@@ -61,6 +61,8 @@ vi.mock("../redesign/useModeRank", () => ({
 vi.mock("@/features/profile/useSaveNickname", () => ({ useSaveNickname: () => account.rename }));
 const unlocks = vi.hoisted(() => ({ hasNew: false, openCollection: vi.fn() }));
 const routerPush = vi.hoisted(() => vi.fn());
+const bestRank = vi.hoisted(() => ({ best: null as { rp: number; tier: string } | null }));
+vi.mock("@/features/profile/season3/useOwnBestRank", () => ({ useOwnBestRankState: () => ({ best: bestRank.best, known: true }) }));
 vi.mock("@/features/unlock/newUnlocks", () => ({ useHasNewUnlocks: () => unlocks.hasNew, openOwnCollection: unlocks.openCollection }));
 vi.mock("@/lib/auth/useLogOut", () => ({ useLogOut: () => account.logOut }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: routerPush, replace: vi.fn() }) }));
@@ -83,6 +85,7 @@ const screenWidth = vi.hoisted(() => ({ desktop: false }));
 beforeEach(() => {
   screenWidth.desktop = false;
   unlocks.hasNew = false;
+  bestRank.best = null;
   unlocks.openCollection.mockReset();
   routerPush.mockReset();
   window.matchMedia = ((query: string) => ({
@@ -409,4 +412,11 @@ it("carries the new-unlocks dot on phones, and its Profile entry opens the Colle
   // On desktop the sidebar's Profile link has the dot.
   screenWidth.desktop = true;
   expect(render(<PlayProfile />).container.querySelector("[data-new-dot]")).toBeNull();
+});
+
+it("shows the best Elo of any ranked game in the menu once there is one", () => {
+  session.user = { id: "member" };
+  bestRank.best = { rp: 1240, tier: "Captain" };
+  const { container } = render(<PlayProfile />);
+  expect(container.querySelector("[data-account-menu]")).toHaveTextContent('accountMenu.levelAndRp {"level":26,"rp":1240}');
 });
