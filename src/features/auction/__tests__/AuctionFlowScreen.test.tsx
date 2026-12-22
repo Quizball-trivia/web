@@ -293,27 +293,34 @@ describe('AuctionFlowScreen live mode', () => {
     });
   });
 
-  it('passes live server-driven transitions and shows reconnect health while in a match', async () => {
-    realtimeMock.result = {
-      state: {
-        phase: 'bidding',
-        players: [{ id: 'seat-human', isBot: false }],
-      },
-      humanPlayerId: 'seat-human',
-    };
-    connectionHealth.current = {
-      ...connectionHealth.current,
-      phase: 'reconnecting',
-      tier: 'bad',
-      connected: false,
-    };
+  it('passes live server-driven transitions and shows reconnect health while in a match', () => {
+    vi.useFakeTimers();
+    try {
+      realtimeMock.result = {
+        state: {
+          phase: 'bidding',
+          players: [{ id: 'seat-human', isBot: false }],
+        },
+        humanPlayerId: 'seat-human',
+      };
+      connectionHealth.current = {
+        ...connectionHealth.current,
+        phase: 'reconnecting',
+        tier: 'bad',
+        connected: false,
+      };
 
-    render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
 
-    expect(screen.getByTestId('auction-game')).toHaveAttribute('data-server-driven-transitions', 'true');
-    // A move to another server takes about a second: only a longer loss is told.
-    expect(screen.queryByText('Reconnecting...')).not.toBeInTheDocument();
-    expect(await screen.findByText('Reconnecting...', undefined, { timeout: 3_000 })).toBeInTheDocument();
+      expect(screen.getByTestId('auction-game')).toHaveAttribute('data-server-driven-transitions', 'true');
+      // A move to another server takes about a second: only a longer loss is told.
+      act(() => { vi.advanceTimersByTime(1_499); });
+      expect(screen.queryByText('Reconnecting...')).not.toBeInTheDocument();
+      act(() => { vi.advanceTimersByTime(1); });
+      expect(screen.getByText('Reconnecting...')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('renders a rehydrated active match immediately after reload instead of blocking on formation', () => {
