@@ -95,10 +95,6 @@ export function useRealtimeFootballGrid({
   }, [locale, socket, startMode, theme]);
   const search = useFootballGridStore((current) => current.search);
   const state = useFootballGridStore((current) => current.state);
-  useEffect(() => {
-    // The server answered (search state or a match): nothing is pending any more.
-    if (search.state !== 'idle' || state) startPendingRef.current = false;
-  }, [search.state, state]);
   const opponent = useFootballGridStore((current) => current.opponent);
   const capabilities = useFootballGridStore((current) => current.capabilities);
   const completed = useFootballGridStore((current) => current.completed);
@@ -113,6 +109,10 @@ export function useRealtimeFootballGrid({
   const pendingCommandId = useFootballGridStore((current) => current.pendingCommandId);
   const reportedAttemptIds = useFootballGridStore((current) => current.reportedAttemptIds);
   const error = useFootballGridStore((current) => current.error);
+  useEffect(() => {
+    // The server answered (search state, a match or a refusal): nothing is pending any more.
+    if (search.state !== 'idle' || state || error) startPendingRef.current = false;
+  }, [error, search.state, state]);
   const typed = useFootballGridStore((current) => current.typed);
   const serverTimeOffsetMs = useFootballGridStore((current) => current.serverTimeOffsetMs);
   const autoStartAttemptedRef = useRef(false);

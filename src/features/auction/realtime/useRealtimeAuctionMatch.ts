@@ -368,6 +368,8 @@ export function useRealtimeAuctionMatch({
 
   // The pressed start went out: whatever is sent after it is this page resuming, not the player asking.
   const startSentRef = useRef(false);
+  // Answered with a refusal or an error, which is on screen: only the player asks again.
+  const startRefusedRef = useRef(false);
   const emitAuctionStart = useCallback((event: 'auction:search_start' | 'auction:practice_bot_start') => {
     socket.emit(event, { locale: locale, formation, ...(startSentRef.current ? { resume: true } : {}) });
     startSentRef.current = true;
@@ -404,7 +406,7 @@ export function useRealtimeAuctionMatch({
     });
   }, [socket]);
 
-  const requestStart = useCallback((options: { force?: boolean } = {}) => {
+  const requestStart = useCallback((options: { force?: boolean; automatic?: boolean } = {}) => {
     if (!enabled || !selfUserId) return;
     // Pressed while the connection is down: everything of the last match goes now, and `connect` sends the search.
     const online = socket.connected;
@@ -416,7 +418,8 @@ export function useRealtimeAuctionMatch({
       autoStartTimerRef.current = null;
     }
     startRequestedRef.current = true;
-    startSentRef.current = false;
+    if (!options.automatic) startSentRef.current = false;
+    startRefusedRef.current = false;
     serverTimeOffsetMsRef.current = null;
     setServerTimeOffsetMs(null);
     setPendingTurnActionValue(null);
@@ -493,6 +496,7 @@ export function useRealtimeAuctionMatch({
         autoStart &&
         matchmakingMode === 'practice' &&
         startRequestedRef.current &&
+        !startRefusedRef.current &&
         !searchCancelledRef.current &&
         !publicStateRef.current
       ) {
@@ -829,6 +833,7 @@ export function useRealtimeAuctionMatch({
       }
       clearPendingForMatch(null);
       soloPickSentRef.current = null;
+      startRefusedRef.current = true;
       if (payload.code === 'auction_search_blocked') {
         setBlockedBy(payload.meta?.reason === 'lobby' ? 'lobby' : payload.meta?.reason === 'match' ? 'elsewhere' : 'match');
         setSearchValue(null);
@@ -839,6 +844,7 @@ export function useRealtimeAuctionMatch({
     const onSessionBlocked = (payload: SessionBlockedPayload) => {
       if (payload.operation !== 'auction:search_start' && payload.operation !== 'auction:practice_bot_start') return;
       if (searchCancelledRef.current || publicStateRef.current) return;
+      startRefusedRef.current = true;
       // A room the player waits in is refused under the same reason as a running match.
       const { waitingLobbyId, primaryLobbyStatus, activeMatchId } = payload.stateSnapshot ?? {};
       const room = waitingLobbyId && primaryLobbyStatus !== 'active' && !activeMatchId;
@@ -938,6 +944,7 @@ export function useRealtimeAuctionMatch({
       setError(null);
       setSearchValue(toAuctionSearchState('queued', payload));
       startRequestedRef.current = true;
+      startRefusedRef.current = false;
     };
     const onSearchStatus = (payload: AuctionSearchStatusPayload) => {
       if (searchCancelledRef.current) return;
@@ -1189,11 +1196,11 @@ export function useRealtimeAuctionMatch({
     resetSearchLatch: () => {
       startRequestedRef.current = false;
     },
-    retry: () => {
+    retry: (options) => {
       const back = publicStateRef.current || attachUnavailable ? null : attachMatchId ?? (restoringFromReload ? activeMatchIdRef.current : null);
       if (!back) {
         startRequestedRef.current = false;
-        requestStart({ force: publicPhase === 'finished' });
+        requestStart({ force: publicPhase === 'finished', automatic: options?.automatic === true });
         return;
       }
       setError(null);

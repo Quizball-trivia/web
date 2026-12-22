@@ -89,6 +89,18 @@ describe('useRealtimeFootballGrid', () => {
     expect([starts(), result.current.error]).toEqual([2, null]);
   });
 
+  it('a start the server answered with an error is not sent again by a reconnect', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+    act(() => { vi.advanceTimersByTime(500); });
+    const starts = () => socket.emit.mock.calls.filter(([event]) => event === 'grid:search_start').length;
+    act(() => useFootballGridStore.getState().setError({ code: 'GRID_RATE_LIMITED', message: 'Later' }));
+    act(() => { (socket.on.mock.calls.filter(([event]) => event === 'connect').at(-1)![1] as () => void)(); });
+    expect(starts()).toBe(1);
+    act(() => result.current.actions.startSearch());
+    expect(starts()).toBe(2);
+  });
+
   it('a match being set up is waited for: the search stays and asks again', () => {
     vi.useFakeTimers();
     const { result } = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));

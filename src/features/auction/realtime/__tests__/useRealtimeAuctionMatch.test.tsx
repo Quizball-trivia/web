@@ -273,6 +273,41 @@ describe('useRealtimeAuctionMatch', () => {
     expect(result.current.blockedBy).toBe('elsewhere');
   });
 
+  it.each([
+    ['over a friend room', 'auction:error', { code: 'auction_search_blocked', message: 'x', meta: { reason: 'lobby' } }],
+    ['by the shared check', 'session:blocked', { operation: 'auction:practice_bot_start', reason: 'ACTIVE_MATCH', stateSnapshot: { waitingLobbyId: 'l1' } }],
+    ['by the rate limit', 'auction:error', { code: 'RATE_LIMIT_EXCEEDED', message: 'x' }],
+  ])('a practice start refused %s is not sent again by a reconnect, only by the player', (_name, event, payload) => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'practice', selfUserId: 'guest-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    const starts = () => socketMock.emit.mock.calls.filter(([name]) => name === 'auction:practice_bot_start').length;
+    act(() => { vi.advanceTimersByTime(3_000); });
+    expect(starts()).toBe(1);
+    act(() => { socketMock.trigger(event, payload); });
+    act(() => { socketMock.trigger('disconnect'); socketMock.trigger('connect'); vi.advanceTimersByTime(3_000); });
+    expect(starts()).toBe(1);
+    act(() => { result.current.actions.retry?.(); });
+    expect(starts()).toBe(2);
+    // Its connection lost before an answer: this one is.
+    act(() => { socketMock.trigger('disconnect'); socketMock.trigger('connect'); });
+    expect(starts()).toBe(3);
+  });
+
+  it('a retry the screen makes by itself is no new press; the player\'s own is', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(3_000); });
+    const last = () => (socketMock.emit.mock.calls.filter(([name]) => name === 'auction:search_start').at(-1)![1] as { resume?: boolean }).resume;
+    act(() => { result.current.actions.retry?.({ automatic: true }); });
+    expect(last()).toBe(true);
+    act(() => { result.current.actions.retry?.(); });
+    expect(last()).toBeUndefined();
+  });
+
   it('a reload goes back to its match even when it took a while to know who the player is', async () => {
     const entries = vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type: 'reload' }] as never);
     window.sessionStorage.setItem(LAST_AUCTION_MATCH_KEY, 'match-9');

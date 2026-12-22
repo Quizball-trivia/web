@@ -69,8 +69,9 @@ export interface AuctionActions {
    * the player_forfeited echo does (live mode only).
    */
   resetSearchLatch?: () => void;
-  /** After an error: the way back that failed is asked for again; with none to go back to, a new search. */
-  retry?: () => void;
+  /** After an error: the way back that failed is asked for again; with none to go back to, a new search.
+      `automatic`: the screen tries again by itself; the player did not ask. */
+  retry?: (options?: { automatic?: boolean }) => void;
   /** Opt in to rejoin a paused match after a reload (live mode only). */
   rejoin?: (matchId: string) => void;
   pendingTurnAction?: AuctionPendingTurnAction | null;

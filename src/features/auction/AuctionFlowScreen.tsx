@@ -415,14 +415,14 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
   const handleRetrySearch = useCallback(() => {
     actions.retry?.();
   }, [actions]);
-  const retryRef = useRef(handleRetrySearch);
-  useEffect(() => { retryRef.current = handleRetrySearch; }, [handleRetrySearch]);
+  const retryRef = useRef(actions.retry);
+  useEffect(() => { retryRef.current = actions.retry; }, [actions.retry]);
   const retryingBlocked = blockedBy === 'match' && !auction2Seated && !state && blockedTries < BLOCKED_AUTO_RETRIES;
   useEffect(() => {
     if (!retryingBlocked) return;
     const timer = window.setTimeout(() => {
       setBlockedTries((tries) => tries + 1);
-      retryRef.current();
+      retryRef.current?.({ automatic: true });
     }, BLOCKED_RETRY_MS);
     return () => window.clearTimeout(timer);
     // `blockedTries`: the same refusal again changes nothing else, and the next try still has to be set.

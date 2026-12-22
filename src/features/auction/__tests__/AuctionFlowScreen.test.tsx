@@ -495,6 +495,21 @@ describe('AuctionFlowScreen live mode', () => {
     }
   });
 
+  it('the tries it makes by itself are marked so; the button is the player asking', () => {
+    vi.useFakeTimers();
+    const retry = vi.fn();
+    try {
+      realtimeMock.result = { state: null, humanPlayerId: null, status: 'error', error: 'Already in a match', blockedBy: 'match', actions: { retry } } as never;
+      render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      for (let tries = 0; tries < 3; tries += 1) act(() => { vi.advanceTimersByTime(2_100); });
+      expect(retry.mock.calls).toEqual([[{ automatic: true }], [{ automatic: true }], [{ automatic: true }]]);
+      fireEvent.click(screen.getByRole('button', { name: 'common.tryAgain' }));
+      expect(retry).toHaveBeenLastCalledWith();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('a classic table that arrives before the retry is not searched over', () => {
     vi.useFakeTimers();
     const retry = vi.fn();
