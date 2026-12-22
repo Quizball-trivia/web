@@ -68,6 +68,8 @@ interface Auction2TournamentScreenProps {
   /** His own state (with his held pick) has arrived from the server: the window starts again from it once. */
   transferSynced?: boolean;
   transferRefusedAt?: number | null;
+  /** When the server last refused a tactic: a pick made before it was not taken. */
+  tacticRefusedAt?: number | null;
   rematchStatus?: 'pending' | 'unavailable';
   onCreateRoom?: () => void;
   onPlayAgain: () => void;
@@ -94,6 +96,7 @@ export function Auction2TournamentScreen({
   transferHeld,
   transferSynced = true,
   transferRefusedAt = null,
+  tacticRefusedAt = null,
   rematchStatus,
   onCreateRoom,
   onPlayAgain,
@@ -102,7 +105,7 @@ export function Auction2TournamentScreen({
   const { t } = useLocale();
   // What this manager picked here; until then, what the server says he picked (it can arrive after the screen does).
   // Kept per talk: a pick that reached the server too late must not show as the choice in the next talk.
-  const [localPick, setLocalPick] = useState<{ matchday: number; tactic: Auction2Tactic } | null>(null);
+  const [localPick, setLocalPick] = useState<{ matchday: number; tactic: Auction2Tactic; at: number } | null>(null);
   const matchdays = leagueMatchdays(tournament);
   const startedAt = state.tournamentStartedAt ? Date.parse(state.tournamentStartedAt) : null;
   const replayOver = state.phase === 'finished';
@@ -151,7 +154,7 @@ export function Auction2TournamentScreen({
   const [liveScore, setLiveScore] = useState<{ fixtureId: string; home: number; away: number } | null>(null);
   const finalId = tournament.final.fixtureId;
   const onFinalScore = useCallback((home: number, away: number) => setLiveScore((old) => (old && old.fixtureId === finalId && old.home === home && old.away === away ? old : { fixtureId: finalId, home, away })), [finalId]);
-  const changedTo = (stage.kind === 'change' && localPick?.matchday === stage.matchday ? localPick.tactic : null) ?? pickedTactic;
+  const changedTo = (stage.kind === 'change' && localPick?.matchday === stage.matchday && localPick.at > (tacticRefusedAt ?? 0) ? localPick.tactic : null) ?? pickedTactic;
   const self = selfSeat?.seatId ?? null;
   // The talk after the league is for the sides that play on (the semi-finalists, or the two finalists); before a
   // league match, for every manager still in.
@@ -343,7 +346,7 @@ export function Auction2TournamentScreen({
                   <OpponentScout state={state} tournament={tournament} fixture={nextMatch} selfSeatId={self} completed={stage.matchday} selfCustomization={selfCustomization} />
                 )}
                 {canChange && !watchingFinal && selfSeat && onTactic && (
-                  <TacticPicker value={changedTo ?? selfSeat.tactic ?? 'balanced'} manager={selfSeat.manager ?? null} onPick={(tactic) => { setLocalPick({ matchday: stage.matchday, tactic }); onTactic(tactic); }} />
+                  <TacticPicker value={changedTo ?? selfSeat.tactic ?? 'balanced'} manager={selfSeat.manager ?? null} onPick={(tactic) => { setLocalPick({ matchday: stage.matchday, tactic, at: Date.now() }); onTactic(tactic); }} />
                 )}
               </div>
               <LeagueTable state={state} table={table} selfSeatId={self} finalists={stage.matchday >= matchdays} through={hasSemis ? 4 : 2} form={formAfter(tournament, stage.matchday)} />

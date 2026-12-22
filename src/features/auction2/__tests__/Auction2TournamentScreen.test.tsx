@@ -156,3 +156,30 @@ it.each([[undefined, true], [true, false]])('the podium names the pay only once 
   );
   expect(screen.queryByText(/auction2\.coins/) !== null).toBe(shown);
 });
+
+it('shows the tactic the server holds when it refuses the one just picked, and a later pick again', () => {
+  const now = vi.spyOn(Date, 'now');
+  const base = 1_800_000_000_000;
+  now.mockReturnValue(base);
+  const { state, tournament } = tableOf(4, TIMELINE.introMs + TIMELINE.matchdayMs + TIMELINE.tableMs + 500);
+  const screenWith = (tacticRefusedAt: number | null) => (
+    <Auction2TournamentScreen
+      state={{ ...state, tournamentTimeline: { ...TIMELINE, changeMs: 12_000, changeAfterMatchday: 1 } }}
+      tournament={tournament} selfSeat={state.seats[0]} serverOffsetMs={0} finished={null}
+      pickedTactic="balanced" onTactic={vi.fn()} tacticRefusedAt={tacticRefusedAt} onPlayAgain={vi.fn()} onExit={vi.fn()}
+    />
+  );
+  const chosen = () => screen.getAllByRole('radio').find((radio) => radio.getAttribute('aria-checked') === 'true')?.textContent;
+  const { rerender } = render(screenWith(null));
+  const held = chosen();
+  const other = screen.getAllByRole('radio').find((radio) => radio.getAttribute('aria-checked') === 'false')!;
+  fireEvent.click(other);
+  expect(chosen()).toBe(other.textContent);
+  now.mockReturnValue(base + 200);
+  rerender(screenWith(base + 200));
+  expect(chosen()).toBe(held);
+  now.mockReturnValue(base + 400);
+  fireEvent.click(screen.getAllByRole('radio').find((radio) => radio.getAttribute('aria-checked') === 'false')!);
+  expect(chosen()).not.toBe(held);
+  now.mockRestore();
+});
