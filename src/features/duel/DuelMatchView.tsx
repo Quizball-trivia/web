@@ -1,5 +1,6 @@
 "use client";
 
+import { GAME_DISCONNECT_NOTICE_MS, useLongDisconnect } from "@/lib/realtime/use-long-disconnect";
 import { SoundButton } from "@/features/auction/components/shared/AuctionAudioControl";
 import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { AnimatePresence, motion } from "motion/react";
@@ -57,6 +58,7 @@ export interface DuelMatchViewProps {
  */
 export function DuelMatchView({ snapshot, locale, copy, secondsLeft, connected, busy, error, confirmLeave, onSend, onExit, onConfirmForfeit, onCancelForfeit, onRoom, onLeave, nowMs }: DuelMatchViewProps) {
   const live = snapshot.status === "active" || snapshot.status === "countdown" || snapshot.status === "paused";
+  const offline = useLongDisconnect(connected, GAME_DISCONNECT_NOTICE_MS);
   const mySeat = snapshot.mySeat as Seat;
   const names = seatNames(snapshot, copy);
   const view = snapshot.view as BuscaminasDuelView | PistasDuelView | UltimoDuelView | MinutoDuelView | null;
@@ -88,7 +90,7 @@ export function DuelMatchView({ snapshot, locale, copy, secondsLeft, connected, 
         {live && actionable && secondsLeft !== null && <Clock seconds={secondsLeft} copy={copy} />}
       </header>
 
-      {!connected && live && <p role="status" className="mt-2 rounded-xl bg-brand-orange/15 px-3 py-2 text-center text-xs font-semibold text-brand-orange-light">{copy.offline}</p>}
+      {offline && live && <p role="status" className="mt-2 rounded-xl bg-brand-orange/15 px-3 py-2 text-center text-xs font-semibold text-brand-orange-light">{copy.offline}</p>}
 
       {!introPhase && <OffSet><div className={cn(wide && "lg:hidden")}><Scoreboard snapshot={snapshot} names={names} turnSeat={turnSeat} copy={copy} /></div></OffSet>}
 

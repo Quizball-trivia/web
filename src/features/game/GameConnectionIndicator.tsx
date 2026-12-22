@@ -6,9 +6,7 @@ import {
   useRealtimeConnectionHealth,
   type RealtimeConnectionPhase,
 } from '@/lib/realtime/connection-health';
-import { useLongDisconnect } from '@/lib/realtime/use-long-disconnect';
-
-const DISCONNECT_NOTICE_DELAY_MS = 1_500;
+import { GAME_DISCONNECT_NOTICE_MS, useLongDisconnect } from '@/lib/realtime/use-long-disconnect';
 
 function isOfflinePhase(phase: RealtimeConnectionPhase): boolean {
   return phase === 'reconnecting' || phase === 'disconnected' || phase === 'error';
@@ -16,7 +14,7 @@ function isOfflinePhase(phase: RealtimeConnectionPhase): boolean {
 
 export function useDelayedDisconnectNotice(
   phase: RealtimeConnectionPhase,
-  delayMs = DISCONNECT_NOTICE_DELAY_MS,
+  delayMs = GAME_DISCONNECT_NOTICE_MS,
 ): boolean {
   return useLongDisconnect(!isOfflinePhase(phase), delayMs);
 }
