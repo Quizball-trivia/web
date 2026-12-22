@@ -100,6 +100,18 @@ describe('guest sign-in navigation through the shared app gate', () => {
     view.rerender(<AppAuthGate><div>Friends</div></AppAuthGate>);
     expect(useAuthPromptStore.getState().earlyTap).toBeNull();
   });
+  it('home page: an early tap on Events survives too, and asks nothing of a visitor there', () => {
+    state.pathname = '/ka'; state.status = 'loading';
+    const view = render(<AppAuthGate><HubMemberRedirect /></AppAuthGate>);
+    useAuthPromptStore.getState().setEarlyTap({ path: '/events', intent: 'signin' });
+    state.status = 'authenticated'; state.user = { onboarding_complete: true } as User;
+    view.rerender(<AppAuthGate><HubMemberRedirect /></AppAuthGate>);
+    expect(state.replace.mock.calls).toEqual([['/events']]);
+    state.pathname = '/events'; state.status = 'anonymous'; state.user = null;
+    view.rerender(<AppAuthGate><div>Events</div></AppAuthGate>);
+    expect(state.replace).toHaveBeenCalledTimes(1);
+    expect(useAuthPromptStore.getState().isOpen).toBe(false);
+  });
   it('home page: a member who tapped nothing goes to Play as before', () => {
     state.pathname = '/ka'; state.status = 'authenticated'; state.user = { onboarding_complete: true } as User;
     render(<AppAuthGate><HubMemberRedirect /></AppAuthGate>);

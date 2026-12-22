@@ -71,15 +71,13 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
     const href = (event.target as HTMLElement).closest("a")?.getAttribute("href");
     if (!href) return;
     const path = href.split(/[?#]/)[0];
-    setEarlyTap(null);
-    if (isGuestAllowedPath(path)) return;
     const intent = ["/play/friend", "/social"].includes(path) ? "social" : "signin";
     // A member whose account is still being read: go there. The page's gate waits for the account, and asks if the sign-in is over.
-    if (authLoading && hasSavedSession()) {
-      const newTab = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
-      if (path.startsWith("/") && !newTab) setEarlyTap({ path, intent });
-      return;
-    }
+    const early = authLoading && hasSavedSession();
+    const newTab = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+    // The locale hub is not a place to return a member to: they belong on /play.
+    if (path.startsWith("/") && !newTab) setEarlyTap(early && !isHubPath(path) ? { path, intent } : null);
+    if (early || isGuestAllowedPath(path)) return;
     event.preventDefault();
     event.stopPropagation();
     // Return to what they asked for after sign-in (non-returnable paths fall through to /play).
