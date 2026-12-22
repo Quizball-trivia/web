@@ -347,6 +347,44 @@ describe('useRealtimeAuctionMatch', () => {
     expect([result.current.blockedBy, result.current.error, result.current.search?.phase]).toEqual([null, null, 'cancelled']);
   });
 
+  const started = (searchId: string) => ({ searchId, locale: 'en', queuedUserCount: 1, seatsNeeded: 2, fallbackAt: null, queuedPlayers: [], botCount: 0, botPlayers: [] });
+  it.each(['search', 'practice'] as const)('the end of the search before is no answer to this start (%s)', (matchmakingMode) => {
+    vi.useFakeTimers();
+    const { result, unmount } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode, selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: 's1', reason: 'cancelled' }); });
+    expect(result.current.search?.phase).not.toBe('cancelled');
+    act(() => { socketMock.trigger('auction:search_start', started('s2')); });
+    expect(result.current.search).toMatchObject({ phase: 'queued', searchId: 's2' });
+    unmount();
+    if (matchmakingMode === 'search') expect(socketMock.emit).toHaveBeenLastCalledWith('auction:search_cancel', { searchId: 's2' });
+  });
+
+  it('its own search ended before its start was answered: the late answer does not bring it back', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: 's2', reason: 'cancelled' }); });
+    act(() => { socketMock.trigger('auction:search_start', started('s2')); });
+    expect(result.current.search?.phase).toBe('cancelled');
+    act(() => { socketMock.trigger('auction:search_status', started('s2')); });
+    expect(result.current.search?.phase).toBe('cancelled');
+  });
+
+  it('a start stopped by a cancel that names none ends', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: null, reason: 'cancelled' }); });
+    expect(result.current.search?.phase).toBe('cancelled');
+  });
+
   it('leaving after a match was found cancels nothing: another search may be running by now', () => {
     vi.useFakeTimers();
     const { unmount } = renderHook(() => useRealtimeAuctionMatch({

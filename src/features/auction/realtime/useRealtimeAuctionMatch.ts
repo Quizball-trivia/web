@@ -294,6 +294,8 @@ export function useRealtimeAuctionMatch({
   const publicStateRef = useRef<AuctionRealtimeState['publicState']>(null);
   const searchRef = useRef<AuctionSearchState | null>(null);
   const searchCancelledRef = useRef(false);
+  /** A search that ended while this page waited for the answer to its own start, whose id it does not know yet. */
+  const endedBeforeAnswerRef = useRef<string | null>(null);
   const ignoredMatchIdsRef = useRef(new Set<string>());
   const lastUiReadyAckKeyRef = useRef<string | null>(null);
   const revealReadyKeyRef = useRef<string | null>(null);
@@ -969,6 +971,10 @@ export function useRealtimeAuctionMatch({
       // a queued/searching state (a late search echo after reconnect would
       // otherwise flip "3 found" back to "preparing").
       if (searchRef.current?.phase === 'match_found') return;
+      if (payload.searchId && payload.searchId === endedBeforeAnswerRef.current) {
+        endSearch(payload.searchId);
+        return;
+      }
       setError(null);
       setSearchValue(toAuctionSearchState('queued', payload));
       followSearch();
@@ -1049,13 +1055,22 @@ export function useRealtimeAuctionMatch({
       }, MATCH_FOUND_REJOIN_DELAY_MS);
     };
     const onSearchCancelled = (payload: AuctionSearchCancelledPayload) => {
+      // The one before it (just cancelled, and Play pressed again): the server still answers this start.
+      const starting = matchmakingMode === 'practice' ? startRequestedRef.current && !searchRef.current : searchRef.current?.phase === 'starting';
+      if (starting && !startRefusedRef.current && payload.searchId) {
+        endedBeforeAnswerRef.current = payload.searchId;
+        return;
+      }
+      endSearch(payload.searchId);
+    };
+    const endSearch = (searchId: string | null) => {
       searchCancelledRef.current = true;
       startRequestedRef.current = false;
       dropAutoStart();
       activeMatchIdRef.current = null;
       setSearchValue({
         phase: 'cancelled',
-        searchId: payload.searchId,
+        searchId,
         locale,
         queuedUserCount: 0,
         seatsNeeded: 0,
@@ -1217,7 +1232,7 @@ export function useRealtimeAuctionMatch({
         matchFoundRejoinTimerRef.current = null;
       }
     };
-  }, [dropAutoStart, humanAvatarSeed, locale, selfUserId, setPendingTurnActionValue, setSearchValue, socket, updateServerTimeOffset]);
+  }, [dropAutoStart, humanAvatarSeed, locale, matchmakingMode, selfUserId, setPendingTurnActionValue, setSearchValue, socket, updateServerTimeOffset]);
 
   const actions = useMemo<AuctionActions>(() => ({
     startGame: () => {

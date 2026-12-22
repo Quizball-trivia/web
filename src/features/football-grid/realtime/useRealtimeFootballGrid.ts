@@ -231,10 +231,10 @@ export function useRealtimeFootballGrid({
   useEffect(() => {
     if (search.state !== 'idle') { searchedRef.current = true; return; }
     if (!searchedRef.current || startPendingRef.current) return;
-    searchedRef.current = false;
-    if (state || searchSuppressedRef.current) return;
-    // The reason, when there is one, follows at once.
+    if (state || searchSuppressedRef.current) { searchedRef.current = false; return; }
+    // The reason, when there is one, follows at once. (The end may be told twice: the wait then starts over.)
     const timer = window.setTimeout(() => {
+      searchedRef.current = false;
       const latest = useFootballGridStore.getState();
       if (latest.search.state === 'idle' && !latest.state && !latest.error && !startPendingRef.current) setRefused(true);
     }, SEARCH_END_REASON_MS);
@@ -253,7 +253,7 @@ export function useRealtimeFootballGrid({
       const latest = useFootballGridStore.getState();
       if (latest.state?.matchId) {
         socket.emit('grid:resync', { matchId: latest.state.matchId });
-      } else if ((latest.search.state === 'searching' || startPendingRef.current) && !searchSuppressedRef.current) {
+      } else if (((latest.search.state === 'searching' && !latest.searchCancellationPending) || startPendingRef.current) && !searchSuppressedRef.current) {
         emitStart();
       }
     };

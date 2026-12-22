@@ -896,6 +896,11 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
   socket.on('connect', () => {
     const active = useAuctionActiveMatchStore.getState().activeAuctionMatch;
     if (active?.v2) socket.emit('auction2:sync', { matchId: active.matchId });
+    // Its answer may have been lost with the connection; until one comes the next search waits for it.
+    const grid = useFootballGridStore.getState();
+    if (grid.searchCancellationPending && grid.searchCancellationId && !grid.state) {
+      socket.emit('grid:search_cancel', { searchId: grid.searchCancellationId });
+    }
   });
   socket.on('auction:rejoin_available', (data: AuctionRejoinAvailablePayload) => {
     logger.info('Socket event auction:rejoin_available', { matchId: data.matchId });

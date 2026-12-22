@@ -205,6 +205,29 @@ describe('useRealtimeFootballGrid', () => {
       expect(result.current.refused).toBe(false);
     });
 
+    it('told twice that it ended (the cancel, and the answer to its resume): the screen still lets go', () => {
+      vi.useFakeTimers();
+      const { result } = open();
+      say({ state: 'searching', searchId: 's1', queuedAt: new Date().toISOString() });
+      say({ state: 'idle', searchId: 's1' });
+      act(() => { vi.advanceTimersByTime(300); });
+      say({ state: 'idle', searchId: 's1' });
+      act(() => { vi.advanceTimersByTime(3_000); });
+      expect(result.current.refused).toBe(true);
+    });
+
+    it('a reconnect while its cancelled search is on the way out asks for nothing back', () => {
+      vi.useFakeTimers();
+      say({ state: 'searching', searchId: 's1', queuedAt: new Date().toISOString() });
+      act(() => useFootballGridStore.getState().requestSearchCancellation('s1'));
+      open();
+      act(() => { (socket.on.mock.calls.filter(([event]) => event === 'connect').at(-1)![1] as () => void)(); });
+      expect(starts()).toEqual([]);
+      say({ state: 'idle', searchId: 's1' });
+      act(() => { vi.advanceTimersByTime(3_000); });
+      expect(starts()).toEqual([undefined]);
+    });
+
     it('its own cancelled search still on the way out: opening the page again searches', () => {
       vi.useFakeTimers();
       say({ state: 'searching', searchId: 's1', queuedAt: new Date().toISOString() });

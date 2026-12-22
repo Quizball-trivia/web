@@ -122,6 +122,26 @@ describe('a Tic Tac Toe search cancelled just as it was matched', () => {
     __setSocketOverride(null);
   });
 
+  it('a cancel whose answer was lost with the connection is asked again', () => {
+    const { socket, fire } = createMockSocket();
+    __setSocketOverride(socket);
+    registerSocketHandlers();
+    const store = () => useFootballGridStore.getState();
+    const cancels = () => vi.mocked(socket.emit).mock.calls.filter(([event]) => event === 'grid:search_cancel');
+    fire('connect');
+    expect(cancels()).toEqual([]);
+    store().setSearchState({ state: 'searching', searchId: 's1' });
+    fire('connect');
+    expect(cancels()).toEqual([]);
+    store().requestSearchCancellation('s1');
+    fire('connect');
+    expect(cancels()).toEqual([['grid:search_cancel', { searchId: 's1' }]]);
+    fire('grid:search_state' as never, { state: 'idle', searchId: 's1' } as never);
+    fire('connect');
+    expect(cancels()).toHaveLength(1);
+    __setSocketOverride(null);
+  });
+
   it('leaves the search another tab started since alone', () => {
     const { socket, fire } = createMockSocket();
     __setSocketOverride(socket);
