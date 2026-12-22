@@ -8,6 +8,7 @@
  * Flat colour blocks and big type (owner rule: no glows, no chunky 3D).
  */
 
+import { areEffectsOn, isMusicOn, subscribeMuted } from '@/lib/sounds/gameSounds';
 import { useSeasonText, type SeasonText } from './copy';
 import { emblemOf, personaOf, personaText } from './persona';
 export { personaOf, personaText, type PersonaId } from './persona';
@@ -38,7 +39,7 @@ const SFX = {
   win: '/sounds/draft/match-win.mp3',
 } as const;
 export type Sfx = keyof typeof SFX;
-const BED = '/sounds/football_quiz_anthem.m4a';
+const BED = '/sounds/football-quiz-anthem-lite.m4a';
 const MUTE_KEY = 'quizball:wrapped-muted';
 
 export function useWrappedSound() {
@@ -53,7 +54,7 @@ export function useWrappedSound() {
   const cache = useRef(new Map<Sfx, HTMLAudioElement>());
   const play = useCallback(
     (name: Sfx, volume = 0.7) => {
-      if (muted) return;
+      if (muted || !areEffectsOn()) return;
       let a = cache.current.get(name);
       if (!a) {
         a = new Audio(SFX[name]);
@@ -66,7 +67,7 @@ export function useWrappedSound() {
     [muted],
   );
   const startBed = useCallback(() => {
-    if (muted) return;
+    if (muted || !isMusicOn()) return;
     if (!bed.current) {
       bed.current = new Audio(BED);
       bed.current.loop = true;
@@ -83,12 +84,19 @@ export function useWrappedSound() {
       } catch {
         // ignore
       }
-      if (next) bed.current?.pause();
-      else void bed.current?.play().catch(() => undefined);
+      if (next) {
+        bed.current?.pause();
+        cache.current.forEach((audio) => audio.pause());
+      }
+      else if (isMusicOn()) void bed.current?.play().catch(() => undefined);
       return next;
     });
   }, []);
   useEffect(() => () => bed.current?.pause(), []);
+  useEffect(() => subscribeMuted(() => {
+    if (!isMusicOn()) bed.current?.pause();
+    if (!areEffectsOn()) cache.current.forEach((audio) => audio.pause());
+  }), []);
   return { muted, play, startBed, toggle };
 }
 

@@ -8,7 +8,7 @@ const api = vi.hoisted(() => ({ boards: vi.fn(), current: vi.fn(), start: vi.fn(
 vi.mock("@/stores/auth.store", () => ({ useAuthStore: (select: (s: typeof auth) => unknown) => select(auth) }));
 vi.mock("@/lib/repositories/minuto.repo", async (importOriginal) => ({ ...(await importOriginal<object>()), minutoApi: api }));
 vi.mock("@/lib/preferences/userPreferences", () => ({ useUserPreferences: () => ({ soundEnabled: false }) }));
-vi.mock("@/lib/sounds/gameSounds", () => ({ playSfx: vi.fn() }));
+vi.mock("@/lib/sounds/gameSounds", async (importOriginal) => ({ ...(await importOriginal<object>()), playSfx: vi.fn() }));
 vi.mock("@/lib/guest/guestSession", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/lib/guest/guestSession")>(),
   peekGuestToken: () => "guest-token",

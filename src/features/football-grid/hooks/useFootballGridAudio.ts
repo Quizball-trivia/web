@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { useUserPreferences } from '@/lib/preferences/userPreferences';
-import { useGameSounds } from '@/lib/sounds/useGameSounds';
+import { useBgm, useGameSounds } from '@/lib/sounds/useGameSounds';
 import type {
   FootballGridCommandResultPayload,
   FootballGridSearchStatePayload,
@@ -25,20 +24,14 @@ interface FootballGridAudioOptions {
  * follow the user's music / sound preferences.
  */
 export function useFootballGridAudio({ search, state, commandResult, enabled = true }: FootballGridAudioOptions): void {
-  const { soundEnabled, musicEnabled } = useUserPreferences();
-  const { playBgm, playSfx, stopBgm } = useGameSounds(GRID_SOUNDS);
+  const { playSfx } = useGameSounds(GRID_SOUNDS);
 
   const searching = enabled && !state && (search.state === 'searching' || search.state === 'pairing');
   const live = enabled && Boolean(state) && state?.phase !== 'terminal';
 
-  useEffect(() => {
-    if (!musicEnabled || (!searching && !live)) {
-      stopBgm(400);
-      return;
-    }
-    playBgm(live ? 'kickoff' : 'search');
-    return () => stopBgm(400);
-  }, [live, musicEnabled, playBgm, searching, stopBgm]);
+  useBgm('search', searching);
+  // (Not while the two are still being seated: there is no sound button yet.)
+  useBgm('match', live && state?.phase !== 'handoff' && state?.phase !== 'loading');
 
   // Kickoff whistle once per game, when the countdown hands over to the first turn.
   const previousPhaseRef = useRef<FootballGridState['phase'] | null>(null);
@@ -54,19 +47,18 @@ export function useFootballGridAudio({ search, state, commandResult, enabled = t
     const previous = previousPhaseRef.current;
     previousPhaseRef.current = phase;
     if (!enabled) return;
-    if (!soundEnabled) return;
     if (phase === 'turn' && previous === 'countdown') {
       playSfx('whistle');
     }
-  }, [enabled, playSfx, soundEnabled, state?.phase, state?.matchId]);
+  }, [enabled, playSfx, state?.phase, state?.matchId]);
 
   // Answer cues fire once per command result, never on redelivery of the same one.
   const lastCueCommandRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!enabled || !soundEnabled || !commandResult) return;
+    if (!enabled || !commandResult) return;
     if (lastCueCommandRef.current === commandResult.commandId) return;
     lastCueCommandRef.current = commandResult.commandId;
     if (commandResult.outcome === 'correct') playSfx('correctRanked');
     else if (commandResult.outcome === 'wrong' || commandResult.outcome === 'already_used') playSfx('wrongAnswer');
-  }, [commandResult, enabled, playSfx, soundEnabled]);
+  }, [commandResult, enabled, playSfx]);
 }

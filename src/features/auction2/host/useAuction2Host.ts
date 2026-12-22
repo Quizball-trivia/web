@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useUserPreferences } from '@/lib/preferences/userPreferences';
+import { useMuted } from '@/lib/sounds/useGameSounds';
 import { leagueMatchdays, matchdayView, tableAfter, type TournamentStage } from '../logic';
 import type { Auction2State, Auction2Tournament } from '../types';
 import {
@@ -53,7 +54,8 @@ function useHostOn(): { available: boolean; on: boolean } {
   const { locale } = useLocale();
   const { hostVoiceEnabled } = useUserPreferences();
   const available = hostVoiceAvailable(locale);
-  const on = available && hostVoiceEnabled;
+  const muted = useMuted();
+  const on = available && hostVoiceEnabled && !muted;
   useEffect(() => {
     if (available) hostSetLocale(locale);
   }, [available, locale]);

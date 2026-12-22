@@ -4,33 +4,12 @@ import type { AuctionGameState, AuctionRound } from '../../types';
 import { useAuctionAudio } from '../useAuctionAudio';
 
 const audio = vi.hoisted(() => ({
-  playBgm: vi.fn(),
   playSfx: vi.fn(),
-  stopBgm: vi.fn(),
+  useBgm: vi.fn(),
 }));
 
-const preferences = vi.hoisted(() => ({
-  soundEnabled: true,
-  musicEnabled: true,
-}));
-
-vi.mock('@/lib/sounds/useGameSounds', () => ({
-  useGameSounds: () => ({
-    ...audio,
-    isMuted: () => false,
-    setBgmVolume: vi.fn(),
-    toggleMute: vi.fn(),
-  }),
-}));
-
-vi.mock('@/lib/preferences/userPreferences', () => ({
-  useUserPreferences: () => ({
-    ...preferences,
-    invitesEnabled: true,
-    questAlertsEnabled: true,
-    pingIndicatorEnabled: false,
-  }),
-}));
+// Muting and the music and effects settings are the sound engine's own (gameSounds.test.ts).
+vi.mock('@/lib/sounds/useGameSounds', () => ({ useGameSounds: () => ({ playSfx: audio.playSfx }), useBgm: audio.useBgm }));
 
 function round(overrides: Partial<AuctionRound> = {}): AuctionRound {
   return {
@@ -80,8 +59,6 @@ function gameState(overrides: Partial<AuctionGameState> = {}): AuctionGameState 
 describe('useAuctionAudio', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    preferences.soundEnabled = true;
-    preferences.musicEnabled = true;
   });
 
   it('plays one short cue for stat, bid and fold state changes', () => {
@@ -126,6 +103,7 @@ describe('useAuctionAudio', () => {
       ({ state }) => useAuctionAudio({ state, humanPlayerId: 'human' }),
       { initialProps: { state: first } },
     );
+    expect(audio.useBgm).toHaveBeenLastCalledWith('match', true);
 
     rerender({
       state: gameState({
@@ -137,22 +115,6 @@ describe('useAuctionAudio', () => {
 
     rerender({ state: gameState({ phase: 'results' }) });
     expect(audio.playSfx).toHaveBeenLastCalledWith('auctionFinished');
-    expect(audio.stopBgm).toHaveBeenCalledWith(400);
-  });
-
-  it('honours the separate sound and music preferences', () => {
-    preferences.soundEnabled = false;
-    preferences.musicEnabled = false;
-    const first = gameState();
-    const { rerender } = renderHook(
-      ({ state }) => useAuctionAudio({ state, humanPlayerId: 'human' }),
-      { initialProps: { state: first } },
-    );
-
-    rerender({ state: gameState({ currentRound: round({ clueRevealIndex: 1 }) }) });
-
-    expect(audio.playBgm).not.toHaveBeenCalled();
-    expect(audio.playSfx).not.toHaveBeenCalled();
-    expect(audio.stopBgm).toHaveBeenCalledWith(400);
+    expect(audio.useBgm).toHaveBeenLastCalledWith('match', false);
   });
 });

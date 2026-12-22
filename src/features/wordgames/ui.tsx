@@ -1,5 +1,6 @@
 "use client";
 
+import { SoundButton } from "@/features/auction/components/shared/AuctionAudioControl";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { X } from "lucide-react";
@@ -36,12 +37,15 @@ export function Brand({ words, className, fit }: { words: readonly [string, stri
 }
 
 /** `wrap`: a long name (Georgian) wraps to two lines on a narrow phone instead of being cut. */
-export function TopBar({ brand, seconds, exitLabel, onExit, right, wrap = true }: { brand: readonly string[]; seconds?: number | null; exitLabel: string; onExit: () => void; right?: ReactNode; wrap?: boolean }) {
+export function TopBar({ brand, seconds, exitLabel, onExit, right, wrap = true, sound = true }: { brand: readonly string[]; seconds?: number | null; exitLabel: string; onExit: () => void; right?: ReactNode; wrap?: boolean; /** False on a partner's site, which keeps its own look. */ sound?: boolean }) {
   return (
     <header className="flex items-center gap-3">
       <button type="button" onClick={onExit} aria-label={exitLabel} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-4" /></button>
-      <Brand words={brand} className={cn("min-w-0 flex-1 text-[13px]", wrap ? "[overflow-wrap:anywhere] leading-tight" : "truncate")} />
+      {/* Under 360 px the row is for the buttons, the round and the clock. */}
+      <Brand words={brand} className={cn("hidden min-w-0 flex-1 text-[13px] min-[360px]:block", wrap ? "[overflow-wrap:anywhere] leading-tight" : "truncate")} />
+      <span className="flex-1 min-[360px]:hidden" aria-hidden />
       {right}
+      {sound && <SoundButton className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" />}
       {seconds != null && <ClockPill seconds={seconds} />}
     </header>
   );

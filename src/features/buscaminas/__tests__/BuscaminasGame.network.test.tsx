@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/es/juegos-de-futbol/buscaminas-futbolero", useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("next/image", () => ({ default: (props: { alt: string }) => <span data-img={props.alt} /> }));
-vi.mock("@/lib/sounds/gameSounds", () => ({ playSfx: vi.fn() }));
+vi.mock("@/lib/sounds/gameSounds", async (importOriginal) => ({ ...(await importOriginal<object>()), playSfx: vi.fn() }));
 vi.mock("../buscaminas.analytics", async (importOriginal) => {
   const real = await importOriginal<typeof import("../buscaminas.analytics")>();
   const spies = Object.fromEntries(Object.keys(real).filter((k) => k.startsWith("track")).map((k) => [k, vi.fn()]));

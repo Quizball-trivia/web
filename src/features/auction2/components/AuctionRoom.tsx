@@ -16,7 +16,7 @@ import { kitOf } from '@/features/card-animations/CardFigure';
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from '@/features/zone-match/AvatarFullBody';
 import { ARM, FULL_GROUND, FULL_H, FULL_W, armJoints, idlePose, mixArms, type ArmPose } from '@/features/zone-match/zoneMatch.fullBody';
 import { Howl } from 'howler';
-import { useUserPreferences } from '@/lib/preferences/userPreferences';
+import { useEffectsOn } from '@/lib/sounds/useGameSounds';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { squadCount } from '../logic';
 import { SALE_LANDS_S, beatenSlump, confettiBurst, hashSeed, runnerUpSeatId } from '../saleMoment';
@@ -171,7 +171,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   });
 
   // The murmur of the room, looping quietly under everything while the auction is on screen.
-  const { soundEnabled } = useUserPreferences();
+  const soundEnabled = useEffectsOn();
   useEffect(() => {
     if (!soundEnabled) return;
     const murmur = new Howl({ src: ['/sounds/auction/elevenlabs/room-crowd.mp3'], loop: true, volume: 0 });

@@ -6,7 +6,7 @@ import { MoneyDropBoard } from '../../../weekend-league/gauntlet/MoneyDropBoard'
 
 vi.mock('../../lib/i18n', () => ({ useMiniT: () => (key: string) => key }));
 vi.mock('@/contexts/LocaleContext', () => ({ useLocale: () => ({ t: (key: string) => key, locale: 'ar' }) }));
-vi.mock('@/lib/sounds/gameSounds', () => ({ playSfx: vi.fn() }));
+vi.mock('@/lib/sounds/gameSounds', async (importOriginal) => ({ ...(await importOriginal<object>()), playSfx: vi.fn() }));
 vi.mock('@/components/ui/slider', () => ({ Slider: () => null }));
 
 const prompt = 'ما المنتخب الذي فاز ببطولة كأس العالم لكرة القدم للمرة الأولى في تاريخه؟';

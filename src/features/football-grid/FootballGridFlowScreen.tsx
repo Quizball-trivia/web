@@ -2580,7 +2580,6 @@ export function FootballGridFlowScreen() {
     search: grid.search,
     state: grid.state,
     commandResult: grid.commandResult,
-    enabled: authStatus === 'authenticated',
   });
   const connectionHealth = useRealtimeConnectionHealth();
   const connectionDegraded =
@@ -2867,7 +2866,6 @@ export function FootballGridFlowScreen() {
         <KickoffCountdownOverlay
           countdownDisplay={grid.state.phase === 'countdown' ? gateSeconds : 5}
           phase="kickoff"
-          music={false}
           waiting={grid.state.phase !== 'countdown'}
           waitingLabel={copy.ready}
           durationMs={5_000}

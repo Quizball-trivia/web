@@ -72,7 +72,7 @@ export function setUserPreferences(next: Partial<UserPreferences>): UserPreferen
   return preferences;
 }
 
-function subscribeUserPreferences(listener: () => void): () => void {
+export function subscribeUserPreferences(listener: () => void): () => void {
   if (typeof window === 'undefined') return () => undefined;
   const handleStorage = (event: StorageEvent) => {
     if (event.key === STORAGE_KEYS.USER_PREFERENCES) listener();
