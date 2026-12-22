@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
+import { usePrefersReducedMotion } from "@/features/card-animations/CardFigure";
 import { ItemThumb } from "@/features/profile/season3/collection/ItemThumb";
 import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import { cn } from "@/lib/utils";
@@ -34,9 +35,10 @@ const GROUND: Record<ChestTier, { floor: string; band: string; edge: string }> =
 function useTease(row: RefObject<HTMLElement | null>, bundles: number, packs: number): number {
   const count = bundles + packs;
   const [turn, setTurn] = useState(-1);
+  const reduce = usePrefersReducedMotion();
   useEffect(() => {
     const el = row.current;
-    if (!el || count === 0 || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || count === 0 || typeof IntersectionObserver === "undefined" || reduce) return;
     const hovers = window.matchMedia("(hover: hover)").matches;
     let timer = 0;
     let over = false;
@@ -66,8 +68,8 @@ function useTease(row: RefObject<HTMLElement | null>, bundles: number, packs: nu
       seen.disconnect();
       el.removeEventListener("pointerenter", onEnter);
     };
-  }, [row, bundles, count]);
-  return turn;
+  }, [row, bundles, count, reduce]);
+  return reduce ? -1 : turn;
 }
 
 function tilt(event: PointerEvent<HTMLElement>) {
