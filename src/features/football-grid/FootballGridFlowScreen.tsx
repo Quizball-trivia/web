@@ -51,7 +51,7 @@ import type { FootballGridLastGameResult } from '@/stores/footballGrid.store';
 import { liveCheckingFor, useFootballGridStore } from '@/stores/footballGrid.store';
 import { CheckStatus } from './CheckStatus';
 import { AnswerCheck } from '@/features/sky-shot/AnswerCheck';
-import { liveCheckCopy } from './liveCheck.copy';
+import { liveCheckCopy, undecidedAnswerNotice } from './liveCheck.copy';
 import { useFootballGridAnalytics } from './hooks/useFootballGridAnalytics';
 import { useFootballGridAudio } from './hooks/useFootballGridAudio';
 import { useFootballGridBoardPreload } from './hooks/useFootballGridBoardPreload';
@@ -2615,6 +2615,9 @@ export function FootballGridFlowScreen() {
   const checking = liveCheckingFor(storedChecking, grid.state);
   const checkCopy = checking ? liveCheckCopy(locale, checking.actorUserId === selfUserId) : null;
   const commandBusy = Boolean(grid.pendingCommandId || checking);
+  // About the square it was typed in: opening another one starts clean.
+  const [seenError, setSeenError] = useState<typeof grid.error>(null);
+  const answerNotice = grid.error === seenError ? null : undecidedAnswerNotice(grid.error, locale);
   const remaining = useRemaining(
     grid.state?.turnDeadlineAt ?? grid.state?.phaseDeadlineAt ?? grid.state?.reconnectDeadlineAt ?? null,
     grid.serverTimeOffsetMs,
@@ -3014,7 +3017,7 @@ export function FootballGridFlowScreen() {
         </AnimatePresence>
   );
   const boardFor = (shown: FootballGridState) => (
-    <MatchBoard state={shown} selfUserId={selfUserId} locale={locale} selectedCell={selectedCell} onSelect={(cell) => { statsRef.current.selections += 1; setSelectedCell(cell); setAnswer(''); grid.actions.clearCommandFeedback(); }} />
+    <MatchBoard state={shown} selfUserId={selfUserId} locale={locale} selectedCell={selectedCell} onSelect={(cell) => { statsRef.current.selections += 1; setSelectedCell(cell); setAnswer(''); setSeenError(grid.error); grid.actions.clearCommandFeedback(); }} />
   );
   const panels = (
     <>
@@ -3023,6 +3026,7 @@ export function FootballGridFlowScreen() {
             locale={locale}
             isMyTurn={isMyTurn}
             checkMessage={checkCopy ? [checkCopy.sending, checkCopy.clockPaused].join(' ') : undefined}
+            sheetNotice={commandBusy ? null : answerNotice}
             selectedCell={selectedCellIsClaimed ? null : selectedCell}
             answer={answer}
             onAnswerChange={setAnswer}
@@ -3036,7 +3040,7 @@ export function FootballGridFlowScreen() {
           />}
           <ProveItButton state={state} selfUserId={selfUserId} locale={locale} pending={commandBusy} onCall={() => { grid.actions.callChallenge(); }} />
           <GridRulesPanel board={state.board} locale={locale} />
-        {grid.error && <div className="mt-3 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-center text-xs font-bold text-red-200">{grid.error.message}</div>}
+        {grid.error && !undecidedAnswerNotice(grid.error, locale) && <div className="mt-3 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-center text-xs font-bold text-red-200">{grid.error.message}</div>}
     </>
   );
   const strips = (
