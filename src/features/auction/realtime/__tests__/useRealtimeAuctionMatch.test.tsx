@@ -424,6 +424,44 @@ describe('useRealtimeAuctionMatch', () => {
     expect(sent('auction:search_cancel')).toHaveLength(1);
   });
 
+  it('left with the old search ended and this start unanswered: the cancel names none, as the server would keep another', () => {
+    vi.useFakeTimers();
+    const before = openSearch();
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { before.result.current.actions.cancelSearch?.(); });
+    before.unmount();
+    const { unmount } = openSearch();
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_start', started('s1')); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: 's1', reason: 'cancelled' }); });
+    socketMock.emit.mockClear();
+    unmount();
+    expect(sent('auction:search_cancel')).toEqual([['auction:search_cancel']]);
+  });
+
+  it.each([['unanswered', [['auction:search_cancel']]], ['answered', [['auction:search_cancel', { searchId: 'g1' }]]], ['seated', []]] as const)('a guest who leaves the search (%s) is not seated afterwards', (when, expected) => {
+    vi.useFakeTimers();
+    const { unmount } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'practice', selfUserId: 'guest-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(3_000); });
+    if (when !== 'unanswered') act(() => { socketMock.trigger('auction:search_start', started('g1')); });
+    if (when === 'seated') act(() => { socketMock.trigger('auction:match_found', { matchId: 'm1', locale: 'en', humanUserIds: ['guest-1'], botCount: 2, botPlayers: [] }); });
+    unmount();
+    expect(sent('auction:search_cancel')).toEqual(expected);
+  });
+
+  it('a guest taken straight back to their table cancels nothing on leaving it', () => {
+    vi.useFakeTimers();
+    const { rerender, unmount } = renderHook(({ external }) => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'practice', externalMatchActive: external, selfUserId: 'guest-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }), { initialProps: { external: false } });
+    act(() => { vi.advanceTimersByTime(3_000); });
+    rerender({ external: true });
+    unmount();
+    expect(sent('auction:search_cancel')).toEqual([]);
+  });
+
   it('an end that names no search is not that of one already on screen', () => {
     vi.useFakeTimers();
     const { result, unmount } = openSearch();

@@ -304,8 +304,8 @@ export function useRealtimeAuctionMatch({
   /** Cancelled here. An end the server reports is never as final: this page's start may still be answered. */
   const searchCancelledRef = useRef(false);
   const endedSearchIdRef = useRef<string | null>(null);
-  /** This page's start went out and nothing sure has answered it: a search nobody shows may come of it. */
-  const startUnansweredRef = useRef(false);
+  /** This page's start went out and nothing sure has answered it: a search nobody shows may come of it. Whether it asked for one back by name. */
+  const startUnansweredRef = useRef<'press' | 'resume' | null>(null);
   const ignoredMatchIdsRef = useRef(new Set<string>());
   const lastUiReadyAckKeyRef = useRef<string | null>(null);
   const revealReadyKeyRef = useRef<string | null>(null);
@@ -386,14 +386,16 @@ export function useRealtimeAuctionMatch({
   const startRefusedRef = useRef(false);
   const emitAuctionStart = useCallback((event: 'auction:search_start' | 'auction:practice_bot_start') => {
     const searchId = searchRef.current?.searchId;
-    socket.emit(event, { locale: locale, formation, ...(startSentRef.current ? { resume: true, ...(searchId ? { searchId } : {}) } : {}) });
+    const startSentBefore = startSentRef.current;
+    socket.emit(event, { locale: locale, formation, ...(startSentBefore ? { resume: true, ...(searchId ? { searchId } : {}) } : {}) });
     startSentRef.current = true;
-    startUnansweredRef.current = true;
+    startUnansweredRef.current = startSentBefore && searchId ? 'resume' : 'press';
   }, [formation, locale, socket]);
 
-  // Named, as the server may have lost it with the connection while this page is asking for it back.
+  // Named, as the server may have lost it with the connection while this page is asking for it back. With a press still
+  // unanswered no name is sure: one that is not the new search's would leave that one running.
   const emitSearchCancel = useCallback(() => {
-    const searchId = searchRef.current?.searchId;
+    const searchId = startUnansweredRef.current === 'press' ? null : searchRef.current?.searchId;
     lastCancel = { searchId: searchId ?? null, at: Date.now() };
     if (searchId) socket.emit('auction:search_cancel', { searchId });
     else socket.emit('auction:search_cancel');
@@ -620,6 +622,7 @@ export function useRealtimeAuctionMatch({
       autoStartConsumedRef.current = true;
       // The match a refused or repeated search was after has arrived: nothing may ask for another one, on its podium least of all.
       startRequestedRef.current = false;
+      startUnansweredRef.current = null;
       setBlockedBy(null);
       if (searchRef.current && searchRef.current.phase !== 'match_found') setSearchValue(null);
       return;
@@ -673,11 +676,12 @@ export function useRealtimeAuctionMatch({
 
   useEffect(() => () => {
     const activeSearch = searchRef.current;
+    const unanswered = startUnansweredRef.current && !startRefusedRef.current;
     if (
-      matchmakingMode !== 'search' ||
-      !activeSearch ||
-      (activeSearch.phase === 'cancelled' && (!startUnansweredRef.current || startRefusedRef.current)) ||
-      activeSearch.phase === 'match_found' ||
+      matchmakingMode === 'ai' ||
+      externalMatchActiveRef.current ||
+      (!unanswered && (!activeSearch || activeSearch.phase === 'cancelled')) ||
+      activeSearch?.phase === 'match_found' ||
       publicStateRef.current ||
       searchCancelledRef.current
     ) {
@@ -984,7 +988,7 @@ export function useRealtimeAuctionMatch({
       startSentRef.current = true;
       startRefusedRef.current = false;
       // Right after a cancel that knew no id this may be that search, and not the answer.
-      startUnansweredRef.current = Boolean(cancelled && !cancelled.searchId);
+      if (!cancelled || cancelled.searchId) startUnansweredRef.current = null;
       setBlockedBy(null);
     };
     const onSearchStarted = (payload: AuctionSearchStartedPayload) => {
