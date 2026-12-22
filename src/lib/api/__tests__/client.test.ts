@@ -2,8 +2,9 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { ApiError } from "@/lib/api/api";
 
 const supabaseMocks = vi.hoisted(() => ({
-  getSupabaseAccessToken: vi.fn(),
+  getSupabaseSession: vi.fn(),
   signOutLocal: vi.fn(),
+  refresh: vi.fn(),
 }));
 
 vi.mock("@/lib/api/api", async () => {
@@ -18,7 +19,9 @@ vi.mock("@/lib/api/api", async () => {
 });
 
 vi.mock("@/lib/auth/supabase", () => ({
-  getSupabaseAccessToken: (...args: unknown[]) => supabaseMocks.getSupabaseAccessToken(...args),
+  getSupabaseSession: (...args: unknown[]) => supabaseMocks.getSupabaseSession(...args),
+  getSupabaseAccessToken: async () => (await supabaseMocks.getSupabaseSession())?.access_token,
+  getSupabaseClient: () => ({ auth: { refreshSession: supabaseMocks.refresh } }),
   signOutLocal: (...args: unknown[]) => supabaseMocks.signOutLocal(...args),
 }));
 
@@ -27,9 +30,11 @@ import { apiFetch } from "@/lib/api/client";
 
 const mockedRequest = api.request as unknown as ReturnType<typeof vi.fn>;
 
+const session = (access_token: string, id = "one") => ({ access_token, user: { id } });
+
 beforeEach(() => {
-  vi.clearAllMocks();
-  supabaseMocks.getSupabaseAccessToken.mockResolvedValue("token-a");
+  vi.resetAllMocks();
+  supabaseMocks.getSupabaseSession.mockResolvedValue(session("token-a"));
 });
 
 describe("apiFetch — refresh recursion guard", () => {
@@ -41,7 +46,7 @@ describe("apiFetch — refresh recursion guard", () => {
       apiFetch("post", "/api/v1/auth/refresh", { auth: false }),
     ).rejects.toBeInstanceOf(ApiError);
 
-    expect(supabaseMocks.getSupabaseAccessToken).not.toHaveBeenCalled();
+    expect(supabaseMocks.getSupabaseSession).not.toHaveBeenCalled();
     expect(mockedRequest).toHaveBeenCalledTimes(1); // no retry
   });
 
@@ -63,7 +68,7 @@ describe("apiFetch — refresh recursion guard", () => {
       apiFetch("get", "/api/v1/users/me", { auth: false }),
     ).rejects.toBeInstanceOf(ApiError);
 
-    expect(supabaseMocks.getSupabaseAccessToken).not.toHaveBeenCalled();
+    expect(supabaseMocks.getSupabaseSession).not.toHaveBeenCalled();
   });
 
   it("does NOT attempt refresh when skipRefresh is set", async () => {
@@ -77,30 +82,56 @@ describe("apiFetch — refresh recursion guard", () => {
   });
 });
 
-describe("apiFetch — 401 retry behavior", () => {
-  it("on a normal 401, retries once only if Supabase has a changed token", async () => {
-    supabaseMocks.getSupabaseAccessToken
-      .mockResolvedValueOnce("token-a")
-      .mockResolvedValueOnce("token-b")
-      .mockResolvedValueOnce("token-b");
-    mockedRequest
-      .mockRejectedValueOnce(new ApiError("Request failed", 401, null)) // first call: 401
-      .mockResolvedValueOnce({ id: "user-1" }); // retry: success
+describe("apiFetch — 401 recovery", () => {
+  const expired = new ApiError("Request failed", 401, { message: "Invalid or expired token" });
 
-    const result = await apiFetch("get", "/api/v1/users/me");
-
-    expect(result).toEqual({ id: "user-1" });
-    expect(mockedRequest).toHaveBeenCalledTimes(2);
-    // retry must carry skipRefresh so it cannot loop
-    expect(mockedRequest.mock.calls[1][2]).toMatchObject({ skipRefresh: true });
+  it("uses an already rotated token once and preserves custom headers", async () => {
+    supabaseMocks.getSupabaseSession.mockResolvedValueOnce(session("a")).mockResolvedValue(session("b"));
+    mockedRequest.mockRejectedValueOnce(expired).mockResolvedValueOnce({ id: "user-1" });
+    await expect(apiFetch("get", "/api/v1/users/me", { headers: { "X-Test": "ok" } }))
+      .resolves.toEqual({ id: "user-1" });
+    const headers = mockedRequest.mock.calls[1][2].headers;
+    expect(headers.get("Authorization")).toBe("Bearer b");
+    expect(headers.get("X-Test")).toBe("ok");
+    expect(supabaseMocks.refresh).not.toHaveBeenCalled();
   });
 
-  it("on a 401 without a changed token, signs out locally and throws the original error", async () => {
-    mockedRequest.mockRejectedValue(new ApiError("Request failed", 401, null));
+  it("shares one refresh across a burst and stops on a second rejection", async () => {
+    mockedRequest.mockRejectedValue(expired);
+    supabaseMocks.refresh.mockResolvedValue({ data: { session: session("new") }, error: null });
+    await Promise.all(Array.from({ length: 8 }, () =>
+      expect(apiFetch("get", "/api/v1/store/wallet")).rejects.toBe(expired)));
+    expect(supabaseMocks.refresh).toHaveBeenCalledTimes(1);
+    expect(mockedRequest).toHaveBeenCalledTimes(16);
+    expect(supabaseMocks.signOutLocal).not.toHaveBeenCalled();
+  });
 
-    await expect(apiFetch("get", "/api/v1/users/me")).rejects.toBeInstanceOf(ApiError);
+  it.each([null, session("other", "two")])("does not replay across logout or account switch", async next => {
+    supabaseMocks.getSupabaseSession.mockResolvedValueOnce(session("a")).mockResolvedValue(next);
+    mockedRequest.mockRejectedValue(expired);
+    await expect(apiFetch("get", "/api/v1/users/me")).rejects.toBe(expired);
+    expect(mockedRequest).toHaveBeenCalledTimes(1);
+    expect(supabaseMocks.refresh).not.toHaveBeenCalled();
+    expect(supabaseMocks.signOutLocal).not.toHaveBeenCalled();
+  });
 
-    expect(supabaseMocks.signOutLocal).toHaveBeenCalledTimes(1);
-    expect(mockedRequest).toHaveBeenCalledTimes(1); // 401, refresh fails terminally, no retry
+  it.each(["Missing auth token", "Unknown guest token", "Account is scheduled for deletion", "Banned"])(
+    "does not log out or refresh for %s", async message => {
+      const error = new ApiError("Request failed", 401, { message });
+      mockedRequest.mockRejectedValue(error);
+      await expect(apiFetch("get", "/api/v1/store/wallet")).rejects.toBe(error);
+      expect(supabaseMocks.signOutLocal).not.toHaveBeenCalled();
+      expect(supabaseMocks.refresh).not.toHaveBeenCalled();
+    });
+
+  it("never replays writes, explicit credentials or anonymous requests", async () => {
+    mockedRequest.mockRejectedValue(expired);
+    await expect(apiFetch("post", "/api/v1/users/me/deletion")).rejects.toBe(expired);
+    await expect(apiFetch("get", "/api/v1/users/me", { headers: { Authorization: "Bearer manual" } })).rejects.toBe(expired);
+    supabaseMocks.getSupabaseSession.mockResolvedValue(null);
+    await expect(apiFetch("get", "/api/v1/users/me")).rejects.toBe(expired);
+    expect(mockedRequest).toHaveBeenCalledTimes(3);
+    expect(supabaseMocks.refresh).not.toHaveBeenCalled();
+    expect(supabaseMocks.signOutLocal).not.toHaveBeenCalled();
   });
 });

@@ -104,6 +104,26 @@ describe('real auth engine without external requests', () => {
     expect(await clientModule.getSupabaseSession()).toBeNull();
   });
 
+  it('recovers concurrent protected reads through one SDK refresh without logging out', async () => {
+    const session = fixtureSession();
+    localStorage.setItem(storageKey, JSON.stringify(session));
+    const renewed = { ...session, access_token: 'synthetic-renewed-token' };
+    const transport = vi.fn(async (url: string, init: RequestInit) => {
+      if (url.endsWith('/token?grant_type=refresh_token')) return Response.json(renewed);
+      if (!url.endsWith('/api/v1/store/wallet')) throw new Error('Unexpected request');
+      return new Headers(init.headers).get('Authorization') === 'Bearer synthetic-renewed-token'
+        ? Response.json({ coins: 10 })
+        : Response.json({ code: 'AUTHENTICATION_ERROR', message: 'Invalid or expired token' }, { status: 401 });
+    });
+    vi.stubGlobal('fetch', transport);
+    const client = await wrapper();
+    const { apiFetch } = await import('../../api/client');
+    const results = await Promise.all(Array.from({ length: 4 }, () => apiFetch('get', '/api/v1/store/wallet')));
+    expect(results).toEqual(Array(4).fill({ coins: 10 }));
+    expect(transport.mock.calls.filter(([url]) => url.includes('grant_type=refresh_token'))).toHaveLength(1);
+    expect(await client.getSupabaseAccessToken()).toBe(renewed.access_token);
+  });
+
   it('serializes a pending refresh and local logout without restoring the logged-out session', async () => {
     localStorage.setItem(storageKey, JSON.stringify(fixtureSession()));
     let finishRefresh!: (response: Response) => void;
