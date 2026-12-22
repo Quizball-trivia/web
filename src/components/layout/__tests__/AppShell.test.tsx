@@ -371,14 +371,38 @@ describe('AppShell — a menu tap before the account has loaded', () => {
     expect(useAuthPromptStore.getState().earlyTap).toBeNull();
   });
 
-  it('forgets the first tap when another tab is tapped after it', () => {
+  it('keeps the first tap when a link is then opened in a new tab', () => {
+    localStorage.setItem(SESSION, SAVED);
+    seedAuth({ status: 'loading', user: null });
+    tapFriends();
+    const stop = (event: MouseEvent) => event.preventDefault();
+    window.addEventListener('click', stop, { once: true });
+    fireEvent.click(document.querySelector('nav a[href="/store"]')!, { ctrlKey: true });
+    expect(useAuthPromptStore.getState().earlyTap?.path).toBe('/social');
+  });
+
+  it.each([['/leaderboard', '/leaderboard'], ['/ka', undefined]])('after a tap on %s remembers %s', (href, kept) => {
+    localStorage.setItem(SESSION, SAVED);
+    seedAuth({ status: 'loading', user: null });
+    useAuthPromptStore.getState().setEarlyTap({ path: '/social', intent: 'social' });
+    expect(tapFriends({}, href)).toBe(true);
+    expect(useAuthPromptStore.getState().earlyTap?.path).toBe(kept);
+  });
+
+  it('leaves a visitor on their way to an open page', () => {
+    seedAuth({ status: 'loading', user: null });
+    expect(tapFriends({}, '/events')).toBe(true);
+    expect(useAuthPromptStore.getState()).toMatchObject({ isOpen: false, earlyTap: null });
+  });
+
+  it('follows the last tab tapped', () => {
     localStorage.setItem(SESSION, SAVED);
     seedAuth({ status: 'loading', user: null });
     tapFriends();
     const stop = (event: MouseEvent) => event.preventDefault();
     window.addEventListener('click', stop, { once: true });
     fireEvent.click(document.querySelector('nav a[href="/events"]')!);
-    expect(useAuthPromptStore.getState().earlyTap).toBeNull();
+    expect(useAuthPromptStore.getState().earlyTap?.path).toBe('/events');
   });
 
   it('asks a visitor whose saved sign-in cannot be read', () => {
