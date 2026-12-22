@@ -6,7 +6,9 @@ import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Flame } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
+import { RankEmblem } from "@/components/shared/RankEmblem";
 import { TierFrameAvatar } from "@/components/TierFrameAvatar";
+import { useTierLabel } from "@/hooks/useTierLabel";
 import { isStreakState } from "@/features/rewards/rewards.api";
 import { useRewardsState } from "@/features/rewards/useRewards";
 import { openStreakSheet } from "@/features/streaks/streakSheetStore";
@@ -201,6 +203,7 @@ function MiniBoard({ title, data, loading, error, onRetry, unit, points }: {
 
 function BoardRow({ row, mine, unit, points, locale }: { row: WordBoardRow; mine: boolean; unit: string; points?: (row: WordBoardRow) => string; locale: string }) {
   const top3 = row.rank <= 3;
+  const tierLabelOf = useTierLabel();
   return (
     <li className={cn(mine && "py-1.5")}>
       <Link href={`/profile/${profileHandle(row.userId, row.username)}`}
@@ -212,6 +215,7 @@ function BoardRow({ row, mine, unit, points, locale }: { row: WordBoardRow; mine
           <TierFrameAvatar leaderboard tier={row.tier ?? ""} avatarCustomization={row.avatarCustomization} avatarFallback={row.avatarUrl || row.userId} countryCode={row.country} size="sm" className="origin-top-left scale-[0.7]" />
         </span>
         <span className="min-w-0 flex-1 [overflow-wrap:anywhere] font-fun text-[15px] font-black uppercase">{row.username}</span>
+        <RankEmblem tier={row.tier} label={row.tier ? tierLabelOf(row.tier) : ""} className="size-7 max-[419px]:hidden" />
         <span className="shrink-0 text-[14px] font-bold tabular-nums">
           {points ? points(row) : <>{row.score.toLocaleString(locale)} <span className={mine ? "text-white/75" : "text-white/50"}>{unit}</span></>}
         </span>

@@ -45,6 +45,11 @@ describe("seat flair (Season 3 on)", () => {
     expect(document.querySelector('[data-frame-figure="store"]')).not.toBeNull();
   });
 
+  it("draws no rank shield on a leaderboard row whose player wears no frame", () => {
+    const { container } = wrap(<TierFrameAvatar leaderboard tier="Legend" avatarCustomization={LOOK} flairFrame={{ kind: "tier", tier: "Legend" }} />);
+    expect(container.querySelector('[data-frame-figure], img[src*="_frame.png"]')).toBeNull();
+  });
+
   it("keeps equipped titles and balls without drawing a frame on game seats", () => {
     wrap(
       <>

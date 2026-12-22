@@ -12,6 +12,12 @@ export const ranked: GameArt[] = [
   { slug: "mini-football-grid", title: "Tic Tac Toe", image: "mini-football-grid.webp", color: "#FFD23F" },
   { slug: "auction", title: "Auction", image: "auction.webp", color: "#E76F51" },
 ];
+/** The ranked games' Matchday posters for small tiles: the art, its own paper colour and the ink that reads on it. */
+export const RANKED_POSTER: Record<string, { src: string; paper: string; ink: string }> = {
+  match: { src: "/assets/play-redesign/matchday/flat/s/kick-off.webp", paper: "#37b209", ink: "#101d39" },
+  "mini-football-grid": { src: "/assets/play-redesign/matchday/flat/s/tic-tac-toe.webp", paper: "#dd3f3f", ink: "#fff4da" },
+  auction: { src: "/assets/play-redesign/matchday/flat/s/auction.webp", paper: "#6a28b1", ink: "#fff4da" },
+};
 export const library: GameArt[] = [
   { slug: "football-draft", title: "Football Draft", image: "football-draft.webp", color: "#FF6F61" },
   { slug: "football-darts-501", title: "Football Darts 501", image: "football-darts-501.webp", color: "#8E44AD" },

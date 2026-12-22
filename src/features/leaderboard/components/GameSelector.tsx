@@ -9,8 +9,7 @@ import { findDemoMode, modeText, type DemoModeCard } from "@/features/demos/demo
 import { useGameTexts } from "@/features/demos/useGameTexts";
 import type { Locale } from "@/lib/i18n/messages";
 import { playCardHref } from "@/features/play/playCards";
-import Image from "next/image";
-import { ranked, SMALL_ART } from "@/features/play/season3/redesign/art";
+import { RANKED_POSTER } from "@/features/play/season3/redesign/art";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
 import { cn } from "@/lib/utils";
 import { RANKED_SLUGS } from "../boards";
@@ -32,13 +31,17 @@ export function useGameName() {
   );
 }
 
+/** A game's poster without the empty paper above its scene (the lower 1/1.4 of the square). */
 function GameTile({ slug, className }: { slug: string; className?: string }) {
-  const game = ranked.find((entry) => entry.slug === slug);
-  if (!game) return null;
+  const poster = RANKED_POSTER[slug];
+  if (!poster) return null;
   return (
-    <span className={cn("flex aspect-[16/10] items-center justify-center", className)} style={{ backgroundColor: game.color }}>
-      <Image unoptimized src={SMALL_ART + game.image} width={128} height={128} alt="" className="size-[86%] object-contain" />
-    </span>
+    <span
+      aria-hidden
+      data-lb-poster={slug}
+      className={cn("block aspect-[7/5] bg-cover bg-bottom bg-no-repeat", className)}
+      style={{ backgroundColor: poster.paper, backgroundImage: `url(${poster.src})` }}
+    />
   );
 }
 
@@ -78,12 +81,12 @@ function GameStrip({ value, onChange, games }: GameSelectorProps & { games: read
         onKeyDown={onKeyDown}
         role="radiogroup"
         aria-label={t("leaderboard.gameSelectAriaLabel")}
-        className="grid h-full grid-cols-3 gap-1.5 sm:gap-2"
+        className="grid h-full grid-cols-3 gap-3 sm:gap-4"
       >
         {games.map((slug) => {
           const on = slug === value;
-          const name = slug === "mini-football-grid" ? t("leaderboard.tabTicTacToe") : gameName(slug);
-          const art = ranked.find((entry) => entry.slug === slug);
+          const name = slug === "mini-football-grid" ? t("leaderboard.tabTicTacToe") : slug === "auction" ? t("auction2.title") : gameName(slug);
+          const poster = RANKED_POSTER[slug];
           return (
             <button
               key={slug}
@@ -95,16 +98,15 @@ function GameStrip({ value, onChange, games }: GameSelectorProps & { games: read
               onClick={() => onChange(slug)}
               aria-label={name}
               className={cn(
-                "flex min-w-0 flex-col items-center justify-center gap-1 rounded-[13px] px-1 py-2 font-poppins text-[10px] font-black uppercase leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex-row sm:gap-2.5 sm:px-2 sm:text-[13px]",
-                on ? "bg-brand-yellow text-play-ink" : "bg-rank-panel text-white hover:bg-rank-panel-hover",
+                "relative min-w-0 overflow-hidden rounded-[13px] font-poppins text-[11px] font-black uppercase leading-tight transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-[13px]",
+                on ? "ring-[3px] ring-brand-yellow ring-offset-[3px] ring-offset-black" : "hover:ring-2 hover:ring-white/60",
               )}
+              style={{ backgroundColor: poster?.paper, color: poster?.ink }}
             >
-              {art && <Image unoptimized src={SMALL_ART + art.image} width={44} height={44} alt="" className="size-11 shrink-0 object-contain" />}
-              <span className="min-w-0 [overflow-wrap:anywhere]">
-                {slug === "auction" ? <>
-                  <span className="sm:hidden">{t("auction2.title")}</span>
-                  <span className="max-sm:hidden">{name}</span>
-                </> : name}
+              {/* Always on the right edge, where the auction hammer leaves the poster, in right-to-left languages too. */}
+              <GameTile slug={slug} className="absolute bottom-0 right-0 w-full max-w-[110px] md:max-w-[112px]" />
+              <span className="absolute inset-x-1 top-0 flex h-[34px] items-center justify-center text-center [overflow-wrap:anywhere] md:inset-y-0 md:left-2.5 md:right-[114px] md:h-auto md:justify-start md:text-left">
+                {name}
               </span>
             </button>
           );
@@ -133,13 +135,14 @@ export function GamePlayCta({ slug, soon = false }: { slug: string; soon?: boole
   const title = t("leaderboard.playToRank", { game: gameName(slug) });
   return (
     <div
-      className="flex items-center gap-3 rounded-[10px] border-2 border-brand-green px-3 py-3 sm:gap-4 sm:px-4 sm:py-3.5"
+      // On phones it stays within the viewer slot's height (VIEWER_SLOT_CLASS), so the board below does not move.
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border-2 border-brand-green px-3 py-2.5 sm:flex-nowrap sm:gap-4 sm:px-4 sm:py-3.5"
       data-lb-play-cta={slug}
     >
-      <GameTile slug={slug} className="w-20 shrink-0 rounded-[10px] sm:w-24" />
+      <GameTile slug={slug} className="w-20 shrink-0 rounded-[10px] sm:w-28" />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-black uppercase leading-tight tracking-wide text-white sm:text-base">{title}</p>
-        <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white/55 sm:text-[11px]">
+        <p className="text-[13px] font-black uppercase leading-tight text-white sm:text-base sm:tracking-wide">{title}</p>
+        <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white/55 max-sm:sr-only">
           {soon ? t("leaderboard.soonTitle") : t("leaderboard.playToRankBody")}
         </p>
       </div>
@@ -148,7 +151,7 @@ export function GamePlayCta({ slug, soon = false }: { slug: string; soon?: boole
           href={href}
           aria-label={`${t("common.play")} ${gameName(slug)}`}
           data-lb-play
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-brand-yellow px-3.5 py-2.5 text-[11px] font-black uppercase tracking-wide text-black transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg max-sm:w-full bg-brand-yellow px-3.5 py-2.5 text-[11px] font-black uppercase tracking-wide text-black transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
         >
           <Swords className="size-3.5" aria-hidden />
           {t("common.play")}
