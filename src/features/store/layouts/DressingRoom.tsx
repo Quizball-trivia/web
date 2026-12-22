@@ -76,13 +76,9 @@ function toTop() {
   for (let el = document.querySelector("[data-dressing-room]")?.parentElement; el; el = el.parentElement) if (el.scrollTop > 0) el.scrollTop = 0;
 }
 
-/** Up to the player and the picked section, past the offers above them; stays put when they already start in the upper half of the screen. */
+/** To the player and the picked section, just under the search bar, past the offers above them. */
 function toRoom() {
-  const room = document.querySelector<HTMLElement>("[data-dressing-room]");
-  if (!room) return;
-  const top = room.getBoundingClientRect().top;
-  const bar = document.querySelector("[data-store-search-bar]")?.getBoundingClientRect().bottom ?? 0;
-  if (top < bar || top > window.innerHeight / 2) room.scrollIntoView?.({ block: "start" });
+  document.querySelector<HTMLElement>("[data-dressing-room]")?.scrollIntoView?.({ block: "start" });
 }
 
 /**
@@ -197,9 +193,10 @@ export function DressingRoom({ sections, present, counts, header, customization 
       {sections.bundles}
       <div ref={room} className="min-h-[calc(100dvh-150px)] scroll-mt-16 md:grid md:scroll-mt-[76px] md:grid-cols-[280px_1fr] md:gap-8" data-dressing-room data-searching={searching ? "" : undefined}>
         <aside className="md:sticky md:top-[76px] md:self-start">
-          <div className="flex flex-row items-center gap-2 rounded-[18px] bg-white/[0.05] p-3 sm:gap-4 sm:p-4 md:max-h-[calc(100dvh-172px)] md:flex-col md:items-stretch">
+          {/* On a short window (a phone on its side, a zoomed page) the whole box scrolls: the list alone would have no room. */}
+          <div className="flex flex-row items-center gap-2 rounded-[18px] bg-white/[0.05] p-3 sm:gap-4 sm:p-4 md:max-h-[calc(100dvh-172px)] md:flex-col md:items-stretch [@media(max-height:600px)]:md:overflow-y-auto">
             <DressingRoomPlayer customization={customization} present={present} titleOf={titleOf} onSelect={selectFromPlayer} />
-            <nav aria-label={t("store.dressingRoom.sections")} className="min-h-0 min-w-0 flex-auto overflow-y-auto [scrollbar-width:thin] max-md:hidden">
+            <nav aria-label={t("store.dressingRoom.sections")} className="min-h-0 min-w-0 flex-auto overflow-y-auto [scrollbar-width:thin] max-md:hidden [@media(max-height:600px)]:shrink-0">
               {renderGroups(false)}
             </nav>
             {/* Phone: the open section on one big button; the whole list opens in a sheet (no sideways scrolling). */}

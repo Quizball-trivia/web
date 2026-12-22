@@ -344,7 +344,7 @@ export const de: FlairCopy = {
     frame_georgia: "13. Mai 1981, Düsseldorf: Dinamo Tiflis schlägt Carl Zeiss Jena 2:1 und holt den Europapokal der Pokalsieger.",
     frame_turkey: "Daegu, 29. Juni 2002: ein Tor nach 11 Sekunden, 3:2 gegen den Gastgeber und WM-Bronze.",
     frame_greece: "Lissabon, 4. Juli 2004: Das „Piratenschiff“ versenkt den Gastgeber 1:0 und segelt mit dem EM-Pokal heim.",
-    frame_brazil: "Fünf Sterne, fünf WM-Titel: 1958, 1962, 1970, 1994 und 2002, dazu die Wellenpromenade, wo alles beginnt.",
+    frame_brazil: "Fünf Sterne, fünf WM-Titel: 1958, 1962, 1970, 1994 und 2002, dazu die Strandpromenade mit ihrem Wellenmuster, wo alles beginnt.",
     frame_argentina: "Drei WM-Titel unter der Maisonne: 1978, Mexiko-Stadt 1986 und die Elfmeternacht von Lusail 2022.",
     frame_mexico: "Das Azteca: das erste Stadion mit zwei WM-Endspielen, 1970 und 1986, unter bunten Papiergirlanden.",
     frame_spain: "Johannesburg, 11. Juli 2010: das Siegtor in der 116. Minute und Spaniens erster WM-Titel.",

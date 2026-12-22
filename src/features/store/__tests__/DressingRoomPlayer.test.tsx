@@ -30,20 +30,15 @@ it("opens the matching group and catalogue from each player shortcut, including 
   window.history.replaceState(null, "", "/store");
 });
 
-it.each([
-  ["scrolled past", -400, true],
-  ["low on the screen", 700, true],
-  ["already in the upper half", 200, false],
-])("a picked section goes to the items, never to the top of the page (%s)", (_, top, moves) => {
+it("a picked section goes to the items, never to the top of the page", () => {
   vi.stubGlobal("requestAnimationFrame", (run: () => void) => { run(); return 0; });
   const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   const { container } = render(<DressingRoom customization={{}} header={null} counts={{}} present={new Set(["hair", "crates"])} sections={{ hair: "hair", crates: "crates" }} />);
   const room = container.querySelector<HTMLElement>("[data-dressing-room]")!;
-  room.getBoundingClientRect = () => new DOMRect(0, top, 800, 900);
   room.scrollIntoView = vi.fn();
   for (const group of container.querySelectorAll('[data-store-group][aria-expanded="false"]')) fireEvent.click(group);
   fireEvent.click(container.querySelector('[data-dressing-nav="hair"]')!);
-  expect(room.scrollIntoView).toHaveBeenCalledTimes(moves ? 1 : 0);
+  expect(room.scrollIntoView).toHaveBeenCalledWith({ block: "start" });
   expect(scrollTo).not.toHaveBeenCalled();
   vi.unstubAllGlobals();
   scrollTo.mockRestore();

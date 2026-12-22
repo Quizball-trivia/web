@@ -379,7 +379,7 @@ export const it: FlairCopy = {
     frame_spain: "Johannesburg, 11 luglio 2010: gol al 116º minuto e il primo Mondiale della Spagna.",
     frame_england: "Case a schiera, riflettori e Wembley il 30 luglio 1966: campioni del mondo, 4–2 ai supplementari.",
     frame_france: "Saint-Denis, 12 luglio 1998: 3–0 al Brasile, poi fuochi d'artificio e tutta Parigi in strada fino all'alba.",
-    frame_world: "Montevideo, 30 luglio 1930: l'Uruguay batte 4–2 l'Argentina nella prima finale mondiale, con un pallone di cuoio.",
+    frame_world: "Montevideo, 30 luglio 1930: l'Uruguay batte 4–2 l'Argentina nella prima finale mondiale, con un pallone di cuoio con i lacci.",
     frame_club_stripes: "I due colori del tuo club a strisce, senza stemma.",
     frame_club_hoops: "I due colori del tuo club a righe orizzontali, senza stemma.",
     frame_club_halves: "I due colori del tuo club divisi a metà, senza stemma.",
