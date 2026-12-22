@@ -155,6 +155,7 @@
 @source "../components/shared/EventAwardCeremony.tsx";
 @source "../components/shared/LoadingScreen.tsx";
 @source "../components/shared/ModalCloseButton.tsx";
+@source "../components/shared/RankEmblem.tsx";
 @source "../components/shared/SocialLinks.tsx";
 @source "../components/shared/WlChampionAchievementCard.tsx";
 @source "../components/shared/WlChampionMedal.tsx";

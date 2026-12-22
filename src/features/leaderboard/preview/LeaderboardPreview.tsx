@@ -68,7 +68,7 @@ export function LeaderboardPreview({ scenario, member, game: linkedGame }: { sce
   const entries = (start.games ? boardForGame(rows, gameIndex) : rows).map((row) =>
     guest && row.isCurrentUser ? { ...row, id: "guest-hidden", username: "SAMBA_10", isCurrentUser: false } : row,
   );
-  const noBoard = !!start.soon && !gameBoard;
+  const noBoard = !!start.soon;
   const boardStanding = guest || noBoard ? null : start.games ? standingOnRows(entries, scope) : boardStandingFor(scope);
   const userEntry: LeaderboardEntry | null = guest || !boardStanding
     ? null
