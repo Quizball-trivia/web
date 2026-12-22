@@ -21,7 +21,9 @@ import { Suspense } from "react";
 import type { ShellChromeComponents } from "./app-shell/shellChrome.types";
 import { useChangeLanguage } from "@/lib/i18n/useChangeLanguage";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
+import { hasSavedSession } from "@/lib/auth/accountScope";
 import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
+import { useAuthStore } from "@/stores/auth.store";
 import { hubPath, isGuestAllowedPath, isHubPath, publicLocaleOf } from "@/lib/routes/publicHub";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -54,8 +56,10 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
   // instead of the profile/coins cluster, and any nav tap that isn't a public
   // surface opens the sign-in dialog instead of navigating.
   const isGuest = useIsGuest();
+  const authLoading = useAuthStore((state) => state.status === "loading");
   const recapPending = useRecapPending();
   const openAuthPrompt = useAuthPromptStore((state) => state.open);
+  const setEarlyTap = useAuthPromptStore((state) => state.setEarlyTap);
   // Signed-out visitors stay on their locale hub; the geo redirect on "/" is
   // never the logo target, and members go to their Play.
   const playHub = SEASON_3_ENABLED && (vm.currentPath === "/play" || isHubPath(vm.currentPath));
@@ -65,13 +69,22 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
   const guestNavGuard = (event: React.MouseEvent) => {
     if (!isGuest) return;
     const href = (event.target as HTMLElement).closest("a")?.getAttribute("href");
-    if (!href || isGuestAllowedPath(href.split(/[?#]/)[0])) return;
+    if (!href) return;
+    const path = href.split(/[?#]/)[0];
+    setEarlyTap(null);
+    if (isGuestAllowedPath(path)) return;
+    const intent = ["/play/friend", "/social"].includes(path) ? "social" : "signin";
+    // A member whose account is still being read: go there. The page's gate waits for the account, and asks if the sign-in is over.
+    if (authLoading && hasSavedSession()) {
+      const newTab = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+      if (path.startsWith("/") && !newTab) setEarlyTap({ path, intent });
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     // Return to what they asked for after sign-in (non-returnable paths fall through to /play).
     rememberPostAuthRedirect(href);
-    if (["/play/friend", "/social"].includes(href.split(/[?#]/)[0])) openAuthPrompt("social");
-    else openAuthPrompt();
+    openAuthPrompt(intent);
   };
   const signIn = () => {
     rememberPostAuthRedirect(vm.currentPath);
