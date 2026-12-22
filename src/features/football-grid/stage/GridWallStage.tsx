@@ -69,6 +69,8 @@ const YOU = '#1CB0F6';
 const LAB_CELLS = ['Top left', 'Top', 'Top right', 'Left', 'Centre', 'Right', 'Bottom left', 'Bottom', 'Bottom right'].map((label, cell) => ({ label, cell }));
 const RIVAL = '#FF4B4B';
 const NO_CELLS: ReadonlySet<number> = new Set();
+/** How long the square already holding a refused footballer stays ringed. */
+const USED_SHOWN_MS = 4_200;
 
 interface Boxes {
   w: number;
@@ -231,15 +233,29 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the threats themselves
   }, [threatKey, locale, count]);
 
-  // A refused answer that was right but already on the board says why, once the ball is back out.
-  const usedKey = miss?.used ? miss.key : null;
-  const usedDelayMs = shooting && miss?.cell != null ? KICK_LAND_MS + 60 : 0;
+  // A refused answer that was right but already on the board says why, once the ball is back out. Kept apart from
+  // `miss`: the rival may move again before the ball lands, and the reason must still be said.
+  const [used, setUsed] = useState<{ key: string; cell: number | null; delayMs: number; on: boolean; impact: number | null } | null>(null);
+  if (miss?.used) {
+    if (used?.key !== miss.key) setUsed({ key: miss.key, cell: miss.used.cell, delayMs: shooting && miss.cell !== null ? KICK_LAND_MS + 60 : 0, on: true, impact: impact?.id ?? null });
+    // Who it was can arrive a moment after the refusal itself.
+    else if (used.on && miss.used.cell !== null && used.cell !== miss.used.cell) setUsed({ ...used, cell: miss.used.cell });
+  }
+  // The daily's progress word takes the same place: a square won since the refusal (a ball landing after it, not the
+  // one still showing from before) is the newer news.
+  if (used?.on && count && impact && impact.id !== used.impact) setUsed({ ...used, on: false });
+  const usedKey = used?.on ? used.key : null;
+  const usedDelayMs = used?.delayMs ?? 0;
+  useEffect(() => {
+    if (!usedKey) return;
+    const id = window.setTimeout(() => setUsed((cur) => (cur && cur.key === usedKey ? { ...cur, on: false } : cur)), usedDelayMs + USED_SHOWN_MS);
+    return () => window.clearTimeout(id);
+  }, [usedKey, usedDelayMs]);
   const usedWord = useMemo<CalloutWord | null>(
     () => (usedKey ? { key: `used:${usedKey}`, text: ALREADY_USED[locale] ?? ALREADY_USED.en, tone: 'bad', delayMs: usedDelayMs } : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- one showing per refused answer, timed as it was refused
-    [usedKey, locale],
+    [usedKey, usedDelayMs, locale],
   );
-  const usedCell = miss?.used?.cell ?? null;
+  const usedCell = used?.on ? used.cell : null;
 
   /* ── the scene ── */
   const mouth = useMemo<WallRect>(() => {
@@ -307,7 +323,7 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
           style={{ left: boxes.cells[usedCell].x, top: boxes.cells[usedCell].y, width: boxes.cells[usedCell].w, height: boxes.cells[usedCell].h }}
           initial={{ opacity: 0, scale: 1 }}
           animate={mode.reduced ? { opacity: [0, 1, 1, 0] } : { opacity: [0, 1, 0.35, 1, 0.35, 1, 1, 0], scale: [1.18, 1, 1.05, 1, 1.05, 1, 1, 1] }}
-          transition={{ duration: 4.2, delay: usedDelayMs / 1000, ease: 'easeInOut' }}
+          transition={{ duration: USED_SHOWN_MS / 1000, delay: usedDelayMs / 1000, ease: 'easeInOut' }}
         />
       )}
       {impact && boxes && mode.wall && <Impact key={impact.id} box={boxes.cells[impact.cell]} tone={impact.tone} off={impact.off} />}
