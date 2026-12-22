@@ -31,7 +31,7 @@ export function PackFront({ tier, name, lines, style, children }: { tier: ChestT
       {/* eslint-disable-next-line @next/next/no-img-element -- flat jersey art, as the store shows it. */}
       {shirt && <img src={shirt.asset} alt="" draggable={false} className="absolute left-[9%] top-[15%] h-[50%] w-[82%] object-contain" />}
       {/* eslint-disable-next-line @next/next/no-img-element -- a small static ball picture. */}
-      {ball && <img src={ballImage(ball.itemId as BallStyle)} alt="" draggable={false} className="absolute right-[7%] top-[51%] w-[35%]" />}
+      {ball && <img src={ballImage(ball.itemId as BallStyle)} alt="" draggable={false} data-pack-ball className="absolute right-[7%] top-[51%] w-[35%]" />}
       <span className="absolute inset-x-0 bottom-[6%] grid h-[20%] place-items-center px-[5%] text-center text-[10.5cqw] font-extrabold uppercase leading-[1.1] text-white" style={{ backgroundColor: ROOM }}>{name}</span>
       {children}
     </span>

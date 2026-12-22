@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, typ
 import Image from "next/image";
 import { Check } from "lucide-react";
 
-import { AvatarPreview } from "@/components/AvatarPreview";
 import { useLocale } from "@/contexts/LocaleContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { ItemThumb } from "@/features/profile/season3/collection/ItemThumb";
@@ -13,12 +12,16 @@ import { cn } from "@/lib/utils";
 import { H, LineIcon, TIER_COLOR, TIER_NAME_KEY, useLineText } from "./ChestContents";
 import { lineEntry, useBuyer } from "./LinePreview";
 import css from "./offerCards.module.css";
+import { Juggler } from "./Juggler";
 import { nativeStore } from "@/features/store/nativeBilling";
 import { backdropOf, ballOf, colorOf, shirtOf, slugOf } from "./openings/shared";
 import { PACK_BODY_ON, PACK_SEAL, PackFront } from "./PackArt";
 import type { ChestLine, ChestTier, ChestView, CoinPackView, ItemLine, RealMoneyOffer } from "./realMoney";
 
 const CARD = "font-poppins text-white w-full rounded-[18px] border-[3px] text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page disabled:cursor-not-allowed";
+/** A card's turn (ms); a bundle's is long enough for its player to show a trick or two. */
+const TURN = 1500;
+const BUNDLE_TURN = 5300;
 const vars = (values: Record<`--${string}`, string | number>) => values as CSSProperties;
 
 /** The card's floor: the tier's colour, and a brighter slanted band the goods stand on. */
@@ -28,7 +31,8 @@ const GROUND: Record<ChestTier, { floor: string; band: string; edge: string }> =
 };
 
 /** Which card shows off now: one after another once the row is on screen; again and again only where nothing can hover. */
-function useTease(row: RefObject<HTMLElement | null>, count: number): number {
+function useTease(row: RefObject<HTMLElement | null>, bundles: number, packs: number): number {
+  const count = bundles + packs;
   const [turn, setTurn] = useState(-1);
   useEffect(() => {
     const el = row.current;
@@ -42,7 +46,7 @@ function useTease(row: RefObject<HTMLElement | null>, count: number): number {
     };
     const show = (i: number) => {
       setTurn(i < count ? i : -1);
-      if (i < count) timer = window.setTimeout(() => show(i + 1), 1500);
+      if (i < count) timer = window.setTimeout(() => show(i + 1), i < bundles ? BUNDLE_TURN : TURN);
       else if (hovers) over = true;
       else timer = window.setTimeout(() => show(0), 5000);
     };
@@ -62,7 +66,7 @@ function useTease(row: RefObject<HTMLElement | null>, count: number): number {
       seen.disconnect();
       el.removeEventListener("pointerenter", onEnter);
     };
-  }, [row, count]);
+  }, [row, bundles, count]);
   return turn;
 }
 
@@ -125,18 +129,25 @@ function BundleCard({ chest, offer, price, disabled, tease = false, index = 0, o
   const claimed = offer?.claimed === true;
   const all = [...chest.lines, ...chest.options];
   const shirt = shirtOf(all);
+  const player = shirt ? { ...buyer, jersey: shirt.itemId } : buyer;
   const items = chest.lines.filter((line) => line.kind !== "coins");
+  const ball = ballOf(all);
+  const [pointed, setPointed] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const live = !disabled && !claimed && (pointed || focused || tease);
   return (
     <div className="[container-type:inline-size]">
-      <button type="button" onClick={onBuy} disabled={disabled || claimed} onPointerMove={tilt} onPointerLeave={level}
+      <button type="button" onClick={onBuy} disabled={disabled || claimed} onPointerMove={tilt}
+        onPointerEnter={(event) => setPointed(event.pointerType === "mouse")} onPointerLeave={(event) => { level(event); setPointed(false); }}
+        onFocus={(event) => setFocused(event.currentTarget.matches(":focus-visible"))} onBlur={() => setFocused(false)}
         data-store-bundle={chest.slug} data-claimed={claimed || undefined} data-tease={(tease && !claimed && !disabled) || undefined}
         className={cn(CARD, css.offer, "flex h-full min-h-[52cqw] items-stretch", claimed && "opacity-60")} style={{ ...vars({ "--i": index }), backgroundColor: floor, borderColor: TIER_COLOR[chest.tier].main }}>
         <span className="absolute inset-0 overflow-hidden rounded-[15px]" aria-hidden>
           <span className={cn(css.ground, "absolute inset-y-0 start-[6%] w-[37%] border-x-[5px]")} style={{ backgroundColor: band, borderColor: edge }} />
         </span>
         <span className="relative w-[52cqw] shrink-0" aria-hidden>
-          <span className={cn(css.arrive, "absolute bottom-[3cqw] left-[25.5cqw] w-[21cqw]")}>
-            <span className={cn(css.player, "block")}><AvatarPreview customization={shirt ? { ...buyer, jersey: shirt.itemId } : buyer} fullBody width="21cqw" /></span>
+          <span className={cn(css.arrive, "absolute bottom-[3cqw] left-[25.5cqw] w-[21cqw] has-[[data-juggling]]:z-10")}>
+            <Juggler customization={player} ball={ball ? ballImage(ball.itemId as BallStyle) : null} on={live} show={index} width="21cqw" />
           </span>
           <span className={cn(css.arrive, "absolute bottom-[5cqw] left-[3cqw] w-[27.5cqw]")}><OpeningPack tier={chest.tier} name={name} lines={all} /></span>
         </span>
@@ -261,7 +272,7 @@ export function OfferRows({ chests, packs, offerBySlug, price, disabled, onChest
   onPack: (pack: CoinPackView, offer: RealMoneyOffer | undefined) => void;
 }) {
   const row = useRef<HTMLDivElement>(null);
-  const turn = useTease(row, chests.length + packs.length);
+  const turn = useTease(row, chests.length, packs.length);
   const deal = (pack: CoinPackView) => ({ coins: pack.coins, cents: offerBySlug.get(pack.slug)?.quote.priceCents ?? pack.priceCents });
   return (
     <div ref={row} className="space-y-5 sm:space-y-6">

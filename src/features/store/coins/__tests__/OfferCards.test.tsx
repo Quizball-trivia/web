@@ -19,7 +19,7 @@ const media = { hover: false, reduce: false };
 beforeEach(() => {
   vi.useFakeTimers();
   Object.assign(media, { hover: false, reduce: false });
-  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduced") ? media.reduce : media.hover }));
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduced") ? media.reduce : media.hover, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal("IntersectionObserver", class {
     constructor(callback: (entries: { isIntersecting: boolean }[]) => void) { see = (on) => act(() => callback([{ isIntersecting: on }])); }
     observe() {}
@@ -53,7 +53,7 @@ it("on a phone the cards take turns while on screen, again and again", () => {
   show();
   expect(turns(3000)).toEqual([]);
   see(true);
-  expect(turns(12_000)).toEqual(["kit", "small", "big", "kit"]);
+  expect(turns(16_000)).toEqual(["kit", "small", "big", "kit"]);
   see(false);
   expect(teased()).toEqual([]);
   expect(turns(12_000)).toEqual([]);
@@ -88,4 +88,20 @@ it("a card that cannot be bought does not show off or open", () => {
   document.querySelectorAll("button").forEach((button) => fireEvent.click(button));
   expect(onChest).not.toHaveBeenCalled();
   expect(onPack).not.toHaveBeenCalled();
+});
+
+it("the player takes the ball under a mouse, never under a finger, with reduced motion, or without a ball to take", () => {
+  const withBall = { ...chest, lines: [...chest.lines, { kind: "cosmetic", slot: "ball", itemId: "classic", slug: "ball", rarity: "common" }] } as unknown as ChestView;
+  const juggles = (chests: ChestView[], pointerType: string) => {
+    show({ chests });
+    fireEvent.pointerEnter(document.querySelector("[data-store-bundle]")!, { pointerType });
+    const on = document.querySelector("[data-juggling]") !== null;
+    cleanup();
+    return on;
+  };
+  expect(juggles([withBall], "mouse")).toBe(true);
+  expect(juggles([withBall], "touch")).toBe(false);
+  expect(juggles([chest], "mouse")).toBe(false);
+  media.reduce = true;
+  expect(juggles([withBall], "mouse")).toBe(false);
 });

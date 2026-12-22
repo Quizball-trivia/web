@@ -44,16 +44,8 @@
   transition-delay: calc(var(--on) * (60ms + var(--n) * 60ms));
 }
 
-.player { transform-origin: 50% 100%; }
-.offer:focus-visible .player,
-.offer[data-tease] .player { animation: jump 0.75s ease-in-out 2; }
-@media (hover: hover) {
-  .offer:not(:disabled):hover .player { animation: jump 0.75s ease-in-out infinite; }
-}
-@keyframes jump {
-  0%, 100% { transform: scale(1.04, 0.95); }
-  45% { transform: translateY(-11%) scale(0.98, 1.03); }
-}
+/* The player has the ball (Juggler.tsx). */
+.offer[data-ball-out] [data-pack-ball] { opacity: 0; }
 
 .tile {
   transform: translateY(calc(var(--on) * -5px)) scale(calc(1 + var(--on) * 0.08));
@@ -74,7 +66,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .offer.offer.offer.offer { --on: 0; }
-  .offer.offer.offer.offer.offer .player,
   .arrive { animation: none; }
   .offer.offer .pack { transform: rotate(-6deg); }
 }
