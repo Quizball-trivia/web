@@ -66,7 +66,7 @@ interface FootballGridStoreState {
   searchCancellationPending: boolean;
   error: ErrorPayload | null;
   /** The last name sent: where it was typed, and the error it came back with. */
-  typed: { matchId: string; turnNumber: number; cellIndex: number; error: ErrorPayload | null } | null;
+  typed: { commandId: string; matchId: string; turnNumber: number; cellIndex: number; error: ErrorPayload | null } | null;
   serverTimeOffsetMs: number;
   setSearchState: (payload: FootballGridSearchStatePayload) => void;
   setMatchFound: (payload: FootballGridMatchFoundPayload) => void;
@@ -361,8 +361,8 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
     pendingCommandId: commandId,
     lastCommandResult: null,
     error: null,
-    typed: current.state && cellIndex !== undefined
-      ? { matchId: current.state.matchId, turnNumber: current.state.turnNumber, cellIndex, error: null }
+    typed: current.state && commandId && cellIndex !== undefined
+      ? { commandId, matchId: current.state.matchId, turnNumber: current.state.turnNumber, cellIndex, error: null }
       : null,
   })),
   setOptions: (payload) => set((current) => {
@@ -391,11 +391,16 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
       : [...current.reportedAttemptIds, attemptId],
   })),
   // A check outlives errors: only a newer state, the server's "check ended" or its own expiry end it.
-  setError: (payload) => set((current) => ({
-    error: payload,
-    typed: current.typed && { ...current.typed, error: payload },
-    pendingCommandId: null,
-  })),
+  setError: (payload) => set((current) => {
+    // A late error about an earlier answer says nothing about the one typed since.
+    const about = payload?.meta?.commandId;
+    if (typeof about === 'string' && current.typed && about !== current.typed.commandId) return { error: payload };
+    return {
+      error: payload,
+      typed: current.typed && { ...current.typed, error: payload },
+      pendingCommandId: null,
+    };
+  }),
   recordPreviousGameResult: (payload) => set((current) => {
     const result = lastGameResultFrom(payload);
     if (!result) return current;

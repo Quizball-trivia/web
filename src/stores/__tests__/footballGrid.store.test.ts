@@ -94,13 +94,22 @@ describe('footballGrid.store', () => {
     store.setState({ matchId: 'match-1', state: state(), serverNow: now() });
     store.markCommandPending('command-1', 4);
     store.setError(error);
-    expect(typed()).toEqual({ matchId: 'match-1', turnNumber: 1, cellIndex: 4, error });
+    expect(typed()).toEqual({ commandId: 'command-1', matchId: 'match-1', turnNumber: 1, cellIndex: 4, error });
 
     // A resync of the same turn must not lose it, and a later turn must not adopt it.
     store.setState({ matchId: 'match-1', state: state({ stateVersion: 2 }), serverNow: now() });
     expect(typed()?.error).toBe(error);
     store.setState({ matchId: 'match-1', state: state({ stateVersion: 3, turnNumber: 3 }), serverNow: now() });
     expect(typed()?.turnNumber).toBe(1);
+
+    // A late reply to the first answer leaves the next one alone; its own reply settles it.
+    store.markCommandPending('command-3', 5);
+    store.setError({ ...error, meta: { commandId: 'command-1' } });
+    expect(typed()?.error).toBeNull();
+    expect(useFootballGridStore.getState().pendingCommandId).toBe('command-3');
+    store.setError({ ...error, meta: { commandId: 'command-3' } });
+    expect(typed()?.error).toBeTruthy();
+    expect(useFootballGridStore.getState().pendingCommandId).toBeNull();
 
     store.markCommandPending('command-2');
     store.setError(error);
