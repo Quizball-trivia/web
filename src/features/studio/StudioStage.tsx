@@ -72,7 +72,7 @@ function Stage() {
   const log = (action: string) => {
     tellStudio({ type: "action", action });
     // A shared game stands on its own: leaving it goes back to the page its link opens.
-    if (action === "exit" && CONCEPT_GAME) window.location.assign("/concept");
+    if (/^(on)?(exit|leave|back)$/i.test(action) && CONCEPT_GAME) window.location.assign("/concept");
   };
 
   if (!flow) return <p className="p-6 font-poppins text-sm text-white">There is no such screen any more.</p>;

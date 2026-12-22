@@ -39,9 +39,11 @@ function newRun() {
   };
   const settle = (found: { name: string; tier: number } | null) => {
     const p = prompts[s.kick];
+    const said = used();
+    const easiest = p.answers.find((a) => !said.has(a.name));
     s.results.push({
       prompt: p.view, found: found?.name ?? null, tier: found?.tier ?? null, points: found ? TIER_POINTS[found.tier] : 0, total: p.answers.length,
-      obvious: p.answers[0].name === found?.name ? null : p.answers[0].name, rarest: p.answers.filter((a) => a.tier === 4 && a.name !== found?.name).map((a) => a.name),
+      obvious: !easiest || easiest.name === found?.name ? null : easiest.name, rarest: p.answers.filter((a) => a.tier === 4 && a.name !== found?.name && !said.has(a.name)).map((a) => a.name),
     });
     s.open = false;
     s.end = found ? "found" : "time";
