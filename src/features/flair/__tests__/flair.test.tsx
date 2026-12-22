@@ -95,6 +95,18 @@ describe("flair frames", () => {
     expect(Object.keys(FLAIR_COPY.en.kitFrames).sort()).toEqual(kits.map((f) => f.id).sort());
   });
 
+  it("describes every other store frame in each language's own words", () => {
+    const others = STORE_FRAMES.filter((f) => f.series !== "kit");
+    for (const [locale, copy] of Object.entries(FLAIR_COPY)) {
+      const ideas = copy.frameIdeas as Record<string, string>;
+      expect(Object.keys(ideas).sort(), locale).toEqual(others.map((f) => f.id).sort());
+      for (const f of others) {
+        if (locale === "en") expect(ideas[f.id]).toBe(f.idea);
+        else expect(ideas[f.id], `${locale} ${f.id}`).not.toBe(f.idea);
+      }
+    }
+  });
+
   it("builds every frame drawing as a well-formed SVG image, card and row", () => {
     const uris = [
       ...STORE_FRAMES.flatMap((f) => [frameSrc(f.id, "card"), frameSrc(f.id, "row"), frameSrc(f.id, "card", true)]),

@@ -64,6 +64,20 @@ function isSupabaseSessionKey(key: string): boolean {
   return key.startsWith("sb-") && key.endsWith("-auth-token");
 }
 
+/** A sign-in saved on this device. Known at once, while the account itself is still being read. */
+export function hasSavedSession(): boolean {
+  try {
+    const saved = window.localStorage;
+    for (let i = 0; i < saved.length; i += 1) {
+      const key = saved.key(i);
+      if (key && isSupabaseSessionKey(key) && sessionSubject(saved.getItem(key))) return true;
+    }
+  } catch {
+    // Storage is blocked: nothing can be saved.
+  }
+  return false;
+}
+
 function jwtSubject(token: unknown): string | null {
   if (typeof token !== "string") return null;
   const payload = token.split(".")[1];

@@ -369,4 +369,22 @@ export const id: FlairCopy = {
     frame_club_hoops: "Lingkaran Klub",
     frame_club_halves: "Belahan Warna Klub",
   },
+  /** The same frames' one line each. */
+  frameIdeas: {
+    frame_chalk: "Garis putih baru di rumput yang rapi: setiap laga dimulai di sini.",
+    frame_kickabout: "Dua jaket jadi tiang gawang dan satu bola: main bola di taman.",
+    frame_georgia: "13 Mei 1981, Düsseldorf: Dinamo Tbilisi mengalahkan Carl Zeiss Jena 2–1 dan menjuarai Piala Winners.",
+    frame_turkey: "Daegu, 29 Juni 2002: gol pada detik ke-11, menang 3–2 atas tuan rumah, dan perunggu Piala Dunia.",
+    frame_greece: "Lisbon, 4 Juli 2004: “kapal bajak laut” menenggelamkan tuan rumah 1–0 dan pulang membawa Piala Eropa.",
+    frame_brazil: "Lima bintang, lima gelar Piala Dunia: 1958, 1962, 1970, 1994, dan 2002, serta jalan tepi pantai bermotif ombak tempat semuanya bermula.",
+    frame_argentina: "Tiga gelar dunia di bawah Matahari Mei: 1978, Kota Meksiko 1986, dan malam adu penalti di Lusail pada 2022.",
+    frame_mexico: "Azteca: stadion pertama dengan dua final Piala Dunia, 1970 dan 1986, di bawah hiasan kertas warna-warni.",
+    frame_spain: "Johannesburg, 11 Juli 2010: gol di menit ke-116 dan Piala Dunia pertama Spanyol.",
+    frame_england: "Deretan rumah berdempetan, lampu sorot, dan Wembley 30 Juli 1966: juara dunia, 4–2 lewat perpanjangan waktu.",
+    frame_france: "Saint-Denis, 12 Juli 1998: 3–0 atas Brasil, lalu kembang api dan seluruh Paris turun ke jalan sampai fajar.",
+    frame_world: "Montevideo, 30 Juli 1930: Uruguay mengalahkan Argentina 4–2 di final Piala Dunia pertama, dengan bola kulit bertali.",
+    frame_club_stripes: "Dua warna klubmu dalam garis vertikal, tanpa lambang.",
+    frame_club_hoops: "Dua warna klubmu dalam garis horizontal, tanpa lambang.",
+    frame_club_halves: "Dua warna klubmu, separuh-separuh, tanpa lambang.",
+  },
 };

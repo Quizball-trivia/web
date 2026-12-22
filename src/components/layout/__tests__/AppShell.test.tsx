@@ -314,6 +314,7 @@ afterEach(() => {
 
 // Import after all mocks are registered.
 import { AppShell } from '../AppShell';
+import { useAuthPromptStore } from '@/stores/authPrompt.store';
 import { useImmersiveStore } from '@/stores/immersive.store';
 
 function renderShell(children: React.ReactNode = <div data-testid="page-children">Page</div>) {
@@ -331,6 +332,97 @@ describe('AppShell — children + chrome', () => {
     expect(screen.queryByTestId('friends-launcher')).not.toBeInTheDocument();
     expect(screen.queryByTestId('challenge-invite-prompt')).not.toBeInTheDocument();
     expect(screen.queryByTestId('notifications')).not.toBeInTheDocument();
+  });
+});
+
+describe('AppShell — a menu tap before the account has loaded', () => {
+  const SESSION = 'sb-test-auth-token';
+  const SAVED = JSON.stringify({ user: { id: 'u1' } });
+  // True when the tap may go on to the tab, false when the guest guard keeps it and asks to sign in.
+  const tapFriends = (keys = {}, href = '/social') => {
+    useAuthPromptStore.getState().close();
+    renderShell();
+    let goesOn = false;
+    const seen = (event: MouseEvent) => { goesOn = !event.defaultPrevented; event.preventDefault(); };
+    window.addEventListener('click', seen, { once: true });
+    const link = document.querySelector('nav a[href="/social"]')!;
+    link.setAttribute('href', href);
+    fireEvent.click(link, keys);
+    window.removeEventListener('click', seen);
+    return goesOn;
+  };
+  afterEach(() => { localStorage.removeItem(SESSION); useAuthPromptStore.setState({ isOpen: false, earlyTap: null }); });
+
+  it('takes a member with a saved sign-in to the tab', () => {
+    localStorage.setItem(SESSION, SAVED);
+    seedAuth({ status: 'loading', user: null });
+    expect(tapFriends()).toBe(true);
+    expect(useAuthPromptStore.getState().isOpen).toBe(false);
+    expect(useAuthPromptStore.getState().earlyTap).toEqual({ path: '/social', intent: 'social' });
+  });
+
+  it.each([
+    ['opened in a new tab', { metaKey: true }, '/social'],
+    ['to another site', {}, 'https://example.com/quizball'],
+  ])('leaves this tab where it is for a link %s', (_, keys, href) => {
+    localStorage.setItem(SESSION, SAVED);
+    seedAuth({ status: 'loading', user: null });
+    expect(tapFriends(keys, href)).toBe(true);
+    expect(useAuthPromptStore.getState().earlyTap).toBeNull();
+  });
+
+  it('keeps the first tap when a link is then opened in a new tab', () => {
+    localStorage.setItem(SESSION, SAVED);
+    seedAuth({ status: 'loading', user: null });
+    tapFriends();
+    const stop = (event: MouseEvent) => event.preventDefault();
+    window.addEventListener('click', stop, { once: true });
+    fireEvent.click(document.querySelector('nav a[href="/store"]')!, { ctrlKey: true });
+    expect(useAuthPromptStore.getState().earlyTap?.path).toBe('/social');
+  });
+
+  it.each([['/leaderboard', '/leaderboard'], ['/ka', undefined]])('after a tap on %s remembers %s', (href, kept) => {
+    localStorage.setItem(SESSION, SAVED);
+    seedAuth({ status: 'loading', user: null });
+    useAuthPromptStore.getState().setEarlyTap({ path: '/social', intent: 'social' });
+    expect(tapFriends({}, href)).toBe(true);
+    expect(useAuthPromptStore.getState().earlyTap?.path).toBe(kept);
+  });
+
+  it('leaves a visitor on their way to an open page', () => {
+    seedAuth({ status: 'loading', user: null });
+    expect(tapFriends({}, '/events')).toBe(true);
+    expect(useAuthPromptStore.getState()).toMatchObject({ isOpen: false, earlyTap: null });
+  });
+
+  it('follows the last tab tapped', () => {
+    localStorage.setItem(SESSION, SAVED);
+    seedAuth({ status: 'loading', user: null });
+    tapFriends();
+    const stop = (event: MouseEvent) => event.preventDefault();
+    window.addEventListener('click', stop, { once: true });
+    fireEvent.click(document.querySelector('nav a[href="/events"]')!);
+    expect(useAuthPromptStore.getState().earlyTap?.path).toBe('/events');
+  });
+
+  it('asks a visitor whose saved sign-in cannot be read', () => {
+    localStorage.setItem(SESSION, '{}');
+    seedAuth({ status: 'loading', user: null });
+    expect(tapFriends()).toBe(false);
+    expect(useAuthPromptStore.getState().isOpen).toBe(true);
+  });
+
+  it.each(['loading', 'anonymous'] as const)('asks a visitor without one to sign in (%s)', (status) => {
+    seedAuth({ status, user: null });
+    expect(tapFriends()).toBe(false);
+    expect(useAuthPromptStore.getState().isOpen).toBe(true);
+  });
+
+  it('asks to sign in once the saved sign-in turned out to be over', () => {
+    localStorage.setItem(SESSION, SAVED);
+    seedAuth({ status: 'anonymous', user: null });
+    expect(tapFriends()).toBe(false);
+    expect(useAuthPromptStore.getState().isOpen).toBe(true);
   });
 });
 

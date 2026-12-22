@@ -1,11 +1,13 @@
-import { fireEvent, render } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
 import { DressingRoom } from "../layouts/DressingRoom";
 
 const clear = vi.hoisted(() => vi.fn());
 vi.mock("../search/StoreSearchProvider", () => ({ useStoreSearchQuery: () => ({ applied: "", clear }) }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ t: (key: string) => key }) }));
 vi.mock("@/features/stadiums/ProfileStadiumBackdrop", () => ({ useHomeStadium: () => null }));
+
+afterEach(cleanup);
 
 it("opens the matching group and catalogue from each player shortcut, including repeat selections", () => {
   const groups = { hair: "look", jerseys: "kitBag", shorts: "kitBag", socks: "kitBag", boots: "kitBag", balls: "matchDay", stadiums: "matchDay" };
@@ -25,5 +27,20 @@ it("opens the matching group and catalogue from each player shortcut, including 
   fireEvent.click(container.querySelector('[data-store-group="matchDay"]')!);
   fireEvent.click(container.querySelector('[data-player-section="stadiums"]')!);
   expect(container.querySelector('[data-dressing-nav="stadiums"]')).toHaveAttribute("aria-current", "true");
+  window.history.replaceState(null, "", "/store");
+});
+
+it("a picked section goes to the items, never to the top of the page", () => {
+  vi.stubGlobal("requestAnimationFrame", (run: () => void) => { run(); return 0; });
+  const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  const { container } = render(<DressingRoom customization={{}} header={null} counts={{}} present={new Set(["hair", "crates"])} sections={{ hair: "hair", crates: "crates" }} />);
+  const room = container.querySelector<HTMLElement>("[data-dressing-room]")!;
+  room.scrollIntoView = vi.fn();
+  for (const group of container.querySelectorAll('[data-store-group][aria-expanded="false"]')) fireEvent.click(group);
+  fireEvent.click(container.querySelector('[data-dressing-nav="hair"]')!);
+  expect(room.scrollIntoView).toHaveBeenCalledWith({ block: "start" });
+  expect(scrollTo).not.toHaveBeenCalled();
+  vi.unstubAllGlobals();
+  scrollTo.mockRestore();
   window.history.replaceState(null, "", "/store");
 });

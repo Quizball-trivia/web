@@ -3,6 +3,7 @@ import { useFrameResolver } from "@/features/flair/useCardFrame";
 import { useFlairCopy } from "@/features/flair/copy";
 import { titleView } from "@/features/flair/display";
 import { PlayerTitle } from "@/features/flair/PlayerTitle";
+import { RankEmblem } from "@/components/shared/RankEmblem";
 import { TierFrameAvatar } from "@/components/TierFrameAvatar";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import type { LeaderboardEntry } from "@/lib/domain/leaderboard";
@@ -135,7 +136,7 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
                     <div className={cn(playerColumns, "gap-2 sm:gap-3", "flex items-center justify-start min-w-0")}>
                       {SEASON_3_ENABLED && !compact ? (
                         // One full-body figure per row (they are heavy), shrunk to the phone size below `sm`.
-                        <div className="h-[62px] w-[44px] shrink-0 sm:h-[81px] sm:w-[58px]">
+                        <div className="h-[62px] w-[44px] shrink-0 sm:h-[81px] sm:w-[58px]" dir="ltr">
                           <TierFrameAvatar leaderboard
                             ballId={entry.flair?.ball}
                             tier={entry.tier}
@@ -187,11 +188,22 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
                         {SEASON_3_ENABLED && entry.flair?.title && (
                           <PlayerTitle title={titleView(entry.flair.title, flairCopy, flairLocale)} size="sm" className="mt-0.5" />
                         )}
+                        {/* Phones have no tier column: the rank sits under the name. */}
+                        {SEASON_3_ENABLED && !compact && entry.tier && (
+                          <span
+                            className="mt-1 flex min-w-0 items-center gap-1.5 text-[10px] font-fun font-black uppercase leading-tight sm:hidden"
+                            style={{ color: (isEventMode && isFirst) || isCurrentUser ? "#FFFFFF" : tierAccent }}
+                          >
+                            <RankEmblem tier={entry.tier} className="size-7" />
+                            <span className="min-w-0 truncate">{tierLabelOf(entry.tier)}</span>
+                          </span>
+                        )}
                       </span>
                     </div>
 
                     {/* Tier */}
                     <div className={cn(tierColumns, "min-w-0 text-center")}>
+                      {SEASON_3_ENABLED && <RankEmblem tier={entry.tier} className={cn("mx-auto", compact ? "size-8" : "size-13")} />}
                       <span
                         className={compact
                           ? "block whitespace-normal text-[10px] leading-tight font-fun font-black uppercase tracking-wide"
