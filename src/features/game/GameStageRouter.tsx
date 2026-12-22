@@ -243,11 +243,12 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
   // Declared before the hook so its ranked guard can leave matchmaking; exitToPlay is defined below.
   const exitToPlayRef = useRef<(source?: ExitToPlaySource) => void>(() => {});
   const handleRankedBlocked = useCallback((reason: RankedJoinRefusal) => {
-    if (reason === "unavailable" && kickOffReplacesRanked) return openKickOff();
     // The search never started: leave the screen only. No queue/lobby leave — that would pull the player out of their room.
-    toast.error(t(reason === "active_match" ? "matchmaking.alreadyInGame" : "errors.EXTERNAL_SERVICE_ERROR"));
+    // (Nor a Kick Off search: a page that searched again by itself has no click behind it, and searching closes their room.)
+    if (reason === "active_match") toast.error(t("matchmaking.alreadyInGame"));
+    else if (!kickOffReplacesRanked) toast.error(t("errors.EXTERNAL_SERVICE_ERROR"));
     exitToPlayRef.current("ranked_blocked");
-  }, [kickOffReplacesRanked, openKickOff, t]);
+  }, [kickOffReplacesRanked, t]);
 
   useGameStageTransitions({
     isMultiplayer,

@@ -730,14 +730,15 @@ describe('GameStageRouter', () => {
         opensKickOff();
       });
 
-      it('an old quiz search the server refuses opens Kick Off without an error message', async () => {
+      it('an old quiz search the server refuses goes to Play: no error, and no new search nobody asked for', async () => {
         gameSessionState.stage = 'matchmaking';
         gameSessionState.config = { ...gameSessionState.config, matchType: 'ranked' };
         realtimeMatchState.match = null as never;
         render(<GameStageRouter />);
         const blocked = (transitionMock.mock.calls.at(-1) as unknown as [{ onRankedBlocked?: (reason: string) => void }] | undefined)?.[0].onRankedBlocked;
         act(() => blocked?.('unavailable'));
-        opensKickOff();
+        expect(router.push).toHaveBeenCalledWith('/play');
+        expect(router.replace).not.toHaveBeenCalledWith('/ranked2');
         expect(toastMocks.error).not.toHaveBeenCalled();
       });
 
