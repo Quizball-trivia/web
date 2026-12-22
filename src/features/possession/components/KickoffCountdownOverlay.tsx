@@ -37,7 +37,7 @@ interface KickoffCountdownOverlayProps {
    *  shield frame instead of the plain blue card. */
   playerRankPoints?: number | null;
   opponentRankPoints?: number | null;
-  /** False where the match keeps its own music: the kickoff track is long, and heard for these few seconds only. */
+  /** False when the player turned music off, or where the match starts the soundtrack itself. */
   music?: boolean;
   className?: string;
 }

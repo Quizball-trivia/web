@@ -65,6 +65,8 @@ interface FootballGridStoreState {
   reportedAttemptIds: string[];
   searchCancellationPending: boolean;
   error: ErrorPayload | null;
+  /** The last name sent: where it was typed, and the error it came back with. */
+  typed: { commandId: string; matchId: string; turnNumber: number; cellIndex: number; error: ErrorPayload | null } | null;
   serverTimeOffsetMs: number;
   setSearchState: (payload: FootballGridSearchStatePayload) => void;
   setMatchFound: (payload: FootballGridMatchFoundPayload) => void;
@@ -81,7 +83,7 @@ interface FootballGridStoreState {
   setOptions: (payload: FootballGridOptionsPayload) => void;
   setAnswers: (payload: FootballGridAnswersPayload) => void;
   setReview: (payload: FootballGridReviewPayload) => void;
-  markCommandPending: (commandId: string | null) => void;
+  markCommandPending: (commandId: string | null, cellIndex?: number) => void;
   clearCommandFeedback: () => void;
   markAttemptReported: (attemptId: string) => void;
   setError: (payload: ErrorPayload | null) => void;
@@ -119,6 +121,7 @@ function resetGridState() {
     reportedAttemptIds: [],
     searchCancellationPending: false,
     error: null,
+    typed: null,
     serverTimeOffsetMs: 0,
   };
 }
@@ -184,6 +187,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
   reportedAttemptIds: [],
   searchCancellationPending: false,
   error: null,
+  typed: null,
   serverTimeOffsetMs: 0,
 
   setSearchState: (payload) => set((current) => {
@@ -353,11 +357,15 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
       serverTimeOffsetMs: serverOffset(payload.serverNow),
     };
   }),
-  markCommandPending: (commandId) => set({
+  markCommandPending: (commandId, cellIndex) => set((current) => ({
     pendingCommandId: commandId,
     lastCommandResult: null,
     error: null,
-  }),
+    // Giving up the wait (null) keeps the name: its answer may still arrive this turn.
+    typed: !commandId ? current.typed : current.state && cellIndex !== undefined
+      ? { commandId, matchId: current.state.matchId, turnNumber: current.state.turnNumber, cellIndex, error: null }
+      : null,
+  })),
   setOptions: (payload) => set((current) => {
     if (current.state?.matchId !== payload.matchId || current.state.turnNumber !== payload.turnNumber) return {};
     // Answers for several cells of one turn can arrive in any order: each keeps its own slot.
@@ -384,7 +392,19 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
       : [...current.reportedAttemptIds, attemptId],
   })),
   // A check outlives errors: only a newer state, the server's "check ended" or its own expiry end it.
-  setError: (payload) => set({ error: payload, pendingCommandId: null }),
+  setError: (payload) => set((current) => {
+    // An error that names its answer says nothing about a move made since.
+    const about = payload?.meta?.commandId;
+    const named = typeof about === 'string';
+    const { typed, pendingCommandId } = current;
+    if (named && (typed || pendingCommandId) && about !== typed?.commandId && about !== pendingCommandId) return current;
+    return {
+      error: payload,
+      // One that names none (a connection error) never replaces what an answer came back with.
+      typed: typed && (named ? about === typed.commandId : !typed.error || !payload) ? { ...typed, error: payload } : typed,
+      pendingCommandId: named && about !== pendingCommandId ? pendingCommandId : null,
+    };
+  }),
   recordPreviousGameResult: (payload) => set((current) => {
     const result = lastGameResultFrom(payload);
     if (!result) return current;

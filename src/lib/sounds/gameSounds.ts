@@ -53,13 +53,12 @@ export const SOUND_FILES = {
 } as const;
 
 const BGM_FILES = {
-  // Loops of about 40 seconds: a track is downloaded and unpacked in memory whole before it plays.
-  ranked: "/sounds/stadium-loop.m4a",
-  // Auction deliberately shares ranked's stadium loop so both competitive
-  // modes feel like part of the same QuizBall match family.
-  auction: "/sounds/stadium-loop.m4a",
+  // A track is downloaded and unpacked in memory whole before it plays: keep these files small.
+  ranked: "/sounds/ranked_demo.mp3",
+  // Every ranked game plays the one match soundtrack (owner, 2026-12-22).
+  auction: "/sounds/football-quiz-anthem-lite.m4a",
   // "Football Quiz Anthem" (made in ElevenLabs for QuizBall, December 2026): the match soundtrack.
-  kickoff: "/sounds/football_quiz_anthem.m4a",
+  kickoff: "/sounds/football-quiz-anthem-lite.m4a",
   search: "/sounds/quizball-search-loop.m4a",
 } as const;
 
@@ -70,7 +69,6 @@ export type BgmName = keyof typeof BGM_FILES;
 export const GAME_SOUND_VOLUME = {
   sfx: 0.3,
   rankedBgm: 0.025,
-  auctionBgm: 0.025,
   // The match soundtrack is mastered ~4.5 dB louder than the search loop, so it is played quieter to sit at the
   // same level: it measures 3.4 dB under the track it replaced (which played at 0.01), and
   // 0.01 * 10^(3.4/20) ≈ 0.015.
@@ -255,9 +253,8 @@ function ensureMutePreferenceLoaded(): void {
 }
 
 function getBgmVolume(name: BgmName): number {
-  if (name === 'kickoff') return GAME_SOUND_VOLUME.kickoffBgm;
+  if (name === 'kickoff' || name === 'auction') return GAME_SOUND_VOLUME.kickoffBgm;
   if (name === 'search') return GAME_SOUND_VOLUME.searchBgm;
-  if (name === 'auction') return GAME_SOUND_VOLUME.auctionBgm;
   return GAME_SOUND_VOLUME.rankedBgm;
 }
 
@@ -268,7 +265,7 @@ function getBgm(name: BgmName): Howl {
       volume: getBgmVolume(name),
       loop: true,
       preload: true,
-      format: ['m4a'],
+      ...(BGM_FILES[name].endsWith('.m4a') ? { format: ['m4a'] } : {}),
     });
   }
   return bgmInstances[name]!;

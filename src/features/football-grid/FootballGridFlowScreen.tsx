@@ -50,7 +50,7 @@ import type { FootballGridLastGameResult } from '@/stores/footballGrid.store';
 import { liveCheckingFor, useFootballGridStore } from '@/stores/footballGrid.store';
 import { CheckStatus } from './CheckStatus';
 import { AnswerCheck } from '@/features/sky-shot/AnswerCheck';
-import { liveCheckCopy } from './liveCheck.copy';
+import { liveCheckCopy, undecidedAnswerNotice } from './liveCheck.copy';
 import { useFootballGridAnalytics } from './hooks/useFootballGridAnalytics';
 import { useFootballGridAudio } from './hooks/useFootballGridAudio';
 import { useFootballGridBoardPreload } from './hooks/useFootballGridBoardPreload';
@@ -2613,6 +2613,12 @@ export function FootballGridFlowScreen() {
   const checking = liveCheckingFor(storedChecking, grid.state);
   const checkCopy = checking ? liveCheckCopy(locale, checking.actorUserId === selfUserId) : null;
   const commandBusy = Boolean(grid.pendingCommandId || checking);
+  // Belongs to the square and turn the name was typed in, nowhere else.
+  const typed = grid.typed?.matchId === grid.state?.matchId && grid.typed?.turnNumber === grid.state?.turnNumber ? grid.typed : null;
+  const answerNotice = commandBusy ? null : undecidedAnswerNotice(typed?.error ?? null, locale);
+  // With the answer box closed, the strip under the board is the only place left to say it.
+  const stripError = answerNotice && selectedCell === null ? answerNotice
+    : undecidedAnswerNotice(grid.error, locale) ? null : grid.error?.message ?? null;
   const clock: GridClock = {
     deadlineAt: grid.state?.turnDeadlineAt ?? grid.state?.phaseDeadlineAt ?? grid.state?.reconnectDeadlineAt ?? null,
     serverTimeOffsetMs: grid.serverTimeOffsetMs,
@@ -3021,6 +3027,7 @@ export function FootballGridFlowScreen() {
             locale={locale}
             isMyTurn={isMyTurn}
             checkMessage={checkCopy ? [checkCopy.sending, checkCopy.clockPaused].join(' ') : undefined}
+            sheetNotice={typed?.cellIndex === selectedCell ? answerNotice : null}
             selectedCell={selectedCellIsClaimed ? null : selectedCell}
             onSend={handleSend}
             onCancel={() => setSelectedCell(null)}
@@ -3032,7 +3039,7 @@ export function FootballGridFlowScreen() {
           />}
           <ProveItButton state={state} selfUserId={selfUserId} locale={locale} pending={commandBusy} onCall={() => { grid.actions.callChallenge(); }} />
           <GridRulesPanel board={state.board} locale={locale} />
-        {grid.error && <div className="mt-3 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-center text-xs font-bold text-red-200">{grid.error.message}</div>}
+        {stripError && <div className="mt-3 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-center text-xs font-bold text-red-200">{stripError}</div>}
     </>
   );
   const strips = (

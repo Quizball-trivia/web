@@ -106,6 +106,7 @@ export function useRealtimeFootballGrid({
   const pendingCommandId = useFootballGridStore((current) => current.pendingCommandId);
   const reportedAttemptIds = useFootballGridStore((current) => current.reportedAttemptIds);
   const error = useFootballGridStore((current) => current.error);
+  const typed = useFootballGridStore((current) => current.typed);
   const serverTimeOffsetMs = useFootballGridStore((current) => current.serverTimeOffsetMs);
   const autoStartAttemptedRef = useRef(false);
   const autoStartTimerRef = useRef<number | null>(null);
@@ -322,7 +323,7 @@ export function useRealtimeFootballGrid({
       !text.trim()
     ) return false;
     const command = versionedCommand(snapshot);
-    current.markCommandPending(command.commandId);
+    current.markCommandPending(command.commandId, cellIndex);
     socket.emit('grid:submit_answer', {
       ...command,
       cellIndex,
@@ -483,6 +484,7 @@ export function useRealtimeFootballGrid({
     pendingCommandId,
     reportedAttemptIds,
     error,
+    typed,
     serverTimeOffsetMs,
     actions: {
       startSearch,
