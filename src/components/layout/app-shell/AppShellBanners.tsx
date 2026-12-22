@@ -24,6 +24,7 @@ import { useLocale } from '@/contexts/LocaleContext';
 import { formatRejoinCopy } from './appShell.helpers';
 import { ActiveDuelBanner } from '@/features/duel/ActiveDuelBanner';
 import { RejoinCard } from '@/features/room/RejoinCard';
+import { useLongDisconnect } from '@/lib/realtime/use-long-disconnect';
 import type { useAppShellViewModel } from './useAppShellViewModel';
 
 type AppShellViewModel = ReturnType<typeof useAppShellViewModel>;
@@ -81,6 +82,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
     handleDismissCompletedMatch,
     handleDismissPartyDropout,
   } = vm;
+  const showReconnecting = useLongDisconnect(socketConnected);
 
   const matchFinishedLabel = isDesktop ? 'appShell.matchFinishedAgainst' : 'appShell.matchFinishedVs';
   const completedDescKey = completedPartyQuiz
@@ -277,7 +279,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
                   <p className="text-xs text-white/70">
                     {t('appShell.code')}{' '}
                     <span className="font-mono font-bold text-white">{lobbyCode || '...'}</span>
-                    {!socketConnected && (
+                    {showReconnecting && (
                       <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-brand-yellow/20 px-2 py-0.5 text-[10px] font-semibold text-brand-yellow">
                         {t('appShell.reconnecting')}
                       </span>
@@ -324,7 +326,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
                     {draftOpponent
                       ? <>{t('appShell.opponentFound')}<span className="text-white">{draftOpponent.username}</span></>
                       : t(rankedDescKey)}
-                    {!socketConnected && (
+                    {showReconnecting && (
                       <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-brand-yellow/20 px-2 py-0.5 text-[10px] font-semibold text-brand-yellow">
                         {t('appShell.reconnecting')}
                       </span>
