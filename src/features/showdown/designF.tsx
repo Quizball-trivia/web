@@ -6,7 +6,8 @@
  * name, country and club, the rank patch with the rank name and Elo, then at most two achievements.
  */
 
-import type { CSSProperties } from 'react';
+import type { ComponentType, CSSProperties } from 'react';
+import dynamic from 'next/dynamic';
 import { motion, useReducedMotion } from 'motion/react';
 import { CountryFlag } from '@/components/CountryFlag';
 import { BoardBadge } from '@/features/leaderboard/components/BoardBadge';
@@ -16,7 +17,13 @@ import { EMBLEM } from './emblems';
 import { cn } from '@/lib/utils';
 import type { StadiumId } from '@/features/stadiums/art/scenes';
 import { Fig, Grass, NameSlot, SpecialChip, StadiumPanorama, TitleSlot, VsDisc, px, useKind, useU, type DesignProps, type Side } from './parts';
-import { ShowdownStadium3D } from './ShowdownStadium3D';
+import { STADIUM_SKY } from './stadiumSky';
+
+// The 3D stadium comes after the players: they show at once over the same sky and grass.
+// If its code cannot be fetched they stay, and the match goes on.
+const Sky = () => <div className="absolute inset-0" style={{ background: STADIUM_SKY }} aria-hidden />;
+export const loadStadium = (load: () => Promise<{ ShowdownStadium3D: ComponentType<{ phone: boolean }> }>) => load().then((module) => module.ShowdownStadium3D, () => Sky);
+const ShowdownStadium3D = dynamic<{ phone: boolean }>(() => loadStadium(() => import('./ShowdownStadium3D')), { ssr: false, loading: Sky });
 
 const T = { split: 0.2, fig: 0.3, vs: 0.75 };
 const LINE = { you: '#1CB0F6', opponent: '#E8443C' } as const;

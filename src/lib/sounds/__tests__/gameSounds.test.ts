@@ -86,7 +86,7 @@ describe('gameSounds', () => {
     expect(HowlMock).not.toHaveBeenCalled();
     setMuted(false);
     expect(HowlMock).toHaveBeenCalledTimes(1);
-    expect(howlInstances[0]?.config.src).toEqual(['/sounds/quizball-search.mp3']);
+    expect(howlInstances[0]?.config.src).toEqual(['/sounds/quizball-search-loop.m4a']);
     expect(howlInstances[0]?.play).toHaveBeenCalledTimes(1);
   });
 

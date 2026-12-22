@@ -37,6 +37,8 @@ interface KickoffCountdownOverlayProps {
    *  shield frame instead of the plain blue card. */
   playerRankPoints?: number | null;
   opponentRankPoints?: number | null;
+  /** False when the player turned music off, or where the match starts the soundtrack itself. */
+  music?: boolean;
   className?: string;
 }
 
@@ -59,6 +61,7 @@ export function KickoffCountdownOverlay({
   opponentAvatarCustomization,
   playerRankPoints,
   opponentRankPoints,
+  music = true,
   className,
 }: KickoffCountdownOverlayProps) {
   const { t } = useLocale();
@@ -73,9 +76,9 @@ export function KickoffCountdownOverlay({
   const resolvedLabel = isKickoff ? t('possession.kickoff') : t('possession.resuming');
 
   useEffect(() => {
-    if (!isKickoff) return;
+    if (!isKickoff || !music) return;
     playBgm('kickoff');
-  }, [isKickoff]);
+  }, [isKickoff, music]);
 
   return (
     <div

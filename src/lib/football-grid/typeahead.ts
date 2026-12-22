@@ -1,6 +1,3 @@
-import { API_BASE_URL } from '@/lib/config';
-import { getSupabaseAccessToken } from '@/lib/auth/supabase';
-
 export interface GridTypeaheadPlayer {
   id: string;
   nameEn: string;
@@ -10,13 +7,8 @@ export interface GridTypeaheadPlayer {
   nameAr?: string | null;
 }
 
-interface GridTypeaheadPayload {
-  releaseId: string | null;
-  players: GridTypeaheadPlayer[];
-}
-
 interface PreparedPlayer extends GridTypeaheadPlayer {
-  /** Normalized word lists, precomputed once per roster download. */
+  /** Normalized word lists, one per language. */
   wordsEn: string[];
   wordsKa: string[];
   wordsRu: string[];
@@ -45,11 +37,7 @@ export function normalizeGridAnswerText(value: string): string {
     .trim();
 }
 
-const STORAGE_KEY = 'qb-grid-typeahead-v1';
-
-let rosterPromise: Promise<PreparedPlayer[]> | null = null;
-
-function prepare(players: GridTypeaheadPlayer[]): PreparedPlayer[] {
+export function prepareGridPlayers(players: GridTypeaheadPlayer[]): PreparedPlayer[] {
   return players.map((player) => ({
     ...player,
     wordsEn: normalizeGridAnswerText(player.nameEn).split(' ').filter(Boolean),
@@ -58,58 +46,6 @@ function prepare(players: GridTypeaheadPlayer[]): PreparedPlayer[] {
     wordsAr: player.nameAr ? normalizeGridAnswerText(player.nameAr).split(' ').filter(Boolean) : [],
     wordsEl: player.nameEl ? normalizeGridAnswerText(player.nameEl).split(' ').filter(Boolean) : [],
   }));
-}
-
-function readStoredRoster(): GridTypeaheadPayload | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as GridTypeaheadPayload;
-    return Array.isArray(parsed.players) && parsed.players.length > 0 ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-async function fetchRoster(): Promise<PreparedPlayer[]> {
-  try {
-    const token = await getSupabaseAccessToken();
-    const res = await fetch(`${API_BASE_URL}/api/v1/football-grid/typeahead`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-      credentials: 'include',
-    });
-    if (!res.ok) throw new Error(`typeahead fetch failed: ${res.status}`);
-    const payload = await res.json() as GridTypeaheadPayload;
-    if (payload.releaseId && payload.players.length > 0) {
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      } catch {
-        // Storage full/blocked: the in-memory roster still works this session.
-      }
-      return prepare(payload.players);
-    }
-  } catch {
-    // Network failure falls through to the stored copy below.
-  }
-  const stored = readStoredRoster();
-  return stored ? prepare(stored.players) : [];
-}
-
-/**
- * Cached per page load once a roster exists; a stored copy bridges offline or
- * failed loads. An empty result (fetch failed, nothing stored) is not cached,
- * so the next caller retries instead of playing a whole session without
- * suggestions.
- */
-export function loadGridTypeaheadRoster(): Promise<PreparedPlayer[]> {
-  if (!rosterPromise) {
-    rosterPromise = fetchRoster().then((players) => {
-      if (players.length === 0) rosterPromise = null;
-      return players;
-    });
-  }
-  return rosterPromise;
 }
 
 /**
