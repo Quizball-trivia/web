@@ -362,6 +362,45 @@ describe('useRealtimeAuctionMatch', () => {
     if (matchmakingMode === 'search') expect(socketMock.emit).toHaveBeenLastCalledWith('auction:search_cancel', { searchId: 's2' });
   });
 
+  const openSearch = () => renderHook(() => useRealtimeAuctionMatch({
+    enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+  }));
+  const sent = (event: string) => socketMock.emit.mock.calls.filter(([name]) => name === event);
+
+  it('an end that names no search may be the page before\'s: the answer to this start still counts', () => {
+    vi.useFakeTimers();
+    const { result } = openSearch();
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: null, reason: 'cancelled' }); });
+    act(() => { socketMock.trigger('auction:search_start', started('s2')); });
+    expect(result.current.search).toMatchObject({ phase: 'queued', searchId: 's2' });
+  });
+
+  it('left before that answer came: whatever it started is cancelled', () => {
+    vi.useFakeTimers();
+    const { unmount } = openSearch();
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: null, reason: 'cancelled' }); });
+    unmount();
+    expect(sent('auction:search_cancel')).toEqual([['auction:search_cancel']]);
+  });
+
+  it.each(['own-1', null])('opened again right after a cancel (%s): its late answer does not stop the new start', (searchId) => {
+    vi.useFakeTimers();
+    const before = openSearch();
+    act(() => { vi.advanceTimersByTime(searchId ? 3_000 : 200); });
+    if (searchId) act(() => { socketMock.trigger('auction:search_start', started(searchId)); });
+    act(() => { before.result.current.actions.cancelSearch?.(); });
+    before.unmount();
+    socketMock.emit.mockClear();
+    const { result } = openSearch();
+    act(() => { vi.advanceTimersByTime(200); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId, reason: 'cancelled' }); });
+    act(() => { vi.advanceTimersByTime(3_000); });
+    expect(sent('auction:search_start')).toHaveLength(1);
+    expect(result.current.search?.phase).toBe('starting');
+  });
+
   it('its own search ended before its start was answered: the late answer does not bring it back', () => {
     vi.useFakeTimers();
     const { result } = renderHook(() => useRealtimeAuctionMatch({

@@ -205,6 +205,17 @@ describe('useRealtimeFootballGrid', () => {
       expect(result.current.refused).toBe(false);
     });
 
+    it('the connection drops before a new press is answered: it does not ask for the search before', () => {
+      vi.useFakeTimers();
+      open();
+      act(() => { vi.advanceTimersByTime(500); });
+      say({ state: 'idle', searchId: 'old' });
+      act(() => { (socket.on.mock.calls.filter(([event]) => event === 'connect').at(-1)![1] as () => void)(); });
+      const last = socket.emit.mock.calls.filter(([event]) => event === 'grid:search_start').at(-1)![1];
+      expect(last).toMatchObject({ resume: true });
+      expect(last).not.toHaveProperty('searchId');
+    });
+
     it('told twice that it ended (the cancel, and the answer to its resume): the screen still lets go', () => {
       vi.useFakeTimers();
       const { result } = open();

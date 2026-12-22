@@ -99,7 +99,9 @@ export function useRealtimeFootballGrid({
     startPendingRef.current = true;
     // Sent offline it would wait in the socket's buffer and go out next to the one the reconnect sends.
     if (!socket.connected) return;
-    const { searchId } = useFootballGridStore.getState().search;
+    // One that has ended is not what this start is about.
+    const { state: searchState, searchId: shownId } = useFootballGridStore.getState().search;
+    const searchId = searchState === 'idle' ? null : shownId;
     const start = { locale, theme, ...(startSentRef.current ? { resume: true, ...(searchId ? { searchId } : {}) } : {}) };
     startSentRef.current = true;
     unseenSearchRef.current = 'start';
