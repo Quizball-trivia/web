@@ -73,7 +73,7 @@ function DuelRoom({ matchId }: { matchId: string }) {
   }, [loading, attempt]);
 
   const live = snapshot?.status === "active" || snapshot?.status === "countdown" || snapshot?.status === "paused";
-  useBgm("match", !fatal && (live || snapshot?.status === "ready"));
+  useBgm("match", !fatal && live);
   const exit = () => {
     if (live) {
       setConfirmLeave(true);

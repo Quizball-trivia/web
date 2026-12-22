@@ -175,8 +175,29 @@ describe('gameSounds', () => {
     howls[1].load();
     expect(howls[1].playing).toBe(false);
     howls[1].refuse = false;
-    howls[1].tell('unlock');
+    window.dispatchEvent(new Event('pointerdown'));
     expect(howls[1]).toMatchObject({ playing: true, starts: 1 });
+  });
+
+  it('drops an effect asked for while the audio is locked, and downloads a failed one again', async () => {
+    const s = await load();
+    s.playSfx('kick');
+    howls[0].fail();
+    s.playSfx('kick');
+    expect(howls).toHaveLength(2);
+    audio.ctx = { state: 'suspended' };
+    s.playSfx('whistle');
+    expect(howls).toHaveLength(2);
+  });
+
+  it('keeps the song\'s place through a search nobody heard', async () => {
+    const s = await load();
+    s.playBgm('match');
+    s.setUserPreferences({ musicEnabled: false });
+    s.stopBgm(); s.playBgm('search'); s.stopBgm();
+    s.setUserPreferences({ musicEnabled: true });
+    s.playBgm('match');
+    expect(track('match')).toMatchObject({ playing: true, starts: 1 });
   });
 
   it('never lets the search and the match be heard together', async () => {

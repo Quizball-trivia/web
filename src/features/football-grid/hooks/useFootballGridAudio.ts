@@ -30,7 +30,8 @@ export function useFootballGridAudio({ search, state, commandResult, enabled = t
   const live = enabled && Boolean(state) && state?.phase !== 'terminal';
 
   useBgm('search', searching);
-  useBgm('match', live);
+  // (Not while the two are still being seated: there is no sound button yet.)
+  useBgm('match', live && state?.phase !== 'handoff' && state?.phase !== 'loading');
 
   // Kickoff whistle once per game, when the countdown hands over to the first turn.
   const previousPhaseRef = useRef<FootballGridState['phase'] | null>(null);

@@ -1,7 +1,7 @@
 "use client";
 
 import { Howl } from "howler";
-import { areEffectsOn, subscribeMuted } from "@/lib/sounds/gameSounds";
+import { areEffectsOn, canPlayEffect, subscribeMuted } from "@/lib/sounds/gameSounds";
 
 const SFX = {
   roll: { src: "/sounds/tablero/roll.mp3", volume: 0.5 },
@@ -26,12 +26,12 @@ const SFX = {
 export type BoardSfx = keyof typeof SFX;
 
 const sfx: Partial<Record<BoardSfx, Howl>> = {};
+const howlFor = (name: BoardSfx) => (sfx[name] ??= new Howl({ src: [SFX[name].src], volume: SFX[name].volume, onloaderror: () => { delete sfx[name]; } }));
+
 export function playBoardSfx(name: BoardSfx) {
-  if (!areEffectsOn() || typeof window === "undefined") return;
+  if (typeof window === "undefined" || !canPlayEffect()) return;
   try {
-    const def = SFX[name];
-    sfx[name] ??= new Howl({ src: [def.src], volume: def.volume });
-    sfx[name]!.play();
+    howlFor(name).play();
   } catch {
     // Audio is best-effort; a blocked or missing file never breaks the board.
   }
@@ -39,7 +39,7 @@ export function playBoardSfx(name: BoardSfx) {
 
 export function preloadBoardSfx() {
   if (typeof window === "undefined" || !areEffectsOn()) return;
-  for (const name of Object.keys(SFX) as BoardSfx[]) sfx[name] ??= new Howl({ src: [SFX[name].src], volume: SFX[name].volume });
+  (Object.keys(SFX) as BoardSfx[]).forEach(howlFor);
 }
 
 // Switched off: also what is playing now, or was asked for and is still downloading.

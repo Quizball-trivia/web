@@ -84,7 +84,10 @@ export function useWrappedSound() {
       } catch {
         // ignore
       }
-      if (next) bed.current?.pause();
+      if (next) {
+        bed.current?.pause();
+        cache.current.forEach((audio) => audio.pause());
+      }
       else if (isMusicOn()) void bed.current?.play().catch(() => undefined);
       return next;
     });

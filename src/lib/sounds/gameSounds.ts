@@ -110,6 +110,7 @@ function getSound(name: SoundName): Howl {
       src: [SOUND_FILES[name]],
       volume: SOUND_VOLUME[name] ?? GAME_SOUND_VOLUME.sfx,
       preload: true,
+      onloaderror: () => { delete sounds[name]; },
       ...(SOUND_FILES[name].endsWith(".wav") ? { html5: true } : {}),
     });
   }
@@ -118,10 +119,13 @@ function getSound(name: SoundName): Howl {
 
 // ─── Public API ──────────────────────────────────────────────────
 
+/** Whether an effect may sound this moment. One asked for on a page still locked is dropped: later it would mean nothing. */
+export const canPlayEffect = () => areEffectsOn() && !isDocumentHidden() && isAudioAwake();
+
 /** Play a one-shot sound effect */
 export function playSfx(name: SoundName) {
   try {
-    if (!areEffectsOn() || isDocumentHidden()) return;
+    if (!canPlayEffect()) return;
     getSound(name).play();
   } catch {
     // Silently fail — sound files might not exist yet
@@ -295,7 +299,7 @@ function trackOf(name: BgmName): Track {
     onplayerror: () => {
       track.sounding = false;
       track.playback = null;
-      howl.once('unlock', () => syncBgm());
+      window.addEventListener('pointerdown', syncBgm, { once: true });
     },
   });
   const track: Track = { name, howl, playback: null, sounding: false, stoppedAt: null, fade: undefined };
@@ -315,7 +319,9 @@ function cutFade(track: Track): void {
   if (track.fade === undefined) return;
   window.clearTimeout(track.fade);
   track.fade = undefined;
-  if (track.playback !== null) track.howl.pause(track.playback);
+  if (track.playback === null) return;
+  track.howl.pause(track.playback);
+  track.howl.volume(volumeOf(track.name), track.playback);
 }
 
 function pauseBgm(name: BgmName | null, fadeMs = 0): void {
@@ -338,12 +344,12 @@ function syncBgm(): void {
     const track = trackOf(current);
     if (track.sounding || track.howl.state() !== 'loaded' || !isAudioAwake()) return;
     // One music at a time: what is still fading out gives way.
-    Object.values(tracks).forEach((other) => { if (other) cutFade(other); });
+    Object.values(tracks).forEach((other) => { if (other && other !== track) rewind(other); });
+    cutFade(track);
     track.sounding = true;
     const id = track.playback === null ? track.howl.play() : track.howl.play(track.playback);
     if (!track.sounding) return; // refused on the spot
     track.playback = id;
-    track.howl.volume(volumeOf(track.name), id);
   } catch {
     // Keep audio best-effort. Missing/blocked audio should never break UI.
   }
@@ -376,7 +382,6 @@ export function playBgm(asked: BgmName | 'kickoff') {
     const known = tracks[name];
     if (known && known.stoppedAt !== null && Date.now() - known.stoppedAt > FORGET_AFTER_MS) rewind(known);
     current = name;
-    Object.values(tracks).forEach((other) => { if (other && other.name !== name) rewind(other); });
   }
   if (tracks[name]) tracks[name]!.stoppedAt = null;
   syncBgm();

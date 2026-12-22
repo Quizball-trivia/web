@@ -74,7 +74,7 @@ export function KickoffCountdownOverlay({
       : t('possession.resumingIn');
   const resolvedLabel = isKickoff ? t('possession.kickoff') : t('possession.resuming');
 
-  useBgm('match', isKickoff && music);
+  useBgm('match', isKickoff && music && !waiting);
 
   return (
     <div
