@@ -207,11 +207,13 @@ export function chestsFrom(products: StoreProductDTO[], offers?: ReadonlyMap<str
       const metadata = p.metadata as { chestId?: unknown; coins?: unknown; contents?: unknown; choice?: { options?: unknown } };
       const tier = TIERS.find((id) => id === metadata.chestId);
       if (!tier || typeof metadata.coins !== "number" || !Array.isArray(metadata.contents)) return [];
-      const head: ChestLine = { kind: "coins", coins: metadata.coins };
-      const view = (lines: ItemLine[], options: ItemLine[]): ChestView[] =>
-        [{ slug: p.slug, tier, priceCents: p.priceCents, coins: metadata.coins as number, lines: [head, ...lines], options }];
-
       const offer = offers?.get(p.slug);
+      // The offer is what gets charged and granted: its coins, not a catalogue loaded earlier.
+      const coins = typeof offer?.quote?.coins === "number" ? offer.quote.coins : metadata.coins;
+      const head: ChestLine = { kind: "coins", coins };
+      const view = (lines: ItemLine[], options: ItemLine[]): ChestView[] =>
+        [{ slug: p.slug, tier, priceCents: p.priceCents, coins, lines: [head, ...lines], options }];
+
       // Only the options the offer quotes can be picked (an older offer without lines included).
       const quoted = offer ? new Set((offer.choices ?? []).map((choice) => choice.slug)) : null;
       const described = offer ? offerContents(offer) : null;

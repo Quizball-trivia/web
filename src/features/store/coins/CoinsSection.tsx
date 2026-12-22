@@ -295,7 +295,7 @@ function useShop() {
     openNow.current = pending;
   }, [pending]);
   const back = usePurchaseReturn();
-  const [revealed, setRevealed] = useState(false);
+  const [collected, setCollected] = useState<string | null>(null);
 
   // A web product alone is not an offer from this device's store.
   const available = ({ slug }: { slug: string }) =>
@@ -360,8 +360,8 @@ function useShop() {
       }
       window.location.assign(url);
     } catch (error) {
-      setStarting(false);
       const code = errorCode(error);
+      if (code !== "price_changed") setStarting(false);
       if (error instanceof ApiError && isAccountMismatch(error.status, code)) {
         setPending(null);
         return;
@@ -369,6 +369,8 @@ function useShop() {
       if (code === "price_changed") {
         toast.error(t("store.rm.changed"));
         const fresh = (await offersQuery.refetch()).data;
+        setStarting(false);
+        if (openNow.current !== pending) return;
         const offer = fresh?.offers.find((o) => o.slug === pending.offer.slug);
         if (!offer) return setPending(null);
         if (pending.kind === "pack") return setPending({ ...pending, offer });
@@ -449,7 +451,7 @@ function useShop() {
     toast.success(paidChest
       ? t("store.rm.chestAdded", { name: t(TIER_NAME_KEY[paidChest.tier]) })
       : t("store.rm.added", { count: result.totalCoins.toLocaleString() }));
-    setRevealed(true);
+    setCollected(result.session);
     back.clear();
   };
 
@@ -467,7 +469,7 @@ function useShop() {
       )}
 
       <AnimatePresence>
-        {result && !revealed && (paidChest
+        {result && result.session !== collected && (paidChest
           ? <ChestOpening key="chest" tier={paidChest.tier} name={t(TIER_NAME_KEY[paidChest.tier])} entries={paidChest.entries} onClose={finish} />
           : <CoinRollUp key="coins" coins={result.totalCoins} onClose={finish} />)}
       </AnimatePresence>

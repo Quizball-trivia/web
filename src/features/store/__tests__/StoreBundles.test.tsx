@@ -60,7 +60,7 @@ vi.mock("@/stores/auth.store", () => {
 });
 vi.mock("@/features/store/search/StoreSearchProvider", () => ({ useStoreSearchQuery: () => ({ applied: mocks.search }) }));
 vi.mock("../coins/ChestOpening", () => ({
-  ChestOpening: ({ tier, entries }: { tier: string; entries: { line: { slug?: string } }[] }) => <div data-opened={tier}>{entries.map(({ line }) => line.slug ?? "coins").join(" ")}</div>,
+  ChestOpening: ({ tier, entries, onClose }: { tier: string; entries: { line: { slug?: string } }[]; onClose: () => void }) => <div data-opened={tier} onClick={onClose}>{entries.map(({ line }) => line.slug ?? "coins").join(" ")}</div>,
 }));
 vi.mock("@/features/season-road/SeasonRoadBanners", () => ({ PassStrip: () => <div data-pass-strip /> }));
 vi.mock("../coins/realMoney", async (orig) => ({
@@ -207,13 +207,14 @@ it("after a price change the sheet shows the bundle the new quote is for", async
   mocks.checkout.mockRejectedValueOnce(Object.assign(Object.create(ApiError.prototype), { status: 409, data: { code: "price_changed" } }));
   const fresh = offers();
   const kit = fresh.offers[1]!;
-  mocks.refetch.mockResolvedValue({ data: { ...fresh, offers: [{ ...kit, quote: { ...kit.quote, priceCents: 299 }, choices: [{ slug: "zm_ball_moonrock", quote: { ...kit.quote, priceCents: 299 }, quoteHash: "new" }] }] } });
+  mocks.refetch.mockResolvedValue({ data: { ...fresh, offers: [{ ...kit, quote: { ...kit.quote, priceCents: 299, coins: 3000, totalCoins: 3000 }, choices: [{ slug: "zm_ball_moonrock", quote: { ...kit.quote, priceCents: 299 }, quoteHash: "new" }] }] } });
   const { container } = renderStore();
   fireEvent.click(container.querySelector('[data-store-bundle="s3_starter_kit"]')!);
   fireEvent.click(document.querySelector('[data-rm-pick-option="zm_ball_comet"]')!);
   fireEvent.click(document.querySelector("[data-rm-continue]")!);
   await waitFor(() => expect(document.querySelector("[data-rm-continue]")).toHaveTextContent("$2.99"));
   expect(document.querySelector('[data-rm-pick-option="zm_ball_comet"]')).toBeNull();
+  expect(document.querySelector('[data-chest-line="coins"]')).toHaveTextContent('"3,000"');
   expect(document.querySelector("[data-rm-continue]")).toBeDisabled();
 });
 
@@ -228,4 +229,37 @@ it("a receipt already open stays the same when the offers load again behind it",
   mocks.loading = true;
   rerender(page());
   expect(document.querySelector("[data-opened]")).toBe(opening);
+});
+
+it("the sheet stays busy while a changed price loads, and closes when the bundle is gone", async () => {
+  const { ApiError } = await import("@/lib/api/api");
+  mocks.checkout.mockRejectedValueOnce(Object.assign(Object.create(ApiError.prototype), { status: 409, data: { code: "price_changed" } }));
+  let answer = (value: unknown) => { void value; };
+  mocks.refetch.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+  const { container } = renderStore();
+  fireEvent.click(container.querySelector('[data-store-bundle="s3_season_set"]')!);
+  fireEvent.click(document.querySelector("[data-rm-continue]")!);
+  await waitFor(() => expect(mocks.refetch).toHaveBeenCalled());
+  // Busy until the new price is here: it can't be closed or paid meanwhile.
+  expect(document.querySelector("[data-rm-continue]")).toBeDisabled();
+  fireEvent.keyDown(document.querySelector("[data-rm-confirm]")!, { key: "Escape" });
+  expect(document.querySelector("[data-rm-confirm]")).not.toBeNull();
+  answer({ data: { ...offers(), offers: [] } });
+  await waitFor(() => expect(document.querySelector("[data-rm-confirm]")).toBeNull());
+});
+
+it("a second purchase on the same page opens too", async () => {
+  const set = { status: "completed", productType: "chest", productSlug: "s3_season_set", quote: { kind: "chest", choice: null }, result: { totalCoins: 3000, coins: 3000, converted: [], items: [{ slug: "zm_cel_orbit" }] } };
+  mocks.params = "purchase=success&session=cs_test_one";
+  mocks.purchase = set;
+  const client = new QueryClient();
+  const page = () => <QueryClientProvider client={client}><RealMoneyShop><StoreOffers /></RealMoneyShop></QueryClientProvider>;
+  const { rerender } = render(page());
+  await waitFor(() => expect(document.querySelector('[data-opened="season_set"]')).not.toBeNull());
+  fireEvent.click(document.querySelector("[data-opened]")!);
+  expect(document.querySelector("[data-opened]")).toBeNull();
+  mocks.params = "purchase=success&session=cs_test_two";
+  mocks.purchase = { ...set, productSlug: "s3_starter_kit", quote: { kind: "chest", choice: "zm_ball_comet" }, result: { ...set.result, items: [{ slug: "zm_ball_comet" }] } };
+  rerender(page());
+  await waitFor(() => expect(document.querySelector('[data-opened="starter_kit"]')).not.toBeNull());
 });
