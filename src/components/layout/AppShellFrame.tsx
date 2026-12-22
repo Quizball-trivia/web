@@ -59,7 +59,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
   const authLoading = useAuthStore((state) => state.status === "loading");
   const recapPending = useRecapPending();
   const openAuthPrompt = useAuthPromptStore((state) => state.open);
-  const setAskIfSignedOut = useAuthPromptStore((state) => state.setAskIfSignedOut);
+  const setEarlyTap = useAuthPromptStore((state) => state.setEarlyTap);
   // Signed-out visitors stay on their locale hub; the geo redirect on "/" is
   // never the logo target, and members go to their Play.
   const playHub = SEASON_3_ENABLED && (vm.currentPath === "/play" || isHubPath(vm.currentPath));
@@ -69,11 +69,14 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
   const guestNavGuard = (event: React.MouseEvent) => {
     if (!isGuest) return;
     const href = (event.target as HTMLElement).closest("a")?.getAttribute("href");
-    if (!href || isGuestAllowedPath(href.split(/[?#]/)[0])) return;
-    const intent = ["/play/friend", "/social"].includes(href.split(/[?#]/)[0]) ? "social" : "signin";
+    if (!href) return;
+    const path = href.split(/[?#]/)[0];
+    setEarlyTap(null);
+    if (isGuestAllowedPath(path)) return;
+    const intent = ["/play/friend", "/social"].includes(path) ? "social" : "signin";
     // A member whose account is still being read: go there. The page's gate waits for the account, and asks if the sign-in is over.
     if (authLoading && hasSavedSession()) {
-      setAskIfSignedOut(intent);
+      setEarlyTap({ path, intent });
       return;
     }
     event.preventDefault();

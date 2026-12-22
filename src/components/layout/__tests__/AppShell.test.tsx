@@ -349,14 +349,24 @@ describe('AppShell — a menu tap before the account has loaded', () => {
     window.removeEventListener('click', seen);
     return goesOn;
   };
-  afterEach(() => { localStorage.removeItem(SESSION); useAuthPromptStore.setState({ isOpen: false, askIfSignedOut: null }); });
+  afterEach(() => { localStorage.removeItem(SESSION); useAuthPromptStore.setState({ isOpen: false, earlyTap: null }); });
 
   it('takes a member with a saved sign-in to the tab', () => {
     localStorage.setItem(SESSION, SAVED);
     seedAuth({ status: 'loading', user: null });
     expect(tapFriends()).toBe(true);
     expect(useAuthPromptStore.getState().isOpen).toBe(false);
-    expect(useAuthPromptStore.getState().askIfSignedOut).toBe('social');
+    expect(useAuthPromptStore.getState().earlyTap).toEqual({ path: '/social', intent: 'social' });
+  });
+
+  it('forgets the first tap when another tab is tapped after it', () => {
+    localStorage.setItem(SESSION, SAVED);
+    seedAuth({ status: 'loading', user: null });
+    tapFriends();
+    const stop = (event: MouseEvent) => event.preventDefault();
+    window.addEventListener('click', stop, { once: true });
+    fireEvent.click(document.querySelector('nav a[href="/events"]')!);
+    expect(useAuthPromptStore.getState().earlyTap).toBeNull();
   });
 
   it('asks a visitor whose saved sign-in cannot be read', () => {

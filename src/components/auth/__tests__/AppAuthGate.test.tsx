@@ -19,16 +19,19 @@ vi.mock('@/features/auth/AccountBannedScreen', () => ({ AccountBannedScreen: () 
 vi.mock('@/components/shared/LoadingScreen', () => ({ LoadingScreen: () => <div>Loading</div> }));
 
 import AppAuthGate from '../AppAuthGate';
+import { HubMemberRedirect } from '@/features/marketing/HubMemberRedirect';
 import { GuestResultsCta } from '@/features/friend/components/GuestResultsCta';
 import { useAuthPromptStore } from '@/stores/authPrompt.store';
 import { peekPostAuthRedirect, rememberPostAuthRedirect } from '@/lib/auth/postAuthRedirect';
 import { STORAGE_KEYS } from '@/utils/storage';
 
+const FRIENDS = { path: '/social', intent: 'social' } as const;
+
 describe('guest sign-in navigation through the shared app gate', () => {
   beforeEach(() => {
     state.pathname = '/auction'; state.status = 'anonymous'; state.user = null; flags.season3 = false;
     vi.clearAllMocks(); localStorage.removeItem(STORAGE_KEYS.POST_AUTH_REDIRECT);
-    useAuthPromptStore.setState({ isOpen: false, askIfSignedOut: null });
+    useAuthPromptStore.setState({ isOpen: false, earlyTap: null });
   });
   it.each(['/auction'])('opens the results sign-in dialog on fullscreen %s', async pathname => {
     state.pathname = pathname;
@@ -66,24 +69,63 @@ describe('guest sign-in navigation through the shared app gate', () => {
   });
   it('asks to sign in when a menu tap was let through on a sign-in that is over', () => {
     state.pathname = '/social'; state.status = 'loading';
-    useAuthPromptStore.getState().setAskIfSignedOut('social');
+    useAuthPromptStore.getState().setEarlyTap(FRIENDS);
     const view = render(<AppAuthGate><div>Friends</div></AppAuthGate>);
     expect(state.replace).not.toHaveBeenCalled();
     expect(useAuthPromptStore.getState().isOpen).toBe(false);
     state.status = 'anonymous';
     view.rerender(<AppAuthGate><div>Friends</div></AppAuthGate>);
     expect(state.replace).toHaveBeenCalledWith('/play');
-    expect(useAuthPromptStore.getState()).toMatchObject({ isOpen: true, intent: 'social', askIfSignedOut: null });
+    expect(useAuthPromptStore.getState()).toMatchObject({ isOpen: true, intent: 'social', earlyTap: null });
   });
   it('shows a member the tab they tapped once the account is read, and forgets the question', async () => {
     state.pathname = '/social'; state.status = 'loading';
-    useAuthPromptStore.getState().setAskIfSignedOut('social');
+    useAuthPromptStore.getState().setEarlyTap(FRIENDS);
     const view = render(<AppAuthGate><div>Friends</div></AppAuthGate>);
     state.status = 'authenticated'; state.user = { onboarding_complete: true } as User;
     view.rerender(<AppAuthGate><div>Friends</div></AppAuthGate>);
     expect(await screen.findByText('Friends')).toBeInTheDocument();
     expect(state.replace).not.toHaveBeenCalled();
-    expect(useAuthPromptStore.getState()).toMatchObject({ isOpen: false, askIfSignedOut: null });
+    expect(useAuthPromptStore.getState()).toMatchObject({ isOpen: false, earlyTap: null });
+  });
+  it('home page: a tapped tab survives the account loading before the tab opens', () => {
+    state.pathname = '/ka'; state.status = 'loading';
+    const page = <AppAuthGate><HubMemberRedirect /></AppAuthGate>;
+    const view = render(page);
+    useAuthPromptStore.getState().setEarlyTap(FRIENDS);
+    state.status = 'authenticated'; state.user = { onboarding_complete: true } as User;
+    view.rerender(<AppAuthGate><HubMemberRedirect /></AppAuthGate>);
+    expect(state.replace.mock.calls).toEqual([['/social']]);
+    state.pathname = '/social';
+    view.rerender(<AppAuthGate><div>Friends</div></AppAuthGate>);
+    expect(useAuthPromptStore.getState().earlyTap).toBeNull();
+  });
+  it('home page: a member who tapped nothing goes to Play as before', () => {
+    state.pathname = '/ka'; state.status = 'authenticated'; state.user = { onboarding_complete: true } as User;
+    render(<AppAuthGate><HubMemberRedirect /></AppAuthGate>);
+    expect(state.replace.mock.calls).toEqual([['/play']]);
+  });
+  it('asks when the sign-in turned out to be over before the tab opened', () => {
+    state.pathname = '/ka'; state.status = 'loading';
+    const view = render(<AppAuthGate><div>Hub</div></AppAuthGate>);
+    useAuthPromptStore.getState().setEarlyTap(FRIENDS);
+    state.status = 'anonymous';
+    view.rerender(<AppAuthGate><div>Hub</div></AppAuthGate>);
+    expect(useAuthPromptStore.getState().isOpen).toBe(false);
+    state.pathname = '/social';
+    view.rerender(<AppAuthGate><div>Friends</div></AppAuthGate>);
+    expect(useAuthPromptStore.getState()).toMatchObject({ isOpen: true, intent: 'social', earlyTap: null });
+  });
+  it('forgets a tap the visitor went back from', () => {
+    state.pathname = '/social'; state.status = 'loading';
+    useAuthPromptStore.getState().setEarlyTap(FRIENDS);
+    const view = render(<AppAuthGate><div>Friends</div></AppAuthGate>);
+    state.pathname = '/play';
+    view.rerender(<AppAuthGate><div>Play</div></AppAuthGate>);
+    state.status = 'anonymous'; state.pathname = '/profile';
+    view.rerender(<AppAuthGate><div>Profile</div></AppAuthGate>);
+    expect(state.replace).toHaveBeenCalledWith('/play');
+    expect(useAuthPromptStore.getState().isOpen).toBe(false);
   });
   it('Season 3: a guest opening /store gets the sign-in prompt, and lands back on /store after signing in', async () => {
     flags.season3 = true;
