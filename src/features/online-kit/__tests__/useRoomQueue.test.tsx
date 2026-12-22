@@ -115,3 +115,11 @@ it("a reloaded page's search refused over a waiting room goes to Play; a pressed
   expect(replace).not.toHaveBeenCalled();
   expect(result.current.settling).toBe(true);
 });
+
+it("a reloaded page's search refused over another game's search goes to Play", async () => {
+  const { result } = renderHook(() => useRoomQueue("pistas"));
+  replace.mockClear();
+  act(() => result.current.start({ resume: true }));
+  say("session:blocked", { operation: "room:search_start", reason: "QUEUE_UNAVAILABLE", stateSnapshot: { waitingLobbyId: null, queueSearchId: "s9" } });
+  expect(replace).toHaveBeenCalledWith("/play");
+});

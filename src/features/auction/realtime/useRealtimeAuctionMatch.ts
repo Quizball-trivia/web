@@ -373,7 +373,8 @@ export function useRealtimeAuctionMatch({
   // Answered with a refusal or an error, which is on screen: only the player asks again.
   const startRefusedRef = useRef(false);
   const emitAuctionStart = useCallback((event: 'auction:search_start' | 'auction:practice_bot_start') => {
-    socket.emit(event, { locale: locale, formation, ...(startSentRef.current ? { resume: true } : {}) });
+    const searchId = searchRef.current?.searchId;
+    socket.emit(event, { locale: locale, formation, ...(startSentRef.current ? { resume: true, ...(searchId ? { searchId } : {}) } : {}) });
     startSentRef.current = true;
   }, [formation, locale, socket]);
 

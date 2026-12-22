@@ -92,7 +92,8 @@ export function useRealtimeFootballGrid({
     startPendingRef.current = true;
     // Sent offline it would wait in the socket's buffer and go out next to the one the reconnect sends.
     if (!socket.connected) return;
-    const start = { locale, theme, ...(startSentRef.current ? { resume: true } : {}) };
+    const { searchId } = useFootballGridStore.getState().search;
+    const start = { locale, theme, ...(startSentRef.current ? { resume: true, ...(searchId ? { searchId } : {}) } : {}) };
     startSentRef.current = true;
     if (startMode === 'practice_bot') socket.emit('grid:practice_bot_start', start);
     else socket.emit('grid:search_start', start);
@@ -115,7 +116,9 @@ export function useRealtimeFootballGrid({
   const error = useFootballGridStore((current) => current.error);
   useEffect(() => {
     // The server answered (search state, also the same one again, a match or a refusal): nothing is pending any more.
-    if (search.state !== 'idle' || state || error) startPendingRef.current = false;
+    // An idle one takes back the moment play was pressed, which a start of this page's own sets.
+    const ended = search.state === 'idle' && useFootballGridStore.getState().searchPressedAt === null;
+    if (search.state !== 'idle' || ended || state || error) startPendingRef.current = false;
   }, [error, search, state]);
   const typed = useFootballGridStore((current) => current.typed);
   const serverTimeOffsetMs = useFootballGridStore((current) => current.serverTimeOffsetMs);

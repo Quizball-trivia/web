@@ -525,6 +525,24 @@ describe('AuctionFlowScreen live mode', () => {
     }
   });
 
+  it('a search cancelled in another tab lets this one go to Play, unless a reason follows', () => {
+    vi.useFakeTimers();
+    try {
+      const search = { phase: 'cancelled', searchId: 's1', locale: 'en', queuedUserCount: 0, seatsNeeded: 0, fallbackAt: null, fallbackAtMs: null } as const;
+      realtimeMock.result = { state: null, humanPlayerId: null, search };
+      const view = render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      expect(pushMock).not.toHaveBeenCalled();
+      realtimeMock.result = { state: null, humanPlayerId: null, search: null, status: 'error', error: 'In a room', blockedBy: 'lobby' };
+      view.rerender(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      act(() => { vi.advanceTimersByTime(2_000); });
+      expect(pushMock).not.toHaveBeenCalled();
+      realtimeMock.result = { state: null, humanPlayerId: null, search };
+      view.rerender(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      act(() => { vi.advanceTimersByTime(2_000); });
+      expect(pushMock).toHaveBeenCalledWith('/play');
+    } finally { vi.useRealTimers(); }
+  });
+
   it('a match of another game: back to Play, where the way into it is, and no error on the way', () => {
     realtimeMock.result = { state: null, humanPlayerId: null, status: 'error', error: 'Already in a match', blockedBy: 'elsewhere' };
     render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);

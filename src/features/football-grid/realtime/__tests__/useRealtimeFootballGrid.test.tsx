@@ -146,6 +146,20 @@ describe('useRealtimeFootballGrid', () => {
       expect(starts()).toHaveLength(sent);
     });
 
+    it('cancelled in the other tab while this one was offline: it names its search, and the answer lets the screen go', () => {
+      vi.useFakeTimers();
+      const connect = () => act(() => { (socket.on.mock.calls.filter(([event]) => event === 'connect').at(-1)![1] as () => void)(); });
+      const { result } = open();
+      act(() => { vi.advanceTimersByTime(500); });
+      expect(socket.emit.mock.calls.filter(([event]) => event === 'grid:search_start').at(-1)![1]).not.toHaveProperty('searchId');
+      say({ state: 'searching', searchId: 's1', queuedAt: new Date().toISOString() });
+      connect();
+      expect(socket.emit.mock.calls.filter(([event]) => event === 'grid:search_start').at(-1)![1]).toMatchObject({ resume: true, searchId: 's1' });
+      say({ state: 'idle', searchId: 's1' });
+      act(() => { vi.advanceTimersByTime(1_500); });
+      expect(result.current.refused).toBe(true);
+    });
+
     it('ended with a reason: the reason stays on screen', () => {
       vi.useFakeTimers();
       const { result } = open();
@@ -208,7 +222,7 @@ describe('useRealtimeFootballGrid', () => {
     const connectHandler = socket.on.mock.calls.filter(([event]) => event === 'connect').at(-1)?.[1] as (() => void) | undefined;
     act(() => connectHandler?.());
     // Not a new press: a room joined in another tab meanwhile must survive it.
-    expect(socket.emit).toHaveBeenCalledWith('grid:practice_bot_start', { locale: 'en', theme: 'european', resume: true });
+    expect(socket.emit).toHaveBeenCalledWith('grid:practice_bot_start', { locale: 'en', theme: 'european', resume: true, searchId: 'practice-1' });
     expect(socket.emit).not.toHaveBeenCalledWith('grid:search_start', expect.anything());
     unmount();
   });

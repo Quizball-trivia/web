@@ -1,21 +1,28 @@
-const BACK_OPENS_WITHIN_MS = 10_000;
+const here = () => window.location.pathname;
 
-let reloadTaken = false;
-let popped: { path: string; at: number } | null = null;
-if (typeof window !== 'undefined') window.addEventListener('popstate', () => { popped = { path: window.location.pathname, at: Date.now() }; });
+let reloadOver = false;
+let popped: string | null = null;
+if (typeof window !== 'undefined') window.addEventListener('popstate', () => { popped = here(); });
+
+function loadedAgain(): string | null {
+  const load = performance.getEntriesByType?.('navigation')?.[0] as PerformanceNavigationTiming | undefined;
+  return load?.type === 'reload' || load?.type === 'back_forward' ? new URL(load.name, window.location.href).pathname : null;
+}
+
+/** Every page the app shows, by its path: a reload or a Back is about the page it opened only, not the ones after it. */
+export function openedPage(path: string): void {
+  if (popped !== path) popped = null;
+  if (loadedAgain() !== path) reloadOver = true;
+}
 
 /**
  * True once, on a page that was reloaded or that the browser's Back (or Forward) opened: what it starts by itself is
  * the page going back to what it did, not the player asking for something new.
  */
 export function takePageReload(): boolean {
-  const path = window.location.pathname;
-  const back = popped;
+  const back = popped === here();
+  const again = !reloadOver && loadedAgain() === here();
   popped = null;
-  const first = !reloadTaken;
-  reloadTaken = true;
-  if (back?.path === path && Date.now() - back.at < BACK_OPENS_WITHIN_MS) return true;
-  const load = first ? performance.getEntriesByType?.('navigation')?.[0] as PerformanceNavigationTiming | undefined : undefined;
-  if (load?.type !== 'reload' && load?.type !== 'back_forward') return false;
-  return new URL(load.name, window.location.href).pathname === path;
+  reloadOver = true;
+  return back || again;
 }

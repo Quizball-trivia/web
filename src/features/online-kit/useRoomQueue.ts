@@ -74,7 +74,7 @@ export function useRoomQueue(game: string, { foundMs = FOUND_MS }: { foundMs?: n
   const [synced, setSynced] = useState(false);
   /** Between a start and the server's answer to it: the answer names the search (the player's existing one, if any). */
   const startingRef = useRef(false);
-  /** The last start was a reloaded page's own, not a press: refused over a waiting room, the player belongs there. */
+  /** The last start was a reloaded page's own, not a press: refused over a waiting room or another game's search, the player belongs there. */
   const resumedRef = useRef(false);
   /** Searches this screen cancelled or gave up on: a late "searching" about one of them never brings it back. */
   const droppedRef = useRef(new Set<string>());
@@ -222,7 +222,7 @@ export function useRoomQueue(game: string, { foundMs = FOUND_MS }: { foundMs?: n
     // The session guard refused the start (a match or a search somewhere else): this screen has no search.
     const onBlocked = (b: SessionBlockedPayload) => {
       if (b.operation !== "room:search_start") return;
-      if (resumedRef.current && b.stateSnapshot?.waitingLobbyId) routerRef.current.replace("/play");
+      if (resumedRef.current && (b.stateSnapshot?.waitingLobbyId || b.reason === "QUEUE_UNAVAILABLE")) routerRef.current.replace("/play");
       else onError({ code: "room_already_playing" });
     };
     s.on("room:search_state", onState);

@@ -449,6 +449,14 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
   }, [playingElsewhere, router]);
   const leaving = playingElsewhere || Boolean(auction2Lost);
 
+  // Cancelled in another tab: there is no search here any more. The reason, when there is one, follows at once.
+  const searchGone = search?.phase === 'cancelled' && !error && !blockedBy && !state && !auction2.state;
+  useEffect(() => {
+    if (!searchGone) return;
+    const timer = window.setTimeout(() => router.replace('/play'), 1_000);
+    return () => window.clearTimeout(timer);
+  }, [searchGone, router]);
+
   // Leaving an in-progress match asks for confirmation (like ranked): keep
   // playing / leave temporarily (rejoinable) / forfeit (match continues for the
   // others, this player gets their result screen).

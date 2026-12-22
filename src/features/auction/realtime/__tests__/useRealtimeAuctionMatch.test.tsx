@@ -594,6 +594,8 @@ describe('useRealtimeAuctionMatch', () => {
     });
 
     expect(socketMock.emit.mock.calls.filter(([event]) => event === 'auction:search_start')).toHaveLength(2);
+    // It names the search it resumes: one cancelled meanwhile in another tab is not brought back.
+    expect(socketMock.emit.mock.calls.filter(([event]) => event === 'auction:search_start').map(([, payload]) => payload.searchId)).toEqual([undefined, 'search-1']);
   });
 
   it('does not start a duplicate match when reconnect hydration arrives first', () => {

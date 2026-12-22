@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+let opened: (path: string) => void;
 const load = async (entry: object | null) => {
   vi.resetModules();
   vi.spyOn(performance, 'getEntriesByType').mockReturnValue((entry ? [entry] : []) as never);
-  return (await import('../pageReload')).takePageReload;
+  const { takePageReload, openedPage } = await import('../pageReload');
+  opened = openedPage;
+  return takePageReload;
 };
 
 describe('takePageReload', () => {
@@ -24,7 +27,6 @@ describe('takePageReload', () => {
   });
 
   it("is true on a page the browser's Back opened inside the app, once and only there", async () => {
-    vi.useFakeTimers();
     const take = await load(null);
     const back = () => window.dispatchEvent(new PopStateEvent('popstate'));
     back();
@@ -34,10 +36,21 @@ describe('takePageReload', () => {
     back();
     window.history.replaceState(null, '', '/auction');
     expect(take()).toBe(false);
-    // Back within this page long ago, then it is opened again.
+    // Not asked yet (its rank is still loading): it stays true however long that takes, until another page is opened.
     back();
-    vi.advanceTimersByTime(60_000);
+    opened('/auction');
+    expect(take()).toBe(true);
+    back();
+    opened('/auction');
+    opened('/play');
     expect(take()).toBe(false);
-    vi.useRealTimers();
+  });
+
+  it('a reload nobody asked about is over once another page was opened', async () => {
+    const take = await load({ type: 'reload', name: 'http://localhost:3000/auction' });
+    opened('/auction');
+    opened('/play');
+    opened('/auction');
+    expect(take()).toBe(false);
   });
 });
