@@ -19,6 +19,10 @@ const shortName = (name: string) => (name.includes(' ') ? name.slice(name.lastIn
 function Chip({ footballer, slot, lifted = false, picked = false }: { footballer: Auction2Footballer; slot: LineupSlot; lifted?: boolean; picked?: boolean }) {
   const penalty = slotPenalty(footballer, slot.slot, slot.line);
   const played = typeof footballer.rating === 'number' ? footballer.rating - penalty : null;
+  const moved = penalty > 0 && Boolean(footballer.position);
+  // Where else he plays: every position on his card that the slot tag above does not already name.
+  const named: (Auction2Position | null | undefined)[] = moved ? [footballer.position, slot.slot] : [slot.slot];
+  const others = [...new Set([footballer.position, ...(footballer.altPositions ?? [])])].filter((position): position is Auction2Position => Boolean(position) && !named.includes(position));
   return (
     <div className={`flex w-16 flex-col items-center ${lifted ? 'scale-110 drop-shadow-[0_10px_18px_rgba(0,0,0,0.55)]' : ''}`}>
       <div className="relative">
@@ -31,8 +35,15 @@ function Chip({ footballer, slot, lifted = false, picked = false }: { footballer
       </div>
       <span className="mt-1 w-full truncate rounded bg-black/55 px-1 text-center text-[10px] text-white" style={poppins}>{shortName(footballer.name)}</span>
       <span className={`mt-0.5 rounded px-1 text-[8px] uppercase leading-3 text-white ${penalty > 0 ? 'bg-brand-red/90' : 'bg-black/40'}`} style={poppins}>
-        {penalty > 0 && footballer.position ? `${footballer.position} → ${slot.slot}` : slot.slot}
+        {moved ? `${footballer.position} → ${slot.slot}` : slot.slot}
       </span>
+      {others.length > 0 && (
+        <span className="mt-0.5 flex max-w-full flex-wrap justify-center gap-0.5" data-testid="lineup-alt-positions">
+          {others.map((position) => (
+            <span key={position} className="rounded border border-white/45 bg-black/25 px-1 text-[8px] uppercase leading-3 text-white/90" style={poppins}>{position}</span>
+          ))}
+        </span>
+      )}
     </div>
   );
 }
