@@ -139,7 +139,7 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, choice, setCho
   return createPortal(
     <AnimatePresence>
       {pending && quote && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: "none" }} className="fixed inset-0 z-[90] flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={() => !busy && onClose()}>
           <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ type: "spring", stiffness: 320, damping: 28 }}
             className={cn("relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[24px] border-[3px] border-b-0 border-store-accent bg-store-card sm:rounded-[24px] sm:border-b-[3px]", chest ? "max-w-[460px] md:max-w-[860px]" : "max-w-[460px]")}
@@ -289,6 +289,11 @@ function useShop() {
   const pending = openSheet && userId === pendingOwner && (!nativeStore || device.price(openSheet.offer.slug)) ? openSheet : null;
   const [choice, setChoice] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
+  // The sheet on its way out still has its buttons: only the open one may start a payment.
+  const openNow = useRef<Pending | null>(null);
+  useEffect(() => {
+    openNow.current = pending;
+  }, [pending]);
   const back = usePurchaseReturn();
   const [revealed, setRevealed] = useState(false);
 
@@ -322,7 +327,7 @@ function useShop() {
 
 
   const confirm = async (choice: string | null) => {
-    if (!pending || starting) return;
+    if (!pending || starting || openNow.current !== pending) return;
     const picked = quoteFor(pending.offer, choice);
     if (!picked) return;
     const forAccount = pendingOwner;
@@ -365,7 +370,12 @@ function useShop() {
         toast.error(t("store.rm.changed"));
         const fresh = (await offersQuery.refetch()).data;
         const offer = fresh?.offers.find((o) => o.slug === pending.offer.slug);
-        setPending(offer ? { ...pending, offer } : null);
+        if (!offer) return setPending(null);
+        if (pending.kind === "pack") return setPending({ ...pending, offer });
+        // The bundle may have changed with its price: show the one this quote is for.
+        const chest = chestsFrom(products?.items ?? [], new Map((fresh?.offers ?? []).map((o) => [o.slug, o]))).find((c) => c.slug === offer.slug);
+        if (choice && !quoteFor(offer, choice)) setChoice(null);
+        setPending(chest ? { kind: "chest", chest, offer } : null);
         return;
       }
       const reason = error instanceof ApiError && typeof error.data === "object" && error.data !== null
@@ -414,7 +424,14 @@ function useShop() {
   const drawable = purchase?.productType !== "chest" || ((Boolean(products) || productsQuery.isError) && (!signedIn || offersQuery.isSuccess || offersQuery.isError));
   // The Season Pass opens on the Road page; a return here only says it is done.
   const passReturn = purchase?.quote.kind === "season_pass";
-  const result = purchase?.status === "completed" && drawable && !duplicate && !passReturn && !freezeReturn ? purchase.result : null;
+  const paid = purchase?.status === "completed" && drawable && !duplicate && !passReturn && !freezeReturn ? purchase.result : null;
+  // Kept from the moment it can be drawn: a refetch behind the opening must not start it again.
+  const [receipt, setReceipt] = useState<{ session: string; totalCoins: number; chest: ReturnType<typeof bundleReceipt> } | null>(null);
+  if (paid && purchase && returnSession && receipt?.session !== returnSession) {
+    setReceipt({ session: returnSession, totalCoins: paid.totalCoins, chest: bundleReceipt(purchase, paid, allChests, products?.items ?? []) });
+  }
+  const result = receipt && receipt.session === returnSession && !outcome ? receipt : null;
+  const paidChest = result?.chest ?? null;
   const router = useRouter();
   const passPaid = passReturn && purchase?.status === "completed";
   useEffect(() => {
@@ -427,9 +444,8 @@ function useShop() {
       clearReturn();
     }
   }, [passReturn, passPaid, duplicate, returnSession, router, clearReturn, t]);
-  const paidChest = useMemo(() => (result && purchase ? bundleReceipt(purchase, result, allChests, products?.items ?? []) : null), [result, purchase, allChests, products]);
   const finish = () => {
-    if (!result || !purchase) return;
+    if (!result) return;
     toast.success(paidChest
       ? t("store.rm.chestAdded", { name: t(TIER_NAME_KEY[paidChest.tier]) })
       : t("store.rm.added", { count: result.totalCoins.toLocaleString() }));

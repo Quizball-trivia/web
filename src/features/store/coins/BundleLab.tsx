@@ -19,7 +19,7 @@ const jersey = (part: string, name: string, rarity: ItemLine["rarity"]): ItemLin
 
 const CHESTS: ChestView[] = [
   { slug: "s3_starter_kit", tier: "starter_kit", priceCents: 149, coins: 10000, options: [ball("aztec86", "rare"), ball("tricolour98", "rare"), ball("waves22", "rare")],
-    lines: [{ kind: "coins", coins: 10000 }, { kind: "frame", slug: "profile_frame_kickabout", itemId: "frame_kickabout", rarity: "common" }, move("keepy-ups", "common"), celebration("aeroplane", "common"), jersey("street_football", "Street Football", "common")] },
+    lines: [{ kind: "coins", coins: 10000 }, { kind: "frame", slug: "profile_frame_kickabout", itemId: "frame_kickabout", rarity: "starter" }, move("keepy-ups", "common"), celebration("aeroplane", "common"), jersey("street_football", "Street Football", "legendary")] },
   { slug: "s3_season_set", tier: "season_set", priceCents: 599, coins: 15000, options: [],
     lines: [{ kind: "coins", coins: 15000 }, ball("season3", "legendary"), celebration("sky", "epic"), move("finger-spin", "epic"), jersey("gold_champion", "Gold Champion", "legendary")] },
 ];
@@ -33,9 +33,9 @@ const offerOf = (chest: ChestView): RealMoneyOffer => {
 };
 
 const PACKS = coinPacksFrom([
-  { slug: "s3_coins_8500", priceCents: 499, type: "coin_pack", metadata: { season: 3, coins: 10000 } },
-  { slug: "s3_coins_18000", priceCents: 999, type: "coin_pack", metadata: { season: 3, coins: 22000 } },
-  { slug: "s3_coins_38000", priceCents: 1999, type: "coin_pack", metadata: { season: 3, coins: 50000 } },
+  { slug: "s3_coins_8500", priceCents: 299, type: "coin_pack", metadata: { season: 3, coins: 10000 } },
+  { slug: "s3_coins_18000", priceCents: 599, type: "coin_pack", metadata: { season: 3, coins: 22000 } },
+  { slug: "s3_coins_38000", priceCents: 1199, type: "coin_pack", metadata: { season: 3, coins: 50000 } },
 ]);
 
 const OFFERS = new Map<string, RealMoneyOffer>([

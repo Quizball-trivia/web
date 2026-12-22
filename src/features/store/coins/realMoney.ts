@@ -118,7 +118,7 @@ export function coinPacksFrom(products: Pick<StoreProductDTO, "slug" | "type" | 
 export type ChestTier = "starter_kit" | "season_set";
 
 /** An item line: `name` is the server's (localized) when the line came from the offer, for items the web doesn't know. */
-interface ItemLineBase { slug: string; itemId: string; rarity: Rarity; name?: Record<string, string> }
+interface ItemLineBase { slug: string; itemId: string; rarity: Rarity; name?: Record<string, string>; /** `rarity` is a stand-in: say nothing about it. */ unrated?: true }
 
 export type ChestLine =
   | { kind: "coins"; coins: number }
@@ -252,24 +252,26 @@ export function chestsFrom(products: StoreProductDTO[], offers?: ReadonlyMap<str
 const PAID_TIER: Record<string, ChestTier> = { s3_starter_kit: "starter_kit", s3_season_set: "season_set" };
 const COSMETIC_SLUG = { ball: "ball", cel: "celebration", tifo: "tifo" } as const satisfies Record<string, CosmeticKind>;
 
+const rated = (rarity: Rarity | undefined): Pick<ItemLineBase, "rarity" | "unrated"> => (rarity ? { rarity } : { rarity: "common", unrated: true });
+
 /** A bundle item known by its slug alone, for a receipt the catalogue and the offers can't describe. */
 export function lineFromSlug(slug: string): ItemLine | null {
   const cosmetic = /^zm_(ball|cel|tifo)_(.+)$/.exec(slug);
   if (cosmetic) {
     const slot = COSMETIC_SLUG[cosmetic[1] as keyof typeof COSMETIC_SLUG];
-    return { kind: "cosmetic", slot, slug, itemId: cosmetic[2]!, rarity: findItem(slot, cosmetic[2]!)?.rarity ?? "common" };
+    return { kind: "cosmetic", slot, slug, itemId: cosmetic[2]!, ...rated(findItem(slot, cosmetic[2]!)?.rarity) };
   }
   const move = /^card_anim_(.+)$/.exec(slug);
   if (move) {
     const itemId = move[1]!.replaceAll("_", "-");
-    return { kind: "cardAnimation", slug, itemId, rarity: cardAnimation(itemId)?.rarity ?? "common" };
+    return { kind: "cardAnimation", slug, itemId, ...rated(cardAnimation(itemId)?.rarity) };
   }
   const frame = /^profile_(frame_.+)$/.exec(slug);
-  if (frame) return { kind: "frame", slug, itemId: frame[1]!, rarity: (STORE_FRAME_BY_ID[frame[1] as StoreFrameId]?.rarity ?? "common") as Rarity };
+  if (frame) return { kind: "frame", slug, itemId: frame[1]!, ...rated(STORE_FRAME_BY_ID[frame[1] as StoreFrameId]?.rarity) };
   const jersey = /^avatar_(jersey_(.+))$/.exec(slug);
   if (jersey) {
     const name = jersey[2]!.split("_").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
-    return { kind: "jersey", asset: `/assets/store/collection/${jersey[1]}.webp`, slug, itemId: jersey[1]!, name: { en: name }, rarity: "common" };
+    return { kind: "jersey", asset: `/assets/store/collection/${jersey[1]}.webp`, slug, itemId: jersey[1]!, name: { en: name }, ...rated(undefined) };
   }
   return null;
 }

@@ -202,7 +202,7 @@ describe("the receipt of a paid bundle", () => {
     const receipt = bundleReceipt(paid, gave(all), [], []);
     expect(receipt?.tier).toBe("starter_kit");
     expect(slugs(receipt)?.map(([slug]) => slug)).toEqual([5000, ...all]);
-    expect(receipt?.entries.at(-1)?.line).toMatchObject({ kind: "jersey", itemId: "jersey_lunar_rovers", name: { en: "Lunar Rovers" } });
+    expect(receipt?.entries.at(-1)?.line).toMatchObject({ kind: "jersey", itemId: "jersey_lunar_rovers", name: { en: "Lunar Rovers" }, unrated: true });
     expect(receipt?.entries[3]?.line).toMatchObject({ kind: "cardAnimation", itemId: "moon-walk" });
     expect(slugs(bundleReceipt(paid, gave(["zm_ball_comet", "zm_cel_orbit"]), chestsFrom(CATALOGUE), CATALOGUE))?.map(([slug]) => slug)).toEqual([5000, "zm_ball_comet", "zm_cel_orbit"]);
   });

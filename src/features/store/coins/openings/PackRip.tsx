@@ -100,7 +100,7 @@ function CardFront({ entry, live }: { entry: RevealEntry; live: boolean }) {
       </div>
       <div className="flex min-h-[27%] flex-col items-center justify-center gap-1.5 px-2 py-2 text-center">
         <span className="line-clamp-2 text-[19px] font-extrabold leading-tight">{name}</span>
-        {entry.line.kind !== "coins" && <span className="flex flex-wrap items-center justify-center gap-1.5 text-[12px] font-medium text-white/75">{kind}<RarityChip rarity={entry.line.rarity} /></span>}
+        {entry.line.kind !== "coins" && <span className="flex flex-wrap items-center justify-center gap-1.5 text-[12px] font-medium text-white/75">{kind}{!entry.line.unrated && <RarityChip rarity={entry.line.rarity} />}</span>}
         {entry.convertedTo !== undefined && <OwnedChip text={t("store.rm.owned", { count: entry.convertedTo.toLocaleString() })} />}
       </div>
     </div>
