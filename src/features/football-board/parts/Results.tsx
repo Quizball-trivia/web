@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { SeatFriendButton } from "@/features/online-kit/SeatFriendButton";
 import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
 import type { BoardCopy } from "../board.copy";
@@ -28,9 +29,11 @@ export function sharedPlaces(state: BoardState): Array<{ seat: number; place: nu
   return out;
 }
 
-export function Results({ state, idx, mySeat, avatars, copy, onPlayAgain, coins, coinsNote, exit }: {
+export function Results({ state, idx, mySeat, avatars, copy, onPlayAgain, coins, coinsNote, exit, friendIds }: {
   state: BoardState; idx: PackIndex; mySeat: number; avatars: AvatarCustomization[]; copy: BoardCopy; onPlayAgain?: () => void;
   coins?: number | null; coinsNote?: string | null; exit?: { label: string; onExit: () => void };
+  /** The account to offer "Add friend" for, by seat (seatFriendId). */
+  friendIds?: ReadonlyArray<string | null>;
 }) {
   const p = state.phase as Extract<BoardState["phase"], { k: "over" }>;
   const winner = p.winner;
@@ -74,6 +77,7 @@ export function Results({ state, idx, mySeat, avatars, copy, onPlayAgain, coins,
             <span className="w-3 text-center text-xs font-black tabular-nums text-white/50" style={poppins}>{place}</span>
             <SeatAvatar seat={i} name={state.seats[i].name} avatar={avatars[i]} className="size-6" />
             <span className="min-w-0 flex-1 break-words text-sm font-bold leading-tight">{i === mySeat ? copy.you : state.seats[i].name}</span>
+            <SeatFriendButton friendId={friendIds?.[i]} name={state.seats[i].name} className="w-9 shrink-0 sm:w-24" />
             <TrophyRow count={state.seats[i].trophies} size="size-4" className="shrink-0" />
             <span className="shrink-0 text-right tabular-nums" style={poppins}>
               <span className="block text-xs font-black">{copy.points(state.seats[i].points)}</span>

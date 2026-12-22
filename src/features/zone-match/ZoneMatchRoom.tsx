@@ -18,6 +18,7 @@ import { useZoneCopy } from './useZoneCopy';
 import type { RoomClientRules } from '@/features/room/useRoomConnection';
 import type { RoomConnection, RoomGameScreens } from '@/features/wordgames/RoomGameShell';
 import { GameConnectionIndicator } from '@/features/game/GameConnectionIndicator';
+import { seatFriendId } from '@/features/online-kit/SeatFriendButton';
 import { useRankStakes } from '@/features/online-kit/useRankStakes';
 import type { RankStakesPayload, RoomStatePayload } from '@/lib/realtime/socket.types';
 import { SEASON_3_ENABLED } from '@/lib/config';
@@ -561,6 +562,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
   const [marked] = useState(() => isZoneQueuedMatch(snapshot.matchId));
   const stakes = useRankStakes('room', snapshot.matchId);
   const seats = seatsOf(snapshot, view.you, stakes);
+  const friendId = seatFriendId(snapshot.seats.find((s) => s.seat === (view.you === 0 ? 1 : 0)), snapshot.me.userId);
   const verdict = view.end ? { winner: view.end.winner === 'you' ? ('player' as const) : view.end.winner === 'them' ? ('opponent' as const) : null, reason: view.end.reason } : undefined;
   // A queued match goes back into the queue; a friends room goes back to its room for a rematch.
   const toQueue = () => router.push('/ranked2');
@@ -590,7 +592,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
       ) : null}
       state={view.match}
       player={seats.player}
-      opponent={seats.opponent}
+      opponent={{ ...seats.opponent, friendId }}
       onPlayAgain={queued ? toQueue : onRoom}
       playAgainLabel={queued ? 'findNew' : 'rematch'}
       onExit={onExit}

@@ -9,6 +9,7 @@
 import { fitTitle } from '@/lib/fitTitle';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
+import { SeatFriendButton } from '@/features/online-kit/SeatFriendButton';
 import { AnimatedCounter } from '@/features/game/results/AnimatedCounter';
 import { useEquippedCelebration } from '@/features/play-redesign/cosmetics/quizMatchItems';
 import { useZoneLoadouts } from './zoneMatch.loadouts';
@@ -69,6 +70,7 @@ export function FullTimeCards({
   playerScore,
   opponentScore,
   countsForm,
+  friendId,
 }: {
   player: FutSeat;
   opponent: FutSeat;
@@ -81,6 +83,8 @@ export function FullTimeCards({
   opponentScore: number;
   /** A queue match: it joins each player's form (friends rooms don't count). */
   countsForm: boolean;
+  /** The rival's account, for "Add friend" under their card. */
+  friendId?: string | null;
 }) {
   const { c } = useZoneCopy();
   const [ref, width] = useWidth();
@@ -103,7 +107,7 @@ export function FullTimeCards({
     const won = winner === side;
     const lost = winner !== null && !won;
     return (
-      <div className="flex flex-col items-center pt-8 md:pt-10" data-zm-ft-card={side} data-zm-ft-result={won ? 'won' : lost ? 'lost' : 'draw'}>
+      <div className="flex flex-col items-center self-start pt-8 md:pt-10" data-zm-ft-card={side} data-zm-ft-result={won ? 'won' : lost ? 'lost' : 'draw'}>
         <motion.div
           className="relative"
           initial={{ opacity: 0, x: side === 'player' ? -40 : 40 }}
@@ -137,6 +141,7 @@ export function FullTimeCards({
           )}
           <FutCard seat={seatOf(side)} width={cardW} slots={[]} mirror={side === 'opponent'} reaction={won ? reaction : null} />
         </motion.div>
+        {side === 'opponent' && <SeatFriendButton friendId={friendId} name={opponent.name} className={countsForm ? 'mt-3' : 'relative z-10 -mt-5'} />}
       </div>
     );
   };

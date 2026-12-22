@@ -4,6 +4,7 @@ import { useBgm } from "@/lib/sounds/useGameSounds";
 import { reloadGame } from "@/lib/reloadGame";
 import { onlineCopy } from "@/features/online-kit/copy";
 import { OnlineMatchEnded } from "@/features/online-kit/OnlineMatchEnded";
+import { seatFriendId } from "@/features/online-kit/SeatFriendButton";
 import { onlineGameById, onlineQueuePath } from "@/features/online-kit/onlineGames";
 import { useEffect, useState, type ComponentType } from "react";
 import { useRouter } from "next/navigation";
@@ -39,6 +40,7 @@ export function wordSeats(snapshot: RoomStatePayload, seats: ReadonlyArray<{ sea
     return {
       seat: s.seat, status: s.status, score: s.score, name: who?.username ?? "—",
       avatar: seatAvatar(who ?? { userId: String(s.seat), avatarCustomization: null, avatarUrl: null, isGuest: true }),
+      friendId: seatFriendId(who, snapshot.me.userId),
       ...(SEASON_3_ENABLED && who && who.flair !== undefined ? { flair: who.flair } : {}),
     };
   });

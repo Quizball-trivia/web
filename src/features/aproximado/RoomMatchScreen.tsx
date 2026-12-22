@@ -1,6 +1,7 @@
 "use client";
 
 import { useBgm } from "@/lib/sounds/useGameSounds";
+import { seatFriendId } from "@/features/online-kit/SeatFriendButton";
 import { onlineCopy } from "@/features/online-kit/copy";
 import { onlineGameById, onlineQueuePath } from "@/features/online-kit/onlineGames";
 import { OnlineMatchEnded } from "@/features/online-kit/OnlineMatchEnded";
@@ -51,6 +52,7 @@ export function toRoomView(snapshot: RoomStatePayload): AproximadoRoomView | nul
       const who = bySeat.get(s.seat);
       return {
         ...s, name: who?.username ?? "—", avatar: seatAvatar(who ?? { userId: String(s.seat), avatarCustomization: null, avatarUrl: null, isGuest: true }),
+        friendId: seatFriendId(who, snapshot.me.userId),
         ...(who && who.flair !== undefined ? { flair: who.flair } : {}),
       };
     }),

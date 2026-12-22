@@ -14,7 +14,7 @@ import { DUEL_MISSES, NAME_MS, TURN_MS, namesOf, textIn, type CxDuelState, type 
 import { ConexionesGrid } from "./ConexionesBoard";
 
 /** `away`: disconnected right now (a room match); its own label says so to a screen reader. */
-export interface CxDuelSeat { name: string; avatar: AvatarCustomization; away?: string | null; flair?: Flair | null }
+export interface CxDuelSeat { name: string; avatar: AvatarCustomization; away?: string | null; flair?: Flair | null; friendId?: string | null }
 
 function lastLine(c: ConexionesCopy, last: CxLast, who: string, mine: boolean) {
   if (mine && last.kind !== "repeat") return c.mine[last.kind];

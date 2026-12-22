@@ -1,3 +1,4 @@
+import { seatFriendId } from "@/features/online-kit/SeatFriendButton";
 import { seatAvatar } from "@/features/duel/DuelAvatar";
 import type { RoomClientRules } from "@/features/room/useRoomConnection";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
@@ -123,7 +124,7 @@ export function toRoomView(v: CodenamesServerView, snapshot: RoomStatePayload): 
       const who = bySeat.get(p.seat);
       return {
         seat: p.seat, team: p.team, scout: p.scout, sawKey: p.sawKey, status: p.status, name: who?.username ?? "—",
-        flair: who?.flair, avatar: seatAvatar(who ?? { userId: String(p.seat), avatarCustomization: null, avatarUrl: null, isGuest: true }),
+        flair: who?.flair, friendId: seatFriendId(who, snapshot.me.userId), avatar: seatAvatar(who ?? { userId: String(p.seat), avatarCustomization: null, avatarUrl: null, isGuest: true }),
       };
     }),
     starting: v.starting,

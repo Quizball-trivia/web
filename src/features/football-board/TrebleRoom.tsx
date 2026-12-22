@@ -1,5 +1,6 @@
 "use client";
 
+import { seatFriendId } from "@/features/online-kit/SeatFriendButton";
 import { useEffect, useMemo, useState } from "react";
 import { seatAvatar } from "@/features/duel/DuelAvatar";
 import { onlineCopy } from "@/features/online-kit/copy";
@@ -51,7 +52,8 @@ function useSeats(view: BoardView, snapshot: RoomStatePayload, locale: string) {
       names.push(who?.username?.trim() || (who?.userId === snapshot.me.userId ? you : "—"));
       avatars.push(seatAvatar(who ?? { userId: String(seat), avatarCustomization: null, avatarUrl: null, isGuest: true }));
     });
-    return { names, avatars };
+    const friendIds = view.seats.map((_, seat) => seatFriendId(bySeat.get(seat), snapshot.me.userId));
+    return { names, avatars, friendIds };
   }, [view.seats, snapshot.seats, snapshot.me.userId, you]);
 }
 
@@ -76,7 +78,7 @@ function TrebleBoard({ view, snapshot, room, locale }: { view: BoardView; snapsh
 
 function TrebleResults({ view, snapshot, locale, onRoom, onExit }: { view: BoardView; snapshot: RoomStatePayload; locale: string; onRoom: () => void; onExit: () => void }) {
   const mySeat = snapshot.me.seat ?? 0;
-  const { names, avatars } = useSeats(view, snapshot, locale);
+  const { names, avatars, friendIds } = useSeats(view, snapshot, locale);
   const shown = useMemo(() => fromView(view, names, mySeat, locale), [view, names, mySeat, locale]);
   const [now] = useState(() => Date.now());
   const table = snapshot.lobbyId === null;
@@ -92,7 +94,7 @@ function TrebleResults({ view, snapshot, locale, onRoom, onExit }: { view: Board
     <div className="fixed inset-0 z-40 overflow-y-auto bg-surface-page text-white">
       <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-2 pb-6 pt-3 sm:px-4 lg:max-w-6xl lg:px-8">
         <BoardScreen bare state={shown.state} idx={shown.idx} mySeat={mySeat} locale={locale} now={now} avatars={avatars}
-          onAction={() => undefined} onPlayAgain={onRoom} coins={coins} coinsNote={coinsNote} audio={false}
+          onAction={() => undefined} onPlayAgain={onRoom} coins={coins} coinsNote={coinsNote} audio={false} friendIds={friendIds}
           exit={table ? { label: onlineCopy(locale).back, onExit } : undefined} />
       </div>
     </div>

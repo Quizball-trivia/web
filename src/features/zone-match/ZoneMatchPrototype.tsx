@@ -709,6 +709,7 @@ export function FullTime({
             playerScore={mine}
             opponentScore={theirs}
             countsForm={playAgainLabel !== 'rematch'}
+            friendId={opponent.friendId}
           />
         ) : (
           <ResultsHero

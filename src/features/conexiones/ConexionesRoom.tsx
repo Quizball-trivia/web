@@ -34,7 +34,7 @@ function useDuelSeats(snapshot: RoomStatePayload, view: ConexionesServerView, aw
     const rows = wordSeats(snapshot, view.seats.map((s) => ({ seat: s.seat, status: s.status, score: view.scores[s.seat] ?? 0 })));
     const of = (seat: number): CxDuelSeat => {
       const row = rows.find((r) => r.seat === seat)!;
-      return { name: row.name, avatar: row.avatar, away: row.status === "away" ? awayLabel : null, ...(row.flair !== undefined ? { flair: row.flair } : {}) };
+      return { name: row.name, avatar: row.avatar, friendId: row.friendId, away: row.status === "away" ? awayLabel : null, ...(row.flair !== undefined ? { flair: row.flair } : {}) };
     };
     return [of(0), of(1)];
   }, [snapshot, view.seats, view.scores, awayLabel]);
