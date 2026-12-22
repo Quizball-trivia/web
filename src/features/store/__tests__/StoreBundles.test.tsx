@@ -266,3 +266,16 @@ it("a second purchase on the same page opens too", async () => {
   rerender(page());
   await waitFor(() => expect(document.querySelector('[data-opened="starter_kit"]')).not.toBeNull());
 });
+
+it("a paid bundle opens after a while even when the offers never answer", async () => {
+  mocks.loading = true;
+  mocks.params = "purchase=success&session=cs_test_slow";
+  mocks.purchase = { status: "completed", productType: "chest", productSlug: "s3_starter_kit", quote: { kind: "chest", choice: "zm_ball_comet" }, result: { totalCoins: 5000, coins: 5000, converted: [], items: [{ slug: "zm_ball_comet" }] } };
+  renderStore();
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 50)); });
+  expect(document.querySelector("[data-opened]")).toBeNull();
+  const later = Date.now() + 9000;
+  const clock = vi.spyOn(Date, "now").mockReturnValue(later);
+  await waitFor(() => expect(document.querySelector('[data-opened="starter_kit"]')).toHaveTextContent("coins zm_ball_comet"), { timeout: 3000 });
+  clock.mockRestore();
+});

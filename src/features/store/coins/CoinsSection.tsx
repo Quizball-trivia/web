@@ -52,6 +52,8 @@ import {
 const PURPLE = "#BA02E8";
 /** How long the return page keeps asking before it says the payment is still being confirmed. */
 const SLOW_AFTER_MS = 20_000;
+/** A paid bundle opens after this even if the catalogue or the offers never answer. */
+const DRAW_AFTER_MS = 8_000;
 const GIVE_UP_AFTER_MS = 5 * 60_000;
 /** Set after a card from a standard-price country was refused at the lower price: show standard prices this session. */
 const STANDARD_KEY = "qb.store.rm.standard";
@@ -254,6 +256,7 @@ export function usePurchaseReturn() {
   return {
     sessionId,
     purchase: query.data,
+    waited: now - startedAt > DRAW_AFTER_MS,
     slow: now - startedAt > SLOW_AFTER_MS,
     gaveUp: now - startedAt > GIVE_UP_AFTER_MS,
     clear,
@@ -428,8 +431,8 @@ function useShop() {
     clearReturn();
   }, [outcome, purchase, clearReturn, showStandard, locale, t]);
 
-  // A bundle's receipt draws its lines from the catalogue and the offer (items sold only inside it): wait until both answered or failed.
-  const drawable = purchase?.productType !== "chest" || ((Boolean(products) || productsQuery.isError) && (!signedIn || offersQuery.isSuccess || offersQuery.isError));
+  // A bundle's receipt draws its lines from the catalogue and the offer (items sold only inside it): wait until both answered or failed, for a while.
+  const drawable = purchase?.productType !== "chest" || back.waited || ((Boolean(products) || productsQuery.isError) && (!signedIn || offersQuery.isSuccess || offersQuery.isError));
   // The Season Pass opens on the Road page; a return here only says it is done.
   const passReturn = purchase?.quote.kind === "season_pass";
   const paid = purchase?.status === "completed" && drawable && !duplicate && !passReturn && !freezeReturn ? purchase.result : null;

@@ -42,7 +42,7 @@ async function make(name) {
     const res = await fetch('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128', {
       method: 'POST', headers: { 'xi-api-key': key, 'content-type': 'application/json' },
       body: JSON.stringify({ text, duration_seconds, prompt_influence, model_id: 'eleven_text_to_sound_v3' }),
-    });
+    }).catch((error) => ({ ok: false, status: 0, text: async () => String(error) }));
     if (res.ok) {
       const raw = join(tmp, `${name}.mp3`);
       writeFileSync(raw, Buffer.from(await res.arrayBuffer()));
@@ -52,7 +52,7 @@ async function make(name) {
       return;
     }
     const body = (await res.text()).slice(0, 300);
-    if ((res.status === 429 || res.status >= 500) && attempt < 4) { await new Promise((r) => setTimeout(r, 2000 * attempt)); continue; }
+    if ((res.status === 0 || res.status === 429 || res.status >= 500) && attempt < 4) { await new Promise((r) => setTimeout(r, 2000 * attempt)); continue; }
     failed++;
     console.error('failed', name, res.status, body);
     return;

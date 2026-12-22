@@ -8,7 +8,7 @@ import { Check } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useModalFocus } from "@/features/awards/ceremony/modal";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
-import { playSfx } from "@/lib/sounds/gameSounds";
+import { playSfx, preloadSfx } from "@/lib/sounds/gameSounds";
 import { H } from "./ChestContents";
 import type { ChestLine } from "./realMoney";
 
@@ -97,6 +97,7 @@ export function CoinRollUp({ coins, onClose }: { coins: number; onClose: () => v
   const reduce = useReducedMotion() ?? false;
   const shown = useRollUp(coins, true);
   useEffect(() => {
+    preloadSfx("openingCoins");
     const timer = window.setTimeout(() => playSfx("openingCoins"), COINS_LAND.from);
     return () => window.clearTimeout(timer);
   }, []);
