@@ -84,17 +84,20 @@ export function useRealtimeFootballGrid({
   // A start whose server reply has not arrived yet: a disconnect in that window
   // would otherwise lose it (the store is still idle, so reconnect would not retry).
   const startPendingRef = useRef(false);
+  const searchSuppressedRef = useRef(false);
   // The pressed start went out: whatever is sent after it is this page resuming, not the player asking.
   const startSentRef = useRef(false);
   const reloadedRef = useRef(false);
-  useEffect(() => { if (takePageReload()) reloadedRef.current = true; }, []);
+  // The server may hold a search nothing here shows yet: a start with no reply, or the one from before a reload.
+  const unseenSearchRef = useRef(false);
+  useEffect(() => { if (takePageReload()) reloadedRef.current = unseenSearchRef.current = true; }, []);
   const emitStart = useCallback(() => {
     startPendingRef.current = true;
     // Sent offline it would wait in the socket's buffer and go out next to the one the reconnect sends.
     if (!socket.connected) return;
     const { searchId } = useFootballGridStore.getState().search;
     const start = { locale, theme, ...(startSentRef.current ? { resume: true, ...(searchId ? { searchId } : {}) } : {}) };
-    startSentRef.current = true;
+    startSentRef.current = unseenSearchRef.current = true;
     if (startMode === 'practice_bot') socket.emit('grid:practice_bot_start', start);
     else socket.emit('grid:search_start', start);
   }, [locale, socket, startMode, theme]);
@@ -123,17 +126,19 @@ export function useRealtimeFootballGrid({
   }, [error]);
   useEffect(() => {
     // Another tab's search too: what this page sends after it is that search going on.
-    if (search.state === 'searching' && !useFootballGridStore.getState().searchCancellationPending) startSentRef.current = true;
+    if (search.state === 'searching' && !useFootballGridStore.getState().searchCancellationPending) {
+      startSentRef.current = true;
+      searchSuppressedRef.current = false;
+    }
     // The server answered (search state, also the same one again, a match or a refusal): nothing is pending any more.
     // An idle one takes back the moment play was pressed, which a start of this page's own sets.
     const ended = search.state === 'idle' && useFootballGridStore.getState().searchPressedAt === null;
-    if (search.state !== 'idle' || ended || state || error) startPendingRef.current = false;
+    if (search.state !== 'idle' || ended || state || error) startPendingRef.current = unseenSearchRef.current = false;
   }, [error, search, state]);
   const typed = useFootballGridStore((current) => current.typed);
   const serverTimeOffsetMs = useFootballGridStore((current) => current.serverTimeOffsetMs);
   const autoStartAttemptedRef = useRef(false);
   const autoStartTimerRef = useRef<number | null>(null);
-  const searchSuppressedRef = useRef(false);
   /** This screen has no search (refused over a match of another game, or ended elsewhere): Play shows where the player is. */
   const [refused, setRefused] = useState(false);
   const barrierCommandRef = useRef<{ key: string; commandId: string } | null>(null);
@@ -261,7 +266,7 @@ export function useRealtimeFootballGrid({
         }, MATCH_STARTING_RETRY_MS);
         return;
       }
-      startPendingRef.current = false;
+      startPendingRef.current = unseenSearchRef.current = false;
       searchSuppressedRef.current = true;
       if (reason === 'ACTIVE_MATCH') setRefused(true);
       else useFootballGridStore.getState().setError({ code: 'GRID_QUEUE_UNAVAILABLE', message });
@@ -379,7 +384,8 @@ export function useRealtimeFootballGrid({
     startPendingRef.current = false;
     cancelAutoStartTimer();
     const current = useFootballGridStore.getState();
-    current.requestSearchCancellation();
+    // With no search anywhere the server has nothing to answer, and the wait for it would call off the next match.
+    if (unseenSearchRef.current || current.search.state !== 'idle') current.requestSearchCancellation();
     if (current.search.searchId) socket.emit('grid:search_cancel', { searchId: current.search.searchId });
   }, [cancelAutoStartTimer, socket]);
 

@@ -251,6 +251,8 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     }
     lobbyStateReceipts += 1;
     store.setLobby(data);
+    // Joining a room ends any search: a cancel still waiting for its answer must not call off the room's match.
+    if (data.mode === 'friendly' && data.status === 'waiting') useFootballGridStore.getState().forgetSearchCancellation();
   });
 
   // A friend room's duel started (or a reconnect points back at a live one): the room screen

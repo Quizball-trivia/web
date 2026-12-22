@@ -160,6 +160,18 @@ describe('useRealtimeFootballGrid', () => {
       expect(result.current.refused).toBe(true);
     });
 
+    it('followed after its own was refused, then cancelled there: the screen lets go', () => {
+      vi.useFakeTimers();
+      const { result } = open();
+      act(() => { vi.advanceTimersByTime(500); });
+      act(() => (socket.on.mock.calls.filter(([event]) => event === 'session:blocked').at(-1)![1] as (payload: unknown) => void)({ operation: 'grid:search_start', reason: 'QUEUE_UNAVAILABLE', message: 'x' }));
+      say({ state: 'searching', searchId: 's2', queuedAt: new Date().toISOString() });
+      expect([result.current.refused, result.current.error]).toEqual([false, null]);
+      say({ state: 'idle', searchId: 's2' });
+      act(() => { vi.advanceTimersByTime(3_000); });
+      expect([starts(), result.current.refused]).toEqual([[undefined], true]);
+    });
+
     it('ended with a reason: the reason stays on screen', () => {
       vi.useFakeTimers();
       const { result } = open();
@@ -373,6 +385,20 @@ describe('useRealtimeFootballGrid', () => {
     act(() => result.current.actions.cancelSearch());
     expect(useFootballGridStore.getState().searchCancellationPending).toBe(true);
     unmount();
+  });
+
+  it('a search cancelled before anything was sent leaves no cancellation behind; one of before a reload does', () => {
+    socket.connected = false;
+    const open = () => renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+    const first = open();
+    act(() => first.result.current.actions.cancelSearch());
+    expect(socket.emit).not.toHaveBeenCalled();
+    expect(useFootballGridStore.getState().searchCancellationPending).toBe(false);
+    first.unmount();
+    reload.next = true;
+    const second = open();
+    act(() => second.result.current.actions.cancelSearch());
+    expect(useFootballGridStore.getState().searchCancellationPending).toBe(true);
   });
 
   it('acknowledges handoff and loading snapshots with their exact state version', async () => {

@@ -103,6 +103,24 @@ describe('a Tic Tac Toe search cancelled just as it was matched', () => {
     expect(useFootballGridStore.getState().state?.matchId).toBe('m2');
     __setSocketOverride(null);
   });
+
+  it('leaves the match of a friend room alone', () => {
+    const { socket, fire } = createMockSocket();
+    __setSocketOverride(socket);
+    registerSocketHandlers();
+    const room = (status: string) => fire('lobby:state' as never, {
+      lobbyId: 'room-1', mode: 'friendly', status, inviteCode: null, displayName: 'Room', isPublic: false, hostUserId: 'me', settings: {}, members: [],
+    } as never);
+    useFootballGridStore.getState().requestSearchCancellation();
+    // A room that closed says nothing about the search.
+    room('closed');
+    expect(useFootballGridStore.getState().searchCancellationPending).toBe(true);
+    room('waiting');
+    fire('grid:match_found' as never, found('m1') as never);
+    expect(socket.emit).not.toHaveBeenCalledWith('grid:forfeit', expect.anything());
+    expect(useFootballGridStore.getState().state?.matchId).toBe('m1');
+    __setSocketOverride(null);
+  });
 });
 
 it.each(['grid:state', 'grid:match_found'])('a cancelled Tic Tac Toe match that another tab had opened after all shows again (%s)', (event) => {

@@ -336,6 +336,17 @@ describe('useRealtimeAuctionMatch', () => {
     expect(socketMock.emit).not.toHaveBeenCalledWith('auction:search_start', expect.anything());
   });
 
+  it('a search followed from another tab by its line-up alone is resumed, never pressed anew', () => {
+    vi.useFakeTimers();
+    renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(200); });
+    act(() => { socketMock.trigger('auction:search_status', { searchId: 's1', locale: 'en', queuedUserCount: 2, seatsNeeded: 1, fallbackAt: null, queuedPlayers: [], botCount: 0, botPlayers: [] }); });
+    act(() => { socketMock.trigger('disconnect'); socketMock.trigger('connect'); vi.advanceTimersByTime(3_000); });
+    expect(socketMock.emit.mock.calls.filter(([name]) => name === 'auction:search_start').map(([, payload]) => payload)).toEqual([expect.objectContaining({ resume: true, searchId: 's1' })]);
+  });
+
   it('a search followed from another tab is resumed, never pressed anew', () => {
     vi.useFakeTimers();
     renderHook(() => useRealtimeAuctionMatch({

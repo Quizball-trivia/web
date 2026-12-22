@@ -96,6 +96,7 @@ interface FootballGridStoreState {
   recordPreviousGameResult: (payload: FootballGridCompletedPayload) => void;
   clearLastGameResult: () => void;
   requestSearchCancellation: () => void;
+  forgetSearchCancellation: () => void;
   /** Pairing won the race against a cancel: the match is given up unseen, so nothing it still sends may open it. */
   dropCancelledMatch: (matchId: string) => void;
   /** It is being played after all (opened in another tab): it may be shown again. */
@@ -452,6 +453,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
   }),
   clearLastGameResult: () => set({ lastGameResult: null }),
   requestSearchCancellation: () => set({ searchCancellationPending: true }),
+  forgetSearchCancellation: () => set({ searchCancellationPending: false }),
   beginFreshSearch: () => set((current) => ({
     ...resetGridState(),
     searchPressedAt: Date.now(),

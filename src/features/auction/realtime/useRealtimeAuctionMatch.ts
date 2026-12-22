@@ -954,6 +954,12 @@ export function useRealtimeAuctionMatch({
           : Date.now() + (offset ?? 0),
       });
     };
+    // Another tab's search too: what this page sends after it is that search going on.
+    const followSearch = () => {
+      startRequestedRef.current = true;
+      startSentRef.current = true;
+      startRefusedRef.current = false;
+    };
     const onSearchStarted = (payload: AuctionSearchStartedPayload) => {
       if (searchCancelledRef.current) return;
       // Once a match is found the lineup is locked in — never downgrade back to
@@ -962,15 +968,13 @@ export function useRealtimeAuctionMatch({
       if (searchRef.current?.phase === 'match_found') return;
       setError(null);
       setSearchValue(toAuctionSearchState('queued', payload));
-      startRequestedRef.current = true;
-      // Another tab's search too: what this page sends after it is that search going on.
-      startSentRef.current = true;
-      startRefusedRef.current = false;
+      followSearch();
     };
     const onSearchStatus = (payload: AuctionSearchStatusPayload) => {
       if (searchCancelledRef.current) return;
       if (searchRef.current?.phase === 'match_found') return;
       setSearchValue(toAuctionSearchState('queued', payload));
+      followSearch();
     };
     const onMatchFound = (payload: AuctionMatchFoundPayload) => {
       if (searchCancelledRef.current) {
