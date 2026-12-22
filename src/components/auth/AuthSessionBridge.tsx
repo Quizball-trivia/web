@@ -53,7 +53,10 @@ export function AuthSessionBridge() {
         event === 'PASSWORD_RECOVERY'
       ) {
         window.setTimeout(() => {
-          void useAuthStore.getState().bootstrap({ force: true });
+          void useAuthStore.getState().bootstrap(
+            // The page's own start (AppAuthGate) is usually reading the profile already.
+            event === 'INITIAL_SESSION' ? { force: true, share: true } : { force: true },
+          );
         }, 0);
       }
     });
