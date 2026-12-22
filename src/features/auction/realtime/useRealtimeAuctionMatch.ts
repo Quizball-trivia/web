@@ -385,6 +385,13 @@ export function useRealtimeAuctionMatch({
     else socket.emit('auction:search_cancel');
   }, [socket]);
 
+  // Cancelled, here or in another tab, before this screen sent its own start: that start must not follow.
+  const dropAutoStart = useCallback(() => {
+    autoStartConsumedRef.current = true;
+    if (autoStartTimerRef.current) clearTimeout(autoStartTimerRef.current);
+    autoStartTimerRef.current = null;
+  }, []);
+
   // Re-attach a freshly (re)connected socket to a live match without going
   // through search. match_found stops re-running the search on reconnect (that
   // regressed the lineup), so the routine socket swap at match entry would
@@ -452,8 +459,8 @@ export function useRealtimeAuctionMatch({
       // Storage unavailable — nothing stored to clear.
     }
 
+    searchCancelledRef.current = false;
     if (matchmakingMode === 'search') {
-      searchCancelledRef.current = false;
       setSearchValue({
         phase: 'starting',
         searchId: null,
@@ -956,6 +963,8 @@ export function useRealtimeAuctionMatch({
       setError(null);
       setSearchValue(toAuctionSearchState('queued', payload));
       startRequestedRef.current = true;
+      // Another tab's search too: what this page sends after it is that search going on.
+      startSentRef.current = true;
       startRefusedRef.current = false;
     };
     const onSearchStatus = (payload: AuctionSearchStatusPayload) => {
@@ -1034,12 +1043,7 @@ export function useRealtimeAuctionMatch({
     const onSearchCancelled = (payload: AuctionSearchCancelledPayload) => {
       searchCancelledRef.current = true;
       startRequestedRef.current = false;
-      // Cancelled in another tab before this one sent its own start: that start must not follow.
-      autoStartConsumedRef.current = true;
-      if (autoStartTimerRef.current) {
-        clearTimeout(autoStartTimerRef.current);
-        autoStartTimerRef.current = null;
-      }
+      dropAutoStart();
       activeMatchIdRef.current = null;
       setSearchValue({
         phase: 'cancelled',
@@ -1205,7 +1209,7 @@ export function useRealtimeAuctionMatch({
         matchFoundRejoinTimerRef.current = null;
       }
     };
-  }, [humanAvatarSeed, locale, selfUserId, setPendingTurnActionValue, setSearchValue, socket, updateServerTimeOffset]);
+  }, [dropAutoStart, humanAvatarSeed, locale, selfUserId, setPendingTurnActionValue, setSearchValue, socket, updateServerTimeOffset]);
 
   const actions = useMemo<AuctionActions>(() => ({
     startGame: () => {
@@ -1296,6 +1300,7 @@ export function useRealtimeAuctionMatch({
     },
     setPhase: () => {},
     cancelSearch: () => {
+      dropAutoStart();
       searchCancelledRef.current = true;
       startRequestedRef.current = false;
       activeMatchIdRef.current = null;
@@ -1318,6 +1323,7 @@ export function useRealtimeAuctionMatch({
     },
     pendingTurnAction,
   }), [
+    dropAutoStart,
     emitSearchCancel,
     attachMatchId,
     attachUnavailable,

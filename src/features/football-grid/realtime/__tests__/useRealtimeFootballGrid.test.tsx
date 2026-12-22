@@ -217,6 +217,34 @@ describe('useRealtimeFootballGrid', () => {
     expect(starts()).toBe(2);
   });
 
+  it('a search the server cannot take back after a reconnect ends with its reason', () => {
+    vi.useFakeTimers();
+    renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => useFootballGridStore.getState().setSearchState({ state: 'searching', searchId: 's1' }));
+    const connect = () => act(() => (socket.on.mock.calls.filter(([event]) => event === 'connect').at(-1)![1] as () => void)());
+    const starts = () => socket.emit.mock.calls.filter(([event]) => event === 'grid:search_start').length;
+    // An error that answers no start leaves the search alone.
+    act(() => useFootballGridStore.getState().setError({ code: 'RATE_LIMITED', message: 'x' }));
+    expect(useFootballGridStore.getState().search.state).toBe('searching');
+    connect();
+    act(() => useFootballGridStore.getState().setSearchState({ state: 'searching', searchId: 's1' }));
+    expect(useFootballGridStore.getState().search.state).toBe('searching');
+    connect();
+    act(() => useFootballGridStore.getState().setError({ code: 'GRID_QUEUE_UNAVAILABLE', message: 'x' }));
+    expect([useFootballGridStore.getState().search.state, useFootballGridStore.getState().error?.code]).toEqual(['idle', 'GRID_QUEUE_UNAVAILABLE']);
+    const sent = starts();
+    connect();
+    expect(starts()).toBe(sent);
+  });
+
+  it('a search followed on the Rejoin screen is resumed, never pressed anew', () => {
+    renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en', autoStart: false }));
+    act(() => useFootballGridStore.getState().setSearchState({ state: 'searching', searchId: 's1' }));
+    act(() => (socket.on.mock.calls.filter(([event]) => event === 'connect').at(-1)![1] as () => void)());
+    expect(socket.emit).toHaveBeenLastCalledWith('grid:search_start', expect.objectContaining({ resume: true, searchId: 's1' }));
+  });
+
   it('a cancel nobody answered does not call off the next search', async () => {
     useFootballGridStore.getState().requestSearchCancellation();
     renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));

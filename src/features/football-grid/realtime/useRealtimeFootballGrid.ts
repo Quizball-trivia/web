@@ -115,6 +115,15 @@ export function useRealtimeFootballGrid({
   const reportedAttemptIds = useFootballGridStore((current) => current.reportedAttemptIds);
   const error = useFootballGridStore((current) => current.error);
   useEffect(() => {
+    // The search on screen was asked for again and refused: it is over, and the screen shows why.
+    const latest = useFootballGridStore.getState();
+    if (error && startPendingRef.current && latest.search.state === 'searching' && !latest.searchCancellationPending) {
+      latest.setSearchState({ state: 'idle', searchId: latest.search.searchId });
+    }
+  }, [error]);
+  useEffect(() => {
+    // Another tab's search too: what this page sends after it is that search going on.
+    if (search.state === 'searching' && !useFootballGridStore.getState().searchCancellationPending) startSentRef.current = true;
     // The server answered (search state, also the same one again, a match or a refusal): nothing is pending any more.
     // An idle one takes back the moment play was pressed, which a start of this page's own sets.
     const ended = search.state === 'idle' && useFootballGridStore.getState().searchPressedAt === null;
