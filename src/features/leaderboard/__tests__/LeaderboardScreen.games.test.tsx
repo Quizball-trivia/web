@@ -73,8 +73,9 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
     expect(await screen.findByRole('radio', { name: 'Kick Off' })).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByRole('heading', { name: 'Top players in Georgia' })).toBeInTheDocument();
     expect(stripOrder(container).sort()).toEqual(['auction', 'match', 'mini-football-grid']);
-    for (const image of ['auction', 'quiz-match', 'mini-football-grid']) {
-      expect(container.querySelector(`[data-lb-game] img[src="/assets/play-redesign/grid-v2/s/${image}.webp"]`)).not.toBeNull();
+    for (const [slug, poster] of [['auction', 'auction'], ['match', 'kick-off'], ['mini-football-grid', 'tic-tac-toe']]) {
+      const art = container.querySelector<HTMLElement>(`[data-lb-game="${slug}"] [data-lb-poster]`);
+      expect(art?.style.backgroundImage).toContain(`/matchday/flat/s/${poster}.webp`);
     }
   });
 

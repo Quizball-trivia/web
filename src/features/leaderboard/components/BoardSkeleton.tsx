@@ -8,12 +8,12 @@ import type { BoardParams } from "../boards";
 const block = "rounded-md bg-white/[0.07]";
 
 /** The Season 3 game strip's height, shared with GameSelector so nothing moves when it streams in. */
-export const GAME_SELECTOR_HEIGHT_CLASS = "min-h-[80px] sm:min-h-[60px]";
+export const GAME_SELECTOR_HEIGHT_CLASS = "h-[112px] md:h-[84px]";
 
 /** The Season 3 game strip's tiles while it loads (GameSelector's tile and gap sizes). */
 export function GameStripSkeleton({ className }: { className?: string }) {
   return (
-    <div aria-hidden className={cn("grid grid-cols-3 gap-1.5 sm:gap-2", GAME_SELECTOR_HEIGHT_CLASS, className)} data-lb-games-skeleton>
+    <div aria-hidden className={cn("grid grid-cols-3 gap-3 sm:gap-4", GAME_SELECTOR_HEIGHT_CLASS, className)} data-lb-games-skeleton>
       {Array.from({ length: 3 }, (_, tile) => (
         <div key={tile} className="rounded-[13px] bg-white/[0.07]" />
       ))}
@@ -176,7 +176,7 @@ export function LeaderboardPageSkeleton({ params, soon = false }: { params: Boar
         {/* Season 3 game without a table: the play prompt, then the empty board under its heading. */}
         {soon && (
           <div className="animate-pulse space-y-5 sm:space-y-6">
-            <div className="h-[76px] rounded-[10px] border-2 border-brand-green/40 sm:h-[88px]" />
+            <div className="h-[129px] rounded-[10px] border-2 border-brand-green/40 sm:h-28" />
             <div className="space-y-3">
               <div className={cn(block, "h-6 w-1/2 sm:h-[30px]")} />
               <div className="h-[88px] rounded-[10px] border-2 border-white/10" />

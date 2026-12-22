@@ -1,6 +1,9 @@
+import { RankEmblem } from "@/components/shared/RankEmblem";
 import { TierFrameAvatar } from "@/components/TierFrameAvatar";
 import { useFrameResolver } from "@/features/flair/useCardFrame";
 import type { LeaderboardEntry } from "@/lib/domain/leaderboard";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import { useTierLabel } from "@/hooks/useTierLabel";
 import { getTierAccent } from "@/utils/tierVisuals";
 import { Trophy } from "lucide-react";
 import { useActiveEventMode } from "@/lib/hooks/useActiveEventMode";
@@ -22,6 +25,7 @@ const poppins = {
 
 export function UserRankStrip({ userEntry, pointsUnit = "RP", hideTier = false }: UserRankStripProps) {
   const frameOf = useFrameResolver();
+  const tierLabelOf = useTierLabel();
   const { isEventMode } = useActiveEventMode();
   const tierAccent = getTierAccent(userEntry.tier);
   return (
@@ -55,13 +59,15 @@ export function UserRankStrip({ userEntry, pointsUnit = "RP", hideTier = false }
         </div>
         <div className="mt-1 flex items-center gap-2 text-[10px] sm:text-xs font-fun font-black uppercase tracking-wide">
           {!hideTier && (
-            <span className="truncate" style={{ color: tierAccent }}>{userEntry.tier}</span>
+            <span className="truncate" style={{ color: tierAccent }}>{userEntry.tier ? tierLabelOf(userEntry.tier) : ""}</span>
           )}
           <span className="tabular-nums shrink-0 text-white">
             {userEntry.pointsText ?? <>{userEntry.rankPoints.toLocaleString()} {pointsUnit}</>}
           </span>
         </div>
       </div>
+
+      {SEASON_3_ENABLED && !hideTier && <RankEmblem tier={userEntry.tier} className="size-10 min-[380px]:size-14 sm:size-16" />}
 
       {/* Rank */}
       <div

@@ -67,8 +67,10 @@ export function TierFrameAvatar({
   const slug = TIER_FRAME_SLUGS[tier] ?? 'academy';
   const { frame, avatarSize } = SIZES[size];
   const frameHeight = Math.round(frame * 1.4);
+  const flair = flairFrame && flairFrame.kind !== 'tier' ? flairFrame : null;
 
-  if (!leaderboard) {
+  // Season 3 ranks have their own emblems (RankEmblem), so a board row draws a frame only where the player wears one.
+  if (!leaderboard || (SEASON_3_ENABLED && !flair)) {
     const flag = normalizeCountryCode(countryCode);
     const flagSize = Math.round(frame * 0.24);
     return (
@@ -86,7 +88,6 @@ export function TierFrameAvatar({
   }
 
   if (SEASON_3_ENABLED || fullBody) {
-    const flair = flairFrame && flairFrame.kind !== 'tier' ? flairFrame : null;
     // The card at its own shape (200:320), centred in the box.
     const cardW = frameHeight / CARD_ASPECT;
     return (

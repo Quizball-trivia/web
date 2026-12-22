@@ -3,7 +3,9 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LoaderCircle, X } from "lucide-react";
 import { SEASON_3_ENABLED } from "@/lib/config";
+import { RankEmblem } from "@/components/shared/RankEmblem";
 import { TierFrameAvatar } from "@/components/TierFrameAvatar";
+import { useTierLabel } from "@/hooks/useTierLabel";
 import { AvatarDisplay } from "@/components/AvatarDisplay";
 import {
   FOOTBALL_GRID_COPY,
@@ -85,6 +87,7 @@ function useElapsed(startedAt: number | null, finishedAt: number | null, clockOf
 }
 
 export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, tier }: { locale: Locale; initialDay?: string | null; onExit: () => void; /** The dev page's board in place of the server. */ api?: typeof gridDailyApi; tier?: StageTierChoice }) {
+  const tierLabelOf = useTierLabel();
   const copy = GRID_DAILY_COPY[locale];
   const gridCopy = FOOTBALL_GRID_COPY[locale];
   const authStatus = useAuthStore((state) => state.status);
@@ -564,6 +567,7 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
               <span className="w-6 text-center text-sm font-black tabular-nums text-white/60">{row.rank}</span>
               {SEASON_3_ENABLED ? <TierFrameAvatar leaderboard tier={row.tier ?? "Academy"} avatarCustomization={row.avatarCustomization} avatarFallback={row.avatarUrl ?? undefined} ballId={row.ballId} size="sm" /> : <AvatarDisplay customization={row.avatarCustomization ?? { base: row.avatarUrl ?? undefined }} size="sm" shape="square" />}
               <span className="min-w-0 flex-1 truncate text-sm font-bold">{row.username}</span>
+              {SEASON_3_ENABLED && <RankEmblem tier={row.tier} label={row.tier ? tierLabelOf(row.tier) : ""} className="size-7 max-[419px]:hidden" />}
               <span className="text-sm font-black tabular-nums text-brand-yellow">{row.score}/{TOTAL_CELLS}</span>
               <span className="w-14 text-right text-xs tabular-nums text-white/55">{rowTime(row.speed)}</span>
             </li>
