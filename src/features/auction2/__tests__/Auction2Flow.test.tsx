@@ -52,7 +52,7 @@ function baseState(overrides: Partial<Auction2State> = {}): Auction2State {
 
 function match(state: Auction2State, overrides: Partial<UseAuction2MatchResult> = {}): UseAuction2MatchResult {
   return {
-    state, selfSeat: state.seats[0], lastEvent: null, serverOffsetMs: 0, finished: null, error: null,
+    state, selfSeat: state.seats[0], lastEvent: null, serverOffsetMs: 0, finished: null, error: null, refusedAt: { tactic: null, transfer: null },
     bid: vi.fn(), out: vi.fn(), setFormation: vi.fn(), setTactic: vi.fn(), setTransfer: vi.fn(), setLineup: vi.fn(), forfeit: vi.fn(), reset: vi.fn(), own: null, lost: null,
     ...overrides,
   };

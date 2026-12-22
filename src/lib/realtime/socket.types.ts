@@ -986,11 +986,15 @@ export interface PublicAuctionMatchState {
 export interface AuctionStartAiMatchPayload {
   formation?: AuctionFormationName;
   locale?: 'en' | 'ka' | 'es' | 'tr' | 'ru' | 'pt' | 'de' | 'fr' | 'el' | 'it' | 'id' | 'ar';
+  /** Sent again by the page on a reconnect, not pressed: it never takes the player out of a room joined meanwhile. */
+  resume?: boolean;
 }
 
 export interface AuctionSearchStartPayload {
   formation?: AuctionFormationName;
   locale?: 'en' | 'ka' | 'es' | 'tr' | 'ru' | 'pt' | 'de' | 'fr' | 'el' | 'it' | 'id' | 'ar';
+  /** Sent again by the page on a reconnect, not pressed: it never takes the player out of a room joined meanwhile. */
+  resume?: boolean;
 }
 
 export type FootballGridDifficulty = 'easy' | 'normal' | 'hard';
@@ -1129,6 +1133,8 @@ export interface FootballGridClaimState {
 
 export interface FootballGridState {
   matchId: string;
+  /** Orders this player's matches; absent on an older backend. */
+  createdAt?: string;
   status: FootballGridStatus;
   phase: FootballGridPhase;
   board: FootballGridBoardView;
@@ -1197,6 +1203,8 @@ export interface FootballGridSearchStartPayload {
   locale?: 'en' | 'ka' | 'es' | 'tr' | 'ru' | 'pt' | 'de' | 'fr' | 'el' | 'it' | 'id' | 'ar';
   /** League pack to queue for; server defaults to 'european'. */
   theme?: string;
+  /** Sent again by the page on a reconnect, not pressed: it never takes the player out of a room joined meanwhile. */
+  resume?: boolean;
 }
 
 export interface FootballGridVersionedCommandPayload {
@@ -1342,8 +1350,6 @@ export interface FootballGridTurnResolvedPayload extends FootballGridStatePayloa
 export interface FootballGridCompletedPayload extends FootballGridStatePayload {
   terminalStateVersion: number;
   ackToken: string;
-  /** Absent on an older backend. */
-  endedAt?: string;
   samples: Array<{
     cellIndex: number;
     players: Array<{

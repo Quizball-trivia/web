@@ -158,8 +158,8 @@ export function Auction2Flow({
           onTransfer={match.setTransfer}
           transferHeld={match.own?.transfer}
           transferSynced={match.own !== null}
-          transferRefusedAt={error?.code === 'auction2_transfer_refused' ? error.at : null}
-          tacticRefusedAt={error?.code === 'auction2_busy_elsewhere' ? error.at : null}
+          transferRefusedAt={match.refusedAt.transfer}
+          tacticRefusedAt={match.refusedAt.tactic}
           finished={match.finished}
           rankResult={rank && rank.state !== 'unrated' ? <RankResultPanel result={rank} locale={locale} returnTo="/auction" className="mx-auto mt-4 w-full max-w-md" /> : null}
           rematchStatus={rematchStatus}

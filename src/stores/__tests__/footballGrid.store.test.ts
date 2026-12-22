@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { gridCommandBusy, useFootballGridStore } from '../footballGrid.store';
 import { remembersLiveMatch } from '../liveMatchHint';
 import type { FootballGridState, FootballGridSeriesInfo } from '@/lib/realtime/socket.types';
@@ -161,19 +161,94 @@ function series(gameIndex: number): FootballGridSeriesInfo {
 describe('Grid snapshot delivery ordering', () => {
   beforeEach(() => useFootballGridStore.getState().clear());
 
+  const made = (matchId: string, createdAt?: string, version = 1) => ({ ...found(matchId, version), state: state({ matchId, createdAt, stateVersion: version }) });
+  const result = (matchId: string, createdAt?: string, extra: Partial<FootballGridState> = {}) => ({
+    ...found(matchId, 9), state: state({ matchId, createdAt, phase: 'terminal', stateVersion: 9, ...extra }),
+    terminalStateVersion: 9, ackToken: matchId, samples: [],
+  }) as never;
+
   it.each([
-    ['ended before the match on screen was found', '2026-01-01T10:00:00.000Z', 'new-match'],
-    ['ended after it (played in another tab)', '2026-01-01T12:00:00.000Z', 'other-match'],
-    ['is not dated (an older server)', undefined, 'other-match'],
-  ])('a result that %s', (_what, endedAt, shown) => {
+    ['played before the one on screen', '2026-01-01T10:00:00.000Z', 'new-match'],
+    ['played after it, in another tab', '2026-01-01T12:00:00.000Z', 'other-match'],
+    ['not dated (an older server)', undefined, 'other-match'],
+  ])('the result of a match %s', (_what, createdAt, shown) => {
     const store = useFootballGridStore.getState();
-    store.setMatchFound({ ...found('new-match'), serverNow: '2026-01-01T11:00:00.000Z' });
-    store.setCompleted({ ...found('other-match', 9), state: state({ matchId: 'other-match', phase: 'terminal', stateVersion: 9 }), endedAt, terminalStateVersion: 9, ackToken: 'late', samples: [] } as never);
+    store.setMatchFound(made('new-match', '2026-01-01T11:00:00.000Z'));
+    store.setCompleted(result('other-match', createdAt));
     expect(useFootballGridStore.getState().state?.matchId).toBe(shown);
     // The match found again, as every start does: it must still be playable.
-    store.setMatchFound({ ...found('new-match', 2), serverNow: '2026-01-01T11:00:01.000Z' });
+    store.setMatchFound(made('new-match', '2026-01-01T11:00:00.000Z', 2));
     expect(useFootballGridStore.getState().state?.matchId).toBe(shown);
     if (shown === 'new-match') expect(useFootballGridStore.getState().supersededMatchIds).toEqual([]);
+  });
+
+  it('an old result stays off a board this tab first saw through a snapshot or a turn', () => {
+    const store = useFootballGridStore.getState();
+    for (const show of [
+      () => store.setState(made('new-match', '2026-01-01T11:00:00.000Z')),
+      () => store.setTurnResolved({ ...made('new-match', '2026-01-01T11:00:00.000Z'), actorUserId: 'rival', outcome: 'pass', cellIndex: null, resolvedPlayerId: null }),
+    ]) {
+      store.clear();
+      show();
+      store.setCompleted(result('old-match', '2026-01-01T10:00:00.000Z'));
+      expect(useFootballGridStore.getState()).toMatchObject({ completed: null, state: { matchId: 'new-match' } });
+    }
+  });
+
+  describe('a result that arrives while a search runs', () => {
+    const queuedAt = '2026-01-01T11:00:00.000Z';
+    const old = result('old-match', '2026-01-01T10:50:00.000Z');
+    const own = result('own-match', '2026-01-01T11:00:20.000Z');
+    const shown = () => useFootballGridStore.getState().completed?.matchId ?? null;
+
+    it.each(['searching', 'pairing', 'matched'] as const)('%s: an older match stays away, the match this search made shows', (step) => {
+      const store = useFootballGridStore.getState();
+      store.beginFreshSearch();
+      store.setSearchState({ state: 'searching', searchId: 's1', queuedAt });
+      if (step !== 'searching') store.setSearchState({ state: step, searchId: 's1' });
+      store.setCompleted(old);
+      expect(shown()).toBeNull();
+      store.setCompleted(own);
+      expect(shown()).toBe('own-match');
+    });
+
+    it('an older match stays away between pressing play and the server\'s answer, whatever this device\'s clock says', () => {
+      vi.useFakeTimers({ now: Date.parse('2031-01-01T00:00:00.000Z') });
+      try {
+        const store = useFootballGridStore.getState();
+        store.beginFreshSearch();
+        store.setCompleted({ ...(old as object), serverNow: queuedAt } as never);
+        expect(shown()).toBeNull();
+        vi.advanceTimersByTime(60_000);
+        store.setCompleted({ ...(own as object), serverNow: '2026-01-01T11:01:00.000Z' } as never);
+        expect(shown()).toBe('own-match');
+      } finally { vi.useRealTimers(); }
+    });
+
+    it('shows once the search is over or was refused', () => {
+      const store = useFootballGridStore.getState();
+      store.setSearchState({ state: 'searching', searchId: 's1', queuedAt });
+      store.setSearchState({ state: 'idle', searchId: 's1' });
+      store.setCompleted(old);
+      expect(shown()).toBe('old-match');
+      store.clear();
+      store.beginFreshSearch();
+      store.setError({ code: 'GRID_QUEUE_UNAVAILABLE', message: 'no' });
+      store.setCompleted(old);
+      expect(shown()).toBe('old-match');
+    });
+  });
+
+  it('a newer result does not keep the opponent of the board it replaces', () => {
+    const store = useFootballGridStore.getState();
+    store.setMatchFound(made('frozen', '2026-01-01T10:00:00.000Z'));
+    const [self, rival] = state().players;
+    store.setCompleted(result('next', '2026-01-01T11:00:00.000Z', { players: [self, { ...rival, userId: 'someone-else' }] }));
+    expect(useFootballGridStore.getState()).toMatchObject({ completed: { matchId: 'next' }, opponent: null, capabilities: null });
+    store.clear();
+    store.setMatchFound(made('frozen', '2026-01-01T10:00:00.000Z'));
+    store.setCompleted(result('rematch', '2026-01-01T11:00:00.000Z'));
+    expect(useFootballGridStore.getState().opponent?.id).toBe('rival');
   });
 
   it('ignores old-match snapshots and turn resolutions after the next handoff', () => {

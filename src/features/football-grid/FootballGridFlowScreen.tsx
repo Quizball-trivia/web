@@ -2940,7 +2940,7 @@ export function FootballGridFlowScreen() {
       ? (selfUserId ? seriesDone.wins[selfUserId] ?? 0 : 0)
       : grid.state.claims.filter((claim) => claim.claimantUserId === selfUserId).length;
     const theirClaims = seriesDone
-      ? (grid.opponent ? seriesDone.wins[grid.opponent.id] ?? 0 : 0)
+      ? seriesDone.wins[grid.state.players.find((seat) => seat.userId !== selfUserId)?.userId ?? ''] ?? 0
       : grid.state.claims.length - myClaims;
     const rematchPending = grid.rematch?.status === 'pending';
     const accepted = Boolean(grid.rematch?.acceptedUserIds.includes(selfUserId));

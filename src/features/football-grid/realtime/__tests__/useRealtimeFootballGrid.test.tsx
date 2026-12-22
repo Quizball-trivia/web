@@ -120,7 +120,8 @@ describe('useRealtimeFootballGrid', () => {
     socket.emit.mockClear();
     const connectHandler = socket.on.mock.calls.filter(([event]) => event === 'connect').at(-1)?.[1] as (() => void) | undefined;
     act(() => connectHandler?.());
-    expect(socket.emit).toHaveBeenCalledWith('grid:practice_bot_start', { locale: 'en', theme: 'european' });
+    // Not a new press: a room joined in another tab meanwhile must survive it.
+    expect(socket.emit).toHaveBeenCalledWith('grid:practice_bot_start', { locale: 'en', theme: 'european', resume: true });
     expect(socket.emit).not.toHaveBeenCalledWith('grid:search_start', expect.anything());
     unmount();
   });
@@ -386,7 +387,11 @@ describe('Grid ready and handoff retry recovery', () => {
     expect(starts()).toHaveLength(0);
     socket.connected = true;
     act(() => { (socket.on.mock.calls.filter(([name]) => name === 'connect').at(-1)![1] as () => void)(); });
-    expect(starts()).toHaveLength(1);
+    expect(starts()).toEqual([['grid:search_start', { locale: 'en', theme: 'european' }]]);
+    act(() => { (socket.on.mock.calls.filter(([name]) => name === 'connect').at(-1)![1] as () => void)(); });
+    expect(starts().at(-1)).toEqual(['grid:search_start', { locale: 'en', theme: 'european', resume: true }]);
+    act(() => hook.result.current.actions.startSearch());
+    expect(starts().at(-1)).toEqual(['grid:search_start', { locale: 'en', theme: 'european' }]);
     hook.unmount();
   });
 

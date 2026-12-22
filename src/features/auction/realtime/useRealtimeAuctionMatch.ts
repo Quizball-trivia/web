@@ -366,8 +366,11 @@ export function useRealtimeAuctionMatch({
     publicStateRef.current = publicState;
   }, [publicState]);
 
-  const emitAuctionSearchStart = useCallback(() => {
-    socket.emit('auction:search_start', { locale: locale, formation });
+  // The pressed start went out: whatever is sent after it is this page resuming, not the player asking.
+  const startSentRef = useRef(false);
+  const emitAuctionStart = useCallback((event: 'auction:search_start' | 'auction:practice_bot_start') => {
+    socket.emit(event, { locale: locale, formation, ...(startSentRef.current ? { resume: true } : {}) });
+    startSentRef.current = true;
   }, [formation, locale, socket]);
 
   // Re-attach a freshly (re)connected socket to a live match without going
@@ -413,6 +416,7 @@ export function useRealtimeAuctionMatch({
       autoStartTimerRef.current = null;
     }
     startRequestedRef.current = true;
+    startSentRef.current = false;
     serverTimeOffsetMsRef.current = null;
     setServerTimeOffsetMs(null);
     setPendingTurnActionValue(null);
@@ -449,17 +453,17 @@ export function useRealtimeAuctionMatch({
         botCount: 0,
         botPlayers: [],
       });
-      if (online) emitAuctionSearchStart();
+      if (online) emitAuctionStart('auction:search_start');
       return;
     }
 
     setSearchValue(null);
     if (!online) return;
-    if (matchmakingMode === 'practice') socket.emit('auction:practice_bot_start', { locale: locale, formation });
+    if (matchmakingMode === 'practice') emitAuctionStart('auction:practice_bot_start');
     else socket.emit('auction:start_ai_match', { locale: locale, formation });
   }, [
     autoStart,
-    emitAuctionSearchStart,
+    emitAuctionStart,
     enabled,
     formation,
     locale,
@@ -494,7 +498,7 @@ export function useRealtimeAuctionMatch({
       ) {
         // A practice start lost to a connection drop is retried: the server
         // re-attaches the guest to a table that did get created (idempotent).
-        socket.emit('auction:practice_bot_start', { locale: locale, formation });
+        emitAuctionStart('auction:practice_bot_start');
       } else if (
         enabled &&
         autoStart &&
@@ -508,7 +512,7 @@ export function useRealtimeAuctionMatch({
         activeSearch.phase !== 'match_found' &&
         !publicStateRef.current
       ) {
-        emitAuctionSearchStart();
+        emitAuctionStart('auction:search_start');
       }
       emitRevealReadyIfComplete();
     };
@@ -532,7 +536,7 @@ export function useRealtimeAuctionMatch({
       socket.off('connect', handleConnect);
       socket.off('disconnect', handleDisconnect);
     };
-  }, [autoStart, emitAuctionRejoinForActiveMatch, emitAuctionSearchStart, emitRevealReadyIfComplete, enabled, formation, locale, matchmakingMode, socket]);
+  }, [autoStart, emitAuctionRejoinForActiveMatch, emitAuctionStart, emitRevealReadyIfComplete, enabled, matchmakingMode, socket]);
 
   const wasSignedInRef = useRef(false);
   useEffect(() => {

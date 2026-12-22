@@ -317,6 +317,20 @@ describe('useRealtimeAuctionMatch', () => {
     }
   });
 
+  it.each(['search', 'practice'] as const)('a %s start sent again on a reconnect says it is no new press', (matchmakingMode) => {
+    vi.useFakeTimers();
+    const event = matchmakingMode === 'search' ? 'auction:search_start' : 'auction:practice_bot_start';
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode, selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    const resumes = () => socketMock.emit.mock.calls.filter(([name]) => name === event).map(([, payload]) => (payload as { resume?: boolean }).resume);
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('disconnect'); socketMock.trigger('connect'); });
+    expect(resumes()).toEqual([undefined, true]);
+    act(() => { result.current.actions.resetSearchLatch?.(); result.current.actions.startGame(3); });
+    expect(resumes().at(-1)).toBeUndefined();
+  });
+
   it('a guest who came back to a table and presses Play Again while offline gets a new one once the connection is back', () => {
     vi.useFakeTimers();
     const { result, rerender } = renderHook(({ again }: { again: boolean }) => useRealtimeAuctionMatch({

@@ -70,6 +70,21 @@ describe('useAuction2Match', () => {
     }
   });
 
+  it('remembers a refused tactic and a refused signing apart, until the next match', () => {
+    const now = vi.spyOn(Date, 'now');
+    try {
+      const { result } = open();
+      act(() => net.fire('auction2:state', state('m1', 'tournament')));
+      now.mockReturnValue(1_000);
+      act(() => net.fire('auction2:error', { code: 'auction2_busy_elsewhere', message: '' }));
+      now.mockReturnValue(2_000);
+      act(() => net.fire('auction2:error', { code: 'auction2_transfer_refused', message: '' }));
+      expect(result.current.refusedAt).toEqual({ tactic: 1_000, transfer: 2_000 });
+      act(() => result.current.reset());
+      expect(result.current.refusedAt).toEqual({ tactic: null, transfer: null });
+    } finally { now.mockRestore(); }
+  });
+
   it('a match this player has no seat in is not remembered', () => {
     open();
     const other = state('m1');

@@ -31,6 +31,8 @@ export interface UseAuction2MatchResult {
   serverOffsetMs: number;
   finished: Auction2FinishedPayload | null;
   error: Auction2MatchError | null;
+  /** When the server last refused a league tactic and a signing: each undoes only its own pick. */
+  refusedAt: { tactic: number | null; transfer: number | null };
   bid: (amount: number) => void;
   out: () => void;
   /** Before the first lot: the shape to buy for. */
@@ -60,6 +62,7 @@ function rememberAuctionMatch(matchId: string): void {
   try { window.sessionStorage.setItem(LAST_AUCTION_MATCH_KEY, matchId); } catch { /* storage unavailable */ }
 }
 
+const NOTHING_REFUSED: UseAuction2MatchResult['refusedAt'] = { tactic: null, transfer: null };
 const PAY_CHECK_MS = 20_000;
 
 function rememberedAuctionMatch(): string | null {
@@ -94,6 +97,7 @@ export function useAuction2Match(params: {
   const [serverOffsetMs, setServerOffsetMs] = useState(0);
   const [finished, setFinished] = useState<Auction2FinishedPayload | null>(null);
   const [error, setError] = useState<Auction2MatchError | null>(null);
+  const [refusedAt, setRefusedAt] = useState(NOTHING_REFUSED);
   const [own, setOwn] = useState<Auction2StatePayload['own'] | null>(null);
   const [lost, setLost] = useState<UseAuction2MatchResult['lost']>(null);
   const stateRef = useRef<Auction2State | null>(null);
@@ -163,7 +167,10 @@ export function useAuction2Match(params: {
         setLost(reason === 'quit' || reason === 'left' ? 'left' : reason === 'forfeited' ? 'away' : 'over');
         return;
       }
-      setError({ code: payload.code, message: payload.message, at: Date.now() });
+      const at = Date.now();
+      setError({ code: payload.code, message: payload.message, at });
+      if (payload.code === 'auction2_busy_elsewhere') setRefusedAt((last) => ({ ...last, tactic: at }));
+      if (payload.code === 'auction2_transfer_refused') setRefusedAt((last) => ({ ...last, transfer: at }));
     };
     // The socket may have connected (and the server pushed our state) before
     // this screen existed, and it reconnects on its own after a drop: ask.
@@ -251,6 +258,7 @@ export function useAuction2Match(params: {
     setLastEvent(null);
     setFinished(null);
     setError(null);
+    setRefusedAt(NOTHING_REFUSED);
     setOwn(null);
     setLost(null);
   }, []);
@@ -269,8 +277,8 @@ export function useAuction2Match(params: {
   );
 
   // Signed out while the screen stayed up: the match that was on it belongs to nobody here.
-  if (!enabled) return { state: null, selfSeat: null, lastEvent: null, serverOffsetMs, finished: null, error: null, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, reset, own: null, lost: null };
-  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, reset, own, lost };
+  if (!enabled) return { state: null, selfSeat: null, lastEvent: null, serverOffsetMs, finished: null, error: null, refusedAt: NOTHING_REFUSED, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, reset, own: null, lost: null };
+  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, refusedAt, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, reset, own, lost };
 }
 
 /** Re-renders on an interval and returns the server's current time; for countdowns and the league replay. */

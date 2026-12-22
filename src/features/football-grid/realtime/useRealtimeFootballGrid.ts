@@ -82,12 +82,16 @@ export function useRealtimeFootballGrid({
   // A start whose server reply has not arrived yet: a disconnect in that window
   // would otherwise lose it (the store is still idle, so reconnect would not retry).
   const startPendingRef = useRef(false);
+  // The pressed start went out: whatever is sent after it is this page resuming, not the player asking.
+  const startSentRef = useRef(false);
   const emitStart = useCallback(() => {
     startPendingRef.current = true;
     // Sent offline it would wait in the socket's buffer and go out next to the one the reconnect sends.
     if (!socket.connected) return;
-    if (startMode === 'practice_bot') socket.emit('grid:practice_bot_start', { locale, theme });
-    else socket.emit('grid:search_start', { locale, theme });
+    const start = { locale, theme, ...(startSentRef.current ? { resume: true } : {}) };
+    startSentRef.current = true;
+    if (startMode === 'practice_bot') socket.emit('grid:practice_bot_start', start);
+    else socket.emit('grid:search_start', start);
   }, [locale, socket, startMode, theme]);
   const search = useFootballGridStore((current) => current.search);
   const state = useFootballGridStore((current) => current.state);
@@ -137,6 +141,7 @@ export function useRealtimeFootballGrid({
     // last moment the outgoing match id is observable.
     markGridMatchLeftBehind(useFootballGridStore.getState().state?.matchId);
     useFootballGridStore.getState().beginFreshSearch();
+    startSentRef.current = false;
     emitStart();
   }, [cancelAutoStartTimer, emitStart, enabled]);
 
@@ -172,6 +177,7 @@ export function useRealtimeFootballGrid({
         if (latest.search.state === 'searching' || latest.search.state === 'pairing') return;
         markGridMatchLeftBehind(latest.state?.matchId);
         latest.beginFreshSearch();
+        startSentRef.current = false;
         emitStart();
       }, 250);
       return;
@@ -180,6 +186,7 @@ export function useRealtimeFootballGrid({
     // this search the moment it starts.
     markGridMatchLeftBehind(useFootballGridStore.getState().state?.matchId);
     useFootballGridStore.getState().beginFreshSearch();
+    startSentRef.current = false;
     emitStart();
   }, [autoStart, cancelAutoStartTimer, completed, emitStart, enabled, search.state, state]);
 
