@@ -164,7 +164,7 @@ function BundleCard({ chest, offer, price, disabled, tease = false, index = 0, o
               </span>
             )}
           </span>
-          <span className="flex items-center gap-1.5 text-[clamp(17px,4.3cqw,24px)] tabular-nums" style={H}>
+          <span className="flex w-fit items-center gap-1.5 text-[clamp(17px,4.3cqw,24px)] tabular-nums" style={H}>
             <CoinIcon size={21} />{chest.coins.toLocaleString()}<span className="sr-only"> {t("common.altCoins")}</span>
           </span>
           <span className="flex flex-wrap items-center gap-1.5">

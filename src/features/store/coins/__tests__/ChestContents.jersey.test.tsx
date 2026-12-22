@@ -2,7 +2,7 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ChestLine } from "../realMoney";
 
-vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "ka", t: (key: string) => key }) }));
+vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "ka", t: (key: string) => (key === "store.collection_jersey_gold_champion" ? "ოქროს ჩემპიონი" : key) }) }));
 vi.mock("@/features/store/components/CoinIcon", () => ({ CoinIcon: () => <i data-coin /> }));
 
 const { ChestContentsList } = await import("../ChestContents");
@@ -21,6 +21,12 @@ it("a jersey line shows its picture, its name in the reader's language, that it 
   expect(line).toHaveTextContent("ოქროს ჩემპიონი");
   expect(line).toHaveTextContent("profile.avatarPicker.tabJersey");
   expect(line).toHaveTextContent("cosmetics.rarity.legendary");
+});
+
+it("a jersey the server names only in English is still named in the reader's language", () => {
+  const view = render(<ChestContentsList lines={[{ ...jersey, name: { en: "Gold Champion" } }]} owned={new Map()} />);
+  expect(view.container).toHaveTextContent("ოქროს ჩემპიონი");
+  expect(view.container).not.toHaveTextContent("Gold Champion");
 });
 
 it("a jersey already owned is struck through and shows the coins it becomes", () => {

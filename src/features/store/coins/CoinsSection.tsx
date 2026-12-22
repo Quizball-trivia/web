@@ -196,7 +196,7 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, locked = busy,
             <button type="button" onClick={() => onConfirm(needsPick ? choice : null)} disabled={busy || (needsPick && !picked)}
               className="flex h-12 w-full items-center justify-center gap-2 rounded-[16px] text-[15px] uppercase text-white transition-opacity disabled:opacity-50"
               style={{ ...H, backgroundColor: PURPLE }} data-rm-continue>
-              {busy && <Loader2 className="size-4 animate-spin" />}{t("store.rm.continue")} · {nativeStore ? device.price(quote.productSlug) : formatUsd(quote.priceCents)}
+              {busy && <Loader2 className="size-4 animate-spin" />}<span>{t("store.rm.continue")} · <bdi dir="ltr">{nativeStore ? device.price(quote.productSlug) : formatUsd(quote.priceCents)}</bdi></span>
             </button>
             </div>
             </div>
