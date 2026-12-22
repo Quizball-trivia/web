@@ -85,6 +85,27 @@ describe('footballGrid.store', () => {
     useFootballGridStore.getState().setState({ matchId: 'match-1', state: state({ stateVersion: 2 }), serverNow: new Date().toISOString() });
     expect(useFootballGridStore.getState().pendingCommandId).toBeNull();
   });
+
+  it('keeps an undecided answer with the square and turn it was typed in', () => {
+    const error = { code: 'CONFLICT', message: 'undecided' };
+    const typed = () => useFootballGridStore.getState().typed;
+    const now = () => new Date().toISOString();
+    const store = useFootballGridStore.getState();
+    store.setState({ matchId: 'match-1', state: state(), serverNow: now() });
+    store.markCommandPending('command-1', 4);
+    store.setError(error);
+    expect(typed()).toEqual({ matchId: 'match-1', turnNumber: 1, cellIndex: 4, error });
+
+    // A resync of the same turn must not lose it, and a later turn must not adopt it.
+    store.setState({ matchId: 'match-1', state: state({ stateVersion: 2 }), serverNow: now() });
+    expect(typed()?.error).toBe(error);
+    store.setState({ matchId: 'match-1', state: state({ stateVersion: 3, turnNumber: 3 }), serverNow: now() });
+    expect(typed()?.turnNumber).toBe(1);
+
+    store.markCommandPending('command-2');
+    store.setError(error);
+    expect(typed()).toBeNull();
+  });
 });
 
 
