@@ -16,6 +16,9 @@ vi.mock('@/lib/realtime/useRealtimeConnection', () => ({
   useRealtimeMatchSocket: () => socket,
 }));
 
+const reload = vi.hoisted(() => ({ next: false }));
+vi.mock('@/lib/realtime/pageReload', () => ({ takePageReload: () => { const was = reload.next; reload.next = false; return was; } }));
+
 import { useRealtimeFootballGrid } from '../useRealtimeFootballGrid';
 
 function state(overrides: Partial<FootballGridState> = {}): FootballGridState {
@@ -99,6 +102,62 @@ describe('useRealtimeFootballGrid', () => {
     expect(starts()).toBe(1);
     act(() => result.current.actions.startSearch());
     expect(starts()).toBe(2);
+  });
+
+  describe('a search this page did not press', () => {
+    const starts = () => socket.emit.mock.calls.filter(([event]) => event === 'grid:search_start').map(([, payload]) => (payload as { resume?: boolean }).resume);
+    const say = (payload: object) => act(() => useFootballGridStore.getState().setSearchState(payload as never));
+    const open = () => renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+
+    it('followed from another tab: a reconnect only resumes it', () => {
+      vi.useFakeTimers();
+      say({ state: 'searching', searchId: 's1', queuedAt: new Date().toISOString() });
+      open();
+      act(() => { vi.advanceTimersByTime(500); });
+      expect(starts()).toEqual([]);
+      act(() => { (socket.on.mock.calls.filter(([event]) => event === 'connect').at(-1)![1] as () => void)(); });
+      expect(starts()).toEqual([true]);
+    });
+
+    it('followed, then ended there (a friend room was joined): not started again, and the screen lets go', () => {
+      vi.useFakeTimers();
+      say({ state: 'searching', searchId: 's1', queuedAt: new Date().toISOString() });
+      const { result } = open();
+      say({ state: 'idle', searchId: 's1' });
+      act(() => { vi.advanceTimersByTime(500); });
+      expect([starts(), result.current.refused]).toEqual([[], false]);
+      act(() => { vi.advanceTimersByTime(1_500); });
+      expect([starts(), result.current.refused]).toEqual([[], true]);
+    });
+
+    it('ended with a reason: the reason stays on screen', () => {
+      vi.useFakeTimers();
+      const { result } = open();
+      say({ state: 'searching', searchId: 's1', queuedAt: new Date().toISOString() });
+      say({ state: 'idle', searchId: 's1' });
+      act(() => useFootballGridStore.getState().setError({ code: 'GRID_QUEUE_UNAVAILABLE', message: 'x' }));
+      act(() => { vi.advanceTimersByTime(3_000); });
+      expect(result.current.refused).toBe(false);
+    });
+
+    it('its own cancelled search still on the way out: opening the page again searches', () => {
+      vi.useFakeTimers();
+      say({ state: 'searching', searchId: 's1', queuedAt: new Date().toISOString() });
+      act(() => useFootballGridStore.getState().requestSearchCancellation());
+      const { result } = open();
+      say({ state: 'idle', searchId: 's1' });
+      act(() => { vi.advanceTimersByTime(3_000); });
+      expect([starts(), result.current.refused]).toEqual([[undefined], false]);
+    });
+
+    it('after a reload the page resumes; the next start is a press again', () => {
+      vi.useFakeTimers();
+      reload.next = true;
+      const { result } = open();
+      act(() => { vi.advanceTimersByTime(500); });
+      act(() => result.current.actions.startSearch());
+      expect(starts()).toEqual([true, undefined]);
+    });
   });
 
   it('a match being set up is waited for: the search stays and asks again', () => {

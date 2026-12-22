@@ -129,8 +129,13 @@ export function useAuction2Match(params: {
       if (payload.matchId === dismissedRef.current) return;
       const current = stateRef.current;
       if (current && current.matchId === payload.matchId && payload.stateVersion < current.version) return;
-      // Another match than the one that was here: its result is not this one's.
-      if (current && current.matchId !== payload.matchId) setFinished(null);
+      // Another match than the one that was here: its result, choices and refusals are not this one's.
+      if (current && current.matchId !== payload.matchId) {
+        setFinished(null);
+        setOwn(null);
+        setError(null);
+        setRefusedAt(NOTHING_REFUSED);
+      }
       stateRef.current = payload.state;
       setState(payload.state);
       if (payload.own) setOwn(payload.own);

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRealtimeMatchSocket } from '@/lib/realtime/useRealtimeConnection';
+import { takePageReload } from '@/lib/realtime/pageReload';
 import { reconnectSocket } from '@/lib/realtime/socket-client';
 import { logger } from '@/utils/logger';
 import type { AuctionActions, AuctionPendingTurnAction } from '../hooks/useAuctionGame';
@@ -368,6 +369,7 @@ export function useRealtimeAuctionMatch({
 
   // The pressed start went out: whatever is sent after it is this page resuming, not the player asking.
   const startSentRef = useRef(false);
+  useEffect(() => { if (takePageReload()) startSentRef.current = true; }, []);
   // Answered with a refusal or an error, which is on screen: only the player asks again.
   const startRefusedRef = useRef(false);
   const emitAuctionStart = useCallback((event: 'auction:search_start' | 'auction:practice_bot_start') => {
@@ -600,7 +602,7 @@ export function useRealtimeAuctionMatch({
     autoStartTimerRef.current = setTimeout(() => {
       autoStartTimerRef.current = null;
       autoStartConsumedRef.current = true;
-      requestStart();
+      requestStart({ automatic: true });
     }, POST_CONNECT_AUCTION_HYDRATION_GRACE_MS);
     return () => {
       if (autoStartTimerRef.current) {

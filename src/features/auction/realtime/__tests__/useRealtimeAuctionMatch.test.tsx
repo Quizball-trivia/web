@@ -7,6 +7,8 @@ import type {
   PublicAuctionRoundState,
 } from '@/lib/realtime/socket.types';
 import { LAST_AUCTION_MATCH_KEY } from '@/stores/auctionActiveMatch.store';
+const reload = vi.hoisted(() => ({ next: false }));
+vi.mock('@/lib/realtime/pageReload', () => ({ takePageReload: () => { const was = reload.next; reload.next = false; return was; } }));
 import { useRealtimeAuctionMatch } from '../useRealtimeAuctionMatch';
 
 type Handler = (payload?: unknown) => void;
@@ -293,6 +295,18 @@ describe('useRealtimeAuctionMatch', () => {
     // Its connection lost before an answer: this one is.
     act(() => { socketMock.trigger('disconnect'); socketMock.trigger('connect'); });
     expect(starts()).toBe(3);
+  });
+
+  it.each(['search', 'practice'] as const)('a %s that a reloaded page starts by itself is no new press', (matchmakingMode) => {
+    vi.useFakeTimers();
+    reload.next = true;
+    const event = matchmakingMode === 'search' ? 'auction:search_start' : 'auction:practice_bot_start';
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode, selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { result.current.actions.retry?.(); });
+    expect(socketMock.emit.mock.calls.filter(([name]) => name === event).map(([, payload]) => (payload as { resume?: boolean }).resume)).toEqual([true, undefined]);
   });
 
   it('a retry the screen makes by itself is no new press; the player\'s own is', () => {

@@ -197,7 +197,8 @@ describe('Grid snapshot delivery ordering', () => {
 
   describe('a result that arrives while a search runs', () => {
     const queuedAt = '2026-01-01T11:00:00.000Z';
-    const old = result('old-match', '2026-01-01T10:50:00.000Z');
+    // Called off by the very search that runs now, a moment after it was dealt.
+    const old = result('old-match', '2026-01-01T10:59:57.500Z');
     const own = result('own-match', '2026-01-01T11:00:20.000Z');
     const shown = () => useFootballGridStore.getState().completed?.matchId ?? null;
 

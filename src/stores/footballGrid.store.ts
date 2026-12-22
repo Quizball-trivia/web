@@ -162,7 +162,7 @@ function shouldIgnoreSnapshot(current: FootballGridStoreState, payload: Football
 }
 
 /** Search and match times come from two server clocks; a match its own search made must never look older than it. */
-const SEARCH_CLOCK_SLACK_MS = 5_000;
+const SEARCH_CLOCK_SLACK_MS = 1_000;
 
 /** The missed result of an earlier match: it comes when the player is next online, and may land on the next board or search. */
 function isEarlierMatch(current: FootballGridStoreState, payload: FootballGridCompletedPayload): boolean {

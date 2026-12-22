@@ -1453,7 +1453,7 @@ export function SeriesSplash({
 }) {
   const series = result.series;
   const myWins = selfUserId ? series.wins[selfUserId] ?? 0 : 0;
-  const theirWins = opponent ? series.wins[opponent.id] ?? 0 : 0;
+  const theirWins = rivalWins(series, selfUserId);
   const gameTitle = !result.winnerUserId
     ? fill(copy.gameDrawn, { n: series.gameIndex })
     : result.winnerUserId === selfUserId
@@ -1746,6 +1746,11 @@ export function MatchBoard({
 export function usedCellOf(state: FootballGridState, result: Pick<FootballGridCommandResultPayload, 'matchId' | 'outcome' | 'resolvedPlayerId'> | null): number | null {
   if (!result || result.matchId !== state.matchId || result.outcome !== 'already_used' || !result.resolvedPlayerId) return null;
   return state.claims.find((claim) => claim.footballPlayerId === result.resolvedPlayerId)?.cellIndex ?? null;
+}
+
+/** By the score itself: a tab that missed the handoff knows no opponent. */
+export function rivalWins(series: Pick<FootballGridSeriesInfo, 'wins'>, selfUserId: string | null): number {
+  return Object.entries(series.wins).find(([userId]) => userId !== selfUserId)?.[1] ?? 0;
 }
 
 export function gridFriendTarget(
@@ -2940,7 +2945,7 @@ export function FootballGridFlowScreen() {
       ? (selfUserId ? seriesDone.wins[selfUserId] ?? 0 : 0)
       : grid.state.claims.filter((claim) => claim.claimantUserId === selfUserId).length;
     const theirClaims = seriesDone
-      ? seriesDone.wins[grid.state.players.find((seat) => seat.userId !== selfUserId)?.userId ?? ''] ?? 0
+      ? rivalWins(seriesDone, selfUserId)
       : grid.state.claims.length - myClaims;
     const rematchPending = grid.rematch?.status === 'pending';
     const accepted = Boolean(grid.rematch?.acceptedUserIds.includes(selfUserId));

@@ -13,6 +13,7 @@ import { ArrowRight } from 'lucide-react';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { useQuizMatchItems } from '@/features/play-redesign/cosmetics/quizMatchItems';
 import { useEnsureGuestPrincipal, useRealtimePrincipal } from '@/lib/realtime/realtime-principal';
+import { takePageReload } from '@/lib/realtime/pageReload';
 import { useRealtimeConnection } from '@/lib/realtime/useRealtimeConnection';
 import { getSocket } from '@/lib/realtime/socket-client';
 import { useRealtimeMatchStore } from '@/stores/realtimeMatch.store';
@@ -269,6 +270,8 @@ export function ZoneMatchQueueScreen() {
   useEffect(() => {
     if (SEASON_3_ENABLED && loading && guestStatus === 'refused') routerRef.current.replace('/play');
   }, [loading, guestStatus]);
+  const reloadedRef = useRef(false);
+  useEffect(() => { if (takePageReload()) reloadedRef.current = true; }, []);
   // Play online is the confirmation. Defer the emit until the route is mounted
   // so a Strict Mode mount/cleanup or a quick Back cannot leave a queued start.
   useEffect(() => {
@@ -276,7 +279,9 @@ export function ZoneMatchQueueScreen() {
     const timer = window.setTimeout(() => {
       if (started.current || leftRef.current || attemptRef.current || matchedRef.current || followRef.current) return;
       started.current = true;
-      findMatch();
+      // Reloaded while in a room (joined in another tab): searching would take the player out of it.
+      if (reloadedRef.current && useRealtimeMatchStore.getState().sessionState?.waitingLobbyId) routerRef.current.replace('/play');
+      else findMatch();
     }, 0);
     return () => window.clearTimeout(timer);
   }, [loading, sessionReady, attempt, found, findMatch]);

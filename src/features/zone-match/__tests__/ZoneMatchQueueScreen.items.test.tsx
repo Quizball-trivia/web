@@ -36,6 +36,9 @@ vi.mock("@/features/play-redesign/cosmetics/quizMatchItems", () => ({
   }),
 }));
 
+const reload = vi.hoisted(() => ({ next: false }));
+vi.mock("@/lib/realtime/pageReload", () => ({ takePageReload: () => { const was = reload.next; reload.next = false; return was; } }));
+
 import { ZoneMatchQueueScreen } from "../ZoneMatchQueueScreen";
 import { retireStadiumHandoff, stadiumHandoff } from "../search/stadiumHandoff";
 import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
@@ -55,6 +58,19 @@ describe("Kick Off queue (Season 3)", () => {
     socket.reset(); replace.mockClear(); account.signedIn = true; account.lockerFailed = false; sessionStorage.clear();
     socket.connected = true;
     useRealtimeMatchStore.setState({ sessionState: null });
+  });
+
+  it("a reload while in a friend room (joined in another tab) goes to Play; a press there still searches", async () => {
+    const inRoom = { queueSearchId: null, waitingLobbyId: "room-1" } as never;
+    reload.next = true;
+    const view = render(<ZoneMatchQueueScreen />);
+    act(() => { useRealtimeMatchStore.setState({ sessionState: inRoom }); socket.fire("session:state", {}); });
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/play"));
+    expect(starts()).toHaveLength(0);
+    view.unmount();
+    render(<ZoneMatchQueueScreen />);
+    act(() => { useRealtimeMatchStore.setState({ sessionState: inRoom }); });
+    await searching();
   });
 
   it("searches immediately with only the attempt id", async () => {

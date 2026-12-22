@@ -70,6 +70,16 @@ describe('useAuction2Match', () => {
     }
   });
 
+  it('another match starts with nothing of the one before it', () => {
+    const { result } = open();
+    act(() => net.fire('auction2:state', { ...state('m1', 'finished', 9), own: { formation: '3-5-2', formationReady: true } }));
+    act(() => net.fire('auction2:error', { code: 'auction2_transfer_refused', message: '' }));
+    act(() => net.fire('auction2:state', state('m1', 'finished', 10)));
+    expect(result.current.own?.formation).toBe('3-5-2');
+    act(() => net.fire('auction2:state', state('m2', 'created')));
+    expect([result.current.own, result.current.error, result.current.refusedAt.transfer]).toEqual([null, null, null]);
+  });
+
   it('remembers a refused tactic and a refused signing apart, until the next match', () => {
     const now = vi.spyOn(Date, 'now');
     try {

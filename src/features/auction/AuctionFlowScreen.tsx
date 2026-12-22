@@ -539,6 +539,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
   if (auction2.state) {
     return (
       <Auction2Flow
+        key={auction2.state.matchId}
         match={auction2}
         state={auction2.state}
         selfCustomization={avatarCustomization}

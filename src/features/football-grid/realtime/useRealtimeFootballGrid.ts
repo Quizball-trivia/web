@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRealtimeMatchSocket } from '@/lib/realtime/useRealtimeConnection';
+import { takePageReload } from '@/lib/realtime/pageReload';
 import { gridCommandBusy as commandBusy, useFootballGridStore } from '@/stores/footballGrid.store';
 import type { FootballGridState, SessionBlockedPayload } from '@/lib/realtime/socket.types';
 import { createRealtimeCommandId } from '@/lib/realtime/command-id';
@@ -29,6 +30,7 @@ interface UseRealtimeFootballGridOptions {
 const PENDING_COMMAND_TIMEOUT_MS = 5_000;
 const BARRIER_RETRY_INITIAL_MS = 1_000;
 const BARRIER_RETRY_MAX_MS = 4_000;
+const SEARCH_END_REASON_MS = 1_000;
 const MATCH_STARTING_RETRY_MS = 2_500;
 
 /** A "Prove it" challenge is being decided: no answers, passes or draw offers until it is. */
@@ -84,6 +86,8 @@ export function useRealtimeFootballGrid({
   const startPendingRef = useRef(false);
   // The pressed start went out: whatever is sent after it is this page resuming, not the player asking.
   const startSentRef = useRef(false);
+  const reloadedRef = useRef(false);
+  useEffect(() => { if (takePageReload()) reloadedRef.current = true; }, []);
   const emitStart = useCallback(() => {
     startPendingRef.current = true;
     // Sent offline it would wait in the socket's buffer and go out next to the one the reconnect sends.
@@ -118,7 +122,7 @@ export function useRealtimeFootballGrid({
   const autoStartAttemptedRef = useRef(false);
   const autoStartTimerRef = useRef<number | null>(null);
   const searchSuppressedRef = useRef(false);
-  /** The server refused this screen's search: the player is in a match of another game. */
+  /** This screen has no search (refused over a match of another game, or ended elsewhere): Play shows where the player is. */
   const [refused, setRefused] = useState(false);
   const barrierCommandRef = useRef<{ key: string; commandId: string } | null>(null);
   const acknowledgedCompletionTokenRef = useRef<string | null>(null);
@@ -161,7 +165,12 @@ export function useRealtimeFootballGrid({
     // A terminal state does NOT block auto-start: setCompleted writes both
     // `completed` and a terminal `state`. A `matched` search left over from a
     // finished match is not a live search either; searching/pairing are.
-    if (search.state === 'searching' || search.state === 'pairing') return;
+    if (search.state === 'searching' || search.state === 'pairing') {
+      // Another tab's search, followed here: what ends or resumes it is no press of this page. (One this page is
+      // cancelling is on its way out, and the search asked for follows it.)
+      if (!useFootballGridStore.getState().searchCancellationPending) autoStartAttemptedRef.current = startSentRef.current = true;
+      return;
+    }
     autoStartAttemptedRef.current = true;
     if (completed) {
       // A redelivered result from a match that terminated while the user was
@@ -177,7 +186,7 @@ export function useRealtimeFootballGrid({
         if (latest.search.state === 'searching' || latest.search.state === 'pairing') return;
         markGridMatchLeftBehind(latest.state?.matchId);
         latest.beginFreshSearch();
-        startSentRef.current = false;
+        startSentRef.current = reloadedRef.current;
         emitStart();
       }, 250);
       return;
@@ -186,9 +195,24 @@ export function useRealtimeFootballGrid({
     // this search the moment it starts.
     markGridMatchLeftBehind(useFootballGridStore.getState().state?.matchId);
     useFootballGridStore.getState().beginFreshSearch();
-    startSentRef.current = false;
+    startSentRef.current = reloadedRef.current;
     emitStart();
   }, [autoStart, cancelAutoStartTimer, completed, emitStart, enabled, search.state, state]);
+  // The search on screen ended without a match or a reason (cancelled in another tab, a friend room joined): the screen
+  // would show it running for ever.
+  const searchedRef = useRef(false);
+  useEffect(() => {
+    if (search.state !== 'idle') { searchedRef.current = true; return; }
+    if (!searchedRef.current) return;
+    searchedRef.current = false;
+    if (state || searchSuppressedRef.current || startPendingRef.current) return;
+    // The reason, when there is one, follows at once.
+    const timer = window.setTimeout(() => {
+      const latest = useFootballGridStore.getState();
+      if (latest.search.state === 'idle' && !latest.state && !latest.error && !startPendingRef.current) setRefused(true);
+    }, SEARCH_END_REASON_MS);
+    return () => window.clearTimeout(timer);
+  }, [search.state, state]);
 
   useEffect(() => () => {
     if (cancelAutoStartTimer()) autoStartAttemptedRef.current = false;

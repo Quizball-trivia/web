@@ -8,6 +8,7 @@ import { seatAvatar } from "@/features/duel/DuelAvatar";
 import { onlineCopy } from "@/features/online-kit/copy";
 import type { OnlineGameEntry } from "@/features/online-kit/onlineGames";
 import { useRoomQueue } from "@/features/online-kit/useRoomQueue";
+import { useStartOnOpen } from "@/features/online-kit/useStartOnOpen";
 import { useRealtimePrincipal } from "@/lib/realtime/realtime-principal";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
@@ -59,13 +60,8 @@ export function TrebleQueue({ game }: { game: OnlineGameEntry }) {
     ? { userId: principal.userId, avatarCustomization: principal.guest.avatarCustomization ?? null, avatarUrl: null, isGuest: true }
     : { userId: principal.userId ?? "me", avatarCustomization: authUser?.avatar_customization ?? null, avatarUrl: authUser?.avatar_url ?? null, isGuest: false };
 
-  const started = useRef(false);
-  const { ready, synced, start, phase } = queue;
-  useEffect(() => {
-    if (!ready || !synced || started.current) return;
-    started.current = true;
-    if (phase === "idle") start();
-  }, [ready, synced, phase, start]);
+  const { ready, phase } = queue;
+  useStartOnOpen(queue, () => router.push("/play"));
 
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
