@@ -7,7 +7,8 @@
 import { useMemo } from 'react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { Locale } from '@/lib/i18n/locale-config';
-import { FLAIR_COPY, fill } from '@/features/flair/copy';
+import { fill, useFlairCopy, type FlairCopy } from '@/features/flair/copy';
+import { en as flairEn } from '@/features/flair/copy/en';
 import { countryLabel } from '@/features/leaderboard/boards';
 import { KA_COUNTRIES } from '@/lib/i18n/kaCountries';
 import { de } from './de';
@@ -66,6 +67,8 @@ const groupThousands = (n: number, sep: string) => Math.round(n).toString().repl
 
 export interface SeasonText {
   c: SeasonCopy;
+  /** The identity copy (titles, badges, games) in the same language. */
+  flair: FlairCopy;
   locale: Locale;
   f: (template: string, params?: Record<string, string | number | null | undefined>) => string;
   num: (n: number | null | undefined) => string;
@@ -81,16 +84,17 @@ export interface SeasonText {
   game: (key: string) => string;
 }
 
-export function seasonText(locale: Locale, t?: (key: string) => string): SeasonText {
+export function seasonText(locale: Locale, t?: (key: string) => string, flair: FlairCopy = flairEn): SeasonText {
   const c = SEASON_COPY[locale] ?? en;
-  const games = (FLAIR_COPY[locale] ?? FLAIR_COPY.en).games as Record<string, string>;
-  if (locale === 'ka' && !supported('ka')) return georgian(c, games, t);
+  const games = flair.games as Record<string, string>;
+  if (locale === 'ka' && !supported('ka')) return georgian(c, flair, t);
   const date = (iso: string, opts: Intl.DateTimeFormatOptions) => {
     const d = new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso);
     return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(locale, { timeZone: 'Asia/Tbilisi', ...opts });
   };
   return {
     c,
+    flair,
     locale,
     f: (template, params = {}) => fill(template, params),
     num: (n) => (n == null ? '–' : Math.round(n).toLocaleString(locale)),
@@ -119,13 +123,15 @@ function gameNameOf(games: Record<string, string>, t: ((key: string) => string) 
 }
 
 /** Georgian without Intl's help (see KA). */
-export function georgian(c: SeasonCopy, games: Record<string, string>, t?: (key: string) => string): SeasonText {
+export function georgian(c: SeasonCopy, flair: FlairCopy, t?: (key: string) => string): SeasonText {
+  const games = flair.games as Record<string, string>;
   const day = (iso: string) => {
     const p = tbilisi(iso);
     return p ? `${p.d} ${KA.monthsShort[p.m]}` : iso;
   };
   return {
     c,
+    flair,
     locale: 'ka',
     f: (template, params = {}) => fill(template, params),
     num: (n) => (n == null ? '–' : groupThousands(n, '\u00a0')),
@@ -148,5 +154,6 @@ export function georgian(c: SeasonCopy, games: Record<string, string>, t?: (key:
 
 export function useSeasonText(): SeasonText {
   const { locale, t } = useLocale();
-  return useMemo(() => seasonText(locale as Locale, t as unknown as (key: string) => string), [locale, t]);
+  const { copy: flair } = useFlairCopy();
+  return useMemo(() => seasonText(locale as Locale, t as unknown as (key: string) => string, flair), [locale, t, flair]);
 }

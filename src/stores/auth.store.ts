@@ -27,7 +27,8 @@ type AuthState = {
   hasBootstrapped: boolean;
   /** `share`: a profile read already under way for this session will do (never after the account was just edited). */
   bootstrap: (options?: { force?: boolean; share?: boolean }) => Promise<void>;
-  setAuthenticated: (user: User) => void;
+  /** `owner`: the Supabase user who just signed in. Without it this is an edit of the shown account, dropped if another one replaced it. */
+  setAuthenticated: (user: User, owner?: string) => void;
   setAnonymous: () => void;
   setBanned: () => void;
   patchProgression: (progression: User["progression"]) => void;
@@ -102,6 +103,26 @@ function wait(ms: number): Promise<void> {
 // A late profile response must never sign out or replace a newer login.
 let bootstrapGeneration = 0;
 
+/** The Supabase user behind the shown profile (their ids differ): tells a refresh from a switch to another account. */
+let shownOwner: { profile: string; owner: string } | null = null;
+
+function rememberOwner(user: User, owner: string | undefined): void {
+  if (owner) shownOwner = { profile: user.id, owner };
+  else if (shownOwner?.profile !== user.id) shownOwner = null;
+}
+
+/** The Supabase user the newest start reads the profile of. */
+let startOwner: string | undefined;
+
+/** An edit saved for an account that another one has replaced, on screen or in the start now running. */
+function belongsToReplacedAccount(user: User, shown: User | null): boolean {
+  if (shown && shown.id !== user.id) return true;
+  return Boolean(startOwner && shownOwner?.profile === user.id && shownOwner.owner !== startOwner);
+}
+
+/** The newest start. One that it replaced settles with it, so its caller never goes on while the account still loads. */
+let newestStart: Promise<void> | null = null;
+
 /** The profile read now running, for the very next start with the same session (nothing signed in or out between them). */
 let profileRead: { token: string; generation: number; user: Promise<User> } | null = null;
 
@@ -130,14 +151,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   status: "loading",
   user: null,
   hasBootstrapped: false,
-  setAuthenticated: (user) => {
+  setAuthenticated: (user, owner) => {
+    if (!owner && belongsToReplacedAccount(user, get().user)) return;
+    startOwner = owner;
     bootstrapGeneration++;
+    rememberOwner(user, owner);
     cancelRecovery(true);
     set({ status: "authenticated", user, hasBootstrapped: true });
     syncAnalyticsUser(user);
   },
   setAnonymous: () => {
     bootstrapGeneration++;
+    startOwner = undefined;
+    shownOwner = null;
     cancelRecovery(true);
     clearLocalSession();
     clearCampaignAttribution();
@@ -146,6 +172,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
   setBanned: () => {
     bootstrapGeneration++;
+    startOwner = undefined;
+    shownOwner = null;
     // Tear down the local session like a sign-out, but land on the dedicated
     // "banned" status so the app root renders the ACCOUNT BANNED screen instead
     // of the anonymous landing page.
@@ -192,83 +220,101 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       return;
     }
 
-    const generation = ++bootstrapGeneration;
-    const stale = () => generation !== bootstrapGeneration;
-    if (status !== "loading" && !hasAuthenticatedUser) {
-      set({ status: "loading" });
-    }
-
-    try {
-      clearTokens();
-      const session = await getSupabaseSession();
-      if (stale()) return;
-      if (!session?.access_token) {
-        logger.info("Auth bootstrap anonymous: no Supabase session");
-        get().setAnonymous();
-        return;
+    const start = async (): Promise<void> => {
+      const generation = ++bootstrapGeneration;
+      let owner: string | undefined;
+      const stale = () => generation !== bootstrapGeneration;
+      if (status !== "loading" && !hasAuthenticatedUser) {
+        set({ status: "loading" });
       }
 
-      const user = await readProfile(session.access_token, generation, options?.share ?? false);
-      if (stale()) return;
-      logger.info("Auth bootstrap success");
-      cancelRecovery(true);
-      set({ status: "authenticated", user, hasBootstrapped: true });
-      syncAnalyticsUser(user);
-    } catch (error) {
-      if (stale()) return;
-      logger.warn("Auth bootstrap failed", error);
-      if (isBannedAuthError(error)) {
-        logger.warn("Auth bootstrap: account banned");
-        get().setBanned();
-        return;
-      }
-      if (isAuthFailure(error)) {
-        try {
-          await signOutLocal();
-        } catch {
-          // Best-effort; local app state still becomes anonymous.
-        }
-        if (!stale()) get().setAnonymous();
-        return;
-      }
-
-      await wait(BOOTSTRAP_TRANSIENT_RETRY_MS);
-      if (stale()) return;
       try {
+        clearTokens();
         const session = await getSupabaseSession();
         if (stale()) return;
         if (!session?.access_token) {
+          logger.info("Auth bootstrap anonymous: no Supabase session");
           get().setAnonymous();
           return;
         }
-        const user = await fetchCurrentUser();
+        startOwner = owner = session.user?.id;
+
+        const user = await readProfile(session.access_token, generation, options?.share ?? false);
         if (stale()) return;
-        logger.info("Auth bootstrap transient retry success");
+        logger.info("Auth bootstrap success");
         cancelRecovery(true);
+        rememberOwner(user, owner);
         set({ status: "authenticated", user, hasBootstrapped: true });
         syncAnalyticsUser(user);
-      } catch (retryError) {
+      } catch (error) {
         if (stale()) return;
-        if (isBannedAuthError(retryError)) {
-          logger.warn("Auth bootstrap retry: account banned");
+        logger.warn("Auth bootstrap failed", error);
+        if (isBannedAuthError(error)) {
+          logger.warn("Auth bootstrap: account banned");
           get().setBanned();
           return;
         }
-        if (isAuthFailure(retryError)) {
-          logger.warn("Auth bootstrap transient retry failed terminally");
-          get().setAnonymous();
+        if (isAuthFailure(error)) {
+          try {
+            await signOutLocal();
+          } catch {
+            // Best-effort; local app state still becomes anonymous.
+          }
+          if (!stale()) get().setAnonymous();
           return;
         }
-        if (hasAuthenticatedUser) {
-          logger.warn("Auth bootstrap transient retry failed; keeping authenticated session", retryError);
-          return;
+
+        await wait(BOOTSTRAP_TRANSIENT_RETRY_MS);
+        if (stale()) return;
+        try {
+          const session = await getSupabaseSession();
+          if (stale()) return;
+          if (!session?.access_token) {
+            get().setAnonymous();
+            return;
+          }
+          startOwner = owner = session.user?.id;
+          const user = await fetchCurrentUser();
+          if (stale()) return;
+          logger.info("Auth bootstrap transient retry success");
+          cancelRecovery(true);
+          rememberOwner(user, owner);
+          set({ status: "authenticated", user, hasBootstrapped: true });
+          syncAnalyticsUser(user);
+        } catch (retryError) {
+          if (stale()) return;
+          if (isBannedAuthError(retryError)) {
+            logger.warn("Auth bootstrap retry: account banned");
+            get().setBanned();
+            return;
+          }
+          if (isAuthFailure(retryError)) {
+            logger.warn("Auth bootstrap transient retry failed terminally");
+            get().setAnonymous();
+            return;
+          }
+          const switched = Boolean(owner && shownOwner && shownOwner.profile === get().user?.id && shownOwner.owner !== owner);
+          if (hasAuthenticatedUser && !switched) {
+            logger.warn("Auth bootstrap transient retry failed; keeping authenticated session", retryError);
+            return;
+          }
+          logger.warn("Auth bootstrap transient retry failed; keeping session", retryError);
+          if (switched) {
+            resetGuestJourneyMember();
+            resetUser();
+            set({ user: null });
+          }
+          set({ status: "loading" });
+          scheduleRecovery(() => {
+            if (get().status === "loading") void get().bootstrap({ force: true });
+          });
         }
-        logger.warn("Auth bootstrap transient retry failed; keeping session", retryError);
-        set({ status: "loading" });
-        scheduleRecovery(() => {
-          if (get().status === "loading") void get().bootstrap({ force: true });
-        });
       }
+    };
+    newestStart = start();
+    for (let settled: Promise<void> | null = null; newestStart !== settled;) {
+      settled = newestStart;
+      await settled;
     }
   },
   logout: async () => {

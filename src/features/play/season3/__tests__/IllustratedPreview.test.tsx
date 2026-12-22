@@ -33,7 +33,7 @@ it.each([true, false])("previews ranked and library games on keyboard focus with
   const cards = buildSeason3Cards({
     online: [{ id: "auction", title: "Auction", description: "" }],
     pages: [{ slug: "football-treble", title: "Football Treble", description: "", href: "/treble" }],
-    dailyModes: [], coinModes: [], newSlugs: [], locale: "en",
+    dailyModes: [], coinModes: [], newSlugs: [],
     isDailyCompleted: () => false, coinRewardFor: () => undefined,
   });
   const env = { isGuest, favs: [], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
@@ -66,7 +66,7 @@ it("sorts ranked cards and the library by weekly players only, whatever was pinn
       { id: "auction", title: "Auction", description: "" },
     ],
     pages: ["football-horserace", "football-treble"].map(slug => ({ slug, title: slug, description: "", href: "/" + slug })),
-    dailyModes: [], coinModes: [], newSlugs: [], locale: "en",
+    dailyModes: [], coinModes: [], newSlugs: [],
     isDailyCompleted: () => false, coinRewardFor: () => undefined,
   });
   const weeklyPlayers = { auction: 32, match: 17, "mini-football-grid": 3, "football-horserace": 80, "football-treble": 8 };
@@ -109,7 +109,7 @@ it("lists every game by weekly players with its line and count, board games in t
   const cards = buildSeason3Cards({
     online: [{ id: "codenames", title: "Football Codenames", description: "Give clues, find your players" }],
     pages: [{ slug: "football-treble", title: "Football Treble", description: "", href: "/treble" }],
-    dailyModes: DAILY_CHALLENGE_MODES.filter((mode) => mode.slug === "pistas" || mode.slug === "tenable"), coinModes: [], newSlugs: [], locale: "en",
+    dailyModes: DAILY_CHALLENGE_MODES.filter((mode) => mode.slug === "pistas" || mode.slug === "tenable"), coinModes: [], newSlugs: [],
     isDailyCompleted: (mode) => mode.slug === "tenable", coinRewardFor: () => undefined,
   });
   const weeklyPlayers = { "football-codenames": 2535, pistas: 1542, tenable: 5359, "football-treble": 12 };
@@ -140,7 +140,7 @@ it("moves from the daily challenge to ranked games only after Longshot is comple
   const cards = buildSeason3Cards({
     online: [{ id: "ranked", title: "Kick Off", description: "" }],
     pages: [], dailyModes: DAILY_CHALLENGE_MODES.filter(mode => mode.slug === "sky-shot"),
-    coinModes: [], newSlugs: [], locale: "en", isDailyCompleted: () => false, coinRewardFor: () => undefined,
+    coinModes: [], newSlugs: [], isDailyCompleted: () => false, coinRewardFor: () => undefined,
   });
   const env = { isGuest: true, favs: [], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
   const client = new QueryClient();
@@ -189,7 +189,7 @@ it("only previews a settled pointer, and cancels pending or open clips when brow
   const cards = buildSeason3Cards({
     online: [{ id: "auction", title: "Auction", description: "" }],
     pages: [{ slug: "football-treble", title: "Football Treble", description: "", href: "/treble" }],
-    dailyModes: [], coinModes: [], newSlugs: [], locale: "en",
+    dailyModes: [], coinModes: [], newSlugs: [],
     isDailyCompleted: () => false, coinRewardFor: () => undefined,
   });
   const env = { isGuest: true, favs: [], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
@@ -233,7 +233,7 @@ it("only previews a settled pointer, and cancels pending or open clips when brow
 it("uses the account's own streak pay and today's own altitude only in the regular view", () => {
   const cards = buildSeason3Cards({
     online: [], pages: [], dailyModes: DAILY_CHALLENGE_MODES.filter(mode => mode.slug === "sky-shot"),
-    coinModes: [], newSlugs: [], locale: "en", isDailyCompleted: () => false, coinRewardFor: () => undefined,
+    coinModes: [], newSlugs: [], isDailyCompleted: () => false, coinRewardFor: () => undefined,
   });
   const client = new QueryClient();
   const page = (id: string | null) => {
@@ -290,7 +290,7 @@ it("opens the rooms page from the whole Friendly card, with no buttons on it, an
   const cards = buildSeason3Cards({
     online: [{ id: "ranked", title: "Kick Off", description: "" }],
     pages: [{ slug: "football-chess", title: "Football Chess", description: "", href: "/chess" }],
-    dailyModes: [], coinModes: [], newSlugs: [], locale: "en",
+    dailyModes: [], coinModes: [], newSlugs: [],
     isDailyCompleted: () => false, coinRewardFor: () => undefined,
   });
   const env = { isGuest: false, favs: [], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };

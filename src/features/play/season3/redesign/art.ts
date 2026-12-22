@@ -1,4 +1,6 @@
 export const ART = "/assets/play-redesign/grid-v2/";
+/** The same pictures at 192 pixels, for tiles and rows up to 64 wide. */
+export const SMALL_ART = `${ART}s/`;
 export interface GameArt {
   slug: string;
   title: string;

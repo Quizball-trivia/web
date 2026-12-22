@@ -26,7 +26,6 @@ import { Emblem } from './emblems';
 import { Season2Wrapped, type Sfx } from './Season2Wrapped';
 import { seasonText, useSeasonText, type SeasonText } from './copy';
 import { SLOT_GAME, awardKeyOf, awardWords } from './fromApi';
-import { FLAIR_COPY } from '@/features/flair/copy';
 import { seasonAwardText } from '@/features/flair/display';
 import { RealProfile } from './RealProfile';
 import { SAMPLE_PACK, awardsOf, fetchSeason2Pack, type S2Pack, type S2Player, type S2Win, hasWrapped, wrappedOpen, S2_CLOSED_AT } from './pack';
@@ -65,7 +64,7 @@ function bestTitle(ids: string[], T: SeasonText = seasonText('en'), wins: S2Win[
 function titleText(T: SeasonText, id: string, wins: S2Win[], season: number): string {
   const { award, scope } = awardKeyOf(id);
   const country = wins.find((w) => w.award === id)?.country;
-  return seasonAwardText({ award, season: String(season), scope: award === 'ambassador' ? country ?? '' : scope }, FLAIR_COPY[T.locale] ?? FLAIR_COPY.en, T.locale);
+  return seasonAwardText({ award, season: String(season), scope: award === 'ambassador' ? country ?? '' : scope }, T.flair, T.locale);
 }
 
 /** A catalog award with its words (name, rule, stage labels) in the player's language. */

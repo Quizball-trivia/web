@@ -120,7 +120,7 @@ export function FramesStoreSection() {
   // Every frame is named in every language; only the Home Kit frames' lines are, the earlier stories are English.
   const text = (def: StoreFrameDef) => {
     const local = (copy.kitFrames as Record<string, { name: string; idea: string } | undefined>)[def.id];
-    return { name: storeFrameName(def.id, locale), idea: local?.idea ?? def.idea, ideaLang: local ? locale : "en" };
+    return { name: storeFrameName(def.id, copy), idea: local?.idea ?? def.idea, ideaLang: local ? locale : "en" };
   };
 
   return (

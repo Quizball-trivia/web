@@ -21,12 +21,14 @@ const signIn = (id: string) => useAuthStore.setState({ status: "authenticated", 
 const bands = [{ tier: "Academy", minRp: 0 }];
 const standing = (game: string, rp?: number) => ({ game, season: 3, placed: rp !== undefined, placement: { played: rp === undefined ? 0 : 3, needed: 3 }, ...(rp !== undefined ? { rp, tier: "Academy", rank: 5 } : {}), games: 0, wins: 0, draws: 0, losses: 0, bands });
 
+const own = (...games: ReturnType<typeof standing>[]) => ({ visibility: "everyone", visible: true, season: 3, games });
+
 const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>();
 const serverViewer = () => session.owner ?? useAuthStore.getState().user?.id ?? null;
-/** Like the server: another player's answer names its caller (`viewerId`), an own standing its account (`userId`). */
+/** Like the server: the answer names its caller (`viewerId`). */
 const json = (body: unknown, status = 200, as = serverViewer()) => {
   const stamped = body && typeof body === "object" && status === 200
-    ? "visibility" in body ? { viewerId: as, ...body } : "placement" in body ? { userId: as, ...body } : body
+    ? { viewerId: as, ...body }
     : body;
   return Promise.resolve(new Response(JSON.stringify(stamped), { status, headers: { "Content-Type": "application/json" } }));
 };
@@ -70,12 +72,11 @@ describe("useProfileStandings", () => {
     expect(result.current).toEqual({ games: {}, hidden: null });
   });
 
-  it("own profile: the /me reads as before (plus Kick Off while zone_match is listed), never the other-player read", async () => {
-    fetchMock.mockImplementation((url) => json(standing(String(url).includes("zone_match") ? "zone_match" : "tenable", 500)));
+  it("own profile: every game in one read (Kick Off while zone_match is listed; unranked games null; unlisted ones dropped)", async () => {
+    fetchMock.mockImplementation(() => json(own(standing("tenable", 500), standing("zone_match", 500), standing("some_future_game", 10))));
     const { result } = renderHook(() => useProfileStandings("me", true));
     await waitFor(() => expect(Object.keys(result.current.games).sort()).toEqual(["match", "tenable"]));
-    expect(calls().sort()).toEqual(["https://api.test/api/v1/rank/games/tenable/me", "https://api.test/api/v1/rank/games/zone_match/me"]);
-    expect(calls().some((url) => url.includes("/rank/users/"))).toBe(false);
+    expect(calls()).toEqual(["https://api.test/api/v1/rank/users/viewer-1/games"]);
   });
 
   it("own profile with nothing listed: no reads at all", async () => {
@@ -151,7 +152,7 @@ describe("useProfileStandings across a viewer change on the same profile", () =>
 describe("own standings across an account switch", () => {
   it("self profile: the new account's own reads replace the previous account's, never shown in between", async () => {
     signIn("account-a");
-    fetchMock.mockImplementation(() => json(standing("tenable", 640)));
+    fetchMock.mockImplementation(() => json(own(standing("tenable", 640))));
     const { result } = renderHook(() => useProfileStandings("account-a", true));
     await waitFor(() => expect(result.current.games.tenable).toMatchObject({ rp: 640 }));
 
@@ -160,14 +161,14 @@ describe("own standings across an account switch", () => {
     fetchMock.mockImplementation(() => pending.then((r) => r.clone()));
     act(() => signIn("account-b"));
     expect(result.current.games).toEqual({});
-    await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(2));
-    await act(async () => { answer(await json(standing("tenable", 120))); });
+    await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(1));
+    await act(async () => { answer(await json(own(standing("tenable", 120)))); });
     await waitFor(() => expect(result.current.games.tenable).toMatchObject({ rp: 120 }));
   });
 
   it("the frames store's useGameStandings(signedIn): read while signed in, empty after signing out", async () => {
     signIn("account-a");
-    fetchMock.mockImplementation(() => json(standing("tenable", 640)));
+    fetchMock.mockImplementation(() => json(own(standing("tenable", 640))));
     const { result, rerender } = renderHook(({ enabled }) => useGameStandings(enabled), { initialProps: { enabled: true } });
     await waitFor(() => expect(result.current.tenable).toMatchObject({ rp: 640 }));
     act(() => useAuthStore.setState({ status: "anonymous", user: null }));
@@ -184,7 +185,7 @@ describe("own standings follow the open games", () => {
   });
 
   it("a queue that closes disappears at once; all queues closed (or the season): empty, with no read", async () => {
-    fetchMock.mockImplementation((url) => json(standing(String(url).includes("zone_match") ? "zone_match" : "tenable", 500)));
+    fetchMock.mockImplementation(() => json(own(standing("tenable", 500), standing("zone_match", 500))));
     const { result } = renderHook(() => useGameStandings(true));
     await waitFor(() => expect(Object.keys(result.current).sort()).toEqual(["match", "tenable"]));
 
@@ -200,7 +201,7 @@ describe("own standings follow the open games", () => {
   });
 
   it("switched off (enabled false): empty at once", async () => {
-    fetchMock.mockImplementation(() => json(standing("tenable", 500)));
+    fetchMock.mockImplementation(() => json(own(standing("tenable", 500))));
     const { result, rerender } = renderHook(({ enabled }) => useGameStandings(enabled), { initialProps: { enabled: true } });
     await waitFor(() => expect(result.current.tenable).toBeDefined());
     rerender({ enabled: false });
@@ -228,7 +229,7 @@ describe("standings are kept only when the server read them for the current view
   it("own profile: standings read for another account are discarded, the viewer's own shown", async () => {
     signIn("account-b");
     session.owner = "account-a";
-    fetchMock.mockImplementation(() => json(standing("tenable", 900)));
+    fetchMock.mockImplementation(() => json(own(standing("tenable", 900))));
     const { result } = renderHook(() => useProfileStandings("account-b", true));
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     await new Promise((r) => setTimeout(r, 20));
@@ -259,15 +260,14 @@ describe("a mismatched answer is read again a few times, then given up", () => {
   it("own profile: the session comes back to the viewer: the retry is shown", async () => {
     signIn("account-a");
     session.owner = "account-b";
-    let calls = 0;
     fetchMock.mockImplementation(() => {
-      const res = json(standing("tenable", 300));
-      // Both /me reads of the first attempt answer for account-b.
-      if (++calls === 2) session.owner = null;
+      const res = json(own(standing("tenable", 300)));
+      session.owner = null;
       return res;
     });
     const { result } = renderHook(() => useProfileStandings("account-a", true));
-    await waitFor(() => expect(result.current.games.tenable).toMatchObject({ rp: 300, userId: "account-a" }));
+    await waitFor(() => expect(result.current.games.tenable).toMatchObject({ rp: 300 }));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("a mismatch that persists: one read and three retries, then nothing more, nothing shown", async () => {
@@ -282,12 +282,11 @@ describe("a mismatched answer is read again a few times, then given up", () => {
     other.unmount();
 
     fetchMock.mockClear();
-    fetchMock.mockImplementation(() => json(standing("tenable", 300)));
-    const own = renderHook(() => useProfileStandings("friend", true));
-    // Two open games: two /me reads per attempt.
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(8));
+    fetchMock.mockImplementation(() => json(own(standing("tenable", 300))));
+    const mine = renderHook(() => useProfileStandings("friend", true));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(4));
     await sleep(60);
-    expect(fetchMock).toHaveBeenCalledTimes(8);
-    expect(own.result.current.games).toEqual({});
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(mine.result.current.games).toEqual({});
   });
 });

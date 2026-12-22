@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { findDemoMode, type DemoModeCard } from "@/features/demos/demoModes";
+import { allTextsOf } from "@/features/demos/texts/all";
+import { es } from "@/features/demos/texts/es";
+import { ka } from "@/features/demos/texts/ka";
 import { findPublicGameForCard, guestCardHref } from "@/lib/seo/public-games";
 import { dailyChallengePlayPath } from "@/lib/domain/dailyChallengeSlugs";
 import {
@@ -35,7 +38,7 @@ describe("hrefFor / hasRealRoute", () => {
   });
 
   it("falls back to the demo preview for a prototype with no route", () => {
-    const proto: DemoModeCard = { slug: "lab-unknown", title: { en: "X", ka: "X" }, description: { en: "", ka: "" }, group: "featured" };
+    const proto: DemoModeCard = { slug: "lab-unknown", title: "X", description: "", group: "featured" };
     expect(hrefFor(proto)).toBe("/demos/lab-unknown?from=/play");
     expect(hasRealRoute(proto)).toBe(false);
   });
@@ -117,7 +120,10 @@ describe("search", () => {
     const minuto = mode("minuto");
     expect(matchesQuery(minuto, "")).toBe(true);
     expect(matchesQuery(minuto, "MINUTO")).toBe(true);
-    expect(matchesQuery(minuto, minuto.title.ka)).toBe(true);
+    expect(matchesQuery(minuto, ka.minuto!.title!, ka)).toBe(true);
+    // Another language than the one on screen: found once the search has loaded them all.
+    expect(matchesQuery(minuto, ka.minuto!.title!, es)).toBe(false);
+    expect(matchesQuery(minuto, ka.minuto!.title!, es, allTextsOf)).toBe(true);
     expect(matchesQuery(minuto, "zzzz-no-such-game")).toBe(false);
   });
 });

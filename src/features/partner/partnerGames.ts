@@ -1,4 +1,5 @@
-import { demoText, findDemoMode } from "@/features/demos/demoModes";
+import { findDemoMode, modeText } from "@/features/demos/demoModes";
+import { ALL_GAME_TEXTS } from "@/features/demos/texts/all";
 import type { PartnerGameId } from "./api/partnerApi.types";
 import { partnerCopy, type PartnerLocale } from "./partnerCopy";
 import { partnerBasePath } from "./partnerHosts";
@@ -19,16 +20,18 @@ export const PARTNER_GAME_DEMO_SLUG: Record<PartnerGameId, string> = {
   "fake-fact": "dato-falso-futbolero",
 };
 
+const textsIn = (locale: PartnerLocale) => (locale === "en" ? undefined : ALL_GAME_TEXTS[locale]);
+
 export function partnerGameTitle(gameId: PartnerGameId, locale: PartnerLocale): string {
   const override = partnerCopy(locale).gameTitles[gameId];
   if (override) return override;
   const mode = findDemoMode(PARTNER_GAME_DEMO_SLUG[gameId]);
-  return mode ? demoText(mode.title, locale) : gameId;
+  return mode ? modeText(mode, textsIn(locale)).title : gameId;
 }
 
 export function partnerGameDescription(gameId: PartnerGameId, locale: PartnerLocale): string {
   const mode = findDemoMode(PARTNER_GAME_DEMO_SLUG[gameId]);
-  return mode ? demoText(mode.description, locale) : "";
+  return mode ? modeText(mode, textsIn(locale)).description : "";
 }
 
 export const FREECROCO_HOME_PATH = partnerBasePath("freecroco");

@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 
 import { BadgeMedal } from "../BadgeMedal";
 import { FRAME_PRICE, STORE_FRAMES } from "../catalog";
-import { FLAIR_COPY } from "../copy";
+import { FLAIR_COPY } from "../copy/all";
 import { frameSrc } from "../art/StoreFrames";
 import { seasonFrameUri, wlFrameUri } from "../art/flatFrames";
 import { MatchFlairCard, ProfileFlairCard, RowFlairAvatar } from "../FlairCards";

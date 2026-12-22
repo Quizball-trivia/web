@@ -12,6 +12,12 @@ vi.mock('posthog-js', () => ({
   default: posthogMocks,
 }));
 
+async function loadStarted() {
+  const analytics = await import('../posthog');
+  await (await import('../analytics/posthogClient')).startPostHog(vi.fn());
+  return analytics;
+}
+
 let identifyUser: typeof import('../posthog').identifyUser;
 let resetUser: typeof import('../posthog').resetUser;
 let trackEvent: typeof import('../posthog').trackEvent;
@@ -21,7 +27,7 @@ describe('PostHog identity', () => {
     vi.resetAllMocks();
     vi.resetModules();
     vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', 'phc_test');
-    ({ identifyUser, resetUser, trackEvent } = await import('../posthog'));
+    ({ identifyUser, resetUser, trackEvent } = await loadStarted());
   });
 
   afterEach(() => {
@@ -35,7 +41,7 @@ describe('PostHog identity', () => {
     posthogMocks.capture.mockImplementation(() => { capturedIds.push(anonymousId); });
     for (let boot = 0; boot < 10; boot += 1) {
       vi.resetModules();
-      const analytics = await import('../posthog');
+      const analytics = await loadStarted();
       analytics.resetUser();
       analytics.trackEvent('game_start');
     }
@@ -50,7 +56,7 @@ describe('PostHog identity', () => {
     posthogMocks.reset.mockImplementation(() => { persistedUser = undefined; });
     for (let boot = 0; boot < 3; boot += 1) {
       vi.resetModules();
-      (await import('../posthog')).resetUser();
+      (await loadStarted()).resetUser();
     }
     expect(posthogMocks.reset).toHaveBeenCalledTimes(1);
   });

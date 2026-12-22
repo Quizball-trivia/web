@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useCallback, useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '../ui/button';
 import { AlertCircle, ArrowLeft, RotateCcw } from 'lucide-react';
@@ -97,11 +97,21 @@ async function waitForCallbackSession() {
   return null;
 }
 
+/** Another tab can sign in as someone else while this one waits: a late answer must not act on that account. Not known: no. */
+async function isStillSignedInAs(owner: string | undefined): Promise<boolean> {
+  try {
+    return (await getSupabaseSession())?.user?.id === owner;
+  } catch {
+    return false;
+  }
+}
+
 export function OAuthCallbackScreen() {
   const { t } = useLocale();
   const router = useRouter();
   const setAuthenticated = useAuthStore((state) => state.setAuthenticated);
   const setBanned = useAuthStore((state) => state.setBanned);
+  const bootstrap = useAuthStore((state) => state.bootstrap);
   const [error, setError] = useState<string | null>(null);
   const [pendingRestoreAvailable, setPendingRestoreAvailable] = useState(false);
   const [restoreSubmitting, setRestoreSubmitting] = useState(false);
@@ -109,6 +119,13 @@ export function OAuthCallbackScreen() {
   // The callback runs once per page load: applying the account's language (a new `t`) or a StrictMode replay re-runs
   // this effect, and a second pass would consume the saved return path again and land on /play.
   const processedRef = useRef(false);
+  const ownerRef = useRef<string | undefined>(undefined);
+
+  /** Whoever the browser is signed in as now is read afresh, and the home page sends them on. */
+  const leave = useCallback(() => {
+    void bootstrap({ force: true });
+    router.replace('/');
+  }, [bootstrap, router]);
 
   useEffect(() => {
     if (processedRef.current) return;
@@ -158,6 +175,8 @@ export function OAuthCallbackScreen() {
         if (!session?.access_token) {
           throw new Error(t('oauthCallback.sessionEstablishError'));
         }
+        const owner = session.user?.id;
+        ownerRef.current = owner;
 
         if (mobileRedirect) {
           const deepLink = buildMobileRedirectUrl(
@@ -189,6 +208,10 @@ export function OAuthCallbackScreen() {
         try {
           authenticatedUser = await fetchCurrentUser();
         } catch (bootstrapError) {
+          if (!(await isStillSignedInAs(owner))) {
+            leave();
+            return;
+          }
           if (isBannedAuthError(bootstrapError)) {
             setBanned();
             return;
@@ -199,7 +222,12 @@ export function OAuthCallbackScreen() {
           }
           throw bootstrapError;
         }
-        setAuthenticated(authenticatedUser);
+        if (!(await isStillSignedInAs(owner))) {
+          logger.info('OAuth callback: another account signed in meanwhile');
+          leave();
+          return;
+        }
+        setAuthenticated(authenticatedUser, owner);
 
         // Clear the redirect marker, but do not guess signup-vs-login from
         // onboarding state. The backend emits account_created only when the
@@ -213,7 +241,7 @@ export function OAuthCallbackScreen() {
       }
     };
     processCallback();
-  }, [router, setAuthenticated, setBanned, t]);
+  }, [leave, router, setAuthenticated, setBanned, t]);
 
   const handleRestore = async () => {
     if (!pendingRestoreAvailable || restoreSubmitting) {
@@ -226,9 +254,17 @@ export function OAuthCallbackScreen() {
       if (!session?.refresh_token) {
         throw new Error(t('oauthCallback.sessionLoadError'));
       }
+      if (session.user?.id !== ownerRef.current) {
+        leave();
+        return;
+      }
       await restorePendingDeletionWithToken(session.refresh_token);
       const authenticatedUser = await fetchCurrentUser();
-      setAuthenticated(authenticatedUser);
+      if (!(await isStillSignedInAs(ownerRef.current))) {
+        leave();
+        return;
+      }
+      setAuthenticated(authenticatedUser, ownerRef.current);
       router.replace(getPostAuthEntryRoute(authenticatedUser));
     } catch (err) {
       logger.error('OAuth pending deletion restore failed', err);

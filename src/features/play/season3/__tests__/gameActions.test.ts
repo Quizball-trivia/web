@@ -22,7 +22,6 @@ const cards = (done: (slug: string) => boolean = () => false) => buildSeason3Car
   dailyModes: ["daily-careerPath", "tenable"].map((slug) => findDemoMode(slug)!),
   coinModes: [],
   newSlugs: [],
-  locale: "en",
   isDailyCompleted: (mode) => done(mode.slug),
   coinRewardFor: () => undefined,
 });

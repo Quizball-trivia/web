@@ -1,6 +1,6 @@
 "use client";
 
-import dictionary from "@/messages/el.json";
+import dictionary from "@/lib/i18n/dictionaries/el";
 import { Providers, type ProvidersProps } from "./providers";
 
 export function LocaleAssetProviders(props: ProvidersProps) {

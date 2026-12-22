@@ -1,25 +1,28 @@
 import en from "@/messages/en.json";
 import { SEASON_3_ENABLED } from "@/lib/config";
+import type { GameTexts } from "@/features/demos/texts/types";
+import type { FlairCopy } from "@/features/flair/copy/en";
 import type { Locale } from "./locale-config";
 import type { MessageKey } from "./messages";
 
-export type MessageDictionary = Readonly<Record<string, unknown>>;
+/** One language: its messages, plus the copy that lives with its feature (English for both is part of the app). */
+export type MessageDictionary = Readonly<Record<string, unknown>> & { readonly flairCopy?: FlairCopy; readonly gameTexts?: GameTexts };
 
 // Immutable, locale-keyed assets only; never store account/request state here.
 const dictionaries: Partial<Record<Locale, MessageDictionary>> = { en };
 const pending: Partial<Record<Locale, Promise<MessageDictionary>>> = {};
 const loaders = {
-  es: () => import("@/messages/es.json").then((module) => module.default),
-  ka: () => import("@/messages/ka.json").then((module) => module.default),
-  tr: () => import("@/messages/tr.json").then((module) => module.default),
-  ru: () => import("@/messages/ru.json").then((module) => module.default),
-  pt: () => import("@/messages/pt.json").then((module) => module.default),
-  de: () => import("@/messages/de.json").then((module) => module.default),
-  fr: () => import("@/messages/fr.json").then((module) => module.default),
-  it: () => import("@/messages/it.json").then((module) => module.default),
-  id: () => import("@/messages/id.json").then((module) => module.default),
-  ar: () => import("@/messages/ar.json").then((module) => module.default),
-  el: () => import("@/messages/el.json").then((module) => module.default),
+  es: () => import("./dictionaries/es").then((module) => module.default),
+  ka: () => import("./dictionaries/ka").then((module) => module.default),
+  tr: () => import("./dictionaries/tr").then((module) => module.default),
+  ru: () => import("./dictionaries/ru").then((module) => module.default),
+  pt: () => import("./dictionaries/pt").then((module) => module.default),
+  de: () => import("./dictionaries/de").then((module) => module.default),
+  fr: () => import("./dictionaries/fr").then((module) => module.default),
+  it: () => import("./dictionaries/it").then((module) => module.default),
+  id: () => import("./dictionaries/id").then((module) => module.default),
+  ar: () => import("./dictionaries/ar").then((module) => module.default),
+  el: () => import("./dictionaries/el").then((module) => module.default),
 };
 
 export function cachedLocaleMessages(locale: Locale): MessageDictionary | undefined {

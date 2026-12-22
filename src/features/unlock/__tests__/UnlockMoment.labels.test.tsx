@@ -8,17 +8,13 @@ const lang = vi.hoisted(() => ({ locale: "en" as string }));
 vi.mock("motion/react", async (orig) => ({ ...(await orig<typeof import("motion/react")>()), useReducedMotion: () => motion.reduce }));
 vi.mock("@/contexts/LocaleContext", async () => {
   const { translateDictionary } = await import("@/lib/i18n/client-messages");
-  const dictionaries: Record<string, Record<string, unknown>> = {
-    en: (await import("@/messages/en.json")).default,
-    de: (await import("@/messages/de.json")).default,
-    fr: (await import("@/messages/fr.json")).default,
-    ka: (await import("@/messages/ka.json")).default,
-  };
+  const { dictionaries } = await import("@/lib/i18n/dictionaries");
   return {
     useLocale: () => ({
       locale: lang.locale as Locale,
+      dictionary: dictionaries[lang.locale as Locale],
       setLocale: () => undefined,
-      t: (key: Parameters<typeof translateDictionary>[1], params?: Record<string, string | number>) => translateDictionary(dictionaries[lang.locale], key, params),
+      t: (key: Parameters<typeof translateDictionary>[1], params?: Record<string, string | number>) => translateDictionary(dictionaries[lang.locale as Locale], key, params),
     }),
   };
 });

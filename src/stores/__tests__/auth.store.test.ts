@@ -282,6 +282,74 @@ describe("auth store bootstrap", () => {
   });
 });
 
+describe("auth store with another account's session", () => {
+  const OTHER = { ...USER, id: "u2" } as User;
+  const sessionOf = (owner: string) => ({ access_token: `token-${owner}`, user: { id: owner } });
+  const busy = new ApiError("Service unavailable", 503, null);
+
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    vi.resetAllMocks();
+    useAuthStore.setState({ status: "loading", user: null, hasBootstrapped: false });
+    useAuthStore.getState().setAuthenticated(USER, "owner-a");
+  });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("does not keep the first account when the second one's profile fails: it waits, then shows the second", async () => {
+    getSupabaseSessionMock.mockResolvedValue(sessionOf("owner-b"));
+    fetchCurrentUserMock.mockRejectedValueOnce(busy).mockRejectedValueOnce(busy).mockResolvedValue(OTHER);
+    const start = useAuthStore.getState().bootstrap({ force: true });
+    await vi.advanceTimersByTimeAsync(300);
+    await start;
+    expect(useAuthStore.getState()).toMatchObject({ status: "loading", user: null });
+    expect(resetUserMock).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(useAuthStore.getState()).toMatchObject({ status: "authenticated", user: OTHER });
+  });
+
+  it("keeps the same account through the same failures, also after its profile was edited here", async () => {
+    getSupabaseSessionMock.mockResolvedValue(sessionOf("owner-a"));
+    fetchCurrentUserMock.mockRejectedValue(busy);
+    const edited = { ...USER, nickname: "New name" } as User;
+    useAuthStore.getState().setAuthenticated(edited);
+    const start = useAuthStore.getState().bootstrap({ force: true });
+    await vi.advanceTimersByTimeAsync(300);
+    await start;
+    expect(useAuthStore.getState()).toMatchObject({ status: "authenticated", user: edited });
+  });
+
+  it("an edit the first account saved late neither replaces the second one nor stops its start", async () => {
+    getSupabaseSessionMock.mockResolvedValue(sessionOf("owner-b"));
+    let answer!: (user: User) => void;
+    fetchCurrentUserMock.mockReturnValueOnce(new Promise<User>((resolve) => { answer = resolve; }));
+    const start = useAuthStore.getState().bootstrap({ force: true });
+    await vi.advanceTimersByTimeAsync(0);
+    useAuthStore.getState().setAuthenticated({ ...USER, nickname: "Late" });
+    answer(OTHER);
+    await start;
+    expect(useAuthStore.getState().user).toEqual(OTHER);
+    useAuthStore.getState().setAuthenticated({ ...USER, nickname: "Later" });
+    expect(useAuthStore.getState().user).toEqual(OTHER);
+  });
+
+  it("a replaced start settles only once the newest one has", async () => {
+    getSupabaseSessionMock.mockResolvedValue(sessionOf("owner-b"));
+    const answers: Array<(user: User) => void> = [];
+    fetchCurrentUserMock.mockImplementation(() => new Promise<User>((resolve) => { answers.push(resolve); }));
+    let settled = false;
+    const first = useAuthStore.getState().bootstrap({ force: true }).then(() => { settled = true; });
+    await vi.advanceTimersByTimeAsync(0);
+    const second = useAuthStore.getState().bootstrap({ force: true });
+    await vi.advanceTimersByTimeAsync(0);
+    answers[0]!(OTHER);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(settled).toBe(false);
+    answers[1]!(OTHER);
+    await Promise.all([first, second]);
+    expect(useAuthStore.getState()).toMatchObject({ status: "authenticated", user: OTHER });
+  });
+});
+
 describe("auth store logout", () => {
   beforeEach(() => {
     vi.clearAllMocks();

@@ -14,6 +14,7 @@ import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { trackFriendInviteAccepted } from "@/lib/analytics/game-events";
 import { colors } from "@/lib/colors";
 import { cn } from "@/lib/utils";
+import { useAllGameTexts } from "@/features/demos/useGameTexts";
 import { matchesSearch } from "@/features/play/playCards";
 import { usePlayOrder } from "../PlayOrderProvider";
 import { featuredDailies, orderPlayList, type PlayLayout } from "./playLayout";
@@ -174,8 +175,9 @@ function SubPage({ view, source, env, actions, onBack }: { view: View; source: S
   const { t } = useLocale();
   const [filter, setFilter] = useState<IndexFilter>({});
   const [query, setQuery] = useState("");
+  const allTextsOf = useAllGameTexts(query.trim() !== "");
   const title = view === "daily" ? t("playSeason3.daily") : view === "ranked" ? t("playSeason3.ranked") : t("playSeason3.otherGames");
-  const shown = view !== "library" ? source : source.filter((card) => passes(card, filter, env) && (!query.trim() || matchesSearch(card.searchTexts, query)));
+  const shown = view !== "library" ? source : source.filter((card) => passes(card, filter, env) && (!query.trim() || matchesSearch([...card.searchTexts, ...(card.mode ? allTextsOf?.(card.slug) ?? [] : [])], query)));
   const entries: Entry[] = shown.map((card, i) => ({ type: "game", key: card.slug, card, size: "lg", no: i + 1, ...(view !== "library" ? { tag: title } : {}) }));
   return (
     <div className="space-y-3 pt-2 md:space-y-5" data-play-band-page={view}>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { STORE_FRAMES } from "@/features/flair/catalog";
+import { FLAIR_COPY } from "@/features/flair/copy/all";
 import { storeFrameName } from "@/features/flair/copy/frameName";
 import { BALL_ITEMS, BUNDLES, CELEBRATION_ITEMS, TIFO_ITEMS } from "../locker";
 import { COSMETIC_NAMES, cosmeticName } from "../cosmeticNames";
@@ -40,14 +41,14 @@ describe("Kick Off cosmetic names", () => {
 
 describe("store frame names", () => {
   it("every store frame is named in every language", () => {
-    for (const locale of ["de", "el", "es", "fr", "it", "id", "ar", "ka", "pt", "ru", "tr"]) {
+    for (const locale of ["de", "el", "es", "fr", "it", "id", "ar", "ka", "pt", "ru", "tr"] as const) {
       for (const frame of STORE_FRAMES) {
-        const name = storeFrameName(frame.id, locale);
+        const name = storeFrameName(frame.id, FLAIR_COPY[locale]);
         expect(name, `${locale} ${frame.id}`).toBeTruthy();
         if (locale === "ka") expect(name, frame.id).toMatch(GEORGIAN);
         if (locale === "fr") expect(name, frame.id).not.toContain("'");
       }
     }
-    expect(storeFrameName("frame_georgia", "en")).toBe("Düsseldorf '81");
+    expect(storeFrameName("frame_georgia", FLAIR_COPY.en)).toBe("Düsseldorf '81");
   });
 });

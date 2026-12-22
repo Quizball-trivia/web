@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { cachedLocaleMessages, loadLocaleMessages, translate, translateDictionary } from '../client-messages';
-import { messages, translate as staticTranslate, type MessageKey } from '../messages';
+import { dictionaries } from '../dictionaries';
+import { translate as staticTranslate, type MessageKey } from '../messages';
 
 describe('language-split messages', () => {
   it.each(['en', 'es', 'ka', 'tr'] as const)('loads and caches the unchanged %s dictionary', async locale => {
     const dictionary = await loadLocaleMessages(locale);
-    expect(dictionary).toEqual(messages[locale]);
+    expect(dictionary).toEqual(dictionaries[locale]);
     expect(await loadLocaleMessages(locale)).toBe(dictionary);
     expect(cachedLocaleMessages(locale)).toBe(dictionary);
     expect(translate(locale, 'welcome.signInTab')).toBe(staticTranslate(locale, 'welcome.signInTab'));
