@@ -132,7 +132,7 @@ export function PartyQuizLocal({ onExit }: { onExit: () => void }) {
     useRealtimeMatchStore.getState().reset();
     useRealtimeMatchStore.getState().setSelfUserId(ME);
     match = runMatch(`studio-party-${game}`);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the screen may only open once its match is there
+     
     setReady(true);
     return () => {
       match?.stop();
