@@ -124,6 +124,24 @@ describe("useWordDaily: a page left open into the next day", () => {
     await waitFor(() => expect([result.current.day, result.current.view]).toEqual(["2026-10-17", "intro"]));
   });
 
+  it("yesterday's run opened again from the archive after midnight keeps its result", async () => {
+    let done = false;
+    const { result } = open(() => done);
+    await waitFor(() => expect(result.current.day).toBe("2026-10-16"));
+    await act(async () => { await result.current.play(); });
+    vi.setSystemTime(new Date("2026-10-17T12:00:00Z"));
+    await comeBack();
+    await waitFor(() => expect(result.current.today).toBe("2026-10-17"));
+    act(() => { result.current.openDay("2026-10-16"); });
+    done = true;
+    await act(async () => { await result.current.play(); });
+    expect([result.current.day, result.current.view]).toEqual(["2026-10-16", "end"]);
+    vi.setSystemTime(new Date("2026-10-18T12:00:00Z"));
+    await comeBack();
+    await act(async () => { await new Promise((done) => setTimeout(done, 50)); });
+    expect(result.current.day).toBe("2026-10-16");
+  });
+
   it("a run in progress and an older day opened on purpose both stay", async () => {
     const live = open(false);
     await waitFor(() => expect(live.result.current.day).toBe("2026-10-16"));

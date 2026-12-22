@@ -309,6 +309,34 @@ describe('useRealtimeAuctionMatch', () => {
     expect(socketMock.emit.mock.calls.filter(([name]) => name === event).map(([, payload]) => (payload as { resume?: boolean }).resume)).toEqual([true, undefined]);
   });
 
+  it('a search cancelled in another tab before this one sent its own stays cancelled', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    const starts = () => socketMock.emit.mock.calls.filter(([name]) => name === 'auction:search_start').length;
+    act(() => { vi.advanceTimersByTime(200); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: 's1', cancelledAt: '2026-12-22T20:00:00.000Z' }); });
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('disconnect'); socketMock.trigger('connect'); vi.advanceTimersByTime(3_000); });
+    expect(starts()).toBe(0);
+    expect(result.current.search?.phase).toBe('cancelled');
+    act(() => { result.current.actions.retry?.(); });
+    expect(starts()).toBe(1);
+  });
+
+  it('a cancel names the search it means, also when the server has lost it', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_start', { searchId: 's1', locale: 'en', queuedUserCount: 1, seatsNeeded: 2, fallbackAt: null, queuedPlayers: [], botCount: 0, botPlayers: [] }); });
+    act(() => { socketMock.trigger('disconnect'); socketMock.trigger('connect'); });
+    act(() => { result.current.actions.cancelSearch?.(); });
+    expect(socketMock.emit).toHaveBeenLastCalledWith('auction:search_cancel', { searchId: 's1' });
+  });
+
   it('a retry the screen makes by itself is no new press; the player\'s own is', () => {
     vi.useFakeTimers();
     const { result } = renderHook(() => useRealtimeAuctionMatch({
@@ -521,7 +549,7 @@ describe('useRealtimeAuctionMatch', () => {
       });
     });
 
-    expect(socketMock.emit).toHaveBeenCalledWith('auction:search_cancel');
+    expect(socketMock.emit).toHaveBeenCalledWith('auction:search_cancel', { searchId: 'search-1' });
     expect(result.current.search).toMatchObject({ phase: 'cancelled' });
     expect(result.current.matchId).toBeNull();
     expect(result.current.state).toBeNull();

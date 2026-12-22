@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useEnsureGuestPrincipal, useRealtimePrincipal } from "@/lib/realtime/realtime-principal";
+import { takePageReload } from "@/lib/realtime/pageReload";
 import { getSocket } from "@/lib/realtime/socket-client";
 import type { Flair } from "@/features/flair/api";
 import type { RoomSearchStatePayload, SessionBlockedPayload } from "@/lib/realtime/socket.types";
@@ -282,6 +283,8 @@ export function useRoomQueue(game: string, { foundMs = FOUND_MS }: { foundMs?: n
 
   const start = useCallback((options?: { resume?: boolean }) => {
     const resume = options?.resume === true;
+    // Pressed: from here on the page is no longer just coming back.
+    if (!resume) takePageReload();
     resumedRef.current = resume;
     const searchId = createRealtimeCommandId();
     searchRef.current = searchId;

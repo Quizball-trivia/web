@@ -247,7 +247,8 @@ export function useRealtimeFootballGrid({
       window.clearTimeout(retry);
       if (matchStarting) {
         retry = window.setTimeout(() => {
-          if (!searchSuppressedRef.current && !useFootballGridStore.getState().state) emitStart();
+          const latest = useFootballGridStore.getState();
+          if (startPendingRef.current && !searchSuppressedRef.current && !latest.state && !latest.error) emitStart();
         }, MATCH_STARTING_RETRY_MS);
         return;
       }

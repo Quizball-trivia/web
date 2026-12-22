@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { takePageReload } from "@/lib/realtime/pageReload";
+import { pageReloaded } from "@/lib/realtime/pageReload";
 import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
 import type { useRoomQueue } from "./useRoomQueue";
 
@@ -12,7 +12,7 @@ export function useStartOnOpen({ ready, synced, phase, start }: Pick<ReturnType<
   const started = useRef(false);
   const reloaded = useRef(false);
   const leaveRef = useRef(leave);
-  useEffect(() => { if (takePageReload()) reloaded.current = true; }, []);
+  useEffect(() => { if (pageReloaded()) reloaded.current = true; }, []);
   useEffect(() => { leaveRef.current = leave; }, [leave]);
   useEffect(() => {
     if (!ready || !synced || started.current) return;

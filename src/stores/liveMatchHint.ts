@@ -33,9 +33,10 @@ export function rememberLiveMatch(game: keyof Hints, matchId: string): void {
   write({ ...hints, [game]: { matchId, seenAt: Date.now() } });
 }
 
-export function forgetLiveMatch(game: keyof Hints): void {
-  const { [game]: gone, ...rest } = read();
-  if (gone) write(rest);
+/** Only that match: another tab may have written a newer one since. */
+export function forgetLiveMatch(game: keyof Hints, matchId: string): void {
+  const { [game]: known, ...rest } = read();
+  if (known?.matchId === matchId) write(rest);
 }
 
 /** Whether this browser was in one of those matches recently (so a guest identity is worth resolving). */

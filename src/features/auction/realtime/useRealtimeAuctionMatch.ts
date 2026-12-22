@@ -378,6 +378,13 @@ export function useRealtimeAuctionMatch({
     startSentRef.current = true;
   }, [formation, locale, socket]);
 
+  // Named, as the server may have lost it with the connection while this page is asking for it back.
+  const emitSearchCancel = useCallback(() => {
+    const searchId = searchRef.current?.searchId;
+    if (searchId) socket.emit('auction:search_cancel', { searchId });
+    else socket.emit('auction:search_cancel');
+  }, [socket]);
+
   // Re-attach a freshly (re)connected socket to a live match without going
   // through search. match_found stops re-running the search on reconnect (that
   // regressed the lineup), so the routine socket swap at match entry would
@@ -656,9 +663,9 @@ export function useRealtimeAuctionMatch({
     }
     searchCancelledRef.current = true;
     if (socket.connected) {
-      socket.emit('auction:search_cancel');
+      emitSearchCancel();
     }
-  }, [matchmakingMode, socket]);
+  }, [emitSearchCancel, matchmakingMode, socket]);
 
   useEffect(() => {
     if (!enabled || !selfUserId || !matchId || !isConnected || !currentRoundId || publicStateVersion === null || !publicPhase) return;
@@ -1027,6 +1034,12 @@ export function useRealtimeAuctionMatch({
     const onSearchCancelled = (payload: AuctionSearchCancelledPayload) => {
       searchCancelledRef.current = true;
       startRequestedRef.current = false;
+      // Cancelled in another tab before this one sent its own start: that start must not follow.
+      autoStartConsumedRef.current = true;
+      if (autoStartTimerRef.current) {
+        clearTimeout(autoStartTimerRef.current);
+        autoStartTimerRef.current = null;
+      }
       activeMatchIdRef.current = null;
       setSearchValue({
         phase: 'cancelled',
@@ -1301,12 +1314,11 @@ export function useRealtimeAuctionMatch({
         botCount: 0,
         botPlayers: [],
       });
-      if (socket.connected) {
-        socket.emit('auction:search_cancel');
-      }
+      if (socket.connected) emitSearchCancel();
     },
     pendingTurnAction,
   }), [
+    emitSearchCancel,
     attachMatchId,
     attachUnavailable,
     restoringFromReload,

@@ -484,9 +484,9 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     if (!fresh) return null;
     setView(fresh.state.done ? "end" : "play");
     return fresh;
-    // act closes over this render's owner/day/contentVersion, all listed.
+    // act closes over this render's owner/day/contentVersion and pin over the newest day, all listed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api, contentVersion, day, locale, owner]);
+  }, [api, contentVersion, day, locale, newestOpenable, owner]);
 
   const openDay = (target: string) => {
     playedAsNewestRef.current = target === newestOpenable ? target : null;

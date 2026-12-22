@@ -689,3 +689,45 @@ describe('registerSocketHandlers', () => {
   });
 });
 
+
+describe('a cancelled Tic Tac Toe match another tab went on with', () => {
+  const setup = () => {
+    resetSocketHandlers();
+    useFootballGridStore.getState().clear();
+    const { socket, fire } = createMockSocket();
+    __setSocketOverride(socket);
+    registerSocketHandlers();
+    useRealtimeMatchStore.setState({ selfUserId: 'self' });
+    const payload = (matchId: string, state: object) => ({
+      matchId, state: { matchId, phase: 'handoff', stateVersion: 1, players: [{ userId: 'self' }, { userId: 'rival' }], ...state }, series: null,
+      opponent: { id: 'rival', username: 'Rival', avatarUrl: null }, capabilities: null, serverNow: new Date().toISOString(),
+    });
+    useFootballGridStore.getState().setSearchState({ state: 'searching', searchId: 's1' });
+    useFootballGridStore.getState().requestSearchCancellation();
+    fire('grid:match_found' as never, payload('m-other', {}) as never);
+    expect(useFootballGridStore.getState().state).toBeNull();
+    return { fire, payload, socket };
+  };
+
+  it('shows as soon as this player has opened it, not only once the rival has too', () => {
+    const { fire, payload } = setup();
+    fire('grid:state' as never, payload('m-other', { stateVersion: 2, players: [{ userId: 'self' }, { userId: 'rival', handoffAcknowledged: true }] }) as never);
+    expect(useFootballGridStore.getState().state).toBeNull();
+    fire('grid:state' as never, payload('m-other', { stateVersion: 3, players: [{ userId: 'self', handoffAcknowledged: true }, { userId: 'rival' }] }) as never);
+    expect(useFootballGridStore.getState().state?.matchId).toBe('m-other');
+    __setSocketOverride(null);
+  });
+
+  it('keeps its result when it was played to the end; one that was called off stays away', () => {
+    const { fire, payload, socket } = setup();
+    fire('grid:completed' as never, { ...payload('m-other', { phase: 'terminal', stateVersion: 9, completionReason: 'line' }), terminalStateVersion: 9, ackToken: 'ack-played' } as never);
+    expect(useFootballGridStore.getState().completed?.ackToken).toBe('ack-played');
+    expect(socket.emit).not.toHaveBeenCalledWith('grid:completed_ack', expect.anything());
+    __setSocketOverride(null);
+    const off = setup();
+    off.fire('grid:completed' as never, { ...off.payload('m-other', { phase: 'terminal', stateVersion: 2, completionReason: 'loading_no_show' }), terminalStateVersion: 2, ackToken: 'ack-off' } as never);
+    expect(useFootballGridStore.getState().completed).toBeNull();
+    expect(off.socket.emit).toHaveBeenCalledWith('grid:completed_ack', expect.objectContaining({ ackToken: 'ack-off' }));
+    __setSocketOverride(null);
+  });
+});

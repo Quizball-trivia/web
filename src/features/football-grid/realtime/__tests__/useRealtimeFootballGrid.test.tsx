@@ -203,6 +203,20 @@ describe('useRealtimeFootballGrid', () => {
     expect([result.current.refused, starts()]).toEqual([false, 2]);
   });
 
+  it('a start refused while its retry was waiting is not sent again', () => {
+    vi.useFakeTimers();
+    renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+    act(() => { vi.advanceTimersByTime(3_000); });
+    const starts = () => socket.emit.mock.calls.filter(([event]) => event === 'grid:search_start').length;
+    const handler = (name: string) => socket.on.mock.calls.filter(([event]) => event === name).at(-1)![1] as (payload?: unknown) => void;
+    act(() => handler('session:blocked')({ operation: 'grid:search_start', reason: 'ACTIVE_MATCH', matchStarting: true }));
+    act(() => handler('connect')());
+    expect(starts()).toBe(2);
+    act(() => useFootballGridStore.getState().setError({ code: 'GRID_UNAVAILABLE', message: 'x' }));
+    act(() => { vi.advanceTimersByTime(10_000); });
+    expect(starts()).toBe(2);
+  });
+
   it('a cancel nobody answered does not call off the next search', async () => {
     useFootballGridStore.getState().requestSearchCancellation();
     renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));

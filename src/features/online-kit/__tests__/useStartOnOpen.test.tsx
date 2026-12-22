@@ -2,7 +2,7 @@ import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const reload = vi.hoisted(() => ({ next: false }));
-vi.mock("@/lib/realtime/pageReload", () => ({ takePageReload: () => { const was = reload.next; reload.next = false; return was; } }));
+vi.mock("@/lib/realtime/pageReload", () => ({ pageReloaded: () => reload.next, takePageReload: () => { const was = reload.next; reload.next = false; return was; } }));
 
 import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
 import { useStartOnOpen } from "../useStartOnOpen";
@@ -32,9 +32,17 @@ describe("a room game's search on opening the screen", () => {
     open().rerender({ synced: true });
     expect([start.mock.calls.length, leave.mock.calls.length]).toEqual([0, 1]);
     useRealtimeMatchStore.setState({ sessionState: { waitingLobbyId: null } as never });
-    reload.next = true;
     open().rerender({ synced: true });
     // The session may not have said yet that the player waits in a room: the server checks it once more.
     expect(start.mock.calls).toEqual([[{ resume: true }]]);
+  });
+
+  it("the queue put up again on the same visit still only resumes", () => {
+    reload.next = true;
+    const first = open();
+    first.rerender({ synced: true });
+    first.unmount();
+    open().rerender({ synced: true });
+    expect([start.mock.calls.length, leave.mock.calls.length]).toEqual([0, 2]);
   });
 });

@@ -15,14 +15,18 @@ export function openedPage(path: string): void {
   if (loadedAgain() !== path) reloadOver = true;
 }
 
+/** Whether this page was reloaded or opened by the browser's Back, without using that up: nothing pressed since. */
+export function pageReloaded(): boolean {
+  return popped === here() || (!reloadOver && loadedAgain() === here());
+}
+
 /**
  * True once, on a page that was reloaded or that the browser's Back (or Forward) opened: what it starts by itself is
  * the page going back to what it did, not the player asking for something new.
  */
 export function takePageReload(): boolean {
-  const back = popped === here();
-  const again = !reloadOver && loadedAgain() === here();
+  const reloaded = pageReloaded();
   popped = null;
   reloadOver = true;
-  return back || again;
+  return reloaded;
 }

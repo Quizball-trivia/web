@@ -476,5 +476,5 @@ useFootballGridStore.subscribe(({ state, series }, { state: previous, series: pr
   if (state === previous && series === previousSeries) return;
   // Between two boards of a series the match is still on.
   if (state && (state.phase !== 'terminal' || (series && !series.finished))) rememberLiveMatch('grid', state.matchId);
-  else if (state || previous) forgetLiveMatch('grid');
+  else for (const gone of [previous, state]) if (gone) forgetLiveMatch('grid', gone.matchId);
 });

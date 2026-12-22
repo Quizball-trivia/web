@@ -2047,7 +2047,7 @@ export interface ClientToServerEvents {
   /** Guest "Play now" (public Auction page): anonymous table against bots, no rewards. */
   'auction:practice_bot_start': (data?: AuctionStartAiMatchPayload) => void;
   'auction:search_start': (data?: AuctionSearchStartPayload) => void;
-  'auction:search_cancel': () => void;
+  'auction:search_cancel': (data?: { searchId: string }) => void;
   'auction:bid': (data: AuctionBidPayload) => void;
   'auction2:bid': (data: { matchId: string; lotId: string; amount: number }) => void;
   'auction2:out': (data: { matchId: string; lotId: string }) => void;

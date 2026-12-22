@@ -962,8 +962,12 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
       phase: data.state.phase,
       stateVersion: data.state.stateVersion,
     });
-    // Past the handoff its player did open it, in another tab: the call-off came too late.
-    if (data.state.phase !== 'handoff' && data.state.phase !== 'terminal') useFootballGridStore.getState().reviveCalledOffMatch(data.matchId);
+    // Its player did open it, in another tab: the call-off came too late.
+    const { selfUserId } = useRealtimeMatchStore.getState();
+    const opened = data.state.phase === 'handoff'
+      ? data.state.players.some((player) => player.userId === selfUserId && player.handoffAcknowledged)
+      : data.state.phase !== 'terminal';
+    if (opened) useFootballGridStore.getState().reviveCalledOffMatch(data.matchId);
     useFootballGridStore.getState().setState(data);
   };
   socket.on('grid:loading_state', (data) => applyGridState('grid:loading_state', data));
@@ -1035,6 +1039,9 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
       });
       return;
     }
+    // Played to its end in another tab after all: a result, unlike that of a match called off.
+    const { completionReason } = data.state;
+    if (completionReason && completionReason !== 'loading_no_show') gridStore.reviveCalledOffMatch(data.matchId);
     gridStore.setCompleted(data);
     // Ignored old-game deliveries still need their outbox ACK; they must not
     // recur forever merely because the player is already on a newer board.

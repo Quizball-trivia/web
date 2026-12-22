@@ -111,5 +111,5 @@ export const useAuctionActiveMatchStore = create<AuctionActiveMatchState>((set) 
 
 useAuctionActiveMatchStore.subscribe(({ activeAuctionMatch: active }, { activeAuctionMatch: previous }) => {
   if (active) rememberLiveMatch('auction', active.matchId);
-  else if (previous) forgetLiveMatch('auction');
+  else if (previous) forgetLiveMatch('auction', previous.matchId);
 });
