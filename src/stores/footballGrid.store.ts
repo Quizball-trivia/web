@@ -361,7 +361,8 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
     pendingCommandId: commandId,
     lastCommandResult: null,
     error: null,
-    typed: current.state && commandId && cellIndex !== undefined
+    // Giving up the wait (null) keeps the name: its answer may still arrive this turn.
+    typed: !commandId ? current.typed : current.state && cellIndex !== undefined
       ? { commandId, matchId: current.state.matchId, turnNumber: current.state.turnNumber, cellIndex, error: null }
       : null,
   })),
@@ -392,13 +393,13 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
   })),
   // A check outlives errors: only a newer state, the server's "check ended" or its own expiry end it.
   setError: (payload) => set((current) => {
-    // A late error about an earlier answer says nothing about the one typed since.
+    // An error that names its answer says nothing about a move made since.
     const about = payload?.meta?.commandId;
-    if (typeof about === 'string' && current.typed && about !== current.typed.commandId) return { error: payload };
+    const mine = (commandId: string | null | undefined) => typeof about !== 'string' || about === commandId;
     return {
       error: payload,
-      typed: current.typed && { ...current.typed, error: payload },
-      pendingCommandId: null,
+      typed: current.typed && mine(current.typed.commandId) ? { ...current.typed, error: payload } : current.typed,
+      pendingCommandId: mine(current.pendingCommandId) ? null : current.pendingCommandId,
     };
   }),
   recordPreviousGameResult: (payload) => set((current) => {

@@ -111,9 +111,17 @@ describe('footballGrid.store', () => {
     expect(typed()?.error).toBeTruthy();
     expect(useFootballGridStore.getState().pendingCommandId).toBeNull();
 
+    // The wait was given up, then the answer came after all.
+    store.markCommandPending('command-4', 6);
+    store.markCommandPending(null);
+    store.setError({ ...error, meta: { commandId: 'command-4' } });
+    expect(typed()).toMatchObject({ cellIndex: 6, error: { message: 'undecided' } });
+
+    // A pass made since is not released by it.
     store.markCommandPending('command-2');
-    store.setError(error);
+    store.setError({ ...error, meta: { commandId: 'command-4' } });
     expect(typed()).toBeNull();
+    expect(useFootballGridStore.getState().pendingCommandId).toBe('command-2');
   });
 });
 
