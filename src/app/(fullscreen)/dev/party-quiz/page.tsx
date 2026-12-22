@@ -307,6 +307,7 @@ function createStubSocket(
     disconnect: () => stub,
     listenersAny: () => [],
     listeners: () => [],
+    get volatile() { return stub; },
   } as unknown as Socket<ServerToClientEvents, ClientToServerEvents>;
   return stub;
 }

@@ -96,6 +96,13 @@ const devOffer = (index: number): Auction2TransferOffer => ({
 const TIMELINE = { introMs: 20000, marketMs: 12000, matchdayMs: 48000, tableMs: 7000, changeAfterMatchday: 1, changeEvery: true, changeMs: 7000, transferAfterMatchday: 3, transferMs: 30000, semiMs: 40000, finalMs: 60000, shootoutMs: 40000, awardsMs: 14000 };
 
 export default function DevAuction2MatchPage() {
+  if (process.env.NODE_ENV !== 'development') {
+    return <div className="flex min-h-dvh items-center justify-center bg-surface-page font-poppins text-white">Dev only</div>;
+  }
+  return <Stages />;
+}
+
+function Stages() {
   const [penalties, setPenalties] = useState(false);
   const [managerLot, setManagerLot] = useState(false);
   const [screen, setScreen] = useState<'search' | 'showdown' | 'formation' | 'bidding' | 'tactics' | 'league'>('formation');
@@ -104,7 +111,7 @@ export default function DevAuction2MatchPage() {
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get('screen');
     // Read after mount so the server and the first client render agree.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     if (wanted === 'showdown') { setOpenedAt(Date.now()); setScreen('showdown'); }
     else if (wanted === 'search' || wanted === 'bidding' || wanted === 'tactics' || wanted === 'league') setScreen(wanted);
     // `?lot=manager` puts a manager up instead of a player.
@@ -122,7 +129,7 @@ export default function DevAuction2MatchPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const wanted = params.get('wall');
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     if (wanted && (WALL_STYLES as readonly string[]).includes(wanted)) setWall(wanted as WallStyle);
     setHoldAt(Number(params.get('wait')) || 0);
     setHoldShowdown(params.get('hold') === '1');
@@ -137,7 +144,7 @@ export default function DevAuction2MatchPage() {
     const wanted = new URLSearchParams(window.location.search).get('fx');
     if (!wanted) return;
     const on = wanted === 'all' ? [...SEARCH_FX_KEYS] : wanted.split(',');
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     setFx(Object.fromEntries(SEARCH_FX_KEYS.map((key) => [key, on.includes(key)])));
   }, []);
   const setFxParam = (next: SearchFx) => {
@@ -179,12 +186,12 @@ export default function DevAuction2MatchPage() {
     const self = Number(params.get('self'));
     const at = Number(params.get('at'));
     // Read after mount so the server and the first client render agree.
-    /* eslint-disable react-hooks/set-state-in-effect */
+     
     if (Number.isInteger(seats) && seats >= 2 && seats <= 10) setSeatCount(seats);
     if (Number.isInteger(self) && self >= 1 && self <= 10) setSelfIndex(self - 1);
     if (params.get('phone') === '1') setPhone(true);
     if (params.get('at') !== null && Number.isFinite(at)) setStartedAt(Date.now() - at * 1000);
-    /* eslint-enable react-hooks/set-state-in-effect */
+     
   }, []);
   const table = useMemo(() => (seatCount === 4
     ? { seats: sample.seats, tournament: (penalties ? sample.penalties : sample.normal) as unknown as Auction2Tournament }
@@ -233,10 +240,6 @@ export default function DevAuction2MatchPage() {
     tournamentStartedAt: new Date(startedAt).toISOString(), tournamentTimeline: timeline,
     rankings: null, createdAt: '', updatedAt: '',
   }), [startedAt, table, tournament, hasWindow, timeline, windowAfter]);
-
-  if (process.env.NODE_ENV !== 'development') {
-    return <div className="flex min-h-dvh items-center justify-center bg-surface-page font-poppins text-white">Dev only</div>;
-  }
 
   const jump = (offsetMs: number) => { setScreen('league'); setStartedAt(Date.now() - offsetMs); };
   const M = 1_000_000;
@@ -301,6 +304,17 @@ export default function DevAuction2MatchPage() {
     ...(penalties ? [['Shootout', league + knockoutMs + TIMELINE.finalMs] as [string, number]] : []),
     ['Awards', league + knockoutMs + TIMELINE.finalMs + (penalties ? TIMELINE.shootoutMs : 0)],
   ];
+
+  // Game Studio opens one screen: `?screen=bidding`, or a moment of the tournament by its button's name (`?stop=Final`). `?bar=0` leaves the buttons out.
+  const [bar, setBar] = useState(true);
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search);
+    const stop = stops.find(([label]) => label === wanted.get('stop'));
+    setBar(wanted.get('bar') !== '0');
+    if (stop) jump(stop[1]);
+    else if (['search', 'showdown', 'formation', 'bidding', 'tactics'].includes(wanted.get('screen') ?? '')) setScreen(wanted.get('screen') as typeof screen);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
 
   return (
     <div className="relative min-h-dvh">
@@ -370,7 +384,7 @@ export default function DevAuction2MatchPage() {
         />
       )}
       {/* On the bidding screen the bar moves out of the way of the controls. */}
-      <div className={`fixed z-50 flex flex-wrap gap-1 bg-black/80 p-2 font-poppins text-[11px] text-white ${screen === 'bidding' ? 'left-2 top-16 w-48 rounded-xl opacity-70 hover:opacity-100' : 'inset-x-0 bottom-0 justify-center'}`}>
+      {bar && <div className={`fixed z-50 flex flex-wrap gap-1 bg-black/80 p-2 font-poppins text-[11px] text-white ${screen === 'bidding' ? 'left-2 top-16 w-48 rounded-xl opacity-70 hover:opacity-100' : 'inset-x-0 bottom-0 justify-center'}`}>
         {(['search', 'showdown', 'formation', 'bidding', 'tactics'] as const).map((name) => (
           <button key={name} type="button" onClick={() => { setOpenedAt(Date.now()); setScreen(name); }} className={`rounded-md px-2 py-1 capitalize ${screen === name ? 'bg-white text-black' : 'bg-white/15 hover:bg-white/25'}`}>{name}</button>
         ))}
@@ -407,7 +421,7 @@ export default function DevAuction2MatchPage() {
         <button type="button" onClick={() => { setPenalties((value) => !value); jump(league); }} className="rounded-md bg-brand-yellow px-2 py-1 text-black">
           {penalties ? 'Final decided in 90' : 'Final on penalties'}
         </button>
-      </div>
+      </div>}
     </div>
   );
 }

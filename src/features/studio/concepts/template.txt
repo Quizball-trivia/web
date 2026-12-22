@@ -1,0 +1,19 @@
+"use client";
+
+import type { FlowContext, StudioGame } from "../types";
+
+function Play({ log }: { log: FlowContext["log"] }) {
+  return (
+    <main className="grid min-h-dvh place-items-center bg-surface-page px-6 text-center font-poppins text-white">
+      <button type="button" onClick={() => log("start")} className="rounded-2xl bg-white/10 px-6 py-4 font-bold">Claude is building the first version…</button>
+    </main>
+  );
+}
+
+export const game: StudioGame = {
+  key: __KEY__,
+  name: __NAME__,
+  flows: [
+    { id: "play", name: "Play vs a bot", kind: "play", group: "1v1", render: (ctx) => <Play log={ctx.log} /> },
+  ],
+};
