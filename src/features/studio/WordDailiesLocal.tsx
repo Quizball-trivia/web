@@ -89,7 +89,8 @@ function practice(body: Record<string, unknown>): PracticeStepResponse {
   const used = (body.used as string[] | undefined) ?? [];
   const base = { alphabet: "latin" as const, result: null, links: [], last: null, could: [], exhausted: false };
   if (body.op === "start") {
-    const name = PLAYERS.find((p) => !used.includes(plain(p))) ?? player(used.length);
+    const name = PLAYERS.find((p) => !used.includes(plain(p)));
+    if (!name) return { ...base, letter: "", exhausted: true };
     return { ...base, links: [{ pid: plain(name), name, game: name, given: true }], letter: chainLetter(name) };
   }
   const letter = chainLetter(String(body.tail ?? ""));

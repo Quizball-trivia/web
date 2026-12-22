@@ -22,6 +22,6 @@ export function TrebleVsBots({ locale }: { locale: string }) {
   const [started, setStarted] = useState(false);
   const [length, setLength] = useState<GameLength>("normal");
   const [extras, setExtras] = useState(false);
-  if (!started) return <BoardIntro locale={locale} seats={4} party length={length} onLength={setLength} extras={extras} onExtras={setExtras} onStart={() => setStarted(true)} onBack={() => undefined} />;
+  if (!started) return <BoardIntro locale={locale} seats={4} party length={length} onLength={setLength} extras={extras} onExtras={setExtras} onStart={() => setStarted(true)} />;
   return <LocalGame key={game} pack={BOARD} length={length} extras={extras} locale={locale} onPlayAgain={() => setGame((g) => g + 1)} onLeave={() => setStarted(false)} />;
 }

@@ -144,7 +144,7 @@ export function PartyQuizLocal({ onExit }: { onExit: () => void }) {
   }, [game]);
   if (!ready) return null;
   const again = () => setGame((g) => g + 1);
-  if (results) return <PartyQuizResultsScreen finalResults={results} participants={participants} selfUserId={ME} hideXp onPlayAgain={again} onMainMenu={again} />;
   const leave = () => { onExit(); again(); };
+  if (results) return <PartyQuizResultsScreen finalResults={results} participants={participants} selfUserId={ME} hideXp onPlayAgain={again} onMainMenu={leave} />;
   return <RealtimePartyQuizScreen key={game} onQuit={leave} onForfeit={leave} />;
 }

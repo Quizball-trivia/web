@@ -94,7 +94,8 @@ const ALL: StudioGame[] = [
   { key: "football-grid", name: "Football Tic Tac Toe", flows: [
     stage("ttt", "Play a match vs a bot"),
     demo("mini-football-grid", "Play the guided training board", "Training"),
-    ...TTT_SCREENS.map((s) => screen(`screen.${s.id}`, s.label, s.group, () => <TttScreen scenario={s.id} />)),
+    // "packs" lists the backend's boards, and there is no backend here.
+    ...TTT_SCREENS.filter((s) => s.id !== "packs").map((s) => screen(`screen.${s.id}`, s.label, s.group, () => <TttScreen scenario={s.id} />)),
   ] },
   { key: "auction", name: "Auction", flows: [
     demo("auction", "Play an auction vs three managers", "4 players"),
