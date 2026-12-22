@@ -395,11 +395,14 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
   setError: (payload) => set((current) => {
     // An error that names its answer says nothing about a move made since.
     const about = payload?.meta?.commandId;
-    const mine = (commandId: string | null | undefined) => typeof about !== 'string' || about === commandId;
+    const named = typeof about === 'string';
+    const { typed, pendingCommandId } = current;
+    if (named && (typed || pendingCommandId) && about !== typed?.commandId && about !== pendingCommandId) return current;
     return {
       error: payload,
-      typed: current.typed && mine(current.typed.commandId) ? { ...current.typed, error: payload } : current.typed,
-      pendingCommandId: mine(current.pendingCommandId) ? null : current.pendingCommandId,
+      // One that names none (a connection error) never replaces what an answer came back with.
+      typed: typed && (named ? about === typed.commandId : !typed.error || !payload) ? { ...typed, error: payload } : typed,
+      pendingCommandId: named && about !== pendingCommandId ? pendingCommandId : null,
     };
   }),
   recordPreviousGameResult: (payload) => set((current) => {
