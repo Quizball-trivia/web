@@ -104,11 +104,13 @@ function PickRow({ chest, selected, owned, disabled, onPick }: { chest: ChestVie
 }
 
 /** Before Stripe: the pick (Starter Kit), exactly what the quote gives, the price. The waiver line is on Stripe's page. */
-export function ConfirmSheet({ pending, onClose, onConfirm, busy, choice, setChoice }: {
+export function ConfirmSheet({ pending, onClose, onConfirm, busy, locked = busy, choice, setChoice }: {
   pending: Pending | null;
   onClose: () => void;
   onConfirm: (choice: string | null) => void;
   busy: boolean;
+  /** Can't be closed. */
+  locked?: boolean;
   choice: string | null;
   setChoice: (slug: string) => void;
 }) {
@@ -140,13 +142,13 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, choice, setCho
     <AnimatePresence>
       {pending && quote && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: "none" }} className="fixed inset-0 z-[90] flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
-          onClick={() => !busy && onClose()}>
+          onClick={() => !locked && onClose()}>
           <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ type: "spring", stiffness: 320, damping: 28 }}
             className={cn("relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[24px] border-[3px] border-b-0 border-store-accent bg-store-card sm:rounded-[24px] sm:border-b-[3px]", chest ? "max-w-[460px] md:max-w-[860px]" : "max-w-[460px]")}
             ref={dialog} tabIndex={-1} aria-label={chest ? t(TIER_NAME_KEY[chest.tier]) : t("store.rm.coins", { count: quote.coins.toLocaleString() })}
-            onKeyDown={(e) => { if (e.key === "Escape" && !busy) onClose(); }}
+            onKeyDown={(e) => { if (e.key === "Escape" && !locked) onClose(); }}
             onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" data-rm-confirm={quote.productSlug}>
-            <ModalCloseButton onClose={() => !busy && onClose()} />
+            <ModalCloseButton onClose={() => !locked && onClose()} />
             <div className={cn("min-h-0 overflow-y-auto px-5 pt-5 sm:px-6 sm:pt-6", chest && "md:grid md:grid-cols-[320px_1fr] md:gap-x-6")}>
             {chest && shown ? (
               <div ref={stage} data-rm-look={shown.slug}>
@@ -289,6 +291,8 @@ function useShop() {
   const pending = openSheet && userId === pendingOwner && (!nativeStore || device.price(openSheet.offer.slug)) ? openSheet : null;
   const [choice, setChoice] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
+  /** A changed price is loading: nothing can be paid, but the sheet can be left. */
+  const [refreshing, setRefreshing] = useState(false);
   // The sheet on its way out still has its buttons: only the open one may start a payment.
   const openNow = useRef<Pending | null>(null);
   useEffect(() => {
@@ -321,13 +325,14 @@ function useShop() {
     }
     if (!next) return;
     setChoice(null);
+    setRefreshing(false);
     setPendingOwner(useAuthStore.getState().user?.id ?? null);
     setPending(next);
   };
 
 
   const confirm = async (choice: string | null) => {
-    if (!pending || starting || openNow.current !== pending) return;
+    if (!pending || starting || refreshing || openNow.current !== pending) return;
     const picked = quoteFor(pending.offer, choice);
     if (!picked) return;
     const forAccount = pendingOwner;
@@ -360,17 +365,18 @@ function useShop() {
       }
       window.location.assign(url);
     } catch (error) {
+      setStarting(false);
       const code = errorCode(error);
-      if (code !== "price_changed") setStarting(false);
       if (error instanceof ApiError && isAccountMismatch(error.status, code)) {
         setPending(null);
         return;
       }
       if (code === "price_changed") {
         toast.error(t("store.rm.changed"));
+        setRefreshing(true);
         const fresh = (await offersQuery.refetch()).data;
-        setStarting(false);
         if (openNow.current !== pending) return;
+        setRefreshing(false);
         const offer = fresh?.offers.find((o) => o.slug === pending.offer.slug);
         if (!offer) return setPending(null);
         if (pending.kind === "pack") return setPending({ ...pending, offer });
@@ -457,7 +463,7 @@ function useShop() {
 
   const overlays = (
     <>
-      <ConfirmSheet pending={pending} onClose={() => setPending(null)} onConfirm={(picked) => void confirm(picked)} busy={starting}
+      <ConfirmSheet pending={pending} onClose={() => setPending(null)} onConfirm={(picked) => void confirm(picked)} busy={starting || refreshing} locked={starting}
         choice={choice} setChoice={setChoice} />
 
       {back.sessionId && !result && !purchase?.voided && typeof document !== "undefined" && createPortal(

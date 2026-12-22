@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import type { StoreProductDTO } from "@/lib/queries/store.queries";
@@ -207,7 +207,7 @@ it("after a price change the sheet shows the bundle the new quote is for", async
   mocks.checkout.mockRejectedValueOnce(Object.assign(Object.create(ApiError.prototype), { status: 409, data: { code: "price_changed" } }));
   const fresh = offers();
   const kit = fresh.offers[1]!;
-  mocks.refetch.mockResolvedValue({ data: { ...fresh, offers: [{ ...kit, quote: { ...kit.quote, priceCents: 299, coins: 3000, totalCoins: 3000 }, choices: [{ slug: "zm_ball_moonrock", quote: { ...kit.quote, priceCents: 299 }, quoteHash: "new" }] }] } });
+  mocks.refetch.mockResolvedValue({ data: { ...fresh, offers: [{ ...kit, quote: { ...kit.quote, priceCents: 299, coins: 3000, totalCoins: 3000 }, choices: [{ slug: "zm_ball_moonrock", quote: { ...kit.quote, priceCents: 299, coins: 3000, totalCoins: 3000 }, quoteHash: "new" }] }] } });
   const { container } = renderStore();
   fireEvent.click(container.querySelector('[data-store-bundle="s3_starter_kit"]')!);
   fireEvent.click(document.querySelector('[data-rm-pick-option="zm_ball_comet"]')!);
@@ -216,6 +216,8 @@ it("after a price change the sheet shows the bundle the new quote is for", async
   expect(document.querySelector('[data-rm-pick-option="zm_ball_comet"]')).toBeNull();
   expect(document.querySelector('[data-chest-line="coins"]')).toHaveTextContent('"3,000"');
   expect(document.querySelector("[data-rm-continue]")).toBeDisabled();
+  fireEvent.click(document.querySelector('[data-rm-pick-option="zm_ball_moonrock"]')!);
+  expect(document.querySelector("[data-rm-total]")).toHaveTextContent("3,000");
 });
 
 it("a receipt already open stays the same when the offers load again behind it", async () => {
@@ -231,7 +233,7 @@ it("a receipt already open stays the same when the offers load again behind it",
   expect(document.querySelector("[data-opened]")).toBe(opening);
 });
 
-it("the sheet stays busy while a changed price loads, and closes when the bundle is gone", async () => {
+it("while a changed price loads nothing can be paid, and a sheet left meanwhile stays closed", async () => {
   const { ApiError } = await import("@/lib/api/api");
   mocks.checkout.mockRejectedValueOnce(Object.assign(Object.create(ApiError.prototype), { status: 409, data: { code: "price_changed" } }));
   let answer = (value: unknown) => { void value; };
@@ -240,12 +242,13 @@ it("the sheet stays busy while a changed price loads, and closes when the bundle
   fireEvent.click(container.querySelector('[data-store-bundle="s3_season_set"]')!);
   fireEvent.click(document.querySelector("[data-rm-continue]")!);
   await waitFor(() => expect(mocks.refetch).toHaveBeenCalled());
-  // Busy until the new price is here: it can't be closed or paid meanwhile.
   expect(document.querySelector("[data-rm-continue]")).toBeDisabled();
   fireEvent.keyDown(document.querySelector("[data-rm-confirm]")!, { key: "Escape" });
-  expect(document.querySelector("[data-rm-confirm]")).not.toBeNull();
-  answer({ data: { ...offers(), offers: [] } });
-  await waitFor(() => expect(document.querySelector("[data-rm-confirm]")).toBeNull());
+  expect(document.querySelector("[data-rm-confirm]")).toBeNull();
+  await act(async () => answer({ data: offers() }));
+  expect(document.querySelector("[data-rm-confirm]")).toBeNull();
+  fireEvent.click(container.querySelector('[data-store-pack="s3_coins_8500"]')!);
+  expect(document.querySelector("[data-rm-continue]")).toBeEnabled();
 });
 
 it("a second purchase on the same page opens too", async () => {
