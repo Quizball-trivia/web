@@ -1741,6 +1741,12 @@ export function MatchBoard({
   );
 }
 
+/** The square holding the footballer an "already used" answer named; only the player who answered is told who. */
+export function usedCellOf(state: FootballGridState, result: Pick<FootballGridCommandResultPayload, 'matchId' | 'outcome' | 'resolvedPlayerId'> | null): number | null {
+  if (!result || result.matchId !== state.matchId || result.outcome !== 'already_used' || !result.resolvedPlayerId) return null;
+  return state.claims.find((claim) => claim.footballPlayerId === result.resolvedPlayerId)?.cellIndex ?? null;
+}
+
 export function gridFriendTarget(
   state: FootballGridState,
   opponent: OpponentInfo | null,
@@ -1946,6 +1952,7 @@ export function FootballGridTurnPanel({
   onSubmit,
   pending = false,
   feedback,
+  refusal = null,
   reportableAttempt,
   alreadyReported = false,
   onReport,
@@ -1964,6 +1971,8 @@ export function FootballGridTurnPanel({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   pending?: boolean;
   feedback?: FootballGridCommandResultPayload['outcome'];
+  /** The player's own answer that just ended their turn, and why it was refused: shown while the rival is to move. */
+  refusal?: 'wrong' | 'already_used' | null;
   reportableAttempt?: string | null;
   alreadyReported?: boolean;
   onReport?: (attemptId: string) => void;
@@ -2197,6 +2206,12 @@ export function FootballGridTurnPanel({
               <ThinkingDots />
               <span className="sr-only">{copy.opponentThinking}</span>
             </span>
+            {/* Why the player's own answer was refused: the turn has already passed, so it is said here too. */}
+            {refusal && (
+              <p role="status" data-grid-refusal={refusal} className={cn('mt-1.5 font-poppins text-xs font-bold normal-case', refusal === 'already_used' ? 'text-brand-yellow' : 'text-white/70')}>
+                {refusal === 'already_used' ? copy.alreadyUsed : copy.wrong}
+              </p>
+            )}
           </motion.div>
         ) : (
           <motion.div key="my-turn" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-center">
@@ -2990,6 +3005,9 @@ export function FootballGridFlowScreen() {
   const reportableAttempt = grid.commandResult?.attemptId ?? null;
   const alreadyReported = Boolean(reportableAttempt && grid.reportedAttemptIds.includes(reportableAttempt));
   const selectedCellIsClaimed = selectedCell !== null && state.claims.some((claim) => claim.cellIndex === selectedCell);
+  // The last turn was the player's own and their answer was refused: the reason stays up while the rival is to move.
+  const lastTurn = grid.turnResolved && grid.turnResolved.matchId === state.matchId ? grid.turnResolved : null;
+  const ownRefusal = lastTurn && lastTurn.actorUserId === selfUserId && (lastTurn.outcome === 'wrong' || lastTurn.outcome === 'already_used') ? lastTurn.outcome : null;
   const hud = (
         <Ticking clock={clock}>{(left) => <GridHud
           selfRankPoints={player.rankPoints ?? null}
@@ -3033,6 +3051,7 @@ export function FootballGridFlowScreen() {
             onCancel={() => setSelectedCell(null)}
             pending={commandBusy}
             feedback={feedback}
+            refusal={ownRefusal}
             reportableAttempt={reportableAttempt}
             alreadyReported={alreadyReported}
             onReport={grid.actions.reportMissingAnswer}
@@ -3089,7 +3108,10 @@ export function FootballGridFlowScreen() {
   if (SEASON_3_ENABLED) {
     const resolved = grid.turnResolved;
     const wall: GridMiss | null = resolved && resolved.matchId === state.matchId && (resolved.outcome === 'wrong' || resolved.outcome === 'already_used' || resolved.outcome === 'timeout')
-      ? { key: `${resolved.matchId}:${resolved.state.stateVersion}`, userId: resolved.actorUserId, cell: resolved.outcome === 'timeout' ? null : resolved.cellIndex }
+      ? {
+        key: `${resolved.matchId}:${resolved.state.stateVersion}`, userId: resolved.actorUserId, cell: resolved.outcome === 'timeout' ? null : resolved.cellIndex,
+        ...(resolved.outcome === 'already_used' ? { used: { cell: usedCellOf(state, resolved.actorUserId === selfUserId ? grid.commandResult : null) } } : {}),
+      }
       : null;
     return (
       <LiveGridStage

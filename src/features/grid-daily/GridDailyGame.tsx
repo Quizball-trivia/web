@@ -284,7 +284,7 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
         setSettling(true);
         settleTimer.current = window.setTimeout(() => setSettling(false), result.state.score === TOTAL_CELLS ? GRID_WALL_WIN_HOLD_MS : KICK_LAND_MS + 1_200);
       }
-      if (result.outcome === "wrong" || result.outcome === "already_used") setMiss({ key: `${result.run.id}:${result.run.version}`, userId: SELF, cell: cellIndex });
+      if (result.outcome === "wrong" || result.outcome === "already_used") setMiss({ key: `${result.run.id}:${result.run.version}`, userId: SELF, cell: cellIndex, ...(result.outcome === "already_used" ? { used: { cell: null } } : {}) });
       if (result.outcome === "wrong") {
         refusedKeys.current.set(refusalKey(cellIndex, text), "wrong");
         setRefusal({ cellIndex, text, status: "idle" });
