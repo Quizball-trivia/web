@@ -164,6 +164,30 @@ describe('outcome variety', () => {
     }
   });
 
+  it('a saved or missed ball never goes through the posts, the bar or the net', () => {
+    const POST = { z: 4.25, top: 3.2, r: 0.07 };
+    const touches = new Set<string>();
+    const beyond = (v: number, lo: number, hi: number) => Math.max(0, lo - v, v - hi);
+    for (const attacker of SIDES) for (const penalty of [false, true]) {
+      const from: Possession = { attacker, zone: 'opponent' };
+      const keeper: ZoneSide = attacker === 'player' ? 'opponent' : 'player';
+      for (const script of [...variants(from, keeper, SAVE_STYLES.length, penalty), ...variants(from, null, BOX_MISSES.length, penalty)]) {
+        for (let t = 0; t < script.end; t += 1 / 480) {
+          const b = script.ball(t);
+          if (b.kind !== 'at' || b.y < 0) continue;
+          const x = Math.abs(b.x);
+          const z = Math.abs(b.z);
+          const at = `${script.kind}${penalty ? ' (penalty)' : ''} at ${t.toFixed(2)}`;
+          // A ball off the woodwork touches it: a hair of give.
+          if (Math.hypot(x - GOAL_X, z - POST.z, beyond(b.y, 0, POST.top)) < 0.17 + POST.r - 0.01) touches.add(`post, ${at}`);
+          if (Math.hypot(x - GOAL_X, b.y - POST.top, beyond(z, 0, POST.z)) < 0.17 + POST.r - 0.01) touches.add(`bar, ${at}`);
+          if (Math.hypot(beyond(x, GOAL_X + 0.1, GOAL_X + 1.8), beyond(z, 0, POST.z), beyond(b.y, 0, POST.top)) < 0.17) touches.add(`net, ${at}`);
+        }
+      }
+    }
+    expect([...touches]).toEqual([]);
+  });
+
   it('plays out inside the time each result has, penalties without the moves a penalty can’t have', () => {
     for (let seed = 0; seed < 40; seed += 1) {
       for (const from of [onGoal, centre]) {

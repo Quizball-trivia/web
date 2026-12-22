@@ -99,7 +99,7 @@ function along(out: THREE.Vector3, from: THREE.Vector3, contact: number, path: B
 const OUT_HIDE_S = 0.95;
 const NEW_BALL_S = 0.75;
 /** Down behind the ad boards at the end of the ground: where a ball leaves the picture and is thrown back from. */
-const BEHIND_BOARDS = { x: GOAL_X + 4.2, y: 0.3, z: -12 };
+const BEHIND_BOARDS = { x: GOAL_X + 4.2, y: 0.3, z: -13 };
 
 function plan(style: BoxShotStyle, from: Possession): Plan {
   const s0 = duelSpots(from);
@@ -223,7 +223,7 @@ function plan(style: BoxShotStyle, from: Possession): Plan {
     case 'tipOver': {
       const at = C + 0.48;
       const g = gloves(2.75, -1.6);
-      return { contact: C, path: [{ t: at, ...g, arc: 0.25 }, { t: at + 0.2, x: d * (GOAL_X + 1), y: 3.85, z: -2.1 }, { t: at + 0.65, x: d * (GOAL_X + 8), y: 2.6, z: -3.4, arc: 0.7 }], hits: [{ t: at, hard: false, gloves: true }], keeper: dive(g.y, g.z, at, 'tip'), then: 'out' };
+      return { contact: C, path: [{ t: at, ...g, arc: 0.25 }, { t: at + 0.2, x: d * (GOAL_X + 1), y: 3.95, z: -2.1, arc: 0.2 }, { t: at + 0.65, x: d * (GOAL_X + 8), y: 2.6, z: -3.4, arc: 0.7 }], hits: [{ t: at, hard: false, gloves: true }], keeper: dive(g.y, g.z, at, 'tip'), then: 'out' };
     }
     case 'roundPost': {
       const at = C + 0.46;
@@ -295,7 +295,7 @@ function plan(style: BoxShotStyle, from: Possession): Plan {
     case 'acrossGoal': {
       // Off one post, right along the line and out past the other.
       const at = C + 0.45;
-      return { contact: C, path: [{ t: at, x: d * (GOAL_X - 0.12), y: 0.7, z: -(POST - OFF_FRAME) }, { t: at + 0.62, x: d * (GOAL_X - 0.2), y: BALL_R, z: POST - 0.1, arc: 0.12 }, spill(2.6, 6.8, at + 1.1, 0.25)], hits: [{ t: at, hard: true }], keeper: dive(1.0, -2.5, at + 0.04), then: 'loose' };
+      return { contact: C, path: [{ t: at, x: d * (GOAL_X - 0.12), y: 0.7, z: -(POST - OFF_FRAME) }, { t: at + 0.62, x: d * (GOAL_X - 0.27), y: BALL_R, z: POST - 0.1, arc: 0.12 }, spill(2.6, 6.8, at + 1.1, 0.25)], hits: [{ t: at, hard: true }], keeper: dive(1.0, -2.5, at + 0.04), then: 'loose' };
     }
     case 'wide': {
       const at = C + 0.48;
@@ -406,8 +406,8 @@ export function boxShot(from: Possession, next: Possession, style: BoxShotStyle,
         return { kind: 'at', x: target.x + (target.x - before.x) * over * 0.8, y: Math.max(BALL_R, target.y), z: target.z + (target.z - before.z) * over * 0.8 };
       }
       const u = seg(t, newBallAt, end - 0.05);
-      // (Out in front of the goal before it comes across: never through the net.)
-      return { kind: 'at', x: lerp(d * BEHIND_BOARDS.x, taker.x, u), y: lerp(BEHIND_BOARDS.y, BALL_R, u) + 4 * 2.1 * u * (1 - u), z: lerp(BEHIND_BOARDS.z, taker.z, u * u) };
+      // (Out in front of the goal before it comes across: clear of the post, never through the net.)
+      return { kind: 'at', x: lerp(d * BEHIND_BOARDS.x, taker.x, u), y: lerp(BEHIND_BOARDS.y, BALL_R, u) + 4 * 2.1 * u * (1 - u), z: lerp(BEHIND_BOARDS.z, taker.z, u ** 2.2) };
     },
     lit: (t) => (goal || t < decided ? A : D),
     replayCam(t, aspect) {
