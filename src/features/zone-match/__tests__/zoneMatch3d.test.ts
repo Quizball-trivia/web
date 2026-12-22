@@ -218,7 +218,7 @@ describe('outcome variety', () => {
           if (kind === 'shot-smother') balls.slice(1, Math.floor(0.8 * fps)).forEach((b, i) => expect((b.x - balls[i].x) * dir, `${kind}, frame ${i + 1} at ${fps} a second`).toBeGreaterThan(-0.12));
         }
         if (kind === 'shot-tipPost') {
-          const near = Math.min(...played(from, winner, seed, penalty, 480).map((b) => Math.hypot(b.x - dir * GOAL_X, b.z + 4.25)));
+          const near = Math.min(...played(from, winner, seed, penalty, 480).filter((b) => b.y < 3.2).map((b) => Math.hypot(b.x - dir * GOAL_X, b.z + 4.25)));
           expect(near).toBeLessThan(0.3);
         }
       }
