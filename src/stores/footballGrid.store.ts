@@ -69,6 +69,8 @@ interface FootballGridStoreState {
   pendingCommandId: string | null;
   reportedAttemptIds: string[];
   searchCancellationPending: boolean;
+  /** The search that cancel is about; null while its page knew no id for it. */
+  searchCancellationId: string | null;
   error: ErrorPayload | null;
   /** The last name sent: where it was typed, and the error it came back with. */
   typed: { commandId: string; matchId: string; turnNumber: number; cellIndex: number; error: ErrorPayload | null } | null;
@@ -95,7 +97,7 @@ interface FootballGridStoreState {
   /** Records an earlier series game's result that arrived after the next handoff. */
   recordPreviousGameResult: (payload: FootballGridCompletedPayload) => void;
   clearLastGameResult: () => void;
-  requestSearchCancellation: () => void;
+  requestSearchCancellation: (searchId?: string | null) => void;
   forgetSearchCancellation: () => void;
   /** Pairing won the race against a cancel: the match is given up unseen, so nothing it still sends may open it. */
   dropCancelledMatch: (matchId: string) => void;
@@ -132,6 +134,7 @@ function resetGridState() {
     pendingCommandId: null,
     reportedAttemptIds: [],
     searchCancellationPending: false,
+    searchCancellationId: null,
     error: null,
     typed: null,
     serverTimeOffsetMs: 0,
@@ -214,6 +217,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
   pendingCommandId: null,
   reportedAttemptIds: [],
   searchCancellationPending: false,
+  searchCancellationId: null,
   error: null,
   typed: null,
   serverTimeOffsetMs: 0,
@@ -452,7 +456,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
     return { lastGameResult: result, series: current.series ?? payload.series ?? null };
   }),
   clearLastGameResult: () => set({ lastGameResult: null }),
-  requestSearchCancellation: () => set({ searchCancellationPending: true }),
+  requestSearchCancellation: (searchId = null) => set({ searchCancellationPending: true, searchCancellationId: searchId }),
   forgetSearchCancellation: () => set({ searchCancellationPending: false }),
   beginFreshSearch: () => set((current) => ({
     ...resetGridState(),

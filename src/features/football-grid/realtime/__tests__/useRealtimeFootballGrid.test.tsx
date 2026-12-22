@@ -395,10 +395,27 @@ describe('useRealtimeFootballGrid', () => {
     expect(socket.emit).not.toHaveBeenCalled();
     expect(useFootballGridStore.getState().searchCancellationPending).toBe(false);
     first.unmount();
+    // What a reload leaves: nothing but the mark.
+    useFootballGridStore.getState().clear();
     reload.next = true;
     const second = open();
     act(() => second.result.current.actions.cancelSearch());
     expect(useFootballGridStore.getState().searchCancellationPending).toBe(true);
+  });
+
+  it('a cancel is about the search on screen, unless a start of this page is still unanswered', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+    act(() => { vi.advanceTimersByTime(500); });
+    act(() => useFootballGridStore.getState().setSearchState({ state: 'searching', searchId: 's1' }));
+    act(() => result.current.actions.cancelSearch());
+    expect(useFootballGridStore.getState()).toMatchObject({ searchCancellationPending: true, searchCancellationId: 's1' });
+    act(() => useFootballGridStore.getState().setSearchState({ state: 'idle', searchId: 's1' }));
+    act(() => result.current.actions.startSearch());
+    act(() => useFootballGridStore.getState().setSearchState({ state: 'searching', searchId: 's2' }));
+    act(() => (socket.on.mock.calls.filter(([event]) => event === 'connect').at(-1)![1] as () => void)());
+    act(() => result.current.actions.cancelSearch());
+    expect(useFootballGridStore.getState()).toMatchObject({ searchCancellationPending: true, searchCancellationId: null });
   });
 
   it('acknowledges handoff and loading snapshots with their exact state version', async () => {

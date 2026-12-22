@@ -336,6 +336,17 @@ describe('useRealtimeAuctionMatch', () => {
     expect(socketMock.emit).not.toHaveBeenCalledWith('auction:search_start', expect.anything());
   });
 
+  it.each(['auction:search_start', 'auction:search_status'])('a search followed after a room refused this one (%s): the room is no reason any more', (event) => {
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { socketMock.trigger('auction:error', { code: 'auction_search_blocked', message: 'x', meta: { reason: 'lobby' } }); });
+    expect(result.current.blockedBy).toBe('lobby');
+    act(() => { socketMock.trigger(event, { searchId: 's1', locale: 'en', queuedUserCount: 1, seatsNeeded: 2, fallbackAt: null, queuedPlayers: [], botCount: 0, botPlayers: [] }); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: 's1', reason: 'cancelled' }); });
+    expect([result.current.blockedBy, result.current.error, result.current.search?.phase]).toEqual([null, null, 'cancelled']);
+  });
+
   it('a search followed from another tab by its line-up alone is resumed, never pressed anew', () => {
     vi.useFakeTimers();
     renderHook(() => useRealtimeAuctionMatch({

@@ -959,6 +959,7 @@ export function useRealtimeAuctionMatch({
       startRequestedRef.current = true;
       startSentRef.current = true;
       startRefusedRef.current = false;
+      setBlockedBy(null);
     };
     const onSearchStarted = (payload: AuctionSearchStartedPayload) => {
       if (searchCancelledRef.current) return;
@@ -973,6 +974,7 @@ export function useRealtimeAuctionMatch({
     const onSearchStatus = (payload: AuctionSearchStatusPayload) => {
       if (searchCancelledRef.current) return;
       if (searchRef.current?.phase === 'match_found') return;
+      setError(null);
       setSearchValue(toAuctionSearchState('queued', payload));
       followSearch();
     };

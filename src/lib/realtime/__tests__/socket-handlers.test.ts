@@ -104,6 +104,41 @@ describe('a Tic Tac Toe search cancelled just as it was matched', () => {
     __setSocketOverride(null);
   });
 
+  it('leaves the search another tab started since alone', () => {
+    const { socket, fire } = createMockSocket();
+    __setSocketOverride(socket);
+    registerSocketHandlers();
+    const store = () => useFootballGridStore.getState();
+    const cancels = () => vi.mocked(socket.emit).mock.calls.filter(([event]) => event === 'grid:search_cancel').map(([, payload]) => (payload as { searchId: string }).searchId);
+    store().setSearchState({ state: 'searching', searchId: 's1' });
+    store().requestSearchCancellation('s1');
+    fire('grid:search_state' as never, { state: 'searching', searchId: 's2' } as never);
+    expect([cancels(), store().searchCancellationPending, store().search.searchId]).toEqual([[], false, 's2']);
+    // One whose page knew no id yet is about the search that turns up, and about no other after it.
+    store().clear();
+    store().requestSearchCancellation();
+    fire('grid:search_state' as never, { state: 'searching', searchId: 's3' } as never);
+    expect([cancels(), store().searchCancellationPending]).toEqual([['s3'], true]);
+    fire('grid:search_state' as never, { state: 'searching', searchId: 's4' } as never);
+    expect([cancels(), store().searchCancellationPending]).toEqual([['s3'], false]);
+    __setSocketOverride(null);
+  });
+
+  it.each([
+    ['grid:error', { code: 'GRID_SEARCH_BUSY', message: 'x' }, false],
+    ['session:blocked', { operation: 'grid:search_start', reason: 'ACTIVE_MATCH', message: 'x' }, false],
+    ['session:blocked', { operation: 'grid:search_start', reason: 'ACTIVE_MATCH', matchStarting: true, message: 'x' }, true],
+    ['session:blocked', { operation: 'auction:search_start', reason: 'ACTIVE_MATCH', message: 'x' }, true],
+  ])('is over once the start it was about is refused (%s %o)', (event, payload, pending) => {
+    const { socket, fire } = createMockSocket();
+    __setSocketOverride(socket);
+    registerSocketHandlers();
+    useFootballGridStore.getState().requestSearchCancellation();
+    fire(event as never, payload as never);
+    expect(useFootballGridStore.getState().searchCancellationPending).toBe(pending);
+    __setSocketOverride(null);
+  });
+
   it('leaves the match of a friend room alone', () => {
     const { socket, fire } = createMockSocket();
     __setSocketOverride(socket);

@@ -165,6 +165,7 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
 
   socket.on('session:blocked', (data: SessionBlockedPayload) => {
     logger.warn('Socket event session:blocked', data);
+    if (data.operation?.startsWith('grid:') && !data.matchStarting) useFootballGridStore.getState().forgetSearchCancellation();
     store.setSessionState(data.stateSnapshot);
     store.setError({
       code: data.reason,
@@ -925,8 +926,14 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     });
     const gridStore = useFootballGridStore.getState();
     if (data.state === 'idle' || data.state === 'matched') clearGridCancelBusy();
-    if (gridStore.searchCancellationPending && data.state === 'searching' && data.searchId) {
-      socket.emit('grid:search_cancel', { searchId: data.searchId });
+    if (gridStore.searchCancellationPending && data.searchId && (data.state === 'searching' || data.state === 'pairing')) {
+      if (gridStore.searchCancellationId && gridStore.searchCancellationId !== data.searchId) {
+        // Started since, in another tab.
+        gridStore.forgetSearchCancellation();
+      } else {
+        gridStore.requestSearchCancellation(data.searchId);
+        if (data.state === 'searching') socket.emit('grid:search_cancel', { searchId: data.searchId });
+      }
     }
     gridStore.setSearchState(data);
   });
@@ -1090,7 +1097,9 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     // path still holding the user session lock. The server never re-emits a
     // search state after that, so without a retry the player stays queued
     // while the UI believes the cancel went through.
-    if (data.code === 'GRID_SEARCH_BUSY' && current.searchCancellationPending && current.search.searchId) {
+    // Refused outright: there is no search for a waiting cancel to end.
+    if (current.searchCancellationPending && current.search.state === 'idle' && !current.state) current.forgetSearchCancellation();
+    if (data.code === 'GRID_SEARCH_BUSY' && current.searchCancellationPending && current.search.state !== 'idle' && current.search.searchId) {
       const searchId = current.search.searchId;
       if (_gridCancelBusy?.searchId !== searchId) {
         clearGridCancelBusy();

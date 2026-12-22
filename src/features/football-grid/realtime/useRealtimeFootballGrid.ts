@@ -133,7 +133,9 @@ export function useRealtimeFootballGrid({
     // The server answered (search state, also the same one again, a match or a refusal): nothing is pending any more.
     // An idle one takes back the moment play was pressed, which a start of this page's own sets.
     const ended = search.state === 'idle' && useFootballGridStore.getState().searchPressedAt === null;
-    if (search.state !== 'idle' || ended || state || error) startPendingRef.current = unseenSearchRef.current = false;
+    // (A page just opened is idle too: that answers nothing.)
+    if (search.state !== 'idle' || (ended && startPendingRef.current) || state || error) unseenSearchRef.current = false;
+    if (search.state !== 'idle' || ended || state || error) startPendingRef.current = false;
   }, [error, search, state]);
   const typed = useFootballGridStore((current) => current.typed);
   const serverTimeOffsetMs = useFootballGridStore((current) => current.serverTimeOffsetMs);
@@ -385,7 +387,9 @@ export function useRealtimeFootballGrid({
     cancelAutoStartTimer();
     const current = useFootballGridStore.getState();
     // With no search anywhere the server has nothing to answer, and the wait for it would call off the next match.
-    if (unseenSearchRef.current || current.search.state !== 'idle') current.requestSearchCancellation();
+    if (unseenSearchRef.current || current.search.state !== 'idle') {
+      current.requestSearchCancellation(unseenSearchRef.current ? null : current.search.searchId);
+    }
     if (current.search.searchId) socket.emit('grid:search_cancel', { searchId: current.search.searchId });
   }, [cancelAutoStartTimer, socket]);
 
