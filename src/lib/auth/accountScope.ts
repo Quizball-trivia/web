@@ -68,7 +68,10 @@ function isSupabaseSessionKey(key: string): boolean {
 export function hasSavedSession(): boolean {
   try {
     const saved = window.localStorage;
-    for (let i = 0; i < saved.length; i += 1) if (isSupabaseSessionKey(saved.key(i) ?? "")) return true;
+    for (let i = 0; i < saved.length; i += 1) {
+      const key = saved.key(i);
+      if (key && isSupabaseSessionKey(key) && sessionSubject(saved.getItem(key))) return true;
+    }
   } catch {
     // Storage is blocked: nothing can be saved.
   }

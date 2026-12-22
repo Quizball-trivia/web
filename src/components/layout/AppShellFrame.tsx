@@ -59,6 +59,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
   const authLoading = useAuthStore((state) => state.status === "loading");
   const recapPending = useRecapPending();
   const openAuthPrompt = useAuthPromptStore((state) => state.open);
+  const setAskIfSignedOut = useAuthPromptStore((state) => state.setAskIfSignedOut);
   // Signed-out visitors stay on their locale hub; the geo redirect on "/" is
   // never the logo target, and members go to their Play.
   const playHub = SEASON_3_ENABLED && (vm.currentPath === "/play" || isHubPath(vm.currentPath));
@@ -69,14 +70,17 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
     if (!isGuest) return;
     const href = (event.target as HTMLElement).closest("a")?.getAttribute("href");
     if (!href || isGuestAllowedPath(href.split(/[?#]/)[0])) return;
-    // A member whose account is still being read: go there, and the page's own gate waits for the account.
-    if (authLoading && hasSavedSession()) return;
+    const intent = ["/play/friend", "/social"].includes(href.split(/[?#]/)[0]) ? "social" : "signin";
+    // A member whose account is still being read: go there. The page's gate waits for the account, and asks if the sign-in is over.
+    if (authLoading && hasSavedSession()) {
+      setAskIfSignedOut(intent);
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     // Return to what they asked for after sign-in (non-returnable paths fall through to /play).
     rememberPostAuthRedirect(href);
-    if (["/play/friend", "/social"].includes(href.split(/[?#]/)[0])) openAuthPrompt("social");
-    else openAuthPrompt();
+    openAuthPrompt(intent);
   };
   const signIn = () => {
     rememberPostAuthRedirect(vm.currentPath);

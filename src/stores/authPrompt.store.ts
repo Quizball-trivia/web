@@ -12,13 +12,18 @@ interface AuthPromptState {
   isOpen: boolean;
   /** Which panel the dialog opens on: a "create account" button opens registration. */
   intent: AuthIntent;
+  /** A menu tap let through on a saved sign-in, before the account was read: what to ask if that sign-in is over. */
+  askIfSignedOut: AuthIntent | null;
   open: (intent?: AuthIntent) => void;
   close: () => void;
+  setAskIfSignedOut: (intent: AuthIntent | null) => void;
 }
 
 export const useAuthPromptStore = create<AuthPromptState>((set) => ({
   isOpen: false,
   intent: "signin",
+  askIfSignedOut: null,
   open: (intent = "signin") => set({ isOpen: true, intent }),
   close: () => set({ isOpen: false }),
+  setAskIfSignedOut: (askIfSignedOut) => set({ askIfSignedOut }),
 }));

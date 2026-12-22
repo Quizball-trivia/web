@@ -55,15 +55,22 @@ export default function AppAuthGate({ children }: AppAuthGateProps) {
       // The landing is retired — signed-out visitors land on the guest Play
       // page, where the header/nav offer the sign-in dialog.
       router.replace("/play");
-      // Season 3: the store asks a visitor to sign in straight away (and
-      // returns there after), instead of silently dropping them on the hub.
-      if (SEASON_3_ENABLED && isSignInFirstPath(pathname)) openAuthPrompt();
+      const { askIfSignedOut, setAskIfSignedOut } = useAuthPromptStore.getState();
+      if (askIfSignedOut) {
+        setAskIfSignedOut(null);
+        openAuthPrompt(askIfSignedOut);
+      } else if (SEASON_3_ENABLED && isSignInFirstPath(pathname)) {
+        // Season 3: the store asks a visitor to sign in straight away (and
+        // returns there after), instead of silently dropping them on the hub.
+        openAuthPrompt();
+      }
     }
   }, [isDevelopmentDevRoute, pathname, status, router, openAuthPrompt]);
 
   useEffect(() => {
     if (isDevelopmentDevRoute) return;
     if (status !== "authenticated" || !user) return;
+    useAuthPromptStore.getState().setAskIfSignedOut(null);
 
     const currentPath = pathname ?? "/";
     const onOnboardingPage = currentPath.startsWith("/onboarding");

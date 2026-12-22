@@ -28,7 +28,7 @@ describe('guest sign-in navigation through the shared app gate', () => {
   beforeEach(() => {
     state.pathname = '/auction'; state.status = 'anonymous'; state.user = null; flags.season3 = false;
     vi.clearAllMocks(); localStorage.removeItem(STORAGE_KEYS.POST_AUTH_REDIRECT);
-    useAuthPromptStore.setState({ isOpen: false });
+    useAuthPromptStore.setState({ isOpen: false, askIfSignedOut: null });
   });
   it.each(['/auction'])('opens the results sign-in dialog on fullscreen %s', async pathname => {
     state.pathname = pathname;
@@ -63,6 +63,27 @@ describe('guest sign-in navigation through the shared app gate', () => {
     expect(stopLoadedBgm).toHaveBeenCalledWith(0);
     expect(state.replace).toHaveBeenCalledWith('/play');
     expect(stopLoadedBgm.mock.invocationCallOrder[0]).toBeLessThan(state.replace.mock.invocationCallOrder[0]);
+  });
+  it('asks to sign in when a menu tap was let through on a sign-in that is over', () => {
+    state.pathname = '/social'; state.status = 'loading';
+    useAuthPromptStore.getState().setAskIfSignedOut('social');
+    const view = render(<AppAuthGate><div>Friends</div></AppAuthGate>);
+    expect(state.replace).not.toHaveBeenCalled();
+    expect(useAuthPromptStore.getState().isOpen).toBe(false);
+    state.status = 'anonymous';
+    view.rerender(<AppAuthGate><div>Friends</div></AppAuthGate>);
+    expect(state.replace).toHaveBeenCalledWith('/play');
+    expect(useAuthPromptStore.getState()).toMatchObject({ isOpen: true, intent: 'social', askIfSignedOut: null });
+  });
+  it('shows a member the tab they tapped once the account is read, and forgets the question', async () => {
+    state.pathname = '/social'; state.status = 'loading';
+    useAuthPromptStore.getState().setAskIfSignedOut('social');
+    const view = render(<AppAuthGate><div>Friends</div></AppAuthGate>);
+    state.status = 'authenticated'; state.user = { onboarding_complete: true } as User;
+    view.rerender(<AppAuthGate><div>Friends</div></AppAuthGate>);
+    expect(await screen.findByText('Friends')).toBeInTheDocument();
+    expect(state.replace).not.toHaveBeenCalled();
+    expect(useAuthPromptStore.getState()).toMatchObject({ isOpen: false, askIfSignedOut: null });
   });
   it('Season 3: a guest opening /store gets the sign-in prompt, and lands back on /store after signing in', async () => {
     flags.season3 = true;

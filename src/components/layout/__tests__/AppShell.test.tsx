@@ -337,6 +337,7 @@ describe('AppShell — children + chrome', () => {
 
 describe('AppShell — a menu tap before the account has loaded', () => {
   const SESSION = 'sb-test-auth-token';
+  const SAVED = JSON.stringify({ user: { id: 'u1' } });
   // True when the tap may go on to the tab, false when the guest guard keeps it and asks to sign in.
   const tapFriends = () => {
     useAuthPromptStore.getState().close();
@@ -348,13 +349,21 @@ describe('AppShell — a menu tap before the account has loaded', () => {
     window.removeEventListener('click', seen);
     return goesOn;
   };
-  afterEach(() => { localStorage.removeItem(SESSION); useAuthPromptStore.getState().close(); });
+  afterEach(() => { localStorage.removeItem(SESSION); useAuthPromptStore.setState({ isOpen: false, askIfSignedOut: null }); });
 
   it('takes a member with a saved sign-in to the tab', () => {
-    localStorage.setItem(SESSION, '{}');
+    localStorage.setItem(SESSION, SAVED);
     seedAuth({ status: 'loading', user: null });
     expect(tapFriends()).toBe(true);
     expect(useAuthPromptStore.getState().isOpen).toBe(false);
+    expect(useAuthPromptStore.getState().askIfSignedOut).toBe('social');
+  });
+
+  it('asks a visitor whose saved sign-in cannot be read', () => {
+    localStorage.setItem(SESSION, '{}');
+    seedAuth({ status: 'loading', user: null });
+    expect(tapFriends()).toBe(false);
+    expect(useAuthPromptStore.getState().isOpen).toBe(true);
   });
 
   it.each(['loading', 'anonymous'] as const)('asks a visitor without one to sign in (%s)', (status) => {
@@ -364,7 +373,7 @@ describe('AppShell — a menu tap before the account has loaded', () => {
   });
 
   it('asks to sign in once the saved sign-in turned out to be over', () => {
-    localStorage.setItem(SESSION, '{}');
+    localStorage.setItem(SESSION, SAVED);
     seedAuth({ status: 'anonymous', user: null });
     expect(tapFriends()).toBe(false);
     expect(useAuthPromptStore.getState().isOpen).toBe(true);
