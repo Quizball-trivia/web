@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
+import { usePrefersReducedMotion } from "@/features/card-animations/CardFigure";
 import { ItemThumb } from "@/features/profile/season3/collection/ItemThumb";
 import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import { cn } from "@/lib/utils";
@@ -34,9 +35,10 @@ const GROUND: Record<ChestTier, { floor: string; band: string; edge: string }> =
 function useTease(row: RefObject<HTMLElement | null>, bundles: number, packs: number): number {
   const count = bundles + packs;
   const [turn, setTurn] = useState(-1);
+  const reduce = usePrefersReducedMotion();
   useEffect(() => {
     const el = row.current;
-    if (!el || count === 0 || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || count === 0 || typeof IntersectionObserver === "undefined" || reduce) return;
     const hovers = window.matchMedia("(hover: hover)").matches;
     let timer = 0;
     let over = false;
@@ -66,8 +68,8 @@ function useTease(row: RefObject<HTMLElement | null>, bundles: number, packs: nu
       seen.disconnect();
       el.removeEventListener("pointerenter", onEnter);
     };
-  }, [row, bundles, count]);
-  return turn;
+  }, [row, bundles, count, reduce]);
+  return reduce ? -1 : turn;
 }
 
 function tilt(event: PointerEvent<HTMLElement>) {
@@ -145,7 +147,7 @@ function BundleCard({ chest, offer, price, disabled, tease = false, index = 0, o
         <span className="absolute inset-0 overflow-hidden rounded-[15px]" aria-hidden>
           <span className={cn(css.ground, "absolute inset-y-0 start-[calc(var(--u)*6)] w-[calc(var(--u)*37)] border-x-[4px]")} style={{ backgroundColor: band, borderColor: edge }} />
         </span>
-        <span className="relative w-[calc(var(--u)*52)] shrink-0" aria-hidden>
+        <span className="relative w-[calc(var(--u)*52)] shrink-0 rtl:left-[calc(var(--u)*3)]" aria-hidden>
           <span className={cn(css.arrive, "absolute bottom-[calc(var(--u)*3)] left-[calc(var(--u)*25.5)] w-[calc(var(--u)*21)] has-[[data-juggling]]:z-10")}>
             <Juggler customization={player} ball={ball ? ballImage(ball.itemId as BallStyle) : null} on={pointed || focused || tease} able={able} show={index} width="100%" />
           </span>
@@ -162,7 +164,7 @@ function BundleCard({ chest, offer, price, disabled, tease = false, index = 0, o
               </span>
             )}
           </span>
-          <span className="flex items-center gap-1.5 text-[clamp(17px,4.3cqw,24px)] tabular-nums" style={H}>
+          <span className="flex w-fit items-center gap-1.5 text-[clamp(17px,4.3cqw,24px)] tabular-nums" style={H}>
             <CoinIcon size={21} />{chest.coins.toLocaleString()}<span className="sr-only"> {t("common.altCoins")}</span>
           </span>
           <span className="flex flex-wrap items-center gap-1.5">
@@ -246,8 +248,8 @@ function CoinPackCard({ pack, size, extra = 0, price, disabled, tease = false, i
       <span className={cn(css.arrive, "relative aspect-square w-[70%] max-w-[108px] shrink-0 lg:w-[38%]")}>
         <CoinArt art={pack.art} size={size} />
         {extra > 0 && (
-          <span className={cn(css.sticker, "absolute -end-[14%] top-0 z-20 rounded-[8px] bg-white px-1.5 py-1 text-[12px] tabular-nums text-black sm:text-[15px]")} style={{ ...H, fontWeight: 800 }} dir="ltr" data-store-extra>
-            +{extra}%<span className="sr-only"> {t("common.altCoins")}</span>
+          <span className={cn(css.sticker, "absolute -end-[14%] top-0 z-20 rounded-[8px] bg-white px-1.5 py-1 text-[12px] text-black sm:text-[15px]")} style={{ ...H, fontWeight: 800 }} data-store-extra>
+            <bdi dir="ltr" className="tabular-nums">+{extra}%</bdi><span className="sr-only"> {t("common.altCoins")}</span>
           </span>
         )}
       </span>

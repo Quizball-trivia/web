@@ -2,6 +2,7 @@
 
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
+import { translatePartName } from "@/lib/avatars/partNames";
 import { cn } from "@/lib/utils";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { STORE_FRAME_BY_ID, type StoreFrameId } from "@/features/flair/catalog";
@@ -100,7 +101,7 @@ export function useLineText() {
           kind: t("store.rm.kindCardAnimation"),
         };
       case "jersey":
-        return { name: serverName(line), kind: t("profile.avatarPicker.tabJersey") };
+        return { name: line.name?.[locale] ?? translatePartName(serverName(line), t), kind: t("profile.avatarPicker.tabJersey") };
     }
   };
 }
