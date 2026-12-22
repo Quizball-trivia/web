@@ -140,6 +140,21 @@ describe("auth store bootstrap", () => {
     expect(fetchCurrentUserMock).toHaveBeenCalledTimes(2);
   });
 
+  it("a read begun before a sign-in completed is never shared, so its late refusal signs nobody out", async () => {
+    getSupabaseSessionMock.mockResolvedValue({ access_token: "token-a" });
+    let refuse!: (error: unknown) => void;
+    fetchCurrentUserMock.mockReturnValueOnce(new Promise<User>((_, reject) => { refuse = reject; }));
+    const first = useAuthStore.getState().bootstrap();
+    await vi.waitFor(() => expect(fetchCurrentUserMock).toHaveBeenCalledTimes(1));
+    useAuthStore.getState().setAuthenticated(USER);
+    fetchCurrentUserMock.mockResolvedValueOnce(USER);
+    const second = useAuthStore.getState().bootstrap({ force: true, share: true });
+    refuse(new ApiError("Request failed", 401, null));
+    await Promise.all([first, second]);
+    expect(signOutLocalMock).not.toHaveBeenCalled();
+    expect(useAuthStore.getState()).toMatchObject({ status: "authenticated", user: USER });
+  });
+
   it("a forced start never settles for a read already under way, nor another session's", async () => {
     getSupabaseSessionMock.mockResolvedValueOnce({ access_token: "token-a" }).mockResolvedValue({ access_token: "token-b" });
     let answer!: (user: User) => void;

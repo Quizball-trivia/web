@@ -215,11 +215,14 @@ describe("the player's time zone", () => {
     api.fetchRewards.mockImplementation((key?: { ref: string }) => {
       if (key) return Promise.resolve({ enabled: true, finish: { source: "minuto", ref: key.ref } });
       reads += 1;
-      return reads === 1 ? new Promise(() => {}) : Promise.resolve({ enabled: true, finish: null, timeZone: "Etc/Unknown", zoneSource: "default" });
+      return reads === 1 ? new Promise(() => {}) : Promise.resolve(null);
     });
     render(tree());
     finish("first");
+    let kept: unknown;
+    api.reportTimeZone.mockImplementation(async () => { kept = client.getQueryData(["rewards", "me", "member-1"]); });
     await pass(8_000);
     expect(api.reportTimeZone).toHaveBeenCalledTimes(1);
+    expect(kept).toMatchObject({ enabled: true });
   });
 });

@@ -102,12 +102,12 @@ function wait(ms: number): Promise<void> {
 // A late profile response must never sign out or replace a newer login.
 let bootstrapGeneration = 0;
 
-/** The profile read now running, for a second start with the same session at the same moment. */
-let profileRead: { token: string; user: Promise<User> } | null = null;
+/** The profile read now running, for the very next start with the same session (nothing signed in or out between them). */
+let profileRead: { token: string; generation: number; user: Promise<User> } | null = null;
 
-async function readProfile(token: string, share: boolean): Promise<User> {
-  if (share && profileRead?.token === token) return profileRead.user;
-  const read = { token, user: fetchCurrentUser() as Promise<User> };
+async function readProfile(token: string, generation: number, share: boolean): Promise<User> {
+  if (share && profileRead?.token === token && profileRead.generation === generation - 1) return profileRead.user;
+  const read = { token, generation, user: fetchCurrentUser() as Promise<User> };
   profileRead = read;
   try {
     return await read.user;
@@ -208,7 +208,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         return;
       }
 
-      const user = await readProfile(session.access_token, options?.share ?? false);
+      const user = await readProfile(session.access_token, generation, options?.share ?? false);
       if (stale()) return;
       logger.info("Auth bootstrap success");
       cancelRecovery(true);

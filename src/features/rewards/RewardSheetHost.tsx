@@ -98,9 +98,8 @@ export function RewardSheetHost() {
       if (!state || state === ACCOUNT_MISMATCH) return doneWaiting({ owner, ...key });
       if (!current()) return;
       if (state.finish) {
-        // A read begun before this finish must not land on top of it.
-        await queryClient.cancelQueries({ queryKey: rewardsQueryKey(owner), exact: true });
-        if (!current()) return;
+        // A read begun before this finish must not land on top of it. Not awaited: whoever was reading finds this state.
+        void queryClient.cancelQueries({ queryKey: rewardsQueryKey(owner), exact: true });
         queryClient.setQueryData(rewardsQueryKey(owner), { ...state, finish: null });
         // What this finish unlocked shows as the "New" dot on Profile.
         void queryClient.invalidateQueries({ queryKey: unlockPendingKey(owner) });
@@ -168,7 +167,7 @@ export function RewardSheetHost() {
     const owner = signedInAccount();
     if (!owner) return;
     const read = () => queryClient.fetchQuery(rewardsQuery(owner));
-    // A finish landing meanwhile cancels the read: ask once more.
+    // A finish landing meanwhile cancels the read and leaves its own answer.
     void read().catch((error) => (error instanceof CancelledError ? read() : Promise.reject(error))).then(async (state) => {
       if (!state) return; // off, unreachable or another account: try again next load
       const done = () => { try { sessionStorage.setItem(ZONE_SYNC_KEY, "1"); } catch { /* optional */ } };
