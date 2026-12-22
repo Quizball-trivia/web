@@ -116,6 +116,28 @@ describe('guest sign-in navigation through the shared app gate', () => {
     view.rerender(<AppAuthGate><div>Friends</div></AppAuthGate>);
     expect(useAuthPromptStore.getState()).toMatchObject({ isOpen: true, intent: 'social', earlyTap: null });
   });
+  it('home page: a tapped Store is where a new member lands after onboarding', () => {
+    flags.season3 = true;
+    state.pathname = '/ka'; state.status = 'loading';
+    const view = render(<AppAuthGate><HubMemberRedirect /></AppAuthGate>);
+    useAuthPromptStore.getState().setEarlyTap({ path: '/store', intent: 'signin' });
+    state.status = 'authenticated'; state.user = { onboarding_complete: false } as User;
+    view.rerender(<AppAuthGate><HubMemberRedirect /></AppAuthGate>);
+    expect(state.replace).toHaveBeenLastCalledWith('/onboarding');
+    state.pathname = '/onboarding'; state.user = { onboarding_complete: true } as User;
+    view.rerender(<AppAuthGate><div>Onboarding</div></AppAuthGate>);
+    expect(state.replace).toHaveBeenLastCalledWith('/store');
+  });
+  it('forgets the tap of a banned account', () => {
+    state.pathname = '/social'; state.status = 'loading';
+    useAuthPromptStore.getState().setEarlyTap(FRIENDS);
+    const view = render(<AppAuthGate><div>Friends</div></AppAuthGate>);
+    state.status = 'banned';
+    view.rerender(<AppAuthGate><div>Friends</div></AppAuthGate>);
+    state.status = 'anonymous';
+    view.rerender(<AppAuthGate><div>Friends</div></AppAuthGate>);
+    expect(useAuthPromptStore.getState().isOpen).toBe(false);
+  });
   it('forgets a tap the visitor went back from', () => {
     state.pathname = '/social'; state.status = 'loading';
     useAuthPromptStore.getState().setEarlyTap(FRIENDS);

@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth.store";
 import { AccountBannedScreen } from "@/features/auth/AccountBannedScreen";
 import { isOnboardingComplete } from "@/lib/auth/onboarding";
-import { consumePostAuthRedirect, peekPostAuthRedirect, rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
+import { consumePostAuthRedirect, normalizePostAuthRedirect, peekPostAuthRedirect, rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import { useLocale } from "@/contexts/LocaleContext";
 import { stopLoadedBgm } from "@/lib/sounds/audioControl";
 import { isGuestAllowedPath } from "@/lib/routes/publicHub";
@@ -54,6 +54,10 @@ export default function AppAuthGate({ children }: AppAuthGateProps) {
   }, [pathname]);
 
   useEffect(() => {
+    if (status === "banned") useAuthPromptStore.getState().setEarlyTap(null);
+  }, [status]);
+
+  useEffect(() => {
     if (isDevelopmentDevRoute) return;
     if (status === "anonymous" && !isGuestAllowedPath(pathname)) {
       stopLoadedBgm(0);
@@ -84,7 +88,8 @@ export default function AppAuthGate({ children }: AppAuthGateProps) {
     const completed = isOnboardingComplete(user);
 
     if (!completed && !onOnboardingPage) {
-      if (!peekPostAuthRedirect()) rememberPostAuthRedirect(currentPath);
+      const tapped = normalizePostAuthRedirect(earlyTap?.path);
+      if (tapped || !peekPostAuthRedirect()) rememberPostAuthRedirect(tapped ?? currentPath);
       if (isAuthPromptOpen) closeAuthPrompt();
       router.replace("/onboarding");
       return;

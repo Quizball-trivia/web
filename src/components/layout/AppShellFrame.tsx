@@ -76,7 +76,8 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
     const intent = ["/play/friend", "/social"].includes(path) ? "social" : "signin";
     // A member whose account is still being read: go there. The page's gate waits for the account, and asks if the sign-in is over.
     if (authLoading && hasSavedSession()) {
-      setEarlyTap({ path, intent });
+      const newTab = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+      if (path.startsWith("/") && !newTab) setEarlyTap({ path, intent });
       return;
     }
     event.preventDefault();

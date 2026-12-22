@@ -339,13 +339,15 @@ describe('AppShell — a menu tap before the account has loaded', () => {
   const SESSION = 'sb-test-auth-token';
   const SAVED = JSON.stringify({ user: { id: 'u1' } });
   // True when the tap may go on to the tab, false when the guest guard keeps it and asks to sign in.
-  const tapFriends = () => {
+  const tapFriends = (keys = {}, href = '/social') => {
     useAuthPromptStore.getState().close();
     renderShell();
     let goesOn = false;
     const seen = (event: MouseEvent) => { goesOn = !event.defaultPrevented; event.preventDefault(); };
     window.addEventListener('click', seen, { once: true });
-    fireEvent.click(document.querySelector('nav a[href="/social"]')!);
+    const link = document.querySelector('nav a[href="/social"]')!;
+    link.setAttribute('href', href);
+    fireEvent.click(link, keys);
     window.removeEventListener('click', seen);
     return goesOn;
   };
@@ -357,6 +359,16 @@ describe('AppShell — a menu tap before the account has loaded', () => {
     expect(tapFriends()).toBe(true);
     expect(useAuthPromptStore.getState().isOpen).toBe(false);
     expect(useAuthPromptStore.getState().earlyTap).toEqual({ path: '/social', intent: 'social' });
+  });
+
+  it.each([
+    ['opened in a new tab', { metaKey: true }, '/social'],
+    ['to another site', {}, 'https://example.com/quizball'],
+  ])('leaves this tab where it is for a link %s', (_, keys, href) => {
+    localStorage.setItem(SESSION, SAVED);
+    seedAuth({ status: 'loading', user: null });
+    expect(tapFriends(keys, href)).toBe(true);
+    expect(useAuthPromptStore.getState().earlyTap).toBeNull();
   });
 
   it('forgets the first tap when another tab is tapped after it', () => {
