@@ -1342,6 +1342,8 @@ export interface FootballGridTurnResolvedPayload extends FootballGridStatePayloa
 export interface FootballGridCompletedPayload extends FootballGridStatePayload {
   terminalStateVersion: number;
   ackToken: string;
+  /** Absent on an older backend. */
+  endedAt?: string;
   samples: Array<{
     cellIndex: number;
     players: Array<{

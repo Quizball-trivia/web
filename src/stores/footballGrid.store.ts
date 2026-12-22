@@ -46,6 +46,8 @@ export function gridCommandBusy(current: Pick<FootballGridStoreState, 'pendingCo
 interface FootballGridStoreState {
   search: FootballGridSearchStatePayload;
   state: FootballGridState | null;
+  /** Server time at which the match on screen first showed here. */
+  matchSinceMs: number | null;
   checking: FootballGridChecking | null;
   supersededMatchIds: string[];
   /** Given up by a cancelled search before it was opened. The server keeps it when another tab had opened it. */
@@ -111,6 +113,7 @@ function resetGridState() {
   return {
     search: IDLE_SEARCH,
     state: null,
+    matchSinceMs: null,
     checking: null,
     supersededMatchIds: [],
     calledOffMatchId: null,
@@ -158,6 +161,18 @@ function shouldIgnoreSnapshot(current: FootballGridStoreState, payload: Football
     || payload.series.gameIndex <= current.series.gameIndex;
 }
 
+/** The missed result of a match that was over before the one on screen began: it comes when the player is next online, and may land on the new board. */
+function endedBeforeCurrent(current: FootballGridStoreState, payload: FootballGridCompletedPayload): boolean {
+  return Boolean(current.state && current.state.matchId !== payload.matchId && current.matchSinceMs !== null
+    && payload.endedAt && Date.parse(payload.endedAt) <= current.matchSinceMs);
+}
+
+function sinceOf(current: FootballGridStoreState, payload: FootballGridStatePayload): number | null {
+  if (current.state?.matchId === payload.matchId) return current.matchSinceMs;
+  const since = Date.parse(payload.serverNow);
+  return Number.isFinite(since) ? since : null;
+}
+
 function retireCurrentMatch(current: FootballGridStoreState, nextMatchId?: string): string[] {
   const matchId = current.state?.matchId;
   return matchId && matchId !== nextMatchId && !current.supersededMatchIds.includes(matchId)
@@ -178,6 +193,7 @@ function lastGameResultFrom(payload: FootballGridCompletedPayload): FootballGrid
 export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
   search: IDLE_SEARCH,
   state: null,
+  matchSinceMs: null,
   checking: null,
   supersededMatchIds: [],
   calledOffMatchId: null,
@@ -248,6 +264,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
       supersededMatchIds: retireCurrentMatch(current, payload.matchId),
       search: { state: 'matched', searchId: null },
       state: payload.state,
+      matchSinceMs: sinceOf(current, payload),
       series: payload.series ?? null,
       // Carried into the next game of the same series so the splash can show
       // the score while the new board loads; anything else is stale.
@@ -287,6 +304,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
     const serverTimeOffsetMs = serverOffset(payload.serverNow);
     return {
       state: payload.state,
+      matchSinceMs: sinceOf(current, payload),
       checking: liveCheckingFor(current.checking, payload.state, Date.now() + serverTimeOffsetMs),
       supersededMatchIds: retireCurrentMatch(current, payload.matchId),
       series: payload.series ?? current.series,
@@ -307,9 +325,11 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
     // An unseen match — played in another tab while this one held an old board —
     // replaces the old board so its result and rematch offer are not lost.
     if (current.supersededMatchIds.includes(payload.matchId)
-      || isOlderState(current.state, payload.state) || isPreviousSeriesGame(current, payload)) return current;
+      || isOlderState(current.state, payload.state) || isPreviousSeriesGame(current, payload)
+      || endedBeforeCurrent(current, payload)) return current;
     return {
       state: payload.state,
+      matchSinceMs: current.state?.matchId === payload.matchId ? current.matchSinceMs : null,
       checking: null,
       supersededMatchIds: retireCurrentMatch(current, payload.matchId),
       completed: payload,

@@ -161,6 +161,21 @@ function series(gameIndex: number): FootballGridSeriesInfo {
 describe('Grid snapshot delivery ordering', () => {
   beforeEach(() => useFootballGridStore.getState().clear());
 
+  it.each([
+    ['ended before the match on screen was found', '2026-01-01T10:00:00.000Z', 'new-match'],
+    ['ended after it (played in another tab)', '2026-01-01T12:00:00.000Z', 'other-match'],
+    ['is not dated (an older server)', undefined, 'other-match'],
+  ])('a result that %s', (_what, endedAt, shown) => {
+    const store = useFootballGridStore.getState();
+    store.setMatchFound({ ...found('new-match'), serverNow: '2026-01-01T11:00:00.000Z' });
+    store.setCompleted({ ...found('other-match', 9), state: state({ matchId: 'other-match', phase: 'terminal', stateVersion: 9 }), endedAt, terminalStateVersion: 9, ackToken: 'late', samples: [] } as never);
+    expect(useFootballGridStore.getState().state?.matchId).toBe(shown);
+    // The match found again, as every start does: it must still be playable.
+    store.setMatchFound({ ...found('new-match', 2), serverNow: '2026-01-01T11:00:01.000Z' });
+    expect(useFootballGridStore.getState().state?.matchId).toBe(shown);
+    if (shown === 'new-match') expect(useFootballGridStore.getState().supersededMatchIds).toEqual([]);
+  });
+
   it('ignores old-match snapshots and turn resolutions after the next handoff', () => {
     const store = useFootballGridStore.getState();
     store.setMatchFound(found('match-2', 3));
