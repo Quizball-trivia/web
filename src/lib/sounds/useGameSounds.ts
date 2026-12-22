@@ -9,22 +9,28 @@ import {
   setBgmVolume,
   toggleMute,
   isMuted,
+  isMuted as mutedNow,
   preloadAll,
+  preloadSfx,
+  type SoundName,
 } from './gameSounds';
 
 /**
  * React hook for game sounds.
- * Preloads sounds on mount.
+ * Preloads sounds on mount: the ones named, or every game's when none are.
  */
-export function useGameSounds() {
+export function useGameSounds(only?: readonly SoundName[]) {
   const initialized = useRef(false);
   const override = useContext(GameSoundOverrideContext);
 
   useEffect(() => {
     if (!initialized.current) {
-      preloadAll();
+      if (!only) preloadAll();
+      else if (!mutedNow()) preloadSfx(...only);
       initialized.current = true;
     }
+    // The list is read once, on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return {

@@ -7,6 +7,7 @@
  */
 
 import type { CSSProperties } from 'react';
+import dynamic from 'next/dynamic';
 import { motion, useReducedMotion } from 'motion/react';
 import { CountryFlag } from '@/components/CountryFlag';
 import { BoardBadge } from '@/features/leaderboard/components/BoardBadge';
@@ -16,7 +17,13 @@ import { EMBLEM } from './emblems';
 import { cn } from '@/lib/utils';
 import type { StadiumId } from '@/features/stadiums/art/scenes';
 import { Fig, Grass, NameSlot, SpecialChip, StadiumPanorama, TitleSlot, VsDisc, px, useKind, useU, type DesignProps, type Side } from './parts';
-import { ShowdownStadium3D } from './ShowdownStadium3D';
+import { STADIUM_SKY } from './stadiumSky';
+
+// The 3D stadium comes after the players: they show at once over the same sky and grass.
+const ShowdownStadium3D = dynamic(() => import('./ShowdownStadium3D').then((module) => module.ShowdownStadium3D), {
+  ssr: false,
+  loading: () => <div className="absolute inset-0" style={{ background: STADIUM_SKY }} aria-hidden />,
+});
 
 const T = { split: 0.2, fig: 0.3, vs: 0.75 };
 const LINE = { you: '#1CB0F6', opponent: '#E8443C' } as const;

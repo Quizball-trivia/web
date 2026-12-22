@@ -9,6 +9,8 @@ import type {
   FootballGridState,
 } from '@/lib/realtime/socket.types';
 
+const GRID_SOUNDS = ['whistle', 'correctRanked', 'wrongAnswer'] as const;
+
 interface FootballGridAudioOptions {
   search: FootballGridSearchStatePayload;
   state: FootballGridState | null;
@@ -24,7 +26,7 @@ interface FootballGridAudioOptions {
  */
 export function useFootballGridAudio({ search, state, commandResult, enabled = true }: FootballGridAudioOptions): void {
   const { soundEnabled, musicEnabled } = useUserPreferences();
-  const { playBgm, playSfx, stopBgm } = useGameSounds();
+  const { playBgm, playSfx, stopBgm } = useGameSounds(GRID_SOUNDS);
 
   const searching = enabled && !state && (search.state === 'searching' || search.state === 'pairing');
   const live = enabled && Boolean(state) && state?.phase !== 'terminal';
@@ -58,7 +60,6 @@ export function useFootballGridAudio({ search, state, commandResult, enabled = t
     }
     if (phase === 'turn' && previous === 'countdown') {
       playSfx('whistle');
-      // The kickoff gate swapped in ranked's kickoff track; hand the loop back.
       if (musicEnabled) playBgm('auction');
     }
   }, [enabled, musicEnabled, playBgm, playSfx, soundEnabled, state?.phase, state?.matchId]);

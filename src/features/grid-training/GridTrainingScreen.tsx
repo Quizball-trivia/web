@@ -187,6 +187,7 @@ export function GridTrainingScreen({ onComplete, variant = 'member' }: { onCompl
       <KickoffCountdownOverlay
         countdownDisplay={gateSeconds}
         phase="kickoff"
+        music={false}
         durationMs={5_000}
         runKey="training-kickoff"
         playerName={selfName}

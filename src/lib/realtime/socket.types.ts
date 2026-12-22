@@ -1118,6 +1118,10 @@ export interface FootballGridClaimState {
   cellIndex: number;
   footballPlayerId: string;
   displayName?: string;
+  nameKa?: string;
+  nameRu?: string;
+  nameEl?: string;
+  nameAr?: string;
   imageUrl?: string | null;
   claimantUserId: string;
   turnNumber: number;

@@ -53,13 +53,14 @@ export const SOUND_FILES = {
 } as const;
 
 const BGM_FILES = {
-  ranked: "/sounds/ranked_demo.mp3",
+  // Loops of about 40 seconds: a track is downloaded and unpacked in memory whole before it plays.
+  ranked: "/sounds/stadium-loop.m4a",
   // Auction deliberately shares ranked's stadium loop so both competitive
   // modes feel like part of the same QuizBall match family.
-  auction: "/sounds/ranked_demo.mp3",
+  auction: "/sounds/stadium-loop.m4a",
   // "Football Quiz Anthem" (made in ElevenLabs for QuizBall, December 2026): the match soundtrack.
   kickoff: "/sounds/football_quiz_anthem.m4a",
-  search: "/sounds/quizball-search.mp3",
+  search: "/sounds/quizball-search-loop.m4a",
 } as const;
 
 export type SoundName = keyof typeof SOUND_FILES;
@@ -267,7 +268,7 @@ function getBgm(name: BgmName): Howl {
       volume: getBgmVolume(name),
       loop: true,
       preload: true,
-      ...(name === 'kickoff' ? { format: ['m4a'] } : {}),
+      format: ['m4a'],
     });
   }
   return bgmInstances[name]!;

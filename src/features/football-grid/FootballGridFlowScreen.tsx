@@ -31,10 +31,9 @@ import { GRID_WALL_WIN_HOLD_MS } from './stage/gridWall';
 import { LiveGridStage } from './stage/LiveGridStage';
 import type { GridMiss } from './stage/GridWallStage';
 import {
-  loadGridTypeaheadRoster,
-  searchGridPlayers,
   type GridTypeaheadPreparedPlayer,
 } from '@/lib/football-grid/typeahead';
+import { useGridSuggestions } from '@/lib/football-grid/suggest';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useAuthStore } from '@/stores/auth.store';
 import type {
@@ -1504,28 +1503,63 @@ export function footballGridSeriesGames(format: FootballGridSeriesInfo['format']
   return format === 'bo3' ? 3 : 1;
 }
 
-function useRemaining(deadlineAt: string | null, serverTimeOffsetMs: number, frozen = false, startedAt?: string): number {
+interface GridClock { deadlineAt: string | null; serverTimeOffsetMs: number; frozen?: boolean; startedAt?: string }
+
+/** Whole seconds, rounded up: every start screen reads in seconds. In a turn only its last five matter outside the clock. */
+const inSeconds = (ms: number) => Math.ceil(ms / 1_000) * 1_000;
+const lastSeconds = (ms: number) => (ms <= 0 ? 0 : ms <= 5_000 ? 5_000 : 6_000);
+
+/** Time left. `round` keeps a screen that needs only rough time from drawing itself again on every tick. */
+function useRemaining({ deadlineAt, serverTimeOffsetMs, frozen = false, startedAt }: GridClock, round?: (ms: number) => number): number {
   const [remaining, setRemaining] = useState(() => {
     const deadline = deadlineAt ? Date.parse(deadlineAt) : NaN;
-    return Number.isFinite(deadline) ? Math.max(0, deadline - (Date.now() + serverTimeOffsetMs)) : 0;
+    const left = Number.isFinite(deadline) ? Math.max(0, deadline - (Date.now() + serverTimeOffsetMs)) : 0;
+    return round ? round(left) : left;
   });
   useEffect(() => {
     // A live answer check stops both clocks: the shown time stays where it was until the next state.
     if (frozen) return;
     const update = () => {
       const deadline = deadlineAt ? Date.parse(deadlineAt) : Number.NaN;
-      setRemaining(Number.isFinite(deadline) ? Math.max(0, deadline - (Date.now() + serverTimeOffsetMs)) : 0);
+      const left = Number.isFinite(deadline) ? Math.max(0, deadline - (Date.now() + serverTimeOffsetMs)) : 0;
+      setRemaining(round ? round(left) : left);
     };
     update();
     const interval = window.setInterval(update, 100);
     return () => window.clearInterval(interval);
-  }, [deadlineAt, serverTimeOffsetMs, frozen]);
+  }, [deadlineAt, serverTimeOffsetMs, frozen, round]);
   // Both players, including a rejoining tab, freeze at the server's original check time.
   if (frozen && startedAt && deadlineAt) {
     const left = Date.parse(deadlineAt) - Date.parse(startedAt);
-    if (Number.isFinite(left)) return Math.max(0, left);
+    if (Number.isFinite(left)) return round ? round(Math.max(0, left)) : Math.max(0, left);
   }
   return remaining;
+}
+
+/** Only what is drawn in here follows the clock; the board and the stage around it stay as they are. */
+function Ticking({ clock, children }: { clock: GridClock; children: (remaining: number) => ReactNode }) {
+  return children(useRemaining(clock));
+}
+
+/** The answer being typed lives here, so a keystroke draws the panel and not the whole match. */
+function LiveAnswerPanel({ resetKey, onSend, ...panel }: Omit<Parameters<typeof FootballGridTurnPanel>[0], 'answer' | 'onAnswerChange' | 'onSubmit'> & {
+  resetKey: string;
+  /** True when the answer went out: the box is emptied. */
+  onSend: (text: string) => boolean;
+}) {
+  const [typed, setTyped] = useState({ key: resetKey, text: '' });
+  // Another square, or the box closed: what was typed is gone, also for the same square later.
+  if (typed.key !== resetKey) setTyped({ key: resetKey, text: '' });
+  const answer = typed.key === resetKey ? typed.text : '';
+  const setAnswer = (text: string) => setTyped({ key: resetKey, text });
+  return (
+    <FootballGridTurnPanel
+      {...panel}
+      answer={answer}
+      onAnswerChange={setAnswer}
+      onSubmit={(event) => { event.preventDefault(); if (onSend(answer)) setAnswer(''); }}
+    />
+  );
 }
 
 const GRID_AVATAR_FALLBACK = footballGridAssetUrl('/assets/store/avatars/avatar_male_white.webp')!;
@@ -1647,14 +1681,7 @@ export function MatchBoard({
   renderPortrait?: (claim: FootballGridClaimState) => ReactNode;
 }) {
   const claims = useMemo(() => new Map(state.claims.map((claim) => [claim.cellIndex, claim])), [state.claims]);
-  // Claims carry the canonical English name; Georgian, Russian and Greek players see the roster's name in their alphabet.
-  const localizedNames = LOCALIZED_NAME_LOCALES.has(locale);
-  const roster = useGridTypeaheadRoster(localizedNames);
-  const rosterById = useMemo(() => new Map(roster.map((player) => [player.id, player])), [roster]);
-  const claimName = (claim: FootballGridClaimState) => {
-    const player = localizedNames ? rosterById.get(claim.footballPlayerId) : undefined;
-    return player ? localizedPlayerName(locale, claim.displayName ?? player.nameEn, player) : null;
-  };
+  const claimName = (claim: FootballGridClaimState) => (claim.displayName ? localizedPlayerName(locale, claim.displayName, claim) : null);
   const isMyTurn = state.phase === 'turn' && state.currentPlayerUserId === (activeUserId ?? selfUserId) && !challengeOpen(state);
   return (
     <motion.div
@@ -1908,34 +1935,6 @@ function ThinkingDots() {
   );
 }
 
-/** Loads the release roster once per page and keeps it for every turn. */
-const LOCALIZED_NAME_LOCALES = new Set<string>(['ka', 'ru', 'el']);
-
-function useGridTypeaheadRoster(enabled = true): GridTypeaheadPreparedPlayer[] {
-  const [roster, setRoster] = useState<GridTypeaheadPreparedPlayer[]>([]);
-  useEffect(() => {
-    if (!enabled) return;
-    let cancelled = false;
-    let timerId: number | null = null;
-    // An empty roster means the fetch failed with nothing stored (typically a
-    // session still being recovered); the loader does not cache that, so a
-    // few spaced retries pick it up without a remount.
-    const attempt = (retriesLeft: number) => {
-      void loadGridTypeaheadRoster().then((players) => {
-        if (cancelled) return;
-        if (players.length > 0) setRoster(players);
-        else if (retriesLeft > 0) timerId = window.setTimeout(() => attempt(retriesLeft - 1), 4_000);
-      });
-    };
-    attempt(3);
-    return () => {
-      cancelled = true;
-      if (timerId !== null) window.clearTimeout(timerId);
-    };
-  }, [enabled]);
-  return roster;
-}
-
 export function FootballGridTurnPanel({
   state,
   locale,
@@ -1950,7 +1949,7 @@ export function FootballGridTurnPanel({
   alreadyReported = false,
   onReport,
   onCancel,
-  roster: rosterOverride,
+  roster,
   sheetNotice,
   checkMessage,
   portalSheet = false,
@@ -1968,7 +1967,7 @@ export function FootballGridTurnPanel({
   alreadyReported?: boolean;
   onReport?: (attemptId: string) => void;
   onCancel?: () => void;
-  /** Training: a fixed roster for the suggestions instead of the fetched one (guests have no session to fetch with). */
+  /** Training: the names to suggest, instead of the server's. */
   roster?: GridTypeaheadPreparedPlayer[];
   /** Said inside the open sheet, where the player is looking (a name that could be several footballers). */
   sheetNotice?: string | null;
@@ -1977,13 +1976,12 @@ export function FootballGridTurnPanel({
   portalSheet?: boolean;
 }) {
   const copy = FOOTBALL_GRID_COPY[locale];
-  const fetchedRoster = useGridTypeaheadRoster(rosterOverride === undefined);
-  const roster = rosterOverride ?? fetchedRoster;
-  const [highlightIndex, setHighlightIndex] = useState(-1);
+  // The footballer, not his place in the list: names still arriving can move him.
+  const [highlighted, setHighlighted] = useState<string | null>(null);
   const [suggestionsDismissed, setSuggestionsDismissed] = useState(false);
-  const suggestions = useMemo(() => (
-    pending || suggestionsDismissed ? [] : searchGridPlayers(roster, answer, locale, 6)
-  ), [roster, answer, locale, pending, suggestionsDismissed]);
+  const suggestions = useGridSuggestions(answer, locale, { enabled: !pending && !suggestionsDismissed && isMyTurn && selectedCell !== null, fixed: roster });
+  const highlightIndex = highlighted === null ? -1 : suggestions.findIndex((suggestion) => suggestion.id === highlighted);
+  const setHighlightIndex = (index: number) => setHighlighted(suggestions[index]?.id ?? null);
 
   // Picking a suggestion FILLS the box; the player still presses submit. The
   // list spans the whole roster (it cannot be filtered to the cell's valid
@@ -2021,10 +2019,10 @@ export function FootballGridTurnPanel({
     if (suggestions.length === 0) return;
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      setHighlightIndex((current) => (current + 1) % suggestions.length);
+      setHighlightIndex((highlightIndex + 1) % suggestions.length);
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      setHighlightIndex((current) => (current <= 0 ? suggestions.length - 1 : current - 1));
+      setHighlightIndex(highlightIndex <= 0 ? suggestions.length - 1 : highlightIndex - 1);
     } else if (event.key === 'Enter' && highlightIndex >= 0) {
       event.preventDefault();
       pickSuggestion(highlightIndex);
@@ -2588,7 +2586,7 @@ export function FootballGridFlowScreen() {
   const connectionDegraded =
     connectionHealth.phase === 'reconnecting' || connectionHealth.phase === 'disconnected' || connectionHealth.phase === 'error';
   const [selectedCell, setSelectedCell] = useState<number | null>(null);
-  const [answer, setAnswer] = useState('');
+  const [searchCount, setSearchCount] = useState(0);
   // Asked about one running board: it closes when that board ends, and never carries over to the next one of the series.
   const [quitMatchId, setQuitMatchId] = useState<string | null>(null);
   const showQuit = quitMatchId !== null && quitMatchId === liveState?.matchId && liveState.phase !== 'terminal';
@@ -2615,12 +2613,13 @@ export function FootballGridFlowScreen() {
   const checking = liveCheckingFor(storedChecking, grid.state);
   const checkCopy = checking ? liveCheckCopy(locale, checking.actorUserId === selfUserId) : null;
   const commandBusy = Boolean(grid.pendingCommandId || checking);
-  const remaining = useRemaining(
-    grid.state?.turnDeadlineAt ?? grid.state?.phaseDeadlineAt ?? grid.state?.reconnectDeadlineAt ?? null,
-    grid.serverTimeOffsetMs,
-    checking !== null,
-    checking?.startedAt,
-  );
+  const clock: GridClock = {
+    deadlineAt: grid.state?.turnDeadlineAt ?? grid.state?.phaseDeadlineAt ?? grid.state?.reconnectDeadlineAt ?? null,
+    serverTimeOffsetMs: grid.serverTimeOffsetMs,
+    frozen: checking !== null,
+    startedAt: checking?.startedAt,
+  };
+  const remaining = useRemaining(clock, grid.state?.phase === 'turn' ? lastSeconds : inSeconds);
   // While a "Prove it" challenge is being decided nobody is on the clock to answer.
   const isMyTurn = Boolean(grid.state?.phase === 'turn' && grid.state.currentPlayerUserId === selfUserId && !challengeOpen(grid.state));
 
@@ -2721,20 +2720,17 @@ export function FootballGridFlowScreen() {
     grid.actions.cancelSearch();
     router.push('/play');
   };
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    if (selectedCell === null) return;
-    if (grid.actions.submitAnswer(selectedCell, answer)) {
-      statsRef.current.answers += 1;
-      setAnswer('');
-    }
+  const handleSend = (text: string) => {
+    if (selectedCell === null || !grid.actions.submitAnswer(selectedCell, text)) return false;
+    statsRef.current.answers += 1;
+    return true;
   };
   const handlePass = () => {
     if (grid.actions.pass()) statsRef.current.passes += 1;
   };
   const handleFindNew = () => {
     setSelectedCell(null);
-    setAnswer('');
+    setSearchCount((count) => count + 1);
     grid.actions.startSearch();
   };
 
@@ -2865,6 +2861,7 @@ export function FootballGridFlowScreen() {
         <KickoffCountdownOverlay
           countdownDisplay={grid.state.phase === 'countdown' ? gateSeconds : 5}
           phase="kickoff"
+          music={false}
           waiting={grid.state.phase !== 'countdown'}
           waitingLabel={copy.ready}
           durationMs={5_000}
@@ -2988,7 +2985,7 @@ export function FootballGridFlowScreen() {
   const alreadyReported = Boolean(reportableAttempt && grid.reportedAttemptIds.includes(reportableAttempt));
   const selectedCellIsClaimed = selectedCell !== null && state.claims.some((claim) => claim.cellIndex === selectedCell);
   const hud = (
-        <GridHud
+        <Ticking clock={clock}>{(left) => <GridHud
           selfRankPoints={player.rankPoints ?? null}
           opponentRankPoints={grid.opponent?.rp ?? null}
           state={state}
@@ -2997,14 +2994,14 @@ export function FootballGridFlowScreen() {
           selfName={player.username}
           selfCustomization={player.avatarCustomization ?? { base: player.avatar }}
           opponent={grid.opponent}
-          remaining={remaining}
+          remaining={left}
           isMyTurn={isMyTurn}
           copy={copy}
           pendingCommand={commandBusy}
           myOfferPending={state.drawOffer?.byUserId === selfUserId}
           onSkip={handlePass}
           onOfferDraw={() => { grid.actions.offerDraw(); }}
-        />
+        />}</Ticking>
   );
   const drawOffer = (
         <AnimatePresence>
@@ -3014,20 +3011,19 @@ export function FootballGridFlowScreen() {
         </AnimatePresence>
   );
   const boardFor = (shown: FootballGridState) => (
-    <MatchBoard state={shown} selfUserId={selfUserId} locale={locale} selectedCell={selectedCell} onSelect={(cell) => { statsRef.current.selections += 1; setSelectedCell(cell); setAnswer(''); grid.actions.clearCommandFeedback(); }} />
+    <MatchBoard state={shown} selfUserId={selfUserId} locale={locale} selectedCell={selectedCell} onSelect={(cell) => { statsRef.current.selections += 1; setSelectedCell(cell); grid.actions.clearCommandFeedback(); }} />
   );
   const panels = (
     <>
-          {state.phase !== 'terminal' && <FootballGridTurnPanel
+          {state.phase !== 'terminal' && <LiveAnswerPanel
+            resetKey={`${state.matchId}:${selectedCell}:${searchCount}`}
             state={state}
             locale={locale}
             isMyTurn={isMyTurn}
             checkMessage={checkCopy ? [checkCopy.sending, checkCopy.clockPaused].join(' ') : undefined}
             selectedCell={selectedCellIsClaimed ? null : selectedCell}
-            answer={answer}
-            onAnswerChange={setAnswer}
-            onSubmit={handleSubmit}
-            onCancel={() => { setSelectedCell(null); setAnswer(''); }}
+            onSend={handleSend}
+            onCancel={() => setSelectedCell(null)}
             pending={commandBusy}
             feedback={feedback}
             reportableAttempt={reportableAttempt}
@@ -3052,7 +3048,7 @@ export function FootballGridFlowScreen() {
               </div>
             </div>
           )}
-          <PhaseOverlay state={state} remaining={remaining} copy={copy} selfDisconnected={connectionDegraded} />
+          <Ticking clock={clock}>{(left) => <PhaseOverlay state={state} remaining={left} copy={copy} selfDisconnected={connectionDegraded} />}</Ticking>
           {/* A typed answer the list did not know is being checked: both players see it, both clocks wait. */}
           <AnimatePresence>
             {checking && checkCopy && (
@@ -3062,17 +3058,17 @@ export function FootballGridFlowScreen() {
               </div>
             )}
           </AnimatePresence>
-          <GridChallengeOverlay
+          <Ticking clock={clock}>{(left) => <GridChallengeOverlay
             state={state}
             selfUserId={selfUserId}
             rivalName={grid.opponent?.username ?? copy.opponent}
-            remaining={remaining}
+            remaining={left}
             locale={locale}
             pending={commandBusy}
             onCall={() => { grid.actions.callChallenge(); }}
             onWaive={() => { grid.actions.waiveChallenge(); }}
             onPick={(question, pick) => grid.actions.pickChallenge(question, pick)}
-          />
+          />}</Ticking>
           <GridChallengeResult state={state} locale={locale} serverTimeOffsetMs={grid.serverTimeOffsetMs} />
     </>
   );

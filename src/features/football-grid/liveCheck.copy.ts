@@ -1,5 +1,21 @@
 import type { Locale } from '@/lib/i18n/locale';
-import { skyShotCopy, type SkyShotCopy } from '@/features/sky-shot/skyShot.copy';
+import type { SkyShotCopy } from '@/features/sky-shot/skyShot.copy';
+
+// Sky Shot's own line, written again here: its file holds that whole game's words.
+const CLOCK_PAUSED: Record<Locale, string> = {
+  en: 'Your clock is paused',
+  ka: 'დრო გაჩერებულია',
+  es: 'Tu tiempo está en pausa',
+  tr: 'Süren durduruldu',
+  ru: 'Время остановлено',
+  pt: 'Seu tempo está pausado',
+  de: 'Deine Zeit ist angehalten',
+  id: 'Waktumu dijeda',
+  ar: 'وقتك متوقف',
+  it: 'Il tuo tempo è in pausa',
+  fr: 'Ton chrono est en pause',
+  el: 'Ο χρόνος σου έχει σταματήσει',
+};
 
 const RIVAL_CHECKING: Record<Locale, string> = {
   en: 'Checking your rival’s answer…',
@@ -34,8 +50,7 @@ const LOOKING_UP: Record<Locale, string> = {
 
 /** The answer-check card's lines: one line throughout, "Looking it up…" for your own answer, a rival line for theirs. */
 export function liveCheckCopy(locale: Locale, own: boolean): Pick<SkyShotCopy, 'sending' | 'lookingUp' | 'clockPaused'> {
-  const shared = skyShotCopy(locale);
   return own
-    ? { sending: LOOKING_UP[locale], lookingUp: LOOKING_UP[locale], clockPaused: shared.clockPaused }
-    : { sending: RIVAL_CHECKING[locale], lookingUp: RIVAL_CHECKING[locale], clockPaused: shared.clockPaused };
+    ? { sending: LOOKING_UP[locale], lookingUp: LOOKING_UP[locale], clockPaused: CLOCK_PAUSED[locale] }
+    : { sending: RIVAL_CHECKING[locale], lookingUp: RIVAL_CHECKING[locale], clockPaused: CLOCK_PAUSED[locale] };
 }
