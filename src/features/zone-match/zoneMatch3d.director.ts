@@ -1319,6 +1319,9 @@ export class DuelDirector {
       a.proc = 'none';
       a.recover = null;
       const f = idleFrame(spots, role);
+      // A cut starts clean: nothing carries over from the pose he was in (pose() would bounce him up from it).
+      a.clip = f.clip;
+      a.easeFrom = null;
       this.pose(a, f.clip, now + a.phase, now);
     }
     this.feetOf(this.actors[attacker], this.ball);

@@ -87,16 +87,37 @@ describe('outcome variety', () => {
       const dir = attacker === 'player' ? 1 : -1;
       const keeper: ZoneSide = attacker === 'player' ? 'opponent' : 'player';
       const crossesInside = (script: ReturnType<typeof buildScript>) => {
+        let wasOver: boolean | null = null;
         for (let t = 0; t < 3; t += 1 / 120) {
           const b = script.ball(t);
           // (Below the pitch: a ball that is out of play, put away.)
-          if (b.kind === 'at' && b.y > 0 && b.x * dir > GOAL_X + 0.17) return Math.abs(b.z) < 4.25 && b.y < 3.2;
+          const over = b.kind === 'at' && b.y > 0 ? b.x * dir > GOAL_X + 0.17 : null;
+          // Either way: a new ball doesn't come back through the net.
+          if (b.kind === 'at' && over !== null && wasOver !== null && over !== wasOver && Math.abs(b.z) < 4.25 && b.y < 3.2) return true;
+          wasOver = over;
         }
         return false;
       };
       variants(from, attacker, GOAL_STYLES.length).forEach((s) => expect(crossesInside(s)).toBe(true));
       variants(from, keeper, SAVE_STYLES.length).forEach((s) => expect(crossesInside(s)).toBe(false));
       variants(from, null, BOX_MISSES.length).forEach((s) => expect(crossesInside(s)).toBe(false));
+    }
+  });
+
+  it('a saved or missed ball never jumps: a new one comes in only once it is out of sight', () => {
+    for (const attacker of SIDES) {
+      const from: Possession = { attacker, zone: 'opponent' };
+      const keeper: ZoneSide = attacker === 'player' ? 'opponent' : 'player';
+      [...variants(from, keeper, SAVE_STYLES.length), ...variants(from, null, BOX_MISSES.length)].forEach((script) => {
+        let last: { x: number; y: number; z: number } | null = null;
+        for (let t = 0; t < 3; t += 1 / 120) {
+          const b = script.ball(t);
+          // (Below the pitch: put away.)
+          const now = b.kind === 'at' && b.y > 0 ? { x: b.x, y: b.y, z: b.z } : null;
+          if (last && now) expect(Math.hypot(now.x - last.x, now.y - last.y, now.z - last.z), `${script.kind} at ${t.toFixed(2)}`).toBeLessThan(0.6);
+          last = now;
+        }
+      });
     }
   });
 

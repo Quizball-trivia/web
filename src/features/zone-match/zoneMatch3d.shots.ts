@@ -221,12 +221,12 @@ function plan(style: BoxShotStyle, from: Possession): Plan {
     case 'tipOver': {
       const at = C + 0.48;
       const g = gloves(2.75, -1.6);
-      return { contact: C, path: [{ t: at, ...g, arc: 0.25 }, { t: at + 0.2, x: d * (GOAL_X + 1), y: 3.85, z: -2.1 }, { t: at + 0.75, x: d * (GOAL_X + 8), y: 2.6, z: -3.4, arc: 0.7 }], hits: [{ t: at, hard: false, gloves: true }], keeper: dive(g.y, g.z, at, 'tip'), then: 'out' };
+      return { contact: C, path: [{ t: at, ...g, arc: 0.25 }, { t: at + 0.2, x: d * (GOAL_X + 1), y: 3.85, z: -2.1 }, { t: at + 0.65, x: d * (GOAL_X + 8), y: 2.6, z: -3.4, arc: 0.7 }], hits: [{ t: at, hard: false, gloves: true }], keeper: dive(g.y, g.z, at, 'tip'), then: 'out' };
     }
     case 'roundPost': {
       const at = C + 0.46;
       const g = gloves(0.85, -3.1);
-      return { contact: C, path: [{ t: at, ...g }, { t: at + 0.22, x: d * (GOAL_X + 0.4), y: 0.6, z: -5.3 }, { t: at + 0.85, x: d * (GOAL_X + 5), y: BALL_R, z: -8.6, arc: 0.5 }], hits: [{ t: at, hard: false, gloves: true }], keeper: dive(g.y, g.z, at), then: 'out' };
+      return { contact: C, path: [{ t: at, ...g }, { t: at + 0.22, x: d * (GOAL_X + 0.4), y: 0.6, z: -5.3 }, { t: at + 0.65, x: d * (GOAL_X + 5), y: BALL_R, z: -8.6, arc: 0.5 }], hits: [{ t: at, hard: false, gloves: true }], keeper: dive(g.y, g.z, at), then: 'out' };
     }
     case 'feet': {
       const at = C + 0.42;
@@ -303,24 +303,24 @@ function plan(style: BoxShotStyle, from: Possession): Plan {
       const at = C + 0.5;
       return {
         contact: C,
-        path: [{ t: at, x: d * GOAL_X, y: 4.7, z: 0.5 }, { t: at + 0.7, x: d * (GOAL_X + 11), y: 8.2, z: 0.9 }],
+        path: [{ t: at, x: d * GOAL_X, y: 4.7, z: 0.5 }, { t: at + 0.6, x: d * (GOAL_X + 11), y: 8.2, z: 0.9 }],
         keeper: (t) => (t < at - 0.1 ? set() : { kind: 'move', x: home.x, z: home.z, yaw: home.yaw, clip: 'outfield_idle', time: t }),
         then: 'out',
       };
     }
     case 'slip': {
-      // His standing foot goes and it dribbles past the post.
+      // His standing foot goes and it trickles wide of the post.
       const start = 0.3;
       return {
         contact: C,
-        path: [{ t: C + 1.15, x: d * (GOAL_X + 0.6), y: BALL_R, z: 5.5, slow: true }, { t: C + 1.6, x: d * (GOAL_X + 1.6), y: BALL_R, z: 6.0, slow: true }],
+        path: [{ t: C + 1.15, x: d * (GOAL_X - 0.4), y: BALL_R, z: 6.2, slow: true }],
         after: (t) => ({ kind: 'move', x: 0, z: 0, yaw: yawToward(d, 0.35), clip: 'slip', time: t - start, loop: false, alignKick: ball }),
         runUp: (t) => (t >= start ? { kind: 'move', x: 0, z: 0, yaw: yawToward(d, 0.35), clip: 'slip', time: t - start, loop: false, alignKick: ball } : null),
         keeper: (t) => {
           const k = smooth(seg(t, C + 0.2, C + 1.0));
           return { kind: 'move', x: home.x, z: lerp(home.z, 2.6, k), yaw: home.yaw, clip: k > 0.02 && k < 0.98 ? 'jockey' : 'keeper_idle', time: t };
         },
-        then: 'out',
+        then: 'loose',
         end: 3,
       };
     }
@@ -355,7 +355,7 @@ export function boxShot(from: Possession, next: Possession, style: BoxShotStyle,
   const celebration = celebrationClip(seed, A, own);
   const tmp = new THREE.Vector3();
   const hidden = arrival + OUT_HIDE_S - 0.6;
-  // A new ball comes in from behind the goal to whoever has it next.
+  // A new ball comes in from beside the goal to whoever has it next.
   const newBallAt = end - NEW_BALL_S;
   const taker = next.attacker === D ? { x: s0.defender.x - d * 0.9, z: s0.defender.z + 0.3 } : { x: s0.ball.x, z: s0.ball.z };
   const keeperIn = { x: s0.defender.x, z: s0.defender.z };
@@ -403,7 +403,8 @@ export function boxShot(from: Possession, next: Possession, style: BoxShotStyle,
         return { kind: 'at', x: target.x + (target.x - before.x) * over * 0.8, y: Math.max(BALL_R, target.y), z: target.z + (target.z - before.z) * over * 0.8 };
       }
       const u = seg(t, newBallAt, end - 0.05);
-      return { kind: 'at', x: lerp(d * (GOAL_X + 4), taker.x, u), y: lerp(1.4, BALL_R, u) + 4 * 1.6 * u * (1 - u), z: lerp(-8.5, taker.z, u) };
+      // (In front of the goal before it comes across: never through the net.)
+      return { kind: 'at', x: lerp(d * GOAL_X, taker.x, u), y: lerp(1.4, BALL_R, u) + 4 * 1.6 * u * (1 - u), z: lerp(-9.5, taker.z, u * u) };
     },
     lit: (t) => (goal || t < decided ? A : D),
     replayCam(t, aspect) {

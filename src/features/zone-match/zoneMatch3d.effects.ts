@@ -607,7 +607,7 @@ export class CardEffectsEngine {
       mesh.geometry.dispose();
       (mesh.material as THREE.Material).dispose();
     }
-    for (const sprite of [...this.fogSprites, this.yellow, this.varScreen, this.shield, this.blocked, this.subBoard]) sprite.material.dispose();
+    for (const sprite of [...this.fogSprites, this.hit, this.yellow, this.varScreen, this.shield, this.blocked, this.subBoard]) sprite.material.dispose();
     for (const texture of [...this.textures, ...this.iconCache.values()]) texture.dispose();
     this.varResult?.dispose();
     this.extras.dispose();
