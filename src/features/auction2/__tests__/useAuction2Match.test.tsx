@@ -65,6 +65,9 @@ describe('useAuction2Match', () => {
       act(() => { vi.advanceTimersByTime(60_000); });
       expect(net.socket.emit).toHaveBeenCalledTimes(1);
       expect(result.current.finished?.coins).toBe(300);
+      // A later read that failed takes nothing off the screen.
+      act(() => net.fire('auction2:finished', { matchId: 'm1', rank: 1, coins: 0, auctionPoints: null, payoutPending: true }));
+      expect(result.current.finished?.coins).toBe(300);
     } finally {
       vi.useRealTimers();
     }

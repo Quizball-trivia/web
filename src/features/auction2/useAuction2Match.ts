@@ -150,7 +150,7 @@ export function useAuction2Match(params: {
     const onFinished = (payload: Auction2FinishedPayload) => {
       // A result saved late can be about an earlier match.
       if (payload.matchId !== stateRef.current?.matchId) return;
-      setFinished(payload);
+      setFinished((shown) => (payload.payoutPending && shown?.matchId === payload.matchId && !shown.payoutPending ? shown : payload));
     };
     const onError = (payload: { code: string; message: string; meta?: { matchId?: string; reason?: string } }) => {
       // The match on screen is gone for this user: stop showing it, or its controls would act on a seat that no longer exists.
