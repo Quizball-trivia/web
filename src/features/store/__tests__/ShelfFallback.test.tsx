@@ -18,7 +18,7 @@ it("shows demo openings and disabled coin prices locally when the Season 3 catal
   render(<QueryClientProvider client={new QueryClient()}><StoreStickers /><CoinsSection /></QueryClientProvider>);
   expect(screen.getAllByText("Preview opening")).toHaveLength(2);
   for (const price of ["$4.99", "$9.99", "$19.99"]) {
-    expect(screen.getByRole("button", { name: price }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: new RegExp(`${price.replace(/[$.]/g, "\\$&")}$`) }).hasAttribute("disabled")).toBe(true);
   }
 });
 

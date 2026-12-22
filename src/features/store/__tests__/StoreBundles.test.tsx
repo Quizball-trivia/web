@@ -1,12 +1,12 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import type { StoreProductDTO } from "@/lib/queries/store.queries";
 
 // The bundles on top of the Store (owner 12-21, where the Season Pass ticket was): the Starter Kit and Season Set from
 // the same shop as the Coins section, one sheet, sold once. Invented catalogue rows only.
-const mocks = vi.hoisted(() => ({ claimed: false, search: "", params: "", purchase: null as unknown, replace: vi.fn(), toastSuccess: vi.fn() }));
+const mocks = vi.hoisted(() => ({ claimed: false, search: "", params: "", purchase: null as unknown, broken: false, loading: false, checkout: vi.fn(), refetch: vi.fn(), replace: vi.fn(), toastSuccess: vi.fn() }));
 
 const product = (slug: string, type: string, priceCents: number, metadata: unknown): StoreProductDTO => ({
   id: `${slug}-id`, slug, type: type as StoreProductDTO["type"], name: { en: slug }, description: {}, priceCents,
@@ -43,6 +43,7 @@ vi.mock("next/image", () => ({
   default: ({ src, alt }: { src: unknown; alt?: string }) => <img src={typeof src === "string" ? src : ""} alt={alt ?? ""} />,
 }));
 vi.mock("motion/react", () => ({
+  useReducedMotion: () => true,
   AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   motion: new Proxy({}, {
     get: () => (props: Record<string, unknown> & { children?: React.ReactNode }) => {
@@ -52,16 +53,20 @@ vi.mock("motion/react", () => ({
     },
   }),
 }));
-vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({}), useStoreProducts: () => ({ data: { items: CATALOGUE }, isLoading: false }) }));
+vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({}), useStoreProducts: () => (mocks.broken ? { data: undefined, isLoading: false, isError: true } : { data: { items: CATALOGUE }, isLoading: false }) }));
 vi.mock("@/stores/auth.store", () => {
   const state = { status: "authenticated", user: { id: "u1" } };
   return { useAuthStore: Object.assign((selector?: (s: typeof state) => unknown) => (selector ? selector(state) : state), { getState: () => state }) };
 });
 vi.mock("@/features/store/search/StoreSearchProvider", () => ({ useStoreSearchQuery: () => ({ applied: mocks.search }) }));
+vi.mock("../coins/ChestOpening", () => ({
+  ChestOpening: ({ tier, entries, onClose }: { tier: string; entries: { line: { slug?: string } }[]; onClose: () => void }) => <div data-opened={tier} onClick={onClose}>{entries.map(({ line }) => line.slug ?? "coins").join(" ")}</div>,
+}));
 vi.mock("@/features/season-road/SeasonRoadBanners", () => ({ PassStrip: () => <div data-pass-strip /> }));
 vi.mock("../coins/realMoney", async (orig) => ({
   ...(await orig<typeof import("../coins/realMoney")>()),
-  useRealMoneyOffers: () => ({ data: offers(), isSuccess: true, isError: false, refetch: vi.fn() }),
+  useRealMoneyOffers: () => (mocks.loading ? { data: undefined, isSuccess: false, isError: false, refetch: vi.fn() } : mocks.broken ? { data: undefined, isSuccess: false, isError: true, refetch: vi.fn() } : { data: offers(), isSuccess: true, isError: false, refetch: mocks.refetch }),
+  startRealMoneyCheckout: mocks.checkout,
   fetchRealMoneyPurchase: async () => mocks.purchase,
 }));
 
@@ -76,6 +81,8 @@ const renderStore = () => render(
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.broken = false;
+  mocks.loading = false;
   mocks.claimed = false;
   mocks.search = "";
   mocks.params = "";
@@ -144,7 +151,7 @@ it("outside a shop it shows nothing, and the Coins section alone still sells the
   const { container } = render(<QueryClientProvider client={new QueryClient()}><StoreOffers /><CoinsSection /></QueryClientProvider>);
   expect(container.querySelector("[data-store-offers]")).toBeNull();
   expect(screen.getAllByText("store.rm.starterKit").length).toBeGreaterThan(0);
-  expect(container.querySelectorAll("[data-rm-chest]")).toHaveLength(2);
+  expect(container.querySelectorAll("[data-store-bundle]")).toHaveLength(2);
 });
 
 // A Season Pass checkout opened before the Road was switched off can still come back paid: with no Road page to open
@@ -157,4 +164,118 @@ it("a paid Season Pass return with the Road off is acknowledged and cleared", as
   expect(mocks.replace).toHaveBeenCalledWith("/store", { scroll: false });
   expect(mocks.replace).not.toHaveBeenCalledWith(expect.stringContaining("/store/road"));
   expect(document.querySelector("[data-real-money-reveal]")).toBeNull();
+});
+
+it("the ball cannot change once the payment is starting, and the one sent is the one shown", () => {
+  mocks.checkout.mockReturnValue(new Promise(() => {}));
+  const { container } = renderStore();
+  fireEvent.click(container.querySelector('[data-store-bundle="s3_starter_kit"]')!);
+  const option = (slug: string) => document.querySelector<HTMLButtonElement>(`[data-rm-pick-option="${slug}"]`)!;
+  fireEvent.click(option("zm_ball_comet"));
+  fireEvent.click(document.querySelector("[data-rm-continue]")!);
+  expect(mocks.checkout).toHaveBeenCalledWith(expect.objectContaining({ choice: "zm_ball_comet", quoteHash: "k-zm_ball_comet" }));
+  expect(option("zm_ball_moonrock")).toBeDisabled();
+  fireEvent.click(option("zm_ball_moonrock"));
+  expect(option("zm_ball_comet")).toHaveAttribute("aria-checked", "true");
+});
+
+it("a bundle opened again shows its first picture, not the ball looked at before", () => {
+  const { container } = renderStore();
+  const open = () => fireEvent.click(container.querySelector('[data-store-bundle="s3_starter_kit"]')!);
+  const shown = () => document.querySelector("[data-rm-look]")!.getAttribute("data-rm-look");
+  open();
+  const first = shown();
+  fireEvent.click(document.querySelector('[data-rm-pick-option="zm_ball_comet"]')!);
+  expect(shown()).toBe("zm_ball_comet");
+  fireEvent.keyDown(document.querySelector("[data-rm-confirm]")!, { key: "Escape" });
+  expect(document.querySelector("[data-rm-confirm]")).toBeNull();
+  open();
+  expect(shown()).toBe(first);
+});
+
+it("a paid bundle still opens with all its items when the catalogue and the offers fail to load", async () => {
+  mocks.broken = true;
+  mocks.params = "purchase=success&session=cs_test_kit";
+  mocks.purchase = { status: "completed", productType: "chest", productSlug: "s3_starter_kit", quote: { kind: "chest", choice: "zm_ball_comet" }, result: { totalCoins: 5000, coins: 5000, converted: [], items: [{ slug: "zm_ball_comet" }] } };
+  renderStore();
+  await waitFor(() => expect(document.querySelector('[data-opened="starter_kit"]')).toHaveTextContent("coins zm_ball_comet"));
+  expect(document.querySelector('[data-real-money-reveal="coins"]')).toBeNull();
+});
+
+it("after a price change the sheet shows the bundle the new quote is for", async () => {
+  const { ApiError } = await import("@/lib/api/api");
+  mocks.checkout.mockRejectedValueOnce(Object.assign(Object.create(ApiError.prototype), { status: 409, data: { code: "price_changed" } }));
+  const fresh = offers();
+  const kit = fresh.offers[1]!;
+  mocks.refetch.mockResolvedValue({ data: { ...fresh, offers: [{ ...kit, quote: { ...kit.quote, priceCents: 299, coins: 3000, totalCoins: 3000 }, choices: [{ slug: "zm_ball_moonrock", quote: { ...kit.quote, priceCents: 299, coins: 3000, totalCoins: 3000 }, quoteHash: "new" }] }] } });
+  const { container } = renderStore();
+  fireEvent.click(container.querySelector('[data-store-bundle="s3_starter_kit"]')!);
+  fireEvent.click(document.querySelector('[data-rm-pick-option="zm_ball_comet"]')!);
+  fireEvent.click(document.querySelector("[data-rm-continue]")!);
+  await waitFor(() => expect(document.querySelector("[data-rm-continue]")).toHaveTextContent("$2.99"));
+  expect(document.querySelector('[data-rm-pick-option="zm_ball_comet"]')).toBeNull();
+  expect(document.querySelector('[data-chest-line="coins"]')).toHaveTextContent('"3,000"');
+  expect(document.querySelector("[data-rm-continue]")).toBeDisabled();
+  fireEvent.click(document.querySelector('[data-rm-pick-option="zm_ball_moonrock"]')!);
+  expect(document.querySelector("[data-rm-total]")).toHaveTextContent("3,000");
+});
+
+it("a receipt already open stays the same when the offers load again behind it", async () => {
+  mocks.params = "purchase=success&session=cs_test_set";
+  mocks.purchase = { status: "completed", productType: "chest", productSlug: "s3_season_set", quote: { kind: "chest", choice: null }, result: { totalCoins: 3000, coins: 3000, converted: [], items: [{ slug: "zm_cel_orbit" }] } };
+  const client = new QueryClient();
+  const page = () => <QueryClientProvider client={client}><RealMoneyShop><StoreOffers /></RealMoneyShop></QueryClientProvider>;
+  const { rerender } = render(page());
+  await waitFor(() => expect(document.querySelector("[data-opened]")).not.toBeNull());
+  const opening = document.querySelector("[data-opened]");
+  mocks.loading = true;
+  rerender(page());
+  expect(document.querySelector("[data-opened]")).toBe(opening);
+});
+
+it("while a changed price loads nothing can be paid, and a sheet left meanwhile stays closed", async () => {
+  const { ApiError } = await import("@/lib/api/api");
+  mocks.checkout.mockRejectedValueOnce(Object.assign(Object.create(ApiError.prototype), { status: 409, data: { code: "price_changed" } }));
+  let answer = (value: unknown) => { void value; };
+  mocks.refetch.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+  const { container } = renderStore();
+  fireEvent.click(container.querySelector('[data-store-bundle="s3_season_set"]')!);
+  fireEvent.click(document.querySelector("[data-rm-continue]")!);
+  await waitFor(() => expect(mocks.refetch).toHaveBeenCalled());
+  expect(document.querySelector("[data-rm-continue]")).toBeDisabled();
+  fireEvent.keyDown(document.querySelector("[data-rm-confirm]")!, { key: "Escape" });
+  expect(document.querySelector("[data-rm-confirm]")).toBeNull();
+  await act(async () => answer({ data: offers() }));
+  expect(document.querySelector("[data-rm-confirm]")).toBeNull();
+  fireEvent.click(container.querySelector('[data-store-pack="s3_coins_8500"]')!);
+  expect(document.querySelector("[data-rm-continue]")).toBeEnabled();
+});
+
+it("a second purchase on the same page opens too", async () => {
+  const set = { status: "completed", productType: "chest", productSlug: "s3_season_set", quote: { kind: "chest", choice: null }, result: { totalCoins: 3000, coins: 3000, converted: [], items: [{ slug: "zm_cel_orbit" }] } };
+  mocks.params = "purchase=success&session=cs_test_one";
+  mocks.purchase = set;
+  const client = new QueryClient();
+  const page = () => <QueryClientProvider client={client}><RealMoneyShop><StoreOffers /></RealMoneyShop></QueryClientProvider>;
+  const { rerender } = render(page());
+  await waitFor(() => expect(document.querySelector('[data-opened="season_set"]')).not.toBeNull());
+  fireEvent.click(document.querySelector("[data-opened]")!);
+  expect(document.querySelector("[data-opened]")).toBeNull();
+  mocks.params = "purchase=success&session=cs_test_two";
+  mocks.purchase = { ...set, productSlug: "s3_starter_kit", quote: { kind: "chest", choice: "zm_ball_comet" }, result: { ...set.result, items: [{ slug: "zm_ball_comet" }] } };
+  rerender(page());
+  await waitFor(() => expect(document.querySelector('[data-opened="starter_kit"]')).not.toBeNull());
+});
+
+it("a paid bundle opens after a while even when the offers never answer", async () => {
+  mocks.loading = true;
+  mocks.params = "purchase=success&session=cs_test_slow";
+  mocks.purchase = { status: "completed", productType: "chest", productSlug: "s3_starter_kit", quote: { kind: "chest", choice: "zm_ball_comet" }, result: { totalCoins: 5000, coins: 5000, converted: [], items: [{ slug: "zm_ball_comet" }] } };
+  renderStore();
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 50)); });
+  expect(document.querySelector("[data-opened]")).toBeNull();
+  const later = Date.now() + 9000;
+  const clock = vi.spyOn(Date, "now").mockReturnValue(later);
+  await waitFor(() => expect(document.querySelector('[data-opened="starter_kit"]')).toHaveTextContent("coins zm_ball_comet"), { timeout: 3000 });
+  clock.mockRestore();
 });

@@ -2,36 +2,43 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Check } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
+import { useModalFocus } from "@/features/awards/ceremony/modal";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
-import { ChestArt, H, LineIcon, RarityChip, TIER_COLOR, useLineText } from "./ChestContents";
-import type { ChestLine, ChestTier } from "./realMoney";
+import { playSfx, preloadSfx } from "@/lib/sounds/gameSounds";
+import { H } from "./ChestContents";
+import type { ChestLine } from "./realMoney";
 
-function Overlay({ children, data }: { children: React.ReactNode; data: string }) {
+function Overlay({ children, data, label }: { children: React.ReactNode; data: string; label: string }) {
+  const dialog = useRef<HTMLDivElement>(null);
+  useModalFocus(dialog);
   return createPortal(
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal="true"
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-y-auto bg-game-stadium-tunnel/95 px-4 py-8 backdrop-blur" data-real-money-reveal={data}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-label={label} ref={dialog} tabIndex={-1}
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-x-hidden overflow-y-auto px-4 py-8" style={{ backgroundColor: "#0A1226" }} data-real-money-reveal={data}>
       {children}
     </motion.div>,
     document.body,
   );
 }
 
-function CollectButton({ onClose, delay }: { onClose: () => void; delay: number }) {
+export function CollectButton({ onClose, delay }: { onClose: () => void; delay: number }) {
   const { t } = useLocale();
   return (
-    <motion.button type="button" onClick={onClose} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay }}
+    <motion.button type="button" autoFocus onClick={onClose} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay }}
       className="flex h-12 items-center gap-2 rounded-[14px] bg-brand-yellow px-8 text-[15px] uppercase text-black" style={H} data-reveal-collect>
       <Check className="size-5" strokeWidth={3} />{t("store.rm.collect")}
     </motion.button>
   );
 }
 
-/** Counts up from 0 to `to` over `ms` (eased), or shows it at once with reduced motion. */
-function useRollUp(to: number, ms: number, start: boolean): number {
+/** When the first raining coin lands, and how long until the last one has (ms). */
+export const COINS_LAND = { from: 600, for: 1000 } as const;
+
+/** Counts up from 0 to `to` while the coins land, or shows it at once with reduced motion. */
+export function useRollUp(to: number, start: boolean, land: { from: number; for: number } = COINS_LAND): number {
   const reduce = useReducedMotion();
   const [value, setValue] = useState(0);
   useEffect(() => {
@@ -39,34 +46,66 @@ function useRollUp(to: number, ms: number, start: boolean): number {
     let raf = 0;
     const t0 = performance.now();
     const tick = () => {
-      const p = Math.min(1, (performance.now() - t0) / ms);
-      setValue(Math.round(to * (1 - (1 - p) ** 3)));
+      const p = Math.min(1, Math.max(0, performance.now() - t0 - land.from) / land.for);
+      setValue(Math.round(to * (1 - (1 - p) ** 1.5)));
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [to, ms, start, reduce]);
+  }, [to, start, reduce, land]);
   return reduce ? to : value;
 }
 
-/** A paid coin pack: the coins counting up. */
-export function CoinRollUp({ coins, onClose }: { coins: number; onClose: () => void }) {
-  const { t } = useLocale();
-  const shown = useRollUp(coins, 1400, true);
+/** Flat paper bits thrown out once from the middle of the box. */
+export function Shards({ color, delay = 0 }: { color: string; delay?: number }) {
   return (
-    <Overlay data="coins">
-      <motion.div className="pointer-events-none absolute size-[560px] rounded-full" style={{ background: "radial-gradient(circle, #FFE50040, transparent 65%)" }}
-        animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 2.4, repeat: Infinity }} aria-hidden />
-      <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 220, damping: 16 }}>
-        <CoinIcon size={112} />
-      </motion.div>
-      <div className="relative mt-6 flex items-baseline gap-2 text-white" style={H}>
-        <span className="text-[44px] tabular-nums sm:text-[64px]" data-rollup-value={shown}>+{shown.toLocaleString()}</span>
-      </div>
-      <div className="relative mt-3 flex flex-col items-center gap-1 text-[13px] uppercase tracking-[0.04em] text-white/70 sm:text-[15px]" style={H}>
-        <span>{t("store.rm.coins", { count: coins.toLocaleString() })}</span>
-      </div>
-      <div className="relative mt-8"><CollectButton onClose={onClose} delay={1.4} /></div>
+    <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2">
+      {Array.from({ length: 30 }, (_, i) => {
+        const angle = (i / 30) * Math.PI * 2 + (i % 3) * 0.2;
+        const far = 170 + ((i * 47) % 170);
+        return (
+          <motion.span key={i} className="absolute block h-3 rounded-[2px]" style={{ width: 7 + (i % 3) * 3, backgroundColor: i % 3 === 0 ? "#FFFFFF" : i % 3 === 1 ? "#FFE500" : color }}
+            initial={{ x: 0, y: 0, rotate: 0, opacity: 0 }} animate={{ x: Math.cos(angle) * far, y: [0, Math.sin(angle) * far * 0.8 - 40, Math.sin(angle) * far * 0.8 + 130], rotate: ((i * 97) % 720) - 360, opacity: [0, 1, 1, 0] }}
+            transition={{ duration: 1.5, delay, ease: "easeOut" }} />
+        );
+      })}
+    </div>
+  );
+}
+
+/** Where the coins come to rest, bottom row first: [x, y] in coin widths from the pile's bottom middle. */
+const PILE: ReadonlyArray<readonly [number, number]> = [7, 6, 5, 4, 2].flatMap((n, row) => Array.from({ length: n }, (_, i) => [(i - (n - 1) / 2) * 0.82, row * 0.5] as const));
+
+/** Coins raining into a pile. Fills its box. */
+export function CoinRain({ still = false }: { still?: boolean }) {
+  return (
+    <div className="relative size-full origin-bottom max-[420px]:scale-[0.82]" aria-hidden data-coin-rain>
+      {PILE.map(([x, y], i) => (
+        <motion.span key={i} className="absolute bottom-[20%] left-1/2 -ml-[29px] block" style={{ x: x * 58 }}
+          initial={still ? false : { y: "-75dvh", rotate: (i % 2 ? 1 : -1) * 200 }} animate={{ y: [null, -y * 58, -y * 58 - 16, -y * 58], rotate: 0 }}
+          transition={still ? { duration: 0 } : { duration: 0.75, delay: 0.1 + i * 0.035, times: [0, 0.68, 0.83, 1], ease: ["easeIn", "easeOut", "easeIn"] }}>
+          <CoinIcon size={58} />
+        </motion.span>
+      ))}
+    </div>
+  );
+}
+
+/** A paid coin pack: the coins rain into a pile while the amount counts up. */
+export function CoinRollUp({ coins, onClose }: { coins: number; onClose: () => void }) {
+  const { t, locale } = useLocale();
+  const reduce = useReducedMotion() ?? false;
+  const shown = useRollUp(coins, true);
+  useEffect(() => {
+    preloadSfx("openingCoins");
+    const timer = window.setTimeout(() => playSfx("openingCoins"), COINS_LAND.from);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <Overlay data="coins" label={t("store.rm.coins", { count: coins.toLocaleString() })}>
+      <div className="relative h-[min(46dvh,400px)] w-full max-w-[520px]"><CoinRain still={reduce} /></div>
+      <div className="text-[52px] font-extrabold leading-none tabular-nums text-white sm:text-[72px]" style={{ fontFamily: H.fontFamily }} data-rollup-value={shown} aria-hidden>+{shown.toLocaleString(locale)}</div>
+      <div className="mt-9"><CollectButton onClose={onClose} delay={reduce ? 0 : 1.6} /></div>
     </Overlay>
   );
 }
@@ -75,80 +114,4 @@ export interface RevealEntry {
   line: ChestLine;
   /** Owned already: paid as these coins instead. */
   convertedTo?: number;
-}
-
-/** A paid bundle: it floats, shakes when tapped, the lid flies open with a flash, and its fixed contents flip out. */
-export function ChestOpening({ tier, name, entries, onClose }: { tier: ChestTier; name: string; entries: RevealEntry[]; onClose: () => void }) {
-  const { t } = useLocale();
-  const text = useLineText();
-  const reduce = useReducedMotion();
-  const [stage, setStage] = useState<"sealed" | "opening" | "open">("sealed");
-  const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach(window.clearTimeout), []);
-  const { main, deep } = TIER_COLOR[tier];
-
-  const open = () => {
-    if (stage !== "sealed") return;
-    setStage("opening");
-    timers.current.push(window.setTimeout(() => setStage("open"), reduce ? 0 : 900));
-  };
-
-  return (
-    <Overlay data={`chest-${stage}`}>
-      <motion.div className="pointer-events-none absolute size-[620px] rounded-full" style={{ background: `radial-gradient(circle, ${main}50, transparent 65%)` }}
-        animate={{ scale: stage === "open" ? 1.35 : [1, 1.08, 1] }} transition={stage === "open" ? { duration: 0.6 } : { duration: 2.4, repeat: Infinity }} aria-hidden />
-
-      {stage !== "open" && (
-        <button type="button" onClick={open} className="relative flex flex-col items-center gap-5 outline-none" aria-label={t("store.rm.tapToOpen")} data-chest-seal>
-          <motion.div className="w-[200px] md:w-[240px]"
-            animate={stage === "sealed" ? (reduce ? {} : { y: [0, -10, 0], rotate: [-1.5, 1.5, -1.5] }) : { x: [0, -10, 10, -12, 12, -8, 8, 0], rotate: [0, -3, 3, -4, 4, 0], scale: [1, 1.05, 1.08] }}
-            transition={stage === "sealed" ? { duration: 2.6, repeat: Infinity, ease: "easeInOut" } : { duration: 0.85 }}>
-            <ChestArt tier={tier} className="w-full" />
-          </motion.div>
-          <span className="text-[13px] uppercase tracking-[0.2em] text-white/70" style={H}>{stage === "sealed" ? t("store.rm.tapToOpen") : t("store.rm.opening")}</span>
-        </button>
-      )}
-
-      <AnimatePresence>
-        {stage === "open" && (
-          <>
-            <motion.div key="flash" className="pointer-events-none absolute inset-0 bg-white" initial={{ opacity: 0.85 }} animate={{ opacity: 0 }} transition={{ duration: 0.6 }} aria-hidden />
-            <motion.div key="chest" className="pointer-events-none absolute w-[200px] md:w-[240px]" initial={{ y: 0, opacity: 1 }} animate={{ y: 260, opacity: 0 }} transition={{ duration: 0.7, ease: "easeIn" }} aria-hidden>
-              <ChestArt tier={tier} lidOpen={1} className="w-full" />
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-
-      {stage === "open" && (
-        <div className="relative flex w-full max-w-4xl flex-col items-center gap-6">
-          <motion.h2 initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }} className="text-center text-[24px] uppercase text-white md:text-[32px]" style={H}>
-            {name}
-          </motion.h2>
-          <div className="flex flex-wrap justify-center gap-3 md:gap-4" style={{ perspective: 900 }}>
-            {entries.map(({ line, convertedTo }, i) => {
-              const { name: itemName, kind } = text(line);
-              const rarity = line.kind !== "coins" ? line.rarity : null;
-              return (
-                <motion.div key={"slug" in line ? line.slug : "coins"} className="relative h-[168px] w-[118px] md:h-[196px] md:w-[140px]" style={{ transformStyle: "preserve-3d" }}
-                  initial={reduce ? { opacity: 0 } : { rotateY: 180, y: 160, scale: 0.4, opacity: 0 }} animate={{ rotateY: 0, y: 0, scale: 1, opacity: 1 }}
-                  transition={{ delay: 0.45 + i * 0.25, duration: 0.75, type: "spring", stiffness: 120, damping: 14 }} data-reveal-item={"slug" in line ? line.slug : "coins"}>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-[16px] p-2 ring-2"
-                    style={{ backfaceVisibility: "hidden", background: `linear-gradient(160deg, ${main}33, #0b1020 75%)`, ["--tw-ring-color" as string]: convertedTo !== undefined ? "#FFE500" : main }}>
-                    <LineIcon line={line} size={64} />
-                    <span className="line-clamp-2 text-center text-[11px] uppercase leading-tight text-white md:text-[12px]" style={H}>{itemName}</span>
-                    {convertedTo !== undefined ? (
-                      <span className="rounded-full bg-brand-yellow px-2 py-0.5 text-[10px] uppercase text-black" style={H}>{t("store.rm.owned", { count: convertedTo.toLocaleString() })}</span>
-                    ) : rarity ? <RarityChip rarity={rarity} /> : kind ? <span className="text-[10px] uppercase text-white/55" style={H}>{kind}</span> : null}
-                  </div>
-                  <div className="absolute inset-0 rounded-[16px] ring-1 ring-white/20" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)", background: `linear-gradient(155deg, ${main}, ${deep})` }} />
-                </motion.div>
-              );
-            })}
-          </div>
-          <CollectButton onClose={onClose} delay={0.7 + entries.length * 0.25} />
-        </div>
-      )}
-    </Overlay>
-  );
 }
