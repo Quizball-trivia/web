@@ -709,6 +709,17 @@ describe('GameStageRouter', () => {
         opensKickOff();
       });
 
+      it('never bounces to the Play page while Kick Off opens', async () => {
+        rankedResults();
+        gameSessionState.reset.mockImplementation(() => { gameSessionState.stage = 'idle'; });
+        realtimeMatchState.reset.mockImplementation(() => { realtimeMatchState.match = null as never; });
+        const view = render(<GameStageRouter />);
+        await act(async () => { await realtimeResultsRenderProps.at(-1)?.onPlayAgain?.(); });
+        view.rerender(<GameStageRouter />);
+        opensKickOff();
+        expect(router.replace).not.toHaveBeenCalledWith('/play');
+      });
+
       it('Play Again on a cancelled old quiz opens Kick Off', () => {
         gameSessionState.stage = 'playing';
         gameSessionState.config = { ...gameSessionState.config, matchType: 'ranked' };
