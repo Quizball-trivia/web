@@ -32,6 +32,7 @@ import { GridTrainingScreen } from '@/features/grid-training/GridTrainingScreen'
 import { TrainingMatchScreen } from "@/features/training/TrainingMatchScreen";
 import { useGameSessionStore } from "@/stores/gameSession.store";
 import { QUESTION_COUNT } from "@/lib/constants/game";
+import { RANKED_V2_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
 import { useGameStageState } from "@/features/game/hooks/useGameStageState";
 import {
   markExitToPlayPending,
@@ -119,7 +120,15 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
   } = useGameStageState();
 
   const startSession = useGameSessionStore(state => state.startSession);
+  const kickOffReplacesRanked = !partner && RANKED_V2_ENABLED && ZONE_BOT_ENABLED;
+  const openKickOff = useCallback(() => {
+    resetRealtime();
+    clearRankedMatchmaking();
+    resetGameSession();
+    router.replace("/ranked2");
+  }, [clearRankedMatchmaking, resetGameSession, resetRealtime, router]);
   const replayRanked = () => {
+    if (kickOffReplacesRanked) return openKickOff();
     markRankedQueueIntent("play_again");
     resetRealtime();
     clearRankedMatchmaking();
@@ -229,10 +238,11 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
   // Declared before the hook so its ranked guard can leave matchmaking; exitToPlay is defined below.
   const exitToPlayRef = useRef<(source?: ExitToPlaySource) => void>(() => {});
   const handleRankedBlocked = useCallback((reason: RankedJoinRefusal) => {
+    if (reason === "unavailable" && kickOffReplacesRanked) return openKickOff();
     // The search never started: leave the screen only. No queue/lobby leave — that would pull the player out of their room.
     toast.error(t(reason === "active_match" ? "matchmaking.alreadyInGame" : "errors.EXTERNAL_SERVICE_ERROR"));
     exitToPlayRef.current("ranked_blocked");
-  }, [t]);
+  }, [kickOffReplacesRanked, openKickOff, t]);
 
   useGameStageTransitions({
     isMultiplayer,
