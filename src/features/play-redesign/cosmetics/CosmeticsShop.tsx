@@ -45,12 +45,13 @@ import type { Locale } from "@/lib/i18n/locale-config";
 const COSMETIC_SECTION = { celebration: "celebrations", tifo: "tifos", ball: "balls" } as const;
 import type { BallSlots } from "./BallSpinCanvas";
 import { TifoPreview } from "./TifoPreview";
+import { keepLoading } from "@/lib/recovery/keepLoading";
 
 /* Prototype: the Quiz Match shop's goal celebrations and ball skins (see locker.ts), in the store's own card style.
    Every card previews itself: the ball spins (the match ball's shader), the celebration plays on your avatar. */
 
 // Draws with three.js: loaded when a ball is picked, not with the Store.
-const BallStance = dynamic(() => import("@/features/balls/BallStance").then((m) => m.BallStance), {
+const BallStance = dynamic(() => keepLoading(() => import("@/features/balls/BallStance")).then((m) => m.BallStance), {
   ssr: false,
   // Its size (the figure box less its cropped top), so the dialog does not grow when it arrives.
   loading: () => <div className="w-[190px]" style={{ aspectRatio: FIGURE_RATIO / 0.8 }} />,

@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import type { AvatarCustomization } from "@/types/game";
 import { CARD_PATH } from "@/features/flair/cardShape";
+import { keepLoading } from "@/lib/recovery/keepLoading";
 import { RoadBadge, RoadFrameArt, StarIcon, TitleGlyph } from "./art/RoadArt";
 import art from "./art/roadArt.module.css";
 import type { RoadBallLook } from "./art/roadBallMaterial";
@@ -24,7 +25,7 @@ import { RoadCelebrationFigure } from "./art/RoadCelebration";
 import { fill, useRoadCopy, type RoadCopy } from "./copy";
 import { badgeMetal, roadBallImage, type RoadItemId, type RoadReward } from "./road";
 
-const RoadBallCanvas = lazy(() => import("./art/RoadBall3D").then((m) => ({ default: m.RoadBall3D })));
+const RoadBallCanvas = lazy(() => keepLoading(() => import("./art/RoadBall3D")).then((m) => ({ default: m.RoadBall3D })));
 
 /** The turning ball. Its 3D engine loads with the first one shown (the ball's picture until then), not with this file. */
 function RoadBall3D(props: { look: RoadBallLook; spin?: boolean; className?: string }) {

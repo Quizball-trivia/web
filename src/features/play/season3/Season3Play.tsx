@@ -9,6 +9,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { useAuthStore } from "@/stores/auth.store";
 import { usePlayCardModals } from "@/features/play/PlayCardModals";
 import { useOnlineGameDialog } from "@/features/online-kit/OnlineGameDialog";
+import { keepLoading } from "@/lib/recovery/keepLoading";
 import { usePlayModeFlows } from "@/features/play/usePlayModeFlows";
 import type { ModeSelectionScreenProps } from "@/features/play/ModeSelectionScreen";
 import { useUnlockInLabel } from "@/features/play/playCards";
@@ -27,10 +28,10 @@ import { setCardArt, useCardArt } from "./cardArt";
 import { IllustratedPlay } from "./redesign/IllustratedPlay";
 
 // The older layouts, reached only by ?layout= and ?view= addresses.
-const HotGames = dynamic(() => import("./HotGames").then((m) => m.HotGames));
-const FriendsCard = dynamic(() => import("./PriorityCards").then((m) => m.FriendsCard));
-const BigTypeIndex = dynamic(() => import("./BigTypeIndex").then((m) => m.BigTypeIndex));
-const BandsPlay = dynamic(() => import("./BandsPlay").then((m) => m.BandsPlay));
+const HotGames = dynamic(() => keepLoading(() => import("./HotGames")).then((m) => m.HotGames));
+const FriendsCard = dynamic(() => keepLoading(() => import("./PriorityCards")).then((m) => m.FriendsCard));
+const BigTypeIndex = dynamic(() => keepLoading(() => import("./BigTypeIndex")).then((m) => m.BigTypeIndex));
+const BandsPlay = dynamic(() => keepLoading(() => import("./BandsPlay")).then((m) => m.BandsPlay));
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
 const GRID = "grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4";
