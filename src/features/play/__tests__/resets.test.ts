@@ -40,7 +40,7 @@ describe("daily done for Codenames and Guess the Goal", () => {
   it("both cards carry the mark; Tic Tac Toe's live card never does", () => {
     const cards = buildSeason3Cards({
       online: [{ id: "codenames", title: "Codenames", description: "" }, { id: "grid", title: "Tic Tac Toe", description: "" }],
-      dailyModes: DAILY_CHALLENGE_MODES, coinModes: [], newSlugs: [], locale: "en",
+      dailyModes: DAILY_CHALLENGE_MODES, coinModes: [], newSlugs: [],
       isDailyCompleted: (mode) => ["football-codenames", "mini-guess-the-goal", "mini-football-grid"].includes(mode.slug), coinRewardFor: () => undefined,
     });
     const done = (slug: string) => cards.find((card) => card.slug === slug)?.dailyDone;

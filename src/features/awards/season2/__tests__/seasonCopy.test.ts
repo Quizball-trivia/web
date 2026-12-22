@@ -1,3 +1,4 @@
+import { FLAIR_COPY } from '@/features/flair/copy/all';
 import { describe, expect, it } from 'vitest';
 import { SEASON_COPY, georgian, seasonText } from '../copy';
 import { en } from '../copy/en';
@@ -27,7 +28,7 @@ describe('season awards copy', () => {
     expect(seasonText('en').game('quiz_match')).toBe('Kick Off');
   });
   it('formats Georgian without Intl (Chrome has no Georgian data)', () => {
-    const ka = georgian(SEASON_COPY.ka, {});
+    const ka = georgian(SEASON_COPY.ka, FLAIR_COPY.ka);
     expect(ka.day('2026-08-16')).toBe('16 აგვ');
     expect(ka.weekday(2)).toBe('სამშაბათი');
     expect(ka.hour(17)).toBe('17:00');

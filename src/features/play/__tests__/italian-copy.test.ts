@@ -2,19 +2,19 @@ import { describe, expect, it } from "vitest";
 import { conexionesCopy } from "../../conexiones/conexiones.copy";
 import { d501Copy } from "../../darts501/d501.copy";
 import { datoFalsoCopy } from "../../dato-falso/datoFalso.copy";
-import { ALL_DEMO_MODES } from "../../demos/demoModes";
+import { allTextsOf } from "../../demos/texts/all";
+import { it as itTexts } from "../../demos/texts/it";
 import { draftCopy } from "../../draft/draft.copy";
 import { pistasCopy, textFor } from "../../pistas/pistas.copy";
 import { skyShotCopy } from "../../sky-shot/skyShot.copy";
 import { nameChainCopy, sharedPlayerCopy, wordSharedCopy } from "../../wordgames/copy";
-import { matchesSearch, modeSearchTexts } from "../playCards";
+import { matchesSearch } from "../playCards";
 
 describe("Italian game copy", () => {
   it("finds a game using its Italian title and description", () => {
-    const mode = ALL_DEMO_MODES.find((card) => card.title.it === "Indovina il gol")!;
-    const texts = modeSearchTexts(mode);
+    const texts = allTextsOf("guess-the-goal");
     expect(matchesSearch(texts, "INDOVINA IL GOL")).toBe(true);
-    expect(texts).toContain(mode.description.it);
+    expect(texts).toContain(itTexts["guess-the-goal"]!.description);
   });
 
   it("uses Italian clues and falls back when a translation is absent", () => {

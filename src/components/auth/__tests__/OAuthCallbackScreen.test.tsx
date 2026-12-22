@@ -32,6 +32,7 @@ vi.mock("@/components/shared/LoadingScreen", () => ({
 
 vi.mock("@/lib/auth/auth.service", () => ({
   consumeRedirectOAuthProvider: () => consumeRedirectOAuthProviderMock(),
+  isBannedAuthError: (error: unknown) => (error as Error)?.message === "banned",
   isPendingDeletionAuthError: vi.fn(() => false),
   restorePendingDeletionWithToken: vi.fn(),
   logout: vi.fn(),
@@ -164,5 +165,40 @@ describe("OAuthCallbackScreen analytics", () => {
 
     await waitFor(() => expect(fetchCurrentUserMock).toHaveBeenCalledTimes(1));
     expect(getCampaignAttributionHeader()).toBeNull();
+  });
+
+  describe("when another tab signs in as someone else before the profile answers", () => {
+    const session = (owner: string) => ({ data: { session: { access_token: owner, refresh_token: owner, user: { id: owner } } }, error: null });
+    const SECOND = { ...makeUser(true), id: "u2" };
+    const switchDuringRead = (answer: () => User) => {
+      getSessionMock.mockResolvedValue(session("owner-a"));
+      fetchCurrentUserMock.mockResolvedValue(SECOND).mockImplementationOnce(async () => {
+        getSessionMock.mockResolvedValue(session("owner-b"));
+        return answer();
+      });
+    };
+
+    it("the late profile is dropped and the page leaves", async () => {
+      switchDuringRead(() => makeUser(true));
+      render(<OAuthCallbackScreen />);
+      await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/"));
+      expect(replaceMock).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(useAuthStore.getState().user).toEqual(SECOND));
+    });
+
+    it("the first account's ban does not sign the second one out", async () => {
+      switchDuringRead(() => { throw new Error("banned"); });
+      render(<OAuthCallbackScreen />);
+      await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/"));
+      await waitFor(() => expect(useAuthStore.getState()).toMatchObject({ status: "authenticated", user: SECOND }));
+    });
+
+    it("a session that cannot be read afterwards is not taken for the first account's", async () => {
+      getSessionMock.mockResolvedValueOnce(session("owner-a")).mockRejectedValueOnce(new Error("storage")).mockResolvedValue(session("owner-b"));
+      fetchCurrentUserMock.mockResolvedValue(SECOND).mockResolvedValueOnce(makeUser(true));
+      render(<OAuthCallbackScreen />);
+      await waitFor(() => expect(useAuthStore.getState().user).toEqual(SECOND));
+      expect(replaceMock).toHaveBeenCalledExactlyOnceWith("/");
+    });
   });
 });

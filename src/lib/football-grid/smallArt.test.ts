@@ -5,8 +5,8 @@ import { gridSmallArt } from './smallArt';
 const root = 'public/assets/football-grid';
 
 describe('small clue pictures', () => {
-  it('exist for every manager photo and league logo, and stay small', () => {
-    for (const family of ['managers', 'leagues']) {
+  it('exist for every manager photo, league logo and club crest, and stay small', () => {
+    for (const family of ['managers', 'leagues', 'clubs']) {
       for (const file of readdirSync(`${root}/${family}`).filter((name) => /\.(?:jpe?g|png|webp)$/i.test(name))) {
         const small = `public${gridSmallArt(`/assets/football-grid/${family}/${file}`)}`;
         expect(existsSync(small), small).toBe(true);

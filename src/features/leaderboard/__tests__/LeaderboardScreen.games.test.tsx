@@ -74,7 +74,7 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
     expect(screen.getByRole('heading', { name: 'Top players in Georgia' })).toBeInTheDocument();
     expect(stripOrder(container).sort()).toEqual(['auction', 'match', 'mini-football-grid']);
     for (const image of ['auction', 'quiz-match', 'mini-football-grid']) {
-      expect(container.querySelector(`[data-lb-game] img[src="/assets/play-redesign/grid-v2/${image}.webp"]`)).not.toBeNull();
+      expect(container.querySelector(`[data-lb-game] img[src="/assets/play-redesign/grid-v2/s/${image}.webp"]`)).not.toBeNull();
     }
   });
 

@@ -8,6 +8,7 @@ import {
   CARD_ANIMATION_RARITY_KEY,
 } from "@/features/card-animations/catalog";
 import { STORE_FRAMES } from "@/features/flair/catalog";
+import { en as flairEn, type FlairCopy } from "@/features/flair/copy/en";
 import { storeFrameName } from "@/features/flair/copy/frameName";
 import { cosmeticName } from "@/features/play-redesign/cosmetics/cosmeticNames";
 import {
@@ -149,11 +150,11 @@ function countryNames(code: string, locale: string): string[] {
 }
 
 /** Store frames: name and country; rarity and the word "frame" in both languages. */
-export function frameEntries(tr: StoreTranslators, locale = "en"): StoreSearchEntry[] {
+export function frameEntries(tr: StoreTranslators, locale = "en", flair: FlairCopy = flairEn): StoreSearchEntry[] {
   return STORE_FRAMES.filter((f) => f.group !== "club").map((f) => ({
     section: "frames" as const,
     key: f.id,
-    terms: [...new Set([storeFrameName(f.id, locale), f.name]), ...(f.country ? countryNames(f.country, locale) : [])],
+    terms: [...new Set([storeFrameName(f.id, flair), f.name]), ...(f.country ? countryNames(f.country, locale) : [])],
     attrs: [...both(tr, "wlRewards.framesTab"), ...both(tr, `cosmetics.rarity.${f.rarity}` as MessageKey)],
   }));
 }

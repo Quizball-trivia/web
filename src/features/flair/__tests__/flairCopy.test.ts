@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FLAIR_COPY } from "../copy";
+import { FLAIR_COPY } from "../copy/all";
 
 const MAX_TITLE_LENGTH = 20;
 

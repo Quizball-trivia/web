@@ -15,7 +15,8 @@ import { motion } from "motion/react";
 import { AppLogo } from "@/components/AppLogo";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { Locale } from "@/lib/i18n/messages";
-import type { DemoModeCard } from "./demoModes";
+import { modeText, type DemoModeCard } from "./demoModes";
+import { ka } from "./texts/ka";
 import { DemoModeArt } from "./DemoModeArt";
 import {
   CONTACT_EMAIL,
@@ -189,6 +190,7 @@ function GameCard({
   feature: boolean;
 }) {
   const meta = getCardMeta(mode);
+  const text = modeText(mode, locale === "ka" ? ka : undefined);
 
   return (
     <motion.div
@@ -221,11 +223,11 @@ function GameCard({
               {locale === "ka" ? "სცადე დემო" : "Try demo"}
             </p>
             <h3 className={`mt-1 font-poppins font-semibold text-white ${feature ? "text-xl" : "text-lg"}`}>
-              {tt(mode.title, locale)}
+              {text.title}
             </h3>
             {feature && (
               <p className="mt-1 line-clamp-1 font-poppins text-[13px] leading-relaxed text-white/75">
-                {tt(mode.description, locale)}
+                {text.description}
               </p>
             )}
           </div>

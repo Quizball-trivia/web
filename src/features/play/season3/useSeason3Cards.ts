@@ -3,7 +3,8 @@
 import { useMemo } from "react";
 
 import { useLocale } from "@/contexts/LocaleContext";
-import { demoText, findDemoMode } from "@/features/demos/demoModes";
+import { findDemoMode, modeText } from "@/features/demos/demoModes";
+import { useGameTexts } from "@/features/demos/useGameTexts";
 import { DAILY_CHALLENGE_MODES, inOrder, useDailyCompletion } from "@/features/play/playCards";
 import { usePlayOrder } from "@/features/play/PlayOrderProvider";
 import { FOOTBALL_CHESS_ENABLED, SEASON_3_ENABLED } from "@/lib/config";
@@ -14,7 +15,8 @@ const SEASON_3_CUT = new Set(["daily-trueFalse"]);
 
 /** Every Season 3 game card, in the Play page's order (the server's order where a PlayOrderProvider gives one). */
 export function useSeason3Cards() {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
+  const texts = useGameTexts();
   const completion = useDailyCompletion();
   const { isGuest, dailyChallenges, completedByType, isDailyCompleted } = completion;
   const playOrder = usePlayOrder();
@@ -23,7 +25,7 @@ export function useSeason3Cards() {
     const online: OnlineCardInput[] = [
       { id: "ranked", title: t("playSeason3.quizMatch"), description: t("playSeason3.quizMatchDescription") },
       { id: "grid", title: t("play.footballGridTitle"), description: t("play.gridRulesDescription") },
-      { id: "codenames", title: t("play.codenamesTitle"), description: codenames ? demoText(codenames.description, locale) : t("play.codenamesSubtitle") },
+      { id: "codenames", title: t("play.codenamesTitle"), description: codenames ? modeText(codenames, texts).description : t("play.codenamesSubtitle") },
       { id: "auction", title: t("play.auctionTitle"), description: t("play.auctionRulesDescription") },
     ];
     // Season 3's new games, both against the computer: Football Treble and Football Chess.
@@ -39,12 +41,12 @@ export function useSeason3Cards() {
       // Owner 12-06: the coin games (Free Kicks, Squad Spin) are out of Season 3; their pages still open by link.
       coinModes: [],
       newSlugs: playOrder.newSlugs,
-      locale,
+      texts,
       isDailyCompleted,
       coinRewardFor: (mode) => (isGuest || !mode.dailyType ? undefined : rewardByType.get(mode.dailyType)),
     });
     // isDailyCompleted is rebuilt every render from completedByType.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t, locale, playOrder, dailyChallenges, completedByType, isGuest]);
+  }, [t, texts, playOrder, dailyChallenges, completedByType, isGuest]);
   return { cards, playOrder, ...completion };
 }

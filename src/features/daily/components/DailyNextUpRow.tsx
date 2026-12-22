@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { Play } from "lucide-react";
 import { DemoModeArt } from "@/features/demos/DemoModeArt";
-import { ALL_DEMO_MODES, demoText, type DemoModeCard } from "@/features/demos/demoModes";
+import { ALL_DEMO_MODES, modeText, type DemoModeCard } from "@/features/demos/demoModes";
+import { useGameTexts } from "@/features/demos/useGameTexts";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDailyChallenges } from "@/lib/queries/dailyChallenges.queries";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -77,7 +78,8 @@ function NextUpSuggestions({
   limit, onSelect }: {
   excludeDailyType?: string;
   limit: number; onSelect?: (href: string) => void }) {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
+  const texts = useGameTexts();
   const { data: dailyChallenges = [] } = useDailyChallenges();
 
   const completedTypes = useMemo(
@@ -137,7 +139,7 @@ function NextUpSuggestions({
               </span>
             </div>
             <p className="truncate p-2.5 font-poppins text-[13px] font-semibold uppercase text-white md:text-sm">
-              {demoText(mode.title, locale)}
+              {modeText(mode, texts).title}
             </p>
           </Link>
         ))}

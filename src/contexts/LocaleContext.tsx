@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { keepLoading } from '@/lib/recovery/keepLoading';
 import { usePathname } from 'next/navigation';
 import { useAuthStore } from '@/stores/auth.store';
 import type { MessageKey } from '@/lib/i18n/messages';
@@ -15,6 +16,8 @@ interface LocaleContextType {
   locale: Locale;
   setLocale: (locale: Locale) => void;
   t: (key: MessageKey, params?: Record<string, string | number>) => string;
+  /** The language's texts, for copy that is not read by message key; undefined until they load. */
+  dictionary?: MessageDictionary;
 }
 
 /**
@@ -90,9 +93,9 @@ function useMessages(locale: Locale, initialLocale?: Locale, initialMessages?: M
       return;
     }
     let active = true;
-    void loadLocaleMessages(locale).then((dictionary) => {
+    void keepLoading(() => loadLocaleMessages(locale)).then((dictionary) => {
       if (active) setLoaded({ locale, dictionary });
-    }).catch(() => { /* Keep English fallback on a failed chunk; a later selection retries. */ });
+    }).catch(() => { /* Keep the English fallback; a later selection retries. */ });
     return () => { active = false; };
   }, [locale, seed]);
   return seed ?? (loaded.locale === locale ? loaded.dictionary : cachedLocaleMessages(locale));
@@ -237,7 +240,8 @@ export function LocaleProvider({ children, initialLocale, initialMessages, geoCo
     locale,
     setLocale,
     t,
-  }), [locale, setLocale, t]);
+    dictionary,
+  }), [locale, setLocale, t, dictionary]);
 
   return (
     <LocaleContext.Provider value={contextValue}>
@@ -249,7 +253,7 @@ export function LocaleProvider({ children, initialLocale, initialMessages, geoCo
 /** A locale fixed by the caller (dev previews, tests): no storage, account or URL sync, follows `locale` as it changes. */
 export function FixedLocaleProvider({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   const dictionary = useMessages(locale);
-  const value = useMemo<LocaleContextType>(() => ({ locale, setLocale: () => {}, t: (key, params) => translateDictionary(dictionary, key, params) }), [locale, dictionary]);
+  const value = useMemo<LocaleContextType>(() => ({ locale, setLocale: () => {}, t: (key, params) => translateDictionary(dictionary, key, params), dictionary }), [locale, dictionary]);
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }
 

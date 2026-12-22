@@ -1,7 +1,8 @@
-import posthog from 'posthog-js';
 import { isLoopbackHost, routeCapture } from '@/lib/analytics/posthog-capture-policy';
 import { partnerFromHost } from '@/features/partner/partnerHosts';
 import { mirrorCapture } from '@/lib/analytics/first-party';
+import { startPostHog } from '@/lib/analytics/posthogClient';
+import { recordLanding } from '@/lib/analytics/landing';
 
 // PostHog runs on PROD ONLY: NEXT_PUBLIC_POSTHOG_KEY exists solely in the
 // Production Vercel env (staging's key removed 2026-08-19 — staging must send
@@ -10,15 +11,17 @@ import { mirrorCapture } from '@/lib/analytics/first-party';
 // disabled all browser analytics on prod.
 // The local games playground (/dev/games) is dev tooling and never initializes analytics.
 // Partner hosts (Freecroco) never initialize it either: their players are not Quizball users.
+const projectKey = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 if (
   typeof window !== 'undefined'
-  && process.env.NEXT_PUBLIC_POSTHOG_KEY
+  && projectKey
   && !isLoopbackHost(window.location.hostname)
   && !/^\/dev\/games(\/|$)/.test(window.location.pathname)
   && !partnerFromHost(window.location.host)
 ) {
-  try {
-    posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY, {
+  const landing = { url: window.location.href, at: new Date() };
+  void startPostHog((posthog) => {
+    posthog.init(projectKey, {
       api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
       person_profiles: 'identified_only',
       // Initial load + pathname-changing SPA navigations (query/hash-only changes
@@ -62,7 +65,6 @@ if (
     // identify() normally reloads flags automatically. Keep those reloads
     // paused globally; experiment helpers own their narrow manual reloads.
     posthog.featureFlags.setReloadingPaused(true);
-  } catch (error) {
-    console.error('PostHog initialization error:', error);
-  }
+    recordLanding(posthog, landing);
+  });
 }

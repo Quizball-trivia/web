@@ -96,7 +96,7 @@ export function useItemSearch(b: Browse) {
   }, [recentKey]);
 
   const index = useMemo(() => {
-    const countries = new Map(frameEntries({ t, en: enT }, locale).map((e) => [e.key, e.terms.join(" ")]));
+    const countries = new Map(frameEntries({ t, en: enT }, locale, flair).map((e) => [e.key, e.terms.join(" ")]));
     const slotTerms = new Map(SLOTS.map((s) => [s, `${slotName(s)} ${s}`]));
     const gameTerms = new Map(SLOTS.map((s) => [s, worksLines(s).map((l) => `${gameName(flair, l.game)} ${gameName(flairEn, l.game)}`).join(" ")]));
     const en = BROWSE_COPY.en;

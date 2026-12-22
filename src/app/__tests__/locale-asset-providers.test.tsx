@@ -4,7 +4,8 @@ import { renderToString } from 'react-dom/server';
 import { hydrateRoot } from 'react-dom/client';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import type { ProvidersProps } from '../providers';
-import { messages, translate as expectedTranslation } from '@/lib/i18n/messages';
+import { translate as expectedTranslation } from '@/lib/i18n/messages';
+import { dictionaries } from '@/lib/i18n/dictionaries';
 
 const state = vi.hoisted(() => ({ pathname: '/es', captured: null as ProvidersProps | null }));
 vi.mock('next/navigation', () => ({ usePathname: () => state.pathname }));
@@ -29,7 +30,7 @@ describe('cacheable complete locale seed entries', () => {
     state.pathname = `/${locale}`;
     const html = renderToString(<Entry initialLocale={locale} geoCountry="GE" cspNonce="test-nonce"><Copy /></Entry>);
     expect(html).toContain(expectedTranslation(locale, 'welcome.signInTab'));
-    expect(state.captured?.initialMessages).toEqual(messages[locale]);
+    expect(state.captured?.initialMessages).toEqual(dictionaries[locale]);
     expect(state.captured?.geoCountry).toBe('GE');
     expect(state.captured?.cspNonce).toBe('test-nonce');
     expect(state.captured?.initialLocale).toBe(locale);

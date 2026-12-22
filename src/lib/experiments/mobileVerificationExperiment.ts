@@ -1,5 +1,5 @@
 import type { User } from '@/lib/types';
-import { posthog } from '@/lib/posthog';
+import { askPostHog } from '@/lib/analytics/posthogClient';
 
 export const MOBILE_VERIFICATION_EXPERIMENT_KEY = 'onboarding-mobile-verification';
 
@@ -26,58 +26,60 @@ export function loadMobileVerificationExperimentVariant(
     return Promise.resolve('control');
   }
 
-  // New users can reach this code before their identify event has been
-  // ingested. Send the targeting properties with the flag request so the
-  // created_at audience condition is reliable immediately.
-  posthog.setPersonPropertiesForFlags(
-    {
-      created_at: user.created_at,
-      country: user.country ?? undefined,
-      onboarding_complete: user.onboarding_complete,
-      phone_verified_at: user.phone_verified_at ?? undefined,
-    },
-    false,
-  );
+  return askPostHog<MobileVerificationExperimentVariant>(FLAG_LOAD_TIMEOUT_MS, 'control', (posthog) => {
+    // New users can reach this code before their identify event has been
+    // ingested. Send the targeting properties with the flag request so the
+    // created_at audience condition is reliable immediately.
+    posthog.setPersonPropertiesForFlags(
+      {
+        created_at: user.created_at,
+        country: user.country ?? undefined,
+        onboarding_complete: user.onboarding_complete,
+        phone_verified_at: user.phone_verified_at ?? undefined,
+      },
+      false,
+    );
 
-  const flagsWereAlreadyLoaded = posthog.featureFlags.hasLoadedFlags;
-  posthog.featureFlags.setReloadingPaused(false);
+    const flagsWereAlreadyLoaded = posthog.featureFlags.hasLoadedFlags;
+    posthog.featureFlags.setReloadingPaused(false);
 
-  return new Promise((resolve) => {
-    let callbackCount = 0;
-    let settled = false;
-    const cleanup: {
-      unsubscribe?: () => void;
-      timeoutId?: ReturnType<typeof setTimeout>;
-    } = {};
+    return new Promise((resolve) => {
+      let callbackCount = 0;
+      let settled = false;
+      const cleanup: {
+        unsubscribe?: () => void;
+        timeoutId?: ReturnType<typeof setTimeout>;
+      } = {};
 
-    const finish = (variant: MobileVerificationExperimentVariant) => {
-      if (settled) return;
-      settled = true;
-      if (cleanup.timeoutId) clearTimeout(cleanup.timeoutId);
-      cleanup.unsubscribe?.();
-      posthog.featureFlags.setReloadingPaused(true);
-      resolve(variant);
-    };
+      const finish = (variant: MobileVerificationExperimentVariant) => {
+        if (settled) return;
+        settled = true;
+        if (cleanup.timeoutId) clearTimeout(cleanup.timeoutId);
+        cleanup.unsubscribe?.();
+        posthog.featureFlags.setReloadingPaused(true);
+        resolve(variant);
+      };
 
-    cleanup.unsubscribe = posthog.onFeatureFlags((_flags, _variants, context) => {
-      callbackCount += 1;
+      cleanup.unsubscribe = posthog.onFeatureFlags((_flags, _variants, context) => {
+        callbackCount += 1;
 
-      // onFeatureFlags immediately returns cached values when present. Ignore
-      // that first callback and wait for the explicitly requested fresh result.
-      if (flagsWereAlreadyLoaded && callbackCount === 1) return;
+        // onFeatureFlags immediately returns cached values when present. Ignore
+        // that first callback and wait for the explicitly requested fresh result.
+        if (flagsWereAlreadyLoaded && callbackCount === 1) return;
 
-      if (context?.errorsLoading) {
-        finish('control');
-        return;
-      }
+        if (context?.errorsLoading) {
+          finish('control');
+          return;
+        }
 
-      // This access emits PostHog's $feature_flag_called exposure event. Only
-      // exposed users belong in the experiment analysis.
-      const value = posthog.getFeatureFlag(MOBILE_VERIFICATION_EXPERIMENT_KEY);
-      finish(value === 'test' ? 'test' : 'control');
+        // This access emits PostHog's $feature_flag_called exposure event. Only
+        // exposed users belong in the experiment analysis.
+        const value = posthog.getFeatureFlag(MOBILE_VERIFICATION_EXPERIMENT_KEY);
+        finish(value === 'test' ? 'test' : 'control');
+      });
+
+      cleanup.timeoutId = setTimeout(() => finish('control'), FLAG_LOAD_TIMEOUT_MS);
+      posthog.reloadFeatureFlags();
     });
-
-    cleanup.timeoutId = setTimeout(() => finish('control'), FLAG_LOAD_TIMEOUT_MS);
-    posthog.reloadFeatureFlags();
   });
 }

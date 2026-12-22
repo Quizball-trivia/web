@@ -63,18 +63,17 @@ function useSceneClock(frames: readonly { at: number }[], base: number, freezeAt
 
 /** The Play page's Kick Off card (the real Season 3 card); on /play a tap starts the search, here it does nothing. */
 export function PlayCardScene() {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   const card = useMemo(
     () => buildSeason3Cards({
       online: [{ id: 'ranked', title: t('playSeason3.quizMatch'), description: t('play.rankedModalDescription') }],
       dailyModes: [],
       coinModes: [],
       newSlugs: [],
-      locale,
       isDailyCompleted: () => false,
       coinRewardFor: () => undefined,
     })[0],
-    [t, locale],
+    [t],
   );
   const env: CardEnv = { isGuest: false, favs: [], onToggleFav: noop, onOpenOnline: noop, onOpenMode: noop, unlockLabel: () => '', showDevReset: false };
   return (

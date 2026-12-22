@@ -1,4 +1,4 @@
-import { ALL_DEMO_MODES, demoText } from "@/features/demos/demoModes";
+import { ALL_DEMO_MODES } from "@/features/demos/demoModes";
 import type { LeaderboardEntry } from "@/lib/domain/leaderboard";
 import { BOARDS, ME } from "@/features/leaderboard/preview/fixtures";
 import type { TierName } from "@/utils/tierVisuals";
@@ -70,8 +70,8 @@ export const GAMES: ProtoGame[] = SEEDS.map((seed) => {
   const mode = MODES.get(seed.slug);
   return {
     ...seed,
-    title: seed.title ?? (mode ? demoText(mode.title, "en") : seed.slug),
-    description: seed.description ?? (mode ? demoText(mode.description, "en") : ""),
+    title: seed.title ?? (mode ? mode.title : seed.slug),
+    description: seed.description ?? (mode ? mode.description : ""),
   };
 });
 

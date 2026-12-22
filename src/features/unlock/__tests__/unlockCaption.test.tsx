@@ -1,10 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderHook } from "@testing-library/react";
 
+import type { Locale } from "@/lib/i18n/locale-config";
 import type { CollectionEntry } from "@/features/profile/season3/collection/api";
 
 const locale = vi.hoisted(() => ({ locale: "en" }));
-vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: locale.locale, t: (key: string) => key }) }));
+vi.mock("@/contexts/LocaleContext", async () => {
+  const { dictionaries } = await import("@/lib/i18n/dictionaries");
+  return { useLocale: () => ({ locale: locale.locale, dictionary: dictionaries[locale.locale as Locale], t: (key: string) => key }) };
+});
 
 const { toCollectible } = await import("@/features/collection-layouts/model");
 const { useHow } = await import("@/features/collection-layouts/shared");

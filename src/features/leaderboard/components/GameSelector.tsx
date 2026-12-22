@@ -5,11 +5,12 @@ import Link from "next/link";
 import { Swords } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
-import { demoText, findDemoMode, type DemoModeCard } from "@/features/demos/demoModes";
+import { findDemoMode, modeText, type DemoModeCard } from "@/features/demos/demoModes";
+import { useGameTexts } from "@/features/demos/useGameTexts";
 import type { Locale } from "@/lib/i18n/messages";
 import { playCardHref } from "@/features/play/playCards";
 import Image from "next/image";
-import { ART, ranked } from "@/features/play/season3/redesign/art";
+import { ranked, SMALL_ART } from "@/features/play/season3/redesign/art";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
 import { cn } from "@/lib/utils";
 import { RANKED_SLUGS } from "../boards";
@@ -17,16 +18,17 @@ import { GAME_SELECTOR_HEIGHT_CLASS, GameStripSkeleton } from "./BoardSkeleton";
 
 /** A game's name as the Play page shows it. */
 export function useGameName() {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
+  const texts = useGameTexts();
   return useCallback(
     (slug: string) => {
       if (slug === "match") return t("playSeason3.quizMatch");
       if (slug === "mini-football-grid") return t("play.footballGridTitle");
       if (slug === "auction") return t("play.auctionTitle");
       const mode = findDemoMode(slug);
-      return mode ? demoText(mode.title, locale) : slug;
+      return mode ? modeText(mode, texts).title : slug;
     },
-    [t, locale],
+    [t, texts],
   );
 }
 
@@ -35,7 +37,7 @@ function GameTile({ slug, className }: { slug: string; className?: string }) {
   if (!game) return null;
   return (
     <span className={cn("flex aspect-[16/10] items-center justify-center", className)} style={{ backgroundColor: game.color }}>
-      <Image unoptimized src={ART + game.image} width={128} height={128} alt="" className="size-[86%] object-contain" />
+      <Image unoptimized src={SMALL_ART + game.image} width={128} height={128} alt="" className="size-[86%] object-contain" />
     </span>
   );
 }
@@ -97,7 +99,7 @@ function GameStrip({ value, onChange, games }: GameSelectorProps & { games: read
                 on ? "bg-brand-yellow text-play-ink" : "bg-rank-panel text-white hover:bg-rank-panel-hover",
               )}
             >
-              {art && <Image unoptimized src={ART + art.image} width={44} height={44} alt="" className="size-11 shrink-0 object-contain" />}
+              {art && <Image unoptimized src={SMALL_ART + art.image} width={44} height={44} alt="" className="size-11 shrink-0 object-contain" />}
               <span className="min-w-0 [overflow-wrap:anywhere]">
                 {slug === "auction" ? <>
                   <span className="sm:hidden">{t("auction2.title")}</span>
