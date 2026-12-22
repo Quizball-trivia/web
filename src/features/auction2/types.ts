@@ -389,6 +389,8 @@ export interface Auction2FinishedPayload {
   rank: number;
   coins: number;
   auctionPoints: number | null;
+  /** What it paid is not known yet: sent again once it is. */
+  payoutPending?: boolean;
 }
 
 export const POSITIONS: PositionGroup[] = ['GK', 'DEF', 'MID', 'FWD'];

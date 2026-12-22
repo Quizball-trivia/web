@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { FootballGridState } from '@/lib/realtime/socket.types';
-import { FOOTBALL_GRID_COPY, FootballGridTurnPanel, GridHud, GridResultHero, gridFriendTarget, usedCellOf } from '../FootballGridFlowScreen';
+import { FOOTBALL_GRID_COPY, FootballGridTurnPanel, GridHud, GridResultHero, gridFriendTarget, rivalWins, usedCellOf } from '../FootballGridFlowScreen';
 
 vi.mock('@/components/AvatarDisplay', () => ({ AvatarDisplay: () => <div data-testid="avatar" /> }));
 vi.mock('@/features/possession/components/MatchHudPrimitives', () => ({ MatchHudAvatar: () => <div data-testid="avatar" /> }));
@@ -158,4 +158,10 @@ describe('usedCellOf', () => {
     expect(usedCellOf(state, result({ resolvedPlayerId: null }))).toBeNull();
     expect(usedCellOf(state, null)).toBeNull();
   });
+});
+
+it('the rival\'s series score needs no opponent card (a tab that missed the handoff has none)', () => {
+  const wins = { me: 1, someone: 2 };
+  expect(rivalWins({ wins }, 'me')).toBe(2);
+  expect(rivalWins({ wins: { me: 1 } }, 'me')).toBe(0);
 });

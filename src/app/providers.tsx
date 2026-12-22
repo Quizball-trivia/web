@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { ThemeProvider } from "next-themes";
@@ -16,11 +17,18 @@ import type { MessageDictionary } from "@/lib/i18n/client-messages";
 import dynamic from "next/dynamic";
 import { keepLoading } from "@/lib/recovery/keepLoading";
 import { SEASON_3_ENABLED } from "@/lib/config";
+import { openedPage } from "@/lib/realtime/pageReload";
 
 /** Season 3 streak animation after a result; not loaded at all while Season 3 is off. */
 const RewardSheetHost = SEASON_3_ENABLED
   ? dynamic(() => keepLoading(() => import("@/features/rewards/RewardSheetHost")).then((module) => module.RewardSheetHost), { ssr: false })
   : null;
+
+function OpenedPage() {
+  const pathname = usePathname();
+  useEffect(() => openedPage(window.location.pathname), [pathname]);
+  return null;
+}
 
 export type ProvidersProps = {
   children: React.ReactNode;
@@ -50,6 +58,7 @@ export function Providers({ children, initialLocale, initialMessages, geoCountry
         <LocaleProvider initialLocale={initialLocale} initialMessages={initialMessages} geoCountry={geoCountry}>
           <CspNonceProvider nonce={cspNonce}>
             <PlayerProvider>
+              <OpenedPage />
               <AuthSessionBridge />
               {SEASON_3_ENABLED && <AccountScopeSync />}
               <PostHogPageView />

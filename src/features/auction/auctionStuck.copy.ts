@@ -1,17 +1,17 @@
 import type { Locale } from '@/lib/i18n/messages';
 
 /** Said when a new auction cannot start, with a way out. */
-export const AUCTION_STUCK_COPY: Record<Locale, { inRoom: string; openRoom: string; stillBusy: string }> = {
-  en: { inRoom: 'You are still in a friend room. Leave it to play online.', openRoom: 'Open the room', stillBusy: 'We could not get you back into your match yet.' },
-  ka: { inRoom: 'ჯერ კიდევ მეგობრების ოთახში ხარ. ონლაინ სათამაშოდ დატოვე ის.', openRoom: 'ოთახის გახსნა', stillBusy: 'შენს მატჩში დაბრუნება ჯერ ვერ მოხერხდა.' },
-  es: { inRoom: 'Sigues en una sala de amigos. Sal de ella para jugar en línea.', openRoom: 'Abrir la sala', stillBusy: 'Todavía no hemos podido devolverte a tu partida.' },
-  tr: { inRoom: 'Hâlâ bir arkadaş odasındasın. Çevrim içi oynamak için odadan çık.', openRoom: 'Odayı aç', stillBusy: 'Seni henüz maçına geri alamadık.' },
-  ru: { inRoom: 'Ты ещё в комнате с друзьями. Выйди из неё, чтобы играть онлайн.', openRoom: 'Открыть комнату', stillBusy: 'Пока не удалось вернуть тебя в матч.' },
-  pt: { inRoom: 'Você ainda está em uma sala de amigos. Saia dela para jogar on-line.', openRoom: 'Abrir a sala', stillBusy: 'Ainda não conseguimos levar você de volta à partida.' },
-  de: { inRoom: 'Du bist noch in einem Freundesraum. Verlasse ihn, um online zu spielen.', openRoom: 'Raum öffnen', stillBusy: 'Wir konnten dich noch nicht in dein Match zurückbringen.' },
-  fr: { inRoom: 'Tu es encore dans un salon entre amis. Quitte-le pour jouer en ligne.', openRoom: 'Ouvrir le salon', stillBusy: 'Impossible de te ramener dans ton match pour l’instant.' },
-  el: { inRoom: 'Είσαι ακόμα σε δωμάτιο φίλων. Βγες από αυτό για να παίξεις online.', openRoom: 'Άνοιγμα δωματίου', stillBusy: 'Δεν καταφέραμε ακόμα να σε επιστρέψουμε στον αγώνα σου.' },
-  ar: { inRoom: "ما زلت في غرفة أصدقاء. غادرها للعب عبر الإنترنت.", openRoom: "افتح الغرفة", stillBusy: "لم نتمكن من إعادتك إلى مباراتك بعد." },
-  it: { inRoom: 'Sei ancora in una stanza con amici. Esci per giocare online.', openRoom: 'Apri la stanza', stillBusy: 'Non siamo ancora riusciti a riportarti nella tua partita.' },
-  id: { inRoom: 'Kamu masih di ruang teman. Keluar dulu untuk bermain online.', openRoom: 'Buka ruangan', stillBusy: 'Kami belum bisa mengembalikanmu ke pertandinganmu.' },
+export const AUCTION_STUCK_COPY: Record<Locale, { inRoom: string; openRoom: string; stillBusy: string; awayTooLong: string; over: string }> = {
+  en: { inRoom: 'You are still in a friend room. Leave it to play online.', openRoom: 'Open the room', stillBusy: 'We could not get you back into your match yet.', awayTooLong: 'You were away too long and lost your place in this auction.', over: 'This auction is over.' },
+  ka: { inRoom: 'ჯერ კიდევ მეგობრების ოთახში ხარ. ონლაინ სათამაშოდ დატოვე ის.', openRoom: 'ოთახის გახსნა', stillBusy: 'შენს მატჩში დაბრუნება ჯერ ვერ მოხერხდა.', awayTooLong: 'დიდხანს არ იყავი და ამ აუქციონში ადგილი დაკარგე.', over: 'ეს აუქციონი დასრულდა.' },
+  es: { inRoom: 'Sigues en una sala de amigos. Sal de ella para jugar en línea.', openRoom: 'Abrir la sala', stillBusy: 'Todavía no hemos podido devolverte a tu partida.', awayTooLong: 'Estuviste fuera demasiado tiempo y perdiste tu sitio en esta subasta.', over: 'Esta subasta ha terminado.' },
+  tr: { inRoom: 'Hâlâ bir arkadaş odasındasın. Çevrim içi oynamak için odadan çık.', openRoom: 'Odayı aç', stillBusy: 'Seni henüz maçına geri alamadık.', awayTooLong: 'Çok uzun süre uzak kaldın ve bu açık artırmadaki yerini kaybettin.', over: 'Bu açık artırma sona erdi.' },
+  ru: { inRoom: 'Ты ещё в комнате с друзьями. Выйди из неё, чтобы играть онлайн.', openRoom: 'Открыть комнату', stillBusy: 'Пока не удалось вернуть тебя в матч.', awayTooLong: 'Тебя слишком долго не было, и место на этом аукционе потеряно.', over: 'Этот аукцион завершён.' },
+  pt: { inRoom: 'Você ainda está em uma sala de amigos. Saia dela para jogar on-line.', openRoom: 'Abrir a sala', stillBusy: 'Ainda não conseguimos levar você de volta à partida.', awayTooLong: 'Você ficou fora tempo demais e perdeu seu lugar neste leilão.', over: 'Este leilão acabou.' },
+  de: { inRoom: 'Du bist noch in einem Freundesraum. Verlasse ihn, um online zu spielen.', openRoom: 'Raum öffnen', stillBusy: 'Wir konnten dich noch nicht in dein Match zurückbringen.', awayTooLong: 'Du warst zu lange weg und hast deinen Platz in dieser Auktion verloren.', over: 'Diese Auktion ist vorbei.' },
+  fr: { inRoom: 'Tu es encore dans un salon entre amis. Quitte-le pour jouer en ligne.', openRoom: 'Ouvrir le salon', stillBusy: 'Impossible de te ramener dans ton match pour l’instant.', awayTooLong: 'Ton absence a trop duré : tu as perdu ta place dans ces enchères.', over: 'Ces enchères sont terminées.' },
+  el: { inRoom: 'Είσαι ακόμα σε δωμάτιο φίλων. Βγες από αυτό για να παίξεις online.', openRoom: 'Άνοιγμα δωματίου', stillBusy: 'Δεν καταφέραμε ακόμα να σε επιστρέψουμε στον αγώνα σου.', awayTooLong: 'Έλειψες πολλή ώρα και έχασες τη θέση σου σε αυτή τη δημοπρασία.', over: 'Αυτή η δημοπρασία τελείωσε.' },
+  ar: { inRoom: "ما زلت في غرفة أصدقاء. غادرها للعب عبر الإنترنت.", openRoom: "افتح الغرفة", stillBusy: "لم نتمكن من إعادتك إلى مباراتك بعد.", awayTooLong: 'غبت لفترة طويلة وفقدت مكانك في هذا المزاد.', over: 'انتهى هذا المزاد.' },
+  it: { inRoom: 'Sei ancora in una stanza con amici. Esci per giocare online.', openRoom: 'Apri la stanza', stillBusy: 'Non siamo ancora riusciti a riportarti nella tua partita.', awayTooLong: 'La tua assenza è durata troppo: hai perso il posto in questa asta.', over: 'Questa asta è finita.' },
+  id: { inRoom: 'Kamu masih di ruang teman. Keluar dulu untuk bermain online.', openRoom: 'Buka ruangan', stillBusy: 'Kami belum bisa mengembalikanmu ke pertandinganmu.', awayTooLong: 'Kamu pergi terlalu lama dan kehilangan tempatmu di lelang ini.', over: 'Lelang ini sudah berakhir.' },
 };

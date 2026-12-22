@@ -5,6 +5,7 @@ import { useLocale } from '@/contexts/LocaleContext';
 import { QuitMatchModal } from '@/components/match/QuitMatchModal';
 import type { AvatarCustomization } from '@/types/game';
 import { AUCTION_QUIT_MODAL_THEME } from '@/features/auction/constants/auction.constants';
+import { GameConnectionIndicator } from '@/features/game/GameConnectionIndicator';
 import { AuctionLeaveControl } from '@/features/auction/components/shared/AuctionLeaveControl';
 import { Auction2BiddingScreen } from './components/Auction2BiddingScreen';
 import { AUCTION2_FORMATION_SHAPES, Auction2FormationScreen, Auction2TacticsScreen } from './components/Auction2SetupScreens';
@@ -65,6 +66,12 @@ export function Auction2Flow({
   const unreadyRefused = error !== null && takeBack !== null && error.at >= takeBack.at && state.phase === 'created' && /every manager is ready/i.test(error.message);
   const ownFormation = match.own && match.own.formation in AUCTION2_FORMATION_SHAPES ? (match.own.formation as Auction2FormationName) : null;
 
+  // Below the lot clock, the squad button and the way out, which all sit along the top.
+  const connectionNotice = (
+    <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+3.75rem)] z-[100] flex justify-center px-3">
+      <GameConnectionIndicator inline />
+    </div>
+  );
   const quitModal = (
     <QuitMatchModal
       open={showQuit}
@@ -108,6 +115,7 @@ export function Auction2Flow({
           }}
         />
         <AuctionLeaveControl ariaLabel={t('auction2.leaveMatch')} onClick={() => setShowQuit(true)} />
+        {connectionNotice}
         {quitModal}
       </>
     );
@@ -130,6 +138,7 @@ export function Auction2Flow({
           initialLineup={match.own?.lineup ?? null}
         />
         <AuctionLeaveControl ariaLabel={t('auction2.leaveMatch')} onClick={() => setShowQuit(true)} />
+        {connectionNotice}
         {quitModal}
       </>
     );
@@ -149,7 +158,8 @@ export function Auction2Flow({
           onTransfer={match.setTransfer}
           transferHeld={match.own?.transfer}
           transferSynced={match.own !== null}
-          transferRefusedAt={error?.code === 'auction2_transfer_refused' ? error.at : null}
+          transferRefusedAt={match.refusedAt.transfer}
+          tacticRefusedAt={match.refusedAt.tactic}
           finished={match.finished}
           rankResult={rank && rank.state !== 'unrated' ? <RankResultPanel result={rank} locale={locale} returnTo="/auction" className="mx-auto mt-4 w-full max-w-md" /> : null}
           rematchStatus={rematchStatus}
@@ -157,6 +167,7 @@ export function Auction2Flow({
           onPlayAgain={onPlayAgain}
           onExit={onExit}
         />
+        {state.phase === 'tournament' && connectionNotice}
         {/* The auction is over and the result is settled: leaving now costs nothing. */}
         <AuctionLeaveControl ariaLabel={t('auction2.exit')} onClick={onExit} />
       </>
@@ -175,6 +186,7 @@ export function Auction2Flow({
         onOut={match.out}
       />
       <AuctionLeaveControl ariaLabel={t('auction2.leaveMatch')} onClick={() => setShowQuit(true)} />
+      {connectionNotice}
       {quitModal}
     </>
   );

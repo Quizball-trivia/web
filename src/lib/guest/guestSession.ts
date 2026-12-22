@@ -37,19 +37,31 @@ async function mint(locale: string, persist = true): Promise<string> {
   return token;
 }
 
-/** Practice only. Never persist the token or attach it to a later sign-up. */
-export function createPracticeSession() {
+/** Practice only, one per `scope` (a game). Kept for this tab, so a reload goes on where it was; never attached to a later sign-up. */
+export function createPracticeSession(scope: string) {
+  const key = `qb_practice_token:${scope}`;
   let token: string | null = null;
   let pending: Promise<string> | null = null;
+  const peek = () => {
+    try { token ??= typeof window === "undefined" ? null : window.sessionStorage.getItem(key); } catch { /* memory only */ }
+    return token;
+  };
   return {
-    peekGuestToken: () => token,
+    peekGuestToken: peek,
     async getGuestToken(locale: string) {
-      if (token) return token;
-      pending ??= mint(locale, false).then(value => (token = value)).finally(() => { pending = null; });
+      const held = peek();
+      if (held) return held;
+      pending ??= mint(locale, false).then((value) => {
+        token = value;
+        try { window.sessionStorage.setItem(key, value); } catch { /* memory only */ }
+        return value;
+      }).finally(() => { pending = null; });
       return pending;
     },
     forgetGuestToken(rejected: string) {
-      if (token === rejected) token = null;
+      if (peek() !== rejected) return;
+      token = null;
+      try { window.sessionStorage.removeItem(key); } catch { /* memory only */ }
     },
   };
 }

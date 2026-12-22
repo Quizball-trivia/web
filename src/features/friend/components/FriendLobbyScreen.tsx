@@ -17,6 +17,7 @@ import { ChangeHostSheet, HostStrip } from "./host/HostControls";
 import { useHostTransfer } from "./host/useHostTransfer";
 import { InviteFailureScreen } from "./InviteFailureScreen";
 import { useLocale } from "@/contexts/LocaleContext";
+import { OtherMatchScreen } from "./OtherMatchScreen";
 import type { DuelGameId, LobbySeenGame, RoomGameId } from "@/lib/realtime/socket.types";
 import { auctionRoomSize, canHostStart, choicePlayable, lobbyModeCapabilities, settingsChoiceKey } from "@/lib/lobby/lobbyModes";
 import { useAuctionFriendlyOptions, type AuctionFriendlyPack } from "@/lib/queries/auctionFriendly.queries";
@@ -53,6 +54,7 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
     lobbyCode,
     isResolvingInvite,
     isPreparingMatch,
+    isInOtherMatch,
     roomHandoffStalled,
     inviteJoinFailure,
     targetInviteCode,
@@ -258,6 +260,8 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
         : t("friend.waitingBothReady");
 
   const poppins = "'Poppins', sans-serif";
+
+  if (isInOtherMatch) return <OtherMatchScreen />;
 
   if (isPreparingMatch && roomHandoffStalled) {
     // The match started but this screen never heard where to go: say so and offer a way on, never an endless spinner.

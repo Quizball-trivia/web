@@ -2,7 +2,7 @@
 
 import { SearchStage } from "@/features/search-stage/SearchStage";
 import { searchSceneFor } from "@/features/search-stage/scenes";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MotionConfig } from "motion/react";
 import { ArrowLeft, Loader2 } from "lucide-react";
@@ -21,6 +21,7 @@ import { GameBrief } from "./GameBrief";
 import type { OnlineGameEntry } from "./onlineGames";
 import { useRankedOpenState } from "./useRankState";
 import { useRoomQueue, type QueuePhase } from "./useRoomQueue";
+import { useStartOnOpen } from "./useStartOnOpen";
 
 const clock = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -63,15 +64,8 @@ function OpenQueue({ game, brand }: { game: OnlineGameEntry; brand: readonly str
     ? { userId: principal.userId, name: principal.guest.nickname ?? c.you, avatarCustomization: principal.guest.avatarCustomization ?? null, avatarUrl: null, isGuest: true }
     : { userId: principal.userId ?? "me", name: authUser?.nickname ?? c.you, avatarCustomization: authUser?.avatar_customization ?? null, avatarUrl: authUser?.avatar_url ?? null, isGuest: false };
 
-  // One search per visit, started once the connection is up and the server has said the player has none running (a
-  // reload or a second tab picks the running search up instead of starting another).
-  const started = useRef(false);
-  const { ready, synced, start, phase } = queue;
-  useEffect(() => {
-    if (!ready || !synced || started.current) return;
-    started.current = true;
-    if (phase === "idle") start();
-  }, [ready, synced, phase, start]);
+  const { ready, phase } = queue;
+  useStartOnOpen(queue, () => router.replace("/play"));
 
   // No identity after a while (a guest session that was refused, no connection): say so instead of "Connecting" for ever.
   const [stuck, setStuck] = useState(false);

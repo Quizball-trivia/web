@@ -27,6 +27,8 @@ const RECOVERY_DELAY_MS = 300;
 const RESYNC_TIMEOUT_MS = 4_000;
 /** While the connection is down, the run is re-fetched this often (and at once when the browser is back online). */
 const OFFLINE_RETRY_MS = 5_000;
+/** How long a finished result stays up at least when the next day's board opens under it. */
+const RESULT_READ_MS = 60_000;
 /** The server keeps an answer valid this long past its deadline; after it, the clock has decided. */
 const GRACE_MS = 1_500;
 /** While the server is checking an answer this tab did not send (a reload in the middle of a check), it is read this often. */
@@ -85,6 +87,9 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   /** The release day the index was read on: right after midnight the old index says nothing about the new day. */
   const [indexDay, setIndexDay] = useState<string | null>(null);
   const [boardsAttempt, setBoardsAttempt] = useState(0);
+  const boardsLoadedRef = useRef(false);
+  /** A new day's index could not be read (a phone that woke up before its connection did). */
+  const boardsStaleRef = useRef(false);
   const firstTodayRef = useRef(today);
   const days = useMemo(() => playableDays(calendar, today).filter((d) => !versions || d in versions), [calendar, today, versions]);
   const [chosenDay, setChosenDay] = useState<string | null>(initialDay ?? null);
@@ -156,9 +161,9 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     let cancelled = false;
     // After a correction or a new Argentine day the cached index is stale.
     api.boards(boardsAttempt > 0 || today !== firstTodayRef.current)
-      .then((data) => { if (!cancelled) { setVersions(data.days ?? {}); setIndexDay(today); } })
-      // Only a first load that fails is an error screen; a refresh that fails keeps what was loaded.
-      .catch(() => { if (!cancelled) setVersions((loaded) => loaded ?? null); });
+      .then((data) => { if (!cancelled) { boardsLoadedRef.current = true; boardsStaleRef.current = false; setVersions(data.days ?? {}); setIndexDay(today); } })
+      // Only a first load that fails is an error screen; a refresh that fails keeps what was loaded and is tried again.
+      .catch(() => { if (!cancelled) { boardsStaleRef.current = boardsLoadedRef.current; setVersions((loaded) => loaded ?? null); } });
     return () => { cancelled = true; };
   }, [api, boardsAttempt, today]);
 
@@ -176,6 +181,13 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     return true;
   };
 
+  /** The board pinned as the newest one when it was played: only that one gives way to the next day's. */
+  const playedAsNewestRef = useRef<string | null>(null);
+  const pin = () => {
+    if (day && day === openableDays[0]) playedAsNewestRef.current = day;
+    setChosenDay(day);
+  };
+
   // What the server holds for this board and player drives the intro (continue, finished); a guest without a session has none.
   // Read again once the board's day closes: a finished run may show more then (Tenable reveals the rest of its list).
   const dayClosed = !!day && today > day;
@@ -189,7 +201,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     api.current(day, locale)
       .then((data) => {
         if (!cancelled) closeReadPendingRef.current = false;
-        if (cancelled || !("state" in data) || !accept(data)) return;
+        if (cancelled || !stillCurrent(owner, day) || !("state" in data) || !accept(data)) return;
         setEntry({ owner, day, run: data });
         if (data.state.done) {
           setView((v) => (v === "intro" ? "end" : v));
@@ -197,7 +209,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
           // A clock that is already running (a reload in the middle of a pair) is never kept behind another screen,
           // and its day stays the day on screen through midnight.
           setView("play");
-          setChosenDay(day);
+          pin();
           if (!startedRef.current) { startedRef.current = true; handlers.current.onEvent?.("start"); }
         }
       })
@@ -208,6 +220,27 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   }, [api, authReady, closeReadAttempt, contentVersion, day, dayClosed, locale, owner]);
 
   const newestOpenable = openableDays[0] ?? null;
+  /** The release day the player last came back to this page's result on. */
+  const [returnedOn, setReturnedOn] = useState<string | null>(null);
+  /** Its last answer alone is not the end: the player opens the result from the board. */
+  const finished = state?.done === true && view !== "play";
+  /** When this board's result went up. */
+  const resultSinceRef = useRef<number | null>(null);
+  const finishedRef = useRef(finished);
+  useEffect(() => { finishedRef.current = finished; }, [finished]);
+  useEffect(() => { resultSinceRef.current = finished ? performance.now() : null; }, [day, finished, owner]);
+  useEffect(() => {
+    if (!day || day !== playedAsNewestRef.current || !finished || !newestOpenable || newestOpenable <= day) return;
+    // A result only just up is still being read: it stays until the player leaves the page and comes back.
+    const settled = resultSinceRef.current !== null && performance.now() - resultSinceRef.current >= RESULT_READ_MS;
+    if (!settled && (!returnedOn || returnedOn <= day)) return;
+    playedAsNewestRef.current = null;
+    // A read of the old board still on its way must not put its result back up.
+    currentRef.current = { owner, day: newestOpenable };
+    setChosenDay(null);
+    setNotice(null);
+    setView("intro");
+  }, [day, finished, newestOpenable, owner, returnedOn]);
   useEffect(() => { if (day) handlers.current.onDay?.(day, day === newestOpenable); }, [day, newestOpenable]);
 
   /** `o`/`d`: the player and board the call was made for (a closure from an older render must not re-label it). */
@@ -316,8 +349,14 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
       else lost.missed?.(fresh);
     });
   };
+  const retryBoards = () => {
+    if (!boardsStaleRef.current || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
+    boardsStaleRef.current = false;
+    setBoardsAttempt((n) => n + 1);
+  };
   const recover = () => {
     retryCloseRead();
+    retryBoards();
     if (!needsRecoveryRef.current || inFlightRef.current) return;
     const { owner: o, day: d } = currentRef.current;
     if (d) syncThenResend(o, d);
@@ -325,6 +364,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   useEffect(() => { recoverRef.current = recover; });
   /** A tab coming back into view catches up first: another tab may have moved the run on (its next answer would be stale). */
   const catchUp = () => {
+    if (document.visibilityState === "visible" && finishedRef.current) setReturnedOn(releaseDay());
     if (document.visibilityState === "visible") retryCloseRead();
     if (document.visibilityState !== "visible" || inFlightRef.current || !runRef.current || runRef.current.state.done) return;
     const { owner: o, day: d } = currentRef.current;
@@ -439,16 +479,17 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     if (runRef.current?.state.done && stillCurrent(owner, day)) { setView("end"); return null; }
     if (!startedRef.current) { startedRef.current = true; handlers.current.onEvent?.("start"); }
     // Pinned: midnight in Buenos Aires (or a device clock change) must not swap the board under a run in progress.
-    setChosenDay(day);
+    pin();
     const fresh = await act("start", () => api.start(day, contentVersion, locale), undefined, false);
     if (!fresh) return null;
     setView(fresh.state.done ? "end" : "play");
     return fresh;
-    // act closes over this render's owner/day/contentVersion, all listed.
+    // act closes over this render's owner/day/contentVersion and pin over the newest day, all listed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api, contentVersion, day, locale, owner]);
+  }, [api, contentVersion, day, locale, newestOpenable, owner]);
 
   const openDay = (target: string) => {
+    playedAsNewestRef.current = target === newestOpenable ? target : null;
     if (target !== day) setNotice(null);
     setChosenDay(target);
     setView("intro");

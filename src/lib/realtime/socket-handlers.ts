@@ -87,6 +87,10 @@ function clearGridCancelBusy(): void {
   if (_gridCancelBusy?.timer) clearTimeout(_gridCancelBusy.timer);
   _gridCancelBusy = null;
 }
+function forgetStaleGridCancellation(): void {
+  const { searchCancellationId, searchCancellationUntil, forgetSearchCancellation } = useFootballGridStore.getState();
+  if (!searchCancellationId && Date.now() > searchCancellationUntil) forgetSearchCancellation();
+}
 const _lastGridResyncAtByMatchId = new Map<string, number>();
 /** Accepted lobby:state updates (a counter): did the server speak about the lobby since we asked? */
 let lobbyStateReceipts = 0;
@@ -165,6 +169,7 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
 
   socket.on('session:blocked', (data: SessionBlockedPayload) => {
     logger.warn('Socket event session:blocked', data);
+    if (data.operation?.startsWith('grid:') && !data.matchStarting) useFootballGridStore.getState().forgetSearchCancellation();
     store.setSessionState(data.stateSnapshot);
     store.setError({
       code: data.reason,
@@ -251,6 +256,8 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     }
     lobbyStateReceipts += 1;
     store.setLobby(data);
+    // Joining a room ends any search: a cancel still waiting for its answer must not call off the room's match.
+    if (data.mode === 'friendly' && data.status === 'waiting') useFootballGridStore.getState().forgetSearchCancellation();
   });
 
   // A friend room's duel started (or a reconnect points back at a live one): the room screen
@@ -874,15 +881,26 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     auctionStore.setFromAuction2State(data, useRealtimeMatchStore.getState().selfUserId);
   });
   // The result always goes to its own player; a match that ended while this tab was offline is asked about on reconnect.
-  socket.on('auction2:finished', () => {
-    auctionStore.clear();
+  // One saved late can be about an earlier match than the one still being played.
+  socket.on('auction2:finished', (data) => {
+    const active = useAuctionActiveMatchStore.getState().activeAuctionMatch;
+    if (!active || active.matchId === data.matchId) auctionStore.clear();
   });
   socket.on('auction2:error', (data) => {
-    if (data.code === 'auction2_match_not_found' || data.code === 'auction2_not_in_match') auctionStore.clear();
+    if (data.code !== 'auction2_match_not_found' && data.code !== 'auction2_not_in_match') return;
+    const active = useAuctionActiveMatchStore.getState().activeAuctionMatch;
+    const about = data.meta?.matchId;
+    if (typeof about === 'string' && active && active.matchId !== about) return;
+    auctionStore.clear();
   });
   socket.on('connect', () => {
     const active = useAuctionActiveMatchStore.getState().activeAuctionMatch;
     if (active?.v2) socket.emit('auction2:sync', { matchId: active.matchId });
+    // Its answer may have been lost with the connection; until one comes the next search waits for it.
+    const grid = useFootballGridStore.getState();
+    if (grid.searchCancellationPending && grid.searchCancellationId && !grid.state) {
+      socket.emit('grid:search_cancel', { searchId: grid.searchCancellationId });
+    }
   });
   socket.on('auction:rejoin_available', (data: AuctionRejoinAvailablePayload) => {
     logger.info('Socket event auction:rejoin_available', { matchId: data.matchId });
@@ -915,15 +933,25 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
       state: data.state,
       searchId: data.searchId,
     });
+    forgetStaleGridCancellation();
     const gridStore = useFootballGridStore.getState();
     if (data.state === 'idle' || data.state === 'matched') clearGridCancelBusy();
-    if (gridStore.searchCancellationPending && data.state === 'searching' && data.searchId) {
-      socket.emit('grid:search_cancel', { searchId: data.searchId });
+    if (gridStore.searchCancellationPending && data.searchId && (data.state === 'searching' || data.state === 'pairing')) {
+      if (gridStore.searchCancellationId && gridStore.searchCancellationId !== data.searchId) {
+        // Started since, in another tab.
+        gridStore.forgetSearchCancellation();
+      } else {
+        gridStore.requestSearchCancellation(data.searchId);
+        if (data.state === 'searching') socket.emit('grid:search_cancel', { searchId: data.searchId });
+      }
     }
+    // Over, even where the screen has moved on to another search and ignores this one.
+    if (data.state === 'idle' && data.searchId && data.searchId === gridStore.searchCancellationId) gridStore.forgetSearchCancellation();
     gridStore.setSearchState(data);
   });
   socket.on('grid:match_found', (data: FootballGridMatchFoundPayload) => {
     refreshRankedWallet();
+    forgetStaleGridCancellation();
     const gridStore = useFootballGridStore.getState();
     logger.info('Socket event grid:match_found', {
       matchId: data.matchId,
@@ -934,12 +962,20 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     // handoff immediately. The route that initiated the search may already be
     // unmounted, so this cleanup must remain global to avoid stranding the
     // opponent in the handoff timeout.
-    if (gridStore.searchCancellationPending && !gridStore.supersededMatchIds.includes(data.matchId)) {
+    // One this player is already playing (in another tab, or before a reload) is not what they cancelled: it shows.
+    const self = data.state.players.find((player) => player.userId !== data.opponent.id);
+    const opened = data.state.phase !== 'handoff' || Boolean(self?.handoffAcknowledged) || (data.series?.gameIndex ?? 1) > 1;
+    if (opened) gridStore.reviveCalledOffMatch(data.matchId);
+    if (gridStore.searchCancellationPending && !opened && !gridStore.supersededMatchIds.includes(data.matchId)) {
       socket.emit('grid:forfeit', {
         matchId: data.matchId,
         commandId: createRealtimeCommandId(),
         expectedStateVersion: data.state.stateVersion,
+        onlyIfUnopened: true,
+        ...(gridStore.searchCancellationId ? { searchId: gridStore.searchCancellationId } : {}),
       });
+      gridStore.dropCancelledMatch(data.matchId);
+      return;
     }
     gridStore.setMatchFound(data);
   });
@@ -949,6 +985,12 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
       phase: data.state.phase,
       stateVersion: data.state.stateVersion,
     });
+    // Its player did open it, in another tab: the call-off came too late.
+    const { selfUserId } = useRealtimeMatchStore.getState();
+    const opened = data.state.phase === 'handoff'
+      ? data.state.players.some((player) => player.userId === selfUserId && player.handoffAcknowledged)
+      : data.state.phase !== 'terminal';
+    if (opened) useFootballGridStore.getState().reviveCalledOffMatch(data.matchId);
     useFootballGridStore.getState().setState(data);
   };
   socket.on('grid:loading_state', (data) => applyGridState('grid:loading_state', data));
@@ -1020,6 +1062,9 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
       });
       return;
     }
+    // Played to its end in another tab after all: a result, unlike that of a match called off.
+    const { completionReason } = data.state;
+    if (completionReason && completionReason !== 'loading_no_show') gridStore.reviveCalledOffMatch(data.matchId);
     gridStore.setCompleted(data);
     // Ignored old-game deliveries still need their outbox ACK; they must not
     // recur forever merely because the player is already on a newer board.
@@ -1059,12 +1104,16 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
       gridCode: data.meta?.gridCode ?? null,
       message: data.message,
     });
+    // `session:blocked` says the same and is what this app acts on.
+    if (data.code === 'GRID_SEARCH_REFUSED') return;
     const current = useFootballGridStore.getState();
     // A cancel sent within ~1s of grid:search_state can find the search-start
     // path still holding the user session lock. The server never re-emits a
     // search state after that, so without a retry the player stays queued
     // while the UI believes the cancel went through.
-    if (data.code === 'GRID_SEARCH_BUSY' && current.searchCancellationPending && current.search.searchId) {
+    // Refused outright: there is no search for a waiting cancel to end.
+    if (current.searchCancellationPending && current.search.state === 'idle' && !current.state) current.forgetSearchCancellation();
+    if (data.code === 'GRID_SEARCH_BUSY' && current.searchCancellationPending && current.search.state !== 'idle' && current.search.searchId) {
       const searchId = current.search.searchId;
       if (_gridCancelBusy?.searchId !== searchId) {
         clearGridCancelBusy();

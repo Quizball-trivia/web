@@ -5,7 +5,7 @@ import { AuctionFlowScreen } from '../AuctionFlowScreen';
 
 const pushMock = vi.fn();
 vi.mock('@/lib/realtime/realtime-principal', () => ({
-  useRealtimePrincipal: () => authSnapshot.current.status === 'authenticated' && authSnapshot.current.user ? { kind: 'member', userId: authSnapshot.current.user.id } : { kind: 'none', userId: null },
+  useRealtimePrincipal: () => authSnapshot.current.guest ? { kind: 'guest', userId: 'guest-1' } : authSnapshot.current.status === 'authenticated' && authSnapshot.current.user ? { kind: 'member', userId: authSnapshot.current.user.id } : { kind: 'none', userId: null },
   useEnsureGuestPrincipal: () => 'refused',
 }));
 vi.mock('@/features/friend/components/GuestResultsCta', () => ({ GuestResultsCta: () => null }));
@@ -64,6 +64,7 @@ const authSnapshot = vi.hoisted(() => ({
   current: {
     status: 'authenticated' as 'authenticated' | 'anonymous' | 'loading',
     user: { id: 'user-1' } as { id: string } | null,
+    guest: undefined as true | undefined,
   },
 }));
 
@@ -83,7 +84,7 @@ const realtimeMock = vi.hoisted(() => ({
     humanPlayerId: string | null;
     status?: string;
     error?: string | null;
-    blockedBy?: 'match' | 'lobby' | null;
+    blockedBy?: 'match' | 'lobby' | 'elsewhere' | null;
     versionGapDetected?: boolean;
     search?: {
       phase: 'starting' | 'queued' | 'match_found' | 'cancelled';
@@ -117,13 +118,15 @@ const realtimeMock = vi.hoisted(() => ({
 
 // Auction 2.0 has its own hook and tests; here it reports "no 2.0 match" so the
 // classic flow under test is what renders.
-const auction2State = vi.hoisted(() => ({ current: null as unknown }));
+const auction2State = vi.hoisted(() => ({ current: null as unknown, lost: null as 'away' | 'left' | 'over' | null }));
+const toastMock = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn() }));
+vi.mock('sonner', () => ({ toast: toastMock }));
 const rankStakes = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock('@/features/online-kit/useRankStakes', () => ({ useRankStakesAnswer: () => rankStakes.current }));
-vi.mock('@/features/auction2/Auction2Flow', () => ({ Auction2Flow: () => <div>auction 2 flow</div> }));
+vi.mock('@/features/auction2/Auction2Flow', () => ({ Auction2Flow: ({ onPlayAgain }: { onPlayAgain?: () => void }) => <div>auction 2 flow<button onClick={onPlayAgain}>play again</button></div> }));
 vi.mock('@/features/auction2/useAuction2Match', () => ({
   useAuction2Match: () => ({
-    state: auction2State.current, selfSeat: null, lastEvent: null, serverOffsetMs: 0, finished: null, error: null,
+    state: auction2State.current, lost: auction2State.lost, selfSeat: null, lastEvent: null, serverOffsetMs: 0, finished: null, error: null,
     bid: vi.fn(), out: vi.fn(), forfeit: vi.fn(), reset: vi.fn(),
   }),
   useServerNow: () => Date.now(),
@@ -272,13 +275,43 @@ describe('AuctionFlowScreen live mode', () => {
     authSnapshot.current = {
       status: 'authenticated',
       user: { id: 'user-1' },
+      guest: undefined,
     };
+  });
+
+  it('a guest back in a practice table gets another practice table from Play Again, not the friend page', () => {
+    authSnapshot.current = { status: 'anonymous', user: null, guest: true };
+    const startGame = vi.fn();
+    auction2State.current = { seats: [] } as never;
+    realtimeMock.result = { state: null, humanPlayerId: null, status: 'connected', actions: { startGame, cancelSearch: vi.fn() } } as never;
+    try {
+      const view = render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      expect(realtimeMock.calls.at(-1)).toMatchObject({ matchmakingMode: 'practice', autoStart: false });
+      fireEvent.click(screen.getByRole('button', { name: 'play again' }));
+      expect(startGame).toHaveBeenCalled();
+      auction2State.current = null;
+      view.rerender(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      expect(realtimeMock.calls.at(-1)).toMatchObject({ matchmakingMode: 'practice', autoStart: true });
+      expect(pushMock).not.toHaveBeenCalledWith('/play/friend');
+      // A reload during the wait searches on.
+      expect(window.location.search).toBe('?source=practice_bot');
+    } finally {
+      window.history.replaceState(null, '', '/');
+      auction2State.current = null;
+    }
+  });
+
+  it('a guest with no table to come back to still goes to the friend page', () => {
+    authSnapshot.current = { status: 'anonymous', user: null, guest: true };
+    render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+    expect(pushMock).toHaveBeenCalledWith('/play/friend');
   });
 
   it('shows auth-required copy for unauthenticated live Auction users', () => {
     authSnapshot.current = {
       status: 'anonymous',
       user: null,
+      guest: undefined,
     };
 
     render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
@@ -425,6 +458,111 @@ describe('AuctionFlowScreen live mode', () => {
       expect(pushMock).toHaveBeenCalledWith('/play');
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it('a retry that comes back with another error shows it, instead of spinning on', () => {
+    vi.useFakeTimers();
+    try {
+      realtimeMock.result = { state: null, humanPlayerId: null, status: 'error', error: 'Already in a match', blockedBy: 'match' };
+      const view = render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      act(() => { vi.advanceTimersByTime(2_100); });
+      realtimeMock.result = { state: null, humanPlayerId: null, status: 'error', error: 'Too many tries', blockedBy: null, search: { phase: 'starting' } } as never;
+      view.rerender(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      expect(screen.getByText('Too many tries')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'common.tryAgain' })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a table that arrived after a retry leaves nothing behind for the next search', () => {
+    vi.useFakeTimers();
+    try {
+      realtimeMock.result = { state: null, humanPlayerId: null, status: 'error', error: 'Already in a match', blockedBy: 'match' };
+      const view = render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      act(() => { vi.advanceTimersByTime(2_100); });
+      auction2State.current = { seats: [] } as never;
+      realtimeMock.result = { state: null, humanPlayerId: null, status: 'searching', error: null, blockedBy: null, search: null } as never;
+      view.rerender(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      auction2State.current = null;
+      realtimeMock.result = { state: null, humanPlayerId: null, status: 'searching', error: null, blockedBy: null, search: { phase: 'starting', queuedUserCount: 1, seatsNeeded: 2, queuedPlayers: [], botPlayers: [], botCount: 0 } } as never;
+      view.rerender(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      expect(screen.getByTestId('lottie-search')).toBeInTheDocument();
+    } finally {
+      auction2State.current = null;
+      vi.useRealTimers();
+    }
+  });
+
+  it('the tries it makes by itself are marked so; the button is the player asking', () => {
+    vi.useFakeTimers();
+    const retry = vi.fn();
+    try {
+      realtimeMock.result = { state: null, humanPlayerId: null, status: 'error', error: 'Already in a match', blockedBy: 'match', actions: { retry } } as never;
+      render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      for (let tries = 0; tries < 3; tries += 1) act(() => { vi.advanceTimersByTime(2_100); });
+      expect(retry.mock.calls).toEqual([[{ automatic: true }], [{ automatic: true }], [{ automatic: true }]]);
+      fireEvent.click(screen.getByRole('button', { name: 'common.tryAgain' }));
+      expect(retry).toHaveBeenLastCalledWith();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a classic table that arrives before the retry is not searched over', () => {
+    vi.useFakeTimers();
+    const retry = vi.fn();
+    try {
+      realtimeMock.result = { state: null, humanPlayerId: null, status: 'error', error: 'Already in a match', blockedBy: 'match', actions: { retry } } as never;
+      const view = render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      realtimeMock.result = { ...(realtimeMock.result as unknown as object), state: { phase: 'matchmaking', players: [] } } as never;
+      view.rerender(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      act(() => { vi.advanceTimersByTime(2_100); });
+      expect(retry).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a search cancelled in another tab lets this one go to Play, unless a reason follows', () => {
+    vi.useFakeTimers();
+    try {
+      const search = { phase: 'cancelled', searchId: 's1', locale: 'en', queuedUserCount: 0, seatsNeeded: 0, fallbackAt: null, fallbackAtMs: null } as const;
+      realtimeMock.result = { state: null, humanPlayerId: null, search };
+      const view = render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      expect(pushMock).not.toHaveBeenCalled();
+      realtimeMock.result = { state: null, humanPlayerId: null, search: null, status: 'error', error: 'In a room', blockedBy: 'lobby' };
+      view.rerender(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      act(() => { vi.advanceTimersByTime(2_000); });
+      expect(pushMock).not.toHaveBeenCalled();
+      realtimeMock.result = { state: null, humanPlayerId: null, search };
+      view.rerender(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      act(() => { vi.advanceTimersByTime(2_000); });
+      expect(pushMock).toHaveBeenCalledWith('/play');
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('a match of another game: back to Play, where the way into it is, and no error on the way', () => {
+    realtimeMock.result = { state: null, humanPlayerId: null, status: 'error', error: 'Already in a match', blockedBy: 'elsewhere' };
+    render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+    expect(pushMock).toHaveBeenCalledWith('/play');
+    expect(screen.queryByText('Auction unavailable')).toBeNull();
+    // Nor the search room, for the moment it takes to leave.
+    expect(screen.getByRole('status').textContent).toBe('common.loading');
+  });
+
+  it.each([['away', 1], ['over', 1], ['left', 0]] as const)('a seat that is gone (%s): back to Play, no new search, said only when it was taken away', (lost, told) => {
+    toastMock.mockClear();
+    auction2State.lost = lost;
+    try {
+      render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      expect(pushMock).toHaveBeenCalledWith('/play');
+      expect(screen.getByRole('status').textContent).toBe('common.loading');
+      expect(toastMock).toHaveBeenCalledTimes(told);
+      expect(realtimeMock.calls.at(-1)?.externalMatchActive).toBe(true);
+    } finally {
+      auction2State.lost = null;
     }
   });
 

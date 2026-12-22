@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import en from "@/messages/en.json";
 import { useAuthStore } from "@/stores/auth.store";
+import { useAuctionActiveMatchStore } from "@/stores/auctionActiveMatch.store";
+import { useFootballGridStore } from "@/stores/footballGrid.store";
 import { useFriendRoomHandoffStore } from "@/stores/friendRoomHandoff.store";
 import { ActiveRoomBanner } from "../ActiveRoomBanner";
 
@@ -113,6 +115,21 @@ describe("the way back into a running room match", () => {
     env.token = "g";
     act(() => store().ended("m1"));
     render(<ActiveRoomBanner />);
+    expect(env.guest).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["Tic Tac Toe", () => useFootballGridStore.setState({ state: { matchId: "g1", phase: "turn", players: [] } as never }), () => useFootballGridStore.getState().clear()],
+    ["Auction", () => useAuctionActiveMatchStore.getState().setFromRejoinAvailable({ matchId: "a1" } as never), () => useAuctionActiveMatchStore.getState().clear()],
+  ])("a guest who reopens the site during %s gets an identity back, until that match is over", (_game, start, end) => {
+    useAuthStore.setState({ status: "anonymous" });
+    env.owner = null;
+    act(start);
+    render(<ActiveRoomBanner />).unmount();
+    expect(env.guest).toHaveBeenCalledTimes(1);
+    env.guest.mockClear();
+    act(end);
+    render(<ActiveRoomBanner />).unmount();
     expect(env.guest).not.toHaveBeenCalled();
   });
 

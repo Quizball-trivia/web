@@ -26,6 +26,8 @@ vi.mock('@/stores/auth.store', () => ({
 
 import { registerSocketHandlers, resetSocketHandlers } from '../socket-handlers';
 import { useFriendRoomHandoffStore } from '@/stores/friendRoomHandoff.store';
+import { useFootballGridStore } from '@/stores/footballGrid.store';
+import { useAuctionActiveMatchStore } from '@/stores/auctionActiveMatch.store';
 
 // ---------------------------------------------------------------------------
 // Minimal mock socket that tracks .on() listeners so we can fire them
@@ -71,6 +73,212 @@ function createMockSocket() {
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
+
+describe('a Tic Tac Toe search cancelled just as it was matched', () => {
+  const found = (matchId: string) => ({
+    matchId, state: { matchId, phase: 'handoff', stateVersion: 1, players: [] }, series: null,
+    opponent: { id: 'rival', username: 'Rival', avatarUrl: null }, capabilities: null, serverNow: new Date().toISOString(),
+  });
+
+  beforeEach(() => {
+    resetSocketHandlers();
+    useFootballGridStore.getState().clear();
+  });
+
+  it('gives the match up and never shows it, whatever it still sends', () => {
+    const { socket, fire } = createMockSocket();
+    __setSocketOverride(socket);
+    registerSocketHandlers();
+    useFootballGridStore.getState().setSearchState({ state: 'searching', searchId: 's1' });
+    useFootballGridStore.getState().requestSearchCancellation();
+    fire('grid:match_found' as never, found('m1') as never);
+    expect(socket.emit).toHaveBeenCalledWith('grid:forfeit', expect.objectContaining({ matchId: 'm1', onlyIfUnopened: true }));
+    expect(useFootballGridStore.getState().state).toBeNull();
+    fire('grid:state' as never, found('m1') as never);
+    fire('grid:completed' as never, { ...found('m1'), terminalStateVersion: 2, ackToken: 'ack' } as never);
+    const after = useFootballGridStore.getState();
+    expect([after.state, after.completed, after.searchCancellationPending]).toEqual([null, null, false]);
+    expect(socket.emit).toHaveBeenCalledWith('grid:completed_ack', expect.objectContaining({ matchId: 'm1', ackToken: 'ack' }));
+    fire('grid:match_found' as never, found('m2') as never);
+    expect(useFootballGridStore.getState().state?.matchId).toBe('m2');
+    __setSocketOverride(null);
+  });
+
+  it('names its search when it gives a match up, and is over once that search is', () => {
+    const { socket, fire } = createMockSocket();
+    __setSocketOverride(socket);
+    registerSocketHandlers();
+    const store = () => useFootballGridStore.getState();
+    store().setSearchState({ state: 'searching', searchId: 's1' });
+    store().requestSearchCancellation('s1');
+    fire('grid:search_state' as never, { state: 'matched', searchId: 's2' } as never);
+    fire('grid:match_found' as never, found('m2') as never);
+    expect(socket.emit).toHaveBeenCalledWith('grid:forfeit', expect.objectContaining({ matchId: 'm2', onlyIfUnopened: true, searchId: 's1' }));
+    store().clear();
+    store().requestSearchCancellation('s1');
+    fire('grid:search_state' as never, { state: 'matched', searchId: 's2' } as never);
+    fire('grid:search_state' as never, { state: 'idle', searchId: 's1' } as never);
+    expect(store().searchCancellationPending).toBe(false);
+    __setSocketOverride(null);
+  });
+
+  it('a cancel whose answer was lost with the connection is asked again', () => {
+    const { socket, fire } = createMockSocket();
+    __setSocketOverride(socket);
+    registerSocketHandlers();
+    const store = () => useFootballGridStore.getState();
+    const cancels = () => vi.mocked(socket.emit).mock.calls.filter(([event]) => event === 'grid:search_cancel');
+    fire('connect');
+    expect(cancels()).toEqual([]);
+    store().setSearchState({ state: 'searching', searchId: 's1' });
+    fire('connect');
+    expect(cancels()).toEqual([]);
+    store().requestSearchCancellation('s1');
+    fire('connect');
+    expect(cancels()).toEqual([['grid:search_cancel', { searchId: 's1' }]]);
+    fire('grid:search_state' as never, { state: 'idle', searchId: 's1' } as never);
+    fire('connect');
+    expect(cancels()).toHaveLength(1);
+    __setSocketOverride(null);
+  });
+
+  it('leaves the search another tab started since alone', () => {
+    const { socket, fire } = createMockSocket();
+    __setSocketOverride(socket);
+    registerSocketHandlers();
+    const store = () => useFootballGridStore.getState();
+    const cancels = () => vi.mocked(socket.emit).mock.calls.filter(([event]) => event === 'grid:search_cancel').map(([, payload]) => (payload as { searchId: string }).searchId);
+    store().setSearchState({ state: 'searching', searchId: 's1' });
+    store().requestSearchCancellation('s1');
+    fire('grid:search_state' as never, { state: 'searching', searchId: 's2' } as never);
+    expect([cancels(), store().searchCancellationPending, store().search.searchId]).toEqual([[], false, 's2']);
+    // One whose page knew no id yet is about the search that turns up, and about no other after it.
+    store().clear();
+    store().requestSearchCancellation();
+    fire('grid:search_state' as never, { state: 'searching', searchId: 's3' } as never);
+    expect([cancels(), store().searchCancellationPending]).toEqual([['s3'], true]);
+    fire('grid:search_state' as never, { state: 'searching', searchId: 's4' } as never);
+    expect([cancels(), store().searchCancellationPending]).toEqual([['s3'], false]);
+    __setSocketOverride(null);
+  });
+
+  it.each([[true, 14_000, 16_000], [false, 4_000, 6_000]])('one that knew no id is about a search of that moment only (start sent: %s)', (sent, soonMs, lateMs) => {
+    vi.useFakeTimers();
+    const { socket, fire } = createMockSocket();
+    __setSocketOverride(socket);
+    registerSocketHandlers();
+    const cancels = (afterMs: number) => {
+      vi.mocked(socket.emit).mockClear();
+      useFootballGridStore.getState().clear();
+      useFootballGridStore.getState().requestSearchCancellation(null, sent);
+      vi.advanceTimersByTime(afterMs);
+      fire('grid:search_state' as never, { state: 'searching', searchId: 's1' } as never);
+      return vi.mocked(socket.emit).mock.calls.length;
+    };
+    try {
+      expect([cancels(soonMs), cancels(lateMs)]).toEqual([1, 0]);
+      expect(useFootballGridStore.getState().searchCancellationPending).toBe(false);
+      useFootballGridStore.getState().clear();
+      useFootballGridStore.getState().requestSearchCancellation(null, sent);
+      vi.advanceTimersByTime(lateMs);
+      fire('grid:match_found' as never, found('m1') as never);
+      expect(useFootballGridStore.getState().state?.matchId).toBe('m1');
+    } finally { vi.useRealTimers(); __setSocketOverride(null); }
+  });
+
+  it.each([
+    ['grid:error', { code: 'GRID_SEARCH_BUSY', message: 'x' }, false],
+    ['session:blocked', { operation: 'grid:search_start', reason: 'ACTIVE_MATCH', message: 'x' }, false],
+    ['session:blocked', { operation: 'grid:search_start', reason: 'ACTIVE_MATCH', matchStarting: true, message: 'x' }, true],
+    ['session:blocked', { operation: 'auction:search_start', reason: 'ACTIVE_MATCH', message: 'x' }, true],
+  ])('is over once the start it was about is refused (%s %o)', (event, payload, pending) => {
+    const { socket, fire } = createMockSocket();
+    __setSocketOverride(socket);
+    registerSocketHandlers();
+    useFootballGridStore.getState().requestSearchCancellation();
+    fire(event as never, payload as never);
+    expect(useFootballGridStore.getState().searchCancellationPending).toBe(pending);
+    __setSocketOverride(null);
+  });
+
+  it('leaves the match of a friend room alone', () => {
+    const { socket, fire } = createMockSocket();
+    __setSocketOverride(socket);
+    registerSocketHandlers();
+    const room = (status: string) => fire('lobby:state' as never, {
+      lobbyId: 'room-1', mode: 'friendly', status, inviteCode: null, displayName: 'Room', isPublic: false, hostUserId: 'me', settings: {}, members: [],
+    } as never);
+    useFootballGridStore.getState().requestSearchCancellation();
+    // A room that closed says nothing about the search.
+    room('closed');
+    expect(useFootballGridStore.getState().searchCancellationPending).toBe(true);
+    room('waiting');
+    fire('grid:match_found' as never, found('m1') as never);
+    expect(socket.emit).not.toHaveBeenCalledWith('grid:forfeit', expect.anything());
+    expect(useFootballGridStore.getState().state?.matchId).toBe('m1');
+    __setSocketOverride(null);
+  });
+});
+
+it.each(['grid:state', 'grid:match_found'])('a cancelled Tic Tac Toe match that another tab had opened after all shows again (%s)', (event) => {
+  resetSocketHandlers();
+  useFootballGridStore.getState().clear();
+  const { socket, fire } = createMockSocket();
+  __setSocketOverride(socket);
+  registerSocketHandlers();
+  const payload = (phase: string) => ({
+    matchId: 'm1', state: { matchId: 'm1', phase, stateVersion: phase === 'handoff' ? 1 : 3, players: [] }, series: null,
+    opponent: { id: 'rival', username: 'Rival', avatarUrl: null }, capabilities: null, serverNow: new Date().toISOString(),
+  });
+  useFootballGridStore.getState().requestSearchCancellation();
+  fire('grid:match_found' as never, payload('handoff') as never);
+  // Tic Tac Toe opened again in this tab: the match it gave up is still not wanted, until it turns out to be running.
+  useFootballGridStore.getState().beginFreshSearch();
+  fire('grid:state' as never, payload('handoff') as never);
+  expect(useFootballGridStore.getState().state).toBeNull();
+  fire(event as never, payload('turn') as never);
+  expect(useFootballGridStore.getState().state?.matchId).toBe('m1');
+  __setSocketOverride(null);
+});
+
+describe('a Tic Tac Toe match already being played, when a search is cancelled in a second tab', () => {
+  const player = (over: object) => [{ userId: 'me', handoffAcknowledged: false, ...over }, { userId: 'rival', handoffAcknowledged: false }];
+  it.each([
+    ['on the board', { phase: 'turn', players: player({ handoffAcknowledged: true }) }, null],
+    ['just opened', { phase: 'handoff', players: player({ handoffAcknowledged: true }) }, null],
+    ['between the boards of its series', { phase: 'handoff', players: player({}) }, { seriesId: 's', gameIndex: 2, finished: false }],
+  ])('is shown, not given up (%s)', (_name, state, series) => {
+    resetSocketHandlers();
+    useFootballGridStore.getState().clear();
+    const { socket, fire } = createMockSocket();
+    __setSocketOverride(socket);
+    registerSocketHandlers();
+    useFootballGridStore.getState().requestSearchCancellation();
+    fire('grid:match_found' as never, {
+      matchId: 'live', state: { matchId: 'live', stateVersion: 7, ...state }, series,
+      opponent: { id: 'rival', username: 'Rival', avatarUrl: null }, capabilities: null, serverNow: new Date().toISOString(),
+    } as never);
+    expect(socket.emit).not.toHaveBeenCalledWith('grid:forfeit', expect.anything());
+    expect(useFootballGridStore.getState().state?.matchId).toBe('live');
+    __setSocketOverride(null);
+  });
+});
+
+describe('an Auction 2.0 result saved late', () => {
+  it('clears the way back into its own match only', () => {
+    resetSocketHandlers();
+    const { socket, fire } = createMockSocket();
+    __setSocketOverride(socket);
+    registerSocketHandlers();
+    const active = { matchId: 'm2', opponentName: null, source: 'active' as const, v2: true as const };
+    useAuctionActiveMatchStore.setState({ activeAuctionMatch: active });
+    fire('auction2:finished' as never, { matchId: 'm1', rank: 1, coins: 1, auctionPoints: 1 } as never);
+    expect(useAuctionActiveMatchStore.getState().activeAuctionMatch).toEqual(active);
+    fire('auction2:finished' as never, { matchId: 'm2', rank: 1, coins: 1, auctionPoints: 1 } as never);
+    expect(useAuctionActiveMatchStore.getState().activeAuctionMatch).toBeNull();
+    __setSocketOverride(null);
+  });
+});
 
 describe('registerSocketHandlers', () => {
   let mockSocket: ReturnType<typeof createMockSocket>;
@@ -596,3 +804,45 @@ describe('registerSocketHandlers', () => {
   });
 });
 
+
+describe('a cancelled Tic Tac Toe match another tab went on with', () => {
+  const setup = () => {
+    resetSocketHandlers();
+    useFootballGridStore.getState().clear();
+    const { socket, fire } = createMockSocket();
+    __setSocketOverride(socket);
+    registerSocketHandlers();
+    useRealtimeMatchStore.setState({ selfUserId: 'self' });
+    const payload = (matchId: string, state: object) => ({
+      matchId, state: { matchId, phase: 'handoff', stateVersion: 1, players: [{ userId: 'self' }, { userId: 'rival' }], ...state }, series: null,
+      opponent: { id: 'rival', username: 'Rival', avatarUrl: null }, capabilities: null, serverNow: new Date().toISOString(),
+    });
+    useFootballGridStore.getState().setSearchState({ state: 'searching', searchId: 's1' });
+    useFootballGridStore.getState().requestSearchCancellation();
+    fire('grid:match_found' as never, payload('m-other', {}) as never);
+    expect(useFootballGridStore.getState().state).toBeNull();
+    return { fire, payload, socket };
+  };
+
+  it('shows as soon as this player has opened it, not only once the rival has too', () => {
+    const { fire, payload } = setup();
+    fire('grid:state' as never, payload('m-other', { stateVersion: 2, players: [{ userId: 'self' }, { userId: 'rival', handoffAcknowledged: true }] }) as never);
+    expect(useFootballGridStore.getState().state).toBeNull();
+    fire('grid:state' as never, payload('m-other', { stateVersion: 3, players: [{ userId: 'self', handoffAcknowledged: true }, { userId: 'rival' }] }) as never);
+    expect(useFootballGridStore.getState().state?.matchId).toBe('m-other');
+    __setSocketOverride(null);
+  });
+
+  it('keeps its result when it was played to the end; one that was called off stays away', () => {
+    const { fire, payload, socket } = setup();
+    fire('grid:completed' as never, { ...payload('m-other', { phase: 'terminal', stateVersion: 9, completionReason: 'line' }), terminalStateVersion: 9, ackToken: 'ack-played' } as never);
+    expect(useFootballGridStore.getState().completed?.ackToken).toBe('ack-played');
+    expect(socket.emit).not.toHaveBeenCalledWith('grid:completed_ack', expect.anything());
+    __setSocketOverride(null);
+    const off = setup();
+    off.fire('grid:completed' as never, { ...off.payload('m-other', { phase: 'terminal', stateVersion: 2, completionReason: 'loading_no_show' }), terminalStateVersion: 2, ackToken: 'ack-off' } as never);
+    expect(useFootballGridStore.getState().completed).toBeNull();
+    expect(off.socket.emit).toHaveBeenCalledWith('grid:completed_ack', expect.objectContaining({ ackToken: 'ack-off' }));
+    __setSocketOverride(null);
+  });
+});

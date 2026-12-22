@@ -6,7 +6,10 @@ import type {
   PublicAuctionPlayer,
   PublicAuctionRoundState,
 } from '@/lib/realtime/socket.types';
-import { useRealtimeAuctionMatch } from '../useRealtimeAuctionMatch';
+import { LAST_AUCTION_MATCH_KEY } from '@/stores/auctionActiveMatch.store';
+const reload = vi.hoisted(() => ({ next: false }));
+vi.mock('@/lib/realtime/pageReload', () => ({ takePageReload: () => { const was = reload.next; reload.next = false; return was; } }));
+import { __forgetAuctionCancel, useRealtimeAuctionMatch } from '../useRealtimeAuctionMatch';
 
 type Handler = (payload?: unknown) => void;
 
@@ -146,6 +149,7 @@ function matchState(overrides: Partial<PublicAuctionMatchState> = {}): PublicAuc
 describe('useRealtimeAuctionMatch', () => {
   beforeEach(() => {
     socketMock.reset();
+    __forgetAuctionCancel();
     reconnectSocketMock.mockClear();
     loggerWarnMock.mockClear();
   });
@@ -176,6 +180,501 @@ describe('useRealtimeAuctionMatch', () => {
       vi.advanceTimersByTime(1);
     });
     expect(socketMock.emit).toHaveBeenCalledWith('auction:start_ai_match', { locale: 'en', formation: '2-2-2' });
+  });
+
+  it('a screen opened onto a running match never starts a search, not even once that match is over', () => {
+    vi.useFakeTimers();
+    const { rerender } = renderHook(({ live }: { live: boolean }) => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', externalMatchActive: live,
+      selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }), { initialProps: { live: false } });
+    act(() => { vi.advanceTimersByTime(200); });
+    rerender({ live: true });
+    act(() => { vi.advanceTimersByTime(2_000); });
+    rerender({ live: false });
+    act(() => { vi.advanceTimersByTime(2_000); });
+    expect(socketMock.emit).not.toHaveBeenCalledWith('auction:search_start', expect.anything());
+  });
+
+  it.each([
+    ['a match of another game', 'session:blocked', { operation: 'auction:search_start', reason: 'ACTIVE_MATCH', stateSnapshot: {} }, 'elsewhere'],
+    ['a waiting friend room', 'session:blocked', { operation: 'auction:search_start', reason: 'ACTIVE_MATCH', stateSnapshot: { waitingLobbyId: 'l1', activeMatchId: null } }, 'lobby'],
+    ['a friend room whose game is running', 'session:blocked', { operation: 'auction:search_start', reason: 'ACTIVE_MATCH', stateSnapshot: { waitingLobbyId: 'l1', primaryLobbyStatus: 'active', activeMatchId: null } }, 'elsewhere'],
+    ['its own match being set up', 'session:blocked', { operation: 'auction:search_start', reason: 'ACTIVE_MATCH', matchStarting: true, stateSnapshot: {} }, 'match'],
+    ['another search', 'session:blocked', { operation: 'grid:search_start', reason: 'ACTIVE_MATCH', stateSnapshot: {} }, null],
+    ['a room match', 'auction:error', { code: 'auction_search_blocked', message: '', meta: { reason: 'match' } }, 'elsewhere'],
+    ['a waiting room', 'auction:error', { code: 'auction_search_blocked', message: '', meta: { reason: 'lobby' } }, 'lobby'],
+    ['this auction', 'auction:error', { code: 'auction_search_blocked', message: '' }, 'match'],
+  ])('a search refused over %s says what holds the player', (_name, event, payload, blockedBy) => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(500); });
+    act(() => { socketMock.trigger(event, payload); });
+    expect(result.current.blockedBy).toBe(blockedBy);
+    expect(result.current.search === null).toBe(blockedBy !== null);
+  });
+
+  it.each(['search', 'practice'] as const)('once the table is here nothing asks for another one: no reconnect on its podium starts a %s', (matchmakingMode) => {
+    vi.useFakeTimers();
+    const start = matchmakingMode === 'search' ? 'auction:search_start' : 'auction:practice_bot_start';
+    const { result, rerender } = renderHook(({ live }: { live: boolean }) => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode, externalMatchActive: live, selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }), { initialProps: { live: false } });
+    act(() => { vi.advanceTimersByTime(500); });
+    act(() => { socketMock.trigger('session:blocked', { operation: start, reason: 'ACTIVE_MATCH', matchStarting: true, stateSnapshot: {} }); });
+    // The retry goes out, and the table it was refused over arrives.
+    act(() => { result.current.actions.resetSearchLatch?.(); result.current.actions.startGame(3); });
+    rerender({ live: true });
+    act(() => { vi.advanceTimersByTime(100); });
+    expect([result.current.blockedBy, result.current.search]).toEqual([null, null]);
+    socketMock.emit.mockClear();
+    act(() => { socketMock.trigger('disconnect'); socketMock.trigger('connect'); vi.advanceTimersByTime(3_000); });
+    expect(socketMock.emit).not.toHaveBeenCalledWith(start, expect.anything());
+  });
+
+  it('Play Again pressed while offline searches once the connection is back, not for the old table', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', attachMatchId: 'old', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(500); });
+    socketMock.socket.connected = false;
+    act(() => { socketMock.trigger('disconnect'); });
+    socketMock.emit.mockClear();
+    act(() => { result.current.actions.resetSearchLatch?.(); result.current.actions.startGame(3); });
+    expect(socketMock.emit).not.toHaveBeenCalled();
+    expect(result.current.search?.phase).toBe('starting');
+    socketMock.socket.connected = true;
+    act(() => { socketMock.trigger('connect'); });
+    expect(socketMock.emit.mock.calls.filter(([event]) => event === 'auction:search_start')).toHaveLength(1);
+    expect(socketMock.emit).not.toHaveBeenCalledWith('auction:rejoin', expect.anything());
+  });
+
+  it.each(['QUEUE_UNAVAILABLE', 'TRANSITION_IN_PROGRESS'])('a search the server could not check (%s) is an error with a retry, not a match elsewhere', (reason) => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(500); });
+    act(() => {
+      socketMock.trigger('auction:error', { code: 'auction_queue_unavailable', message: 'x' });
+      socketMock.trigger('session:blocked', { operation: 'auction:search_start', reason, stateSnapshot: { waitingLobbyId: 'l1' } });
+    });
+    expect([result.current.blockedBy, result.current.search]).toEqual([null, null]);
+    expect(result.current.error).toBeTruthy();
+  });
+
+  it('a guest practice table refused over another match says so instead of searching on', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'practice', selfUserId: 'guest-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(500); });
+    act(() => { socketMock.trigger('session:blocked', { operation: 'auction:practice_bot_start', reason: 'ACTIVE_MATCH', stateSnapshot: {} }); });
+    expect(result.current.blockedBy).toBe('elsewhere');
+  });
+
+  it.each([
+    ['over a friend room', 'auction:error', { code: 'auction_search_blocked', message: 'x', meta: { reason: 'lobby' } }],
+    ['by the shared check', 'session:blocked', { operation: 'auction:practice_bot_start', reason: 'ACTIVE_MATCH', stateSnapshot: { waitingLobbyId: 'l1' } }],
+    ['by the rate limit', 'auction:error', { code: 'RATE_LIMIT_EXCEEDED', message: 'x' }],
+  ])('a practice start refused %s is not sent again by a reconnect, only by the player', (_name, event, payload) => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'practice', selfUserId: 'guest-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    const starts = () => socketMock.emit.mock.calls.filter(([name]) => name === 'auction:practice_bot_start').length;
+    act(() => { vi.advanceTimersByTime(3_000); });
+    expect(starts()).toBe(1);
+    act(() => { socketMock.trigger(event, payload); });
+    act(() => { socketMock.trigger('disconnect'); socketMock.trigger('connect'); vi.advanceTimersByTime(3_000); });
+    expect(starts()).toBe(1);
+    act(() => { result.current.actions.retry?.(); });
+    expect(starts()).toBe(2);
+    // Its connection lost before an answer: this one is.
+    act(() => { socketMock.trigger('disconnect'); socketMock.trigger('connect'); });
+    expect(starts()).toBe(3);
+  });
+
+  it.each(['search', 'practice'] as const)('a %s that a reloaded page starts by itself is no new press', (matchmakingMode) => {
+    vi.useFakeTimers();
+    reload.next = true;
+    const event = matchmakingMode === 'search' ? 'auction:search_start' : 'auction:practice_bot_start';
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode, selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { result.current.actions.retry?.(); });
+    expect(socketMock.emit.mock.calls.filter(([name]) => name === event).map(([, payload]) => (payload as { resume?: boolean }).resume)).toEqual([true, undefined]);
+  });
+
+  it('a search cancelled in another tab before this one sent its own stays cancelled', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    const starts = () => socketMock.emit.mock.calls.filter(([name]) => name === 'auction:search_start').length;
+    act(() => { vi.advanceTimersByTime(200); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: 's1', cancelledAt: '2026-12-22T20:00:00.000Z' }); });
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('disconnect'); socketMock.trigger('connect'); vi.advanceTimersByTime(3_000); });
+    expect(starts()).toBe(0);
+    expect(result.current.search?.phase).toBe('cancelled');
+    act(() => { result.current.actions.retry?.(); });
+    expect(starts()).toBe(1);
+  });
+
+  it('Cancel pressed before the screen sent its own start sends none', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(475); });
+    act(() => { result.current.actions.cancelSearch?.(); });
+    act(() => { vi.advanceTimersByTime(3_000); });
+    expect(socketMock.emit).not.toHaveBeenCalledWith('auction:search_start', expect.anything());
+  });
+
+  it.each(['auction:search_start', 'auction:search_status'])('a search followed after a room refused this one (%s): the room is no reason any more', (event) => {
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { socketMock.trigger('auction:error', { code: 'auction_search_blocked', message: 'x', meta: { reason: 'lobby' } }); });
+    expect(result.current.blockedBy).toBe('lobby');
+    act(() => { socketMock.trigger(event, { searchId: 's1', locale: 'en', queuedUserCount: 1, seatsNeeded: 2, fallbackAt: null, queuedPlayers: [], botCount: 0, botPlayers: [] }); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: 's1', reason: 'cancelled' }); });
+    expect([result.current.blockedBy, result.current.error, result.current.search?.phase]).toEqual([null, null, 'cancelled']);
+  });
+
+  const started = (searchId: string) => ({ searchId, locale: 'en', queuedUserCount: 1, seatsNeeded: 2, fallbackAt: null, queuedPlayers: [], botCount: 0, botPlayers: [] });
+  it.each(['search', 'practice'] as const)('the end of the search before is no answer to this start (%s)', (matchmakingMode) => {
+    vi.useFakeTimers();
+    const { result, unmount } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode, selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: 's1', reason: 'cancelled' }); });
+    expect(result.current.search?.phase).not.toBe('cancelled');
+    act(() => { socketMock.trigger('auction:search_start', started('s2')); });
+    expect(result.current.search).toMatchObject({ phase: 'queued', searchId: 's2' });
+    unmount();
+    if (matchmakingMode === 'search') expect(socketMock.emit).toHaveBeenLastCalledWith('auction:search_cancel', { searchId: 's2' });
+  });
+
+  const openSearch = () => renderHook(() => useRealtimeAuctionMatch({
+    enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+  }));
+  const sent = (event: string) => socketMock.emit.mock.calls.filter(([name]) => name === event);
+
+  it('an end that names no search may be the page before\'s: the answer to this start still counts', () => {
+    vi.useFakeTimers();
+    const { result } = openSearch();
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: null, reason: 'cancelled' }); });
+    act(() => { socketMock.trigger('auction:search_start', started('s2')); });
+    expect(result.current.search).toMatchObject({ phase: 'queued', searchId: 's2' });
+  });
+
+  it.each(['known', 'unknown'])('opened again right after a cancel (id %s): the old search\'s last line-up is not taken over', (id) => {
+    vi.useFakeTimers();
+    const before = openSearch();
+    act(() => { vi.advanceTimersByTime(3_000); });
+    if (id === 'known') act(() => { socketMock.trigger('auction:search_start', started('s1')); });
+    act(() => { before.result.current.actions.cancelSearch?.(); });
+    before.unmount();
+    socketMock.emit.mockClear();
+    const { result } = openSearch();
+    act(() => { vi.advanceTimersByTime(200); });
+    act(() => { socketMock.trigger('auction:search_status', started('s1')); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: 's1', reason: 'cancelled' }); });
+    act(() => { vi.advanceTimersByTime(3_000); });
+    expect(sent('auction:search_start')).toHaveLength(1);
+    act(() => { socketMock.trigger('auction:search_start', started('s2')); });
+    expect(result.current.search).toMatchObject({ phase: 'queued', searchId: 's2' });
+  });
+
+  it('two ends that name no search (the stopped start, and its cancel): this start is still shown, or cancelled on leaving', () => {
+    vi.useFakeTimers();
+    const { result, unmount } = openSearch();
+    act(() => { vi.advanceTimersByTime(3_000); });
+    for (let i = 0; i < 2; i += 1) act(() => { socketMock.trigger('auction:search_cancelled', { searchId: null, reason: 'cancelled' }); });
+    act(() => { socketMock.trigger('auction:search_start', started('s2')); });
+    expect(result.current.search).toMatchObject({ phase: 'queued', searchId: 's2' });
+    unmount();
+    expect(sent('auction:search_cancel')).toEqual([['auction:search_cancel', { searchId: 's2' }]]);
+  });
+
+  it('the search cancelled before its id was known turns up as this page\'s: its end does not hide the real answer', () => {
+    vi.useFakeTimers();
+    const before = openSearch();
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { before.result.current.actions.cancelSearch?.(); });
+    before.unmount();
+    const { result, unmount } = openSearch();
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_start', started('s1')); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: 's1', reason: 'cancelled' }); });
+    socketMock.emit.mockClear();
+    expect(result.current.search?.phase).toBe('cancelled');
+    act(() => { socketMock.trigger('auction:search_start', started('s2')); });
+    expect(result.current.search).toMatchObject({ phase: 'queued', searchId: 's2' });
+    unmount();
+    expect(sent('auction:search_cancel')).toHaveLength(1);
+  });
+
+  it('left with the old search ended and this start unanswered: the cancel names none, as the server would keep another', () => {
+    vi.useFakeTimers();
+    const before = openSearch();
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { before.result.current.actions.cancelSearch?.(); });
+    before.unmount();
+    const { unmount } = openSearch();
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_start', started('s1')); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: 's1', reason: 'cancelled' }); });
+    socketMock.emit.mockClear();
+    unmount();
+    expect(sent('auction:search_cancel')).toEqual([['auction:search_cancel']]);
+  });
+
+  it.each([['unanswered', [['auction:search_cancel']]], ['answered', [['auction:search_cancel', { searchId: 'g1' }]]], ['seated', []]] as const)('a guest who leaves the search (%s) is not seated afterwards', (when, expected) => {
+    vi.useFakeTimers();
+    const { unmount } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'practice', selfUserId: 'guest-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(3_000); });
+    if (when !== 'unanswered') act(() => { socketMock.trigger('auction:search_start', started('g1')); });
+    if (when === 'seated') act(() => { socketMock.trigger('auction:match_found', { matchId: 'm1', locale: 'en', humanUserIds: ['guest-1'], botCount: 2, botPlayers: [] }); });
+    unmount();
+    expect(sent('auction:search_cancel')).toEqual(expected);
+  });
+
+  it('a guest taken straight back to their table cancels nothing on leaving it', () => {
+    vi.useFakeTimers();
+    const { rerender, unmount } = renderHook(({ external }) => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'practice', externalMatchActive: external, selfUserId: 'guest-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }), { initialProps: { external: false } });
+    act(() => { vi.advanceTimersByTime(3_000); });
+    rerender({ external: true });
+    unmount();
+    expect(sent('auction:search_cancel')).toEqual([]);
+  });
+
+  it('an end that names no search is not that of one already on screen', () => {
+    vi.useFakeTimers();
+    const { result, unmount } = openSearch();
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_start', started('s2')); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: null, reason: 'cancelled' }); });
+    expect(result.current.search).toMatchObject({ phase: 'queued', searchId: 's2' });
+    unmount();
+    expect(sent('auction:search_cancel')).toEqual([['auction:search_cancel', { searchId: 's2' }]]);
+  });
+
+  it('left before that answer came: whatever it started is cancelled', () => {
+    vi.useFakeTimers();
+    const { unmount } = openSearch();
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: null, reason: 'cancelled' }); });
+    unmount();
+    expect(sent('auction:search_cancel')).toEqual([['auction:search_cancel']]);
+  });
+
+  it.each(['own-1', null])('opened again right after a cancel (%s): its late answer does not stop the new start', (searchId) => {
+    vi.useFakeTimers();
+    const before = openSearch();
+    act(() => { vi.advanceTimersByTime(searchId ? 3_000 : 200); });
+    if (searchId) act(() => { socketMock.trigger('auction:search_start', started(searchId)); });
+    act(() => { before.result.current.actions.cancelSearch?.(); });
+    before.unmount();
+    socketMock.emit.mockClear();
+    const { result } = openSearch();
+    act(() => { vi.advanceTimersByTime(200); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId, reason: 'cancelled' }); });
+    act(() => { vi.advanceTimersByTime(3_000); });
+    expect(sent('auction:search_start')).toHaveLength(1);
+    expect(result.current.search?.phase).toBe('starting');
+  });
+
+  it('its own search ended before its start was answered: the late answer does not bring it back', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: 's2', reason: 'cancelled' }); });
+    act(() => { socketMock.trigger('auction:search_start', started('s2')); });
+    expect(result.current.search?.phase).toBe('cancelled');
+    act(() => { socketMock.trigger('auction:search_status', started('s2')); });
+    expect(result.current.search?.phase).toBe('cancelled');
+  });
+
+  it('a start stopped by a cancel that names none ends', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: null, reason: 'cancelled' }); });
+    expect(result.current.search?.phase).toBe('cancelled');
+  });
+
+  it('leaving after a match was found cancels nothing: another search may be running by now', () => {
+    vi.useFakeTimers();
+    const { unmount } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', externalMatchActive: true, selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(500); });
+    act(() => { socketMock.trigger('auction:match_found', { matchId: 'm1', locale: 'en', humanUserIds: ['user-1'], botCount: 2, botPlayers: [] }); });
+    unmount();
+    expect(socketMock.emit.mock.calls.filter(([name]) => name === 'auction:search_cancel')).toEqual([]);
+  });
+
+  it.each(['auction:search_start', 'auction:search_status'])('another tab\'s search is not taken over under a table or its podium (%s): leaving it cancels nothing', (event) => {
+    vi.useFakeTimers();
+    const { result, unmount } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', externalMatchActive: true, selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(500); });
+    act(() => { socketMock.trigger(event, { searchId: 's1', locale: 'en', queuedUserCount: 1, seatsNeeded: 2, fallbackAt: null, queuedPlayers: [], botCount: 0, botPlayers: [] }); });
+    expect(result.current.search).toBeNull();
+    unmount();
+    expect(socketMock.emit.mock.calls.filter(([name]) => name === 'auction:search_cancel')).toEqual([]);
+  });
+
+  it('a search followed from another tab by its line-up alone is resumed, never pressed anew', () => {
+    vi.useFakeTimers();
+    renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(200); });
+    act(() => { socketMock.trigger('auction:search_status', { searchId: 's1', locale: 'en', queuedUserCount: 2, seatsNeeded: 1, fallbackAt: null, queuedPlayers: [], botCount: 0, botPlayers: [] }); });
+    act(() => { socketMock.trigger('disconnect'); socketMock.trigger('connect'); vi.advanceTimersByTime(3_000); });
+    expect(socketMock.emit.mock.calls.filter(([name]) => name === 'auction:search_start').map(([, payload]) => payload)).toEqual([expect.objectContaining({ resume: true, searchId: 's1' })]);
+  });
+
+  it('a search followed from another tab is resumed, never pressed anew', () => {
+    vi.useFakeTimers();
+    renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(200); });
+    act(() => { socketMock.trigger('auction:search_start', { searchId: 's1', locale: 'en', queuedUserCount: 1, seatsNeeded: 2, fallbackAt: null, queuedPlayers: [], botCount: 0, botPlayers: [] }); });
+    act(() => { socketMock.trigger('disconnect'); socketMock.trigger('connect'); });
+    expect(socketMock.emit.mock.calls.filter(([name]) => name === 'auction:search_start').map(([, payload]) => payload)).toEqual([expect.objectContaining({ resume: true, searchId: 's1' })]);
+  });
+
+  it('a guest who cancelled and retries is shown the new search', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'practice', selfUserId: 'guest-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: null, reason: 'cancelled' }); });
+    act(() => { result.current.actions.retry?.(); });
+    act(() => { socketMock.trigger('auction:search_start', { searchId: 's2', locale: 'en', queuedUserCount: 1, seatsNeeded: 2, fallbackAt: null, queuedPlayers: [], botCount: 0, botPlayers: [] }); });
+    expect(result.current.search?.searchId).toBe('s2');
+  });
+
+  it('a cancel names the search it means, also when the server has lost it', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_start', { searchId: 's1', locale: 'en', queuedUserCount: 1, seatsNeeded: 2, fallbackAt: null, queuedPlayers: [], botCount: 0, botPlayers: [] }); });
+    act(() => { socketMock.trigger('disconnect'); socketMock.trigger('connect'); });
+    act(() => { result.current.actions.cancelSearch?.(); });
+    expect(socketMock.emit).toHaveBeenLastCalledWith('auction:search_cancel', { searchId: 's1' });
+  });
+
+  it('a retry the screen makes by itself is no new press; the player\'s own is', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(3_000); });
+    const last = () => (socketMock.emit.mock.calls.filter(([name]) => name === 'auction:search_start').at(-1)![1] as { resume?: boolean }).resume;
+    act(() => { result.current.actions.retry?.({ automatic: true }); });
+    expect(last()).toBe(true);
+    act(() => { result.current.actions.retry?.(); });
+    expect(last()).toBeUndefined();
+  });
+
+  it('a reload goes back to its match even when it took a while to know who the player is', async () => {
+    const entries = vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type: 'reload' }] as never);
+    window.sessionStorage.setItem(LAST_AUCTION_MATCH_KEY, 'match-9');
+    try {
+      const { result, rerender } = renderHook(({ known }: { known: boolean }) => useRealtimeAuctionMatch({
+        enabled: known, autoStart: true, matchmakingMode: 'search', selfUserId: known ? 'user-1' : null, locale: 'en', humanAvatarSeed: 'avatar-1',
+      }), { initialProps: { known: false } });
+      await act(async () => { await Promise.resolve(); });
+      socketMock.emit.mockClear();
+      rerender({ known: true });
+      await act(async () => { await Promise.resolve(); });
+      expect(result.current.restoringFromReload).toBe(true);
+      expect(socketMock.emit).toHaveBeenCalledWith('auction:rejoin', { matchId: 'match-9' });
+    } finally {
+      entries.mockRestore();
+      window.sessionStorage.clear();
+    }
+  });
+
+  it.each([['reload', null], ['banner', 'match-9']])('a way back that failed (%s) is tried again, never answered with a new search', async (_from, attachMatchId) => {
+    const entries = vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type: attachMatchId ? 'navigate' : 'reload' }] as never);
+    if (!attachMatchId) window.sessionStorage.setItem(LAST_AUCTION_MATCH_KEY, 'match-9');
+    try {
+      const { result } = renderHook(() => useRealtimeAuctionMatch({
+        enabled: true, autoStart: true, matchmakingMode: 'search', attachMatchId, selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+      }));
+      await act(async () => { await Promise.resolve(); });
+      act(() => { socketMock.trigger('auction:error', { code: 'auction_action_failed', message: 'x' }); });
+      expect(result.current.error).toBeTruthy();
+      socketMock.emit.mockClear();
+      act(() => { result.current.actions.retry?.(); });
+      expect(socketMock.emit.mock.calls).toEqual([['auction:rejoin', { matchId: 'match-9' }]]);
+      expect(result.current.error).toBeNull();
+      // Gone after all: the same button searches from then on.
+      act(() => { socketMock.trigger('auction:error', { code: 'auction_rejoin_unavailable', message: 'x' }); });
+      socketMock.emit.mockClear();
+      act(() => { result.current.actions.retry?.(); });
+      expect(socketMock.emit.mock.calls.map(([event]) => event)).toEqual(['auction:search_start']);
+    } finally {
+      entries.mockRestore();
+      window.sessionStorage.clear();
+    }
+  });
+
+  it.each(['search', 'practice'] as const)('a %s start sent again on a reconnect says it is no new press', (matchmakingMode) => {
+    vi.useFakeTimers();
+    const event = matchmakingMode === 'search' ? 'auction:search_start' : 'auction:practice_bot_start';
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode, selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    const resumes = () => socketMock.emit.mock.calls.filter(([name]) => name === event).map(([, payload]) => (payload as { resume?: boolean }).resume);
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('disconnect'); socketMock.trigger('connect'); });
+    expect(resumes()).toEqual([undefined, true]);
+    act(() => { result.current.actions.resetSearchLatch?.(); result.current.actions.startGame(3); });
+    expect(resumes().at(-1)).toBeUndefined();
+  });
+
+  it('a guest who came back to a table and presses Play Again while offline gets a new one once the connection is back', () => {
+    vi.useFakeTimers();
+    const { result, rerender } = renderHook(({ again }: { again: boolean }) => useRealtimeAuctionMatch({
+      enabled: true, autoStart: again, matchmakingMode: 'practice', externalMatchActive: !again, selfUserId: 'guest-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }), { initialProps: { again: false } });
+    act(() => { vi.advanceTimersByTime(500); });
+    socketMock.socket.connected = false;
+    act(() => { socketMock.trigger('disconnect'); });
+    act(() => { result.current.actions.resetSearchLatch?.(); result.current.actions.startGame(3); });
+    rerender({ again: true });
+    socketMock.emit.mockClear();
+    socketMock.socket.connected = true;
+    act(() => { socketMock.trigger('connect'); vi.advanceTimersByTime(3_000); });
+    expect(socketMock.emit.mock.calls.filter(([event]) => event === 'auction:practice_bot_start')).toHaveLength(1);
   });
 
   it('starts live matchmaking in search mode instead of starting an immediate AI match', () => {
@@ -303,7 +802,7 @@ describe('useRealtimeAuctionMatch', () => {
       });
     });
 
-    expect(socketMock.emit).toHaveBeenCalledWith('auction:search_cancel');
+    expect(socketMock.emit).toHaveBeenCalledWith('auction:search_cancel', { searchId: 'search-1' });
     expect(result.current.search).toMatchObject({ phase: 'cancelled' });
     expect(result.current.matchId).toBeNull();
     expect(result.current.state).toBeNull();
@@ -328,6 +827,20 @@ describe('useRealtimeAuctionMatch', () => {
     expect(socketMock.emit.mock.calls.filter(([event]) => event === 'auction:search_start')).toEqual([
       ['auction:search_start', { locale: 'en', formation: '2-2-2' }],
     ]);
+  });
+
+  it('a ranked search the server refused to start is not sent again by a reconnect, only by the player', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    const starts = () => socketMock.emit.mock.calls.filter(([name]) => name === 'auction:search_start').length;
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:error', { code: 'AUCTION_SEARCH_BUSY', message: 'x' }); });
+    act(() => { socketMock.trigger('disconnect'); socketMock.trigger('connect'); vi.advanceTimersByTime(3_000); });
+    expect(starts()).toBe(1);
+    act(() => { result.current.actions.retry?.(); });
+    expect(starts()).toBe(2);
   });
 
   it('reasserts auction matchmaking search after a socket reconnect while queued', () => {
@@ -362,6 +875,8 @@ describe('useRealtimeAuctionMatch', () => {
     });
 
     expect(socketMock.emit.mock.calls.filter(([event]) => event === 'auction:search_start')).toHaveLength(2);
+    // It names the search it resumes: one cancelled meanwhile in another tab is not brought back.
+    expect(socketMock.emit.mock.calls.filter(([event]) => event === 'auction:search_start').map(([, payload]) => payload.searchId)).toEqual([undefined, 'search-1']);
   });
 
   it('does not start a duplicate match when reconnect hydration arrives first', () => {

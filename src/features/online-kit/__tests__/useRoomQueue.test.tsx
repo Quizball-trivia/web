@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const push = vi.fn();
+const replace = vi.fn();
 const socket = vi.hoisted(() => {
   const handlers = new Map<string, Set<(payload?: unknown) => void>>();
   return {
@@ -10,7 +11,7 @@ const socket = vi.hoisted(() => {
     off: (event: string, fn: (payload?: unknown) => void) => { handlers.get(event)?.delete(fn); },
   };
 });
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace }) }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en" }) }));
 vi.mock("@/lib/realtime/realtime-principal", () => ({ useEnsureGuestPrincipal: () => "ready", useRealtimePrincipal: () => ({ kind: "member", userId: "member-1" }) }));
 vi.mock("@/lib/realtime/socket-client", () => ({ getSocket: () => socket }));
@@ -98,4 +99,27 @@ describe("an online table's search counts the people at its table", () => {
     say("room:search_state", state({ game: "football_treble", state: "idle", searchId: id, reason: "cancelled" }));
     expect(result.current).toMatchObject({ seated: null, phase: "idle" });
   });
+});
+
+it("a reloaded page's search refused over a waiting room goes to Play; a pressed one says why it failed", async () => {
+  const { result } = renderHook(() => useRoomQueue("pistas"));
+  act(() => result.current.start({ resume: true }));
+  expect(socket.emit).toHaveBeenLastCalledWith("room:search_start", expect.objectContaining({ resume: true }));
+  say("session:blocked", { operation: "room:search_start", reason: "ACTIVE_MATCH", stateSnapshot: { waitingLobbyId: "room-1" } });
+  expect(replace).toHaveBeenCalledWith("/play");
+  expect(result.current).toMatchObject({ error: null, settling: false });
+  replace.mockClear();
+  act(() => result.current.start());
+  expect(socket.emit.mock.calls.at(-1)![1]).not.toHaveProperty("resume");
+  say("session:blocked", { operation: "room:search_start", reason: "ACTIVE_MATCH", stateSnapshot: { waitingLobbyId: null } });
+  expect(replace).not.toHaveBeenCalled();
+  expect(result.current.settling).toBe(true);
+});
+
+it("a reloaded page's search refused over another game's search goes to Play", async () => {
+  const { result } = renderHook(() => useRoomQueue("pistas"));
+  replace.mockClear();
+  act(() => result.current.start({ resume: true }));
+  say("session:blocked", { operation: "room:search_start", reason: "QUEUE_UNAVAILABLE", stateSnapshot: { waitingLobbyId: null, queueSearchId: "s9" } });
+  expect(replace).toHaveBeenCalledWith("/play");
 });

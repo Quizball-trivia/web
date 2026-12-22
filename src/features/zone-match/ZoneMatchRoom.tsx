@@ -49,6 +49,7 @@ import { canAnswer } from './zoneMatch.answer';
 import { createZoneClock, useClockValue, useZoneTime, ZoneClockContext, ZoneNow, type ZoneClock } from './zoneMatch.clock';
 import type { CardId } from './zoneMatch.cards';
 import { DRAFT_BANS, draftBans, roundOpening, type Category, type MatchState } from './zoneMatch.machine';
+import { MATCH_ROUNDS } from './zoneMatch.rules';
 
 /** The server's view of the match for this seat (backend zone-match.engine viewOf). */
 export interface ZoneMatchServerView {
@@ -329,10 +330,12 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     answerSentAt.current = performance.now();
     send({ type: 'answer', key, index });
   };
-  // The leave question belongs to the stage it was asked in, and goes once penalties are won: a yes to it then would
+  // The leave question belongs to the stage it was asked in, and goes once the match is decided: a yes to it then would
   // turn a finished match into a forfeit.
   const [leaveAsked, setLeaveAsked] = useState<MatchState['stage'] | null>(null);
-  const decided = !!state.shootout?.winner;
+  const lastGoalIn = state.stage === 'play' && state.battleStep === 'outcome' && state.outcome?.roundOver === true
+    && state.round + 1 >= MATCH_ROUNDS && state.score.player !== state.score.opponent;
+  const decided = !!state.shootout?.winner || lastGoalIn;
   const leaving = leaveAsked === state.stage && !decided;
   const stage = state.stage;
   const askToLeave = useCallback(() => { if (!decided) setLeaveAsked(stage); }, [decided, stage]);

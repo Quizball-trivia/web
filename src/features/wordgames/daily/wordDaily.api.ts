@@ -26,7 +26,7 @@ const MOVE_TIMEOUT_MS = 5_000;
 /** The HTTP client of one word-game daily (the daily kit's routes): members send their session, guests the guest session. */
 /** `answerTimeoutMs`: a game whose answers can wait on a slower check (Sky Shot's judge) gives them longer than a move. */
 export function createWordDailyApi<State extends WordRunStateBase, Result extends string, Review>(base: string, opts: { answerTimeoutMs?: number; guestPracticeToday?: boolean } = {}) {
-  const practice = opts.guestPracticeToday ? createPracticeSession() : undefined;
+  const practice = opts.guestPracticeToday ? createPracticeSession(base) : undefined;
   const request = createDailyGameCall(base, undefined, practice);
   const call = <T,>(path: string, method: "GET" | "POST", body: unknown, locale: string, identity: Identity = "player", timeoutMs?: number) =>
     request<T>(path, method, body, locale, { identity, timeoutMs });

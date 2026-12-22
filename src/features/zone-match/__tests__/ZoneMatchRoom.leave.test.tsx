@@ -17,9 +17,9 @@ vi.mock("../zoneMatch.replay", () => ({ noteGoal: vi.fn(), goalsOf: () => [] }))
 
 const copy = { leaveConfirm: en.quitMatch.onlineDescription, leaveYes: en.quitMatch.forfeitMatch };
 const seat = (n: number) => ({ userId: `u${n}`, seat: n, slot: n, username: `P${n}`, avatarUrl: null, avatarCustomization: null, isGuest: false, connected: true, active: true, ready: true });
-const board = (stage: string, leave: () => void, shootout?: object) => (
+const board = (stage: string, leave: () => void, shootout?: object, now?: object) => (
   <ZoneMatchBoard
-    view={{ phase: "match", you: 0, idleForfeitAt: null, loadoutIn: { you: true, them: true }, match: { stage, round: 3, battleStep: "mcq", shootout, advanceAt: null, mcq: null, numeric: null, deck: { player: [], opponent: [] }, choice: {}, played: { player: [], opponent: [] } } } as unknown as ZoneMatchServerView}
+    view={{ phase: "match", you: 0, idleForfeitAt: null, loadoutIn: { you: true, them: true }, match: { stage, round: 3, battleStep: "mcq", shootout, advanceAt: null, mcq: null, numeric: null, deck: { player: [], opponent: [] }, choice: {}, played: { player: [], opponent: [] }, ...now } } as unknown as ZoneMatchServerView}
     snapshot={{ matchId: "m1", seats: [seat(0), seat(1)] } as never}
     room={{ leave, nowMs: () => Date.now(), send: vi.fn(), isSlotBusy: () => false, isSlotPending: () => false, resendRetained: vi.fn() } as never}
     error={null}
@@ -68,6 +68,18 @@ describe("leaving a Kick Off match", () => {
     expect(yes.isConnected).toBe(true);
     fireEvent.click(yes);
     styles.mockRestore();
+    expect(leave).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["the deciding last goal", 9, { player: 2, opponent: 1 }, false],
+    ["a last goal that levels the score", 9, { player: 2, opponent: 2 }, true],
+    ["a goal with rounds left", 8, { player: 2, opponent: 1 }, true],
+  ])("while %s is celebrated, the X asks: %#", (_name, round, score, asks) => {
+    const leave = vi.fn();
+    render(board("play", leave, undefined, { round, score, battleStep: "outcome", outcome: { roundOver: true, log: [] } }));
+    fireEvent.click(screen.getByText("x"));
+    expect(screen.queryByText(copy.leaveConfirm) !== null).toBe(asks);
     expect(leave).not.toHaveBeenCalled();
   });
 
