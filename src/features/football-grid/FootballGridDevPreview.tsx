@@ -131,7 +131,7 @@ const PREVIEW_RESULT_SAMPLES: FootballGridCompletedPayload['samples'] = [
   },
 ];
 
-type ScenarioId =
+export type ScenarioId =
   | 'board-labels'
   | 'long-labels'
   | 'searching'
@@ -156,7 +156,7 @@ type ScenarioId =
   | 'packs'
   | 'mode-modal';
 
-const SCENARIOS: Array<{
+export const SCENARIOS: Array<{
   id: ScenarioId;
   label: string;
   group: 'Matchmaking' | 'Match' | 'Feedback' | 'System' | 'Results' | 'Content';
@@ -366,7 +366,7 @@ function ResultScenario({ outcome }: { outcome: 'win' | 'loss' | 'draw' }) {
   );
 }
 
-function ScenarioSurface({ scenario }: { scenario: ScenarioId }) {
+export function ScenarioSurface({ scenario }: { scenario: ScenarioId }) {
   const { locale } = useLocale();
   const copy = FOOTBALL_GRID_COPY[locale];
   const { player } = usePlayer();

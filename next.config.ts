@@ -38,7 +38,7 @@ const SECURITY_HEADERS = [
 
 // Partner hosts are embedded by the partner (CSP frame-ancestors, set in middleware from the same host list).
 // Every other host keeps DENY, so the two headers can never disagree about who may frame a page.
-// The game previews (/demos, /dev/games) are left to the CSP alone: on staging the middleware lets HQ frame them,
+// The game previews (/demos, /dev/games, /dev/studio) are left to the CSP alone: on staging the middleware lets HQ frame them,
 // everywhere else it answers 404 with frame-ancestors 'none'. X-Frame-Options has no way to name an allowed site.
 const QUIZBALL_HOST_RULE = {
   source: "/:path*",
@@ -47,7 +47,7 @@ const QUIZBALL_HOST_RULE = {
 };
 const QUIZBALL_NO_FRAMING_RULE = {
   // Local development also leaves the Quiz Match storyboard (/dev/quiz-match) to the CSP, so it can frame its own pages.
-  source: process.env.NODE_ENV === "development" ? "/((?!demos(?:/|$)|dev/games(?:/|$)|dev/quiz-match(?:/|$)).*)" : "/((?!demos(?:/|$)|dev/games(?:/|$)).*)",
+  source: process.env.NODE_ENV === "development" ? "/((?!demos(?:/|$)|dev/(?:games|studio)(?:/|$)|dev/quiz-match(?:/|$)).*)" : "/((?!demos(?:/|$)|dev/(?:games|studio)(?:/|$)).*)",
   missing: [{ type: "host" as const, value: partnerHostPattern() }],
   // Local development: our own dev pages (/dev/devices) may frame the app.
   headers: [{ key: "X-Frame-Options", value: process.env.NODE_ENV === "development" ? "SAMEORIGIN" : "DENY" }],
@@ -64,6 +64,8 @@ const nextConfig: NextConfig = {
   // Next inlines a NEXT_PUBLIC_ variable only when it is set. This one is inlined unset too, so the bundler can drop
   // the hidden game's page texts (src/lib/seo/season3-game-pages.ts).
   env: { NEXT_PUBLIC_S3_FOOTBALL_CHESS: process.env.NEXT_PUBLIC_S3_FOOTBALL_CHESS ?? "" },
+  // A Game Studio copy shows the games in HQ: no developer badge on them.
+  ...(process.env.STUDIO_COPY ? { devIndicators: false as const } : {}),
   // Off everywhere: with source maps the Season 3 app no longer builds within Vercel's 8 GB (production OOM 2026-12-21).
   productionBrowserSourceMaps: false,
   // A custom webpack hook (the staging experiments below) turns Next's separate build worker off by default, so the

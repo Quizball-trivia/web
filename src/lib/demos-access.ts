@@ -1,5 +1,9 @@
+import { CONCEPT_GAME } from "./concept";
+
 /** The showcase is available only on the staging domain and local development. */
 export function canAccessDemos(host: string | null, nodeEnv = process.env.NODE_ENV): boolean {
+  // A shared concept is nothing but previews, whatever address it is served from.
+  if (CONCEPT_GAME) return true;
   const hostname = host?.toLowerCase().replace(/:\d+$/, "");
   if (hostname === "staging.quizball.io") return true;
   return nodeEnv === "development" && (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]");
@@ -7,9 +11,10 @@ export function canAccessDemos(host: string | null, nodeEnv = process.env.NODE_E
 
 /**
  * The game previews the internal HQ shows to the games team: the demo showcase and the games playground (real game
- * screens on bundled sample data: no login, no backend). Same hosts as the showcase: staging and local development.
+ * screens on bundled sample data: no login, no backend), and Game Studio's screens (features/studio). Same hosts as the
+ * showcase: staging and local development.
  */
-const GAME_PREVIEW_PATHS = ["/demos", "/dev/games"] as const;
+const GAME_PREVIEW_PATHS = ["/demos", "/dev/games", "/dev/studio", "/concept"] as const;
 export function isGamePreviewPath(pathname: string): boolean {
   return GAME_PREVIEW_PATHS.some((base) => pathname === base || pathname.startsWith(`${base}/`));
 }
@@ -28,4 +33,9 @@ export function gamePreviewFrameAncestors(pathname: string, host: string | null,
   if (!isGamePreviewPath(pathname) || !canAccessDemos(host, nodeEnv)) return null;
   const local = nodeEnv === "development" ? ["http://localhost:*", "http://127.0.0.1:*"] : [];
   return ["'self'", ...HQ_FRAME_ORIGINS, ...local].join(" ");
+}
+
+/** What a shared concept (a build with CONCEPT_GAME) answers: its own page and the game it plays. Anything else goes to its page. */
+export function isConceptPath(pathname: string): boolean {
+  return pathname === "/concept" || pathname === "/dev/studio/play";
 }

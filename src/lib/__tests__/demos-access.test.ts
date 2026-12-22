@@ -76,3 +76,15 @@ describe("game previews inside HQ", () => {
     expect(isGamePreviewPath("/demonstration")).toBe(false);
   });
 });
+
+describe("a shared concept", () => {
+  it("answers its own page and its game, wherever it is served from", async () => {
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_CONCEPT_GAME", "minuto");
+    const { canAccessDemos: open, isConceptPath } = await import("../demos-access");
+    expect(open("quizball-concepts-abc.vercel.app", "production")).toBe(true);
+    expect(["/concept", "/dev/studio/play"].every(isConceptPath)).toBe(true);
+    expect(["/", "/en", "/dev/studio", "/dev/games", "/demos", "/concept/x"].some(isConceptPath)).toBe(false);
+    vi.unstubAllEnvs();
+  });
+});

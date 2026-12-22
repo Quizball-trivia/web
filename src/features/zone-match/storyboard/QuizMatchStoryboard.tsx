@@ -52,7 +52,7 @@ export function QuizMatchStoryboard() {
 }
 
 /** One step, full page (inside the iframe): restarted every `loop` ms, with its scripted taps. */
-function StepHost({ step, as }: { step: StoryStep; as: As }) {
+export function StepHost({ step, as }: { step: StoryStep; as: As }) {
   const [run, setRun] = useState(0);
   useEffect(() => {
     if (!step.loop) return;
