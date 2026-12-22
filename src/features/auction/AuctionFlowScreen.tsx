@@ -1,5 +1,6 @@
 'use client';
 
+import { GAME_DISCONNECT_NOTICE_MS, useLongDisconnect } from '@/lib/realtime/use-long-disconnect';
 import { getSocket } from '@/lib/realtime/socket-client';
 import { toast } from 'sonner';
 import { GuestResultsCta } from '@/features/friend/components/GuestResultsCta';
@@ -362,12 +363,13 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
   const resolvedHumanPlayerId =
     humanPlayerId ?? state?.players.find((player) => !player.isBot)?.id ?? state?.players[0]?.id ?? null;
   useAuctionAudio({ state, humanPlayerId: resolvedHumanPlayerId, enabled: auction2.state === null && !forfeited });
-  const connectionWarning =
-    connectionHealth.phase === 'reconnecting' || connectionHealth.phase === 'disconnected'
-      ? t('common.reconnecting')
-      : connectionHealth.phase === 'error'
-        ? t('common.connectionBad')
-        : null;
+  const connectionDown = connectionHealth.phase === 'reconnecting' || connectionHealth.phase === 'disconnected' || connectionHealth.phase === 'error';
+  const showConnectionNotice = useLongDisconnect(!connectionDown, GAME_DISCONNECT_NOTICE_MS);
+  const connectionWarning = !showConnectionNotice
+    ? null
+    : connectionHealth.phase === 'error'
+      ? t('common.connectionBad')
+      : t('common.reconnecting');
   // Non-blocking top warning strip. waiting-for-ready is the per-phase UI-ready
   // gate the server opens between rounds — it fires constantly during normal
   // play, so it must stay a thin strip, NOT a full-screen overlay (that would

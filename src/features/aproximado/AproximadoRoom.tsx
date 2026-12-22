@@ -1,5 +1,6 @@
 "use client";
 
+import { GAME_DISCONNECT_NOTICE_MS, useLongDisconnect } from "@/lib/realtime/use-long-disconnect";
 import { SoundButton } from "@/features/auction/components/shared/AuctionAudioControl";
 import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { ResultSeats } from "@/features/online-kit/ResultSeats";
@@ -259,6 +260,7 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
 }) {
   const copy = aproximadoCopy(locale);
   const [confirmLeave, setConfirmLeave] = useState(leaveConfirmOpen);
+  const offline = useLongDisconnect(connected, GAME_DISCONNECT_NOTICE_MS);
   const fmt = (v: number) => formatValue(v, view.question.unit, view.question.precision, locale);
   const me = view.seats.find((s) => s.seat === view.mySeat);
   // Same eligibility as the early close: seats that are in (connected), not idle, not yet answered.
@@ -288,7 +290,7 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
       <p className="sr-only" aria-live="polite">{view.phase === "guess" ? `${copy.round(view.round + 1, view.totalRounds)}. ${view.question.prompt}` : ""}</p>
       <p className="sr-only" aria-live="assertive">{view.phase === "guess" && secondsLeft !== null && secondsLeft <= 5 && secondsLeft > 0 ? copy.hurry : ""}</p>
       {view.phase === "guess" && <p className="sr-only" aria-live="polite">{copy.answeredOf(active.filter((s) => s.answered).length, active.length)}</p>}
-      {!connected && <p role="status" className="rounded-xl bg-brand-orange/15 px-3 py-2 text-center text-xs font-semibold text-brand-orange-light">{copy.offline}</p>}
+      {offline && <p role="status" className="rounded-xl bg-brand-orange/15 px-3 py-2 text-center text-xs font-semibold text-brand-orange-light">{copy.offline}</p>}
       {layout === "classic" && <RosterStrip seats={view.seats} mySeat={view.mySeat} copy={copy} gained={gained} />}
       {/* The set keeps the score on its own plates; a device without it reads it here. */}
       {layout === "stage" && <OffSet><RosterStrip seats={view.seats} mySeat={view.mySeat} copy={copy} gained={gained} /></OffSet>}

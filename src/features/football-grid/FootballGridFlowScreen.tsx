@@ -1,5 +1,6 @@
 'use client';
 
+import { GAME_DISCONNECT_NOTICE_MS, useLongDisconnect } from '@/lib/realtime/use-long-disconnect';
 import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { fitTitle } from '@/lib/fitTitle';
 import { FriendlyStage } from '@/features/stage/FriendlyStage';
@@ -2584,6 +2585,7 @@ export function FootballGridFlowScreen() {
   const connectionHealth = useRealtimeConnectionHealth();
   const connectionDegraded =
     connectionHealth.phase === 'reconnecting' || connectionHealth.phase === 'disconnected' || connectionHealth.phase === 'error';
+  const showConnectionNotice = useLongDisconnect(!connectionDegraded, GAME_DISCONNECT_NOTICE_MS);
   const [selectedCell, setSelectedCell] = useState<number | null>(null);
   const [searchCount, setSearchCount] = useState(0);
   // Asked about one running board: it closes when that board ends, and never carries over to the next one of the series.
@@ -2852,7 +2854,7 @@ export function FootballGridFlowScreen() {
       <FriendlyStage players={stagePlayers}>
         {/* The pre-board screens froze silently when the transport dropped
             (observed: countdown stuck at 1) — surface the drop here too. */}
-        {connectionDegraded && (
+        {showConnectionNotice && (
           <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center">
             <div role="status" aria-live="polite" className="flex items-center gap-2 rounded-full bg-black/70 px-4 py-1.5 shadow-lg backdrop-blur-sm">
               <LoaderCircle className="size-3.5 animate-spin text-brand-yellow" aria-hidden="true" />
@@ -3045,7 +3047,7 @@ export function FootballGridFlowScreen() {
           {/* Non-blocking transport warning during live play (auction parity):
               the paused overlay only appears once the SERVER pauses the match,
               which lags the local drop — this strip covers that gap. */}
-          {connectionDegraded && state.phase !== 'paused' && (
+          {showConnectionNotice && state.phase !== 'paused' && (
             <div className="pointer-events-none absolute inset-x-0 top-2 z-40 flex justify-center">
               <div role="status" aria-live="polite" className="flex items-center gap-2 rounded-full bg-black/70 px-4 py-1.5 shadow-lg backdrop-blur-sm">
                 <LoaderCircle className="size-3.5 animate-spin text-brand-yellow" aria-hidden="true" />

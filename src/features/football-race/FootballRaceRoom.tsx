@@ -1,5 +1,6 @@
 "use client";
 
+import { GAME_DISCONNECT_NOTICE_MS, useLongDisconnect } from "@/lib/realtime/use-long-disconnect";
 import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { seatFriendId } from "@/features/online-kit/SeatFriendButton";
@@ -39,6 +40,7 @@ function Board({ view, snapshot, room, locale, error }: { view: FootballRaceServ
   const race = toServerRaceView(view, people);
   const secondsLeft = useSecondsLeft(view.deadline, room.nowMs);
   const unconfirmed = useResendRetained(room);
+  const offline = useLongDisconnect(room.connected, GAME_DISCONNECT_NOTICE_MS);
   const busy = room.inFlight > 0 || unconfirmed || !room.connected;
   const [leaving, setLeaving] = useState(false);
 
@@ -59,7 +61,7 @@ function Board({ view, snapshot, room, locale, error }: { view: FootballRaceServ
   return (
     <>
       {body}
-      {!room.connected && <p role="status" className="mt-3 text-center text-xs font-semibold text-white/60">{c.offline}</p>}
+      {offline && <p role="status" className="mt-3 text-center text-xs font-semibold text-white/60">{c.offline}</p>}
       <LeaveMatchModal open={leaving} onStay={() => setLeaving(false)} onForfeit={() => room.leave()} />
     </>
   );

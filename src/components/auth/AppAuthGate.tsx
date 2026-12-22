@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth.store";
 import { AccountBannedScreen } from "@/features/auth/AccountBannedScreen";
 import { isOnboardingComplete } from "@/lib/auth/onboarding";
-import { consumePostAuthRedirect, peekPostAuthRedirect, rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
+import { consumePostAuthRedirect, normalizePostAuthRedirect, peekPostAuthRedirect, rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import { useLocale } from "@/contexts/LocaleContext";
 import { stopLoadedBgm } from "@/lib/sounds/audioControl";
 import { isGuestAllowedPath } from "@/lib/routes/publicHub";
@@ -47,6 +47,16 @@ export default function AppAuthGate({ children }: AppAuthGateProps) {
     void bootstrap();
   }, [bootstrap]);
 
+  // An early menu tap counts only until the visitor is somewhere else than where it leads.
+  useEffect(() => {
+    const { earlyTap, setEarlyTap } = useAuthPromptStore.getState();
+    if (earlyTap && earlyTap.path !== pathname) setEarlyTap(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (status === "banned") useAuthPromptStore.getState().setEarlyTap(null);
+  }, [status]);
+
   useEffect(() => {
     if (isDevelopmentDevRoute) return;
     if (status === "anonymous" && !isGuestAllowedPath(pathname)) {
@@ -55,22 +65,31 @@ export default function AppAuthGate({ children }: AppAuthGateProps) {
       // The landing is retired — signed-out visitors land on the guest Play
       // page, where the header/nav offer the sign-in dialog.
       router.replace("/play");
-      // Season 3: the store asks a visitor to sign in straight away (and
-      // returns there after), instead of silently dropping them on the hub.
-      if (SEASON_3_ENABLED && isSignInFirstPath(pathname)) openAuthPrompt();
+      const { earlyTap, setEarlyTap } = useAuthPromptStore.getState();
+      if (earlyTap) {
+        setEarlyTap(null);
+        openAuthPrompt(earlyTap.intent);
+      } else if (SEASON_3_ENABLED && isSignInFirstPath(pathname)) {
+        // Season 3: the store asks a visitor to sign in straight away (and
+        // returns there after), instead of silently dropping them on the hub.
+        openAuthPrompt();
+      }
     }
   }, [isDevelopmentDevRoute, pathname, status, router, openAuthPrompt]);
 
   useEffect(() => {
     if (isDevelopmentDevRoute) return;
     if (status !== "authenticated" || !user) return;
+    const { earlyTap, setEarlyTap } = useAuthPromptStore.getState();
+    if (earlyTap?.path === pathname) setEarlyTap(null);
 
     const currentPath = pathname ?? "/";
     const onOnboardingPage = currentPath.startsWith("/onboarding");
     const completed = isOnboardingComplete(user);
 
     if (!completed && !onOnboardingPage) {
-      if (!peekPostAuthRedirect()) rememberPostAuthRedirect(currentPath);
+      const tapped = normalizePostAuthRedirect(earlyTap?.path);
+      if (tapped || !peekPostAuthRedirect()) rememberPostAuthRedirect(tapped ?? currentPath);
       if (isAuthPromptOpen) closeAuthPrompt();
       router.replace("/onboarding");
       return;

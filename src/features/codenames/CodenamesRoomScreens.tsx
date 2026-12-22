@@ -1,5 +1,6 @@
 "use client";
 
+import { GAME_DISCONNECT_NOTICE_MS, useLongDisconnect } from "@/lib/realtime/use-long-disconnect";
 import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { useEffect, useState } from "react";
 import type { RoomConnection, RoomGameScreens } from "@/features/wordgames/RoomGameShell";
@@ -21,6 +22,7 @@ function Board({ view, snapshot, room, locale, error }: { view: CodenamesServerV
   const c = wordSharedCopy(locale);
   const shown = toRoomView(view, snapshot);
   const unconfirmed = useResendRetained(room);
+  const offline = useLongDisconnect(room.connected, GAME_DISCONNECT_NOTICE_MS);
   const [leaving, setLeaving] = useState(false);
   useEffect(() => { boardOf = snapshot.matchId; }, [snapshot.matchId]);
   const send = (command: CodenamesCommand) => {
@@ -39,7 +41,7 @@ function Board({ view, snapshot, room, locale, error }: { view: CodenamesServerV
       {view.phase === "teams"
         ? <CodenamesTeams view={shown} locale={locale} error={error} onSend={send} onExit={() => setLeaving(true)} />
         : <CodenamesGame view={shown} locale={locale} busy={busy} sending={sending} error={error} onSend={send} onExit={() => setLeaving(true)} secondsLeft={secondsLeft} />}
-      {!room.connected && <p role="status" className="mt-3 text-center text-xs font-semibold text-white/60">{c.offline}</p>}
+      {offline && <p role="status" className="mt-3 text-center text-xs font-semibold text-white/60">{c.offline}</p>}
       <LeaveMatchModal open={leaving} onStay={() => setLeaving(false)} onForfeit={() => room.leave()} />
     </>
   );

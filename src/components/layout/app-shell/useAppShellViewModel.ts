@@ -229,9 +229,11 @@ export function useAppShellViewModel() {
   const bellBadgeCount = unreadNotificationCount;
 
   // The socket manager and the debug poll exist for members only: a guest on
-  // the public hub must not construct a socket or run timers.
+  // the public hub must not construct a socket or run timers. A guest in a
+  // lobby has one, and the lobby bar shows its state.
+  const watchSocket = isAuthenticated || lobbyIncludesCurrentUser;
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!watchSocket) return;
     const socket = getSocket();
     setSocketConnected(socket.connected);
     const handleConnect = () => setSocketConnected(true);
@@ -242,7 +244,7 @@ export function useAppShellViewModel() {
       socket.off('connect', handleConnect);
       socket.off('disconnect', handleDisconnect);
     };
-  }, [isAuthenticated]);
+  }, [watchSocket]);
 
   useEffect(() => {
     // Read only by the lobby debug badge.
@@ -460,7 +462,7 @@ export function useAppShellViewModel() {
     socialBadgeCount,
     bellBadgeCount,
     // Realtime
-    socketConnected,
+    socketConnected: !watchSocket || socketConnected,
     // Debug
     showLobbyDebug,
     lobbyDebugMismatch,
