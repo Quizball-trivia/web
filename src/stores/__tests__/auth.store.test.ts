@@ -113,6 +113,17 @@ describe("auth store bootstrap", () => {
     });
   });
 
+  it("ignores an old profile 401 after a new sign-in", async () => {
+    getSupabaseSessionMock.mockResolvedValueOnce({ access_token: "old" });
+    fetchCurrentUserMock.mockImplementationOnce(async () => {
+      useAuthStore.getState().setAuthenticated(USER);
+      throw new ApiError("Request failed", 401, null);
+    });
+    await useAuthStore.getState().bootstrap();
+    expect(signOutLocalMock).not.toHaveBeenCalled();
+    expect(useAuthStore.getState()).toMatchObject({ status: "authenticated", user: USER });
+  });
+
   it("signs out locally and sets anonymous when users/me rejects the Supabase token", async () => {
     getSupabaseSessionMock.mockResolvedValueOnce({ access_token: "token-a" });
     fetchCurrentUserMock.mockRejectedValueOnce(new ApiError("Request failed", 401, null));

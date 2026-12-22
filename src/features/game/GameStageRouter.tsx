@@ -32,6 +32,7 @@ import { GridTrainingScreen } from '@/features/grid-training/GridTrainingScreen'
 import { TrainingMatchScreen } from "@/features/training/TrainingMatchScreen";
 import { useGameSessionStore } from "@/stores/gameSession.store";
 import { QUESTION_COUNT } from "@/lib/constants/game";
+import { RANKED_V2_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
 import { useGameStageState } from "@/features/game/hooks/useGameStageState";
 import {
   markExitToPlayPending,
@@ -119,15 +120,6 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
   } = useGameStageState();
 
   const startSession = useGameSessionStore(state => state.startSession);
-  const replayRanked = () => {
-    markRankedQueueIntent("play_again");
-    resetRealtime();
-    clearRankedMatchmaking();
-    // Replayed results after a reload have no local session to advance.
-    if (!config) startSession({ mode: "ranked", matchType: "ranked", questionCount: QUESTION_COUNT });
-    else setStage("matchmaking");
-  };
-
   const finalResults = realtimeMatch.finalResults;
   const resultMatchId = finalResults?.matchId ?? realtimeMatch.matchId ?? null;
   const partyRewards = usePartyRewards(resultMatchId, selfUserId, isPartyQuizMatch && Boolean(finalResults));
@@ -204,6 +196,28 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
   }, [eligibleWinStreakCount, resultMatchId, winStreakExperimentVariant]);
 
   const exitNavigationRef = useRef(false);
+  const kickOffReplacesRanked = !partner && RANKED_V2_ENABLED && ZONE_BOT_ENABLED;
+  const openKickOff = useCallback(() => {
+    // (As in exitToPlay: the idle-stage fallback must not send the player to Play instead.)
+    exitNavigationRef.current = true;
+    if (finalResults) {
+      socket.emit("match:final_results_ack", { matchId: finalResults.matchId, resultVersion: finalResults.resultVersion });
+    }
+    resetRealtime();
+    clearRankedMatchmaking();
+    resetGameSession();
+    router.replace("/ranked2");
+  }, [clearRankedMatchmaking, finalResults, resetGameSession, resetRealtime, router, socket]);
+  const replayRanked = () => {
+    if (kickOffReplacesRanked) return openKickOff();
+    markRankedQueueIntent("play_again");
+    resetRealtime();
+    clearRankedMatchmaking();
+    // Replayed results after a reload have no local session to advance.
+    if (!config) startSession({ mode: "ranked", matchType: "ranked", questionCount: QUESTION_COUNT });
+    else setStage("matchmaking");
+  };
+
   const forfeitedMatchIdRef = useRef<string | null>(null);
   const showingFinalResultsFromReplay = stage === "idle" && Boolean(realtimeMatch.finalResults);
   const [rankedBootNotice, setRankedBootNotice] = useState<{ id: string; message: string } | null>(null);
@@ -230,9 +244,11 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
   const exitToPlayRef = useRef<(source?: ExitToPlaySource) => void>(() => {});
   const handleRankedBlocked = useCallback((reason: RankedJoinRefusal) => {
     // The search never started: leave the screen only. No queue/lobby leave — that would pull the player out of their room.
-    toast.error(t(reason === "active_match" ? "matchmaking.alreadyInGame" : "errors.EXTERNAL_SERVICE_ERROR"));
+    // (Nor a Kick Off search: a page that searched again by itself has no click behind it, and searching closes their room.)
+    if (reason === "active_match") toast.error(t("matchmaking.alreadyInGame"));
+    else if (!kickOffReplacesRanked) toast.error(t("errors.EXTERNAL_SERVICE_ERROR"));
     exitToPlayRef.current("ranked_blocked");
-  }, [t]);
+  }, [kickOffReplacesRanked, t]);
 
   useGameStageTransitions({
     isMultiplayer,

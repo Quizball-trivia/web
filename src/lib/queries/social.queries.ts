@@ -57,8 +57,10 @@ function toFriendRequestItem(item: FriendRequestListItemResponse): FriendRequest
 }
 
 export function useSocialFriends() {
+  const isAuthenticated = useAuthStore((s) => s.status === "authenticated");
   return useQuery({
     queryKey: queryKeys.social.friends(),
+    enabled: isAuthenticated,
     queryFn: async (): Promise<SocialPlayer[]> => {
       const data = await getFriends();
       return data.friends.map(toSocialPlayer);
@@ -117,6 +119,7 @@ export function useIncomingFriendRequestCount() {
 export const SEARCH_MIN_CHARS = 2;
 
 export function useSocialSearch(query?: string) {
+  const isAuthenticated = useAuthStore((s) => s.status === "authenticated");
   const normalizedQuery = query?.trim() ?? "";
 
   return useQuery({
@@ -125,7 +128,7 @@ export function useSocialSearch(query?: string) {
       const data = await searchUsers(normalizedQuery);
       return data.results.map(toSocialPlayer);
     },
-    enabled: normalizedQuery.length >= SEARCH_MIN_CHARS,
+    enabled: isAuthenticated && normalizedQuery.length >= SEARCH_MIN_CHARS,
     staleTime: 30_000,
     gcTime: 5 * 60_000,
     // Keep showing the previous term's results while the next term loads —
