@@ -43,7 +43,6 @@ import {
 import { CARD_REACTION_S } from './zoneMatch.reveal';
 import { SUPER, feintMove, highPressMove, nutmegMove, pokerFaceMove, screamerMove, superSubMove, timeWastingMove } from './zoneMatch.cardMoves';
 import { useZoneCopy } from './useZoneCopy';
-import { ballImage, useBallSkin } from './zoneMatch.ballSkin';
 
 /** A ball the avatar plays with, in the figure's own art units (it moves with the figure): centre, spin, and a soft
  * ring 0–1 as a touch kills its pace. */
@@ -420,23 +419,7 @@ function goldenBoot(t: number, now: number): ReactionFrame {
   return { body, lift: 0, tilt: 0, spin: 0, shift: 0, blur: 0, fade: 1, ball, goldBoots: t >= GB.wear };
 }
 
-/** A football for the avatar to play with (CardCutout positions and spins it): your ball skin, else the drawn classic. */
-export function BallArt() {
-  const skin = useBallSkin();
-  if (skin !== 'classic') {
-    // eslint-disable-next-line @next/next/no-img-element -- a small static sprite, positioned and spun by its parent.
-    return <img src={ballImage(skin)} alt="" draggable={false} className="size-full drop-shadow-[0_2px_2px_rgba(0,0,0,0.45)]" aria-hidden />;
-  }
-  return (
-    <svg viewBox="-50 -50 100 100" className="size-full overflow-visible drop-shadow-[0_2px_2px_rgba(0,0,0,0.45)]" aria-hidden>
-      <circle r={46} fill="#F6F7F9" stroke="#1B1D22" strokeWidth={4} />
-      <polygon points="0,-16 15,-5 9,13 -9,13 -15,-5" fill="#1B1D22" />
-      {[0, 72, 144, 216, 288].map((a) => (
-        <polygon key={a} points="-9,-45 9,-45 13,-33 0,-26 -13,-33" fill="#1B1D22" transform={`rotate(${a})`} />
-      ))}
-    </svg>
-  );
-}
+export { BallArt } from './BallArt';
 export const REACTION_BALL_R = BALL_R;
 
 /* ── Second Ball: two balls juggled at once, then left on the floor ──── */

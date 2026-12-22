@@ -15,7 +15,7 @@ import {
 } from '@/features/awards/art/completion';
 import { MarbleSeal } from '@/features/awards/art/completion/marks';
 import { ClassicIcon, type ClassicId } from '@/features/flair/art/BadgeIcons';
-import { Label } from '@/features/profile/season3/sections';
+import { Label } from '@/features/profile/season3/Label';
 import { cn } from '@/lib/utils';
 import type { AvatarCustomization } from '@/types/game';
 import { GOAT_GAMES, awardById, type GoatGame } from '../catalog';

@@ -8,7 +8,7 @@ import { AuctionLeaveControl } from '@/features/auction/components/shared/Auctio
 import { MiniGameShell } from '@/features/mini-games/components/MiniGameShell';
 import { footballGridAssetUrl } from '@/lib/football-grid/assets';
 import { gridSoloApi, GridSoloError, type GridSoloBoard } from '@/lib/football-grid/soloApi';
-import { loadGridTypeaheadRoster, searchGridPlayers, type GridTypeaheadPreparedPlayer } from '@/lib/football-grid/typeahead';
+import { useGridSuggestions } from '@/lib/football-grid/suggest';
 import type { Locale } from '@/lib/i18n/messages';
 import type { FootballGridCommandResultPayload, FootballGridOption, FootballGridState } from '@/lib/realtime/socket.types';
 import type { AvatarCustomization } from '@/types/game';
@@ -684,18 +684,9 @@ function SuspensionPicker({ copy, locale, title, body, onDone }: {
   body: string;
   onDone: (picked: FootballGridOption[]) => void;
 }) {
-  const [roster, setRoster] = useState<GridTypeaheadPreparedPlayer[]>([]);
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<FootballGridOption[]>([]);
-  useEffect(() => {
-    let cancelled = false;
-    void loadGridTypeaheadRoster().then((players) => { if (!cancelled) setRoster(players); });
-    return () => { cancelled = true; };
-  }, []);
-  const results = useMemo(
-    () => searchGridPlayers(roster, query, locale, 6).filter((player) => !picked.some((entry) => entry.playerId === player.id)),
-    [locale, picked, query, roster],
-  );
+  const results = useGridSuggestions(query, locale).filter((player) => !picked.some((entry) => entry.playerId === player.id));
   const full = picked.length >= LOCAL_SUSPENSIONS;
   const shown = (player: { name: string; nameKa: string | null; nameRu?: string | null; nameEl?: string | null; nameAr?: string | null }) => localizedPlayerName(locale, player.name, player);
   return (

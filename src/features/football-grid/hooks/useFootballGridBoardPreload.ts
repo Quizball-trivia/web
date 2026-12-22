@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import type { FootballGridState } from '@/lib/realtime/socket.types';
+import { gridSmallArt } from '@/lib/football-grid/smallArt';
 import { criterionAssetSources } from '../components/CriterionAsset';
 
 /** Give slow crests this long, then report ready anyway so a stalled CDN never blocks kickoff. */
@@ -18,7 +19,8 @@ export function useFootballGridBoardPreload(state: FootballGridState | null): { 
     if (!state) return [] as string[];
     return [...state.board.rows, ...state.board.columns]
       .map((criterion) => criterionAssetSources(criterion)[0])
-      .filter((url): url is string => Boolean(url));
+      .filter((url): url is string => Boolean(url))
+      .map(gridSmallArt);
   // The board is fixed per match; matchId is the only key that matters.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [boardKey]);
