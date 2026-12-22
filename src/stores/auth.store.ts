@@ -114,9 +114,9 @@ function rememberOwner(user: User, owner: string | undefined): void {
 /** The Supabase user the newest start reads the profile of. */
 let startOwner: string | undefined;
 
-/** An edit saved for an account that another one has replaced, on screen or in the start now running. */
+/** An edit that was saved late: its account signed out, or another one replaced it on screen or in the start now running. */
 function belongsToReplacedAccount(user: User, shown: User | null): boolean {
-  if (shown && shown.id !== user.id) return true;
+  if (shown?.id !== user.id) return true;
   return Boolean(startOwner && shownOwner?.profile === user.id && shownOwner.owner !== startOwner);
 }
 

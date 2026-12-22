@@ -68,3 +68,12 @@ it('records the page and campaign a visitor landed on when they were sent on bef
   expect(register_for_session).toHaveBeenCalledWith({ utm_source: 'google' });
   expect(capture).toHaveBeenCalledExactlyOnceWith('$pageview', { $current_url: landing, $pathname: '/en' }, { timestamp: expect.any(Date) });
 });
+
+it('never lets the SDK keep a sign-in code that is still in the address', async () => {
+  vi.resetModules();
+  vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', 'test-project-key');
+  window.history.replaceState({}, '', '/auth/callback?code=secret');
+  await import('@/instrumentation-client');
+  await vi.waitFor(() => expect(register_once).toHaveBeenCalledWith({ $initial_person_info: { r: '$direct', u: 'https://quizball.io/auth/callback' } }));
+  expect(capture).not.toHaveBeenCalled();
+});

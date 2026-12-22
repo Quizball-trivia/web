@@ -95,13 +95,15 @@ export function FramesStoreSection() {
       else toast.error(copy.ui.saveFailed);
       return;
     }
+    const ownerId = useAuthStore.getState().user?.id;
     const result = await set({ frame: id });
     if (!result.ok) {
       toast.error(copy.ui.saveFailed);
       return;
     }
     const { user: current, setAuthenticated } = useAuthStore.getState();
-    if (current) setAuthenticated({ ...current, avatar_customization: { ...(current.avatar_customization ?? {}), frame: id } });
+    if (!current || current.id !== ownerId) return;
+    setAuthenticated({ ...current, avatar_customization: { ...(current.avatar_customization ?? {}), frame: id } });
     toast.success(copy.ui.equipped);
   };
 
