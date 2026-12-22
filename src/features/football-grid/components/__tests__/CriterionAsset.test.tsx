@@ -35,7 +35,7 @@ describe('CriterionAsset', () => {
       id: 'league-id', key: 'league:la-liga', family: 'league', labelEn: 'La Liga', labelKa: 'ლა ლიგა',
       assetKey: '/assets/football-grid/leagues/la-liga-fallback.svg',
     })} />);
-    expect(container.querySelector('image')?.getAttribute('href')).toBe('/assets/football-grid/leagues/la-liga.png');
+    expect(container.querySelector('image')?.getAttribute('href')).toBe('/assets/football-grid/leagues/s/la-liga.webp');
     fireEvent.error(container.querySelector('image')!);
     expect(container.querySelector('img')?.getAttribute('src')).toContain('/imgs/league-logos/la-liga.webp');
     fireEvent.error(container.querySelector('img')!);

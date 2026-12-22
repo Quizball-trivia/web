@@ -9,6 +9,7 @@ import leagues from '@/data/football-grid/launch-assets/leagues.json';
 import managers from '@/data/football-grid/launch-assets/managers.json';
 import competitions from '@/data/football-grid/launch-assets/competitions.json';
 import wildcards from '@/data/football-grid/launch-assets/wildcards.json';
+import { gridSmallArt } from '@/lib/football-grid/smallArt';
 import reviewedArt from '@/data/football-grid/criterion-art-overrides.json';
 import logoViewboxes from '@/data/football-grid/logo-viewboxes.json';
 import { footballGridAssetUrl, footballGridClubLogoUrl, footballGridRealLogoUrl } from '@/lib/football-grid/assets';
@@ -247,12 +248,12 @@ export function CriterionAsset({ criterion, className }: CriterionAssetProps) {
       ? current : { identity, sources: [...current.sources, source] });
     if (bounds) return (
       <svg aria-hidden="true" viewBox={bounds.viewBox} className={className} preserveAspectRatio="xMidYMid meet">
-        <image href={source} width={bounds.width} height={bounds.height} onError={onError} />
+        <image href={gridSmallArt(source)} width={bounds.width} height={bounds.height} onError={onError} />
       </svg>
     );
     return (
       <img
-        src={source}
+        src={gridSmallArt(source)}
         alt=""
         className={cn(
           criterion.family === 'manager' || criterion.family === 'teammate'

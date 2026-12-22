@@ -84,6 +84,13 @@ describe("AuthSessionBridge", () => {
     expect(bootstrap).not.toHaveBeenCalled();
   });
 
+  it("does not recursively bootstrap when /me refreshes during loading", async () => {
+    render(<AuthSessionBridge />);
+    supabaseMocks.callback?.("TOKEN_REFRESHED");
+    await vi.runAllTimersAsync();
+    expect(useAuthStore.getState().bootstrap).not.toHaveBeenCalled();
+  });
+
   it("still bootstraps auth on a real sign-in event", async () => {
     const bootstrap = vi.fn().mockResolvedValue(undefined);
     useAuthStore.setState({ bootstrap });

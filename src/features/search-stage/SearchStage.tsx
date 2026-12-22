@@ -7,7 +7,7 @@ import { useMyCosmetics } from '@/features/play-redesign/cosmetics/quizMatchItem
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from '@/features/zone-match/AvatarFullBody';
 import { CELEBRATION_LIST, CLASSIC_CELEBRATION, type Celebration } from '@/features/zone-match/zoneMatch.celebrations';
 import { useAvatarKit } from '@/lib/avatars/kitContext';
-import { BallArt } from '@/features/zone-match/ZoneMatchFutReactions';
+import { BallArt } from '@/features/zone-match/BallArt';
 import { ballImage, portraitBall } from '@/features/zone-match/zoneMatch.ballSkin';
 import {
   ARM,

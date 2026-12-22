@@ -5,7 +5,7 @@ import type { AttemptTransport, DailyAttemptView } from "../verified/attemptApi"
 
 /** Fixes from the December playtest of the solo dailies. Invented names only. */
 
-vi.mock("@/lib/sounds/gameSounds", () => ({ playSfx: vi.fn() }));
+vi.mock("@/lib/sounds/gameSounds", async (importOriginal) => ({ ...(await importOriginal<object>()), playSfx: vi.fn() }));
 vi.mock("@/lib/analytics/game-events", () => ({ trackLifelineUsed: vi.fn() }));
 vi.mock("@/features/rewards/finishEvents", () => ({ notifyFinish: vi.fn() }));
 vi.mock("@/components/ui/slider", () => ({ Slider: () => null }));

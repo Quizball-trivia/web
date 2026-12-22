@@ -7,7 +7,7 @@ import { PackSheet } from "../PackSheet";
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
 vi.mock("@/components/AvatarDisplay", () => ({ AvatarDisplay: () => null }));
 vi.mock("@/lib/preferences/userPreferences", () => ({ useUserPreferences: () => ({ soundEnabled: false }) }));
-vi.mock("@/lib/sounds/useGameSounds", () => ({ useGameSounds: () => ({ playSfx: vi.fn() }) }));
+vi.mock("@/lib/sounds/useGameSounds", async (importOriginal) => ({ ...(await importOriginal<object>()), useGameSounds: () => ({ playSfx: vi.fn() }) }));
 vi.mock("motion/react", async (original) => ({ ...await original<typeof import("motion/react")>(), useReducedMotion: () => true }));
 
 const pack = { slug: "test", title: { en: "Test" }, paid: true, productSlug: "test", priceCents: 99, cards: 60, cover: [], maxPlayers: 10 };

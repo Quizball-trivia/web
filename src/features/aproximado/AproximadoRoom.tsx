@@ -1,5 +1,6 @@
 "use client";
 
+import { SoundButton } from "@/features/auction/components/shared/AuctionAudioControl";
 import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { createPortal } from "react-dom";
@@ -278,6 +279,7 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
         {/* Under 380 px the round and the clock need the row: the game's name only shows where it fits whole. */}
         <Brand copy={copy} className="hidden min-w-0 flex-1 text-[15px] leading-tight min-[380px]:block min-[400px]:text-base" />
         <span className="flex-1 min-[380px]:hidden" aria-hidden />
+        <SoundButton className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" />
         <span className="rounded-full bg-surface-page px-3 py-1 text-xs font-black uppercase tabular-nums" style={poppins}>{copy.round(view.round + 1, view.totalRounds)}</span>
         {view.phase === "guess" && secondsLeft !== null && (
           <span className={cn("rounded-full px-2.5 py-1 text-xs font-black tabular-nums", secondsLeft <= 5 ? "bg-brand-red-soft/25 text-brand-red-light" : "bg-white/10 text-white/70")} style={poppins}>{copy.seconds(secondsLeft)}</span>

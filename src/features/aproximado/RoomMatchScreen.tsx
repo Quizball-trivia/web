@@ -1,5 +1,6 @@
 "use client";
 
+import { useBgm } from "@/lib/sounds/useGameSounds";
 import { onlineCopy } from "@/features/online-kit/copy";
 import { onlineGameById, onlineQueuePath } from "@/features/online-kit/onlineGames";
 import { OnlineMatchEnded } from "@/features/online-kit/OnlineMatchEnded";
@@ -88,6 +89,7 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
     if (sittingOut && snapshot?.lobbyId) setSittingOut({ matchId: snapshot.matchId, lobbyId: snapshot.lobbyId });
   }, [sittingOut, snapshot?.matchId, snapshot?.lobbyId, setSittingOut]);
   const live = snapshot?.status === "ready" || snapshot?.status === "active";
+  useBgm("match", !fatal && snapshot?.status === "active" && snapshot.me.active);
   const deadline = snapshot?.status === "ready" ? snapshot.phaseDeadlineAt : view && live ? (snapshot?.view as ServerView).deadline : null;
   const secondsLeft = useSecondsLeft(deadline ?? null, room.nowMs);
 

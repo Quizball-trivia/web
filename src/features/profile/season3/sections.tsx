@@ -19,8 +19,9 @@ import { tierConfig, isKnownTier } from "@/utils/tierVisuals";
 import type { ProfileRecentMatch } from "../ProfileWeb";
 import type { RankRow } from "./rankRows";
 import type { SeasonGame, SeasonGames } from "./seasonGames";
+import { Label, poppins } from "./Label";
 
-export const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1 } as const;
+export { poppins };
 export const card = "rounded-[16px] bg-white/[0.035]";
 
 /** A profile section that starts closed (owner 12-04: preferences and privacy "drop down, initially not shown"). */
@@ -36,14 +37,7 @@ export function FoldSection({ title, children, ...rest }: { title: React.ReactNo
   );
 }
 
-export function Label({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
-  return (
-    <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
-      <h2 className="text-[15px] uppercase text-white md:text-base" style={poppins}>{children}</h2>
-      {right}
-    </div>
-  );
-}
+export { Label };
 
 export function Thumb({ slug, className }: { slug: string; className?: string }) {
   return <ArtPanel slug={slug} className={cn("shrink-0 rounded-[10px]", className)} artClassName="size-[78%]" sizes="64px" />;

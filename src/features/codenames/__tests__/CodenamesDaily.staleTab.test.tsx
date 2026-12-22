@@ -60,7 +60,7 @@ const api = vi.hoisted(() => ({
   boards: vi.fn(), current: vi.fn(), start: vi.fn(), answer: vi.fn(), leaderboard: vi.fn(), next: vi.fn(), pass: vi.fn(),
 }));
 vi.mock("../codenames.daily", async (original) => ({ ...(await original<typeof import("../codenames.daily")>()), codenamesDailyApi: api }));
-vi.mock("@/lib/sounds/gameSounds", () => ({ playSfx: vi.fn(), preloadSfx: vi.fn() }));
+vi.mock("@/lib/sounds/gameSounds", async (importOriginal) => ({ ...(await importOriginal<object>()), playSfx: vi.fn(), preloadSfx: vi.fn() }));
 
 const offline = () => new TypeError("Failed to fetch");
 const card = (id: string) => document.querySelector(`[data-card="${id}"]`) as HTMLButtonElement;

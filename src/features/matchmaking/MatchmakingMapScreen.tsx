@@ -33,13 +33,8 @@ import {
 } from "@/lib/geo";
 import { MapPlayerPin, type FakePlayer } from "./components/MapPlayerPin";
 import { logger } from "@/utils/logger";
-import {
-  isMuted,
-  playBgm,
-  preloadBgm,
-  stopBgm,
-  toggleMute,
-} from "@/lib/sounds/gameSounds";
+import { preloadBgm, toggleMute } from "@/lib/sounds/gameSounds";
+import { useBgm, useMuted } from "@/lib/sounds/useGameSounds";
 import { useLocale } from "@/contexts/LocaleContext";
 import {
   ComposableMap,
@@ -496,14 +491,11 @@ export function MatchmakingMapScreen({
     showFoundState &&
     (preparingMatchStuck ||
       debugInfo?.errorCode === "MATCH_PREPARATION_FAILED");
-  // Matchmaking search music removed — the previous track was copyrighted.
-  // Leaving the mute button + state in place so it can be re-enabled with a
-  // licensed track without touching the rest of the screen.
-  const [musicMuted, setMusicMuted] = useState(() => isMuted());
+  const musicMuted = useMuted();
   const scanRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const handleToggleMusicMute = () => {
-    setMusicMuted(toggleMute());
+    toggleMute();
   };
 
   const panAnimRef = useRef<ReturnType<typeof animate> | null>(null);
@@ -654,40 +646,24 @@ export function MatchmakingMapScreen({
   // Start the search loop after the first paint window so audio setup does not
   // compete with the map/pin mount. The user has just tapped ranked, so this
   // still runs in the same flow while keeping the known-good staging animation.
+  const [searchMusic, setSearchMusic] = useState(false);
+  useBgm("search", searchMusic);
   useEffect(() => {
     if (matchType !== "ranked") return;
 
-    let cancelled = false;
     let timeoutId: number | null = null;
     let idleId: number | null = null;
-
-    const startSearchBgm = () => {
-      timeoutId = window.setTimeout(() => {
-        if (cancelled) return;
-        playBgm("search");
-        setMusicMuted(isMuted());
-      }, SEARCH_BGM_START_DELAY_MS);
-    };
-
-    if ("requestIdleCallback" in window) {
-      idleId = window.requestIdleCallback(
-        () => {
-          if (cancelled) return;
-          preloadBgm("search");
-          startSearchBgm();
-        },
-        { timeout: 1200 },
-      );
-    } else {
+    const start = () => {
       preloadBgm("search");
-      startSearchBgm();
-    }
+      timeoutId = window.setTimeout(() => setSearchMusic(true), SEARCH_BGM_START_DELAY_MS);
+    };
+    if ("requestIdleCallback" in window) idleId = window.requestIdleCallback(start, { timeout: 1200 });
+    else start();
 
     return () => {
-      cancelled = true;
       if (idleId !== null) window.cancelIdleCallback(idleId);
       if (timeoutId !== null) window.clearTimeout(timeoutId);
-      stopBgm(350);
+      setSearchMusic(false);
     };
   }, [matchType]);
 

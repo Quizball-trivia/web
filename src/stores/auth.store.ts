@@ -98,6 +98,9 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+// A late profile response must never sign out or replace a newer login.
+let bootstrapGeneration = 0;
+
 function isAuthFailure(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401;
 }
@@ -113,11 +116,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   hasBootstrapped: false,
   setAuthenticated: (user) => {
+    bootstrapGeneration++;
     cancelRecovery(true);
     set({ status: "authenticated", user, hasBootstrapped: true });
     syncAnalyticsUser(user);
   },
   setAnonymous: () => {
+    bootstrapGeneration++;
     cancelRecovery(true);
     clearLocalSession();
     clearCampaignAttribution();
@@ -125,6 +130,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ status: "anonymous", user: null, hasBootstrapped: true });
   },
   setBanned: () => {
+    bootstrapGeneration++;
     // Tear down the local session like a sign-out, but land on the dedicated
     // "banned" status so the app root renders the ACCOUNT BANNED screen instead
     // of the anonymous landing page.
@@ -171,6 +177,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       return;
     }
 
+    const generation = ++bootstrapGeneration;
+    const stale = () => generation !== bootstrapGeneration;
     if (status !== "loading" && !hasAuthenticatedUser) {
       set({ status: "loading" });
     }
@@ -178,6 +186,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       clearTokens();
       const session = await getSupabaseSession();
+      if (stale()) return;
       if (!session?.access_token) {
         logger.info("Auth bootstrap anonymous: no Supabase session");
         get().setAnonymous();
@@ -185,11 +194,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       }
 
       const user = await fetchCurrentUser();
+      if (stale()) return;
       logger.info("Auth bootstrap success");
       cancelRecovery(true);
       set({ status: "authenticated", user, hasBootstrapped: true });
       syncAnalyticsUser(user);
     } catch (error) {
+      if (stale()) return;
       logger.warn("Auth bootstrap failed", error);
       if (isBannedAuthError(error)) {
         logger.warn("Auth bootstrap: account banned");
@@ -202,23 +213,27 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         } catch {
           // Best-effort; local app state still becomes anonymous.
         }
-        get().setAnonymous();
+        if (!stale()) get().setAnonymous();
         return;
       }
 
       await wait(BOOTSTRAP_TRANSIENT_RETRY_MS);
+      if (stale()) return;
       try {
         const session = await getSupabaseSession();
+        if (stale()) return;
         if (!session?.access_token) {
           get().setAnonymous();
           return;
         }
         const user = await fetchCurrentUser();
+        if (stale()) return;
         logger.info("Auth bootstrap transient retry success");
         cancelRecovery(true);
         set({ status: "authenticated", user, hasBootstrapped: true });
         syncAnalyticsUser(user);
       } catch (retryError) {
+        if (stale()) return;
         if (isBannedAuthError(retryError)) {
           logger.warn("Auth bootstrap retry: account banned");
           get().setBanned();
@@ -242,6 +257,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
   logout: async () => {
+    bootstrapGeneration++;
     try {
       trackLogout();
     } catch (error) {

@@ -12,8 +12,8 @@ import { StadiumPitch } from '@/features/stadium/StadiumLab';
 import { useCanvasDpr } from '@/features/stadium/canvasFrameBudget';
 import { findScene } from '@/features/stadium/crowd/scenes';
 import { useWebGL } from '@/features/zone-match/zoneMatch3d.webgl';
+import { STADIUM_SKY } from './stadiumSky';
 
-const BACKDROP = 'linear-gradient(180deg, #0b1430 0%, #17213f 34%, #24304f 44%, #1f7a35 47%, #2c9440 100%)';
 /** Standing still: low on the pitch facing the stands on wide screens, high above the halfway line on phones. */
 function Camera({ phone }: { phone: boolean }) {
   const camera = useThree((st) => st.camera);
@@ -45,7 +45,7 @@ export function ShowdownStadium3D({ phone }: { phone: boolean }) {
     return () => window.clearTimeout(id);
   }, []);
   return (
-    <div className="absolute inset-0" style={{ background: BACKDROP }} aria-hidden data-showdown-stadium3d>
+    <div className="absolute inset-0" style={{ background: STADIUM_SKY }} aria-hidden data-showdown-stadium3d>
       {webgl !== false && (
         <Canvas camera={{ position: [0, 5, 22], fov: phone ? 52 : 42, near: 0.1, far: 400 }} gl={{ antialias: true }} dpr={dpr} resize={{ offsetSize: true }} frameloop={settled ? 'demand' : 'always'}>
           <color attach="background" args={['#0b1430']} />

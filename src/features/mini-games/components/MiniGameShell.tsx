@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useMiniT } from '../lib/i18n';
+import { useLocale } from '@/contexts/LocaleContext';
+import { SHELL_BACK, SHELL_PROTOTYPE } from './shell.copy';
 
 /**
  * Full-screen shell for a mini-game prototype: a dark page, a header with a back
@@ -49,7 +50,7 @@ export function MiniGameShell({
   /** Allows live modes to use an owned CDN copy of the shared pitch texture. */
   backgroundImageUrl?: string;
 }) {
-  const t = useMiniT();
+  const { locale } = useLocale();
   return (
     <div
       className={`relative flex min-h-[100dvh] flex-col bg-surface-page-alt bg-cover bg-center bg-no-repeat text-white ${
@@ -75,7 +76,7 @@ export function MiniGameShell({
           <button
             type="button"
             onClick={onBack}
-            aria-label={t('Back')}
+            aria-label={SHELL_BACK[locale]}
             className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-white/70 transition-colors hover:bg-white/10 hover:text-white sm:mt-0"
           >
             <ArrowLeft className="size-5" />
@@ -83,7 +84,7 @@ export function MiniGameShell({
         ) : (
           <Link
             href={backHref}
-            aria-label={t('Back')}
+            aria-label={SHELL_BACK[locale]}
             className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-white/70 transition-colors hover:bg-white/10 hover:text-white sm:mt-0"
           >
             <ArrowLeft className="size-5" />
@@ -119,7 +120,7 @@ export function MiniGameShell({
       </motion.main>
       {disclaimer && (
         <p className="relative z-10 pb-3 pt-1 text-center font-poppins text-[10px] font-semibold uppercase tracking-wider text-white/30">
-          {t('Prototype — virtual points only, no real money or rewards')}
+          {SHELL_PROTOTYPE[locale]}
         </p>
       )}
     </div>
