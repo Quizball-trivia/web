@@ -337,4 +337,22 @@ export const pt: FlairCopy = {
     frame_club_hoops: "Faixas do clube",
     frame_club_halves: "Metades do clube",
   },
+  /** The same frames' one line each. */
+  frameIdeas: {
+    frame_chalk: "Linhas brancas novinhas na grama cortada: todo jogo começa aqui.",
+    frame_kickabout: "Dois casacos no lugar das traves e uma bola: a pelada do parque.",
+    frame_georgia: "13 de maio de 1981, Düsseldorf: o Dínamo Tbilisi vence o Carl Zeiss Jena por 2–1 e leva a Recopa Europeia.",
+    frame_turkey: "Daegu, 29 de junho de 2002: gol aos 11 segundos, 3–2 contra a anfitriã e o bronze da Copa.",
+    frame_greece: "Lisboa, 4 de julho de 2004: o “navio pirata” afunda a anfitriã por 1–0 e volta para casa com a Eurocopa.",
+    frame_brazil: "Cinco estrelas, cinco Copas: 1958, 1962, 1970, 1994 e 2002, e o calçadão de ondas onde tudo começa.",
+    frame_argentina: "Três títulos mundiais sob o Sol de Maio: 1978, Cidade do México em 1986 e a noite dos pênaltis em Lusail, em 2022.",
+    frame_mexico: "O Azteca: o primeiro estádio com duas finais de Copa, 1970 e 1986, sob as bandeirinhas de papel.",
+    frame_spain: "Joanesburgo, 11 de julho de 2010: gol aos 116 minutos e a primeira Copa da Espanha.",
+    frame_england: "Casas geminadas, refletores e Wembley em 30 de julho de 1966: campeões do mundo, 4–2 na prorrogação.",
+    frame_france: "Saint-Denis, 12 de julho de 1998: 3–0 no Brasil, fogos de artifício e Paris inteira na rua até o amanhecer.",
+    frame_world: "Montevidéu, 30 de julho de 1930: o Uruguai vence a Argentina por 4–2 na primeira final da Copa do Mundo, com uma bola de couro com cadarço.",
+    frame_club_stripes: "As duas cores do seu clube em listras, sem escudo.",
+    frame_club_hoops: "As duas cores do seu clube em faixas horizontais, sem escudo.",
+    frame_club_halves: "As duas cores do seu clube em metades, sem escudo.",
+  },
 };
