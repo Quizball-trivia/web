@@ -7,7 +7,9 @@ import { expectedUserHeaders } from "@/lib/auth/expectedUser";
 import type { StoreProductDTO } from "@/lib/queries/store.queries";
 import { useAuthStore } from "@/stores/auth.store";
 import type { paths } from "@/types/api.generated";
-import type { CosmeticKind, Rarity } from "@/features/play-redesign/cosmetics/locker";
+import { cardAnimation } from "@/features/card-animations/catalog";
+import { STORE_FRAME_BY_ID, type StoreFrameId } from "@/features/flair/catalog";
+import { findItem, type CosmeticKind, type Rarity } from "@/features/play-redesign/cosmetics/locker";
 
 /*
  * Season 3 real-money products (Stripe Checkout): three coin packs and two bundles (Starter Kit with a ball the buyer
@@ -245,6 +247,48 @@ export function chestsFrom(products: StoreProductDTO[], offers?: ReadonlyMap<str
       if (rawOptions.length > 0 && options.length === 0) return [];
       return view(lines, options);
     });
+}
+
+const PAID_TIER: Record<string, ChestTier> = { s3_starter_kit: "starter_kit", s3_season_set: "season_set" };
+const COSMETIC_SLUG = { ball: "ball", cel: "celebration", tifo: "tifo" } as const satisfies Record<string, CosmeticKind>;
+
+/** A bundle item known by its slug alone, for a receipt the catalogue and the offers can't describe. */
+export function lineFromSlug(slug: string): ItemLine | null {
+  const cosmetic = /^zm_(ball|cel|tifo)_(.+)$/.exec(slug);
+  if (cosmetic) {
+    const slot = COSMETIC_SLUG[cosmetic[1] as keyof typeof COSMETIC_SLUG];
+    return { kind: "cosmetic", slot, slug, itemId: cosmetic[2]!, rarity: findItem(slot, cosmetic[2]!)?.rarity ?? "common" };
+  }
+  const move = /^card_anim_(.+)$/.exec(slug);
+  if (move) {
+    const itemId = move[1]!.replaceAll("_", "-");
+    return { kind: "cardAnimation", slug, itemId, rarity: cardAnimation(itemId)?.rarity ?? "common" };
+  }
+  const frame = /^profile_(frame_.+)$/.exec(slug);
+  if (frame) return { kind: "frame", slug, itemId: frame[1]!, rarity: (STORE_FRAME_BY_ID[frame[1] as StoreFrameId]?.rarity ?? "common") as Rarity };
+  const jersey = /^avatar_(jersey_(.+))$/.exec(slug);
+  if (jersey) {
+    const name = jersey[2]!.split("_").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+    return { kind: "jersey", asset: `/assets/store/collection/${jersey[1]}.webp`, slug, itemId: jersey[1]!, name: { en: name }, rarity: "common" };
+  }
+  return null;
+}
+
+/**
+ * What a paid bundle gave, from the purchase itself: today's catalogue and offers only draw it, so a bundle that
+ * changed or didn't load still shows every item. Null when the purchase is no bundle.
+ */
+export function bundleReceipt(purchase: Pick<RealMoneyPurchase, "productSlug" | "productType" | "quote">, result: Pick<RealMoneyResult, "coins" | "items" | "converted">, chests: readonly ChestView[], products: StoreProductDTO[]): { tier: ChestTier; entries: { line: ChestLine; convertedTo?: number }[] } | null {
+  if (purchase.productType !== "chest") return null;
+  const chest = chests.find((c) => c.slug === purchase.productSlug);
+  const tier = chest?.tier ?? PAID_TIER[purchase.productSlug];
+  if (!tier) return null;
+  const converted = new Map(result.converted.map((entry) => [entry.slug, entry.coins]));
+  const granted = new Set([...result.items.map((item) => item.slug), ...converted.keys()]);
+  const drawn = chest ? linesWithPick(chest, purchase.quote.choice).filter((line): line is ItemLine => line.kind !== "coins" && granted.has(line.slug)) : [];
+  const missing = [...granted].filter((slug) => !drawn.some((line) => line.slug === slug));
+  const found = missing.flatMap((slug) => itemLine(products.find((p) => p.slug === slug)) ?? lineFromSlug(slug) ?? []);
+  return { tier, entries: [{ line: { kind: "coins", coins: result.coins } }, ...[...drawn, ...found].map((line) => ({ line, convertedTo: converted.get(line.slug) }))] };
 }
 
 /** Bundle items the quote pays as coins because the buyer owns them (slug → coins). */

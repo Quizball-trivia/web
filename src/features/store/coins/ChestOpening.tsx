@@ -7,6 +7,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { AvatarPreview } from "@/components/AvatarPreview";
 import { useLocale } from "@/contexts/LocaleContext";
 import { AvatarFullBody } from "@/features/zone-match/AvatarFullBody";
+import { useModalFocus } from "@/features/awards/ceremony/modal";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { CelebrationFigure } from "@/features/play-redesign/cosmetics/CosmeticsShop";
 import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
@@ -28,6 +29,8 @@ export function ChestOpening({ tier, name, entries, onClose }: { tier: ChestTier
   const [tapped, setTapped] = useState(false);
   const finish = useCallback(() => setPhase("done"), []);
   const pictures = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
+  useModalFocus(dialog);
 
   // A buyer back from the payment page has nothing cached: the show starts once its pictures are here (4 s at most).
   useEffect(() => {
@@ -45,12 +48,12 @@ export function ChestOpening({ tier, name, entries, onClose }: { tier: ChestTier
   useEffect(() => preloadSfx(...SOUNDS), []);
 
   return createPortal(
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-label={name}
+    <motion.div ref={dialog} tabIndex={-1} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-label={name}
       className="fixed inset-0 z-[100] overflow-x-hidden overflow-y-auto font-poppins text-white" style={{ backgroundColor: ROOM }}
       data-real-money-reveal={phase === "done" ? "chest-open" : phase === "playing" ? "chest-opening" : "chest-sealed"}>
       {phase === "done" ? <Finale tier={tier} name={name} entries={entries} reduce={reduce} onClose={onClose} /> : (
         <>
-          <PackScene tier={tier} name={name} entries={entries} started={phase === "playing"} onDone={finish} />
+          <PackScene tier={tier} name={name} entries={entries} started={phase === "playing"} still={reduce} onDone={finish} />
           {phase === "sealed" && <Pictures ref={pictures} entries={entries} />}
           {phase === "sealed" ? (
             <button type="button" autoFocus onClick={() => (reduce ? setPhase("done") : setTapped(true))} className="absolute inset-0 z-[400] focus-visible:outline-none" data-chest-seal>
@@ -60,7 +63,7 @@ export function ChestOpening({ tier, name, entries, onClose }: { tier: ChestTier
               </span>
             </button>
           ) : (
-            <button type="button" onClick={finish} className="absolute end-3 top-3 z-[400] h-11 rounded-[14px] bg-[#0A1226]/70 px-4 text-[14px] font-semibold hover:bg-[#0A1226] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" data-reveal-skip>{t("crates.skip")}</button>
+            <button type="button" autoFocus onClick={finish} className="absolute end-3 top-3 z-[400] h-11 rounded-[14px] bg-black/45 px-4 text-[14px] font-semibold hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" data-reveal-skip>{t("crates.skip")}</button>
           )}
         </>
       )}
@@ -112,7 +115,7 @@ function Finale({ tier, name, entries, reduce, onClose }: { tier: ChestTier; nam
       <ul className="relative flex max-w-3xl flex-wrap justify-center gap-2 sm:gap-3">
         {entries.map(({ line, convertedTo }, i) => (
           <motion.li key={slugOf(line)} initial={reduce ? false : { y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.45 + i * 0.07, type: "spring", stiffness: 300, damping: 20 }}
-            className="flex w-[106px] flex-col items-center gap-1.5 rounded-[14px] bg-[#17213F] px-1 py-2 sm:w-[128px] sm:p-3" data-reveal-item={slugOf(line)}>
+            className="flex w-[106px] flex-col items-center gap-1.5 rounded-[14px] bg-white/[0.07] px-1 py-2 sm:w-[128px] sm:p-3" data-reveal-item={slugOf(line)}>
             <LineIcon line={line} size={56} />
             <span className="line-clamp-2 text-center text-[11px] font-semibold leading-tight sm:text-[12px]">{text(line).name}</span>
             {convertedTo !== undefined && <OwnedChip text={t("store.rm.owned", { count: convertedTo.toLocaleString() })} />}

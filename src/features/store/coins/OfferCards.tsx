@@ -162,7 +162,7 @@ function BundleCard({ chest, offer, price, disabled, tease = false, index = 0, o
               </span>
             )}
             {items.map((line, n) => line.kind === "jersey" ? <span key={slugOf(line)} className="sr-only">{text(line).name}</span> : (
-              <span key={slugOf(line)} className={cn(css.tile, "flex items-center rounded-[10px] bg-[#071013]")} title={text(line).name} style={vars({ "--n": n + 1 })}>
+              <span key={slugOf(line)} className={cn(css.tile, "flex items-center rounded-[10px] bg-surface-page")} title={text(line).name} style={vars({ "--n": n + 1 })}>
                 <LineIcon line={line} size={36} /><span className="sr-only">{text(line).name}</span>
               </span>
             ))}

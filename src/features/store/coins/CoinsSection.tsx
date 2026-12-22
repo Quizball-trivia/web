@@ -22,15 +22,17 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { isAccountMismatch } from "@/lib/auth/expectedUser";
 import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
+import { useModalFocus } from "@/features/awards/ceremony/modal";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { ChestContentsList, H, LineIcon, RarityChip, TIER_NAME_KEY, useLineText } from "./ChestContents";
 import { CoinStage, OfferRows } from "./OfferCards";
 import { LinePreview } from "./LinePreview";
 import { ChestOpening } from "./ChestOpening";
-import { CoinRollUp, type RevealEntry } from "./Reveal";
+import { CoinRollUp } from "./Reveal";
 import {
   REAL_MONEY_OFFERS_KEY,
   checkoutSessionFromParams,
+  bundleReceipt,
   chestsFrom,
   coinPacksFrom,
   countryName,
@@ -73,19 +75,19 @@ export function readStandard(): boolean {
 }
 
 /** The Starter Kit's pick: the options side by side. */
-function PickRow({ chest, selected, owned, onPick }: { chest: ChestView; selected?: string | null; owned?: Map<string, number>; onPick?: (slug: string) => void }) {
+function PickRow({ chest, selected, owned, disabled, onPick }: { chest: ChestView; selected?: string | null; owned?: Map<string, number>; disabled?: boolean; onPick?: (slug: string) => void }) {
   const { t } = useLocale();
   const text = useLineText();
   if (chest.options.length === 0) return null;
   return (
     <div data-rm-pick>
       <div className="text-[11px] uppercase tracking-[0.08em] text-white/55" style={H}>{t("store.rm.pickBall", { count: chest.options.length })}</div>
-      <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup">
+      <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label={t("store.rm.pickBall", { count: chest.options.length })}>
         {chest.options.map((option) => {
           const on = option.slug === selected;
           const coins = owned?.get(option.slug);
           return (
-            <button key={option.slug} type="button" role="radio" aria-checked={on} onClick={() => onPick?.(option.slug)}
+            <button key={option.slug} type="button" role="radio" aria-checked={on} disabled={disabled} onClick={() => onPick?.(option.slug)}
               className={cn("flex flex-col items-center gap-1.5 rounded-[14px] border-2 px-1.5 pb-2 pt-2.5 transition-colors", on ? "border-brand-yellow bg-brand-yellow/10" : "border-white/10 bg-white/[0.04] hover:border-white/30")}
               data-rm-pick-option={option.slug}>
               <LineIcon line={option} size={56} />
@@ -123,13 +125,15 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, choice, setCho
     return coins === undefined ? [] : [[c.slug, coins] as const];
   })), [pending]);
   const text = useLineText();
-  const [look, setLook] = useState<{ sheet: string; slug: string } | null>(null);
+  const [look, setLook] = useState<{ sheet: Pending; slug: string } | null>(null);
   const lines = chest ? linesWithPick(chest, picked ? choice : null) : [];
   const looks = chest ? [...chest.lines, ...chest.options].filter((line) => line.kind !== "coins") : [];
-  const lookSlug = look && look.sheet === chest?.slug ? look.slug : null;
+  const lookSlug = look && look.sheet === pending ? look.slug : null;
   const shown = looks.find((line) => line.slug === lookSlug) ?? looks.find((line) => line.kind === "jersey") ?? looks[0] ?? null;
   const stage = useRef<HTMLDivElement>(null);
-  const lookAt = (slug: string) => chest && setLook({ sheet: chest.slug, slug });
+  const lookAt = (slug: string) => pending && setLook({ sheet: pending, slug });
+  const dialog = useRef<HTMLDivElement>(null);
+  useModalFocus(dialog, Boolean(pending && quote));
   // Portalled: the store's scroll container is its own stacking context, under the phone's bottom nav.
   if (typeof document === "undefined") return null;
   return createPortal(
@@ -139,6 +143,8 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, choice, setCho
           onClick={() => !busy && onClose()}>
           <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ type: "spring", stiffness: 320, damping: 28 }}
             className={cn("relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[24px] border-[3px] border-b-0 border-store-accent bg-store-card sm:rounded-[24px] sm:border-b-[3px]", chest ? "max-w-[460px] md:max-w-[860px]" : "max-w-[460px]")}
+            ref={dialog} tabIndex={-1} aria-label={chest ? t(TIER_NAME_KEY[chest.tier]) : t("store.rm.coins", { count: quote.coins.toLocaleString() })}
+            onKeyDown={(e) => { if (e.key === "Escape" && !busy) onClose(); }}
             onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" data-rm-confirm={quote.productSlug}>
             <ModalCloseButton onClose={() => !busy && onClose()} />
             <div className={cn("min-h-0 overflow-y-auto px-5 pt-5 sm:px-6 sm:pt-6", chest && "md:grid md:grid-cols-[320px_1fr] md:gap-x-6")}>
@@ -162,7 +168,7 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, choice, setCho
             </div>
 
             {chest && needsPick && (
-              <div className="mt-5"><PickRow chest={chest} selected={choice} owned={ownedOptions} onPick={(slug) => { setChoice(slug); lookAt(slug); }} /></div>
+              <div className="mt-5"><PickRow chest={chest} selected={choice} owned={ownedOptions} disabled={busy} onPick={(slug) => { setChoice(slug); lookAt(slug); }} /></div>
             )}
 
             <div className="mt-5 text-[11px] uppercase tracking-[0.08em] text-white/55" style={H}>{t("store.rm.youGet")}</div>
@@ -404,12 +410,11 @@ function useShop() {
     clearReturn();
   }, [outcome, purchase, clearReturn, showStandard, locale, t]);
 
-  // A bundle's receipt draws its lines from the offer too (items sold only inside it): wait for both.
-  const offersSettled = !signedIn || offersQuery.isSuccess || offersQuery.isError;
-  const productsLoaded = Boolean(products) && (purchase?.productType !== "chest" || offersSettled);
+  // A bundle's receipt draws its lines from the catalogue and the offer (items sold only inside it): wait until both answered or failed.
+  const drawable = purchase?.productType !== "chest" || ((Boolean(products) || productsQuery.isError) && (!signedIn || offersQuery.isSuccess || offersQuery.isError));
   // The Season Pass opens on the Road page; a return here only says it is done.
   const passReturn = purchase?.quote.kind === "season_pass";
-  const result = purchase?.status === "completed" && productsLoaded && !duplicate && !passReturn && !freezeReturn ? purchase.result : null;
+  const result = purchase?.status === "completed" && drawable && !duplicate && !passReturn && !freezeReturn ? purchase.result : null;
   const router = useRouter();
   const passPaid = passReturn && purchase?.status === "completed";
   useEffect(() => {
@@ -422,7 +427,7 @@ function useShop() {
       clearReturn();
     }
   }, [passReturn, passPaid, duplicate, returnSession, router, clearReturn, t]);
-  const paidChest = result && purchase?.productType === "chest" ? chests.find((c) => c.slug === purchase.productSlug) ?? null : null;
+  const paidChest = useMemo(() => (result && purchase ? bundleReceipt(purchase, result, allChests, products?.items ?? []) : null), [result, purchase, allChests, products]);
   const finish = () => {
     if (!result || !purchase) return;
     toast.success(paidChest
@@ -431,16 +436,6 @@ function useShop() {
     setRevealed(true);
     back.clear();
   };
-
-  const entries: RevealEntry[] = useMemo(() => {
-    if (!paidChest || !result || !purchase) return [];
-    const converted = new Map(result.converted.map((entry) => [entry.slug, entry.coins]));
-    // What was granted, not today's bundle: the paid coins, and only the lines the purchase gave (or paid as coins).
-    const granted = new Set([...result.items.map((item) => item.slug), ...converted.keys()]);
-    return linesWithPick(paidChest, purchase.quote.choice).flatMap((line): RevealEntry[] =>
-      line.kind === "coins" ? [{ line: { kind: "coins", coins: result.coins }, convertedTo: undefined }]
-        : granted.has(line.slug) ? [{ line, convertedTo: converted.get(line.slug) }] : []);
-  }, [paidChest, result, purchase]);
 
   const overlays = (
     <>
@@ -457,7 +452,7 @@ function useShop() {
 
       <AnimatePresence>
         {result && !revealed && (paidChest
-          ? <ChestOpening key="chest" tier={paidChest.tier} name={t(TIER_NAME_KEY[paidChest.tier])} entries={entries} onClose={finish} />
+          ? <ChestOpening key="chest" tier={paidChest.tier} name={t(TIER_NAME_KEY[paidChest.tier])} entries={paidChest.entries} onClose={finish} />
           : <CoinRollUp key="coins" coins={result.totalCoins} onClose={finish} />)}
       </AnimatePresence>
     </>

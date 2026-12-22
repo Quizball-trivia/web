@@ -91,3 +91,22 @@ it("waits for its pictures after the tap, but not for ever", () => {
   wait(5000);
   expect(sound.playSfx).toHaveBeenCalled();
 });
+
+it("stops while the tab is hidden and goes on where it was", () => {
+  render(<ChestOpening tier="season_set" name="Set" entries={entries} onClose={vi.fn()} />);
+  tap();
+  wait(500);
+  let hidden = true;
+  vi.spyOn(document, "hidden", "get").mockImplementation(() => hidden);
+  fireEvent(document, new Event("visibilitychange"));
+  sound.playSfx.mockClear();
+  wait(20_000);
+  expect(sound.playSfx).not.toHaveBeenCalled();
+  hidden = false;
+  fireEvent(document, new Event("visibilitychange"));
+  wait(500);
+  expect(sound.playSfx).toHaveBeenCalledWith("openingCardsBurst");
+  expect(document.querySelector("[data-reveal-finale]")).toBeNull();
+  wait(9000);
+  expect(items()).toHaveLength(3);
+});

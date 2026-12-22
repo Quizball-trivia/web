@@ -74,6 +74,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .offer.offer.offer.offer { --on: 0; }
-  .offer.offer .player,
+  .offer.offer.offer.offer.offer .player,
   .arrive { animation: none; }
+  .offer.offer .pack { transform: rotate(-6deg); }
 }

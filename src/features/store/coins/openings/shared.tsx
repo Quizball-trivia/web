@@ -15,6 +15,8 @@ export interface SceneProps {
   name: string;
   entries: RevealEntry[];
   started: boolean;
+  /** Reduced motion: the pack waits without moving. */
+  still?: boolean;
   onDone: () => void;
 }
 
@@ -49,7 +51,7 @@ export interface Cue {
   run?: () => void;
 }
 
-/** Plays `cues` once from `started`; returns the time of the last mark reached (-1 before the first). */
+/** Plays `cues` once from `started`, stopping while the tab is hidden; returns the time of the last mark reached (-1 before the first). */
 export function useTimeline(cues: readonly Cue[], started: boolean): number {
   const [now, setNow] = useState(-1);
   const latest = useRef(cues);
@@ -58,12 +60,31 @@ export function useTimeline(cues: readonly Cue[], started: boolean): number {
   });
   useEffect(() => {
     if (!started) return;
-    const timers = latest.current.map((cue, i) => window.setTimeout(() => {
-      if (cue.sound) playSfx(cue.sound);
-      if (cue.mark) setNow(cue.at);
-      latest.current[i]?.run?.();
-    }, cue.at));
-    return () => timers.forEach(window.clearTimeout);
+    let left = latest.current.map((cue, i) => ({ at: cue.at, i }));
+    let shown = 0;
+    let since = performance.now();
+    let timers: number[] = [];
+    const play = () => {
+      since = performance.now();
+      timers = left.map(({ at, i }) => window.setTimeout(() => {
+        left = left.filter((cue) => cue.i !== i);
+        const cue = latest.current[i];
+        if (cue?.sound) playSfx(cue.sound);
+        if (cue?.mark) setNow(cue.at);
+        cue?.run?.();
+      }, at - shown));
+    };
+    const onVisibility = () => {
+      timers.forEach(window.clearTimeout);
+      if (document.hidden) shown += performance.now() - since;
+      else play();
+    };
+    if (!document.hidden) play();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      timers.forEach(window.clearTimeout);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [started]);
   return now;
 }

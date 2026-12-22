@@ -6,7 +6,7 @@ import type { StoreProductDTO } from "@/lib/queries/store.queries";
 
 // The bundles on top of the Store (owner 12-21, where the Season Pass ticket was): the Starter Kit and Season Set from
 // the same shop as the Coins section, one sheet, sold once. Invented catalogue rows only.
-const mocks = vi.hoisted(() => ({ claimed: false, search: "", params: "", purchase: null as unknown, replace: vi.fn(), toastSuccess: vi.fn() }));
+const mocks = vi.hoisted(() => ({ claimed: false, search: "", params: "", purchase: null as unknown, broken: false, checkout: vi.fn(), replace: vi.fn(), toastSuccess: vi.fn() }));
 
 const product = (slug: string, type: string, priceCents: number, metadata: unknown): StoreProductDTO => ({
   id: `${slug}-id`, slug, type: type as StoreProductDTO["type"], name: { en: slug }, description: {}, priceCents,
@@ -43,6 +43,7 @@ vi.mock("next/image", () => ({
   default: ({ src, alt }: { src: unknown; alt?: string }) => <img src={typeof src === "string" ? src : ""} alt={alt ?? ""} />,
 }));
 vi.mock("motion/react", () => ({
+  useReducedMotion: () => true,
   AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   motion: new Proxy({}, {
     get: () => (props: Record<string, unknown> & { children?: React.ReactNode }) => {
@@ -52,16 +53,20 @@ vi.mock("motion/react", () => ({
     },
   }),
 }));
-vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({}), useStoreProducts: () => ({ data: { items: CATALOGUE }, isLoading: false }) }));
+vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({}), useStoreProducts: () => (mocks.broken ? { data: undefined, isLoading: false, isError: true } : { data: { items: CATALOGUE }, isLoading: false }) }));
 vi.mock("@/stores/auth.store", () => {
   const state = { status: "authenticated", user: { id: "u1" } };
   return { useAuthStore: Object.assign((selector?: (s: typeof state) => unknown) => (selector ? selector(state) : state), { getState: () => state }) };
 });
 vi.mock("@/features/store/search/StoreSearchProvider", () => ({ useStoreSearchQuery: () => ({ applied: mocks.search }) }));
+vi.mock("../coins/ChestOpening", () => ({
+  ChestOpening: ({ tier, entries }: { tier: string; entries: { line: { slug?: string } }[] }) => <div data-opened={tier}>{entries.map(({ line }) => line.slug ?? "coins").join(" ")}</div>,
+}));
 vi.mock("@/features/season-road/SeasonRoadBanners", () => ({ PassStrip: () => <div data-pass-strip /> }));
 vi.mock("../coins/realMoney", async (orig) => ({
   ...(await orig<typeof import("../coins/realMoney")>()),
-  useRealMoneyOffers: () => ({ data: offers(), isSuccess: true, isError: false, refetch: vi.fn() }),
+  useRealMoneyOffers: () => (mocks.broken ? { data: undefined, isSuccess: false, isError: true, refetch: vi.fn() } : { data: offers(), isSuccess: true, isError: false, refetch: vi.fn() }),
+  startRealMoneyCheckout: mocks.checkout,
   fetchRealMoneyPurchase: async () => mocks.purchase,
 }));
 
@@ -76,6 +81,7 @@ const renderStore = () => render(
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.broken = false;
   mocks.claimed = false;
   mocks.search = "";
   mocks.params = "";
@@ -157,4 +163,40 @@ it("a paid Season Pass return with the Road off is acknowledged and cleared", as
   expect(mocks.replace).toHaveBeenCalledWith("/store", { scroll: false });
   expect(mocks.replace).not.toHaveBeenCalledWith(expect.stringContaining("/store/road"));
   expect(document.querySelector("[data-real-money-reveal]")).toBeNull();
+});
+
+it("the ball cannot change once the payment is starting, and the one sent is the one shown", () => {
+  mocks.checkout.mockReturnValue(new Promise(() => {}));
+  const { container } = renderStore();
+  fireEvent.click(container.querySelector('[data-store-bundle="s3_starter_kit"]')!);
+  const option = (slug: string) => document.querySelector<HTMLButtonElement>(`[data-rm-pick-option="${slug}"]`)!;
+  fireEvent.click(option("zm_ball_comet"));
+  fireEvent.click(document.querySelector("[data-rm-continue]")!);
+  expect(mocks.checkout).toHaveBeenCalledWith(expect.objectContaining({ choice: "zm_ball_comet", quoteHash: "k-zm_ball_comet" }));
+  expect(option("zm_ball_moonrock")).toBeDisabled();
+  fireEvent.click(option("zm_ball_moonrock"));
+  expect(option("zm_ball_comet")).toHaveAttribute("aria-checked", "true");
+});
+
+it("a bundle opened again shows its first picture, not the ball looked at before", () => {
+  const { container } = renderStore();
+  const open = () => fireEvent.click(container.querySelector('[data-store-bundle="s3_starter_kit"]')!);
+  const shown = () => document.querySelector("[data-rm-look]")!.getAttribute("data-rm-look");
+  open();
+  const first = shown();
+  fireEvent.click(document.querySelector('[data-rm-pick-option="zm_ball_comet"]')!);
+  expect(shown()).toBe("zm_ball_comet");
+  fireEvent.keyDown(document.querySelector("[data-rm-confirm]")!, { key: "Escape" });
+  expect(document.querySelector("[data-rm-confirm]")).toBeNull();
+  open();
+  expect(shown()).toBe(first);
+});
+
+it("a paid bundle still opens with all its items when the catalogue and the offers fail to load", async () => {
+  mocks.broken = true;
+  mocks.params = "purchase=success&session=cs_test_kit";
+  mocks.purchase = { status: "completed", productType: "chest", productSlug: "s3_starter_kit", quote: { kind: "chest", choice: "zm_ball_comet" }, result: { totalCoins: 5000, coins: 5000, converted: [], items: [{ slug: "zm_ball_comet" }] } };
+  renderStore();
+  await waitFor(() => expect(document.querySelector('[data-opened="starter_kit"]')).toHaveTextContent("coins zm_ball_comet"));
+  expect(document.querySelector('[data-real-money-reveal="coins"]')).toBeNull();
 });

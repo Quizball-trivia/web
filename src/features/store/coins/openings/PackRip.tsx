@@ -16,7 +16,7 @@ const T = { rip: 420, out: 640, deal: 1250, every: 1080 };
 const LAST = { turn: 1150, show: 1900 };
 
 /** A foil pack in the bundle's kit: it rips, the cards burst out and turn over by themselves, the best one last. */
-export function PackScene({ tier, name, entries: bought, started, onDone }: SceneProps) {
+export function PackScene({ tier, name, entries: bought, started, still = false, onDone }: SceneProps) {
   const { w, h } = useScreen();
   const entries = useMemo(() => bestLast(bought), [bought]);
   const n = entries.length;
@@ -80,9 +80,9 @@ export function PackScene({ tier, name, entries: bought, started, onDone }: Scen
       {best && <motion.div className="pointer-events-none absolute inset-0 z-[70] bg-white" initial={{ opacity: 0.95 }} animate={{ opacity: 0 }} transition={{ duration: 0.4 }} />}
 
       <motion.div className="absolute" style={{ width: pw, height: pw * 1.45, left: w / 2 - pw / 2, top: h * 0.44 - pw * 0.725, zIndex: 50 }}
-        animate={out ? { y: h, rotate: -14 } : now >= 0 && !torn ? { rotate: [0, -5, 5, -6, 6, -3, 0], scale: [1, 1.04, 1.06] } : torn ? { rotate: 0, scale: [1.06, 1.12, 1] } : { rotate: [-1.5, 1.5, -1.5], y: [0, -8, 0] }}
+        animate={out ? { y: h, rotate: -14 } : now >= 0 && !torn ? { rotate: [0, -5, 5, -6, 6, -3, 0], scale: [1, 1.04, 1.06] } : torn ? { rotate: 0, scale: [1.06, 1.12, 1] } : still ? { rotate: 0 } : { rotate: [-1.5, 1.5, -1.5], y: [0, -8, 0] }}
         transition={out ? { duration: 0.42, ease: [0.5, 0, 0.9, 0.5] } : now >= 0 ? { duration: 0.4 } : { duration: 2.6, repeat: Infinity, ease: "easeInOut" }}>
-        <Pack tier={tier} name={name} entries={bought} torn={torn} idle={!started} />
+        <Pack tier={tier} name={name} entries={bought} torn={torn} idle={!started && !still} />
       </motion.div>
     </div>
   );
@@ -93,7 +93,7 @@ function CardFront({ entry, live }: { entry: RevealEntry; live: boolean }) {
   const { name, kind } = useLineText()(entry.line);
   const { fill, edge } = backdropOf(colorOf(entry.line));
   return (
-    <div className="absolute inset-0 flex flex-col overflow-hidden rounded-[7%] border-[6px] bg-[#101B3A] [backface-visibility:hidden]" style={{ borderColor: edge ?? "#FFFFFF" }}>
+    <div className="absolute inset-0 flex flex-col overflow-hidden rounded-[7%] border-[6px] [backface-visibility:hidden]" style={{ backgroundColor: "#101B3A", borderColor: edge ?? "#FFFFFF" }}>
       <div className="relative min-h-0 flex-1 overflow-hidden" style={{ backgroundColor: fill }}>
         <span className="absolute inset-y-[-10%] left-[58%] w-[22%] -skew-x-12 bg-white/15" />
         <div className="absolute inset-2 grid place-items-center">{live && entry.line.kind !== "coins" ? <LinePreview line={entry.line} /> : <LineIcon line={entry.line} size={150} />}</div>

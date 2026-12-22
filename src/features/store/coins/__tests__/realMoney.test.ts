@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { StoreProductDTO } from "@/lib/queries/store.queries";
-import { checkoutSessionFromParams, chestsFrom, coinPacksFrom, linesWithPick, ownedConversions, quoteFor, type RealMoneyOffer } from "../realMoney";
+import { bundleReceipt, checkoutSessionFromParams, chestsFrom, coinPacksFrom, linesWithPick, ownedConversions, quoteFor, type RealMoneyOffer } from "../realMoney";
 
 const product = (slug: string, type: string, priceCents: number, metadata: unknown, name = slug): StoreProductDTO => ({
   id: `${slug}-id`,
@@ -184,5 +184,30 @@ describe("real-money store views", () => {
     expect(ownedConversions(undefined).size).toBe(0);
     const quote = { converted: [{ slug: "zm_ball_moonrock", productId: "x", coins: 2250 }] } as Parameters<typeof ownedConversions>[0];
     expect([...ownedConversions(quote)]).toEqual([["zm_ball_moonrock", 2250]]);
+  });
+});
+
+describe("the receipt of a paid bundle", () => {
+  const paid = { productType: "chest", productSlug: "s3_starter_kit", quote: { choice: "zm_ball_comet" } } as unknown as Parameters<typeof bundleReceipt>[0];
+  const gave = (items: string[], converted: { slug: string; coins: number }[] = []) => ({ coins: 5000, items: items.map((slug) => ({ slug })), converted }) as unknown as Parameters<typeof bundleReceipt>[1];
+  const slugs = (receipt: ReturnType<typeof bundleReceipt>) => receipt?.entries.map(({ line, convertedTo }) => ["slug" in line ? line.slug : line.coins, convertedTo]);
+
+  it("lists what was granted, owned items with their coins", () => {
+    expect(slugs(bundleReceipt(paid, gave(["zm_ball_comet"], [{ slug: "profile_frame_kickabout", coins: 150 }]), chestsFrom(CATALOGUE), CATALOGUE)))
+      .toEqual([[5000, undefined], ["zm_ball_comet", undefined], ["profile_frame_kickabout", 150]]);
+  });
+
+  it("still lists every item when neither the catalogue nor the offers came, or the bundle changed since", () => {
+    const all = ["zm_ball_comet", "zm_cel_orbit", "card_anim_moon_walk", "profile_frame_lunar", "avatar_jersey_lunar_rovers"];
+    const receipt = bundleReceipt(paid, gave(all), [], []);
+    expect(receipt?.tier).toBe("starter_kit");
+    expect(slugs(receipt)?.map(([slug]) => slug)).toEqual([5000, ...all]);
+    expect(receipt?.entries.at(-1)?.line).toMatchObject({ kind: "jersey", itemId: "jersey_lunar_rovers", name: { en: "Lunar Rovers" } });
+    expect(receipt?.entries[3]?.line).toMatchObject({ kind: "cardAnimation", itemId: "moon-walk" });
+    expect(slugs(bundleReceipt(paid, gave(["zm_ball_comet", "zm_cel_orbit"]), chestsFrom(CATALOGUE), CATALOGUE))?.map(([slug]) => slug)).toEqual([5000, "zm_ball_comet", "zm_cel_orbit"]);
+  });
+
+  it("a coin pack has none", () => {
+    expect(bundleReceipt({ ...paid, productType: "coin_pack" }, gave([]), [], [])).toBeNull();
   });
 });

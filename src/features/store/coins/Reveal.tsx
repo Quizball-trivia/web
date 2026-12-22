@@ -1,20 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { Check } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
+import { useModalFocus } from "@/features/awards/ceremony/modal";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { playSfx } from "@/lib/sounds/gameSounds";
 import { H } from "./ChestContents";
 import type { ChestLine } from "./realMoney";
 
-function Overlay({ children, data }: { children: React.ReactNode; data: string }) {
+function Overlay({ children, data, label }: { children: React.ReactNode; data: string; label: string }) {
+  const dialog = useRef<HTMLDivElement>(null);
+  useModalFocus(dialog);
   return createPortal(
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal="true"
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-x-hidden overflow-y-auto bg-[#0A1226] px-4 py-8" data-real-money-reveal={data}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-label={label} ref={dialog} tabIndex={-1}
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-x-hidden overflow-y-auto px-4 py-8" style={{ backgroundColor: "#0A1226" }} data-real-money-reveal={data}>
       {children}
     </motion.div>,
     document.body,
@@ -24,7 +27,7 @@ function Overlay({ children, data }: { children: React.ReactNode; data: string }
 export function CollectButton({ onClose, delay }: { onClose: () => void; delay: number }) {
   const { t } = useLocale();
   return (
-    <motion.button type="button" onClick={onClose} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay }}
+    <motion.button type="button" autoFocus onClick={onClose} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay }}
       className="flex h-12 items-center gap-2 rounded-[14px] bg-brand-yellow px-8 text-[15px] uppercase text-black" style={H} data-reveal-collect>
       <Check className="size-5" strokeWidth={3} />{t("store.rm.collect")}
     </motion.button>
@@ -76,9 +79,9 @@ const PILE: ReadonlyArray<readonly [number, number]> = [7, 6, 5, 4, 2].flatMap((
 /** Coins raining into a pile. Fills its box. */
 export function CoinRain({ still = false }: { still?: boolean }) {
   return (
-    <div className="relative size-full" aria-hidden data-coin-rain>
+    <div className="relative size-full origin-bottom max-[420px]:scale-[0.82]" aria-hidden data-coin-rain>
       {PILE.map(([x, y], i) => (
-        <motion.span key={i} className="absolute bottom-[20%] left-1/2 -ms-[29px] block" style={{ x: x * 58 }}
+        <motion.span key={i} className="absolute bottom-[20%] left-1/2 -ml-[29px] block" style={{ x: x * 58 }}
           initial={still ? false : { y: "-75dvh", rotate: (i % 2 ? 1 : -1) * 200 }} animate={{ y: [null, -y * 58, -y * 58 - 16, -y * 58], rotate: 0 }}
           transition={still ? { duration: 0 } : { duration: 0.75, delay: 0.1 + i * 0.035, times: [0, 0.68, 0.83, 1], ease: ["easeIn", "easeOut", "easeIn"] }}>
           <CoinIcon size={58} />
@@ -98,10 +101,9 @@ export function CoinRollUp({ coins, onClose }: { coins: number; onClose: () => v
     return () => window.clearTimeout(timer);
   }, []);
   return (
-    <Overlay data="coins">
+    <Overlay data="coins" label={t("store.rm.coins", { count: coins.toLocaleString() })}>
       <div className="relative h-[min(46dvh,400px)] w-full max-w-[520px]"><CoinRain still={reduce} /></div>
       <div className="text-[52px] font-extrabold leading-none tabular-nums text-white sm:text-[72px]" style={{ fontFamily: H.fontFamily }} data-rollup-value={shown} aria-hidden>+{shown.toLocaleString(locale)}</div>
-      <span className="sr-only">{t("store.rm.coins", { count: coins.toLocaleString() })}</span>
       <div className="mt-9"><CollectButton onClose={onClose} delay={reduce ? 0 : 1.6} /></div>
     </Overlay>
   );
