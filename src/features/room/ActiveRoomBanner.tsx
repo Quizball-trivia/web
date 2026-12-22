@@ -9,6 +9,7 @@ import { peekGuestToken } from "@/lib/guest/guestSession";
 import { ensureGuestPrincipal, useRealtimePrincipal } from "@/lib/realtime/realtime-principal";
 import { useAuthStore } from "@/stores/auth.store";
 import { remembersRoomMatch, useFriendRoomHandoffStore } from "@/stores/friendRoomHandoff.store";
+import { remembersLiveMatch } from "@/stores/liveMatchHint";
 import { RejoinCard } from "./RejoinCard";
 
 /** The room screens follow the pointer themselves; a banner there would repeat them. */
@@ -51,11 +52,12 @@ export function ActiveRoomBanner({ className }: { className?: string }) {
   const [since, setSince] = useState<{ owner: string; answers: number } | null>(null);
   const answered = since !== null && since.owner === owner && answers > since.answers;
 
-  // Guests resolve their identity on game and room pages only; one who was in a match gets it back here too.
+  // Guests resolve their identity on game and room pages only; one who was in a match (of any game: this banner is
+  // everywhere the others are) gets it back here too.
   useEffect(() => {
     if (owner || ownScreen || authStatus !== "anonymous") return;
     // Only an existing guest: a visitor (or a member who signed out) never becomes one for this.
-    const resolve = () => { if (peekGuestToken() && remembersRoomMatch()) void ensureGuestPrincipal(locale); };
+    const resolve = () => { if (peekGuestToken() && (remembersRoomMatch() || remembersLiveMatch())) void ensureGuestPrincipal(locale); };
     return repeatWhileOpen(resolve, () => false);
   }, [owner, ownScreen, authStatus, locale]);
 

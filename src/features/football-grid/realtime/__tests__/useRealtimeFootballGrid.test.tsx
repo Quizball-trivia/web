@@ -59,6 +59,56 @@ describe('useRealtimeFootballGrid', () => {
     vi.useRealTimers();
   });
 
+  it.each(['queue', 'practice_bot'] as const)('a %s search refused over another match is reported once and never sent again', async (startMode) => {
+    const { result } = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en', startMode }));
+    const sent = startMode === 'queue' ? 'grid:search_start' : 'grid:practice_bot_start';
+    await waitFor(() => expect(socket.emit).toHaveBeenCalledWith(sent, expect.anything()));
+    const handler = (name: string) => socket.on.mock.calls.filter(([event]) => event === name).at(-1)![1] as (payload?: unknown) => void;
+    act(() => handler('session:blocked')({ operation: 'auction:search_start', reason: 'ACTIVE_MATCH' }));
+    expect(result.current.refused).toBe(false);
+    act(() => handler('session:blocked')({ operation: sent, reason: 'ACTIVE_MATCH' }));
+    expect(result.current.refused).toBe(true);
+    socket.emit.mockClear();
+    act(() => handler('connect')());
+    expect(socket.emit).not.toHaveBeenCalledWith(sent, expect.anything());
+    act(() => result.current.actions.startSearch());
+    expect(result.current.refused).toBe(false);
+  });
+
+  it('a search the server could not check is an error with a retry, not a match elsewhere', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+    act(() => { vi.advanceTimersByTime(500); });
+    const starts = () => socket.emit.mock.calls.filter(([event]) => event === 'grid:search_start').length;
+    const handler = (name: string) => socket.on.mock.calls.filter(([event]) => event === name).at(-1)![1] as (payload?: unknown) => void;
+    act(() => handler('session:blocked')({ operation: 'grid:search_start', reason: 'QUEUE_UNAVAILABLE', message: 'Try again' }));
+    expect([result.current.refused, result.current.error?.code]).toEqual([false, 'GRID_QUEUE_UNAVAILABLE']);
+    act(() => { handler('connect')(); vi.advanceTimersByTime(5_000); });
+    expect(starts()).toBe(1);
+    act(() => result.current.actions.startSearch());
+    expect([starts(), result.current.error]).toEqual([2, null]);
+  });
+
+  it('a match being set up is waited for: the search stays and asks again', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+    act(() => { vi.advanceTimersByTime(500); });
+    const starts = () => socket.emit.mock.calls.filter(([event]) => event === 'grid:search_start').length;
+    expect(starts()).toBe(1);
+    const blocked = socket.on.mock.calls.filter(([event]) => event === 'session:blocked').at(-1)![1] as (payload?: unknown) => void;
+    act(() => blocked({ operation: 'grid:search_start', reason: 'ACTIVE_MATCH', matchStarting: true }));
+    expect(result.current.refused).toBe(false);
+    act(() => { vi.advanceTimersByTime(3_000); });
+    expect([result.current.refused, starts()]).toEqual([false, 2]);
+  });
+
+  it('a cancel nobody answered does not call off the next search', async () => {
+    useFootballGridStore.getState().requestSearchCancellation();
+    renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+    await waitFor(() => expect(socket.emit).toHaveBeenCalledWith('grid:search_start', expect.anything()));
+    expect(useFootballGridStore.getState().searchCancellationPending).toBe(false);
+  });
+
   it('asks for an immediate bot match in practice mode and re-emits the same command on reconnect', async () => {
     const { unmount } = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'guest', locale: 'en', startMode: 'practice_bot' }));
 

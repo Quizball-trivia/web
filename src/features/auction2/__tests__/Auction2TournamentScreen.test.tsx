@@ -148,3 +148,11 @@ it('keeps podium requests independent and sends the account ID, skipping self an
   rerender(podium());
   expect(screen.queryByRole('button')).toBeNull();
 });
+
+it.each([[undefined, true], [true, false]])('the podium names the pay only once it is known (pending: %s)', (payoutPending, shown) => {
+  const { state, tournament } = tableOf(4, 0, 'finished');
+  render(
+    <Auction2Podium state={state} tournament={tournament} selfSeatId={state.seats[0].seatId} finished={{ matchId: 'm1', rank: 1, coins: 0, auctionPoints: null, payoutPending }} />,
+  );
+  expect(screen.queryByText(/auction2\.coins/) !== null).toBe(shown);
+});

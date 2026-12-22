@@ -10,6 +10,7 @@ import { ROOM_GAMES_ENABLED } from '@/lib/config';
 
 const mocks = vi.hoisted(() => ({
   socketEmit: vi.fn(),
+  socketHandlers: new Map<string, (payload: unknown) => void>(),
   warmRoom: vi.fn(),
   routerPush: vi.fn(),
   routerReplace: vi.fn(),
@@ -57,7 +58,11 @@ vi.mock('@/lib/realtime/useRealtimeConnection', () => ({
 
 vi.mock('@/lib/realtime/socket-client', () => ({
   connectSocket: () => ({ emit: mocks.socketEmit }),
-  getSocket: () => ({ emit: mocks.socketEmit, on: () => {}, off: () => {} }),
+  getSocket: () => ({
+    emit: mocks.socketEmit,
+    on: (event: string, handler: (payload: unknown) => void) => { mocks.socketHandlers.set(event, handler); },
+    off: (event: string) => { mocks.socketHandlers.delete(event); },
+  }),
 }));
 
 vi.mock('@/lib/queries/categories.queries', () => ({
@@ -482,6 +487,142 @@ describe('useFriendLobbyLogic invite links', () => {
     expect(result.current.isResolvingInvite).toBe(false);
     expect(result.current.inviteJoinFailure).toBeNull();
     expect(mocks.socketEmit).not.toHaveBeenCalledWith('lobby:join_by_code', expect.anything(), expect.any(Function));
+  });
+
+  it('an invite opened during another match stops preparing and says so; the join runs once that match is over', async () => {
+    vi.useFakeTimers();
+    const session = (state: 'IN_ACTIVE_MATCH' | 'IDLE') => useRealtimeMatchStore.getState().setSessionState({
+      state, activeMatchId: state === 'IDLE' ? null : 'match-1', waitingLobbyId: null, queueSearchId: null, openLobbyIds: [], resolvedAt: new Date().toISOString(),
+    });
+    act(() => session('IN_ACTIVE_MATCH'));
+    const { result } = renderHook(() => useFriendLobbyLogic({ roomCode: 'NAYRR5', isHost: false }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(3_000); });
+    expect(result.current.isPreparingMatch).toBe(true);
+    expect(result.current.isInOtherMatch).toBe(false);
+    await act(async () => { await vi.advanceTimersByTimeAsync(2_000); });
+    expect(result.current.isInOtherMatch).toBe(true);
+    expect(result.current.isPreparingMatch).toBe(false);
+    expect(result.current.isResolvingInvite).toBe(false);
+    expect(mocks.socketEmit).not.toHaveBeenCalledWith('lobby:join_by_code', expect.anything(), expect.any(Function));
+    await act(async () => { session('IDLE'); });
+    expect(result.current.isInOtherMatch).toBe(false);
+    expect(mocks.socketEmit).toHaveBeenCalledWith('lobby:join_by_code', expect.objectContaining({ inviteCode: 'NAYRR5' }), expect.any(Function));
+    vi.useRealTimers();
+  });
+
+  it('the match of the room on this screen is prepared for as long as it takes', async () => {
+    vi.useFakeTimers();
+    act(() => { useRealtimeMatchStore.getState().setLobby(makeLobby('NAYRR5')); });
+    const { result } = renderHook(() => useFriendLobbyLogic({ roomCode: 'NAYRR5', isHost: true }));
+    act(() => {
+      useRealtimeMatchStore.getState().setSessionState({
+        state: 'IN_ACTIVE_MATCH', activeMatchId: 'match-1', waitingLobbyId: null, queueSearchId: null, openLobbyIds: [], resolvedAt: new Date().toISOString(),
+      });
+      useRealtimeMatchStore.setState({ lobby: null });
+    });
+    await act(async () => { await vi.advanceTimersByTimeAsync(6_000); });
+    expect(result.current.isInOtherMatch).toBe(false);
+    expect(result.current.isPreparingMatch).toBe(true);
+    vi.useRealTimers();
+  });
+
+  it.each(['NAYRR5', 'new'])('a room (%s) refused over a running match says so instead of a room error', async (roomCode) => {
+    vi.useFakeTimers();
+    mocks.socketEmit.mockImplementation((event: string, payload?: { correlationId?: string }, ack?: (result: unknown) => void) => {
+      if (typeof ack !== 'function' || !['lobby:join_by_code', 'lobby:create'].includes(event)) return;
+      mocks.socketHandlers.get('session:blocked')?.({ reason: 'ACTIVE_MATCH', message: '', stateSnapshot: {} });
+      ack({ ok: false, code: 'ALREADY_IN_LOBBY', message: '', retryable: false, correlationId: payload?.correlationId, stateSnapshot: { openLobbyIds: [] } });
+    });
+    const { result } = renderHook(() => useFriendLobbyLogic({ roomCode, isHost: roomCode === 'new' }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(4_500); });
+    expect(result.current.isInOtherMatch).toBe(true);
+    expect(result.current.inviteJoinFailure).toBeNull();
+    expect(mocks.toastError).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  it.each(['NAYRR5', 'new'])('a room (%s) the server could not check is asked for again without an error for every try', async (roomCode) => {
+    vi.useFakeTimers();
+    let tries = 0;
+    mocks.socketEmit.mockImplementation((event: string, payload?: { correlationId?: string }, ack?: (result: unknown) => void) => {
+      if (typeof ack !== 'function' || !['lobby:join_by_code', 'lobby:create'].includes(event)) return;
+      tries += 1;
+      if (tries > 1) return;
+      const say = useRealtimeMatchStore.getState().setError;
+      window.setTimeout(() => say({ code: 'QUEUE_UNAVAILABLE', message: '', meta: { source: 'session:blocked', reason: 'QUEUE_UNAVAILABLE' } }), 5);
+      window.setTimeout(() => say({ code: 'TRANSITION_IN_PROGRESS', message: '' }), 10);
+      window.setTimeout(() => ack({ ok: false, code: 'TRANSITION_IN_PROGRESS', message: '', retryable: true, correlationId: payload?.correlationId }), 15);
+    });
+    renderHook(() => useFriendLobbyLogic({ roomCode, isHost: roomCode === 'new' }));
+    for (let i = 0; i < 30; i += 1) await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+    expect(tries).toBe(2);
+    expect(mocks.toastError).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  it('a join refused just before that match ends is asked again, not left hanging', async () => {
+    vi.useFakeTimers();
+    const session = (state: 'IN_ACTIVE_MATCH' | 'IDLE') => useRealtimeMatchStore.getState().setSessionState({
+      state, activeMatchId: state === 'IDLE' ? null : 'match-1', waitingLobbyId: null, queueSearchId: null, openLobbyIds: [], resolvedAt: new Date().toISOString(),
+    });
+    mocks.socketEmit.mockImplementation((event: string, payload?: { correlationId?: string }, ack?: (result: unknown) => void) => {
+      if (typeof ack !== 'function' || event !== 'lobby:join_by_code') return;
+      session('IN_ACTIVE_MATCH');
+      mocks.socketHandlers.get('session:blocked')?.({ reason: 'ACTIVE_MATCH', message: '', stateSnapshot: {} });
+      ack({ ok: false, code: 'ALREADY_IN_LOBBY', message: '', retryable: false, correlationId: payload?.correlationId, stateSnapshot: { openLobbyIds: [] } });
+    });
+    const { result } = renderHook(() => useFriendLobbyLogic({ roomCode: 'NAYRR5', isHost: false }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+    const joins = () => mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:join_by_code').length;
+    expect(joins()).toBe(1);
+    mocks.socketEmit.mockImplementation(() => {});
+    await act(async () => { session('IDLE'); await vi.advanceTimersByTimeAsync(100); });
+    expect(joins()).toBe(2);
+    expect(mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:join_by_code').map(([, payload]) => (payload as { automatic?: boolean }).automatic)).toEqual([undefined, true]);
+    await act(async () => { await vi.advanceTimersByTimeAsync(3_000); });
+    expect(result.current.isInOtherMatch).toBe(false);
+    vi.useRealTimers();
+  });
+
+  it('a room refused over a match this tab hears nothing about is asked for again, quietly', async () => {
+    vi.useFakeTimers();
+    let playing = true;
+    mocks.socketEmit.mockImplementation((event: string, payload?: { correlationId?: string }, ack?: (result: unknown) => void) => {
+      if (typeof ack !== 'function' || event !== 'lobby:join_by_code') return;
+      if (playing) mocks.socketHandlers.get('session:blocked')?.({ reason: 'ACTIVE_MATCH', message: '', stateSnapshot: {} });
+      ack({ ok: false, code: playing ? 'ALREADY_IN_LOBBY' : 'LOBBY_ENDED', message: '', retryable: false, correlationId: payload?.correlationId, stateSnapshot: { openLobbyIds: [] } });
+    });
+    const { result } = renderHook(() => useFriendLobbyLogic({ roomCode: 'NAYRR5', isHost: false }));
+    const joins = () => mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:join_by_code').length;
+    await act(async () => { await vi.advanceTimersByTimeAsync(2_000); });
+    expect(result.current.isInOtherMatch).toBe(true);
+    const asked = 1;
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(joins()).toBe(asked);
+    await act(async () => { await vi.advanceTimersByTimeAsync(6_000); });
+    expect([result.current.isInOtherMatch, joins()]).toEqual([true, asked + 1]);
+    // Over at last, and this time the server has something else to say about the room.
+    playing = false;
+    await act(async () => { document.dispatchEvent(new Event('visibilitychange')); await vi.advanceTimersByTimeAsync(100); });
+    expect(joins()).toBe(asked + 2);
+    expect(result.current.isInOtherMatch).toBe(false);
+    expect(result.current.inviteJoinFailure?.reasonCode).toBe('LOBBY_ENDED');
+    // Asked by the page: the server must not end a search or room the player started in another tab since.
+    expect(mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:join_by_code').map(([, payload]) => (payload as { automatic?: boolean }).automatic)).toEqual([undefined, true, true]);
+    vi.useRealTimers();
+  });
+
+  it('a new room asked for again by the page says so too', async () => {
+    vi.useFakeTimers();
+    mocks.socketEmit.mockImplementation((event: string, payload?: { correlationId?: string }, ack?: (result: unknown) => void) => {
+      if (typeof ack !== 'function' || event !== 'lobby:create') return;
+      mocks.socketHandlers.get('session:blocked')?.({ reason: 'ACTIVE_MATCH', message: '', stateSnapshot: {} });
+      ack({ ok: false, code: 'ALREADY_IN_LOBBY', message: '', retryable: false, correlationId: payload?.correlationId, stateSnapshot: { openLobbyIds: [] } });
+    });
+    renderHook(() => useFriendLobbyLogic({ roomCode: 'new', isHost: true }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(18_000); });
+    expect(mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:create').map(([, payload]) => (payload as { automatic?: boolean }).automatic)).toEqual([undefined, true]);
+    vi.useRealTimers();
   });
 
   it('opens the challenge room already joined as host and leaves without rejoining by code', async () => {

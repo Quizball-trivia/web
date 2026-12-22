@@ -39,6 +39,7 @@ import type {
   AuctionQueuedPlayerSummary,
   AuctionUiReadyPhase,
   ServerToClientEvents,
+  SessionBlockedPayload,
 } from '@/lib/realtime/socket.types';
 import {
   findMyAuctionSeatId,
@@ -108,8 +109,8 @@ export interface UseRealtimeAuctionMatchResult {
   /** Server resume "get ready" countdown end (this client's clock). */
   resumeCountdownEndsAtMs: number | null;
   search: AuctionSearchState | null;
-  /** A new search was refused because this player is still in a match or a friend room. */
-  blockedBy: 'match' | 'lobby' | null;
+  /** A new search was refused: this player is still in an auction, in a friend room, or in a match of another game. */
+  blockedBy: 'match' | 'lobby' | 'elsewhere' | null;
   /** Coins this client earned for the finished match (500 win / 300 finish / 0). null until settled. */
   coinsAwarded: number | null;
   /** Auction Points this client earned (1st 50 / 2nd 30 / 3rd 10 / 0 forfeit).
@@ -239,7 +240,7 @@ export function useRealtimeAuctionMatch({
   }, [resumeCountdownEndsAtMs]);
   const [search, setSearch] = useState<AuctionSearchState | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [blockedBy, setBlockedBy] = useState<'match' | 'lobby' | null>(null);
+  const [blockedBy, setBlockedBy] = useState<UseRealtimeAuctionMatchResult['blockedBy']>(null);
   const startRequestedRef = useRef(false);
   // Latches once autoStart has queued a search and never resets for the life
   // of this mount. startRequestedRef resets on auth flaps (session refresh
@@ -401,7 +402,10 @@ export function useRealtimeAuctionMatch({
   }, [socket]);
 
   const requestStart = useCallback((options: { force?: boolean } = {}) => {
-    if (!enabled || !selfUserId || !socket.connected) return;
+    if (!enabled || !selfUserId) return;
+    // Pressed while the connection is down: everything of the last match goes now, and `connect` sends the search.
+    const online = socket.connected;
+    if (!online && (matchmakingMode === 'ai' || !autoStart)) return;
     if (!options.force && startRequestedRef.current) return;
     if (autoStartTimerRef.current) {
       clearTimeout(autoStartTimerRef.current);
@@ -444,14 +448,16 @@ export function useRealtimeAuctionMatch({
         botCount: 0,
         botPlayers: [],
       });
-      emitAuctionSearchStart();
+      if (online) emitAuctionSearchStart();
       return;
     }
 
     setSearchValue(null);
+    if (!online) return;
     if (matchmakingMode === 'practice') socket.emit('auction:practice_bot_start', { locale: locale, formation });
     else socket.emit('auction:start_ai_match', { locale: locale, formation });
   }, [
+    autoStart,
     emitAuctionSearchStart,
     enabled,
     formation,
@@ -527,7 +533,11 @@ export function useRealtimeAuctionMatch({
     };
   }, [autoStart, emitAuctionRejoinForActiveMatch, emitAuctionSearchStart, emitRevealReadyIfComplete, enabled, formation, locale, matchmakingMode, socket]);
 
+  const wasSignedInRef = useRef(false);
   useEffect(() => {
+    if (enabled && selfUserId) wasSignedInRef.current = true;
+    // Still finding out who this is: nothing to wipe yet, and a reload's match to go back to must survive the wait.
+    else if (!wasSignedInRef.current) return;
     if (!enabled || !selfUserId) {
       startRequestedRef.current = false;
       if (autoStartTimerRef.current) {
@@ -563,6 +573,15 @@ export function useRealtimeAuctionMatch({
     // client-side navigation fires no `connect` event — without this the
     // autoStart timer below would start a second, unwanted search.
     if (attachMatchId) return;
+    // Opened onto a running match: that is what the screen was for, so its end (or quitting it) starts no new search.
+    if (externalMatchActive) {
+      autoStartConsumedRef.current = true;
+      // The match a refused or repeated search was after has arrived: nothing may ask for another one, on its podium least of all.
+      startRequestedRef.current = false;
+      setBlockedBy(null);
+      if (searchRef.current && searchRef.current.phase !== 'match_found') setSearchValue(null);
+      return;
+    }
     // A reload restoration is in flight — never auto-queue over it. When the
     // restore fails (rejoin unavailable) the flag flips false, this effect
     // re-runs, and the normal auto-start below picks up the fresh search.
@@ -580,7 +599,7 @@ export function useRealtimeAuctionMatch({
         autoStartTimerRef.current = null;
       }
     };
-  }, [attachMatchId, autoStart, enabled, isConnected, publicState, requestStart, restoringFromReload, selfUserId, setPendingTurnActionValue, setSearchValue]);
+  }, [attachMatchId, autoStart, enabled, externalMatchActive, isConnected, publicState, requestStart, restoringFromReload, selfUserId, setPendingTurnActionValue, setSearchValue]);
 
   // Attach-on-entry: emit `auction:rejoin` for a match this client already
   // belongs to. Registering the id in `activeMatchIdRef` also makes the
@@ -806,10 +825,21 @@ export function useRealtimeAuctionMatch({
       clearPendingForMatch(null);
       soloPickSentRef.current = null;
       if (payload.code === 'auction_search_blocked') {
-        setBlockedBy(payload.meta?.reason === 'lobby' ? 'lobby' : 'match');
+        setBlockedBy(payload.meta?.reason === 'lobby' ? 'lobby' : payload.meta?.reason === 'match' ? 'elsewhere' : 'match');
         setSearchValue(null);
       }
       setError(friendlyAuctionError(payload, locale));
+    };
+    // The same refusal from the shared session check, which every game's search goes through.
+    const onSessionBlocked = (payload: SessionBlockedPayload) => {
+      if (payload.operation !== 'auction:search_start' && payload.operation !== 'auction:practice_bot_start') return;
+      if (searchCancelledRef.current || publicStateRef.current) return;
+      // A room the player waits in is refused under the same reason as a running match.
+      const { waitingLobbyId, primaryLobbyStatus, activeMatchId } = payload.stateSnapshot ?? {};
+      const room = waitingLobbyId && primaryLobbyStatus !== 'active' && !activeMatchId;
+      setBlockedBy(payload.reason !== 'ACTIVE_MATCH' ? null : payload.matchStarting ? 'match' : room ? 'lobby' : 'elsewhere');
+      setSearchValue(null);
+      setError(AUCTION_ERROR_GENERIC[locale]);
     };
     const rememberMatchId = (matchId: string | undefined | null) => {
       if (!matchId) return;
@@ -1109,6 +1139,7 @@ export function useRealtimeAuctionMatch({
     };
 
     bind('auction:error', onError);
+    bind('session:blocked', onSessionBlocked);
     bind('auction:search_start', onSearchStarted);
     bind('auction:search_status', onSearchStatus);
     bind('auction:search_cancelled', onSearchCancelled);

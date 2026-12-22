@@ -1,13 +1,18 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { AuctionFlowScreen } from '@/features/auction/AuctionFlowScreen';
 import { StadiumBiddingPreview } from '@/features/auction/components/bidding/StadiumBiddingPreview';
 import { usePlayer } from '@/contexts/PlayerContext';
 
+const never = () => () => {};
+
 function AuctionPageInner() {
-  const { player } = usePlayer();
+  const { player: known } = usePlayer();
+  // Who is playing can be known before this part of the page has taken over the server's markup, which names nobody:
+  // the first render must match it.
+  const player = useSyncExternalStore(never, () => known, () => null);
   const searchParams = useSearchParams();
 
   // Opt-in preview of the experimental 3-stadium layout on the live URL:
@@ -21,7 +26,7 @@ function AuctionPageInner() {
 
   return (
     <AuctionFlowScreen
-      username={player?.username ?? 'Player'}
+      username={player?.username ?? ''}
       avatarSeed={player?.avatar ?? 'avatar-1'}
       avatarCustomization={player?.avatarCustomization ?? null}
       mode="live"

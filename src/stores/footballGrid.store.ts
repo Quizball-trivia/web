@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { forgetLiveMatch, rememberLiveMatch } from './liveMatchHint';
 import type {
   GridCheckingPayload,
   ErrorPayload,
@@ -47,6 +48,8 @@ interface FootballGridStoreState {
   state: FootballGridState | null;
   checking: FootballGridChecking | null;
   supersededMatchIds: string[];
+  /** Given up by a cancelled search before it was opened. The server keeps it when another tab had opened it. */
+  calledOffMatchId: string | null;
   /** Best-of-N progress for the current match's series; null for legacy single games. */
   series: FootballGridSeriesInfo | null;
   lastGameResult: FootballGridLastGameResult | null;
@@ -91,6 +94,10 @@ interface FootballGridStoreState {
   recordPreviousGameResult: (payload: FootballGridCompletedPayload) => void;
   clearLastGameResult: () => void;
   requestSearchCancellation: () => void;
+  /** Pairing won the race against a cancel: the match is given up unseen, so nothing it still sends may open it. */
+  dropCancelledMatch: (matchId: string) => void;
+  /** It is being played after all (opened in another tab): it may be shown again. */
+  reviveCalledOffMatch: (matchId: string) => void;
   beginFreshSearch: () => void;
   clear: () => void;
 }
@@ -106,6 +113,7 @@ function resetGridState() {
     state: null,
     checking: null,
     supersededMatchIds: [],
+    calledOffMatchId: null,
     series: null,
     lastGameResult: null,
     opponent: null,
@@ -172,6 +180,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
   state: null,
   checking: null,
   supersededMatchIds: [],
+  calledOffMatchId: null,
   series: null,
   lastGameResult: null,
   opponent: null,
@@ -422,6 +431,23 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
     // The server may redirect PLAY back into a still-resumable active match.
     // A finished match is safe to retire before the new search gets a handoff.
     supersededMatchIds: current.state?.phase === 'terminal' ? retireCurrentMatch(current) : current.supersededMatchIds,
+    calledOffMatchId: current.calledOffMatchId,
   })),
+  dropCancelledMatch: (matchId) => set((current) => ({
+    ...resetGridState(),
+    supersededMatchIds: [...current.supersededMatchIds, matchId],
+    calledOffMatchId: matchId,
+  })),
+  reviveCalledOffMatch: (matchId) => set((current) => (current.calledOffMatchId === matchId ? {
+    supersededMatchIds: current.supersededMatchIds.filter((id) => id !== matchId),
+    calledOffMatchId: null,
+  } : current)),
   clear: () => set(resetGridState()),
 }));
+
+useFootballGridStore.subscribe(({ state, series }, { state: previous, series: previousSeries }) => {
+  if (state === previous && series === previousSeries) return;
+  // Between two boards of a series the match is still on.
+  if (state && (state.phase !== 'terminal' || (series && !series.finished))) rememberLiveMatch('grid', state.matchId);
+  else if (state || previous) forgetLiveMatch('grid');
+});

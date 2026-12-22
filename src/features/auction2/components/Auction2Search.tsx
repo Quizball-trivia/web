@@ -48,7 +48,7 @@ const TIP_SECONDS = 5;
 let lastFullAt = Number.NEGATIVE_INFINITY;
 const FULL_MOMENT_MS = 6000;
 // When each manager took his seat, by who he is: kept across those two mounts, so nobody walks in a second time.
-const joinedAt = new Map<string, number>();
+const arrivedAtTable = new Map<string, number>();
 const HANDOVER_MS = 5000;
 let mounts = 0;
 let forget: ReturnType<typeof setTimeout> | undefined;
@@ -300,13 +300,15 @@ export function Auction2Search({
       mounts -= 1;
       clearTimeout(forget);
       // No lineup took over: the next search starts with everyone walking in.
-      forget = setTimeout(() => { if (mounts === 0) joinedAt.clear(); }, HANDOVER_MS);
+      forget = setTimeout(() => { if (mounts === 0) arrivedAtTable.clear(); }, HANDOVER_MS);
     };
   }, []);
 
   const arrivalKey = seated.map((slot) => slot?.userId ?? '').join('|');
   const arrivals = useMemo(() => {
     const now = performance.now();
+    // The server draws this page for many visitors: one must not find the previous one's arrival.
+    const joinedAt = typeof window === 'undefined' ? new Map<string, number>() : arrivedAtTable;
     // Whoever left walks in again if he comes back.
     const here = new Set(seated.map((slot) => slot?.userId));
     for (const id of [...joinedAt.keys()]) if (!here.has(id)) joinedAt.delete(id);

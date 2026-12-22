@@ -2578,7 +2578,8 @@ export function FootballGridFlowScreen() {
     // A `source` query never authorizes matchmaking: guests only ever arrive from
     // a room — or, for "Play now", start a practice bot match the server gates.
     autoStart: (source === 'matchmaking' && principal.kind === 'member' && !rejoining) || practiceBot,
-    startMode: practiceBot ? 'practice_bot' : 'queue',
+    // The only search a guest has, also after coming back to a running match.
+    startMode: principal.kind === 'guest' ? 'practice_bot' : 'queue',
     assetsReady: boardPreload.ready,
   });
   useFootballGridAnalytics({
@@ -2738,6 +2739,12 @@ export function FootballGridFlowScreen() {
     statsRef.current.timeouts += 1;
   }, [grid.turnResolved]);
 
+  // A match of another game is running: Play shows the way back into it.
+  const playingElsewhere = grid.refused && !grid.state && !grid.completed;
+  useEffect(() => {
+    if (playingElsewhere) router.replace('/play');
+  }, [playingElsewhere, router]);
+
   const handleCancel = () => {
     grid.actions.cancelSearch();
     router.push('/play');
@@ -2764,7 +2771,7 @@ export function FootballGridFlowScreen() {
   // Once a match (or an error) has been here, an empty screen is a new search the player asked for, with its Cancel.
   const [arrived, setArrived] = useState(false);
   if (!arrived && (grid.state || grid.completed || grid.error)) setArrived(true);
-  const guestIdle = !rejoining && principal.kind === 'guest' && !practiceBot && !grid.state && !grid.completed && grid.search.state === 'idle' && !grid.error;
+  const guestIdle = !rejoining && principal.kind === 'guest' && !practiceBot && searchCount === 0 && !grid.state && !grid.completed && grid.search.state === 'idle' && !grid.error;
   useEffect(() => {
     if (!guestIdle) return;
     const timer = window.setTimeout(() => router.replace('/play/friend'), 2_500);
@@ -2788,6 +2795,8 @@ export function FootballGridFlowScreen() {
       />
     );
   }
+
+  if (playingElsewhere) return <FootballGridNoticeScreen kind="loading" title={copy.loading} />;
 
   if (!grid.state && !grid.completed) {
     if (grid.error && grid.search.state === 'idle') {

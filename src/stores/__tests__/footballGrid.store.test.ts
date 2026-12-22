@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { gridCommandBusy, useFootballGridStore } from '../footballGrid.store';
+import { remembersLiveMatch } from '../liveMatchHint';
 import type { FootballGridState, FootballGridSeriesInfo } from '@/lib/realtime/socket.types';
 
 function state(overrides: Partial<FootballGridState> = {}): FootballGridState {
@@ -57,6 +58,18 @@ describe('footballGrid.store', () => {
     expect(useFootballGridStore.getState().state?.matchId).toBe('new-first');
     expect(useFootballGridStore.getState().rematch).toBeNull();
     expect(useFootballGridStore.getState().lastGameResult).toBeNull();
+  });
+
+  it('a reopened browser still knows of a series between two of its boards, not of one that is over', () => {
+    const series = (finished: boolean): FootballGridSeriesInfo => ({ seriesId: 's1', format: 'bo3', gameIndex: 1, targetWins: 2, wins: {}, draws: 0, winnerUserId: null, finished });
+    const show = (phase: FootballGridState['phase'], stateVersion: number, finished = false) => useFootballGridStore.getState()
+      .setState({ matchId: 'match-1', state: state({ phase, stateVersion }), series: series(finished), serverNow: new Date().toISOString() } as never);
+    show('turn', 1);
+    expect(remembersLiveMatch()).toBe(true);
+    show('terminal', 2);
+    expect(remembersLiveMatch()).toBe(true);
+    show('terminal', 3, true);
+    expect(remembersLiveMatch()).toBe(false);
   });
 
   it('ignores stale state snapshots and keeps the newest board claims', () => {
