@@ -22,7 +22,7 @@ import type { FootballGridState } from '@/lib/realtime/socket.types';
 import { GridWinLine } from '../components/GridWinLine';
 import { gridWinLine } from '../winLine';
 import type { WallHit, WallInput } from './GoalWallScene';
-import { MATCH_POINT } from './gridStage.copy';
+import { ALREADY_USED, MATCH_POINT } from './gridStage.copy';
 import { useStageLab } from '@/features/stage/lab/stageLab';
 import type { KickKind } from '@/features/stage/kicks';
 import { WALL_W, WALL_Z, onWall, threats, wallBottom, wallLayout, type WallRect } from './gridWall';
@@ -34,6 +34,11 @@ export interface GridMiss {
   key: string;
   userId: string;
   cell: number | null;
+  /**
+   * The answer was right for the square, but that footballer is already on the board: the wall says so instead of
+   * leaving it to look like a wrong answer. `cell` is the square he sits in, when this player is told who it was.
+   */
+  used?: { cell: number | null };
 }
 
 export interface GridWallStageProps {
@@ -64,6 +69,8 @@ const YOU = '#1CB0F6';
 const LAB_CELLS = ['Top left', 'Top', 'Top right', 'Left', 'Centre', 'Right', 'Bottom left', 'Bottom', 'Bottom right'].map((label, cell) => ({ label, cell }));
 const RIVAL = '#FF4B4B';
 const NO_CELLS: ReadonlySet<number> = new Set();
+/** How long the square already holding a refused footballer stays ringed. */
+const USED_SHOWN_MS = 4_200;
 
 interface Boxes {
   w: number;
@@ -226,6 +233,30 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the threats themselves
   }, [threatKey, locale, count]);
 
+  // A refused answer that was right but already on the board says why, once the ball is back out. Kept apart from
+  // `miss`: the rival may move again before the ball lands, and the reason must still be said.
+  const [used, setUsed] = useState<{ key: string; cell: number | null; delayMs: number; on: boolean; impact: number | null } | null>(null);
+  if (miss?.used) {
+    if (used?.key !== miss.key) setUsed({ key: miss.key, cell: miss.used.cell, delayMs: shooting && miss.cell !== null ? KICK_LAND_MS + 60 : 0, on: true, impact: impact?.id ?? null });
+    // Who it was can arrive a moment after the refusal itself.
+    else if (used.on && miss.used.cell !== null && used.cell !== miss.used.cell) setUsed({ ...used, cell: miss.used.cell });
+  }
+  // The daily's progress word takes the same place: a square won since the refusal (a ball landing after it, not the
+  // one still showing from before) is the newer news.
+  if (used?.on && count && impact && impact.id !== used.impact) setUsed({ ...used, on: false });
+  const usedKey = used?.on ? used.key : null;
+  const usedDelayMs = used?.delayMs ?? 0;
+  useEffect(() => {
+    if (!usedKey) return;
+    const id = window.setTimeout(() => setUsed((cur) => (cur && cur.key === usedKey ? { ...cur, on: false } : cur)), usedDelayMs + USED_SHOWN_MS);
+    return () => window.clearTimeout(id);
+  }, [usedKey, usedDelayMs]);
+  const usedWord = useMemo<CalloutWord | null>(
+    () => (usedKey ? { key: `used:${usedKey}`, text: ALREADY_USED[locale] ?? ALREADY_USED.en, tone: 'bad', delayMs: usedDelayMs } : null),
+    [usedKey, usedDelayMs, locale],
+  );
+  const usedCell = used?.on ? used.cell : null;
+
   /* ── the scene ── */
   const mouth = useMemo<WallRect>(() => {
     if (!boxes) return { x: 0, y: 0, w: 0, h: 0 };
@@ -283,6 +314,18 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
       {boxes && !line && [...mine.map((cell) => [cell, YOU] as const), ...theirs.map((cell) => [cell, RIVAL] as const)].map(([cell, tone]) => (
         <span key={`${tone}-${cell}`} aria-hidden data-grid-threat={cell} className="pointer-events-none absolute animate-pulse rounded-[18px] border-[3px]" style={{ left: boxes.cells[cell].x, top: boxes.cells[cell].y, width: boxes.cells[cell].w, height: boxes.cells[cell].h, borderColor: tone, boxShadow: `0 0 22px ${tone}, inset 0 0 18px ${tone}55` }} />
       ))}
+      {boxes && usedKey && usedCell !== null && boxes.cells[usedCell] && (
+        <motion.span
+          key={`used-${usedKey}`}
+          aria-hidden
+          data-grid-used={usedCell}
+          className="pointer-events-none absolute z-10 rounded-[18px] border-4 border-brand-yellow shadow-[0_0_26px_rgba(255,200,0,0.9),inset_0_0_18px_rgba(255,200,0,0.45)]"
+          style={{ left: boxes.cells[usedCell].x, top: boxes.cells[usedCell].y, width: boxes.cells[usedCell].w, height: boxes.cells[usedCell].h }}
+          initial={{ opacity: 0, scale: 1 }}
+          animate={mode.reduced ? { opacity: [0, 1, 1, 0] } : { opacity: [0, 1, 0.35, 1, 0.35, 1, 1, 0], scale: [1.18, 1, 1.05, 1, 1.05, 1, 1, 1] }}
+          transition={{ duration: USED_SHOWN_MS / 1000, delay: usedDelayMs / 1000, ease: 'easeInOut' }}
+        />
+      )}
       {impact && boxes && mode.wall && <Impact key={impact.id} box={boxes.cells[impact.cell]} tone={impact.tone} off={impact.off} />}
     </div>
   );
@@ -304,7 +347,14 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
         layout,
         // The daily has more to say under the board (its result, the rankings): beside the wall on a wide screen.
         dock: solo ? 'side' : 'foot',
-        flat: <div className="mx-auto w-full max-w-[28rem] px-3 pt-3"><div ref={mode.wall ? undefined : attach} className="relative">{inner}</div></div>,
+        flat: (
+          <div className="mx-auto w-full max-w-[28rem] px-3 pt-3">
+            <div ref={mode.wall ? undefined : attach} className="relative">
+              {inner}
+              {!mode.wall && <Callout word={usedWord} holdMs={2400} className="absolute inset-x-0 top-[38%] z-30" />}
+            </div>
+          </div>
+        ),
         pins: (
           <>
             <SetPin at={place} width={WALL_W} className="pointer-events-auto">
@@ -312,6 +362,7 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
               <div ref={mode.wall ? attach : undefined} className="relative w-[360px] sm:w-[470px]" data-grid-wall>{inner}</div>
             </SetPin>
             <Callout word={word} className="absolute inset-x-0 top-[24%] z-10" />
+            <Callout word={usedWord} holdMs={2400} className="absolute inset-x-0 top-[24%] z-10" />
           </>
         ),
       }}

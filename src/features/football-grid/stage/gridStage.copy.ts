@@ -15,3 +15,19 @@ export const MATCH_POINT: Record<Locale, string> = {
   ar: "نقطة واحدة للفوز",
   it: 'Ne manca una',
 };
+
+/** Over the wall when a right answer is refused because that footballer is already on the board. */
+export const ALREADY_USED: Record<Locale, string> = {
+  en: 'Already used',
+  ka: 'უკვე გამოყენებულია',
+  es: 'Ya usado',
+  tr: 'Zaten kullanıldı',
+  ru: 'Уже назван',
+  pt: 'Já usado',
+  de: 'Schon genannt',
+  fr: 'Déjà cité',
+  el: 'Ήδη χρησιμοποιήθηκε',
+  id: 'Sudah dipakai',
+  ar: 'مستخدم من قبل',
+  it: 'Già usato',
+};

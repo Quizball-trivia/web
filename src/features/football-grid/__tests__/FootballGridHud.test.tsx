@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { FootballGridState } from '@/lib/realtime/socket.types';
-import { FOOTBALL_GRID_COPY, FootballGridTurnPanel, GridHud, GridResultHero, gridFriendTarget } from '../FootballGridFlowScreen';
+import { FOOTBALL_GRID_COPY, FootballGridTurnPanel, GridHud, GridResultHero, gridFriendTarget, usedCellOf } from '../FootballGridFlowScreen';
 
 vi.mock('@/components/AvatarDisplay', () => ({ AvatarDisplay: () => <div data-testid="avatar" /> }));
 vi.mock('@/features/possession/components/MatchHudPrimitives', () => ({ MatchHudAvatar: () => <div data-testid="avatar" /> }));
@@ -119,4 +119,43 @@ it('only shows the typing field even on a legacy choice board', async () => {
   await waitFor(() => expect(document.querySelector('[data-grid-anchor="answer-input"]')).toBeVisible());
   expect(document.querySelector('[data-grid-anchor="options"]')).toBeNull();
   expect(screen.queryByText(/show four|pick from four/i)).toBeNull();
+});
+
+describe('a refused answer after the turn has passed', () => {
+  const panel = (refusal: 'wrong' | 'already_used' | null) => render(
+    <FootballGridTurnPanel state={turnState({ currentPlayerUserId: 'opp' })} locale="en" isMyTurn={false} selectedCell={null} roster={[]}
+      answer="" onAnswerChange={vi.fn()} onSubmit={vi.fn()} refusal={refusal} />,
+  );
+
+  it('says the footballer was already used, not just that the turn is the rival’s', () => {
+    panel('already_used');
+    expect(screen.getByRole('status').textContent).toBe(copy.alreadyUsed);
+    expect(document.querySelector('[data-grid-refusal="already_used"]')).not.toBeNull();
+  });
+
+  it('says a wrong answer did not match, and nothing when there was no refusal', () => {
+    const wrong = panel('wrong');
+    expect(screen.getByRole('status').textContent).toBe(copy.wrong);
+    wrong.unmount();
+    panel(null);
+    expect(document.querySelector('[data-grid-refusal]')).toBeNull();
+  });
+});
+
+describe('usedCellOf', () => {
+  const claim = (cellIndex: number, footballPlayerId: string) => ({ cellIndex, footballPlayerId, claimantUserId: 'opp', turnNumber: 1 });
+  const state = turnState({ claims: [claim(4, 'xavi'), claim(7, 'busquets')] });
+  const result = (overrides: Partial<Parameters<typeof usedCellOf>[1] & object> = {}) => ({ matchId: 'm1', outcome: 'already_used' as const, resolvedPlayerId: 'busquets', ...overrides });
+
+  it('finds the square that already holds the footballer the answer named', () => {
+    expect(usedCellOf(state, result())).toBe(7);
+  });
+
+  it('names no square for another outcome, another match, an unknown footballer or the rival’s answer', () => {
+    expect(usedCellOf(state, result({ outcome: 'wrong' }))).toBeNull();
+    expect(usedCellOf(state, result({ matchId: 'm2' }))).toBeNull();
+    expect(usedCellOf(state, result({ resolvedPlayerId: 'iniesta' }))).toBeNull();
+    expect(usedCellOf(state, result({ resolvedPlayerId: null }))).toBeNull();
+    expect(usedCellOf(state, null)).toBeNull();
+  });
 });
