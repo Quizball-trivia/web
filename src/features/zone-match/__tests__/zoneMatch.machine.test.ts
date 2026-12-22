@@ -445,6 +445,18 @@ describe('penalty shootout', () => {
     expect(s.shootout?.kicks.map((k) => k.result)).toEqual(['goal', 'saved', 'goal', 'saved', 'goal', 'saved']);
   });
 
+  it('scores a kick on the clock its question was asked with, not the one the code has now', () => {
+    let s = reducer(IDLE, { type: 'LAB_SHOOTOUT', categoryPool: categories, opener: 'player', now: 0 });
+    s = reducer(s, { type: 'ADVANCE', content, now: s.advanceAt! });
+    const asked = s.mcq!.startedAt;
+    const right = s.mcq!.question.correctIndex;
+    s = { ...s, advanceAt: asked + 12_000, mcq: { ...s.mcq!, deadline: asked + 12_000 } };
+    s = reducer(s, { type: 'ANSWER', side: 'player', index: right, now: asked + 8_000 });
+    s = reducer(s, { type: 'ANSWER', side: 'opponent', index: right, now: asked + 10_000 });
+    while (s.shootout!.kicks.length === 0) s = reducer(s, { type: 'ADVANCE', content, now: s.advanceAt! });
+    expect(s.shootout!.kicks[0].result).toBe('goal');
+  });
+
   it('a saved kick in sudden death decides it', () => {
     let s = reducer(IDLE, { type: 'LAB_SHOOTOUT', categoryPool: categories, opener: 'player', now: 0 });
     let now = 0;

@@ -7,7 +7,7 @@
  *   for the rest (First Touch, 50/50, Second Ball…);
  * - standing effects: Muddy Pitch patches round the victim, Fog rolling over the pitch (the armband, gloves and gold
  *   boots glow on the players' cut-outs: ZoneMatch3DCutouts);
- * - outcome effects from the script: ghost players (Tiki-Taka one-two, Park the Bus wall, which a Golden Boot bursts —
+ * - outcome effects from the script: ghost players (a Tiki-Taka one-two,
  *   drawn as translucent avatar cut-outs from `ghostRequests`), speed trails (sprints, Counter-Attack), the golden
  *   ball trail and the speed lines.
  *
@@ -173,6 +173,7 @@ const _v2 = new THREE.Vector3();
 export class CardEffectsEngine {
   readonly root = new THREE.Group();
   private trails: Record<ZoneSide, Ribbon>;
+  private hit!: THREE.Sprite;
   private ballTrails = { gold: new Ribbon('#FFC21A', 22, 0.11, 0.11, 0.85, false), white: new Ribbon('#DDEBFF', 26, 0.07, 0.07, 0.6, false) };
   private fogSprites: THREE.Sprite[] = [];
   private fogLevel = 0;
@@ -198,12 +199,31 @@ export class CardEffectsEngine {
   constructor(private readonly director: DuelDirector, private readonly labels: { varChecking: string; onlyBluff: string; cancelled: string }) {
     this.extras = new CardExtras(director);
     this.root.add(this.extras.root);
-    if (typeof window !== 'undefined' && window.matchMedia) this.extras.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof window !== 'undefined' && window.matchMedia) this.extras.reduced = this.director.calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.trails = {
       player: new Ribbon(SIDE_COLOR.player, 16, 0.7, 2.3, 0.32, true),
       opponent: new Ribbon(SIDE_COLOR.opponent, 16, 0.7, 2.3, 0.32, true),
     };
-    this.root.add(this.trails.player.mesh, this.trails.opponent.mesh, this.ballTrails.gold.mesh, this.ballTrails.white.mesh);
+    const burst = canvasTexture(128, 128, (ctx) => {
+      ctx.translate(64, 64);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      for (let i = 0; i < 20; i++) {
+        const r = i % 2 === 0 ? 62 : 26;
+        ctx.lineTo(r * Math.cos((i / 20) * Math.PI * 2), r * Math.sin((i / 20) * Math.PI * 2));
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(0, 0, 17, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    this.textures.push(burst);
+    this.hit = new THREE.Sprite(new THREE.SpriteMaterial({ map: burst, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
+    this.hit.renderOrder = 5;
+    this.hit.visible = false;
+    this.root.add(this.hit, this.trails.player.mesh, this.trails.opponent.mesh, this.ballTrails.gold.mesh, this.ballTrails.white.mesh);
 
     // Fog banks.
     const cloud = canvasTexture(128, 128, (ctx) => {
@@ -347,7 +367,7 @@ export class CardEffectsEngine {
     this.takeMoment(fx, now);
     const sfx = this.director.scriptFx;
 
-    // Ghost players: the script's (Tiki-Taka, the bus) plus a Dummy Run decoy.
+    // Ghost players: the script's (Tiki-Taka) plus a Dummy Run decoy.
     const requests: GhostFx[] = [...sfx.ghosts];
     const dummy = this.shots.dummy;
     if (dummy) {
@@ -372,6 +392,17 @@ export class CardEffectsEngine {
     for (const kind of ['gold', 'white'] as const) {
       const on = sfx.ballTrail === kind;
       this.ballTrails[kind].update(on ? this.director.ballPosition() : null, on, dt);
+    }
+    // The ball off the woodwork or the gloves: a burst where it hit.
+    this.hit.visible = sfx.hit !== null && sfx.hit.age < 0.4;
+    if (sfx.hit && this.hit.visible) {
+      const k = sfx.hit.age / 0.4;
+      this.hit.position.set(sfx.hit.x, sfx.hit.y, sfx.hit.z);
+      this.hit.scale.setScalar((sfx.hit.hard ? 2.4 : 1.6) * (0.35 + 0.65 * (1 - (1 - k) ** 3)));
+      const material = this.hit.material as THREE.SpriteMaterial;
+      material.opacity = 1 - k * k;
+      material.color.set(sfx.hit.hard ? '#FFE500' : '#FFFFFF');
+      this.busy = true;
     }
     if (speedLines) {
       const rush = this.director.rushLevel();
@@ -576,7 +607,7 @@ export class CardEffectsEngine {
       mesh.geometry.dispose();
       (mesh.material as THREE.Material).dispose();
     }
-    for (const sprite of [...this.fogSprites, this.yellow, this.varScreen, this.shield, this.blocked, this.subBoard]) sprite.material.dispose();
+    for (const sprite of [...this.fogSprites, this.hit, this.yellow, this.varScreen, this.shield, this.blocked, this.subBoard]) sprite.material.dispose();
     for (const texture of [...this.textures, ...this.iconCache.values()]) texture.dispose();
     this.varResult?.dispose();
     this.extras.dispose();

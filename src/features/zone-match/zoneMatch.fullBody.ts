@@ -374,7 +374,7 @@ export function footAt(side: Side, x: number, y: number, bodyX: number, bodyY: n
 export const GROUND_Y = FULL_GROUND * FULL_H;
 
 /** A pose with both boots flat on the ground at these ankle positions. */
-function stance(footL: number, footR: number, bodyX: number, bodyY: number, lean: number): FullBodyPose {
+export function stance(footL: number, footR: number, bodyX: number, bodyY: number, lean: number): FullBodyPose {
   const l = plant('L', footL, bodyX, bodyY);
   const r = plant('R', footR, bodyX, bodyY);
   return { hipL: l.hip, kneeL: l.knee, ankleL: l.ankle, hipR: r.hip, kneeR: r.knee, ankleR: r.ankle, lean, bodyX, bodyY };

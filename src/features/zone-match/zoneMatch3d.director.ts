@@ -16,35 +16,25 @@
  */
 
 import * as THREE from 'three';
-import { CELEBRATION_CYCLE, CELEBRATION_LIST, CLASSIC_CELEBRATION } from './zoneMatch.celebrations';
-import { DEFAULT_CELEBRATIONS } from '@/features/locker-games/shuffle';
 import { bounceHeight, shotFlight } from '@/features/mini-games/lib/ballPhysics';
-import { sampleSavedBall, type KeeperSaveStyle } from '@/features/mini-games/lib/keeperSaves';
+import type { KeeperSaveStyle } from '@/features/mini-games/lib/keeperSaves';
 import { GLOVES_SAVE_NOTE } from './zoneMatch.machine';
 import { otherZoneSide, type BattleOutcome, type Possession, type ZoneSide } from './zoneMatch.rules';
 import { NO_CARDS, hasResult, type ScriptCards } from './zoneMatch3d.fx';
 import {
   STAND,
-  backpedalPose,
-  celebratePose,
-  crouchPose,
   divePose,
   groundPoints,
-  idlePose,
-  jockeyPose,
   keeperSetPose,
   mixPose,
   runPose,
   runStep,
   slidePose,
-  strikePose,
   FULL_GROUND,
   FULL_H,
   FULL_W,
   ARMS_REST,
   mixArms,
-  reachArm,
-  type ArmPose,
   type FullBodyPose,
 } from './zoneMatch.fullBody';
 import {
@@ -61,6 +51,58 @@ import {
   zoneIndex,
   type DuelSpots,
 } from './zoneMatch3d.layout';
+
+import { DRIBBLES, LOOSE_BALLS, dribble, looseBall } from './zoneMatch3d.dribbles';
+import { BOX_GOALS, BOX_MISSES, BOX_SAVES, boxShot, forPenalty } from './zoneMatch3d.shots';
+import {
+  BODY_HALF,
+  CUTOUT_BASE,
+  CUTOUT_H,
+  HANDS_AT,
+  KEEPER_ARMS_FLARE,
+  KEEPER_ARMS_HOLD,
+  KEEPER_ARMS_SET,
+  KEEPER_ARMS_UP,
+  KEEPER_ARMS_WIDE,
+  MOVES,
+  blankPose,
+  clipPose,
+  lean,
+  type CutoutPose,
+} from './zoneMatch3d.clips';
+import {
+  KEEPER_CONTACT_S,
+  NET_WATCH,
+  NO_FX,
+  REPLAY_NET_WATCH,
+  STRIKE_CONTACT,
+  STRIKE_RATE,
+  bump,
+  celebrationClip,
+  easeInOut,
+  fx,
+  intoTheNet,
+  lerp,
+  netCam,
+  ramp,
+  scriptTime,
+  seg,
+  smooth,
+  type ActorFrame,
+  type BallFrame,
+  type CamHint,
+  type Celebrations,
+  type GhostFx,
+  type GoalBeats,
+  type KeeperFrame,
+  type MoveFrame,
+  type Script,
+  type ScriptFx,
+  type TackleSpec,
+} from './zoneMatch3d.script';
+
+export { CUTOUT_ASPECT, CUTOUT_BASE, CUTOUT_H, GLOVED_ARMS, blankPose, clipPose, type CutoutPose } from './zoneMatch3d.clips';
+export { CELEBRATIONS, NO_FX, celebrationClip, intoTheNet, realTime, type GhostFx, type GoalBeats, type ScriptFx } from './zoneMatch3d.script';
 
 export type DirectorMode = 'idle' | 'bullet' | 'sky' | 'outcome';
 
@@ -83,6 +125,8 @@ export interface DirectorInput {
   celebrations?: Partial<Record<ZoneSide, string>>;
   /** Cards that shape the outcome animation. */
   cards: ScriptCards;
+  /** A penalty kick: only the shots and saves a penalty can have. */
+  penalty?: boolean;
   /** Snap everyone to the duel spots when this input starts (the dev animation lab's replay). */
   cut?: boolean;
   /**
@@ -92,88 +136,6 @@ export interface DirectorInput {
   replay?: { arm(beats: GoalBeats): void };
 }
 
-/** A goal's beats, in seconds from its script's start: the boot meets the ball, the ball meets the net, the scorer starts to celebrate. */
-export interface GoalBeats {
-  contact: number;
-  arrival: number;
-  celebrate: number;
-}
-
-type ClipName = string;
-interface MoveFrame {
-  kind: 'move';
-  x: number;
-  z: number;
-  yaw?: number;
-  /** 'run' = the dribble cycle synced to ground speed. */
-  clip: ClipName | 'run';
-  time?: number;
-  loop?: boolean;
-  blend?: number;
-  /** Place the rig so its striking boot meets the ball at this point. */
-  alignKick?: { x: number; z: number };
-  /** Ease towards the frame instead of jumping (bullet time). */
-  glide?: boolean;
-  /** Moving arms instead of the art's own (holding something up). */
-  arms?: ArmPose;
-}
-interface KeeperFrame {
-  kind: 'keeper';
-  x: number;
-  z: number;
-  yaw: number;
-  time: number;
-  target: [number, number];
-  style: KeeperSaveStyle;
-}
-type ActorFrame = MoveFrame | KeeperFrame | { kind: 'tackle' } | { kind: 'hold' } | { kind: 'settle' };
-type BallFrame =
-  | { kind: 'feet'; side: ZoneSide }
-  | { kind: 'at'; x: number; y: number; z: number; glide?: boolean }
-  | { kind: 'catch'; side: ZoneSide }
-  | { kind: 'loose' }
-  | { kind: 'settle' };
-interface CamHint {
-  focus: { x: number; z: number };
-  span: number;
-  /** Bullet time: circle the focus, centred on this yaw (0 = the +z touchline camera). */
-  orbit?: number;
-  /** A fixed camera position looking at the focus (at `lookY`), instead of the touchline framing. */
-  from?: { x: number; y: number; z: number };
-  lookY?: number;
-}
-interface TackleSpec {
-  start: number;
-  end: number;
-  runner: ZoneSide;
-  origin: { x: number; z: number };
-  theta: number;
-  /** Start spots in the tackle's frame (runner attacking +x from `origin`). */
-  canon: { runner: { x: number; z: number }; defender: { x: number; z: number } };
-}
-interface Script {
-  kind: string;
-  /** After this every actor and the ball settle; Infinity = hold until the next step (a goal). */
-  end: number;
-  actor(side: ZoneSide, t: number): ActorFrame;
-  ball(t: number): BallFrame;
-  lit(t: number): ZoneSide;
-  cam?(t: number): CamHint | null;
-  tackle?: TackleSpec;
-  /** Card effects on top (keeps running after `end`, while the outcome lasts). */
-  fx?(t: number): ScriptFx;
-  /** A goal's beats, in seconds from the script's start: the boot meets the ball, the ball meets the net. */
-  beats?: GoalBeats;
-  /** The full-time replay's camera (DirectorInput.replay); null hands back to `cam`. */
-  replayCam?(t: number, aspect: number): CamHint | null;
-}
-
-const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
-const seg = (t: number, t0: number, t1: number) => clamp01((t - t0) / (t1 - t0));
-const smooth = (t: number) => { const u = clamp01(t); return u * u * (3 - 2 * u); };
-const easeInOut = (t: number) => { const u = clamp01(t); return u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2; };
-const lerp = THREE.MathUtils.lerp;
-const bump = (x: number, centre: number, width: number) => Math.exp(-(((x - centre) / width) ** 2));
 const GRAVITY = 15;
 const BLEND_IN = 0.35;
 /** The broadcast lens (the Canvas camera's fov). */
@@ -193,38 +155,50 @@ const SPLIT_CLEAR = 0.25;
 const SPLIT_EDGE = 0.95;
 /** A card this wide (share of the half-width) or wider still leaves the figures this much room to fit into. */
 const SPLIT_MIN_ROOM = 0.12;
-/** A beaten player's arms: out low, palms up. */
-const GROAN_ARMS: ArmPose = {
-  L: { upper: -34, fore: -68, hand: -68, shape: 'open' },
-  R: { upper: 34, fore: 68, hand: 68, shape: 'open' },
-};
-/** Every goal gets the next of these (zoneMatch.celebrations), so a match doesn't repeat one. */
-export const CELEBRATIONS = CELEBRATION_CYCLE.map((c) => `celebrate_${c.id}`);
-const CELEBRATION_BY_CLIP = new Map([...CELEBRATION_LIST, CLASSIC_CELEBRATION].map((c) => [`celebrate_${c.id}`, c]));
-type Celebrations = DirectorInput['celebrations'];
-/** The free celebrations everyone has, as clips: a scorer whose celebration isn't known gets the seed's turn in these. */
-const DEFAULT_CLIPS = DEFAULT_CELEBRATIONS.map((id) => `celebrate_${id}`);
-/**
- * The scorer's celebration (owner 12-16): the one they equipped, exactly (the free Classic Jump included); the seed's
- * turn in the free default set only when theirs isn't known (an older match, an unknown id).
- */
-export function celebrationClip(seed: number, scorer: ZoneSide, own?: Celebrations): string {
-  const id = own?.[scorer];
-  const clip = id ? `celebrate_${id}` : null;
-  return clip && CELEBRATION_BY_CLIP.has(clip) ? clip : DEFAULT_CLIPS[Math.abs(seed) % DEFAULT_CLIPS.length];
-}
 /** How a goal goes in: the seed cycles through them unless a card decides the shot. */
-export const GOAL_STYLES = ['drive', 'low', 'curl', 'chip'] as const;
+const FINISHES = ['drive', 'low', 'curl', 'chip'] as const;
+type Finish = (typeof FINISHES)[number];
+/** The order they come in: never two alike in a row. */
+export const GOAL_STYLES = ['drive', 'postIn', 'chip', 'fingertip', 'low', 'round', 'curl', 'barIn', 'panenka', 'near', 'volley', 'dummy', 'knuckle'] as const satisfies readonly (Finish | (typeof BOX_GOALS)[number])[];
 export type GoalStyle = (typeof GOAL_STYLES)[number];
+/** How the keeper stops a shot, likewise ('catch': the full-length dive that holds it). */
+export const SAVE_STYLES = ['catch', 'tipOver', 'feet', 'roundPost', 'claim', 'smother', 'beat', 'tipPost', 'scorpion'] as const satisfies readonly ('catch' | (typeof BOX_SAVES)[number])[];
+/** How the attacker beats his man, likewise ('swerve': round him with the ball at his feet; the last four are the cards'). */
+export const DRIBBLE_STYLES = ['swerve', ...DRIBBLES, 'sprint', 'flick', 'tiki', 'longBall'] as const;
+/** How the ball runs loose when both are wrong away from goal ('ricochet': off one, then the other). */
+export const LOOSE_STYLES = ['ricochet', ...LOOSE_BALLS] as const;
+/** Every place of a list once, in an order of the round's own (round 0: as listed). */
+function shuffled(length: number, round: number): number[] {
+  const order = Array.from({ length }, (_, i) => i);
+  if (round === 0) return order;
+  let state = Math.imul(round + length * 7919, 0x9e3779b1) >>> 0;
+  for (let i = length - 1; i > 0; i -= 1) {
+    state = Math.imul(state ^ (state >>> 15), 0x2c1b3c6d) >>> 0;
+    state = (state ^ (state >>> 12)) >>> 0;
+    const j = state % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+/**
+ * The seed's turn in a list: every one comes once before any comes again, and each time round in another order. The seed
+ * starts at the match's own number, so two matches differ while both its players see the same.
+ */
+export function turn<T>(list: readonly T[], seed: number): T {
+  const n = list.length;
+  const at = Math.abs(seed);
+  const round = Math.floor(at / n);
+  const order = shuffled(n, round);
+  // Not the one the last round ended on.
+  if (round > 0 && n > 2 && order[0] === shuffled(n, round - 1)[n - 1]) [order[0], order[1]] = [order[1], order[0]];
+  return list[order[at % n]];
+}
 /** How the defender wins the ball away from goal, likewise. */
-export const TACKLE_STYLES = ['slide', 'poke', 'recovery', 'intercept'] as const;
+export const TACKLE_STYLES = ['slide', 'poke', 'recovery', 'intercept', 'breakaway', 'longBallCut'] as const;
 export type TackleStyle = (typeof TACKLE_STYLES)[number];
-/** Strike clips are sampled faster than authored; boot meets ball at clip time 0.8 (as in Road to Goal). */
-const STRIKE_RATE = 0.8 / 0.45;
 /** Sky shot: each player this far either side of the duel's ball, a step towards the camera. */
 const SKY_GAP = 2.3;
 const SKY_Z = 1.2;
-const STRIKE_CONTACT = 0.45;
 /** How far a curler swings out of line at the middle of its flight (world units). */
 const CURL_BEND = 3.6;
 
@@ -243,52 +217,6 @@ function idleFrame(spots: DuelSpots, role: 'attacker' | 'defender'): MoveFrame {
   if (role === 'attacker') return { kind: 'move', x: spot.x, z: spot.z, yaw: spot.yaw, clip: spots.keeper ? 'stance_power' : 'outfield_idle' };
   return { kind: 'move', x: spot.x, z: spot.z, yaw: spot.yaw, clip: spots.keeper ? 'keeper_idle' : 'jockey' };
 }
-
-/** A translucent "ghost" player (Tiki-Taka teammate, Park the Bus wall, Dummy Run decoy) in `side`'s colours. */
-export interface GhostFx {
-  side: ZoneSide;
-  x: number;
-  y: number;
-  z: number;
-  yaw: number;
-  clip: string;
-  time: number;
-  opacity: number;
-  /** Dummy Run's decoy: wears a "?" and dissolves as the bluff is revealed. */
-  bluff?: boolean;
-}
-
-/** What an outcome script adds on top of the players and the ball (drawn by ZoneMatch3DEffects). */
-export interface ScriptFx {
-  ghosts: GhostFx[];
-  /** Players leaving a speed trail. */
-  trail: ZoneSide[];
-  /** The ball's trail: Golden Boot's gold, or the arc of a Long Ball. */
-  ballTrail: 'gold' | 'white' | null;
-  /** Golden Boot: whose boots glow (0–1 strength). */
-  goldBoots: { side: ZoneSide; glow: number } | null;
-  /** Goalkeeper Gloves in use this outcome (the save, or beaten by a Golden Boot), and a flash at the touch. */
-  gloves: { side: ZoneSide; flash: number; beaten: boolean } | null;
-  /** Camera rush / speed lines, 0–1. */
-  rush: number;
-  /**
-   * Park the Bus: the bus parked across the attack at (x, z) facing `dir`; `enter` 0–1 drives it in from its waiting
-   * spot on the far side; `burst` 0–1 knocks it aside (Golden Boot).
-   */
-  bus: { x: number; z: number; dir: number; burst: number; enter?: number } | null;
-  /** Long Ball: its dotted trajectory, drawn from (x0, z0) to (x1, z1) peaking at `height`. */
-  arc: { x0: number; z0: number; x1: number; z1: number; height: number; fade: number } | null;
-}
-
-export const NO_FX: ScriptFx = { ghosts: [], trail: [], ballTrail: null, goldBoots: null, gloves: null, rush: 0, bus: null, arc: null };
-const fx = (patch: Partial<ScriptFx>): ScriptFx => ({ ...NO_FX, ...patch });
-
-/** Park the Bus: the bus across the attack at `x` (pushed aside from `burstAt`, by a Golden Boot). */
-function busAt(x: number, z: number, dir: number, t: number, burstAt = Infinity, enter = 1): ScriptFx['bus'] {
-  return { x, z, dir, burst: Number.isFinite(burstAt) ? seg(t, burstAt, burstAt + 0.45) : 0, enter };
-}
-
-const ramp = (t: number, t0: number, t1: number, fadeIn = 0.25, fadeOut = 0.35) => smooth(seg(t, t0, t0 + fadeIn)) * (1 - smooth(seg(t, t1 - fadeOut, t1)));
 
 interface AdvanceOpts {
   /** Captain's Armband moved it two zones: sprint burst. */
@@ -335,7 +263,7 @@ function advanceScript(from: Possession, next: Possession, opts: AdvanceOpts = {
   })();
   return {
     kind: 'advance',
-    end: 3.3,
+    end: Math.max(runEnd, chaseEnd) + 0.02,
     actor(side, t) {
       if (side === A) {
         if (t < runEnd) return { kind: 'move', ...attackerAt(t), clip: 'run' };
@@ -392,7 +320,7 @@ function advanceScript(from: Possession, next: Possession, opts: AdvanceOpts = {
             opacity: 0.55 * ramp(t, 0.15, 2.1, 0.3, 0.5),
           }]
         : [];
-      return fx({ rush, trail: opts.sprint && t < runEnd + 0.2 ? [A] : [], ghosts });
+      return fx({ rush, trail: opts.sprint && t > 0.15 && t < runEnd + 0.2 ? [A] : [], ghosts });
     },
     // Stay with the runner (the defender is left behind).
     cam: (t) => (t > 0.3 && t < runEnd ? { focus: attackerAt(t + 0.25), span: opts.sprint ? 6 : 7.5 } : null),
@@ -404,58 +332,20 @@ interface ShotOpts {
   lead?: number;
   /** Golden Boot: gold boots and a golden trail. */
   golden?: boolean;
-  /** Golden Boot beats Park the Bus: the ball goes through a ghost wall. */
-  throughBus?: boolean;
   /** Golden Boot beats Goalkeeper Gloves: the keeper gets glowing gloves to it, and it goes in anyway. */
   throughGloves?: boolean;
   /** Long Ball: a lob straight in from where the attacker stands. */
   lob?: boolean;
   /** Captain's Armband: sprint before the long-range strike. */
   sprint?: boolean;
-  /** Park the Bus at a shot: a ghost wall blocks it instead of the keeper. */
-  wall?: boolean;
   /** Goalkeeper Gloves make the save. */
   gloves?: boolean;
   /** How an ordinary goal goes in (cards that decide the shot leave it at 'drive'). */
-  style?: GoalStyle;
+  style?: Finish;
 }
 
-/** A shot (or, from further out, a dribble then a long-range strike): goal, keeper save, parry or block. */
-/** How far a goal stretches the back of the net, and how long the net holds the ball before throwing it back. */
-const NET_GIVE = 1.2;
-const NET_HOLD = 0.34;
-/** The camera stays on the net this long after the ball hits it, before going to the scorer. */
-const NET_WATCH = 0.8;
-/** The full-time replay's own angle lets go sooner: the scorer's run to celebrate would cross right in front of it. */
-const REPLAY_NET_WATCH = 0.4;
-
-/**
- * A goal's ball from the moment it meets the back of the net at `contact` (coming from `from`): it carries on into
- * the net, stretching it out behind the goal (the cloth net is pushed by the ball itself, zoneMatch3d.net), the net
- * throws it back out, and it drops into the goal, bouncing and rolling to a stop inside it.
- */
-/** Close on the goal a shot is going into, from the pitch side, for the net taking the ball. */
-// Wide enough for the keeper's whole dive beside the ball (6.5 cropped his head and arm on a phone, QA 12-09).
-const netCam = (pocket: { x: number; z: number }, d: number): CamHint => ({ focus: { x: pocket.x - d * 2.2, z: pocket.z * 0.5 }, span: 8.5 });
-
-export function intoTheNet(out: THREE.Vector3, from: THREE.Vector3, contact: THREE.Vector3, after: number): THREE.Vector3 {
-  const hx = contact.x - from.x;
-  const hz = contact.z - from.z;
-  const len = Math.hypot(hx, hz) || 1;
-  const ux = hx / len;
-  const uz = hz / len;
-  if (after < NET_HOLD) {
-    const k = after / NET_HOLD;
-    const give = NET_GIVE * Math.sin(Math.PI * k) * Math.exp(-1.4 * k);
-    return out.set(contact.x + ux * give, contact.y - 1.5 * after * after, contact.z + uz * give);
-  }
-  const free = after - NET_HOLD;
-  const back = 0.8 * (1 - Math.exp(-2.5 * free));
-  const y = bounceHeight(contact.y - 1.5 * NET_HOLD * NET_HOLD, -1, free, BALL_R, 0.4);
-  return out.set(contact.x - ux * back, y, contact.z - uz * back);
-}
-
-function shotScript(from: Possession, result: 'goal' | 'save' | 'parry' | 'block', seed: number, opts: ShotOpts = {}, own?: Celebrations): Script {
+/** A shot (or, from further out, a dribble then a long-range strike): goal, keeper save or block. */
+function shotScript(from: Possession, result: 'goal' | 'save' | 'block', seed: number, opts: ShotOpts = {}, own?: Celebrations): Script {
   const lead = opts.lead ?? 0;
   const A = from.attacker;
   const D = otherZoneSide(A);
@@ -468,12 +358,11 @@ function shotScript(from: Possession, result: 'goal' | 'save' | 'parry' | 'block
   const strikeT = runEnd + 0.3;
   const contactT = strikeT + STRIKE_CONTACT;
   const ball0 = new THREE.Vector3(ballX0, BALL_R, ballZ0);
-  const wallX = ballX0 + d * 3.6;
   // Keeper-local x: positive towards the net pocket's side (a beaten keeper dives the other way).
   const side = pocketRigSide(A);
-  const style: GoalStyle = result === 'goal' ? opts.style ?? 'drive' : 'drive';
+  const style: Finish = result === 'goal' ? opts.style ?? 'drive' : 'drive';
   const lofted = opts.lob || style === 'chip';
-  const beatenDive: Record<GoalStyle, [number, number]> = {
+  const beatenDive: Record<Finish, [number, number]> = {
     drive: [-1.8 * side, 1.3],
     // The wrong way, along the grass.
     low: [-1.5 * side, 0.3],
@@ -485,17 +374,14 @@ function shotScript(from: Possession, result: 'goal' | 'save' | 'parry' | 'block
   const keeperTarget: [number, number] =
     result === 'goal' ? (opts.throughGloves ? [1.55 * side, 1.15] : beatenDive[style]) : result === 'save' ? [1.5 * side, 1.25] : [1.5 * side, 0.95];
   const saveStyle: KeeperSaveStyle = result === 'save' ? 'catch' : 'parry';
-  const contactLocal = new THREE.Vector3(keeperTarget[0], keeperTarget[1], 0.42);
   const pocket = netPocket(A);
   const target =
     result === 'goal'
       ? new THREE.Vector3(pocket.x, style === 'low' ? 0.35 : style === 'chip' ? 1.5 : pocket.y, pocket.z)
-      : result === 'block' && opts.wall
-        ? new THREE.Vector3(wallX - d * 0.4, 1.1, ballZ0)
-        : (() => {
-            const w = keeperLocalToWorld(A, keeperTarget[0], keeperTarget[1], 0.42);
-            return new THREE.Vector3(w.x, w.y, w.z);
-          })();
+      : (() => {
+          const w = keeperLocalToWorld(A, keeperTarget[0], keeperTarget[1], 0.42);
+          return new THREE.Vector3(w.x, w.y, w.z);
+        })();
   const dist = ball0.distanceTo(target);
   const flight = opts.lob ? 1.7 : style === 'chip' ? 1.25 : style === 'curl' ? THREE.MathUtils.clamp(dist / 15, 0.55, 1.1) : THREE.MathUtils.clamp(dist / 19, 0.35, 1.0);
   const arrival = contactT + flight;
@@ -504,17 +390,16 @@ function shotScript(from: Possession, result: 'goal' | 'save' | 'parry' | 'block
   const keeperT0 = result === 'goal' && !keeperReacts ? contactT - 0.55 : arrival - KEEPER_CONTACT_S - (keeperReacts ? 0.08 : 0);
   // Golden Boot through the gloves: the moment the ball passes the keeper's hands.
   const glovesTouch = arrival - flight * 0.12;
-  const wallPass = contactT + flight * Math.min(1, 3.6 / Math.max(dist, 1));
   const shotYaw = yawToward(target.x - ballX0, target.z - ballZ0);
   const strikeEnd = strikeT + 0.95;
   const celebrateFrom = { x: ballX0 - d * 0.8, z: ballZ0 };
   const celebrateTo = keeper ? { x: ballX0 + d * 1.2, z: Math.min(PITCH_HALF_W - 3, ballZ0 + 5) } : { x: ballX0 + d * 4, z: Math.min(PITCH_HALF_W - 3, ballZ0 + 3) };
-  const celebrateAt = strikeEnd + (keeper ? 0.75 : 0.45);
+  // Not before the camera has left the net for him.
+  const celebrateAt = Math.max(strikeEnd + (keeper ? 0.75 : 0.45), arrival + NET_WATCH);
   const celebration = celebrationClip(seed, A, own);
   const tmp = new THREE.Vector3();
   const reboundTo = { x: s0.ball.x, z: s0.ball.z };
   const end = result === 'goal' ? Infinity : (result === 'save' ? 2.75 : 2.5) + lead;
-  const keeperActs = keeper && !(result === 'block' && opts.wall);
   return {
     kind: `shot-${result}`,
     end,
@@ -541,7 +426,7 @@ function shotScript(from: Possession, result: 'goal' | 'save' | 'parry' | 'block
       }
       // Defender.
       if (keeper) {
-        if (!keeperActs || t < keeperT0 - 0.05) {
+        if (t < keeperT0 - 0.05) {
           return t < end ? { kind: 'move', x: s0.defender.x, z: s0.defender.z, yaw: s0.defender.yaw, clip: 'keeper_idle' } : { kind: 'settle' };
         }
         // The dive, the landing and getting up again (holding a caught ball) all run on the keeper's clock.
@@ -587,16 +472,10 @@ function shotScript(from: Possession, result: 'goal' | 'save' | 'parry' | 'block
         return { kind: 'at', x: tmp.x, y: tmp.y, z: tmp.z };
       }
       if (result === 'save') return t < end ? { kind: 'catch', side: D } : { kind: 'settle' };
-      if (result === 'block') {
-        // Back to the shooter's feet, off the keeper's hands or the wall.
-        const k = seg(after, 0, 0.9);
-        const y = Math.max(BALL_R, lerp(target.y, BALL_R, k) + 2.2 * k * (1 - k));
-        return after < 0.9 ? { kind: 'at', x: lerp(target.x, reboundTo.x, easeInOut(k)), y, z: lerp(target.z, reboundTo.z, easeInOut(k)) } : { kind: 'settle' };
-      }
-      if (after > 1.25) return { kind: 'loose' };
-      sampleSavedBall(tmp, contactLocal, contactLocal, after, 'parry', BALL_R / PLAYER_SCALE);
-      const w = keeperLocalToWorld(A, tmp.x, tmp.y, tmp.z);
-      return { kind: 'at', x: w.x, y: Math.max(BALL_R, w.y), z: w.z };
+      // Blocked: back to the shooter's feet, off the keeper's hands.
+      const k = seg(after, 0, 0.9);
+      const y = Math.max(BALL_R, lerp(target.y, BALL_R, k) + 2.2 * k * (1 - k));
+      return after < 0.9 ? { kind: 'at', x: lerp(target.x, reboundTo.x, easeInOut(k)), y, z: lerp(target.z, reboundTo.z, easeInOut(k)) } : { kind: 'settle' };
     },
     lit: (t) => (result === 'goal' || result === 'block' || t < arrival ? A : D),
     ...(result === 'goal' ? { beats: { contact: contactT, arrival, celebrate: celebrateAt } } : {}),
@@ -624,15 +503,12 @@ function shotScript(from: Possession, result: 'goal' | 'save' | 'parry' | 'block
       return null;
     },
     fx(t) {
-      // The bus parked across the shot: the ball cannons off it, or a Golden Boot blasts it aside.
-      const bus = opts.throughBus ? busAt(wallX, ballZ0, d, t, wallPass) : opts.wall ? busAt(wallX, ballZ0, d, t) : null;
       const goldBoots = opts.golden && t < strikeEnd + 0.4 ? { side: A, glow: 0.45 + 0.55 * ramp(t, strikeT - 0.3, strikeEnd + 0.4, 0.3, 0.4) } : null;
       const gloves =
         opts.throughGloves ? { side: D, flash: ramp(t, glovesTouch - 0.1, glovesTouch + 0.35, 0.1, 0.25), beaten: t > glovesTouch }
         : opts.gloves ? { side: D, flash: ramp(t, arrival - 0.1, arrival + 0.5, 0.1, 0.3), beaten: false }
         : null;
       return fx({
-        bus,
         goldBoots,
         ballTrail: opts.golden && t > contactT && t < arrival + 0.5 ? 'gold' : (lofted || style !== 'drive') && t > contactT && t < arrival + 0.3 ? 'white' : null,
         gloves,
@@ -761,17 +637,14 @@ function looseBallScript(from: Possession): Script {
   };
 }
 
-/**
- * Park the Bus: the attacker sets off; the defender drives the bus in across his path from the far side just as he gets
- * there; he runs into it, the ball cannons back off it, and he resets.
- */
+/** No ground: the attacker runs at him, the defender steps up and blocks the ball straight back to him. */
 function blockedScript(from: Possession): Script {
   const A = from.attacker;
   const s0 = duelSpots(from);
   const d = s0.dir;
   const push = { x: s0.attacker.x + d * 1.0, z: s0.attacker.z };
-  const wallX = s0.attacker.x + d * 3.2;
-  const hit = { x: wallX - d * 0.45, z: push.z };
+  const block = { x: s0.attacker.x + d * 3.2, z: push.z };
+  const hit = { x: block.x - d * 0.6, z: push.z };
   return {
     kind: 'blocked',
     end: 2.2,
@@ -788,7 +661,10 @@ function blockedScript(from: Possession): Script {
         }
         return { kind: 'settle' };
       }
-      if (t < 1.6) return { kind: 'move', x: s0.defender.x, z: s0.defender.z, yaw: s0.defender.yaw, clip: 'jockey', time: t * 1.6 };
+      if (t < 1.6) {
+        const k = smooth(seg(t, 0.1, 0.6));
+        return { kind: 'move', x: lerp(s0.defender.x, block.x, k), z: lerp(s0.defender.z, block.z, k), yaw: s0.defender.yaw, clip: 'jockey', time: t * 1.6 };
+      }
       return { kind: 'settle' };
     },
     ball(t) {
@@ -804,7 +680,7 @@ function blockedScript(from: Possession): Script {
       return { kind: 'feet', side: A };
     },
     lit: () => A,
-    fx: (t) => fx({ bus: busAt(wallX, push.z, d, t, Infinity, smooth(seg(t, 0.05, 0.55))) }),
+    fx: (t) => fx({ hit: t >= 0.68 && t < 1.28 ? { ...hit, y: 0.5, age: t - 0.68, hard: false } : null }),
   };
 }
 
@@ -821,7 +697,7 @@ function longBallScript(from: Possession, next: Possession, lands: boolean): Scr
   const land = lands ? { x: s1.ball.x, z: s1.ball.z } : { x: s0.defender.x - d * 0.5, z: s0.defender.z };
   const flight = lands ? 1.55 : 0.75;
   const arrival = contactT + flight;
-  const height = lands ? 6.5 : 2.2;
+  const height = lands ? 4 : 2.2;
   const runTo = lands ? s1.attacker : s0.attacker;
   const ballAt = (t: number) => {
     const k = seg(t, contactT, arrival);
@@ -868,63 +744,9 @@ function longBallScript(from: Possession, next: Possession, lands: boolean): Scr
     cam: (t) => {
       if (t < contactT || t > arrival + 0.2) return null;
       const b = ballAt(Math.min(t + 0.15, arrival));
-      return { focus: { x: b.x, z: b.z * 0.5 }, span: 9, lookY: 1.3 + b.y * 0.55 };
+      return { focus: { x: b.x, z: b.z * 0.5 }, span: 9, lookY: 1.3 + b.y * 0.3 };
     },
-    fx: (t) =>
-      fx({
-        ballTrail: t > contactT && t < arrival + 0.2 ? 'white' : null,
-        // The whole flight path, dotted, from the strike until just after it lands.
-        arc: t > contactT - 0.15 && t < arrival + 0.6 ? { x0: s0.ball.x, z0: s0.ball.z, x1: land.x, z1: land.z, height, fade: 1 - seg(t, arrival + 0.2, arrival + 0.6) } : null,
-      }),
-  };
-}
-
-/** The offside flag: raised from the hand over a beat, waved overhead, lowered at the end; the other arm points down. */
-const FLAG_UP: ArmPose = { L: reachArm('L', 112, 560, 0, 'point'), R: reachArm('R', 372, -40, 180, 'flag') };
-function flagArms(t: number): ArmPose {
-  const up = smooth(seg(t, 0.15, 0.5)) * (1 - smooth(seg(t, 1.8, 2.1)));
-  const pose = mixArms(ARMS_REST, FLAG_UP, up);
-  // Waved: the wrist rocks the pole side to side.
-  pose.R = { ...pose.R, hand: pose.R.hand + 14 * Math.sin(t * 13) * up, shape: up > 0.15 ? 'flag' : pose.R.shape };
-  return pose;
-}
-
-/**
- * Offside Trap: the defender who set it raises the offside flag in their own hand (waving it), the attacker freezes,
- * and the defender takes the ball.
- */
-function offsideScript(from: Possession): Script {
-  const A = from.attacker;
-  const D = otherZoneSide(A);
-  const s0 = duelSpots(from);
-  const d = s0.dir;
-  const stop = { x: s0.attacker.x + d * (s0.keeper ? 0 : 1.4), z: s0.attacker.z };
-  const rollTo = { x: stop.x + d * 2.4, z: stop.z - 0.3 };
-  return {
-    kind: 'offside',
-    end: 2.3,
-    actor(side, t) {
-      if (side === A) {
-        if (t < 0.55 && !s0.keeper) {
-          const k = easeInOut(t / 0.55);
-          return { kind: 'move', x: lerp(s0.attacker.x, stop.x, k), z: stop.z, yaw: yawToward(d, 0), clip: 'run' };
-        }
-        // Frozen mid-stride while the flag stays up.
-        return t < 2.1 ? { kind: 'hold' } : { kind: 'settle' };
-      }
-      if (t < 2.1) return { kind: 'move', x: s0.defender.x, z: s0.defender.z, yaw: s0.defender.yaw, clip: s0.keeper ? 'keeper_idle' : 'jockey', time: t, arms: flagArms(t) };
-      return { kind: 'settle' };
-    },
-    ball(t) {
-      if (t < 0.5) return { kind: 'feet', side: A };
-      if (t < 1.2) {
-        const k = 1 - (1 - seg(t, 0.5, 1.2)) ** 2;
-        return { kind: 'at', x: lerp(stop.x + d * 0.8, rollTo.x, k), y: BALL_R, z: lerp(stop.z, rollTo.z, k) };
-      }
-      return { kind: 'settle' };
-    },
-    lit: (t) => (t < 0.6 ? A : D),
-    cam: (t) => (t < 2.1 ? { focus: { x: stop.x + d * 1.2, z: -4 }, span: 9 } : null),
+    fx: (t) => fx({ ballTrail: t > contactT && t < arrival + 0.2 ? 'white' : null }),
   };
 }
 
@@ -1008,7 +830,7 @@ const GLOVES_LEAD = 1.2;
  * knocks the ball clear; a recovery from behind, after the runner has gone past him; or the runner's heavy touch, which
  * rolls straight to him. Then he carries it away past the runner, who stumbles and throws his hands up.
  */
-function standingTackleScript(from: Possession, style: Exclude<TackleStyle, 'slide'>, opts: TackleOpts = { counter: false }): Script {
+function standingTackleScript(from: Possession, style: 'poke' | 'recovery' | 'intercept', opts: TackleOpts = { counter: false }): Script {
   const A = from.attacker;
   const D = otherZoneSide(A);
   const s0 = duelSpots(from);
@@ -1101,7 +923,23 @@ function standingTackleScript(from: Possession, style: Exclude<TackleStyle, 'sli
   };
 }
 
-export function buildScript(from: Possession, outcome: BattleOutcome, seed: number, cards: ScriptCards = NO_CARDS, own?: Celebrations): Script {
+/** The longest a result's move may take on screen, seconds: to the end of it, or on a goal until the scorer celebrates. */
+export const MOVE_S = 2.4;
+export const GOAL_S = 2;
+/** Every move is played at least this much faster than it is timed. */
+const BASE_PACE = 1.25;
+/** Faster than this looks rushed: a long build-up takes a little longer instead. */
+const TOP_PACE = 1.4;
+
+/** The outcome's script at match speed. Only the move is quickened: a celebration plays at its own speed. */
+export function buildScript(...args: Parameters<typeof outcomeScript>): Script {
+  const script = outcomeScript(...args);
+  if (!script.beats) return { ...script, pace: Math.min(TOP_PACE, Math.max(BASE_PACE, script.end / MOVE_S)) };
+  const { celebrate } = script.beats;
+  return { ...script, pace: Math.min(TOP_PACE, Math.max(BASE_PACE, celebrate / GOAL_S)), paceUntil: celebrate };
+}
+
+function outcomeScript(from: Possession, outcome: BattleOutcome, seed: number, cards: ScriptCards = NO_CARDS, own?: Celebrations, penalty = false): Script {
   const shot = from.zone === 'opponent';
   const A = from.attacker;
   const D = otherZoneSide(A);
@@ -1109,6 +947,18 @@ export function buildScript(from: Possession, outcome: BattleOutcome, seed: numb
   switch (outcome.kind) {
     case 'advance':
       if (cards.note === 'long-ball-lands') return longBallScript(from, outcome.next, true);
+      {
+        const plain = cards.note !== 'first-touch' && !hasResult(cards, 'captains-armband', A) && !hasResult(cards, 'tiki-taka', A);
+        const style = turn(DRIBBLE_STYLES, seed);
+        if (plain) {
+          switch (style) {
+            case 'swerve': case 'sprint': case 'flick': case 'tiki':
+              return advanceScript(from, outcome.next, { sprint: style === 'sprint', flick: style === 'flick', tiki: style === 'tiki' });
+            case 'longBall': return longBallScript(from, outcome.next, true);
+            default: return dribble(from, outcome.next, style);
+          }
+        }
+      }
       return advanceScript(from, outcome.next, {
         sprint: hasResult(cards, 'captains-armband', A) !== null,
         flick: cards.note === 'first-touch',
@@ -1117,28 +967,43 @@ export function buildScript(from: Possession, outcome: BattleOutcome, seed: numb
     case 'goal': {
       if (outcome.stolen) return stealScoreScript(from, seed, own);
       const golden = hasResult(cards, 'golden-boot', A);
+      const sprint = !shot && hasResult(cards, 'captains-armband', A) !== null;
+      const byCard = golden !== null || cards.goldenBoot || cards.note === 'long-ball-lands' || cards.note === 'Long Ball lands' || sprint;
+      const style = byCard ? 'drive' : turn(penalty ? forPenalty(GOAL_STYLES) : GOAL_STYLES, seed);
+      const finish = (FINISHES as readonly string[]).includes(style) ? (style as Finish) : null;
+      if (shot && !finish) return boxShot(from, outcome.next, style as (typeof BOX_GOALS)[number], seed, own);
       return shotScript(from, 'goal', seed, {
         golden: golden !== null || cards.goldenBoot,
-        throughBus: golden?.against === 'park-the-bus',
         throughGloves: (golden !== null || cards.goldenBoot) && cards.keeperGloves && shot,
         lob: cards.note === 'long-ball-lands',
-        sprint: !shot && hasResult(cards, 'captains-armband', A) !== null,
-        style: golden === null && !cards.goldenBoot && cards.note !== 'Long Ball lands' ? GOAL_STYLES[Math.abs(seed) % GOAL_STYLES.length] : 'drive',
+        sprint,
+        style: finish ?? turn(FINISHES, seed),
       }, own);
     }
     case 'turnover':
-      if (cards.note === 'offside-trap') return offsideScript(from);
       if (cards.note === 'long-ball-cut') return longBallScript(from, outcome.next, false);
+      if (shot && !glovesSave && !cards.keeperGloves) {
+        const style = turn(penalty ? forPenalty(SAVE_STYLES) : SAVE_STYLES, seed);
+        if (style !== 'catch') return boxShot(from, outcome.next, style, seed);
+      }
       if (shot) return shotScript(from, 'save', seed, { lead: glovesSave ? GLOVES_LEAD : 0, gloves: glovesSave || cards.keeperGloves });
       {
         const counter = hasResult(cards, 'counter-attack', D) !== null;
-        const style = TACKLE_STYLES[Math.abs(seed) % TACKLE_STYLES.length];
-        return style === 'slide' ? tackleScript(from, { counter }) : standingTackleScript(from, style, { counter });
+        const style = turn(TACKLE_STYLES, seed);
+        switch (style) {
+          case 'slide': case 'breakaway': return tackleScript(from, { counter: counter || style === 'breakaway' });
+          case 'longBallCut': return longBallScript(from, outcome.next, false);
+          default: return standingTackleScript(from, style, { counter });
+        }
       }
     case 'bothWrong':
-      return shot ? shotScript(from, 'parry', seed) : looseBallScript(from);
+      if (shot) return boxShot(from, outcome.next, turn(BOX_MISSES, seed), seed);
+      {
+        const style = turn(LOOSE_STYLES, seed);
+        return style === 'ricochet' ? looseBallScript(from) : looseBall(from, style);
+      }
     case 'held':
-      return shot ? shotScript(from, 'block', seed, { wall: hasResult(cards, 'park-the-bus', D) !== null }) : blockedScript(from);
+      return shot ? shotScript(from, 'block', seed) : blockedScript(from);
   }
 }
 
@@ -1146,116 +1011,6 @@ export function buildScript(from: Possession, outcome: BattleOutcome, seed: numb
 
 const _v = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
-const UP = new THREE.Vector3(0, 1, 0);
-
-/** World height of the full-body avatar's frame (AvatarFullBody); the soles stand on CUTOUT_BASE of it. */
-export const CUTOUT_H = 3.35;
-export const CUTOUT_BASE = FULL_GROUND;
-/** The full-body frame's aspect. */
-export const CUTOUT_ASPECT = FULL_W / FULL_H;
-
-/**
- * A paper cut-out's pose, in world terms: the avatar art standing on the pitch (ZoneMatch3D projects it). The figure
- * stands on (x, y, z) and leans along `up`; squash & stretch, a spin, a blur and a celebration on top.
- */
-export interface CutoutPose {
-  x: number;
-  y: number;
-  z: number;
-  /** Unit direction from the figure's base to its top (straight up when standing). */
-  up: THREE.Vector3;
-  sx: number;
-  sy: number;
-  /** +1: the art as drawn (running towards +x), −1 mirrored. */
-  face: 1 | -1;
-  /** A spin about the vertical (radians), for celebrations. */
-  spin: number;
-  /** Motion blur 0–1 (sprints, slides). */
-  blur: number;
-  /** When a celebration started (performance clock, s), else 0: confetti. */
-  party: number;
-  /** The legs and the upper body's lean (AvatarFullBody joints). */
-  body: FullBodyPose;
-}
-
-export function blankPose(): CutoutPose {
-  return { x: 0, y: 0, z: 0, up: UP.clone(), sx: 1, sy: 1, face: 1, spin: 0, blur: 0, party: 0, body: { ...STAND } };
-}
-
-/** Lean `out.up` from vertical towards world direction (dx, dz) by `angle` radians. */
-function lean(out: CutoutPose, dx: number, dz: number, angle: number) {
-  const len = Math.hypot(dx, dz) || 1;
-  const s = Math.sin(angle);
-  out.up.set((dx / len) * s, Math.cos(angle), (dz / len) * s);
-}
-
-/**
- * The cut-out pose for a (formerly skeletal) clip name: runs hop and lean in with squash & stretch, stances bob,
- * jockeying crouches, strikes wind up and lunge, celebrations jump and spin. Pure: ghosts use it too.
- */
-export function clipPose(out: CutoutPose, clip: string, time: number, yaw: number, now: number, phase: number, speed = 0): CutoutPose {
-  const fx = Math.sin(yaw);
-  const fz = Math.cos(yaw);
-  if (Math.abs(fx) > 0.2) out.face = fx > 0 ? 1 : -1;
-  out.up.copy(UP);
-  out.y = 0;
-  out.sx = 1;
-  out.sy = 1;
-  out.spin = 0;
-  out.blur = 0;
-  // Only celebrations move the arms: the next clip's pose doesn't overwrite them by itself.
-  out.body.arms = undefined;
-  if (clip === 'dribble' || clip === 'run') {
-    // Alternating strides; the hips bob on the boots by themselves (runPose keeps a boot on the ground).
-    const k = Math.min(1, speed / 9);
-    Object.assign(out.body, runPose(time * 1.2, 0.4 + k));
-    lean(out, fx, fz, 0.05 + 0.06 * k);
-    out.blur = THREE.MathUtils.clamp((speed - 9) / 8, 0, 0.6);
-  } else if (clip === 'backpedal') {
-    // Facing the play while moving away from it.
-    Object.assign(out.body, backpedalPose(time * 1.3));
-  } else if (clip === 'jockey') {
-    Object.assign(out.body, jockeyPose(time, phase));
-  } else if (clip === 'keeper_idle') {
-    Object.assign(out.body, keeperSetPose(time, phase));
-  } else if (clip.startsWith('strike')) {
-    // Plant, wind up, through the ball, follow through.
-    Object.assign(out.body, strikePose(time));
-  } else if (clip === 'stumble') {
-    // Beaten: carried on by his own speed, off balance.
-    Object.assign(out.body, runPose(time * 1.5, 0.5));
-    lean(out, fx, fz, 0.42 * Math.sin(Math.PI * THREE.MathUtils.clamp(time / 0.4, 0, 1)));
-  } else if (clip === 'groan') {
-    // Slumps and throws his hands out: it's gone.
-    const k = THREE.MathUtils.smoothstep(time, 0, 0.3);
-    Object.assign(out.body, mixPose(idlePose(now, phase), { ...crouchPose(0.24), lean: 24 }, k));
-    out.body.arms = mixArms(ARMS_REST, GROAN_ARMS, k);
-  } else if (CELEBRATION_BY_CLIP.has(clip)) {
-    const c = CELEBRATION_BY_CLIP.get(clip)!;
-    const f = c.frame(Math.min(time, c.length));
-    Object.assign(out.body, f.body);
-    out.y = (f.lift / 100) * CUTOUT_H;
-    out.spin = (f.spin * Math.PI) / 180;
-    if (f.tilt) lean(out, 1, 0, (f.tilt * Math.PI) / 180);
-    out.party = now - time;
-  } else if (clip.startsWith('celebrate')) {
-    // Three jumps with the knees up (a spin on the first), the lift in step with the legs' time in the air; then
-    // standing, weight shifting.
-    if (time < CELEBRATE_S) {
-      Object.assign(out.body, celebratePose(time));
-      out.y = 0.9 * Math.sin(Math.PI * THREE.MathUtils.clamp((((time % 0.85) / 0.85) - 0.25) / 0.55, 0, 1));
-    } else {
-      Object.assign(out.body, idlePose(now, phase));
-    }
-    out.spin = time < 0.9 ? Math.PI * 2 * THREE.MathUtils.smoothstep(time, 0, 0.9) : 0;
-    out.party = now - time;
-  } else {
-    // Stances and idles: weight shifting from foot to foot.
-    Object.assign(out.body, idlePose(now, phase));
-  }
-  return out;
-}
-
 interface Actor {
   side: ZoneSide;
   x: number;
@@ -1278,8 +1033,6 @@ interface Actor {
   easeAt: number;
 }
 
-/** One celebration: three jumps (celebratePose loops every 0.85 s). */
-const CELEBRATE_S = 0.85 * 3;
 const POSE_EASE_S = 0.18;
 
 /** Clips that share a motion (switching between them needs no ease). */
@@ -1287,7 +1040,7 @@ function clipFamily(clip: string): string {
   if (clip === 'run' || clip === 'dribble') return 'run';
   if (clip.startsWith('strike')) return 'strike';
   if (clip.startsWith('celebrate')) return 'celebrate';
-  if (clip === 'backpedal' || clip === 'jockey' || clip === 'keeper_idle') return clip;
+  if (clip === 'backpedal' || clip === 'jockey' || clip === 'keeper_idle' || clip in MOVES) return clip;
   return 'idle';
 }
 
@@ -1317,37 +1070,11 @@ export function groundCutout(p: CutoutPose, contact = false, tilt = Math.atan2(p
   p.y = contact ? -lowest : Math.max(p.y, -lowest);
 }
 
-/** The keeper's dive meets the ball at this point of its clock (as GoalkeeperMotion's KEEPER_CONTACT_S). */
-const KEEPER_CONTACT_S = 0.45 + 0.78 * 0.88;
-/** Up the figure's axis (from the soles, as a fraction of their height) to the gloves at full stretch, and to the chest. */
-const KEEPER_REACH = (FULL_GROUND * FULL_H + 60) / (FULL_GROUND * FULL_H);
-const KEEPER_CHEST = (FULL_GROUND * FULL_H - 400) / (FULL_GROUND * FULL_H);
-/** A dive's landing: lying on his side (radians from upright), lifted by half the body's thickness (world units). */
+const { stretch: KEEPER_REACH, chest: KEEPER_CHEST } = HANDS_AT;
+/** A dive's landing: lying on his side (radians from upright). */
 const LYING = 1.45;
-const BODY_HALF = 0.34;
 /** How long after contact he lies there before getting up. */
 const KEEPER_DOWN_S = 1.0;
-/** The keeper's arms (upper-body art units): gloves out at the waist, palms to the ball; both thrown straight past the
- * head; the ball gathered into the chest. */
-const KEEPER_ARMS_WIDE: ArmPose = { L: reachArm('L', 30, 290, 190, 'glove'), R: reachArm('R', 466, 290, 170, 'glove') };
-const KEEPER_ARMS_FLARE: ArmPose = { L: reachArm('L', 16, 120, 200, 'glove'), R: reachArm('R', 480, 120, 160, 'glove') };
-/** Set: elbows low by the sides, forearms up and out, gloves open at chest height with the fingers up and the wrists
- *  straight (owner 2026-12-21: the old hands-on-hips set read wrong). Angles: 0 points down the body, 180 up. */
-const KEEPER_ARMS_SET: ArmPose = {
-  L: { upper: -12, fore: 232, hand: 200, shape: 'glove' },
-  R: { upper: 12, fore: 128, hand: 160, shape: 'glove' },
-};
-/** Gloves worn outside a dive: set and ready in goal (palms out at the waist), or carried by the sides elsewhere. */
-export const GLOVED_ARMS: Record<'ready' | 'down', ArmPose> = {
-  ready: KEEPER_ARMS_SET,
-  down: { L: reachArm('L', 122, 548, 8, 'glove'), R: reachArm('R', 374, 548, -8, 'glove') },
-};
-const KEEPER_ARMS_UP: ArmPose = (() => {
-  const L = reachArm('L', 214, -70, 180, 'glove');
-  const R = reachArm('R', 282, -70, 180, 'glove');
-  return { L: { ...L, hand: L.fore }, R: { ...R, hand: R.fore } };
-})();
-const KEEPER_ARMS_HOLD: ArmPose = { L: reachArm('L', 220, 392, 115, 'grip', -1), R: reachArm('R', 276, 392, 245, 'grip', -1) };
 const TACKLE_CONTACT = 0.34;
 /** An elastic 0→1, for bouncing back up. */
 const elastic = (t: number) => (t >= 1 ? 1 : 1 - Math.cos(t * Math.PI * 2.4) * Math.exp(-5 * t));
@@ -1380,11 +1107,14 @@ export class DuelDirector {
   lit: { column: 0 | 1 | 2; side: ZoneSide } = { column: 1, side: 'player' };
   /** The running outcome script's card effects. */
   scriptFx: ScriptFx = NO_FX;
+  private gloveHit: THREE.Vector3 | null = null;
   /** The side standing in goal right now (a shot is on), or null: the keeper puts gloves on for it. */
   keeper: ZoneSide | null = null;
   /** Where the duel on screen is played (the duel just settled, during its result). */
   spots: DuelSpots = duelSpots({ attacker: 'player', zone: 'centre' });
   wantFps = 60;
+  /** Reduced motion: no camera jolts. */
+  calm = false;
   /** The stadium asks for a wide shot of the far stand (a tifo going up); set every frame by the crowd. */
   private crowdShot = false;
   /** Until when the camera swings fast (into and out of the crowd shot). */
@@ -1468,7 +1198,7 @@ export class DuelDirector {
     if (input.key !== this.scriptKey) {
       const wasGoal = this.script?.kind === 'shot-goal' || this.script?.kind === 'steal-score';
       this.scriptKey = input.key;
-      this.script = input.mode === 'outcome' && input.from && input.outcome ? buildScript(input.from, input.outcome, input.seed, input.cards, input.celebrations) : null;
+      this.script = input.mode === 'outcome' && input.from && input.outcome ? buildScript(input.from, input.outcome, input.seed, input.cards, input.celebrations, input.penalty) : null;
       this.scriptStart = now;
       if (input.replay && this.script?.beats) input.replay.arm(this.script.beats);
       if ((wasGoal && !this.script) || input.cut) this.needsCut = true;
@@ -1479,9 +1209,11 @@ export class DuelDirector {
     this.lastMode = input.mode;
 
     const script = this.script;
-    const t = now - this.scriptStart;
+    const since = now - this.scriptStart;
+    // (The full-time replay has its own slow-motion clock, on the script's own seconds.)
+    const t = script && !input.replay ? scriptTime(script, since) : since;
     const active = script && t < script.end ? script : null;
-    const blendIn = active && t < BLEND_IN ? smooth(t / BLEND_IN) : null;
+    const blendIn = active && since < BLEND_IN ? smooth(since / BLEND_IN) : null;
     // Between results on desktop: the players step apart either side of the card (the ball waits between them).
     const splitting = split > 0 && !active && input.mode !== 'outcome';
     const splitFit = splitting ? this.splitFit(duel, split, aspect) : null;
@@ -1541,6 +1273,13 @@ export class DuelDirector {
     const litSide = active ? active.lit(t) : input.possession.attacker;
     this.lit = { column: columnAt(this.ball.x), side: litSide };
     this.scriptFx = script?.fx ? script.fx(t) : NO_FX;
+    const hit = this.scriptFx.hit;
+    const saver = hit?.gloves && this.actors[hit.gloves];
+    if (hit && saver) {
+      // The burst stays where the gloves were when they met the ball.
+      if (hit.age < 0.05 || !this.gloveHit) this.gloveHit = saver.catchPoint.clone();
+      this.scriptFx = { ...this.scriptFx, hit: { ...hit, x: this.gloveHit.x, y: this.gloveHit.y, z: this.gloveHit.z } };
+    } else this.gloveHit = null;
     this.spots = input.mode === 'outcome' && input.from ? duelSpots(input.from) : duel;
     // In goal while a shot is coming (and through the save); the gloves come off once the result has played out.
     this.keeper = active
@@ -1580,6 +1319,9 @@ export class DuelDirector {
       a.proc = 'none';
       a.recover = null;
       const f = idleFrame(spots, role);
+      // A cut starts clean: nothing carries over from the pose he was in (pose() would bounce him up from it).
+      a.clip = f.clip;
+      a.easeFrom = null;
       this.pose(a, f.clip, now + a.phase, now);
     }
     this.feetOf(this.actors[attacker], this.ball);
@@ -1618,7 +1360,11 @@ export class DuelDirector {
 
   /** Pose the cut-out from a clip, bouncing back up if it was down. */
   private pose(a: Actor, clip: string, time: number, now: number) {
-    if (clipFamily(clip) !== clipFamily(a.clip)) this.startEase(a, now);
+    if (clipFamily(clip) !== clipFamily(a.clip)) {
+      this.startEase(a, now);
+      // Cut off while down or in the air (a slip, a smother): up from there, not snapped upright.
+      if (a.clip in MOVES && !a.recover && (a.pose.up.y < 0.93 || a.pose.y > 0.06)) a.recover = { start: now, up: a.pose.up.clone(), y: a.pose.y };
+    }
     a.clip = clip;
     clipPose(a.pose, clip, time, a.yaw, now, a.phase, a.speed);
     a.pose.x = a.x;
@@ -1632,6 +1378,7 @@ export class DuelDirector {
       a.pose.y = THREE.MathUtils.lerp(r.y, a.pose.y, Math.min(1, e));
       if (k >= 1) a.recover = null;
     }
+    if (a.pose.hands !== undefined) a.catchPoint.set(a.pose.x, a.pose.y, a.pose.z).addScaledVector(a.pose.up, CUTOUT_H * CUTOUT_BASE * a.pose.hands);
   }
 
   /** Leave a scripted pose (dive, tackle, hold): bounce back up from it. */
@@ -1680,6 +1427,7 @@ export class DuelDirector {
     }
     // A celebration's clip brings its own arms.
     if (f.arms) a.pose.body.arms = f.arms;
+    if (f.spin) a.pose.spin = f.spin;
   }
 
   /**
@@ -1961,6 +1709,8 @@ export class DuelDirector {
         const k = 1 - Math.exp(-10 * dt);
         this.ball.set(lerp(this.ball.x, frame.x, k), lerp(this.ball.y, frame.y, k), lerp(this.ball.z, frame.z, k));
       } else this.ball.set(frame.x, frame.y, frame.z);
+      const hands = frame.touch && this.actors[frame.touch.side];
+      if (hands) this.ball.lerp(hands.catchPoint, frame.touch!.k);
     } else if (frame.kind === 'catch') {
       this.ballLoose = false;
       const a = this.actors[frame.side];
@@ -2106,6 +1856,13 @@ export class DuelDirector {
     }
     this.camSettled = this.camPos.distanceToSquared(target) < 0.0025 && this.camLook.distanceToSquared(look) < 0.0025;
     camera.position.copy(this.camPos);
+    // The woodwork (or a fierce block) jolts the picture for a moment.
+    const hit = this.scriptFx.hit;
+    if (hit && !this.calm) {
+      const jolt = (hit.hard ? 0.16 : 0.07) * Math.exp(-9 * hit.age);
+      camera.position.y += jolt * Math.sin(hit.age * 70);
+      camera.position.x += jolt * 0.6 * Math.sin(hit.age * 53);
+    }
     camera.lookAt(this.camLook);
   }
 }

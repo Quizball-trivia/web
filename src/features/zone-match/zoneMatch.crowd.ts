@@ -25,13 +25,13 @@ export const CROWD_TIMING = {
   kickoff: 9,
   /** Your tifo at your first goal / the last round. */
   tifo: 8,
-  shot: { kickoff: [2.4, 2.6], goal: [2.9, 2.1], lastRound: [2.4, 2.6] } as Record<'kickoff' | 'goal' | 'lastRound', [number, number]>,
+  shot: { kickoff: [2.4, 2.6], goal: [1.95, 1.4], lastRound: [2.4, 2.6] } as Record<'kickoff' | 'goal' | 'lastRound', [number, number]>,
   /** A goal: from the outcome's start to the ball in the net, then how long each end reacts. */
-  goalDelay: 1.2,
+  goalDelay: 1.05,
   erupt: 6,
   despair: 5.5,
   /** A saved / missed shot: the moment the keeper has it, then the reactions. */
-  saveDelay: 1.3,
+  saveDelay: 1,
   ooh: 2.8,
   applause: 2.6,
   thunderclap: 3.4,
