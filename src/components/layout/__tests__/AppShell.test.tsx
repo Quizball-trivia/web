@@ -314,6 +314,7 @@ afterEach(() => {
 
 // Import after all mocks are registered.
 import { AppShell } from '../AppShell';
+import { useAuthPromptStore } from '@/stores/authPrompt.store';
 import { useImmersiveStore } from '@/stores/immersive.store';
 
 function renderShell(children: React.ReactNode = <div data-testid="page-children">Page</div>) {
@@ -331,6 +332,42 @@ describe('AppShell — children + chrome', () => {
     expect(screen.queryByTestId('friends-launcher')).not.toBeInTheDocument();
     expect(screen.queryByTestId('challenge-invite-prompt')).not.toBeInTheDocument();
     expect(screen.queryByTestId('notifications')).not.toBeInTheDocument();
+  });
+});
+
+describe('AppShell — a menu tap before the account has loaded', () => {
+  const SESSION = 'sb-test-auth-token';
+  // True when the tap may go on to the tab, false when the guest guard keeps it and asks to sign in.
+  const tapFriends = () => {
+    useAuthPromptStore.getState().close();
+    renderShell();
+    let goesOn = false;
+    const seen = (event: MouseEvent) => { goesOn = !event.defaultPrevented; event.preventDefault(); };
+    window.addEventListener('click', seen, { once: true });
+    fireEvent.click(document.querySelector('nav a[href="/social"]')!);
+    window.removeEventListener('click', seen);
+    return goesOn;
+  };
+  afterEach(() => { localStorage.removeItem(SESSION); useAuthPromptStore.getState().close(); });
+
+  it('takes a member with a saved sign-in to the tab', () => {
+    localStorage.setItem(SESSION, '{}');
+    seedAuth({ status: 'loading', user: null });
+    expect(tapFriends()).toBe(true);
+    expect(useAuthPromptStore.getState().isOpen).toBe(false);
+  });
+
+  it.each(['loading', 'anonymous'] as const)('asks a visitor without one to sign in (%s)', (status) => {
+    seedAuth({ status, user: null });
+    expect(tapFriends()).toBe(false);
+    expect(useAuthPromptStore.getState().isOpen).toBe(true);
+  });
+
+  it('asks to sign in once the saved sign-in turned out to be over', () => {
+    localStorage.setItem(SESSION, '{}');
+    seedAuth({ status: 'anonymous', user: null });
+    expect(tapFriends()).toBe(false);
+    expect(useAuthPromptStore.getState().isOpen).toBe(true);
   });
 });
 

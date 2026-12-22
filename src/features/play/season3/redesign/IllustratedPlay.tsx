@@ -2,6 +2,7 @@
 
 import { GUEST_LOBBIES_ENABLED } from "@/lib/config";
 import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
+import { compactNumber } from "@/lib/i18n/compactNumber";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { skyShotBoardQuery } from "../gamePage/skyShotBoardQuery";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -238,7 +239,6 @@ function MoreGames({
 }) {
   const { t, locale } = useLocale();
   const { weeklyPlayers } = usePlayOrder();
-  const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
   // Most played first, nothing pinned ahead of it: everyone sees the same order.
   const items = orderPlayList(library, [], weeklyPlayers).flatMap((game) => {
     const card = bySlug.get(game.slug);
@@ -257,7 +257,7 @@ function MoreGames({
         env={env}
         preview={preview}
         description={card.description}
-        players={players >= 50 ? t("playSeason3.weekly", { n: compact.format(players) }) : null}
+        players={players >= 50 ? t("playSeason3.weekly", { n: compactNumber(players, locale) }) : null}
         badge={daily ? (done ? t("playSeason3.dailyBadgeDone") : t("playSeason3.dailyBadgeNew")) : null}
         done={daily && done}
       />

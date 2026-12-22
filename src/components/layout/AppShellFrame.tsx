@@ -21,7 +21,9 @@ import { Suspense } from "react";
 import type { ShellChromeComponents } from "./app-shell/shellChrome.types";
 import { useChangeLanguage } from "@/lib/i18n/useChangeLanguage";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
+import { hasSavedSession } from "@/lib/auth/accountScope";
 import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
+import { useAuthStore } from "@/stores/auth.store";
 import { hubPath, isGuestAllowedPath, isHubPath, publicLocaleOf } from "@/lib/routes/publicHub";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -54,6 +56,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
   // instead of the profile/coins cluster, and any nav tap that isn't a public
   // surface opens the sign-in dialog instead of navigating.
   const isGuest = useIsGuest();
+  const authLoading = useAuthStore((state) => state.status === "loading");
   const recapPending = useRecapPending();
   const openAuthPrompt = useAuthPromptStore((state) => state.open);
   // Signed-out visitors stay on their locale hub; the geo redirect on "/" is
@@ -66,6 +69,8 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
     if (!isGuest) return;
     const href = (event.target as HTMLElement).closest("a")?.getAttribute("href");
     if (!href || isGuestAllowedPath(href.split(/[?#]/)[0])) return;
+    // A member whose account is still being read: go there, and the page's own gate waits for the account.
+    if (authLoading && hasSavedSession()) return;
     event.preventDefault();
     event.stopPropagation();
     // Return to what they asked for after sign-in (non-returnable paths fall through to /play).
