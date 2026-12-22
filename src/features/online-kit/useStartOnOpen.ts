@@ -19,6 +19,6 @@ export function useStartOnOpen({ ready, synced, phase, start }: Pick<ReturnType<
     started.current = true;
     if (phase !== "idle") return;
     if (reloaded.current && useRealtimeMatchStore.getState().sessionState?.waitingLobbyId) leaveRef.current();
-    else start();
+    else start({ resume: reloaded.current });
   }, [ready, synced, phase, start]);
 }

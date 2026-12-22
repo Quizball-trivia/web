@@ -516,6 +516,8 @@ export function useRealtimeAuctionMatch({
         // made the server reply with a low queued count that regressed the
         // shown lineup from "3 found" back to a partial "searching" state.
         activeSearch.phase !== 'match_found' &&
+        // Refused before it ever ran: the screen offers Try again.
+        !(startRefusedRef.current && activeSearch.phase === 'starting') &&
         !publicStateRef.current
       ) {
         emitAuctionStart('auction:search_start');

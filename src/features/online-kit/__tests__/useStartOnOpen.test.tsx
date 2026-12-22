@@ -19,7 +19,7 @@ describe("a room game's search on opening the screen", () => {
     expect(start).not.toHaveBeenCalled();
     view.rerender({ synced: true });
     view.rerender({ synced: true });
-    expect([start.mock.calls.length, leave.mock.calls.length]).toEqual([1, 0]);
+    expect([start.mock.calls, leave.mock.calls.length]).toEqual([[[{ resume: false }]], 0]);
   });
 
   it("follows a running search instead", () => {
@@ -34,6 +34,7 @@ describe("a room game's search on opening the screen", () => {
     useRealtimeMatchStore.setState({ sessionState: { waitingLobbyId: null } as never });
     reload.next = true;
     open().rerender({ synced: true });
-    expect(start).toHaveBeenCalledOnce();
+    // The session may not have said yet that the player waits in a room: the server checks it once more.
+    expect(start.mock.calls).toEqual([[{ resume: true }]]);
   });
 });

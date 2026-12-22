@@ -73,6 +73,15 @@ describe("Kick Off queue (Season 3)", () => {
     await searching();
   });
 
+  it("a reloaded page whose session says nothing of a room yet lets the server decide; a refusal goes to Play", async () => {
+    reload.next = true;
+    render(<ZoneMatchQueueScreen />);
+    await searching();
+    expect(starts()[0]).toMatchObject({ resume: true });
+    act(() => socket.fire("session:blocked", { operation: "zone:search_start", stateSnapshot: { waitingLobbyId: "room-1" } }));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/play"));
+  });
+
   it("searches immediately with only the attempt id", async () => {
     render(<StrictMode><ZoneMatchQueueScreen /></StrictMode>);
     expect(socket.emitted.some(([name]) => name === "zone:queue_info")).toBe(false);

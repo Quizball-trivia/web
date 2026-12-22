@@ -130,6 +130,22 @@ describe('useRealtimeFootballGrid', () => {
       expect([starts(), result.current.refused]).toEqual([[], true]);
     });
 
+    it('resumed after a reconnect, then cancelled in the other tab: the screen lets go and nothing starts again', () => {
+      vi.useFakeTimers();
+      const connect = () => act(() => { (socket.on.mock.calls.filter(([event]) => event === 'connect').at(-1)![1] as () => void)(); });
+      const { result } = open();
+      act(() => { vi.advanceTimersByTime(500); });
+      say({ state: 'searching', searchId: 's1', queuedAt: new Date().toISOString() });
+      connect();
+      say({ state: 'searching', searchId: 's1', queuedAt: new Date().toISOString() });
+      say({ state: 'idle', searchId: 's1' });
+      act(() => { vi.advanceTimersByTime(1_500); });
+      expect(result.current.refused).toBe(true);
+      const sent = starts().length;
+      connect();
+      expect(starts()).toHaveLength(sent);
+    });
+
     it('ended with a reason: the reason stays on screen', () => {
       vi.useFakeTimers();
       const { result } = open();

@@ -548,6 +548,20 @@ describe('useRealtimeAuctionMatch', () => {
     ]);
   });
 
+  it('a ranked search the server refused to start is not sent again by a reconnect, only by the player', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    const starts = () => socketMock.emit.mock.calls.filter(([name]) => name === 'auction:search_start').length;
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:error', { code: 'AUCTION_SEARCH_BUSY', message: 'x' }); });
+    act(() => { socketMock.trigger('disconnect'); socketMock.trigger('connect'); vi.advanceTimersByTime(3_000); });
+    expect(starts()).toBe(1);
+    act(() => { result.current.actions.retry?.(); });
+    expect(starts()).toBe(2);
+  });
+
   it('reasserts auction matchmaking search after a socket reconnect while queued', () => {
     const { result } = renderHook(() => useRealtimeAuctionMatch({
       enabled: true,

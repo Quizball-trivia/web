@@ -114,9 +114,9 @@ export function useRealtimeFootballGrid({
   const reportedAttemptIds = useFootballGridStore((current) => current.reportedAttemptIds);
   const error = useFootballGridStore((current) => current.error);
   useEffect(() => {
-    // The server answered (search state, a match or a refusal): nothing is pending any more.
+    // The server answered (search state, also the same one again, a match or a refusal): nothing is pending any more.
     if (search.state !== 'idle' || state || error) startPendingRef.current = false;
-  }, [error, search.state, state]);
+  }, [error, search, state]);
   const typed = useFootballGridStore((current) => current.typed);
   const serverTimeOffsetMs = useFootballGridStore((current) => current.serverTimeOffsetMs);
   const autoStartAttemptedRef = useRef(false);

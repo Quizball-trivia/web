@@ -7,7 +7,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { useEnsureGuestPrincipal, useRealtimePrincipal } from "@/lib/realtime/realtime-principal";
 import { getSocket } from "@/lib/realtime/socket-client";
 import type { Flair } from "@/features/flair/api";
-import type { RoomSearchStatePayload } from "@/lib/realtime/socket.types";
+import type { RoomSearchStatePayload, SessionBlockedPayload } from "@/lib/realtime/socket.types";
 import { useRealtimeConnection } from "@/lib/realtime/useRealtimeConnection";
 import { ONLINE_QUEUED_MATCH_KEY } from "./onlineGames";
 
@@ -34,7 +34,8 @@ export interface RoomQueue {
   attempts: number;
   /** The server has said where this player's search stands (or did not answer in time): a new search may start. */
   synced: boolean;
-  start: () => void;
+  /** `resume`: the page starts by itself after a reload, nobody pressed. */
+  start: (options?: { resume?: boolean }) => void;
   cancel: () => void;
   /** The connection is up and the player has an identity (an account or a guest session). */
   ready: boolean;
@@ -56,6 +57,8 @@ export const SETTLE_TRIES = 4;
  */
 export function useRoomQueue(game: string, { foundMs = FOUND_MS }: { foundMs?: number } = {}): RoomQueue {
   const router = useRouter();
+  const routerRef = useRef(router);
+  useEffect(() => { routerRef.current = router; }, [router]);
   const { locale } = useLocale();
   useEnsureGuestPrincipal(locale);
   const principal = useRealtimePrincipal();
@@ -71,6 +74,8 @@ export function useRoomQueue(game: string, { foundMs = FOUND_MS }: { foundMs?: n
   const [synced, setSynced] = useState(false);
   /** Between a start and the server's answer to it: the answer names the search (the player's existing one, if any). */
   const startingRef = useRef(false);
+  /** The last start was a reloaded page's own, not a press: refused over a waiting room, the player belongs there. */
+  const resumedRef = useRef(false);
   /** Searches this screen cancelled or gave up on: a late "searching" about one of them never brings it back. */
   const droppedRef = useRef(new Set<string>());
   /** Cancelled before the server answered the start: whichever search that answer names is cancelled too. */
@@ -215,7 +220,11 @@ export function useRoomQueue(game: string, { foundMs = FOUND_MS }: { foundMs?: n
     // Back from sleep or a hidden tab: where does the search stand now?
     const onVisible = () => { if (document.visibilityState === "visible" && s.connected) sync(); };
     // The session guard refused the start (a match or a search somewhere else): this screen has no search.
-    const onBlocked = (b: { operation?: string }) => { if (b.operation === "room:search_start") onError({ code: "room_already_playing" }); };
+    const onBlocked = (b: SessionBlockedPayload) => {
+      if (b.operation !== "room:search_start") return;
+      if (resumedRef.current && b.stateSnapshot?.waitingLobbyId) routerRef.current.replace("/play");
+      else onError({ code: "room_already_playing" });
+    };
     s.on("room:search_state", onState);
     s.on("room:error", onError);
     s.on("session:blocked", onBlocked);
@@ -271,7 +280,9 @@ export function useRoomQueue(game: string, { foundMs = FOUND_MS }: { foundMs?: n
     return () => window.clearTimeout(id);
   }, [phase, matchId, router, foundMs]);
 
-  const start = useCallback(() => {
+  const start = useCallback((options?: { resume?: boolean }) => {
+    const resume = options?.resume === true;
+    resumedRef.current = resume;
     const searchId = createRealtimeCommandId();
     searchRef.current = searchId;
     cancelStartRef.current = false;
@@ -283,7 +294,7 @@ export function useRoomQueue(game: string, { foundMs = FOUND_MS }: { foundMs?: n
     setSeated(null);
     setAttempts((n) => n + 1);
     setPhase("starting");
-    getSocket().emit("room:search_start", { game, searchId, locale });
+    getSocket().emit("room:search_start", { game, searchId, locale, ...(resume ? { resume } : {}) });
   }, [game, locale, endSettling]);
 
   const cancel = useCallback(() => {

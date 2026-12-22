@@ -65,7 +65,7 @@ function OpenQueue({ game, brand }: { game: OnlineGameEntry; brand: readonly str
     : { userId: principal.userId ?? "me", name: authUser?.nickname ?? c.you, avatarCustomization: authUser?.avatar_customization ?? null, avatarUrl: authUser?.avatar_url ?? null, isGuest: false };
 
   const { ready, phase } = queue;
-  useStartOnOpen(queue, () => router.push("/play"));
+  useStartOnOpen(queue, () => router.replace("/play"));
 
   // No identity after a while (a guest session that was refused, no connection): say so instead of "Connecting" for ever.
   const [stuck, setStuck] = useState(false);

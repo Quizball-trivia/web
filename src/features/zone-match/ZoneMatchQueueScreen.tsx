@@ -228,7 +228,7 @@ export function ZoneMatchQueueScreen() {
     socket.emit('zone:search_sync', { searchId: sessionSearchId, attemptId: id });
   }, [sessionSearchId, sessionState, openingSession, attempt]);
 
-  const findMatch = useCallback(() => {
+  const findMatch = useCallback((resume = false) => {
     const socket = getSocket();
     setFound(null);
     setStalled(false);
@@ -237,7 +237,7 @@ export function ZoneMatchQueueScreen() {
     if (previous && !previous.searchId) socket.emit('zone:search_cancel', { searchId: '*', attemptId: previous.id });
     const id = createRealtimeCommandId();
     setAttempt({ id, searchId: null, startedAt: Date.now(), sentOn: socket.connected ? socket.id ?? null : null });
-    socket.emit('zone:search_start', { attemptId: id });
+    socket.emit('zone:search_start', { attemptId: id, ...(resume ? { resume } : {}) });
   }, [setAttempt]);
 
   const loading = principal.kind === 'none';
@@ -281,7 +281,7 @@ export function ZoneMatchQueueScreen() {
       started.current = true;
       // Reloaded while in a room (joined in another tab): searching would take the player out of it.
       if (reloadedRef.current && useRealtimeMatchStore.getState().sessionState?.waitingLobbyId) routerRef.current.replace('/play');
-      else findMatch();
+      else findMatch(reloadedRef.current);
     }, 0);
     return () => window.clearTimeout(timer);
   }, [loading, sessionReady, attempt, found, findMatch]);

@@ -61,7 +61,7 @@ export function TrebleQueue({ game }: { game: OnlineGameEntry }) {
     : { userId: principal.userId ?? "me", avatarCustomization: authUser?.avatar_customization ?? null, avatarUrl: authUser?.avatar_url ?? null, isGuest: false };
 
   const { ready, phase } = queue;
-  useStartOnOpen(queue, () => router.push("/play"));
+  useStartOnOpen(queue, () => router.replace("/play"));
 
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
@@ -158,7 +158,7 @@ export function TrebleQueue({ game }: { game: OnlineGameEntry }) {
 
         <div className="min-h-[3.25rem] w-full max-w-xs">
           {searching && <button type="button" onClick={queue.cancel} className={cn(secondaryButton, "w-full")}>{copy.online.cancel}</button>}
-          {ended && ready && queue.attempts > 0 && <button type="button" onClick={queue.start} className={cn(primaryButton, "w-full")}>{copy.online.play}</button>}
+          {ended && ready && queue.attempts > 0 && <button type="button" onClick={() => queue.start()} className={cn(primaryButton, "w-full")}>{copy.online.play}</button>}
           {ended && (queue.attempts > 0 || stuck) && <button type="button" onClick={exit} className={cn(secondaryButton, "mt-3 w-full")}>{onlineCopy(locale).back}</button>}
         </div>
       </div>

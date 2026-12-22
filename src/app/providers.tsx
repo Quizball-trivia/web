@@ -16,6 +16,8 @@ import type { MessageDictionary } from "@/lib/i18n/client-messages";
 import dynamic from "next/dynamic";
 import { keepLoading } from "@/lib/recovery/keepLoading";
 import { SEASON_3_ENABLED } from "@/lib/config";
+// Listens for the browser's Back from the first page on.
+import "@/lib/realtime/pageReload";
 
 /** Season 3 streak animation after a result; not loaded at all while Season 3 is off. */
 const RewardSheetHost = SEASON_3_ENABLED
