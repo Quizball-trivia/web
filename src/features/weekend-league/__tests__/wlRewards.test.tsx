@@ -11,7 +11,7 @@ vi.mock('@/contexts/LocaleContext', () => ({
     t: (key: MessageKey, params?: Record<string, string | number>) => translate(settings.locale, key, params),
   }),
 }));
-vi.mock('@/lib/sounds/useGameSounds', () => ({ useGameSounds: () => ({ playSfx: vi.fn() }) }));
+vi.mock('@/lib/sounds/useGameSounds', async (importOriginal) => ({ ...(await importOriginal<object>()), useGameSounds: () => ({ playSfx: vi.fn() }) }));
 
 const JERSEY = { slug: 'avatar_jersey_wl_retro_home', avatarPartId: 'jersey_wl_retro_home', slot: 'jersey' as const };
 const FRAME = { slug: 'avatar_frame_wl_champion', avatarPartId: 'frame_wl_champion', slot: 'frame' as const };

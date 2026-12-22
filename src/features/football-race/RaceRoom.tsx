@@ -1,5 +1,6 @@
 "use client";
 
+import { SoundButton } from "@/features/auction/components/shared/AuctionAudioControl";
 import { useMemo, useState } from "react";
 import { MotionConfig, motion } from "motion/react";
 import { Check, Flag, History, Lightbulb, Search, Shield, Shuffle, Target, ThumbsDown, Trophy, X, Zap } from "lucide-react";
@@ -375,6 +376,7 @@ export function RaceBoard({ view, wording, locale, secondsLeft, busy, onPick, er
             <span className="flex-1 min-[380px]:hidden" aria-hidden />
           </>
         )}
+        <SoundButton className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" />
         <span className="rounded-full bg-surface-page px-3 py-1 text-xs font-black uppercase tabular-nums" style={poppins}>{copy.round(view.round + 1)}</span>
         {view.phase === "pick" && secondsLeft !== null && (
           <span className={cn("rounded-full px-2.5 py-1 text-xs font-black tabular-nums", secondsLeft <= 5 ? "bg-brand-red-soft/25 text-brand-red-light" : "bg-white/10 text-white/70")} style={poppins}>{copy.seconds(secondsLeft)}</span>
@@ -492,6 +494,7 @@ export function RaceDraft({ nations, seats, mySeat, draft, tournament, locale, s
             <Trophy aria-hidden className="size-4 shrink-0" strokeWidth={2.5} /> {l10n(tournament, locale)}
           </p>
         ) : <Brand copy={copy} className="flex-1 text-base" />}
+        <SoundButton className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" />
         {secondsLeft !== null && !draft.done && <span className={cn("rounded-full px-2.5 py-1 text-xs font-black tabular-nums", secondsLeft <= 3 ? "bg-brand-red-soft/25 text-brand-red-light" : "bg-white/10 text-white/70")} style={poppins}>{copy.seconds(secondsLeft)}</span>}
       </header>
       <div className="text-center">

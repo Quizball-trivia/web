@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/sounds/gameSounds", () => ({ playSfx: vi.fn() }));
+vi.mock("@/lib/sounds/gameSounds", async (importOriginal) => ({ ...(await importOriginal<object>()), playSfx: vi.fn() }));
 
 import { LocaleProvider } from "@/contexts/LocaleContext";
 import { PartnerFakeFactGame } from "../PartnerFakeFactGame";

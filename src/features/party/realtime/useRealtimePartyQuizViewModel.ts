@@ -17,7 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRealtimeGameLogic } from '@/lib/match/useRealtimeGameLogic';
 import { useRealtimeMatchStore } from '@/stores/realtimeMatch.store';
 import { usePossessionFirstQuestionIntro } from '@/features/possession/hooks/usePossessionRoundTransition';
-import { useGameSounds } from '@/lib/sounds/useGameSounds';
+import { useBgm, useGameSounds, useMuted } from '@/lib/sounds/useGameSounds';
 import type { GameQuestion } from '@/lib/domain/gameQuestion';
 import type { Phase } from '@/lib/types/game.types';
 import type {
@@ -104,9 +104,9 @@ export function useRealtimePartyQuizViewModel({
     blockReveal: firstQuestionIntroVisible,
   });
 
-  const { playBgm, stopBgm, toggleMute: toggleMuteSound, isMuted } = useGameSounds();
+  const { toggleMute: toggleMuteSound } = useGameSounds();
+  const muted = useMuted();
   const [showQuitModal, setShowQuitModal] = useState(false);
-  const [muted, setMuted] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [preRoundRankingOrder, setPreRoundRankingOrder] = useState<string[]>([]);
 
@@ -133,12 +133,8 @@ export function useRealtimePartyQuizViewModel({
     timeRemaining: state.timeRemaining,
   });
 
-  useEffect(() => {
-    setMuted(isMuted());
-  }, [isMuted]);
-
   const toggleMuted = useCallback(() => {
-    setMuted(toggleMuteSound());
+    toggleMuteSound();
   }, [toggleMuteSound]);
 
   useEffect(() => {
@@ -162,21 +158,8 @@ export function useRealtimePartyQuizViewModel({
     return () => clearInterval(intervalId);
   }, [state.matchPaused, state.pauseUntil]);
 
-  useEffect(() => {
-    if (disableBgm) return;
-    if (!state.startCountdownActive || state.countdownReason === 'resume') return;
-    playBgm('kickoff');
-  }, [disableBgm, state.countdownReason, state.startCountdownActive]);
-
-  useEffect(() => {
-    if (disableBgm) return;
-    return () => stopBgm(400);
-  }, [disableBgm]);
-
-  useEffect(() => {
-    if (!finalResults) return;
-    stopBgm(600);
-  }, [finalResults]);
+  // (From the first drawn screen: the loading one before it has no speaker button.)
+  useBgm('match', !disableBgm && Boolean(partyState) && !finalResults);
 
   // ---------------------------------------------------------------------------
   // Derived values

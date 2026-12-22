@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
 import { AudioLines, Music2, Volume1, Volume2, VolumeX } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
-import { setUserPreferences, useUserPreferences } from '@/lib/preferences/userPreferences';
-import { isMuted, setMuted } from '@/lib/sounds/gameSounds';
+import { setAudioChannel } from '@/lib/sounds/gameSounds';
+import { useEffectsOn, useMusicOn } from '@/lib/sounds/useGameSounds';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/components/ui/utils';
@@ -63,45 +62,20 @@ function AudioPreferenceRow({ checked, description, icon: Icon, label, onChecked
 }
 
 /**
- * Compact in-match audio controls. Mobile uses a split HUD (leave on the left,
- * audio on the right) so the controls never crowd the auction ribbon. Desktop
- * keeps the familiar side-by-side controls on the left.
- * Hidden on a versus screen, where the corners hold the players' flags and clubs.
+ * The sound button of a match: music and effects, each on or off. The same two switches in every game and in Settings;
+ * while the game is muted both read off, and switching one on brings back that one alone.
  */
-export function AuctionAudioControl() {
+export function SoundButton({ className }: { className?: string }) {
   const { t } = useLocale();
-  const { soundEnabled, musicEnabled } = useUserPreferences();
+  const soundEnabled = useEffectsOn();
+  const musicEnabled = useMusicOn();
   const enabledCount = Number(soundEnabled) + Number(musicEnabled);
   const TriggerIcon = enabledCount === 0 ? VolumeX : enabledCount === 1 ? Volume1 : Volume2;
 
-  // Older screens used one global mute flag. Preferences are now the source of
-  // truth in Auction, so clear a stale legacy mute whenever either channel is
-  // enabled. Disabling both remains scoped to Auction and does not unexpectedly
-  // mute the rest of the app.
-  useEffect(() => {
-    if ((soundEnabled || musicEnabled) && isMuted()) {
-      setMuted(false, { resumeBgm: musicEnabled });
-    }
-  }, [musicEnabled, soundEnabled]);
-
-  const updatePreference = (key: 'soundEnabled' | 'musicEnabled', checked: boolean) => {
-    const nextMusicEnabled = key === 'musicEnabled' ? checked : musicEnabled;
-    if (checked && isMuted()) setMuted(false, { resumeBgm: nextMusicEnabled });
-    setUserPreferences({ [key]: checked });
-  };
-
   return (
-    <div
-      data-testid="auction-audio-control"
-      className="fixed [body:has([data-auction-versus],[data-showdown-v2])_&]:hidden right-[calc(env(safe-area-inset-right)+0.75rem)] top-[calc(env(safe-area-inset-top)+0.25rem)] z-[60] sm:left-[calc(env(safe-area-inset-left)+3.75rem)] sm:right-auto sm:top-[calc(env(safe-area-inset-top)+0.75rem)]"
-    >
       <Popover>
         <PopoverTrigger asChild>
-          <button
-            type="button"
-            aria-label={t('auctionGame.audioControls')}
-            className="group flex size-10 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white/80 shadow-[0_8px_24px_rgba(0,0,0,0.28)] backdrop-blur-md transition hover:border-brand-yellow/60 hover:bg-black/65 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow data-[state=open]:border-brand-yellow data-[state=open]:bg-brand-yellow data-[state=open]:text-surface-page"
-          >
+          <button type="button" aria-label={t('auctionGame.audioControls')} data-sound-button className={className}>
             <TriggerIcon className="size-5" aria-hidden="true" />
           </button>
         </PopoverTrigger>
@@ -128,18 +102,34 @@ export function AuctionAudioControl() {
               description={t('auctionGame.backgroundMusicDescription')}
               icon={Music2}
               label={t('auctionGame.backgroundMusic')}
-              onCheckedChange={(checked) => updatePreference('musicEnabled', checked)}
+              onCheckedChange={(checked) => setAudioChannel('music', checked)}
             />
             <AudioPreferenceRow
               checked={soundEnabled}
               description={t('auctionGame.soundEffectsDescription')}
               icon={AudioLines}
               label={t('auctionGame.soundEffects')}
-              onCheckedChange={(checked) => updatePreference('soundEnabled', checked)}
+              onCheckedChange={(checked) => setAudioChannel('effects', checked)}
             />
           </div>
         </PopoverContent>
       </Popover>
+  );
+}
+
+/**
+ * Compact in-match audio controls. Mobile uses a split HUD (leave on the left,
+ * audio on the right) so the controls never crowd the auction ribbon. Desktop
+ * keeps the familiar side-by-side controls on the left.
+ * Hidden on a versus screen, where the corners hold the players' flags and clubs.
+ */
+export function AuctionAudioControl() {
+  return (
+    <div
+      data-testid="auction-audio-control"
+      className="fixed [body:has([data-auction-versus],[data-showdown-v2])_&]:hidden right-[calc(env(safe-area-inset-right)+0.75rem)] top-[calc(env(safe-area-inset-top)+0.25rem)] z-[60] sm:left-[calc(env(safe-area-inset-left)+3.75rem)] sm:right-auto sm:top-[calc(env(safe-area-inset-top)+0.75rem)]"
+    >
+      <SoundButton className="group flex size-10 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white/80 shadow-[0_8px_24px_rgba(0,0,0,0.28)] backdrop-blur-md transition hover:border-brand-yellow/60 hover:bg-black/65 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow data-[state=open]:border-brand-yellow data-[state=open]:bg-brand-yellow data-[state=open]:text-surface-page" />
     </div>
   );
 }

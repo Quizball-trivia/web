@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Check, LoaderCircle } from 'lucide-react';
 
@@ -9,7 +8,7 @@ import { RankFrameCard } from '@/features/profile/components/RankFrameCard';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useTierLabel } from '@/hooks/useTierLabel';
-import { playBgm } from '@/lib/sounds/gameSounds';
+import { useBgm } from '@/lib/sounds/useGameSounds';
 import { tierFromRp } from '@/utils/rankedTier';
 import type { AvatarCustomization } from '@/types/game';
 import { useHideRank } from '@/contexts/HideRankContext';
@@ -37,7 +36,7 @@ interface KickoffCountdownOverlayProps {
    *  shield frame instead of the plain blue card. */
   playerRankPoints?: number | null;
   opponentRankPoints?: number | null;
-  /** False when the player turned music off, or where the match starts the soundtrack itself. */
+  /** False where the screens around it decide about the music. */
   music?: boolean;
   className?: string;
 }
@@ -75,10 +74,7 @@ export function KickoffCountdownOverlay({
       : t('possession.resumingIn');
   const resolvedLabel = isKickoff ? t('possession.kickoff') : t('possession.resuming');
 
-  useEffect(() => {
-    if (!isKickoff || !music) return;
-    playBgm('kickoff');
-  }, [isKickoff, music]);
+  useBgm('match', isKickoff && music && !waiting);
 
   return (
     <div

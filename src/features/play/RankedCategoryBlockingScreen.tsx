@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { QuizMatchShowdown } from '@/features/showdown/QuizMatchShowdown';
 import { Volume2, VolumeX } from 'lucide-react';
-import { isMuted as getIsMuted, toggleMute } from '@/lib/sounds/gameSounds';
+import { toggleMute } from '@/lib/sounds/gameSounds';
+import { useMuted } from '@/lib/sounds/useGameSounds';
 import { useRealtimeMatchStore } from '@/stores/realtimeMatch.store';
 import { useRankedMatchmakingStore } from '@/stores/rankedMatchmaking.store';
 import { useGameSessionStore } from '@/stores/gameSession.store';
@@ -369,7 +370,7 @@ export function RankedCategoryBlockingScreen() {
   const autoBanFired = useRef(false);
   const rejoinedDraftLobbyRef = useRef<string | null>(null);
   const draftUiReadyRef = useRef<string | null>(null);
-  const [soundMuted, setSoundMuted] = useState(() => getIsMuted());
+  const soundMuted = useMuted();
 
   const opponentMember = useMemo(
     () => lobby?.members.find((member) => member.userId !== selfUserId),
@@ -574,7 +575,7 @@ export function RankedCategoryBlockingScreen() {
       paused={draftPaused}
       pauseSeconds={pauseSeconds}
       soundMuted={soundMuted}
-      onToggleSound={() => setSoundMuted(toggleMute())}
+      onToggleSound={() => toggleMute()}
       onBanCategory={handleBanCategory}
     />
   );

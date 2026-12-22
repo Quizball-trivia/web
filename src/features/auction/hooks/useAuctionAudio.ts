@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { useUserPreferences } from '@/lib/preferences/userPreferences';
-import { useGameSounds } from '@/lib/sounds/useGameSounds';
+import { useBgm, useGameSounds } from '@/lib/sounds/useGameSounds';
 import type { AuctionGameState } from '../types';
 
 interface AuctionAudioOptions {
@@ -32,13 +31,12 @@ function snapshotOf(state: AuctionGameState): AuctionAudioSnapshot {
 }
 
 /**
- * Auction's audio conductor. It shares ranked's quiet stadium loop, then adds
+ * Auction's audio conductor. It plays the match soundtrack, then adds
  * deliberately short cues only when a server-authoritative state transition
  * lands. Repeated renders/reconnect snapshots do not replay the same cue.
  */
 export function useAuctionAudio({ state, humanPlayerId, enabled = true }: AuctionAudioOptions): void {
-  const { soundEnabled, musicEnabled } = useUserPreferences();
-  const { playBgm, playSfx, stopBgm } = useGameSounds();
+  const { playSfx } = useGameSounds();
   const previousRef = useRef<AuctionAudioSnapshot | null>(null);
 
   const phase = state?.phase ?? null;
@@ -49,17 +47,7 @@ export function useAuctionAudio({ state, humanPlayerId, enabled = true }: Auctio
       && phase !== 'results',
   );
 
-  useEffect(() => {
-    // Switched off: another mode's screen owns the music, and stopping it here would silence that one.
-    if (!enabled) return;
-    if (!matchActive || !musicEnabled) {
-      stopBgm(400);
-      return;
-    }
-
-    playBgm('auction');
-    return () => stopBgm(400);
-  }, [enabled, matchActive, musicEnabled, playBgm, stopBgm]);
+  useBgm('match', matchActive);
 
   useEffect(() => {
     if (!enabled || !state) {
@@ -71,7 +59,7 @@ export function useAuctionAudio({ state, humanPlayerId, enabled = true }: Auctio
     const previous = previousRef.current;
     previousRef.current = next;
 
-    if (!previous || !soundEnabled) return;
+    if (!previous) return;
 
     if (next.phase === 'results' && previous.phase !== 'results') {
       playSfx('auctionFinished');
@@ -105,5 +93,5 @@ export function useAuctionAudio({ state, humanPlayerId, enabled = true }: Auctio
     if (next.foldCount > previous.foldCount) {
       playSfx('auctionFold');
     }
-  }, [enabled, humanPlayerId, playSfx, soundEnabled, state]);
+  }, [enabled, humanPlayerId, playSfx, state]);
 }
