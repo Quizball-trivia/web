@@ -224,11 +224,12 @@ export function GameTile({
   game,
   primary,
   label,
+  footer,
   description,
   badge,
   done,
   onClick,
-}: { game: GameArt; primary?: boolean; label: ReactNode; description?: string; badge?: string | null; done?: boolean } & Action) {
+}: { game: GameArt; primary?: boolean; label: ReactNode; footer?: ReactNode; description?: string; badge?: string | null; done?: boolean } & Action) {
   const { show, handlers } = usePreview(game.slug);
   if (primary)
     return (
@@ -250,6 +251,7 @@ export function GameTile({
             <b>{game.title}</b>
             {label}
           </span>
+          {footer}
         </button>
       </div>
     );

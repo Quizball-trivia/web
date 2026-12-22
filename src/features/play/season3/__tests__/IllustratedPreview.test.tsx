@@ -15,8 +15,15 @@ vi.mock("@/lib/config", async (original) => ({ ...(await original<typeof import(
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string, values?: { title?: string; count?: number }) => key === "playSeason3.longshotTitle" ? `The Daily ${values?.title}` : key === "playSeason3.streak" ? `${key}:${values?.count}` : key }) }));
 vi.mock("../BandsPlay", () => ({ useRoomEntry: () => ({ code: "" }) }));
 vi.mock("../Season3Card", () => ({ useCardPlay: () => vi.fn() }));
-vi.mock("@/features/leaderboard/rankLayerBoards", () => ({ useRankGames: () => [], useRankLayerBoardRank: () => ({}) }));
-vi.mock("@/lib/queries/leaderboard.queries", () => ({ useBoardRank: () => ({ data: { entry: { rank: 12, rankPoints: 875 } } }) }));
+vi.mock("@/features/leaderboard/rankLayerBoards", () => ({ useRankGames: () => ranks.games, useRankLayerBoardRank: () => ({ data: ranks.layerEntry ? { entry: ranks.layerEntry } : null }) }));
+const ranks = vi.hoisted(() => ({
+  entry: { rank: 12, rankPoints: 875 } as { rank: number; rankPoints: number } | null,
+  games: [] as string[],
+  layerEntry: null as { rank: number; rankPoints: number } | null,
+  standings: undefined as Record<string, { placed: boolean; placement: { played: number; needed: number }; rank?: number; rp?: number }> | undefined,
+}));
+vi.mock("@/lib/queries/leaderboard.queries", () => ({ useBoardRank: () => ({ data: ranks.entry ? { entry: ranks.entry } : null }) }));
+vi.mock("@/features/profile/season3/useOwnBestRank", () => ({ useOwnStandings: () => ranks.standings }));
 vi.mock("@/features/profile/season3/collection/api", () => ({
   usePlayStats: () => ({ data: { visible: true, games: [{ game: "auction", wins: 3, decided: 4 }] } }),
 }));
@@ -26,6 +33,10 @@ vi.mock("../GameplayPreview", () => ({ GameplayPreview: ({ slug }: { slug: strin
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  ranks.entry = { rank: 12, rankPoints: 875 };
+  ranks.games = [];
+  ranks.layerEntry = null;
+  ranks.standings = undefined;
 });
 
 it.each([true, false])("previews ranked and library games on keyboard focus with isGuest=%s", (isGuest) => {
@@ -55,6 +66,64 @@ it.each([true, false])("previews ranked and library games on keyboard focus with
     act(() => button.blur());
     expect(button.querySelector("video")).toBeNull();
   }
+});
+
+it("shows placement progress on the ranked cards until the rank is there", () => {
+  session.user = { id: "member" };
+  ranks.games = ["zone_match", "football_grid", "auction"];
+  const at = (played: number) => ({ placed: played >= 3, placement: { played, needed: 3 } });
+  ranks.standings = { match: at(2), auction: at(1), "mini-football-grid": at(0) };
+  const cards = buildSeason3Cards({
+    online: [
+      { id: "ranked", title: "Kick Off", description: "" },
+      { id: "grid", title: "Tic Tac Toe", description: "" },
+      { id: "auction", title: "Auction", description: "" },
+    ],
+    pages: [], dailyModes: [], coinModes: [], newSlugs: [],
+    isDailyCompleted: () => false, coinRewardFor: () => undefined,
+  });
+  const env = { isGuest: false, favs: [], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
+  const page = () => <IllustratedPlay cards={cards} env={{ ...env }} preview={false} />;
+  const { container, rerender } = render(page());
+  const card = (slug: string) => container.querySelector(`[data-play-card="${slug}"]`)!;
+  const placement = (slug: string) => card(slug).querySelector("[data-placement]");
+  expect(placement("match")).toHaveAttribute("data-placement", "2");
+  expect(placement("match")).toHaveTextContent("play.matchesLeft");
+  expect(placement("match")).not.toHaveTextContent("Plural");
+  expect(placement("auction")).toHaveTextContent("play.rankedPlacement");
+  expect(placement("auction")).toHaveTextContent("play.matchesLeftPlural");
+  expect(placement("match")!.querySelectorAll("[data-on]")).toHaveLength(2);
+  expect(placement("mini-football-grid")).toHaveAttribute("data-placement", "0");
+  expect(placement("mini-football-grid")!.querySelectorAll("[data-on]")).toHaveLength(0);
+  // Players and length stay on the card; the win rate waits for the rank.
+  expect(card("auction")).toHaveTextContent("playSeason3.auctionFormat");
+  expect(card("mini-football-grid")).toHaveTextContent("profileCollection.playStats.minutes");
+  expect(card("auction")).not.toHaveTextContent("75%");
+
+  // Placed while the table's row is not in yet: the rank takes its place at once.
+  ranks.standings = { ...ranks.standings, match: { ...at(3), rank: 41, rp: 1096 } };
+  rerender(page());
+  expect(placement("match")).toBeNull();
+  ranks.standings = { ...ranks.standings, auction: { ...at(3), rank: 8, rp: 1010 } };
+  rerender(page());
+  expect(card("auction")).toHaveTextContent("75%");
+  ranks.standings = { ...ranks.standings, auction: at(1) };
+  expect(card("match")).toHaveTextContent("#41");
+  expect(card("match")).toHaveTextContent("1,096");
+
+  // An old table row never hides placement progress.
+  ranks.layerEntry = { rank: 7, rankPoints: 1500 };
+  rerender(page());
+  expect(placement("auction")).toHaveAttribute("data-placement", "1");
+  expect(card("auction")).not.toHaveTextContent("#7");
+
+  // Standings not read yet: nothing is claimed.
+  ranks.layerEntry = null;
+  ranks.standings = undefined;
+  rerender(page());
+  expect(container.querySelector("[data-placement]")).toBeNull();
+  expect(card("auction")).not.toHaveTextContent("75%");
+  expect(card("auction")).toHaveTextContent("profileCollection.playStats.minutes");
 });
 
 it("sorts ranked cards and the library by weekly players only, whatever was pinned", () => {
