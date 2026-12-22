@@ -127,31 +127,40 @@ describe('outcome variety', () => {
     }
   });
 
-  it('a ball that goes out leaves the picture behind the boards and comes back over them', () => {
-    // The LED boards behind the goals (Stadium3D): 1.1 in from the edge of the track, 0.975 high.
-    const board = TRACK_W.hx - 1.1;
-    for (const attacker of SIDES) {
+  it('a ball that goes out clears the boards, drops out of sight behind them and is thrown back over them', () => {
+    const R = 0.17;
+    // The LED boards behind the goals as Stadium3D builds them: 1.1 in from the edge of the track, leaning back 0.14,
+    // a 0.24 deep backing 0.2 taller than the 0.95 face.
+    const face = TRACK_W.hx - 1.1;
+    const LEAN = 0.14;
+    const toBoard = (x: number, y: number) => {
+      const out = x - face;
+      const up = y - 0.5;
+      // Along the board and through it (the pitch side is 0).
+      const along = up * Math.cos(LEAN) + out * Math.sin(LEAN);
+      const through = out * Math.cos(LEAN) - up * Math.sin(LEAN);
+      return Math.hypot(Math.max(0, Math.abs(along - 0.02) - 0.575), Math.max(0, Math.abs(through - 0.13) - 0.13));
+    };
+    for (const attacker of SIDES) for (const penalty of [false, true]) {
       const from: Possession = { attacker, zone: 'opponent' };
       const keeper: ZoneSide = attacker === 'player' ? 'opponent' : 'player';
-      let away = 0;
-      for (const script of [...variants(from, keeper, SAVE_STYLES.length), ...variants(from, null, BOX_MISSES.length)]) {
+      const away = new Set<string>();
+      for (const script of [...variants(from, keeper, SAVE_STYLES.length, penalty), ...variants(from, null, BOX_MISSES.length, penalty)]) {
         let last: { x: number; y: number } | null = null;
-        for (let t = 0; t < script.end; t += 1 / 240) {
+        for (let t = 0; t < script.end; t += 1 / 480) {
           const b = script.ball(t);
           if (b.kind !== 'at') { last = null; continue; }
           const now = { x: Math.abs(b.x), y: b.y };
-          if (last && now.y > 0 && last.y > 0 && now.x > board !== last.x > board) expect(now.y - 0.17, `${script.kind} over the boards at ${t.toFixed(2)}`).toBeGreaterThan(0.95);
-          // Put away, or brought back: from behind the boards (or high in the stand).
+          if (now.y > 0) expect(toBoard(now.x, now.y), `${script.kind} against the boards at ${t.toFixed(2)}`).toBeGreaterThan(R);
+          // Put away, or brought back: beyond the boards.
           if (last && now.y > 0 !== last.y > 0) {
-            away += 1;
-            const seen = now.y > 0 ? now : last;
-            expect(seen.x, `${script.kind} at ${t.toFixed(2)}`).toBeGreaterThan(board + 0.3);
+            away.add(script.kind);
+            expect((now.y > 0 ? now : last).x, `${script.kind} at ${t.toFixed(2)}`).toBeGreaterThan(face + 0.5);
           }
           last = now;
         }
       }
-      // Out and back: tipped over, round the post, over the bar, wide.
-      expect(away).toBe(8);
+      expect([...away].sort()).toEqual(['shot-over', 'shot-roundPost', 'shot-tipOver', 'shot-wide']);
     }
   });
 

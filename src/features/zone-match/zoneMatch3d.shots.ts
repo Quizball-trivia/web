@@ -99,7 +99,7 @@ function along(out: THREE.Vector3, from: THREE.Vector3, contact: number, path: B
 const OUT_HIDE_S = 0.95;
 const NEW_BALL_S = 0.75;
 /** Down behind the ad boards at the end of the ground: where a ball leaves the picture and is thrown back from. */
-const BEHIND_BOARDS = { x: GOAL_X + 3.5, y: 0.3, z: -11 };
+const BEHIND_BOARDS = { x: GOAL_X + 4.2, y: 0.3, z: -12 };
 
 function plan(style: BoxShotStyle, from: Possession): Plan {
   const s0 = duelSpots(from);
@@ -228,7 +228,7 @@ function plan(style: BoxShotStyle, from: Possession): Plan {
     case 'roundPost': {
       const at = C + 0.46;
       const g = gloves(0.85, -3.1);
-      return { contact: C, path: [{ t: at, ...g }, { t: at + 0.22, x: d * (GOAL_X + 0.4), y: 0.6, z: -5.3 }, { t: at + 0.65, ...BEHIND_BOARDS, x: d * BEHIND_BOARDS.x, arc: 1.5 }], hits: [{ t: at, hard: false, gloves: true }], keeper: dive(g.y, g.z, at), then: 'out' };
+      return { contact: C, path: [{ t: at, ...g }, { t: at + 0.22, x: d * (GOAL_X + 0.4), y: 0.6, z: -5.3 }, { t: at + 0.65, ...BEHIND_BOARDS, x: d * BEHIND_BOARDS.x, arc: 1.6 }], hits: [{ t: at, hard: false, gloves: true }], keeper: dive(g.y, g.z, at), then: 'out' };
     }
     case 'feet': {
       const at = C + 0.42;
@@ -299,7 +299,7 @@ function plan(style: BoxShotStyle, from: Possession): Plan {
     }
     case 'wide': {
       const at = C + 0.48;
-      return { contact: C, path: [{ t: at, x: d * GOAL_X, y: 1.0, z: -6.6 }, { t: at + 0.45, ...BEHIND_BOARDS, x: d * BEHIND_BOARDS.x, arc: 1.3 }], keeper: dive(1.0, -3.2, at), then: 'out' };
+      return { contact: C, path: [{ t: at, x: d * GOAL_X, y: 1.0, z: -6.6 }, { t: at + 0.45, ...BEHIND_BOARDS, x: d * BEHIND_BOARDS.x, arc: 1.5 }], keeper: dive(1.0, -3.2, at), then: 'out' };
     }
     case 'over': {
       const at = C + 0.5;
