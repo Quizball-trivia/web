@@ -108,6 +108,8 @@ export interface ZoneMatchSeat {
   clubId?: string | null;
   /** Season 3: frame + stamp, earned title, pin 1 (undefined: this surface has none). */
   flair?: Flair | null;
+  /** The account to offer "Add friend" for at full time (seatFriendId). */
+  friendId?: string | null;
 }
 
 

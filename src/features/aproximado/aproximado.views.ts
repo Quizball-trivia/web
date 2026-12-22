@@ -21,6 +21,8 @@ export interface RoomSeatView {
   score: number;
   /** Season 3 (room matches): frame + stamp, earned title, pin 1. */
   flair?: Flair | null;
+  /** The account to offer "Add friend" for on the result (seatFriendId). */
+  friendId?: string | null;
 }
 
 export interface AproximadoRoomView {

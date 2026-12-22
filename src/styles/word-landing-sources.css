@@ -180,6 +180,7 @@
 @source "../data/mockData.ts";
 @source "../features/analytics/GoogleAnalyticsConsent.tsx";
 @source "../features/aproximado/PlayRoomWithFriendsButton.tsx";
+@source "../features/auction/components/shared/AuctionAudioControl.tsx";
 @source "../features/auction/data.ts";
 @source "../features/auction/data/botAvatars.ts";
 @source "../features/auth/AccountBannedScreen.tsx";
@@ -329,6 +330,8 @@
 @source "../features/football-race/race.copy.ts";
 @source "../features/football-race/race.daily.ts";
 @source "../features/friend/hooks/useLobbyCommandMachine.ts";
+@source "../features/game/results/AddOpponentFriendButton.tsx";
+@source "../features/game/results/friendRelationship.ts";
 @source "../features/leaderboard/boards.ts";
 @source "../features/leaderboard/components/BoardBadge.tsx";
 @source "../features/leaderboard/components/BoardSkeleton.tsx";
@@ -363,6 +366,7 @@
 @source "../features/matchday-loadout/state.ts";
 @source "../features/mini-games/components/Badges.tsx";
 @source "../features/mini-games/components/MiniGameShell.tsx";
+@source "../features/mini-games/components/shell.copy.ts";
 @source "../features/mini-games/data/guessFifaCard.ts";
 @source "../features/mini-games/lib/guessCard.ts";
 @source "../features/mini-games/lib/guessCardConstants.ts";
@@ -380,6 +384,7 @@
 @source "../features/onboarding/ClubSelect.tsx";
 @source "../features/online-kit/GuestProgressCard.tsx";
 @source "../features/online-kit/ResultSeats.tsx";
+@source "../features/online-kit/SeatFriendButton.tsx";
 @source "../features/online-kit/copy.ts";
 @source "../features/online-kit/onlineGames.ts";
 @source "../features/online-kit/useGameStandings.ts";
@@ -444,6 +449,7 @@
 @source "../features/profile/components/AvatarPickerCardTabs.tsx";
 @source "../features/profile/components/RankFrameCard.tsx";
 @source "../features/profile/season3/Achievements.tsx";
+@source "../features/profile/season3/Label.tsx";
 @source "../features/profile/season3/PreferencesCard.tsx";
 @source "../features/profile/season3/ProfileSeason3.tsx";
 @source "../features/profile/season3/SeasonHonours.tsx";

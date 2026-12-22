@@ -22,6 +22,7 @@ import { endedEarly } from "@/features/online-kit/endedEarly";
 import { DuelStage } from "./DuelStage";
 import { DuelIntro } from "./DuelIntro";
 import { ResultSeats } from "@/features/online-kit/ResultSeats";
+import { seatFriendId } from "@/features/online-kit/SeatFriendButton";
 import { DuelAvatar, seatAvatar } from "./DuelAvatar";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
@@ -254,7 +255,7 @@ function ResultCard({ snapshot, names, copy, locale, onRoom, onExit }: { snapsho
       <ResultSeats
         seats={names.map((name, index) => {
           const seat = snapshot.seats.find((entry) => entry.seat === index);
-          return { name, avatar: seat && seatAvatar(seat), flair: seat?.flair };
+          return { name, avatar: seat && seatAvatar(seat), flair: seat?.flair, friendId: index === me || snapshot.status !== "completed" ? null : seatFriendId(seat, "") };
         })}
         me={me} rival={1 - me} youLabel={copy.you} heading={headline}
         outcome={!result || result.reason === "cancelled" ? "cancelled" : result.winnerSeat === null ? "draw" : result.winnerSeat === me ? "win" : "loss"}

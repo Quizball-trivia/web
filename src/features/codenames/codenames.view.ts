@@ -97,6 +97,8 @@ export function shareGrid(s: CodenamesSoloState): string {
 // ── Friend room ───────────────────────────────────────────────────────────────────────────────────────────
 
 export interface RoomPlayer {
+  /** The account to offer "Add friend" for on the result (seatFriendId). */
+  friendId?: string | null;
   flair?: import("@/lib/realtime/socket.types").RoomSeatPayload["flair"];
   seat: number;
   name: string;

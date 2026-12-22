@@ -473,7 +473,8 @@ export function RaceResults({ view, locale, onRoom, onExit }: { view: RaceView; 
   const rowDetail = Object.fromEntries(table.map((s) => [idOf(s.seat), copy.resultDetail(l10n(view.seats[s.seat].nation.name, locale), s.goodCalls, s.backfires)]));
   return (
     <PartyResultsScreen finalResults={finalResults} participants={participants} selfUserId={idOf(view.mySeat)} onPlayAgain={onRoom} onMainMenu={onExit}
-      headline={headline} hideXp correctLabel={copy.goodCalls} pointsLabel={copy.spaces} useGivenRanks rowDetail={rowDetail} />
+      headline={headline} hideXp correctLabel={copy.goodCalls} pointsLabel={copy.spaces} useGivenRanks rowDetail={rowDetail}
+      friendIds={Object.fromEntries(view.seats.map((s) => [idOf(s.seat), s.friendId ?? null]))} />
   );
 }
 

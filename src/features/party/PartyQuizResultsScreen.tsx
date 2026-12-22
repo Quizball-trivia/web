@@ -21,6 +21,7 @@ import { PartyRewardNotice } from './PartyRewardNotice';
 import type { PartyRewardsView } from './usePartyRewards';
 
 import { ResultSeats } from '@/features/online-kit/ResultSeats';
+import { SeatFriendButton } from '@/features/online-kit/SeatFriendButton';
 import { FriendlyStage } from '@/features/stage/FriendlyStage';
 
 interface PartyQuizResultsScreenProps {
@@ -46,6 +47,8 @@ interface PartyQuizResultsScreenProps {
   notOnPodium?: readonly string[];
   /** A short per-player line under the name (room games: rounds won · average error), by userId. */
   rowDetail?: Readonly<Record<string, string>>;
+  /** The account to offer "Add friend" for (seatFriendId), by the row's userId. */
+  friendIds?: Readonly<Record<string, string | null>>;
   /** Shown under the action buttons (room games: the feedback card). */
   footer?: ReactNode;
 }
@@ -184,7 +187,7 @@ function DetailLine({ text }: { text: string }) {
   ));
 }
 
-function PodiumBlock({ standing, displayIndex, count, palette = 'medals', detail }: { standing: StandingRow; displayIndex: number; count: number; palette?: RankPalette; detail?: string }) {
+function PodiumBlock({ standing, displayIndex, count, palette = 'medals', detail, friendId }: { standing: StandingRow; displayIndex: number; count: number; palette?: RankPalette; detail?: string; friendId?: string | null }) {
   const { t } = useLocale();
   const rank = standing.rank as 1 | 2 | 3;
   const colorHex = getRankHex(rank, palette);
@@ -269,6 +272,7 @@ function PodiumBlock({ standing, displayIndex, count, palette = 'medals', detail
             {t('common.you')}
           </span>
         )}
+        <SeatFriendButton friendId={friendId} name={standing.username} className="mt-auto pt-1 [&_button:disabled]:bg-surface-page [&_button:disabled]:text-white" />
       </motion.div>
     </>
   );
@@ -276,7 +280,7 @@ function PodiumBlock({ standing, displayIndex, count, palette = 'medals', detail
 
 // ─── Standings row (rank 4+) — mirrors the in-match standings sidebar ──────
 
-function RankRow({ standing, displayIndex, palette = 'medals', detail }: { standing: StandingRow; displayIndex: number; palette?: RankPalette; detail?: string }) {
+function RankRow({ standing, displayIndex, palette = 'medals', detail, friendId }: { standing: StandingRow; displayIndex: number; palette?: RankPalette; detail?: string; friendId?: string | null }) {
   const { t } = useLocale();
   const rs = getRankClasses(standing.rank, palette);
   const colorHex = getRankHex(standing.rank, palette);
@@ -326,7 +330,9 @@ function RankRow({ standing, displayIndex, palette = 'medals', detail }: { stand
           {detail && <span className="block font-poppins text-xs font-medium leading-tight text-white/60">{detail}</span>}
         </div>
 
-        <span className="font-poppins text-base font-extrabold tabular-nums text-white shrink-0">
+        <SeatFriendButton friendId={friendId} name={standing.username} className="w-9 shrink-0 sm:w-24 sm:justify-end" />
+
+        <span className="min-w-[2ch] shrink-0 text-end font-poppins text-base font-extrabold tabular-nums text-white">
           {standing.totalPoints}
         </span>
 
@@ -365,6 +371,7 @@ export function PartyQuizResultsScreen({
   palette = 'medals',
   notOnPodium = [],
   rowDetail,
+  friendIds,
   footer,
 }: PartyQuizResultsScreenProps) {
   const { t } = useLocale();
@@ -495,7 +502,7 @@ export function PartyQuizResultsScreen({
         {opponent && selfStanding ? (
           <ResultSeats
             seats={[selfStanding, opponent].map(row => ({
-              name: row.username, avatar: row.avatarCustomization ?? { base: row.avatarUrl ?? undefined }, flair: row.flair,
+              name: row.username, avatar: row.avatarCustomization ?? { base: row.avatarUrl ?? undefined }, flair: row.flair, friendId: friendIds?.[row.userId],
             }))}
             me={0} rival={1} youLabel={selfStanding.username}
             outcome={selfWon ? 'win' : finalResults.winnerId ? 'loss' : 'draw'}
@@ -520,7 +527,7 @@ export function PartyQuizResultsScreen({
             )}
           >
             {podium.map((standing, index) => (
-              <PodiumBlock key={standing.userId} standing={standing} displayIndex={index} count={podium.length} palette={palette} detail={rowDetail?.[standing.userId]} />
+              <PodiumBlock key={standing.userId} standing={standing} displayIndex={index} count={podium.length} palette={palette} detail={rowDetail?.[standing.userId]} friendId={friendIds?.[standing.userId]} />
             ))}
           </div>
         )}
@@ -529,7 +536,7 @@ export function PartyQuizResultsScreen({
         {rest.length > 0 && (
           <div className="mt-8 space-y-2">
             {rest.map((standing, index) => (
-              <RankRow key={standing.userId} standing={standing} displayIndex={index} palette={palette} detail={rowDetail?.[standing.userId]} />
+              <RankRow key={standing.userId} standing={standing} displayIndex={index} palette={palette} detail={rowDetail?.[standing.userId]} friendId={friendIds?.[standing.userId]} />
             ))}
           </div>
         )}

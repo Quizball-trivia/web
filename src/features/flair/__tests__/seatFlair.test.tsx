@@ -92,7 +92,7 @@ describe("seat flair (Season 3 on)", () => {
       seat: n, slot: n, userId: `u${n}`, username: `Player ${n}`, avatarUrl: null, avatarCustomization: LOOK, isGuest: false,
       ready: true, connected: true, admitted: true, active: true, ...(flair !== undefined ? { flair } : {}),
     });
-    const snapshot = { seats: [seat(0, FRAMED), seat(1, PLAIN), seat(2)] } as unknown as RoomStatePayload;
+    const snapshot = { me: { userId: "u1" }, seats: [seat(0, FRAMED), seat(1, PLAIN), seat(2)] } as unknown as RoomStatePayload;
     const seats = wordSeats(snapshot, [0, 1, 2].map((n) => ({ seat: n, status: "in" as const, score: 10 - n })));
     expect(seats.map((s) => s.flair)).toEqual([FRAMED, PLAIN, undefined]);
     const standings = toPartyStandings({ seats, mySeat: 1, answered: () => true, labels: { away: "away", left: "left" }, hold: null, gains: null });
