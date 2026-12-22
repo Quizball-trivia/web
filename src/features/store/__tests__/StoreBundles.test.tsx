@@ -144,7 +144,7 @@ it("outside a shop it shows nothing, and the Coins section alone still sells the
   const { container } = render(<QueryClientProvider client={new QueryClient()}><StoreOffers /><CoinsSection /></QueryClientProvider>);
   expect(container.querySelector("[data-store-offers]")).toBeNull();
   expect(screen.getAllByText("store.rm.starterKit").length).toBeGreaterThan(0);
-  expect(container.querySelectorAll("[data-rm-chest]")).toHaveLength(2);
+  expect(container.querySelectorAll("[data-store-bundle]")).toHaveLength(2);
 });
 
 // A Season Pass checkout opened before the Road was switched off can still come back paid: with no Road page to open

@@ -51,6 +51,18 @@ export const SOUND_FILES = {
   packFlip5: "/sounds/packs/flip-5.mp3",
   packCascade: "/sounds/packs/cascade.mp3",
   packReveal: "/sounds/packs/reveal.mp3",
+  // Bundle openings: ElevenLabs, by scripts/sounds/generate-store-opening-sounds.mjs.
+  openingCrowdRoar: "/sounds/opening/crowd-roar.mp3",
+  openingRush: "/sounds/opening/rush.mp3",
+  openingImpact: "/sounds/opening/impact.mp3",
+  openingPackShake: "/sounds/opening/pack-shake.mp3",
+  openingPackRip: "/sounds/opening/pack-rip.mp3",
+  openingCardsBurst: "/sounds/opening/cards-burst.mp3",
+  openingCardFlip: "/sounds/opening/card-flip.mp3",
+  openingDrumroll: "/sounds/opening/drumroll.mp3",
+  openingStar: "/sounds/opening/star.mp3",
+  openingCoins: "/sounds/opening/coins.mp3",
+  openingFinale: "/sounds/opening/finale.mp3",
 } as const;
 
 /** The one soundtrack of every match, in every game (owner, 2026-12-22), and the music of the search for a rival. */
@@ -102,6 +114,17 @@ const SOUND_VOLUME: Partial<Record<SoundName, number>> = {
   packFlip5: 0.38,
   packCascade: 0.36,
   packReveal: 0.42,
+  openingCrowdRoar: 0.42,
+  openingRush: 0.42,
+  openingImpact: 0.32,
+  openingPackShake: 0.6,
+  openingPackRip: 0.65,
+  openingCardsBurst: 0.8,
+  openingCardFlip: 0.8,
+  openingDrumroll: 0.45,
+  openingStar: 0.55,
+  openingCoins: 0.7,
+  openingFinale: 0.42,
 };
 
 function getSound(name: SoundName): Howl {
@@ -243,8 +266,8 @@ export function preloadSfx(...names: SoundName[]) {
 /** Preload all sounds (call on game start) */
 export function preloadAll() {
   if (!areEffectsOn()) return;
-  // Football Draft and the pack opening preload their own clips, so other screens do not download them.
-  (Object.keys(SOUND_FILES) as SoundName[]).filter((name) => !name.startsWith("draft") && !name.startsWith("pack")).forEach(getSound);
+  // Football Draft and the pack and bundle openings preload their own clips, so other screens do not download them.
+  (Object.keys(SOUND_FILES) as SoundName[]).filter((name) => !/^(draft|pack|opening)/.test(name)).forEach(getSound);
 }
 
 // ─── Background music (looping) ──────────────────────────────────

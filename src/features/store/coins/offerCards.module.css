@@ -1,0 +1,79 @@
+/* A real-money card has one switch, --on (0 at rest, 1 when it shows off); its parts read it. Hover, keyboard focus,
+   or data-tease (the cards take turns, so a phone sees it too). */
+.offer {
+  --on: 0;
+  --rx: 0deg;
+  --ry: 0deg;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  transition: transform 0.18s ease-out;
+}
+.offer:focus-visible,
+.offer[data-tease] {
+  --on: 1;
+  z-index: 10;
+}
+@media (hover: hover) {
+  .offer:not(:disabled):hover {
+    --on: 1;
+    z-index: 11;
+  }
+}
+.offer:not(:disabled):active { transform: scale(0.975); }
+
+.ground { transform: skewX(-12deg) scaleX(calc(1 + var(--on) * 0.16)); transition: transform 0.45s ease-out; }
+
+.shine { left: calc(-40% + var(--on) * 190%); transition: left 0.75s ease-in-out; }
+
+.arrive { animation: arrive 0.6s var(--spring) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+@keyframes arrive { from { transform: translateY(45%) rotate(-10deg); opacity: 0; } }
+
+/* The foil pack */
+.pack {
+  transform: perspective(700px) translateY(calc(var(--on) * 7%)) rotate(calc(-6deg + var(--on) * 4deg)) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.35s ease-out;
+}
+.seal {
+  transform: translate(calc(var(--on) * 5%), calc(var(--on) * -5%)) rotate(calc(var(--on) * 24deg));
+  transform-origin: 100% 9%;
+  transition: transform 0.35s var(--spring);
+}
+.card {
+  transform: translate(calc(var(--on) * var(--dx)), calc(var(--on) * var(--dy))) rotate(calc(var(--on) * var(--r)));
+  transition: transform 0.45s var(--spring);
+  transition-delay: calc(var(--on) * (60ms + var(--n) * 60ms));
+}
+
+.player { transform-origin: 50% 100%; }
+.offer:focus-visible .player,
+.offer[data-tease] .player { animation: jump 0.75s ease-in-out 2; }
+@media (hover: hover) {
+  .offer:not(:disabled):hover .player { animation: jump 0.75s ease-in-out infinite; }
+}
+@keyframes jump {
+  0%, 100% { transform: scale(1.04, 0.95); }
+  45% { transform: translateY(-11%) scale(0.98, 1.03); }
+}
+
+.tile {
+  transform: translateY(calc(var(--on) * -5px)) scale(calc(1 + var(--on) * 0.08));
+  transition: transform 0.35s var(--spring);
+  transition-delay: calc(var(--on) * var(--n) * 45ms);
+}
+
+.price { transform: scale(calc(1 + var(--on) * 0.045)); transition: transform 0.3s var(--spring); }
+
+/* Coin packs */
+.coins { transform: rotate(calc(var(--on) * -5deg)) scale(calc(1 + var(--on) * 0.13)); transform-origin: 50% 85%; transition: transform 0.35s var(--spring); }
+.loose {
+  transform: translate(calc(var(--on) * var(--dx)), calc(var(--on) * var(--dy))) rotate(calc(var(--r) + var(--on) * 200deg));
+  transition: transform 0.55s var(--spring);
+  transition-delay: calc(var(--on) * var(--n) * 28ms);
+}
+.sticker { transform: rotate(8deg) scale(calc(1 + var(--on) * 0.18)); transition: transform 0.3s var(--spring); }
+
+@media (prefers-reduced-motion: reduce) {
+  .offer.offer.offer.offer { --on: 0; }
+  .offer.offer .player,
+  .arrive { animation: none; }
+}

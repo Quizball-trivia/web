@@ -3,10 +3,9 @@
 import { nativeStore, useDeviceStore, buyNative } from "@/features/store/nativeBilling";
 import { ShelfFallback } from "@/features/store/ShelfFallback";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { Loader2 } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -24,8 +23,11 @@ import { useAuthStore } from "@/stores/auth.store";
 import { isAccountMismatch } from "@/lib/auth/expectedUser";
 import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
-import { ChestArt, ChestContentsList, H, LineIcon, RarityChip, TIER_COLOR, TIER_NAME_KEY, useLineText } from "./ChestContents";
-import { ChestOpening, CoinRollUp, type RevealEntry } from "./Reveal";
+import { ChestContentsList, H, LineIcon, RarityChip, TIER_NAME_KEY, useLineText } from "./ChestContents";
+import { CoinStage, OfferRows } from "./OfferCards";
+import { LinePreview } from "./LinePreview";
+import { ChestOpening } from "./ChestOpening";
+import { CoinRollUp, type RevealEntry } from "./Reveal";
 import {
   REAL_MONEY_OFFERS_KEY,
   checkoutSessionFromParams,
@@ -45,7 +47,6 @@ import {
   type RealMoneyPurchase,
 } from "./realMoney";
 
-const CARD_BG = "#0B1619";
 const PURPLE = "#BA02E8";
 /** How long the return page keeps asking before it says the payment is still being confirmed. */
 const SLOW_AFTER_MS = 20_000;
@@ -71,52 +72,11 @@ export function readStandard(): boolean {
   }
 }
 
-function PriceButton({ label, onClick, disabled, busy, accent = PURPLE, dark = false }: { label: string; onClick: () => void; disabled?: boolean; busy?: boolean; accent?: string; dark?: boolean }) {
-  return (
-    <button type="button" onClick={onClick} disabled={disabled}
-      className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[14px] text-[14px] uppercase tabular-nums transition-[filter,opacity] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 sm:h-11 sm:text-[16px]"
-      style={{ ...H, backgroundColor: accent, color: dark ? "#071013" : "#fff" }} data-rm-buy>
-      {busy && <Loader2 className="size-4 animate-spin" />}{label}
-    </button>
-  );
-}
-
-function PackCard({ pack, onBuy, buyLabel, disabled }: { pack: CoinPackView; onBuy: () => void; buyLabel: string; disabled: boolean }) {
-  const { t } = useLocale();
-  const tagged = pack.tag !== null;
-  return (
-    <div className="relative flex h-full flex-col rounded-[16px] border-[3px] px-2 pb-2.5 pt-4 sm:rounded-[20px] sm:px-3.5 sm:pb-4" style={{ backgroundColor: CARD_BG, borderColor: tagged ? "#FFE500" : "rgba(186,2,232,0.75)" }} data-rm-pack={pack.slug}>
-      {pack.tag && (
-        <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand-yellow px-2 py-1 text-[9px] uppercase text-black sm:px-2.5 sm:text-[11px]" style={H}>
-          {t(pack.tag === "popular" ? "store.rm.popular" : "store.rm.bestValue")}
-        </span>
-      )}
-      <div className="relative mx-auto aspect-square w-[72%] max-w-[120px]">
-        <Image src={pack.art} alt="" fill sizes="120px" className="object-contain" draggable={false} />
-      </div>
-      <div className="mt-2 flex items-center justify-center gap-1 text-[16px] tabular-nums text-white sm:gap-1.5 sm:text-[24px]" style={H}>
-        <CoinIcon size={16} />{pack.coins.toLocaleString()}
-      </div>
-      <div className="mt-auto pt-3"><PriceButton label={buyLabel} onClick={onBuy} disabled={disabled} /></div>
-    </div>
-  );
-}
-
-/** The Starter Kit's pick: the options side by side (on the card, a preview; in the buy window, the choice). */
-function PickRow({ chest, selected, owned, onPick, compact = false }: { chest: ChestView; selected?: string | null; owned?: Map<string, number>; onPick?: (slug: string) => void; compact?: boolean }) {
+/** The Starter Kit's pick: the options side by side. */
+function PickRow({ chest, selected, owned, onPick }: { chest: ChestView; selected?: string | null; owned?: Map<string, number>; onPick?: (slug: string) => void }) {
   const { t } = useLocale();
   const text = useLineText();
-  const size = compact ? 30 : 56;
   if (chest.options.length === 0) return null;
-  if (compact) {
-    return (
-      <div className="flex items-center gap-2.5 rounded-[12px] bg-white/[0.04] px-2 py-1.5" data-rm-pick-preview>
-        <span className="flex -space-x-2">{chest.options.map((o) => <LineIcon key={o.slug} line={o} size={size} />)}</span>
-        <div className="min-w-0 flex-1 truncate text-[12px] text-white" style={H}>{t("store.rm.pickLine", { count: chest.options.length })}</div>
-        <RarityChip rarity={chest.options[0].rarity} />
-      </div>
-    );
-  }
   return (
     <div data-rm-pick>
       <div className="text-[11px] uppercase tracking-[0.08em] text-white/55" style={H}>{t("store.rm.pickBall", { count: chest.options.length })}</div>
@@ -128,7 +88,7 @@ function PickRow({ chest, selected, owned, onPick, compact = false }: { chest: C
             <button key={option.slug} type="button" role="radio" aria-checked={on} onClick={() => onPick?.(option.slug)}
               className={cn("flex flex-col items-center gap-1.5 rounded-[14px] border-2 px-1.5 pb-2 pt-2.5 transition-colors", on ? "border-brand-yellow bg-brand-yellow/10" : "border-white/10 bg-white/[0.04] hover:border-white/30")}
               data-rm-pick-option={option.slug}>
-              <LineIcon line={option} size={size} />
+              <LineIcon line={option} size={56} />
               <span className="line-clamp-2 min-h-[2em] text-center text-[11px] leading-tight text-white" style={H}>{text(option).name}</span>
               {coins !== undefined
                 ? <span className="text-[10px] uppercase text-brand-yellow" style={H}>{t("store.rm.owned", { count: coins.toLocaleString() })}</span>
@@ -136,40 +96,6 @@ function PickRow({ chest, selected, owned, onPick, compact = false }: { chest: C
             </button>
           );
         })}
-      </div>
-    </div>
-  );
-}
-
-function BundleCard({ chest, offer, onBuy, buyLabel, disabled }: { chest: ChestView; offer: RealMoneyOffer | undefined; onBuy: () => void; buyLabel: string; disabled: boolean }) {
-  const { t } = useLocale();
-  const { main } = TIER_COLOR[chest.tier];
-  const owned = ownedConversions(offer?.quote);
-  const claimed = offer?.claimed === true;
-  return (
-    <div className="relative flex h-full flex-col overflow-hidden rounded-[16px] border-[3px] sm:rounded-[20px]" style={{ backgroundColor: CARD_BG, borderColor: main }} data-rm-chest={chest.slug}>
-      <div className="flex items-center gap-3 px-3 pb-2 pt-3 sm:px-4">
-        <ChestArt tier={chest.tier} className="w-[64px] shrink-0 sm:w-[76px]" />
-        <div className="min-w-0">
-          <div className="text-[18px] uppercase text-white sm:text-[20px]" style={H}>{t(TIER_NAME_KEY[chest.tier])}</div>
-          {offer?.storeValue != null && (
-            <div className="mt-1.5 text-[11px] uppercase tracking-[0.04em] text-white/55" style={H} data-rm-store-value>
-              {t("store.rm.storeValue", { count: offer.storeValue.toLocaleString() })}
-              {!nativeStore && offer.storeValueCents != null && <span className="text-white/40"> ≈ {formatUsd(offer.storeValueCents)}</span>}
-            </div>
-          )}
-          {offer?.limit && (
-            <span className="mt-1.5 inline-block rounded-full border border-white/25 px-2 py-0.5 text-[10px] uppercase text-white/75" style={H} data-rm-once>{t(offer.limit === "season" ? "store.rm.onceSeasonTag" : "store.rm.onceTag")}</span>
-          )}
-        </div>
-      </div>
-      <div className={cn("flex-1 space-y-1.5 px-3 sm:px-4", claimed && "opacity-50")}>
-        <ChestContentsList lines={chest.lines.slice(0, 1)} owned={owned} compact />
-        <PickRow chest={chest} compact />
-        <ChestContentsList lines={chest.lines.slice(1)} owned={owned} compact />
-      </div>
-      <div className="px-3 pb-3 pt-3 sm:px-4 sm:pb-4">
-        <PriceButton label={claimed ? t("store.rm.claimed") : buyLabel} onClick={onBuy} disabled={disabled || claimed} accent={main} dark />
       </div>
     </div>
   );
@@ -196,6 +122,14 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, choice, setCho
     const coins = c.quote.converted.find((entry) => entry.slug === c.slug)?.coins;
     return coins === undefined ? [] : [[c.slug, coins] as const];
   })), [pending]);
+  const text = useLineText();
+  const [look, setLook] = useState<{ sheet: string; slug: string } | null>(null);
+  const lines = chest ? linesWithPick(chest, picked ? choice : null) : [];
+  const looks = chest ? [...chest.lines, ...chest.options].filter((line) => line.kind !== "coins") : [];
+  const lookSlug = look && look.sheet === chest?.slug ? look.slug : null;
+  const shown = looks.find((line) => line.slug === lookSlug) ?? looks.find((line) => line.kind === "jersey") ?? looks[0] ?? null;
+  const stage = useRef<HTMLDivElement>(null);
+  const lookAt = (slug: string) => chest && setLook({ sheet: chest.slug, slug });
   // Portalled: the store's scroll container is its own stacking context, under the phone's bottom nav.
   if (typeof document === "undefined") return null;
   return createPortal(
@@ -204,24 +138,37 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, choice, setCho
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={() => !busy && onClose()}>
           <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ type: "spring", stiffness: 320, damping: 28 }}
-            className="relative max-h-[92vh] w-full max-w-[460px] overflow-y-auto rounded-t-[24px] border-[3px] border-b-0 border-store-accent bg-store-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-[24px] sm:border-b-[3px] sm:p-6"
+            className={cn("relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[24px] border-[3px] border-b-0 border-store-accent bg-store-card sm:rounded-[24px] sm:border-b-[3px]", chest ? "max-w-[460px] md:max-w-[860px]" : "max-w-[460px]")}
             onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" data-rm-confirm={quote.productSlug}>
             <ModalCloseButton onClose={() => !busy && onClose()} />
-            <div className="flex flex-col items-center text-center">
-              {chest ? <ChestArt tier={chest.tier} className="w-[88px]" /> : <CoinIcon size={64} />}
-              <div className="mt-3 text-[22px] uppercase text-white" style={H}>
-                {chest ? t(TIER_NAME_KEY[chest.tier]) : t("store.rm.coins", { count: quote.coins.toLocaleString() })}
+            <div className={cn("min-h-0 overflow-y-auto px-5 pt-5 sm:px-6 sm:pt-6", chest && "md:grid md:grid-cols-[320px_1fr] md:gap-x-6")}>
+            {chest && shown ? (
+              <div ref={stage} data-rm-look={shown.slug}>
+                <div className="h-[210px] overflow-hidden rounded-[16px] bg-black/30 p-3 md:h-[380px] md:p-5"><LinePreview key={shown.slug} line={shown} /></div>
+                <div className="flex items-center justify-between gap-3 py-3" aria-live="polite">
+                  <span className="min-w-0">
+                    <span className="block text-[16px] text-white" style={{ ...H, lineHeight: 1.2 }}>{text(shown).name}</span>
+                    <span className="mt-1 block text-[13px] font-medium text-white/60">{text(shown).kind}</span>
+                  </span>
+                  <RarityChip rarity={shown.rarity} />
+                </div>
               </div>
+            ) : (
+              <CoinStage pack={pending.kind === "pack" ? pending.pack : null} />
+            )}
+            <div className="min-w-0">
+            <div className={cn("text-[22px] uppercase text-white", chest ? "md:pe-14" : "mt-3 text-center")} style={H}>
+              {chest ? t(TIER_NAME_KEY[chest.tier]) : t("store.rm.coins", { count: quote.coins.toLocaleString() })}
             </div>
 
             {chest && needsPick && (
-              <div className="mt-5"><PickRow chest={chest} selected={choice} owned={ownedOptions} onPick={setChoice} /></div>
+              <div className="mt-5"><PickRow chest={chest} selected={choice} owned={ownedOptions} onPick={(slug) => { setChoice(slug); lookAt(slug); }} /></div>
             )}
 
             <div className="mt-5 text-[11px] uppercase tracking-[0.08em] text-white/55" style={H}>{t("store.rm.youGet")}</div>
             <div className="mt-2">
               {chest ? (
-                <ChestContentsList lines={linesWithPick(chest, picked ? choice : null)} owned={owned} />
+                <ChestContentsList lines={lines} owned={owned} shown={shown?.slug} onPick={(slug) => { lookAt(slug); stage.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); }} />
               ) : (
                 <ul className="flex flex-col gap-1.5">
                   <li className="flex items-center gap-2.5 rounded-[12px] bg-white/[0.04] px-2 py-2 text-[14px] text-white" style={H}><CoinIcon size={28} />{t("store.rm.coins", { count: quote.coins.toLocaleString() })}</li>
@@ -235,11 +182,15 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, choice, setCho
               </div>
             )}
 
+            <div className="sticky bottom-0 bg-store-card pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
             <button type="button" onClick={() => onConfirm(needsPick ? choice : null)} disabled={busy || (needsPick && !picked)}
-              className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-[16px] text-[15px] uppercase text-white transition-opacity disabled:opacity-50"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-[16px] text-[15px] uppercase text-white transition-opacity disabled:opacity-50"
               style={{ ...H, backgroundColor: PURPLE }} data-rm-continue>
               {busy && <Loader2 className="size-4 animate-spin" />}{t("store.rm.continue")} · {nativeStore ? device.price(quote.productSlug) : formatUsd(quote.priceCents)}
             </button>
+            </div>
+            </div>
+            </div>
           </motion.div>
         </motion.div>
       )}
@@ -303,11 +254,7 @@ export function usePurchaseReturn() {
 
 const PassStrip = dynamic(() => import("@/features/season-road/SeasonRoadBanners").then((m) => m.PassStrip), { ssr: false });
 
-/**
- * Cards off screen skip style, layout and paint, as the store's other grids do (StoreScreen ITEM_GRID). Not the packs:
- * their "Popular" badge sits above the card, and Safari has no overflow-clip-margin to keep it from being cut.
- */
-const OFF_SCREEN_SKIP = "[&>*]:[content-visibility:auto] [&>*]:[overflow-clip-margin:24px]";
+const NO_OFFERS: ReadonlyMap<string, RealMoneyOffer> = new Map();
 
 /**
  * The Store's real-money shop: the catalogue (coin packs, the Starter Kit and Season Set), the one purchase in progress
@@ -580,16 +527,13 @@ function CoinsCatalogue({ catalogueHidden = false, bundles = true }: CoinsSectio
   if (!packs.length && !chests.length) return (
       <ShelfFallback title={t("store.coinsTitle")} loading={isLoading}>
         {process.env.NODE_ENV === "development" && products && (
-          <div className="grid grid-cols-3 gap-2 pt-2 sm:gap-4">
-            {coinPacksFrom([
+          <OfferRows chests={[]} offerBySlug={NO_OFFERS} price={(_, cents) => formatUsd(cents)} disabled={() => true} onChest={() => {}} onPack={() => {}}
+            packs={coinPacksFrom([
               // The packs as the catalogue has them: a slug is an id and keeps its first amount.
               { slug: "s3_coins_8500", priceCents: 499, type: "coin_pack", metadata: { season: 3, coins: 10000 } },
               { slug: "s3_coins_18000", priceCents: 999, type: "coin_pack", metadata: { season: 3, coins: 22000 } },
               { slug: "s3_coins_38000", priceCents: 1999, type: "coin_pack", metadata: { season: 3, coins: 50000 } },
-            ]).map((pack) => (
-              <PackCard key={pack.slug} pack={pack} buyLabel={`$${(pack.priceCents / 100).toFixed(2)}`} disabled onBuy={() => {}} />
-            ))}
-          </div>
+            ])} />
         )}
       </ShelfFallback>
   );
@@ -601,28 +545,9 @@ function CoinsCatalogue({ catalogueHidden = false, bundles = true }: CoinsSectio
         {!nativeStore && <p className="mt-1.5 text-[13px] uppercase tracking-[0.04em] text-white/70 sm:text-[15px]" style={H}>{t("store.rm.subtitle")}</p>}
       </div>
 
-      {chests.length > 0 && (
-        <div className={cn("grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4", OFF_SCREEN_SKIP, "[&>*]:[contain-intrinsic-size:auto_300px]")}>
-          {chests.map((chest) => {
-            const offer = offerBySlug.get(chest.slug);
-            return (
-              <BundleCard key={chest.slug} chest={chest} offer={offer} buyLabel={buyLabel(chest.slug, chest.priceCents)} disabled={unavailable(chest.slug)}
-                onBuy={() => open(offer && !offer.claimed ? { kind: "chest", chest, offer } : null)} />
-            );
-          })}
-        </div>
-      )}
-
-
-      <div className="grid grid-cols-3 gap-x-2 gap-y-5 pt-2 sm:gap-4">
-        {packs.map((pack) => {
-          const offer = offerBySlug.get(pack.slug);
-          return (
-            <PackCard key={pack.slug} pack={pack} buyLabel={buyLabel(pack.slug, pack.priceCents)} disabled={unavailable(pack.slug)}
-              onBuy={() => open(offer ? { kind: "pack", pack, offer } : null)} />
-          );
-        })}
-      </div>
+      <OfferRows chests={chests} packs={packs} offerBySlug={offerBySlug} price={buyLabel} disabled={unavailable}
+        onChest={(chest, offer) => open(offer && !offer.claimed ? { kind: "chest", chest, offer } : null)}
+        onPack={(pack, offer) => open(offer ? { kind: "pack", pack, offer } : null)} />
 
       {SEASON_ROAD_ENABLED && <PassStrip />}
 
