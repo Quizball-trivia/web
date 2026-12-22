@@ -1,5 +1,6 @@
 "use client";
 
+import { SoundButton } from "@/features/auction/components/shared/AuctionAudioControl";
 import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { AnimatePresence, motion } from "motion/react";
 import { Loader2, X } from "lucide-react";
@@ -21,6 +22,7 @@ import { endedEarly } from "@/features/online-kit/endedEarly";
 import { DuelStage } from "./DuelStage";
 import { DuelIntro } from "./DuelIntro";
 import { ResultSeats } from "@/features/online-kit/ResultSeats";
+import { seatFriendId } from "@/features/online-kit/SeatFriendButton";
 import { DuelAvatar, seatAvatar } from "./DuelAvatar";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
@@ -82,6 +84,7 @@ export function DuelMatchView({ snapshot, locale, copy, secondsLeft, connected, 
       <header className="relative z-40 flex items-center gap-3">
         <button type="button" onClick={onExit} aria-label={live ? copy.forfeit.button : copy.result.exit} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-4" /></button>
         <p className="min-w-0 flex-1 truncate text-[13px] font-black uppercase tracking-wide" style={poppins}>{copy.games[snapshot.game]}</p>
+        <SoundButton className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" />
         {live && actionable && secondsLeft !== null && <Clock seconds={secondsLeft} copy={copy} />}
       </header>
 
@@ -252,7 +255,7 @@ function ResultCard({ snapshot, names, copy, locale, onRoom, onExit }: { snapsho
       <ResultSeats
         seats={names.map((name, index) => {
           const seat = snapshot.seats.find((entry) => entry.seat === index);
-          return { name, avatar: seat && seatAvatar(seat), flair: seat?.flair };
+          return { name, avatar: seat && seatAvatar(seat), flair: seat?.flair, friendId: index === me || snapshot.status !== "completed" ? null : seatFriendId(seat, "") };
         })}
         me={me} rival={1 - me} youLabel={copy.you} heading={headline}
         outcome={!result || result.reason === "cancelled" ? "cancelled" : result.winnerSeat === null ? "draw" : result.winnerSeat === me ? "win" : "loss"}

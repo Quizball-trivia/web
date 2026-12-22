@@ -5,7 +5,7 @@ import { MoneyDropGame } from '../MoneyDropGame';
 import type { MoneyDropSession } from '@/lib/domain/dailyChallenge';
 
 import { useEffect } from 'react';
-vi.mock('@/lib/sounds/gameSounds', () => ({ playSfx: vi.fn() }));
+vi.mock('@/lib/sounds/gameSounds', async (importOriginal) => ({ ...(await importOriginal<object>()), playSfx: vi.fn() }));
 vi.mock('@/lib/analytics/game-events', () => ({ trackLifelineUsed: vi.fn() }));
 // The completion modal is covered by its own tests; here it hands the score straight through.
 vi.mock('../components/DailyChallengeCompleteModal', () => ({

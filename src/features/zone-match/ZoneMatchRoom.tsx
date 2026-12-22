@@ -18,6 +18,7 @@ import { useZoneCopy } from './useZoneCopy';
 import type { RoomClientRules } from '@/features/room/useRoomConnection';
 import type { RoomConnection, RoomGameScreens } from '@/features/wordgames/RoomGameShell';
 import { GameConnectionIndicator } from '@/features/game/GameConnectionIndicator';
+import { seatFriendId } from '@/features/online-kit/SeatFriendButton';
 import { useRankStakes } from '@/features/online-kit/useRankStakes';
 import type { RankStakesPayload, RoomStatePayload } from '@/lib/realtime/socket.types';
 import { SEASON_3_ENABLED } from '@/lib/config';
@@ -39,7 +40,8 @@ import { GoalReplayGate, winningGoal } from './ZoneMatchGoalReplay';
 import { goalsOf, noteGoal } from './zoneMatch.replay';
 import { Volume2, VolumeX } from 'lucide-react';
 import { MatchHudIconButton } from '@/features/possession/components/MatchHudPrimitives';
-import { isMuted, playBgm, stopBgm, toggleMute } from '@/lib/sounds/gameSounds';
+import { toggleMute } from '@/lib/sounds/gameSounds';
+import { useMuted } from '@/lib/sounds/useGameSounds';
 import { instantResult, type AnswerCheck } from './zoneMatch.instant';
 import { useWebGL } from './zoneMatch3d.webgl';
 import { ZoneMatchReadyGate, ZoneMatchStadium, zoneStadiumShows } from './ZoneMatchReadyGate';
@@ -223,15 +225,8 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   useEffect(() => {
     noteGoal(snapshot.matchId, view.match);
   }, [snapshot.matchId, view.match]);
-  // The match soundtrack plays from the first screen of the match to the final whistle, and the board's speaker button
-  // mutes it with every other sound.
-  const [muted, setMuted] = useState(() => isMuted());
-  const musicOn = view.match.stage !== 'fulltime';
-  useEffect(() => {
-    if (musicOn) playBgm('kickoff');
-    else stopBgm(600);
-  }, [musicOn]);
-  useEffect(() => () => stopBgm(400), []);
+  // (The soundtrack is the room shell's; the board's speaker button mutes it with every other sound.)
+  const muted = useMuted();
   const countdownHere = view.match.stage === 'deckReveal' || view.match.stage === 'categories';
   // What the board itself reads from the clock, re-rendering only when one of these changes (never on a bare tick):
   // whether each optimistic tap is still inside its window, the connection's slots (held in refs, so re-read with the
@@ -372,8 +367,8 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   );
 
   // The play screen has its own speaker button; every other screen with the soundtrack on shows this one (not the versus screen: the rival's flag is there).
-  const speaker = musicOn && !(SEASON_3_ENABLED && state.stage === 'showdown') && (
-    <MatchHudIconButton onClick={() => setMuted(toggleMute())} aria-label={muted ? c.stage.unmute : c.stage.mute} className="fixed left-3 top-3 z-[80] sm:left-4 sm:top-4" data-zm-mute>
+  const speaker = state.stage !== 'fulltime' && !(SEASON_3_ENABLED && state.stage === 'showdown') && (
+    <MatchHudIconButton onClick={() => toggleMute()} aria-label={muted ? c.stage.unmute : c.stage.mute} className="fixed left-3 top-3 z-[80] sm:left-4 sm:top-4" data-zm-mute>
       {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
     </MatchHudIconButton>
   );
@@ -477,7 +472,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
         player={seats.player}
         opponent={seats.opponent}
         muted={muted}
-        onToggleMute={() => setMuted(toggleMute())}
+        onToggleMute={() => toggleMute()}
         onQuit={askToLeave}
         onAnswer={answer}
         onGuess={(value) => {
@@ -567,6 +562,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
   const [marked] = useState(() => isZoneQueuedMatch(snapshot.matchId));
   const stakes = useRankStakes('room', snapshot.matchId);
   const seats = seatsOf(snapshot, view.you, stakes);
+  const friendId = seatFriendId(snapshot.seats.find((s) => s.seat === (view.you === 0 ? 1 : 0)), snapshot.me.userId);
   const verdict = view.end ? { winner: view.end.winner === 'you' ? ('player' as const) : view.end.winner === 'them' ? ('opponent' as const) : null, reason: view.end.reason } : undefined;
   // A queued match goes back into the queue; a friends room goes back to its room for a rematch.
   const toQueue = () => router.push('/ranked2');
@@ -596,7 +592,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
       ) : null}
       state={view.match}
       player={seats.player}
-      opponent={seats.opponent}
+      opponent={{ ...seats.opponent, friendId }}
       onPlayAgain={queued ? toQueue : onRoom}
       playAgainLabel={queued ? 'findNew' : 'rematch'}
       onExit={onExit}

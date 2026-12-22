@@ -11,7 +11,9 @@ const posthogMock = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('@/lib/posthog', () => ({ posthog: posthogMock }));
+vi.mock('@/lib/analytics/posthogClient', () => ({
+  askPostHog: (_limit: number, _fallback: unknown, run: (client: unknown) => unknown) => run(posthogMock),
+}));
 
 import {
   DAILY_WEEKEND_LEAGUE_EXPERIMENT_KEY,

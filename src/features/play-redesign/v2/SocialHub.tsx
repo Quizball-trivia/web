@@ -22,7 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { TierFrameAvatar } from "@/components/TierFrameAvatar";
-import { ART, library, ranked } from "@/features/play/season3/redesign/art";
+import { ART, library, ranked, SMALL_ART } from "@/features/play/season3/redesign/art";
 import { useLocale } from "@/contexts/LocaleContext";
 import "./SocialHub.css";
 
@@ -90,12 +90,12 @@ function Avatar({ id }: { id: number }) {
     </span>
   );
 }
-function Art({ game }: { game: number }) {
+function Art({ game, large = false }: { game: number; large?: boolean }) {
   return (
     <img
       className="art"
       alt=""
-      src={ART + art[game].image}
+      src={(large ? ART : SMALL_ART) + art[game].image}
     />
   );
 }
@@ -531,7 +531,7 @@ export function SocialHub({ children }: { children?: ReactNode }) {
               Leave lobby
             </button>
             <div className="bio">
-              <Art game={room.game} />
+              <Art game={room.game} large />
               {room.host < 0 ? (
                 <select aria-label="Lobby game" value={room.game} onChange={e => {
                   const next = Number(e.target.value);

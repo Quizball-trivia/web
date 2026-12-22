@@ -3,13 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { GUEST_LOBBIES_ENABLED, RANKED_V2_ENABLED, SEASON_3_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
-import { ModeConfirmModal } from "@/components/shared/ModeConfirmModal";
-import { FriendPlayModal } from "@/components/shared/FriendPlayModal";
-import { TrainingOfferModal } from "@/features/training/components/TrainingOfferModal";
-import { AuctionModeModal } from "@/features/auction/components/AuctionModeModal";
-import { RankedModeModal } from "@/features/play/RankedModeModal";
-import { FootballGridModeModal } from "@/features/football-grid/components/FootballGridModeModal";
-import { CodenamesModeModal } from "@/features/codenames/CodenamesModeModal";
 import { setRoomPreset, writeBoard } from "@/features/codenames/codenames.board";
 import type { BoardKind } from "@/features/codenames/codenames.view";
 import { PracticeDemo } from "@/features/marketing/public/PracticeLayer";
@@ -19,7 +12,16 @@ import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { useAuthStore } from "@/stores/auth.store";
 import { useDirectFriendRoom } from "@/features/friend/hooks/useDirectFriendRoom";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
-import { findPublicGameByModeId, publicGamePath as gamePagePath } from "@/lib/seo/public-games";
+import { findPublicGameByModeId, publicGamePath as gamePagePath } from "@/lib/seo/public-game-links";
+import { lazyModal } from "@/components/shared/lazyModal";
+
+const ModeConfirmModal = lazyModal(() => import("@/components/shared/ModeConfirmModal").then((m) => m.ModeConfirmModal));
+const FriendPlayModal = lazyModal(() => import("@/components/shared/FriendPlayModal").then((m) => m.FriendPlayModal));
+const TrainingOfferModal = lazyModal(() => import("@/features/training/components/TrainingOfferModal").then((m) => m.TrainingOfferModal));
+const AuctionModeModal = lazyModal(() => import("@/features/auction/components/AuctionModeModal").then((m) => m.AuctionModeModal));
+const RankedModeModal = lazyModal(() => import("@/features/play/RankedModeModal").then((m) => m.RankedModeModal));
+const FootballGridModeModal = lazyModal(() => import("@/features/football-grid/components/FootballGridModeModal").then((m) => m.FootballGridModeModal));
+const CodenamesModeModal = lazyModal(() => import("@/features/codenames/CodenamesModeModal").then((m) => m.CodenamesModeModal));
 
 export type PlayMode = "ranked" | "friendly" | "solo";
 

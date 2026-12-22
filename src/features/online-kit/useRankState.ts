@@ -9,6 +9,9 @@ let cached: { at: number; value: RankState } | null = null;
 let inFlight: Promise<RankState | null> | null = null;
 const TTL_MS = 30_000;
 
+/** The last answer while it still counts (the same 30 s), for a first paint that does not wait. */
+export const lastRankState = (): RankState | null => (cached && Date.now() - cached.at < TTL_MS ? cached.value : null);
+
 /** The backend's release state of ranked play (which games have a ranked queue now). Null when it cannot be read. */
 export async function fetchRankState(): Promise<RankState | null> {
   if (!SEASON_3_ENABLED) return null;

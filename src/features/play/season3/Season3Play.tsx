@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -8,14 +9,13 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { useAuthStore } from "@/stores/auth.store";
 import { usePlayCardModals } from "@/features/play/PlayCardModals";
 import { useOnlineGameDialog } from "@/features/online-kit/OnlineGameDialog";
+import { keepLoading } from "@/lib/recovery/keepLoading";
 import { usePlayModeFlows } from "@/features/play/usePlayModeFlows";
 import type { ModeSelectionScreenProps } from "@/features/play/ModeSelectionScreen";
 import { useUnlockInLabel } from "@/features/play/playCards";
 import { type OnlineModeId, type Season3Card } from "./season3Cards";
 import { useSeason3Cards } from "./useSeason3Cards";
 import { Season3GameCard, type CardEnv } from "./Season3Card";
-import { HotGames } from "./HotGames";
-import { FriendsCard } from "./PriorityCards";
 import { layoutPlayCards } from "./playLayout";
 import { useRewardsState } from "@/features/rewards/useRewards";
 import { StreakStrip } from "./StreakStrip";
@@ -25,9 +25,13 @@ import { openStreakSheet } from "@/features/streaks/streakSheetStore";
 import { isStreakState, type RewardsState } from "@/features/rewards/rewards.api";
 import { useFavourites } from "./useFavourites";
 import { setCardArt, useCardArt } from "./cardArt";
-import { BigTypeIndex } from "./BigTypeIndex";
-import { BandsPlay } from "./BandsPlay";
 import { IllustratedPlay } from "./redesign/IllustratedPlay";
+
+// The older layouts, reached only by ?layout= and ?view= addresses.
+const HotGames = dynamic(() => keepLoading(() => import("./HotGames")).then((m) => m.HotGames));
+const FriendsCard = dynamic(() => keepLoading(() => import("./PriorityCards")).then((m) => m.FriendsCard));
+const BigTypeIndex = dynamic(() => keepLoading(() => import("./BigTypeIndex")).then((m) => m.BigTypeIndex));
+const BandsPlay = dynamic(() => keepLoading(() => import("./BandsPlay")).then((m) => m.BandsPlay));
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
 const GRID = "grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4";

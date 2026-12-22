@@ -9,7 +9,7 @@ import { STORE_FRAME_BY_ID, type StoreFrameId } from "@/features/flair/catalog";
 import { frameSrc } from "@/features/flair/art/StoreFrames";
 import { RARITY_COLOR, type Rarity } from "@/features/play-redesign/cosmetics/locker";
 import { cosmeticName } from "@/features/play-redesign/cosmetics/cosmeticNames";
-import { storeFrameName } from "@/features/flair/copy";
+import { storeFrameName, useFlairCopy } from "@/features/flair/copy";
 import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import { CARD_ANIMATION_NAME_KEY, isCardAnimationId } from "@/features/card-animations/catalog";
 import { ItemThumb } from "@/features/profile/season3/collection/ItemThumb";
@@ -81,6 +81,7 @@ function ItemPicture({ line, size }: { line: ItemLine; size: number }) {
 /** Name and kind of a bundle line, in the reader's language (item names stay as sold, like the shop's). */
 export function useLineText() {
   const { t, locale } = useLocale();
+  const { copy } = useFlairCopy();
   // An item this web doesn't know by id: the offer's own name for it, else its id.
   const serverName = (line: Exclude<ChestLine, { kind: "coins" }>) => line.name?.[locale] ?? line.name?.en ?? line.itemId;
   return (line: ChestLine): { name: string; kind: string } => {
@@ -88,7 +89,7 @@ export function useLineText() {
       case "coins":
         return { name: t("store.rm.coins", { count: line.coins.toLocaleString() }), kind: "" };
       case "frame":
-        return { name: isFrameId(line.itemId) ? storeFrameName(line.itemId, locale) : serverName(line), kind: t("store.rm.kindFrame") };
+        return { name: isFrameId(line.itemId) ? storeFrameName(line.itemId, copy) : serverName(line), kind: t("store.rm.kindFrame") };
       case "cosmetic":
         return {
           name: cosmeticName(line.slot, line.itemId, locale) ?? serverName(line),

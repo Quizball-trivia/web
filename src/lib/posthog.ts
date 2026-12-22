@@ -1,8 +1,6 @@
 import { recordGuestJourney } from "@/lib/guest/guestJourney";
 import { decideAnalyticsSend } from "@/lib/analytics/event-policy";
-import posthog from 'posthog-js';
-
-export { posthog };
+import { withPostHog } from "@/lib/analytics/posthogClient";
 
 type AnalyticsValue = string | number | boolean | null | undefined;
 type AnalyticsProperties = Record<string, AnalyticsValue>;
@@ -44,10 +42,16 @@ export function identifyUser(
     if (lastIdentifySignature === signature) {
       return;
     }
-    // Cache the signature only after a successful identify — otherwise a throw
-    // here would leave the signature set and skip a valid retry as a duplicate.
-    posthog.identify(userId, properties, setOnce);
     lastIdentifySignature = signature;
+    withPostHog((posthog) => {
+      try {
+        posthog.identify(userId, properties, setOnce);
+      } catch (error) {
+        // A failed identify must not make a valid retry look like a duplicate.
+        if (lastIdentifySignature === signature) lastIdentifySignature = null;
+        throw error;
+      }
+    });
   } catch (error) {
     console.error('PostHog identifyUser error:', error);
   }
@@ -63,17 +67,18 @@ export function resetUser(): void {
   }
 
   try {
-    // Use the SDK's public persisted-user getter, not _isIdentified(). Next's
-    // instrumentation initializes PostHog before the auth bootstrap runs.
-    // An anonymous reload must retain its ID, but a member whose auth session
+    // Use the SDK's public persisted-user getter, not _isIdentified(). An
+    // anonymous reload must retain its ID, but a member whose auth session
     // expired must still be detached even in a fresh JS runtime.
-    let mustReset = wasMember;
-    try {
-      mustReset ||= Boolean(posthog.get_property('$user_id'));
-    } catch {
-      mustReset = true; // Unreadable identity: prefer privacy over continuity.
-    }
-    if (mustReset) posthog.reset();
+    withPostHog((posthog) => {
+      let mustReset = wasMember;
+      try {
+        mustReset ||= Boolean(posthog.get_property('$user_id'));
+      } catch {
+        mustReset = true; // Unreadable identity: prefer privacy over continuity.
+      }
+      if (mustReset) posthog.reset();
+    });
   } catch (error) {
     console.error('PostHog resetUser error:', error);
   }
@@ -92,7 +97,7 @@ export function startSessionRecording(): void {
   try {
     // `true` also overrides any remote sampling/linked-flag config so every
     // quiz visit records — volume here is ~tens of sessions a month.
-    posthog.startSessionRecording(true);
+    withPostHog((posthog) => posthog.startSessionRecording(true));
   } catch (error) {
     console.error('PostHog startSessionRecording error:', error);
   }
@@ -107,7 +112,7 @@ export function stopSessionRecording(): void {
     // Unconditional: the recorder lazy-loads after start, so a
     // sessionRecordingStarted() guard would skip the stop if the visitor
     // bounces before it finishes loading, leaving replay armed app-wide.
-    posthog.stopSessionRecording();
+    withPostHog((posthog) => posthog.stopSessionRecording());
   } catch (error) {
     console.error('PostHog stopSessionRecording error:', error);
   }
@@ -125,16 +130,25 @@ export function trackEvent(eventName: string, properties?: AnalyticsProperties, 
   }
 
   try {
-    const decision = decideAnalyticsSend(eventName, () => posthog.get_distinct_id(), Date.now(), properties);
-    if (!decision.send) return;
-    const payload = {
-      ...properties,
-      ...decision.extraProperties,
-      access_type: properties?.access_type ?? accessType,
-      event_source: 'web',
-    };
-    if (options?.departing) posthog.capture(eventName, payload, { send_instantly: true, transport: 'sendBeacon' });
-    else posthog.capture(eventName, payload);
+    const access = properties?.access_type ?? accessType;
+    const at = new Date();
+    const { href, pathname } = window.location;
+    let waited = false;
+    withPostHog((posthog) => {
+      const decision = decideAnalyticsSend(eventName, () => posthog.get_distinct_id(), at.getTime(), properties);
+      if (!decision.send) return;
+      const payload = {
+        ...properties,
+        ...decision.extraProperties,
+        access_type: access,
+        event_source: 'web',
+      };
+      // An event that waited for the SDK keeps its own time and page.
+      if (waited) posthog.capture(eventName, { $current_url: href, $pathname: pathname, ...payload }, { timestamp: at });
+      else if (options?.departing) posthog.capture(eventName, payload, { send_instantly: true, transport: 'sendBeacon' });
+      else posthog.capture(eventName, payload);
+    });
+    waited = true;
   } catch (error) {
     console.error('PostHog trackEvent error:', error);
   }

@@ -113,6 +113,6 @@ export function AproximadoPartyResults({ view, locale, onRoom, onExit }: { view:
   return (
     <PartyQuizResultsScreen finalResults={finalResults} participants={participants} selfUserId={idOf(view.mySeat)}
       onPlayAgain={onRoom} onMainMenu={onExit} headline={headline} hideXp correctLabel={copy.colWins} useGivenRanks
-      rowDetail={rowDetail} notOnPodium={view.seats.filter((s) => s.status === "withdrawn").map((s) => idOf(s.seat))} />
+      rowDetail={rowDetail} friendIds={Object.fromEntries(view.seats.map((s) => [idOf(s.seat), s.friendId ?? null]))} notOnPodium={view.seats.filter((s) => s.status === "withdrawn").map((s) => idOf(s.seat))} />
   );
 }

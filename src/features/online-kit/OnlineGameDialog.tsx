@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
-import { demoText, findDemoMode } from "@/features/demos/demoModes";
-import { GameDialog } from "@/features/play/season3/GameDialog";
+import { findDemoMode, modeText } from "@/features/demos/demoModes";
+import { useGameTexts } from "@/features/demos/useGameTexts";
 import { useTierLabel } from "@/hooks/useTierLabel";
 import { getSupabaseAccessToken } from "@/lib/auth/supabase";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
@@ -14,6 +14,9 @@ import { STORAGE_KEYS, storage } from "@/utils/storage";
 import { getTierVisual } from "@/utils/tierVisuals";
 import { onlineGameBySlug, onlineQueuePath, type OnlineGameEntry } from "./onlineGames";
 import { useOpenOnlineSlugs } from "./useOpenOnlineGames";
+import { lazyModal } from "@/components/shared/lazyModal";
+
+const GameDialog = lazyModal(() => import("@/features/play/season3/GameDialog").then((m) => m.GameDialog));
 
 /** The caller's standing in one game, as GET /api/v1/rank/games/:game/me answers. */
 export interface GameStanding {
@@ -81,6 +84,7 @@ function GameRankStrip({ game }: { game: OnlineGameEntry }) {
 export function useOnlineGameDialog(): { slugs: ReadonlySet<string>; open: (slug: string) => void; dialog: ReactNode } {
   const router = useRouter();
   const { locale } = useLocale();
+  const texts = useGameTexts();
   const slugs = useOpenOnlineSlugs();
   const [slug, setSlug] = useState<string | null>(null);
   const game = slug && slugs.has(slug) ? onlineGameBySlug(slug) : null;
@@ -96,8 +100,7 @@ export function useOnlineGameDialog(): { slugs: ReadonlySet<string>; open: (slug
       isOpen
       onOpenChange={(open) => { if (!open) setSlug(null); }}
       slug={game.slug}
-      title={demoText(mode.title, locale)}
-      description={demoText(mode.description, locale)}
+      {...modeText(mode, texts)}
       rankStrip={<GameRankStrip game={game} />}
       onFindOpponent={() => go(onlineQueuePath(game))}
       onPlayFriend={() => go(`/friend/room/new?room=${game.id}`)}

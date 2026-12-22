@@ -1,5 +1,7 @@
 "use client";
 
+import { SeatFriendButton } from "@/features/online-kit/SeatFriendButton";
+import { useAuthStore } from "@/stores/auth.store";
 import { useId, useState } from "react";
 import Image from "next/image";
 import { Bot, Check, Eye, Minus, Plus, Shuffle, Timer } from "lucide-react";
@@ -398,6 +400,27 @@ export function CodenamesGame({ view, locale, busy, sending = false, error, onSe
   );
 }
 
+/** The other accounts of the match, each with "Add friend". */
+function ResultPlayers({ c, view, myTeam }: { c: CodenamesCopy; view: CodenamesRoomView; myTeam: Team }) {
+  const signedIn = useAuthStore((state) => state.status === "authenticated");
+  const others = view.players.filter((p) => p.friendId && p.team !== null);
+  if (!signedIn || others.length === 0 || me(view).team === null) return null;
+  return (
+    <ul className="mt-4 space-y-1.5" data-codenames-players>
+      {others.map((p) => (
+        <li key={p.seat} className="flex items-center gap-2.5 rounded-2xl bg-white/[0.05] px-3 py-2">
+          <DuelAvatar flair={p.flair} customization={p.avatar} size="xs" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-bold">{p.name}</span>
+            <span className="block text-[11px] font-semibold text-white/60">{p.team === myTeam ? c.yourTeam : c.rivalTeam}</span>
+          </span>
+          <SeatFriendButton friendId={p.friendId} name={p.name} className="w-[9.75rem] shrink-0 justify-end" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function CodenamesResult({ view, locale, onRoom, onExit }: { view: CodenamesRoomView; locale: string; onRoom: () => void; onExit: () => void }) {
   const c = codenamesCopy(locale);
   const altOf = useCardAlt(locale);
@@ -423,6 +446,7 @@ export function CodenamesResult({ view, locale, onRoom, onExit }: { view: Codena
         </div>
         <aside>
           <History c={c} view={view} myTeam={myTeam} recap altOf={altOf} />
+          <ResultPlayers c={c} view={view} myTeam={myTeam} />
           <GreenButton className="mt-5" onClick={onRoom}>{c.backToRoom}</GreenButton>
           <QuietButton className="mt-3" onClick={onExit}>{c.leave}</QuietButton>
         </aside>

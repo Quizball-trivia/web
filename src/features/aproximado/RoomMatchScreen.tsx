@@ -1,5 +1,7 @@
 "use client";
 
+import { useBgm } from "@/lib/sounds/useGameSounds";
+import { seatFriendId } from "@/features/online-kit/SeatFriendButton";
 import { onlineCopy } from "@/features/online-kit/copy";
 import { onlineGameById, onlineQueuePath } from "@/features/online-kit/onlineGames";
 import { OnlineMatchEnded } from "@/features/online-kit/OnlineMatchEnded";
@@ -50,6 +52,7 @@ export function toRoomView(snapshot: RoomStatePayload): AproximadoRoomView | nul
       const who = bySeat.get(s.seat);
       return {
         ...s, name: who?.username ?? "—", avatar: seatAvatar(who ?? { userId: String(s.seat), avatarCustomization: null, avatarUrl: null, isGuest: true }),
+        friendId: seatFriendId(who, snapshot.me.userId),
         ...(who && who.flair !== undefined ? { flair: who.flair } : {}),
       };
     }),
@@ -88,6 +91,7 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
     if (sittingOut && snapshot?.lobbyId) setSittingOut({ matchId: snapshot.matchId, lobbyId: snapshot.lobbyId });
   }, [sittingOut, snapshot?.matchId, snapshot?.lobbyId, setSittingOut]);
   const live = snapshot?.status === "ready" || snapshot?.status === "active";
+  useBgm("match", !fatal && snapshot?.status === "active" && snapshot.me.active);
   const deadline = snapshot?.status === "ready" ? snapshot.phaseDeadlineAt : view && live ? (snapshot?.view as ServerView).deadline : null;
   const secondsLeft = useSecondsLeft(deadline ?? null, room.nowMs);
 

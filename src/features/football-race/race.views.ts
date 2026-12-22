@@ -11,7 +11,7 @@ export const toWording = (pack: RacePack): RaceWording => ({
 
 /** `avatar` is absent for a racer nobody plays (the daily's rival nations). */
 export interface RaceSeatView {
-  seat: number; name: string; flair?: import("@/features/flair/api").Flair | null; avatar?: AvatarCustomization; nation: RaceNation; position: number; picked: boolean;
+  seat: number; name: string; flair?: import("@/features/flair/api").Flair | null; friendId?: string | null; avatar?: AvatarCustomization; nation: RaceNation; position: number; picked: boolean;
   /** A room seat whose player is away (still racing, picked for by the clock) or has left (out of the race). */
   status?: "away" | "left";
 }

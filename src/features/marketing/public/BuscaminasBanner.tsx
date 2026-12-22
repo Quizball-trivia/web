@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { trackEvent } from "@/lib/posthog";
-import type { SeoPageLocale } from "@/lib/seo/game-pages";
+import type { SeoPageLocale } from "@/lib/seo/game-page-routes";
 
 type BuscaminasBannerLocale = SeoPageLocale | "pt" | "de" | "fr" | "el" | "it" | "id" | "ar";
 

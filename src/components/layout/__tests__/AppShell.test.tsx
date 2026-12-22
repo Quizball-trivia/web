@@ -37,6 +37,7 @@ vi.mock('next/link', () => ({
   default: ({ children, href, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; children: React.ReactNode }) => (
     <a href={href} {...rest}>{children}</a>
   ),
+  useLinkStatus: () => ({ pending: false }),
 }));
 
 // next/image

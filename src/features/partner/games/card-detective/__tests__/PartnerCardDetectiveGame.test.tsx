@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/features/mini-games/data/guessFifaCard", () => {
   throw new Error("the FIFA card dataset was imported by the partner Card Detective");
 });
-vi.mock("@/lib/sounds/gameSounds", () => ({ playSfx: vi.fn() }));
+vi.mock("@/lib/sounds/gameSounds", async (importOriginal) => ({ ...(await importOriginal<object>()), playSfx: vi.fn() }));
 // Reduced motion: the deal reel hands over after 400 ms instead of waiting on an animation jsdom never runs.
 vi.mock("motion/react", async (importOriginal) => ({ ...(await importOriginal<object>()), useReducedMotion: () => true }));
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { ArtPanel } from "@/features/play-redesign/v2/ArtPanel";
-import { SnippetStage, hasSnippet } from "@/features/play-redesign/v2/Snippets";
+import { SnippetStage } from "@/features/play-redesign/v2/LazySnippetStage";
+import { hasSnippet } from "@/features/play-redesign/v2/snippetSlugs";
 import { cn } from "@/lib/utils";
 import { KIND_COLOR, kindOf } from "./gameKinds";
 

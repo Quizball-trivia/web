@@ -9,6 +9,7 @@ import { colors } from "@/lib/colors";
 import { cn } from "@/lib/utils";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { GameplayPreview } from "./GameplayPreview";
+import { useAllGameTexts } from "@/features/demos/useGameTexts";
 import { matchesSearch } from "@/features/play/playCards";
 import { KIND_COLOR, KIND_LABEL_KEY } from "./gameKinds";
 import { featuredDailies, cardBadges, type CardBadge, type PlayLayout } from "./playLayout";
@@ -406,6 +407,7 @@ export function BigTypeIndex({ variant, layout, env, onOpenFriendly }: { variant
   const { t } = useLocale();
   const [filter, setFilter] = useState<IndexFilter>({});
   const [query, setQuery] = useState("");
+  const allTextsOf = useAllGameTexts(query.trim() !== "");
   const [libraryOpen, setLibraryOpen] = useState(false);
   const all = useMemo(() => [...layout.ranked, ...layout.games, ...layout.daily, ...layout.other], [layout]);
   const front = layout.ranked;
@@ -413,7 +415,7 @@ export function BigTypeIndex({ variant, layout, env, onOpenFriendly }: { variant
   const onFront = new Set([...front, ...challenges].map((card) => card.slug));
   const rest = all.filter((card) => !onFront.has(card.slug));
 
-  const filtered = all.filter((card) => passes(card, filter, env) && (!query.trim() || matchesSearch(card.searchTexts, query)));
+  const filtered = all.filter((card) => passes(card, filter, env) && (!query.trim() || matchesSearch([...card.searchTexts, ...(card.mode ? allTextsOf?.(card.slug) ?? [] : [])], query)));
   const narrowed = !!(filter.favourites || filter.online || query.trim());
   const actions: Actions = { onOpenFriendly, onOpenLibrary: () => setLibraryOpen((open) => !open) };
 

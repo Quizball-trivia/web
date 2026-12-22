@@ -80,7 +80,7 @@ function Room({ matchId }: { matchId: string }) {
   if (game === "zone_match") {
     return SEASON_3_ENABLED
       ? <RoomGameShell room={room as Connection<ZoneMatchCommand>} screens={zoneMatchScreens} matchId={matchId} />
-      : <RoomGameShell room={room as Connection<LegacyZoneMatchCommand>} screens={legacyZoneMatchScreens} />;
+      : <RoomGameShell room={room as Connection<LegacyZoneMatchCommand>} screens={legacyZoneMatchScreens} music={false} />;
   }
   return <Outdated />;
 }

@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
-import { useQueryClient } from "@tanstack/react-query";
+import { CancelledError, useQueryClient } from "@tanstack/react-query";
 import { getSocket } from "@/lib/realtime/socket-client";
 import { OWN_BEST_RANK_KEY } from "@/features/profile/season3/ownBestRankKey";
 import { useAuthStore } from "@/stores/auth.store";
 import { FINISH_EVENT } from "./finishEvents";
 import { ACCOUNT_MISMATCH, fetchRewards, reportTimeZone, type FinishKey } from "./rewards.api";
-import { REWARDS_QUERY_KEY, rewardsQueryKey } from "./useRewards";
+import { REWARDS_QUERY_KEY, rewardsQuery, rewardsQueryKey } from "./useRewards";
 import { useRewardOpening } from "./useRewardOpening";
 import { doneWaiting, dropWaitingOf, keepWaiting, waitingRewards } from "./waitingRewards";
 import { StreakMoment, type StreakMomentData } from "@/features/streaks/StreakMoment";
@@ -98,6 +98,8 @@ export function RewardSheetHost() {
       if (!state || state === ACCOUNT_MISMATCH) return doneWaiting({ owner, ...key });
       if (!current()) return;
       if (state.finish) {
+        // A read begun before this finish must not land on top of it. Not awaited: whoever was reading finds this state.
+        void queryClient.cancelQueries({ queryKey: rewardsQueryKey(owner), exact: true });
         queryClient.setQueryData(rewardsQueryKey(owner), { ...state, finish: null });
         // What this finish unlocked shows as the "New" dot on Profile.
         void queryClient.invalidateQueries({ queryKey: unlockPendingKey(owner) });
@@ -164,8 +166,10 @@ export function RewardSheetHost() {
     if (!zone) return;
     const owner = signedInAccount();
     if (!owner) return;
-    void fetchRewards(undefined, owner).then(async (state) => {
-      if (!state || state === ACCOUNT_MISMATCH) return; // off, unreachable or another account: try again next load
+    const read = () => queryClient.fetchQuery(rewardsQuery(owner));
+    // A finish landing meanwhile cancels the read and leaves its own answer.
+    void read().catch((error) => (error instanceof CancelledError ? read() : Promise.reject(error))).then(async (state) => {
+      if (!state) return; // off, unreachable or another account: try again next load
       const done = () => { try { sessionStorage.setItem(ZONE_SYNC_KEY, "1"); } catch { /* optional */ } };
       if ((state.timeZone === zone && state.zoneSource === "browser") || (state.zoneSource === "browser" && state.zoneChangeFrom)) { done(); return; }
       await reportTimeZone(zone);

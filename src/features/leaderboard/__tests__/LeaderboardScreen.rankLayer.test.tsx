@@ -5,6 +5,7 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAuthStore } from '@/stores/auth.store';
 import { LeaderboardScreen } from '../LeaderboardScreen';
+import { forgetLeaderboardOrder } from '../useGameOrder';
 import '../components/GameSelector';
 
 const flags = vi.hoisted(() => ({ season3: true }));
@@ -16,7 +17,7 @@ vi.mock('@/lib/config', async (importOriginal) => ({
 vi.mock('@/lib/auth/supabase', () => ({ getSupabaseAccessToken: async () => null }));
 
 const rankState = vi.hoisted(() => ({ games: [] as string[], fetchRankState: vi.fn() }));
-vi.mock('@/features/online-kit/useRankState', () => ({ fetchRankState: rankState.fetchRankState }));
+vi.mock('@/features/online-kit/useRankState', () => ({ fetchRankState: rankState.fetchRankState, lastRankState: () => null }));
 
 // Like Next: a URL written in place changes the browser's URL at once and reaches useSearchParams a moment later
 // (`held` keeps them back, to test a pick made before the previous one is published). Setting `nav.search` is a
@@ -73,6 +74,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  forgetLeaderboardOrder();
   flags.season3 = true;
   nav.search = '';
   window.localStorage.clear();

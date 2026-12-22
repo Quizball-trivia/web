@@ -33,6 +33,9 @@ export function AuthSessionBridge() {
       }
 
       const authState = useAuthStore.getState();
+      // The in-flight bootstrap already consumes the refreshed session and
+      // retries /me once. Starting another bootstrap here can loop on 401.
+      if (event === 'TOKEN_REFRESHED' && authState.status === 'loading') return;
       if (event === 'TOKEN_REFRESHED' && authState.status === 'authenticated' && authState.user) {
         // If the refresh landed while the realtime socket was down (e.g. the
         // hourly token-expiry disconnect), kick a reconnect now that a fresh
@@ -50,7 +53,10 @@ export function AuthSessionBridge() {
         event === 'PASSWORD_RECOVERY'
       ) {
         window.setTimeout(() => {
-          void useAuthStore.getState().bootstrap({ force: true });
+          void useAuthStore.getState().bootstrap(
+            // The page's own start (AppAuthGate) is usually reading the profile already.
+            event === 'INITIAL_SESSION' ? { force: true, share: true } : { force: true },
+          );
         }, 0);
       }
     });

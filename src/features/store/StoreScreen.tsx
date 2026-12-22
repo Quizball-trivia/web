@@ -8,7 +8,6 @@ import { PurchaseConfirmModal } from "./components/PurchaseConfirmModal";
 import { StoreCrates } from "@/features/chests/StoreCrates";
 import { StoreStickers } from "@/features/stickers/StoreStickers";
 import { Fragment, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { motion } from "motion/react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -542,25 +541,16 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
     stickers: searchEnabled && STICKERS_ENABLED && <StoreStickers />,
     coins: null,
     stripeCoins: <>{STRIPE_PURCHASES_ENABLED && (
-            <motion.section
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.1 }}
-            >
+            <section>
               <SectionHeader title={t("store.coinsTitle")} subtitle={t("store.coinsSubtitle")} />
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-                {coinBundles.map((bundle, i) => (
-                  <motion.div
-                    key={bundle.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.1 + i * 0.05 }}
-                  >
+                {coinBundles.map((bundle) => (
+                  <div key={bundle.id}>
                     <BundleCard {...bundle} />
-                  </motion.div>
+                  </div>
                 ))}
               </div>
-            </motion.section>
+            </section>
           )}</>,
     frames: searchEnabled && <SearchSlot section="frames"><FramesStoreSection /></SearchSlot>,
     celebrations: cosmeticSlot("celebration"),
@@ -573,20 +563,12 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
       </SearchSlot>
     ),
     jerseys: <><SearchSlot section="jerseys">
-          <motion.section id={searchEnabled ? "jerseys" : undefined} hidden={!sectionShown("jerseys")}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.25 }}
-          >
+          <section id={searchEnabled ? "jerseys" : undefined} hidden={!sectionShown("jerseys")}>
             <SectionHeader title={t("store.jerseysTitle")} />
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-              {shownParts(partLists.jerseys).map((part, i) => (
+              {shownParts(partLists.jerseys).map((part) => (
                 <SearchItem key={part.id} section="jerseys" itemKey={part.id}>
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.25 + i * 0.04 }}
-                >
+                <div>
                   <ItemCard
                     name={translatePartName(part.name)}
                     asset={part.asset}
@@ -595,11 +577,11 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                     owned={ownedPartIds.has(part.id)} rarity={partRarity(part)} coins={s3Coins}
                     onBuy={() => openAvatarPartModal(part)}
                   />
-                </motion.div>
+                </div>
                 </SearchItem>
               ))}
             </div>
-          </motion.section>
+          </section>
           </SearchSlot></>,
     kit: <>{showKit && kitForSale.length > 0 && <SearchSlot section="kit"><section id="kit" hidden={!sectionShown("kit")}>
             <SectionHeader title={t("store.kitTitle")} subtitle={t("store.kitSubtitle")} />
@@ -619,20 +601,12 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
             </div>
           </section></SearchSlot>}</>,
     hair: <><SearchSlot section="hair">
-          <motion.section id={searchEnabled ? "hair" : undefined} hidden={!sectionShown("hair")}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.3 }}
-          >
+          <section id={searchEnabled ? "hair" : undefined} hidden={!sectionShown("hair")}>
             <SectionHeader title={t("store.hairTitle")} />
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-              {shownParts(partLists.hair).map((part, i) => (
+              {shownParts(partLists.hair).map((part) => (
                 <SearchItem key={part.id} section="hair" itemKey={part.id}>
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.3 + i * 0.04 }}
-                >
+                <div>
                   <ItemCard
                     name={translatePartName(part.name)}
                     asset={part.asset}
@@ -641,29 +615,21 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                     owned={ownedPartIds.has(part.id)} coins={s3Coins}
                     onBuy={() => openAvatarPartModal(part)}
                   />
-                </motion.div>
+                </div>
                 </SearchItem>
               ))}
             </div>
-          </motion.section>
+          </section>
           </SearchSlot></>,
     headwear: extraSection("headwear"),
     accessories: extraSection("accessories"),
     glasses: <><SearchSlot section="glasses">
-          <motion.section id={searchEnabled ? "glasses" : undefined} hidden={!sectionShown("glasses")}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.35 }}
-          >
+          <section id={searchEnabled ? "glasses" : undefined} hidden={!sectionShown("glasses")}>
             <SectionHeader title={t("store.glassesTitle")} />
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-              {shownParts(partLists.glasses).map((part, i) => (
+              {shownParts(partLists.glasses).map((part) => (
                 <SearchItem key={part.id} section="glasses" itemKey={part.id}>
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.35 + i * 0.04 }}
-                >
+                <div>
                   <ItemCard
                     name={translatePartName(part.name)}
                     asset={part.asset}
@@ -672,27 +638,19 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                     owned={ownedPartIds.has(part.id)} coins={s3Coins}
                     onBuy={() => openAvatarPartModal(part)}
                   />
-                </motion.div>
+                </div>
                 </SearchItem>
               ))}
             </div>
-          </motion.section>
+          </section>
           </SearchSlot></>,
     facialHair: <><SearchSlot section="facialHair">
-          <motion.section id={searchEnabled ? "facialHair" : undefined} hidden={!sectionShown("facialHair")}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.4 }}
-          >
+          <section id={searchEnabled ? "facialHair" : undefined} hidden={!sectionShown("facialHair")}>
             <SectionHeader title={t("store.facialHairTitle")} />
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-              {shownParts(partLists.facialHair).map((part, i) => (
+              {shownParts(partLists.facialHair).map((part) => (
                 <SearchItem key={part.id} section="facialHair" itemKey={part.id}>
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.4 + i * 0.04 }}
-                >
+                <div>
                   <ItemCard
                     name={translatePartName(part.name)}
                     asset={part.asset}
@@ -701,11 +659,11 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                     owned={ownedPartIds.has(part.id)} coins={s3Coins}
                     onBuy={() => openAvatarPartModal(part)}
                   />
-                </motion.div>
+                </div>
                 </SearchItem>
               ))}
             </div>
-          </motion.section>
+          </section>
           </SearchSlot></>,
   };
 

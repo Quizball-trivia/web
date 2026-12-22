@@ -113,6 +113,64 @@ describe("auth store bootstrap", () => {
     });
   });
 
+  it("ignores an old profile 401 after a new sign-in", async () => {
+    getSupabaseSessionMock.mockResolvedValueOnce({ access_token: "old" });
+    fetchCurrentUserMock.mockImplementationOnce(async () => {
+      useAuthStore.getState().setAuthenticated(USER, "owner-a");
+      throw new ApiError("Request failed", 401, null);
+    });
+    await useAuthStore.getState().bootstrap();
+    expect(signOutLocalMock).not.toHaveBeenCalled();
+    expect(useAuthStore.getState()).toMatchObject({ status: "authenticated", user: USER });
+  });
+
+  it("reads the profile once when the page and the sign-in client start together, and keeps nothing afterwards", async () => {
+    getSupabaseSessionMock.mockResolvedValue({ access_token: "token-a" });
+    let answer!: (user: User) => void;
+    fetchCurrentUserMock.mockReturnValueOnce(new Promise<User>((resolve) => { answer = resolve; }));
+    const both = [useAuthStore.getState().bootstrap(), useAuthStore.getState().bootstrap({ force: true, share: true })];
+    await vi.waitFor(() => expect(fetchCurrentUserMock).toHaveBeenCalled());
+    answer(USER);
+    await Promise.all(both);
+    expect(fetchCurrentUserMock).toHaveBeenCalledTimes(1);
+    expect(useAuthStore.getState()).toMatchObject({ status: "authenticated", user: USER });
+
+    fetchCurrentUserMock.mockResolvedValueOnce(USER);
+    await useAuthStore.getState().bootstrap({ force: true, share: true });
+    expect(fetchCurrentUserMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("a read begun before a sign-in completed is never shared, so its late refusal signs nobody out", async () => {
+    getSupabaseSessionMock.mockResolvedValue({ access_token: "token-a" });
+    let refuse!: (error: unknown) => void;
+    fetchCurrentUserMock.mockReturnValueOnce(new Promise<User>((_, reject) => { refuse = reject; }));
+    const first = useAuthStore.getState().bootstrap();
+    await vi.waitFor(() => expect(fetchCurrentUserMock).toHaveBeenCalledTimes(1));
+    useAuthStore.getState().setAuthenticated(USER, "owner-a");
+    fetchCurrentUserMock.mockResolvedValueOnce(USER);
+    const second = useAuthStore.getState().bootstrap({ force: true, share: true });
+    refuse(new ApiError("Request failed", 401, null));
+    await Promise.all([first, second]);
+    expect(signOutLocalMock).not.toHaveBeenCalled();
+    expect(useAuthStore.getState()).toMatchObject({ status: "authenticated", user: USER });
+  });
+
+  it("a forced start never settles for a read already under way, nor another session's", async () => {
+    getSupabaseSessionMock.mockResolvedValueOnce({ access_token: "token-a" }).mockResolvedValue({ access_token: "token-b" });
+    let answer!: (user: User) => void;
+    fetchCurrentUserMock.mockReturnValueOnce(new Promise<User>((resolve) => { answer = resolve; }));
+    const first = useAuthStore.getState().bootstrap();
+    await vi.waitFor(() => expect(fetchCurrentUserMock).toHaveBeenCalledTimes(1));
+    const other = { ...USER, id: "u2" } as User;
+    fetchCurrentUserMock.mockResolvedValue(other);
+    await useAuthStore.getState().bootstrap({ force: true, share: true });
+    await useAuthStore.getState().bootstrap({ force: true });
+    expect(fetchCurrentUserMock).toHaveBeenCalledTimes(3);
+    answer(USER);
+    await first;
+    expect(useAuthStore.getState().user?.id).toBe("u2");
+  });
+
   it("signs out locally and sets anonymous when users/me rejects the Supabase token", async () => {
     getSupabaseSessionMock.mockResolvedValueOnce({ access_token: "token-a" });
     fetchCurrentUserMock.mockRejectedValueOnce(new ApiError("Request failed", 401, null));
@@ -221,6 +279,80 @@ describe("auth store bootstrap", () => {
       user: USER,
       hasBootstrapped: true,
     });
+  });
+});
+
+describe("auth store with another account's session", () => {
+  const OTHER = { ...USER, id: "u2" } as User;
+  const sessionOf = (owner: string) => ({ access_token: `token-${owner}`, user: { id: owner } });
+  const busy = new ApiError("Service unavailable", 503, null);
+
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    vi.resetAllMocks();
+    useAuthStore.setState({ status: "loading", user: null, hasBootstrapped: false });
+    useAuthStore.getState().setAuthenticated(USER, "owner-a");
+  });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("does not keep the first account when the second one's profile fails: it waits, then shows the second", async () => {
+    getSupabaseSessionMock.mockResolvedValue(sessionOf("owner-b"));
+    fetchCurrentUserMock.mockRejectedValueOnce(busy).mockRejectedValueOnce(busy).mockResolvedValue(OTHER);
+    const start = useAuthStore.getState().bootstrap({ force: true });
+    await vi.advanceTimersByTimeAsync(300);
+    await start;
+    expect(useAuthStore.getState()).toMatchObject({ status: "loading", user: null });
+    expect(resetUserMock).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(useAuthStore.getState()).toMatchObject({ status: "authenticated", user: OTHER });
+  });
+
+  it("keeps the same account through the same failures, also after its profile was edited here", async () => {
+    getSupabaseSessionMock.mockResolvedValue(sessionOf("owner-a"));
+    fetchCurrentUserMock.mockRejectedValue(busy);
+    const edited = { ...USER, nickname: "New name" } as User;
+    useAuthStore.getState().setAuthenticated(edited);
+    const start = useAuthStore.getState().bootstrap({ force: true });
+    await vi.advanceTimersByTimeAsync(300);
+    await start;
+    expect(useAuthStore.getState()).toMatchObject({ status: "authenticated", user: edited });
+  });
+
+  it("an edit the first account saved late neither replaces the second one nor stops its start", async () => {
+    getSupabaseSessionMock.mockResolvedValue(sessionOf("owner-b"));
+    let answer!: (user: User) => void;
+    fetchCurrentUserMock.mockReturnValueOnce(new Promise<User>((resolve) => { answer = resolve; }));
+    const start = useAuthStore.getState().bootstrap({ force: true });
+    await vi.advanceTimersByTimeAsync(0);
+    useAuthStore.getState().setAuthenticated({ ...USER, nickname: "Late" });
+    answer(OTHER);
+    await start;
+    expect(useAuthStore.getState().user).toEqual(OTHER);
+    useAuthStore.getState().setAuthenticated({ ...USER, nickname: "Later" });
+    expect(useAuthStore.getState().user).toEqual(OTHER);
+  });
+
+  it("an edit saved late does not sign the player back in after they signed out", () => {
+    useAuthStore.getState().setAnonymous();
+    useAuthStore.getState().setAuthenticated({ ...USER, nickname: "Late" });
+    expect(useAuthStore.getState()).toMatchObject({ status: "anonymous", user: null });
+  });
+
+  it("a replaced start settles only once the newest one has", async () => {
+    getSupabaseSessionMock.mockResolvedValue(sessionOf("owner-b"));
+    const answers: Array<(user: User) => void> = [];
+    fetchCurrentUserMock.mockImplementation(() => new Promise<User>((resolve) => { answers.push(resolve); }));
+    let settled = false;
+    const first = useAuthStore.getState().bootstrap({ force: true }).then(() => { settled = true; });
+    await vi.advanceTimersByTimeAsync(0);
+    const second = useAuthStore.getState().bootstrap({ force: true });
+    await vi.advanceTimersByTimeAsync(0);
+    answers[0]!(OTHER);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(settled).toBe(false);
+    answers[1]!(OTHER);
+    await Promise.all([first, second]);
+    expect(useAuthStore.getState()).toMatchObject({ status: "authenticated", user: OTHER });
   });
 });
 

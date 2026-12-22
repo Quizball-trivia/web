@@ -361,7 +361,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
 
   const resolvedHumanPlayerId =
     humanPlayerId ?? state?.players.find((player) => !player.isBot)?.id ?? state?.players[0]?.id ?? null;
-  useAuctionAudio({ state, humanPlayerId: resolvedHumanPlayerId, enabled: auction2.state === null });
+  useAuctionAudio({ state, humanPlayerId: resolvedHumanPlayerId, enabled: auction2.state === null && !forfeited });
   const connectionWarning =
     connectionHealth.phase === 'reconnecting' || connectionHealth.phase === 'disconnected'
       ? t('common.reconnecting')

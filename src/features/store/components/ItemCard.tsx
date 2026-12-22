@@ -200,8 +200,8 @@ export function ItemCard({
                 src={asset}
                 alt={name}
                 fill
-                unoptimized
-                sizes="(min-width: 768px) 200px, 50vw"
+                // At most 142px tall, so about 166px wide.
+                sizes="170px"
                 className="object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)]"
               />
             </div>

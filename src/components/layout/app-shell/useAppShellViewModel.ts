@@ -245,7 +245,8 @@ export function useAppShellViewModel() {
   }, [isAuthenticated]);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
+    // Read only by the lobby debug badge.
+    if (!isAuthenticated || process.env.NODE_ENV === 'production') return;
     const sync = () => setRankedGeoHintDebug(readCachedRankedGeoHint());
     // First read after mount (off the effect tick, per the cascading-renders lint rule).
     queueMicrotask(sync);

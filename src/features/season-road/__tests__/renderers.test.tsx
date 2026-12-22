@@ -11,7 +11,7 @@ import { CELEBRATION_ITEMS, TIFO_ITEMS, BALL_ITEMS } from "@/features/play-redes
 import { cardAnimation, playedCardAnimation } from "@/features/card-animations/catalog";
 import { StadiumPicture } from "@/features/stadiums/StadiumPicture";
 import { ROAD_COPY } from "../copy";
-import { FLAIR_COPY } from "@/features/flair/copy";
+import { FLAIR_COPY } from "@/features/flair/copy/all";
 import { RewardFit, rewardName } from "../RoadRewardArt";
 
 const ROAD_BALLS = ["road-ball", "road-ball-live", "season3-road"] as const;

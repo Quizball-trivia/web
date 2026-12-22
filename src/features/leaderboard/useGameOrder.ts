@@ -3,11 +3,19 @@
 import { useEffect, useState } from "react";
 
 import { usePlayOrder } from "@/features/play/PlayOrderProvider";
+import { lastRankState } from "@/features/online-kit/useRankState";
+import { SEASON_3_ENABLED } from "@/lib/config";
 import { useBoardRank } from "@/lib/queries/leaderboard.queries";
 import { useAuthStore } from "@/stores/auth.store";
 import { RANKED_SLUGS, LEADERBOARD_GAMES, leaderboardGame, rankLayerBoardOf, type LeaderboardMode } from "./boards";
 import { useRankGames, useRankLayerBoardRank } from "./rankLayerBoards";
 import { orderLeaderboardGames, popularityOrder } from "./gameOrder";
+
+/** The order last decided, so coming back to the tab shows the strip at once instead of looking the places up first. */
+let lastOrder: { viewer: string; order: string[]; at: number } | null = null;
+const KEEP_ORDER_MS = 5 * 60_000;
+/** Tests only. */
+export const forgetLeaderboardOrder = (): void => { lastOrder = null; };
 
 const WORLD = { kind: "global" } as const;
 /**
@@ -65,7 +73,13 @@ export function useLeaderboardGameOrder(enabled: boolean): string[] | null {
   const ready = viewerKnown && (!member || ranksIn || gaveUp);
   const viewer = member ? userId : "guest";
 
-  const [kept, setKept] = useState<{ viewer: string; order: string[] } | null>(null);
+  const [kept, setKept] = useState<{ viewer: string; order: string[]; whole: boolean } | null>(() => (
+    lastOrder && lastOrder.viewer === viewer && status !== "loading" && Date.now() - lastOrder.at < KEEP_ORDER_MS ? { ...lastOrder, whole: true } : null
+  ));
+  // Remembered once it is on screen, unless a place or the games' release state could not be read (the next visit asks again).
+  useEffect(() => {
+    if (kept?.whole && lastOrder?.order !== kept.order && (!SEASON_3_ENABLED || lastRankState())) lastOrder = { ...kept, at: Date.now() };
+  }, [kept]);
   if (enabled && ready && kept?.viewer !== viewer) {
     const ranks: Record<string, number | undefined> = {};
     for (const [mode, query] of lookups) {
@@ -73,7 +87,7 @@ export function useLeaderboardGameOrder(enabled: boolean): string[] | null {
       if (slug && member) ranks[slug] = query.data?.entry.rank;
     }
     const order = orderLeaderboardGames(RANKED_SLUGS, popularityOrder(playOrder), ranks);
-    setKept({ viewer, order });
+    setKept({ viewer, order, whole: !gaveUp && (!member || lookups.every(([, query]) => query.status === "success")) });
     return order;
   }
   // Another viewer not ready yet (signing in or out): the strip shown so far stays until its order is known.

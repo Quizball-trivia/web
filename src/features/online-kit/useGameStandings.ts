@@ -38,14 +38,6 @@ async function readForViewer<T>(read: () => Promise<T>, belongs: (value: T) => b
   }
 }
 
-/** `userId`: whose standing the server read (the session's account, which can differ from the store's mid-switch). */
-type OwnStanding = GameStanding & { userId?: string };
-
-async function fetchOwnStanding(gameId: string, token: string): Promise<OwnStanding | null> {
-  const res = await fetch(`${API_BASE_URL}/api/v1/rank/games/${gameId}/me`, authorized(token));
-  return res.ok ? ((await res.json()) as OwnStanding | null) : null;
-}
-
 /**
  * The signed-in player's own standing in every game whose ranked queue is open, by slug (null: no ranked match yet).
  * Empty with the flag off, for a backend that lists no game, or when not `enabled`; only the games open now are shown.
@@ -67,13 +59,13 @@ export function useGameStandings(enabled: boolean): Standings {
     if (!enabled || !viewerId || games.length === 0) return;
     let alive = true;
     void (async () => {
-      const read = async () => {
-        const token = await getSupabaseAccessToken();
-        return token ? Promise.all(games.map((g) => fetchOwnStanding(g.id, token).catch(() => null))) : null;
-      };
-      // Read for another account (the session and the store disagree for a moment): never kept; read again shortly.
-      const values = await readForViewer(read, (v) => !v || v.every((s) => s === null || s.userId === viewerId), () => alive);
-      if (alive && values) setStandings({ viewerId, value: Object.fromEntries(games.map((g, i) => [g.slug, values[i]])) });
+      // Every game in one answer. Read for another account (the session and the store disagree for a moment): never
+      // kept; read again shortly.
+      const unread = { viewerId, games: [] as UserGamesResponse["games"] };
+      const res = await readForViewer(() => fetchUserStandings(viewerId).then((r) => r ?? unread, () => unread), (r) => r.viewerId === viewerId, () => alive);
+      if (!alive || !res) return;
+      const read = new Map(res.games.map((standing) => [standing.game as string, standing]));
+      setStandings({ viewerId, value: Object.fromEntries(games.map((g) => [g.slug, read.get(g.id) ?? null])) });
     })();
     return () => { alive = false; };
   }, [enabled, games, viewerId]);

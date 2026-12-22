@@ -13,7 +13,7 @@ import {
   IS_PRODUCTION_DEPLOYMENT,
 } from "@/lib/seo/site";
 import { HTML_LANG, explicitLocaleFromPathname, localeFromPathname } from "@/lib/i18n/locale";
-import { messages } from "@/lib/i18n/messages";
+import { dictionaries } from "@/lib/i18n/dictionaries";
 import {
   buildSiteStructuredData,
   serializeJsonLd,
@@ -169,7 +169,7 @@ export default async function RootLayout({
           partner={partner}
           isSeoRoute={isSeoRoute}
           initialLocale={explicitLocale}
-          initialMessages={!localeAssetSeed && !partner && !isSeoRoute && explicitLocale && explicitLocale !== "en" ? messages[explicitLocale] : undefined}
+          initialMessages={!localeAssetSeed && !partner && !isSeoRoute && explicitLocale && explicitLocale !== "en" ? dictionaries[explicitLocale] : undefined}
           localeAssetSeed={localeAssetSeed}
           geoCountry={geoCountry}
           cspNonce={cspNonce}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type ComponentProps } from 'react';
 import { useShallow } from 'zustand/shallow';
 import { useRealtimeGameLogic } from '@/lib/match/useRealtimeGameLogic';
-import { useGameSounds } from '@/lib/sounds/useGameSounds';
+import { useBgm, useGameSounds, useMuted } from '@/lib/sounds/useGameSounds';
 import { usePreloadImages } from '@/lib/usePreloadImages';
 import { preloadableRemoteImageUrl } from '@/lib/images/remoteImage';
 
@@ -99,7 +99,8 @@ export function useRealtimePossessionMatchController({
   onQuit,
   onForfeit,
 }: UseRealtimePossessionMatchControllerParams): RealtimePossessionMatchControllerResult {
-  const { playSfx, playBgm, stopBgm, toggleMute: toggleMuteSound, isMuted } = useGameSounds();
+  const { playSfx, toggleMute: toggleMuteSound } = useGameSounds();
+  const muted = useMuted();
   const possessionMatch = useRealtimeMatchStore(useShallow((store) => ({
     matchId: store.match?.matchId ?? null,
     variant: store.match?.variant ?? null,
@@ -134,7 +135,6 @@ export function useRealtimePossessionMatchController({
   const playerRankPoints = rankedProfile?.rp ?? null;
   const opponentRankPoints = possessionMatch.opponent?.rp ?? null;
 
-  const [muted, setMuted] = useState(false);
   const [quitModalOpen, setQuitModalOpen] = useState(false);
 
   const possessionState = possessionMatch.possessionState;
@@ -211,10 +211,6 @@ export function useRealtimePossessionMatchController({
   const opponentAnsweredCorrectly = possessionMatch.opponentAnsweredCorrectly;
   const opponentUserId = possessionMatch.opponent?.id ?? null;
 
-  useEffect(() => {
-    setMuted(isMuted());
-  }, [isMuted]);
-
   usePossessionMatchSounds({
     phase,
     answerAck,
@@ -223,19 +219,7 @@ export function useRealtimePossessionMatchController({
     playSfx,
   });
 
-  // `phase` is intentionally kept out of these deps. The BGM should not
-  // be torn down on every intra-match phase transition — each cleanup
-  // arms a fade-out that can fire mid-match and silence the loop.
-  useEffect(() => {
-    if (disableBgm) return;
-    if (possessionMatch.variant !== 'ranked_sim') return;
-    playBgm('ranked');
-    return () => stopBgm(400);
-  }, [disableBgm, possessionMatch.variant, playBgm, stopBgm]);
-
-  useEffect(() => {
-    if (phase === 'COMPLETED') stopBgm(600);
-  }, [phase, stopBgm]);
+  useBgm('match', !disableBgm && phase !== 'COMPLETED');
 
   useEffect(() => {
     if (!possessionMatch.matchId || !possessionState) return;
@@ -791,8 +775,7 @@ export function useRealtimePossessionMatchController({
   }, [onForfeit]);
 
   const toggleMuted = useCallback(() => {
-    const next = toggleMuteSound();
-    setMuted(next);
+    toggleMuteSound();
   }, [toggleMuteSound]);
 
   return {

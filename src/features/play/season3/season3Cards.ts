@@ -1,6 +1,6 @@
-import { demoText, findDemoMode, type DemoModeCard } from "@/features/demos/demoModes";
+import { findDemoMode, modeText, type DemoModeCard } from "@/features/demos/demoModes";
 import { modeSearchTexts } from "@/features/play/playCards";
-import type { Locale } from "@/lib/i18n/messages";
+import type { GameTexts } from "@/features/demos/texts/types";
 import { kindOf, type GameKind } from "./gameKinds";
 
 /** The online modes the Play screen opens through their own dialogs (see usePlayModeFlows). */
@@ -59,7 +59,8 @@ export interface BuildCardsInput {
   dailyModes: DemoModeCard[];
   coinModes: DemoModeCard[];
   newSlugs: readonly string[];
-  locale: Locale;
+  /** The games' texts in the language on screen (useGameTexts). */
+  texts?: GameTexts;
   isDailyCompleted: (mode: DemoModeCard) => boolean;
   /** The reward of a daily type, from the member's daily list; undefined for guests or before it loads. */
   coinRewardFor: (mode: DemoModeCard) => number | undefined;
@@ -69,7 +70,7 @@ export interface BuildCardsInput {
  * Every card on the Season 3 Play page, in page order: the online modes first, then the page cards, then the daily
  * games and the coin games in the server's order. A game that is both (Codenames) appears once, as its online card.
  */
-export function buildSeason3Cards({ online, pages = [], dailyModes, coinModes, newSlugs, locale, isDailyCompleted, coinRewardFor }: BuildCardsInput): Season3Card[] {
+export function buildSeason3Cards({ online, pages = [], dailyModes, coinModes, newSlugs, texts, isDailyCompleted, coinRewardFor }: BuildCardsInput): Season3Card[] {
   const codenames = findDemoMode(ONLINE_MODE_SLUG.codenames);
   const onlineCards: Season3Card[] = online.map((entry) => {
     const slug = ONLINE_MODE_SLUG[entry.id];
@@ -107,14 +108,13 @@ export function buildSeason3Cards({ online, pages = [], dailyModes, coinModes, n
     return {
       slug: mode.slug,
       kind: kindOf(mode.slug),
-      title: demoText(mode.title, locale),
-      description: demoText(mode.description, locale),
+      ...modeText(mode, texts),
       isNew: newSlugs.includes(mode.slug),
       group,
       mode,
       dailyDone,
       dailyCoins: !dailyDone && reward && reward > 0 ? reward : null,
-      searchTexts: modeSearchTexts(mode),
+      searchTexts: modeSearchTexts(mode, texts),
     };
   };
   const fresh = (mode: DemoModeCard) => !taken.has(mode.slug);

@@ -1,5 +1,6 @@
 import { useReducedMotion } from "motion/react";
-import { SnippetStage, hasSnippet } from "@/features/play-redesign/v2/Snippets";
+import { SnippetStage } from "@/features/play-redesign/v2/LazySnippetStage";
+import { hasSnippet } from "@/features/play-redesign/v2/snippetSlugs";
 import styles from "./ExtraPreview.module.css";
 
 /** Older public games without a recording. These examples never start a real attempt. */

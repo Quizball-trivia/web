@@ -1,8 +1,10 @@
 "use client";
 
+import { useBgm } from "@/lib/sounds/useGameSounds";
 import { reloadGame } from "@/lib/reloadGame";
 import { onlineCopy } from "@/features/online-kit/copy";
 import { OnlineMatchEnded } from "@/features/online-kit/OnlineMatchEnded";
+import { seatFriendId } from "@/features/online-kit/SeatFriendButton";
 import { onlineGameById, onlineQueuePath } from "@/features/online-kit/onlineGames";
 import { useEffect, useState, type ComponentType } from "react";
 import { useRouter } from "next/navigation";
@@ -38,6 +40,7 @@ export function wordSeats(snapshot: RoomStatePayload, seats: ReadonlyArray<{ sea
     return {
       seat: s.seat, status: s.status, score: s.score, name: who?.username ?? "—",
       avatar: seatAvatar(who ?? { userId: String(s.seat), avatarCustomization: null, avatarUrl: null, isGuest: true }),
+      friendId: seatFriendId(who, snapshot.me.userId),
       ...(SEASON_3_ENABLED && who && who.flair !== undefined ? { flair: who.flair } : {}),
     };
   });
@@ -101,7 +104,7 @@ export interface RoomReadyGateProps {
  * A room match of one of the word games: everything around the board (connecting, the ready gate, the notices for a
  * cancelled match, a seat that left or was left out, a match whose content is gone) is the same for every game.
  */
-export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: RoomConnection<C>; screens: RoomGameScreens<V, C>; matchId?: string | null }) {
+export function RoomGameShell<V, C>({ room, screens, matchId = null, music = true }: { room: RoomConnection<C>; screens: RoomGameScreens<V, C>; matchId?: string | null; /** False for a board without a sound button. */ music?: boolean }) {
   const router = useRouter();
   const { locale } = useLocale();
   const copy = aproximadoCopy(locale);
@@ -162,6 +165,9 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
 
   // Season 3: a 1v1 opens on the showdown while the gate is open (the seat says ready after it: see roomShowdown).
   const showdownOn = useRoomShowdown(snapshot, Boolean(fatal || error || screens.ReadyGate));
+
+  // Every room game plays the match soundtrack while its board is on screen (the board has the sound button).
+  useBgm("match", music && !fatal && !!snapshot?.me.active && snapshot.status === "active");
 
   const backdrop = screens.backdrop;
   const sceneOn = !!backdrop && !fatal && backdrop.shows(matchId ?? snapshot?.matchId ?? null, snapshot, view);

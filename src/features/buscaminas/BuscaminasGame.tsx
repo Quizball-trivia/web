@@ -10,8 +10,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { useUserPreferences } from "@/lib/preferences/userPreferences";
 import { playSfx } from "@/lib/sounds/gameSounds";
 import type { EngineEventDetail } from "@/lib/analytics/public-games.analytics";
-import { findPublicGameByModeId, relatedPublishedGames } from "@/lib/seo/public-games";
-import { PublicCardGrid } from "@/features/marketing/public/PublicCards";
+import { findPublicGameByModeId } from "@/lib/seo/public-game-links";
 import type { Locale } from "@/lib/i18n/locale";
 import {
   LAUNCH_DAY, TARGETS_PER_ROUND, addDays, dailyMaxScore, dailyResults, dailyRoundsFor, dailyRoundsOf, dailyScoreOf, defaultDayFor, extendedRoundsPlayed, isDailyDone, isLiveDay, playableDays, puzzleDayFor, puzzleNumber, releaseDay, resultGrid,
@@ -20,6 +19,7 @@ import {
 import { clearRun, finishedScores, inProgressDays, loadRun, saveRun, streakFrom } from "./buscaminas.storage";
 import { isTodayMissing, TodayMissingNote } from "@/features/wordgames/daily/TodayMissingNote";
 import { BuscaminasLeaderboard } from "./BuscaminasLeaderboard";
+import { RelatedGames } from "@/features/marketing/public/RelatedGames";
 import { SignInLink } from "@/features/marketing/public/PublicLinks";
 import { BuscaminasApiError, buscaminasApi, describeFailure, isNetworkFailure, type BuscaminasRun, type BuscaminasRunState } from "@/lib/repositories/buscaminas.repo";
 import { buscaminasCopy, promptFor } from "./buscaminas.copy";
@@ -658,7 +658,6 @@ function EndScreen({ locale, day, liveDay, todayMissing, guestOnYesterday, state
   const text = c.shareText(number, score, extendedSummary ? `${grid}\n${extendedSummary}` : grid, shareUrl);
   const canNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
   const self = findPublicGameByModeId("buscaminas");
-  const related = self ? relatedPublishedGames(self) : [];
 
   const whatsapp = () => {
     trackShare({ puzzleId: day, method: "whatsapp", result: "attempted", score });
@@ -739,12 +738,7 @@ function EndScreen({ locale, day, liveDay, todayMissing, guestOnYesterday, state
 
       {liveDay && <BuscaminasLeaderboard locale={locale} day={liveDay} refreshKey={boardRefresh} placement="end" className="mt-4" />}
 
-      {related.length > 0 && (
-        <section className="mt-6">
-          <h2 className="mb-3 text-lg font-bold uppercase" style={poppins}>{c.end.more}</h2>
-          <PublicCardGrid games={related} locale={locale} surface="game_result" />
-        </section>
-      )}
+      <RelatedGames game={self} locale={locale} title={c.end.more} />
     </div>
   );
 }

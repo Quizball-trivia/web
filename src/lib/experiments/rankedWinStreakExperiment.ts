@@ -1,4 +1,4 @@
-import { posthog } from '@/lib/posthog';
+import { askPostHog } from '@/lib/analytics/posthogClient';
 
 export const RANKED_WIN_STREAK_EXPERIMENT_KEY = 'ranked-results-win-streak';
 
@@ -52,48 +52,50 @@ export function loadRankedWinStreakExperimentVariant({
     return Promise.resolve('not_enrolled');
   }
 
-  if (createdAt) {
-    posthog.setPersonPropertiesForFlags({ created_at: createdAt }, false);
-  }
+  return askPostHog<RankedWinStreakExperimentVariant>(FLAG_LOAD_TIMEOUT_MS, 'not_enrolled', (posthog) => {
+    if (createdAt) {
+      posthog.setPersonPropertiesForFlags({ created_at: createdAt }, false);
+    }
 
-  const flagsWereAlreadyLoaded = posthog.featureFlags.hasLoadedFlags;
-  posthog.featureFlags.setReloadingPaused(false);
+    const flagsWereAlreadyLoaded = posthog.featureFlags.hasLoadedFlags;
+    posthog.featureFlags.setReloadingPaused(false);
 
-  return new Promise((resolve) => {
-    let callbackCount = 0;
-    let settled = false;
-    const cleanup: {
-      unsubscribe?: () => void;
-      timeoutId?: ReturnType<typeof setTimeout>;
-    } = {};
+    return new Promise((resolve) => {
+      let callbackCount = 0;
+      let settled = false;
+      const cleanup: {
+        unsubscribe?: () => void;
+        timeoutId?: ReturnType<typeof setTimeout>;
+      } = {};
 
-    const finish = (variant: RankedWinStreakExperimentVariant) => {
-      if (settled) return;
-      settled = true;
-      if (cleanup.timeoutId) clearTimeout(cleanup.timeoutId);
-      cleanup.unsubscribe?.();
-      posthog.featureFlags.setReloadingPaused(true);
-      resolve(variant);
-    };
+      const finish = (variant: RankedWinStreakExperimentVariant) => {
+        if (settled) return;
+        settled = true;
+        if (cleanup.timeoutId) clearTimeout(cleanup.timeoutId);
+        cleanup.unsubscribe?.();
+        posthog.featureFlags.setReloadingPaused(true);
+        resolve(variant);
+      };
 
-    cleanup.unsubscribe = posthog.onFeatureFlags((_flags, _variants, context) => {
-      callbackCount += 1;
+      cleanup.unsubscribe = posthog.onFeatureFlags((_flags, _variants, context) => {
+        callbackCount += 1;
 
-      if (flagsWereAlreadyLoaded && callbackCount === 1) return;
-      if (context?.errorsLoading) {
+        if (flagsWereAlreadyLoaded && callbackCount === 1) return;
+        if (context?.errorsLoading) {
+          finish('not_enrolled');
+          return;
+        }
+
+        const value = posthog.getFeatureFlag(RANKED_WIN_STREAK_EXPERIMENT_KEY);
+        if (value === 'test' || value === 'control') {
+          finish(value);
+          return;
+        }
         finish('not_enrolled');
-        return;
-      }
+      });
 
-      const value = posthog.getFeatureFlag(RANKED_WIN_STREAK_EXPERIMENT_KEY);
-      if (value === 'test' || value === 'control') {
-        finish(value);
-        return;
-      }
-      finish('not_enrolled');
+      cleanup.timeoutId = setTimeout(() => finish('not_enrolled'), FLAG_LOAD_TIMEOUT_MS);
+      posthog.reloadFeatureFlags();
     });
-
-    cleanup.timeoutId = setTimeout(() => finish('not_enrolled'), FLAG_LOAD_TIMEOUT_MS);
-    posthog.reloadFeatureFlags();
   });
 }

@@ -23,7 +23,8 @@ import { CheckCircle2, Clock3, Play, Search, User, Users, Wifi, X } from "lucide
 import { AnimatePresence, motion } from "motion/react";
 import { DemoModeArt } from "@/features/demos/DemoModeArt";
 import { CARD_WIDTH, CardScroller } from "@/features/play/CardScroller";
-import { type DemoModeCard, demoText } from "@/features/demos/demoModes";
+import { type DemoModeCard, modeText } from "@/features/demos/demoModes";
+import { useAllGameTexts, useGameTexts } from "@/features/demos/useGameTexts";
 import type { DailyChallengeType } from "@/lib/domain/dailyChallenge";
 import { useAuthStore } from "@/stores/auth.store";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
@@ -136,13 +137,12 @@ function GameCard({
   onOpenMode?: (slug: string) => void;
 }) {
   const { t, locale } = useLocale();
+  const { title, description } = modeText(mode, useGameTexts());
   const isGuest = useIsGuest();
   const onCardClick = usePlayCardClick();
   const devReset = showDevReset && mode.dailyType
-    ? <DailyDevResetButton challengeType={mode.dailyType as DailyChallengeType} title={demoText(mode.title, locale)} />
+    ? <DailyDevResetButton challengeType={mode.dailyType as DailyChallengeType} title={title} />
     : null;
-  const title = demoText(mode.title, locale);
-  const description = demoText(mode.description, locale);
   const format = formatOf(mode.slug);
 
   // Completed daily: a done state + reset timer, not tappable until it unlocks.
@@ -434,6 +434,9 @@ export function AllGamesGrid() {
 
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<FinderFilter>("all");
+  const texts = useGameTexts();
+  const allTextsOf = useAllGameTexts(query.trim() !== "");
+  const matches = useCallback((mode: DemoModeCard) => matchesQuery(mode, query, texts, allTextsOf), [query, texts, allTextsOf]);
   const { openMode, modals } = usePlayCardModals({ completedByType, unlockLabel: unlockLabel("daily-statSniper") });
   // Decided on the server (see playOrder.server.ts): the rows arrive already in order and nothing moves afterwards.
   const playOrder = usePlayOrder();
@@ -441,19 +444,19 @@ export function AllGamesGrid() {
   const dailyModes = useMemo(() => inOrder(DAILY_CHALLENGE_MODES, playOrder.daily), [playOrder.daily]);
   const coinModes = useMemo(() => inOrder(PLAY_WITH_COINS_MODES, playOrder.coins), [playOrder.coins]);
   const visibleDaily = useMemo(
-    () => dailyModes.filter((mode) => matchesFilter("daily", filter, isNew(mode)) && matchesQuery(mode, query)),
-    [dailyModes, filter, isNew, query],
+    () => dailyModes.filter((mode) => matchesFilter("daily", filter, isNew(mode)) && matches(mode)),
+    [dailyModes, filter, isNew, matches],
   );
   const visibleCoins = useMemo(
-    () => coinModes.filter((mode) => matchesFilter("coins", filter, isNew(mode)) && matchesQuery(mode, query)),
-    [coinModes, filter, isNew, query],
+    () => coinModes.filter((mode) => matchesFilter("coins", filter, isNew(mode)) && matches(mode)),
+    [coinModes, filter, isNew, matches],
   );
   const counts = useMemo(() => {
     const all = [...DAILY_CHALLENGE_MODES.map((mode) => ({ mode, section: "daily" as const })), ...PLAY_WITH_COINS_MODES.map((mode) => ({ mode, section: "coins" as const }))]
-      .filter(({ mode }) => matchesQuery(mode, query));
+      .filter(({ mode }) => matches(mode));
     const count = (id: FinderFilter) => all.filter(({ mode, section }) => matchesFilter(section, id, isNew(mode))).length;
     return { all: all.length, new: count("new"), daily: count("daily"), coins: count("coins") };
-  }, [isNew, query]);
+  }, [isNew, matches]);
   const nothing = visibleDaily.length === 0 && visibleCoins.length === 0;
 
   return (

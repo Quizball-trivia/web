@@ -19,7 +19,7 @@ vi.mock('@/contexts/LocaleContext', () => ({
     t: (key: MessageKey, params?: Record<string, string | number>) => translate('en', key, params),
   }),
 }));
-vi.mock('@/lib/sounds/useGameSounds', () => ({ useGameSounds: () => ({ playSfx: vi.fn() }) }));
+vi.mock('@/lib/sounds/useGameSounds', async (importOriginal) => ({ ...(await importOriginal<object>()), useGameSounds: () => ({ playSfx: vi.fn() }) }));
 
 interface TestUser { id: string; level?: number; avatar_customization: Record<string, string> | null; avatar_url: string | null }
 interface TestAuthState {

@@ -26,6 +26,8 @@ export interface BoardScreenProps {
   coins?: number | null;
   /** Why a top-two place paid nothing (an online table), under the result. */
   coinsNote?: string | null;
+  /** Finished online game: the account to offer "Add friend" for, by seat (seatFriendId). */
+  friendIds?: ReadonlyArray<string | null>;
   /** A way off the result besides playing again (an online table: back to the game's page). */
   exit?: { label: string; onExit: () => void };
   onLeave?: () => void;

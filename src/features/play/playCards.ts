@@ -8,10 +8,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { MouseEvent } from "react";
-import { ALL_DEMO_MODES, type DemoModeCard } from "@/features/demos/demoModes";
+import { ALL_DEMO_MODES, modeText, type DemoModeCard } from "@/features/demos/demoModes";
+import type { GameTexts } from "@/features/demos/texts/types";
 import { DAILY_CHALLENGE_SLUGS, PLAY_WITH_COINS_SLUGS } from "@/features/play/playCatalog";
 import { dailyChallengePlayPath } from "@/lib/domain/dailyChallengeSlugs";
-import { findPublicGameForCard, guestCardHref } from "@/lib/seo/public-games";
+import { findPublicGameForCard, guestCardHref } from "@/lib/seo/public-game-links";
 import { isMiniGamesEnabled } from "@/lib/features/playModes";
 import { ROOM_GAMES_ENABLED, SEASON_3_ENABLED } from "@/lib/config";
 import { trackPlayCardClicked } from "@/lib/analytics/game-events";
@@ -187,11 +188,10 @@ export function searchKey(value: string): string {
   return value.trim().toLowerCase().replace(/ς/g, "σ").replace(/ı/g, "i").replace(/ß/g, "ss").replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f\u0640\u064b-\u065f\u0670]/g, "").replace(/ى/g, "ي");
 }
 
-/** Every language's title and description, so a player can find a game by the name they know it under. */
-export function modeSearchTexts(mode: DemoModeCard): string[] {
-  return [mode.title, mode.description]
-    .flatMap((text) => [text.en, text.ka, text.es ?? "", text.tr ?? "", text.ru ?? "", text.pt ?? "", text.de ?? "", text.fr ?? "", text.it ?? "", text.id ?? "", text.ar ?? "", text.el ?? ""])
-    .concat(mode.slug);
+/** What a search finds a game by: its title and description on screen and in English. The other languages load with the search. */
+export function modeSearchTexts(mode: DemoModeCard, texts: GameTexts | undefined): string[] {
+  const { title, description } = modeText(mode, texts);
+  return [...new Set([title, description, mode.title, mode.description, mode.slug])];
 }
 
 export function matchesSearch(texts: string[], query: string): boolean {
@@ -200,8 +200,9 @@ export function matchesSearch(texts: string[], query: string): boolean {
   return texts.some((text) => searchKey(text).includes(q));
 }
 
-export function matchesQuery(mode: DemoModeCard, query: string): boolean {
-  return matchesSearch(modeSearchTexts(mode), query);
+/** `allTextsOf`: every language, so a player can find a game by the name they know it under (null until it loads). */
+export function matchesQuery(mode: DemoModeCard, query: string, texts?: GameTexts, allTextsOf?: ((slug: string) => string[]) | null): boolean {
+  return matchesSearch([...modeSearchTexts(mode, texts), ...(allTextsOf?.(mode.slug) ?? [])], query);
 }
 
 /** What a tap on a catalog card does. */

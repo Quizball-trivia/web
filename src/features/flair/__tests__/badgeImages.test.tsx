@@ -7,7 +7,7 @@ import { CLASSIC_IDS, GLYPH_IDS } from "../art/BadgeIcons";
 import { BADGE_ART_DIR, badgeArtImage, badgeImageFiles, NO_ART_YET } from "../art/badgeImages";
 import { BadgeMedal } from "../BadgeMedal";
 import { badgeImageFor } from "../badgeImage";
-import { FLAIR_COPY } from "../copy";
+import { FLAIR_COPY } from "../copy/all";
 import { en } from "../copy/en";
 import { badgeName } from "../display";
 

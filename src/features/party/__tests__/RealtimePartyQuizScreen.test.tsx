@@ -21,7 +21,7 @@ import type {
 const toggleMuteMock = vi.fn(() => false);
 vi.mock('@/features/stage/FriendlyStage', () => ({ FriendlyStage: ({ children }: { children: React.ReactNode }) => children }));
 
-vi.mock('@/lib/sounds/useGameSounds', () => ({
+vi.mock('@/lib/sounds/useGameSounds', async (importOriginal) => ({ ...(await importOriginal<object>()),
   useGameSounds: () => ({
     playBgm: vi.fn(),
     stopBgm: vi.fn(),

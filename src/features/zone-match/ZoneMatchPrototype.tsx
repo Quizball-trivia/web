@@ -23,7 +23,8 @@ import { useLocale } from '@/contexts/LocaleContext';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useAllCategoriesList } from '@/lib/queries/categories.queries';
 import { getQuestionsListQuery } from '@/lib/queries/questions.queries';
-import { isMuted as readMuted, playBgm, playSfx, preloadBgm, stopBgm, toggleMute } from '@/lib/sounds/gameSounds';
+import { playBgm, playSfx, preloadBgm, stopBgm, toggleMute } from '@/lib/sounds/gameSounds';
+import { useMuted } from '@/lib/sounds/useGameSounds';
 import type { GameQuestion } from '@/lib/domain';
 import type { Locale } from '@/lib/i18n/locale-config';
 import type { AvatarCustomization } from '@/types/game';
@@ -162,7 +163,7 @@ export function ZoneMatchPrototype() {
   const [screen, setScreen] = useState<'deck' | 'search' | 'match'>('deck');
   const [search, setSearch] = useState<{ startedAt: number; found: boolean } | null>(null);
   const [myDeck, setMyDeck] = useState<CardId[]>([]);
-  const [muted, setMuted] = useState(() => readMuted());
+  const muted = useMuted();
   const [state, dispatch] = useReducer(reducer, IDLE);
   const goals = useGoalLog(state);
   // One seed per match, as a live room has (its match id): the stage and the full-time replay of a goal then pick
@@ -278,7 +279,7 @@ export function ZoneMatchPrototype() {
     dispatch({ type: 'SET_WINDOW_MODE', windowMode: mode });
   }, []);
 
-  const onToggleMute = useCallback(() => setMuted(toggleMute()), []);
+  const onToggleMute = useCallback(() => void toggleMute(), []);
 
   // Questions for both sides' categories (already cached by the pool check).
   const matchCategories = useMemo(() => [...state.categories.player, ...state.categories.opponent], [state.categories]);
@@ -329,7 +330,7 @@ export function ZoneMatchPrototype() {
     } else if (stageKey === 'showdown' || stageKey === 'deckReveal' || stageKey === 'categories') {
       playBgm('search');
     } else if (stageKey === 'lineup') {
-      playBgm('kickoff');
+      playBgm('match');
     } else if (stageKey === 'play') {
       // The kickoff countdown's music hands over to the whistle.
       stopBgm(300);
@@ -708,6 +709,7 @@ export function FullTime({
             playerScore={mine}
             opponentScore={theirs}
             countsForm={playAgainLabel !== 'rematch'}
+            friendId={opponent.friendId}
           />
         ) : (
           <ResultsHero

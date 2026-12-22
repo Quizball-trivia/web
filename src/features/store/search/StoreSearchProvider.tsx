@@ -15,6 +15,7 @@ import {
 import { useSearchParams } from "next/navigation";
 
 import { useLocale } from "@/contexts/LocaleContext";
+import { useFlairCopy } from "@/features/flair/copy";
 import { translate } from "@/lib/i18n/client-messages";
 import type { MessageKey } from "@/lib/i18n/messages";
 import type { AvatarPart } from "@/lib/avatars/parts";
@@ -118,6 +119,7 @@ export function StoreSearchProvider({ enabled, parts, kitIds, rarities, children
   children: ReactNode;
 }) {
   const { t, locale } = useLocale();
+  const { copy: flair } = useFlairCopy();
   const searchParams = useSearchParams();
   const urlQuery = enabled ? (searchParams.get("q") ?? "").trim() : "";
   const [applied, setApplied] = useState(urlQuery);
@@ -146,7 +148,7 @@ export function StoreSearchProvider({ enabled, parts, kitIds, rarities, children
     return engine.buildStoreSearchIndex(
       [
         ...quizMatchEntries(tr, locale),
-        ...frameEntries(tr, locale),
+        ...frameEntries(tr, locale, flair),
         ...stadiumEntries(tr),
         ...cardAnimationEntries(tr),
         ...(Object.entries(parts) as [StoreSectionId, readonly AvatarPart[]][]).flatMap(([section, list]) => avatarPartEntries(section, list, tr, rarityOf)),
@@ -154,7 +156,7 @@ export function StoreSearchProvider({ enabled, parts, kitIds, rarities, children
       ],
       sectionTerms(tr),
     );
-  }, [enabled, engine, t, locale, parts, kitIds, rarities]);
+  }, [enabled, engine, t, locale, flair, parts, kitIds, rarities]);
 
   // Typing stays responsive: the field is the bar's own state, and the store follows in a deferred render.
   const deferred = useDeferredValue(applied);

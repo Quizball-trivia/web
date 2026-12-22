@@ -6,8 +6,7 @@ import {
   type HttpMethod,
   type PathsWithMethod,
 } from "@/lib/api/api";
-import { clearTokens } from "@/lib/auth/tokenStorage";
-import { getSupabaseAccessToken, signOutLocal } from "@/lib/auth/supabase";
+import { getSupabaseClient, getSupabaseSession } from "@/lib/auth/supabase";
 
 type ApiFetchOptions<
   M extends HttpMethod,
@@ -16,58 +15,58 @@ type ApiFetchOptions<
   skipRefresh?: boolean;
 };
 
-// Auth endpoints must never trigger the 401→session-reread→retry cycle.
-const NON_REFRESHABLE_PATHS = new Set<string>([
-  "/api/v1/auth/refresh",
-  "/api/v1/auth/login",
-  "/api/v1/auth/login/restore",
-  "/api/v1/auth/logout",
-  "/api/v1/auth/register",
-  "/api/v1/auth/restore-pending-deletion",
-  "/api/v1/auth/social-login-token",
-]);
+type Session = NonNullable<Awaited<ReturnType<typeof getSupabaseSession>>>;
+const refreshing = new Map<string, Promise<Session | null>>();
+
+async function renew(session: Session) {
+  const current = await getSupabaseSession();
+  if (!current || current.user.id !== session.user.id) return null;
+  if (current.access_token !== session.access_token) return current;
+
+  // Let the SDK handle rotation and terminal refresh failures. Never pass an
+  // old refresh token back in after a sign-out or cross-tab account switch.
+  const { data, error } = await getSupabaseClient().auth.refreshSession();
+  if (error) throw error;
+  return data.session;
+}
+
+function recover(session: Session) {
+  const token = session.access_token;
+  const pending = refreshing.get(token);
+  if (pending) return pending;
+  const renewal = renew(session).finally(() => refreshing.delete(token));
+  refreshing.set(token, renewal);
+  return renewal;
+}
 
 export async function apiFetch<
   M extends HttpMethod,
   P extends PathsWithMethod<M>,
 >(method: M, path: P, options: ApiFetchOptions<M, P> = {}): Promise<ApiResponse<M, P>> {
-  const tokenBefore = options.auth === false ? null : await getSupabaseAccessToken();
+  const headers = new Headers(options.headers);
+  if (method !== "get" || options.skipRefresh || options.auth === false ||
+      headers.has("Authorization") || String(path).startsWith("/api/v1/auth/")) {
+    return api.request(method, path, options);
+  }
+
+  const session = await getSupabaseSession();
+  if (!session?.access_token) return api.request(method, path, options);
+
+  // Bind the recovery decision to the bearer actually sent.
+  headers.set("Authorization", `Bearer ${session.access_token}`);
   try {
-    return await api.request(method, path, options);
+    return await api.request(method, path, { ...options, headers });
   } catch (error) {
-    // A "banned" 401 is a terminal account state, not a token problem. Refreshing
-    // or retrying is pointless and — because the post-OAuth session auto-refreshes —
-    // can replace this precise ban error with a generic "no token" 401 (details:
-    // null), so callers can't detect the ban. Throw the clean ban error as-is.
-    const isBanned =
-      error instanceof ApiError &&
-      error.status === 401 &&
-      typeof error.data === "object" &&
-      error.data !== null &&
-      (error.data as { details?: { reason?: unknown } }).details?.reason === "banned";
-    if (isBanned) {
+    // Guest, missing-token, ban and deletion responses do not invalidate
+    // the browser session. Account state belongs to the auth store.
+    if (!(error instanceof ApiError) || error.status !== 401 || options.signal?.aborted ||
+        (error.data as { message?: string } | null)?.message !== "Invalid or expired token") {
       throw error;
     }
-
-    const canRefresh =
-      error instanceof ApiError &&
-      error.status === 401 &&
-      !options.skipRefresh &&
-      options.auth !== false &&
-      !NON_REFRESHABLE_PATHS.has(String(path));
-
-    if (canRefresh) {
-      const tokenAfter = await getSupabaseAccessToken();
-      if (tokenAfter && tokenAfter !== tokenBefore) {
-        return apiFetch(method, path, { ...options, skipRefresh: true });
-      }
-      try {
-        await signOutLocal();
-      } catch {
-        // Best-effort; still clear legacy app state below.
-      }
-      clearTokens();
-    }
-    throw error;
+    const next = await recover(session);
+    if (!next?.access_token || next.user.id !== session.user.id ||
+        next.access_token === session.access_token) throw error;
+    headers.set("Authorization", `Bearer ${next.access_token}`);
+    return api.request(method, path, { ...options, headers });
   }
 }

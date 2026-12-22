@@ -1,5 +1,6 @@
 "use client";
 
+import { FIGURE_RATIO } from "@/components/AvatarFigure";
 import { withLocalRewards } from "@/features/store/localMatchCatalogue";
 import dynamic from "next/dynamic";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -44,11 +45,17 @@ import type { Locale } from "@/lib/i18n/locale-config";
 const COSMETIC_SECTION = { celebration: "celebrations", tifo: "tifos", ball: "balls" } as const;
 import type { BallSlots } from "./BallSpinCanvas";
 import { TifoPreview } from "./TifoPreview";
-import { BallStance } from "@/features/balls/BallStance";
+import { keepLoading } from "@/lib/recovery/keepLoading";
 
 /* Prototype: the Quiz Match shop's goal celebrations and ball skins (see locker.ts), in the store's own card style.
    Every card previews itself: the ball spins (the match ball's shader), the celebration plays on your avatar. */
 
+// Draws with three.js: loaded when a ball is picked, not with the Store.
+const BallStance = dynamic(() => keepLoading(() => import("@/features/balls/BallStance")).then((m) => m.BallStance), {
+  ssr: false,
+  // Its size (the figure box less its cropped top), so the dialog does not grow when it arrives.
+  loading: () => <div className="w-[190px]" style={{ aspectRatio: FIGURE_RATIO / 0.8 }} />,
+});
 const BallSpinCanvas = dynamic(() => import("./BallSpinCanvas"), { ssr: false, loading: () => null });
 
 const CELEBRATION_BY_ID = new Map([...CELEBRATION_LIST, CLASSIC_CELEBRATION].map((c) => [c.id, c]));

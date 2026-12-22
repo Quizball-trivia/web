@@ -1,6 +1,7 @@
 "use client";
 
 import { Howl, Howler } from "howler";
+import { getUserPreferences, setUserPreferences, subscribeUserPreferences } from "@/lib/preferences/userPreferences";
 import { registerBgmStop } from "./audioControl";
 
 // ─── Sound file paths (place MP3s in /public/sounds/) ────────────
@@ -64,14 +65,12 @@ export const SOUND_FILES = {
   openingFinale: "/sounds/opening/finale.mp3",
 } as const;
 
+/** The one soundtrack of every match, in every game (owner, 2026-12-22), and the music of the search for a rival. */
 const BGM_FILES = {
-  ranked: "/sounds/ranked_demo.mp3",
-  // Auction deliberately shares ranked's stadium loop so both competitive
-  // modes feel like part of the same QuizBall match family.
-  auction: "/sounds/ranked_demo.mp3",
-  // "Football Quiz Anthem" (made in ElevenLabs for QuizBall, December 2026): the match soundtrack.
-  kickoff: "/sounds/football_quiz_anthem.m4a",
-  search: "/sounds/quizball-search.mp3",
+  // "Football Quiz Anthem" (made in ElevenLabs for QuizBall, December 2026). A track is downloaded and unpacked in
+  // memory whole before it plays: keep these files small.
+  match: "/sounds/football-quiz-anthem-lite.m4a",
+  search: "/sounds/quizball-search-loop.m4a",
 } as const;
 
 export type SoundName = keyof typeof SOUND_FILES;
@@ -80,17 +79,10 @@ export type BgmName = keyof typeof BGM_FILES;
 // ─── Volume defaults ─────────────────────────────────────────────
 export const GAME_SOUND_VOLUME = {
   sfx: 0.3,
-  rankedBgm: 0.025,
-  auctionBgm: 0.025,
-  // The match soundtrack is mastered ~4.5 dB louder than the search loop, so it is played quieter to sit at the
-  // same level: it measures 3.4 dB under the track it replaced (which played at 0.01), and
-  // 0.01 * 10^(3.4/20) ≈ 0.015.
-  kickoffBgm: 0.015,
+  // The soundtrack is mastered ~4.5 dB louder than the search loop, so it is played quieter to sit at the same level.
+  matchBgm: 0.015,
   searchBgm: 0.025,
 } as const;
-// Flip to true to re-enable the ranked BGM loop. Wiring stays in place
-// so this is a one-liner to revive whenever we want music back.
-const BGM_ENABLED = false;
 const MUTE_STORAGE_KEY = 'quizball_audio_muted';
 const MUTE_CHANGED_EVENT = 'quizball:audio-muted-changed';
 
@@ -141,6 +133,7 @@ function getSound(name: SoundName): Howl {
       src: [SOUND_FILES[name]],
       volume: SOUND_VOLUME[name] ?? GAME_SOUND_VOLUME.sfx,
       preload: true,
+      onloaderror: () => { delete sounds[name]; },
       ...(SOUND_FILES[name].endsWith(".wav") ? { html5: true } : {}),
     });
   }
@@ -149,13 +142,14 @@ function getSound(name: SoundName): Howl {
 
 // ─── Public API ──────────────────────────────────────────────────
 
+/** Whether an effect may sound this moment. One asked for on a page still locked is dropped: later it would mean nothing. */
+export const canPlayEffect = () => areEffectsOn() && !isDocumentHidden() && isAudioAwake();
+
 /** Play a one-shot sound effect */
 export function playSfx(name: SoundName) {
   try {
-    ensureMutePreferenceLoaded();
-    if (_muted || isDocumentHidden()) return;
-    const sound = getSound(name);
-    sound.play();
+    if (!canPlayEffect()) return;
+    getSound(name).play();
   } catch {
     // Silently fail — sound files might not exist yet
   }
@@ -166,53 +160,102 @@ export function setMasterVolume(vol: number) {
   Howler.volume(vol);
 }
 
-let _muted = false;
-let mutePreferenceLoaded = false;
+// ─── What the player allows ──────────────────────────────────────
+// Three switches, kept across games and visits: mute (everything), and the music and effects settings. They are obeyed
+// here and nowhere else, so no game can forget them: a sound that is off is neither played nor downloaded.
 
-interface SetMutedOptions {
-  /** Keep an active music track paused while unmuting sound effects. */
-  resumeBgm?: boolean;
+let _muted = false;
+let settingsLoaded = false;
+
+/** Whether background music may play now. */
+export function isMusicOn(): boolean {
+  loadAudioSettings();
+  return !_muted && getUserPreferences().musicEnabled;
 }
 
-/** Mute / unmute all sounds. Active music resumes by default for legacy callers. */
-export function setMuted(muted: boolean, { resumeBgm = true }: SetMutedOptions = {}) {
-  ensureMutePreferenceLoaded();
-  if (!muted) {
-    bgmAutoResumeEnabled = resumeBgm;
-    if (!resumeBgm) pauseActiveBgmForPageHide();
-  }
+/** Whether sound effects may play now. */
+export function areEffectsOn(): boolean {
+  loadAudioSettings();
+  return !_muted && getUserPreferences().soundEnabled;
+}
+
+/** Mute or unmute everything. The music and effects settings stay as the player left them. */
+export function setMuted(muted: boolean) {
+  loadAudioSettings();
   _muted = muted;
-  Howler.mute(muted);
   persistMutePreference(muted);
-  setFallbackMuted(muted);
-  if (!muted && resumeBgm) resumeActiveBgm();
+  Howler.mute(muted);
+  settingsChanged();
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(MUTE_CHANGED_EVENT));
 }
 
-/** Check if currently muted */
+/** Nothing can be heard: muted, or music and effects both switched off. */
 export function isMuted(): boolean {
-  ensureMutePreferenceLoaded();
-  return _muted;
+  return !isMusicOn() && !areEffectsOn();
 }
 
+/** One button for all sound. Coming back from "both switched off" switches both on, or the button would do nothing. */
 export function toggleMute(): boolean {
-  ensureMutePreferenceLoaded();
-  setMuted(!_muted);
-  return _muted;
+  if (!isMuted()) setMuted(true);
+  else {
+    const { musicEnabled, soundEnabled } = getUserPreferences();
+    if (!musicEnabled && !soundEnabled) setUserPreferences({ musicEnabled: true, soundEnabled: true });
+    setMuted(false);
+  }
+  return isMuted();
 }
 
+/** Music or effects alone. Switching one on while muted ends the mute without bringing the other back. */
+export function setAudioChannel(channel: 'music' | 'effects', on: boolean) {
+  loadAudioSettings();
+  const key = channel === 'music' ? 'musicEnabled' : 'soundEnabled';
+  if (on && _muted) {
+    setUserPreferences({ musicEnabled: channel === 'music', soundEnabled: channel === 'effects' });
+    setMuted(false);
+    return;
+  }
+  setUserPreferences({ [key]: on });
+}
+
+/** Told whenever something above may have changed, in this tab or another. */
 export function subscribeMuted(listener: () => void): () => void {
   if (typeof window === 'undefined') return () => undefined;
+  loadAudioSettings();
   window.addEventListener(MUTE_CHANGED_EVENT, listener);
-  window.addEventListener('storage', listener);
+  const stop = subscribeUserPreferences(listener);
   return () => {
     window.removeEventListener(MUTE_CHANGED_EVENT, listener);
-    window.removeEventListener('storage', listener);
+    stop();
   };
+}
+
+function settingsChanged(): void {
+  syncBgm();
+  if (!areEffectsOn()) Object.values(sounds).forEach((sound) => sound?.stop());
+}
+
+function loadAudioSettings(): void {
+  if (settingsLoaded || typeof window === 'undefined') return;
+  settingsLoaded = true;
+  _muted = readStoredMutePreference() ?? false;
+  Howler.mute(_muted);
+  subscribeUserPreferences(settingsChanged);
+  window.addEventListener('storage', (event) => {
+    if (event.key !== MUTE_STORAGE_KEY) return;
+    _muted = readStoredMutePreference() ?? false;
+    Howler.mute(_muted);
+    settingsChanged();
+    window.dispatchEvent(new Event(MUTE_CHANGED_EVENT));
+  });
+  // Silent in the background, and on from the same place when the player is back.
+  document.addEventListener('visibilitychange', syncBgm);
+  window.addEventListener('pagehide', () => pauseBgm(current));
+  window.addEventListener('pageshow', syncBgm);
 }
 
 /** Load these sounds now so their first play starts on time. */
 export function preloadSfx(...names: SoundName[]) {
+  if (!areEffectsOn()) return;
   try {
     names.forEach(getSound);
   } catch {
@@ -222,37 +265,174 @@ export function preloadSfx(...names: SoundName[]) {
 
 /** Preload all sounds (call on game start) */
 export function preloadAll() {
-  ensureMutePreferenceLoaded();
-  if (_muted) return;
+  if (!areEffectsOn()) return;
   // Football Draft and the pack and bundle openings preload their own clips, so other screens do not download them.
   (Object.keys(SOUND_FILES) as SoundName[]).filter((name) => !/^(draft|pack|opening)/.test(name)).forEach(getSound);
+}
+
+// ─── Background music (looping) ──────────────────────────────────
+
+interface Track {
+  name: BgmName;
+  howl: Howl;
+  /** Howler's number for the one playback of this track: it is paused and resumed, never started twice. */
+  playback: number | null;
+  sounding: boolean;
+  /** When a screen last let go of the music; null while one wants it. */
+  stoppedAt: number | null;
+  fade: number | undefined;
+}
+
+/**
+ * The song goes on where it was: between screens, after a mute, and for someone who comes back to a match. It begins
+ * again only after this long away, or when other music (a search) played in between.
+ */
+const FORGET_AFTER_MS = 10 * 60_000;
+
+const tracks: Partial<Record<BgmName, Track>> = {};
+/** The track a screen asked for, whether or not the player hears it. */
+let current: BgmName | null = null;
+
+/**
+ * Browsers keep audio locked until the first tap. Nothing is started before that: a playback queued on a locked page
+ * could no longer be stopped. Howler wakes the audio up on the tap and tells every sound ('resume').
+ */
+interface HowlerAudio { ctx?: AudioContext | null; state?: string; _autoResume?: () => void }
+function isAudioAwake(): boolean {
+  const audio = Howler as unknown as HowlerAudio;
+  if (!audio.ctx || (audio.ctx.state === 'running' && audio.state === 'running')) return true;
+  audio._autoResume?.();
+  return false;
+}
+
+function trackOf(name: BgmName): Track {
+  const known = tracks[name];
+  if (known) return known;
+  const howl = new Howl({
+    src: [BGM_FILES[name]],
+    volume: volumeOf(name),
+    loop: true,
+    preload: true,
+    format: ['m4a'],
+    // Nothing is played before it is here, so a change of mind meanwhile leaves nothing behind.
+    onload: () => syncBgm(),
+    // Not here after all (the connection dropped): the next screen or setting that asks downloads it again.
+    onloaderror: () => { delete tracks[name]; },
+    // Refused by the browser: again at the next tap.
+    onplayerror: () => {
+      track.sounding = false;
+      track.playback = null;
+      window.addEventListener('pointerdown', syncBgm, { once: true });
+    },
+  });
+  const track: Track = { name, howl, playback: null, sounding: false, stoppedAt: null, fade: undefined };
+  howl.on('resume' as 'play', () => syncBgm());
+  tracks[name] = track;
+  return track;
+}
+
+const volumeOf = (name: BgmName) => (name === 'search' ? GAME_SOUND_VOLUME.searchBgm : GAME_SOUND_VOLUME.matchBgm);
+
+function isDocumentHidden(): boolean {
+  return typeof document !== 'undefined' && document.visibilityState === 'hidden';
+}
+
+/** Ends a fade that is taking a track away, at once. */
+function cutFade(track: Track): void {
+  if (track.fade === undefined) return;
+  window.clearTimeout(track.fade);
+  track.fade = undefined;
+  if (track.playback === null) return;
+  track.howl.pause(track.playback);
+  track.howl.volume(volumeOf(track.name), track.playback);
+}
+
+function pauseBgm(name: BgmName | null, fadeMs = 0): void {
+  const track = name ? tracks[name] : undefined;
+  if (!track) return;
+  cutFade(track);
+  if (!track.sounding || track.playback === null) return;
+  const id = track.playback;
+  track.sounding = false;
+  if (fadeMs <= 0) { track.howl.pause(id); return; }
+  track.howl.fade(volumeOf(track.name), 0, fadeMs, id);
+  track.fade = window.setTimeout(() => cutFade(track), fadeMs);
+}
+
+/** Makes what is heard match what the screen asked for and what the player allows. */
+function syncBgm(): void {
+  try {
+    if (!current) return;
+    if (!isMusicOn() || isDocumentHidden()) { pauseBgm(current); return; }
+    const track = trackOf(current);
+    if (track.sounding || track.howl.state() !== 'loaded' || !isAudioAwake()) return;
+    // One music at a time: what is still fading out gives way.
+    Object.values(tracks).forEach((other) => { if (other && other !== track) rewind(other); });
+    cutFade(track);
+    track.sounding = true;
+    const id = track.playback === null ? track.howl.play() : track.howl.play(track.playback);
+    if (!track.sounding) return; // refused on the spot
+    track.playback = id;
+  } catch {
+    // Keep audio best-effort. Missing/blocked audio should never break UI.
+  }
+}
+
+/** Prepare a background track without starting playback. */
+export function preloadBgm(name: BgmName) {
+  try {
+    if (isMusicOn()) trackOf(name);
+  } catch {
+    // Best-effort, as above.
+  }
+}
+
+/** The next time this track plays it begins at its beginning. */
+function rewind(track: Track): void {
+  cutFade(track);
+  if (track.playback !== null) track.howl.stop(track.playback);
+  track.playback = null;
+  track.sounding = false;
+}
+
+/** The screen wants this track. Asking again for the one already on changes nothing: the song goes on. */
+export function playBgm(asked: BgmName | 'kickoff') {
+  // 'kickoff': the soundtrack's name in the frozen pre-Season 3 Kick Off.
+  const name = asked === 'kickoff' ? 'match' : asked;
+  loadAudioSettings();
+  if (current !== name) {
+    if (current) stopBgm(0);
+    const known = tracks[name];
+    if (known && known.stoppedAt !== null && Date.now() - known.stoppedAt > FORGET_AFTER_MS) rewind(known);
+    current = name;
+  }
+  if (tracks[name]) tracks[name]!.stoppedAt = null;
+  syncBgm();
+}
+
+/** The screen no longer wants music. Optionally fade out over `fadeMs` first. */
+export function stopBgm(fadeMs = 0) {
+  if (!current) return;
+  const track = tracks[current];
+  if (track) track.stoppedAt = Date.now();
+  pauseBgm(current, fadeMs);
+  current = null;
 }
 
 /** Unload all sounds (cleanup) */
 export function unloadAll() {
   stopBgm(0);
-  Object.values(sounds).forEach((s) => s?.unload());
-  Object.keys(sounds).forEach((k) => delete sounds[k as SoundName]);
-  Object.values(bgmInstances).forEach((s) => s?.unload());
-  Object.keys(bgmInstances).forEach((k) => delete bgmInstances[k as BgmName]);
-  kickoffAudioFallback?.pause();
-  kickoffAudioFallback = null;
+  Object.values(sounds).forEach((sound) => sound?.unload());
+  Object.keys(sounds).forEach((name) => delete sounds[name as SoundName]);
+  Object.values(tracks).forEach((track) => track?.howl.unload());
+  Object.keys(tracks).forEach((name) => delete tracks[name as BgmName]);
 }
-
-// ─── Background music (looping) ──────────────────────────────────
-
-const bgmInstances: Partial<Record<BgmName, Howl>> = {};
-let activeBgm: BgmName | null = null;
-let bgmAutoResumeEnabled = true;
-let kickoffAudioFallback: HTMLAudioElement | null = null;
-let lifecycleHandlersInstalled = false;
 
 function readStoredMutePreference(): boolean | null {
   if (typeof window === 'undefined') return null;
   try {
     const raw = window.localStorage.getItem(MUTE_STORAGE_KEY);
-    if (raw === null) return null;
-    return raw === 'true';
+    return raw === null ? null : raw === 'true';
   } catch {
     return null;
   }
@@ -265,190 +445,6 @@ function persistMutePreference(muted: boolean): void {
   } catch {
     // Storage can be unavailable in private browsing; audio still works in memory.
   }
-}
-
-function ensureMutePreferenceLoaded(): void {
-  if (mutePreferenceLoaded) return;
-  mutePreferenceLoaded = true;
-  const stored = readStoredMutePreference();
-  if (stored !== null) _muted = stored;
-  Howler.mute(_muted);
-  setFallbackMuted(_muted);
-}
-
-function getBgmVolume(name: BgmName): number {
-  if (name === 'kickoff') return GAME_SOUND_VOLUME.kickoffBgm;
-  if (name === 'search') return GAME_SOUND_VOLUME.searchBgm;
-  if (name === 'auction') return GAME_SOUND_VOLUME.auctionBgm;
-  return GAME_SOUND_VOLUME.rankedBgm;
-}
-
-function getBgm(name: BgmName): Howl {
-  if (!bgmInstances[name]) {
-    bgmInstances[name] = new Howl({
-      src: [BGM_FILES[name]],
-      volume: getBgmVolume(name),
-      loop: true,
-      preload: true,
-      ...(name === 'kickoff' ? { format: ['m4a'] } : {}),
-    });
-  }
-  return bgmInstances[name]!;
-}
-
-function isDocumentHidden(): boolean {
-  return typeof document !== 'undefined' && document.visibilityState === 'hidden';
-}
-
-function setFallbackMuted(muted: boolean): void {
-  if (kickoffAudioFallback) kickoffAudioFallback.muted = muted;
-}
-
-function pauseActiveBgmForPageHide(): void {
-  if (!activeBgm) return;
-  if (activeBgm === 'kickoff' && kickoffAudioFallback) {
-    kickoffAudioFallback.pause();
-    return;
-  }
-
-  const sound = bgmInstances[activeBgm];
-  if (!sound?.playing()) return;
-  sound.pause();
-}
-
-/** Resume the selected track after unmute or page restore, loading it if deferred. */
-function resumeActiveBgm(): void {
-  if (!activeBgm || !bgmAutoResumeEnabled || _muted || isDocumentHidden()) return;
-  if (activeBgm === 'kickoff' && kickoffAudioFallback) {
-    void kickoffAudioFallback.play().catch(() => {});
-    return;
-  }
-
-  const sound = bgmInstances[activeBgm];
-  if (!sound) {
-    // Reuse the normal first-play path, including its best-effort fallback.
-    const deferredTrack = activeBgm;
-    activeBgm = null;
-    playBgm(deferredTrack);
-    return;
-  }
-  if (sound.playing()) return;
-  // If Howler is still loading, let the existing play request finish rather
-  // than queueing another loop instance. This is the common duplicate-audio
-  // path on mobile when the page is backgrounded during startup.
-  if (sound.state() === 'loading') return;
-  sound.off('fade');
-  sound.volume(getBgmVolume(activeBgm));
-  sound.play();
-}
-
-function ensureBgmLifecycleHandlers(): void {
-  if (lifecycleHandlersInstalled || typeof window === 'undefined' || typeof document === 'undefined') {
-    return;
-  }
-  lifecycleHandlersInstalled = true;
-
-  const handleVisibilityChange = () => {
-    if (document.visibilityState === 'hidden') {
-      pauseActiveBgmForPageHide();
-      return;
-    }
-    resumeActiveBgm();
-  };
-
-  document.addEventListener('visibilitychange', handleVisibilityChange);
-  window.addEventListener('pagehide', pauseActiveBgmForPageHide);
-  window.addEventListener('pageshow', resumeActiveBgm);
-  window.addEventListener('focus', resumeActiveBgm);
-}
-
-/** Prepare a background track without starting playback. */
-export function preloadBgm(name: BgmName) {
-  try {
-    ensureMutePreferenceLoaded();
-    if (_muted) return;
-    ensureBgmLifecycleHandlers();
-    getBgm(name);
-  } catch {
-    // Keep audio best-effort. Missing/blocked audio should never break UI.
-  }
-}
-
-/**
- * Start a looping background track at the default low volume.
- * Idempotent: calling with the currently-playing track is a no-op.
- */
-export function playBgm(name: BgmName) {
-  if (!BGM_ENABLED && name !== 'auction' && name !== 'kickoff' && name !== 'search') return;
-  try {
-    ensureMutePreferenceLoaded();
-    ensureBgmLifecycleHandlers();
-    const wasAutoResumeEnabled = bgmAutoResumeEnabled;
-    bgmAutoResumeEnabled = true;
-    if (activeBgm === name && (bgmInstances[name] || (name === 'kickoff' && kickoffAudioFallback))) {
-      const current = bgmInstances[name];
-      current?.off('fade');
-      current?.volume(getBgmVolume(name));
-      if (!wasAutoResumeEnabled) resumeActiveBgm();
-      return;
-    }
-    if (name !== 'kickoff' && kickoffAudioFallback) {
-      kickoffAudioFallback.pause();
-      kickoffAudioFallback.currentTime = 0;
-      kickoffAudioFallback = null;
-    }
-    for (const [key, instance] of Object.entries(bgmInstances)) {
-      if (key !== name) instance?.stop();
-    }
-    activeBgm = name;
-    if (_muted) return;
-    const sound = getBgm(name);
-    // Drop any pending fade-then-stop callback armed by a prior stopBgm —
-    // otherwise the lingering fade event will fire on the new playback and
-    // silence the track mid-loop.
-    sound.off('fade');
-    sound.volume(getBgmVolume(name));
-    if (!isDocumentHidden() && !_muted && !sound.playing()) sound.play();
-  } catch {
-    if (name !== 'kickoff' || typeof Audio === 'undefined') return;
-    kickoffAudioFallback ??= new Audio(BGM_FILES.kickoff);
-    kickoffAudioFallback.loop = true;
-    kickoffAudioFallback.muted = _muted;
-    kickoffAudioFallback.volume = getBgmVolume(name);
-    activeBgm = name;
-    if (!isDocumentHidden() && !_muted) void kickoffAudioFallback.play().catch(() => {});
-  }
-}
-
-/** Stop the active BGM. Optionally fade out over `fadeMs` first. */
-export function stopBgm(fadeMs = 0) {
-  if (!activeBgm) return;
-  if (activeBgm === 'kickoff' && kickoffAudioFallback) {
-    kickoffAudioFallback.pause();
-    kickoffAudioFallback.currentTime = 0;
-  }
-  const sound = bgmInstances[activeBgm];
-  if (!sound) {
-    activeBgm = null;
-    return;
-  }
-  // Clear any prior fade listener so repeated stopBgm calls don't stack
-  // callbacks that fire on later fades.
-  sound.off('fade');
-  if (fadeMs > 0 && sound.playing()) {
-    const current = sound.volume();
-    sound.once('fade', () => sound.stop());
-    sound.fade(typeof current === 'number' ? current : getBgmVolume(activeBgm), 0, fadeMs);
-  } else {
-    sound.stop();
-  }
-  activeBgm = null;
-}
-
-/** Adjust the active BGM volume (0..1). */
-export function setBgmVolume(vol: number) {
-  if (!activeBgm) return;
-  bgmInstances[activeBgm]?.volume(Math.max(0, Math.min(1, vol)));
 }
 
 registerBgmStop(stopBgm);

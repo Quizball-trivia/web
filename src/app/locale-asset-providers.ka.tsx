@@ -1,6 +1,6 @@
 "use client";
 
-import dictionary from "@/messages/ka.json";
+import dictionary from "@/lib/i18n/dictionaries/ka";
 import { Providers, type ProvidersProps } from "./providers";
 
 export function LocaleAssetProviders(props: ProvidersProps) {

@@ -2,19 +2,19 @@ import { describe, expect, it } from "vitest";
 import { conexionesCopy } from "../../conexiones/conexiones.copy";
 import { d501Copy } from "../../darts501/d501.copy";
 import { datoFalsoCopy } from "../../dato-falso/datoFalso.copy";
-import { ALL_DEMO_MODES } from "../../demos/demoModes";
+import { allTextsOf } from "../../demos/texts/all";
+import { id } from "../../demos/texts/id";
 import { draftCopy } from "../../draft/draft.copy";
 import { pistasCopy, textFor } from "../../pistas/pistas.copy";
 import { skyShotCopy } from "../../sky-shot/skyShot.copy";
 import { nameChainCopy, sharedPlayerCopy, wordSharedCopy } from "../../wordgames/copy";
-import { matchesSearch, modeSearchTexts } from "../playCards";
+import { matchesSearch } from "../playCards";
 
 describe("Indonesian game copy", () => {
   it("finds a game using its Indonesian title and description", () => {
-    const mode = ALL_DEMO_MODES.find((card) => card.title.id === "Tebak Gol")!;
-    const texts = modeSearchTexts(mode);
+    const texts = allTextsOf("guess-the-goal");
     expect(matchesSearch(texts, "TEBAK GOL")).toBe(true);
-    expect(texts).toContain(mode.description.id);
+    expect(texts).toContain(id["guess-the-goal"]!.description);
   });
 
   it("uses Indonesian clues and falls back when a translation is absent", () => {

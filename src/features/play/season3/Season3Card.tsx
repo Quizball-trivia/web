@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { guestCardHref } from "@/lib/seo/public-games";
+import { guestCardHref } from "@/lib/seo/public-game-links";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Bot, CalendarDays, Check, Clock3, Hourglass, Play, Star, User, Users, Wifi, X, type LucideIcon } from "lucide-react";
@@ -16,7 +16,8 @@ import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { ArtPanel } from "@/features/play-redesign/v2/ArtPanel";
-import { SnippetStage, hasSnippet } from "@/features/play-redesign/v2/Snippets";
+import { SnippetStage } from "@/features/play-redesign/v2/LazySnippetStage";
+import { hasSnippet } from "@/features/play-redesign/v2/snippetSlugs";
 import { DailyDevResetButton } from "@/features/play/DailyDevResetButton";
 import { MODAL_SLUGS, MODAL_WHEN_COMPLETED, playCardGroup, playCardHref, usePlayCardClick } from "@/features/play/playCards";
 import { gamePagePath } from "./gamePage/gameActions";

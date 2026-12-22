@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ka } from "@/features/demos/texts/ka";
 import { findDemoMode, type DemoModeCard } from "@/features/demos/demoModes";
 import { buildSeason3Cards, coinsLeftToday, ONLINE_MODE_SLUG } from "../season3Cards";
 import { GAME_KINDS, isQuick, isSolo, kindOf, playsWithFriends } from "../gameKinds";
@@ -43,7 +44,6 @@ describe("buildSeason3Cards", () => {
     dailyModes: [trueFalse, codenames, careerPath, minuto],
     coinModes: [squadSpin],
     newSlugs: ["minuto"],
-    locale: "en",
     isDailyCompleted: (entry) => entry.slug === "daily-trueFalse",
     coinRewardFor: (entry) => (entry.dailyType ? 20 : undefined),
     ...overrides,
@@ -85,8 +85,8 @@ describe("buildSeason3Cards", () => {
   });
 
   it("titles catalog cards in the page's language", () => {
-    const [card] = build({ online: [], dailyModes: [minuto], coinModes: [], locale: "ka" });
-    expect(card.title).toBe(minuto.title.ka);
+    const [card] = build({ online: [], dailyModes: [minuto], coinModes: [], texts: ka });
+    expect(card.title).toBe(ka.minuto!.title);
   });
 });
 

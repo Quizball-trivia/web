@@ -14,7 +14,7 @@ import type { AvatarCustomization } from "@/types/game";
 const idOf = (seat: number) => `seat-${seat}`;
 
 /** A seat as the screens know it: who it is, and where it stands. */
-export interface WordSeat { seat: number; name: string; avatar: AvatarCustomization; status: "in" | "away" | "withdrawn"; score: number; flair?: Flair | null }
+export interface WordSeat { seat: number; name: string; avatar: AvatarCustomization; status: "in" | "away" | "withdrawn"; score: number; flair?: Flair | null; friendId?: string | null }
 export interface WordStanding { seat: number; points: number; roundWins: number; place: number }
 
 /**
@@ -109,6 +109,7 @@ export function PartyResults({ seats, standings, mySeat, headline, statLabel, de
   return (
     <PartyResultsScreen finalResults={finalResults} participants={participants} selfUserId={idOf(mySeat)} onPlayAgain={onRoom} onMainMenu={onExit}
       headline={headline} hideXp correctLabel={statLabel} useGivenRanks rowDetail={Object.fromEntries(standings.map((r) => [idOf(r.seat), detail(r)]))}
-      notOnPodium={seats.filter((s) => s.status === "withdrawn").map((s) => idOf(s.seat))} footer={footer} />
+      notOnPodium={seats.filter((s) => s.status === "withdrawn").map((s) => idOf(s.seat))} footer={footer}
+      friendIds={Object.fromEntries(seats.map((s) => [idOf(s.seat), s.friendId ?? null]))} />
   );
 }

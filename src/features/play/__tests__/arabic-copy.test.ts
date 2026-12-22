@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { conexionesCopy } from "../../conexiones/conexiones.copy";
 import { d501Copy } from "../../darts501/d501.copy";
-import { ALL_DEMO_MODES } from "../../demos/demoModes";
+import { allTextsOf } from "../../demos/texts/all";
+import { ar } from "../../demos/texts/ar";
 import { buildDemoDailySession } from "../../demos/data/demoDailySessions";
 import { draftCopy } from "../../draft/draft.copy";
 import { textFor } from "../../pistas/pistas.copy";
 import { nameChainCopy, sharedPlayerCopy } from "../../wordgames/copy";
-import { matchesSearch, modeSearchTexts } from "../playCards";
+import { matchesSearch } from "../playCards";
 
 describe("Arabic gameplay", () => {
   it("finds games by vocalized Arabic names, even from another interface language", () => {
-    const mode = ALL_DEMO_MODES.find((card) => card.title.en === "Guess the Goal")!;
-    const texts = modeSearchTexts(mode);
+    const texts = allTextsOf("guess-the-goal");
     expect(matchesSearch(texts, "خَمِّن الهـدف")).toBe(true);
-    expect(texts).toContain(mode.description.ar);
+    expect(texts).toContain(ar["guess-the-goal"]!.description);
   });
 
   it("selects an Arabic clue and keeps a fallback for an absent clue", () => {

@@ -43,7 +43,7 @@ import { ROUNDS, wlLadder } from '../gauntlet/gauntlet.data';
 import { QuestionKindBadge } from '@/features/possession/components/live-special/shared';
 import { ResultSplash } from '@/features/daily/components/ResultSplash';
 import { useResultSplash } from '@/features/daily/components/useResultSplash';
-import { playBgm, stopBgm } from '@/lib/sounds/gameSounds';
+import { useBgm } from '@/lib/sounds/useGameSounds';
 import { useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/queries/queryKeys';
 import { useWlLive, type WlLiveScreen, type WlLiveState } from './useWlLive';
@@ -242,19 +242,12 @@ export function WlLiveFlowView({
   // Remember the latest game_result so the break screen and next game's intro
   // can show real field/advance counts after the screen has moved on.
   // Ranked's background loop: start when live play begins, stop with a fade
-  // when the tournament resolves or the screen unmounts.
-  const inPlay = role === 'player'
-    && (live.screen.kind === 'question' || live.screen.kind === 'reveal'
-      || live.screen.kind === 'game_result');
-  useEffect(() => {
-    if (!inPlay) return;
-    playBgm('kickoff');
-    return () => stopBgm(400);
-  }, [inPlay]);
+  // when the game's results are up or the screen unmounts (the next game goes on with the same song).
+  const inPlay = role === 'player' && (live.screen.kind === 'question' || live.screen.kind === 'reveal');
+  useBgm('match', inPlay);
   const queryClient = useQueryClient();
   useEffect(() => {
     if (live.screen.kind !== 'final_result') return;
-    stopBgm(600);
     // The final just minted podium badges server-side; the awards cache is
     // 5-minutes stale and the ceremony component is already mounted — poke it
     // (with a beat for the settlement tx) or winners only see the ceremony on

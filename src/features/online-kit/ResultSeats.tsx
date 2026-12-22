@@ -6,12 +6,15 @@ import { PORTRAIT_POSE } from "@/features/card-animations/moves";
 import type { Flair } from "@/features/flair/api";
 import { SeatFlairTitle } from "@/features/flair/SeatFlair";
 import type { AvatarCustomization } from "@/types/game";
+import { SeatFriendButton } from "./SeatFriendButton";
 import { cn } from "@/lib/utils";
 
 interface Player {
   name: string;
   avatar?: AvatarCustomization | null;
   flair?: Flair | null;
+  /** The account to offer "Add friend" for (seatFriendId); shown under the rival only. */
+  friendId?: string | null;
 }
 
 type Outcome = "win" | "loss" | "draw" | "cancelled";
@@ -32,7 +35,7 @@ export function ResultSeats({ seats, me, rival, youLabel, outcome, scores, headi
     const seat = seats[index];
     if (!seat) return <div />;
     const won = winner === index;
-    return (
+    const figure = (
       <div className={cn("flex min-w-0 flex-col items-center", winner !== null && !won && "scale-95 opacity-70 grayscale-[45%]")}>
         <div className="relative mt-4 w-full max-w-36">
           {won && (
@@ -50,11 +53,19 @@ export function ResultSeats({ seats, me, rival, youLabel, outcome, scores, headi
         <SeatFlairTitle flair={seat.flair} className="mt-1 justify-center rounded-full bg-black/55 px-2 py-[3px]" />
       </div>
     );
+    if (!seats[rival]?.friendId) return figure;
+    // Outside the figure, so a beaten rival's dimming never greys the button; both columns stay level at the top.
+    return (
+      <div className="min-w-0 self-start">
+        {figure}
+        {index === rival && <SeatFriendButton friendId={seat.friendId} name={seat.name} className="mt-2" />}
+      </div>
+    );
   };
   return (
     <div className="@container mx-auto w-full max-w-2xl text-center font-poppins text-white" data-duel-result-seats>
       {heading && <h2 className={cn("break-words text-3xl font-black uppercase", outcome === "win" ? "text-brand-green" : outcome === "loss" ? "text-brand-red" : "text-brand-yellow")}>{heading}</h2>}
-      <div dir="ltr" className="grid grid-cols-2 items-center gap-x-3 @md:grid-cols-[1fr_auto_1fr]">
+      <div className="grid grid-cols-2 items-center gap-x-3 @md:grid-cols-[1fr_auto_1fr]">
         {player(me)}
         {scores && (
           <div className="scoreline col-span-2 row-start-1 mx-auto mt-3 flex max-w-full flex-wrap items-center justify-center gap-1 rounded-[20px] bg-brand-blue px-5 py-2 text-2xl font-bold tabular-nums @md:col-span-1 @md:col-start-2 @md:text-3xl">
