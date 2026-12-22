@@ -258,13 +258,17 @@ function plan(style: BoxShotStyle, from: Possession): Plan {
       const at = 1.12;
       const start = at - KEEPER_CONTACT.smother;
       const stand = { x: spot.x + d * 3.1, z: spot.z };
+      const run = 1.02;
+      const runner = (t: number) => ({ x: lerp(s0.attacker.x, spot.x - d * 1.1, easeInOut(seg(t, 0, run))), z: lerp(s0.attacker.z, spot.z, seg(t, 0, run)) });
+      // The heavy touch leaves from his feet, where he is by then.
+      const touch = runner(contact);
       return {
         contact,
+        kick: { x: touch.x + d * 0.95, z: touch.z + 0.3 },
         path: [{ t: at, x: spot.x, y: BALL_R, z: spot.z, slow: true }],
         before: () => ({ kind: 'feet', side: from.attacker }),
         runUp: (t) => {
-          const run = 1.02;
-          if (t < run) return { kind: 'move', x: lerp(s0.attacker.x, spot.x - d * 1.1, easeInOut(seg(t, 0, run))), z: lerp(s0.attacker.z, spot.z, seg(t, 0, run)), clip: 'run' };
+          if (t < run) return { kind: 'move', ...runner(t), clip: 'run' };
           const over = seg(t, run, run + 0.62);
           // Over him and away to the far side, so the save stays in view.
           const place = { x: lerp(spot.x - d * 1.1, spot.x + d * 1.4, over), z: lerp(spot.z, spot.z - 2.6, over) };
@@ -385,7 +389,9 @@ export function boxShot(from: Possession, next: Possession, style: BoxShotStyle,
     },
     ball(t) {
       const gloves = p.hits?.find((h) => h.gloves);
-      const k = gloves ? smooth(seg(t, gloves.t - 0.14, gloves.t)) * (1 - smooth(seg(t, gloves.t, gloves.t + 0.2))) : 0;
+      // Off his hands before it gets to what it hits next (the post, off his fingertips).
+      const free = gloves ? Math.min(0.2, 0.8 * ((p.path.find((b) => b.t > gloves.t)?.t ?? Infinity) - gloves.t)) : 0;
+      const k = gloves ? smooth(seg(t, gloves.t - 0.14, gloves.t)) * (1 - smooth(seg(t, gloves.t, gloves.t + free))) : 0;
       const touch = k > 0 ? { side: D, k } : undefined;
       if (t < p.contact) return p.before?.(t) ?? { kind: 'at', x: kick.x, y: BALL_R, z: kick.z, glide: t < 0.3 };
       if (t < arrival) {

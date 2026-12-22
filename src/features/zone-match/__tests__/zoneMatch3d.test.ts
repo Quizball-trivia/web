@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
 import { pitchColumn, resolveBattle, type AttackZone, type Possession, type ZoneSide } from '../zoneMatch.rules';
 import { GOAL_X, columnAt, duelSpots } from '../zoneMatch3d.layout';
 import { GOAL_OUTCOME_MS, OUTCOME_MS, REASON_MS, SHOOTOUT_KICK_MS, STOLEN_GOAL_OUTCOME_MS } from '../zoneMatch.machine';
-import { CELEBRATIONS, DRIBBLE_STYLES, GOAL_STYLES, LOOSE_STYLES, MOVE_S, SAVE_STYLES, TACKLE_STYLES, buildScript, realTime, turn } from '../zoneMatch3d.director';
+import { CELEBRATIONS, DRIBBLE_STYLES, DuelDirector, GOAL_STYLES, LOOSE_STYLES, MOVE_S, SAVE_STYLES, TACKLE_STYLES, buildScript, realTime, turn } from '../zoneMatch3d.director';
 import { BOX_MISSES } from '../zoneMatch3d.shots';
 import { NO_CARDS } from '../zoneMatch3d.fx';
 import { scriptTime } from '../zoneMatch3d.script';
@@ -186,6 +187,42 @@ describe('outcome variety', () => {
       }
     }
     expect([...touches]).toEqual([]);
+  });
+
+  it('as it is played, no save or miss jerks the ball about, and one tipped onto the post gets there', () => {
+    /** The ball in the scene itself (gloves and feet included), frame by frame. */
+    const played = (from: Possession, winner: ZoneSide | null, seed: number, penalty: boolean, fps: number) => {
+      const director = new DuelDirector();
+      const camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.1, 500);
+      const outcome = resolveBattle(from, winner);
+      const input = { mode: 'idle' as const, possession: from, from: null, outcome: null, key: 'before', seed, cards: NO_CARDS, penalty };
+      let now = 100;
+      for (; now < 101; now += 1 / fps) director.update(input, now, 1 / fps, camera, 16 / 9);
+      return Array.from({ length: Math.floor(1.9 * fps) }, (_, i) => {
+        director.update({ ...input, mode: 'outcome', possession: outcome.next, from, outcome, key: 'outcome' }, now + i / fps, 1 / fps, camera, 16 / 9);
+        return director.ballPosition().clone();
+      });
+    };
+    for (const attacker of SIDES) {
+      const from: Possession = { attacker, zone: 'opponent' };
+      const dir = attacker === 'player' ? 1 : -1;
+      const keeper: ZoneSide = attacker === 'player' ? 'opponent' : 'player';
+      for (const penalty of [false, true]) for (const [winner, n] of [[keeper, SAVE_STYLES.length], [null, BOX_MISSES.length]] as const) for (let seed = 0; seed < n; seed += 1) {
+        const { kind } = buildScript(from, resolveBattle(from, winner), seed, NO_CARDS, undefined, penalty);
+        for (const fps of [30, 60]) {
+          const balls = played(from, winner, seed, penalty, fps);
+          balls.slice(1).forEach((b, i) => {
+            if (b.y > 0 && balls[i].y > 0) expect(b.distanceTo(balls[i]) * fps, `${kind}, frame ${i + 1} at ${fps} a second`).toBeLessThan(60);
+          });
+          // On its way to him: never backwards.
+          if (kind === 'shot-smother') balls.slice(1, Math.floor(0.8 * fps)).forEach((b, i) => expect((b.x - balls[i].x) * dir, `${kind}, frame ${i + 1} at ${fps} a second`).toBeGreaterThan(-0.12));
+        }
+        if (kind === 'shot-tipPost') {
+          const near = Math.min(...played(from, winner, seed, penalty, 480).map((b) => Math.hypot(b.x - dir * GOAL_X, b.z + 4.25)));
+          expect(near).toBeLessThan(0.3);
+        }
+      }
+    }
   });
 
   it('plays out inside the time each result has, penalties without the moves a penalty can’t have', () => {
