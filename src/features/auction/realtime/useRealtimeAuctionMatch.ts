@@ -405,7 +405,8 @@ export function useRealtimeAuctionMatch({
     if (!enabled || !selfUserId) return;
     // Pressed while the connection is down: everything of the last match goes now, and `connect` sends the search.
     const online = socket.connected;
-    if (!online && (matchmakingMode === 'ai' || !autoStart)) return;
+    // (A guest's Play Again after a rejoin switches autoStart on with the same press, one render later.)
+    if (!online && (matchmakingMode === 'ai' || (!autoStart && matchmakingMode !== 'practice'))) return;
     if (!options.force && startRequestedRef.current) return;
     if (autoStartTimerRef.current) {
       clearTimeout(autoStartTimerRef.current);
@@ -1184,6 +1185,17 @@ export function useRealtimeAuctionMatch({
     resetSearchLatch: () => {
       startRequestedRef.current = false;
     },
+    retry: () => {
+      const back = publicStateRef.current || attachUnavailable ? null : attachMatchId ?? (restoringFromReload ? activeMatchIdRef.current : null);
+      if (!back) {
+        startRequestedRef.current = false;
+        requestStart({ force: publicPhase === 'finished' });
+        return;
+      }
+      setError(null);
+      // Offline, `connect` asks.
+      if (socket.connected) socket.emit('auction:rejoin', { matchId: back });
+    },
     placeBid: (amount: number) => {
       if (!matchId) return;
       if (pendingTurnActionRef.current) return;
@@ -1279,6 +1291,9 @@ export function useRealtimeAuctionMatch({
     },
     pendingTurnAction,
   }), [
+    attachMatchId,
+    attachUnavailable,
+    restoringFromReload,
     locale,
     currentRoundId,
     matchId,

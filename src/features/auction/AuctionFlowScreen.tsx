@@ -1,5 +1,6 @@
 'use client';
 
+import { markPracticeSearchInUrl } from '@/lib/guest/practiceUrl';
 import { GAME_DISCONNECT_NOTICE_MS, useLongDisconnect } from '@/lib/realtime/use-long-disconnect';
 import { getSocket } from '@/lib/realtime/socket-client';
 import { toast } from 'sonner';
@@ -400,19 +401,19 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
     setAttachMatchId(null);
     setAuctionStarted(true);
     setGuestSearching(true);
+    if (principal.kind === 'guest') markPracticeSearchInUrl();
     setResultsRevealed(false);
     auction2.reset();
     actions.resetSearchLatch?.();
     actions.startGame(3);
-  }, [actions, auction2]);
+  }, [actions, auction2, principal.kind]);
 
   // Refused because this player's match is still running: the server puts them back in it as soon as it can, so
   // ask again a few times before offering the buttons. A friend room is theirs to leave: no retry.
   const [blockedTries, setBlockedTries] = useState(0);
-  if (auction2Seated && blockedTries > 0) setBlockedTries(0);
+  if ((auction2Seated || state) && blockedTries > 0) setBlockedTries(0);
   const handleRetrySearch = useCallback(() => {
-    actions.resetSearchLatch?.();
-    actions.startGame(3);
+    actions.retry?.();
   }, [actions]);
   const retryRef = useRef(handleRetrySearch);
   useEffect(() => { retryRef.current = handleRetrySearch; }, [handleRetrySearch]);

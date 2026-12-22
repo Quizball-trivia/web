@@ -293,7 +293,10 @@ describe('AuctionFlowScreen live mode', () => {
       view.rerender(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
       expect(realtimeMock.calls.at(-1)).toMatchObject({ matchmakingMode: 'practice', autoStart: true });
       expect(pushMock).not.toHaveBeenCalledWith('/play/friend');
+      // A reload during the wait searches on.
+      expect(window.location.search).toBe('?source=practice_bot');
     } finally {
+      window.history.replaceState(null, '', '/');
       auction2State.current = null;
     }
   });

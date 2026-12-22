@@ -1,5 +1,6 @@
 'use client';
 
+import { markPracticeSearchInUrl } from '@/lib/guest/practiceUrl';
 import { GAME_DISCONNECT_NOTICE_MS, useLongDisconnect } from '@/lib/realtime/use-long-disconnect';
 import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { fitTitle } from '@/lib/fitTitle';
@@ -2760,6 +2761,7 @@ export function FootballGridFlowScreen() {
   const handleFindNew = () => {
     setSelectedCell(null);
     setSearchCount((count) => count + 1);
+    if (principal.kind === 'guest') markPracticeSearchInUrl();
     grid.actions.startSearch();
   };
 

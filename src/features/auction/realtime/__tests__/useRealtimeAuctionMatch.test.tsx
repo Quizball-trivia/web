@@ -292,6 +292,47 @@ describe('useRealtimeAuctionMatch', () => {
     }
   });
 
+  it.each([['reload', null], ['banner', 'match-9']])('a way back that failed (%s) is tried again, never answered with a new search', async (_from, attachMatchId) => {
+    const entries = vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type: attachMatchId ? 'navigate' : 'reload' }] as never);
+    if (!attachMatchId) window.sessionStorage.setItem(LAST_AUCTION_MATCH_KEY, 'match-9');
+    try {
+      const { result } = renderHook(() => useRealtimeAuctionMatch({
+        enabled: true, autoStart: true, matchmakingMode: 'search', attachMatchId, selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+      }));
+      await act(async () => { await Promise.resolve(); });
+      act(() => { socketMock.trigger('auction:error', { code: 'auction_action_failed', message: 'x' }); });
+      expect(result.current.error).toBeTruthy();
+      socketMock.emit.mockClear();
+      act(() => { result.current.actions.retry?.(); });
+      expect(socketMock.emit.mock.calls).toEqual([['auction:rejoin', { matchId: 'match-9' }]]);
+      expect(result.current.error).toBeNull();
+      // Gone after all: the same button searches from then on.
+      act(() => { socketMock.trigger('auction:error', { code: 'auction_rejoin_unavailable', message: 'x' }); });
+      socketMock.emit.mockClear();
+      act(() => { result.current.actions.retry?.(); });
+      expect(socketMock.emit.mock.calls.map(([event]) => event)).toEqual(['auction:search_start']);
+    } finally {
+      entries.mockRestore();
+      window.sessionStorage.clear();
+    }
+  });
+
+  it('a guest who came back to a table and presses Play Again while offline gets a new one once the connection is back', () => {
+    vi.useFakeTimers();
+    const { result, rerender } = renderHook(({ again }: { again: boolean }) => useRealtimeAuctionMatch({
+      enabled: true, autoStart: again, matchmakingMode: 'practice', externalMatchActive: !again, selfUserId: 'guest-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }), { initialProps: { again: false } });
+    act(() => { vi.advanceTimersByTime(500); });
+    socketMock.socket.connected = false;
+    act(() => { socketMock.trigger('disconnect'); });
+    act(() => { result.current.actions.resetSearchLatch?.(); result.current.actions.startGame(3); });
+    rerender({ again: true });
+    socketMock.emit.mockClear();
+    socketMock.socket.connected = true;
+    act(() => { socketMock.trigger('connect'); vi.advanceTimersByTime(3_000); });
+    expect(socketMock.emit.mock.calls.filter(([event]) => event === 'auction:practice_bot_start')).toHaveLength(1);
+  });
+
   it('starts live matchmaking in search mode instead of starting an immediate AI match', () => {
     vi.useFakeTimers();
 
