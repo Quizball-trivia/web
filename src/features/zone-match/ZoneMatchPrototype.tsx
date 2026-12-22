@@ -3,12 +3,12 @@
 /**
  * Zone match prototype — the whole ranked flow against a scripted opponent, no backend:
  *
- *   loadout (3 playstyles) → search → showdown → playstyles reveal → 5 random categories each → kick-off
+ *   search → showdown → category draft (two bans each, five dealt to each side) → coin toss
  *   → 10 rounds, one continuous match (5 attacks each, in turn; the attacker picks one of their categories per
- *     attack; energy is only the loadout budget, spent before the search)
+ *     attack)
  *   → full time
  *
- * Rules: `zoneMatch.rules.ts` (zones), `zoneMatch.cards.ts` (cards), `zoneMatch.machine.ts` (flow). The screens are the
+ * No cards, as in a live match. Rules: `zoneMatch.rules.ts` (zones), `zoneMatch.machine.ts` (flow). The screens are the
  * live ranked match's: ShowdownScreen, NumericDraftView, KickoffCountdownOverlay, the possession viewport/HUD/pitch/
  * question panel (ZoneMatchStage) and the results hero. Multiple-choice questions come from the
  * drafted categories via the questions API, with the training/demo questions as a fallback.
@@ -17,7 +17,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'motion/react';
-import { FastForward, FlaskConical, Goal, RefreshCw, Settings2 } from 'lucide-react';
+import { FastForward, Goal, RefreshCw, Settings2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/contexts/LocaleContext';
 import { usePlayer } from '@/contexts/PlayerContext';
@@ -43,26 +43,20 @@ import { ZoneMatchSeedContext } from './zoneMatch.loadouts';
 import { MatchStatsDropdown } from '@/features/game/results/ResultsStatsPanel';
 import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import type { SampleNumericQuestion } from '@/features/numeric-question/sampleNumericQuestions';
-import { CARD_BY_ID, FLOODLIGHT_MS, randomDeck, type CardId } from './zoneMatch.cards';
 import {
-  CATEGORY_COUNT,
+  MCQ_MS,
+  DRAFT_BANS,
   IDLE,
-  cardBlocker,
-  reactionBlocker,
+  draftBans,
   reducer,
-  revealedCard,
-  sabotageOn,
-  type CardWindowMode,
   type Category,
   type Content,
+  type DraftStat,
   type MatchState,
   type Mcq,
   unusedCategories,
 } from './zoneMatch.machine';
-import { DeckReveal } from './ZoneMatchCards';
-import { LoadoutSteps, RuleChips } from './ZoneMatchLoadout';
-import { PlaystylePicker } from './picker/PickerLab';
-import { LAB_TOUR, LabBar, LabPicker, labDuelAction, useLabDriver, type LabRun, type LabSetup } from './ZoneMatchCardLab';
+import { ZoneMatchDraft } from './ZoneMatchDraft';
 import { CategoriesReveal } from './ZoneMatchCategories';
 import { ZoneMatchStage, type ZoneMatchSeat } from './ZoneMatchStage';
 import { ZoneMatchShootout } from './ZoneMatchShootout';
@@ -108,46 +102,34 @@ function scriptedGuess(question: SampleNumericQuestion, skill: Skill): { value: 
   return { value: Math.max(0, Math.round((question.value + off) / question.step) * question.step), delayMs };
 }
 
-/** The scripted opponent's answer, after the sabotage it is under and its own 50/50. */
-function scriptedAnswer(state: MatchState, mcq: Mcq, skill: Skill): number {
-  const sabotage = sabotageOn(state, 'opponent');
-  let accuracy = SKILLS[skill].mcq;
-  if (sabotage.includes('floodlight-failure')) accuracy -= 0.05;
-  if (sabotage.includes('muddy-pitch')) accuracy -= 0.08;
-  if (mcq.hidden.opponent.length > 0) accuracy += 0.2;
+/** The scripted opponent's answer. */
+function scriptedAnswer(mcq: Mcq, skill: Skill): number {
   const { correctIndex, options } = mcq.question;
-  if (Math.random() < accuracy && mcq.firstMiss.opponent !== correctIndex) return correctIndex;
-  const wrong = options
-    .map((_, i) => i)
-    .filter((i) => i !== correctIndex && !mcq.hidden.opponent.includes(i) && i !== mcq.firstMiss.opponent);
-  return pickOne(wrong) ?? correctIndex;
+  if (Math.random() < SKILLS[skill].mcq) return correctIndex;
+  return pickOne(options.map((_, i) => i).filter((i) => i !== correctIndex)) ?? correctIndex;
 }
 
-/** A blind card the scripted opponent plays now, or null. Reads the situation a little, otherwise picks at random. */
-function scriptedBlindCard(state: MatchState): CardId | null {
-  const usable = state.deck.opponent.filter((id) => cardBlocker(state, 'opponent', id, 'blind') === null);
-  if (usable.length === 0 || Math.random() > 0.55) return null;
-  const attacking = state.possession.attacker === 'opponent';
-  const shotComing = !attacking && state.possession.zone === 'opponent';
-  const prefer: CardId[] = shotComing
-    ? ['goalkeeper-gloves', 'park-the-bus', 'offside-trap']
-    : attacking && state.possession.zone === 'opponent'
-      ? ['golden-boot']
-      : attacking
-        ? ['captains-armband', 'tiki-taka', 'long-ball']
-        : ['counter-attack', 'offside-trap'];
-  return prefer.find((id) => usable.includes(id)) ?? pickOne(usable) ?? null;
+/** As many categories as a live draft lays out. */
+const DRAFT_POOL = 14;
+
+/** Invented records, so the draft shows each side's percentages as it does live. */
+function demoStats(pool: readonly Category[]): Record<string, DraftStat> {
+  return Object.fromEntries(pool.map((c) => {
+    const answered = 8 + Math.floor(Math.random() * 40);
+    return [c.id, [answered, Math.round(answered * (0.3 + Math.random() * 0.55))] as DraftStat];
+  }));
 }
 
 // ── Component ────────────────────────────────────────────────────────────────
 
+const DEMO_CATEGORY = 'demo-';
 const FALLBACK_CATEGORIES: Category[] = [
   ['Premier League', '🦁'], ['La Liga', '🇪🇸'], ['Serie A', '🇮🇹'], ['Bundesliga', '🇩🇪'], ['Ligue 1', '🇫🇷'],
   ['Champions League', '🏆'], ['World Cup', '🌍'], ['Euros', '🇪🇺'], ['Transfers', '💸'], ['Legends', '👑'],
   ['Goalkeepers', '🧤'], ['Stadiums', '🏟️'], ['Managers', '📋'], ['Derbies', '⚔️'], ['Ballon d’Or', '🥇'],
   ['Kits', '👕'], ['Records', '📈'], ['Copa América', '🌎'], ['Wonderkids', '⭐'], ['Finals', '🎯'],
   ['Strikers', '⚽'], ['Defenders', '🛡️'], ['Captains', '©️'], ['Nicknames', '🏷️'],
-].map(([name, icon], i) => ({ id: `demo-${i}`, name, icon, imageUrl: null }));
+].map(([name, icon], i) => ({ id: `${DEMO_CATEGORY}${i}`, name, icon, imageUrl: null }));
 
 export function ZoneMatchPrototype() {
   const { locale } = useLocale();
@@ -158,11 +140,8 @@ export function ZoneMatchPrototype() {
   // Playtesting: with timers off nothing moves on by itself; the Next button (or both sides acting) does.
   // Kept in localStorage so it survives a reload; the server render always has timers on.
   const timersOff = useSyncExternalStore(subscribeTimersOff, readTimersOff, () => false);
-  // Playtest: with cards only at a round's start, live and shot cards went unused — one card per duel instead.
-  const [windowMode, setWindowMode] = useState<CardWindowMode>('question');
-  const [screen, setScreen] = useState<'deck' | 'search' | 'match'>('deck');
+  const [screen, setScreen] = useState<'start' | 'search' | 'match'>('start');
   const [search, setSearch] = useState<{ startedAt: number; found: boolean } | null>(null);
-  const [myDeck, setMyDeck] = useState<CardId[]>([]);
   const muted = useMuted();
   const [state, dispatch] = useReducer(reducer, IDLE);
   const goals = useGoalLog(state);
@@ -170,10 +149,6 @@ export function ZoneMatchPrototype() {
   // the same shot and celebration for it.
   const [matchSeed, setMatchSeed] = useState(1);
   const [now, setNow] = useState(() => Date.now());
-  // Card Lab (dev): a staged duel around one card, played by the lab instead of the scripted opponent.
-  const [lab, setLab] = useState<LabRun | null>(null);
-  const [labPicker, setLabPicker] = useState<{ card: CardId | null } | null>(null);
-  const scripted = lab === null;
   const stateRef = useRef(state);
   useEffect(() => {
     stateRef.current = state;
@@ -231,12 +206,10 @@ export function ZoneMatchPrototype() {
   /** null while the check runs; the sample categories when the API has nothing usable (e.g. signed out). */
   const categoryPool = useMemo<Category[] | null>(() => {
     if (!checked) return candidates.length === 0 && !isPending ? FALLBACK_CATEGORIES : null;
-    return checked.pool.length >= CATEGORY_COUNT * 2 ? checked.pool : FALLBACK_CATEGORIES;
+    return checked.pool.length >= DRAFT_POOL ? checked.pool : FALLBACK_CATEGORIES;
   }, [candidates.length, checked, isPending]);
 
-  // Every way out of a match also leaves the Card Lab, so the next real match gets its scripted opponent back.
   const findMatch = useCallback(() => {
-    setLab(null);
     setMatchSeed(1 + Math.floor(Math.random() * 1_000_000));
     dispatch({ type: 'RESET' });
     setSearch({ startedAt: Date.now(), found: false });
@@ -246,15 +219,23 @@ export function ZoneMatchPrototype() {
   const startMatch = useCallback(() => {
     // The search music carries on into the showdown (the coin toss hands it to the kick-off track).
     setScreen('match');
-    dispatch({ type: 'RESTART', categoryPool: categoryPool ?? FALLBACK_CATEGORIES, decks: { player: myDeck, opponent: randomDeck() }, windowMode, now: Date.now() });
-  }, [categoryPool, myDeck, windowMode]);
+    const all = categoryPool ?? FALLBACK_CATEGORIES;
+    const pool = [...all].sort(() => Math.random() - 0.5).slice(0, DRAFT_POOL);
+    dispatch({
+      type: 'RESTART',
+      categoryPool: all,
+      decks: null,
+      windowMode: 'question',
+      draft: { pool: pool.map((c) => c.id), stats: { player: demoStats(pool), opponent: demoStats(pool) } },
+      now: Date.now(),
+    });
+  }, [categoryPool]);
 
-  const toDeck = useCallback(() => {
+  const toStart = useCallback(() => {
     stopBgm(300);
-    setLab(null);
     dispatch({ type: 'RESET' });
     setSearch(null);
-    setScreen('deck');
+    setScreen('start');
   }, []);
 
   // The scripted queue: someone turns up after a few seconds (and once the category check is done), then the live
@@ -274,11 +255,6 @@ export function ZoneMatchPrototype() {
     return () => window.clearTimeout(id);
   }, [screen, searchFound, searchStartedAt, poolReady, startMatch]);
 
-  const changeWindowMode = useCallback((mode: CardWindowMode) => {
-    setWindowMode(mode);
-    dispatch({ type: 'SET_WINDOW_MODE', windowMode: mode });
-  }, []);
-
   const onToggleMute = useCallback(() => void toggleMute(), []);
 
   // Questions for both sides' categories (already cached by the pool check).
@@ -287,14 +263,17 @@ export function ZoneMatchPrototype() {
     queries: matchCategories.map((category) => ({ ...categoryQuestionsQuery(category.id, locale), staleTime: Infinity, retry: false })),
   });
   const content = useMemo<Content>(() => {
-    const mcqByCategory: Record<string, GameQuestion[]> = {};
-    matchCategories.forEach((category, i) => {
-      mcqByCategory[category.id] = (questionQueries[i]?.data?.items ?? []).filter(isPlayableMcq);
-    });
     const fallbackMcqs = [
       ...[...TRAINING_QUESTIONS, ...TRAINING_PENALTY_QUESTIONS].map((q) => localizeTrainingQuestion(q, locale)),
       ...getDemoGameQuestions(locale as Locale),
     ];
+    const mcqByCategory: Record<string, GameQuestion[]> = {};
+    matchCategories.forEach((category, i) => {
+      // A sample category has no questions of its own: it draws from the sample questions.
+      mcqByCategory[category.id] = category.id.startsWith(DEMO_CATEGORY)
+        ? fallbackMcqs
+        : (questionQueries[i]?.data?.items ?? []).filter(isPlayableMcq);
+    });
     return { mcqByCategory, fallbackMcqs, numerics: SAMPLE_NUMERIC_QUESTIONS };
   }, [locale, questionQueries, matchCategories]);
   const contentRef = useRef(content);
@@ -302,16 +281,15 @@ export function ZoneMatchPrototype() {
     contentRef.current = content;
   }, [content]);
 
-  // The clock that drives every timed transition (a lab duel holds on its result; dev "timers off" holds everything).
-  const labHold = !scripted && state.battleStep === 'outcome';
+  // The clock that drives every timed transition (dev "timers off" holds everything).
   useEffect(() => {
-    if (state.advanceAt === null || labHold || timersOff) return;
+    if (state.advanceAt === null || timersOff) return;
     const id = window.setTimeout(
       () => dispatch({ type: 'ADVANCE', content: contentRef.current, now: Date.now() }),
       Math.max(0, state.advanceAt - Date.now()),
     );
     return () => window.clearTimeout(id);
-  }, [state.advanceAt, state.seq, labHold, timersOff]);
+  }, [state.advanceAt, state.seq, timersOff]);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 250);
@@ -327,7 +305,7 @@ export function ZoneMatchPrototype() {
     if (stageKey === 'search') {
       preloadBgm('search');
       playBgm('search');
-    } else if (stageKey === 'showdown' || stageKey === 'deckReveal' || stageKey === 'categories') {
+    } else if (stageKey === 'showdown' || stageKey === 'draft' || stageKey === 'categories') {
       playBgm('search');
     } else if (stageKey === 'lineup') {
       playBgm('match');
@@ -352,7 +330,7 @@ export function ZoneMatchPrototype() {
 
   // ── Scripted opponent (decisions read the latest state when their timer fires) ──
 
-  const openNumericKey = scripted && state.numeric && !state.numeric.result && state.numeric.guesses.opponent.value === null ? state.numeric.key : null;
+  const openNumericKey = state.numeric && !state.numeric.result && state.numeric.guesses.opponent.value === null ? state.numeric.key : null;
   useEffect(() => {
     if (openNumericKey === null) return;
     const s = stateRef.current;
@@ -360,45 +338,28 @@ export function ZoneMatchPrototype() {
     if (!question) return;
     const { value, delayMs } = scriptedGuess(question, skill);
     if (value === null) return;
-    // A Floodlight Failure carries into the number tiebreak: the first seconds are dark for them too.
-    const dark = s.stage === 'play' && sabotageOn(s, 'opponent').includes('floodlight-failure') ? FLOODLIGHT_MS : 0;
-    const id = window.setTimeout(() => dispatch({ type: 'GUESS', side: 'opponent', value, now: Date.now() }), delayMs + dark);
+    const id = window.setTimeout(() => dispatch({ type: 'GUESS', side: 'opponent', value, now: Date.now() }), delayMs);
     return () => window.clearTimeout(id);
   }, [openNumericKey, skill]);
 
-  const openMcqKey = scripted && state.battleStep === 'mcq' && state.mcq && state.mcq.answers.opponent === null
-    ? `${state.mcq.key}-${state.mcq.firstMiss.opponent}`
+  const openMcqKey = state.battleStep === 'mcq' && state.mcq && state.mcq.answers.opponent === null
+    ? state.mcq.key
     : null;
   useEffect(() => {
     if (openMcqKey === null) return;
     const s = stateRef.current;
-    const timers: number[] = [];
-    // A Second Ball retry re-arms this effect; only the first look at a question may open with a live card.
-    const retry = !openMcqKey.endsWith('-null');
-    if (!retry) {
-      const live = (['fifty-fifty', 'first-touch'] as CardId[]).find((id) => cardBlocker(s, 'opponent', id, 'live') === null);
-      if (live && Math.random() < (live === 'fifty-fifty' ? 0.4 : 0.25)) {
-        timers.push(window.setTimeout(() => dispatch({ type: 'PLAY_LIVE', side: 'opponent', card: live, content: contentRef.current, now: Date.now() }), 700));
-      }
-    }
-    const sabotage = sabotageOn(s, 'opponent');
-    let delay = between(SKILLS[skill].delayMs) + (retry ? 1200 : 0);
-    if (sabotage.includes('floodlight-failure')) delay += FLOODLIGHT_MS;
-    if (sabotage.includes('fog')) delay += 900;
-    const deadline = s.mcq?.deadline ?? Date.now() + delay;
-    delay = Math.min(delay, Math.max(300, deadline - Date.now() - 300));
-    timers.push(
-      window.setTimeout(() => {
-        const latest = stateRef.current;
-        if (!latest.mcq || latest.battleStep !== 'mcq') return;
-        dispatch({ type: 'ANSWER', side: 'opponent', index: scriptedAnswer(latest, latest.mcq, skill), now: Date.now() });
-      }, delay),
-    );
-    return () => timers.forEach((t) => window.clearTimeout(t));
+    const wanted = Math.min(between(SKILLS[skill].delayMs) * 0.75, MCQ_MS - 300);
+    const delay = Math.min(wanted, Math.max(300, (s.mcq?.deadline ?? Infinity) - Date.now() - 300));
+    const id = window.setTimeout(() => {
+      const latest = stateRef.current;
+      if (!latest.mcq || latest.battleStep !== 'mcq') return;
+      dispatch({ type: 'ANSWER', side: 'opponent', index: scriptedAnswer(latest.mcq, skill), now: Date.now() });
+    }, delay);
+    return () => window.clearTimeout(id);
   }, [openMcqKey, skill]);
 
   // Their attack: they pick one of their categories after a moment.
-  const opponentCategoryKey = scripted && state.stage === 'play' && state.battleStep === 'category' && state.possession.attacker === 'opponent' ? state.round : null;
+  const opponentCategoryKey = state.stage === 'play' && state.battleStep === 'category' && state.possession.attacker === 'opponent' ? state.round : null;
   useEffect(() => {
     if (opponentCategoryKey === null) return;
     const id = window.setTimeout(() => {
@@ -409,95 +370,48 @@ export function ZoneMatchPrototype() {
     return () => window.clearTimeout(id);
   }, [opponentCategoryKey]);
 
-  const opponentCardKey = scripted && state.battleStep === 'cards' && state.choice.opponent === undefined ? state.duelNo : null;
+  // Their bans: two categories, a few seconds apart.
+  const opponentBans = state.stage === 'draft' && state.draft?.step === 'ban' ? draftBans(state.draft, 'opponent').length : DRAFT_BANS;
   useEffect(() => {
-    if (opponentCardKey === null) return;
-    const id = window.setTimeout(
-      () => dispatch({ type: 'CHOOSE_CARD', side: 'opponent', card: scriptedBlindCard(stateRef.current), now: Date.now() }),
-      1000 + Math.random() * 2000,
-    );
+    if (opponentBans >= DRAFT_BANS) return;
+    const id = window.setTimeout(() => {
+      const draft = stateRef.current.draft;
+      const choice = draft && pickOne(draft.pool.filter((category) => !draftBans(draft, 'opponent').includes(category)));
+      if (choice) dispatch({ type: 'DRAFT_BAN', side: 'opponent', categoryId: choice, now: Date.now() });
+    }, 2500 + Math.random() * 2500);
     return () => window.clearTimeout(id);
-  }, [opponentCardKey]);
+  }, [opponentBans]);
 
-  const opponentReactionKey = scripted && state.battleStep === 'reveal' && state.choice.player && !state.cancelled.player ? state.duelNo : null;
-  useEffect(() => {
-    if (opponentReactionKey === null) return;
-    const s = stateRef.current;
-    const seen = revealedCard(s, 'player');
-    const threat = seen ? CARD_BY_ID[seen].type === 'sabotage' : false;
-    // Shin Pads answers sabotage cheaply; VAR is kept for the cards that hurt most.
-    const card: CardId | null =
-      reactionBlocker(s, 'opponent', 'shin-pads') === null && Math.random() < 0.75
-        ? 'shin-pads'
-        : reactionBlocker(s, 'opponent', 'var-review') === null && Math.random() < (threat ? 0.7 : 0.35)
-          ? 'var-review'
-          : null;
-    if (!card) return;
-    const id = window.setTimeout(() => dispatch({ type: 'PLAY_REACTION', side: 'opponent', card, now: Date.now() }), 900 + Math.random() * 700);
-    return () => window.clearTimeout(id);
-  }, [opponentReactionKey]);
-
-  useLabDriver(lab, state, stateRef, contentRef, dispatch);
-
-  const startLab = useCallback(
-    (setup: LabSetup, tourIndex?: number) => {
-      stopBgm(300);
-      setLabPicker(null);
-      setSearch(null);
-      setScreen('match');
-      setLab({ card: setup.card, owner: setup.owner, situation: setup.situation, ownerAnswer: setup.ownerAnswer, otherAnswer: setup.otherAnswer, runId: Date.now(), tourIndex });
-      dispatch(labDuelAction(setup, categoryPool ?? FALLBACK_CATEGORIES, contentRef.current));
-    },
-    [categoryPool],
-  );
   const startPenalties = useCallback(() => {
     stopBgm(300);
-    setLab(null);
-    setLabPicker(null);
     setSearch(null);
     setScreen('match');
     dispatch({ type: 'LAB_SHOOTOUT', categoryPool: categoryPool ?? FALLBACK_CATEGORIES, opener: Math.random() < 0.5 ? 'player' : 'opponent', now: Date.now() });
   }, [categoryPool]);
-  const exitLab = useCallback(() => {
-    setLabPicker(null);
-    toDeck();
-  }, [toDeck]);
-
   // ── Render ──
 
   const timeLeft = state.advanceAt === null ? null : Math.max(0, Math.ceil((state.advanceAt - now) / 1000));
   const noop = useCallback(() => {}, []);
 
   let body: ReactNode = null;
-  if (screen === 'deck') {
+  if (screen === 'start') {
     body = (
-      <ScreenFrame wide>
-        <div className="flex min-h-[calc(100dvh-1.5rem)] flex-col gap-3">
-          <PlaystylePicker
-            seat={playerSeat}
-            deck={myDeck}
-            onDeckChange={setMyDeck}
-            loading={isPending}
-            onFindMatch={findMatch}
-            steps={<LoadoutSteps ready={myDeck.length > 0} />}
-            rules={<RuleChips />}
-          />
+      <ScreenFrame>
+        <div className="flex min-h-[calc(100dvh-5rem)] flex-col items-center justify-center gap-6 font-poppins">
+          <h1 className="text-3xl font-semibold uppercase md:text-5xl">Kick Off</h1>
+          <button
+            type="button"
+            onClick={findMatch}
+            className="h-16 w-full max-w-sm rounded-[20px] bg-brand-green text-xl font-semibold uppercase text-white transition-colors hover:bg-brand-green-deep"
+          >
+            Find match
+          </button>
         </div>
-      </ScreenFrame>
-    );
-  } else if (state.stage === 'deckReveal') {
-    body = (
-      <ScreenFrame wide>
-        <DeckReveal
-          decks={state.deck}
-          seats={{ player: playerSeat, opponent: opponentSeat }}
-          timeLeft={timeLeft}
-        />
       </ScreenFrame>
     );
   } else if (screen === 'search' && search) {
     body = (
-      <SearchStadium3D self={playerSeat} deck={myDeck} startedAt={search.startedAt} opponent={search.found ? opponentSeat : null} onCancel={toDeck} />
+      <SearchStadium3D self={playerSeat} deck={[]} startedAt={search.startedAt} opponent={search.found ? opponentSeat : null} onCancel={toStart} />
     );
   } else if (state.stage === 'showdown') {
     body = (
@@ -531,6 +445,19 @@ export function ZoneMatchPrototype() {
         }}
       />
     );
+  } else if (state.stage === 'draft' && state.draft) {
+    body = (
+      <ScreenFrame wide="full">
+        <ZoneMatchDraft
+          draft={state.draft}
+          deadline={state.advanceAt}
+          now={now}
+          categories={state.categoryPool}
+          seats={{ player: playerSeat, opponent: opponentSeat }}
+          onBan={(categoryId) => dispatch({ type: 'DRAFT_BAN', side: 'player', categoryId, now: Date.now() })}
+        />
+      </ScreenFrame>
+    );
   } else if (state.stage === 'categories') {
     body = (
       <ScreenFrame wide>
@@ -555,21 +482,20 @@ export function ZoneMatchPrototype() {
         now={now}
         player={playerSeat}
         opponent={opponentSeat}
-        onQuit={toDeck}
+        onQuit={toStart}
         onAnswer={(index, questionId) => dispatch({ type: 'ANSWER', side: 'player', index, questionId, now: Date.now() })}
       />
     );
   } else if (state.stage === 'play') {
     body = (
       <ZoneMatchStage
-        key={lab ? lab.runId : 'match'}
         state={state}
         now={now}
         player={playerSeat}
         opponent={opponentSeat}
         muted={muted}
         onToggleMute={onToggleMute}
-        onQuit={toDeck}
+        onQuit={toStart}
         onAnswer={(index, questionId) => dispatch({ type: 'ANSWER', side: 'player', index, questionId, now: Date.now() })}
         onGuess={(value) => dispatch({ type: 'GUESS', side: 'player', value, now: Date.now() })}
         onChooseCard={(card) => dispatch({ type: 'CHOOSE_CARD', side: 'player', card, now: Date.now() })}
@@ -584,7 +510,7 @@ export function ZoneMatchPrototype() {
     const winner = mine === theirs ? null : mine > theirs ? 'player' : 'opponent';
     body = (
       <GoalReplayGate moment={SEASON_3_ENABLED ? winningGoal(goals, state, winner) : null} player={playerSeat} opponent={opponentSeat}>
-        <FullTime state={state} player={playerSeat} opponent={opponentSeat} onPlayAgain={findMatch} onChangeDeck={toDeck} />
+        <FullTime state={state} player={playerSeat} opponent={opponentSeat} onPlayAgain={findMatch} />
       </GoalReplayGate>
     );
   }
@@ -595,34 +521,13 @@ export function ZoneMatchPrototype() {
       <DevPanel
         skill={skill}
         onSkill={setSkill}
-        windowMode={windowMode}
-        onWindowMode={changeWindowMode}
         feed={screen === 'match' ? state.feed : []}
-        onNewMatch={toDeck}
+        onNewMatch={toStart}
         onSkip={screen === 'match' && state.advanceAt !== null ? () => dispatch({ type: 'ADVANCE', content: contentRef.current, now: Date.now() }) : null}
         timersOff={timersOff}
         onTimersOff={writeTimersOff}
-        onCardLab={() => setLabPicker({ card: lab?.card ?? null })}
         onPenalties={startPenalties}
       />
-      {lab && screen === 'match' && state.stage === 'play' && (
-        <LabBar
-          lab={lab}
-          settled={state.battleStep === 'outcome'}
-          onReplay={() => startLab(lab, lab.tourIndex)}
-          onPick={() => setLabPicker({ card: lab.card })}
-          onExit={exitLab}
-          onStep={(index) => startLab(LAB_TOUR[index], index)}
-        />
-      )}
-      {labPicker && (
-        <LabPicker
-          initial={labPicker.card}
-          onPlay={(setup) => startLab(setup)}
-          onTour={() => startLab(LAB_TOUR[0], 0)}
-          onClose={() => setLabPicker(null)}
-        />
-      )}
     </div>
   );
 }
@@ -657,7 +562,6 @@ export function FullTime({
   opponent,
   onPlayAgain,
   playAgainLabel = 'findNew',
-  onChangeDeck,
   onExit,
   verdict,
 }: {
@@ -668,8 +572,6 @@ export function FullTime({
   rankResult?: React.ReactNode;
   /** What "Play again" does: a new search, or back to the friends room for a rematch. */
   playAgainLabel?: 'findNew' | 'rematch';
-  /** Back to the playstyle picker; left out where there is no picker (a Ranked 2.0 room: helplines, no loadout). */
-  onChangeDeck?: () => void;
   onExit?: () => void;
   /** The server's result, when it decided the match (a side that leaves loses whatever the score). */
   verdict?: { winner: DuelSide | null; reason: 'score' | 'left' | 'idle' };
@@ -770,14 +672,6 @@ export function FullTime({
           >
             {playAgainLabel === 'rematch' ? c.fullTime.rematch : c.fullTime.findNew}
           </button>
-          {onChangeDeck && (
-            <button
-              onClick={onChangeDeck}
-              className="flex h-[64px] w-full items-center justify-center rounded-[20px] border-[3px] border-brand-green bg-transparent font-poppins text-[1.15rem] font-semibold uppercase text-white transition-colors hover:bg-brand-green/10 sm:text-[1.5rem] md:h-[80px] md:text-[28px]"
-            >
-              {c.fullTime.changePlaystyles}
-            </button>
-          )}
           {onExit && (
             <button onClick={onExit} className="mx-auto h-11 px-6 text-sm font-semibold uppercase tracking-[0.1em] text-white/60 transition-colors hover:text-white">
               {c.fullTime.exit}
@@ -823,25 +717,19 @@ function subscribeTimersOff(listener: () => void) {
 function DevPanel({
   skill,
   onSkill,
-  windowMode,
-  onWindowMode,
   feed,
   onNewMatch,
   onSkip,
-  onCardLab,
   onPenalties,
   timersOff,
   onTimersOff,
 }: {
   skill: Skill;
   onSkill: (skill: Skill) => void;
-  windowMode: CardWindowMode;
-  onWindowMode: (mode: CardWindowMode) => void;
   feed: string[];
   onNewMatch: () => void;
   /** Ends the current timed step now (playtesting); null when nothing is on a timer. */
   onSkip: (() => void) | null;
-  onCardLab: () => void;
   /** Straight to a penalty shootout at a level score. */
   onPenalties: () => void;
   timersOff: boolean;
@@ -887,11 +775,6 @@ function DevPanel({
             <DevChip active={!timersOff} onClick={() => onTimersOff(false)}>On</DevChip>
             <DevChip active={timersOff} onClick={() => onTimersOff(true)}>Off — I press Next</DevChip>
           </div>
-          <div className="mb-1 text-[10px] font-black uppercase tracking-wide text-white/50">Cards played</div>
-          <div className="mb-3 flex gap-1.5">
-            <DevChip active={windowMode === 'question'} onClick={() => onWindowMode('question')}>Every duel</DevChip>
-            <DevChip active={windowMode === 'round'} onClick={() => onWindowMode('round')}>Round start</DevChip>
-          </div>
           {feed.length > 0 && (
             <>
               <div className="mb-1 text-[10px] font-black uppercase tracking-wide text-white/50">Match log</div>
@@ -904,16 +787,6 @@ function DevPanel({
               </ul>
             </>
           )}
-          <button
-            type="button"
-            onClick={() => {
-              setOpen(false);
-              onCardLab();
-            }}
-            className="mb-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-brand-yellow px-3 py-2 text-[11px] font-black uppercase tracking-wide text-surface-page hover:bg-brand-yellow/90"
-          >
-            <FlaskConical className="size-3.5" /> Card Lab
-          </button>
           <button
             type="button"
             onClick={() => {

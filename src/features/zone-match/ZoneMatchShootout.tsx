@@ -18,7 +18,7 @@ import { useWebGL } from './zoneMatch3d.webgl';
 import { ZoneMatch3D } from './ZoneMatch3D';
 import { hudSeatAvatars } from './ZoneMatchSeatBadge';
 import { McqPanel, type ZoneMatchSeat } from './ZoneMatchStage';
-import { MCQ_MS, SHOOTOUT_BATTLE_MS, type MatchState } from './zoneMatch.machine';
+import { SHOOTOUT_BATTLE_MS, questionMs, type MatchState } from './zoneMatch.machine';
 import { answerPoints, isSuddenDeath, shootoutGoals } from './zoneMatch.shootout';
 import { otherZoneSide, type BattleOutcome, type Possession, type ZoneSide as DuelSide } from './zoneMatch.rules';
 import { fill } from './zoneMatch.copy';
@@ -81,7 +81,7 @@ export function ZoneMatchShootout({
   // The points the kick's answers earned, once the question is over.
   const points = useMemo(() => {
     if (!mcq || (so.step !== 'battle' && so.step !== 'kick')) return null;
-    const of = (side: DuelSide) => answerPoints(mcq.answers[side] === mcq.question.correctIndex, mcq.answeredAt[side] === null ? null : mcq.answeredAt[side]! - mcq.startedAt, MCQ_MS);
+    const of = (side: DuelSide) => answerPoints(mcq.answers[side] === mcq.question.correctIndex, mcq.answeredAt[side] === null ? null : mcq.answeredAt[side]! - mcq.startedAt, questionMs(mcq));
     return { player: of('player'), opponent: of('opponent') };
   }, [mcq, so.step]);
   const battleAt = so.step === 'battle' && state.advanceAt !== null ? state.advanceAt - SHOOTOUT_BATTLE_MS : null;
@@ -229,7 +229,7 @@ export function ZoneMatchShootout({
 const fmt = (ms: number | null) => (ms === null ? '—' : `${(ms / 1000).toFixed(1)}s`);
 
 /**
- * The kick's verdict, before the shot: both answers (right / wrong) with each side's time on a 0–12 s track, the
+ * The kick's verdict, before the shot: both answers (right / wrong) with each side's time on a track as long as the question's clock, the
  * faster right answer marked, and what it means for the kick.
  */
 function SpeedVerdict({
@@ -279,7 +279,7 @@ function SpeedVerdict({
         {rows.map(({ side, name }) => {
           const ok = right(side);
           const ms = times[side];
-          const pct = ms === null ? 100 : Math.min(100, (ms / MCQ_MS) * 100);
+          const pct = ms === null ? 100 : Math.min(100, (ms / questionMs(mcq)) * 100);
           const wins = faster === side;
           return (
             <div key={side} className="grid grid-cols-[72px_1fr_56px] items-center gap-2">

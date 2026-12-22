@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { pitchColumn, resolveBattle, type AttackZone, type Possession, type ZoneSide } from '../zoneMatch.rules';
 import { GOAL_X, columnAt, duelSpots } from '../zoneMatch3d.layout';
-import { CELEBRATIONS, GOAL_STYLES, TACKLE_STYLES, buildScript } from '../zoneMatch3d.director';
+import { GOAL_OUTCOME_MS, OUTCOME_MS, REASON_MS, SHOOTOUT_KICK_MS, STOLEN_GOAL_OUTCOME_MS } from '../zoneMatch.machine';
+import { CELEBRATIONS, DRIBBLE_STYLES, GOAL_STYLES, LOOSE_STYLES, MOVE_S, SAVE_STYLES, TACKLE_STYLES, buildScript, realTime, turn } from '../zoneMatch3d.director';
+import { BOX_MISSES } from '../zoneMatch3d.shots';
+import { NO_CARDS } from '../zoneMatch3d.fx';
 
 const SIDES: ZoneSide[] = ['player', 'opponent'];
 const ZONES: AttackZone[] = ['own', 'centre', 'opponent'];
@@ -25,25 +28,104 @@ describe('outcome variety', () => {
   const centre: Possession = { attacker: 'player', zone: 'centre' };
   const onGoal: Possession = { attacker: 'player', zone: 'opponent' };
 
-  it('wins the ball four different ways, each ending settled with the ball off the runner', () => {
+  /** What else is on the pitch through a script (a team-mate, a trail). */
+  const effects = (script: ReturnType<typeof buildScript>, until: number) => Array.from({ length: Math.floor(until / 0.1) }, (_, i) => JSON.stringify(script.fx?.(i * 0.1) ?? null)).join('|');
+
+  it('wins the ball many different ways, each ending settled with the ball off the runner', () => {
     const outcome = resolveBattle(centre, 'opponent');
     const scripts = TACKLE_STYLES.map((_, seed) => buildScript(centre, outcome, seed));
-    expect(new Set(scripts.map((script) => script.kind)).size).toBe(TACKLE_STYLES.length);
+    expect(new Set(scripts.map((script) => `${script.kind}|${effects(script, 3)}`)).size).toBe(TACKLE_STYLES.length);
     for (const script of scripts) {
       expect(script.actor('player', script.end + 0.01).kind).toBe('settle');
       expect(script.actor('opponent', script.end + 0.01).kind).toBe('settle');
-      expect(script.ball(script.end + 0.01).kind).toBe('loose');
+      expect(script.ball(script.end + 0.01).kind).toMatch(/loose|settle/);
     }
   });
 
-  it('scores four different ways, and a celebration for every goal of a match', () => {
-    const outcome = resolveBattle(onGoal, 'player');
-    const ballMid = GOAL_STYLES.map((_, seed) => {
-      const frame = buildScript(onGoal, outcome, seed).ball(1.1);
-      return frame.kind === 'at' ? `${frame.y.toFixed(2)},${frame.z.toFixed(2)}` : frame.kind;
+  /** Where the ball is through a script, as one comparable line. */
+  const trace = (script: ReturnType<typeof buildScript>, until: number) =>
+    Array.from({ length: Math.floor(until / 0.1) }, (_, i) => {
+      const b = script.ball(i * 0.1);
+      return b.kind === 'at' ? `${b.x.toFixed(1)},${b.y.toFixed(1)},${b.z.toFixed(1)}` : b.kind;
+    }).join('|');
+  const variants = (from: Possession, winner: ZoneSide | null, n: number, penalty = false) =>
+    Array.from({ length: n }, (_, seed) => buildScript(from, resolveBattle(from, winner), seed, NO_CARDS, undefined, penalty));
+
+  it('tells every result many ways, no two alike', () => {
+    for (const from of [onGoal, { attacker: 'opponent', zone: 'opponent' } as Possession]) {
+      const keeper: ZoneSide = from.attacker === 'player' ? 'opponent' : 'player';
+      for (const [winner, n] of [[from.attacker, GOAL_STYLES.length], [keeper, SAVE_STYLES.length], [null, BOX_MISSES.length]] as const) {
+        expect(new Set(variants(from, winner, n).map((script) => trace(script, 2.4) + effects(script, 2.4))).size).toBe(n);
+      }
+    }
+    const runs = DRIBBLE_STYLES.map((_, seed) => {
+      const script = buildScript(centre, resolveBattle(centre, 'player'), seed);
+      return Array.from({ length: 30 }, (_, i) => JSON.stringify(script.actor('player', i * 0.1))).join() + trace(script, 3) + effects(script, 3);
     });
-    expect(new Set(ballMid).size).toBe(GOAL_STYLES.length);
+    expect(new Set(runs).size).toBe(DRIBBLE_STYLES.length);
+    expect(new Set(variants(centre, null, LOOSE_STYLES.length).map((s) => trace(s, 2))).size).toBe(LOOSE_STYLES.length);
+    expect(GOAL_STYLES.length).toBeGreaterThanOrEqual(12);
     expect(new Set(CELEBRATIONS).size).toBeGreaterThanOrEqual(10);
+  });
+
+  it('takes every way once before any comes again, in another order each time and each match', () => {
+    const picks = (from: number, n: number) => Array.from({ length: n }, (_, i) => turn(GOAL_STYLES, from + i));
+    const n = GOAL_STYLES.length;
+    for (let round = 0; round < 60; round += 1) {
+      expect(new Set(picks(round * n, n)).size).toBe(n);
+      expect(turn(GOAL_STYLES, (round + 1) * n)).not.toBe(turn(GOAL_STYLES, (round + 1) * n - 1));
+    }
+    expect(new Set(Array.from({ length: 60 }, (_, round) => picks(round * n, n).join())).size).toBeGreaterThan(55);
+    expect(new Set(Array.from({ length: 1000 }, (_, salt) => turn(DRIBBLE_STYLES, salt))).size).toBe(DRIBBLE_STYLES.length);
+    // Both players of a match have its number: the same pick on both screens.
+    expect(picks(417, 9)).toEqual(picks(417, 9));
+  });
+
+  it('a goal crosses the line inside the frame, a save or a miss never does', () => {
+    for (const attacker of SIDES) {
+      const from: Possession = { attacker, zone: 'opponent' };
+      const dir = attacker === 'player' ? 1 : -1;
+      const keeper: ZoneSide = attacker === 'player' ? 'opponent' : 'player';
+      const crossesInside = (script: ReturnType<typeof buildScript>) => {
+        for (let t = 0; t < 3; t += 1 / 120) {
+          const b = script.ball(t);
+          // (Below the pitch: a ball that is out of play, put away.)
+          if (b.kind === 'at' && b.y > 0 && b.x * dir > GOAL_X + 0.17) return Math.abs(b.z) < 4.25 && b.y < 3.2;
+        }
+        return false;
+      };
+      variants(from, attacker, GOAL_STYLES.length).forEach((s) => expect(crossesInside(s)).toBe(true));
+      variants(from, keeper, SAVE_STYLES.length).forEach((s) => expect(crossesInside(s)).toBe(false));
+      variants(from, null, BOX_MISSES.length).forEach((s) => expect(crossesInside(s)).toBe(false));
+    }
+  });
+
+  it('plays out inside the time each result has, penalties without the moves a penalty can’t have', () => {
+    for (let seed = 0; seed < 40; seed += 1) {
+      for (const from of [onGoal, centre]) {
+        for (const winner of ['player', 'opponent', null] as const) {
+          const script = buildScript(from, resolveBattle(from, winner), seed);
+          // Short, with a beat to read the result; a goal leaves time to celebrate.
+          if (script.beats) expect(realTime(script, script.beats.celebrate) + 2).toBeLessThan((GOAL_OUTCOME_MS + REASON_MS) / 1000);
+          else {
+            expect(realTime(script, script.end)).toBeLessThanOrEqual(MOVE_S + 0.001);
+            expect(realTime(script, script.end) * 1000).toBeLessThan(OUTCOME_MS + REASON_MS - 400);
+          }
+        }
+      }
+      for (const winner of ['player', 'opponent', null] as const) {
+        const kick = buildScript(onGoal, resolveBattle(onGoal, winner), seed, NO_CARDS, undefined, true);
+        expect(kick.kind).not.toBe('shot-smother');
+        // Struck from the spot, at once or after a shimmy.
+        const b = kick.ball(0.5);
+        if (b.kind === 'at') expect(Math.abs(b.x)).toBeCloseTo(Math.abs(duelSpots(onGoal).ball.x), 0);
+        else expect(b.kind).toBe('at');
+        if (Number.isFinite(kick.end)) expect(realTime(kick, kick.end) * 1000).toBeLessThan(SHOOTOUT_KICK_MS);
+      }
+    }
+    const own: Possession = { attacker: 'player', zone: 'own' };
+    const stolen = buildScript(own, resolveBattle(own, 'opponent', { cleanSteal: true, defenderSteps: 1 }), 0);
+    expect(realTime(stolen, stolen.beats!.celebrate) + 2).toBeLessThan((STOLEN_GOAL_OUTCOME_MS + REASON_MS) / 1000);
   });
 });
 

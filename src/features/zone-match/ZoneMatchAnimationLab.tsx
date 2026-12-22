@@ -7,7 +7,6 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import { Pause, Play, RotateCcw, Repeat } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { AvatarCustomization } from '@/types/game';
@@ -15,11 +14,10 @@ import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from './AvatarFul
 import { BallArt, REACTION_BALL_R, type ReactionFrame } from './ZoneMatchFutReactions';
 import { BALL_STYLES, setBallStyle, useBallStyle, type BallStyle } from './zoneMatch3d.balls';
 import { FULL_GROUND, FULL_H, FULL_W, footOf, runStep } from './zoneMatch.fullBody';
-import { CardFace } from './ZoneMatchCardFace';
 import { ZoneMatch3DView, type ZoneMatch3DSeat } from './ZoneMatch3D';
+import { pointsSplash, type PointsSplashAt } from './ZoneMatchPointsSplash';
 import { SkyShot } from './ZoneMatchSkyShot';
 import { CardsInPlay, McqPanel, NumericPanel, STEP_CARD_BG, numericLightsOut } from './ZoneMatchStage';
-import { FLOODLIGHT_MS, type CardId } from './zoneMatch.cards';
 import { DEMO_NUMBER, LAB_ENTRIES, LAB_GROUPS, emptyFx, type LabEntry, type LabGroup, type LabScene } from './zoneMatch.lab';
 import { otherZoneSide, type ZoneSide } from './zoneMatch.rules';
 import type { SceneClock } from './zoneMatch3d.clock';
@@ -67,15 +65,8 @@ function runInput(scene: LabScene, key: string): DirectorInput {
   return { mode: 'outcome', possession: scene.outcome.next, from: scene.from, outcome: scene.outcome, key, seed: scene.seed, cards: scene.cards };
 }
 
-function runFx(scene: LabScene, duelNo: number, momentId: number): CardFx {
-  const fx: CardFx = { ...emptyFx(duelNo), ...scene.fx, results: scene.cards.results };
-  if (scene.moment) {
-    const { side, card } = scene.moment;
-    fx.moment = { id: momentId, duelNo, side, card, effect: 'played', phase: 'reveal' };
-    // Floodlight Failure runs on the wall clock (as in the match).
-    if (card === 'floodlight-failure') fx.dark = { victim: otherZoneSide(side), from: Date.now(), until: Date.now() + FLOODLIGHT_MS };
-  }
-  return fx;
+function runFx(scene: LabScene, duelNo: number): CardFx {
+  return { ...emptyFx(duelNo), ...scene.fx, results: scene.cards.results };
 }
 
 function skyResult(winner: ZoneSide) {
@@ -265,12 +256,15 @@ function BodyStage({ entry, clock, start, customization, left }: { entry: LabEnt
   );
 }
 
+type LabPoints = Record<'player' | 'opponent', PointsSplashAt | null>;
+const NO_POINTS: LabPoints = { player: null, opponent: null };
+
 /**
  * The question sheet as the match shows it (McqPanel / NumericPanel and the cards-in-play chips), from the entry's
  * scripted state. Its clock is the lab's, offset to the wall clock at the run's start, so pause and slow motion hold the
  * card timings (the panels' own enter / exit animations still run in real time).
  */
-function QuestionSheet({ question, clock, startAt, wall }: { question: NonNullable<LabEntry['question']>; clock: LabClock; startAt: number; wall: number }) {
+function QuestionSheet({ question, clock, startAt, wall, onPoints }: { question: NonNullable<LabEntry['question']>; clock: LabClock; startAt: number; wall: number; onPoints: (points: LabPoints) => void }) {
   const [now, setNow] = useState(wall);
   useEffect(() => {
     let raf = 0;
@@ -283,6 +277,11 @@ function QuestionSheet({ question, clock, startAt, wall }: { question: NonNullab
   }, [clock, startAt, wall]);
   const state = question.state(Math.max(0, now - wall), wall);
   const noop = useCallback(() => {}, []);
+  // The "+7" beside the players is the pitch's: told when it changes, not every frame.
+  const you = pointsSplash(state, 'player');
+  const them = pointsSplash(state, 'opponent');
+  const told = JSON.stringify({ player: you, opponent: them } satisfies LabPoints);
+  useEffect(() => onPoints(JSON.parse(told) as LabPoints), [told, onPoints]);
   return (
     <div className="pointer-events-auto mx-auto w-full max-w-[600px] rounded-[26px] border border-white/10 px-4 py-3 shadow-[0_18px_50px_rgba(0,0,0,0.5)] backdrop-blur-md" style={{ background: STEP_CARD_BG }}>
       <div className="flex flex-col gap-2">
@@ -298,6 +297,7 @@ function QuestionSheet({ question, clock, startAt, wall }: { question: NonNullab
 
 /** `initialEntry`: open on that entry (the Quiz Match storyboard embeds the lab one animation per step). */
 export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string } = {}) {
+  const [points, setPoints] = useState(NO_POINTS);
   const [clock] = useState(() => new LabClock());
   const first = LAB_ENTRIES.find((e) => e.id === initialEntry) ?? LAB_ENTRIES[0];
   const [entryId, setEntryId] = useState(first.id);
@@ -310,7 +310,6 @@ export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string 
   const ballStyle = useBallStyle();
   /** The run that is playing and when it started (lab clock); until then the run's first frame snaps to the spots. */
   const [started, setStarted] = useState<{ run: number; at: number; wall: number } | null>(null);
-  const [popupDone, setPopupDone] = useState(-1);
   const timeRef = useRef<HTMLInputElement>(null);
   const timeLabel = useRef<HTMLSpanElement>(null);
   // The question sheet covers the bottom of the view: the camera frames the players above it, as in the match.
@@ -334,7 +333,6 @@ export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string 
 
   const phase = started?.run === run ? 'run' : 'cut';
   const start = started?.at ?? 0;
-  const popup: { id: number; card: CardId; side: ZoneSide } | null = phase === 'run' && scene?.moment && popupDone !== run ? { id: run, ...scene.moment } : null;
 
   // Each run: one frame snapping everyone to the duel spots, then the animation from its first frame.
   useEffect(() => {
@@ -344,12 +342,6 @@ export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string 
     return () => cancelAnimationFrame(raf);
   }, [run, scene, clock]);
 
-  const popupRun = popup?.id ?? null;
-  useEffect(() => {
-    if (popupRun === null) return;
-    const id = window.setTimeout(() => setPopupDone(popupRun), 1600 / Math.max(0.25, speed));
-    return () => window.clearTimeout(id);
-  }, [popupRun, speed]);
 
   useEffect(() => {
     clock.set(speed, paused);
@@ -376,7 +368,7 @@ export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string 
     () => (scene ? (phase === 'cut' ? idleInput(scene, `cut-${run}`, true) : runInput(scene, `run-${run}`)) : null),
     [scene, phase, run],
   );
-  const fx = useMemo(() => (scene ? (phase === 'cut' ? emptyFx(duelNo) : runFx(scene, duelNo, run + 1)) : emptyFx(duelNo)), [scene, phase, duelNo, run]);
+  const fx = useMemo(() => (scene ? (phase === 'cut' ? emptyFx(duelNo) : runFx(scene, duelNo)) : emptyFx(duelNo)), [scene, phase, duelNo]);
 
   const select = (id: string) => {
     setEntryId(id);
@@ -408,6 +400,7 @@ export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string 
             <button
               key={g.id}
               type="button"
+              data-lab-group={g.id}
               onClick={() => setGroup(g.id)}
               className={cn('rounded-full px-3 py-1 text-xs font-bold uppercase', group === g.id ? 'bg-white text-black' : 'bg-white/10 text-white/70')}
             >
@@ -420,6 +413,7 @@ export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string 
             <li key={e.id}>
               <button
                 type="button"
+                data-lab-entry={e.id}
                 onClick={() => select(e.id)}
                 className={cn('w-full rounded-lg px-3 py-2 text-left text-sm', e.id === entryId ? 'bg-white/15 font-bold' : 'hover:bg-white/5')}
               >
@@ -444,6 +438,7 @@ export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string 
                 insets={insets}
                 plates={scene?.sky == null}
                 clock={clock}
+                points={entry.question ? points : NO_POINTS}
                 fallback={<div className="grid h-full place-items-center text-white/60">WebGL unavailable</div>}
               />
             )
@@ -453,23 +448,9 @@ export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string 
           )}
           {entry.question && started?.run === run && (
             <div ref={sheetRef} className="pointer-events-none absolute inset-x-0 bottom-0 z-10 max-h-[78%] overflow-y-auto p-3">
-              <QuestionSheet key={run} question={entry.question} clock={clock} startAt={started.at} wall={started.wall} />
+              <QuestionSheet key={run} question={entry.question} clock={clock} startAt={started.at} wall={started.wall} onPoints={setPoints} />
             </div>
           )}
-          <AnimatePresence>
-            {popup && (
-              <motion.div
-                key={popup.id}
-                className="pointer-events-none absolute inset-x-0 top-[8%] z-20 flex flex-col items-center"
-                initial={{ opacity: 0, scale: 0.4, y: 30 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-              >
-                <CardFace id={popup.card} width={110} showCost={false} />
-                <span className="mt-1 rounded-full bg-black/60 px-2 text-[11px] font-bold uppercase">{popup.side === 'player' ? PLAYER.name : OPPONENT.name}</span>
-              </motion.div>
-            )}
-          </AnimatePresence>
           <div className={cn('pointer-events-none absolute left-3 z-20 max-w-[70%] rounded-xl bg-black/55 px-3 py-2 backdrop-blur', entry.question || entry.body ? 'top-3' : 'bottom-3')}>
             <div className="text-sm font-bold">{entry.label}</div>
             <div className="text-xs text-white/75">{entry.about}</div>
@@ -546,7 +527,7 @@ export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string 
                 }}
                 className={cn('rounded-full px-3 py-1 text-xs font-bold uppercase', attacker === side ? 'bg-white text-black' : 'bg-white/10')}
               >
-                {entry.group === 'card' ? `${side === 'player' ? 'You' : 'Rival'} play it` : entry.body ? (side === 'player' ? 'Faces right' : 'Faces left') : `${side === 'player' ? 'You' : 'Rival'} attack`}
+                {entry.body ? (side === 'player' ? 'Faces right' : 'Faces left') : `${side === 'player' ? 'You' : 'Rival'} attack`}
               </button>
             ))}
           </div>
