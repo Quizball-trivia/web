@@ -124,6 +124,53 @@ describe("auth store bootstrap", () => {
     expect(useAuthStore.getState()).toMatchObject({ status: "authenticated", user: USER });
   });
 
+  it("reads the profile once when the page and the sign-in client start together, and keeps nothing afterwards", async () => {
+    getSupabaseSessionMock.mockResolvedValue({ access_token: "token-a" });
+    let answer!: (user: User) => void;
+    fetchCurrentUserMock.mockReturnValueOnce(new Promise<User>((resolve) => { answer = resolve; }));
+    const both = [useAuthStore.getState().bootstrap(), useAuthStore.getState().bootstrap({ force: true, share: true })];
+    await vi.waitFor(() => expect(fetchCurrentUserMock).toHaveBeenCalled());
+    answer(USER);
+    await Promise.all(both);
+    expect(fetchCurrentUserMock).toHaveBeenCalledTimes(1);
+    expect(useAuthStore.getState()).toMatchObject({ status: "authenticated", user: USER });
+
+    fetchCurrentUserMock.mockResolvedValueOnce(USER);
+    await useAuthStore.getState().bootstrap({ force: true, share: true });
+    expect(fetchCurrentUserMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("a read begun before a sign-in completed is never shared, so its late refusal signs nobody out", async () => {
+    getSupabaseSessionMock.mockResolvedValue({ access_token: "token-a" });
+    let refuse!: (error: unknown) => void;
+    fetchCurrentUserMock.mockReturnValueOnce(new Promise<User>((_, reject) => { refuse = reject; }));
+    const first = useAuthStore.getState().bootstrap();
+    await vi.waitFor(() => expect(fetchCurrentUserMock).toHaveBeenCalledTimes(1));
+    useAuthStore.getState().setAuthenticated(USER);
+    fetchCurrentUserMock.mockResolvedValueOnce(USER);
+    const second = useAuthStore.getState().bootstrap({ force: true, share: true });
+    refuse(new ApiError("Request failed", 401, null));
+    await Promise.all([first, second]);
+    expect(signOutLocalMock).not.toHaveBeenCalled();
+    expect(useAuthStore.getState()).toMatchObject({ status: "authenticated", user: USER });
+  });
+
+  it("a forced start never settles for a read already under way, nor another session's", async () => {
+    getSupabaseSessionMock.mockResolvedValueOnce({ access_token: "token-a" }).mockResolvedValue({ access_token: "token-b" });
+    let answer!: (user: User) => void;
+    fetchCurrentUserMock.mockReturnValueOnce(new Promise<User>((resolve) => { answer = resolve; }));
+    const first = useAuthStore.getState().bootstrap();
+    await vi.waitFor(() => expect(fetchCurrentUserMock).toHaveBeenCalledTimes(1));
+    const other = { ...USER, id: "u2" } as User;
+    fetchCurrentUserMock.mockResolvedValue(other);
+    await useAuthStore.getState().bootstrap({ force: true, share: true });
+    await useAuthStore.getState().bootstrap({ force: true });
+    expect(fetchCurrentUserMock).toHaveBeenCalledTimes(3);
+    answer(USER);
+    await first;
+    expect(useAuthStore.getState().user?.id).toBe("u2");
+  });
+
   it("signs out locally and sets anonymous when users/me rejects the Supabase token", async () => {
     getSupabaseSessionMock.mockResolvedValueOnce({ access_token: "token-a" });
     fetchCurrentUserMock.mockRejectedValueOnce(new ApiError("Request failed", 401, null));

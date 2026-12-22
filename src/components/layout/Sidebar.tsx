@@ -9,6 +9,7 @@ import { AppLogo } from "@/components/AppLogo";
 import { LogoSnow, TrophySnow, dropLogoSnow } from "./SidebarWinter";
 import type { ShellChromeComponents } from "./app-shell/shellChrome.types";
 import { isPathActive } from "./app-shell/appShell.helpers";
+import { TabSettled, useTabNavigation } from "./app-shell/tabNavigation";
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -45,6 +46,7 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
   const { t } = useLocale();
   const hasNew = useHasNewUnlocks();
   useRefreshNewUnlocksOnBrowse();
+  const tabs = useTabNavigation(prefetchRoutes, VISIBLE_NAV_ITEMS.length);
 
   return (
     <aside
@@ -69,21 +71,22 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
 
       <ScrollArea className="flex-1 py-2">
         <nav className="flex flex-col items-center space-y-3 px-5">
-          {VISIBLE_NAV_ITEMS.map((item) => {
-            const isActive = isPathActive(currentPath, item.path);
+          {VISIBLE_NAV_ITEMS.map((item, index) => {
+            const isActive = tabs.tapped ? tabs.tapped === item.path : isPathActive(currentPath, item.path);
             const showSocialBadge = item.path === "/social" && socialBadgeCount > 0;
             const showNew = item.path === "/profile" && hasNew;
+            const href = item.path === "/play" ? homeHref : showNew ? "/profile?tab=collection" : item.path;
 
             return (
               <Link
                 key={item.path}
                 aria-current={isActive ? "page" : undefined}
-                href={item.path === "/play" ? homeHref : showNew ? "/profile?tab=collection" : item.path}
+                href={href}
                 onClick={showNew ? (event) => {
                   // A new tab or window opens its own Collection; this one stays where it is.
                   if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) openOwnCollection();
                 } : undefined}
-                prefetch={prefetchRoutes ? undefined : false}
+                {...tabs.linkProps(item.path, href, index)}
                 className={cn(
                   "relative inline-flex items-center justify-center py-2.5 px-4 text-sm uppercase tracking-wide transition-all",
                   isActive
@@ -96,6 +99,7 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
                   ...(isActive ? { backgroundColor: "#38B60E" } : {}),
                 }}
               >
+                <TabSettled path={item.path} onSettled={tabs.settled} />
                 <span className="truncate">{t(item.labelKey as MessageKey)}</span>
                 {showSocialBadge && (
                   <span className="absolute -right-6 top-1/2 min-w-5 -translate-y-1/2 rounded-full bg-red-500 px-1.5 py-0.5 text-center text-[10px] font-poppins font-semibold text-white">

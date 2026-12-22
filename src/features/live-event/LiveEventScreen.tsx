@@ -19,9 +19,9 @@ import { queryKeys } from '@/lib/queries/queryKeys';
 import { enterWeekendLeague, getWeekendLeagueCurrent, hostStartWeekendLeague } from '@/lib/api/endpoints';
 import { getSocket } from '@/lib/realtime/socket-client';
 import { syncWlClock, wlNow } from '@/features/weekend-league/wlClock';
-import { WlLiveFlow } from '@/features/weekend-league/live/WlLiveFlow';
+import type { WlLiveFlow } from '@/features/weekend-league/live/WlLiveFlow';
 import { liveEventCopy } from './liveEvent.copy';
-import { OrshabatobaShow } from './OrshabatobaShow';
+import type { OrshabatobaShow } from './OrshabatobaShow';
 import { EventLobby, OrshabatobaEntryCard } from './OrshabatobaCard';
 import { useOrshabatobaAudience } from './useOrshabatobaAudience';
 
@@ -29,6 +29,8 @@ export { EventLobby };
 import type { ShowRound } from '@/features/live-show/live/showLive.adapter';
 
 type Copy = ReturnType<typeof liveEventCopy>;
+/** The two game engines, handed in by the studio page only: the Events tab never plays, so it must not load them. */
+export interface StudioEngines { Show: typeof OrshabatobaShow; Flow: typeof WlLiveFlow }
 
 const PRE_GAME = new Set(['scheduled', 'content_pending', 'ready', 'entry_open', 'entry_closed']);
 
@@ -44,9 +46,9 @@ function pollMs(status: string | undefined): number {
  * `studio` = the /orshabatoba page: the whole event (register, host Start, countdown, game) inside the full-page 3D
  * studio. Without it (/events tab) a host-run event only shows the entry card that links to the studio.
  */
-export function LiveEventScreen({ fallback, studio = false, studioEmpty }: {
+export function LiveEventScreen({ fallback, studio, studioEmpty }: {
   fallback: ReactNode;
-  studio?: boolean;
+  studio?: StudioEngines;
   /** Studio page, Georgian visitor, no event open at this moment (between a finished show and the next one opening). */
   studioEmpty?: ReactNode;
 }) {
@@ -244,8 +246,8 @@ export function LiveEventScreen({ fallback, studio = false, studioEmpty }: {
 
   if (showMode) {
     return (
-      <OrshabatobaShow
-        fullPage={studio}
+      <studio.Show
+        fullPage
         eliminated={known && eliminated}
         tournamentId={activeId}
         role={role}
@@ -273,7 +275,7 @@ export function LiveEventScreen({ fallback, studio = false, studioEmpty }: {
   }
 
   return (
-    <WlLiveFlow
+    <studio.Flow
       tournamentId={activeId}
       role={role}
       status={status}

@@ -57,7 +57,7 @@ describe("public games manifest", () => {
   });
 
   it("a locale without a page body is not published there and its cards fall back to the English page", () => {
-    const withoutBody = { ...PUBLISHED_PUBLIC_GAMES.find((g) => g.slug === "auction")!, slug: "no-such-body" };
+    const withoutBody = { ...PUBLISHED_PUBLIC_GAMES.find((g) => g.slug === "auction")!, slug: "no-such-body", written: [] };
     expect(publishedLocalesOf(withoutBody)).toEqual([]);
     expect(cardHref(withoutBody, "tr")).toBe("/en/football-games/no-such-body");
   });

@@ -14,8 +14,8 @@ export function useRankedProfile(options: UseRankedProfileOptions = {}) {
     queryKey: queryKeys.ranked.profile(),
     queryFn: getRankedProfile,
     enabled: enabled && authStatus === "authenticated",
-    staleTime: 0,
-    refetchOnMount: "always",
+    // A finished match invalidates it (socket-handlers), so a tab switch need not ask again.
+    staleTime: 30_000,
     gcTime: 30 * 60_000,
   });
 }

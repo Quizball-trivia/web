@@ -55,6 +55,22 @@ describe("Season 3 flag", () => {
     expect((await state.fetchRankState())?.games).toEqual(["tenable"]);
   });
 
+  it("the last answer is handed out for 30 s only, so a page never starts from an old switch", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.doMock("@/lib/config", () => ({ SEASON_3_ENABLED: true, API_BASE_URL: "http://api.invalid" }));
+      vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ season: { number: 3 }, games: ["tenable"], placementGames: 3 }) })));
+      const state = await import("../useRankState");
+      expect(state.lastRankState()).toBeNull();
+      await state.fetchRankState();
+      expect(state.lastRankState()?.games).toEqual(["tenable"]);
+      vi.advanceTimersByTime(30_000);
+      expect(state.lastRankState()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("a backend that cannot be reached means closed, not open", async () => {
     vi.doMock("@/lib/config", () => ({ SEASON_3_ENABLED: true, API_BASE_URL: "http://api.invalid" }));
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline"); }));

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, renderHook } from "@testing-library/react";
-import { SNIPPET_SLUGS, SnippetStage, hasSnippet } from "@/features/play-redesign/v2/Snippets";
+import { SNIPPET_GAMES, SnippetStage } from "@/features/play-redesign/v2/Snippets";
+import { SNIPPET_SLUGS, hasSnippet } from "@/features/play-redesign/v2/snippetSlugs";
 import { DAILY_CHALLENGE_SLUGS, PLAY_WITH_COINS_SLUGS } from "../../playCatalog";
 import { ONLINE_MODE_SLUG } from "../season3Cards";
 
@@ -9,6 +10,10 @@ describe("Play card snapshots", () => {
     const onPage = [...DAILY_CHALLENGE_SLUGS, ...PLAY_WITH_COINS_SLUGS, ...Object.values(ONLINE_MODE_SLUG), "football-treble", "football-chess"]
       .filter((slug) => slug !== "friendly");
     expect(onPage.filter((slug) => !hasSnippet(slug))).toEqual([]);
+  });
+
+  it("the light list names exactly the games that have a preview", () => {
+    expect([...SNIPPET_SLUGS]).toEqual(SNIPPET_GAMES);
   });
 
   it("a still snapshot starts no timer", () => {

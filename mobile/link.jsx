@@ -1,4 +1,7 @@
 import { forwardRef } from 'react';
+
+export const useLinkStatus = () => ({ pending: false });
+
 export default forwardRef(function Link(
   { href, replace, scroll, prefetch, shallow, locale, passHref, legacyBehavior, onNavigate, ...props },
   ref,

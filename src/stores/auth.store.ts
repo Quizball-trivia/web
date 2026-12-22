@@ -25,7 +25,8 @@ type AuthState = {
   status: AuthStatus;
   user: User | null;
   hasBootstrapped: boolean;
-  bootstrap: (options?: { force?: boolean }) => Promise<void>;
+  /** `share`: a profile read already under way for this session will do (never after the account was just edited). */
+  bootstrap: (options?: { force?: boolean; share?: boolean }) => Promise<void>;
   setAuthenticated: (user: User) => void;
   setAnonymous: () => void;
   setBanned: () => void;
@@ -100,6 +101,20 @@ function wait(ms: number): Promise<void> {
 
 // A late profile response must never sign out or replace a newer login.
 let bootstrapGeneration = 0;
+
+/** The profile read now running, for the very next start with the same session (nothing signed in or out between them). */
+let profileRead: { token: string; generation: number; user: Promise<User> } | null = null;
+
+async function readProfile(token: string, generation: number, share: boolean): Promise<User> {
+  if (share && profileRead?.token === token && profileRead.generation === generation - 1) return profileRead.user;
+  const read = { token, generation, user: fetchCurrentUser() as Promise<User> };
+  profileRead = read;
+  try {
+    return await read.user;
+  } finally {
+    if (profileRead === read) profileRead = null;
+  }
+}
 
 function isAuthFailure(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401;
@@ -193,7 +208,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         return;
       }
 
-      const user = await fetchCurrentUser();
+      const user = await readProfile(session.access_token, generation, options?.share ?? false);
       if (stale()) return;
       logger.info("Auth bootstrap success");
       cancelRecovery(true);

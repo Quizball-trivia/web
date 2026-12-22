@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { useAuthStore } from "@/stores/auth.store";
 import { ACCOUNT_MISMATCH, fetchRewards, type NextGoal, type RewardsState } from "./rewards.api";
@@ -12,6 +12,18 @@ class RewardsAccountMismatch extends Error {}
 export const REWARDS_QUERY_KEY = ["rewards", "me"] as const;
 export const rewardsQueryKey = (viewerId: string) => [...REWARDS_QUERY_KEY, viewerId] as const;
 
+/** One account's rewards state, for the hook and for `queryClient.fetchQuery` (both share one request). */
+export const rewardsQuery = (viewerId: string) => queryOptions({
+  queryKey: rewardsQueryKey(viewerId),
+  queryFn: async () => {
+    const state = await fetchRewards(undefined, viewerId);
+    if (state === ACCOUNT_MISMATCH) throw new RewardsAccountMismatch();
+    return state;
+  },
+  retry: (failures, error) => !(error instanceof RewardsAccountMismatch) && failures < 1,
+  staleTime: 30_000,
+});
+
 /** The signed-in account whose rewards state is shown (undefined for guests and while signing in). */
 export function useRewardsViewer(): string | undefined {
   return useAuthStore((state) => (state.status === "authenticated" ? state.user?.id : undefined));
@@ -21,14 +33,7 @@ export function useRewardsViewer(): string | undefined {
 export function useRewardsState(): RewardsState | null {
   const viewer = useRewardsViewer();
   const { data } = useQuery({
-    queryKey: rewardsQueryKey(viewer ?? ""),
-    queryFn: async () => {
-      const state = await fetchRewards(undefined, viewer ?? "");
-      if (state === ACCOUNT_MISMATCH) throw new RewardsAccountMismatch();
-      return state;
-    },
-    retry: (failures, error) => !(error instanceof RewardsAccountMismatch) && failures < 1,
-    staleTime: 30_000,
+    ...rewardsQuery(viewer ?? ""),
     enabled: SEASON_3_ENABLED && viewer !== undefined,
   });
   return SEASON_3_ENABLED && viewer !== undefined ? data ?? null : null;

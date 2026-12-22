@@ -7,7 +7,7 @@ import { Check, Flame, Play, Star, Trophy } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { cn } from "@/lib/utils";
 import { ArtPanel } from "@/features/play-redesign/v2/ArtPanel";
-import { SnippetStage } from "@/features/play-redesign/v2/Snippets";
+import { SnippetStage } from "@/features/play-redesign/v2/LazySnippetStage";
 import { KIND_COLOR } from "./gameKinds";
 import { CardBadges, PreviewSheet, showsSnapshot, useCardPlay, type CardEnv } from "./Season3Card";
 import type { Season3Card } from "./season3Cards";

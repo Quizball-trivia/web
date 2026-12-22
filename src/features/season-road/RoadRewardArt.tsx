@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useRef, useState } from "react";
 
 import { useFlairCopy, type FlairCopy } from "@/features/flair/copy";
 import { PlayerTitle } from "@/features/flair/PlayerTitle";
@@ -15,15 +15,22 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import type { AvatarCustomization } from "@/types/game";
 import { CARD_PATH } from "@/features/flair/cardShape";
+import { keepLoading } from "@/lib/recovery/keepLoading";
 import { RoadBadge, RoadFrameArt, StarIcon, TitleGlyph } from "./art/RoadArt";
 import art from "./art/roadArt.module.css";
-import { RoadBall3D, roadBallImage } from "./art/RoadBall3D";
 import type { RoadBallLook } from "./art/roadBallMaterial";
 import { RoadStadiumArt } from "./art/RoadStadium";
 import { RoadTifo, TIFO_ASPECT } from "./art/RoadTifo";
 import { RoadCelebrationFigure } from "./art/RoadCelebration";
 import { fill, useRoadCopy, type RoadCopy } from "./copy";
-import { badgeMetal, type RoadItemId, type RoadReward } from "./road";
+import { badgeMetal, roadBallImage, type RoadItemId, type RoadReward } from "./road";
+
+const RoadBallCanvas = lazy(() => keepLoading(() => import("./art/RoadBall3D")).then((m) => ({ default: m.RoadBall3D })));
+
+/** The turning ball. Its 3D engine loads with the first one shown (the ball's picture until then), not with this file. */
+function RoadBall3D(props: { look: RoadBallLook; spin?: boolean; className?: string }) {
+  return <Suspense fallback={<BallPicture look={props.look} className={props.className} />}><RoadBallCanvas {...props} /></Suspense>;
+}
 
 const COIN_ART = "/assets/store/coin_handful.webp";
 

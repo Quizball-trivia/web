@@ -2,9 +2,10 @@ import type { Locale } from '@/lib/i18n/locale';
 import { SITE_SCHEMA_IDS } from './structured-data';
 import { SITE_ICON_PATH, SITE_URL } from './site';
 import { GOOGLE_PLAY_URL } from './app-links';
+import { DOWNLOAD_HOME_CTA, downloadPath } from './download-link';
 
 export { GOOGLE_PLAY_URL } from './app-links';
-export const downloadPath = (locale: Locale) => `/${locale}/download`;
+export { downloadPath };
 // Actual substantive copy update; never replace this with a request-time date.
 export const DOWNLOAD_UPDATED_AT = '2026-10-08T00:00:00.000Z';
 
@@ -46,7 +47,7 @@ export const DOWNLOAD_COPY: Record<Locale, DownloadCopy> = {
     title: 'Quizball for Android.',
     highlight: 'Football in your pocket.',
     storeCta: 'Get Quizball on Google Play',
-    homeCta: 'Quizball on Google Play',
+    homeCta: DOWNLOAD_HOME_CTA.en,
     browserCta: 'Play in your browser',
     homeLabel: 'Quizball home',
     languagesLabel: 'Choose language',
@@ -82,7 +83,7 @@ export const DOWNLOAD_COPY: Record<Locale, DownloadCopy> = {
     title: 'Quizball Android-ზე.',
     highlight: 'ფეხბურთი შენს ჯიბეში.',
     storeCta: 'ჩამოტვირთე Google Play-დან',
-    homeCta: 'Quizball Google Play-ზე',
+    homeCta: DOWNLOAD_HOME_CTA.ka,
     browserCta: 'ითამაშე ბრაუზერში',
     homeLabel: 'Quizball-ის მთავარი გვერდი',
     languagesLabel: 'აირჩიე ენა',
@@ -118,7 +119,7 @@ export const DOWNLOAD_COPY: Record<Locale, DownloadCopy> = {
     title: 'Quizball para Android.',
     highlight: 'El fútbol en tu bolsillo.',
     storeCta: 'Descarga Quizball en Google Play',
-    homeCta: 'Quizball en Google Play',
+    homeCta: DOWNLOAD_HOME_CTA.es,
     browserCta: 'Juega en tu navegador',
     homeLabel: 'Inicio de Quizball',
     languagesLabel: 'Elige tu idioma',
@@ -154,7 +155,7 @@ export const DOWNLOAD_COPY: Record<Locale, DownloadCopy> = {
     title: 'Android için Quizball.',
     highlight: 'Futbol cebinde.',
     storeCta: 'Quizball’u Google Play’den indir',
-    homeCta: 'Google Play’de Quizball',
+    homeCta: DOWNLOAD_HOME_CTA.tr,
     browserCta: 'Tarayıcıda oyna',
     homeLabel: 'Quizball ana sayfası',
     languagesLabel: 'Dil seç',
@@ -190,7 +191,7 @@ export const DOWNLOAD_COPY: Record<Locale, DownloadCopy> = {
     title: 'Quizball для Android.',
     highlight: 'Футбол всегда под рукой.',
     storeCta: 'Скачать Quizball в Google Play',
-    homeCta: 'Quizball в Google Play',
+    homeCta: DOWNLOAD_HOME_CTA.ru,
     browserCta: 'Играть в браузере',
     homeLabel: 'Главная Quizball',
     languagesLabel: 'Выбери язык',
@@ -226,7 +227,7 @@ export const DOWNLOAD_COPY: Record<Locale, DownloadCopy> = {
     title: 'Quizball para Android.',
     highlight: 'Futebol no seu bolso.',
     storeCta: 'Baixe o Quizball no Google Play',
-    homeCta: 'Quizball no Google Play',
+    homeCta: DOWNLOAD_HOME_CTA.pt,
     browserCta: 'Jogue no navegador',
     homeLabel: 'Início do Quizball',
     languagesLabel: 'Escolha seu idioma',
@@ -262,7 +263,7 @@ export const DOWNLOAD_COPY: Record<Locale, DownloadCopy> = {
     title: 'Quizball für Android.',
     highlight: 'Fußball in deiner Tasche.',
     storeCta: 'Quizball bei Google Play laden',
-    homeCta: 'Quizball bei Google Play',
+    homeCta: DOWNLOAD_HOME_CTA.de,
     browserCta: 'Im Browser spielen',
     homeLabel: 'Quizball-Startseite',
     languagesLabel: 'Sprache wählen',
@@ -298,7 +299,7 @@ export const DOWNLOAD_COPY: Record<Locale, DownloadCopy> = {
     title: "Quizball untuk Android.",
     highlight: "Sepak bola di genggamanmu.",
     storeCta: "Dapatkan Quizball di Google Play",
-    homeCta: "Quizball di Google Play",
+    homeCta: DOWNLOAD_HOME_CTA.id,
     browserCta: "Mainkan di browser",
     homeLabel: "Beranda Quizball",
     languagesLabel: "Pilih bahasa",
@@ -334,7 +335,7 @@ export const DOWNLOAD_COPY: Record<Locale, DownloadCopy> = {
     title: "Quizball لأندرويد.",
     highlight: "كرة القدم في جيبك.",
     storeCta: "احصل على Quizball من Google Play",
-    homeCta: "Quizball على Google Play",
+    homeCta: DOWNLOAD_HOME_CTA.ar,
     browserCta: "العب في متصفحك",
     homeLabel: "الصفحة الرئيسية لـ Quizball",
     languagesLabel: "اختر اللغة",
@@ -370,7 +371,7 @@ export const DOWNLOAD_COPY: Record<Locale, DownloadCopy> = {
     title: "Quizball per Android.",
     highlight: "Il calcio, sempre con te.",
     storeCta: "Scarica Quizball su Google Play",
-    homeCta: "Quizball su Google Play",
+    homeCta: DOWNLOAD_HOME_CTA.it,
     browserCta: "Gioca nel browser",
     homeLabel: "Home di Quizball",
     languagesLabel: "Scegli la lingua",
@@ -406,7 +407,7 @@ export const DOWNLOAD_COPY: Record<Locale, DownloadCopy> = {
     title: 'Quizball pour Android.',
     highlight: 'Le foot dans ta poche.',
     storeCta: 'Télécharger Quizball',
-    homeCta: 'Quizball sur Google Play',
+    homeCta: DOWNLOAD_HOME_CTA.fr,
     browserCta: 'Jouer dans ton navigateur',
     homeLabel: 'Accueil Quizball',
     languagesLabel: 'Choisir une langue',
@@ -442,7 +443,7 @@ export const DOWNLOAD_COPY: Record<Locale, DownloadCopy> = {
     title: 'Quizball για Android.',
     highlight: 'Ποδόσφαιρο στην τσέπη σου.',
     storeCta: 'Λήψη από το Google Play',
-    homeCta: 'Quizball στο Google Play',
+    homeCta: DOWNLOAD_HOME_CTA.el,
     browserCta: 'Παίξε στο πρόγραμμα περιήγησης',
     homeLabel: 'Αρχική σελίδα Quizball',
     languagesLabel: 'Διάλεξε γλώσσα',

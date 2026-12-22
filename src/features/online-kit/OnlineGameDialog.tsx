@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { demoText, findDemoMode } from "@/features/demos/demoModes";
-import { GameDialog } from "@/features/play/season3/GameDialog";
 import { useTierLabel } from "@/hooks/useTierLabel";
 import { getSupabaseAccessToken } from "@/lib/auth/supabase";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
@@ -14,6 +13,9 @@ import { STORAGE_KEYS, storage } from "@/utils/storage";
 import { getTierVisual } from "@/utils/tierVisuals";
 import { onlineGameBySlug, onlineQueuePath, type OnlineGameEntry } from "./onlineGames";
 import { useOpenOnlineSlugs } from "./useOpenOnlineGames";
+import { lazyModal } from "@/components/shared/lazyModal";
+
+const GameDialog = lazyModal(() => import("@/features/play/season3/GameDialog").then((m) => m.GameDialog));
 
 /** The caller's standing in one game, as GET /api/v1/rank/games/:game/me answers. */
 export interface GameStanding {

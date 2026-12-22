@@ -5,8 +5,8 @@ import type { ComponentProps, ReactNode } from "react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { HTML_LANG, isLocale, type Locale } from "@/lib/i18n/locale";
 import { decodeLocalizedPath, swapCampaignLocalePath } from "@/features/campaign-quiz/campaignQuiz.routes";
-import { DAILY_COLLECTION_SLUG, PUBLIC_GAMES_FOLDER, dailyCollectionPath, findGamePageByLocalizedSlug, gamePagePath, isSeoPageLocale } from "@/lib/seo/game-pages";
-import { findPublicGameBySlug, isPublishedIn } from "@/lib/seo/public-games";
+import { DAILY_COLLECTION_SLUG, PUBLIC_GAMES_FOLDER, dailyCollectionPath, gamePagePath, gamePageSlug, isSeoPageLocale } from "@/lib/seo/game-page-routes";
+import { PUBLIC_GAMES, isPublishedIn } from "@/lib/seo/public-game-links";
 
 // Swap the leading /:locale segment of the current path with the target locale.
 function swapLocale(pathname: string, target: Locale): string {
@@ -19,11 +19,8 @@ function swapLocale(pathname: string, target: Locale): string {
     const source = segments[0];
     if (segments[1] === PUBLIC_GAMES_FOLDER[source]) {
       if (segments[2] === DAILY_COLLECTION_SLUG[source]) return isSeoPageLocale(target) ? dailyCollectionPath(target) : `/${target}`;
-      const entry = findGamePageByLocalizedSlug(source, segments[1], segments[2]);
-      if (entry) {
-        const game = findPublicGameBySlug(entry.slug);
-        return game && isPublishedIn(game, target) ? gamePagePath(entry, target) : `/${target}`;
-      }
+      const game = PUBLIC_GAMES.find((entry) => gamePageSlug(entry, source) === segments[2]);
+      if (game) return isPublishedIn(game, target) ? gamePagePath(game, target) : `/${target}`;
     }
   }
   if (segments.length === 0 || !isLocale(segments[0])) {

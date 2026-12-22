@@ -1,4 +1,4 @@
-import type { SeoPageLocale } from "@/lib/seo/game-pages";
+import type { SeoPageLocale } from "@/lib/seo/game-page-routes";
 
 export const guestRankCopy: Record<SeoPageLocale, { signup: string; provisional: string; practice: string }> = {
   en: {

@@ -53,6 +53,16 @@ vi.mock("@/features/training/hooks/useTrainingCompletion", () => ({
   useTrainingCompletion: () => ({ isComplete: () => true }),
 }));
 vi.mock("@/features/friend/hooks/useDirectFriendRoom", () => ({ useDirectFriendRoom: () => ({}) }));
+// The stand-in dialogs below draw their buttons while closed: mount every dialog straight away.
+vi.mock("@/components/shared/lazyModal", async () => {
+  const { lazy, Suspense } = await import("react");
+  return {
+    lazyModal: (load: () => Promise<React.ComponentType<object>>) => {
+      const Modal = lazy(async () => ({ default: await load() }));
+      return (props: object) => <Suspense fallback={null}><Modal {...props} /></Suspense>;
+    },
+  };
+});
 vi.mock("@/features/ads/ManualAdSlot", () => ({ ManualAdSlot: () => null }));
 vi.mock("../MobileVerificationReminderExperiment", () => ({
   MobileVerificationReminderExperiment: () => null,
@@ -110,13 +120,13 @@ async function openPlay() {
   return () => view.rerender(page());
 }
 
-const playButton = () => screen.getByRole("button", { name: /^play$/i });
+const playButton = () => screen.findByRole("button", { name: /^play$/i });
 
 it("closes the ranked deep-link confirmation and prompts a signed-out visitor before starting", async () => {
   mocks.guest = true;
   mocks.search.set("mode", "ranked");
   await openPlay();
-  fireEvent.click(playButton());
+  fireEvent.click(await playButton());
   expect(useAuthPromptStore.getState()).toMatchObject({ isOpen: true, intent: "signin" });
   expect(screen.queryByRole("button", { name: /^play$/i })).toBeNull();
   expect(mocks.reset).not.toHaveBeenCalled();
@@ -126,7 +136,7 @@ it("closes the ranked deep-link confirmation and prompts a signed-out visitor be
 it("shows the ranked confirmation with a plain Play button and no ticket cost or balance", async () => {
   mocks.search.set("mode", "ranked");
   await openPlay();
-  expect(playButton()).toBeVisible();
+  expect(await playButton()).toBeVisible();
   expect(document.body).not.toHaveTextContent(/ticket/i);
   expect(screen.queryByRole("img", { name: /ticket/i })).toBeNull();
 });
@@ -135,7 +145,7 @@ it.each(["close", "back"])("starts nothing when the ranked confirmation is dismi
   const rerender = await openPlay();
   mocks.search.set("mode", "ranked");
   rerender();
-  expect(playButton()).toBeVisible();
+  expect(await playButton()).toBeVisible();
   if (action === "close") {
     fireEvent.click(screen.getAllByRole("button", { name: /close/i })[0]);
   } else {
@@ -150,7 +160,7 @@ it.each(["close", "back"])("starts nothing when the ranked confirmation is dismi
 it("starts one ranked session even with a double click", async () => {
   mocks.search.set("mode", "ranked");
   await openPlay();
-  const button = playButton();
+  const button = await playButton();
   fireEvent.click(button);
   fireEvent.click(button);
   await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/game"));
@@ -165,7 +175,7 @@ it.each([
 ])("starts %s straight away with a wallet that has no ticket field, without checking the wallet", async (button, href) => {
   await openPlay();
   mocks.wallet.mockClear();
-  fireEvent.click(screen.getByText(button));
+  fireEvent.click(await screen.findByText(button));
   await waitFor(() => expect(mocks.push).toHaveBeenCalledWith(href));
   expect(mocks.push).toHaveBeenCalledTimes(1);
   expect(mocks.wallet).not.toHaveBeenCalled();

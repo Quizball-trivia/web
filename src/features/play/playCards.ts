@@ -11,7 +11,7 @@ import type { MouseEvent } from "react";
 import { ALL_DEMO_MODES, type DemoModeCard } from "@/features/demos/demoModes";
 import { DAILY_CHALLENGE_SLUGS, PLAY_WITH_COINS_SLUGS } from "@/features/play/playCatalog";
 import { dailyChallengePlayPath } from "@/lib/domain/dailyChallengeSlugs";
-import { findPublicGameForCard, guestCardHref } from "@/lib/seo/public-games";
+import { findPublicGameForCard, guestCardHref } from "@/lib/seo/public-game-links";
 import { isMiniGamesEnabled } from "@/lib/features/playModes";
 import { ROOM_GAMES_ENABLED, SEASON_3_ENABLED } from "@/lib/config";
 import { trackPlayCardClicked } from "@/lib/analytics/game-events";

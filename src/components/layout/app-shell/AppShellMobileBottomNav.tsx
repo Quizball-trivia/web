@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useLocale } from '@/contexts/LocaleContext';
 import { cn } from '@/lib/utils';
 import { MOBILE_NAV_ITEMS } from './appShell.helpers';
+import { TabSettled, useTabNavigation } from './tabNavigation';
 import type { MessageKey } from '@/lib/i18n/messages';
 
 interface AppShellMobileBottomNavProps {
@@ -16,26 +17,29 @@ interface AppShellMobileBottomNavProps {
 
 export function AppShellMobileBottomNav({ isPathActive, homeHref = '/play', prefetchRoutes = true, socialBadgeCount }: AppShellMobileBottomNavProps) {
   const { t } = useLocale();
+  const tabs = useTabNavigation(prefetchRoutes, MOBILE_NAV_ITEMS.length);
   return (
     <div
       className="fixed inset-x-0 bottom-0 z-20 border-t border-border/50 bg-background"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <nav className="grid grid-cols-5 items-stretch px-1 py-1.5">
-        {MOBILE_NAV_ITEMS.map((item) => {
-          const isActive = isPathActive(item.path, undefined);
+        {MOBILE_NAV_ITEMS.map((item, index) => {
+          const isActive = tabs.tapped ? tabs.tapped === item.path : isPathActive(item.path, undefined);
+          const href = item.path === '/play' ? homeHref : item.path;
           const showSocialBadge = item.path === '/social' && socialBadgeCount > 0;
           return (
             <Link
               key={item.path}
               aria-current={isActive ? 'page' : undefined}
-              href={item.path === '/play' ? homeHref : item.path}
-              prefetch={prefetchRoutes ? undefined : false}
+              href={href}
+              {...tabs.linkProps(item.path, href, index)}
               className={cn(
                 'relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg py-2 transition-colors',
                 isActive ? 'text-primary bg-secondary' : 'text-muted-foreground',
               )}
             >
+              <TabSettled path={item.path} onSettled={tabs.settled} />
               <item.icon className="size-5 shrink-0" />
               <span className="block max-w-full truncate px-0.5 text-center text-[clamp(9px,2.6vw,11px)] leading-tight">{t(item.labelKey as MessageKey)}</span>
               {showSocialBadge && (

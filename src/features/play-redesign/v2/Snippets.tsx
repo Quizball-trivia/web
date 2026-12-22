@@ -78,8 +78,7 @@ const SNIPPETS: Record<string, { Snip: () => React.ReactElement; at: number }> =
   "sky-shot": { Snip: SkyShot, at: SkyShot_AT },
 };
 
-export const SNIPPET_SLUGS = Object.keys(SNIPPETS);
-export const hasSnippet = (slug: string) => slug in SNIPPETS;
+export const SNIPPET_GAMES = Object.keys(SNIPPETS);
 
 /** Nested AnimatePresence children mount at their end state; no motion component animates (static render). */
 const STILL_PRESENCE = { id: "snapshot", initial: false, isPresent: true, custom: undefined, onExitComplete: undefined, register: () => () => {} } as const;

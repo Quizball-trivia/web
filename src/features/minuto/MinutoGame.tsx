@@ -9,8 +9,8 @@ import { useUserPreferences } from "@/lib/preferences/userPreferences";
 import { playSfx } from "@/lib/sounds/gameSounds";
 import { peekGuestToken } from "@/lib/guest/guestSession";
 import type { EngineEventDetail } from "@/lib/analytics/public-games.analytics";
-import { findPublicGameByModeId, publicGamePath, relatedPublishedGames } from "@/lib/seo/public-games";
-import { PublicCardGrid } from "@/features/marketing/public/PublicCards";
+import { findPublicGameByModeId, publicGamePath } from "@/lib/seo/public-game-links";
+import { RelatedGames } from "@/features/marketing/public/RelatedGames";
 import { SignInLink } from "@/features/marketing/public/PublicLinks";
 import { PlayWithFriendButton } from "@/features/duel/PlayWithFriendButton";
 import { OffSet } from "@/features/stage/set/OffSet";
@@ -584,7 +584,6 @@ export function EndScreen({ locale, day, today, state, days, versions, boardRefr
   const shareUrl = typeof window === "undefined" ? sharePath : `${window.location.origin}${sharePath}`;
   const text = c.shareText(number, score, grid, shareUrl);
   const canNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
-  const related = self ? relatedPublishedGames(self) : [];
   const live = isLiveDay(day, today);
   const closed = isClosedDay(day, today);
 
@@ -661,12 +660,7 @@ export function EndScreen({ locale, day, today, state, days, versions, boardRefr
 
       <MinutoLeaderboard locale={locale} day={live ? day : undefined} refreshKey={boardRefresh} placement="end" className="mt-4" />
 
-      {related.length > 0 && (
-        <section className="mt-6">
-          <h2 className="mb-3 text-lg font-bold uppercase" style={poppins}>{c.end.more}</h2>
-          <PublicCardGrid games={related} locale={locale} surface="game_result" />
-        </section>
-      )}
+      <RelatedGames game={self} locale={locale} title={c.end.more} />
     </div>
   );
 }

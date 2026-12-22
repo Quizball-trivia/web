@@ -5,6 +5,7 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAuthStore } from '@/stores/auth.store';
 import { LeaderboardScreen } from '../LeaderboardScreen';
+import { forgetLeaderboardOrder } from '../useGameOrder';
 // The screen lazy-loads the selector; load it up front so the first test does not wait on the import.
 import '../components/GameSelector';
 
@@ -14,7 +15,7 @@ vi.mock('@/lib/config', async (importOriginal) => ({
 }));
 
 // These fixtures exercise the legacy tables when no live rank season is open.
-vi.mock('@/features/online-kit/useRankState', () => ({ fetchRankState: async () => null }));
+vi.mock('@/features/online-kit/useRankState', () => ({ fetchRankState: async () => null, lastRankState: () => null }));
 
 const nav = vi.hoisted(() => ({ search: '', replace: vi.fn(), push: vi.fn() }));
 vi.mock('next/navigation', () => ({
@@ -49,6 +50,7 @@ const replaceState = vi.spyOn(window.history, 'replaceState');
 
 beforeEach(() => {
   vi.clearAllMocks();
+  forgetLeaderboardOrder();
   nav.search = '';
   window.localStorage.clear();
   getBoardMock.mockResolvedValue([row('p1', 'TopOne', 1), row('p2', 'Second', 2), row('p3', 'Third', 3)]);
