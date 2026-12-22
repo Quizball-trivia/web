@@ -343,6 +343,24 @@ export const en = {
     frame_club_hoops: "Club Hoops",
     frame_club_halves: "Club Halves",
   },
+  /** The same frames' one line each. */
+  frameIdeas: {
+    frame_chalk: "Fresh white lines on cut grass: every match starts here.",
+    frame_kickabout: "Two jumpers for goalposts and a ball: the park game.",
+    frame_georgia: "13 May 1981, Düsseldorf: Dinamo Tbilisi beat Carl Zeiss Jena 2–1 to win the Cup Winners' Cup.",
+    frame_turkey: "Daegu, 29 June 2002: a goal inside 11 seconds, 3–2 against the co-hosts, and a World Cup bronze.",
+    frame_greece: "Lisbon, 4 July 2004: the 'pirate ship' sinks the hosts 1–0 and sails home with the Euro.",
+    frame_brazil: "Five stars, five World Cups: 1958, 1962, 1970, 1994 and 2002, and the wave promenade where it all starts.",
+    frame_argentina: "Three world titles under the May sun: 1978, Mexico City 1986 and the Lusail penalty night of 2022.",
+    frame_mexico: "The Azteca: the first stadium to host two World Cup finals, 1970 and 1986, under papel picado.",
+    frame_spain: "Johannesburg, 11 July 2010: a winner in the 116th minute and Spain's first World Cup.",
+    frame_england: "Terraced streets, floodlights, and Wembley on 30 July 1966: world champions, 4–2 after extra time.",
+    frame_france: "Saint-Denis, 12 July 1998: 3–0 against Brazil, then fireworks and the whole of Paris out until dawn.",
+    frame_world: "Montevideo, 30 July 1930: Uruguay beat Argentina 4–2 in the first World Cup final, with a laced leather ball.",
+    frame_club_stripes: "Your club's two colours in stripes, no crest.",
+    frame_club_hoops: "Your club's two colours in hoops, no crest.",
+    frame_club_halves: "Your club's two colours in halves, no crest.",
+  },
 } as const;
 
 type Widen<T> = T extends string ? string : { readonly [K in keyof T]: Widen<T[K]> };

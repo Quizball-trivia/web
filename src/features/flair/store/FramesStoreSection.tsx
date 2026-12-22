@@ -119,10 +119,9 @@ export function FramesStoreSection() {
     setPending(null);
   };
   const affordable = !pending || wallet == null || wallet.coins >= pending.price;
-  // Every frame is named in every language; only the Home Kit frames' lines are, the earlier stories are English.
   const text = (def: StoreFrameDef) => {
-    const local = (copy.kitFrames as Record<string, { name: string; idea: string } | undefined>)[def.id];
-    return { name: storeFrameName(def.id, copy), idea: local?.idea ?? def.idea, ideaLang: local ? locale : "en" };
+    const idea = (copy.kitFrames as Record<string, { idea: string } | undefined>)[def.id]?.idea ?? (copy.frameIdeas as Record<string, string | undefined>)[def.id];
+    return { name: storeFrameName(def.id, copy), idea: idea ?? def.idea, ideaLang: idea ? locale : "en" };
   };
 
   return (
@@ -153,7 +152,7 @@ export function FramesStoreSection() {
                 />
               </div>
               <TileName name={words.name} country={def.country} className="mt-3 text-[14px]" />
-              <p className="mt-1.5 line-clamp-3 min-h-[3.6em] text-center font-poppins text-[11px] leading-[1.2] text-white/55" lang={words.ideaLang}>{words.idea}</p>
+              <p className="mt-1.5 min-h-[3.6em] text-center font-poppins text-[11px] leading-[1.2] text-white/55" lang={words.ideaLang}>{words.idea}</p>
               <div className={`mt-auto w-full pt-3 ${afford.price}`}>
                 {inUse ? (
                   <div className="flex h-10 items-center justify-center gap-1.5 rounded-[12px] bg-brand-green/15 text-[12px] font-bold uppercase text-brand-green-light">
