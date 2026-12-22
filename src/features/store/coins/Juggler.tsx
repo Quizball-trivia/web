@@ -57,7 +57,7 @@ export function Juggler({ customization, ball, on, able = true, show = 0, width 
     let last = -1;
     let turned = 0;
     let previous: ShowFrame | null = null;
-    let leaving: { at: number; body: ShowFrame["body"]; ball: ShowBall } | null = null;
+    let leaving: { at: number; taken: boolean; body: ShowFrame["body"]; ball: ShowBall } | null = null;
 
     const draw = (frame: ShowFrame["body"], b: ShowBall, away: boolean) => {
       rig.apply({ ...frame, ball: { x: 0, y: 0, rot: 0, behind: false, opacity: 0 } });
@@ -69,14 +69,15 @@ export function Juggler({ customization, ball, on, able = true, show = 0, width 
     const stop = onFigureFrame((ms) => {
       const dt = last < 0 ? 0 : Math.min(0.05, (ms - last) / 1000);
       last = ms;
+      const taken = t >= TAKE;
       t += dt;
-      if (!wanted.current && !leaving && previous) leaving = { at: t, body: previous.body, ball: previous.ball };
+      if (!wanted.current && !leaving && previous) leaving = { at: t, taken, body: previous.body, ball: previous.ball };
       if (leaving) {
         const u = Math.min(1, (t - leaving.at) / HOME);
         const k = u * u * (3 - 2 * u);
         const home = onPack();
         const { ball: from } = leaving;
-        const away = u < 1 && leaving.at >= TAKE;
+        const away = u < 1 && leaving.taken;
         turned -= dt * 300;
         draw(mixBody(leaving.body, AT_EASE, k), { ...from, behind: false, scale: from.scale + (home.scale - from.scale) * k, x: from.x + (home.at[0] - from.x) * k, y: from.y + (home.at[1] - from.y) * k - 160 * Math.sin(Math.PI * u) }, away);
         if (u < 1) return;
