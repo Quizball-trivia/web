@@ -58,8 +58,9 @@ function Stage() {
     if (!known) return tellStudio({ type: "error", message: "There is no such screen any more." });
     // Its code loads by itself, after this page: it is there once it has drawn something.
     const look = window.setInterval(() => {
-      if (!box.current?.firstElementChild) return;
+      if (box.current && !box.current.firstElementChild) return;
       window.clearInterval(look);
+      if (!box.current) return; // It broke, and the page says so in its place.
       tellStudio({ type: "ready", game: gameKey, flow: flowId });
     }, 100);
     return () => window.clearInterval(look);
