@@ -2,12 +2,12 @@ import type { CaptureResult } from 'posthog-js';
 import { sanitizePostHogCapture } from './sanitize-url';
 import { isSeoAnalyticsPath } from './seo-routes';
 
-/** The local games playground is dev tooling: nothing it does is analytics. */
+/** The games playground, Game Studio and shared concepts are dev tooling: nothing it does is analytics. */
 function isDevToolUrl(value: unknown): boolean {
   if (typeof value !== 'string' || value.length === 0) return false;
   try {
     const path = new URL(value, 'https://quizball.io').pathname;
-    return path === '/dev/games' || path.startsWith('/dev/games/');
+    return /^\/(?:dev\/games|dev\/studio|concept)(\/|$)/.test(path);
   } catch {
     return false;
   }

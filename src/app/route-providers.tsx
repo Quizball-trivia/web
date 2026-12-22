@@ -81,7 +81,7 @@ export function RouteProviders({
   // The games playground renders game components from fixtures: no auth, profile, socket or analytics providers.
   // That holds wherever it is served (local development and staging; the middleware answers 404 everywhere else),
   // so a tester's saved staging session is never loaded into it.
-  if (/^\/dev\/games(\/|$)/.test(pathname ?? "")) {
+  if (/^\/(?:dev\/games|dev\/studio|concept)(\/|$)/.test(pathname ?? "")) {
     return <>{children}</>;
   }
 

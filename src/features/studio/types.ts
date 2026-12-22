@@ -1,0 +1,29 @@
+import type { ReactNode } from "react";
+import type { ScenarioContext } from "@/features/playground/types";
+
+export type FlowContext = ScenarioContext;
+
+/** One thing to open for a game: a run you play against bots, or one screen held still. */
+export interface StudioFlow {
+  /** Unique within its game; part of the flow's address. */
+  id: string;
+  name: string;
+  kind: "play" | "screen";
+  /** The heading it is listed under ("1v1", "Results"). */
+  group: string;
+  note?: string;
+  /** Said to whoever plays it, above the game: how to play on sample data, for one. */
+  hint?: string;
+  /** Extra query parameters its page reads. */
+  params?: Record<string, string>;
+  /** Built from a development harness: left out of staging and of shared concepts. */
+  devOnly?: boolean;
+  render: (ctx: FlowContext) => ReactNode;
+}
+
+export interface StudioGame {
+  /** The game's key in HQ's games list (backend harness.games.ts), or its own key when HQ does not list it yet. */
+  key: string;
+  name: string;
+  flows: StudioFlow[];
+}
