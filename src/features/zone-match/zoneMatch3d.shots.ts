@@ -354,9 +354,10 @@ export function boxShot(from: Possession, next: Possession, style: BoxShotStyle,
   const celebrateAt = Math.max(strikeEnd + 0.7, arrival + NET_WATCH);
   const celebration = celebrationClip(seed, A, own);
   const tmp = new THREE.Vector3();
-  const hidden = arrival + OUT_HIDE_S - 0.6;
   // A new ball comes in from beside the goal to whoever has it next.
   const newBallAt = end - NEW_BALL_S;
+  // Gone a few frames before that, however slow the screen: the old ball must never turn into the new one.
+  const hidden = Math.min(arrival + OUT_HIDE_S - 0.6, newBallAt - 0.12);
   const taker = next.attacker === D ? { x: s0.defender.x - d * 0.9, z: s0.defender.z + 0.3 } : { x: s0.ball.x, z: s0.ball.z };
   const keeperIn = { x: s0.defender.x, z: s0.defender.z };
 

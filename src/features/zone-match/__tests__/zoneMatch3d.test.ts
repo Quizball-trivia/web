@@ -5,6 +5,7 @@ import { GOAL_OUTCOME_MS, OUTCOME_MS, REASON_MS, SHOOTOUT_KICK_MS, STOLEN_GOAL_O
 import { CELEBRATIONS, DRIBBLE_STYLES, GOAL_STYLES, LOOSE_STYLES, MOVE_S, SAVE_STYLES, TACKLE_STYLES, buildScript, realTime, turn } from '../zoneMatch3d.director';
 import { BOX_MISSES } from '../zoneMatch3d.shots';
 import { NO_CARDS } from '../zoneMatch3d.fx';
+import { scriptTime } from '../zoneMatch3d.script';
 
 const SIDES: ZoneSide[] = ['player', 'opponent'];
 const ZONES: AttackZone[] = ['own', 'centre', 'opponent'];
@@ -104,20 +105,24 @@ describe('outcome variety', () => {
     }
   });
 
-  it('a saved or missed ball never jumps: a new one comes in only once it is out of sight', () => {
+  it('a saved or missed ball never jumps, on a slow screen or a fast one: a new one comes in only once it is gone', () => {
     for (const attacker of SIDES) {
       const from: Possession = { attacker, zone: 'opponent' };
       const keeper: ZoneSide = attacker === 'player' ? 'opponent' : 'player';
-      [...variants(from, keeper, SAVE_STYLES.length), ...variants(from, null, BOX_MISSES.length)].forEach((script) => {
-        let last: { x: number; y: number; z: number } | null = null;
-        for (let t = 0; t < 3; t += 1 / 120) {
-          const b = script.ball(t);
-          // (Below the pitch: put away.)
-          const now = b.kind === 'at' && b.y > 0 ? { x: b.x, y: b.y, z: b.z } : null;
-          if (last && now) expect(Math.hypot(now.x - last.x, now.y - last.y, now.z - last.z), `${script.kind} at ${t.toFixed(2)}`).toBeLessThan(0.6);
-          last = now;
+      const scripts = [false, true].flatMap((penalty) => [...variants(from, keeper, SAVE_STYLES.length, penalty), ...variants(from, null, BOX_MISSES.length, penalty)]);
+      for (const script of scripts) {
+        // As played: so many frames a second, the first one landing anywhere in its frame.
+        for (const fps of [30, 60]) for (const offset of [0, 0.25, 0.5, 0.75]) {
+          let last: { x: number; y: number; z: number } | null = null;
+          for (let i = 0; i < 3 * fps; i += 1) {
+            const b = script.ball(scriptTime(script, (i + offset) / fps));
+            // (Below the pitch: put away.)
+            const now = b.kind === 'at' && b.y > 0 ? { x: b.x, y: b.y, z: b.z } : null;
+            if (last && now) expect(Math.hypot(now.x - last.x, now.y - last.y, now.z - last.z) * fps, `${script.kind}, frame ${i} at ${fps} a second`).toBeLessThan(60);
+            last = now;
+          }
         }
-      });
+      }
     }
   });
 
