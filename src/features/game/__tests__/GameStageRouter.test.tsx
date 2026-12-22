@@ -137,6 +137,12 @@ vi.mock('next/navigation', () => ({
   useRouter: () => router,
 }));
 
+const kickOff = vi.hoisted(() => ({ on: false }));
+vi.mock('@/lib/config', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/lib/config')>();
+  return new Proxy(real, { get: (t, k) => (k === 'RANKED_V2_ENABLED' || k === 'ZONE_BOT_ENABLED' ? kickOff.on : Reflect.get(t, k)) });
+});
+
 vi.mock('@/stores/gameSession.store', () => ({
   useGameSessionStore: (selector: (state: typeof gameSessionState) => unknown) => selector(gameSessionState),
 }));
@@ -264,6 +270,7 @@ vi.mock('@/features/training/TrainingMatchScreen', () => ({
 describe('GameStageRouter', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    kickOff.on = false;
     realtimeResultsRenderProps.length = 0;
     Object.assign(gameSessionState, createInitialGameSessionState());
     Object.assign(realtimeMatchState, createInitialRealtimeMatchState());
@@ -683,6 +690,69 @@ describe('GameStageRouter', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Play Again' }));
       expect(gameSessionState.setStage).toHaveBeenCalledWith('matchmaking');
       expect(router.replace).not.toHaveBeenCalled();
+    });
+
+    describe('with Kick Off as the website\'s ranked quiz', () => {
+      beforeEach(() => { kickOff.on = true; });
+      const opensKickOff = () => {
+        expect(router.replace).toHaveBeenCalledWith('/ranked2');
+        expect(gameSessionState.reset).toHaveBeenCalled();
+        expect(realtimeMatchState.reset).toHaveBeenCalled();
+        expect(gameSessionState.setStage).not.toHaveBeenCalledWith('matchmaking');
+        expect(gameSessionState.startSession).not.toHaveBeenCalled();
+      };
+
+      it('Play Again on an old quiz result opens Kick Off', async () => {
+        rankedResults();
+        render(<GameStageRouter />);
+        await act(async () => { await realtimeResultsRenderProps.at(-1)?.onPlayAgain?.(); });
+        opensKickOff();
+      });
+
+      it('never bounces to the Play page while Kick Off opens', async () => {
+        rankedResults();
+        gameSessionState.reset.mockImplementation(() => { gameSessionState.stage = 'idle'; });
+        realtimeMatchState.reset.mockImplementation(() => { realtimeMatchState.match = null as never; });
+        const view = render(<GameStageRouter />);
+        await act(async () => { await realtimeResultsRenderProps.at(-1)?.onPlayAgain?.(); });
+        view.rerender(<GameStageRouter />);
+        opensKickOff();
+        expect(router.replace).not.toHaveBeenCalledWith('/play');
+      });
+
+      it('Play Again on a cancelled old quiz opens Kick Off', () => {
+        gameSessionState.stage = 'playing';
+        gameSessionState.config = { ...gameSessionState.config, matchType: 'ranked' };
+        realtimeMatchState.match = null as never;
+        realtimeMatchState.cancelledMatch = { matchId: 'match-x' };
+        render(<GameStageRouter />);
+        fireEvent.click(screen.getByRole('button', { name: 'Play Again' }));
+        opensKickOff();
+      });
+
+      it('an old quiz search the server refuses goes to Play: no error, and no new search nobody asked for', async () => {
+        gameSessionState.stage = 'matchmaking';
+        gameSessionState.config = { ...gameSessionState.config, matchType: 'ranked' };
+        realtimeMatchState.match = null as never;
+        render(<GameStageRouter />);
+        const blocked = (transitionMock.mock.calls.at(-1) as unknown as [{ onRankedBlocked?: (reason: string) => void }] | undefined)?.[0].onRankedBlocked;
+        act(() => blocked?.('unavailable'));
+        expect(router.push).toHaveBeenCalledWith('/play');
+        expect(router.replace).not.toHaveBeenCalledWith('/ranked2');
+        expect(toastMocks.error).not.toHaveBeenCalled();
+      });
+
+      it('a partner page (Freecroco) keeps its ranked quiz', () => {
+        gameSessionState.stage = 'matchmaking';
+        gameSessionState.config = { ...gameSessionState.config, matchType: 'ranked' };
+        realtimeMatchState.match = null as never;
+        const onExit = vi.fn();
+        render(<GameStageRouter partner={{ onExit, renderResult: () => null }} />);
+        const blocked = (transitionMock.mock.calls.at(-1) as unknown as [{ onRankedBlocked?: (reason: string) => void }] | undefined)?.[0].onRankedBlocked;
+        act(() => blocked?.('unavailable'));
+        expect(router.replace).not.toHaveBeenCalledWith('/ranked2');
+        expect(onExit).toHaveBeenCalled();
+      });
     });
   });
 });
