@@ -293,7 +293,7 @@ describe('AuctionFlowScreen live mode', () => {
     });
   });
 
-  it('passes live server-driven transitions and shows reconnect health while in a match', () => {
+  it('passes live server-driven transitions and shows reconnect health while in a match', async () => {
     realtimeMock.result = {
       state: {
         phase: 'bidding',
@@ -311,7 +311,9 @@ describe('AuctionFlowScreen live mode', () => {
     render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
 
     expect(screen.getByTestId('auction-game')).toHaveAttribute('data-server-driven-transitions', 'true');
-    expect(screen.getByText('Reconnecting...')).toBeInTheDocument();
+    // A move to another server takes about a second: only a longer loss is told.
+    expect(screen.queryByText('Reconnecting...')).not.toBeInTheDocument();
+    expect(await screen.findByText('Reconnecting...', undefined, { timeout: 3_000 })).toBeInTheDocument();
   });
 
   it('renders a rehydrated active match immediately after reload instead of blocking on formation', () => {

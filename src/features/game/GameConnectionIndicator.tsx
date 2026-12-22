@@ -1,14 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { WifiOff } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import {
   useRealtimeConnectionHealth,
   type RealtimeConnectionPhase,
 } from '@/lib/realtime/connection-health';
-
-const DISCONNECT_NOTICE_DELAY_MS = 1_500;
+import { GAME_DISCONNECT_NOTICE_MS, useLongDisconnect } from '@/lib/realtime/use-long-disconnect';
 
 function isOfflinePhase(phase: RealtimeConnectionPhase): boolean {
   return phase === 'reconnecting' || phase === 'disconnected' || phase === 'error';
@@ -16,22 +14,9 @@ function isOfflinePhase(phase: RealtimeConnectionPhase): boolean {
 
 export function useDelayedDisconnectNotice(
   phase: RealtimeConnectionPhase,
-  delayMs = DISCONNECT_NOTICE_DELAY_MS,
+  delayMs = GAME_DISCONNECT_NOTICE_MS,
 ): boolean {
-  const offline = isOfflinePhase(phase);
-  const [delayElapsed, setDelayElapsed] = useState(false);
-
-  useEffect(() => {
-    if (!offline) {
-      const timeoutId = window.setTimeout(() => setDelayElapsed(false), 0);
-      return () => window.clearTimeout(timeoutId);
-    }
-
-    const timeoutId = window.setTimeout(() => setDelayElapsed(true), delayMs);
-    return () => window.clearTimeout(timeoutId);
-  }, [delayMs, offline]);
-
-  return offline && delayElapsed;
+  return useLongDisconnect(!isOfflinePhase(phase), delayMs);
 }
 
 /** `inline`: only the notice, for a screen that places it itself (below its own header). */
