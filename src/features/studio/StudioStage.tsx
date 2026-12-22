@@ -1,11 +1,13 @@
 "use client";
 
-import { Component, Suspense, useEffect, useState, type ReactNode } from "react";
+import "./isolate";
+import { Component, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { FixedLocaleProvider } from "@/contexts/LocaleContext";
 import { PlayerProvider } from "@/contexts/PlayerContext";
 import { LOCALES, type Locale } from "@/lib/i18n/locale";
+import { CONCEPT_GAME } from "@/lib/concept";
 import { useAuthStore } from "@/stores/auth.store";
 import { studioGames } from "./catalogue";
 import { feedOf, tellStudio } from "./protocol";
@@ -50,18 +52,34 @@ function Stage() {
   const locale = ((LOCALES as readonly string[]).includes(wanted) ? wanted : "en") as Locale;
   const flow = studioGames().find((g) => g.key === gameKey)?.flows.find((f) => f.id === flowId);
 
+  const box = useRef<HTMLDivElement>(null);
+  const known = flow !== undefined;
   useEffect(() => {
-    tellStudio({ type: "ready", game: gameKey, flow: flowId });
+    if (!known) return tellStudio({ type: "error", message: "There is no such screen any more." });
+    // Its code loads by itself, after this page: it is there once it has drawn something.
+    const look = window.setInterval(() => {
+      if (!box.current?.firstElementChild) return;
+      window.clearInterval(look);
+      tellStudio({ type: "ready", game: gameKey, flow: flowId });
+    }, 100);
+    return () => window.clearInterval(look);
+  }, [known, gameKey, flowId]);
+  useEffect(() => {
     const onError = (e: ErrorEvent) => tellStudio({ type: "error", message: e.message });
     window.addEventListener("error", onError);
     return () => window.removeEventListener("error", onError);
-  }, [gameKey, flowId]);
+  }, []);
+  const log = (action: string) => {
+    tellStudio({ type: "action", action });
+    // A shared game stands on its own: leaving it goes back to the page its link opens.
+    if (action === "exit" && CONCEPT_GAME) window.location.assign("/concept");
+  };
 
   if (!flow) return <p className="p-6 font-poppins text-sm text-white">There is no such screen any more.</p>;
   return (
     <Boundary key={`${gameKey}/${flowId}/${locale}`}>
       <StudioProviders locale={locale}>
-        <div className="min-h-dvh w-full bg-surface-page-alt">{flow.render({ locale, log: (action) => tellStudio({ type: "action", action }) })}</div>
+        <div ref={box} className="min-h-dvh w-full bg-surface-page-alt">{flow.render({ locale, log })}</div>
       </StudioProviders>
     </Boundary>
   );

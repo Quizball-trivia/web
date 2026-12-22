@@ -34,7 +34,7 @@ const NameChainLocal = load("NameChainLocal", () => import("./WordDailiesLocal")
 const UltimoLocal = load("UltimoLocal", () => import("./UltimoLocal"));
 const PartyQuizLocal = load("PartyQuizLocal", () => import("./PartyQuizLocal"));
 const LiveShow = load("LiveShowSim", () => import("@/features/live-show/LiveShowSim"));
-const WeekendLeague = load("DemoWeekendLeague", () => import("@/features/demos/DemoWeekendLeague"));
+const WeekendLeague = load("WeekendLeagueLocal", () => import("./WeekendLeagueLocal"));
 const AuctionScreens = page(() => import("@/app/(fullscreen)/dev/auction2-match/page"));
 const PartyQuiz = page(() => import("@/app/(fullscreen)/dev/party-quiz/page"));
 const MatchResults = page(() => import("@/app/(fullscreen)/dev/results/page"));
@@ -168,7 +168,7 @@ const ALL: StudioGame[] = [
 
   // ── live ──
   { key: "orshabatoba", name: "Orshabatoba (Monday live show)", flows: [play("night", "Play a whole show with a simulated crowd", "Live", () => <LiveShow />)] },
-  { key: "weekend-league", name: "Weekend League", flows: [play("night", "Play a league night", "Live", () => <WeekendLeague />)] },
+  { key: "weekend-league", name: "Weekend League", flows: [play("night", "Play a league night", "Live", (ctx) => <WeekendLeague onExit={() => ctx.log("exit")} />)] },
 ];
 
 const dev = process.env.NODE_ENV === "development";

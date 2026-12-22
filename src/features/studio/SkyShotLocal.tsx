@@ -18,17 +18,25 @@ const TIER_POINTS = [10, 30, 60, 85, 100];
 const ASKS = ["scored in the first Invented Cup", "played for Atlético Aurora", "captained Real Brisa", "wore number 10 for Deportivo Nube", "won Liga Aurora twice", "scored from the halfway line", "played in goal and up front"];
 
 interface Prompt { view: SkyShotPrompt; answers: { name: string; tier: number }[] }
-const prompts: Prompt[] = ASKS.map((ask, i) => {
+const makePrompts = (): Prompt[] => ASKS.map((ask, i) => {
   // Ten invented players answer each question, the first ones the best known.
   const names = Array.from({ length: 10 }, (_, k) => PLAYERS[(i * 3 + k) % PLAYERS.length] as string);
   return {
-    view: { kind: "footballer", question: { en: `Name an invented footballer who ${ask}. Try ${names[0]} (easy) or ${names[9]} (rare).` }, open: false },
+    view: { kind: "footballer", question: { en: `Name an invented footballer who ${ask}.` }, open: false },
     answers: names.map((name, k) => ({ name, tier: Math.floor(k / 2) })),
   };
 });
 
 function newRun() {
   const s = { version: 1, kick: 0, open: false, deadline: 0, lock: 0, attempt: 0, last: null as SkyShotState["last"], end: null as "found" | "time" | null, results: [] as SkyShotKickResult[] };
+  const prompts = makePrompts();
+  const used = () => new Set(s.results.map((r) => r.found));
+  /** Nobody can know invented answers: the question names an easy and a rare one that were not said yet. */
+  const hint = () => {
+    const [p, said] = [prompts[s.kick], used()];
+    const free = p.answers.filter((a) => !said.has(a.name)).map((a) => a.name);
+    p.view = { ...p.view, question: { en: `${p.view.question.en} Try ${free[0]} (easy) or ${free[free.length - 1]} (rare).` } };
+  };
   const settle = (found: { name: string; tier: number } | null) => {
     const p = prompts[s.kick];
     s.results.push({
@@ -57,6 +65,7 @@ function newRun() {
       if (s.open || s.results.length >= KICKS) return;
       if (s.end) s.kick += 1;
       Object.assign(s, { version: s.version + 1, open: true, deadline: Date.now() + KICK_MS, lock: 0, attempt: 0, last: null, end: null });
+      hint();
     },
     answer(text: string): SkyShotResult {
       expire();
@@ -67,11 +76,12 @@ function newRun() {
       const bySurname = names.filter((n) => typed.length > 2 && n.full.split(" ").at(-1) === typed);
       // A surname two of them share names nobody.
       const hit = (names.find((n) => n.full === typed) ?? (bySurname.length === 1 ? bySurname[0] : undefined))?.a;
-      s.last = { n: s.attempt, kind: hit ? "ok" : "wrong", text: hit?.name ?? text };
+      const result = !hit ? "wrong" : used().has(hit.name) ? "used" : "ok";
+      s.last = { n: s.attempt, kind: result, text: hit?.name ?? text };
       s.attempt += 1;
       s.version += 1;
-      if (hit) settle(hit); else s.lock = Date.now() + LOCK_MS;
-      return hit ? "ok" : "wrong";
+      if (hit && result === "ok") settle(hit); else if (result === "wrong") s.lock = Date.now() + LOCK_MS;
+      return result;
     },
   };
 }
