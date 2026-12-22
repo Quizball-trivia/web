@@ -71,6 +71,8 @@ interface FootballGridStoreState {
   searchCancellationPending: boolean;
   /** The search that cancel is about; null while its page knew no id for it. */
   searchCancellationId: string | null;
+  /** Without an id it is about a search of that moment: one that turns up later was started since, in another tab. */
+  searchCancellationUntil: number;
   error: ErrorPayload | null;
   /** The last name sent: where it was typed, and the error it came back with. */
   typed: { commandId: string; matchId: string; turnNumber: number; cellIndex: number; error: ErrorPayload | null } | null;
@@ -97,7 +99,8 @@ interface FootballGridStoreState {
   /** Records an earlier series game's result that arrived after the next handoff. */
   recordPreviousGameResult: (payload: FootballGridCompletedPayload) => void;
   clearLastGameResult: () => void;
-  requestSearchCancellation: (searchId?: string | null) => void;
+  /** `startSent`: this page's own start may still be on its way; otherwise only what a reload left behind can turn up. */
+  requestSearchCancellation: (searchId?: string | null, startSent?: boolean) => void;
   forgetSearchCancellation: () => void;
   /** Pairing won the race against a cancel: the match is given up unseen, so nothing it still sends may open it. */
   dropCancelledMatch: (matchId: string) => void;
@@ -135,6 +138,7 @@ function resetGridState() {
     reportedAttemptIds: [],
     searchCancellationPending: false,
     searchCancellationId: null,
+    searchCancellationUntil: 0,
     error: null,
     typed: null,
     serverTimeOffsetMs: 0,
@@ -167,6 +171,8 @@ function shouldIgnoreSnapshot(current: FootballGridStoreState, payload: Football
 
 /** Search and match times come from two server clocks; a match its own search made must never look older than it. */
 const SEARCH_CLOCK_SLACK_MS = 1_000;
+const START_REPLY_MS = 15_000;
+const RELOAD_LEFTOVER_MS = 5_000;
 
 /** The missed result of an earlier match: it comes when the player is next online, and may land on the next board or search. */
 function isEarlierMatch(current: FootballGridStoreState, payload: FootballGridCompletedPayload): boolean {
@@ -218,6 +224,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
   reportedAttemptIds: [],
   searchCancellationPending: false,
   searchCancellationId: null,
+  searchCancellationUntil: 0,
   error: null,
   typed: null,
   serverTimeOffsetMs: 0,
@@ -456,7 +463,11 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
     return { lastGameResult: result, series: current.series ?? payload.series ?? null };
   }),
   clearLastGameResult: () => set({ lastGameResult: null }),
-  requestSearchCancellation: (searchId = null) => set({ searchCancellationPending: true, searchCancellationId: searchId }),
+  requestSearchCancellation: (searchId = null, startSent = true) => set({
+    searchCancellationPending: true,
+    searchCancellationId: searchId,
+    searchCancellationUntil: Date.now() + (startSent ? START_REPLY_MS : RELOAD_LEFTOVER_MS),
+  }),
   forgetSearchCancellation: () => set({ searchCancellationPending: false }),
   beginFreshSearch: () => set((current) => ({
     ...resetGridState(),

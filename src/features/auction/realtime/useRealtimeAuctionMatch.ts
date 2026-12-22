@@ -962,7 +962,8 @@ export function useRealtimeAuctionMatch({
       setBlockedBy(null);
     };
     const onSearchStarted = (payload: AuctionSearchStartedPayload) => {
-      if (searchCancelledRef.current) return;
+      // Under a table (or its podium) it is another tab's: taken over, leaving this page would cancel it.
+      if (searchCancelledRef.current || externalMatchActiveRef.current) return;
       // Once a match is found the lineup is locked in — never downgrade back to
       // a queued/searching state (a late search echo after reconnect would
       // otherwise flip "3 found" back to "preparing").
@@ -972,7 +973,7 @@ export function useRealtimeAuctionMatch({
       followSearch();
     };
     const onSearchStatus = (payload: AuctionSearchStatusPayload) => {
-      if (searchCancelledRef.current) return;
+      if (searchCancelledRef.current || externalMatchActiveRef.current) return;
       if (searchRef.current?.phase === 'match_found') return;
       setError(null);
       setSearchValue(toAuctionSearchState('queued', payload));

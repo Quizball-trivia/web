@@ -89,15 +89,16 @@ export function useRealtimeFootballGrid({
   const startSentRef = useRef(false);
   const reloadedRef = useRef(false);
   // The server may hold a search nothing here shows yet: a start with no reply, or the one from before a reload.
-  const unseenSearchRef = useRef(false);
-  useEffect(() => { if (takePageReload()) reloadedRef.current = unseenSearchRef.current = true; }, []);
+  const unseenSearchRef = useRef<'start' | 'reload' | null>(null);
+  useEffect(() => { if (takePageReload()) { reloadedRef.current = true; unseenSearchRef.current = 'reload'; } }, []);
   const emitStart = useCallback(() => {
     startPendingRef.current = true;
     // Sent offline it would wait in the socket's buffer and go out next to the one the reconnect sends.
     if (!socket.connected) return;
     const { searchId } = useFootballGridStore.getState().search;
     const start = { locale, theme, ...(startSentRef.current ? { resume: true, ...(searchId ? { searchId } : {}) } : {}) };
-    startSentRef.current = unseenSearchRef.current = true;
+    startSentRef.current = true;
+    unseenSearchRef.current = 'start';
     if (startMode === 'practice_bot') socket.emit('grid:practice_bot_start', start);
     else socket.emit('grid:search_start', start);
   }, [locale, socket, startMode, theme]);
@@ -134,7 +135,7 @@ export function useRealtimeFootballGrid({
     // An idle one takes back the moment play was pressed, which a start of this page's own sets.
     const ended = search.state === 'idle' && useFootballGridStore.getState().searchPressedAt === null;
     // (A page just opened is idle too: that answers nothing.)
-    if (search.state !== 'idle' || (ended && startPendingRef.current) || state || error) unseenSearchRef.current = false;
+    if (search.state !== 'idle' || (ended && startPendingRef.current) || state || error) unseenSearchRef.current = null;
     if (search.state !== 'idle' || ended || state || error) startPendingRef.current = false;
   }, [error, search, state]);
   const typed = useFootballGridStore((current) => current.typed);
@@ -268,7 +269,8 @@ export function useRealtimeFootballGrid({
         }, MATCH_STARTING_RETRY_MS);
         return;
       }
-      startPendingRef.current = unseenSearchRef.current = false;
+      startPendingRef.current = false;
+      unseenSearchRef.current = null;
       searchSuppressedRef.current = true;
       if (reason === 'ACTIVE_MATCH') setRefused(true);
       else useFootballGridStore.getState().setError({ code: 'GRID_QUEUE_UNAVAILABLE', message });
@@ -388,7 +390,7 @@ export function useRealtimeFootballGrid({
     const current = useFootballGridStore.getState();
     // With no search anywhere the server has nothing to answer, and the wait for it would call off the next match.
     if (unseenSearchRef.current || current.search.state !== 'idle') {
-      current.requestSearchCancellation(unseenSearchRef.current ? null : current.search.searchId);
+      current.requestSearchCancellation(current.search.state === 'idle' ? null : current.search.searchId, unseenSearchRef.current !== 'reload');
     }
     if (current.search.searchId) socket.emit('grid:search_cancel', { searchId: current.search.searchId });
   }, [cancelAutoStartTimer, socket]);

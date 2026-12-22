@@ -347,6 +347,18 @@ describe('useRealtimeAuctionMatch', () => {
     expect([result.current.blockedBy, result.current.error, result.current.search?.phase]).toEqual([null, null, 'cancelled']);
   });
 
+  it.each(['auction:search_start', 'auction:search_status'])('another tab\'s search is not taken over under a table or its podium (%s): leaving it cancels nothing', (event) => {
+    vi.useFakeTimers();
+    const { result, unmount } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', externalMatchActive: true, selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(500); });
+    act(() => { socketMock.trigger(event, { searchId: 's1', locale: 'en', queuedUserCount: 1, seatsNeeded: 2, fallbackAt: null, queuedPlayers: [], botCount: 0, botPlayers: [] }); });
+    expect(result.current.search).toBeNull();
+    unmount();
+    expect(socketMock.emit.mock.calls.filter(([name]) => name === 'auction:search_cancel')).toEqual([]);
+  });
+
   it('a search followed from another tab by its line-up alone is resumed, never pressed anew', () => {
     vi.useFakeTimers();
     renderHook(() => useRealtimeAuctionMatch({

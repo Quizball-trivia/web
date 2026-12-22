@@ -124,6 +124,30 @@ describe('a Tic Tac Toe search cancelled just as it was matched', () => {
     __setSocketOverride(null);
   });
 
+  it.each([[true, 14_000, 16_000], [false, 4_000, 6_000]])('one that knew no id is about a search of that moment only (start sent: %s)', (sent, soonMs, lateMs) => {
+    vi.useFakeTimers();
+    const { socket, fire } = createMockSocket();
+    __setSocketOverride(socket);
+    registerSocketHandlers();
+    const cancels = (afterMs: number) => {
+      vi.mocked(socket.emit).mockClear();
+      useFootballGridStore.getState().clear();
+      useFootballGridStore.getState().requestSearchCancellation(null, sent);
+      vi.advanceTimersByTime(afterMs);
+      fire('grid:search_state' as never, { state: 'searching', searchId: 's1' } as never);
+      return vi.mocked(socket.emit).mock.calls.length;
+    };
+    try {
+      expect([cancels(soonMs), cancels(lateMs)]).toEqual([1, 0]);
+      expect(useFootballGridStore.getState().searchCancellationPending).toBe(false);
+      useFootballGridStore.getState().clear();
+      useFootballGridStore.getState().requestSearchCancellation(null, sent);
+      vi.advanceTimersByTime(lateMs);
+      fire('grid:match_found' as never, found('m1') as never);
+      expect(useFootballGridStore.getState().state?.matchId).toBe('m1');
+    } finally { vi.useRealTimers(); __setSocketOverride(null); }
+  });
+
   it.each([
     ['grid:error', { code: 'GRID_SEARCH_BUSY', message: 'x' }, false],
     ['session:blocked', { operation: 'grid:search_start', reason: 'ACTIVE_MATCH', message: 'x' }, false],

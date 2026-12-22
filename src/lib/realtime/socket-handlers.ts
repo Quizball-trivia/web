@@ -87,6 +87,10 @@ function clearGridCancelBusy(): void {
   if (_gridCancelBusy?.timer) clearTimeout(_gridCancelBusy.timer);
   _gridCancelBusy = null;
 }
+function forgetStaleGridCancellation(): void {
+  const { searchCancellationId, searchCancellationUntil, forgetSearchCancellation } = useFootballGridStore.getState();
+  if (!searchCancellationId && Date.now() > searchCancellationUntil) forgetSearchCancellation();
+}
 const _lastGridResyncAtByMatchId = new Map<string, number>();
 /** Accepted lobby:state updates (a counter): did the server speak about the lobby since we asked? */
 let lobbyStateReceipts = 0;
@@ -924,6 +928,7 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
       state: data.state,
       searchId: data.searchId,
     });
+    forgetStaleGridCancellation();
     const gridStore = useFootballGridStore.getState();
     if (data.state === 'idle' || data.state === 'matched') clearGridCancelBusy();
     if (gridStore.searchCancellationPending && data.searchId && (data.state === 'searching' || data.state === 'pairing')) {
@@ -939,6 +944,7 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
   });
   socket.on('grid:match_found', (data: FootballGridMatchFoundPayload) => {
     refreshRankedWallet();
+    forgetStaleGridCancellation();
     const gridStore = useFootballGridStore.getState();
     logger.info('Socket event grid:match_found', {
       matchId: data.matchId,
