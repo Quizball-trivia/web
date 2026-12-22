@@ -337,4 +337,22 @@ export const fr: FlairCopy = {
     frame_club_hoops: "Cerceaux du club",
     frame_club_halves: "Moitiés du club",
   },
+  /** The same frames' one line each. */
+  frameIdeas: {
+    frame_chalk: "Des lignes blanches toutes fraîches sur l’herbe coupée : chaque match commence ici.",
+    frame_kickabout: "Deux pulls pour les poteaux et un ballon : le match au parc.",
+    frame_georgia: "13 mai 1981, Düsseldorf : le Dinamo Tbilissi bat Iéna 2–1 et remporte la Coupe des coupes.",
+    frame_turkey: "Daegu, 29 juin 2002 : un but au bout de 11 secondes, 3–2 contre le pays hôte et le bronze mondial.",
+    frame_greece: "Lisbonne, 4 juillet 2004 : le « bateau pirate » coule le pays hôte 1–0 et rentre avec l’Euro.",
+    frame_brazil: "Cinq étoiles, cinq Coupes du monde : 1958, 1962, 1970, 1994, 2002, et la promenade aux vagues où tout commence.",
+    frame_argentina: "Trois titres mondiaux sous le Soleil de Mai : 1978, Mexico 1986 et les tirs au but de Lusail en 2022.",
+    frame_mexico: "L’Azteca : le premier stade à accueillir deux finales mondiales, 1970 et 1986, sous les guirlandes de papier.",
+    frame_spain: "Johannesburg, 11 juillet 2010 : un but à la 116e minute et la première Coupe du monde de l’Espagne.",
+    frame_england: "Maisons de brique, projecteurs et Wembley le 30 juillet 1966 : champions du monde, 4–2 après prolongation.",
+    frame_france: "Saint-Denis, 12 juillet 1998 : 3–0 contre le Brésil, un feu d’artifice et tout Paris dehors jusqu’à l’aube.",
+    frame_world: "Montevideo, 30 juillet 1930 : l’Uruguay bat l’Argentine 4–2 en première finale mondiale, avec un ballon à lacets.",
+    frame_club_stripes: "Les deux couleurs de ton club en rayures, sans écusson.",
+    frame_club_hoops: "Les deux couleurs de ton club en bandes horizontales, sans écusson.",
+    frame_club_halves: "Les deux couleurs de ton club en deux moitiés, sans écusson.",
+  },
 };

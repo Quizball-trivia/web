@@ -337,4 +337,22 @@ export const es: FlairCopy = {
     frame_club_hoops: "Bandas del club",
     frame_club_halves: "Mitades del club",
   },
+  /** The same frames' one line each. */
+  frameIdeas: {
+    frame_chalk: "Líneas blancas recién pintadas sobre el césped: aquí empieza cada partido.",
+    frame_kickabout: "Dos jerséis de portería y un balón: la pachanga del parque.",
+    frame_georgia: "13 de mayo de 1981, Düsseldorf: el Dinamo de Tiflis gana 2–1 al Carl Zeiss Jena y se lleva la Recopa.",
+    frame_turkey: "Daegu, 29 de junio de 2002: un gol a los 11 segundos, 3–2 a la anfitriona y bronce mundial.",
+    frame_greece: "Lisboa, 4 de julio de 2004: el «barco pirata» hunde 1–0 a la anfitriona y vuelve a casa con la Eurocopa.",
+    frame_brazil: "Cinco estrellas, cinco Mundiales: 1958, 1962, 1970, 1994 y 2002, y el paseo de olas donde todo empieza.",
+    frame_argentina: "Tres títulos mundiales bajo el Sol de Mayo: 1978, México 1986 y la noche de penaltis de Lusail en 2022.",
+    frame_mexico: "El Azteca: el primer estadio con dos finales del Mundial, 1970 y 1986, bajo el papel picado.",
+    frame_spain: "Johannesburgo, 11 de julio de 2010: gol en el minuto 116 y el primer Mundial de España.",
+    frame_england: "Casas adosadas, focos y Wembley el 30 de julio de 1966: campeones del mundo, 4–2 en la prórroga.",
+    frame_france: "Saint-Denis, 12 de julio de 1998: 3–0 a Brasil, fuegos artificiales y todo París en la calle hasta el alba.",
+    frame_world: "Montevideo, 30 de julio de 1930: Uruguay gana 4–2 a Argentina en la primera final mundial, con balón de cordones.",
+    frame_club_stripes: "Los dos colores de tu club a rayas, sin escudo.",
+    frame_club_hoops: "Los dos colores de tu club en bandas horizontales, sin escudo.",
+    frame_club_halves: "Los dos colores de tu club en mitades, sin escudo.",
+  },
 };

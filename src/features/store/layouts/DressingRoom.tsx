@@ -76,6 +76,15 @@ function toTop() {
   for (let el = document.querySelector("[data-dressing-room]")?.parentElement; el; el = el.parentElement) if (el.scrollTop > 0) el.scrollTop = 0;
 }
 
+/** Up to the player and the picked section, past the offers above them; stays put when they already start in the upper half of the screen. */
+function toRoom() {
+  const room = document.querySelector<HTMLElement>("[data-dressing-room]");
+  if (!room) return;
+  const top = room.getBoundingClientRect().top;
+  const bar = document.querySelector("[data-store-search-bar]")?.getBoundingClientRect().bottom ?? 0;
+  if (top < bar || top > window.innerHeight / 2) room.scrollIntoView?.({ block: "start" });
+}
+
 /**
  * The Season 3 Store (owner 12-05, "Dressing room"): search on top, then the bundles (owner 12-21, in the Season Pass
  * ticket's place; the ticket comes back above them with the Season Road), then your player with a list of
@@ -103,7 +112,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
     else if (searching) setPick(scope === id ? null : { key: searchKey, id });
     writeHash(id);
     setListOpen(false);
-    toTop();
+    requestAnimationFrame(toRoom);
   };
   const allKey = all.join();
 
@@ -131,7 +140,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
       if (outsideSearch.has(id)) clearSearch?.();
       else if (searchKey) setPick({ key: searchKey, id });
       writeHash(id);
-      toTop();
+      requestAnimationFrame(toRoom);
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
@@ -186,9 +195,9 @@ export function DressingRoom({ sections, present, counts, header, customization 
       {header}
       {sections.seasonRoad}
       {sections.bundles}
-      <div ref={room} className="scroll-mt-4 md:grid md:grid-cols-[280px_1fr] md:gap-8" data-dressing-room data-searching={searching ? "" : undefined}>
-        <aside className="md:sticky md:top-4 md:self-start">
-          <div className="flex flex-row items-center gap-2 rounded-[18px] bg-white/[0.05] p-3 sm:gap-4 sm:p-4 md:max-h-[calc(100dvh-112px)] md:flex-col md:items-stretch">
+      <div ref={room} className="min-h-[calc(100dvh-150px)] scroll-mt-16 md:grid md:scroll-mt-[76px] md:grid-cols-[280px_1fr] md:gap-8" data-dressing-room data-searching={searching ? "" : undefined}>
+        <aside className="md:sticky md:top-[76px] md:self-start">
+          <div className="flex flex-row items-center gap-2 rounded-[18px] bg-white/[0.05] p-3 sm:gap-4 sm:p-4 md:max-h-[calc(100dvh-172px)] md:flex-col md:items-stretch">
             <DressingRoomPlayer customization={customization} present={present} titleOf={titleOf} onSelect={selectFromPlayer} />
             <nav aria-label={t("store.dressingRoom.sections")} className="min-h-0 min-w-0 flex-auto overflow-y-auto [scrollbar-width:thin] max-md:hidden">
               {renderGroups(false)}

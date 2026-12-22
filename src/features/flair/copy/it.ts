@@ -366,4 +366,22 @@ export const it: FlairCopy = {
     frame_club_hoops: "Righe del club",
     frame_club_halves: "Metà del club",
   },
+  /** The same frames' one line each. */
+  frameIdeas: {
+    frame_chalk: "Linee bianche appena tracciate sull'erba tagliata: ogni partita comincia qui.",
+    frame_kickabout: "Due maglioni come pali e un pallone: la partitella al parco.",
+    frame_georgia: "13 maggio 1981, Düsseldorf: la Dinamo Tbilisi batte 2–1 il Carl Zeiss Jena e vince la Coppa delle Coppe.",
+    frame_turkey: "Daegu, 29 giugno 2002: un gol dopo 11 secondi, 3–2 ai padroni di casa e il bronzo mondiale.",
+    frame_greece: "Lisbona, 4 luglio 2004: la «nave pirata» affonda 1–0 i padroni di casa e torna con l'Europeo.",
+    frame_brazil: "Cinque stelle, cinque Mondiali: 1958, 1962, 1970, 1994 e 2002, e il lungomare a onde dove tutto comincia.",
+    frame_argentina: "Tre titoli mondiali sotto il Sol de Mayo: 1978, Città del Messico 1986 e la notte dei rigori di Lusail nel 2022.",
+    frame_mexico: "L'Azteca: il primo stadio con due finali mondiali, 1970 e 1986, sotto i festoni di carta.",
+    frame_spain: "Johannesburg, 11 luglio 2010: gol al 116º minuto e il primo Mondiale della Spagna.",
+    frame_england: "Case a schiera, riflettori e Wembley il 30 luglio 1966: campioni del mondo, 4–2 ai supplementari.",
+    frame_france: "Saint-Denis, 12 luglio 1998: 3–0 al Brasile, poi fuochi d'artificio e tutta Parigi in strada fino all'alba.",
+    frame_world: "Montevideo, 30 luglio 1930: l'Uruguay batte 4–2 l'Argentina nella prima finale mondiale, con un pallone di cuoio.",
+    frame_club_stripes: "I due colori del tuo club a strisce, senza stemma.",
+    frame_club_hoops: "I due colori del tuo club a righe orizzontali, senza stemma.",
+    frame_club_halves: "I due colori del tuo club divisi a metà, senza stemma.",
+  },
 };
