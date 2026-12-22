@@ -28,6 +28,10 @@
 .arrive { animation: arrive 0.6s var(--spring) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
 @keyframes arrive { from { transform: translateY(45%) rotate(-10deg); opacity: 0; } }
 
+/* A bundle's art is drawn on a 100-unit-wide card; the unit sets how big it is. */
+.bundle { --u: 0.94cqw; }
+@media (min-width: 640px) { .bundle { --u: 0.84cqw; } }
+
 /* The foil pack */
 .pack {
   transform: perspective(700px) translateY(calc(var(--on) * 7%)) rotate(calc(-6deg + var(--on) * 4deg)) rotateX(var(--rx)) rotateY(var(--ry));
@@ -44,16 +48,8 @@
   transition-delay: calc(var(--on) * (60ms + var(--n) * 60ms));
 }
 
-.player { transform-origin: 50% 100%; }
-.offer:focus-visible .player,
-.offer[data-tease] .player { animation: jump 0.75s ease-in-out 2; }
-@media (hover: hover) {
-  .offer:not(:disabled):hover .player { animation: jump 0.75s ease-in-out infinite; }
-}
-@keyframes jump {
-  0%, 100% { transform: scale(1.04, 0.95); }
-  45% { transform: translateY(-11%) scale(0.98, 1.03); }
-}
+/* The player has the ball (Juggler.tsx). */
+.offer[data-ball-out] [data-pack-ball] { opacity: 0; }
 
 .tile {
   transform: translateY(calc(var(--on) * -5px)) scale(calc(1 + var(--on) * 0.08));
@@ -74,7 +70,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .offer.offer.offer.offer { --on: 0; }
-  .offer.offer.offer.offer.offer .player,
   .arrive { animation: none; }
   .offer.offer .pack { transform: rotate(-6deg); }
 }
