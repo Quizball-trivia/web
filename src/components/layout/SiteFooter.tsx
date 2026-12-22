@@ -6,9 +6,9 @@ import { ChevronDown, MessageCircle } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { SocialLinks } from '@/components/shared/SocialLinks';
 import { ContactModal } from '@/components/shared/ContactModal';
-import { PUBLIC_GAMES, cardHref, quizHubHref } from '@/lib/seo/public-games';
+import { PUBLIC_GAMES, cardHref, quizHubHref } from '@/lib/seo/public-game-links';
 import type { Locale } from '@/lib/i18n/locale';
-import { DOWNLOAD_COPY, downloadPath } from '@/lib/seo/app-download';
+import { DOWNLOAD_HOME_CTA, downloadPath } from '@/lib/seo/download-link';
 
 const SECTION: Record<Locale, { games: string; daily: string; company: string; methodology: string; press: string; index: string }> = {
   en: { games: 'Game modes', daily: 'Daily challenges', company: 'QuizBall', methodology: 'Editorial methodology', press: 'Press', index: 'Football Knowledge Index' },
@@ -48,12 +48,12 @@ export function SiteFooter({ locale: forcedLocale }: { locale?: Locale } = {}) {
   const linkClass = 'block text-[13px] font-medium text-white/50 transition-colors hover:text-brand-cyan';
 
   const groups: Array<{ title: string; items: Array<{ href: string; label: string }> }> = [
-    { title: labels.games, items: games.map((page) => ({ href: cardHref(page, locale), label: page.copy[locale].title })) },
-    { title: labels.daily, items: dailies.map((page) => ({ href: cardHref(page, locale), label: page.copy[locale].title })) },
+    { title: labels.games, items: games.map((page) => ({ href: cardHref(page, locale), label: page.title[locale] })) },
+    { title: labels.daily, items: dailies.map((page) => ({ href: cardHref(page, locale), label: page.title[locale] })) },
     {
       title: labels.company,
       items: [
-        { href: downloadPath(locale), label: DOWNLOAD_COPY[locale].homeCta },
+        { href: downloadPath(locale), label: DOWNLOAD_HOME_CTA[locale] },
         { href: `/${locale}/about`, label: t('welcome.aboutUs') },
         { href: quizzesHref, label: t('welcome.quizzes') },
         { href: `/${locale}/editorial-methodology`, label: labels.methodology },

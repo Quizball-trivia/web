@@ -14,7 +14,7 @@ import { DailyMiniBoard, SeasonMiniBoard, SkyShotStreakCard } from "./GamePageDa
 import { dailyBoardSpec } from "./dailyBoards";
 import { useIsMobile } from "@/hooks/useMobile";
 import { useOpenOnlineSlugs } from "@/features/online-kit/useOpenOnlineGames";
-import { guestCardHref } from "@/lib/seo/public-games";
+import { guestCardHref } from "@/lib/seo/public-game-links";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { STORAGE_KEYS, storage } from "@/utils/storage";

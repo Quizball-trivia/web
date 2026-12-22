@@ -11,7 +11,7 @@ vi.mock("@/lib/config", async (importOriginal) => ({
 const session = vi.hoisted(() => ({ owner: null as string | null }));
 vi.mock("@/lib/auth/supabase", () => ({ getSupabaseAccessToken: async () => "token" }));
 const rankState = vi.hoisted(() => ({ value: { season: { number: 3 }, games: ["tenable", "zone_match"], placementGames: 3 } as unknown }));
-vi.mock("../useRankState", () => ({ fetchRankState: async () => rankState.value }));
+vi.mock("../useRankState", () => ({ fetchRankState: async () => rankState.value, lastRankState: () => null }));
 
 import { useAuthStore } from "@/stores/auth.store";
 import { setStandingsRetryForTests, standingsBySlug, useGameStandings, useProfileStandings } from "../useGameStandings";

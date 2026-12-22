@@ -2,14 +2,16 @@
 
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MissingXiModeModal } from "@/features/missing-xi/components/MissingXiModeModal";
-import { StatSniperModeModal } from "@/features/aproximado/StatSniperModeModal";
 import { dailyChallengePlayPath } from "@/lib/domain/dailyChallengeSlugs";
 import type { DailyChallengeType } from "@/lib/domain/dailyChallenge";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
 import { storage, STORAGE_KEYS } from "@/utils/storage";
 import { STAT_SNIPER_ROOMS } from "@/features/play/playCards";
+import { lazyModal } from "@/components/shared/lazyModal";
+
+const MissingXiModeModal = lazyModal(() => import("@/features/missing-xi/components/MissingXiModeModal").then((m) => m.MissingXiModeModal));
+const StatSniperModeModal = lazyModal(() => import("@/features/aproximado/StatSniperModeModal").then((m) => m.StatSniperModeModal));
 
 /** The dialogs a catalog card opens instead of navigating (Missing XI, Stat Sniper). */
 export function usePlayCardModals({ completedByType, unlockLabel }: { completedByType: Map<DailyChallengeType, boolean>; unlockLabel: string }) {

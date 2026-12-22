@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { fetchRankState } from "@/features/online-kit/useRankState";
+import { fetchRankState, lastRankState } from "@/features/online-kit/useRankState";
 import { ApiError } from "@/lib/api/api";
 import { getSupabaseAccessToken } from "@/lib/auth/supabase";
 import { API_BASE_URL, SEASON_3_ENABLED } from "@/lib/config";
@@ -19,7 +19,12 @@ const NONE: readonly string[] = [];
  * empty with the Season 3 flag off, with no open season, or when the state cannot be read (the legacy tables stay).
  */
 export function useRankGames(): readonly string[] | null {
-  const [games, setGames] = useState<readonly string[] | null>(SEASON_3_ENABLED ? null : NONE);
+  const [games, setGames] = useState<readonly string[] | null>(() => {
+    if (!SEASON_3_ENABLED) return NONE;
+    // A return visit starts from the last answer instead of the skeleton.
+    const last = lastRankState();
+    return last && (last.season ? last.games : NONE);
+  });
   useEffect(() => {
     if (!SEASON_3_ENABLED) return;
     let alive = true;

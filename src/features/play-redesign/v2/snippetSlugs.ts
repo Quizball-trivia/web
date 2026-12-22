@@ -1,0 +1,36 @@
+/** The games with an animated snippet. Kept apart from Snippets.tsx so a card can ask without loading every animation. */
+export const SNIPPET_SLUGS: readonly string[] = [
+  "match",
+  "football-draft",
+  "mini-football-grid",
+  "auction",
+  "football-codenames",
+  "shared-player",
+  "pistas",
+  "daily-careerPath",
+  "daily-cardDetective",
+  "lab-missing-xi",
+  "daily-passChain",
+  "mini-guess-the-goal",
+  "conexiones-futboleras",
+  "tenable",
+  "name-chain",
+  "buscaminas",
+  "football-darts-501",
+  "minuto",
+  "daily-statSniper",
+  "daily-moneyDrop",
+  "football-horserace",
+  "dato-falso-futbolero",
+  "daily-countdown",
+  "daily-trueFalse",
+  "mini-final-third",
+  "mini-squad-spin",
+  "football-treble",
+  "football-chess",
+  "ultimo",
+  "sky-shot",
+];
+
+const known = new Set(SNIPPET_SLUGS);
+export const hasSnippet = (slug: string) => known.has(slug);
