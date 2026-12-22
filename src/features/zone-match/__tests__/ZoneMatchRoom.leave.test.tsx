@@ -10,7 +10,7 @@ vi.mock("next/navigation", async (original) => ({ ...(await original<object>()),
 const health = vi.hoisted(() => ({ phase: "connected" }));
 vi.mock("@/lib/realtime/connection-health", async (original) => ({ ...(await original<object>()), useRealtimeConnectionHealth: () => health }));
 vi.mock("@/features/online-kit/useRankStakes", () => ({ useRankStakes: () => null }));
-vi.mock("@/lib/sounds/gameSounds", () => ({ isMuted: () => false, playBgm: vi.fn(), stopBgm: vi.fn(), toggleMute: () => true }));
+vi.mock("@/lib/sounds/gameSounds", async (importOriginal) => ({ ...(await importOriginal<object>()), isMuted: () => false, playBgm: vi.fn(), stopBgm: vi.fn(), toggleMute: () => true }));
 vi.mock("../ZoneMatchStage", () => ({ ZoneMatchStage: ({ onQuit, notice }: { onQuit: () => void; notice?: ReactNode }) => <><button type="button" onClick={onQuit}>x</button>{notice}</> }));
 vi.mock("../ZoneMatchShootout", () => ({ ZoneMatchShootout: ({ onQuit }: { onQuit: () => void }) => <button type="button" onClick={onQuit}>x</button> }));
 vi.mock("../zoneMatch.replay", () => ({ noteGoal: vi.fn(), goalsOf: () => [] }));

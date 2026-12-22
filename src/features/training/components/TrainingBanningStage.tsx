@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { isMuted as getIsMuted, toggleMute } from "@/lib/sounds/gameSounds";
+import { toggleMute } from "@/lib/sounds/gameSounds";
+import { useMuted } from "@/lib/sounds/useGameSounds";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { usePlayerAvatar } from "@/hooks/usePlayerAvatar";
 import {
@@ -25,7 +26,7 @@ export function TrainingBanningStage() {
   const [playerBan, setPlayerBan] = useState<string | null>(null);
   const [botBan, setBotBan] = useState<string | null>(null);
   const [currentActor, setCurrentActor] = useState<"player" | "opponent">("player");
-  const [soundMuted, setSoundMuted] = useState(() => getIsMuted());
+  const soundMuted = useMuted();
   const tooltipFired = useRef(false);
 
   const playerTargetId = banCategories[TRAINING_FLOW_SCRIPT.banning.playerCategoryIndex]?.id ?? null;
@@ -100,7 +101,7 @@ export function TrainingBanningStage() {
       timeLeft={TURN_SECONDS}
       soundMuted={soundMuted}
       guidedCategoryId={playerBan ? null : playerTargetId}
-      onToggleSound={() => setSoundMuted(toggleMute())}
+      onToggleSound={() => toggleMute()}
       onBanCategory={handleBan}
     />
   );

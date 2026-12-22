@@ -7,7 +7,7 @@ import { answerTag } from "../zoneMatch.instant";
 vi.mock("@/lib/realtime/connection-health", async (original) => ({ ...(await original<object>()), useRealtimeConnectionHealth: () => ({ phase: "connected" }) }));
 vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/features/online-kit/useRankStakes", () => ({ useRankStakes: () => null }));
-vi.mock("@/lib/sounds/gameSounds", () => ({ isMuted: () => false, playBgm: vi.fn(), stopBgm: vi.fn(), toggleMute: () => true }));
+vi.mock("@/lib/sounds/gameSounds", async (importOriginal) => ({ ...(await importOriginal<object>()), isMuted: () => false, playBgm: vi.fn(), stopBgm: vi.fn(), toggleMute: () => true }));
 vi.mock("../zoneMatch.replay", () => ({ noteGoal: vi.fn(), goalsOf: () => [] }));
 vi.mock("../ZoneMatchStage", () => ({
   ZoneMatchStage: ({ state, onAnswer }: { state: MatchState; onAnswer: (i: number, id: string) => void }) => (

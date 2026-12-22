@@ -142,7 +142,7 @@ vi.mock('@/lib/avatars', async (load) => ({
   resolveAvatarUrl: (value: string | null | undefined) => value ?? 'avatar-fallback',
 }));
 
-vi.mock('@/lib/sounds/gameSounds', () => ({
+vi.mock('@/lib/sounds/gameSounds', async (importOriginal) => ({ ...(await importOriginal<object>()),
   isMuted: () => true,
   toggleMute: () => false,
 }));

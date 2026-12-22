@@ -7,11 +7,12 @@ import { CircleHelp, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { boardCopy } from "./board.copy";
 import { canAct } from "./board.rules";
-import { playBoardMusic, playBoardSfx, preloadBoardSfx, setBoardMusicOn, setBoardSfxOn, stopBoardMusic } from "./board.sounds";
+import { SoundButton } from "@/features/auction/components/shared/AuctionAudioControl";
+import { useBgm } from "@/lib/sounds/useGameSounds";
+import { playBoardSfx, preloadBoardSfx } from "./board.sounds";
 import { poppins, primaryButton, secondaryButton } from "./board.style";
 import { useBoardFx } from "./fx/useBoardFx";
 import { ActionPanel, panelFocus } from "./parts/ActionPanel";
-import { AudioToggles } from "./parts/AudioToggles";
 import { BoardFrame } from "./parts/BoardFrame";
 import { BoardRing } from "./parts/BoardRing";
 import { Brand } from "./parts/Brand";
@@ -26,36 +27,19 @@ import type { BoardScreenProps } from "./parts/types";
 
 export type { BoardScreenProps };
 
-function useAudioPref(key: string): [boolean, (on: boolean) => void] {
-  const [on, setOn] = useState(() => {
-    try { return typeof window === "undefined" || window.localStorage.getItem(key) !== "off"; } catch { return true; }
-  });
-  return [on, (v: boolean) => { setOn(v); try { window.localStorage.setItem(key, v ? "on" : "off"); } catch { /* per-browser convenience only */ } }];
-}
-
 export function BoardScreen(props: BoardScreenProps) {
   const copy = boardCopy(props.locale);
   const { state, mySeat, now } = props;
   const audio = props.audio ?? true;
-  const [music, setMusic] = useAudioPref("tablero-music");
-  const [sound, setSound] = useAudioPref("tablero-sound");
   const { fx, held, skip, fromId } = useBoardFx(state, { idx: props.idx, mySeat, copy }, audio);
 
-  useEffect(() => { setBoardSfxOn(sound); }, [sound]);
-  useEffect(() => { setBoardMusicOn(music); }, [music]);
   useEffect(() => {
     if (!audio) return;
     preloadBoardSfx();
-    return () => stopBoardMusic();
   }, [audio]);
   // The last roll and its cards play out before the results take over.
   const over = state.phase.k === "over" && !held;
-  const tense = state.finale || state.lastRound || state.seats.some((s) => s.trophies >= 2) || state.round >= state.config.maxRounds - 2;
-  useEffect(() => {
-    if (!audio) return;
-    if (over) stopBoardMusic();
-    else playBoardMusic(tense ? "tense" : "calm");
-  }, [audio, over, tense]);
+  useBgm("match", audio && !over);
 
   const secondsLeft = Math.ceil((state.deadline - now) / 1000);
   const ticking = audio && !held && canAct(state, mySeat) && secondsLeft >= 1 && secondsLeft <= 3;
@@ -97,7 +81,7 @@ export function BoardScreen(props: BoardScreenProps) {
         <Brand copy={copy} className="min-w-0 break-words text-[13px] leading-[1.05] min-[380px]:text-sm sm:text-base lg:hidden" />
         <span className="hidden text-sm font-bold text-white/60 lg:block">{copy.tagline}</span>
         <span className="flex shrink-0 items-center gap-1">
-          {audio && <AudioToggles copy={copy} music={music} sound={sound} setMusic={setMusic} setSound={setSound} />}
+          {audio && <SoundButton className="flex size-8 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/15" />}
           <button type="button" aria-label={copy.rulesTitle} disabled={held} onClick={() => setRules(true)} className="flex size-8 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/15 disabled:opacity-40"><CircleHelp className="size-4" /></button>
           <span className="whitespace-nowrap rounded-full bg-white/10 px-2 py-1 text-[11px] font-black sm:px-2.5 sm:text-xs" style={poppins}>{copy.round(Math.min(shown.round, shown.config.maxRounds), shown.config.maxRounds)}</span>
           {props.onLeave && !over && <button type="button" aria-label={copy.leave.button} onClick={() => setLeaving(true)} className="flex size-8 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/15"><LogOut className="size-4" /></button>}

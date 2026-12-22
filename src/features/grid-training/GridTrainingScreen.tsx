@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useLocale } from '@/contexts/LocaleContext';
-import { useUserPreferences } from '@/lib/preferences/userPreferences';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useAuthStore } from '@/stores/auth.store';
 import { useAuthPromptStore } from '@/stores/authPrompt.store';
@@ -48,7 +47,6 @@ export function GridTrainingScreen({ onComplete, variant = 'member' }: { onCompl
   const isMember = useAuthStore((s) => s.status) === 'authenticated';
   const openAuthPrompt = useAuthPromptStore((s) => s.open);
   const { player } = usePlayer();
-  const { musicEnabled } = useUserPreferences();
   const selfName = isMember && variant === 'member' ? player.username : t('training.auctionYou');
   const selfCustomization = isMember && variant === 'member' ? (player.avatarCustomization ?? { base: player.avatar }) : { base: player.avatar };
   const access = isMember ? 'member' : 'guest';
@@ -189,7 +187,6 @@ export function GridTrainingScreen({ onComplete, variant = 'member' }: { onCompl
       <KickoffCountdownOverlay
         countdownDisplay={gateSeconds}
         phase="kickoff"
-        music={musicEnabled}
         durationMs={5_000}
         runKey="training-kickoff"
         playerName={selfName}

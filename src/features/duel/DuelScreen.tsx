@@ -1,5 +1,6 @@
 "use client";
 
+import { useBgm } from "@/lib/sounds/useGameSounds";
 import { RoomConnecting } from "@/features/room/RoomConnecting";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { reloadGame } from "@/lib/reloadGame";
@@ -72,6 +73,7 @@ function DuelRoom({ matchId }: { matchId: string }) {
   }, [loading, attempt]);
 
   const live = snapshot?.status === "active" || snapshot?.status === "countdown" || snapshot?.status === "paused";
+  useBgm("match", !fatal && (live || snapshot?.status === "ready"));
   const exit = () => {
     if (live) {
       setConfirmLeave(true);

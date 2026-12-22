@@ -1,5 +1,6 @@
 "use client";
 
+import { SoundButton } from "@/features/auction/components/shared/AuctionAudioControl";
 import { LeaveMatchModal } from "@/features/room/LeaveMatchModal";
 import { AnimatePresence, motion } from "motion/react";
 import { Loader2, X } from "lucide-react";
@@ -82,6 +83,7 @@ export function DuelMatchView({ snapshot, locale, copy, secondsLeft, connected, 
       <header className="relative z-40 flex items-center gap-3">
         <button type="button" onClick={onExit} aria-label={live ? copy.forfeit.button : copy.result.exit} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-4" /></button>
         <p className="min-w-0 flex-1 truncate text-[13px] font-black uppercase tracking-wide" style={poppins}>{copy.games[snapshot.game]}</p>
+        <SoundButton className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" />
         {live && actionable && secondsLeft !== null && <Clock seconds={secondsLeft} copy={copy} />}
       </header>
 

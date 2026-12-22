@@ -94,7 +94,7 @@ vi.mock('@/lib/queries/ranked.queries', () => ({
   useRankedProfile: () => ({ data: null }),
 }));
 
-vi.mock('@/lib/sounds/useGameSounds', () => ({
+vi.mock('@/lib/sounds/useGameSounds', async (importOriginal) => ({ ...(await importOriginal<object>()),
   useGameSounds: () => ({
     playSfx: vi.fn(),
     playBgm: vi.fn(),

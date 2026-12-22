@@ -1,5 +1,7 @@
 "use client";
 
+import { setAudioChannel } from '@/lib/sounds/gameSounds';
+import { useEffectsOn, useMusicOn } from '@/lib/sounds/useGameSounds';
 import { DeviceNotifications } from "./components/DeviceNotifications";
 import { latinDigits } from "@/lib/i18n/digits";
 import { useAuthStore } from "@/stores/auth.store";
@@ -74,8 +76,11 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
   }, []);
 
   // Preferences state - initialized from storage
-  const [soundEnabled, setSoundEnabled] = useState(DEFAULT_USER_PREFERENCES.soundEnabled);
-  const [musicEnabled, setMusicEnabled] = useState(DEFAULT_USER_PREFERENCES.musicEnabled);
+  // Sound is the same two switches as inside a match: a game left muted reads off here too.
+  const soundEnabled = useEffectsOn();
+  const musicEnabled = useMusicOn();
+  const setSoundEnabled = (on: boolean) => setAudioChannel('effects', on);
+  const setMusicEnabled = (on: boolean) => setAudioChannel('music', on);
   const [invitesEnabled, setInvitesEnabled] = useState(DEFAULT_USER_PREFERENCES.invitesEnabled);
   const [questAlertsEnabled, setQuestAlertsEnabled] = useState(DEFAULT_USER_PREFERENCES.questAlertsEnabled);
   const [pingIndicatorEnabled, setPingIndicatorEnabled] = useState(DEFAULT_USER_PREFERENCES.pingIndicatorEnabled);
@@ -118,8 +123,6 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
   useEffect(() => {
     const savedPrefs = getUserPreferences();
     queueMicrotask(() => {
-      setSoundEnabled(savedPrefs.soundEnabled);
-      setMusicEnabled(savedPrefs.musicEnabled);
       setInvitesEnabled(savedPrefs.invitesEnabled);
       setQuestAlertsEnabled(savedPrefs.questAlertsEnabled);
       setPingIndicatorEnabled(savedPrefs.pingIndicatorEnabled);
@@ -133,16 +136,14 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
       return;
     }
 
-    // Only the switches on this page: the rest (the auction host's voice) keep what the player chose elsewhere.
+    // Only the switches on this page: the rest (sound, the auction host's voice) keep what the player chose elsewhere.
     const prefs: Partial<UserPreferences> = {
-      soundEnabled,
-      musicEnabled,
       invitesEnabled,
       questAlertsEnabled,
       pingIndicatorEnabled,
     };
     setUserPreferences(prefs);
-  }, [soundEnabled, musicEnabled, invitesEnabled, questAlertsEnabled, pingIndicatorEnabled]);
+  }, [invitesEnabled, questAlertsEnabled, pingIndicatorEnabled]);
 
   useEffect(() => {
     if (!canUseGeorgianPhoneAuth && phoneDialogOpen) {

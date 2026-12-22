@@ -1,5 +1,6 @@
 'use client';
 
+import { SoundButton } from '@/features/auction/components/shared/AuctionAudioControl';
 import { footballText } from '@/components/game/FootballText';
 import { useEffect, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
@@ -71,7 +72,7 @@ export function GauntletHeader({
         </div>
       ) : (
         <div className="mx-auto mt-2 flex max-w-3xl items-center justify-between gap-2 px-4 font-poppins text-[11px] font-bold uppercase tracking-wide text-white/50">
-          <span>{rankPill}</span>
+          <span className="flex items-center gap-2"><SoundButton className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20" />{rankPill}</span>
           <span className="font-poppins text-[15px] font-black tabular-nums text-white">
             {t('weekendLeague.gPointsWord', { n: score })}
           </span>

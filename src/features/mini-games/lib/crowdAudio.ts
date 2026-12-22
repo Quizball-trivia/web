@@ -1,7 +1,7 @@
 'use client';
 
 import { Howl, Howler } from 'howler';
-import { isMuted, stopBgm } from '@/lib/sounds/gameSounds';
+import { areEffectsOn, stopBgm, subscribeMuted } from '@/lib/sounds/gameSounds';
 
 /**
  * Free Kicks stadium audio.
@@ -31,6 +31,8 @@ let cheer: Howl | null = null;
 let cash: Howl | null = null;
 let mood: CrowdMood = 'idle';
 let started = false;
+/** Between startCrowd and stopCrowd: a game with a crowd is on screen. */
+let inStadium = false;
 const timers: number[] = [];
 
 /** User volume scales (0..1), persisted. Crowd covers ambience + cheers,
@@ -77,7 +79,7 @@ function killStrayAudio() {
   const howls = (Howler as unknown as { _howls?: HowlWithSrc[] })._howls?.slice() ?? [];
   for (const sound of howls) {
     const src = srcOf(sound);
-    if (/crowd-loop|cheer\.wav|groan\.wav|ranked_demo|quizball-search|gameplay_soundtrack|football[_-]quiz[_-]anthem|World Cup|Quizup/i.test(src)) {
+    if (/crowd-loop|cheer\.wav|groan\.wav|World Cup|Quizup/i.test(src)) {
       sound.stop();
       sound.unload();
     }
@@ -112,7 +114,8 @@ export function startCrowd() {
     killStrayAudio();
     started = true;
   }
-  if (isMuted()) return;
+  inStadium = true;
+  if (!areEffectsOn()) return;
   ensureCrowd();
   if (ambience && !ambience.playing()) {
     ambTarget = AMB_IDLE;
@@ -125,7 +128,7 @@ export function startCrowd() {
 export function setCrowdMood(next: CrowdMood) {
   if (typeof window === 'undefined' || next === mood) return;
   mood = next;
-  if (isMuted()) return;
+  if (!areEffectsOn()) return;
   ensureCrowd();
   const amb = ambience!;
   switch (next) {
@@ -170,7 +173,7 @@ export function setCrowdMood(next: CrowdMood) {
 }
 
 export function playKick() {
-  if (typeof window === 'undefined' || isMuted() || sfxScale === 0) return;
+  if (typeof window === 'undefined' || !areEffectsOn() || sfxScale === 0) return;
   ensureKick();
   kick?.stop();
   kick?.volume(KICK_VOL * sfxScale);
@@ -178,7 +181,7 @@ export function playKick() {
 }
 
 export function playCash() {
-  if (typeof window === 'undefined' || isMuted() || sfxScale === 0) return;
+  if (typeof window === 'undefined' || !areEffectsOn() || sfxScale === 0) return;
   ensureCrowd();
   cash?.stop();
   cash?.volume(CASH_VOL * sfxScale);
@@ -186,6 +189,7 @@ export function playCash() {
 }
 
 export function stopCrowd() {
+  inStadium = false;
   timers.forEach((id) => window.clearTimeout(id));
   timers.length = 0;
   mood = 'idle';
@@ -202,4 +206,9 @@ export function stopCrowd() {
 if (typeof window !== 'undefined') {
   loadLevels();
   killStrayAudio();
+  // Switched off while the crowd is singing: it stops there. Back on: the stadium fills again.
+  subscribeMuted(() => {
+    if (!areEffectsOn()) { ambience?.pause(); cheer?.stop(); kick?.stop(); cash?.stop(); }
+    else if (inStadium) startCrowd();
+  });
 }
