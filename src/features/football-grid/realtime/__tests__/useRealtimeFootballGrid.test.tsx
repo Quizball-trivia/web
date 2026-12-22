@@ -172,6 +172,29 @@ describe('useRealtimeFootballGrid', () => {
       expect([starts(), result.current.refused]).toEqual([[undefined], true]);
     });
 
+    it('gone before the reloaded page asked for it: the screen lets go', () => {
+      vi.useFakeTimers();
+      reload.next = true;
+      const { result } = open();
+      act(() => { vi.advanceTimersByTime(500); });
+      expect(starts()).toEqual([true]);
+      say({ state: 'idle', searchId: 's1' });
+      say({ state: 'idle', searchId: null });
+      act(() => { vi.advanceTimersByTime(3_000); });
+      expect(result.current.refused).toBe(true);
+    });
+
+    it('the end of an older search is no answer to a new press', () => {
+      vi.useFakeTimers();
+      const { result } = open();
+      act(() => { vi.advanceTimersByTime(500); });
+      say({ state: 'idle', searchId: 's-old' });
+      act(() => { vi.advanceTimersByTime(3_000); });
+      expect(result.current.refused).toBe(false);
+      act(() => { (socket.on.mock.calls.filter(([event]) => event === 'connect').at(-1)![1] as () => void)(); });
+      expect(starts()).toHaveLength(2);
+    });
+
     it('ended with a reason: the reason stays on screen', () => {
       vi.useFakeTimers();
       const { result } = open();
