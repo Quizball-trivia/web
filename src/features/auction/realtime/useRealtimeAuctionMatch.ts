@@ -176,8 +176,13 @@ export type AuctionSearchState = {
   countdownEndsAtMs?: number | null;
 };
 
-/** The last search this tab cancelled by name: the answer may reach a page opened since. */
-let lastCancelledSearchId: string | null = null;
+/** The last cancel this tab sent, `searchId` null when it knew none: what the server still says about that search may reach a page opened since. */
+let lastCancel: { searchId: string | null; at: number } | null = null;
+const CANCEL_ECHO_MS = 10_000;
+export function __forgetAuctionCancel(): void {
+  lastCancel = null;
+}
+const recentCancel = () => (lastCancel && Date.now() - lastCancel.at < CANCEL_ECHO_MS ? lastCancel : null);
 
 export function useRealtimeAuctionMatch({
   enabled,
@@ -296,11 +301,11 @@ export function useRealtimeAuctionMatch({
   const soloPickSentRef = useRef<string | null>(null);
   const publicStateRef = useRef<AuctionRealtimeState['publicState']>(null);
   const searchRef = useRef<AuctionSearchState | null>(null);
+  /** Cancelled here. An end the server reports is never as final: this page's start may still be answered. */
   const searchCancelledRef = useRef(false);
-  /** A search that ended while this page waited for the answer to its own start, whose id it does not know yet. */
-  const endedBeforeAnswerRef = useRef<string | null>(null);
-  /** Ended by an answer that names no search, which may be to the page before's cancel: this start may still be served. */
-  const endUnsureRef = useRef(false);
+  const endedSearchIdRef = useRef<string | null>(null);
+  /** This page's start went out and nothing sure has answered it: a search nobody shows may come of it. */
+  const startUnansweredRef = useRef(false);
   const ignoredMatchIdsRef = useRef(new Set<string>());
   const lastUiReadyAckKeyRef = useRef<string | null>(null);
   const revealReadyKeyRef = useRef<string | null>(null);
@@ -383,12 +388,13 @@ export function useRealtimeAuctionMatch({
     const searchId = searchRef.current?.searchId;
     socket.emit(event, { locale: locale, formation, ...(startSentRef.current ? { resume: true, ...(searchId ? { searchId } : {}) } : {}) });
     startSentRef.current = true;
+    startUnansweredRef.current = true;
   }, [formation, locale, socket]);
 
   // Named, as the server may have lost it with the connection while this page is asking for it back.
   const emitSearchCancel = useCallback(() => {
     const searchId = searchRef.current?.searchId;
-    lastCancelledSearchId = searchId ?? null;
+    lastCancel = { searchId: searchId ?? null, at: Date.now() };
     if (searchId) socket.emit('auction:search_cancel', { searchId });
     else socket.emit('auction:search_cancel');
   }, [socket]);
@@ -468,7 +474,6 @@ export function useRealtimeAuctionMatch({
     }
 
     searchCancelledRef.current = false;
-    endUnsureRef.current = false;
     if (matchmakingMode === 'search') {
       setSearchValue({
         phase: 'starting',
@@ -671,7 +676,7 @@ export function useRealtimeAuctionMatch({
     if (
       matchmakingMode !== 'search' ||
       !activeSearch ||
-      (activeSearch.phase === 'cancelled' && !endUnsureRef.current) ||
+      (activeSearch.phase === 'cancelled' && (!startUnansweredRef.current || startRefusedRef.current)) ||
       activeSearch.phase === 'match_found' ||
       publicStateRef.current ||
       searchCancelledRef.current
@@ -965,11 +970,21 @@ export function useRealtimeAuctionMatch({
       });
     };
     // Another tab's search too: what this page sends after it is that search going on.
-    const followSearch = () => {
+    const followSearch = (payload: AuctionSearchStartedPayload | AuctionSearchStatusPayload) => {
+      const cancelled = recentCancel();
+      // The search just cancelled, or before this page asked for anything what may be it.
+      if (cancelled && (payload.searchId === cancelled.searchId || (!cancelled.searchId && autoStartTimerRef.current))) return;
+      if (payload.searchId && payload.searchId === endedSearchIdRef.current) {
+        endSearch(payload.searchId);
+        return;
+      }
+      setError(null);
+      setSearchValue(toAuctionSearchState('queued', payload));
       startRequestedRef.current = true;
       startSentRef.current = true;
       startRefusedRef.current = false;
-      endUnsureRef.current = false;
+      // Right after a cancel that knew no id this may be that search, and not the answer.
+      startUnansweredRef.current = Boolean(cancelled && !cancelled.searchId);
       setBlockedBy(null);
     };
     const onSearchStarted = (payload: AuctionSearchStartedPayload) => {
@@ -979,20 +994,12 @@ export function useRealtimeAuctionMatch({
       // a queued/searching state (a late search echo after reconnect would
       // otherwise flip "3 found" back to "preparing").
       if (searchRef.current?.phase === 'match_found') return;
-      if (payload.searchId && payload.searchId === endedBeforeAnswerRef.current) {
-        endSearch(payload.searchId);
-        return;
-      }
-      setError(null);
-      setSearchValue(toAuctionSearchState('queued', payload));
-      followSearch();
+      followSearch(payload);
     };
     const onSearchStatus = (payload: AuctionSearchStatusPayload) => {
       if (searchCancelledRef.current || externalMatchActiveRef.current) return;
       if (searchRef.current?.phase === 'match_found') return;
-      setError(null);
-      setSearchValue(toAuctionSearchState('queued', payload));
-      followSearch();
+      followSearch(payload);
     };
     const onMatchFound = (payload: AuctionMatchFoundPayload) => {
       if (searchCancelledRef.current) {
@@ -1063,22 +1070,23 @@ export function useRealtimeAuctionMatch({
       }, MATCH_FOUND_REJOIN_DELAY_MS);
     };
     const onSearchCancelled = (payload: AuctionSearchCancelledPayload) => {
+      const { searchId } = payload;
+      const cancelled = recentCancel();
       // This page has asked for nothing yet: the answer to a cancel of the page before.
-      if (autoStartTimerRef.current && (!payload.searchId || payload.searchId === lastCancelledSearchId)) return;
-      // The one before it (just cancelled, and Play pressed again): the server still answers this start.
-      const starting = matchmakingMode === 'practice' ? startRequestedRef.current && !searchRef.current : searchRef.current?.phase === 'starting';
-      if (starting && !startRefusedRef.current && payload.searchId) {
-        endedBeforeAnswerRef.current = payload.searchId;
+      if (autoStartTimerRef.current && (!searchId || (cancelled && (!cancelled.searchId || cancelled.searchId === searchId)))) return;
+      const shown = searchRef.current;
+      // The server names the search that ended, and answers every start: neither the one on screen nor one still
+      // waiting for its answer ends with another.
+      const waiting = startUnansweredRef.current && !startRefusedRef.current;
+      const showsAnother = Boolean(shown?.searchId) && shown?.phase !== 'cancelled' && shown?.searchId !== searchId;
+      if (showsAnother || (waiting && searchId && shown?.searchId !== searchId)) {
+        endedSearchIdRef.current = searchId ?? endedSearchIdRef.current;
         return;
       }
-      endSearch(payload.searchId);
-      if (starting && !startRefusedRef.current) {
-        endUnsureRef.current = true;
-        searchCancelledRef.current = false;
-      }
+      endSearch(searchId);
     };
     const endSearch = (searchId: string | null) => {
-      searchCancelledRef.current = true;
+      endedSearchIdRef.current = searchId ?? endedSearchIdRef.current;
       startRequestedRef.current = false;
       dropAutoStart();
       activeMatchIdRef.current = null;
@@ -1246,7 +1254,7 @@ export function useRealtimeAuctionMatch({
         matchFoundRejoinTimerRef.current = null;
       }
     };
-  }, [dropAutoStart, humanAvatarSeed, locale, matchmakingMode, selfUserId, setPendingTurnActionValue, setSearchValue, socket, updateServerTimeOffset]);
+  }, [dropAutoStart, humanAvatarSeed, locale, selfUserId, setPendingTurnActionValue, setSearchValue, socket, updateServerTimeOffset]);
 
   const actions = useMemo<AuctionActions>(() => ({
     startGame: () => {
@@ -1339,7 +1347,6 @@ export function useRealtimeAuctionMatch({
     cancelSearch: () => {
       dropAutoStart();
       searchCancelledRef.current = true;
-      endUnsureRef.current = false;
       startRequestedRef.current = false;
       activeMatchIdRef.current = null;
       setSearchValue((searchRef.current && {

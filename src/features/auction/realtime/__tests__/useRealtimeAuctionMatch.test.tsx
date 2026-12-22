@@ -9,7 +9,7 @@ import type {
 import { LAST_AUCTION_MATCH_KEY } from '@/stores/auctionActiveMatch.store';
 const reload = vi.hoisted(() => ({ next: false }));
 vi.mock('@/lib/realtime/pageReload', () => ({ takePageReload: () => { const was = reload.next; reload.next = false; return was; } }));
-import { useRealtimeAuctionMatch } from '../useRealtimeAuctionMatch';
+import { __forgetAuctionCancel, useRealtimeAuctionMatch } from '../useRealtimeAuctionMatch';
 
 type Handler = (payload?: unknown) => void;
 
@@ -149,6 +149,7 @@ function matchState(overrides: Partial<PublicAuctionMatchState> = {}): PublicAuc
 describe('useRealtimeAuctionMatch', () => {
   beforeEach(() => {
     socketMock.reset();
+    __forgetAuctionCancel();
     reconnectSocketMock.mockClear();
     loggerWarnMock.mockClear();
   });
@@ -374,6 +375,64 @@ describe('useRealtimeAuctionMatch', () => {
     act(() => { socketMock.trigger('auction:search_cancelled', { searchId: null, reason: 'cancelled' }); });
     act(() => { socketMock.trigger('auction:search_start', started('s2')); });
     expect(result.current.search).toMatchObject({ phase: 'queued', searchId: 's2' });
+  });
+
+  it.each(['known', 'unknown'])('opened again right after a cancel (id %s): the old search\'s last line-up is not taken over', (id) => {
+    vi.useFakeTimers();
+    const before = openSearch();
+    act(() => { vi.advanceTimersByTime(3_000); });
+    if (id === 'known') act(() => { socketMock.trigger('auction:search_start', started('s1')); });
+    act(() => { before.result.current.actions.cancelSearch?.(); });
+    before.unmount();
+    socketMock.emit.mockClear();
+    const { result } = openSearch();
+    act(() => { vi.advanceTimersByTime(200); });
+    act(() => { socketMock.trigger('auction:search_status', started('s1')); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: 's1', reason: 'cancelled' }); });
+    act(() => { vi.advanceTimersByTime(3_000); });
+    expect(sent('auction:search_start')).toHaveLength(1);
+    act(() => { socketMock.trigger('auction:search_start', started('s2')); });
+    expect(result.current.search).toMatchObject({ phase: 'queued', searchId: 's2' });
+  });
+
+  it('two ends that name no search (the stopped start, and its cancel): this start is still shown, or cancelled on leaving', () => {
+    vi.useFakeTimers();
+    const { result, unmount } = openSearch();
+    act(() => { vi.advanceTimersByTime(3_000); });
+    for (let i = 0; i < 2; i += 1) act(() => { socketMock.trigger('auction:search_cancelled', { searchId: null, reason: 'cancelled' }); });
+    act(() => { socketMock.trigger('auction:search_start', started('s2')); });
+    expect(result.current.search).toMatchObject({ phase: 'queued', searchId: 's2' });
+    unmount();
+    expect(sent('auction:search_cancel')).toEqual([['auction:search_cancel', { searchId: 's2' }]]);
+  });
+
+  it('the search cancelled before its id was known turns up as this page\'s: its end does not hide the real answer', () => {
+    vi.useFakeTimers();
+    const before = openSearch();
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { before.result.current.actions.cancelSearch?.(); });
+    before.unmount();
+    const { result, unmount } = openSearch();
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_start', started('s1')); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: 's1', reason: 'cancelled' }); });
+    socketMock.emit.mockClear();
+    expect(result.current.search?.phase).toBe('cancelled');
+    act(() => { socketMock.trigger('auction:search_start', started('s2')); });
+    expect(result.current.search).toMatchObject({ phase: 'queued', searchId: 's2' });
+    unmount();
+    expect(sent('auction:search_cancel')).toHaveLength(1);
+  });
+
+  it('an end that names no search is not that of one already on screen', () => {
+    vi.useFakeTimers();
+    const { result, unmount } = openSearch();
+    act(() => { vi.advanceTimersByTime(3_000); });
+    act(() => { socketMock.trigger('auction:search_start', started('s2')); });
+    act(() => { socketMock.trigger('auction:search_cancelled', { searchId: null, reason: 'cancelled' }); });
+    expect(result.current.search).toMatchObject({ phase: 'queued', searchId: 's2' });
+    unmount();
+    expect(sent('auction:search_cancel')).toEqual([['auction:search_cancel', { searchId: 's2' }]]);
   });
 
   it('left before that answer came: whatever it started is cancelled', () => {
