@@ -38,7 +38,13 @@ export function TttDemo({ auto, tier, reduced }: { auto: Autopilot; tier: StageT
   const missId = missed?.id ?? null;
   const missBy = missed?.by;
   const missCell = missed?.cell ?? null;
-  const miss = useMemo<GridMiss | null>(() => (missId !== null && missBy ? { key: String(missId), userId: userOf(missBy), cell: missCell } : null), [missId, missBy, missCell]);
+  // A refused footballer who is already on the board: the wall says so and, for your own answer, rings his square.
+  const usedNote = state.note?.code === 'used' && state.note.by === missBy ? state.note : null;
+  const usedAt = usedNote ? (usedNote.by === 'you' ? state.cells.findIndex((c) => !!c && usedNote.text.startsWith(c.name)) : -1) : null;
+  const miss = useMemo<GridMiss | null>(
+    () => (missId !== null && missBy ? { key: String(missId), userId: userOf(missBy), cell: missCell, ...(usedAt !== null ? { used: { cell: usedAt >= 0 ? usedAt : null } } : {}) } : null),
+    [missId, missBy, missCell, usedAt],
+  );
   const [picked, setPicked] = useState<{ cell: number; turn: number } | null>(null);
   const [answer, setAnswer] = useState('');
   const mineToPlay = live && state.turn === 'you' && !auto;
@@ -92,7 +98,8 @@ export function TttDemo({ auto, tier, reduced }: { auto: Autopilot; tier: StageT
           onSelect={(cell) => { setPicked({ cell, turn: state.turnNumber }); setAnswer(''); }}
           renderPortrait={(c) => <AvatarDisplay customization={footballerFace(c.displayName ?? c.footballPlayerId)} size="sm" className="size-12 bg-white/15 ring-2 ring-white/60" />} />
       )}
-      foot={!over && <FootballGridTurnPanel state={grid} locale={locale} isMyTurn={mineToPlay} selectedCell={selected} answer={answer} onAnswerChange={setAnswer} onSubmit={submit} onCancel={() => setPicked(null)} roster={roster} />}
+      foot={!over && <FootballGridTurnPanel state={grid} locale={locale} isMyTurn={mineToPlay} selectedCell={selected} answer={answer} onAnswerChange={setAnswer} onSubmit={submit} onCancel={() => setPicked(null)} roster={roster}
+        refusal={missBy === 'you' && state.note?.by === 'you' && (state.note.code === 'used' || state.note.code === 'wrong') ? (state.note.code === 'used' ? 'already_used' : 'wrong') : null} />}
       overlay={result && over && (
         <div className="fixed inset-x-0 bottom-0 z-[60] mx-auto w-full max-w-[28rem] px-4 pb-6 pt-12 text-center" style={{ background: 'linear-gradient(to top, rgba(5,11,18,0.97) 72%, rgba(5,11,18,0))' }}>
           <GridResultHero copy={copy} title={completionTitle(grid.completionReason, won, state.status === 'drawn', copy, gridSeries(state), SELF_ID)} tone={state.status === 'drawn' ? 'draw' : won ? 'win' : 'loss'}
