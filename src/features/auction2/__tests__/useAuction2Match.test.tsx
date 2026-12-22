@@ -52,6 +52,24 @@ describe('useAuction2Match', () => {
     expect(stored()).toBeNull();
   });
 
+  it('a podium whose pay is still on its way asks for it until it is there', () => {
+    vi.useFakeTimers();
+    try {
+      const { result } = open();
+      act(() => net.fire('auction2:state', state('m1', 'finished', 2)));
+      act(() => net.fire('auction2:finished', { matchId: 'm1', rank: 1, coins: 0, auctionPoints: null, payoutPending: true }));
+      net.socket.emit.mockClear();
+      act(() => { vi.advanceTimersByTime(20_000); });
+      expect(net.socket.emit.mock.calls).toEqual([['auction2:sync', { matchId: 'm1' }]]);
+      act(() => net.fire('auction2:finished', { matchId: 'm1', rank: 1, coins: 300, auctionPoints: 20 }));
+      act(() => { vi.advanceTimersByTime(60_000); });
+      expect(net.socket.emit).toHaveBeenCalledTimes(1);
+      expect(result.current.finished?.coins).toBe(300);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('a match this player has no seat in is not remembered', () => {
     open();
     const other = state('m1');

@@ -495,6 +495,21 @@ describe('AuctionFlowScreen live mode', () => {
     }
   });
 
+  it('a classic table that arrives before the retry is not searched over', () => {
+    vi.useFakeTimers();
+    const retry = vi.fn();
+    try {
+      realtimeMock.result = { state: null, humanPlayerId: null, status: 'error', error: 'Already in a match', blockedBy: 'match', actions: { retry } } as never;
+      const view = render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      realtimeMock.result = { ...(realtimeMock.result as unknown as object), state: { phase: 'matchmaking', players: [] } } as never;
+      view.rerender(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      act(() => { vi.advanceTimersByTime(2_100); });
+      expect(retry).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('a match of another game: back to Play, where the way into it is, and no error on the way', () => {
     realtimeMock.result = { state: null, humanPlayerId: null, status: 'error', error: 'Already in a match', blockedBy: 'elsewhere' };
     render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);

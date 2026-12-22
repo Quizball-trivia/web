@@ -417,7 +417,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
   }, [actions]);
   const retryRef = useRef(handleRetrySearch);
   useEffect(() => { retryRef.current = handleRetrySearch; }, [handleRetrySearch]);
-  const retryingBlocked = blockedBy === 'match' && !auction2Seated && blockedTries < BLOCKED_AUTO_RETRIES;
+  const retryingBlocked = blockedBy === 'match' && !auction2Seated && !state && blockedTries < BLOCKED_AUTO_RETRIES;
   useEffect(() => {
     if (!retryingBlocked) return;
     const timer = window.setTimeout(() => {

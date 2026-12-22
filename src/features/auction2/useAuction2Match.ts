@@ -60,6 +60,8 @@ function rememberAuctionMatch(matchId: string): void {
   try { window.sessionStorage.setItem(LAST_AUCTION_MATCH_KEY, matchId); } catch { /* storage unavailable */ }
 }
 
+const PAY_CHECK_MS = 20_000;
+
 function rememberedAuctionMatch(): string | null {
   try { return window.sessionStorage.getItem(LAST_AUCTION_MATCH_KEY); } catch { return null; }
 }
@@ -190,6 +192,14 @@ export function useAuction2Match(params: {
       socket.off('connect', sync);
     };
   }, [enabled, selfUserId, socket]);
+
+  // Paid a little later than the result (the database was away): nothing announces it, so an open podium asks.
+  const payAwaited = enabled && finished?.payoutPending ? finished.matchId : null;
+  useEffect(() => {
+    if (!payAwaited) return;
+    const timer = window.setInterval(() => { if (socket.connected) socket.emit('auction2:sync', { matchId: payAwaited }); }, PAY_CHECK_MS);
+    return () => window.clearInterval(timer);
+  }, [payAwaited, socket]);
 
   // Leaving the screen inside the app: the rejoin banner leads back from here on. A reload never gets here.
   useEffect(() => () => {

@@ -378,6 +378,18 @@ describe('Grid ready and handoff retry recovery', () => {
     hook.unmount();
   });
 
+  it('sends a search started offline once, when the connection is back', () => {
+    socket.connected = false;
+    const hook = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en', autoStart: false }));
+    const starts = () => socket.emit.mock.calls.filter(([name]) => name === 'grid:search_start');
+    act(() => hook.result.current.actions.startSearch());
+    expect(starts()).toHaveLength(0);
+    socket.connected = true;
+    act(() => { (socket.on.mock.calls.filter(([name]) => name === 'connect').at(-1)![1] as () => void)(); });
+    expect(starts()).toHaveLength(1);
+    hook.unmount();
+  });
+
   it('does not buffer retries offline and resumes with the same ID on reconnect', () => {
     useFootballGridStore.getState().setState(waiting('loading'));
     const hook = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en', autoStart: false }));

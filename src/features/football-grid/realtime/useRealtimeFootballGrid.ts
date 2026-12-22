@@ -84,6 +84,8 @@ export function useRealtimeFootballGrid({
   const startPendingRef = useRef(false);
   const emitStart = useCallback(() => {
     startPendingRef.current = true;
+    // Sent offline it would wait in the socket's buffer and go out next to the one the reconnect sends.
+    if (!socket.connected) return;
     if (startMode === 'practice_bot') socket.emit('grid:practice_bot_start', { locale, theme });
     else socket.emit('grid:search_start', { locale, theme });
   }, [locale, socket, startMode, theme]);
