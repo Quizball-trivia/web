@@ -6,6 +6,7 @@ import { CELEBRATIONS, DRIBBLE_STYLES, GOAL_STYLES, LOOSE_STYLES, MOVE_S, SAVE_S
 import { BOX_MISSES } from '../zoneMatch3d.shots';
 import { NO_CARDS } from '../zoneMatch3d.fx';
 import { scriptTime } from '../zoneMatch3d.script';
+import { TRACK_W } from '@/features/stadium/stadium3d.layout';
 
 const SIDES: ZoneSide[] = ['player', 'opponent'];
 const ZONES: AttackZone[] = ['own', 'centre', 'opponent'];
@@ -123,6 +124,34 @@ describe('outcome variety', () => {
           }
         }
       }
+    }
+  });
+
+  it('a ball that goes out leaves the picture behind the boards and comes back over them', () => {
+    // The LED boards behind the goals (Stadium3D): 1.1 in from the edge of the track, 0.975 high.
+    const board = TRACK_W.hx - 1.1;
+    for (const attacker of SIDES) {
+      const from: Possession = { attacker, zone: 'opponent' };
+      const keeper: ZoneSide = attacker === 'player' ? 'opponent' : 'player';
+      let away = 0;
+      for (const script of [...variants(from, keeper, SAVE_STYLES.length), ...variants(from, null, BOX_MISSES.length)]) {
+        let last: { x: number; y: number } | null = null;
+        for (let t = 0; t < script.end; t += 1 / 240) {
+          const b = script.ball(t);
+          if (b.kind !== 'at') { last = null; continue; }
+          const now = { x: Math.abs(b.x), y: b.y };
+          if (last && now.y > 0 && last.y > 0 && now.x > board !== last.x > board) expect(now.y - 0.17, `${script.kind} over the boards at ${t.toFixed(2)}`).toBeGreaterThan(0.95);
+          // Put away, or brought back: from behind the boards (or high in the stand).
+          if (last && now.y > 0 !== last.y > 0) {
+            away += 1;
+            const seen = now.y > 0 ? now : last;
+            expect(seen.x, `${script.kind} at ${t.toFixed(2)}`).toBeGreaterThan(board + 0.3);
+          }
+          last = now;
+        }
+      }
+      // Out and back: tipped over, round the post, over the bar, wide.
+      expect(away).toBe(8);
     }
   });
 
