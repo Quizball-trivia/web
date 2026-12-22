@@ -2106,8 +2106,8 @@ export interface ClientToServerEvents {
   'grid:challenge_waive': (data: FootballGridVersionedCommandPayload) => void;
   'grid:resync': (data: { matchId: string }) => void;
   'grid:completed_ack': (data: { matchId: string; terminalStateVersion: number; ackToken: string }) => void;
-  /** `onlyIfUnopened`: the leftover of a cancelled search; ends the match only if this player never opened it. */
-  'grid:forfeit': (data: FootballGridVersionedCommandPayload & { onlyIfUnopened?: boolean }) => void;
+  /** `onlyIfUnopened`: the leftover of a cancelled search; ends the match only if this player never opened it, and only that search's when `searchId` names it. */
+  'grid:forfeit': (data: FootballGridVersionedCommandPayload & { onlyIfUnopened?: boolean; searchId?: string }) => void;
   'grid:options_request': (data: { matchId: string; cellIndex: number }) => void;
   'grid:answers_request': (data: { matchId: string; cellIndex: number }) => void;
   'grid:review_request': (data: { matchId: string }) => void;

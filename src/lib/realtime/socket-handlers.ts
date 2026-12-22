@@ -940,6 +940,8 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
         if (data.state === 'searching') socket.emit('grid:search_cancel', { searchId: data.searchId });
       }
     }
+    // Over, even where the screen has moved on to another search and ignores this one.
+    if (data.state === 'idle' && data.searchId && data.searchId === gridStore.searchCancellationId) gridStore.forgetSearchCancellation();
     gridStore.setSearchState(data);
   });
   socket.on('grid:match_found', (data: FootballGridMatchFoundPayload) => {
@@ -965,6 +967,7 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
         commandId: createRealtimeCommandId(),
         expectedStateVersion: data.state.stateVersion,
         onlyIfUnopened: true,
+        ...(gridStore.searchCancellationId ? { searchId: gridStore.searchCancellationId } : {}),
       });
       gridStore.dropCancelledMatch(data.matchId);
       return;

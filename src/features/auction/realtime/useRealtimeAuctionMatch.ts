@@ -663,6 +663,7 @@ export function useRealtimeAuctionMatch({
       matchmakingMode !== 'search' ||
       !activeSearch ||
       activeSearch.phase === 'cancelled' ||
+      activeSearch.phase === 'match_found' ||
       publicStateRef.current ||
       searchCancelledRef.current
     ) {

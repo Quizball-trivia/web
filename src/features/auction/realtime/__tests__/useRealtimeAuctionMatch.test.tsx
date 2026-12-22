@@ -347,6 +347,17 @@ describe('useRealtimeAuctionMatch', () => {
     expect([result.current.blockedBy, result.current.error, result.current.search?.phase]).toEqual([null, null, 'cancelled']);
   });
 
+  it('leaving after a match was found cancels nothing: another search may be running by now', () => {
+    vi.useFakeTimers();
+    const { unmount } = renderHook(() => useRealtimeAuctionMatch({
+      enabled: true, autoStart: true, matchmakingMode: 'search', externalMatchActive: true, selfUserId: 'user-1', locale: 'en', humanAvatarSeed: 'avatar-1',
+    }));
+    act(() => { vi.advanceTimersByTime(500); });
+    act(() => { socketMock.trigger('auction:match_found', { matchId: 'm1', locale: 'en', humanUserIds: ['user-1'], botCount: 2, botPlayers: [] }); });
+    unmount();
+    expect(socketMock.emit.mock.calls.filter(([name]) => name === 'auction:search_cancel')).toEqual([]);
+  });
+
   it.each(['auction:search_start', 'auction:search_status'])('another tab\'s search is not taken over under a table or its podium (%s): leaving it cancels nothing', (event) => {
     vi.useFakeTimers();
     const { result, unmount } = renderHook(() => useRealtimeAuctionMatch({

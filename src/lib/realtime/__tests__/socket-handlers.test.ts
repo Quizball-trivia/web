@@ -104,6 +104,24 @@ describe('a Tic Tac Toe search cancelled just as it was matched', () => {
     __setSocketOverride(null);
   });
 
+  it('names its search when it gives a match up, and is over once that search is', () => {
+    const { socket, fire } = createMockSocket();
+    __setSocketOverride(socket);
+    registerSocketHandlers();
+    const store = () => useFootballGridStore.getState();
+    store().setSearchState({ state: 'searching', searchId: 's1' });
+    store().requestSearchCancellation('s1');
+    fire('grid:search_state' as never, { state: 'matched', searchId: 's2' } as never);
+    fire('grid:match_found' as never, found('m2') as never);
+    expect(socket.emit).toHaveBeenCalledWith('grid:forfeit', expect.objectContaining({ matchId: 'm2', onlyIfUnopened: true, searchId: 's1' }));
+    store().clear();
+    store().requestSearchCancellation('s1');
+    fire('grid:search_state' as never, { state: 'matched', searchId: 's2' } as never);
+    fire('grid:search_state' as never, { state: 'idle', searchId: 's1' } as never);
+    expect(store().searchCancellationPending).toBe(false);
+    __setSocketOverride(null);
+  });
+
   it('leaves the search another tab started since alone', () => {
     const { socket, fire } = createMockSocket();
     __setSocketOverride(socket);
