@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { AvatarPreview } from "@/components/AvatarPreview";
 import { FIGURE_ASPECT } from "@/components/AvatarFigure";
-import { BALL_SHADE, CardRig, headTopOf, usePrefersReducedMotion, type CardRigApi } from "@/features/card-animations/CardFigure";
+import { BALL_SHADE, CardRig, headTopOf, useOnScreen, usePrefersReducedMotion, type CardRigApi } from "@/features/card-animations/CardFigure";
 import { BALL_R, type P } from "@/features/card-animations/moves";
 import { RIG_BOTTOM, RIG_LEFT, RIG_WIDTH } from "@/features/card-animations/rigBox";
 import { onFigureFrame } from "@/features/card-animations/ticker";
@@ -17,13 +17,18 @@ const HOME = 0.42;
 
 /**
  * The bundle card's player. `on`: takes the ball off the pack ([data-pack-ball] in the same [data-store-bundle]) and
- * juggles it until told to stop, then puts it back. The card carries data-ball-out while the ball is away.
+ * juggles it until told to stop or scrolled away, then puts it back. The card carries data-ball-out while the ball is
+ * away. `able`: false (sold, not for sale) drops everything at once, as reduced motion does.
  */
-export function Juggler({ customization, ball, on, show = 0, width }: { customization: AvatarCustomization; ball: string | null; on: boolean; show?: number; width: string }) {
+export function Juggler({ customization, ball, on, able = true, show = 0, width }: { customization: AvatarCustomization; ball: string | null; on: boolean; able?: boolean; show?: number; width: string }) {
   const reduce = usePrefersReducedMotion();
-  const want = on && !reduce && ball !== null;
+  const [box, setBox] = useState<HTMLElement | null>(null);
+  const onScreen = useOnScreen(box);
+  const may = able && !reduce && ball !== null;
+  const want = may && on && onScreen;
   const [playing, setPlaying] = useState(false);
   if (want && !playing) setPlaying(true);
+  if (!may && playing) setPlaying(false);
   const [rig, setRig] = useState<CardRigApi | null>(null);
   const onRig = useCallback((api: CardRigApi | null) => setRig(api), []);
   const headTop = useMemo(() => headTopOf(customization), [customization]);
@@ -95,7 +100,7 @@ export function Juggler({ customization, ball, on, show = 0, width }: { customiz
   }, [rig, headTop, show]);
 
   return (
-    <span className="relative block" style={{ width, aspectRatio: FIGURE_ASPECT }} data-juggling={playing || undefined}>
+    <span ref={setBox} className="relative block" style={{ width, aspectRatio: FIGURE_ASPECT }} data-juggling={playing || undefined}>
       {/* Both stand alike: the still one stays until the moving one is posed. */}
       <span className="absolute inset-0 block" style={{ visibility: playing && rig ? "hidden" : undefined }}><AvatarPreview customization={customization} fullBody width="100%" /></span>
       {playing && (

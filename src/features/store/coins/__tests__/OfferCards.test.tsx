@@ -14,16 +14,17 @@ const packs: CoinPackView[] = [
   { slug: "small", coins: 1000, priceCents: 100, art: "/a.webp", tag: null },
   { slug: "big", coins: 3000, priceCents: 200, art: "/b.webp", tag: "bestValue" },
 ];
-let see: (on: boolean) => void = () => {};
+const watchers = new Set<(entries: { isIntersecting: boolean }[]) => void>();
+const see = (on: boolean) => act(() => watchers.forEach((tell) => tell([{ isIntersecting: on }])));
 const media = { hover: false, reduce: false };
 beforeEach(() => {
   vi.useFakeTimers();
   Object.assign(media, { hover: false, reduce: false });
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduced") ? media.reduce : media.hover, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal("IntersectionObserver", class {
-    constructor(callback: (entries: { isIntersecting: boolean }[]) => void) { see = (on) => act(() => callback([{ isIntersecting: on }])); }
-    observe() {}
-    disconnect() { see = () => {}; }
+    constructor(private callback: (entries: { isIntersecting: boolean }[]) => void) {}
+    observe() { watchers.add(this.callback); }
+    disconnect() { watchers.delete(this.callback); }
   });
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
@@ -90,18 +91,34 @@ it("a card that cannot be bought does not show off or open", () => {
   expect(onPack).not.toHaveBeenCalled();
 });
 
-it("the player takes the ball under a mouse, never under a finger, with reduced motion, or without a ball to take", () => {
-  const withBall = { ...chest, lines: [...chest.lines, { kind: "cosmetic", slot: "ball", itemId: "classic", slug: "ball", rarity: "common" }] } as unknown as ChestView;
-  const juggles = (chests: ChestView[], pointerType: string) => {
+const withBall = { ...chest, lines: [...chest.lines, { kind: "cosmetic", slot: "ball", itemId: "classic", slug: "ball", rarity: "common" }] } as unknown as ChestView;
+const juggling = () => document.querySelector("[data-juggling]") !== null;
+const point = (pointerType: string) => fireEvent.pointerEnter(document.querySelector("[data-store-bundle]")!, { pointerType });
+
+it("the player takes the ball under a mouse, never under a finger, off screen, with reduced motion, or without a ball to take", () => {
+  const juggles = (chests: ChestView[], pointerType: string, visible = true) => {
     show({ chests });
-    fireEvent.pointerEnter(document.querySelector("[data-store-bundle]")!, { pointerType });
-    const on = document.querySelector("[data-juggling]") !== null;
+    see(visible);
+    point(pointerType);
+    const on = juggling();
     cleanup();
     return on;
   };
   expect(juggles([withBall], "mouse")).toBe(true);
   expect(juggles([withBall], "touch")).toBe(false);
+  expect(juggles([withBall], "mouse", false)).toBe(false);
   expect(juggles([chest], "mouse")).toBe(false);
   media.reduce = true;
   expect(juggles([withBall], "mouse")).toBe(false);
+});
+
+it("a bundle that stops being for sale drops the juggling at once", () => {
+  const props = { chests: [withBall], packs, offerBySlug: new Map<string, RealMoneyOffer>(), price: () => "$1", onChest: vi.fn(), onPack: vi.fn() };
+  const { rerender } = render(<OfferRows {...props} disabled={() => false} />);
+  see(true);
+  point("mouse");
+  expect(juggling()).toBe(true);
+  rerender(<OfferRows {...props} disabled={() => true} />);
+  expect(juggling()).toBe(false);
+  expect(document.querySelector("[data-ball-out]")).toBeNull();
 });
