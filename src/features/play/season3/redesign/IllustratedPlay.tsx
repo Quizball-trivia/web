@@ -15,6 +15,7 @@ import { skyShotCopy } from "@/features/sky-shot/skyShot.copy";
 import { formatAltitude, heightOfScore, MAX_SCORE, metresAt } from "@/features/sky-shot/skyShot.logic";
 import { usePlayStats } from "@/features/profile/season3/collection/api";
 import { playSlugOf, winRate } from "@/features/profile/season3/collection/playTime";
+import { useOwnStandings } from "@/features/profile/season3/useOwnBestRank";
 import { GAME_DURATIONS } from "../gameDurations";
 import { useModeRank } from "./useModeRank";
 import { useAuthStore } from "@/stores/auth.store";
@@ -57,6 +58,35 @@ function Format({ slug }: { slug: string }) {
   );
 }
 
+type Placement = { played: number; needed: number };
+
+/** Along the bottom of the card: placement games played and how many are left until the rank shows. */
+function PlacementStrip({ placement }: { placement: Placement }) {
+  const { t } = useLocale();
+  const left = Math.max(1, placement.needed - placement.played);
+  return (
+    <small className={s.strip} data-placement={placement.played}>
+      <span className={s.bars} aria-hidden>
+        {Array.from({ length: placement.needed }, (_, i) => <i key={i} data-on={i < placement.played || undefined} />)}
+      </span>
+      <strong>{t("play.rankedPlacement", { played: placement.played, required: placement.needed })}</strong>
+      <span>{t(left === 1 ? "play.matchesLeft" : "play.matchesLeftPlural", { count: left })}</span>
+    </small>
+  );
+}
+
+/** Players and match length in one plain line, while the placement strip is on the card. */
+function PlainFormat({ slug }: { slug: string }) {
+  const { t } = useLocale();
+  return (
+    <span className={s.plainFormat}>
+      {slug === "auction" ? t("playSeason3.auctionFormat") : <bdi dir="ltr">1v1</bdi>}
+      <span aria-hidden> · </span>
+      {t("profileCollection.playStats.minutes", { m: Math.round(GAME_DURATIONS[slug].medianSec / 60) })}
+    </span>
+  );
+}
+
 function RankLabel({ slug, rank, points, rate, layer }: {
   slug: string; rank?: number; points?: number; rate: number | null; layer?: boolean;
 }) {
@@ -84,12 +114,33 @@ function RankLabel({ slug, rank, points, rate, layer }: {
   );
 }
 
-function Rank({ slug, userId, games }: { slug: string; userId: string; games: readonly string[] | null }) {
-  const { rank, points, layer } = useModeRank(slug, userId, games);
+type RankProps = { slug: string; userId: string; games: readonly string[] | null };
+
+/** `known`: false until it is clear whether the player is still in placement. */
+function useCardRank({ slug, userId, games }: RankProps) {
+  const board = useModeRank(slug, userId, games);
+  // The standing is read again as soon as a rated match settles; the table's own row can lag behind it.
+  const standings = useOwnStandings();
+  const standing = board.layer ? standings?.[slug] : null;
+  if (!standing) return { ...board, placement: null, known: games !== null && (!board.layer || !!standings) };
+  return { rank: standing.rank ?? undefined, points: standing.rp, layer: board.layer, placement: standing.placed ? null : standing.placement, known: true };
+}
+
+function OwnPlacement(props: RankProps) {
+  const { placement } = useCardRank(props);
+  return placement && <PlacementStrip placement={placement} />;
+}
+
+function Rank(props: RankProps) {
+  const { slug, userId } = props;
+  const { rank, points, layer, placement, known } = useCardRank(props);
   // Reuse the profile's single account-scoped query for all three games.
   const { data } = usePlayStats(userId, true);
   const record = data?.visible && !data.pending ? data.games?.find(g => playSlugOf(g.game) === slug) : undefined;
   const rate = record ? winRate(record.wins, record.decided) : null;
+  // A win rate over one or two games says nothing: it comes with the rank.
+  if (placement) return <PlainFormat slug={slug} />;
+  if (!known && !rank) return <Format slug={slug} />;
   return <RankLabel slug={slug} rank={rank} points={points} rate={rate} layer={layer} />;
 }
 
@@ -182,11 +233,17 @@ function Tile({
   const play = useCardPlay(card, env);
   const userId = useAuthStore((state) => state.user?.id);
   let label;
+  let footer;
   if (primary) {
-    if (preview === "new") label = <Format slug={card.slug} />;
-    else if (preview) label = <SampleRank slug={card.slug} />;
-    else if (userId && !env.isGuest) label = <Rank slug={card.slug} games={games ?? null} userId={userId} />;
-    else label = <Format slug={card.slug} />;
+    if (preview === "new") {
+      label = <PlainFormat slug={card.slug} />;
+      footer = <PlacementStrip placement={{ played: 0, needed: 3 }} />;
+    } else if (preview) label = <SampleRank slug={card.slug} />;
+    else if (userId && !env.isGuest) {
+      const own = { slug: card.slug, games: games ?? null, userId };
+      label = <Rank {...own} />;
+      footer = <OwnPlacement {...own} />;
+    } else label = <Format slug={card.slug} />;
   } else {
     label = players ?? null;
   }
@@ -194,6 +251,7 @@ function Tile({
     <GameTile
       game={locale === "en" || primary ? game : { ...game, title: card.title }}
       label={label}
+      footer={footer}
       description={description}
       badge={badge}
       done={dailyDone}
