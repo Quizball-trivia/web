@@ -89,7 +89,7 @@ function Board({ view, snapshot, room, locale, error }: { view: NameChainView; s
     const name = f.name ?? f.text;
     if (f.kind === "ok") return { tone: "ok" as const, text: `${nameOf(f.seat)}: ${name}` };
     if (!mine) return null;
-    if (f.kind === "unknown") return { tone: "bad" as const, text: f.surnameNeeded ? g.surname(f.text) : g.unknown(f.text) };
+    if (f.kind === "unknown") return { tone: "bad" as const, text: g.unknown(f.text) };
     if (f.kind === "repeat") return { tone: "bad" as const, text: g.repeat(name) };
     return { tone: "bad" as const, text: g.letter(name, f.starts.join(" / ") || "?", view.letter) };
   })();

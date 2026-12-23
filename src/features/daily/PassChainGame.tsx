@@ -152,7 +152,7 @@ export function PassChainGame({
       if (puzzleIdRef.current !== requestPuzzleId || stateRef.current !== "playing") return;
       if (result.status === "unknown" || !result.player) {
         playSfx("wrongAnswer");
-        setError(t(result.why === "which_one" ? "passChain.whichOne" : result.why === "surname_needed" ? "passChain.surnameNeeded" : "passChain.unknown"));
+        setError(t("passChain.unknown"));
         return;
       }
       if (result.status === "noLink" || !result.viaClub) {

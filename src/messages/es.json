@@ -2995,8 +2995,6 @@
     "target": "HASTA",
     "whoLinks": "Un compañero de {name}, de cualquier club",
     "unknown": "No conozco a ese jugador. Prueba con el nombre completo.",
-    "whichOne": "Varios jugadores se llaman así. Escribe el nombre completo.",
-    "surnameNeeded": "Eso es solo un nombre. Escribe el apellido.",
     "noLink": "{name} y {last} nunca compartieron club ni entrenador.",
     "already": "Ya está en la cadena.",
     "linked": "¡Enlazado!",

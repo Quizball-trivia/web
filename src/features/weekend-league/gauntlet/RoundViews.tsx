@@ -368,7 +368,7 @@ export function TypedAnswerPanel({
         }}
         disabled={readOnly}
         aria-label={t('possession.typeYourAnswerAriaLabel')}
-        className="h-14 w-full rounded-[20px] border-none bg-brand-blue px-5 text-center font-poppins text-base text-white outline-none placeholder:uppercase placeholder:tracking-[0.08em] placeholder:text-white/55 focus:outline-none disabled:opacity-50"
+        className="h-14 w-full rounded-[20px] border-none bg-brand-blue px-5 text-center font-poppins text-base uppercase text-white outline-none placeholder:uppercase placeholder:tracking-[0.08em] placeholder:text-white/55 focus:outline-none disabled:opacity-50"
         style={{
           fontWeight: 600,
           letterSpacing: '0.08em',

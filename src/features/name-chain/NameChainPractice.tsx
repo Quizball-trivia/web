@@ -88,7 +88,7 @@ export function NameChainPractice({ locale, brand, onBack }: { locale: string; b
   const f = state.last;
   const feedback = f && (f.kind === "ok"
     ? { tone: "ok" as const, text: f.name ?? f.text }
-    : { tone: "bad" as const, text: f.surnameNeeded ? g.surname(f.text) : f.kind === "unknown" ? g.unknown(f.text) : f.kind === "repeat" ? g.repeat(f.name ?? f.text) : g.letter(f.name ?? f.text, f.starts.join(" / ") || "?", state.letter) });
+    : { tone: "bad" as const, text: f.kind === "unknown" ? g.unknown(f.text) : f.kind === "repeat" ? g.repeat(f.name ?? f.text) : g.letter(f.name ?? f.text, f.starts.join(" / ") || "?", state.letter) });
   const open = current !== null && state.ended === null;
   // The letter the chain ended on: the "could have said" names answer it.
   const endedLetter = state.letter;

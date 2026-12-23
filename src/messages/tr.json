@@ -2995,8 +2995,6 @@
     "target": "HEDEF",
     "whoLinks": "{name}'nin bir takım arkadaşı, herhangi bir kulüpten",
     "unknown": "Bu oyuncuyu tanımıyorum. Tam adı dene.",
-    "whichOne": "Bu adda birden fazla oyuncu var. Tam adını yaz.",
-    "surnameNeeded": "Bu sadece bir ad. Soyadını yaz.",
     "noLink": "{name} ve {last} hiç aynı kulüpte veya antrenörle çalışmadı.",
     "already": "Zaten zincirde.",
     "linked": "Bağlandı!",

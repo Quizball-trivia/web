@@ -1,8 +1,9 @@
-import { fuzzyMatchesAnswer, levenshtein, normalizeAnswer } from '@/lib/answerMatching';
+import { levenshtein, normalizeAnswer } from '@/lib/answerMatching';
 
 /**
- * Fuzzy player-name matching for the mini-games: the app's shared
- * `fuzzyMatchesAnswer`, which also reads:
+ * Fuzzy player-name matching for the mini-games. Builds on the app's shared
+ * `normalizeAnswer` (NFKD + diacritic strip, so accents fold away) and
+ * `levenshtein`, and adds:
  *   - Georgian → Latin transliteration (so "მესი" matches "Messi")
  *   - Turkish dotless-i folding (ı → i)
  * Accepted-answer lists in the mock data also carry common transliterations, so
@@ -29,14 +30,38 @@ export function normalizeName(value: string): string {
 
 export interface NameMatch {
   ok: boolean;
-  /** Edits to the closest accepted name (0 = exact); Infinity when no match. */
+  /** Edit distance of the best match (0 = exact); Infinity when no match. */
   distance: number;
 }
 
 /** Match `input` against a player's accepted answers, tolerant of typos, accents,
  *  and Georgian / Turkish transliteration. */
 export function matchesName(input: string, accepted: string[]): NameMatch {
-  if (!fuzzyMatchesAnswer(input, accepted, normalizeName)) return { ok: false, distance: Infinity };
-  const typed = normalizeName(input);
-  return { ok: true, distance: Math.min(...accepted.map((answer) => levenshtein(typed, normalizeName(answer)))) };
+  const ni = normalizeName(input);
+  if (!ni) return { ok: false, distance: Infinity };
+
+  let best = Infinity;
+  for (const answer of accepted) {
+    const na = normalizeName(answer);
+    if (!na) continue;
+
+    if (ni === na) return { ok: true, distance: 0 };
+
+    // Surname / whole-word hit (e.g. typing just "ronaldo").
+    const tokens = na.split(' ');
+    if (ni.length >= 4 && (tokens.includes(ni) || na.includes(ni))) {
+      best = Math.min(best, 1);
+      continue;
+    }
+
+    // Typo tolerance scales with length; compare to the full string and each token.
+    const allowed = ni.length < 5 ? 1 : ni.length > 8 ? 3 : 2;
+    for (const target of [na, ...tokens]) {
+      if (Math.abs(target.length - ni.length) > allowed) continue;
+      const d = levenshtein(ni, target);
+      if (d <= allowed) best = Math.min(best, d);
+    }
+  }
+
+  return { ok: best !== Infinity, distance: best === Infinity ? Infinity : best };
 }
