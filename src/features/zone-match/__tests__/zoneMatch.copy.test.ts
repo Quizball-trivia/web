@@ -111,7 +111,7 @@ const FOR_BOTH_SEATS = [
   /^stage\.feed\.heldUp$/,
   /^hand\.(noAttacksLeft|lastAttack|attackOf|attacksLeft|noneLeft|lastOne|attacksShort)$/,
   /^clash\.(cardsInPlay|noCardsDuel|questionIn|choosing|noCard|lockedIn|blockedBy|cancelledBy|bluffBlockedBy|bluffCancelledBy|stampBluff|stampBlocked|stampCancelled)$/,
-  /^shootout\.(goal|saved|missed|afterFullTime|penalties|shootsFirst)$/,
+  /^shootout\.(goal|saved|missed|keeperWrong|shooterFaster|keeperFaster|deadLevel|bothWrong|shooterWrong|whoFaster|afterFullTime|penalties|shootsFirst)$/,
   /^sky\.(closer|faster|onlyAnswer|lucky|spotOn|off|answer|noAnswer)$/,
   /^fx\./,
 ];

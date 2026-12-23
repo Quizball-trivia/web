@@ -23,6 +23,7 @@ import type { ThemeDetail } from '@/features/stadium/theme';
 import { initialTier } from '@/features/stage/stageTier';
 import { cardFx, type CardFx } from './zoneMatch3d.fx';
 import type { Mark } from './zoneMatch.reason';
+import { PointsSplash, pointsSplash, type PointsSplashAt } from './ZoneMatchPointsSplash';
 import { CutoutLayer, createCutoutRegistry } from './ZoneMatch3DCutouts';
 import { giveUp3D } from '@/lib/graphics/support3d';
 import { useWebGL } from './zoneMatch3d.webgl';
@@ -252,7 +253,7 @@ export function ZoneMatch3D({
     return { theme: homeTheme, detail: detail.current };
   }, [homeTheme]);
   // The sky shot labels each ball itself: the nameplates step out of its sky.
-  return <ZoneMatch3DView input={input} fx={fx} player={player} opponent={opponent} insets={insets} fallback={fallback} plates={state.battleStep !== 'numericReveal' && !replay} swapSides={swapSides} underlay={underlay} teams={teams} crowd={crowd} clock={replay} stadium={stadium} />;
+  return <ZoneMatch3DView input={input} fx={fx} player={player} opponent={opponent} insets={insets} fallback={fallback} plates={state.battleStep !== 'numericReveal' && !replay} swapSides={swapSides} underlay={underlay} teams={teams} crowd={crowd} clock={replay} stadium={stadium} points={replay ? undefined : { player: pointsSplash(state, 'player'), opponent: pointsSplash(state, 'opponent') }} />;
 }
 
 /** The 3D view from the director's input and the card effects directly (the match above; the dev animation lab). */
@@ -270,7 +271,10 @@ export function ZoneMatch3DView({
   teams = null,
   crowd = null,
   stadium = null,
+  points,
 }: {
+  /** The "+7" beside a player who got the question right. */
+  points?: Record<ZoneSide, PointsSplashAt | null>;
   /** Season 3 crowd (zoneMatch.crowd): home and away colours, and what the match says to them. */
   teams?: StandTeams | null;
   crowd?: CrowdInput | null;
@@ -369,8 +373,12 @@ export function ZoneMatch3DView({
         <Nameplate side={slotSeat('opponent')} seat={swapSides ? player : opponent} plateRef={opponentPlate} mark={fx.reason?.marks[slotSeat('opponent')] ?? null} markKey={`m-${fx.duelNo}`} booked={fx.booked.includes(slotSeat('opponent'))} />
       </div>
       {/* Each player's body on screen (the scene keeps these on them): score flights land here. */}
-      <div ref={playerAnchor} className="pointer-events-none absolute left-0 top-0 z-10 size-px" data-pitch-avatar={slotSeat('player')} />
-      <div ref={opponentAnchor} className="pointer-events-none absolute left-0 top-0 z-10 size-px" data-pitch-avatar={slotSeat('opponent')} />
+      <div ref={playerAnchor} className="pointer-events-none absolute left-0 top-0 z-10 size-px" data-pitch-avatar={slotSeat('player')}>
+        <PointsSplash at={points?.[slotSeat('player')] ?? null} side="left" />
+      </div>
+      <div ref={opponentAnchor} className="pointer-events-none absolute left-0 top-0 z-10 size-px" data-pitch-avatar={slotSeat('opponent')}>
+        <PointsSplash at={points?.[slotSeat('opponent')] ?? null} side="right" />
+      </div>
       {/* A soft vignette; the reason line and the result title are the match screen's overlays. */}
       <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_80px_rgba(0,0,0,0.45)]" />
     </div>

@@ -6,7 +6,7 @@
 
 import type { GameQuestion } from '@/lib/domain';
 import type { SampleNumericQuestion } from '@/features/numeric-question/sampleNumericQuestions';
-import { IDLE, MCQ_MS, MCQ_READ_MS, NUMERIC_MS, type MatchState } from './zoneMatch.machine';
+import { IDLE, MCQ_MS, NUMERIC_MS, type MatchState } from './zoneMatch.machine';
 import { otherZoneSide, resolveBattle, type AttackZone, type BattleMods, type BattleOutcome, type Possession, type ZoneSide } from './zoneMatch.rules';
 import { CELEBRATION_LIST } from './zoneMatch.celebrations';
 import { keeperSave, kneeSlideMove, slideTackleMove, tackledMove, type ReactionFrame, type SaveKind } from './ZoneMatchFutReactions';
@@ -224,15 +224,13 @@ const DEMO_MCQ: GameQuestion = { id: 'lab-q1', prompt: 'Demo question — which 
 export const DEMO_NUMBER: SampleNumericQuestion = { id: 'lab-n1', prompt: { en: 'Demo number question — type any number' }, unit: { en: 'goals' }, value: 42, step: 1, precision: 0 };
 
 interface McqScript {
-  /** ms after the answers show → what has happened by then. */
+  /** ms into the run → what has happened by then. */
   you?: [number, number];
   rival?: [number, number];
   reveal: number;
 }
 
-function mcqState(script: McqScript, ms: number, askedAt: number): MatchState {
-  const openedAt = askedAt + MCQ_READ_MS;
-  const t = ms - MCQ_READ_MS;
+function mcqState(script: McqScript, t: number, openedAt: number): MatchState {
   const at = (step?: [number, number]) => (step && t >= step[0] ? step[1] : null);
   return {
     ...IDLE,
@@ -281,8 +279,7 @@ function plainScene(zone: AttackZone, mode: DirectorMode = 'idle'): LabScene {
   return { mode, from: { attacker: 'player', zone }, outcome: null, seed: 0, cards: NO_CARDS, fx: {}, sky: null, length: 0 };
 }
 
-function mcqEntry(id: string, label: string, about: string, script: McqScript, shown: number): LabEntry {
-  const length = MCQ_READ_MS / 1000 + shown;
+function mcqEntry(id: string, label: string, about: string, script: McqScript, length: number): LabEntry {
   return {
     id,
     group: 'question',
@@ -295,9 +292,9 @@ function mcqEntry(id: string, label: string, about: string, script: McqScript, s
 }
 
 const QUESTIONS: LabEntry[] = [
-  mcqEntry('q-right', 'Multiple choice · both right', 'The question alone for two seconds, then its four answers and the timer, your pick, the rival’s, the reveal.', { you: [3200, 1], rival: [3900, 1], reveal: 4800 }, 6.5),
-  mcqEntry('q-quick', 'Multiple choice · very quick', 'Right in a second and a half.', { you: [1500, 1], rival: [3000, 1], reveal: 4200 }, 6),
-  mcqEntry('q-late', 'Multiple choice · late', 'Right near the end, after the rival.', { you: [5200, 1], rival: [3000, 1], reveal: 6200 }, 7.5),
+  mcqEntry('q-right', 'Multiple choice · both right', 'Four answers, the timer, your pick, then the rival’s, then the reveal.', { you: [3200, 1], rival: [3900, 1], reveal: 4800 }, 6.5),
+  mcqEntry('q-quick', 'Multiple choice · very quick', 'Right in a second and a half: +6 (hidden for now).', { you: [1500, 1], rival: [3000, 1], reveal: 4200 }, 6),
+  mcqEntry('q-late', 'Multiple choice · late', 'Right near the end: +3 (hidden for now).', { you: [5200, 1], rival: [3000, 1], reveal: 6200 }, 7.5),
   mcqEntry('q-wrong', 'Multiple choice · you miss', 'You pick wrong; the reveal shows the right one.', { you: [2200, 3], rival: [3000, 1], reveal: 4200 }, 6),
   {
     id: 'q-number',
