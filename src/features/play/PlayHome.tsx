@@ -91,18 +91,6 @@ export function PlayHome({ intro, beforeFooter }: { intro?: ReactNode; beforeFoo
     auctionTrainingCompletion.markComplete();
     setAuctionTrainingSeen(true);
   };
-  const gridTrainingCompletion = useTrainingCompletion("grid");
-  const [gridTrainingSeen, setGridTrainingSeen] = useState(false);
-  const shouldOfferGridTraining = !isGuest && !gridTrainingSeen && !gridTrainingCompletion.isComplete();
-  const startGridTraining = () => {
-    resetRealtime();
-    startSession({ mode: "training", trainingGame: "grid" });
-    router.push("/game");
-  };
-  const skipGridTraining = () => {
-    gridTrainingCompletion.markComplete();
-    setGridTrainingSeen(true);
-  };
   const { data: categoriesData } = useCategoriesList({
     limit: 100,
     page: 1,
@@ -235,7 +223,6 @@ export function PlayHome({ intro, beforeFooter }: { intro?: ReactNode; beforeFoo
           adSlot={<ManualAdSlot placement="lobby" />}
           trainingOffer={{ shouldOffer: shouldOfferTraining, onPlayTraining: startTraining, onSkip: skipTraining }}
           auctionTraining={{ shouldOffer: shouldOfferAuctionTraining, onPlay: startAuctionTraining, onSkip: skipAuctionTraining }}
-          gridTraining={{ shouldOffer: shouldOfferGridTraining, onPlay: startGridTraining, onSkip: skipGridTraining }}
         />
       </div>
     </div>

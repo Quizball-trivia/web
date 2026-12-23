@@ -28,7 +28,6 @@ import { tierFromRp } from "@/utils/rankedTier";
 import { parseRp } from "@/lib/utils";
 import { useEnsureGuestPrincipal } from '@/lib/realtime/realtime-principal';
 import { AuctionTrainingScreen } from '@/features/auction-training/AuctionTrainingScreen';
-import { GridTrainingScreen } from '@/features/grid-training/GridTrainingScreen';
 import { TrainingMatchScreen } from "@/features/training/TrainingMatchScreen";
 import { useGameSessionStore } from "@/stores/gameSession.store";
 import { QUESTION_COUNT } from "@/lib/constants/game";
@@ -608,7 +607,6 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
 
   if (config?.mode === "training") {
     if (config.trainingGame === "auction") return <AuctionTrainingScreen onComplete={() => exitToPlay("training_complete")} />;
-    if (config.trainingGame === "grid") return <GridTrainingScreen onComplete={() => exitToPlay("training_complete")} />;
     return <TrainingMatchScreen onComplete={() => exitToPlay("training_complete")} />;
   }
 
