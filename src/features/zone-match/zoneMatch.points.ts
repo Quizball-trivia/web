@@ -24,13 +24,23 @@ export function pointsAtTap(mcq: Mcq, opponentAnswered: boolean): number | null 
   return second ? Math.max(1, Math.min(pointsIn(mcq, ms), pointsIn(mcq, 0) - 1)) : Math.max(2, pointsIn(mcq, ms));
 }
 
-/** Theirs once the answers show (null: no answer): next to your right answer, more if they were quicker, less if not. */
-export function pointsAtReveal(mcq: Mcq, mine: number | null): number | null {
+/**
+ * Both numbers once the answers show (null: no answer). Yours stays as it flew and theirs goes above or below it by who
+ * was quicker; yours gives way only where the scale has no room left.
+ */
+export function pointsAtReveal(mcq: Mcq, shown: number | null): Record<DuelSide, number | null> {
+  const mine = timeOf(mcq, 'player');
   const ms = timeOf(mcq, 'opponent');
-  const yours = timeOf(mcq, 'player');
-  if (mcq.answers.opponent === null || ms === null) return null;
-  if (mcq.answers.opponent !== mcq.question.correctIndex) return 0;
+  const player = mcq.answers.player === null ? null : shown;
+  if (mcq.answers.opponent === null || ms === null) return { player, opponent: null };
+  if (mcq.answers.opponent !== mcq.question.correctIndex) return { player, opponent: 0 };
   const points = pointsIn(mcq, ms);
-  if (!mine || yours === null) return points;
-  return ms === yours ? mine : ms < yours ? Math.max(points, mine + 1) : Math.max(1, Math.min(points, mine - 1));
+  if (!player || mine === null) return { player, opponent: points };
+  if (ms === mine) return { player, opponent: player };
+  if (ms < mine) {
+    const opponent = Math.min(pointsIn(mcq, 0), Math.max(points, player + 1));
+    return { player: Math.min(player, opponent - 1), opponent };
+  }
+  const first = Math.max(2, player);
+  return { player: first, opponent: Math.min(points, first - 1) };
 }

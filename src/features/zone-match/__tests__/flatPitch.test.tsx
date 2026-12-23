@@ -92,15 +92,23 @@ describe("Kick Off on the 2D pitch", () => {
     const at = (player: number, opponent: number, right = [1, 1]) => asked({ answers: { player: right[0], opponent: right[1] }, answeredAt: { player, opponent } });
     const alone = (ms: number, answer = 1) => asked({ answers: { player: answer, opponent: null }, answeredAt: { player: ms, opponent: null } });
     expect([pointsAtTap(alone(300), false), pointsAtTap(alone(300), true), pointsAtTap(alone(6_900), false), pointsAtTap(alone(6_900), true), pointsAtTap(alone(300, 0), false), pointsAtTap(asked({}), false)]).toEqual([7, 6, 2, 1, 0, null]);
-    expect(pointsAtReveal(at(3_200, 3_100), 5)).toBe(6);
-    expect(pointsAtReveal(at(3_100, 3_200), 5)).toBe(4);
-    expect(pointsAtReveal(at(300, 5_000), 7)).toBe(3);
-    expect(pointsAtReveal(at(3_100, 3_200, [0, 1]), 0)).toBe(5);
-    expect(pointsAtReveal(at(3_100, 3_200, [1, 0]), 5)).toBe(0);
-    for (let mine = 100; mine < 7_000; mine += 130) for (let theirs = 90; theirs < 7_000; theirs += 170) {
+    expect(pointsAtReveal(at(3_200, 3_100), 5)).toEqual({ player: 5, opponent: 6 });
+    expect(pointsAtReveal(at(3_100, 3_200), 5)).toEqual({ player: 5, opponent: 4 });
+    expect(pointsAtReveal(at(300, 5_000), 7)).toEqual({ player: 7, opponent: 3 });
+    expect(pointsAtReveal(at(3_100, 3_200, [0, 1]), 0)).toEqual({ player: 0, opponent: 5 });
+    expect(pointsAtReveal(at(3_100, 3_200, [1, 0]), 5)).toEqual({ player: 5, opponent: 0 });
+    // Your tap may have been shown before the news that they were first, or after a slower answer of theirs.
+    for (let mine = 100; mine < 7_000; mine += 130) for (let theirs = 90; theirs < 7_000; theirs += 170) for (const second of [true, false]) {
       if (mine === theirs) continue;
-      const shown = pointsAtTap(alone(mine), theirs < mine)!;
-      expect(Math.sign(pointsAtReveal(at(mine, theirs), shown)! - shown)).toBe(Math.sign(mine - theirs));
+      const end = pointsAtReveal(at(mine, theirs), pointsAtTap(alone(mine), second))!;
+      expect(Math.sign(end.opponent! - end.player!)).toBe(Math.sign(mine - theirs));
+      expect(Math.min(end.player!, end.opponent!)).toBeGreaterThanOrEqual(1);
+      expect(Math.max(end.player!, end.opponent!)).toBeLessThanOrEqual(7);
     }
+  });
+
+  it("a tap the server never got takes its points back at the reveal", () => {
+    const lost = asked({ answers: { player: null, opponent: 1 }, answeredAt: { player: null, opponent: 3_000 } });
+    expect(pointsAtReveal(lost, 5)).toEqual({ player: null, opponent: 5 });
   });
 });

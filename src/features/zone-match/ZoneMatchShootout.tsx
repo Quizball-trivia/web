@@ -76,7 +76,7 @@ export function ZoneMatchShootout({
   const scene = useMemo(() => sceneState(state, swap), [state, swap]);
 
   const kickKey = mcq?.key ?? 0;
-  const revealAt = so.step === 'kick' ? 0 : so.step === 'battle' && state.advanceAt !== null ? state.advanceAt - SHOOTOUT_BATTLE_MS : null;
+  const revealAt = so.step === 'kick' || so.step === 'done' ? 0 : so.step === 'battle' && state.advanceAt !== null ? state.advanceAt - SHOOTOUT_BATTLE_MS : null;
   const earned = useAnswerPoints(mcq, opponentAnswered, revealAt, now);
 
   const lastKick = so.step === 'kick' || so.step === 'done' ? so.kicks[so.kicks.length - 1] : null;

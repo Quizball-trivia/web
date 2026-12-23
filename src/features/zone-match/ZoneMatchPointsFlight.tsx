@@ -84,16 +84,21 @@ function Flight({ flight, onArrive }: { flight: FlightSpec; onArrive: (id: numbe
  */
 export function useAnswerPoints(mcq: Mcq | null, opponentAnswered: boolean, revealAt: number | null, now?: number): Record<ZoneSide, FlyingPoints | null> {
   const key = mcq ? `${mcq.key}-${mcq.question.id}` : '';
+  // Per tapped answer: a tap the server never got, or refused, takes its number back.
+  const answer = mcq?.answers.player ?? null;
+  const mineKey = `${key}-${answer}`;
   const tapped = mcq ? pointsAtTap(mcq, opponentAnswered) : null;
-  const [settled, setSettled] = useState(tapped === null ? null : { key, points: tapped });
-  if (tapped !== null && settled?.key !== key) setSettled({ key, points: tapped });
-  const mine = settled?.key === key ? settled.points : null;
+  const [settled, setSettled] = useState(tapped === null ? null : { key: mineKey, points: tapped });
+  if (tapped !== null && settled?.key !== mineKey) setSettled({ key: mineKey, points: tapped });
+  const flown = answer !== null && settled?.key === mineKey ? settled.points : null;
   const revealed = useZoneTime((t) => revealAt !== null && t >= revealAt + THEIRS_AT, now);
-  const theirs = mcq && revealed ? pointsAtReveal(mcq, mine) : null;
+  const final = mcq && revealed ? pointsAtReveal(mcq, flown) : null;
+  const mine = final ? final.player : flown;
+  const theirs = final ? final.opponent : null;
   return useMemo(() => ({
-    player: mine === null ? null : { key, points: mine },
+    player: mine === null ? null : { key: mineKey, points: mine },
     opponent: theirs === null ? null : { key, points: theirs },
-  }), [mine, theirs, key]);
+  }), [mine, theirs, key, mineKey]);
 }
 
 export function PointsFlight({ points }: { points: Record<ZoneSide, FlyingPoints | null> }) {
