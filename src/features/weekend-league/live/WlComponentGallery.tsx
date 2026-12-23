@@ -118,7 +118,7 @@ function SimQuestion({ sim, pillTopLeft }: { sim: ReturnType<typeof useRankSim>;
         </div>
       )}
       <div className="mx-auto mt-2 w-full max-w-3xl px-4">
-        <QuestionCard>ზიდანმა 2006 წლის ფინალში წითელი ბარათი მიიღო.</QuestionCard>
+        <QuestionCard>ტომას ვარელომ 2031 წლის ფინალში წითელი ბარათი მიიღო.</QuestionCard>
         <PairAnswers
           choices={[
             { key: 'a', label: 'მართალია', state: sim.revealed ? (sim.correct ? 'correct' : 'faded') : 'idle' },
@@ -166,10 +166,10 @@ function RankSimMobile() {
 
 
 const PIO_ITEMS = [
-  { id: 'p1', label: 'ჰაკიმ ზიეში', emoji: null },
-  { id: 'p2', label: 'ბენ ჩილუელი', emoji: null },
-  { id: 'p3', label: 'ტიმო ვერნერი', emoji: null },
-  { id: 'p4', label: 'რაჰიმ სტერლინგი', emoji: null },
+  { id: 'p1', label: 'იკერ მონტანიესი', emoji: null },
+  { id: 'p2', label: 'ბრუნო სალსედალი', emoji: null },
+  { id: 'p3', label: 'დანტე ფეროლო', emoji: null },
+  { id: 'p4', label: 'ნიკო არისაბალი', emoji: null },
 ];
 
 /** The live sequence in miniature: arrange → submit → a server-ish beat →
@@ -230,7 +230,7 @@ function TrueFalseDemo({ overlay }: { overlay?: React.ReactNode }) {
       }}
       overlay={overlay}
     >
-      <QuestionCard>ზიდანმა 1998 წლის მუნდიალის ფინალში ორი გოლი გაიტანა.</QuestionCard>
+      <QuestionCard>ტომას ვარელომ 2031 წლის ავრორას თასის ფინალში ორი გოლი გაიტანა.</QuestionCard>
       <PairAnswers
         choices={[
           { key: 'a', label: 'მართალია', state: 'idle' },
@@ -357,7 +357,7 @@ export function WlComponentGallery({
       id: 'question-card', label: 'Question card', group: 'Chrome',
       render: () => (
         <Frame>
-          <QuestionCard>ზიდანმა 1998 წლის მუნდიალის ფინალში ორი გოლი გაიტანა.</QuestionCard>
+          <QuestionCard>ტომას ვარელომ 2031 წლის ავრორას თასის ფინალში ორი გოლი გაიტანა.</QuestionCard>
         </Frame>
       ),
     },
@@ -443,8 +443,8 @@ export function WlComponentGallery({
           <HigherLowerCard statLabel="კარიერული გოლები" prompt="ვის აქვს მეტი?" />
           <PairAnswers
             choices={[
-              { key: 'l', label: 'კრიშტიანუ რონალდუ', state: 'idle' },
-              { key: 'r', label: 'ლიონელ მესი', state: 'idle' },
+              { key: 'l', label: 'იკერ მონტანიესი', state: 'idle' },
+              { key: 'r', label: 'დანტე ფეროლო', state: 'idle' },
             ]}
             disabled={false}
             onPick={noop}
@@ -456,13 +456,13 @@ export function WlComponentGallery({
       id: 'mcq', label: 'MCQ options', group: 'Question bodies',
       render: () => (
         <Frame>
-          <QuestionCard>რომელ კლუბს აქვს ყველაზე მეტი ჩემპიონთა ლიგის ტიტული?</QuestionCard>
+          <QuestionCard>რომელ კლუბს აქვს ყველაზე მეტი ავრორას თასი?</QuestionCard>
           <AnswerOptionList
             options={[
-              { key: 'a', label: 'რეალ მადრიდი', state: 'idle' },
-              { key: 'b', label: 'მილანი', state: 'idle' },
-              { key: 'c', label: 'ბავარია', state: 'idle' },
-              { key: 'd', label: 'ლივერპული', state: 'idle' },
+              { key: 'a', label: 'ატლეტიკო ავრორა', state: 'idle' },
+              { key: 'b', label: 'რეალ ბრისა', state: 'idle' },
+              { key: 'c', label: 'დეპორტივო ნუბე', state: 'idle' },
+              { key: 'd', label: 'ვარენ სიტი', state: 'idle' },
             ]}
             disabled={false}
             onPick={noop}
@@ -508,11 +508,11 @@ export function WlComponentGallery({
           </div>
           <WhoAmIClueLadder
             clues={[
-              { text: 'დავიბადე როსარიოში 1987 წელს.', revealed: true, points: 300 },
-              { text: '13 წლის ასაკში ლა მასიაში გადავედი.', revealed: true, points: 240 },
-              { text: 'მოგებული მაქვს 8 ოქროს ბურთი.', revealed: true, points: 180 },
-              { text: '2022 წლის მუნდიალი მოვიგე.', revealed: false, points: 120 },
-              { text: 'ახლა ინტერ მაიამიში ვთამაშობ.', revealed: false, points: 60 },
+              { text: 'დავიბადე პორტ კელმში 2004 წელს.', revealed: true, points: 300 },
+              { text: '13 წლის ასაკში ავრორას აკადემიაში გადავედი.', revealed: true, points: 240 },
+              { text: 'მოგებული მაქვს სამი ვერცხლის ბუცი.', revealed: true, points: 180 },
+              { text: '2031 წლის ავრორას თასი მოვიგე.', revealed: false, points: 120 },
+              { text: 'ახლა რეალ ბრისაში ვთამაშობ.', revealed: false, points: 60 },
             ]}
           />
           <TypedAnswerPanel
@@ -555,7 +555,7 @@ export function WlComponentGallery({
         <Frame>
           <div className="space-y-4">
             <TypedAnswerPanel locked outcome="correct" answerText="" guess="" onGuessChange={noop} onSubmit={noop} />
-            <TypedAnswerPanel locked outcome="wrong" answerText="ლიონელ მესი" guess="" onGuessChange={noop} onSubmit={noop} />
+            <TypedAnswerPanel locked outcome="wrong" answerText="დანტე ფეროლო" guess="" onGuessChange={noop} onSubmit={noop} />
           </div>
         </Frame>
       ),

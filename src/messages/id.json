@@ -2333,11 +2333,6 @@
     "later": "Mungkin nanti",
     "error": "Trailer gagal dimuat."
   },
-  "announcements": {
-    "sectionTitle": "Berita",
-    "rpRebalanceTitle": "Pembaruan Sistem Poin Peringkat",
-    "rpRebalanceBody": "Teman-teman, setelah acara Piala Dunia dimulai, kami menemukan bug kecil pada sistem poin Peringkat. Tepatnya, dalam pertandingan penentuan peringkat (3 pertandingan pertama), pemain menerima poin lebih banyak daripada yang seharusnya.\n\nBug tersebut sudah sepenuhnya diperbaiki dan sistem poin Peringkat kini berfungsi sesuai rancangan awal.\n\nKarena itu, rating dan poin Peringkat beberapa pemain telah disesuaikan secara otomatis berdasarkan riwayat menang-kalah mereka agar papan peringkat tetap adil dan akurat bagi semua peserta.\n\nKami mohon maaf atas ketidaknyamanan ini. 🙏\n\nSistem poin Peringkat dan aturan terbaru bisa dilihat di bagian Aturan pada halaman papan peringkat.\n\nSemoga sukses di acara Piala Dunia! 🏆⚽"
-  },
   "feedback": {
     "contactUs": "Hubungi kami",
     "title": "Hubungi kami",

@@ -109,6 +109,7 @@ export const queryKeys = {
     list: () => [...queryKeys.notifications.all, "list"] as const,
     unreadCount: () => [...queryKeys.notifications.all, "unreadCount"] as const,
   },
+  // Read by the phone app, which copies this file (its home screen lists the news posts).
   announcements: {
     all: ["announcements"] as const,
     active: () => [...queryKeys.announcements.all, "active"] as const,

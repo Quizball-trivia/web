@@ -9,7 +9,6 @@ import type {
   BracketPlayer,
   BracketRound,
   LeaguePlayer,
-  MCQuestion,
   Milestone,
   PrizeTier,
 } from './types';
@@ -246,27 +245,6 @@ export function buildBracket(qualified: boolean, level: 'live' | 'completed'): B
     championId: completed ? seedId(FINAL_WINNER) : null,
     championName: completed ? q.get(FINAL_WINNER)!.username : null,
   };
-}
-
-// ── Quiz content (mock MC questions) ────────────────────────────────────────
-const QUESTION_POOL: MCQuestion[] = [
-  { id: 'q1', prompt: 'Which country won the 2022 FIFA World Cup?', options: ['France', 'Argentina', 'Brazil', 'Croatia'], correctIndex: 1 },
-  { id: 'q2', prompt: 'Which club has won the most Champions League titles?', options: ['Barcelona', 'Real Madrid', 'Bayern Munich', 'AC Milan'], correctIndex: 1 },
-  { id: 'q3', prompt: "Who is the men's Champions League all-time top scorer?", options: ['Lionel Messi', 'Cristiano Ronaldo', 'Robert Lewandowski', 'Karim Benzema'], correctIndex: 1 },
-  { id: 'q4', prompt: 'How many players per team are on the pitch, including the keeper?', options: ['10', '11', '12', '9'], correctIndex: 1 },
-  { id: 'q5', prompt: 'Which Georgian forward joined Napoli in 2022?', options: ['Kvaratskhelia', 'Chakvetadze', 'Kvekveskiri', 'Lobjanidze'], correctIndex: 0 },
-  { id: 'q6', prompt: 'Which nation has won the most World Cups?', options: ['Germany', 'Italy', 'Brazil', 'Argentina'], correctIndex: 2 },
-  { id: 'q7', prompt: 'How long is a standard match in normal time?', options: ['80 min', '90 min', '100 min', '120 min'], correctIndex: 1 },
-  { id: 'q8', prompt: 'Which club plays its home games at Anfield?', options: ['Everton', 'Liverpool', 'Man City', 'Chelsea'], correctIndex: 1 },
-  { id: 'q9', prompt: 'Who won the 2024 Ballon d’Or?', options: ['Vinícius Jr', 'Rodri', 'Jude Bellingham', 'Erling Haaland'], correctIndex: 1 },
-  { id: 'q10', prompt: 'A hat-trick is how many goals by one player in a match?', options: ['2', '3', '4', '5'], correctIndex: 1 },
-  { id: 'q11', prompt: 'The offside line is judged from which reference?', options: ['The halfway line', 'The second-last defender', 'The goal line', 'The penalty spot'], correctIndex: 1 },
-  { id: 'q12', prompt: 'Which player is nicknamed “O Fenômeno”?', options: ['Ronaldinho', 'Ronaldo Nazário', 'Rivaldo', 'Romário'], correctIndex: 1 },
-];
-
-/** N questions starting at an offset (wraps), so different matches vary. */
-export function getQuizQuestions(offset = 0, n = QUIZ_LENGTH): MCQuestion[] {
-  return Array.from({ length: n }, (_, i) => QUESTION_POOL[(offset + i) % QUESTION_POOL.length]);
 }
 
 // ── Playoff run (your playable path: QF → SF → Final) ───────────────────────

@@ -2331,11 +2331,6 @@
     "later": "Plus tard",
     "error": "Impossible de charger la bande-annonce."
   },
-  "announcements": {
-    "sectionTitle": "Actualités",
-    "rpRebalanceTitle": "Mise à jour du système de points du mode classé",
-    "rpRebalanceBody": "Amis, après le début de l’événement de la Coupe du monde, nous avons découvert un petit bug dans le système de points du mode classé. Plus précisément, lors des matchs de placement (les 3 premiers matchs), les joueurs recevaient plus de points que prévu.\n\nLe bug a été entièrement corrigé et le système de points du mode classé fonctionne désormais comme prévu.\n\nPar conséquent, les rangs et les points du mode classé de certains joueurs ont été automatiquement ajustés en fonction de leur historique de victoires et de défaites, afin de garantir un classement juste et précis pour tous les participants.\n\nNous sommes désolés pour la gêne occasionnée. 🙏\n\nTu trouveras les règles et le système de points du mode classé mis à jour dans la section Règles de la page du classement.\n\nBonne chance pour l’événement de la Coupe du monde ! 🏆⚽"
-  },
   "feedback": {
     "contactUs": "Nous contacter",
     "title": "Nous contacter",

@@ -2331,11 +2331,6 @@
     "later": "Mais tarde",
     "error": "Não foi possível carregar o trailer."
   },
-  "announcements": {
-    "sectionTitle": "Novidades",
-    "rpRebalanceTitle": "Atualização do sistema de pontos do ranking",
-    "rpRebalanceBody": "Pessoal, após o início do evento da Copa do Mundo, descobrimos um pequeno erro no sistema de pontos do ranking. Durante as partidas de classificação (as 3 primeiras partidas), os jogadores recebiam mais pontos do que deveriam.\n\nO erro foi corrigido, e o sistema de pontos do ranking agora funciona como planejado.\n\nPor isso, as pontuações e os pontos do ranking de alguns jogadores foram corrigidos automaticamente com base no histórico de vitórias e derrotas, para manter o ranking justo e preciso para todos.\n\nPedimos desculpas pelo transtorno. 🙏\n\nVocê encontra o sistema de pontos e as regras atualizadas na seção Regras, na página do ranking.\n\nBoa sorte no evento da Copa do Mundo! 🏆⚽"
-  },
   "feedback": {
     "contactUs": "Fale conosco",
     "title": "Fale conosco",
