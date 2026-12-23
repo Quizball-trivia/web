@@ -9,7 +9,7 @@ import { guestFetch } from "@/lib/guest/guestSession";
 import { useAuthStore } from "@/stores/auth.store";
 import type { DailyChallengeSession } from "@/lib/domain/dailyChallenge";
 import type { Locale } from "@/lib/i18n/locale";
-import { attemptOf, guestAttemptTransport } from "@/features/daily/verified/attemptApi";
+import { attemptOf, guestAttemptTransport, noteAttemptArrival } from "@/features/daily/verified/attemptApi";
 
 const COPY: Record<Locale, { resultCta: string; loadError: string; retry: string }> = {
   en: { resultCta: "Sign up to get on the leaderboard", loadError: "Today's game didn't load.", retry: "Try again" },
@@ -33,7 +33,7 @@ function loadSession(locale: Locale, attempt: number): Promise<DailyChallengeSes
   const key = `${new Date().toISOString().slice(0, 10)}:${locale}:${attempt}`;
   let promise = inflight.get(key);
   if (!promise) {
-    promise = guestFetch<DailyChallengeSession>(`/api/v1/guest/daily-challenges/statSniper/session?locale=${encodeURIComponent(locale)}`, { method: "POST", locale });
+    promise = guestFetch<DailyChallengeSession>(`/api/v1/guest/daily-challenges/statSniper/session?locale=${encodeURIComponent(locale)}`, { method: "POST", locale }).then(noteAttemptArrival);
     inflight.set(key, promise);
     const clear = () => { if (inflight.get(key) === promise) inflight.delete(key); };
     promise.then(clear, clear);

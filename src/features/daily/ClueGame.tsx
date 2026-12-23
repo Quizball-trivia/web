@@ -46,6 +46,13 @@ function getPoints(revealedClues: number): number {
   return calculateCluesDisplayPoints(revealedClues);
 }
 
+/** Where a reloaded player is: the server's time runs to the end of the last clue, and may have opened clues meanwhile. */
+function cluesNow(item: { revealedClues: number; clues: unknown[] } | null, msLeft: number | null, step: number): { revealed: number; seconds: number } {
+  if (!item || msLeft === null) return { revealed: item?.revealedClues ?? 1, seconds: step };
+  const later = Math.min(item.clues.length - item.revealedClues, Math.max(0, Math.ceil(msLeft / (step * 1000)) - 1));
+  return { revealed: item.clues.length - later, seconds: Math.min(step, Math.max(1, Math.floor(msLeft / 1000 - later * step))) };
+}
+
 export function ClueGame({ session, onBack, onComplete, practice = false }: ClueGameProps) {
   const { t } = useLocale();
   const secondsPerClueStep = session.secondsPerClueStep;
@@ -67,8 +74,9 @@ export function ClueGame({ session, onBack, onComplete, practice = false }: Clue
   const [finished, setFinished] = useState(false);
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
-  const [revealedClues, setRevealedClues] = useState(() => (verified ? verified.item<{ revealedClues: number }>(verified.startIndex)?.revealedClues ?? 1 : 1));
-  const [timeRemaining, setTimeRemaining] = useState(secondsPerClueStep);
+  const [resumed] = useState(() => cluesNow(verified?.item<{ revealedClues: number; clues: unknown[] }>(verified.startIndex) ?? null, verified?.startMs() ?? null, secondsPerClueStep));
+  const [revealedClues, setRevealedClues] = useState(resumed.revealed);
+  const [timeRemaining, setTimeRemaining] = useState(resumed.seconds);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [showQuitDialog, setShowQuitDialog] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);

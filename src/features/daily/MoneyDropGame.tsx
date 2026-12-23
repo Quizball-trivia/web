@@ -598,10 +598,10 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     }
   };
 
-  // Verified: the question is on its way from the server (served only when it opens).
   // The server's result counts when there is one.
   const finalScore = verified?.attempt.result?.score ?? finalMoney ?? 0;
 
+  // Verified: the question is on its way from the server (served only when it opens).
   if (verified && !currentView && finalMoney === null) {
     const done = verified.attempt.state === "finished";
     return (

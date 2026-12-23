@@ -99,7 +99,7 @@ export function StatSniperGame({
   const [index, setIndex] = useState(() => verified?.startIndex ?? 0);
   const [guess, setGuess] = useState(() => (questions[0] ? midpoint(questions[0]) : 0));
   const [phase, setPhase] = useState<"guessing" | "reveal">("guessing");
-  const [timeLeft, setTimeLeft] = useState(session.secondsPerQuestion);
+  const [timeLeft, setTimeLeft] = useState(() => verified?.startSeconds(session.secondsPerQuestion) ?? session.secondsPerQuestion);
   const [total, setTotal] = useState(() => verified?.pointsBefore(verified.startIndex) ?? 0);
   const [pending, setPending] = useState(false);
   const [last, setLast] = useState<{ points: number; diff: number; guess: number | null; offPercent: number } | null>(null);

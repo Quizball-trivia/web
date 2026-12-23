@@ -10,6 +10,7 @@ vi.mock("@/features/rewards/finishEvents", () => ({ notifyFinish: vi.fn() }));
 vi.mock("../components/DailyChallengeCompleteModal", () => ({
   DailyChallengeCompleteModal: ({ open, scoreValue, details }: { open: boolean; scoreValue?: string; details?: React.ReactNode }) => (open ? <div data-testid="done">{scoreValue}{details}</div> : null),
 }));
+vi.mock("../StatSniperLeaderboard", () => ({ StatSniperLeaderboard: () => null }));
 vi.mock("@/components/ui/slider", () => ({ Slider: () => <input type="range" readOnly value={0} /> }));
 const transport: { [K in keyof AttemptTransport]: ReturnType<typeof vi.fn> } = { get: vi.fn(), open: vi.fn(), act: vi.fn() };
 vi.mock("../verified/attemptApi", async (importOriginal) => ({ ...(await importOriginal<typeof import("../verified/attemptApi")>()), memberAttemptTransport: transport }));
@@ -17,6 +18,8 @@ vi.mock("../verified/attemptApi", async (importOriginal) => ({ ...(await importO
 const { noteAttemptArrival, openItemMsLeft } = await import("../verified/attemptApi");
 const { MoneyDropGame } = await import("../MoneyDropGame");
 const { PassChainGame } = await import("../PassChainGame");
+const { ClueGame } = await import("../ClueGame");
+const { StatSniperGame } = await import("../StatSniperGame");
 const { CareerPathGame } = await import("../CareerPathGame");
 
 const view = (over: Partial<DailyAttemptView>): DailyAttemptView => ({
@@ -137,5 +140,42 @@ describe("Career Path with an empty box", () => {
     fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
     await act(async () => { await vi.advanceTimersByTimeAsync(50); });
     expect(transport.act).toHaveBeenCalledWith("att-1", expect.objectContaining({ action: { type: "guess", text: "Teodor Hask" } }));
+  });
+});
+
+describe("Who Am I after a reload", () => {
+  const clue = (n: number) => ({ type: "text", content: n < 2 ? `Invented clue ${n}` : "" });
+  const item = { id: "c-0", clueCount: 4, revealedClues: 2, clues: [0, 1, 2, 3].map(clue) };
+  const session = (remainingMs: number) => noteAttemptArrival({ challengeType: "clues", title: "Who Am I", description: "", questionCount: 1, secondsPerClueStep: 15, attempt: view({ challengeType: "clues", itemCount: 1, items: [item], resolved: [false], reveals: [null], points: [null], remainingMs }) } as never);
+  const timeouts = () => transport.act.mock.calls.filter(([, body]) => body.action.type === "timeout").length;
+
+  it("gives the clue the time that is left of it, and the ones after it their full time", async () => {
+    // 5 s of the second clue and two whole clues.
+    render(<ClueGame session={session(35_000)} onBack={vi.fn()} onComplete={vi.fn()} />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(33_000); });
+    expect(timeouts()).toBe(0);
+    await act(async () => { await vi.advanceTimersByTimeAsync(2_500); });
+    expect(timeouts()).toBe(1);
+  });
+  it("is on the last clue when the server's clock is", async () => {
+    render(<ClueGame session={session(8_000)} onBack={vi.fn()} onComplete={vi.fn()} />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(6_500); });
+    expect(timeouts()).toBe(0);
+    await act(async () => { await vi.advanceTimersByTimeAsync(2_000); });
+    expect(timeouts()).toBe(1);
+  });
+});
+
+describe("Stat Sniper after a reload", () => {
+  it("goes on with the time the server still gives the number", async () => {
+    const number = { id: "n-0", difficulty: "easy", kind: "count", prompt: "Goals of Teodor Hask", unit: "goals", min: 0, max: 100, step: 1 };
+    const attempt = view({ challengeType: "statSniper", itemCount: 2, items: [number, null], remainingMs: 7_000 });
+    transport.open.mockResolvedValue({ attempt });
+    render(<StatSniperGame session={{ challengeType: "statSniper", title: "Stat Sniper", description: "", questionCount: 2, secondsPerQuestion: 30, questions: [], attempt } as never} onBack={vi.fn()} onComplete={vi.fn()} />);
+    // Its clock starts once the number is on screen.
+    for (const ms of [10, 5_000]) await act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+    expect(transport.act).not.toHaveBeenCalled();
+    for (const ms of [3_000, 100]) await act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+    expect(transport.act).toHaveBeenCalledWith("att-1", expect.objectContaining({ action: { type: "timeout" } }));
   });
 });

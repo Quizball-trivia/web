@@ -136,7 +136,7 @@ export function useDailyAttempt(session: unknown, options: { transport?: Attempt
       startIndex,
       startSeconds: (fallback: number) => {
         const left = openItemMsLeft(initial);
-        return left === null ? fallback : Math.max(1, Math.ceil(left / 1000));
+        return left === null ? fallback : Math.max(1, Math.floor(left / 1000));
       },
       startMs: () => openItemMsLeft(initial),
       item: <T,>(index: number) => (attempt.items[index] ?? null) as T | null,
