@@ -129,7 +129,7 @@ const ALL: StudioGame[] = [
     stage("tenable", "Play a 1v1 vs a bot"),
     ...fromPlayground("tenable", { drop: ["solo.live-2", "duel.live-1v1"], names: { "solo.live-1": "Play the daily", "room.live-6": "Play with 5 bots (one leaves)" } }),
   ] },
-  { key: "shared-player", name: "Played for Both", cover: { flow: "stage.both", after: 12 }, flows: [
+  { key: "shared-player", name: "Played for Both", cover: { flow: "stage.both", after: 16 }, flows: [
     stage("both", "Play a 1v1 vs a bot"),
     play("daily", "Play the daily", "Solo", (ctx) => <SharedPlayerLocal locale={ctx.locale} onExit={() => ctx.log("exit")} />, { hint: ANY_NAME }),
   ] },
@@ -178,7 +178,7 @@ const ALL: StudioGame[] = [
   }) },
 
   // ── board games and rooms ──
-  { key: "codenames", name: "Football Codenames", cover: { flow: "codenames-words.room.live-4", press: 1, after: 10 }, flows: fromPlayground("codenames-words", { names: { "room.live-pictures": "Play a friend room, on pictures" } }) },
+  { key: "codenames", name: "Football Codenames", cover: { flow: "codenames-words.room.guess", after: 3 }, flows: fromPlayground("codenames-words", { drop: ["room.deck"], names: { "room.live-pictures": "Play a friend room, on pictures" } }) },
   { key: "football-treble", name: "Football Treble", cover: { flow: "table", press: 1, after: 10 }, flows: [play("table", "Play a table vs three bots", "4 players", (ctx) => <TrebleVsBots locale={ctx.locale} />)] },
   { key: "football-chess", name: "Football Chess", cover: { flow: "match", press: 1, after: 8 }, flows: [play("match", "Play a match vs a bot", "1v1", () => <ChessVsBot />)] },
   { key: "ultimo", name: "Last Answer Standing", cover: { flow: "ultimo.duel.my-turn", after: 3 }, flows: [
