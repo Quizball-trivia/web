@@ -209,7 +209,8 @@ const ALL: StudioGame[] = [
   ] },
   { key: "party-quiz", name: "Party quiz", cover: { flow: "match", after: 12 }, flows: [
     play("match", "Play with 3 bots", "Room", (ctx) => <PartyQuizLocal onExit={() => ctx.log("exit")} />),
-    screen("party", "Lobby, match and results", "Room", () => <PartyQuiz />, { devOnly: true }),
+    screen("lobby", "Friends' room", "Room", () => <PartyQuiz />, { params: { show: "lobby" }, devOnly: true }),
+    screen("results", "Final table", "Room", () => <PartyQuiz />, { params: { show: "results" }, devOnly: true }),
   ] },
 
   // ── live ──
