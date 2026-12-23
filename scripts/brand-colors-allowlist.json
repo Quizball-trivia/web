@@ -103,7 +103,6 @@
     "src/features/weekend-league/components/HallOfFame.tsx",
     "src/features/weekend-league/components/RailColorVariants.tsx",
     "src/features/weekend-league/components/StatusBandVariants.tsx",
-    "src/features/weekend-league/components/WeekendLeagueStatusBand.tsx",
     "src/features/zone-match-legacy/ZoneMatchFutReactions.tsx",
     "src/features/zone-match-legacy/ZoneMatchPlayer3DLab.tsx",
     "src/features/zone-match-legacy/picker/PickerLab.tsx",

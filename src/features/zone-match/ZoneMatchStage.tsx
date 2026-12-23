@@ -47,6 +47,7 @@ import {
 } from './zoneMatch.machine';
 import { CardClash, useDesktop } from './ZoneMatchCards';
 import { useWebGL } from './zoneMatch3d.webgl';
+import { drawEveryFrame } from './zoneMatch.motion';
 import { FLAT_PITCH_SHARE, ZoneMatchFlatPitch } from './ZoneMatchFlatPitch';
 import { AttackCounter, HudLoadouts, LiveCardChips, PlaystyleChoices } from './ZoneMatchHandUI';
 import { CARD_TYPE_THEME, CardFace, CardGlyph } from './ZoneMatchCardFace';
@@ -384,8 +385,10 @@ export function ZoneMatchStage({
                       key={panelKey}
                       initial={{ opacity: 0, y: 14, scale: 0.98 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -10, scale: 0.98 }}
-                      transition={{ duration: 0.2, ease: 'easeOut' }}
+                      // Quick: the panels take turns, and a question's reading time already runs.
+                      exit={{ opacity: 0, y: -10, scale: 0.98, transition: { duration: 0.08 } }}
+                      transition={{ duration: 0.12, ease: 'easeOut' }}
+                      onUpdate={drawEveryFrame}
                     >
                       {roundOpening(state) && <CategoryPick state={state} now={now} opponentName={opponent.name} onPick={onPickCategory} />}
                       {(state.battleStep === 'cards' || state.battleStep === 'reveal') && (

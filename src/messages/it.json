@@ -2294,11 +2294,6 @@
     "later": "Magari più tardi",
     "error": "Impossibile caricare il trailer."
   },
-  "announcements": {
-    "sectionTitle": "Novità",
-    "rpRebalanceTitle": "Aggiornamento del sistema dei punti classificata",
-    "rpRebalanceBody": "Ciao a tutti, dopo l’inizio dell’evento Coppa del Mondo abbiamo scoperto un piccolo bug nel sistema dei punti della modalità classificata. In particolare, durante le partite di piazzamento (le prime 3), i giocatori ricevevano più punti del previsto.\n\nIl bug è stato corretto e ora il sistema dei punti della modalità classificata funziona come previsto.\n\nPer questo motivo, le valutazioni e i punti della modalità classificata di alcuni giocatori sono stati corretti automaticamente in base alla cronologia di vittorie e sconfitte, per mantenere la classifica equa e precisa per tutti.\n\nCi scusiamo per il disagio. 🙏\n\nIl sistema aggiornato dei punti classificata e le relative regole sono disponibili nella sezione Regole della pagina della classifica.\n\nIn bocca al lupo per l’evento Coppa del Mondo! 🏆⚽"
-  },
   "feedback": {
     "contactUs": "Contattaci",
     "title": "Contattaci",
