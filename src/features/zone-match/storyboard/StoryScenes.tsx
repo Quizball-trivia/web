@@ -6,6 +6,7 @@
  * whose server clock the scene controls, and each seat sees exactly what the server's seat view (seatView) lets it see.
  */
 
+import { usePathname } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { RoomStatePayload, RoomStatus } from '@/lib/realtime/socket.types';
@@ -115,7 +116,9 @@ function useStoryCategories(): StoryCategories | null {
 }
 
 function FixtureNote({ show }: { show: boolean }) {
-  if (!show) return null;
+  // Game Studio always runs on invented categories.
+  const inStudio = usePathname()?.startsWith('/dev/studio');
+  if (!show || inStudio) return null;
   return <div className="pointer-events-none fixed left-2 top-2 z-[200] rounded-full bg-brand-red px-2 py-0.5 font-poppins text-[10px] font-bold uppercase text-white">Pool unavailable · invented categories</div>;
 }
 

@@ -9,7 +9,9 @@ export type StudioMessage =
   | { type: "catalogue"; games: FeedGame[] }
   | { type: "ready"; game: string; flow: string }
   | { type: "action"; action: string }
-  | { type: "error"; message: string };
+  | { type: "error"; message: string }
+  /** A page loaded ahead (`?spare=1`): it waits for `{ source: "qb-hq", open: path }`. */
+  | { type: "spare" };
 
 export function flowPath(game: Pick<StudioGame, "key">, flow: Pick<StudioFlow, "id" | "params">): string {
   return `/dev/studio/play?${new URLSearchParams({ ...flow.params, game: game.key, flow: flow.id })}`;

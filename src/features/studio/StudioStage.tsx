@@ -52,9 +52,24 @@ function Stage() {
   const locale = ((LOCALES as readonly string[]).includes(wanted) ? wanted : "en") as Locale;
   const flow = studioGames().find((g) => g.key === gameKey)?.flows.find((f) => f.id === flowId);
 
+  // Loaded ahead: from here on this page becomes the screen that HQ asks for, without loading anything again.
+  const spare = q.has("spare");
+  useEffect(() => {
+    if (!spare) return;
+    const open = (e: MessageEvent) => {
+      const m = e.data as { source?: string; open?: unknown } | null;
+      if (e.source !== window.parent || m?.source !== "qb-hq" || typeof m.open !== "string" || !m.open.startsWith("/dev/studio/play?")) return;
+      window.history.replaceState(null, "", m.open);
+    };
+    window.addEventListener("message", open);
+    tellStudio({ type: "spare" });
+    return () => window.removeEventListener("message", open);
+  }, [spare]);
+
   const box = useRef<HTMLDivElement>(null);
   const known = flow !== undefined;
   useEffect(() => {
+    if (spare) return;
     if (!known) return tellStudio({ type: "error", message: "There is no such screen any more." });
     // Its code loads by itself, after this page: it is there once it has drawn something.
     const look = window.setInterval(() => {
@@ -64,7 +79,7 @@ function Stage() {
       tellStudio({ type: "ready", game: gameKey, flow: flowId });
     }, 100);
     return () => window.clearInterval(look);
-  }, [known, gameKey, flowId]);
+  }, [spare, known, gameKey, flowId]);
   useEffect(() => {
     const onError = (e: ErrorEvent) => tellStudio({ type: "error", message: e.message });
     window.addEventListener("error", onError);
@@ -76,6 +91,7 @@ function Stage() {
     if (/^(on)?(exit|leave|back)$/i.test(action) && CONCEPT_GAME) window.location.assign("/concept");
   };
 
+  if (spare) return null;
   if (!flow) return <p className="p-6 font-poppins text-sm text-white">There is no such screen any more.</p>;
   return (
     <Boundary key={`${gameKey}/${flowId}/${locale}`}>

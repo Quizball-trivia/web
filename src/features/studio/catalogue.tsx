@@ -26,6 +26,7 @@ const page = (from: () => Promise<{ default: React.ComponentType }>) => dynamic(
 
 const Demo = load("DemoModeView", () => import("@/features/demos/DemoModeView"));
 const TttScreen = load("ScenarioSurface", () => import("@/features/football-grid/FootballGridDevPreview"));
+const Versus = load("Versus", () => import("./Versus"));
 const KickOffStep = load("StepHost", () => import("@/features/zone-match/storyboard/QuizMatchStoryboard"));
 const KickOffGame = load("ZoneMatchPrototype", () => import("@/features/zone-match/ZoneMatchPrototype"));
 const ChessVsBot = load("ChessVsBot", () => import("./localGames"));
@@ -83,7 +84,11 @@ const auction = (id: string, name: string, group: string, params: Record<string,
 
 /** Kick Off is played without cards, and these show one (or, in the crowd's chapter, what no real match does yet). */
 const KICK_OFF_CARDS = ["lab-card-fifty-fifty", "lab-card-substitution", "lab-card-fog", "lab-q-fifty", "lab-q-substitution", "lab-q-fog", "second-ball-room", "crowd-jeer"];
-const KICK_OFF_STEPS = STEPS.filter((step) => step.status === "live" && !KICK_OFF_CARDS.includes(step.id));
+/** Its live queue opens on the search, and its categories are always drafted. */
+const KICK_OFF_RARE = ["categories"];
+const KICK_OFF_STEPS = STEPS.filter((step) => step.status === "live" && ![...KICK_OFF_CARDS, ...KICK_OFF_RARE].includes(step.id));
+
+const TTT_LIVE = ["mode-modal", "searching", "pairing", "signed-out", "unavailable"];
 
 const ALL: StudioGame[] = [
   // ── ranked games ──
@@ -94,8 +99,11 @@ const ALL: StudioGame[] = [
   ] },
   { key: "football-grid", name: "Football Tic Tac Toe", cover: { flow: "stage.ttt", after: 14 }, flows: [
     stage("ttt", "Play a match vs a bot"),
-    // "packs" lists the backend's boards, and there is no backend here.
-    ...TTT_SCREENS.filter((s) => s.id !== "packs").map((s) => screen(`screen.${s.id}`, s.label, s.group, () => <TttScreen scenario={s.id} />)),
+    screen("versus", "You against your rival", "Before the match", () => <Versus game="Tic Tac Toe" />),
+    // Of the old flat boards' screens only those that the match on the goal wall still opens with.
+    ...TTT_SCREENS.filter((s) => TTT_LIVE.includes(s.id)).map((s) => screen(`screen.${s.id}`, s.label, "Before the match", () => <TttScreen scenario={s.id} />)),
+    screen("win", "Watch a match you win", "Results", (ctx) => <FiveGame game="ttt" demo="win" tier="auto" locale={ctx.locale} />),
+    screen("lose", "Watch a match you lose", "Results", (ctx) => <FiveGame game="ttt" demo="lose" tier="auto" locale={ctx.locale} />),
   ] },
   { key: "auction", name: "Auction", cover: { flow: "bidding", after: 6 }, flows: [
     play("game", "Play an auction vs three managers", "4 players", (ctx) => <AuctionLocal onExit={() => ctx.log("exit")} />),
@@ -115,8 +123,8 @@ const ALL: StudioGame[] = [
     auction("screen-awards", "Awards", "Results", { stop: "Awards" }),
   ] },
   { key: "zone-match", name: "Kick Off", cover: { flow: "step.question-open", after: 4 }, flows: [
-    play("match", "Play a match vs a bot", "1v1", () => <KickOffGame />),
-    ...KICK_OFF_STEPS.map((step) => screen(`step.${step.id}`, step.title, (CHAPTERS.find((c) => c.id === step.chapter)?.title ?? "Match").replace(/ · .*/, ""), () => <KickOffStep step={step} as="you" />, { note: step.caption })),
+    play("match", "Play a match vs a bot", "1v1", () => <KickOffGame asPlayed versus={(you: string, rival: string) => <Versus game="Kick Off" you={you} rival={rival} />} />),
+    ...KICK_OFF_STEPS.map((step) => screen(`step.${step.id}`, step.title, (CHAPTERS.find((c) => c.id === step.chapter)?.title ?? "Match").replace(/ · .*/, ""), () => (step.id === "showdown" ? <Versus game="Kick Off" /> : <KickOffStep step={step} as="you" />), { note: step.caption })),
   ] },
 
   // ── daily games, most of them also 1v1 and with friends ──
