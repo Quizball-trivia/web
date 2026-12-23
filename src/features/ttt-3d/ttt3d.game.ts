@@ -27,7 +27,8 @@ export type SceneEvent =
 
 type NewEvent = SceneEvent extends infer E ? (E extends SceneEvent ? Omit<E, 'id'> : never) : never;
 
-export const TURN_MS = 20_000;
+/** The live game's default (`FOOTBALL_GRID_DEFAULT_TURN_MS`). */
+export const TURN_MS = 40_000;
 /** A claim plays out (run, kick, the ball lands) before the next turn's clock starts. */
 export const CLAIM_LOCK_MS = 2_900;
 /** A miss: the groan. */
@@ -55,7 +56,7 @@ const claimLock = (s: TttState, who: Seat) => s.timing.claimLockBySeat?.[who] ??
 export const BOARD_TIMING: TttTiming = { introMs: INTRO_MS, claimLockMs: CLAIM_LOCK_MS, missLockMs: MISS_LOCK_MS, nextBoardMs: NEXT_BOARD_MS };
 
 /** A declined draw can't be asked for again for this many turns. */
-const DRAW_COOLDOWN_TURNS = 3;
+const DRAW_COOLDOWN_TURNS = 4;
 
 export interface TttState {
   boardNo: number;
@@ -150,13 +151,11 @@ export function winningLine(cells: TttState['cells'], by: Seat): readonly number
   return GRID_WIN_LINES.find((line) => line.every((i) => cells[i]?.by === by)) ?? null;
 }
 
+/** Lines `by` can still complete. */
+const openLines = (cells: TttState['cells'], by: Seat) => GRID_WIN_LINES.filter((line) => line.every((i) => !cells[i] || cells[i]!.by === by)).length;
+
 /** No line can be completed by anyone any more. */
-export function deadBoard(cells: TttState['cells']): boolean {
-  return GRID_WIN_LINES.every((line) => {
-    const owners = new Set(line.flatMap((i) => (cells[i] ? [cells[i]!.by] : [])));
-    return owners.size === 2;
-  });
-}
+export const deadBoard = (cells: TttState['cells']) => openLines(cells, 'you') === 0 && openLines(cells, 'rival') === 0;
 
 export function reduce(s: TttState, a: TttAction): TttState {
   switch (a.type) {
@@ -186,7 +185,8 @@ export function reduce(s: TttState, a: TttAction): TttState {
         next = emit({ ...next, status: 'won', winner: who, line, lockedUntil: a.now + claimLock(s, who) }, { kind: 'win', by: who, line });
         return finish(next, who);
       }
-      if (cells.every(Boolean)) {
+      // As live: a board nobody can win any more ends at once, full or not.
+      if (cells.every(Boolean) || deadBoard(cells)) {
         next = emit({ ...next, status: 'drawn', lockedUntil: a.now + claimLock(s, who), note: { text: 'Grid locked', code: 'locked', by: who, tone: 'info', at: a.now } }, { kind: 'drawn' });
         return finish(next, null);
       }
@@ -263,5 +263,11 @@ export function pickName(s: TttState, cell: number, rand: () => number, accuracy
   return pool[Math.floor(rand() * pool.length)]?.name ?? '';
 }
 
-/** The rival's answer to your draw offer: yes only once nobody can complete a line (it never gives away a win). */
-export const rivalTakesDraw = (s: TttState) => deadBoard(s.cells);
+/** The rival's answer to your draw offer, by the live bot's rule (`footballGridBotShouldAcceptDraw`). */
+export function rivalTakesDraw(s: TttState): boolean {
+  const rival = openLines(s.cells, 'rival');
+  const you = openLines(s.cells, 'you');
+  if (rival === 0) return true;
+  if (you === 0) return false;
+  return you === rival ? s.cells.filter(Boolean).length >= 6 : you > rival;
+}

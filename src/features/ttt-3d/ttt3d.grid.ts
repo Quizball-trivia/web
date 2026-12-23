@@ -7,7 +7,7 @@ import type { FootballGridCriterionView, FootballGridSeriesInfo, FootballGridSta
 import type { GridTypeaheadPreparedPlayer } from '@/lib/football-grid/typeahead';
 import { normalizeGridAnswerText } from '@/lib/football-grid/typeahead';
 import { TTT_RIVAL, findFootballer, tttContent, type TttCategory } from './ttt3d.fixtures';
-import { boardOf, turnDeadline, SERIES_GAMES, TURN_MS, type Seat, type TttState } from './ttt3d.game';
+import { boardOf, deadBoard, turnDeadline, SERIES_GAMES, TURN_MS, type Seat, type TttState } from './ttt3d.game';
 
 export const SELF_ID = 'ttt-you';
 export const RIVAL_ID = 'ttt-rival';
@@ -54,7 +54,7 @@ export function gridState(s: TttState, now: number): FootballGridState {
     turnRemainingMs: live ? Math.min(TURN_MS, Math.max(0, turnDeadline(s) - now)) : TURN_MS,
     pausedAt: null,
     reconnectDeadlineAt: null,
-    completionReason: s.status === 'won' ? 'line' : s.status === 'drawn' ? (s.cells.every(Boolean) ? 'board_full' : 'draw_agreed') : null,
+    completionReason: s.status === 'won' ? 'line' : s.status === 'drawn' ? (s.cells.every(Boolean) ? 'board_full' : deadBoard(s.cells) ? 'board_dead' : 'draw_agreed') : null,
     drawOffer: s.draw.pending ? { byUserId: userOf(s.draw.pending), turnNumber: s.turnNumber, offeredAt: new Date(0).toISOString() } : null,
     settings: { turnMs: TURN_MS, answerMode: 'type', boardDifficulty: null },
   };
