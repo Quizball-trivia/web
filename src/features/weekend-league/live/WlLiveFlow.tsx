@@ -1,8 +1,7 @@
 'use client';
 
 // Weekend League LIVE flow — the real synchronized game, driven entirely by
-// the wl:* socket stream (see useWlLive). Replaces the mock GauntletFlow for
-// in-app play; the prototype stays on /dev/wl.
+// the wl:* socket stream (see useWlLive).
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';

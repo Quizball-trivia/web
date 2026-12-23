@@ -82,32 +82,6 @@ Designed mobile-first (built at 430px). On desktop, use DevTools device mode
 
 ---
 
-## Gameplay (mock quiz)
-
-Both the Saturday qualifier and the Sunday playoff matches are playable end to
-end with mock MC questions:
-
-1. **Kickoff** — a 10-second "everyone starts together" countdown (`KickoffCountdown`),
-   standing in for the synchronized 14:00 start.
-2. **Quiz** — 6 multiple-choice questions (`QuizPlay`), each on a 12-second timer.
-   Scoring: `POINTS_PER_CORRECT` (100) per correct answer + the seconds remaining
-   as a speed bonus.
-3. **Results**:
-   - **Qualifier** (`QualifierResult`) — your points, your final rank (mapped from
-     correct count via `rankForQuiz`, ~4/6 is the top-24 cut-off), and a qualify /
-     miss verdict, over the standings where you landed.
-   - **Playoff** (`PlayoffResult`) — head-to-head vs the seeded opponent; win to
-     advance, lose and you're out. The playoff **loops** Quarter-final → Semi-final
-     → Final until you're champion or knocked out. Opponent target scores rise each
-     round (`PLAYOFF_ROUNDS`).
-
-Orchestrated by `WeekendLeagueGame` (kickoff → quiz → result state machine). It's
-launched from the screen's **Play now** (qualifier) / **Play your match** (playoff)
-buttons, takes over full-screen while `session` is set, and reports back through
-`finishQualifier` / `finishPlayoff` on the hook. A real qualifier result overrides
-the demo leaderboard (`playedRank`); winning the Final flips the phase to
-`completed`; losing shows the knocked-out state.
-
 ## Architecture
 
 Self-contained under `src/features/weekend-league/`:
@@ -122,19 +96,12 @@ components/
   LeagueHeader.tsx        Wordmark + tagline + prize hook
   ScheduleTimeline.tsx    Fri → Sat → Sun stage rail
   YourStatusCard.tsx      Phase-aware "where do I stand" line
-  EntryPanel.tsx          Claim-entry card (locked / open / entered)
   HowItWorks.tsx          3-step explainer
   PrizesPanel.tsx         Prize ladder (optional rank highlight)
   QualifierLeaderboard.tsx Podium + rows + top-24 cutoff + pinned "you" row
   LeagueCountdown.tsx     Segmented D:H:M:S countdown to a target
   LiveBadge.tsx           Pulsing LIVE pill
   PhaseSwitcher.tsx       DEMO-ONLY preview control
-  game/
-    WeekendLeagueGame.tsx Kickoff → quiz → result orchestrator (+ playoff loop)
-    KickoffCountdown.tsx  10s "everyone starts together" countdown
-    QuizPlay.tsx          MC quiz: timer, tap-to-answer, reveal, scoring
-    QualifierResult.tsx   Score + rank + qualify/miss + standings
-    PlayoffResult.tsx     Head-to-head + advance/eliminated/champion
 ```
 
 Routes: `src/app/(fullscreen)/dev/weekend-league/page.tsx` and

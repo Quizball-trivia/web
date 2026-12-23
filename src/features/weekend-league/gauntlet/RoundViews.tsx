@@ -1,9 +1,6 @@
 'use client';
 
-// ONE visual source for gauntlet question screens. Both drivers render these
-// exact views: /dev/wl-gauntlet (local prototype driver, RoundScreens.tsx) and
-// the live socket flow (WlLiveFlow.tsx). Change a view here and it changes in
-// the playground AND in the real Weekend League.
+// The question screens of the live Weekend League flow (WlLiveFlow.tsx).
 
 import { useState } from 'react';
 import Image from 'next/image';
