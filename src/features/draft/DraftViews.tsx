@@ -1,8 +1,8 @@
 "use client";
 
-import { GameStartArt } from "@/features/play-redesign/v2/GameStartArt";
 import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { SeatFriendButton } from "@/features/online-kit/SeatFriendButton";
+import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown, Coins, Crown, Info, RefreshCw, Share2, Shield, Trophy } from "lucide-react";
@@ -53,7 +53,9 @@ export function DraftIntro({ locale, number, league, formation = "4-3-3", best, 
       <TopBar brand={c.brand} exitLabel={c.exit} onExit={onExit} wrap />
       <div className="lg:mt-3 lg:grid lg:grid-cols-2 lg:gap-x-8">
       <div>
-      <GameStartArt slug="football-draft" className="mt-3  lg:mt-0" />
+      <div className="relative mt-3 aspect-video w-full overflow-hidden rounded-2xl bg-game-art-night lg:mt-0" aria-hidden>
+        <Image src="/assets/demos/game-modes/football-draft.webp" alt="" fill sizes="(max-width: 1023px) 100vw, 480px" className="object-cover" priority />
+      </div>
       <p className="mt-3 text-3xl font-black uppercase leading-none" style={poppins}>{c.brand[0]} <span className="text-brand-green-light">{c.brand[1]}</span></p>
       <p className="mt-2 text-sm font-bold text-white/60" style={poppins}>#{number} · {c.tag}</p>
       </div>

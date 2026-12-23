@@ -8,7 +8,7 @@ export const D501_CALENDAR: WordDailyCalendar = { contentStart: "2026-10-24", ra
 export const d501DailyGame = (locale: string): WordDailyGame => {
   const c = d501Copy(locale);
   return {
-    modeId: "darts501", route: "/football-darts-501", roomGame: "darts501", brand: c.brand, art: "football-darts-501",
+    modeId: "darts501", route: "/football-darts-501", roomGame: "darts501", brand: c.brand, hero: "/assets/demos/game-modes/football-501.webp",
     calendar: D501_CALENDAR, tag: c.tag, lines: c.lines,
   };
 };

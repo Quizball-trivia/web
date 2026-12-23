@@ -88,7 +88,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   {
     slug: "football-codenames",
     title: "Football Codenames",
-    description: "25 football words with a second meaning, one clue from the Scout. Find your 9 and dodge the Own Goal. A new board every day, and practice any time.",
+    description: "20 picture cards, one football clue from the Scout. Find your 8 and dodge the Own Goal. A new board every day.",
     group: "daily",
   },
   {

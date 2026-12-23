@@ -42,7 +42,7 @@ const runState = (done: boolean) => ({
 });
 const setView = vi.fn();
 const hook = (done: boolean, owner = "member-1", view = "play") => ({
-  today: "2026-12-22", day: "2026-12-22", days: ["2026-12-22"], versions: {}, authReady: true, autoStart: { due: false, ready: true, chosen: false, listDay: null, spend: () => {} }, owner, guestLockedOut: false, guestOnPastBoard: false, todayMissing: false,
+  today: "2026-12-22", day: "2026-12-22", days: ["2026-12-22"], versions: {}, authReady: true, owner, guestLockedOut: false, guestOnPastBoard: false, todayMissing: false,
   run: { run: { id: "run-1", version: done ? 9 : 8 } }, state: runState(done), view, setView, pending: null, notice: null, clock: { serverMs: 0, perfMs: 0 }, boardRefresh: 0,
   play: vi.fn(), openDay: vi.fn(), next: vi.fn(), answer: vi.fn(), reload: vi.fn(),
 });

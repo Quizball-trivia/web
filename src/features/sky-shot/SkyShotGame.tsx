@@ -1,5 +1,4 @@
 "use client";
-import { useStartWhenSeen } from "@/features/wordgames/daily/useAutoStart";
 import { useSupports3D } from "@/lib/graphics/support3d";
 import "@/styles/application-utilities.css";
 
@@ -237,8 +236,6 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
     // A prompt is opened only by a tap: a reload never burns its clock.
     if (opened && fresh(opened.state)) await daily.next();
   };
-  const startsItself = daily.versions != null && daily.authReady && daily.autoStart.due && (!daily.todayMissing || daily.autoStart.chosen);
-  useStartWhenSeen(startsItself && daily.autoStart.ready, daily.autoStart.listDay, () => { daily.autoStart.spend(); void start(); });
   const status = state?.done ? "done" : state && (state.kick > 0 || state.open || state.settled) ? "started" : "new";
 
   // What the scene plays. The climb is one journey: while playing, the ball waits where the run's score has taken it and
@@ -470,16 +467,8 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
         todayMissing={daily.todayMissing ? <TodayMissingNote locale={locale} day={day} /> : null} signIn={signIn} copied={copied} promptText={promptText}
         onShare={() => void share()} onArchive={() => daily.setView("archive")} onExit={onExit} exitLabel={c.exit} />
     );
-  } else if (startsItself || (view === "intro" && busy && !daily.notice)) {
-    // Opening straight on the first kick: the stadium is already there.
-    hud = (
-      <header className="pointer-events-auto flex min-h-11 items-center justify-between lg:justify-end">
-        <ExitButton onClick={onExit} label={c.exit} />
-        {streakChip}
-      </header>
-    );
   } else {
-    // The lobby: the player and the ball, waiting (after leaving a run, or when it could not start by itself).
+    // The lobby: the player and the ball, waiting.
     hud = (
       <>
         <header className="pointer-events-auto flex min-h-11 items-center justify-between lg:justify-end">

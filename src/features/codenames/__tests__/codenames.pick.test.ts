@@ -4,16 +4,16 @@ import type { CodenamesDailyState } from "../codenames.daily";
 import { afterMissed, pickOn, reconcilePick } from "../codenames.pick";
 
 type Run = WordRun<CodenamesDailyState>;
-/** An invented board: c0–c8 ours, the rest anything; `flips` are board positions turned in order. */
+/** An invented board: c0–c7 ours, the rest anything; `flips` are board positions turned in order. */
 function run(version: number, { clue = 0, flips = [] as number[], done = false, id = "r1" } = {}): Run {
   return {
     run: { id, version },
     state: {
-      day: "2031-01-02", lang: "en", open: false, deadline: null, serverNow: "", done, score: 0, ranked: false,
-      cards: Array.from({ length: 25 }, (_, i) => ({ id: `c${i}`, word: `Zor${i}`, kind: done || flips.includes(i) ? (i < 9 ? "mine" : "neutral") : null })),
-      clues: [], totalClues: 4, clue, guessesLeft: 3,
-      flips: flips.map((card) => ({ card, kind: card < 9 ? "mine" : "neutral", clue })),
-      end: done ? "clues" : null, found: 0, total: 9, misses: 0,
+      day: "2026-10-15", open: false, deadline: null, serverNow: "", done, score: 0, ranked: false,
+      cards: Array.from({ length: 20 }, (_, i) => ({ id: `c${i}`, kind: done || flips.includes(i) ? (i < 8 ? "mine" : "neutral") : null })),
+      clues: [], totalClues: 3, clue, guessesLeft: 3,
+      flips: flips.map((card) => ({ card, kind: card < 8 ? "mine" : "neutral", clue })),
+      end: done ? "clues" : null, found: 0, total: 8, misses: 0,
     },
   };
 }

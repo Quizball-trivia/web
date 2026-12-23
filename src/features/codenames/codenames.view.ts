@@ -34,7 +34,7 @@ export interface SoloFlip { cardId: string; kind: CardKind; clue: number }
 
 export interface CodenamesSoloState {
   day: string;
-  /** A card's kind once it is flipped, or for every card once the run is over (null: still hidden). */
+  /** A card's kind once it is flipped, or for every card once the run is disclosed (null: still hidden). */
   cards: { id: string; kind: CardKind | null; word?: string }[];
   /** The clues given so far (all of them once the run is over). */
   clues: DailyClue[];
@@ -48,6 +48,8 @@ export interface CodenamesSoloState {
   endReason: "complete" | "owngoal" | "clues" | null;
   ranked: boolean;
   rank?: number;
+  /** False on a day still open: the key, later clues and reasons come when the day closes. Fixtures leave it unset. */
+  disclosed?: boolean;
 }
 
 export const mineTotal = (s: Pick<CodenamesSoloState, "cards" | "total">) => s.total ?? s.cards.filter((c) => c.kind === "mine").length;

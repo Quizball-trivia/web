@@ -5,23 +5,20 @@ import type { WordDailyCalendar } from "@/features/wordgames/daily/wordDaily.log
 import { codenamesCopy } from "./codenames.copy";
 import type { CardKind, CodenamesSoloState } from "./codenames.view";
 
-/** The first day with a word board (the picture dailies before it are gone); the backend's CODENAMES_WORDS_START. */
-export const WORDS_START = process.env.NEXT_PUBLIC_CODENAMES_WORDS_START || "2026-12-26";
-/** Same calendar as the backend (codenames.days.ts); open-ended, a day exists once it is stored. */
-export const CODENAMES_CALENDAR: WordDailyCalendar = { contentStart: WORDS_START, rankedStart: WORDS_START, publishedDays: "open" };
+/** Same calendar as the backend (codenames.days.ts): board #1 is the launch day; open-ended, a day exists once it is seeded. */
+export const CODENAMES_CALENDAR: WordDailyCalendar = { contentStart: "2026-10-20", rankedStart: "2026-10-20", publishedDays: "open" };
 
 export const codenamesDailyGame = (locale: string): WordDailyGame => {
   const c = codenamesCopy(locale);
-  return { modeId: "codenames", route: "/codenames", roomGame: "codenames", brand: c.brand, art: "football-codenames", calendar: CODENAMES_CALENDAR, tag: c.words.tag, lines: c.words.lines };
+  return { modeId: "codenames", route: "/codenames", roomGame: "codenames", brand: c.brand, hero: "/assets/demos/game-modes/football-codenames.webp", calendar: CODENAMES_CALENDAR, tag: c.tag, lines: c.lines };
 };
 
-/** Server-held run state (backend codenames.word-daily PublicWordRunState); the board has no clock, so it is never `open`. */
+type Label = { en: string; es: string; tr: string; ru: string; pt?: string; de?: string; fr?: string; it?: string; id?: string; ar?: string; el?: string; ka: string };
+
+/** Server-held run state (backend codenames.types PublicRunState); the board has no clock, so it is never `open`. */
 export interface CodenamesDailyState extends WordRunStateBase {
-  /** The language the run was started in: its words stay in it. */
-  lang: string;
-  /** `kind` once flipped; every kind and both meanings once the run is over. */
-  cards: Array<{ id: string; word: string; kind: CardKind | null; football?: string; other?: string }>;
-  clues: Array<{ word: string; count: number; cards?: Array<{ id: string; why: string }> }>;
+  cards: Array<{ id: string; kind: CardKind | null }>;
+  clues: Array<{ word: Label; count: number; cards?: Array<{ id: string; why: Label }> }>;
   totalClues: number;
   clue: number;
   guessesLeft: number;
@@ -30,12 +27,21 @@ export interface CodenamesDailyState extends WordRunStateBase {
   found: number;
   total: number;
   misses: number;
+  /** The run is over: the whole key, every clue, the cards each meant and why (older servers waited for the day to close). */
+  disclosed?: boolean;
 }
 type ServerState = Omit<CodenamesDailyState, "open" | "deadline" | "serverNow">;
 
-const BASE = "/api/v1/codenames/words/daily";
+/** A closed day's whole board (backend codenames ReviewResponse): every card's kind, every clue with its cards and whys. */
+export interface CodenamesReview {
+  day: string;
+  cards: Array<{ id: string; kind: CardKind }>;
+  clues: Array<{ word: Label; count: number; cards: Array<{ id: string; why: Label }> }>;
+}
+
+const BASE = "/api/v1/codenames";
 export type CodenamesMove = "flip" | "stop";
-const base = createWordDailyApi<CodenamesDailyState, CodenamesMove, unknown>(BASE);
+const base = createWordDailyApi<CodenamesDailyState, CodenamesMove, CodenamesReview>(BASE);
 const request = createDailyGameCall(BASE);
 const clockless = <R extends { state: ServerState }>(r: R) => ({ ...r, state: { ...r.state, open: false, deadline: null, serverNow: new Date().toISOString() } });
 const withRun = (data: WordRun<CodenamesDailyState> | { run: null }) => ("state" in data ? clockless(data as unknown as { run: { id: string; version: number }; state: ServerState }) : data);
@@ -57,18 +63,21 @@ export const codenamesDailyApi: typeof base = {
   pass: () => Promise.reject(new Error("unsupported")),
 };
 
-/** The day's board in words found (the server orders by found, then fewer misses). */
+/** The day's board in cards found (the server orders by found, then fewer misses). */
 export const loadCodenamesBoard = (day: string, locale: string): Promise<WordBoard> => codenamesDailyApi.leaderboard(day, locale).then((board) => {
   const found = (row: WordBoardRow) => ({ ...row, score: Math.floor(row.score / 100) });
   return { ...board, top: board.top.map(found), me: board.me && found(board.me) };
 });
 
-/** The server run in the screens' shape. */
-export function toSoloState(s: CodenamesDailyState): CodenamesSoloState {
+/** A server label in the reader's language (English where the language has none). */
+export const pickLabel = (label: Label, locale: string) => label[locale as keyof Label] ?? label.en;
+
+/** The server run in the screens' shape, in the reader's language. */
+export function toSoloState(s: CodenamesDailyState, locale: string): CodenamesSoloState {
   return {
     day: s.day,
-    cards: s.cards.map((c) => ({ id: c.id, word: c.word, kind: c.kind })),
-    clues: s.clues,
+    cards: s.cards.map((c) => ({ id: c.id, kind: c.kind })),
+    clues: s.clues.map((c) => ({ word: pickLabel(c.word, locale), count: c.count, ...(c.cards ? { cards: c.cards.map((x) => ({ id: x.id, why: pickLabel(x.why, locale) })) } : {}) })),
     totalClues: s.totalClues,
     total: s.total,
     clue: Math.min(s.clue, Math.max(0, s.clues.length - 1)),
@@ -78,9 +87,6 @@ export function toSoloState(s: CodenamesDailyState): CodenamesSoloState {
     endReason: s.end,
     ranked: s.ranked,
     rank: s.rank,
+    disclosed: s.disclosed ?? false,
   };
 }
-
-/** Both meanings of every word, once the run is over (an older run without its board has none). */
-export const meaningsOf = (s: CodenamesDailyState) =>
-  s.cards.flatMap((c) => (s.done && c.kind && c.football && c.other ? [{ id: c.id, word: c.word, kind: c.kind, football: c.football, other: c.other }] : []));

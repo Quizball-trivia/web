@@ -386,7 +386,7 @@ export function LiveCluesPanel({
               disabled={inputLocked}
               autoFocus
               aria-label={t('possession.typeYourAnswerAriaLabel')}
-              className="font-poppins h-14 w-full rounded-[20px] border-none bg-brand-blue px-5 text-center text-base text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none disabled:opacity-50"
+              className="font-poppins h-14 w-full rounded-[20px] border-none bg-brand-blue px-5 text-center text-base uppercase text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none disabled:opacity-50"
               style={{
                 fontWeight: 600,
                 letterSpacing: '0.08em',

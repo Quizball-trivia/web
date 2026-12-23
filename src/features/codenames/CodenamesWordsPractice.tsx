@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { trackGameComplete, trackGameReplay, trackGameStart } from "@/lib/analytics/public-games.analytics";
 import { createRealtimeCommandId } from "@/lib/realtime/command-id";
 import { useAuthStore } from "@/stores/auth.store";
@@ -9,20 +10,19 @@ import { wordDailyCopy } from "@/features/wordgames/copy";
 import { Centered } from "@/features/wordgames/daily/WordDailyShell";
 import { Frame, GreenButton, QuietButton, poppins } from "@/features/wordgames/ui";
 import { CodenamesBoard } from "./CodenamesBoard";
-import { CodenamesMeanings } from "./CodenamesMeanings";
 import { codenamesCopy } from "./codenames.copy";
 import { loadPractice, practiceState, type PracticeBoard } from "./codenames.practice";
-import { soloFlip, soloFound, soloStop, mineTotal, type CodenamesSoloState } from "./codenames.view";
+import { soloFlip, soloFound, soloStop, mineTotal, type CardKind, type CodenamesSoloState } from "./codenames.view";
 import { ClueRecap, CodenamesPlayView, soloCards } from "./CodenamesSolo";
+
+const DOT: Record<CardKind, string> = { mine: "bg-brand-green", theirs: "bg-brand-blue", neutral: "bg-brand-slate-light", owngoal: "bg-brand-red" };
 
 /**
  * Solo word boards: a new board each time, unranked (no day, no leaderboard). The server deals the board and its
  * clues; the run is played on the device. The result explains every word's two meanings.
  */
-export function CodenamesWordsPractice({ locale, onExit, invite, surface = "public_game" }: {
+export function CodenamesWordsPractice({ locale, onExit, surface = "public_game" }: {
   locale: string; onExit: () => void;
-  /** Under the result: what a guest gets with an account. */
-  invite?: ReactNode;
   /** Where the screen runs, for analytics: the app route or a public game page. */
   surface?: "app" | "public_game";
 }) {
@@ -97,22 +97,29 @@ export function CodenamesWordsPractice({ locale, onExit, invite, surface = "publ
 
   const found = soloFound(state);
   const total = mineTotal(state);
+  const kindOf = new Map(state.cards.map((card) => [card.id, card.kind]));
   return (
     <Frame lang={locale}>
       <header className="mb-4 flex h-10 items-center">
         <button type="button" onClick={onExit} aria-label={d.exit} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
       </header>
       <div data-codenames-practice-result className="rounded-3xl bg-brand-blue px-5 pb-5 pt-4 text-center text-white">
-        <p className="text-xs font-black uppercase tracking-[0.2em] text-white/75">{c.brand.join(" ")} · {c.boardName}</p>
+        <p className="text-xs font-black uppercase tracking-[0.2em] text-white/75">{c.brand.join(" ")} · {c.board.words}</p>
         <p className="mt-2 text-6xl font-black tabular-nums" style={poppins}>{found}/{total}</p>
         <p className="mt-1 text-sm font-bold text-white/85">{state.endReason === "complete" ? c.words.endComplete : state.endReason === "owngoal" ? c.endOwnGoal : c.endClues}</p>
       </div>
       <GreenButton className="mt-4" onClick={deal}>{c.words.newBoard}</GreenButton>
-      {invite && <div className="mt-4">{invite}</div>}
       <p className="mt-6 text-xs font-black uppercase tracking-wide text-white/55">{c.history}</p>
       <div className="mt-2"><ClueRecap state={state} kinds={c.kinds} /></div>
       <CodenamesBoard className="mt-4" cards={soloCards(state, true)} mode="end" kinds={c.kinds} cardLabel={c.cardLabel} />
-      <CodenamesMeanings cards={board.cards} />
+      <ul data-codenames-meanings className="mt-4 space-y-1.5">
+        {board.cards.map((card) => (
+          <li key={card.id} className="flex items-start gap-2 text-xs leading-snug text-white/75">
+            <span className={cn("mt-1 size-2 shrink-0 rounded-full", DOT[kindOf.get(card.id) ?? card.kind])} aria-hidden />
+            <span><span className="font-black uppercase text-white" style={poppins}>{card.word}</span> · {card.football} · {card.other}</span>
+          </li>
+        ))}
+      </ul>
       <QuietButton className="mt-4" onClick={onExit}>{d.exit}</QuietButton>
     </Frame>
   );

@@ -102,37 +102,3 @@ describe("Buscaminas when the server refuses a move", () => {
     expect(analytics.trackActionRecovered).not.toHaveBeenCalled();
   });
 });
-
-it("asks for the list of boards again after a failure", async () => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  try {
-    const lists = () => fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/boards")).length;
-    let fail = true;
-    fetchMock.mockImplementation(async (url: string) => {
-      if (!url.endsWith("/boards")) return json(board(url.split("/").pop()!.split("?")[0]));
-      if (fail) throw offline();
-      return json({ days: {} });
-    });
-    render(<BuscaminasGame locale="es" />);
-    await act(async () => { await vi.advanceTimersByTimeAsync(100); });
-    expect(lists()).toBe(1);
-    fail = false;
-    await act(async () => { await vi.advanceTimersByTimeAsync(5_100); });
-    expect(lists()).toBe(2);
-    await act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
-    expect(lists()).toBe(2);
-  } finally { vi.useRealTimers(); }
-});
-
-it("waits for the list of boards before it starts by itself, and starts when the list cannot be had", async () => {
-  let fail: (e: Error) => void = () => {};
-  fetchMock.mockImplementation(async (url: string) => {
-    if (!url.endsWith("/boards")) return json(board(url.split("/").pop()!.split("?")[0]));
-    return new Promise((_, reject) => { fail = reject; });
-  });
-  render(<BuscaminasGame locale="es" />);
-  await act(async () => { await new Promise((r) => setTimeout(r, 60)); });
-  expect(api.start).not.toHaveBeenCalled();
-  await act(async () => { fail(offline()); });
-  await waitFor(() => expect(api.start).toHaveBeenCalledTimes(1));
-});

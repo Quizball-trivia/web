@@ -47,7 +47,7 @@ export const it: GameTexts = {
   },
   "football-codenames": {
     title: "Codenames di calcio",
-    description: "25 parole del calcio dal doppio significato, un indizio dello Scout. Trova le tue 9 ed evita l’autogol. Un nuovo tabellone ogni giorno e allenamento quando vuoi.",
+    description: "20 carte illustrate, un indizio calcistico dello Scout. Trova le tue 8 ed evita l’autogol. Una nuova griglia ogni giorno.",
   },
   "conexiones-futboleras": {
     title: "Connessioni di calcio",

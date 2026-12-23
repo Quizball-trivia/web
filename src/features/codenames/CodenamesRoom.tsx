@@ -8,13 +8,14 @@ import { Bot, Check, Eye, Minus, Plus, Shuffle, Timer } from "lucide-react";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
 import { Frame, GreenButton, QuietButton, TopBar, poppins } from "@/features/wordgames/ui";
 import { cn } from "@/lib/utils";
+import { BoardPicker } from "./BoardPicker";
 import { CodenamesBoard, type BoardCard } from "./CodenamesBoard";
 import { useFlipSounds } from "./codenames.sounds";
 import { codenamesCopy, type CodenamesCopy } from "./codenames.copy";
 import { ClueBanner, StickyClue } from "./CodenamesSolo";
 import { useCardAlt } from "./codenames.alt";
 import { knownName, suggestNames } from "./codenames.names";
-import { cardArt, cardsLeft, clueOnBoard, foldClue, kindFor, me, myTeamOf, type CodenamesCommand, type CodenamesRoomView, type RoomPlayer, type Team } from "./codenames.view";
+import { cardArt, cardsLeft, clueOnBoard, foldClue, kindFor, me, myTeamOf, type BoardKind, type CodenamesCommand, type CodenamesRoomView, type RoomPlayer, type Team } from "./codenames.view";
 import { labelColon } from "@/lib/i18n/typography";
 
 const other = (t: Team): Team => (t === 0 ? 1 : 0);
@@ -203,8 +204,10 @@ function TurnClock({ c, seconds }: { c: CodenamesCopy; seconds: number }) {
   );
 }
 
-export function CodenamesTeams({ view, locale, error, onSend, onExit }: {
+export function CodenamesTeams({ view, locale, error, onSend, onExit, onBoard }: {
   view: CodenamesRoomView; locale: string; error?: string | null; onSend: (cmd: CodenamesCommand) => void; onExit: () => void;
+  /** Playground only: the board switch on this screen (a live room picks its board in the lobby, before the deal). */
+  onBoard?: (board: BoardKind) => void;
 }) {
   const c = codenamesCopy(locale);
   const mine = me(view);
@@ -259,6 +262,13 @@ export function CodenamesTeams({ view, locale, error, onSend, onExit }: {
       <TopBar brand={c.brand} exitLabel={c.leave} onExit={onExit} wrap />
       <h1 className="mt-5 text-2xl font-black uppercase" style={poppins}>{c.teamsTitle}</h1>
       <p className="mt-1 text-sm text-white/70">{c.teamsNote}</p>
+      {onBoard && (
+        <div className="mt-4">
+          <p className="mb-1.5 text-[11px] font-black uppercase tracking-wide text-white/55">{c.board.label}</p>
+          <BoardPicker locale={locale} value={view.board ?? "pictures"} onChange={host ? onBoard : undefined} />
+          {!host && <p className="mt-1.5 text-xs text-white/55">{c.board.hostPicks}</p>}
+        </div>
+      )}
       {unseated.length > 0 && (
         <div data-codenames-unseated className="mt-4 rounded-2xl border border-dashed border-white/20 px-3 py-2">
           <p className="text-[11px] font-black uppercase tracking-wide text-white/55">{c.noTeam}</p>
@@ -293,7 +303,7 @@ export function CodenamesGame({ view, locale, busy, sending = false, error, onSe
   finale?: boolean;
 }) {
   const c = codenamesCopy(locale);
-  const altOf = useCardAlt(locale, view.cards.some((card) => card.word === undefined));
+  const altOf = useCardAlt(locale);
   // The card picked for confirmation, in the turn it was picked: a new turn starts with nothing picked.
   const [picked, setPicked] = useState<{ turn: number; id: string } | null>(null);
   const selected = picked?.turn === view.turnNo ? picked.id : null;
@@ -413,7 +423,7 @@ function ResultPlayers({ c, view, myTeam }: { c: CodenamesCopy; view: CodenamesR
 
 export function CodenamesResult({ view, locale, onRoom, onExit }: { view: CodenamesRoomView; locale: string; onRoom: () => void; onExit: () => void }) {
   const c = codenamesCopy(locale);
-  const altOf = useCardAlt(locale, view.cards.some((card) => card.word === undefined));
+  const altOf = useCardAlt(locale);
   const myTeam = myTeamOf(view);
   const r = view.result!;
   const won = r.winner === myTeam;

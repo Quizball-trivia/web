@@ -47,7 +47,7 @@ export const es: GameTexts = {
   },
   "football-codenames": {
     title: "Codenames Futbolero",
-    description: "25 palabras futboleras con doble sentido y una pista del Ojeador. Encontrá tus 9 y esquivá el Autogol. Un tablero nuevo por día y práctica cuando quieras.",
+    description: "20 cartas con dibujos y una pista futbolera del Ojeador. Encontrá tus 8 y esquivá el Autogol. Un tablero nuevo por día.",
   },
   "conexiones-futboleras": {
     title: "Conexiones futboleras",

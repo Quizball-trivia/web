@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Timer } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
+import { BoardPicker } from "@/features/codenames/BoardPicker";
 import { codenamesCopy } from "@/features/codenames/codenames.copy";
+import { takeRoomPreset } from "@/features/codenames/codenames.board";
 import { wordDeckLang } from "@/features/codenames/codenames.practice";
 import { poppins } from "@/features/wordgames/ui";
-import { getSocket } from "@/lib/realtime/socket-client";
 import { cn } from "@/lib/utils";
 
 /** The board languages and how each is written in itself. */
@@ -18,10 +19,6 @@ export type TurnTimer = (typeof TURN_TIMERS)[number];
 
 /** How long a pick waits for the room to confirm it before the screen shows the room's options again. */
 const PENDING_MS = 5_000;
-/** A room that did not take words is asked again after this long, a little longer each time. */
-const ASK_AGAIN_MS = [5_000, 10_000, 20_000, 40_000, 60_000] as const;
-/** While the connection is down nothing is sent: looked at again this often. */
-const OFFLINE_CHECK_MS = 1_000;
 
 export interface CodenamesOptions { board: "pictures" | "words"; lang: string | null; timer: TurnTimer }
 
@@ -69,78 +66,51 @@ function TimerPicker({ locale, value, onChange }: { locale: string; value: TurnT
 }
 
 /**
- * The turn timer, picked by the host in the lobby. The board is always words, in the host's language when the room is
- * set to it (English while that language has no deck): a room starts without a board (the server reads that as pictures),
- * so the host's screen sets it, and Ready and Start wait until the room holds it.
+ * Pictures or words, and the turn timer, picked by the host in the lobby (the board is dealt at kick-off). A word board
+ * is in the host's language at the moment of the pick (English while that language has no deck). A host who chose Words
+ * on the Codenames screen before opening the room gets it preset once.
  */
-export function CodenamesRoomOptions({ options, canEdit, isHost, membersKey, onChange, onPendingChange, onAbandoned, refusedVersion = 0 }: {
+export function CodenamesRoomOptions({ options, canEdit, onChange }: {
   options: Record<string, unknown> | null;
   canEdit: boolean;
-  /** The host of a waiting room, also once everyone is ready (when the timer can no longer be edited). */
-  isHost: boolean;
-  /** Who is in the room: a refusal usually means someone's page is too old, so a change is worth asking again for. */
-  membersKey: string;
   onChange: (options: Record<string, unknown> | null) => void;
-  onPendingChange?: (pending: boolean) => void;
-  onAbandoned?: () => void;
-  refusedVersion?: number;
 }) {
   const { locale } = useLocale();
   const c = codenamesCopy(locale);
   const stored = readCodenamesOptions(options);
-  // The host's last pick until the room confirms it: a second tap before the first one's answer builds on the first. A
-  // refused pick falls back to the room's.
-  const [pending, setPending] = useState<{ value: CodenamesOptions; picked: boolean } | null>(null);
-  const [seenRefusal, setSeenRefusal] = useState(refusedVersion);
+  // The host's last pick until the room confirms it: a second tap before the first one's answer builds on the first
+  // (board then timer must not send a timer on the old board). A refused pick falls back to the room's after a while.
+  const [pending, setPending] = useState<CodenamesOptions | null>(null);
   const keyOf = (o: CodenamesOptions) => JSON.stringify(writeCodenamesOptions(o));
-  if (pending && (keyOf(pending.value) === keyOf(stored) || refusedVersion !== seenRefusal)) setPending(null);
-  if (refusedVersion !== seenRefusal) setSeenRefusal(refusedVersion);
+  if (pending && keyOf(pending) === keyOf(stored)) setPending(null);
   useEffect(() => {
     if (!pending) return;
-    const id = window.setTimeout(() => { setPending(null); if (pending.picked) onAbandoned?.(); }, PENDING_MS);
+    const id = window.setTimeout(() => setPending(null), PENDING_MS);
     return () => window.clearTimeout(id);
-  }, [pending, onAbandoned]);
-  const current = pending?.value ?? stored;
-  const words = (o: CodenamesOptions): CodenamesOptions => ({ ...o, board: "words", lang: o.board === "words" ? o.lang : wordDeckLang(locale) });
-  const change = (timer: TurnTimer) => {
-    const value = { ...words(current), timer };
-    setPending({ value, picked: true });
-    onChange(writeCodenamesOptions(value));
+  }, [pending]);
+  const current = pending ?? stored;
+  const change = (next: Partial<CodenamesOptions>) => {
+    const merged = { ...current, ...next };
+    setPending(merged);
+    onChange(writeCodenamesOptions(merged));
   };
-
-  const needsWords = isHost && stored.board !== "words";
-  const asked = useRef({ times: 0, membersKey });
-  const ask = useRef(() => {});
+  const preset = useRef(false);
   useEffect(() => {
-    ask.current = () => {
-      const value = words(stored);
-      setPending({ value, picked: false });
-      onChange(writeCodenamesOptions(value));
-    };
-  });
-  const waiting = pending !== null;
-  useEffect(() => {
-    if (!needsWords || waiting) return;
-    if (asked.current.membersKey !== membersKey) asked.current = { times: 0, membersKey };
-    const { times } = asked.current;
-    let id = 0;
-    const go = () => {
-      if (!getSocket().connected) { id = window.setTimeout(go, OFFLINE_CHECK_MS); return; }
-      asked.current.times += 1;
-      ask.current();
-    };
-    id = window.setTimeout(go, times === 0 ? 0 : ASK_AGAIN_MS[Math.min(times, ASK_AGAIN_MS.length) - 1]);
-    return () => window.clearTimeout(id);
-  }, [needsWords, waiting, membersKey]);
-  const saving = needsWords || waiting;
-  useEffect(() => { onPendingChange?.(saving); }, [saving, onPendingChange]);
-  useEffect(() => () => onPendingChange?.(false), [onPendingChange]);
-
+    if (preset.current || !canEdit || stored.board === "words") return;
+    preset.current = true;
+    if (!takeRoomPreset()) return;
+    const words: CodenamesOptions = { ...stored, board: "words", lang: wordDeckLang(locale) };
+    // As a pending pick, so a timer chosen before the room confirms Words builds on it (set after this effect).
+    queueMicrotask(() => setPending(words));
+    onChange(writeCodenamesOptions(words));
+  }, [canEdit, stored, locale, onChange]);
   return (
     <div data-codenames-room-options className="mt-2 w-full text-left">
-      {current.board === "words" && current.lang && <p className="mt-2 text-center text-xs font-semibold text-white/70">{c.boardName} · {LANGUAGE[current.lang] ?? current.lang}</p>}
+      <BoardPicker locale={locale} value={current.board}
+        onChange={canEdit ? (board) => change(board === "words" ? { board, lang: wordDeckLang(locale) } : { board, lang: null }) : undefined} />
+      {current.board === "words" && current.lang && <p className="mt-2 text-center text-xs font-semibold text-white/70">{c.board.words} · {LANGUAGE[current.lang] ?? current.lang}</p>}
       <p className="mb-1.5 mt-3 flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wide text-white/60"><Timer className="size-3.5" aria-hidden />{c.timer.label}</p>
-      <TimerPicker locale={locale} value={current.timer} onChange={canEdit ? change : undefined} />
+      <TimerPicker locale={locale} value={current.timer} onChange={canEdit ? (timer) => change({ timer }) : undefined} />
       {current.timer && <p className="mt-1.5 text-center text-xs text-white/55">{c.timer.note}</p>}
       {!canEdit && <p className="mt-1 text-center text-xs text-white/55">{c.timer.hostPicks}</p>}
     </div>

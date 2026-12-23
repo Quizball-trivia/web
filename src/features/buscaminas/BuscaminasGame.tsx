@@ -1,7 +1,5 @@
 "use client";
 
-import { useAutoStart, useStartWhenSeen } from "@/features/wordgames/daily/useAutoStart";
-import { GameStartArt } from "@/features/play-redesign/v2/GameStartArt";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
@@ -42,7 +40,6 @@ type View = "intro" | "play" | "end" | "archive";
 /** A dropped connection usually comes back within a second or two: wait before re-syncing or resending. */
 const RECOVERY_DELAY_MS = 800;
 const LOAD_RETRY_DELAY_MS = 1500;
-const BOARDS_RETRY_MS = 5_000;
 
 /** Whether a re-synced run is exactly this move applied, and not progress made elsewhere (another tab). */
 function moveLanded(key: string, before: BuscaminasRun, after: BuscaminasRun): boolean {
@@ -66,8 +63,6 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
   const [versions, setVersions] = useState<Record<string, number> | undefined>(undefined);
   /** The release day the index was read on: an index from before midnight says nothing about the new day. */
   const [indexDay, setIndexDay] = useState<string | null>(null);
-  /** The list was asked for once, whatever came of it: before that nobody knows whether today's board is there. */
-  const [listAsked, setListAsked] = useState(false);
   const todayMissing = isTodayMissing(versions, indexDay, today, LAUNCH_DAY);
   const days = useMemo(() => playableDays(today).filter((d) => !todayMissing || !versions || d in versions), [today, todayMissing, versions]);
   // An archive pick or a started board stays put; otherwise the screen follows today's puzzle across midnight.
@@ -130,26 +125,12 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
 
   useEffect(() => {
     const controller = new AbortController();
-    let retryTimer: number | undefined;
     const fresh = today !== firstTodayRef.current;
-    // Asked again until it answers: today's board waits for the list of its own day.
-    const read = () => {
-      fetch(fresh ? `${boardsUrl}?r=${today}` : boardsUrl, { signal: controller.signal })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data: { days?: Record<string, number> } | null) => {
-          if (!data?.days) throw new Error("boards");
-          setVersions(data.days);
-          setIndexDay(today);
-          setListAsked(true);
-        })
-        .catch(() => {
-          if (controller.signal.aborted) return;
-          setListAsked(true);
-          retryTimer = window.setTimeout(read, BOARDS_RETRY_MS);
-        });
-    };
-    read();
-    return () => { controller.abort(); window.clearTimeout(retryTimer); };
+    fetch(fresh ? `${boardsUrl}?r=${today}` : boardsUrl, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { days?: Record<string, number> } | null) => { if (data?.days) { setVersions(data.days); setIndexDay(today); } })
+      .catch(() => {});
+    return () => controller.abort();
   }, [today]);
 
   const loadRetriedRef = useRef(new Set<string>());
@@ -362,7 +343,7 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
     const requestOwner = owner;
     setLockedDay(requestedDay);
     if (run) {
-      if (!isDailyDone(run.state)) markStarted();
+      markStarted();
       trackRunStart({ puzzleId: requestedDay, contentVersion, ranked: run.state.ranked, resumed: true, round: run.state.round + 1 });
       setView(isDailyDone(run.state) ? "end" : "play");
       return;
@@ -371,15 +352,12 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
       const fresh = await buscaminasApi.start(requestedDay, contentVersion, locale);
       // The player switched boards while this was in flight: never attach day A's run to day B.
       if (!stillCurrent(requestOwner, requestedDay)) return null;
-      if (!isDailyDone(fresh.state)) markStarted();
+      markStarted();
       trackRunStart({ puzzleId: requestedDay, contentVersion, ranked: fresh.state.ranked, resumed: fresh.state.round > 0 || fresh.state.results.length > 0, round: fresh.state.round + 1 });
       setView(isDailyDone(fresh.state) ? "end" : "play");
       return fresh;
     }, null);
   };
-  const auto = useAutoStart(day, { linkedDay: initialDay, onFirstScreen: view === "intro" });
-  const startsItself = auto.due && view === "intro" && !notice && (!todayMissing || auto.chosen);
-  useStartWhenSeen(startsItself && (listAsked || auto.chosen) && content !== null && pending === null, auto.chosen ? null : indexDay, () => { auto.spend(); start(); });
   const pick = (card: BuscaminasCard) => { if (run && round) void act(card.id, () => buscaminasApi.tap(run, card.id, locale), round); };
   const bank = () => { if (run && round) void act("bank", () => buscaminasApi.bank(run, locale), round); };
   const advance = () => {
@@ -394,8 +372,7 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
       replayPendingRef.current ||= startedRef.current;
       startedRef.current = false;
     }
-    setNotice(null);
-    auto.arm(target);
+    if (target !== day) setNotice(null);
     setChosenDay(target);
     setLockedDay(null);
     setView(target === day && state && isDailyDone(state) ? "end" : "intro");
@@ -417,13 +394,11 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
             {onExit && <ExitLink label={c.exit} onExit={onExit} />}
           </Centered>
         ) : !content ? (
-          <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p>{onExit && <ExitLink label={c.exit} onExit={onExit} />}</Centered>
+          <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p></Centered>
         ) : view === "archive" ? (
           <Archive locale={locale} days={openableDays} lockedLiveDay={openableDays.length !== days.length ? liveDay : null} versions={versions} today={today} current={day} currentState={state} onBack={() => setView(state && isDailyDone(state) ? "end" : "intro")} onOpen={openDay} />
         ) : view === "end" && state ? (
           <EndScreen locale={locale} day={day} liveDay={live ? liveDay : null} todayMissing={todayMissing} guestOnYesterday={guestOnYesterday} state={state} days={days} versions={versions} boardRefresh={boardRefresh} totalRounds={content.rounds.length} onExtended={() => { setView("play"); scrollRef.current?.scrollTo?.({ top: 0 }); }} onArchive={() => setView("archive")} onExit={onExit} />
-        ) : startsItself || (view === "intro" && pending === "start" && !notice) ? (
-          <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p>{onExit && <ExitLink label={c.exit} onExit={onExit} />}</Centered>
         ) : view === "intro" || !round || !state ? (
           <Intro locale={locale} number={puzzleNumber(day)} shortRun={(state ? dailyRoundsOf(state) : dailyRoundsFor(day)) < content.rounds.length} state={state} busy={pending === "start"} notice={notice} guestOnPastBoard={guestOnPastBoard} guestOnYesterday={guestOnYesterday} todayMissingDay={todayMissing ? day : null} onStart={start} onArchive={() => setView("archive")} onExit={onExit} />
         ) : (
@@ -470,7 +445,15 @@ function Intro({ locale, number, shortRun, state, busy, notice, guestOnPastBoard
             <SignInLink placement="buscaminas_intro" modeId="buscaminas" returnTo="/buscaminas" className="mt-2 inline-flex h-9 items-center rounded-full bg-brand-yellow px-4 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep">{c.playToday}</SignInLink>
           </div>
         )}
-        <GameStartArt slug="buscaminas" className="mt-5" />
+        <div className="relative mt-5 aspect-video w-full overflow-hidden rounded-2xl bg-game-art-night" aria-hidden>
+          <Image
+            src="/assets/demos/game-modes/buscaminas.webp"
+            alt=""
+            fill
+            sizes="(max-width: 480px) 100vw, 448px"
+            className="object-cover"
+          />
+        </div>
         <ul className="mt-6 space-y-2.5">
           {(shortRun ? c.intro.lines : [c.intro.longRun, ...c.intro.lines.slice(1)]).map((line) => (
             <li key={line} className="flex gap-2.5 text-[15px] leading-snug text-white/85"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-brand-yellow" />{line}</li>

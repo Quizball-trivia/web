@@ -9,6 +9,7 @@ import { wordDailyCopy } from "@/features/wordgames/copy";
 import { DailyEnd } from "@/features/wordgames/daily/WordDailyShell";
 import { GreenButton, TopBar, poppins } from "@/features/wordgames/ui";
 import { CodenamesBoard, type BoardCard } from "./CodenamesBoard";
+import { useCardAlt } from "./codenames.alt";
 import { codenamesCopy } from "./codenames.copy";
 import { codenamesDailyGame } from "./codenames.daily";
 import { useFlipSounds } from "./codenames.sounds";
@@ -57,6 +58,7 @@ export function CodenamesPlayView({ locale, number, state, pending, onFlip, onSt
 }) {
   const c = codenamesCopy(locale);
   const d = wordDailyCopy(locale);
+  const altOf = useCardAlt(locale);
   const [ownPick, setOwnPick] = useState<string | null>(null);
   const held = onSelect !== undefined;
   const selected = held ? heldPick ?? null : ownPick;
@@ -66,6 +68,7 @@ export function CodenamesPlayView({ locale, number, state, pending, onFlip, onSt
   const last = state.flips.at(-1);
   useFlipSounds(state.flips.length, last?.kind ?? null, true);
   const total = mineTotal(state);
+  const wordBoard = state.cards.some((card) => card.word !== undefined);
   const tap = (id: string) => {
     if (selected !== id) return setSelected(id);
     if (!held) setSelected(null);
@@ -92,12 +95,7 @@ export function CodenamesPlayView({ locale, number, state, pending, onFlip, onSt
           )}
         </AnimatePresence>
       </div>
-      <CodenamesBoard className="mt-1" cards={soloCards(state, done)} mode={done ? "end" : "guess"} selected={selected} disabled={pending || done} kinds={c.kinds} flipLabel={c.flip} cardLabel={c.cardLabel} onTap={tap} />
-      {!done && state.flips.length === 0 && state.clue === 0 && (
-        <ul data-codenames-rules className="mt-4 space-y-1.5 text-xs leading-snug text-white/65">
-          {c.words.lines.map((line) => <li key={line} className="flex gap-2"><span className="mt-1.5 size-1 shrink-0 rounded-full bg-brand-green-light" aria-hidden />{line}</li>)}
-        </ul>
-      )}
+      <CodenamesBoard className="mt-1" cards={soloCards(state, done)} mode={done ? "end" : "guess"} selected={selected} disabled={pending || done} kinds={c.kinds} flipLabel={c.flip} cardLabel={c.cardLabel} altOf={altOf} onTap={tap} />
       <div className="flex-1" />
       {!done && (
         <button type="button" onClick={() => { setSelected(null); onStop(); }} disabled={pending || flipsThisClue(state) === 0}
@@ -108,7 +106,7 @@ export function CodenamesPlayView({ locale, number, state, pending, onFlip, onSt
       {done && (
         <div data-codenames-end className="sticky bottom-0 mt-3 rounded-3xl bg-brand-blue px-5 pb-4 pt-3 text-white shadow-2xl shadow-black/40">
           <div className="flex items-end justify-between gap-3">
-            <p className="text-xl font-black leading-tight" style={poppins}>{state.endReason === "complete" ? c.words.endComplete : state.endReason === "owngoal" ? c.endOwnGoal : c.endClues}</p>
+            <p className="text-xl font-black leading-tight" style={poppins}>{state.endReason === "complete" ? (wordBoard ? c.words.endComplete : c.endComplete) : state.endReason === "owngoal" ? c.endOwnGoal : c.endClues}</p>
             <p className="shrink-0 text-4xl font-black tabular-nums" style={poppins}>{soloFound(state)}/{total}</p>
           </div>
           <GreenButton className="mt-3" onClick={onResult}>{c.seeResult}</GreenButton>
@@ -182,35 +180,37 @@ export function ClueRecap({ state, kinds }: { state: CodenamesSoloState; kinds: 
   );
 }
 
-export function CodenamesEndView({ locale, number, state, guestOnPastBoard, leaderboard, friends, onArchive, onExit, onPractice, meanings }: {
+export function CodenamesEndView({ locale, number, state, guestOnPastBoard, leaderboard, friends, onArchive, onExit, picker, onPractice }: {
   locale: string; number: number; state: CodenamesSoloState; guestOnPastBoard: boolean; leaderboard: ReactNode; friends?: ReactNode;
-  /** Opens the extra boards (unranked). */
+  /** The Pictures / Words switch: a finished daily opens on this screen, so the way to Words must be here too. */
+  picker?: ReactNode;
+  /** Opens picture practice (an earlier board, unranked); absent while there is no closed board to practise on. */
   onPractice?: () => void;
-  /** The words' meanings, under the board. */
-  meanings?: ReactNode;
   onArchive: () => void; onExit?: () => void;
 }) {
   const c = codenamesCopy(locale);
+  const altOf = useCardAlt(locale);
   const found = soloFound(state);
   const total = mineTotal(state);
   return (
     <DailyEnd game={codenamesDailyGame(locale)} locale={locale} day={state.day} shareText={c.shareText(number, found, total, shareGrid(state))}
       guestOnPastBoard={guestOnPastBoard} ranked={state.ranked} rank={state.rank} lost={state.endReason !== "complete"} leaderboard={leaderboard} friends={friends} onArchive={onArchive} onExit={onExit}>
+      {picker && <div className="mb-4">{picker}</div>}
       <div className="rounded-3xl bg-brand-blue px-5 pb-5 pt-4 text-center">
         <p className="text-xs font-black uppercase tracking-[0.2em] text-white/75">{c.brand.join(" ")} #{number}</p>
         <p className="mt-2 text-6xl font-black tabular-nums" style={poppins}>{found}/{total}</p>
-        <p className="mt-1 text-sm font-bold text-white/85">{state.endReason === "complete" ? c.words.endComplete : state.endReason === "owngoal" ? c.endOwnGoal : c.endClues}</p>
+        <p className="mt-1 text-sm font-bold text-white/85">{state.endReason === "complete" ? c.endComplete : state.endReason === "owngoal" ? c.endOwnGoal : c.endClues}</p>
       </div>
       {onPractice && (
         <button type="button" data-codenames-practice onClick={onPractice}
           className="mt-3 h-12 w-full rounded-full bg-white/10 text-sm font-bold uppercase tracking-wide text-white hover:bg-white/15" style={poppins}>
-          {c.practiceCta}
+          {c.picturePractice.cta}
         </button>
       )}
       <p className="mt-4 text-xs font-black uppercase tracking-wide text-white/55">{c.history}</p>
+      {state.disclosed === false && <p data-codenames-answers-later className="mt-2 text-sm font-semibold text-white/70">{c.answersLater}</p>}
       <div className="mt-2"><ClueRecap state={state} kinds={c.kinds} /></div>
-      <CodenamesBoard className="mt-4" cards={soloCards(state, true)} mode="end" kinds={c.kinds} cardLabel={c.cardLabel} />
-      {meanings}
+      <CodenamesBoard className="mt-4" cards={soloCards(state, true)} mode="end" kinds={c.kinds} cardLabel={c.cardLabel} altOf={altOf} />
     </DailyEnd>
   );
 }

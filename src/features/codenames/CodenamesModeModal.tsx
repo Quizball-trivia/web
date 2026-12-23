@@ -2,17 +2,21 @@
 
 /* eslint-disable @next/next/no-img-element -- the card icon is a static public asset. */
 
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { motion } from 'motion/react';
 import { CalendarDays, ScrollText, Users } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { ModalCloseButton } from '@/components/shared/ModalCloseButton';
 import { useLocale } from '@/contexts/LocaleContext';
+import { BoardPicker } from './BoardPicker';
+import { readBoard, writeBoard } from './codenames.board';
 import { codenamesCopy } from './codenames.copy';
+import type { BoardKind } from './codenames.view';
 
 const MODAL_BG = '#1F6B08'; // a deeper shade of the Play card's green so white text keeps contrast
 const poppins = { fontFamily: 'var(--font-poppins)', fontWeight: 900 } as const;
 const secondary = 'flex min-h-11 min-w-0 py-1.5 items-center justify-center gap-1.5 rounded-2xl bg-white/10 px-2 uppercase text-white transition-colors hover:bg-white/15';
+const noSubscription = () => () => {};
 
 function CodenamesRulesModal({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
   const { locale } = useLocale();
@@ -38,18 +42,23 @@ function CodenamesRulesModal({ isOpen, onOpenChange }: { isOpen: boolean; onOpen
 }
 
 /**
- * Football Codenames from the Play screen (members; guests read the public page): open a friend room, or play the
- * daily board alone. No online matchmaking yet.
+ * Football Codenames from the Play screen (members; guests read the public page): pick the board for a friend room, or
+ * open the daily board. No online matchmaking yet.
  */
 export function CodenamesModeModal({ isOpen, onOpenChange, onPlayWithFriend, onDaily }: {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onPlayWithFriend: () => void;
+  onPlayWithFriend: (board: BoardKind) => void;
   onDaily: () => void;
 }) {
   const { t, locale } = useLocale();
   const c = codenamesCopy(locale);
   const [rulesOpen, setRulesOpen] = useState(false);
+  // The board the viewer picked last (here or on the Codenames screen), read after mount.
+  const stored = useSyncExternalStore(noSubscription, readBoard, () => 'pictures' as const);
+  const [picked, setPicked] = useState<BoardKind | null>(null);
+  const board = picked ?? stored;
+  const pick = (next: BoardKind) => { setPicked(next); writeBoard(next); };
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent data-codenames-modal className="!flex max-h-[90dvh] overflow-y-auto [&>*]:shrink-0 w-[92vw] max-w-md flex-col !gap-0 rounded-[24px] border-0 px-5 pb-5 pt-5 sm:px-6 [&>button]:hidden" style={{ backgroundColor: MODAL_BG }}>
@@ -66,7 +75,12 @@ export function CodenamesModeModal({ isOpen, onOpenChange, onPlayWithFriend, onD
         </div>
 
         <div className="mt-4">
-          <motion.button type="button" whileTap={{ scale: 0.97 }} onClick={onPlayWithFriend} data-codenames-mode="friend"
+          <p className="mb-1.5 font-poppins text-[10px] font-black uppercase tracking-[0.2em] text-white/60">{c.modal.pickBoard}</p>
+          <BoardPicker locale={locale} value={board} onChange={pick} />
+        </div>
+
+        <div className="mt-4">
+          <motion.button type="button" whileTap={{ scale: 0.97 }} onClick={() => onPlayWithFriend(board)} data-codenames-mode="friend"
             className="flex min-h-12 w-full px-2 py-1.5 [overflow-wrap:anywhere] items-center justify-center gap-2.5 rounded-2xl bg-brand-yellow uppercase text-black transition-colors hover:bg-brand-yellow-deep"
             style={{ fontSize: 'clamp(14px, 2.4vw, 17px)', ...poppins }}>
             <Users className="size-5" strokeWidth={2.5} />

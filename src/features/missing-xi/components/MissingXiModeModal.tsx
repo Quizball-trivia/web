@@ -1,6 +1,5 @@
 'use client';
 
-import { GameStartArt } from '@/features/play-redesign/v2/GameStartArt';
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { ScrollText, User, Users } from 'lucide-react';
@@ -67,7 +66,12 @@ export function MissingXiModeModal({
           <ModalCloseButton onClose={() => onOpenChange(false)} className="!static" />
         </div>
         <div className="mb-3 flex justify-center">
-          <GameStartArt slug="lab-missing-xi" className="h-32 w-56 drop-shadow-[0_6px_24px_rgba(0,0,0,0.35)] sm:h-36 sm:w-64" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- local artwork */}
+          <img
+            src="/assets/demos/game-modes/lab-missing-xi.webp"
+            alt=""
+            className="h-32 w-56 rounded-2xl object-cover drop-shadow-[0_6px_24px_rgba(0,0,0,0.35)] sm:h-36 sm:w-64"
+          />
         </div>
         <DialogTitle className="text-center text-3xl uppercase leading-[0.95] text-brand-yellow sm:text-4xl" style={poppins}>
           {t('play.missingXiTitle')}

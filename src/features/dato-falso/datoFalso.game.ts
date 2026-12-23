@@ -7,5 +7,5 @@ export const DATO_FALSO_CALENDAR: WordDailyCalendar = { contentStart: "2026-10-1
 
 export const datoFalsoDailyGame = (locale: string): WordDailyGame => {
   const c = datoFalsoCopy(locale);
-  return { modeId: "datoFalso", route: "/dato-falso-futbolero", roomGame: "dato_falso", brand: c.brand, art: "dato-falso-futbolero", calendar: DATO_FALSO_CALENDAR, tag: c.tag, lines: c.lines };
+  return { modeId: "datoFalso", route: "/dato-falso-futbolero", roomGame: "dato_falso", brand: c.brand, hero: "/assets/demos/game-modes/dato-falso.webp", calendar: DATO_FALSO_CALENDAR, tag: c.tag, lines: c.lines };
 };
