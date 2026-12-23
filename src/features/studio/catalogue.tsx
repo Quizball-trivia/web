@@ -150,7 +150,7 @@ const ALL: StudioGame[] = [
     stage("tenable", "Play a 1v1 vs a bot"),
     ...fromPlayground("tenable", { drop: ["solo.live-2", "duel.live-1v1"], names: { "solo.live-1": "Play the daily", "room.live-6": "Play with 5 bots (one leaves)" } }),
   ] },
-  { key: "shared-player", name: "Played for Both", cover: { flow: "stage.both", after: 16 }, flows: [
+  { key: "shared-player", name: "Played for Both", cover: { flow: "stage.both", after: 22 }, flows: [
     stage("both", "Play a 1v1 vs a bot"),
     play("daily", "Play the daily", "Solo", (ctx) => <SharedPlayerLocal locale={ctx.locale} onExit={() => ctx.log("exit")} />, { hint: ANY_NAME }),
   ] },

@@ -116,7 +116,7 @@ function withoutBid(t: Table, now: number): Table {
 
 function nextLot(t: Table, now: number): Table {
   const line = LINES.find((l) => t.state.seats.some((s) => stillNeeds(s, l))) ?? (t.state.seats.some((s) => !s.manager) ? "MGR" as const : null);
-  if (!line) return change(t, { phase: "tactics", currentLot: null, tacticsEndsAt: iso(now + TACTICS_MS) }, { until: now + TACTICS_MS });
+  if (!line) return change(t, { phase: "tactics", currentLot: null, tacticsEndsAt: iso(now + TACTICS_MS) }, { until: now + TACTICS_MS, readyAt: null });
   const needers = t.state.seats.filter((s) => stillNeeds(s, line));
   const free = t.pool.filter((p) => p.positionGroup === line);
   // Nobody left that has not been up: those who went unsold come up again.
