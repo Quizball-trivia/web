@@ -113,13 +113,16 @@ export function DraftGame({ locale, onExit, onEvent, initialDay, onDay, initialC
   // What the first screen says about today, for the version chosen.
   useEffect(() => {
     let live = true;
-    void withRetry(() => draftApi.today(DAILY, locale, initialDay)).then((t) => { if (!live) return; setToday(t); setTodayReadOn(releaseDay()); setProblem((p) => (p === c.loadFailed ? null : p)); }).catch(() => { if (live) setProblem(c.loadFailed); });
+    // The day it was asked on: an answer that arrives after midnight is still yesterday's.
+    const askedOn = releaseDay();
+    void withRetry(() => draftApi.today(DAILY, locale, initialDay)).then((t) => { if (!live) return; setToday(t); setTodayReadOn(askedOn); setReadFor(releaseDay()); setProblem((p) => (p === c.loadFailed ? null : p)); }).catch(() => { if (live) setProblem(c.loadFailed); });
     return () => { live = false; };
   }, [locale, initialDay, authStatus, readFor, c.loadFailed]);
   useEffect(() => {
     const check = () => { if (document.visibilityState === "visible") setReadFor(releaseDay()); };
     document.addEventListener("visibilitychange", check);
-    return () => document.removeEventListener("visibilitychange", check);
+    const timer = window.setInterval(check, 60_000);
+    return () => { document.removeEventListener("visibilitychange", check); window.clearInterval(timer); };
   }, []);
 
   // An unfinished free draft stays on the server: a reload offers it back.

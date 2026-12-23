@@ -123,3 +123,16 @@ it("asks for the list of boards again after a failure", async () => {
     expect(lists()).toBe(2);
   } finally { vi.useRealTimers(); }
 });
+
+it("waits for the list of boards before it starts by itself, and starts when the list cannot be had", async () => {
+  let fail: (e: Error) => void = () => {};
+  fetchMock.mockImplementation(async (url: string) => {
+    if (!url.endsWith("/boards")) return json(board(url.split("/").pop()!.split("?")[0]));
+    return new Promise((_, reject) => { fail = reject; });
+  });
+  render(<BuscaminasGame locale="es" />);
+  await act(async () => { await new Promise((r) => setTimeout(r, 60)); });
+  expect(api.start).not.toHaveBeenCalled();
+  await act(async () => { fail(offline()); });
+  await waitFor(() => expect(api.start).toHaveBeenCalledTimes(1));
+});

@@ -86,3 +86,18 @@ it("shows the first screen when the page and the server keep disagreeing on who 
   await waitFor(() => expect(screen.getByText("Test League", { exact: false })).toBeInTheDocument(), { timeout: 9_000 });
   expect(api.startDaily).not.toHaveBeenCalled();
 }, 20_000);
+
+it("an answer that was asked for before midnight and arrives after it never starts yesterday's draft", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  try {
+    vi.setSystemTime(new Date("2030-01-05T20:00:00Z"));
+    let answer: (v: unknown) => void = () => {};
+    api.today.mockImplementationOnce(() => new Promise((r) => { answer = r; }));
+    await open();
+    api.today.mockResolvedValue({ ...today, day: "2030-01-06", live: "2030-01-06" });
+    vi.setSystemTime(new Date("2030-01-06T20:00:00Z"));
+    await act(async () => { answer(today); });
+    await waitFor(() => expect(api.startDaily).toHaveBeenCalledTimes(1));
+    expect(api.startDaily.mock.calls[0]![1]).toBe("2030-01-06");
+  } finally { vi.useRealTimers(); }
+}, 20_000);

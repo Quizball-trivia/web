@@ -66,6 +66,8 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
   const [versions, setVersions] = useState<Record<string, number> | undefined>(undefined);
   /** The release day the index was read on: an index from before midnight says nothing about the new day. */
   const [indexDay, setIndexDay] = useState<string | null>(null);
+  /** The list was asked for once, whatever came of it: before that nobody knows whether today's board is there. */
+  const [listAsked, setListAsked] = useState(false);
   const todayMissing = isTodayMissing(versions, indexDay, today, LAUNCH_DAY);
   const days = useMemo(() => playableDays(today).filter((d) => !todayMissing || !versions || d in versions), [today, todayMissing, versions]);
   // An archive pick or a started board stays put; otherwise the screen follows today's puzzle across midnight.
@@ -138,8 +140,13 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
           if (!data?.days) throw new Error("boards");
           setVersions(data.days);
           setIndexDay(today);
+          setListAsked(true);
         })
-        .catch(() => { if (!controller.signal.aborted) retryTimer = window.setTimeout(read, BOARDS_RETRY_MS); });
+        .catch(() => {
+          if (controller.signal.aborted) return;
+          setListAsked(true);
+          retryTimer = window.setTimeout(read, BOARDS_RETRY_MS);
+        });
     };
     read();
     return () => { controller.abort(); window.clearTimeout(retryTimer); };
@@ -372,7 +379,7 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
   };
   const auto = useAutoStart(day, { linkedDay: initialDay, onFirstScreen: view === "intro" });
   const startsItself = auto.due && view === "intro" && !notice && (!todayMissing || auto.chosen);
-  useStartWhenSeen(startsItself && content !== null && pending === null, auto.chosen ? null : indexDay, () => { auto.spend(); start(); });
+  useStartWhenSeen(startsItself && (listAsked || auto.chosen) && content !== null && pending === null, auto.chosen ? null : indexDay, () => { auto.spend(); start(); });
   const pick = (card: BuscaminasCard) => { if (run && round) void act(card.id, () => buscaminasApi.tap(run, card.id, locale), round); };
   const bank = () => { if (run && round) void act("bank", () => buscaminasApi.bank(run, locale), round); };
   const advance = () => {
