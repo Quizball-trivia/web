@@ -87,6 +87,8 @@ export function useRealtimeFootballGrid({
   const searchSuppressedRef = useRef(false);
   // The pressed start went out: whatever is sent after it is this page resuming, not the player asking.
   const startSentRef = useRef(false);
+  /** The last start was the page asking again by itself, not a press. */
+  const resumedRef = useRef(false);
   const reloadedRef = useRef(false);
   // The search the last start asked for: null = none by name.
   const askedIdRef = useRef<string | null>(null);
@@ -103,6 +105,7 @@ export function useRealtimeFootballGrid({
     const { state: searchState, searchId: shownId } = useFootballGridStore.getState().search;
     const searchId = searchState === 'idle' ? null : shownId;
     const start = { locale, theme, ...(startSentRef.current ? { resume: true, ...(searchId ? { searchId } : {}) } : {}) };
+    resumedRef.current = startSentRef.current;
     startSentRef.current = true;
     unseenSearchRef.current = 'start';
     askedIdRef.current = start.searchId ?? null;
@@ -268,7 +271,7 @@ export function useRealtimeFootballGrid({
   useEffect(() => {
     if (!enabled) return;
     let retry: number | undefined;
-    const onBlocked = ({ operation, reason, message, matchStarting }: SessionBlockedPayload) => {
+    const onBlocked = ({ operation, reason, message, matchStarting, stateSnapshot }: SessionBlockedPayload) => {
       if (operation !== 'grid:search_start' && operation !== 'grid:practice_bot_start') return;
       window.clearTimeout(retry);
       if (matchStarting) {
@@ -281,7 +284,9 @@ export function useRealtimeFootballGrid({
       startPendingRef.current = false;
       unseenSearchRef.current = null;
       searchSuppressedRef.current = true;
-      if (reason === 'ACTIVE_MATCH') setRefused(true);
+      // In a friend's room since: Play leads back there, and a retry from here would take the player out of it.
+      const inRoom = resumedRef.current && stateSnapshot?.waitingLobbyId && !stateSnapshot.activeMatchId;
+      if (reason === 'ACTIVE_MATCH' || inRoom) setRefused(true);
       else useFootballGridStore.getState().setError({ code: 'GRID_QUEUE_UNAVAILABLE', message });
     };
     socket.on('session:blocked', onBlocked);
