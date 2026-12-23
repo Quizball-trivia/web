@@ -2995,6 +2995,8 @@
     "target": "TO",
     "whoLinks": "A team-mate of {name}, from any club",
     "unknown": "Don't know that player. Try the full name.",
+    "whichOne": "Several players have that name. Type the full name.",
+    "surnameNeeded": "That is only a first name. Type the surname.",
     "noLink": "{name} and {last} never shared a club or a coach.",
     "already": "Already in the chain.",
     "linked": "Linked!",

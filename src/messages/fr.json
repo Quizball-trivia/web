@@ -2995,6 +2995,8 @@
     "target": "ARRIVÉE",
     "whoLinks": "A joué avec {name}, dans n’importe quel club",
     "unknown": "Joueur inconnu. Essaie avec son nom complet.",
+    "whichOne": "Plusieurs joueurs portent ce nom. Écris le nom complet.",
+    "surnameNeeded": "Ce n’est qu’un prénom. Écris le nom de famille.",
     "noLink": "{name} et {last} n’ont jamais partagé de club ni eu le même entraîneur.",
     "already": "Déjà dans le parcours.",
     "linked": "Reliés !",

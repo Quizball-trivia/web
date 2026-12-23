@@ -2997,6 +2997,8 @@
     "target": "KE",
     "whoLinks": "Rekan setim {name}, dari klub mana pun",
     "unknown": "Pemain itu tidak ditemukan. Coba nama lengkapnya.",
+    "whichOne": "Beberapa pemain bernama sama. Tulis nama lengkapnya.",
+    "surnameNeeded": "Itu hanya nama depan. Tulis nama belakangnya.",
     "noLink": "{name} dan {last} tidak pernah bermain di klub yang sama atau dilatih pelatih yang sama.",
     "already": "Sudah ada di rantai.",
     "linked": "Terhubung!",
