@@ -17,7 +17,7 @@ import { useWebGL } from './zoneMatch3d.webgl';
 import { ZoneMatch3D } from './ZoneMatch3D';
 import { PointsFlight, useAnswerPoints } from './ZoneMatchPointsFlight';
 import { hudSeatAvatars } from './ZoneMatchSeatBadge';
-import { FitHeight, McqPanel, PHONE_PLAYER_BAND, SPLIT_GAP, STEP_CARD_BG, stepSecondsLeft, useBoxHeight, useBoxSize, type ZoneMatchSeat } from './ZoneMatchStage';
+import { FitHeight, McqPanel, penaltyRound, PHONE_PLAYER_BAND, SPLIT_GAP, STEP_CARD_BG, stepSecondsLeft, useBoxHeight, useBoxSize, type ZoneMatchSeat } from './ZoneMatchStage';
 import { SHOOTOUT_BATTLE_MS, type MatchState } from './zoneMatch.machine';
 import { isSuddenDeath, shootoutGoals } from './zoneMatch.shootout';
 import { otherZoneSide, type BattleOutcome, type Possession, type ZoneSide as DuelSide } from './zoneMatch.rules';
@@ -136,7 +136,7 @@ export function ZoneMatchShootout({
             penaltyOpponentAttempts={attempts('opponent')}
             playerPoints={earned.player?.points ?? 0}
             opponentPoints={earned.opponent?.points ?? 0}
-            penaltyRound={Math.floor(so.kicks.length / 2) + 1}
+            penaltyRound={penaltyRound(so)}
             isPenaltySuddenDeath={isSuddenDeath(so.kicks)}
             isPlayerShooter={youShoot}
             playerName={player.name}

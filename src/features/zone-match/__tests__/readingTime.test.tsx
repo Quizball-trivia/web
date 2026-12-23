@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LAB_ENTRIES } from "../zoneMatch.lab";
 import { IDLE, MCQ_MS, MCQ_READ_MS, type MatchState } from "../zoneMatch.machine";
 import { ZoneMatchShootout } from "../ZoneMatchShootout";
-import { ZoneMatchStage } from "../ZoneMatchStage";
+import { penaltyRound, ZoneMatchStage } from "../ZoneMatchStage";
 
 vi.mock("@/lib/graphics/support3d", async (original) => ({ ...(await original<object>()), useSupports3D: () => false, supports3D: () => false }));
 vi.mock("@/features/possession/components/PitchVisualization", () => ({ PitchVisualization: () => null }));
@@ -54,4 +54,22 @@ it("a penalty's card clock is over once the answers are revealed: it never count
   const card = container.querySelector("[data-zm-step-card]")!;
   expect(card.textContent).toContain("00");
   expect(card.textContent).not.toContain("02");
+});
+
+it.each([
+  [0, "mcq", "Penalty 1/5"], [1, "mcq", "Penalty 1/5"], [2, "battle", "Penalty 2/5"], [9, "mcq", "Penalty 5/5"], [10, "mcq", "Penalty 6"], [11, "mcq", "Penalty 6"],
+])("after %i kicks (%s) the card says %s, the round the top of the screen shows", (taken, step, label) => {
+  window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener: noop, removeEventListener: noop, addListener: noop, removeListener: noop })) as never;
+  const mcq = LAB_ENTRIES.find((e) => e.id === "q-right")!.question!.state(0, 0).mcq!;
+  const kicks = Array.from({ length: taken }, (_, i) => ({ shooter: i % 2 ? "opponent" : "player", result: "goal", points: { player: 0, opponent: 0 } }));
+  const state = { ...IDLE, stage: "shootout", duelNo: 1, battleStep: "mcq", advanceAt: 9_000, mcq, possession: { attacker: "player", zone: "centre" }, shootout: { opener: "player", kicks, step, winner: null, goal: "right" } } as unknown as MatchState;
+  const { container } = render(<QueryClientProvider client={new QueryClient()}><ZoneMatchShootout state={state} now={100} player={seat("You")} opponent={seat("Them")} onQuit={noop} onAnswer={noop} /></QueryClientProvider>);
+  expect(screen.getByText(label)).toBeTruthy();
+  const top = container.textContent!.match(/(\d)\/5/)?.[1];
+  if (taken < 10) expect(label).toContain(`${top}/5`);
+});
+
+it("the round stays while its kick is in the air", () => {
+  const so = (length: number, step: string) => ({ kicks: Array(length).fill(null), step }) as never;
+  expect([penaltyRound(so(1, "battle")), penaltyRound(so(2, "kick")), penaltyRound(so(2, "mcq"))]).toEqual([1, 1, 2]);
 });

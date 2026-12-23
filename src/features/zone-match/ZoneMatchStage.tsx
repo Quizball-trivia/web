@@ -40,6 +40,7 @@ import {
   type Category,
   type CardEvent,
   type MatchState,
+  type ShootoutState,
   type Mcq,
   type NumericDuel,
   unusedCategories,
@@ -54,6 +55,7 @@ import { hudSeatAvatars } from './ZoneMatchSeatBadge';
 import { CategoryBanner, CategoryTile } from './ZoneMatchCategories';
 import { SkyShot } from './ZoneMatchSkyShot';
 import { FogWipe } from './ZoneMatchFogWipe';
+import { SHOOTOUT_KICKS_EACH } from './zoneMatch.shootout';
 import { HIDDEN_ANSWER } from './zoneMatch.view';
 import { canAnswer, revealedPicks } from './zoneMatch.answer';
 import { cardEventLine, fill, type ZoneMatchCopy } from './zoneMatch.copy';
@@ -474,6 +476,12 @@ export function ZoneMatchStage({
   );
 }
 
+/** The round of the penalty on show (one kick each per round): it moves on with the next question, not mid-kick. */
+export function penaltyRound({ kicks, step }: ShootoutState): number {
+  const taken = step === 'kick' || step === 'done' ? kicks.length - 1 : kicks.length;
+  return Math.floor(taken / 2) + 1;
+}
+
 /**
  * Seconds left on the step's clock: a question's stands at its full time until the answers show. Time Wasting: during
  * the question every clock shows your own (shortened) time.
@@ -872,6 +880,7 @@ export function McqPanel({
   // Time Wasting: their clock runs out early, and answers after it are refused.
   const myDeadline = mcq.deadline - (mcq.squeeze?.player ?? 0);
   const expired = !revealed && now > myDeadline;
+  const round = state.shootout ? penaltyRound(state.shootout) : null;
   const shownLeft = timeLeft === null ? null : Math.min(timeLeft, Math.max(0, Math.ceil((myDeadline - now) / 1000)));
   const nowRef = useRef(now);
   useEffect(() => {
@@ -1001,7 +1010,7 @@ export function McqPanel({
             question={viewQuestion}
             qIndex={state.round}
             totalQuestions={MATCH_ROUNDS}
-            counterLabel={state.shootout ? fill(c.stage.penaltyCounter, { n: state.shootout.kicks.length + 1 }) : undefined}
+            counterLabel={round === null ? undefined : fill(c.stage.penaltyCounter, { n: round > SHOOTOUT_KICKS_EACH ? round : `${round}/${SHOOTOUT_KICKS_EACH}` })}
             counterContent={
               state.shootout ? undefined : (
                 <CategoryBanner
