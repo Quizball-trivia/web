@@ -16,15 +16,19 @@ describe("a game page that HQ loads ahead", () => {
     const go = vi.spyOn(window.history, "replaceState").mockImplementation((_s, _t, url) => { place.q = new URL(String(url), "http://x").searchParams; });
     const page = render(<StudioStage />);
     await waitFor(() => expect(said).toEqual([{ source: "qb-studio", type: "spare" }]));
-    const ask = (open: string, from: Window = hq) => act(() => { window.dispatchEvent(new MessageEvent("message", { source: from, data: { source: "qb-hq", open } })); });
+    let turn = 0;
+    const ask = (open: string, from: Window = hq) => act(() => { window.dispatchEvent(new MessageEvent("message", { source: from, data: { source: "qb-hq", open, turn: ++turn } })); });
     ask("https://elsewhere.test/");
     ask("/dev/studio/play?game=g&flow=play&locale=en", window);
     expect(go).not.toHaveBeenCalled();
     ask("/dev/studio/play?game=g&flow=play&locale=en");
     page.rerender(<StudioStage />);
     await waitFor(() => expect(page.getByText("The game")).toBeTruthy());
-    const ready = { source: "qb-studio", type: "ready", game: "g", flow: "play", locale: "en" };
-    await waitFor(() => expect(said.at(-1)).toEqual(ready));
+    // With the number it was asked with: HQ knows by it that this is not about the screen before.
+    const ready = () => ({ source: "qb-studio", type: "ready", game: "g", flow: "play", locale: "en", turn });
+    await waitFor(() => expect(said.at(-1)).toEqual(ready()));
+    act(() => { window.dispatchEvent(new ErrorEvent("error", { message: "broke" })); });
+    expect(said.at(-1)).toEqual({ source: "qb-studio", type: "error", message: "broke", turn });
     // Left: it waits again. Opened again: a new game, not the one from before.
     const before = page.getByText("The game");
     ask("/dev/studio/play?spare=1");
@@ -33,7 +37,7 @@ describe("a game page that HQ loads ahead", () => {
     expect(page.queryByText("The game")).toBeNull();
     ask("/dev/studio/play?game=g&flow=play&locale=en");
     page.rerender(<StudioStage />);
-    await waitFor(() => expect(said.at(-1)).toEqual(ready));
+    await waitFor(() => expect(said.at(-1)).toEqual(ready()));
     ask("/dev/studio/play?game=g&flow=play&locale=en");
     page.rerender(<StudioStage />);
     expect(page.getByText("The game")).not.toBe(before);

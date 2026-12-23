@@ -5,15 +5,16 @@ export const STUDIO = "qb-studio";
 
 export interface FeedFlow { id: string; name: string; kind: StudioFlow["kind"]; group: string; note?: string; hint?: string; shot?: number; path: string }
 export interface FeedGame { key: string; name: string; cover?: StudioGame["cover"]; flows: FeedFlow[] }
-export type StudioMessage =
+/** `turn`: the number HQ asked for this screen with. None on a page that was loaded with its screen. */
+export type StudioMessage = { turn?: number } & (
   | { type: "catalogue"; games: FeedGame[] }
   | { type: "ready"; game: string; flow: string; locale: string }
   | { type: "action"; action: string }
   | { type: "error"; message: string }
-  /** A page loaded ahead (`?spare=1`): it waits for `{ source: "qb-hq", open: path }`. */
+  /** A page loaded ahead (`?spare=1`): it waits for `{ source: "qb-hq", open: path, turn }`. */
   | { type: "spare" }
   /** It was asked, and is on its way to that screen. */
-  | { type: "opening" };
+  | { type: "opening" });
 
 export function flowPath(game: Pick<StudioGame, "key">, flow: Pick<StudioFlow, "id" | "params">): string {
   return `/dev/studio/play?${new URLSearchParams({ ...flow.params, game: game.key, flow: flow.id })}`;
