@@ -485,16 +485,17 @@ describe('penalty shootout', () => {
     for (let guard = 0; guard < 400 && s.stage === 'shootout'; guard += 1) {
       now = (s.advanceAt ?? now) + 1;
       if (s.shootout?.step === 'mcq' && s.mcq) {
-        // Both always right in the same points bucket (every kick saved), the opponent a little slower each time.
+        // Both always right inside the same second, the shooter first (every kick a goal); the opponent shoots a little slower.
         const right = s.mcq.question.correctIndex;
-        s = reducer(s, { type: 'ANSWER', side: 'player', index: right, now: s.mcq.startedAt + 600 });
-        s = reducer(s, { type: 'ANSWER', side: 'opponent', index: right, now: s.mcq!.startedAt + 900 });
+        const shooter = s.possession.attacker;
+        s = reducer(s, { type: 'ANSWER', side: shooter, index: right, now: s.mcq.startedAt + (shooter === 'player' ? 600 : 700) });
+        s = reducer(s, { type: 'ANSWER', side: otherZoneSide(shooter), index: right, now: s.mcq!.startedAt + 900 });
       }
       s = reducer(s, { type: 'ADVANCE', content, now });
     }
     expect(s.stage).toBe('fulltime');
     expect(s.shootout?.kicks).toHaveLength(16);
-    expect(s.shootout?.kicks.every((k) => k.result === 'saved')).toBe(true);
+    expect(s.shootout?.kicks.every((k) => k.result === 'goal')).toBe(true);
     expect(s.shootout?.winner).toBe('player');
     expect(s.shootout?.decidedBy).toBe('time');
   });

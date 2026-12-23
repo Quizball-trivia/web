@@ -1,0 +1,47 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { LAB_ENTRIES } from "../zoneMatch.lab";
+import { IDLE, MCQ_MS, MCQ_READ_MS, type MatchState } from "../zoneMatch.machine";
+import { ZoneMatchShootout } from "../ZoneMatchShootout";
+import { ZoneMatchStage } from "../ZoneMatchStage";
+
+vi.mock("@/lib/graphics/support3d", async (original) => ({ ...(await original<object>()), useSupports3D: () => false, supports3D: () => false }));
+vi.mock("@/features/possession/components/PitchVisualization", () => ({ PitchVisualization: () => null }));
+
+const seat = (name: string) => ({ name, avatarCustomization: null, rankPoints: null }) as never;
+const noop = () => undefined;
+
+describe.each(["play", "shootout"] as const)("a question's reading time (%s)", (stage) => {
+  beforeEach(() => {
+    window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener: noop, removeEventListener: noop, addListener: noop, removeListener: noop })) as never;
+  });
+
+  it("the question alone first, its clock standing at seven; then the answers, and the clock runs", async () => {
+    const mcq = LAB_ENTRIES.find((e) => e.id === "q-right")!.question!.state(0, 0).mcq!;
+    const state = { ...IDLE, stage, duelNo: 1, battleStep: "mcq", advanceAt: MCQ_READ_MS + MCQ_MS, mcq, possession: { attacker: "player", zone: "centre" }, shootout: stage === "shootout" ? { opener: "player", kicks: [], step: "mcq", winner: null, goal: "right" } : null } as unknown as MatchState;
+    const onAnswer = vi.fn();
+    const client = new QueryClient();
+    const at = (now: number) => <QueryClientProvider client={client}>{stage === "shootout"
+      ? <ZoneMatchShootout state={state} now={now} player={seat("You")} opponent={seat("Them")} onQuit={noop} onAnswer={onAnswer} />
+      : <ZoneMatchStage state={state} now={now} player={seat("You")} opponent={seat("Them")} muted onToggleMute={noop} onQuit={noop} onAnswer={onAnswer} onGuess={noop} onChooseCard={noop} onLiveCard={noop} onReaction={noop} onHomeCategory={noop} onPickCategory={noop} />}</QueryClientProvider>;
+    const { container, rerender } = render(at(-20));
+    const options = () => [...container.querySelectorAll<HTMLButtonElement>("[data-mcq-option-index]")];
+    const clocks = () => screen.getAllByText(/^0?[1-9]$/).map((el) => Number(el.textContent));
+
+    for (const now of [-20, 1_000, MCQ_READ_MS - 1]) {
+      await act(async () => rerender(at(now)));
+      expect(options().map((o) => o.disabled)).toEqual([true, true, true, true]);
+      expect(clocks()).toContain(7);
+      expect(clocks().some((s) => s > 7)).toBe(false);
+      fireEvent.click(options()[1]);
+    }
+    expect(onAnswer).not.toHaveBeenCalled();
+
+    await act(async () => rerender(at(MCQ_READ_MS + 1_500)));
+    expect(options().map((o) => o.disabled)).toEqual([false, false, false, false]);
+    expect(clocks()).toContain(6);
+    fireEvent.click(options()[1]);
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+  });
+});
