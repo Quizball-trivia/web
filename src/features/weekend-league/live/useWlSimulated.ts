@@ -110,7 +110,7 @@ const QUESTIONS: SimQuestion[] = [
     },
     evaluation: {
       display_answer: i18n('Iker Montañés', 'იკერ მონტანიესი'),
-      accepted_answers: ['montanes', 'iker montanes', 'მონტანიესი'],
+      accepted_answers: ['montañés', 'iker montañés', 'montanes', 'iker montanes', 'მონტანიესი'],
     },
     points: 100,
   },
