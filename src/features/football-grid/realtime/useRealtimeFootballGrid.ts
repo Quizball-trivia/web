@@ -285,7 +285,8 @@ export function useRealtimeFootballGrid({
       unseenSearchRef.current = null;
       searchSuppressedRef.current = true;
       // In a friend's room since: Play leads back there, and a retry from here would take the player out of it.
-      const inRoom = resumedRef.current && stateSnapshot?.waitingLobbyId && !stateSnapshot.activeMatchId;
+      const inRoom = resumedRef.current && reason === 'QUEUE_UNAVAILABLE' && stateSnapshot?.waitingLobbyId
+        && stateSnapshot.primaryLobbyStatus !== 'active' && !stateSnapshot.activeMatchId;
       if (reason === 'ACTIVE_MATCH' || inRoom) setRefused(true);
       else useFootballGridStore.getState().setError({ code: 'GRID_QUEUE_UNAVAILABLE', message });
     };
@@ -295,6 +296,9 @@ export function useRealtimeFootballGrid({
       socket.off('session:blocked', onBlocked);
     };
   }, [emitStart, enabled, socket]);
+
+  // This page is on its way to Play: the error the server sent beside the refusal must not greet the next visit.
+  useEffect(() => { if (refused && error) useFootballGridStore.getState().setError(null); }, [error, refused]);
 
   const selfParticipant = state?.players.find((player) => player.userId === selfUserId);
   const barrierEvent = state?.phase === 'handoff' && selfParticipant && !selfParticipant.handoffAcknowledged
