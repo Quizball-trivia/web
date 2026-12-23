@@ -48,10 +48,11 @@ export function Callout({ word, className, holdMs = 1500 }: { word: CalloutWord 
             animate={still ? { opacity: 1 } : { opacity: 1, scale: 1, rotate: -3 }}
             exit={still ? { opacity: 0 } : { opacity: 0, scale: 0.7, y: -20 }}
             transition={{ type: 'spring', stiffness: 520, damping: 24 }}
-            className={cn('rounded-2xl bg-gradient-to-b px-5 py-1.5 text-center font-poppins text-2xl font-black uppercase leading-tight shadow-[0_10px_40px_rgba(0,0,0,0.55)] ring-4 ring-white/25 sm:text-4xl', TONE[shown.tone])}
+            className={cn('whitespace-pre-line rounded-2xl bg-gradient-to-b px-5 py-1.5 text-center font-poppins text-2xl font-black uppercase leading-tight shadow-[0_10px_40px_rgba(0,0,0,0.55)] ring-4 ring-white/25 sm:text-4xl', TONE[shown.tone])}
             data-stage-callout
           >
-            {shown.text}
+            {/* Its wording may fill in while it is up (who it was arrives a moment later). */}
+            {word?.key === shown.key ? word.text : shown.text}
           </motion.span>
         )}
       </AnimatePresence>
