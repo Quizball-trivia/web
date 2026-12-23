@@ -233,7 +233,8 @@ function closeWindow(t: Table): Table {
   const signed: Auction2Footballer = { ...leaving, id: incoming.id, name: incoming.name, rating: incoming.rating, position: incoming.position };
   const cast = new Map([[leaving.id, signed.id], [leaving.name, signed.name]]);
   const tournament = t.state.tournament!;
-  const line = leaving.positionGroup;
+  // Where he stands now: the tactics may have moved him out of his own line.
+  const line = LINES.find((l) => me.squad[l].includes(leaving))!;
   return change(t, {
     seats: t.state.seats.map((s) => (s === me ? { ...s, budget: s.budget - incoming.fee, paid: { ...s.paid, [signed.id]: incoming.fee }, squad: { ...s.squad, [line]: s.squad[line].map((p) => (p === leaving ? signed : p)) } } : s)),
     tournament: { ...tournament, league: tournament.league.map((f) => (f.matchday > window.matchday ? swap(f, cast) : f)), final: swap(tournament.final, cast), ...(tournament.awards ? { awards: swap(tournament.awards, cast) } : {}) },

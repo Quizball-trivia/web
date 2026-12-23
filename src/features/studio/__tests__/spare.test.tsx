@@ -38,8 +38,10 @@ describe("a game page that HQ loads ahead", () => {
     ask("/dev/studio/play?game=g&flow=play&locale=en");
     page.rerender(<StudioStage />);
     await waitFor(() => expect(said.at(-1)).toEqual(ready()));
+    const again = page.getByText("The game");
     ask("/dev/studio/play?game=g&flow=play&locale=en");
     page.rerender(<StudioStage />);
-    expect(page.getByText("The game")).not.toBe(before);
+    expect(again).not.toBe(before);
+    expect(page.getByText("The game")).not.toBe(again);
   });
 });
