@@ -12,6 +12,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { PenaltyHUD } from '@/features/possession/components/PenaltyHUD';
 import { cn } from '@/lib/utils';
 import { useDesktop } from './ZoneMatchCards';
+import { drawEveryFrame } from './zoneMatch.motion';
 import { FLAT_PITCH_SHARE, ZoneMatchFlatPitch } from './ZoneMatchFlatPitch';
 import { useWebGL } from './zoneMatch3d.webgl';
 import { ZoneMatch3D } from './ZoneMatch3D';
@@ -240,7 +241,7 @@ function ShootoutIntro({ opponent, score, opener, secondsLeft, now }: { opponent
     </div>
   );
   return (
-    <motion.div className="absolute inset-0 z-30 flex items-center justify-center bg-surface-page/55 px-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+    <motion.div className="absolute inset-0 z-30 flex items-center justify-center bg-surface-page/55 px-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} onUpdate={drawEveryFrame}>
       <motion.div className="w-full max-w-md text-center" initial={{ y: 16, scale: 0.96 }} animate={{ y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 22 }}>
         <div className="text-[11px] font-black uppercase tracking-[0.25em] text-white/60">{fill(c.shootout.afterFullTime, { a: score, b: score })}</div>
         <h1 className="mt-1 text-5xl uppercase italic text-white sm:text-6xl" style={poppins}>
