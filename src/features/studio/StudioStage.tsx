@@ -63,7 +63,9 @@ function Stage() {
     };
     window.addEventListener("message", open);
     tellStudio({ type: "spare" });
-    return () => window.removeEventListener("message", open);
+    let stopped = false;
+    void import("./ahead").then((m) => m.loadAhead(() => stopped), () => undefined);
+    return () => { stopped = true; window.removeEventListener("message", open); };
   }, [spare]);
 
   const box = useRef<HTMLDivElement>(null);
