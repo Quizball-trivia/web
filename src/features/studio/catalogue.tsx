@@ -89,12 +89,12 @@ const KICK_OFF_CARDS = ["lab-card-fifty-fifty", "lab-card-substitution", "lab-ca
 const KICK_OFF_RARE = ["categories"];
 const KICK_OFF_STEPS = STEPS.filter((step) => step.status === "live" && ![...KICK_OFF_CARDS, ...KICK_OFF_RARE].includes(step.id));
 
-/** An animation plays over and over: two thirds into a run is where it happens. A scene starts again at `loop`. */
+/** An animation plays over and over: two thirds into it is where it happens. A scene starts again at `loop`. */
 function shotOf(step: (typeof STEPS)[number]): number | undefined {
   const e = LAB_ENTRIES.find((l) => `lab-${l.id}` === step.id);
   if (!e) return step.loop && step.loop < 7_000 ? step.loop / 1_000 - 1 : undefined;
   const length = e.question?.length ?? e.scene?.("player").length ?? e.body?.loop ?? 3;
-  return Math.ceil(4 / (length + 0.4)) * (length + 0.4) + length * 0.66;
+  return 0.5 + length * 0.66;
 }
 
 /** What you wear or ride at so many points. */
