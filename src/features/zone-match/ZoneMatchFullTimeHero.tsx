@@ -69,6 +69,7 @@ export function FullTimeCards({
   label,
   playerScore,
   opponentScore,
+  pens = null,
   countsForm,
   friendId,
 }: {
@@ -81,6 +82,8 @@ export function FullTimeCards({
   label: string;
   playerScore: number;
   opponentScore: number;
+  /** The shootout's goals, beside the score they settled: 0 (2) : (1) 0. */
+  pens?: Record<DuelSide, number> | null;
   /** A queue match: it joins each player's form (friends rooms don't count). */
   countsForm: boolean;
   /** The rival's account, for "Add friend" under their card. */
@@ -150,7 +153,9 @@ export function FullTimeCards({
     <div className="flex flex-col items-center" data-zm-ft-score>
       <div className="scoreline flex h-[48px] min-w-[116px] items-center justify-center rounded-[20px] bg-brand-blue px-5 font-poppins text-[28px] font-semibold tabular-nums text-white sm:h-[56px] sm:min-w-[140px] sm:text-[36px]">
         <AnimatedCounter from={0} to={playerScore} delay={0.25} />
+        {pens && <span className="ml-1.5 text-[18px] text-brand-yellow sm:text-[22px]" data-zm-ft-pens="player">({pens.player})</span>}
         <span className="mx-1 sm:mx-1.5">:</span>
+        {pens && <span className="mr-1.5 text-[18px] text-brand-yellow sm:text-[22px]" data-zm-ft-pens="opponent">({pens.opponent})</span>}
         <AnimatedCounter from={0} to={opponentScore} delay={0.25} />
       </div>
       <div className="mt-2 max-w-[220px] text-center font-poppins text-xs font-semibold uppercase text-white/50 sm:text-sm">{label}</div>
@@ -171,7 +176,7 @@ export function FullTimeCards({
             {card('opponent')}
           </div>
         ) : (
-          <div className="mt-1 flex flex-col items-center gap-1">
+          <div className="mt-1 flex flex-col items-center gap-5">
             {score}
             <div className="flex items-start justify-center gap-4">
               {card('player')}

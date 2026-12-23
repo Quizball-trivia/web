@@ -266,7 +266,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
       m = { ...m, deck: { player: [], opponent: [] }, played: { player: [], opponent: [] }, used: { player: [], opponent: [] }, cardEvents: [] };
     }
     if (m.mcq && answerPending && pendingAnswer && !m.mcq.hidden.player.includes(pendingAnswer.index)) {
-      m = { ...m, mcq: { ...m.mcq, answers: { ...m.mcq.answers, player: pendingAnswer.index }, mine: pendingAnswer.instant ? instantResult(view.answerCheck, m.mcq.key, pendingAnswer.index) : undefined } };
+      m = { ...m, mcq: { ...m.mcq, answers: { ...m.mcq.answers, player: pendingAnswer.index }, answeredAt: { ...m.mcq.answeredAt, player: pendingAnswer.at }, mine: pendingAnswer.instant ? instantResult(view.answerCheck, m.mcq.key, pendingAnswer.index) : undefined } };
     }
     if (m.numeric && !m.numeric.result && m.numeric.guesses.player.value === null && pendingGuess?.key === m.numeric.key
       && open(pendingGuess)) {
@@ -322,9 +322,9 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     if (state.mcq?.question.id !== questionId) return;
     // A second tap while the first is in flight or locked is ignored (the server would refuse it).
     if (answerPending || !canAnswer(state.mcq, index)) return;
-    const { key, deadline, squeeze } = state.mcq;
+    const { key, startedAt, deadline, squeeze } = state.mcq;
     // The server's time now, not the clock's last tick.
-    const at = room.nowMs();
+    const at = Math.max(room.nowMs(), startedAt);
     // In the last moments the answer may arrive too late to count: then the server speaks first.
     setPendingAnswer({ key, index, at, instant: at < deadline - (squeeze?.player ?? 0) - INSTANT_MARGIN_MS });
     answerSentAt.current = performance.now();
