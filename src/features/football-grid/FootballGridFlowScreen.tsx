@@ -56,6 +56,7 @@ import { liveCheckCopy, undecidedAnswerNotice } from './liveCheck.copy';
 import { useFootballGridAnalytics } from './hooks/useFootballGridAnalytics';
 import { useFootballGridAudio } from './hooks/useFootballGridAudio';
 import { useFootballGridBoardPreload } from './hooks/useFootballGridBoardPreload';
+import { useSelectedCell } from './hooks/useSelectedCell';
 import { AuctionAudioControl } from '@/features/auction/components/shared/AuctionAudioControl';
 import { AuctionLeaveControl } from '@/features/auction/components/shared/AuctionLeaveControl';
 import { KickoffCountdownOverlay } from '@/features/possession/components/KickoffCountdownOverlay';
@@ -2608,7 +2609,7 @@ export function FootballGridFlowScreen() {
   const connectionDegraded =
     connectionHealth.phase === 'reconnecting' || connectionHealth.phase === 'disconnected' || connectionHealth.phase === 'error';
   const showConnectionNotice = useLongDisconnect(!connectionDegraded, GAME_DISCONNECT_NOTICE_MS);
-  const [selectedCell, setSelectedCell] = useState<number | null>(null);
+  const [selectedCell, setSelectedCell] = useSelectedCell(liveState);
   const [searchCount, setSearchCount] = useState(0);
   // Asked about one running board: it closes when that board ends, and never carries over to the next one of the series.
   const [quitMatchId, setQuitMatchId] = useState<string | null>(null);
@@ -3017,8 +3018,10 @@ export function FootballGridFlowScreen() {
 
   const state = grid.state;
   if (!state) return null;
-  const feedback = grid.commandResult?.outcome;
-  const reportableAttempt = grid.commandResult?.attemptId ?? null;
+  // The next board can arrive while the last answer's result is still held.
+  const commandResult = grid.commandResult?.matchId === state.matchId ? grid.commandResult : null;
+  const feedback = commandResult?.outcome;
+  const reportableAttempt = commandResult?.attemptId ?? null;
   const alreadyReported = Boolean(reportableAttempt && grid.reportedAttemptIds.includes(reportableAttempt));
   const selectedCellIsClaimed = selectedCell !== null && state.claims.some((claim) => claim.cellIndex === selectedCell);
   // The last turn was the player's own and their answer was refused: the reason stays up while the rival is to move.
