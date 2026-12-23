@@ -5,6 +5,7 @@ import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import { LOADOUT_BUDGET, deckCost, randomDeck, type CardId } from '../zoneMatch.cards';
 import { MATCH_ROUNDS, otherZoneSide, type BattleOutcome } from '../zoneMatch.rules';
 import {
+  MCQ_MS,
   CATEGORY_PICK_MS,
   CATEGORY_SHOWN_MS,
   IDLE,
@@ -420,6 +421,14 @@ describe('Substitution', () => {
     const s = inPlay({ battleStep: 'mcq', mcq: mcqFor({ player: null, opponent: null }) });
     expect(reducer(s, { type: 'ANSWER', side: 'player', index: 0, questionId: 'an-old-question', now: 0 })).toBe(s);
     expect(reducer(s, { type: 'ANSWER', side: 'player', index: 0, questionId: questions[0].id, now: 0 }).mcq?.answers.player).toBe(0);
+  });
+
+  it('played while the question is still being read, leaves the full answering time', () => {
+    const mcq = { ...mcqFor({ player: null, opponent: null }), startedAt: 2_000, deadline: 2_000 + MCQ_MS };
+    const s = inPlay({ battleStep: 'mcq', mcq, hand: { player: ['substitution'], opponent: [] }, deck: { player: ['substitution'], opponent: [] } } as never);
+    const swapped = reducer(s, { type: 'PLAY_LIVE', side: 'player', card: 'substitution', content, now: 500 });
+    expect(swapped).not.toBe(s);
+    expect(swapped.mcq!.deadline - swapped.mcq!.startedAt).toBe(MCQ_MS);
   });
 });
 
