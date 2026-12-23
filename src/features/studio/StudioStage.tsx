@@ -57,6 +57,7 @@ function Stage() {
   const spare = q.has("spare");
   // The same screen opened again starts over.
   const turn = q.get("turn");
+  const quietFrom = useRef(0);
   useEffect(() => {
     let n = 0;
     const open = (e: MessageEvent) => {
@@ -64,6 +65,7 @@ function Stage() {
       if (e.source !== window.parent || m?.source !== "qb-hq" || typeof m.open !== "string" || !m.open.startsWith("/dev/studio/play?")) return;
       // It may still have to be made ready, which takes a while the first time: HQ then knows that this page is at it.
       tellStudio({ type: "opening" });
+      quietFrom.current = Infinity;
       window.history.replaceState(null, "", `${m.open}&turn=${++n}`);
     };
     window.addEventListener("message", open);
@@ -71,10 +73,9 @@ function Stage() {
   }, []);
   useEffect(() => {
     if (!spare) return;
+    quietFrom.current = 0;
     tellStudio({ type: "spare" });
-    let stopped = false;
-    void import("./ahead").then((m) => m.loadAhead(() => stopped), () => undefined);
-    return () => { stopped = true; };
+    void import("./ahead").then((m) => m.loadAhead(() => quietFrom.current), () => undefined);
   }, [spare]);
 
   const box = useRef<HTMLDivElement>(null);
@@ -87,6 +88,7 @@ function Stage() {
       if (box.current && !box.current.firstElementChild) return;
       window.clearInterval(look);
       if (!box.current) return; // It broke, and the page says so in its place.
+      quietFrom.current = performance.now() + 2_500;
       tellStudio({ type: "ready", game: gameKey, flow: flowId, locale });
     }, 50);
     return () => window.clearInterval(look);
