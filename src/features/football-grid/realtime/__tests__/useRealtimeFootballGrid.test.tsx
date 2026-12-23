@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FootballGridState } from '@/lib/realtime/socket.types';
@@ -98,6 +98,36 @@ describe('useRealtimeFootballGrid', () => {
         if (order === 'after') serverError();
       });
       expect([result.current.refused, useFootballGridStore.getState().error]).toEqual([true, null]);
+    });
+
+    it('leaves no error behind when the page is gone before the error comes', async () => {
+      reload.next = true;
+      const { unmount } = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+      await waitFor(() => expect(socket.emit).toHaveBeenCalledWith('grid:search_start', expect.anything()));
+      act(() => handler('session:blocked')(inRoom));
+      unmount();
+      act(serverError);
+      expect(useFootballGridStore.getState().error).toBeNull();
+    });
+
+    it('a search opened right after shows its own error', async () => {
+      const first = await open(true);
+      act(() => handler('session:blocked')(inRoom));
+      expect(first.current.refused).toBe(true);
+      cleanup();
+      const second = await open(false);
+      act(serverError);
+      expect(second.current.error?.code).toBe('GRID_QUEUE_UNAVAILABLE');
+    });
+
+    it('hides no other error, and none of a search pressed afterwards', async () => {
+      const result = await open(true);
+      act(() => handler('session:blocked')(inRoom));
+      act(() => useFootballGridStore.getState().setError({ code: 'GRID_RATE_LIMITED', message: 'Slow down' }));
+      expect(result.current.error?.code).toBe('GRID_RATE_LIMITED');
+      act(() => result.current.actions.startSearch());
+      act(serverError);
+      expect(result.current.error?.code).toBe('GRID_QUEUE_UNAVAILABLE');
     });
 
     it('a room whose game is running leads to Play too', async () => {
