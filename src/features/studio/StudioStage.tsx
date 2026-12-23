@@ -100,6 +100,8 @@ function Stage() {
   return (
     <Boundary key={`${gameKey}/${flowId}/${locale}`}>
       <StudioProviders locale={locale}>
+        {/* The development server's own badge: whoever plays here has the chat to say what is wrong. */}
+        <style>{"nextjs-portal{display:none}"}</style>
         <div ref={box} className="min-h-dvh w-full bg-surface-page-alt">{flow.render({ locale, log, cover: q.has("cover") })}</div>
       </StudioProviders>
     </Boundary>
