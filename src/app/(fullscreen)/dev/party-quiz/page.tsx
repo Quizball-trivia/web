@@ -13,11 +13,13 @@
  *  - Match   → step through questions, pick a correct answer (so the
  *              standings reorder), trigger the final results podium.
  *
+ * `?show=lobby` and `?show=results` show just that screen, without the panel.
+ *
  * Production code paths are untouched — guarded by NODE_ENV.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronLeft, Minus, Plus, X } from 'lucide-react';
 
 import { FriendLobbyScreen } from '@/features/friend/components/FriendLobbyScreen';
@@ -327,15 +329,16 @@ export default function DevPartyQuizPage() {
 
 function DevPartyQuizContent() {
   const router = useRouter();
-  const [mode, setMode] = useState<'lobby' | 'match'>('lobby');
+  const show = useSearchParams().get('show');
+  const [mode, setMode] = useState<'lobby' | 'match'>(show === 'results' ? 'match' : 'lobby');
   const [playerCount, setPlayerCount] = useState(3);
   const [readyFlags, setReadyFlags] = useState<boolean[]>(() =>
-    Array.from({ length: 6 }, () => false),
+    Array.from({ length: 6 }, (_, idx) => show !== null && idx === 1),
   );
   const [qIndex, setQIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [showResults, setShowResults] = useState(false);
-  const [rewardPreview, setRewardPreview] = useState<'pending' | 'complete' | 'failed' | 'ineligible'>('pending');
+  const [rewardPreview, setRewardPreview] = useState<'pending' | 'complete' | 'failed' | 'ineligible'>(show ? 'complete' : 'pending');
   const [panelOpen, setPanelOpen] = useState(true);
   const [restartKey, setRestartKey] = useState(0);
   const [totals, setTotals] = useState<Record<string, number>>({});
@@ -415,7 +418,6 @@ function DevPartyQuizContent() {
     void restartKey;
     const initTotals = Object.fromEntries(PLAYER_IDS.slice(0, playerCount).map((id) => [id, 0]));
     totalsRef.current = initTotals;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- dev playground reset; cascading render is acceptable here
     setTotals(initTotals);
     setQIndex(0);
     setRevealed(false);
@@ -623,6 +625,12 @@ function DevPartyQuizContent() {
     setShowResults(true);
   }
 
+  const showEnd = useEffectEvent(endNow);
+  // After the effect above has started the match.
+  useEffect(() => {
+    if (show === 'results') showEnd();
+  }, [show]);
+
   /*
    * Functions below are render/control helpers.
    */
@@ -687,7 +695,7 @@ function DevPartyQuizContent() {
       </div>
 
       {/* Floating dev panel */}
-      <div
+      {!show && <div
         className={`fixed right-4 top-4 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-white/15 bg-surface-deep/95 p-4 text-white shadow-2xl backdrop-blur transition-transform ${
           panelOpen ? 'translate-x-0' : 'translate-x-[110%]'
         }`}
@@ -850,9 +858,9 @@ function DevPartyQuizContent() {
             </div>
           </div>
         )}
-      </div>
+      </div>}
 
-      {!panelOpen && (
+      {!show && !panelOpen && (
         <button
           type="button"
           onClick={() => setPanelOpen(true)}

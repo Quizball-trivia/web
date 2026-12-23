@@ -37,7 +37,7 @@ export function demoGridDaily(): typeof gridDailyApi {
   };
   const step = () => { version += 1; return run(); };
   return {
-    boards: async () => ({ days: { [DEMO_DAY]: 1 }, rankedFrom: DEMO_DAY }),
+    boards: async () => ({ days: { [DEMO_DAY]: 1, [releaseDay()]: 1 }, rankedFrom: DEMO_DAY }),
     start: async () => run(),
     kickOff: async () => { startedAt = Date.now(); return step(); },
     finish: async () => { finishedAt = Date.now(); return step(); },

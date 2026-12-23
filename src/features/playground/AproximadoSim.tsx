@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import { OnClosestStage } from "./onStage";
 import { AproximadoBoard, AproximadoFrame, AproximadoIntro, AproximadoNotice, AproximadoPodium } from "@/features/aproximado/AproximadoRoom";
 import { AproximadoPartyResults } from "@/features/aproximado/AproximadoParty";
 import { finalStandings, isIdle, seatChanged, seatsChanged, startMatch, submitGuess, tick, type EngineConfig, type EngineState } from "@/features/aproximado/aproximado.engine";
@@ -107,8 +109,9 @@ export function AproximadoSim({ config, locale, log }: { config: SimConfig; loca
 
   const party = config.layout !== "classic";
   if (party && state.phase === "over" && !left) return <AproximadoPartyResults view={view} locale={locale} onRoom={onRoom} onExit={() => log("onExit")} />;
-  return (
-    <AproximadoFrame wide={party && !left && (state.phase === "guess" || state.phase === "reveal")}>
+  const staged = SEASON_3_ENABLED && party && !left && state.phase !== "cancelled";
+  const screen = (
+    <AproximadoFrame clear={staged} wide={party && !left && (state.phase === "guess" || state.phase === "reveal") && (!staged || n > 2)}>
       {left ? (
         <AproximadoNotice kind="left" locale={locale} onRoom={onRoom} />
       ) : state.phase === "intro" ? (
@@ -119,8 +122,9 @@ export function AproximadoSim({ config, locale, log }: { config: SimConfig; loca
         <AproximadoPodium view={view} locale={locale} onRoom={onRoom} onExit={() => log("onExit")} />
       ) : (
         <AproximadoBoard view={view} locale={locale} secondsLeft={secondsLeft} busy={false} onGuess={guess} onLeave={leave}
-          connected={state.status[0] !== "away"} error={error} layout={party ? "party" : "classic"} />
+          connected={state.status[0] !== "away"} error={error} layout={!party ? "classic" : staged && n === 2 ? "stage" : "party"} />
       )}
     </AproximadoFrame>
   );
+  return staged ? <OnClosestStage view={view} deadline={state.phase === "guess" ? new Date(state.deadline).toISOString() : null} locale={locale}>{screen}</OnClosestStage> : screen;
 }

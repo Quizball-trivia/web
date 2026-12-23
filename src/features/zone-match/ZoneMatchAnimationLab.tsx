@@ -286,8 +286,8 @@ function QuestionSheet({ question, clock, startAt, wall }: { question: NonNullab
   );
 }
 
-/** `initialEntry`: open on that entry (the Quiz Match storyboard embeds the lab one animation per step). */
-export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string } = {}) {
+/** `initialEntry`: open on that entry (the Quiz Match storyboard embeds the lab one animation per step). `bare`: the animation alone, over and over. */
+export function ZoneMatchAnimationLab({ initialEntry, bare = false }: { initialEntry?: string; bare?: boolean } = {}) {
   const [clock] = useState(() => new LabClock());
   const first = LAB_ENTRIES.find((e) => e.id === initialEntry) ?? LAB_ENTRIES[0];
   const [entryId, setEntryId] = useState(first.id);
@@ -384,7 +384,7 @@ export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string 
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-surface-page font-poppins text-white md:flex-row">
-      <aside className="order-2 flex min-h-0 flex-1 flex-col border-white/10 md:order-1 md:w-[320px] md:flex-none md:border-r">
+      {!bare && <aside className="order-2 flex min-h-0 flex-1 flex-col border-white/10 md:order-1 md:w-[320px] md:flex-none md:border-r">
         <div className="flex flex-wrap gap-1 border-b border-white/10 p-2">
           {LAB_GROUPS.map((g) => (
             <button
@@ -412,9 +412,9 @@ export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string 
             </li>
           ))}
         </ul>
-      </aside>
+      </aside>}
 
-      <main className="order-1 flex h-[62dvh] flex-none flex-col md:order-2 md:h-auto md:flex-1">
+      <main className={cn('order-1 flex flex-col md:order-2 md:h-auto md:flex-1', bare ? 'min-h-0 flex-1' : 'h-[62dvh] flex-none')}>
         <div className="relative min-h-0 flex-1">
           {entry.body ? (
             <BodyStage entry={entry} clock={clock} start={start} customization={PLAYER.avatarCustomization} left={attacker === 'opponent'} />
@@ -440,14 +440,14 @@ export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string 
               <QuestionSheet key={run} question={entry.question} clock={clock} startAt={started.at} wall={started.wall} />
             </div>
           )}
-          <div className={cn('pointer-events-none absolute left-3 z-20 max-w-[70%] rounded-xl bg-black/55 px-3 py-2 backdrop-blur', entry.question || entry.body ? 'top-3' : 'bottom-3')}>
+          {!bare && <div className={cn('pointer-events-none absolute left-3 z-20 max-w-[70%] rounded-xl bg-black/55 px-3 py-2 backdrop-blur', entry.question || entry.body ? 'top-3' : 'bottom-3')}>
             <div className="text-sm font-bold">{entry.label}</div>
             <div className="text-xs text-white/75">{entry.about}</div>
             <div className="mt-1 font-mono text-[10px] text-white/45">{entry.source}</div>
-          </div>
+          </div>}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-white/10 bg-black/40 px-3 py-2">
+        {!bare && <div className="flex flex-wrap items-center gap-2 border-t border-white/10 bg-black/40 px-3 py-2">
           <button type="button" onClick={replay} className="grid size-9 place-items-center rounded-full bg-white/10" aria-label="Replay (R)">
             <RotateCcw className="size-4" />
           </button>
@@ -520,7 +520,7 @@ export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string 
               </button>
             ))}
           </div>
-        </div>
+        </div>}
       </main>
     </div>
   );

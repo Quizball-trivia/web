@@ -8,7 +8,10 @@ import { botMove, newRoom, newSolo, roomAnswer, roomTick, soloGiveUp, soloSay, w
 import type { TenableCommand } from "@/features/tenable/tenable.view";
 import { DailyIntro } from "@/features/wordgames/daily/WordDailyShell";
 import { Frame } from "@/features/wordgames/ui";
+import { tenableStage } from "@/features/tenable/tenable.cues";
+import { soloTowerView } from "@/features/tenable/tenable.solo";
 import { roomSnapshot } from "./fixtures/tenable";
+import { OnRoomStage, OnSoloStage } from "./onStage";
 
 /**
  * Prototype play on this device: the lists are the Game Mode Lab's (already public), judged by tenable.sim.ts; the real
@@ -24,8 +27,10 @@ export function TenableSoloSim({ locale, list, log, friends }: { locale: string;
   const [state, setState] = useState(() => newSolo(source, "2026-10-22"));
   const game = tenableDailyGame(locale);
   const restart = () => { setState(newSolo(source, "2026-10-22")); setScreen("intro"); };
+  const onStage = useMemo(() => soloTowerView(state), [state]);
   return (
-    <Frame lang={locale}>
+    <OnSoloStage spec={tenableStage} view={onStage} on={screen === "play"} locale={locale}>
+    <Frame lang={locale} clear={screen === "play"}>
       {screen === "intro" ? (
         <DailyIntro game={game} locale={locale} number={3} status="new" busy={false} notice={null} guestOnPastBoard={false} guestLockedOut={false} friends={friends}
           onStart={() => setScreen("play")} onArchive={() => log("onArchive")} onExit={() => log("onExit")} />
@@ -38,6 +43,7 @@ export function TenableSoloSim({ locale, list, log, friends }: { locale: string;
           leaderboard={<div className="mt-6 rounded-2xl border border-dashed border-white/25 px-4 py-6 text-center text-xs text-white/60">Daily leaderboard: live data only</div>} />
       )}
     </Frame>
+    </OnSoloStage>
   );
 }
 
@@ -81,12 +87,14 @@ export function TenableRoomSim({ config, locale, log }: { config: TenableRoomCon
 
   const snapshot = roomSnapshot(n, sim.view);
   if (left || sim.view.phase === "over") {
-    return <TenableResults view={sim.view.phase === "over" ? sim.view : { ...sim.view, standings: [] }} snapshot={snapshot} locale={locale}
-      onRoom={() => { setLeft(false); setSim(newRoom(LISTS, n, Date.now())); }} onExit={() => log("onExit")} />;
+    return <OnRoomStage spec={tenableStage} snapshot={snapshot} view={sim.view} wide={sim.view.format === "party"} locale={locale}><TenableResults view={sim.view.phase === "over" ? sim.view : { ...sim.view, standings: [] }} snapshot={snapshot} locale={locale}
+      onRoom={() => { setLeft(false); setSim(newRoom(LISTS, n, Date.now())); }} onExit={() => log("onExit")} /></OnRoomStage>;
   }
   return (
-    <Frame lang={locale} wide={sim.view.format === "party"}>
-      <TenableBoard view={sim.view} snapshot={snapshot} room={room} locale={locale} error={null} />
-    </Frame>
+    <OnRoomStage spec={tenableStage} snapshot={snapshot} view={sim.view} wide={sim.view.format === "party"} locale={locale}>
+      <Frame lang={locale} wide={sim.view.format === "party"} clear>
+        <TenableBoard view={sim.view} snapshot={snapshot} room={room} locale={locale} error={null} />
+      </Frame>
+    </OnRoomStage>
   );
 }

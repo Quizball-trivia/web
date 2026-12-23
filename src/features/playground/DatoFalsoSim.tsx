@@ -9,6 +9,7 @@ import { botAnswer, newRoom, newSolo, roomJoker, roomPick, roomTick, soloJoker, 
 import type { DfCommand, DfRoomView } from "@/features/dato-falso/datoFalso.view";
 import { DailyIntro } from "@/features/wordgames/daily/WordDailyShell";
 import { Frame } from "@/features/wordgames/ui";
+import { OnOddRoomStage, OnOddSoloStage } from "./onStage";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import type { SimCard } from "@/features/dato-falso/datoFalso.sim";
 import { INVENTED_DECK } from "./fixtures/datoFalso.deck";
@@ -65,7 +66,8 @@ function SoloSim({ locale, log, friends, DECK }: { locale: string; log: Log; fri
   }, [screen, state.reveal, state.deadline, locale, DECK]);
 
   return (
-    <Frame lang={locale}>
+    <OnOddSoloStage state={state} on={screen === "play"} locale={locale}>
+    <Frame lang={locale} clear={screen === "play"}>
       {screen === "intro" ? (
         <DailyIntro game={datoFalsoDailyGame(locale)} locale={locale} number={3} status="new" busy={false} notice={null} guestOnPastBoard={false} guestLockedOut={false} friends={friends}
           onStart={() => { setState(newSolo(DECK, "2026-11-03", Date.now())); setScreen("play"); }} onArchive={() => log("onArchive")} onExit={() => log("onExit")} />
@@ -79,6 +81,7 @@ function SoloSim({ locale, log, friends, DECK }: { locale: string; log: Log; fri
         <DatoFalsoEndView locale={locale} number={3} state={state} guestOnPastBoard={false} friends={friends} leaderboard={boardStandIn} onArchive={restart} onExit={restart} />
       )}
     </Frame>
+    </OnOddSoloStage>
   );
 }
 
@@ -131,15 +134,17 @@ function RoomSimView({ config, locale, log, DECK }: { config: DfRoomConfig; loca
     leave: () => { log("leave"); setLeft(true); },
   }), [log]);
 
-  const view = viewFor(sim, 0);
+  const view = useMemo(() => viewFor(sim, 0), [sim]);
   const snapshot = dfRoomSnapshot(n, view);
   if (left || view.phase === "over") {
-    return <DatoFalsoResults view={view.phase === "over" ? view : { ...view, standings: [] }} snapshot={snapshot} locale={locale}
-      onRoom={() => { setLeft(false); setSim(newRoom(DECK, n, Date.now(), locale)); }} onExit={() => log("onExit")} />;
+    return <OnOddRoomStage view={view} snapshot={snapshot} locale={locale}><DatoFalsoResults view={view.phase === "over" ? view : { ...view, standings: [] }} snapshot={snapshot} locale={locale}
+      onRoom={() => { setLeft(false); setSim(newRoom(DECK, n, Date.now(), locale)); }} onExit={() => log("onExit")} /></OnOddRoomStage>;
   }
   return (
-    <Frame lang={locale} wide={view.format === "party"}>
-      <DatoFalsoBoard view={view} snapshot={snapshot} room={room} locale={locale} error={null} />
-    </Frame>
+    <OnOddRoomStage view={view} snapshot={snapshot} locale={locale}>
+      <Frame lang={locale} wide={view.format === "party"} clear>
+        <DatoFalsoBoard view={view} snapshot={snapshot} room={room} locale={locale} error={null} />
+      </Frame>
+    </OnOddRoomStage>
   );
 }

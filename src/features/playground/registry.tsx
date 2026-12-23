@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Locale } from "@/lib/i18n/locale";
 import { DuelMatchView } from "@/features/duel/DuelMatchView";
 import { duelCopy } from "@/features/duel/duel.copy";
@@ -22,6 +23,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { FixedLocaleProvider } from "@/contexts/LocaleContext";
 import { buildDemoDailySession } from "@/features/demos/data/demoDailySessions";
 import type { StatSniperLeaderboard as StatSniperLeaderboardData, StatSniperSession } from "@/lib/domain/dailyChallenge";
+import { SEASON_3_ENABLED } from "@/lib/config";
 import { AproximadoSim, type SimConfig } from "./AproximadoSim";
 import { roomView } from "./fixtures/aproximado";
 import { FootballRaceSim, type RaceSimConfig } from "./FootballRaceSim";
@@ -34,6 +36,9 @@ import { DailyIntro } from "@/features/wordgames/daily/WordDailyShell";
 import { Frame } from "@/features/wordgames/ui";
 import { Users } from "lucide-react";
 import { TenableRoomSim, TenableSoloSim, type TenableRoomConfig } from "./TenableSim";
+import { tenableStage } from "@/features/tenable/tenable.cues";
+import { soloTowerView } from "@/features/tenable/tenable.solo";
+import { OnClosestStage, OnRoomStage, OnSoloStage } from "./onStage";
 import { roomSnapshot, roomView as tenableRoomView, slotsWith, soloState } from "./fixtures/tenable";
 import { CODENAMES_ROOM, CODENAMES_SOLO } from "./codenamesScenarios";
 import { DATO_FALSO_DUEL, DATO_FALSO_ROOM, DATO_FALSO_SOLO } from "./datoFalsoScenarios";
@@ -190,15 +195,21 @@ const room = (id: string, name: string, make: (locale: string) => AproximadoRoom
       const v = data.view;
       const party = data.layout !== "classic";
       if (party && v.phase === "over" && !data.notice) return <FixedLocaleProvider locale={ctx.locale as Locale}><AproximadoPartyResults view={v} locale={ctx.locale} onRoom={() => ctx.log("onRoom")} onExit={() => ctx.log("onExit")} /></FixedLocaleProvider>;
-      return (
-        <FixedLocaleProvider locale={ctx.locale as Locale}>
-        <AproximadoFrame wide={party && !data.notice && v.phase !== "intro"}>
+      // As the live screen has it: on the stage, and a match of two with the board made for it.
+      const staged = SEASON_3_ENABLED && party && !data.notice;
+      const duel = v.seats.length === 2;
+      const screen = (
+        <AproximadoFrame clear={staged} wide={party && !data.notice && v.phase !== "intro" && (!staged || !duel)}>
           {data.notice ? <AproximadoNotice kind={data.notice} locale={ctx.locale} onRoom={() => ctx.log("onRoom")} />
             : v.phase === "intro" ? <AproximadoIntro seats={v.seats} mySeat={v.mySeat} scoring={v.scoring} locale={ctx.locale} secondsLeft={data.secondsLeft} />
               : v.phase === "over" ? <AproximadoPodium view={v} locale={ctx.locale} onRoom={() => ctx.log("onRoom")} onExit={() => ctx.log("onExit")} />
                 : <AproximadoBoard view={v} locale={ctx.locale} secondsLeft={data.secondsLeft} busy={data.busy} onGuess={(value) => ctx.log("onGuess", value)}
-                    connected={data.connected ?? true} error={data.error ?? null} onLeave={() => ctx.log("onLeave")} leaveConfirmOpen={data.leaveConfirm ?? false} layout={party ? "party" : "classic"} />}
+                    connected={data.connected ?? true} error={data.error ?? null} onLeave={() => ctx.log("onLeave")} leaveConfirmOpen={data.leaveConfirm ?? false} layout={!party ? "classic" : staged && duel ? "stage" : "party"} />}
         </AproximadoFrame>
+      );
+      return (
+        <FixedLocaleProvider locale={ctx.locale as Locale}>
+          {staged ? <OnClosestStage view={v} deadline={null} locale={ctx.locale}>{screen}</OnClosestStage> : screen}
         </FixedLocaleProvider>
       );
     },
@@ -290,7 +301,8 @@ const tSolo = (id: string, name: string, screen: TenableSoloData["screen"], stat
   scenario<TenableSoloData>({
     id, name, data: { screen, state, pending: false, notice: null, guestOnPastBoard: false, guestLockedOut: false, ...extra },
     render: (d, ctx) => (
-      <Frame lang={ctx.locale}>
+      <OnSoloStage spec={tenableStage} view={soloTowerView(d.state)} on={d.screen === "play"} locale={ctx.locale}>
+      <Frame lang={ctx.locale} clear={d.screen === "play"}>
         {d.screen === "intro" ? (
           <DailyIntro game={tenableDailyGame(ctx.locale)} locale={ctx.locale} number={3} status={d.state.status === "done" ? "done" : d.state.misses.length || d.state.slots.some((x) => x.name) ? "started" : "new"}
             busy={d.pending} notice={null} guestOnPastBoard={d.guestOnPastBoard} guestLockedOut={d.guestLockedOut} friends={tenableFriends(ctx)}
@@ -303,6 +315,7 @@ const tSolo = (id: string, name: string, screen: TenableSoloData["screen"], stat
             onArchive={() => ctx.log("onArchive")} onExit={() => ctx.log("onExit")} />
         )}
       </Frame>
+      </OnSoloStage>
     ),
   });
 
@@ -334,13 +347,16 @@ const tRoom = (id: string, name: string, n: number, view: Partial<TenableView>, 
     id, name, data: { n, view: tenableRoomView(n, view), secondsLeft: 12, busy: false, connected: true, statuses: {}, ...extra },
     render: (d, ctx) => {
       const snapshot = roomSnapshot(d.n, d.view, d.statuses);
-      if (d.view.phase === "over") return <TenableResults view={d.view} snapshot={snapshot} locale={ctx.locale} onRoom={() => ctx.log("onRoom")} onExit={() => ctx.log("onExit")} />;
+      const staged = (nowMs: (() => number) | undefined, screen: ReactNode) => (
+        <OnRoomStage spec={tenableStage} snapshot={snapshot} view={d.view} wide={d.view.format === "party"} locale={ctx.locale} nowMs={nowMs}>{screen}</OnRoomStage>
+      );
+      if (d.view.phase === "over") return staged(undefined, <TenableResults view={d.view} snapshot={snapshot} locale={ctx.locale} onRoom={() => ctx.log("onRoom")} onExit={() => ctx.log("onExit")} />);
       const frozen = d.view.deadline ? Date.parse(d.view.deadline) - d.secondsLeft * 1000 : Date.now();
       const room: TenableRoomLink = {
         send: (c) => { ctx.log("send", c); return true; }, nowMs: () => frozen, inFlight: d.busy ? 1 : 0, retained: null, connected: d.connected,
         resendRetained: () => undefined, leave: () => ctx.log("leave"), report: (round, text) => { ctx.log("report", { round, text }); return true; },
       };
-      return <Frame lang={ctx.locale} wide={d.view.format === "party"}><TenableBoard view={d.view} snapshot={snapshot} room={room} locale={ctx.locale} error={null} /></Frame>;
+      return staged(room.nowMs, <Frame lang={ctx.locale} wide={d.view.format === "party"} clear><TenableBoard view={d.view} snapshot={snapshot} room={room} locale={ctx.locale} error={null} /></Frame>);
     },
   });
 const liveRoom = (id: string, name: string, config: TenableRoomConfig, note: string) =>

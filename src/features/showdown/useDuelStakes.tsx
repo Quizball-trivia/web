@@ -4,7 +4,6 @@ import { getSocket } from '@/lib/realtime/socket-client';
 import type { RankPreviewPayload } from '@/lib/realtime/socket.types';
 
 export function useDuelStakes(source: RankPreviewPayload['source'], matchId: string | null) {
-  const { t } = useLocale();
   const [preview, setPreview] = useState<RankPreviewPayload | null>(null);
   useEffect(() => {
     if (!matchId) return;
@@ -27,6 +26,12 @@ export function useDuelStakes(source: RankPreviewPayload['source'], matchId: str
   if (!preview || preview.matchId !== matchId || preview.source !== source) return { game: null, stakes: null };
   const { game, deltas } = preview;
   if (!deltas) return { game, stakes: null };
+  return { game, stakes: <DuelStakes deltas={deltas} /> };
+}
+
+/** What this match is worth in Elo. */
+export function DuelStakes({ deltas }: { deltas: NonNullable<RankPreviewPayload['deltas']> }) {
+  const { t } = useLocale();
   const line = (label: string, value: number) => (
     <span>
       <span dir="auto">{label}</span>
@@ -35,12 +40,11 @@ export function useDuelStakes(source: RankPreviewPayload['source'], matchId: str
       </strong>
     </span>
   );
-  const stakes = (
+  return (
     <div data-showdown-stakes>
       {line(t('profileScreen.win'), deltas.win)}
       {deltas.draw !== undefined && line(t('profileScreen.draw'), deltas.draw)}
       {line(t('profileScreen.lose'), deltas.loss)}
     </div>
   );
-  return { game, stakes };
 }

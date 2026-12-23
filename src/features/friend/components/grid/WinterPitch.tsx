@@ -149,7 +149,9 @@ export function WinterPitch({members,paused,onPickHost,pickLabel}:{members:Lobby
         y-=s.height*(first?.15:.09)*4*v*(1-v);
       }
       moves.spin+=dt*(passing?(moves.low?800:510):340)*dir(from);
-      const orb=ball.current!,shadow=shade.current!;
+      const orb=ball.current,shadow=shade.current;
+      // One frame can still come between leaving the page and the cleanup below.
+      if(!orb||!shadow)return;
       orb.style.width=orb.style.height=size+"px";
       orb.style.transform=`translate3d(${x-size/2}px,${y-size/2}px,0) rotate(${moves.spin}deg)`;
       shadow.style.width=size*1.4+"px";

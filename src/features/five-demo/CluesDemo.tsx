@@ -16,8 +16,10 @@ const QUIZ: { name: string; clues: PistasDuelClue[] }[] = [
   { name: 'Didier Drogba', clues: [{ kind: 'confed', icon: 'CAF', text: 'Played for an African country' }, { kind: 'position', icon: 'FWD', text: 'Forward' }, { kind: 'decade', icon: '1970', text: 'Born in the 1970s' }, fact('Played one season for Marseille'), fact('Played in Istanbul for Galatasaray'), fact('Won four Premier League titles'), fact('Scored in the 2012 Champions League final'), fact('Captained Ivory Coast'), fact('Wore number 11 for Chelsea'), fact('His first name is Didier')] },
   { name: 'Zlatan Ibrahimović', clues: [{ kind: 'confed', icon: 'UEFA', text: 'Played for a European country' }, { kind: 'position', icon: 'FWD', text: 'Forward' }, { kind: 'decade', icon: '1980', text: 'Born in the 1980s' }, fact('Started out at Malmö'), fact('Played for both Milan clubs'), fact('Scored four goals in one match against England'), fact('Won the league in four countries'), fact('Played for Paris Saint-Germain'), fact('Captained Sweden'), fact('His first name is Zlatan')] },
 ];
-const CLUE_MS = 9_000;
-const REVEAL_MS = 6_500;
+const CLUE_MS = 45_000;
+/** Clues left after the first miss. */
+const LAST_CHANCE = 3;
+const REVEAL_MS = 5_000;
 
 const start = (round: number, scores: [number, number], results: PistasRankedView['results'] = []): PistasRankedView => ({
   phase: 'clue', round, totalRounds: QUIZ.length, difficulty: 'easy', clue: 1, ceiling: 10, pointsInPlay: 10, clues: QUIZ[round].clues.slice(0, 1),
@@ -36,7 +38,7 @@ function settle(v: PistasRankedView, winner: 0 | 1 | null): PistasRankedView {
 function guess(v: PistasRankedView, seat: 0 | 1, text: string): PistasRankedView {
   if (v.phase !== 'clue' || v.seats[seat].locked) return v;
   if (sameName(text, QUIZ[v.round].name)) return settle(v, seat);
-  const next = { ...v, seats: v.seats.map((s, i) => (i === seat ? { ...s, locked: true, wrong: text } : s)) };
+  const next = { ...v, ceiling: Math.min(v.ceiling, v.clue + LAST_CHANCE), seats: v.seats.map((s, i) => (i === seat ? { ...s, locked: true, wrong: text } : s)) };
   return next.seats.every((s) => s.locked) ? settle(next, null) : next;
 }
 function onward(v: PistasRankedView): PistasRankedView {
