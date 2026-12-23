@@ -72,6 +72,21 @@ describe("online rules: list cards are guessed one name at a time", () => {
     expect(err(() => act(s, idx, 0, { k: "guess", text: "  " }, NOW))).toBe("empty_guess");
   });
 
+  it("another name of an entry already found is refused, not charged", () => {
+    const s = act(onList(), idx, 0, { k: "guess", text: listCard.accepted[0][0] }, NOW);
+    expect(err(() => act(s, idx, 0, { k: "guess", text: listCard.accepted[0][1] }, NOW))).toBe("already_tried");
+  });
+
+  it("reads names with the reader it was given: a forgiven name settles like an exact one, an unclear one costs nothing", () => {
+    const reading = indexPack(pack, (_card, text) => (text === "unclear" ? "several" : text.startsWith("near ") ? Number(text.slice(5)) : null));
+    let s = onList();
+    expect(err(() => act(s, reading, 0, { k: "guess", text: "unclear" }, NOW))).toBe("ambiguous_guess");
+    s = act(s, reading, 0, { k: "guess", text: "nobody" }, NOW);
+    for (let i = 0; i < listCard.need; i++) s = act(s, reading, 0, { k: "guess", text: `near ${i}` }, NOW);
+    const e = s.events.findLast((x) => x.k === "challenge");
+    expect(e?.k === "challenge" && e.right).toBe(true);
+  });
+
   it("enough right names settle the card as right", () => {
     let s = onList();
     for (let i = 0; i < listCard.need; i++) s = act(s, idx, 0, { k: "guess", text: listCard.accepted[i][0] }, NOW);

@@ -1,4 +1,4 @@
-import { act, canAct, canDouble, createGame, indexPack, normalize, rankSeats, setsOf, tick, type Action, type BoardPack, type BoardState, type Challenge, type ListProgress, type Offer, type PackIndex, type Seat } from "./board.rules";
+import { act, canAct, canDouble, createGame, indexPack, normalize, rankSeats, readGuess, setsOf, tick, type Action, type BoardPack, type BoardState, type Challenge, type ListProgress, type Offer, type PackIndex, type Seat } from "./board.rules";
 
 /**
  * A computer seat. `skill`: how often it is right on a card average people get right MEDIAN_ODDS of the time (more on
@@ -81,10 +81,10 @@ export interface BotDecision { move: Action; right?: boolean; odds?: number }
  */
 function listGuess(card: Extract<Challenge, { kind: "list" }>, mine: ListProgress, idx: PackIndex, chance: number, odds: number, random: () => number): BotDecision {
   const tried = new Set(mine.tried);
-  const missing = card.accepted.find((aliases, k) => !mine.hits.includes(k) && !tried.has(normalize(aliases[0])));
+  const missing = card.accepted.find((aliases, k) => !mine.hits.includes(k) && !tried.has(normalize(aliases[0])) && readGuess(idx, card, aliases[0]) === k);
   if (missing && random() < chance) return { move: { k: "guess", text: missing[0] }, right: true, odds };
   const others = [...idx.cards.values()].flatMap((c) => (c.kind === "list" && c.id !== card.id ? c.accepted.map((a) => a[0]) : []));
-  const wrong = others.filter((n) => !tried.has(normalize(n)) && !card.accepted.some((a) => a.some((x) => normalize(x) === normalize(n))));
+  const wrong = others.filter((n) => !tried.has(normalize(n)) && readGuess(idx, card, n) === null);
   if (wrong.length) return { move: { k: "guess", text: wrong[Math.floor(random() * wrong.length)] }, right: false, odds };
   return { move: { k: "guess", text: missing?.[0] ?? `${mine.tried.length}` }, right: missing !== undefined, odds };
 }
