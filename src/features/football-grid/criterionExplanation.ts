@@ -19,6 +19,21 @@ export const BOTH_CLUES_EXPLANATION: Translations = {
   el: 'Και τα δύο στοιχεία πρέπει να ταιριάζουν στον ίδιο παίκτη, αλλά μπορεί να αφορούν διαφορετικές σεζόν της καριέρας του.',
 };
 
+export const ONCE_PER_BOARD_EXPLANATION: Translations = {
+  en: "Each footballer can be used only once per board.",
+  ka: "თითოეული ფეხბურთელი ერთ დაფაზე მხოლოდ ერთხელ გამოიყენება.",
+  es: "Cada futbolista solo se puede usar una vez por tablero.",
+  tr: "Her futbolcu bir tabloda yalnızca bir kez kullanılabilir.",
+  ru: "Каждого футболиста можно назвать только один раз на одном поле.",
+  pt: "Cada jogador de futebol só pode ser usado uma vez por tabuleiro.",
+  de: "Jeder Fußballer darf pro Spielfeld nur einmal genannt werden.",
+  id: "Setiap pesepak bola hanya bisa dipakai sekali per papan.",
+  ar: "يمكن استخدام كل لاعب كرة قدم مرة واحدة فقط في كل لوحة.",
+  it: "Ogni calciatore si può usare una sola volta per griglia.",
+  fr: "Chaque footballeur ne peut être cité qu’une fois par plateau.",
+  el: "Κάθε ποδοσφαιριστής χρησιμοποιείται μόνο μία φορά σε κάθε ταμπλό.",
+};
+
 // These describe the published membership rules, not the player's current club
 // or position in one particular match. Keep in sync with the backend generator's
 // criterion subtypes; don't infer a new rule from a translated display label.

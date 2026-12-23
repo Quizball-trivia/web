@@ -20,7 +20,6 @@ const FriendPlayModal = lazyModal(() => import("@/components/shared/FriendPlayMo
 const TrainingOfferModal = lazyModal(() => import("@/features/training/components/TrainingOfferModal").then((m) => m.TrainingOfferModal));
 const AuctionModeModal = lazyModal(() => import("@/features/auction/components/AuctionModeModal").then((m) => m.AuctionModeModal));
 const RankedModeModal = lazyModal(() => import("@/features/play/RankedModeModal").then((m) => m.RankedModeModal));
-const FootballGridModeModal = lazyModal(() => import("@/features/football-grid/components/FootballGridModeModal").then((m) => m.FootballGridModeModal));
 const CodenamesModeModal = lazyModal(() => import("@/features/codenames/CodenamesModeModal").then((m) => m.CodenamesModeModal));
 
 export type PlayMode = "ranked" | "friendly" | "solo";
@@ -46,12 +45,6 @@ export interface PlayModeFlowOptions {
     onPlay: () => void;
     onSkip: () => void;
   };
-  /** Tic Tac Toe tutorial gate — same shape, offered before the first "Find opponent" in the Tic Tac Toe dialog. */
-  gridTraining?: {
-    shouldOffer: boolean;
-    onPlay: () => void;
-    onSkip: () => void;
-  };
 }
 
 /**
@@ -64,7 +57,6 @@ export function usePlayModeFlows({
   onRankedIntercept,
   trainingOffer,
   auctionTraining,
-  gridTraining,
 }: PlayModeFlowOptions) {
   const { t, locale } = useLocale();
   // Ranked and Friendly open the shared confirmation modal. Daily and the
@@ -79,9 +71,6 @@ export function usePlayModeFlows({
   }
   const [auctionModalOpen, setAuctionModalOpen] = useState(false);
   const [auctionOfferOpen, setAuctionOfferOpen] = useState(false);
-  // The pack chosen before the Tic Tac Toe offer interrupted "Find opponent" — skipping continues with it.
-  const [gridOffer, setGridOffer] = useState<{ pack: string } | null>(null);
-  const [gridModalOpen, setGridModalOpen] = useState(false);
   const [trainingOfferOpen, setTrainingOfferOpen] = useState(false);
 
   // Deep-linked flows (`/play?mode=ranked`) open the ranked confirm modal
@@ -115,7 +104,7 @@ export function usePlayModeFlows({
     return game?.page ? gamePagePath(game, locale) : undefined;
   };
   // Signed-out visitors go straight to the public Auction / Tic Tac Toe page
-  // (owner, 2026-09-16); the mode modal is for members. Ranked is untouched.
+  // (owner, 2026-09-16); members get the Auction dialog or the Tic Tac Toe search. Ranked is untouched.
   const openAuctionCard = () => {
     if (settledGuest) {
       const href = publicPageFor('auction');
@@ -128,7 +117,8 @@ export function usePlayModeFlows({
       const href = publicPageFor('grid');
       if (href) { router.push(href); return; }
     }
-    setGridModalOpen(true);
+    if (isGuest) { openAuthPrompt(); return; }
+    router.push('/tic-tac-toe?source=matchmaking&pack=european');
   };
   // The hero opens the ranked dialog for everyone (same shape as Auction).
   // Codenames: guests read the public page (it hosts the daily, Words practice and the room link); members get the dialog.
@@ -186,15 +176,6 @@ export function usePlayModeFlows({
       return;
     }
     auctionTraining?.onPlay();
-  };
-  const startGridTraining = () => {
-    setGridModalOpen(false);
-    if (isGuest) {
-      const href = publicPageFor('grid');
-      if (href) router.push(href);
-      return;
-    }
-    gridTraining?.onPlay();
   };
   // "Training": guests read the public Ranked page (it hosts the same match); members start it in place.
   const startRankedTraining = () => {
@@ -294,43 +275,6 @@ export function usePlayModeFlows({
         onPlayWithFriend={(board) => { setCodenamesModalOpen(false); codenamesRoom(board); }}
         onDaily={() => { setCodenamesModalOpen(false); codenamesDaily(); }}
       />
-      <FootballGridModeModal
-        isOpen={gridModalOpen}
-        onOpenChange={setGridModalOpen}
-        onFindOnline={(pack) => {
-          setGridModalOpen(false);
-          if (isGuest) {
-            openAuthPrompt();
-            return;
-          }
-          if (gridTraining?.shouldOffer) {
-            setGridOffer({ pack });
-            return;
-          }
-          router.push(`/tic-tac-toe?source=matchmaking&pack=${pack}`);
-        }}
-        onTraining={startGridTraining}
-        onPlayWithFriend={isGuest && !GUEST_LOBBIES_ENABLED ? undefined : () => { setGridModalOpen(false); void startFriendRoom('football_grid'); }}
-        onSamePhone={() => { setGridModalOpen(false); router.push('/tic-tac-toe/local'); }}
-        onDailyGrid={() => { setGridModalOpen(false); router.push('/daily-grid'); }}
-      />
-      {gridTraining && (
-        <TrainingOfferModal
-          game="grid"
-          isOpen={gridOffer !== null}
-          onOpenChange={(open) => { if (!open) setGridOffer(null); }}
-          onPlayTraining={() => {
-            setGridOffer(null);
-            gridTraining.onPlay();
-          }}
-          onSkip={() => {
-            const pack = gridOffer?.pack ?? 'european';
-            setGridOffer(null);
-            gridTraining.onSkip();
-            router.push(`/tic-tac-toe?source=matchmaking&pack=${pack}`);
-          }}
-        />
-      )}
       {!SEASON_3_ENABLED && (
         <RankedModeModal
           isOpen={rankedModalOpen}

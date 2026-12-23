@@ -39,27 +39,6 @@ export function trackFootballGridPlayStarted(context: FootballGridContext): void
   trackEvent('football_grid_play_started', contextProperties(context));
 }
 
-export function trackFootballGridDemoCompleted(
-  context: FootballGridContext & {
-    result: FootballGridResult;
-    completionReason: 'line' | 'board_full';
-    durationSeconds: number;
-    turns: number;
-    humanClaims: number;
-    opponentClaims: number;
-  },
-): void {
-  trackEvent('football_grid_demo_completed', {
-    ...contextProperties(context),
-    result: context.result,
-    completion_reason: context.completionReason,
-    duration_seconds: Math.max(0, context.durationSeconds),
-    turns: Math.max(0, context.turns),
-    human_claims: Math.max(0, context.humanClaims),
-    opponent_claims: Math.max(0, context.opponentClaims),
-  });
-}
-
 export function trackFootballGridEngagementEnded(summary: FootballGridEngagementSummary): void {
   trackEvent('football_grid_engagement_ended', {
     ...contextProperties(summary),

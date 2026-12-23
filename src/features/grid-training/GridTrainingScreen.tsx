@@ -24,7 +24,6 @@ import {
   SearchScreen,
 } from '@/features/football-grid/FootballGridFlowScreen';
 import { TrainingTooltip } from '@/features/training/components/TrainingTooltip';
-import { useTrainingCompletion } from '@/features/training/hooks/useTrainingCompletion';
 import { trackTrainingCompleted, trackTrainingSkipped, trackTrainingStarted } from '@/lib/analytics/training.analytics';
 import { GRID_TRAINING_ROSTER, GRID_TRAINING_SAMPLES } from './data/gridTrainingFixtures';
 import { useGridTrainingMatch } from './hooks/useGridTrainingMatch';
@@ -36,19 +35,18 @@ const GRID_BACKGROUND = footballGridAssetUrl('/assets/bg-pattern.webp')!;
 /**
  * The guided Tic Tac Toe tutorial: search → showdown → kickoff → a seven-turn
  * scripted board vs CoachBot → results, with a tooltip at every mechanic. The
- * live grid pieces render from the engine's `FootballGridState`; members reach
- * it from the Tic Tac Toe dialog, guests as the public page's practice round.
+ * live grid pieces render from the engine's `FootballGridState`. It is the public
+ * Tic Tac Toe page's practice round.
  */
-export function GridTrainingScreen({ onComplete, variant = 'member' }: { onComplete: () => void; variant?: 'member' | 'guest' }) {
+export function GridTrainingScreen({ onComplete }: { onComplete: () => void }) {
   const { t, locale } = useLocale();
   const copy = FOOTBALL_GRID_COPY[locale];
   const tooltips = useGridTrainingTooltips();
-  const completion = useTrainingCompletion('grid');
   const isMember = useAuthStore((s) => s.status) === 'authenticated';
   const openAuthPrompt = useAuthPromptStore((s) => s.open);
   const { player } = usePlayer();
-  const selfName = isMember && variant === 'member' ? player.username : t('training.auctionYou');
-  const selfCustomization = isMember && variant === 'member' ? (player.avatarCustomization ?? { base: player.avatar }) : { base: player.avatar };
+  const selfName = t('training.auctionYou');
+  const selfCustomization = { base: player.avatar };
   const access = isMember ? 'member' : 'guest';
 
   const engine = useGridTrainingMatch({ isPaused: tooltips.isPaused, onBeat: tooltips.show });
@@ -101,15 +99,13 @@ export function GridTrainingScreen({ onComplete, variant = 'member' }: { onCompl
   }, [guidedCell, state.turnNumber]);
 
   const finish = useCallback(() => {
-    completion.markComplete();
     trackTrainingCompleted({ game: 'grid' });
     onComplete();
-  }, [completion, onComplete]);
+  }, [onComplete]);
   const skip = useCallback(() => {
-    completion.markComplete();
     trackTrainingSkipped({ game: 'grid', stage: stage === 'match' ? state.phase : stage });
     onComplete();
-  }, [completion, onComplete, stage, state.phase]);
+  }, [onComplete, stage, state.phase]);
   const exitResults = useCallback(() => {
     finish();
     if (!isMember) openAuthPrompt();
