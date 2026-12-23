@@ -40,12 +40,14 @@ import {
   type Category,
   type CardEvent,
   type MatchState,
+  type ShootoutState,
   type Mcq,
   type NumericDuel,
   unusedCategories,
 } from './zoneMatch.machine';
 import { CardClash, useDesktop } from './ZoneMatchCards';
 import { useWebGL } from './zoneMatch3d.webgl';
+import { drawEveryFrame } from './zoneMatch.motion';
 import { FLAT_PITCH_SHARE, ZoneMatchFlatPitch } from './ZoneMatchFlatPitch';
 import { AttackCounter, HudLoadouts, LiveCardChips, PlaystyleChoices } from './ZoneMatchHandUI';
 import { CARD_TYPE_THEME, CardFace, CardGlyph } from './ZoneMatchCardFace';
@@ -54,6 +56,7 @@ import { hudSeatAvatars } from './ZoneMatchSeatBadge';
 import { CategoryBanner, CategoryTile } from './ZoneMatchCategories';
 import { SkyShot } from './ZoneMatchSkyShot';
 import { FogWipe } from './ZoneMatchFogWipe';
+import { SHOOTOUT_KICKS_EACH } from './zoneMatch.shootout';
 import { HIDDEN_ANSWER } from './zoneMatch.view';
 import { canAnswer, revealedPicks } from './zoneMatch.answer';
 import { cardEventLine, fill, type ZoneMatchCopy } from './zoneMatch.copy';
@@ -91,9 +94,9 @@ const RESULT_TITLE_GAP = 6;
 /** The floating step card over the 3D view: dark, a little see-through, blurred behind the card only. */
 export const STEP_CARD_BG = 'rgba(10,19,28,0.86)';
 /** Desktop: the space kept between the card's edge and each player. */
-const SPLIT_GAP = 24;
+export const SPLIT_GAP = 24;
 /** Phone: the band above the card kept for the players (the card's contents shrink rather than cover them). */
-const PHONE_PLAYER_BAND = 150;
+export const PHONE_PLAYER_BAND = 150;
 /** Sky shot: the share of the screen height kept above the players for the balls' flight. */
 const SKY_SHARE = 0.42;
 
@@ -382,8 +385,10 @@ export function ZoneMatchStage({
                       key={panelKey}
                       initial={{ opacity: 0, y: 14, scale: 0.98 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -10, scale: 0.98 }}
-                      transition={{ duration: 0.2, ease: 'easeOut' }}
+                      // Quick: the panels take turns, and a question's reading time already runs.
+                      exit={{ opacity: 0, y: -10, scale: 0.98, transition: { duration: 0.08 } }}
+                      transition={{ duration: 0.12, ease: 'easeOut' }}
+                      onUpdate={drawEveryFrame}
                     >
                       {roundOpening(state) && <CategoryPick state={state} now={now} opponentName={opponent.name} onPick={onPickCategory} />}
                       {(state.battleStep === 'cards' || state.battleStep === 'reveal') && (
@@ -474,9 +479,19 @@ export function ZoneMatchStage({
   );
 }
 
-/** Seconds left on the step's clock. Time Wasting: during the question every clock shows your own (shortened) time. */
-function stepSecondsLeft(state: MatchState, now: number): number | null {
-  const globalLeft = state.advanceAt === null ? null : Math.max(0, Math.ceil((state.advanceAt - now) / 1000));
+/** The round of the penalty on show (one kick each per round): it moves on with the next question, not mid-kick. */
+export function penaltyRound({ kicks, step }: ShootoutState): number {
+  const taken = step === 'kick' || step === 'done' ? kicks.length - 1 : kicks.length;
+  return Math.floor(taken / 2) + 1;
+}
+
+/**
+ * Seconds left on the step's clock: a question's stands at its full time until the answers show. Time Wasting: during
+ * the question every clock shows your own (shortened) time.
+ */
+export function stepSecondsLeft(state: MatchState, now: number): number | null {
+  const from = state.battleStep === 'mcq' && state.mcq ? Math.max(now, state.mcq.startedAt) : now;
+  const globalLeft = state.advanceAt === null ? null : Math.max(0, Math.ceil((state.advanceAt - from) / 1000));
   const squeeze = state.battleStep === 'mcq' && state.mcq ? state.mcq.squeeze?.player ?? 0 : 0;
   return globalLeft === null || squeeze === 0 ? globalLeft : Math.min(globalLeft, Math.max(0, Math.ceil((state.mcq!.deadline - squeeze - now) / 1000)));
 }
@@ -495,7 +510,7 @@ const FIT_MIN_SCALE = 0.72;
  * Shrinks its content to fit `max` px of height (never enlarges): the shared question panel's roomy sizes can run
  * taller than a short screen leaves. Scaled as a whole, so nothing reflows.
  */
-function FitHeight({ max, children }: { max: number; children: ReactNode }) {
+export function FitHeight({ max, children }: { max: number; children: ReactNode }) {
   const inner = useRef<HTMLDivElement>(null);
   const [natural, setNatural] = useState(0);
   useEffect(() => {
@@ -518,7 +533,7 @@ function FitHeight({ max, children }: { max: number; children: ReactNode }) {
 }
 
 /** An element's border-box size (untransformed), kept up to date; 0 while it is not mounted. */
-function useBoxSize<T extends HTMLElement>(): [(element: T | null) => void, number, number] {
+export function useBoxSize<T extends HTMLElement>(): [(element: T | null) => void, number, number] {
   const [element, setElement] = useTrackedElement<T>();
   const [size, setSize] = useState({ height: 0, width: 0 });
   useEffect(() => {
@@ -536,7 +551,7 @@ function useBoxSize<T extends HTMLElement>(): [(element: T | null) => void, numb
 }
 
 /** An element's border-box height (untransformed), kept up to date; 0 while it is not mounted. */
-function useBoxHeight<T extends HTMLElement>(): [(element: T | null) => void, number] {
+export function useBoxHeight<T extends HTMLElement>(): [(element: T | null) => void, number] {
   const [element, setElement] = useTrackedElement<T>();
   const [measured, setMeasured] = useState(0);
   useEffect(() => {
@@ -863,9 +878,12 @@ export function McqPanel({
   const opponentName = opponentNameProp ?? c.common.opponent;
   const sabotage = sabotageOn(state, 'player');
   const dark = !revealed && sabotage.includes('floodlight-failure') && now < mcq.startedAt + FLOODLIGHT_MS;
+  // The question alone first: its answers (and the clock) come at startedAt.
+  const reading = !revealed && now < mcq.startedAt;
   // Time Wasting: their clock runs out early, and answers after it are refused.
   const myDeadline = mcq.deadline - (mcq.squeeze?.player ?? 0);
   const expired = !revealed && now > myDeadline;
+  const round = state.shootout ? penaltyRound(state.shootout) : null;
   const shownLeft = timeLeft === null ? null : Math.min(timeLeft, Math.max(0, Math.ceil((myDeadline - now) / 1000)));
   const nowRef = useRef(now);
   useEffect(() => {
@@ -971,7 +989,7 @@ export function McqPanel({
   }, [soundKey]);
 
   return (
-    <div ref={panelRef} className="relative" data-fifty-cut={cutScope} style={chipVars}>
+    <div ref={panelRef} className="relative" data-fifty-cut={cutScope} data-zm-option-player={myView ?? undefined} data-zm-option-opponent={theirView ?? undefined} style={chipVars}>
       {cutViews.length > 0 && <style>{fiftyCutStyle(cutScope, cutViews)}</style>}
       {(myView !== null || theirView !== null || myMissView !== null || theirMissView !== null) && (
         <style>{pickChipStyle(cutScope, myView, theirView, myResult, myMissView, theirMissView)}</style>
@@ -995,7 +1013,7 @@ export function McqPanel({
             question={viewQuestion}
             qIndex={state.round}
             totalQuestions={MATCH_ROUNDS}
-            counterLabel={state.shootout ? fill(c.stage.penaltyCounter, { n: state.shootout.kicks.length + 1 }) : undefined}
+            counterLabel={round === null ? undefined : fill(c.stage.penaltyCounter, { n: round > SHOOTOUT_KICKS_EACH ? round : `${round}/${SHOOTOUT_KICKS_EACH}` })}
             counterContent={
               state.shootout ? undefined : (
                 <CategoryBanner
@@ -1005,8 +1023,9 @@ export function McqPanel({
                 />
               )
             }
-            timeRemaining={state.shootout ? shownLeft : null}
-            showOptions={!dark}
+            // At the reveal the time is over: the step's own clock would count up again.
+            timeRemaining={state.shootout ? (revealed ? 0 : shownLeft) : null}
+            showOptions={!dark && !reading}
             selectedAnswer={toView(mine)}
             answerStates={answerStates}
             opponentAnswer={revealed ? theirView : mine !== null ? toView(theirs) : null}
@@ -1015,7 +1034,7 @@ export function McqPanel({
               // One answer per question: once yours is locked (or on its way) a tap sends nothing. Only Second Ball's
               // retry on another option goes out. Tagged with this question: the outgoing one stays tappable while a
               // Substitution flips it away.
-              if (real === undefined || expired || revealed || !canAnswer(mcq, real)) return;
+              if (real === undefined || reading || expired || revealed || !canAnswer(mcq, real)) return;
               onAnswer(real, mcq.question.id);
             }}
           />
