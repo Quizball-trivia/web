@@ -98,8 +98,13 @@ export const oddGame: RivalGame<DatoFalsoServerView, DfCommand> = {
 
 /* ── Tenable ── */
 const TOP10 = ['Germany', 'Spain', 'France', 'Italy', 'Netherlands', 'Portugal', 'England', 'Czech Republic', 'Russia', 'Belgium'];
-/** Real, but not on the list: these cost a life, and a name nobody knows is free. */
-const OFF_LIST = ['Greece', 'Denmark', 'Croatia', 'Sweden', 'Turkey', 'Poland', 'Switzerland', 'Austria', 'Romania', 'Ukraine', 'Scotland', 'Wales', 'Hungary', 'Georgia', 'Brazil', 'Argentina'];
+/** A country that is not on the list costs a life, a name nobody knows is free. The browser knows the countries. */
+const isCountry = (text: string) => {
+  const names = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' });
+  const letters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+  const typed = normalizeGridAnswerText(text);
+  return typed !== '' && letters.some((x) => letters.some((y) => normalizeGridAnswerText(names.of(x + y) ?? '') === typed));
+};
 const TEN_MS = 20_000;
 const LIVES = 3;
 const towerTurn = (v: TenableView, seat: number, rank: number | null, text: string): TenableView => {
@@ -132,7 +137,7 @@ export const tenableGame: RivalGame<TenableView, TenableCommand> = {
     if (v.phase !== 'turn' || v.turn !== 0) return v;
     const rank = TOP10.findIndex((n) => normalizeGridAnswerText(n) === normalizeGridAnswerText(c.text)) + 1;
     if (rank && v.slots[rank - 1].name) return { ...v, attempt: v.attempt + 1, last: { epoch: v.epoch, attempt: v.attempt, seat: 0, kind: 'repeat', text: c.text, rank } };
-    if (!rank && !OFF_LIST.some((n) => normalizeGridAnswerText(n) === normalizeGridAnswerText(c.text))) return { ...v, attempt: v.attempt + 1, last: { epoch: v.epoch, attempt: v.attempt, seat: 0, kind: 'unknown', text: c.text, rank: null } };
+    if (!rank && !isCountry(c.text)) return { ...v, attempt: v.attempt + 1, last: { epoch: v.epoch, attempt: v.attempt, seat: 0, kind: 'unknown', text: c.text, rank: null } };
     return towerTurn(v, 0, rank || null, c.text);
   },
 };

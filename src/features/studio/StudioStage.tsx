@@ -64,7 +64,7 @@ function Stage() {
       if (e.source !== window.parent || m?.source !== "qb-hq" || typeof m.turn !== "number" || typeof m.open !== "string" || !m.open.startsWith("/dev/studio/play?")) return;
       // It may still have to be made ready, which takes a while the first time: HQ then knows that this page is at it.
       tellStudio({ type: "opening", turn: m.turn });
-      quietFrom.current = Infinity;
+      quietFrom.current = new URLSearchParams(m.open.split("?")[1]).has("spare") ? 0 : Infinity;
       window.history.replaceState(null, "", `${m.open}&turn=${m.turn}`);
     };
     window.addEventListener("message", open);
