@@ -29,7 +29,7 @@ const board = (deadline: number) => (
   <ZoneMatchBoard snapshot={{ matchId: "m1", seats: [seat(0), seat(1)] } as never} room={room as never} error={null}
     view={{ phase: "match", you: 0, idleForfeitAt: null, loadoutIn: { you: true, them: true }, answerCheck: { key: 7, salt: "s", tag: answerTag("s", RIGHT) },
       match: { stage: "play", round: 3, battleStep: "mcq", advanceAt: null, numeric: null, deck: { player: [], opponent: [] }, choice: {}, played: { player: [], opponent: [] },
-        mcq: { key: 7, startedAt: NOW, deadline, question: { id: "q7", correctIndex: -1 }, answers: { player: null, opponent: null }, firstMiss: { player: null, opponent: null }, hidden: { player: [], opponent: [] } } } } as unknown as ZoneMatchServerView} />
+        mcq: { key: 7, deadline, question: { id: "q7", correctIndex: -1 }, answers: { player: null, opponent: null }, firstMiss: { player: null, opponent: null }, hidden: { player: [], opponent: [] } } } } as unknown as ZoneMatchServerView} />
 );
 const shown = () => screen.getByTestId("shown").textContent;
 const tap = (i: number) => fireEvent.click(screen.getByText(`option ${i}`));

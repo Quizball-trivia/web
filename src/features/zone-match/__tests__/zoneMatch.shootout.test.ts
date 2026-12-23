@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answerPoints, kickPoints, nextShooter, resolveKick, SHOOTOUT_MAX_KICKS, shootoutTiebreak, shootoutWinner, type Kick } from '../zoneMatch.shootout';
+import { answerPoints, nextShooter, resolveKick, SHOOTOUT_MAX_KICKS, shootoutTiebreak, shootoutWinner, type Kick } from '../zoneMatch.shootout';
 
 const kick = (shooter: Kick['shooter'], result: Kick['result']): Kick => ({ shooter, result, points: { player: 0, opponent: 0 } });
 
@@ -17,19 +17,6 @@ describe('penalty shootout', () => {
     expect(resolveKick('player', { player: 80, opponent: 90 }).result).toBe('saved');
     expect(resolveKick('player', { player: 80, opponent: 80 }).result).toBe('saved');
     expect(resolveKick('player', { player: 0, opponent: 0 }).result).toBe('missed');
-  });
-
-  it('two right answers moments apart: the quicker one has more, and decides the kick', () => {
-    expect(kickPoints({ player: 2_100, opponent: 2_140 }, 7_000)).toEqual({ player: 60, opponent: 50 });
-    expect(kickPoints({ player: 2_140, opponent: 2_100 }, 7_000)).toEqual({ player: 50, opponent: 60 });
-    expect(resolveKick('player', kickPoints({ player: 2_100, opponent: 2_140 }, 7_000)).result).toBe('goal');
-    expect(resolveKick('opponent', kickPoints({ player: 2_100, opponent: 2_140 }, 7_000)).result).toBe('saved');
-    // The last second has no step below it: a right answer never shows nothing.
-    expect(kickPoints({ player: 6_900, opponent: 6_950 }, 7_000)).toEqual({ player: 20, opponent: 10 });
-    // Already apart, wrong, or exactly level: as they are.
-    expect(kickPoints({ player: 400, opponent: 5_000 }, 7_000)).toEqual({ player: 70, opponent: 30 });
-    expect(kickPoints({ player: null, opponent: 2_100 }, 7_000)).toEqual({ player: 0, opponent: 60 });
-    expect(resolveKick('player', kickPoints({ player: 2_100, opponent: 2_100 }, 7_000)).result).toBe('saved');
   });
 
   it('alternates shooters from the opener', () => {

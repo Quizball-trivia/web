@@ -266,7 +266,7 @@ export function ZoneMatchPrototype() {
     const fallbackMcqs = [
       ...[...TRAINING_QUESTIONS, ...TRAINING_PENALTY_QUESTIONS].map((q) => localizeTrainingQuestion(q, locale)),
       ...getDemoGameQuestions(locale as Locale),
-    ].filter(isPlayableMcq);
+    ];
     const mcqByCategory: Record<string, GameQuestion[]> = {};
     matchCategories.forEach((category, i) => {
       // A sample category has no questions of its own: it draws from the sample questions.
@@ -348,8 +348,7 @@ export function ZoneMatchPrototype() {
   useEffect(() => {
     if (openMcqKey === null) return;
     const s = stateRef.current;
-    // From when the answers show, and in time.
-    const wanted = Math.max(0, (s.mcq?.startedAt ?? 0) - Date.now()) + Math.min(between(SKILLS[skill].delayMs) * 0.75, MCQ_MS - 300);
+    const wanted = Math.min(between(SKILLS[skill].delayMs) * 0.75, MCQ_MS - 300);
     const delay = Math.min(wanted, Math.max(300, (s.mcq?.deadline ?? Infinity) - Date.now() - 300));
     const id = window.setTimeout(() => {
       const latest = stateRef.current;
@@ -551,9 +550,8 @@ function categoryQuestionsQuery(categoryId: string, locale: string) {
   return getQuestionsListQuery({ category_id: categoryId, status: 'published', type: 'mcq_single', page: 1, limit: MCQ_FETCH_LIMIT }, locale);
 }
 
-/** Kick Off has no picture questions. */
 function isPlayableMcq(question: GameQuestion): boolean {
-  return !question.image && question.options.length === 4 && question.correctIndex >= 0 && question.correctIndex < 4;
+  return question.options.length === 4 && question.correctIndex >= 0 && question.correctIndex < 4;
 }
 
 /** The live results hero + match stats, as the training match uses them. */
@@ -612,7 +610,6 @@ export function FullTime({
             label={endLabel}
             playerScore={mine}
             opponentScore={theirs}
-            pens={left || idle ? null : pens}
             countsForm={playAgainLabel !== 'rematch'}
             friendId={opponent.friendId}
           />
