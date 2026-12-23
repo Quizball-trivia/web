@@ -45,3 +45,13 @@ describe.each(["play", "shootout"] as const)("a question's reading time (%s)", (
     expect(onAnswer).toHaveBeenCalledTimes(1);
   });
 });
+
+it("a penalty's card clock is over once the answers are revealed: it never counts up again", async () => {
+  window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener: noop, removeEventListener: noop, addListener: noop, removeListener: noop })) as never;
+  const mcq = LAB_ENTRIES.find((e) => e.id === "q-right")!.question!.state(0, 0).mcq!;
+  const state = { ...IDLE, stage: "shootout", duelNo: 1, battleStep: "mcq", advanceAt: 1_800, mcq, possession: { attacker: "player", zone: "centre" }, shootout: { opener: "player", kicks: [], step: "battle", winner: null, goal: "right" } } as unknown as MatchState;
+  const { container } = render(<QueryClientProvider client={new QueryClient()}><ZoneMatchShootout state={state} now={100} player={seat("You")} opponent={seat("Them")} onQuit={noop} onAnswer={noop} /></QueryClientProvider>);
+  const card = container.querySelector("[data-zm-step-card]")!;
+  expect(card.textContent).toContain("00");
+  expect(card.textContent).not.toContain("02");
+});

@@ -1011,7 +1011,8 @@ export function McqPanel({
                 />
               )
             }
-            timeRemaining={state.shootout ? shownLeft : null}
+            // At the reveal the time is over: the step's own clock would count up again.
+            timeRemaining={state.shootout ? (revealed ? 0 : shownLeft) : null}
             showOptions={!dark && !reading}
             selectedAnswer={toView(mine)}
             answerStates={answerStates}
