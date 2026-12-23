@@ -80,8 +80,8 @@ const demo = (slug: string, name = "Play the daily", group = "Solo") => play(`de
 /** Invented clubs and players have no answers anyone could know. */
 const ANY_NAME = "Sample data: any first and last name counts as right, a single word as wrong.";
 
-const auction = (id: string, name: string, group: string, params: Record<string, string>) =>
-  screen(id, name, group, () => <AuctionScreens />, { params: { ...params, bar: "0" }, devOnly: true });
+const auction = (id: string, name: string, group: string, params: Record<string, string>, shot?: number) =>
+  screen(id, name, group, () => <AuctionScreens />, { params: { ...params, bar: "0" }, devOnly: true, shot });
 
 /** Kick Off is played without cards, and these show one (or, in the crowd's chapter, what no real match does yet). */
 const KICK_OFF_CARDS = ["lab-card-fifty-fifty", "lab-card-substitution", "lab-card-fog", "lab-q-fifty", "lab-q-substitution", "lab-q-fog", "second-ball-room", "crowd-jeer"];
@@ -115,8 +115,8 @@ const ALL: StudioGame[] = [
     screen("versus", "You against your rival", "Before the match", () => <Versus game="Tic Tac Toe" />),
     // Of the old flat boards' screens only those that the match on the goal wall still opens with.
     ...TTT_SCREENS.filter((s) => TTT_LIVE.includes(s.id)).map((s) => screen(`screen.${s.id}`, s.label, "Before the match", () => <TttScreen scenario={s.id} />)),
-    screen("win", "Watch a match you win", "Results", (ctx) => <FiveGame game="ttt" demo="win" tier="auto" locale={ctx.locale} />),
-    screen("lose", "Watch a match you lose", "Results", (ctx) => <FiveGame game="ttt" demo="lose" tier="auto" locale={ctx.locale} />),
+    screen("win", "Watch a match you win", "Results", (ctx) => <FiveGame game="ttt" demo="win" tier="auto" locale={ctx.locale} />, { shot: 24 }),
+    screen("lose", "Watch a match you lose", "Results", (ctx) => <FiveGame game="ttt" demo="lose" tier="auto" locale={ctx.locale} />, { shot: 24 }),
   ] },
   { key: "auction", name: "Auction", cover: { flow: "bidding", after: 6 }, flows: [
     play("game", "Play an auction vs three managers", "4 players", (ctx) => <AuctionLocal onExit={() => ctx.log("exit")} />),
@@ -124,7 +124,7 @@ const ALL: StudioGame[] = [
     play("tactics", "Play from the tactics", "4 players", (ctx) => <AuctionLocal start="tactics" onExit={() => ctx.log("exit")} />),
     play("tournament", "Play the tournament", "4 players", (ctx) => <AuctionLocal start="tournament" onExit={() => ctx.log("exit")} />),
     auction("screen-search", "Finding managers", "Before the auction", { screen: "search" }),
-    auction("screen-showdown", "Showdown", "Before the auction", { screen: "showdown" }),
+    auction("screen-showdown", "The table is full: four managers", "Before the auction", { screen: "showdown" }, 14),
     auction("screen-formation", "Pick a formation", "Before the auction", { screen: "formation" }),
     auction("screen-bidding", "Bidding", "The auction", { screen: "bidding" }),
     auction("screen-tactics", "Tactics", "The tournament", { screen: "tactics" }),
