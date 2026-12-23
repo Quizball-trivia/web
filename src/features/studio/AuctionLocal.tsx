@@ -118,8 +118,10 @@ function nextLot(t: Table, now: number): Table {
   const line = LINES.find((l) => t.state.seats.some((s) => stillNeeds(s, l))) ?? (t.state.seats.some((s) => !s.manager) ? "MGR" as const : null);
   if (!line) return change(t, { phase: "tactics", currentLot: null, tacticsEndsAt: iso(now + TACTICS_MS) }, { until: now + TACTICS_MS });
   const needers = t.state.seats.filter((s) => stillNeeds(s, line));
-  const player = line === "MGR" ? null : pick(t.pool.filter((p) => p.positionGroup === line && !isUsed(t, p.id)));
-  const coach = line === "MGR" ? pick(t.managers) : null;
+  const free = t.pool.filter((p) => p.positionGroup === line);
+  // Nobody left that has not been up: those who went unsold come up again.
+  const player = line === "MGR" ? null : pick(free.some((p) => !isUsed(t, p.id)) ? free.filter((p) => !isUsed(t, p.id)) : free.filter((p) => !t.state.seats.some((s) => s.squad[p.positionGroup].some((own) => own.id === p.id))));
+  const coach = line === "MGR" ? pick(t.managers.length ? t.managers : MANAGERS.map((_, i) => i).filter((i) => !t.state.seats.some((s) => s.manager?.id === `m${i}`))) : null;
   const manager = coach === null ? null : { id: `m${coach}`, name: MANAGERS[coach][0], style: MANAGERS[coach][1] };
   const { rating = 70, ...hidden } = player ?? { id: `manager:${manager!.id}`, name: manager!.name, positionGroup: "FWD" as const, imageUrl: null, currentClub: null, nationality: null, league: null };
   const lot: Auction2Lot = {

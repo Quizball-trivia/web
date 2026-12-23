@@ -59,6 +59,8 @@ function Stage() {
     const open = (e: MessageEvent) => {
       const m = e.data as { source?: string; open?: unknown } | null;
       if (e.source !== window.parent || m?.source !== "qb-hq" || typeof m.open !== "string" || !m.open.startsWith("/dev/studio/play?")) return;
+      // It may still have to be made ready, which takes a while the first time: HQ then knows that this page is at it.
+      tellStudio({ type: "opening" });
       window.history.replaceState(null, "", m.open);
     };
     window.addEventListener("message", open);

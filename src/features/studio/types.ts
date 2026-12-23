@@ -17,6 +17,8 @@ export interface StudioFlow {
   note?: string;
   /** Said to whoever plays it, above the game: how to play on sample data, for one. */
   hint?: string;
+  /** The second of it that its picture shows (else the sixth). */
+  shot?: number;
   /** Extra query parameters its page reads. */
   params?: Record<string, string>;
   /** Built from a development harness: left out of staging and of shared concepts. */

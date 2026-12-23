@@ -7,6 +7,7 @@ import { SCENARIOS as TTT_SCREENS } from "@/features/football-grid/FootballGridD
 import { GAMES as PLAYGROUND } from "@/features/playground/registry";
 import type { GameId, PlayMode } from "@/features/playground/types";
 import { CHAPTERS, STEPS } from "@/features/zone-match/storyboard/storyboard.steps";
+import { LAB_ENTRIES } from "@/features/zone-match/zoneMatch.lab";
 import { CONCEPT_GAME } from "@/lib/concept";
 import { CONCEPTS } from "./concepts";
 import type { FlowContext, StudioFlow, StudioGame } from "./types";
@@ -88,6 +89,14 @@ const KICK_OFF_CARDS = ["lab-card-fifty-fifty", "lab-card-substitution", "lab-ca
 const KICK_OFF_RARE = ["categories"];
 const KICK_OFF_STEPS = STEPS.filter((step) => step.status === "live" && ![...KICK_OFF_CARDS, ...KICK_OFF_RARE].includes(step.id));
 
+/** An animation plays over and over: two thirds into a run is where it happens. A scene starts again at `loop`. */
+function shotOf(step: (typeof STEPS)[number]): number | undefined {
+  const e = LAB_ENTRIES.find((l) => `lab-${l.id}` === step.id);
+  if (!e) return step.loop && step.loop < 7_000 ? step.loop / 1_000 - 1 : undefined;
+  const length = e.question?.length ?? e.scene?.("player").length ?? e.body?.loop ?? 3;
+  return Math.ceil(4 / (length + 0.4)) * (length + 0.4) + length * 0.66;
+}
+
 /** What you wear or ride at so many points. */
 const SKY_HEIGHTS = [["grass", "On the grass", "0"], ["jetpack", "Jetpack", "20"], ["balloon", "Hot-air balloon", "100"], ["wings", "Wings", "200"], ["helmet", "Edge of space", "300"], ["saucer", "Flying saucer", "400"], ["rocket", "Riding the rocket", "600"], ["moon", "On the Moon", "700"]] as const;
 const SKY_RUNS = [["great", "A great run"], ["perfect", "A perfect run"], ["misses", "A run with misses"]] as const;
@@ -128,7 +137,7 @@ const ALL: StudioGame[] = [
   ] },
   { key: "zone-match", name: "Kick Off", cover: { flow: "step.question-open", after: 4 }, flows: [
     play("match", "Play a match vs a bot", "1v1", () => <KickOffGame asPlayed versus={(you: string, rival: string) => <Versus game="Kick Off" you={you} rival={rival} />} />),
-    ...KICK_OFF_STEPS.map((step) => screen(`step.${step.id}`, step.title, (CHAPTERS.find((c) => c.id === step.chapter)?.title ?? "Match").replace(/ · .*/, ""), () => (step.id === "showdown" ? <Versus game="Kick Off" /> : <KickOffStep step={step} as="you" />), { note: step.caption })),
+    ...KICK_OFF_STEPS.map((step) => screen(`step.${step.id}`, step.title, (CHAPTERS.find((c) => c.id === step.chapter)?.title ?? "Match").replace(/ · .*/, ""), () => (step.id === "showdown" ? <Versus game="Kick Off" /> : <KickOffStep step={step} as="you" />), { note: step.caption.split(" Plays in the real match")[0], shot: shotOf(step) })),
   ] },
 
   // ── daily games, most of them also 1v1 and with friends ──

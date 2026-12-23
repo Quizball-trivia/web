@@ -115,9 +115,11 @@ function useStoryCategories(): StoryCategories | null {
   return loaded;
 }
 
+const useInStudio = () => usePathname()?.startsWith('/dev/studio') ?? false;
+
 function FixtureNote({ show }: { show: boolean }) {
   // Game Studio always runs on invented categories.
-  const inStudio = usePathname()?.startsWith('/dev/studio');
+  const inStudio = useInStudio();
   if (!show || inStudio) return null;
   return <div className="pointer-events-none fixed left-2 top-2 z-[200] rounded-full bg-brand-red px-2 py-0.5 font-poppins text-[10px] font-bold uppercase text-white">Pool unavailable · invented categories</div>;
 }
@@ -303,7 +305,7 @@ export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeit
 
 
 export function LabScene({ entry }: { entry: string }) {
-  return <ZoneMatchAnimationLab initialEntry={entry} />;
+  return <ZoneMatchAnimationLab initialEntry={entry} bare={useInStudio()} />;
 }
 
 export function Centered({ children }: { children: ReactNode }) {
