@@ -85,8 +85,8 @@ const auction = (id: string, name: string, group: string, params: Record<string,
 
 /** Kick Off is played without cards, and these show one (or, in the crowd's chapter, what no real match does yet). */
 const KICK_OFF_CARDS = ["lab-card-fifty-fifty", "lab-card-substitution", "lab-card-fog", "lab-q-fifty", "lab-q-substitution", "lab-q-fog", "second-ball-room", "crowd-jeer"];
-/** Its live queue opens on the search, and its categories are always drafted. */
-const KICK_OFF_RARE = ["categories"];
+/** Its live queue opens on the search, its categories are always drafted, and its card belongs to the Play page. */
+const KICK_OFF_RARE = ["categories", "play-card"];
 const KICK_OFF_STEPS = STEPS.filter((step) => step.status === "live" && ![...KICK_OFF_CARDS, ...KICK_OFF_RARE].includes(step.id));
 
 /** An animation plays over and over: two thirds into it is where it happens. A scene starts again at `loop`. */

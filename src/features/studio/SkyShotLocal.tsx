@@ -15,14 +15,14 @@ const KICKS = 7;
 const KICK_MS = 25_000;
 const LOCK_MS = 1_000;
 const TIER_POINTS = [10, 30, 60, 85, 100];
-const ASKS = ["scored in the first Invented Cup", "played for Atlético Aurora", "captained Real Brisa", "wore number 10 for Deportivo Nube", "won Liga Aurora twice", "scored from the halfway line", "played in goal and up front"];
+const ASKS = ["scored in the first Aurora Cup", "played for Atlético Aurora", "captained Real Brisa", "wore number 10 for Deportivo Nube", "won Liga Aurora twice", "scored from the halfway line", "played in goal and up front"];
 
 interface Prompt { view: SkyShotPrompt; answers: { name: string; tier: number }[] }
 const makePrompts = (): Prompt[] => ASKS.map((ask, i) => {
   // Ten invented players answer each question, the first ones the best known.
   const names = Array.from({ length: 10 }, (_, k) => PLAYERS[(i * 3 + k) % PLAYERS.length] as string);
   return {
-    view: { kind: "footballer", question: { en: `Name an invented footballer who ${ask}.` }, open: false },
+    view: { kind: "footballer", question: { en: `Name a player who ${ask}.` }, open: false },
     answers: names.map((name, k) => ({ name, tier: Math.floor(k / 2) })),
   };
 });
@@ -35,7 +35,7 @@ function newRun() {
   const hint = () => {
     const [p, said] = [prompts[s.kick], used()];
     const free = p.answers.filter((a) => !said.has(a.name)).map((a) => a.name);
-    p.view = { ...p.view, question: { en: `${p.view.question.en} Try ${free[0]} (easy) or ${free[free.length - 1]} (rare).` } };
+    p.view = { ...p.view, question: { en: `${p.view.question.en} (Easy: ${free[0]}. Rare: ${free[free.length - 1]}.)` } };
   };
   const settle = (found: { name: string; tier: number } | null) => {
     const p = prompts[s.kick];
