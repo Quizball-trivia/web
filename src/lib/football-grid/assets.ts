@@ -87,10 +87,6 @@ export function footballGridAssetUrl(value: string | null | undefined): string |
   return `${FOOTBALL_GRID_CDN_BASE_URL}/${encodeAssetPath(relative)}`;
 }
 
-export function isFirstPartyFootballGridAsset(value: string | null | undefined): boolean {
-  return footballGridAssetUrl(value) !== null;
-}
-
 /**
  * Real club logos live in the legacy first-party bucket (imgs/club-logos),
  * keyed by the master club registry's `logo` filename. The football-grid CDN's

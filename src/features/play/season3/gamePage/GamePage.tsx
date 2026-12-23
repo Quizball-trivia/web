@@ -97,7 +97,7 @@ export function Season3GamePage({ slug }: { slug: string }) {
               <GameRecord slug={card.slug} modes={recordModes(actions)} />
             </motion.div>
           )}
-          {slug === "auction" && <AuctionRules />}
+          {(slug === "auction" || slug === "mini-football-grid") && <GameRules game={slug === "auction" ? "auction" : "grid"} />}
         </div>
       </div>
     </MotionConfig>
@@ -127,16 +127,16 @@ function BackLink({ iconOnly = false }: { iconOnly?: boolean }) {
   );
 }
 
-function AuctionRules() {
+function GameRules({ game }: { game: "auction" | "grid" }) {
   const { t } = useLocale();
   return (
     <section className="mt-8">
-      <h2 className="text-xl font-bold uppercase">{t("play.auctionRulesTitle")}</h2>
+      <h2 className="text-xl font-bold uppercase">{t(`play.${game}RulesTitle` as const)}</h2>
       <ol className="mt-4 space-y-3">
         {([1, 2, 3, 4, 5, 6, 7] as const).map(n => (
           <li key={n} className="flex items-start gap-3 text-white/85">
             <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-yellow font-bold text-black">{n}</span>
-            <span>{t(`play.auctionRule${n}` as const)}</span>
+            <span>{t(`play.${game}Rule${n}` as const)}</span>
           </li>
         ))}
       </ol>

@@ -11,5 +11,5 @@ export function DemoGridTraining({ backHref = "/demos", onExit }: { backHref?: s
     if (onExit) onExit();
     else router.push(backHref);
   }, [onExit, backHref, router]);
-  return <GridTrainingScreen variant="guest" onComplete={handleComplete} />;
+  return <GridTrainingScreen onComplete={handleComplete} />;
 }
