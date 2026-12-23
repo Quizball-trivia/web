@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { GUEST_LOBBIES_ENABLED, RANKED_V2_ENABLED, SEASON_3_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
+import { setRoomPreset, writeBoard } from "@/features/codenames/codenames.board";
+import type { BoardKind } from "@/features/codenames/codenames.view";
 import { PracticeDemo } from "@/features/marketing/public/PracticeLayer";
 import { useLocale } from "@/contexts/LocaleContext";
 import { storage, STORAGE_KEYS } from "@/utils/storage";
@@ -119,7 +121,7 @@ export function usePlayModeFlows({
     router.push('/tic-tac-toe?source=matchmaking&pack=european');
   };
   // The hero opens the ranked dialog for everyone (same shape as Auction).
-  // Codenames: guests read the public page (it hosts the daily, the practice boards and the room link); members get the dialog.
+  // Codenames: guests read the public page (it hosts the daily, Words practice and the room link); members get the dialog.
   const [codenamesModalOpen, setCodenamesModalOpen] = useState(false);
   const openCodenamesCard = () => {
     // App routes read the stored language: a player on a localized hub keeps reading in it.
@@ -130,8 +132,14 @@ export function usePlayModeFlows({
     }
     setCodenamesModalOpen(true);
   };
-  const codenamesRoom = () => router.push('/friend/room/new?room=codenames');
-  const codenamesDaily = () => router.push('/codenames');
+  const codenamesRoom = (board: BoardKind) => {
+    setRoomPreset(board);
+    router.push('/friend/room/new?room=codenames');
+  };
+  const codenamesDaily = () => {
+    writeBoard('pictures');
+    router.push('/codenames');
+  };
   const openFriendly = () => (isGuest && !GUEST_LOBBIES_ENABLED ? openAuthPrompt() : setSelectedMode('friendly'));
   const [rankedModalOpen, setRankedModalOpen] = useState(false);
   // Season 3: Kick Off's card starts the search straight away (owner 2026-12-21: no dialog in between).
@@ -264,7 +272,7 @@ export function usePlayModeFlows({
       <CodenamesModeModal
         isOpen={codenamesModalOpen}
         onOpenChange={setCodenamesModalOpen}
-        onPlayWithFriend={() => { setCodenamesModalOpen(false); codenamesRoom(); }}
+        onPlayWithFriend={(board) => { setCodenamesModalOpen(false); codenamesRoom(board); }}
         onDaily={() => { setCodenamesModalOpen(false); codenamesDaily(); }}
       />
       {!SEASON_3_ENABLED && (

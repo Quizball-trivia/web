@@ -21,15 +21,15 @@ function load(lang: string): Promise<AltMap | null> {
 }
 
 /** What each picture shows, in the reader's language, for screen readers (loaded once per language, after the board). */
-export function useCardAlt(locale: string, pictures: boolean): (id: string) => string | undefined {
+export function useCardAlt(locale: string): (id: string) => string | undefined {
   const lang = LOCALES.includes(locale) ? locale : "en";
   const [, setLoads] = useState(0);
   useEffect(() => {
-    if (!pictures || loaded.has(lang)) return;
+    if (loaded.has(lang)) return;
     let live = true;
     void load(lang).then((m) => { if (live && m) setLoads((n) => n + 1); });
     return () => { live = false; };
-  }, [lang, pictures]);
+  }, [lang]);
   const map = loaded.get(lang);
   return (id) => map?.[id];
 }

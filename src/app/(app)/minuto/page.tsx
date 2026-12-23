@@ -4,7 +4,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useRef, useState } from "react";
 import { trackGameComplete, trackGameReplay, trackGameStart, type EngineEventDetail } from "@/lib/analytics/public-games.analytics";
 import { MinutoGame } from "@/features/minuto/MinutoGame";
-import { putDayInAddress } from "@/features/wordgames/daily/dayAddress";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useAuthStore } from "@/stores/auth.store";
 import { createRealtimeCommandId } from "@/lib/realtime/command-id";
@@ -24,7 +23,13 @@ function MinutoRoute() {
     if (event === "complete") trackGameComplete({ modeId: "minuto", sessionId: s.id, sessionKind: "full_game", durationMs: Date.now() - s.startedAt, ...detail });
     if (event === "replay") { trackGameReplay({ modeId: "minuto", previousSessionId: s.id }); session.current = { id: createRealtimeCommandId(), startedAt: Date.now() }; }
   }, [access]);
-  return <MinutoGame locale={locale} initialDay={day} onDay={putDayInAddress} onEvent={onEvent} onExit={() => router.push("/play")} />;
+  const onDay = useCallback((picked: string) => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("dia") === picked) return;
+    url.searchParams.set("dia", picked);
+    window.history.replaceState(window.history.state, "", url.toString());
+  }, []);
+  return <MinutoGame locale={locale} initialDay={day} onDay={onDay} onEvent={onEvent} onExit={() => router.push("/play")} />;
 }
 
 /** "¿En qué minuto?" in the app shell; the same daily board as the public page. */

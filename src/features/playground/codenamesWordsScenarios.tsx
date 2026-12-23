@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { command, dealWords, dealWordsSolo, flip, giveClue, newRoomSim, tick, viewFor, type RoomSim } from "@/features/codenames/codenames.sim";
 import { soloFlip, soloStop, type CodenamesRoomView, type CodenamesSoloState } from "@/features/codenames/codenames.view";
 import { CodenamesEndView, CodenamesPlayView } from "@/features/codenames/CodenamesSolo";
@@ -5,9 +6,9 @@ import { CodenamesGame, CodenamesResult, CodenamesTeams } from "@/features/coden
 import { CodenamesBoard } from "@/features/codenames/CodenamesBoard";
 import { codenamesCopy } from "@/features/codenames/codenames.copy";
 import { Frame } from "@/features/wordgames/ui";
-import { CodenamesHubSim, CodenamesOwnGoalDemo, CodenamesRoomSim, seatPlayers, type CodenamesRoomConfig } from "./CodenamesSim";
+import { CodenamesHubSim, CodenamesRoomSim, seatPlayers, type CodenamesRoomConfig } from "./CodenamesSim";
 import { wordDeck } from "./codenamesWords.data";
-import { scenario, type Scenario } from "./types";
+import { scenario, type Scenario, type ScenarioContext } from "./types";
 
 const T0 = Date.parse("2031-05-01T12:00:00.000Z");
 const SEED = 2026;
@@ -58,7 +59,7 @@ const frozen = (id: string, seats = 6) =>
     render: (d, ctx) => {
       const view: CodenamesRoomView = viewFor(screens[d.screen].build(ctx.locale, d.seats));
       const send = (cmd: unknown) => ctx.log("send", cmd);
-      if (view.phase === "teams") return <CodenamesTeams view={view} locale={ctx.locale} onSend={send} onExit={() => ctx.log("onExit")} />;
+      if (view.phase === "teams") return <FrozenTeams view={view} locale={ctx.locale} ctx={ctx} />;
       if (view.phase === "over") return <CodenamesResult view={view} locale={ctx.locale} onRoom={() => ctx.log("onRoom")} onExit={() => ctx.log("onExit")} />;
       return <CodenamesGame view={view} locale={ctx.locale} busy={false} onSend={send} onExit={() => ctx.log("onExit")} />;
     },
@@ -90,8 +91,9 @@ const deckCheck = scenario<Record<string, never>>({
 
 const boardStandIn = <div className="mt-6 rounded-2xl border border-dashed border-white/25 px-4 py-6 text-center text-xs text-white/60">Daily leaderboard: live data only</div>;
 
-const hub = scenario<Record<string, never>>({ id: "start", name: "▶ Start screen", note: "The daily's intro, a solo board and a friend room.", data: {},
-  render: (_d, ctx) => <CodenamesHubSim key={ctx.locale} locale={ctx.locale} log={ctx.log} leaderboard={boardStandIn} /> });
+const hub = (id: string, name: string, initial: "pictures" | "words", note: string) =>
+  scenario<Record<string, never>>({ id, name, note, data: {},
+    render: (_d, ctx) => <CodenamesHubSim key={`${id}-${ctx.locale}`} locale={ctx.locale} log={ctx.log} leaderboard={boardStandIn} initial={initial} /> });
 
 /** A fixed word daily, played by a script: one card on the first clue, all of the second, a miss on the third. */
 const soloBoard = (locale: string) => dealWordsSolo(SEED, wordDeck(locale), "2026-10-22");
@@ -123,9 +125,8 @@ const soloScreen = (id: string, name: string, screen: "play" | "end", build: (s:
   });
 
 export const CODENAMES_WORDS_SOLO: Scenario<never>[] = [
-  hub,
-  scenario<Record<string, never>>({ id: "fx-owngoal", name: "💥 Own Goal animation + sound", note: "Sets off the Own Goal a second after opening; turn sound on. Replay with the button.", data: {},
-    render: (_d, ctx) => <CodenamesOwnGoalDemo key={ctx.locale} locale={ctx.locale} log={ctx.log} /> }),
+  hub("start", "▶ Start screen · pick Pictures or Words", "pictures", "The switch under the title picks the board for Play (solo) and for Play with friends. Try both, then play with friends: the host can still switch on the teams screen."),
+  hub("start-words", "Start screen · Words picked", "words", "Same screen with Words picked: the tag and the how-to lines change with the board."),
   soloScreen("words-first-clue", "Words daily · first clue", "play", (s) => s),
   soloScreen("words-result", "Words daily · result (both meanings of each word)", "end", playedOut),
 ];
@@ -135,7 +136,17 @@ export const CODENAMES_WORDS_ROOM: Scenario<never>[] = [
   live("live-4", "▶ Play 4 players (you guess)", { seats: 4, scoutMe: false, speed: 1 }, `${LIVE_NOTE} The bot Scout picks the clue that links most of its words.`),
   live("live-4-scout", "▶ Play 4 players (you're the Scout)", { seats: 4, scoutMe: true, speed: 1 }, `${LIVE_NOTE} You type the clues: any word, but not one on the board.`),
   live("live-8", "▶ Play 8 players", { seats: 8, scoutMe: false, speed: 1.5 }, LIVE_NOTE),
+  live("live-pictures", "▶ Friend room · opens on Pictures (host can switch)", { seats: 4, scoutMe: false, speed: 1, board: "pictures" }, "Opens on the picture board. Switch to Words on the teams screen: a new 25-word deal, everyone keeps their side."),
   ...Object.keys(screens).map((id) => frozen(id)),
   frozen("guess", 4),
   frozen("guess", 8),
 ];
+
+/** The frozen teams screen keeps the picked board, so the switch (and its arrow keys) behaves as in a room. */
+function FrozenTeams({ view, locale, ctx }: { view: CodenamesRoomView; locale: string; ctx: ScenarioContext }) {
+  const [board, setBoard] = useState(view.board);
+  return (
+    <CodenamesTeams view={{ ...view, board }} locale={locale} onSend={(cmd) => ctx.log("send", cmd)} onExit={() => ctx.log("onExit")}
+      onBoard={(next) => { setBoard(next); ctx.log("board", next); }} />
+  );
+}

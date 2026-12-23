@@ -47,7 +47,7 @@ export const de: GameTexts = {
   },
   "football-codenames": {
     title: "Fußball-Codenames",
-    description: "25 Fußballwörter mit Doppelbedeutung, ein Hinweis vom Scout. Finde deine 9 und meide das Eigentor. Jeden Tag ein neues Spielfeld, üben kannst du jederzeit.",
+    description: "20 Bildkarten, ein Fußball-Hinweis vom Scout. Finde deine 8 und meide das Eigentor. Jeden Tag ein neues Spielfeld.",
   },
   "conexiones-futboleras": {
     title: "Fußball Connections",

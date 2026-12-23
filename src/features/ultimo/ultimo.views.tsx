@@ -1,7 +1,7 @@
 "use client";
 
-import { GameStartArt } from "@/features/play-redesign/v2/GameStartArt";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Check, Copy, Crown, Flag, Share2, Timer, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -89,7 +89,9 @@ export function UltimoIntroView({ locale, number, state, busy, notice, guestOnPa
             {slots.signIn("mt-2 inline-flex h-9 items-center rounded-full bg-brand-yellow px-4 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep", c.playToday)}
           </div>
         )}
-        <GameStartArt slug="ultimo" className="mt-5" />
+        <div className="relative mt-5 aspect-video w-full overflow-hidden rounded-2xl bg-game-art-night" aria-hidden>
+          <Image src="/assets/demos/game-modes/ultimo.webp" alt="" fill sizes="(max-width: 480px) 100vw, 448px" className="object-cover" priority />
+        </div>
         <ul className="mt-6 space-y-2.5">
           {c.intro.lines.map((line) => (
             <li key={line} className="flex gap-2.5 text-[15px] leading-snug text-white/85"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-brand-green-light" />{line}</li>

@@ -1709,7 +1709,7 @@
     "roomFootballRaceDescription": "Jeder Spieler lässt eine Nation aus einem Turnier antreten. In jeder Runde wählst du geheim eine Statistik, bei der deine Nation deiner Meinung nach führt: Der Spitzenreiter rückt einen Schritt vor. Wählst du falsch, bringst du einen Rivalen voran. Wer zuerst die Ziellinie erreicht, gewinnt. Ohne Münzen oder RP.",
     "roomTabCodenames": "Fußball-Codenames (2–8)",
     "roomCodenames": "Fußball-Codenames · 2 bis 8 Spieler",
-    "roomCodenamesDescription": "Zwei Teams und ein Spielfeld mit 25 Fußballwörtern mit Doppelbedeutung. Dein Scout gibt einen Hinweis und eine Zahl; dein Team findet die passenden Wörter. Vermeidet das Eigentor. Kein Scout? Der Bot gibt die Hinweise. Ohne Münzen oder RP.",
+    "roomCodenamesDescription": "Zwei Teams und ein Spielbrett mit 20 Fußballbildern oder 25 Wörtern mit Doppelbedeutung. Dein Scout gibt einen Hinweis und eine Zahl; dein Team findet die passenden Karten. Vermeidet das Eigentor. Kein Scout? Der Bot gibt die Hinweise. Ohne Münzen oder RP.",
     "roomTabDatoFalso": "Welche Aussage ist falsch? (2–6)",
     "roomDatoFalso": "Welche Aussage ist falsch? · 2 bis 6 Spieler",
     "roomTabCountdown": "Countdown (1v1)",

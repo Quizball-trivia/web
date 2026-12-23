@@ -1,4 +1,4 @@
-import { act, fireEvent, render, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "@/stores/auth.store";
 import { DailyGameApiError, type WordRun } from "@/features/wordgames/daily/wordDaily.api";
@@ -7,12 +7,13 @@ import { CODENAMES_CALENDAR, type CodenamesDailyState } from "../codenames.daily
 
 /**
  * The same daily open in another tab of the same player moves the server's run on; this tab still shows the older copy.
- * An invented board (no real content): cards c0–c8 ours, c9–c16 rival, c17–c23 neutral, c24 the Own Goal.
+ * An invented board (no real content): cards c0–c7 ours, c8–c14 rival, c15–c18 neutral, c19 the Own Goal.
  */
-/** A closed day of the calendar (board #1), played three days later. */
+/** A closed day of the real calendar (board #1), played three days later. */
 const DAY = CODENAMES_CALENDAR.contentStart;
-const KEY = [...Array(9).fill("mine"), ...Array(8).fill("theirs"), ...Array(7).fill("neutral"), "owngoal"] as const;
+const KEY = [...Array(8).fill("mine"), ...Array(7).fill("theirs"), ...Array(4).fill("neutral"), "owngoal"] as const;
 type Kind = (typeof KEY)[number];
+const label = (t: string) => ({ en: t, es: t, tr: t, ru: t, ka: t });
 
 const server = vi.hoisted(() => ({
   s: { version: 1, clue: 0, guessesLeft: 4, flips: [] as Array<{ card: number; kind: string; clue: number }>, done: false, end: null as string | null },
@@ -29,18 +30,18 @@ function view(): WordRun<CodenamesDailyState> {
   return {
     run: { id: "run-1", version: s.version },
     state: {
-      day: DAY, lang: "en", open: false, deadline: null, serverNow: new Date().toISOString(), done: s.done, score: found * 100, ranked: false,
-      cards: KEY.map((k, i) => ({ id: `c${i}`, word: `Zor${i}`, kind: s.done || s.flips.some((f) => f.card === i) ? k : null })),
-      clues: [0, 1, 2, 3].slice(0, s.clue + 1).map((i) => ({ word: `Test clue ${i + 1}`, count: 3 })),
-      totalClues: 4, clue: s.clue, guessesLeft: s.guessesLeft,
+      day: DAY, open: false, deadline: null, serverNow: new Date().toISOString(), done: s.done, score: found * 100, ranked: false,
+      cards: KEY.map((k, i) => ({ id: `c${i}`, kind: s.done || s.flips.some((f) => f.card === i) ? k : null })),
+      clues: [0, 1, 2].slice(0, s.clue + 1).map((i) => ({ word: label(`Test clue ${i + 1}`), count: 3 })),
+      totalClues: 3, clue: s.clue, guessesLeft: s.guessesLeft,
       flips: s.flips.map((f) => ({ ...f, kind: f.kind as Kind })),
-      end: s.end as CodenamesDailyState["end"], found, total: 9, misses: s.flips.length - found,
+      end: s.end as CodenamesDailyState["end"], found, total: 8, misses: s.flips.length - found,
     },
   };
 }
 const nextClue = () => {
   server.s.guessesLeft = 4;
-  if (server.s.clue === 3) { server.s.done = true; server.s.end = "clues"; } else server.s.clue += 1;
+  if (server.s.clue === 2) { server.s.done = true; server.s.end = "clues"; } else server.s.clue += 1;
 };
 /** One move on the server, as the backend judges it (the other tab calls this directly). */
 function move(card: number | "stop") {
@@ -70,6 +71,7 @@ const flipsOf = (i: number) => server.s.flips.filter((f) => f.card === i).length
 async function openBoard() {
   const { CodenamesDaily } = await import("../CodenamesDaily");
   const utils = render(<CodenamesDaily locale="en" initialDay={DAY} />);
+  fireEvent.click(await screen.findByRole("button", { name: /^play/i }));
   await waitFor(() => expect(card("c0")).toBeTruthy());
   return utils;
 }
@@ -166,4 +168,4 @@ describe("Football Codenames daily: a guess from a tab another tab moved on", ()
     expect(api.answer).toHaveBeenCalledTimes(sent);
     expect(server.s.flips).toEqual([]);
   });
-}, 20_000);
+});

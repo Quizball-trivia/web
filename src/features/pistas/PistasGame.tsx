@@ -1,8 +1,7 @@
 "use client";
 
-import { useAutoStart, useStartWhenSeen } from "@/features/wordgames/daily/useAutoStart";
-import { GameStartArt } from "@/features/play-redesign/v2/GameStartArt";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, CalendarDays, ChevronRight, Copy, Flag, Footprints, Globe2, Lightbulb, Lock, Share2, Shirt, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -46,7 +45,7 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
   onExit?: () => void;
   onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void;
   /** The board being shown changed (the public page keeps it in its URL so a reload reopens it). */
-  onDay?: (day: string, newest: boolean) => void;
+  onDay?: (day: string) => void;
   /** A past day from the archive link (?dia=); ignored when it isn't playable. */
   initialDay?: string | null;
 }) {
@@ -64,6 +63,8 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const [lockedDay, setLockedDay] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef(false);
+  /** A reload in the middle of a board goes straight back to it (owner:day), once. */
+  const [resumeKey, setResumeKey] = useState<string | null>(null);
   const replayPendingRef = useRef(false);
   /** Same-tick clicks all see the same `pending` state, so the in-flight guard has to be a ref. */
   const inFlightRef = useRef(false);
@@ -88,9 +89,6 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const run = entry && entry.owner === owner && entry.day === day ? entry.run : null;
   const setRun = (next: PistasRun | null) => setEntry(next && day ? { owner, day, run: next } : null);
   const [view, setView] = useState<View>("intro");
-  const auto = useAutoStart(day, { linkedDay: initialDay, onFirstScreen: view === "intro" });
-  /** The player and board whose run on this device has been looked up. */
-  const [cacheKey, setCacheKey] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [boardRefresh, setBoardRefresh] = useState(0);
@@ -134,7 +132,7 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
     const mine = saved && saved.state.day === day ? saved : null;
     setEntry(mine ? { owner, day, run: mine } : null);
     setView(mine?.state.done ? "end" : "intro");
-    setCacheKey(`${owner}:${day}`);
+    setResumeKey(mine && !mine.state.done && startedOn(mine.state) ? `${owner}:${day}` : null);
   }, [authReady, contentVersion, day, owner]);
 
   // A board finished elsewhere (new device, cleared storage) shows as finished here too: one server lookup per board and player, never the whole archive.
@@ -299,7 +297,7 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
     void act("start", async () => {
       const fresh = await pistasApi.start(requestedDay, contentVersion, locale);
       if (!stillCurrent(requestOwner, requestedDay)) return null;
-      if (!fresh.state.done) markStarted();
+      markStarted();
       trackRunStart({ puzzleId: requestedDay, contentVersion: contentVersion ?? 0, ranked: fresh.state.ranked, resumed: fresh.state.round > 0 || fresh.state.revealed > 1 || fresh.state.results.length > 0, round: fresh.state.round + 1 });
       setView(fresh.state.done ? "end" : "play");
       return fresh;
@@ -307,12 +305,16 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
   };
   const onDayRef = useRef(onDay);
   onDayRef.current = onDay;
-  const isNewest = day === (openableDays[0] ?? null);
-  useEffect(() => { if (day) onDayRef.current?.(day, isNewest); }, [day, isNewest]);
+  useEffect(() => { if (day) onDayRef.current?.(day); }, [day]);
 
-  // It goes through /start like a click, so the server state (another tab, a correction) wins over the cache.
-  const startsItself = auto.due && view === "intro" && !notice && (!todayMissing || auto.chosen);
-  useStartWhenSeen(startsItself && !pending && cacheKey === `${owner}:${day}`, auto.chosen ? null : indexDay, () => { auto.spend(); start(); });
+  // The resume goes through /start like a click, so the server state (another tab, a correction) wins over the cache.
+  const startLatest = useRef(start);
+  startLatest.current = start;
+  useEffect(() => {
+    if (view !== "intro" || pending || !day || resumeKey !== `${owner}:${day}`) return;
+    setResumeKey(null);
+    startLatest.current();
+  }, [view, pending, day, owner, resumeKey]);
 
   const reveal = () => { if (run) void act("reveal", () => pistasApi.reveal(run, locale)).catch(() => {}); };
   const guess = (text: string) => (run ? act("guess", () => pistasApi.guess(run, text, locale)) : Promise.resolve());
@@ -332,8 +334,7 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
       replayPendingRef.current ||= startedRef.current;
       startedRef.current = false;
     }
-    setNotice(null);
-    auto.arm(target);
+    if (target !== day) setNotice(null);
     setChosenDay(target);
     setLockedDay(null);
     setView(target === day && state?.done ? "end" : "intro");
@@ -350,7 +351,7 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
             {onExit && <ExitLink label={c.exit} onExit={onExit} />}
           </Centered>
         ) : versions === undefined || !authReady ? (
-          <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p>{onExit && <ExitLink label={c.exit} onExit={onExit} />}</Centered>
+          <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p></Centered>
         ) : !day ? (
           <Centered>
             {todayMissing && <TodayMissingNote locale={locale} day={null} className="mb-5" />}
@@ -365,8 +366,6 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
           <EndScreen locale={locale} day={day} today={today} state={state} days={days} versions={versions} boardRefresh={boardRefresh} guestOnPastBoard={guestOnPastBoard} todayMissing={todayMissing} onArchive={() => setView("archive")} onExit={onExit} />
         ) : view === "play" && state ? (
           <Play key={`${run?.run.id ?? "run"}-${state.round}`} locale={locale} day={day} contentVersion={contentVersion ?? 0} state={state} pending={pending} notice={notice} onReveal={reveal} onGuess={guess} onGiveUp={giveUp} onNext={advance} onExit={onExit} />
-        ) : startsItself || (view === "intro" && pending === "start" && !notice) ? (
-          <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p>{onExit && <ExitLink label={c.exit} onExit={onExit} />}</Centered>
         ) : (
           <Intro locale={locale} number={puzzleNumber(day)} state={state} busy={pending === "start"} notice={notice} guestOnPastBoard={guestOnPastBoard} guestLockedOut={guestLockedOut} todayMissingDay={todayMissing ? day : null} onStart={start} onArchive={() => setView("archive")} onExit={onExit} />
         )}
@@ -419,7 +418,9 @@ export function Intro({ locale, number, state, busy, notice, guestOnPastBoard, g
           </div>
         )}
         {todayMissingDay && <TodayMissingNote locale={locale} day={todayMissingDay} className="mt-4" />}
-        <GameStartArt slug="pistas" className="mt-5" />
+        <div className="relative mt-5 aspect-video w-full overflow-hidden rounded-2xl bg-game-art-night" aria-hidden>
+          <Image src="/assets/demos/game-modes/pistas.webp" alt="" fill sizes="(max-width: 480px) 100vw, 448px" className="object-cover" priority />
+        </div>
         <ul className="mt-6 space-y-2.5">
           {c.intro.lines.map((line) => (
             <li key={line} className="flex gap-2.5 text-[15px] leading-snug text-white/85"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-brand-green-light" />{line}</li>

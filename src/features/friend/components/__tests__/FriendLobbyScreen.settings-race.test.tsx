@@ -30,7 +30,7 @@ vi.mock("@/stores/gameSession.store", () => ({
 vi.mock("@/lib/realtime/useRealtimeConnection", () => ({ useRealtimeConnection: () => undefined }));
 vi.mock("@/lib/realtime/socket-client", () => ({
   connectSocket: () => ({ emit: mocks.socketEmit }),
-  getSocket: () => ({ connected: true, emit: mocks.socketEmit, on: () => {}, off: () => {} }),
+  getSocket: () => ({ emit: mocks.socketEmit, on: () => {}, off: () => {} }),
 }));
 vi.mock("@/lib/queries/categories.queries", () => ({ useCategoriesList: () => ({ data: { items: [] } }) }));
 vi.mock("@/lib/queries/stats.queries", () => ({ useHeadToHead: () => ({ data: null }) }));
@@ -78,7 +78,7 @@ const readyOn = (game: Game) => ({ event: "lobby:ready", payload: { ready: true,
  * and a start plays the game the SERVER holds. `stateLost` models a state push that never arrives.
  */
 async function openRoom(game: Game, ready: { host: boolean; guest: boolean }, roomOptions: Record<string, unknown> | null = null) {
-  const server = { lobbyId: "lobby-1", game, isPublic: false, ready: { ...ready }, started: null as Game | null, stateLost: false, roomOptions, optionsRefused: false };
+  const server = { lobbyId: "lobby-1", game, isPublic: false, ready: { ...ready }, started: null as Game | null, stateLost: false, roomOptions };
   const sent: Sent[] = [];
   const state = (): LobbyState => ({
     lobbyId: server.lobbyId, mode: "friendly", status: "waiting", inviteCode: "ROOM01", displayName: "Room", isPublic: server.isPublic, hostUserId: "host",
@@ -101,11 +101,6 @@ async function openRoom(game: Game, ready: { host: boolean; guest: boolean }, ro
     } else if (event === "lobby:start") {
       if (pressedOnAnotherGame(payload)) { refuse("LOBBY_SETTINGS_CHANGED"); push(); return; }
       if (everyoneReady()) server.started = server.game;
-    } else if (event === "lobby:room_options") {
-      if (server.optionsRefused) { refuse("GAME_NEEDS_RELOAD"); return; }
-      server.roomOptions = payload.options as Record<string, unknown>;
-      server.ready = { host: false, guest: false };
-      push();
     } else if (event === "lobby:update_settings") {
       if (everyoneReady()) {
         refuse("LOBBY_READY_LOCKED");
@@ -137,7 +132,6 @@ async function openRoom(game: Game, ready: { host: boolean; guest: boolean }, ro
     server,
     /** What the screen has emitted and the server has not seen yet. */
     waiting: lobbyCommands,
-    waitingOptions: () => sent.filter(({ event }) => event === "lobby:room_options").length,
     /** Everything emitted so far reaches the server, in order. No timer runs: the screen is seen exactly as the answer left it. */
     deliver: async () => {
       await act(async () => {
@@ -193,33 +187,6 @@ describe("lobby: Ready and Start wait until the server holds the game the screen
     const other = await openRoom(SHARED_PLAYER, { host: false, guest: true });
     other.click(/friend\.markReady/);
     expect(other.waiting().find(({ event }) => event === "lobby:ready")?.payload.seen).toEqual(seen(SHARED_PLAYER));
-  });
-
-  it("a Codenames room that has not taken words cannot start, even with everyone ready; it starts once it has", async () => {
-    const CODENAMES: Game = { gameMode: "room_game", duelGame: null, roomGame: "codenames" };
-    const room = await openRoom(CODENAMES, { host: true, guest: true });
-    // The other player's page is too old to draw words: the server refuses them.
-    room.server.optionsRefused = true;
-    await room.settle(5_000);
-    await room.settle(5_000);
-    expect(room.waitingOptions()).toBe(1);
-    await room.deliver();
-    await room.settle();
-    expect(room.startButton()).toBeDisabled();
-    fireEvent.click(room.startButton());
-    expect(room.waiting().filter(({ event }) => event === "lobby:start")).toEqual([]);
-    expect(room.server.started).toBeNull();
-    // Their page is loaded again: the next try goes through, and un-readies everyone.
-    room.server.optionsRefused = false;
-    await room.settle(10_000);
-    await room.deliver();
-    expect(room.server.roomOptions).toEqual({ board: "words", lang: "en" });
-    expect(room.server.ready).toEqual({ host: false, guest: false });
-    await room.settle();
-    await room.serverDoes(() => { room.server.ready = { host: true, guest: true }; });
-    room.click(/^friend\.start/);
-    await room.deliver();
-    expect(room.server.started).toEqual(CODENAMES);
   });
 
   it("change the game, press Ready at once, Start: the match is the game that was chosen", async () => {
