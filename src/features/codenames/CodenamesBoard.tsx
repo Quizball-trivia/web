@@ -88,7 +88,7 @@ const WORD_INSET_PX = 5;
  * A word card. The word is measured in its card and shrunk until it fits on one line: letter widths differ too much
  * between words and scripts for a size worked out from the length, and a word must never split.
  */
-function WordFace({ word, revealed }: { word: string; revealed?: CardKind | null }) {
+function WordFace({ word, revealed, raised }: { word: string; revealed?: CardKind | null; /** The Flip button is showing: the word makes room above it. */ raised?: boolean }) {
   const fitRef = useCallback((el: HTMLSpanElement | null) => {
     if (!el?.parentElement) return;
     const box = el.parentElement;
@@ -109,7 +109,7 @@ function WordFace({ word, revealed }: { word: string; revealed?: CardKind | null
     return () => observer.disconnect();
   }, []);
   return (
-    <span className={cn("flex w-full items-center justify-center", !revealed && "absolute inset-0")}>
+    <span className={cn("flex w-full items-center justify-center", !revealed && "absolute inset-0", raised && "bottom-[25px]")}>
       <span ref={fitRef} dir="auto" className={cn("font-poppins inline-block whitespace-nowrap font-black uppercase leading-tight tracking-tight", !revealed || revealed === "mine" || revealed === "neutral" ? "text-black" : "text-white")}>{word}</span>
     </span>
   );
@@ -140,7 +140,7 @@ export function CodenamesBoard({ cards, mode, selected, marked, disabled, kinds,
   return (
     <>
     {blast && <OwnGoalBlast label={kinds.owngoal} />}
-    <motion.div dir="ltr" data-codenames-board={mode} data-codenames-words={words || undefined} className={cn("grid sm:gap-2", words ? "grid-cols-5 gap-1" : "grid-cols-4 gap-1.5 lg:grid-cols-5", className)}
+    <motion.div dir="ltr" data-codenames-board={mode} data-codenames-words={words || undefined} className={cn("@container grid sm:gap-2", words ? "grid-cols-5 gap-1" : "grid-cols-4 gap-1.5 lg:grid-cols-5", className)}
       animate={blast ? { x: [0, -14, 12, -9, 7, -4, 2, 0], y: [0, 6, -5, 4, -2, 0] } : undefined} transition={{ duration: 0.65 }}>
       {cards.map((card, position) => {
         const shown = card.revealed ?? (mode !== "guess" ? card.kind : null);
@@ -163,14 +163,14 @@ export function CodenamesBoard({ cards, mode, selected, marked, disabled, kinds,
             whileTap={tappable ? { scale: 0.96 } : undefined}
             className={cn(
               "relative overflow-hidden rounded-xl shadow-md shadow-black/30 transition-shadow",
-              card.word !== undefined ? "@container aspect-[5/4] bg-white/95" : "aspect-square bg-white/90",
+              card.word !== undefined ? "@container aspect-[5/4] bg-white/95 @2xl:aspect-[2/1]" : "aspect-square bg-white/90",
               tappable && "cursor-pointer hover:ring-2 hover:ring-white/60",
               (isSelected || isMarked) && "ring-4 ring-white",
               mode === "end" && !card.revealed && "opacity-90",
             )}
           >
             {card.word !== undefined ? (
-              !card.revealed && <WordFace word={card.word} />
+              !card.revealed && <WordFace word={card.word} raised={isSelected && Boolean(flipLabel)} />
             ) : (
               <Image src={cardArt(card.id)} alt="" fill sizes="(max-width: 480px) 25vw, 200px" className={cn("object-cover", card.revealed && "scale-90 opacity-60 saturate-50")} />
             )}
@@ -211,7 +211,7 @@ export function CodenamesBoard({ cards, mode, selected, marked, disabled, kinds,
               </span>
             )}
             {isSelected && flipLabel && (
-              <span className="absolute inset-x-1 bottom-1 rounded-full bg-brand-green py-1 text-center text-[11px] font-black uppercase tracking-wide text-black">
+              <span className={cn("absolute inset-x-1 bottom-1 rounded-full bg-brand-green text-center text-[11px] font-black uppercase tracking-wide text-black", card.word !== undefined ? "py-0.5" : "py-1")}>
                 {flipLabel}
               </span>
             )}

@@ -47,7 +47,7 @@ export const pt: GameTexts = {
   },
   "football-codenames": {
     title: "Codenames de Futebol",
-    description: "20 cartas com imagens e uma dica de futebol do Scout. Encontre as suas 8 e fuja do gol contra. Um novo tabuleiro por dia.",
+    description: "25 palavras de futebol com duplo sentido e uma dica do Olheiro. Encontre as suas 9 e fuja do gol contra. Um tabuleiro novo por dia e treino quando quiser.",
   },
   "conexiones-futboleras": {
     title: "Conexões do futebol",

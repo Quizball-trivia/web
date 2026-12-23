@@ -1,5 +1,6 @@
 "use client";
 
+import { useAutoStart, useStartWhenSeen } from "@/features/wordgames/daily/useAutoStart";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuthStore } from "@/stores/auth.store";
 import { usePlayer } from "@/contexts/PlayerContext";
@@ -77,6 +78,8 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const run = entry && entry.owner === owner && entry.day === day ? entry.run : null;
   const state = run?.state ?? null;
   const [view, setView] = useState<View>("intro");
+  /** The player and board whose server copy (or the lack of one) has been read. */
+  const [readKey, setReadKey] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
@@ -130,15 +133,21 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
   // What the server holds for this board and player drives the intro (continue, finished); a guest without a session has none.
   useEffect(() => {
     if (!authReady || !day || contentVersion === undefined) return;
-    if (owner === "guest" && !peekGuestToken()) return;
     let cancelled = false;
+    const read = () => { if (!cancelled) setReadKey(`${owner}:${day}`); };
+    if (owner === "guest" && !peekGuestToken()) {
+      queueMicrotask(read);
+      return () => { cancelled = true; };
+    }
     ultimoApi.current(day, locale)
       .then((data) => {
         if (cancelled || !("state" in data) || !accept(data)) return;
         setEntry({ owner, day, run: data });
         if (data.state.done) setView((v) => (v === "intro" ? "end" : v));
       })
-      .catch(() => {});
+      .catch(() => {})
+      // Unread is not a reason to wait: the start asks the server again.
+      .finally(read);
     return () => { cancelled = true; };
     // accept only reads and writes refs (and the clock state): it must not re-run this read.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -318,9 +327,9 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const play = async () => {
     if (!day) return;
     if (state?.done) { setView("end"); return; }
-    if (!startedRef.current) { startedRef.current = true; onEvent?.("start"); }
     const fresh = await act("start", () => ultimoApi.start(day, contentVersion, locale));
     if (!fresh) return;
+    if (!fresh.state.done && !startedRef.current) { startedRef.current = true; onEvent?.("start"); }
     setView(fresh.state.done ? "end" : "play");
     // A category is started only by a click: a reload never burns its clock.
     if (freshCategory(fresh.state)) await begin();
@@ -354,8 +363,13 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
     return () => window.clearTimeout(timer);
   }, [deadline, day, owner]);
 
+  const auto = useAutoStart(day, { linkedDay: initialDay, onFirstScreen: view === "intro" });
+  const startsItself = versions != null && authReady && auto.due && view === "intro" && !notice && (!todayMissing || auto.chosen);
+  useStartWhenSeen(startsItself && !pending && readKey === `${owner}:${day}`, auto.chosen ? null : indexDay, () => { auto.spend(); void play(); });
   const openDay = (target: string) => {
-    if (target !== day) { setNotice(null); setFeedback(null); }
+    setNotice(null);
+    if (target !== day) setFeedback(null);
+    auto.arm(target);
     setChosenDay(target);
     setView("intro");
   };
@@ -369,7 +383,7 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
             {onExit && <ExitLink label={c.exit} onExit={onExit} />}
           </Centered>
         ) : versions === undefined || !authReady ? (
-          <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p></Centered>
+          <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p>{onExit && <ExitLink label={c.exit} onExit={onExit} />}</Centered>
         ) : !day ? (
           <Centered>
             {todayMissing && <TodayMissingNote locale={locale} day={null} className="mb-5" />}
@@ -385,6 +399,8 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
         ) : view === "play" && state && run ? (
           <Play key={run.run.id} locale={locale} state={state} clock={clock} pending={pending} notice={notice} feedback={feedback}
             onBegin={() => void begin()} onSay={say} onNext={() => void nextCategory()} onResult={() => setView("end")} onExit={onExit} />
+        ) : startsItself || (view === "intro" && pending !== null && !notice) ? (
+          <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p>{onExit && <ExitLink label={c.exit} onExit={onExit} />}</Centered>
         ) : (
           <UltimoIntroView locale={locale} number={puzzleNumber(day)} state={state} busy={pending !== null} notice={notice} guestOnPastBoard={guestOnPastBoard} guestLockedOut={guestLockedOut} todayMissingDay={todayMissing ? day : null}
             slots={{ signIn, friend: <PlayWithFriendButton game="ultimo" locale={locale} className="mt-3" /> }} onStart={() => void play()} onArchive={() => setView("archive")} onExit={onExit} />

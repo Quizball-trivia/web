@@ -1,5 +1,7 @@
 "use client";
 
+import { useAutoStart, useStartWhenSeen } from "@/features/wordgames/daily/useAutoStart";
+import { GameStartArt } from "@/features/play-redesign/v2/GameStartArt";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
@@ -343,7 +345,7 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
     const requestOwner = owner;
     setLockedDay(requestedDay);
     if (run) {
-      markStarted();
+      if (!isDailyDone(run.state)) markStarted();
       trackRunStart({ puzzleId: requestedDay, contentVersion, ranked: run.state.ranked, resumed: true, round: run.state.round + 1 });
       setView(isDailyDone(run.state) ? "end" : "play");
       return;
@@ -352,12 +354,15 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
       const fresh = await buscaminasApi.start(requestedDay, contentVersion, locale);
       // The player switched boards while this was in flight: never attach day A's run to day B.
       if (!stillCurrent(requestOwner, requestedDay)) return null;
-      markStarted();
+      if (!isDailyDone(fresh.state)) markStarted();
       trackRunStart({ puzzleId: requestedDay, contentVersion, ranked: fresh.state.ranked, resumed: fresh.state.round > 0 || fresh.state.results.length > 0, round: fresh.state.round + 1 });
       setView(isDailyDone(fresh.state) ? "end" : "play");
       return fresh;
     }, null);
   };
+  const auto = useAutoStart(day, { linkedDay: initialDay, onFirstScreen: view === "intro" });
+  const startsItself = auto.due && view === "intro" && !notice && (!todayMissing || auto.chosen);
+  useStartWhenSeen(startsItself && content !== null && pending === null, auto.chosen ? null : indexDay, () => { auto.spend(); start(); });
   const pick = (card: BuscaminasCard) => { if (run && round) void act(card.id, () => buscaminasApi.tap(run, card.id, locale), round); };
   const bank = () => { if (run && round) void act("bank", () => buscaminasApi.bank(run, locale), round); };
   const advance = () => {
@@ -372,7 +377,8 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
       replayPendingRef.current ||= startedRef.current;
       startedRef.current = false;
     }
-    if (target !== day) setNotice(null);
+    setNotice(null);
+    auto.arm(target);
     setChosenDay(target);
     setLockedDay(null);
     setView(target === day && state && isDailyDone(state) ? "end" : "intro");
@@ -394,11 +400,13 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
             {onExit && <ExitLink label={c.exit} onExit={onExit} />}
           </Centered>
         ) : !content ? (
-          <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p></Centered>
+          <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p>{onExit && <ExitLink label={c.exit} onExit={onExit} />}</Centered>
         ) : view === "archive" ? (
           <Archive locale={locale} days={openableDays} lockedLiveDay={openableDays.length !== days.length ? liveDay : null} versions={versions} today={today} current={day} currentState={state} onBack={() => setView(state && isDailyDone(state) ? "end" : "intro")} onOpen={openDay} />
         ) : view === "end" && state ? (
           <EndScreen locale={locale} day={day} liveDay={live ? liveDay : null} todayMissing={todayMissing} guestOnYesterday={guestOnYesterday} state={state} days={days} versions={versions} boardRefresh={boardRefresh} totalRounds={content.rounds.length} onExtended={() => { setView("play"); scrollRef.current?.scrollTo?.({ top: 0 }); }} onArchive={() => setView("archive")} onExit={onExit} />
+        ) : startsItself || (view === "intro" && pending === "start" && !notice) ? (
+          <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p>{onExit && <ExitLink label={c.exit} onExit={onExit} />}</Centered>
         ) : view === "intro" || !round || !state ? (
           <Intro locale={locale} number={puzzleNumber(day)} shortRun={(state ? dailyRoundsOf(state) : dailyRoundsFor(day)) < content.rounds.length} state={state} busy={pending === "start"} notice={notice} guestOnPastBoard={guestOnPastBoard} guestOnYesterday={guestOnYesterday} todayMissingDay={todayMissing ? day : null} onStart={start} onArchive={() => setView("archive")} onExit={onExit} />
         ) : (
@@ -445,15 +453,7 @@ function Intro({ locale, number, shortRun, state, busy, notice, guestOnPastBoard
             <SignInLink placement="buscaminas_intro" modeId="buscaminas" returnTo="/buscaminas" className="mt-2 inline-flex h-9 items-center rounded-full bg-brand-yellow px-4 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep">{c.playToday}</SignInLink>
           </div>
         )}
-        <div className="relative mt-5 aspect-video w-full overflow-hidden rounded-2xl bg-game-art-night" aria-hidden>
-          <Image
-            src="/assets/demos/game-modes/buscaminas.webp"
-            alt=""
-            fill
-            sizes="(max-width: 480px) 100vw, 448px"
-            className="object-cover"
-          />
-        </div>
+        <GameStartArt slug="buscaminas" className="mt-5" />
         <ul className="mt-6 space-y-2.5">
           {(shortRun ? c.intro.lines : [c.intro.longRun, ...c.intro.lines.slice(1)]).map((line) => (
             <li key={line} className="flex gap-2.5 text-[15px] leading-snug text-white/85"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-brand-yellow" />{line}</li>

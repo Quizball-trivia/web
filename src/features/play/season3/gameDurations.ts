@@ -20,7 +20,8 @@ export const GAME_DURATIONS: Record<string, GameDuration> = {
   "mini-final-third": { medianSec: 28, within5MinPct: 99.9, basis: "measured" },
   "daily-trueFalse": { medianSec: 29, within5MinPct: 99.5, basis: "measured" },
   "daily-careerPath": { medianSec: 59, within5MinPct: 99.0, basis: "measured" },
-  "football-codenames": { medianSec: 62, within5MinPct: 99.1, basis: "measured" },
+  // Codenames: word boards since 2026-12-26 (the 62 s measured before was the picture board); up to four clues, nine words.
+  "football-codenames": { medianSec: 120, within5MinPct: null, basis: "estimate" },
   "daily-moneyDrop": { medianSec: 65, within5MinPct: 98.5, basis: "measured" },
   "daily-countdown": { medianSec: 71, within5MinPct: 99.0, basis: "measured" },
   "football-horserace": { medianSec: 74, within5MinPct: 98.4, basis: "measured" },

@@ -1,4 +1,6 @@
 "use client";
+import { useAutoStart, useStartWhenSeen } from "@/features/wordgames/daily/useAutoStart";
+import { releaseDay } from "@/features/wordgames/daily/wordDaily.logic";
 import "@/styles/application-utilities.css";
 
 import { useRouter } from "next/navigation";
@@ -70,6 +72,9 @@ export function DraftGame({ locale, onExit, onEvent, initialDay, onDay, initialC
 
   const [variant, setVariant] = useState<Variant>(savedVariant);
   const [today, setToday] = useState<DraftToday | null>(null);
+  /** The release day `today` was read on: a tab looked at after midnight reads it again before anything starts. */
+  const [todayReadOn, setTodayReadOn] = useState<string | null>(null);
+  const [readFor, setReadFor] = useState(() => releaseDay());
   const [screen, setScreen] = useState<Screen>(initialChallenge ? "challenge" : "intro");
   const [env, setEnv] = useState<RunEnvelope | null>(null);
   const [kind, setKind] = useState<RunKind>({ daily: "budget" });
@@ -95,6 +100,8 @@ export function DraftGame({ locale, onExit, onEvent, initialDay, onDay, initialC
   const started = useRef(false);
   const starting = useRef(false);
   const [resumable, setResumable] = useState<string | null>(null);
+  /** This device remembers an unfinished free draft (until the server says it is over). */
+  const [freeRunWaiting, setFreeRunWaiting] = useState(() => savedFreeRun() !== null);
 
   const state = env?.state ?? null;
   const league: League | null = state?.league ?? today?.league ?? null;
@@ -105,19 +112,26 @@ export function DraftGame({ locale, onExit, onEvent, initialDay, onDay, initialC
   // What the first screen says about today, for the version chosen.
   useEffect(() => {
     let live = true;
-    void withRetry(() => draftApi.today(DAILY, locale, initialDay)).then((t) => { if (!live) return; setToday(t); setProblem((p) => (p === c.loadFailed ? null : p)); }).catch(() => { if (live) setProblem(c.loadFailed); });
+    void withRetry(() => draftApi.today(DAILY, locale, initialDay)).then((t) => { if (!live) return; setToday(t); setTodayReadOn(releaseDay()); setProblem((p) => (p === c.loadFailed ? null : p)); }).catch(() => { if (live) setProblem(c.loadFailed); });
     return () => { live = false; };
-  }, [locale, initialDay, authStatus, c.loadFailed]);
+  }, [locale, initialDay, authStatus, readFor, c.loadFailed]);
+  useEffect(() => {
+    const check = () => { if (document.visibilityState === "visible") setReadFor(releaseDay()); };
+    document.addEventListener("visibilitychange", check);
+    return () => document.removeEventListener("visibilitychange", check);
+  }, []);
 
   // An unfinished free draft stays on the server: a reload offers it back.
   useEffect(() => {
     const id = savedFreeRun();
     if (!id || initialChallenge) return;
     let live = true;
-    void withRetry(() => draftApi.currentFree(id, locale)).then((r) => { if (live) { if (r.state.phase === "result") forgetFreeRun(); else setResumable(id); } }).catch((error: unknown) => {
+    void withRetry(() => draftApi.currentFree(id, locale)).then((r) => { if (live) { if (r.state.phase === "result") { forgetFreeRun(); setFreeRunWaiting(false); } else setResumable(id); } }).catch((error: unknown) => {
       // Only when the run is really gone or someone else's: a dropped connection must not lose the way back to it.
       const reason = reasonOf(error);
-      if (reason && reason !== "session_unavailable") forgetFreeRun();
+      if (!reason || reason === "session_unavailable") return;
+      forgetFreeRun();
+      if (live) setFreeRunWaiting(false);
     });
     return () => { live = false; };
   }, [initialChallenge, locale, authStatus]);
@@ -357,8 +371,13 @@ export function DraftGame({ locale, onExit, onEvent, initialDay, onDay, initialC
   const notice = (state?.notice === "no_fit" ? c.noFit : state?.notice === "academy" ? c.academyNotice : state?.notice === "no_money" ? c.noMoney : state?.notice === "no_other_season" ? c.noOtherSeason : state?.notice === "no_coins" ? c.noCoins : null) ?? problem;
   const target: ChallengeTarget | null = challenge ? { from: challenge.from, seed: "", leagueId: "", era: challenge.era, formation: challenge.formation, variant: challenge.variant, respins: 2, ...challenge.record, picks: challenge.picks ?? Array(11).fill(null) } : null;
 
-  if (screen === "gone") return <Frame lang={locale}><div className="m-auto text-center"><p className="text-white/80">{c.challengeGone}</p><GreenButton className="mt-4" onClick={() => setScreen("intro")}>{c.playDaily}</GreenButton></div></Frame>;
-  if (screen === "intro" && !today) return <Frame lang={locale}><div className="m-auto text-center">{problem ? <><p role="alert" className="text-white/80">{problem}</p><QuietButton className="mt-4" onClick={exit}>{c.exit}</QuietButton></> : <p className="text-sm text-white/60">{c.loading}</p>}</div></Frame>;
+  // Opening the game opens today's draft. Only an unfinished free draft makes the first screen a real choice.
+  const auto = useAutoStart(today?.day ?? null, { linkedDay: initialDay, onFirstScreen: screen === "intro" });
+  const startsItself = screen === "intro" && auto.due && !problem && !freeRunWaiting;
+  useStartWhenSeen(startsItself && !pending && authStatus !== "loading" && today?.guest === (authStatus !== "authenticated"), auto.chosen ? null : todayReadOn, () => { auto.spend(); void playDaily(); });
+
+  if (screen === "gone") return <Frame lang={locale}><div className="m-auto text-center"><p className="text-white/80">{c.challengeGone}</p><GreenButton className="mt-4" onClick={() => { setScreen("intro"); void playDaily(); }}>{c.playDaily}</GreenButton></div></Frame>;
+  if (screen === "intro" && (!today || startsItself || (pending && !problem))) return <Frame lang={locale}><div className="m-auto text-center">{problem ? <><p role="alert" className="text-white/80">{problem}</p><QuietButton className="mt-4" onClick={exit}>{c.exit}</QuietButton></> : <p className="text-sm text-white/60">{c.loading}</p>}</div></Frame>;
 
   return (
     <Frame lang={locale} wide>
@@ -367,9 +386,9 @@ export function DraftGame({ locale, onExit, onEvent, initialDay, onDay, initialC
           dailyLabel={today.guest ? c.guestPractice : today.played ? c.dailySeen : undefined} guestNote={today.guest ? c.guestSignIn : null} onSignIn={signedInPrompt}
           resumeLabel={resumable ? c.resumeDraft : null} onResume={() => void resume()} onDaily={() => void playDaily()} onFree={() => { setSetup((x) => ({ ...x, variant: "budget" })); setScreen("setup"); }} onFriends={() => router.push("/friend/room/new?room=draft")} />
       ) : screen === "setup" && today ? (
-        <DraftSetup locale={locale} leagues={today.leagues as League[]} values={setup} friends={false} onChange={setSetup} onStart={() => void startSetup()} onExit={() => setScreen("intro")} />
+        <DraftSetup locale={locale} leagues={today.leagues as League[]} values={setup} friends={false} onChange={setSetup} onStart={() => void startSetup()} onExit={() => (state?.result ? setScreen("result") : exit())} />
       ) : screen === "challenge" ? (
-        target ? <ChallengeIntro locale={locale} target={target} league={{ id: "", name: challenge!.league, short: "", teams: 0, games: 0 }} onStart={() => void acceptChallenge()} onExit={() => { setChallengeCode(null); setScreen("intro"); }} /> : <p className="m-auto text-sm text-white/60">{c.loading}</p>
+        target ? <ChallengeIntro locale={locale} target={target} league={{ id: "", name: challenge!.league, short: "", teams: 0, games: 0 }} onStart={() => void acceptChallenge()} onExit={exit} /> : <p className="m-auto text-sm text-white/60">{c.loading}</p>
       ) : screen === "draft" && state?.phase === "ready" ? (
         <XiReady locale={locale} slots={slots} picks={myPicks} variant={state.variant} budget={state.budget ?? undefined} prediction={state.prediction} notice={state.notice === "academy" ? c.academyNotice : null} undoName={state.canUndo ? state.undoName || c.academyKid : null} onUndo={() => void move("undo")} onPlay={() => void finishDraft()} onExit={exit} />
       ) : screen === "draft" && state && league ? (
@@ -385,6 +404,7 @@ export function DraftGame({ locale, onExit, onEvent, initialDay, onDay, initialC
           onFinish={(won) => { if (!seenTies.includes(tie.id)) { sfx(won ? "matchWin" : "defeat"); setSeenTies((x) => [...x, tie.id]); } }} onGoal={(mine) => sfx(mine ? "goal" : "conceded")} onBack={() => setScreen("result")} onExit={exit} />
       ) : season && state?.result && league ? (
         <>
+          {authStatus !== "authenticated" && boardDay && <button type="button" onClick={signedInPrompt} className="mb-3 w-full rounded-2xl border border-brand-yellow/60 bg-brand-yellow/10 px-4 py-3 text-center text-sm font-semibold text-white/90 hover:bg-brand-yellow/20">{c.guestSignIn}</button>}
           <SeasonResultView locale={locale} number={state.number ?? today?.number ?? 0} seed={state.result.goalSeed} prediction={state.prediction} budget={state.budget ?? undefined} season={season} slots={slots} picks={myPicks} league={league} variant={state.variant} coinsEarned={state.result.coinsEarned} ranked={!!state.ranked}
             shareLink={typeof window === "undefined" ? "" : `${window.location.origin}/football-draft`} challenge={challengeCode && target ? target : null} nextDaily={boardDay ? nextDaily : null} onChallenge={() => void challengeFriend()} onPlayTarget={challengeCode ? () => void playChallengeTie() : undefined}
             leaderboard={boardDay ? <DraftLeaderboard locale={locale} rows={board} variant={boardVariant} onVariant={(v) => { setVariant(v); setScreen("intro"); }} onOpen={(row) => void openTeam(row)} /> : undefined}
