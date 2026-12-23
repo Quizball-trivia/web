@@ -12,6 +12,7 @@ import type { DailyChallengeType } from "@/lib/domain/dailyChallenge";
 import type { Locale } from "@/lib/i18n/locale";
 import { isFullGameDemo } from "@/lib/seo/public-game-runtime";
 import { PlayRoomWithFriendsButton } from "@/features/aproximado/PlayRoomWithFriendsButton";
+import { putDayInAddress } from "@/features/wordgames/daily/dayAddress";
 /** Daily engines are a separate on-demand chunk too; nothing game-related loads before Play. */
 const GuestDailyPlay = dynamic(() => import("./GuestDailyPlay").then((m) => m.GuestDailyPlay), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
 
@@ -116,20 +117,6 @@ export function PublicGameEmbed({ modeId, demoSlug, locale, pagePath, playPath, 
     if (sessionKind !== "full_game" || new URLSearchParams(window.location.search).get("jugar") !== "1") return;
     queueMicrotask(() => startRef.current());
   }, [sessionKind]);
-  const onDay = (day: string) => {
-    const url = new URL(window.location.href);
-    if (url.searchParams.get("dia") === day) return;
-    url.searchParams.set("dia", day);
-    window.history.replaceState(window.history.state, "", url);
-  };
-  // The newest day is the plain address, so a saved link does not stay on one day.
-  const onDraftDay = (day: string, newest: boolean) => {
-    if (!newest) return onDay(day);
-    const url = new URL(window.location.href);
-    if (!url.searchParams.has("dia")) return;
-    url.searchParams.delete("dia");
-    window.history.replaceState(window.history.state, "", url);
-  };
   const recordExit = () => {
     if (!sessionRef.current) return;
     trackGameExit({ modeId, sessionId: sessionRef.current, sessionKind, stage: completedRef.current ? "results" : "playing", durationMs: Date.now() - startedAtRef.current });
@@ -172,29 +159,29 @@ export function PublicGameEmbed({ modeId, demoSlug, locale, pagePath, playPath, 
           ) : demoSlug === "guess-the-goal" ? (
             <GuessTheGoalGuest locale={locale} onExit={exit} onEvent={onEngineEvent} onMember={() => { recordExit(); playInApp(); }} />
           ) : demoSlug === "pistas" ? (
-            <PistasGame locale={locale as Locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
+            <PistasGame locale={locale as Locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "minuto" ? (
-            <MinutoGame locale={locale as Locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
+            <MinutoGame locale={locale as Locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "ultimo" ? (
-            <UltimoGame locale={locale as Locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
+            <UltimoGame locale={locale as Locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "shared-player" ? (
-            <SharedPlayerDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
+            <SharedPlayerDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "tenable" ? (
-            <TenableDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
+            <TenableDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "name-chain" ? (
-            <NameChainDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
+            <NameChainDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "football-horserace" ? (
-            <FootballRaceDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
+            <FootballRaceDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "football-codenames" ? (
-            <CodenamesDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
+            <CodenamesDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "dato-falso-futbolero" ? (
-            <DatoFalsoDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
+            <DatoFalsoDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "conexiones-futboleras" ? (
-            <ConexionesDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
+            <ConexionesDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "football-darts-501" ? (
-            <D501Daily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
+            <D501Daily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "football-draft" ? (
-            <DraftGame locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDraftDay} />
+            <DraftGame locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : dailyType === "statSniper" ? (
             <StatSniperPublicPlay locale={locale as Locale} modeId={modeId} pagePath={pagePath} playPath={playPath} onExit={exit} onEvent={onEngineEvent} onLeaveToRealGame={recordExit} onMember={() => { recordExit(); playInApp(); }} />
           ) : dailyType ? (
