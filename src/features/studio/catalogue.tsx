@@ -88,14 +88,18 @@ const KICK_OFF_CARDS = ["lab-card-fifty-fifty", "lab-card-substitution", "lab-ca
 const KICK_OFF_RARE = ["categories"];
 const KICK_OFF_STEPS = STEPS.filter((step) => step.status === "live" && ![...KICK_OFF_CARDS, ...KICK_OFF_RARE].includes(step.id));
 
+/** What you wear or ride at so many points. */
+const SKY_HEIGHTS = [["grass", "On the grass", "0"], ["jetpack", "Jetpack", "20"], ["balloon", "Hot-air balloon", "100"], ["wings", "Wings", "200"], ["helmet", "Edge of space", "300"], ["saucer", "Flying saucer", "400"], ["rocket", "Riding the rocket", "600"], ["moon", "On the Moon", "700"]] as const;
+const SKY_RUNS = [["great", "A great run"], ["perfect", "A perfect run"], ["misses", "A run with misses"]] as const;
+
 const TTT_LIVE = ["mode-modal", "searching", "pairing", "signed-out", "unavailable"];
 
 const ALL: StudioGame[] = [
   // ── ranked games ──
   { key: "sky-shot", name: "Longshot", cover: { flow: "daily", press: 1, after: 6 }, flows: [
     play("daily", "Play the daily", "Solo", (ctx) => <SkyShotLocal locale={ctx.locale} onExit={() => ctx.log("exit")} />),
-    screen("kicks", "The ball in flight: every height", "Scenes", () => <SkyShotKicks />, { devOnly: true }),
-    screen("results", "Results", "Results", () => <SkyShotResults />, { devOnly: true }),
+    ...SKY_HEIGHTS.map(([id, name, rest]) => screen(`height.${id}`, name, "How high it goes", () => <SkyShotKicks />, { params: { rest, bar: "0" }, devOnly: true })),
+    ...SKY_RUNS.map(([run, name]) => screen(`results.${run}`, name, "Results", () => <SkyShotResults />, { params: { run, bar: "0" }, devOnly: true })),
   ] },
   { key: "football-grid", name: "Football Tic Tac Toe", cover: { flow: "stage.ttt", after: 14 }, flows: [
     stage("ttt", "Play a match vs a bot"),

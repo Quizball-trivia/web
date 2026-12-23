@@ -58,7 +58,7 @@ const ON = "bg-brand-yellow text-black hover:bg-brand-yellow";
 
 /**
  * Sky Shot's result screen on its own (development only), with invented data: every run, signed in or guest, a small
- * or crowded board. Resize the window for the phone and the wide-screen layouts. `?locale=ka`, `?tools=0`.
+ * or crowded board. Resize the window for the phone and the wide-screen layouts. `?locale=ka`, `?bar=0` without the lab, `?run=perfect`.
  */
 function Lab() {
   const params = useSearchParams();
@@ -66,7 +66,7 @@ function Lab() {
   const d = wordDailyCopy(locale);
   const { avatarCustomization } = usePlayerAvatar();
   const wide = useWideScreen();
-  const [runName, setRunName] = useState<RunName>("great");
+  const [runName, setRunName] = useState<RunName>(() => (Object.keys(RUNS) as RunName[]).find((name) => name === params.get("run")) ?? "great");
   const [member, setMember] = useState(true);
   const [players, setPlayers] = useState(240);
   const [streak, setStreak] = useState(5);
@@ -98,7 +98,7 @@ function Lab() {
         </div>
       </div>
 
-      <div className="absolute bottom-4 left-1/2 z-[60] max-w-[22rem] -translate-x-1/2 rounded-2xl border border-white/15 bg-black/80 p-3 text-white backdrop-blur-md">
+      {params.get("bar") !== "0" && <div className="absolute bottom-4 left-1/2 z-[60] max-w-[22rem] -translate-x-1/2 rounded-2xl border border-white/15 bg-black/80 p-3 text-white backdrop-blur-md">
         <button type="button" className="text-xs font-black uppercase tracking-[0.18em] text-white/70" onClick={() => setOpen((o) => !o)}>Result lab {open ? "▾" : "▸"}</button>
         {open && (
           <div className="mt-2 space-y-2">
@@ -112,7 +112,7 @@ function Lab() {
             <div className="flex flex-wrap gap-1.5">{[0, 1, 5, 30].map((n) => <button key={n} type="button" className={cn(CHIP, streak === n && ON)} onClick={() => setStreak(n)}>streak {n}</button>)}</div>
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 }
