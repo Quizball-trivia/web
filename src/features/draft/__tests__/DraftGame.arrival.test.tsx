@@ -48,6 +48,7 @@ it("leaving a friend's challenge leaves the game: it never starts today's draft"
   api.challengeRead.mockResolvedValue({ from: "Zorb", league: "Test League", era: "all", formation: "4-3-3", variant: "budget", record: { w: 1, d: 0, l: 0 }, picks: null });
   const onExit = vi.fn();
   await open({ initialChallenge: "abc", onExit });
+  await screen.findAllByText(/Zorb/);
   fireEvent.click(await screen.findByRole("button", { name: /exit|back/i }));
   await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
   expect(onExit).toHaveBeenCalledTimes(1);
@@ -69,4 +70,19 @@ it("a tab first looked at after midnight reads the new day before it starts anyt
     await waitFor(() => expect(api.startDaily).toHaveBeenCalledTimes(1));
     expect(api.startDaily.mock.calls[0]![1]).toBe("2030-01-06");
   } finally { visible("visible"); vi.useRealTimers(); }
+}, 20_000);
+
+it("can be left while it loads", async () => {
+  api.today.mockImplementation(() => new Promise(() => {}));
+  const onExit = vi.fn();
+  await open({ onExit });
+  fireEvent.click(await screen.findByRole("button", { name: /exit|back/i }));
+  expect(onExit).toHaveBeenCalledTimes(1);
+}, 20_000);
+
+it("shows the first screen when the page and the server keep disagreeing on who is playing", async () => {
+  api.today.mockResolvedValue({ ...today, guest: true, practiceDay: "2030-01-04" });
+  await open();
+  await waitFor(() => expect(screen.getByText("Test League", { exact: false })).toBeInTheDocument(), { timeout: 9_000 });
+  expect(api.startDaily).not.toHaveBeenCalled();
 }, 20_000);

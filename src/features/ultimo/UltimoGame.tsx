@@ -47,7 +47,7 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
   onExit?: () => void;
   onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void;
   /** The board being shown changed (the public page keeps it in its URL so a reload reopens it). */
-  onDay?: (day: string) => void;
+  onDay?: (day: string, newest: boolean) => void;
   /** A past day from the archive link (?dia=); ignored when it isn't playable. */
   initialDay?: string | null;
 }) {
@@ -108,9 +108,13 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
     queueRef.current = [];
     expiryDueRef.current = false;
     needsRecoveryRef.current = false;
+    // Another board or another player: its first play is a start of its own.
+    startedRef.current = false;
   }, [owner, day]);
+  const aliveRef = useRef(true);
+  useEffect(() => { aliveRef.current = true; return () => { aliveRef.current = false; }; }, []);
   useEffect(() => { runRef.current = run; }, [run]);
-  const stillCurrent = (o: string, d: string) => currentRef.current.owner === o && currentRef.current.day === d;
+  const stillCurrent = (o: string, d: string) => aliveRef.current && currentRef.current.owner === o && currentRef.current.day === d;
   const serverNow = () => clockRef.current.serverMs + (performance.now() - clockRef.current.perfMs);
 
   useEffect(() => {
@@ -155,7 +159,8 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
 
   const onDayRef = useRef(onDay);
   useEffect(() => { onDayRef.current = onDay; }, [onDay]);
-  useEffect(() => { if (day) onDayRef.current?.(day); }, [day]);
+  const isNewest = day === (openableDays[0] ?? null);
+  useEffect(() => { if (day) onDayRef.current?.(day, isNewest); }, [day, isNewest]);
 
   const { soundEnabled } = useUserPreferences();
   const sfx = useCallback((moment: UltimoSoundMoment) => {
@@ -328,7 +333,8 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
     if (!day) return;
     if (state?.done) { setView("end"); return; }
     const fresh = await act("start", () => ultimoApi.start(day, contentVersion, locale));
-    if (!fresh) return;
+    // Left, or another board, while the server answered: no clock starts with nobody there.
+    if (!fresh || !stillCurrent(owner, day)) return;
     if (!fresh.state.done && !startedRef.current) { startedRef.current = true; onEvent?.("start"); }
     setView(fresh.state.done ? "end" : "play");
     // A category is started only by a click: a reload never burns its clock.

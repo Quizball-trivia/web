@@ -46,7 +46,7 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
   onExit?: () => void;
   onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void;
   /** The board being shown changed (the public page keeps it in its URL so a reload reopens it). */
-  onDay?: (day: string) => void;
+  onDay?: (day: string, newest: boolean) => void;
   /** A past day from the archive link (?dia=); ignored when it isn't playable. */
   initialDay?: string | null;
 }) {
@@ -307,7 +307,8 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
   };
   const onDayRef = useRef(onDay);
   onDayRef.current = onDay;
-  useEffect(() => { if (day) onDayRef.current?.(day); }, [day]);
+  const isNewest = day === (openableDays[0] ?? null);
+  useEffect(() => { if (day) onDayRef.current?.(day, isNewest); }, [day, isNewest]);
 
   // It goes through /start like a click, so the server state (another tab, a correction) wins over the cache.
   const startsItself = auto.due && view === "intro" && !notice && (!todayMissing || auto.chosen);

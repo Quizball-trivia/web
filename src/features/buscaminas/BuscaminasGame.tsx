@@ -42,6 +42,7 @@ type View = "intro" | "play" | "end" | "archive";
 /** A dropped connection usually comes back within a second or two: wait before re-syncing or resending. */
 const RECOVERY_DELAY_MS = 800;
 const LOAD_RETRY_DELAY_MS = 1500;
+const BOARDS_RETRY_MS = 5_000;
 
 /** Whether a re-synced run is exactly this move applied, and not progress made elsewhere (another tab). */
 function moveLanded(key: string, before: BuscaminasRun, after: BuscaminasRun): boolean {
@@ -127,12 +128,21 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
 
   useEffect(() => {
     const controller = new AbortController();
+    let retryTimer: number | undefined;
     const fresh = today !== firstTodayRef.current;
-    fetch(fresh ? `${boardsUrl}?r=${today}` : boardsUrl, { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { days?: Record<string, number> } | null) => { if (data?.days) { setVersions(data.days); setIndexDay(today); } })
-      .catch(() => {});
-    return () => controller.abort();
+    // Asked again until it answers: today's board waits for the list of its own day.
+    const read = () => {
+      fetch(fresh ? `${boardsUrl}?r=${today}` : boardsUrl, { signal: controller.signal })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { days?: Record<string, number> } | null) => {
+          if (!data?.days) throw new Error("boards");
+          setVersions(data.days);
+          setIndexDay(today);
+        })
+        .catch(() => { if (!controller.signal.aborted) retryTimer = window.setTimeout(read, BOARDS_RETRY_MS); });
+    };
+    read();
+    return () => { controller.abort(); window.clearTimeout(retryTimer); };
   }, [today]);
 
   const loadRetriedRef = useRef(new Set<string>());

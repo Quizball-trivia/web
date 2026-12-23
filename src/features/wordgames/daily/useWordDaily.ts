@@ -491,11 +491,11 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   const play = useCallback(async (): Promise<WordRun<State> | null> => {
     if (!day) return null;
     if (runRef.current?.state.done && stillCurrent(owner, day)) { setView("end"); return null; }
-    if (!startedRef.current) { startedRef.current = true; handlers.current.onEvent?.("start"); }
     // Pinned: midnight in Buenos Aires (or a device clock change) must not swap the board under a run in progress.
     pin();
     const fresh = await act("start", () => api.start(day, contentVersion, locale), undefined, false);
-    if (!fresh) return null;
+    if (!fresh || !stillCurrent(owner, day)) return null;
+    if (!fresh.state.done && !startedRef.current) { startedRef.current = true; handlers.current.onEvent?.("start"); }
     setView(fresh.state.done ? "end" : "play");
     return fresh;
     // act closes over this render's owner/day/contentVersion and pin over the newest day, all listed.

@@ -23,6 +23,7 @@ import type { ChallengeTarget } from "./draft.engine";
 
 /** At full speed for at least this long, then the reels brake one after the other (DraftReels). */
 const ROLL_MS = 700;
+const DISAGREE_MS = 6_000;
 /** Stored a moment ago: this is the first time it is played. An older one opens straight at its result. */
 const isNewTie = (t: TieResponse) => Date.now() - Date.parse(t.at) < 20_000;
 const ME = (picks: (Pick | null)[], name: string): BoardSeat => ({ name, avatar: null, picks, me: true, active: true });
@@ -374,10 +375,19 @@ export function DraftGame({ locale, onExit, onEvent, initialDay, onDay, initialC
   // Opening the game opens today's draft. Only an unfinished free draft makes the first screen a real choice.
   const auto = useAutoStart(today?.day ?? null, { linkedDay: initialDay, onFirstScreen: screen === "intro" });
   const startsItself = screen === "intro" && auto.due && !problem && !freeRunWaiting;
+  // This page and the server do not agree on who is playing (a sign-out that failed): the first screen, instead of waiting for ever.
+  const disagree = startsItself && today !== null && authStatus !== "loading" && today.guest === (authStatus === "authenticated");
+  const spendAuto = useRef(auto.spend);
+  useEffect(() => { spendAuto.current = auto.spend; });
+  useEffect(() => {
+    if (!disagree) return;
+    const timer = window.setTimeout(() => spendAuto.current(), DISAGREE_MS);
+    return () => window.clearTimeout(timer);
+  }, [disagree]);
   useStartWhenSeen(startsItself && !pending && authStatus !== "loading" && today?.guest === (authStatus !== "authenticated"), auto.chosen ? null : todayReadOn, () => { auto.spend(); void playDaily(); });
 
   if (screen === "gone") return <Frame lang={locale}><div className="m-auto text-center"><p className="text-white/80">{c.challengeGone}</p><GreenButton className="mt-4" onClick={() => { setScreen("intro"); void playDaily(); }}>{c.playDaily}</GreenButton></div></Frame>;
-  if (screen === "intro" && (!today || startsItself || (pending && !problem))) return <Frame lang={locale}><div className="m-auto text-center">{problem ? <><p role="alert" className="text-white/80">{problem}</p><QuietButton className="mt-4" onClick={exit}>{c.exit}</QuietButton></> : <p className="text-sm text-white/60">{c.loading}</p>}</div></Frame>;
+  if (screen === "intro" && (!today || startsItself || (pending && !problem))) return <Frame lang={locale}><div className="m-auto text-center">{problem ? <p role="alert" className="text-white/80">{problem}</p> : <p className="text-sm text-white/60">{c.loading}</p>}<QuietButton className="mt-4" onClick={exit}>{c.exit}</QuietButton></div></Frame>;
 
   return (
     <Frame lang={locale} wide>
@@ -388,7 +398,7 @@ export function DraftGame({ locale, onExit, onEvent, initialDay, onDay, initialC
       ) : screen === "setup" && today ? (
         <DraftSetup locale={locale} leagues={today.leagues as League[]} values={setup} friends={false} onChange={setSetup} onStart={() => void startSetup()} onExit={() => (state?.result ? setScreen("result") : exit())} />
       ) : screen === "challenge" ? (
-        target ? <ChallengeIntro locale={locale} target={target} league={{ id: "", name: challenge!.league, short: "", teams: 0, games: 0 }} onStart={() => void acceptChallenge()} onExit={exit} /> : <p className="m-auto text-sm text-white/60">{c.loading}</p>
+        target ? <ChallengeIntro locale={locale} target={target} league={{ id: "", name: challenge!.league, short: "", teams: 0, games: 0 }} onStart={() => void acceptChallenge()} onExit={exit} /> : <div className="m-auto text-center"><p className="text-sm text-white/60">{c.loading}</p><QuietButton className="mt-4" onClick={exit}>{c.exit}</QuietButton></div>
       ) : screen === "draft" && state?.phase === "ready" ? (
         <XiReady locale={locale} slots={slots} picks={myPicks} variant={state.variant} budget={state.budget ?? undefined} prediction={state.prediction} notice={state.notice === "academy" ? c.academyNotice : null} undoName={state.canUndo ? state.undoName || c.academyKid : null} onUndo={() => void move("undo")} onPlay={() => void finishDraft()} onExit={exit} />
       ) : screen === "draft" && state && league ? (
