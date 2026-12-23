@@ -58,24 +58,25 @@ export interface SimQuestion {
   points: number;
 }
 
+/** Invented clubs and people: this repository is public. */
 const QUESTIONS: SimQuestion[] = [
   {
     kind: 'true_false',
-    question: { prompt: i18n('Zidane scored twice in the 1998 World Cup final.', 'ზიდანმა 1998 წლის მუნდიალის ფინალში ორი გოლი გაიტანა.') },
+    question: { prompt: i18n('Tomás Varelo scored twice in the 2031 Aurora Cup final.', 'ტომას ვარელომ 2031 წლის ავრორას თასის ფინალში ორი გოლი გაიტანა.') },
     evaluation: { correct_id: 'true' },
     points: 100,
   },
   {
     kind: 'put_in_order',
     question: {
-      prompt: i18n('Order these World Cup wins, oldest first.', 'დაალაგე ეს მუნდიალის გამარჯვებები, ჯერ ყველაზე ძველი.'),
+      prompt: i18n('Order these Aurora Cup wins, oldest first.', 'დაალაგე ავრორას თასის ეს გამარჯვებები, ჯერ ყველაზე ძველი.'),
       instruction: i18n('Oldest first', 'ჯერ ყველაზე ძველი'),
       direction: 'asc',
       items: [
-        { id: 'b', label: i18n('Brazil 1970', 'ბრაზილია 1970'), emoji: null },
-        { id: 'a', label: i18n('England 1966', 'ინგლისი 1966'), emoji: null },
-        { id: 'd', label: i18n('France 1998', 'საფრანგეთი 1998'), emoji: null },
-        { id: 'c', label: i18n('Argentina 1986', 'არგენტინა 1986'), emoji: null },
+        { id: 'b', label: i18n('Real Brisa 2024', 'რეალ ბრისა 2024'), emoji: null },
+        { id: 'a', label: i18n('Deportivo Nube 2021', 'დეპორტივო ნუბე 2021'), emoji: null },
+        { id: 'd', label: i18n('Kelm Rovers 2031', 'კელმ როვერსი 2031'), emoji: null },
+        { id: 'c', label: i18n('Varen City 2027', 'ვარენ სიტი 2027'), emoji: null },
       ],
     },
     evaluation: { order: ['a', 'b', 'c', 'd'] },
@@ -84,12 +85,12 @@ const QUESTIONS: SimQuestion[] = [
   {
     kind: 'mcq',
     question: {
-      prompt: i18n('Which club has won the most Champions League titles?', 'რომელ კლუბს აქვს ყველაზე მეტი ჩემპიონთა ლიგის ტიტული?'),
+      prompt: i18n('Which club has won the most Aurora Cups?', 'რომელ კლუბს აქვს ყველაზე მეტი ავრორას თასი?'),
       options: [
-        { id: 'a', text: i18n('Real Madrid', 'რეალ მადრიდი') },
-        { id: 'b', text: i18n('AC Milan', 'მილანი') },
-        { id: 'c', text: i18n('Bayern Munich', 'ბავარია') },
-        { id: 'd', text: i18n('Liverpool', 'ლივერპული') },
+        { id: 'a', text: i18n('Atlético Aurora', 'ატლეტიკო ავრორა') },
+        { id: 'b', text: i18n('Real Brisa', 'რეალ ბრისა') },
+        { id: 'c', text: i18n('Deportivo Nube', 'დეპორტივო ნუბე') },
+        { id: 'd', text: i18n('Varen City', 'ვარენ სიტი') },
       ],
       image: null,
     },
@@ -100,16 +101,16 @@ const QUESTIONS: SimQuestion[] = [
     kind: 'career_path',
     question: {
       clubs: [
-        i18n('Sporting CP', 'სპორტინგი'),
-        i18n('Man United', 'მან იუნაიტედი'),
-        i18n('Real Madrid', 'რეალ მადრიდი'),
-        i18n('Juventus', 'იუვენტუსი'),
-        i18n('Chelsea', 'ჩელსი'),
+        i18n('Kelm Rovers', 'კელმ როვერსი'),
+        i18n('Varen City', 'ვარენ სიტი'),
+        i18n('Atlético Aurora', 'ატლეტიკო ავრორა'),
+        i18n('Real Brisa', 'რეალ ბრისა'),
+        i18n('Deportivo Nube', 'დეპორტივო ნუბე'),
       ],
     },
     evaluation: {
-      display_answer: i18n('Cristiano Ronaldo', 'კრიშტიანუ რონალდუ'),
-      accepted_answers: ['ronaldo', 'cristiano ronaldo', 'cristiano', 'რონალდუ'],
+      display_answer: i18n('Iker Montañés', 'იკერ მონტანიესი'),
+      accepted_answers: ['montanes', 'iker montanes', 'მონტანიესი'],
     },
     points: 100,
   },
@@ -117,16 +118,16 @@ const QUESTIONS: SimQuestion[] = [
     kind: 'who_am_i',
     question: {
       clues: [
-        { content: i18n('I was born in Rosario in 1987.', 'დავიბადე როსარიოში 1987 წელს.') },
-        { content: i18n('I joined La Masia at age 13.', '13 წლის ასაკში ლა მასიაში გადავედი.') },
-        { content: i18n('I have won 8 Ballons d’Or.', 'მოგებული მაქვს 8 ოქროს ბურთი.') },
-        { content: i18n('I won the 2022 World Cup.', '2022 წლის მუნდიალი მოვიგე.') },
-        { content: i18n('I now play for Inter Miami.', 'ახლა ინტერ მაიამიში ვთამაშობ.') },
+        { content: i18n('I was born in Port Kelm in 2004.', 'დავიბადე პორტ კელმში 2004 წელს.') },
+        { content: i18n('I joined the Aurora academy at age 13.', '13 წლის ასაკში ავრორას აკადემიაში გადავედი.') },
+        { content: i18n('I have won three Silver Boots.', 'მოგებული მაქვს სამი ვერცხლის ბუცი.') },
+        { content: i18n('I won the 2031 Aurora Cup.', '2031 წლის ავრორას თასი მოვიგე.') },
+        { content: i18n('I now play for Real Brisa.', 'ახლა რეალ ბრისაში ვთამაშობ.') },
       ],
     },
     evaluation: {
-      display_answer: i18n('Lionel Messi', 'ლიონელ მესი'),
-      accepted_answers: ['messi', 'lionel messi', 'leo messi', 'მესი'],
+      display_answer: i18n('Dante Ferrolo', 'დანტე ფეროლო'),
+      accepted_answers: ['ferrolo', 'dante ferrolo', 'ფეროლო'],
     },
     points: 100,
   },

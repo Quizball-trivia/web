@@ -2331,11 +2331,6 @@
     "later": "Más tarde",
     "error": "No se pudo cargar el tráiler."
   },
-  "announcements": {
-    "sectionTitle": "Noticias",
-    "rpRebalanceTitle": "Actualización del sistema de puntos clasificatorios",
-    "rpRebalanceBody": "Amigos, tras el inicio del evento de la Copa del Mundo, detectamos un pequeño error en el sistema de puntos clasificatorios. Específicamente, durante los partidos de posicionamiento (los 3 primeros), los jugadores recibían más puntos de lo previsto.\n\nEl error ha sido corregido y el sistema de puntos ahora funciona según el diseño original.\n\nDebido a esto, la valoración y los puntos clasificatorios de algunos jugadores se han corregido automáticamente basándose en su historial de victorias y derrotas para mantener la clasificación justa para todos.\n\nLamentamos las molestias. 🙏\n\nPuedes consultar el sistema y las reglas actualizadas en la sección de Reglas de la página de clasificación.\n\n¡Buena suerte en el evento de la Copa del Mundo! 🏆⚽"
-  },
   "feedback": {
     "contactUs": "Contáctanos",
     "title": "Contáctanos",

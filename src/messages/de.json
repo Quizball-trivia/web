@@ -2331,11 +2331,6 @@
     "later": "Später",
     "error": "Der Trailer konnte nicht geladen werden."
   },
-  "announcements": {
-    "sectionTitle": "Neuigkeiten",
-    "rpRebalanceTitle": "Update zum Ranked-Punktesystem",
-    "rpRebalanceBody": "Freunde, seit dem Start des WM-Events haben wir einen kleinen Fehler im Ranked-Punktesystem entdeckt. Genauer gesagt haben Spieler in den Platzierungsmatches (den ersten 3 Matches) mehr Punkte erhalten als vorgesehen.\n\nDer Fehler wurde vollständig behoben. Das Ranked-Punktesystem funktioniert jetzt wie ursprünglich vorgesehen.\n\nDeshalb wurden die Wertungen und Ranked-Punkte einiger Spieler automatisch anhand ihrer Sieg- und Niederlagenbilanz angepasst, damit die Rangliste für alle fair und korrekt bleibt.\n\nWir entschuldigen uns für die Unannehmlichkeiten. 🙏\n\nDas aktualisierte Ranked-Punktesystem und die Regeln findest du im Bereich „Regeln“ auf der Ranglisten-Seite.\n\nViel Glück beim WM-Event! 🏆⚽"
-  },
   "feedback": {
     "contactUs": "Kontakt",
     "title": "Kontakt",

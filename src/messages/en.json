@@ -2331,11 +2331,6 @@
     "later": "Maybe later",
     "error": "The trailer couldn’t load."
   },
-  "announcements": {
-    "sectionTitle": "News",
-    "rpRebalanceTitle": "Ranked Points System Update",
-    "rpRebalanceBody": "Friends, after the World Cup event started we discovered a minor bug in the Ranked points system. Specifically, during Placement matches (first 3 matches) players were receiving more points than intended.\n\nThe bug has been fully fixed and the Ranked points system now works as originally designed.\n\nBecause of this, some players' ratings and Ranked points have been automatically corrected based on their win/loss history to keep the leaderboard fair and accurate for all participants.\n\nWe apologize for any inconvenience. 🙏\n\nThe updated Ranked points system and rules can be found in the Rules section on the leaderboard page.\n\nGood luck in the World Cup event! 🏆⚽"
-  },
   "feedback": {
     "contactUs": "Contact us",
     "title": "Contact us",
