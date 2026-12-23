@@ -92,7 +92,7 @@ const KICK_OFF_STEPS = STEPS.filter((step) => step.status === "live" && ![...KIC
 const SKY_HEIGHTS = [["grass", "On the grass", "0"], ["jetpack", "Jetpack", "20"], ["balloon", "Hot-air balloon", "100"], ["wings", "Wings", "200"], ["helmet", "Edge of space", "300"], ["saucer", "Flying saucer", "400"], ["rocket", "Riding the rocket", "600"], ["moon", "On the Moon", "700"]] as const;
 const SKY_RUNS = [["great", "A great run"], ["perfect", "A perfect run"], ["misses", "A run with misses"]] as const;
 
-const TTT_LIVE = ["mode-modal", "searching", "pairing", "signed-out", "unavailable"];
+const TTT_LIVE = ["searching", "pairing", "signed-out", "unavailable"];
 
 const ALL: StudioGame[] = [
   // ── ranked games ──
