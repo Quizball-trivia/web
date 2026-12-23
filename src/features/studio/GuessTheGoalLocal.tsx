@@ -5,10 +5,10 @@ import { GuessTheGoalScreen, type GgtScreenDeps } from "@/features/mini-games/co
 import type { GgtAwards, GgtGuessOutcome, GgtSession } from "@/lib/repositories/guessTheGoal.repo";
 import { CLUB, PLAYERS } from "@/features/playground/fixtures/universe";
 
-/** Guess the Goal's live screen, played as a guest, with no server. The three goals never happened; points fall as the backend's do. */
+/** Guess the Goal's live screen, played as a guest, with no server. The three goals never happened; a right answer pays in full whenever it comes, as the backend's does. */
 const GRACE_MS = 2_000;
 const FULL_SECONDS = 20;
-const [MAX, MIN] = [100, 20];
+const POINTS = 100;
 type Goal = Pick<GgtSession["goal"], "players" | "steps">;
 
 const GOALS: Goal[] = [
@@ -60,7 +60,7 @@ function makeApi(): GgtScreenDeps["api"] {
   let outcome: GgtGuessOutcome | null = null;
   const answer = () => `o${(at + 1) % 4}`;
   const session = (): GgtSession => ({
-    session_id: `studio-${at}`, state: outcome ? "guessed" : "active", server_now: new Date().toISOString(), started_at: new Date(startedAt).toISOString(), grace_ms: GRACE_MS, full_points_seconds: FULL_SECONDS, max_points: MAX, min_points: MIN,
+    session_id: `studio-${at}`, state: outcome ? "guessed" : "active", server_now: new Date().toISOString(), started_at: new Date(startedAt).toISOString(), grace_ms: GRACE_MS, full_points_seconds: FULL_SECONDS, max_points: POINTS, min_points: POINTS,
     goal: {
       difficulty: ["easy", "medium", "hard"][at % 3], ...GOALS[at % GOALS.length], options: [0, 1, 2, 3].map((i) => ({ id: `o${i}`, text: text(line(at * 4 + i)) })),
       main_moves: GOALS[at % GOALS.length].steps.filter((s) => !s.withPrev).length, duration_seconds: GOALS[at % GOALS.length].steps.reduce((sum, s) => sum + (s.withPrev ? 0 : s.duration), 0),
@@ -71,10 +71,9 @@ function makeApi(): GgtScreenDeps["api"] {
     current: async () => (at >= 0 && !outcome ? session() : null),
     start: async () => { at += 1; startedAt = Date.now(); outcome = null; return session(); },
     guess: async (_id, optionId) => {
-      const seconds = Math.max(0, Date.now() - startedAt - GRACE_MS) / 1000;
       const correct = optionId === answer();
       outcome = {
-        correct, correct_option_id: answer(), points: correct ? Math.round(Math.max(MIN, MAX - ((MAX - MIN) * seconds) / FULL_SECONDS)) : 0, revealed_moves: 0,
+        correct, correct_option_id: answer(), points: correct ? POINTS : 0, revealed_moves: 0,
         title: text(line(at * 4 + ((at + 1) % 4))), fun_fact: text("An invented goal: only the sample data knows it."), video_url: null, awards: NOTHING, session_state: "complete",
       };
       return outcome;

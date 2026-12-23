@@ -9,9 +9,9 @@ import { useAnsweredCalls, type Answer } from "./answerCalls";
 
 /**
  * Football Clues' daily with no server. Rules mirror the backend's pistas.rules.ts (the first miss opens a last chance of
- * two clues). The footballers are invented, so nobody can know them: any first and last name counts, a single word is a miss.
+ * three clues). The footballers are invented, so nobody can know them: any first and last name counts, a single word is a miss.
  */
-const LAST_CHANCE_CLUES = 2;
+const LAST_CHANCE_CLUES = 3;
 const same = (text: string): LocalizedText => ({ es: text, en: text });
 const CLUBS = Object.values(CLUB);
 const cluesOf = (round: number): PistasClue[] => {
