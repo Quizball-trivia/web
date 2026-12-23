@@ -127,10 +127,10 @@ function BarButton({ active, onClick, children, title }: { active?: boolean; onC
   );
 }
 
-/** `cover`: the show in its second round as people see it, without our bar. */
-export function LiveShowSim({ cover = false }: { cover?: boolean }) {
+/** `cover`: the show in its second round as people see it, without our bar. `only`: from its first question, what a player or the host sees, without it too. */
+export function LiveShowSim({ cover = false, only }: { cover?: boolean; only?: 'phone' | 'host' }) {
   const [locale, setLocale] = useState<ShowLocale>('ka');
-  const [view, setView] = useState<ViewMode>(() => (cover && window.innerWidth < 640 ? 'phone' : 'both'));
+  const [view, setView] = useState<ViewMode>(() => only ?? (cover && window.innerWidth < 640 ? 'phone' : 'both'));
   const [real, setReal] = useState<ShowPack | null>(null);
   const [useReal, setUseReal] = useState(false);
 
@@ -147,10 +147,10 @@ export function LiveShowSim({ cover = false }: { cover?: boolean }) {
   }, []);
 
   const pack = useReal && real ? real : INVENTED_SHOW_PACK;
-  return <LiveShowSimInner key={pack.id} pack={pack} locale={locale} setLocale={setLocale} view={view} setView={setView} real={real} useReal={useReal} setUseReal={setUseReal} cover={cover} />;
+  return <LiveShowSimInner key={pack.id} pack={pack} locale={locale} setLocale={setLocale} view={view} setView={setView} real={real} useReal={useReal} setUseReal={setUseReal} start={cover ? 1 : only ? 0 : null} />;
 }
 
-function LiveShowSimInner({ pack, locale, setLocale, view, setView, real, useReal, setUseReal, cover }: {
+function LiveShowSimInner({ pack, locale, setLocale, view, setView, real, useReal, setUseReal, start }: {
   pack: ShowPack;
   locale: ShowLocale;
   setLocale: (l: ShowLocale) => void;
@@ -159,17 +159,18 @@ function LiveShowSimInner({ pack, locale, setLocale, view, setView, real, useRea
   real: ShowPack | null;
   useReal: boolean;
   setUseReal: (v: boolean) => void;
-  cover: boolean;
+  /** The round it opens in, without our bar. Null: the whole night, with it. */
+  start: number | null;
 }) {
   const sim = useShowSim(pack, { crowd: 300, youName: 'You' });
   const { state } = sim;
   // Dev: force how the studio hosts react on every reveal (null = follow the crowd).
   const [mood, setMood] = useState<CrowdMood | null>(null);
   const jump = useRef(sim.jumpToStage);
-  useEffect(() => { if (cover) jump.current(1); }, [cover]);
+  useEffect(() => { if (start !== null) jump.current(start); }, [start]);
   return (
     <div className="min-h-screen bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-fixed font-fun">
-      <div className={cn('sticky top-0 z-[80] flex-wrap items-center gap-1.5 border-b border-white/10 bg-black/85 px-3 py-2 backdrop-blur', cover ? 'hidden' : 'flex')}>
+      <div className={cn('sticky top-0 z-[80] flex-wrap items-center gap-1.5 border-b border-white/10 bg-black/85 px-3 py-2 backdrop-blur', start === null ? 'flex' : 'hidden')}>
         <span className="mr-1 font-poppins text-[11px] font-black uppercase tracking-widest text-brand-yellow">Live show · dev</span>
         <BarButton onClick={sim.restart} title="Restart"><RotateCcw className="size-3.5" /></BarButton>
         <BarButton onClick={() => sim.setPaused(!state.paused)}>{state.paused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}</BarButton>

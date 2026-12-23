@@ -213,7 +213,11 @@ const ALL: StudioGame[] = [
   ] },
 
   // ── live ──
-  { key: "orshabatoba", name: "Orshabatoba (Monday live show)", cover: { flow: "night", after: 14 }, flows: [play("night", "Play a whole show with a simulated crowd", "Live", (ctx) => <LiveShow cover={ctx.cover} />)] },
+  { key: "orshabatoba", name: "Orshabatoba (Monday live show)", cover: { flow: "night", after: 14 }, flows: [
+    play("night", "Play a show with a simulated crowd", "Live", (ctx) => <LiveShow cover={ctx.cover} only={ctx.cover ? undefined : "phone"} />),
+    screen("host", "What the host shows on the stream", "Live", () => <LiveShow only="host" />),
+    screen("controls", "Both at once, with buttons to go through the night", "Live", () => <LiveShow />),
+  ] },
 ];
 
 const dev = process.env.NODE_ENV === "development";
