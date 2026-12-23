@@ -2995,6 +2995,8 @@
     "target": "ZU",
     "whoLinks": "Ein Mitspieler von {name}, aus einem beliebigen Verein",
     "unknown": "Diesen Spieler kenne ich nicht. Versuch den vollen Namen.",
+    "whichOne": "Mehrere Spieler heißen so. Schreib den vollen Namen.",
+    "surnameNeeded": "Das ist nur ein Vorname. Schreib den Nachnamen.",
     "noLink": "{name} und {last} haben nie beim selben Verein oder unter demselben Trainer gespielt.",
     "already": "Schon in der Kette.",
     "linked": "Verbunden!",

@@ -2958,6 +2958,8 @@
     "target": "A",
     "whoLinks": "Un compagno di squadra di {name}, in qualsiasi club",
     "unknown": "Non conosco questo calciatore. Prova con il nome completo.",
+    "whichOne": "Più calciatori si chiamano così. Scrivi il nome completo.",
+    "surnameNeeded": "È solo un nome. Scrivi il cognome.",
     "noLink": "{name} e {last} non hanno mai condiviso un club o un allenatore.",
     "already": "È già nella catena.",
     "linked": "Collegato!",

@@ -17,7 +17,7 @@ export interface PracticeStepResponse {
   result: PracticeVerdict | null;
   links: PracticeLink[];
   letter: string;
-  last: { kind: PracticeVerdict; text: string; name: string | null; starts: string[] } | null;
+  last: { kind: PracticeVerdict; text: string; name: string | null; starts: string[]; surnameNeeded?: true } | null;
   could: string[];
   exhausted: boolean;
 }

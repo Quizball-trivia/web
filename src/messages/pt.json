@@ -2995,6 +2995,8 @@
     "target": "PARA",
     "whoLinks": "Um companheiro de time de {name}, de qualquer clube",
     "unknown": "Não conheço esse jogador. Tente o nome completo.",
+    "whichOne": "Vários jogadores têm esse nome. Escreva o nome completo.",
+    "surnameNeeded": "Isso é só um primeiro nome. Escreva o sobrenome.",
     "noLink": "{name} e {last} nunca jogaram pelo mesmo clube nem trabalharam com o mesmo técnico.",
     "already": "Já está na sequência.",
     "linked": "Conectado!",
