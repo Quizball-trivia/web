@@ -1490,7 +1490,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                       )}
                       {outcome.awards.first_solve && (
                         <p className="flex items-center gap-2 px-1 font-poppins text-[12px] font-black uppercase text-brand-green-bright">
-                          <CoinIcon className="size-4" /> +{outcome.awards.coins} · +{outcome.awards.xp} XP
+                          {outcome.awards.coins > 0 && <><CoinIcon className="size-4" /> +{outcome.awards.coins} ·</>} +{outcome.awards.xp} XP
                           {outcome.awards.daily_cap_reached && (
                             <span className="text-white/40">{t('(daily cap)')}</span>
                           )}
@@ -1588,7 +1588,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                       {guestSignIn}
                       {bonusOutcome && (bonusOutcome.awards.coins > 0 || bonusOutcome.awards.xp > 0) && (
                         <p className="flex items-center gap-2 px-1 font-poppins text-[12px] font-black uppercase text-brand-green-bright">
-                          <CoinIcon className="size-4" /> +{bonusOutcome.awards.coins} · +{bonusOutcome.awards.xp} XP
+                          {bonusOutcome.awards.coins > 0 && <><CoinIcon className="size-4" /> +{bonusOutcome.awards.coins} ·</>} +{bonusOutcome.awards.xp} XP
                           {bonusOutcome.awards.daily_cap_reached && (
                             <span className="text-white/40">{t('(daily cap)')}</span>
                           )}

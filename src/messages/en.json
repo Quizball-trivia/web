@@ -1021,7 +1021,7 @@
     "auctionRulesTitle": "How the auction works",
     "auctionRule1": "Four managers sit at the table. Everyone starts with €300M and signs 11 players for the formation they chose.",
     "auctionRule2": "Each lot is a real footballer: you see his photo, position, club and league. His rating stays hidden until he is sold.",
-    "auctionRule3": "Each bid restarts the 10-second clock. The highest bidder signs the player when time runs out.",
+    "auctionRule3": "Each bid resets the clock to 6 seconds. The highest bidder signs the player when time runs out.",
     "auctionRule4": "Raise by +1 or +5, type your own amount, go all in, or fold to leave the lot for good.",
     "auctionRule5": "If nobody bids, managers who need that position can lose up to €3M. A manager short of spare cash may be assigned the player instead.",
     "auctionRule6": "After the auction, set your lineup and tactics: Balanced, Counter or Aggressive. A player out of position loses a rating point.",

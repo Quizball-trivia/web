@@ -1021,7 +1021,7 @@
     "auctionRulesTitle": "Cómo funciona la subasta",
     "auctionRule1": "Cuatro mánagers se sientan a la mesa. Todos empiezan con 300M € y fichan 11 jugadores para la formación que eligieron.",
     "auctionRule2": "Cada lote es un futbolista real: ves su foto, posición, club y liga. Su valoración sigue oculta hasta que se vende.",
-    "auctionRule3": "Cada puja reinicia los 10 segundos. Al agotarse el tiempo, la oferta más alta se lleva al jugador.",
+    "auctionRule3": "Cada puja reinicia el reloj a 6 segundos. Al agotarse el tiempo, la oferta más alta se lleva al jugador.",
     "auctionRule4": "Sube +1 o +5, escribe tu propia cantidad, ve con todo o retírate para dejar el lote definitivamente.",
     "auctionRule5": "Si nadie puja, quienes necesitan esa posición pueden perder hasta 3 M€. Si falta saldo libre, se les puede asignar el jugador.",
     "auctionRule6": "Tras la subasta, prepara tu alineación y tu táctica: equilibrada, contraataque o agresiva. Un jugador fuera de posición pierde un punto de valoración.",

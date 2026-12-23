@@ -107,7 +107,7 @@ export const it: GameTexts = {
   },
   "mini-pass-chain": {
     title: "Catena di passaggi",
-    description: "Collega due calciatori attraverso i club in comune: meno passaggi fai, più punti ottieni.",
+    description: "Collega due calciatori attraverso i club in comune con meno passaggi possibile.",
   },
   "mini-accumulator": {
     title: "Multipla",
@@ -239,7 +239,7 @@ export const it: GameTexts = {
   },
   "daily-passChain": {
     title: "Catena di passaggi",
-    description: "Collega due calciatori attraverso i club in comune: meno passaggi fai, più punti ottieni.",
+    description: "Collega due calciatori attraverso i club in comune con meno passaggi possibile.",
   },
   "daily-missingXi": {
     title: "Missing 11",

@@ -14,6 +14,7 @@ vi.mock("@/components/ui/slider", () => ({ Slider: () => <input type="range" rea
 const transport: { [K in keyof AttemptTransport]: ReturnType<typeof vi.fn> } = { get: vi.fn(), open: vi.fn(), act: vi.fn() };
 vi.mock("../verified/attemptApi", async (importOriginal) => ({ ...(await importOriginal<typeof import("../verified/attemptApi")>()), memberAttemptTransport: transport }));
 
+const { noteAttemptArrival, openItemMsLeft } = await import("../verified/attemptApi");
 const { MoneyDropGame } = await import("../MoneyDropGame");
 const { PassChainGame } = await import("../PassChainGame");
 const { CareerPathGame } = await import("../CareerPathGame");
@@ -46,6 +47,23 @@ describe("Money Drop after a reload", () => {
     expect(transport.act).not.toHaveBeenCalled();
     await act(async () => { await vi.advanceTimersByTimeAsync(1_500); });
     expect(transport.act).toHaveBeenCalledWith("att-1", expect.objectContaining({ index: 0, action: { type: "bet", allocations: [0, 0, 0, 0], auto: true } }));
+  });
+
+  it("counts the time since the session arrived, to the fraction of a second", async () => {
+    const session = noteAttemptArrival(moneySession(view({ items: [question, null], remainingMs: 9_200, run: { bank: 600, manual: true, fiftyUsed: true, clueUsed: true, changeUsed: false } })));
+    await vi.advanceTimersByTimeAsync(3_000);
+    render(<MoneyDropGame session={session} onBack={vi.fn()} onComplete={vi.fn()} />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(5_500); });
+    expect(transport.act).not.toHaveBeenCalled();
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_000); });
+    expect(transport.act).toHaveBeenCalledTimes(1);
+  });
+
+  it("knows an open question from a fresh start", () => {
+    expect(openItemMsLeft(view({ items: [question, null] }))).toBe(9_000);
+    expect(openItemMsLeft(view({ index: -1, remainingMs: null }))).toBeNull();
+    expect(openItemMsLeft(view({ resolved: [true, false] }))).toBeNull();
+    expect(openItemMsLeft(null)).toBeNull();
   });
 
   it("keeps the bank of a player who had bet before the reload", async () => {

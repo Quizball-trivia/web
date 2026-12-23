@@ -263,10 +263,10 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
   const [droppedAnswers, setDroppedAnswers] = useState<number[]>([]);
   const [showQuitDialog, setShowQuitDialog] = useState(false);
   // A resumed question goes on with the time the server still gives it.
-  const [firstSeconds] = useState(() => verified?.startSeconds(QUESTION_TIME) ?? QUESTION_TIME);
+  const [firstSeconds] = useState(() => (verified?.startMs() ?? QUESTION_TIME * 1000) / 1000);
   const [firstIndex] = useState(currentQuestionIndex);
   const secondsFor = useCallback((index: number) => (index === firstIndex ? firstSeconds : QUESTION_TIME), [firstIndex, firstSeconds, QUESTION_TIME]);
-  const [timeLeft, setTimeLeft] = useState(firstSeconds);
+  const [timeLeft, setTimeLeft] = useState(() => Math.ceil(firstSeconds));
 
   const [fiftyFiftyUsed, setFiftyFiftyUsed] = useState(() => Boolean((verified?.attempt.run as Record<string, unknown> | null)?.fiftyUsed));
   const [clueUsed, setClueUsed] = useState(() => Boolean((verified?.attempt.run as Record<string, unknown> | null)?.clueUsed));
@@ -410,7 +410,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     const seconds = secondsFor(currentQuestionIndex);
     deadlineRef.current = Date.now() + seconds * 1000;
     queueMicrotask(() => {
-      setTimeLeft(seconds);
+      setTimeLeft(Math.ceil(seconds));
     });
   }, [secondsFor, currentQuestionIndex]);
 
@@ -599,6 +599,9 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
   };
 
   // Verified: the question is on its way from the server (served only when it opens).
+  // The server's result counts when there is one.
+  const finalScore = verified?.attempt.result?.score ?? finalMoney ?? 0;
+
   if (verified && !currentView && finalMoney === null) {
     const done = verified.attempt.state === "finished";
     return (
@@ -1006,16 +1009,16 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
         total={0}
         scoreLabel={t("dailyGames.hubCoinsEarned")}
         challengeType={session.challengeType}
-        scoreValue={formatMoney(finalMoney ?? 0)}
+        scoreValue={formatMoney(finalScore)}
         details={finalMoney !== null && (personalBest !== undefined || hasEngaged)
           ? (
             <div className="space-y-3">
-              <PersonalBestNote score={finalMoney} previous={personalBest} format={formatMoney} />
+              <PersonalBestNote score={finalScore} previous={personalBest} format={formatMoney} />
               {hasEngaged && recap.length > 0 && <MoneyDropRecap rows={recap} />}
             </div>
           )
           : undefined}
-        onDone={(nextPath) => onComplete(verified?.attempt.result?.score ?? finalMoney ?? 0, nextPath)}
+        onDone={(nextPath) => onComplete(finalScore, nextPath)}
       />
     </div>
   );

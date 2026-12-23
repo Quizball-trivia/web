@@ -107,7 +107,7 @@ export const tr: GameTexts = {
   },
   "mini-pass-chain": {
     title: "Futbolcu Bağlantı Zinciri",
-    description: "Ortak kulüpler aracılığıyla iki oyuncuyu bağla — daha az bağlantı daha yüksek puan alır.",
+    description: "Ortak kulüpler aracılığıyla iki oyuncuyu bağla — mümkün olduğunca az bağlantıyla.",
   },
   "mini-accumulator": {
     title: "Kombine",
@@ -239,7 +239,7 @@ export const tr: GameTexts = {
   },
   "daily-passChain": {
     title: "Futbolcu Bağlantı Zinciri",
-    description: "Ortak kulüpler aracılığıyla iki oyuncuyu bağla — daha az bağlantı daha yüksek puan alır.",
+    description: "Ortak kulüpler aracılığıyla iki oyuncuyu bağla — mümkün olduğunca az bağlantıyla.",
   },
   "daily-missingXi": {
     title: "İlk 11 Tahmin Etme",
