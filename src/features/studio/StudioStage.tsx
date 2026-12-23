@@ -52,22 +52,29 @@ function Stage() {
   const locale = ((LOCALES as readonly string[]).includes(wanted) ? wanted : "en") as Locale;
   const flow = studioGames().find((g) => g.key === gameKey)?.flows.find((f) => f.id === flowId);
 
-  // Loaded ahead: from here on this page becomes the screen that HQ asks for, without loading anything again.
+  // This page becomes whatever screen HQ asks for next, without loading anything again. `spare`: it waits for the first
+  // one, or for the next.
   const spare = q.has("spare");
+  // The same screen opened again starts over.
+  const turn = q.get("turn");
   useEffect(() => {
-    if (!spare) return;
+    let n = 0;
     const open = (e: MessageEvent) => {
       const m = e.data as { source?: string; open?: unknown } | null;
       if (e.source !== window.parent || m?.source !== "qb-hq" || typeof m.open !== "string" || !m.open.startsWith("/dev/studio/play?")) return;
       // It may still have to be made ready, which takes a while the first time: HQ then knows that this page is at it.
       tellStudio({ type: "opening" });
-      window.history.replaceState(null, "", m.open);
+      window.history.replaceState(null, "", `${m.open}&turn=${++n}`);
     };
     window.addEventListener("message", open);
+    return () => window.removeEventListener("message", open);
+  }, []);
+  useEffect(() => {
+    if (!spare) return;
     tellStudio({ type: "spare" });
     let stopped = false;
     void import("./ahead").then((m) => m.loadAhead(() => stopped), () => undefined);
-    return () => { stopped = true; window.removeEventListener("message", open); };
+    return () => { stopped = true; };
   }, [spare]);
 
   const box = useRef<HTMLDivElement>(null);
@@ -80,10 +87,10 @@ function Stage() {
       if (box.current && !box.current.firstElementChild) return;
       window.clearInterval(look);
       if (!box.current) return; // It broke, and the page says so in its place.
-      tellStudio({ type: "ready", game: gameKey, flow: flowId });
-    }, 100);
+      tellStudio({ type: "ready", game: gameKey, flow: flowId, locale });
+    }, 50);
     return () => window.clearInterval(look);
-  }, [spare, known, gameKey, flowId]);
+  }, [spare, known, gameKey, flowId, locale, turn]);
   useEffect(() => {
     const onError = (e: ErrorEvent) => tellStudio({ type: "error", message: e.message });
     window.addEventListener("error", onError);
@@ -98,7 +105,7 @@ function Stage() {
   if (spare) return null;
   if (!flow) return <p className="p-6 font-poppins text-sm text-white">There is no such screen any more.</p>;
   return (
-    <Boundary key={`${gameKey}/${flowId}/${locale}`}>
+    <Boundary key={`${gameKey}/${flowId}/${locale}/${turn}`}>
       <StudioProviders locale={locale}>
         {/* The development server's own badge: whoever plays here has the chat to say what is wrong. */}
         <style>{"nextjs-portal{display:none}"}</style>

@@ -7,7 +7,7 @@ export interface FeedFlow { id: string; name: string; kind: StudioFlow["kind"]; 
 export interface FeedGame { key: string; name: string; cover?: StudioGame["cover"]; flows: FeedFlow[] }
 export type StudioMessage =
   | { type: "catalogue"; games: FeedGame[] }
-  | { type: "ready"; game: string; flow: string }
+  | { type: "ready"; game: string; flow: string; locale: string }
   | { type: "action"; action: string }
   | { type: "error"; message: string }
   /** A page loaded ahead (`?spare=1`): it waits for `{ source: "qb-hq", open: path }`. */
