@@ -147,7 +147,7 @@ const ALL: StudioGame[] = [
     drop: ["solo.live-invented", "solo.live-classic", "solo.live-budget", "solo.live-knowledge", "solo.knowledge", "solo.budget", "solo.reveal"],
     names: { "solo.live": "Play the daily", "solo.live-free": "Free play: re-spins cost coins", "duel.live-duel": "Play a 1v1 vs a bot", "room.live-room": "Play with 3 bots" },
   }) },
-  { key: "tenable", name: "Football Tenable", cover: { flow: "stage.tenable", after: 14 }, flows: [
+  { key: "tenable", name: "Football Tenable", cover: { flow: "stage.tenable", after: 16 }, flows: [
     stage("tenable", "Play a 1v1 vs a bot"),
     ...fromPlayground("tenable", { drop: ["solo.live-2", "duel.live-1v1"], names: { "solo.live-1": "Play the daily", "room.live-6": "Play with 5 bots (one leaves)" } }),
   ] },
