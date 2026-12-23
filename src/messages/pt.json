@@ -1081,7 +1081,7 @@
     "statSniperDescription": "Dez números do futebol por dia. Ajuste o controle até seu palpite — quanto mais perto, mais pontos.",
     "coinsBadge": "Moedas",
     "passChainTitle": "Corrente de Passes",
-    "passChainDescription": "Conecte dois jogadores por companheiros de time que jogaram no mesmo clube. Quanto menos conexões, maior a pontuação.",
+    "passChainDescription": "Conecte dois jogadores por companheiros de time que jogaram no mesmo clube. Use o mínimo de conexões possível.",
     "missingXiTitle": "XI Incompleto",
     "missingXiDescription": "Uma escalação lendária com os nomes apagados. Descubra quem joga em cada posição.",
     "missingXiSolo": "Jogue sozinho",
@@ -1093,7 +1093,7 @@
     "missingXiRule2": "Toque em uma camisa e digite o nome do jogador que começou naquela posição. Basta o sobrenome; pequenos erros de digitação são aceitos.",
     "missingXiRule3": "Se acertar o nome, a camisa vira. Se errar, você perde uma das três chances.",
     "missingXiRule4": "Complete o XI antes que o tempo ou suas chances acabem.",
-    "missingXiRule5": "Quanto mais rápido você completar e menos chances perder, mais moedas e XP ganha."
+    "missingXiRule5": "Cada jogador que você acertar vale um ponto."
   },
   "miniGames": {
     "hubTitle": "Minijogos",
@@ -3129,14 +3129,14 @@
     "versionToday": "Forma atual",
     "free": "grátis",
     "unsold": "Sem lances",
-    "unsoldPenalty": "Todos que precisavam dele pagam {amount}. Ele voltará mais tarde.",
+    "unsoldPenalty": "Todos que precisavam dele pagam {amount}.",
     "mySquad": "Meu elenco",
     "previousSquad": "Elenco anterior",
     "nextSquad": "Próximo elenco",
     "searchBoard": "Procurando {clock}",
     "searchTip1": "Todos começam com €300M e contratam 11 jogadores. Gaste com cuidado.",
     "searchTip2": "A nota do jogador fica escondida até o martelo bater.",
-    "searchTip3": "Cada lance reinicia o relógio para 10 segundos.",
+    "searchTip3": "Cada lance reinicia o relógio para 6 segundos.",
     "searchTip4": "Depois do leilão seu time joga uma liga, e a final decide o campeão.",
     "academy": "Jogador da base",
     "squadsReady": "Os elencos estão completos",
@@ -3540,7 +3540,7 @@
     },
     "chess": {
       "title": "Xadrez do Futebol",
-      "description": "Tática 1v1 ranqueada: planeje três jogadas e responda uma pergunta. A resposta certa mais rápida joga primeiro."
+      "description": "Tática contra o computador: planeje três jogadas e responda uma pergunta. A resposta certa mais rápida joga primeiro."
     },
     "gamePage": {
       "howTo": "Como jogar",
@@ -3679,7 +3679,7 @@
   },
   "footballChess": {
     "badge": "Em breve",
-    "kicker": "1v1 ranqueado",
+    "kicker": "Contra o computador",
     "tagline": "Planeje três jogadas. Responda uma pergunta. A resposta certa mais rápida joga primeiro.",
     "intro": "Tática e conhecimento de futebol juntos. A cada rodada você planeja três jogadas para o seu time, e depois você e o adversário respondem à mesma pergunta. Sem power-ups, sem cartas.",
     "boardCaption": "Seu Equilíbrio 2-3-1 contra um Contra-ataque 3-2-1. Os pontos mostram até onde o seu ponta pode correr.",

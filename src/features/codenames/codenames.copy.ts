@@ -95,7 +95,7 @@ const en: CodenamesCopy = {
   lines: [
     "20 picture cards. 8 are yours, 7 the rival's, 4 neutral and one is the Own Goal.",
     "The Scout gives one football clue and a number, like “Ferguson · 2”, “Real Madrid · 3” or “Hand of God · 1”. Find the cards it points to.",
-    "The bot gives 3 clues. For each you may flip up to its number + 1 cards: tap a card to pick it, tap it again to flip.",
+    "The bot gives 2 to 5 clues. For each you may flip up to its number + 1 cards: tap a card to pick it, tap it again to flip.",
     "A right card keeps the clue going. A rival or neutral card ends it. The Own Goal ends the game.",
   ],
   kinds: { mine: "Ours", theirs: "Rival", neutral: "Neutral", owngoal: "Own Goal" },
@@ -201,7 +201,7 @@ const es: CodenamesCopy = {
   lines: [
     "20 cartas con dibujos. 8 son tuyas, 7 del rival, 4 neutrales y una es el Autogol.",
     "El Ojeador da una pista futbolera y un número, como “Ferguson · 2”, “Real Madrid · 3” o “Mano de Dios · 1”. Encuentra las cartas que señala.",
-    "El bot da 3 pistas. En cada una puedes dar vuelta hasta su número + 1 cartas: toca una carta para elegirla y tócala otra vez para darla vuelta.",
+    "El bot da de 2 a 5 pistas. En cada una puedes dar vuelta hasta su número + 1 cartas: toca una carta para elegirla y tócala otra vez para darla vuelta.",
     "Si aciertas, sigues con la pista. Una carta rival o neutral la termina. El Autogol termina la partida.",
   ],
   kinds: { mine: "Nuestra", theirs: "Rival", neutral: "Neutral", owngoal: "Autogol" },
@@ -307,7 +307,7 @@ const tr: CodenamesCopy = {
   lines: [
     "20 resimli kart. 8'i senin, 7'si rakibin, 4'ü nötr, biri Kendi Kalesine Gol.",
     "Gözlemci bir futbol ipucu ve bir sayı verir: “Ferguson · 2”, “Real Madrid · 3” ya da “Tanrı'nın Eli · 1” gibi. İşaret ettiği kartları bul.",
-    "Bot 3 ipucu verir. Her biri için sayısının 1 fazlasına kadar kart çevirebilirsin: seçmek için karta dokun, çevirmek için tekrar dokun.",
+    "Bot 2 ile 5 arasında ipucu verir. Her biri için sayısının 1 fazlasına kadar kart çevirebilirsin: seçmek için karta dokun, çevirmek için tekrar dokun.",
     "Doğru kart ipucunu sürdürür. Rakip ya da nötr kart bitirir. Kendi Kalesine Gol oyunu bitirir.",
   ],
   kinds: { mine: "Bizim", theirs: "Rakip", neutral: "Nötr", owngoal: "Kendi Kalesine" },
@@ -413,7 +413,7 @@ const ru: CodenamesCopy = {
   lines: [
     "20 карточек с картинками. 8 твоих, 7 соперника, 4 нейтральные и одна — Автогол.",
     "Скаут даёт одну футбольную подсказку и число: «Фергюсон · 2», «Реал Мадрид · 3» или «Рука Бога · 1». Найди карточки, на которые она указывает.",
-    "Бот даёт 3 подсказки. На каждую можно открыть до её числа + 1 карт: нажми на карту, чтобы выбрать, и ещё раз, чтобы открыть.",
+    "Бот даёт от 2 до 5 подсказок. На каждую можно открыть до её числа + 1 карт: нажми на карту, чтобы выбрать, и ещё раз, чтобы открыть.",
     "Верная карточка продлевает подсказку. Чужая или нейтральная — заканчивает её. Автогол заканчивает игру.",
   ],
   kinds: { mine: "Наша", theirs: "Соперник", neutral: "Нейтральная", owngoal: "Автогол" },
@@ -519,7 +519,7 @@ const pt: CodenamesCopy = {
   lines: [
     "20 cartas com imagens. 8 são suas, 7 do adversário, 4 neutras e uma é o Gol contra.",
     "O Olheiro dá uma dica de futebol e um número, como “Ferguson · 2”, “Real Madrid · 3” ou “Mão de Deus · 1”. Encontre as cartas indicadas.",
-    "O bot dá 3 dicas. Para cada uma, você pode virar até o número + 1 de cartas: toque em uma carta para selecioná-la e toque de novo para virá-la.",
+    "O bot dá de 2 a 5 dicas. Para cada uma, você pode virar até o número + 1 de cartas: toque em uma carta para selecioná-la e toque de novo para virá-la.",
     "A carta certa mantém a dica em andamento. Uma carta do adversário ou neutra encerra a dica. O Gol contra encerra o jogo.",
   ],
   kinds: { mine: "Nosso", theirs: "Adversário", neutral: "Neutra", owngoal: "Gol contra" },
@@ -624,7 +624,7 @@ const de: CodenamesCopy = {
   lines: [
     "20 Bildkarten. 8 gehören deinem Team, 7 dem gegnerischen Team, 4 sind neutral und eine ist das Eigentor.",
     "Der Scout gibt einen Fußballhinweis und eine Zahl, zum Beispiel „Ferguson · 2“, „Real Madrid · 3“ oder „Hand Gottes · 1“. Finde die Karten, auf die er hinweist.",
-    "Der Bot gibt 3 Hinweise. Bei jedem darfst du bis zu seiner Zahl + 1 Karten aufdecken: Tippe eine Karte an, um sie auszuwählen, und tippe sie erneut an, um sie umzudrehen.",
+    "Der Bot gibt 2 bis 5 Hinweise. Bei jedem darfst du bis zu seiner Zahl + 1 Karten aufdecken: Tippe eine Karte an, um sie auszuwählen, und tippe sie erneut an, um sie umzudrehen.",
     "Mit einer richtigen Karte bleibt der Hinweis aktiv. Eine Karte des gegnerischen Teams oder eine neutrale Karte beendet ihn. Das Eigentor beendet das Spiel.",
   ],
   kinds: { mine: "Unsere", theirs: "Gegnerisch", neutral: "Neutral", owngoal: "Eigentor" },
@@ -730,7 +730,7 @@ const id: CodenamesCopy = {
   lines: [
     "20 kartu bergambar. 8 milik timmu, 7 milik lawan, 4 netral, dan satu adalah Gol Bunuh Diri.",
     "Scout memberi satu petunjuk sepak bola dan angka, seperti “Ferguson · 2”, “Real Madrid · 3”, atau “Hand of God · 1”. Temukan kartu yang dimaksud.",
-    "Bot memberi 3 petunjuk. Untuk tiap petunjuk, kamu bisa membalik hingga angka petunjuk + 1 kartu: ketuk kartu untuk memilihnya, lalu ketuk lagi untuk membaliknya.",
+    "Bot memberi 2 sampai 5 petunjuk. Untuk tiap petunjuk, kamu bisa membalik hingga angka petunjuk + 1 kartu: ketuk kartu untuk memilihnya, lalu ketuk lagi untuk membaliknya.",
     "Kartu yang benar membuat petunjuk berlanjut. Kartu lawan atau netral mengakhirinya. Gol Bunuh Diri mengakhiri permainan.",
   ],
   kinds: { mine: "Tim kita", theirs: "Lawan", neutral: "Netral", owngoal: "Gol Bunuh Diri" },
@@ -837,7 +837,7 @@ const ar: CodenamesCopy = {
   lines: [
     "20 بطاقة مصورة. 8 بطاقات لفريقك، و7 للمنافس، و4 محايدة، وواحدة هي هدف عكسي.",
     "يعطي الكشاف تلميحًا كرويًا واحدًا ورقمًا، مثل «فيرغسون · 2» أو «ريال مدريد · 3» أو «يد الله · 1». اعثر على البطاقات التي يشير إليها.",
-    "يعطي الروبوت 3 تلميحات. مع كل تلميح، يمكنك قلب ما يصل إلى رقمه + 1 من البطاقات: اضغط على بطاقة لاختيارها، ثم اضغط عليها مجددًا لقلبها.",
+    "يعطي الروبوت من 2 إلى 5 تلميحات. مع كل تلميح، يمكنك قلب ما يصل إلى رقمه + 1 من البطاقات: اضغط على بطاقة لاختيارها، ثم اضغط عليها مجددًا لقلبها.",
     "البطاقة الصحيحة تتيح لك مواصلة التخمين. بطاقة المنافس أو البطاقة المحايدة تنهي دورك. والهدف العكسي ينهي اللعبة.",
   ],
   kinds: { mine: "فريقنا", theirs: "المنافس", neutral: "محايدة", owngoal: "هدف عكسي" },
@@ -944,7 +944,7 @@ const it: CodenamesCopy = {
   lines: [
     "20 carte illustrate. 8 sono tue, 7 dell’avversario, 4 neutrali e una è l’autogol.",
     "Lo scout dà un indizio calcistico e un numero, come “Ferguson · 2”, “Real Madrid · 3” o “Mano di Dio · 1”. Trova le carte indicate.",
-    "Il bot dà 3 indizi. Per ciascuno puoi scoprire fino a un numero di carte pari al valore dell’indizio + 1: tocca una carta per selezionarla, toccala di nuovo per scoprirla.",
+    "Il bot dà da 2 a 5 indizi. Per ciascuno puoi scoprire fino a un numero di carte pari al valore dell’indizio + 1: tocca una carta per selezionarla, toccala di nuovo per scoprirla.",
     "Una carta giusta ti permette di continuare con l’indizio. Una carta avversaria o neutrale termina il turno. L’autogol termina la partita.",
   ],
   kinds: { mine: "Le nostre", theirs: "Avversaria", neutral: "Neutrale", owngoal: "Autogol" },
@@ -1051,7 +1051,7 @@ const fr: CodenamesCopy = {
   lines: [
     "20 cartes illustrées. 8 sont à ton équipe, 7 à l’équipe adverse, 4 neutres et une est le but contre son camp.",
     "L’éclaireur donne un indice de foot et un nombre, par exemple « Ferguson · 2 », « Real Madrid · 3 » ou « Main de Dieu · 1 ». Trouve les cartes désignées.",
-    "Le bot donne 3 indices. Pour chacun, tu peux retourner jusqu’à une carte de plus que le nombre indiqué : touche une carte pour la choisir, puis touche-la de nouveau pour la retourner.",
+    "Le bot donne de 2 à 5 indices. Pour chacun, tu peux retourner jusqu’à une carte de plus que le nombre indiqué : touche une carte pour la choisir, puis touche-la de nouveau pour la retourner.",
     "Une bonne carte prolonge l’indice. Une carte adverse ou neutre y met fin. Le but contre son camp termine la partie.",
   ],
   kinds: { mine: "À nous", theirs: "Adverse", neutral: "Neutre", owngoal: "But contre son camp" },
@@ -1263,7 +1263,7 @@ const ka: CodenamesCopy = {
   lines: [
     "20 სურათიანი ბარათი. 8 შენია, 7 მეტოქის, 4 ნეიტრალური და ერთი ავტოგოლია.",
     "სკაუტი ასახელებს ერთ საფეხბურთო მინიშნებას და რიცხვს: „ფერგიუსონი · 2“, „რეალ მადრიდი · 3“ ან „ღმერთის ხელი · 1“. იპოვე ბარათები, რომლებზეც ის მიანიშნებს.",
-    "ბოტი იძლევა 3 მინიშნებას. თითოეულზე შეგიძლია გადააბრუნო მის რიცხვს + 1 ბარათამდე: შეეხე ბარათს ასარჩევად და კიდევ ერთხელ გადასაბრუნებლად.",
+    "ბოტი იძლევა 2-დან 5-მდე მინიშნებას. თითოეულზე შეგიძლია გადააბრუნო მის რიცხვს + 1 ბარათამდე: შეეხე ბარათს ასარჩევად და კიდევ ერთხელ გადასაბრუნებლად.",
     "სწორი ბარათი მინიშნებას აგრძელებს. მეტოქის ან ნეიტრალური ამთავრებს. ავტოგოლი თამაშს ამთავრებს.",
   ],
   kinds: { mine: "ჩვენი", theirs: "მეტოქის", neutral: "ნეიტრალური", owngoal: "ავტოგოლი" },

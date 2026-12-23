@@ -1044,7 +1044,7 @@
     "statSniperDescription": "Dieci numeri sul calcio al giorno. Sposta il cursore sul tuo pronostico: più ti avvicini, più punti fai.",
     "coinsBadge": "Monete",
     "passChainTitle": "Catena di passaggi",
-    "passChainDescription": "Collega due calciatori attraverso i compagni di squadra con cui hanno condiviso un club. Meno passaggi fai, più punti ottieni.",
+    "passChainDescription": "Collega due calciatori attraverso i compagni di squadra con cui hanno condiviso un club. Usa il minor numero di passaggi possibile.",
     "missingXiTitle": "Missing 11",
     "missingXiDescription": "Una formazione titolare leggendaria con le maglie senza nome. Indovina il calciatore in ogni ruolo.",
     "missingXiSolo": "Gioca da solo",
@@ -1056,7 +1056,7 @@
     "missingXiRule2": "Tocca una maglia e scrivi il nome del titolare in quel ruolo. Basta il cognome e sono tollerati piccoli errori di battitura.",
     "missingXiRule3": "Con un nome corretto la maglia si gira. Se sbagli, perdi una delle tre possibilità.",
     "missingXiRule4": "Completa tutti gli 11 posti prima che scada il tempo o finiscano gli errori per completare l'XI.",
-    "missingXiRule5": "Completa più in fretta e fai meno errori per guadagnare più monete e XP."
+    "missingXiRule5": "Ogni giocatore che indovini vale un punto."
   },
   "miniGames": {
     "hubTitle": "Minigiochi",
@@ -3092,14 +3092,14 @@
     "versionToday": "Forma attuale",
     "free": "gratis",
     "unsold": "Nessuna offerta",
-    "unsoldPenalty": "Chiunque ne avesse bisogno paga {amount}. Tornerà più tardi.",
+    "unsoldPenalty": "Chiunque ne avesse bisogno paga {amount}.",
     "mySquad": "La mia squadra",
     "previousSquad": "Squadra precedente",
     "nextSquad": "Squadra successiva",
     "searchBoard": "Ricerca in corso {clock}",
     "searchTip1": "Tutti partono con €300M e ingaggiano 11 calciatori. Spendi bene.",
     "searchTip2": "La valutazione di un calciatore resta nascosta finché non viene aggiudicato.",
-    "searchTip3": "Ogni offerta riporta il conto alla rovescia a 10 secondi.",
+    "searchTip3": "Ogni offerta riporta il conto alla rovescia a 6 secondi.",
     "searchTip4": "Dopo l’asta, la tua squadra gioca un campionato. Poi la finale decreta il campione.",
     "academy": "Calciatore del vivaio",
     "squadsReady": "Le squadre sono complete",
@@ -3489,7 +3489,7 @@
     },
     "chess": {
       "title": "Scacchi di calcio",
-      "description": "Sfide classificate 1 contro 1: pianifica tre mosse, rispondi a una domanda. Tra le risposte corrette, chi risponde più in fretta muove per primo."
+      "description": "Tattica contro il computer: pianifica tre mosse, rispondi a una domanda. Tra le risposte corrette, chi risponde più in fretta muove per primo."
     },
     "gamePage": {
       "online": "Gioca online",
@@ -3642,7 +3642,7 @@
   },
   "footballChess": {
     "badge": "In arrivo",
-    "kicker": "Classificata 1 contro 1",
+    "kicker": "Contro il computer",
     "tagline": "Pianifica tre mosse. Rispondi a una domanda. Chi risponde correttamente per primo muove per primo.",
     "intro": "La tattica incontra la cultura calcistica. A ogni round pianifichi tre mosse per la tua squadra, poi tu e il tuo avversario rispondete alla stessa domanda sul calcio. Niente potenziamenti, niente carte.",
     "boardCaption": "Il tuo 2-3-1 equilibrato contro il 3-2-1 da contropiede. I punti mostrano fin dove può correre la tua ala.",

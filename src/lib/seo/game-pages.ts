@@ -1953,7 +1953,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       title: "Guess the Goal",
       intro: "A famous goal replays on a coaching board, move by move, with the names hidden. Read the passes and the runs, then pick which goal it is before the finish gives it away.",
       howToPlay: ["Watch the move build on the board.", "Pick the goal from four options.", "See the real clip, then answer the bonus question.", "Five goals a day."],
-      reward: "Play free without an account; sign in to earn coins and XP for every goal you name first time.",
+      reward: "Play free without an account; sign in to earn XP for every goal you name first time.",
     },
     ka: {
       metaTitle: "გამოიცანი გოლი — ცნობილი გოლი სამწვრთნელო დაფაზე",
@@ -1961,7 +1961,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       title: "გამოიცანი გოლი",
       intro: "ცნობილი გოლი სამწვრთნელო დაფაზე სვლა-სვლა მეორდება, სახელების გარეშე. წაიკითხე პასები და გარღვევები და აირჩიე, რომელი გოლია, სანამ დარტყმა გასცემს.",
       howToPlay: ["უყურე, როგორ იწყობა შეტევა დაფაზე.", "აირჩიე გოლი ოთხი ვარიანტიდან.", "ნახე ნამდვილი ვიდეო და უპასუხე ბონუს კითხვას.", "ხუთი გოლი დღეში."],
-      reward: "ითამაშე უფასოდ ანგარიშის გარეშე; შედი ანგარიშზე, რომ ყოველ პირველად გამოცნობილ გოლზე ქოინები და XP მიიღო.",
+      reward: "ითამაშე უფასოდ ანგარიშის გარეშე; შედი ანგარიშზე, რომ ყოველ პირველად გამოცნობილ გოლზე XP მიიღო.",
     },
     es: {
       metaTitle: "Adivina el gol — El gol famoso en la pizarra táctica",
@@ -1969,7 +1969,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       title: "Adivina el gol",
       intro: "Un gol famoso se repite jugada a jugada en una pizarra táctica, sin nombres. Lee los pases y los desmarques y elige qué gol es antes de que el remate lo delate.",
       howToPlay: ["Mira cómo se arma la jugada en la pizarra.", "Elige el gol entre cuatro opciones.", "Mira el clip real y responde la pregunta extra.", "Cinco goles al día."],
-      reward: "Juega gratis sin cuenta; inicia sesión para ganar monedas y XP por cada gol que aciertes por primera vez.",
+      reward: "Juega gratis sin cuenta; inicia sesión para ganar XP por cada gol que aciertes por primera vez.",
     },
     tr: {
       metaTitle: "Golü Tahmin Et — Taktik Tahtasındaki Ünlü Golü Bil",
@@ -1977,7 +1977,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       title: "Golü Tahmin Et",
       intro: "Ünlü bir gol, isimler gizli olarak taktik tahtasında hamle hamle yeniden oynanır. Pasları ve koşuları oku, bitiriş ele vermeden hangi gol olduğunu seç.",
       howToPlay: ["Atağın tahtada nasıl kurulduğunu izle.", "Dört seçenek arasından golü seç.", "Gerçek klibi izle ve bonus soruyu cevapla.", "Günde beş gol."],
-      reward: "Hesapsız ücretsiz oyna; ilk kez bildiğin her gol için coin ve XP kazanmak üzere giriş yap.",
+      reward: "Hesapsız ücretsiz oyna; ilk kez bildiğin her gol için XP kazanmak üzere giriş yap.",
     },
     ru: {
       metaTitle: "Угадай гол: узнай легендарный гол по тактической доске",
@@ -1985,7 +1985,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       title: "Угадай гол",
       intro: "Знаменитый гол разыгрывается на тренерской доске ход за ходом, имена скрыты. Следи за передачами и рывками и выбери, что это за гол, пока удар его не выдал.",
       howToPlay: ["Смотри, как атака складывается на доске.", "Выбери гол из четырёх вариантов.", "Посмотри настоящее видео и ответь на бонусный вопрос.", "Пять голов в день."],
-      reward: "Играй бесплатно без аккаунта; войди, чтобы получать монеты и XP за каждый гол, угаданный впервые.",
+      reward: "Играй бесплатно без аккаунта; войди, чтобы получать XP за каждый гол, угаданный впервые.",
     },
     pt: {
       metaTitle: "Adivinhe o gol",
@@ -1993,7 +1993,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       title: "Adivinhe o gol",
       intro: "Um gol famoso é reconstituído lance a lance em um quadro tático, com os nomes escondidos. Observe os passes e as corridas e escolha o gol antes que a finalização revele a resposta.",
       howToPlay: ["Acompanhe a jogada se formar no quadro.", "Escolha o gol entre quatro opções.", "Veja o lance real e responda à pergunta bônus.", "São cinco gols por dia."],
-      reward: "Jogue de graça sem uma conta; entre para ganhar moedas e XP por cada gol que adivinhar de primeira.",
+      reward: "Jogue de graça sem uma conta; entre para ganhar XP por cada gol que adivinhar de primeira.",
     },
     de: {
       metaTitle: "Tor erraten: Erkennst du das berühmte Tor?",
@@ -2001,7 +2001,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       title: "Tor erraten: Erkennst du das berühmte Tor?",
       intro: "Ein berühmtes Tor wird Schritt für Schritt auf dem Taktikboard nachgespielt, die Namen bleiben verborgen. Verfolge Pässe und Laufwege und wähle das Tor, bevor der Abschluss es verrät.",
       howToPlay: ["Sieh zu, wie der Spielzug auf dem Board entsteht.", "Wähle das Tor aus vier Möglichkeiten.", "Sieh den echten Clip und beantworte danach die Bonusfrage.", "Jeden Tag gibt es fünf Tore."],
-      reward: "Spiele ohne Konto kostenlos; melde dich an und sammle Münzen und XP für jedes Tor, das du beim ersten Versuch errätst.",
+      reward: "Spiele ohne Konto kostenlos; melde dich an und sammle XP für jedes Tor, das du beim ersten Versuch errätst.",
     },
     id: {
       metaTitle: "Tebak Gol Legendaris dari Papan Taktik | Quizball",
@@ -2009,7 +2009,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       title: "Tebak Gol",
       intro: "Gol terkenal diputar ulang di papan taktik, tahap demi tahap, dengan nama-nama disembunyikan. Amati operan dan pergerakannya, lalu pilih gol yang tepat sebelum penyelesaian akhirnya membocorkan jawaban.",
       howToPlay: ["Lihat rangkaian serangan terbentuk di papan.", "Pilih golnya dari empat opsi.", "Tonton cuplikan aslinya, lalu jawab pertanyaan bonus.", "Lima gol sehari."],
-      reward: "Main gratis tanpa akun. Masuk untuk mendapatkan koin dan XP saat pertama kali berhasil menebak setiap gol.",
+      reward: "Main gratis tanpa akun. Masuk untuk mendapatkan XP saat pertama kali berhasil menebak setiap gol.",
     },
     ar: {
       metaTitle: "خمن الهدف — سمِّ الهدف الشهير من لوحة الخطط",
@@ -2017,7 +2017,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       title: "خمن الهدف",
       intro: "يُعاد عرض هدف شهير على لوحة تدريب، حركةً تلو الأخرى، مع إخفاء أسماء اللاعبين. تتبّع التمريرات والتحركات، ثم اختر الهدف قبل أن تكشفه اللمسة الأخيرة.",
       howToPlay: ["شاهد بناء الهجمة على اللوحة.", "اختر الهدف من بين أربعة خيارات.", "شاهد المقطع الحقيقي، ثم أجب عن السؤال الإضافي.", "خمسة أهداف يوميًا."],
-      reward: "العب مجانًا من دون حساب؛ سجّل الدخول لكسب العملات ونقاط الخبرة مع كل هدف تتعرف عليه من المحاولة الأولى.",
+      reward: "العب مجانًا من دون حساب؛ سجّل الدخول لكسب نقاط الخبرة مع كل هدف تتعرف عليه من المحاولة الأولى.",
     },
     it: {
       metaTitle: "Indovina il gol dalla lavagna tattica | Quizball",
@@ -2033,7 +2033,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       title: "Devine le but : reconnais le but de légende",
       intro: "Un but célèbre se rejoue sur un tableau tactique, action après action, avec les noms cachés. Observe les passes et les courses, puis devine le but avant la finition.",
       howToPlay: ["Observe l’action se construire sur le tableau.", "Choisis le but parmi 4 propositions.", "Regarde le vrai clip, puis réponds à la question bonus.", "5 buts par jour."],
-      reward: "Joue gratuitement sans compte ; connecte-toi pour gagner des pièces et de l’XP à chaque but deviné du premier coup.",
+      reward: "Joue gratuitement sans compte ; connecte-toi pour gagner de l’XP à chaque but deviné du premier coup.",
     },
     el: {
       metaTitle: "Βρες το γκολ: αναγνωρίζεις το θρυλικό γκολ; | QuizBall",
@@ -2041,7 +2041,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       title: "Βρες το γκολ: αναγνωρίζεις το θρυλικό γκολ;",
       intro: "Ένα διάσημο γκολ αναπαράγεται στον πίνακα τακτικής, κίνηση κίνηση, με κρυμμένα ονόματα. Διάβασε τις πάσες και τις κινήσεις και διάλεξε ποιο είναι πριν αποκαλυφθεί το τελείωμα.",
       howToPlay: ["Παρακολούθησε τη φάση να ξεδιπλώνεται στο ταμπλό.", "Διάλεξε το γκολ από τέσσερις επιλογές.", "Δες το πραγματικό βίντεο και απάντησε στην επιπλέον ερώτηση.", "Πέντε γκολ κάθε μέρα."],
-      reward: "Παίξε δωρεάν χωρίς εγγραφή· συνδέσου για να κερδίζεις νομίσματα και XP όταν βρίσκεις πρώτος κάθε γκολ.",
+      reward: "Παίξε δωρεάν χωρίς εγγραφή· συνδέσου για να κερδίζεις XP όταν βρίσκεις πρώτος κάθε γκολ.",
     },
   }),
   mode("football-minesweeper", "/buscaminas", "buscaminas", {

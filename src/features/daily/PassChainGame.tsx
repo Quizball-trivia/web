@@ -23,6 +23,8 @@ type Link = { player: PassChainPlayer; viaClub: string; kind: LinkKind };
 type Locale = ReturnType<typeof useLocale>["locale"];
 /** A solved chain: how many links the player used and who they went through (start/target excluded). */
 type SolvedRoute = { links: number; via: string[] };
+/** A puzzle of a server-kept run also carries the links accepted so far. */
+type PuzzleView = PassChainSession["puzzles"][number] & { chain?: Link[] };
 type ResolveLink = (fromPlayerId: string, text: string, targetId: string, puzzleId: string, locale: Locale) => Promise<PassChainLinkResult>;
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
@@ -64,7 +66,7 @@ export function PassChainGame({
     : session.puzzles;
   const puzzleCount = verified ? verified.attempt.itemCount : session.puzzles.length;
   const [index, setIndex] = useState(() => verified?.startIndex ?? 0);
-  const [chain, setChain] = useState<Link[]>([]);
+  const [chain, setChain] = useState<Link[]>(() => verified?.item<PuzzleView>(verified.startIndex)?.chain ?? []);
   const [endClub, setEndClub] = useState<{ label: string; kind: LinkKind } | null>(null);
   const [state, setState] = useState<"playing" | "solved" | "revealed">("playing");
   const [answer, setAnswer] = useState("");
@@ -72,7 +74,11 @@ export function PassChainGame({
   const [error, setError] = useState<string | null>(null);
   const [timeLeft, setTimeLeft] = useState(() => verified?.startSeconds(session.secondsPerPuzzle) ?? session.secondsPerPuzzle);
   const [solvedCount, setSolvedCount] = useState(() => verified?.pointsBefore(verified.startIndex) ?? 0);
-  const [solvedRoutes, setSolvedRoutes] = useState<Record<string, SolvedRoute>>({});
+  // A resumed run also knows the routes of the chains already solved.
+  const [solvedRoutes, setSolvedRoutes] = useState<Record<string, SolvedRoute>>(() => Object.fromEntries(
+    Array.from({ length: verified?.startIndex ?? 0 }, (_, i) => ({ view: verified!.item<PuzzleView>(i), solved: verified!.reveal<{ solved?: boolean }>(i)?.solved }))
+      .flatMap(({ view, solved }) => (view && solved ? [[view.id, { links: (view.chain?.length ?? 0) + 1, via: (view.chain ?? []).map((l) => l.player.name) }] as const] : [])),
+  ));
   const [showQuit, setShowQuit] = useState(false);
   const [done, setDone] = useState(false);
 

@@ -1081,7 +1081,7 @@
     "statSniperDescription": "Zehn Fußballzahlen pro Tag. Schieb den Regler zu deiner Schätzung – je näher, desto mehr Punkte.",
     "coinsBadge": "Münzen",
     "passChainTitle": "Fußballer verbinden",
-    "passChainDescription": "Verknüpfe zwei Spieler über Mitspieler, die im selben Verein gespielt haben. Je weniger Verbindungen, desto mehr Punkte.",
+    "passChainDescription": "Verknüpfe zwei Spieler über Mitspieler, die im selben Verein gespielt haben. Nutze so wenige Verbindungen wie möglich.",
     "missingXiTitle": "Aufstellung erraten",
     "missingXiDescription": "Eine legendäre Startelf aus einem echten Match oder einer Saison. Die Namen auf den 11 Trikots sind verdeckt.",
     "missingXiSolo": "Solo spielen",
@@ -1093,7 +1093,7 @@
     "missingXiRule2": "Tippe auf ein Trikot und gib den Spieler ein, der dort in der Startelf stand. Der Nachname reicht; kleine Schreibfehler sind okay.",
     "missingXiRule3": "Bei einem richtigen Namen dreht sich das Trikot um. Ein falscher kostet dich einen deiner drei Fehlversuche.",
     "missingXiRule4": "Fülle alle 11 Positionen aus, bevor die Zeit oder deine drei Fehlversuche aufgebraucht sind.",
-    "missingXiRule5": "Schnellere Lösungen und weniger Fehlversuche bringen mehr Münzen und XP."
+    "missingXiRule5": "Jeder Spieler, den du richtig nennst, bringt einen Punkt."
   },
   "miniGames": {
     "hubTitle": "Minispiele",
@@ -3129,14 +3129,14 @@
     "versionToday": "Aktuelle Form",
     "free": "kostenlos",
     "unsold": "Keine Gebote",
-    "unsoldPenalty": "Alle, die ihn brauchten, zahlen {amount}. Er kommt später wieder.",
+    "unsoldPenalty": "Alle, die ihn brauchten, zahlen {amount}.",
     "mySquad": "Mein Kader",
     "previousSquad": "Vorheriger Kader",
     "nextSquad": "Nächster Kader",
     "searchBoard": "Suche {clock}",
     "searchTip1": "Alle starten mit 300 Mio. € und holen 11 Spieler. Gib sie klug aus.",
     "searchTip2": "Die Wertung eines Spielers bleibt verborgen, bis der Hammer fällt.",
-    "searchTip3": "Jedes Gebot setzt die Uhr auf 10 Sekunden zurück.",
+    "searchTip3": "Jedes Gebot setzt die Uhr auf 6 Sekunden zurück.",
     "searchTip4": "Nach der Auktion spielt dein Kader eine Liga, dann entscheidet das Finale über den Meister.",
     "academy": "Nachwuchsspieler",
     "squadsReady": "Die Kader sind komplett",
@@ -3540,7 +3540,7 @@
     },
     "chess": {
       "title": "Fußball-Schach",
-      "description": "Taktik im Ranglisten-1v1: Plane drei Züge und beantworte eine Frage. Die schnellere richtige Antwort zieht zuerst."
+      "description": "Taktik gegen den Computer: Plane drei Züge und beantworte eine Frage. Die schnellere richtige Antwort zieht zuerst."
     },
     "gamePage": {
       "howTo": "So spielst du",
@@ -3679,7 +3679,7 @@
   },
   "footballChess": {
     "badge": "Demnächst verfügbar",
-    "kicker": "Ranglisten-1v1",
+    "kicker": "Gegen den Computer",
     "tagline": "Plane drei Züge. Beantworte eine Frage. Die schnellere richtige Antwort zieht zuerst.",
     "intro": "Taktik trifft Fußballwissen. In jeder Runde planst du drei Züge für dein Team, dann beantworten du und dein Gegner dieselbe Fußballfrage. Keine Power-ups, keine Karten.",
     "boardCaption": "Dein Ausgewogen 2-3-1 gegen ein Konter 3-2-1. Die Punkte zeigen, wie weit dein Flügelspieler laufen kann.",

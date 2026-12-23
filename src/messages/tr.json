@@ -1081,7 +1081,7 @@
     "statSniperDescription": "Günde on futbol sayısı. Tahminine kaydır — ne kadar yaklaşırsan o kadar yüksek puan alırsın.",
     "coinsBadge": "Jeton",
     "passChainTitle": "Futbolcu Bağlantı Zinciri",
-    "passChainDescription": "Bir kulübü paylaşan takım arkadaşları aracılığıyla iki oyuncuyu bağla. Daha az bağlantı daha yüksek puan kazandırır.",
+    "passChainDescription": "Bir kulübü paylaşan takım arkadaşları aracılığıyla iki oyuncuyu bağla. Olabildiğince az bağlantı kullan.",
     "missingXiTitle": "İlk 11 Tahmin Etme",
     "missingXiDescription": "Efsanevi bir ilk 11, formalar boş bırakılmış. Her pozisyondaki oyuncuyu adlandır.",
     "missingXiSolo": "Tek başına oyna",
@@ -1093,7 +1093,7 @@
     "missingXiRule2": "Bir formaya dokun ve orada başlayan oyuncuyu yaz. Soyadı yeterli, küçük yazım hataları affedilir.",
     "missingXiRule3": "Doğru bir isim formayı çevirir. Yanlış bir isim, üç hakkından birini götürür.",
     "missingXiRule4": "XI'ı tamamlamak için saat dolmadan veya hakların bitmeden 11 oyuncuyu da doldur.",
-    "missingXiRule5": "Daha hızlı tamamlamalar ve daha az hata daha çok jeton ve XP kazandırır."
+    "missingXiRule5": "Bildiğin her oyuncu bir puan kazandırır."
   },
   "miniGames": {
     "hubTitle": "Mini Oyunlar",
@@ -3129,14 +3129,14 @@
     "versionToday": "Güncel form",
     "free": "bedava",
     "unsold": "Teklif gelmedi",
-    "unsoldPenalty": "Ona ihtiyacı olan herkes {amount} öder. Daha sonra tekrar gelecek.",
+    "unsoldPenalty": "Ona ihtiyacı olan herkes {amount} öder.",
     "mySquad": "Kadrom",
     "previousSquad": "Önceki kadro",
     "nextSquad": "Sonraki kadro",
     "searchBoard": "Aranıyor {clock}",
     "searchTip1": "Herkes 300 M€ ile başlar ve 11 oyuncu alır. Paranı akıllıca harca.",
     "searchTip2": "Oyuncunun reytingi tokmak inene kadar gizli kalır.",
-    "searchTip3": "Her teklif süreyi yeniden 10 saniyeye çeker.",
+    "searchTip3": "Her teklif süreyi yeniden 6 saniyeye çeker.",
     "searchTip4": "Açık artırmadan sonra kadron bir lig oynar, şampiyonu final belirler.",
     "academy": "Altyapı oyuncusu",
     "squadsReady": "Kadrolar tamamlandı",
@@ -3540,7 +3540,7 @@
     },
     "chess": {
       "title": "Futbol Satrancı",
-      "description": "Dereceli 1v1 taktik: üç hamle planla, bir soru yanıtla. En hızlı doğru cevap önce oynar."
+      "description": "Bilgisayara karşı taktik: üç hamle planla, bir soru yanıtla. En hızlı doğru cevap önce oynar."
     },
     "gamePage": {
       "howTo": "Nasıl oynanır",
@@ -3679,7 +3679,7 @@
   },
   "footballChess": {
     "badge": "Çok yakında",
-    "kicker": "Dereceli 1v1",
+    "kicker": "Bilgisayara karşı",
     "tagline": "Üç hamle planla. Bir soru yanıtla. En hızlı doğru cevap önce oynar.",
     "intro": "Taktik ve futbol bilgisi bir arada. Her turda takımın için üç hamle planlarsın, sonra sen ve rakibin aynı futbol sorusunu yanıtlarsınız. Güçlendirme yok, kart yok.",
     "boardCaption": "Senin Dengeli 2-3-1'in, rakibin Kontra 3-2-1'ine karşı. Noktalar kanat oyuncunun ne kadar koşabileceğini gösterir.",

@@ -30,7 +30,7 @@ import { upperText } from "@/lib/i18n/typography";
 import { useDailyAttempt } from "./verified/useDailyAttempt";
 
 type MoneyDropQuestion = MoneyDropSession["questions"][number];
-type MoneyDropView = Omit<MoneyDropQuestion, "correctAnswerIndex" | "clue"> & { hasClue: boolean; clue: string | null };
+type MoneyDropView = Omit<MoneyDropQuestion, "correctAnswerIndex" | "clue"> & { hasClue: boolean; clue: string | null; hiddenAnswers?: number[] };
 
 interface MoneyDropGameProps {
   session: MoneyDropSession;
@@ -258,17 +258,22 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
   const [showResult, setShowResult] = useState(false);
   const [hasConfirmed, setHasConfirmed] = useState(false);
   // Render-safe mirror of anyManualConfirmRef (refs must not be read in render).
-  const [hasEngaged, setHasEngaged] = useState(false);
+  const [hasEngaged, setHasEngaged] = useState(() => Boolean((verified?.attempt.run as Record<string, unknown> | null)?.manual));
   const [isAnimating, setIsAnimating] = useState(false);
   const [droppedAnswers, setDroppedAnswers] = useState<number[]>([]);
   const [showQuitDialog, setShowQuitDialog] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(QUESTION_TIME);
+  // A resumed question goes on with the time the server still gives it.
+  const [firstSeconds] = useState(() => verified?.startSeconds(QUESTION_TIME) ?? QUESTION_TIME);
+  const [firstIndex] = useState(currentQuestionIndex);
+  const secondsFor = useCallback((index: number) => (index === firstIndex ? firstSeconds : QUESTION_TIME), [firstIndex, firstSeconds, QUESTION_TIME]);
+  const [timeLeft, setTimeLeft] = useState(firstSeconds);
 
   const [fiftyFiftyUsed, setFiftyFiftyUsed] = useState(() => Boolean((verified?.attempt.run as Record<string, unknown> | null)?.fiftyUsed));
   const [clueUsed, setClueUsed] = useState(() => Boolean((verified?.attempt.run as Record<string, unknown> | null)?.clueUsed));
   const [changeQuestionUsed, setChangeQuestionUsed] = useState(() => Boolean((verified?.attempt.run as Record<string, unknown> | null)?.changeUsed));
-  const [hiddenAnswers, setHiddenAnswers] = useState<number[]>([]);
-  const [showClue, setShowClue] = useState(false);
+  // The lifelines already used on a resumed question still show.
+  const [hiddenAnswers, setHiddenAnswers] = useState<number[]>(() => verified?.item<MoneyDropView>(verified.startIndex)?.hiddenAnswers ?? []);
+  const [showClue, setShowClue] = useState(() => Boolean(verified?.item<MoneyDropView>(verified.startIndex)?.clue));
   const timeoutHandledRef = useRef(false);
   const deadlineRef = useRef<number | null>(null);
   const totalAllocatedRef = useRef(0);
@@ -281,7 +286,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
   // True once the player has manually confirmed at least one bet this run —
   // separates a player who engaged from a fully idle one when a timeout ends
   // the run (idle runs must score 0, or doing nothing would bank the maximum).
-  const anyManualConfirmRef = useRef(false);
+  const anyManualConfirmRef = useRef(hasEngaged);
   // Holds the pending auto-advance timer so a manual "Next" press can cancel it;
   // otherwise the stale callback fires on the next screen and skips a question.
   const autoAdvanceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -402,16 +407,17 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
 
   useEffect(() => {
     timeoutHandledRef.current = false;
-    deadlineRef.current = Date.now() + QUESTION_TIME * 1000;
+    const seconds = secondsFor(currentQuestionIndex);
+    deadlineRef.current = Date.now() + seconds * 1000;
     queueMicrotask(() => {
-      setTimeLeft(QUESTION_TIME);
+      setTimeLeft(seconds);
     });
-  }, [QUESTION_TIME, currentQuestionIndex]);
+  }, [secondsFor, currentQuestionIndex]);
 
   useEffect(() => {
     if (showResult || isAnimating || hasConfirmed) return;
     if (deadlineRef.current === null) {
-      deadlineRef.current = Date.now() + QUESTION_TIME * 1000;
+      deadlineRef.current = Date.now() + secondsFor(currentQuestionIndex) * 1000;
     }
     const timer = setInterval(() => {
       const remainingSeconds = Math.max(0, Math.ceil((deadlineRef.current! - Date.now()) / 1000));
@@ -434,7 +440,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
 
     return () => clearInterval(timer);
   }, [
-    QUESTION_TIME,
+    secondsFor,
     currentQuestionIndex,
     hasConfirmed,
     isAnimating,

@@ -1081,7 +1081,7 @@
     "statSniperDescription": "Dix chiffres du foot par jour. Fais glisser jusqu’à ta réponse : plus tu es proche, plus tu marques de points.",
     "coinsBadge": "Pièces",
     "passChainTitle": "Relie les joueurs",
-    "passChainDescription": "Relie deux joueurs en passant par des coéquipiers qui ont joué dans le même club. Moins il y a de liens, plus ton score est élevé.",
+    "passChainDescription": "Relie deux joueurs en passant par des coéquipiers qui ont joué dans le même club. Utilise le moins de liens possible.",
     "missingXiTitle": "Devine le 11",
     "missingXiDescription": "Un onze de départ légendaire aux maillots sans nom. Devine chaque joueur à son poste.",
     "missingXiSolo": "Jouer en solo",
@@ -1093,7 +1093,7 @@
     "missingXiRule2": "Touche un maillot et saisis le nom du joueur titulaire à ce poste. Son nom de famille suffit ; les petites fautes de frappe sont acceptées.",
     "missingXiRule3": "Une bonne réponse retourne le maillot. Une mauvaise te coûte l’une de tes trois erreurs.",
     "missingXiRule4": "Trouve les 11 joueurs avant la fin du chrono ou de tes essais pour compléter le onze.",
-    "missingXiRule5": "Plus tu vas vite et moins tu fais d’erreurs, plus tu gagnes de pièces et d’XP."
+    "missingXiRule5": "Chaque joueur trouvé rapporte un point."
   },
   "miniGames": {
     "hubTitle": "Mini-jeux",
@@ -3129,14 +3129,14 @@
     "versionToday": "Forme actuelle",
     "free": "gratuit",
     "unsold": "Aucune enchère",
-    "unsoldPenalty": "Tous ceux qui en avaient besoin paient {amount}. Il reviendra plus tard.",
+    "unsoldPenalty": "Tous ceux qui en avaient besoin paient {amount}.",
     "mySquad": "Mon effectif",
     "previousSquad": "Effectif précédent",
     "nextSquad": "Effectif suivant",
     "searchBoard": "Recherche {clock}",
     "searchTip1": "Tout le monde commence avec 300 M€ et recrute 11 joueurs. Dépense-les bien.",
     "searchTip2": "La note d’un joueur reste cachée jusqu’au coup de marteau.",
-    "searchTip3": "Chaque enchère remet le chrono à 10 secondes.",
+    "searchTip3": "Chaque enchère remet le chrono à 6 secondes.",
     "searchTip4": "Après les enchères, ton équipe joue un championnat, puis la finale désigne le champion.",
     "academy": "Joueur du centre de formation",
     "squadsReady": "Les effectifs sont complets",
@@ -3540,7 +3540,7 @@
     },
     "chess": {
       "title": "Échecs du Foot",
-      "description": "Tactique en 1v1 classé : prévois trois coups, réponds à une question. La bonne réponse la plus rapide joue en premier."
+      "description": "Tactique contre l’ordinateur : prévois trois coups, réponds à une question. La bonne réponse la plus rapide joue en premier."
     },
     "gamePage": {
       "howTo": "Comment jouer",
@@ -3679,7 +3679,7 @@
   },
   "footballChess": {
     "badge": "Bientôt disponible",
-    "kicker": "1v1 classé",
+    "kicker": "Contre l’ordinateur",
     "tagline": "Prévois trois coups. Réponds à une question. La bonne réponse la plus rapide joue en premier.",
     "intro": "La tactique rencontre la culture foot. À chaque manche, tu prévois trois coups pour ton équipe, puis toi et ton adversaire répondez à la même question. Pas de bonus, pas de cartes.",
     "boardCaption": "Ton Équilibre 2-3-1 face à un Contre 3-2-1. Les points montrent jusqu’où ton ailier peut courir.",
