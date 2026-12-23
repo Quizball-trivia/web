@@ -88,8 +88,6 @@ export const CONTENT: Content = {
   numerics: NUMERICS,
 };
 
-export const ROOM_DECK: CardId[] = [];
-
 export interface Frame {
   /** ms after the scene starts. */
   at: number;
@@ -143,7 +141,7 @@ export class MatchBuilder {
   }
 
   restart(kickoff: DuelSide): this {
-    this.run((now) => ({ type: 'RESTART', categoryPool: this.pool, decks: { player: ROOM_DECK, opponent: ROOM_DECK }, windowMode: 'question', now }));
+    this.run((now) => ({ type: 'RESTART', categoryPool: this.pool, decks: null, windowMode: 'question', now }));
     return this.patch({ kickoff });
   }
 
@@ -155,7 +153,7 @@ export class MatchBuilder {
   draftIntro(kickoff: DuelSide): this {
     const pool = this.pool.slice(0, 14).map((c) => c.id);
     this.run((now) => ({
-      type: 'RESTART', categoryPool: this.pool, decks: { player: ROOM_DECK, opponent: ROOM_DECK }, windowMode: 'question', now,
+      type: 'RESTART', categoryPool: this.pool, decks: null, windowMode: 'question', now,
       draft: { pool, stats: { player: storyStats(pool, 1), opponent: storyStats(pool, 2) } },
     }));
     this.patch({ kickoff });

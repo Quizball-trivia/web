@@ -87,7 +87,7 @@ const KICK_OFF_STEPS = STEPS.filter((step) => step.status === "live" && !KICK_OF
 
 const ALL: StudioGame[] = [
   // ── ranked games ──
-  { key: "sky-shot", name: "Longshot", cover: { flow: "kicks", after: 3 }, flows: [
+  { key: "sky-shot", name: "Longshot", cover: { flow: "daily", press: 1, after: 6 }, flows: [
     play("daily", "Play the daily", "Solo", (ctx) => <SkyShotLocal locale={ctx.locale} onExit={() => ctx.log("exit")} />),
     screen("kicks", "The ball in flight: every height", "Scenes", () => <SkyShotKicks />, { devOnly: true }),
     screen("results", "Results", "Results", () => <SkyShotResults />, { devOnly: true }),
@@ -160,27 +160,27 @@ const ALL: StudioGame[] = [
     ...fromPlayground("pistas"),
   ] },
   { key: "conexiones", name: "Football Connections", cover: { flow: "conexiones.solo.right", after: 2 }, flows: fromPlayground("conexiones", { names: { "duel.live": "Play a 1v1 vs a bot", "duel.live-bot-first": "Play a 1v1, the bot starts" } }) },
-  { key: "guess-the-goal", name: "Guess the Goal", cover: { flow: "daily", after: 5 }, flows: [play("daily", "Play the daily", "Solo", (ctx) => <GuessTheGoalLocal onExit={() => ctx.log("exit")} />)] },
+  { key: "guess-the-goal", name: "Guess the Goal", cover: { flow: "daily", press: 1, after: 4 }, flows: [play("daily", "Play the daily", "Solo", (ctx) => <GuessTheGoalLocal onExit={() => ctx.log("exit")} />)] },
   { key: "career-path", name: "Career Path", cover: { flow: "stage.career-duel", after: 12 }, flows: [demo("daily-careerPath"), stage("career-duel", "Play a friend duel vs a bot")] },
   { key: "minuto", name: "What Minute?", cover: { flow: "stage.minute", after: 12 }, flows: [
     stage("minute", "Play a 1v1 vs a bot"),
     play("daily", "Play the daily", "Solo", (ctx) => <MinutoLocal locale={ctx.locale} onExit={() => ctx.log("exit")} />),
   ] },
   { key: "countdown", name: "Countdown", cover: { flow: "stage.countdown-duel", after: 12 }, flows: [demo("daily-countdown"), stage("countdown-duel", "Play a friend duel vs a bot")] },
-  { key: "grid-daily", name: "Daily Tic Tac Toe", cover: { flow: "stage.ttt-daily", after: 8 }, flows: [stage("ttt-daily", "Play the daily", "Solo")] },
+  { key: "grid-daily", name: "Daily Tic Tac Toe", cover: { flow: "stage.ttt-daily", press: 1, after: 5 }, flows: [stage("ttt-daily", "Play the daily", "Solo")] },
   { key: "missing-xi", name: "Missing XI", cover: { flow: "demo.daily-missingXi", after: 8 }, flows: [demo("daily-missingXi")] },
   { key: "money-drop", name: "Money Drop", cover: { flow: "demo.daily-moneyDrop", after: 8 }, flows: [demo("daily-moneyDrop")] },
   { key: "pass-chain", name: "Pass Chain", cover: { flow: "demo.daily-passChain", after: 8 }, flows: [demo("daily-passChain")] },
   { key: "card-detective", name: "Card Detective", cover: { flow: "demo.daily-cardDetective", after: 8 }, flows: [demo("daily-cardDetective")] },
-  { key: "football-race", name: "Football Horserace", cover: { flow: "carrera.room.live-4", after: 14 }, flows: fromPlayground("carrera", {
+  { key: "football-race", name: "Football Horserace", cover: { flow: "carrera.room.live-4", after: 28 }, flows: fromPlayground("carrera", {
     drop: ["solo.daily-tomorrow", "solo.invented", "duel.live-2-classic", "duel.live-2-copa", "duel.live-2-invented", "room.live-3-video", "room.live-4-invented"],
     names: { "solo.daily": "Play the daily", "duel.live-2": "Play a 1v1 vs a bot", "room.live-3": "Play with 2 bots", "room.live-4": "Play with 3 bots" },
   }) },
 
   // ── board games and rooms ──
-  { key: "codenames", name: "Football Codenames", cover: { flow: "codenames-words.room.live-4", after: 12 }, flows: fromPlayground("codenames-words", { names: { "room.live-pictures": "Play a friend room, on pictures" } }) },
-  { key: "football-treble", name: "Football Treble", cover: { flow: "table", after: 10 }, flows: [play("table", "Play a table vs three bots", "4 players", (ctx) => <TrebleVsBots locale={ctx.locale} />)] },
-  { key: "football-chess", name: "Football Chess", cover: { flow: "match", after: 6 }, flows: [play("match", "Play a match vs a bot", "1v1", () => <ChessVsBot />)] },
+  { key: "codenames", name: "Football Codenames", cover: { flow: "codenames-words.room.live-4", press: 1, after: 10 }, flows: fromPlayground("codenames-words", { names: { "room.live-pictures": "Play a friend room, on pictures" } }) },
+  { key: "football-treble", name: "Football Treble", cover: { flow: "table", press: 1, after: 10 }, flows: [play("table", "Play a table vs three bots", "4 players", (ctx) => <TrebleVsBots locale={ctx.locale} />)] },
+  { key: "football-chess", name: "Football Chess", cover: { flow: "match", press: 1, after: 8 }, flows: [play("match", "Play a match vs a bot", "1v1", () => <ChessVsBot />)] },
   { key: "ultimo", name: "Last Answer Standing", cover: { flow: "ultimo.duel.my-turn", after: 3 }, flows: [
     play("daily", "Play alone", "Solo", (ctx) => <UltimoLocal locale={ctx.locale} onExit={() => ctx.log("exit")} />, { hint: ANY_NAME }),
     ...fromPlayground("ultimo"),
@@ -191,7 +191,7 @@ const ALL: StudioGame[] = [
   ] },
 
   // ── live ──
-  { key: "orshabatoba", name: "Orshabatoba (Monday live show)", cover: { flow: "night", after: 14 }, flows: [play("night", "Play a whole show with a simulated crowd", "Live", () => <LiveShow />)] },
+  { key: "orshabatoba", name: "Orshabatoba (Monday live show)", cover: { flow: "night", after: 14 }, flows: [play("night", "Play a whole show with a simulated crowd", "Live", (ctx) => <LiveShow cover={ctx.cover} />)] },
 ];
 
 const dev = process.env.NODE_ENV === "development";

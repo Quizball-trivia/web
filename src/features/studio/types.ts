@@ -28,7 +28,7 @@ export interface StudioGame {
   /** The game's key in HQ's games list (backend harness.games.ts), or its own key when HQ does not list it yet. */
   key: string;
   name: string;
-  /** The picture on its card: this flow, so many seconds after it opened, with the game well under way. */
-  cover?: { flow: string; after: number };
+  /** The picture on its card: this flow with the game well under way. `press`: how many times its main button is pressed first (Start). */
+  cover?: { flow: string; press?: number; after: number };
   flows: StudioFlow[];
 }

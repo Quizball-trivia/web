@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { MatchBuilder } from "@/features/zone-match/storyboard/storyboard.fixtures";
 import { feedOf, flowPath } from "../protocol";
 import type { StudioGame } from "../types";
 
@@ -27,6 +28,9 @@ describe("Game Studio's list of games", () => {
     const kickOff = (await catalogue()).find((g) => g.key === "zone-match")!;
     expect(kickOff.flows.length).toBeGreaterThan(40);
     expect(kickOff.flows.filter((f) => /\bcard-|fifty|substitution|\bfog\b|second ball/i.test(`${f.id} ${f.name}`)).map((f) => f.id)).toEqual([]);
+    // Its sample matches too: an empty deck is filled at random, no deck means no cards.
+    const match = new MatchBuilder(1_000).intro("player").pick().state;
+    expect([match.battleStep, match.deck]).toEqual(["mcq", { player: [], opponent: [] }]);
   }, 60_000);
 
   it("shares one game as a concept: only what can be played, nothing from a development page", async () => {
