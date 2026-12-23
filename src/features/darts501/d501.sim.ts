@@ -78,7 +78,7 @@ export const soloGiveUp = (cat: SimCategory, s: D501SoloState): D501SoloState =>
 /** `round`: seats that already threw in this round (a checkout lets the rest of the round throw). */
 export interface RoomSim { categories: SimCategory[]; view: D501View; now: number; round: number[]; pro: boolean }
 const INTRO_MS = 3_000;
-const LEG_END_MS = 4_000;
+const LEG_END_MS = 6_000;
 
 const legsToWin = (v: D501View) => (v.format === "duel" ? Math.floor(v.legs / 2) + 1 : v.legs);
 const canThrow = (v: D501View, seat: number) => v.seats[seat].status !== "withdrawn" && v.seats[seat].remaining > 0 && v.seats[seat].dartsUsed < v.maxDarts;

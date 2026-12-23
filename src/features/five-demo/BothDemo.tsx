@@ -23,7 +23,7 @@ const ROUNDS: { clubs: [ClubView, ClubView]; players: string[] }[] = [
 const TO_WIN = 3;
 const COUNT_MS = 3_000;
 const RACE_MS = 10_000;
-const REVEAL_MS = 7_000;
+const REVEAL_MS = 5_000;
 
 const seatsWith = (scores: readonly number[]) => [0, 1].map((seat) => ({ seat, status: 'in' as const, answered: false, score: scores[seat] }));
 const start = (round: number, scores: readonly number[], results: SharedPlayerResult[]): SharedPlayerView => ({
@@ -72,7 +72,7 @@ export function BothDemo({ auto, tier, locale }: DemoProps) {
       setView((v) => {
         if (v.phase !== 'race') return v;
         const hit = ROUNDS[v.round].players.find((p) => sameName(c.text, p));
-        return hit ? reveal(v, 0, hit) : { ...v, myAttempt: v.myAttempt + 1, myLast: { attempt: v.myAttempt, kind: 'wrong', text: c.text }, myLockedUntil: inMs(1_500) };
+        return hit ? reveal(v, 0, hit) : { ...v, myAttempt: v.myAttempt + 1, myLast: { attempt: v.myAttempt, kind: 'wrong', text: c.text }, myLockedUntil: inMs(1_000) };
       });
       return true;
     },

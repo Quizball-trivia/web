@@ -151,7 +151,7 @@ const ALL: StudioGame[] = [
     stage("tenable", "Play a 1v1 vs a bot"),
     ...fromPlayground("tenable", { drop: ["solo.live-2", "duel.live-1v1"], names: { "solo.live-1": "Play the daily", "room.live-6": "Play with 5 bots (one leaves)" } }),
   ] },
-  { key: "shared-player", name: "Played for Both", cover: { flow: "stage.both", after: 22 }, flows: [
+  { key: "shared-player", name: "Played for Both", cover: { flow: "stage.both", after: 19 }, flows: [
     stage("both", "Play a 1v1 vs a bot"),
     play("daily", "Play the daily", "Solo", (ctx) => <SharedPlayerLocal locale={ctx.locale} onExit={() => ctx.log("exit")} />, { hint: ANY_NAME }),
   ] },
@@ -167,7 +167,7 @@ const ALL: StudioGame[] = [
     stage("darts", "Play a 1v1 vs a bot"),
     ...fromPlayground("football501", { drop: ["solo.live-pro", "duel.live-1v1"], names: { "solo.live": "Play the daily", "room.live-6": "Play with 5 bots (one leaves)" } }),
   ] },
-  { key: "dato-falso", name: "Football Odd One Out", cover: { flow: "stage.odd", after: 12 }, flows: [
+  { key: "dato-falso", name: "Football Odd One Out", cover: { flow: "stage.odd", after: 10 }, flows: [
     stage("odd", "Play a 1v1 vs a bot"),
     ...fromPlayground("datofalso", { drop: ["duel.live-1v1"], names: { "solo.live": "Play the daily", "room.live-6": "Play with 5 bots (one leaves)" } }),
   ] },
@@ -184,7 +184,7 @@ const ALL: StudioGame[] = [
   { key: "conexiones", name: "Football Connections", cover: { flow: "conexiones.solo.right", after: 2 }, flows: fromPlayground("conexiones", { names: { "duel.live": "Play a 1v1 vs a bot", "duel.live-bot-first": "Play a 1v1, the bot starts" } }) },
   { key: "guess-the-goal", name: "Guess the Goal", cover: { flow: "daily", press: 1, after: 4 }, flows: [play("daily", "Play the daily", "Solo", (ctx) => <GuessTheGoalLocal onExit={() => ctx.log("exit")} />)] },
   { key: "career-path", name: "Career Path", cover: { flow: "stage.career-duel", after: 12 }, flows: [demo("daily-careerPath"), stage("career-duel", "Play a friend duel vs a bot")] },
-  { key: "minuto", name: "What Minute?", cover: { flow: "stage.minute", after: 12 }, flows: [
+  { key: "minuto", name: "What Minute?", cover: { flow: "stage.minute", after: 10 }, flows: [
     stage("minute", "Play a 1v1 vs a bot"),
     play("daily", "Play the daily", "Solo", (ctx) => <MinutoLocal locale={ctx.locale} onExit={() => ctx.log("exit")} />),
   ] },
