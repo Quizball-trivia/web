@@ -7,7 +7,7 @@ const training = (locale: keyof typeof messages) => (messages[locale] as { train
 
 describe('training copy (auction + grid)', () => {
   it('has every tooltip and offer string in all four locales', () => {
-    const keys = new Set<string>(['offerAuctionTitleRest', 'offerAuctionDescription', 'offerAuctionPlayCta', 'offerAuctionSkipCta', 'auctionFinish', 'auctionReplay', 'auctionSignUp', 'auctionYou', 'skipTraining', 'gotIt', 'offerTitlePrefix', 'offerGridTitleRest', 'offerGridDescription', 'offerGridPlayCta', 'offerGridSkipCta', 'gridFinish', 'gridReplay', 'gridSignUp', 'gridClaimsLabel']);
+    const keys = new Set<string>(['offerAuctionTitleRest', 'offerAuctionDescription', 'offerAuctionPlayCta', 'offerAuctionSkipCta', 'auctionFinish', 'auctionReplay', 'auctionSignUp', 'auctionYou', 'skipTraining', 'gotIt', 'offerTitlePrefix', 'gridFinish', 'gridReplay', 'gridSignUp', 'gridClaimsLabel']);
     for (const def of [...Object.values(AUCTION_TRAINING_TOOLTIPS), ...Object.values(GRID_TRAINING_TOOLTIPS)]) {
       keys.add(def.titleKey.replace('training.', ''));
       keys.add(def.messageKey.replace('training.', ''));

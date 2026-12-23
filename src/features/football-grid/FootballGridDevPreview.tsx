@@ -44,7 +44,6 @@ import {
   SearchScreen,
 } from './FootballGridFlowScreen';
 import { CriterionAsset } from './components/CriterionAsset';
-import { FootballGridModeModal } from './components/FootballGridModeModal';
 
 function criterion(
   id: string,
@@ -153,8 +152,7 @@ export type ScenarioId =
   | 'win'
   | 'loss'
   | 'draw'
-  | 'packs'
-  | 'mode-modal';
+  | 'packs';
 
 export const SCENARIOS: Array<{
   id: ScenarioId;
@@ -165,7 +163,6 @@ export const SCENARIOS: Array<{
   { id: 'board-labels', label: 'Labels + La Liga logo', group: 'Match', icon: LayoutGrid },
   { id: 'long-labels', label: 'Long clues + portraits', group: 'Match', icon: LayoutGrid },
   { id: 'packs', label: 'League packs (draft release)', group: 'Content', icon: LayoutGrid },
-  { id: 'mode-modal', label: 'Mode modal + league picker', group: 'Content', icon: Flag },
   { id: 'searching', label: 'Finding opponent', group: 'Matchmaking', icon: Search },
   { id: 'pairing', label: 'Building board', group: 'Matchmaking', icon: LayoutGrid },
   { id: 'handoff', label: 'Opponent found', group: 'Matchmaking', icon: CheckCircle2 },
@@ -393,7 +390,6 @@ export function ScenarioSurface({ scenario }: { scenario: ScenarioId }) {
     return <FootballGridNoticeScreen kind="unavailable" title={copy.unavailable} body={copy.unavailableBody} actionLabel={copy.retry} onAction={() => undefined} />;
   }
   if (scenario === 'packs') return <PackBrowserScenario />;
-  if (scenario === 'mode-modal') return <ModeModalScenario />;
   if (scenario === 'win' || scenario === 'loss' || scenario === 'draw') return <ResultScenario outcome={scenario} />;
   return <MatchScenario key={scenario} scenario={scenario} />;
 }
@@ -532,32 +528,6 @@ function PackBrowserScenario() {
           ))}
         </div>
       </div>
-    </main>
-  );
-}
-
-function ModeModalScenario() {
-  const [open, setOpen] = useState(true);
-  return (
-    <main className="grid min-h-dvh place-items-center bg-surface-page-alt text-white">
-      {!open && (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="rounded-2xl bg-brand-yellow px-6 py-3 font-poppins font-black uppercase text-black"
-        >
-          Reopen mode modal
-        </button>
-      )}
-      <FootballGridModeModal
-        isOpen={open}
-        onOpenChange={setOpen}
-        onFindOnline={(pack) => {
-          // Workshop: show the chosen pack instead of navigating.
-          console.log('[dev] would queue for pack:', pack);
-          setOpen(false);
-        }}
-      />
     </main>
   );
 }

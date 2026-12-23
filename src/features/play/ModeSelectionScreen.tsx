@@ -338,7 +338,6 @@ export function ModeSelectionScreen({
   onRankedIntercept,
   trainingOffer,
   auctionTraining,
-  gridTraining,
   matchStatsSummary = null,
   rankedProfile,
   rankedProfileLoading = false,
@@ -359,7 +358,7 @@ export function ModeSelectionScreen({
   }, []);
   const { isEventMode } = useActiveEventMode();
   const { openRankedFlow, openFriendly, openGridCard, openAuctionCard, openCodenamesCard, rankedDemoOpen, modals } = usePlayModeFlows({
-    onSelectMode, initialMode, onRankedIntercept, trainingOffer, auctionTraining, gridTraining,
+    onSelectMode, initialMode, onRankedIntercept, trainingOffer, auctionTraining,
   });
   // Seeded false so the server and the first client render agree; the
   // session check runs after hydration and only then triggers the entrance.

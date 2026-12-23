@@ -74,11 +74,6 @@ vi.mock("@/features/auction/components/AuctionModeModal", () => ({
     <button onClick={onFindOnline}>Auction online</button>
   ),
 }));
-vi.mock("@/features/football-grid/components/FootballGridModeModal", () => ({
-  FootballGridModeModal: ({ onFindOnline }: { onFindOnline: (pack: string) => void }) => (
-    <button onClick={() => onFindOnline("european")}>Grid online</button>
-  ),
-}));
 vi.mock("@/features/codenames/CodenamesModeModal", () => ({ CodenamesModeModal: () => null }));
 vi.mock("@/features/marketing/public/PracticeLayer", () => ({ PracticeDemo: () => null }));
 vi.mock("../RankedModeModal", () => ({ RankedModeModal: () => null }));
@@ -91,6 +86,7 @@ vi.mock("../PlayModeScreen", async () => {
       return (
         <>
           <button onClick={flows.openRankedFlow}>Kick Off card</button>
+          <button onClick={flows.openGridCard}>Grid online</button>
           {flows.modals}
         </>
       );
