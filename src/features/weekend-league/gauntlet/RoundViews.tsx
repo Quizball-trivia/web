@@ -1,6 +1,6 @@
 'use client';
 
-// The question screens of the live Weekend League flow (WlLiveFlow.tsx).
+// Question screens shared by Weekend League, the career path games and the live show.
 
 import { useState } from 'react';
 import Image from 'next/image';
