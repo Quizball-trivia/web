@@ -84,7 +84,8 @@ import { challengeOpen, useRealtimeFootballGrid } from './realtime/useRealtimeFo
 import type { Locale } from '@/lib/i18n/messages';
 import { criterionLabel as localizedCriterionLabel } from './criterionLabel';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
-import { localizedPlayerName } from '@/lib/football-grid/playerName';
+import { claimedPlayerName, localizedPlayerName } from '@/lib/football-grid/playerName';
+import { ALREADY_USED_NAME } from './stage/gridStage.copy';
 import { labelColon } from "@/lib/i18n/typography";
 
 export const FOOTBALL_GRID_COPY = {
@@ -1684,7 +1685,6 @@ export function MatchBoard({
   renderPortrait?: (claim: FootballGridClaimState) => ReactNode;
 }) {
   const claims = useMemo(() => new Map(state.claims.map((claim) => [claim.cellIndex, claim])), [state.claims]);
-  const claimName = (claim: FootballGridClaimState) => (claim.displayName ? localizedPlayerName(locale, claim.displayName, claim) : null);
   const isMyTurn = state.phase === 'turn' && state.currentPlayerUserId === (activeUserId ?? selfUserId) && !challengeOpen(state);
   return (
     <motion.div
@@ -1704,7 +1704,7 @@ export function MatchBoard({
         ...state.board.columns.map((column, columnIndex) => {
           const cellIndex = rowIndex * 3 + columnIndex;
           const claim = claims.get(cellIndex);
-          const name = claim && (claimName(claim) ?? claim.displayName ?? FOOTBALL_GRID_COPY[locale].claimed);
+          const name = claim && (claimedPlayerName([claim], claim.cellIndex, locale) ?? FOOTBALL_GRID_COPY[locale].claimed);
           const guided = selectableCells !== null && selectableCells.includes(cellIndex);
           const takeable = Boolean(claim) && Boolean(takeableCells?.includes(cellIndex));
           const selectable = isMyTurn && (!claim || takeable) && (selectableCells === null || guided);
@@ -1960,6 +1960,7 @@ export function FootballGridTurnPanel({
   pending = false,
   feedback,
   refusal = null,
+  usedName = null,
   reportableAttempt,
   alreadyReported = false,
   onReport,
@@ -1980,6 +1981,8 @@ export function FootballGridTurnPanel({
   feedback?: FootballGridCommandResultPayload['outcome'];
   /** The player's own answer that just ended their turn, and why it was refused: shown while the rival is to move. */
   refusal?: 'wrong' | 'already_used' | null;
+  /** Who an "already used" answer named, when known. */
+  usedName?: string | null;
   reportableAttempt?: string | null;
   alreadyReported?: boolean;
   onReport?: (attemptId: string) => void;
@@ -1993,6 +1996,7 @@ export function FootballGridTurnPanel({
   portalSheet?: boolean;
 }) {
   const copy = FOOTBALL_GRID_COPY[locale];
+  const alreadyUsed = usedName ? ALREADY_USED_NAME[locale](usedName) : copy.alreadyUsed;
   // The footballer, not his place in the list: names still arriving can move him.
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const [suggestionsDismissed, setSuggestionsDismissed] = useState(false);
@@ -2216,7 +2220,7 @@ export function FootballGridTurnPanel({
             {/* Why the player's own answer was refused: the turn has already passed, so it is said here too. */}
             {refusal && (
               <p role="status" data-grid-refusal={refusal} className={cn('mt-1.5 font-poppins text-xs font-bold normal-case', refusal === 'already_used' ? 'text-brand-yellow' : 'text-white/70')}>
-                {refusal === 'already_used' ? copy.alreadyUsed : copy.wrong}
+                {refusal === 'already_used' ? alreadyUsed : copy.wrong}
               </p>
             )}
           </motion.div>
@@ -2229,7 +2233,7 @@ export function FootballGridTurnPanel({
               {feedback === 'correct' && <span className="text-brand-green-light"><Check className="mr-1 inline size-3.5" />{copy.correct}</span>}
               {feedback === 'wrong' && <span className="text-brand-red-soft">{copy.wrong}</span>}
               {feedback === 'ambiguous' && <span className="text-brand-yellow">{copy.ambiguous}</span>}
-              {feedback === 'already_used' && <span className="text-brand-red-soft">{copy.alreadyUsed}</span>}
+              {feedback === 'already_used' && <span className="text-brand-red-soft">{alreadyUsed}</span>}
             </div>
             {reportableAttempt && feedback !== 'correct' && feedback !== 'pass' && !feedback?.startsWith('draw_') && onReport && (
               <button
@@ -3072,6 +3076,7 @@ export function FootballGridFlowScreen() {
             pending={commandBusy}
             feedback={feedback}
             refusal={ownRefusal}
+            usedName={claimedPlayerName(state.claims, usedCellOf(state, commandResult), locale)}
             reportableAttempt={reportableAttempt}
             alreadyReported={alreadyReported}
             onReport={grid.actions.reportMissingAnswer}

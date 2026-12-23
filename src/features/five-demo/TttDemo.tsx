@@ -8,6 +8,7 @@ import { FOOTBALL_GRID_COPY, FootballGridTurnPanel, GridHud, GridResultHero, Mat
 import { GRID_WALL_WIN_HOLD_MS } from '@/features/football-grid/stage/gridWall';
 import { GridWallStage, type GridMiss } from '@/features/football-grid/stage/GridWallStage';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
+import { claimedPlayerName } from '@/lib/football-grid/playerName';
 import { KICK_LAND_MS } from '@/features/stage/stageTiming';
 import type { StageTierChoice } from '@/features/stage/stageTier';
 import { useMyLoadout } from '@/features/stage/myLoadout';
@@ -99,7 +100,8 @@ export function TttDemo({ auto, tier, reduced }: { auto: Autopilot; tier: StageT
           renderPortrait={(c) => <AvatarDisplay customization={footballerFace(c.displayName ?? c.footballPlayerId)} size="sm" className="size-12 bg-white/15 ring-2 ring-white/60" />} />
       )}
       foot={!over && <FootballGridTurnPanel state={grid} locale={locale} isMyTurn={mineToPlay} selectedCell={selected} answer={answer} onAnswerChange={setAnswer} onSubmit={submit} onCancel={() => setPicked(null)} roster={roster}
-        refusal={missBy === 'you' && state.note?.by === 'you' && (state.note.code === 'used' || state.note.code === 'wrong') ? (state.note.code === 'used' ? 'already_used' : 'wrong') : null} />}
+        refusal={missBy === 'you' && state.note?.by === 'you' && (state.note.code === 'used' || state.note.code === 'wrong') ? (state.note.code === 'used' ? 'already_used' : 'wrong') : null}
+        usedName={claimedPlayerName(grid.claims, usedAt, locale)} />}
       overlay={result && over && (
         <div className="fixed inset-x-0 bottom-0 z-[60] mx-auto w-full max-w-[28rem] px-4 pb-6 pt-12 text-center" style={{ background: 'linear-gradient(to top, rgba(5,11,18,0.97) 72%, rgba(5,11,18,0))' }}>
           <GridResultHero copy={copy} title={completionTitle(grid.completionReason, won, state.status === 'drawn', copy, gridSeries(state), SELF_ID)} tone={state.status === 'drawn' ? 'draw' : won ? 'win' : 'loss'}
