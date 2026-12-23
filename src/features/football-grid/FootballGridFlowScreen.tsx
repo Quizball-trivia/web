@@ -79,7 +79,7 @@ import { AnimatedCounter } from '@/features/game/results/AnimatedCounter';
 import { CoinRewardChip, RewardChip } from '@/features/game/results/RankedProgressionPanel';
 import { CriterionAsset } from './components/CriterionAsset';
 import { criterionPresentation } from './criterionPresentation';
-import { BOTH_CLUES_EXPLANATION, criterionExplanation } from './criterionExplanation';
+import { BOTH_CLUES_EXPLANATION, ONCE_PER_BOARD_EXPLANATION, criterionExplanation } from './criterionExplanation';
 import { challengeOpen, useRealtimeFootballGrid } from './realtime/useRealtimeFootballGrid';
 import type { Locale } from '@/lib/i18n/messages';
 import { criterionLabel as localizedCriterionLabel } from './criterionLabel';
@@ -2285,6 +2285,7 @@ export function GridRulesPanel({ board, locale }: { board: FootballGridState['bo
           </li>
         ))}
         <li className="border-l-2 border-white/15 pl-3 text-[13px] leading-relaxed text-white/60">{BOTH_CLUES_EXPLANATION[locale]}</li>
+        <li className="border-l-2 border-white/15 pl-3 text-[13px] leading-relaxed text-white/60">{ONCE_PER_BOARD_EXPLANATION[locale]}</li>
       </ul>
     </details>
   );

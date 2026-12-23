@@ -1658,7 +1658,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       metaDescription: "Play Football Tic Tac Toe online. Name players who match both grid categories, claim squares and compete for three in a row. Start without an account.",
       title: "Football Tic Tac Toe",
       intro: "Match your football knowledge against the grid. Choose a square, name a player who fits both categories, and aim for three in a row. Start as a guest and use the available setup options to choose your game.",
-      howToPlay: ["Pick a square: its row and column are two categories, such as a club and a nation.", "Name a player who fits both. Surnames and small typos are accepted.", "A correct name claims the square; three in a row wins the game.", "Best-of-three series decide close matches."],
+      howToPlay: ["Pick a square: its row and column are two categories, such as a club and a nation.", "Name a player who fits both. Surnames and small typos are accepted.", "A correct name claims the square; three in a row wins the board.", "Each footballer can be used only once per board, whoever names them first.", "A match is up to three boards: whoever wins more takes it."],
       reward: "Ranked-points rewards need an account; guest games are practice.",
     },
     ka: {
@@ -1666,7 +1666,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       metaDescription: "ითამაშე საფეხბურთო იქს-ნული ონლაინ. დაასახელე ფეხბურთელები, რომლებიც ორივე კატეგორიას ერგებიან, დაიკავე უჯრები და შეაგროვე სამი ზედიზედ. დაწყება ანგარიშის გარეშე.",
       title: "საფეხბურთო იქს-ნული",
       intro: "შეამოწმე ცოდნა ბადეზე. აირჩიე უჯრა, დაასახელე ფეხბურთელი, რომელიც ორივე კატეგორიას ერგება, და შეაგროვე სამი ზედიზედ. დაიწყე სტუმრად.",
-      howToPlay: ["აირჩიე უჯრა: მისი სტრიქონი და სვეტი ორი კატეგორიაა, მაგალითად კლუბი და ქვეყანა.", "დაასახელე ფეხბურთელი, რომელიც ორივეს ერგება. გვარი და მცირე შეცდომები მიიღება.", "სწორი პასუხი უჯრას იკავებს; სამი ზედიზედ იგებს.", "თანაბარ მატჩებს სამიდან საუკეთესო სერია წყვეტს."],
+      howToPlay: ["აირჩიე უჯრა: მისი სტრიქონი და სვეტი ორი კატეგორიაა, მაგალითად კლუბი და ქვეყანა.", "დაასახელე ფეხბურთელი, რომელიც ორივეს ერგება. გვარი და მცირე შეცდომები მიიღება.", "სწორი პასუხი უჯრას იკავებს; სამი ზედიზედ დაფას იგებს.", "თითოეული ფეხბურთელი ერთ დაფაზე მხოლოდ ერთხელ გამოიყენება, რომელმა მოთამაშემაც არ უნდა დაასახელოს.", "მატჩი მაქსიმუმ სამი დაფაა: იმარჯვებს ის, ვინც მეტს მოიგებს."],
       reward: "რეიტინგული ჯილდოებისთვის ანგარიშია საჭირო; სტუმრის თამაში სავარჯიშოა.",
     },
     es: {
@@ -1674,15 +1674,15 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       metaDescription: "Juega al tic tac toe futbolero online, también llamado Tiki Taka Toe, tatetí o tres en raya de fútbol. Nombra jugadores que cumplan ambas categorías, conquista casillas y consigue tres en línea. Empieza sin cuenta.",
       title: "Tic Tac Toe futbolero",
       intro: "Pon a prueba tu fútbol contra la cuadrícula. Elige una casilla, nombra un jugador que encaje en ambas categorías y busca tres en línea. Empieza como invitado.",
-      howToPlay: ["Elige una casilla: su fila y su columna son dos categorías, por ejemplo un club y un país.", "Nombra un jugador que cumpla ambas. Se aceptan apellidos y erratas pequeñas.", "Un nombre correcto conquista la casilla; tres en línea gana.", "Los partidos igualados se deciden al mejor de tres."],
+      howToPlay: ["Elige una casilla: su fila y su columna son dos categorías, por ejemplo un club y un país.", "Nombra un jugador que cumpla ambas. Se aceptan apellidos y erratas pequeñas.", "Un nombre correcto conquista la casilla; tres en línea ganan el tablero.", "Cada futbolista solo se puede usar una vez por tablero, lo nombre quien lo nombre.", "El partido tiene hasta tres tableros: gana quien se lleve más."],
       reward: "Las recompensas de puntos requieren cuenta; las partidas de invitado son de práctica.",
     },
     tr: {
       metaTitle: "Futbol XOX — Futbol Tic Tac Toe Oyna (1v1)",
       metaDescription: "Canlı 1v1 futbol tic tac toe: her hücre iki kriteri kesiştirir, ikisine de uyan bir oyuncu söyle, üçü yan yana kazanır. Üç maçın en iyisi.",
       title: "Futbol XOX",
-      intro: "Kulüpler, ülkeler, kupalar ve takım arkadaşlarından oluşan 3×3 bir ızgara. İki kritere de uyan bir futbolcu söyleyerek hücreyi al. Üçü yan yana tahtayı, üç maçın en iyisi seriyi kazanır.",
-      howToPlay: ["Sıran geldiğinde boş bir hücre seç.", "Satıra ve sütuna uyan bir oyuncu yaz.", "Doğru cevap hücreyi alır; bir sırada üç kazanır."],
+      intro: "Kulüpler, ülkeler, kupalar ve takım arkadaşlarından oluşan 3×3 bir ızgara. İki kritere de uyan bir futbolcu söyleyerek hücreyi al. Yan yana üç hücre tabloyu kazandırır; maç en fazla üç tablodur.",
+      howToPlay: ["Sıran geldiğinde boş bir hücre seç.", "Satıra ve sütuna uyan bir oyuncu yaz.", "Doğru cevap hücreyi alır; yan yana üç hücre tabloyu kazanır.", "Her futbolcu bir tabloda yalnızca bir kez kullanılabilir, kim söylerse söylesin.", "Maç en fazla üç tablodur: daha çok tablo kazanan maçı alır."],
       reward: "Seri başına jeton ve Tic Tac Toe puanı kazan.",
     },
     ru: {
@@ -1690,7 +1690,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       metaDescription: "Играй в футбольные крестики-нолики онлайн: называй игроков, подходящих под категории поля, занимай клетки и собери три в ряд. Начни без аккаунта.",
       title: "Футбольные крестики-нолики онлайн",
       intro: "Проверь свои знания футбола на игровом поле. Выбери клетку, назови игрока, который подходит под обе категории, и собери три в ряд. Начни гостем и выбери игру в настройках.",
-      howToPlay: ["Выбери клетку: её строка и столбец задают две категории, например клуб и страну.", "Назови игрока, который подходит под обе. Можно отвечать фамилией, небольшие опечатки допустимы.", "Правильный ответ занимает клетку; три в ряд принесут победу.", "В равной серии победит тот, кто выиграет два матча из трёх."],
+      howToPlay: ["Выбери клетку: её строка и столбец задают две категории, например клуб и страну.", "Назови игрока, который подходит под обе. Можно отвечать фамилией, небольшие опечатки допустимы.", "Правильный ответ занимает клетку; три в ряд выигрывают поле.", "Каждого футболиста можно назвать только один раз на одном поле, кто бы его ни назвал.", "В матче до трёх полей: побеждает тот, кто выиграет больше."],
       reward: "Очки рейтинга начисляются после входа в аккаунт; игра гостем — тренировка.",
     },
     pt: {
@@ -1698,7 +1698,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       metaDescription: "Jogo da velha de futebol: escolha uma casa, encontre um jogador que combine com as duas categorias e faça três em linha. Jogue online como visitante.",
       title: "Jogo da velha de futebol",
       intro: "Teste seus conhecimentos de futebol no tabuleiro. Escolha uma casa, diga o nome de um jogador que combine com as duas categorias e tente fazer três em linha. Comece como visitante e use as opções disponíveis para configurar a partida.",
-      howToPlay: ["Escolha uma casa: a linha e a coluna indicam duas categorias, como clube e seleção.", "Diga o nome de um jogador que combine com as duas. Sobrenomes e pequenos erros de digitação são aceitos.", "Uma resposta certa ocupa a casa; três em linha vencem a partida.", "A melhor de três decide partidas equilibradas."],
+      howToPlay: ["Escolha uma casa: a linha e a coluna indicam duas categorias, como clube e seleção.", "Diga o nome de um jogador que combine com as duas. Sobrenomes e pequenos erros de digitação são aceitos.", "Uma resposta certa ocupa a casa; três em linha vencem o tabuleiro.", "Cada jogador de futebol só pode ser usado uma vez por tabuleiro, não importa quem disse o nome.", "A partida tem até três tabuleiros: ganha quem vencer mais."],
       reward: "As recompensas em pontos de ranking exigem uma conta; partidas como visitante servem para treinar.",
     },
     de: {
@@ -1706,7 +1706,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       metaDescription: "Spiele Fußball Tic Tac Toe online: Nenne Spieler, die zu beiden Kategorien passen, sichere Felder und verbinde drei in einer Reihe. Starte ohne Konto.",
       title: "Fußball Tic Tac Toe online",
       intro: "Miss dein Fußballwissen am Spielfeld. Wähle ein Feld, nenne einen Spieler, der zu beiden Kategorien passt, und verbinde drei in einer Reihe. Starte als Gast und wähle aus den verfügbaren Spieloptionen.",
-      howToPlay: ["Wähle ein Feld: Zeile und Spalte geben zwei Kategorien vor, etwa Verein und Nation.", "Nenne einen Spieler, der zu beiden passt. Nachnamen und kleine Schreibfehler werden akzeptiert.", "Mit einem richtigen Namen gehört das Feld dir; drei in einer Reihe gewinnen das Spiel.", "Bei knappen Matches entscheidet eine Best-of-three-Serie."],
+      howToPlay: ["Wähle ein Feld: Zeile und Spalte geben zwei Kategorien vor, etwa Verein und Nation.", "Nenne einen Spieler, der zu beiden passt. Nachnamen und kleine Schreibfehler werden akzeptiert.", "Mit einem richtigen Namen gehört das Feld dir; drei in einer Reihe gewinnen das Spielfeld.", "Jeder Fußballer darf pro Spielfeld nur einmal genannt werden, egal von wem.", "Ein Match geht über bis zu drei Spielfelder: Wer mehr gewinnt, siegt."],
       reward: "Für Ranked-Punkte brauchst du ein Konto; Gast-Matches sind zum Üben da.",
     },
     id: {
@@ -1714,7 +1714,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       metaDescription: "Mainkan Tic-Tac-Toe Sepak Bola online. Sebutkan pemain yang cocok dengan kedua kategori pada papan, klaim kotak, dan raih tiga kotak berderet. Mulai tanpa akun.",
       title: "Tic-Tac-Toe Sepak Bola",
       intro: "Uji pengetahuan sepak bolamu lewat papan. Pilih kotak, sebutkan pemain yang cocok dengan kedua kategori, lalu raih tiga kotak berderet. Mulai sebagai tamu dan pilih permainan lewat opsi pengaturan yang tersedia.",
-      howToPlay: ["Pilih kotak: baris dan kolomnya menunjukkan dua kategori, seperti klub dan negara.", "Sebutkan pemain yang cocok dengan keduanya. Nama keluarga dan sedikit salah ketik tetap diterima.", "Jawaban benar mengamankan kotak; pemain pertama yang meraih tiga kotak berderet menang.", "Seri dengan format terbaik dari tiga laga menentukan pemenang dalam pertandingan ketat."],
+      howToPlay: ["Pilih kotak: baris dan kolomnya menunjukkan dua kategori, seperti klub dan negara.", "Sebutkan pemain yang cocok dengan keduanya. Nama keluarga dan sedikit salah ketik tetap diterima.", "Jawaban benar mengamankan kotak; pemain pertama yang meraih tiga kotak berderet memenangkan papan.", "Setiap pesepak bola hanya bisa dipakai sekali per papan, siapa pun yang menyebutnya.", "Satu pertandingan paling banyak tiga papan: yang menang lebih banyak jadi pemenang."],
       reward: "Hadiah poin peringkat memerlukan akun; permainan sebagai tamu hanya untuk latihan.",
     },
     ar: {
@@ -1722,7 +1722,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       metaDescription: "العب إكس أو كرة القدم عبر الإنترنت. سمِّ لاعبين تنطبق عليهما فئتا الصف والعمود، واستحوذ على المربعات وتنافس لإكمال ثلاثة على التوالي. ابدأ من دون حساب.",
       title: "إكس أو كرة القدم",
       intro: "اختبر معلوماتك عن كرة القدم على لوحة المربعات. اختر مربعًا، وسمِّ لاعبًا تنطبق عليه الفئتان، وحاول إكمال ثلاثة على التوالي. ابدأ كضيف واستخدم خيارات الإعداد المتاحة لاختيار لعبتك.",
-      howToPlay: ["اختر مربعًا: يمثّل صفه وعموده فئتين، مثل نادٍ وبلد.", "سمِّ لاعبًا تنطبق عليه الفئتان. تُقبل أسماء العائلة والأخطاء الإملائية البسيطة.", "الاسم الصحيح يمنحك المربع؛ وإكمال ثلاثة على التوالي يحسم الفوز بالمباراة.", "تحسم سلاسل الأفضل من ثلاث مباريات المواجهات المتقاربة."],
+      howToPlay: ["اختر مربعًا: يمثّل صفه وعموده فئتين، مثل نادٍ وبلد.", "سمِّ لاعبًا تنطبق عليه الفئتان. تُقبل أسماء العائلة والأخطاء الإملائية البسيطة.", "الاسم الصحيح يمنحك المربع؛ وإكمال ثلاثة على التوالي يحسم الفوز باللوحة.", "يمكن استخدام كل لاعب كرة قدم مرة واحدة فقط في كل لوحة، أيًّا كان من ذكره.", "تتكون المباراة من ثلاث لوحات كحد أقصى: يفوز بالمباراة من يكسب لوحات أكثر."],
       reward: "تتطلب مكافآت نقاط التصنيف حسابًا؛ مباريات الضيوف للتدريب.",
     },
     it: {
@@ -1730,7 +1730,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       metaDescription: "Gioca online a Tris di calcio. Indica calciatori che corrispondono a entrambe le categorie della griglia, conquista le caselle e fai tris. Inizia senza account.",
       title: "Tris di calcio",
       intro: "Metti alla prova le tue conoscenze sul calcio con la griglia. Scegli una casella, indica un calciatore che corrisponde a entrambe le categorie e punta a fare tris. Inizia come ospite e scegli la partita tra le opzioni disponibili.",
-      howToPlay: ["Scegli una casella: la riga e la colonna indicano due categorie, per esempio una squadra e una nazione.", "Indica un calciatore che corrisponde a entrambe. Sono accettati i cognomi e piccoli errori di battitura.", "Con una risposta corretta conquisti la casella; fai tris per vincere la partita.", "Le serie al meglio delle tre partite decidono le sfide più combattute."],
+      howToPlay: ["Scegli una casella: la riga e la colonna indicano due categorie, per esempio una squadra e una nazione.", "Indica un calciatore che corrisponde a entrambe. Sono accettati i cognomi e piccoli errori di battitura.", "Con una risposta corretta conquisti la casella; fai tris per vincere la griglia.", "Ogni calciatore si può usare una sola volta per griglia, chiunque lo nomini.", "Una partita ha al massimo tre griglie: vince chi ne conquista di più."],
       reward: "Per ricevere i premi in punti classifica serve un account; le partite da ospite sono solo allenamento.",
     },
     fr: {
@@ -1738,7 +1738,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       metaDescription: "Morpion foot en ligne, tic tac toe 1v1 de football : cite des joueurs de Ligue 1 ou d’autres catégories et aligne 3 cases du plateau. Joue sans compte.",
       title: "Morpion foot en ligne",
       intro: "Mets ta culture foot à l’épreuve sur le plateau. Choisis une case, cite un joueur qui correspond aux deux catégories et aligne-en 3. Joue en invité et choisis les options disponibles.",
-      howToPlay: ["Choisis une case : sa ligne et sa colonne indiquent deux catégories, comme un club et une nation.", "Cite un joueur qui correspond aux deux. Son nom de famille suffit ; les petites fautes de frappe sont acceptées.", "Une bonne réponse te fait prendre la case ; aligne-en 3 pour remporter la partie.", "Une série au meilleur des 3 manches départage les matchs serrés."],
+      howToPlay: ["Choisis une case : sa ligne et sa colonne indiquent deux catégories, comme un club et une nation.", "Cite un joueur qui correspond aux deux. Son nom de famille suffit ; les petites fautes de frappe sont acceptées.", "Une bonne réponse te fait prendre la case ; aligne-en 3 pour remporter le plateau.", "Chaque footballeur ne peut être cité qu’une fois par plateau, peu importe par qui.", "Un match compte jusqu’à trois plateaux : celui qui en gagne le plus l’emporte."],
       reward: "Les récompenses en points de classement nécessitent un compte ; les parties en invité servent à t’entraîner.",
     },
     el: {
@@ -1746,7 +1746,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       metaDescription: "Παίξε ποδοσφαιρική τρίλιζα online: βρες παίκτες που ταιριάζουν στις δύο κατηγορίες του ταμπλό, πάρε θέσεις και διεκδίκησε τρεις στη σειρά. Ξεκίνα χωρίς εγγραφή.",
       title: "Ποδοσφαιρική τρίλιζα online",
       intro: "Δοκίμασε τις ποδοσφαιρικές γνώσεις σου στο ταμπλό. Διάλεξε ένα τετράγωνο, βρες παίκτη που ταιριάζει και στις δύο κατηγορίες και στόχευσε σε τρία στη σειρά. Ξεκίνα ως επισκέπτης και διάλεξε τις διαθέσιμες ρυθμίσεις.",
-      howToPlay: ["Διάλεξε τετράγωνο: η γραμμή και η στήλη του ορίζουν δύο κατηγορίες, όπως σύλλογο και εθνικότητα.", "Πες έναν παίκτη που ταιριάζει και στις δύο κατηγορίες.", "Το σωστό όνομα παίρνει το τετράγωνο· τρία στη σειρά κερδίζουν τον αγώνα.", "Οι σειρές αγώνων κρίνονται στις δύο νίκες."],
+      howToPlay: ["Διάλεξε τετράγωνο: η γραμμή και η στήλη του ορίζουν δύο κατηγορίες, όπως σύλλογο και εθνικότητα.", "Πες έναν παίκτη που ταιριάζει και στις δύο κατηγορίες.", "Το σωστό όνομα παίρνει το τετράγωνο· τρία στη σειρά κερδίζουν το ταμπλό.", "Κάθε ποδοσφαιριστής χρησιμοποιείται μόνο μία φορά σε κάθε ταμπλό, όποιος κι αν τον πει.", "Ο αγώνας έχει έως τρία ταμπλό: νικά όποιος κερδίσει τα περισσότερα."],
       reward: "Οι ανταμοιβές βαθμών κατάταξης χρειάζονται λογαριασμό· τα παιχνίδια επισκεπτών είναι για εξάσκηση.",
     },
   }),
