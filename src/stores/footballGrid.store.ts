@@ -74,6 +74,8 @@ interface FootballGridStoreState {
   /** Without an id it is about a search of that moment: one that turns up later was started since, in another tab. */
   searchCancellationUntil: number;
   error: ErrorPayload | null;
+  /** Until when that one error is waited for; 0 when none is. */
+  refusalErrorUntil: number;
   /** The last name sent: where it was typed, and the error it came back with. */
   typed: { commandId: string; matchId: string; turnNumber: number; cellIndex: number; error: ErrorPayload | null } | null;
   serverTimeOffsetMs: number;
@@ -96,6 +98,11 @@ interface FootballGridStoreState {
   clearCommandFeedback: () => void;
   markAttemptReported: (attemptId: string) => void;
   setError: (payload: ErrorPayload | null) => void;
+  /**
+   * The page leaves for Play over a refused search. The error the server sends beside the refusal, already here or on its
+   * way, is skipped once: it would greet the next visit.
+   */
+  skipRefusalError: () => void;
   /** Records an earlier series game's result that arrived after the next handoff. */
   recordPreviousGameResult: (payload: FootballGridCompletedPayload) => void;
   clearLastGameResult: () => void;
@@ -140,6 +147,7 @@ function resetGridState() {
     searchCancellationId: null,
     searchCancellationUntil: 0,
     error: null,
+    refusalErrorUntil: 0,
     typed: null,
     serverTimeOffsetMs: 0,
   };
@@ -173,6 +181,8 @@ function shouldIgnoreSnapshot(current: FootballGridStoreState, payload: Football
 const SEARCH_CLOCK_SLACK_MS = 1_000;
 const START_REPLY_MS = 15_000;
 const RELOAD_LEFTOVER_MS = 5_000;
+const REFUSAL_ERROR = 'GRID_QUEUE_UNAVAILABLE';
+const REFUSAL_ERROR_MS = 5_000;
 
 /** The missed result of an earlier match: it comes when the player is next online, and may land on the next board or search. */
 function isEarlierMatch(current: FootballGridStoreState, payload: FootballGridCompletedPayload): boolean {
@@ -226,6 +236,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
   searchCancellationId: null,
   searchCancellationUntil: 0,
   error: null,
+  refusalErrorUntil: 0,
   typed: null,
   serverTimeOffsetMs: 0,
 
@@ -439,6 +450,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
   })),
   // A check outlives errors: only a newer state, the server's "check ended" or its own expiry end it.
   setError: (payload) => set((current) => {
+    if (payload?.code === REFUSAL_ERROR && Date.now() < current.refusalErrorUntil) return { refusalErrorUntil: 0 };
     // An error that names its answer says nothing about a move made since.
     const about = payload?.meta?.commandId;
     const named = typeof about === 'string';
@@ -452,6 +464,9 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
       pendingCommandId: named && about !== pendingCommandId ? pendingCommandId : null,
     };
   }),
+  skipRefusalError: () => set((current) => (current.error?.code === REFUSAL_ERROR
+    ? { error: null, refusalErrorUntil: 0 }
+    : { refusalErrorUntil: Date.now() + REFUSAL_ERROR_MS })),
   recordPreviousGameResult: (payload) => set((current) => {
     const result = lastGameResultFrom(payload);
     if (!result) return current;

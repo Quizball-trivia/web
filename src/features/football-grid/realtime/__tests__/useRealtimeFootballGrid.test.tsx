@@ -110,6 +110,25 @@ describe('useRealtimeFootballGrid', () => {
       expect(useFootballGridStore.getState().error).toBeNull();
     });
 
+    it.each(['before', 'after'])('skips that error once, not a second one (it came %s the refusal)', async (order) => {
+      const result = await open(true);
+      if (order === 'before') act(serverError);
+      act(() => handler('session:blocked')(inRoom));
+      if (order === 'after') act(serverError);
+      expect(result.current.error).toBeNull();
+      act(serverError);
+      expect(result.current.error?.code).toBe('GRID_QUEUE_UNAVAILABLE');
+    });
+
+    it('waits for it five seconds, no longer', async () => {
+      const result = await open(true);
+      act(() => handler('session:blocked')(inRoom));
+      const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 5_001);
+      act(serverError);
+      now.mockRestore();
+      expect(result.current.error?.code).toBe('GRID_QUEUE_UNAVAILABLE');
+    });
+
     it('a search opened right after shows its own error', async () => {
       const first = await open(true);
       act(() => handler('session:blocked')(inRoom));
