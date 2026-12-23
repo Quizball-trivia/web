@@ -36,14 +36,14 @@ export const ALREADY_USED: Record<Locale, string> = {
 export const ALREADY_USED_NAME: Record<Locale, (name: string) => string> = {
   en: (name) => `${name} has already been used.`,
   ka: (name) => `${name} უკვე გამოყენებულია.`,
-  es: (name) => `${name} ya se ha usado.`,
+  es: (name) => `Ya se ha usado a ${name}.`,
   tr: (name) => `${name} zaten kullanıldı.`,
-  ru: (name) => `Уже называли: ${name}.`,
+  ru: (name) => `Уже называли: ${name}`,
   pt: (name) => `${name} já foi usado.`,
   de: (name) => `${name} wurde schon genannt.`,
   fr: (name) => `${name} a déjà été cité.`,
   el: (name) => `Ο ${name} έχει ήδη χρησιμοποιηθεί.`,
   id: (name) => `${name} sudah dipakai.`,
-  ar: (name) => `سبق استخدام ${name}.`,
+  ar: (name) => `سبق استخدام ${name}`,
   it: (name) => `${name} è già stato usato.`,
 };
