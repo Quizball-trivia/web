@@ -100,6 +100,12 @@ describe('useRealtimeFootballGrid', () => {
       expect([result.current.refused, useFootballGridStore.getState().error]).toEqual([true, null]);
     });
 
+    it('a room whose game is running leads to Play too', async () => {
+      const result = await open(true);
+      act(() => handler('session:blocked')({ ...inRoom, stateSnapshot: { ...inRoom.stateSnapshot, primaryLobbyStatus: 'active' } }));
+      expect([result.current.refused, result.current.error]).toEqual([true, null]);
+    });
+
     it('after a reconnect it leads to Play', async () => {
       const result = await open(false);
       act(() => handler('connect')());
@@ -109,7 +115,6 @@ describe('useRealtimeFootballGrid', () => {
 
     it.each([
       ['a pressed search', false, {}],
-      ['a room whose game has started and is gone', true, { primaryLobbyStatus: 'active' }],
       ['no room at all', true, { waitingLobbyId: null, primaryLobbyStatus: null }],
     ])('%s shows why instead', async (_name, resume, snapshot) => {
       const result = await open(resume);

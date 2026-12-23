@@ -285,8 +285,7 @@ export function useRealtimeFootballGrid({
       unseenSearchRef.current = null;
       searchSuppressedRef.current = true;
       // In a friend's room since: Play leads back there, and a retry from here would take the player out of it.
-      const inRoom = resumedRef.current && reason === 'QUEUE_UNAVAILABLE' && stateSnapshot?.waitingLobbyId
-        && stateSnapshot.primaryLobbyStatus !== 'active' && !stateSnapshot.activeMatchId;
+      const inRoom = resumedRef.current && reason === 'QUEUE_UNAVAILABLE' && stateSnapshot?.waitingLobbyId && !stateSnapshot.activeMatchId;
       if (reason === 'ACTIVE_MATCH' || inRoom) setRefused(true);
       else useFootballGridStore.getState().setError({ code: 'GRID_QUEUE_UNAVAILABLE', message });
     };
