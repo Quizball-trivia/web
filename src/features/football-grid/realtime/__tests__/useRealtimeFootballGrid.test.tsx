@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FootballGridState } from '@/lib/realtime/socket.types';
@@ -76,6 +76,100 @@ describe('useRealtimeFootballGrid', () => {
     expect(socket.emit).not.toHaveBeenCalledWith(sent, expect.anything());
     act(() => result.current.actions.startSearch());
     expect(result.current.refused).toBe(false);
+  });
+
+  describe('a search refused while the player waits in a friend room', () => {
+    const inRoom = { operation: 'grid:search_start', reason: 'QUEUE_UNAVAILABLE', message: 'Try again', stateSnapshot: { waitingLobbyId: 'room-1', primaryLobbyStatus: 'waiting', activeMatchId: null } };
+    const handler = (name: string) => socket.on.mock.calls.filter(([event]) => event === name).at(-1)![1] as (payload?: unknown) => void;
+    // The server sends its error beside the refusal; the app's own socket handler puts it in the store.
+    const serverError = () => useFootballGridStore.getState().setError({ code: 'GRID_QUEUE_UNAVAILABLE', message: 'You are already in a lobby' });
+    const open = async (resume: boolean) => {
+      reload.next = resume;
+      const view = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+      await waitFor(() => expect(socket.emit).toHaveBeenLastCalledWith('grid:search_start', resume ? expect.objectContaining({ resume: true }) : expect.not.objectContaining({ resume: true })));
+      return view.result;
+    };
+
+    it.each(['before', 'after'])('after a reload it leads to Play and leaves no error behind (the error comes %s the refusal)', async (order) => {
+      const result = await open(true);
+      act(() => {
+        if (order === 'before') serverError();
+        handler('session:blocked')(inRoom);
+        if (order === 'after') serverError();
+      });
+      expect([result.current.refused, useFootballGridStore.getState().error]).toEqual([true, null]);
+    });
+
+    it('leaves no error behind when the page is gone before the error comes', async () => {
+      reload.next = true;
+      const { unmount } = renderHook(() => useRealtimeFootballGrid({ enabled: true, selfUserId: 'self', locale: 'en' }));
+      await waitFor(() => expect(socket.emit).toHaveBeenCalledWith('grid:search_start', expect.anything()));
+      act(() => handler('session:blocked')(inRoom));
+      unmount();
+      act(serverError);
+      expect(useFootballGridStore.getState().error).toBeNull();
+    });
+
+    it.each(['before', 'after'])('skips that error once, not a second one (it came %s the refusal)', async (order) => {
+      const result = await open(true);
+      if (order === 'before') act(serverError);
+      act(() => handler('session:blocked')(inRoom));
+      if (order === 'after') act(serverError);
+      expect(result.current.error).toBeNull();
+      act(serverError);
+      expect(result.current.error?.code).toBe('GRID_QUEUE_UNAVAILABLE');
+    });
+
+    it('waits for it five seconds, no longer', async () => {
+      const result = await open(true);
+      act(() => handler('session:blocked')(inRoom));
+      const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 5_001);
+      act(serverError);
+      now.mockRestore();
+      expect(result.current.error?.code).toBe('GRID_QUEUE_UNAVAILABLE');
+    });
+
+    it('a search opened right after shows its own error', async () => {
+      const first = await open(true);
+      act(() => handler('session:blocked')(inRoom));
+      expect(first.current.refused).toBe(true);
+      cleanup();
+      const second = await open(false);
+      act(serverError);
+      expect(second.current.error?.code).toBe('GRID_QUEUE_UNAVAILABLE');
+    });
+
+    it('hides no other error, and none of a search pressed afterwards', async () => {
+      const result = await open(true);
+      act(() => handler('session:blocked')(inRoom));
+      act(() => useFootballGridStore.getState().setError({ code: 'GRID_RATE_LIMITED', message: 'Slow down' }));
+      expect(result.current.error?.code).toBe('GRID_RATE_LIMITED');
+      act(() => result.current.actions.startSearch());
+      act(serverError);
+      expect(result.current.error?.code).toBe('GRID_QUEUE_UNAVAILABLE');
+    });
+
+    it('a room whose game is running leads to Play too', async () => {
+      const result = await open(true);
+      act(() => handler('session:blocked')({ ...inRoom, stateSnapshot: { ...inRoom.stateSnapshot, primaryLobbyStatus: 'active' } }));
+      expect([result.current.refused, result.current.error]).toEqual([true, null]);
+    });
+
+    it('after a reconnect it leads to Play', async () => {
+      const result = await open(false);
+      act(() => handler('connect')());
+      act(() => handler('session:blocked')(inRoom));
+      expect([result.current.refused, result.current.error]).toEqual([true, null]);
+    });
+
+    it.each([
+      ['a pressed search', false, {}],
+      ['no room at all', true, { waitingLobbyId: null, primaryLobbyStatus: null }],
+    ])('%s shows why instead', async (_name, resume, snapshot) => {
+      const result = await open(resume);
+      act(() => handler('session:blocked')({ ...inRoom, stateSnapshot: { ...inRoom.stateSnapshot, ...snapshot } }));
+      expect([result.current.refused, result.current.error?.code]).toEqual([false, 'GRID_QUEUE_UNAVAILABLE']);
+    });
   });
 
   it('a search the server could not check is an error with a retry, not a match elsewhere', () => {
