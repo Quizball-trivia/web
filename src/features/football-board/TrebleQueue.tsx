@@ -8,6 +8,7 @@ import { seatAvatar } from "@/features/duel/DuelAvatar";
 import { onlineCopy } from "@/features/online-kit/copy";
 import type { OnlineGameEntry } from "@/features/online-kit/onlineGames";
 import { useRoomQueue } from "@/features/online-kit/useRoomQueue";
+import { useStartOnOpen } from "@/features/online-kit/useStartOnOpen";
 import { useRealtimePrincipal } from "@/lib/realtime/realtime-principal";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
@@ -59,13 +60,8 @@ export function TrebleQueue({ game }: { game: OnlineGameEntry }) {
     ? { userId: principal.userId, avatarCustomization: principal.guest.avatarCustomization ?? null, avatarUrl: null, isGuest: true }
     : { userId: principal.userId ?? "me", avatarCustomization: authUser?.avatar_customization ?? null, avatarUrl: authUser?.avatar_url ?? null, isGuest: false };
 
-  const started = useRef(false);
-  const { ready, synced, start, phase } = queue;
-  useEffect(() => {
-    if (!ready || !synced || started.current) return;
-    started.current = true;
-    if (phase === "idle") start();
-  }, [ready, synced, phase, start]);
+  const { ready, phase } = queue;
+  useStartOnOpen(queue, () => router.replace("/play"));
 
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
@@ -162,7 +158,7 @@ export function TrebleQueue({ game }: { game: OnlineGameEntry }) {
 
         <div className="min-h-[3.25rem] w-full max-w-xs">
           {searching && <button type="button" onClick={queue.cancel} className={cn(secondaryButton, "w-full")}>{copy.online.cancel}</button>}
-          {ended && ready && queue.attempts > 0 && <button type="button" onClick={queue.start} className={cn(primaryButton, "w-full")}>{copy.online.play}</button>}
+          {ended && ready && queue.attempts > 0 && <button type="button" onClick={() => queue.start()} className={cn(primaryButton, "w-full")}>{copy.online.play}</button>}
           {ended && (queue.attempts > 0 || stuck) && <button type="button" onClick={exit} className={cn(secondaryButton, "mt-3 w-full")}>{onlineCopy(locale).back}</button>}
         </div>
       </div>

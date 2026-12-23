@@ -71,7 +71,7 @@ export function TrebleLocalPage() {
   return <LocalGame key={deal.game} pack={pack.data} length={length} extras={extras} locale={locale} onPlayAgain={() => setDeal((d) => ({ game: d.game + 1, locale }))} onLeave={() => router.push("/play")} />;
 }
 
-function LocalGame({ pack, length, extras, locale, onPlayAgain, onLeave }: { pack: BoardPack; length: GameLength; extras: boolean; locale: string; onPlayAgain: () => void; onLeave: () => void }) {
+export function LocalGame({ pack, length, extras, locale, onPlayAgain, onLeave }: { pack: BoardPack; length: GameLength; extras: boolean; locale: string; onPlayAgain: () => void; onLeave: () => void }) {
   const { player } = usePlayer();
   const idx = useMemo(() => indexPack(pack), [pack]);
   const [seed] = useState(() => Math.floor(Math.random() * 1_000_000));

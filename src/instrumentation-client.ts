@@ -9,14 +9,14 @@ import { recordLanding } from '@/lib/analytics/landing';
 // nothing). Gating on the key — not VERCEL_ENV — because NEXT_PUBLIC_VERCEL_ENV
 // does not reliably inline at build on the prod Vercel build, which silently
 // disabled all browser analytics on prod.
-// The local games playground (/dev/games) is dev tooling and never initializes analytics.
+// The local games playground (/dev/games, /dev/studio) is dev tooling and never initializes analytics.
 // Partner hosts (Freecroco) never initialize it either: their players are not Quizball users.
 const projectKey = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 if (
   typeof window !== 'undefined'
   && projectKey
   && !isLoopbackHost(window.location.hostname)
-  && !/^\/dev\/games(\/|$)/.test(window.location.pathname)
+  && !/^\/(?:dev\/games|dev\/studio|concept)(\/|$)/.test(window.location.pathname)
   && !partnerFromHost(window.location.host)
 ) {
   const landing = { url: window.location.href, at: new Date() };

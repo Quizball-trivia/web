@@ -45,10 +45,6 @@ export interface CardFx {
   secondBall: ZoneSide | null;
   /** Sides a Yellow Card has blocked from playing cards (this duel). */
   booked: ZoneSide[];
-  /** Offside Trap's owner (its line is painted at their defensive line). */
-  offside: ZoneSide | null;
-  /** Park the Bus's owner: the bus is parked across their zone line. */
-  bus: ZoneSide | null;
   /** A running Tiki-Taka: its owner and the duels left. */
   tiki: { side: ZoneSide; left: number } | null;
   /** Why the ball moved, at a result (zoneMatch.reason). */
@@ -102,8 +98,6 @@ export function cardFx(state: MatchState, moment: CardEvent | null): CardFx {
       const duel = roundOpening(state) ? state.duelNo + 1 : state.duelNo;
       return state.stage === 'play' && state.yellowThrough[side] > 0 && duel <= state.yellowThrough[side];
     }),
-    offside: holder('offside-trap'),
-    bus: holder('park-the-bus'),
     tiki: (() => {
       if (state.stage !== 'play') return null;
       const side = SIDES.find((s) => state.tiki[s] > 0) ?? holder('tiki-taka');

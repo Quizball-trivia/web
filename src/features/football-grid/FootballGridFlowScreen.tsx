@@ -1,5 +1,6 @@
 'use client';
 
+import { markPracticeSearchInUrl } from '@/lib/guest/practiceUrl';
 import { GAME_DISCONNECT_NOTICE_MS, useLongDisconnect } from '@/lib/realtime/use-long-disconnect';
 import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { fitTitle } from '@/lib/fitTitle';
@@ -55,6 +56,7 @@ import { liveCheckCopy, undecidedAnswerNotice } from './liveCheck.copy';
 import { useFootballGridAnalytics } from './hooks/useFootballGridAnalytics';
 import { useFootballGridAudio } from './hooks/useFootballGridAudio';
 import { useFootballGridBoardPreload } from './hooks/useFootballGridBoardPreload';
+import { useSelectedCell } from './hooks/useSelectedCell';
 import { AuctionAudioControl } from '@/features/auction/components/shared/AuctionAudioControl';
 import { AuctionLeaveControl } from '@/features/auction/components/shared/AuctionLeaveControl';
 import { KickoffCountdownOverlay } from '@/features/possession/components/KickoffCountdownOverlay';
@@ -77,7 +79,7 @@ import { AnimatedCounter } from '@/features/game/results/AnimatedCounter';
 import { CoinRewardChip, RewardChip } from '@/features/game/results/RankedProgressionPanel';
 import { CriterionAsset } from './components/CriterionAsset';
 import { criterionPresentation } from './criterionPresentation';
-import { BOTH_CLUES_EXPLANATION, criterionExplanation } from './criterionExplanation';
+import { BOTH_CLUES_EXPLANATION, ONCE_PER_BOARD_EXPLANATION, criterionExplanation } from './criterionExplanation';
 import { challengeOpen, useRealtimeFootballGrid } from './realtime/useRealtimeFootballGrid';
 import type { Locale } from '@/lib/i18n/messages';
 import { criterionLabel as localizedCriterionLabel } from './criterionLabel';
@@ -1452,7 +1454,7 @@ export function SeriesSplash({
 }) {
   const series = result.series;
   const myWins = selfUserId ? series.wins[selfUserId] ?? 0 : 0;
-  const theirWins = opponent ? series.wins[opponent.id] ?? 0 : 0;
+  const theirWins = rivalWins(series, selfUserId);
   const gameTitle = !result.winnerUserId
     ? fill(copy.gameDrawn, { n: series.gameIndex })
     : result.winnerUserId === selfUserId
@@ -1745,6 +1747,11 @@ export function MatchBoard({
 export function usedCellOf(state: FootballGridState, result: Pick<FootballGridCommandResultPayload, 'matchId' | 'outcome' | 'resolvedPlayerId'> | null): number | null {
   if (!result || result.matchId !== state.matchId || result.outcome !== 'already_used' || !result.resolvedPlayerId) return null;
   return state.claims.find((claim) => claim.footballPlayerId === result.resolvedPlayerId)?.cellIndex ?? null;
+}
+
+/** By the score itself: a tab that missed the handoff knows no opponent. */
+export function rivalWins(series: Pick<FootballGridSeriesInfo, 'wins'>, selfUserId: string | null): number {
+  return Object.entries(series.wins).find(([userId]) => userId !== selfUserId)?.[1] ?? 0;
 }
 
 export function gridFriendTarget(
@@ -2278,6 +2285,7 @@ export function GridRulesPanel({ board, locale }: { board: FootballGridState['bo
           </li>
         ))}
         <li className="border-l-2 border-white/15 pl-3 text-[13px] leading-relaxed text-white/60">{BOTH_CLUES_EXPLANATION[locale]}</li>
+        <li className="border-l-2 border-white/15 pl-3 text-[13px] leading-relaxed text-white/60">{ONCE_PER_BOARD_EXPLANATION[locale]}</li>
       </ul>
     </details>
   );
@@ -2578,7 +2586,8 @@ export function FootballGridFlowScreen() {
     // A `source` query never authorizes matchmaking: guests only ever arrive from
     // a room — or, for "Play now", start a practice bot match the server gates.
     autoStart: (source === 'matchmaking' && principal.kind === 'member' && !rejoining) || practiceBot,
-    startMode: practiceBot ? 'practice_bot' : 'queue',
+    // The only search a guest has, also after coming back to a running match.
+    startMode: principal.kind === 'guest' ? 'practice_bot' : 'queue',
     assetsReady: boardPreload.ready,
   });
   useFootballGridAnalytics({
@@ -2601,7 +2610,7 @@ export function FootballGridFlowScreen() {
   const connectionDegraded =
     connectionHealth.phase === 'reconnecting' || connectionHealth.phase === 'disconnected' || connectionHealth.phase === 'error';
   const showConnectionNotice = useLongDisconnect(!connectionDegraded, GAME_DISCONNECT_NOTICE_MS);
-  const [selectedCell, setSelectedCell] = useState<number | null>(null);
+  const [selectedCell, setSelectedCell] = useSelectedCell(liveState);
   const [searchCount, setSearchCount] = useState(0);
   // Asked about one running board: it closes when that board ends, and never carries over to the next one of the series.
   const [quitMatchId, setQuitMatchId] = useState<string | null>(null);
@@ -2738,6 +2747,12 @@ export function FootballGridFlowScreen() {
     statsRef.current.timeouts += 1;
   }, [grid.turnResolved]);
 
+  // A match of another game is running: Play shows the way back into it.
+  const playingElsewhere = grid.refused && !grid.state && !grid.completed;
+  useEffect(() => {
+    if (playingElsewhere) router.replace('/play');
+  }, [playingElsewhere, router]);
+
   const handleCancel = () => {
     grid.actions.cancelSearch();
     router.push('/play');
@@ -2753,6 +2768,7 @@ export function FootballGridFlowScreen() {
   const handleFindNew = () => {
     setSelectedCell(null);
     setSearchCount((count) => count + 1);
+    if (principal.kind === 'guest') markPracticeSearchInUrl();
     grid.actions.startSearch();
   };
 
@@ -2764,7 +2780,7 @@ export function FootballGridFlowScreen() {
   // Once a match (or an error) has been here, an empty screen is a new search the player asked for, with its Cancel.
   const [arrived, setArrived] = useState(false);
   if (!arrived && (grid.state || grid.completed || grid.error)) setArrived(true);
-  const guestIdle = !rejoining && principal.kind === 'guest' && !practiceBot && !grid.state && !grid.completed && grid.search.state === 'idle' && !grid.error;
+  const guestIdle = !rejoining && principal.kind === 'guest' && !practiceBot && searchCount === 0 && !grid.state && !grid.completed && grid.search.state === 'idle' && !grid.error;
   useEffect(() => {
     if (!guestIdle) return;
     const timer = window.setTimeout(() => router.replace('/play/friend'), 2_500);
@@ -2788,6 +2804,8 @@ export function FootballGridFlowScreen() {
       />
     );
   }
+
+  if (playingElsewhere) return <FootballGridNoticeScreen kind="loading" title={copy.loading} />;
 
   if (!grid.state && !grid.completed) {
     if (grid.error && grid.search.state === 'idle') {
@@ -2929,7 +2947,7 @@ export function FootballGridFlowScreen() {
       ? (selfUserId ? seriesDone.wins[selfUserId] ?? 0 : 0)
       : grid.state.claims.filter((claim) => claim.claimantUserId === selfUserId).length;
     const theirClaims = seriesDone
-      ? (grid.opponent ? seriesDone.wins[grid.opponent.id] ?? 0 : 0)
+      ? rivalWins(seriesDone, selfUserId)
       : grid.state.claims.length - myClaims;
     const rematchPending = grid.rematch?.status === 'pending';
     const accepted = Boolean(grid.rematch?.acceptedUserIds.includes(selfUserId));
@@ -3001,8 +3019,10 @@ export function FootballGridFlowScreen() {
 
   const state = grid.state;
   if (!state) return null;
-  const feedback = grid.commandResult?.outcome;
-  const reportableAttempt = grid.commandResult?.attemptId ?? null;
+  // The next board can arrive while the last answer's result is still held.
+  const commandResult = grid.commandResult?.matchId === state.matchId ? grid.commandResult : null;
+  const feedback = commandResult?.outcome;
+  const reportableAttempt = commandResult?.attemptId ?? null;
   const alreadyReported = Boolean(reportableAttempt && grid.reportedAttemptIds.includes(reportableAttempt));
   const selectedCellIsClaimed = selectedCell !== null && state.claims.some((claim) => claim.cellIndex === selectedCell);
   // The last turn was the player's own and their answer was refused: the reason stays up while the rival is to move.

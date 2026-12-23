@@ -44,17 +44,3 @@ export function criterionLabel(criterion: LabelledCriterion, locale: Locale): st
       return criterion.labelEn;
   }
 }
-
-/** Shorten the relationship wording without dropping the club-only distinction. */
-export function compactCriterionLabel(criterion: LabelledCriterion, locale: Locale): string {
-  return criterionLabel(criterion, locale)
-    .replace(/^Rekan setim (.+) di klub$/, 'Rekan seklub · $1')
-    .replace(/^Compagno di club di (.+)$/, 'Compagno di club · $1')
-    .replace(/^Club teammate of (.+)$/, 'Club teammate · $1')
-    .replace(/^Compañero de club de (.+)$/, 'Compañero de club · $1')
-    .replace(/^Companheiro de clube de (.+)$/, 'Companheiro de clube · $1')
-    .replace(/^Vereinskollege von (.+)$/, 'Vereinskollege · $1')
-    .replace(/^A joué en club avec (.+)$/, 'Coéquipier en club · $1')
-    .replace(/^Έπαιξε στον ίδιο σύλλογο με (.+)$/, 'Συμπαίκτης στον σύλλογο · $1')
-    .replace(/^(.+) ile aynı kulüpte oynadı$/, '$1 · aynı kulüp');
-}

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { forgetLiveMatch, rememberLiveMatch } from './liveMatchHint';
 import { logger } from '@/utils/logger';
 import type {
   AuctionRejoinAvailablePayload,
@@ -107,3 +108,8 @@ export const useAuctionActiveMatchStore = create<AuctionActiveMatchState>((set) 
     set({ activeAuctionMatch: null });
   },
 }));
+
+useAuctionActiveMatchStore.subscribe(({ activeAuctionMatch: active }, { activeAuctionMatch: previous }) => {
+  if (active) rememberLiveMatch('auction', active.matchId);
+  else if (previous) forgetLiveMatch('auction', previous.matchId);
+});

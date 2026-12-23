@@ -24,7 +24,7 @@ import { usePlayer } from "@/contexts/PlayerContext";
 import { useAuthStore } from "@/stores/auth.store";
 import { useGameSessionStore } from "@/stores/gameSession.store";
 import { logger } from "@/utils/logger";
-import type { DuelGameId, LobbyJoinRoomInfo, LobbySeenGame, LobbySettings as LobbySettingsState, RoomGameId } from "@/lib/realtime/socket.types";
+import type { DuelGameId, LobbyJoinRoomInfo, LobbySeenGame, LobbySettings as LobbySettingsState, RoomGameId, SessionBlockedPayload } from "@/lib/realtime/socket.types";
 import { buildFriendInvitePath, rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import { useCategoriesList } from "@/lib/queries/categories.queries";
 import { copyToClipboard } from "@/utils/clipboard";
@@ -102,6 +102,11 @@ function isJoinEcho(error: { code: string; meta?: unknown }, inviteCode: string 
 }
 
 const INVITE_STATE_CONFIRMATION_TIMEOUT_MS = 4_000;
+/** A room's own running match sends its room within this; without one, the match belongs to another game. */
+const OTHER_MATCH_WAIT_MS = 4_000;
+/** The server said so itself: only long enough for the room's own state to win. */
+const REFUSED_WAIT_MS = 1_000;
+const REFUSED_RETRY_MS = 15_000;
 const INVITE_STATE_CONFIRMATION_MAX_RETRIES = 2;
 
 // Friendly lobbies have a fixed length — the backend LobbySettings has no
@@ -290,6 +295,42 @@ export function useFriendLobbyLogic({
     (hasActiveMatch ||
       Boolean(draft) ||
       (sessionState?.state === "IN_ACTIVE_MATCH" && Boolean(sessionState.activeMatchId)));
+  const roomShown = activeLobby !== null && expectsInviteLobby;
+  const [seenRoomCode, setSeenRoomCode] = useState<string | null>(null);
+  if (roomShown && seenRoomCode !== normalizedRoomCode) setSeenRoomCode(normalizedRoomCode);
+  // An invite opened during another match: that match never leads into this room, so there is nothing to prepare. The
+  // join still waits for it, and runs by itself once it is over.
+  const roomKey = normalizedRoomCode ?? 'new';
+  // The server refused to let this player into the room (or open one) over a running match.
+  const [refusedFor, setRefusedFor] = useState<string | null>(null);
+  const refusedForRef = useRef<string | null>(null);
+  const askedAgainRef = useRef(false);
+  /** The next command is this page's own try, not the player's. */
+  const automaticRef = useRef(false);
+  useEffect(() => {
+    const socket = getSocket();
+    const onBlocked = ({ reason, operation }: SessionBlockedPayload) => {
+      if (reason !== 'ACTIVE_MATCH' || operation) return;
+      refusedForRef.current = roomKey;
+      setRefusedFor(roomKey);
+    };
+    socket.on('session:blocked', onBlocked);
+    return () => {
+      socket.off('session:blocked', onBlocked);
+    };
+  }, [roomKey]);
+  const refusedOverMatch = refusedFor === roomKey && !activeLobby;
+  const matchWithoutRoom = expectsInviteLobby && (isActiveMatchHandoff || refusedOverMatch) && !roomShown && !draft && seenRoomCode !== normalizedRoomCode;
+  const [otherMatchCode, setOtherMatchCode] = useState<string | null>(null);
+  useEffect(() => {
+    if (!matchWithoutRoom) return;
+    const timer = window.setTimeout(() => setOtherMatchCode(normalizedRoomCode), refusedOverMatch ? REFUSED_WAIT_MS : OTHER_MATCH_WAIT_MS);
+    return () => {
+      window.clearTimeout(timer);
+      setOtherMatchCode(null);
+    };
+  }, [matchWithoutRoom, normalizedRoomCode, refusedOverMatch]);
+  const isInOtherMatch = (matchWithoutRoom && otherMatchCode === normalizedRoomCode) || (isNewRoomRoute && refusedOverMatch);
   // Back in the room while its room game runs without this player (left it, or left out at the gate): the room
   // shows (and can be left), never the "preparing match" hand-off.
   const roomSittingOut = useFriendRoomHandoffStore((state) => state.sittingOut);
@@ -306,8 +347,8 @@ export function useFriendLobbyLogic({
     activeLobby?.status === "active" && activeLobby.settings.gameMode === "room_game"
       && (roomSittingOut?.lobbyId === activeLobby.lobbyId || roomNoSeat),
   );
-  const isPreparingMatch = Boolean(isStartingMatch || (activeLobby?.status === "active" && !isSittingOutRoomGame) || isActiveMatchHandoff);
-  const isResolvingInvite = expectsInviteLobby && !activeLobby && !inviteJoinFailure && !isPreparingMatch;
+  const isPreparingMatch = Boolean(isStartingMatch || (activeLobby?.status === "active" && !isSittingOutRoomGame) || (isActiveMatchHandoff && !isInOtherMatch));
+  const isResolvingInvite = expectsInviteLobby && !activeLobby && !inviteJoinFailure && !isPreparingMatch && !isInOtherMatch;
   const lobbyCode = activeLobby?.inviteCode ?? (roomCode === "new" ? "" : normalizedRoomCode ?? roomCode);
   const members = activeLobby?.members ?? [];
   const me = members.find((member) => member.userId === selfUserId);
@@ -358,7 +399,7 @@ export function useFriendLobbyLogic({
 
   // 1. Reset local guards after leaving a lobby/match
   useEffect(() => {
-    if (isResolvingInvite) return;
+    if (isResolvingInvite || isInOtherMatch) return;
     if (isPreparingMatch) return;
     if (activeLobby || draft || hasActiveMatch) return;
     if (leavingRef.current) return;
@@ -374,7 +415,7 @@ export function useFriendLobbyLogic({
       setIsStartingMatch(false);
     }, 0);
     return () => clearTimeout(stopTimer);
-  }, [clearStartMatchTimeout, activeLobby, draft, hasActiveMatch, isPreparingMatch, isResolvingInvite, resetLobbyCommand]);
+  }, [clearStartMatchTimeout, activeLobby, draft, hasActiveMatch, isInOtherMatch, isPreparingMatch, isResolvingInvite, resetLobbyCommand]);
 
   useEffect(() => {
     if (!normalizedRoomCode || pendingLobbyHandoffCode !== normalizedRoomCode) return;
@@ -390,6 +431,41 @@ export function useFriendLobbyLogic({
     }, 2500);
     return () => clearTimeout(timer);
   }, [clearLobbyHandoff, lobby?.inviteCode, normalizedRoomCode, pendingLobbyHandoffCode]);
+
+  // The match this join was refused over has ended: ask again.
+  const wasInMatchRef = useRef(isActiveMatchHandoff);
+  useEffect(() => {
+    const ended = wasInMatchRef.current && !isActiveMatchHandoff;
+    wasInMatchRef.current = isActiveMatchHandoff;
+    if (!ended || refusedForRef.current !== roomKey || activeLobby) return;
+    refusedForRef.current = null;
+    setRefusedFor(null);
+    automaticRef.current = true;
+    createdRef.current = false;
+    initActionRef.current = null;
+    setJoinRetryNonce((nonce) => nonce + 1);
+  }, [activeLobby, isActiveMatchHandoff, roomKey]);
+
+  // A match in another tab may be one this tab hears nothing about (an online Auction): ask again now and then, and as
+  // soon as the player is back on this one. The screen stays until the answer lets them in or says something else.
+  useEffect(() => {
+    if (!refusedOverMatch) return;
+    const ask = () => {
+      if (document.visibilityState !== 'visible' || leavingRef.current) return;
+      askedAgainRef.current = true;
+      automaticRef.current = true;
+      refusedForRef.current = null;
+      createdRef.current = false;
+      initActionRef.current = null;
+      setJoinRetryNonce((nonce) => nonce + 1);
+    };
+    const timer = window.setInterval(ask, REFUSED_RETRY_MS);
+    document.addEventListener('visibilitychange', ask);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', ask);
+    };
+  }, [refusedOverMatch]);
 
   // 2. Socket Initialization
   useEffect(() => {
@@ -409,14 +485,16 @@ export function useFriendLobbyLogic({
       initActionRef.current = "create";
       createdRef.current = true;
       createInFlightRef.current = true;
+      const own = automaticRef.current ? { automatic: true as const } : {};
+      automaticRef.current = false;
       void createLobby(
         newRoomDuelGame
-          ? { mode: "friendly", isPublic: false, gameMode: "duel", duelGame: newRoomDuelGame }
+          ? { mode: "friendly", isPublic: false, gameMode: "duel", duelGame: newRoomDuelGame, ...own }
           : newRoomRoomGame
-            ? { mode: "friendly", isPublic: false, gameMode: "room_game", roomGame: newRoomRoomGame }
+            ? { mode: "friendly", isPublic: false, gameMode: "room_game", roomGame: newRoomRoomGame, ...own }
             : newRoomGameMode
-              ? { mode: "friendly", isPublic: false, gameMode: newRoomGameMode }
-              : { mode: "friendly" },
+              ? { mode: "friendly", isPublic: false, gameMode: newRoomGameMode, ...own }
+              : { mode: "friendly", ...own },
       ).then((result) => {
         // null = skipped as a duplicate of the create still in flight: that one clears the flag when it answers.
         // Created: held until the page is at the room's own link (a slow move there would otherwise create a second room,
@@ -432,6 +510,8 @@ export function useFriendLobbyLogic({
         }
         if (!result || result.ok || leavingRef.current || inviteJoinCancelledRef.current) return;
         createdRef.current = false;
+        if (refusedForRef.current === 'new') return;
+        setRefusedFor(null);
         initActionRef.current = null;
         toast.error(tRef.current(lobbyErrorKey(result.code, "create")));
       });
@@ -457,14 +537,16 @@ export function useFriendLobbyLogic({
     initActionRef.current = joinKey;
     createdRef.current = true;
     inviteJoinAttemptRef.current += 1;
-    if (shouldTrackSharedInvite) {
+    if (shouldTrackSharedInvite && !askedAgainRef.current) {
       trackFriendInviteJoinAttempted({
         attemptNumber: inviteJoinAttemptRef.current,
       });
     }
     const attempt = inviteJoinAttemptRef.current;
     const identity = principalKeyRef.current;
-    void joinByCode(roomCode).then((result) => {
+    const own = automaticRef.current ? { automatic: true as const } : {};
+    automaticRef.current = false;
+    void joinByCode(roomCode, own).then((result) => {
       if (!mountedRef.current) return;
       // Sent as the previous identity (the guest who then signed up): the new account joins on its own.
       if (identity !== principalKeyRef.current) return;
@@ -472,6 +554,7 @@ export function useFriendLobbyLogic({
       if (leavingRef.current || inviteJoinCancelledRef.current) return;
       if (!result) return;
       if (result.ok) {
+        setRefusedFor(null);
         setAwaitingInviteLobby((current) => ({
           inviteCode: targetCode ?? result.inviteCode,
           correlationId: result.correlationId,
@@ -501,6 +584,9 @@ export function useFriendLobbyLogic({
         return;
       }
       const fail = () => {
+        // Said on its own screen (see isInOtherMatch).
+        if (result.code === "ALREADY_IN_LOBBY" && refusedForRef.current === targetCode) return;
+        setRefusedFor(null);
         terminalInviteJoinFailureRef.current = true;
         inviteJoinCancelledRef.current = true;
         setAwaitingInviteLobby(null);
@@ -911,14 +997,15 @@ export function useFriendLobbyLogic({
       error.code === "GAME_NEEDS_RELOAD" ||
       // A Ready or Start pressed on a game the room had already left: the screen takes the server's settings.
       error.code === "LOBBY_SETTINGS_CHANGED";
-    const isInviteTransitionBusy = isResolvingInvite && error.code === "TRANSITION_IN_PROGRESS";
+    // The join or create is sent again by itself; if that comes to nothing, its own reply says so.
+    const isInviteTransitionBusy = (isResolvingInvite || createInFlightRef.current) && ["TRANSITION_IN_PROGRESS", "QUEUE_UNAVAILABLE"].includes(error.code);
     // On an invite route the join's own reply reports a missing room (or finds the player's own active room behind the
     // code), so the server's duplicate "not found" event never toasts on its own.
     const isInviteNotFound =
       (error.code === "LOBBY_NOT_FOUND" && (isResolvingInvite || inviteJoinFailure?.reasonCode === "LOBBY_NOT_FOUND"))
       || (expectsInviteLobby && isJoinEcho(error, normalizedRoomCode));
     const isMatchHandoffJoinError =
-      isPreparingMatch &&
+      (isPreparingMatch || refusedOverMatch) &&
       (error.code === "ALREADY_IN_LOBBY" || error.code === "ACTIVE_MATCH");
 
     if (isMatchHandoffJoinError) {
@@ -948,7 +1035,7 @@ export function useFriendLobbyLogic({
       toast.error(t(error.code === "LOBBY_JOIN_ERROR" ? inviteFailureKey(error.code) : lobbyErrorKey(error.code)));
     }
     clearError();
-  }, [clearError, clearStartMatchTimeout, error, expectsInviteLobby, inviteJoinFailure, isPreparingMatch, isResolvingInvite, normalizedRoomCode, t]);
+  }, [clearError, clearStartMatchTimeout, error, expectsInviteLobby, inviteJoinFailure, isPreparingMatch, isResolvingInvite, normalizedRoomCode, refusedOverMatch, t]);
 
   // 3. Actions
   const copyCode = async () => {
@@ -1170,6 +1257,7 @@ export function useFriendLobbyLogic({
     lobbyCode,
     isResolvingInvite,
     isPreparingMatch,
+    isInOtherMatch,
     roomHandoffStalled: isPreparingMatch && roomHandoffStalled,
     inviteJoinFailure,
     targetInviteCode: normalizedRoomCode,

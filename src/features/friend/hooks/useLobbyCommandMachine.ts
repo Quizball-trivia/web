@@ -14,10 +14,12 @@ import { logger } from "@/utils/logger";
 type LobbyCommandOperation = "create" | "join" | "leave";
 
 /** A room opened straight in a friend-playable mode; a duel names its game. */
-export type LobbyCreatePayload =
+/** `automatic`: asked again by the page, not by the player. The server then never ends a search or room started since. */
+export type LobbyCreatePayload = { automatic?: true } & (
   | { mode: MatchMode; isPublic?: boolean; gameMode?: "football_grid" | "auction"; duelGame?: undefined }
   | { mode: "friendly"; isPublic?: boolean; gameMode: "duel"; duelGame: DuelGameId }
-  | { mode: "friendly"; isPublic?: boolean; gameMode: "room_game"; roomGame: RoomGameId; duelGame?: undefined };
+  | { mode: "friendly"; isPublic?: boolean; gameMode: "room_game"; roomGame: RoomGameId; duelGame?: undefined }
+);
 type LobbyCommandStatus = "idle" | "creating" | "joining" | "leaving" | "success" | "failed";
 
 export interface LobbyCommandError {
@@ -256,7 +258,7 @@ export function useLobbyCommandMachine() {
     });
   }, [emitWithAck, execute]);
 
-  const joinByCode = useCallback((inviteCode: string) => {
+  const joinByCode = useCallback((inviteCode: string, options: { automatic?: true } = {}) => {
     const targetInviteCode = extractFriendInviteCode(inviteCode);
     if (!targetInviteCode) {
       const correlationId = createCorrelationId("join");
@@ -286,7 +288,7 @@ export function useLobbyCommandMachine() {
       send: (correlationId) =>
         emitWithAck<LobbyJoinByCodeResult>(
           (id, ack) => {
-            getSocket().emit("lobby:join_by_code", { inviteCode: targetInviteCode, correlationId: id }, ack);
+            getSocket().emit("lobby:join_by_code", { inviteCode: targetInviteCode, ...options, correlationId: id }, ack);
           },
           correlationId
         ),

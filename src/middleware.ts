@@ -8,7 +8,8 @@ import { PUBLIC_GAMES_FOLDER, dailyCollectionPath, gamePageSlug, previousGamePag
 import { PUBLISHED_PUBLIC_GAMES } from "@/lib/seo/public-game-links";
 import { API_BASE_URL } from "@/lib/config";
 import { isHiddenFeaturePath } from "@/lib/routes/hiddenFeaturePaths";
-import { canAccessDemos, gamePreviewFrameAncestors, isGamePreviewPath } from "@/lib/demos-access";
+import { CONCEPT_GAME } from "@/lib/concept";
+import { canAccessDemos, gamePreviewFrameAncestors, isConceptPath, isGamePreviewPath } from "@/lib/demos-access";
 import { isPartnerNamespacePath, partnerBasePath, partnerFromHost, type PartnerSlug } from "@/features/partner/partnerHosts";
 import { partnerFrameAncestors } from "@/features/partner/partnerOrigins";
 import { PARTNER_LAUNCH_TOKEN_PARAM } from "@/features/partner/partnerLaunchToken";
@@ -258,6 +259,11 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (/^\/[^/]+\/ar-(games|quizzes)(?:\/|$)/.test(decodedPath(pathname))) {
     return new NextResponse("Not found", { status: 404 });
+  }
+  // A shared concept is one game and nothing else of the site (Game Studio, features/studio).
+  if (CONCEPT_GAME && !pathname.startsWith("/_next/") && !pathname.includes(".") && !isConceptPath(pathname)) {
+    if (pathname.startsWith("/api/")) return new NextResponse("Not found", { status: 404 });
+    return NextResponse.redirect(new URL("/concept", req.url), 307);
   }
   // Additional staging matches only need the password check.
   if (pathname.startsWith("/api/") || pathname.startsWith("/_next/") || pathname.includes(".")) return NextResponse.next();

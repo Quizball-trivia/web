@@ -212,7 +212,7 @@ const FLOW: StoryStep[] = [
     caption: 'The pick is in (a tap, or the clock\'s random one): the tile flies out of the row to the centre and grows, a flash and a ring behind it, the category\'s name large above — "You attack with" on your screen, "<you> attacks with" on theirs. 2.4 s, then the question opens.',
     render: room({ build: (b) => b.intro('player').start().wait(1200).pick(2, true).snap() }), loop: 4200 },
   { id: 'question-open', chapter: '5', title: 'Question open', status: 'live', file: `${F.stage} (McqPanel)`, dual: true,
-    caption: 'The 3D duel behind, the question sheet over it: round + category, 4 answers, the 12 s clock. Both get the same question.',
+    caption: 'The 3D duel behind, the question sheet over it: round + category, 4 answers, the 7 s clock. Both get the same question.',
     render: room({ build: (b) => openQuestion()(b).start(), freezeAt: 2500 }) },
   { id: 'you-answered', chapter: '5', title: 'You answered right · ✓ at once', status: 'live', file: `${F.stage} (McqPanel)`, dual: true,
     caption: 'The tap shows at once as locked (your "You" tag); a round-trip later the server\'s view says whether it was right (`mcq.mine`, owner 11-27): your answer turns green with "You ✓", pops, the right-answer sound plays and the phone buzzes; "Right! · waiting for <rival>". Their screen only shows that you have answered — not what, not whether it was right.',
@@ -247,8 +247,8 @@ const FLOW: StoryStep[] = [
   { id: 'out-shot-stopped', chapter: '5', title: 'Shot · you wrong, they right · stopped', status: 'live', file: `${F.stage} · ZoneMatch3D`, dual: true,
     caption: 'Your shot, but the keeper is right and you are not: they win it and break.',
     render: room({ build: outcome(false, true, 'opponent') }), loop: 9000 },
-  { id: 'out-parry', chapter: '5', title: 'Shot · both wrong · parry', status: 'live', file: `${F.stage} · ZoneMatch3D`, dual: true,
-    caption: 'Both wrong on a shot: the keeper parries, the ball changes hands.',
+  { id: 'out-miss', chapter: '5', title: 'Shot · both wrong · miss', status: 'live', file: `${F.stage} · ZoneMatch3D`, dual: true,
+    caption: 'Both wrong on a shot: it hits the frame or goes wide, and the ball changes hands.',
     render: room({ build: outcome(false, false, 'opponent') }), loop: 9000 },
   { id: 'number-open', chapter: '5', title: 'Both right → number question', status: 'live', file: `${F.stage} (NumericPanel)`, dual: true,
     caption: 'Both right: bullet time, a number question (15 s), closest guess wins. You type 85 at 2.5 s, they 70 at 4 s.',
@@ -282,7 +282,7 @@ const FLOW: StoryStep[] = [
 const LAB_IDS = [
   'advance-own', 'advance-centre', 'tackle', 'tackle-poke', 'tackle-recovery', 'tackle-intercept', 'loose', 'steal-score',
   ...Array.from({ length: 10 }, (_, i) => `goal-${i}`),
-  'save', 'parry', 'jog-up', 'jog-up-far', 'jog-back', 'idle-own', 'idle-centre', 'idle-shot', 'bullet', 'sky-attacker', 'sky-defender',
+  'save', 'miss-post', 'jog-up', 'jog-up-far', 'jog-back', 'idle-own', 'idle-centre', 'idle-shot', 'bullet', 'sky-attacker', 'sky-defender',
   'card-fifty-fifty', 'card-substitution', 'card-fog', 'q-right', 'q-wrong', 'q-fifty', 'q-substitution', 'q-fog', 'q-number',
 ];
 

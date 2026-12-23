@@ -1,5 +1,6 @@
 'use client';
 
+import { markPracticeSearchInUrl } from '@/lib/guest/practiceUrl';
 import { GAME_DISCONNECT_NOTICE_MS, useLongDisconnect } from '@/lib/realtime/use-long-disconnect';
 import { getSocket } from '@/lib/realtime/socket-client';
 import { toast } from 'sonner';
@@ -225,14 +226,17 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
     authStatus !== 'loading' &&
     (authStatus !== 'anonymous' || !GUEST_LOBBIES_ENABLED || guestStatus === 'refused');
   const realtimeEnabled = principal.kind !== 'none';
-  const practiceBot = practiceBotSource && principal.kind === 'guest';
+  // Back in a running match (another address), Play Again asks for another practice table: the only search a guest has.
+  const [guestSearching, setGuestSearching] = useState(false);
+  const practiceBot = (practiceBotSource || guestSearching) && principal.kind === 'guest';
   // Auction 2.0 runs on its own events. Which mode a table plays is the
   // server's call: the search is the same, and whichever state arrives decides
   // the screens.
   const rematching = useRef(false);
   const [rematchStatus, setRematchStatus] = useState<'pending' | 'unavailable'>();
   useEffect(() => () => { rematching.current = false; }, []);
-  const auction2 = useAuction2Match({ enabled: realtimeEnabled, selfUserId: principal.userId });
+  const auction2 = useAuction2Match({ enabled: realtimeEnabled, selfUserId: principal.userId, attachMatchId });
+  const auction2Seated = auction2.state !== null || Boolean(auction2.lost);
   const {
     state,
     actions,
@@ -258,9 +262,9 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
     // Matchmaking is member-only; a guest only attaches to its room's match —
     // or starts a practice bot table ("Play now"), which the server gates.
     autoStart: auctionStarted && (principal.kind !== 'guest' || practiceBot),
-    matchmakingMode: practiceBot ? 'practice' : 'search',
+    matchmakingMode: principal.kind === 'guest' ? 'practice' : 'search',
     attachMatchId,
-    externalMatchActive: auction2.state !== null,
+    externalMatchActive: auction2Seated,
     selfUserId: principal.userId,
     locale,
     formation: LIVE_AUCTION_FORMATION_NAME,
@@ -273,10 +277,10 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
   // endless search screen. Derived from the hook's own recovery state so a
   // failed rejoin re-evaluates it.
   useEffect(() => {
-    if (principal.kind !== 'guest' || practiceBot || state || restoringFromReload) return;
+    if (principal.kind !== 'guest' || practiceBot || state || auction2Seated || restoringFromReload) return;
     if (attachMatchId && !attachUnavailable) return;
     router.replace('/play/friend');
-  }, [attachMatchId, attachUnavailable, practiceBot, principal.kind, restoringFromReload, router, state]);
+  }, [attachMatchId, attachUnavailable, auction2Seated, practiceBot, principal.kind, restoringFromReload, router, state]);
 
   // The server sizes the table (3 seats in the classic mode, 4 in Auction 2.0).
   const seatTotal = Math.max(3, auction2.state?.seats.length ?? 0, (search?.queuedUserCount ?? 0) + (search?.seatsNeeded ?? 0));
@@ -396,43 +400,62 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
     setVoluntarilyForfeited(false);
     setAttachMatchId(null);
     setAuctionStarted(true);
+    setGuestSearching(true);
+    if (principal.kind === 'guest') markPracticeSearchInUrl();
     setResultsRevealed(false);
     auction2.reset();
     actions.resetSearchLatch?.();
     actions.startGame(3);
-  }, [actions, auction2]);
+  }, [actions, auction2, principal.kind]);
 
   // Refused because this player's match is still running: the server puts them back in it as soon as it can, so
   // ask again a few times before offering the buttons. A friend room is theirs to leave: no retry.
   const [blockedTries, setBlockedTries] = useState(0);
+  if ((auction2Seated || state) && blockedTries > 0) setBlockedTries(0);
   const handleRetrySearch = useCallback(() => {
-    actions.resetSearchLatch?.();
-    actions.startGame(3);
+    actions.retry?.();
   }, [actions]);
-  const retryRef = useRef(handleRetrySearch);
-  useEffect(() => { retryRef.current = handleRetrySearch; }, [handleRetrySearch]);
-  const retryingBlocked = blockedBy === 'match' && blockedTries < BLOCKED_AUTO_RETRIES;
+  const retryRef = useRef(actions.retry);
+  useEffect(() => { retryRef.current = actions.retry; }, [actions.retry]);
+  const retryingBlocked = blockedBy === 'match' && !auction2Seated && !state && blockedTries < BLOCKED_AUTO_RETRIES;
   useEffect(() => {
     if (!retryingBlocked) return;
     const timer = window.setTimeout(() => {
       setBlockedTries((tries) => tries + 1);
-      retryRef.current();
+      retryRef.current?.({ automatic: true });
     }, BLOCKED_RETRY_MS);
     return () => window.clearTimeout(timer);
     // `blockedTries`: the same refusal again changes nothing else, and the next try still has to be set.
   }, [retryingBlocked, blockedTries]);
-  const reattaching = retryingBlocked || (blockedTries > 0 && search?.phase === 'starting');
+  const reattaching = retryingBlocked || (blockedTries > 0 && !error && search?.phase === 'starting');
 
   const handleExit = useCallback(() => {
     rematching.current = false;
     router.push('/play');
   }, [router]);
 
-  // The reconnect window ran out while this tab was away: the match is no longer ours, so leave its screens.
+  // The match is no longer ours (the reconnect window ran out, or it was quit in another tab): leave its screens.
   const auction2Lost = auction2.lost;
   useEffect(() => {
-    if (auction2Lost) handleExit();
-  }, [auction2Lost, handleExit]);
+    if (!auction2Lost) return;
+    if (auction2Lost !== 'left') toast(AUCTION_STUCK_COPY[locale][auction2Lost === 'away' ? 'awayTooLong' : 'over']);
+    router.replace('/play');
+  }, [auction2Lost, locale, router]);
+
+  // A match of another game is running: Play shows the way back into it.
+  const playingElsewhere = blockedBy === 'elsewhere';
+  useEffect(() => {
+    if (playingElsewhere) router.replace('/play');
+  }, [playingElsewhere, router]);
+  const leaving = playingElsewhere || Boolean(auction2Lost);
+
+  // Cancelled in another tab: there is no search here any more. The reason, when there is one, follows at once.
+  const searchGone = search?.phase === 'cancelled' && !error && !blockedBy && !state && !auction2.state;
+  useEffect(() => {
+    if (!searchGone) return;
+    const timer = window.setTimeout(() => router.replace('/play'), 1_000);
+    return () => window.clearTimeout(timer);
+  }, [searchGone, router]);
 
   // Leaving an in-progress match asks for confirmation (like ranked): keep
   // playing / leave temporarily (rejoinable) / forfeit (match continues for the
@@ -524,6 +547,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
   if (auction2.state) {
     return (
       <Auction2Flow
+        key={auction2.state.matchId}
         match={auction2}
         state={auction2.state}
         selfCustomization={avatarCustomization}
@@ -604,7 +628,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
       status === 'auth_required' && authRequired ? t('auctionGame.signInToPlay') : error;
     // Error / auth states fall back to the plain screen (it shows the message);
     // the normal searching state shows the auction house filling up as bidders join.
-    if (searchError && !reattaching) {
+    if (searchError && !reattaching && !leaving) {
       const room = blockedBy === 'lobby';
       return (
         <MockSearchingScreen
@@ -630,7 +654,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
     // Reload-recovery: we're re-attaching to a known match, not queueing — a
     // bare spinner instead of the "table is getting ready" search animation,
     // which reads as matchmaking having restarted.
-    if (restoringFromReload || reattaching) {
+    if (restoringFromReload || reattaching || leaving) {
       return (
         <div
           role="status"

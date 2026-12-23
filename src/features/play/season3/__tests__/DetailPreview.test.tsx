@@ -54,7 +54,7 @@ it("offers guests Sky Shot rules, free play, a preview and today's board without
   expect(view.container.querySelector("video")).toHaveAttribute("src", "/assets/play-previews/v5/sky-shot.mp4");
   expect(view.getAllByRole("listitem")).toHaveLength(3);
   expect(view.queryByText(/keep your streak/i)).toBeNull();
-  expect(view.getByText(/sign up to save your progress/i)).toBeInTheDocument();
+  expect(view.getByText(/sign up to keep a streak and join the leaderboard/i)).toBeInTheDocument();
   expect(view.getByText("Daily board")).toBeInTheDocument();
 });
 

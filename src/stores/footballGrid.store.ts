@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { forgetLiveMatch, rememberLiveMatch } from './liveMatchHint';
 import type {
   GridCheckingPayload,
   ErrorPayload,
@@ -45,8 +46,12 @@ export function gridCommandBusy(current: Pick<FootballGridStoreState, 'pendingCo
 interface FootballGridStoreState {
   search: FootballGridSearchStatePayload;
   state: FootballGridState | null;
+  /** When a search was asked for here (this device's clock), until the server answers or refuses it. */
+  searchPressedAt: number | null;
   checking: FootballGridChecking | null;
   supersededMatchIds: string[];
+  /** Given up by a cancelled search before it was opened. The server keeps it when another tab had opened it. */
+  calledOffMatchId: string | null;
   /** Best-of-N progress for the current match's series; null for legacy single games. */
   series: FootballGridSeriesInfo | null;
   lastGameResult: FootballGridLastGameResult | null;
@@ -64,7 +69,13 @@ interface FootballGridStoreState {
   pendingCommandId: string | null;
   reportedAttemptIds: string[];
   searchCancellationPending: boolean;
+  /** The search that cancel is about; null while its page knew no id for it. */
+  searchCancellationId: string | null;
+  /** Without an id it is about a search of that moment: one that turns up later was started since, in another tab. */
+  searchCancellationUntil: number;
   error: ErrorPayload | null;
+  /** Until when that one error is waited for; 0 when none is. */
+  refusalErrorUntil: number;
   /** The last name sent: where it was typed, and the error it came back with. */
   typed: { commandId: string; matchId: string; turnNumber: number; cellIndex: number; error: ErrorPayload | null } | null;
   serverTimeOffsetMs: number;
@@ -87,10 +98,21 @@ interface FootballGridStoreState {
   clearCommandFeedback: () => void;
   markAttemptReported: (attemptId: string) => void;
   setError: (payload: ErrorPayload | null) => void;
+  /**
+   * The page leaves for Play over a refused search. The error the server sends beside the refusal, already here or on its
+   * way, is skipped once: it would greet the next visit.
+   */
+  skipRefusalError: () => void;
   /** Records an earlier series game's result that arrived after the next handoff. */
   recordPreviousGameResult: (payload: FootballGridCompletedPayload) => void;
   clearLastGameResult: () => void;
-  requestSearchCancellation: () => void;
+  /** `startSent`: this page's own start may still be on its way; otherwise only what a reload left behind can turn up. */
+  requestSearchCancellation: (searchId?: string | null, startSent?: boolean) => void;
+  forgetSearchCancellation: () => void;
+  /** Pairing won the race against a cancel: the match is given up unseen, so nothing it still sends may open it. */
+  dropCancelledMatch: (matchId: string) => void;
+  /** It is being played after all (opened in another tab): it may be shown again. */
+  reviveCalledOffMatch: (matchId: string) => void;
   beginFreshSearch: () => void;
   clear: () => void;
 }
@@ -104,8 +126,10 @@ function resetGridState() {
   return {
     search: IDLE_SEARCH,
     state: null,
+    searchPressedAt: null,
     checking: null,
     supersededMatchIds: [],
+    calledOffMatchId: null,
     series: null,
     lastGameResult: null,
     opponent: null,
@@ -120,7 +144,10 @@ function resetGridState() {
     pendingCommandId: null,
     reportedAttemptIds: [],
     searchCancellationPending: false,
+    searchCancellationId: null,
+    searchCancellationUntil: 0,
     error: null,
+    refusalErrorUntil: 0,
     typed: null,
     serverTimeOffsetMs: 0,
   };
@@ -150,6 +177,24 @@ function shouldIgnoreSnapshot(current: FootballGridStoreState, payload: Football
     || payload.series.gameIndex <= current.series.gameIndex;
 }
 
+/** Search and match times come from two server clocks; a match its own search made must never look older than it. */
+const SEARCH_CLOCK_SLACK_MS = 1_000;
+const START_REPLY_MS = 15_000;
+const RELOAD_LEFTOVER_MS = 5_000;
+const REFUSAL_ERROR = 'GRID_QUEUE_UNAVAILABLE';
+const REFUSAL_ERROR_MS = 5_000;
+
+/** The missed result of an earlier match: it comes when the player is next online, and may land on the next board or search. */
+function isEarlierMatch(current: FootballGridStoreState, payload: FootballGridCompletedPayload): boolean {
+  const createdAt = Date.parse(payload.state.createdAt ?? '');
+  if (!Number.isFinite(createdAt)) return false;
+  if (current.state) return current.state.matchId !== payload.matchId && createdAt < Date.parse(current.state.createdAt ?? '');
+  const searchedAt = current.search.state !== 'idle' && current.search.queuedAt
+    ? Date.parse(current.search.queuedAt)
+    : current.searchPressedAt === null ? Number.NaN : current.searchPressedAt + serverOffset(payload.serverNow);
+  return createdAt < searchedAt - SEARCH_CLOCK_SLACK_MS;
+}
+
 function retireCurrentMatch(current: FootballGridStoreState, nextMatchId?: string): string[] {
   const matchId = current.state?.matchId;
   return matchId && matchId !== nextMatchId && !current.supersededMatchIds.includes(matchId)
@@ -170,8 +215,10 @@ function lastGameResultFrom(payload: FootballGridCompletedPayload): FootballGrid
 export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
   search: IDLE_SEARCH,
   state: null,
+  searchPressedAt: null,
   checking: null,
   supersededMatchIds: [],
+  calledOffMatchId: null,
   series: null,
   lastGameResult: null,
   opponent: null,
@@ -186,7 +233,10 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
   pendingCommandId: null,
   reportedAttemptIds: [],
   searchCancellationPending: false,
+  searchCancellationId: null,
+  searchCancellationUntil: 0,
   error: null,
+  refusalErrorUntil: 0,
   typed: null,
   serverTimeOffsetMs: 0,
 
@@ -200,7 +250,10 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
       return current;
     }
     return {
-      search: payload,
+      // Only 'searching' carries the time; the later steps of the same search keep it.
+      search: payload.queuedAt || !payload.searchId || payload.searchId !== current.search.searchId || payload.state === 'idle'
+        ? payload : { ...payload, queuedAt: current.search.queuedAt },
+      searchPressedAt: payload.state === 'idle' ? null : current.searchPressedAt,
       searchCancellationPending: payload.state === 'idle' ? false : current.searchCancellationPending,
       error: payload.state === 'searching' ? null : current.error,
     };
@@ -298,9 +351,13 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
     // An unseen match — played in another tab while this one held an old board —
     // replaces the old board so its result and rematch offer are not lost.
     if (current.supersededMatchIds.includes(payload.matchId)
-      || isOlderState(current.state, payload.state) || isPreviousSeriesGame(current, payload)) return current;
+      || isOlderState(current.state, payload.state) || isPreviousSeriesGame(current, payload)
+      || isEarlierMatch(current, payload)) return current;
+    const sameOpponent = payload.state.players.some((player) => player.userId === current.opponent?.id);
     return {
       state: payload.state,
+      opponent: sameOpponent ? current.opponent : null,
+      capabilities: sameOpponent ? current.capabilities : null,
       checking: null,
       supersededMatchIds: retireCurrentMatch(current, payload.matchId),
       completed: payload,
@@ -393,6 +450,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
   })),
   // A check outlives errors: only a newer state, the server's "check ended" or its own expiry end it.
   setError: (payload) => set((current) => {
+    if (payload?.code === REFUSAL_ERROR && Date.now() < current.refusalErrorUntil) return { refusalErrorUntil: 0 };
     // An error that names its answer says nothing about a move made since.
     const about = payload?.meta?.commandId;
     const named = typeof about === 'string';
@@ -400,11 +458,15 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
     if (named && (typed || pendingCommandId) && about !== typed?.commandId && about !== pendingCommandId) return current;
     return {
       error: payload,
+      searchPressedAt: payload ? null : current.searchPressedAt,
       // One that names none (a connection error) never replaces what an answer came back with.
       typed: typed && (named ? about === typed.commandId : !typed.error || !payload) ? { ...typed, error: payload } : typed,
       pendingCommandId: named && about !== pendingCommandId ? pendingCommandId : null,
     };
   }),
+  skipRefusalError: () => set((current) => (current.error?.code === REFUSAL_ERROR
+    ? { error: null, refusalErrorUntil: 0 }
+    : { refusalErrorUntil: Date.now() + REFUSAL_ERROR_MS })),
   recordPreviousGameResult: (payload) => set((current) => {
     const result = lastGameResultFrom(payload);
     if (!result) return current;
@@ -416,12 +478,35 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
     return { lastGameResult: result, series: current.series ?? payload.series ?? null };
   }),
   clearLastGameResult: () => set({ lastGameResult: null }),
-  requestSearchCancellation: () => set({ searchCancellationPending: true }),
+  requestSearchCancellation: (searchId = null, startSent = true) => set({
+    searchCancellationPending: true,
+    searchCancellationId: searchId,
+    searchCancellationUntil: Date.now() + (startSent ? START_REPLY_MS : RELOAD_LEFTOVER_MS),
+  }),
+  forgetSearchCancellation: () => set({ searchCancellationPending: false }),
   beginFreshSearch: () => set((current) => ({
     ...resetGridState(),
+    searchPressedAt: Date.now(),
     // The server may redirect PLAY back into a still-resumable active match.
     // A finished match is safe to retire before the new search gets a handoff.
     supersededMatchIds: current.state?.phase === 'terminal' ? retireCurrentMatch(current) : current.supersededMatchIds,
+    calledOffMatchId: current.calledOffMatchId,
   })),
+  dropCancelledMatch: (matchId) => set((current) => ({
+    ...resetGridState(),
+    supersededMatchIds: [...current.supersededMatchIds, matchId],
+    calledOffMatchId: matchId,
+  })),
+  reviveCalledOffMatch: (matchId) => set((current) => (current.calledOffMatchId === matchId ? {
+    supersededMatchIds: current.supersededMatchIds.filter((id) => id !== matchId),
+    calledOffMatchId: null,
+  } : current)),
   clear: () => set(resetGridState()),
 }));
+
+useFootballGridStore.subscribe(({ state, series }, { state: previous, series: previousSeries }) => {
+  if (state === previous && series === previousSeries) return;
+  // Between two boards of a series the match is still on.
+  if (state && (state.phase !== 'terminal' || (series && !series.finished))) rememberLiveMatch('grid', state.matchId);
+  else for (const gone of [previous, state]) if (gone) forgetLiveMatch('grid', gone.matchId);
+});

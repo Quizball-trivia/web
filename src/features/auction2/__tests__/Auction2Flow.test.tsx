@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Auction2Seat, Auction2State } from '../types';
 import type { UseAuction2MatchResult } from '../useAuction2Match';
@@ -15,6 +15,9 @@ vi.mock('@/features/auction/components/shared/ScreenBackdrop', () => ({
   ScreenBackdrop: () => null,
   SCREEN_GLOW: { bidding: '', win: '' },
 }));
+
+const health = vi.hoisted(() => ({ phase: 'connected' }));
+vi.mock('@/lib/realtime/connection-health', async (original) => ({ ...(await original<object>()), useRealtimeConnectionHealth: () => health }));
 
 import { Auction2Flow } from '../Auction2Flow';
 
@@ -49,8 +52,8 @@ function baseState(overrides: Partial<Auction2State> = {}): Auction2State {
 
 function match(state: Auction2State, overrides: Partial<UseAuction2MatchResult> = {}): UseAuction2MatchResult {
   return {
-    state, selfSeat: state.seats[0], lastEvent: null, serverOffsetMs: 0, finished: null, error: null,
-    bid: vi.fn(), out: vi.fn(), setFormation: vi.fn(), setTactic: vi.fn(), setTransfer: vi.fn(), setLineup: vi.fn(), forfeit: vi.fn(), reset: vi.fn(), own: null, lost: false,
+    state, selfSeat: state.seats[0], lastEvent: null, serverOffsetMs: 0, finished: null, error: null, refusedAt: { tactic: null, transfer: null },
+    bid: vi.fn(), out: vi.fn(), setFormation: vi.fn(), setTactic: vi.fn(), setTransfer: vi.fn(), setLineup: vi.fn(), forfeit: vi.fn(), reset: vi.fn(), own: null, lost: null,
     ...overrides,
   };
 }
@@ -78,6 +81,23 @@ function renderFlow(state: Auction2State, result = match(state)) {
 }
 
 describe('Auction2Flow', () => {
+  it('says the connection dropped, in every phase that is still being played', () => {
+    vi.useFakeTimers();
+    health.phase = 'reconnecting';
+    try {
+      for (const phase of ['created', 'bidding', 'tactics'] as const) {
+        const view = renderFlowView(baseState({ phase }), match(baseState({ phase })));
+        expect(screen.queryByText('common.offlineReconnecting')).toBeNull();
+        act(() => { vi.advanceTimersByTime(1_600); });
+        expect(screen.getByText('common.offlineReconnecting')).toBeTruthy();
+        view.unmount();
+      }
+    } finally {
+      health.phase = 'connected';
+      vi.useRealTimers();
+    }
+  });
+
   it('shows the player without a rating while bidding and sends the chosen bid', () => {
     const result = renderFlow(baseState());
     expect(screen.getByText('Test Striker')).toBeTruthy();

@@ -986,11 +986,19 @@ export interface PublicAuctionMatchState {
 export interface AuctionStartAiMatchPayload {
   formation?: AuctionFormationName;
   locale?: 'en' | 'ka' | 'es' | 'tr' | 'ru' | 'pt' | 'de' | 'fr' | 'el' | 'it' | 'id' | 'ar';
+  /** Sent again by the page on a reconnect, not pressed: it never takes the player out of a room joined meanwhile. */
+  resume?: boolean;
+  /** With `resume`: the search it shows, which another tab may have cancelled meanwhile. */
+  searchId?: string;
 }
 
 export interface AuctionSearchStartPayload {
   formation?: AuctionFormationName;
   locale?: 'en' | 'ka' | 'es' | 'tr' | 'ru' | 'pt' | 'de' | 'fr' | 'el' | 'it' | 'id' | 'ar';
+  /** Sent again by the page on a reconnect, not pressed: it never takes the player out of a room joined meanwhile. */
+  resume?: boolean;
+  /** With `resume`: the search it shows, which another tab may have cancelled meanwhile. */
+  searchId?: string;
 }
 
 export type FootballGridDifficulty = 'easy' | 'normal' | 'hard';
@@ -1129,6 +1137,8 @@ export interface FootballGridClaimState {
 
 export interface FootballGridState {
   matchId: string;
+  /** Orders this player's matches; absent on an older backend. */
+  createdAt?: string;
   status: FootballGridStatus;
   phase: FootballGridPhase;
   board: FootballGridBoardView;
@@ -1197,6 +1207,10 @@ export interface FootballGridSearchStartPayload {
   locale?: 'en' | 'ka' | 'es' | 'tr' | 'ru' | 'pt' | 'de' | 'fr' | 'el' | 'it' | 'id' | 'ar';
   /** League pack to queue for; server defaults to 'european'. */
   theme?: string;
+  /** Sent again by the page on a reconnect, not pressed: it never takes the player out of a room joined meanwhile. */
+  resume?: boolean;
+  /** With `resume`: the search it shows, which another tab may have cancelled meanwhile. */
+  searchId?: string;
 }
 
 export interface FootballGridVersionedCommandPayload {
@@ -1680,6 +1694,8 @@ export interface SessionStatePayload {
   /** A `matches` row only; a live friend duel is `activeDuel`. */
   activeMatchId: string | null;
   waitingLobbyId: string | null;
+  /** 'active': `waitingLobbyId` is a room whose game is running, not one to wait in. */
+  primaryLobbyStatus?: 'waiting' | 'active' | null;
   /** The live duel of the player's active duel room (absent on older servers). */
   activeDuel?: { matchId: string; lobbyId: string; game: DuelGameId } | null;
   queueSearchId: string | null;
@@ -1698,6 +1714,8 @@ export interface SessionBlockedPayload {
     | "QUEUE_UNAVAILABLE";
   message: string;
   operation?: string;
+  /** Not refused over another game: this player's match is being set up right now. Ask again in a moment. */
+  matchStarting?: boolean;
   stateSnapshot: SessionStatePayload;
 }
 
@@ -1989,6 +2007,7 @@ export interface ClientToServerEvents {
       duelGame?: DuelGameId;
       /** Required with gameMode 'room_game'. */
       roomGame?: RoomGameId;
+      automatic?: boolean;
       correlationId?: string;
     },
     ack?: (result: LobbyCreateResult) => void
@@ -1998,7 +2017,7 @@ export interface ClientToServerEvents {
   'lobby:challenge_accept': (data: { invitationId: string }) => void;
   'lobby:challenge_decline': (data: { invitationId: string }) => void;
   'lobby:join_by_code': (
-    data: { inviteCode: string; correlationId?: string },
+    data: { inviteCode: string; automatic?: boolean; correlationId?: string },
     ack?: (result: LobbyJoinByCodeResult) => void
   ) => void;
   'lobby:leave': (data?: { correlationId?: string }, ack?: (result: LobbyLeaveResult) => void) => void;
@@ -2028,7 +2047,7 @@ export interface ClientToServerEvents {
   /** Guest "Play now" (public Auction page): anonymous table against bots, no rewards. */
   'auction:practice_bot_start': (data?: AuctionStartAiMatchPayload) => void;
   'auction:search_start': (data?: AuctionSearchStartPayload) => void;
-  'auction:search_cancel': () => void;
+  'auction:search_cancel': (data?: { searchId: string }) => void;
   'auction:bid': (data: AuctionBidPayload) => void;
   'auction2:bid': (data: { matchId: string; lotId: string; amount: number }) => void;
   'auction2:out': (data: { matchId: string; lotId: string }) => void;
@@ -2056,7 +2075,7 @@ export interface ClientToServerEvents {
   'room:report': (data: { matchId: string; round: number; text: string }) => void;
   /** Where this player stands in their room's match: answered with room:active + room:sitting_out. */
   'room:pointer': () => void;
-  'room:search_start': (data: { game: string; searchId: string; locale?: string }) => void;
+  'room:search_start': (data: { game: string; searchId: string; locale?: string; resume?: boolean }) => void;
   'room:search_cancel': (data: { searchId: string | null }) => void;
   'room:search_sync': () => void;
   'rank:preview_get': (data: { source: 'room' | 'grid'; matchId: string }) => void;
@@ -2064,7 +2083,7 @@ export interface ClientToServerEvents {
   'rank:stakes_get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
   'grid:search_start': (data?: FootballGridSearchStartPayload) => void;
   /** `attemptId`: the screen's id for this start (older screens send nothing). */
-  'zone:search_start': (data?: { attemptId: string }) => void;
+  'zone:search_start': (data?: { attemptId: string; resume?: boolean }) => void;
   /** Which zone match versions the server's queue deals (answered with one zone:queue_info). */
   'zone:queue_info': () => void;
   /** `searchId` '*': whatever search the user has — or, with `attemptId`, only that attempt's. */
@@ -2087,7 +2106,8 @@ export interface ClientToServerEvents {
   'grid:challenge_waive': (data: FootballGridVersionedCommandPayload) => void;
   'grid:resync': (data: { matchId: string }) => void;
   'grid:completed_ack': (data: { matchId: string; terminalStateVersion: number; ackToken: string }) => void;
-  'grid:forfeit': (data: FootballGridVersionedCommandPayload) => void;
+  /** `onlyIfUnopened`: the leftover of a cancelled search; ends the match only if this player never opened it, and only that search's when `searchId` names it. */
+  'grid:forfeit': (data: FootballGridVersionedCommandPayload & { onlyIfUnopened?: boolean; searchId?: string }) => void;
   'grid:options_request': (data: { matchId: string; cellIndex: number }) => void;
   'grid:answers_request': (data: { matchId: string; cellIndex: number }) => void;
   'grid:review_request': (data: { matchId: string }) => void;
