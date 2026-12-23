@@ -8,7 +8,10 @@ import { botMove, newRoom, newSolo, roomAnswer, roomTick, simLookup, soloGiveUp,
 import type { D501Command } from "@/features/darts501/d501.view";
 import { DailyIntro } from "@/features/wordgames/daily/WordDailyShell";
 import { Frame } from "@/features/wordgames/ui";
+import { d501Stage } from "@/features/darts501/d501.cues";
+import { soloDartsView } from "@/features/darts501/d501.solo";
 import { d501Snapshot } from "./fixtures/darts501";
+import { OnRoomStage, OnSoloStage } from "./onStage";
 
 /** Prototype play on this device: the Game Mode Lab's categories (already public), judged by d501.sim.ts. */
 const CATEGORIES: SimCategory[] = stat501Categories.map((c) => ({ id: c.id, title: c.title, unit: c.statLabel, asOf: null, players: c.players }));
@@ -21,8 +24,10 @@ export function D501SoloSim({ locale, category, pro = false, log, friends }: { l
   const [screen, setScreen] = useState<"intro" | "play" | "end">("intro");
   const [state, setState] = useState(() => newSolo(cat, "2026-11-01"));
   const restart = () => { setState(newSolo(cat, "2026-11-01")); setScreen("intro"); };
+  const onStage = useMemo(() => soloDartsView(state), [state]);
   return (
-    <Frame lang={locale}>
+    <OnSoloStage spec={d501Stage} view={onStage} on={screen === "play"} locale={locale}>
+    <Frame lang={locale} clear={screen === "play"}>
       {screen === "intro" ? (
         <DailyIntro game={d501DailyGame(locale)} locale={locale} number={1} status="new" busy={false} notice={null} guestOnPastBoard={false} guestLockedOut={false} friends={friends}
           onStart={() => setScreen("play")} onArchive={() => log("onArchive")} onExit={() => log("onExit")} />
@@ -35,6 +40,7 @@ export function D501SoloSim({ locale, category, pro = false, log, friends }: { l
           leaderboard={<div className="mt-6 rounded-2xl border border-dashed border-white/25 px-4 py-6 text-center text-xs text-white/60">Daily leaderboard: live data only</div>} />
       )}
     </Frame>
+    </OnSoloStage>
   );
 }
 
@@ -76,12 +82,14 @@ export function D501RoomSim({ config, locale, log }: { config: D501RoomConfig; l
 
   const snapshot = d501Snapshot(n, sim.view);
   if (left || sim.view.phase === "over") {
-    return <D501Results view={sim.view.phase === "over" ? sim.view : { ...sim.view, standings: [] }} snapshot={snapshot} locale={locale}
-      onRoom={() => { setLeft(false); setSim(newRoom(CATEGORIES, n, Date.now(), config.pro)); }} onExit={() => log("onExit")} />;
+    return <OnRoomStage spec={d501Stage} snapshot={snapshot} view={sim.view} wide={sim.view.format === "party"} locale={locale}><D501Results view={sim.view.phase === "over" ? sim.view : { ...sim.view, standings: [] }} snapshot={snapshot} locale={locale}
+      onRoom={() => { setLeft(false); setSim(newRoom(CATEGORIES, n, Date.now(), config.pro)); }} onExit={() => log("onExit")} /></OnRoomStage>;
   }
   return (
-    <Frame lang={locale} wide={sim.view.format === "party"}>
-      <D501Board view={sim.view} snapshot={snapshot} room={room} locale={locale} error={null} lookup={lookup} />
-    </Frame>
+    <OnRoomStage spec={d501Stage} snapshot={snapshot} view={sim.view} wide={sim.view.format === "party"} locale={locale}>
+      <Frame lang={locale} wide={sim.view.format === "party"} clear>
+        <D501Board view={sim.view} snapshot={snapshot} room={room} locale={locale} error={null} lookup={lookup} />
+      </Frame>
+    </OnRoomStage>
   );
 }

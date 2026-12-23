@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import type { ScenarioContext } from "@/features/playground/types";
 
-export type FlowContext = ScenarioContext;
+export interface FlowContext extends ScenarioContext {
+  /** Opened to have its picture taken, with nobody there to play. */
+  cover?: boolean;
+}
 
 /** One thing to open for a game: a run you play against bots, or one screen held still. */
 export interface StudioFlow {
@@ -25,5 +28,7 @@ export interface StudioGame {
   /** The game's key in HQ's games list (backend harness.games.ts), or its own key when HQ does not list it yet. */
   key: string;
   name: string;
+  /** The picture on its card: this flow, so many seconds after it opened, with the game well under way. */
+  cover?: { flow: string; after: number };
   flows: StudioFlow[];
 }

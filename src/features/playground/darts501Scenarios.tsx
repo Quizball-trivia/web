@@ -7,6 +7,10 @@ import { DailyIntro } from "@/features/wordgames/daily/WordDailyShell";
 import { Frame } from "@/features/wordgames/ui";
 import { D501RoomSim, D501SoloSim, type D501RoomConfig } from "./Darts501Sim";
 import { d501Snapshot, roomView, soloState, throws } from "./fixtures/darts501";
+import { d501Stage } from "@/features/darts501/d501.cues";
+import { soloDartsView } from "@/features/darts501/d501.solo";
+import { OnRoomStage, OnSoloStage } from "./onStage";
+import type { ReactNode } from "react";
 import { PLAYERS } from "./fixtures/universe";
 import { scenario, type Scenario, type ScenarioContext } from "./types";
 
@@ -21,7 +25,8 @@ const solo = (id: string, name: string, screen: SoloData["screen"], state: D501S
   scenario<SoloData>({
     id, name, data: { screen, state, pending },
     render: (d, ctx) => (
-      <Frame lang={ctx.locale}>
+      <OnSoloStage spec={d501Stage} view={soloDartsView(d.state)} on={d.screen === "play"} locale={ctx.locale}>
+      <Frame lang={ctx.locale} clear={d.screen === "play"}>
         {d.screen === "intro" ? (
           <DailyIntro game={d501DailyGame(ctx.locale)} locale={ctx.locale} number={1} status="new" busy={false} notice={null} guestOnPastBoard={false} guestLockedOut={false} friends={friends(ctx)}
             onStart={() => ctx.log("onStart")} onArchive={() => ctx.log("onArchive")} onExit={() => ctx.log("onExit")} />
@@ -33,6 +38,7 @@ const solo = (id: string, name: string, screen: SoloData["screen"], state: D501S
             onArchive={() => ctx.log("onArchive")} onExit={() => ctx.log("onExit")} />
         )}
       </Frame>
+      </OnSoloStage>
     ),
   });
 
@@ -82,11 +88,12 @@ const room = (id: string, name: string, n: number, view: D501View) =>
       // A static screen: the turn clock always shows 12 s.
       const view = d.view.deadline ? { ...d.view, deadline: new Date(Date.now() + 12_000).toISOString() } : d.view;
       const snapshot = d501Snapshot(d.n, view);
-      if (d.view.phase === "over") return <D501Results view={d.view} snapshot={snapshot} locale={ctx.locale} onRoom={() => ctx.log("onRoom")} onExit={() => ctx.log("onExit")} />;
+      const staged = (screen: ReactNode) => <OnRoomStage spec={d501Stage} snapshot={snapshot} view={view} wide={d.view.format === "party"} locale={ctx.locale}>{screen}</OnRoomStage>;
+      if (d.view.phase === "over") return staged(<D501Results view={d.view} snapshot={snapshot} locale={ctx.locale} onRoom={() => ctx.log("onRoom")} onExit={() => ctx.log("onExit")} />);
       const link: D501RoomLink = {
         send: (c) => { ctx.log("send", c); return true; }, nowMs: () => Date.now(), inFlight: 0, retained: null, connected: true, resendRetained: () => undefined, leave: () => ctx.log("leave"),
       };
-      return <Frame lang={ctx.locale} wide={d.view.format === "party"}><D501Board view={view} snapshot={snapshot} room={link} locale={ctx.locale} error={null} /></Frame>;
+      return staged(<Frame lang={ctx.locale} wide={d.view.format === "party"} clear><D501Board view={view} snapshot={snapshot} room={link} locale={ctx.locale} error={null} /></Frame>);
     },
   });
 const live = (id: string, name: string, config: D501RoomConfig, note: string) =>

@@ -11,7 +11,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("Game Studio's list of games", () => {
   it("can open every flow by its own address", async () => {
-    const games = await catalogue();
+    const games = await catalogue({ NODE_ENV: "development" });
     expect(games.length).toBeGreaterThan(25);
     expect(new Set(games.map((g) => g.key)).size).toBe(games.length);
     for (const g of games) {
@@ -19,7 +19,14 @@ describe("Game Studio's list of games", () => {
       expect(new Set(g.flows.map((f) => f.id)).size, g.key).toBe(g.flows.length);
       expect(g.flows.some((f) => f.kind === "play"), `${g.key} can be played`).toBe(true);
       for (const f of g.flows) expect(f.id, g.key).toMatch(/^[\w.-]+$/);
+      expect(g.cover, `${g.key} has a cover, of a flow it has`).toBeDefined();
     }
+  }, 60_000);
+
+  it("shows Kick Off as it is played: without cards", async () => {
+    const kickOff = (await catalogue()).find((g) => g.key === "zone-match")!;
+    expect(kickOff.flows.length).toBeGreaterThan(40);
+    expect(kickOff.flows.filter((f) => /\bcard-|fifty|substitution|\bfog\b|second ball/i.test(`${f.id} ${f.name}`)).map((f) => f.id)).toEqual([]);
   }, 60_000);
 
   it("shares one game as a concept: only what can be played, nothing from a development page", async () => {
@@ -29,8 +36,8 @@ describe("Game Studio's list of games", () => {
   }, 60_000);
 
   it("tells HQ names and addresses, never the screens themselves", () => {
-    const game: StudioGame = { key: "g", name: "Game", flows: [{ id: "a.b", name: "Play", kind: "play", group: "1v1", params: { bar: "0" }, render: () => null }] };
+    const game: StudioGame = { key: "g", name: "Game", cover: { flow: "a.b", after: 2 }, flows: [{ id: "a.b", name: "Play", kind: "play", group: "1v1", params: { bar: "0" }, render: () => null }] };
     expect(flowPath(game, game.flows[0])).toBe("/dev/studio/play?bar=0&game=g&flow=a.b");
-    expect(feedOf([game])).toEqual([{ key: "g", name: "Game", flows: [{ id: "a.b", name: "Play", kind: "play", group: "1v1", note: undefined, path: "/dev/studio/play?bar=0&game=g&flow=a.b" }] }]);
+    expect(feedOf([game])).toEqual([{ key: "g", name: "Game", cover: { flow: "a.b", after: 2 }, flows: [{ id: "a.b", name: "Play", kind: "play", group: "1v1", note: undefined, path: "/dev/studio/play?bar=0&game=g&flow=a.b" }] }]);
   });
 });

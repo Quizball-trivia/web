@@ -80,7 +80,7 @@ function Stage() {
   return (
     <Boundary key={`${gameKey}/${flowId}/${locale}`}>
       <StudioProviders locale={locale}>
-        <div ref={box} className="min-h-dvh w-full bg-surface-page-alt">{flow.render({ locale, log })}</div>
+        <div ref={box} className="min-h-dvh w-full bg-surface-page-alt">{flow.render({ locale, log, cover: q.has("cover") })}</div>
       </StudioProviders>
     </Boundary>
   );
