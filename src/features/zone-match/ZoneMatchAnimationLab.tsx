@@ -15,7 +15,6 @@ import { BallArt, REACTION_BALL_R, type ReactionFrame } from './ZoneMatchFutReac
 import { BALL_STYLES, setBallStyle, useBallStyle, type BallStyle } from './zoneMatch3d.balls';
 import { FULL_GROUND, FULL_H, FULL_W, footOf, runStep } from './zoneMatch.fullBody';
 import { ZoneMatch3DView, type ZoneMatch3DSeat } from './ZoneMatch3D';
-import { pointsSplash, type PointsSplashAt } from './ZoneMatchPointsSplash';
 import { SkyShot } from './ZoneMatchSkyShot';
 import { CardsInPlay, McqPanel, NumericPanel, STEP_CARD_BG, numericLightsOut } from './ZoneMatchStage';
 import { DEMO_NUMBER, LAB_ENTRIES, LAB_GROUPS, emptyFx, type LabEntry, type LabGroup, type LabScene } from './zoneMatch.lab';
@@ -256,15 +255,12 @@ function BodyStage({ entry, clock, start, customization, left }: { entry: LabEnt
   );
 }
 
-type LabPoints = Record<'player' | 'opponent', PointsSplashAt | null>;
-const NO_POINTS: LabPoints = { player: null, opponent: null };
-
 /**
  * The question sheet as the match shows it (McqPanel / NumericPanel and the cards-in-play chips), from the entry's
  * scripted state. Its clock is the lab's, offset to the wall clock at the run's start, so pause and slow motion hold the
  * card timings (the panels' own enter / exit animations still run in real time).
  */
-function QuestionSheet({ question, clock, startAt, wall, onPoints }: { question: NonNullable<LabEntry['question']>; clock: LabClock; startAt: number; wall: number; onPoints: (points: LabPoints) => void }) {
+function QuestionSheet({ question, clock, startAt, wall }: { question: NonNullable<LabEntry['question']>; clock: LabClock; startAt: number; wall: number }) {
   const [now, setNow] = useState(wall);
   useEffect(() => {
     let raf = 0;
@@ -277,11 +273,6 @@ function QuestionSheet({ question, clock, startAt, wall, onPoints }: { question:
   }, [clock, startAt, wall]);
   const state = question.state(Math.max(0, now - wall), wall);
   const noop = useCallback(() => {}, []);
-  // The "+7" beside the players is the pitch's: told when it changes, not every frame.
-  const you = pointsSplash(state, 'player');
-  const them = pointsSplash(state, 'opponent');
-  const told = JSON.stringify({ player: you, opponent: them } satisfies LabPoints);
-  useEffect(() => onPoints(JSON.parse(told) as LabPoints), [told, onPoints]);
   return (
     <div className="pointer-events-auto mx-auto w-full max-w-[600px] rounded-[26px] border border-white/10 px-4 py-3 shadow-[0_18px_50px_rgba(0,0,0,0.5)] backdrop-blur-md" style={{ background: STEP_CARD_BG }}>
       <div className="flex flex-col gap-2">
@@ -297,7 +288,6 @@ function QuestionSheet({ question, clock, startAt, wall, onPoints }: { question:
 
 /** `initialEntry`: open on that entry (the Quiz Match storyboard embeds the lab one animation per step). */
 export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string } = {}) {
-  const [points, setPoints] = useState(NO_POINTS);
   const [clock] = useState(() => new LabClock());
   const first = LAB_ENTRIES.find((e) => e.id === initialEntry) ?? LAB_ENTRIES[0];
   const [entryId, setEntryId] = useState(first.id);
@@ -438,7 +428,6 @@ export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string 
                 insets={insets}
                 plates={scene?.sky == null}
                 clock={clock}
-                points={entry.question ? points : NO_POINTS}
                 fallback={<div className="grid h-full place-items-center text-white/60">WebGL unavailable</div>}
               />
             )
@@ -448,7 +437,7 @@ export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string 
           )}
           {entry.question && started?.run === run && (
             <div ref={sheetRef} className="pointer-events-none absolute inset-x-0 bottom-0 z-10 max-h-[78%] overflow-y-auto p-3">
-              <QuestionSheet key={run} question={entry.question} clock={clock} startAt={started.at} wall={started.wall} onPoints={setPoints} />
+              <QuestionSheet key={run} question={entry.question} clock={clock} startAt={started.at} wall={started.wall} />
             </div>
           )}
           <div className={cn('pointer-events-none absolute left-3 z-20 max-w-[70%] rounded-xl bg-black/55 px-3 py-2 backdrop-blur', entry.question || entry.body ? 'top-3' : 'bottom-3')}>
