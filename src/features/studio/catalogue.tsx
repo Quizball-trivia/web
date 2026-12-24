@@ -40,6 +40,7 @@ const UltimoLocal = load("UltimoLocal", () => import("./UltimoLocal"));
 const PartyQuizLocal = load("PartyQuizLocal", () => import("./PartyQuizLocal"));
 const LiveShow = load("LiveShowSim", () => import("@/features/live-show/LiveShowSim"));
 const AuctionLocal = load("AuctionLocal", () => import("./AuctionLocal"));
+const AuctionRecordSample = load("AuctionRecordSample", () => import("./AuctionLocal"));
 const BuscaminasLocal = load("BuscaminasLocal", () => import("./BuscaminasLocal"));
 const PistasLocal = load("PistasLocal", () => import("./PistasLocal"));
 const GuessTheGoalLocal = load("GuessTheGoalLocal", () => import("./GuessTheGoalLocal"));
@@ -124,6 +125,12 @@ const ALL: StudioGame[] = [
   { key: "auction", name: "Auction", cover: { flow: "bidding", after: 6 }, flows: [
     play("game", "Play an auction vs three managers", "4 players", (ctx) => <AuctionLocal onExit={() => ctx.log("exit")} />),
     play("bidding", "Play from the middle of the bidding", "4 players", (ctx) => <AuctionLocal start="bidding" onExit={() => ctx.log("exit")} />),
+    play("away", "Bidding with a rival who loses his connection", "4 players", (ctx) => <AuctionLocal start="away" onExit={() => ctx.log("exit")} />),
+    play("silent", "The silent auction", "4 players", (ctx) => <AuctionLocal start="silent" onExit={() => ctx.log("exit")} />),
+    play("unsold", "A lot nobody bids on: who loses €3M", "4 players", (ctx) => <AuctionLocal start="unsold" onExit={() => ctx.log("exit")} />),
+    play("friendly", "A friendly league: you are the host", "4 players", (ctx) => <AuctionLocal start="friendly" onExit={() => ctx.log("exit")} />),
+    play("result", "The result, with everybody's Elo", "4 players", (ctx) => <AuctionLocal start="result" onExit={() => ctx.log("exit")} />),
+    screen("record", "The game page: win rate and best squad", "Before the auction", () => <AuctionRecordSample />),
     play("tactics", "Play from the tactics", "4 players", (ctx) => <AuctionLocal start="tactics" onExit={() => ctx.log("exit")} />),
     play("tournament", "Play the tournament", "4 players", (ctx) => <AuctionLocal start="tournament" onExit={() => ctx.log("exit")} />),
     auction("screen-search", "Finding managers", "Before the auction", { screen: "search" }),

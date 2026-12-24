@@ -1296,6 +1296,8 @@ export interface RankResultPayload {
   /** A guest: the coins signing up would pay (held from its ranked matches, capped). */
   guestCoins?: number;
   bands?: Array<{ tier: string; minRp: number }>;
+  /** Everybody's change at a table of more than two (Auction), best place first; `rp` once their placement games are played. */
+  table?: Array<{ userId: string; place: number; deltaRp: number; rp?: number; tier?: string }>;
 }
 
 /** Zone match (Ranked 2.0 beta) queue: searching -> matched (the match itself arrives as room:found). */
@@ -2079,7 +2081,7 @@ export interface ClientToServerEvents {
   'auction:search_start': (data?: AuctionSearchStartPayload) => void;
   'auction:search_cancel': (data?: { searchId: string }) => void;
   'auction:bid': (data: AuctionBidPayload) => void;
-  'auction2:bid': (data: { matchId: string; lotId: string; amount: number }) => void;
+  'auction2:bid': (data: { matchId: string; lotId: string; amount: number; sealed?: true }) => void;
   'auction2:out': (data: { matchId: string; lotId: string }) => void;
   'auction2:formation': (data: { matchId: string; formation: '4-3-3' | '4-4-2' | '3-5-2'; ready?: boolean }) => void;
   'auction2:tactic': (data: { matchId: string; tactic: 'balanced' | 'counter' | 'aggressive' | 'manager'; ready: boolean }) => void;
@@ -2087,6 +2089,9 @@ export interface ClientToServerEvents {
   'auction2:lineup': (data: { matchId: string; formation: string; order: string[] }) => void;
   'auction2:sync': (data: { matchId?: string }) => void;
   'auction2:forfeit': (data: { matchId: string }) => void;
+  'auction2:guess': (data: { matchId: string; lotId: string; min: number; max: number | null }) => void;
+  'auction2:react': (data: { matchId: string; kind: import('@/features/auction2/types').Auction2ReactionKind }) => void;
+  'auction2:speed': (data: { matchId: string; speed: number }) => void;
   'auction:fold': (data: AuctionFoldPayload) => void;
   'auction:solo_pick_select': (data: AuctionSoloPickSelectPayload) => void;
   'auction:ui_ready': (data: AuctionUiReadyPayload) => void;
@@ -2428,6 +2433,7 @@ export interface ServerToClientEvents {
   'auction:error': (data: AuctionErrorPayload) => void;
   'auction2:state': (data: import('@/features/auction2/types').Auction2StatePayload) => void;
   'auction2:finished': (data: import('@/features/auction2/types').Auction2FinishedPayload) => void;
+  'auction2:reaction': (data: import('@/features/auction2/types').Auction2ReactionPayload) => void;
   'auction2:error': (data: AuctionErrorPayload) => void;
   'auction:search_start': (data: AuctionSearchStartedPayload) => void;
   'auction:search_status': (data: AuctionSearchStatusPayload) => void;

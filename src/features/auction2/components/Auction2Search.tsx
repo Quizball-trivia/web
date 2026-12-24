@@ -62,13 +62,16 @@ const ART = FIGURE_W / FULL_W;
 const SETTLE_MS = ENTRANCE_SECONDS * 1000;
 
 /** Managers who join together walk in this far apart. */
-const ARRIVE_GAP_MS = 900;
+const ARRIVE_GAP_MS = 300;
 /** A manager's card comes up this long after he reaches his spot, as his paddle goes up. */
 const CARD_AFTER_MS = 500;
 /** The showdown, from the moment the last manager reaches his spot: everyone closes up, the camera moves in, and it holds. */
-const SHOWDOWN_GATHER_MS = 1500;
-const SHOWDOWN_ZOOM_MS = 1900;
-const SHOWDOWN_HOLD_MS = 6000;
+// The server gives the whole reveal six seconds (it was 12.5). With one manager seated and three walking in, the last
+// is at his spot 2.1 s in, the camera starts in at 2.7 s and is close by 4.2 s; the cards are held until the formation
+// pick takes over at 6 s.
+const SHOWDOWN_GATHER_MS = 300;
+const SHOWDOWN_ZOOM_MS = 600;
+const SHOWDOWN_HOLD_MS = 2900;
 /** A card's size in its own units; one unit is `--u` pixels, set every frame, so its text is always drawn at its real size. */
 const CARD_W = 200;
 const CARD_H = 152;
@@ -235,9 +238,12 @@ export function Auction2Search({
   fx: chosenFx = DEFAULT_FX,
   wall,
   showdown,
+  onLeave,
 }: SearchScreenProps & {
   fx?: SearchFx;
   wall?: WallStyle;
+  /** The table is found and being shown: a way out of the match before its first lot (asked twice: it is a forfeit). */
+  onLeave?: () => void;
   /** Each manager's card comes up over his head as he arrives; with the table full the camera moves in, holds, then `onDone`. */
   showdown?: { ranked: boolean; stakes?: RankStakesPayload | null; onDone?: () => void };
 }) {
@@ -338,6 +344,13 @@ export function Auction2Search({
   const called = full && arrived >= seats;
 
   const showdownOn = Boolean(showdown) && room;
+  // Leaving a found table is a forfeit: the button asks once more before it does it.
+  const [leaveArmed, setLeaveArmed] = useState(false);
+  useEffect(() => {
+    if (!leaveArmed) return;
+    const id = window.setTimeout(() => setLeaveArmed(false), 3000);
+    return () => window.clearTimeout(id);
+  }, [leaveArmed]);
   useEffect(() => {
     stage.current.total = seats;
     stage.current.colors = colors;
@@ -719,6 +732,18 @@ export function Auction2Search({
             </motion.p>
           </AnimatePresence>
         </div>
+      )}
+
+      {onLeave && full && (
+        <button
+          type="button"
+          onClick={() => { if (leaveArmed) onLeave(); else setLeaveArmed(true); }}
+          className={`absolute z-50 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm uppercase tracking-wide text-white backdrop-blur ${leaveArmed ? 'bg-brand-red hover:bg-brand-red/90' : 'bg-white/10 hover:bg-white/20'} ${phone ? 'left-3 top-[max(14px,env(safe-area-inset-top))] px-3.5 py-2 text-xs' : 'right-6 top-6'}`}
+          style={poppins}
+          data-table-leave
+        >
+          <X className="size-4" aria-hidden="true" /> {t(leaveArmed ? 'auction2.allInConfirm' : 'auction2.leaveMatch')}
+        </button>
       )}
 
       {onCancel && !full && (
