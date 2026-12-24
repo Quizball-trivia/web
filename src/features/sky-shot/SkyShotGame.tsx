@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 import { AnswerCheck } from "./AnswerCheck";
 import { AltitudeGauge, Logo, Pips } from "./skyShot.hud";
 import { SkyShotBoard } from "./SkyShotBoard";
+import { skyShotBoardScores } from "./skyShot.board";
 import { ExitButton, SkyShotEnd, useWideScreen } from "./SkyShotEnd";
 import { skyShotCopy } from "./skyShot.copy";
 import { loadSkyShotStreak, skyShotApi, type SkyShotPrompt, type SkyShotResult, type SkyShotState, type SkyShotStreak } from "./skyShot.game";
@@ -528,7 +529,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
         <AnimatePresence>
           {panel === "board" && (
             <Sheet key="board" tall onClose={() => setPanel(null)} closeLabel={d.back}>
-              <SkyShotBoard board={dayBoard} title={boardHeading(d.board.title, day, daily.today, locale)} empty={d.board.empty} players={d.board.players} />
+              <SkyShotBoard board={dayBoard} title={boardHeading(d.board.title, day, daily.today, locale)} empty={d.board.empty} players={d.board.players} {...skyShotBoardScores(locale)} />
               {!member && <div className="mt-4 text-center text-sm text-white/70"><p>{g.guestPrompt}</p>{signIn("board", "mt-2 inline-flex h-10 items-center rounded-full bg-brand-yellow px-5 text-xs font-black uppercase text-black", d.board.joinButton)}</div>}
             </Sheet>
           )}
