@@ -1,6 +1,5 @@
 'use client';
 
-import { FriendlyStage } from '@/features/stage/FriendlyStage';
 import { Volume2, VolumeX, X } from 'lucide-react';
 import { ConnectionQualitySignal } from '@/components/shared/ConnectionQualitySignal';
 import { LoadingScreen } from '@/components/shared/LoadingScreen';
@@ -116,8 +115,6 @@ export function RealtimePartyQuizScreen({
   // Main render
   // ---------------------------------------------------------------------------
 
-  const players = [...standings].sort((a,b) => Number(b.isSelf) - Number(a.isSelf) || a.userId.localeCompare(b.userId))
-    .map(s => ({ id: s.userId, name: s.username, look: s.avatarCustomization ?? { base: s.avatarUrl ?? undefined }, points: s.totalPoints }));
   return (
     <div className="relative min-h-dvh overflow-hidden bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat text-white">
       <PartyQuizOverlays
@@ -152,9 +149,6 @@ export function RealtimePartyQuizScreen({
         <X className="size-5" />
       </MatchHudIconButton>
 
-      {/* ================================================================= */}
-      <FriendlyStage key={matchId} players={players}>
-      {/* ================================================================= */}
       <div className={cn(
         'relative z-10 mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-3 pt-4 sm:px-5 lg:px-8 lg:pb-6',
         showMobileStandingsBelowOptions ? 'pb-6' : 'pb-28',
@@ -194,7 +188,6 @@ export function RealtimePartyQuizScreen({
         </div>
       </div>
 
-      </FriendlyStage>
       {mobileStandingsPlacement === 'bottom-bar' ? (
         <PartyQuizMobileStandingsBar
           standings={standings}
