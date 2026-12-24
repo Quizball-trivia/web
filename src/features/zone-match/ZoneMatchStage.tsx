@@ -54,7 +54,7 @@ import { CARD_TYPE_THEME, CardFace, CardGlyph } from './ZoneMatchCardFace';
 import { ZoneMatch3D } from './ZoneMatch3D';
 import { hudSeatAvatars } from './ZoneMatchSeatBadge';
 import { CategoryBanner, CategoryTile } from './ZoneMatchCategories';
-import { SkyShot } from './ZoneMatchSkyShot';
+import { SkyShot, skyWinnerAt } from './ZoneMatchSkyShot';
 import { FogWipe } from './ZoneMatchFogWipe';
 import { SHOOTOUT_KICKS_EACH } from './zoneMatch.shootout';
 import { HIDDEN_ANSWER } from './zoneMatch.view';
@@ -132,6 +132,7 @@ export function ZoneMatchStage({
   onHomeCategory,
   onPickCategory,
   opponentAnswered = false,
+  opponentGuessed = false,
   notice = null,
 }: {
   state: MatchState;
@@ -152,6 +153,8 @@ export function ZoneMatchStage({
   onPickCategory: (categoryId: string) => void;
   /** Online: the other side has answered the open question (their answer itself stays hidden). */
   opponentAnswered?: boolean;
+  /** Online: the other side has locked their guess in the number question (the guess itself stays hidden). */
+  opponentGuessed?: boolean;
   /** Connection and inactivity notices, right under the HUD whatever its height. */
   notice?: ReactNode;
 }) {
@@ -421,7 +424,7 @@ export function ZoneMatchStage({
                       )}
                       {handPhase === 'live' && <LiveCardChips state={state} onPlay={onLiveCard} />}
                       {state.battleStep === 'numeric' && state.numeric && (
-                        <NumericPanel numeric={state.numeric} dark={numericDark} opponentName={opponent.name} onGuess={onGuess} />
+                        <NumericPanel numeric={state.numeric} dark={numericDark} opponentName={opponent.name} opponentGuessed={opponentGuessed} onGuess={onGuess} />
                       )}
                     </motion.div>
                   </AnimatePresence>
@@ -486,12 +489,14 @@ export function penaltyRound({ kicks, step }: ShootoutState): number {
 }
 
 /**
- * Seconds left on the step's clock: a question's stands at its full time until the answers show. Time Wasting: during
- * the question every clock shows your own (shortened) time.
+ * Seconds left on the step's clock: a question's stands at its full time until the answers show, and runs to the
+ * question's own end (once both have answered the step moves on sooner: the clock must not jump down to that). Time
+ * Wasting: during the question every clock shows your own (shortened) time.
  */
 export function stepSecondsLeft(state: MatchState, now: number): number | null {
   const from = state.battleStep === 'mcq' && state.mcq ? Math.max(now, state.mcq.startedAt) : now;
-  const globalLeft = state.advanceAt === null ? null : Math.max(0, Math.ceil((state.advanceAt - from) / 1000));
+  const question = state.battleStep === 'mcq' ? state.mcq : state.battleStep === 'numeric' ? state.numeric : null;
+  const globalLeft = state.advanceAt === null ? null : Math.max(0, Math.ceil(((question?.deadline ?? state.advanceAt) - from) / 1000));
   const squeeze = state.battleStep === 'mcq' && state.mcq ? state.mcq.squeeze?.player ?? 0 : 0;
   return globalLeft === null || squeeze === 0 ? globalLeft : Math.min(globalLeft, Math.max(0, Math.ceil((state.mcq!.deadline - squeeze - now) / 1000)));
 }
@@ -801,7 +806,7 @@ export function numericLightsOut(state: MatchState, now: number): boolean {
 }
 
 /** The number tiebreak: the prompt and the pad (dark under Floodlight Failure), and who has locked in. */
-export function NumericPanel({ numeric, dark, opponentName, onGuess }: { numeric: NumericDuel; dark: boolean; opponentName: string; onGuess: (value: number) => void }) {
+export function NumericPanel({ numeric, dark, opponentName, opponentGuessed = false, onGuess }: { numeric: NumericDuel; dark: boolean; opponentName: string; opponentGuessed?: boolean; onGuess: (value: number) => void }) {
   const { locale } = useLocale();
   const { c } = useZoneCopy();
   return (
@@ -829,7 +834,7 @@ export function NumericPanel({ numeric, dark, opponentName, onGuess }: { numeric
       {/* Short screens: the pad needs the room; the reveal says who locked in. */}
       <div className="grid grid-cols-2 gap-2 [@media(max-height:720px)]:hidden">
         <LockChip label={c.common.you} locked={numeric.guesses.player.value !== null} pendingLabel={c.stage.typing} />
-        <LockChip label={opponentName} locked={numeric.guesses.opponent.value !== null} pendingLabel={c.stage.thinking} />
+        <LockChip label={opponentName} locked={opponentGuessed || numeric.guesses.opponent.value !== null} pendingLabel={c.stage.thinking} />
       </div>
       {dark && <Blackout />}
     </div>
@@ -1317,7 +1322,7 @@ function OutcomeFeed({ outcome, note, show, opponentName }: { outcome: BattleOut
 
 /**
  * The number tiebreak in one card at the foot of the sky shot: the answer, both named guesses and how far each was,
- * and who won it. The sky shot is the show; this is what a player reads.
+ * and who won it. The sky shot is the show; this is what a player reads, once the balls have shown the winner.
  */
 function NumericVerdict({ result, precision, unit, opponentName }: { result: NonNullable<NumericDuel['result']>; precision: number; unit: string; opponentName: string }) {
   const { c, locale } = useZoneCopy();
@@ -1342,7 +1347,7 @@ function NumericVerdict({ result, precision, unit, opponentName }: { result: Non
       className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+16px)] z-[36] flex justify-center px-4"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 1.2, duration: 0.3 }}
+      transition={{ delay: skyWinnerAt(result, precision), duration: 0.3 }}
       data-zm-numeric-verdict
     >
       <div className="flex w-full max-w-sm flex-col gap-1.5 rounded-2xl bg-surface-page/90 p-3 text-white ring-1 ring-white/10 backdrop-blur-sm">
@@ -1363,13 +1368,13 @@ function NumericVerdict({ result, precision, unit, opponentName }: { result: Non
 /** Where the ball sits on a three-zone strip, your goal on the left: -1 and 3 are inside the goals. */
 const trackLeft = (column: number) => `${[4, 16.7, 50, 83.3, 96][column + 1]}%`;
 
-/** The ball moving from where the duel started to where the next one starts (or into the net). */
-function ZoneTrack({ from, outcome }: { from: Possession; outcome: BattleOutcome }) {
+/** The ball moving from where the duel started to where the next one starts (or into the net); after the last attack it stays. */
+function ZoneTrack({ from, outcome, last }: { from: Possession; outcome: BattleOutcome; last: boolean }) {
   const { c } = useZoneCopy();
   const ballSrc = useMatchBallImage();
   const fromColumn = pitchColumn(from);
-  const toColumn = outcome.kind === 'goal' ? (outcome.scorer === 'player' ? 3 : -1) : pitchColumn(outcome.next);
-  const nextIsMe = outcome.next.attacker === 'player';
+  const toColumn = outcome.kind === 'goal' ? (outcome.scorer === 'player' ? 3 : -1) : last ? fromColumn : pitchColumn(outcome.next);
+  const nextIsMe = (last ? from : outcome.next).attacker === 'player';
   return (
     <div className="relative mx-auto mt-3 h-10 w-full max-w-[300px]">
       <div className="absolute inset-y-1 left-0 w-1.5 rounded-full bg-white/50" />
@@ -1551,7 +1556,7 @@ function ResultOverlay({
             {reason.line}
           </motion.div>
         )}
-        <ZoneTrack from={from} outcome={outcome} />
+        <ZoneTrack from={from} outcome={outcome} last={last} />
         {last && (
           <div className="mt-1.5 text-[11px] uppercase tracking-[0.08em] text-white/70" style={poppins} data-zm-attacks-after>
             {c.stage.lastAttackDone}

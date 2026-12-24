@@ -2138,7 +2138,7 @@ export interface ClientToServerEvents {
   'match:ready_for_next_question': (data: { matchId: string; qIndex: number }) => void;
   'connection:ping': (
     data: { sentAt: number },
-    ack?: (result: { sentAt: number; serverNow: string }) => void
+    ack?: (result: { sentAt: number; serverNow: string; zoneLateMs?: number }) => void
   ) => void;
   // Report our measured RTT so the server can surface it to the opponent.
   'connection:rtt': (data: { rttMs: number }) => void;

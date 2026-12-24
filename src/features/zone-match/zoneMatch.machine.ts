@@ -56,6 +56,8 @@ export const HOME_PICK_MS = 6000;
 /** The question alone on the sheet, before its four answers show and the clock starts. */
 export const MCQ_READ_MS = 2_000;
 export const MCQ_MS = 7_000;
+/** The answers stay open this long after the clock: one tapped in time still counts when it arrives a moment late. */
+export const LATE_ANSWER_MS = 800;
 /** Penalty shootout: the countdown, the points' bar battle, the kick (the 3D shot plays it), the final result. */
 export const SHOOTOUT_INTRO_MS = 3600;
 export const SHOOTOUT_BATTLE_MS = 1800;
@@ -851,7 +853,7 @@ function shootoutQuestion(s: MatchState, content: Content, now: number): MatchSt
       cancelled: both(false),
       shootout: { ...s.shootout!, step: 'mcq' },
     },
-    mcq.mcq!.deadline,
+    mcq.mcq!.deadline + LATE_ANSWER_MS,
   );
 }
 
@@ -1015,7 +1017,7 @@ function afterCards(s: MatchState, content: Content, now: number): MatchState {
     return applyBattle({ ...next, feed: log(next, ...notes) }, defender, null, now, GLOVES_SAVE_NOTE);
   }
   const mcq = newMcq(next, content, now);
-  return schedule(next, { battleStep: 'mcq', ...mcq, feed: notes.length ? log(next, ...notes) : next.feed }, mcq.mcq!.deadline);
+  return schedule(next, { battleStep: 'mcq', ...mcq, feed: notes.length ? log(next, ...notes) : next.feed }, mcq.mcq!.deadline + LATE_ANSWER_MS);
 }
 
 /**
@@ -1289,7 +1291,7 @@ export function reducer(s: MatchState, action: Action): MatchState {
       // The answers aren't showing yet.
       if (action.now < mcq.startedAt) return s;
       // Time Wasting: their time ran out early.
-      if (action.now > mcq.deadline - (mcq.squeeze?.[action.side] ?? 0)) return s;
+      if (action.now > mcq.deadline - (mcq.squeeze?.[action.side] ?? 0) + LATE_ANSWER_MS) return s;
       if (mcq.hidden[action.side].includes(action.index) || mcq.firstMiss[action.side] === action.index) return s;
       const wrong = action.index !== mcq.question.correctIndex;
       const secondBall = activeCards(s)[action.side].includes('second-ball') && mcq.firstMiss[action.side] === null;
@@ -1354,7 +1356,7 @@ export function reducer(s: MatchState, action: Action): MatchState {
     case 'PLAY_LIVE': {
       const mcq = s.mcq;
       if (s.stage !== 'play' || s.battleStep !== 'mcq' || !mcq || mcq.answers[action.side] !== null) return s;
-      // The same clock as ANSWER: a card can't buy time a run-out answer no longer has.
+      // The clock on screen: a card can't buy time that has run out.
       if (action.now > mcq.deadline - (mcq.squeeze?.[action.side] ?? 0)) return s;
       if (cardBlocker(s, action.side, action.card, 'live') !== null) return s;
       const liveEffect: Partial<Record<CardId, CardEffectKey>> = {
@@ -1387,7 +1389,7 @@ export function reducer(s: MatchState, action: Action): MatchState {
         // question is void — it is never asked again, so there is nothing to reveal and nothing to leak.
         const swapped = newMcq(paid, action.content, action.now);
         const deadline = Math.max(action.now, mcq.startedAt) + MCQ_MS;
-        return schedule(paid, { ...swapped, mcq: { ...swapped.mcq!, startedAt: mcq.startedAt, deadline } }, deadline);
+        return schedule(paid, { ...swapped, mcq: { ...swapped.mcq!, startedAt: mcq.startedAt, deadline } }, deadline + LATE_ANSWER_MS);
       }
       return paid;
     }

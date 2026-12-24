@@ -388,7 +388,7 @@ export class CardExtras {
     this.swapRing.visible = false;
     this.swapIcon.visible = false;
     this.stopIcon.visible = false;
-    if (!reason) return;
+    if (!reason || reason.kind === 'over') return;
     const age = now - this.reasonStart;
     const color = SIDE_COLOR[reason.side];
     const x0 = this.columnToX(reason.fromColumn);
