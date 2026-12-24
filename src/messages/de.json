@@ -3125,6 +3125,8 @@
     "leading": "Führt",
     "out": "Raus",
     "left": "Hat das Spiel verlassen",
+    "botPlays": "Weg, Bot spielt",
+    "botTookOver": "{name} ist weg. Ein Bot übernimmt.",
     "sold": "Verkauft",
     "assigned": "Zum Mindestpreis verpflichtet",
     "versionPrime": "Bestform",

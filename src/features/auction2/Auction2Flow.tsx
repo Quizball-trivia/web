@@ -9,6 +9,7 @@ import { GameConnectionIndicator } from '@/features/game/GameConnectionIndicator
 import { AuctionLeaveControl } from '@/features/auction/components/shared/AuctionLeaveControl';
 import { Auction2BiddingScreen } from './components/Auction2BiddingScreen';
 import { AUCTION2_FORMATION_SHAPES, Auction2FormationScreen, Auction2TacticsScreen } from './components/Auction2SetupScreens';
+import { BotTakeoverNotice } from './components/BotTakeover';
 import { Auction2TournamentScreen } from './components/Auction2TournamentScreen';
 import type { Auction2FormationName, Auction2State } from './types';
 import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
@@ -68,9 +69,12 @@ export function Auction2Flow({
 
   // Below the lot clock, the squad button and the way out, which all sit along the top.
   const connectionNotice = (
+    <>
+    <BotTakeoverNotice seats={state.seats} />
     <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+3.75rem)] z-[100] flex justify-center px-3">
       <GameConnectionIndicator inline />
     </div>
+    </>
   );
   const quitModal = (
     <QuitMatchModal

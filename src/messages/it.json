@@ -3088,6 +3088,8 @@
     "leading": "In testa",
     "out": "Fuori",
     "left": "Ha lasciato la partita",
+    "botPlays": "Uscito, gioca un bot",
+    "botTookOver": "{name} ha lasciato la partita. Subentra un bot.",
     "sold": "Aggiudicato",
     "assigned": "Ingaggiato al prezzo minimo",
     "versionPrime": "Forma al top",

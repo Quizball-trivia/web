@@ -3125,6 +3125,8 @@
     "leading": "Leading",
     "out": "Out",
     "left": "Left the match",
+    "botPlays": "Left, bot playing",
+    "botTookOver": "{name} left. A bot is taking over.",
     "sold": "Sold",
     "assigned": "Signed at the minimum price",
     "versionPrime": "Prime form",

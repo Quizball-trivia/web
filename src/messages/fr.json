@@ -3125,6 +3125,8 @@
     "leading": "En tête",
     "out": "Passe",
     "left": "A quitté la partie",
+    "botPlays": "Parti, un bot joue",
+    "botTookOver": "{name} a quitté la partie. Un bot prend le relais.",
     "sold": "Vendu",
     "assigned": "Signé au prix minimum",
     "versionPrime": "Meilleure forme",

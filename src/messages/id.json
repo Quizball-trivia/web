@@ -3126,6 +3126,8 @@
     "leading": "Memimpin",
     "out": "Gugur",
     "left": "Keluar dari pertandingan",
+    "botPlays": "Keluar, bot bermain",
+    "botTookOver": "{name} keluar. Bot mengambil alih.",
     "sold": "Terjual",
     "assigned": "Direkrut dengan harga minimum",
     "versionPrime": "Performa terbaik",

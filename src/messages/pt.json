@@ -3125,6 +3125,8 @@
     "leading": "Na frente",
     "out": "Fora",
     "left": "Saiu da partida",
+    "botPlays": "Saiu, bot a jogar",
+    "botTookOver": "{name} saiu. Um bot assume o lugar.",
     "sold": "Vendido",
     "assigned": "Contratado pelo preço mínimo",
     "versionPrime": "No auge",

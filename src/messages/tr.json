@@ -3125,6 +3125,8 @@
     "leading": "Önde",
     "out": "Çekildi",
     "left": "Maçtan ayrıldı",
+    "botPlays": "Ayrıldı, bot oynuyor",
+    "botTookOver": "{name} ayrıldı. Yerine bir bot geçiyor.",
     "sold": "Satıldı",
     "assigned": "Asgari fiyata alındı",
     "versionPrime": "Zirve formu",

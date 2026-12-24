@@ -58,6 +58,8 @@ export interface Auction2Seat {
   maxBid: number;
   emptySlots: number;
   forfeited: boolean;
+  /** Its manager left and a bot plays the seat on (it still finishes last). */
+  botTakeover?: true;
   /** The manager this seat bought, and whether this match auctions managers at all. */
   manager?: Auction2Manager | null;
   managerNeeded?: boolean;
