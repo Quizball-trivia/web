@@ -17,8 +17,9 @@ import { VersionTag } from './Auction2Bits';
  * made from (`drawnFrom`, from the server); when the server names none, nothing spins and the pack is simply shown.
  */
 
-const TILE_W = 104;
-const TILE_GAP = 12;
+/** Small enough that the formation screen under the reel still fits a phone without scrolling. */
+const TILE_W = 92;
+const TILE_GAP = 10;
 const STEP = TILE_W + TILE_GAP;
 /** The winning tile's place in the reel: far enough along for a proper run-up. */
 const WIN_AT = 26;
@@ -108,9 +109,9 @@ export function Auction2PackDraw({ slug, title, drawKey, drawnFrom }: {
         {done && <span className="sr-only">: {title}</span>}
       </p>
       {/* Room above the wrappers for the snow on their seals and for the winner's lift. */}
-      <div className="relative h-[176px] w-full overflow-hidden" aria-hidden="true" data-testid="pack-reel">
+      <div className="relative h-[156px] w-full overflow-hidden" aria-hidden="true" data-testid="pack-reel">
         <motion.div
-          className="absolute left-1/2 top-[18px] flex items-start"
+          className="absolute left-1/2 top-[16px] flex items-start"
           style={{ gap: TILE_GAP }}
           initial={{ x: done ? centre(winAt) : centre(1) }}
           animate={{ x: done ? centre(winAt) : centre(winAt) + rest }}
