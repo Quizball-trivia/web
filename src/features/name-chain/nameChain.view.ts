@@ -21,7 +21,7 @@ export interface NameChainView {
   chain: Array<{ name: string; game: string; by: number | null }>;
   seats: Array<{ seat: number; status: "in" | "away" | "withdrawn"; alive: boolean; score: number; answers: number }>;
   mySeat: number;
-  last: { epoch: number; attempt: number; seat: number; kind: NameChainVerdict; text: string; name: string | null; starts: string[] } | null;
+  last: { epoch: number; attempt: number; seat: number; kind: NameChainVerdict; text: string; name: string | null; starts: string[]; surnameNeeded?: true } | null;
   ended: { seat: number; reason: "time" | "pass" | "left" } | null;
   roundWinner: number | null;
   could: string[];

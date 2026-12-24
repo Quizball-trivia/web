@@ -102,16 +102,6 @@ function soloClues(board: DealtBoard, maxClues: number, meaning: Map<string, str
   return clues;
 }
 
-/** The teams screen's board switch: a new deal, everyone keeps their side. */
-export function reboard(sim: RoomSim, board?: DealtBoard): RoomSim {
-  if (sim.view.phase !== "teams") return sim;
-  const cards: DealtBoard["cards"] = board?.cards ?? FIXTURE_CARDS.map((c) => ({ id: c.id, key: toKey(c.kind) }));
-  return {
-    ...sim, keys: Object.fromEntries(cards.map((c) => [c.id, c.key])), deckClues: board?.clues ?? null, ourScript: 0, rivalScript: 0, rivalPlan: [],
-    view: { ...sim.view, board: board?.kind, cards: cards.map((c) => ({ id: c.id, word: c.word, key: null, revealed: null, picks: [] })) },
-  };
-}
-
 const toKey = (kind: string): CardKey => (kind === "mine" ? "t0" : kind === "theirs" ? "t1" : kind === "owngoal" ? "owngoal" : "neutral");
 const other = (t: Team): Team => (t === 0 ? 1 : 0);
 

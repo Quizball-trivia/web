@@ -23,7 +23,7 @@ const LOCAL_MODE_IMAGES = new Map([
   ["name-chain", "son-harfle"],
   ["tenable", "lab-top-10-knockout"],
   ["football-horserace", "football-horserace"],
-  ["football-codenames", "football-codenames"],
+  ["football-codenames", "football-codenames-wordboard"],
   ["dato-falso", "dato-falso"],
   ["dato-falso-futbolero", "dato-falso"],
   ["conexiones-futboleras", "conexiones"],

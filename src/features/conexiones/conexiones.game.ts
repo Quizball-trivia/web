@@ -7,5 +7,5 @@ export const CONEXIONES_CALENDAR: WordDailyCalendar = { contentStart: "2026-10-2
 
 export const conexionesDailyGame = (locale: string): WordDailyGame => {
   const c = conexionesCopy(locale);
-  return { modeId: "conexiones", route: "/conexiones-futboleras", roomGame: "conexiones", brand: c.brand, hero: "/assets/demos/game-modes/conexiones.webp", calendar: CONEXIONES_CALENDAR, tag: c.tag, lines: c.lines };
+  return { modeId: "conexiones", route: "/conexiones-futboleras", roomGame: "conexiones", brand: c.brand, art: "conexiones-futboleras", calendar: CONEXIONES_CALENDAR, tag: c.tag, lines: c.lines };
 };

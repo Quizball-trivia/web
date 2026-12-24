@@ -41,6 +41,9 @@ const recordings = new Set([
 // Re-recorded in the 3D match stage; the rest still play their v5 clip.
 const v6 = new Set(updatedPreviews);
 
+// A clip that changed after release needs a new file name: posters are cached for a year under the old one.
+const clipNames: Record<string, string> = { "football-codenames": "football-codenames-wordboard" };
+
 const aliases: Record<string, string> = {
   "dato-falso": "dato-falso-futbolero",
   "daily-missingXi": "lab-missing-xi",
@@ -59,7 +62,8 @@ export function GameDetailPreview({ slug }: { slug: string }) {
 export function GameplayPreview({ slug, glow, detail = false }: { slug: string; glow: string; detail?: boolean }) {
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLVideoElement>(null);
-  const path = `/assets/play-previews/${v6.has(slug) ? "v6" : "v5"}/${slug}`;
+  const clip = clipNames[slug] ?? slug;
+  const path = `/assets/play-previews/${v6.has(clip) ? "v6" : "v5"}/${clip}`;
 
   useEffect(() => {
     const video = ref.current;

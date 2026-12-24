@@ -7,5 +7,5 @@ export const TENABLE_CALENDAR: WordDailyCalendar = { contentStart: "2026-10-12",
 
 export const tenableDailyGame = (locale: string): WordDailyGame => {
   const c = tenableCopy(locale);
-  return { modeId: "tenable", route: "/football-tenable", roomGame: "tenable", brand: c.brand, hero: "/assets/demos/game-modes/lab-top-10-knockout.webp", calendar: TENABLE_CALENDAR, tag: c.tag, lines: c.lines };
+  return { modeId: "tenable", route: "/football-tenable", roomGame: "tenable", brand: c.brand, art: "tenable", calendar: TENABLE_CALENDAR, tag: c.tag, lines: c.lines };
 };

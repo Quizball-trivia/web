@@ -258,7 +258,7 @@ export function LiveCountdownPanel({
               placeholder={t('possession.typeYourAnswerPlaceholder')}
               disabled={inputLocked}
               aria-label={t('possession.typeYourAnswerAriaLabel')}
-              className="font-poppins h-14 w-full rounded-[14px] border-none bg-brand-blue px-5 pr-14 text-center text-base uppercase text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none disabled:opacity-50"
+              className="font-poppins h-14 w-full rounded-[14px] border-none bg-brand-blue px-5 pr-14 text-center text-base text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none disabled:opacity-50"
               style={{
                 fontWeight: 600,
                 letterSpacing: '0.08em',

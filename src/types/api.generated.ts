@@ -11354,6 +11354,8 @@ export interface paths {
                             targetClub: string | null;
                             /** @enum {string|null} */
                             targetKind: "club" | "manager" | null;
+                            /** @enum {string} */
+                            why?: "which_one" | "surname_needed";
                         };
                     };
                 };
