@@ -176,7 +176,7 @@ function useServerClock(room: RoomConnection<ZoneMatchCommand>): ZoneClock {
 const UNKNOWN_TRAVEL_MS = 1_000;
 /**
  * On top of the round trip: the server's work on the last snapshot (this page's clock is behind by that much; staging
- * 12-24: about 50 ms, nearly always under 200). Its queue doesn't count: an answer is judged by when it arrived.
+ * 12-24: about 50 ms, nearly always under 200). Its wait for the match doesn't count: an answer is judged by when it arrived.
  */
 const TRAVEL_SPARE_MS = 200;
 

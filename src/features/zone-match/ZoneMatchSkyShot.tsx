@@ -381,7 +381,7 @@ export function SkyShot({
                     opacity: lost ? 0.6 : 1,
                   }}
                 >
-                  <div className="mx-auto truncate text-[9px] uppercase leading-tight opacity-80" style={{ maxWidth: nameRoom }} data-zm-sky-name>{side === 'player' ? c.common.you : opponentName}</div>
+                  <div className="mx-auto truncate text-[9px] uppercase leading-tight opacity-80" style={{ maxWidth: nameRoom }} dir="auto" data-zm-sky-name>{side === 'player' ? c.common.you : opponentName}</div>
                   <div className="text-base leading-tight sm:text-lg">{f.guess === null ? c.sky.noAnswer : fmt(f.value)}</div>
                 </div>
               )}
@@ -416,7 +416,7 @@ export function SkyShot({
             }}
             data-zm-sky-verdict={winner}
           >
-            <div className={cn('text-balance uppercase leading-tight text-white sm:text-xl', winnerName.length > LONG_LINE ? 'text-sm' : 'text-lg')} style={poppins}>{winnerName}</div>
+            <div className={cn('text-balance uppercase [overflow-wrap:anywhere] leading-tight text-white sm:text-xl', winnerName.length > LONG_LINE ? 'text-sm' : 'text-lg')} style={poppins}>{winnerName}</div>
             <div className="text-[10px] uppercase tracking-[0.1em] text-white/85" style={poppins}>
               {translate(REASON_KEY[result.reason])} · {fill(c.sky.answerInline, { value: fmt(result.answer, true) })}
             </div>

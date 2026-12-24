@@ -70,6 +70,9 @@ describe('the number reveal on screen', () => {
       expect(banner.style.left).toBe('50%');
       const tag = container.querySelector<HTMLElement>('[data-zm-sky-ball="opponent"] [data-zm-sky-name]')!;
       expect(tag.className).toContain('truncate');
+      // Arabic pages: a Latin name is cut at its end, not at its start.
+      expect(tag.dir).toBe('auto');
+      expect(banner.firstElementChild!.className).toContain('[overflow-wrap:anywhere]');
       const from = parseFloat(tag.parentElement!.style.left);
       expect(from + parseFloat(tag.style.maxWidth) + 24).toBeLessThanOrEqual(390 - 8);
     } finally {
