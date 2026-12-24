@@ -103,7 +103,7 @@ const en: LocaleCopy = {
     metaDescription:
       "Read the QuizBall Privacy Policy — how we collect, use, and protect data when you play our football trivia game.",
     title: "Privacy Policy",
-    updated: "Last updated: January 30, 2026",
+    updated: "Last updated: December 24, 2026",
     sections: [
       {
         title: "1. Introduction",
@@ -115,6 +115,7 @@ const en: LocaleCopy = {
         bullets: [
           "Personal Data: While using our Service, we may ask you to provide certain personally identifiable information (e.g., email address, nickname).",
           "Usage Data: We may also collect information on how the Service is accessed and used (e.g., gameplay statistics, device information).",
+          "App data: In our mobile app we also collect the screens you open, the buttons you tap, crash reports, and your phone's model and performance. We use this to fix problems and improve the app.",
         ],
       },
       {
@@ -216,7 +217,7 @@ const ka: LocaleCopy = {
     metaDescription:
       "წაიკითხეთ QuizBall-ის კონფიდენციალურობის პოლიტიკა — როგორ ვაგროვებთ, ვიყენებთ და ვიცავთ მონაცემებს, როდესაც თამაშობთ ჩვენს საფეხბურთო ქვიზს.",
     title: "კონფიდენციალურობის პოლიტიკა",
-    updated: "ბოლო განახლება: 30 იანვარი, 2026",
+    updated: "ბოლო განახლება: 24 დეკემბერი, 2026",
     sections: [
       {
         title: "1. შესავალი",
@@ -228,6 +229,7 @@ const ka: LocaleCopy = {
         bullets: [
           "პერსონალური მონაცემები: ჩვენი მომსახურებით სარგებლობისას, შესაძლოა გთხოვოთ მოგვაწოდოთ გარკვეული პერსონალური იდენტიფიცირებადი ინფორმაცია (მაგ. ელფოსტის მისამართი, მეტსახელი).",
           "გამოყენების მონაცემები: ჩვენ ასევე შეგვიძლია შევაგროვოთ ინფორმაცია იმის შესახებ, თუ როგორ ხდება მომსახურებაზე წვდომა და მისი გამოყენება (მაგ. თამაშის სტატისტიკა, მოწყობილობის ინფორმაცია).",
+          "აპლიკაციის მონაცემები: ჩვენს მობილურ აპლიკაციაში ასევე ვაგროვებთ ინფორმაციას იმის შესახებ, რომელ ეკრანებს ხსნით და რომელ ღილაკებს აჭერთ, ხარვეზების შეტყობინებებს, თქვენი ტელეფონის მოდელსა და მისი მუშაობის მონაცემებს. ამას ვიყენებთ პრობლემების გამოსასწორებლად და აპლიკაციის გასაუმჯობესებლად.",
         ],
       },
       {
@@ -328,7 +330,7 @@ const es: LocaleCopy = {
     metaDescription:
       "Lee la Política de Privacidad de QuizBall: cómo recopilamos, usamos y protegemos los datos cuando juegas a nuestro juego de trivia de fútbol.",
     title: "Política de privacidad",
-    updated: "Última actualización: 30 de enero de 2026",
+    updated: "Última actualización: 24 de diciembre de 2026",
     sections: [
       {
         title: "1. Introducción",
@@ -340,6 +342,7 @@ const es: LocaleCopy = {
         bullets: [
           "Datos personales: Al utilizar nuestro Servicio, podemos solicitarte cierta información de identificación personal (por ejemplo, dirección de correo electrónico o apodo).",
           "Datos de uso: También podemos recopilar información sobre cómo se accede y se utiliza el Servicio (por ejemplo, estadísticas de juego e información del dispositivo).",
+          "Datos de la aplicación: En nuestra aplicación móvil también recopilamos las pantallas que abres, los botones que pulsas, los informes de fallos y el modelo y el rendimiento de tu teléfono. Los usamos para solucionar problemas y mejorar la aplicación.",
         ],
       },
       {
@@ -440,7 +443,7 @@ const tr: LocaleCopy = {
     metaDescription:
       "QuizBall Gizlilik Politikası'nı oku — futbol bilgi yarışmamızı oynarken verileri nasıl topladığımız, kullandığımız ve koruduğumuz.",
     title: "Gizlilik Politikası",
-    updated: "Son güncelleme: 30 Ocak 2026",
+    updated: "Son güncelleme: 24 Aralık 2026",
     sections: [
       {
         title: "1. Giriş",
@@ -452,6 +455,7 @@ const tr: LocaleCopy = {
         bullets: [
           "Kişisel Veriler: Hizmet'i kullanırken senden belirli kişisel tanımlayıcı bilgiler (ör. e-posta adresi, takma ad) vermeni isteyebiliriz.",
           "Kullanım Verileri: Hizmet'e nasıl erişildiği ve nasıl kullanıldığı hakkında da bilgi toplayabiliriz (ör. oyun istatistikleri, cihaz bilgileri).",
+          "Uygulama Verileri: Mobil uygulamamızda ayrıca açtığın ekranları, dokunduğun düğmeleri, çökme raporlarını ve telefonunun modeliyle performansını topluyoruz. Bunları sorunları gidermek ve uygulamayı geliştirmek için kullanıyoruz.",
         ],
       },
       {
@@ -552,7 +556,7 @@ const ru: LocaleCopy = {
     metaDescription:
       "Прочитай политику конфиденциальности QuizBall: как мы собираем, используем и защищаем данные во время игры в нашу футбольную викторину.",
     title: "Политика конфиденциальности",
-    updated: "Последнее обновление: 30 января 2026 года",
+    updated: "Последнее обновление: 24 декабря 2026 года",
     sections: [
       {
         title: "1. Введение",
@@ -564,6 +568,7 @@ const ru: LocaleCopy = {
         bullets: [
           "Персональные данные: пользуясь Сервисом, ты можешь предоставить нам определённые данные, по которым тебя можно узнать (например, адрес электронной почты или никнейм).",
           "Данные об использовании: мы также можем собирать информацию о том, как ты пользуешься Сервисом (например, игровую статистику и сведения об устройстве).",
+          "Данные приложения: в мобильном приложении мы также собираем информацию о том, какие экраны ты открываешь и какие кнопки нажимаешь, отчёты о сбоях, модель твоего телефона и данные о его производительности. Это помогает нам исправлять ошибки и улучшать приложение.",
         ],
       },
       {
@@ -664,7 +669,7 @@ const pt: LocaleCopy = {
     metaDescription:
       "Leia a Política de Privacidade do QuizBall — como coletamos, usamos e protegemos dados quando você joga nosso quiz de futebol.",
     title: "Política de Privacidade",
-    updated: "Última atualização: 30 de janeiro de 2026",
+    updated: "Última atualização: 24 de dezembro de 2026",
     sections: [
       {
         title: "1. Introdução",
@@ -676,6 +681,7 @@ const pt: LocaleCopy = {
         bullets: [
           "Dados pessoais: Ao usar nosso Serviço, podemos solicitar que você forneça algumas informações de identificação pessoal (por exemplo, endereço de e-mail, apelido).",
           "Dados de uso: Também podemos coletar informações sobre como o Serviço é acessado e usado (por exemplo, estatísticas de jogo, informações do dispositivo).",
+          "Dados do aplicativo: No nosso aplicativo móvel, também coletamos as telas que você abre, os botões em que toca, os relatórios de falhas e o modelo e o desempenho do seu celular. Usamos isso para corrigir problemas e melhorar o aplicativo.",
         ],
       },
       {
@@ -776,7 +782,7 @@ const de: LocaleCopy = {
     metaDescription:
       "Lies die Datenschutzerklärung von QuizBall – wie wir Daten erfassen, verwenden und schützen, wenn du unser Fußballquiz spielst.",
     title: "Datenschutzerklärung",
-    updated: "Zuletzt aktualisiert: 30. Januar 2026",
+    updated: "Zuletzt aktualisiert: 24. Dezember 2026",
     sections: [
       {
         title: "1. Einleitung",
@@ -788,6 +794,7 @@ const de: LocaleCopy = {
         bullets: [
           "Personenbezogene Daten: Während du unseren Dienst nutzt, bitten wir dich möglicherweise um bestimmte personenbezogene Angaben (z. B. E-Mail-Adresse, Spitzname).",
           "Nutzungsdaten: Wir können auch Informationen darüber erfassen, wie auf den Dienst zugegriffen wird und wie er genutzt wird (z. B. Spielstatistiken, Geräteinformationen).",
+          "App-Daten: In unserer mobilen App erfassen wir außerdem, welche Bildschirme du öffnest und welche Schaltflächen du antippst, sowie Absturzberichte und das Modell und die Leistung deines Handys. Damit beheben wir Probleme und verbessern die App.",
         ],
       },
       {
@@ -888,7 +895,7 @@ const id: LocaleCopy = {
     metaDescription:
       "Baca Kebijakan Privasi QuizBall untuk mengetahui cara kami mengumpulkan, menggunakan, dan melindungi data saat kamu bermain kuis sepak bola kami.",
     title: "Kebijakan Privasi",
-    updated: "Terakhir diperbarui: 30 Januari 2026",
+    updated: "Terakhir diperbarui: 24 Desember 2026",
     sections: [
       {
         title: "1. Pendahuluan",
@@ -900,6 +907,7 @@ const id: LocaleCopy = {
         bullets: [
           "Data Pribadi: Saat menggunakan Layanan, kami mungkin meminta informasi yang dapat mengidentifikasi dirimu, seperti alamat email atau nama panggilan.",
           "Data Penggunaan: Kami juga dapat mengumpulkan informasi tentang cara Layanan diakses dan digunakan, seperti statistik permainan dan informasi perangkat.",
+          "Data Aplikasi: Di aplikasi seluler kami, kami juga mengumpulkan data tentang layar yang kamu buka, tombol yang kamu ketuk, laporan crash, serta model dan performa ponselmu. Data ini kami gunakan untuk memperbaiki masalah dan meningkatkan aplikasi.",
         ],
       },
       {
@@ -1000,7 +1008,7 @@ const ar: LocaleCopy = {
     metaDescription:
       "اقرأ سياسة خصوصية QuizBall لمعرفة كيفية جمع البيانات واستخدامها وحمايتها عند لعبك لعبة أسئلة وأجوبة عن كرة القدم.",
     title: "سياسة الخصوصية",
-    updated: "آخر تحديث: 30 يناير 2026",
+    updated: "آخر تحديث: 24 ديسمبر 2026",
     sections: [
       {
         title: "1. المقدمة",
@@ -1012,6 +1020,7 @@ const ar: LocaleCopy = {
         bullets: [
           "البيانات الشخصية: أثناء استخدامك لخدمتنا، قد نطلب منك تقديم بعض المعلومات التي تحدد هويتك الشخصية (مثل عنوان البريد الإلكتروني والاسم المستعار).",
           "بيانات الاستخدام: قد نجمع أيضًا معلومات حول كيفية الوصول إلى الخدمة واستخدامها (مثل إحصاءات اللعب ومعلومات الجهاز).",
+          "بيانات التطبيق: في تطبيقنا للهاتف نجمع أيضًا الشاشات التي تفتحها والأزرار التي تضغط عليها وتقارير الأعطال وطراز هاتفك وأداءه. نستخدم ذلك لإصلاح المشكلات وتحسين التطبيق.",
         ],
       },
       {
@@ -1112,7 +1121,7 @@ const it: LocaleCopy = {
     metaDescription:
       "Leggi l’Informativa sulla privacy di Quizball: come raccogliamo, usiamo e proteggiamo i dati quando giochi al nostro quiz sul calcio.",
     title: "Informativa sulla privacy",
-    updated: "Ultimo aggiornamento: 30 gennaio 2026",
+    updated: "Ultimo aggiornamento: 24 dicembre 2026",
     sections: [
       {
         title: "1. Introduzione",
@@ -1124,6 +1133,7 @@ const it: LocaleCopy = {
         bullets: [
           "Dati personali: durante l’utilizzo del Servizio, potremmo chiederti di fornire alcune informazioni che ti identificano (ad esempio, indirizzo email e nickname).",
           "Dati di utilizzo: potremmo inoltre raccogliere informazioni su come accedi al Servizio e lo utilizzi (ad esempio, statistiche di gioco e informazioni sul dispositivo).",
+          "Dati dell'app: Nella nostra app mobile raccogliamo anche le schermate che apri, i pulsanti che tocchi, i rapporti sugli arresti anomali e il modello e le prestazioni del tuo telefono. Li usiamo per risolvere i problemi e migliorare l'app.",
         ],
       },
       {
@@ -1224,7 +1234,7 @@ const fr: LocaleCopy = {
     metaDescription:
       "Lis la politique de confidentialité de QuizBall – comment nous recueillons, utilisons et protégeons les données lorsque tu joues à notre quiz de football.",
     title: "Politique de confidentialité",
-    updated: "Dernière mise à jour : 30 janvier 2026",
+    updated: "Dernière mise à jour : 24 décembre 2026",
     sections: [
       {
         title: "1. Introduction",
@@ -1236,6 +1246,7 @@ const fr: LocaleCopy = {
         bullets: [
           "Données personnelles : Lorsque tu utilises notre Service, nous pouvons te demander certaines informations permettant de t’identifier (par exemple, ton adresse e-mail ou ton pseudonyme).",
           "Données d’utilisation : Nous pouvons aussi recueillir des informations sur la façon dont le Service est consulté et utilisé (par exemple, les statistiques de jeu et les informations sur l’appareil).",
+          "Données de l’application : dans notre application mobile, nous collectons aussi les écrans que tu ouvres, les boutons sur lesquels tu appuies, les rapports de plantage, ainsi que le modèle et les performances de ton téléphone. Nous nous en servons pour corriger les problèmes et améliorer l’application.",
         ],
       },
       {
@@ -1336,7 +1347,7 @@ const el: LocaleCopy = {
     metaDescription:
       "Διάβασε την πολιτική απορρήτου του QuizBall — πώς συλλέγουμε, χρησιμοποιούμε και προστατεύουμε δεδομένα όταν παίζεις το ποδοσφαιρικό παιχνίδι γνώσεων.",
     title: "Πολιτική απορρήτου",
-    updated: "Τελευταία ενημέρωση: 30 Ιανουαρίου 2026",
+    updated: "Τελευταία ενημέρωση: 24 Δεκεμβρίου 2026",
     sections: [
       {
         title: "1. Εισαγωγή",
@@ -1348,6 +1359,7 @@ const el: LocaleCopy = {
         bullets: [
           "Προσωπικά δεδομένα: Κατά τη χρήση της Υπηρεσίας μας, μπορεί να σου ζητήσουμε ορισμένα στοιχεία που μπορούν να σε ταυτοποιήσουν (π.χ. διεύθυνση email, ψευδώνυμο).",
           "Δεδομένα χρήσης: Μπορεί επίσης να συλλέγουμε πληροφορίες για τον τρόπο πρόσβασης και χρήσης της Υπηρεσίας (π.χ. στατιστικά παιχνιδιού, πληροφορίες συσκευής).",
+          "Δεδομένα εφαρμογής: Στην εφαρμογή μας για κινητά συλλέγουμε επίσης τις οθόνες που ανοίγεις, τα κουμπιά που πατάς, αναφορές σφαλμάτων, καθώς και το μοντέλο και την απόδοση του κινητού σου. Τα χρησιμοποιούμε για να διορθώνουμε προβλήματα και να βελτιώνουμε την εφαρμογή.",
         ],
       },
       {
