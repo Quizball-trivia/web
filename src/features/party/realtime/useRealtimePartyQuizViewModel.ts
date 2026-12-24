@@ -18,6 +18,7 @@ import { useRealtimeGameLogic } from '@/lib/match/useRealtimeGameLogic';
 import { useRealtimeMatchStore } from '@/stores/realtimeMatch.store';
 import { usePossessionFirstQuestionIntro } from '@/features/possession/hooks/usePossessionRoundTransition';
 import { useBgm, useGameSounds, useMuted } from '@/lib/sounds/useGameSounds';
+import { instantResult } from '@/features/zone-match/zoneMatch.instant';
 import type { GameQuestion } from '@/lib/domain/gameQuestion';
 import type { Phase } from '@/lib/types/game.types';
 import type {
@@ -189,6 +190,11 @@ export function useRealtimePartyQuizViewModel({
     };
   }, [currentQuestion, state.correctIndex]);
 
+  const instant = currentQuestion && state.selectedAnswer !== null && state.selectedAnswerQIndex === currentQuestion.qIndex
+    ? instantResult(currentQuestion.tapCheck, currentQuestion.qIndex, state.selectedAnswer)
+    : undefined;
+  const instantlyCorrect = instant ? instant === 'correct' : null;
+
   const answerStates = useMemo(() => {
     const optionsCount = question?.options.length ?? 4;
     if (state.roundResolved) {
@@ -198,10 +204,10 @@ export function useRealtimePartyQuizViewModel({
     const selfAnsweredCorrectly =
       state.selectedAnswer !== null && typeof state.correctIndex === 'number'
         ? state.selectedAnswer === state.correctIndex
-        : answerAck?.isCorrect ?? null;
+        : answerAck?.isCorrect ?? instantlyCorrect;
 
     return toAnswerStates(optionsCount, state.selectedAnswer, selfAnsweredCorrectly);
-  }, [answerAck?.isCorrect, question?.options.length, state.correctIndex, state.roundResolved, state.selectedAnswer]);
+  }, [answerAck?.isCorrect, instantlyCorrect, question?.options.length, state.correctIndex, state.roundResolved, state.selectedAnswer]);
 
   const uiPhase: Phase = useMemo(() => {
     if (state.roundResolved) return 'reveal';
