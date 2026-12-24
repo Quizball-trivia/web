@@ -73,7 +73,7 @@ function PitchLines() {
 }
 
 /** Before the first lot: three shapes, one tap. The choice decides which positions the manager has to buy. */
-export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, packTitle = null, drawKey = '', initial = '4-3-3', initialReady = false }: {
+export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, packTitle = null, packSlug = null, drawnFrom, drawKey = '', initial = '4-3-3', initialReady = false }: {
   /** Identifies the match, so the pack draw is shown once however often the screen is remounted. */
   drawKey?: string;
   /** The shape already chosen, when the screen is reopened after a reconnect. */
@@ -82,6 +82,9 @@ export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, pack
   initialReady?: boolean;
   /** The pack this match drew, revealed here. */
   packTitle?: string | null;
+  packSlug?: string | null;
+  /** The packs the draw was made from (slugs): what the reel spins through. */
+  drawnFrom?: readonly string[];
   endsAtMs: number | null;
   serverOffsetMs: number;
   /** `ready` locks the shape in: the auction starts as soon as every manager has, without waiting for the clock. */
@@ -93,7 +96,7 @@ export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, pack
   return (
     <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col">
       <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-5 px-3 py-10 sm:px-6">
-        {packTitle && <Auction2PackDraw title={packTitle} drawKey={`${drawKey}|${packTitle}`} />}
+        {packTitle && packSlug && <Auction2PackDraw slug={packSlug} title={packTitle} drawnFrom={drawnFrom} drawKey={`${drawKey}|${packSlug}`} />}
         <div className="text-center">
           <h1 className="text-xl uppercase tracking-wide text-white sm:text-2xl" style={poppins}>{t('auction2.chooseFormation')}</h1>
           <p className="mt-1 text-sm text-white/60" style={poppins}>{t('auction2.formationHint')}</p>
