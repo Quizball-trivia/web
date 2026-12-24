@@ -26,10 +26,12 @@ export interface ClosestSetView {
 }
 
 /** The scale around an answer that keeps the ordinary guesses apart (a wild one is pinned at its end). */
-export function closestScale(value: number, guesses: readonly number[]): { lo: number; hi: number } {
+export function closestScale(value: number, guesses: readonly number[], kind?: string): { lo: number; hi: number } {
   const diffs = guesses.map((g) => Math.abs(g - value)).sort((a, b) => a - b);
   const typical = diffs.length ? diffs[Math.floor((diffs.length - 1) / 2)] : 0;
-  const reach = Math.max(typical * 3, ...diffs.filter((d) => d <= typical * 3), Math.abs(value) * 0.05, 1);
+  // Five percent of a year is a century: there one year off and eight off would stand at the same place.
+  const least = kind === "year" ? 5 : Math.abs(value) * 0.05;
+  const reach = Math.max(typical * 3, ...diffs.filter((d) => d <= typical * 3), least, 1);
   return { lo: value - reach, hi: value + reach };
 }
 
@@ -42,7 +44,7 @@ export function roomClosestView(view: AproximadoRoomView, deadline: string | nul
   const firsts = (view.standings ?? []).filter((s) => s.place === 1);
   return {
     phase: view.phase === "intro" ? "wait" : view.phase, round: view.round, totalRounds: view.totalRounds, unit: view.question.unit, precision: view.question.precision,
-    scale: r && closestScale(r.value, marks.map((m) => m.value)), marks, answer: r?.value ?? null,
+    scale: r && closestScale(r.value, marks.map((m) => m.value), view.question.kind), marks, answer: r?.value ?? null,
     points: (r?.entries ?? []).map((e) => ({ seat: e.seat, points: e.points, exact: e.exact })), winners: r?.winners ?? [],
     scores: view.seats.map((s) => ({ seat: s.seat, score: s.score, answered: s.answered })), maxScore: view.totalRounds * 2, mySeat: view.mySeat,
     champion: view.phase === "over" && firsts.length === 1 ? firsts[0].seat : null, final: view.round + 1 >= view.totalRounds, deadline: view.phase === "guess" ? deadline : null,
