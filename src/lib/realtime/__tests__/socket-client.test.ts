@@ -179,6 +179,27 @@ describe('socket-client auth/reconnect reliability', () => {
     expect(pings()).toHaveLength(4);
     mod.stopConnectionQualityMonitor();
   });
+
+  it('keeps counting a check still on its way when an earlier one is answered', async () => {
+    const { socket, handlers, mod } = await setup();
+    const health = await import('../connection-health');
+    const reply = (nth: number) => (socket.emit.mock.calls.filter(([event]) => event === 'connection:ping')[nth]![2] as (r?: object) => void)({ zoneLateMs: 800 });
+    socket.connected = true;
+    socket.id = 's1';
+    handlers.get('connect')!();
+    mod.startConnectionQualityMonitor();
+    vi.advanceTimersByTime(100);
+    mod.setConnectionQualityInMatch(true, { report: false });
+    vi.advanceTimersByTime(100);
+    reply(0);
+    vi.advanceTimersByTime(900);
+    expect(health.getServerReach()?.roundTripMs).toBe(1_000);
+    reply(1);
+    expect(health.getServerReach()?.roundTripMs).toBeLessThan(1_001);
+    vi.advanceTimersByTime(1_000);
+    expect(health.getServerReach()?.roundTripMs).toBe(1_000);
+    mod.stopConnectionQualityMonitor();
+  });
 });
 
 describe('reconnect storm protection', () => {

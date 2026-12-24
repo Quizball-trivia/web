@@ -48,7 +48,8 @@ let state: RealtimeConnectionHealth = {
 };
 
 /** The oldest ping still without a reply. Not part of the state: nothing on screen changes with it. */
-let pingSentAt: number | null = null;
+/** Pings on this connection with no reply yet. They can overlap: a new match or a reconnect sends one at once. */
+const pingsOut = new Set<{ sentAtMs: number }>();
 /** A measurement older than this says nothing about now (pings go out every 4 s in a match). */
 const PING_FRESH_MS = 10_000;
 
@@ -101,7 +102,7 @@ export function markRealtimeConnecting(): void {
 }
 
 export function markRealtimeConnected(): void {
-  pingSentAt = null;
+  pingsOut.clear();
   const wasUnhealthy = state.phase === 'reconnecting' || state.phase === 'disconnected' || state.phase === 'error';
   setState({
     phase: 'connected',
@@ -143,8 +144,11 @@ export function markRealtimeConnectionError(message: string): void {
   });
 }
 
-export function markRealtimePingSent(): void {
-  pingSentAt ??= Date.now();
+/** Returns what to call once this ping is answered or given up on. */
+export function markRealtimePingSent(): () => void {
+  const ping = { sentAtMs: Date.now() };
+  pingsOut.add(ping);
+  return () => pingsOut.delete(ping);
 }
 
 /**
@@ -154,14 +158,13 @@ export function markRealtimePingSent(): void {
 export function getServerReach(): { roundTripMs: number; zoneLateMs: number | null } | null {
   if (!state.connected || state.missedPongs > 0) return null;
   const now = Date.now();
-  const waitingMs = pingSentAt === null ? 0 : now - pingSentAt;
+  const waitingMs = Math.max(0, ...[...pingsOut].map((ping) => now - ping.sentAtMs));
   const ping = state.lastPing && now - state.lastPing.atMs <= PING_FRESH_MS ? state.lastPing : null;
   return { roundTripMs: Math.max(waitingMs, state.rttMs ?? 0, ping?.rttMs ?? 0), zoneLateMs: ping?.zoneLateMs ?? null };
 }
 
 /** `zoneLateMs`: how long after the clock the server on this connection still takes a Kick Off answer (older ones don't say). */
 export function recordRealtimeRtt(sampleMs: number, zoneLateMs = 0): void {
-  pingSentAt = null;
   const roundedSample = Math.max(0, Math.round(sampleMs));
   const smoothed = state.rttMs == null
     ? roundedSample
@@ -178,7 +181,6 @@ export function recordRealtimeRtt(sampleMs: number, zoneLateMs = 0): void {
 }
 
 export function markRealtimePingMissed(): void {
-  pingSentAt = null;
   if (!state.connected) return;
   setState({
     phase: state.missedPongs >= 1 ? 'error' : 'connected',
@@ -187,7 +189,7 @@ export function markRealtimePingMissed(): void {
 }
 
 export function __resetRealtimeConnectionHealthForTests(): void {
-  pingSentAt = null;
+  pingsOut.clear();
   state = {
     phase: 'idle',
     tier: 'unknown',

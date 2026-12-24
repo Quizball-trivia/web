@@ -472,9 +472,11 @@ export function startConnectionQualityMonitor(): void {
     const sentAt = Date.now();
     const socketIdAtSend = socket.id ?? null;
     let settled = false;
+    const pingSettled = markRealtimePingSent();
     const timeoutId = setTimeout(() => {
       if (settled) return;
       settled = true;
+      pingSettled();
       pendingPingTimeoutIds.delete(timeoutId);
       if (runId !== connectionPingMonitorRunId) return;
       if (!socket.connected || (socket.id ?? null) !== socketIdAtSend) return;
@@ -482,10 +484,10 @@ export function startConnectionQualityMonitor(): void {
     }, CONNECTION_PING_TIMEOUT_MS);
     pendingPingTimeoutIds.add(timeoutId);
 
-    markRealtimePingSent();
     socket.emit('connection:ping', { sentAt }, (reply) => {
       if (settled) return;
       settled = true;
+      pingSettled();
       clearTimeout(timeoutId);
       pendingPingTimeoutIds.delete(timeoutId);
       if (runId !== connectionPingMonitorRunId) return;
