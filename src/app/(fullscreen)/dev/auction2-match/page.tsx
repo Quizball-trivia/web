@@ -329,7 +329,7 @@ function Stages() {
         </div>
       ) : <Auction2SearchShowdownDemo key={openedAt} wall={wall} onDone={holdShowdown ? undefined : () => { setOpenedAt(Date.now()); setScreen('formation'); }} />)}
       {screen === 'formation' && (
-        <Auction2FormationScreen key={openedAt} endsAtMs={openedAt + 15_000} serverOffsetMs={0} packTitle="World Cup" drawKey="dev" onPick={() => {}} />
+        <Auction2FormationScreen key={openedAt} endsAtMs={openedAt + 15_000} serverOffsetMs={0} packTitle="La Liga" packSlug="la-liga" drawnFrom={["all-stars", "premier-league", "la-liga", "serie-a", "bundesliga", "ligue-1", "legends", "todays-stars", "the-2010s", "the-2000s"]} drawKey={`dev-${openedAt}`} onPick={() => {}} />
       )}
       {screen === 'bidding' && <PreviewAudio state={bidding} />}
       {screen === 'bidding' && (

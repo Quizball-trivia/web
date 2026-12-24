@@ -33,6 +33,32 @@ const cup = () => (
   </g>
 );
 
+const crown = () => (
+  <g>
+    <path fill="#FFD23F" d="M17 68 12 32l22 17 16-27 16 27 22-17-5 36z" />
+    <path fill="#E0A800" d="M17 72h66v10H17z" />
+    <circle cx="12" cy="30" r="5" fill="#FFD23F" /><circle cx="50" cy="20" r="5.5" fill="#FFD23F" /><circle cx="88" cy="30" r="5" fill="#FFD23F" />
+  </g>
+);
+const bolt = () => <g><path fill="#FFE500" d="M58 8 20 56h24l-9 36 45-52H55z" /><path fill="none" stroke="rgba(0,0,0,0.25)" strokeWidth="2" d="M58 8 20 56h24l-9 36 45-52H55z" /></g>;
+/** A decade, written the way the decade wrote it. */
+const decade = (label: string, fill: string, shadow: string) => function Decade() {
+  return (
+    <g fontFamily="inherit" fontWeight={900} textAnchor="middle" fontSize={label.length > 3 ? 34 : 42} letterSpacing="-1">
+      <text x="53" y="67" fill={shadow}>{label}</text>
+      <text x="50" y="64" fill={fill}>{label}</text>
+    </g>
+  );
+};
+/** The old leather ball: laced panels, no hexagons. */
+const leatherBall = () => (
+  <g>
+    <circle cx="50" cy="50" r="33" fill="#C98B4A" stroke="#5B3A1E" strokeWidth="3" />
+    <path d="M50 17v66M22 33q28 17 56 0M22 67q28-17 56 0" fill="none" stroke="#5B3A1E" strokeWidth="3" />
+    <path d="M44 44h12M44 50h12M44 56h12" stroke="#F3E3C3" strokeWidth="2.5" strokeLinecap="round" />
+  </g>
+);
+
 const SHIRT = "M33 14 45 9h10l12 5 19 15-10 13-9-6v49H33V36l-9 6-10-13z";
 /** A national-team shirt: the nation packs read as "players from", the league packs as a flag. */
 const shirt = (body: React.ReactNode) => function Shirt(clip: string) {
@@ -75,6 +101,21 @@ const LOOKS: Record<string, PackLook> = {
   spaniards: {
     color: "#C8102E",
     emblem: shirt(<g><path fill="#C8102E" d="M0 0h100v100H0z" /><path fill="#FFD23F" d="M0 0h100v12H0zM0 0h25v100H0zM75 0h25v100H75z" /></g>),
+  },
+  legends: { color: "#6B4A12", emblem: crown },
+  "todays-stars": { color: "#0B7285", emblem: bolt },
+  "the-2010s": { color: "#C2185B", emblem: decade("10s", "#fff", "rgba(0,0,0,0.35)") },
+  "the-2000s": { color: "#37474F", emblem: decade("00s", "#5CE1E6", "rgba(0,0,0,0.45)") },
+  "the-1990s": { color: "#00838F", emblem: decade("90s", "#FFE500", "#E0127A") },
+  "the-1980s": { color: "#6A1B9A", emblem: decade("80s", "#FF7AD9", "rgba(0,0,0,0.4)") },
+  classics: { color: "#5D4037", emblem: leatherBall },
+  italians: {
+    color: "#0E4FA8",
+    emblem: shirt(<g><path fill="#1E63C8" d="M0 0h100v100H0z" /><path fill="#fff" d="M0 0h100v11H0z" /><path fill="#16A34A" d="M0 40h100v5H0z" /><path fill="#fff" d="M0 45h100v5H0z" /><path fill="#E0122C" d="M0 50h100v5H0z" /></g>),
+  },
+  french: {
+    color: "#1E2A78",
+    emblem: shirt(<g><path fill="#21307A" d="M0 0h100v100H0z" /><path fill="#fff" d="M0 40h100v8H0z" /><path fill="#E0122C" d="M0 48h100v8H0z" /></g>),
   },
   turks: {
     color: "#B40A14",

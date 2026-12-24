@@ -3,35 +3,28 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useLocale } from '@/contexts/LocaleContext';
-import type { MessageKey } from '@/lib/i18n/messages';
 import { poppins } from '@/features/auction/constants/auction.constants';
+import { PackWrapper, type PackFace } from '@/features/auction-packs/PackWrapper';
+import { useAuctionFriendlyOptions } from '@/lib/queries/auctionFriendly.queries';
 import { useUserPreferences } from '@/lib/preferences/userPreferences';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { noise } from '../matchSim';
 import { VersionTag } from './Auction2Bits';
 
 /**
- * How this match's pack was drawn: a reel of packs runs past a marker, slows
- * and stops on the one the server picked. The reel shows every pack the mode
- * can offer, including ones that are not playable yet; the result is always
- * the server's.
+ * How this match's pack was drawn: a reel of pack wrappers (the ones a friendly room's shelf shows) runs past a
+ * marker, slows and stops on the one the server picked. The reel holds only the packs this table's draw was really
+ * made from (`drawnFrom`, from the server); when the server names none, nothing spins and the pack is simply shown.
  */
 
-const SHOW_KEYS = [
-  'auction2.packShow1', 'auction2.packShow2', 'auction2.packShow3', 'auction2.packShow4', 'auction2.packShow5',
-  'auction2.packShow6', 'auction2.packShow7', 'auction2.packShow8', 'auction2.packShow9', 'auction2.packShow10',
-  'auction2.packShow11', 'auction2.packShow12', 'auction2.packShow13', 'auction2.packShow14', 'auction2.packShow15',
-] as const satisfies readonly MessageKey[];
-
-const TILE_W = 168;
+/** Small enough that the formation screen under the reel still fits a phone without scrolling. */
+const TILE_W = 92;
 const TILE_GAP = 10;
 const STEP = TILE_W + TILE_GAP;
 /** The winning tile's place in the reel: far enough along for a proper run-up. */
 const WIN_AT = 26;
 const REEL_LENGTH = WIN_AT + 4;
 const SPIN_S = 3.6;
-/** One accent per tile, cycled; the winner turns gold. */
-const ACCENTS = ['#1CB0F6', '#FF4B4B', '#58CC02', '#CE82FF', '#FF9600'];
 
 // The formation screen is remounted when the server's own state arrives; a draw already watched is not replayed.
 const watched = new Set<string>();
@@ -42,42 +35,71 @@ function hashText(text: string): number {
   return h >>> 0;
 }
 
-export function Auction2PackDraw({ title, drawKey }: {
+interface ReelPack { slug: string; title: string; countLabel?: string; faces?: readonly PackFace[] }
+
+export function Auction2PackDraw({ slug, title, drawKey, drawnFrom }: {
   /** The pack the server drew. */
+  slug: string;
   title: string;
   /** Identifies this match's draw, so a remount of the screen does not spin it again. */
   drawKey: string;
+  /** Every pack the draw was made from (slugs), the drawn one included. Absent: a friendly table, or an older server. */
+  drawnFrom?: readonly string[];
 }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { playSfx } = useGameSounds();
   const { soundEnabled } = useUserPreferences();
   const still = useReducedMotion();
+  // The same list a friendly room's shelf is built from: each pack's name, size and cover faces.
+  const { data: options } = useAuctionFriendlyOptions(true);
+
+  const look = useMemo(() => {
+    const bySlug = new Map((options?.packs ?? []).map((pack) => [pack.slug, pack]));
+    return (packSlug: string): ReelPack => {
+      const pack = bySlug.get(packSlug);
+      return {
+        slug: packSlug,
+        title: packSlug === slug ? title : pack ? pack.title[locale] ?? pack.title.en ?? packSlug : '',
+        countLabel: pack ? t('auctionPacks.cards', { count: pack.cards.toLocaleString(locale) }) : undefined,
+        faces: pack?.cover,
+      };
+    };
+  }, [locale, options?.packs, slug, t, title]);
+
+  // Only the packs that could have come up, and never one the client cannot name (a pack newer than this list).
+  const others = useMemo(() => {
+    const known = new Set((options?.packs ?? []).map((pack) => pack.slug));
+    return [...new Set(drawnFrom ?? [])].filter((packSlug) => packSlug !== slug && (!options || known.has(packSlug)));
+  }, [drawnFrom, options, slug]);
+  const spins = others.length > 0;
+
   const [skip] = useState(() => watched.has(drawKey));
   const [landed, setLanded] = useState(skip);
-  const done = landed || Boolean(still);
+  const done = landed || Boolean(still) || !spins;
 
   const reel = useMemo(() => {
+    if (!spins) return [slug];
     const seed = hashText(drawKey);
-    const others = SHOW_KEYS.map((key) => t(key)).filter((name) => name.trim().toLowerCase() !== title.trim().toLowerCase());
     const tiles: string[] = [];
     for (let index = 0; index < REEL_LENGTH; index++) {
-      if (index === WIN_AT) { tiles.push(title); continue; }
-      // Never the same pack twice in a row.
+      if (index === WIN_AT) { tiles.push(slug); continue; }
+      // Never the same pack twice in a row while there is another to show.
       let at = Math.floor(noise(seed, index) * others.length) % others.length;
-      if (others[at] === tiles[index - 1]) at = (at + 1) % others.length;
+      if (others.length > 1 && others[at] === tiles[index - 1]) at = (at + 1) % others.length;
       tiles.push(others[at]);
     }
     return tiles;
-  }, [drawKey, t, title]);
+  }, [drawKey, others, slug, spins]);
+  const winAt = spins ? WIN_AT : 0;
   // It stops a little off-centre, like a real reel, but always well inside the winning tile.
-  const rest = useMemo(() => (noise(hashText(drawKey), 99) - 0.5) * TILE_W * 0.5, [drawKey]);
+  const rest = useMemo(() => (noise(hashText(drawKey), 99) - 0.5) * TILE_W * 0.4, [drawKey]);
   const centre = (index: number) => -(index * STEP + TILE_W / 2);
 
   useEffect(() => {
-    if (skip || still) return;
+    if (skip || still || !spins) { watched.add(drawKey); return; }
     const id = window.setTimeout(() => { watched.add(drawKey); setLanded(true); if (soundEnabled) playSfx('auctionReveal'); }, SPIN_S * 1000);
     return () => window.clearTimeout(id);
-  }, [drawKey, playSfx, skip, soundEnabled, still]);
+  }, [drawKey, playSfx, skip, soundEnabled, spins, still]);
 
   return (
     <div className="relative mx-auto flex w-full max-w-xl flex-col items-center gap-2 overflow-hidden rounded-3xl border-2 border-brand-blue bg-gradient-to-b from-brand-blue/40 via-brand-blue/15 to-black/70 pb-3 text-center shadow-[0_0_50px_rgba(22,69,255,0.35)]">
@@ -86,24 +108,29 @@ export function Auction2PackDraw({ title, drawKey }: {
         {/* The reel is for the eye; a screen reader is told the result. */}
         {done && <span className="sr-only">: {title}</span>}
       </p>
-      <div className="relative h-[76px] w-full overflow-hidden" aria-hidden="true">
+      {/* Room above the wrappers for the snow on their seals and for the winner's lift. */}
+      <div className="relative h-[156px] w-full overflow-hidden" aria-hidden="true" data-testid="pack-reel">
         <motion.div
-          className="absolute left-1/2 top-0 flex h-full items-stretch"
+          className="absolute left-1/2 top-[16px] flex items-start"
           style={{ gap: TILE_GAP }}
-          initial={{ x: done ? centre(WIN_AT) : centre(1) }}
-          animate={{ x: done ? centre(WIN_AT) : centre(WIN_AT) + rest }}
+          initial={{ x: done ? centre(winAt) : centre(1) }}
+          animate={{ x: done ? centre(winAt) : centre(winAt) + rest }}
           transition={done ? { type: 'spring', stiffness: 160, damping: 20 } : { duration: SPIN_S, ease: [0.1, 0.62, 0.12, 1] }}
         >
-          {reel.map((name, index) => {
-            const won = done && index === WIN_AT;
+          {reel.map((packSlug, index) => {
+            const won = done && index === winAt;
+            const pack = look(packSlug);
             return (
               <motion.div
                 key={index}
-                animate={{ scale: won ? 1.06 : 1, opacity: done && !won ? 0.3 : 1 }}
-                className={`flex shrink-0 items-center justify-center rounded-2xl border-2 px-2 ${won ? 'border-brand-yellow bg-brand-yellow text-black shadow-[0_0_30px_rgba(255,200,0,0.6)]' : 'bg-black/55 text-white'}`}
-                style={{ width: TILE_W, ...poppins, ...(won ? {} : { borderColor: ACCENTS[index % ACCENTS.length] }) }}
+                className="shrink-0"
+                style={{ width: TILE_W, ...poppins }}
+                animate={{ scale: won ? 1.08 : 1, opacity: done && !won ? 0.28 : 1, y: won ? -2 : 0 }}
+                transition={{ type: 'spring', stiffness: 220, damping: 18 }}
+                data-pack={packSlug}
+                data-won={won || undefined}
               >
-                <span className="line-clamp-2 text-sm uppercase leading-tight sm:text-base">{name}</span>
+                <PackWrapper slug={pack.slug} size="md" title={pack.title} countLabel={pack.countLabel} faces={pack.faces} lit={won} className="w-full" />
               </motion.div>
             );
           })}
