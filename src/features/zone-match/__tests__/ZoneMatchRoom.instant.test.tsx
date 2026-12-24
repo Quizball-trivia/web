@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MatchState } from "../zoneMatch.machine";
 import { ZoneMatchBoard, type ZoneMatchServerView } from "../ZoneMatchRoom";
 import { answerTag } from "../zoneMatch.instant";
+import { LATE_ANSWER_MS } from "../zoneMatch.machine";
+import { __resetRealtimeConnectionHealthForTests, markRealtimeConnected, markRealtimeDisconnected, markRealtimePingMissed, markRealtimePingSent, recordRealtimeRtt } from "@/lib/realtime/connection-health";
 
 vi.mock("@/lib/realtime/connection-health", async (original) => ({ ...(await original<object>()), useRealtimeConnectionHealth: () => ({ phase: "connected" }) }));
 vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), useRouter: () => ({ push: vi.fn() }) }));
@@ -25,21 +27,21 @@ const room = {
   leave: vi.fn(), nowMs: () => Date.now(), resendRetained: vi.fn(), isSlotBusy: () => !lost.now, isSlotPending: (slot: string) => held.has(slot),
   send: vi.fn((c: { type: string; key: number; index: number }) => { held.add(`answer:${c.key}:${c.index}`); }),
 };
-const board = (deadline: number, checkField = "tapCheck") => (
+const board = (deadline: number, advanceAt: number | null = null, squeeze = 0, checkField = "tapCheck") => (
   <ZoneMatchBoard snapshot={{ matchId: "m1", seats: [seat(0), seat(1)] } as never} room={room as never} error={null}
     view={{ phase: "match", you: 0, idleForfeitAt: null, loadoutIn: { you: true, them: true }, [checkField]: { key: 7, salt: "s", tag: answerTag("s", RIGHT) },
-      match: { stage: "play", round: 3, battleStep: "mcq", advanceAt: null, numeric: null, deck: { player: [], opponent: [] }, choice: {}, played: { player: [], opponent: [] },
-        mcq: { key: 7, startedAt: NOW, deadline, question: { id: "q7", correctIndex: -1 }, answers: { player: null, opponent: null }, firstMiss: { player: null, opponent: null }, hidden: { player: [], opponent: [] } } } } as unknown as ZoneMatchServerView} />
+      match: { stage: "play", round: 3, battleStep: "mcq", advanceAt, numeric: null, deck: { player: [], opponent: [] }, choice: {}, played: { player: [], opponent: [] },
+        mcq: { key: 7, startedAt: NOW, deadline, squeeze: { player: squeeze, opponent: 0 }, question: { id: "q7", correctIndex: -1 }, answers: { player: null, opponent: null }, firstMiss: { player: null, opponent: null }, hidden: { player: [], opponent: [] } } } } as unknown as ZoneMatchServerView} />
 );
 const shown = () => screen.getByTestId("shown").textContent;
 const tap = (i: number) => fireEvent.click(screen.getByText(`option ${i}`));
 
 describe("an answer in Kick Off, before the server has replied", () => {
-  beforeEach(() => { vi.useFakeTimers({ now: NOW }); held.clear(); lost.now = false; room.send.mockClear(); room.resendRetained.mockReset(); });
+  beforeEach(() => { vi.useFakeTimers({ now: NOW }); held.clear(); lost.now = false; __resetRealtimeConnectionHealthForTests(); markRealtimeConnected(); room.send.mockClear(); room.resendRetained.mockReset(); });
   afterEach(() => vi.useRealTimers());
 
   it.each([["tapCheck", "now"], ["answerCheck", "before the reading time"]])("shows right or wrong at once (%s, servers %s)", (field) => {
-    render(board(NOW + 10_000, field));
+    render(board(NOW + 10_000, null, 0, field));
     tap(RIGHT);
     expect(shown()).toBe("1:correct");
     expect(room.send).toHaveBeenCalledWith({ type: "answer", key: 7, index: 1 });
@@ -90,9 +92,78 @@ describe("an answer in Kick Off, before the server has replied", () => {
     expect(shown()).toBe("-:-");
   });
 
-  it("in the last second it waits for the server's word: the answer may be too late", () => {
-    render(board(NOW + 500));
+  it.each([40, 350, 590])("in the last second too, down to the last moment: the server still takes an answer tapped in time (%i ms there and back)", (rtt) => {
+    recordRealtimeRtt(rtt, LATE_ANSWER_MS);
+    render(board(NOW + 10, NOW + 10 + LATE_ANSWER_MS));
+    tap(RIGHT);
+    expect(shown()).toBe("1:correct");
+  });
+
+  it.each([
+    ["a slow connection", 750, LATE_ANSWER_MS],
+    ["an unmeasured connection", null, LATE_ANSWER_MS],
+    ["a server without the late moment", 40, 0],
+  ])("waits for the server's word when the answer may be too late: %s", (_, rtt, late) => {
+    if (rtt !== null) recordRealtimeRtt(rtt, LATE_ANSWER_MS);
+    render(board(NOW + 100, NOW + 100 + late));
     tap(RIGHT);
     expect(shown()).toBe("1:-");
+  });
+
+  it.each([
+    ["the server on this connection is an older one, which takes no late answer", () => recordRealtimeRtt(40)],
+    ["the connection is a new one, not yet measured", () => { recordRealtimeRtt(40, LATE_ANSWER_MS); markRealtimeConnected(); }],
+    ["the connection has just become slow", () => { for (const ms of [40, 40, 900]) recordRealtimeRtt(ms, LATE_ANSWER_MS); }],
+  ])("waits for the server's word when %s", (_, connection) => {
+    connection();
+    render(board(NOW + 100, NOW + 100 + LATE_ANSWER_MS));
+    tap(RIGHT);
+    expect(shown()).toBe("1:-");
+  });
+
+  it.each([
+    ["a check just went unanswered", 1_100, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); markRealtimePingMissed(); }],
+    ["the connection is lost", 5_000, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); markRealtimeDisconnected("transport close"); }],
+    ["an older server is a long way off", 1_100, () => recordRealtimeRtt(2_000)],
+    ["a check has been on its way for a while", 100, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); markRealtimePingSent(); vi.advanceTimersByTime(800); }],
+    ["the last measurement is old", 100, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); vi.advanceTimersByTime(11_000); }],
+  ])("shows no colour of its own when %s", (_, left, connection) => {
+    connection();
+    const deadline = Date.now() + left;
+    render(board(deadline, deadline + LATE_ANSWER_MS));
+    tap(RIGHT);
+    expect(shown()).toBe("1:-");
+  });
+
+  it("waits for the server's word when the connection has just gone quiet", () => {
+    recordRealtimeRtt(40, LATE_ANSWER_MS);
+    markRealtimePingMissed();
+    render(board(NOW + 100, NOW + 100 + LATE_ANSWER_MS));
+    tap(RIGHT);
+    expect(shown()).toBe("1:-");
+  });
+
+  it("counts to your own shorter clock under Time Wasting", () => {
+    recordRealtimeRtt(350, LATE_ANSWER_MS);
+    const { unmount } = render(board(NOW + 5_100, NOW + 5_100 + LATE_ANSWER_MS, 5_000));
+    tap(RIGHT);
+    expect(shown()).toBe("1:correct");
+    unmount();
+    held.clear();
+    recordRealtimeRtt(2_000, LATE_ANSWER_MS);
+    render(board(NOW + 5_100, NOW + 5_100 + LATE_ANSWER_MS, 5_000));
+    tap(RIGHT);
+    expect(shown()).toBe("1:-");
+  });
+
+  it("a lost answer still goes out again after the clock, while the server takes it", () => {
+    render(board(NOW + 300, NOW + 300 + LATE_ANSWER_MS));
+    tap(RIGHT);
+    lost.now = true;
+    const tries: number[] = [];
+    room.resendRetained.mockImplementation(() => { tries.push(Date.now() - NOW); });
+    for (let i = 0; i < 60; i += 1) act(() => { vi.advanceTimersByTime(50); });
+    expect(tries.some((at) => at > 300)).toBe(true);
+    expect(Math.max(...tries)).toBeLessThanOrEqual(300 + LATE_ANSWER_MS);
   });
 });

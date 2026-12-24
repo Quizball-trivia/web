@@ -100,5 +100,20 @@ export function attemptOf(session: unknown): DailyAttemptView | null {
   return attempt && typeof attempt.id === "string" ? attempt : null;
 }
 
+/** When each session's attempt arrived: its `remainingMs` counts from there, not from when the game appears. */
+const arrivals = new WeakMap<DailyAttemptView, number>();
+
+export function noteAttemptArrival<T>(session: T): T {
+  const attempt = attemptOf(session);
+  if (attempt) arrivals.set(attempt, Date.now());
+  return session;
+}
+
+/** Time left on the question the player had open, or null when none is open. */
+export function openItemMsLeft(attempt: DailyAttemptView | null): number | null {
+  if (!attempt || attempt.state !== "playing" || attempt.index < 0 || attempt.resolved[attempt.index] || attempt.remainingMs == null) return null;
+  return Math.max(0, attempt.remainingMs - (Date.now() - (arrivals.get(attempt) ?? Date.now())));
+}
+
 /** Finished attempts seen in this page (the challenge page reads XP for its own bookkeeping). */
 export const finishedAttempts = new Map<string, DailyAttemptView>();

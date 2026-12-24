@@ -32,6 +32,18 @@ describe('NumericPad', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it('writes a year without a separator, and any other number with one', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<NumericPad precision={0} unit="" locked={false} onSubmit={vi.fn()} />);
+    await user.keyboard('1987');
+    expect(screen.getByText('1987')).toBeInTheDocument();
+    await user.keyboard('5');
+    expect(screen.getByText('19,875')).toBeInTheDocument();
+    await user.keyboard('{Backspace}');
+    rerender(<NumericPad precision={0} unit="goals" locked={false} onSubmit={vi.fn()} />);
+    expect(screen.getByText('1,987')).toBeInTheDocument();
+  });
+
   it('ignores keys once the guess is locked', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();

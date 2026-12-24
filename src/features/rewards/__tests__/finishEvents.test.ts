@@ -9,6 +9,7 @@ describe("rewards finish events", () => {
     expect(finishSourceFor("/api/v1/pistas", "/move")).toBe("pistas");
     expect(finishSourceFor("/api/v1/shared-player", "/answer")).toBe("shared_player");
     expect(finishSourceFor("/api/v1/tenable", "/answer")).toBe("tenable_daily");
+    expect(finishSourceFor("/api/v1/codenames/words/daily", "/flip")).toBe("codenames_daily");
     expect(finishSourceFor("/api/v1/draft", "/play/free/finish")).toBe("draft_free");
     expect(finishSourceFor("/api/v1/draft", "/budget/finish")).toBe("draft_budget");
     expect(finishSourceFor("/api/v1/unknown", "/x")).toBeNull();

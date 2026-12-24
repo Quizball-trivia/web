@@ -93,7 +93,7 @@ export function isRoomGameEnabled(value: unknown, enabled: readonly RoomGameId[]
 
 export const DUEL_GAMES: readonly DuelGameId[] = ["buscaminas", "pistas", "ultimo", "minuto"];
 
-/** "Buscaminas futbolero · duelo" / "Pistas futboleras · duelo" / "Último en pie futbolero · duelo". */
+/** "Buscaminas futbolero · duelo" / "¿Quién soy? · duelo" / "Último en pie futbolero · duelo". */
 export const DUEL_GAME_LABEL_KEYS: Readonly<Record<DuelGameId, MessageKey>> = {
   buscaminas: "friend.duelBuscaminas",
   pistas: "friend.duelPistas",

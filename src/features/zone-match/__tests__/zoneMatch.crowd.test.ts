@@ -8,7 +8,7 @@ import { IDLE, type MatchState } from '../zoneMatch.machine';
 const teams = standTeams({ avatarCustomization: { skin: 'skin_male_white', jersey: 'jersey_green', hair: 'hair_boy_basic' } }, { avatarCustomization: { skin: 'skin_male_dark', jersey: 'jersey_red', hair: 'hair_boy_basic' } });
 
 const crowd = (over: Partial<CrowdInput> = {}): CrowdInput => ({
-  teams, tifo: null, yourGoals: 0, finalRound: false, level: true, streaks: {}, jeer: null, winner: null, swap: false, kickoff: true, ...over,
+  teams, tifo: null, yourGoals: 0, finalRound: false, level: true, streaks: {}, jeer: null, winner: null, swap: false, busy: false, kickoff: true, ...over,
 });
 
 const idle = (possession: Possession = { attacker: 'player', zone: 'centre' }, key = 'idle-1'): DirectorInput => ({
@@ -139,6 +139,28 @@ describe('crowd director', () => {
     expect(d.update(T0 + CROWD_TIMING.tifo + 0.5, idle(), c, FX).base.id).toBe('react-lights');
   });
 
+  it('raises the last round\'s tifo without moving the camera while you pick or answer', () => {
+    const d = warm(new CrowdDirector('milan-devil'), crowd({ tifo: 'roaring-lion' }));
+    const last = (busy: boolean) => crowd({ tifo: 'roaring-lion', finalRound: true, busy });
+    const [at] = CROWD_TIMING.shot.lastRound;
+    d.update(T0, idle(), last(true), FX);
+    const picking = d.update(T0 + at + 0.1, idle(), last(true), FX);
+    expect(picking.shot).toBe(false);
+    expect(picking.base.id).not.toBe('idle');
+    // Picked while the shot would have run: it does not start late.
+    expect(d.update(T0 + at + 0.2, idle(), last(false), FX).shot).toBe(false);
+  });
+
+  it('gives the side that waits the wide shot, until its own turn comes', () => {
+    const d = warm(new CrowdDirector('milan-devil'), crowd({ tifo: 'roaring-lion' }));
+    const last = (busy: boolean) => crowd({ tifo: 'roaring-lion', finalRound: true, busy });
+    const [at] = CROWD_TIMING.shot.lastRound;
+    d.update(T0, idle(), last(false), FX);
+    expect(d.update(T0 + at + 0.1, idle(), last(false), FX).shot).toBe(true);
+    expect(d.update(T0 + at + 0.5, idle(), last(true), FX).shot).toBe(false);
+    expect(d.update(T0 + at + 0.6, idle(), last(false), FX).shot).toBe(false);
+  });
+
   it('skips the kick-off tifo when the stadium appears mid-match', () => {
     const d = new CrowdDirector('milan-devil');
     expect(d.update(0, idle(), crowd({ kickoff: false, tifo: 'roaring-lion' }), FX).base.id).toBe('idle');
@@ -155,6 +177,17 @@ describe('crowd director', () => {
 
 describe('crowd input from the match', () => {
   const base: MatchState = { ...IDLE, stage: 'play' };
+  it('knows when the screen is yours to use', () => {
+    const busy = (over: Partial<MatchState>) => crowdInput({ ...base, ...over }, teams, null).busy;
+    const mine: Possession = { attacker: 'player', zone: 'centre' };
+    expect(busy({ battleStep: 'category', possession: mine })).toBe(true);
+    expect(busy({ battleStep: 'category', possession: { ...mine, attacker: 'opponent' } })).toBe(false);
+    expect(busy({ battleStep: 'mcq' })).toBe(true);
+    expect(busy({ battleStep: 'numeric' })).toBe(true);
+    expect(busy({ battleStep: 'outcome' })).toBe(false);
+    expect(busy({ stage: 'shootout', battleStep: 'outcome' })).toBe(true);
+  });
+
   it('finds a 3-in-a-row streak, the rival\'s helplines and the final whistle', () => {
     const s: MatchState = { ...base, answerLog: { player: ['wrong', 'correct', 'correct', 'correct'], opponent: ['correct', 'correct'] } };
     const c = crowdInput(s, teams, null);

@@ -82,7 +82,7 @@ const outcome = (you: boolean, them: boolean, zone: 'own' | 'centre' | 'opponent
   openQuestion(zone, kickoff)(b).wait(2500).answer('player', you).wait(800).answer('opponent', them).wait(600).advance().start().wait(MCQ_REVEAL_MS).advance().snap();
 
 /** Both right → the number question. */
-const toNumber: Build = (b) => openQuestion()(b).wait(2500).answer('player', true).wait(800).answer('opponent', true).wait(600).advance().wait(MCQ_REVEAL_MS).advance();
+const toNumber: Build = (b) => b.intro('player').patch({ deck: { player: [], opponent: [] } }).pick().wait(2500).answer('player', true).wait(800).answer('opponent', true).wait(600).advance().wait(MCQ_REVEAL_MS).advance();
 
 /** Late in the match: round 9 of 10, your last attack, 1–2 down. */
 const lateMatch: Build = (b) => {
@@ -123,7 +123,7 @@ const fullTime = (you: number, them: number): Build => (b) =>
 const atRound = (round: number, score: number, zone: 'own' | 'centre' | 'opponent' = 'centre'): Build => (b) => {
   b.intro('player');
   const ids = (s: MatchState, side: 'player' | 'opponent') => s.categories[side].slice(0, 4).map((c) => c.id);
-  return b.patch((s) => ({ round, score: { player: score, opponent: score }, possession: { attacker: 'player', zone }, usedCategories: { player: ids(s, 'player'), opponent: ids(s, 'opponent') } })).pick();
+  return b.patch((s) => ({ round, deck: { player: [], opponent: [] }, score: { player: score, opponent: score }, possession: { attacker: 'player', zone }, usedCategories: { player: ids(s, 'player'), opponent: ids(s, 'opponent') } })).pick();
 };
 
 // ── Steps ────────────────────────────────────────────────────────────────────
@@ -255,7 +255,7 @@ const FLOW: StoryStep[] = [
     render: room({ build: (b) => toNumber(b).start().wait(2500).guess('player', 85).snap().wait(1500).guess('opponent', 70).snap(), freezeAt: 2000 }) },
   { id: 'number-sky', chapter: '5', title: 'Number reveal · sky shot', status: 'live', file: F.sky, dual: true,
     caption: 'Both kick a ball up the number scale; the closer one wins the duel, then the result (here you were closer: advance).',
-    render: room({ build: (b) => toNumber(b).wait(2500).guess('player', 85).wait(1500).guess('opponent', 70).wait(600).advance().start().wait(6000).advance().snap() }), loop: 12000 },
+    render: room({ build: (b) => toNumber(b).start().wait(2500).guess('player', 85).snap().wait(1500).guess('opponent', 70).wait(600).advance().snap().wait(6000).advance().snap() }), loop: 17000 },
   { id: 'hud-late', chapter: '5', title: 'HUD · score, round, attacks left', status: 'live', file: `${F.hand} (AttackCounter) · PossessionMatchViewport`, dual: true,
     caption: 'Round 9 of 10, 1–2: balls under each score count the attacks left; yours says "Last attack". No half-time — one continuous 10-round match.',
     render: room({ build: (b) => lateMatch(b).start(), freezeAt: 1500 }) },
@@ -265,6 +265,9 @@ const FLOW: StoryStep[] = [
   { id: 'shootout-intro', chapter: '5', title: 'Level at full time → penalties', status: 'live', file: F.shootout, dual: true,
     caption: 'Level after 10 rounds: the shootout countdown (3.6 s), then each kick is a question both answer.',
     render: room({ build: (b) => b.shootout('player').start().wait(SHOOTOUT_INTRO_MS).advance().snap() }), loop: 9000 },
+  { id: 'last-attack-pens', chapter: '5', title: 'Last attack lost → penalties', status: 'live', file: F.shootout, dual: true,
+    caption: 'Level, last attack, both wrong: the result sends the ball to nobody, then the penalties open full screen on the first kicker at the spot (the last scene never plays again).',
+    render: room({ build: (b) => atRound(MATCH_ROUNDS - 1, 2)(b).duel(false, false).start().wait(OUTCOME_MS).advance().snap().wait(SHOOTOUT_INTRO_MS).advance().snap() }), loop: 12000 },
   { id: 'shootout-goal', chapter: '5', title: 'Penalty · scored', status: 'live', file: F.shootout, dual: true,
     caption: 'You shoot: you right, they wrong → the points bar battle, then the kick goes in.',
     render: room({ build: (b) => kick(shootoutAt(b).start(), true, false, false, true) }), loop: 13000 },
@@ -333,7 +336,7 @@ const CROWD: StoryStep[] = [
     caption: "Round 9 ends (both wrong, ≈12 s in) and the last round starts level: phone lights come on round the bowl and sway, the crowd dims so they read; they stay on through the round while it is level (6 s otherwise).",
     render: crowd({ build: (b) => atRound(8, 1)(b).start().wait(1500).duel(false, false).snap().wait(OUTCOME_MS).advance().snap() }), loop: 24000 },
   { id: 'crowd-last-round-tifo', chapter: '5c', title: 'Last round · your tifo, then lights', status: 'prototype', file: CROWD_FILE, dual: true,
-    caption: "With a tifo equipped (Lions' Cup here) the last round opens with it on the far stand and a wide shot, then the phone lights.",
+    caption: "With a tifo equipped (Lions' Cup here) the last round opens with it on the far stand, with a wide shot only for the side that waits (the one who picks keeps a still camera), then the phone lights.",
     render: crowd({ build: (b) => atRound(8, 1)(b).start().wait(1500).duel(false, false).snap().wait(OUTCOME_MS).advance().snap(), tifo: 'lions-cup' }), loop: 30000 },
   { id: 'crowd-full-time', chapter: '5c', title: 'Final whistle · your end celebrates', status: 'prototype', file: CROWD_FILE, dual: true,
     caption: "Last round, you score the winner: after the goal's eruption your end keeps celebrating and theirs keeps its hands on its heads until the full-time screen.",

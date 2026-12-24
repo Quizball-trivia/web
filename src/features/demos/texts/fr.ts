@@ -18,8 +18,8 @@ export const fr: GameTexts = {
     description: "16 joueurs, 12 correspondent à l’indice, 4 sont des mines. 5 manches rapides par jour et un défi prolongé en option.",
   },
   pistas: {
-    title: "Devine le joueur",
-    description: "10 joueurs par jour, 10 indices chacun. Devine tôt pour marquer plus de points.",
+    title: "Qui suis-je ?",
+    description: "10 footballeurs par jour, 10 indices chacun. Devine tôt pour marquer plus de points.",
   },
   minuto: {
     title: "À quelle minute ?",
@@ -47,7 +47,7 @@ export const fr: GameTexts = {
   },
   "football-codenames": {
     title: "Codenames foot",
-    description: "20 cartes illustrées, un indice de foot de l’éclaireur. Trouve tes 8 cartes et évite le but contre ton camp. Un nouveau plateau chaque jour.",
+    description: "25 mots du foot à double sens, un indice de l’éclaireur. Trouve tes 9 mots et évite le but contre ton camp. Un nouveau plateau chaque jour, et l’entraînement quand tu veux.",
   },
   "conexiones-futboleras": {
     title: "Connections foot",
@@ -107,7 +107,7 @@ export const fr: GameTexts = {
   },
   "mini-pass-chain": {
     title: "Relie les joueurs",
-    description: "Relie deux joueurs par leurs clubs en commun — moins il y a de liens, plus tu marques de points.",
+    description: "Relie deux joueurs par leurs clubs en commun avec le moins de liens possible.",
   },
   "mini-accumulator": {
     title: "Série de résultats",
@@ -239,7 +239,7 @@ export const fr: GameTexts = {
   },
   "daily-passChain": {
     title: "Relie les joueurs",
-    description: "Relie deux joueurs par leurs clubs en commun — moins il y a de liens, plus tu marques de points.",
+    description: "Relie deux joueurs par leurs clubs en commun avec le moins de liens possible.",
   },
   "daily-missingXi": {
     title: "Devine le 11",

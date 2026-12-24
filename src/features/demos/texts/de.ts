@@ -18,8 +18,8 @@ export const de: GameTexts = {
     description: "16 Spieler, 12 passen zum Hinweis, 4 sind Minen. 5 schnelle Runden am Tag und eine freiwillige Extra-Herausforderung.",
   },
   pistas: {
-    title: "Fußballer erraten",
-    description: "10 Spieler täglich, je 10 Hinweise. Rate früh für mehr Punkte.",
+    title: "Wer bin ich?",
+    description: "10 Fußballer täglich, je 10 Hinweise. Rate früh für mehr Punkte.",
   },
   minuto: {
     title: "In welcher Minute?",
@@ -47,7 +47,7 @@ export const de: GameTexts = {
   },
   "football-codenames": {
     title: "Fußball-Codenames",
-    description: "20 Bildkarten, ein Fußball-Hinweis vom Scout. Finde deine 8 und meide das Eigentor. Jeden Tag ein neues Spielfeld.",
+    description: "25 Fußballwörter mit Doppelbedeutung, ein Hinweis vom Scout. Finde deine 9 und meide das Eigentor. Jeden Tag ein neues Spielfeld, üben kannst du jederzeit.",
   },
   "conexiones-futboleras": {
     title: "Fußball Connections",
@@ -107,7 +107,7 @@ export const de: GameTexts = {
   },
   "mini-pass-chain": {
     title: "Fußballer verbinden",
-    description: "Verbinde zwei Spieler über gemeinsame Vereine — je weniger Verbindungen, desto mehr Punkte.",
+    description: "Verbinde zwei Spieler über gemeinsame Vereine — mit so wenigen Verbindungen wie möglich.",
   },
   "mini-accumulator": {
     title: "Ergebnis-Serie",
@@ -239,7 +239,7 @@ export const de: GameTexts = {
   },
   "daily-passChain": {
     title: "Fußballer verbinden",
-    description: "Verbinde zwei Spieler über gemeinsame Vereine — je weniger Verbindungen, desto mehr Punkte.",
+    description: "Verbinde zwei Spieler über gemeinsame Vereine — mit so wenigen Verbindungen wie möglich.",
   },
   "daily-missingXi": {
     title: "Aufstellung erraten",

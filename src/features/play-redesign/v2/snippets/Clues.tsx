@@ -42,7 +42,7 @@ export function Clues() {
     <div className="relative flex h-full flex-col overflow-hidden bg-surface-page-alt px-3 pt-2 font-poppins text-white">
       <header className="flex h-[22px] items-center gap-2">
         <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-white/10"><X className="size-3" /></span>
-        <p className="flex-1 text-[10px] font-black uppercase tracking-tight">Football <span className="text-brand-green-light">Clues</span></p>
+        <p className="flex-1 text-[10px] font-black uppercase tracking-tight">Who <span className="text-brand-green-light">Am I?</span></p>
         <span className="pr-7 text-[9px] font-black uppercase tabular-nums text-white/80">Player 3 / 10</span>
       </header>
       <ol className="mt-1.5 flex gap-[3px]">

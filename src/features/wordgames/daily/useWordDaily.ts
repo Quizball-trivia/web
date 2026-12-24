@@ -5,6 +5,7 @@ import { peekGuestToken } from "@/lib/guest/guestSession";
 import { useAuthStore } from "@/stores/auth.store";
 import { DailyGameApiError, isNetworkFailure, type WordDailyApi, type WordRun, type WordRunStateBase } from "./wordDaily.api";
 import { isTodayMissing } from "./TodayMissingNote";
+import { useAutoStart } from "./useAutoStart";
 import { addDays, isClosedDay, playableDays, releaseDay, type WordDailyCalendar } from "./wordDaily.logic";
 
 export type WordDailyView = "intro" | "play" | "end" | "archive";
@@ -111,6 +112,9 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   const run = entry && entry.owner === owner && entry.day === day ? entry.run : null;
   const state = run?.state ?? null;
   const [view, setView] = useState<WordDailyView>("intro");
+  const auto = useAutoStart(day, { linkedDay: initialDay, onFirstScreen: view === "intro" });
+  /** The player and board whose server copy (or the lack of one) has been read. */
+  const [readKey, setReadKey] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [notice, setNotice] = useState<WordDailyNotice | null>(null);
   const [boardRefresh, setBoardRefresh] = useState(0);
@@ -196,8 +200,12 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   const [closeReadAttempt, setCloseReadAttempt] = useState(0);
   useEffect(() => {
     if (!authReady || !day || contentVersion === undefined) return;
-    if (owner === "guest" && !(api.practice ?? { peekGuestToken }).peekGuestToken()) return;
     let cancelled = false;
+    const read = () => { if (!cancelled) setReadKey(`${owner}:${day}`); };
+    if (owner === "guest" && !(api.practice ?? { peekGuestToken }).peekGuestToken()) {
+      queueMicrotask(read);
+      return () => { cancelled = true; };
+    }
     api.current(day, locale)
       .then((data) => {
         if (!cancelled) closeReadPendingRef.current = false;
@@ -213,13 +221,17 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
           if (!startedRef.current) { startedRef.current = true; handlers.current.onEvent?.("start"); }
         }
       })
-      .catch(() => { if (!cancelled && dayClosed) closeReadPendingRef.current = true; });
+      .catch(() => { if (!cancelled && dayClosed) closeReadPendingRef.current = true; })
+      // Unread is not a reason to wait: the start asks the server again.
+      .finally(read);
     return () => { cancelled = true; };
     // accept only reads and writes refs (and the clock state): it must not re-run this read.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, authReady, closeReadAttempt, contentVersion, day, dayClosed, locale, owner]);
 
   const newestOpenable = openableDays[0] ?? null;
+  const spendAutoRef = useRef(auto.spend);
+  useEffect(() => { spendAutoRef.current = auto.spend; });
   /** The release day the player last came back to this page's result on. */
   const [returnedOn, setReturnedOn] = useState<string | null>(null);
   /** Its last answer alone is not the end: the player opens the result from the board. */
@@ -239,6 +251,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     currentRef.current = { owner, day: newestOpenable };
     setChosenDay(null);
     setNotice(null);
+    // Nobody asked for the new day yet: it waits for a tap.
+    spendAutoRef.current();
     setView("intro");
   }, [day, finished, newestOpenable, owner, returnedOn]);
   useEffect(() => { if (day) handlers.current.onDay?.(day, day === newestOpenable); }, [day, newestOpenable]);
@@ -477,11 +491,11 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   const play = useCallback(async (): Promise<WordRun<State> | null> => {
     if (!day) return null;
     if (runRef.current?.state.done && stillCurrent(owner, day)) { setView("end"); return null; }
-    if (!startedRef.current) { startedRef.current = true; handlers.current.onEvent?.("start"); }
     // Pinned: midnight in Buenos Aires (or a device clock change) must not swap the board under a run in progress.
     pin();
     const fresh = await act("start", () => api.start(day, contentVersion, locale), undefined, false);
-    if (!fresh) return null;
+    if (!fresh || !stillCurrent(owner, day)) return null;
+    if (!fresh.state.done && !startedRef.current) { startedRef.current = true; handlers.current.onEvent?.("start"); }
     setView(fresh.state.done ? "end" : "play");
     return fresh;
     // act closes over this render's owner/day/contentVersion and pin over the newest day, all listed.
@@ -490,7 +504,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
 
   const openDay = (target: string) => {
     playedAsNewestRef.current = target === newestOpenable ? target : null;
-    if (target !== day) setNotice(null);
+    setNotice(null);
+    auto.arm(target);
     setChosenDay(target);
     setView("intro");
   };
@@ -499,6 +514,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     today, day, days: openableDays, versions, authReady, owner, guestLockedOut, guestOnPastBoard, todayMissing,
     run, state, view, setView, pending, notice, clock, boardRefresh,
     play, openDay,
+    /** `due`: the board starts by itself; `ready`: what the server holds for it is known, so it may start now. */
+    autoStart: { due: auto.due && view === "intro" && !notice, ready: readKey === `${owner}:${day}` && !pending, chosen: auto.chosen, listDay: auto.chosen ? null : indexDay, spend: auto.spend },
     /** A server call is in flight (read at once, ahead of the `pending` render): a tap now would be dropped. */
     busy: () => inFlightRef.current,
     next: () => act("next", (r) => api.next(r, locale)),

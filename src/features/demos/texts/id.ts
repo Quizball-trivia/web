@@ -18,8 +18,8 @@ export const id: GameTexts = {
     description: "16 pemain, 12 cocok dengan petunjuk, 4 adalah ranjau. 5 babak cepat setiap hari, plus tantangan tambahan opsional.",
   },
   pistas: {
-    title: "Tebak Pemain",
-    description: "10 pemain setiap hari, masing-masing dengan 10 petunjuk. Tebak lebih awal untuk mendapat lebih banyak poin.",
+    title: "Siapa Aku?",
+    description: "10 pemain bola setiap hari, masing-masing dengan 10 petunjuk. Tebak lebih awal untuk mendapat lebih banyak poin.",
   },
   minuto: {
     title: "Menit Berapa?",
@@ -47,7 +47,7 @@ export const id: GameTexts = {
   },
   "football-codenames": {
     title: "Codenames Sepak Bola",
-    description: "20 kartu bergambar, satu petunjuk sepak bola dari Scout. Temukan 8 kartu timmu dan hindari Gol Bunuh Diri. Papan baru setiap hari.",
+    description: "25 kata sepak bola bermakna ganda, satu petunjuk dari Scout. Temukan 9 katamu dan hindari Gol Bunuh Diri. Papan baru setiap hari, latihan kapan saja.",
   },
   "conexiones-futboleras": {
     title: "Koneksi Sepak Bola",
@@ -107,7 +107,7 @@ export const id: GameTexts = {
   },
   "mini-pass-chain": {
     title: "Rantai Operan",
-    description: "Hubungkan dua pemain lewat klub yang sama — makin sedikit mata rantainya, makin tinggi skornya.",
+    description: "Hubungkan dua pemain lewat klub yang sama dengan mata rantai sesedikit mungkin.",
   },
   "mini-accumulator": {
     title: "Taruhan Kombinasi",
@@ -202,7 +202,7 @@ export const id: GameTexts = {
     description: "Pernyataan singkat seputar sepak bola — tentukan apakah benar atau salah.",
   },
   "daily-clues": {
-    title: "Siapa Saya?",
+    title: "Siapa Aku?",
     description: "Petunjuk muncul satu per satu — tebak pemainnya sebelum semua petunjuk habis.",
   },
   "daily-countdown": {
@@ -239,7 +239,7 @@ export const id: GameTexts = {
   },
   "daily-passChain": {
     title: "Rantai Operan",
-    description: "Hubungkan dua pemain lewat klub yang sama — makin sedikit mata rantainya, makin tinggi skornya.",
+    description: "Hubungkan dua pemain lewat klub yang sama dengan mata rantai sesedikit mungkin.",
   },
   "daily-missingXi": {
     title: "Missing 11",

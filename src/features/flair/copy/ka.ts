@@ -217,7 +217,7 @@ export const ka: FlairCopy = {
     auction: "აუქციონი",
     minuto: "Minuto",
     buscaminas: "Buscaminas",
-    pistas: "Pistas",
+    pistas: "ვინ ვარ მე?",
     ultimo: "Último",
     draft: "ფეხბურთის დრაფტი",
     codenames: "Codenames",

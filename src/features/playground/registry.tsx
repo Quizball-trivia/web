@@ -40,7 +40,7 @@ import { tenableStage } from "@/features/tenable/tenable.cues";
 import { soloTowerView } from "@/features/tenable/tenable.solo";
 import { OnClosestStage, OnRoomStage, OnSoloStage } from "./onStage";
 import { roomSnapshot, roomView as tenableRoomView, slotsWith, soloState } from "./fixtures/tenable";
-import { CODENAMES_ROOM, CODENAMES_SOLO } from "./codenamesScenarios";
+import { CODENAMES_ROOM } from "./codenamesScenarios";
 import { DATO_FALSO_DUEL, DATO_FALSO_ROOM, DATO_FALSO_SOLO } from "./datoFalsoScenarios";
 import { CODENAMES_WORDS_ROOM, CODENAMES_WORDS_SOLO } from "./codenamesWordsScenarios";
 import { CONEXIONES_DUEL, CONEXIONES_SOLO } from "./conexionesScenarios";
@@ -425,7 +425,7 @@ export const GAMES: GameEntry[] = [
   {
     id: "codenames",
     name: "Football Codenames (prototype)",
-    scenarios: { solo: CODENAMES_SOLO, room: CODENAMES_ROOM },
+    scenarios: { room: CODENAMES_ROOM },
   },
   {
     id: "codenames-words",
@@ -527,7 +527,7 @@ export const GAMES: GameEntry[] = [
   },
   {
     id: "pistas",
-    name: "Pistas futboleras",
+    name: "¿Quién soy?",
     scenarios: {
       duel: [
         pistasPlay("first-clue", "First clue", { clue: 1, clues: pistasBase.clues.slice(0, 1), pointsInPlay: 10 }),

@@ -40,6 +40,8 @@ import { GoalReplayGate, winningGoal } from './ZoneMatchGoalReplay';
 import { goalsOf, noteGoal } from './zoneMatch.replay';
 import { Volume2, VolumeX } from 'lucide-react';
 import { MatchHudIconButton } from '@/features/possession/components/MatchHudPrimitives';
+import { getServerReach } from '@/lib/realtime/connection-health';
+import { setConnectionQualityInMatch } from '@/lib/realtime/socket-client';
 import { toggleMute } from '@/lib/sounds/gameSounds';
 import { useMuted } from '@/lib/sounds/useGameSounds';
 import { instantResult, type AnswerCheck } from './zoneMatch.instant';
@@ -170,6 +172,25 @@ function useServerClock(room: RoomConnection<ZoneMatchCommand>): ZoneClock {
   return clock;
 }
 
+/** What an answer is given to be judged when the connection, or what its server allows, isn't known yet. */
+const UNKNOWN_TRAVEL_MS = 1_000;
+/**
+ * On top of the round trip: the server's work on the last snapshot (this page's clock is behind by that much; staging
+ * 12-24: about 50 ms, nearly always under 200). Its wait for the match doesn't count: an answer is judged by when it arrived.
+ */
+const TRAVEL_SPARE_MS = 200;
+
+/**
+ * Whether an answer tapped now surely counts. The server takes one for a moment after the clock, but only when both the
+ * question is still open then (`openMs`) and the server on this connection does so: during a release the two can differ.
+ */
+function surelyInTime(leftMs: number, openMs: number): boolean {
+  const reach = getServerReach();
+  if (!reach) return false;
+  const lateMs = Math.max(0, Math.min(openMs, reach.zoneLateMs ?? 0));
+  return leftMs + lateMs >= Math.max(reach.roundTripMs + TRAVEL_SPARE_MS, lateMs > 0 ? 0 : UNKNOWN_TRAVEL_MS);
+}
+
 /** Silent for a long time: say so before the server forfeits the match. */
 function IdleWarning({ at, text }: { at: number | null | undefined; text: string }) {
   const left = useZoneTime((now) => {
@@ -192,6 +213,10 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   const stakes = useRankStakes('room', snapshot.matchId);
   const seats = useMemo(() => seatsOf(snapshot, view.you, stakes), [snapshot, view.you, stakes]);
   const refused = error === 'rejected';
+  useEffect(() => {
+    setConnectionQualityInMatch(true, { report: false });
+    return () => setConnectionQualityInMatch(false);
+  }, []);
   // Optimistic input: a tap shows at once; the server's snapshot (which carries the right answer once this seat is
   // locked) takes over a round-trip later. Keyed to the question so a Substitution or the next duel drops it, and
   // time-bound: a command the server never confirmed must not pin the controls — after the window the player can
@@ -204,8 +229,6 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   /** With the question about to close, the tries come closer together: a server just back must still get it in time. */
   const LAST_TRIES_MS = 2_500;
   const LAST_RETRY_MS = 500;
-  /** Closer to the deadline than this, an answer may reach the server too late: no result is shown before its own. */
-  const INSTANT_MARGIN_MS = 1_000;
   const [pendingAnswer, setPendingAnswer] = useState<{ key: number; index: number; at: number; instant: boolean } | null>(null);
   const [pendingGuess, setPendingGuess] = useState<{ key: number; value: number; at: number } | null>(null);
   // Every other button gets the same instant feedback: a tap patches the view the way the server is about to, and
@@ -313,13 +336,14 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   // resend would turn that into a loop.
   const { resendRetained } = room;
   const answerSentAt = useRef(0);
+  const answersCloseAt = view.match.mcq && Math.max(view.match.mcq.deadline, view.match.advanceAt ?? 0);
   useEffect(() => {
-    const left = (view.match.mcq?.deadline ?? 0) - clock.now();
+    const left = (answersCloseAt ?? 0) - clock.now();
     if (tick.lost === null || !answerPending || left <= 0) return;
     if (performance.now() - answerSentAt.current < (left < LAST_TRIES_MS ? LAST_RETRY_MS : ANSWER_RETRY_MS)) return;
     answerSentAt.current = performance.now();
     resendRetained();
-  }, [tick.lost, answerPending, view.match.mcq?.deadline, clock, resendRetained]);
+  }, [tick.lost, answerPending, answersCloseAt, clock, resendRetained]);
   const answer = (index: number, questionId: string) => {
     if (state.mcq?.question.id !== questionId) return;
     // A second tap while the first is in flight or locked is ignored (the server would refuse it).
@@ -327,8 +351,9 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     const { key, startedAt, deadline, squeeze } = state.mcq;
     // The server's time now, not the clock's last tick.
     const at = Math.max(room.nowMs(), startedAt);
-    // In the last moments the answer may arrive too late to count: then the server speaks first.
-    setPendingAnswer({ key, index, at, instant: at < deadline - (squeeze?.player ?? 0) - INSTANT_MARGIN_MS });
+    // An answer that may arrive too late shows no result before the server's own.
+    const instant = surelyInTime(deadline - (squeeze?.player ?? 0) - at, (state.advanceAt ?? deadline) - deadline);
+    setPendingAnswer({ key, index, at, instant });
     answerSentAt.current = performance.now();
     send({ type: 'answer', key, index });
   };
@@ -472,6 +497,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
       <>
       <ZoneMatchStage
         opponentAnswered={view.opponentAnswered}
+        opponentGuessed={view.opponentGuessed}
         notice={noticeInStage ? notices : null}
         state={state}
         player={seats.player}

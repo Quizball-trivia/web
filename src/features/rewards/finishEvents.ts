@@ -29,6 +29,7 @@ const DAILY_SOURCES: Record<string, string> = {
   "/api/v1/football-race": "football_race",
   "/api/v1/grid-daily": "grid_daily",
   "/api/v1/codenames": "codenames_daily",
+  "/api/v1/codenames/words/daily": "codenames_daily",
   "/api/v1/buscaminas": "buscaminas",
 };
 

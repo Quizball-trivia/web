@@ -18,8 +18,8 @@ export const tr: GameTexts = {
     description: "16 oyuncu, 12'si uyar, 4'ü mayın. Günde 5 hızlı tur, isteğe bağlı uzatma meydan okumasıyla.",
   },
   pistas: {
-    title: "Futbolcu Tahmin Etme Oyunu",
-    description: "Günde 10 oyuncu, her birine 10 ipucu. Erken bil, daha çok puan al.",
+    title: "Ben Kimim?",
+    description: "Günde 10 futbolcu, her birine 10 ipucu. Erken bil, daha çok puan al.",
   },
   minuto: {
     title: "Kaçıncı Dakika?",
@@ -47,7 +47,7 @@ export const tr: GameTexts = {
   },
   "football-codenames": {
     title: "Futbol Codenames",
-    description: "20 resimli kart, Gözlemci'den tek futbol ipucu. Kendi 8 kartını bul, Kendi Kalesine Gol'den kaç. Her gün yeni tahta.",
+    description: "İki anlamlı 25 futbol kelimesi, Gözlemci'den tek ipucu. Kendi 9 kelimeni bul, Kendi Kalesine Gol'den kaç. Her gün yeni tahta, istediğin zaman antrenman.",
   },
   "conexiones-futboleras": {
     title: "Futbol Connections",
@@ -107,7 +107,7 @@ export const tr: GameTexts = {
   },
   "mini-pass-chain": {
     title: "Futbolcu Bağlantı Zinciri",
-    description: "Ortak kulüpler aracılığıyla iki oyuncuyu bağla — daha az bağlantı daha yüksek puan alır.",
+    description: "Ortak kulüpler aracılığıyla iki oyuncuyu bağla — mümkün olduğunca az bağlantıyla.",
   },
   "mini-accumulator": {
     title: "Kombine",
@@ -239,7 +239,7 @@ export const tr: GameTexts = {
   },
   "daily-passChain": {
     title: "Futbolcu Bağlantı Zinciri",
-    description: "Ortak kulüpler aracılığıyla iki oyuncuyu bağla — daha az bağlantı daha yüksek puan alır.",
+    description: "Ortak kulüpler aracılığıyla iki oyuncuyu bağla — mümkün olduğunca az bağlantıyla.",
   },
   "daily-missingXi": {
     title: "İlk 11 Tahmin Etme",

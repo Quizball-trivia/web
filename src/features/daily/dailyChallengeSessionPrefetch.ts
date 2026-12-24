@@ -1,5 +1,6 @@
 import { createDailyChallengeSession } from "@/lib/repositories/dailyChallenges.repo";
 import { toDailyChallengeSession } from "@/lib/mappers/dailyChallenge.mapper";
+import { noteAttemptArrival } from "@/features/daily/verified/attemptApi";
 import type { DailyChallengeSession, DailyChallengeType } from "@/lib/domain/dailyChallenge";
 import type { Locale } from "@/lib/i18n/messages";
 
@@ -57,7 +58,7 @@ export function prefetchDailyChallengeSession(
       // Stamp resolution time so the TTL counts from when the POST finished,
       // not when it started.
       resolved.at = Date.now();
-      return toDailyChallengeSession(raw);
+      return noteAttemptArrival(toDailyChallengeSession(raw));
     })
     .catch((error) => {
       // Drop a failed prefetch so the page's own fetch can retry cleanly.

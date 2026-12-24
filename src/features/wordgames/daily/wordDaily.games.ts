@@ -10,7 +10,8 @@ export interface WordDailyGame {
   /** Null while the game has no friend rooms yet. */
   roomGame: RoomGameId | null;
   brand: readonly [string, string];
-  hero: string;
+  /** The game's slug on the Play page, whose picture the start screen shows. */
+  art: string;
   calendar: WordDailyCalendar;
   tag: string;
   /** The rules shown on the intro; a function when they depend on the day (its number). */
@@ -22,10 +23,10 @@ const LONG_CLOCK_FROM_DAY = 5;
 
 export const sharedPlayerDailyGame = (locale: string): WordDailyGame => {
   const d = sharedPlayerDailyCopy(locale);
-  return { modeId: "sharedPlayer", route: "/ortak-futbolcu", roomGame: "shared_player", brand: sharedPlayerCopy(locale).brand, hero: "/assets/demos/game-modes/ortak-futbolcu.webp", calendar: SHARED_PLAYER_CALENDAR, tag: d.tag, lines: (dayNumber) => d.lines(dayNumber >= LONG_CLOCK_FROM_DAY ? 20 : 10) };
+  return { modeId: "sharedPlayer", route: "/ortak-futbolcu", roomGame: "shared_player", brand: sharedPlayerCopy(locale).brand, art: "shared-player", calendar: SHARED_PLAYER_CALENDAR, tag: d.tag, lines: (dayNumber) => d.lines(dayNumber >= LONG_CLOCK_FROM_DAY ? 20 : 10) };
 };
 
 export const nameChainDailyGame = (locale: string): WordDailyGame => {
   const d = nameChainDailyCopy(locale);
-  return { modeId: "nameChain", route: "/son-harfle", roomGame: "name_chain", brand: nameChainCopy(locale).brand, hero: "/assets/demos/game-modes/son-harfle.webp", calendar: NAME_CHAIN_CALENDAR, tag: d.tag, lines: d.lines };
+  return { modeId: "nameChain", route: "/son-harfle", roomGame: "name_chain", brand: nameChainCopy(locale).brand, art: "name-chain", calendar: NAME_CHAIN_CALENDAR, tag: d.tag, lines: d.lines };
 };

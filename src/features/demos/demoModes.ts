@@ -45,8 +45,8 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "pistas",
-    title: "Football Clues",
-    description: "10 players a day, 10 clues each. Guess early for more points.",
+    title: "Who Am I?",
+    description: "10 footballers a day, 10 clues each. Guess early for more points.",
     group: "daily",
   },
   {
@@ -88,7 +88,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   {
     slug: "football-codenames",
     title: "Football Codenames",
-    description: "20 picture cards, one football clue from the Scout. Find your 8 and dodge the Own Goal. A new board every day.",
+    description: "25 football words with a second meaning, one clue from the Scout. Find your 9 and dodge the Own Goal. A new board every day, and practice any time.",
     group: "daily",
   },
   {
@@ -186,7 +186,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   {
     slug: "mini-pass-chain",
     title: "Pass Chain",
-    description: "Link two players through shared clubs — fewer links score higher.",
+    description: "Link two players through shared clubs in as few links as you can.",
     group: "featured",
   },
   {
@@ -386,7 +386,7 @@ const DAILY_DEMO_COPY: Record<DailyChallengeType, { title: string; description: 
   },
   passChain: {
     title: "Pass Chain",
-    description: "Link two players through shared clubs — fewer links score higher.",
+    description: "Link two players through shared clubs in as few links as you can.",
   },
   missingXi: {
     title: "Missing XI",

@@ -36,11 +36,12 @@ export function DailyAnswerInput({
           if (composingAnswer(event)) return;
           if (event.key === "Enter") {
             event.preventDefault();
-            onSubmit();
+            // Like the button, which is off while the box is empty: a stray Enter must not spend the question.
+            if (value.trim()) onSubmit();
           }
         }}
         aria-label={placeholder}
-        className="font-poppins h-14 w-full rounded-[20px] border-none bg-brand-blue px-5 text-center text-base uppercase text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none disabled:opacity-50"
+        className="font-poppins h-14 w-full rounded-[20px] border-none bg-brand-blue px-5 text-center text-base text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none disabled:opacity-50"
         style={{ fontWeight: 600, letterSpacing: "0.08em", boxShadow: "0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)" }}
       />
       <button

@@ -10,7 +10,7 @@
  * from the moment it mounts (the director's sky clock starts then too).
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { formatValue } from '@/features/aproximado/aproximado.copy';
 import type { DuelReason, DuelSide } from '@/features/numeric-question/numericDuel';
@@ -20,6 +20,7 @@ import { SIDE_COLOR } from './zoneMatch3d.layout';
 import type { NumericDuel } from './zoneMatch.machine';
 import { fill } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
+import { cn } from '@/lib/utils';
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as const;
 const SIDES = ['player', 'opponent'] as const;
@@ -28,6 +29,10 @@ const INK = '#0E1E27';
 const WIN_GREEN = '#58CC02';
 /** Room kept at the screen edge for a value pill. */
 const PILL_ROOM = 104;
+/** The pill's own padding and border, both sides together. */
+const PILL_EDGES = 24;
+/** A winner's line longer than this is set smaller on a phone, so it wraps as little as possible. */
+const LONG_LINE = 26;
 
 /** Seconds: the slowest ball's climb (the highest guess); lower guesses take less, as if kicked softer. */
 const CLIMB_S = 2.3;
@@ -71,35 +76,54 @@ function niceStep(raw: number): number {
   return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * power;
 }
 
+/** Seconds each ball climbs: the higher it goes, the longer (and harder) the kick; no guess, no ball. */
+function climbSeconds(result: Pick<Result, 'answer' | 'guesses'>, precision: number): Record<DuelSide, number> {
+  const { bottom } = skyScale(result, precision);
+  const height = (side: DuelSide) => (result.guesses[side] ?? bottom) - bottom;
+  const highest = Math.max(...SIDES.map(height), 1e-9);
+  const climb = (side: DuelSide) => (result.guesses[side] === null ? 0 : CLIMB_MIN_S + (CLIMB_S - CLIMB_MIN_S) * Math.sqrt(height(side) / highest));
+  return { player: climb('player'), opponent: climb('opponent') };
+}
+
+const landedAt = (climbs: Record<DuelSide, number>) => SKY_KICK_AT + Math.max(climbs.player, climbs.opponent);
+
+/** Seconds into the reveal at which the winning ball bursts: nothing may name the winner before it. */
+export const skyWinnerAt = (result: Pick<Result, 'answer' | 'guesses'>, precision: number): number => landedAt(climbSeconds(result, precision)) + WINNER_AFTER;
+
 /** The kick's flight: fast off the boot, slowing to a stop (constant deceleration). */
 const decelerate = (k: number) => 1 - (1 - k) ** 2;
 const clamp01 = (k: number) => Math.min(1, Math.max(0, k));
 
 /** Where each player's feet are on screen, from their cut-outs (or fixed columns without the 3D view). */
-function measureLanes(): Lanes {
+function measureLanes(foot: number): Lanes {
   const width = window.innerWidth;
   const height = window.innerHeight;
-  const fallback: Lanes = { x: { player: width * 0.36, opponent: width * 0.64 }, launch: height * 0.86 };
+  const fallback: Lanes = { x: { player: width * 0.36, opponent: width * 0.64 }, launch: Math.min(height * 0.86, height - foot) };
   const rects = SIDES.map((side) => document.querySelector(`[data-zm-cutout="${side}"]`)?.getBoundingClientRect() ?? null);
-  if (rects.some((rect) => !rect || rect.width === 0)) return fallback;
+  // Drawn but not placed on the pitch yet (the match opened on this reveal): both still stand at the same spot.
+  if (rects.some((rect) => !rect || rect.width === 0) || rects[0]!.left === rects[1]!.left) return fallback;
   const [p, o] = rects as DOMRect[];
   const feet = (rect: DOMRect) => rect.top + rect.height * CUTOUT_BASE;
-  return { x: { player: p.left + p.width / 2, opponent: o.left + o.width / 2 }, launch: Math.min(height - 24, Math.max(feet(p), feet(o)) - 8) };
+  return { x: { player: p.left + p.width / 2, opponent: o.left + o.width / 2 }, launch: Math.min(height - Math.max(24, foot), Math.max(feet(p), feet(o)) - 8) };
 }
 
 /**
  * Seconds since mount, every frame until `until`, and the launch lanes: followed while the figures glide into place for
  * the kick, then held where the balls left the boots.
  */
-function useSkyClock(until: number): { t: number; lanes: Lanes | null } {
+function useSkyClock(until: number, foot: number): { t: number; lanes: Lanes | null } {
   const [clock, setClock] = useState<{ t: number; lanes: Lanes | null }>({ t: 0, lanes: null });
+  const footRef = useRef(foot);
+  useLayoutEffect(() => {
+    footRef.current = foot;
+  }, [foot]);
   useEffect(() => {
     const start = performance.now();
     let lanes: Lanes | null = null;
     let raf = 0;
     const tick = () => {
       const t = (performance.now() - start) / 1000;
-      if (!lanes || t < SKY_KICK_AT) lanes = measureLanes();
+      if (!lanes || t < SKY_KICK_AT) lanes = measureLanes(footRef.current);
       setClock({ t, lanes });
       if (t < until) raf = requestAnimationFrame(tick);
     };
@@ -115,6 +139,7 @@ export function SkyShot({
   unit,
   opponentName,
   top,
+  foot = 0,
 }: {
   result: Result;
   precision: number;
@@ -122,6 +147,8 @@ export function SkyShot({
   opponentName: string;
   /** The sky's ceiling: just under the HUD. */
   top: number;
+  /** Room kept at the foot of the screen for the result box: the balls and their labels stay above it. */
+  foot?: number;
 }) {
   const { c } = useZoneCopy();
   const { t: translate, locale } = useLocale();
@@ -130,28 +157,26 @@ export function SkyShot({
   // Both balls are yours: every ball in your view wears your skin.
   const ball = useMatchBallImage();
 
-  const { t, lanes } = useSkyClock(SKY_KICK_AT + CLIMB_S + VERDICT_AFTER + 0.6);
+  const { t, lanes } = useSkyClock(SKY_KICK_AT + CLIMB_S + VERDICT_AFTER + 0.6, foot);
   if (!lanes) return null;
 
-  // Room under the HUD for the verdict.
-  const ceiling = top + 78;
-  const floor = Math.max(ceiling + 120, lanes.launch);
+  // Room under the HUD for the verdict; a very short screen (a phone on its side) gives that up before the flight.
+  const floor = lanes.launch;
+  const ceiling = Math.min(top + 78, Math.max(floor - 120, Math.min(top, floor - 60)));
   const yOf = (value: number) => floor - ((value - scale.bottom) / (scale.top - scale.bottom)) * (floor - ceiling);
   const answerY = yOf(result.answer);
 
-  // Each ball's flight: the higher it goes, the longer (and harder) the kick.
-  const heights = SIDES.map((side) => (result.guesses[side] === null ? 0 : result.guesses[side]! - scale.bottom));
-  const highest = Math.max(...heights, 1e-9);
+  const climbs = climbSeconds(result, precision);
   const flights = Object.fromEntries(
-    SIDES.map((side, i) => {
+    SIDES.map((side) => {
       const guess = result.guesses[side];
-      const duration = guess === null ? 0 : CLIMB_MIN_S + (CLIMB_S - CLIMB_MIN_S) * Math.sqrt(heights[i] / highest);
+      const duration = climbs[side];
       const k = guess === null ? 0 : clamp01((t - SKY_KICK_AT) / duration);
       const value = guess === null ? scale.bottom : scale.bottom + (guess - scale.bottom) * decelerate(k);
-      return [side, { guess, duration, k, value, landed: guess !== null && k >= 1 }];
+      return [side, { guess, k, value, landed: guess !== null && k >= 1 }];
     }),
-  ) as Record<DuelSide, { guess: number | null; duration: number; k: number; value: number; landed: boolean }>;
-  const allLanded = SKY_KICK_AT + Math.max(...SIDES.map((side) => flights[side].duration));
+  ) as Record<DuelSide, { guess: number | null; k: number; value: number; landed: boolean }>;
+  const allLanded = landedAt(climbs);
   const showGaps = t >= allLanded + GAPS_AFTER;
   const showWinner = t >= allLanded + WINNER_AFTER;
   const showVerdict = t >= allLanded + VERDICT_AFTER;
@@ -219,7 +244,7 @@ export function SkyShot({
 
         {/* The answer: a gold line across both flights. */}
         <div
-          className="absolute h-[3px] -translate-y-1/2 rounded-full"
+          className="absolute h-[3px] rounded-full"
           style={{
             left: lineFrom,
             width: lineTo - lineFrom,
@@ -232,7 +257,7 @@ export function SkyShot({
         />
         {/* A compact flag between the two flights, so a ball landing on the line stays clear of it. */}
         <div
-          className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-xl px-2 py-0.5 text-center tabular-nums shadow-[0_4px_16px_rgba(0,0,0,0.5)]"
+          className="absolute flex flex-col items-center rounded-xl px-2 py-0.5 text-center tabular-nums shadow-[0_4px_16px_rgba(0,0,0,0.5)]"
           style={{ ...poppins, left: mid, top: answerY, background: GOLD, color: INK, opacity: clamp01(t / 0.4), transform: `translate(-50%, -50%) scale(${flare ? 1.12 : 1})`, maxWidth: Math.max(64, right - left - 56) }}
           data-zm-sky-answer
         >
@@ -251,6 +276,7 @@ export function SkyShot({
           const launched = t >= SKY_KICK_AT && f.guess !== null;
           const diff = result.diffs[side];
           // The pills sit beside the ball, on the outside, kept on screen (PILL_ROOM for the widest number).
+          const nameRoom = Math.max(PILL_ROOM, side === 'player' ? x - 26 : window.innerWidth - x - 26) - PILL_EDGES - 8;
           const pillStyle = side === 'player' ? { right: Math.min(window.innerWidth - x + 26, window.innerWidth - PILL_ROOM) } : { left: Math.min(x + 26, window.innerWidth - PILL_ROOM) };
           return (
             <div key={side} data-zm-sky-ball={side} data-zm-sky-value={f.landed ? f.guess : undefined}>
@@ -322,7 +348,7 @@ export function SkyShot({
                     left: x,
                     top: launched ? y : lanes.launch,
                     opacity: lost ? 0.45 : 1,
-                    transform: `translate(-50%, -50%) rotate(${f.k * 900}deg) scale(${f.landed && t < SKY_KICK_AT + f.duration + 0.18 ? 1.18 : won ? 1.15 : 1})`,
+                    transform: `translate(-50%, -50%) rotate(${f.k * 900}deg) scale(${f.landed && t < SKY_KICK_AT + climbs[side] + 0.18 ? 1.18 : won ? 1.15 : 1})`,
                     filter: won ? `drop-shadow(0 0 14px ${WIN_GREEN}) drop-shadow(0 0 4px white)` : `drop-shadow(0 0 10px ${color})`,
                   }}
                 />
@@ -355,13 +381,13 @@ export function SkyShot({
                     opacity: lost ? 0.6 : 1,
                   }}
                 >
-                  <div className="text-[9px] uppercase leading-tight opacity-80">{side === 'player' ? c.common.you : opponentName}</div>
+                  <div className="mx-auto truncate text-[9px] uppercase leading-tight opacity-80" style={{ maxWidth: nameRoom }} dir="auto" data-zm-sky-name>{side === 'player' ? c.common.you : opponentName}</div>
                   <div className="text-base leading-tight sm:text-lg">{f.guess === null ? c.sky.noAnswer : fmt(f.value)}</div>
                 </div>
               )}
               {won && (
                 <span
-                  className="absolute -translate-x-1/2 whitespace-nowrap rounded-lg px-2.5 py-1 text-sm uppercase text-white shadow-[0_6px_18px_rgba(0,0,0,0.5)]"
+                  className="absolute whitespace-nowrap rounded-lg px-2.5 py-1 text-sm uppercase text-white shadow-[0_6px_18px_rgba(0,0,0,0.5)]"
                   style={{
                     ...poppins,
                     left: x,
@@ -381,16 +407,16 @@ export function SkyShot({
         {/* The verdict, under the sky. */}
         {showVerdict && (
           <div
-            className="absolute -translate-x-1/2 whitespace-nowrap rounded-[18px] border-2 border-white/70 px-5 py-1.5 text-center shadow-[0_8px_30px_rgba(0,0,0,0.45)]"
+            className="absolute w-max max-w-[calc(100vw-24px)] rounded-[18px] border-2 border-white/70 px-5 py-1.5 text-center shadow-[0_8px_30px_rgba(0,0,0,0.45)]"
             style={{
-              left: mid,
+              left: '50%',
               top: top + 6,
               background: SIDE_COLOR[winner],
               transform: `translateX(-50%) scale(${Math.min(1, 0.5 + (t - allLanded - VERDICT_AFTER) * 5)})`,
             }}
             data-zm-sky-verdict={winner}
           >
-            <div className="text-lg uppercase leading-tight text-white sm:text-xl" style={poppins}>{winnerName}</div>
+            <div className={cn('text-balance uppercase [overflow-wrap:anywhere] leading-tight text-white sm:text-xl', winnerName.length > LONG_LINE ? 'text-sm' : 'text-lg')} style={poppins}>{winnerName}</div>
             <div className="text-[10px] uppercase tracking-[0.1em] text-white/85" style={poppins}>
               {translate(REASON_KEY[result.reason])} · {fill(c.sky.answerInline, { value: fmt(result.answer, true) })}
             </div>

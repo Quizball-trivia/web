@@ -223,7 +223,7 @@ export const en = {
     auction: "Auction",
     minuto: "What Minute?",
     buscaminas: "Football Minesweeper",
-    pistas: "Football Clues",
+    pistas: "Who Am I?",
     ultimo: "Last Answer Standing",
     draft: "Football Draft",
     codenames: "Codenames",

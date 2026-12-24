@@ -8,7 +8,7 @@ import type { Locale } from "@/lib/i18n/locale";
 import { useAnsweredCalls, type Answer } from "./answerCalls";
 
 /**
- * Football Clues' daily with no server. Rules mirror the backend's pistas.rules.ts (the first miss opens a last chance of
+ * Who Am I?'s daily with no server. Rules mirror the backend's pistas.rules.ts (the first miss opens a last chance of
  * three clues). The footballers are invented, so nobody can know them: any first and last name counts, a single word is a miss.
  */
 const LAST_CHANCE_CLUES = 3;

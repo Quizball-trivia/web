@@ -228,7 +228,7 @@ export const it: FlairCopy = {
     auction: "Asta",
     minuto: "A che minuto?",
     buscaminas: "Campo minato",
-    pistas: "Indovina il calciatore",
+    pistas: "Chi sono?",
     ultimo: "Ultimo in gioco",
     draft: "Draft di calcio",
     codenames: "Codenames",

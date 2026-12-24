@@ -1,5 +1,6 @@
 "use client";
 
+import { useAutoStart, useStartWhenSeen } from "@/features/wordgames/daily/useAutoStart";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, Copy, Flag, Share2, X } from "lucide-react";
@@ -72,7 +73,7 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
   onExit?: () => void;
   onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void;
   /** The board being shown changed (the public page keeps it in its URL so a reload reopens it). */
-  onDay?: (day: string) => void;
+  onDay?: (day: string, newest: boolean) => void;
   /** A past day from the archive link (?dia=); ignored when it isn't playable. */
   initialDay?: string | null;
 }) {
@@ -88,7 +89,6 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const [lockedDay, setLockedDay] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef(false);
-  const [resumeKey, setResumeKey] = useState<string | null>(null);
   const replayPendingRef = useRef(false);
   /** Same-tick clicks all see the same `pending` state, so the in-flight guard has to be a ref. */
   const inFlightRef = useRef(false);
@@ -126,6 +126,9 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const run = entry && entry.owner === owner && entry.day === day && entry.version === contentVersion ? entry.run : null;
   const setRun = (next: MinutoRun | null) => setEntry(next && day ? { owner, day, version: contentVersion, run: next } : null);
   const [view, setView] = useState<View>("intro");
+  const auto = useAutoStart(day, { linkedDay: initialDay, onFirstScreen: view === "intro" });
+  /** The player and board whose run on this device has been looked up. */
+  const [cacheKey, setCacheKey] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [boardRefresh, setBoardRefresh] = useState(0);
@@ -167,7 +170,7 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
     const mine = saved && saved.state.day === day ? saved : null;
     setEntry(mine ? { owner, day, version: contentVersion, run: mine } : null);
     setView(mine?.state.done ? "end" : "intro");
-    setResumeKey(mine && !mine.state.done && startedOn(mine.state) ? `${owner}:${day}` : null);
+    setCacheKey(`${owner}:${day}`);
   }, [authReady, contentVersion, day, owner]);
 
   // A board finished elsewhere (new device, cleared storage) shows as finished here too: one lookup per board and player.
@@ -335,7 +338,7 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
     void act("start", async () => {
       const fresh = await minutoApi.start(requestedDay, requestVersion, locale);
       if (!stillCurrent(requestOwner, requestedDay, requestVersion)) return null;
-      markStarted();
+      if (!fresh.state.done) markStarted();
       trackRunStart({ puzzleId: requestedDay, contentVersion: contentVersion ?? 0, ranked: fresh.state.ranked, resumed: startedOn(fresh.state), round: fresh.state.round + 1 });
       setView(fresh.state.done ? "end" : "play");
       return fresh;
@@ -343,16 +346,12 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
   };
   const onDayRef = useRef(onDay);
   useEffect(() => { onDayRef.current = onDay; });
-  useEffect(() => { if (day) onDayRef.current?.(day); }, [day]);
+  const isNewest = day === (openableDays[0] ?? null);
+  useEffect(() => { if (day) onDayRef.current?.(day, isNewest); }, [day, isNewest]);
 
-  // The resume goes through /start like a click, so the server state (another tab, a correction) wins over the cache.
-  const startLatest = useRef(start);
-  useEffect(() => { startLatest.current = start; });
-  useEffect(() => {
-    if (view !== "intro" || pending || !day || resumeKey !== `${owner}:${day}`) return;
-    setResumeKey(null);
-    startLatest.current();
-  }, [view, pending, day, owner, resumeKey]);
+  // It goes through /start like a click, so the server state (another tab, a correction) wins over the cache.
+  const startsItself = auto.due && view === "intro" && !notice && (!todayMissing || auto.chosen);
+  useStartWhenSeen(startsItself && !pending && cacheKey === `${owner}:${day}`, auto.chosen ? null : indexDay, () => { auto.spend(); start(); });
 
   const guess = (minute: number) => { if (run) void act("guess", () => minutoApi.guess(run, minute, locale)).catch(() => {}); };
   const advance = () => {
@@ -370,7 +369,8 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
       replayPendingRef.current ||= startedRef.current;
       startedRef.current = false;
     }
-    if (target !== day) setNotice(null);
+    setNotice(null);
+    auto.arm(target);
     setChosenDay(target);
     setLockedDay(null);
     setView(target === day && state?.done ? "end" : "intro");
@@ -387,7 +387,7 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
             {onExit && <ExitLink label={c.exit} onExit={onExit} />}
           </Centered>
         ) : versions === undefined || !authReady ? (
-          <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p></Centered>
+          <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p>{onExit && <ExitLink label={c.exit} onExit={onExit} />}</Centered>
         ) : !day ? (
           <Centered>
             {todayMissing && <TodayMissingNote locale={locale} day={null} className="mb-5" />}
@@ -402,6 +402,8 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
           <EndScreen locale={locale} day={day} today={today} state={state} days={days} versions={versions} boardRefresh={boardRefresh} guestOnPastBoard={guestOnPastBoard} todayMissing={todayMissing} onArchive={() => setView("archive")} onExit={onExit} />
         ) : view === "play" && state ? (
           <Play key={`${run?.run.id ?? "run"}-${state.round}`} locale={locale} day={day} contentVersion={contentVersion ?? 0} state={state} pending={pending} notice={notice} onGuess={guess} onNext={advance} onExit={onExit} />
+        ) : startsItself || (view === "intro" && pending === "start" && !notice) ? (
+          <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p>{onExit && <ExitLink label={c.exit} onExit={onExit} />}</Centered>
         ) : (
           <Intro locale={locale} number={puzzleNumber(day)} state={state} busy={pending === "start"} notice={notice} guestOnPastBoard={guestOnPastBoard} guestLockedOut={guestLockedOut} todayMissingDay={todayMissing ? day : null} onStart={start} onArchive={() => setView("archive")} onExit={onExit} />
         )}

@@ -228,7 +228,7 @@ export const ar: FlairCopy = {
     auction: "مزاد اللاعبين",
     minuto: "في أي دقيقة؟",
     buscaminas: "كاسحة ألغام كرة القدم",
-    pistas: "خمن اللاعب",
+    pistas: "من أنا؟",
     ultimo: "آخر لاعب",
     draft: "درافت كرة القدم",
     codenames: "الأسماء الحركية",

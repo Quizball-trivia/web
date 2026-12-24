@@ -18,7 +18,7 @@ export const it: GameTexts = {
     description: "16 calciatori, 12 corrispondono all’indizio, 4 sono mine. 5 turni rapidi al giorno, più una sfida estesa facoltativa.",
   },
   pistas: {
-    title: "Indovina il calciatore",
+    title: "Chi sono?",
     description: "10 calciatori al giorno, 10 indizi ciascuno. Indovina subito per fare più punti.",
   },
   minuto: {
@@ -47,7 +47,7 @@ export const it: GameTexts = {
   },
   "football-codenames": {
     title: "Codenames di calcio",
-    description: "20 carte illustrate, un indizio calcistico dello Scout. Trova le tue 8 ed evita l’autogol. Una nuova griglia ogni giorno.",
+    description: "25 parole del calcio dal doppio significato, un indizio dello Scout. Trova le tue 9 ed evita l’autogol. Un nuovo tabellone ogni giorno e allenamento quando vuoi.",
   },
   "conexiones-futboleras": {
     title: "Connessioni di calcio",
@@ -107,7 +107,7 @@ export const it: GameTexts = {
   },
   "mini-pass-chain": {
     title: "Catena di passaggi",
-    description: "Collega due calciatori attraverso i club in comune: meno passaggi fai, più punti ottieni.",
+    description: "Collega due calciatori attraverso i club in comune con meno passaggi possibile.",
   },
   "mini-accumulator": {
     title: "Multipla",
@@ -239,7 +239,7 @@ export const it: GameTexts = {
   },
   "daily-passChain": {
     title: "Catena di passaggi",
-    description: "Collega due calciatori attraverso i club in comune: meno passaggi fai, più punti ottieni.",
+    description: "Collega due calciatori attraverso i club in comune con meno passaggi possibile.",
   },
   "daily-missingXi": {
     title: "Missing 11",

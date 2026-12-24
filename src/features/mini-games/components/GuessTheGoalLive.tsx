@@ -970,7 +970,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
       data-testid="ggt-guest-sign-in"
       className="flex items-center gap-2 px-1 font-poppins text-[12px] font-black uppercase text-brand-yellow underline-offset-4 hover:underline"
     >
-      <CoinIcon className="size-4" /> {t('Sign in to earn coins and XP for every goal you solve')}
+      {t('Sign in to earn XP for every goal you solve')}
     </Link>
   ) : null;
   const inGame = phase === 'watch' || phase === 'reveal' || phase === 'bonus' || phase === 'bonus_done';
@@ -1313,7 +1313,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                   )
                 : gallery
                   ? t(
-                      'A legendary goal replays on the coaching board. Name it — the first solve of each goal pays coins and XP.'
+                      'A legendary goal replays on the coaching board. Name it — the first solve of each goal pays XP.'
                     )
                   : t(
                       'A legendary goal replays on the coaching board. Watch the moves and name the goal.'
@@ -1490,7 +1490,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                       )}
                       {outcome.awards.first_solve && (
                         <p className="flex items-center gap-2 px-1 font-poppins text-[12px] font-black uppercase text-brand-green-bright">
-                          <CoinIcon className="size-4" /> +{outcome.awards.coins} · +{outcome.awards.xp} XP
+                          {outcome.awards.coins > 0 && <><CoinIcon className="size-4" /> +{outcome.awards.coins} ·</>} +{outcome.awards.xp} XP
                           {outcome.awards.daily_cap_reached && (
                             <span className="text-white/40">{t('(daily cap)')}</span>
                           )}
@@ -1588,7 +1588,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                       {guestSignIn}
                       {bonusOutcome && (bonusOutcome.awards.coins > 0 || bonusOutcome.awards.xp > 0) && (
                         <p className="flex items-center gap-2 px-1 font-poppins text-[12px] font-black uppercase text-brand-green-bright">
-                          <CoinIcon className="size-4" /> +{bonusOutcome.awards.coins} · +{bonusOutcome.awards.xp} XP
+                          {bonusOutcome.awards.coins > 0 && <><CoinIcon className="size-4" /> +{bonusOutcome.awards.coins} ·</>} +{bonusOutcome.awards.xp} XP
                           {bonusOutcome.awards.daily_cap_reached && (
                             <span className="text-white/40">{t('(daily cap)')}</span>
                           )}

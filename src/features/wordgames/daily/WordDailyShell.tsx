@@ -1,7 +1,7 @@
 "use client";
 
+import { GameStartArt } from "@/features/play-redesign/v2/GameStartArt";
 import { useState, type ReactNode } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Users } from "lucide-react";
 import { GUEST_LOBBIES_ENABLED, ROOM_GAMES_ENABLED } from "@/lib/config";
@@ -20,6 +20,7 @@ export { WordDailyLeaderboard } from "./WordDailyLeaderboard";
 export type { WordDailyGame } from "./wordDaily.games";
 import { TodayMissingNote } from "./TodayMissingNote";
 import type { WordDailyNotice } from "./useWordDaily";
+import { useStartWhenSeen } from "./useAutoStart";
 
 export function Centered({ children }: { children: ReactNode }) {
   return <div className="flex flex-1 flex-col items-center justify-center">{children}</div>;
@@ -71,9 +72,7 @@ export function DailyIntro({ game, locale, number, status, busy, notice, guestOn
           <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
         </header>
       )}
-      <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-game-art-night" aria-hidden>
-        <Image src={game.hero} alt="" fill sizes="(max-width: 480px) 100vw, 448px" className="object-cover" priority />
-      </div>
+      <GameStartArt slug={game.art} />
       <Brand words={game.brand} className="mt-5 text-3xl leading-none" />
       {picker && <div className="mt-4">{picker}</div>}
       <p className="mt-2 text-sm font-bold text-white/60" style={poppins}>{number !== null && `#${number} · `}{game.tag}</p>
@@ -157,6 +156,8 @@ export function DailyEnd({ game, locale, day, shareText, guestOnPastBoard, ranke
         <button type="button" onClick={() => void share()} className="h-12 rounded-full bg-brand-green text-sm font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>{c.share}</button>
         <button type="button" onClick={() => void copy()} className="h-12 rounded-full bg-white/10 text-sm font-bold uppercase tracking-wide text-white/85 hover:bg-white/15" style={poppins} aria-live="polite">{copied ? c.copied : c.copy}</button>
       </div>
+      {/* The board opens by itself, so the ranked queue is offered here, where the first screen used to offer it. */}
+      {!friends && game.roomGame && <PlayRankedLink roomGame={game.roomGame} locale={locale} className="mt-3" />}
       {friends ?? <PlayRoomWithFriends game={game} locale={locale} className="mt-3" />}
       <button type="button" onClick={onArchive} className="mx-auto mt-3 min-h-9 text-sm font-bold text-white/60 underline-offset-4 hover:text-white hover:underline">{c.archive}</button>
       {leaderboard}
@@ -171,6 +172,7 @@ export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, 
     versions: Record<string, number> | null | undefined; authReady: boolean; day: string | null; days: string[]; today: string; view: "intro" | "play" | "end" | "archive";
     setView: (view: "intro" | "play" | "end" | "archive") => void; pending: string | null; notice: WordDailyNotice | null; guestLockedOut: boolean; guestOnPastBoard: boolean;
     openDay: (day: string) => void; reload: () => void;
+    autoStart: { due: boolean; ready: boolean; chosen: boolean; listDay: string | null; spend: () => void };
     /** Today has no stored board: every screen but the play one says so (a game with its own `banner` says it itself). */
     todayMissing?: boolean;
   };
@@ -197,6 +199,11 @@ export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, 
   const { day } = daily;
   const missingNote = !ownBanner && daily.todayMissing ? <TodayMissingNote locale={locale} day={day} /> : null;
   const banner = ownBanner ?? missingNote;
+  const loaded = daily.versions != null && daily.authReady;
+  // A note (today's board is missing, so an older one is up) is read first, unless the player picked that day.
+  const startsItself = loaded && daily.autoStart.due && (!banner || daily.autoStart.chosen);
+  useStartWhenSeen(startsItself && daily.autoStart.ready, daily.autoStart.listDay, () => { daily.autoStart.spend(); onStart(); });
+  const opening = startsItself || (daily.view === "intro" && daily.pending !== null && !daily.notice);
   let body: ReactNode;
   if (daily.versions === null) {
     body = (
@@ -207,7 +214,7 @@ export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, 
       </Centered>
     );
   } else if (daily.versions === undefined || !daily.authReady) {
-    body = <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p></Centered>;
+    body = <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p>{onExit && <ExitLink label={c.exit} onExit={onExit} />}</Centered>;
   } else if (archive && daily.view === "archive") {
     body = archive;
   } else if (!day) {
@@ -226,7 +233,10 @@ export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, 
     body = missingNote ? <div className="flex flex-1 flex-col">{missingNote}<div className="mt-3 flex flex-1 flex-col">{end}</div></div> : end;
   } else if (daily.view === "play" && play) {
     body = play;
+  } else if (opening) {
+    body = <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p>{onExit && <ExitLink label={c.exit} onExit={onExit} />}</Centered>;
   } else {
+    // Only when the board could not start by itself, or after leaving it.
     body = (
       <DailyIntro game={game} locale={locale} number={puzzleNumber(game.calendar, day)} status={status} busy={daily.pending !== null} notice={daily.notice}
         guestOnPastBoard={daily.guestOnPastBoard} guestLockedOut={daily.guestLockedOut} onStart={onStart} onArchive={() => daily.setView("archive")} onExit={onExit} picker={picker} secondary={secondary} banner={banner} />

@@ -18,8 +18,8 @@ export const pt: GameTexts = {
     description: "16 jogadores, 12 se encaixam na dica e 4 são minas. 5 rodadas rápidas por dia e um desafio estendido opcional.",
   },
   pistas: {
-    title: "Dicas de Futebol",
-    description: "10 jogadores por dia, 10 dicas para cada um. Adivinhe cedo para ganhar mais pontos.",
+    title: "Quem sou eu?",
+    description: "10 jogadores de futebol por dia, 10 dicas para cada um. Adivinhe cedo para ganhar mais pontos.",
   },
   minuto: {
     title: "Em que minuto?",
@@ -47,7 +47,7 @@ export const pt: GameTexts = {
   },
   "football-codenames": {
     title: "Codenames de Futebol",
-    description: "20 cartas com imagens e uma dica de futebol do Scout. Encontre as suas 8 e fuja do gol contra. Um novo tabuleiro por dia.",
+    description: "25 palavras de futebol com duplo sentido e uma dica do Olheiro. Encontre as suas 9 e fuja do gol contra. Um tabuleiro novo por dia e treino quando quiser.",
   },
   "conexiones-futboleras": {
     title: "Conexões do futebol",
@@ -107,7 +107,7 @@ export const pt: GameTexts = {
   },
   "mini-pass-chain": {
     title: "Corrente de Passes",
-    description: "Conecte dois jogadores por clubes em comum — menos conexões valem mais pontos.",
+    description: "Conecte dois jogadores por clubes em comum com o mínimo de conexões.",
   },
   "mini-accumulator": {
     title: "Acumulador",
@@ -239,7 +239,7 @@ export const pt: GameTexts = {
   },
   "daily-passChain": {
     title: "Corrente de Passes",
-    description: "Conecte dois jogadores por clubes em comum — menos conexões valem mais pontos.",
+    description: "Conecte dois jogadores por clubes em comum com o mínimo de conexões.",
   },
   "daily-missingXi": {
     title: "XI Desaparecido",

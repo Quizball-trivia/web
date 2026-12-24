@@ -25,7 +25,7 @@ export type PublicGameGroup = "multiplayer" | "daily" | "coins" | "solo" | "comp
 /** Where a homepage card sends the visitor. */
 export type CardDestination =
   | { kind: "page" }
-  /** An established campaign-quiz page owns this intent on production (Career Path, Guess the Player). */
+  /** An established campaign-quiz page owns this intent on production (Career Path). */
   | { kind: "quiz"; sourceSlug: string }
   | { kind: "app"; path: string };
 
@@ -56,8 +56,7 @@ const LIVE_GAME_META: PublicGameMeta[] = [
   // Friendly rooms need a guest identity on the server (phase 3): card only, opens the app.
   { modeId: "friendly", slug: "friendly", group: "multiplayer", guest: "app", page: false, card: true, destination: { kind: "app", path: "/friend" }, related: ["grid", "auction", "moneyDrop"], order: 2 },
   { modeId: "ranked", slug: "ranked", group: "competitive", guest: "demo", demoSlug: "match", page: true, card: true, destination: { kind: "page" }, related: ["grid", "auction"], order: 0 },
-  // Established campaign-quiz pages keep these intents; the cards link there.
-  { modeId: "clues", slug: "who-am-i", group: "daily", guest: "demo", demoSlug: "daily-clues", page: false, card: true, destination: { kind: "quiz", sourceSlug: "guess-the-player" }, related: [], order: 0 },
+  // An established campaign-quiz page keeps this intent; the card links there.
   { modeId: "careerPath", slug: "career-path", group: "daily", guest: "demo", demoSlug: "daily-careerPath", page: false, card: true, destination: { kind: "quiz", sourceSlug: "career-path" }, related: [], order: 4 },
   // Full daily game in the browser (no account, progress on the device): its page plays the real board, not a sample.
   { modeId: "buscaminas", slug: "football-minesweeper", group: "daily", guest: "demo", demoSlug: "buscaminas", page: true, card: true, destination: { kind: "page" }, related: ["pistas", "ultimo", "triviaMines", "grid"], order: -1 },

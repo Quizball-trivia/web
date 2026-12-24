@@ -18,8 +18,8 @@ export const es: GameTexts = {
     description: "16 jugadores, 12 cumplen la consigna, 4 son minas. 5 rondas rápidas por día y un desafío extendido opcional.",
   },
   pistas: {
-    title: "Pistas futboleras",
-    description: "10 jugadores por día, 10 pistas cada uno. Adiviná antes y sumás más.",
+    title: "¿Quién soy?",
+    description: "10 futbolistas por día, 10 pistas cada uno. Adiviná antes y sumás más.",
   },
   minuto: {
     title: "¿En qué minuto?",
@@ -47,7 +47,7 @@ export const es: GameTexts = {
   },
   "football-codenames": {
     title: "Codenames Futbolero",
-    description: "20 cartas con dibujos y una pista futbolera del Ojeador. Encontrá tus 8 y esquivá el Autogol. Un tablero nuevo por día.",
+    description: "25 palabras futboleras con doble sentido y una pista del Ojeador. Encontrá tus 9 y esquivá el Autogol. Un tablero nuevo por día y práctica cuando quieras.",
   },
   "conexiones-futboleras": {
     title: "Conexiones futboleras",
@@ -107,7 +107,7 @@ export const es: GameTexts = {
   },
   "mini-pass-chain": {
     title: "Conectando jugadores",
-    description: "Enlaza dos jugadores por clubes compartidos: menos enlaces, mayor puntuación.",
+    description: "Enlaza dos jugadores por clubes compartidos con los menos enlaces posibles.",
   },
   "mini-accumulator": {
     title: "Acumulador",
@@ -239,7 +239,7 @@ export const es: GameTexts = {
   },
   "daily-passChain": {
     title: "Conectando jugadores",
-    description: "Enlaza dos jugadores por clubes compartidos: menos enlaces, mayor puntuación.",
+    description: "Enlaza dos jugadores por clubes compartidos con los menos enlaces posibles.",
   },
   "daily-missingXi": {
     title: "Adivina el 11",

@@ -1,11 +1,20 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
+import sitemap from "@/app/sitemap";
+import { publicGameMetadata } from "@/features/marketing/publicGamePage";
+import { HTML_LANG } from "@/lib/i18n/locale";
 import { middleware } from "@/middleware";
-import { GAME_PAGES, dailyCollectionPath, gamePagePath, previousGamePagePaths } from "@/lib/seo/game-pages";
-import { PUBLISHED_PUBLIC_GAMES, findPublishedGame } from "@/lib/seo/public-games";
+import { GAME_PAGES, SEO_PAGE_LOCALES, dailyCollectionPath, gamePagePath, previousGamePagePaths, type SeoPageLocale } from "@/lib/seo/game-pages";
+import { PUBLISHED_PUBLIC_GAMES, findPublicGameByModeId, findPublishedGame } from "@/lib/seo/public-games";
+import { SITE_URL } from "@/lib/seo/site";
+
+vi.mock("@/features/campaign-quiz/campaignQuiz.api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/campaign-quiz/campaignQuiz.api")>()),
+  listCampaignQuizPages: async () => [],
+}));
 
 const redirects = previousGamePagePaths(PUBLISHED_PUBLIC_GAMES);
-const livePaths = new Set(GAME_PAGES.flatMap((entry) => (["en", "ka", "es", "tr"] as const).map((locale) => gamePagePath(entry, locale))));
+const livePaths = GAME_PAGES.flatMap((entry) => SEO_PAGE_LOCALES.map((locale) => gamePagePath(entry, locale)));
 
 describe("renamed public game URLs", () => {
   it("moves every Turkish page out of the English folder", () => {
@@ -17,11 +26,16 @@ describe("renamed public game URLs", () => {
 
   it("never redirects a live page, never chains, and touches English and Georgian only where a page was renamed", () => {
     for (const [from, to] of Object.entries(redirects)) {
-      expect(livePaths.has(from), from).toBe(false);
+      expect(livePaths.includes(from), from).toBe(false);
       expect(redirects[to], `${from} → ${to} chains`).toBeUndefined();
-      expect(from.startsWith("/ka/"), from).toBe(false);
     }
-    expect(Object.keys(redirects).filter((from) => from.startsWith("/en/"))).toEqual(["/en/football-games/stat-sniper"]);
+    const renamed = (locale: string) => Object.keys(redirects).filter((from) => from.startsWith(`/${locale}/`));
+    expect(renamed("en")).toEqual(["/en/football-games/football-clues", "/en/football-games/stat-sniper"]);
+    expect(renamed("ka")).toEqual(["/ka/football-games/football-clues"]);
+  });
+
+  it("gives every page an address of its own, published or not", () => {
+    expect(new Set(livePaths).size).toBe(livePaths.length);
   });
 
   it("lands every old game URL on a published page", () => {
@@ -38,6 +52,65 @@ describe("renamed public game URLs", () => {
     const location = new URL(response.headers.get("location")!);
     expect(location.pathname).toBe("/tr/futbol-oyunlari/futbolcu-tahmin-etme-oyunu");
     expect(location.searchParams.get("utm_source")).toBe("google");
+  });
+
+  describe("Football Clues, now Who Am I?", () => {
+    const page = findPublicGameByModeId("pistas")!;
+    const addresses: Array<[SeoPageLocale, string, string | null]> = [
+      ["en", "/en/football-games/who-am-i-football-quiz", "/en/football-games/football-clues"],
+      ["ka", "/ka/football-games/who-am-i-football-quiz", "/ka/football-games/football-clues"],
+      ["es", "/es/juegos-de-futbol/quien-soy-futbol", "/es/juegos-de-futbol/pistas-futboleras"],
+      ["tr", "/tr/futbol-oyunlari/futbolcu-tahmin-etme-oyunu", null],
+      ["ru", "/ru/futbolnye-igry/ugaday-futbolista-po-podskazkam", null],
+      ["pt", "/pt/jogos-de-futebol/quem-sou-eu-futebol", "/pt/jogos-de-futebol/adivinhe-o-jogador-pelas-dicas"],
+      ["de", "/de/fussballspiele/wer-bin-ich-fussball", "/de/fussballspiele/fussballer-erraten-mit-hinweisen"],
+      ["fr", "/fr/jeux-de-foot/qui-suis-je-foot", "/fr/jeux-de-foot/devine-le-joueur-avec-des-indices"],
+      ["el", "/el/podosfairika-paixnidia/vres-ton-podosfairisti-me-stoixeia", null],
+      ["it", "/it/giochi-di-calcio/indovina-il-calciatore", null],
+      ["id", "/id/game-sepak-bola/tebak-pemain-bola", null],
+      ["ar", "/ar/ألعاب-كرة-القدم/خمن-اللاعب", null],
+    ];
+    const visit = (path: string) => middleware(new NextRequest(`https://quizball.io${path}`));
+    const target = (response: Response) => decodeURI(new URL(response.headers.get("location")!).pathname);
+
+    it("covers every language", () => {
+      expect(addresses.map(([locale]) => locale).sort()).toEqual([...SEO_PAGE_LOCALES].sort());
+    });
+
+    it.each(addresses)("%s: the page answers at its address and the old one moves there in one step", async (locale, now, before) => {
+      expect(gamePagePath(page, locale)).toBe(now);
+      expect(findPublishedGame(locale, now.split("/")[2], now.split("/")[3])?.modeId).toBe("pistas");
+      const live = await visit(now);
+      expect([live.status, live.headers.get("location")]).toEqual([200, null]);
+      if (!before) return;
+      const response = await visit(before);
+      expect(response.status).toBe(308);
+      expect(target(response)).toBe(now);
+    });
+
+    it("canonical and hreflang carry the new addresses", async () => {
+      const url = (path: string) => `${SITE_URL}${path}`;
+      const languages = { ...Object.fromEntries(addresses.map(([locale, now]) => [HTML_LANG[locale], url(now)])), "x-default": url(addresses[0][1]) };
+      for (const [locale, now] of addresses) {
+        const [, , folder, slug] = now.split("/");
+        const { alternates } = await publicGameMetadata(folder, Promise.resolve({ locale, slug }));
+        expect(alternates, locale).toEqual({ canonical: url(now), languages });
+      }
+    });
+
+    it("the sitemap lists the new addresses and none of the old ones", async () => {
+      const listed = new Set((await sitemap()).map((entry) => decodeURI(entry.url)));
+      for (const [, now, before] of addresses) {
+        expect(listed.has(`${SITE_URL}${now}`), now).toBe(true);
+        if (before) expect(listed.has(`${SITE_URL}${before}`), before).toBe(false);
+      }
+    });
+
+    it.each(["/football-games/football-clues", "/football-games/who-am-i-football-quiz"])("%s, without a language, moves to the English page", async (path) => {
+      const response = await visit(path);
+      expect(response.status).toBe(308);
+      expect(target(response)).toBe("/en/football-games/who-am-i-football-quiz");
+    });
   });
 
   it("404s a games folder under the wrong locale", async () => {

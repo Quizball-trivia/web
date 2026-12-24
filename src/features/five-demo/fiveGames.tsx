@@ -32,7 +32,7 @@ export const FIVE_GAMES: ReadonlyArray<{ id: string; name: string; solo?: boolea
   { id: 'ttt', name: 'Tic Tac Toe' },
   { id: 'ttt-daily', name: 'Daily Grid', solo: true },
   { id: 'darts', name: 'Darts 501' },
-  { id: 'clues', name: 'Clues' },
+  { id: 'clues', name: 'Who Am I?' },
   { id: 'both', name: 'Played for Both' },
   { id: 'chain', name: 'Name Chain' },
   { id: 'odd', name: 'Odd One Out' },

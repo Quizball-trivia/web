@@ -940,12 +940,13 @@ export function intlNumberLocale(locale: string): string {
 /** A French reader writes M€; content can still carry the English form. */
 export const displayUnit = (unit: string, locale: string): string => (locale === "fr" && unit === "€M" ? "M€" : locale === "el" && unit === "€M" ? "εκατ. €" : unit);
 
+/** A whole number from 1800 to 2100 with no unit is a year: 1994, never 1,994. */
+export const isYear = (value: number, precision: number, counted: boolean): boolean => !counted && precision === 0 && value >= 1800 && value <= 2100;
+
 /** `counted`: the number has a unit that is written elsewhere, so it is never a year. */
 export function formatValue(value: number, rawUnit: string, precision: number, locale: string, counted = rawUnit !== ""): string {
   const unit = displayUnit(rawUnit, locale);
-  // A whole number from 1800 to 2100 with no unit is a year: 1994, never 1,994.
-  const year = !counted && precision === 0 && value >= 1800 && value <= 2100;
-  const n = new Intl.NumberFormat(intlNumberLocale(locale), { maximumFractionDigits: precision, minimumFractionDigits: 0, useGrouping: !year }).format(value);
+  const n = new Intl.NumberFormat(intlNumberLocale(locale), { maximumFractionDigits: precision, minimumFractionDigits: 0, useGrouping: !isYear(value, precision, counted) }).format(value);
   const shown = (Number(value.toFixed(precision)) === 1 || (locale === "fr" && Number(value.toFixed(precision)) === 0)) && SINGULAR_UNIT[unit] ? SINGULAR_UNIT[unit] : unit;
   return shown ? `${n} ${shown}` : n;
 }

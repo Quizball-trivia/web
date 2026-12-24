@@ -37,7 +37,7 @@ import {
   type DailyChallengeCompletionSuccess,
   isDailyChallengeAlreadyCompletedError,
 } from "@/lib/queries/dailyChallengeCompletion";
-import { attemptOf, finishedAttempts, memberAttemptTransport } from "@/features/daily/verified/attemptApi";
+import { attemptOf, finishedAttempts, memberAttemptTransport, noteAttemptArrival, openItemMsLeft } from "@/features/daily/verified/attemptApi";
 
 
 export default function ChallengePage() {
@@ -219,12 +219,14 @@ export default function ChallengePage() {
     // network, stale TTL).
     const prefetched = consumeDailyChallengeSession(challengeType, locale, Date.now());
     const sessionPromise =
-      prefetched ?? createDailyChallengeSession(challengeType, locale).then(toDailyChallengeSession);
+      prefetched ?? createDailyChallengeSession(challengeType, locale).then((raw) => noteAttemptArrival(toDailyChallengeSession(raw)));
 
     sessionPromise
       .then((nextSession) => {
         if (cancelled) return;
         setSession(nextSession);
+        // A question the player had open is already running on the server: no intro over its clock.
+        setIntroDone(openItemMsLeft(attemptOf(nextSession)) !== null);
         // Count a start only once a playable session for THIS challenge exists —
         // a failed load or a mismatched session shows "unavailable", not a game.
         if (nextSession.challengeType === challengeType) {

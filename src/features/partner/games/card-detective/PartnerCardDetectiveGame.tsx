@@ -333,7 +333,7 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
                       autoComplete="off"
                       spellCheck={false}
                       data-testid="cd-guess-input"
-                      className="h-14 w-full rounded-[14px] bg-brand-blue px-5 pr-14 text-center font-poppins text-base font-semibold uppercase text-white outline-none placeholder:normal-case placeholder:text-white/50 focus-visible:ring-2 focus-visible:ring-brand-yellow disabled:opacity-50"
+                      className="h-14 w-full rounded-[14px] bg-brand-blue px-5 pr-14 text-center font-poppins text-base font-semibold text-white outline-none placeholder:normal-case placeholder:text-white/50 focus-visible:ring-2 focus-visible:ring-brand-yellow disabled:opacity-50"
                     />
                     <button type="submit" aria-label={copy.send} disabled={busy || !guessText.trim()} className="absolute right-3 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-white/85 hover:bg-white/10 disabled:opacity-40">
                       <Send className="size-4" aria-hidden />

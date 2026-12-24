@@ -40,8 +40,8 @@ it("shows each signed-in game’s own recording immediately, without a hover", (
     view.rerender(<Season3GamePage slug={slug} />);
     expect(!!view.queryByText("Sky Shot streak")).toBe(slug === "sky-shot");
     const video = view.container.querySelector("[data-game-page-hero] video");
-    expect(video).toHaveAttribute("poster", `/assets/play-previews/${recordingVersion(slug)}/${slug}.webp`);
-    expect(video).toHaveAttribute("src", `/assets/play-previews/${recordingVersion(slug)}/${slug}.mp4`);
+    expect(video).toHaveAttribute("poster", `${recordingPath(slug)}.webp`);
+    expect(video).toHaveAttribute("src", `${recordingPath(slug)}.mp4`);
     expect(video).toHaveAttribute("controls");
     if (slug === "auction") expect(view.container.querySelectorAll("ol li")).toHaveLength(7);
   }
@@ -59,9 +59,12 @@ it("offers guests Sky Shot rules, free play, a preview and today's board without
 });
 
 // Pin both clip generations. Older games still use v5 artwork.
-function recordingVersion(slug: string) {
-  return ["buscaminas", "daily-statSniper", "football-darts-501", "football-horserace",
-    "mini-football-grid", "minuto", "pistas", "ultimo"].includes(slug) ? "v6" : "v5";
+function recordingPath(slug: string) {
+  if (slug === "football-codenames") return "/assets/play-previews/v6/football-codenames-wordboard";
+  if (slug === "pistas") return "/assets/play-previews/v6/pistas-who-am-i";
+  const version = ["buscaminas", "daily-statSniper", "football-darts-501", "football-horserace",
+    "mini-football-grid", "minuto", "ultimo"].includes(slug) ? "v6" : "v5";
+  return `/assets/play-previews/${version}/${slug}`;
 }
 
 

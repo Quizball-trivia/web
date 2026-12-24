@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { resolveBattle, type Possession } from '../zoneMatch.rules';
-import { GLOVES_SAVE_NOTE } from '../zoneMatch.machine';
-import { describeOutcome, type ReasonInput } from '../zoneMatch.reason';
+import { MATCH_ROUNDS, resolveBattle, type Possession } from '../zoneMatch.rules';
+import { GLOVES_SAVE_NOTE, IDLE, type MatchState } from '../zoneMatch.machine';
+import { describeOutcome, outcomeReason, type ReasonInput } from '../zoneMatch.reason';
 
 const at = (attacker: 'player' | 'opponent', zone: Possession['zone']): Possession => ({ attacker, zone });
 /** The player answered `player`, the opponent `opponent` (0 is right). */
@@ -37,6 +37,26 @@ describe('outcome reasons', () => {
     const saved = describeOutcome(shot, resolveBattle(shot, 'player'), { note: GLOVES_SAVE_NOTE, answers: null, tiebreak: false, results: [] });
     expect(saved.line).toBe('Goalkeeper Gloves — saved — ball changes hands, same spot');
     expect(saved.marks).toEqual({ player: null, opponent: null });
+  });
+
+  it('sends the ball to nobody after the last attack', () => {
+    const from = at('player', 'centre');
+    const last = { last: true };
+    const lost = describeOutcome(from, resolveBattle(from, 'opponent'), answered(true, true, { tiebreak: true, ...last }));
+    expect(lost.line).toBe('Both right · their number was closer');
+    expect(lost).toMatchObject({ kind: 'over', fromColumn: 1, toColumn: 1, zones: 0 });
+    expect(describeOutcome(from, resolveBattle(from, null), answered(false, false, last)).line).toBe('Both missed');
+    expect(describeOutcome(from, resolveBattle(from, 'opponent', { cleanSteal: true }), answered(false, true, last)).line).toBe('You missed, they got it');
+    const shot = at('player', 'opponent');
+    expect(describeOutcome(shot, resolveBattle(shot, 'player'), answered(true, false, last))).toMatchObject({ kind: 'goal', toColumn: 3 });
+  });
+
+  it('finds the last attack in the match itself', () => {
+    const from = at('player', 'centre');
+    const result = (over: Partial<MatchState>) => outcomeReason({ ...IDLE, stage: 'play', battleStep: 'outcome', outcomeFrom: from, outcome: resolveBattle(from, null), ...over } as MatchState)!.kind;
+    expect(result({ round: MATCH_ROUNDS - 1 })).toBe('over');
+    expect(result({ round: MATCH_ROUNDS - 2 })).toBe('spot');
+    expect(result({ stage: 'shootout', round: MATCH_ROUNDS })).toBe('over');
   });
 
   it('follows the move of a Gloves save that breaks forward with Counter-Attack', () => {

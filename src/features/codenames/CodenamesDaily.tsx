@@ -1,37 +1,36 @@
 "use client";
 import "@/styles/application-utilities.css";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
 import { wordDailyCopy } from "@/features/wordgames/copy";
 import { useWordDaily } from "@/features/wordgames/daily/useWordDaily";
 import { isLiveDay, puzzleNumber } from "@/features/wordgames/daily/wordDaily.logic";
-import { DailyIntro, PlayRoomWithFriends, WordDailyLeaderboard, WordDailyScreen } from "@/features/wordgames/daily/WordDailyShell";
-import { Frame } from "@/features/wordgames/ui";
-import { BoardPicker } from "./BoardPicker";
-import { readBoard, setRoomPreset, writeBoard } from "./codenames.board";
-import { CodenamesPicturePractice } from "./CodenamesPicturePractice";
+import { DailyIntro, DailySignIn, WordDailyLeaderboard, WordDailyScreen } from "@/features/wordgames/daily/WordDailyShell";
+import { Frame, poppins } from "@/features/wordgames/ui";
+import { CodenamesMeanings } from "./CodenamesMeanings";
 import { CodenamesWordsPractice } from "./CodenamesWordsPractice";
-import type { BoardKind } from "./codenames.view";
 import type { EngineEventDetail } from "@/lib/analytics/public-games.analytics";
 import { codenamesCopy } from "./codenames.copy";
-import { CODENAMES_CALENDAR, codenamesDailyApi, codenamesDailyGame, loadCodenamesBoard, toSoloState, type CodenamesDailyState, type CodenamesMove } from "./codenames.daily";
+import { CODENAMES_CALENDAR, codenamesDailyApi, codenamesDailyGame, loadCodenamesBoard, meaningsOf, toSoloState, type CodenamesDailyState, type CodenamesMove } from "./codenames.daily";
 import { afterMissed, pickOn, reconcilePick, type DailyPick, type StaleNote } from "./codenames.pick";
 import { CodenamesEndView, CodenamesPlayView } from "./CodenamesSolo";
+import { WORDS_BOARD } from "./codenames.view";
 
 export { codenamesDailyGame };
 
-/** The stored board changes only through this screen: nothing to subscribe to. */
-const noSubscription = () => () => {};
-
-/** Football Codenames' daily board on the shared daily screens (intro, archive, end, ranking). */
-export function CodenamesDaily({ locale, onExit, onEvent, initialDay, onDay, surface = "public_game" }: {
-  /** Where the screen runs, for analytics (Words practice tracks its own sessions). */
+interface CodenamesDailyProps {
+  /** Where the screen runs, for analytics (practice boards track their own sessions). */
   surface?: "app" | "public_game";
   locale: string; onExit?: () => void; onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void; initialDay?: string | null; onDay?: (day: string, newest: boolean) => void;
-}) {
+}
+
+/** Football Codenames alone: the day's word board, ranked, and extra boards any time (a guest's only board on day one). */
+export function CodenamesDaily({ locale, onExit, onEvent, initialDay, onDay, surface = "public_game" }: CodenamesDailyProps) {
   const game = codenamesDailyGame(locale);
   const c = codenamesCopy(locale);
   const d = wordDailyCopy(locale);
+  /** "left": the player closed the extra board (it opens by itself only once, when no daily board is open to them). */
+  const [practice, setPractice] = useState<"unasked" | "on" | "left">("unasked");
   // The pick lives here, not in the board: a confirmed card another tab made stale is held against the re-synced copy.
   const [held, setHeld] = useState<{ owner: string; day: string; pick: DailyPick } | null>(null);
   const [staleNote, setStaleNote] = useState<{ owner: string; day: string; note: StaleNote } | null>(null);
@@ -48,17 +47,8 @@ export function CodenamesDaily({ locale, onExit, onEvent, initialDay, onDay, sur
     },
   });
   const { state, day, run, owner } = daily;
-  // Pictures (the ranked daily) or Words (practice boards): remembered per viewer, read after mount (no storage on the server).
-  const stored = useSyncExternalStore(noSubscription, readBoard, () => "pictures" as const);
-  const [picked, setPicked] = useState<BoardKind | null>(null);
-  const board = picked ?? stored;
-  const [practicing, setPracticing] = useState(false);
-  /** Picture practice: an earlier daily board replayed on the device (opened from the daily's result). */
-  const [picturePractice, setPicturePractice] = useState(false);
-  const pickBoard = (next: BoardKind) => { setPicked(next); writeBoard(next); };
-  const picker = <BoardPicker locale={locale} value={board} onChange={pickBoard} />;
   const busy = daily.pending !== null;
-  const solo = state ? toSoloState(state, locale) : null;
+  const solo = state ? toSoloState(state) : null;
   const number = day ? puzzleNumber(CODENAMES_CALENDAR, day) : 0;
   const exit = () => (onExit ? onExit() : daily.setView("intro"));
   const status: "new" | "started" | "done" = state?.done ? "done" : state && state.flips.length > 0 ? "started" : "new";
@@ -86,41 +76,51 @@ export function CodenamesDaily({ locale, onExit, onEvent, initialDay, onDay, sur
     setStaleNote(null);
     void daily.answer(String(at), { input: inputRef.current });
   };
-  // A run kept from before a correction of its day comes back without its board: only the score.
-  const hasBoard = Boolean(solo && solo.cards.length === 20);
-  const play = solo && hasBoard && day ? (
-    <>
-      <CodenamesPlayView locale={locale} number={number} state={solo} pending={busy} onFlip={flip} selected={pick?.cardId ?? null} onSelect={select}
-        notice={(daily.notice || note) && (
-          <p role="status" data-codenames-notice className="mt-2 rounded-xl bg-white/[0.08] px-3 py-2 text-center text-xs font-semibold text-white/85">
-            {daily.notice ? d.notices[daily.notice] : c.staleNotes[note!]}
-          </p>
-        )}
-        onStop={() => { if (busy || daily.busy()) return; inputRef.current += 1; void daily.answer("", { move: "stop", input: inputRef.current }); }} onResult={() => daily.setView("end")} onExit={exit} />
-    </>
-  ) : null;
-  const end = solo && state?.done && day ? (
-    <CodenamesEndView locale={locale} number={number} state={solo} guestOnPastBoard={daily.guestOnPastBoard} onArchive={() => daily.setView("archive")} onExit={onExit}
-      leaderboard={<WordDailyLeaderboard game={game} locale={locale} load={loadCodenamesBoard} pointsLabel={c.foundLabel} day={isLiveDay(CODENAMES_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />} picker={picker}
-      onPractice={daily.days.some((d) => d < daily.today) ? () => setPicturePractice(true) : undefined} />
-  ) : null;
 
-  if (practicing) return <CodenamesWordsPractice key={locale} locale={locale} surface={surface} onExit={() => setPracticing(false)} />;
-  if (picturePractice) {
-    return <CodenamesPicturePractice key={locale} locale={locale} surface={surface} days={daily.days} today={daily.today} playedDay={day} onExit={() => setPicturePractice(false)} />;
+  const openPractice = () => setPractice("on");
+  // No daily board to open (before the first one, or a guest on it): the extra boards are the game.
+  const onlyPractice = Boolean(daily.versions && daily.authReady && !day);
+  const invite = daily.guestLockedOut && (
+    <div className="rounded-2xl border border-brand-yellow/60 bg-brand-yellow/10 px-4 py-3">
+      <p className="text-sm text-white/90">{d.guestToday}</p>
+      <DailySignIn game={game} placement={practice === "left" ? "intro" : "end"} className="mt-2 inline-flex h-9 items-center rounded-full bg-brand-yellow px-4 text-xs font-black uppercase text-black">{d.playToday}</DailySignIn>
+    </div>
+  );
+  if (practice === "on" || (onlyPractice && practice === "unasked")) {
+    return <CodenamesWordsPractice key={locale} locale={locale} surface={surface} invite={invite} onExit={() => (onlyPractice && onExit ? onExit() : setPractice("left"))} />;
   }
-  // Words has its own screens: whatever the picture daily restores (a finished run, the archive) does not take over.
-  if (board === "words") {
+  if (onlyPractice) {
     return (
       <Frame lang={locale}>
-        <DailyIntro game={{ ...game, tag: c.words.practiceTag, lines: c.words.lines }} locale={locale} number={null} status="new" busy={false} notice={null}
-          guestOnPastBoard={false} guestLockedOut={false} picker={picker} onStart={() => setPracticing(true)} onExit={onExit}
-          friends={<div onClickCapture={() => setRoomPreset("words")}><PlayRoomWithFriends game={game} locale={locale} className="mt-3" /></div>} />
+        <DailyIntro game={{ ...game, tag: c.words.practiceTag }} locale={locale} number={null} status="new" busy={false} notice={null}
+          guestOnPastBoard={false} guestLockedOut={false} onStart={openPractice} onExit={onExit}
+          banner={invite} />
       </Frame>
     );
   }
+
+  // A run kept from before a correction of its day comes back without its board: only the score.
+  const hasBoard = Boolean(solo && solo.cards.length === WORDS_BOARD.size);
+  const play = solo && hasBoard && day ? (
+    <CodenamesPlayView locale={locale} number={number} state={solo} pending={busy} onFlip={flip} selected={pick?.cardId ?? null} onSelect={select}
+      notice={(daily.notice || note) && (
+        <p role="status" data-codenames-notice className="mt-2 rounded-xl bg-white/[0.08] px-3 py-2 text-center text-xs font-semibold text-white/85">
+          {daily.notice ? d.notices[daily.notice] : c.staleNotes[note!]}
+        </p>
+      )}
+      onStop={() => { if (busy || daily.busy()) return; inputRef.current += 1; void daily.answer("", { move: "stop", input: inputRef.current }); }} onResult={() => daily.setView("end")} onExit={exit} />
+  ) : null;
+  const end = solo && state?.done && day ? (
+    <CodenamesEndView locale={locale} number={number} state={solo} guestOnPastBoard={daily.guestOnPastBoard} onArchive={() => daily.setView("archive")} onExit={onExit}
+      leaderboard={<WordDailyLeaderboard game={game} locale={locale} load={loadCodenamesBoard} pointsLabel={c.foundLabel} day={isLiveDay(CODENAMES_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />}
+      onPractice={openPractice} meanings={hasBoard && <CodenamesMeanings cards={meaningsOf(state)} />} />
+  ) : null;
   return (
     <WordDailyScreen game={game} locale={locale} daily={daily} status={status} onStart={() => void daily.play()} onExit={onExit} play={play} end={end} wide
-      picker={picker} />
+      secondary={
+        <button type="button" data-codenames-practice onClick={openPractice} className="min-h-12 w-full rounded-full bg-white/10 px-4 py-2 text-sm font-bold uppercase tracking-wide text-white hover:bg-white/15" style={poppins}>
+          {c.words.practiceTag}
+        </button>
+      } />
   );
 }
