@@ -7,6 +7,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { profileHandle } from "@/lib/hooks/useProfileNavigation";
 import type { WordBoard, WordBoardRow } from "@/features/wordgames/daily/wordDaily.api";
 import { poppins } from "@/features/wordgames/ui";
+import { heightGapText, heightText } from "./skyShot.logic";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -14,7 +15,6 @@ interface Props {
   title: string;
   empty: string;
   players: (n: number) => string;
-  unit: string;
   /** Guests cannot open a profile: their rows are not links. */
   member: boolean;
   /** Reading the board failed: a button to try again instead of the placeholder rows. */
@@ -26,13 +26,15 @@ interface Props {
  * the ten when you are lower down. No board yet (loading, or the request failed) shows placeholder rows, never "nobody
  * has finished".
  */
-export function SkyShotRanking({ board, title, empty, players, unit, member, failed }: Props) {
+export function SkyShotRanking({ board, title, empty, players, member, failed }: Props) {
   const router = useRouter();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const me = board?.me ?? null;
   const top = board?.top.slice(0, 10) ?? [];
   const meBelow = me && !top.some((row) => row.userId === me.userId) ? me : null;
   const ahead = me && board?.top.find((row) => row.rank === me.rank - 1);
+
+  const gap = me && ahead ? heightGapText(me.score, ahead.score, locale) : null;
 
   const row = (r: WordBoardRow) => {
     const mine = r.userId === me?.userId;
@@ -44,7 +46,7 @@ export function SkyShotRanking({ board, title, empty, players, unit, member, fai
           <TierFrameAvatar leaderboard tier={r.tier ?? ""} avatarCustomization={r.avatarCustomization} avatarFallback={r.avatarUrl || r.userId} countryCode={r.country} size="md" />
         </span>
         <span className="min-w-0 flex-1 truncate text-base font-black uppercase text-white" style={poppins}>{r.username}</span>
-        <span className="shrink-0 text-lg font-bold tabular-nums text-white" style={poppins}>{r.score.toLocaleString()}</span>
+        <span className="shrink-0 text-lg font-bold tabular-nums text-white" style={poppins}>{heightText(r.score, locale)}</span>
       </>
     );
     return (
@@ -64,10 +66,10 @@ export function SkyShotRanking({ board, title, empty, players, unit, member, fai
         <h2 className="text-lg font-black text-white" style={poppins}>{title}</h2>
         {board && board.players > 0 && <span className="shrink-0 text-xs font-semibold text-white/55">{players(board.players)}</span>}
       </div>
-      {me && ahead && (
+      {ahead && gap && (
         <p className="mt-1.5 flex items-center gap-1.5 px-1 text-xs font-bold text-brand-yellow">
           <Target className="size-3.5 shrink-0" aria-hidden />
-          <span className="truncate">{t("leaderboard.contextNext", { gap: (ahead.score - me.score + 1).toLocaleString(), unit, name: ahead.username, rank: ahead.rank })}</span>
+          <span className="truncate">{t("leaderboard.contextNext", { gap, unit: "", name: ahead.username, rank: ahead.rank })}</span>
         </p>
       )}
       {!board && failed ? (

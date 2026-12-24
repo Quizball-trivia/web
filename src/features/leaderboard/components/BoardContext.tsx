@@ -12,10 +12,12 @@ interface BoardContextProps {
   value: string | null;
   standing: BoardStanding | null;
   pointsUnit: string;
+  /** Replaces the numeric gap on boards that write scores as something else (a height). */
+  gapText?: string;
 }
 
 /** "#12 of 690 · FC Barcelona" and the next player to pass. */
-export function BoardContext({ kind, value, standing, pointsUnit }: BoardContextProps) {
+export function BoardContext({ kind, value, standing, pointsUnit, gapText }: BoardContextProps) {
   const { t, locale } = useLocale();
   if (!standing) return null;
   const where = kind === "global" || !value ? t("leaderboard.boardWorld") : boardName(kind, value, locale);
@@ -32,7 +34,7 @@ export function BoardContext({ kind, value, standing, pointsUnit }: BoardContext
         <span className="flex min-w-0 items-center gap-1.5 text-brand-yellow">
           <Target className="size-3.5 shrink-0" aria-hidden />
           <span className="truncate">{t("leaderboard.contextNext", {
-            gap: standing.nextTarget.gap.toLocaleString(),
+            gap: gapText ?? standing.nextTarget.gap.toLocaleString(),
             unit: pointsUnit,
             name: standing.nextTarget.username,
             rank: standing.nextTarget.rank,
