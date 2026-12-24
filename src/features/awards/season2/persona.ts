@@ -8,7 +8,7 @@ import type { S2Wrapped } from './pack';
 const GAME_EMBLEM: Record<string, string> = {
   'Kick Off': 'quiz-match', 'Tic Tac Toe': 'tic-tac-toe', Auction: 'auction', Tenable: 'tenable', 'Football Draft': 'football-draft',
   'Played for Both': 'played-for-both', Minesweeper: 'minesweeper', 'What Minute?': 'what-minute', 'Darts 501': 'darts-501', 'Name Chain': 'name-chain',
-  'Closest Wins': 'closest-wins', Clues: 'clues', Codenames: 'codenames', 'Dato falso': 'dato-falso', Connections: 'connections', Horserace: 'horserace',
+  'Closest Wins': 'closest-wins', 'Who Am I?': 'clues', Codenames: 'codenames', 'Dato falso': 'dato-falso', Connections: 'connections', Horserace: 'horserace',
   Último: 'ultimo', 'Guess the Goal': 'guess-the-goal',
 };
 const KEY_EMBLEM: Record<string, string> = {

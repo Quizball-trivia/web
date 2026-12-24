@@ -33,7 +33,7 @@ afterEach(() => {
 describe("Season 3 game pages — flag off", () => {
   it("publishes nothing new: no page, no body, no route for guests", async () => {
     const { pages, games, details, hub } = await load(false);
-    expect(pages.GAME_PAGES).toHaveLength(35);
+    expect(pages.GAME_PAGES).toHaveLength(34);
     for (const modeId of MODES) expect(games.findPublicGameByModeId(modeId)).toBeNull();
     for (const slug of SLUGS) {
       expect(details.GAME_PAGE_DETAILS[slug]).toBeUndefined();

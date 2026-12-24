@@ -105,7 +105,7 @@ export interface DuelCopy {
 }
 
 const es: DuelCopy = {
-  games: { buscaminas: "Buscaminas futbolero", pistas: "Pistas futboleras", ultimo: "Último en pie futbolero", minuto: "¿En qué minuto?" },
+  games: { buscaminas: "Buscaminas futbolero", pistas: "¿Quién soy?", ultimo: "Último en pie futbolero", minuto: "¿En qué minuto?" },
   playWithFriend: "Jugar con un amigo",
   playWithFriendHint: "Mándale el link y juegan en vivo, cara a cara.",
   you: "Tú",
@@ -231,7 +231,7 @@ const es: DuelCopy = {
 };
 
 const en: DuelCopy = {
-  games: { buscaminas: "Football Minesweeper", pistas: "Football Clues", ultimo: "Last Answer Standing", minuto: "What Minute?" },
+  games: { buscaminas: "Football Minesweeper", pistas: "Who Am I?", ultimo: "Last Answer Standing", minuto: "What Minute?" },
   playWithFriend: "Play with a friend",
   playWithFriendHint: "Send the link and play live, head to head.",
   you: "You",
@@ -357,7 +357,7 @@ const en: DuelCopy = {
 };
 
 const ka: DuelCopy = {
-  games: { buscaminas: "საფეხბურთო მაღაროები", pistas: "საფეხბურთო მინიშნებები", ultimo: "ბოლომდე დარჩენილი", minuto: "რომელ წუთზე?" },
+  games: { buscaminas: "საფეხბურთო მაღაროები", pistas: "ვინ ვარ მე?", ultimo: "ბოლომდე დარჩენილი", minuto: "რომელ წუთზე?" },
   playWithFriend: "მეგობართან ერთად თამაში",
   playWithFriendHint: "გაუგზავნე ბმული და ითამაშეთ პირისპირ.",
   you: "შენ",
@@ -483,7 +483,7 @@ const ka: DuelCopy = {
 };
 
 const tr: DuelCopy = {
-  games: { buscaminas: "Futbol Mayın Tarlası", pistas: "Futbolcu Tahmin Etme Oyunu", ultimo: "Futbolcu Sayma Oyunu", minuto: "Kaçıncı Dakika?" },
+  games: { buscaminas: "Futbol Mayın Tarlası", pistas: "Ben Kimim?", ultimo: "Futbolcu Sayma Oyunu", minuto: "Kaçıncı Dakika?" },
   playWithFriend: "Arkadaşınla oyna",
   playWithFriendHint: "Linki gönder, kafa kafaya canlı oynayın.",
   you: "Sen",
@@ -609,7 +609,7 @@ const tr: DuelCopy = {
 };
 
 const ru: DuelCopy = {
-  games: { buscaminas: "Футбольный сапёр", pistas: "Футбольные подсказки", ultimo: "Последний на ногах", minuto: "На какой минуте?" },
+  games: { buscaminas: "Футбольный сапёр", pistas: "Кто я?", ultimo: "Последний на ногах", minuto: "На какой минуте?" },
   playWithFriend: "Играй с другом",
   playWithFriendHint: "Отправь ссылку и играйте друг против друга в реальном времени.",
   you: "Ты",
@@ -735,7 +735,7 @@ const ru: DuelCopy = {
 };
 
 const pt: DuelCopy = {
-  games: { buscaminas: "Campo Minado de Futebol", pistas: "Dicas de Futebol", ultimo: "Último em Pé", minuto: "Em que minuto?" },
+  games: { buscaminas: "Campo Minado de Futebol", pistas: "Quem sou eu?", ultimo: "Último em Pé", minuto: "Em que minuto?" },
   playWithFriend: "Jogue com um amigo",
   playWithFriendHint: "Envie o link e jogue ao vivo, frente a frente.",
   you: "Você",
@@ -861,7 +861,7 @@ const pt: DuelCopy = {
 };
 
 const de: DuelCopy = {
-  games: { buscaminas: "Fußball-Minesweeper", pistas: "Fußballer erraten", ultimo: "Nenne alle!", minuto: "In welcher Minute?" },
+  games: { buscaminas: "Fußball-Minesweeper", pistas: "Wer bin ich?", ultimo: "Nenne alle!", minuto: "In welcher Minute?" },
   playWithFriend: "Mit Freunden spielen",
   playWithFriendHint: "Schick den Link und spielt live gegeneinander.",
   you: "Du",
@@ -987,7 +987,7 @@ const de: DuelCopy = {
 };
 
 const id: DuelCopy = {
-  games: { buscaminas: "Minesweeper Sepak Bola", pistas: "Tebak Pemain", ultimo: "Pemain Terakhir", minuto: "Menit Berapa?" },
+  games: { buscaminas: "Minesweeper Sepak Bola", pistas: "Siapa Aku?", ultimo: "Pemain Terakhir", minuto: "Menit Berapa?" },
   playWithFriend: "Main bareng teman",
   playWithFriendHint: "Kirim tautannya dan bertanding langsung satu lawan satu.",
   you: "Kamu",
@@ -1113,7 +1113,7 @@ const id: DuelCopy = {
 };
 
 const ar: DuelCopy = {
-  games: { buscaminas: "كاسحة ألغام كرة القدم", pistas: "خمن اللاعب", ultimo: "آخر لاعب", minuto: "في أي دقيقة؟" },
+  games: { buscaminas: "كاسحة ألغام كرة القدم", pistas: "من أنا؟", ultimo: "آخر لاعب", minuto: "في أي دقيقة؟" },
   playWithFriend: "العب مع صديق",
   playWithFriendHint: "أرسل الرابط والعب مباشرة وجهًا لوجه.",
   you: "أنت",
@@ -1239,7 +1239,7 @@ const ar: DuelCopy = {
 };
 
 const it: DuelCopy = {
-  games: { buscaminas: "Campo minato", pistas: "Indovina il calciatore", ultimo: "Ultimo in gioco", minuto: "A che minuto?" },
+  games: { buscaminas: "Campo minato", pistas: "Chi sono?", ultimo: "Ultimo in gioco", minuto: "A che minuto?" },
   playWithFriend: "Gioca con un amico",
   playWithFriendHint: "Invia il link e gioca in diretta, uno contro uno.",
   you: "Tu",
@@ -1365,7 +1365,7 @@ const it: DuelCopy = {
 };
 
 const fr: DuelCopy = {
-  games: { buscaminas: "Démineur foot", pistas: "Devine le joueur", ultimo: "Cite-les tous !", minuto: "À quelle minute ?" },
+  games: { buscaminas: "Démineur foot", pistas: "Qui suis-je ?", ultimo: "Cite-les tous !", minuto: "À quelle minute ?" },
   playWithFriend: "Jouer avec un ami",
   playWithFriendHint: "Envoie le lien et joue en direct, face à face.",
   you: "Toi",
@@ -1491,7 +1491,7 @@ const fr: DuelCopy = {
 };
 
 const el: DuelCopy = {
-  games: { buscaminas: "Ποδοσφαιρικός ναρκαλιευτής", pistas: "Βρες τον ποδοσφαιριστή", ultimo: "Βρες τους όλους!", minuto: "Σε ποιο λεπτό;" },
+  games: { buscaminas: "Ποδοσφαιρικός ναρκαλιευτής", pistas: "Ποιος είμαι;", ultimo: "Βρες τους όλους!", minuto: "Σε ποιο λεπτό;" },
   playWithFriend: "Παίξε με φίλο",
   playWithFriendHint: "Στείλε τον σύνδεσμο για να παίξετε ζωντανά.",
   you: "Εσύ",

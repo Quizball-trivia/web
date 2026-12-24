@@ -18,7 +18,7 @@ export const it: GameTexts = {
     description: "16 calciatori, 12 corrispondono all’indizio, 4 sono mine. 5 turni rapidi al giorno, più una sfida estesa facoltativa.",
   },
   pistas: {
-    title: "Indovina il calciatore",
+    title: "Chi sono?",
     description: "10 calciatori al giorno, 10 indizi ciascuno. Indovina subito per fare più punti.",
   },
   minuto: {

@@ -31,7 +31,7 @@ describe("Indonesian game copy", () => {
     expect(sharedPlayerCopy("id").brand.join(" ")).toBe("PEMAIN DUA KLUB");
     expect(nameChainCopy("id").brand.join(" ")).toBe("SAMBUNG NAMA PEMAIN");
     const clues = pistasCopy("id");
-    expect([clues.brandA, clues.brandB].join(" ")).toBe("Tebak Pemain");
+    expect([clues.brandA, clues.brandB].join(" ")).toBe("Siapa Aku?");
   });
 
   it("renders both branches of scoring templates in Indonesian", () => {

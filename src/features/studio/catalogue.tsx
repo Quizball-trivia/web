@@ -176,7 +176,7 @@ const ALL: StudioGame[] = [
     play("daily", "Play the daily", "Solo", (ctx) => <BuscaminasLocal locale={ctx.locale} onExit={() => ctx.log("exit")} />),
     ...fromPlayground("buscaminas"),
   ] },
-  { key: "pistas", name: "Football Clues", cover: { flow: "stage.clues", after: 14 }, flows: [
+  { key: "pistas", name: "Who Am I?", cover: { flow: "stage.clues", after: 14 }, flows: [
     stage("clues", "Play a 1v1 vs a bot"),
     play("daily", "Play the daily", "Solo", (ctx) => <PistasLocal locale={ctx.locale} onExit={() => ctx.log("exit")} />),
     ...fromPlayground("pistas"),

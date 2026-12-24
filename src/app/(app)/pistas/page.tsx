@@ -24,7 +24,7 @@ function PistasRoute() {
   return <PistasGame key={day ?? "today"} locale={locale} initialDay={day} onEvent={onEvent} onExit={() => router.push("/play")} />;
 }
 
-/** Pistas futboleras in the app shell; the same daily board as the public page. */
+/** Who Am I? in the app shell; the same daily board as the public page. */
 export default function PistasPage() {
   return (
     <Suspense fallback={null}>

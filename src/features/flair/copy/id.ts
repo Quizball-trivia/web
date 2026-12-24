@@ -228,7 +228,7 @@ export const id: FlairCopy = {
     auction: "Lelang Pemain",
     minuto: "Menit Berapa?",
     buscaminas: "Minesweeper Sepak Bola",
-    pistas: "Tebak Pemain",
+    pistas: "Siapa Aku?",
     ultimo: "Pemain Terakhir",
     draft: "Draft Sepak Bola",
     codenames: "Codenames",

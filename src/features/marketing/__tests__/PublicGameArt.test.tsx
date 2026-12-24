@@ -49,6 +49,6 @@ describe("PublicGameArt", () => {
     const { season3ArtSlug } = await import("../public/PublicGameArt");
     const shown = [...PUBLISHED_PUBLIC_GAMES, ...PUBLIC_GAMES.filter((game) => game.card)];
     const missing = [...new Set(shown.filter((game) => !season3ArtSlug(game.artSlug)).map((game) => game.artSlug))].sort();
-    expect(missing).toEqual(["daily-clues", "daily-footballLogic", "daily-highLow", "daily-imposter", "mini-road-to-goal", "mini-trivia-mines"]);
+    expect(missing).toEqual(["daily-footballLogic", "daily-highLow", "daily-imposter", "mini-road-to-goal", "mini-trivia-mines"]);
   });
 });

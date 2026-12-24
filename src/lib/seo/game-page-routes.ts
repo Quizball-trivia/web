@@ -44,7 +44,6 @@ export const LOCALIZED_SLUGS: Record<string, Partial<Record<Locale, string>>> = 
   "higher-or-lower": { ar: "أعلى-أم-أقل", id: "lebih-tinggi-atau-lebih-rendah", it: "higher-or-lower-calcio", es: "higher-or-lower-futbolero", ru: "higher-or-lower", pt: "higher-or-lower", de: "higher-or-lower" , fr: "higher-or-lower", el: "higher-or-lower" },
   "card-detective": { ar: "خمن-بطاقة-اللاعب", id: "tebak-kartu-pemain", it: "indovina-la-carta", es: "cartas-de-jugadores", ru: "ugaday-po-kartochke", pt: "adivinhe-o-jogador-pela-carta", de: "spielerkarte-erraten" , fr: "devine-la-carte-foot", el: "vres-ton-paikti-apo-tin-karta" },
   "guess-the-goal": { ar: "خمن-الهدف", id: "tebak-gol", it: "indovina-il-gol", es: "adivina-el-gol", ru: "ugaday-gol", pt: "adivinhe-o-gol", de: "tor-erraten" , fr: "devine-le-but", el: "vres-to-gkol" },
-  "who-am-i": { ar: "من-أنا", id: "siapa-saya", it: "chi-sono", es: "quien-soy", ru: "ugaday-futbolista-po-faktam", pt: "quem-sou-eu-futebol", de: "wer-bin-ich-fussball" , fr: "qui-suis-je-foot", el: "poios-eimai-podosfairo" },
   "career-path": { ar: "خمن-مسيرة-اللاعب", id: "tebak-pemain-dari-karier", it: "indovina-il-calciatore-dalla-carriera", es: "trayectoria-del-jugador", ru: "ugaday-futbolista-po-karere", pt: "adivinhe-o-jogador-pela-carreira", de: "karrierestationen-erraten" , fr: "devine-le-joueur-avec-les-clubs", el: "vres-ton-paikti-apo-tin-kariera" },
   "football-timeline": { ar: "تاريخ-كرة-القدم", id: "linimasa-sepak-bola", it: "cronologia-calcio", es: "linea-de-tiempo", ru: "chto-bylo-ranshe", pt: "o-que-aconteceu-primeiro", de: "fussball-zeitstrahl" , fr: "frise-chronologique-foot", el: "podosfairiki-xronogrammi" },
   "football-logic": { ar: "ألغاز-كرة-القدم", id: "teka-teki-sepak-bola", it: "rebus-calcio", es: "logica-futbolera", ru: "futbolnye-zagadki", pt: "charadas-de-futebol", de: "fussballer-bilderraetsel" , fr: "rebus-foot", el: "podosfairikoi-grifoi" },
@@ -57,7 +56,9 @@ export const LOCALIZED_SLUGS: Record<string, Partial<Record<Locale, string>>> = 
   "road-to-goal": { ar: "الطريق-إلى-المرمى", id: "menuju-gawang", it: "verso-il-gol", es: "camino-al-gol", ru: "doroga-k-golu", pt: "rumo-ao-gol", de: "weg-zum-tor" , fr: "direction-le-but", el: "dromos-gia-to-gkol" },
   "trivia-mines": { ar: "ألغام-الأسئلة", id: "kuis-ranjau", it: "quiz-trappola", es: "minas-con-preguntas", ru: "minnoe-pole", pt: "minas-de-perguntas", de: "quiz-minenfeld" , fr: "quiz-terrain-mine", el: "narkopedio-erotiseon" },
   "football-minesweeper": { ar: "كاسحة-الألغام", id: "minesweeper-sepak-bola", it: "campo-minato-calcio", es: "buscaminas-futbolero", tr: "futbol-mayin-tarlasi", ru: "futbolnyy-saper", pt: "campo-minado-de-futebol", de: "fussball-minesweeper" , fr: "demineur-foot", el: "podosfairikos-narkalieftis" },
-  "football-clues": { ar: "خمن-اللاعب", id: "tebak-pemain-bola", it: "indovina-il-calciatore", es: "pistas-futboleras", tr: "futbolcu-tahmin-etme-oyunu", ru: "ugaday-futbolista-po-podskazkam", pt: "adivinhe-o-jogador-pelas-dicas", de: "fussballer-erraten-mit-hinweisen" , fr: "devine-le-joueur-avec-des-indices", el: "vres-ton-podosfairisti-me-stoixeia" },
+  // Named for what people search (2026-12-24): "who am i football quiz", "quien soy futbol". KA follows EN; tr, ru, it, el, id
+  // and ar keep the slugs they had.
+  "football-clues": { en: "who-am-i-football-quiz", ka: "who-am-i-football-quiz", ar: "خمن-اللاعب", id: "tebak-pemain-bola", it: "indovina-il-calciatore", es: "quien-soy-futbol", tr: "futbolcu-tahmin-etme-oyunu", ru: "ugaday-futbolista-po-podskazkam", pt: "quem-sou-eu-futebol", de: "wer-bin-ich-fussball", fr: "qui-suis-je-foot", el: "vres-ton-podosfairisti-me-stoixeia" },
   "last-answer-standing": { ar: "آخر-لاعب", id: "pemain-terakhir", it: "ultimo-in-gioco", es: "ultimo-en-pie-futbolero", tr: "futbolcu-sayma-oyunu", ru: "kto-bolshe-nazovet", pt: "quem-lembra-mais", de: "nenne-alle" , fr: "cite-les-tous", el: "vres-tous-olous" },
   "guess-the-goal-minute": { ar: "خمن-دقيقة-الهدف", id: "tebak-menit-gol", it: "indovina-il-minuto-del-gol", es: "adivina-el-minuto-exacto-del-gol", tr: "gol-dakikasi-tahmin-oyunu", ru: "na-kakoy-minute-gol", pt: "em-que-minuto-foi-o-gol", de: "in-welcher-minute-fiel-das-tor" , fr: "a-quelle-minute", el: "se-poio-lepto-mpike-to-gkol" },
   "squad-spin": { ar: "عجلة-التشكيلة", id: "putar-skuad", it: "ruota-del-calcio", es: "ruleta-futbolera", tr: "futbol-carki", ru: "futbolnaya-ruletka", pt: "roleta-de-futebol", de: "fussball-gluecksrad" , fr: "roue-du-foot", el: "podosfairikos-troxos" },
@@ -84,7 +85,7 @@ export const LOCALIZED_SLUGS: Record<string, Partial<Record<Locale, string>>> = 
   "football-chess": { ar: "شطرنج-كرة-القدم", id: "catur-sepak-bola", it: "scacchi-calcio", es: "ajedrez-futbolero", tr: "futbol-satranci", ru: "futbolnye-shakhmaty", pt: "xadrez-do-futebol", de: "fussball-schach", fr: "echecs-du-foot", el: "podosfairiko-skaki" },
 };
 
-/** Earlier ES slugs; the middleware 308s them so indexed pages keep their ranking. */
+/** Earlier slugs; the middleware 308s them so indexed pages keep their ranking. */
 const PREVIOUS_SLUGS: Record<string, Partial<Record<Locale, string>>> = {
   "higher-or-lower": { es: "mas-o-menos" },
   // The in-game title ("¿En qué minuto?") as a second address: it 308s to the one page that ranks.
@@ -94,6 +95,7 @@ const PREVIOUS_SLUGS: Record<string, Partial<Record<Locale, string>>> = {
   "stat-sniper": { es: "francotirador-de-datos", en: "stat-sniper", tr: "stat-sniper" },
   ranked: { es: "clasificatoria" },
   "squad-spin": { es: "ruleta-de-plantilla" },
+  "football-clues": { en: "football-clues", ka: "football-clues", es: "pistas-futboleras", pt: "adivinhe-o-jogador-pelas-dicas", de: "fussballer-erraten-mit-hinweisen", fr: "devine-le-joueur-avec-des-indices" },
 };
 
 /** TR pages used the EN folder and slugs until 2026-09-30. */

@@ -132,6 +132,8 @@ const updatedPreviews = new Set(
 function includeAsset(file) {
   if (unused.has(file)) return false;
   if (basename(dirname(dirname(file))) !== 'play-previews') return true;
+  // Its clip has a new name (pistas-who-am-i); the old one only stays for pages people still have open.
+  if (/^pistas\.(mp4|webp)$/.test(basename(file))) return false;
   const useLatest = updatedPreviews.has(basename(file, extname(file)));
   return basename(dirname(file)) === (useLatest ? 'v6' : 'v5');
 }

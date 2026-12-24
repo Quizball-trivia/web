@@ -6,7 +6,7 @@ import { SHOW, type RoomSetSpec } from "@/features/stage/set/show";
 import type { RoomCue } from "@/features/wordgames/RoomStage";
 import { PistasSetPins } from "./PistasSetPins";
 
-/** Football Clues on the show set: shared by the match against an opponent and the daily played alone. */
+/** Who Am I? on the show set: shared by the match against an opponent and the daily played alone. */
 type View = PistasDuelView & DuelRankedView;
 
 /** A wrong guess flies wide, then a groan. */

@@ -18,8 +18,8 @@ export const de: GameTexts = {
     description: "16 Spieler, 12 passen zum Hinweis, 4 sind Minen. 5 schnelle Runden am Tag und eine freiwillige Extra-Herausforderung.",
   },
   pistas: {
-    title: "Fußballer erraten",
-    description: "10 Spieler täglich, je 10 Hinweise. Rate früh für mehr Punkte.",
+    title: "Wer bin ich?",
+    description: "10 Fußballer täglich, je 10 Hinweise. Rate früh für mehr Punkte.",
   },
   minuto: {
     title: "In welcher Minute?",

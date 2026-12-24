@@ -254,7 +254,7 @@ export const STAGE_GAMES: StageGameEntry[] = [
   },
   {
     id: 'clues',
-    name: 'Clues · 1v1',
+    name: 'Who Am I? · 1v1',
     source: 'real',
     seats: 2,
     clearBody: true,
