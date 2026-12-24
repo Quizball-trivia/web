@@ -37,7 +37,7 @@ export function sampleRoundRobin(seatIds: readonly string[]): [string, string][]
 }
 
 /** Every string in `value` that names a seat or a player of the template is swapped for its counterpart. */
-function swap<T>(value: T, names: ReadonlyMap<string, string>): T {
+export function swap<T>(value: T, names: ReadonlyMap<string, string>): T {
   if (typeof value === 'string') return (names.get(value) ?? value) as T;
   if (Array.isArray(value)) return value.map((entry) => swap(entry, names)) as T;
   if (value && typeof value === 'object') {

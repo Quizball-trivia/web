@@ -16,7 +16,7 @@ const live = (id: string, name: string, config: Partial<DraftSimConfig>, note: s
 /** A draft run by bots to a given number of picks (deterministic: same seed, same screen). */
 function at(mode: DraftMode, picks: number, o: { variant?: Variant; era?: Era; seats?: number; seed?: string; skill?: number; coins?: number; leagueId?: string } = {}): DraftState {
   let s = newDraft(UNIVERSE, {
-    mode, variant: o.variant ?? "classic", leagueId: o.leagueId ?? "sol", era: o.era ?? "all", formation: "4-3-3", seed: o.seed ?? "pg-1",
+    mode, variant: o.variant ?? "budget", leagueId: o.leagueId ?? "sol", era: o.era ?? "all", formation: "4-3-3", seed: o.seed ?? "pg-1",
     seats: seatsFor(mode === "duel" ? 2 : mode === "room" ? o.seats ?? 4 : 1), coins: o.coins ?? 0,
   });
   for (let i = 0; i < picks && s.phase === "picking"; i++) s = botPick(UNIVERSE, s, o.skill ?? 0.85);
@@ -85,16 +85,16 @@ export const DRAFT_SOLO: Scenario<never>[] = [
   live("live", "▶ Play: today's draft, REAL squads (local private pack)", {}, "Real top-5 squads 2004/05+ from the local private pack (public/dev-data/football-draft.json, gitignored; build: ~/dev/quizball-private/football-draft/build_dev_pack.py). Ratings = rateSeason() on each real season. leagueId: pl, laliga, seriea, bundesliga, ligue1. data: \"invented\" plays the made-up universe. Legends: pre-2004 data is incomplete, so legends falls back to all seasons."),
   live("live-invented", "▶ Play: invented universe (what tests and screenshots use)", { data: "invented" }, "Made-up leagues, clubs and players (fixtures/draft.ts)."),
   live("live-classic", "▶ Classic: ratings shown, pick the best", { variant: "classic", intro: false, leagueId: "pl" }, "The easy way in: no prices."),
-  live("live-free", "▶ Free play: re-spins cost coins after the 2 free ones", { variant: "classic", mode: "free", intro: false, coins: 60, leagueId: "pl" }, "2 free re-spins, then 25 coins each. Set coins to test running out."),
+  live("live-free", "▶ Free play: re-spins cost coins after the 2 free ones", { mode: "free", intro: false, coins: 60, leagueId: "pl" }, "2 free re-spins, then 25 coins each. Set coins to test running out."),
   live("live-budget", "▶ Transfer budget: buy your XI with €300M", { variant: "budget", intro: false, leagueId: "pl" }, "Better players cost more; a player you cannot afford is greyed out. Same spins, then the season."),
   live("live-knowledge", "▶ Ball Knowledge: ratings hidden", { variant: "knowledge", intro: false, leagueId: "seriea" }, "Ratings and stats hidden, squad in alphabetical order, everything revealed after the season."),
   scenario<{ friends: boolean; formation: "4-3-3" | "4-4-2" | "4-2-3-1" | "3-5-2"; era: Era }>({ id: "setup", name: "Free play: choose league, era, formation", data: { friends: false, formation: "4-2-3-1", era: "legends" }, render: (d, ctx) => (
-    <Frame lang={ctx.locale} wide><DraftSetup locale={ctx.locale} leagues={UNIVERSE.leagues} values={{ leagueId: "sol", era: d.era, formation: d.formation, variant: "classic", seats: 4 }} friends={d.friends} onChange={(v) => ctx.log("onChange", v)} onStart={() => ctx.log("onStart")} onExit={() => ctx.log("onExit")} /></Frame>
+    <Frame lang={ctx.locale} wide><DraftSetup locale={ctx.locale} leagues={UNIVERSE.leagues} values={{ leagueId: "sol", era: d.era, formation: d.formation, variant: "budget", seats: 4 }} friends={d.friends} onChange={(v) => ctx.log("onChange", v)} onStart={() => ctx.log("onStart")} onExit={() => ctx.log("onExit")} /></Frame>
   ) }),
   scenario<{ friends: boolean; formation: "4-3-3" | "4-4-2" | "4-2-3-1" | "3-5-2"; era: Era }>({ id: "setup-friends", name: "With friends: same, plus number of players", data: { friends: true, formation: "4-3-3", era: "all" }, render: (d, ctx) => (
-    <Frame lang={ctx.locale} wide><DraftSetup locale={ctx.locale} leagues={UNIVERSE.leagues} values={{ leagueId: "sol", era: d.era, formation: d.formation, variant: "classic", seats: 4 }} friends={d.friends} onChange={(v) => ctx.log("onChange", v)} onStart={() => ctx.log("onStart")} onExit={() => ctx.log("onExit")} /></Frame>
+    <Frame lang={ctx.locale} wide><DraftSetup locale={ctx.locale} leagues={UNIVERSE.leagues} values={{ leagueId: "sol", era: d.era, formation: d.formation, variant: "budget", seats: 4 }} friends={d.friends} onChange={(v) => ctx.log("onChange", v)} onStart={() => ctx.log("onStart")} onExit={() => ctx.log("onExit")} /></Frame>
   ) }),
-  scenario<{ variant: Variant }>({ id: "intro", name: "Intro", data: { variant: "classic" }, render: (d, ctx) => (
+  scenario<{ variant: Variant }>({ id: "intro", name: "Intro", data: { variant: "budget" }, render: (d, ctx) => (
     <Frame lang={ctx.locale} wide><DraftIntro locale={ctx.locale} number={12} league={UNIVERSE.leagues[1]} best="31–4–3" nextDaily="08:14:22" variant={d.variant} onVariant={(v) => ctx.log("onVariant", v)} onDaily={() => ctx.log("onDaily")} onFree={() => ctx.log("onFree")} onFriends={() => ctx.log("onFriends")} onExit={() => ctx.log("onExit")} /></Frame>
   ) }),
   board("armed", "Before the spin: press Spin to see the squad", at("daily", 0), { armed: true }),
@@ -127,7 +127,7 @@ export const DRAFT_SOLO: Scenario<never>[] = [
   ) }),
   result("challenge-won", "Beat my draft: you beat it", finished, "none", targetFrom(finished, -3)),
   result("challenge-lost", "Beat my draft: it stands", finished, "none", targetFrom(finished, 2)),
-  scenario<{ variant: Variant }>({ id: "leaderboard", name: "Leaderboard: main board tab + public page mirror", data: { variant: "classic" }, render: (d, ctx) => (
+  scenario<{ variant: Variant }>({ id: "leaderboard", name: "Leaderboard: main board tab + public page mirror", data: { variant: "budget" }, render: (d, ctx) => (
     <Frame lang={ctx.locale} wide>
       <div className="grid gap-4 py-4 lg:grid-cols-2">
         <div className="min-w-0"><p className="mb-2 text-xs font-bold uppercase text-white/50">Main leaderboard · game tab</p><DraftLeaderboard locale={ctx.locale} rows={boardRows(finished.seasons![0])} variant={d.variant} onVariant={(v) => ctx.log("onVariant", v)} /></div>
@@ -148,7 +148,7 @@ const match = (id: string, name: string, state: DraftState) => scenario<MatchDat
 ) });
 
 export const DRAFT_DUEL: Scenario<never>[] = [
-  live("live-duel", "▶ Play a duel vs a bot (first pick alternates, 15 s)", { variant: "classic", mode: "duel", intro: false, seed: "duel", leagueId: "pl" }, "Same spin for both; the first pick alternates each round; a player taken by one side is gone. Ends with Match day."),
+  live("live-duel", "▶ Play a duel vs a bot (first pick alternates, 15 s)", { mode: "duel", intro: false, seed: "duel", leagueId: "pl" }, "Same spin for both; the first pick alternates each round; a player taken by one side is gone. Ends with Match day."),
   board("duel-turn", "Your pick: rival already took a player (struck out)", duelMid, { seconds: 11 }),
   board("duel-wait", "Rival is picking", duelWait),
   match("duel-win", "Match day: three line battles → scoreline", duelDone),
@@ -158,7 +158,7 @@ export const DRAFT_DUEL: Scenario<never>[] = [
 const roomMid = toMyTurn(at("room", 13, { seats: 4, seed: "pg-room" }));
 const roomDone = done(at("room", 0, { seats: 5, seed: "pg-room-end" }));
 export const DRAFT_ROOM: Scenario<never>[] = [
-  live("live-room", "▶ Play a room with 3 bots", { variant: "classic", mode: "room", seats: 4, intro: false, seed: "room", leagueId: "bundesliga" }, "Snake order across all seats, 10 s per pick with 4 or more players, every seat's XI plays the same fixtures; table by points."),
+  live("live-room", "▶ Play a room with 3 bots", { mode: "room", seats: 4, intro: false, seed: "room", leagueId: "bundesliga" }, "Snake order across all seats, 10 s per pick with 4 or more players, every seat's XI plays the same fixtures; table by points."),
   board("room-turn", "Room: your pick (4 players), latest signing above the pitch", roomMid, { seconds: 9 }),
   board("room-team", "Room: open a rival's team from their chip", roomMid, { seconds: 9, team: roomMid.seats[1].name }),
   scenario<{ state: DraftState }>({ id: "room-table", name: "Room: final table", data: { state: roomDone }, render: (d, ctx) => {

@@ -22,6 +22,7 @@ import type { FootballGridState } from '@/lib/realtime/socket.types';
 import { GridWinLine } from '../components/GridWinLine';
 import { gridWinLine } from '../winLine';
 import type { WallHit, WallInput } from './GoalWallScene';
+import { claimedPlayerName } from '@/lib/football-grid/playerName';
 import { ALREADY_USED, MATCH_POINT } from './gridStage.copy';
 import { useStageLab } from '@/features/stage/lab/stageLab';
 import type { KickKind } from '@/features/stage/kicks';
@@ -251,11 +252,12 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
     const id = window.setTimeout(() => setUsed((cur) => (cur && cur.key === usedKey ? { ...cur, on: false } : cur)), usedDelayMs + USED_SHOWN_MS);
     return () => window.clearTimeout(id);
   }, [usedKey, usedDelayMs]);
-  const usedWord = useMemo<CalloutWord | null>(
-    () => (usedKey ? { key: `used:${usedKey}`, text: ALREADY_USED[locale] ?? ALREADY_USED.en, tone: 'bad', delayMs: usedDelayMs } : null),
-    [usedKey, usedDelayMs, locale],
-  );
   const usedCell = used?.on ? used.cell : null;
+  const usedName = claimedPlayerName(state.claims, usedCell, locale);
+  const usedWord = useMemo<CalloutWord | null>(
+    () => (usedKey ? { key: `used:${usedKey}`, text: [usedName, ALREADY_USED[locale] ?? ALREADY_USED.en].filter(Boolean).join('\n'), tone: 'bad', delayMs: usedDelayMs } : null),
+    [usedKey, usedName, usedDelayMs, locale],
+  );
 
   /* ── the scene ── */
   const mouth = useMemo<WallRect>(() => {

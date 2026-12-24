@@ -1,8 +1,7 @@
 'use client';
 
 // Weekend League LIVE flow — the real synchronized game, driven entirely by
-// the wl:* socket stream (see useWlLive). Replaces the mock GauntletFlow for
-// in-app play; the prototype stays on /dev/wl.
+// the wl:* socket stream (see useWlLive).
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -21,8 +20,6 @@ import { poppins } from '../constants';
 import { wlNow } from '../wlClock';
 import { LiveBadge } from '../components/LiveBadge';
 import { CheckInPanel } from '../components/CheckInPanel';
-// ONE visual source with /dev/wl-gauntlet: the live flow renders the same
-// designed views the prototype uses — change them there, they change here.
 import { QuestionCard, RoundIntroOverlay, type AnswerState } from '../gauntlet/RoundChrome';
 import {
   AnswerOptionList,
@@ -490,8 +487,6 @@ export function WlLiveFlowView({
   );
 }
 
-/** Full-screen takeover with the gauntlet backdrop — live play looks exactly
- *  like /dev/wl-gauntlet even though the route lives inside the app shell. */
 /** Fixed top banner shown to a spectator who can still late-join the running
  *  game: title, "missed questions score 0", join CTA and the live countdown
  *  to the grace deadline. Ticks locally and removes itself at zero — the
@@ -998,8 +993,7 @@ function BreakCountdown({ deadlineMs }: { deadlineMs: number }) {
 }
 
 /** Designed end-of-game sequence: the elimination count-down reveal, then
- *  the survived/eliminated result — the same components /dev/wl-gauntlet
- *  renders, fed by the live game_result payload. */
+ *  the survived/eliminated result, fed by the live game_result payload. */
 function LiveGameResult({
   result, eliminated, yourRank, score, breakUntilMs, originalField, board, selfUserId, rankInfo, onExit, onSpectate,
 }: {

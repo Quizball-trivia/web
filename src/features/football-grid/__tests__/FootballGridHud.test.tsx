@@ -1,3 +1,6 @@
+import type { Locale } from '@/lib/i18n/messages';
+import { claimedPlayerName } from '@/lib/football-grid/playerName';
+import { ALREADY_USED_NAME } from '../stage/gridStage.copy';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -133,6 +136,13 @@ describe('a refused answer after the turn has passed', () => {
     expect(document.querySelector('[data-grid-refusal="already_used"]')).not.toBeNull();
   });
 
+  it.each(Object.keys(ALREADY_USED_NAME) as Locale[])('names the footballer when it is known (%s)', (locale) => {
+    render(<FootballGridTurnPanel state={turnState({ currentPlayerUserId: 'opp' })} locale={locale} isMyTurn={false} selectedCell={null} roster={[]}
+      answer="" onAnswerChange={vi.fn()} onSubmit={vi.fn()} refusal="already_used" usedName="Niko Vale" />);
+    expect(screen.getByRole('status').textContent).toBe(ALREADY_USED_NAME[locale]('Niko Vale'));
+    expect(screen.getByRole('status').textContent).toContain('Niko Vale');
+  });
+
   it('says a wrong answer did not match, and nothing when there was no refusal', () => {
     const wrong = panel('wrong');
     expect(screen.getByRole('status').textContent).toBe(copy.wrong);
@@ -158,6 +168,13 @@ describe('usedCellOf', () => {
     expect(usedCellOf(state, result({ resolvedPlayerId: null }))).toBeNull();
     expect(usedCellOf(state, null)).toBeNull();
   });
+});
+
+it('reads the footballer in a square the way the player reads names', () => {
+  const claims = [{ cellIndex: 4, displayName: 'Niko Vale', nameKa: 'ნიკო ვალე' }, { cellIndex: 7 }];
+  expect(claimedPlayerName(claims, 4, 'ka')).toBe('ნიკო ვალე');
+  expect(claimedPlayerName(claims, 4, 'es')).toBe('Niko Vale');
+  for (const cell of [7, 1, null]) expect(claimedPlayerName(claims, cell, 'ka')).toBeNull();
 });
 
 it('the rival\'s series score needs no opponent card (a tab that missed the handoff has none)', () => {

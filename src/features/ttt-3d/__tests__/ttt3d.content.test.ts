@@ -60,15 +60,19 @@ describe('turn hand-over', () => {
 });
 
 describe('draw offers', () => {
-  it('declines while either side can still complete a line, accepts on a dead board', async () => {
+  it('is answered as the live bot does', async () => {
     const { rivalTakesDraw } = await import('../ttt3d.game');
     const at = (by: 'you' | 'rival') => ({ by, name: by });
     const base = initialState(0);
-    // You hold two of the middle row with its last square open: a live board.
-    const live = { ...base, cells: [at('rival'), at('you'), at('rival'), at('you'), at('you'), null, at('rival'), at('rival'), at('you')] };
-    expect(rivalTakesDraw(live)).toBe(false);
+    const [y, r] = [at('you'), at('rival')];
+    // An even, early board: it plays on. Late (six squares taken): it settles.
+    expect(rivalTakesDraw({ ...base, cells: [y, null, null, null, null, null, null, null, r] })).toBe(false);
+    expect(rivalTakesDraw({ ...base, cells: [y, r, y, y, r, r, null, null, null] })).toBe(true);
+    // Only one side can still win the middle row: never when that is the rival, always when it is you.
+    expect(rivalTakesDraw({ ...base, cells: [y, r, y, r, r, null, y, y, r] })).toBe(false);
+    expect(rivalTakesDraw({ ...base, cells: [r, y, r, y, y, null, r, r, y] })).toBe(true);
     // Every line already holds both colours: nobody can win.
-    const dead = { ...base, cells: [at('you'), at('rival'), at('you'), at('you'), at('rival'), at('rival'), at('rival'), at('you'), null] };
+    const dead = { ...base, cells: [y, r, y, y, r, r, r, y, null] };
     expect(rivalTakesDraw(dead)).toBe(true);
   });
 });

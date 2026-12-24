@@ -74,6 +74,8 @@ const CHECK_BATCH = 8;
 /** How long the scripted search takes to find someone, then the live "match found" hold before the showdown. */
 const SEARCH_MS: [number, number] = [3500, 6000];
 const MATCH_FOUND_HOLD_MS = 4200;
+/** As in a live room: the silhouette turns into the rival, then the versus screen takes over. */
+const REVEAL_MS = 1500;
 /** The profile has no country; the prototype flags the player as Georgian. */
 const PLAYER_COUNTRY = 'ge';
 
@@ -131,7 +133,8 @@ const FALLBACK_CATEGORIES: Category[] = [
   ['Strikers', '⚽'], ['Defenders', '🛡️'], ['Captains', '©️'], ['Nicknames', '🏷️'],
 ].map(([name, icon], i) => ({ id: `${DEMO_CATEGORY}${i}`, name, icon, imageUrl: null }));
 
-export function ZoneMatchPrototype() {
+/** `asPlayed`: from the search on, as a player gets it: no page before it, no tools beside it. `versus`: the live match's own versus screen. */
+export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: boolean; versus?: (you: string, rival: string) => ReactNode }) {
   const { locale } = useLocale();
   const { player: profile } = usePlayer();
   // min_questions drops non-quiz and campaign-only categories; ranked question pools are checked below.
@@ -140,8 +143,8 @@ export function ZoneMatchPrototype() {
   // Playtesting: with timers off nothing moves on by itself; the Next button (or both sides acting) does.
   // Kept in localStorage so it survives a reload; the server render always has timers on.
   const timersOff = useSyncExternalStore(subscribeTimersOff, readTimersOff, () => false);
-  const [screen, setScreen] = useState<'start' | 'search' | 'match'>('start');
-  const [search, setSearch] = useState<{ startedAt: number; found: boolean } | null>(null);
+  const [screen, setScreen] = useState<'start' | 'search' | 'match'>(asPlayed ? 'search' : 'start');
+  const [search, setSearch] = useState<{ startedAt: number; found: boolean } | null>(() => (asPlayed ? { startedAt: Date.now(), found: false } : null));
   const muted = useMuted();
   const [state, dispatch] = useReducer(reducer, IDLE);
   const goals = useGoalLog(state);
@@ -246,14 +249,14 @@ export function ZoneMatchPrototype() {
   useEffect(() => {
     if (screen !== 'search' || searchFound === null || searchStartedAt === null) return;
     if (searchFound) {
-      const id = window.setTimeout(startMatch, MATCH_FOUND_HOLD_MS);
+      const id = window.setTimeout(startMatch, asPlayed ? REVEAL_MS : MATCH_FOUND_HOLD_MS);
       return () => window.clearTimeout(id);
     }
     if (!poolReady) return;
     const wait = Math.max(0, searchStartedAt + between(SEARCH_MS) - Date.now());
     const id = window.setTimeout(() => setSearch((s) => (s ? { ...s, found: true } : s)), wait);
     return () => window.clearTimeout(id);
-  }, [screen, searchFound, searchStartedAt, poolReady, startMatch]);
+  }, [screen, searchFound, searchStartedAt, poolReady, startMatch, asPlayed]);
 
   const onToggleMute = useCallback(() => void toggleMute(), []);
 
@@ -266,7 +269,7 @@ export function ZoneMatchPrototype() {
     const fallbackMcqs = [
       ...[...TRAINING_QUESTIONS, ...TRAINING_PENALTY_QUESTIONS].map((q) => localizeTrainingQuestion(q, locale)),
       ...getDemoGameQuestions(locale as Locale),
-    ];
+    ].filter(isPlayableMcq);
     const mcqByCategory: Record<string, GameQuestion[]> = {};
     matchCategories.forEach((category, i) => {
       // A sample category has no questions of its own: it draws from the sample questions.
@@ -283,13 +286,13 @@ export function ZoneMatchPrototype() {
 
   // The clock that drives every timed transition (dev "timers off" holds everything).
   useEffect(() => {
-    if (state.advanceAt === null || timersOff) return;
+    if (state.advanceAt === null || (timersOff && !asPlayed)) return;
     const id = window.setTimeout(
       () => dispatch({ type: 'ADVANCE', content: contentRef.current, now: Date.now() }),
       Math.max(0, state.advanceAt - Date.now()),
     );
     return () => window.clearTimeout(id);
-  }, [state.advanceAt, state.seq, timersOff]);
+  }, [state.advanceAt, state.seq, timersOff, asPlayed]);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 250);
@@ -348,7 +351,8 @@ export function ZoneMatchPrototype() {
   useEffect(() => {
     if (openMcqKey === null) return;
     const s = stateRef.current;
-    const wanted = Math.min(between(SKILLS[skill].delayMs) * 0.75, MCQ_MS - 300);
+    // From when the answers show, and in time.
+    const wanted = Math.max(0, (s.mcq?.startedAt ?? 0) - Date.now()) + Math.min(between(SKILLS[skill].delayMs) * 0.75, MCQ_MS - 300);
     const delay = Math.min(wanted, Math.max(300, (s.mcq?.deadline ?? Infinity) - Date.now() - 300));
     const id = window.setTimeout(() => {
       const latest = stateRef.current;
@@ -411,8 +415,10 @@ export function ZoneMatchPrototype() {
     );
   } else if (screen === 'search' && search) {
     body = (
-      <SearchStadium3D self={playerSeat} deck={[]} startedAt={search.startedAt} opponent={search.found ? opponentSeat : null} onCancel={toStart} />
+      <SearchStadium3D self={playerSeat} deck={[]} startedAt={search.startedAt} opponent={search.found ? opponentSeat : null} reveal={asPlayed && search.found} onCancel={toStart} />
     );
+  } else if (state.stage === 'showdown' && versus) {
+    body = versus(playerSeat.name, opponentSeat.name);
   } else if (state.stage === 'showdown') {
     body = (
       <ShowdownScreen
@@ -518,7 +524,7 @@ export function ZoneMatchPrototype() {
   return (
     <div className="min-h-dvh bg-surface-page text-white" data-zm-stage={screen === 'match' ? state.stage : screen} data-zm-step={state.battleStep}>
       <ZoneMatchSeedContext.Provider value={matchSeed}>{body}</ZoneMatchSeedContext.Provider>
-      <DevPanel
+      {!asPlayed && <DevPanel
         skill={skill}
         onSkill={setSkill}
         feed={screen === 'match' ? state.feed : []}
@@ -527,7 +533,7 @@ export function ZoneMatchPrototype() {
         timersOff={timersOff}
         onTimersOff={writeTimersOff}
         onPenalties={startPenalties}
-      />
+      />}
     </div>
   );
 }
@@ -550,8 +556,9 @@ function categoryQuestionsQuery(categoryId: string, locale: string) {
   return getQuestionsListQuery({ category_id: categoryId, status: 'published', type: 'mcq_single', page: 1, limit: MCQ_FETCH_LIMIT }, locale);
 }
 
+/** Kick Off has no picture questions. */
 function isPlayableMcq(question: GameQuestion): boolean {
-  return question.options.length === 4 && question.correctIndex >= 0 && question.correctIndex < 4;
+  return !question.image && question.options.length === 4 && question.correctIndex >= 0 && question.correctIndex < 4;
 }
 
 /** The live results hero + match stats, as the training match uses them. */
@@ -610,6 +617,7 @@ export function FullTime({
             label={endLabel}
             playerScore={mine}
             opponentScore={theirs}
+            pens={left || idle ? null : pens}
             countsForm={playAgainLabel !== 'rematch'}
             friendId={opponent.friendId}
           />

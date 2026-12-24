@@ -25,11 +25,11 @@ const room = {
   leave: vi.fn(), nowMs: () => Date.now(), resendRetained: vi.fn(), isSlotBusy: () => !lost.now, isSlotPending: (slot: string) => held.has(slot),
   send: vi.fn((c: { type: string; key: number; index: number }) => { held.add(`answer:${c.key}:${c.index}`); }),
 };
-const board = (deadline: number) => (
+const board = (deadline: number, checkField = "tapCheck") => (
   <ZoneMatchBoard snapshot={{ matchId: "m1", seats: [seat(0), seat(1)] } as never} room={room as never} error={null}
-    view={{ phase: "match", you: 0, idleForfeitAt: null, loadoutIn: { you: true, them: true }, answerCheck: { key: 7, salt: "s", tag: answerTag("s", RIGHT) },
+    view={{ phase: "match", you: 0, idleForfeitAt: null, loadoutIn: { you: true, them: true }, [checkField]: { key: 7, salt: "s", tag: answerTag("s", RIGHT) },
       match: { stage: "play", round: 3, battleStep: "mcq", advanceAt: null, numeric: null, deck: { player: [], opponent: [] }, choice: {}, played: { player: [], opponent: [] },
-        mcq: { key: 7, deadline, question: { id: "q7", correctIndex: -1 }, answers: { player: null, opponent: null }, firstMiss: { player: null, opponent: null }, hidden: { player: [], opponent: [] } } } } as unknown as ZoneMatchServerView} />
+        mcq: { key: 7, startedAt: NOW, deadline, question: { id: "q7", correctIndex: -1 }, answers: { player: null, opponent: null }, firstMiss: { player: null, opponent: null }, hidden: { player: [], opponent: [] } } } } as unknown as ZoneMatchServerView} />
 );
 const shown = () => screen.getByTestId("shown").textContent;
 const tap = (i: number) => fireEvent.click(screen.getByText(`option ${i}`));
@@ -38,8 +38,8 @@ describe("an answer in Kick Off, before the server has replied", () => {
   beforeEach(() => { vi.useFakeTimers({ now: NOW }); held.clear(); lost.now = false; room.send.mockClear(); room.resendRetained.mockReset(); });
   afterEach(() => vi.useRealTimers());
 
-  it("shows right or wrong at once", () => {
-    render(board(NOW + 10_000));
+  it.each([["tapCheck", "now"], ["answerCheck", "before the reading time"]])("shows right or wrong at once (%s, servers %s)", (field) => {
+    render(board(NOW + 10_000, field));
     tap(RIGHT);
     expect(shown()).toBe("1:correct");
     expect(room.send).toHaveBeenCalledWith({ type: "answer", key: 7, index: 1 });

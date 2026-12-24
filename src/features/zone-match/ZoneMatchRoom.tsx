@@ -70,7 +70,9 @@ export interface ZoneMatchServerView {
   idleForfeitAt?: number | null;
   /** The players drafted their categories (engine version 4). */
   chosenCategories?: boolean;
-  /** Holds a tap on the open question against the right option (absent on older servers): right or wrong at once. */
+  /** Holds a tap on the open question against the right option: right or wrong at once. */
+  tapCheck?: AnswerCheck;
+  /** The same, from servers without the reading time. */
   answerCheck?: AnswerCheck;
   /** Version 5: both seats' celebration, tifo (theirs from the coin toss on). */
   loadouts?: ZoneSeatLoadouts;
@@ -266,7 +268,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
       m = { ...m, deck: { player: [], opponent: [] }, played: { player: [], opponent: [] }, used: { player: [], opponent: [] }, cardEvents: [] };
     }
     if (m.mcq && answerPending && pendingAnswer && !m.mcq.hidden.player.includes(pendingAnswer.index)) {
-      m = { ...m, mcq: { ...m.mcq, answers: { ...m.mcq.answers, player: pendingAnswer.index }, mine: pendingAnswer.instant ? instantResult(view.answerCheck, m.mcq.key, pendingAnswer.index) : undefined } };
+      m = { ...m, mcq: { ...m.mcq, answers: { ...m.mcq.answers, player: pendingAnswer.index }, answeredAt: { ...m.mcq.answeredAt, player: pendingAnswer.at }, mine: pendingAnswer.instant ? instantResult(view.tapCheck ?? view.answerCheck, m.mcq.key, pendingAnswer.index) : undefined } };
     }
     if (m.numeric && !m.numeric.result && m.numeric.guesses.player.value === null && pendingGuess?.key === m.numeric.key
       && open(pendingGuess)) {
@@ -303,7 +305,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     return m;
     // `tick.half` re-derives it on the half second while a tap's window can still close.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view.match, view.answerCheck, pendingAnswer, pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, answerPending, clock, tick.half, tick.bans]);
+  }, [view.match, view.tapCheck, view.answerCheck, pendingAnswer, pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, answerPending, clock, tick.half, tick.bans]);
   const timeLeft = tick.timeLeft;
   const send = room.send;
   // The board stays on your first tap, so a lost one is sent again without waiting for another tap.
@@ -322,9 +324,9 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     if (state.mcq?.question.id !== questionId) return;
     // A second tap while the first is in flight or locked is ignored (the server would refuse it).
     if (answerPending || !canAnswer(state.mcq, index)) return;
-    const { key, deadline, squeeze } = state.mcq;
+    const { key, startedAt, deadline, squeeze } = state.mcq;
     // The server's time now, not the clock's last tick.
-    const at = room.nowMs();
+    const at = Math.max(room.nowMs(), startedAt);
     // In the last moments the answer may arrive too late to count: then the server speaks first.
     setPendingAnswer({ key, index, at, instant: at < deadline - (squeeze?.player ?? 0) - INSTANT_MARGIN_MS });
     answerSentAt.current = performance.now();

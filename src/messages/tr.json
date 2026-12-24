@@ -2331,11 +2331,6 @@
     "later": "Daha sonra",
     "error": "Fragman yüklenemedi."
   },
-  "announcements": {
-    "sectionTitle": "Haberler",
-    "rpRebalanceTitle": "Sıralama Puanı Sistemi Güncellemesi",
-    "rpRebalanceBody": "Arkadaşlar, Dünya Kupası etkinliği başladıktan sonra Sıralama puanı sisteminde küçük bir hata tespit ettik. Özellikle, Yerleştirme maçları (ilk 3 maç) sırasında oyuncular amaçlanandan daha fazla puan alıyordu.\n\nHata tamamen düzeltildi ve Sıralama puanı sistemi artık orijinal olarak tasarlandığı gibi çalışıyor.\n\nBu nedenle, liderlik tablosunu tüm katılımcılar için adil ve doğru tutmak amacıyla bazı oyuncuların dereceleri ve Sıralama puanları galibiyet/mağlubiyet geçmişlerine göre otomatik olarak düzeltildi.\n\nVerdiğimiz rahatsızlıktan dolayı özür dileriz. 🙏\n\nGüncellenmiş Sıralama puanı sistemi ve kuralları, liderlik tablosu sayfasındaki Kurallar bölümünde bulunabilir.\n\nDünya Kupası etkinliğinde bol şans! 🏆⚽"
-  },
   "feedback": {
     "contactUs": "Bize ulaş",
     "title": "Bize ulaş",

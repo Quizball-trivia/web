@@ -69,10 +69,10 @@ export const soloGiveUp = (list: SimList, s: TenableSoloState): TenableSoloState
 
 // ── Rooms ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export const ROOM_LIVES = 2;
+export const ROOM_LIVES = 3;
 export const TURN_MS = 20_000;
 export const INTRO_MS = 3_000;
-export const LIST_END_MS = 5_000;
+export const LIST_END_MS = 6_000;
 
 export interface RoomSim { lists: SimList[]; view: TenableView; now: number }
 

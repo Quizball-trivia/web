@@ -5,6 +5,7 @@ import { newRoom, newSolo, roomJoker, roomPick, roomTick, soloJoker, soloNext, s
 import type { DfRoomView, DfSoloState } from "@/features/dato-falso/datoFalso.view";
 import { DailyIntro } from "@/features/wordgames/daily/WordDailyShell";
 import { Frame } from "@/features/wordgames/ui";
+import { OnOddRoomStage, OnOddSoloStage } from "./onStage";
 import { DatoFalsoRoomSim, DatoFalsoSoloSim, boardStandIn, dfRoomSnapshot, type DfRoomConfig } from "./DatoFalsoSim";
 import { INVENTED_DECK as DECK } from "./fixtures/datoFalso.deck";
 import { scenario, type Scenario, type ScenarioContext } from "./types";
@@ -44,7 +45,8 @@ const soloScreen = (id: string, name: string, screen: SoloData["screen"], state:
   scenario<SoloData>({
     id, name, data: { screen, state, secondsLeft },
     render: (d, ctx) => (
-      <Frame lang={ctx.locale}>
+      <OnOddSoloStage state={d.state} on={d.screen === "play"} locale={ctx.locale}>
+      <Frame lang={ctx.locale} clear={d.screen === "play"}>
         {d.screen === "intro" ? (
           <DailyIntro game={datoFalsoDailyGame(ctx.locale)} locale={ctx.locale} number={3} status="new" busy={false} notice={null} guestOnPastBoard={false} guestLockedOut={false}
             friends={friendsStandIn(ctx)} onStart={() => ctx.log("onStart")} onArchive={() => ctx.log("onArchive")} onExit={() => ctx.log("onExit")} />
@@ -57,6 +59,7 @@ const soloScreen = (id: string, name: string, screen: SoloData["screen"], state:
             onArchive={() => ctx.log("onArchive")} onExit={() => ctx.log("onExit")} />
         )}
       </Frame>
+      </OnOddSoloStage>
     ),
   });
 
@@ -109,12 +112,16 @@ const roomScreen = (id: string, name: string, sim: RoomSim, secondsLeft = 12) =>
     id, name, data: { view: viewFor(sim, 0), n: sim.seats.length, secondsLeft },
     render: (d, ctx) => {
       const snapshot = dfRoomSnapshot(d.n, d.view, Object.fromEntries(d.view.seats.filter((s) => s.status !== "in").map((s) => [s.seat, s.status])) as Record<number, "away" | "withdrawn">);
-      if (d.view.phase === "over") return <DatoFalsoResults view={d.view} snapshot={snapshot} locale={ctx.locale} onRoom={() => ctx.log("onRoom")} onExit={() => ctx.log("onExit")} />;
+      if (d.view.phase === "over") return <OnOddRoomStage view={d.view} snapshot={snapshot} locale={ctx.locale}><DatoFalsoResults view={d.view} snapshot={snapshot} locale={ctx.locale} onRoom={() => ctx.log("onRoom")} onExit={() => ctx.log("onExit")} /></OnOddRoomStage>;
       const link: DfRoomLink = {
         send: (c) => { ctx.log("send", c); return true; }, nowMs: () => (d.view.deadline ? Date.parse(d.view.deadline) - d.secondsLeft * 1000 : T0),
         inFlight: 0, retained: null, connected: true, resendRetained: () => undefined, leave: () => ctx.log("leave"),
       };
-      return <Frame lang={ctx.locale} wide={d.view.format === "party"}><DatoFalsoBoard view={localRoom(d.view, ctx.locale)} snapshot={snapshot} room={link} locale={ctx.locale} error={null} /></Frame>;
+      return (
+        <OnOddRoomStage view={d.view} snapshot={snapshot} locale={ctx.locale} nowMs={link.nowMs}>
+          <Frame lang={ctx.locale} wide={d.view.format === "party"} clear><DatoFalsoBoard view={localRoom(d.view, ctx.locale)} snapshot={snapshot} room={link} locale={ctx.locale} error={null} /></Frame>
+        </OnOddRoomStage>
+      );
     },
   });
 

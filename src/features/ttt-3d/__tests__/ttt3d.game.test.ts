@@ -82,6 +82,16 @@ describe('3D Tic-Tac-Toe mock game', () => {
     expect(reduce(s, { type: 'requestDraw', now: INTRO_MS + 1100 })).toBe(s);
   });
 
+  it('ends a board nobody can win any more, before it is full', () => {
+    const at = (by: 'you' | 'rival') => ({ by, name: by });
+    const s = { ...live(initialState(0), INTRO_MS), cells: [at('you'), at('rival'), at('you'), at('you'), at('rival'), at('rival'), at('rival'), null, null] };
+    const name = pickName(s, 7, () => 0, 1);
+    const next = reduce(s, { type: 'answer', cell: 7, name, now: INTRO_MS + 100 });
+    expect(next.cells[8]).toBeNull();
+    expect(next.status).toBe('drawn');
+    expect(next.series.draws).toBe(1);
+  });
+
   it('plays the rival to win, else to block', () => {
     const cells: TttState['cells'] = Array(9).fill(null);
     cells[0] = { by: 'you', name: 'a' };

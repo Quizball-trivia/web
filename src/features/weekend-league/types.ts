@@ -102,13 +102,6 @@ export interface WeekendLeagueState {
 
 // ── Gameplay (mock quiz) ────────────────────────────────────────────────────
 
-export interface MCQuestion {
-  id: string;
-  prompt: string;
-  options: string[]; // 4 choices
-  correctIndex: number;
-}
-
 export interface QuizOutcome {
   /** Total points: POINTS_PER_CORRECT per correct + seconds-remaining speed bonus. */
   score: number;

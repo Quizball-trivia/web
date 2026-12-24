@@ -31,11 +31,12 @@ const ON = "bg-brand-yellow text-black hover:bg-brand-yellow";
 /**
  * The Sky Shot scene on its own (development only): every height, kick, outfit and ball without a server run.
  * `?rest=N` starts with N points banked, `?tools=0` starts with the tools hidden, `?points=N` (0: a miss) fires that kick a moment after load,
- * `?ball=<id>` shows a shop ball instead of yours, `?flag=<code>` plants that country on the Moon (`?flag=` none: ours).
+ * `?bar=0` shows the scene alone (Game Studio), `?ball=<id>` shows a shop ball instead of yours, `?flag=<code>` plants that country on the Moon (`?flag=` none: ours).
  */
 function Lab() {
   const params = useSearchParams();
   const auto = params.get("points");
+  const bare = params.get("bar") === "0";
   const { avatarCustomization } = usePlayerAvatar();
   // null: your own equipped ball, as the game plays it.
   const [ball, setBall] = useState<BallStyle | null>(() => BALL_STYLES.find((s) => s.id === params.get("ball"))?.id ?? null);
@@ -45,7 +46,7 @@ function Lab() {
   const [kick, setKick] = useState<SkyShotKick | null>(null);
   const [apex, setApex] = useState<string | null>(null);
   const [queue, setQueue] = useState<number[]>([]);
-  const [open, setOpen] = useState(() => params.get("tools") !== "0");
+  const [open, setOpen] = useState(() => !bare && params.get("tools") !== "0");
   const altitude = useRef<HTMLSpanElement>(null);
   const onAltitude = useCallback((metres: number) => { if (altitude.current) altitude.current.textContent = formatAltitude(metres); }, []);
 
@@ -83,14 +84,14 @@ function Lab() {
       <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={7} rest={rest} kick={kick} cover={open ? Math.max(cover, 0.46) : cover} ball={ball ?? undefined} flag={flagParam === null ? undefined : flagParam || null} onAltitude={onAltitude} onApex={setApex} />
       {cover > 0 && <div className="pointer-events-none absolute inset-x-0 bottom-0 rounded-t-[32px] border-t border-white/15 bg-skyshot-night/80" style={{ height: `${cover * 100}%` }} />}
 
-      <div className="pointer-events-none absolute left-3 top-3 rounded-2xl bg-black/60 px-3 py-2 text-xs font-bold tabular-nums">
+      {!bare && <div className="pointer-events-none absolute left-3 top-3 rounded-2xl bg-black/60 px-3 py-2 text-xs font-bold tabular-nums">
         <p className="text-2xl font-black"><span ref={altitude} data-sky-shot-altitude>{formatAltitude(metresAt(heightOfScore(rest)))}</span></p>
         <p>score {score} / {MAX_SCORE} · banked {rest}</p>
         <p>gear: {zone}</p>
         <p>{kick ? `kick ${kick.points === 0 ? "miss" : `+${kick.points}`}${landed ? " (landed)" : ""}` : "waiting"}</p>
         {queue.length > 0 && <p>run: {queue.length} kick{queue.length === 1 ? "" : "s"} to go</p>}
-      </div>
-      <button type="button" className={cn(CHIP, "absolute right-3 top-3 bg-black/60")} onClick={() => setOpen((was) => !was)}>{open ? "Hide tools" : "Tools"}</button>
+      </div>}
+      {!bare && <button type="button" className={cn(CHIP, "absolute right-3 top-3 bg-black/60")} onClick={() => setOpen((was) => !was)}>{open ? "Hide tools" : "Tools"}</button>}
 
       {open && (
         <div className="absolute inset-x-0 bottom-0 max-h-[46%] space-y-3 overflow-y-auto rounded-t-3xl border-t border-white/15 bg-black/75 p-3 backdrop-blur-md" data-sky-shot-lab>
