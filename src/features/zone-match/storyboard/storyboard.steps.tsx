@@ -255,7 +255,7 @@ const FLOW: StoryStep[] = [
     render: room({ build: (b) => toNumber(b).start().wait(2500).guess('player', 85).snap().wait(1500).guess('opponent', 70).snap(), freezeAt: 2000 }) },
   { id: 'number-sky', chapter: '5', title: 'Number reveal · sky shot', status: 'live', file: F.sky, dual: true,
     caption: 'Both kick a ball up the number scale; the closer one wins the duel, then the result (here you were closer: advance).',
-    render: room({ build: (b) => toNumber(b).wait(2500).guess('player', 85).wait(1500).guess('opponent', 70).wait(600).advance().start().wait(6000).advance().snap() }), loop: 12000 },
+    render: room({ build: (b) => toNumber(b).start().wait(2500).guess('player', 85).snap().wait(1500).guess('opponent', 70).wait(600).advance().snap().wait(6000).advance().snap() }), loop: 17000 },
   { id: 'hud-late', chapter: '5', title: 'HUD · score, round, attacks left', status: 'live', file: `${F.hand} (AttackCounter) · PossessionMatchViewport`, dual: true,
     caption: 'Round 9 of 10, 1–2: balls under each score count the attacks left; yours says "Last attack". No half-time — one continuous 10-round match.',
     render: room({ build: (b) => lateMatch(b).start(), freezeAt: 1500 }) },

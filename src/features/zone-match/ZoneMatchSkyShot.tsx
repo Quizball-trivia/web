@@ -10,7 +10,7 @@
  * from the moment it mounts (the director's sky clock starts then too).
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { formatValue } from '@/features/aproximado/aproximado.copy';
 import type { DuelReason, DuelSide } from '@/features/numeric-question/numericDuel';
@@ -90,30 +90,35 @@ const decelerate = (k: number) => 1 - (1 - k) ** 2;
 const clamp01 = (k: number) => Math.min(1, Math.max(0, k));
 
 /** Where each player's feet are on screen, from their cut-outs (or fixed columns without the 3D view). */
-function measureLanes(): Lanes {
+function measureLanes(foot: number): Lanes {
   const width = window.innerWidth;
   const height = window.innerHeight;
-  const fallback: Lanes = { x: { player: width * 0.36, opponent: width * 0.64 }, launch: height * 0.86 };
+  const fallback: Lanes = { x: { player: width * 0.36, opponent: width * 0.64 }, launch: Math.min(height * 0.86, height - foot) };
   const rects = SIDES.map((side) => document.querySelector(`[data-zm-cutout="${side}"]`)?.getBoundingClientRect() ?? null);
-  if (rects.some((rect) => !rect || rect.width === 0)) return fallback;
+  // Drawn but not placed on the pitch yet (the match opened on this reveal): both still stand at the same spot.
+  if (rects.some((rect) => !rect || rect.width === 0) || rects[0]!.left === rects[1]!.left) return fallback;
   const [p, o] = rects as DOMRect[];
   const feet = (rect: DOMRect) => rect.top + rect.height * CUTOUT_BASE;
-  return { x: { player: p.left + p.width / 2, opponent: o.left + o.width / 2 }, launch: Math.min(height - 24, Math.max(feet(p), feet(o)) - 8) };
+  return { x: { player: p.left + p.width / 2, opponent: o.left + o.width / 2 }, launch: Math.min(height - Math.max(24, foot), Math.max(feet(p), feet(o)) - 8) };
 }
 
 /**
  * Seconds since mount, every frame until `until`, and the launch lanes: followed while the figures glide into place for
  * the kick, then held where the balls left the boots.
  */
-function useSkyClock(until: number): { t: number; lanes: Lanes | null } {
+function useSkyClock(until: number, foot: number): { t: number; lanes: Lanes | null } {
   const [clock, setClock] = useState<{ t: number; lanes: Lanes | null }>({ t: 0, lanes: null });
+  const footRef = useRef(foot);
+  useLayoutEffect(() => {
+    footRef.current = foot;
+  }, [foot]);
   useEffect(() => {
     const start = performance.now();
     let lanes: Lanes | null = null;
     let raf = 0;
     const tick = () => {
       const t = (performance.now() - start) / 1000;
-      if (!lanes || t < SKY_KICK_AT) lanes = measureLanes();
+      if (!lanes || t < SKY_KICK_AT) lanes = measureLanes(footRef.current);
       setClock({ t, lanes });
       if (t < until) raf = requestAnimationFrame(tick);
     };
@@ -129,6 +134,7 @@ export function SkyShot({
   unit,
   opponentName,
   top,
+  foot = 0,
 }: {
   result: Result;
   precision: number;
@@ -136,6 +142,8 @@ export function SkyShot({
   opponentName: string;
   /** The sky's ceiling: just under the HUD. */
   top: number;
+  /** Room kept at the foot of the screen for the result box: the balls and their labels stay above it. */
+  foot?: number;
 }) {
   const { c } = useZoneCopy();
   const { t: translate, locale } = useLocale();
@@ -144,12 +152,12 @@ export function SkyShot({
   // Both balls are yours: every ball in your view wears your skin.
   const ball = useMatchBallImage();
 
-  const { t, lanes } = useSkyClock(SKY_KICK_AT + CLIMB_S + VERDICT_AFTER + 0.6);
+  const { t, lanes } = useSkyClock(SKY_KICK_AT + CLIMB_S + VERDICT_AFTER + 0.6, foot);
   if (!lanes) return null;
 
-  // Room under the HUD for the verdict.
-  const ceiling = top + 78;
-  const floor = Math.max(ceiling + 120, lanes.launch);
+  // Room under the HUD for the verdict; a very short screen (a phone on its side) gives that up before the flight.
+  const floor = lanes.launch;
+  const ceiling = Math.min(top + 78, Math.max(floor - 120, Math.min(top, floor - 60)));
   const yOf = (value: number) => floor - ((value - scale.bottom) / (scale.top - scale.bottom)) * (floor - ceiling);
   const answerY = yOf(result.answer);
 
@@ -231,7 +239,7 @@ export function SkyShot({
 
         {/* The answer: a gold line across both flights. */}
         <div
-          className="absolute h-[3px] -translate-y-1/2 rounded-full"
+          className="absolute h-[3px] rounded-full"
           style={{
             left: lineFrom,
             width: lineTo - lineFrom,
@@ -244,7 +252,7 @@ export function SkyShot({
         />
         {/* A compact flag between the two flights, so a ball landing on the line stays clear of it. */}
         <div
-          className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-xl px-2 py-0.5 text-center tabular-nums shadow-[0_4px_16px_rgba(0,0,0,0.5)]"
+          className="absolute flex flex-col items-center rounded-xl px-2 py-0.5 text-center tabular-nums shadow-[0_4px_16px_rgba(0,0,0,0.5)]"
           style={{ ...poppins, left: mid, top: answerY, background: GOLD, color: INK, opacity: clamp01(t / 0.4), transform: `translate(-50%, -50%) scale(${flare ? 1.12 : 1})`, maxWidth: Math.max(64, right - left - 56) }}
           data-zm-sky-answer
         >
@@ -373,7 +381,7 @@ export function SkyShot({
               )}
               {won && (
                 <span
-                  className="absolute -translate-x-1/2 whitespace-nowrap rounded-lg px-2.5 py-1 text-sm uppercase text-white shadow-[0_6px_18px_rgba(0,0,0,0.5)]"
+                  className="absolute whitespace-nowrap rounded-lg px-2.5 py-1 text-sm uppercase text-white shadow-[0_6px_18px_rgba(0,0,0,0.5)]"
                   style={{
                     ...poppins,
                     left: x,
@@ -393,7 +401,7 @@ export function SkyShot({
         {/* The verdict, under the sky. */}
         {showVerdict && (
           <div
-            className="absolute -translate-x-1/2 whitespace-nowrap rounded-[18px] border-2 border-white/70 px-5 py-1.5 text-center shadow-[0_8px_30px_rgba(0,0,0,0.45)]"
+            className="absolute whitespace-nowrap rounded-[18px] border-2 border-white/70 px-5 py-1.5 text-center shadow-[0_8px_30px_rgba(0,0,0,0.45)]"
             style={{
               left: mid,
               top: top + 6,
