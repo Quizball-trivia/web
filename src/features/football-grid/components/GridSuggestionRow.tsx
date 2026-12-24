@@ -13,7 +13,7 @@ import { FootballGridPortrait } from './FootballGridPortrait';
 /**
  * One footballer in the name suggestions: his photo, his name, and what tells him from a namesake (flag, year of
  * birth, position). `facts` is false where those would give a "Prove it" quiz away: then only two footballers of the
- * very same name keep them, since nothing else can tell those apart.
+ * very same name keep one of them, the year of birth (the country where no year is known), to be told apart by.
  */
 export function GridSuggestionRow({ player, locale, active, facts, portrait }: {
   player: GridTypeaheadPlayer;
@@ -26,8 +26,8 @@ export function GridSuggestionRow({ player, locale, active, facts, portrait }: {
   const copy = GRID_FEEDBACK_COPY[locale];
   const name = localizedPlayerName(locale, player.nameEn, player);
   const shown = facts || Boolean(player.twin);
-  const flag = shown ? nationFlag(player, locale) : null;
-  const position = shown && player.pos ? copy[`pos${player.pos}`] : null;
+  const flag = facts || (shown && !player.born) ? nationFlag(player, locale) : null;
+  const position = facts && player.pos ? copy[`pos${player.pos}`] : null;
   const born = shown && player.born ? fillFeedback(copy.bornIn, { n: player.born }) : null;
   const details = [born, position].filter(Boolean).join(' · ');
   return (

@@ -2290,7 +2290,7 @@ export function FootballGridTurnPanel({
    * tap only fills the box, as on the surfaces that still work that way.
    */
   onPick?: (text: string, player: GridTypeaheadPlayer) => void;
-  /** False where a footballer's country, age and position would give a "Prove it" quiz away: namesakes keep them. */
+  /** False where a footballer's country, age and position would give a "Prove it" quiz away: namesakes keep their year of birth. */
   suggestionFacts?: boolean;
   /** Dev labs with invented footballers: the face drawn for a suggestion instead of a photo. */
   renderSuggestionPortrait?: (player: GridTypeaheadPlayer) => ReactNode;
@@ -2538,7 +2538,9 @@ export function FootballGridTurnPanel({
                           type="button"
                           onMouseDown={(event) => event.preventDefault()}
                           onClick={() => pickSuggestion(index)}
-                          onMouseEnter={() => setHighlightIndex(index)}
+                          // Where a pick answers at once, only the arrow keys choose what Enter sends: a list that opens under
+                          // a resting mouse must not.
+                          onMouseEnter={onPick ? undefined : () => setHighlightIndex(index)}
                           data-grid-anchor="suggestion"
                           className="block w-full"
                         >
