@@ -2,8 +2,6 @@ import type { CardKind } from "./codenames.view";
 
 export interface CodenamesCopy {
   brand: readonly [string, string];
-  tag: string;
-  lines: readonly string[];
   kinds: Record<CardKind, string>;
   yourTeam: string;
   rivalTeam: string;
@@ -20,11 +18,11 @@ export interface CodenamesCopy {
   clueRule: string;
   nameKinds: Record<"player" | "manager" | "club" | "nation" | "stadium" | "word", string>;
   clueUsed: string;
-  /** Word boards. */
   words: { placeholder: string; rule: string; onBoard: (word: string) => string; onBoardAny: string; scoutKeyNote: string; tag: string; lines: string[]; starts: string; otherCards: string; wordsIn: string; practiceTag: string; newBoard: string; unavailable: string; endComplete: string };
-  board: { label: string; pictures: string; words: string; picturesNote: string; wordsNote: string; hostPicks: string };
+  /** What the boards are called: "Words". */
+  boardName: string;
   /** The Play screen's Codenames dialog (members). */
-  modal: { tagline: string; pickBoard: string; daily: string; rules: string; rulesTitle: string; rulesList: string[]; onlineSoon: string };
+  modal: { tagline: string; daily: string; rules: string; rulesTitle: string; rulesList: string[]; onlineSoon: string };
   /** The room's turn timer: the host's pick in the lobby and the clock in play. */
   timer: { label: string; off: string; option: (seconds: number) => string; note: string; hostPicks: string; timeUp: string; secondsLeft: (n: number) => string };
   /** The cards a Scout marks with a clue, shown when the game is over. */
@@ -61,7 +59,6 @@ export interface CodenamesCopy {
   leave: string;
   found: (n: number, total: number) => string;
   clueOf: (i: number, n: number) => string;
-  endComplete: string;
   endOwnGoal: string;
   endClues: string;
   why: string;
@@ -81,23 +78,14 @@ export interface CodenamesCopy {
   idleText: string;
   /** Over the result banner's two counts (cards each team still had to find). */
   cardsLeftTitle: string;
-  /** A finished run of today's board: the key and reasons wait for the day to close. */
-  answersLater: string;
-  /** Picture practice: an earlier daily board replayed on the device, unranked, with every reason at the end. */
-  picturePractice: { cta: string; title: string; note: string; unavailable: string };
+  /** Opens the extra boards from the daily. */
+  practiceCta: string;
   /** The daily's notes when another tab of the same run moved it on under the player's pick. */
   staleNotes: Record<"confirmAgain" | "notSent" | "clueChanged" | "cardTaken" | "finished" | "stopAgain", string>;
 }
 
 const en: CodenamesCopy = {
   brand: ["Football", "Codenames"],
-  tag: "Picture clues",
-  lines: [
-    "20 picture cards. 8 are yours, 7 the rival's, 4 neutral and one is the Own Goal.",
-    "The Scout gives one football clue and a number, like “Ferguson · 2”, “Real Madrid · 3” or “Hand of God · 1”. Find the cards it points to.",
-    "The bot gives 2 to 5 clues. For each you may flip up to its number + 1 cards: tap a card to pick it, tap it again to flip.",
-    "A right card keeps the clue going. A rival or neutral card ends it. The Own Goal ends the game.",
-  ],
   kinds: { mine: "Ours", theirs: "Rival", neutral: "Neutral", owngoal: "Own Goal" },
   yourTeam: "Your team",
   rivalTeam: "Rival",
@@ -116,21 +104,21 @@ const en: CodenamesCopy = {
   clueUsed: "Already used this game",
   words: { placeholder: "Type a clue…", rule: "Any word or name, plus how many cards it links. Not a word on the board, or part of one.", onBoard: (word) => `${word} is on the board`, onBoardAny: "That clue is a word on the board, or part of one", scoutKeyNote: "Only Scouts see the colours. Give one clue that links your green words.", tag: "Word clues", lines: [
       "25 football words, each with a second meaning. 9 are yours, 8 the rival's, 7 neutral and one is the Own Goal.",
-      "The Scout links your words with one clue and a number, like “Wedding · 3” for RICE, BEST and TIE.",
+      "The Scout links your words with one clue and a number, like “Pirate ship · 3” for CAPTAIN, HOOK and CHEST.",
       "The bot gives up to 4 clues. For each you may flip up to its number + 1 cards: tap a card to pick it, tap it again to flip.",
       "A right card keeps the clue going. A rival or neutral card ends it. The Own Goal ends the game.",
     ], starts: "starts · 9 cards", otherCards: "8 cards", wordsIn: "Words in English", practiceTag: "Practice · new board every time", newBoard: "New board", unavailable: "Word boards are not ready in this language yet. Try again later.", endComplete: "All 9 found!" },
-  board: { label: "Board", pictures: "Pictures", words: "Words", picturesNote: "20 football pictures", wordsNote: "25 two-meaning words", hostPicks: "The host picks the board." },
-  modal: { tagline: "One clue, many cards: find your team's cards before the rivals find theirs.", pickBoard: "Choose your board", daily: "Daily board", rules: "Rules", rulesTitle: "How to play", rulesList: [
+  boardName: "Words",
+  modal: { tagline: "One clue, many cards: find your team's cards before the rivals find theirs.", daily: "Daily board", rules: "Rules", rulesTitle: "How to play", rulesList: [
       "Two teams, Home and Away. Each has a Scout, the only one who sees which card is whose.",
-      "The Scout gives one clue and a number: “Real Madrid · 3” means three of your cards link to Real Madrid.",
+      "The Scout gives one clue and a number: “Pirate ship · 3” means three of your words link to pirates.",
       "Your team flips cards. A right card lets you go on, up to the number + 1. A neutral or rival card ends your turn.",
       "One card is the Own Goal: flip it and your team loses on the spot.",
       "The first team to find all its cards wins.",
-      "Pictures: 20 football drawings. Words: 25 words with a football meaning and an everyday one.",
-      "Alone, the bot is your Scout (Daily board). With friends, 2 to 8 players share a room.",
+      "The board is 25 words, each with a football meaning and an everyday one.",
+      "Alone, the bot is your Scout and gives up to 4 clues. The daily board counts for the leaderboard, and practice boards are there any time. With friends, 2 to 8 players share a room.",
     ], onlineSoon: "Online matches are coming soon. For now, play with friends." },
-  timer: { label: "Turn timer", off: "Off", option: (s) => (s >= 120 ? `${s / 60} min` : `${s} s`), note: "The Scout gets this long for the clue, then the team as long to guess.", hostPicks: "The host picks the board and the timer.", timeUp: "Out of time", secondsLeft: (n) => `${n} seconds left` },
+  timer: { label: "Turn timer", off: "Off", option: (s) => (s >= 120 ? `${s / 60} min` : `${s} s`), note: "The Scout gets this long for the clue, then the team as long to guess.", hostPicks: "The host sets the timer.", timeUp: "Out of time", secondsLeft: (n) => `${n} seconds left` },
   meant: { mark: "Tap your cards to show what the clue is for. Optional: only shown when the game ends.", marked: (n, count) => `${n} of ${count} marked`, clear: "Clear", title: "What each clue meant", none: "Not marked" },
   number: "Cards",
   youAreScout: "You're the Scout",
@@ -164,7 +152,6 @@ const en: CodenamesCopy = {
   leave: "Leave",
   found: (n, total) => `${n}/${total} found`,
   clueOf: (i, n) => `Clue ${i} of ${n}`,
-  endComplete: "All 8 found!",
   endOwnGoal: "Own Goal!",
   endClues: "Out of clues",
   why: "Why",
@@ -183,8 +170,7 @@ const en: CodenamesCopy = {
   idleTitle: "Game over: no moves",
   idleText: "Nobody played for four turns in a row, so the game ended without a winner.",
   cardsLeftTitle: "Cards left",
-  answersLater: "Every card, the rest of the clues and the reasons appear here when today's board closes.",
-  picturePractice: { cta: "Practice on another board", title: "Practice", note: "An earlier board, unranked. Every reason shows at the end.", unavailable: "No practice boards yet. Come back tomorrow." },
+  practiceCta: "Practice on another board",
   staleNotes: {
     confirmAgain: "The board changed in another tab. Your pick wasn't played: tap it again to confirm.",
     notSent: "Your pick wasn't played. Tap it again to confirm.",
@@ -197,13 +183,6 @@ const en: CodenamesCopy = {
 
 const es: CodenamesCopy = {
   brand: ["Codenames", "Futbolero"],
-  tag: "Pistas con imágenes",
-  lines: [
-    "20 cartas con dibujos. 8 son tuyas, 7 del rival, 4 neutrales y una es el Autogol.",
-    "El Ojeador da una pista futbolera y un número, como “Ferguson · 2”, “Real Madrid · 3” o “Mano de Dios · 1”. Encuentra las cartas que señala.",
-    "El bot da de 2 a 5 pistas. En cada una puedes dar vuelta hasta su número + 1 cartas: toca una carta para elegirla y tócala otra vez para darla vuelta.",
-    "Si aciertas, sigues con la pista. Una carta rival o neutral la termina. El Autogol termina la partida.",
-  ],
   kinds: { mine: "Nuestra", theirs: "Rival", neutral: "Neutral", owngoal: "Autogol" },
   yourTeam: "Tu equipo",
   rivalTeam: "Rival",
@@ -222,21 +201,21 @@ const es: CodenamesCopy = {
   clueUsed: "Ya se usó en esta partida",
   words: { placeholder: "Escribe una pista…", rule: "Cualquier palabra o nombre, y cuántas cartas une. No puede ser una palabra del tablero ni parte de una.", onBoard: (word) => `${word} está en el tablero`, onBoardAny: "Esa pista es una palabra del tablero o parte de una", scoutKeyNote: "Solo los Ojeadores ven los colores. Da una pista que una tus palabras verdes.", tag: "Pistas con palabras", lines: [
       "25 palabras futboleras, cada una con un segundo significado. 9 son tuyas, 8 del rival, 7 neutrales y una es el Autogol.",
-      "El Ojeador une tus palabras con una pista y un número, como “Ajedrez · 3” para TORRES, REINA y CASILLAS.",
+      "El Ojeador une tus palabras con una pista y un número, como “Naipes · 3” para PALO, MANO y AS.",
       "El bot da hasta 4 pistas. En cada una puedes dar vuelta hasta su número + 1 cartas: toca una carta para elegirla y tócala otra vez para darla vuelta.",
       "Si aciertas, sigues con la pista. Una carta rival o neutral la termina. El Autogol termina la partida.",
     ], starts: "empieza · 9 cartas", otherCards: "8 cartas", wordsIn: "Palabras en español", practiceTag: "Práctica · tablero nuevo cada vez", newBoard: "Tablero nuevo", unavailable: "Los tableros de palabras aún no están listos en este idioma. Prueba más tarde.", endComplete: "¡Las 9!" },
-  board: { label: "Tablero", pictures: "Imágenes", words: "Palabras", picturesNote: "20 dibujos futboleros", wordsNote: "25 palabras con doble sentido", hostPicks: "El anfitrión elige el tablero." },
-  modal: { tagline: "Una pista, varias cartas: encuentra las de tu equipo antes que el rival encuentre las suyas.", pickBoard: "Elige tu tablero", daily: "Tablero del día", rules: "Reglas", rulesTitle: "Cómo se juega", rulesList: [
+  boardName: "Palabras",
+  modal: { tagline: "Una pista, varias cartas: encuentra las de tu equipo antes que el rival encuentre las suyas.", daily: "Tablero del día", rules: "Reglas", rulesTitle: "Cómo se juega", rulesList: [
       "Dos equipos, Local y Visitante. Cada uno tiene un Ojeador, el único que sabe de quién es cada carta.",
-      "El Ojeador da una pista y un número: “Real Madrid · 3” quiere decir que tres de tus cartas tienen que ver con el Real Madrid.",
+      "El Ojeador da una pista y un número: “Naipes · 3” quiere decir que tres de tus palabras tienen que ver con los naipes.",
       "Tu equipo da vuelta cartas. Si aciertas, sigues, hasta el número + 1. Una carta neutral o del rival termina tu turno.",
       "Una carta es el Autogol: si la das vuelta, tu equipo pierde en el acto.",
       "Gana el primer equipo que encuentra todas sus cartas.",
-      "Imágenes: 20 dibujos futboleros. Palabras: 25 palabras con un sentido futbolero y otro de todos los días.",
-      "Solo, el bot es tu Ojeador (Tablero del día). Con amigos, de 2 a 8 jugadores en una sala.",
+      "El tablero tiene 25 palabras, cada una con un sentido futbolero y otro de todos los días.",
+      "Solo, el bot es tu Ojeador y da hasta 4 pistas. El tablero del día cuenta para el ranking y los de práctica están siempre abiertos. Con amigos, de 2 a 8 jugadores en una sala.",
     ], onlineSoon: "Las partidas online llegan pronto. Por ahora, juega con amigos." },
-  timer: { label: "Tiempo por turno", off: "Sin tiempo", option: (s) => (s >= 120 ? `${s / 60} min` : `${s} s`), note: "El Ojeador tiene este tiempo para la pista y el equipo, otro tanto para adivinar.", hostPicks: "El anfitrión elige el tablero y el tiempo.", timeUp: "Se acabó el tiempo", secondsLeft: (n) => `Quedan ${n} segundos` },
+  timer: { label: "Tiempo por turno", off: "Sin tiempo", option: (s) => (s >= 120 ? `${s / 60} min` : `${s} s`), note: "El Ojeador tiene este tiempo para la pista y el equipo, otro tanto para adivinar.", hostPicks: "El anfitrión elige el tiempo.", timeUp: "Se acabó el tiempo", secondsLeft: (n) => `Quedan ${n} segundos` },
   meant: { mark: "Toca tus cartas para marcar a qué apunta la pista. Opcional: solo se ve al final.", marked: (n, count) => `${n} de ${count} marcadas`, clear: "Borrar", title: "Qué quería decir cada pista", none: "Sin marcar" },
   number: "Cartas",
   youAreScout: "Eres el Ojeador",
@@ -270,7 +249,6 @@ const es: CodenamesCopy = {
   leave: "Salir",
   found: (n, total) => `${n}/${total} encontradas`,
   clueOf: (i, n) => `Pista ${i} de ${n}`,
-  endComplete: "¡Las 8!",
   endOwnGoal: "¡Autogol!",
   endClues: "Sin pistas",
   why: "Por qué",
@@ -289,8 +267,7 @@ const es: CodenamesCopy = {
   idleTitle: "Partido terminado: sin jugadas",
   idleText: "Nadie jugó durante cuatro turnos seguidos, así que el partido terminó sin ganador.",
   cardsLeftTitle: "Cartas restantes",
-  answersLater: "Todas las cartas, el resto de las pistas y las razones aparecen aquí cuando cierre el tablero de hoy.",
-  picturePractice: { cta: "Practicar con otro tablero", title: "Práctica", note: "Un tablero anterior, sin ranking. Todas las razones aparecen al final.", unavailable: "Todavía no hay tableros de práctica. Vuelve mañana." },
+  practiceCta: "Practicar con otro tablero",
   staleNotes: {
     confirmAgain: "El tablero cambió en otra pestaña. Tu carta no se jugó: tócala otra vez para confirmar.",
     notSent: "Tu carta no se jugó. Tócala otra vez para confirmar.",
@@ -303,13 +280,6 @@ const es: CodenamesCopy = {
 
 const tr: CodenamesCopy = {
   brand: ["Futbol", "Codenames"],
-  tag: "Resimli ipuçları",
-  lines: [
-    "20 resimli kart. 8'i senin, 7'si rakibin, 4'ü nötr, biri Kendi Kalesine Gol.",
-    "Gözlemci bir futbol ipucu ve bir sayı verir: “Ferguson · 2”, “Real Madrid · 3” ya da “Tanrı'nın Eli · 1” gibi. İşaret ettiği kartları bul.",
-    "Bot 2 ile 5 arasında ipucu verir. Her biri için sayısının 1 fazlasına kadar kart çevirebilirsin: seçmek için karta dokun, çevirmek için tekrar dokun.",
-    "Doğru kart ipucunu sürdürür. Rakip ya da nötr kart bitirir. Kendi Kalesine Gol oyunu bitirir.",
-  ],
   kinds: { mine: "Bizim", theirs: "Rakip", neutral: "Nötr", owngoal: "Kendi Kalesine" },
   yourTeam: "Takımın",
   rivalTeam: "Rakip",
@@ -328,21 +298,21 @@ const tr: CodenamesCopy = {
   clueUsed: "Bu maçta zaten kullanıldı",
   words: { placeholder: "Bir ipucu yaz…", rule: "Herhangi bir kelime ya da isim ve kaç kartı bağladığı. Tahtadaki bir kelime ya da onun parçası olamaz.", onBoard: (word) => `${word} tahtada var`, onBoardAny: "Bu ipucu tahtadaki bir kelime ya da onun parçası", scoutKeyNote: "Renkleri yalnızca Gözlemciler görür. Yeşil kelimelerini bağlayan tek bir ipucu ver.", tag: "Kelime ipuçları", lines: [
       "25 futbol kelimesi, her birinin ikinci bir anlamı var. 9'u senin, 8'i rakibin, 7'si nötr, biri Kendi Kalesine Gol.",
-      "Gözlemci kelimelerini tek bir ipucu ve bir sayıyla bağlar: KALE ve TAÇ için “Kral · 2” gibi.",
+      "Gözlemci kelimelerini tek bir ipucu ve bir sayıyla bağlar: ÇATAL ve KUPA için “Mutfak · 2” gibi.",
       "Bot en fazla 4 ipucu verir. Her biri için sayısının 1 fazlasına kadar kart çevirebilirsin: seçmek için karta dokun, çevirmek için tekrar dokun.",
       "Doğru kart ipucunu sürdürür. Rakip ya da nötr kart bitirir. Kendi Kalesine Gol oyunu bitirir.",
     ], starts: "başlar · 9 kart", otherCards: "8 kart", wordsIn: "Türkçe kelimeler", practiceTag: "Antrenman · her seferinde yeni tahta", newBoard: "Yeni tahta", unavailable: "Bu dilde kelime tahtaları henüz hazır değil. Daha sonra tekrar dene.", endComplete: "9'u da bulundu!" },
-  board: { label: "Tahta", pictures: "Resimler", words: "Kelimeler", picturesNote: "20 futbol resmi", wordsNote: "İki anlamlı 25 kelime", hostPicks: "Tahtayı oda sahibi seçer." },
-  modal: { tagline: "Tek ipucu, birçok kart: rakip kendi kartlarını bulmadan sen takımının kartlarını bul.", pickBoard: "Tahtanı seç", daily: "Günün tahtası", rules: "Kurallar", rulesTitle: "Nasıl oynanır", rulesList: [
+  boardName: "Kelimeler",
+  modal: { tagline: "Tek ipucu, birçok kart: rakip kendi kartlarını bulmadan sen takımının kartlarını bul.", daily: "Günün tahtası", rules: "Kurallar", rulesTitle: "Nasıl oynanır", rulesList: [
       "İki takım: Ev sahibi ve Deplasman. Her takımın bir Gözlemcisi var; hangi kartın kimin olduğunu yalnızca o görür.",
-      "Gözlemci bir ipucu ve bir sayı verir: “Real Madrid · 3”, üç kartının Real Madrid ile bağlantılı olduğu anlamına gelir.",
+      "Gözlemci bir ipucu ve bir sayı verir: “Mutfak · 2”, kelimelerinden ikisinin mutfakla ilgili olduğu anlamına gelir.",
       "Takımın kart çevirir. Doğru kart çevirdikçe sayının 1 fazlasına kadar devam edersin. Nötr ya da rakip kart sıranı bitirir.",
       "Kartlardan biri Kendi Kalesine Gol: onu çevirirsen takımın anında kaybeder.",
       "Bütün kartlarını ilk bulan takım kazanır.",
-      "Resimler: 20 futbol çizimi. Kelimeler: hem futbolda hem günlük hayatta anlamı olan 25 kelime.",
-      "Tek başına oynarken Gözlemcin bot olur (Günün tahtası). Arkadaşlarla bir odada 2–8 kişi oynanır.",
+      "Tahtada hem futbolda hem günlük hayatta anlamı olan 25 kelime var.",
+      "Tek başına oynarken Gözlemcin bot olur ve en fazla 4 ipucu verir. Günün tahtası sıralamaya sayılır, antrenman tahtaları ise her zaman açıktır. Arkadaşlarla bir odada 2–8 kişi oynanır.",
     ], onlineSoon: "Online maçlar yakında. Şimdilik arkadaşlarınla oyna." },
-  timer: { label: "Tur süresi", off: "Kapalı", option: (s) => (s >= 120 ? `${s / 60} dk` : `${s} sn`), note: "Gözlemci ipucu için bu kadar süre alır, takım da tahmin için aynı süreyi.", hostPicks: "Tahtayı ve süreyi oda sahibi seçer.", timeUp: "Süre doldu", secondsLeft: (n) => `${n} saniye kaldı` },
+  timer: { label: "Tur süresi", off: "Kapalı", option: (s) => (s >= 120 ? `${s / 60} dk` : `${s} sn`), note: "Gözlemci ipucu için bu kadar süre alır, takım da tahmin için aynı süreyi.", hostPicks: "Süreyi oda sahibi seçer.", timeUp: "Süre doldu", secondsLeft: (n) => `${n} saniye kaldı` },
   meant: { mark: "İpucunun hangi kartlar için olduğunu işaretlemek için kartlarına dokun. İsteğe bağlı: yalnızca oyun bitince görünür.", marked: (n, count) => `${count} karttan ${n} işaretli`, clear: "Temizle", title: "Her ipucu neyi kastetti", none: "İşaretlenmedi" },
   number: "Kart",
   youAreScout: "Gözlemci sensin",
@@ -376,7 +346,6 @@ const tr: CodenamesCopy = {
   leave: "Ayrıl",
   found: (n, total) => `${n}/${total} bulundu`,
   clueOf: (i, n) => `İpucu ${i}/${n}`,
-  endComplete: "8'i de bulundu!",
   endOwnGoal: "Kendi Kalesine Gol!",
   endClues: "İpucu kalmadı",
   why: "Neden",
@@ -395,8 +364,7 @@ const tr: CodenamesCopy = {
   idleTitle: "Oyun bitti: hamle yok",
   idleText: "Dört tur üst üste kimse oynamadı, bu yüzden oyun kazanansız bitti.",
   cardsLeftTitle: "Kalan kartlar",
-  answersLater: "Tüm kartlar, kalan ipuçları ve nedenleri bugünün oyunu kapanınca burada görünecek.",
-  picturePractice: { cta: "Başka bir tahtada antrenman yap", title: "Antrenman", note: "Önceki bir tahta, sıralamaya girmez. Tüm nedenleri sonda görürsün.", unavailable: "Henüz antrenman tahtası yok. Yarın tekrar gel." },
+  practiceCta: "Başka bir tahtada antrenman yap",
   staleNotes: {
     confirmAgain: "Oyun alanı başka bir sekmede değişti. Seçtiğin kart açılmadı: onaylamak için ona tekrar dokun.",
     notSent: "Seçtiğin kart açılmadı. Onaylamak için ona tekrar dokun.",
@@ -409,13 +377,6 @@ const tr: CodenamesCopy = {
 
 const ru: CodenamesCopy = {
   brand: ["Кодовые имена:", "футбол"],
-  tag: "Подсказки-картинки",
-  lines: [
-    "20 карточек с картинками. 8 твоих, 7 соперника, 4 нейтральные и одна — Автогол.",
-    "Скаут даёт одну футбольную подсказку и число: «Фергюсон · 2», «Реал Мадрид · 3» или «Рука Бога · 1». Найди карточки, на которые она указывает.",
-    "Бот даёт от 2 до 5 подсказок. На каждую можно открыть до её числа + 1 карт: нажми на карту, чтобы выбрать, и ещё раз, чтобы открыть.",
-    "Верная карточка продлевает подсказку. Чужая или нейтральная — заканчивает её. Автогол заканчивает игру.",
-  ],
   kinds: { mine: "Наша", theirs: "Соперник", neutral: "Нейтральная", owngoal: "Автогол" },
   yourTeam: "Твоя команда",
   rivalTeam: "Соперник",
@@ -434,21 +395,21 @@ const ru: CodenamesCopy = {
   clueUsed: "Уже было в этой игре",
   words: { placeholder: "Введи подсказку…", rule: "Любое слово или имя и сколько карточек оно связывает. Нельзя слово с поля или его часть.", onBoard: (word) => `${word} есть на поле`, onBoardAny: "Эта подсказка — слово с поля или его часть", scoutKeyNote: "Цвета видят только Скауты. Дай одну подсказку, которая связывает твои зелёные слова.", tag: "Подсказки-слова", lines: [
       "25 футбольных слов, у каждого есть второе значение. 9 твоих, 8 соперника, 7 нейтральных и одно — Автогол.",
-      "Скаут связывает твои слова одной подсказкой и числом: «Спортзал · 2» для ШТАНГА и СКАМЕЙКА.",
+      "Скаут связывает твои слова одной подсказкой и числом: «Спортзал · 2» для слов СКАМЕЙКА и ПЕРЕКЛАДИНА.",
       "Бот даёт до 4 подсказок. На каждую можно открыть до её числа + 1 карт: нажми на карту, чтобы выбрать, и ещё раз, чтобы открыть.",
       "Верная карточка продлевает подсказку. Чужая или нейтральная — заканчивает её. Автогол заканчивает игру.",
     ], starts: "начинает · 9 карт", otherCards: "8 карт", wordsIn: "Слова на русском", practiceTag: "Тренировка · каждый раз новое поле", newBoard: "Новое поле", unavailable: "Поля со словами на этом языке ещё не готовы. Попробуй позже.", endComplete: "Все 9!" },
-  board: { label: "Поле", pictures: "Картинки", words: "Слова", picturesNote: "20 футбольных картинок", wordsNote: "25 слов с двойным смыслом", hostPicks: "Поле выбирает хозяин комнаты." },
-  modal: { tagline: "Одна подсказка — несколько карточек: найди карты своей команды раньше соперника.", pickBoard: "Выбери поле", daily: "Поле дня", rules: "Правила", rulesTitle: "Как играть", rulesList: [
+  boardName: "Слова",
+  modal: { tagline: "Одна подсказка — несколько карточек: найди карты своей команды раньше соперника.", daily: "Поле дня", rules: "Правила", rulesTitle: "Как играть", rulesList: [
       "Две команды: Хозяева и Гости. В каждой есть Скаут — только он видит, чья карта чья.",
-      "Скаут даёт одну подсказку и число: «Реал Мадрид · 3» значит, что три твои карты связаны с «Реалом».",
+      "Скаут даёт одну подсказку и число: «Спортзал · 2» значит, что два твоих слова связаны со спортзалом.",
       "Команда открывает карты. Верная карта даёт идти дальше, до числа + 1. Нейтральная или чужая заканчивает ход.",
       "Одна карта — Автогол: открыл её — и команда сразу проиграла.",
       "Побеждает команда, которая первой найдёт все свои карты.",
-      "Картинки: 20 футбольных рисунков. Слова: 25 слов с футбольным и обычным значением.",
-      "Одному Скаутом будет бот (Поле дня). С друзьями — от 2 до 8 игроков в комнате.",
+      "На поле 25 слов, у каждого есть футбольное и обычное значение.",
+      "Если играешь один, Скаутом будет бот: он даёт до 4 подсказок. Поле дня идёт в рейтинг, а тренироваться можно в любое время. С друзьями в комнате играют от 2 до 8 человек.",
     ], onlineSoon: "Онлайн-матчи скоро. Пока играй с друзьями." },
-  timer: { label: "Время на ход", off: "Без таймера", option: (s) => (s >= 120 ? `${s / 60} мин` : `${s} с`), note: "У Скаута столько времени на подсказку, у команды — столько же на ответы.", hostPicks: "Поле и таймер выбирает хозяин комнаты.", timeUp: "Время вышло", secondsLeft: (n) => `Осталось ${n} с` },
+  timer: { label: "Время на ход", off: "Без таймера", option: (s) => (s >= 120 ? `${s / 60} мин` : `${s} с`), note: "У Скаута столько времени на подсказку, у команды — столько же на ответы.", hostPicks: "Таймер выбирает хозяин комнаты.", timeUp: "Время вышло", secondsLeft: (n) => `Осталось ${n} с` },
   meant: { mark: "Отметь свои карты, к которым относится подсказка. Необязательно: видно только в конце игры.", marked: (n, count) => `Отмечено ${n} из ${count}`, clear: "Сбросить", title: "Что имелось в виду", none: "Не отмечено" },
   number: "Карт",
   youAreScout: "Ты — Скаут",
@@ -482,7 +443,6 @@ const ru: CodenamesCopy = {
   leave: "Выйти",
   found: (n, total) => `найдено ${n}/${total}`,
   clueOf: (i, n) => `Подсказка ${i} из ${n}`,
-  endComplete: "Все 8!",
   endOwnGoal: "Автогол!",
   endClues: "Подсказки закончились",
   why: "Почему",
@@ -501,8 +461,7 @@ const ru: CodenamesCopy = {
   idleTitle: "Игра окончена: нет ходов",
   idleText: "Никто не ходил четыре хода подряд, поэтому игра закончилась без победителя.",
   cardsLeftTitle: "Осталось карточек",
-  answersLater: "Все карточки, остальные подсказки и объяснения появятся здесь, когда сегодняшнее поле закроется.",
-  picturePractice: { cta: "Потренироваться на другом поле", title: "Тренировка", note: "Одно из прошлых полей, без рейтинга. Все объяснения — в конце.", unavailable: "Тренировочных полей пока нет. Загляни завтра." },
+  practiceCta: "Потренироваться на другом поле",
   staleNotes: {
     confirmAgain: "Поле изменилось в другой вкладке. Карточка не была открыта: нажми на неё ещё раз, чтобы подтвердить.",
     notSent: "Карточка не была открыта. Нажми на неё ещё раз, чтобы подтвердить.",
@@ -515,13 +474,6 @@ const ru: CodenamesCopy = {
 
 const pt: CodenamesCopy = {
   brand: ["Codenames", "de futebol"],
-  tag: "Dicas com imagens",
-  lines: [
-    "20 cartas com imagens. 8 são suas, 7 do adversário, 4 neutras e uma é o Gol contra.",
-    "O Olheiro dá uma dica de futebol e um número, como “Ferguson · 2”, “Real Madrid · 3” ou “Mão de Deus · 1”. Encontre as cartas indicadas.",
-    "O bot dá de 2 a 5 dicas. Para cada uma, você pode virar até o número + 1 de cartas: toque em uma carta para selecioná-la e toque de novo para virá-la.",
-    "A carta certa mantém a dica em andamento. Uma carta do adversário ou neutra encerra a dica. O Gol contra encerra o jogo.",
-  ],
   kinds: { mine: "Nosso", theirs: "Adversário", neutral: "Neutra", owngoal: "Gol contra" },
   yourTeam: "Seu time",
   rivalTeam: "Adversário",
@@ -538,19 +490,19 @@ const pt: CodenamesCopy = {
   // No Portuguese deck yet: Portuguese rooms and practice deal the English words (codenames.practice.ts).
   words: { placeholder: "Digite uma dica…", rule: "Qualquer palavra ou nome, mais quantas cartas ela liga. Não pode ser uma palavra do tabuleiro, nem parte de uma.", onBoard: (word) => `${word} está no tabuleiro`, onBoardAny: "Essa dica é uma palavra do tabuleiro, ou parte de uma", scoutKeyNote: "Só os Olheiros veem as cores. Dê uma dica que ligue suas palavras verdes.", tag: "Dicas com palavras", lines: [
       "25 palavras de futebol, cada uma com um segundo sentido. 9 são suas, 8 do adversário, 7 neutras e uma é o Gol contra.",
-      "O Olheiro liga suas palavras com uma dica e um número, como “Casamento · 3” para ALIANÇA, BOLO e PADRINHO.",
-    ], starts: "começa · 9 cartas", otherCards: "8 cartas", wordsIn: "Palavras em inglês", practiceTag: "Treino · tabuleiro novo a cada vez", newBoard: "Novo tabuleiro", unavailable: "Os tabuleiros de palavras ainda não estão prontos neste idioma. Tente mais tarde.", endComplete: "Achou as 9!" },
-  board: { label: "Tabuleiro", pictures: "Imagens", words: "Palavras", picturesNote: "20 imagens de futebol", wordsNote: "25 palavras com duplo sentido", hostPicks: "O anfitrião escolhe o tabuleiro." },
-  modal: { tagline: "Uma dica, várias cartas: encontre as do seu time antes que o adversário encontre as dele.", pickBoard: "Escolha seu tabuleiro", daily: "Tabuleiro do dia", rules: "Regras", rulesTitle: "Como jogar", rulesList: [
+      "O Olheiro liga suas palavras com uma dica e um número, como “Gramática · 2” para TRAVESSÃO e PONTO.",
+    ], starts: "começa · 9 cartas", otherCards: "8 cartas", wordsIn: "Palavras em português", practiceTag: "Treino · tabuleiro novo a cada vez", newBoard: "Novo tabuleiro", unavailable: "Os tabuleiros de palavras ainda não estão prontos neste idioma. Tente mais tarde.", endComplete: "Achou as 9!" },
+  boardName: "Palavras",
+  modal: { tagline: "Uma dica, várias cartas: encontre as do seu time antes que o adversário encontre as dele.", daily: "Tabuleiro do dia", rules: "Regras", rulesTitle: "Como jogar", rulesList: [
       "Dois times, Mandante e Visitante. Cada um tem um Olheiro, o único que vê de quem é cada carta.",
-      "O Olheiro dá uma dica e um número: “Real Madrid · 3” quer dizer que três das suas cartas têm a ver com o Real Madrid.",
+      "O Olheiro dá uma dica e um número: “Gramática · 2” quer dizer que duas das suas palavras têm a ver com gramática.",
       "Seu time vira cartas. Acertou, continua, até o número + 1. Uma carta neutra ou do adversário encerra a vez.",
       "Uma carta é o Gol contra: virou, seu time perde na hora.",
       "Vence o primeiro time que encontrar todas as suas cartas.",
-      "Imagens: 20 desenhos de futebol. Palavras: 25 palavras com um sentido no futebol e outro do dia a dia.",
-      "Sozinho, o bot é seu Olheiro (Tabuleiro do dia). Com amigos, de 2 a 8 jogadores numa sala.",
+      "O tabuleiro tem 25 palavras, cada uma com um sentido no futebol e outro do dia a dia.",
+      "Sozinho, o bot é seu Olheiro e dá até 4 dicas. O tabuleiro do dia conta para o ranking, e os de treino estão sempre abertos. Com amigos, de 2 a 8 jogadores numa sala.",
     ], onlineSoon: "Partidas online em breve. Por enquanto, jogue com amigos." },
-  timer: { label: "Tempo por vez", off: "Sem tempo", option: (s) => (s >= 120 ? `${s / 60} min` : `${s} s`), note: "O Olheiro tem esse tempo para a dica, e o time o mesmo para adivinhar.", hostPicks: "O anfitrião escolhe o tabuleiro e o tempo.", timeUp: "Tempo esgotado", secondsLeft: (n) => `Faltam ${n} segundos` },
+  timer: { label: "Tempo por vez", off: "Sem tempo", option: (s) => (s >= 120 ? `${s / 60} min` : `${s} s`), note: "O Olheiro tem esse tempo para a dica, e o time o mesmo para adivinhar.", hostPicks: "O anfitrião escolhe o tempo.", timeUp: "Tempo esgotado", secondsLeft: (n) => `Faltam ${n} segundos` },
   meant: { mark: "Toque nas suas cartas para marcar a que a dica se refere. Opcional: só aparece no fim.", marked: (n, count) => `${n} de ${count} marcadas`, clear: "Limpar", title: "O que cada dica queria dizer", none: "Sem marcação" },
   clueRule: "Só vale futebol: jogador, clube, técnico, estádio, seleção ou momento famoso. Ex.: Mourinho, Real Madrid, Mão de Deus.",
   nameKinds: { player: "Jogador", manager: "Técnico", club: "Clube", nation: "Seleção", stadium: "Estádio", word: "Palavra do futebol" },
@@ -587,7 +539,6 @@ const pt: CodenamesCopy = {
   leave: "Sair",
   found: (n, total) => `Cartas encontradas: ${n}/${total}`,
   clueOf: (i, n) => `Dica ${i} de ${n}`,
-  endComplete: "As 8 foram encontradas!",
   endOwnGoal: "Gol contra!",
   endClues: "As dicas acabaram",
   why: "Motivo",
@@ -606,8 +557,7 @@ const pt: CodenamesCopy = {
   idleTitle: "Fim de jogo: sem jogadas",
   idleText: "Ninguém jogou por quatro turnos seguidos, então a partida terminou sem vencedor.",
   cardsLeftTitle: "Cartas restantes",
-  answersLater: "Todas as cartas, as demais dicas e os motivos vão aparecer aqui quando o tabuleiro de hoje fechar.",
-  picturePractice: { cta: "Treinar em outro tabuleiro", title: "Treino", note: "Um tabuleiro anterior, sem ranking. Todos os motivos aparecem no final.", unavailable: "Ainda não há tabuleiros de treino. Volte amanhã." },
+  practiceCta: "Treinar em outro tabuleiro",
   staleNotes: {
     confirmAgain: "O tabuleiro mudou em outra aba. Sua escolha não foi jogada: toque nela de novo para confirmar.",
     notSent: "Sua escolha não foi jogada. Toque nela de novo para confirmar.",
@@ -620,13 +570,6 @@ const pt: CodenamesCopy = {
 
 const de: CodenamesCopy = {
   brand: ["Fußball-", "Codenames"],
-  tag: "Bildhinweise",
-  lines: [
-    "20 Bildkarten. 8 gehören deinem Team, 7 dem gegnerischen Team, 4 sind neutral und eine ist das Eigentor.",
-    "Der Scout gibt einen Fußballhinweis und eine Zahl, zum Beispiel „Ferguson · 2“, „Real Madrid · 3“ oder „Hand Gottes · 1“. Finde die Karten, auf die er hinweist.",
-    "Der Bot gibt 2 bis 5 Hinweise. Bei jedem darfst du bis zu seiner Zahl + 1 Karten aufdecken: Tippe eine Karte an, um sie auszuwählen, und tippe sie erneut an, um sie umzudrehen.",
-    "Mit einer richtigen Karte bleibt der Hinweis aktiv. Eine Karte des gegnerischen Teams oder eine neutrale Karte beendet ihn. Das Eigentor beendet das Spiel.",
-  ],
   kinds: { mine: "Unsere", theirs: "Gegnerisch", neutral: "Neutral", owngoal: "Eigentor" },
   yourTeam: "Dein Team",
   rivalTeam: "Gegnerisches Team",
@@ -645,21 +588,21 @@ const de: CodenamesCopy = {
   clueUsed: "In diesem Spiel bereits verwendet",
   words: { placeholder: "Hinweis eingeben…", rule: "Beliebiges Wort oder Name und dazu, wie viele Karten es verbindet. Das Wort darf nicht auf dem Spielfeld stehen oder Teil davon sein.", onBoard: (word) => `${word} steht auf dem Spielfeld`, onBoardAny: "Dieser Hinweis ist ein Wort auf dem Spielfeld oder ein Teil davon", scoutKeyNote: "Nur Scouts sehen die Farben. Gib einen Hinweis, der deine grünen Wörter verbindet.", tag: "Worthinweise", lines: [
       "25 Fußballbegriffe, jeder mit einer zweiten Bedeutung. 9 gehören deinem Team, 8 dem gegnerischen Team, 7 sind neutral und eines ist das Eigentor.",
-      "Der Scout verbindet deine Wörter mit einem Hinweis und einer Zahl, zum Beispiel „Hochzeit · 3“ für TORTE, RING und TRAUZEUGE.",
+      "Der Scout verbindet deine Wörter mit einem Hinweis und einer Zahl, zum Beispiel „Berg · 2“ für AUFSTIEG und ABSTIEG.",
       "Der Bot gibt bis zu 4 Hinweise. Bei jedem darfst du bis zu seiner Zahl + 1 Karten aufdecken: Tippe eine Karte an, um sie auszuwählen, und tippe sie erneut an, um sie umzudrehen.",
       "Mit einer richtigen Karte bleibt der Hinweis aktiv. Eine Karte des gegnerischen Teams oder eine neutrale Karte beendet ihn. Das Eigentor beendet das Spiel.",
-    ], starts: "Beginnt · 9 Karten", otherCards: "8 Karten", wordsIn: "Wörter auf Englisch", practiceTag: "Übung · jedes Mal ein neues Spielfeld", newBoard: "Neues Spielfeld", unavailable: "Wort-Spielfelder sind in dieser Sprache noch nicht verfügbar. Versuch es später noch einmal.", endComplete: "Alle 9 gefunden!" },
-  board: { label: "Spielfeld", pictures: "Bilder", words: "Wörter", picturesNote: "20 Fußballbilder", wordsNote: "25 Wörter mit zwei Bedeutungen", hostPicks: "Der Gastgeber wählt das Spielfeld." },
-  modal: { tagline: "Ein Hinweis, viele Karten: Finde die Karten deines Teams, bevor das gegnerische Team seine findet.", pickBoard: "Wähle dein Spielfeld", daily: "Tages-Spielfeld", rules: "Regeln", rulesTitle: "So wird gespielt", rulesList: [
+    ], starts: "Beginnt · 9 Karten", otherCards: "8 Karten", wordsIn: "Wörter auf Deutsch", practiceTag: "Übung · jedes Mal ein neues Spielfeld", newBoard: "Neues Spielfeld", unavailable: "Wort-Spielfelder sind in dieser Sprache noch nicht verfügbar. Versuch es später noch einmal.", endComplete: "Alle 9 gefunden!" },
+  boardName: "Wörter",
+  modal: { tagline: "Ein Hinweis, viele Karten: Finde die Karten deines Teams, bevor das gegnerische Team seine findet.", daily: "Tages-Spielfeld", rules: "Regeln", rulesTitle: "So wird gespielt", rulesList: [
       "Zwei Teams: Heim und Auswärts. Jedes hat einen Scout. Nur der Scout weiß, wem welche Karte gehört.",
-      "Der Scout gibt einen Hinweis und eine Zahl: „Real Madrid · 3“ bedeutet, dass drei deiner Karten zu Real Madrid passen.",
+      "Der Scout gibt einen Hinweis und eine Zahl: „Berg · 2“ bedeutet, dass zwei deiner Wörter mit einem Berg zu tun haben.",
       "Dein Team deckt Karten auf. Bei einem Treffer darfst du weitermachen, bis zur Zahl + 1. Eine neutrale Karte oder eine des gegnerischen Teams beendet deinen Zug.",
       "Eine Karte ist das Eigentor: Deckst du sie auf, verliert dein Team sofort.",
       "Das erste Team, das alle eigenen Karten findet, gewinnt.",
-      "Bilder: 20 Fußballzeichnungen. Wörter: 25 Wörter mit einer Bedeutung im Fußball und einer im Alltag.",
-      "Allein ist der Bot dein Scout (Tages-Spielfeld). Mit Freunden spielen 2 bis 8 Personen in einem Raum.",
+      "Auf dem Spielfeld liegen 25 Wörter, jedes mit einer Bedeutung im Fußball und einer im Alltag.",
+      "Allein ist der Bot dein Scout und gibt bis zu 4 Hinweise. Das Tages-Spielfeld zählt für die Rangliste, üben kannst du jederzeit. Mit Freunden spielen 2 bis 8 Personen in einem Raum.",
     ], onlineSoon: "Online-Matches kommen bald. Spiel bis dahin mit Freunden." },
-  timer: { label: "Zugzeit", off: "Aus", option: (s) => (s >= 120 ? `${new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 }).format(s / 60)} Min.` : `${s} Sek.`), note: "Der Scout hat so lange Zeit für den Hinweis. Danach hat das Team genauso lange zum Raten.", hostPicks: "Der Gastgeber wählt das Spielfeld und die Zugzeit.", timeUp: "Zeit abgelaufen", secondsLeft: (n) => `Noch ${n} Sekunden` },
+  timer: { label: "Zugzeit", off: "Aus", option: (s) => (s >= 120 ? `${new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 }).format(s / 60)} Min.` : `${s} Sek.`), note: "Der Scout hat so lange Zeit für den Hinweis. Danach hat das Team genauso lange zum Raten.", hostPicks: "Der Gastgeber wählt die Zugzeit.", timeUp: "Zeit abgelaufen", secondsLeft: (n) => `Noch ${n} Sekunden` },
   meant: { mark: "Tippe deine Karten an, um zu markieren, auf welche sich der Hinweis bezieht. Optional: wird erst am Spielende angezeigt.", marked: (n, count) => `Markiert: ${n} von ${count}`, clear: "Löschen", title: "Was die einzelnen Hinweise bedeuteten", none: "Nicht markiert" },
   number: "Karten",
   youAreScout: "Du bist der Scout",
@@ -693,7 +636,6 @@ const de: CodenamesCopy = {
   leave: "Verlassen",
   found: (n, total) => `Karten gefunden: ${n}/${total}`,
   clueOf: (i, n) => `Hinweis ${i} von ${n}`,
-  endComplete: "Alle 8 gefunden!",
   endOwnGoal: "Eigentor!",
   endClues: "Keine Hinweise mehr",
   why: "Warum",
@@ -712,8 +654,7 @@ const de: CodenamesCopy = {
   idleTitle: "Spiel vorbei: keine Züge",
   idleText: "Vier Runden lang hat niemand gespielt. Deshalb endete das Spiel ohne Sieger.",
   cardsLeftTitle: "Übrige Karten",
-  answersLater: "Alle Karten, die übrigen Hinweise und ihre Erklärungen erscheinen hier, wenn das heutige Spielfeld geschlossen wird.",
-  picturePractice: { cta: "Auf einem anderen Spielfeld üben", title: "Übung", note: "Ein früheres Spielfeld, ohne Rangliste. Alle Erklärungen siehst du am Ende.", unavailable: "Noch keine Übungsfelder. Schau morgen wieder vorbei." },
+  practiceCta: "Auf einem anderen Spielfeld üben",
   staleNotes: {
     confirmAgain: "Das Spielfeld wurde in einem anderen Tab geändert. Deine Auswahl wurde nicht gespielt: Tippe erneut darauf, um zu bestätigen.",
     notSent: "Deine Auswahl wurde nicht gespielt. Tippe erneut darauf, um zu bestätigen.",
@@ -726,13 +667,6 @@ const de: CodenamesCopy = {
 
 const id: CodenamesCopy = {
   brand: ["Codenames", "Sepak Bola"],
-  tag: "Petunjuk gambar",
-  lines: [
-    "20 kartu bergambar. 8 milik timmu, 7 milik lawan, 4 netral, dan satu adalah Gol Bunuh Diri.",
-    "Scout memberi satu petunjuk sepak bola dan angka, seperti “Ferguson · 2”, “Real Madrid · 3”, atau “Hand of God · 1”. Temukan kartu yang dimaksud.",
-    "Bot memberi 2 sampai 5 petunjuk. Untuk tiap petunjuk, kamu bisa membalik hingga angka petunjuk + 1 kartu: ketuk kartu untuk memilihnya, lalu ketuk lagi untuk membaliknya.",
-    "Kartu yang benar membuat petunjuk berlanjut. Kartu lawan atau netral mengakhirinya. Gol Bunuh Diri mengakhiri permainan.",
-  ],
   kinds: { mine: "Tim kita", theirs: "Lawan", neutral: "Netral", owngoal: "Gol Bunuh Diri" },
   yourTeam: "Tim kamu",
   rivalTeam: "Lawan",
@@ -751,21 +685,21 @@ const id: CodenamesCopy = {
   clueUsed: "Sudah dipakai di permainan ini",
   words: { placeholder: "Ketik petunjuk…", rule: "Boleh kata atau nama apa saja, beserta jumlah kartu yang terkait. Jangan gunakan kata di papan atau bagian dari kata itu.", onBoard: (word) => `${word} ada di papan`, onBoardAny: "Petunjuk itu adalah kata di papan, atau bagian dari kata di papan", scoutKeyNote: "Hanya Scout yang bisa melihat warnanya. Beri satu petunjuk yang menghubungkan kata-kata hijau timmu.", tag: "Petunjuk kata", lines: [
       "25 kata sepak bola, masing-masing punya makna lain. 9 milik timmu, 8 milik lawan, 7 netral, dan satu adalah Gol Bunuh Diri.",
-      "Scout menghubungkan kata-kata timmu dengan satu petunjuk dan angka, seperti “Wedding · 3” untuk RICE, BEST, dan TIE.",
+      "Scout menghubungkan kata-kata timmu dengan satu petunjuk dan angka, seperti “Pesawat · 2” untuk SAYAP dan KAPTEN.",
       "Bot memberi hingga 4 petunjuk. Untuk tiap petunjuk, kamu bisa membalik hingga angka petunjuk + 1 kartu: ketuk kartu untuk memilihnya, lalu ketuk lagi untuk membaliknya.",
       "Kartu yang benar membuat petunjuk berlanjut. Kartu lawan atau netral mengakhirinya. Gol Bunuh Diri mengakhiri permainan.",
     ], starts: "mulai · 9 kartu", otherCards: "8 kartu", wordsIn: "Kata dalam bahasa Indonesia", practiceTag: "Latihan · papan baru setiap kali", newBoard: "Papan baru", unavailable: "Papan kata belum tersedia dalam bahasa ini. Coba lagi nanti.", endComplete: "Semua 9 ditemukan!" },
-  board: { label: "Papan", pictures: "Gambar", words: "Kata", picturesNote: "20 gambar sepak bola", wordsNote: "25 kata bermakna ganda", hostPicks: "Host memilih papan." },
-  modal: { tagline: "Satu petunjuk, banyak kartu: temukan kartu timmu sebelum lawan menemukan kartu mereka.", pickBoard: "Pilih papanmu", daily: "Papan harian", rules: "Aturan", rulesTitle: "Cara bermain", rulesList: [
+  boardName: "Kata",
+  modal: { tagline: "Satu petunjuk, banyak kartu: temukan kartu timmu sebelum lawan menemukan kartu mereka.", daily: "Papan harian", rules: "Aturan", rulesTitle: "Cara bermain", rulesList: [
       "Ada dua tim, Kandang dan Tandang. Masing-masing punya seorang Scout, satu-satunya yang tahu kartu milik siapa.",
-      "Scout memberi satu petunjuk dan sebuah angka: “Real Madrid · 3” berarti tiga kartu timmu terkait dengan Real Madrid.",
+      "Scout memberi satu petunjuk dan sebuah angka: “Pesawat · 2” berarti dua kata timmu terkait dengan pesawat.",
       "Tim kamu membalik kartu. Jika benar, kamu bisa lanjut hingga sebanyak angka + 1. Kartu netral atau kartu lawan mengakhiri giliranmu.",
       "Satu kartu adalah Gol Bunuh Diri: balik kartu itu dan timmu langsung kalah.",
       "Tim pertama yang menemukan semua kartunya menang.",
-      "Gambar: 20 ilustrasi sepak bola. Kata: 25 kata yang punya makna dalam sepak bola dan sehari-hari.",
-      "Main sendiri, bot menjadi Scout-mu (Papan harian). Main bersama teman, 2 hingga 8 pemain berbagi satu ruang.",
+      "Papan berisi 25 kata yang punya makna dalam sepak bola dan makna sehari-hari.",
+      "Main sendiri, bot menjadi Scout-mu dan memberi hingga 4 petunjuk. Papan harian dihitung untuk papan peringkat, dan papan latihan selalu tersedia. Main bersama teman, 2 hingga 8 pemain berbagi satu ruang.",
     ], onlineSoon: "Pertandingan online segera hadir. Untuk sekarang, mainlah bersama teman." },
-  timer: { label: "Timer giliran", off: "Mati", option: (s) => (s >= 120 ? `${s / 60} mnt` : `${s} dtk`), note: "Scout punya waktu selama ini untuk memberi petunjuk, lalu tim punya waktu yang sama untuk menebak.", hostPicks: "Host memilih papan dan timer.", timeUp: "Waktu habis", secondsLeft: (n) => `Sisa ${n} detik` },
+  timer: { label: "Timer giliran", off: "Mati", option: (s) => (s >= 120 ? `${s / 60} mnt` : `${s} dtk`), note: "Scout punya waktu selama ini untuk memberi petunjuk, lalu tim punya waktu yang sama untuk menebak.", hostPicks: "Host memilih timer.", timeUp: "Waktu habis", secondsLeft: (n) => `Sisa ${n} detik` },
   meant: { mark: "Ketuk kartu untuk menandai sasaran petunjuk. Opsional: hanya ditampilkan saat permainan berakhir.", marked: (n, count) => `${n} dari ${count} ditandai`, clear: "Hapus", title: "Maksud tiap petunjuk", none: "Belum ditandai" },
   number: "Kartu",
   youAreScout: "Kamu jadi Scout",
@@ -799,7 +733,6 @@ const id: CodenamesCopy = {
   leave: "Tinggalkan",
   found: (n, total) => `${n}/${total} ditemukan`,
   clueOf: (i, n) => `Petunjuk ${i} dari ${n}`,
-  endComplete: "Semua 8 ditemukan!",
   endOwnGoal: "Gol Bunuh Diri!",
   endClues: "Petunjuk habis",
   why: "Mengapa",
@@ -819,8 +752,7 @@ ${grid}`,
   idleTitle: "Permainan berakhir: tidak ada giliran",
   idleText: "Tak ada yang bermain selama empat giliran berturut-turut, jadi permainan berakhir tanpa pemenang.",
   cardsLeftTitle: "Kartu tersisa",
-  answersLater: "Semua kartu, sisa petunjuk, dan alasannya akan muncul di sini setelah papan hari ini ditutup.",
-  picturePractice: { cta: "Berlatih di papan lain", title: "Latihan", note: "Papan sebelumnya, tanpa peringkat. Semua alasan ditampilkan di akhir.", unavailable: "Belum ada papan latihan. Kembali lagi besok." },
+  practiceCta: "Berlatih di papan lain",
   staleNotes: {
     confirmAgain: "Papan berubah di tab lain. Pilihanmu belum dimainkan: ketuk lagi untuk mengonfirmasi.",
     notSent: "Pilihanmu belum dimainkan. Ketuk lagi untuk mengonfirmasi.",
@@ -833,13 +765,6 @@ ${grid}`,
 
 const ar: CodenamesCopy = {
   brand: ["الأسماء الحركية", "كرة القدم"],
-  tag: "تلميحات مصورة",
-  lines: [
-    "20 بطاقة مصورة. 8 بطاقات لفريقك، و7 للمنافس، و4 محايدة، وواحدة هي هدف عكسي.",
-    "يعطي الكشاف تلميحًا كرويًا واحدًا ورقمًا، مثل «فيرغسون · 2» أو «ريال مدريد · 3» أو «يد الله · 1». اعثر على البطاقات التي يشير إليها.",
-    "يعطي الروبوت من 2 إلى 5 تلميحات. مع كل تلميح، يمكنك قلب ما يصل إلى رقمه + 1 من البطاقات: اضغط على بطاقة لاختيارها، ثم اضغط عليها مجددًا لقلبها.",
-    "البطاقة الصحيحة تتيح لك مواصلة التخمين. بطاقة المنافس أو البطاقة المحايدة تنهي دورك. والهدف العكسي ينهي اللعبة.",
-  ],
   kinds: { mine: "فريقنا", theirs: "المنافس", neutral: "محايدة", owngoal: "هدف عكسي" },
   yourTeam: "فريقك",
   rivalTeam: "المنافس",
@@ -858,43 +783,43 @@ const ar: CodenamesCopy = {
   clueUsed: "استُخدم بالفعل في هذه اللعبة",
   words: { placeholder: "اكتب تلميحًا…", rule: "أي كلمة أو اسم، مع عدد البطاقات التي تربط بينها. يجب ألا تكون الكلمة على اللوحة أو جزءًا منها.", onBoard: (word) => `${word} موجودة على اللوحة`, onBoardAny: "هذا التلميح كلمة على اللوحة أو جزء منها", scoutKeyNote: "الكشافون فقط يرون الألوان. أعطِ تلميحًا واحدًا يربط كلماتك الخضراء.", tag: "تلميحات الكلمات", lines: [
       "25 كلمة كروية، لكل منها معنى آخر. 9 لفريقك، و8 للمنافس، و7 محايدة، وواحدة هي هدف عكسي.",
-      "يربط الكشاف كلمات فريقك بتلميح واحد ورقم، مثل «مدرسة · 3» لكلمات «صف» و«درس» و«ملعب».",
+      "يربط الكشاف كلمات فريقك بتلميح واحد ورقم، مثل «قضية · 2» لكلمتي «حكم» و«دفاع».",
       "يعطي الروبوت حتى 4 تلميحات. مع كل تلميح، يمكنك قلب ما يصل إلى رقمه + 1 من البطاقات: اضغط على بطاقة لاختيارها، ثم اضغط عليها مجددًا لقلبها.",
       "البطاقة الصحيحة تتيح لك مواصلة التخمين. بطاقة المنافس أو البطاقة المحايدة تنهي دورك. والهدف العكسي ينهي اللعبة.",
     ], starts: "البداية · 9 بطاقات", otherCards: "8 بطاقات", wordsIn: "كلمات بالعربية", practiceTag: "تدريب · لوحة جديدة في كل مرة", newBoard: "لوحة جديدة", unavailable: "لوحات الكلمات غير جاهزة بهذه اللغة بعد. حاول مجددًا لاحقًا.", endComplete: "عُثر على البطاقات التسع كلها!" },
-  board: { label: "اللوحة", pictures: "صور", words: "كلمات", picturesNote: "20 صورة كروية", wordsNote: "25 كلمة ذات معنيين", hostPicks: "يختار المضيف اللوحة." },
-  modal: { tagline: "تلميح واحد وبطاقات كثيرة: اعثر على بطاقات فريقك قبل أن يعثر المنافسون على بطاقاتهم.", pickBoard: "اختر لوحتك", daily: "اللوحة اليومية", rules: "القواعد", rulesTitle: "طريقة اللعب", rulesList: [
+  boardName: "كلمات",
+  modal: { tagline: "تلميح واحد وبطاقات كثيرة: اعثر على بطاقات فريقك قبل أن يعثر المنافسون على بطاقاتهم.", daily: "اللوحة اليومية", rules: "القواعد", rulesTitle: "طريقة اللعب", rulesList: [
       "فريقان: صاحب الأرض والضيف. لكل فريق كشاف، وهو الوحيد الذي يعرف الفريق الذي تنتمي إليه كل بطاقة.",
-      "يعطي الكشاف تلميحًا واحدًا ورقمًا: «ريال مدريد · 3» تعني أن ثلاثًا من بطاقات فريقك ترتبط بريال مدريد.",
+      "يعطي الكشاف تلميحًا واحدًا ورقمًا: «قضية · 2» تعني أن كلمتين من كلمات فريقك ترتبطان بقضية في المحكمة.",
       "يقلب فريقك البطاقات. تتيح لكم البطاقة الصحيحة مواصلة اللعب حتى الرقم + 1. أما البطاقة المحايدة أو بطاقة المنافس فتنهي دوركم.",
       "إحدى البطاقات هدف عكسي: إذا قلبتها، يخسر فريقك فورًا.",
       "يفوز أول فريق يعثر على جميع بطاقاته.",
-      "الصور: 20 رسمًا كرويًا. الكلمات: 25 كلمة لها معنى كروي وآخر يومي.",
-      "حين تلعب وحدك، يكون الروبوت كشافك (اللوحة اليومية). ومع الأصدقاء، يتشارك من 2 إلى 8 لاعبين غرفة واحدة.",
+      "على اللوحة 25 كلمة، لكل منها معنى كروي وآخر يومي.",
+      "حين تلعب وحدك، يكون الروبوت كشافك ويعطيك حتى 4 تلميحات. تُحتسب اللوحة اليومية في لوحة الصدارة، ولوحات التدريب متاحة في أي وقت. ومع الأصدقاء، يتشارك من 2 إلى 8 لاعبين غرفة واحدة.",
     ], onlineSoon: "المباريات عبر الإنترنت قادمة قريبًا. العب مع الأصدقاء في الوقت الحالي." },
-  timer: { label: "مؤقت الدور", off: "إيقاف", option: (s) => (s >= 120 ? `${s / 60} دقيقة` : `${s} ث`), note: "يحصل المستكشف على هذه المدة لتقديم التلميح، ثم يحصل الفريق على المدة نفسها للتخمين.", hostPicks: "يختار المضيف اللوحة والمؤقت.", timeUp: "انتهى الوقت", secondsLeft: (n) => `تبقّى ${n} ثانية` },
+  timer: { label: "مؤقت الدور", off: "إيقاف", option: (s) => (s >= 120 ? `${s / 60} دقيقة` : `${s} ث`), note: "يحصل الكشاف على هذه المدة لتقديم التلميح، ثم يحصل الفريق على المدة نفسها للتخمين.", hostPicks: "يختار المضيف المؤقت.", timeUp: "انتهى الوقت", secondsLeft: (n) => `تبقّى ${n} ثانية` },
   meant: { mark: "انقر على بطاقاتك لتوضيح المقصود من التلميح. اختياري: لا تظهر إلا عند انتهاء اللعبة.", marked: (n, count) => `تم تحديد ${n} من أصل ${count}`, clear: "مسح", title: "ما الذي قصده كل تلميح", none: "غير محدد" },
   number: "البطاقات",
-  youAreScout: "أنت المستكشف",
-  scoutKeyNote: "المستكشفون وحدهم يرون الألوان. قدّم تلميحًا واحدًا عن كرة القدم يربط بين بطاقاتك الخضراء.",
+  youAreScout: "أنت الكشاف",
+  scoutKeyNote: "الكشافون وحدهم يرون الألوان. قدّم تلميحًا واحدًا عن كرة القدم يربط بين بطاقاتك الخضراء.",
   yourScoutThinking: (name) => `يفكر ${name} في تلميح…`,
-  rivalScoutThinking: (name) => `يفكر مستكشف الفريق المنافس ${name}…`,
+  rivalScoutThinking: (name) => `يفكر كشاف الفريق المنافس ${name}…`,
   yourTurn: "دور فريقك",
   rivalGuessing: "فريق الخصم يخمّن",
   teamsTitle: "اختر فريقك",
-  teamsNote: "اختر جانبًا لتكون مستكشفًا (ترى لمن تنتمي كل بطاقة) أو مخمّنًا.",
+  teamsNote: "اختر جانبًا لتكون كشافًا (ترى لمن تنتمي كل بطاقة) أو مخمّنًا.",
   home: "أصحاب الأرض",
   away: "الضيوف",
   guessers: "المخمّنون",
-  noScout: "لا يوجد مستكشف بعد",
+  noScout: "لا يوجد كشاف بعد",
   noTeam: "لست ضمن فريق بعد",
-  joinScout: "انضم بصفتك مستكشفًا",
+  joinScout: "انضم بصفتك كشافًا",
   joinGuesser: "انضم بصفتك مخمّنًا",
   otherCards: "7 بطاقات",
   shuffle: "اخلط الفرق",
   kickOff: "ابدأ المباراة",
   waitingHost: "بانتظار بدء المضيف",
-  needScouts: "تحصل الفرق التي بلا مستكشف على مستكشف آلي",
+  needScouts: "تحصل الفرق التي بلا كشاف على كشاف آلي",
   starts: "تبدأ · 8 بطاقات",
   youWon: "فزت!",
   youLost: "خسرت",
@@ -906,16 +831,15 @@ const ar: CodenamesCopy = {
   leave: "غادر",
   found: (n, total) => `عُثر على ${n}/${total}`,
   clueOf: (i, n) => `التلميح ${i} من ${n}`,
-  endComplete: "عُثر على البطاقات الـ8 كلها!",
   endOwnGoal: "هدف عكسي!",
   endClues: "نفدت التلميحات",
   why: "لماذا؟",
   seeResult: "عرض النتيجة",
   shareText: (number, found, total, grid) => `الأسماء الحركية في كرة القدم #${number} · ${found}/${total}
 ${grid}`,
-  botScout: "المستكشف الآلي",
-  botScoutNote: "تحصل الفرق التي بلا مستكشف على مستكشف آلي. عندما تلعب وحدك، تخمّن ويقدّم الآلي التلميحات.",
-  passed: "مرّر المستكشف",
+  botScout: "الكشاف الآلي",
+  botScoutNote: "تحصل الفرق التي بلا كشاف على كشاف آلي. عندما تلعب وحدك، تخمّن ويقدّم الآلي التلميحات.",
+  passed: "مرّر الكشاف",
   sawKeyNote: "لقد رأيت المفتاح، لذا سيتولى زملاؤك التخمين.",
   clueBlocked: "اختر تلميحًا آخر",
   tryAgain: "لم ينجح ذلك. حاول مجددًا.",
@@ -926,8 +850,7 @@ ${grid}`,
   idleTitle: "انتهت اللعبة: لا تحركات",
   idleText: "لم يلعب أحد لأربعة أدوار متتالية، لذا انتهت اللعبة بلا فائز.",
   cardsLeftTitle: "البطاقات المتبقية",
-  answersLater: "ستظهر هنا كل بطاقة وبقية التلميحات وأسبابها عند إغلاق لوحة اليوم.",
-  picturePractice: { cta: "تدرّب على لوحة أخرى", title: "تدريب", note: "لوحة سابقة بلا ترتيب. ستظهر جميع الأسباب في النهاية.", unavailable: "لا توجد لوحات تدريب بعد. عُد غدًا." },
+  practiceCta: "تدرّب على لوحة أخرى",
   staleNotes: {
     confirmAgain: "تغيّرت اللوحة في علامة تبويب أخرى. لم يُنفّذ اختيارك؛ انقر عليه مجددًا للتأكيد.",
     notSent: "لم يُنفّذ اختيارك. انقر عليه مجددًا للتأكيد.",
@@ -940,13 +863,6 @@ ${grid}`,
 
 const it: CodenamesCopy = {
   brand: ["Codenames", "di calcio"],
-  tag: "Indizi illustrati",
-  lines: [
-    "20 carte illustrate. 8 sono tue, 7 dell’avversario, 4 neutrali e una è l’autogol.",
-    "Lo scout dà un indizio calcistico e un numero, come “Ferguson · 2”, “Real Madrid · 3” o “Mano di Dio · 1”. Trova le carte indicate.",
-    "Il bot dà da 2 a 5 indizi. Per ciascuno puoi scoprire fino a un numero di carte pari al valore dell’indizio + 1: tocca una carta per selezionarla, toccala di nuovo per scoprirla.",
-    "Una carta giusta ti permette di continuare con l’indizio. Una carta avversaria o neutrale termina il turno. L’autogol termina la partita.",
-  ],
   kinds: { mine: "Le nostre", theirs: "Avversaria", neutral: "Neutrale", owngoal: "Autogol" },
   yourTeam: "La tua squadra",
   rivalTeam: "Avversaria",
@@ -965,21 +881,21 @@ const it: CodenamesCopy = {
   clueUsed: "Già usato in questa partita",
   words: { placeholder: "Scrivi un indizio…", rule: "Una parola o un nome qualsiasi, più il numero di carte a cui si riferisce. Non può essere una parola presente sul tabellone, né una sua parte.", onBoard: (word) => `${word} è sul tabellone`, onBoardAny: "L’indizio è una parola presente sul tabellone, o una sua parte", scoutKeyNote: "Solo gli Scout vedono i colori. Dai un indizio che colleghi le tue parole verdi.", tag: "Indizi con parole", lines: [
       "25 parole sul calcio, ognuna con un secondo significato. 9 sono tue, 8 della squadra avversaria, 7 neutrali e una è l’autogol.",
-      "Lo Scout collega le tue parole con un indizio e un numero, per esempio “Mare · 3” per PORTO, ONDA e RETE.",
+      "Lo Scout collega le tue parole con un indizio e un numero, per esempio “Strada · 2” per INCROCIO e CORSIA.",
       "Il bot dà fino a 4 indizi. Per ciascuno puoi scoprire fino a un numero di carte pari al valore dell’indizio + 1: tocca una carta per selezionarla, toccala di nuovo per scoprirla.",
       "Una carta giusta ti permette di continuare con l’indizio. Una carta avversaria o neutrale termina il turno. L’autogol termina la partita.",
     ], starts: "si parte · 9 carte", otherCards: "8 carte", wordsIn: "Parole in italiano", practiceTag: "Allenamento · un nuovo tabellone ogni volta", newBoard: "Nuovo tabellone", unavailable: "I tabelloni con le parole non sono ancora disponibili in questa lingua. Riprova più tardi.", endComplete: "Trovate tutte e 9!" },
-  board: { label: "Tabellone", pictures: "Immagini", words: "Parole", picturesNote: "20 immagini di calcio", wordsNote: "25 parole con doppio significato", hostPicks: "Chi ospita sceglie il tabellone." },
-  modal: { tagline: "Un indizio, tante carte: trova quelle della tua squadra prima che la squadra avversaria trovi le sue.", pickBoard: "Scegli il tabellone", daily: "Tabellone giornaliero", rules: "Regole", rulesTitle: "Come si gioca", rulesList: [
+  boardName: "Parole",
+  modal: { tagline: "Un indizio, tante carte: trova quelle della tua squadra prima che la squadra avversaria trovi le sue.", daily: "Tabellone giornaliero", rules: "Regole", rulesTitle: "Come si gioca", rulesList: [
       "Due squadre, Casa e Trasferta. Ognuna ha uno Scout, l’unico che sa a chi appartiene ogni carta.",
-      "Lo Scout dà un indizio e un numero: “Real Madrid · 3” significa che tre delle tue carte sono collegate al Real Madrid.",
+      "Lo Scout dà un indizio e un numero: “Strada · 2” significa che due delle tue parole c’entrano con la strada.",
       "La tua squadra scopre le carte. Se indovini, puoi continuare fino al numero indicato + 1. Una carta neutrale o avversaria termina il tuo turno.",
       "Una carta è l’autogol: se la scopri, la tua squadra perde subito.",
       "Vince la prima squadra che trova tutte le proprie carte.",
-      "Immagini: 20 disegni sul calcio. Parole: 25 parole con un significato calcistico e uno di uso comune.",
-      "Da solo, il bot fa da Scout (tabellone giornaliero). Con gli amici, da 2 a 8 giocatori condividono una stanza.",
+      "Sul tabellone ci sono 25 parole, ognuna con un significato calcistico e uno di uso comune.",
+      "Da solo, il bot fa da Scout e dà fino a 4 indizi. Il tabellone del giorno vale per la classifica, quelli di allenamento sono sempre aperti. Con gli amici, da 2 a 8 giocatori condividono una stanza.",
     ], onlineSoon: "Le partite online arriveranno presto. Per ora, gioca con gli amici." },
-  timer: { label: "Timer del turno", off: "Disattivato", option: (s) => (s >= 120 ? `${s / 60} min` : `${s} s`), note: "Lo Scout ha questo tempo per dare l’indizio, poi la squadra ha lo stesso tempo per indovinare.", hostPicks: "Chi ospita sceglie la plancia e il timer.", timeUp: "Tempo scaduto", secondsLeft: (n) => `${n === 1 ? "Resta 1 secondo" : "Restano " + n + " secondi"}` },
+  timer: { label: "Timer del turno", off: "Disattivato", option: (s) => (s >= 120 ? `${s / 60} min` : `${s} s`), note: "Lo Scout ha questo tempo per dare l’indizio, poi la squadra ha lo stesso tempo per indovinare.", hostPicks: "Chi ospita sceglie il timer.", timeUp: "Tempo scaduto", secondsLeft: (n) => `${n === 1 ? "Resta 1 secondo" : "Restano " + n + " secondi"}` },
   meant: { mark: "Tocca le tue carte per indicare a cosa si riferisce l’indizio. Facoltativo: viene mostrato solo al termine della partita.", marked: (n, count) => `${n} su ${count} segnate`, clear: "Cancella", title: "Il significato di ogni indizio", none: "Non segnata" },
   number: "Carte",
   youAreScout: "Sei lo Scout",
@@ -1013,7 +929,6 @@ const it: CodenamesCopy = {
   leave: "Abbandona",
   found: (n, total) => `Trovate ${n}/${total}`,
   clueOf: (i, n) => `Indizio ${i} di ${n}`,
-  endComplete: "Tutte e 8 trovate!",
   endOwnGoal: "Autogol!",
   endClues: "Indizi esauriti",
   why: "Perché",
@@ -1033,10 +948,9 @@ ${grid}`,
   idleTitle: "Partita terminata: nessuna mossa",
   idleText: "Nessuno ha giocato per quattro turni di fila, quindi la partita è terminata senza vincitori.",
   cardsLeftTitle: "Carte rimanenti",
-  answersLater: "Tutte le carte, gli indizi rimanenti e le spiegazioni appariranno qui quando si chiuderà la plancia di oggi.",
-  picturePractice: { cta: "Allenati su un’altra plancia", title: "Allenamento", note: "Una plancia precedente, senza classifica. Tutte le spiegazioni vengono mostrate alla fine.", unavailable: "Non ci sono ancora plance per allenarsi. Torna domani." },
+  practiceCta: "Allenati su un altro tabellone",
   staleNotes: {
-    confirmAgain: "La plancia è cambiata in un’altra scheda. La tua scelta non è stata giocata: toccala di nuovo per confermare.",
+    confirmAgain: "Il tabellone è cambiato in un’altra scheda. La tua scelta non è stata giocata: toccala di nuovo per confermare.",
     notSent: "La tua scelta non è stata giocata. Toccala di nuovo per confermare.",
     clueChanged: "L’indizio è cambiato in un’altra scheda, quindi la tua scelta non è stata giocata. Scegli di nuovo.",
     cardTaken: "Quella carta è già stata scoperta in un’altra scheda.",
@@ -1047,13 +961,6 @@ ${grid}`,
 
 const fr: CodenamesCopy = {
   brand: ["Codenames", "foot"],
-  tag: "Indices en images",
-  lines: [
-    "20 cartes illustrées. 8 sont à ton équipe, 7 à l’équipe adverse, 4 neutres et une est le but contre son camp.",
-    "L’éclaireur donne un indice de foot et un nombre, par exemple « Ferguson · 2 », « Real Madrid · 3 » ou « Main de Dieu · 1 ». Trouve les cartes désignées.",
-    "Le bot donne de 2 à 5 indices. Pour chacun, tu peux retourner jusqu’à une carte de plus que le nombre indiqué : touche une carte pour la choisir, puis touche-la de nouveau pour la retourner.",
-    "Une bonne carte prolonge l’indice. Une carte adverse ou neutre y met fin. Le but contre son camp termine la partie.",
-  ],
   kinds: { mine: "À nous", theirs: "Adverse", neutral: "Neutre", owngoal: "But contre son camp" },
   yourTeam: "Ton équipe",
   rivalTeam: "Équipe adverse",
@@ -1072,21 +979,21 @@ const fr: CodenamesCopy = {
   clueUsed: "Déjà utilisé dans cette partie",
   words: { placeholder: "Saisis un indice…", rule: "N’importe quel mot ou nom, avec le nombre de cartes qu’il relie. Le mot ne doit pas être sur le plateau, même en partie.", onBoard: (word) => `${word} est sur le plateau`, onBoardAny: "Cet indice est un mot du plateau ou une partie d’un mot du plateau", scoutKeyNote: "Seuls les éclaireurs voient les couleurs. Donne un indice qui relie tes mots verts.", tag: "Indices avec des mots", lines: [
       "25 mots du foot, chacun avec un deuxième sens. 9 sont à ton équipe, 8 à l’équipe adverse, 7 neutres et un est le but contre son camp.",
-      "L’éclaireur relie tes mots avec un indice et un nombre, par exemple « Mariage · 3 » pour GÂTEAU, ALLIANCE et TÉMOIN.",
+      "L’éclaireur relie tes mots avec un indice et un nombre, par exemple « Facture · 2 » pour MONTANT et REMISE.",
       "Le bot donne jusqu’à 4 indices. Pour chacun, tu peux retourner jusqu’à une carte de plus que le nombre indiqué : touche une carte pour la choisir, puis touche-la de nouveau pour la retourner.",
       "Une bonne carte prolonge l’indice. Une carte adverse ou neutre y met fin. Le but contre son camp termine la partie.",
-    ], starts: "Commence · 9 cartes", otherCards: "8 cartes", wordsIn: "Mots en anglais", practiceTag: "Entraînement · un nouveau plateau à chaque fois", newBoard: "Nouveau plateau", unavailable: "Les plateaux de mots ne sont pas encore prêts dans cette langue. Réessaie plus tard.", endComplete: "Les 9 cartes ont été trouvées !" },
-  board: { label: "Plateau", pictures: "Images", words: "Mots", picturesNote: "20 images de foot", wordsNote: "25 mots à double sens", hostPicks: "L’hôte choisit le plateau." },
-  modal: { tagline: "Un indice, plusieurs cartes : trouve celles de ton équipe avant que l’équipe adverse trouve les siennes.", pickBoard: "Choisir ton plateau", daily: "Plateau du jour", rules: "Règles", rulesTitle: "Comment jouer", rulesList: [
+    ], starts: "Commence · 9 cartes", otherCards: "8 cartes", wordsIn: "Mots en français", practiceTag: "Entraînement · un nouveau plateau à chaque fois", newBoard: "Nouveau plateau", unavailable: "Les plateaux de mots ne sont pas encore prêts dans cette langue. Réessaie plus tard.", endComplete: "Les 9 cartes ont été trouvées !" },
+  boardName: "Mots",
+  modal: { tagline: "Un indice, plusieurs cartes : trouve celles de ton équipe avant que l’équipe adverse trouve les siennes.", daily: "Plateau du jour", rules: "Règles", rulesTitle: "Comment jouer", rulesList: [
       "Deux équipes : Domicile et Extérieur. Chacune a un éclaireur, le seul à savoir à qui appartient chaque carte.",
-      "L’éclaireur donne un indice et un nombre : « Real Madrid · 3 » signifie que trois de tes cartes sont liées au Real Madrid.",
+      "L’éclaireur donne un indice et un nombre : « Facture · 2 » signifie que deux de tes mots sont liés à une facture.",
       "Ton équipe retourne des cartes. Si tu en trouves une bonne, tu peux continuer, jusqu’au nombre indiqué + 1. Une carte neutre ou adverse termine ton tour.",
       "Une carte est le but contre son camp : si tu la retournes, ton équipe perd immédiatement.",
       "L’équipe qui trouve toutes ses cartes en premier remporte la partie.",
-      "Images : 20 dessins de foot. Mots : 25 mots avec un sens lié au foot et un sens courant.",
-      "Seul, tu joues avec le bot comme éclaireur (plateau du jour). Avec tes amis, de 2 à 8 joueurs partagent un salon.",
+      "Le plateau compte 25 mots, chacun avec un sens lié au foot et un sens courant.",
+      "Seul, tu joues avec le bot comme éclaireur : il donne jusqu’à 4 indices. Le plateau du jour compte pour le classement, et tu peux t’entraîner quand tu veux. Avec tes amis, de 2 à 8 joueurs partagent un salon.",
     ], onlineSoon: "Les matchs en ligne arrivent bientôt. En attendant, joue avec tes amis." },
-  timer: { label: "Chrono du tour", off: "Désactivé", option: (s) => (s >= 120 ? `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(s / 60)} min` : `${s} s`), note: "L’éclaireur dispose de ce temps pour donner son indice, puis l’équipe a autant de temps pour deviner.", hostPicks: "L’hôte choisit le plateau et le chrono.", timeUp: "Temps écoulé", secondsLeft: (n) => `Il reste ${n} seconde${n <= 1 ? "" : "s"}` },
+  timer: { label: "Chrono du tour", off: "Désactivé", option: (s) => (s >= 120 ? `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(s / 60)} min` : `${s} s`), note: "L’éclaireur dispose de ce temps pour donner son indice, puis l’équipe a autant de temps pour deviner.", hostPicks: "L’hôte choisit le chrono.", timeUp: "Temps écoulé", secondsLeft: (n) => `Il reste ${n} seconde${n <= 1 ? "" : "s"}` },
   meant: { mark: "Touche tes cartes pour indiquer celles que concerne l’indice. Facultatif : affiché uniquement à la fin de la partie.", marked: (n, count) => `Marquées : ${n} sur ${count}`, clear: "Effacer", title: "Ce que signifiait chaque indice", none: "Non marquée" },
   number: "Cartes",
   youAreScout: "Tu es l’éclaireur",
@@ -1120,7 +1027,6 @@ const fr: CodenamesCopy = {
   leave: "Quitter",
   found: (n, total) => `${n}/${total} trouvées`,
   clueOf: (i, n) => `Indice ${i} sur ${n}`,
-  endComplete: "Les 8 cartes ont été trouvées !",
   endOwnGoal: "But contre son camp !",
   endClues: "Plus d’indices",
   why: "Pourquoi",
@@ -1139,8 +1045,7 @@ const fr: CodenamesCopy = {
   idleTitle: "Fin de la partie : aucun tour joué",
   idleText: "Personne n’a joué pendant quatre tours d’affilée, la partie s’est donc terminée sans vainqueur.",
   cardsLeftTitle: "Cartes restantes",
-  answersLater: "Toutes les cartes, les autres indices et leurs explications apparaîtront ici à la fermeture du plateau du jour.",
-  picturePractice: { cta: "S’entraîner sur un autre plateau", title: "Entraînement", note: "Un ancien plateau, sans classement. Toutes les explications apparaissent à la fin.", unavailable: "Pas encore de plateaux d’entraînement. Reviens demain." },
+  practiceCta: "S’entraîner sur un autre plateau",
   staleNotes: {
     confirmAgain: "Le plateau a changé dans un autre onglet. Ton choix n’a pas été joué : touche-le de nouveau pour confirmer.",
     notSent: "Ton choix n’a pas été joué. Touche-le de nouveau pour confirmer.",
@@ -1153,13 +1058,6 @@ const fr: CodenamesCopy = {
 
 const el: CodenamesCopy = {
   brand: ["Codenames", "ποδοσφαίρου"],
-  tag: "Στοιχεία με εικόνες",
-  lines: [
-    "20 κάρτες με εικόνες. 8 είναι δικές σου, 7 της αντίπαλης ομάδας, 4 ουδέτερες και μία είναι το αυτογκόλ.",
-    "Ο σκάουτερ δίνει ένα ποδοσφαιρικό στοιχείο και έναν αριθμό, όπως «Ferguson · 2», «Real Madrid · 3» ή «Hand of God · 1». Βρες τις κάρτες που υποδεικνύει.",
-    "Το bot δίνει 3 στοιχεία. Για καθένα μπορείς να γυρίσεις έως και μία κάρτα παραπάνω από τον αριθμό: πάτησε μια κάρτα για να την επιλέξεις και ξανά για να τη γυρίσεις.",
-    "Με σωστή κάρτα συνεχίζεις με το στοιχείο. Μια κάρτα της αντίπαλης ομάδας ή ουδέτερη το σταματά. Το αυτογκόλ τελειώνει το παιχνίδι.",
-  ],
   kinds: { mine: "Η ομάδα σου", theirs: "Αντίπαλη ομάδα", neutral: "Ουδέτερη", owngoal: "Αυτογκόλ" },
   yourTeam: "Η ομάδα σου",
   rivalTeam: "Αντίπαλη ομάδα",
@@ -1178,21 +1076,21 @@ const el: CodenamesCopy = {
   clueUsed: "Χρησιμοποιήθηκε ήδη σε αυτό το παιχνίδι",
   words: { placeholder: "Γράψε ένα στοιχείο…", rule: "Οποιαδήποτε λέξη ή όνομα και ο αριθμός των καρτών που συνδέει. Δεν πρέπει να είναι λέξη στο ταμπλό ή μέρος της.", onBoard: (word) => `${word} είναι στο ταμπλό`, onBoardAny: "Αυτό το στοιχείο είναι λέξη του ταμπλό ή μέρος της", scoutKeyNote: "Μόνο οι σκάουτερ βλέπουν τα χρώματα. Δώσε ένα στοιχείο που συνδέει τις πράσινες λέξεις σου.", tag: "Στοιχεία με λέξεις", lines: [
       "25 ποδοσφαιρικές λέξεις, καθεμία με δεύτερη σημασία. 9 είναι της ομάδας σου, 8 της αντίπαλης ομάδας, 7 ουδέτερες και μία είναι το αυτογκόλ.",
-      "Ο σκάουτερ συνδέει τις λέξεις σου με ένα στοιχείο και έναν αριθμό, όπως «Wedding · 3» για τις λέξεις RICE, BEST και TIE.",
+      "Ο σκάουτερ συνδέει τις λέξεις σου με ένα στοιχείο και έναν αριθμό, όπως «Μάγειρας · 2» για τις λέξεις ΕΣΤΙΑ και ΠΑΓΚΟΣ.",
       "Το bot δίνει έως 4 στοιχεία. Για καθένα μπορείς να γυρίσεις έως και μία κάρτα παραπάνω από τον αριθμό: πάτησε μια κάρτα για να την επιλέξεις και ξανά για να τη γυρίσεις.",
       "Με σωστή κάρτα συνεχίζεις με το στοιχείο. Μια κάρτα της αντίπαλης ομάδας ή ουδέτερη το σταματά. Το αυτογκόλ τελειώνει το παιχνίδι.",
-    ], starts: "ξεκινά · 9 κάρτες", otherCards: "8 κάρτες", wordsIn: "Λέξεις στα αγγλικά", practiceTag: "Εξάσκηση · νέο ταμπλό κάθε φορά", newBoard: "Νέο ταμπλό", unavailable: "Τα ταμπλό λέξεων δεν είναι ακόμα διαθέσιμα σε αυτή τη γλώσσα. Δοκίμασε ξανά αργότερα.", endComplete: "Βρέθηκαν και οι 9!" },
-  board: { label: "Ταμπλό", pictures: "Εικόνες", words: "Λέξεις", picturesNote: "20 ποδοσφαιρικές εικόνες", wordsNote: "25 λέξεις με διπλή σημασία", hostPicks: "Ο οικοδεσπότης επιλέγει το ταμπλό." },
-  modal: { tagline: "Ένα στοιχείο, πολλές κάρτες: βρες τις κάρτες της ομάδας σου πριν βρει η αντίπαλη τις δικές της.", pickBoard: "Διάλεξε ταμπλό", daily: "Ταμπλό ημέρας", rules: "Κανόνες", rulesTitle: "Πώς παίζεται", rulesList: [
+    ], starts: "ξεκινά · 9 κάρτες", otherCards: "8 κάρτες", wordsIn: "Λέξεις στα ελληνικά", practiceTag: "Εξάσκηση · νέο ταμπλό κάθε φορά", newBoard: "Νέο ταμπλό", unavailable: "Τα ταμπλό λέξεων δεν είναι ακόμα διαθέσιμα σε αυτή τη γλώσσα. Δοκίμασε ξανά αργότερα.", endComplete: "Βρέθηκαν και οι 9!" },
+  boardName: "Λέξεις",
+  modal: { tagline: "Ένα στοιχείο, πολλές κάρτες: βρες τις κάρτες της ομάδας σου πριν βρει η αντίπαλη τις δικές της.", daily: "Ταμπλό ημέρας", rules: "Κανόνες", rulesTitle: "Πώς παίζεται", rulesList: [
       "Δύο ομάδες, γηπεδούχοι και φιλοξενούμενοι. Κάθε ομάδα έχει έναν σκάουτερ, τον μόνο που βλέπει σε ποια ομάδα ανήκει κάθε κάρτα.",
-      "Ο σκάουτερ δίνει ένα στοιχείο και έναν αριθμό: «Real Madrid · 3» σημαίνει ότι τρεις κάρτες σου συνδέονται με τη Real Madrid.",
+      "Ο σκάουτερ δίνει ένα στοιχείο και έναν αριθμό: «Μάγειρας · 2» σημαίνει ότι δύο λέξεις σου ταιριάζουν με έναν μάγειρα.",
       "Η ομάδα σου γυρίζει κάρτες. Αν πετύχεις, συνεχίζεις έως και μία κάρτα παραπάνω από τον αριθμό. Μια ουδέτερη ή αντίπαλη κάρτα τελειώνει τη σειρά σου.",
       "Μία κάρτα είναι το αυτογκόλ: αν τη γυρίσεις, η ομάδα σου χάνει αμέσως.",
       "Κερδίζει η πρώτη ομάδα που θα βρει όλες τις κάρτες της.",
-      "Εικόνες: 20 ποδοσφαιρικά σχέδια. Λέξεις: 25 λέξεις με ποδοσφαιρική και καθημερινή σημασία.",
-      "Όταν παίζεις μόνος, το bot είναι ο σκάουτερ σου (ταμπλό ημέρας). Με φίλους, 2 έως 8 παίκτες μοιράζεστε ένα δωμάτιο.",
+      "Το ταμπλό έχει 25 λέξεις με ποδοσφαιρική και καθημερινή σημασία.",
+      "Όταν παίζεις μόνος, το bot είναι ο σκάουτερ σου και δίνει έως 4 στοιχεία. Το ταμπλό ημέρας μετράει στην κατάταξη και για εξάσκηση υπάρχουν ταμπλό όποτε θέλεις. Με φίλους, 2 έως 8 παίκτες μοιράζεστε ένα δωμάτιο.",
     ], onlineSoon: "Οι διαδικτυακοί αγώνες έρχονται σύντομα. Μέχρι τότε, παίξε με φίλους." },
-  timer: { label: "Χρονόμετρο σειράς", off: "Απενεργοποιημένο", option: (s) => (s >= 120 ? `${new Intl.NumberFormat("el-GR", { maximumFractionDigits: 1 }).format(s / 60)} λεπτά` : `${s} δευτ.`), note: "Ο σκάουτερ έχει τόσο χρόνο για το στοιχείο και μετά η ομάδα τον ίδιο χρόνο για να μαντέψει.", hostPicks: "Ο οικοδεσπότης επιλέγει το ταμπλό και το χρονόμετρο.", timeUp: "Τέλος χρόνου", secondsLeft: (n) => `Απομένουν ${n} δευτερόλεπτα` },
+  timer: { label: "Χρονόμετρο σειράς", off: "Απενεργοποιημένο", option: (s) => (s >= 120 ? `${new Intl.NumberFormat("el-GR", { maximumFractionDigits: 1 }).format(s / 60)} λεπτά` : `${s} δευτ.`), note: "Ο σκάουτερ έχει τόσο χρόνο για το στοιχείο και μετά η ομάδα τον ίδιο χρόνο για να μαντέψει.", hostPicks: "Ο οικοδεσπότης επιλέγει το χρονόμετρο.", timeUp: "Τέλος χρόνου", secondsLeft: (n) => `Απομένουν ${n} δευτερόλεπτα` },
   meant: { mark: "Πάτησε τις κάρτες σου για να δείξεις σε ποιες αναφέρεται το στοιχείο. Προαιρετικά: εμφανίζεται μόνο όταν τελειώσει το παιχνίδι.", marked: (n, count) => `Επιλέχθηκαν: ${n} από ${count}`, clear: "Καθαρισμός", title: "Τι σήμαινε κάθε στοιχείο", none: "Δεν επιλέχθηκε" },
   number: "Κάρτες",
   youAreScout: "Είσαι ο σκάουτερ",
@@ -1226,7 +1124,6 @@ const el: CodenamesCopy = {
   leave: "Έξοδος",
   found: (n, total) => `${n}/${total} βρέθηκαν`,
   clueOf: (i, n) => `Στοιχείο ${i} από ${n}`,
-  endComplete: "Βρέθηκαν και οι 8!",
   endOwnGoal: "Αυτογκόλ!",
   endClues: "Δεν απομένουν στοιχεία",
   why: "Γιατί",
@@ -1245,8 +1142,7 @@ const el: CodenamesCopy = {
   idleTitle: "Τέλος παιχνιδιού: χωρίς κινήσεις",
   idleText: "Κανείς δεν έπαιξε για τέσσερις συνεχόμενες σειρές, οπότε το παιχνίδι τελείωσε χωρίς νικητή.",
   cardsLeftTitle: "Κάρτες που απομένουν",
-  answersLater: "Όλες οι κάρτες, τα υπόλοιπα στοιχεία και οι εξηγήσεις θα εμφανιστούν εδώ όταν κλείσει το σημερινό ταμπλό.",
-  picturePractice: { cta: "Εξασκήσου σε άλλο ταμπλό", title: "Εξάσκηση", note: "Προηγούμενο ταμπλό, χωρίς κατάταξη. Όλες οι εξηγήσεις εμφανίζονται στο τέλος.", unavailable: "Δεν υπάρχουν ακόμα ταμπλό εξάσκησης. Έλα ξανά αύριο." },
+  practiceCta: "Εξασκήσου σε άλλο ταμπλό",
   staleNotes: {
     confirmAgain: "Το ταμπλό άλλαξε σε άλλη καρτέλα. Η επιλογή σου δεν παίχτηκε: πάτησέ την ξανά για επιβεβαίωση.",
     notSent: "Η επιλογή σου δεν παίχτηκε. Πάτησέ την ξανά για επιβεβαίωση.",
@@ -1259,13 +1155,6 @@ const el: CodenamesCopy = {
 
 const ka: CodenamesCopy = {
   brand: ["ფეხბურთის", "Codenames"],
-  tag: "სურათიანი მინიშნებები",
-  lines: [
-    "20 სურათიანი ბარათი. 8 შენია, 7 მეტოქის, 4 ნეიტრალური და ერთი ავტოგოლია.",
-    "სკაუტი ასახელებს ერთ საფეხბურთო მინიშნებას და რიცხვს: „ფერგიუსონი · 2“, „რეალ მადრიდი · 3“ ან „ღმერთის ხელი · 1“. იპოვე ბარათები, რომლებზეც ის მიანიშნებს.",
-    "ბოტი იძლევა 2-დან 5-მდე მინიშნებას. თითოეულზე შეგიძლია გადააბრუნო მის რიცხვს + 1 ბარათამდე: შეეხე ბარათს ასარჩევად და კიდევ ერთხელ გადასაბრუნებლად.",
-    "სწორი ბარათი მინიშნებას აგრძელებს. მეტოქის ან ნეიტრალური ამთავრებს. ავტოგოლი თამაშს ამთავრებს.",
-  ],
   kinds: { mine: "ჩვენი", theirs: "მეტოქის", neutral: "ნეიტრალური", owngoal: "ავტოგოლი" },
   yourTeam: "შენი გუნდი",
   rivalTeam: "მეტოქე",
@@ -1284,21 +1173,21 @@ const ka: CodenamesCopy = {
   clueUsed: "ამ თამაშში უკვე იყო",
   words: { placeholder: "ჩაწერე მინიშნება…", rule: "ნებისმიერი სიტყვა ან სახელი და რამდენ ბარათს აკავშირებს. არ შეიძლება დაფაზე არსებული სიტყვა ან მისი ნაწილი.", onBoard: (word) => `${word} დაფაზეა`, onBoardAny: "ეს მინიშნება დაფაზე არსებული სიტყვაა ან მისი ნაწილი", scoutKeyNote: "ფერებს მხოლოდ სკაუტები ხედავენ. მიეცი ერთი მინიშნება, რომელიც შენს მწვანე სიტყვებს აკავშირებს.", tag: "სიტყვიერი მინიშნებები", lines: [
       "25 საფეხბურთო სიტყვა, თითოეულს მეორე მნიშვნელობაც აქვს. 9 შენია, 8 მეტოქის, 7 ნეიტრალური და ერთი ავტოგოლია.",
-      "სკაუტი შენს სიტყვებს ერთი მინიშნებითა და რიცხვით აკავშირებს: მაგალითად „სახლი · 2“ — კარი და კედელი.",
+      "სკაუტი შენს სიტყვებს ერთი მინიშნებითა და რიცხვით აკავშირებს: მაგალითად „მანქანა · 2“ სიტყვებისთვის „გადაცემა“ და „ჯარიმა“.",
       "ბოტი იძლევა 4-მდე მინიშნებას. თითოეულზე შეგიძლია გადააბრუნო მის რიცხვს + 1 ბარათამდე: შეეხე ბარათს ასარჩევად და კიდევ ერთხელ გადასაბრუნებლად.",
       "სწორი ბარათი მინიშნებას აგრძელებს. მეტოქის ან ნეიტრალური ამთავრებს. ავტოგოლი თამაშს ამთავრებს.",
     ], starts: "იწყებს · 9 ბარათი", otherCards: "8 ბარათი", wordsIn: "სიტყვები ქართულად", practiceTag: "ვარჯიში · ყოველ ჯერზე ახალი დაფა", newBoard: "ახალი დაფა", unavailable: "ამ ენაზე სიტყვიანი დაფები ჯერ მზად არ არის. სცადე მოგვიანებით.", endComplete: "9-ივე ნაპოვნია!" },
-  board: { label: "დაფა", pictures: "სურათები", words: "სიტყვები", picturesNote: "20 საფეხბურთო სურათი", wordsNote: "25 ორმნიშვნელოვანი სიტყვა", hostPicks: "დაფას ოთახის მასპინძელი ირჩევს." },
-  modal: { tagline: "ერთი მინიშნება, რამდენიმე ბარათი: იპოვე შენი გუნდის ბარათები, სანამ მეტოქე თავისას იპოვის.", pickBoard: "აირჩიე დაფა", daily: "დღის დაფა", rules: "წესები", rulesTitle: "როგორ ვითამაშო", rulesList: [
+  boardName: "სიტყვები",
+  modal: { tagline: "ერთი მინიშნება, რამდენიმე ბარათი: იპოვე შენი გუნდის ბარათები, სანამ მეტოქე თავისას იპოვის.", daily: "დღის დაფა", rules: "წესები", rulesTitle: "როგორ ვითამაშო", rulesList: [
       "ორი გუნდია, მასპინძელი და სტუმარი. თითოეულს ჰყავს სკაუტი — მხოლოდ მან იცის, რომელი ბარათი ვისია.",
-      "სკაუტი ასახელებს ერთ მინიშნებას და რიცხვს: „რეალ მადრიდი · 3“ ნიშნავს, რომ შენი სამი ბარათი რეალ მადრიდს უკავშირდება.",
+      "სკაუტი ასახელებს ერთ მინიშნებას და რიცხვს: „მანქანა · 2“ ნიშნავს, რომ შენი ორი სიტყვა მანქანას უკავშირდება.",
       "გუნდი ბარათებს აბრუნებს. სწორი ბარათის შემდეგ აგრძელებ, რიცხვს + 1-მდე. ნეიტრალური ან მეტოქის ბარათი სვლას ამთავრებს.",
       "ერთი ბარათი ავტოგოლია: თუ გადააბრუნე, შენი გუნდი მაშინვე აგებს.",
       "იგებს გუნდი, რომელიც ყველა თავის ბარათს პირველი იპოვის.",
-      "სურათები: 20 საფეხბურთო ნახატი. სიტყვები: 25 სიტყვა, რომელსაც ფეხბურთშიც აქვს მნიშვნელობა და ყოველდღიურ ცხოვრებაშიც.",
-      "მარტო თამაშისას შენი სკაუტი ბოტია (დღის დაფა). მეგობრებთან ერთ ოთახში 2-დან 8 მოთამაშემდე თამაშობს.",
+      "დაფაზე 25 სიტყვაა, თითოეულს ფეხბურთშიც აქვს მნიშვნელობა და ყოველდღიურ ცხოვრებაშიც.",
+      "მარტო თამაშისას შენი სკაუტი ბოტია და 4-მდე მინიშნებას გაძლევს. დღის დაფა რეიტინგში ითვლება, სავარჯიშო დაფები კი ნებისმიერ დროს გელოდება. მეგობრებთან ერთ ოთახში 2-დან 8 მოთამაშემდე თამაშობს.",
     ], onlineSoon: "ონლაინ მატჩები მალე დაემატება. ჯერჯერობით ითამაშე მეგობრებთან." },
-  timer: { label: "სვლის დრო", off: "გარეშე", option: (s) => (s >= 120 ? `${s / 60} წთ` : `${s} წმ`), note: "სკაუტს მინიშნებისთვის ამდენი დრო აქვს, გუნდს კი იმდენივე გამოსაცნობად.", hostPicks: "დაფას და დროს ოთახის მასპინძელი ირჩევს.", timeUp: "დრო ამოიწურა", secondsLeft: (n) => `დარჩა ${n} წამი` },
+  timer: { label: "სვლის დრო", off: "გარეშე", option: (s) => (s >= 120 ? `${s / 60} წთ` : `${s} წმ`), note: "სკაუტს მინიშნებისთვის ამდენი დრო აქვს, გუნდს კი იმდენივე გამოსაცნობად.", hostPicks: "დროს ოთახის მასპინძელი ირჩევს.", timeUp: "დრო ამოიწურა", secondsLeft: (n) => `დარჩა ${n} წამი` },
   meant: { mark: "შეეხე შენს ბარათებს და მონიშნე, რომელზეა მინიშნება. სურვილისამებრ: ჩანს მხოლოდ თამაშის ბოლოს.", marked: (n, count) => `მონიშნულია ${n} / ${count}`, clear: "გასუფთავება", title: "რას გულისხმობდა თითო მინიშნება", none: "არ მონიშნულა" },
   number: "ბარათი",
   youAreScout: "შენ ხარ სკაუტი",
@@ -1332,7 +1221,6 @@ const ka: CodenamesCopy = {
   leave: "გასვლა",
   found: (n, total) => `ნაპოვნია ${n}/${total}`,
   clueOf: (i, n) => `მინიშნება ${i} / ${n}`,
-  endComplete: "8-ივე ნაპოვნია!",
   endOwnGoal: "ავტოგოლი!",
   endClues: "მინიშნებები დასრულდა",
   why: "რატომ",
@@ -1351,8 +1239,7 @@ const ka: CodenamesCopy = {
   idleTitle: "თამაში დასრულდა: სვლები არ არის",
   idleText: "ოთხი სვლის განმავლობაში არავინ ითამაშა, ამიტომ თამაში გამარჯვებულის გარეშე დასრულდა.",
   cardsLeftTitle: "დარჩენილი ბარათები",
-  answersLater: "ყველა ბარათი, დანარჩენი მინიშნებები და ახსნები აქ გამოჩნდება, როცა დღევანდელი დაფა დაიხურება.",
-  picturePractice: { cta: "ივარჯიშე სხვა დაფაზე", title: "ვარჯიში", note: "ერთ-ერთი წინა დაფა, რეიტინგის გარეშე. ყველა ახსნას ბოლოს ნახავ.", unavailable: "სავარჯიშო დაფები ჯერ არ არის. ხვალ შემოიარე." },
+  practiceCta: "ივარჯიშე სხვა დაფაზე",
   staleNotes: {
     confirmAgain: "დაფა სხვა ჩანართში შეიცვალა. ბარათი არ გახსნილა: დასადასტურებლად ისევ შეეხე მას.",
     notSent: "ბარათი არ გახსნილა. დასადასტურებლად ისევ შეეხე მას.",

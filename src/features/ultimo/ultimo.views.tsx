@@ -1,7 +1,7 @@
 "use client";
 
+import { GameStartArt } from "@/features/play-redesign/v2/GameStartArt";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Check, Copy, Crown, Flag, Share2, Timer, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -89,9 +89,7 @@ export function UltimoIntroView({ locale, number, state, busy, notice, guestOnPa
             {slots.signIn("mt-2 inline-flex h-9 items-center rounded-full bg-brand-yellow px-4 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep", c.playToday)}
           </div>
         )}
-        <div className="relative mt-5 aspect-video w-full overflow-hidden rounded-2xl bg-game-art-night" aria-hidden>
-          <Image src="/assets/demos/game-modes/ultimo.webp" alt="" fill sizes="(max-width: 480px) 100vw, 448px" className="object-cover" priority />
-        </div>
+        <GameStartArt slug="ultimo" className="mt-5" />
         <ul className="mt-6 space-y-2.5">
           {c.intro.lines.map((line) => (
             <li key={line} className="flex gap-2.5 text-[15px] leading-snug text-white/85"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-brand-green-light" />{line}</li>
@@ -282,7 +280,7 @@ function AnswerBox({ placeholder, say, onSubmit }: { placeholder: string; say: s
     <form className="sticky bottom-0 mt-3 space-y-2 bg-surface-page-alt/95 pb-1 pt-2" onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <input ref={input} value={draft} onChange={(e) => setDraft(e.target.value.slice(0, 60))} autoComplete="off" autoCapitalize="words" autoCorrect="off" spellCheck={false} enterKeyHint="send"
         placeholder={placeholder} aria-label={placeholder}
-        className="font-poppins h-14 w-full rounded-[20px] border-none bg-brand-blue px-5 text-center text-base uppercase text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none"
+        className="font-poppins h-14 w-full rounded-[20px] border-none bg-brand-blue px-5 text-center text-base text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none"
         style={{ fontWeight: 600, letterSpacing: "0.08em", boxShadow: "0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)" }} />
       <button type="submit" disabled={!draft.trim()}
         className="font-poppins h-14 w-full rounded-[20px] bg-brand-green uppercase text-white outline-none transition-colors hover:bg-brand-green-deep disabled:cursor-not-allowed disabled:opacity-40"

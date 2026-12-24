@@ -5,6 +5,7 @@ import {
   fuzzyMatchesAnswer,
   normalizeAnswer,
 } from "../answerMatching";
+import { ANSWER_CASES } from "./answerMatching.cases";
 
 const answerGroups = [
   {
@@ -82,5 +83,12 @@ describe("Greek answers", () => {
     expect(fuzzyMatchesAnswer("βαρκαδακησ", ["Λευτέρης Βαρκαδάκης"])).toBe(true);
     expect(fuzzyMatchesAnswer("ΒΑΡΚΑΔΑΚΗΣ", ["Λευτέρης Βαρκαδάκης"])).toBe(true);
     expect(matchesName("Βελμορασ", ["Βελμόρας"]).ok).toBe(true);
+  });
+});
+
+// The backend tests its own matcher with the same table.
+describe("typed daily answers", () => {
+  it.each(ANSWER_CASES)('"%s" for %j is %s: %s', (typed, accepted, right) => {
+    expect(fuzzyMatchesAnswer(typed, accepted)).toBe(right);
   });
 });

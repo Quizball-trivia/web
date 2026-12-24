@@ -14,7 +14,7 @@ export const FOOTBALL_RACE_CALENDAR: WordDailyCalendar = { contentStart: "2026-1
 export const footballRaceDailyGame = (locale: string): WordDailyGame => {
   const copy = raceCopy(locale);
   return {
-    modeId: "footballRace", route: "/horserace", roomGame: "football_race", brand: [copy.brandA, copy.brandB], hero: "/assets/demos/game-modes/football-horserace.webp",
+    modeId: "footballRace", route: "/horserace", roomGame: "football_race", brand: [copy.brandA, copy.brandB], art: "football-horserace",
     calendar: FOOTBALL_RACE_CALENDAR, tag: copy.dailyTag, lines: copy.soloRules,
   };
 };

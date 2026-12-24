@@ -1,62 +1,8 @@
 import { command, flip, giveClue, newRoomSim, pick, viewFor, type RoomSim } from "@/features/codenames/codenames.sim";
-import { soloFlip, soloStop, type CodenamesRoomView, type CodenamesSoloState } from "@/features/codenames/codenames.view";
+import type { CodenamesRoomView } from "@/features/codenames/codenames.view";
 import { CodenamesGame, CodenamesResult, CodenamesTeams } from "@/features/codenames/CodenamesRoom";
-import { CodenamesEndView, CodenamesPlayView } from "@/features/codenames/CodenamesSolo";
-import { codenamesDailyGame } from "@/features/codenames/codenames.daily";
-import { DailyIntro } from "@/features/wordgames/daily/WordDailyShell";
-import { Frame } from "@/features/wordgames/ui";
-import { CodenamesOwnGoalDemo, CodenamesRoomSim, CodenamesSoloSim, seatPlayers, soloFixture, type CodenamesRoomConfig } from "./CodenamesSim";
-import { scenario, type Scenario, type ScenarioContext } from "./types";
-
-const friendsStandIn = (ctx: ScenarioContext) => (
-  <button type="button" onClick={() => ctx.log("openFriendRoom", "codenames")} className="mt-3 h-12 w-full rounded-full bg-brand-blue text-sm font-black uppercase tracking-wide text-white">
-    Play with friends (4–8)
-  </button>
-);
-const boardStandIn = <div className="mt-6 rounded-2xl border border-dashed border-white/25 px-4 py-6 text-center text-xs text-white/60">Daily leaderboard: live data only</div>;
-
-const after = (...steps: ((s: CodenamesSoloState) => CodenamesSoloState)[]) => steps.reduce((s, f) => f(s), soloFixture());
-const flipS = (id: string) => (s: CodenamesSoloState) => soloFlip(s, id);
-
-interface SoloData { screen: "intro" | "play" | "end"; state: CodenamesSoloState }
-const solo = (id: string, name: string, screen: SoloData["screen"], state: CodenamesSoloState) =>
-  scenario<SoloData>({
-    id, name, data: { screen, state },
-    render: (d, ctx) => (
-      <Frame lang={ctx.locale}>
-        {d.screen === "intro" ? (
-          <DailyIntro game={codenamesDailyGame(ctx.locale)} locale={ctx.locale} number={3} status="new" busy={false} notice={null} guestOnPastBoard={false} guestLockedOut={false}
-            friends={friendsStandIn(ctx)} onStart={() => ctx.log("onStart")} onArchive={() => ctx.log("onArchive")} onExit={() => ctx.log("onExit")} />
-        ) : d.screen === "play" ? (
-          <CodenamesPlayView locale={ctx.locale} number={3} state={d.state} pending={false} onFlip={(c) => ctx.log("onFlip", c)} onStop={() => ctx.log("onStop")}
-            onResult={() => ctx.log("onResult")} onExit={() => ctx.log("onExit")} />
-        ) : (
-          <CodenamesEndView locale={ctx.locale} number={3} state={d.state} guestOnPastBoard={false} friends={friendsStandIn(ctx)} leaderboard={boardStandIn}
-            onArchive={() => ctx.log("onArchive")} onExit={() => ctx.log("onExit")} />
-        )}
-      </Frame>
-    ),
-  });
-
-const perfect = after(flipS("ferguson-hairdryer"), flipS("cantona-seagull"), flipS("oldtrafford-theatre"), flipS("messi-goat"), flipS("bombonera-chocolates"), flipS("zidane-ram"), flipS("bernabeu-toaster"), flipS("mourinho-bus"));
-const ownGoal = after(flipS("ferguson-hairdryer"), flipS("cantona-seagull"), flipS("oldtrafford-theatre"), flipS("maradona-hand"));
-const mixed = after(flipS("ferguson-hairdryer"), flipS("ronaldo-bottle"), flipS("cantona-seagull"), flipS("oldtrafford-theatre"), flipS("sansiro-corkscrew"), flipS("messi-goat"), soloStop, flipS("bombonera-chocolates"), flipS("bale-golf"), flipS("zidane-ram"), flipS("cuckoo-71"), flipS("mourinho-bus"), soloStop);
-
-export const CODENAMES_SOLO: Scenario<never>[] = [
-  scenario<Record<string, never>>({ id: "fx-owngoal", name: "💥 Own Goal animation + sound", note: "Sets off the Own Goal a second after opening; turn sound on. Replay with the button.", data: {},
-    render: (_d, ctx) => <CodenamesOwnGoalDemo key={ctx.locale} locale={ctx.locale} log={ctx.log} /> }),
-  scenario<Record<string, never>>({ id: "live", name: "▶ Play the daily (prototype board)", note: "Live: 4 clues (names and football words), tap a card to pick it, tap again to flip", data: {},
-    render: (_d, ctx) => <CodenamesSoloSim key={ctx.locale} locale={ctx.locale} log={ctx.log} friends={friendsStandIn(ctx)} leaderboard={boardStandIn} /> }),
-  solo("intro", "Intro", "intro", soloFixture()),
-  solo("first-clue", "First clue", "play", soloFixture()),
-  solo("right", "Right card · clue goes on", "play", after(flipS("ferguson-hairdryer"))),
-  solo("rival", "Rival card · next clue (shows why)", "play", after(flipS("ferguson-hairdryer"), flipS("ronaldo-bottle"))),
-  solo("neutral", "Neutral card · next clue", "play", after(flipS("ferguson-hairdryer"), flipS("panenka-spoon"))),
-  solo("over-owngoal", "Own Goal · game over", "play", ownGoal),
-  solo("over-complete", "All 8 found", "play", perfect),
-  solo("result", "Result page · 7/8 with misses", "end", mixed),
-  solo("result-owngoal", "Result page · Own Goal", "end", ownGoal),
-];
+import { CodenamesRoomSim, seatPlayers, type CodenamesRoomConfig } from "./CodenamesSim";
+import { scenario, type Scenario } from "./types";
 
 const T0 = Date.parse("2031-05-01T12:00:00.000Z");
 const room = (n: number, scoutMe: boolean) => newRoomSim(seatPlayers(n), scoutMe, T0);

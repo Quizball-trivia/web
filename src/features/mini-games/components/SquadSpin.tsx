@@ -307,7 +307,7 @@ export function SquadSpin({ backHref }: { backHref?: string } = {}) {
                   placeholder={t('Name a player…')}
                   autoComplete="off"
                   spellCheck={false}
-                  className="font-poppins h-14 w-full rounded-[14px] border-none bg-brand-blue px-5 pr-14 text-center text-base uppercase text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none"
+                  className="font-poppins h-14 w-full rounded-[14px] border-none bg-brand-blue px-5 pr-14 text-center text-base text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none"
                   style={{ fontWeight: 600 }}
                 />
                 <button

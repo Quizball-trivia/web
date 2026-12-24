@@ -47,7 +47,7 @@ export const fr: GameTexts = {
   },
   "football-codenames": {
     title: "Codenames foot",
-    description: "20 cartes illustrées, un indice de foot de l’éclaireur. Trouve tes 8 cartes et évite le but contre ton camp. Un nouveau plateau chaque jour.",
+    description: "25 mots du foot à double sens, un indice de l’éclaireur. Trouve tes 9 mots et évite le but contre ton camp. Un nouveau plateau chaque jour, et l’entraînement quand tu veux.",
   },
   "conexiones-futboleras": {
     title: "Connections foot",

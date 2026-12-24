@@ -10,7 +10,7 @@ import { SoloStage } from "@/features/wordgames/SoloStage";
 import { OffSet, OnSet } from "@/features/stage/set/OffSet";
 import { sharedPlayerStage } from "./sharedPlayer.cues";
 import { soloSharedView } from "./sharedPlayer.solo";
-import { sharedPlayerCopy, sharedPlayerDailyCopy, wordDailyCopy, wordSharedCopy, asWordLocale } from "@/features/wordgames/copy";
+import { nameChainCopy, sharedPlayerCopy, sharedPlayerDailyCopy, wordDailyCopy, wordSharedCopy, asWordLocale } from "@/features/wordgames/copy";
 import { createWordDailyApi, type WordRunStateBase } from "@/features/wordgames/daily/wordDaily.api";
 import { isLiveDay, puzzleNumber, SHARED_PLAYER_CALENDAR } from "@/features/wordgames/daily/wordDaily.logic";
 import { useServerNow, useWordDaily } from "@/features/wordgames/daily/useWordDaily";
@@ -26,7 +26,7 @@ interface PairResult { clubs: [ClubName, ClubName] | null; found: string | null;
 /** Server-held run state (backend shared-player-daily.rules PublicRunState): never an accepted name of an open day. */
 export interface SharedPlayerDailyState extends WordRunStateBase {
   pair: number; totalPairs: number; raceMs: number; clubs: [ClubName, ClubName] | null; lockedUntil: string | null; attempt: number;
-  last: { n: number; kind: "ok" | "wrong"; text: string } | null;
+  last: { n: number; kind: "ok" | "wrong"; text: string; surnameNeeded?: true } | null;
   settled: (PairResult & { reason: "found" | "time" }) | null;
   results: PairResult[];
 }
@@ -110,7 +110,7 @@ export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, onDay }
             <div className="mt-3 min-h-6" aria-live="polite">
               <AnimatePresence mode="wait">
                 {state.last && state.last.kind === "wrong" && (
-                  <motion.p key={state.last.n} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0, x: [0, -6, 6, -3, 0] }} exit={{ opacity: 0 }} className="text-sm font-bold text-brand-red-light">{g.wrong(state.last.text)}</motion.p>
+                  <motion.p key={state.last.n} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0, x: [0, -6, 6, -3, 0] }} exit={{ opacity: 0 }} className="text-sm font-bold text-brand-red-light">{state.last.surnameNeeded ? nameChainCopy(locale).surname(state.last.text) : g.wrong(state.last.text)}</motion.p>
                 )}
               </AnimatePresence>
             </div>
