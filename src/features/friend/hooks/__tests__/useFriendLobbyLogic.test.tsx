@@ -642,6 +642,55 @@ describe('useFriendLobbyLogic invite links', () => {
     expect(mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:join_by_code' || event === 'lobby:create')).toHaveLength(0);
   });
 
+  it('a room that takes a new code (it went private) stays on screen and moves to its new link, with no second join', async () => {
+    const room = makeLobby('PUBL1C');
+    useRealtimeMatchStore.getState().setLobby(room);
+    const { result, rerender } = renderHook(({ roomCode }) => useFriendLobbyLogic({ roomCode, isHost: true }), { initialProps: { roomCode: 'PUBL1C' } });
+    expect(result.current.lobby?.lobbyId).toBe(room.lobbyId);
+    await act(async () => { useRealtimeMatchStore.getState().setLobby({ ...room, inviteCode: 'SECR3T' }); });
+    expect(result.current.lobby?.lobbyId).toBe(room.lobbyId);
+    expect(result.current.lobbyCode).toBe('SECR3T');
+    expect(result.current.isResolvingInvite).toBe(false);
+    expect(mocks.routerReplace).toHaveBeenCalledWith('/friend/room/SECR3T?source=current_lobby');
+    rerender({ roomCode: 'SECR3T' });
+    expect(result.current.lobby?.inviteCode).toBe('SECR3T');
+    expect(mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:join_by_code')).toHaveLength(0);
+  });
+
+  it('removed by the host: says so, and does not walk back in by the code in the address', async () => {
+    const room = makeLobby('K1CKED');
+    useRealtimeMatchStore.getState().setLobby(room);
+    const { result, rerender } = renderHook(() => useFriendLobbyLogic({ roomCode: 'K1CKED', isHost: false }));
+    // Another room's removal is not this one's.
+    await act(async () => { mocks.socketHandlers.get('lobby:kicked')!({ lobbyId: 'someone-elses' }); });
+    expect(result.current.inviteJoinFailure).toBeNull();
+    await act(async () => { mocks.socketHandlers.get('lobby:kicked')!({ lobbyId: room.lobbyId }); });
+    rerender();
+    expect(result.current.lobby).toBeNull();
+    expect(result.current.inviteJoinFailure).toEqual(expect.objectContaining({ reasonCode: 'LOBBY_KICKED', retryable: false }));
+    expect(mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:join_by_code')).toHaveLength(0);
+    // Invited again and accepted: the room shows, the notice goes.
+    await act(async () => { useRealtimeMatchStore.getState().setLobby(room); });
+    expect(result.current.inviteJoinFailure).toBeNull();
+    expect(result.current.lobby?.lobbyId).toBe(room.lobbyId);
+  });
+
+  it('"opponent left" stays quiet for a player this host removed, and only for them', async () => {
+    const { toast } = await import('sonner');
+    const guest = { userId: 'user-2', username: 'Beto', avatarUrl: null, isReady: false, isHost: false };
+    const alone = makeLobby('DU0001');
+    const both = { ...alone, members: [...alone.members, guest] };
+    useRealtimeMatchStore.getState().setLobby(both);
+    const { result } = renderHook(() => useFriendLobbyLogic({ roomCode: 'DU0001', isHost: true }));
+    act(() => result.current.actions.noteRemoval('user-2', true));
+    await act(async () => { useRealtimeMatchStore.getState().setLobby(alone); });
+    expect(toast.info).not.toHaveBeenCalled();
+    act(() => result.current.actions.noteRemoval('user-2', false));
+    await act(async () => { useRealtimeMatchStore.getState().setLobby(both); });
+    await act(async () => { useRealtimeMatchStore.getState().setLobby(alone); });
+    expect(toast.info).toHaveBeenCalledTimes(1);
+  });
+
   it('cancels pending invite retries when the user leaves from the resolving state', async () => {
     act(() => {
       useRealtimeMatchStore.getState().setLobby(makeLobby('N3K5UZ'));

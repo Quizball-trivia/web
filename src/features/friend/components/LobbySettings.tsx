@@ -52,6 +52,9 @@ interface LobbySettingsProps {
   onGameShown?: (shown: { lobbyId: string | null; choiceKey: string; game: LobbySeenGame } | null) => void;
 }
 
+/** Long enough for a change queued behind another one and for the server's own wait for the room (3.5 s). */
+const VISIBILITY_CONFIRM_TIMEOUT_MS = 8_000;
+
 type SettingsPatch = Partial<LobbySettingsState> & { isPublic?: boolean };
 
 type ModeTab = { choice: LobbyModeChoice; labelKey: MessageKey };
@@ -508,6 +511,22 @@ export function LobbySettings({
     const timer = setTimeout(() => setOptimisticPublic(null), 0);
     return () => clearTimeout(timer);
   }, [optimisticPublic, serverIsPublic]);
+
+  // A visibility the server never confirmed must not stay on screen: a room shown as private would still be open.
+  const onAbandonedRef = useRef(onSettingsAbandoned);
+  useEffect(() => {
+    onAbandonedRef.current = onSettingsAbandoned;
+  });
+  const publicUnconfirmed = optimisticPublic !== null && optimisticPublic !== serverIsPublic;
+  useEffect(() => {
+    if (!publicUnconfirmed) return;
+    const timer = setTimeout(() => {
+      clearPendingKeys(["isPublic"]);
+      setOptimisticPublic(null);
+      onAbandonedRef.current?.();
+    }, VISIBILITY_CONFIRM_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [clearPendingKeys, lobbyId, publicUnconfirmed]);
 
   useEffect(() => {
     if (optimisticRandom === null) return;

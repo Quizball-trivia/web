@@ -249,6 +249,8 @@ export function useFriendLobbyLogic({
   const inviteOpenedTrackedRef = useRef<string | null>(null);
   const inviteJoinAttemptRef = useRef(0);
   const prevOpponentIdRef = useRef<string | null>(null);
+  /** Players this host is removing: their seat emptying is not "opponent left". */
+  const removingRef = useRef(new Set<string>());
   const prevLobbyIdRef = useRef<string | null>(null);
   const initActionRef = useRef<string | null>(null);
   const startMatchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -289,7 +291,17 @@ export function useFriendLobbyLogic({
   const expectsInviteLobby = Boolean(normalizedRoomCode);
   const shouldTrackSharedInvite = expectsInviteLobby && inviteSource === "shared_link";
   const lobbyMatchesInvite = !expectsInviteLobby || lobby?.inviteCode?.toUpperCase() === normalizedRoomCode;
-  const activeLobby = lobbyMatchesInvite ? lobby : null;
+  // The room this page is showing. Going private gives a room a new code: the page stays with the same room and moves to
+  // its new link, instead of asking for the old code again (which no longer opens anything).
+  const [shownRoom, setShownRoom] = useState<{ code: string; lobbyId: string } | null>(null);
+  if (normalizedRoomCode && lobby && lobbyMatchesInvite && (shownRoom?.code !== normalizedRoomCode || shownRoom.lobbyId !== lobby.lobbyId)) {
+    setShownRoom({ code: normalizedRoomCode, lobbyId: lobby.lobbyId });
+  }
+  const movedToCode =
+    !lobbyMatchesInvite && lobby?.inviteCode && shownRoom?.code === normalizedRoomCode && shownRoom.lobbyId === lobby.lobbyId
+      ? lobby.inviteCode.toUpperCase()
+      : null;
+  const activeLobby = lobbyMatchesInvite || movedToCode ? lobby : null;
   const isActiveMatchHandoff =
     expectsInviteLobby &&
     (hasActiveMatch ||
@@ -432,6 +444,37 @@ export function useFriendLobbyLogic({
     return () => clearTimeout(timer);
   }, [clearLobbyHandoff, lobby?.inviteCode, normalizedRoomCode, pendingLobbyHandoffCode]);
 
+  const hostsMovedRoom = Boolean(movedToCode && me?.isHost);
+  useEffect(() => {
+    if (!movedToCode || leavingRef.current) return;
+    if (hostsMovedRoom) toast.info(tRef.current("friend.roomCodeChanged"), { id: "room-code-changed" });
+    router.replace(`/friend/room/${movedToCode}?source=current_lobby`);
+  }, [hostsMovedRoom, movedToCode, router]);
+
+  // The host removed this player: say so, and do not ask for the room again by the code in the address.
+  useEffect(() => {
+    if (!normalizedRoomCode) return;
+    const socket = getSocket();
+    const onKicked = ({ lobbyId }: { lobbyId: string }) => {
+      if (useRealtimeMatchStore.getState().lobby?.lobbyId !== lobbyId || leavingRef.current) return;
+      terminalInviteJoinFailureRef.current = true;
+      inviteJoinCancelledRef.current = true;
+      setAwaitingInviteLobby(null);
+      setInviteJoinFailure({
+        inviteCode: normalizedRoomCode,
+        reasonCode: "LOBBY_KICKED",
+        messageKey: inviteFailureKey("LOBBY_KICKED"),
+        retryable: false,
+        room: null,
+      });
+      useRealtimeMatchStore.setState({ lobby: null });
+    };
+    socket.on("lobby:kicked", onKicked);
+    return () => {
+      socket.off("lobby:kicked", onKicked);
+    };
+  }, [normalizedRoomCode]);
+
   // The match this join was refused over has ended: ask again.
   const wasInMatchRef = useRef(isActiveMatchHandoff);
   useEffect(() => {
@@ -520,7 +563,7 @@ export function useFriendLobbyLogic({
     }
 
     if (!roomCode || isNewRoomRoute) return;
-    if (currentCode && currentCode === targetCode) return;
+    if (currentCode && (currentCode === targetCode || currentCode === movedToCode)) return;
     if (
       targetCode &&
       pendingLobbyHandoffCode === targetCode &&
@@ -650,6 +693,7 @@ export function useFriendLobbyLogic({
     joinByCode,
     lobby?.inviteCode,
     lobby,
+    movedToCode,
     newRoomDuelGame,
     newRoomRoomGame,
     newRoomGameMode,
@@ -771,7 +815,8 @@ export function useFriendLobbyLogic({
     if (
       activeLobby.status === "waiting" &&
       prevOpponentId &&
-      !currentOpponentId
+      !currentOpponentId &&
+      !removingRef.current.has(prevOpponentId)
     ) {
       toast.info(t('friend.toastOpponentLeft'));
     }
@@ -1150,6 +1195,11 @@ export function useFriendLobbyLogic({
     });
   };
 
+  const noteRemoval = useCallback((userId: string, removing: boolean) => {
+    if (removing) removingRef.current.add(userId);
+    else removingRef.current.delete(userId);
+  }, []);
+
   const handleLeaveLobby = () => {
     useFootballGridStore.getState().clear();
     leavingRef.current = true;
@@ -1278,6 +1328,7 @@ export function useFriendLobbyLogic({
       handleRoomOptions,
       handleStartMatch,
       handleLeaveLobby,
+      noteRemoval,
       handleInviteRetry,
       handleInviteBack,
       handleInviteSignUp,
