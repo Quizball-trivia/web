@@ -6,7 +6,7 @@ import { Delete } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { useLocale } from '@/contexts/LocaleContext';
-import { intlNumberLocale } from '@/features/aproximado/aproximado.copy';
+import { intlNumberLocale, isYear } from '@/features/aproximado/aproximado.copy';
 import {
   applyNumericPadKey,
   DEFAULT_MAX_INTEGER_DIGITS,
@@ -108,7 +108,7 @@ export function NumericPad({ precision, unit, locked, disabled = false, compact 
           ) : cn('max-w-full truncate leading-none tabular-nums text-white', compact ? 'text-[28px]' : 'text-[34px]', !text && 'text-white/40')}
           style={poppins}
         >
-          {text ? formatPadText(text, intlNumberLocale(locale)) : s3Compact ? t('numericDraft.enterGuess') : '?'}
+          {text ? formatPadText(text, intlNumberLocale(locale), guess === null || !isYear(guess, precision, unit !== '')) : s3Compact ? t('numericDraft.enterGuess') : '?'}
         </div>
         {unit && (
           <div

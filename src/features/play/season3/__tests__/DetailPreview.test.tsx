@@ -60,7 +60,7 @@ it("offers guests Sky Shot rules, free play, a preview and today's board without
 
 // Pin both clip generations. Older games still use v5 artwork.
 function recordingPath(slug: string) {
-  if (slug === "football-codenames") return "/assets/play-previews/v6/football-codenames-words";
+  if (slug === "football-codenames") return "/assets/play-previews/v6/football-codenames-wordboard";
   const version = ["buscaminas", "daily-statSniper", "football-darts-501", "football-horserace",
     "mini-football-grid", "minuto", "pistas", "ultimo"].includes(slug) ? "v6" : "v5";
   return `/assets/play-previews/${version}/${slug}`;

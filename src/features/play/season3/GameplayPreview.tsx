@@ -42,7 +42,7 @@ const recordings = new Set([
 const v6 = new Set(updatedPreviews);
 
 // A clip that changed after release needs a new file name: posters are cached for a year under the old one.
-const clipNames: Record<string, string> = { "football-codenames": "football-codenames-words" };
+const clipNames: Record<string, string> = { "football-codenames": "football-codenames-wordboard" };
 
 const aliases: Record<string, string> = {
   "dato-falso": "dato-falso-futbolero",
