@@ -56,4 +56,27 @@ describe('the number reveal on screen', () => {
     const twice = [...container.querySelectorAll<HTMLElement>('[style*="translate"]')].filter((el) => /-translate-[xy]-/.test(el.className));
     expect(twice).toEqual([]);
   }, 8_000);
+
+  it('a long name stays on a phone screen: the banner may wrap, the tag shortens the name and never the number', async () => {
+    const width = window.innerWidth;
+    window.innerWidth = 390;
+    figures([{ side: 'player', x: 107, foot: 540 }, { side: 'opponent', x: 283, foot: 540 }]);
+    try {
+      const { container } = render(<SkyShot result={result} precision={0} unit="" opponentName="Wandering Playmaker 6722" top={90} />);
+      await waitFor(() => expect(container.querySelector('[data-zm-sky-verdict]')).not.toBeNull(), { timeout: 6_000 });
+      const banner = container.querySelector<HTMLElement>('[data-zm-sky-verdict]')!;
+      expect(banner.className).not.toContain('whitespace-nowrap');
+      expect(banner.className).toContain('max-w-[calc(100vw-24px)]');
+      expect(banner.style.left).toBe('50%');
+      const tag = container.querySelector<HTMLElement>('[data-zm-sky-ball="opponent"] [data-zm-sky-name]')!;
+      expect(tag.className).toContain('truncate');
+      // Arabic pages: a Latin name is cut at its end, not at its start.
+      expect(tag.dir).toBe('auto');
+      expect(banner.firstElementChild!.className).toContain('[overflow-wrap:anywhere]');
+      const from = parseFloat(tag.parentElement!.style.left);
+      expect(from + parseFloat(tag.style.maxWidth) + 24).toBeLessThanOrEqual(390 - 8);
+    } finally {
+      window.innerWidth = width;
+    }
+  }, 8_000);
 });
