@@ -220,7 +220,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "daily",
         title: "Günlük görevler",
         body:
-          "Ben Kimim?, doğru mu yanlış mı, kariyer yolları, yüksek-düşük ve Money Drop gibi kısa futbol oyunlarından oluşan dönüşümlü bir set oyna, sonra yeni görevler için geri dön.",
+          "“Ben Kimim?”, doğru mu yanlış mı, kariyer yolları, yüksek-düşük ve Money Drop gibi kısa futbol oyunlarından oluşan dönüşümlü bir set oyna, sonra yeni görevler için geri dön.",
       },
       {
         id: "auction",
@@ -388,7 +388,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "daily",
         title: "Tages-Challenges",
         body:
-          "Spiele eine wechselnde Auswahl kurzer Fußballspiele: Wer bin ich?, Wahr oder falsch, Karrierestationen, Higher or Lower und Münzen verteilen. Komm für neue Challenges zurück.",
+          "Spiele eine wechselnde Auswahl kurzer Fußballspiele: „Wer bin ich?“, Wahr oder falsch, Karrierestationen, Higher or Lower und Münzen verteilen. Komm für neue Challenges zurück.",
       },
       {
         id: "auction",
@@ -668,7 +668,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "daily",
         title: "Καθημερινές προκλήσεις",
         body:
-          "Παίξε μια εναλλασσόμενη σειρά από σύντομα ποδοσφαιρικά παιχνίδια: Ποιος είμαι;, Σωστό ή λάθος, Βρες τον παίκτη από την καριέρα, Higher or Lower και Μοίρασε τα νομίσματα. Επέστρεψε για νέες προκλήσεις.",
+          "Παίξε μια εναλλασσόμενη σειρά από σύντομα ποδοσφαιρικά παιχνίδια: «Ποιος είμαι;», Σωστό ή λάθος, Βρες τον παίκτη από την καριέρα, Higher or Lower και Μοίρασε τα νομίσματα. Επέστρεψε για νέες προκλήσεις.",
       },
       {
         id: "auction",

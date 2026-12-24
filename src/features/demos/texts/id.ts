@@ -202,7 +202,7 @@ export const id: GameTexts = {
     description: "Pernyataan singkat seputar sepak bola — tentukan apakah benar atau salah.",
   },
   "daily-clues": {
-    title: "Siapa Saya?",
+    title: "Siapa Aku?",
     description: "Petunjuk muncul satu per satu — tebak pemainnya sebelum semua petunjuk habis.",
   },
   "daily-countdown": {
