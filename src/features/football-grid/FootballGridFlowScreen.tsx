@@ -257,9 +257,9 @@ export const FOOTBALL_GRID_COPY = {
     seriesTrail: 'მეტოქე ლიდერობს',
     seriesLevel: 'თანაბარია',
     nextGameSoon: 'შემდეგი დაფა მალე…',
-    gameWon: 'შენ მოიგე {n}-ე თამაში',
-    gameLost: 'მეტოქემ მოიგო {n}-ე თამაში',
-    gameDrawn: '{n}-ე თამაში ფრედ დასრულდა',
+    gameWon: 'შენ მოიგე მე-{n} თამაში',
+    gameLost: 'მეტოქემ მოიგო მე-{n} თამაში',
+    gameDrawn: 'მე-{n} თამაში ფრედ დასრულდა',
     noteBoardDead: 'ხაზი ვერცერთს აღარ გამოსდის',
     noteDrawAgreed: 'ფრეზე შეთანხმდით',
     seriesWin: 'სერია შენია',
@@ -1818,7 +1818,7 @@ function RecapCell({ players, locale, delayMs, index }: { players: ReadonlyArray
             transition={{ delay: delayMs / 1_000 + index * 0.05 + row * 0.12, duration: 0.25 }}
           >
             <FootballGridPortrait source={player.imageUrl ?? player.imageAssetKey} playerId={player.playerId} className="size-[18px] shrink-0 !ring-1" />
-            <span dir="auto" className="min-w-0 truncate font-poppins text-[9.5px] font-bold leading-tight text-white/90">{name}</span>
+            <span dir="auto" className="min-w-0 line-clamp-2 break-words font-poppins text-[9.5px] font-bold leading-[1.08] text-white/90">{name}</span>
           </motion.span>
         );
       })}
