@@ -129,7 +129,7 @@ export function useRealtimePartyQuizViewModel({
     roundResult: state.roundResult,
     selectedAnswer: state.selectedAnswer,
     selectedAnswerQIndex: state.selectedAnswerQIndex,
-    correctIndex: state.correctIndex,
+    correctIndex: currentQuestion?.correctIndex,
     timeRemaining: state.timeRemaining,
   });
 

@@ -186,7 +186,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   {
     slug: "mini-pass-chain",
     title: "Pass Chain",
-    description: "Link two players through shared clubs — fewer links score higher.",
+    description: "Link two players through shared clubs in as few links as you can.",
     group: "featured",
   },
   {
@@ -386,7 +386,7 @@ const DAILY_DEMO_COPY: Record<DailyChallengeType, { title: string; description: 
   },
   passChain: {
     title: "Pass Chain",
-    description: "Link two players through shared clubs — fewer links score higher.",
+    description: "Link two players through shared clubs in as few links as you can.",
   },
   missingXi: {
     title: "Missing XI",

@@ -36,7 +36,8 @@ export function DailyAnswerInput({
           if (composingAnswer(event)) return;
           if (event.key === "Enter") {
             event.preventDefault();
-            onSubmit();
+            // Like the button, which is off while the box is empty: a stray Enter must not spend the question.
+            if (value.trim()) onSubmit();
           }
         }}
         aria-label={placeholder}

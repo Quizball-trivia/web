@@ -1021,7 +1021,7 @@
     "auctionRulesTitle": "Cara kerja lelang",
     "auctionRule1": "Empat manajer duduk di meja. Semua memulai dengan €300M dan merekrut 11 pemain sesuai formasi pilihan mereka.",
     "auctionRule2": "Setiap lot adalah pemain sepak bola sungguhan: kamu bisa melihat foto, posisi, klub, dan liganya. Ratingnya tetap tersembunyi sampai ia terjual.",
-    "auctionRule3": "Setiap tawaran memulai ulang hitungan mundur 10 detik. Penawar tertinggi merekrut pemain saat waktunya habis.",
+    "auctionRule3": "Setiap tawaran mengatur ulang hitung mundur ke 6 detik. Penawar tertinggi merekrut pemain saat waktunya habis.",
     "auctionRule4": "Naikkan tawaran +1 atau +5, masukkan nominal sendiri, habiskan semua uangmu, atau menyerah agar lot ini lepas selamanya.",
     "auctionRule5": "Jika tak ada yang menawar, manajer yang membutuhkan pemain di posisi itu bisa kehilangan hingga €3M. Jika manajer kekurangan uang cadangan, pemain tersebut bisa diberikan kepadanya.",
     "auctionRule6": "Setelah lelang, atur susunan pemain dan taktikmu: Seimbang, Serangan Balik, atau Agresif. Pemain yang bermain di luar posisinya kehilangan satu poin rating.",
@@ -1081,7 +1081,7 @@
     "statSniperDescription": "Sepuluh angka sepak bola setiap hari. Geser ke tebakanmu — makin dekat, makin tinggi skormu.",
     "coinsBadge": "Koin",
     "passChainTitle": "Rantai Operan",
-    "passChainDescription": "Hubungkan dua pemain lewat rekan setim yang pernah bermain bersama di klub yang sama. Makin sedikit penghubung, makin tinggi skormu.",
+    "passChainDescription": "Hubungkan dua pemain lewat rekan setim yang pernah bermain bersama di klub yang sama. Gunakan penghubung sesedikit mungkin.",
     "missingXiTitle": "Missing 11",
     "missingXiDescription": "Susunan pemain inti legendaris dengan nama di jersei dihapus. Sebutkan pemain di setiap posisi.",
     "missingXiSolo": "Main sendiri",
@@ -1093,7 +1093,7 @@
     "missingXiRule2": "Ketuk jersey lalu ketik nama pemain yang menjadi starter di posisi itu. Nama belakang saja cukup dan sedikit salah ketik tidak masalah.",
     "missingXiRule3": "Nama yang benar akan membalik jersey. Jawaban yang salah mengurangi jatah tiga kesalahanmu satu.",
     "missingXiRule4": "Isi semua 11 posisi sebelum waktu atau jatah kesalahanmu habis untuk melengkapi susunan pemain.",
-    "missingXiRule5": "Makin cepat selesai dan makin sedikit kesalahan, makin banyak koin dan XP yang kamu dapat."
+    "missingXiRule5": "Setiap pemain yang kamu tebak dengan benar bernilai satu poin."
   },
   "miniGames": {
     "hubTitle": "Game Mini",
@@ -3132,14 +3132,14 @@
     "versionToday": "Performa saat ini",
     "free": "gratis",
     "unsold": "Tanpa tawaran",
-    "unsoldPenalty": "Semua yang membutuhkan pemain ini harus membayar {amount}. Pemain ini akan kembali nanti.",
+    "unsoldPenalty": "Semua yang membutuhkan pemain ini harus membayar {amount}.",
     "mySquad": "Skuad saya",
     "previousSquad": "Skuad sebelumnya",
     "nextSquad": "Skuad berikutnya",
     "searchBoard": "Mencari {clock}",
     "searchTip1": "Semua memulai dengan €300M dan merekrut 11 pemain. Gunakan uangmu dengan bijak.",
     "searchTip2": "Rating pemain tetap disembunyikan hingga pemain terjual.",
-    "searchTip3": "Setiap tawaran mengatur ulang hitung mundur ke 10 detik.",
+    "searchTip3": "Setiap tawaran mengatur ulang hitung mundur ke 6 detik.",
     "searchTip4": "Setelah lelang, skuadmu bermain di liga, lalu final menentukan sang juara.",
     "academy": "Pemain akademi",
     "squadsReady": "Skuad sudah lengkap",
@@ -3544,7 +3544,7 @@
     },
     "chess": {
       "title": "Catur Sepak Bola",
-      "description": "Taktik 1v1 berperingkat: rencanakan tiga langkah, jawab satu pertanyaan. Jawaban benar yang lebih cepat membuatmu bergerak lebih dulu."
+      "description": "Taktik melawan komputer: rencanakan tiga langkah, jawab satu pertanyaan. Jawaban benar yang lebih cepat membuatmu bergerak lebih dulu."
     },
     "gamePage": {
       "howTo": "Cara bermain",
@@ -3683,7 +3683,7 @@
   },
   "footballChess": {
     "badge": "Segera hadir",
-    "kicker": "1v1 berperingkat",
+    "kicker": "Melawan komputer",
     "tagline": "Rencanakan tiga langkah. Jawab satu pertanyaan. Jawaban benar yang lebih cepat membuat pemain bergerak lebih dulu.",
     "intro": "Taktik berpadu dengan wawasan sepak bola. Di setiap ronde, rencanakan tiga langkah untuk timmu, lalu kamu dan lawanmu menjawab pertanyaan sepak bola yang sama. Tanpa power-up, tanpa kartu.",
     "boardCaption": "Formasi Seimbang 2-3-1 milikmu melawan formasi Serangan Balik 3-2-1. Titik-titik menunjukkan seberapa jauh pemain sayapmu bisa berlari.",

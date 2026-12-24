@@ -107,7 +107,7 @@ export const fr: GameTexts = {
   },
   "mini-pass-chain": {
     title: "Relie les joueurs",
-    description: "Relie deux joueurs par leurs clubs en commun — moins il y a de liens, plus tu marques de points.",
+    description: "Relie deux joueurs par leurs clubs en commun avec le moins de liens possible.",
   },
   "mini-accumulator": {
     title: "Série de résultats",
@@ -239,7 +239,7 @@ export const fr: GameTexts = {
   },
   "daily-passChain": {
     title: "Relie les joueurs",
-    description: "Relie deux joueurs par leurs clubs en commun — moins il y a de liens, plus tu marques de points.",
+    description: "Relie deux joueurs par leurs clubs en commun avec le moins de liens possible.",
   },
   "daily-missingXi": {
     title: "Devine le 11",

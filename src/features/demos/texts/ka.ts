@@ -107,7 +107,7 @@ export const ka: GameTexts = {
   },
   "mini-pass-chain": {
     title: "Pass Chain",
-    description: "დააკავშირე ორი ფეხბურთელი საერთო კლუბებით — ნაკლები რგოლი, მეტი ქულა.",
+    description: "დააკავშირე ორი ფეხბურთელი საერთო კლუბებით რაც შეიძლება ნაკლები რგოლით.",
   },
   "mini-accumulator": {
     title: "ექსპრესი",
@@ -239,7 +239,7 @@ export const ka: GameTexts = {
   },
   "daily-passChain": {
     title: "პასების ჯაჭვი",
-    description: "დააკავშირე ორი ფეხბურთელი საერთო კლუბებით — ნაკლები რგოლი, მეტი ქულა.",
+    description: "დააკავშირე ორი ფეხბურთელი საერთო კლუბებით რაც შეიძლება ნაკლები რგოლით.",
   },
   "daily-missingXi": {
     title: "დაკარგული XI",

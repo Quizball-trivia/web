@@ -107,7 +107,7 @@ export const es: GameTexts = {
   },
   "mini-pass-chain": {
     title: "Conectando jugadores",
-    description: "Enlaza dos jugadores por clubes compartidos: menos enlaces, mayor puntuación.",
+    description: "Enlaza dos jugadores por clubes compartidos con los menos enlaces posibles.",
   },
   "mini-accumulator": {
     title: "Acumulador",
@@ -239,7 +239,7 @@ export const es: GameTexts = {
   },
   "daily-passChain": {
     title: "Conectando jugadores",
-    description: "Enlaza dos jugadores por clubes compartidos: menos enlaces, mayor puntuación.",
+    description: "Enlaza dos jugadores por clubes compartidos con los menos enlaces posibles.",
   },
   "daily-missingXi": {
     title: "Adivina el 11",

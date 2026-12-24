@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { notifyFinish } from "@/features/rewards/finishEvents";
-import { attemptOf, finishedAttempts, memberAttemptTransport, type AttemptTransport, type DailyAttemptView } from "./attemptApi";
+import { attemptOf, finishedAttempts, memberAttemptTransport, openItemMsLeft, type AttemptTransport, type DailyAttemptView } from "./attemptApi";
 
 export interface AttemptStep<F = unknown, R = unknown> {
   /** The server's judgement of this step; null for a stale step (a retry, a timeout that got there first). */
@@ -23,6 +23,8 @@ export interface DailyAttempt {
   reveal<T>(index: number): T | null;
   /** Seconds left on the item a resumed game starts on (the server's clock), else `fallback`. */
   startSeconds(fallback: number): number;
+  /** The exact time left on a resumed item; null when the game starts on a fresh one. */
+  startMs(): number | null;
   /** Server points of the resolved items before `index` (a resumed game's running score). */
   pointsBefore(index: number): number;
   /** Opens item `index` (idempotent) and resolves once its view is here. */
@@ -133,9 +135,10 @@ export function useDailyAttempt(session: unknown, options: { transport?: Attempt
       attempt,
       startIndex,
       startSeconds: (fallback: number) => {
-        const resumed = initial && initial.index === startIndex && !initial.resolved[startIndex] && initial.remainingMs != null;
-        return resumed ? Math.max(1, Math.ceil(initial!.remainingMs! / 1000)) : fallback;
+        const left = openItemMsLeft(initial);
+        return left === null ? fallback : Math.max(1, Math.floor(left / 1000));
       },
+      startMs: () => openItemMsLeft(initial),
       item: <T,>(index: number) => (attempt.items[index] ?? null) as T | null,
       reveal: <T,>(index: number) => (attempt.reveals[index] ?? null) as T | null,
       pointsBefore: (index: number) => attempt.points.slice(0, index).reduce<number>((sum, p) => sum + (p ?? 0), 0),

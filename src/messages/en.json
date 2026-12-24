@@ -1021,7 +1021,7 @@
     "auctionRulesTitle": "How the auction works",
     "auctionRule1": "Four managers sit at the table. Everyone starts with €300M and signs 11 players for the formation they chose.",
     "auctionRule2": "Each lot is a real footballer: you see his photo, position, club and league. His rating stays hidden until he is sold.",
-    "auctionRule3": "Each bid restarts the 10-second clock. The highest bidder signs the player when time runs out.",
+    "auctionRule3": "Each bid resets the clock to 6 seconds. The highest bidder signs the player when time runs out.",
     "auctionRule4": "Raise by +1 or +5, type your own amount, go all in, or fold to leave the lot for good.",
     "auctionRule5": "If nobody bids, managers who need that position can lose up to €3M. A manager short of spare cash may be assigned the player instead.",
     "auctionRule6": "After the auction, set your lineup and tactics: Balanced, Counter or Aggressive. A player out of position loses a rating point.",
@@ -1081,7 +1081,7 @@
     "statSniperDescription": "Ten football numbers a day. Slide to your guess — the closer you land, the higher you score.",
     "coinsBadge": "Coins",
     "passChainTitle": "Pass Chain",
-    "passChainDescription": "Link two players through team-mates who shared a club. Fewer links score higher.",
+    "passChainDescription": "Link two players through team-mates who shared a club. Use as few links as you can.",
     "missingXiTitle": "Missing XI",
     "missingXiDescription": "A legendary starting XI with the shirts blanked out. Name the player in every position.",
     "missingXiSolo": "Play solo",
@@ -1093,7 +1093,7 @@
     "missingXiRule2": "Tap a shirt and type the player who started there. Surname is enough and small typos are forgiven.",
     "missingXiRule3": "A correct name flips the shirt over. A wrong one costs you one of your three misses.",
     "missingXiRule4": "Fill all 11 before the clock or your misses run out to complete the XI.",
-    "missingXiRule5": "Faster completions and fewer misses earn more coins and XP."
+    "missingXiRule5": "Every player you name is worth one point."
   },
   "miniGames": {
     "hubTitle": "Mini Games",
@@ -3131,14 +3131,14 @@
     "versionToday": "Current form",
     "free": "free",
     "unsold": "No bids",
-    "unsoldPenalty": "Everyone who needed him pays {amount}. He will be back later.",
+    "unsoldPenalty": "Everyone who needed him pays {amount}.",
     "mySquad": "My squad",
     "previousSquad": "Previous squad",
     "nextSquad": "Next squad",
     "searchBoard": "Searching {clock}",
     "searchTip1": "Everyone starts with €300M and signs 11 players. Spend it wisely.",
     "searchTip2": "A player's rating stays hidden until the hammer falls.",
-    "searchTip3": "Every bid resets the clock to 10 seconds.",
+    "searchTip3": "Every bid resets the clock to 6 seconds.",
     "searchTip4": "After the auction your squad plays a league, then the final decides the champion.",
     "academy": "Academy player",
     "squadsReady": "The squads are complete",
@@ -3542,7 +3542,7 @@
     },
     "chess": {
       "title": "Football Chess",
-      "description": "Ranked 1v1 tactics: plan three moves, answer one question. The faster right answer moves first."
+      "description": "Tactics against the computer: plan three moves, answer one question. The faster right answer moves first."
     },
     "gamePage": {
       "howTo": "How to play",
@@ -3681,7 +3681,7 @@
   },
   "footballChess": {
     "badge": "Coming soon",
-    "kicker": "Ranked 1v1",
+    "kicker": "Against the computer",
     "tagline": "Plan three moves. Answer one question. The faster right answer moves first.",
     "intro": "Tactics meet ball knowledge. Each round you plan three moves for your team, then you and your rival answer the same football question. No power-ups, no cards.",
     "boardCaption": "Your Balanced 2-3-1 against a Counter 3-2-1. The dots show how far your winger can run.",

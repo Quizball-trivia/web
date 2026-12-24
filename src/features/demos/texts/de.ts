@@ -107,7 +107,7 @@ export const de: GameTexts = {
   },
   "mini-pass-chain": {
     title: "Fußballer verbinden",
-    description: "Verbinde zwei Spieler über gemeinsame Vereine — je weniger Verbindungen, desto mehr Punkte.",
+    description: "Verbinde zwei Spieler über gemeinsame Vereine — mit so wenigen Verbindungen wie möglich.",
   },
   "mini-accumulator": {
     title: "Ergebnis-Serie",
@@ -239,7 +239,7 @@ export const de: GameTexts = {
   },
   "daily-passChain": {
     title: "Fußballer verbinden",
-    description: "Verbinde zwei Spieler über gemeinsame Vereine — je weniger Verbindungen, desto mehr Punkte.",
+    description: "Verbinde zwei Spieler über gemeinsame Vereine — mit so wenigen Verbindungen wie möglich.",
   },
   "daily-missingXi": {
     title: "Aufstellung erraten",

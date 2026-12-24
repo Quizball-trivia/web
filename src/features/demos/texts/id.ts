@@ -107,7 +107,7 @@ export const id: GameTexts = {
   },
   "mini-pass-chain": {
     title: "Rantai Operan",
-    description: "Hubungkan dua pemain lewat klub yang sama — makin sedikit mata rantainya, makin tinggi skornya.",
+    description: "Hubungkan dua pemain lewat klub yang sama dengan mata rantai sesedikit mungkin.",
   },
   "mini-accumulator": {
     title: "Taruhan Kombinasi",
@@ -239,7 +239,7 @@ export const id: GameTexts = {
   },
   "daily-passChain": {
     title: "Rantai Operan",
-    description: "Hubungkan dua pemain lewat klub yang sama — makin sedikit mata rantainya, makin tinggi skornya.",
+    description: "Hubungkan dua pemain lewat klub yang sama dengan mata rantai sesedikit mungkin.",
   },
   "daily-missingXi": {
     title: "Missing 11",

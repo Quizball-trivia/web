@@ -107,7 +107,7 @@ export const ru: GameTexts = {
   },
   "mini-pass-chain": {
     title: "Цепочка пасов",
-    description: "Свяжи двух игроков через общие клубы — чем меньше звеньев, тем выше балл.",
+    description: "Свяжи двух игроков через общие клубы за как можно меньшее число звеньев.",
   },
   "mini-accumulator": {
     title: "Аккумулятор",
@@ -239,7 +239,7 @@ export const ru: GameTexts = {
   },
   "daily-passChain": {
     title: "Цепочка пасов",
-    description: "Свяжи двух игроков через общие клубы — чем меньше звеньев, тем выше балл.",
+    description: "Свяжи двух игроков через общие клубы за как можно меньшее число звеньев.",
   },
   "daily-missingXi": {
     title: "Missing XI",

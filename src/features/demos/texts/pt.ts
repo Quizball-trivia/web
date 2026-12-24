@@ -107,7 +107,7 @@ export const pt: GameTexts = {
   },
   "mini-pass-chain": {
     title: "Corrente de Passes",
-    description: "Conecte dois jogadores por clubes em comum — menos conexões valem mais pontos.",
+    description: "Conecte dois jogadores por clubes em comum com o mínimo de conexões.",
   },
   "mini-accumulator": {
     title: "Acumulador",
@@ -239,7 +239,7 @@ export const pt: GameTexts = {
   },
   "daily-passChain": {
     title: "Corrente de Passes",
-    description: "Conecte dois jogadores por clubes em comum — menos conexões valem mais pontos.",
+    description: "Conecte dois jogadores por clubes em comum com o mínimo de conexões.",
   },
   "daily-missingXi": {
     title: "XI Desaparecido",

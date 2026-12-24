@@ -1021,7 +1021,7 @@
     "auctionRulesTitle": "Cómo funciona la subasta",
     "auctionRule1": "Cuatro mánagers se sientan a la mesa. Todos empiezan con 300M € y fichan 11 jugadores para la formación que eligieron.",
     "auctionRule2": "Cada lote es un futbolista real: ves su foto, posición, club y liga. Su valoración sigue oculta hasta que se vende.",
-    "auctionRule3": "Cada puja reinicia los 10 segundos. Al agotarse el tiempo, la oferta más alta se lleva al jugador.",
+    "auctionRule3": "Cada puja reinicia el reloj a 6 segundos. Al agotarse el tiempo, la oferta más alta se lleva al jugador.",
     "auctionRule4": "Sube +1 o +5, escribe tu propia cantidad, ve con todo o retírate para dejar el lote definitivamente.",
     "auctionRule5": "Si nadie puja, quienes necesitan esa posición pueden perder hasta 3 M€. Si falta saldo libre, se les puede asignar el jugador.",
     "auctionRule6": "Tras la subasta, prepara tu alineación y tu táctica: equilibrada, contraataque o agresiva. Un jugador fuera de posición pierde un punto de valoración.",
@@ -1081,7 +1081,7 @@
     "statSniperDescription": "Diez cifras del fútbol al día. Desliza hasta tu estimación: cuanto más cerca, más puntos.",
     "coinsBadge": "Monedas",
     "passChainTitle": "Conectando jugadores",
-    "passChainDescription": "Conecta a dos jugadores a través de compañeros que compartieron club. Menos eslabones, más puntos.",
+    "passChainDescription": "Conecta a dos jugadores a través de compañeros que compartieron club. Usa el menor número de eslabones posible.",
     "missingXiTitle": "Adivina el 11",
     "missingXiDescription": "Un once inicial legendario con las camisetas en blanco. Nombra al jugador de cada posición.",
     "missingXiSolo": "Jugar en solitario",
@@ -1093,7 +1093,7 @@
     "missingXiRule2": "Toca una camiseta y escribe quién fue titular ahí. Basta con el apellido y se perdonan pequeñas erratas.",
     "missingXiRule3": "Un nombre correcto voltea la camiseta. Uno incorrecto te cuesta uno de tus tres fallos.",
     "missingXiRule4": "Completa las 11 antes de que se acabe el tiempo o los fallos para terminar el once.",
-    "missingXiRule5": "Terminar más rápido y con menos fallos da más monedas y XP."
+    "missingXiRule5": "Cada jugador que aciertes vale un punto."
   },
   "miniGames": {
     "hubTitle": "Minijuegos",
@@ -3131,14 +3131,14 @@
     "versionToday": "Forma actual",
     "free": "gratis",
     "unsold": "Sin pujas",
-    "unsoldPenalty": "Todos los que lo necesitaban pagan {amount}. Volverá más tarde.",
+    "unsoldPenalty": "Todos los que lo necesitaban pagan {amount}.",
     "mySquad": "Mi plantilla",
     "previousSquad": "Plantilla anterior",
     "nextSquad": "Plantilla siguiente",
     "searchBoard": "Buscando {clock}",
     "searchTip1": "Todos empiezan con 300 M€ y fichan 11 jugadores. Gástalos bien.",
     "searchTip2": "La valoración de un jugador sigue oculta hasta que cae el mazo.",
-    "searchTip3": "Cada puja reinicia el reloj a 10 segundos.",
+    "searchTip3": "Cada puja reinicia el reloj a 6 segundos.",
     "searchTip4": "Tras la subasta tu equipo juega una liga y la final decide al campeón.",
     "academy": "Canterano",
     "squadsReady": "Las plantillas están completas",
@@ -3542,7 +3542,7 @@
     },
     "chess": {
       "title": "Ajedrez Futbolero",
-      "description": "Táctica 1v1 clasificatoria: planea tres jugadas y responde una pregunta. La respuesta correcta más rápida mueve primero."
+      "description": "Táctica contra la máquina: planea tres jugadas y responde una pregunta. La respuesta correcta más rápida mueve primero."
     },
     "gamePage": {
       "howTo": "Cómo jugar",
@@ -3681,7 +3681,7 @@
   },
   "footballChess": {
     "badge": "Próximamente",
-    "kicker": "1v1 clasificatorio",
+    "kicker": "Contra la máquina",
     "tagline": "Planea tres jugadas. Responde una pregunta. La respuesta correcta más rápida mueve primero.",
     "intro": "Táctica y conocimiento futbolero. En cada ronda planeas tres jugadas para tu equipo y luego tú y tu rival responden la misma pregunta de fútbol. Sin potenciadores ni cartas.",
     "boardCaption": "Tu Equilibrio 2-3-1 contra un Contragolpe 3-2-1. Los puntos muestran hasta dónde puede correr tu extremo.",
