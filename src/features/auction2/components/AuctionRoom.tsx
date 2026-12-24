@@ -141,6 +141,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const labels = useRef<(HTMLDivElement | null)[]>([]);
   const bubbles = useRef<(HTMLDivElement | null)[]>([]);
   const reacts = useRef<(HTMLDivElement | null)[]>([]);
+  const charges = useRef<(HTMLDivElement | null)[]>([]);
   // A reaction is on show for a couple of seconds from when it reached this screen, then it is gone.
   const [shownReactions, setShownReactions] = useState<{ seatId: string; kind: Auction2ReactionPayload['kind']; key: string }[]>([]);
   const latestReaction = reactions?.[reactions.length - 1];
@@ -293,6 +294,8 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
           // Shoulder to shoulder on a phone: there is only room above the paddle.
           : `translate3d(${head.x.toFixed(1)}px, ${(head.y - (feet.y - head.y) * 0.62).toFixed(1)}px, 0) translate(-50%, -100%)`;
       }
+      const charge = charges.current[index];
+      if (charge) charge.style.transform = `translate3d(${head.x.toFixed(1)}px, ${(head.y - (feet.y - head.y) * 0.03).toFixed(1)}px, 0) translate(-50%, -100%)`;
       // A reaction floats over the manager's head, on the side his bid is not called from.
       const react = reacts.current[index];
       if (react) {
@@ -473,15 +476,22 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
                 <MailCheck className="size-6 @2xl:size-7" aria-hidden="true" />
               </motion.div>
             )}
-            {/* Nobody bid: what it cost him, over his own head. */}
+          </AnimatePresence>
+        </div>
+      ))}
+
+      {/* Nobody bid: what the pass cost him, dropped on his own head. */}
+      {seats.map((seat, index) => (
+        <div key={seat.seatId} ref={(el) => { charges.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-[45]">
+          <AnimatePresence>
             {lot?.resolution === 'unsold' && lot.penalties.filter((penalty) => penalty.seatId === seat.seatId && penalty.amount > 0).map((penalty) => (
               <motion.div
                 key={`${lot.lotId}-penalty`}
-                initial={{ opacity: 0, y: -26, scale: 0.4 }}
-                animate={{ opacity: 1, y: [-26, 6, 0], scale: [0.4, 1.25, 1], rotate: [0, -5, 0] }}
+                initial={{ opacity: 0, y: -46, scale: 0.4 }}
+                animate={{ opacity: 1, y: [-46, 8, 0], scale: [0.4, 1.25, 1], rotate: [0, -5, 0] }}
                 exit={{ opacity: 0, y: 24, scale: 0.7 }}
                 transition={{ duration: 0.5, delay: 0.25, ease: 'easeOut' }}
-                className="whitespace-nowrap rounded-xl border-2 border-white bg-brand-red px-3 py-1 text-lg tabular-nums text-white shadow-[0_6px_24px_rgba(0,0,0,0.6)] @2xl:text-3xl"
+                className="whitespace-nowrap rounded-xl border-2 border-white bg-brand-red px-2.5 py-0.5 text-lg tabular-nums text-white shadow-[0_6px_24px_rgba(0,0,0,0.6)] @2xl:px-3 @2xl:py-1 @2xl:text-3xl"
                 style={heavy}
                 data-penalty={seat.seatId}
               >

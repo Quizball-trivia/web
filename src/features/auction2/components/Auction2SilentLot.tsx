@@ -186,7 +186,7 @@ export function SilentReveal({ state, lot, selfSeatId }: { state: Auction2State;
   return (
     <AnimatePresence>
       {lot && (
-        <motion.div key={lot.lotId} className="pointer-events-none absolute inset-0 z-[60] flex items-center justify-center bg-black/65 px-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} data-silent-reveal>
+        <motion.div key={lot.lotId} className="pointer-events-none absolute inset-0 z-[60] flex items-center justify-center bg-black/80 px-3 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} data-silent-reveal>
           <div className="flex w-full max-w-3xl flex-col items-center gap-4">
             <motion.h2 initial={still ? false : { y: -16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="text-center text-2xl uppercase text-brand-yellow sm:text-4xl" style={heavy}>{t('auction2.silentReveal')}</motion.h2>
             <div className="flex w-full flex-wrap justify-center gap-2 sm:gap-3">
@@ -199,9 +199,9 @@ export function SilentReveal({ state, lot, selfSeatId }: { state: Auction2State;
                   <motion.div
                     key={seatId}
                     className="flex w-[46%] flex-col items-center gap-2 rounded-3xl border-4 bg-surface-page-alt px-2 py-3 sm:w-40 sm:py-4"
-                    initial={{ borderColor: 'rgba(255,255,255,0.15)', scale: 1, opacity: 1 }}
+                    initial={{ borderColor: 'rgba(255,255,255,0.15)', scale: 1, filter: 'brightness(1)' }}
                     // The numbers are out for a second before the winner's card lights up.
-                    animate={winner ? { borderColor: '#FFD84D', scale: still ? 1 : 1.08 } : { opacity: 0.55 }}
+                    animate={winner ? { borderColor: '#FFD84D', scale: still ? 1 : 1.08 } : { filter: 'brightness(0.55)' }}
                     transition={{ delay: 1.7, duration: 0.3 }}
                   >
                     <span className="relative">

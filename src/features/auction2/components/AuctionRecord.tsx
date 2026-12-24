@@ -43,16 +43,16 @@ export function AuctionRecord({ preview }: { preview?: AuctionRecordData }) {
   return (
     <section aria-labelledby="auction-record-title" data-auction-record style={poppins}>
       <h2 id="auction-record-title" className="mb-3 pl-1 text-[20px] font-bold tracking-[-0.01em] text-white md:text-[22px]">{t("auction2.recordTitle")}</h2>
-      <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        <dl className="grid grid-cols-2 content-start gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)]">
+        <dl className="grid grid-cols-2 gap-3 md:grid-cols-1 md:grid-rows-4">
           {facts.map(([label, value]) => (
-            <div key={label} className="rounded-[20px] border border-white/10 bg-white/[0.04] px-4 py-3.5">
+            <div key={label} className="flex min-w-0 flex-col justify-center rounded-[20px] border border-white/10 bg-white/[0.04] px-4 py-3.5 md:px-6">
               <dt className="text-[11px] uppercase leading-tight tracking-wide text-white/60">{label}</dt>
-              <dd className="mt-1 text-3xl tabular-nums text-white md:text-4xl" style={heavy}>{value}</dd>
+              <dd className="mt-1 text-3xl tabular-nums text-white md:text-5xl" style={heavy}>{value}</dd>
             </div>
           ))}
         </dl>
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-[24px] border-2 border-brand-yellow/50 bg-gradient-to-b from-brand-yellow/15 to-black/40 p-3 sm:p-4" data-best-squad={best?.rating ?? ""}>
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="min-w-0 rounded-[24px] border-2 border-brand-yellow/50 bg-gradient-to-b from-brand-yellow/15 to-black/40 p-3 sm:p-4" data-best-squad={best?.rating ?? ""}>
           <div className="mb-3 flex items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-yellow text-black"><Trophy className="size-5" aria-hidden /></span>
             <div className="min-w-0 flex-1">
@@ -63,11 +63,14 @@ export function AuctionRecord({ preview }: { preview?: AuctionRecordData }) {
                 </p>
               )}
             </div>
-            {best && <span className="origin-right scale-125 pr-1"><RatingChip rating={Math.round(best.rating)} size="xl" /></span>}
+            {best && <span className="shrink-0 [&>*]:!size-14 [&>*]:!text-3xl"><RatingChip rating={Math.round(best.rating)} /></span>}
           </div>
           {seat && best ? (
             <>
-              <SquadOnPitch wide seat={seat} required={seat.required!} priceOf={(footballer) => (seat.paid[footballer.id] ? formatMoney(seat.paid[footballer.id]) : "")} />
+              {/* A phone gets the taller pitch, or the goalkeeper falls off its edge. */}
+              <div className="max-sm:[&>div]:!aspect-[4/5]">
+                <SquadOnPitch wide seat={seat} required={seat.required!} priceOf={(footballer) => (seat.paid[footballer.id] ? formatMoney(seat.paid[footballer.id]) : "")} />
+              </div>
               {seat.manager && (
                 <p className="mt-2 flex items-center gap-1.5 rounded-xl bg-white/5 px-3 py-1.5 text-xs text-white">
                   <ClipboardList className="size-3.5 shrink-0 text-brand-yellow" aria-hidden />{seat.manager.name}<span className="text-brand-yellow">{styleName(seat.manager.style)}</span>

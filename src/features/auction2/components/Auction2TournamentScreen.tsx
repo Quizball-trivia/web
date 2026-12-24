@@ -207,7 +207,7 @@ export function Auction2TournamentScreen({
 
   return (
     <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col">
-      <div className={`relative z-10 mx-auto flex w-full flex-1 flex-col gap-4 px-3 pb-8 pt-14 sm:px-6 sm:pt-8 ${stage.kind === 'matchday' || stage.kind === 'semis' || stage.kind === 'semiShootout' || (stage.kind === 'intro' && bigTable && !marketShown) ? 'max-w-6xl' : stage.kind === 'awards' || stage.kind === 'done' || marketShown ? 'max-w-5xl' : 'max-w-3xl'}`}>
+      <div className={`relative z-10 mx-auto flex w-full flex-1 flex-col gap-4 px-3 pb-8 pt-14 sm:px-6 sm:pt-8 ${stage.kind === 'matchday' || stage.kind === 'semis' || stage.kind === 'semiShootout' || (stage.kind === 'intro' && bigTable && !marketShown) ? 'max-w-6xl' : stage.kind === 'awards' || stage.kind === 'done' ? (rankResult ? 'max-w-6xl' : 'max-w-5xl') : marketShown ? 'max-w-5xl' : 'max-w-3xl'}`}>
         <h1 className="text-center text-xl uppercase tracking-wide text-white sm:text-2xl" style={poppins}>
           {stage.kind === 'intro' && t(marketShown ? 'auction2.marketReport' : 'auction2.squadsReady')}
           {stage.kind === 'matchday' && t('auction2.matchday', { n: stage.matchday })}
@@ -457,9 +457,12 @@ export function Auction2TournamentScreen({
         {(stage.kind === 'awards' || stage.kind === 'done') && (
           // One closing screen: the podium, the final, the awards and the numbers. The buttons arrive when the match closes.
           <div className="flex flex-col gap-4">
-            <Auction2Podium state={state} tournament={tournament} selfSeatId={self} selfCustomization={selfCustomization} eloDeltas={eloDeltas}
-              finished={rankResult && finished ? { ...finished, auctionPoints: null } : finished} />
-            {rankResult}
+            {/* A wide screen: his Elo and everybody's stand next to the podium, on screen at once. */}
+            <div className={rankResult ? 'grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]' : 'grid gap-4'}>
+              <Auction2Podium state={state} tournament={tournament} selfSeatId={self} selfCustomization={selfCustomization} eloDeltas={eloDeltas}
+                finished={rankResult && finished ? { ...finished, auctionPoints: null } : finished} />
+              {rankResult && <div className="flex min-w-0 flex-col gap-4 [&>*:first-child]:flex-1">{rankResult}</div>}
+            </div>
             <CoinsNote finished={finished} friendly={Boolean(state.friendly)} />
             <FixtureCard state={state} fixture={tournament.final} minute={90} showPenalties selfSeatId={self} />
             {hasSemis && (

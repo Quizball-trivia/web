@@ -61,7 +61,7 @@ export function Auction2EloBoard({ state, result, selfSeat }: { state: Auction2S
       initial={{ opacity: 0, y: 24, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: 'spring', stiffness: 200, damping: 22 }}
-      className={`grid gap-5 rounded-3xl border-2 p-4 sm:p-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] ${delta > 0 ? 'border-brand-green/60 bg-gradient-to-br from-brand-green/20 to-black/50' : delta < 0 ? 'border-brand-red-rust/60 bg-gradient-to-br from-brand-red-rust/20 to-black/50' : 'border-white/15 bg-black/40'}`}
+      className={`grid gap-5 rounded-3xl border-2 p-4 sm:p-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-cols-1 lg:content-center ${delta > 0 ? 'border-brand-green/60 bg-gradient-to-br from-brand-green/20 to-black/50' : delta < 0 ? 'border-brand-red-rust/60 bg-gradient-to-br from-brand-red-rust/20 to-black/50' : 'border-white/15 bg-black/40'}`}
       style={poppins}
       data-elo-board
     >
@@ -71,7 +71,7 @@ export function Auction2EloBoard({ state, result, selfSeat }: { state: Auction2S
           initial={{ scale: 0.3, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ delay: 0.25, type: 'spring', stiffness: 300, damping: 14 }}
-          className={`flex items-center gap-2 text-6xl leading-none tabular-nums sm:text-8xl ${tone(delta)}`}
+          className={`flex items-center gap-2 text-6xl leading-none tabular-nums sm:text-8xl lg:text-7xl ${tone(delta)}`}
           style={heavy}
           data-elo-delta={delta}
         >
@@ -117,7 +117,7 @@ export function Auction2EloBoard({ state, result, selfSeat }: { state: Auction2S
                 className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2 ${row.seat.seatId === selfSeat?.seatId ? 'border-brand-yellow bg-brand-yellow/15' : 'border-white/10 bg-black/35'}`}
                 data-elo-row={row.seat.seatId}
               >
-                <span className="w-7 shrink-0 text-lg tabular-nums text-white/70" style={heavy}>#{row.place}</span>
+                <span className="w-8 shrink-0 whitespace-nowrap text-lg tabular-nums text-white/70" style={heavy}>#{row.place}</span>
                 <SeatAvatar seat={row.seat} size={38} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-white sm:text-base">{row.seat.displayName}</span>

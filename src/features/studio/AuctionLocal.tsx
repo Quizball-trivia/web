@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Auction2Flow } from "@/features/auction2/Auction2Flow";
 import { AUCTION2_FORMATION_SHAPES } from "@/features/auction2/components/Auction2SetupScreens";
 import { sampleTable, swap } from "@/features/auction2/dev/sampleTable";
+import { AuctionRecord } from "@/features/auction2/components/AuctionRecord";
 import { finalOrder } from "@/features/auction2/components/Auction2Podium";
 import type { RankResultPayload } from "@/lib/realtime/socket.types";
 import { changeMsAfter, leagueMatchdays } from "@/features/auction2/logic";
@@ -468,4 +469,19 @@ export function AuctionLocal({ start = "formation", onExit }: { start?: AuctionS
   }, [state, own, finished, reactions, refused]);
   const again = () => { setFinished(null); setTable(newTable()); setGame((g) => g + 1); };
   return <Auction2Flow key={game} match={match} state={state} rankPreview={rankPreview} onPlayAgain={again} onExit={() => latest.current()} />;
+}
+
+/** "Your ranked auctions" as the game's own page shows it, on the first squad of the sample table. */
+export function AuctionRecordSample({ empty = false }: { empty?: boolean }) {
+  const [table] = useState(() => tableAt("tactics"));
+  const seat = table.state.seats[0];
+  const rating = flat(seat.squad).reduce((sum, player) => sum + (player.rating ?? 70), 0) / 11;
+  return (
+    <div className="mx-auto min-h-dvh w-full max-w-[1040px] bg-surface-page px-4 py-8">
+      <AuctionRecord preview={empty ? { played: 0, wins: 0, finals: 0, averageRating: null, best: null } : {
+        played: 24, wins: 9, finals: 15, averageRating: 82.4,
+        best: { matchId: "sample", rating, place: 1, playedAt: "2026-12-20T18:00:00.000Z", pack: { slug: "sample", title: { en: "Premier League" } }, seat: { formation: "4-3-3", required: shapeOf("4-3-3"), squad: seat.squad, paid: seat.paid, manager: seat.manager } },
+      }} />
+    </div>
+  );
 }
