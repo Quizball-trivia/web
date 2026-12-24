@@ -32,12 +32,12 @@ describe('the number reveal on screen', () => {
     expect(parseFloat((await flag()).style.top)).toBeLessThanOrEqual(window.innerHeight - 200);
   });
 
-  it('stays above the box on a phone held sideways too', async () => {
+  it.each([[375, 178], [320, 228]])('stays above the box on a phone held sideways too (%i px high)', async (screenHeight, foot) => {
     const height = window.innerHeight;
-    window.innerHeight = 375;
+    window.innerHeight = screenHeight;
     try {
-      render(shot(178));
-      expect(parseFloat((await flag()).style.top)).toBeLessThanOrEqual(375 - 178);
+      render(shot(foot));
+      expect(parseFloat((await flag()).style.top)).toBeLessThanOrEqual(screenHeight - foot);
     } finally {
       window.innerHeight = height;
     }
