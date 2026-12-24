@@ -29,10 +29,10 @@ describe('the Game Studio auction plays by the live game\'s rules', () => {
   });
   afterEach(() => { vi.runOnlyPendingTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-  it('shows the pack and what is next, takes a fold and then a guess, and plays on lot after lot', () => {
+  it('shows the pack, takes a fold and then a guess, and plays on lot after lot', () => {
     const { container } = render(<AuctionLocal start="bidding" onExit={vi.fn()} />);
-    // The market: players left per line, and the next lots of this one.
-    expect(screen.getAllByText('auction2.nextUp').length).toBeGreaterThan(0);
+    // The market: players left per line; the lots to come are not shown.
+    expect(screen.queryByText('auction2.nextUp')).toBeNull();
     expect(container.textContent).toContain('GK');
     // You fold: the lot is no longer yours to bid on, so you are asked what he will go for.
     fireEvent.click(screen.getAllByText('auction2.fold')[0]);

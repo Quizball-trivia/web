@@ -170,10 +170,9 @@ export function ReactionChip({ kind, large = false }: { kind: Auction2ReactionKi
   );
 }
 
-/** What is left of the pack, line by line, and the next lots of the line on the block (names only: ratings stay hidden). */
+/** What is left of the pack, line by line. The lots to come are not shown. */
 export function MarketStrip({ market, lot, className = '' }: { market: Auction2Market; lot: Auction2Lot | null; className?: string }) {
   const { t } = useLocale();
-  const lineName = (line: NonNullable<Auction2Market['nextLine']>) => t(`auction2.line${line}` as MessageKey);
   return (
     <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 text-white ${className}`} style={poppins}>
       <div className="flex items-center gap-1.5" role="group" aria-label={t('auction2.marketLeft')}>
@@ -190,24 +189,6 @@ export function MarketStrip({ market, lot, className = '' }: { market: Auction2M
           </span>
         ))}
       </div>
-      {(market.nextUp.length > 0 || market.nextLine) && (
-        <div className="flex min-w-0 flex-1 items-center gap-1.5">
-          <span className="shrink-0 text-[10px] uppercase tracking-wide text-white/50">{t('auction2.nextUp')}</span>
-          <div className="flex min-w-0 items-center gap-1 overflow-hidden">
-            {market.nextUp.map((next, index) => (
-              <span key={`${next.name}-${index}`} className="flex h-6 min-w-0 shrink items-center gap-1 rounded-md bg-black/40 px-1.5 text-[11px]">
-                {next.position && <span className="shrink-0 text-[10px] text-brand-yellow">{next.position}</span>}
-                <span className="truncate">{next.name}</span>
-              </span>
-            ))}
-            {market.nextUp.length < 3 && market.nextLine && (
-              <span className="flex h-6 shrink-0 items-center rounded-md border border-dashed border-white/20 px-1.5 text-[11px] text-white/60">
-                {t('auction2.nextLine', { line: lineName(market.nextLine) })}
-              </span>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

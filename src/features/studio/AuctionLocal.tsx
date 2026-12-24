@@ -155,12 +155,11 @@ function nextLot(t: Table, now: number): Table {
     lotId: `lot-${t.state.lotsPlayed + 1}`, lotIndex: t.state.lotsPlayed + 1, positionGroup: line, manager, footballer: hidden, eligibleSeatIds: needers.map((s) => s.seatId), outSeatIds: [], bids: [],
     highestBidderSeatId: null, highestBid: 0, minBid: MIN, clockEndsAt: iso(now + BID_CLOCK_MS), clockMs: BID_CLOCK_MS, resolution: null, winnerSeatId: null, winningBid: 0, penalties: [],
   };
-  // What the table sees of the pack: players not yet up in each line, and the next lots of this one.
-  const toCome = line === "MGR" ? 0 : needers.reduce((sum, s) => sum + (s.required ?? shapeOf("4-3-3"))[line] - s.squad[line].length, 0) - 1;
+  // What the table sees of the pack: players not yet up in each line.
   const after = [...LINES, "MGR" as const].slice([...LINES, "MGR"].indexOf(line) + 1).find((l) => t.state.seats.some((s) => stillNeeds(s, l))) ?? null;
   const market: Auction2Market = {
     left: Object.fromEntries(LINES.map((l) => [l, t.order[l].filter((id) => !isUsed(t, id) && id !== player?.id).length])) as Auction2Market["left"],
-    nextUp: queue.slice(1, 1 + Math.max(0, Math.min(3, toCome))).flatMap((id) => { const p = t.pool.find((x) => x.id === id); return p ? [{ name: p.name, positionGroup: p.positionGroup, position: p.position ?? null, imageUrl: p.imageUrl }] : []; }),
+    nextUp: [],
     nextLine: after,
   };
   // What each computer manager would pay: about his share of what is left, more for a better player, never exact.
