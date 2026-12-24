@@ -41,12 +41,12 @@ const crown = () => (
   </g>
 );
 const bolt = () => <g><path fill="#FFE500" d="M58 8 20 56h24l-9 36 45-52H55z" /><path fill="none" stroke="rgba(0,0,0,0.25)" strokeWidth="2" d="M58 8 20 56h24l-9 36 45-52H55z" /></g>;
-/** A decade, written the way the decade wrote it. */
+/** A decade, written out in full ("2010s"), fitted to the emblem's width whatever the font. */
 const decade = (label: string, fill: string, shadow: string) => function Decade() {
   return (
-    <g fontFamily="inherit" fontWeight={900} textAnchor="middle" fontSize={label.length > 3 ? 34 : 42} letterSpacing="-1">
-      <text x="53" y="67" fill={shadow}>{label}</text>
-      <text x="50" y="64" fill={fill}>{label}</text>
+    <g fontFamily="inherit" fontWeight={900} textAnchor="middle" fontSize={32}>
+      <text x="52" y="63" fill={shadow} textLength="88" lengthAdjust="spacingAndGlyphs">{label}</text>
+      <text x="50" y="61" fill={fill} textLength="88" lengthAdjust="spacingAndGlyphs">{label}</text>
     </g>
   );
 };
@@ -104,10 +104,10 @@ const LOOKS: Record<string, PackLook> = {
   },
   legends: { color: "#6B4A12", emblem: crown },
   "todays-stars": { color: "#0B7285", emblem: bolt },
-  "the-2010s": { color: "#C2185B", emblem: decade("10s", "#fff", "rgba(0,0,0,0.35)") },
-  "the-2000s": { color: "#37474F", emblem: decade("00s", "#5CE1E6", "rgba(0,0,0,0.45)") },
-  "the-1990s": { color: "#00838F", emblem: decade("90s", "#FFE500", "#E0127A") },
-  "the-1980s": { color: "#6A1B9A", emblem: decade("80s", "#FF7AD9", "rgba(0,0,0,0.4)") },
+  "the-2010s": { color: "#C2185B", emblem: decade("2010s", "#fff", "rgba(0,0,0,0.35)") },
+  "the-2000s": { color: "#37474F", emblem: decade("2000s", "#5CE1E6", "rgba(0,0,0,0.45)") },
+  "the-1990s": { color: "#00838F", emblem: decade("1990s", "#FFE500", "#E0127A") },
+  "the-1980s": { color: "#6A1B9A", emblem: decade("1980s", "#FF7AD9", "rgba(0,0,0,0.4)") },
   classics: { color: "#5D4037", emblem: leatherBall },
   italians: {
     color: "#0E4FA8",
