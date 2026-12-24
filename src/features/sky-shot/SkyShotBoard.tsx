@@ -17,9 +17,11 @@ interface Props {
   /** Another game's board on its game page: its own points unit and score text. */
   unit?: string;
   points?: (row: WordBoard["top"][number]) => string;
+  /** The "to pass the next player" figure when it is not a plain score difference; null hides the line. */
+  gap?: (mine: number, ahead: number) => string | null;
 }
 
-export function SkyShotBoard({ board, title, empty, players, fullWidth = false, unit: unitOverride, points }: Props) {
+export function SkyShotBoard({ board, title, empty, players, fullWidth = false, unit: unitOverride, points, gap }: Props) {
   const router = useRouter();
   const { locale } = useLocale();
   const unit = unitOverride ?? wordDailyCopy(locale).points;
@@ -32,6 +34,8 @@ export function SkyShotBoard({ board, title, empty, players, fullWidth = false, 
   };
   const ahead = me && board?.top.find(row => row.rank === me.rank - 1);
 
+  const gapText = me && ahead && gap ? gap(me.score, ahead.score) : undefined;
+
   return (
     <section data-sky-shot-board aria-label={title}>
       <div className="mb-3 flex items-baseline justify-between gap-3 pl-1">
@@ -41,17 +45,17 @@ export function SkyShotBoard({ board, title, empty, players, fullWidth = false, 
       {board && me && (
         <div className="mb-4 space-y-2" data-game-page-mine>
           <UserRankStrip userEntry={entry(me)} pointsUnit={unit} hideTier />
-          <BoardContext kind="global" value={null} pointsUnit={unit} standing={{
+          <BoardContext kind="global" value={null} pointsUnit={gap ? "" : unit} gapText={gapText ?? undefined} standing={{
             rank: me.rank,
             total: board.players,
-            nextTarget: ahead ? { rank: ahead.rank, username: ahead.username, gap: ahead.score - me.score + 1 } : null,
+            nextTarget: ahead && gapText !== null ? { rank: ahead.rank, username: ahead.username, gap: ahead.score - me.score + 1 } : null,
             topTenSlot: null,
             topTenGap: null,
           }} />
         </div>
       )}
       {board && (entries.length ? (
-        <LeaderboardTable entries={entries} onEntryClick={openProfile} currentUserId={me?.userId} pointsLabel={unit} compact={!fullWidth} />
+        <LeaderboardTable entries={entries} onEntryClick={openProfile} currentUserId={me?.userId} pointsLabel={unit} compact={!fullWidth} widePoints={!!gap} />
       ) : (
         <p className="rounded-[10px] border-2 border-white/10 px-4 py-8 text-center text-sm text-white/75">{empty}</p>
       ))}
