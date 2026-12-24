@@ -1,3 +1,4 @@
+import { answerTag } from '@/features/zone-match/zoneMatch.instant';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,7 +20,6 @@ import type {
 // ---------------------------------------------------------------------------
 
 const toggleMuteMock = vi.fn(() => false);
-vi.mock('@/features/stage/FriendlyStage', () => ({ FriendlyStage: ({ children }: { children: React.ReactNode }) => children }));
 
 vi.mock('@/lib/sounds/useGameSounds', async (importOriginal) => ({ ...(await importOriginal<object>()),
   useGameSounds: () => ({
@@ -48,6 +48,7 @@ const possessionPanelProps = vi.hoisted(() => ({
   current: null as null | {
     onAnswer?: (index: number) => void;
     partyPicks?: unknown;
+    answerStates?: string[];
     partyMatchHeader?: { onQuit: () => void };
   },
 }));
@@ -55,11 +56,13 @@ vi.mock('@/components/game/PossessionQuestionPanel', () => ({
   PossessionQuestionPanel: (props: {
     onAnswer?: (index: number) => void;
     partyPicks?: unknown;
+    answerStates?: string[];
     partyMatchHeader?: { onQuit: () => void };
   }) => {
     possessionPanelProps.current = {
       onAnswer: props.onAnswer,
       partyPicks: props.partyPicks,
+      answerStates: props.answerStates,
       partyMatchHeader: props.partyMatchHeader,
     };
     return (
@@ -333,6 +336,21 @@ describe('RealtimePartyQuizScreen — answer hand-off', () => {
     expect(gameLogic.actions.submitAnswer).toHaveBeenCalledTimes(1);
     expect(gameLogic.actions.submitAnswer).toHaveBeenCalledWith(2);
   });
+
+  it.each([[2, ['disabled', 'disabled', 'correct', 'disabled']], [0, ['wrong', 'disabled', 'disabled', 'disabled']]])(
+    'colours a tap on option %i at once, before the server has replied',
+    (tapped, states) => {
+      const match = storeSnapshot.current.match as { currentQuestion: Record<string, unknown> };
+      storeSnapshot.current = {
+        ...storeSnapshot.current,
+        match: { ...match, currentQuestion: { ...match.currentQuestion, tapCheck: { key: 0, salt: 'made-up', tag: answerTag('made-up', 2) } } },
+      };
+      gameLogic.state.selectedAnswer = tapped;
+      gameLogic.state.selectedAnswerQIndex = 0;
+      renderScreen();
+      expect(possessionPanelProps.current?.answerStates).toEqual(states);
+    },
+  );
 
   it('passes party pick chips for every other player once the round resolves', () => {
     gameLogic.state.roundResult = {

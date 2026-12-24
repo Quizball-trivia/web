@@ -1,3 +1,4 @@
+import type { AnswerCheck } from '@/features/zone-match/zoneMatch.instant';
 import type { AvatarCustomization } from "@/types/game";
 import type { Flair } from '@/features/flair/api';
 import type { components } from "@/types/api.generated";
@@ -410,6 +411,8 @@ export interface MatchQuestionPayload {
   serverNow?: string;
   /** MCQ correct index sent ahead so the client can show instant tap feedback. Server validates independently. */
   correctIndex?: number;
+  /** Party Quiz sends this in its place: what a tap is held against for an instant right or wrong. */
+  tapCheck?: AnswerCheck;
   phaseKind?: MatchPhaseKind;
   phaseRound?: number | null;
   shooterSeat?: 1 | 2 | null;

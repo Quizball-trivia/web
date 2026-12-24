@@ -22,10 +22,8 @@ import type { PartyRewardsView } from './usePartyRewards';
 
 import { ResultSeats } from '@/features/online-kit/ResultSeats';
 import { SeatFriendButton } from '@/features/online-kit/SeatFriendButton';
-import { FriendlyStage } from '@/features/stage/FriendlyStage';
 
 interface PartyQuizResultsScreenProps {
-  showStadium?: boolean;
   finalResults: MatchFinalResultsPayload;
   participants: MatchParticipant[];
   selfUserId: string;
@@ -366,7 +364,6 @@ export function PartyQuizResultsScreen({
   hideXp = false,
   correctLabel,
   pointsLabel,
-  showStadium = false,
   useGivenRanks = false,
   palette = 'medals',
   notOnPodium = [],
@@ -473,9 +470,6 @@ export function PartyQuizResultsScreen({
       <AppShellPageChrome />
       <AnimatePresence>{selfWon && <CelebrationBurst />}</AnimatePresence>
 
-      <FriendlyStage winner={finalResults.winnerId ?? null} players={showStadium ? [...standings]
-        .sort((a, b) => Number(b.isSelf) - Number(a.isSelf) || a.userId.localeCompare(b.userId))
-        .map(s => ({ id: s.userId, name: s.username, look: s.avatarCustomization ?? { base: s.avatarUrl ?? undefined } })) : []}>
       <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-4 py-6 sm:px-6 sm:py-10">
         {/* ─── Header ─── */}
         <motion.div
@@ -623,7 +617,6 @@ export function PartyQuizResultsScreen({
         </motion.div>
         {footer}
       </div>
-      </FriendlyStage>
       <AnimatePresence>
         {isReturningToLobby && (
           <motion.div
