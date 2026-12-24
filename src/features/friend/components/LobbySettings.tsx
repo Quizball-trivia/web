@@ -803,7 +803,8 @@ export function LobbySettings({
               <RoomGameOptions options={settings?.roomOptions ?? null} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
             )}
             {roomGame === 'codenames' && (
-              <CodenamesRoomOptions options={settings?.roomOptions ?? null} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
+              <CodenamesRoomOptions key={lobbyId} options={settings?.roomOptions ?? null} canEdit={canEdit} isHost={isHost && lobby?.status === "waiting"} membersKey={(lobby?.members ?? []).map((member) => member.userId).sort().join()}
+                onChange={(options) => onRoomOptions?.(options)} onPendingChange={onRoomOptionsPending} onAbandoned={onSettingsAbandoned} refusedVersion={settingsErrorVersion} />
             )}
             {roomGame === 'draft' && (
               <DraftRoomOptions options={settings?.roomOptions ?? null} canEdit={canEdit} hostOnly={t("friend.roomOptionsHostOnly")} onChange={(options) => onRoomOptions?.(options)} onPendingChange={onRoomOptionsPending} onAbandoned={onSettingsAbandoned} refusedVersion={settingsErrorVersion} />

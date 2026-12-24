@@ -29,7 +29,7 @@ export interface SharedPlayerView {
   myAttempt: number;
   myLockedUntil: string | null;
   myHit: string | null;
-  myLast: { attempt: number; kind: "ok" | "wrong"; text: string } | null;
+  myLast: { attempt: number; kind: "ok" | "wrong"; text: string; surnameNeeded?: true } | null;
   reveal: SharedPlayerResult | null;
   results: SharedPlayerResult[];
   standings: Array<{ seat: number; points: number; roundWins: number; place: number }> | null;

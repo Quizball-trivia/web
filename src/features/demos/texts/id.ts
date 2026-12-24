@@ -47,7 +47,7 @@ export const id: GameTexts = {
   },
   "football-codenames": {
     title: "Codenames Sepak Bola",
-    description: "20 kartu bergambar, satu petunjuk sepak bola dari Scout. Temukan 8 kartu timmu dan hindari Gol Bunuh Diri. Papan baru setiap hari.",
+    description: "25 kata sepak bola bermakna ganda, satu petunjuk dari Scout. Temukan 9 katamu dan hindari Gol Bunuh Diri. Papan baru setiap hari, latihan kapan saja.",
   },
   "conexiones-futboleras": {
     title: "Koneksi Sepak Bola",

@@ -25,7 +25,7 @@ type Verdict = "ok" | "unknown" | "letter" | "repeat";
 /** Server-held run state (backend name-chain-daily.rules PublicRunState). */
 export interface NameChainDailyState extends WordRunStateBase {
   chain: number; totalChains: number; chainCap: number; links: Array<{ name: string; game: string; given: boolean }>; letter: string; turnMs: number; attempt: number;
-  last: { n: number; kind: Verdict; text: string; name: string | null; starts: string[] } | null;
+  last: { n: number; kind: Verdict; text: string; name: string | null; starts: string[]; surnameNeeded?: true } | null;
   settled: { reason: "time" | "pass" | "cap"; named: number; could: string[] } | null;
   results: number[]; longest: number;
   /** The letters the run froze at its start; its leaderboard follows them, not the interface language. */
@@ -88,7 +88,7 @@ export function NameChainDaily({ locale, onExit, onEvent, initialDay, onDay }: {
     const f = state.last;
     const feedback = flash ? { tone: "bad" as const, text: flash.text, key: `f${flash.id}` } : f && (f.kind === "ok"
       ? { tone: "ok" as const, text: f.name ?? f.text, key: `ok${named}` }
-      : { tone: "bad" as const, key: `n${f.n}`, text: f.kind === "unknown" ? g.unknown(f.text) : f.kind === "repeat" ? g.repeat(f.name ?? f.text) : g.letter(f.name ?? f.text, f.starts.join(" / ") || "?", state.letter) });
+      : { tone: "bad" as const, key: `n${f.n}`, text: f.surnameNeeded ? g.surname(f.text) : f.kind === "unknown" ? g.unknown(f.text) : f.kind === "repeat" ? g.repeat(f.name ?? f.text) : g.letter(f.name ?? f.text, f.starts.join(" / ") || "?", state.letter) });
     const settled = state.settled;
     const lastChain = state.chain + 1 >= state.totalChains;
     const note = busy ? g.sending : daily.notice === "connection" ? d.notices.connection : null;

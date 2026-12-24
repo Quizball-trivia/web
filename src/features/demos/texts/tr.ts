@@ -47,7 +47,7 @@ export const tr: GameTexts = {
   },
   "football-codenames": {
     title: "Futbol Codenames",
-    description: "20 resimli kart, Gözlemci'den tek futbol ipucu. Kendi 8 kartını bul, Kendi Kalesine Gol'den kaç. Her gün yeni tahta.",
+    description: "İki anlamlı 25 futbol kelimesi, Gözlemci'den tek ipucu. Kendi 9 kelimeni bul, Kendi Kalesine Gol'den kaç. Her gün yeni tahta, istediğin zaman antrenman.",
   },
   "conexiones-futboleras": {
     title: "Futbol Connections",

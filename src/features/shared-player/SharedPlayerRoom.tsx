@@ -8,7 +8,7 @@ import { Check, X } from "lucide-react";
 import { aproximadoCopy } from "@/features/aproximado/aproximado.copy";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
 import { ClubTile, CrestPreload } from "@/features/wordgames/ClubTile";
-import { sharedPlayerCopy, wordSharedCopy } from "@/features/wordgames/copy";
+import { nameChainCopy, sharedPlayerCopy, wordSharedCopy } from "@/features/wordgames/copy";
 import { PartyPage, PartyResults, scoreSourceAttr, toPartyStandings, useScoreFlights } from "@/features/wordgames/party";
 import { wordSeats, type RoomConnection, type RoomGameScreens } from "@/features/wordgames/RoomGameShell";
 import { AnswerBox, Chips, Dots, Frame, GreenButton, QuietButton, RefusedReports, SeatCard, Sheet, TimeBar, TopBar, poppins, useRefused, useResendRetained } from "@/features/wordgames/ui";
@@ -111,7 +111,7 @@ function Board({ view, snapshot, room, locale, error }: { view: SharedPlayerView
             <motion.p key={view.myLast.attempt} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0, x: view.myLast.kind === "ok" ? 0 : [0, -6, 6, -3, 0] }} exit={{ opacity: 0 }}
               className={cn("flex items-center gap-1.5 text-sm font-bold", view.myLast.kind === "ok" ? "text-white" : "text-brand-red-light")}>
               {view.myLast.kind === "ok" && <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-green"><Check className="size-3.5" strokeWidth={3} /></span>}
-              {view.myLast.kind === "ok" ? g.got(view.myLast.text) : g.wrong(view.myLast.text)}
+              {view.myLast.kind === "ok" ? g.got(view.myLast.text) : view.myLast.surnameNeeded ? nameChainCopy(locale).surname(view.myLast.text) : g.wrong(view.myLast.text)}
             </motion.p>
           )}
         </AnimatePresence>
