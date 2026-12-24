@@ -15,7 +15,6 @@ import { OffSet } from "@/features/stage/set/OffSet";
 import { cn } from "@/lib/utils";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
 import { aproximadoCopy, displayUnit, formatValue, type AproximadoCopy } from "./aproximado.copy";
-import { closestScale } from "./closest.view";
 import { parseGuess, sharedWins, type RoundResult, type Standing } from "./aproximado.rules";
 import type { AproximadoRoomView, PublicQuestion, RoomSeatView } from "./aproximado.views";
 import { scoreSourceAttr, toPartyStandings, useRoomScoreFlights } from "./AproximadoParty";
@@ -154,9 +153,12 @@ export function GuessInput({ question, copy, locale, busy, onSubmit, autoFocus =
  * typical miss) is pinned at the edge with an arrow instead of squashing the rest. Guesses that land in the same place are
  * grouped (avatars side by side), alternating above and below the line; a dot on the line marks each exact spot.
  */
-function NumberLine({ result, kind, seats, mySeat }: { result: RoundResult; kind: PublicQuestion["kind"]; seats: RoomSeatView[]; mySeat: number }) {
+function NumberLine({ result, seats, mySeat }: { result: RoundResult; seats: RoomSeatView[]; mySeat: number }) {
   const placed = result.entries.filter((e) => e.guess !== null).sort((a, b) => a.guess! - b.guess!);
-  const { lo, hi } = closestScale(result.value, placed.map((e) => e.guess!), kind);
+  const diffs = placed.map((e) => Math.abs(e.guess! - result.value)).sort((a, b) => a - b);
+  const typical = diffs.length ? diffs[Math.floor((diffs.length - 1) / 2)] : 0;
+  const reach = Math.max(typical * 3, ...diffs.filter((d) => d <= typical * 3), Math.abs(result.value) * 0.05, 1);
+  const lo = result.value - reach; const hi = result.value + reach;
   const at = (v: number) => 4 + ((Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo)) * 92;
   const groups = new Map<number, typeof placed>();
   for (const e of placed) { const slot = Math.round(at(e.guess!) / 10); groups.set(slot, [...(groups.get(slot) ?? []), e]); }
@@ -200,7 +202,7 @@ export function Chalkboard({ result, question, seats, mySeat, copy, locale }: {
           {result.winners.length === 0 ? copy.nobody : result.winners.length > 1 ? copy.roundTie : result.winners[0] === mySeat ? copy.youWonRound : copy.roundWinner(winnerNames[0])}
         </p>
       </div>
-      <OffSet><NumberLine result={result} kind={question.kind} seats={seats} mySeat={mySeat} /></OffSet>
+      <OffSet><NumberLine result={result} seats={seats} mySeat={mySeat} /></OffSet>
       {/* 4–6 players on desktop: two columns (1 2 / 3 4 / 5 6) so the whole board fits a laptop screen. */}
       <ol className={cn("mt-2 grid gap-1.5", rows.length > 3 && "lg:grid-cols-2")}>
         {rows.map((e) => {
