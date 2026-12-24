@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { getAvatarPart } from "@/lib/avatars/parts";
 import type { StoreProductDTO } from "@/lib/queries/store.queries";
-import { bundleReceipt, checkoutSessionFromParams, chestsFrom, coinPacksFrom, linesWithPick, ownedConversions, quoteFor, type RealMoneyOffer } from "../realMoney";
+import samples from "../fanKitSamples.json";
+import { bundleReceipt, checkoutSessionFromParams, chestsFrom, coinPacksFrom, linesWithPick, ownedConversions, quoteFor, repick, shirtsWithPick, type RealMoneyOffer } from "../realMoney";
 
 const product = (slug: string, type: string, priceCents: number, metadata: unknown, name = slug): StoreProductDTO => ({
   id: `${slug}-id`,
@@ -51,11 +53,11 @@ describe("real-money store views", () => {
     expect(chests.map((c) => [c.slug, c.tier])).toEqual([["s3_starter_kit", "starter_kit"], ["s3_season_set", "season_set"]]);
     expect(chests[0].lines).toEqual([
       { kind: "coins", coins: 5000 },
-      { kind: "frame", slug: "profile_frame_kickabout", itemId: "frame_kickabout", rarity: "starter" },
+      { kind: "frame", slug: "profile_frame_kickabout", itemId: "frame_kickabout", rarity: "starter", price: 600 },
     ]);
     expect(chests[0].options.map((o) => o.slug)).toEqual(["zm_ball_moonrock", "zm_ball_comet"]);
     expect(chests[1].options).toEqual([]);
-    expect(chests[1].lines).toContainEqual({ kind: "cosmetic", slug: "zm_cel_orbit", slot: "celebration", itemId: "orbit", rarity: "epic" });
+    expect(chests[1].lines).toContainEqual({ kind: "cosmetic", slug: "zm_cel_orbit", slot: "celebration", itemId: "orbit", rarity: "epic", price: 5000 });
   });
 
   it("leaves out an option that is off sale, and the bundle only when none is left", () => {
@@ -150,15 +152,15 @@ describe("real-money store views", () => {
     const WITH_JERSEY = [...CATALOGUE, JERSEY].map((p) =>
       p.slug === "s3_season_set" ? { ...p, metadata: { ...(p.metadata as object), contents: [...(p.metadata as { contents: unknown[] }).contents, { slug: JERSEY.slug, quantity: 1 }] } } : p);
 
-    it("draws from the catalogue: its part id, its own picture, its catalogue name", () => {
+    it("draws from the catalogue: its part id, the picture the avatar wears, its catalogue name", () => {
       const set = chestsFrom(WITH_JERSEY).find((c) => c.slug === "s3_season_set")!;
       expect(set.lines.at(-1)).toEqual({
-        kind: "jersey", slug: "avatar_jersey_gold_champion", itemId: "jersey_gold_champion", rarity: "legendary",
-        asset: "/assets/store/collection/jersey_gold_champion.webp", name: expect.objectContaining({ en: "Gold Champion" }),
+        kind: "jersey", slug: "avatar_jersey_gold_champion", itemId: "jersey_gold_champion", rarity: "legendary", price: 10000,
+        asset: getAvatarPart("jersey_gold_champion")!.asset, name: expect.objectContaining({ en: "Gold Champion" }),
       });
     });
 
-    it("draws from the offer: the part id comes as itemId, the picture from the catalogue, else by the part id", () => {
+    it("draws from the offer: the part id comes as itemId, the same picture, in the catalogue or not", () => {
       const offered = (assetInCatalogue: boolean) => {
         const list = assetInCatalogue ? WITH_JERSEY : WITH_JERSEY.filter((p) => p.slug !== JERSEY.slug);
         const contents = [
@@ -170,8 +172,8 @@ describe("real-money store views", () => {
         const offers = new Map([["s3_season_set", { slug: "s3_season_set", quote: {}, quoteHash: "h", choices: null, contents } as unknown as RealMoneyOffer]]);
         return chestsFrom(list, offers).find((c) => c.slug === "s3_season_set")!.lines.at(-1);
       };
-      expect(offered(true)).toMatchObject({ kind: "jersey", itemId: "jersey_gold_champion", asset: "/assets/store/collection/jersey_gold_champion.webp", name: { en: "Gold Champion", ka: "ოქროს ჩემპიონი" } });
-      expect(offered(false)).toMatchObject({ kind: "jersey", asset: "/assets/store/collection/jersey_gold_champion.webp" });
+      expect(offered(true)).toMatchObject({ kind: "jersey", itemId: "jersey_gold_champion", asset: getAvatarPart("jersey_gold_champion")!.asset, name: { en: "Gold Champion", ka: "ოქროს ჩემპიონი" } });
+      expect(offered(false)).toMatchObject({ kind: "jersey", asset: getAvatarPart("jersey_gold_champion")!.asset });
     });
 
     it("any other avatar part is not a bundle line: the bundle is not drawn rather than drawn wrong", () => {
@@ -209,5 +211,61 @@ describe("the receipt of a paid bundle", () => {
 
   it("a coin pack has none", () => {
     expect(bundleReceipt({ ...paid, productType: "coin_pack" }, gave([]), [], [])).toBeNull();
+  });
+});
+
+describe("the Fan Kit (offers as the server sends them)", () => {
+  const OFFERS = samples as unknown as Record<"full" | "uk" | "nation" | "classics", RealMoneyOffer>;
+  const KIT = product("s3_fan_kit", "chest", 499, {
+    season: 3, chestId: "fan_kit", fanKit: true, limit: "club", coins: 10000, contents: [{ slug: "zm_cel_orbit", quantity: 1 }],
+  });
+  const kitOf = (key: keyof typeof OFFERS) => chestsFrom([...CATALOGUE, KIT], new Map([["s3_fan_kit", OFFERS[key]]])).find((c) => c.slug === "s3_fan_kit")!;
+  const slugs = (lines: ReturnType<typeof linesWithPick>) => lines.map((l) => ("slug" in l ? l.slug : l.kind));
+
+  it("draws the club's and the country's shirt of the pick, then the celebration and the animation", () => {
+    const chest = kitOf("full");
+    expect(chest).toMatchObject({ tier: "fan_kit", options: [], fanKit: { club: "boca-juniors", country: "AR" } });
+    expect(slugs(chest.lines)).toEqual(["coins", "avatar_jersey_boca_juniors", "avatar_jersey_argentina", "zm_cel_cradle", "card_anim_rabona_lift"]);
+    expect(chest.fanKit!.shirts.map((s) => s.options.map((o) => o.era))).toEqual([["current", "retro"], ["current", "retro"]]);
+    // The new picture of a redrawn jersey, whatever its product says.
+    expect(chest.lines[1]).toMatchObject({ asset: getAvatarPart("jersey_boca_juniors")!.asset });
+  });
+
+  it("a version picked on either shirt is one of the server's picks, and changes that shirt only", () => {
+    const chest = kitOf("full");
+    const [club, nation] = chest.fanKit!.shirts;
+    const start = OFFERS.full.quote.choice!;
+    const retro = repick(club!, start, "avatar_jersey_boca_juniors_retro");
+    expect(quoteFor(OFFERS.full, retro)?.quote.items.map((i) => i.slug)).toEqual(slugs(linesWithPick(chest, retro)).slice(1));
+    const both = repick(nation!, retro, "avatar_jersey_argentina_retro");
+    expect(both).toBe("avatar_jersey_boca_juniors_retro+avatar_jersey_argentina_retro");
+    expect(quoteFor(OFFERS.full, both)?.quote.items.map((i) => i.slug)).toEqual(slugs(linesWithPick(chest, both)).slice(1));
+  });
+
+  it("a UK player gets all four home nations and picks only the club's version; an owned shirt is marked", () => {
+    const { fanKit } = kitOf("uk");
+    expect(fanKit!.shirts.map((s) => s.code)).toEqual([null, "GB-ENG", "GB-SCT", "GB-WLS", "GB-NIR"]);
+    expect(fanKit!.shirts[0]!.options.map((o) => [o.era, o.owned])).toEqual([["current", false], ["retro", true]]);
+    expect(shirtsWithPick(fanKit!, "avatar_jersey_arsenal")[0]).toMatchObject({ owned: true, line: { itemId: "jersey_arsenal" } });
+  });
+
+  it("with only a country, or nothing, there is no pick: every shirt comes", () => {
+    expect(OFFERS.nation.choices).toBeNull();
+    expect(slugs(kitOf("nation").lines).slice(1, 4)).toEqual(["avatar_jersey_georgia_retro", "avatar_jersey_georgia", "avatar_jersey_georgia_90s"]);
+    expect(slugs(kitOf("classics").lines).slice(1, 3)).toEqual(["avatar_jersey_brazil_retro", "avatar_jersey_argentina_retro"]);
+  });
+
+  it("a guest sees the product's own example, with no kit of theirs", () => {
+    const guest = chestsFrom([...CATALOGUE, KIT]).find((c) => c.slug === "s3_fan_kit")!;
+    expect(guest.fanKit).toBeUndefined();
+    expect(slugs(guest.lines)).toEqual(["coins", "zm_cel_orbit"]);
+  });
+
+  it("the receipt knows whose kit was bought, and leaves out a shirt that was owned", () => {
+    const quote = quoteFor(OFFERS.uk, "avatar_jersey_arsenal")!.quote;
+    const receipt = bundleReceipt({ productType: "chest", productSlug: "s3_fan_kit", quote }, { coins: 10000, items: quote.items, converted: [] }, [], []);
+    expect(receipt).toMatchObject({ tier: "fan_kit", kit: { club: "arsenal", country: "GB" } });
+    expect(slugs(receipt!.entries.map((e) => e.line))).toEqual(["coins", ...quote.items.map((i) => i.slug)]);
+    expect(quote.items.some((i) => i.slug === "avatar_jersey_arsenal")).toBe(false);
   });
 });

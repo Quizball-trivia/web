@@ -14,6 +14,7 @@ import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballS
 import { playSfx, preloadSfx, type SoundName } from "@/lib/sounds/gameSounds";
 import { LineIcon, TIER_COLOR, useLineText } from "./ChestContents";
 import { useBuyer } from "./LinePreview";
+import { usePackLook } from "./packLook";
 import { PackScene } from "./openings/PackRip";
 import { Band, OwnedChip, ROOM, ballOf, shirtOf, slugOf } from "./openings/shared";
 import type { ChestTier, ItemLine } from "./realMoney";
@@ -90,7 +91,8 @@ function Finale({ tier, name, entries, reduce, onClose }: { tier: ChestTier; nam
   const { t } = useLocale();
   const text = useLineText();
   const buyer = useBuyer();
-  const { main } = TIER_COLOR[tier];
+  const pack = usePackLook(tier);
+  const { main } = pack ?? TIER_COLOR[tier];
   const lines = entries.map((entry) => entry.line);
   const shirt = shirtOf(lines);
   const ball = ballOf(lines);
@@ -101,7 +103,8 @@ function Finale({ tier, name, entries, reduce, onClose }: { tier: ChestTier; nam
     <div className="relative flex min-h-full flex-col items-center justify-center gap-5 overflow-hidden px-4 py-6" data-reveal-finale>
       <h2 className="relative text-center text-[26px] font-extrabold uppercase leading-tight md:text-[36px]">{name}</h2>
       <div className="relative h-[min(40dvh,360px)] w-full">
-        <Band color={main} reduce={reduce} className="bottom-[8%] top-[26%]" />
+        {/* A club's shirt would vanish on its own colour. */}
+        <Band color={pack ? pack.deep : main} edge={pack?.main} reduce={reduce} className="bottom-[8%] top-[26%]" />
         {!reduce && <Shards color={main} delay={0.35} />}
         <motion.div className="absolute inset-0 flex items-end justify-center [container-type:size]" style={{ originY: 1 }} initial={reduce ? false : { y: "40%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 200, damping: 16, delay: 0.15 }}>
           {celebration

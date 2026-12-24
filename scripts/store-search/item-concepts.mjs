@@ -118,6 +118,63 @@ const HAND = {
   jersey_street_football: "style:street colour:black colour:teal",
   jersey_gold_champion: "colour:gold",
   // The FC Ultimate Team club of Sandrex, the YouTuber, made for his fans (owner 12-01).
+  // The Fan Kit's shirts, also sold alone.
+  jersey_barcelona_retro: "club:barcelona style:retro",
+  jersey_real_retro: "club:real-madrid city:madrid style:retro",
+  jersey_man_united_retro: "club:man-united city:manchester style:retro",
+  jersey_arsenal_current: "club:arsenal city:london",
+  jersey_liverpool_retro: "club:liverpool style:retro",
+  jersey_chelsea_retro: "club:chelsea city:london style:retro",
+  jersey_boca_juniors_retro: "club:boca city:buenos-aires style:retro",
+  jersey_man_city_retro: "club:man-city city:manchester style:retro",
+  jersey_river_plate_retro: "club:river city:buenos-aires style:retro",
+  jersey_galatasaray_retro: "club:galatasaray city:istanbul style:retro",
+  jersey_bayern_retro: "club:bayern city:munich style:retro",
+  jersey_milan_retro: "club:milan city:milan style:retro",
+  jersey_fenerbahce_retro: "club:fenerbahce city:istanbul style:retro",
+  jersey_psg: "club:psg city:paris",
+  jersey_tottenham_retro: "club:tottenham city:london style:retro",
+  jersey_flamengo: "club:flamengo city:rio",
+  jersey_flamengo_retro: "club:flamengo city:rio style:retro",
+  jersey_besiktas: "club:besiktas city:istanbul",
+  jersey_besiktas_retro: "club:besiktas city:istanbul style:retro",
+  jersey_aston_villa: "club:aston-villa city:birmingham",
+  jersey_aston_villa_retro: "club:aston-villa city:birmingham style:retro",
+  jersey_corinthians: "club:corinthians city:sao-paulo",
+  jersey_corinthians_retro: "club:corinthians city:sao-paulo style:retro",
+  jersey_atletico_madrid_retro: "club:atletico city:madrid style:retro",
+  jersey_juventus_retro: "club:juventus city:turin style:retro",
+  jersey_inter_retro: "club:inter city:milan style:retro",
+  jersey_roma_retro: "club:roma city:rome style:retro",
+  jersey_napoli_retro: "club:napoli city:naples style:retro",
+  jersey_betis: "club:betis city:seville",
+  jersey_athletic: "club:athletic city:bilbao",
+  jersey_athletic_retro: "club:athletic city:bilbao style:retro",
+  jersey_georgia: "country:GE",
+  jersey_georgia_90s: "country:GE style:retro",
+  jersey_argentina: "country:AR",
+  jersey_brazil: "country:BR",
+  jersey_spain_retro: "country:ES style:retro",
+  jersey_turkey: "country:TR",
+  jersey_turkey_retro: "country:TR style:retro",
+  jersey_usa: "country:US",
+  jersey_usa_retro: "country:US style:retro",
+  jersey_england_retro: "country:GB-ENG style:retro",
+  jersey_scotland: "country:GB-SCT",
+  jersey_scotland_retro: "country:GB-SCT style:retro",
+  jersey_wales: "country:GB-WLS",
+  jersey_northern_ireland: "country:GB-NIR",
+  jersey_india: "country:IN",
+  jersey_colombia: "country:CO",
+  jersey_colombia_retro: "country:CO style:retro",
+  jersey_mexico_retro: "country:MX style:retro",
+  jersey_chile: "country:CL",
+  jersey_greece: "country:GR",
+  jersey_greece_retro: "country:GR style:retro",
+  jersey_peru: "country:PE",
+  jersey_peru_retro: "country:PE style:retro",
+  jersey_germany: "country:DE",
+  jersey_portugal_retro: "country:PT style:retro",
   jersey_mimino: "creator:sandrex style:creator colour:black colour:yellow",
 
   // Hair named after a player: the player, and his best-known clubs and country as links.
@@ -275,7 +332,7 @@ function hexColour(hex) {
   const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
   const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
   if (l > 0.88 && s < 0.5) return "white";
-  if (l < 0.2) return "black";
+  if (l < 0.2) return l > 0.1 && s > 0.6 && b === max && b > r + 0.15 ? "navy" : "black";
   if (s < 0.15) return l > 0.65 ? "silver" : l < 0.3 ? "black" : "grey";
   let h = d === 0 ? 0 : max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
   h = (h * 60 + 360) % 360;
@@ -285,7 +342,7 @@ function hexColour(hex) {
   if (h < 70) return "yellow";
   if (h < 160) return l > 0.6 && h > 140 ? "mint" : "green";
   if (h < 190) return l > 0.6 ? "mint" : "teal";
-  if (h < 215) return "sky-blue";
+  if (h < 215) return l < 0.35 ? "blue" : "sky-blue";
   if (h < 250) return l < 0.3 ? "navy" : "blue";
   if (h < 290) return "purple";
   return "pink";

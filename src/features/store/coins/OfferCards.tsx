@@ -16,6 +16,8 @@ import css from "./offerCards.module.css";
 import { Juggler } from "./Juggler";
 import { nativeStore } from "@/features/store/nativeBilling";
 import { backdropOf, ballOf, colorOf, shirtOf, slugOf } from "./openings/shared";
+import { useFanKitLook } from "./fanKitLook";
+import { PackLookContext, usePackLook } from "./packLook";
 import { PACK_BODY_ON, PACK_SEAL, PackFront } from "./PackArt";
 import type { ChestLine, ChestTier, ChestView, CoinPackView, ItemLine, RealMoneyOffer } from "./realMoney";
 
@@ -29,6 +31,7 @@ const vars = (values: Record<`--${string}`, string | number>) => values as CSSPr
 const GROUND: Record<ChestTier, { floor: string; band: string; edge: string }> = {
   starter_kit: { floor: "#0A3A66", band: "#1C86D1", edge: "#FFFFFF" },
   season_set: { floor: "#0B1130", band: backdropOf(TIER_COLOR.season_set.main).fill, edge: TIER_COLOR.season_set.main },
+  fan_kit: { floor: "#1B0A33", band: TIER_COLOR.fan_kit.main, edge: "#FFFFFF" },
 };
 
 /** Which card shows off now: one after another once the row is on screen; again and again only where nothing can hover. */
@@ -104,7 +107,10 @@ function CardPicture({ line }: { line: ItemLine }) {
 }
 
 function OpeningPack({ tier, name, lines }: { tier: ChestTier; name: string; lines: readonly ChestLine[] }) {
-  const best = [lines.find((l): l is ItemLine => l.kind === "cosmetic" && l.slot === "celebration"), ballOf(lines), shirtOf(lines)];
+  const celebration = lines.find((l): l is ItemLine => l.kind === "cosmetic" && l.slot === "celebration");
+  // The Fan Kit's second shirt (the country's) takes the ball's place: there is no ball in it.
+  const second = ballOf(lines) ?? lines.filter((l): l is ItemLine => l.kind === "jersey")[1];
+  const best = [celebration, second, shirtOf(lines)];
   return (
     <span className={cn(css.pack, "relative block aspect-[1/1.45] w-full")} data-store-pack-art>
       <span className={cn(css.seal, "absolute inset-0")}><PackFront tier={tier} name={name} lines={lines} style={{ clipPath: PACK_SEAL }} /></span>
@@ -121,12 +127,21 @@ function OpeningPack({ tier, name, lines }: { tier: ChestTier; name: string; lin
   );
 }
 
+interface BundleCardProps { chest: ChestView; offer: RealMoneyOffer | undefined; price: string; disabled: boolean; tease?: boolean; index?: number; onBuy: () => void }
+
+/** A bundle's card; the Fan Kit's is in its player's club colours. */
+function BundleCard(props: BundleCardProps) {
+  const look = useFanKitLook(props.chest.tier === "fan_kit", props.chest.fanKit);
+  return <PackLookContext.Provider value={look}><BundleOffer {...props} /></PackLookContext.Provider>;
+}
+
 /** A bundle: its foil pack, the buyer's own player in its shirt, what else is inside, the price. */
-function BundleCard({ chest, offer, price, disabled, tease = false, index = 0, onBuy }: { chest: ChestView; offer: RealMoneyOffer | undefined; price: string; disabled: boolean; tease?: boolean; index?: number; onBuy: () => void }) {
+function BundleOffer({ chest, offer, price, disabled, tease = false, index = 0, onBuy }: BundleCardProps) {
   const { t } = useLocale();
   const text = useLineText();
   const buyer = useBuyer();
-  const { floor, band, edge } = GROUND[chest.tier];
+  const look = usePackLook(chest.tier);
+  const { floor, band, edge } = look ?? GROUND[chest.tier];
   const name = t(TIER_NAME_KEY[chest.tier]);
   const claimed = offer?.claimed === true;
   const all = [...chest.lines, ...chest.options];
@@ -134,6 +149,9 @@ function BundleCard({ chest, offer, price, disabled, tease = false, index = 0, o
   const player = shirt ? { ...buyer, jersey: shirt.itemId } : buyer;
   const items = chest.lines.filter((line) => line.kind !== "coins");
   const ball = ballOf(all);
+  // No ball in the Fan Kit: the player brings their own, waiting beside them.
+  const ownBall = chest.tier === "fan_kit" && !ball;
+  const picture = ball ? ballImage(ball.itemId as BallStyle) : ownBall ? ballImage("classic") : null;
   const [pointed, setPointed] = useState(false);
   const [focused, setFocused] = useState(false);
   const able = !disabled && !claimed;
@@ -143,24 +161,27 @@ function BundleCard({ chest, offer, price, disabled, tease = false, index = 0, o
         onPointerEnter={(event) => setPointed(event.pointerType === "mouse")} onPointerLeave={(event) => { level(event); setPointed(false); }}
         onFocus={(event) => setFocused(event.currentTarget.matches(":focus-visible"))} onBlur={() => setFocused(false)}
         data-store-bundle={chest.slug} data-claimed={claimed || undefined} data-tease={(tease && !claimed && !disabled) || undefined}
-        className={cn(CARD, css.offer, css.bundle, "flex h-full min-h-[calc(var(--u)*52)] items-stretch", claimed && "opacity-60")} style={{ ...vars({ "--i": index }), backgroundColor: floor, borderColor: TIER_COLOR[chest.tier].main }}>
+        className={cn(CARD, css.offer, css.bundle, "flex h-full min-h-[calc(var(--u)*52)] items-stretch", claimed && "opacity-60")} style={{ ...vars({ "--i": index }), backgroundColor: floor, borderColor: (look ?? TIER_COLOR[chest.tier]).main }}>
         <span className="absolute inset-0 overflow-hidden rounded-[15px]" aria-hidden>
           <span className={cn(css.ground, "absolute inset-y-0 start-[calc(var(--u)*6)] w-[calc(var(--u)*37)] border-x-[4px]")} style={{ backgroundColor: band, borderColor: edge }} />
         </span>
         <span className="relative w-[calc(var(--u)*52)] shrink-0 rtl:left-[calc(var(--u)*3)]" aria-hidden>
           <span className={cn(css.arrive, "absolute bottom-[calc(var(--u)*3)] left-[calc(var(--u)*25.5)] w-[calc(var(--u)*21)] has-[[data-juggling]]:z-10")}>
-            <Juggler customization={player} ball={ball ? ballImage(ball.itemId as BallStyle) : null} on={pointed || focused || tease} able={able} show={index} width="100%" />
+            <Juggler customization={player} ball={picture} on={pointed || focused || tease} able={able} show={index} width="100%" />
           </span>
           <span className={cn(css.arrive, "absolute bottom-[calc(var(--u)*5)] left-[calc(var(--u)*3)] w-[calc(var(--u)*27.5)]")}><OpeningPack tier={chest.tier} name={name} lines={all} /></span>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a small static ball picture. */}
+          {ownBall && picture && <img src={picture} alt="" draggable={false} data-pack-ball className="absolute bottom-[calc(var(--u)*3)] left-[calc(var(--u)*44)] w-[calc(var(--u)*6)]" />}
         </span>
         <span className="relative flex min-w-0 flex-1 flex-col justify-center gap-2 py-3 pe-3 sm:gap-2.5 sm:pe-4">
           <span className="flex flex-col items-start gap-1.5">
             <span className="text-[clamp(18px,5cqw,28px)] uppercase [overflow-wrap:anywhere]" style={{ ...H, fontWeight: 800, lineHeight: 1.05 }}>{name}</span>
+            {look?.subtitle && <span className="text-[clamp(11px,2.6cqw,14px)] font-semibold leading-tight text-white/80 [overflow-wrap:anywhere]">{look.subtitle}</span>}
             {/* A claimed bundle says so here and has no price: its label is a sentence in some languages, too long for the button. */}
             {(claimed || offer?.limit) && (
               <span className="flex items-center gap-1 rounded-full bg-black/35 px-2 py-1 text-[10px] uppercase text-white sm:text-[11px]" style={H}>
                 {claimed && <Check aria-hidden size={12} strokeWidth={3} />}
-                {t(claimed ? "store.rm.claimed" : offer?.limit === "season" ? "store.rm.onceSeasonTag" : "store.rm.onceTag")}
+                {t(claimed ? "store.rm.claimed" : offer?.limit === "season" ? "store.rm.onceSeasonTag" : offer?.fanKit?.club ? "store.rm.onceClubTag" : "store.rm.onceTag")}
               </span>
             )}
           </span>
@@ -174,7 +195,7 @@ function BundleCard({ chest, offer, price, disabled, tease = false, index = 0, o
                 <span className="sr-only">{t("store.rm.pickLine", { count: chest.options.length })}</span>
               </span>
             )}
-            {items.map((line, n) => line.kind === "jersey" ? <span key={slugOf(line)} className="sr-only">{text(line).name}</span> : (
+            {items.map((line, n) => line === shirt ? <span key={slugOf(line)} className="sr-only">{text(line).name}</span> : (
               <span key={slugOf(line)} className={cn(css.tile, "flex items-center rounded-[10px] bg-surface-page")} title={text(line).name} style={vars({ "--n": n + 1 })}>
                 <LineIcon line={line} size={32} /><span className="sr-only">{text(line).name}</span>
               </span>
@@ -228,16 +249,16 @@ export function extraCoins(pack: { coins: number; cents: number }, smallest: { c
   return Math.floor(((pack.coins / pack.cents) / (smallest.coins / smallest.cents) - 1) * 100);
 }
 
-/** A coin pack: the bigger it is, the brighter the card and the more coins around it. */
-function CoinPackCard({ pack, size, extra = 0, price, disabled, tease = false, index = 0, onBuy }: { pack: CoinPackView; size: number; extra?: number; price: string; disabled: boolean; tease?: boolean; index?: number; onBuy: () => void }) {
+/** A coin pack: the bigger it is, the brighter the card and the more coins around it. `narrow`: beside the bundle, upright at every width. */
+function CoinPackCard({ pack, size, narrow = false, extra = 0, price, disabled, tease = false, index = 0, onBuy }: { pack: CoinPackView; size: number; narrow?: boolean; extra?: number; price: string; disabled: boolean; tease?: boolean; index?: number; onBuy: () => void }) {
   const { t } = useLocale();
   const { floor, band } = COIN_GROUND[Math.min(size, COIN_GROUND.length - 1)]!;
   return (
     <button type="button" onClick={onBuy} disabled={disabled} data-store-pack={pack.slug} data-tease={(tease && !disabled) || undefined}
-      className={cn(CARD, css.offer, "flex h-full flex-col items-center gap-2 px-2 pb-2 pt-4 lg:flex-row lg:gap-3 lg:px-4 lg:py-3")}
+      className={cn(CARD, css.offer, "flex h-full flex-col items-center gap-2 px-2 pb-2 pt-4", narrow ? "md:justify-center lg:px-3 lg:pb-3" : "lg:flex-row lg:gap-3 lg:px-4 lg:py-3")}
       style={{ ...vars({ "--i": index }), backgroundColor: floor, borderColor: pack.tag ? "#FFE500" : band }}>
       <span className="absolute inset-0 overflow-hidden rounded-[15px]" aria-hidden>
-        <span className={cn(css.ground, "absolute inset-y-0 start-[18%] w-[64%] lg:start-[4%] lg:w-[40%]")} style={{ backgroundColor: band }} />
+        <span className={cn(css.ground, "absolute inset-y-0 start-[18%] w-[64%]", !narrow && "lg:start-[4%] lg:w-[40%]")} style={{ backgroundColor: band }} />
         <span className={cn(css.shine, "absolute inset-y-[-10%] w-[14%] -skew-x-12 bg-white/25")} />
       </span>
       {pack.tag && (
@@ -245,7 +266,7 @@ function CoinPackCard({ pack, size, extra = 0, price, disabled, tease = false, i
           {t(pack.tag === "popular" ? "store.rm.popular" : "store.rm.bestValue")}
         </span>
       )}
-      <span className={cn(css.arrive, "relative aspect-square w-[70%] max-w-[108px] shrink-0 lg:w-[38%]")}>
+      <span className={cn(css.arrive, "relative aspect-square w-[70%] max-w-[108px] shrink-0", narrow ? "md:my-auto" : "lg:w-[38%]")}>
         <CoinArt art={pack.art} size={size} />
         {extra > 0 && (
           <span className={cn(css.sticker, "absolute -end-[14%] top-0 z-20 rounded-[8px] bg-white px-1.5 py-1 text-[12px] text-black sm:text-[15px]")} style={{ ...H, fontWeight: 800 }} data-store-extra>
@@ -253,8 +274,8 @@ function CoinPackCard({ pack, size, extra = 0, price, disabled, tease = false, i
           </span>
         )}
       </span>
-      <span className="relative mt-auto flex w-full min-w-0 flex-col items-center gap-2 lg:my-auto lg:flex-1 lg:gap-2.5">
-        <span className="flex items-center gap-1 whitespace-nowrap text-[clamp(13px,4.2vw,17px)] tabular-nums sm:text-[22px]" style={{ ...H, fontWeight: 800 }}>
+      <span className={cn("relative mt-auto flex w-full min-w-0 flex-col items-center gap-2", !narrow && "lg:my-auto lg:flex-1 lg:gap-2.5")}>
+        <span className="flex items-center gap-1 whitespace-nowrap text-[clamp(13px,4.2vw,17px)] tabular-nums sm:text-[clamp(15px,1.9vw,22px)]" style={{ ...H, fontWeight: 800 }}>
           <CoinIcon size={16} />{pack.coins.toLocaleString()}<span className="sr-only"> {t("common.altCoins")}</span>
         </span>
         <Price label={price} disabled={disabled} />
@@ -263,7 +284,7 @@ function CoinPackCard({ pack, size, extra = 0, price, disabled, tease = false, i
   );
 }
 
-/** Everything sold for real money: the bundles, then the coin packs. */
+/** Everything sold for real money: the bundles, then the coin packs; one bundle alone shares its row with them where there is room. */
 export function OfferRows({ chests, packs, offerBySlug, price, disabled, onChest, onPack }: {
   chests: readonly ChestView[];
   packs: readonly CoinPackView[];
@@ -275,11 +296,12 @@ export function OfferRows({ chests, packs, offerBySlug, price, disabled, onChest
 }) {
   const row = useRef<HTMLDivElement>(null);
   const turn = useTease(row, chests.length, packs.length);
+  const beside = chests.length === 1 && packs.length > 0;
   const deal = (pack: CoinPackView) => ({ coins: pack.coins, cents: offerBySlug.get(pack.slug)?.quote.priceCents ?? pack.priceCents });
   return (
-    <div ref={row} className="space-y-5 sm:space-y-6">
+    <div ref={row} className={beside ? "grid gap-5 sm:gap-6 md:grid-cols-2 md:gap-4" : "space-y-5 sm:space-y-6"}>
       {chests.length > 0 && (
-        <div className={cn("grid gap-3 sm:gap-4", chests.length > 1 && "md:grid-cols-2")} data-store-bundles>
+        <div className={cn("grid min-w-0 gap-3 sm:gap-4", chests.length > 1 && "md:grid-cols-2")} data-store-bundles>
           {chests.map((chest, i) => {
             const offer = offerBySlug.get(chest.slug);
             return <BundleCard key={chest.slug} chest={chest} offer={offer} index={i} tease={turn === i} price={price(chest.slug, chest.priceCents)} disabled={disabled(chest.slug)} onBuy={() => onChest(chest, offer)} />;
@@ -287,9 +309,9 @@ export function OfferRows({ chests, packs, offerBySlug, price, disabled, onChest
         </div>
       )}
       {packs.length > 0 && (
-        <div className="grid grid-cols-3 gap-2 sm:gap-4" data-store-packs>
+        <div className="grid min-w-0 grid-cols-3 gap-2 sm:gap-4" data-store-packs>
           {packs.map((pack, i) => (
-            <CoinPackCard key={pack.slug} pack={pack} size={i} index={chests.length + i} tease={turn === chests.length + i} price={price(pack.slug, pack.priceCents)} disabled={disabled(pack.slug)}
+            <CoinPackCard key={pack.slug} pack={pack} size={i} narrow={beside} index={chests.length + i} tease={turn === chests.length + i} price={price(pack.slug, pack.priceCents)} disabled={disabled(pack.slug)}
               // The phone app's prices are its device store's, not these cents.
               extra={nativeStore ? 0 : extraCoins(deal(pack), deal(packs[0]!))} onBuy={() => onPack(pack, offerBySlug.get(pack.slug))} />
           ))}

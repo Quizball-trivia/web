@@ -7,6 +7,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { LineIcon, RarityChip, TIER_COLOR, useLineText } from "../ChestContents";
 import { LinePreview } from "../LinePreview";
 import { FOIL, PACK_BODY, PACK_SEAL, PackFront } from "../PackArt";
+import { usePackLook } from "../packLook";
 import type { ChestTier } from "../realMoney";
 import { Shards, type RevealEntry } from "../Reveal";
 import { OwnedChip, ROOM, SETTLE, backdropOf, bestLast, colorOf, slugOf, useScreen, useTimeline, type Cue, type SceneProps } from "./shared";
@@ -18,6 +19,7 @@ const LAST = { turn: 1150, show: 1900 };
 /** A foil pack in the bundle's kit: it rips, the cards burst out and turn over by themselves, the best one last. */
 export function PackScene({ tier, name, entries: bought, started, still = false, onDone }: SceneProps) {
   const { w, h } = useScreen();
+  const look = usePackLook(tier);
   const entries = useMemo(() => bestLast(bought), [bought]);
   const n = entries.length;
   const last = T.deal + (n - 1) * T.every;
@@ -45,7 +47,7 @@ export function PackScene({ tier, name, entries: bought, started, still = false,
   const slotW = Math.min(104, (w - 24 - (n - 2) * 8) / (n - 1));
   const slot = (i: number) => ({ x: w / 2 + (i - (n - 2) / 2) * (slotW + 8) - cw / 2, y: h * 0.86 - ch / 2, scale: slotW / cw });
   const pw = Math.min(w * 0.62, h * 0.38);
-  const color = step >= 0 ? colorOf(entries[step]!.line) : TIER_COLOR[tier].main;
+  const color = step >= 0 ? colorOf(entries[step]!.line) : (look ?? TIER_COLOR[tier]).main;
   const { fill, edge } = backdropOf(color);
   const lit = step >= 0 && (step < n - 1 || best);
 
@@ -108,7 +110,8 @@ function CardFront({ entry, live }: { entry: RevealEntry; live: boolean }) {
 }
 
 function CardBack({ tier }: { tier: ChestTier }) {
-  const { main, deep } = FOIL[tier];
+  const look = usePackLook(tier);
+  const { main, deep } = look ?? FOIL[tier];
   return (
     <div className="absolute inset-0 overflow-hidden rounded-[7%] border-[6px] border-white [backface-visibility:hidden] [transform:rotateY(180deg)]" style={{ backgroundColor: deep }}>
       {[0, 1, 2, 3].map((i) => <span key={i} className="absolute inset-y-[-10%] w-[5%] -skew-x-12" style={{ left: `${i * 28 + 4}%`, backgroundColor: main }} />)}

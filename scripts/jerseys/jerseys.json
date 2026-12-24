@@ -1,0 +1,4432 @@
+[
+ {
+  "id": "barcelona_v2",
+  "group": "club",
+  "for": "FC Barcelona",
+  "era": "current",
+  "ref": "2024–25: wide stripes, the music app's green dot",
+  "name": {
+   "en": "Barcelona Blue & Red",
+   "ka": "ბარსელონას ლურჯ-წითელი"
+  },
+  "replaces": "jersey_barcelona",
+  "template": "crew",
+  "base": "#a50044",
+  "collar": "#0b1f4f",
+  "piping": "#f5c400",
+  "pattern": {
+   "type": "stripes",
+   "n": 5,
+   "colors": [
+    "#a50044",
+    "#16367a"
+   ]
+  },
+  "marks": [
+   {
+    "type": "disk",
+    "u": 0.33,
+    "v": 0.45,
+    "r": 0.036,
+    "color": "#1ed760"
+   },
+   {
+    "type": "text",
+    "text": "tunes",
+    "color": "#f4f5f7",
+    "font": "round",
+    "u": 0.57,
+    "v": 0.45,
+    "w": 0.3,
+    "h": 0.075
+   },
+   {
+    "type": "img",
+    "file": "club_barcelona",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#0b1f4f",
+   "#a50044"
+  ],
+  "socks": [
+   "#0b1f4f",
+   "#a50044"
+  ]
+ },
+ {
+  "id": "barcelona_retro",
+  "group": "club",
+  "for": "FC Barcelona",
+  "era": "retro",
+  "ref": "2008–09 treble: the white chest box with blue lower case",
+  "name": {
+   "en": "Barcelona Blue & Red Retro",
+   "ka": "ბარსელონას ლურჯ-წითელი რეტრო"
+  },
+  "template": "polo",
+  "base": "#a50044",
+  "collar": "#0b1f4f",
+  "piping": "#0b1f4f",
+  "pattern": {
+   "type": "stripes",
+   "n": 7,
+   "colors": [
+    "#a50044",
+    "#0b1f4f"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#0b1f4f",
+    "button": "#a50044",
+    "buttons": 2
+   },
+   {
+    "type": "box",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.56,
+    "h": 0.12,
+    "radius": 0.03,
+    "color": "#f4f5f7"
+   },
+   {
+    "type": "text",
+    "text": "for every child",
+    "color": "#1a8fd6",
+    "font": "round",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.48,
+    "h": 0.06
+   },
+   {
+    "type": "img",
+    "file": "club_barcelona",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#0b1f4f",
+   "#a50044"
+  ],
+  "socks": [
+   "#0b1f4f",
+   "#a50044"
+  ]
+ },
+ {
+  "id": "real_v2",
+  "group": "club",
+  "for": "Real Madrid CF",
+  "era": "current",
+  "ref": "2024–25: white, gold trim, the airline in black",
+  "name": {
+   "en": "Madrid White",
+   "ka": "მადრიდის თეთრი"
+  },
+  "replaces": "jersey_real",
+  "template": "crew",
+  "base": "#f4f5f7",
+  "collar": "#111111",
+  "piping": "#c9a227",
+  "pattern": {
+   "type": "side",
+   "w": 0.05,
+   "colors": [
+    "#e6e6ea"
+   ]
+  },
+  "marks": [
+   {
+    "type": "text",
+    "text": "Fly\nGulf",
+    "color": "#111111",
+    "font": "trebuchet",
+    "u": 0.5,
+    "v": 0.46,
+    "w": 0.56,
+    "h": 0.25
+   },
+   {
+    "type": "img",
+    "file": "club_real",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#111111"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#c9a227"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#c9a227"
+  ]
+ },
+ {
+  "id": "real_retro",
+  "group": "club",
+  "for": "Real Madrid CF",
+  "era": "retro",
+  "ref": "2002–03 Galácticos: purple-navy trim, dark blue “mobile” word",
+  "name": {
+   "en": "Madrid White Retro",
+   "ka": "მადრიდის თეთრი რეტრო"
+  },
+  "template": "polo",
+  "base": "#f3eedf",
+  "collar": "#3d1f6e",
+  "piping": "#3d1f6e",
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#3d1f6e",
+    "button": "#f3eedf",
+    "buttons": 2
+   },
+   {
+    "type": "text",
+    "text": "sigma mobile",
+    "color": "#1f2f7a",
+    "font": "din",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.5,
+    "h": 0.07
+   },
+   {
+    "type": "img",
+    "file": "club_real",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#3d1f6e"
+   }
+  ],
+  "shorts": [
+   "#f3eedf",
+   "#3d1f6e"
+  ],
+  "socks": [
+   "#f3eedf",
+   "#3d1f6e"
+  ]
+ },
+ {
+  "id": "man_united_v2",
+  "group": "club",
+  "for": "Manchester United",
+  "era": "current",
+  "ref": "2024–25: red, white chip-maker word",
+  "name": {
+   "en": "Manchester Red",
+   "ka": "მანჩესტერის წითელი"
+  },
+  "replaces": "jersey_man_united",
+  "template": "crew",
+  "base": "#da291c",
+  "collar": "#111111",
+  "piping": "#f4f5f7",
+  "marks": [
+   {
+    "type": "text",
+    "text": "chipset",
+    "color": "#f4f5f7",
+    "font": "din",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.42,
+    "h": 0.075
+   },
+   {
+    "type": "img",
+    "file": "club_man_united",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#da291c"
+  ],
+  "socks": [
+   "#111111",
+   "#da291c"
+  ]
+ },
+ {
+  "id": "man_united_retro",
+  "group": "club",
+  "for": "Manchester United",
+  "era": "retro",
+  "ref": "1998–99 treble: black-and-white collar, black bold capitals",
+  "name": {
+   "en": "Manchester Red Retro",
+   "ka": "მანჩესტერის წითელი რეტრო"
+  },
+  "template": "polo",
+  "base": "#d01f2c",
+  "collar": "#f4f5f7",
+  "piping": "#111111",
+  "pattern": {
+   "type": "pinstripes",
+   "n": 22,
+   "w": 0.5,
+   "colors": [
+    "#c21b27"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#f4f5f7",
+    "button": "#d01f2c",
+    "buttons": 2
+   },
+   {
+    "type": "text",
+    "text": "KEEN",
+    "color": "#111111",
+    "font": "black",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.38,
+    "h": 0.085
+   },
+   {
+    "type": "img",
+    "file": "club_man_united",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#111111"
+  ],
+  "socks": [
+   "#111111",
+   "#f4f5f7"
+  ]
+ },
+ {
+  "id": "arsenal_current",
+  "group": "club",
+  "for": "Arsenal",
+  "era": "current",
+  "ref": "2024–25: red with white sleeves, the airline in white",
+  "name": {
+   "en": "London Red & White",
+   "ka": "ლონდონის წითელ-თეთრი"
+  },
+  "template": "crew",
+  "base": "#db0007",
+  "sleeves": "#f4f5f7",
+  "collar": "#f4f5f7",
+  "marks": [
+   {
+    "type": "text",
+    "text": "Fly\nGulf",
+    "color": "#f4f5f7",
+    "font": "trebuchet",
+    "u": 0.5,
+    "v": 0.46,
+    "w": 0.56,
+    "h": 0.25
+   },
+   {
+    "type": "img",
+    "file": "club_arsenal",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#db0007"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#db0007"
+  ]
+ },
+ {
+  "id": "liverpool_v2",
+  "group": "club",
+  "for": "Liverpool",
+  "era": "current",
+  "ref": "2024–25: red, white bank name in two lines",
+  "name": {
+   "en": "Liverpool Red",
+   "ka": "ლივერპულის წითელი"
+  },
+  "replaces": "jersey_liverpool",
+  "template": "crew",
+  "base": "#c8102e",
+  "collar": "#f4f5f7",
+  "piping": "#00b2a9",
+  "marks": [
+   {
+    "type": "text",
+    "text": "Royal\nCharter",
+    "color": "#f4f5f7",
+    "font": "trebuchet",
+    "u": 0.5,
+    "v": 0.46,
+    "w": 0.56,
+    "h": 0.25
+   },
+   {
+    "type": "img",
+    "file": "club_liverpool",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#c8102e",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#c8102e",
+   "#f4f5f7"
+  ]
+ },
+ {
+  "id": "liverpool_retro",
+  "group": "club",
+  "for": "Liverpool",
+  "era": "retro",
+  "ref": "2004–05 Istanbul: red, white beer-slogan word",
+  "name": {
+   "en": "Liverpool Red Retro",
+   "ka": "ლივერპულის წითელი რეტრო"
+  },
+  "template": "polo",
+  "base": "#c8102e",
+  "collar": "#f4f5f7",
+  "piping": "#f4f5f7",
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#f4f5f7",
+    "button": "#c8102e",
+    "buttons": 2
+   },
+   {
+    "type": "text",
+    "text": "Probably",
+    "color": "#f4f5f7",
+    "font": "italic",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.48,
+    "h": 0.09
+   },
+   {
+    "type": "img",
+    "file": "club_liverpool",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#c8102e",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#c8102e",
+   "#f4f5f7"
+  ]
+ },
+ {
+  "id": "chelsea_v2",
+  "group": "club",
+  "for": "Chelsea",
+  "era": "current",
+  "ref": "2024–25: royal blue, thin gold trim, a small white word",
+  "name": {
+   "en": "London Blue",
+   "ka": "ლონდონის ლურჯი"
+  },
+  "replaces": "jersey_chelsea",
+  "template": "crew",
+  "base": "#034694",
+  "collar": "#034694",
+  "piping": "#dba111",
+  "marks": [
+   {
+    "type": "text",
+    "text": "endless",
+    "color": "#f4f5f7",
+    "font": "din",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.36,
+    "h": 0.065
+   },
+   {
+    "type": "img",
+    "file": "club_chelsea",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#034694",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#034694"
+  ]
+ },
+ {
+  "id": "chelsea_retro",
+  "group": "club",
+  "for": "Chelsea",
+  "era": "retro",
+  "ref": "2004–05 first title: white collar, white phone-brand capitals",
+  "name": {
+   "en": "London Blue Retro",
+   "ka": "ლონდონის ლურჯი რეტრო"
+  },
+  "template": "polo",
+  "base": "#0a3a9c",
+  "collar": "#f4f5f7",
+  "piping": "#d71920",
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#f4f5f7",
+    "button": "#0a3a9c",
+    "buttons": 2
+   },
+   {
+    "type": "text",
+    "text": "TRI STAR mobile",
+    "color": "#f4f5f7",
+    "font": "bold",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.52,
+    "h": 0.07
+   },
+   {
+    "type": "img",
+    "file": "club_chelsea",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#0a3a9c",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#d71920"
+  ]
+ },
+ {
+  "id": "boca_juniors_v2",
+  "group": "club",
+  "for": "Boca Juniors",
+  "era": "current",
+  "ref": "2024–25: the gold band, crew neck, dark side panels",
+  "name": {
+   "en": "Buenos Aires Blue & Gold",
+   "ka": "ბუენოს-აირესის ლურჯ-ოქროსფერი"
+  },
+  "replaces": "jersey_boca_juniors",
+  "template": "crew",
+  "base": "#0b3a8c",
+  "collar": "#f4b400",
+  "piping": "#f4b400",
+  "pattern": {
+   "type": "band",
+   "v0": 0.41,
+   "v1": 0.53,
+   "sleeves": true,
+   "colors": [
+    "#f4b400"
+   ]
+  },
+  "layers": [
+   {
+    "type": "side",
+    "w": 0.06,
+    "colors": [
+     "#082a68"
+    ]
+   }
+  ],
+  "marks": [
+   {
+    "type": "img",
+    "file": "club_boca",
+    "u": 0.72,
+    "v": 0.28,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.28,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#0b3a8c",
+   "#f4b400"
+  ],
+  "socks": [
+   "#0b3a8c",
+   "#f4b400"
+  ]
+ },
+ {
+  "id": "boca_juniors_retro",
+  "group": "club",
+  "for": "Boca Juniors",
+  "era": "retro",
+  "ref": "1981 Maradona: gold polo collar, thinner band, no sponsor",
+  "name": {
+   "en": "Buenos Aires Blue & Gold Retro",
+   "ka": "ბუენოს-აირესის ლურჯ-ოქროსფერი რეტრო"
+  },
+  "template": "polo",
+  "base": "#0b2a6f",
+  "collar": "#f4b400",
+  "piping": "#f4b400",
+  "pattern": {
+   "type": "band",
+   "v0": 0.43,
+   "v1": 0.5,
+   "colors": [
+    "#f4b400"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#f4b400",
+    "button": "#0b2a6f",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "club_boca",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#0b2a6f",
+   "#f4b400"
+  ],
+  "socks": [
+   "#0b2a6f",
+   "#f4b400"
+  ]
+ },
+ {
+  "id": "man_city_v2",
+  "group": "club",
+  "for": "Manchester City",
+  "era": "current",
+  "ref": "2024–25: sky blue, the airline in navy",
+  "name": {
+   "en": "Manchester Blue",
+   "ka": "მანჩესტერის ლურჯი"
+  },
+  "replaces": "jersey_man_city",
+  "template": "crew",
+  "base": "#6cabdd",
+  "collar": "#1c2c5b",
+  "piping": "#f4f5f7",
+  "marks": [
+   {
+    "type": "text",
+    "text": "Union\nAirways",
+    "color": "#1c2c5b",
+    "font": "trebuchet",
+    "u": 0.5,
+    "v": 0.46,
+    "w": 0.56,
+    "h": 0.25
+   },
+   {
+    "type": "img",
+    "file": "club_man_city",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#1c2c5b"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#1c2c5b"
+  ],
+  "socks": [
+   "#6cabdd",
+   "#f4f5f7"
+  ]
+ },
+ {
+  "id": "man_city_retro",
+  "group": "club",
+  "for": "Manchester City",
+  "era": "retro",
+  "ref": "2011–12 last-minute title: lighter sky, navy collar, the airline in white",
+  "name": {
+   "en": "Manchester Sky Retro",
+   "ka": "მანჩესტერის ცისფერი რეტრო"
+  },
+  "template": "polo",
+  "base": "#8cc4ea",
+  "collar": "#1c2c5b",
+  "piping": "#1c2c5b",
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#1c2c5b",
+    "button": "#8cc4ea",
+    "buttons": 2
+   },
+   {
+    "type": "text",
+    "text": "Union Airways",
+    "color": "#f4f5f7",
+    "font": "trebuchet",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.52,
+    "h": 0.075
+   },
+   {
+    "type": "img",
+    "file": "club_man_city",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#1c2c5b"
+  ],
+  "socks": [
+   "#8cc4ea",
+   "#1c2c5b"
+  ]
+ },
+ {
+  "id": "river_plate_v2",
+  "group": "club",
+  "for": "River Plate",
+  "era": "current",
+  "ref": "2024–25: the red sash, red crew neck",
+  "name": {
+   "en": "Buenos Aires Red Stripe",
+   "ka": "ბუენოს-აირესის წითელი ზოლი"
+  },
+  "replaces": "jersey_river_plate",
+  "template": "crew",
+  "base": "#f4f5f7",
+  "collar": "#d71920",
+  "piping": "#d71920",
+  "pattern": {
+   "type": "sash",
+   "flip": true,
+   "w": 0.085,
+   "colors": [
+    "#d71920"
+   ]
+  },
+  "marks": [
+   {
+    "type": "img",
+    "file": "club_river",
+    "u": 0.72,
+    "v": 0.27,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.24,
+    "v": 0.27,
+    "size": 0.05,
+    "color": "#111111"
+   }
+  ],
+  "shorts": [
+   "#111111",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#d71920"
+  ]
+ },
+ {
+  "id": "river_plate_retro",
+  "group": "club",
+  "for": "River Plate",
+  "era": "retro",
+  "ref": "1986 world club champions: cream, black-edged sash, black collar",
+  "name": {
+   "en": "Buenos Aires Red Stripe Retro",
+   "ka": "ბუენოს-აირესის წითელი ზოლი რეტრო"
+  },
+  "template": "polo",
+  "base": "#f3eedf",
+  "collar": "#111111",
+  "pattern": {
+   "type": "sash",
+   "flip": true,
+   "w": 0.1,
+   "edge": 0.012,
+   "colors": [
+    "#d71920",
+    "#111111"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#111111",
+    "button": "#f3eedf",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "club_river",
+    "u": 0.72,
+    "v": 0.27,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.24,
+    "v": 0.27,
+    "size": 0.05,
+    "color": "#111111"
+   }
+  ],
+  "shorts": [
+   "#111111",
+   "#f3eedf"
+  ],
+  "socks": [
+   "#f3eedf",
+   "#d71920"
+  ]
+ },
+ {
+  "id": "galatasaray_v2",
+  "group": "club",
+  "for": "Galatasaray",
+  "era": "current",
+  "ref": "2024–25: red and yellow halves, the car-rental word",
+  "name": {
+   "en": "Istanbul Red & Yellow",
+   "ka": "სტამბოლის წითელ-ყვითელი"
+  },
+  "replaces": "jersey_galatasaray",
+  "template": "crew",
+  "base": "#a90432",
+  "collar": "#fdb912",
+  "piping": "#fdb912",
+  "pattern": {
+   "type": "halves",
+   "colors": [
+    "#a90432",
+    "#fdb912"
+   ]
+  },
+  "marks": [
+   {
+    "type": "text",
+    "text": "RENTAL",
+    "color": "#f4f5f7",
+    "font": "black",
+    "u": 0.3,
+    "v": 0.45,
+    "w": 0.26,
+    "h": 0.07
+   },
+   {
+    "type": "img",
+    "file": "club_galatasaray",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#a90432"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#a90432"
+  ],
+  "socks": [
+   "#a90432",
+   "#fdb912"
+  ]
+ },
+ {
+  "id": "galatasaray_retro",
+  "group": "club",
+  "for": "Galatasaray",
+  "era": "retro",
+  "ref": "2000 UEFA Cup: wide red-yellow stripes, the phone-network word",
+  "name": {
+   "en": "Istanbul Red & Yellow Retro",
+   "ka": "სტამბოლის წითელ-ყვითელი რეტრო"
+  },
+  "template": "polo",
+  "base": "#a90432",
+  "collar": "#a90432",
+  "piping": "#fdb912",
+  "pattern": {
+   "type": "stripes",
+   "n": 4,
+   "colors": [
+    "#a90432",
+    "#fdb912"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#a90432",
+    "button": "#f4f5f7",
+    "buttons": 2
+   },
+   {
+    "type": "text",
+    "text": "CELLNET",
+    "color": "#f4f5f7",
+    "font": "black",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.44,
+    "h": 0.075
+   },
+   {
+    "type": "img",
+    "file": "club_galatasaray",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#a90432"
+  ],
+  "socks": [
+   "#a90432",
+   "#fdb912"
+  ]
+ },
+ {
+  "id": "bayern_v2",
+  "group": "club",
+  "for": "FC Bayern Munich",
+  "era": "current",
+  "ref": "2024–25: red, the magenta telecom square",
+  "name": {
+   "en": "Munich Red",
+   "ka": "მიუნხენის წითელი"
+  },
+  "replaces": "jersey_bayern",
+  "template": "crew",
+  "base": "#dc052d",
+  "collar": "#f4f5f7",
+  "piping": "#f4f5f7",
+  "marks": [
+   {
+    "type": "box",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.17,
+    "h": 0.17,
+    "radius": 0.015,
+    "color": "#e20074"
+   },
+   {
+    "type": "text",
+    "text": "• •  •",
+    "color": "#f4f5f7",
+    "font": "black",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.13,
+    "h": 0.04
+   },
+   {
+    "type": "img",
+    "file": "club_bayern",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#dc052d",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#dc052d",
+   "#f4f5f7"
+  ]
+ },
+ {
+  "id": "bayern_retro",
+  "group": "club",
+  "for": "FC Bayern Munich",
+  "era": "retro",
+  "ref": "2001 Champions League: red with navy lines, the carmaker word",
+  "name": {
+   "en": "Munich Red & Navy Retro",
+   "ka": "მიუნხენის წითელ-ლურჯი რეტრო"
+  },
+  "template": "polo",
+  "base": "#dc052d",
+  "collar": "#f4f5f7",
+  "piping": "#0b2a6f",
+  "pattern": {
+   "type": "pinstripes",
+   "n": 9,
+   "w": 0.22,
+   "colors": [
+    "#0b2a6f"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#f4f5f7",
+    "button": "#dc052d",
+    "buttons": 2
+   },
+   {
+    "type": "text",
+    "text": "MOTOR",
+    "color": "#f4f5f7",
+    "font": "black",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.4,
+    "h": 0.08
+   },
+   {
+    "type": "img",
+    "file": "club_bayern",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#dc052d",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#dc052d",
+   "#0b2a6f"
+  ]
+ },
+ {
+  "id": "milan_v2",
+  "group": "club",
+  "for": "AC Milan",
+  "era": "current",
+  "ref": "2024–25: red-black stripes, the airline in white",
+  "name": {
+   "en": "Milan Red & Black",
+   "ka": "მილანის წითელ-შავი"
+  },
+  "replaces": "jersey_milan",
+  "template": "crew",
+  "base": "#d71920",
+  "collar": "#111111",
+  "piping": "#111111",
+  "pattern": {
+   "type": "stripes",
+   "n": 7,
+   "colors": [
+    "#d71920",
+    "#111111"
+   ]
+  },
+  "marks": [
+   {
+    "type": "text",
+    "text": "Fly\nGulf",
+    "color": "#f4f5f7",
+    "font": "trebuchet",
+    "u": 0.5,
+    "v": 0.46,
+    "w": 0.56,
+    "h": 0.25
+   },
+   {
+    "type": "img",
+    "file": "club_milan",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#111111"
+  ],
+  "socks": [
+   "#111111",
+   "#d71920"
+  ]
+ },
+ {
+  "id": "milan_retro",
+  "group": "club",
+  "for": "AC Milan",
+  "era": "retro",
+  "ref": "1988–89 Sacchi: thin stripes, white collar, white bank name",
+  "name": {
+   "en": "Milan Red & Black Retro",
+   "ka": "მილანის წითელ-შავი რეტრო"
+  },
+  "template": "polo",
+  "base": "#d71920",
+  "collar": "#f4f5f7",
+  "piping": "#f4f5f7",
+  "pattern": {
+   "type": "stripes",
+   "n": 11,
+   "colors": [
+    "#d71920",
+    "#111111"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#f4f5f7",
+    "button": "#d71920",
+    "buttons": 2
+   },
+   {
+    "type": "text",
+    "text": "MILANO BANCA",
+    "color": "#f4f5f7",
+    "font": "din",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.5,
+    "h": 0.07
+   },
+   {
+    "type": "img",
+    "file": "club_milan",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#111111"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#d71920"
+  ]
+ },
+ {
+  "id": "fenerbahce_v2",
+  "group": "club",
+  "for": "Fenerbahçe",
+  "era": "current",
+  "ref": "2024–25: navy with thin yellow lines",
+  "name": {
+   "en": "Istanbul Yellow & Navy",
+   "ka": "სტამბოლის ყვითელ-ლურჯი"
+  },
+  "replaces": "jersey_fenerbahce",
+  "template": "crew",
+  "base": "#13235b",
+  "collar": "#f5c500",
+  "piping": "#f5c500",
+  "pattern": {
+   "type": "pinstripes",
+   "n": 9,
+   "w": 0.18,
+   "colors": [
+    "#f5c500"
+   ]
+  },
+  "marks": [
+   {
+    "type": "img",
+    "file": "club_fenerbahce",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f5c500"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#13235b"
+  ],
+  "socks": [
+   "#13235b",
+   "#f5c500"
+  ]
+ },
+ {
+  "id": "fenerbahce_retro",
+  "group": "club",
+  "for": "Fenerbahçe",
+  "era": "retro",
+  "ref": "The classic “canary” stripes, white collar",
+  "name": {
+   "en": "Istanbul Canary Retro",
+   "ka": "სტამბოლის კანარა რეტრო"
+  },
+  "template": "polo",
+  "base": "#f9d000",
+  "collar": "#f4f5f7",
+  "piping": "#0b1f4f",
+  "pattern": {
+   "type": "stripes",
+   "n": 7,
+   "colors": [
+    "#f9d000",
+    "#0b1f4f"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#f4f5f7",
+    "button": "#f9d000",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "club_fenerbahce",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#0b1f4f"
+  ],
+  "socks": [
+   "#0b1f4f",
+   "#f9d000"
+  ]
+ },
+ {
+  "id": "psg",
+  "group": "club",
+  "for": "Paris Saint-Germain",
+  "era": "current",
+  "ref": "2024–25: navy, the red centre stripe, the airline in white",
+  "name": {
+   "en": "Paris Navy",
+   "ka": "პარიზის მუქი ლურჯი"
+  },
+  "template": "crew",
+  "base": "#0b1f4f",
+  "collar": "#0b1f4f",
+  "piping": "#d71920",
+  "pattern": {
+   "type": "centre",
+   "w": 0.22,
+   "edge": 0.03,
+   "colors": [
+    "#d71920",
+    "#f4f5f7"
+   ]
+  },
+  "marks": [
+   {
+    "type": "box",
+    "u": 0.5,
+    "v": 0.47,
+    "w": 0.52,
+    "h": 0.2,
+    "radius": 0.03,
+    "color": "#0b1f4f"
+   },
+   {
+    "type": "text",
+    "text": "Pearl\nAirways",
+    "color": "#f4f5f7",
+    "font": "trebuchet",
+    "u": 0.5,
+    "v": 0.47,
+    "w": 0.56,
+    "h": 0.25
+   },
+   {
+    "type": "img",
+    "file": "club_psg",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#0b1f4f",
+   "#d71920"
+  ],
+  "socks": [
+   "#0b1f4f",
+   "#d71920"
+  ]
+ },
+ {
+  "id": "psg_retro_v2",
+  "group": "club",
+  "for": "Paris Saint-Germain",
+  "era": "retro",
+  "ref": "1990s: navy polo, wide red centre stripe with white edges",
+  "name": {
+   "en": "Paris Blue",
+   "ka": "პარიზის ლურჯი"
+  },
+  "replaces": "jersey_psg_retro",
+  "template": "polo",
+  "base": "#0b1f4f",
+  "collar": "#f4f5f7",
+  "pattern": {
+   "type": "centre",
+   "w": 0.3,
+   "edge": 0.035,
+   "colors": [
+    "#d71920",
+    "#f4f5f7"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#f4f5f7",
+    "button": "#0b1f4f",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "club_psg",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#0b1f4f"
+  ],
+  "socks": [
+   "#0b1f4f",
+   "#d71920"
+  ]
+ },
+ {
+  "id": "tottenham_v2",
+  "group": "club",
+  "for": "Tottenham Hotspur",
+  "era": "current",
+  "ref": "2024–25: white, the insurer's letters in red",
+  "name": {
+   "en": "London White",
+   "ka": "ლონდონის თეთრი"
+  },
+  "replaces": "jersey_tottenham",
+  "template": "crew",
+  "base": "#f4f5f7",
+  "collar": "#132257",
+  "piping": "#132257",
+  "marks": [
+   {
+    "type": "text",
+    "text": "ASSURE",
+    "color": "#d7182a",
+    "font": "black",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.4,
+    "h": 0.08
+   },
+   {
+    "type": "img",
+    "file": "club_tottenham",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#132257"
+   }
+  ],
+  "shorts": [
+   "#132257",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#132257"
+  ]
+ },
+ {
+  "id": "tottenham_retro",
+  "group": "club",
+  "for": "Tottenham Hotspur",
+  "era": "retro",
+  "ref": "1980s: cream, navy collar, the navy lager word",
+  "name": {
+   "en": "London White Retro",
+   "ka": "ლონდონის თეთრი რეტრო"
+  },
+  "template": "polo",
+  "base": "#f3eedf",
+  "collar": "#132257",
+  "piping": "#132257",
+  "pattern": {
+   "type": "pinstripes",
+   "n": 14,
+   "w": 0.06,
+   "colors": [
+    "#c9cbd6"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#132257",
+    "button": "#f3eedf",
+    "buttons": 2
+   },
+   {
+    "type": "text",
+    "text": "LAGER",
+    "color": "#132257",
+    "font": "black",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.38,
+    "h": 0.08
+   },
+   {
+    "type": "img",
+    "file": "club_tottenham",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#132257"
+   }
+  ],
+  "shorts": [
+   "#132257",
+   "#f3eedf"
+  ],
+  "socks": [
+   "#f3eedf",
+   "#132257"
+  ]
+ },
+ {
+  "id": "flamengo",
+  "group": "club",
+  "for": "Flamengo",
+  "era": "current",
+  "ref": "2024–25: red-black hoops",
+  "name": {
+   "en": "Rio Red & Black",
+   "ka": "რიოს წითელ-შავი"
+  },
+  "template": "crew",
+  "base": "#c8102e",
+  "collar": "#111111",
+  "pattern": {
+   "type": "hoops",
+   "n": 9,
+   "top": 0.1,
+   "colors": [
+    "#c8102e",
+    "#111111"
+   ]
+  },
+  "marks": [
+   {
+    "type": "img",
+    "file": "club_flamengo",
+    "u": 0.72,
+    "v": 0.27,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.27,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#c8102e"
+  ],
+  "socks": [
+   "#c8102e",
+   "#111111"
+  ]
+ },
+ {
+  "id": "flamengo_retro",
+  "group": "club",
+  "for": "Flamengo",
+  "era": "retro",
+  "ref": "1981 Zico world champions: thick hoops, white collar",
+  "name": {
+   "en": "Rio Red & Black Retro",
+   "ka": "რიოს წითელ-შავი რეტრო"
+  },
+  "template": "polo",
+  "base": "#c8102e",
+  "collar": "#f4f5f7",
+  "pattern": {
+   "type": "hoops",
+   "n": 5,
+   "top": 0.14,
+   "colors": [
+    "#c8102e",
+    "#111111"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#f4f5f7",
+    "button": "#c8102e",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "club_flamengo",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#111111"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#c8102e"
+  ]
+ },
+ {
+  "id": "besiktas",
+  "group": "club",
+  "for": "Beşiktaş",
+  "era": "current",
+  "ref": "2024–25: white with black side panels",
+  "name": {
+   "en": "Istanbul White & Black",
+   "ka": "სტამბოლის თეთრ-შავი"
+  },
+  "template": "crew",
+  "base": "#f4f5f7",
+  "collar": "#111111",
+  "piping": "#111111",
+  "pattern": {
+   "type": "side",
+   "w": 0.09,
+   "colors": [
+    "#111111"
+   ]
+  },
+  "marks": [
+   {
+    "type": "img",
+    "file": "club_besiktas",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#111111"
+   }
+  ],
+  "shorts": [
+   "#111111",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#111111"
+  ]
+ },
+ {
+  "id": "besiktas_retro",
+  "group": "club",
+  "for": "Beşiktaş",
+  "era": "retro",
+  "ref": "The classic black-and-white stripes",
+  "name": {
+   "en": "Istanbul Stripes Retro",
+   "ka": "სტამბოლის ზოლიანი რეტრო"
+  },
+  "template": "polo",
+  "base": "#111111",
+  "collar": "#111111",
+  "pattern": {
+   "type": "stripes",
+   "n": 9,
+   "colors": [
+    "#111111",
+    "#f4f5f7"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#111111",
+    "button": "#f4f5f7",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "club_besiktas",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#111111",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#111111",
+   "#f4f5f7"
+  ]
+ },
+ {
+  "id": "aston_villa",
+  "group": "club",
+  "for": "Aston Villa",
+  "era": "current",
+  "ref": "2024–25: claret with sky-blue sleeves",
+  "name": {
+   "en": "Birmingham Claret & Blue",
+   "ka": "ბირმინგემის ბორდო-ცისფერი"
+  },
+  "template": "crew",
+  "base": "#7a1e3c",
+  "sleeves": "#8fc3e8",
+  "collar": "#8fc3e8",
+  "marks": [
+   {
+    "type": "img",
+    "file": "club_aston_villa",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#8fc3e8"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#7a1e3c"
+  ],
+  "socks": [
+   "#8fc3e8",
+   "#7a1e3c"
+  ]
+ },
+ {
+  "id": "aston_villa_retro",
+  "group": "club",
+  "for": "Aston Villa",
+  "era": "retro",
+  "ref": "1982 European Cup: polo, sky collar, tonal stripes",
+  "name": {
+   "en": "Birmingham Claret Retro",
+   "ka": "ბირმინგემის ბორდო რეტრო"
+  },
+  "template": "polo",
+  "base": "#7a1e3c",
+  "sleeves": "#8fc3e8",
+  "collar": "#8fc3e8",
+  "piping": "#7a1e3c",
+  "pattern": {
+   "type": "pinstripes",
+   "n": 18,
+   "w": 0.5,
+   "colors": [
+    "#721b38"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#8fc3e8",
+    "button": "#7a1e3c",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "club_aston_villa",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#7a1e3c"
+  ],
+  "socks": [
+   "#7a1e3c",
+   "#8fc3e8"
+  ]
+ },
+ {
+  "id": "corinthians",
+  "group": "club",
+  "for": "Corinthians",
+  "era": "current",
+  "ref": "2024–25: white with black trims",
+  "name": {
+   "en": "São Paulo White & Black",
+   "ka": "სან-პაულუს თეთრ-შავი"
+  },
+  "template": "crew",
+  "base": "#f4f5f7",
+  "collar": "#111111",
+  "piping": "#111111",
+  "marks": [
+   {
+    "type": "img",
+    "file": "club_corinthians",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#111111"
+   }
+  ],
+  "shorts": [
+   "#111111",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#111111"
+  ]
+ },
+ {
+  "id": "corinthians_retro",
+  "group": "club",
+  "for": "Corinthians",
+  "era": "retro",
+  "ref": "1982 Sócrates: cream, black collar, the “democracy” word",
+  "name": {
+   "en": "São Paulo White Retro",
+   "ka": "სან-პაულუს თეთრი რეტრო"
+  },
+  "template": "polo",
+  "base": "#f3eedf",
+  "collar": "#111111",
+  "piping": "#111111",
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#111111",
+    "button": "#f3eedf",
+    "buttons": 2
+   },
+   {
+    "type": "text",
+    "text": "DEMOCRACIA",
+    "color": "#111111",
+    "font": "condensed",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.48,
+    "h": 0.075
+   },
+   {
+    "type": "img",
+    "file": "club_corinthians",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#111111"
+   }
+  ],
+  "shorts": [
+   "#111111",
+   "#f3eedf"
+  ],
+  "socks": [
+   "#f3eedf",
+   "#111111"
+  ]
+ },
+ {
+  "id": "atletico_madrid_v2",
+  "group": "club",
+  "for": "Atlético de Madrid",
+  "era": "current",
+  "ref": "2024–25: wide stripes, the desert airline",
+  "name": {
+   "en": "Madrid Red & White",
+   "ka": "მადრიდის წითელ-თეთრი"
+  },
+  "replaces": "jersey_atletico_madrid",
+  "template": "crew",
+  "base": "#cb3524",
+  "collar": "#272e61",
+  "piping": "#272e61",
+  "pattern": {
+   "type": "stripes",
+   "n": 5,
+   "colors": [
+    "#cb3524",
+    "#f4f5f7"
+   ]
+  },
+  "marks": [
+   {
+    "type": "text",
+    "text": "Desert\nAir",
+    "color": "#272e61",
+    "font": "trebuchet",
+    "u": 0.5,
+    "v": 0.46,
+    "w": 0.56,
+    "h": 0.25
+   },
+   {
+    "type": "img",
+    "file": "club_atletico",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#272e61"
+   }
+  ],
+  "shorts": [
+   "#272e61",
+   "#cb3524"
+  ],
+  "socks": [
+   "#272e61",
+   "#cb3524"
+  ]
+ },
+ {
+  "id": "atletico_madrid_retro",
+  "group": "club",
+  "for": "Atlético de Madrid",
+  "era": "retro",
+  "ref": "1995–96 double: thin stripes, navy collar, the sunny-coast word",
+  "name": {
+   "en": "Madrid Red & White Retro",
+   "ka": "მადრიდის წითელ-თეთრი რეტრო"
+  },
+  "template": "polo",
+  "base": "#cb3524",
+  "collar": "#1a2c64",
+  "piping": "#1a2c64",
+  "pattern": {
+   "type": "stripes",
+   "n": 9,
+   "colors": [
+    "#cb3524",
+    "#f4f5f7"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#1a2c64",
+    "button": "#cb3524",
+    "buttons": 2
+   },
+   {
+    "type": "text",
+    "text": "COSTA SOL",
+    "color": "#1a2c64",
+    "font": "black",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.46,
+    "h": 0.075
+   },
+   {
+    "type": "img",
+    "file": "club_atletico",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#1a2c64"
+   }
+  ],
+  "shorts": [
+   "#1a2c64",
+   "#cb3524"
+  ],
+  "socks": [
+   "#1a2c64",
+   "#cb3524"
+  ]
+ },
+ {
+  "id": "juventus_v2",
+  "group": "club",
+  "for": "Juventus",
+  "era": "current",
+  "ref": "2024–25: black-and-white stripes, the off-road carmaker",
+  "name": {
+   "en": "Turin Black & White",
+   "ka": "ტურინის შავ-თეთრი"
+  },
+  "replaces": "jersey_juve",
+  "template": "crew",
+  "base": "#f4f5f7",
+  "collar": "#111111",
+  "piping": "#111111",
+  "pattern": {
+   "type": "stripes",
+   "n": 7,
+   "colors": [
+    "#111111",
+    "#f4f5f7"
+   ]
+  },
+  "marks": [
+   {
+    "type": "box",
+    "u": 0.5,
+    "v": 0.46,
+    "w": 0.4,
+    "h": 0.12,
+    "radius": 0.02,
+    "color": "#111111"
+   },
+   {
+    "type": "text",
+    "text": "4X4",
+    "color": "#f4f5f7",
+    "font": "black",
+    "u": 0.5,
+    "v": 0.46,
+    "w": 0.24,
+    "h": 0.07
+   },
+   {
+    "type": "img",
+    "file": "club_juventus",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#111111"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#111111"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#111111"
+  ]
+ },
+ {
+  "id": "juventus_retro",
+  "group": "club",
+  "for": "Juventus",
+  "era": "retro",
+  "ref": "1995–96 Del Piero, European champions: thin stripes, polo, the electronics word",
+  "name": {
+   "en": "Turin Black & White Retro",
+   "ka": "ტურინის შავ-თეთრი რეტრო"
+  },
+  "template": "polo",
+  "base": "#f4f5f7",
+  "collar": "#f4f5f7",
+  "piping": "#111111",
+  "pattern": {
+   "type": "stripes",
+   "n": 11,
+   "colors": [
+    "#111111",
+    "#f4f5f7"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#f4f5f7",
+    "button": "#f4f5f7",
+    "buttons": 2
+   },
+   {
+    "type": "box",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.4,
+    "h": 0.1,
+    "radius": 0.015,
+    "color": "#f4f5f7"
+   },
+   {
+    "type": "text",
+    "text": "SOUND",
+    "color": "#111111",
+    "font": "black",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.3,
+    "h": 0.065
+   },
+   {
+    "type": "img",
+    "file": "club_juventus",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#111111"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#111111"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#111111"
+  ]
+ },
+ {
+  "id": "inter_v2",
+  "group": "club",
+  "for": "Inter Milan",
+  "era": "current",
+  "ref": "2024–25: blue-black stripes",
+  "name": {
+   "en": "Milan Blue & Black",
+   "ka": "მილანის ლურჯ-შავი"
+  },
+  "replaces": "jersey_inter",
+  "template": "crew",
+  "base": "#0068a8",
+  "collar": "#111111",
+  "piping": "#c9a227",
+  "pattern": {
+   "type": "stripes",
+   "n": 7,
+   "colors": [
+    "#0068a8",
+    "#111111"
+   ]
+  },
+  "marks": [
+   {
+    "type": "img",
+    "file": "club_inter",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#111111",
+   "#0068a8"
+  ],
+  "socks": [
+   "#111111",
+   "#0068a8"
+  ]
+ },
+ {
+  "id": "inter_retro",
+  "group": "club",
+  "for": "Inter Milan",
+  "era": "retro",
+  "ref": "1997–98 Ronaldo, UEFA Cup: thin stripes, polo, the white tyre-maker word",
+  "name": {
+   "en": "Milan Blue & Black Retro",
+   "ka": "მილანის ლურჯ-შავი რეტრო"
+  },
+  "template": "polo",
+  "base": "#1d3f95",
+  "collar": "#111111",
+  "piping": "#111111",
+  "pattern": {
+   "type": "stripes",
+   "n": 11,
+   "colors": [
+    "#1d3f95",
+    "#111111"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#111111",
+    "button": "#1d3f95",
+    "buttons": 2
+   },
+   {
+    "type": "text",
+    "text": "GOMMA",
+    "color": "#f4f5f7",
+    "font": "italic",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.42,
+    "h": 0.085
+   },
+   {
+    "type": "img",
+    "file": "club_inter",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#111111",
+   "#1d3f95"
+  ],
+  "socks": [
+   "#111111",
+   "#1d3f95"
+  ]
+ },
+ {
+  "id": "roma_v2",
+  "group": "club",
+  "for": "AS Roma",
+  "era": "current",
+  "ref": "2024–25: deep red, orange-yellow trim",
+  "name": {
+   "en": "Rome Red & Yellow",
+   "ka": "რომის წითელ-ყვითელი"
+  },
+  "replaces": "jersey_roma",
+  "template": "crew",
+  "base": "#8e1f2f",
+  "collar": "#f0bc42",
+  "piping": "#f0bc42",
+  "marks": [
+   {
+    "type": "img",
+    "file": "club_roma",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f0bc42"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#8e1f2f"
+  ],
+  "socks": [
+   "#111111",
+   "#f0bc42"
+  ]
+ },
+ {
+  "id": "roma_retro",
+  "group": "club",
+  "for": "AS Roma",
+  "era": "retro",
+  "ref": "2000–01 Totti title: red polo, yellow collar, the insurer's word",
+  "name": {
+   "en": "Rome Red & Yellow Retro",
+   "ka": "რომის წითელ-ყვითელი რეტრო"
+  },
+  "template": "polo",
+  "base": "#9a1d2e",
+  "collar": "#f0bc42",
+  "piping": "#f0bc42",
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#f0bc42",
+    "button": "#9a1d2e",
+    "buttons": 2
+   },
+   {
+    "type": "text",
+    "text": "ASSICURA",
+    "color": "#f4f5f7",
+    "font": "black",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.46,
+    "h": 0.075
+   },
+   {
+    "type": "img",
+    "file": "club_roma",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#9a1d2e"
+  ],
+  "socks": [
+   "#111111",
+   "#f0bc42"
+  ]
+ },
+ {
+  "id": "napoli_v2",
+  "group": "club",
+  "for": "SSC Napoli",
+  "era": "current",
+  "ref": "2024–25: sky blue, the cruise-line word",
+  "name": {
+   "en": "Naples Blue",
+   "ka": "ნეაპოლის ლურჯი"
+  },
+  "replaces": "jersey_napoli",
+  "template": "crew",
+  "base": "#12a0d7",
+  "collar": "#f4f5f7",
+  "piping": "#f4f5f7",
+  "marks": [
+   {
+    "type": "text",
+    "text": "CRUISE",
+    "color": "#f4f5f7",
+    "font": "black",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.4,
+    "h": 0.075
+   },
+   {
+    "type": "img",
+    "file": "club_napoli",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#12a0d7"
+  ],
+  "socks": [
+   "#12a0d7",
+   "#f4f5f7"
+  ]
+ },
+ {
+  "id": "napoli_retro",
+  "group": "club",
+  "for": "SSC Napoli",
+  "era": "retro",
+  "ref": "1986–87 Maradona's first title: sky blue polo, the pasta-maker word",
+  "name": {
+   "en": "Naples Blue Retro",
+   "ka": "ნეაპოლის ლურჯი რეტრო"
+  },
+  "template": "polo",
+  "base": "#3aa6dd",
+  "collar": "#f4f5f7",
+  "piping": "#f4f5f7",
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#f4f5f7",
+    "button": "#3aa6dd",
+    "buttons": 2
+   },
+   {
+    "type": "text",
+    "text": "PASTA",
+    "color": "#d7182a",
+    "font": "black",
+    "u": 0.5,
+    "v": 0.45,
+    "w": 0.38,
+    "h": 0.085
+   },
+   {
+    "type": "img",
+    "file": "club_napoli",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#3aa6dd"
+  ],
+  "socks": [
+   "#3aa6dd",
+   "#f4f5f7"
+  ]
+ },
+ {
+  "id": "betis",
+  "group": "club",
+  "for": "Real Betis",
+  "era": "current",
+  "ref": "2024–25: green-and-white stripes",
+  "name": {
+   "en": "Seville Green & White",
+   "ka": "სევილიის მწვანე-თეთრი"
+  },
+  "template": "crew",
+  "base": "#f4f5f7",
+  "collar": "#00954c",
+  "piping": "#00954c",
+  "pattern": {
+   "type": "stripes",
+   "n": 7,
+   "colors": [
+    "#00954c",
+    "#f4f5f7"
+   ]
+  },
+  "marks": [
+   {
+    "type": "img",
+    "file": "club_betis",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#00954c"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#00954c"
+  ],
+  "socks": [
+   "#00954c",
+   "#f4f5f7"
+  ]
+ },
+ {
+  "id": "athletic",
+  "group": "club",
+  "for": "Athletic Club",
+  "era": "current",
+  "ref": "2024–25: red-and-white stripes, black shorts",
+  "name": {
+   "en": "Bilbao Red & White",
+   "ka": "ბილბაოს წითელ-თეთრი"
+  },
+  "template": "crew",
+  "base": "#f4f5f7",
+  "collar": "#111111",
+  "piping": "#111111",
+  "pattern": {
+   "type": "stripes",
+   "n": 7,
+   "colors": [
+    "#ee2523",
+    "#f4f5f7"
+   ]
+  },
+  "marks": [
+   {
+    "type": "img",
+    "file": "club_athletic",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#111111"
+   }
+  ],
+  "shorts": [
+   "#111111",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#111111",
+   "#ee2523"
+  ]
+ },
+ {
+  "id": "athletic_retro",
+  "group": "club",
+  "for": "Athletic Club",
+  "era": "retro",
+  "ref": "1983–84 double, no sponsor: thick stripes, polo",
+  "name": {
+   "en": "Bilbao Red & White Retro",
+   "ka": "ბილბაოს წითელ-თეთრი რეტრო"
+  },
+  "template": "polo",
+  "base": "#f4f5f7",
+  "collar": "#111111",
+  "pattern": {
+   "type": "stripes",
+   "n": 5,
+   "colors": [
+    "#d81e1e",
+    "#f4f5f7"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#111111",
+    "button": "#f4f5f7",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "club_athletic",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.165
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#111111"
+   }
+  ],
+  "shorts": [
+   "#111111",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#111111",
+   "#d81e1e"
+  ]
+ },
+ {
+  "id": "georgia",
+  "group": "nation",
+  "for": "GE",
+  "era": "alt",
+  "ref": "A second home shirt: white, red trims and side panels",
+  "name": {
+   "en": "Georgia Home",
+   "ka": "საქართველო"
+  },
+  "template": "crew",
+  "base": "#f4f5f7",
+  "collar": "#da291c",
+  "piping": "#da291c",
+  "pattern": {
+   "type": "side",
+   "w": 0.06,
+   "colors": [
+    "#da291c"
+   ]
+  },
+  "marks": [
+   {
+    "type": "img",
+    "file": "flag_GE",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#da291c"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#da291c"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#da291c"
+  ]
+ },
+ {
+  "id": "georgia_90s",
+  "group": "nation",
+  "for": "GE",
+  "era": "retro",
+  "ref": "1990s: white polo, red collar, a red chest band",
+  "name": {
+   "en": "Georgia Retro",
+   "ka": "საქართველო რეტრო"
+  },
+  "template": "polo",
+  "base": "#f4f5f7",
+  "collar": "#da291c",
+  "piping": "#da291c",
+  "pattern": {
+   "type": "chest",
+   "bands": [
+    [
+     0.42,
+     0.45
+    ]
+   ],
+   "colors": [
+    "#da291c"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#da291c",
+    "button": "#f4f5f7",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "flag_GE",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#da291c"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#da291c"
+  ],
+  "socks": [
+   "#da291c",
+   "#f4f5f7"
+  ]
+ },
+ {
+  "id": "argentina",
+  "group": "nation",
+  "for": "AR",
+  "era": "current",
+  "ref": "2022 world champions: stripes, three stars",
+  "name": {
+   "en": "Argentina Home",
+   "ka": "არგენტინა"
+  },
+  "template": "crew",
+  "base": "#f4f5f7",
+  "collar": "#111111",
+  "piping": "#111111",
+  "pattern": {
+   "type": "stripes",
+   "n": 5,
+   "phase": 0.5,
+   "colors": [
+    "#74acdf",
+    "#f4f5f7"
+   ]
+  },
+  "marks": [
+   {
+    "type": "stars",
+    "u": 0.72,
+    "v": 0.205,
+    "n": 3,
+    "r": 0.017,
+    "gap": 0.038,
+    "color": "#f5c400"
+   },
+   {
+    "type": "img",
+    "file": "flag_AR",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#111111"
+   }
+  ],
+  "shorts": [
+   "#111111",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#74acdf"
+  ]
+ },
+ {
+  "id": "argentina_retro_v2",
+  "group": "nation",
+  "for": "AR",
+  "era": "retro",
+  "ref": "1986 Maradona: narrower stripes, sky-blue polo collar",
+  "name": {
+   "en": "Argentina Retro",
+   "ka": "არგენტინა რეტრო"
+  },
+  "replaces": "jersey_argentina_retro",
+  "template": "polo",
+  "base": "#f4f5f7",
+  "collar": "#74acdf",
+  "pattern": {
+   "type": "stripes",
+   "n": 7,
+   "phase": 0.5,
+   "colors": [
+    "#74acdf",
+    "#f4f5f7"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#74acdf",
+    "button": "#f4f5f7",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "flag_AR",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#1f3fa8"
+   }
+  ],
+  "shorts": [
+   "#111111",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#74acdf"
+  ]
+ },
+ {
+  "id": "brazil",
+  "group": "nation",
+  "for": "BR",
+  "era": "current",
+  "ref": "Today: yellow with a fine pattern, blue trim, green side panels, five stars",
+  "name": {
+   "en": "Brazil Home",
+   "ka": "ბრაზილია"
+  },
+  "template": "crew",
+  "base": "#ffdc02",
+  "collar": "#1f3fa8",
+  "piping": "#1f3fa8",
+  "pattern": {
+   "type": "pinstripes",
+   "n": 26,
+   "w": 0.5,
+   "colors": [
+    "#f7d400"
+   ]
+  },
+  "layers": [
+   {
+    "type": "side",
+    "w": 0.05,
+    "colors": [
+     "#009c3b"
+    ]
+   }
+  ],
+  "marks": [
+   {
+    "type": "stars",
+    "u": 0.72,
+    "v": 0.205,
+    "n": 5,
+    "r": 0.017,
+    "gap": 0.038,
+    "color": "#009c3b"
+   },
+   {
+    "type": "img",
+    "file": "flag_BR",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#1f3fa8"
+   }
+  ],
+  "shorts": [
+   "#1f3fa8",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#009c3b"
+  ]
+ },
+ {
+  "id": "brazil_retro_v2",
+  "group": "nation",
+  "for": "BR",
+  "era": "retro",
+  "ref": "1970 Pelé: plain yellow, green round collar and cuffs",
+  "name": {
+   "en": "Brazil Retro",
+   "ka": "ბრაზილია რეტრო"
+  },
+  "replaces": "jersey_brazil_retro",
+  "template": "crew",
+  "base": "#ffdc02",
+  "collar": "#009c3b",
+  "piping": "#009c3b",
+  "marks": [
+   {
+    "type": "img",
+    "file": "flag_BR",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#009c3b"
+   }
+  ],
+  "shorts": [
+   "#1f3fa8",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#ffdc02"
+  ]
+ },
+ {
+  "id": "spain_v2",
+  "group": "nation",
+  "for": "ES",
+  "era": "current",
+  "ref": "Today: red, yellow trim, one star",
+  "name": {
+   "en": "Spain",
+   "ka": "ესპანეთი"
+  },
+  "replaces": "jersey_spain",
+  "template": "crew",
+  "base": "#c60b1e",
+  "collar": "#0b1f4f",
+  "piping": "#ffc400",
+  "marks": [
+   {
+    "type": "stars",
+    "u": 0.72,
+    "v": 0.205,
+    "n": 1,
+    "r": 0.017,
+    "gap": 0.038,
+    "color": "#f5c400"
+   },
+   {
+    "type": "img",
+    "file": "flag_ES",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#ffc400"
+   }
+  ],
+  "shorts": [
+   "#0b1f4f",
+   "#ffc400"
+  ],
+  "socks": [
+   "#0b1f4f",
+   "#c60b1e"
+  ]
+ },
+ {
+  "id": "spain_retro",
+  "group": "nation",
+  "for": "ES",
+  "era": "retro",
+  "ref": "1982 home World Cup: red polo, yellow collar",
+  "name": {
+   "en": "Spain Retro",
+   "ka": "ესპანეთი რეტრო"
+  },
+  "template": "polo",
+  "base": "#c60b1e",
+  "collar": "#ffc400",
+  "piping": "#0b1f4f",
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#ffc400",
+    "button": "#c60b1e",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "flag_ES",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#0b1f4f",
+   "#c60b1e"
+  ],
+  "socks": [
+   "#0b1f4f",
+   "#ffc400"
+  ]
+ },
+ {
+  "id": "turkey",
+  "group": "nation",
+  "for": "TR",
+  "era": "current",
+  "ref": "Today: red with a white chest band",
+  "name": {
+   "en": "Turkey Home",
+   "ka": "თურქეთი"
+  },
+  "template": "crew",
+  "base": "#e30a17",
+  "collar": "#f4f5f7",
+  "piping": "#f4f5f7",
+  "pattern": {
+   "type": "band",
+   "v0": 0.42,
+   "v1": 0.48,
+   "colors": [
+    "#f4f5f7"
+   ]
+  },
+  "marks": [
+   {
+    "type": "img",
+    "file": "flag_TR",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#e30a17"
+  ],
+  "socks": [
+   "#e30a17",
+   "#f4f5f7"
+  ]
+ },
+ {
+  "id": "turkey_retro",
+  "group": "nation",
+  "for": "TR",
+  "era": "retro",
+  "ref": "2002 World Cup third place: red polo, white collar and band",
+  "name": {
+   "en": "Turkey Retro",
+   "ka": "თურქეთი რეტრო"
+  },
+  "template": "polo",
+  "base": "#e30a17",
+  "collar": "#f4f5f7",
+  "piping": "#f4f5f7",
+  "pattern": {
+   "type": "band",
+   "v0": 0.41,
+   "v1": 0.47,
+   "colors": [
+    "#f4f5f7"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#f4f5f7",
+    "button": "#e30a17",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "flag_TR",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#e30a17"
+  ],
+  "socks": [
+   "#e30a17",
+   "#f4f5f7"
+  ]
+ },
+ {
+  "id": "usa",
+  "group": "nation",
+  "for": "US",
+  "era": "current",
+  "ref": "Today: white, navy collar, thin chest stripes",
+  "name": {
+   "en": "USA Home",
+   "ka": "აშშ"
+  },
+  "template": "crew",
+  "base": "#f4f5f7",
+  "collar": "#0a2463",
+  "piping": "#0a2463",
+  "pattern": {
+   "type": "chest",
+   "bands": [
+    [
+     0.4,
+     0.425
+    ],
+    [
+     0.44,
+     0.465
+    ],
+    [
+     0.48,
+     0.505
+    ]
+   ],
+   "colors": [
+    "#c8102e",
+    "#0a2463",
+    "#c8102e"
+   ]
+  },
+  "marks": [
+   {
+    "type": "img",
+    "file": "flag_US",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#0a2463"
+   }
+  ],
+  "shorts": [
+   "#0a2463",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#0a2463"
+  ]
+ },
+ {
+  "id": "usa_retro",
+  "group": "nation",
+  "for": "US",
+  "era": "retro",
+  "ref": "1994 home World Cup: red-and-white stripes, navy collar",
+  "name": {
+   "en": "USA Retro",
+   "ka": "აშშ რეტრო"
+  },
+  "template": "polo",
+  "base": "#f3eedf",
+  "collar": "#0a2463",
+  "piping": "#0a2463",
+  "pattern": {
+   "type": "stripes",
+   "n": 9,
+   "colors": [
+    "#c8102e",
+    "#f3eedf"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#0a2463",
+    "button": "#f3eedf",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "flag_US",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#0a2463"
+   }
+  ],
+  "shorts": [
+   "#0a2463",
+   "#f3eedf"
+  ],
+  "socks": [
+   "#f3eedf",
+   "#c8102e"
+  ]
+ },
+ {
+  "id": "england_v2",
+  "group": "nation",
+  "for": "GB-ENG",
+  "era": "current",
+  "ref": "Today: white, navy collar, one star",
+  "name": {
+   "en": "England Home",
+   "ka": "ინგლისი"
+  },
+  "replaces": "jersey_england_home",
+  "template": "crew",
+  "base": "#f4f5f7",
+  "collar": "#0a2463",
+  "piping": "#c8102e",
+  "marks": [
+   {
+    "type": "stars",
+    "u": 0.72,
+    "v": 0.205,
+    "n": 1,
+    "r": 0.017,
+    "gap": 0.038,
+    "color": "#0a2463"
+   },
+   {
+    "type": "img",
+    "file": "flag_GB-ENG",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#0a2463"
+   }
+  ],
+  "shorts": [
+   "#0a2463",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#0a2463"
+  ]
+ },
+ {
+  "id": "england_retro",
+  "group": "nation",
+  "for": "GB-ENG",
+  "era": "retro",
+  "ref": "1966 world champions: plain red, white round collar",
+  "name": {
+   "en": "England Retro",
+   "ka": "ინგლისი რეტრო"
+  },
+  "template": "crew",
+  "base": "#c8102e",
+  "collar": "#f4f5f7",
+  "marks": [
+   {
+    "type": "img",
+    "file": "flag_GB-ENG",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#c8102e"
+  ],
+  "socks": [
+   "#c8102e",
+   "#f4f5f7"
+  ]
+ },
+ {
+  "id": "scotland",
+  "group": "nation",
+  "for": "GB-SCT",
+  "era": "current",
+  "ref": "Today: navy, white trim",
+  "name": {
+   "en": "Scotland Home",
+   "ka": "შოტლანდია"
+  },
+  "template": "crew",
+  "base": "#0b2a5b",
+  "collar": "#f4f5f7",
+  "piping": "#f4f5f7",
+  "marks": [
+   {
+    "type": "img",
+    "file": "flag_GB-SCT",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#0b2a5b"
+  ],
+  "socks": [
+   "#0b2a5b",
+   "#f4f5f7"
+  ]
+ },
+ {
+  "id": "scotland_retro",
+  "group": "nation",
+  "for": "GB-SCT",
+  "era": "retro",
+  "ref": "1978 World Cup: navy polo, white collar, tonal stripes",
+  "name": {
+   "en": "Scotland Retro",
+   "ka": "შოტლანდია რეტრო"
+  },
+  "template": "polo",
+  "base": "#0b2a5b",
+  "collar": "#f4f5f7",
+  "piping": "#c8102e",
+  "pattern": {
+   "type": "pinstripes",
+   "n": 18,
+   "w": 0.45,
+   "colors": [
+    "#0e3166"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#f4f5f7",
+    "button": "#0b2a5b",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "flag_GB-SCT",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#0b2a5b"
+  ],
+  "socks": [
+   "#c8102e",
+   "#0b2a5b"
+  ]
+ },
+ {
+  "id": "wales",
+  "group": "nation",
+  "for": "GB-WLS",
+  "era": "current",
+  "ref": "Today: red, green-and-white trim",
+  "name": {
+   "en": "Wales Home",
+   "ka": "უელსი"
+  },
+  "template": "crew",
+  "base": "#c8102e",
+  "collar": "#f4f5f7",
+  "piping": "#00b140",
+  "marks": [
+   {
+    "type": "img",
+    "file": "flag_GB-WLS",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#c8102e",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#c8102e",
+   "#00b140"
+  ]
+ },
+ {
+  "id": "northern_ireland",
+  "group": "nation",
+  "for": "GB-NIR",
+  "era": "current",
+  "ref": "Today: green, white trim",
+  "name": {
+   "en": "Northern Ireland Home",
+   "ka": "ჩრდილოეთ ირლანდია"
+  },
+  "template": "crew",
+  "base": "#009a49",
+  "collar": "#f4f5f7",
+  "piping": "#f4f5f7",
+  "marks": [
+   {
+    "type": "img",
+    "file": "flag_GB-NIR",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#009a49"
+  ],
+  "socks": [
+   "#009a49",
+   "#f4f5f7"
+  ]
+ },
+ {
+  "id": "india",
+  "group": "nation",
+  "for": "IN",
+  "era": "current",
+  "ref": "Today: blue, saffron trim",
+  "name": {
+   "en": "India Home",
+   "ka": "ინდოეთი"
+  },
+  "template": "crew",
+  "base": "#1f4fa8",
+  "collar": "#ff9933",
+  "piping": "#ff9933",
+  "marks": [
+   {
+    "type": "img",
+    "file": "flag_IN",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#ff9933"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#1f4fa8"
+  ],
+  "socks": [
+   "#1f4fa8",
+   "#ff9933"
+  ]
+ },
+ {
+  "id": "colombia",
+  "group": "nation",
+  "for": "CO",
+  "era": "current",
+  "ref": "Today: yellow, navy collar, red trim",
+  "name": {
+   "en": "Colombia Home",
+   "ka": "კოლუმბია"
+  },
+  "template": "crew",
+  "base": "#fcd116",
+  "collar": "#003893",
+  "piping": "#ce1126",
+  "marks": [
+   {
+    "type": "img",
+    "file": "flag_CO",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#003893"
+   }
+  ],
+  "shorts": [
+   "#003893",
+   "#fcd116"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#ce1126"
+  ]
+ },
+ {
+  "id": "colombia_retro",
+  "group": "nation",
+  "for": "CO",
+  "era": "retro",
+  "ref": "1990s Valderrama: yellow polo, blue-and-red chest stripes",
+  "name": {
+   "en": "Colombia Retro",
+   "ka": "კოლუმბია რეტრო"
+  },
+  "template": "polo",
+  "base": "#fcd116",
+  "collar": "#003893",
+  "pattern": {
+   "type": "chest",
+   "bands": [
+    [
+     0.41,
+     0.44
+    ],
+    [
+     0.44,
+     0.47
+    ]
+   ],
+   "colors": [
+    "#003893",
+    "#ce1126"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#003893",
+    "button": "#fcd116",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "flag_CO",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#003893"
+   }
+  ],
+  "shorts": [
+   "#003893",
+   "#fcd116"
+  ],
+  "socks": [
+   "#ce1126",
+   "#fcd116"
+  ]
+ },
+ {
+  "id": "mexico_v2",
+  "group": "nation",
+  "for": "MX",
+  "era": "current",
+  "ref": "Today: green, red collar, darker side panels",
+  "name": {
+   "en": "Mexico",
+   "ka": "მექსიკა"
+  },
+  "replaces": "jersey_mexico",
+  "template": "crew",
+  "base": "#006847",
+  "collar": "#ce1126",
+  "piping": "#f4f5f7",
+  "pattern": {
+   "type": "side",
+   "w": 0.07,
+   "colors": [
+    "#00573c"
+   ]
+  },
+  "marks": [
+   {
+    "type": "img",
+    "file": "flag_MX",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#006847"
+  ],
+  "socks": [
+   "#ce1126",
+   "#f4f5f7"
+  ]
+ },
+ {
+  "id": "mexico_retro",
+  "group": "nation",
+  "for": "MX",
+  "era": "retro",
+  "ref": "1986 home World Cup: green polo, white collar, red trim",
+  "name": {
+   "en": "Mexico Retro",
+   "ka": "მექსიკა რეტრო"
+  },
+  "template": "polo",
+  "base": "#006847",
+  "collar": "#f4f5f7",
+  "piping": "#ce1126",
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#f4f5f7",
+    "button": "#006847",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "flag_MX",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#006847"
+  ],
+  "socks": [
+   "#ce1126",
+   "#f4f5f7"
+  ]
+ },
+ {
+  "id": "chile",
+  "group": "nation",
+  "for": "CL",
+  "era": "current",
+  "ref": "Today: red, blue collar",
+  "name": {
+   "en": "Chile Home",
+   "ka": "ჩილე"
+  },
+  "template": "crew",
+  "base": "#d52b1e",
+  "collar": "#0039a6",
+  "piping": "#f4f5f7",
+  "marks": [
+   {
+    "type": "img",
+    "file": "flag_CL",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#0039a6",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#d52b1e"
+  ]
+ },
+ {
+  "id": "greece",
+  "group": "nation",
+  "for": "GR",
+  "era": "current",
+  "ref": "Today: white, thin blue chest stripes",
+  "name": {
+   "en": "Greece Home",
+   "ka": "საბერძნეთი"
+  },
+  "template": "crew",
+  "base": "#f4f5f7",
+  "collar": "#0d5eaf",
+  "piping": "#0d5eaf",
+  "pattern": {
+   "type": "chest",
+   "bands": [
+    [
+     0.4,
+     0.42
+    ],
+    [
+     0.44,
+     0.46
+    ],
+    [
+     0.48,
+     0.5
+    ]
+   ],
+   "colors": [
+    "#0d5eaf"
+   ]
+  },
+  "marks": [
+   {
+    "type": "img",
+    "file": "flag_GR",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#0d5eaf"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#0d5eaf"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#0d5eaf"
+  ]
+ },
+ {
+  "id": "greece_retro",
+  "group": "nation",
+  "for": "GR",
+  "era": "retro",
+  "ref": "2004 European champions: blue polo, white chest band",
+  "name": {
+   "en": "Greece Retro",
+   "ka": "საბერძნეთი რეტრო"
+  },
+  "template": "polo",
+  "base": "#0d5eaf",
+  "collar": "#f4f5f7",
+  "pattern": {
+   "type": "band",
+   "v0": 0.42,
+   "v1": 0.48,
+   "colors": [
+    "#f4f5f7"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#f4f5f7",
+    "button": "#0d5eaf",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "flag_GR",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#0d5eaf",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#0d5eaf",
+   "#f4f5f7"
+  ]
+ },
+ {
+  "id": "peru",
+  "group": "nation",
+  "for": "PE",
+  "era": "current",
+  "ref": "Today: white, the red sash",
+  "name": {
+   "en": "Peru Home",
+   "ka": "პერუ"
+  },
+  "template": "crew",
+  "base": "#f4f5f7",
+  "collar": "#d91023",
+  "pattern": {
+   "type": "sash",
+   "w": 0.075,
+   "colors": [
+    "#d91023"
+   ]
+  },
+  "marks": [
+   {
+    "type": "img",
+    "file": "flag_PE",
+    "u": 0.76,
+    "v": 0.27,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.27,
+    "size": 0.05,
+    "color": "#d91023"
+   }
+  ],
+  "shorts": [
+   "#f4f5f7",
+   "#d91023"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#d91023"
+  ]
+ },
+ {
+  "id": "peru_retro",
+  "group": "nation",
+  "for": "PE",
+  "era": "retro",
+  "ref": "1970 Cubillas: cream polo, wide red sash",
+  "name": {
+   "en": "Peru Retro",
+   "ka": "პერუ რეტრო"
+  },
+  "template": "polo",
+  "base": "#f3eedf",
+  "collar": "#d91023",
+  "pattern": {
+   "type": "sash",
+   "w": 0.1,
+   "colors": [
+    "#d91023"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#d91023",
+    "button": "#f3eedf",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "flag_PE",
+    "u": 0.76,
+    "v": 0.27,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.27,
+    "size": 0.05,
+    "color": "#d91023"
+   }
+  ],
+  "shorts": [
+   "#f3eedf",
+   "#d91023"
+  ],
+  "socks": [
+   "#f3eedf",
+   "#d91023"
+  ]
+ },
+ {
+  "id": "germany",
+  "group": "nation",
+  "for": "DE",
+  "era": "current",
+  "ref": "Today: white, thin flag stripe, four stars",
+  "name": {
+   "en": "Germany Home",
+   "ka": "გერმანია"
+  },
+  "template": "crew",
+  "base": "#f4f5f7",
+  "collar": "#111111",
+  "piping": "#111111",
+  "pattern": {
+   "type": "chest",
+   "bands": [
+    [
+     0.41,
+     0.425
+    ],
+    [
+     0.425,
+     0.44
+    ],
+    [
+     0.44,
+     0.455
+    ]
+   ],
+   "colors": [
+    "#111111",
+    "#dd0000",
+    "#ffce00"
+   ]
+  },
+  "marks": [
+   {
+    "type": "stars",
+    "u": 0.72,
+    "v": 0.205,
+    "n": 4,
+    "r": 0.017,
+    "gap": 0.038,
+    "color": "#111111"
+   },
+   {
+    "type": "img",
+    "file": "flag_DE",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#111111"
+   }
+  ],
+  "shorts": [
+   "#111111",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#111111"
+  ]
+ },
+ {
+  "id": "germany_retro_v2",
+  "group": "nation",
+  "for": "DE",
+  "era": "retro",
+  "ref": "1990 world champions: the black-red-gold chevron",
+  "name": {
+   "en": "Germany Retro",
+   "ka": "გერმანია რეტრო"
+  },
+  "replaces": "jersey_germany_retro",
+  "template": "polo",
+  "base": "#f4f5f7",
+  "collar": "#111111",
+  "pattern": {
+   "type": "chevron",
+   "v0": 0.3,
+   "slope": 0.5,
+   "widths": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "colors": [
+    "#111111",
+    "#dd0000",
+    "#ffce00"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#111111",
+    "button": "#f4f5f7",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "flag_DE",
+    "u": 0.72,
+    "v": 0.24,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.24,
+    "size": 0.05,
+    "color": "#111111"
+   }
+  ],
+  "shorts": [
+   "#111111",
+   "#f4f5f7"
+  ],
+  "socks": [
+   "#f4f5f7",
+   "#111111"
+  ]
+ },
+ {
+  "id": "portugal_v2",
+  "group": "nation",
+  "for": "PT",
+  "era": "current",
+  "ref": "Today: deep red, green collar, gold trim",
+  "name": {
+   "en": "Portugal",
+   "ka": "პორტუგალია"
+  },
+  "replaces": "jersey_portugal",
+  "template": "crew",
+  "base": "#a6192e",
+  "collar": "#006600",
+  "piping": "#f5c400",
+  "marks": [
+   {
+    "type": "img",
+    "file": "flag_PT",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f5c400"
+   }
+  ],
+  "shorts": [
+   "#006600",
+   "#a6192e"
+  ],
+  "socks": [
+   "#a6192e",
+   "#006600"
+  ]
+ },
+ {
+  "id": "portugal_retro",
+  "group": "nation",
+  "for": "PT",
+  "era": "retro",
+  "ref": "Euro 2004 at home: maroon polo, green chest band",
+  "name": {
+   "en": "Portugal Retro",
+   "ka": "პორტუგალია რეტრო"
+  },
+  "template": "polo",
+  "base": "#8b1a2b",
+  "collar": "#006600",
+  "pattern": {
+   "type": "band",
+   "v0": 0.4,
+   "v1": 0.46,
+   "colors": [
+    "#006600"
+   ]
+  },
+  "marks": [
+   {
+    "type": "placket",
+    "v0": 0.235,
+    "v1": 0.335,
+    "w": 0.036,
+    "color": "#006600",
+    "button": "#8b1a2b",
+    "buttons": 2
+   },
+   {
+    "type": "img",
+    "file": "flag_PT",
+    "u": 0.72,
+    "v": 0.3,
+    "size": 0.155
+   },
+   {
+    "type": "maker",
+    "u": 0.28,
+    "v": 0.3,
+    "size": 0.05,
+    "color": "#f4f5f7"
+   }
+  ],
+  "shorts": [
+   "#006600",
+   "#8b1a2b"
+  ],
+  "socks": [
+   "#8b1a2b",
+   "#006600"
+  ]
+ }
+]
