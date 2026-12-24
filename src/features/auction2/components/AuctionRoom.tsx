@@ -544,7 +544,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             animate={{ opacity: 1, scale: 1, rotate: 4 }}
             exit={{ opacity: 0 }}
             transition={{ delay: 1.05, type: 'spring', stiffness: 520, damping: 20 }}
-            className="pointer-events-none absolute inset-x-0 top-[calc(44%+3.5rem)] z-40 flex justify-center @2xl:top-[calc(44%+5rem)]"
+            className="pointer-events-none absolute inset-x-0 top-[calc(44%_+_3.5rem)] z-40 flex justify-center @2xl:top-[calc(44%_+_5rem)]"
             style={{ paddingRight: insetRight }}
             data-auction-verdict={verdict}
           >
