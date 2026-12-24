@@ -36,8 +36,14 @@ const swapSide = (side: DuelSide) => otherZoneSide(side);
 /** What the open question (four long answers stacked) takes below the 2D pitch, leaving a short screen a strip of it. */
 const flatQuestionPx = () => Math.min(530, window.innerHeight - 270);
 
-/** The match state as the 3D scene must see it: the shooter in the slot that attacks the shootout's goal. */
-function sceneState(state: MatchState, swap: boolean): MatchState {
+/**
+ * The match state as the 3D scene must see it: the shooter in the slot that attacks the shootout's goal. The countdown
+ * still carries the match's last result: the scene waits at the spot for the first kick instead of playing it again.
+ */
+export function sceneState(full: MatchState, swap: boolean): MatchState {
+  const state: MatchState = full.shootout?.step === 'intro'
+    ? { ...full, battleStep: 'category', outcome: null, outcomeFrom: null, outcomeNote: null, possession: { attacker: full.shootout.opener, zone: 'opponent' } }
+    : full;
   if (!swap) return state;
   const pos = (p: Possession): Possession => ({ ...p, attacker: swapSide(p.attacker) });
   const out = (o: BattleOutcome | null): BattleOutcome | null =>
@@ -69,7 +75,7 @@ export function ZoneMatchShootout({
   const so = state.shootout!;
   const hudAvatars = useMemo(() => hudSeatAvatars({ player, opponent }), [player, opponent]);
   const mcq = state.mcq;
-  const shooter = state.possession.attacker;
+  const shooter = so.step === 'intro' ? so.opener : state.possession.attacker;
   const goals = shootoutGoals(so.kicks);
   const attempts = (side: DuelSide) => so.kicks.filter((k) => k.shooter === side).map((k) => (k.result === 'goal' ? ('goal' as const) : ('miss' as const)));
   const secondsLeft = (t: number) => stepSecondsLeft(state, t) ?? 0;
@@ -115,7 +121,7 @@ export function ZoneMatchShootout({
   }), [player, opponent, so.goal, youShoot, kickResult]);
 
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden bg-surface-page text-white" data-zm-shootout={so.step}>
+    <div className="fixed inset-0 overflow-hidden bg-surface-page text-white" data-zm-shootout={so.step}>
       <div className="absolute inset-0">
         <ZoneMatch3D
           state={scene}
@@ -128,7 +134,7 @@ export function ZoneMatchShootout({
         />
       </div>
 
-      <div className="absolute inset-x-0 top-0 z-20">
+      <div className="absolute inset-x-0 top-0 z-20 mx-auto max-w-3xl pt-2">
         <ZoneTime select={secondsLeft} now={now}>{(timeLeft) => (
           <PenaltyHUD
             penaltyPlayerScore={goals.player}
@@ -236,12 +242,12 @@ function ShootoutIntro({ opponent, score, opener, secondsLeft, now }: { opponent
   const pips = (
     <div className="flex gap-1.5">
       {Array.from({ length: 5 }, (_, i) => (
-        <span key={i} className="size-2.5 rounded-full bg-white/25" />
+        <span key={i} className="size-2.5 rounded-full bg-white/40" />
       ))}
     </div>
   );
   return (
-    <motion.div className="absolute inset-0 z-30 flex items-center justify-center bg-surface-page/55 px-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} onUpdate={drawEveryFrame}>
+    <motion.div className="absolute inset-0 z-30 flex items-center justify-center bg-surface-page/85 px-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} onUpdate={drawEveryFrame}>
       <motion.div className="w-full max-w-md text-center" initial={{ y: 16, scale: 0.96 }} animate={{ y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 22 }}>
         <div className="text-[11px] font-black uppercase tracking-[0.25em] text-white/60">{fill(c.shootout.afterFullTime, { a: score, b: score })}</div>
         <h1 className="mt-1 text-5xl uppercase italic text-white sm:text-6xl" style={poppins}>
@@ -250,8 +256,8 @@ function ShootoutIntro({ opponent, score, opener, secondsLeft, now }: { opponent
         <div className="mx-auto mt-2 h-1 w-20 rounded-full bg-brand-yellow" />
         <div className="mt-6 grid grid-cols-2 gap-3">
           {(['player', 'opponent'] as const).map((side) => (
-            <div key={side} className={cn('flex flex-col items-center gap-2 rounded-2xl bg-white/[0.06] px-3 py-3 ring-1', side === 'player' ? 'ring-brand-blue/50' : 'ring-brand-red-soft/50')}>
-              <span className={cn('truncate text-sm uppercase', side === 'player' ? 'text-brand-blue' : 'text-brand-red-soft')} style={poppins}>
+            <div key={side} className={cn('flex flex-col items-center gap-2 rounded-2xl px-3 py-3', side === 'player' ? 'bg-brand-blue' : 'bg-brand-red-soft')}>
+              <span className="max-w-full truncate text-sm uppercase text-white" style={poppins}>
                 {side === 'player' ? c.common.you : opponent.name}
               </span>
               {pips}
@@ -259,7 +265,7 @@ function ShootoutIntro({ opponent, score, opener, secondsLeft, now }: { opponent
             </div>
           ))}
         </div>
-        <p className="mt-5 text-sm text-white/70">
+        <p className="mt-5 text-sm text-white/85">
           {rulesBefore}<span className="text-brand-yellow">{c.shootout.rulesFaster}</span>{rulesAfter}
         </p>
         <motion.div key={count} className="mt-5 text-4xl text-brand-yellow" style={poppins} initial={{ scale: 1.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
