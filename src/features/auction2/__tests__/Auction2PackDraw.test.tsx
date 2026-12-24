@@ -46,6 +46,38 @@ describe('the ranked pack draw', () => {
     expect(screen.getByRole('status').textContent).toContain('auction2.packLabel');
   });
 
+  it('waits for the pack list before it spins, so no wrapper goes round without its name', () => {
+    options.data = undefined;
+    const { rerender } = render(<Auction2PackDraw slug="la-liga" title="La Liga" drawKey="m4|la-liga" drawnFrom={['all-stars', 'la-liga', 'serie-a']} />);
+    expect(reelSlugs()).toEqual([]);
+    expect(screen.getByRole('status').textContent).toContain('auction2.packDrawing');
+    act(() => { vi.advanceTimersByTime(600); });
+    options.data = { packs: [pack('all-stars', 'All-Stars'), pack('la-liga', 'La Liga'), pack('serie-a', 'Serie A')] };
+    rerender(<Auction2PackDraw slug="la-liga" title="La Liga" drawKey="m4|la-liga" drawnFrom={['all-stars', 'la-liga', 'serie-a']} />);
+    expect(new Set(reelSlugs())).toEqual(new Set(['all-stars', 'la-liga', 'serie-a']));
+    for (const tile of screen.getByTestId('pack-reel').querySelectorAll('[data-pack]')) expect(tile.textContent).toMatch(/All-Stars|La Liga|Serie A/);
+    expect(screen.getByTestId('pack-reel').querySelector('[data-won]')).toBeNull();
+    act(() => { vi.advanceTimersByTime(3700); });
+    expect(screen.getByTestId('pack-reel').querySelector('[data-won]')?.getAttribute('data-pack')).toBe('la-liga');
+  });
+
+  it('gives up on the spin when the pack list does not come, and shows the drawn pack; a late list starts nothing', () => {
+    options.data = undefined;
+    const { unmount } = render(<Auction2PackDraw slug="la-liga" title="La Liga" drawKey="m5|la-liga" drawnFrom={['all-stars', 'la-liga']} />);
+    expect(reelSlugs()).toEqual([]);
+    // Left before anything was shown: the draw has not been watched, and is shown from the start next time.
+    unmount();
+    const again = render(<Auction2PackDraw slug="la-liga" title="La Liga" drawKey="m5|la-liga" drawnFrom={['all-stars', 'la-liga']} />);
+    expect(reelSlugs()).toEqual([]);
+    act(() => { vi.advanceTimersByTime(1600); });
+    expect(reelSlugs()).toEqual(['la-liga']);
+    expect(screen.getByTestId('pack-reel').querySelector('[data-won]')?.textContent).toContain('La Liga');
+    expect(screen.getByRole('status').textContent).toContain('auction2.packLabel');
+    options.data = { packs: [pack('all-stars', 'All-Stars'), pack('la-liga', 'La Liga')] };
+    again.rerender(<Auction2PackDraw slug="la-liga" title="La Liga" drawKey="m5|la-liga" drawnFrom={['all-stars', 'la-liga']} />);
+    expect(reelSlugs()).toEqual(['la-liga']);
+  });
+
   it('never shows a pack it cannot name, and does not replay a draw already watched', () => {
     const { unmount } = render(<Auction2PackDraw slug="la-liga" title="La Liga" drawKey="m3|la-liga" drawnFrom={['la-liga', 'serie-a', 'a-pack-newer-than-this-build']} />);
     expect(new Set(reelSlugs())).toEqual(new Set(['la-liga', 'serie-a']));
