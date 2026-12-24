@@ -47,8 +47,7 @@ let state: RealtimeConnectionHealth = {
   updatedAtMs: Date.now(),
 };
 
-/** The oldest ping still without a reply. Not part of the state: nothing on screen changes with it. */
-/** Pings on this connection with no reply yet. They can overlap: a new match or a reconnect sends one at once. */
+/** Pings on this connection with no reply yet. Not part of the state: nothing draws it. They can overlap: a new match or a reconnect sends one at once. */
 const pingsOut = new Set<{ sentAtMs: number }>();
 /** A measurement older than this says nothing about now (pings go out every 4 s in a match). */
 const PING_FRESH_MS = 10_000;

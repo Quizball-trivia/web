@@ -493,6 +493,11 @@ export function startConnectionQualityMonitor(): void {
       if (runId !== connectionPingMonitorRunId) return;
       if (!socket.connected || (socket.id ?? null) !== socketIdAtSend) return;
       const rttMs = Date.now() - sentAt;
+      // The page slept in between: its reply comes before the overdue timeout and says nothing about the connection.
+      if (rttMs > CONNECTION_PING_TIMEOUT_MS) {
+        markRealtimePingMissed();
+        return;
+      }
       recordRealtimeRtt(rttMs, reply?.zoneLateMs);
       // Report our RTT so the opponent can be shown this player's ping (the
       // server only knows each client's RTT if the client tells it). Only the

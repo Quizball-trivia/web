@@ -200,6 +200,26 @@ describe('socket-client auth/reconnect reliability', () => {
     expect(health.getServerReach()?.roundTripMs).toBe(1_000);
     mod.stopConnectionQualityMonitor();
   });
+
+  it.each([
+    ['given up on', (late: () => void) => { vi.advanceTimersByTime(2_500); late(); }],
+    ['answered only after the page was asleep', (late: () => void) => { vi.setSystemTime(Date.now() + 20_000); late(); }],
+  ])('a check %s counts as missed, and stops counting with the next answer', async (_, pass) => {
+    const { socket, handlers, mod } = await setup();
+    const health = await import('../connection-health');
+    const reply = () => (socket.emit.mock.calls.filter(([event]) => event === 'connection:ping').at(-1)![2] as (r?: object) => void)({ zoneLateMs: 800 });
+    socket.connected = true;
+    socket.id = 's1';
+    handlers.get('connect')!();
+    mod.startConnectionQualityMonitor();
+    pass(reply);
+    expect(health.getServerReach()).toBeNull();
+    mod.setConnectionQualityInMatch(true, { report: false });
+    reply();
+    vi.advanceTimersByTime(3_000);
+    expect(health.getServerReach()).toEqual({ roundTripMs: 0, zoneLateMs: 800 });
+    mod.stopConnectionQualityMonitor();
+  });
 });
 
 describe('reconnect storm protection', () => {
