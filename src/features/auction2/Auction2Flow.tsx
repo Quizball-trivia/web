@@ -16,7 +16,8 @@ import { useRankResult } from '@/features/online-kit/useRankResult';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { useAuction2Audio } from './useAuction2Audio';
 import { formatMoney } from '@/features/auction/data';
-import { LeaveLeagueDialog } from './components/Auction2LeagueControls';
+import { Auction2EloBoard, eloBySeat } from './components/Auction2EloBoard';
+import type { RankResultPayload } from '@/lib/realtime/socket.types';
 import { refusalLine } from './pace';
 import type { UseAuction2MatchResult } from './useAuction2Match';
 
@@ -29,6 +30,8 @@ interface Auction2FlowProps {
   playerClubId?: string | null;
   rematchStatus?: 'pending' | 'unavailable';
   onCreateRoom?: () => void;
+  /** The Studio's own result: there is no server to ask. */
+  rankPreview?: RankResultPayload | null;
   onPlayAgain: () => void;
   onExit: () => void;
 }
@@ -41,13 +44,12 @@ export function Auction2Flow({
   playerClubId,
   rematchStatus,
   onCreateRoom,
+  rankPreview = null,
   onPlayAgain,
   onExit,
 }: Auction2FlowProps) {
   const { t, locale } = useLocale();
   const [showQuit, setShowQuit] = useState(false);
-  // "Leave and get the result", asked from the league screen or from the way out at its corner.
-  const [askLeave, setAskLeave] = useState(false);
   const [hiddenErrorAt, setHiddenErrorAt] = useState<number | null>(null);
   const error = match.error;
   useEffect(() => {
@@ -68,7 +70,8 @@ export function Auction2Flow({
   const [takeBack, setTakeBack] = useState<{ at: number; formation: Auction2FormationName } | null>(null);
 
   const selfSeatId = match.selfSeat?.seatId ?? null;
-  const rank = useRankResult(state.matchId, SEASON_3_ENABLED && !state.friendly && state.phase === 'finished', 'auction');
+  const asked = useRankResult(state.matchId, SEASON_3_ENABLED && !state.friendly && !rankPreview && state.phase === 'finished', 'auction');
+  const rank = rankPreview ?? asked;
   useAuction2Audio(state, selfSeatId, match.serverOffsetMs);
   // The server refuses a take-back only once the whole table is ready (the auction is starting): told by its reason, never by how long it took.
   const unreadyRefused = error !== null && takeBack !== null && error.at >= takeBack.at && state.phase === 'created' && /every manager is ready/i.test(error.message);
@@ -155,8 +158,8 @@ export function Auction2Flow({
   }
 
   if ((state.phase === 'tournament' || state.phase === 'finished') && state.tournament) {
-    // A manager with a seat in a league still being shown: for him the way out is "leave and get the result".
-    const leavingLeague = state.phase === 'tournament' && Boolean(match.leaveLeague) && Boolean(match.selfSeat && !match.selfSeat.forfeited);
+    // Settled: the change itself, as large as it is, and everybody's. Until then (or with no contest) the usual panel says so.
+    const settled = rank?.state === 'settled' && rank.deltaRp !== undefined;
     return (
       <>
         <Auction2TournamentScreen
@@ -173,33 +176,20 @@ export function Auction2Flow({
           transferRefusedAt={match.refusedAt.transfer}
           tacticRefusedAt={match.refusedAt.tactic}
           finished={match.finished}
-          rankResult={rank && rank.state !== 'unrated' ? <RankResultPanel result={rank} locale={locale} returnTo="/auction" className="mx-auto mt-4 w-full max-w-md" /> : null}
+          eloDeltas={eloBySeat(state, rank)}
+          rankResult={rank && rank.state !== 'unrated' ? settled && !rank.provisional ? <Auction2EloBoard state={state} result={rank} selfSeat={match.selfSeat} /> : <>{settled && <Auction2EloBoard state={state} result={rank} selfSeat={match.selfSeat} />}<RankResultPanel result={rank} locale={locale} returnTo="/auction" className="mx-auto mt-4 w-full max-w-md" /></> : null}
           rematchStatus={rematchStatus}
           onCreateRoom={onCreateRoom}
           onPlayAgain={onPlayAgain}
           onExit={onExit}
-          onSkip={match.skip}
-          onAskLeave={match.leaveLeague ? () => setAskLeave(true) : undefined}
+          onSpeed={match.setSpeed}
+          emotes={match.own?.emotes}
           onReact={match.react}
           reactions={match.reactions}
         />
         {state.phase === 'tournament' && connectionNotice}
-        {/* The squad is bought and the result will be settled either way: leaving the league costs nothing. While it is
-            still being shown, leaving frees the seat (he is told what that means first); once it is over it is just the way out. */}
-        <AuctionLeaveControl
-          ariaLabel={t(leavingLeague ? 'auction2.leaveForResult' : 'auction2.exit')}
-          onClick={leavingLeague ? () => setAskLeave(true) : onExit}
-        />
-        <LeaveLeagueDialog
-          open={askLeave && leavingLeague}
-          onStay={() => setAskLeave(false)}
-          onLeave={() => {
-            setAskLeave(false);
-            match.leaveLeague?.();
-            match.reset();
-            onExit();
-          }}
-        />
+        {/* The squad is bought and the result will be settled either way: leaving here never forfeits. */}
+        <AuctionLeaveControl ariaLabel={t('auction2.exit')} onClick={onExit} />
       </>
     );
   }
@@ -214,6 +204,8 @@ export function Auction2Flow({
         errorMessage={errorVisible ? errorText : null}
         onBid={match.bid}
         onOut={match.out}
+        sealedHeld={match.own?.sealed ?? null}
+        emotes={match.own?.emotes}
         guessHeld={match.own?.guess ?? null}
         onGuess={match.guess}
         onReact={match.react}

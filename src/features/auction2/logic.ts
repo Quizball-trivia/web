@@ -55,10 +55,10 @@ export function quickBids(lot: Auction2Lot, seat: Auction2Seat, step: number): n
 }
 
 export type TournamentStage =
-  | { kind: 'intro'; progress: number }
+  | { kind: 'intro'; progress: number; remainingMs: number }
   | { kind: 'matchday'; matchday: number; progress: number; elapsedMs: number }
   /** The league table after `matchday` rounds. */
-  | { kind: 'table'; matchday: number }
+  | { kind: 'table'; matchday: number; remainingMs: number }
   /** The pause after a matchday's table in which the managers may change their tactic. */
   | { kind: 'change'; matchday: number; remainingMs: number }
   /** Both semi-finals at once (five or six managers), after the league and before the final. */
@@ -98,12 +98,12 @@ export function tournamentStageAt(
   semisOnPenalties = false
 ): TournamentStage {
   let at = Math.max(0, elapsedMs);
-  if (at < timeline.introMs) return { kind: 'intro', progress: at / timeline.introMs };
+  if (at < timeline.introMs) return { kind: 'intro', progress: at / timeline.introMs, remainingMs: timeline.introMs - at };
   at -= timeline.introMs;
   for (let matchday = 1; matchday <= matchdays; matchday++) {
     if (at < timeline.matchdayMs) return { kind: 'matchday', matchday, progress: at / timeline.matchdayMs, elapsedMs: at };
     at -= timeline.matchdayMs;
-    if (at < timeline.tableMs) return { kind: 'table', matchday };
+    if (at < timeline.tableMs) return { kind: 'table', matchday, remainingMs: timeline.tableMs - at };
     at -= timeline.tableMs;
     const changeMs = changeMsAfter(timeline, matchday, matchdays);
     if (at < changeMs) return { kind: 'change', matchday, remainingMs: changeMs - at };

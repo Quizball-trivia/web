@@ -105,8 +105,10 @@ interface Auction2MatchViewProps {
   note?: ReactNode;
   state: Auction2State;
   fixture: Auction2Fixture;
-  /** Length of the stage this match is replayed in. */
+  /** Length of the stage this match is replayed in, at normal speed. */
   stageMs: number;
+  /** How many times faster it plays (a friendly table's host). */
+  speed?: number;
   /** Server time (epoch ms) the stage began. */
   stageStartedAt: number;
   /** Server time now; re-rendered a few times a second for the board. The pitch reads its own clock. */
@@ -118,7 +120,7 @@ interface Auction2MatchViewProps {
 }
 
 /** One match, live: scoreboard, pitch, commentary and the numbers as they build. */
-export function Auction2MatchView({ state, fixture, stageMs, stageStartedAt, now, serverOffsetMs, selfSeatId, shootout = null, onScore, note }: Auction2MatchViewProps) {
+export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageStartedAt, now, serverOffsetMs, selfSeatId, shootout = null, onScore, note }: Auction2MatchViewProps) {
   const { t } = useLocale();
   const { playSfx } = useGameSounds();
   const home = state.seats.find((seat) => seat.seatId === fixture.homeSeatId) ?? null;
@@ -136,9 +138,9 @@ export function Auction2MatchView({ state, fixture, stageMs, stageStartedAt, now
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [fixture.fixtureId]
   );
-  const getElapsedMs = useCallback(() => Date.now() + serverOffsetMs - stageStartedAt, [serverOffsetMs, stageStartedAt]);
+  const getElapsedMs = useCallback(() => (Date.now() + serverOffsetMs - stageStartedAt) * speed, [serverOffsetMs, stageStartedAt, speed]);
 
-  const elapsed = now - stageStartedAt;
+  const elapsed = (now - stageStartedAt) * speed;
   const clock = clockAt(script, elapsed);
   const score = scoreAt(script, fixture, elapsed);
   useEffect(() => { onScore?.(score.home, score.away); }, [onScore, score.home, score.away]);

@@ -4,14 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LAST_AUCTION_MATCH_KEY, useAuctionActiveMatchStore } from '@/stores/auctionActiveMatch.store';
 import { reconnectSocket } from '@/lib/realtime/socket-client';
 import { useRealtimeMatchSocket } from '@/lib/realtime/useRealtimeConnection';
-import { REACTION_EVERY_MS, awaitResultOf, paceServer } from './pace';
+import { REACTION_EVERY_MS } from './pace';
 import type {
   Auction2FinishedPayload,
   Auction2FormationName,
   Auction2PriceBand,
   Auction2ReactionKind,
   Auction2ReactionPayload,
-  Auction2SkipStage,
   Auction2Tactic,
   Auction2Seat,
   Auction2State,
@@ -56,10 +55,8 @@ export interface UseAuction2MatchResult {
   guess?: (band: Auction2PriceBand) => void;
   /** A reaction for the room. At most one every two seconds: more are dropped here. */
   react?: (kind: Auction2ReactionKind) => void;
-  /** Ask for (or agree to) the fast forward of a part of the league. */
-  skip?: (stage: Auction2SkipStage) => void;
-  /** Leave the league for the result: the seat frees at once, the place and rewards are settled as if he had stayed. */
-  leaveLeague?: () => void;
+  /** The host of a friendly table: how fast the league plays. */
+  setSpeed?: (speed: number) => void;
   /** The reactions the room has just seen, oldest first (each drops out a few seconds after it came). */
   reactions?: Auction2ReactionPayload[];
   /** Forget the match on this screen (after it ended, before queueing again). */
@@ -319,20 +316,10 @@ export function useAuction2Match(params: {
     socket.emit('auction2:react', { matchId: current.matchId, kind });
   }, [socket]);
 
-  const skip = useCallback((stage: Auction2SkipStage) => {
+  const setSpeed = useCallback((speed: number) => {
     const current = stateRef.current;
     if (!current) return;
-    socket.emit('auction2:skip', { matchId: current.matchId, stage });
-  }, [socket]);
-
-  /** During the league the server takes a forfeit as "left the replay": nothing is lost, the seat frees. */
-  const leaveLeague = useCallback(() => {
-    const current = stateRef.current;
-    if (!current || current.phase !== 'tournament') return;
-    // Only where the server will hand the podium back to someone who left (it tells so by speaking the new rules).
-    if (paceServer(current)) awaitResultOf(current.matchId);
-    socket.emit('auction2:forfeit', { matchId: current.matchId });
-    forgetActiveAuctionMatch();
+    socket.emit('auction2:speed', { matchId: current.matchId, speed });
   }, [socket]);
 
   const selfSeat = useMemo(
@@ -342,7 +329,7 @@ export function useAuction2Match(params: {
 
   // Signed out while the screen stayed up: the match that was on it belongs to nobody here.
   if (!enabled) return { state: null, selfSeat: null, lastEvent: null, serverOffsetMs, finished: null, error: null, refusedAt: NOTHING_REFUSED, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, reset, own: null, lost: null };
-  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, refusedAt, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, guess, react, skip, leaveLeague, reactions, reset, own, lost };
+  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, refusedAt, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, guess, react, setSpeed, reactions, reset, own, lost };
 }
 
 /** Re-renders on an interval and returns the server's current time; for countdowns and the league replay. */

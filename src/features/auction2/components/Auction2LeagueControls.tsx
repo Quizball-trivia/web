@@ -1,82 +1,83 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { FastForward, LogOut, Search } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Gauge, Search } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { poppins } from '@/features/auction/constants/auction.constants';
-import { AuctionPrimaryButton } from '@/features/auction/components/shared/AuctionPrimaryButton';
 import { GuestResultsCta } from '@/features/friend/components/GuestResultsCta';
 import { seatOf } from '../logic';
-import { REACTION_SHOWN_MS, bestScouts } from '../pace';
-import type { Auction2FinishedPayload, Auction2ReactionKind, Auction2ReactionPayload, Auction2SkipStage, Auction2State } from '../types';
+import { LEAGUE_SPEEDS, REACTION_SHOWN_MS, bestScouts } from '../pace';
+import type { Auction2FinishedPayload, Auction2ReactionKind, Auction2ReactionPayload, Auction2State } from '../types';
 import { SeatAvatar } from './Auction2Bits';
 import { ReactionBar, ReactionChip, useMutedReactions } from './Auction2RoomExtras';
 
 const heavy = { ...poppins, fontWeight: 900 } as const;
 
-/**
- * What a manager can do about the league besides watch it: send it ahead (when every manager agrees), leave for his
- * result, and react. `skipStage` is the part a fast forward would skip right now, null when there is none.
- */
-export function LeagueControls({ state, selfSeatId, skipStage, onSkip, onAskLeave, onReact, reactions }: {
+/** What a manager can do about the league besides watch it: react; and, for the host of a friendly table, set how fast it plays. */
+export function LeagueControls({ state, selfSeatId, onSpeed, onReact, reactions, emotes }: {
   state: Auction2State;
   selfSeatId: string;
-  skipStage: Auction2SkipStage | null;
-  onSkip?: (stage: Auction2SkipStage) => void;
-  onAskLeave?: () => void;
+  onSpeed?: (speed: number) => void;
   onReact?: (kind: Auction2ReactionKind) => void;
   reactions?: Auction2ReactionPayload[];
+  emotes?: readonly Auction2ReactionKind[];
 }) {
   const { t } = useLocale();
   const [muted, setMuted] = useMutedReactions();
-  // Pressed here, before the server's answer: the button must not offer itself twice.
-  const [pressed, setPressed] = useState<Auction2SkipStage | null>(null);
-  const asked = state.skip && state.skip.stage === skipStage ? state.skip : null;
-  const wanted = skipStage !== null && (Boolean(asked?.seatIds.includes(selfSeatId)) || pressed === skipStage);
-  const label = skipStage === 'intro' ? t('auction2.introReady') : skipStage === 'final' ? t('auction2.skipFinal') : t('auction2.fastForward');
+  const speed = state.tournamentTimeline.speed ?? 1;
+  const host = state.friendly ? seatOf(state, state.hostSeatId ?? null) : null;
+  const mine = host?.seatId === selfSeatId;
   return (
     <div className="flex flex-col gap-2" style={poppins}>
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        {skipStage && onSkip && (
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.96 }}
-            disabled={wanted}
-            onClick={() => { setPressed(skipStage); onSkip(skipStage); }}
-            title={skipStage === 'league' ? t('auction2.fastForwardHint') : undefined}
-            className={`flex h-10 items-center gap-2 rounded-full border-2 px-4 text-sm uppercase transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow ${wanted ? 'border-brand-yellow/50 bg-brand-yellow/10 text-brand-yellow' : 'border-brand-yellow bg-brand-yellow text-black hover:bg-brand-yellow/90'}`}
-            style={heavy}
-            data-league-skip={skipStage}
-          >
-            <FastForward className="size-4 shrink-0" aria-hidden="true" />
-            {wanted && !asked ? t('auction2.skipWaiting') : label}
-          </motion.button>
-        )}
-        {onAskLeave && (
-          <button
-            type="button"
-            onClick={onAskLeave}
-            className="flex h-10 items-center gap-2 rounded-full border-2 border-white/15 bg-black/30 px-4 text-sm uppercase text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            style={heavy}
-            data-league-leave
-          >
-            <LogOut className="size-4 shrink-0" aria-hidden="true" />
-            {t('auction2.leaveForResult')}
-          </button>
-        )}
-      </div>
-      {/* Who wants it so far, as soon as anybody does: everyone sees the same count. */}
-      <p className="h-4 text-center text-xs tabular-nums text-white/70" role="status">
-        {asked ? t('auction2.skipVotes', { count: asked.seatIds.length, total: asked.needed }) : skipStage === 'league' && !wanted ? t('auction2.fastForwardHint') : ''}
-      </p>
+      {host && onSpeed && (
+        <div className="flex flex-wrap items-center justify-center gap-2" data-league-speed={speed}>
+          <span className="flex items-center gap-1.5 text-xs uppercase text-white/70"><Gauge className="size-4" aria-hidden="true" />{t('auction2.speedTitle')}</span>
+          {mine ? (
+            <span className="flex gap-1 rounded-full bg-black/40 p-1" role="group" aria-label={t('auction2.speedTitle')}>
+              {LEAGUE_SPEEDS.map((value) => (
+                <button key={value} type="button" aria-pressed={speed === value} onClick={() => onSpeed(value)}
+                  className={`h-8 min-w-11 rounded-full px-3 text-sm tabular-nums transition ${speed === value ? 'bg-brand-yellow text-black' : 'text-white hover:bg-white/10'}`} style={heavy}>{value}×</button>
+              ))}
+            </span>
+          ) : (
+            <span className="text-xs text-white/70"><span className="text-white" style={heavy}>{speed}×</span> · {t('auction2.speedHost', { name: host.displayName })}</span>
+          )}
+        </div>
+      )}
       {onReact && (
         <div className="flex flex-col items-center gap-1.5">
-          <ReactionBar onReact={onReact} muted={muted} onMuted={setMuted} />
+          <ReactionBar onReact={onReact} muted={muted} onMuted={setMuted} owned={emotes} />
           {!muted && <LeagueReactions state={state} reactions={reactions} />}
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * What starts next and in how many seconds, on every screen the league only passes through. In the last three seconds
+ * before a match begins (`big`) the number counts down over the whole screen.
+ */
+export function StartsIn({ label, remainingMs, big = false }: { label: string; remainingMs: number; big?: boolean }) {
+  const still = useReducedMotion();
+  const seconds = Math.max(1, Math.ceil(remainingMs / 1000));
+  return (
+    <>
+      <p className="mx-auto flex items-center gap-2.5 rounded-full border-2 border-brand-yellow/50 bg-black/40 py-1 pl-4 pr-1 text-sm text-white" style={poppins} role="timer" data-starts-in={seconds}>
+        {label}
+        <span className={`grid h-8 min-w-8 place-items-center rounded-full px-2 text-lg tabular-nums ${seconds <= 3 ? 'bg-brand-red text-white' : 'bg-brand-yellow text-black'}`} style={heavy}>{seconds}</span>
+      </p>
+      <AnimatePresence>
+        {big && seconds <= 3 && (
+          <motion.div key="count" className="pointer-events-none fixed inset-0 z-[90] flex flex-col items-center justify-center gap-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-hidden="true">
+            <span className="rounded-full bg-black/70 px-5 py-1.5 text-base uppercase text-white sm:text-xl" style={heavy}>{label}</span>
+            <motion.span key={seconds} initial={still ? false : { scale: 2.2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 20 }}
+              className="text-[9rem] leading-none tabular-nums text-brand-yellow drop-shadow-[0_6px_30px_rgba(0,0,0,0.9)] sm:text-[14rem]" style={heavy}>{seconds}</motion.span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
 
@@ -117,51 +118,6 @@ function LeagueReactions({ state, reactions }: { state: Auction2State; reactions
         })}
       </AnimatePresence>
     </div>
-  );
-}
-
-/** "Leave and get the result": what it means, said before it is done. */
-export function LeaveLeagueDialog({ open, onLeave, onStay }: { open: boolean; onLeave: () => void; onStay: () => void }) {
-  const { t } = useLocale();
-  const stay = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onStay(); };
-    window.addEventListener('keydown', onKey);
-    stay.current?.querySelector('button')?.focus();
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onStay]);
-  return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="fixed inset-0 z-[120] flex items-end justify-center bg-black/70 p-3 sm:items-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onStay}
-        >
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={t('auction2.leaveForResult')}
-            initial={{ y: 24, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 16, opacity: 0 }}
-            onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-md rounded-3xl border-2 border-white/10 bg-surface-page-alt p-5 text-center shadow-2xl"
-            style={poppins}
-          >
-            <h2 className="text-lg uppercase text-white" style={heavy}>{t('auction2.leaveForResult')}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-white/75">{t('auction2.leaveForResultHint')}</p>
-            <div ref={stay} className="mt-4 flex flex-col gap-2 sm:flex-row-reverse">
-              <AuctionPrimaryButton onClick={onLeave}>{t('auction2.leaveForResultConfirm')}</AuctionPrimaryButton>
-              <AuctionPrimaryButton onClick={onStay} variant="outline">{t('auction2.keepWatching')}</AuctionPrimaryButton>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
   );
 }
 

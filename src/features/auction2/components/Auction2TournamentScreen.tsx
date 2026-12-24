@@ -28,11 +28,10 @@ import {
   tournamentStats,
 } from '../logic';
 import { paceServer } from '../pace';
-import { BestScoutCard, CoinsNote, LeagueControls } from './Auction2LeagueControls';
+import { BestScoutCard, CoinsNote, LeagueControls, StartsIn } from './Auction2LeagueControls';
 import type {
   Auction2ReactionKind,
   Auction2ReactionPayload,
-  Auction2SkipStage,
   Auction2Tactic,
   Auction2AwardRow,
   Auction2FinishedPayload,
@@ -79,10 +78,12 @@ interface Auction2TournamentScreenProps {
   onCreateRoom?: () => void;
   onPlayAgain: () => void;
   onExit: () => void;
-  /** Ask for the fast forward of a part of the league (it happens when every manager still watching has). */
-  onSkip?: (stage: Auction2SkipStage) => void;
-  /** "Leave and get the result": the caller asks him to confirm. */
-  onAskLeave?: () => void;
+  /** What the match did to each seat's Elo, once it is known. */
+  eloDeltas?: Record<string, number>;
+  /** The host of a friendly table sets how fast the league plays. */
+  onSpeed?: (speed: number) => void;
+  /** Every emote this manager has, once he has bought any. */
+  emotes?: readonly Auction2ReactionKind[];
   onReact?: (kind: Auction2ReactionKind) => void;
   reactions?: Auction2ReactionPayload[];
 }
@@ -112,8 +113,9 @@ export function Auction2TournamentScreen({
   onCreateRoom,
   onPlayAgain,
   onExit,
-  onSkip,
-  onAskLeave,
+  eloDeltas,
+  onSpeed,
+  emotes,
   onReact,
   reactions,
 }: Auction2TournamentScreenProps) {
@@ -127,6 +129,8 @@ export function Auction2TournamentScreen({
   const now = useServerNow(serverOffsetMs, 150, !replayOver);
   // A finished match (or one with no start time) shows the end; nobody is made to sit through a replay twice.
   const timeline = state.tournamentTimeline;
+  // The match animations are drawn at normal speed and played that many times faster.
+  const speed = timeline.speed ?? 1;
   const onPenalties = Boolean(tournament.final.penalties);
   // Five or six managers: semi-finals between the league and the final.
   const semis = tournament.semis ?? [];
@@ -161,11 +165,11 @@ export function Auction2TournamentScreen({
     return [fixture.fixtureId, buildMatchScript(
       fixture,
       [teamOf(fixture, home, fixture.homeSeatId, home?.required ?? state.required), teamOf(fixture, away, fixture.awaySeatId, away?.required ?? state.required)],
-      fixture.stage === 'semi' ? timeline.semiMs ?? timeline.matchdayMs : timeline.matchdayMs
+      (fixture.stage === 'semi' ? timeline.semiMs ?? timeline.matchdayMs : timeline.matchdayMs) * speed
     )] as const;
     // The squads are fixed once the league starts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  })), [tournament, timeline.matchdayMs, timeline.semiMs]);
+  })), [tournament, timeline.matchdayMs, timeline.semiMs, speed]);
   const [liveScore, setLiveScore] = useState<{ fixtureId: string; home: number; away: number } | null>(null);
   const finalId = tournament.final.fixtureId;
   const onFinalScore = useCallback((home: number, away: number) => setLiveScore((old) => (old && old.fixtureId === finalId && old.home === home && old.away === away ? old : { fixtureId: finalId, home, away })), [finalId]);
@@ -186,11 +190,16 @@ export function Auction2TournamentScreen({
   // More than the ranked four: the squads are shown smaller, so the whole table fits.
   const bigTable = state.seats.length > 4;
   const nameOf = (seatId: string) => seatOf(state, seatId)?.displayName ?? '';
-  // The part a fast forward would skip right now: the squads and market report; the league up to its last table;
-  // from that table on, everything up to the closing screen.
-  const skipStage: Auction2SkipStage | null = stage.kind === 'intro' ? 'intro'
-    : stage.kind === 'matchday' || ((stage.kind === 'table' || stage.kind === 'change') && stage.matchday < matchdays) ? 'league'
-      : stage.kind === 'awards' || stage.kind === 'done' ? null : 'final';
+  // What the league is on its way to, on every screen it only passes through.
+  const upNext: { label: string; ms: number; big: boolean } | null = stage.kind === 'intro'
+    ? marketShown || !timeline.marketMs
+      ? { label: t('auction2.startsLeague'), ms: stage.remainingMs, big: true }
+      : { label: t('auction2.startsMarket'), ms: stage.remainingMs - timeline.marketMs, big: false }
+    : stage.kind === 'table' || stage.kind === 'change'
+      ? stage.kind === 'table' && changeMsAfter(timeline, stage.matchday, matchdays) > 0
+        ? { label: t(stage.matchday >= matchdays && !inFinal ? (hasSemis ? 'auction2.startsSemis' : 'auction2.startsFinal') : 'auction2.startsTalk'), ms: stage.remainingMs + (stage.matchday >= matchdays && !inFinal ? changeMsAfter(timeline, stage.matchday, matchdays) : 0), big: false }
+        : { label: stage.matchday < matchdays ? t('auction2.startsMatchday', { n: stage.matchday + 1 }) : t(hasSemis ? 'auction2.startsSemis' : 'auction2.startsFinal'), ms: stage.remainingMs, big: true }
+      : null;
   // Only for a manager with a seat he is still in, while the league is being shown, on a server that knows how.
   const controls = state.phase === 'tournament' && selfSeat && !selfSeat.forfeited && paceServer(state) && stage.kind !== 'awards' && stage.kind !== 'done';
   // His league place once the league is over: final for anyone who is not playing on.
@@ -214,13 +223,13 @@ export function Auction2TournamentScreen({
             key={state.matchId}
             state={state}
             selfSeatId={selfSeat.seatId}
-            skipStage={skipStage}
-            onSkip={onSkip}
-            onAskLeave={onAskLeave}
+            onSpeed={onSpeed}
+            emotes={emotes}
             onReact={onReact}
             reactions={reactions}
           />
         )}
+        {upNext && <StartsIn label={upNext.label} remainingMs={upNext.ms} big={upNext.big} />}
         {(stage.kind === 'matchday' || stage.kind === 'table') && <RoundLine tournament={tournament} matchday={stage.matchday} />}
         {stage.kind === 'change' && !watchingFinal && <RoundLine tournament={tournament} matchday={stage.matchday + 1} upcoming />}
 
@@ -282,7 +291,7 @@ export function Auction2TournamentScreen({
           const minute = Math.min(90, Math.floor((stage.elapsedMs / (timeline.matchdayMs * 0.88)) * 90));
           const scoreOf = (fixture: Auction2Fixture) => {
             const script = scripts.get(fixture.fixtureId);
-            return script ? scoreAt(script, fixture, stage.elapsedMs) : scoreAtMinute(fixture, minute);
+            return script ? scoreAt(script, fixture, stage.elapsedMs * speed) : scoreAtMinute(fixture, minute);
           };
           const mineScore = liveScore && liveScore.fixtureId === mine.fixtureId ? liveScore : { home: 0, away: 0 };
           const others = fixtures.filter((fixture) => fixture !== mine);
@@ -302,7 +311,8 @@ export function Auction2TournamentScreen({
                   key={mine.fixtureId}
                   state={state}
                   fixture={mine}
-                  stageMs={timeline.matchdayMs}
+                  stageMs={timeline.matchdayMs * speed}
+                  speed={speed}
                   stageStartedAt={matchdayStartedAt(stage.matchday)}
                   now={now}
                   serverOffsetMs={serverOffsetMs}
@@ -328,7 +338,8 @@ export function Auction2TournamentScreen({
                     script={scripts.get(fixture.fixtureId) ?? null}
                     // A big table has several other games: their scores, without a pitch each.
                     pitch={others.length <= 2}
-                    elapsedMs={stage.elapsedMs}
+                    elapsedMs={stage.elapsedMs * speed}
+                    speed={speed}
                     stageStartedAt={matchdayStartedAt(stage.matchday)}
                     serverOffsetMs={serverOffsetMs}
                   />
@@ -370,7 +381,7 @@ export function Auction2TournamentScreen({
             )}
             {state.transferWindow && stage.matchday === state.transferWindow.matchday + 1 && <Auction2TransferNews state={state} />}
             {watchingFinal && settledPlace !== null && (
-              // Not in the final: his league is over and his place is known. Said outright, with the way out next to it.
+              // Not in the final: his league is over and his place is known. Said outright.
               <div className="flex flex-col items-center gap-3 rounded-3xl border border-brand-yellow/40 bg-brand-yellow/10 px-4 py-4 text-center" role="status" data-league-settled>
                 <p className="text-4xl tabular-nums text-brand-yellow" style={{ ...poppins, fontWeight: 900 }}>#{settledPlace}</p>
                 <p className="text-sm text-white/85" style={poppins}>{t('auction2.leagueSettled', { n: settledPlace })}</p>
@@ -378,7 +389,6 @@ export function Auction2TournamentScreen({
             )}
             {watchingFinal && (hasSemis ? <WatchSemisNote state={state} semis={semis} /> : <WatchFinalNote state={state} tournament={tournament} />)}
             <div className="mx-auto flex w-full max-w-xs flex-col items-center gap-1.5">
-              <p className="text-xs tabular-nums text-white/70" style={poppins} role="timer">{Math.ceil(stage.remainingMs / 1000)}</p>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                 <div className={`h-full rounded-full transition-[width] duration-200 ${stage.remainingMs < 3000 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${Math.min(100, (stage.remainingMs / Math.max(1, changeMsAfter(timeline, stage.matchday, matchdays))) * 100)}%` }} />
               </div>
@@ -411,7 +421,8 @@ export function Auction2TournamentScreen({
                   <Auction2MatchView
                     state={state}
                     fixture={fixture}
-                    stageMs={semiMs}
+                    stageMs={semiMs * speed}
+                    speed={speed}
                     stageStartedAt={leagueEndsAt}
                     now={now}
                     serverOffsetMs={serverOffsetMs}
@@ -432,7 +443,8 @@ export function Auction2TournamentScreen({
             key={tournament.final.fixtureId}
             state={state}
             fixture={tournament.final}
-            stageMs={timeline.finalMs}
+            stageMs={timeline.finalMs * speed}
+            speed={speed}
             stageStartedAt={finalStartsAt}
             now={now}
             serverOffsetMs={serverOffsetMs}
@@ -445,7 +457,7 @@ export function Auction2TournamentScreen({
         {(stage.kind === 'awards' || stage.kind === 'done') && (
           // One closing screen: the podium, the final, the awards and the numbers. The buttons arrive when the match closes.
           <div className="flex flex-col gap-4">
-            <Auction2Podium state={state} tournament={tournament} selfSeatId={self} selfCustomization={selfCustomization}
+            <Auction2Podium state={state} tournament={tournament} selfSeatId={self} selfCustomization={selfCustomization} eloDeltas={eloDeltas}
               finished={rankResult && finished ? { ...finished, auctionPoints: null } : finished} />
             {rankResult}
             <CoinsNote finished={finished} friendly={Boolean(state.friendly)} />
@@ -492,20 +504,22 @@ export function Auction2TournamentScreen({
 }
 
 /** The game the viewer is not watching, as a live score line. */
-function OtherMatch({ state, fixture, score, script, pitch = true, elapsedMs, stageStartedAt, serverOffsetMs }: {
+function OtherMatch({ state, fixture, score, script, pitch = true, elapsedMs, speed, stageStartedAt, serverOffsetMs }: {
   /** Draw the game's own small pitch under the score. */
   pitch?: boolean;
   state: Auction2State;
   fixture: Auction2Fixture;
   score: { home: number; away: number };
   script: MatchScript | null;
+  /** At normal speed, like the script. */
   elapsedMs: number;
+  speed: number;
   stageStartedAt: number;
   serverOffsetMs: number;
 }) {
   const { t } = useLocale();
   // The same replay the two managers in it are watching, on its own clock.
-  const getElapsedMs = useCallback(() => Date.now() + serverOffsetMs - stageStartedAt, [serverOffsetMs, stageStartedAt]);
+  const getElapsedMs = useCallback(() => (Date.now() + serverOffsetMs - stageStartedAt) * speed, [serverOffsetMs, stageStartedAt, speed]);
   const colors = useMemo<[string, string]>(
     () => [colorOfSeat(state, fixture.homeSeatId), colorOfSeat(state, fixture.awaySeatId)],
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -22,6 +22,7 @@ import { useServerNow } from '../useAuction2Match';
 import { CardPositions, FootballerPhoto, RatingChip, SeatAvatar, VersionTag } from './Auction2Bits';
 import { SquadOnPitch } from './Auction2SetupScreens';
 import { AuctionRoom } from './AuctionRoom';
+import { SilentAnnouncement, SilentControls, SilentReveal, useSilentReveal } from './Auction2SilentLot';
 import { useWebGL } from '@/features/zone-match/zoneMatch3d.webgl';
 
 interface Auction2BiddingScreenProps {
@@ -36,12 +37,30 @@ interface Auction2BiddingScreenProps {
   /** "Guess the price", for a manager who cannot bid on the lot: his answer as the server holds it, and how to give one. */
   guessHeld?: { lotId: string; min: number; max: number | null } | null;
   onGuess?: (band: Auction2PriceBand) => void;
+  /** The silent auction: the number he has written, as the server holds it. */
+  sealedHeld?: { lotId: string; amount: number } | null;
+  /** Every emote he has, once he has bought any. */
+  emotes?: readonly Auction2ReactionKind[];
   /** Reactions: how to send one, and what the room has just seen. */
   onReact?: (kind: Auction2ReactionKind) => void;
   reactions?: Auction2ReactionPayload[];
 }
 
-export function Auction2BiddingScreen({
+/** The bidding, with the numbers of a silent auction opened over it before their sale goes on. */
+export function Auction2BiddingScreen(props: Auction2BiddingScreenProps) {
+  const { shown, opened } = useSilentReveal(props.state);
+  const lot = shown.currentLot;
+  const held = shown !== props.state;
+  return (
+    <div className="relative">
+      <BiddingRoom {...props} state={shown} selfSeat={held ? seatOf(shown, props.selfSeat?.seatId ?? null) : props.selfSeat} />
+      {lot?.silent && <SilentAnnouncement key={lot.lotId} lot={lot} serverOffsetMs={props.serverOffsetMs} />}
+      <SilentReveal state={props.state} lot={opened} selfSeatId={props.selfSeat?.seatId ?? null} />
+    </div>
+  );
+}
+
+function BiddingRoom({
   state,
   selfSeat,
   serverOffsetMs,
@@ -51,6 +70,8 @@ export function Auction2BiddingScreen({
   onOut,
   guessHeld = null,
   onGuess,
+  sealedHeld = null,
+  emotes,
   onReact,
   reactions,
 }: Auction2BiddingScreenProps) {
@@ -193,7 +214,7 @@ export function Auction2BiddingScreen({
   const dock = (
     <>
             {lot ? (
-              <RoomDock state={state} lot={lot} selfSeat={selfSeat} errorMessage={errorMessage} onBid={onBid} onOut={onOut} guessHeld={guessHeld} onGuess={guessing} />
+              <RoomDock state={state} lot={lot} selfSeat={selfSeat} errorMessage={errorMessage} onBid={onBid} onOut={onOut} guessHeld={guessHeld} onGuess={guessing} sealedHeld={sealedHeld} />
             ) : (
               <div className="flex items-center justify-center gap-3 py-3 text-white">
                 <div className="size-6 animate-spin rounded-full border-[3px] border-white/15 border-t-brand-yellow" />
@@ -288,7 +309,7 @@ export function Auction2BiddingScreen({
               {reacting && (
                 <div className="relative shrink-0">
                   {/* Wide: the whole row. Narrow: one button that opens it over the room. */}
-                  <ReactionBar onReact={reacting} muted={muted} onMuted={mute} className="hidden @3xl:flex" />
+                  <ReactionBar onReact={reacting} muted={muted} onMuted={mute} owned={emotes} className="hidden @3xl:flex" />
                   <button
                     type="button"
                     onClick={() => setReactOpen((open) => !open)}
@@ -306,7 +327,7 @@ export function Auction2BiddingScreen({
                         exit={{ opacity: 0, y: 4 }}
                         className="absolute bottom-full right-0 mb-2 rounded-full border-2 border-white/10 bg-surface-page-alt/95 p-1 shadow-lg @3xl:hidden"
                       >
-                        <ReactionBar onReact={(kind) => { reacting(kind); setReactOpen(false); }} muted={muted} onMuted={mute} />
+                        <ReactionBar onReact={(kind) => { reacting(kind); setReactOpen(false); }} muted={muted} onMuted={mute} owned={emotes} />
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -425,6 +446,7 @@ export function Auction2BiddingScreen({
                 photoGone={flying || landed}
                 guessHeld={guessHeld}
                 onGuess={guessing}
+                sealedHeld={sealedHeld}
               />
             ) : (
               <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center text-white">
@@ -458,7 +480,7 @@ export { clockTotalMs };
 
 function LotClock({ lot, totalMs, serverOffsetMs, wide = false }: { lot: Auction2Lot; totalMs: number; serverOffsetMs: number; wide?: boolean }) {
   const now = useServerNow(serverOffsetMs, 100, true);
-  return <Clock wide={wide} remainingMs={lot.clockEndsAt ? Math.max(0, Date.parse(lot.clockEndsAt) - now) : 0} totalMs={totalMs} />;
+  return <Clock wide={wide} remainingMs={lot.clockEndsAt ? Math.min(totalMs, Math.max(0, Date.parse(lot.clockEndsAt) - now)) : 0} totalMs={totalMs} />;
 }
 
 /** The bar at the bottom of the room: who is on the block, the price, and the manager's buttons. */
@@ -471,7 +493,9 @@ function RoomDock({
   onOut,
   guessHeld,
   onGuess,
+  sealedHeld,
 }: {
+  sealedHeld?: { lotId: string; amount: number } | null;
   state: Auction2State;
   lot: Auction2Lot;
   selfSeat: Auction2Seat | null;
@@ -507,8 +531,10 @@ function RoomDock({
         <div className="shrink-0 text-right" role="status" aria-live="polite">
           {bidding ? (
             <>
+              {lot.silent ? <p className="text-base uppercase leading-none text-brand-yellow @2xl:text-xl" style={heavy}>{t('auction2.silentTitle')}</p> : <>
               <p className="text-xl leading-none tabular-nums text-brand-yellow @2xl:text-2xl" style={heavy}>{leader ? formatMoney(lot.highestBid) : '—'}</p>
               <p className="mt-0.5 text-[11px] text-white/65 @2xl:text-xs" style={poppins}>{leader ? leader.displayName : t('auction2.noBids')}</p>
+              </>}
             </>
           ) : lot.resolution === 'unsold' ? (
             <p className="text-base uppercase text-white @2xl:text-lg" style={poppins}>{t('auction2.unsold')}</p>
@@ -525,7 +551,9 @@ function RoomDock({
         </div>
       </div>
 
-      {bidding && status === 'can_bid' && selfSeat ? (
+      {bidding && lot.silent && selfSeat && lot.eligibleSeatIds.includes(selfSeat.seatId) ? (
+        <SilentControls key={lot.lotId} state={state} lot={lot} seat={selfSeat} held={sealedHeld?.lotId === lot.lotId ? sealedHeld.amount : null} onBid={onBid} onPass={onOut} />
+      ) : bidding && status === 'can_bid' && selfSeat ? (
         <BidControls key={lot.lotId} lot={lot} seat={selfSeat} step={state.rules.bidStep} minPlayerCost={state.rules.minBid} onBid={onBid} onOut={onOut} />
       ) : (
         <>
@@ -623,6 +651,9 @@ function SeatStrip({
               </span>
               <span className="mt-1 flex items-center gap-2 text-[11px] tabular-nums text-white/70 sm:text-xs" style={poppins}>
                 <span className="text-brand-green">{formatMoney(seat.budget)}</span>
+                {lot?.resolution === 'unsold' && lot.penalties.filter((penalty) => penalty.seatId === seat.seatId).map((penalty) => (
+                  <span key={penalty.seatId} className="rounded-md bg-brand-red px-1.5 text-white" data-penalty={seat.seatId}>−{formatMoney(penalty.amount)}</span>
+                ))}
                 <span>{squadCount(seat)}/{total}</span>
                 {average !== null && <span className="text-white/50">{average.toFixed(1)}</span>}
               </span>
@@ -655,7 +686,9 @@ function LotPanel({
   photoGone,
   guessHeld,
   onGuess,
+  sealedHeld,
 }: {
+  sealedHeld?: { lotId: string; amount: number } | null;
   guessHeld?: { lotId: string; min: number; max: number | null } | null;
   onGuess?: ((band: Auction2PriceBand) => void) | null;
   /** The player's picture on the block: where his flight to the squad starts. */
@@ -673,7 +706,7 @@ function LotPanel({
   const { t } = useLocale();
   const bidding = lot.resolution === null;
   const now = useServerNow(serverOffsetMs, 100, bidding);
-  const remainingMs = bidding && lot.clockEndsAt ? Math.max(0, Date.parse(lot.clockEndsAt) - now) : 0;
+  const remainingMs = bidding && lot.clockEndsAt ? Math.min(clockTotalMs(state.rules, lot), Math.max(0, Date.parse(lot.clockEndsAt) - now)) : 0;
   const leader = seatOf(state, lot.highestBidderSeatId);
   const winner = seatOf(state, lot.winnerSeatId);
   const status = myLotStatus(selfSeat, lot);
@@ -740,7 +773,9 @@ function LotPanel({
               </p>
             </div>
 
-            {status === 'can_bid' && selfSeat ? (
+            {lot.silent && selfSeat && lot.eligibleSeatIds.includes(selfSeat.seatId) ? (
+              <SilentControls key={lot.lotId} state={state} lot={lot} seat={selfSeat} held={sealedHeld?.lotId === lot.lotId ? sealedHeld.amount : null} onBid={onBid} onPass={onOut} />
+            ) : status === 'can_bid' && selfSeat ? (
               <BidControls key={lot.lotId} lot={lot} seat={selfSeat} step={state.rules.bidStep} minPlayerCost={state.rules.minBid} onBid={onBid} onOut={onOut} />
             ) : (
               <div className="flex flex-col gap-2">

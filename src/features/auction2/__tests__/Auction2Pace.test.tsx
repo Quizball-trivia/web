@@ -49,7 +49,7 @@ function match(state: Auction2State, overrides: Partial<UseAuction2MatchResult> 
   return {
     state, selfSeat: state.seats[0], lastEvent: null, serverOffsetMs: 0, finished: null, error: null, refusedAt: { tactic: null, transfer: null },
     bid: vi.fn(), out: vi.fn(), setFormation: vi.fn(), setTactic: vi.fn(), setTransfer: vi.fn(), setLineup: vi.fn(), forfeit: vi.fn(), reset: vi.fn(), own: null, lost: null,
-    guess: vi.fn(), react: vi.fn(), skip: vi.fn(), leaveLeague: vi.fn(), reactions: [],
+    guess: vi.fn(), react: vi.fn(), setSpeed: vi.fn(), reactions: [],
     ...overrides,
   };
 }
@@ -136,59 +136,45 @@ function league(elapsedMs: number, overrides: Partial<Auction2State> = {}): Auct
   };
 }
 
-describe('the league is optional to watch', () => {
-  it('offers the fast forward during a matchday, and shows how many want it', () => {
-    const state = league(30_000);
-    const { result, view } = show(state);
-    fireEvent.click(view.container.querySelector('[data-league-skip="league"]')!);
-    expect(result.skip).toHaveBeenCalledWith('league');
-    view.unmount();
-    const asked = league(30_000, { skip: { stage: 'league', seatIds: [state.seats[0].seatId, state.seats[2].seatId], needed: 4 } });
-    const again = show(asked);
-    expect(screen.getByText('auction2.skipVotes {"count":2,"total":4}')).toBeTruthy();
-    // He has already asked: the button does not offer itself again.
-    expect((again.view.container.querySelector('[data-league-skip="league"]') as HTMLButtonElement).disabled).toBe(true);
-  });
-
-  it('lets everyone ready move on from the squads, and skip to the result from the last table on', () => {
-    const intro = show(league(2_000));
-    fireEvent.click(intro.view.container.querySelector('[data-league-skip="intro"]')!);
-    expect(intro.result.skip).toHaveBeenCalledWith('intro');
-    intro.view.unmount();
-    // The table after the sixth matchday: what is left is the talk and the final.
-    const lastTable = 26_000 + 6 * 47_000 + 5 * 10_000 - 7_000 + 100;
-    const late = show(league(lastTable));
-    expect(late.view.container.querySelector('[data-league-skip="final"]')).toBeTruthy();
-    expect(late.view.container.querySelector('[data-league-skip="league"]')).toBeNull();
-  });
-
-  it('leaves for the result only after saying what that means: the seat frees, the place and rewards stand', () => {
-    const { result, onExit, view } = show(league(30_000));
-    fireEvent.click(view.container.querySelector('[data-league-leave]')!);
-    expect(screen.getByText('auction2.leaveForResultHint')).toBeTruthy();
-    expect(result.leaveLeague).not.toHaveBeenCalled();
-    // Staying is one tap, and does nothing to the seat.
-    fireEvent.click(screen.getByText('auction2.keepWatching'));
-    expect(result.leaveLeague).not.toHaveBeenCalled();
-    expect(onExit).not.toHaveBeenCalled();
-    // The way out at the corner of the screen asks the same question, instead of just closing the page.
-    fireEvent.click(screen.getAllByLabelText('auction2.leaveForResult').find((element) => element.tagName === 'BUTTON')!);
-    fireEvent.click(screen.getAllByText('auction2.leaveForResultConfirm').at(-1)!);
-    expect(result.leaveLeague).toHaveBeenCalledTimes(1);
-    expect(result.reset).toHaveBeenCalledTimes(1);
+describe('the league', () => {
+  it('cannot be skipped or sent ahead in ranked, and the corner is just the way out', () => {
+    const { onExit, view } = show(league(30_000));
+    expect(view.container.querySelector('[data-league-skip], [data-league-leave], [data-league-speed]')).toBeNull();
+    fireEvent.click(screen.getByLabelText('auction2.exit'));
     expect(onExit).toHaveBeenCalledTimes(1);
   });
 
-  it('shows none of it against a server that does not know how, or once the match is over', () => {
-    const old = show(league(30_000, { rules: { minBid: 3 * M, bidStep: M, bidClockMs: 10_000 } }));
-    expect(old.view.container.querySelector('[data-league-skip]')).toBeNull();
-    old.view.unmount();
-    const over = show(league(999_000, { phase: 'finished' }));
-    expect(over.view.container.querySelector('[data-league-skip]')).toBeNull();
-    expect(over.view.container.querySelector('[data-league-leave]')).toBeNull();
-    // Over: the corner is just the way out again.
-    fireEvent.click(screen.getByLabelText('auction2.exit'));
-    expect(over.onExit).toHaveBeenCalledTimes(1);
+  it('counts down to what comes next on every screen it only passes through', () => {
+    const label = () => document.querySelector('[data-starts-in]')?.textContent;
+    const squads = show(league(4_000));
+    expect(label()).toBe('auction2.startsMarket10');
+    squads.view.unmount();
+    // The last seconds before the league: the number is on the whole screen too.
+    const market = show(league(23_500));
+    expect(label()).toBe('auction2.startsLeague3');
+    market.view.unmount();
+    const table = show(league(26_000 + 40_000 + 2_000));
+    expect(label()).toBe('auction2.startsTalk5');
+    table.view.unmount();
+    const talk = show(league(26_000 + 47_000 + 1_000));
+    expect(label()).toBe('auction2.startsMatchday {"n":2}9');
+    talk.view.unmount();
+    show(league(30_000));
+    expect(document.querySelector('[data-starts-in]')).toBeNull();
+  });
+
+  it('lets the host of a friendly table set the speed, and tells the others who does', () => {
+    const base = league(30_000);
+    const hosted = { ...base, friendly: true as const, hostSeatId: base.seats[0].seatId };
+    const host = show(hosted);
+    fireEvent.click(screen.getByText('2×'));
+    expect(host.result.setSpeed).toHaveBeenCalledWith(2);
+    host.view.unmount();
+    const other = { ...hosted, hostSeatId: base.seats[1].seatId, tournamentTimeline: { ...base.tournamentTimeline, speed: 3 } };
+    const guest = show(other);
+    expect(guest.view.container.querySelector('[data-league-speed="3"]')).toBeTruthy();
+    expect(screen.queryByText('2×')).toBeNull();
+    expect(screen.getByText(/auction2\.speedHost/)).toBeTruthy();
   });
 
   it('tells a manager who is not in the final where he finished, instead of an empty team talk', () => {
@@ -202,11 +188,72 @@ describe('the league is optional to watch', () => {
     const view = render(<Auction2Flow match={match(at, { selfSeat: at.seats.find((entry) => entry.seatId === outsider.seatId)! })} state={at} onPlayAgain={vi.fn()} onExit={vi.fn()} />);
     expect(view.container.querySelector('[data-league-settled]')).toBeTruthy();
     expect(screen.getByText(`auction2.leagueSettled {"n":${place}}`)).toBeTruthy();
-    expect(view.container.querySelector('[data-league-leave]')).toBeTruthy();
+  });
+});
+
+describe('emotes', () => {
+  it('gives everybody three faces; the words are locked until bought, and say so', () => {
+    const { result, view } = show(league(30_000));
+    const emote = (kind: string) => view.container.querySelector(`[data-emote="${kind}"]`) as HTMLButtonElement;
+    expect([...view.container.querySelectorAll('[data-emote]')].filter((el) => !el.hasAttribute('data-locked')).map((el) => el.getAttribute('data-emote'))).toEqual(['applause', 'laugh', 'shock']);
+    fireEvent.click(emote('overpaid'));
+    expect(result.react).not.toHaveBeenCalled();
+    expect(screen.getByText('auction2.emotesLocked')).toBeTruthy();
+    fireEvent.click(emote('laugh'));
+    expect(result.react).toHaveBeenCalledWith('laugh');
+    view.unmount();
+    const state = league(30_000);
+    const bought = show(state, match(state, { own: { formation: '4-3-3', tactic: null, tacticReady: false, emotes: ['applause', 'laugh', 'shock', 'overpaid'] } }));
+    fireEvent.click(bought.view.container.querySelector('[data-emote="overpaid"]')!);
+    expect(bought.result.react).toHaveBeenCalledWith('overpaid');
+    expect(bought.view.container.querySelector('[data-emote="steal"]')!.hasAttribute('data-locked')).toBe(true);
+  });
+});
+
+describe('the silent auction', () => {
+  const silent = (from: number, seatIds: string[] = []) => ({ silent: { from: new Date(Date.now() + from).toISOString(), seatIds }, clockEndsAt: new Date(Date.now() + 14_000).toISOString(), clockMs: 15_000 });
+
+  it('is announced over the room, then takes one number inside his money', () => {
+    const called = show(bidding(silent(2_500)));
+    expect(called.view.container.querySelector('[data-silent-announcement]')).toBeTruthy();
+    called.view.unmount();
+    const { result, view } = show(bidding(silent(-1_000)));
+    expect(view.container.querySelector('[data-silent-announcement]')).toBeNull();
+    // No raise buttons, no leader, no price.
+    expect(screen.queryByText('auction2.allIn')).toBeNull();
+    const field = screen.getByLabelText('auction2.silentWrite');
+    const send = screen.getByText('auction2.silentSend') as HTMLButtonElement;
+    fireEvent.change(field, { target: { value: '999' } });
+    expect(send.disabled).toBe(true);
+    fireEvent.change(field, { target: { value: '42' } });
+    fireEvent.click(send);
+    expect(result.bid).toHaveBeenCalledWith(42 * M);
+    expect(screen.getByText('auction2.silentWritten {"amount":"€42M"}')).toBeTruthy();
+    expect(screen.queryByLabelText('auction2.silentWrite')).toBeNull();
+  });
+
+  it('shows every number at once when they are opened, the winner last among them', () => {
+    const open = bidding(silent(-9_000, ['a', 'b', 'c']));
+    const view = render(<Auction2Flow match={match(open)} state={open} onPlayAgain={vi.fn()} onExit={vi.fn()} />);
+    expect(view.container.querySelector('[data-silent-reveal]')).toBeNull();
+    const sold = bidding({ ...silent(-9_000, ['a', 'b', 'c', 'd']), resolution: 'sold', winnerSeatId: 'b', winningBid: 51 * M, highestBid: 51 * M, highestBidderSeatId: 'b', clockEndsAt: null, bids: [{ seatId: 'a', amount: 20 * M }, { seatId: 'c', amount: 33 * M }, { seatId: 'b', amount: 51 * M }] }, { phase: 'lot_result', version: 4 });
+    view.rerender(<Auction2Flow match={match(sold)} state={sold} onPlayAgain={vi.fn()} onExit={vi.fn()} />);
+    const reveal = view.container.querySelector('[data-silent-reveal]')!;
+    for (const text of ['€20M', '€33M', '€51M', 'auction2.silentNone']) expect(reveal.textContent).toContain(text);
   });
 });
 
 describe('the closing screen', () => {
+  it('shows what the match did to his Elo and to everybody else\'s', () => {
+    const state = league(999_000, { phase: 'finished' });
+    const table = state.seats.map((entry, index) => ({ userId: entry.userId!, place: index + 1, deltaRp: [31, 9, -11, -29][index], rp: 1_200 + index * 10 }));
+    const rank = { source: 'auction' as const, matchId: 'm1', game: 'auction', state: 'settled' as const, result: 'win' as const, placed: true, rp: 1_200, deltaRp: 31, tier: 'Bench', bands: [{ tier: 'Bench', minRp: 1_000 }, { tier: 'Rotation', minRp: 1_500 }], table };
+    const view = render(<Auction2Flow match={match(state)} state={state} rankPreview={rank} onPlayAgain={vi.fn()} onExit={vi.fn()} />);
+    expect(view.container.querySelector('[data-elo-delta="31"]')!.textContent).toBe('+31');
+    expect([...view.container.querySelectorAll('[data-elo-row]')].map((row) => row.textContent!.slice(-3))).toEqual(['+31', '0+9', '−11', '−29']);
+    expect([...view.container.querySelectorAll('[data-podium-elo]')].map((el) => el.getAttribute('data-podium-elo')).sort()).toEqual(['-11', '-29', '31', '9']);
+  });
+
   it('says why a match paid no coins, and gives a guest the way to an account', () => {
     const none = { matchId: 'm1', rank: 2, coins: 0, auctionPoints: null };
     const guest = render(<CoinsNote finished={{ ...none, coinsReason: 'guest' }} friendly={false} />);

@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Crown, WifiOff } from 'lucide-react';
+import { Crown, MailCheck, WifiOff } from 'lucide-react';
 import type { MessageKey } from '@/lib/i18n/messages';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { AvatarCustomization } from '@/types/game';
@@ -428,7 +428,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
               ) : (
                 // The two numbers a manager reads off a rival at a glance: what he can still spend, and how full his eleven is.
                 <span className={`mt-0.5 flex items-center gap-1 tabular-nums leading-none ${compact ? '' : '@2xl:gap-2'}`} style={poppins}>
-                  <span className={`text-[11px] text-brand-yellow @sm:text-xs ${compact ? '' : '@2xl:text-lg @4xl:text-xl'}`}>{formatMoney(seat.budget)}</span>
+                  <span className={`text-[11px] ${lot?.resolution === 'unsold' && lot.penalties.some((penalty) => penalty.seatId === seat.seatId) ? 'text-brand-red-light' : 'text-brand-yellow'} @sm:text-xs ${compact ? '' : '@2xl:text-lg @4xl:text-xl'}`}>{formatMoney(seat.budget)}</span>
                   <span className={`whitespace-nowrap rounded-md bg-white/10 px-0.5 py-0.5 text-[9px] text-white/80 group-data-[tight=1]:hidden ${compact ? '' : '@2xl:rounded-lg @2xl:px-1.5 @2xl:text-sm'}`}>
                     {/* While a line is being bought: how many of that line he has, out of how many his formation needs. */}
                     {lot
@@ -459,6 +459,35 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
                 {formatMoney(lastBid.amount)}
               </motion.div>
             )}
+            {/* The silent auction: he has written his number; nobody sees what it is. */}
+            {lot?.silent && lot.resolution === null && lot.silent.seatIds.includes(seat.seatId) && (
+              <motion.div
+                key={`${lot.lotId}-sealed`}
+                initial={{ opacity: 0, y: 14, scale: 0.5 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+                className="grid size-10 place-items-center rounded-xl bg-brand-yellow text-black shadow-lg @2xl:size-12"
+                data-auction-sealed={seat.seatId}
+              >
+                <MailCheck className="size-6 @2xl:size-7" aria-hidden="true" />
+              </motion.div>
+            )}
+            {/* Nobody bid: what it cost him, over his own head. */}
+            {lot?.resolution === 'unsold' && lot.penalties.filter((penalty) => penalty.seatId === seat.seatId && penalty.amount > 0).map((penalty) => (
+              <motion.div
+                key={`${lot.lotId}-penalty`}
+                initial={{ opacity: 0, y: -26, scale: 0.4 }}
+                animate={{ opacity: 1, y: [-26, 6, 0], scale: [0.4, 1.25, 1], rotate: [0, -5, 0] }}
+                exit={{ opacity: 0, y: 24, scale: 0.7 }}
+                transition={{ duration: 0.5, delay: 0.25, ease: 'easeOut' }}
+                className="whitespace-nowrap rounded-xl border-2 border-white bg-brand-red px-3 py-1 text-lg tabular-nums text-white shadow-[0_6px_24px_rgba(0,0,0,0.6)] @2xl:text-3xl"
+                style={heavy}
+                data-penalty={seat.seatId}
+              >
+                −{formatMoney(penalty.amount)}
+              </motion.div>
+            ))}
           </AnimatePresence>
         </div>
       ))}

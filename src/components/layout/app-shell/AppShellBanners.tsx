@@ -68,7 +68,6 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
     showDraftBanner,
     showRejoinBanner,
     showAuctionRejoinBanner,
-    auctionResultBanner,
     showCompletedMatchBanner,
     showForfeitPendingBanner,
     showPartyDropoutBanner,
@@ -262,18 +261,6 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
 
       {showAuctionRejoinBanner && (
         <RejoinCard className={pad} href="/auction" title={t('appShell.auctionStillOn')} detail={t(auctionDescKey)} action={t('appShell.rejoin')} />
-      )}
-
-      {auctionResultBanner && !showAuctionRejoinBanner && (
-        // The league he left for its result is over: where he came, and the podium one tap away.
-        <RejoinCard
-          className={pad}
-          href="/auction"
-          title={auctionResultBanner.rank >= 1 && auctionResultBanner.rank <= 4
-            ? t(`auction2.resultPlace${auctionResultBanner.rank as 1 | 2 | 3 | 4}`)
-            : t('auction2.resultPlaceN', { n: auctionResultBanner.rank })}
-          action={t('auction2.seeResult')}
-        />
       )}
 
       {showLobbyBanner && (

@@ -55,24 +55,29 @@ describe('the Game Studio auction plays by the live game\'s rules', () => {
     expect(container.textContent).toContain('auction2.seatBack');
   });
 
-  it('fast forwards the league a moment after you ask, and settles it at once when you leave', () => {
-    const { container } = render(<AuctionLocal start="tournament" onExit={vi.fn()} />);
+  it('holds the silent auction: announced, one number each, opened together, sold', () => {
+    const { container } = render(<AuctionLocal start="silent" onExit={vi.fn()} />);
+    expect(container.querySelector('[data-silent-announcement]')).toBeTruthy();
+    pass(3_600);
+    fireEvent.change(screen.getByLabelText('auction2.silentWrite'), { target: { value: '30' } });
+    fireEvent.click(screen.getByText('auction2.silentSend'));
+    expect(container.querySelector('[data-silent-written]')).toBeTruthy();
+    // The clock runs out at the latest: every number is opened.
+    for (let at = 0; at < 16_000 && !container.querySelector('[data-silent-reveal]'); at += 150) pass(150);
+    expect(container.querySelector('[data-silent-reveal]')!.textContent).toContain('€30M');
+    pass(9_000);
+    expect(container.textContent).toContain('auction2.lotProgress');
+  });
+
+  it('plays a friendly league at the speed its host sets', () => {
+    const { container } = render(<AuctionLocal start="friendly" onExit={vi.fn()} />);
     pass(27_000);
     expect(container.textContent).toContain('auction2.matchday {"n":1}');
-    fireEvent.click(container.querySelector('[data-league-skip="league"]')!);
-    // First you, then the computer managers one after another, then the screens are at the final table.
-    expect(container.textContent).toContain('auction2.skipVotes {"count":1,"total":4}');
-    pass(3_200);
+    fireEvent.click(screen.getByText('3×'));
+    expect(container.querySelector('[data-league-speed="3"]')).toBeTruthy();
+    expect(container.textContent).toContain('auction2.matchday {"n":1}');
+    // Forty seconds of football in a third of the time.
+    pass(13_500);
     expect(container.textContent).toContain('auction2.leagueTable');
-    expect(container.textContent).not.toContain('auction2.matchday {"n":1}');
-    expect(container.querySelector('[data-league-skip="final"]')).toBeTruthy();
-    // Leave and get the result: nobody else is watching, so the result is there.
-    fireEvent.click(container.querySelector('[data-league-leave]')!);
-    fireEvent.click(screen.getAllByText('auction2.leaveForResultConfirm').at(-1)!);
-    pass(300);
-    expect(container.textContent).toContain('auction2.finalStandings');
-    expect(container.textContent).toContain('auction2.playAgain');
-    // A table with no server pays nothing, and says why.
-    expect(container.querySelector('[data-coins-note]')).toBeTruthy();
   });
 });

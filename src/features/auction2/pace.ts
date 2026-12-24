@@ -9,7 +9,12 @@ import type { Auction2Footballer, Auction2Lot, Auction2PriceBand, Auction2Reacti
 const M = 1_000_000;
 
 /** How long a settled lot stays on screen before the next one opens. */
-export const LOT_RESULT_MS = { sold: 2_000, assigned: 2_000, unsold: 1_800 } as const;
+export const LOT_RESULT_MS = { sold: 2_000, assigned: 2_000, unsold: 2_600 } as const;
+/** The silent auction: the announcement, the time to write, how long its result stays, and how much of that the numbers take. */
+export const SILENT = { minRating: 84, introMs: 3_500, writeMs: 15_000, resultMs: 6_500 } as const;
+export const SILENT_REVEAL_MS = 3_300;
+/** What a friendly table's host can choose from. */
+export const LEAGUE_SPEEDS = [1, 2, 3] as const;
 /** The opening clock, the clock a bid restarts, and the clock once two managers are left in the lot (ranked). */
 export const BID_CLOCK_MS = 10_000;
 export const RAISE_CLOCK_MS = 6_000;
@@ -25,7 +30,7 @@ export const TIMELINE = {
   transferMs: 30_000, semiMs: 40_000, finalMs: 60_000, shootoutMs: 40_000, awardsMs: 0,
 } as const;
 
-/** The server speaks the 2026-12-24 rules (it sends the duel clock): guesses, reactions and the fast forward have someone to go to. */
+/** The server speaks the 2026-12-24 rules (it sends the duel clock): guesses and reactions have someone to go to. */
 export const paceServer = (state: Pick<Auction2State, 'rules'>): boolean => typeof state.rules.duelClockMs === 'number';
 
 /** The full length of the clock now running on a lot. */
@@ -132,6 +137,7 @@ export function foldCost(seat: Auction2Seat, lot: Pick<Auction2Lot, 'highestBidd
 export function refusalLine(error: { code: string; meta?: Record<string, unknown> } | null): { key: MessageKey; amount?: number } {
   const amount = (name: string) => (typeof error?.meta?.[name] === 'number' ? (error.meta[name] as number) : undefined);
   switch (error?.code) {
+    case 'auction2_bid_sealed': return { key: 'auction2.refusedSealed' };
     case 'auction2_bid_leader': return { key: 'auction2.refusedLeader' };
     case 'auction2_bid_too_high': return { key: 'auction2.refusedTooHigh', amount: amount('max') };
     case 'auction2_bid_too_low': return { key: 'auction2.refusedTooLow', amount: amount('min') };
@@ -146,10 +152,10 @@ export function refusalLine(error: { code: string; meta?: Record<string, unknown
 
 // ── Reactions ────────────────────────────────────────────────────────────────
 
-/** The four faces are pictures the whole world reads; the two calls are words, in the manager's own language. */
-export const REACTION_FACE: Record<Auction2ReactionKind, string | null> = { applause: '👏', laugh: '😂', shock: '😱', fire: '🔥', overpaid: null, steal: null };
+/** The faces are pictures the whole world reads; the calls are words, in the manager's own language, and have to be bought. */
+export const REACTION_FACE: Record<Auction2ReactionKind, string | null> = { applause: '👏', laugh: '😂', shock: '😱', overpaid: null, steal: null };
 export const REACTION_LABEL: Record<Auction2ReactionKind, MessageKey> = {
-  applause: 'auction2.reactApplause', laugh: 'auction2.reactLaugh', shock: 'auction2.reactShock', fire: 'auction2.reactFire', overpaid: 'auction2.reactOverpaid', steal: 'auction2.reactSteal',
+  applause: 'auction2.reactApplause', laugh: 'auction2.reactLaugh', shock: 'auction2.reactShock', overpaid: 'auction2.reactOverpaid', steal: 'auction2.reactSteal',
 };
 
 const MUTE_KEY = 'auction2:reactions-muted';
@@ -174,22 +180,4 @@ export function markHintSeen(id: HintId): void {
     seen.add(id);
     window.localStorage.setItem(HINT_KEY, [...seen].join(','));
   } catch { /* storage unavailable */ }
-}
-
-// ── The result of a league that was left ─────────────────────────────────────
-
-const PENDING_KEY = 'auction2:awaiting-result';
-/** Remembered when a manager leaves the league for his result, so the result's arrival can be told apart from any other. */
-export function awaitResultOf(matchId: string): void {
-  try { window.localStorage.setItem(PENDING_KEY, JSON.stringify({ matchId, at: Date.now() })); } catch { /* storage unavailable */ }
-}
-export function awaitedResult(): string | null {
-  try {
-    const kept = JSON.parse(window.localStorage.getItem(PENDING_KEY) ?? 'null') as { matchId?: string; at?: number } | null;
-    // A league lasts minutes: one asked for hours ago is not coming.
-    return kept?.matchId && typeof kept.at === 'number' && Date.now() - kept.at < 2 * 60 * 60_000 ? kept.matchId : null;
-  } catch { return null; }
-}
-export function clearAwaitedResult(): void {
-  try { window.localStorage.removeItem(PENDING_KEY); } catch { /* storage unavailable */ }
 }

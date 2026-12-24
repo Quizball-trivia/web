@@ -193,11 +193,8 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
   // Dropped on "play again" so the next round queues a fresh search instead of
   // re-attaching to the finished match.
   const [attachMatchId, setAttachMatchId] = useState(
-    // A league left for its result and now over is come back to the same way: by its id, to its podium.
-    () => useAuctionActiveMatchStore.getState().activeAuctionMatch?.matchId ?? useAuctionActiveMatchStore.getState().finishedAuctionMatch?.matchId ?? null,
+    () => useAuctionActiveMatchStore.getState().activeAuctionMatch?.matchId ?? null,
   );
-  // That "finished" note has done its job once this screen is open.
-  useEffect(() => { useAuctionActiveMatchStore.getState().clearFinished(); }, []);
   // Start matchmaking as soon as the screen opens — searching comes first, the
   // formation is shown later (briefly) once a match is found.
   const [auctionStarted, setAuctionStarted] = useState(true);

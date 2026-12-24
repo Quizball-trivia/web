@@ -100,6 +100,8 @@ export interface Auction2Lot {
   penalties: { seatId: string; amount: number }[];
   /** Once settled: the seats whose "guess the price" was right. */
   scoutHits?: string[];
+  /** The silent auction: when the numbers can be written, and who has written one. How much is in `bids`, once it is settled. */
+  silent?: { from: string; seatIds: string[] };
 }
 
 /** What the table can see of the pack while it is being bought. */
@@ -109,8 +111,9 @@ export interface Auction2Market {
   nextLine: PositionGroup | 'MGR' | null;
 }
 
-export type Auction2SkipStage = 'intro' | 'league' | 'final';
-export const AUCTION2_REACTIONS = ['applause', 'laugh', 'shock', 'fire', 'overpaid', 'steal'] as const;
+/** Three faces everybody has, then the word emotes: locked until bought. */
+export const AUCTION2_REACTIONS = ['applause', 'laugh', 'shock', 'overpaid', 'steal'] as const;
+export const FREE_REACTIONS = ['applause', 'laugh', 'shock'] as const;
 export type Auction2ReactionKind = (typeof AUCTION2_REACTIONS)[number];
 /** A reaction sent to the room, shown at the sender's seat. */
 export interface Auction2ReactionPayload { matchId: string; seatId: string; kind: Auction2ReactionKind; at: string }
@@ -313,6 +316,8 @@ export interface Auction2Timeline {
   /** Added only when the final goes to penalties. */
   shootoutMs?: number;
   awardsMs?: number;
+  /** A friendly table's host has set the league to play this many times faster: the lengths above are already shorter. */
+  speed?: number;
 }
 
 /** January transfer window: one player of the spun club and season (Football Draft's squads and season ratings). */
@@ -363,13 +368,13 @@ export interface Auction2State {
   /** Started from a friendly room: "play again" opens a new room, not the ranked queue. */
   friendly?: true;
   /** `raiseClockMs`: the clock every bid restarts once a lot has a bid (ranked: shorter). Older servers send none. */
-  /** `duelClockMs`: the clock once two managers are left in a lot. Sent by servers that know the 2026-12-24 rules (guess the price, reactions, fast forward). */
+  /** `duelClockMs`: the clock once two managers are left in a lot. Sent by servers that know the 2026-12-24 rules (guess the price, reactions). */
   rules: { minBid: number; bidStep: number; bidClockMs: number; raiseClockMs?: number; duelClockMs?: number };
   /** Scout points ("guess the price" answers that were right), by seat. */
   scout?: Record<string, number>;
   market?: Auction2Market;
-  /** A fast forward of the league somebody has asked for: which part, who wants it so far, how many have to. */
-  skip?: { stage: Auction2SkipStage; seatIds: string[]; needed: number };
+  /** A friendly table: the seat that may set how fast the league plays. */
+  hostSeatId?: string;
   seats: Auction2Seat[];
   currentLot: Auction2Lot | null;
   lotsPlayed: number;
@@ -401,9 +406,8 @@ export type Auction2StateEvent =
   | { type: 'forfeit'; seatId: string }
   | { type: 'away'; seatId: string }
   | { type: 'back'; seatId: string }
-  | { type: 'left'; seatId: string }
-  | { type: 'skip_vote'; seatId: string }
-  | { type: 'skipped'; stage: Auction2SkipStage }
+  | { type: 'sealed'; seatId: string }
+  | { type: 'speed'; speed: number }
   | { type: 'tournament_started' }
   | { type: 'finished' };
 
@@ -420,6 +424,10 @@ export interface Auction2StatePayload {
     transfer?: { inId: string; outId: string } | null;
     /** His "guess the price" on the open lot. */
     guess?: { lotId: string; min: number; max: number | null };
+    /** The number he wrote in the silent auction now open (0: he passed). */
+    sealed?: { lotId: string; amount: number };
+    /** Everything he may send to the room, once he has bought more than the free faces. */
+    emotes?: Auction2ReactionKind[];
   };
 }
 

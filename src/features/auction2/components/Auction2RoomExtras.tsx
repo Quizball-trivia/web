@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Lightbulb, Volume2, VolumeX, WifiOff, X } from 'lucide-react';
+import { Check, Lightbulb, Lock, Volume2, VolumeX, WifiOff, X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { MessageKey } from '@/lib/i18n/messages';
 import { formatMoney } from '@/features/auction/data';
@@ -19,7 +19,7 @@ import {
   setReactionsMuted,
   type HintId,
 } from '../pace';
-import { AUCTION2_REACTIONS, POSITIONS, type Auction2Lot, type Auction2Market, type Auction2PriceBand, type Auction2ReactionKind, type Auction2State } from '../types';
+import { AUCTION2_REACTIONS, FREE_REACTIONS, POSITIONS, type Auction2Lot, type Auction2Market, type Auction2PriceBand, type Auction2ReactionKind, type Auction2State } from '../types';
 
 const heavy = { ...poppins, fontWeight: 900 } as const;
 
@@ -109,38 +109,60 @@ export function useMutedReactions(): [boolean, (muted: boolean) => void] {
   return [muted, set];
 }
 
-/** The six presets and the mute switch. A sent reaction locks the row for two seconds: the server takes one in that long. */
-export function ReactionBar({ onReact, muted, onMuted, className = '' }: {
+/**
+ * The three faces everybody has, the word emotes (locked until they are bought) and the mute switch. A sent reaction
+ * locks the row for two seconds: the server takes one in that long.
+ */
+export function ReactionBar({ onReact, muted, onMuted, owned, className = '' }: {
   onReact: (kind: Auction2ReactionKind) => void;
   muted: boolean;
   onMuted: (muted: boolean) => void;
+  /** Everything this manager may send, once he has bought any. */
+  owned?: readonly Auction2ReactionKind[];
   className?: string;
 }) {
   const { t } = useLocale();
   const [sentAt, setSentAt] = useState(0);
   const [cooling, setCooling] = useState(false);
+  const [askedLocked, setAskedLocked] = useState(0);
   useEffect(() => {
     if (!sentAt) return;
     const id = window.setTimeout(() => setCooling(false), REACTION_EVERY_MS);
     return () => window.clearTimeout(id);
   }, [sentAt]);
+  useEffect(() => {
+    if (!askedLocked) return;
+    const id = window.setTimeout(() => setAskedLocked(0), 3_000);
+    return () => window.clearTimeout(id);
+  }, [askedLocked]);
   return (
-    <div className={`flex items-center gap-1 ${className}`} role="group" aria-label={t('auction2.reactions')}>
-      {AUCTION2_REACTIONS.map((kind) => (
-        <motion.button
-          key={kind}
-          type="button"
-          whileTap={{ scale: 0.88 }}
-          disabled={cooling}
-          onClick={() => { setSentAt(Date.now()); setCooling(true); onReact(kind); }}
-          aria-label={t(REACTION_LABEL[kind])}
-          title={t(REACTION_LABEL[kind])}
-          className={`grid h-8 shrink-0 place-items-center rounded-full border border-white/10 bg-surface-page-alt/90 text-white transition hover:bg-white/15 disabled:opacity-40 ${REACTION_FACE[kind] ? 'w-8 text-base' : `px-2.5 text-[11px] uppercase ${kind === 'steal' ? 'text-brand-green' : 'text-brand-red'}`}`}
-          style={REACTION_FACE[kind] ? undefined : heavy}
-        >
-          {REACTION_FACE[kind] ?? t(REACTION_LABEL[kind])}
-        </motion.button>
-      ))}
+    <div className={`relative flex items-center gap-1 ${className}`} role="group" aria-label={t('auction2.reactions')}>
+      {AUCTION2_REACTIONS.map((kind) => {
+        const locked = !(FREE_REACTIONS as readonly string[]).includes(kind) && !owned?.includes(kind);
+        const name = t(REACTION_LABEL[kind]);
+        return (
+          <motion.button
+            key={kind}
+            type="button"
+            whileTap={{ scale: 0.88 }}
+            disabled={cooling && !locked}
+            aria-disabled={locked}
+            onClick={() => {
+              if (locked) { setAskedLocked(Date.now()); return; }
+              setSentAt(Date.now()); setCooling(true); onReact(kind);
+            }}
+            aria-label={locked ? t('auction2.emoteLockedLabel', { name }) : name}
+            title={locked ? t('auction2.emotesLocked') : name}
+            data-emote={kind}
+            data-locked={locked || undefined}
+            className={`flex h-8 shrink-0 items-center justify-center gap-1 rounded-full border bg-surface-page-alt/90 transition ${locked ? 'border-dashed border-white/25 text-white/45 hover:text-white/70' : 'border-white/10 text-white hover:bg-white/15 disabled:opacity-40'} ${REACTION_FACE[kind] ? 'w-8 text-base' : `px-2.5 text-[11px] uppercase ${locked ? '' : kind === 'steal' ? '!text-brand-green' : '!text-brand-red'}`}`}
+            style={REACTION_FACE[kind] ? undefined : heavy}
+          >
+            {locked && <Lock className="size-3 shrink-0" aria-hidden="true" />}
+            {REACTION_FACE[kind] ?? name}
+          </motion.button>
+        );
+      })}
       <button
         type="button"
         onClick={() => onMuted(!muted)}
@@ -151,6 +173,14 @@ export function ReactionBar({ onReact, muted, onMuted, className = '' }: {
       >
         {muted ? <VolumeX className="size-4" aria-hidden="true" /> : <Volume2 className="size-4" aria-hidden="true" />}
       </button>
+      <AnimatePresence>
+        {askedLocked > 0 && (
+          <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} role="status"
+            className="absolute bottom-full right-0 z-10 mb-2 flex w-60 items-center gap-2 rounded-2xl border-2 border-brand-yellow/50 bg-surface-page-alt px-3 py-2 text-left text-xs leading-snug text-white shadow-xl" style={poppins}>
+            <Lock className="size-4 shrink-0 text-brand-yellow" aria-hidden="true" />{t('auction2.emotesLocked')}
+          </motion.p>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
