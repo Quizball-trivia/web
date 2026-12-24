@@ -36,7 +36,7 @@ function KarmaPreview() {
       me: { score, band: bandOf(score), blockedUntil: null },
       leave: off ? null : { score: after, band: bandOf(after), waitMinutes: WAIT[bandOf(after)] },
       rivals: [{ userId: 'rival', band: 'yellow' }],
-      vote: voting ? { state: 'open', yes: 1, seats: 2, mine: view === 'waiting' ? true : null, startedByMe: view === 'waiting', endsInMs: 20_000 } : null,
+      vote: voting ? { id: 1, state: 'open', yes: 1, seats: 2, mine: view === 'waiting' ? true : null, startedByMe: view === 'waiting', endsInMs: 20_000 } : null,
     },
     voteEndsAt: 0, refresh: NOOP, startVote: NOOP, vote: NOOP,
   };

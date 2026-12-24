@@ -91,7 +91,7 @@ function SecondsLeft({ until }: { until: number }) {
 export function KarmaVoteNotice({ karma, className }: { karma: MatchKarma | null; className?: string }) {
   const { t } = useLocale();
   const vote = karma?.state.vote ?? null;
-  const [answered, setAnswered] = useState(false);
+  const [answered, setAnswered] = useState<number | null>(null);
   const [ended, setEnded] = useState<"passed" | "rejected" | null>(null);
   // Only a vote seen open here is news when it ends.
   const open = useRef(false);
@@ -104,7 +104,7 @@ export function KarmaVoteNotice({ karma, className }: { karma: MatchKarma | null
     }
     if (!state || !open.current) return;
     open.current = false;
-    const show = window.setTimeout(() => { setEnded(state); setAnswered(false); }, 0);
+    const show = window.setTimeout(() => { setEnded(state); }, 0);
     return () => window.clearTimeout(show);
   }, [state]);
   useEffect(() => {
@@ -115,8 +115,8 @@ export function KarmaVoteNotice({ karma, className }: { karma: MatchKarma | null
 
   let body = null;
   if (karma && vote?.state === "open") {
-    const asks = vote.mine === null && !answered;
-    const say = (yes: boolean) => { setAnswered(true); karma.vote(yes); };
+    const asks = vote.mine === null && answered !== vote.id;
+    const say = (yes: boolean) => { setAnswered(vote.id); karma.vote(yes); };
     const button = "min-h-10 min-w-20 rounded-full px-4 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
     body = asks ? (
       <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-2" data-karma-vote="ask">

@@ -1281,7 +1281,8 @@ export interface KarmaStatePayload {
   leave: { score: number; band: KarmaBand; waitMinutes: number } | null;
   rivals: Array<{ userId: string; band: KarmaBand }>;
   off: boolean;
-  vote: { state: 'open' | 'passed' | 'rejected'; yes: number; seats: number; mine: boolean | null; startedByMe: boolean; endsInMs: number } | null;
+  /** `id`: which of the match's votes this is. */
+  vote: { id: number; state: 'open' | 'passed' | 'rejected'; yes: number; seats: number; mine: boolean | null; startedByMe: boolean; endsInMs: number } | null;
   canStartVote: boolean;
 }
 

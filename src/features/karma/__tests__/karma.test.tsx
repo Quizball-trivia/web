@@ -22,7 +22,7 @@ const state = (over: Partial<KarmaStatePayload> = {}): KarmaStatePayload => ({
   source: "room", matchId: "m1", me: { score: 84, band: "good", blockedUntil: null }, leave: { score: 74, band: "yellow", waitMinutes: 5 },
   rivals: [{ userId: "u2", band: "good" }], off: false, vote: null, canStartVote: true, ...over,
 });
-const vote = (over: object = {}) => ({ state: "open" as const, yes: 1, seats: 2, mine: null, startedByMe: false, endsInMs: 20_000, ...over });
+const vote = (over: object = {}) => ({ id: 1, state: "open" as const, yes: 1, seats: 2, mine: null, startedByMe: false, endsInMs: 20_000, ...over });
 const karma = (over: Partial<KarmaStatePayload> = {}): MatchKarma => ({ state: state(over) as MatchKarma["state"], voteEndsAt: Date.now() + 20_000, refresh: vi.fn(), startVote: vi.fn(), vote: vi.fn() });
 const modal = (k: MatchKarma | null, onConfirm = vi.fn()) => <QuitMatchModal open onOpenChange={vi.fn()} onConfirm={onConfirm} onSecondaryConfirm={vi.fn()} karma={k} />;
 
@@ -61,6 +61,13 @@ describe("karma in a ranked match", () => {
     expect(screen.queryByRole("button", { name: en.karma.voteYes })).toBeNull();
     rerender(<KarmaVoteNotice karma={karma({ off: true, vote: vote({ state: "passed", yes: 2, mine: true }) })} />);
     expect(await screen.findByText(en.karma.votePassed)).toBeInTheDocument();
+  });
+
+  it("a second vote asks again, even when the end of the first was missed", () => {
+    const { rerender } = render(<KarmaVoteNotice karma={karma({ vote: vote() })} />);
+    fireEvent.click(screen.getByRole("button", { name: en.karma.voteNo }));
+    rerender(<KarmaVoteNotice karma={karma({ vote: vote({ id: 2 }) })} />);
+    expect(screen.getByRole("button", { name: en.karma.voteYes })).toBeInTheDocument();
   });
 
   it("a vote over before this screen opened is not news", async () => {
