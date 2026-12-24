@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Shield, ShieldAlert, ShieldCheck, ShieldOff, ShieldX } from "lucide-react";
+import { Shield, ShieldAlert, ShieldCheck, ShieldOff } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { KarmaBand } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
@@ -11,20 +11,12 @@ const LOOK: Record<KarmaBand, { icon: typeof Shield; text: string }> = {
   good: { icon: ShieldCheck, text: "text-brand-green-light" },
   yellow: { icon: Shield, text: "text-brand-yellow" },
   red: { icon: ShieldAlert, text: "text-brand-orange" },
-  suspended: { icon: ShieldX, text: "text-brand-red-light" },
 };
 
 /** Green again from here (the server's rule). */
 export const KARMA_GREEN = 80;
 
 const NOTICE_MS = 4_000;
-const MINUTE = 60_000;
-
-/** "5 min", "24 h". Our own words: browsers have no units for Georgian. */
-export function waitText(ms: number, t: ReturnType<typeof useLocale>["t"]): string {
-  const minutes = Math.max(1, Math.ceil(ms / MINUTE));
-  return minutes >= 90 ? t("karma.hours", { n: Math.ceil(minutes / 60) }) : t("karma.minutes", { n: minutes });
-}
 
 /** Someone's karma by colour: never their number. `size` in px, or any CSS length. */
 export function KarmaBadge({ band, size = 16, label = false, className }: { band: KarmaBand; size?: number | string; label?: boolean; className?: string }) {
@@ -60,7 +52,6 @@ export function KarmaLeaveNotice({ karma, loss, canComeBack }: { karma: MatchKar
             </span>
           </p>
           <p className="mt-2">{loss}</p>
-          {leave.waitMinutes > 0 && <p className="mt-1 font-bold text-brand-yellow">{t("karma.leaveWait", { time: waitText(leave.waitMinutes * MINUTE, t) })}</p>}
           {canComeBack && <p className="mt-1 text-white/70">{t("karma.leaveLater")}</p>}
         </>
       )}

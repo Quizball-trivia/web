@@ -19,7 +19,7 @@ vi.mock("@/lib/realtime/socket-client", () => ({ getSocket: () => socket }));
 vi.mock("@/lib/config", async (original) => ({ ...(await original<object>()), SEASON_3_ENABLED: true }));
 
 const state = (over: Partial<KarmaStatePayload> = {}): KarmaStatePayload => ({
-  source: "room", matchId: "m1", me: { score: 84, band: "good", blockedUntil: null }, leave: { score: 74, band: "yellow", waitMinutes: 5 },
+  source: "room", matchId: "m1", me: { score: 84, band: "good" }, leave: { score: 74, band: "yellow" },
   rivals: [{ userId: "u2", band: "good" }], off: false, vote: null, canStartVote: true, ...over,
 });
 const vote = (over: object = {}) => ({ id: 1, state: "open" as const, yes: 1, seats: 2, mine: null, startedByMe: false, endsInMs: 20_000, ...over });
@@ -34,7 +34,6 @@ describe("karma in a ranked match", () => {
     render(modal(karma(), leave));
     expect(screen.getByText("84")).toBeInTheDocument();
     expect(screen.getByText("74")).toBeInTheDocument();
-    expect(screen.getByText("Next ranked match: wait 5 min")).toBeInTheDocument();
     expect(leave).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Leave and lose 10 karma" }));
     expect(leave).toHaveBeenCalledTimes(1);

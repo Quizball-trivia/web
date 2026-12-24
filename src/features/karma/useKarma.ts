@@ -7,7 +7,7 @@ import type { KarmaBand } from "@/lib/realtime/socket.types";
 import { useAuthStore } from "@/stores/auth.store";
 
 /** The player's own karma in full, or someone else's colour. */
-export interface Karma { band: KarmaBand; score?: number; blockedUntil?: string | null }
+export interface Karma { band: KarmaBand; score?: number }
 
 /** Null while it loads, when it can't be read, and where karma is switched off. */
 export function useKarma(userId: string | null | undefined): Karma | null {

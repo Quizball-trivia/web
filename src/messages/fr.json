@@ -4787,16 +4787,12 @@
     "store": "Boutique"
   },
   "karma": {
-    "minutes": "{n} min",
-    "hours": "{n} h",
     "title": "Karma",
     "good": "Bon",
     "yellow": "Avertissement",
     "red": "Bas",
-    "suspended": "Suspendu",
     "leaveLoss": "Tu perds le match et tu ne reçois aucune pièce.",
     "leaveAuction": "Tu finis dernier, sans pièces, et un bot prend ta place.",
-    "leaveWait": "Prochain match classé : attends {time}",
     "leaveLater": "Si tu pars temporairement, reviens à temps ou tu perdras du karma.",
     "leaveButton": "Quitter et perdre {n} de karma",
     "leaveOff": "Le karma est désactivé pour ce match. Partir n’enlève pas de karma, mais compte comme une défaite.",
@@ -4808,13 +4804,9 @@
     "voteWaiting": "Vote karma : {yes} sur {seats} d’accord",
     "votePassed": "Le karma est désactivé pour ce match",
     "voteRejected": "Le karma reste activé",
-    "blockedTitle": "Matchs classés en pause",
-    "blockedBody": "Tu as quitté un match classé. Tu pourras rejouer en classé dans {time}. Les matchs amicaux et les jeux du jour restent ouverts.",
-    "blockedOk": "OK",
     "howFull": "Karma au maximum. Tu finis tes matchs.",
     "howGood": "Chaque match classé terminé ajoute 1.",
     "howBack": "Matchs classés à finir pour repasser au vert : {n}",
-    "howWait": "Tu pourras rejouer en classé dans {time}.",
     "earned": "{delta} de karma"
   }
 }

@@ -1269,25 +1269,22 @@ export interface RankStakesPayload {
   rivals: Array<{ userId: string; elo?: number; tier?: string }>;
 }
 
-export type KarmaBand = 'good' | 'yellow' | 'red' | 'suspended';
+export type KarmaBand = 'good' | 'yellow' | 'red';
 
 /** Karma in one ranked match, for the player asking. The others are shown by colour only. */
 export interface KarmaStatePayload {
   source: 'room' | 'grid' | 'auction';
   matchId: string;
   /** Null: karma isn't kept in this match. */
-  me: { score: number; band: KarmaBand; blockedUntil: string | null } | null;
+  me: { score: number; band: KarmaBand } | null;
   /** What pressing Leave now would do. Null once the table voted karma off. */
-  leave: { score: number; band: KarmaBand; waitMinutes: number } | null;
+  leave: { score: number; band: KarmaBand } | null;
   rivals: Array<{ userId: string; band: KarmaBand }>;
   off: boolean;
   /** `id`: which of the match's votes this is. */
   vote: { id: number; state: 'open' | 'passed' | 'rejected'; yes: number; seats: number; mine: boolean | null; startedByMe: boolean; endsInMs: number } | null;
   canStartVote: boolean;
 }
-
-/** A ranked search refused: the player left a match and still has to wait. */
-export interface KarmaBlockedPayload { score: number; band: KarmaBand; waitMs: number }
 
 /** A rated match's result for the player asking: still being worked out, no contest, or the player's own change. */
 export interface RankResultPayload {
@@ -2474,7 +2471,6 @@ export interface ServerToClientEvents {
   'karma:state': (data: KarmaStatePayload) => void;
   /** A vote moved: ask again. */
   'karma:changed': () => void;
-  'karma:blocked': (data: KarmaBlockedPayload) => void;
   'rank:stakes': (data: RankStakesPayload) => void;
   'room:command_result': (data: DuelCommandResultPayload) => void;
   'room:error': (data: ErrorPayload & { matchId?: string }) => void;

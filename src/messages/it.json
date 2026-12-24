@@ -4787,16 +4787,12 @@
     "store": "Negozio"
   },
   "karma": {
-    "minutes": "{n} min",
-    "hours": "{n} h",
     "title": "Karma",
     "good": "Buono",
     "yellow": "Avviso",
     "red": "Basso",
-    "suspended": "Sospeso",
     "leaveLoss": "Perderai la partita e non riceverai monete.",
     "leaveAuction": "Finirai ultimo, senza monete, e un bot prenderà il tuo posto.",
-    "leaveWait": "Prossima partita classificata: attendi {time}",
     "leaveLater": "Se esci temporaneamente, torna in tempo o perderai karma.",
     "leaveButton": "Esci e perdi {n} karma",
     "leaveOff": "Il karma è disattivato per questa partita. Uscire non toglie karma, ma conta come sconfitta.",
@@ -4808,13 +4804,9 @@
     "voteWaiting": "Voto sul karma: {yes} su {seats} d'accordo",
     "votePassed": "Il karma è disattivato per questa partita",
     "voteRejected": "Il karma resta attivo",
-    "blockedTitle": "Classificate in pausa",
-    "blockedBody": "Hai lasciato una partita classificata. Potrai rigiocare le classificate tra {time}. Amichevoli e giochi del giorno restano aperti.",
-    "blockedOk": "OK",
     "howFull": "Karma al massimo. Finisci le tue partite.",
     "howGood": "Ogni partita classificata che finisci aggiunge 1.",
     "howBack": "Partite classificate da finire per tornare al verde: {n}",
-    "howWait": "Potrai rigiocare le classificate tra {time}.",
     "earned": "{delta} karma"
   }
 }

@@ -4789,16 +4789,12 @@
     "store": "Toko"
   },
   "karma": {
-    "minutes": "{n} menit",
-    "hours": "{n} jam",
     "title": "Karma",
     "good": "Baik",
     "yellow": "Peringatan",
     "red": "Rendah",
-    "suspended": "Ditangguhkan",
     "leaveLoss": "Kamu akan kalah dan tidak mendapat koin.",
     "leaveAuction": "Kamu akan finis terakhir tanpa koin, dan bot mengambil tempatmu.",
-    "leaveWait": "Pertandingan peringkat berikutnya: tunggu {time}",
     "leaveLater": "Kalau keluar sementara, kembalilah tepat waktu atau karmamu berkurang.",
     "leaveButton": "Keluar dan kehilangan {n} karma",
     "leaveOff": "Karma nonaktif di pertandingan ini. Keluar tidak mengurangi karma, tapi tetap dihitung kalah.",
@@ -4810,13 +4806,9 @@
     "voteWaiting": "Voting karma: {yes} dari {seats} setuju",
     "votePassed": "Karma nonaktif di pertandingan ini",
     "voteRejected": "Karma tetap aktif",
-    "blockedTitle": "Mode peringkat dijeda",
-    "blockedBody": "Kamu keluar dari pertandingan peringkat. Kamu bisa main peringkat lagi dalam {time}. Laga persahabatan dan game harian tetap terbuka.",
-    "blockedOk": "OK",
     "howFull": "Karma penuh. Kamu menyelesaikan pertandinganmu.",
     "howGood": "Setiap pertandingan peringkat yang selesai menambah 1.",
     "howBack": "Pertandingan peringkat yang harus diselesaikan agar hijau lagi: {n}",
-    "howWait": "Kamu bisa main peringkat lagi dalam {time}.",
     "earned": "{delta} karma"
   }
 }
