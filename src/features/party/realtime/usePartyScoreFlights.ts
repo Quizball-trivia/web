@@ -339,9 +339,9 @@ export function usePartyScoreFlights({
     }
   }, [commitDisplayedTotal, currentQuestion?.qIndex, partyState, selfUserId, spawnLiveScoreFlight, roundResolved]);
 
-  // Instant local flight for party quiz. The server still authoritatively
-  // confirms totals, but party questions include correctIndex so the click can
-  // feel as immediate as ranked possession.
+  // Instant local flight, only when the question itself came with its answer (an
+  // older server). Otherwise the ack below brings the real points: by the time it
+  // lands, `timeRemaining` is no longer the moment of the tap.
   useLayoutEffect(() => {
     if (selectedAnswer === null || typeof correctIndex !== 'number') return;
     if (selectedAnswerQIndex == null) return;
@@ -383,6 +383,7 @@ export function usePartyScoreFlights({
       }
       return;
     }
+    if (spawnedFlightKeysRef.current.has(`round:${answerAck.qIndex}:${selfUserId}`)) return;
     const failed = !answerAck.isCorrect || answerAck.pointsEarned <= 0;
     const holdTotal = Math.max(0, answerAck.myTotalPoints - Math.max(0, answerAck.pointsEarned));
     const animated = spawnScoreFlight({
