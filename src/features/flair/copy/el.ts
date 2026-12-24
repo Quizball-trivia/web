@@ -217,7 +217,7 @@ export const el: FlairCopy = {
     auction: "Δημοπρασία",
     minuto: "Minuto",
     buscaminas: "Buscaminas",
-    pistas: "Pistas",
+    pistas: "Ποιος είμαι;",
     ultimo: "Último",
     draft: "Football Draft",
     codenames: "Codenames",

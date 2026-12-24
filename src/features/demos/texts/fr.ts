@@ -18,8 +18,8 @@ export const fr: GameTexts = {
     description: "16 joueurs, 12 correspondent à l’indice, 4 sont des mines. 5 manches rapides par jour et un défi prolongé en option.",
   },
   pistas: {
-    title: "Devine le joueur",
-    description: "10 joueurs par jour, 10 indices chacun. Devine tôt pour marquer plus de points.",
+    title: "Qui suis-je ?",
+    description: "10 footballeurs par jour, 10 indices chacun. Devine tôt pour marquer plus de points.",
   },
   minuto: {
     title: "À quelle minute ?",

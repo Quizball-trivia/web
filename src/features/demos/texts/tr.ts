@@ -18,8 +18,8 @@ export const tr: GameTexts = {
     description: "16 oyuncu, 12'si uyar, 4'ü mayın. Günde 5 hızlı tur, isteğe bağlı uzatma meydan okumasıyla.",
   },
   pistas: {
-    title: "Futbolcu Tahmin Etme Oyunu",
-    description: "Günde 10 oyuncu, her birine 10 ipucu. Erken bil, daha çok puan al.",
+    title: "Ben Kimim?",
+    description: "Günde 10 futbolcu, her birine 10 ipucu. Erken bil, daha çok puan al.",
   },
   minuto: {
     title: "Kaçıncı Dakika?",

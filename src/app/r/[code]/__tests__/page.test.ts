@@ -39,7 +39,8 @@ describe("shared result page (/r/[code])", () => {
 
   it("keeps Pistas and Buscaminas codes on their own cards", async () => {
     const pistas = await meta("pf-2-45-gggyyyoorr-es");
-    expect(String(pistas.alternates?.canonical)).toContain("pistas-futboleras");
+    expect(pistas.title).toBe("¿Quién soy? #2: 45/100");
+    expect(String(pistas.alternates?.canonical)).toMatch(/\/es\/juegos-de-futbol\/quien-soy-futbol$/);
     expect((pistas.openGraph?.images as Array<{ url: string }>)[0].url).toContain("/api/og/pistas?");
   });
 });

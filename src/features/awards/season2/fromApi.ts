@@ -114,7 +114,7 @@ export function awardWords(award: string, scope: string, T: SeasonText, season =
 const GAME_NAMES: Record<string, string> = {
   quiz_match: 'Kick Off', tic_tac_toe: 'Tic Tac Toe', auction: 'Auction', party_quiz: 'Party Quiz', weekend_league: 'Weekend League',
   buscaminas: 'Minesweeper', minuto: 'What Minute?', guess_the_goal: 'Guess the Goal', tenable: 'Tenable', shared_player: 'Played for Both',
-  ultimo: 'Último', pistas: 'Clues', name_chain: 'Name Chain', football_race: 'Horserace', codenames: 'Codenames', dato_falso: 'Dato falso',
+  ultimo: 'Último', pistas: 'Who Am I?', name_chain: 'Name Chain', football_race: 'Horserace', codenames: 'Codenames', dato_falso: 'Dato falso',
   conexiones: 'Connections', darts501: 'Darts 501', grid_daily: 'Tic Tac Toe daily', road_to_goal: 'Road to Goal', aproximado: 'Closest Wins',
   football_draft: 'Football Draft', draft: 'Football Draft',
 };

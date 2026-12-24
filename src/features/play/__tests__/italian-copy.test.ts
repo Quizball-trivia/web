@@ -31,7 +31,7 @@ describe("Italian game copy", () => {
     expect(sharedPlayerCopy("it").brand.join(" ")).toBe("DOPPIO EX");
     expect(nameChainCopy("it").brand.join(" ")).toBe("CATENA DI CALCIATORI");
     const clues = pistasCopy("it");
-    expect([clues.brandA, clues.brandB].join(" ")).toBe("Indovina il calciatore");
+    expect([clues.brandA, clues.brandB].join(" ")).toBe("Chi sono?");
   });
 
   it("renders both branches of scoring templates in Italian", () => {

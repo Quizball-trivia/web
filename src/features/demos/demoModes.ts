@@ -45,8 +45,8 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "pistas",
-    title: "Football Clues",
-    description: "10 players a day, 10 clues each. Guess early for more points.",
+    title: "Who Am I?",
+    description: "10 footballers a day, 10 clues each. Guess early for more points.",
     group: "daily",
   },
   {

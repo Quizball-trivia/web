@@ -52,7 +52,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "daily",
         title: "Daily challenges",
         body:
-          "Play a rotating set of short football games, including clues, true or false, career paths, high-low and Money Drop, then return for fresh challenges.",
+          "Play a rotating set of short football games, including Who Am I?, true or false, career paths, high-low and Money Drop, then return for fresh challenges.",
       },
       {
         id: "auction",
@@ -108,7 +108,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "daily",
         title: "ყოველდღიური გამოწვევები",
         body:
-          "ითამაშე მოკლე, განახლებადი ფორმატები: მინიშნებები, სწორია თუ არა, კარიერის გზა, მეტი-ნაკლები და Money Drop — შემდეგ დაბრუნდი ახალი გამოწვევებისთვის.",
+          "ითამაშე მოკლე, განახლებადი ფორმატები: „ვინ ვარ მე?“, სწორია თუ არა, კარიერის გზა, მეტი-ნაკლები და Money Drop — შემდეგ დაბრუნდი ახალი გამოწვევებისთვის.",
       },
       {
         id: "auction",
@@ -164,7 +164,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "daily",
         title: "Desafíos diarios",
         body:
-          "Prueba formatos cortos que van rotando: pistas, verdadero o falso, trayectorias, mayor o menor y Money Drop. Vuelve para descubrir nuevos desafíos.",
+          "Prueba formatos cortos que van rotando: ¿Quién soy?, verdadero o falso, trayectorias, mayor o menor y Money Drop. Vuelve para descubrir nuevos desafíos.",
       },
       {
         id: "auction",
@@ -220,7 +220,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "daily",
         title: "Günlük görevler",
         body:
-          "İpuçları, doğru mu yanlış mı, kariyer yolları, yüksek-düşük ve Money Drop gibi kısa futbol oyunlarından oluşan dönüşümlü bir set oyna, sonra yeni görevler için geri dön.",
+          "Ben Kimim?, doğru mu yanlış mı, kariyer yolları, yüksek-düşük ve Money Drop gibi kısa futbol oyunlarından oluşan dönüşümlü bir set oyna, sonra yeni görevler için geri dön.",
       },
       {
         id: "auction",
@@ -276,7 +276,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "daily",
         title: "Ежедневные испытания",
         body:
-          "Играй в короткие футбольные игры, которые меняются каждый день: подсказки, правда или ложь, карьерный путь, выше или ниже и Money Drop. Возвращайся за новыми испытаниями.",
+          "Играй в короткие футбольные игры, которые меняются каждый день: «Кто я?», правда или ложь, карьерный путь, выше или ниже и Money Drop. Возвращайся за новыми испытаниями.",
       },
       {
         id: "auction",
@@ -332,7 +332,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "daily",
         title: "Jogos diários de futebol",
         body:
-          "Jogue uma seleção rotativa de jogos rápidos de futebol, como Adivinhe o jogador pelas dicas, Verdadeiro ou falso do futebol, Adivinhe o jogador pela carreira, Higher or Lower do futebol: quem vale mais? e Moedas nas respostas. Volte para novos desafios.",
+          "Jogue uma seleção rotativa de jogos rápidos de futebol, como Quem sou eu?, Verdadeiro ou falso do futebol, Adivinhe o jogador pela carreira, Higher or Lower do futebol: quem vale mais? e Moedas nas respostas. Volte para novos desafios.",
       },
       {
         id: "auction",
@@ -388,7 +388,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "daily",
         title: "Tages-Challenges",
         body:
-          "Spiele eine wechselnde Auswahl kurzer Fußballspiele: Fußballer erraten, Wahr oder falsch, Karrierestationen, Higher or Lower und Münzen verteilen. Komm für neue Challenges zurück.",
+          "Spiele eine wechselnde Auswahl kurzer Fußballspiele: Wer bin ich?, Wahr oder falsch, Karrierestationen, Higher or Lower und Münzen verteilen. Komm für neue Challenges zurück.",
       },
       {
         id: "auction",
@@ -444,7 +444,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "daily",
         title: "Tantangan harian",
         body:
-          "Mainkan rangkaian kuis sepak bola singkat yang berganti-ganti, termasuk Tebak Pemain, Benar atau Salah, Jejak Karier, Lebih Tinggi atau Lebih Rendah, dan Money Drop. Kembali lagi untuk tantangan baru.",
+          "Mainkan rangkaian kuis sepak bola singkat yang berganti-ganti, termasuk Siapa Aku?, Benar atau Salah, Jejak Karier, Lebih Tinggi atau Lebih Rendah, dan Money Drop. Kembali lagi untuk tantangan baru.",
       },
       {
         id: "auction",
@@ -500,7 +500,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "daily",
         title: "التحديات اليومية",
         body:
-          "العب مجموعة متجددة من ألعاب كرة القدم القصيرة، تشمل التلميحات والصح أو الخطأ ومسارات المسيرة والاختيار بين الأعلى والأدنى وتحدي المليون، ثم عُد لخوض تحديات جديدة.",
+          "العب مجموعة متجددة من ألعاب كرة القدم القصيرة، تشمل «من أنا؟» والصح أو الخطأ ومسارات المسيرة والاختيار بين الأعلى والأدنى وتحدي المليون، ثم عُد لخوض تحديات جديدة.",
       },
       {
         id: "auction",
@@ -556,7 +556,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "daily",
         title: "Sfide giornaliere",
         body:
-          "Gioca a una selezione a rotazione di brevi giochi di calcio: indizi, vero o falso, percorsi di carriera, più o meno e Money Drop. Torna per affrontare nuove sfide.",
+          "Gioca a una selezione a rotazione di brevi giochi di calcio: Chi sono?, vero o falso, percorsi di carriera, più o meno e Money Drop. Torna per affrontare nuove sfide.",
       },
       {
         id: "auction",

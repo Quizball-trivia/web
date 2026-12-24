@@ -1,6 +1,6 @@
 'use client';
 
-/** Dev: ranked Football Clues on the show set against a scripted rival, no server. */
+/** Dev: ranked Who Am I? on the show set against a scripted rival, no server. */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PistasDuelClue } from '@/features/duel/duel.views';

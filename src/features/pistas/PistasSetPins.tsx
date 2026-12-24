@@ -1,6 +1,6 @@
 "use client";
 
-/** Football Clues on the show set: the mystery player's card. It hides who it is until someone gets it, then turns over. */
+/** Who Am I? on the show set: the mystery player's card. It hides who it is until someone gets it, then turns over. */
 
 import { useEffect, useRef, type RefObject } from "react";
 import { CalendarDays, Footprints, Globe2, Lightbulb, Shirt } from "lucide-react";

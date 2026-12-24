@@ -30,7 +30,7 @@ interface IntroGame { id: string; name: string; kind: Kind }
 
 const KIT_NAMES: Record<string, string> = {
   tenable: 'Tenable', shared_player: 'Played for Both', draft: 'Football Draft', aproximado: 'Closest Wins', dato_falso: 'Odd One Out',
-  name_chain: 'Name Chain', conexiones: 'Connections', football_race: 'Horserace', pistas: 'Clues', ultimo: 'Último',
+  name_chain: 'Name Chain', conexiones: 'Connections', football_race: 'Horserace', pistas: 'Who Am I?', ultimo: 'Último',
   buscaminas: 'Minesweeper', minuto: 'What Minute?', countdown: 'Countdown', career_path: 'Career Path', darts501: 'Darts 501',
 };
 

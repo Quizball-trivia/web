@@ -1,8 +1,8 @@
 import type { ClueKind, LocalizedText } from "./pistas.logic";
 
 const es = {
-  brandA: "Pistas",
-  brandB: "futboleras",
+  brandA: "¿Quién",
+  brandB: "soy?",
   player: (n: number, total: number) => `Jugador ${n} / ${total}`,
   pointsInPlay: "Puntos en juego",
   score: "Tus puntos",
@@ -55,7 +55,7 @@ const es = {
     clues: (n: number) => (n === 1 ? "1 pista" : `${n} pistas`),
   },
   archive: { title: "Días anteriores", played: (s: number) => `${s} pts`, inProgress: "En curso", notPlayed: "Sin jugar", today: "Hoy", back: "Volver" },
-  shareText: (n: number, score: number, grid: string, url: string) => `Pistas futboleras #${n} — ${score}/100\n${grid}\n¿Me superas? ${url}`,
+  shareText: (n: number, score: number, grid: string, url: string) => `¿Quién soy? #${n} — ${score}/100\n${grid}\n¿Me superas? ${url}`,
   report: "Reportar un error en las pistas",
   reported: "¡Gracias! Lo revisamos.",
   exit: "Salir",
@@ -84,8 +84,8 @@ const es = {
 type Copy = typeof es;
 
 const en: Copy = {
-  brandA: "Football",
-  brandB: "Clues",
+  brandA: "Who",
+  brandB: "Am I?",
   player: (n, total) => `Player ${n} / ${total}`,
   pointsInPlay: "Points in play",
   score: "Your points",
@@ -138,7 +138,7 @@ const en: Copy = {
     clues: (n) => (n === 1 ? "1 clue" : `${n} clues`),
   },
   archive: { title: "Past days", played: (s) => `${s} pts`, inProgress: "In progress", notPlayed: "Not played", today: "Today", back: "Back" },
-  shareText: (n, score, grid, url) => `Football Clues #${n} — ${score}/100\n${grid}\nCan you beat me? ${url}`,
+  shareText: (n, score, grid, url) => `Who Am I? #${n} — ${score}/100\n${grid}\nCan you beat me? ${url}`,
   report: "Report a clue error",
   reported: "Thanks! We'll check it.",
   exit: "Exit",
@@ -165,8 +165,8 @@ const en: Copy = {
 };
 
 const ka: Copy = {
-  brandA: "საფეხბურთო",
-  brandB: "მინიშნებები",
+  brandA: "ვინ",
+  brandB: "ვარ მე?",
   player: (n, total) => `მოთამაშე ${n} / ${total}`,
   pointsInPlay: "ქულები თამაშში",
   score: "შენი ქულები",
@@ -219,7 +219,7 @@ const ka: Copy = {
     clues: (n) => `${n} მინიშნება`,
   },
   archive: { title: "წინა დღეები", played: (s) => `${s} ქულა`, inProgress: "მიმდინარე", notPlayed: "არ გითამაშია", today: "დღეს", back: "უკან" },
-  shareText: (n, score, grid, url) => `საფეხბურთო მინიშნებები #${n} — ${score}/100\n${grid}\nმაჯობებ? ${url}`,
+  shareText: (n, score, grid, url) => `ვინ ვარ მე? #${n} — ${score}/100\n${grid}\nმაჯობებ? ${url}`,
   report: "მინიშნებაში შეცდომის შეტყობინება",
   reported: "მადლობა! გადავამოწმებთ.",
   exit: "გასვლა",
@@ -246,8 +246,8 @@ const ka: Copy = {
 };
 
 const tr: Copy = {
-  brandA: "Futbolcu",
-  brandB: "Tahmini",
+  brandA: "Ben",
+  brandB: "Kimim?",
   player: (n, total) => `Oyuncu ${n} / ${total}`,
   pointsInPlay: "Oyundaki puan",
   score: "Puanın",
@@ -300,7 +300,7 @@ const tr: Copy = {
     clues: (n) => `${n} ipucu`,
   },
   archive: { title: "Önceki günler", played: (s) => `${s} puan`, inProgress: "Devam ediyor", notPlayed: "Oynanmadı", today: "Bugün", back: "Geri" },
-  shareText: (n, score, grid, url) => `Futbolcu Tahmin Etme Oyunu #${n} — ${score}/100\n${grid}\nBeni geçebilir misin? ${url}`,
+  shareText: (n, score, grid, url) => `Ben Kimim? #${n} — ${score}/100\n${grid}\nBeni geçebilir misin? ${url}`,
   report: "İpucunda hata bildir",
   reported: "Teşekkürler! Kontrol edeceğiz.",
   exit: "Çıkış",
@@ -327,8 +327,8 @@ const tr: Copy = {
 };
 
 const ru: Copy = {
-  brandA: "Футбольные",
-  brandB: "подсказки",
+  brandA: "Кто",
+  brandB: "я?",
   player: (n, total) => `Игрок ${n} / ${total}`,
   pointsInPlay: "На кону",
   score: "Твои очки",
@@ -381,7 +381,7 @@ const ru: Copy = {
     clues: (n) => (n === 1 ? "1 подсказка" : `${n} подсказки`),
   },
   archive: { title: "Прошлые дни", played: (s) => `${s} очк.`, inProgress: "В процессе", notPlayed: "Не сыграно", today: "Сегодня", back: "Назад" },
-  shareText: (n, score, grid, url) => `Футбольные подсказки #${n} — ${score}/100\n${grid}\nСможешь набрать больше? ${url}`,
+  shareText: (n, score, grid, url) => `Кто я? #${n} — ${score}/100\n${grid}\nСможешь набрать больше? ${url}`,
   report: "Сообщить об ошибке в подсказке",
   reported: "Спасибо! Проверим.",
   exit: "Выйти",
@@ -408,8 +408,8 @@ const ru: Copy = {
 };
 
 const pt: Copy = {
-  brandA: "Pistas",
-  brandB: "de futebol",
+  brandA: "Quem",
+  brandB: "sou eu?",
   player: (n, total) => `Jogador ${n} / ${total}`,
   pointsInPlay: "Pontos em jogo",
   score: "Seus pontos",
@@ -462,7 +462,7 @@ const pt: Copy = {
     clues: (n) => (n === 1 ? "1 dica" : `${n} dicas`),
   },
   archive: { title: "Dias anteriores", played: (s) => `${s} pts`, inProgress: "Em andamento", notPlayed: "Não jogado", today: "Hoje", back: "Voltar" },
-  shareText: (n, score, grid, url) => `Pistas de futebol #${n} — ${score}/100\n${grid}\nVocê consegue me superar? ${url}`,
+  shareText: (n, score, grid, url) => `Quem sou eu? #${n} — ${score}/100\n${grid}\nVocê consegue me superar? ${url}`,
   report: "Relatar erro em uma dica",
   reported: "Valeu! Vamos verificar.",
   exit: "Sair",
@@ -489,8 +489,8 @@ const pt: Copy = {
 };
 
 const de: Copy = {
-  brandA: "Fußballer",
-  brandB: "erraten",
+  brandA: "Wer",
+  brandB: "bin ich?",
   player: (n, total) => `Spieler ${n} / ${total}`,
   pointsInPlay: "Punkte im Spiel",
   score: "Deine Punkte",
@@ -543,7 +543,7 @@ const de: Copy = {
     clues: (n) => (n === 1 ? "1 Hinweis" : `${n} Hinweise`),
   },
   archive: { title: "Vergangene Tage", played: (s) => `${s.toLocaleString("de-DE")} Pkt.`, inProgress: "Läuft", notPlayed: "Nicht gespielt", today: "Heute", back: "Zurück" },
-  shareText: (n, score, grid, url) => `Fußballer erraten #${n} — ${score}/100\n${grid}\nSchaffst du mehr? ${url}`,
+  shareText: (n, score, grid, url) => `Wer bin ich? #${n} — ${score}/100\n${grid}\nSchaffst du mehr? ${url}`,
   report: "Fehler bei einem Hinweis melden",
   reported: "Danke! Wir prüfen das.",
   exit: "Verlassen",
@@ -570,8 +570,8 @@ const de: Copy = {
 };
 
 const id: Copy = {
-  brandA: "Tebak",
-  brandB: "Pemain",
+  brandA: "Siapa",
+  brandB: "Aku?",
   player: (n, total) => `Pemain ${n} / ${total}`,
   pointsInPlay: "Poin yang diperebutkan",
   score: "Poin kamu",
@@ -624,7 +624,7 @@ const id: Copy = {
     clues: (n) => (n === 1 ? "1 petunjuk" : `${n} petunjuk`),
   },
   archive: { title: "Hari sebelumnya", played: (s) => `${s} poin`, inProgress: "Sedang berlangsung", notPlayed: "Belum dimainkan", today: "Hari ini", back: "Kembali" },
-  shareText: (n, score, grid, url) => `Tebak Pemain #${n} — ${score}/100
+  shareText: (n, score, grid, url) => `Siapa Aku? #${n} — ${score}/100
 ${grid}
 Bisa mengalahkanku? ${url}`,
   report: "Laporkan kesalahan petunjuk",
@@ -653,8 +653,8 @@ Bisa mengalahkanku? ${url}`,
 };
 
 const ar: Copy = {
-  brandA: "خمن",
-  brandB: "اللاعب",
+  brandA: "من",
+  brandB: "أنا؟",
   player: (n, total) => `اللاعب ${n} / ${total}`,
   pointsInPlay: "النقاط المتاحة",
   score: "نقاطك",
@@ -707,7 +707,7 @@ const ar: Copy = {
     clues: (n) => (n === 1 ? "تلميح واحد" : `${n} تلميحات`),
   },
   archive: { title: "الأيام السابقة", played: (s) => `${s} نقطة`, inProgress: "قيد اللعب", notPlayed: "لم تُلعب", today: "اليوم", back: "رجوع" },
-  shareText: (n, score, grid, url) => `خمن اللاعب #${n} — ${score}/100
+  shareText: (n, score, grid, url) => `من أنا؟ #${n} — ${score}/100
 ${grid}
 هل يمكنك التفوق عليّ؟ ${url}`,
   report: "الإبلاغ عن خطأ في تلميح",
@@ -736,8 +736,8 @@ ${grid}
 };
 
 const it: Copy = {
-  brandA: "Indovina",
-  brandB: "il calciatore",
+  brandA: "Chi",
+  brandB: "sono?",
   player: (n, total) => `Calciatore ${n} / ${total}`,
   pointsInPlay: "Punti in palio",
   score: "I tuoi punti",
@@ -790,7 +790,7 @@ const it: Copy = {
     clues: (n) => (n === 1 ? "1 indizio" : `${n} indizi`),
   },
   archive: { title: "Giorni passati", played: (s) => `${s} pt`, inProgress: "In corso", notPlayed: "Non giocato", today: "Oggi", back: "Indietro" },
-  shareText: (n, score, grid, url) => `Indovina il calciatore #${n} — ${score}/100
+  shareText: (n, score, grid, url) => `Chi sono? #${n} — ${score}/100
 ${grid}
 Riesci a battermi? ${url}`,
   report: "Segnala un errore in un indizio",
@@ -819,8 +819,8 @@ Riesci a battermi? ${url}`,
 };
 
 const fr: Copy = {
-  brandA: "Devine",
-  brandB: "le joueur",
+  brandA: "Qui",
+  brandB: "suis-je ?",
   player: (n, total) => `Joueur ${n} / ${total}`,
   pointsInPlay: "Points en jeu",
   score: "Tes points",
@@ -873,7 +873,7 @@ const fr: Copy = {
     clues: (n) => (n < 2 ? `${n} indice` : `${n} indices`),
   },
   archive: { title: "Jours précédents", played: (s) => `${s.toLocaleString("fr-FR")} pts`, inProgress: "En cours", notPlayed: "Pas joué", today: "Aujourd’hui", back: "Retour" },
-  shareText: (n, score, grid, url) => `Devine le joueur #${n} — ${score}/100\n${grid}\nTu peux faire mieux ? ${url}`,
+  shareText: (n, score, grid, url) => `Qui suis-je ? #${n} — ${score}/100\n${grid}\nTu peux faire mieux ? ${url}`,
   report: "Signaler une erreur dans un indice",
   reported: "Merci ! On va vérifier.",
   exit: "Quitter",
@@ -900,8 +900,8 @@ const fr: Copy = {
 };
 
 const el: Copy = {
-  brandA: "Βρες τον",
-  brandB: "ποδοσφαιριστή",
+  brandA: "Ποιος",
+  brandB: "είμαι;",
   player: (n, total) => `Παίκτης ${n} / ${total}`,
   pointsInPlay: "Πόντοι στο παιχνίδι",
   score: "Οι πόντοι σου",
@@ -954,7 +954,7 @@ const el: Copy = {
     clues: (n) => (n === 1 ? "1 στοιχείο" : `${n} στοιχεία`),
   },
   archive: { title: "Προηγούμενες ημέρες", played: (s) => `${s.toLocaleString("el-GR")} πόντ.`, inProgress: "Σε εξέλιξη", notPlayed: "Δεν παίχτηκε", today: "Σήμερα", back: "Πίσω" },
-  shareText: (n, score, grid, url) => `Βρες τον ποδοσφαιριστή #${n} — ${score}/100\n${grid}\nΜπορείς να με νικήσεις; ${url}`,
+  shareText: (n, score, grid, url) => `Ποιος είμαι; #${n} — ${score}/100\n${grid}\nΜπορείς να με νικήσεις; ${url}`,
   report: "Αναφορά σφάλματος σε στοιχείο",
   reported: "Ευχαριστούμε! Θα το ελέγξουμε.",
   exit: "Έξοδος",

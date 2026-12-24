@@ -18,8 +18,8 @@ export const pt: GameTexts = {
     description: "16 jogadores, 12 se encaixam na dica e 4 são minas. 5 rodadas rápidas por dia e um desafio estendido opcional.",
   },
   pistas: {
-    title: "Dicas de Futebol",
-    description: "10 jogadores por dia, 10 dicas para cada um. Adivinhe cedo para ganhar mais pontos.",
+    title: "Quem sou eu?",
+    description: "10 jogadores de futebol por dia, 10 dicas para cada um. Adivinhe cedo para ganhar mais pontos.",
   },
   minuto: {
     title: "Em que minuto?",

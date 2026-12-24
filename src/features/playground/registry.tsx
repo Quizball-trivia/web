@@ -527,7 +527,7 @@ export const GAMES: GameEntry[] = [
   },
   {
     id: "pistas",
-    name: "Pistas futboleras",
+    name: "¿Quién soy?",
     scenarios: {
       duel: [
         pistasPlay("first-clue", "First clue", { clue: 1, clues: pistasBase.clues.slice(0, 1), pointsInPlay: 10 }),

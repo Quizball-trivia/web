@@ -15,13 +15,13 @@ it("contains a rejected artwork import without breaking the card text or link", 
   });
   const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
   const clicked = vi.fn();
-  const view = render(<Link href="/en/football-games/football-clues" prefetch={false} onClick={(event) => { event.preventDefault(); clicked(); }}>
-    <DeferredCardArt slug="pistas" sizes="200px" />Football Clues
+  const view = render(<Link href="/en/football-games/who-am-i-football-quiz" prefetch={false} onClick={(event) => { event.preventDefault(); clicked(); }}>
+    <DeferredCardArt slug="pistas" sizes="200px" />Who Am I?
   </Link>);
   act(() => notify([{ isIntersecting: true }] as IntersectionObserverEntry[], {} as IntersectionObserver));
   await waitFor(() => expect(warning).toHaveBeenCalledWith("Related-game artwork could not load.", expect.any(Error)));
   expect(view.container.querySelector(".size-full")).toBeInTheDocument();
-  const link = screen.getByRole("link", { name: "Football Clues" });
+  const link = screen.getByRole("link", { name: "Who Am I?" });
   link.focus();
   expect(link).toHaveFocus();
   act(() => link.click());

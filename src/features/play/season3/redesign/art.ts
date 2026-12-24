@@ -34,7 +34,7 @@ export const library: GameArt[] = [
   { slug: "name-chain", title: "Football Name Chain", image: "name-chain.webp", color: "#FEE440" },
   { slug: "football-horserace", title: "Football Horserace", image: "football-horserace.webp", color: "#C77DFF" },
   { slug: "dato-falso-futbolero", title: "Football Odd One Out", image: "dato-falso.webp", color: "#EF476F" },
-  { slug: "pistas", title: "Football Clues", image: "pistas.webp", color: "#7209B7" },
+  { slug: "pistas", title: "Who Am I?", image: "pistas.webp", color: "#7209B7" },
   { slug: "daily-statSniper", title: "Closest Wins", image: "closest-wins.webp", color: "#E63946" },
   { slug: "football-codenames", title: "Football Codenames", image: "football-codenames.webp", color: "#2A9D8F" },
   { slug: "football-treble", title: "Football Treble", image: "football-treble.webp", color: "#00B4D8" },

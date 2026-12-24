@@ -18,8 +18,8 @@ export const id: GameTexts = {
     description: "16 pemain, 12 cocok dengan petunjuk, 4 adalah ranjau. 5 babak cepat setiap hari, plus tantangan tambahan opsional.",
   },
   pistas: {
-    title: "Tebak Pemain",
-    description: "10 pemain setiap hari, masing-masing dengan 10 petunjuk. Tebak lebih awal untuk mendapat lebih banyak poin.",
+    title: "Siapa Aku?",
+    description: "10 pemain bola setiap hari, masing-masing dengan 10 petunjuk. Tebak lebih awal untuk mendapat lebih banyak poin.",
   },
   minuto: {
     title: "Menit Berapa?",

@@ -18,8 +18,8 @@ export const es: GameTexts = {
     description: "16 jugadores, 12 cumplen la consigna, 4 son minas. 5 rondas rápidas por día y un desafío extendido opcional.",
   },
   pistas: {
-    title: "Pistas futboleras",
-    description: "10 jugadores por día, 10 pistas cada uno. Adiviná antes y sumás más.",
+    title: "¿Quién soy?",
+    description: "10 futbolistas por día, 10 pistas cada uno. Adiviná antes y sumás más.",
   },
   minuto: {
     title: "¿En qué minuto?",

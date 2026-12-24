@@ -35,7 +35,7 @@ export const PLAY_WITH_COINS_SLUGS = [
 /**
  * Off the Play page per the 2026-11 game review; every route still opens directly (links, shares, rooms, partners).
  * - Cut: Road to Goal and Trivia Mines (chance outweighs knowledge), Higher or Lower (all-or-nothing rounds).
- * - Folded into a stronger game: Who Am I? (Football Clues), solo Last Answer Standing (Countdown; the friend
+ * - Folded into a stronger game: the five-clue daily (Who Am I?), solo Last Answer Standing (Countdown; the friend
  *   room stays), Imposter (Odd One Out), Football Logic.
  */
 export const RETIRED_PLAY_SLUGS = [
