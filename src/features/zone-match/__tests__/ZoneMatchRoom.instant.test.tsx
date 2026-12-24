@@ -92,15 +92,15 @@ describe("an answer in Kick Off, before the server has replied", () => {
     expect(shown()).toBe("-:-");
   });
 
-  it("in the last second too, down to the last moment: the server still takes an answer tapped in time", () => {
-    recordRealtimeRtt(350, LATE_ANSWER_MS);
+  it.each([40, 350, 590])("in the last second too, down to the last moment: the server still takes an answer tapped in time (%i ms there and back)", (rtt) => {
+    recordRealtimeRtt(rtt, LATE_ANSWER_MS);
     render(board(NOW + 10, NOW + 10 + LATE_ANSWER_MS));
     tap(RIGHT);
     expect(shown()).toBe("1:correct");
   });
 
   it.each([
-    ["a slow connection", 600, LATE_ANSWER_MS],
+    ["a slow connection", 750, LATE_ANSWER_MS],
     ["an unmeasured connection", null, LATE_ANSWER_MS],
     ["a server without the late moment", 40, 0],
   ])("waits for the server's word when the answer may be too late: %s", (_, rtt, late) => {
@@ -125,7 +125,7 @@ describe("an answer in Kick Off, before the server has replied", () => {
     ["a check just went unanswered", 1_100, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); markRealtimePingMissed(); }],
     ["the connection is lost", 5_000, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); markRealtimeDisconnected("transport close"); }],
     ["an older server is a long way off", 1_100, () => recordRealtimeRtt(2_000)],
-    ["a check has been on its way for a while", 100, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); markRealtimePingSent(); vi.advanceTimersByTime(700); }],
+    ["a check has been on its way for a while", 100, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); markRealtimePingSent(); vi.advanceTimersByTime(800); }],
     ["the last measurement is old", 100, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); vi.advanceTimersByTime(11_000); }],
   ])("shows no colour of its own when %s", (_, left, connection) => {
     connection();

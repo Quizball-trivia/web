@@ -20,6 +20,7 @@ import { SIDE_COLOR } from './zoneMatch3d.layout';
 import type { NumericDuel } from './zoneMatch.machine';
 import { fill } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
+import { cn } from '@/lib/utils';
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as const;
 const SIDES = ['player', 'opponent'] as const;
@@ -28,6 +29,10 @@ const INK = '#0E1E27';
 const WIN_GREEN = '#58CC02';
 /** Room kept at the screen edge for a value pill. */
 const PILL_ROOM = 104;
+/** The pill's own padding and border, both sides together. */
+const PILL_EDGES = 24;
+/** A winner's line longer than this is set smaller on a phone, so it wraps as little as possible. */
+const LONG_LINE = 26;
 
 /** Seconds: the slowest ball's climb (the highest guess); lower guesses take less, as if kicked softer. */
 const CLIMB_S = 2.3;
@@ -271,6 +276,7 @@ export function SkyShot({
           const launched = t >= SKY_KICK_AT && f.guess !== null;
           const diff = result.diffs[side];
           // The pills sit beside the ball, on the outside, kept on screen (PILL_ROOM for the widest number).
+          const nameRoom = Math.max(PILL_ROOM, side === 'player' ? x - 26 : window.innerWidth - x - 26) - PILL_EDGES - 8;
           const pillStyle = side === 'player' ? { right: Math.min(window.innerWidth - x + 26, window.innerWidth - PILL_ROOM) } : { left: Math.min(x + 26, window.innerWidth - PILL_ROOM) };
           return (
             <div key={side} data-zm-sky-ball={side} data-zm-sky-value={f.landed ? f.guess : undefined}>
@@ -375,7 +381,7 @@ export function SkyShot({
                     opacity: lost ? 0.6 : 1,
                   }}
                 >
-                  <div className="text-[9px] uppercase leading-tight opacity-80">{side === 'player' ? c.common.you : opponentName}</div>
+                  <div className="mx-auto truncate text-[9px] uppercase leading-tight opacity-80" style={{ maxWidth: nameRoom }} data-zm-sky-name>{side === 'player' ? c.common.you : opponentName}</div>
                   <div className="text-base leading-tight sm:text-lg">{f.guess === null ? c.sky.noAnswer : fmt(f.value)}</div>
                 </div>
               )}
@@ -401,16 +407,16 @@ export function SkyShot({
         {/* The verdict, under the sky. */}
         {showVerdict && (
           <div
-            className="absolute whitespace-nowrap rounded-[18px] border-2 border-white/70 px-5 py-1.5 text-center shadow-[0_8px_30px_rgba(0,0,0,0.45)]"
+            className="absolute w-max max-w-[calc(100vw-24px)] rounded-[18px] border-2 border-white/70 px-5 py-1.5 text-center shadow-[0_8px_30px_rgba(0,0,0,0.45)]"
             style={{
-              left: mid,
+              left: '50%',
               top: top + 6,
               background: SIDE_COLOR[winner],
               transform: `translateX(-50%) scale(${Math.min(1, 0.5 + (t - allLanded - VERDICT_AFTER) * 5)})`,
             }}
             data-zm-sky-verdict={winner}
           >
-            <div className="text-lg uppercase leading-tight text-white sm:text-xl" style={poppins}>{winnerName}</div>
+            <div className={cn('text-balance uppercase leading-tight text-white sm:text-xl', winnerName.length > LONG_LINE ? 'text-sm' : 'text-lg')} style={poppins}>{winnerName}</div>
             <div className="text-[10px] uppercase tracking-[0.1em] text-white/85" style={poppins}>
               {translate(REASON_KEY[result.reason])} · {fill(c.sky.answerInline, { value: fmt(result.answer, true) })}
             </div>

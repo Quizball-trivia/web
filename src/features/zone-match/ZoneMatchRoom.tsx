@@ -174,8 +174,11 @@ function useServerClock(room: RoomConnection<ZoneMatchCommand>): ZoneClock {
 
 /** What an answer is given to be judged when the connection, or what its server allows, isn't known yet. */
 const UNKNOWN_TRAVEL_MS = 1_000;
-/** On top of the round trip: the server's queue before it judges an answer and its work on the last snapshot (this page's clock is behind by that much). */
-const TRAVEL_SPARE_MS = 400;
+/**
+ * On top of the round trip: the server's work on the last snapshot (this page's clock is behind by that much; staging
+ * 12-24: about 50 ms, nearly always under 200). Its queue doesn't count: an answer is judged by when it arrived.
+ */
+const TRAVEL_SPARE_MS = 200;
 
 /**
  * Whether an answer tapped now surely counts. The server takes one for a moment after the clock, but only when both the
