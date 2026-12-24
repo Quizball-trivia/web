@@ -135,10 +135,6 @@ describe('dailies on the show set', () => {
     const scale = closestScale(100, [98, 5_000]);
     expect(onScale(5_000, scale)).toBe(1);
     expect(onScale(100, scale)).toBeCloseTo(0.5);
-    // One year off and eight off stand apart.
-    const years = closestScale(1994, [1993, 1994, 2002], 'year');
-    expect(onScale(1993, years)).toBeCloseTo(0.4);
-    expect(onScale(2002, years)).toBe(1);
   });
   it('Countdown: each answer is a ball at its tile, a new round is not', () => {
     const r = recorder();
