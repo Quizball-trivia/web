@@ -21,6 +21,7 @@ import { STORAGE_KEYS, storage } from "@/utils/storage";
 import type { Season3Card } from "../season3Cards";
 import { useSeason3Cards } from "../useSeason3Cards";
 import { gameActions, type GameAction, type GameActionKind } from "./gameActions";
+import { MyKarmaCard } from "@/features/karma/KarmaCard";
 import { GameRecord, recordModes } from "./GameRecord";
 
 const ICON: Record<GameActionKind, typeof Play> = { zone: Swords, online: Swords, friends: Users, daily: CalendarDays, play: Play };
@@ -79,6 +80,7 @@ export function Season3GamePage({ slug }: { slug: string }) {
             <div className="min-w-0">
               <motion.div {...rise(0.06)}><GameHeading card={card} /></motion.div>
               <motion.div {...rise(0.12)} className="mt-4 md:mt-7"><GameActions actions={actions} /></motion.div>
+              {(card.online === "ranked" || card.online === "grid" || card.online === "auction") && <MyKarmaCard className="mt-3" />}
             </div>
             <motion.div {...rise(0)} className="min-w-0">
               <GameDetailPreview slug={slug} />

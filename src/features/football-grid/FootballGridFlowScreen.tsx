@@ -17,6 +17,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, Check, LoaderCircle, UserRoundSearch } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
+import { KarmaVoteNotice } from '@/features/karma/KarmaParts';
+import { useMatchKarma } from '@/features/karma/useMatchKarma';
 import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
 import { noteFriendGridMatch } from './gridRejoin';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -2618,6 +2620,7 @@ export function FootballGridFlowScreen() {
   const [searchCount, setSearchCount] = useState(0);
   // Asked about one running board: it closes when that board ends, and never carries over to the next one of the series.
   const [quitMatchId, setQuitMatchId] = useState<string | null>(null);
+  const karma = useMatchKarma('grid', liveState?.matchId ?? grid.state?.matchId, source === 'matchmaking');
   const showQuit = quitMatchId !== null && quitMatchId === liveState?.matchId && liveState.phase !== 'terminal';
   // The match this player has already seen the showdown intro for.
   // Grid settles once per series, under its series id, even for a one-board series.
@@ -2846,7 +2849,7 @@ export function FootballGridFlowScreen() {
       const opponent = grid.opponent;
       const matchId = grid.state.matchId;
       if (SEASON_3_ENABLED) return (
-        <GridShowdown matchId={matchId} rated={source === 'matchmaking'} selfUserId={selfUserId} opponent={opponent}
+        <GridShowdown karma={karma} matchId={matchId} rated={source === 'matchmaking'} selfUserId={selfUserId} opponent={opponent}
           selfName={player.username} selfLook={player.avatarCustomization ?? { base: player.avatar }} onComplete={() => setShowdownMatchId(matchId)} />
       );
       return (
@@ -3127,7 +3130,8 @@ export function FootballGridFlowScreen() {
     <>
       <AuctionLeaveControl ariaLabel={copy.quit} onClick={() => setQuitMatchId(liveState?.matchId ?? null)} />
       <AuctionAudioControl />
-      <LeaveMatchModal open={showQuit} onStay={() => setQuitMatchId(null)} onForfeit={() => grid.actions.forfeit()} />
+      <LeaveMatchModal open={showQuit} onStay={() => setQuitMatchId(null)} onForfeit={() => grid.actions.forfeit()} karma={karma} />
+      <KarmaVoteNotice karma={karma} />
     </>
   );
   if (SEASON_3_ENABLED) {

@@ -13,6 +13,8 @@ import { BotTakeoverNotice } from './components/BotTakeover';
 import { Auction2TournamentScreen } from './components/Auction2TournamentScreen';
 import type { Auction2FormationName, Auction2State } from './types';
 import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
+import { KarmaVoteNotice } from '@/features/karma/KarmaParts';
+import { useMatchKarma } from '@/features/karma/useMatchKarma';
 import { useRankResult } from '@/features/online-kit/useRankResult';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { useAuction2Audio } from './useAuction2Audio';
@@ -62,6 +64,8 @@ export function Auction2Flow({
 
   const selfSeatId = match.selfSeat?.seatId ?? null;
   const rank = useRankResult(state.matchId, SEASON_3_ENABLED && !state.friendly && state.phase === 'finished', 'auction');
+  const auctioning = state.phase !== 'tournament' && state.phase !== 'finished';
+  const karma = useMatchKarma('auction', state.matchId, !state.friendly && auctioning);
   useAuction2Audio(state, selfSeatId, match.serverOffsetMs);
   // The server refuses a take-back only once the whole table is ready (the auction is starting): told by its reason, never by how long it took.
   const unreadyRefused = error !== null && takeBack !== null && error.at >= takeBack.at && state.phase === 'created' && /every manager is ready/i.test(error.message);
@@ -71,6 +75,7 @@ export function Auction2Flow({
   const connectionNotice = (
     <>
     <BotTakeoverNotice seats={state.seats} />
+    {auctioning && <KarmaVoteNotice karma={karma} />}
     <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+3.75rem)] z-[100] flex justify-center px-3">
       <GameConnectionIndicator inline />
     </div>
@@ -92,6 +97,8 @@ export function Auction2Flow({
       }}
       playerClubId={playerClubId ?? null}
       theme={AUCTION_QUIT_MODAL_THEME}
+      karma={karma}
+      karmaLoss={t('karma.leaveAuction')}
     />
   );
 
