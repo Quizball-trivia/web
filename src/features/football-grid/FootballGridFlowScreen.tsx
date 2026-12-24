@@ -3638,7 +3638,7 @@ export function FootballGridFlowScreen() {
   const heldLine = holding && gridWinLine(state.claims.map((claim) => ({ cellIndex: claim.cellIndex, owner: claim.claimantUserId })), state.winnerUserId) !== null;
   const heldProved = holding && state.challenge?.status === 'resolved' && state.challenge.pendingWin && state.challenge.outcome === 'passed';
   const openAnswers = holding
-    ? { byCell: gridOpenAnswers(state, held.samples), delayMs: heldProved ? CHALLENGE_REVEAL_MS : heldLine ? landMs + 500 : 400 }
+    ? { byCell: gridOpenAnswers(state, held.samples), delayMs: heldProved ? CHALLENGE_REVEAL_MS : heldLine ? landMs + 150 : 400 }
     : null;
   const hud = (
         <Ticking clock={clock}>{(left) => <GridHud
