@@ -32,6 +32,17 @@ describe('the number reveal on screen', () => {
     expect(parseFloat((await flag()).style.top)).toBeLessThanOrEqual(window.innerHeight - 200);
   });
 
+  it('stays above the box on a phone held sideways too', async () => {
+    const height = window.innerHeight;
+    window.innerHeight = 375;
+    try {
+      render(shot(178));
+      expect(parseFloat((await flag()).style.top)).toBeLessThanOrEqual(375 - 178);
+    } finally {
+      window.innerHeight = height;
+    }
+  });
+
   it('does not launch from a corner before the players are placed', async () => {
     figures([{ side: 'player', x: 80, foot: 200 }, { side: 'opponent', x: 80, foot: 200 }]);
     render(shot(0));

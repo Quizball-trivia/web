@@ -155,9 +155,9 @@ export function SkyShot({
   const { t, lanes } = useSkyClock(SKY_KICK_AT + CLIMB_S + VERDICT_AFTER + 0.6, foot);
   if (!lanes) return null;
 
-  // Room under the HUD for the verdict.
-  const ceiling = top + 78;
-  const floor = Math.max(ceiling + 120, lanes.launch);
+  // Room under the HUD for the verdict; a very short screen (a phone on its side) gives that up before the flight.
+  const ceiling = Math.max(top, Math.min(top + 78, lanes.launch - 120));
+  const floor = Math.max(ceiling + 60, lanes.launch);
   const yOf = (value: number) => floor - ((value - scale.bottom) / (scale.top - scale.bottom)) * (floor - ceiling);
   const answerY = yOf(result.answer);
 
