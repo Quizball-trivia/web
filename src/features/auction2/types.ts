@@ -333,7 +333,8 @@ export interface Auction2State {
   phase: Auction2Phase;
   formation: string;
   required: Record<PositionGroup, number>;
-  category: { id: string; slug: string; title: Record<string, string> } | null;
+  /** `drawnFrom`: on a drawn pack (ranked, practice), the slugs of every pack the draw was made from, this one included. */
+  category: { id: string; slug: string; title: Record<string, string>; drawnFrom?: string[] } | null;
   /** Started from a friendly room: "play again" opens a new room, not the ranked queue. */
   friendly?: true;
   /** `raiseClockMs`: the clock every bid restarts once a lot has a bid (ranked: shorter). Older servers send none. */

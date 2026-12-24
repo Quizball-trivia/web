@@ -99,6 +99,8 @@ export function Auction2Flow({
           endsAtMs={state.firstLotAt ? Date.parse(state.firstLotAt) : null}
           serverOffsetMs={match.serverOffsetMs}
           packTitle={state.category ? state.category.title[locale] ?? state.category.title.en ?? null : null}
+          packSlug={state.category?.slug ?? null}
+          drawnFrom={state.category?.drawnFrom}
           drawKey={state.matchId}
           // Remounted when the server's answer arrives, so the screen starts from what the server holds.
           key={`${ownFormation ? 'synced' : 'fresh'}|${unreadyRefused ? error?.at : ''}`}
