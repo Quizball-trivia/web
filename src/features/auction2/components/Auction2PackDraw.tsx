@@ -25,6 +25,8 @@ const STEP = TILE_W + TILE_GAP;
 const WIN_AT = 26;
 const REEL_LENGTH = WIN_AT + 4;
 const SPIN_S = 3.6;
+/** How long the reel waits for the pack list before it gives up on spinning and simply shows the drawn pack. */
+const CATALOG_WAIT_MS = 1500;
 
 // The formation screen is remounted when the server's own state arrives; a draw already watched is not replayed.
 const watched = new Set<string>();
@@ -52,6 +54,16 @@ export function Auction2PackDraw({ slug, title, drawKey, drawnFrom }: {
   const still = useReducedMotion();
   // The same list a friendly room's shelf is built from: each pack's name, size and cover faces.
   const { data: options } = useAuctionFriendlyOptions(true);
+  const [skip] = useState(() => watched.has(drawKey));
+  // A reel of wrappers with no name on them is worse than no reel. So it waits for the list, briefly; if the list is
+  // slow or fails, nothing spins and the drawn pack is shown. A list that arrives after that does not start a late spin.
+  const mightSpin = (drawnFrom ?? []).some((packSlug) => packSlug !== slug);
+  const [gaveUp, setGaveUp] = useState(false);
+  useEffect(() => {
+    if (!mightSpin || options) return;
+    const id = window.setTimeout(() => setGaveUp(true), CATALOG_WAIT_MS);
+    return () => window.clearTimeout(id);
+  }, [mightSpin, options]);
 
   const look = useMemo(() => {
     const bySlug = new Map((options?.packs ?? []).map((pack) => [pack.slug, pack]));
@@ -68,16 +80,19 @@ export function Auction2PackDraw({ slug, title, drawKey, drawnFrom }: {
 
   // Only the packs that could have come up, and never one the client cannot name (a pack newer than this list).
   const others = useMemo(() => {
-    const known = new Set((options?.packs ?? []).map((pack) => pack.slug));
-    return [...new Set(drawnFrom ?? [])].filter((packSlug) => packSlug !== slug && (!options || known.has(packSlug)));
+    if (!options) return [];
+    const known = new Set(options.packs.map((pack) => pack.slug));
+    return [...new Set(drawnFrom ?? [])].filter((packSlug) => packSlug !== slug && known.has(packSlug));
   }, [drawnFrom, options, slug]);
-  const spins = others.length > 0;
+  const spins = others.length > 0 && !gaveUp;
+  /** The list is still on its way and may yet start a spin: nothing is shown, and nothing is decided. */
+  const waiting = mightSpin && !options && !gaveUp && !skip && !still;
 
-  const [skip] = useState(() => watched.has(drawKey));
   const [landed, setLanded] = useState(skip);
-  const done = landed || Boolean(still) || !spins;
+  const done = !waiting && (landed || Boolean(still) || !spins);
 
   const reel = useMemo(() => {
+    if (waiting) return [];
     if (!spins) return [slug];
     const seed = hashText(drawKey);
     const tiles: string[] = [];
@@ -89,17 +104,19 @@ export function Auction2PackDraw({ slug, title, drawKey, drawnFrom }: {
       tiles.push(others[at]);
     }
     return tiles;
-  }, [drawKey, others, slug, spins]);
+  }, [drawKey, others, slug, spins, waiting]);
   const winAt = spins ? WIN_AT : 0;
   // It stops a little off-centre, like a real reel, but always well inside the winning tile.
   const rest = useMemo(() => (noise(hashText(drawKey), 99) - 0.5) * TILE_W * 0.4, [drawKey]);
   const centre = (index: number) => -(index * STEP + TILE_W / 2);
 
   useEffect(() => {
+    // Not watched until there is something to have watched: the pack on screen.
+    if (waiting) return;
     if (skip || still || !spins) { watched.add(drawKey); return; }
     const id = window.setTimeout(() => { watched.add(drawKey); setLanded(true); if (soundEnabled) playSfx('auctionReveal'); }, SPIN_S * 1000);
     return () => window.clearTimeout(id);
-  }, [drawKey, playSfx, skip, soundEnabled, spins, still]);
+  }, [drawKey, playSfx, skip, soundEnabled, spins, still, waiting]);
 
   return (
     <div className="relative mx-auto flex w-full max-w-xl flex-col items-center gap-2 overflow-hidden rounded-3xl border-2 border-brand-blue bg-gradient-to-b from-brand-blue/40 via-brand-blue/15 to-black/70 pb-3 text-center shadow-[0_0_50px_rgba(22,69,255,0.35)]">
