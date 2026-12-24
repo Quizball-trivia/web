@@ -50,6 +50,13 @@ interface AuctionActiveMatchState {
   /** Populate from the server's `auction:rejoin_available` opt-in prompt. */
   setFromRejoinAvailable: (payload: AuctionRejoinAvailablePayload) => void;
   clear: () => void;
+  /**
+   * Auction 2.0: a league this user left for his result has ended. The app shell says where he came and links to the
+   * podium; the auction screen reads the match id from here on mount (as it does for a match still on) and clears it.
+   */
+  finishedAuctionMatch: { matchId: string; rank: number } | null;
+  setFinished: (matchId: string, rank: number) => void;
+  clearFinished: () => void;
 }
 
 /** First human opponent seat (not this user, not a bot), for the banner label. */
@@ -106,6 +113,13 @@ export const useAuctionActiveMatchStore = create<AuctionActiveMatchState>((set) 
   },
   clear: () => {
     set({ activeAuctionMatch: null });
+  },
+  finishedAuctionMatch: null,
+  setFinished: (matchId, rank) => {
+    set({ finishedAuctionMatch: { matchId, rank } });
+  },
+  clearFinished: () => {
+    set({ finishedAuctionMatch: null });
   },
 }));
 

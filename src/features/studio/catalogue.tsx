@@ -122,6 +122,7 @@ const ALL: StudioGame[] = [
   { key: "auction", name: "Auction", cover: { flow: "bidding", after: 6 }, flows: [
     play("game", "Play an auction vs three managers", "4 players", (ctx) => <AuctionLocal onExit={() => ctx.log("exit")} />),
     play("bidding", "Play from the middle of the bidding", "4 players", (ctx) => <AuctionLocal start="bidding" onExit={() => ctx.log("exit")} />),
+    play("away", "Bidding with a rival who loses his connection", "4 players", (ctx) => <AuctionLocal start="away" onExit={() => ctx.log("exit")} />),
     play("tactics", "Play from the tactics", "4 players", (ctx) => <AuctionLocal start="tactics" onExit={() => ctx.log("exit")} />),
     play("tournament", "Play the tournament", "4 players", (ctx) => <AuctionLocal start="tournament" onExit={() => ctx.log("exit")} />),
     auction("screen-search", "Finding managers", "Before the auction", { screen: "search" }),

@@ -73,8 +73,9 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
   const forfeitedOf = (seatId: string) => state.rankings?.find((ranking) => ranking.seatId === seatId)?.forfeited ?? false;
   const rewards = finished && !finished.payoutPending && (
     <span className="text-center text-[10px] tabular-nums text-brand-green sm:text-xs">
-      {t('auction2.coins', { count: finished.coins })}
-      {finished.auctionPoints !== null && <><br />{t('auction2.auctionPoints', { count: finished.auctionPoints })}</>}
+      {/* A match that paid nothing says why under the podium, instead of a bare "+0" here. */}
+      {(finished.coins > 0 || !(finished.coinsReason || state.friendly)) && t('auction2.coins', { count: finished.coins })}
+      {finished.auctionPoints !== null && <>{(finished.coins > 0 || !(finished.coinsReason || state.friendly)) && <br />}{t('auction2.auctionPoints', { count: finished.auctionPoints })}</>}
     </span>
   );
 

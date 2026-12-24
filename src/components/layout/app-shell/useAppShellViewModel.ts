@@ -81,6 +81,7 @@ export function useAppShellViewModel() {
   const autoRejoinSuppressedMatchId = useRealtimeMatchStore((state) => state.autoRejoinSuppressedMatchId);
   const resetRealtime = useRealtimeMatchStore((state) => state.reset);
   const activeAuctionMatch = useAuctionActiveMatchStore((state) => state.activeAuctionMatch);
+  const finishedAuctionMatch = useAuctionActiveMatchStore((state) => state.finishedAuctionMatch);
   const startSession = useGameSessionStore((state) => state.startSession);
   const setGameStage = useGameSessionStore((state) => state.setStage);
   const [socketConnected, setSocketConnected] = useState(false);
@@ -185,6 +186,10 @@ export function useAppShellViewModel() {
     !inLobbyRoom &&
     !currentPath.startsWith('/game') &&
     !currentPath.startsWith('/auction');
+  // A league left for its result has ended: where he came, and the way to the podium. Not on the auction screen itself.
+  const auctionResultBanner = finishedAuctionMatch && !inLobbyRoom && !currentPath.startsWith('/game') && !currentPath.startsWith('/auction')
+    ? finishedAuctionMatch
+    : null;
   const completedMatchBanner = matchBanner.finalResults
     ? {
         matchId: matchBanner.matchId!,
@@ -452,6 +457,7 @@ export function useAppShellViewModel() {
     showDraftBanner,
     showRejoinBanner,
     showAuctionRejoinBanner,
+    auctionResultBanner,
     showCompletedMatchBanner,
     showForfeitPendingBanner,
     showPartyDropoutBanner,

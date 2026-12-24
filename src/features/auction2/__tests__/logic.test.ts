@@ -46,8 +46,10 @@ describe('myLotStatus', () => {
   it('walks through every situation a manager can be in', () => {
     expect(myLotStatus(seat(), lot())).toBe('can_bid');
     expect(myLotStatus(seat(), lot({ highestBidderSeatId: 'a', highestBid: 5 * M, minBid: 6 * M }))).toBe('leading');
+    // Folded is his own doing; priced out is not, and the screen says which.
     expect(myLotStatus(seat(), lot({ outSeatIds: ['a'] }))).toBe('out');
-    expect(myLotStatus(seat({ maxBid: 4 * M }), lot({ minBid: 5 * M }))).toBe('out');
+    expect(myLotStatus(seat(), lot({ outSeatIds: ['a'], pricedOutSeatIds: ['a'] }))).toBe('priced_out');
+    expect(myLotStatus(seat({ maxBid: 4 * M }), lot({ minBid: 5 * M }))).toBe('priced_out');
     expect(myLotStatus(seat(), lot({ eligibleSeatIds: ['b'] }))).toBe('not_needed');
     expect(myLotStatus(seat({ forfeited: true }), lot())).toBe('forfeited');
     expect(myLotStatus(null, lot())).toBeNull();

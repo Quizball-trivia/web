@@ -193,8 +193,11 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
   // Dropped on "play again" so the next round queues a fresh search instead of
   // re-attaching to the finished match.
   const [attachMatchId, setAttachMatchId] = useState(
-    () => useAuctionActiveMatchStore.getState().activeAuctionMatch?.matchId ?? null,
+    // A league left for its result and now over is come back to the same way: by its id, to its podium.
+    () => useAuctionActiveMatchStore.getState().activeAuctionMatch?.matchId ?? useAuctionActiveMatchStore.getState().finishedAuctionMatch?.matchId ?? null,
   );
+  // That "finished" note has done its job once this screen is open.
+  useEffect(() => { useAuctionActiveMatchStore.getState().clearFinished(); }, []);
   // Start matchmaking as soon as the screen opens — searching comes first, the
   // formation is shown later (briefly) once a match is found.
   const [auctionStarted, setAuctionStarted] = useState(true);
@@ -540,6 +543,8 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
       selfAvatarCustomization={avatarCustomization}
       showdown={seatTotal > 3 ? { ranked: !practiceBot && !table?.friendly, stakes } : undefined}
       onCancel={auctionStarted && !state && !table && !attachMatchId && !foundMatchId ? handleCancelSearch : undefined}
+      // While the table is being shown: out of the match before its first lot (a forfeit, asked twice by the button).
+      onLeave={introducing ? () => { auction2.forfeit(); auction2.reset(); handleExit(); } : undefined}
     />
   );
   if (introducing) return auction2Search;

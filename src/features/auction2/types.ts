@@ -58,6 +58,10 @@ export interface Auction2Seat {
   maxBid: number;
   emptySlots: number;
   forfeited: boolean;
+  /** His connection is gone for now: his seat folds for him until he is back. Older servers send none. */
+  away?: true;
+  /** He has left the league replay for his result: his squad plays on. */
+  left?: true;
   /** The manager this seat bought, and whether this match auctions managers at all. */
   manager?: Auction2Manager | null;
   managerNeeded?: boolean;
@@ -86,11 +90,32 @@ export interface Auction2Lot {
   highestBid: number;
   minBid: number;
   clockEndsAt: string | null;
+  /** How long the clock now running was when it started. Older servers send none. */
+  clockMs?: number;
+  /** Seats out of the lot because the price passed what they may bid (the rest of `outSeatIds` folded). */
+  pricedOutSeatIds?: string[];
   resolution: Auction2LotResolution | null;
   winnerSeatId: string | null;
   winningBid: number;
   penalties: { seatId: string; amount: number }[];
+  /** Once settled: the seats whose "guess the price" was right. */
+  scoutHits?: string[];
 }
+
+/** What the table can see of the pack while it is being bought. */
+export interface Auction2Market {
+  left: Record<PositionGroup, number>;
+  nextUp: { name: string; positionGroup: PositionGroup; position: string | null; imageUrl: string | null }[];
+  nextLine: PositionGroup | 'MGR' | null;
+}
+
+export type Auction2SkipStage = 'intro' | 'league' | 'final';
+export const AUCTION2_REACTIONS = ['applause', 'laugh', 'shock', 'fire', 'overpaid', 'steal'] as const;
+export type Auction2ReactionKind = (typeof AUCTION2_REACTIONS)[number];
+/** A reaction sent to the room, shown at the sender's seat. */
+export interface Auction2ReactionPayload { matchId: string; seatId: string; kind: Auction2ReactionKind; at: string }
+/** A band of "guess the price": [min, max), `max` null for "or more". */
+export interface Auction2PriceBand { min: number; max: number | null }
 
 export interface Auction2Goal {
   minute: number;
@@ -338,7 +363,13 @@ export interface Auction2State {
   /** Started from a friendly room: "play again" opens a new room, not the ranked queue. */
   friendly?: true;
   /** `raiseClockMs`: the clock every bid restarts once a lot has a bid (ranked: shorter). Older servers send none. */
-  rules: { minBid: number; bidStep: number; bidClockMs: number; raiseClockMs?: number };
+  /** `duelClockMs`: the clock once two managers are left in a lot. Sent by servers that know the 2026-12-24 rules (guess the price, reactions, fast forward). */
+  rules: { minBid: number; bidStep: number; bidClockMs: number; raiseClockMs?: number; duelClockMs?: number };
+  /** Scout points ("guess the price" answers that were right), by seat. */
+  scout?: Record<string, number>;
+  market?: Auction2Market;
+  /** A fast forward of the league somebody has asked for: which part, who wants it so far, how many have to. */
+  skip?: { stage: Auction2SkipStage; seatIds: string[]; needed: number };
   seats: Auction2Seat[];
   currentLot: Auction2Lot | null;
   lotsPlayed: number;
@@ -368,6 +399,11 @@ export type Auction2StateEvent =
   | { type: 'out'; seatId: string }
   | { type: 'lot_settled'; resolution: Auction2LotResolution }
   | { type: 'forfeit'; seatId: string }
+  | { type: 'away'; seatId: string }
+  | { type: 'back'; seatId: string }
+  | { type: 'left'; seatId: string }
+  | { type: 'skip_vote'; seatId: string }
+  | { type: 'skipped'; stage: Auction2SkipStage }
   | { type: 'tournament_started' }
   | { type: 'finished' };
 
@@ -382,6 +418,8 @@ export interface Auction2StatePayload {
     formation: string; tactic: Auction2Tactic | null; tacticReady: boolean; formationReady?: boolean; nextTactic?: Auction2Tactic | null; lineup?: { formation: string; order: string[] } | null;
     /** His pick in the January window: absent = none yet, null = he signs nobody. */
     transfer?: { inId: string; outId: string } | null;
+    /** His "guess the price" on the open lot. */
+    guess?: { lotId: string; min: number; max: number | null };
   };
 }
 
@@ -392,6 +430,8 @@ export interface Auction2FinishedPayload {
   auctionPoints: number | null;
   /** What it paid is not known yet: sent again once it is. */
   payoutPending?: boolean;
+  /** Why it paid no coins, when the server knows. */
+  coinsReason?: 'guest' | 'friendly' | 'left' | 'daily_limit';
 }
 
 export const POSITIONS: PositionGroup[] = ['GK', 'DEF', 'MID', 'FWD'];

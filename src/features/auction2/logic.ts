@@ -18,8 +18,10 @@ export type MyLotStatus =
   | 'can_bid'
   /** Holding the highest bid. */
   | 'leading'
-  /** Dropped out, or priced out, of this lot. */
+  /** Folded on this lot. */
   | 'out'
+  /** The price has passed what he may bid: not his choice. */
+  | 'priced_out'
   /** Already has every player needed in this position. */
   | 'not_needed'
   /** Left the match. */
@@ -30,7 +32,10 @@ export function myLotStatus(seat: Auction2Seat | null, lot: Auction2Lot | null):
   if (seat.forfeited) return 'forfeited';
   if (!lot.eligibleSeatIds.includes(seat.seatId)) return 'not_needed';
   if (lot.highestBidderSeatId === seat.seatId) return 'leading';
-  if (lot.outSeatIds.includes(seat.seatId) || seat.maxBid < lot.minBid) return 'out';
+  // The server says which of the seats out of the lot were priced out; one it has not listed yet cannot meet the next bid.
+  if (lot.pricedOutSeatIds?.includes(seat.seatId)) return 'priced_out';
+  if (lot.outSeatIds.includes(seat.seatId)) return 'out';
+  if (seat.maxBid < lot.minBid) return 'priced_out';
   return 'can_bid';
 }
 

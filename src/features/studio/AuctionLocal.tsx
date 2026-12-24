@@ -5,8 +5,9 @@ import { Auction2Flow } from "@/features/auction2/Auction2Flow";
 import { AUCTION2_FORMATION_SHAPES } from "@/features/auction2/components/Auction2SetupScreens";
 import { sampleTable, swap } from "@/features/auction2/dev/sampleTable";
 import { changeMsAfter, leagueMatchdays } from "@/features/auction2/logic";
+import { AWAY_FOLD_MS, BID_CLOCK_MS, DUEL_CLOCK_MS, LOT_RESULT_MS, RAISE_CLOCK_MS, REACTION_EVERY_MS, TIMELINE as LEAGUE_TIMELINE, priceInBand, saleVerdict } from "@/features/auction2/pace";
 import { isLineupFormation, lineupShape, lineupSlots, slotNames, slotPenalty } from "@/features/auction2/positions";
-import type { Auction2FormationName, Auction2Footballer, Auction2Lot, Auction2LotResolution, Auction2Seat, Auction2State, Auction2TransferOffer, PositionGroup } from "@/features/auction2/types";
+import type { Auction2FormationName, Auction2Footballer, Auction2Lot, Auction2LotResolution, Auction2Market, Auction2PriceBand, Auction2ReactionKind, Auction2ReactionPayload, Auction2Seat, Auction2SkipStage, Auction2State, Auction2TransferOffer, PositionGroup } from "@/features/auction2/types";
 import type { UseAuction2MatchResult } from "@/features/auction2/useAuction2Match";
 import { randomBotAvatar } from "@/features/auction/data/botAvatars";
 
@@ -15,7 +16,8 @@ import { randomBotAvatar } from "@/features/auction/data/botAvatars";
  * auction2.rules.ts), against three simple computer managers. The league that follows is the sample tournament, replayed
  * with the squads that were bought: which players score is real to this auction, the results are always the same.
  */
-export type AuctionStart = "formation" | "bidding" | "tactics" | "tournament";
+/** `away`: the middle of the bidding with a rival who loses his connection for a while, then comes back. */
+export type AuctionStart = "formation" | "bidding" | "tactics" | "tournament" | "away";
 
 const M = 1_000_000;
 const BUDGET = 300 * M;
@@ -23,11 +25,9 @@ const MIN = 3 * M;
 const STEP = M;
 const FORMATION_MS = 15_000;
 const TACTICS_MS = 90_000;
-const RESULT_MS: Record<Auction2LotResolution, number> = { sold: 3_500, assigned: 3_000, unsold: 2_500 };
-const TIMELINE: Auction2State["tournamentTimeline"] = {
-  introMs: 26_000, marketMs: 12_000, matchdayMs: 40_000, tableMs: 7_000, changeAfterMatchday: 1, changeEvery: true, changeMs: 7_000, transferAfterMatchday: 3, transferMs: 30_000,
-  semiMs: 40_000, finalMs: 60_000, shootoutMs: 40_000, awardsMs: 14_000,
-};
+// The live game's own numbers (features/auction2/pace.ts): a change there is a change here.
+const RESULT_MS: Record<Auction2LotResolution, number> = LOT_RESULT_MS;
+const TIMELINE: Auction2State["tournamentTimeline"] = { ...LEAGUE_TIMELINE, transferAfterMatchday: 3 };
 const LINES: PositionGroup[] = ["GK", "DEF", "MID", "FWD"];
 const POSITIONS = { GK: ["GK"], DEF: ["CB", "LB", "CB", "RB"], MID: ["CM", "CDM", "CAM"], FWD: ["ST", "LW", "RW"] } as const;
 const MANAGERS = [["Ruben Castelo", "gegenpress"], ["Otto Lindqvar", "park_the_bus"], ["Pavel Dornik", "wing_play"], ["Nando Velaris", "tiki_taka"], ["Hugo Marchetto", "high_line"], ["Sven Aldermark", "fortress"]] as const;
@@ -61,7 +61,19 @@ function placed(seat: Auction2Seat, line: PositionGroup): Auction2Footballer[] {
   });
 }
 
-interface Table { state: Auction2State; pool: Auction2Footballer[]; managers: number[]; limits: Record<string, number>; nextMoveAt: number; until: number; readyAt: number | null; own: NonNullable<UseAuction2MatchResult["own"]> }
+interface Table {
+  state: Auction2State; pool: Auction2Footballer[]; managers: number[]; limits: Record<string, number>; nextMoveAt: number; until: number; readyAt: number | null; own: NonNullable<UseAuction2MatchResult["own"]>;
+  /** The order each line's players come up in, drawn when the table is made: what "next up" shows is what comes. */
+  order: Record<PositionGroup, string[]>;
+  /** What the room has just been sent, and reactions the computer managers are about to send. */
+  reactions: Auction2ReactionPayload[]; toReact: { at: number; seatId: string; kind: Auction2ReactionKind }[];
+  /** When each computer manager says "me too" to a fast forward you asked for. */
+  skipAt: Record<string, number> | null;
+  /** A rival's connection, in the `away` game: when it drops and when it is back. */
+  drop: { seatId: string; from: number; to: number } | null;
+  /** The last thing the table refused, in the server's own code. */
+  refused: { code: string; meta?: Record<string, unknown>; at: number } | null;
+}
 
 function newTable(): Table {
   const now = Date.now();
@@ -73,11 +85,14 @@ function newTable(): Table {
   })));
   const names = new Set<string>();
   const pool = [...known, ...extra].filter((player) => !names.has(player.name) && names.add(player.name));
+  const shuffled = (ids: string[]) => ids.map((id) => [Math.random(), id] as const).sort((a, b) => a[0] - b[0]).map(([, id]) => id);
   return {
     pool, managers: MANAGERS.map((_, i) => i), limits: {}, nextMoveAt: 0, until: now + FORMATION_MS, readyAt: null, own: { formation: "4-3-3", tactic: null, tacticReady: false },
+    order: Object.fromEntries(LINES.map((line) => [line, shuffled(pool.filter((p) => p.positionGroup === line).map((p) => p.id))])) as Record<PositionGroup, string[]>,
+    reactions: [], toReact: [], skipAt: null, drop: null, refused: null,
     state: {
       matchId: `studio-${now}`, version: 1, phase: "created", formation: "4-3-3", required: shapeOf("4-3-3"), category: { id: "sample", slug: "sample", title: { en: "Sample players" } },
-      rules: { minBid: MIN, bidStep: STEP, bidClockMs: 10_000, raiseClockMs: 6_000 },
+      rules: { minBid: MIN, bidStep: STEP, bidClockMs: BID_CLOCK_MS, raiseClockMs: RAISE_CLOCK_MS, duelClockMs: DUEL_CLOCK_MS },
       seats: sample.seats.map((seat, i) => counted({
         seatId: seat.seatId, userId: null, displayName: i === 0 ? "You" : seat.displayName, avatarUrl: null, avatarCustomization: randomBotAvatar(`auction-${seat.seatId}`), tier: null, rp: null,
         budget: BUDGET, maxBid: 0, emptySlots: 11, forfeited: false, manager: null, managerNeeded: true, formation: "4-3-3", required: shapeOf("4-3-3"), squad: { GK: [], DEF: [], MID: [], FWD: [] }, paid: {},
@@ -102,10 +117,22 @@ function settle(t: Table, winnerSeatId: string | null, price: number, resolution
     return counted({ ...won, squad: { ...won.squad, [lot.positionGroup]: placed(won, lot.positionGroup) } });
   });
   const lotsRemaining = seats.reduce((sum, s) => sum + s.emptySlots + (s.manager ? 0 : 1), 0);
+  // "Guess the price": yours is checked against the price; a computer manager who sat the lot out is right now and then.
+  const open = t.state.phase === "bidding" && resolution !== "unsold";
+  const satOut = (seatId: string) => !lot.eligibleSeatIds.includes(seatId) || lot.outSeatIds.includes(seatId);
+  const mine = t.own.guess?.lotId === lot.lotId ? t.own.guess : null;
+  const scoutHits = !open ? [] : t.state.seats.filter((s, i) => (i === 0 ? Boolean(mine) && priceInBand(price, mine!) : resolution === "sold" && satOut(s.seatId) && Math.random() < 0.25)).map((s) => s.seatId);
+  const scout = { ...t.state.scout, ...Object.fromEntries(scoutHits.map((id) => [id, (t.state.scout?.[id] ?? 0) + 1])) };
+  const settled: Auction2Lot = { ...lot, footballer: winnerSeatId && sold ? sold : lot.footballer, clockEndsAt: null, resolution, winnerSeatId, winningBid: price, penalties, ...(scoutHits.length ? { scoutHits } : {}) };
+  // The room reacts to a sale worth reacting to: a rival who was beaten to a star, or who saw somebody overpay.
+  const verdict = saleVerdict({ seats }, settled);
+  const rating = settled.footballer.rating ?? 0;
+  const says: Auction2ReactionKind | null = verdict === "overpaid" ? (Math.random() < 0.6 ? "overpaid" : "laugh") : verdict === "steal" ? (Math.random() < 0.65 ? "steal" : "shock") : rating >= 90 ? "applause" : null;
+  const speaker = says && Math.random() < 0.6 ? pick(t.state.seats.slice(1).filter((s) => s.seatId !== winnerSeatId)) : null;
+  const toReact = speaker && says ? [...t.toReact, { at: now + 500 + Math.random() * 900, seatId: speaker.seatId, kind: says }] : t.toReact;
   return change(t, {
-    phase: "lot_result", seats, lotsRemaining,
-    currentLot: { ...lot, footballer: winnerSeatId && sold ? sold : lot.footballer, clockEndsAt: null, resolution, winnerSeatId, winningBid: price, penalties },
-  }, { until: now + RESULT_MS[resolution] });
+    phase: "lot_result", seats, lotsRemaining, currentLot: settled, ...(Object.keys(scout).length ? { scout } : {}),
+  }, { until: now + RESULT_MS[resolution], toReact });
 }
 
 /** Nobody bid: everyone who needs him pays to pass; whoever cannot, takes him for the minimum. */
@@ -118,19 +145,28 @@ function nextLot(t: Table, now: number): Table {
   const line = LINES.find((l) => t.state.seats.some((s) => stillNeeds(s, l))) ?? (t.state.seats.some((s) => !s.manager) ? "MGR" as const : null);
   if (!line) return change(t, { phase: "tactics", currentLot: null, tacticsEndsAt: iso(now + TACTICS_MS) }, { until: now + TACTICS_MS, readyAt: null });
   const needers = t.state.seats.filter((s) => stillNeeds(s, line));
-  const free = t.pool.filter((p) => p.positionGroup === line);
-  // Nobody left that has not been up: those who went unsold come up again.
-  const player = line === "MGR" ? null : pick(free.some((p) => !isUsed(t, p.id)) ? free.filter((p) => !isUsed(t, p.id)) : free.filter((p) => !t.state.seats.some((s) => s.squad[p.positionGroup].some((own) => own.id === p.id))));
+  // A player comes up once, in the order drawn for his line: sold or passed on, he does not come back.
+  const queue = line === "MGR" ? [] : t.order[line].filter((id) => !isUsed(t, id));
+  const player = line === "MGR" ? null : t.pool.find((p) => p.id === queue[0]) ?? t.pool.find((p) => p.positionGroup === line && !isUsed(t, p.id))!;
   const coach = line === "MGR" ? pick(t.managers.length ? t.managers : MANAGERS.map((_, i) => i).filter((i) => !t.state.seats.some((s) => s.manager?.id === `m${i}`))) : null;
   const manager = coach === null ? null : { id: `m${coach}`, name: MANAGERS[coach][0], style: MANAGERS[coach][1] };
   const { rating = 70, ...hidden } = player ?? { id: `manager:${manager!.id}`, name: manager!.name, positionGroup: "FWD" as const, imageUrl: null, currentClub: null, nationality: null, league: null };
   const lot: Auction2Lot = {
     lotId: `lot-${t.state.lotsPlayed + 1}`, lotIndex: t.state.lotsPlayed + 1, positionGroup: line, manager, footballer: hidden, eligibleSeatIds: needers.map((s) => s.seatId), outSeatIds: [], bids: [],
-    highestBidderSeatId: null, highestBid: 0, minBid: MIN, clockEndsAt: iso(now + 10_000), resolution: null, winnerSeatId: null, winningBid: 0, penalties: [],
+    highestBidderSeatId: null, highestBid: 0, minBid: MIN, clockEndsAt: iso(now + BID_CLOCK_MS), clockMs: BID_CLOCK_MS, resolution: null, winnerSeatId: null, winningBid: 0, penalties: [],
+  };
+  // What the table sees of the pack: players not yet up in each line, and the next lots of this one.
+  const toCome = line === "MGR" ? 0 : needers.reduce((sum, s) => sum + (s.required ?? shapeOf("4-3-3"))[line] - s.squad[line].length, 0) - 1;
+  const after = [...LINES, "MGR" as const].slice([...LINES, "MGR"].indexOf(line) + 1).find((l) => t.state.seats.some((s) => stillNeeds(s, l))) ?? null;
+  const market: Auction2Market = {
+    left: Object.fromEntries(LINES.map((l) => [l, t.order[l].filter((id) => !isUsed(t, id) && id !== player?.id).length])) as Auction2Market["left"],
+    nextUp: queue.slice(1, 1 + Math.max(0, Math.min(3, toCome))).flatMap((id) => { const p = t.pool.find((x) => x.id === id); return p ? [{ name: p.name, positionGroup: p.positionGroup, position: p.position ?? null, imageUrl: p.imageUrl }] : []; }),
+    nextLine: after,
   };
   // What each computer manager would pay: about his share of what is left, more for a better player, never exact.
   const limits = Object.fromEntries(needers.map((s) => [s.seatId, Math.max(MIN, Math.round((s.budget / (s.emptySlots + 1)) * (0.4 + ((rating - 68) / 18) * 1.1) * (0.7 + Math.random() * 0.6) / M) * M)]));
-  const opened = change(t, { phase: "bidding", currentLot: lot, lotsPlayed: t.state.lotsPlayed + 1 }, { limits, managers: t.managers.filter((m) => m !== coach), nextMoveAt: now + 1_200 + Math.random() * 1_500 });
+  // `until`: when this lot opened (an absent manager's seat folds a moment after it).
+  const opened = change(t, { phase: "bidding", currentLot: lot, lotsPlayed: t.state.lotsPlayed + 1, market }, { limits, managers: t.managers.filter((m) => m !== coach), nextMoveAt: now + 1_200 + Math.random() * 1_500, until: now });
   return needers.length === 1 ? settle(opened, needers[0].seatId, MIN, "assigned", now) : opened;
 }
 const isUsed = (t: Table, id: string) => usedOf(t).has(id);
@@ -148,8 +184,11 @@ function bid(t: Table, seatId: string, amount: number, now: number): Table {
   const seat = t.state.seats.find((s) => s.seatId === seatId);
   if (t.state.phase !== "bidding" || !lot || !seat || lot.highestBidderSeatId === seatId || lot.outSeatIds.includes(seatId) || !lot.eligibleSeatIds.includes(seatId) || amount < lot.minBid || amount > seat.maxBid) return t;
   const minBid = amount + STEP;
-  const outSeatIds = lot.eligibleSeatIds.filter((id) => id !== seatId && (lot.outSeatIds.includes(id) || t.state.seats.find((s) => s.seatId === id)!.maxBid < minBid));
-  const raised = change(t, { currentLot: { ...lot, bids: [...lot.bids, { seatId, amount }], highestBidderSeatId: seatId, highestBid: amount, minBid, outSeatIds, clockEndsAt: iso(now + 6_000) } }, { nextMoveAt: now + 900 + Math.random() * 2_200 });
+  const priced = lot.eligibleSeatIds.filter((id) => id !== seatId && !lot.outSeatIds.includes(id) && t.state.seats.find((s) => s.seatId === id)!.maxBid < minBid);
+  const outSeatIds = [...lot.outSeatIds, ...priced];
+  // The raise clock; once the lot is a duel (the leader and one rival), the shorter one.
+  const clockMs = lot.eligibleSeatIds.length - outSeatIds.length === 2 ? DUEL_CLOCK_MS : RAISE_CLOCK_MS;
+  const raised = change(t, { currentLot: { ...lot, bids: [...lot.bids, { seatId, amount }], highestBidderSeatId: seatId, highestBid: amount, minBid, outSeatIds, pricedOutSeatIds: [...(lot.pricedOutSeatIds ?? []), ...priced], clockEndsAt: iso(now + clockMs), clockMs } }, { nextMoveAt: now + 900 + Math.random() * 2_200 });
   return outSeatIds.length >= lot.eligibleSeatIds.length - 1 ? settle(raised, seatId, amount, "sold", now) : raised;
 }
 
@@ -157,7 +196,9 @@ function out(t: Table, seatId: string, now: number): Table {
   const lot = t.state.currentLot;
   if (t.state.phase !== "bidding" || !lot || lot.highestBidderSeatId === seatId || lot.outSeatIds.includes(seatId) || !lot.eligibleSeatIds.includes(seatId)) return t;
   const outSeatIds = [...lot.outSeatIds, seatId];
-  const next = change(t, { currentLot: { ...lot, outSeatIds } }, { nextMoveAt: now + 700 + Math.random() * 1_600 });
+  // Two left and one of them leads: the clock still running is cut to the duel clock.
+  const duel = lot.highestBidderSeatId && lot.eligibleSeatIds.length - outSeatIds.length === 2 && Date.parse(lot.clockEndsAt!) > now + DUEL_CLOCK_MS;
+  const next = change(t, { currentLot: { ...lot, outSeatIds, ...(duel ? { clockEndsAt: iso(now + DUEL_CLOCK_MS), clockMs: DUEL_CLOCK_MS } : {}) } }, { nextMoveAt: now + 700 + Math.random() * 1_600 });
   const left = lot.eligibleSeatIds.filter((id) => !outSeatIds.includes(id) && id !== lot.highestBidderSeatId);
   if (left.length > 0) return next;
   return lot.highestBidderSeatId ? settle(next, lot.highestBidderSeatId, lot.highestBid, "sold", now) : withoutBid(next, now);
@@ -166,7 +207,7 @@ function out(t: Table, seatId: string, now: number): Table {
 /** One computer manager's move, when it is time for one. */
 function rivalMove(t: Table, now: number): Table {
   const lot = t.state.currentLot!;
-  const free = t.state.seats.slice(1).filter((s) => lot.eligibleSeatIds.includes(s.seatId) && !lot.outSeatIds.includes(s.seatId) && s.seatId !== lot.highestBidderSeatId);
+  const free = t.state.seats.slice(1).filter((s) => !s.away && lot.eligibleSeatIds.includes(s.seatId) && !lot.outSeatIds.includes(s.seatId) && s.seatId !== lot.highestBidderSeatId);
   if (free.length === 0) return t;
   const seat = pick(free);
   const limit = Math.min(t.limits[seat.seatId], seat.maxBid);
@@ -202,12 +243,32 @@ function startTournament(t: Table, now: number): Table {
 }
 
 /** What the clock does: opens and closes lots, moves the computer managers, starts and ends the league. */
-function tick(t: Table, now: number): Table {
+function tick(before: Table, now: number): Table {
+  let t = before;
+  // A computer manager's reaction reaches the room when its moment comes; each one is shown a couple of seconds.
+  const due = t.toReact.filter((r) => r.at <= now);
+  if (due.length > 0) t = { ...t, toReact: t.toReact.filter((r) => r.at > now), reactions: [...t.reactions.slice(-8), ...due.map((r) => ({ matchId: t.state.matchId, seatId: r.seatId, kind: r.kind, at: iso(now) }))] };
+  // The `away` game: a rival's connection drops, and comes back.
+  if (t.drop) {
+    const gone = now >= t.drop.from && now < t.drop.to;
+    const seat = t.state.seats.find((s) => s.seatId === t.drop!.seatId);
+    if (seat && Boolean(seat.away) !== gone) t = change(t, { seats: t.state.seats.map((s) => (s === seat ? { ...s, away: gone ? true as const : undefined } : s)) }, now >= t.drop.to ? { drop: null } : {});
+  }
+  // Everyone agreed to a fast forward: it happens when the last computer manager has said so.
+  if (t.skipAt && t.state.skip) {
+    const agreed = Object.entries(t.skipAt).filter(([, at]) => at <= now).map(([id]) => id);
+    const seatIds = [t.state.seats[0].seatId, ...agreed];
+    if (agreed.length === Object.keys(t.skipAt).length) return fastForward(t, t.state.skip.stage, now);
+    if (seatIds.length !== t.state.skip.seatIds.length) t = change(t, { skip: { ...t.state.skip, seatIds } });
+  }
   const { state } = t;
   if (state.phase === "created") return now >= (t.readyAt ?? t.until) ? nextLot(t, now) : t;
   if (state.phase === "bidding") {
     const lot = state.currentLot!;
     if (now >= Date.parse(lot.clockEndsAt!)) return lot.highestBidderSeatId ? settle(t, lot.highestBidderSeatId, lot.highestBid, "sold", now) : withoutBid(t, now);
+    // A manager who is away does not hold the lot up: his seat folds a moment after it opens.
+    const absent = state.seats.find((s) => s.away && lot.eligibleSeatIds.includes(s.seatId) && !lot.outSeatIds.includes(s.seatId) && lot.highestBidderSeatId !== s.seatId);
+    if (absent && now >= t.until + AWAY_FOLD_MS) return out(t, absent.seatId, now);
     return now >= t.nextMoveAt ? rivalMove({ ...t, nextMoveAt: now + 1_000 + Math.random() * 1_800 }, now) : t;
   }
   if (state.phase === "lot_result") return now >= t.until ? nextLot(t, now) : t;
@@ -220,6 +281,43 @@ function tick(t: Table, now: number): Table {
   if (!window.deals && at >= upTo(window.matchday)) return closeWindow(t);
   if (at < upTo(matchdays) + TIMELINE.finalMs + (state.tournament.final.penalties ? TIMELINE.shootoutMs! : 0) + TIMELINE.awardsMs!) return t;
   return change(t, { phase: "finished" });
+}
+
+/** Where the league's replay stands is where its start says: a fast forward moves the start, nothing else. The sample's results are fixed. */
+function fastForward(t: Table, stage: Auction2SkipStage, now: number): Table {
+  const { state } = t;
+  if (state.phase !== "tournament" || !state.tournament) return { ...t, skipAt: null };
+  const matchdays = leagueMatchdays(state.tournament);
+  const talks = (n: number) => Array.from({ length: n }, (_, i) => changeMsAfter(TIMELINE, i + 1, matchdays)).reduce((sum, ms) => sum + ms, 0);
+  const lastTable = TIMELINE.introMs + matchdays * (TIMELINE.matchdayMs + TIMELINE.tableMs) + talks(matchdays - 1) - TIMELINE.tableMs;
+  const end = TIMELINE.introMs + matchdays * (TIMELINE.matchdayMs + TIMELINE.tableMs) + talks(matchdays) + TIMELINE.finalMs + (state.tournament.final.penalties ? TIMELINE.shootoutMs! : 0);
+  const target = stage === "intro" ? TIMELINE.introMs : stage === "league" ? lastTable : end;
+  const rest = { ...state };
+  delete rest.skip;
+  // The January window is passed over with the league: nobody signs.
+  const window = state.transferWindow && !state.transferWindow.deals && stage !== "intro" ? { ...state.transferWindow, deals: [] } : state.transferWindow;
+  return { ...t, skipAt: null, state: { ...rest, transferWindow: window, tournamentStartedAt: iso(now - target), version: state.version + 1, updatedAt: iso(now) } };
+}
+
+/** You ask for a fast forward: the computer managers go along with it a moment later, one after another. */
+function askSkip(t: Table, stage: Auction2SkipStage, now: number): Table {
+  if (t.state.phase !== "tournament" || t.state.skip) return t;
+  const rivals = t.state.seats.slice(1);
+  return change(t, { skip: { stage, seatIds: [t.state.seats[0].seatId], needed: t.state.seats.length } }, { skipAt: Object.fromEntries(rivals.map((s) => [s.seatId, now + 700 + Math.random() * 2_000])) });
+}
+
+/** Why the table will not take this bid, in the server's own codes; null when it will. */
+function refusal(t: Table, seatId: string, amount: number): Table["refused"] {
+  const lot = t.state.currentLot;
+  const seat = t.state.seats.find((s) => s.seatId === seatId);
+  const at = Date.now();
+  if (t.state.phase !== "bidding" || !lot || !seat) return { code: "auction2_lot_closed", at };
+  if (!lot.eligibleSeatIds.includes(seatId)) return { code: "auction2_bid_not_needed", at };
+  if (lot.outSeatIds.includes(seatId)) return lot.pricedOutSeatIds?.includes(seatId) ? { code: "auction2_bid_priced_out", meta: { max: seat.maxBid }, at } : { code: "auction2_bid_folded", at };
+  if (lot.highestBidderSeatId === seatId) return { code: "auction2_bid_leader", at };
+  if (amount > seat.maxBid) return { code: "auction2_bid_too_high", meta: { max: seat.maxBid }, at };
+  if (amount < lot.minBid) return { code: "auction2_bid_too_low", meta: { min: lot.minBid }, at };
+  return null;
 }
 
 /** January is over: your signing takes his place in the squad and in every match still to come. */
@@ -262,20 +360,23 @@ function tableAt(start: AuctionStart): Table {
   if (start === "formation") return t;
   const now = Date.now();
   t = nextLot(t, now);
-  const enough = (table: Table) => (start === "bidding" ? table.state.lotsPlayed >= 24 && table.state.phase === "bidding" : table.state.phase === "tactics");
+  const enough = (table: Table) => (start === "bidding" || start === "away" ? table.state.lotsPlayed >= 24 && table.state.phase === "bidding" : table.state.phase === "tactics");
   for (let i = 0; i < 600 && !enough(t); i++) {
     if (t.state.phase !== "bidding") { t = nextLot(t, now); continue; }
     const lot = t.state.currentLot!;
     const top = [...lot.eligibleSeatIds].map((id) => ({ id, worth: Math.min(t.limits[id], t.state.seats.find((s) => s.seatId === id)!.maxBid) })).sort((a, b) => b.worth - a.worth);
     t = settle(t, top[0].id, Math.max(MIN, Math.min(top[0].worth, top[1].worth + STEP)), "sold", now);
   }
-  if (start === "bidding") {
+  if (start === "bidding" || start === "away") {
     const lot = t.state.currentLot!;
     const rivals = lot.eligibleSeatIds.filter((id) => id !== t.state.seats[0].seatId);
     for (let i = 0; i < 3 && rivals.length > 1; i++) t = bid(t, rivals[i % rivals.length], t.state.currentLot!.minBid + 2 * M, now);
-    return { ...t, nextMoveAt: now + 3_500 };
+    // The `away` game: the second rival's connection goes eight seconds in and is back half a minute later.
+    return { ...t, nextMoveAt: now + 3_500, toReact: [], drop: start === "away" ? { seatId: t.state.seats[2].seatId, from: now + 8_000, to: now + 38_000 } : null };
   }
-  return start === "tournament" ? startTournament(t, now) : t;
+  // The lots played out to get here were nobody's to guess on or react to.
+  const clean = { ...t, toReact: [], reactions: [], state: { ...t.state, scout: undefined } };
+  return start === "tournament" ? startTournament(clean, now) : clean;
 }
 
 export function AuctionLocal({ start = "formation", onExit }: { start?: AuctionStart; onExit: () => void }) {
@@ -288,23 +389,39 @@ export function AuctionLocal({ start = "formation", onExit }: { start?: AuctionS
     const id = window.setInterval(() => setTable((t) => tick(t, Date.now())), 150);
     return () => window.clearInterval(id);
   }, []);
-  const { state, own } = table;
-  if (state.phase === "finished" && !finished) setFinished({ matchId: state.matchId, rank: Math.max(1, (state.tournament?.table.findIndex((row) => row.seatId === state.seats[0].seatId) ?? 0) + 1), coins: 0, auctionPoints: null });
+  const { state, own, reactions, refused } = table;
+  const lastReact = useRef(0);
+  // A table with no server is nobody's ranked match: it pays nothing, and says why the way a guest's table does.
+  if (state.phase === "finished" && !finished) setFinished({ matchId: state.matchId, rank: Math.max(1, (state.tournament?.table.findIndex((row) => row.seatId === state.seats[0].seatId) ?? 0) + 1), coins: 0, auctionPoints: null, coinsReason: "guest" });
 
   const match = useMemo<UseAuction2MatchResult>(() => {
     const me = state.seats[0].seatId;
     const mine = (patch: Partial<Table["own"]>, readyAt: number | null) => setTable((t) => ({ ...t, readyAt, own: { ...t.own, ...patch } }));
     return {
-      state, selfSeat: state.seats[0], lastEvent: null, serverOffsetMs: 0, finished, error: null, refusedAt: { tactic: null, transfer: null }, own, lost: null,
-      bid: (amount) => setTable((t) => bid(t, me, amount, Date.now())),
-      out: () => setTable((t) => out(t, me, Date.now())),
+      state, selfSeat: state.seats[0], lastEvent: null, serverOffsetMs: 0, finished, error: refused ? { ...refused, message: refused.code } : null, refusedAt: { tactic: null, transfer: null }, own, lost: null,
+      reactions,
+      bid: (amount) => setTable((t) => { const no = refusal(t, me, amount); return no ? { ...t, refused: no } : bid(t, me, amount, Date.now()); }),
+      out: () => setTable((t) => (t.state.currentLot?.highestBidderSeatId === me ? { ...t, refused: { code: "auction2_fold_leader", at: Date.now() } } : out(t, me, Date.now()))),
+      guess: (band: Auction2PriceBand) => setTable((t) => {
+        const lot = t.state.currentLot;
+        const canBid = lot && lot.eligibleSeatIds.includes(me) && !lot.outSeatIds.includes(me);
+        return !lot || lot.resolution !== null || canBid || t.own.guess?.lotId === lot.lotId ? t : { ...t, own: { ...t.own, guess: { lotId: lot.lotId, ...band } } };
+      }),
+      react: (kind: Auction2ReactionKind) => {
+        if (Date.now() - lastReact.current < REACTION_EVERY_MS) return;
+        lastReact.current = Date.now();
+        setTable((t) => ({ ...t, reactions: [...t.reactions.slice(-8), { matchId: t.state.matchId, seatId: me, kind, at: iso(Date.now()) }] }));
+      },
+      skip: (stage: Auction2SkipStage) => setTable((t) => askSkip(t, stage, Date.now())),
+      // The only person at this table leaves: nobody is watching, so the league is settled at once (as the server does).
+      leaveLeague: () => setTable((t) => (t.state.phase === "tournament" ? change(t, { phase: "finished", skip: undefined }, { skipAt: null }) : t)),
       setFormation: (formation, ready = false) => setTable((t) => change(t, { seats: t.state.seats.map((s, i) => (i === 0 ? { ...s, formation, required: shapeOf(formation) } : s)) }, { readyAt: ready ? Date.now() + 1_500 : null, own: { ...t.own, formation, formationReady: ready } })),
       setTactic: (tactic, ready) => (state.phase === "tactics" ? mine({ tactic, tacticReady: ready }, ready ? Date.now() + 1_500 : null) : mine({ nextTactic: tactic }, null)),
       setTransfer: (transfer) => mine({ transfer }, null),
       setLineup: (formation, order) => setTable((t) => lineUp(t, formation, order)),
       forfeit: () => {}, reset: () => {},
     };
-  }, [state, own, finished]);
+  }, [state, own, finished, reactions, refused]);
   const again = () => { setFinished(null); setTable(newTable()); setGame((g) => g + 1); };
   return <Auction2Flow key={game} match={match} state={state} onPlayAgain={again} onExit={() => latest.current()} />;
 }

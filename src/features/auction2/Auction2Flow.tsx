@@ -15,6 +15,9 @@ import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
 import { useRankResult } from '@/features/online-kit/useRankResult';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { useAuction2Audio } from './useAuction2Audio';
+import { formatMoney } from '@/features/auction/data';
+import { LeaveLeagueDialog } from './components/Auction2LeagueControls';
+import { refusalLine } from './pace';
 import type { UseAuction2MatchResult } from './useAuction2Match';
 
 const ERROR_VISIBLE_MS = 2_500;
@@ -43,6 +46,8 @@ export function Auction2Flow({
 }: Auction2FlowProps) {
   const { t, locale } = useLocale();
   const [showQuit, setShowQuit] = useState(false);
+  // "Leave and get the result", asked from the league screen or from the way out at its corner.
+  const [askLeave, setAskLeave] = useState(false);
   const [hiddenErrorAt, setHiddenErrorAt] = useState<number | null>(null);
   const error = match.error;
   useEffect(() => {
@@ -51,6 +56,9 @@ export function Auction2Flow({
     return () => window.clearTimeout(id);
   }, [error]);
   const errorVisible = error !== null && error.at !== hiddenErrorAt;
+  // Each refusal in its own words: "you already lead", "above your maximum of €41M", "too late"…
+  const refusal = refusalLine(error);
+  const errorText = t(refusal.key, refusal.amount === undefined ? undefined : { amount: formatMoney(refusal.amount) });
   // Until the first lot the server shows every seat as the default shape; this screen remembers its own pick.
   const [pickedFormation, setPickedFormation] = useState<Auction2FormationName>('4-3-3');
   // Ready pressed here, before the server's own answer arrived: that answer must not unlock the screen again.
@@ -147,6 +155,8 @@ export function Auction2Flow({
   }
 
   if ((state.phase === 'tournament' || state.phase === 'finished') && state.tournament) {
+    // A manager with a seat in a league still being shown: for him the way out is "leave and get the result".
+    const leavingLeague = state.phase === 'tournament' && Boolean(match.leaveLeague) && Boolean(match.selfSeat && !match.selfSeat.forfeited);
     return (
       <>
         <Auction2TournamentScreen
@@ -168,10 +178,28 @@ export function Auction2Flow({
           onCreateRoom={onCreateRoom}
           onPlayAgain={onPlayAgain}
           onExit={onExit}
+          onSkip={match.skip}
+          onAskLeave={match.leaveLeague ? () => setAskLeave(true) : undefined}
+          onReact={match.react}
+          reactions={match.reactions}
         />
         {state.phase === 'tournament' && connectionNotice}
-        {/* The auction is over and the result is settled: leaving now costs nothing. */}
-        <AuctionLeaveControl ariaLabel={t('auction2.exit')} onClick={onExit} />
+        {/* The squad is bought and the result will be settled either way: leaving the league costs nothing. While it is
+            still being shown, leaving frees the seat (he is told what that means first); once it is over it is just the way out. */}
+        <AuctionLeaveControl
+          ariaLabel={t(leavingLeague ? 'auction2.leaveForResult' : 'auction2.exit')}
+          onClick={leavingLeague ? () => setAskLeave(true) : onExit}
+        />
+        <LeaveLeagueDialog
+          open={askLeave && leavingLeague}
+          onStay={() => setAskLeave(false)}
+          onLeave={() => {
+            setAskLeave(false);
+            match.leaveLeague?.();
+            match.reset();
+            onExit();
+          }}
+        />
       </>
     );
   }
@@ -183,9 +211,13 @@ export function Auction2Flow({
         selfSeat={match.selfSeat}
         serverOffsetMs={match.serverOffsetMs}
         selfCustomization={selfCustomization}
-        errorMessage={errorVisible ? t('auction2.bidRejected') : null}
+        errorMessage={errorVisible ? errorText : null}
         onBid={match.bid}
         onOut={match.out}
+        guessHeld={match.own?.guess ?? null}
+        onGuess={match.guess}
+        onReact={match.react}
+        reactions={match.reactions}
       />
       <AuctionLeaveControl ariaLabel={t('auction2.leaveMatch')} onClick={() => setShowQuit(true)} />
       {connectionNotice}

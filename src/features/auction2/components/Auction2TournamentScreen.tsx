@@ -27,7 +27,12 @@ import {
   tournamentStageAt,
   tournamentStats,
 } from '../logic';
+import { paceServer } from '../pace';
+import { BestScoutCard, CoinsNote, LeagueControls } from './Auction2LeagueControls';
 import type {
+  Auction2ReactionKind,
+  Auction2ReactionPayload,
+  Auction2SkipStage,
   Auction2Tactic,
   Auction2AwardRow,
   Auction2FinishedPayload,
@@ -74,6 +79,12 @@ interface Auction2TournamentScreenProps {
   onCreateRoom?: () => void;
   onPlayAgain: () => void;
   onExit: () => void;
+  /** Ask for the fast forward of a part of the league (it happens when every manager still watching has). */
+  onSkip?: (stage: Auction2SkipStage) => void;
+  /** "Leave and get the result": the caller asks him to confirm. */
+  onAskLeave?: () => void;
+  onReact?: (kind: Auction2ReactionKind) => void;
+  reactions?: Auction2ReactionPayload[];
 }
 
 /**
@@ -101,6 +112,10 @@ export function Auction2TournamentScreen({
   onCreateRoom,
   onPlayAgain,
   onExit,
+  onSkip,
+  onAskLeave,
+  onReact,
+  reactions,
 }: Auction2TournamentScreenProps) {
   const { t } = useLocale();
   // What this manager picked here; until then, what the server says he picked (it can arrive after the screen does).
@@ -171,6 +186,15 @@ export function Auction2TournamentScreen({
   // More than the ranked four: the squads are shown smaller, so the whole table fits.
   const bigTable = state.seats.length > 4;
   const nameOf = (seatId: string) => seatOf(state, seatId)?.displayName ?? '';
+  // The part a fast forward would skip right now: the squads and market report; the league up to its last table;
+  // from that table on, everything up to the closing screen.
+  const skipStage: Auction2SkipStage | null = stage.kind === 'intro' ? 'intro'
+    : stage.kind === 'matchday' || ((stage.kind === 'table' || stage.kind === 'change') && stage.matchday < matchdays) ? 'league'
+      : stage.kind === 'awards' || stage.kind === 'done' ? null : 'final';
+  // Only for a manager with a seat he is still in, while the league is being shown, on a server that knows how.
+  const controls = state.phase === 'tournament' && selfSeat && !selfSeat.forfeited && paceServer(state) && stage.kind !== 'awards' && stage.kind !== 'done';
+  // His league place once the league is over: final for anyone who is not playing on.
+  const settledPlace = watchingFinal && self ? table.find((row) => row.seatId === self)?.position ?? null : null;
 
   return (
     <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col">
@@ -185,6 +209,18 @@ export function Auction2TournamentScreen({
           {stage.kind === 'shootout' && t('auction2.final')}
           {(stage.kind === 'awards' || stage.kind === 'done') && t('auction2.finalStandings')}
         </h1>
+        {controls && (
+          <LeagueControls
+            key={state.matchId}
+            state={state}
+            selfSeatId={selfSeat.seatId}
+            skipStage={skipStage}
+            onSkip={onSkip}
+            onAskLeave={onAskLeave}
+            onReact={onReact}
+            reactions={reactions}
+          />
+        )}
         {(stage.kind === 'matchday' || stage.kind === 'table') && <RoundLine tournament={tournament} matchday={stage.matchday} />}
         {stage.kind === 'change' && !watchingFinal && <RoundLine tournament={tournament} matchday={stage.matchday + 1} upcoming />}
 
@@ -333,6 +369,13 @@ export function Auction2TournamentScreen({
               />
             )}
             {state.transferWindow && stage.matchday === state.transferWindow.matchday + 1 && <Auction2TransferNews state={state} />}
+            {watchingFinal && settledPlace !== null && (
+              // Not in the final: his league is over and his place is known. Said outright, with the way out next to it.
+              <div className="flex flex-col items-center gap-3 rounded-3xl border border-brand-yellow/40 bg-brand-yellow/10 px-4 py-4 text-center" role="status" data-league-settled>
+                <p className="text-4xl tabular-nums text-brand-yellow" style={{ ...poppins, fontWeight: 900 }}>#{settledPlace}</p>
+                <p className="text-sm text-white/85" style={poppins}>{t('auction2.leagueSettled', { n: settledPlace })}</p>
+              </div>
+            )}
             {watchingFinal && (hasSemis ? <WatchSemisNote state={state} semis={semis} /> : <WatchFinalNote state={state} tournament={tournament} />)}
             <div className="mx-auto flex w-full max-w-xs flex-col items-center gap-1.5">
               <p className="text-xs tabular-nums text-white/70" style={poppins} role="timer">{Math.ceil(stage.remainingMs / 1000)}</p>
@@ -405,6 +448,7 @@ export function Auction2TournamentScreen({
             <Auction2Podium state={state} tournament={tournament} selfSeatId={self} selfCustomization={selfCustomization}
               finished={rankResult && finished ? { ...finished, auctionPoints: null } : finished} />
             {rankResult}
+            <CoinsNote finished={finished} friendly={Boolean(state.friendly)} />
             <FixtureCard state={state} fixture={tournament.final} minute={90} showPenalties selfSeatId={self} />
             {hasSemis && (
               <div className="grid gap-2 sm:grid-cols-2">
@@ -412,6 +456,7 @@ export function Auction2TournamentScreen({
               </div>
             )}
             <Awards state={state} tournament={tournament} />
+            <BestScoutCard state={state} />
             <Auction2GoalOfTournament state={state} tournament={tournament} />
             <TournamentNumbers state={state} tournament={tournament} selfSeatId={self} />
             {stage.kind === 'done' && (

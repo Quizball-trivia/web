@@ -250,7 +250,8 @@ export function Auction2MatchView({ state, fixture, stageMs, stageStartedAt, now
               key={`pen-${pens?.index}`}
               initial={{ opacity: 0, y: 14, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8 }}
+              // Gone at once: the next kick's line takes the same place.
+              exit={{ opacity: 0, transition: { duration: 0 } }}
               className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center"
             >
               <span
@@ -350,13 +351,15 @@ export function Auction2MatchView({ state, fixture, stageMs, stageStartedAt, now
             </motion.div>
           )}
         </AnimatePresence>
-        <AnimatePresence>
-          {fresh && (
+        {/* One line at a time: the old one leaves before the new one comes in, so two never sit on top of each other
+            (two moments of the same minute used to cross here), and none while a shootout kick has the place. */}
+        <AnimatePresence mode="wait">
+          {fresh && !lastKick && (
             <motion.div
               key={freshKey}
               initial={{ opacity: 0, y: 14, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8 }}
+              exit={{ opacity: 0, transition: { duration: 0.1 } }}
               className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center"
             >
               <span

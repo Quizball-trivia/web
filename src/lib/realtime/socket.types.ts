@@ -2058,8 +2058,11 @@ export interface ClientToServerEvents {
   'auction2:tactic': (data: { matchId: string; tactic: 'balanced' | 'counter' | 'aggressive' | 'manager'; ready: boolean }) => void;
   'auction2:transfer': (data: { matchId: string; choice: { inId: string; outId: string } | null }) => void;
   'auction2:lineup': (data: { matchId: string; formation: string; order: string[] }) => void;
-  'auction2:sync': (data: { matchId?: string }) => void;
+  'auction2:sync': (data: { matchId?: string; resultOnly?: boolean }) => void;
   'auction2:forfeit': (data: { matchId: string }) => void;
+  'auction2:guess': (data: { matchId: string; lotId: string; min: number; max: number | null }) => void;
+  'auction2:react': (data: { matchId: string; kind: import('@/features/auction2/types').Auction2ReactionKind }) => void;
+  'auction2:skip': (data: { matchId: string; stage: import('@/features/auction2/types').Auction2SkipStage }) => void;
   'auction:fold': (data: AuctionFoldPayload) => void;
   'auction:solo_pick_select': (data: AuctionSoloPickSelectPayload) => void;
   'auction:ui_ready': (data: AuctionUiReadyPayload) => void;
@@ -2401,6 +2404,7 @@ export interface ServerToClientEvents {
   'auction:error': (data: AuctionErrorPayload) => void;
   'auction2:state': (data: import('@/features/auction2/types').Auction2StatePayload) => void;
   'auction2:finished': (data: import('@/features/auction2/types').Auction2FinishedPayload) => void;
+  'auction2:reaction': (data: import('@/features/auction2/types').Auction2ReactionPayload) => void;
   'auction2:error': (data: AuctionErrorPayload) => void;
   'auction:search_start': (data: AuctionSearchStartedPayload) => void;
   'auction:search_status': (data: AuctionSearchStatusPayload) => void;

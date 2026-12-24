@@ -15,6 +15,7 @@ import { getI18nText } from '@/lib/utils/i18n';
 import { normalizeLocale } from '@/lib/i18n/locale-config';
 import { translateRuntimeCopy as translate } from '@/lib/i18n/runtime-messages';
 import { toast } from 'sonner';
+import { awaitedResult, clearAwaitedResult } from '@/features/auction2/pace';
 import { getMe } from '@/lib/api/endpoints';
 import { useAuthStore } from '@/stores/auth.store';
 import { createRealtimeCommandId } from '@/lib/realtime/command-id';
@@ -885,6 +886,11 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
   socket.on('auction2:finished', (data) => {
     const active = useAuctionActiveMatchStore.getState().activeAuctionMatch;
     if (!active || active.matchId === data.matchId) auctionStore.clear();
+    // He left this league for its result: here it is. The app shell says where he came and links to the podium.
+    if (awaitedResult() === data.matchId) {
+      clearAwaitedResult();
+      auctionStore.setFinished(data.matchId, data.rank);
+    }
   });
   socket.on('auction2:error', (data) => {
     if (data.code !== 'auction2_match_not_found' && data.code !== 'auction2_not_in_match') return;
@@ -896,6 +902,10 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
   socket.on('connect', () => {
     const active = useAuctionActiveMatchStore.getState().activeAuctionMatch;
     if (active?.v2) socket.emit('auction2:sync', { matchId: active.matchId });
+    // A league left for its result may have ended while this tab was offline: asked for by id, the server answers with it.
+    const awaited = awaitedResult();
+    // Its result alone: the match's state would take over whatever auction screen is open (another match, perhaps).
+    if (awaited && awaited !== active?.matchId) socket.emit('auction2:sync', { matchId: awaited, resultOnly: true });
     // Its answer may have been lost with the connection; until one comes the next search waits for it.
     const grid = useFootballGridStore.getState();
     if (grid.searchCancellationPending && grid.searchCancellationId && !grid.state) {
