@@ -21,6 +21,7 @@ import { useEffectsOn } from '@/lib/sounds/useGameSounds';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { squadCount } from '../logic';
 import { REACTION_SHOWN_MS, saleVerdict } from '../pace';
+import { useShownReactions } from '../useShownReactions';
 import { ReactionChip } from './Auction2RoomExtras';
 import { SALE_LANDS_S, beatenSlump, confettiBurst, hashSeed, runnerUpSeatId } from '../saleMoment';
 import { styleEffect, styleName } from '../managers';
@@ -142,17 +143,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const bubbles = useRef<(HTMLDivElement | null)[]>([]);
   const reacts = useRef<(HTMLDivElement | null)[]>([]);
   const charges = useRef<(HTMLDivElement | null)[]>([]);
-  // A reaction is on show for a couple of seconds from when it reached this screen, then it is gone.
-  const [shownReactions, setShownReactions] = useState<{ seatId: string; kind: Auction2ReactionPayload['kind']; key: string }[]>([]);
-  const latestReaction = reactions?.[reactions.length - 1];
-  const latestKey = latestReaction ? `${latestReaction.seatId}|${latestReaction.at}|${latestReaction.kind}` : null;
-  useEffect(() => {
-    if (!latestReaction || !latestKey) return;
-    setShownReactions((shown) => [...shown.filter((entry) => entry.seatId !== latestReaction.seatId), { seatId: latestReaction.seatId, kind: latestReaction.kind, key: latestKey }]);
-    const id = window.setTimeout(() => setShownReactions((shown) => shown.filter((entry) => entry.key !== latestKey)), REACTION_SHOWN_MS);
-    return () => window.clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [latestKey]);
+  const shownReactions = useShownReactions(reactions, REACTION_SHOWN_MS);
   const display = useRef<HTMLDivElement | null>(null);
   const squadBoard = useRef<HTMLDivElement | null>(null);
   const els = useRef<(FullBodyEls | null)[]>([]);

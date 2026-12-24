@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Auction2Seat, Auction2State } from '../types';
 import type { UseAuction2MatchResult } from '../useAuction2Match';
@@ -17,6 +17,8 @@ vi.mock('@/lib/realtime/connection-health', async (original) => ({ ...(await ori
 
 import { Auction2Flow } from '../Auction2Flow';
 import { BestScoutCard, CoinsNote } from '../components/Auction2LeagueControls';
+import { useSeatNotices } from '../components/Auction2RoomExtras';
+import { useShownReactions } from '../useShownReactions';
 import { sampleTable } from '../dev/sampleTable';
 
 const M = 1_000_000;
@@ -240,6 +242,53 @@ describe('the silent auction', () => {
     view.rerender(<Auction2Flow match={match(sold)} state={sold} onPlayAgain={vi.fn()} onExit={vi.fn()} />);
     const reveal = view.container.querySelector('[data-silent-reveal]')!;
     for (const text of ['€20M', '€33M', '€51M', 'auction2.silentNone']) expect(reveal.textContent).toContain(text);
+  });
+});
+
+describe('what comes and goes by itself', () => {
+  it('shows each reaction for its own time, whatever comes after it, and nothing from before the screen opened', () => {
+    vi.useFakeTimers();
+    try {
+      const at = (seatId: string, n: number) => ({ matchId: 'm1', seatId, kind: 'laugh' as const, at: `t${n}` });
+      const view = renderHook(({ list }) => useShownReactions(list, 2_000), { initialProps: { list: [at('z', 0)] } });
+      expect(view.result.current).toEqual([]);
+      view.rerender({ list: [at('z', 0), at('a', 1)] });
+      act(() => { vi.advanceTimersByTime(1_000); });
+      view.rerender({ list: [at('z', 0), at('a', 1), at('b', 2)] });
+      expect(view.result.current.map((entry) => entry.seatId)).toEqual(['a', 'b']);
+      act(() => { vi.advanceTimersByTime(1_050); });
+      expect(view.result.current.map((entry) => entry.seatId)).toEqual(['b']);
+      act(() => { vi.advanceTimersByTime(1_000); });
+      expect(view.result.current).toEqual([]);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('takes "lost connection" down in its own time, though he is back at once', () => {
+    vi.useFakeTimers();
+    try {
+      const at = (away: boolean) => bidding({}, { seats: [seat('a', 'user-1'), seat('b', 'user-2', away ? { away: true } : {}), seat('c', null), seat('d', null)] });
+      const view = renderHook(({ state }) => useSeatNotices(state, 'a'), { initialProps: { state: at(false) } });
+      view.rerender({ state: at(true) });
+      act(() => { vi.advanceTimersByTime(1_000); });
+      view.rerender({ state: at(false) });
+      expect(view.result.current.map((notice) => notice.tone)).toEqual(['away', 'back']);
+      act(() => { vi.advanceTimersByTime(3_600); });
+      expect(view.result.current.map((notice) => notice.tone)).toEqual(['back']);
+      act(() => { vi.advanceTimersByTime(2_000); });
+      expect(view.result.current).toEqual([]);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('gives the field back when a silent number never reached the server', () => {
+    vi.useFakeTimers();
+    try {
+      show(bidding({ silent: { from: new Date(Date.now() - 1_000).toISOString(), seatIds: [] }, clockMs: 15_000 }));
+      fireEvent.change(screen.getByLabelText('auction2.silentWrite'), { target: { value: '42' } });
+      fireEvent.click(screen.getByText('auction2.silentSend'));
+      expect(screen.queryByLabelText('auction2.silentWrite')).toBeNull();
+      act(() => { vi.advanceTimersByTime(2_600); });
+      expect(screen.getByLabelText('auction2.silentWrite')).toBeTruthy();
+    } finally { vi.useRealTimers(); }
   });
 });
 

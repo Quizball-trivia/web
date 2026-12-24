@@ -99,6 +99,13 @@ export function SilentControls({ state, lot, seat, held, onBid, onPass }: {
   const [sent, setSent] = useState<number | null>(null);
   const inIt = lot.eligibleSeatIds.filter((id) => !lot.outSeatIds.includes(id));
   const ready = lot.silent?.seatIds ?? [];
+  const arrived = seat !== null && ready.includes(seat.seatId);
+  // Written here but never heard of by the server (the connection died with it): the field comes back, to write again.
+  useEffect(() => {
+    if (sent === null || arrived || held !== null) return;
+    const id = window.setTimeout(() => setSent(null), 2_500);
+    return () => window.clearTimeout(id);
+  }, [sent, arrived, held]);
   const mine = held ?? sent;
   const step = state.rules.bidStep;
   const amount = typed === '' ? null : Number(typed) * MILLION;

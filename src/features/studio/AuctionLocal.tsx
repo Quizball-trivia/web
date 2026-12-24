@@ -390,6 +390,8 @@ function tableAt(start: AuctionStart): Table {
   t = nextLot(t, now);
   if (start === "silent") t = { ...t, silentAfter: 14 };
   else if (start !== "bidding" && start !== "away" && start !== "unsold") t = { ...t, silentDone: true };
+  // Joined in the middle: the silent auction is still to come.
+  else t = { ...t, silentAfter: Infinity };
   const enough = (table: Table) => (start === "silent" ? Boolean(table.state.currentLot?.silent) && table.state.phase === "bidding" : start === "bidding" || start === "away" || start === "unsold" ? table.state.lotsPlayed >= 24 && table.state.phase === "bidding" : table.state.phase === "tactics");
   for (let i = 0; i < 600 && !enough(t); i++) {
     if (t.state.phase !== "bidding") { t = nextLot(t, now); continue; }
@@ -401,6 +403,7 @@ function tableAt(start: AuctionStart): Table {
   // A lot the whole table passes on: fold (or let the clock run out) and see what it costs.
   if (start === "unsold") return { ...t, toReact: [], limits: Object.fromEntries(Object.keys(t.limits).map((id) => [id, 0])), nextMoveAt: now + 2_500 };
   if (start === "bidding" || start === "away") {
+    t = { ...t, silentAfter: 20 };
     const lot = t.state.currentLot!;
     const rivals = lot.eligibleSeatIds.filter((id) => id !== t.state.seats[0].seatId);
     for (let i = 0; i < 3 && rivals.length > 1; i++) t = bid(t, rivals[i % rivals.length], t.state.currentLot!.minBid + 2 * M, now);

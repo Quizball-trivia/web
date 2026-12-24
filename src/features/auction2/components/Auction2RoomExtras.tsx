@@ -234,6 +234,11 @@ export function useSeatNotices(state: Auction2State, selfSeatId: string | null):
   const [notices, setNotices] = useState<RoomNotice[]>([]);
   const seen = useRef<{ matchId: string; seats: Map<string, { away: boolean; gone: boolean }> } | null>(null);
   const next = useRef(1);
+  const timers = useRef(new Set<number>());
+  useEffect(() => {
+    const running = timers.current;
+    return () => { for (const timer of running) window.clearTimeout(timer); running.clear(); };
+  }, []);
   useEffect(() => {
     const now = new Map(state.seats.map((seat) => [seat.seatId, { away: Boolean(seat.away), gone: seat.forfeited || Boolean(seat.left) }]));
     const before = seen.current?.matchId === state.matchId ? seen.current.seats : null;
@@ -253,8 +258,9 @@ export function useSeatNotices(state: Auction2State, selfSeatId: string | null):
     if (fresh.length === 0) return;
     setNotices((shown) => [...shown, ...fresh].slice(-3));
     const ids = new Set(fresh.map((notice) => notice.id));
-    const timer = window.setTimeout(() => setNotices((shown) => shown.filter((notice) => !ids.has(notice.id))), 4_500);
-    return () => window.clearTimeout(timer);
+    // Its own time, whatever the seats do next: a rival back within a second must not keep "lost connection" up for good.
+    const timer = window.setTimeout(() => { timers.current.delete(timer); setNotices((shown) => shown.filter((notice) => !ids.has(notice.id))); }, 4_500);
+    timers.current.add(timer);
     // Only the seats' own flags matter: a bid must not rerun this.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.matchId, state.seats.map((seat) => `${seat.seatId}${seat.away ? 'a' : ''}${seat.forfeited ? 'f' : ''}${seat.left ? 'l' : ''}`).join('|'), selfSeatId]);

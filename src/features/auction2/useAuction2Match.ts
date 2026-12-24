@@ -246,7 +246,7 @@ export function useAuction2Match(params: {
   const bid = useCallback((amount: number) => {
     const current = stateRef.current;
     if (!current?.currentLot) return;
-    socket.emit('auction2:bid', { matchId: current.matchId, lotId: current.currentLot.lotId, amount });
+    socket.emit('auction2:bid', { matchId: current.matchId, lotId: current.currentLot.lotId, amount, ...(current.currentLot.silent ? { sealed: true as const } : {}) });
   }, [socket]);
 
   const out = useCallback(() => {

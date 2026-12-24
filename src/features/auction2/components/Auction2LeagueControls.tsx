@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Gauge, Search } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { poppins } from '@/features/auction/constants/auction.constants';
 import { GuestResultsCta } from '@/features/friend/components/GuestResultsCta';
 import { seatOf } from '../logic';
+import { useShownReactions } from '../useShownReactions';
 import { LEAGUE_SPEEDS, REACTION_SHOWN_MS, bestScouts } from '../pace';
 import type { Auction2FinishedPayload, Auction2ReactionKind, Auction2ReactionPayload, Auction2State } from '../types';
 import { SeatAvatar } from './Auction2Bits';
@@ -83,18 +83,7 @@ export function StartsIn({ label, remainingMs, big = false }: { label: string; r
 
 /** The league has no room to stand in: a reaction shows here, next to its sender's face and name, for a moment. */
 function LeagueReactions({ state, reactions }: { state: Auction2State; reactions?: Auction2ReactionPayload[] }) {
-  const [shown, setShown] = useState<{ key: string; seatId: string; kind: Auction2ReactionKind }[]>([]);
-  const latest = reactions?.[reactions.length - 1];
-  const latestKey = latest ? `${latest.seatId}|${latest.at}|${latest.kind}` : null;
-  const seenKey = useRef<string | null>(null);
-  useEffect(() => {
-    if (!latest || !latestKey || seenKey.current === latestKey) return;
-    seenKey.current = latestKey;
-    setShown((list) => [...list.filter((entry) => entry.seatId !== latest.seatId), { key: latestKey, seatId: latest.seatId, kind: latest.kind }].slice(-4));
-    const id = window.setTimeout(() => setShown((list) => list.filter((entry) => entry.key !== latestKey)), REACTION_SHOWN_MS + 600);
-    return () => window.clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [latestKey]);
+  const shown = useShownReactions(reactions, REACTION_SHOWN_MS + 600).slice(-4);
   return (
     <div className="flex h-9 items-center justify-center gap-2" aria-live="polite">
       <AnimatePresence>
