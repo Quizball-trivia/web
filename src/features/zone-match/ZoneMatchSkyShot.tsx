@@ -71,6 +71,20 @@ function niceStep(raw: number): number {
   return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * power;
 }
 
+/** Seconds each ball climbs: the higher it goes, the longer (and harder) the kick; no guess, no ball. */
+function climbSeconds(result: Pick<Result, 'answer' | 'guesses'>, precision: number): Record<DuelSide, number> {
+  const { bottom } = skyScale(result, precision);
+  const height = (side: DuelSide) => (result.guesses[side] ?? bottom) - bottom;
+  const highest = Math.max(...SIDES.map(height), 1e-9);
+  const climb = (side: DuelSide) => (result.guesses[side] === null ? 0 : CLIMB_MIN_S + (CLIMB_S - CLIMB_MIN_S) * Math.sqrt(height(side) / highest));
+  return { player: climb('player'), opponent: climb('opponent') };
+}
+
+const landedAt = (climbs: Record<DuelSide, number>) => SKY_KICK_AT + Math.max(climbs.player, climbs.opponent);
+
+/** Seconds into the reveal at which the winning ball bursts: nothing may name the winner before it. */
+export const skyWinnerAt = (result: Pick<Result, 'answer' | 'guesses'>, precision: number): number => landedAt(climbSeconds(result, precision)) + WINNER_AFTER;
+
 /** The kick's flight: fast off the boot, slowing to a stop (constant deceleration). */
 const decelerate = (k: number) => 1 - (1 - k) ** 2;
 const clamp01 = (k: number) => Math.min(1, Math.max(0, k));
@@ -139,19 +153,17 @@ export function SkyShot({
   const yOf = (value: number) => floor - ((value - scale.bottom) / (scale.top - scale.bottom)) * (floor - ceiling);
   const answerY = yOf(result.answer);
 
-  // Each ball's flight: the higher it goes, the longer (and harder) the kick.
-  const heights = SIDES.map((side) => (result.guesses[side] === null ? 0 : result.guesses[side]! - scale.bottom));
-  const highest = Math.max(...heights, 1e-9);
+  const climbs = climbSeconds(result, precision);
   const flights = Object.fromEntries(
-    SIDES.map((side, i) => {
+    SIDES.map((side) => {
       const guess = result.guesses[side];
-      const duration = guess === null ? 0 : CLIMB_MIN_S + (CLIMB_S - CLIMB_MIN_S) * Math.sqrt(heights[i] / highest);
+      const duration = climbs[side];
       const k = guess === null ? 0 : clamp01((t - SKY_KICK_AT) / duration);
       const value = guess === null ? scale.bottom : scale.bottom + (guess - scale.bottom) * decelerate(k);
-      return [side, { guess, duration, k, value, landed: guess !== null && k >= 1 }];
+      return [side, { guess, k, value, landed: guess !== null && k >= 1 }];
     }),
-  ) as Record<DuelSide, { guess: number | null; duration: number; k: number; value: number; landed: boolean }>;
-  const allLanded = SKY_KICK_AT + Math.max(...SIDES.map((side) => flights[side].duration));
+  ) as Record<DuelSide, { guess: number | null; k: number; value: number; landed: boolean }>;
+  const allLanded = landedAt(climbs);
   const showGaps = t >= allLanded + GAPS_AFTER;
   const showWinner = t >= allLanded + WINNER_AFTER;
   const showVerdict = t >= allLanded + VERDICT_AFTER;
@@ -322,7 +334,7 @@ export function SkyShot({
                     left: x,
                     top: launched ? y : lanes.launch,
                     opacity: lost ? 0.45 : 1,
-                    transform: `translate(-50%, -50%) rotate(${f.k * 900}deg) scale(${f.landed && t < SKY_KICK_AT + f.duration + 0.18 ? 1.18 : won ? 1.15 : 1})`,
+                    transform: `translate(-50%, -50%) rotate(${f.k * 900}deg) scale(${f.landed && t < SKY_KICK_AT + climbs[side] + 0.18 ? 1.18 : won ? 1.15 : 1})`,
                     filter: won ? `drop-shadow(0 0 14px ${WIN_GREEN}) drop-shadow(0 0 4px white)` : `drop-shadow(0 0 10px ${color})`,
                   }}
                 />

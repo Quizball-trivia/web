@@ -60,12 +60,12 @@ export function precisionFromStep(step: number): number {
 
 /**
  * The typed text grouped for the reader's locale ("74500" → "74,500" / "74.500"), keeping a trailing decimal point
- * and typed decimals exactly as entered so the readout never jumps while typing.
+ * and typed decimals exactly as entered so the readout never jumps while typing. `useGrouping` false: a year, 1994.
  */
-export function formatPadText(text: string, intlLocale: string): string {
+export function formatPadText(text: string, intlLocale: string, useGrouping = true): string {
   if (text === '') return '';
   const [integerPart, decimals] = text.split('.');
-  const grouped = new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 0 }).format(Number(integerPart || '0'));
+  const grouped = new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 0, useGrouping }).format(Number(integerPart || '0'));
   if (decimals === undefined) return grouped;
   const separator = new Intl.NumberFormat(intlLocale).formatToParts(1.5).find((part) => part.type === 'decimal')?.value ?? '.';
   return `${grouped}${separator}${decimals}`;

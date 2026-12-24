@@ -112,6 +112,8 @@ export interface CrowdInput {
   winner: ZoneSide | null;
   /** The scene's sides are the other seats (a shootout taken at one goal). */
   swap: boolean;
+  /** There is something to pick, answer or read: a tifo goes up without moving the camera. */
+  busy: boolean;
   /** The match (or the shootout) is just starting: the stadium opens with the kick-off tifo. Joining later, it doesn't. */
   kickoff: boolean;
   /**
@@ -146,8 +148,10 @@ export function crowdInput(state: MatchState, teams: StandTeams, tifo: string | 
   const whistle = last && state.battleStep === 'outcome' && state.outcome?.roundOver === true && state.score.player !== state.score.opponent;
   const winner = whistle ? (state.score.player > state.score.opponent ? 'player' : 'opponent') : state.shootout?.winner ?? null;
   const kickoff = (state.stage === 'play' && state.round === 0 && roundOpening(state)) || (state.stage === 'shootout' && (state.shootout?.kicks.length ?? 0) === 0);
+  const busy = state.stage === 'shootout' || ['cards', 'mcq', 'numeric'].includes(state.battleStep) || (state.battleStep === 'category' && state.possession.attacker === 'player');
   return {
     kickoff,
+    busy,
     teams,
     tifo,
     yourGoals: state.score.player,
@@ -366,6 +370,8 @@ export class CrowdDirector {
       const cue: SideCue = { scene, key: `${kind}-${tag}`, boost: BOOST[kind], keepFar: tifoUp };
       sides[half] = cue;
     }
+    // Dropped for good when the screen is yours: a shot starting late would only be cut off.
+    if (crowd.busy && this.shotWindow !== null && t >= this.shotWindow[0]) this.shotWindow = null;
     const shot = this.shotWindow !== null && t >= this.shotWindow[0] && t < this.shotWindow[1];
     return { base, sides, shot, dim: lightsOn && !tifoUp ? LIGHTS_DIM : 1 };
   }

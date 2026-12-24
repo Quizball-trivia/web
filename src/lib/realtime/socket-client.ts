@@ -12,6 +12,7 @@ import {
   markRealtimeConnectionError,
   markRealtimeDisconnected,
   markRealtimePingMissed,
+  markRealtimePingSent,
   markRealtimeReconnectAttempt,
   recordRealtimeRtt,
 } from './connection-health';
@@ -22,6 +23,7 @@ let lastDisconnectAtMs: number | null = null;
 let connectionPingIntervalId: ReturnType<typeof setInterval> | null = null;
 let connectionPingMonitorRunId = 0;
 let connectionPingInMatch = false;
+let connectionPingReports = true;
 // Held so setConnectionQualityInMatch can restart the interval at the other
 // cadence without re-entering startConnectionQualityMonitor (which would mint a
 // new runId and orphan in-flight samples).
@@ -381,6 +383,7 @@ function createSocket(): Socket<ServerToClientEvents, ClientToServerEvents> {
     socketDebug('socket authenticated/connected', socketSnapshot(socket));
     logger.info('Socket connected', { socketId: socket.id });
     markRealtimeConnected();
+    if (connectionPingInMatch) connectionPingSample?.();
     if (lastDisconnectAtMs !== null) {
       const downtimeSec = Math.max(0, Math.round((Date.now() - lastDisconnectAtMs) / 1000));
       lastDisconnectAtMs = null;
@@ -442,9 +445,11 @@ function createSocket(): Socket<ServerToClientEvents, ClientToServerEvents> {
  *
  * Call with `true` while a match screen is mounted (RTT is displayed and feeds
  * the opponent's ping indicator) and `false` when it unmounts. Restarts the
- * interval in place; no-ops when the monitor is not running.
+ * interval in place; no-ops when the monitor is not running. `report: false`
+ * for a game that never shows the opponent's ping.
  */
-export function setConnectionQualityInMatch(inMatch: boolean): void {
+export function setConnectionQualityInMatch(inMatch: boolean, { report = true }: { report?: boolean } = {}): void {
+  connectionPingReports = report;
   if (connectionPingInMatch === inMatch) return;
   connectionPingInMatch = inMatch;
   if (connectionPingIntervalId === null || connectionPingSample === null) return;
@@ -453,6 +458,7 @@ export function setConnectionQualityInMatch(inMatch: boolean): void {
     connectionPingSample,
     inMatch ? CONNECTION_PING_INTERVAL_MS : CONNECTION_PING_IDLE_INTERVAL_MS,
   );
+  if (inMatch) connectionPingSample();
 }
 
 export function startConnectionQualityMonitor(): void {
@@ -476,7 +482,8 @@ export function startConnectionQualityMonitor(): void {
     }, CONNECTION_PING_TIMEOUT_MS);
     pendingPingTimeoutIds.add(timeoutId);
 
-    socket.emit('connection:ping', { sentAt }, () => {
+    markRealtimePingSent();
+    socket.emit('connection:ping', { sentAt }, (reply) => {
       if (settled) return;
       settled = true;
       clearTimeout(timeoutId);
@@ -484,12 +491,12 @@ export function startConnectionQualityMonitor(): void {
       if (runId !== connectionPingMonitorRunId) return;
       if (!socket.connected || (socket.id ?? null) !== socketIdAtSend) return;
       const rttMs = Date.now() - sentAt;
-      recordRealtimeRtt(rttMs);
+      recordRealtimeRtt(rttMs, reply?.zoneLateMs);
       // Report our RTT so the opponent can be shown this player's ping (the
       // server only knows each client's RTT if the client tells it). Only the
       // opponent's match UI consumes it, so outside a match this second frame
       // per sample was pure overhead. Best-effort.
-      if (connectionPingInMatch) socket.emit('connection:rtt', { rttMs });
+      if (connectionPingInMatch && connectionPingReports) socket.emit('connection:rtt', { rttMs });
     });
   };
 

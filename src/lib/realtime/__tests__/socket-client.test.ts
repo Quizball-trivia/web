@@ -145,6 +145,40 @@ describe('socket-client auth/reconnect reliability', () => {
     await vi.runAllTimersAsync();
     expect(socket.connect).toHaveBeenCalledTimes(1);
   });
+
+  it('in a Kick Off match: pings at once, every 4 s and on a reconnect, keeps what the server says about late answers, and reports nothing', async () => {
+    const { socket, handlers, mod } = await setup();
+    const health = await import('../connection-health');
+    const pings = () => socket.emit.mock.calls.filter(([event]) => event === 'connection:ping');
+    const reply = (result?: object) => (pings().at(-1)![2] as (r?: object) => void)(result);
+    socket.connected = true;
+    socket.id = 's1';
+    handlers.get('connect')!();
+    mod.startConnectionQualityMonitor();
+    reply({ zoneLateMs: 800 });
+    expect(pings()).toHaveLength(1);
+
+    mod.setConnectionQualityInMatch(true, { report: false });
+    expect(pings()).toHaveLength(2);
+    vi.advanceTimersByTime(300);
+    expect(health.getServerReach()).toEqual({ roundTripMs: 300, zoneLateMs: 800 });
+    reply({ zoneLateMs: 800 });
+    vi.advanceTimersByTime(4_000);
+    expect(pings()).toHaveLength(3);
+
+    socket.id = 's2';
+    handlers.get('connect')!();
+    expect(pings()).toHaveLength(4);
+    expect(health.getServerReach()?.zoneLateMs).toBeNull();
+    reply({});
+    expect(health.getServerReach()?.zoneLateMs).toBe(0);
+    expect(socket.emit.mock.calls.some(([event]) => event === 'connection:rtt')).toBe(false);
+
+    mod.setConnectionQualityInMatch(false);
+    vi.advanceTimersByTime(14_000);
+    expect(pings()).toHaveLength(4);
+    mod.stopConnectionQualityMonitor();
+  });
 });
 
 describe('reconnect storm protection', () => {

@@ -7,7 +7,7 @@
 import type { CardId, OutcomeNote } from './zoneMatch.cards';
 import { GLOVES_SAVE_NOTE, type MatchState } from './zoneMatch.machine';
 import { counted, fill, zoneMatchCopy } from './zoneMatch.copy';
-import { mirrorZone, otherZoneSide, pitchColumn, type AttackZone, type BattleOutcome, type Possession, type ZoneSide } from './zoneMatch.rules';
+import { MATCH_ROUNDS, mirrorZone, otherZoneSide, pitchColumn, type AttackZone, type BattleOutcome, type Possession, type ZoneSide } from './zoneMatch.rules';
 
 export type Mark = 'right' | 'wrong' | null;
 
@@ -21,8 +21,8 @@ export interface OutcomeReason {
   toColumn: number;
   /** The side the move favours (its colour on the pitch). */
   side: ZoneSide;
-  /** forward: the ball travels; spot: the turn changes on the spot; held: no ground; goal: into the net. */
-  kind: 'forward' | 'spot' | 'held' | 'goal';
+  /** forward: the ball travels; spot: the turn changes on the spot; held: no ground; goal: into the net; over: no attack is left. */
+  kind: 'forward' | 'spot' | 'held' | 'goal' | 'over';
   /** Zones travelled (forward and goal moves). */
   zones: number;
 }
@@ -36,7 +36,7 @@ export function stealStep(from: Possession, outcome: BattleOutcome): number {
 }
 
 /** The reason for the settled duel on screen, or null outside a result. */
-export function outcomeReason(state: Pick<MatchState, 'battleStep' | 'outcome' | 'outcomeFrom' | 'outcomeNote' | 'mcq' | 'numeric' | 'cardEvents' | 'duelNo'>, locale = 'en'): OutcomeReason | null {
+export function outcomeReason(state: Pick<MatchState, 'battleStep' | 'outcome' | 'outcomeFrom' | 'outcomeNote' | 'mcq' | 'numeric' | 'cardEvents' | 'duelNo'> & Partial<Pick<MatchState, 'stage' | 'round'>>, locale = 'en'): OutcomeReason | null {
   const outcome = state.outcome;
   const from = state.outcomeFrom;
   if (state.battleStep !== 'outcome' || !outcome || !from) return null;
@@ -44,6 +44,7 @@ export function outcomeReason(state: Pick<MatchState, 'battleStep' | 'outcome' |
     note: state.outcomeNote,
     answers: state.mcq ? { player: state.mcq.answers.player, opponent: state.mcq.answers.opponent, correct: state.mcq.question.correctIndex } : null,
     tiebreak: Boolean(state.numeric?.result),
+    last: outcome.roundOver && (state.stage === 'shootout' || (state.stage === 'play' && state.round === MATCH_ROUNDS - 1)),
     results: state.cardEvents.filter((event) => event.duelNo === state.duelNo && event.phase === 'result').map((event) => ({ card: event.card, side: event.side })),
   }, locale);
 }
@@ -54,6 +55,8 @@ export interface ReasonInput {
   answers: { player: number | null; opponent: number | null; correct: number } | null;
   /** The number tiebreak decided it. */
   tiebreak: boolean;
+  /** The last attack of the match (or a penalty): a lost ball goes to nobody. */
+  last?: boolean;
   /** The cards that moved this result (the result card's chips). */
   results: { card: CardId; side: ZoneSide }[];
 }
@@ -130,6 +133,11 @@ export function describeOutcome(from: Possession, outcome: BattleOutcome, input:
       kind = zones > 0 ? 'forward' : 'spot';
       effect = zones > 0 ? fill(r.turnOverZones, { zones: zonesWord(zones) }) : r.turnOverSpot;
       break;
+  }
+
+  // Nobody attacks again: only who was right, never where the ball goes next.
+  if (input.last && (outcome.kind === 'turnover' || outcome.kind === 'bothWrong')) {
+    return { line: cause, marks, fromColumn, toColumn: fromColumn, side: gainer, kind: 'over', zones: 0 };
   }
 
   // The cards that added a zone.
