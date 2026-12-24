@@ -342,3 +342,15 @@ describe('the feedback copy', () => {
     }
   });
 });
+
+describe('the pack a search asks for', () => {
+  it('puts the chosen pack into the game page\'s link, and leaves other links alone', async () => {
+    const { withGridPack, isGridPack, GRID_PACKS } = await import('../gridPacks');
+    expect(withGridPack('/tic-tac-toe?source=matchmaking&pack=european', 'england')).toBe('/tic-tac-toe?source=matchmaking&pack=england');
+    expect(withGridPack('/friend/room/new?game=football_grid', 'england')).toBe('/friend/room/new?game=football_grid');
+    expect(GRID_PACKS[0]).toBe('european');
+    expect(isGridPack('netherlands')).toBe(true);
+    expect(isGridPack('atlantis')).toBe(false);
+    expect(isGridPack(null)).toBe(false);
+  });
+});

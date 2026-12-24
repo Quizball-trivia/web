@@ -39,6 +39,7 @@ import {
 } from '@/lib/football-grid/typeahead';
 import { GridSuggestionRow } from './components/GridSuggestionRow';
 import { GRID_FEEDBACK_COPY, fillFeedback, rewardReasonText, type GridFeedbackCopy } from './gridFeedback.copy';
+import { isGridPack } from './gridPacks';
 import { useGridSuggestions } from '@/lib/football-grid/suggest';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useAuthStore } from '@/stores/auth.store';
@@ -2857,6 +2858,7 @@ export function gridErrorText(error: { code?: string; meta?: Record<string, unkn
     case 'COMMAND_IN_PROGRESS':
     case 'CHALLENGE_PENDING': return fb.errBoardChanged;
     case 'DRAW_OFFER_LOCKED': return copy.drawLocked;
+    case 'ATTEMPT_NOT_REPORTABLE': return fb.errNotReportable;
     default: return fb.errGeneric;
   }
 }
@@ -3031,9 +3033,7 @@ export function FootballGridFlowScreen() {
   // From the Rejoin card: back into a running match, never a new search (the match may have ended meanwhile).
   const rejoining = sourceParam === 'rejoin';
   const packParam = searchParams?.get('pack') ?? null;
-  const theme = ['european', 'england', 'spain', 'italy', 'germany', 'france', 'brazil', 'turkey', 'argentina', 'georgia'].includes(packParam ?? '')
-    ? packParam!
-    : 'european';
+  const theme = isGridPack(packParam) ? packParam : 'european';
   const liveState = useFootballGridStore((current) => current.state);
   const boardPreload = useFootballGridBoardPreload(liveState);
   // A game won with a line: the board stays up for a moment with the line crossed out before the result takes
