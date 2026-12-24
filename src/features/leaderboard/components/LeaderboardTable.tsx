@@ -35,6 +35,8 @@ interface LeaderboardTableProps {
    * clipped. The app leaderboard keeps its full-size layout.
    */
   compact?: boolean;
+  /** Compact rows whose score is a long text (a height): a wider, smaller score column. */
+  widePoints?: boolean;
 }
 
 const poppins = {
@@ -44,10 +46,10 @@ const poppins = {
   lineHeight: 1,
 } as const;
 
-export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMode, pointsLabel, compact = false }: LeaderboardTableProps) {
+export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMode, pointsLabel, compact = false, widePoints = false }: LeaderboardTableProps) {
   const { t } = useLocale();
   const hasTiers = entries.some(entry => !!entry.tier);
-  const playerColumns = compact ? (hasTiers ? "col-span-5" : "col-span-8") : (hasTiers ? "col-span-7 sm:col-span-4" : "col-span-7");
+  const playerColumns = compact ? (hasTiers ? (widePoints ? "col-span-4" : "col-span-5") : (widePoints ? "col-span-7" : "col-span-8")) : (hasTiers ? "col-span-7 sm:col-span-4" : "col-span-7");
   const tierColumns = !hasTiers ? "hidden" : compact ? "col-span-3" : "hidden sm:block sm:col-span-3";
   const tierLabelOf = useTierLabel();
   const frameOf = useFrameResolver();
@@ -65,7 +67,7 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
         <div className={cn(compact ? "col-span-2" : "col-span-2 sm:col-span-3", "text-center")}>{t('leaderboard.colRank')}</div>
         <div className={cn(playerColumns, "text-left")}>{t('leaderboard.colPlayer')}</div>
         <div className={cn(tierColumns, "text-center")}>{t('leaderboard.colTier')}</div>
-        <div className={cn(compact ? "col-span-2" : "col-span-3 sm:col-span-2", "text-center")}>{pointsLabel ?? t('leaderboard.colRP')}</div>
+        <div className={cn(compact ? (widePoints ? "col-span-3" : "col-span-2") : "col-span-3 sm:col-span-2", "text-center")}>{pointsLabel ?? t('leaderboard.colRP')}</div>
       </div>
 
       {/* Table wrapper */}
@@ -215,9 +217,9 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
                     </div>
 
                     {/* RP */}
-                    <div className={cn(compact ? "col-span-2" : "col-span-3 sm:col-span-2", "text-center")}>
+                    <div className={cn(compact ? (widePoints ? "col-span-3" : "col-span-2") : "col-span-3 sm:col-span-2", "text-center")}>
                       <span
-                        className={cn(compact ? "text-sm" : "text-sm sm:text-lg", "tabular-nums font-black text-white")}
+                        className={cn(compact ? (widePoints ? "text-xs" : "text-sm") : "text-sm sm:text-lg", "tabular-nums font-black text-white")}
                         style={poppins}
                       >
                         {entry.pointsText ?? entry.rankPoints.toLocaleString()}

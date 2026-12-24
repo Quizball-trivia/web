@@ -55,7 +55,7 @@ export function SkyShotBoard({ board, title, empty, players, fullWidth = false, 
         </div>
       )}
       {board && (entries.length ? (
-        <LeaderboardTable entries={entries} onEntryClick={openProfile} currentUserId={me?.userId} pointsLabel={unit} compact={!fullWidth} />
+        <LeaderboardTable entries={entries} onEntryClick={openProfile} currentUserId={me?.userId} pointsLabel={unit} compact={!fullWidth} widePoints={!!gap} />
       ) : (
         <p className="rounded-[10px] border-2 border-white/10 px-4 py-8 text-center text-sm text-white/75">{empty}</p>
       ))}

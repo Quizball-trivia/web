@@ -31,7 +31,7 @@ it("writes scores as the height reached", () => {
   expect(screen.queryByText("700")).toBeNull();
 });
 
-it("says nothing about passing a player at the same height", () => {
-  expect(heightGapText(220, 220)).toBeNull();
-  expect(heightGapText(0, 100)).toBe("100 m");
+it("counts the climb that beats the player ahead", () => {
+  expect(heightGapText(0, 99)).toBe("100 m");
+  expect(heightGapText(700, 700)).toBeNull();
 });

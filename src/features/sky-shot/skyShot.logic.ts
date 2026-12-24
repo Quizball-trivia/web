@@ -85,9 +85,9 @@ export function formatAltitude(metres: number, locale?: Locale): string {
 /** A score as a ranking table writes it: the height that run reached. */
 export const heightText = (score: number, locale?: Locale): string => formatAltitude(metresAt(heightOfScore(score)), locale);
 
-/** How much higher the run ahead flew; null when the two reached the same height (the faster run ranks first). */
+/** The climb that beats the run ahead (one point above it, as the other boards count); null when there is none. */
 export const heightGapText = (mine: number, ahead: number, locale?: Locale): string | null => {
-  const metres = metresAt(heightOfScore(ahead)) - metresAt(heightOfScore(mine));
+  const metres = metresAt(heightOfScore(ahead + 1)) - metresAt(heightOfScore(mine));
   return metres > 0 ? formatAltitude(metres, locale) : null;
 };
 
