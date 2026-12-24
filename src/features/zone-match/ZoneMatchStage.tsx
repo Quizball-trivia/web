@@ -7,7 +7,7 @@
  */
 
 import type { Flair } from '@/features/flair/api';
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -99,6 +99,8 @@ export const SPLIT_GAP = 24;
 export const PHONE_PLAYER_BAND = 150;
 /** Sky shot: the share of the screen height kept above the players for the balls' flight. */
 const SKY_SHARE = 0.42;
+/** Between the sky shot's result box and the launch line: a ball on the line and the label under it. */
+const SKY_FOOT_GAP = 48;
 
 export interface ZoneMatchSeat {
   name: string;
@@ -286,6 +288,7 @@ export function ZoneMatchStage({
   const [noticeRef, noticeHeight] = useBoxHeight<HTMLDivElement>();
   const [titleRef, titleHeight] = useBoxHeight<HTMLDivElement>();
   const [resultRef, resultHeight] = useBoxHeight<HTMLDivElement>();
+  const [verdictRef, verdictHeight] = useBoxHeight<HTMLDivElement>();
   const [areaRef, areaHeight] = useBoxHeight<HTMLDivElement>();
   const [cardRef, cardHeight, cardWidth] = useBoxSize<HTMLDivElement>();
   // The camera, from the real card: desktop keeps the players either side of it; phone frames them above it; at the
@@ -293,14 +296,14 @@ export function ZoneMatchStage({
   const insets = useMemo(
     () =>
       skyShot
-        ? // The players at the foot of the screen, the sky above them.
-          { top: hudHeight + Math.round(window.innerHeight * SKY_SHARE), bottom: 0, left: 0, right: 0 }
+        ? // The players just above the result box, as big as without it, the sky above them.
+          { top: hudHeight + Math.max(0, Math.round(window.innerHeight * SKY_SHARE) - verdictHeight), bottom: verdictHeight, left: 0, right: 0 }
         : showResult || !overlayOpen
         ? { top: hudHeight + (showResult ? titleHeight + RESULT_TITLE_GAP : 0), bottom: showResult ? resultHeight : 0, left: 0, right: 0 }
         : desktop
           ? { top: hudHeight, bottom: 0, left: 0, right: 0, split: cardWidth ? cardWidth / 2 + SPLIT_GAP : 0 }
           : { top: hudHeight, bottom: cardHeight ? cardHeight + 16 : 0, left: 0, right: 0, both: true },
-    [skyShot, showResult, overlayOpen, hudHeight, titleHeight, resultHeight, desktop, cardWidth, cardHeight],
+    [skyShot, verdictHeight, showResult, overlayOpen, hudHeight, titleHeight, resultHeight, desktop, cardWidth, cardHeight],
   );
   // The card's contents shrink to fit: on desktop the space between the HUD and the hand; on a phone that less the band.
   const cardMax = Math.max(0, areaHeight - 16 - (desktop ? 0 : PHONE_PLAYER_BAND));
@@ -444,10 +447,12 @@ export function ZoneMatchStage({
           unit={getI18nText(skyShot.question.unit, locale)}
           opponentName={opponent.name}
           top={hudHeight}
+          foot={verdictHeight ? verdictHeight + SKY_FOOT_GAP : 0}
         />
       )}
       {skyShot?.result && (
         <NumericVerdict
+          boxRef={verdictRef}
           key={`verdict-${state.duelNo}-${skyShot.key}`}
           result={skyShot.result}
           precision={skyShot.question.precision}
@@ -1324,7 +1329,7 @@ function OutcomeFeed({ outcome, note, show, opponentName }: { outcome: BattleOut
  * The number tiebreak in one card at the foot of the sky shot: the answer, both named guesses and how far each was,
  * and who won it. The sky shot is the show; this is what a player reads, once the balls have shown the winner.
  */
-function NumericVerdict({ result, precision, unit, opponentName }: { result: NonNullable<NumericDuel['result']>; precision: number; unit: string; opponentName: string }) {
+function NumericVerdict({ boxRef, result, precision, unit, opponentName }: { boxRef: Ref<HTMLDivElement>; result: NonNullable<NumericDuel['result']>; precision: number; unit: string; opponentName: string }) {
   const { c, locale } = useZoneCopy();
   const v = c.verdict;
   const fmt = (value: number) => formatValue(value, '', precision, locale, unit !== '').trim();
@@ -1344,7 +1349,8 @@ function NumericVerdict({ result, precision, unit, opponentName }: { result: Non
   const reason = result.reason === 'faster' ? v.faster : result.reason === 'onlyAnswer' ? v.onlyAnswer : result.reason === 'coinFlip' ? v.coinFlip : null;
   return (
     <motion.div
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+16px)] z-[36] flex justify-center px-4"
+      ref={boxRef}
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-[36] flex justify-center px-4 pb-[calc(env(safe-area-inset-bottom,0px)+16px)]"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: skyWinnerAt(result, precision), duration: 0.3 }}
