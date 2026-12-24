@@ -4,9 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LAST_AUCTION_MATCH_KEY, useAuctionActiveMatchStore } from '@/stores/auctionActiveMatch.store';
 import { reconnectSocket } from '@/lib/realtime/socket-client';
 import { useRealtimeMatchSocket } from '@/lib/realtime/useRealtimeConnection';
+import { REACTION_EVERY_MS } from './pace';
 import type {
   Auction2FinishedPayload,
   Auction2FormationName,
+  Auction2PriceBand,
+  Auction2ReactionKind,
+  Auction2ReactionPayload,
   Auction2Tactic,
   Auction2Seat,
   Auction2State,
@@ -17,6 +21,8 @@ import type {
 export interface Auction2MatchError {
   code: string;
   message: string;
+  /** What the server sent with the refusal (a maximum, a minimum). */
+  meta?: Record<string, unknown>;
   /** Changes on every error so the same message can be shown twice in a row. */
   at: number;
 }
@@ -45,6 +51,14 @@ export interface UseAuction2MatchResult {
   /** After the auction: the shape and who stands in each of its slots (one footballer id per slot, goalkeeper first). */
   setLineup: (formation: string, order: string[]) => void;
   forfeit: () => void;
+  /** "Guess the price" on the open lot (a manager who cannot bid on it). */
+  guess?: (band: Auction2PriceBand) => void;
+  /** A reaction for the room. At most one every two seconds: more are dropped here. */
+  react?: (kind: Auction2ReactionKind) => void;
+  /** The host of a friendly table: how fast the league plays. */
+  setSpeed?: (speed: number) => void;
+  /** The reactions the room has just seen, oldest first (each drops out a few seconds after it came). */
+  reactions?: Auction2ReactionPayload[];
   /** Forget the match on this screen (after it ended, before queueing again). */
   reset: () => void;
   /** This user's own formation and tactic as the server holds them, sent when the screen (re)joins. */
@@ -100,6 +114,8 @@ export function useAuction2Match(params: {
   const [refusedAt, setRefusedAt] = useState(NOTHING_REFUSED);
   const [own, setOwn] = useState<Auction2StatePayload['own'] | null>(null);
   const [lost, setLost] = useState<UseAuction2MatchResult['lost']>(null);
+  const [reactions, setReactions] = useState<Auction2ReactionPayload[]>([]);
+  const lastReactAt = useRef(0);
   const stateRef = useRef<Auction2State | null>(null);
   // A match this screen has let go of (ended, or the user left): late packets for it are ignored.
   const dismissedRef = useRef<string | null>(null);
@@ -129,6 +145,8 @@ export function useAuction2Match(params: {
       if (payload.matchId === dismissedRef.current) return;
       const current = stateRef.current;
       if (current && current.matchId === payload.matchId && payload.stateVersion < current.version) return;
+      // The podium of some other, finished match (a league left earlier, answered late) never replaces a match being played.
+      if (current && current.matchId !== payload.matchId && current.phase !== 'finished' && payload.state.phase === 'finished') return;
       // Another match than the one that was here: its result, choices and refusals are not this one's.
       if (current && current.matchId !== payload.matchId) {
         setFinished(null);
@@ -173,7 +191,7 @@ export function useAuction2Match(params: {
         return;
       }
       const at = Date.now();
-      setError({ code: payload.code, message: payload.message, at });
+      setError({ code: payload.code, message: payload.message, at, ...(payload.meta ? { meta: payload.meta } : {}) });
       if (payload.code === 'auction2_busy_elsewhere') setRefusedAt((last) => ({ ...last, tactic: at }));
       if (payload.code === 'auction2_transfer_refused') setRefusedAt((last) => ({ ...last, transfer: at }));
     };
@@ -184,9 +202,15 @@ export function useAuction2Match(params: {
       socket.emit('auction2:sync', matchId ? { matchId } : {});
     };
 
+    const onReaction = (payload: Auction2ReactionPayload) => {
+      if (payload.matchId !== stateRef.current?.matchId) return;
+      // Kept a little: the room shows each one at its sender's seat, the newest of a seat replacing his last.
+      setReactions((shown) => [...shown.filter((entry) => entry.seatId !== payload.seatId).slice(-11), payload]);
+    };
     socket.on('auction2:state', onState);
     socket.on('auction2:finished', onFinished);
     socket.on('auction2:error', onError);
+    socket.on('auction2:reaction', onReaction);
     socket.on('connect', sync);
     if (socket.connected) sync();
     // A phone that slept: the connection may be gone, or have missed what happened meanwhile.
@@ -201,6 +225,7 @@ export function useAuction2Match(params: {
       socket.off('auction2:state', onState);
       socket.off('auction2:finished', onFinished);
       socket.off('auction2:error', onError);
+      socket.off('auction2:reaction', onReaction);
       socket.off('connect', sync);
     };
   }, [enabled, selfUserId, socket]);
@@ -221,7 +246,7 @@ export function useAuction2Match(params: {
   const bid = useCallback((amount: number) => {
     const current = stateRef.current;
     if (!current?.currentLot) return;
-    socket.emit('auction2:bid', { matchId: current.matchId, lotId: current.currentLot.lotId, amount });
+    socket.emit('auction2:bid', { matchId: current.matchId, lotId: current.currentLot.lotId, amount, ...(current.currentLot.silent ? { sealed: true as const } : {}) });
   }, [socket]);
 
   const out = useCallback(() => {
@@ -266,6 +291,7 @@ export function useAuction2Match(params: {
     setRefusedAt(NOTHING_REFUSED);
     setOwn(null);
     setLost(null);
+    setReactions([]);
   }, []);
 
   const forfeit = useCallback(() => {
@@ -276,6 +302,26 @@ export function useAuction2Match(params: {
     forgetActiveAuctionMatch();
   }, [socket]);
 
+  const guess = useCallback((band: Auction2PriceBand) => {
+    const current = stateRef.current;
+    if (!current?.currentLot) return;
+    socket.emit('auction2:guess', { matchId: current.matchId, lotId: current.currentLot.lotId, min: band.min, max: band.max });
+  }, [socket]);
+
+  const react = useCallback((kind: Auction2ReactionKind) => {
+    const current = stateRef.current;
+    const now = Date.now();
+    if (!current || now - lastReactAt.current < REACTION_EVERY_MS) return;
+    lastReactAt.current = now;
+    socket.emit('auction2:react', { matchId: current.matchId, kind });
+  }, [socket]);
+
+  const setSpeed = useCallback((speed: number) => {
+    const current = stateRef.current;
+    if (!current) return;
+    socket.emit('auction2:speed', { matchId: current.matchId, speed });
+  }, [socket]);
+
   const selfSeat = useMemo(
     () => (selfUserId ? state?.seats.find((seat) => seat.userId === selfUserId) ?? null : null),
     [selfUserId, state],
@@ -283,7 +329,7 @@ export function useAuction2Match(params: {
 
   // Signed out while the screen stayed up: the match that was on it belongs to nobody here.
   if (!enabled) return { state: null, selfSeat: null, lastEvent: null, serverOffsetMs, finished: null, error: null, refusedAt: NOTHING_REFUSED, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, reset, own: null, lost: null };
-  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, refusedAt, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, reset, own, lost };
+  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, refusedAt, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, guess, react, setSpeed, reactions, reset, own, lost };
 }
 
 /** Re-renders on an interval and returns the server's current time; for countdowns and the league replay. */

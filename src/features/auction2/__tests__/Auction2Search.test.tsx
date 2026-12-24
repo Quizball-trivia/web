@@ -50,9 +50,10 @@ describe('walking in to the search room', () => {
     expect(screen.getByRole('status').textContent).toBe('auctionGame.searchStatusStep2');
     pass(1500);
     expect(onBoard(container)).toBe('2');
-    pass(900);
+    // One after another, 300 ms apart (it was 900: the whole reveal has six seconds now).
+    pass(300);
     expect(onBoard(container)).toBe('3');
-    pass(900);
+    pass(300);
     expect(onBoard(container)).toBe('4');
     unmount();
     pass(6000);

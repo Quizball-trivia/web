@@ -21,6 +21,7 @@ import { STORAGE_KEYS, storage } from "@/utils/storage";
 import type { Season3Card } from "../season3Cards";
 import { useSeason3Cards } from "../useSeason3Cards";
 import { gameActions, type GameAction, type GameActionKind } from "./gameActions";
+import { AuctionRecord } from "@/features/auction2/components/AuctionRecord";
 import { GameRecord, recordModes } from "./GameRecord";
 
 const ICON: Record<GameActionKind, typeof Play> = { zone: Swords, online: Swords, friends: Users, daily: CalendarDays, play: Play };
@@ -88,6 +89,10 @@ export function Season3GamePage({ slug }: { slug: string }) {
           {skyShot && !phone && <SkyShotDailyBoard />}
           {!skyShot && boardSpec && (
             <motion.div {...rise(0.14)} className="mt-7 md:mt-10"><DailyMiniBoard spec={boardSpec} /></motion.div>
+          )}
+          {/* Before he plays: his win rate and the best squad he has ever built. */}
+          {slug === "auction" && authStatus === "authenticated" && (
+            <motion.div {...rise(0.13)} className="mt-7 empty:hidden md:mt-10"><AuctionRecord /></motion.div>
           )}
           {!skyShot && !boardSpec && (
             <motion.div {...rise(0.14)} className="mt-7 empty:hidden md:mt-10"><SeasonMiniBoard slug={card.slug} /></motion.div>
