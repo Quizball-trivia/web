@@ -656,7 +656,12 @@ export function useFriendLobbyLogic({
       // Reopening your own active room: the join says "game started" (older servers say "not found"),
       // but the player still has that room in the server snapshot. Wait briefly for
       // its state: when it is this code's room, the room screen hands off to the match and no failure is shown.
-      const isOwnRoom = () => useRealtimeMatchStore.getState().lobby?.inviteCode?.toUpperCase() === targetCode;
+      const isOwnRoom = () => {
+        const own = useRealtimeMatchStore.getState().lobby;
+        if (own?.inviteCode?.toUpperCase() === targetCode) return true;
+        const shown = readShownRoom();
+        return Boolean(own && shown?.code === targetCode && shown.lobbyId === own.lobbyId);
+      };
       if ((result.code === "LOBBY_NOT_FOUND" || result.code === "LOBBY_GAME_STARTED") && (isOwnRoom() || ("stateSnapshot" in result && (result.stateSnapshot?.openLobbyIds.length ?? 0) > 0))) {
         const startedAt = Date.now();
         const check = () => {
@@ -1220,6 +1225,8 @@ export function useFriendLobbyLogic({
       resetLobbyCommand();
       leavingRef.current = false;
     });
+    // The move to the room's new link is still on its way: it would open a fresh screen that joins the room again.
+    if (newRoomCode) router.replace("/play");
     logger.info("Socket emit lobby:leave via command machine");
   };
 

@@ -505,6 +505,38 @@ describe('useFriendLobbyLogic invite links', () => {
     await waitFor(() => expect(mocks.routerReplace).toHaveBeenCalledWith('/friend/room/NEW456?source=current_lobby'));
   });
 
+  it('a slow move after such a reload never shows the room as gone', async () => {
+    vi.useFakeTimers();
+    try {
+      const room = makeLobby('OLD123');
+      useRealtimeMatchStore.setState({ lobby: room });
+      renderHook(() => useFriendLobbyLogic({ roomCode: 'OLD123', isHost: false })).unmount();
+      useRealtimeMatchStore.setState({ lobby: null });
+      mocks.socketEmit.mockImplementation((event: string, payload?: { correlationId?: string }, ack?: (result: unknown) => void) => {
+        if (event !== 'lobby:join_by_code' || typeof ack !== 'function') return;
+        ack({ ok: false, code: 'LOBBY_NOT_FOUND', message: '', retryable: false, correlationId: payload?.correlationId, stateSnapshot: { openLobbyIds: [room.lobbyId] } });
+      });
+      const { result } = renderHook(() => useFriendLobbyLogic({ roomCode: 'OLD123', isHost: false }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+      act(() => useRealtimeMatchStore.setState({ lobby: { ...room, inviteCode: 'NEW456' } }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
+      expect(joins()).toHaveLength(1);
+      expect(result.current.inviteJoinFailure).toBeNull();
+      expect(mocks.trackInviteJoinFailed).not.toHaveBeenCalled();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('leaving while the page moves to the new link goes to the menu, not back into the room', async () => {
+    const room = makeLobby('OLD123');
+    useRealtimeMatchStore.setState({ lobby: room });
+    mocks.socketEmit.mockImplementation(() => undefined);
+    const { result } = renderHook(() => useFriendLobbyLogic({ roomCode: 'OLD123', isHost: false }));
+    act(() => useRealtimeMatchStore.setState({ lobby: { ...room, inviteCode: 'NEW456' } }));
+    act(() => result.current.actions.handleLeaveLobby());
+    expect(mocks.routerReplace.mock.calls.map(([path]) => path)).toEqual(['/friend/room/NEW456?source=current_lobby', '/play']);
+    expect(mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:leave')).toHaveLength(1);
+  });
+
   it("another room's invite is not mistaken for this room's new code", async () => {
     const room = makeLobby('ROOM11');
     useRealtimeMatchStore.setState({ lobby: room });
