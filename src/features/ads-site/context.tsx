@@ -4,7 +4,7 @@ import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import type { CampaignLine, CardSpec, CreativeDraft, Goal, Invite } from "./api/adsTypes";
 
-/* ── addresses: no prefix on ads.quizball.io, /ads-site on a player host (local development, staging) ── */
+/* ── addresses: no prefix on adsmanager.quizball.io, /ads-site on a player host (local development, staging) ── */
 
 const BaseContext = createContext<{ base: string; staging: boolean }>({ base: "", staging: false });
 

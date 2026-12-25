@@ -136,7 +136,7 @@ export default async function RootLayout({
   const geoCountry = headerList.get("x-vercel-ip-country");
   // Host decides the provider tree: a partner host never changes during client navigation (another origin).
   const partner = partnerFromHost(headerList.get("host"));
-  // QuizBall Ads (ads.quizball.io) is a separate site for companies: none of the player providers, scripts or banners.
+  // QuizBall Ads (adsmanager.quizball.io) is a separate site for companies: none of the player providers, scripts or banners.
   const adsSite = isAdsHost(headerList.get("host")) || isAdsSitePath(pathname);
   const isSeoRoute = isLightweightSeoRoute(pathname);
   const localeAssetSeed = startupLocaleAssetSeedEnabled(process.env);

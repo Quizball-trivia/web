@@ -17,7 +17,7 @@ export async function adsRequest(): Promise<AdsRequest> {
     base: adsBasePath(host),
     staging,
     origin: staging ? ADS_STAGING_ORIGIN : ADS_PRODUCTION_ORIGIN,
-    // Only ads.quizball.io on the production deployment belongs in a search index.
+    // Only adsmanager.quizball.io on the production deployment belongs in a search index.
     indexable: IS_PRODUCTION_DEPLOYMENT && isAdsHost(host) && !staging,
   };
 }

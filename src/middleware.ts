@@ -226,7 +226,7 @@ function partnerHostResponse(req: NextRequest, partner: PartnerSlug, nonce: stri
 const ADS_PRIVATE_PATH = /^\/(?:app|signin|join|for)(?:\/|$)/;
 
 /**
- * An ads host (ads.quizball.io, staging-ads.quizball.io) serves only the advertiser site: every path is rewritten
+ * An ads host (adsmanager.quizball.io, staging-adsmanager.quizball.io) serves only the advertiser site: every path is rewritten
  * under /ads-site, so the player site, its locale redirects and its SEO routes are unreachable from it.
  */
 function adsHostResponse(req: NextRequest, nonce: string, csp: string): NextResponse {

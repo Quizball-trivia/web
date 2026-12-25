@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { themeColor: "#0b1430", colorScheme: "light", width: "device-width", initialScale: 1 };
 
 /**
- * QuizBall Ads (ads.quizball.io): the site companies use to book sponsor placements. The app has one root layout,
+ * QuizBall Ads (adsmanager.quizball.io): the site companies use to book sponsor placements. The app has one root layout,
  * so this layout is the site's own frame inside it: the root skips every player provider, script and banner for
  * these routes (src/app/layout.tsx, route-providers.tsx) and all styling here is scoped to `.qba`.
  */

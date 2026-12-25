@@ -3,11 +3,11 @@
 /** Internal route prefix the QuizBall Ads hosts are rewritten to. */
 export const ADS_SITE_PREFIX = "/ads-site";
 
-export const ADS_PRODUCTION_ORIGIN = "https://ads.quizball.io";
-export const ADS_STAGING_ORIGIN = "https://staging-ads.quizball.io";
+export const ADS_PRODUCTION_ORIGIN = "https://adsmanager.quizball.io";
+export const ADS_STAGING_ORIGIN = "https://staging-adsmanager.quizball.io";
 
-const ADS_HOSTNAMES = new Set(["ads.quizball.io", "staging-ads.quizball.io"]);
-const LOCAL_ADS_HOSTNAMES = new Set(["ads.localhost"]);
+const ADS_HOSTNAMES = new Set(["adsmanager.quizball.io", "staging-adsmanager.quizball.io"]);
+const LOCAL_ADS_HOSTNAMES = new Set(["adsmanager.localhost"]);
 
 function hostnameOf(host: string | null | undefined): string {
   return host?.trim().toLowerCase().replace(/:\d+$/, "") ?? "";
@@ -21,7 +21,7 @@ export function isAdsHost(host: string | null | undefined, nodeEnv = process.env
 }
 
 export function isAdsStagingHost(host: string | null | undefined): boolean {
-  return hostnameOf(host) === "staging-ads.quizball.io";
+  return hostnameOf(host) === "staging-adsmanager.quizball.io";
 }
 
 export function isAdsSitePath(pathname: string): boolean {

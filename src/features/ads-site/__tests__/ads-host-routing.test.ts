@@ -20,33 +20,33 @@ describe("QuizBall Ads host routing", () => {
     // A player address on the ads host stays inside the ads site, where it is "not found".
     ["/play", "/ads-site/play"],
     ["/en", "/ads-site/en"],
-  ])("serves %s on ads.quizball.io from %s", async (path, internal) => {
-    const response = await middleware(request("ads.quizball.io", path));
+  ])("serves %s on adsmanager.quizball.io from %s", async (path, internal) => {
+    const response = await middleware(request("adsmanager.quizball.io", path));
     expect(response.status).toBe(200);
     expect(response.headers.get("location")).toBeNull();
     expect(rewriteTarget(response)).toBe(internal);
   });
 
   it("keeps the internal prefix out of the public address", async () => {
-    const response = await middleware(request("ads.quizball.io", "/ads-site/placements"));
+    const response = await middleware(request("adsmanager.quizball.io", "/ads-site/placements"));
     expect(response.status).toBe(308);
     expect(new URL(response.headers.get("location")!).pathname).toBe("/placements");
   });
 
   it("lets search engines see the public pages only on the production ads host", async () => {
-    const home = await middleware(request("ads.quizball.io", "/"));
+    const home = await middleware(request("adsmanager.quizball.io", "/"));
     expect(home.headers.get("x-robots-tag")).toBeNull();
     for (const path of ["/app", "/signin", "/join", "/for/lumo-mobile"]) {
-      const response = await middleware(request("ads.quizball.io", path));
+      const response = await middleware(request("adsmanager.quizball.io", path));
       expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
     }
-    const staging = await middleware(request("staging-ads.quizball.io", "/"));
+    const staging = await middleware(request("staging-adsmanager.quizball.io", "/"));
     expect(staging.headers.get("x-robots-tag")).toBe("noindex, nofollow");
   });
 
-  it("serves staging-ads.quizball.io without the staging password", async () => {
+  it("serves staging-adsmanager.quizball.io without the staging password", async () => {
     vi.stubEnv("STAGING_ACCESS_SECRET", `${"a".repeat(64)}.${"b".repeat(64)}`);
-    const response = await middleware(request("staging-ads.quizball.io", "/placements"));
+    const response = await middleware(request("staging-adsmanager.quizball.io", "/placements"));
     expect(response.status).toBe(200);
     expect(rewriteTarget(response)).toBe("/ads-site/placements");
   });
@@ -69,15 +69,15 @@ describe("QuizBall Ads host routing", () => {
 
   it("agrees with the next.config host pattern", () => {
     const pattern = new RegExp(`^${adsHostPattern("production")}$`);
-    for (const host of ["ads.quizball.io", "staging-ads.quizball.io"]) {
+    for (const host of ["adsmanager.quizball.io", "staging-adsmanager.quizball.io"]) {
       expect(isAdsHost(host)).toBe(true);
       expect(pattern.test(host)).toBe(true);
     }
-    for (const host of ["quizball.io", "staging.quizball.io", "ads.quizball.io.evil.example", "xads.quizball.io"]) {
+    for (const host of ["quizball.io", "staging.quizball.io", "adsmanager.quizball.io.evil.example", "xadsmanager.quizball.io"]) {
       expect(isAdsHost(host)).toBe(false);
       expect(pattern.test(host)).toBe(false);
     }
-    expect(adsBasePath("ads.quizball.io:443")).toBe("");
+    expect(adsBasePath("adsmanager.quizball.io:443")).toBe("");
     expect(adsBasePath("localhost:3000")).toBe("/ads-site");
   });
 });
