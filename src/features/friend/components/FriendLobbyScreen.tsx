@@ -177,6 +177,13 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
   /** Open with the member tapped on the roster (or nobody, from "Manage players"). */
   const [hostSheet, setHostSheet] = useState<{ initial: string | null } | null>(null);
   const canManagePlayers = isCurrentHost && lobby?.status === "waiting" && members.length > 1;
+  // Nobody left to manage: closed for good, not waiting to reopen when the next player walks in.
+  if (hostSheet !== null && !canManagePlayers) setHostSheet(null);
+  const closeSheetAfterRemoval = () => {
+    setHostSheet(null);
+    // With nobody else left, the button that opened the sheet is gone too.
+    window.setTimeout(() => { if (document.activeElement === document.body) readyButton.current?.focus(); }, 0);
+  };
   const pickHost = canManagePlayers ? (userId: string) => setHostSheet({ initial: userId }) : undefined;
   const hostStrip = lobby ? <HostStrip members={members} myUserId={me?.userId ?? null} onManage={() => setHostSheet({ initial: null })} /> : null;
   const allReady = members.length > 0 && members.every((member) => member.isReady);
@@ -391,7 +398,7 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
         initial={hostSheet?.initial ?? null}
         busy={hostTransfer.busy || kickMember.removing !== null}
         removing={kickMember.removing}
-        onRemove={(userId) => void kickMember.kick(userId).then((done) => { if (done) setHostSheet(null); })}
+        onRemove={(userId) => void kickMember.kick(userId).then((done) => { if (done) closeSheetAfterRemoval(); })}
         onConfirm={(userId) => void hostTransfer.transfer(userId).then((done) => { if (done) setHostSheet(null); })}
         onClose={() => setHostSheet(null)}
       />

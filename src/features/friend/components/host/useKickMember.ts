@@ -43,16 +43,16 @@ export function useKickMember(
     setRemoving(userId);
     noteRemoval(userId, true);
     let settled = false;
-    // The room's own state can say it first, or alone when the answer was lost.
-    const onState = (state: { lobbyId: string; members: LobbyMember[] }) => {
-      if (state.lobbyId === lobbyId && !state.members.some((member) => member.userId === userId)) finish({ ok: true });
-    };
-    const timer = window.setTimeout(() => finish(null), offline ? 0 : ACK_TIMEOUT_MS);
+    // Only the server's answer tells a removal from the player leaving by themselves (who can come back). No answer in
+    // time, and the player gone from the room: out either way.
+    const timer = window.setTimeout(() => {
+      const gone = !offline && !membersRef.current.some((member) => member.userId === userId);
+      finish(gone ? { ok: true } : null);
+    }, offline ? 0 : ACK_TIMEOUT_MS);
     const finish = (result: LobbyKickResult | null) => {
       if (settled) return;
       settled = true;
       window.clearTimeout(timer);
-      socket.off("lobby:state", onState);
       setRemoving(null);
       if (result?.ok) {
         toast.success(t("lobbyHost.removed", { name }));
@@ -62,9 +62,7 @@ export function useKickMember(
       }
       resolve(result?.ok === true);
     };
-    if (offline) return;
-    socket.on("lobby:state", onState);
-    socket.volatile.emit("lobby:kick", { lobbyId, userId }, finish);
+    if (!offline) socket.volatile.emit("lobby:kick", { lobbyId, userId }, finish);
   }), [lobbyId, noteRemoval, removing, t]);
 
   return { kick, removing };

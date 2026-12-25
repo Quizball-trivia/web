@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useModalFocus } from "@/features/awards/ceremony/modal";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Crown, Loader2, UserX } from "lucide-react";
+import { Check, Crown, Loader2, Users, UserX } from "lucide-react";
 import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { LobbyMember } from "@/lib/realtime/socket.types";
@@ -73,12 +73,15 @@ export function ManagePlayersSheet({ open, members, myUserId, initial, busy, rem
   const others = members.filter((member) => member.userId !== myUserId);
   const [picked, setPicked] = useState<string | null>(initial);
   const [asking, setAsking] = useState<string | null>(null);
+  /** Cancelled for this member: focus goes back to their remove button. */
+  const [refocus, setRefocus] = useState<string | null>(null);
   const [pickedFor, setPickedFor] = useState({ open, initial });
   // Each opening starts from the member it was opened for.
   if (pickedFor.open !== open || pickedFor.initial !== initial) {
     setPickedFor({ open, initial });
     setPicked(initial);
     setAsking(null);
+    setRefocus(null);
   }
   // One other member is picked for you; a picked member who left clears the pick (never moves it to someone else).
   const choice = picked !== null
@@ -107,11 +110,11 @@ export function ManagePlayersSheet({ open, members, myUserId, initial, busy, rem
             onClick={(event) => event.stopPropagation()}
             className="relative flex max-h-[88vh] w-full max-w-[440px] flex-col rounded-t-[28px] bg-brand-blue outline-none px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6 shadow-[0_30px_80px_rgba(22,69,255,0.45)] ring-1 ring-white/20 sm:rounded-[28px]"
             style={{ backgroundImage: "radial-gradient(120% 60% at 50% 0%, rgba(255,255,255,0.18), transparent 60%), linear-gradient(180deg, transparent 40%, rgba(6,16,61,0.55) 100%)" }}>
-            <div className="absolute right-3 top-3">
+            <div className="absolute end-3 top-3">
               <ModalCloseButton onClose={() => !busy && onClose()} />
             </div>
-            <h2 id="manage-players-title" className="flex items-center gap-2 pr-14 text-2xl font-black text-white">
-              <Crown className="size-6 text-brand-yellow" strokeWidth={2.5} aria-hidden="true" />
+            <h2 id="manage-players-title" className="flex min-h-13 items-center gap-2 pe-16 text-2xl font-black leading-tight text-white">
+              <Users className="size-6 shrink-0 text-brand-yellow" strokeWidth={2.5} aria-hidden="true" />
               {t("lobbyHost.managePlayers")}
             </h2>
             <p className="mt-2 text-sm font-medium leading-snug text-white/80">{t("lobbyHost.manageSub")}</p>
@@ -126,7 +129,7 @@ export function ManagePlayersSheet({ open, members, myUserId, initial, busy, rem
                       <li key={member.userId} data-remove-ask={member.userId} className="rounded-2xl bg-black/35 p-3 ring-2 ring-brand-red">
                         <p role="alert" className="text-sm font-bold leading-snug text-white">{t("lobbyHost.removeAsk", { name: member.username })}</p>
                         <div className="mt-3 flex gap-2">
-                          <button type="button" autoFocus disabled={busy} onClick={() => setAsking(null)}
+                          <button type="button" autoFocus disabled={busy} onClick={() => { setAsking(null); setRefocus(member.userId); }}
                             className="min-h-11 flex-1 rounded-xl bg-white/15 px-3 text-sm font-black text-white disabled:opacity-50">
                             {t("lobbyHost.cancel")}
                           </button>
@@ -154,7 +157,7 @@ export function ManagePlayersSheet({ open, members, myUserId, initial, busy, rem
                           {selected && <Check className="size-4" strokeWidth={3.5} aria-hidden="true" />}
                         </span>
                       </button>
-                      <button type="button" data-remove-player={member.userId} disabled={busy} onClick={() => setAsking(member.userId)}
+                      <button type="button" data-remove-player={member.userId} autoFocus={refocus === member.userId} disabled={busy} onClick={() => setAsking(member.userId)}
                         aria-label={t("lobbyHost.removeNamed", { name: member.username })} title={t("lobbyHost.removeNamed", { name: member.username })}
                         className="grid w-14 shrink-0 place-items-center rounded-2xl bg-brand-red text-white transition-[filter] hover:brightness-110 disabled:opacity-50">
                         <UserX className="size-5" strokeWidth={2.5} aria-hidden="true" />

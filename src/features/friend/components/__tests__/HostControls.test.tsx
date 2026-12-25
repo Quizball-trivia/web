@@ -100,6 +100,7 @@ describe("removing a player", () => {
     expect(screen.getByRole("alert").textContent).toContain('lobbyHost.removeAsk {"name":"Player 2"}');
     fireEvent.click(screen.getByText("lobbyHost.cancel"));
     expect(document.querySelector("[data-remove-ask]")).toBeNull();
+    expect(document.activeElement).toBe(document.querySelector('[data-remove-player="p2"]'));
     fireEvent.click(document.querySelector('[data-remove-player="p2"]')!);
     fireEvent.click(document.querySelector("[data-confirm-remove]")!);
     expect(onRemove).toHaveBeenCalledExactlyOnceWith("p2");
@@ -125,6 +126,24 @@ describe("removing a player", () => {
     await act(async () => { await result.current.kick("beto"); });
     expect(toast.error).toHaveBeenCalledWith(`${key} {"name":"Beto"}`);
     expect(note).toHaveBeenLastCalledWith("beto", false);
+  });
+
+  it("no answer in time: out only if the player is gone from the room", async () => {
+    vi.useFakeTimers();
+    try {
+      socket.emit.mockImplementation(() => undefined);
+      const { result, rerender } = renderHook(({ members }) => useKickMember("lobby-1", members, vi.fn()), { initialProps: { members: [ANA, BETO] } });
+      let pending!: Promise<boolean>;
+      act(() => { pending = result.current.kick("beto"); });
+      await act(async () => { vi.advanceTimersByTime(8_000); });
+      expect(await pending).toBe(false);
+      act(() => { pending = result.current.kick("beto"); });
+      rerender({ members: [ANA] });
+      await act(async () => { vi.advanceTimersByTime(8_000); });
+      expect(await pending).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("offline: fails at once and nothing is queued for later", async () => {

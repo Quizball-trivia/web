@@ -1767,7 +1767,8 @@
     "handoffExit": "Menüye dön",
     "inviteKickedTitle": "Ev sahibi seni bu odadan çıkardı",
     "inviteKickedDescription": "Yalnızca ev sahibi seni yeniden davet ederse geri dönebilirsin.",
-    "roomCodeChanged": "Oda artık özel. Yeni bir kodu var ve eski bağlantı artık çalışmıyor."
+    "roomCodeChanged": "Odanın yeni bir kodu var. Eski bağlantı artık çalışmıyor.",
+    "inviteOldLinkOwnRoom": "O bağlantı artık çalışmıyor. Şu anda bu odadasın."
   },
   "possession": {
     "cluesGuessedAtClue": "ipucu {index}",

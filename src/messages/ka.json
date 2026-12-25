@@ -1815,7 +1815,8 @@
     "handoffExit": "მენიუში დაბრუნება",
     "inviteKickedTitle": "ჰოსტმა ოთახიდან გაგაგდო",
     "inviteKickedDescription": "დაბრუნებას მხოლოდ მაშინ შეძლებ, თუ ჰოსტი ხელახლა მოგიწვევს.",
-    "roomCodeChanged": "ოთახი ახლა პირადია. მას ახალი კოდი აქვს, ძველი ბმული აღარ მუშაობს."
+    "roomCodeChanged": "ოთახს ახალი კოდი აქვს. ძველი ბმული აღარ მუშაობს.",
+    "inviteOldLinkOwnRoom": "ეს ბმული აღარ მუშაობს. ახლა ამ ოთახში ხარ."
   },
   "possession": {
     "cluesGuessedAtClue": "მინიშნება {index}",

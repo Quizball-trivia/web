@@ -1767,7 +1767,8 @@
     "handoffExit": "Retour au menu",
     "inviteKickedTitle": "L’hôte t’a exclu de ce salon",
     "inviteKickedDescription": "Tu ne peux revenir que si l’hôte t’invite à nouveau.",
-    "roomCodeChanged": "Le salon est maintenant privé. Il a un nouveau code et l’ancien lien ne fonctionne plus."
+    "roomCodeChanged": "Le salon a un nouveau code. L’ancien lien ne fonctionne plus.",
+    "inviteOldLinkOwnRoom": "Ce lien ne fonctionne plus. Voici le salon où tu te trouves."
   },
   "possession": {
     "cluesGuessedAtClue": "indice {index}",
@@ -4780,7 +4781,7 @@
     "noOne": "Invite d’abord un ami : il n’y a personne à qui confier le salon.",
     "remove": "Exclure",
     "removeNamed": "Exclure {name}",
-    "removeAsk": "Exclure {name} ? Son retour ne sera possible que si tu l’invites depuis ta liste d’amis.",
+    "removeAsk": "Exclure {name} ? Son retour ne sera possible que si tu l’invites depuis ta liste d’amis.",
     "cancel": "Annuler",
     "removed": "{name} n’est plus dans le salon.",
     "removeFailed": "Impossible d’exclure {name}. Réessaie.",

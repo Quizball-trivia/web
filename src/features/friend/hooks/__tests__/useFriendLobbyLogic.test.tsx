@@ -675,6 +675,37 @@ describe('useFriendLobbyLogic invite links', () => {
     expect(result.current.lobby?.lobbyId).toBe(room.lobbyId);
   });
 
+  it('an old link of the room this player already sits in leads to that room, not to "link expired"', async () => {
+    const room = makeLobby('N3WC0D');
+    const plain = mocks.socketEmit.getMockImplementation()!;
+    mocks.socketEmit.mockImplementation((event: string, payload?: unknown, ack?: (result: unknown) => void) => {
+      if (event !== 'lobby:join_by_code') return plain(event, payload, ack);
+      ack?.({ ok: false, code: 'LOBBY_NOT_FOUND', message: 'Invalid invite code', retryable: false, correlationId: 'c',
+        stateSnapshot: { state: 'IN_WAITING_LOBBY', activeMatchId: null, waitingLobbyId: room.lobbyId, queueSearchId: null, openLobbyIds: [room.lobbyId], resolvedAt: '' } });
+    });
+    useRealtimeMatchStore.getState().setLobby(room);
+    const { result } = renderHook(() => useFriendLobbyLogic({ roomCode: 'OLDC0D', isHost: false }));
+    await waitFor(() => expect(mocks.routerReplace).toHaveBeenCalledWith('/friend/room/N3WC0D?source=current_lobby'));
+    expect(result.current.inviteJoinFailure).toBeNull();
+  });
+
+  it('a guest removed by the host does not get back in by signing up', async () => {
+    const room = makeLobby('GUEST1');
+    mocks.authUserId = 'user-1';
+    useRealtimeMatchStore.getState().setLobby(room);
+    const { result, rerender } = renderHook(() => useFriendLobbyLogic({ roomCode: 'GUEST1', isHost: false }));
+    await act(async () => { await Promise.resolve(); });
+    await act(async () => { mocks.socketHandlers.get('lobby:kicked')!({ lobbyId: room.lobbyId }); });
+    mocks.authUserId = '';
+    rerender();
+    mocks.authUserId = 'user-2';
+    rerender();
+    await act(async () => { await Promise.resolve(); });
+    expect(result.current.inviteJoinFailure?.reasonCode).toBe('LOBBY_KICKED');
+    expect(mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:join_by_code')).toHaveLength(0);
+    mocks.authUserId = 'user-1';
+  });
+
   it('"opponent left" stays quiet for a player this host removed, and only for them', async () => {
     const { toast } = await import('sonner');
     const guest = { userId: 'user-2', username: 'Beto', avatarUrl: null, isReady: false, isHost: false };

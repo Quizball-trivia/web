@@ -1767,7 +1767,8 @@
     "handoffExit": "Back to menu",
     "inviteKickedTitle": "The host removed you from this room",
     "inviteKickedDescription": "You can come back only if the host invites you again.",
-    "roomCodeChanged": "The room is private now. It has a new code, and the old link no longer works."
+    "roomCodeChanged": "The room has a new code. The old link no longer works.",
+    "inviteOldLinkOwnRoom": "That link no longer works. This is the room you're in."
   },
   "possession": {
     "cluesGuessedAtClue": "clue {index}",

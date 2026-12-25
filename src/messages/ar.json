@@ -1767,7 +1767,8 @@
     "handoffExit": "العودة إلى القائمة",
     "inviteKickedTitle": "أخرجك المضيف من هذه الغرفة",
     "inviteKickedDescription": "لا يمكنك العودة إلا إذا دعاك المضيف مرة أخرى.",
-    "roomCodeChanged": "أصبحت الغرفة خاصة. لها رمز جديد، والرابط القديم لم يعد يعمل."
+    "roomCodeChanged": "أصبح للغرفة رمز جديد. الرابط القديم لم يعد يعمل.",
+    "inviteOldLinkOwnRoom": "ذلك الرابط لم يعد يعمل. هذه هي الغرفة التي أنت فيها."
   },
   "possession": {
     "cluesGuessedAtClue": "التلميح {index}",

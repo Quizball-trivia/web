@@ -1730,7 +1730,8 @@
     "handoffExit": "Torna al menu",
     "inviteKickedTitle": "L’host ti ha rimosso da questa stanza",
     "inviteKickedDescription": "Puoi tornare solo se l’host ti invita di nuovo.",
-    "roomCodeChanged": "Ora la stanza è privata. Ha un nuovo codice e il vecchio link non funziona più."
+    "roomCodeChanged": "La stanza ha un nuovo codice. Il vecchio link non funziona più.",
+    "inviteOldLinkOwnRoom": "Quel link non funziona più. Questa è la stanza in cui ti trovi."
   },
   "possession": {
     "cluesGuessedAtClue": "indizio {index}",

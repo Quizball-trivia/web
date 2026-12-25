@@ -1767,7 +1767,8 @@
     "handoffExit": "Kembali ke menu",
     "inviteKickedTitle": "Host mengeluarkanmu dari room ini",
     "inviteKickedDescription": "Kamu hanya bisa kembali jika host mengundangmu lagi.",
-    "roomCodeChanged": "Room sekarang privat. Kodenya baru, dan tautan lama tidak berlaku lagi."
+    "roomCodeChanged": "Room punya kode baru. Tautan lama tidak berlaku lagi.",
+    "inviteOldLinkOwnRoom": "Tautan itu tidak berlaku lagi. Ini room tempatmu sekarang."
   },
   "possession": {
     "cluesGuessedAtClue": "petunjuk {index}",

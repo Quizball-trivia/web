@@ -1767,7 +1767,8 @@
     "handoffExit": "Voltar ao menu",
     "inviteKickedTitle": "O anfitrião removeu você desta sala",
     "inviteKickedDescription": "Você só pode voltar se o anfitrião convidar você de novo.",
-    "roomCodeChanged": "A sala agora é privada. Ela tem um código novo, e o link antigo não funciona mais."
+    "roomCodeChanged": "A sala tem um código novo. O link antigo não funciona mais.",
+    "inviteOldLinkOwnRoom": "Esse link não funciona mais. Esta é a sala em que você está."
   },
   "possession": {
     "cluesGuessedAtClue": "dica {index}",

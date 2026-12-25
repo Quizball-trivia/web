@@ -1767,7 +1767,8 @@
     "handoffExit": "Zurück zum Menü",
     "inviteKickedTitle": "Der Gastgeber hat dich aus diesem Raum entfernt",
     "inviteKickedDescription": "Du kannst nur zurückkommen, wenn dich der Gastgeber wieder einlädt.",
-    "roomCodeChanged": "Der Raum ist jetzt privat. Er hat einen neuen Code, der alte Link funktioniert nicht mehr."
+    "roomCodeChanged": "Der Raum hat einen neuen Code. Der alte Link funktioniert nicht mehr.",
+    "inviteOldLinkOwnRoom": "Dieser Link funktioniert nicht mehr. Das ist der Raum, in dem du gerade bist."
   },
   "possession": {
     "cluesGuessedAtClue": "Hinweis {index}",
