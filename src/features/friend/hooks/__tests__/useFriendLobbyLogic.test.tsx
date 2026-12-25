@@ -564,6 +564,8 @@ describe('useFriendLobbyLogic invite links', () => {
     it('asks again while the room is busy, and says so when it never works', async () => {
       await answer(busy);
       expect(leaves()).toHaveLength(2);
+      const room = useRealtimeMatchStore.getState().lobby!.lobbyId;
+      expect(leaves().map(([, payload]) => (payload as { lobbyId?: string }).lobbyId)).toEqual([room, room]);
       await answer(busy);
       await answer(busy);
       expect(mocks.toastError).not.toHaveBeenCalled();
