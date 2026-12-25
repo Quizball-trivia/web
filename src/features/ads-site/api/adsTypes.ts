@@ -170,6 +170,10 @@ export type ReportSplit = { key: string; impressions: number };
 export type Report = {
   totals: { people: number; impressions: number; shows: number; secondsInView: number; clicks: number; codeCopies: number };
   promiseImpressions: number;
+  /** Booked time the advertiser kept the campaign paused, in seconds. */
+  pausedSeconds: number;
+  /** The promise for the time it was not paused: what the shortfall credit is measured against. */
+  promiseDueImpressions: number;
   daysElapsed: number;
   daysTotal: number;
   daily: ReportDay[];

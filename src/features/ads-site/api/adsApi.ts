@@ -82,7 +82,7 @@ const KNOWN_MESSAGES: Record<string, string> = {
   INSUFFICIENT_FUNDS: "There is not enough in your balance for this. Add funds and try again.",
   WEEK_UNAVAILABLE: "One of the weeks you chose can no longer be booked. Pick another week.",
   PRICE_CHANGED: "The price has changed since you last saw it. Check the new price and submit again.",
-  ADVERTISER_NOT_VERIFIED: "We are still checking your business, usually the same working day. You can submit as soon as that is done.",
+  ADVERTISER_NOT_VERIFIED: "We are still checking your business, usually the same working day. This opens as soon as that is done.",
   ADVERTISER_BLOCKED: "This account is blocked. Write to partners@quizball.io.",
   CARD_UNAVAILABLE: "Card payments are not available right now. You can pay by bank transfer instead.",
 };

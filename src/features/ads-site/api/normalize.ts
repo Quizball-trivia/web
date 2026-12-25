@@ -336,6 +336,8 @@ export function toReport(value: unknown): Report {
       codeCopies: numberOf(totals, "codeCopies"),
     },
     promiseImpressions: numberOf(source, "promiseImpressions"),
+    pausedSeconds: numberOf(source, "pausedSeconds"),
+    promiseDueImpressions: numberOf(source, "promiseDueImpressions"),
     daysElapsed: numberOf(source, "daysElapsed"),
     daysTotal: numberOf(source, "daysTotal"),
     daily: listOf(source.daily).map((item): ReportDay => {

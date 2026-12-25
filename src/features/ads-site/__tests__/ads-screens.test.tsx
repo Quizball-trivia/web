@@ -11,6 +11,7 @@ import { BuilderScreen } from "../screens/BuilderScreen";
 import { CustomDealsScreen } from "../screens/CustomDealsScreen";
 import { RulesScreen } from "../screens/RulesScreen";
 import { PlacementsScreen } from "../screens/PlacementsScreen";
+import { TeamScreen } from "../screens/TeamScreen";
 import { AdsSessionContext, type AdsSession } from "../session";
 
 vi.mock("next/navigation", () => ({
@@ -220,6 +221,18 @@ describe("what one person leaves in the browser", () => {
     expect(await screen.findByRole("button", { name: "no draft / no invite" })).toBeInTheDocument();
     expect(window.sessionStorage.getItem("qb-ads-draft")).toBeNull();
     expect(window.localStorage.getItem("qb-ads-invite")).toBeNull();
+  });
+});
+
+describe("the team page of a company still being checked", () => {
+  it("says invitations open after the business check and sends nothing", async () => {
+    vi.spyOn(adsApi, "members").mockResolvedValue([{ userId: "u1", email: "ana@lumo.example", name: null, role: "owner", pending: false }]);
+    const invite = vi.spyOn(adsApi, "inviteMember");
+    renderWith(signedIn, <TeamScreen />);
+    expect(await screen.findByText(/You can invite colleagues once we have checked your business/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Send invite" })).toBeDisabled();
+    expect(screen.getByPlaceholderText("colleague@company.com")).toBeDisabled();
+    expect(invite).not.toHaveBeenCalled();
   });
 });
 

@@ -24,6 +24,8 @@ export function TeamScreen() {
   const [inviteRole, setInviteRole] = useState<Role>("manager");
   const [removing, setRemoving] = useState<Member | null>(null);
   const owner = can.team(role);
+  // The API takes invitations for a checked company only.
+  const waitingForCheck = session.account?.advertiser.status === "pending";
 
   const invite = useMutation({
     mutationFn: () => adsApi.inviteMember(aid as string, email.trim().toLowerCase(), inviteRole),
@@ -71,19 +73,20 @@ export function TeamScreen() {
         )}
 
       {owner ? (
-        <form className="card stack" onSubmit={(event) => { event.preventDefault(); if (aid && !invite.isPending) invite.mutate(); }}>
+        <form className="card stack" onSubmit={(event) => { event.preventDefault(); if (aid && !waitingForCheck && !invite.isPending) invite.mutate(); }}>
           <h3>Invite someone</h3>
+          {waitingForCheck ? <div className="note warn">You can invite colleagues once we have checked your business, usually the same working day. Until then the account is yours alone.</div> : null}
           <div className="row" style={{ alignItems: "flex-end" }}>
-            <label className="f grow">Email<input className="in" type="email" required maxLength={200} placeholder="colleague@company.com" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+            <label className="f grow">Email<input className="in" type="email" required maxLength={200} placeholder="colleague@company.com" disabled={waitingForCheck} value={email} onChange={(event) => setEmail(event.target.value)} /></label>
             <label className="f grow">Role
-              <select className="in" value={inviteRole} onChange={(event) => setInviteRole(event.target.value as Role)}>
+              <select className="in" disabled={waitingForCheck} value={inviteRole} onChange={(event) => setInviteRole(event.target.value as Role)}>
                 {INVITABLE.map((item) => <option key={item} value={item}>{ROLE_LABEL[item]}</option>)}
               </select>
             </label>
           </div>
           <p className="small muted">{ROLE_HELP[inviteRole]} We email a link; it works for that email address only.</p>
           {invite.error ? <div className="note bad" role="alert">{errorText(invite.error, "The invite could not be sent. Try again.")}</div> : null}
-          <div><button className="btn primary" disabled={invite.isPending}>{invite.isPending ? "Sending…" : "Send invite"}</button></div>
+          <div><button className="btn primary" disabled={waitingForCheck || invite.isPending}>{invite.isPending ? "Sending…" : "Send invite"}</button></div>
         </form>
       ) : <div className="note">Only the account owner can invite or remove people.</div>}
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AdsApiError, errorText, newTotalCentsOf, shortCentsOf } from "../api/adsApi";
-import { listUnder, toAccount, toCampaignDetail, toCatalogue, toLeads, toMembers, toProposals, toQuote } from "../api/normalize";
+import { listUnder, toAccount, toCampaignDetail, toCatalogue, toLeads, toMembers, toProposals, toQuote, toReport } from "../api/normalize";
 import { rangeText, signedUsd, upcomingMondays, usd, weekLabel } from "../lib/format";
 import { MAX_IMAGE_DATA_URL, fitImage, normaliseLink, parseDollars, safeNext } from "../lib/inputs";
 import { redirectErrorText } from "../screens/SignInScreen";
@@ -77,6 +77,13 @@ describe("reading API answers", () => {
     expect(toLeads({ leads: [{ id: "l1", wants: ["cup"], budget: "b", notes: "n", stage: "proposal", createdAt: "2026-12-25T10:00:00Z" }] })).toEqual([
       { id: "l1", wants: ["cup"], budget: "b", notes: "n", stage: "proposal", createdAt: "2026-12-25T10:00:00Z" },
     ]);
+  });
+});
+
+describe("reading a report", () => {
+  it("keeps the paused time and the promise it leaves", () => {
+    const report = toReport({ totals: { people: 2, impressions: 2 }, promiseImpressions: 6844, pausedSeconds: 432000, promiseDueImpressions: 1955, daysElapsed: 7, daysTotal: 7, daily: [] });
+    expect(report).toMatchObject({ promiseImpressions: 6844, pausedSeconds: 432000, promiseDueImpressions: 1955, totals: { people: 2, impressions: 2, clicks: 0 } });
   });
 });
 

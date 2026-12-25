@@ -15,6 +15,7 @@ export function RulesScreen() {
             <li>That holds for one continuous second. We check five times a second, on the viewer&apos;s device.</li>
             <li>Counted once per game screen. A match and its search screen are separate screens. Later appearances on the same screen are counted as “times shown” and add to time on screen, not to impressions.</li>
             <li>Things that pass in front of a board (the footballers, the question card) are not subtracted in this version, so a board can count while it is partly covered.</li>
+            <li>A card (the full-time card, the home billboard, the matchmaking line) counts when at least half of it is on screen for one continuous second, once each time the screen is opened. Taps and code copies are counted beside it and are only kept for a view that was counted.</li>
             <li>Hidden tabs, paused scenes and screens left within five seconds count nothing.</li>
             <li>The game&apos;s own test accounts are not filtered out separately.</li>
           </ul>

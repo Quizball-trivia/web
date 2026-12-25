@@ -54,7 +54,10 @@ function ReportView({ detail, report }: { detail: CampaignDetail; report: Report
   const has = (id: string) => campaign.lines.some((line) => line.placementId === id);
   const clicky = has("result") || has("home") || totals.clicks > 0;
   const boards = totals.secondsInView > 0 || totals.shows > 0;
-  const promise = report.promiseImpressions || campaign.promiseImpressions;
+  // Time the advertiser paused the campaign takes its share of the promise with it; the credit is measured against what is left.
+  const pausedDays = report.pausedSeconds / 86_400;
+  const wasPaused = report.pausedSeconds >= 3_600 && report.promiseDueImpressions < report.promiseImpressions;
+  const promise = wasPaused ? report.promiseDueImpressions : report.promiseImpressions;
   const pct = promise ? Math.min(100, (totals.impressions / promise) * 100) : 0;
   const paceTarget = promise && report.daysTotal ? (promise * report.daysElapsed) / report.daysTotal : 0;
   const spentShare = report.daysTotal ? Math.min(1, report.daysElapsed / report.daysTotal) : 1;
@@ -89,7 +92,7 @@ function ReportView({ detail, report }: { detail: CampaignDetail; report: Report
           ) : <p className="muted">The first day of results appears here tomorrow.</p>}
           {promise ? (
             <div>
-              <div className="row between small"><span><b>Delivery promise:</b> {num(promise)} impressions</span><span className="num">{num(totals.impressions)} so far · {status}</span></div>
+              <div className="row between small"><span><b>Delivery promise:</b> {num(promise)} impressions{wasPaused ? ` (${num(report.promiseImpressions)} before ${pausedDays >= 1 ? `${num(Math.round(pausedDays * 10) / 10)} ${pausedDays === 1 ? "day" : "days"}` : "the time"} you kept it paused)` : ""}</span><span className="num">{num(totals.impressions)} so far · {status}</span></div>
               <div className={`meter${pct >= 100 ? " good" : ""}`} style={{ marginTop: 6 }} role="img" aria-label={`${Math.round(pct)}% of the promised impressions delivered`}><i style={{ width: `${pct}%` }} /></div>
             </div>
           ) : null}
@@ -189,12 +192,15 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
   const manage = can.campaigns(role);
   const beforeStart = campaign.status === "review" || campaign.status === "scheduled";
 
+  // A cancelled campaign stopped where it was: it is not shown as approved, and it has no start or results day.
+  const cancelled = campaign.status === "cancelled";
   const stages: [string, boolean, string][] = [
-    ["Submitted", campaign.status !== "draft", campaign.status === "draft" ? "Not yet" : dayLabel(campaign.submittedAt ?? campaign.createdAt)],
-    ["Creative review", !["draft", "review", "rejected"].includes(campaign.status), campaign.status === "review" ? "Within one working day" : campaign.status === "rejected" ? "Changes needed" : campaign.status === "draft" ? "After you submit" : "Approved"],
-    ["Starts", false, dayLabel(campaign.startsOn)],
-    ["Results page", false, campaign.endsOn ? dayLabel(addDays(campaign.endsOn, 1)) : "–"],
+    ["Submitted", campaign.status !== "draft" && (!cancelled || !!campaign.submittedAt), campaign.status === "draft" || (cancelled && !campaign.submittedAt) ? "Not yet" : dayLabel(campaign.submittedAt ?? campaign.createdAt)],
+    ["Creative review", !cancelled && !["draft", "review", "rejected"].includes(campaign.status), cancelled ? "Cancelled" : campaign.status === "review" ? "Within one working day" : campaign.status === "rejected" ? "Changes needed" : campaign.status === "draft" ? "After you submit" : "Approved"],
+    ["Starts", false, cancelled ? "–" : dayLabel(campaign.startsOn)],
+    ["Results page", false, cancelled || !campaign.endsOn ? "–" : dayLabel(addDays(campaign.endsOn, 1))],
   ];
+
 
   return (
     <>
@@ -222,7 +228,11 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
           {manage ? <button type="button" className="linkbtn dark" onClick={() => again(true)}>Fix and resubmit</button> : null}
         </div>
       ) : null}
-      {campaign.status === "cancelled" ? <div className="note">This campaign was cancelled before it started. The amount held for it went back to your balance.</div> : null}
+      {campaign.status === "cancelled" ? (
+        /not reviewed/i.test(campaign.reviewNote ?? "")
+          ? <div className="note warn"><b>We did not review this campaign before its first day,</b> so it was cancelled and the full amount went back to your balance. We are sorry. You can book it again for a later week.</div>
+          : <div className="note">This campaign was cancelled before it started. The amount held for it went back to your balance.</div>
+      ) : null}
       {campaign.status === "draft" ? <div className="note">This is a draft. Nothing is booked or held until you submit it.</div> : null}
       {campaign.status === "paused" ? <div className="note warn">Paused: the creative is not showing. Resume it to carry on.</div> : null}
 
@@ -262,9 +272,16 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
           <p>
             {num(report.totals.people)} people in {marketNames(campaign.markets, catalogue.data)} saw your creative
             {report.totals.secondsInView ? <> for a total of {hours(report.totals.secondsInView / 3600)}</> : null}{report.totals.impressions >= 1000 ? <>, at {usd((campaign.priceCents / report.totals.impressions) * 1000)} per 1,000 viewable impressions</> : null}.
-            {report.promiseImpressions ? (report.totals.impressions >= report.promiseImpressions
-              ? ` The promise of ${num(report.promiseImpressions)} impressions was met.`
-              : ` It ended below the promise of ${num(report.promiseImpressions)} impressions; the difference is credited to your balance.`) : ""}
+            {(() => {
+              if (!report.promiseImpressions) return "";
+              const paused = report.pausedSeconds >= 3_600 && report.promiseDueImpressions < report.promiseImpressions;
+              const due = paused ? report.promiseDueImpressions : report.promiseImpressions;
+              const basis = paused ? ` The promise was ${num(report.promiseImpressions)} impressions; for the time it was not paused that is ${num(due)}.` : "";
+              if (report.totals.impressions >= due) return `${basis} The promise${paused ? "" : ` of ${num(due)} impressions`} was met.`;
+              return paused
+                ? `${basis} It ended below that, and the difference for the time it ran is credited to your balance.`
+                : ` It ended below the promise of ${num(due)} impressions; the difference is credited to your balance.`;
+            })()}
           </p>
           {manage ? <div><button type="button" className="btn primary" onClick={() => again(false)}>Book it again</button></div> : null}
         </div>
