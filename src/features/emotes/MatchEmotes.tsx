@@ -21,6 +21,8 @@ import { useMatchEmotes, type EmoteSource, type ShownEmote } from './useEmotes';
 
 interface LayerProps {
   matchId: string;
+  /** What a line is said once in, when that is more than the match: a Tic Tac Toe series of boards. */
+  contest?: string | null;
   /** Where the match is: it decides which emotes are on offer. */
   place: EmotePlace;
   selfUserId: string;
@@ -31,12 +33,12 @@ interface LayerProps {
   high?: boolean;
 }
 
-export function MatchEmotes({ source, matchId, place, selfUserId, enabled = true }: { source: EmoteSource; matchId: string; place: EmotePlace; selfUserId: string; enabled?: boolean }) {
+export function MatchEmotes({ source, matchId, contest, place, selfUserId, enabled = true }: { source: EmoteSource; matchId: string; contest?: string | null; place: EmotePlace; selfUserId: string; enabled?: boolean }) {
   const { owned, shown, send } = useMatchEmotes(source, matchId, selfUserId, enabled);
-  return <EmoteLayer matchId={matchId} place={place} selfUserId={selfUserId} owned={owned} shown={shown} onSend={send} high={source === 'grid'} />;
+  return <EmoteLayer matchId={matchId} contest={contest} place={place} selfUserId={selfUserId} owned={owned} shown={shown} onSend={send} high={source === 'grid'} />;
 }
 
-export function EmoteLayer({ matchId, place, selfUserId, owned, shown, onSend, high = false }: LayerProps) {
+export function EmoteLayer({ matchId, contest, place, selfUserId, owned, shown, onSend, high = false }: LayerProps) {
   const { t } = useLocale();
   const [muted, setMuted] = useMutedEmotes();
   const [open, setOpen] = useState(false);
@@ -107,7 +109,7 @@ export function EmoteLayer({ matchId, place, selfUserId, owned, shown, onSend, h
                 className="absolute left-0 top-full mt-2 w-[min(320px,calc(100vw-24px))] origin-top-left"
                 initial={{ opacity: 0, scale: 0.9, y: -6 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.12 } }}
               >
-                <EmoteTray owned={owned} place={place} matchId={matchId} onSend={(kind) => { const sent = onSend(kind); if (sent !== false) setOpen(false); return sent; }}
+                <EmoteTray owned={owned} place={place} matchId={contest ?? matchId} onSend={(kind) => { const sent = onSend(kind); if (sent !== false) setOpen(false); return sent; }}
                   className="max-h-[min(400px,calc(100dvh-130px))]" />
               </motion.div>
             )}

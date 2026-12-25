@@ -493,7 +493,8 @@ function useShop() {
   const duplicate = Boolean(purchase?.result?.duplicateOf);
   const freezeReturn = purchase?.quote.kind === "freeze_pack";
   const outcome = !returnSession ? null
-    : freezeReturn && purchase.status === "completed" && purchase.result?.nothingLeft ? "refunded"
+    // Everything in it became his by another way while he paid: nothing given, the money goes back.
+    : purchase?.status === "completed" && purchase.result?.nothingLeft ? "refunded"
     : freezeReturn && purchase.status === "completed" && purchase.result?.freezes === 3 ? "freezes"
     : duplicate ? "duplicate"
     : purchase?.voided ? "voided"

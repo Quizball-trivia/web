@@ -2472,6 +2472,8 @@ export interface ServerToClientEvents {
   'auction2:state': (data: import('@/features/auction2/types').Auction2StatePayload) => void;
   'auction2:finished': (data: import('@/features/auction2/types').Auction2FinishedPayload) => void;
   'auction2:reaction': (data: import('@/features/auction2/types').Auction2ReactionPayload) => void;
+  /** A Toxic Cards emote at the table, under a name pages from before them do not listen to. */
+  'auction2:emote': (data: import('@/features/auction2/types').Auction2ReactionPayload) => void;
   'auction2:error': (data: AuctionErrorPayload) => void;
   'auction:search_start': (data: AuctionSearchStartedPayload) => void;
   'auction:search_status': (data: AuctionSearchStatusPayload) => void;

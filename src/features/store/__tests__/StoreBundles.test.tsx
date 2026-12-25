@@ -289,6 +289,15 @@ it("a second purchase on the same page opens too", async () => {
   await waitFor(() => expect(document.querySelector('[data-opened="starter_kit"]')).not.toBeNull());
 });
 
+it("a pack whose last item became the player's while he paid is said to be refunded, not opened empty", async () => {
+  const { toast } = await import("sonner");
+  mocks.params = "purchase=success&session=cs_test_nothing";
+  mocks.purchase = { status: "completed", productType: "chest", productSlug: "s3_toxic_cards", quote: { kind: "chest", choice: null }, result: { totalCoins: 0, coins: 0, converted: [], items: [], nothingLeft: true } };
+  renderStore();
+  await waitFor(() => expect(toast.message).toHaveBeenCalledWith("store.rm.refunded"));
+  expect(document.querySelector("[data-opened]")).toBeNull();
+});
+
 it("a paid bundle opens after a while even when the offers never answer", async () => {
   mocks.loading = true;
   mocks.params = "purchase=success&session=cs_test_slow";

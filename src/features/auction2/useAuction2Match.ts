@@ -213,6 +213,7 @@ export function useAuction2Match(params: {
     socket.on('auction2:finished', onFinished);
     socket.on('auction2:error', onError);
     socket.on('auction2:reaction', onReaction);
+    socket.on('auction2:emote', onReaction);
     socket.on('connect', sync);
     if (socket.connected) sync();
     // A phone that slept: the connection may be gone, or have missed what happened meanwhile.
@@ -228,6 +229,7 @@ export function useAuction2Match(params: {
       socket.off('auction2:finished', onFinished);
       socket.off('auction2:error', onError);
       socket.off('auction2:reaction', onReaction);
+      socket.off('auction2:emote', onReaction);
       socket.off('connect', sync);
     };
   }, [enabled, selfUserId, socket]);
