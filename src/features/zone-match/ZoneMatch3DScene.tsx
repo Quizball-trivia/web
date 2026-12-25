@@ -318,7 +318,7 @@ function TeamStadium({ fx, input, clock, director, teams, crowd, stadium }: { fx
   }, -2);
   return (
     <>
-      <Stadium3D scene={base} clock={now} brightness={lit} hideNear exterior exteriorOptions={MATCH_EXTERIOR} glow={lamps} teams={teams} sides={sides} theme={stadium?.theme ?? null} detail={stadium?.detail} />
+      <Stadium3D scene={base} clock={now} brightness={lit} hideNear exterior exteriorOptions={MATCH_EXTERIOR} glow={lamps} teams={teams} sides={sides} theme={stadium?.theme ?? null} detail={stadium?.detail} sponsors="kickoff" />
       <HomeBoards fx={fx} />
     </>
   );
@@ -369,7 +369,7 @@ function MixedStadium({ fx, input, clock }: { fx: RefObject<CardFx>; input: RefO
     <>
       {/* Season 3: the night outside too (sky, roof, concourse, hanging floodlights) — tuned for the match's low,
           close cameras: a sky inside their far plane, the near side's roof always out, faint beams, a soft pool. */}
-      <Stadium3D scene={findScene(sceneId)} clock={now} brightness={lit} hideNear exterior={SEASON_3_ENABLED} exteriorOptions={MATCH_EXTERIOR} glow={lamps} />
+      <Stadium3D scene={findScene(sceneId)} clock={now} brightness={lit} hideNear exterior={SEASON_3_ENABLED} exteriorOptions={MATCH_EXTERIOR} glow={lamps} sponsors="kickoff" />
       <mesh position={[0, 0.62, -PITCH_HALF_W - 3.2 + 0.14]}>
         <planeGeometry args={[100, 0.92]} />
         <meshBasicMaterial ref={boards} transparent opacity={0} depthWrite={false} toneMapped={false} />

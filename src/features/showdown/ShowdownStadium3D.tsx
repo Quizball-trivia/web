@@ -53,7 +53,7 @@ export function ShowdownStadium3D({ phone }: { phone: boolean }) {
           <hemisphereLight args={['#a9bcff', '#123a1c', 1.2]} />
           <directionalLight position={[20, 40, 25]} color="#fff0d8" intensity={1.8} />
           <StadiumPitch />
-          <Stadium3D scene={scene} text="" clock={clock} brightness={bright} fill={empty} exterior glow={glow} cutaway />
+          <Stadium3D scene={scene} text="" clock={clock} brightness={bright} fill={empty} exterior glow={glow} cutaway sponsors={false} />
           <Camera phone={phone} />
         </Canvas>
       )}

@@ -13,6 +13,7 @@ import { canAccessDemos, gamePreviewFrameAncestors, isConceptPath, isGamePreview
 import { isPartnerNamespacePath, partnerBasePath, partnerFromHost, type PartnerSlug } from "@/features/partner/partnerHosts";
 import { partnerFrameAncestors } from "@/features/partner/partnerOrigins";
 import { PARTNER_LAUNCH_TOKEN_PARAM } from "@/features/partner/partnerLaunchToken";
+import { ADS_SITE_PREFIX, adsPrefixIsPublic, isAdsHost, isAdsSitePath, isAdsStagingHost } from "@/features/ads-site/adsHosts";
 import type { CampaignQuizRoute } from "@/features/campaign-quiz/campaignQuiz.types";
 import { CONFIRMED_QUIZ_HEADER } from "@/features/campaign-quiz/campaignQuiz.confirmed";
 import { CAMPAIGN_HUB_FOLDER, campaignHubPath, campaignQuizPath, campaignSourceSlug, type CampaignQuizLocale } from "@/features/campaign-quiz/campaignQuiz.routes";
@@ -221,6 +222,41 @@ function partnerHostResponse(req: NextRequest, partner: PartnerSlug, nonce: stri
   return res;
 }
 
+/** Signed-in tool, sign-in, team invites and personal invite pages never belong in a search index. */
+const ADS_PRIVATE_PATH = /^\/(?:app|signin|join|for)(?:\/|$)/;
+
+/**
+ * An ads host (adsmanager.quizball.io, staging-adsmanager.quizball.io) serves only the advertiser site: every path is rewritten
+ * under /ads-site, so the player site, its locale redirects and its SEO routes are unreachable from it.
+ */
+function adsHostResponse(req: NextRequest, nonce: string, csp: string): NextResponse {
+  const { pathname } = req.nextUrl;
+  // The internal prefix is not part of the public address on this host.
+  if (isAdsSitePath(pathname)) {
+    const url = req.nextUrl.clone();
+    url.pathname = pathname.slice(ADS_SITE_PREFIX.length) || "/";
+    const redirect = NextResponse.redirect(url, 308);
+    redirect.headers.set("Content-Security-Policy", csp);
+    return redirect;
+  }
+  const internalPath = `${ADS_SITE_PREFIX}${pathname === "/" ? "" : pathname}`;
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.delete(CONFIRMED_QUIZ_HEADER);
+  requestHeaders.set("x-pathname", internalPath);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
+  const url = req.nextUrl.clone();
+  url.pathname = internalPath;
+  const res = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+  res.headers.set("Content-Security-Policy", csp);
+  res.headers.set("x-nonce", nonce);
+  if (isAdsStagingHost(req.headers.get("host")) || ADS_PRIVATE_PATH.test(pathname)) {
+    res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  if (ADS_PRIVATE_PATH.test(pathname)) res.headers.set("Cache-Control", "private, no-store");
+  return res;
+}
+
 // Keep the public URL in Arabic. The deployment router matches ASCII
 // filesystem segments reliably. Dynamic pages restore their public slugs.
 const arabicStaticGames = new Map(Object.entries({
@@ -272,6 +308,16 @@ export async function middleware(req: NextRequest) {
   const csp = buildCsp(nonce, pathname, partner, req.headers.get("host"));
 
   if (partner) return partnerHostResponse(req, partner, nonce, csp);
+
+  if (isAdsHost(req.headers.get("host"))) return adsHostResponse(req, nonce, csp);
+
+  // On a player host the advertiser site answers only outside production (local development, previews, staging).
+  if (!adsPrefixIsPublic() && (isAdsSitePath(pathname) || isAdsSitePath(decodedPath(pathname)))) {
+    return new NextResponse("Not found", {
+      status: 404,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Content-Security-Policy": csp, "X-Robots-Tag": "noindex, nofollow" },
+    });
+  }
 
   if (isPartnerNamespacePath(pathname) || isPartnerNamespacePath(decodedPath(pathname))) {
     return new NextResponse("Not found", {

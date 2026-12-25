@@ -8,6 +8,7 @@ import type { MessageDictionary } from "@/lib/i18n/client-messages";
 import type { PartnerSlug } from "@/features/partner/partnerHosts";
 import { SeoProviders } from "./seo-providers";
 import { isLightweightSeoRoute } from "@/lib/seo/lightweight-routes";
+import { isAdsSitePath } from "@/features/ads-site/adsHosts";
 
 // Keep the shell split from SEO routes without a server-only next/dynamic
 // preload sibling. The first client render must use the same tree for useId.
@@ -39,6 +40,8 @@ type RouteProvidersProps = {
   children: React.ReactNode;
   /** Set from the request host; partner hosts get their own tree with no Quizball auth, player or analytics. */
   partner?: PartnerSlug | null;
+  /** Set from the request host or path: QuizBall Ads brings its own providers (src/app/ads-site/layout.tsx). */
+  adsSite?: boolean;
   isSeoRoute: boolean;
   initialLocale?: Locale;
   initialMessages?: MessageDictionary;
@@ -51,6 +54,7 @@ type RouteProvidersProps = {
 export function RouteProviders({
   children,
   partner,
+  adsSite = false,
   isSeoRoute,
   initialLocale,
   initialMessages,
@@ -65,6 +69,12 @@ export function RouteProviders({
 
   if (partner) {
     return <PartnerProviders cspNonce={cspNonce}>{children}</PartnerProviders>;
+  }
+
+  // The advertiser site: no player session, sockets, analytics or toasts. On its own host the path carries no
+  // prefix, so the host decides; on a player host (development, staging) the prefix does.
+  if (adsSite || isAdsSitePath(pathname ?? "")) {
+    return <>{children}</>;
   }
 
   // Root layouts persist during App Router navigation. The server prop only

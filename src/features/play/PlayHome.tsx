@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ManualAdSlot } from '@/features/ads/ManualAdSlot';
+import { SponsorCardSlot } from '@/features/ads/sponsors/SponsorCards';
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { useAuthStore } from "@/stores/auth.store";
 import { useEffect, useState } from "react";
@@ -220,7 +221,7 @@ export function PlayHome({ intro, beforeFooter }: { intro?: ReactNode; beforeFoo
           rankedProfile={rankedProfile ?? null}
           rankedProfileLoading={rankedProfileLoading}
           beforeFooter={introBelowGames && intro ? <>{intro}{beforeFooter}</> : beforeFooter}
-          adSlot={<ManualAdSlot placement="lobby" />}
+          adSlot={<SponsorCardSlot position="home" fallback={<ManualAdSlot placement="lobby" />} />}
           trainingOffer={{ shouldOffer: shouldOfferTraining, onPlayTraining: startTraining, onSkip: skipTraining }}
           auctionTraining={{ shouldOffer: shouldOfferAuctionTraining, onPlay: startAuctionTraining, onSkip: skipAuctionTraining }}
         />

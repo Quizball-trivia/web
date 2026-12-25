@@ -26,6 +26,7 @@ import { useWebGL } from '../zoneMatch3d.webgl';
 import { useCanvasDpr } from '@/features/stadium/canvasFrameBudget';
 import { fill } from '../zoneMatch.copy';
 import { useZoneCopy } from '../useZoneCopy';
+import { SponsorQueueLine } from '@/features/ads/sponsors/SponsorCards';
 
 /** In the room's showdown (SHOWDOWN_MS) the VS pops with the flip (≈0.1 s in), so both cards and the VS hold ≥ 2.5 s. */
 const VS_AFTER_FLIP_MS = 100;
@@ -315,7 +316,7 @@ export function SearchStadium3D({
         <fog attach="fog" args={['#1a2442', 55, 190]} />
         <Lights live={live} />
         <StadiumPitch />
-        <Stadium3D scene={scene} text="" clock={clock} brightness={brightness} fill={crowd} exterior glow={glow} cutaway />
+        <Stadium3D scene={scene} text="" clock={clock} brightness={brightness} fill={crowd} exterior glow={glow} cutaway sponsors="search" />
         <BigScreen show={opponent || reveal ? { kind: 'pair', left: self.name, right: opponent?.name ?? '???' } : { kind: 'search', label: fill(c.search.screenSearching, { clock: '' }).trim(), clock: clockText(seconds), seconds }} />
         <Camera live={live} phone={phone} />
       </Canvas>
@@ -332,6 +333,7 @@ export function SearchStadium3D({
         <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-brand-yellow sm:text-xs">{c.search.eyebrow}</p>
         <h1 className={cn('mt-1 font-black uppercase drop-shadow-lg', phone ? 'text-xl' : 'text-3xl')}>{opponent || reveal ? c.search.found : c.search.finding}</h1>
         {phone && !opponent && !reveal && <p className="mt-0.5 font-mono text-sm text-white/80">{clockText(seconds)}</p>}
+        {!opponent && !reveal && <SponsorQueueLine className={phone ? undefined : 'absolute left-6 top-0 mt-0'} />}
       </div>
       {/* The found moment's light burst, behind the cards. */}
       <AnimatePresence>

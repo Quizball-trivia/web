@@ -1,5 +1,6 @@
 import { isLoopbackHost, routeCapture } from '@/lib/analytics/posthog-capture-policy';
 import { partnerFromHost } from '@/features/partner/partnerHosts';
+import { isAdsHost, isAdsSitePath } from '@/features/ads-site/adsHosts';
 import { mirrorCapture } from '@/lib/analytics/first-party';
 import { startPostHog } from '@/lib/analytics/posthogClient';
 import { recordLanding } from '@/lib/analytics/landing';
@@ -18,6 +19,9 @@ if (
   && !isLoopbackHost(window.location.hostname)
   && !/^\/(?:dev\/games|dev\/studio|concept)(\/|$)/.test(window.location.pathname)
   && !partnerFromHost(window.location.host)
+  // QuizBall Ads visitors are companies, not players: keep them out of the player analytics.
+  && !isAdsHost(window.location.host)
+  && !isAdsSitePath(window.location.pathname)
 ) {
   const landing = { url: window.location.href, at: new Date() };
   void startPostHog((posthog) => {
