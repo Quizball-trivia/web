@@ -1228,6 +1228,8 @@ export interface FootballGridSubmitAnswerPayload extends FootballGridVersionedCo
   locale: 'en' | 'ka' | 'es' | 'tr' | 'ru' | 'pt' | 'de' | 'fr' | 'el' | 'it' | 'id' | 'ar';
   /** Pick-from-four: the footballer picked. */
   optionPlayerId?: string;
+  /** The footballer whose suggestion line was tapped: which of two of one name is meant. An older server ignores it. */
+  suggestedPlayerId?: string;
 }
 
 /** The ranked 1v1 queue of a room game: where this player's search stands. Never says what kind of player the opponent is. */
@@ -1294,6 +1296,8 @@ export interface RankResultPayload {
   /** A guest: the coins signing up would pay (held from its ranked matches, capped). */
   guestCoins?: number;
   bands?: Array<{ tier: string; minRp: number }>;
+  /** Everybody's change at a table of more than two (Auction), best place first; `rp` once their placement games are played. */
+  table?: Array<{ userId: string; place: number; deltaRp: number; rp?: number; tier?: string }>;
 }
 
 /** Zone match (Ranked 2.0 beta) queue: searching -> matched (the match itself arrives as room:found). */
@@ -1317,6 +1321,8 @@ export interface FootballGridSearchStatePayload {
   searchId: string | null;
   queuedAt?: string;
   fallbackAt?: string;
+  /** With 'idle': why the search ended by itself. 'expired' = nobody was found in time. Absent from an older server. */
+  reason?: 'expired';
 }
 
 export interface FootballGridMatchFoundPayload {
@@ -1347,6 +1353,20 @@ export interface FootballGridCommandResultPayload {
   resolvedPlayerId: string | null;
   attemptId: string | null;
   duplicate: boolean;
+  /**
+   * With 'wrong': 'unknown_name' = the game knows no footballer by that name, 'no_fit' = one it knows who does not
+   * match both clues. Absent from an older server, or when it cannot be told.
+   */
+  reason?: 'unknown_name' | 'no_fit';
+}
+
+/** The footballer a refused answer named, as the game writes his name. */
+export interface FootballGridAttemptedName {
+  name: string;
+  nameKa?: string;
+  nameRu?: string;
+  nameEl?: string;
+  nameAr?: string;
 }
 
 export interface FootballGridTurnResolvedPayload extends FootballGridStatePayload {
@@ -1354,6 +1374,8 @@ export interface FootballGridTurnResolvedPayload extends FootballGridStatePayloa
   outcome: 'correct' | 'wrong' | 'already_used' | 'pass' | 'timeout';
   cellIndex: number | null;
   resolvedPlayerId: string | null;
+  /** With 'wrong': whom the answer named, when the game knows that footballer. Absent from an older server. */
+  attempted?: FootballGridAttemptedName;
 }
 
 export interface FootballGridCompletedPayload extends FootballGridStatePayload {
@@ -1364,12 +1386,19 @@ export interface FootballGridCompletedPayload extends FootballGridStatePayload {
     players: Array<{
       playerId: string;
       name: string;
+      nameKa?: string | null;
+      nameRu?: string | null;
+      nameEl?: string | null;
+      nameAr?: string | null;
       imageUrl: string | null;
       imageAssetKey: string | null;
     }>;
   }>;
-  /** `tp` = Tic Tac Toe Points (mode leaderboard currency); optional so older backends stay compatible. */
-  rewards?: { xp: number; coins: number; tp?: number; eligibilityReason?: string };
+  /**
+   * `tp` = Tic Tac Toe Points (mode leaderboard currency); optional so older backends stay compatible. The reasons
+   * say why a value is what it is ('eligible', or why nothing was paid).
+   */
+  rewards?: { xp: number; coins: number; tp?: number; eligibilityReason?: string; coinEligibilityReason?: string; tpEligibilityReason?: string };
   rematch?: {
     seriesId: string;
     seriesVersion: number;
@@ -2052,7 +2081,7 @@ export interface ClientToServerEvents {
   'auction:search_start': (data?: AuctionSearchStartPayload) => void;
   'auction:search_cancel': (data?: { searchId: string }) => void;
   'auction:bid': (data: AuctionBidPayload) => void;
-  'auction2:bid': (data: { matchId: string; lotId: string; amount: number }) => void;
+  'auction2:bid': (data: { matchId: string; lotId: string; amount: number; sealed?: true }) => void;
   'auction2:out': (data: { matchId: string; lotId: string }) => void;
   'auction2:formation': (data: { matchId: string; formation: '4-3-3' | '4-4-2' | '3-5-2'; ready?: boolean }) => void;
   'auction2:tactic': (data: { matchId: string; tactic: 'balanced' | 'counter' | 'aggressive' | 'manager'; ready: boolean }) => void;
@@ -2060,6 +2089,9 @@ export interface ClientToServerEvents {
   'auction2:lineup': (data: { matchId: string; formation: string; order: string[] }) => void;
   'auction2:sync': (data: { matchId?: string }) => void;
   'auction2:forfeit': (data: { matchId: string }) => void;
+  'auction2:guess': (data: { matchId: string; lotId: string; min: number; max: number | null }) => void;
+  'auction2:react': (data: { matchId: string; kind: import('@/features/auction2/types').Auction2ReactionKind }) => void;
+  'auction2:speed': (data: { matchId: string; speed: number }) => void;
   'auction:fold': (data: AuctionFoldPayload) => void;
   'auction:solo_pick_select': (data: AuctionSoloPickSelectPayload) => void;
   'auction:ui_ready': (data: AuctionUiReadyPayload) => void;
@@ -2401,6 +2433,7 @@ export interface ServerToClientEvents {
   'auction:error': (data: AuctionErrorPayload) => void;
   'auction2:state': (data: import('@/features/auction2/types').Auction2StatePayload) => void;
   'auction2:finished': (data: import('@/features/auction2/types').Auction2FinishedPayload) => void;
+  'auction2:reaction': (data: import('@/features/auction2/types').Auction2ReactionPayload) => void;
   'auction2:error': (data: AuctionErrorPayload) => void;
   'auction:search_start': (data: AuctionSearchStartedPayload) => void;
   'auction:search_status': (data: AuctionSearchStatusPayload) => void;
