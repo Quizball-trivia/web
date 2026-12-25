@@ -1,6 +1,7 @@
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { peekGuestToken, retireGuestToken } from "@/lib/guest/guestSession";
 import { linkGuestJourney, resetGuestJourneyMember } from "@/lib/guest/guestJourney";
+import { claimPracticeLongshot } from "@/lib/guest/practiceClaim";
 import { create } from "zustand";
 import { fetchCurrentUser } from "@/lib/auth/session";
 import { clearTokens } from "@/lib/auth/tokenStorage";
@@ -41,6 +42,7 @@ function syncAnalyticsUser(user: User): void {
   }
 
   linkGuestJourney(user.id);
+  claimPracticeLongshot(user.id);
   const displayName = user.nickname ?? user.email ?? user.id;
 
   // All person properties ride on the $identify call (free) — no separate $set
