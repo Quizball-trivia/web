@@ -98,6 +98,10 @@ export type LobbyTransferHostResult =
   | { ok: true }
   | { ok: false; code: 'NOT_IN_LOBBY' | 'NOT_HOST' | 'LOBBY_NOT_WAITING' | 'NOT_FRIENDLY' | 'NOT_MEMBER' | 'MEMBER_AWAY' | 'SAME_USER' | 'RATE_LIMITED' | 'LOBBY_BUSY' | 'TRANSFER_FAILED' | 'EXPIRED'; message: string };
 
+export type LobbyKickResult =
+  | { ok: true }
+  | { ok: false; code: 'NOT_IN_LOBBY' | 'NOT_HOST' | 'LOBBY_NOT_WAITING' | 'NOT_FRIENDLY' | 'NOT_MEMBER' | 'SAME_USER' | 'RATE_LIMITED' | 'LOBBY_BUSY' | 'KICK_FAILED'; message: string };
+
 export interface LobbySettings {
   gameMode: LobbyGameMode;
   /** The game of a duel room; null for every other mode. */
@@ -1228,6 +1232,8 @@ export interface FootballGridSubmitAnswerPayload extends FootballGridVersionedCo
   locale: 'en' | 'ka' | 'es' | 'tr' | 'ru' | 'pt' | 'de' | 'fr' | 'el' | 'it' | 'id' | 'ar';
   /** Pick-from-four: the footballer picked. */
   optionPlayerId?: string;
+  /** The footballer whose suggestion line was tapped: which of two of one name is meant. An older server ignores it. */
+  suggestedPlayerId?: string;
 }
 
 /** The ranked 1v1 queue of a room game: where this player's search stands. Never says what kind of player the opponent is. */
@@ -1269,6 +1275,23 @@ export interface RankStakesPayload {
   rivals: Array<{ userId: string; elo?: number; tier?: string }>;
 }
 
+export type KarmaBand = 'good' | 'yellow' | 'red';
+
+/** Karma in one ranked match, for the player asking. The others are shown by colour only. */
+export interface KarmaStatePayload {
+  source: 'room' | 'grid' | 'auction';
+  matchId: string;
+  /** Null: karma isn't kept in this match. */
+  me: { score: number; band: KarmaBand } | null;
+  /** What pressing Leave now would do. Null once the table voted karma off. */
+  leave: { score: number; band: KarmaBand } | null;
+  rivals: Array<{ userId: string; band: KarmaBand }>;
+  off: boolean;
+  /** `id`: which of the match's votes this is. */
+  vote: { id: number; state: 'open' | 'passed' | 'rejected'; yes: number; seats: number; mine: boolean | null; startedByMe: boolean; endsInMs: number } | null;
+  canStartVote: boolean;
+}
+
 /** A rated match's result for the player asking: still being worked out, no contest, or the player's own change. */
 export interface RankResultPayload {
   source: RatedSource;
@@ -1293,7 +1316,11 @@ export interface RankResultPayload {
   provisional?: boolean;
   /** A guest: the coins signing up would pay (held from its ranked matches, capped). */
   guestCoins?: number;
+  /** What the match did to the player's karma (absent: nothing, or karma is off). */
+  karma?: { delta: number; score: number };
   bands?: Array<{ tier: string; minRp: number }>;
+  /** Everybody's change at a table of more than two (Auction), best place first; `rp` once their placement games are played. */
+  table?: Array<{ userId: string; place: number; deltaRp: number; rp?: number; tier?: string }>;
 }
 
 /** Zone match (Ranked 2.0 beta) queue: searching -> matched (the match itself arrives as room:found). */
@@ -1317,6 +1344,8 @@ export interface FootballGridSearchStatePayload {
   searchId: string | null;
   queuedAt?: string;
   fallbackAt?: string;
+  /** With 'idle': why the search ended by itself. 'expired' = nobody was found in time. Absent from an older server. */
+  reason?: 'expired';
 }
 
 export interface FootballGridMatchFoundPayload {
@@ -1347,6 +1376,20 @@ export interface FootballGridCommandResultPayload {
   resolvedPlayerId: string | null;
   attemptId: string | null;
   duplicate: boolean;
+  /**
+   * With 'wrong': 'unknown_name' = the game knows no footballer by that name, 'no_fit' = one it knows who does not
+   * match both clues. Absent from an older server, or when it cannot be told.
+   */
+  reason?: 'unknown_name' | 'no_fit';
+}
+
+/** The footballer a refused answer named, as the game writes his name. */
+export interface FootballGridAttemptedName {
+  name: string;
+  nameKa?: string;
+  nameRu?: string;
+  nameEl?: string;
+  nameAr?: string;
 }
 
 export interface FootballGridTurnResolvedPayload extends FootballGridStatePayload {
@@ -1354,6 +1397,8 @@ export interface FootballGridTurnResolvedPayload extends FootballGridStatePayloa
   outcome: 'correct' | 'wrong' | 'already_used' | 'pass' | 'timeout';
   cellIndex: number | null;
   resolvedPlayerId: string | null;
+  /** With 'wrong': whom the answer named, when the game knows that footballer. Absent from an older server. */
+  attempted?: FootballGridAttemptedName;
 }
 
 export interface FootballGridCompletedPayload extends FootballGridStatePayload {
@@ -1364,12 +1409,19 @@ export interface FootballGridCompletedPayload extends FootballGridStatePayload {
     players: Array<{
       playerId: string;
       name: string;
+      nameKa?: string | null;
+      nameRu?: string | null;
+      nameEl?: string | null;
+      nameAr?: string | null;
       imageUrl: string | null;
       imageAssetKey: string | null;
     }>;
   }>;
-  /** `tp` = Tic Tac Toe Points (mode leaderboard currency); optional so older backends stay compatible. */
-  rewards?: { xp: number; coins: number; tp?: number; eligibilityReason?: string };
+  /**
+   * `tp` = Tic Tac Toe Points (mode leaderboard currency); optional so older backends stay compatible. The reasons
+   * say why a value is what it is ('eligible', or why nothing was paid).
+   */
+  rewards?: { xp: number; coins: number; tp?: number; eligibilityReason?: string; coinEligibilityReason?: string; tpEligibilityReason?: string };
   rematch?: {
     seriesId: string;
     seriesVersion: number;
@@ -1759,6 +1811,7 @@ export type LobbyJoinByCodeResult =
         | "LOBBY_GAME_STARTED"
         | "LOBBY_ENDED"
         | "LOBBY_FULL"
+        | "LOBBY_KICKED"
         | "TRANSITION_IN_PROGRESS"
         | "INVALID_INVITE"
         | "LOBBY_JOIN_ERROR";
@@ -2041,6 +2094,8 @@ export interface ClientToServerEvents {
   }) => void;
   /** Host only, waiting friend rooms: hand the host role to another member who is here. */
   'lobby:transfer_host': (data: { lobbyId?: string; toUserId: string; deadlineAt?: number }, ack?: (result: LobbyTransferHostResult) => void) => void;
+  /** The host removes another member of a waiting friend room. */
+  'lobby:kick': (data: { lobbyId?: string; userId: string }, ack?: (result: LobbyKickResult) => void) => void;
   /** A member (not the host) of an Auction room asks the host to unlock a paid pack. */
   'lobby:auction_pack_ask': (data: { lobbyId?: string; pack: string }, ack?: (reply: { result: 'sent' | 'wait' | 'refused' }) => void) => void;
   'lobby:start': (data?: { lobbyId?: string; seen?: LobbySeenGame; locale?: 'en' | 'ka' | 'es' | 'tr' | 'ru' | 'pt' | 'de' | 'fr' | 'el' | 'it' | 'id' | 'ar' }) => void;
@@ -2052,7 +2107,7 @@ export interface ClientToServerEvents {
   'auction:search_start': (data?: AuctionSearchStartPayload) => void;
   'auction:search_cancel': (data?: { searchId: string }) => void;
   'auction:bid': (data: AuctionBidPayload) => void;
-  'auction2:bid': (data: { matchId: string; lotId: string; amount: number }) => void;
+  'auction2:bid': (data: { matchId: string; lotId: string; amount: number; sealed?: true }) => void;
   'auction2:out': (data: { matchId: string; lotId: string }) => void;
   'auction2:formation': (data: { matchId: string; formation: '4-3-3' | '4-4-2' | '3-5-2'; ready?: boolean }) => void;
   'auction2:tactic': (data: { matchId: string; tactic: 'balanced' | 'counter' | 'aggressive' | 'manager'; ready: boolean }) => void;
@@ -2060,6 +2115,9 @@ export interface ClientToServerEvents {
   'auction2:lineup': (data: { matchId: string; formation: string; order: string[] }) => void;
   'auction2:sync': (data: { matchId?: string }) => void;
   'auction2:forfeit': (data: { matchId: string }) => void;
+  'auction2:guess': (data: { matchId: string; lotId: string; min: number; max: number | null }) => void;
+  'auction2:react': (data: { matchId: string; kind: import('@/features/auction2/types').Auction2ReactionKind }) => void;
+  'auction2:speed': (data: { matchId: string; speed: number }) => void;
   'auction:fold': (data: AuctionFoldPayload) => void;
   'auction:solo_pick_select': (data: AuctionSoloPickSelectPayload) => void;
   'auction:ui_ready': (data: AuctionUiReadyPayload) => void;
@@ -2083,6 +2141,9 @@ export interface ClientToServerEvents {
   'room:search_sync': () => void;
   'rank:preview_get': (data: { source: 'room' | 'grid'; matchId: string }) => void;
   'rank:result_get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
+  'karma:get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
+  'karma:vote_start': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
+  'karma:vote': (data: { source: 'room' | 'grid' | 'auction'; matchId: string; yes: boolean }) => void;
   'rank:stakes_get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
   'grid:search_start': (data?: FootballGridSearchStartPayload) => void;
   /** `attemptId`: the screen's id for this start (older screens send nothing). */
@@ -2366,6 +2427,8 @@ export interface ServerToClientEvents {
   'lobby:state': (data: LobbyState) => void;
   /** The room has a new host (handed over by the old one). The room's state follows. */
   'lobby:host_changed': (data: { lobbyId: string; fromUserId: string; toUserId: string; username: string }) => void;
+  /** The host removed this player from the room. */
+  'lobby:kicked': (data: { lobbyId: string }) => void;
   'lobby:auction_pack_asked': (data: { lobbyId: string; pack: string; userId: string; username: string }) => void;
   /** This account's paid Auction packs changed (bought, refunded, restored). */
   'auction:packs_changed': (data: { packs: string[] }) => void;
@@ -2401,6 +2464,7 @@ export interface ServerToClientEvents {
   'auction:error': (data: AuctionErrorPayload) => void;
   'auction2:state': (data: import('@/features/auction2/types').Auction2StatePayload) => void;
   'auction2:finished': (data: import('@/features/auction2/types').Auction2FinishedPayload) => void;
+  'auction2:reaction': (data: import('@/features/auction2/types').Auction2ReactionPayload) => void;
   'auction2:error': (data: AuctionErrorPayload) => void;
   'auction:search_start': (data: AuctionSearchStartedPayload) => void;
   'auction:search_status': (data: AuctionSearchStatusPayload) => void;
@@ -2446,6 +2510,9 @@ export interface ServerToClientEvents {
   'room:search_state': (data: RoomSearchStatePayload) => void;
   'rank:preview': (data: RankPreviewPayload) => void;
   'rank:result': (data: RankResultPayload) => void;
+  'karma:state': (data: KarmaStatePayload) => void;
+  /** A vote moved: ask again. */
+  'karma:changed': () => void;
   'rank:stakes': (data: RankStakesPayload) => void;
   'room:command_result': (data: DuelCommandResultPayload) => void;
   'room:error': (data: ErrorPayload & { matchId?: string }) => void;

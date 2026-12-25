@@ -114,7 +114,7 @@ export function SkyShotEnd(props: SkyShotEndProps) {
   const rankLabel = state.ranked && rank !== undefined ? d.rank(rank) : null;
   const streakDays = streak && streak.current > 0 ? streak.current : 0;
   const title = <>{g.endTitle}{number !== null && ` · #${number}`}</>;
-  const ranking = <SkyShotRanking board={board} title={boardTitle} empty={d.board.empty} players={d.board.players} unit={d.points} member={member} failed={onBoardRetry && { label: d.retry, onRetry: onBoardRetry }} />;
+  const ranking = <SkyShotRanking board={board} title={boardTitle} empty={d.board.empty} players={d.board.players} member={member} failed={onBoardRetry && { label: d.retry, onRetry: onBoardRetry }} />;
   const kicks = <KickList results={state.results} copy={g} promptText={promptText} />;
   const badges = <div className="flex flex-wrap gap-1" aria-hidden>{state.results.map((r, i) => <TierIcon key={i} tier={r.tier} size={30} />)}</div>;
 

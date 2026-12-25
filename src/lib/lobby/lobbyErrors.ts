@@ -7,6 +7,7 @@ const LOBBY_ERROR_COPY_KEYS: Record<string, MessageKey> = {
   MEMBER_BUSY: "friend.errorMemberBusy",
   LOBBY_GUEST_LIMIT: "friend.errorGuestLimit",
   LOBBY_FULL: "friend.inviteFullTitle",
+  LOBBY_KICKED: "friend.inviteKickedTitle",
   LOBBY_GAME_STARTED: "friend.inviteInProgressDescription",
   LOBBY_ENDED: "friend.inviteEndedTitle",
   LOBBY_MODE_REQUIRES_ACCOUNT: "friend.errorModeRequiresAccount",

@@ -14,9 +14,11 @@ import { useEnsureGuestPrincipal, useRealtimePrincipal } from '@/lib/realtime/re
 import { FormEvent, Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { AlertTriangle, Check, LoaderCircle, UserRoundSearch } from 'lucide-react';
+import { AlertTriangle, Check, Clock3, Flag, LoaderCircle, SkipForward, UserRoundSearch, X } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
+import { KarmaVoteNotice } from '@/features/karma/KarmaParts';
+import { useMatchKarma } from '@/features/karma/useMatchKarma';
 import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
 import { noteFriendGridMatch } from './gridRejoin';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -30,11 +32,16 @@ import { SearchStage } from '@/features/search-stage/SearchStage';
 import { tttScene } from '@/features/search-stage/scenes/ttt';
 import { GRID_WIN_LINE_HOLD_MS, gridWinLine } from './winLine';
 import { GRID_WALL_WIN_HOLD_MS } from './stage/gridWall';
+import { KICK_LAND_MS } from '@/features/stage/stageTiming';
 import { LiveGridStage } from './stage/LiveGridStage';
 import type { GridMiss } from './stage/GridWallStage';
 import {
+  type GridTypeaheadPlayer,
   type GridTypeaheadPreparedPlayer,
 } from '@/lib/football-grid/typeahead';
+import { GridSuggestionRow } from './components/GridSuggestionRow';
+import { GRID_FEEDBACK_COPY, fillFeedback, rewardReasonText, type GridFeedbackCopy } from './gridFeedback.copy';
+import { isGridPack } from './gridPacks';
 import { useGridSuggestions } from '@/lib/football-grid/suggest';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { useAuthStore } from '@/stores/auth.store';
@@ -252,9 +259,9 @@ export const FOOTBALL_GRID_COPY = {
     seriesTrail: 'მეტოქე ლიდერობს',
     seriesLevel: 'თანაბარია',
     nextGameSoon: 'შემდეგი დაფა მალე…',
-    gameWon: 'შენ მოიგე {n}-ე თამაში',
-    gameLost: 'მეტოქემ მოიგო {n}-ე თამაში',
-    gameDrawn: '{n}-ე თამაში ფრედ დასრულდა',
+    gameWon: 'შენ მოიგე მე-{n} თამაში',
+    gameLost: 'მეტოქემ მოიგო მე-{n} თამაში',
+    gameDrawn: 'მე-{n} თამაში ფრედ დასრულდა',
     noteBoardDead: 'ხაზი ვერცერთს აღარ გამოსდის',
     noteDrawAgreed: 'ფრეზე შეთანხმდით',
     seriesWin: 'სერია შენია',
@@ -1295,6 +1302,26 @@ type FootballGridCopy = (typeof FOOTBALL_GRID_COPY)[keyof typeof FOOTBALL_GRID_C
 
 
 // ── Match HUD (top of the board): players · series score · turn · clock · actions ──
+/** The language a copy object belongs to, for the lines kept beside it (gridFeedback.copy). */
+function localeOfCopy(copy: FootballGridCopy): Locale {
+  return (Object.keys(FOOTBALL_GRID_COPY) as Locale[]).find((key) => FOOTBALL_GRID_COPY[key] === copy) ?? 'en';
+}
+
+/** Series this page has already asked "Skip your turn?" in: one question per series, also across its boards. */
+const skipConfirmed = new Set<string>();
+
+/** What the turn pill says, and how loudly: only a live turn belongs to somebody. */
+export function gridTurnPill(state: FootballGridState, selfUserId: string | null, rivalName: string, copy: FootballGridCopy, fb: GridFeedbackCopy): { text: string; mine: boolean } {
+  if (state.phase === 'paused' || state.phase === 'service_interruption') return { text: fb.pillPaused, mine: false };
+  if (state.phase === 'countdown' || state.phase === 'handoff' || state.phase === 'loading') {
+    const mine = state.openerUserId === selfUserId;
+    return { text: mine ? fb.youStart : fillFeedback(fb.rivalStarts, { name: rivalName }), mine };
+  }
+  if (challengeOpen(state)) return { text: fb.pillChallenge, mine: false };
+  const mine = state.phase === 'turn' && state.currentPlayerUserId === selfUserId;
+  return { text: mine ? copy.turnPillYou : copy.turnPillOpponent, mine };
+}
+
 export function GridHud({
   state,
   series,
@@ -1311,6 +1338,8 @@ export function GridHud({
   onOfferDraw,
   selfRankPoints = null,
   opponentRankPoints = null,
+  skipConfirmKey = null,
+  result = null,
 }: {
   state: FootballGridState;
   series: FootballGridSeriesInfo | null;
@@ -1327,10 +1356,18 @@ export function GridHud({
   myOfferPending: boolean;
   onSkip: () => void;
   onOfferDraw: () => void;
+  /** The first skip of this series (or match) asks first; null never asks (training, labs). */
+  skipConfirmKey?: string | null;
+  /** A finished board held on screen: how it ended takes the place of the turn, the clock and the actions. */
+  result?: { title: string; note?: string | null; next?: string | null; tone: 'win' | 'loss' | 'draw' } | null;
 }) {
-  const seconds = Math.max(0, Math.ceil(remaining / 1_000));
+  const fb = GRID_FEEDBACK_COPY[localeOfCopy(copy)];
   const fullTurnMs = state.settings?.turnMs ?? Math.max(FOOTBALL_GRID_DEFAULT_TURN_MS, state.turnRemainingMs ?? 0);
-  const ratio = state.phase === 'turn' ? Math.min(1, Math.max(0, remaining / fullTurnMs)) : 0;
+  // A turn that follows an answer carries the seconds its ball is in the air: the clock reads full until they are spent.
+  const answering = state.phase === 'turn' && !challengeOpen(state);
+  const shown = answering ? Math.min(remaining, fullTurnMs) : remaining;
+  const seconds = Math.max(0, Math.ceil(shown / 1_000));
+  const ratio = state.phase === 'turn' ? Math.min(1, Math.max(0, shown / fullTurnMs)) : 0;
   const myWins = selfUserId ? series?.wins[selfUserId] ?? 0 : 0;
   const theirWins = opponent ? series?.wins[opponent.id] ?? 0 : 0;
   const me = state.players.find((player) => player.userId === selfUserId);
@@ -1338,6 +1375,19 @@ export function GridHud({
   const offerByOpponent = Boolean(state.drawOffer && state.drawOffer.byUserId !== selfUserId);
   const canOffer = state.phase === 'turn' && !state.drawOffer && !offerLocked && !pendingCommand;
   const live = state.phase === 'turn';
+  const pill = gridTurnPill(state, selfUserId, opponent?.username ?? copy.opponent, copy, fb);
+  const [asking, setAsking] = useState(false);
+  const canSkip = isMyTurn && !pendingCommand;
+  if (asking && !canSkip) setAsking(false);
+  const skip = () => {
+    if (skipConfirmKey && !skipConfirmed.has(skipConfirmKey)) { setAsking(true); return; }
+    onSkip();
+  };
+  const confirmSkip = () => {
+    if (skipConfirmKey) skipConfirmed.add(skipConfirmKey);
+    setAsking(false);
+    onSkip();
+  };
   return (
     <div className="px-1 py-2">
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 max-sm:px-9">
@@ -1350,8 +1400,10 @@ export function GridHud({
             {myWins}<span className="mx-1.5 text-white/60">–</span>{theirWins}
           </div>
           {series && series.format !== 'single' && (
-            <span className="mt-0.5 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/50">
+            <span className="mt-0.5 flex items-center gap-1.5 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/50">
               {fill(copy.gameOf, { n: series.gameIndex, m: footballGridSeriesGames(series.format) })}
+              {/* A drawn board moves neither number: without this a series can read 1 – 0 after three boards. */}
+              {series.draws > 0 && <span data-grid-anchor="draws" className="rounded-full bg-brand-yellow/15 px-1.5 py-px text-brand-yellow">{fillFeedback(fb.draws, { n: series.draws })}</span>}
             </span>
           )}
         </div>
@@ -1365,50 +1417,79 @@ export function GridHud({
           />
         </div>
       </div>
-      <div className="mt-2 flex items-center gap-3">
-        <span
-          className={cn(
-            'shrink-0 rounded-full px-3 py-1 font-poppins text-[11px] font-black uppercase tracking-wide',
-            isMyTurn ? 'bg-brand-yellow text-black' : 'bg-white/10 text-white/70',
+      {result ? (
+        <div className="mt-2 text-center" role="status" aria-live="polite" data-grid-anchor="board-result">
+          <p className={cn('font-poppins text-base font-black uppercase leading-tight', result.tone === 'win' ? 'text-brand-green-light' : result.tone === 'draw' ? 'text-brand-yellow' : 'text-brand-red-soft')}>{result.title}</p>
+          {(result.note || result.next) && (
+            <p className="mt-0.5 font-poppins text-[11px] font-bold text-white/65">{[result.note, result.next].filter(Boolean).join(' · ')}</p>
           )}
-          aria-live="polite"
-          data-grid-anchor="turn-pill"
-        >
-          {isMyTurn ? copy.turnPillYou : copy.turnPillOpponent}
-        </span>
-        <div className="flex min-w-0 flex-1 items-center gap-2" data-grid-anchor="turn-timer">
-          <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
-            <div
-              className={cn('h-full rounded-full transition-[width] duration-100', ratio < 0.25 ? 'bg-brand-red' : 'bg-brand-yellow')}
-              style={{ width: `${ratio * 100}%` }}
-            />
-          </div>
-          <span className={cn('w-8 text-right font-poppins text-lg font-black tabular-nums', ratio < 0.25 && live ? 'text-brand-red' : 'text-brand-yellow')}>
-            {live ? seconds : '–'}
-          </span>
         </div>
-      </div>
-      <div className="mt-2.5 flex gap-2" data-grid-anchor="hud-actions">
-        <button
-          type="button"
-          onClick={onSkip}
-          disabled={!isMyTurn || pendingCommand}
-          className="h-10 flex-1 rounded-xl border-2 border-brand-red-soft/60 font-poppins text-xs font-black uppercase tracking-wide text-brand-red-soft transition-colors hover:bg-brand-red-soft/10 disabled:opacity-35"
-        >
-          {copy.skip}
-        </button>
-        <button
-          type="button"
-          onClick={onOfferDraw}
-          disabled={!canOffer || offerByOpponent}
-          title={offerLocked ? copy.drawLocked : undefined}
-          className="h-10 flex-1 rounded-xl border-2 border-brand-orange/70 font-poppins text-xs font-black uppercase tracking-wide text-brand-orange transition-colors hover:bg-brand-orange/10 disabled:opacity-35"
-        >
-          {myOfferPending ? copy.drawRequested : copy.requestDraw}
-        </button>
-      </div>
-      {offerLocked && !state.drawOffer && (
-        <p className="mt-1.5 text-center font-poppins text-[10px] font-bold text-white/45">{copy.drawLocked}</p>
+      ) : (
+        <>
+          <div className="mt-2 flex items-center gap-3">
+            <span
+              className={cn(
+                'max-w-[55%] shrink-0 truncate rounded-full px-3 py-1 font-poppins text-[11px] font-black uppercase tracking-wide',
+                pill.mine ? 'bg-brand-yellow text-black' : 'bg-white/10 text-white/70',
+              )}
+              aria-live="polite"
+              data-grid-anchor="turn-pill"
+            >
+              {pill.text}
+            </span>
+            <div className="flex min-w-0 flex-1 items-center gap-2" data-grid-anchor="turn-timer">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className={cn('h-full rounded-full transition-[width] duration-100', ratio < 0.25 ? 'bg-brand-red' : 'bg-brand-yellow')}
+                  style={{ width: `${ratio * 100}%` }}
+                />
+              </div>
+              <span className={cn('w-8 text-right font-poppins text-lg font-black tabular-nums', ratio < 0.25 && live ? 'text-brand-red' : 'text-brand-yellow')}>
+                {live ? seconds : '–'}
+              </span>
+            </div>
+          </div>
+          {/* Two quiet controls at the two ends of the row: a skip ends the turn, so it sits well away from the draw. */}
+          <div className="mt-2 flex items-center justify-between gap-2" data-grid-anchor="hud-actions">
+            <Popover open={asking} onOpenChange={(open) => { if (!open) setAsking(false); }}>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  onClick={(event) => { event.preventDefault(); skip(); }}
+                  disabled={!canSkip}
+                  data-grid-anchor="skip"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 font-poppins text-[11px] font-bold text-white/60 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-35"
+                >
+                  <SkipForward className="size-3.5" aria-hidden="true" />
+                  {fb.skipTurn}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent side="bottom" align="start" collisionPadding={12} role="alertdialog" aria-label={fb.skipConfirmTitle}
+                className="w-72 max-w-[calc(100vw-1.5rem)] border-white/20 bg-surface-card p-4 text-start text-white shadow-xl">
+                <p className="font-poppins text-sm font-black">{fb.skipConfirmTitle}</p>
+                <p className="mt-1 font-poppins text-xs font-semibold leading-relaxed text-white/65">{fb.skipConfirmBody}</p>
+                <div className="mt-3 flex gap-2">
+                  <button type="button" onClick={() => setAsking(false)} className="h-10 flex-1 rounded-xl bg-brand-green font-poppins text-xs font-black uppercase text-white hover:bg-brand-green-deep">{fb.skipConfirmNo}</button>
+                  <button type="button" onClick={confirmSkip} className="h-10 flex-1 rounded-xl border-2 border-white/15 font-poppins text-xs font-black uppercase text-white/80 hover:bg-white/5">{fb.skipConfirmYes}</button>
+                </div>
+              </PopoverContent>
+            </Popover>
+            <button
+              type="button"
+              onClick={onOfferDraw}
+              disabled={!canOffer || offerByOpponent}
+              title={offerLocked ? copy.drawLocked : undefined}
+              data-grid-anchor="draw"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-brand-orange/50 px-2.5 font-poppins text-[11px] font-bold text-brand-orange transition-colors hover:bg-brand-orange/10 disabled:opacity-35"
+            >
+              <Flag className="size-3.5" aria-hidden="true" />
+              {myOfferPending ? copy.drawRequested : copy.requestDraw}
+            </button>
+          </div>
+          {offerLocked && !state.drawOffer && (
+            <p className="mt-1.5 text-center font-poppins text-[10px] font-bold text-white/45">{copy.drawLocked}</p>
+          )}
+        </>
       )}
     </div>
   );
@@ -1444,6 +1525,7 @@ export function SeriesSplash({
   opponent,
   countdownSeconds,
   copy,
+  nextOpenerUserId = null,
 }: {
   result: FootballGridLastGameResult;
   selfUserId: string | null;
@@ -1452,7 +1534,10 @@ export function SeriesSplash({
   opponent: OpponentInfo | null;
   countdownSeconds: number | null;
   copy: FootballGridCopy;
+  /** Whose move the next board opens with, once that board is known. */
+  nextOpenerUserId?: string | null;
 }) {
+  const fb = GRID_FEEDBACK_COPY[localeOfCopy(copy)];
   const series = result.series;
   const myWins = selfUserId ? series.wins[selfUserId] ?? 0 : 0;
   const theirWins = rivalWins(series, selfUserId);
@@ -1484,7 +1569,15 @@ export function SeriesSplash({
           <span dir="auto" className="w-full truncate text-center text-sm font-semibold uppercase">{opponent?.username ?? copy.opponent}</span>
         </div>
       </div>
-      <p className="mt-4 text-xs font-black uppercase tracking-wide text-brand-yellow">{lead}</p>
+      <p className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-black uppercase tracking-wide text-brand-yellow">
+        <span>{lead}</span>
+        {series.draws > 0 && <span data-grid-anchor="draws" className="rounded-full bg-brand-yellow/15 px-2 py-0.5">{fillFeedback(fb.draws, { n: series.draws })}</span>}
+      </p>
+      {nextOpenerUserId && (
+        <p data-grid-anchor="starts" dir="auto" className="mt-3 text-sm font-black uppercase tracking-wide text-white/80">
+          {nextOpenerUserId === selfUserId ? fb.youStart : fillFeedback(fb.rivalStarts, { name: opponent?.username ?? copy.opponent })}
+        </p>
+      )}
       <div className="mt-8 flex items-center gap-2 text-white/60">
         {countdownSeconds !== null ? (
           <span className="font-poppins text-3xl font-black tabular-nums text-brand-yellow">{countdownSeconds}</span>
@@ -1545,26 +1638,69 @@ function Ticking({ clock, children }: { clock: GridClock; children: (remaining: 
   return children(useRemaining(clock));
 }
 
-/** The answer being typed lives here, so a keystroke draws the panel and not the whole match. */
-function LiveAnswerPanel({ resetKey, onSend, ...panel }: Omit<Parameters<typeof FootballGridTurnPanel>[0], 'answer' | 'onAnswerChange' | 'onSubmit'> & {
-  resetKey: string;
-  /** True when the answer went out: the box is emptied. */
-  onSend: (text: string) => boolean;
+/**
+ * The answer being typed lives here, so a keystroke draws the panel and not the whole match. What is typed in a
+ * square stays with that square for the whole board: closing the sheet, a name the game asks more about, or the
+ * clock running out all leave it where it was. Only an answer that was judged (right, wrong, already used) is done with.
+ */
+function LiveAnswerPanel({ matchId, settled, onSend, verdict, ...panel }: Omit<Parameters<typeof FootballGridTurnPanel>[0], 'answer' | 'onAnswerChange' | 'onSubmit' | 'onPick'> & {
+  matchId: string;
+  /** The last judged answer: its square's text is dropped. */
+  settled: { key: string; cell: number } | null;
+  /** True when the answer went out. `player`: the suggestion that was tapped. */
+  onSend: (text: string, player?: GridTypeaheadPlayer) => boolean;
 }) {
-  const [typed, setTyped] = useState({ key: resetKey, text: '' });
-  // Another square, or the box closed: what was typed is gone, also for the same square later.
-  if (typed.key !== resetKey) setTyped({ key: resetKey, text: '' });
-  const answer = typed.key === resetKey ? typed.text : '';
-  const setAnswer = (text: string) => setTyped({ key: resetKey, text });
+  const [drafts, setDrafts] = useState<{ match: string; byCell: Record<number, string> }>({ match: matchId, byCell: {} });
+  if (drafts.match !== matchId) setDrafts({ match: matchId, byCell: {} });
+  const [settledKey, setSettledKey] = useState<string | null>(null);
+  if (settled && settled.key !== settledKey) {
+    setSettledKey(settled.key);
+    if (drafts.match === matchId && drafts.byCell[settled.cell] !== undefined) {
+      setDrafts({ match: matchId, byCell: Object.fromEntries(Object.entries(drafts.byCell).filter(([key]) => Number(key) !== settled.cell)) });
+    }
+  }
+  const byCell = drafts.match === matchId ? drafts.byCell : {};
+  const cell = panel.selectedCell;
+  const answer = cell === null ? '' : byCell[cell] ?? '';
+  const setAnswer = (text: string) => {
+    if (cell !== null) setDrafts((current) => ({ match: matchId, byCell: { ...(current.match === matchId ? current.byCell : {}), [cell]: text } }));
+  };
+  // The clock ran out on a square with something typed: that text is what the sheet shows, and what it keeps.
+  const shown = verdict?.kind === 'timeout' && verdict.cell !== null ? { ...verdict, text: byCell[verdict.cell] ?? '' } : verdict;
   return (
     <FootballGridTurnPanel
       {...panel}
+      verdict={shown}
       answer={answer}
       onAnswerChange={setAnswer}
-      onSubmit={(event) => { event.preventDefault(); if (onSend(answer)) setAnswer(''); }}
+      onSubmit={(event) => { event.preventDefault(); onSend(answer); }}
+      onPick={(text, player) => { onSend(text, player); }}
     />
   );
 }
+
+/** True from `delayMs` after `key` appears until `holdMs` later; a new key starts over. */
+function useShownFor(key: string | null, delayMs: number, holdMs: number): boolean {
+  const [state, setState] = useState<{ key: string | null; on: boolean }>({ key, on: key !== null && delayMs <= 0 });
+  if (state.key !== key) setState({ key, on: key !== null && delayMs <= 0 });
+  useEffect(() => {
+    if (key === null) return;
+    const show = delayMs > 0 ? window.setTimeout(() => setState((current) => (current.key === key ? { key, on: true } : current)), delayMs) : null;
+    const hide = window.setTimeout(() => setState((current) => (current.key === key ? { key, on: false } : current)), delayMs + holdMs);
+    return () => { if (show !== null) window.clearTimeout(show); window.clearTimeout(hide); };
+  }, [key, delayMs, holdMs]);
+  return state.key === key && state.on;
+}
+
+/** How long a refusal stays in the sheet, and a line about the rival under the board. */
+const GRID_VERDICT_SHOWN_MS = 5_000;
+const GRID_TIMEOUT_SHOWN_MS = 3_500;
+const GRID_EVENT_SHOWN_MS = 4_000;
+/**
+ * A finished board of a series that goes on is held on screen until the next one is ready to be revealed. If that
+ * never comes (an older server takes 7 s + 8 s, a slow connection longer), the score screen takes over after this.
+ */
+const GRID_BOARD_HOLD_MAX_MS = 17_000;
 
 const GRID_AVATAR_FALLBACK = footballGridAssetUrl('/assets/store/avatars/avatar_male_white.webp')!;
 const GRID_BACKGROUND = footballGridAssetUrl('/assets/bg-pattern.webp')!;
@@ -1656,6 +1792,55 @@ function ClaimedCell({ claim, isMine, claimedLabel, displayName, portrait }: { c
   );
 }
 
+/** A footballer who would have counted in a square, as the finished board names him. */
+export interface GridRecapPlayer {
+  playerId: string;
+  name: string;
+  nameKa?: string | null;
+  nameRu?: string | null;
+  nameEl?: string | null;
+  nameAr?: string | null;
+  imageUrl?: string | null;
+  imageAssetKey?: string | null;
+}
+
+/** Up to three answers that would have taken a square nobody claimed, written into it once the board is over. */
+function RecapCell({ players, locale, delayMs, index }: { players: ReadonlyArray<GridRecapPlayer>; locale: Locale; delayMs: number; index: number }) {
+  return (
+    <span data-grid-recap className="absolute inset-0 flex flex-col justify-center gap-[3px] overflow-hidden px-1.5 py-1 text-start">
+      {players.slice(0, 3).map((player, row) => {
+        const name = localizedPlayerName(locale, player.name, player);
+        return (
+          <motion.span
+            key={player.playerId}
+            title={name}
+            className="flex min-w-0 items-center gap-1"
+            initial={{ opacity: 0, x: -6 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: delayMs / 1_000 + index * 0.05 + row * 0.12, duration: 0.25 }}
+          >
+            <FootballGridPortrait source={player.imageUrl ?? player.imageAssetKey} playerId={player.playerId} className="size-[18px] shrink-0 !ring-1" />
+            <span dir="auto" className="min-w-0 line-clamp-2 break-words font-poppins text-[9.5px] font-bold leading-[1.08] text-white/90">{name}</span>
+          </motion.span>
+        );
+      })}
+    </span>
+  );
+}
+
+/** The footballers to write into the open squares of a finished board: up to three each, none of them one already on it. */
+export function gridOpenAnswers(state: Pick<FootballGridState, 'claims'>, samples: FootballGridCompletedPayload['samples']): Map<number, GridRecapPlayer[]> {
+  const claimed = new Set(state.claims.map((claim) => claim.cellIndex));
+  const used = new Set(state.claims.map((claim) => claim.footballPlayerId));
+  const byCell = new Map<number, GridRecapPlayer[]>();
+  for (const sample of samples) {
+    if (claimed.has(sample.cellIndex)) continue;
+    const players = sample.players.filter((player) => !used.has(player.playerId)).slice(0, 3);
+    if (players.length > 0) byCell.set(sample.cellIndex, players);
+  }
+  return byCell;
+}
+
 export function MatchBoard({
   state,
   selfUserId,
@@ -1667,6 +1852,7 @@ export function MatchBoard({
   activeUserId,
   takeableCells = null,
   renderPortrait,
+  openAnswers = null,
 }: {
   state: FootballGridState;
   selfUserId: string;
@@ -1683,6 +1869,11 @@ export function MatchBoard({
   highlightCells?: number[] | null;
   /** Dev labs with invented players (no photos): draws a claim's face instead of the portrait image. */
   renderPortrait?: (claim: FootballGridClaimState) => ReactNode;
+  /**
+   * A finished board: footballers who would have counted, by square. They are written into the squares that stayed
+   * open, `delayMs` after this is first given (the last ball has to land first).
+   */
+  openAnswers?: { byCell: ReadonlyMap<number, ReadonlyArray<GridRecapPlayer>>; delayMs: number } | null;
 }) {
   const claims = useMemo(() => new Map(state.claims.map((claim) => [claim.cellIndex, claim])), [state.claims]);
   const isMyTurn = state.phase === 'turn' && state.currentPlayerUserId === (activeUserId ?? selfUserId) && !challengeOpen(state);
@@ -1732,7 +1923,8 @@ export function MatchBoard({
                 !selectable && !claim && 'opacity-60',
               )}
             >
-              {claim ? <ClaimedCell claim={claim} isMine={claim.claimantUserId === selfUserId} claimedLabel={FOOTBALL_GRID_COPY[locale].claimed} displayName={name} portrait={renderPortrait?.(claim)} /> : (
+              {claim ? <ClaimedCell claim={claim} isMine={claim.claimantUserId === selfUserId} claimedLabel={FOOTBALL_GRID_COPY[locale].claimed} displayName={name} portrait={renderPortrait?.(claim)} />
+                : openAnswers?.byCell.get(cellIndex)?.length ? <RecapCell players={openAnswers.byCell.get(cellIndex)!} locale={locale} delayMs={openAnswers.delayMs} index={cellIndex} /> : (
                 <span className="absolute inset-0 grid place-items-center font-poppins text-lg font-black text-white/15">·</span>
               )}
             </motion.button>
@@ -1838,6 +2030,53 @@ export function GridRewardChips({ xp, tp, coins }: { xp: number; tp: number; coi
       {xp > 0 && <RewardChip amount={xp} delay={0.7} bg="#1CB0F6" suffix="XP" />}
       {tp > 0 && <RewardChip amount={tp} delay={0.9} bg="#58CC02" suffix="TP" />}
       {coins > 0 && <CoinRewardChip amount={coins} delay={1.1} />}
+    </div>
+  );
+}
+
+/**
+ * What a finished match paid, each value under its own name. A value of nothing is still shown when the server said
+ * why (a friend match, a daily limit, a forfeit): a silent missing chip read as a bug.
+ */
+export function GridRewards({ rewards, locale, showTp = true, showCoins = true }: {
+  rewards: NonNullable<FootballGridCompletedPayload['rewards']>;
+  locale: Locale;
+  /** False once the match moved the player's rating: that panel shows it. */
+  showTp?: boolean;
+  showCoins?: boolean;
+}) {
+  const fb = GRID_FEEDBACK_COPY[locale];
+  const reasonOf = (value: number, reason: string | undefined) => (value > 0 ? null : rewardReasonText(reason, fb));
+  const entries = [
+    { key: 'xp', label: fb.rewardXp, value: rewards.xp, why: reasonOf(rewards.xp, rewards.eligibilityReason), chip: <RewardChip amount={rewards.xp} delay={0.7} bg="#1CB0F6" suffix="XP" />, on: true },
+    { key: 'tp', label: fb.rewardTp, value: rewards.tp ?? 0, why: reasonOf(rewards.tp ?? 0, rewards.tpEligibilityReason ?? rewards.eligibilityReason), chip: <RewardChip amount={rewards.tp ?? 0} delay={0.9} bg="#58CC02" suffix="TP" />, on: showTp },
+    { key: 'coins', label: fb.rewardCoins, value: rewards.coins, why: reasonOf(rewards.coins, rewards.coinEligibilityReason), chip: <CoinRewardChip amount={rewards.coins} delay={1.1} />, on: showCoins },
+  ].filter((entry) => entry.on && (entry.value > 0 || entry.why));
+  if (entries.length === 0) return null;
+  // One line per reason, naming everything it explains.
+  const reasons = [...new Set(entries.flatMap((entry) => (entry.why ? [entry.why] : [])))]
+    .map((why) => ({ why, labels: entries.filter((entry) => entry.why === why).map((entry) => entry.label) }));
+  return (
+    <div data-grid-anchor="rewards">
+      <div className="flex flex-wrap items-start justify-center gap-x-3 gap-y-1">
+        {entries.map((entry) => (
+          <div key={entry.key} className="flex flex-col items-center">
+            {entry.value > 0 ? entry.chip : (
+              <span className="mt-4 inline-flex items-center rounded-full bg-white/10 px-4 py-1.5 font-poppins text-[17px] font-semibold tabular-nums leading-none text-white/55 sm:py-2 sm:text-[21px]">+0</span>
+            )}
+            <span className="mt-1.5 max-w-[9.5rem] text-center font-poppins text-[10px] font-bold uppercase leading-tight tracking-wide text-white/55">{entry.label}</span>
+          </div>
+        ))}
+      </div>
+      {reasons.length > 0 && (
+        <ul className="mx-auto mt-3 max-w-sm space-y-1 text-center">
+          {reasons.map((reason) => (
+            <li key={reason.why} className="font-poppins text-xs font-semibold leading-snug text-white/60">
+              <span className="font-black text-white/80">{reason.labels.join(', ')}{labelColon(locale)} </span>{reason.why}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -1949,6 +2188,51 @@ function ThinkingDots() {
   );
 }
 
+/**
+ * A refusal that ended the player's turn, or the clock doing so: said inside the answer sheet, where they were
+ * looking, and not behind it.
+ */
+export interface GridVerdict {
+  /** Changes with every verdict. */
+  key: string;
+  /** 'wrong' when the server did not say which kind of miss it was (an older server). */
+  kind: 'unknown_name' | 'no_fit' | 'wrong' | 'already_used' | 'timeout';
+  /** The square it was about; null when the time ran out with none picked (then there is no sheet to say it in). */
+  cell: number | null;
+  /** What was typed. */
+  text: string;
+  /** already_used: who it was (as this player reads names) and the square he is in. */
+  usedName?: string | null;
+  usedCell?: number | null;
+  /** The refused attempt, once known: it can be reported as a missing answer straight from here. */
+  attemptId?: string | null;
+}
+
+/** A short line about what just happened on the board (the rival skipped, ran out of time, tried somebody). */
+export interface GridEvent { key: string; text: string; tone: 'info' | 'bad' }
+
+/** A square named by its two clues, as the board reads: row × column. */
+export function gridSquareName(board: FootballGridState['board'], cell: number, locale: Locale): string {
+  const row = board.rows[Math.floor(cell / 3)];
+  const column = board.columns[cell % 3];
+  return row && column ? `${localizedCriterionLabel(row, locale)} × ${localizedCriterionLabel(column, locale)}` : '';
+}
+
+/** What a verdict says, in the reader's language. */
+export function gridVerdictText(verdict: GridVerdict, board: FootballGridState['board'], locale: Locale): string {
+  const copy = FOOTBALL_GRID_COPY[locale];
+  const fb = GRID_FEEDBACK_COPY[locale];
+  if (verdict.kind === 'timeout') return fb.timesUp;
+  if (verdict.kind === 'unknown_name') return fb.unknownName;
+  if (verdict.kind === 'no_fit') return fb.noFit;
+  if (verdict.kind === 'already_used') {
+    if (!verdict.usedName) return copy.alreadyUsed;
+    const where = verdict.usedCell === null || verdict.usedCell === undefined ? '' : gridSquareName(board, verdict.usedCell, locale);
+    return where ? fillFeedback(fb.usedWhere, { player: verdict.usedName, where }) : ALREADY_USED_NAME[locale](verdict.usedName);
+  }
+  return copy.wrong;
+}
+
 export function FootballGridTurnPanel({
   state,
   locale,
@@ -1969,6 +2253,15 @@ export function FootballGridTurnPanel({
   sheetNotice,
   checkMessage,
   portalSheet = false,
+  onPick,
+  suggestionFacts = true,
+  renderSuggestionPortrait,
+  verdict = null,
+  onVerdictClose,
+  reportedAttemptIds,
+  waiting = null,
+  event = null,
+  warning = null,
 }: {
   state: FootballGridState;
   locale: Locale;
@@ -1994,8 +2287,29 @@ export function FootballGridTurnPanel({
   checkMessage?: string;
   /** The panel sits in a blurred or scrolling box, which would hold the fixed sheet inside it: draw it on the page. */
   portalSheet?: boolean;
+  /**
+   * A tap on a suggestion answers at once with that footballer (the text and whom the line stood for). Without it a
+   * tap only fills the box, as on the surfaces that still work that way.
+   */
+  onPick?: (text: string, player: GridTypeaheadPlayer) => void;
+  /** False where a footballer's country, age and position would give a "Prove it" quiz away: namesakes keep their year of birth. */
+  suggestionFacts?: boolean;
+  /** Dev labs with invented footballers: the face drawn for a suggestion instead of a photo. */
+  renderSuggestionPortrait?: (player: GridTypeaheadPlayer) => ReactNode;
+  /** The refusal (or the clock) that just ended this player's turn: it holds the sheet open to say so. */
+  verdict?: GridVerdict | null;
+  onVerdictClose?: () => void;
+  /** With `verdict`: attempts already reported as missing answers. */
+  reportedAttemptIds?: readonly string[];
+  /** Why nobody is to move, when it is not the rival thinking (the board coming in, a pause, a challenge). */
+  waiting?: { text: string; mine?: boolean } | null;
+  /** What just happened on the board, for a few seconds. */
+  event?: GridEvent | null;
+  /** Shown until it no longer holds: one more missed turn forfeits. */
+  warning?: string | null;
 }) {
   const copy = FOOTBALL_GRID_COPY[locale];
+  const fb = GRID_FEEDBACK_COPY[locale];
   const alreadyUsed = usedName ? ALREADY_USED_NAME[locale](usedName) : copy.alreadyUsed;
   // The footballer, not his place in the list: names still arriving can move him.
   const [highlighted, setHighlighted] = useState<string | null>(null);
@@ -2004,18 +2318,19 @@ export function FootballGridTurnPanel({
   const highlightIndex = highlighted === null ? -1 : suggestions.findIndex((suggestion) => suggestion.id === highlighted);
   const setHighlightIndex = (index: number) => setHighlighted(suggestions[index]?.id ?? null);
 
-  // Picking a suggestion FILLS the box; the player still presses submit. The
-  // list spans the whole roster (it cannot be filtered to the cell's valid
-  // answers without handing out the answers), so auto-submitting turned a
-  // mistaken tap into an instantly spent turn — "Neymar" is one keystroke away
-  // on an Arsenal x France cell.
+  // With `onPick` a tap answers: the line shows who he is (photo, country, year), so it is a decision and not a guess
+  // at a bare name. Without it the tap fills the box and the player still presses submit.
   const pickSuggestion = (index: number) => {
     const suggestion = suggestions[index];
     if (!suggestion) return;
     const text = localizedPlayerName(locale, suggestion.nameEn, suggestion);
-    setSuggestionsDismissed(true);
     setHighlightIndex(-1);
     onAnswerChange(text);
+    if (onPick) {
+      if (!pending) onPick(text, suggestion);
+      return;
+    }
+    setSuggestionsDismissed(true);
   };
 
   const handleAnswerChange = (value: string) => {
@@ -2053,9 +2368,14 @@ export function FootballGridTurnPanel({
       setHighlightIndex(-1);
     }
   };
-  const selectedRow = selectedCell === null ? null : state.board.rows[Math.floor(selectedCell / 3)];
-  const selectedColumn = selectedCell === null ? null : state.board.columns[selectedCell % 3];
-  const cellPicked = selectedCell !== null && Boolean(selectedRow) && Boolean(selectedColumn);
+  // A verdict is about the square that was answered, also once the turn (and with it the selection) has moved on.
+  const answering = isMyTurn && selectedCell !== null;
+  const verdictShown = !answering && verdict && verdict.cell !== null ? verdict : null;
+  const sheetCell = answering ? selectedCell : verdictShown?.cell ?? null;
+  const selectedRow = sheetCell === null ? null : state.board.rows[Math.floor(sheetCell / 3)];
+  const selectedColumn = sheetCell === null ? null : state.board.columns[sheetCell % 3];
+  const cellPicked = answering && Boolean(selectedRow) && Boolean(selectedColumn);
+  const sheetOpen = (cellPicked || verdictShown !== null) && Boolean(selectedRow) && Boolean(selectedColumn);
   // The form no longer remounts per cell, so refocus the box on every pick.
   const answerInputRef = useRef<HTMLInputElement | null>(null);
   useEffect(() => {
@@ -2067,7 +2387,7 @@ export function FootballGridTurnPanel({
   const [visualBox, setVisualBox] = useState<{top:number;height:number} | null>(null);
   useEffect(() => {
     const viewport = typeof window !== 'undefined' ? window.visualViewport : null;
-    if (!viewport || !(isMyTurn && cellPicked)) return;
+    if (!viewport || !sheetOpen) return;
     const update = () => setVisualBox({top:viewport.offsetTop, height:viewport.height});
     const frame = window.requestAnimationFrame(update);
     viewport.addEventListener('resize', update);
@@ -2078,18 +2398,27 @@ export function FootballGridTurnPanel({
       viewport.removeEventListener('scroll', update);
       setVisualBox(null);
     };
-  }, [cellPicked, isMyTurn]);
+  }, [sheetOpen]);
 
   const criterionLabel = (criterion: FootballGridCriterionView) => (
     localizedCriterionLabel(criterion, locale)
   );
+  // Everything the sheet has to say sits right under the field: a name that needs more, an answer that was not
+  // decided, or how a tap works.
+  const ambiguous = feedback === 'ambiguous' && cellPicked && !pending;
+  const fieldNote = sheetNotice ? { text: sheetNotice, tone: 'warn' as const }
+    : ambiguous ? { text: suggestions.length > 0 || !onPick ? fb.beSpecific : copy.ambiguous, tone: 'warn' as const }
+      : onPick && suggestions.length > 0 ? { text: fb.tapToAnswer, tone: 'hint' as const } : null;
+  const verdictReportable = verdictShown && verdictShown.kind !== 'already_used' && verdictShown.kind !== 'timeout' ? verdictShown.attemptId ?? null : null;
+  const verdictReported = Boolean(verdictReportable && reportedAttemptIds?.includes(verdictReportable));
 
   const sheet = (
       <AnimatePresence>
-        {isMyTurn && cellPicked && selectedRow && selectedColumn && (
+        {sheetOpen && selectedRow && selectedColumn && (
           <motion.div
             key="answer-sheet"
-            className="fixed inset-x-0 top-0 z-[100] flex items-end justify-center sm:items-center"
+            // The refusal leaves the wall in view (the ball is on its way back out): low on every screen, barely dimmed.
+            className={cn('fixed inset-x-0 top-0 z-[100] flex items-end justify-center', verdictShown ? 'sm:pb-6' : 'sm:items-center')}
             style={visualBox ?? {bottom:0}}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -2097,13 +2426,16 @@ export function FootballGridTurnPanel({
             onKeyDown={(event) => {
               // Escape closes the sheet once the suggestion list is already gone.
               if (composingAnswer(event)) return;
-              if (event.key === 'Escape' && suggestions.length === 0) { event.preventDefault(); onCancel?.(); }
+              if (event.key === 'Escape' && (verdictShown || suggestions.length === 0)) { event.preventDefault(); (verdictShown ? onVerdictClose : onCancel)?.(); }
             }}
           >
-            <button type="button" aria-label={copy.cancelPick} onClick={onCancel} className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" />
+            <button type="button" aria-label={verdictShown ? fb.gotIt : copy.cancelPick} onClick={verdictShown ? onVerdictClose : onCancel}
+              className={cn('absolute inset-0 transition-colors duration-300', verdictShown ? 'bg-black/15' : 'bg-black/60 backdrop-blur-[2px]')} />
             <motion.form
               role="dialog"
               aria-modal="true"
+              data-grid-anchor="answer-sheet"
+              data-grid-verdict={verdictShown?.kind}
               onSubmit={(event) => { if (!cellPicked) { event.preventDefault(); return; } onSubmit(event); }}
               initial={{ y: 48, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
@@ -2111,10 +2443,10 @@ export function FootballGridTurnPanel({
               transition={{ type: 'spring', stiffness: 380, damping: 32 }}
               className={cn(
                 'relative max-h-full overflow-y-auto w-full max-w-md rounded-t-3xl border-t-2 bg-surface-card px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4 shadow-2xl shadow-black/50 sm:rounded-3xl sm:border-2 sm:pb-4',
-                feedback === 'wrong' || feedback === 'already_used' ? 'border-brand-red/70' : 'border-white/15',
+                verdictShown ? (verdictShown.kind === 'timeout' ? 'border-brand-yellow/70' : 'border-brand-red/70') : ambiguous ? 'border-brand-yellow/60' : 'border-white/15',
               )}
             >
-              {checkMessage && <CheckStatus message={checkMessage} />}
+              {checkMessage && !verdictShown && <CheckStatus message={checkMessage} />}
               <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
               {/* Both criteria in full: logo on a light chip, label wrapping to two lines. */}
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
@@ -2132,76 +2464,142 @@ export function FootballGridTurnPanel({
                   </Fragment>
                 ))}
               </div>
-              {sheetNotice && (
-                <p role="status" data-grid-anchor="sheet-notice" className="mt-3 text-center font-poppins text-xs font-bold text-brand-yellow">{sheetNotice}</p>
-              )}
-              <input
-                ref={answerInputRef}
-                data-grid-anchor="answer-input"
-                autoFocus
-                value={answer}
-                onChange={(event) => handleAnswerChange(event.target.value)}
-                onKeyDown={handleAnswerKeyDown}
-                placeholder={copy.answerPlaceholder}
-                maxLength={100}
-                {...answerInputProps}
-                role="combobox"
-                aria-expanded={suggestions.length > 0}
-                aria-controls="grid-typeahead-listbox"
-                className="mt-3 h-12 w-full rounded-xl border-none bg-brand-blue px-3 text-base font-bold text-white outline-none placeholder:text-white/60"
-                style={locale === 'ar' ? { textAlign: 'right' } : undefined}
-              />
-              <ul
-                id="grid-typeahead-listbox"
-                role="listbox"
-                className={cn('mt-2 max-h-[min(14rem,23dvh)] overflow-y-auto rounded-xl bg-white/[0.04]', suggestions.length === 0 && 'hidden')}
-              >
-                {suggestions.map((suggestion, index) => (
-                  <li key={suggestion.id} role="option" aria-selected={index === highlightIndex}>
+              {verdictShown ? (
+                <div role="alert" data-grid-anchor="sheet-verdict">
+                  {/* The field as it was left, where the eye already is: what was typed, and what became of it. */}
+                  <div className={cn('mt-3 flex min-h-12 items-center gap-2.5 rounded-xl px-3 py-2', verdictShown.kind === 'timeout' ? 'bg-brand-yellow/15' : 'bg-brand-red/15')}>
+                    <span className={cn('grid size-7 shrink-0 place-items-center rounded-full', verdictShown.kind === 'timeout' ? 'bg-brand-yellow text-black' : 'bg-brand-red text-white')}>
+                      {verdictShown.kind === 'timeout' ? <Clock3 className="size-4" aria-hidden="true" /> : <X className="size-4" strokeWidth={3} aria-hidden="true" />}
+                    </span>
+                    <span dir="auto" className={cn(
+                      'min-w-0 flex-1 text-base font-bold [overflow-wrap:anywhere]',
+                      verdictShown.kind === 'timeout' ? 'text-white' : 'text-white/75 line-through decoration-brand-red-soft decoration-2',
+                      !verdictShown.text && 'font-poppins text-sm font-black uppercase tracking-wide no-underline',
+                    )}>
+                      {verdictShown.text || (verdictShown.kind === 'timeout' ? fb.timesUp : '—')}
+                    </span>
+                  </div>
+                  <p className={cn('mt-2.5 text-center font-poppins text-sm font-bold leading-snug', verdictShown.kind === 'timeout' ? 'text-brand-yellow' : 'text-brand-red-soft')}>
+                    {gridVerdictText(verdictShown, state.board, locale)}
+                  </p>
+                  {verdictShown.kind === 'timeout' && verdictShown.text && (
+                    <p className="mt-1 text-center font-poppins text-[11px] font-semibold text-white/55">{fb.timesUpKept}</p>
+                  )}
+                  <div className="mt-3 flex gap-2">
+                    {verdictReportable && onReport && (
+                      <button
+                        type="button"
+                        disabled={verdictReported}
+                        onClick={() => onReport(verdictReportable)}
+                        data-grid-anchor="sheet-report"
+                        className="h-12 flex-[1.4] rounded-xl border-2 border-white/15 px-2 font-poppins text-[11px] font-black uppercase leading-tight tracking-wide text-white/80 hover:bg-white/5 disabled:border-transparent disabled:text-brand-green-light"
+                      >
+                        {verdictReported ? copy.reported : copy.report}
+                      </button>
+                    )}
+                    <button type="button" autoFocus onClick={onVerdictClose}
+                      className="h-12 flex-1 rounded-xl bg-brand-blue font-poppins text-xs font-black uppercase tracking-wide text-white hover:brightness-110">
+                      {fb.gotIt}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <input
+                    ref={answerInputRef}
+                    data-grid-anchor="answer-input"
+                    autoFocus
+                    value={answer}
+                    onChange={(event) => handleAnswerChange(event.target.value)}
+                    onKeyDown={handleAnswerKeyDown}
+                    placeholder={copy.answerPlaceholder}
+                    maxLength={100}
+                    {...answerInputProps}
+                    role="combobox"
+                    aria-expanded={suggestions.length > 0}
+                    aria-controls="grid-typeahead-listbox"
+                    aria-describedby={fieldNote ? 'grid-answer-note' : undefined}
+                    className={cn('mt-3 h-12 w-full rounded-xl border-none bg-brand-blue px-3 text-base font-bold text-white outline-none placeholder:text-white/60', ambiguous && 'ring-2 ring-brand-yellow')}
+                    style={locale === 'ar' ? { textAlign: 'right' } : undefined}
+                  />
+                  {fieldNote && (
+                    <p id="grid-answer-note" role={fieldNote.tone === 'warn' ? 'alert' : undefined} data-grid-anchor="sheet-notice"
+                      className={cn('mt-2 flex items-start justify-center gap-1.5 text-center font-poppins text-xs leading-snug', fieldNote.tone === 'warn' ? 'font-bold text-brand-yellow' : 'font-semibold text-white/45')}>
+                      {fieldNote.tone === 'warn' && <AlertTriangle className="mt-px size-3.5 shrink-0" aria-hidden="true" />}
+                      <span>{fieldNote.text}</span>
+                    </p>
+                  )}
+                  <ul
+                    id="grid-typeahead-listbox"
+                    role="listbox"
+                    className={cn('mt-2 max-h-[min(19rem,34dvh)] overflow-y-auto rounded-xl bg-white/[0.04]', suggestions.length === 0 && 'hidden')}
+                  >
+                    {suggestions.map((suggestion, index) => (
+                      <li key={suggestion.id} role="option" aria-selected={index === highlightIndex} className="border-b border-white/5 last:border-b-0">
+                        <button
+                          type="button"
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => pickSuggestion(index)}
+                          // Where a pick answers at once, only the arrow keys choose what Enter sends: a list that opens under
+                          // a resting mouse must not.
+                          onMouseEnter={onPick ? undefined : () => setHighlightIndex(index)}
+                          data-grid-anchor="suggestion"
+                          className="block w-full"
+                        >
+                          <GridSuggestionRow player={suggestion} locale={locale} active={index === highlightIndex} facts={suggestionFacts} portrait={renderSuggestionPortrait?.(suggestion)} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-3 flex gap-2">
                     <button
                       type="button"
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => pickSuggestion(index)}
-                      onMouseEnter={() => setHighlightIndex(index)}
-                      className={cn(
-                        'flex w-full items-baseline justify-between gap-2 border-b border-white/5 px-3 py-3 text-start last:border-b-0',
-                        index === highlightIndex ? 'bg-brand-blue/40' : 'hover:bg-white/5',
-                      )}
+                      onClick={onCancel}
+                      className="h-12 flex-1 rounded-xl border-2 border-white/15 font-poppins text-xs font-black uppercase tracking-wide text-white/80 hover:bg-white/5"
                     >
-                      <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] font-poppins text-sm font-bold text-white">
-                        {localizedPlayerName(locale, suggestion.nameEn, suggestion)}
-                      </span>
-                      {localizedPlayerName(locale, suggestion.nameEn, suggestion) !== suggestion.nameEn && (
-                        <span className="shrink-0 font-poppins text-[10px] font-semibold text-white/40">{suggestion.nameEn}</span>
-                      )}
+                      {copy.cancelPick}
                     </button>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-3 flex gap-2">
-                <button
-                  type="button"
-                  onClick={onCancel}
-                  className="h-12 flex-1 rounded-xl border-2 border-white/15 font-poppins text-xs font-black uppercase tracking-wide text-white/80 hover:bg-white/5"
-                >
-                  {copy.cancelPick}
-                </button>
-                  <button
-                    type="submit"
-                    data-grid-anchor="submit"
-                    disabled={!answer.trim() || pending}
-                    className="h-12 flex-[1.4] rounded-xl bg-brand-green font-poppins text-xs font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep disabled:opacity-50"
-                  >
-                    {pending ? <LoaderCircle className="mx-auto size-5 animate-spin" /> : copy.submit}
-                  </button>
-              </div>
+                      <button
+                        type="submit"
+                        data-grid-anchor="submit"
+                        disabled={!answer.trim() || pending}
+                        className="h-12 flex-[1.4] rounded-xl bg-brand-green font-poppins text-xs font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep disabled:opacity-50"
+                      >
+                        {pending ? <LoaderCircle className="mx-auto size-5 animate-spin" /> : copy.submit}
+                      </button>
+                  </div>
+                </>
+              )}
             </motion.form>
           </motion.div>
         )}
       </AnimatePresence>
   );
+  // A verdict that has its sheet is said there; without one (the clock ran out with no square picked) it is said here.
+  const verdictLine = verdict && !verdictShown && !answering ? gridVerdictText(verdict, state.board, locale) : null;
   return (
     <div className="mt-3 flex-1">
+      {warning && (
+        <p role="alert" data-grid-anchor="idle-warning" className="mb-2 flex items-center justify-center gap-2 rounded-2xl border-2 border-brand-red bg-brand-red/15 px-3 py-2.5 text-center font-poppins text-xs font-black leading-snug text-white">
+          <AlertTriangle className="size-4 shrink-0 text-brand-red-soft" aria-hidden="true" />
+          <span>{warning}</span>
+        </p>
+      )}
+      <AnimatePresence>
+        {event && (
+          <motion.p
+            key={event.key}
+            role="status"
+            data-grid-anchor="turn-event"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className={cn('mb-2 rounded-full px-4 py-1.5 text-center font-poppins text-xs font-black', event.tone === 'bad' ? 'bg-brand-red-soft/15 text-brand-red-soft' : 'bg-white/10 text-white/80')}
+          >
+            <span dir="auto">{event.text}</span>
+          </motion.p>
+        )}
+      </AnimatePresence>
       <AnimatePresence mode="wait">
         {!isMyTurn ? (
           <motion.div
@@ -2210,17 +2608,26 @@ export function FootballGridTurnPanel({
             animate={{ opacity: 1 }}
             // Gone at once when the turn comes back: a fade here kept "Opponent is thinking" up under "Your turn".
             exit={{ opacity: 0, transition: { duration: 0 } }}
-            className="rounded-2xl border-2 border-brand-red-soft/30 bg-brand-red-soft/[0.06] p-3 text-center"
+            className={cn('rounded-2xl border-2 p-3 text-center', waiting ? (waiting.mine ? 'border-brand-yellow/40 bg-brand-yellow/[0.08]' : 'border-white/15 bg-white/[0.04]') : 'border-brand-red-soft/30 bg-brand-red-soft/[0.06]')}
           >
-            <span className="inline-flex items-baseline font-poppins text-sm font-black uppercase tracking-wide text-brand-red-soft">
-              <span aria-hidden>{copy.opponentThinking.replace(/[….]+$/, '')}</span>
-              <ThinkingDots />
-              <span className="sr-only">{copy.opponentThinking}</span>
-            </span>
+            {waiting ? (
+              <span data-grid-anchor="turn-status" className={cn('font-poppins text-sm font-black uppercase tracking-wide', waiting.mine ? 'text-brand-yellow' : 'text-white/75')}>{waiting.text}</span>
+            ) : (
+              <span data-grid-anchor="turn-status" className="inline-flex items-baseline font-poppins text-sm font-black uppercase tracking-wide text-brand-red-soft">
+                <span aria-hidden>{copy.opponentThinking.replace(/[….]+$/, '')}</span>
+                <ThinkingDots />
+                <span className="sr-only">{copy.opponentThinking}</span>
+              </span>
+            )}
             {/* Why the player's own answer was refused: the turn has already passed, so it is said here too. */}
-            {refusal && (
+            {refusal && !verdict && (
               <p role="status" data-grid-refusal={refusal} className={cn('mt-1.5 font-poppins text-xs font-bold normal-case', refusal === 'already_used' ? 'text-brand-yellow' : 'text-white/70')}>
                 {refusal === 'already_used' ? alreadyUsed : copy.wrong}
+              </p>
+            )}
+            {verdictLine && (
+              <p role="status" data-grid-refusal={verdict?.kind} className={cn('mt-1.5 font-poppins text-xs font-bold normal-case', verdict?.kind === 'timeout' || verdict?.kind === 'already_used' ? 'text-brand-yellow' : 'text-white/70')}>
+                {verdictLine}
               </p>
             )}
           </motion.div>
@@ -2232,7 +2639,8 @@ export function FootballGridTurnPanel({
             <div className="mt-2 min-h-4 font-poppins text-[11px] font-bold">
               {feedback === 'correct' && <span className="text-brand-green-light"><Check className="mr-1 inline size-3.5" />{copy.correct}</span>}
               {feedback === 'wrong' && <span className="text-brand-red-soft">{copy.wrong}</span>}
-              {feedback === 'ambiguous' && <span className="text-brand-yellow">{copy.ambiguous}</span>}
+              {/* With the sheet open the same thing is said inside it, next to the field. */}
+              {feedback === 'ambiguous' && !cellPicked && <span className="text-brand-yellow">{copy.ambiguous}</span>}
               {feedback === 'already_used' && <span className="text-brand-red-soft">{alreadyUsed}</span>}
             </div>
             {reportableAttempt && feedback !== 'correct' && feedback !== 'pass' && !feedback?.startsWith('draw_') && onReport && (
@@ -2255,6 +2663,33 @@ export function FootballGridTurnPanel({
           cancel + submit. Closes when the turn resolves or the player cancels. */}
       {portalSheet ? createPortal(sheet, document.body) : sheet}
     </div>
+  );
+}
+
+/** The answers this player had refused on this board: each can be reported as a missing answer until the board ends. */
+export function GridRefusedAnswers({ refused, reportedAttemptIds, locale, onReport }: {
+  refused: ReadonlyArray<{ attemptId: string; text: string }>;
+  reportedAttemptIds: readonly string[];
+  locale: Locale;
+  onReport: (attemptId: string) => void;
+}) {
+  const copy = FOOTBALL_GRID_COPY[locale];
+  if (refused.length === 0) return null;
+  return (
+    <ul className="mt-2 space-y-1" data-grid-anchor="refused-answers">
+      {refused.slice(-3).reverse().map((entry) => {
+        const reported = reportedAttemptIds.includes(entry.attemptId);
+        return (
+          <li key={entry.attemptId} className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.04] px-3 py-1.5">
+            <span dir="auto" className="min-w-0 truncate font-poppins text-[11px] font-bold text-white/55 line-through decoration-white/30">{entry.text}</span>
+            <button type="button" disabled={reported} onClick={() => onReport(entry.attemptId)}
+              className="shrink-0 font-poppins text-[11px] font-bold text-brand-blue-light underline decoration-brand-blue-light/40 underline-offset-4 disabled:text-brand-green-light disabled:no-underline">
+              {reported ? copy.reported : copy.report}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -2370,12 +2805,16 @@ export function FootballGridNoticeScreen({
   body,
   actionLabel,
   onAction,
+  secondaryLabel,
+  onSecondary,
 }: {
   kind: 'auth' | 'unavailable' | 'loading';
   title: string;
   body?: string;
   actionLabel?: string;
   onAction?: () => void;
+  secondaryLabel?: string;
+  onSecondary?: () => void;
 }) {
   const Icon = kind === 'auth' ? UserRoundSearch : kind === 'loading' ? LoaderCircle : AlertTriangle;
   return (
@@ -2389,12 +2828,50 @@ export function FootballGridNoticeScreen({
             {actionLabel}
           </button>
         )}
+        {secondaryLabel && onSecondary && (
+          <button type="button" onClick={onSecondary} className="mt-3 w-full rounded-2xl border border-white/15 px-5 py-3.5 font-bold text-white/70">
+            {secondaryLabel}
+          </button>
+        )}
       </div>
     </main>
   );
 }
 
-export function PhaseOverlay({ state, remaining, copy, selfDisconnected = false }: { state: FootballGridState; remaining: number; copy: FootballGridCopy; selfDisconnected?: boolean }) {
+/**
+ * What an error on this flow says to the player. The server's own text is English and written for logs: the code
+ * decides, and anything unknown reads as a plain "try again".
+ */
+export function gridErrorText(error: { code?: string; meta?: Record<string, unknown> } | null | undefined, locale: Locale): string | null {
+  if (!error) return null;
+  const fb = GRID_FEEDBACK_COPY[locale];
+  const copy = FOOTBALL_GRID_COPY[locale];
+  const gridCode = typeof error.meta?.gridCode === 'string' ? error.meta.gridCode : null;
+  switch (gridCode ?? error.code) {
+    case 'GRID_BOT_UNAVAILABLE': return fb.errNoOpponent;
+    case 'GRID_RATE_LIMITED': return fb.errRateLimited;
+    case 'GRID_SEARCH_BUSY': return fb.errBusy;
+    case 'GRID_SEARCH_REFUSED': return fb.errElsewhere;
+    case 'GRID_UNAVAILABLE':
+    case 'GRID_QUEUE_UNAVAILABLE': return copy.unavailableBody;
+    case 'LATE_COMMAND': return fb.errTooLate;
+    case 'STALE_STATE':
+    case 'INVALID_STATE':
+    case 'NOT_YOUR_TURN':
+    case 'CELL_OCCUPIED':
+    case 'COMMAND_IN_PROGRESS':
+    case 'CHALLENGE_PENDING': return fb.errBoardChanged;
+    case 'DRAW_OFFER_LOCKED': return copy.drawLocked;
+    case 'ATTEMPT_NOT_REPORTABLE': return fb.errNotReportable;
+    default: return fb.errGeneric;
+  }
+}
+
+export function PhaseOverlay({ state, remaining, copy, selfDisconnected = false, starts = null }: {
+  state: FootballGridState; remaining: number; copy: FootballGridCopy; selfDisconnected?: boolean;
+  /** While the board comes in: whose move the first one is ("You start" / "{name} starts"). */
+  starts?: { text: string; mine: boolean } | null;
+}) {
   if (state.phase === 'turn' || state.phase === 'terminal') return null;
   const isPaused = state.phase === 'paused';
   const isInterrupted = state.phase === 'service_interruption';
@@ -2461,7 +2938,10 @@ export function PhaseOverlay({ state, remaining, copy, selfDisconnected = false 
           transition={{ type: 'spring', stiffness: 320, damping: 24 }}
           className="flex items-center gap-3 rounded-2xl bg-black/60 px-5 py-2.5 shadow-xl shadow-black/30 backdrop-blur-sm"
         >
-          <span className="font-poppins text-sm font-black uppercase tracking-wide text-white">{title}</span>
+          <span className="flex flex-col text-start">
+            <span className={cn('font-poppins font-black uppercase tracking-wide', starts ? 'text-[10px] text-white/60' : 'text-sm text-white')}>{title}</span>
+            {starts && <span data-grid-anchor="starts" dir="auto" className={cn('font-poppins text-base font-black uppercase leading-tight', starts.mine ? 'text-brand-yellow' : 'text-white')}>{starts.text}</span>}
+          </span>
           <span className="font-poppins text-2xl font-black tabular-nums text-brand-yellow">{Math.max(1, Math.ceil(remaining / 1_000))}</span>
         </motion.div>
       </div>
@@ -2513,6 +2993,10 @@ export function completionNote(reason: FootballGridCompletionReason | null, won:
       return copy.noteBoardDead;
     case 'draw_agreed':
       return copy.noteDrawAgreed;
+    case 'board_full':
+      return GRID_FEEDBACK_COPY[localeOfCopy(copy)].noteBoardFull;
+    case 'turn_limit':
+      return GRID_FEEDBACK_COPY[localeOfCopy(copy)].noteTurnLimit;
     case 'loading_no_show':
       // No winner means neither side was credited; blaming "you" would be wrong
       // for the player who did join in time.
@@ -2528,7 +3012,7 @@ export function completionNote(reason: FootballGridCompletionReason | null, won:
 /** Under a series result, a note about how one board ended says it is about the last board. */
 export function resultNote(state: Pick<FootballGridState, 'completionReason'>, won: boolean, draw: boolean, copy: FootballGridCopy, locale: Locale, series: boolean) {
   const note = completionNote(state.completionReason, won, draw, copy);
-  if (!note || !series || (state.completionReason !== 'board_dead' && state.completionReason !== 'draw_agreed')) return note;
+  if (!note || !series || !['board_dead', 'draw_agreed', 'board_full', 'turn_limit'].includes(state.completionReason ?? '')) return note;
   return `${GRID_REVIEW_COPY[locale].lastBoard}${labelColon(locale)} ${note}`;
 }
 
@@ -2537,6 +3021,7 @@ export function FootballGridFlowScreen() {
   const searchParams = useSearchParams();
   const { locale, t } = useLocale();
   const copy = FOOTBALL_GRID_COPY[locale];
+  const fb = GRID_FEEDBACK_COPY[locale];
   const { player } = usePlayer();
   const authStatus = useAuthStore((current) => current.status);
   const principal = useRealtimePrincipal();
@@ -2552,9 +3037,7 @@ export function FootballGridFlowScreen() {
   // From the Rejoin card: back into a running match, never a new search (the match may have ended meanwhile).
   const rejoining = sourceParam === 'rejoin';
   const packParam = searchParams?.get('pack') ?? null;
-  const theme = ['european', 'england', 'spain', 'italy', 'germany', 'france', 'brazil', 'turkey', 'argentina', 'georgia'].includes(packParam ?? '')
-    ? packParam!
-    : 'european';
+  const theme = isGridPack(packParam) ? packParam : 'european';
   const liveState = useFootballGridStore((current) => current.state);
   const boardPreload = useFootballGridBoardPreload(liveState);
   // A game won with a line: the board stays up for a moment with the line crossed out before the result takes
@@ -2581,8 +3064,25 @@ export function FootballGridFlowScreen() {
     return () => window.clearTimeout(timer);
   }, [finishedMatchId, showingWinLine, provedWin]);
 
+  // A board of a series that goes on stays up (its line, then the answers its open squares would have taken) until
+  // the next board is ready to be revealed: the gap between two boards is spent on this one, with the next board's
+  // handoff and loading running under it. Only a board this screen saw being played.
+  const liveCompleted = useFootballGridStore((current) => current.completed);
+  const liveLastResult = useFootballGridStore((current) => current.lastGameResult);
+  const [held, setHeld] = useState<FootballGridCompletedPayload | null>(null);
+  const [heldOverId, setHeldOverId] = useState<string | null>(null);
+  if (liveCompleted && liveCompleted.matchId === watchedMatchId && liveLastResult?.matchId === liveCompleted.matchId
+    && held?.matchId !== liveCompleted.matchId) setHeld(liveCompleted);
+  const heldMatchId = held?.matchId ?? null;
+  useEffect(() => {
+    if (!heldMatchId) return;
+    const timer = window.setTimeout(() => setHeldOverId(heldMatchId), GRID_BOARD_HOLD_MAX_MS);
+    return () => window.clearTimeout(timer);
+  }, [heldMatchId]);
+
   const grid = useRealtimeFootballGrid({
-    holdCompletionAck: showingWinLine,
+    // A held board is the result on screen: its delivery is confirmed at once.
+    holdCompletionAck: showingWinLine && heldMatchId !== finishedMatchId,
     enabled: principal.kind !== 'none',
     selfUserId,
     locale,
@@ -2618,6 +3118,7 @@ export function FootballGridFlowScreen() {
   const [searchCount, setSearchCount] = useState(0);
   // Asked about one running board: it closes when that board ends, and never carries over to the next one of the series.
   const [quitMatchId, setQuitMatchId] = useState<string | null>(null);
+  const karma = useMatchKarma('grid', liveState?.matchId ?? grid.state?.matchId, source === 'matchmaking');
   const showQuit = quitMatchId !== null && quitMatchId === liveState?.matchId && liveState.phase !== 'terminal';
   // The match this player has already seen the showdown intro for.
   // Grid settles once per series, under its series id, even for a one-board series.
@@ -2646,8 +3147,9 @@ export function FootballGridFlowScreen() {
   const typed = grid.typed?.matchId === grid.state?.matchId && grid.typed?.turnNumber === grid.state?.turnNumber ? grid.typed : null;
   const answerNotice = commandBusy ? null : undecidedAnswerNotice(typed?.error ?? null, locale);
   // With the answer box closed, the strip under the board is the only place left to say it.
+  // A challenge that cannot be called has its own place to say so (the "Prove it" button goes).
   const stripError = answerNotice && selectedCell === null ? answerNotice
-    : undecidedAnswerNotice(grid.error, locale) ? null : grid.error?.message ?? null;
+    : undecidedAnswerNotice(grid.error, locale) || grid.error?.meta?.gridCode === 'CHALLENGE_UNAVAILABLE' ? null : gridErrorText(grid.error, locale);
   const clock: GridClock = {
     deadlineAt: grid.state?.turnDeadlineAt ?? grid.state?.phaseDeadlineAt ?? grid.state?.reconnectDeadlineAt ?? null,
     serverTimeOffsetMs: grid.serverTimeOffsetMs,
@@ -2657,6 +3159,61 @@ export function FootballGridFlowScreen() {
   const remaining = useRemaining(clock, grid.state?.phase === 'turn' ? lastSeconds : inSeconds);
   // While a "Prove it" challenge is being decided nobody is on the clock to answer.
   const isMyTurn = Boolean(grid.state?.phase === 'turn' && grid.state.currentPlayerUserId === selfUserId && !challengeOpen(grid.state));
+  // The held board gives way when the next one is on the wall: its last 3 s of countdown (the reveal), or play itself.
+  const nextBoard = held && liveState && liveState.matchId !== held.matchId ? liveState : null;
+  const nextShowing = Boolean(nextBoard && nextBoard.phase !== 'handoff' && nextBoard.phase !== 'loading'
+    && (nextBoard.phase !== 'countdown' || (remaining > 0 && remaining <= FOOTBALL_GRID_BOARD_REVEAL_MS)));
+  if (held && held.matchId !== heldOverId && nextShowing) setHeldOverId(held.matchId);
+  const holding = held !== null && held.matchId !== heldOverId && !nextShowing;
+  // What the player last picked and sent, to say it back when it is refused or the clock runs out on it.
+  const [lastPick, setLastPick] = useState<{ key: string; cell: number } | null>(null);
+  const [sent, setSent] = useState<{ key: string; cell: number; text: string } | null>(null);
+  const [closedVerdictKey, setClosedVerdictKey] = useState<string | null>(null);
+  // Refused answers of the running board: each can be reported as a missing answer until the board ends.
+  const [refused, setRefused] = useState<Array<{ matchId: string; attemptId: string; text: string }>>([]);
+  const [seenResult, setSeenResult] = useState(grid.commandResult);
+  if (grid.commandResult !== seenResult) {
+    setSeenResult(grid.commandResult);
+    const result = grid.commandResult;
+    if (result?.attemptId && (result.outcome === 'wrong' || result.outcome === 'ambiguous') && !refused.some((entry) => entry.attemptId === result.attemptId)) {
+      setRefused([...refused.filter((entry) => entry.matchId === result.matchId), { matchId: result.matchId, attemptId: result.attemptId, text: sent?.text ?? '' }]);
+    }
+  }
+  // The wall is sending balls (3D, full motion): a refusal is then said once its ball is back out, not before.
+  const [shooting, setShooting] = useState(false);
+  const landMs = shooting ? KICK_LAND_MS : 0;
+  // The last turn of the board in play, and the answer result that belongs to it.
+  const lastTurn = grid.turnResolved && grid.state && grid.turnResolved.matchId === grid.state.matchId
+    && grid.state.phase !== 'terminal' && grid.state.turnNumber === grid.turnResolved.state.turnNumber ? grid.turnResolved : null;
+  const lastResult = lastTurn && grid.commandResult && grid.commandResult.matchId === lastTurn.matchId
+    && grid.commandResult.stateVersion === lastTurn.state.stateVersion ? grid.commandResult : null;
+  const turnBefore = lastTurn ? `${lastTurn.matchId}:${lastTurn.state.turnNumber - 1}` : null;
+  const ownMiss = lastTurn && lastTurn.actorUserId === selfUserId
+    && (lastTurn.outcome === 'wrong' || lastTurn.outcome === 'already_used' || lastTurn.outcome === 'timeout') ? lastTurn : null;
+  const usedCell = grid.state && ownMiss?.outcome === 'already_used' ? usedCellOf(grid.state, lastResult) : null;
+  const verdict: GridVerdict | null = ownMiss && grid.state ? {
+    key: `${ownMiss.matchId}:${ownMiss.state.stateVersion}`,
+    kind: ownMiss.outcome === 'timeout' ? 'timeout' : ownMiss.outcome === 'already_used' ? 'already_used' : lastResult?.reason ?? 'wrong',
+    cell: ownMiss.outcome === 'timeout' ? (lastPick?.key === turnBefore ? lastPick.cell : null) : ownMiss.cellIndex,
+    text: ownMiss.outcome !== 'timeout' && sent?.key === turnBefore ? sent.text : '',
+    usedCell,
+    usedName: claimedPlayerName(grid.state.claims, usedCell, locale),
+    attemptId: lastResult?.outcome === 'wrong' ? lastResult.attemptId : null,
+  } : null;
+  const verdictOn = useShownFor(verdict?.key ?? null, verdict && verdict.kind !== 'timeout' ? landMs : 0, verdict?.kind === 'timeout' ? GRID_TIMEOUT_SHOWN_MS : GRID_VERDICT_SHOWN_MS);
+  const shownVerdict = verdict && verdictOn && verdict.key !== closedVerdictKey ? verdict : null;
+  // What the rival just did, said in a line: a skip and a turn that ran out move no ball, so nothing else shows them.
+  const rivalName = grid.opponent?.username ?? copy.opponent;
+  const tried = lastTurn?.outcome === 'wrong' && lastTurn.attempted ? localizedPlayerName(locale, lastTurn.attempted.name, lastTurn.attempted) : null;
+  const turnEvent: GridEvent | null = !lastTurn ? null
+    : lastTurn.actorUserId === selfUserId
+      ? (lastTurn.outcome === 'pass' ? { key: `${lastTurn.matchId}:${lastTurn.state.stateVersion}`, text: fb.youSkipped, tone: 'info' } : null)
+      : lastTurn.outcome === 'pass' ? { key: `${lastTurn.matchId}:${lastTurn.state.stateVersion}`, text: fillFeedback(fb.rivalSkipped, { name: rivalName }), tone: 'info' }
+        : lastTurn.outcome === 'timeout' ? { key: `${lastTurn.matchId}:${lastTurn.state.stateVersion}`, text: fillFeedback(fb.rivalTimedOut, { name: rivalName }), tone: 'info' }
+          : lastTurn.outcome === 'wrong' || lastTurn.outcome === 'already_used'
+            ? { key: `${lastTurn.matchId}:${lastTurn.state.stateVersion}`, text: tried ? fillFeedback(fb.rivalTried, { name: rivalName, player: tried }) : fillFeedback(fb.rivalMissed, { name: rivalName }), tone: 'bad' }
+            : null;
+  const eventOn = useShownFor(turnEvent?.key ?? null, turnEvent?.tone === 'bad' ? landMs : 0, GRID_EVENT_SHOWN_MS);
 
   useEffect(() => {
     latestStateRef.current = grid.state;
@@ -2761,16 +3318,21 @@ export function FootballGridFlowScreen() {
     grid.actions.cancelSearch();
     router.push('/play');
   };
-  const handleSend = (text: string) => {
-    if (selectedCell === null || !grid.actions.submitAnswer(selectedCell, text)) return false;
+  const handleSend = (text: string, suggestion?: GridTypeaheadPlayer) => {
+    if (selectedCell === null || !grid.state || !grid.actions.submitAnswer(selectedCell, text, suggestion?.id)) return false;
     statsRef.current.answers += 1;
+    setSent({ key: `${grid.state.matchId}:${grid.state.turnNumber}`, cell: selectedCell, text: text.trim() });
     return true;
+  };
+  const selectCell = (cell: number | null) => {
+    setSelectedCell(cell);
+    setLastPick(cell === null || !grid.state ? null : { key: `${grid.state.matchId}:${grid.state.turnNumber}`, cell });
   };
   const handlePass = () => {
     if (grid.actions.pass()) statsRef.current.passes += 1;
   };
   const handleFindNew = () => {
-    setSelectedCell(null);
+    selectCell(null);
     setSearchCount((count) => count + 1);
     if (principal.kind === 'guest') markPracticeSearchInUrl();
     grid.actions.startSearch();
@@ -2813,14 +3375,31 @@ export function FootballGridFlowScreen() {
 
   if (!grid.state && !grid.completed) {
     if (grid.error && grid.search.state === 'idle') {
-      const unavailable = grid.error.code === 'GRID_UNAVAILABLE' || grid.error.code === 'GRID_QUEUE_UNAVAILABLE';
+      // Said in the player's language, by the error's code: the server's own text is English.
+      const noOpponent = grid.error.code === 'GRID_BOT_UNAVAILABLE';
       return (
         <FootballGridNoticeScreen
           kind="unavailable"
-          title={unavailable ? copy.unavailable : grid.error.message}
-          body={unavailable ? copy.unavailableBody : undefined}
+          title={noOpponent ? fb.expiredTitle : copy.unavailable}
+          body={gridErrorText(grid.error, locale) ?? undefined}
           actionLabel={copy.retry}
           onAction={grid.actions.startSearch}
+          secondaryLabel={copy.backToPlay}
+          onSecondary={() => { grid.actions.clear(); router.push('/play'); }}
+        />
+      );
+    }
+    // Nobody was found before the search ran out: said here, with a way to search again, not a silent trip back to Play.
+    if (grid.expired) {
+      return (
+        <FootballGridNoticeScreen
+          kind="unavailable"
+          title={fb.expiredTitle}
+          body={fb.expiredBody}
+          actionLabel={copy.retry}
+          onAction={grid.actions.startSearch}
+          secondaryLabel={copy.backToPlay}
+          onSecondary={() => { grid.actions.clear(); router.push('/play'); }}
         />
       );
     }
@@ -2840,13 +3419,13 @@ export function FootballGridFlowScreen() {
   ] : [];
   const boardRevealing = grid.state?.phase === 'countdown' && (remaining <= 0 || remaining <= FOOTBALL_GRID_BOARD_REVEAL_MS);
   const gateSeconds = Math.max(1, Math.ceil((remaining - FOOTBALL_GRID_BOARD_REVEAL_MS) / 1_000));
-  if (grid.state && (grid.state.phase === 'handoff' || grid.state.phase === 'loading' || (grid.state.phase === 'countdown' && !boardRevealing))) {
+  if (!holding && grid.state && (grid.state.phase === 'handoff' || grid.state.phase === 'loading' || (grid.state.phase === 'countdown' && !boardRevealing))) {
     const firstGame = (grid.series?.gameIndex ?? 1) === 1;
     if (firstGame && grid.opponent && showdownMatchId !== grid.state.matchId) {
       const opponent = grid.opponent;
       const matchId = grid.state.matchId;
       if (SEASON_3_ENABLED) return (
-        <GridShowdown matchId={matchId} rated={source === 'matchmaking'} selfUserId={selfUserId} opponent={opponent}
+        <GridShowdown karma={karma} matchId={matchId} rated={source === 'matchmaking'} selfUserId={selfUserId} opponent={opponent}
           selfName={player.username} selfLook={player.avatarCustomization ?? { base: player.avatar }} onComplete={() => setShowdownMatchId(matchId)} />
       );
       return (
@@ -2884,6 +3463,7 @@ export function FootballGridFlowScreen() {
           opponent={grid.opponent}
           countdownSeconds={grid.state.phase === 'countdown' ? gateSeconds : null}
           copy={copy}
+          nextOpenerUserId={grid.state.matchId !== grid.lastGameResult.matchId ? grid.state.openerUserId : null}
         />
       );
     }
@@ -2929,7 +3509,7 @@ export function FootballGridFlowScreen() {
     );
   }
 
-  if (!showingWinLine && grid.completed && grid.state?.phase === 'terminal' && grid.lastGameResult && grid.lastGameResult.matchId === grid.completed.matchId) {
+  if (!holding && !showingWinLine && grid.completed && grid.state?.phase === 'terminal' && grid.lastGameResult && grid.lastGameResult.matchId === grid.completed.matchId) {
     return (
       <SeriesSplash
         result={grid.lastGameResult}
@@ -2943,7 +3523,7 @@ export function FootballGridFlowScreen() {
     );
   }
 
-  if (!showingWinLine && grid.completed && grid.state?.phase === 'terminal') {
+  if (!holding && !showingWinLine && grid.completed && grid.state?.phase === 'terminal') {
     const won = grid.state.winnerUserId === selfUserId;
     const draw = !grid.state.winnerUserId;
     const seriesDone = grid.completed.series?.finished && grid.completed.series.format !== 'single' ? grid.completed.series : null;
@@ -2967,7 +3547,8 @@ export function FootballGridFlowScreen() {
               ? (!seriesDone.winnerUserId ? 'draw' : seriesDone.winnerUserId === selfUserId ? 'win' : 'loss')
               : won ? 'win' : draw ? 'draw' : 'loss'}
             note={resultNote(grid.state, won, draw, copy, locale, Boolean(seriesDone))}
-            scoreLabel={seriesDone ? GRID_REVIEW_COPY[locale].boardsWon : null}
+            // Drawn boards move neither number: the label says how many there were.
+            scoreLabel={seriesDone ? [GRID_REVIEW_COPY[locale].boardsWon, ...(seriesDone.draws > 0 ? [fillFeedback(fb.draws, { n: seriesDone.draws })] : [])].join(' · ') : null}
             selfName={player.username}
             selfCustomization={player.avatarCustomization ?? { base: player.avatar }}
             opponentName={grid.opponent?.username ?? copy.opponent}
@@ -2979,10 +3560,12 @@ export function FootballGridFlowScreen() {
           />
           {gridRank && <RankResultPanel className="mx-auto my-4 max-w-md" result={gridRank} locale={locale} returnTo="/tic-tac-toe" />}
           {grid.completed.rewards && (
-            <GridRewardChips
-              xp={grid.completed.rewards.xp}
-              tp={rated ? 0 : grid.completed.rewards.tp ?? 0}
-              coins={gridRank?.state === 'settled' && gridRank.coins ? 0 : grid.completed.rewards.coins}
+            <GridRewards
+              rewards={grid.completed.rewards}
+              locale={locale}
+              // A match that moved the rating shows that above, and its coins with it.
+              showTp={!rated}
+              showCoins={!(gridRank?.state === 'settled' && gridRank.coins)}
             />
           )}
           </div>
@@ -3021,34 +3604,66 @@ export function FootballGridFlowScreen() {
     );
   }
 
-  const state = grid.state;
+  // A held board is drawn exactly as it ended; otherwise the board in play.
+  const state = holding ? held.state : grid.state;
   if (!state) return null;
   // The next board can arrive while the last answer's result is still held.
   const commandResult = grid.commandResult?.matchId === state.matchId ? grid.commandResult : null;
   const feedback = commandResult?.outcome;
-  const reportableAttempt = commandResult?.attemptId ?? null;
-  const alreadyReported = Boolean(reportableAttempt && grid.reportedAttemptIds.includes(reportableAttempt));
   const selectedCellIsClaimed = selectedCell !== null && state.claims.some((claim) => claim.cellIndex === selectedCell);
-  // The last turn was the player's own and their answer was refused: the reason stays up while the rival is to move.
-  const lastTurn = grid.turnResolved && grid.turnResolved.matchId === state.matchId ? grid.turnResolved : null;
-  const ownRefusal = lastTurn && lastTurn.actorUserId === selfUserId && (lastTurn.outcome === 'wrong' || lastTurn.outcome === 'already_used') ? lastTurn.outcome : null;
+  const boardSeries = holding ? held.series ?? grid.series : grid.series;
+  const iStart = state.openerUserId === selfUserId;
+  const starts = { text: iStart ? fb.youStart : fillFeedback(fb.rivalStarts, { name: rivalName }), mine: iStart };
+  // Whose move it is only means something in a live turn: every other state says what it is.
+  const waiting = state.phase === 'countdown' ? starts
+    : state.phase === 'paused' || state.phase === 'service_interruption' ? { text: copy.paused }
+      : challengeOpen(state) ? { text: fb.challengeRunning } : null;
+  const me = state.players.find((entry) => entry.userId === selfUserId);
+  const idleWarning = state.phase !== 'terminal' && (me?.noActionTimeouts ?? 0) >= GRID_IDLE_FORFEIT_TURNS - 1
+    ? (grid.series && grid.series.format !== 'single' ? fb.idleWarning : fb.idleWarningSingle) : null;
+  // "Prove it" asks for a footballer's country, position and decade of birth: the suggestions must not hand them over.
+  const proveItOn = state.players.some((entry) => entry.challengeAvailable !== undefined);
+  const settled = grid.commandResult && grid.typed?.commandId === grid.commandResult.commandId
+    && (grid.commandResult.outcome === 'correct' || grid.commandResult.outcome === 'wrong' || grid.commandResult.outcome === 'already_used')
+    ? { key: grid.commandResult.commandId, cell: grid.typed.cellIndex } : null;
+  const boardRefused = refused.filter((entry) => entry.matchId === state.matchId && entry.attemptId !== shownVerdict?.attemptId);
+  // How the held board ended, and what comes next, where the turn and the clock were.
+  const heldWon = holding && state.winnerUserId === selfUserId;
+  const heldDrawn = holding && !state.winnerUserId;
+  const nextCountdown = holding && nextBoard?.phase === 'countdown' && remaining > FOOTBALL_GRID_BOARD_REVEAL_MS ? gateSeconds : null;
+  const heldResult = holding && boardSeries ? {
+    title: fill(heldDrawn ? copy.gameDrawn : heldWon ? copy.gameWon : copy.gameLost, { n: boardSeries.gameIndex }),
+    note: completionNote(state.completionReason, heldWon, heldDrawn, copy),
+    next: nextBoard
+      ? [nextBoard.openerUserId === selfUserId ? fb.youStart : fillFeedback(fb.rivalStarts, { name: rivalName }), ...(nextCountdown !== null ? [fillFeedback(fb.nextBoardIn, { n: nextCountdown })] : [])].join(' · ')
+      : copy.nextGameSoon,
+    tone: heldDrawn ? 'draw' as const : heldWon ? 'win' as const : 'loss' as const,
+  } : null;
+  // The answers its open squares would have taken come once the last ball has landed (and a quiz's result was seen).
+  const heldLine = holding && gridWinLine(state.claims.map((claim) => ({ cellIndex: claim.cellIndex, owner: claim.claimantUserId })), state.winnerUserId) !== null;
+  const heldProved = holding && state.challenge?.status === 'resolved' && state.challenge.pendingWin && state.challenge.outcome === 'passed';
+  const openAnswers = holding
+    ? { byCell: gridOpenAnswers(state, held.samples), delayMs: heldProved ? CHALLENGE_REVEAL_MS : heldLine ? landMs + 150 : 400 }
+    : null;
   const hud = (
         <Ticking clock={clock}>{(left) => <GridHud
           selfRankPoints={player.rankPoints ?? null}
           opponentRankPoints={grid.opponent?.rp ?? null}
           state={state}
-          series={grid.series}
+          series={boardSeries}
           selfUserId={selfUserId}
           selfName={player.username}
           selfCustomization={player.avatarCustomization ?? { base: player.avatar }}
           opponent={grid.opponent}
           remaining={left}
-          isMyTurn={isMyTurn}
+          isMyTurn={isMyTurn && !holding}
           copy={copy}
           pendingCommand={commandBusy}
           myOfferPending={state.drawOffer?.byUserId === selfUserId}
           onSkip={handlePass}
           onOfferDraw={() => { grid.actions.offerDraw(); }}
+          skipConfirmKey={grid.series?.seriesId ?? state.matchId}
+          result={heldResult}
         />}</Ticking>
   );
   const drawOffer = (
@@ -3059,12 +3674,14 @@ export function FootballGridFlowScreen() {
         </AnimatePresence>
   );
   const boardFor = (shown: FootballGridState) => (
-    <MatchBoard state={shown} selfUserId={selfUserId} locale={locale} selectedCell={selectedCell} onSelect={(cell) => { statsRef.current.selections += 1; setSelectedCell(cell); grid.actions.clearCommandFeedback(); }} />
+    <MatchBoard state={shown} selfUserId={selfUserId} locale={locale} selectedCell={holding ? null : selectedCell} openAnswers={openAnswers}
+      onSelect={(cell) => { statsRef.current.selections += 1; selectCell(cell); grid.actions.clearCommandFeedback(); }} />
   );
   const panels = (
     <>
           {state.phase !== 'terminal' && <LiveAnswerPanel
-            resetKey={`${state.matchId}:${selectedCell}:${searchCount}`}
+            matchId={state.matchId}
+            settled={settled}
             state={state}
             locale={locale}
             isMyTurn={isMyTurn}
@@ -3072,18 +3689,25 @@ export function FootballGridFlowScreen() {
             sheetNotice={typed?.cellIndex === selectedCell ? answerNotice : null}
             selectedCell={selectedCellIsClaimed ? null : selectedCell}
             onSend={handleSend}
-            onCancel={() => setSelectedCell(null)}
+            onCancel={() => selectCell(null)}
             pending={commandBusy}
-            feedback={feedback}
-            refusal={ownRefusal}
-            usedName={claimedPlayerName(state.claims, usedCellOf(state, commandResult), locale)}
-            reportableAttempt={reportableAttempt}
-            alreadyReported={alreadyReported}
+            feedback={feedback === 'wrong' || feedback === 'already_used' ? undefined : feedback}
+            suggestionFacts={!proveItOn}
+            verdict={shownVerdict}
+            onVerdictClose={() => setClosedVerdictKey(shownVerdict?.key ?? null)}
+            reportedAttemptIds={grid.reportedAttemptIds}
             onReport={grid.actions.reportMissingAnswer}
+            waiting={waiting}
+            event={turnEvent && eventOn ? turnEvent : null}
+            warning={idleWarning}
           />}
+          {holding && openAnswers && openAnswers.byCell.size > 0 && (
+            <p data-grid-anchor="recap-caption" className="mt-3 text-center font-poppins text-[11px] font-bold uppercase tracking-wide text-white/60">{fb.wouldHaveCounted}</p>
+          )}
+          {state.phase !== 'terminal' && <GridRefusedAnswers refused={boardRefused} reportedAttemptIds={grid.reportedAttemptIds} locale={locale} onReport={(attemptId) => { grid.actions.reportMissingAnswer(attemptId); }} />}
           <ProveItButton state={state} selfUserId={selfUserId} locale={locale} pending={commandBusy} onCall={() => { grid.actions.callChallenge(); }} />
-          <GridRulesPanel board={state.board} locale={locale} />
-        {stripError && <div className="mt-3 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-center text-xs font-bold text-red-200">{stripError}</div>}
+          {state.phase !== 'terminal' && <GridRulesPanel board={state.board} locale={locale} />}
+        {stripError && !holding && <div className="mt-3 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-center text-xs font-bold text-red-200">{stripError}</div>}
     </>
   );
   const strips = (
@@ -3099,10 +3723,10 @@ export function FootballGridFlowScreen() {
               </div>
             </div>
           )}
-          <Ticking clock={clock}>{(left) => <PhaseOverlay state={state} remaining={left} copy={copy} selfDisconnected={connectionDegraded} />}</Ticking>
+          <Ticking clock={clock}>{(left) => <PhaseOverlay state={state} remaining={left} copy={copy} selfDisconnected={connectionDegraded} starts={starts} />}</Ticking>
           {/* A typed answer the list did not know is being checked: both players see it, both clocks wait. */}
           <AnimatePresence>
-            {checking && checkCopy && (
+            {checking && checkCopy && !holding && (
               // Above the answer sheet (z-[100]): the mover's sheet stays open while the answer is checked.
               <div key="live-check" className="pointer-events-none fixed inset-0 z-[110] grid place-items-center px-4">
                 <AnswerCheck text={checking.typed ?? ''} copy={checkCopy} />
@@ -3127,15 +3751,18 @@ export function FootballGridFlowScreen() {
     <>
       <AuctionLeaveControl ariaLabel={copy.quit} onClick={() => setQuitMatchId(liveState?.matchId ?? null)} />
       <AuctionAudioControl />
-      <LeaveMatchModal open={showQuit} onStay={() => setQuitMatchId(null)} onForfeit={() => grid.actions.forfeit()} />
+      <LeaveMatchModal open={showQuit} onStay={() => setQuitMatchId(null)} onForfeit={() => grid.actions.forfeit()} karma={karma} />
+      <KarmaVoteNotice karma={karma} />
     </>
   );
   if (SEASON_3_ENABLED) {
-    const resolved = grid.turnResolved;
+    const resolved = holding ? null : grid.turnResolved;
     const wall: GridMiss | null = resolved && resolved.matchId === state.matchId && (resolved.outcome === 'wrong' || resolved.outcome === 'already_used' || resolved.outcome === 'timeout')
       ? {
         key: `${resolved.matchId}:${resolved.state.stateVersion}`, userId: resolved.actorUserId, cell: resolved.outcome === 'timeout' ? null : resolved.cellIndex,
         ...(resolved.outcome === 'already_used' ? { used: { cell: usedCellOf(state, resolved.actorUserId === selfUserId ? grid.commandResult : null) } } : {}),
+        // Who was tried, struck through on the square: the rival's as the game knows him, the player's own as typed.
+        ...(resolved.outcome === 'wrong' ? { name: resolved.actorUserId === selfUserId ? (sent?.key === `${resolved.matchId}:${resolved.state.turnNumber - 1}` ? sent.text : null) : tried } : {}),
       }
       : null;
     return (
@@ -3145,9 +3772,10 @@ export function FootballGridFlowScreen() {
         state={state}
         selfUserId={selfUserId}
         locale={locale}
-        selectedCell={selectedCellIsClaimed ? null : selectedCell}
+        selectedCell={selectedCellIsClaimed || holding ? null : selectedCell}
         miss={wall}
         tense={state.phase === 'turn' && remaining > 0 && remaining <= 5_000}
+        onShooting={setShooting}
         header={<div className="mx-auto w-full max-w-[28rem] px-2 pt-1">{hud}{drawOffer}</div>}
         board={boardFor}
         foot={panels}
@@ -3155,6 +3783,7 @@ export function FootballGridFlowScreen() {
       />
     );
   }
+  const flatLine = holding ? gridWinLine(state.claims.map((claim) => ({ cellIndex: claim.cellIndex, owner: claim.claimantUserId })), state.winnerUserId) : showingWinLine ? winLine : null;
   return (
     <>
       <MiniGameShell
@@ -3172,7 +3801,7 @@ export function FootballGridFlowScreen() {
         <div className="mt-3" />
         <div className="relative">
           {boardFor(state)}
-          {showingWinLine && winLine && <GridWinLine cells={winLine} tone={state.winnerUserId === selfUserId ? 'self' : 'rival'} />}
+          {flatLine && <GridWinLine cells={flatLine} tone={state.winnerUserId === selfUserId ? 'self' : 'rival'} />}
         </div>
         {panels}
         {strips}
@@ -3182,6 +3811,9 @@ export function FootballGridFlowScreen() {
     </>
   );
 }
+
+/** Turns in a row that run out with nothing done before the series is forfeited (the server's FOOTBALL_GRID_MAX_NO_ACTION_TIMEOUTS). */
+const GRID_IDLE_FORFEIT_TURNS = 3;
 
 function HideRankScope({ on, children }: { on: boolean; children: ReactNode }) {
   return on ? <HideRankProvider>{children}</HideRankProvider> : <>{children}</>;

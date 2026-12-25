@@ -106,7 +106,7 @@ export function DailyMiniBoard({ spec }: { spec: DailyBoardSpec }) {
   const data = sampleBoard(sample, userId ? { id: userId, name: username ?? "You" } : null) ?? board.data ?? null;
   return (
     <MiniBoard title={copy.board.title} data={data} loading={!data && day !== null && board.isPending} error={!data && board.isError}
-      onRetry={() => void board.refetch()} unit={spec.unit ?? copy.points} points={spec.formatPoints} />
+      onRetry={() => void board.refetch()} unit={spec.unit ?? copy.points} points={spec.formatPoints} gap={spec.formatGap} />
   );
 }
 
@@ -129,9 +129,9 @@ export function SeasonMiniBoard({ slug }: { slug: string }) {
  * The small board itself: the top five (ten opened). When you are not among them, your own row comes first, as on the
  * leaderboard: your rank of how many, or not played yet.
  */
-function MiniBoard({ title, data, loading, error, onRetry, unit, points }: {
+function MiniBoard({ title, data, loading, error, onRetry, unit, points, gap }: {
   title: string; data: WordBoard | null; loading: boolean; error: boolean; onRetry: () => void;
-  unit: string; points?: (row: WordBoardRow) => string;
+  unit: string; points?: (row: WordBoardRow) => string; gap?: (mine: number, ahead: number) => string | null;
 }) {
   const { locale, t } = useLocale();
   const userId = useAuthStore((state) => state.user?.id);
@@ -143,7 +143,7 @@ function MiniBoard({ title, data, loading, error, onRetry, unit, points }: {
     // Desktop: the full table, as on Sky Shot's page.
     return (
       <div>
-        <SkyShotBoard fullWidth={!!userId} board={loading ? null : data} title={title} empty={copy.board.empty} players={copy.board.players} unit={unit} points={points} />
+        <SkyShotBoard fullWidth={!!userId} board={loading ? null : data} title={title} empty={copy.board.empty} players={copy.board.players} unit={unit} points={points} gap={gap} />
         {loading && <p role="status" className="mt-3 text-sm text-white/70">{copy.loading}</p>}
         {error && (
           <button type="button" onClick={onRetry} className="mt-3 text-sm font-bold text-brand-yellow">{copy.notices.actionError} {copy.retry}</button>

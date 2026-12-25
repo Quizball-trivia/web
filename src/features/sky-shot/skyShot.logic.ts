@@ -82,6 +82,17 @@ export function formatAltitude(metres: number, locale?: Locale): string {
   return `${km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString("en-US")} km`;
 }
 
+/** A score as a ranking table writes it: the height that run reached. */
+export const heightText = (score: number, locale?: Locale): string => formatAltitude(metresAt(heightOfScore(score)), locale);
+
+/** The climb that beats the run ahead (one point above it, as the other boards count); null when there is none. */
+export const heightGapText = (mine: number, ahead: number, locale?: Locale): string | null => {
+  // (The top cannot be beaten: there is no climb to name.)
+  if (ahead >= MAX_SCORE) return null;
+  const metres = metresAt(heightOfScore(ahead + 1)) - metresAt(heightOfScore(mine));
+  return metres > 0 ? formatAltitude(metres, locale) : null;
+};
+
 /** One emoji per kick, in order: the shape of the run without a single answer. */
 export const shareRow = (results: ReadonlyArray<{ tier: number | null }>): string =>
   results.map((r) => (r.tier === null ? MISS_EMOJI : TIER_EMOJI[tierIndex(r.tier)])).join("");

@@ -36,7 +36,7 @@ const ROOM_SPOTS_SHORT: [number, number][] = [[-1.8, 2.2], [0.5, 1.4], [3.9, 1.4
 const ROOM_SPOTS_TALL: [number, number][] = [[-2.4, 1.8], [-0.8, 1.8], [0.8, 1.8], [2.4, 1.8]];
 
 const LAYOUT_WIDE: RoomLayout = {
-  display: { x: -3.7, y: 4.6, width: 5.2, height: 3.25 },
+  display: { x: -4.5, y: 5.0, width: 6.6, height: 4.125 },
   // The squad is the bigger board: it is what a manager reads between bids. It hangs clear of the lectern and low,
   // just over the heads of the two managers in front of it.
   squad: { x: 4.4, y: 5.15, width: 7.0, height: 6.9 },

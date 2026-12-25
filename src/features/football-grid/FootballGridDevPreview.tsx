@@ -38,12 +38,14 @@ import {
   FootballGridNoticeScreen,
   FootballGridTurnPanel,
   GridRewardChips,
+  GridRewards,
   MatchBoard,
   PhaseOverlay,
   ResultSampleGallery,
   SearchScreen,
 } from './FootballGridFlowScreen';
 import { CriterionAsset } from './components/CriterionAsset';
+import { FEEDBACK_SCENARIOS, FeedbackScenario, type FeedbackScenarioId } from './dev/GridFeedbackScenarios';
 
 function criterion(
   id: string,
@@ -152,14 +154,21 @@ export type ScenarioId =
   | 'win'
   | 'loss'
   | 'draw'
-  | 'packs';
+  | 'rewards-friend'
+  | 'rewards-cap'
+  | 'packs'
+  | FeedbackScenarioId;
 
 export const SCENARIOS: Array<{
   id: ScenarioId;
   label: string;
-  group: 'Matchmaking' | 'Match' | 'Feedback' | 'System' | 'Results' | 'Content';
+  group: 'Feedback on the wall' | 'Matchmaking' | 'Match' | 'Feedback' | 'System' | 'Results' | 'Content';
   icon: typeof Search;
+  /** What to look at (or do) in this state. */
+  hint?: string;
 }> = [
+  // The match as it is played now, on the goal wall: every state in which the game says something back.
+  ...FEEDBACK_SCENARIOS.map((item) => ({ ...item, group: 'Feedback on the wall' as const, icon: item.id === 'fb-expired' || item.id === 'fb-no-opponent' ? ShieldAlert : LayoutGrid })),
   { id: 'board-labels', label: 'Labels + La Liga logo', group: 'Match', icon: LayoutGrid },
   { id: 'long-labels', label: 'Long clues + portraits', group: 'Match', icon: LayoutGrid },
   { id: 'packs', label: 'League packs (draft release)', group: 'Content', icon: LayoutGrid },
@@ -182,9 +191,12 @@ export const SCENARIOS: Array<{
   { id: 'win', label: 'Win + rematch', group: 'Results', icon: Trophy },
   { id: 'loss', label: 'Loss', group: 'Results', icon: Flag },
   { id: 'draw', label: 'Draw', group: 'Results', icon: RotateCcw },
+  { id: 'rewards-friend', label: 'Rewards: friend match (zeros explained)', group: 'Results', icon: Trophy, hint: 'Each value has its name; a zero says why.' },
+  { id: 'rewards-cap', label: 'Rewards: daily limit', group: 'Results', icon: Trophy, hint: 'Coins are zero because of the daily limit.' },
 ];
 
-const GROUPS = ['Matchmaking', 'Match', 'Feedback', 'System', 'Results', 'Content'] as const;
+const GROUPS = ['Feedback on the wall', 'Matchmaking', 'Match', 'Feedback', 'System', 'Results', 'Content'] as const;
+const isFeedbackScenario = (id: ScenarioId): id is FeedbackScenarioId => id.startsWith('fb-');
 
 function stateForScenario(scenario: ScenarioId): FootballGridState {
   const phase = scenario === 'handoff'
@@ -295,7 +307,7 @@ function MatchScenario({ scenario }: { scenario: ScenarioId }) {
   );
 }
 
-function ResultScenario({ outcome }: { outcome: 'win' | 'loss' | 'draw' }) {
+function ResultScenario({ outcome, rewards }: { outcome: 'win' | 'loss' | 'draw'; rewards?: 'friend' | 'cap' }) {
   const { locale } = useLocale();
   const copy = FOOTBALL_GRID_COPY[locale];
   const { player } = usePlayer();
@@ -340,11 +352,20 @@ function ResultScenario({ outcome }: { outcome: 'win' | 'loss' | 'draw' }) {
         </div>
         {/* Fixture amounts mirror the settlement values (ranked-parity coins,
             AP-style TP: win 50 / draw 30 / loss 10). */}
-        <GridRewardChips
-          xp={won ? 70 : 50}
-          tp={won ? 50 : draw ? 30 : 10}
-          coins={won ? 700 : 250}
-        />
+        {rewards ? (
+          <GridRewards
+            locale={locale}
+            rewards={rewards === 'friend'
+              ? { xp: 70, tp: 0, coins: 0, eligibilityReason: 'friend_match_no_points', tpEligibilityReason: 'friend_match_no_points', coinEligibilityReason: 'friend_match_no_coins' }
+              : { xp: 70, tp: 50, coins: 0, eligibilityReason: 'eligible', tpEligibilityReason: 'eligible', coinEligibilityReason: 'daily_coin_cap' }}
+          />
+        ) : (
+          <GridRewardChips
+            xp={won ? 70 : 50}
+            tp={won ? 50 : draw ? 30 : 10}
+            coins={won ? 700 : 250}
+          />
+        )}
         </div>
         <ResultSampleGallery
           samples={PREVIEW_RESULT_SAMPLES}
@@ -363,10 +384,13 @@ function ResultScenario({ outcome }: { outcome: 'win' | 'loss' | 'draw' }) {
   );
 }
 
-export function ScenarioSurface({ scenario }: { scenario: ScenarioId }) {
+export function ScenarioSurface({ scenario, run = 0 }: { scenario: ScenarioId; run?: number }) {
   const { locale } = useLocale();
   const copy = FOOTBALL_GRID_COPY[locale];
   const { player } = usePlayer();
+
+  if (isFeedbackScenario(scenario)) return <FeedbackScenario scenario={scenario} run={run} />;
+  if (scenario === 'rewards-friend' || scenario === 'rewards-cap') return <ResultScenario outcome="win" rewards={scenario === 'rewards-friend' ? 'friend' : 'cap'} />;
 
   if (scenario === 'searching' || scenario === 'pairing' || scenario === 'handoff' || scenario === 'loading' || scenario === 'countdown') {
     const matchedScenario = scenario === 'handoff' || scenario === 'loading' || scenario === 'countdown';
@@ -537,11 +561,13 @@ export function FootballGridDevPreview() {
   const { locale, setLocale } = useLocale();
   const [scenario, setScenario] = useState<ScenarioId>('board-labels');
   const [panelOpen, setPanelOpen] = useState(false);
+  // Played again from the start: what a state shows for a few seconds (a miss, a refusal) is gone otherwise.
+  const [run, setRun] = useState(0);
   const selected = SCENARIOS.find((item) => item.id === scenario)!;
 
   return (
     <div className="relative min-h-dvh bg-surface-page-alt">
-      <ScenarioSurface scenario={scenario} />
+      <ScenarioSurface scenario={scenario} run={run} />
 
       <button
         type="button"
@@ -564,6 +590,12 @@ export function FootballGridDevPreview() {
           <div className="mt-5 rounded-2xl border border-brand-blue-light/30 bg-brand-blue/10 p-3">
             <p className="text-[10px] font-black uppercase tracking-wider text-brand-blue-light">Now previewing</p>
             <p className="mt-1 font-poppins text-sm font-black uppercase">{selected.label}</p>
+            {selected.hint && <p className="mt-1.5 text-xs leading-relaxed text-white/60">{selected.hint}</p>}
+            {isFeedbackScenario(scenario) && (
+              <button type="button" onClick={() => { setRun((count) => count + 1); setPanelOpen(false); }} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 py-2 text-xs font-bold text-white">
+                <RotateCcw className="size-3.5" /> Replay
+              </button>
+            )}
           </div>
 
           <div className="mt-4 flex gap-2" aria-label="Preview language">
@@ -587,7 +619,7 @@ export function FootballGridDevPreview() {
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => { setScenario(item.id); const cue: Record<string, DevSoundEvent> = { correct: 'correct', wrong: 'wrong', ambiguous: 'wrong', 'already-used': 'wrong', win: 'win', loss: 'lose', draw: 'draw', countdown: 'start', 'your-turn': 'turn', 'answer-entry': 'select' }; audio?.emit(cue[item.id] ?? 'select'); }}
+                        onClick={() => { setScenario(item.id); setRun((count) => count + 1); const cue: Record<string, DevSoundEvent> = { correct: 'correct', wrong: 'wrong', ambiguous: 'wrong', 'already-used': 'wrong', win: 'win', loss: 'lose', draw: 'draw', countdown: 'start', 'your-turn': 'turn', 'answer-entry': 'select' }; audio?.emit(cue[item.id] ?? 'select'); }}
                         className={cn(
                           'flex min-h-16 items-center gap-2 rounded-2xl border px-3 py-2 text-left transition',
                           active
