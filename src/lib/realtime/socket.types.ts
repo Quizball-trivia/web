@@ -1359,6 +1359,8 @@ export interface FootballGridMatchFoundPayload {
     canAddFriend: boolean;
     canChallenge: boolean;
   };
+  /** What the player himself plays when he takes a square, his rival misses or he wins the board (absent: none). */
+  moments?: Record<string, string[]>;
   serverNow: string;
 }
 

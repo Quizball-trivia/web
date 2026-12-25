@@ -3774,7 +3774,7 @@ export function FootballGridFlowScreen() {
       : null;
     return (
       <LiveGridStage
-        me={{ name: player.username, look: player.avatarCustomization ?? { base: player.avatar } }}
+        me={{ name: player.username, look: player.avatarCustomization ?? { base: player.avatar }, moments: grid.myMoments }}
         rival={{ name: grid.opponent?.username ?? copy.opponent, look: grid.opponent?.avatarCustomization ?? { base: grid.opponent?.avatarUrl ?? undefined }, items: grid.opponent?.items }}
         state={state}
         selfUserId={selfUserId}

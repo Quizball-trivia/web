@@ -14,6 +14,7 @@ export interface SceneHost {
   /** The players' name tags and the burst of a knock: the driver places them. */
   tags: Record<'player' | 'opponent', HTMLDivElement | null>;
   burst: HTMLDivElement | null;
+  hold(part: 'burst' | 'player' | 'opponent', el: HTMLDivElement | null): void;
   /** Seconds, the clock `ScenePlay.at` is read on. */
   clock(): number;
   /** Whether its pictures are on screen at `now` (performance clock, s). */
@@ -33,6 +34,10 @@ export function createSceneHost(): SceneHost {
     registry: createCutoutRegistry(),
     tags: { player: null, opponent: null },
     burst: null,
+    hold(part, el) {
+      if (part === 'burst') this.burst = el;
+      else this.tags[part] = el;
+    },
     clock: () => performance.now() / 1000,
     on(now) {
       const p = this.current;

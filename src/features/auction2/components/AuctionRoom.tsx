@@ -157,6 +157,8 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const els = useRef<(FullBodyEls | null)[]>([]);
   const paddles = useRef<({ group: SVGGElement | null; text: SVGGElement | null } | null)[]>([]);
   const bidTimes = useRef<number[]>([]);
+  /** How far forward the front row stands. */
+  const front = useRef(1.8);
   const stage = useRef<RoomStage>({ colors: [...TEAM_COLORS], insetRight, insetBottom, leader: -1, out: [], bidIndex: -1, bidAt: 0, soldAt: 0, onFrame: () => {} });
   const live = useRef({ leader: -1, out: [] as boolean[], winner: -1, runnerUp: -1, forfeited: [] as boolean[] });
   const burst = useRef<HTMLDivElement | null>(null);
@@ -260,11 +262,12 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       const side = aside % 2 ? 1 : -1;
       const out = 2.15 + 1.1 * Math.floor(aside / 2);
       aside += 1;
-      return [side * out, (stage.current.front ?? 1.8) - 0.4];
+      return [side * out, front.current - 0.4];
     });
     const seconds = now / 1000;
     // A name plate is never wider than the gap to the next manager, so two plates cannot cover each other.
     const feetX = spots.map(([x, z, y = 0]) => project(x, y, z).x);
+    front.current = Math.max(...spots.map((spot) => spot[1]));
     const gap = plateGap(spots, feetX);
     spots.forEach(([x, z, y = 0], index) => {
       const figure = figures.current[index];
@@ -373,7 +376,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             // (Before the room's own rig, which then places the others by the celebration's camera.)
             priority={-1}
             place={() => ({
-              x: 0, y: 0, z: (stage.current.front ?? 1.8) + 1.1, scale: SCENE_SCALE, cut: true,
+              x: 0, y: 0, z: front.current + 1.1, scale: SCENE_SCALE, cut: true,
               open: { left: 0, right: stage.current.insetRight, top: (stage.current.insetTop ?? 0) + 40, bottom: stage.current.insetBottom },
             })}
             onFrame={() => cut(true)}

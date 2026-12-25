@@ -9,7 +9,7 @@ import { PlayerTitle } from "@/features/flair/PlayerTitle";
 import type { FrameRef } from "@/features/flair/FlairFrame";
 import { STORE_FRAME_BY_ID } from "@/features/flair/catalog";
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -58,6 +58,7 @@ import type { AvatarCustomization } from "@/types/game";
 import { PlayerRank } from "@/features/flair/PlayerRank";
 import { RankFrameCard } from "./RankFrameCard";
 import { AnimationTab, FramePreviewStatus, FrameTiles } from "./AvatarPickerCardTabs";
+import type { MomentTap } from "@/features/matchday-loadout/MomentPicker";
 import { MATCHDAY_TAB_LABEL_KEY, MatchdayPreview, MatchdayTabContent, isMatchdayTab, type MatchdayTab } from "@/features/matchday-loadout/MatchdayTabs";
 
 export type AvatarPickerTab = "skin" | AvatarSlot | "frame" | "title" | "badges" | "animation" | MatchdayTab;
@@ -114,6 +115,9 @@ export function AvatarPicker({
   const [activeTab, setActiveTab] = useState<SlotTab>(initialTab ?? "skin");
   const [framePreview, setFramePreview] = useState<string | null>(null);
   const [matchdayReplay, setMatchdayReplay] = useState(0);
+  // The Dark Art being played in the preview (none: the equipped goal celebration).
+  const [momentTap, setMomentTap] = useState<MomentTap | null>(null);
+  const endMoment = useCallback(() => setMomentTap(null), []);
   const showKit = useAvatarKit() || Boolean(localPreview);
   const tierLabelOf = useTierLabel();
   const { data: rankedData } = useRankedProfile({ enabled: open && !card && !localPreview });
@@ -578,7 +582,7 @@ export function AvatarPicker({
             )}
           </div>
         ) : isMatchdayTab(tab) ? (
-          <MatchdayPreview kind={tab} customization={draft} replay={matchdayReplay} />
+          <MatchdayPreview kind={tab} customization={draft} replay={matchdayReplay} moment={momentTap} onMomentDone={endMoment} />
         ) : tab === "animation" ? (
           <div className="py-3" data-avatar-animation-preview={locker?.on ? locker.equipped : "off"}>
             {cardPreview(draft, locker?.on ? locker.equipped : null)}
@@ -609,7 +613,8 @@ export function AvatarPicker({
           : FramesTab)}
         {tab === "title" && <IdentityTitleTab />}
         {tab === "badges" && <IdentityBadgesTab />}
-        {isMatchdayTab(tab) && <MatchdayTabContent kind={tab} customization={draft} onPicked={() => setMatchdayReplay((n) => n + 1)} />}
+        {isMatchdayTab(tab) && <MatchdayTabContent kind={tab} customization={draft} onPicked={() => { setMomentTap(null); setMatchdayReplay((n) => n + 1); }}
+          onMoment={(moment, art) => setMomentTap((tap) => ({ moment, art, n: (tap?.n ?? 0) + 1 }))} />}
         {tab === "animation" && <AnimationTab locker={locker} failed={lockerFailed} customization={draft} />}
         {tab === "hair" && renderSlotGrid("hair", HAIR_PARTS)}
         {tab === "glasses" && renderSlotGrid("glasses", GLASSES_PARTS)}

@@ -47,10 +47,3 @@ export const MOMENT_TIMING: Record<Moment, { length: number; rate: number }> = {
   gridMiss: { length: 1.7, rate: 1 },
   gridWon: { length: 3.4, rate: 1 },
 };
-
-/** The new ones' names (the twelve goal ones have theirs with the other celebrations). */
-export const DARK_ART_NAMES: Record<string, string> = {
-  nottoday: 'Not Today', autograph: 'Autograph', pramexit: 'Pram Exit', doormat: 'Doormat',
-  moneyrain: 'Money Rain', emptypockets: 'Empty Pockets', hammertime: 'Hammer Time', benchdance: 'Bench Dance', alarmclock: 'Alarm Clock', trophytease: 'Trophy Tease', podiumkick: 'Podium Kick',
-  stamp: 'The Stamp', undernose: 'Under Your Nose', slowclap: 'Slow Clap', duncecap: 'Dunce Cap', caught: 'Caught', spraypaint: 'Spray Paint',
-};

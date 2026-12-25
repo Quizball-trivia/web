@@ -56,6 +56,8 @@ interface FootballGridStoreState {
   series: FootballGridSeriesInfo | null;
   lastGameResult: FootballGridLastGameResult | null;
   opponent: OpponentInfo | null;
+  /** What the player plays when he takes a square, the rival misses or he wins the board (none: null). */
+  myMoments: FootballGridMatchFoundPayload['moments'] | null;
   capabilities: FootballGridMatchFoundPayload['capabilities'] | null;
   completed: FootballGridCompletedPayload | null;
   rematch: FootballGridRematchStatePayload | null;
@@ -133,6 +135,7 @@ function resetGridState() {
     series: null,
     lastGameResult: null,
     opponent: null,
+    myMoments: null,
     capabilities: null,
     completed: null,
     rematch: null,
@@ -222,6 +225,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
   series: null,
   lastGameResult: null,
   opponent: null,
+  myMoments: null,
   capabilities: null,
   completed: null,
   rematch: null,
@@ -271,7 +275,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
       return {
         search: { state: 'matched' as const, searchId: null },
         series: current.series ?? payload.series ?? null,
-        opponent: payload.opponent,
+        opponent: payload.opponent, myMoments: payload.moments ?? null,
         capabilities: payload.capabilities,
       };
     }
@@ -283,7 +287,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
         search: { state: 'matched' as const, searchId: null },
         state: payload.state,
         series: payload.series ?? current.series,
-        opponent: payload.opponent,
+        opponent: payload.opponent, myMoments: payload.moments ?? null,
         capabilities: payload.capabilities,
         lastGameResult: payload.state.phase === 'turn' ? null : current.lastGameResult,
         pendingCommandId: payload.state.stateVersion > current.state.stateVersion ? null : current.pendingCommandId,
@@ -301,7 +305,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
       lastGameResult: current.lastGameResult && current.lastGameResult.series.seriesId === payload.series?.seriesId
         ? current.lastGameResult
         : null,
-      opponent: payload.opponent,
+      opponent: payload.opponent, myMoments: payload.moments ?? null,
       capabilities: payload.capabilities,
       completed: null,
       rematch: null,
@@ -360,6 +364,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
     return {
       state: payload.state,
       opponent: sameOpponent ? current.opponent : null,
+      myMoments: sameOpponent ? current.myMoments : null,
       capabilities: sameOpponent ? current.capabilities : null,
       checking: null,
       supersededMatchIds: retireCurrentMatch(current, payload.matchId),

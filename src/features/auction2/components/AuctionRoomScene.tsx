@@ -42,8 +42,6 @@ export interface RoomStage {
   winner?: number;
   /** A celebration has the camera: the room keeps its hands off it, and frames itself again afterwards. */
   cut?: boolean;
-  /** How far forward the front row stands. */
-  front?: number;
   /** Called every frame with where the managers stand. */
   onFrame: (project: Project, spots: RoomSpot[], now: number, layout: RoomLayout) => void;
 }
@@ -111,7 +109,6 @@ function Rig({ stage, count }: { stage: RefObject<RoomStage>; count: number }) {
     const left = Math.min(...spots.map((spot) => spot[0]));
     const right = Math.max(...spots.map((spot) => spot[0]));
     const key = `${size.width}:${size.height}:${s.insetRight}:${top}:${bottom}:${count}:${shape}`;
-    s.front = Math.max(...spots.map((spot) => spot[1]));
     if (s.cut) framed.current = '';
     else if (framed.current !== key) {
       framed.current = key;

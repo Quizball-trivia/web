@@ -8,7 +8,8 @@ import type { AvatarCustomization } from '@/types/game';
 import { CELEBRATION_LIST } from '../zoneMatch.celebrations';
 import { createSceneHost } from './host/sceneHost';
 import type { ScenePlay } from './host/play';
-import { DARK_ART_GOALS, DARK_ART_NAMES, MOMENTS, MOMENT_IDS, MOMENT_TIMING, type Moment } from './moments';
+import { darkArtName } from './names';
+import { DARK_ART_GOALS, MOMENTS, MOMENT_IDS, MOMENT_TIMING, type Moment } from './moments';
 
 const SceneTheatre = dynamic(() => import('./host/SceneTheatre'), { ssr: false });
 const YOU: AvatarCustomization = { skin: 'skin_male_white', jersey: 'jersey_green', hair: 'hair_boy_basic' };
@@ -18,7 +19,7 @@ const LABEL: Record<Moment | 'goal', string> = {
   goal: 'Kickoff · goal, penalty', kickoffSave: 'Kickoff · penalty saved', kickoffWon: 'Kickoff · match won', auctionWon: 'Auction · player won', auctionGoal: 'Auction · league goal', auctionTitle: 'Auction · tournament won',
   gridSquare: 'Tic Tac Toe · square taken', gridMiss: 'Tic Tac Toe · rival misses', gridWon: 'Tic Tac Toe · board won',
 };
-const nameOf = (id: string) => DARK_ART_NAMES[id] ?? CELEBRATION_LIST.find((c) => c.id === id)?.label ?? id;
+const nameOf = (id: string) => darkArtName(id, 'en') ?? CELEBRATION_LIST.find((c) => c.id === id)?.label ?? id;
 
 export function DarkArtsLab() {
   const [host] = useState(createSceneHost);

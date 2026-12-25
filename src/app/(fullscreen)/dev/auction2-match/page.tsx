@@ -113,7 +113,7 @@ function Stages() {
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get('screen');
     // Read after mount so the server and the first client render agree.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     if (wanted === 'showdown') { setOpenedAt(Date.now()); setScreen('showdown'); }
     else if (wanted === 'search' || wanted === 'bidding' || wanted === 'tactics' || wanted === 'league') setScreen(wanted);
     // `?lot=manager` puts a manager up instead of a player.
@@ -131,7 +131,7 @@ function Stages() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const wanted = params.get('wall');
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     if (wanted && (WALL_STYLES as readonly string[]).includes(wanted)) setWall(wanted as WallStyle);
     setHoldAt(Number(params.get('wait')) || 0);
     setHoldShowdown(params.get('hold') === '1');
@@ -146,7 +146,7 @@ function Stages() {
     const wanted = new URLSearchParams(window.location.search).get('fx');
     if (!wanted) return;
     const on = wanted === 'all' ? [...SEARCH_FX_KEYS] : wanted.split(',');
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     setFx(Object.fromEntries(SEARCH_FX_KEYS.map((key) => [key, on.includes(key)])));
   }, []);
   const setFxParam = (next: SearchFx) => {
@@ -247,7 +247,7 @@ function Stages() {
   }), [startedAt, table, tournament, hasWindow, timeline, windowAfter, withEmotes, arts]);
 
   const [reactions, setReactions] = useState<Auction2ReactionPayload[]>([]);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- read after mount so the server and the first client render agree
+   
   useEffect(() => { setWithEmotes(new URLSearchParams(window.location.search).get('emotes') === '1'); }, []);
   const react = (kind: Auction2ReactionKind) => {
     const say = (at: number, said: Auction2ReactionKind) => setReactions((now) => [...now.slice(-11), { matchId: 'dev', seatId: state.seats[at].seatId, kind: said, at: new Date().toISOString() }]);

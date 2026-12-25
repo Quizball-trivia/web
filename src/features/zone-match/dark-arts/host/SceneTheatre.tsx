@@ -5,7 +5,7 @@
  * It is mounted for the moment and fills its parent.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import type { StandTeams } from '@/features/stadium/Stadium3D';
 import { StadiumPitch } from '@/features/stadium/StadiumLab';
@@ -19,8 +19,8 @@ const NONE = () => null;
 
 /** Tells once the first picture is up: the scene waits for it. */
 function Painted({ onReady }: { onReady?: () => void }) {
-  const [told] = useState({ done: false });
-  useFrame(() => { if (!told.done) { told.done = true; requestAnimationFrame(() => onReady?.()); } });
+  const told = useRef(false);
+  useFrame(() => { if (!told.current) { told.current = true; requestAnimationFrame(() => onReady?.()); } });
   return null;
 }
 

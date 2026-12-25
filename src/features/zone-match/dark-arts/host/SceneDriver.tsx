@@ -72,6 +72,16 @@ function hide(host: SceneHost) {
   if (host.burst) host.burst.style.opacity = '0';
 }
 
+function placeTag(tag: HTMLDivElement, spot: { x: number; y: number }, shown: boolean) {
+  tag.style.opacity = shown ? '1' : '0';
+  tag.style.transform = `translate3d(${spot.x.toFixed(1)}px, ${Math.max(18, spot.y).toFixed(1)}px, 0) translate(-50%, -100%)`;
+}
+
+function placeBurst(burst: HTMLDivElement, at?: { x: number; y: number }, unit = 0, k = 1, age = 0) {
+  burst.style.opacity = at ? (1 - k * k).toFixed(2) : '0';
+  if (at) burst.style.transform = `translate3d(${(at.x - 100).toFixed(1)}px, ${(at.y - 100).toFixed(1)}px, 0) scale(${((unit * (0.5 + 0.8 * k)) / 100).toFixed(3)}) rotate(${(age * 90).toFixed(0)}deg)`;
+}
+
 export function SceneDriver({ host, place, priority = -2, onFrame, onEnd }: { host: SceneHost; place: () => ScenePlace; priority?: number; onFrame?: () => void; onEnd?: () => void }) {
   const world = useRef<THREE.Group>(null);
   const ball = useRef<THREE.Mesh>(null);
@@ -123,19 +133,17 @@ export function SceneDriver({ host, place, priority = -2, onFrame, onEnd }: { ho
       const spot = px(head);
       const inside = spot.x > -40 && spot.x < size.width + 40;
       // (In place the two stand too close together for two names; the game's own header has them.)
-      tag.style.opacity = inside && at.cut ? '1' : '0';
-      tag.style.transform = `translate3d(${spot.x.toFixed(1)}px, ${Math.max(18, spot.y).toFixed(1)}px, 0) translate(-50%, -100%)`;
+      placeTag(tag, spot, inside && !!at.cut);
     }
     if (frame?.scene) layoutSprites(registry.scene.sprites, frame.scene.sprites, eye, size);
     if (host.burst) {
       const hit = frame?.hit;
       const k = hit ? hit.age / 0.26 : 1;
-      host.burst.style.opacity = hit && k < 1 ? (1 - k * k).toFixed(2) : '0';
       if (hit && k < 1) {
         const c = px(_p.set(hit.x, hit.y, hit.z));
         const e = px(_p.set(hit.x, hit.y + 1, hit.z));
-        host.burst.style.transform = `translate3d(${(c.x - 100).toFixed(1)}px, ${(c.y - 100).toFixed(1)}px, 0) scale(${((Math.abs(c.y - e.y) * (0.5 + 0.8 * k)) / 100).toFixed(3)}) rotate(${(hit.age * 90).toFixed(0)}deg)`;
-      }
+        placeBurst(host.burst, c, Math.abs(c.y - e.y), k, hit.age);
+      } else placeBurst(host.burst);
     }
     if (ball.current) {
       const b = script.ball(t);

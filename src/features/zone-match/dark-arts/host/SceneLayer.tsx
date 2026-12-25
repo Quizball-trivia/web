@@ -18,11 +18,11 @@ export function SceneLayer({ host, className = '' }: { host: SceneHost; classNam
   return (
     <div className={`pointer-events-none absolute inset-0 isolate overflow-hidden font-poppins ${className}`} aria-hidden data-dark-art={play.art}>
       <CutoutLayer key={play.key} registry={host.registry} customizations={{ player: who('player').look, opponent: who('opponent').look }} names={{ player: who('player').name, opponent: who('opponent').name }} />
-      <div ref={(el) => { host.burst = el; }} className="absolute left-0 top-0 z-[4] opacity-0" style={{ width: 200, height: 200 }}>
+      <div ref={(el) => host.hold('burst', el)} className="absolute left-0 top-0 z-[4] opacity-0" style={{ width: 200, height: 200 }}>
         <svg viewBox="-100 -100 200 200" className="size-full"><path d={BURST} fill="#FFE500" /><path d={BURST} fill="#FFFFFF" transform="scale(.62)" /></svg>
       </div>
-      {SIDES.map((side) => (
-        <div key={side} ref={(el) => { host.tags[side] = el; }} className="absolute left-0 top-0 z-[5] max-w-[40%] rounded-full bg-black/70 px-2.5 py-0.5 text-center text-[11px] font-black uppercase leading-tight text-white opacity-0 sm:text-sm" style={{ borderBottom: `3px solid ${who(side).color}` }}>
+      {SIDES.filter((side) => who(side).name).map((side) => (
+        <div key={side} ref={(el) => host.hold(side, el)} className="absolute left-0 top-0 z-[5] max-w-[40%] rounded-full bg-black/70 px-2.5 py-0.5 text-center text-[11px] font-black uppercase leading-tight text-white opacity-0 sm:text-sm" style={{ borderBottom: `3px solid ${who(side).color}` }}>
           <span dir="auto" className="block truncate">{who(side).name}</span>
         </div>
       ))}
