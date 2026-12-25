@@ -4944,6 +4944,25 @@
     "popcorn": "Pop-corn",
     "violin": "Mini violon",
     "fakeTears": "Fausses larmes",
-    "slowClap": "Applaudissement lent"
+    "clown": "Clown",
+    "nobodyWanted": "Personne d’autre n’en voulait.",
+    "allThatMoney": "Tout cet argent pour ça ?",
+    "pubTeam": "Une équipe de quartier te battrait.",
+    "lastPlace": "La dernière place te va bien.",
+    "noDefence": "Ta défense est restée à la maison ?",
+    "wakeKeeper": "Réveille ton gardien.",
+    "myBench": "Mon banc te battrait.",
+    "guessing": "Encore au hasard ?",
+    "timeWontHelp": "Plus de temps n’y changera rien.",
+    "fetchBall": "Va chercher le ballon au fond des filets.",
+    "tooEasy": "Trop facile.",
+    "legsShaking": "Tu as les jambes qui tremblent.",
+    "bottleIt": "Tu vas craquer.",
+    "underYourNose": "C’était sous ton nez.",
+    "deleteGame": "Supprime le jeu.",
+    "lucky": "T’as eu de la chance. C’est tout.",
+    "more": "Plus",
+    "everyLanguage": "Chacun le lit dans sa langue.",
+    "theirLanguage": "Affiché dans sa langue"
   }
 }

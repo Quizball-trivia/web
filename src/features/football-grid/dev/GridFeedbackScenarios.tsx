@@ -292,7 +292,7 @@ function Scenario({ scenario }: { scenario: FeedbackScenarioId }) {
       }
       overlay={<>
         <PhaseOverlay state={state} remaining={remaining} copy={copy} starts={starts} />
-        {scenario === 'fb-emotes' && <MatchEmotes source="grid" matchId={state.matchId} selfUserId={SELF} me={mine.look} rival={TTT_RIVAL.look} />}
+        {scenario === 'fb-emotes' && <MatchEmotes source="grid" place={isMyTurn ? 'gridMyTurn' : 'gridTheirTurn'} matchId={state.matchId} selfUserId={SELF} />}
       </>}
     />
   );

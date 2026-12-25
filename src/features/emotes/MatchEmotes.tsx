@@ -10,19 +10,19 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { SmilePlus, VolumeX } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
-import type { AvatarCustomization } from '@/types/game';
 import { EmoteBubble } from './EmoteBubble';
 import { EmoteTray } from './EmoteTray';
-import type { Emote } from './emotes';
+import { LanguageNote } from './LanguageNote';
+import { isEmoteLine, type Emote } from './emotes';
+import type { EmotePlace } from './places';
 import { useMutedEmotes } from './mute';
 import { useMatchEmotes, type EmoteSource, type ShownEmote } from './useEmotes';
 
-type Look = AvatarCustomization | null;
 interface LayerProps {
   matchId: string;
+  /** Where the match is: it decides which emotes are on offer. */
+  place: EmotePlace;
   selfUserId: string;
-  me: Look;
-  rival: Look;
   owned: readonly Emote[];
   shown: readonly ShownEmote[];
   onSend: (kind: Emote) => boolean | void;
@@ -30,14 +30,12 @@ interface LayerProps {
   high?: boolean;
 }
 
-export function MatchEmotes({ source, matchId, selfUserId, me, rival, enabled = true }: { source: EmoteSource; matchId: string; selfUserId: string; me: Look; rival: Look; enabled?: boolean }) {
+export function MatchEmotes({ source, matchId, place, selfUserId, enabled = true }: { source: EmoteSource; matchId: string; place: EmotePlace; selfUserId: string; enabled?: boolean }) {
   const { owned, shown, send } = useMatchEmotes(source, matchId, selfUserId, enabled);
-  return <EmoteLayer matchId={matchId} selfUserId={selfUserId} me={me} rival={rival} owned={owned} shown={shown} onSend={send} high={source === 'grid'} />;
+  return <EmoteLayer matchId={matchId} place={place} selfUserId={selfUserId} owned={owned} shown={shown} onSend={send} high={source === 'grid'} />;
 }
 
-const COLOR = { me: '#1CB0F6', rival: '#FF4B4B' } as const;
-
-export function EmoteLayer({ matchId, selfUserId, me, rival, owned, shown, onSend, high = false }: LayerProps) {
+export function EmoteLayer({ matchId, place, selfUserId, owned, shown, onSend, high = false }: LayerProps) {
   const { t } = useLocale();
   const [muted, setMuted] = useMutedEmotes();
   const [open, setOpen] = useState(false);
@@ -68,7 +66,8 @@ export function EmoteLayer({ matchId, selfUserId, me, rival, owned, shown, onSen
               data-emote-shown={entry.kind}
               data-emote-side={side}
             >
-              <Sized high={high}>{(px) => <EmoteBubble kind={entry.kind} customization={side === 'me' ? me : rival} size={px} color={COLOR[side]} mirror={side === 'rival'} />}</Sized>
+              <Sized high={high}>{(px) => <EmoteBubble kind={entry.kind} size={px} />}</Sized>
+              {side === 'me' && isEmoteLine(entry.kind) && <LanguageNote />}
               {side === 'rival' && (
                 <button type="button" onClick={() => setMuted(true)} aria-label={t('emotes.mute')} title={t('emotes.mute')}
                   className="pointer-events-auto absolute -bottom-6 -right-1 grid size-9 place-items-center rounded-full border-2 border-white/20 bg-black/80 text-white">
@@ -104,8 +103,8 @@ export function EmoteLayer({ matchId, selfUserId, me, rival, owned, shown, onSen
                 className="absolute left-0 top-full mt-2 w-[min(320px,calc(100vw-24px))] origin-top-left"
                 initial={{ opacity: 0, scale: 0.9, y: -6 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.12 } }}
               >
-                <EmoteTray owned={owned} matchId={matchId} customization={me} onSend={(kind) => { const sent = onSend(kind); if (sent !== false) setOpen(false); return sent; }}
-                  className="max-h-[calc(100dvh-130px)] overflow-y-auto" />
+                <EmoteTray owned={owned} place={place} matchId={matchId} onSend={(kind) => { const sent = onSend(kind); if (sent !== false) setOpen(false); return sent; }}
+                  className="max-h-[min(400px,calc(100dvh-130px))]" />
               </motion.div>
             )}
           </AnimatePresence>
@@ -115,7 +114,7 @@ export function EmoteLayer({ matchId, selfUserId, me, rival, owned, shown, onSen
   );
 }
 
-/** The disc is measured in pixels: as wide as its place on the screen when it opens. */
+/** Measured in pixels: as wide as its place on the screen when it opens. */
 function Sized({ high, children }: { high: boolean; children: (px: number) => React.ReactNode }) {
   const [px] = useState(() => (typeof window === 'undefined' ? 150 : Math.round(Math.min(window.innerWidth * (high && window.innerWidth < 640 ? 0.24 : 0.3), 190))));
   return <>{children(px)}</>;

@@ -311,7 +311,7 @@ function BiddingRoom({
               {reacting && (
                 <div className="relative shrink-0">
                   {/* Wide: the whole row. Narrow: one button that opens it over the room. */}
-                  <ReactionBar onReact={reacting} muted={muted} onMuted={mute} owned={emotes} matchId={state.matchId} customization={selfCustomization} className="hidden @3xl:flex" />
+                  <ReactionBar onReact={reacting} muted={muted} onMuted={mute} owned={emotes} place="auctionBid" matchId={state.matchId} className="hidden @3xl:flex" />
                   <button
                     type="button"
                     onClick={() => setReactOpen((open) => !open)}
@@ -329,7 +329,7 @@ function BiddingRoom({
                         exit={{ opacity: 0, y: 4 }}
                         className="absolute bottom-full right-0 mb-2 w-max max-w-[calc(100vw-1.5rem)] rounded-3xl border-2 border-white/10 bg-surface-page-alt/95 p-1 shadow-lg @3xl:hidden"
                       >
-                        <ReactionBar onReact={(kind) => { const sent = reacting(kind); setReactOpen(false); return sent; }} muted={muted} onMuted={mute} owned={emotes} matchId={state.matchId} customization={selfCustomization} className="flex-wrap justify-end" />
+                        <ReactionBar onReact={(kind) => { const sent = reacting(kind); setReactOpen(false); return sent; }} muted={muted} onMuted={mute} owned={emotes} place="auctionBid" matchId={state.matchId} className="flex-wrap justify-end" />
                       </motion.div>
                     )}
                   </AnimatePresence>

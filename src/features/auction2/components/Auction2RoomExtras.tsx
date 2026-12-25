@@ -5,11 +5,11 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Check, Drama, Lightbulb, Lock, Volume2, VolumeX, WifiOff, X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { MessageKey } from '@/lib/i18n/messages';
-import type { AvatarCustomization } from '@/types/game';
-import { AvatarEmote } from '@/features/emotes/AvatarEmote';
 import { EmoteBubble } from '@/features/emotes/EmoteBubble';
+import type { EmotePlace } from '@/features/emotes/places';
+import { LanguageNote } from '@/features/emotes/LanguageNote';
 import { EmoteTray } from '@/features/emotes/EmoteTray';
-import { isEmote, isEmoteMove } from '@/features/emotes/emotes';
+import { EMOTE_FACE, isEmote, isEmoteLine, isEmoteFace } from '@/features/emotes/emotes';
 import { formatMoney } from '@/features/auction/data';
 import { POS_COLORS, poppins } from '@/features/auction/constants/auction.constants';
 import {
@@ -106,7 +106,7 @@ export function GuessPanel({ lot, held, scoutPoints, onGuess }: {
  * The three faces everybody has, the word emotes (locked until they are bought) and the mute switch. A sent reaction
  * locks the row for two seconds: the server takes one in that long. Whoever has Dark Arts emotes gets a button for them.
  */
-export function ReactionBar({ onReact, muted, onMuted, owned, matchId, customization = null, opens = 'up', className = '' }: {
+export function ReactionBar({ onReact, muted, onMuted, owned, matchId, place, opens = 'up', className = '' }: {
   /** False: not sent (too soon after the last one). */
   onReact: (kind: Auction2ReactionKind) => boolean | void;
   muted: boolean;
@@ -114,8 +114,8 @@ export function ReactionBar({ onReact, muted, onMuted, owned, matchId, customiza
   /** Everything this manager may send, once he has bought any. */
   owned?: readonly Auction2ReactionKind[];
   matchId: string;
-  /** This manager's look, for the emotes his avatar acts out. */
-  customization?: AvatarCustomization | null;
+  /** Where the match is. The words about a price are only for the bidding. */
+  place: Extract<EmotePlace, `auction${string}`>;
   /** Which way there is room for the emotes. */
   opens?: 'up' | 'down';
   className?: string;
@@ -138,7 +138,7 @@ export function ReactionBar({ onReact, muted, onMuted, owned, matchId, customiza
   }, [askedLocked]);
   return (
     <div className={`relative flex items-center gap-1 ${className}`} role="group" aria-label={t('auction2.reactions')}>
-      {ROW_REACTIONS.map((kind) => {
+      {(place === 'auctionBid' ? ROW_REACTIONS : FREE_REACTIONS).map((kind) => {
         const locked = !(FREE_REACTIONS as readonly string[]).includes(kind) && !owned?.includes(kind);
         const name = t(REACTION_LABEL[kind]);
         return (
@@ -191,7 +191,7 @@ export function ReactionBar({ onReact, muted, onMuted, owned, matchId, customiza
         {trayOpen && emotes.length > 0 && (
           <motion.div initial={{ opacity: 0, y: 8, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
             className={`absolute z-20 w-[min(320px,calc(100vw-24px))] ${opens === 'up' ? 'bottom-full right-0 mb-2 origin-bottom-right' : 'left-1/2 top-full -ml-[min(160px,calc(50vw-12px))] mt-2 origin-top'}`}>
-            <EmoteTray owned={emotes} matchId={matchId} customization={customization} className={`overflow-y-auto ${opens === 'up' ? 'max-h-[max(180px,min(56vh,calc(100dvh-380px)))]' : 'max-h-[56vh]'}`}
+            <EmoteTray owned={emotes} place={place} matchId={matchId} className={opens === 'up' ? 'max-h-[max(200px,min(400px,calc(100dvh-380px)))]' : 'max-h-[min(400px,56vh)]'}
               onSend={(kind) => {
                 if (onReact(kind) === false) return false;
                 setSentAt(Date.now()); setCooling(true); setTrayOpen(false);
@@ -211,12 +211,12 @@ export function ReactionBar({ onReact, muted, onMuted, owned, matchId, customiza
 }
 
 /** One reaction as it shows at a seat (or in a league list): a face, or a called word on its own colour. */
-export function ReactionChip({ kind, large = false, customization = null, color }: { kind: Auction2ReactionKind; large?: boolean; /** The sender's look and colour. */ customization?: AvatarCustomization | null; color?: string }) {
+export function ReactionChip({ kind, large = false, mine = false }: { kind: Auction2ReactionKind; large?: boolean; /** Sent from this screen. */ mine?: boolean; }) {
   const { t } = useLocale();
   const [wide] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 720);
   if (isEmote(kind)) return large
-    ? <EmoteBubble kind={kind} customization={customization} color={color} size={wide ? 116 : 92} />
-    : isEmoteMove(kind) ? <AvatarEmote kind={kind} customization={customization} color={color} size={52} />
+    ? <><EmoteBubble kind={kind} size={wide ? 116 : 92} />{mine && isEmoteLine(kind) && <span className="absolute bottom-full left-0"><LanguageNote table className="mb-1" /></span>}</>
+    : isEmoteFace(kind) ? <span className="text-xl" role="img" aria-label={t(REACTION_LABEL[kind])}>{EMOTE_FACE[kind]}</span>
       : <span className="text-xs text-white" style={heavy}>{t(REACTION_LABEL[kind])}</span>;
   const face = REACTION_FACE[kind];
   if (face) return <span className={large ? 'text-4xl drop-shadow-lg @2xl:text-5xl' : 'text-xl'} role="img" aria-label={t(REACTION_LABEL[kind])}>{face}</span>;

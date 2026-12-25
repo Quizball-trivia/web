@@ -222,10 +222,10 @@ export function Auction2TournamentScreen({
           <LeagueControls
             key={state.matchId}
             state={state}
+            playing={stage.kind === 'matchday' || stage.kind === 'semis' || stage.kind === 'semiShootout' || stage.kind === 'final' || stage.kind === 'shootout'}
             selfSeatId={selfSeat.seatId}
             onSpeed={onSpeed}
             emotes={emotes}
-            selfCustomization={selfCustomization}
             onReact={onReact}
             reactions={reactions}
           />

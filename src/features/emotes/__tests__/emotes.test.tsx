@@ -16,11 +16,12 @@ vi.mock('@/contexts/LocaleContext', () => ({ useLocale: () => ({ locale: 'en', t
 
 import { AUCTION2_REACTIONS } from '@/features/auction2/types';
 import { MatchEmotes } from '../MatchEmotes';
-import { EMOTES, EMOTE_LINES, EMOTE_MOVES, EMOTE_TEXT } from '../emotes';
-import { MOVE_S, MOVE_STILL, moveAt } from '../moves';
+import { EMOTES, EMOTE_LINES, EMOTE_FACES, EMOTE_TEXT } from '../emotes';
+import { emotePlaceOf } from '@/features/zone-match/emotePlace';
+import { EMOTE_PLACES, GENERAL_EMOTES, SUGGESTED, emotesAt, type EmotePlace } from '../places';
 
 const say = (event: string, data: unknown) => act(() => { for (const handler of [...(wire.handlers.get(event) ?? [])]) handler(data); });
-const mount = (enabled = true) => render(<MatchEmotes source="room" matchId="m1" selfUserId="me" me={null} rival={null} enabled={enabled} />);
+const mount = (enabled = true, place: EmotePlace = 'auctionBid') => render(<MatchEmotes source="room" matchId="m1" place={place} selfUserId="me" enabled={enabled} />);
 const owned = (kinds: string[]) => say('match:emotes', { source: 'room', matchId: 'm1', owned: kinds });
 const emote = (userId: string, kind: string, over: object = {}) => say('match:emote', { source: 'room', matchId: 'm1', userId, kind, at: `${userId}${kind}`, ...over });
 const shown = (side: string) => document.querySelector(`[data-emote-side="${side}"]`)?.getAttribute('data-emote-shown') ?? null;
@@ -69,6 +70,7 @@ describe('Dark Arts emotes in a match', () => {
     const sent = () => wire.emit.mock.calls.filter(([event]) => event === 'match:emote_send');
     expect(sent()).toEqual([['match:emote_send', { source: 'room', matchId: 'm1', kind: 'robbed' }]]);
     if (button()!.getAttribute('aria-expanded') === 'false') fireEvent.click(button()!);
+    expect(document.querySelector('[data-emote-top] [data-emote="robbed"]')).toBeNull();
     expect(document.querySelector<HTMLButtonElement>('[data-emote="robbed"]')!.disabled).toBe(true);
     fireEvent.click(document.querySelector('[data-emote="yawn"]')!);
     expect(sent()).toHaveLength(1);
@@ -89,20 +91,72 @@ describe('Dark Arts emotes in a match', () => {
   });
 });
 
+describe('each place has its own emotes', () => {
+  const places = Object.keys(EMOTE_PLACES) as EmotePlace[];
+  it('offers four in every place, no two places the same, and never twice', () => {
+    const tops = places.map((place) => emotesAt(place, EMOTES).top);
+    for (const [i, place] of places.entries()) {
+      const { top, more } = emotesAt(place, EMOTES);
+      expect(top).toEqual(EMOTE_PLACES[place].slice(0, SUGGESTED));
+      expect(new Set([...top, ...more]).size).toBe(top.length + more.length);
+      expect(tops.filter((other) => other.join() === tops[i].join())).toHaveLength(1);
+    }
+  });
+  it('every emote is at home somewhere, and a price line only in the Auction', () => {
+    const all = new Set([...places.flatMap((place) => [...EMOTE_PLACES[place]] as string[]), ...GENERAL_EMOTES]);
+    expect([...EMOTES].filter((kind) => !all.has(kind))).toEqual([]);
+    for (const place of places.filter((name) => !name.startsWith('auction'))) {
+      const { top, more } = emotesAt(place, EMOTES);
+      for (const kind of ['robbed', 'too_broke', 'nobody_wanted', 'all_that_money'] as const) expect([...top, ...more], place).not.toContain(kind);
+    }
+  });
+  it('a said line gives its spot to the next one; a small pack is filled up with general ones', () => {
+    const { top, more } = emotesAt('kickoffPenalties', EMOTES, ['legs_shaking']);
+    expect(top).toEqual(['bottle_it', 'google', 'popcorn', 'guessing']);
+    expect(more.at(-1)).toBe('legs_shaking');
+    expect(emotesAt('kickoffGoal', ['robbed', 'fetch_ball', 'yawn'])).toEqual({ top: ['fetch_ball', 'yawn'], more: [] });
+  });
+  it('an open tray does not change when the game moves on', () => {
+    const view = mount(true, 'kickoffQuestion');
+    owned([...EMOTES]);
+    fireEvent.click(button()!);
+    view.rerender(<MatchEmotes source="room" matchId="m1" place="kickoffGoal" selfUserId="me" />);
+    expect(document.querySelector('[data-emote-tray]')!.getAttribute('data-emote-place')).toBe('kickoffQuestion');
+  });
+  it('Kickoff: a goal of his own stays one until the next question; the rival’s is not one', () => {
+    const goal = (scorer: 'player' | 'opponent') => ({ kind: 'goal', scorer }) as never;
+    const at = (over: object) => emotePlaceOf({ stage: 'play', battleStep: 'mcq', outcome: null, lastOutcome: null, score: { player: 0, opponent: 0 }, ...over } as never);
+    expect(at({ stage: 'draft' })).toBe('kickoffStart');
+    expect(at({})).toBe('kickoffQuestion');
+    expect(at({ battleStep: 'outcome', outcome: goal('player') })).toBe('kickoffGoal');
+    expect(at({ battleStep: 'category', lastOutcome: goal('player') })).toBe('kickoffGoal');
+    expect(at({ battleStep: 'mcq', lastOutcome: goal('player') })).toBe('kickoffQuestion');
+    expect(at({ battleStep: 'outcome', outcome: goal('opponent') })).toBe('kickoffQuestion');
+    expect(at({ stage: 'shootout' })).toBe('kickoffPenalties');
+    expect(at({ stage: 'shootout', battleStep: 'outcome', outcome: goal('player') })).toBe('kickoffGoal');
+  });
+  it('tells a player three times that his line is read in another language', () => {
+    vi.useFakeTimers();
+    try {
+      mount();
+      for (let n = 0; n < 4; n += 1) {
+        emote('me', 'robbed', { at: `n${n}` });
+        const last = [...document.querySelectorAll('[data-emote-side="me"]')].at(-1)!;
+        expect(last.querySelector('[data-emote-language-note]') !== null, `line ${n + 1}`).toBe(n < 3);
+        act(() => { vi.advanceTimersByTime(3_500); });
+      }
+      emote('rival', 'robbed');
+      expect(document.querySelector('[data-emote-side="rival"] [data-emote-language-note]')).toBeNull();
+    } finally { vi.useRealTimers(); }
+  });
+});
+
 describe('the lists', () => {
   it('the Auction takes every one of them, and each has its words', () => {
     for (const kind of EMOTES) {
       expect(AUCTION2_REACTIONS).toContain(kind);
       expect(EMOTE_TEXT[kind]).toMatch(/^emotes\./);
     }
-    expect(EMOTES).toHaveLength(EMOTE_LINES.length + EMOTE_MOVES.length);
-  });
-
-  it('every move has a finite pose at every moment', () => {
-    const numbers = (value: unknown): number[] => (typeof value === 'number' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(numbers) : []);
-    for (const kind of EMOTE_MOVES) {
-      for (let t = 0; t <= MOVE_S + 1; t += 0.05) expect(numbers(moveAt(kind, t)).every(Number.isFinite), `${kind} at ${t}`).toBe(true);
-      expect(numbers(moveAt(kind, MOVE_STILL[kind])).length).toBeGreaterThan(0);
-    }
+    expect(EMOTES).toHaveLength(EMOTE_LINES.length + EMOTE_FACES.length);
   });
 });

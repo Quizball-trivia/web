@@ -22,7 +22,7 @@ import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { squadCount } from '../logic';
 import { REACTION_SHOWN_MS, saleVerdict } from '../pace';
 import { useShownReactions } from '../useShownReactions';
-import { isEmote } from '@/features/emotes/emotes';
+import { isEmoteLine } from '@/features/emotes/emotes';
 import { ReactionChip } from './Auction2RoomExtras';
 import { SALE_LANDS_S, beatenSlump, confettiBurst, hashSeed, runnerUpSeatId } from '../saleMoment';
 import { styleEffect, styleName } from '../managers';
@@ -295,9 +295,9 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         // (A long line at the end of the row stays on the screen.)
         const half = react.offsetWidth / 2 + 6;
         const overHead = Math.min(Math.max(head.x, half), Math.max(half, (root.current?.clientWidth ?? 1e4) - half));
-        // Beside his head where the board leaves no room above it; a line or an acted emote is too wide for that, and goes over the board.
-        const emote = isEmote(react.firstElementChild?.getAttribute('data-auction-reaction') ?? '');
-        react.style.transform = layout.squad && !emote
+        // Beside his head where the board leaves no room above it; a line is too wide for that, and goes over the board.
+        const line = isEmoteLine(react.firstElementChild?.getAttribute('data-auction-reaction') ?? '');
+        react.style.transform = layout.squad && !line
           ? `translate3d(${(head.x + (feet.y - head.y) * 0.2).toFixed(1)}px, ${(head.y - (feet.y - head.y) * 0.02).toFixed(1)}px, 0) translate(0, -50%)`
           : `translate3d(${overHead.toFixed(1)}px, ${(head.y - (feet.y - head.y) * 0.16).toFixed(1)}px, 0) translate(-50%, -100%)`;
       }
@@ -516,7 +516,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
                   transition={{ duration: 0.45, ease: 'easeOut' }}
                   data-auction-reaction={shown.kind}
                 >
-                  <ReactionChip kind={shown.kind} large customization={customizations[index]} color={colors[index]} />
+                  <ReactionChip kind={shown.kind} large mine={seat.seatId === selfSeatId} />
                 </motion.div>
               )}
             </AnimatePresence>

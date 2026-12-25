@@ -10,13 +10,6 @@ import { randomBotAvatar } from '@/features/auction/data/botAvatars';
 import { POS_COLORS, poppins } from '@/features/auction/constants/auction.constants';
 import type { Auction2Footballer, Auction2Seat, PositionGroup } from '../types';
 
-/**
- * How a manager looks. Every seat without a stored avatar gets a generated one, the same way for everyone, so an avatar
- * never gives away who is a real player.
- */
-export const seatLook = (seat: Auction2Seat, selfCustomization?: AvatarCustomization | null): AvatarCustomization => (
-  (seat.avatarCustomization as AvatarCustomization | null) ?? selfCustomization ?? randomBotAvatar(seat.seatId));
-
 /** Small shared pieces of the Auction 2.0 screens. */
 
 export function SeatAvatar({
@@ -29,7 +22,11 @@ export function SeatAvatar({
   /** The viewer's own avatar, used for his seat when the server sent none. */
   selfCustomization?: AvatarCustomization | null;
 }) {
-  const customization = seatLook(seat, selfCustomization);
+  // Every seat without a stored avatar gets a generated one, the same way for
+  // everyone, so an avatar never gives away who is a real player.
+  const customization = (seat.avatarCustomization as AvatarCustomization | null)
+    ?? selfCustomization
+    ?? randomBotAvatar(seat.seatId);
   return (
     <div
       className="shrink-0 overflow-hidden rounded-full bg-white/10"

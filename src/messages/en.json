@@ -4944,6 +4944,25 @@
     "popcorn": "Popcorn",
     "violin": "Tiny violin",
     "fakeTears": "Fake tears",
-    "slowClap": "Slow clap"
+    "clown": "Clown",
+    "nobodyWanted": "Nobody else wanted him.",
+    "allThatMoney": "All that money for this?",
+    "pubTeam": "A pub team would beat yours.",
+    "lastPlace": "Last place suits you.",
+    "noDefence": "Did your defence stay home?",
+    "wakeKeeper": "Wake your keeper up.",
+    "myBench": "My bench would beat you.",
+    "guessing": "Guessing again?",
+    "timeWontHelp": "More time won't help you.",
+    "fetchBall": "Go get the ball out of the net.",
+    "tooEasy": "Too easy.",
+    "legsShaking": "Your legs are shaking.",
+    "bottleIt": "You're going to bottle it.",
+    "underYourNose": "It was right under your nose.",
+    "deleteGame": "Delete the game.",
+    "lucky": "You got lucky. That's all.",
+    "more": "More",
+    "everyLanguage": "Everyone reads it in their own language.",
+    "theirLanguage": "Shown in their language"
   }
 }

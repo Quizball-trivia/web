@@ -34,6 +34,7 @@ import { KarmaVersus } from '@/features/karma/KarmaVersus';
 import { KarmaVoteNotice } from '@/features/karma/KarmaParts';
 import { useMatchKarma } from '@/features/karma/useMatchKarma';
 import { MatchEmotes } from '@/features/emotes/MatchEmotes';
+import { emotePlaceOf } from './emotePlace';
 import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
 import { isZoneQueuedMatch } from './queuedMatch';
 import { FullTime, ScreenFrame, showdownFullBody } from './ZoneMatchPrototype';
@@ -585,7 +586,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
           {notices}
         </div>
       )}
-      <MatchEmotes source="room" matchId={snapshot.matchId} selfUserId={snapshot.me.userId} me={seats.player.avatarCustomization} rival={seats.opponent.avatarCustomization} />
+      <MatchEmotes source="room" matchId={snapshot.matchId} place={emotePlaceOf(state)} selfUserId={snapshot.me.userId} />
       <LeaveMatchModal open={leaving} onStay={() => setLeaveAsked(null)} onForfeit={room.leave} karma={karma} />
       {(state.stage === 'showdown' || state.stage === 'idle') && <KarmaVersus karma={karma} you={seats.player.name} rival={seats.opponent.name} />}
       {state.stage !== 'fulltime' && <KarmaVoteNotice karma={karma} />}
@@ -638,7 +639,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
       verdict={verdict}
     />
     </GoalReplayGate>
-    <MatchEmotes source="room" matchId={snapshot.matchId} selfUserId={snapshot.me.userId} me={seats.player.avatarCustomization} rival={seats.opponent.avatarCustomization} />
+    <MatchEmotes source="room" matchId={snapshot.matchId} place={(verdict ? verdict.winner === 'player' : view.match.score.player > view.match.score.opponent) ? 'won' : 'lost'} selfUserId={snapshot.me.userId} />
     </ZoneMatchSeedContext.Provider>
     </ZoneLoadoutsContext.Provider>
   );

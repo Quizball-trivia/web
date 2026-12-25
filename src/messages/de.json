@@ -4944,6 +4944,25 @@
     "popcorn": "Popcorn",
     "violin": "Winzige Geige",
     "fakeTears": "Falsche Tränen",
-    "slowClap": "Langsamer Applaus"
+    "clown": "Clown",
+    "nobodyWanted": "Den wollte sonst keiner.",
+    "allThatMoney": "So viel Geld für das hier?",
+    "pubTeam": "Jede Thekenmannschaft schlägt dich.",
+    "lastPlace": "Der letzte Platz steht dir.",
+    "noDefence": "Ist deine Abwehr zu Hause geblieben?",
+    "wakeKeeper": "Weck mal deinen Torwart.",
+    "myBench": "Meine Ersatzbank schlägt dich.",
+    "guessing": "Schon wieder geraten?",
+    "timeWontHelp": "Mehr Zeit hilft dir auch nicht.",
+    "fetchBall": "Hol den Ball aus dem Netz.",
+    "tooEasy": "Viel zu leicht.",
+    "legsShaking": "Dir zittern die Knie.",
+    "bottleIt": "Dir versagen gleich die Nerven.",
+    "underYourNose": "Es lag direkt vor deiner Nase.",
+    "deleteGame": "Lösch das Spiel.",
+    "lucky": "Du hattest Glück. Mehr nicht.",
+    "more": "Mehr",
+    "everyLanguage": "Jeder liest es in seiner Sprache.",
+    "theirLanguage": "Erscheint in der Sprache des Gegners"
   }
 }

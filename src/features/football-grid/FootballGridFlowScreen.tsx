@@ -18,6 +18,7 @@ import { AlertTriangle, Check, Clock3, Flag, LoaderCircle, SkipForward, UserRoun
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
 import { MatchEmotes } from '@/features/emotes/MatchEmotes';
+import type { EmotePlace } from '@/features/emotes/places';
 import { KarmaVoteNotice } from '@/features/karma/KarmaParts';
 import { useMatchKarma } from '@/features/karma/useMatchKarma';
 import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
@@ -3120,9 +3121,8 @@ export function FootballGridFlowScreen() {
   // Asked about one running board: it closes when that board ends, and never carries over to the next one of the series.
   const [quitMatchId, setQuitMatchId] = useState<string | null>(null);
   const karma = useMatchKarma('grid', liveState?.matchId ?? grid.state?.matchId, source === 'matchmaking');
-  const emotesFor = (matchId: string) => selfUserId && (
-    <MatchEmotes source="grid" matchId={matchId} selfUserId={selfUserId} enabled={source === 'matchmaking'}
-      me={player.avatarCustomization ?? { base: player.avatar }} rival={grid.opponent?.avatarCustomization ?? { base: grid.opponent?.avatarUrl ?? undefined }} />
+  const emotesFor = (matchId: string, place: EmotePlace) => selfUserId && (
+    <MatchEmotes source="grid" matchId={matchId} place={place} selfUserId={selfUserId} enabled={source === 'matchmaking'} />
   );
   const showQuit = quitMatchId !== null && quitMatchId === liveState?.matchId && liveState.phase !== 'terminal';
   // The match this player has already seen the showdown intro for.
@@ -3542,7 +3542,7 @@ export function FootballGridFlowScreen() {
     const accepted = Boolean(grid.rematch?.acceptedUserIds.includes(selfUserId));
     return (
       <FriendlyStage players={stagePlayers} winner={grid.state.winnerUserId ?? null}>
-      {emotesFor(grid.completed.matchId)}
+      {emotesFor(grid.completed.matchId, (seriesDone ? seriesDone.winnerUserId === selfUserId : won) ? 'won' : 'lost')}
       <main className="min-h-dvh overflow-y-auto bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 py-10 text-white" style={GRID_BACKGROUND_STYLE}>
         <div className="mx-auto max-w-3xl text-center font-poppins">
           <div className="mx-auto max-w-xl">
@@ -3755,7 +3755,7 @@ export function FootballGridFlowScreen() {
   );
   const chrome = (
     <>
-      {emotesFor(state.matchId)}
+      {emotesFor(state.matchId, state.phase === 'turn' && state.currentPlayerUserId !== selfUserId ? 'gridTheirTurn' : 'gridMyTurn')}
       <AuctionLeaveControl ariaLabel={copy.quit} onClick={() => setQuitMatchId(liveState?.matchId ?? null)} />
       <AuctionAudioControl />
       <LeaveMatchModal open={showQuit} onStay={() => setQuitMatchId(null)} onForfeit={() => grid.actions.forfeit()} karma={karma} />
