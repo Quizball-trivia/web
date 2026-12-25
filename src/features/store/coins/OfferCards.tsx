@@ -79,10 +79,23 @@ function useTease(row: RefObject<HTMLElement | null>, bundles: number, packs: nu
   return reduce ? -1 : turn;
 }
 
-function Price({ label, disabled }: { label: string; disabled: boolean }) {
+/** What a reduced offer costs without its launch price; null when nothing is reduced (or the device's store sets the price). */
+export function fullPrice(offer: RealMoneyOffer | undefined): string | null {
+  if (nativeStore || !offer?.launch || offer.launch.thenPriceCents <= offer.quote.priceCents) return null;
+  return formatUsd(offer.launch.thenPriceCents);
+}
+
+/** The full price struck through, before the price paid now. The launch note beside it says both in words, so it is not read out. */
+export function StruckPrice({ price, className }: { price: string | null; className?: string }) {
+  if (!price) return null;
+  return <s aria-hidden dir="ltr" data-full-price className={cn("font-semibold tabular-nums decoration-2 [text-decoration-color:#E11D48]", className)}>{price}</s>;
+}
+
+function Price({ label, full = null, disabled }: { label: string; full?: string | null; disabled: boolean }) {
   return (
-    <span className={cn(css.price, "relative flex min-h-10 w-full items-center justify-center overflow-hidden rounded-[12px] bg-brand-yellow px-1.5 py-1 text-center tabular-nums text-black sm:min-h-11", label.length > 9 ? "text-[11px] sm:text-[15px]" : "text-[15px] sm:text-[17px]", disabled && "opacity-50")} style={{ ...H, fontWeight: 700, lineHeight: 1.15 }}>
-      {label}
+    <span className={cn(css.price, "relative flex min-h-10 w-full items-center justify-center gap-2 overflow-hidden rounded-[12px] bg-brand-yellow px-1.5 py-1 text-center tabular-nums text-black sm:min-h-11", label.length > 9 ? "text-[11px] sm:text-[15px]" : "text-[15px] sm:text-[17px]", disabled && "opacity-50")} style={{ ...H, fontWeight: 700, lineHeight: 1.15 }}>
+      <StruckPrice price={full} className="text-[0.82em] text-black/65" />
+      {full ? <span>{label}</span> : label}
     </span>
   );
 }
@@ -224,7 +237,7 @@ function BundleOffer({ chest, offer, price, disabled, tease = false, index = 0, 
             </span>
           )}
           <span className="mt-auto flex flex-col gap-1.5 pt-0.5 @[400px]:mt-0">
-            {!claimed && <Price label={price} disabled={disabled} />}
+            {!claimed && <Price label={price} full={fullPrice(offer)} disabled={disabled} />}
             {launch && <span className="text-center text-[10px] font-semibold leading-tight text-white/80 @[400px]:text-[12px]" data-launch>{launch}</span>}
             {claimed && toxic && <Price label={t("store.equip")} disabled={false} />}
           </span>

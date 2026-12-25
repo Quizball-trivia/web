@@ -25,7 +25,7 @@ import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
 import { useModalFocus } from "@/features/awards/ceremony/modal";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { ChestContentsList, H, LineIcon, RarityChip, TIER_NAME_KEY, useLineText } from "./ChestContents";
-import { CoinStage, OfferRows, useLaunchNote } from "./OfferCards";
+import { CoinStage, OfferRows, useLaunchNote, StruckPrice, fullPrice } from "./OfferCards";
 import { TOXIC, TOXIC_CELEBRATIONS, TOXIC_EMOTES, TOXIC_REEL } from "@/features/store/toxic/catalog";
 import { ToxicContents } from "@/features/store/toxic/ToxicContents";
 import { ToxicStage } from "@/features/store/toxic/ToxicStage";
@@ -260,7 +260,7 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, locked = busy,
             <button type="button" onClick={() => onConfirm(needsPick ? choice : null)} disabled={busy || (needsPick && !picked)}
               className="flex h-12 w-full items-center justify-center gap-2 rounded-[16px] text-[15px] uppercase text-white transition-opacity disabled:opacity-50"
               style={{ ...H, backgroundColor: PURPLE }} data-rm-continue>
-              {busy && <Loader2 className="size-4 animate-spin" />}<span>{t("store.rm.continue")} · <bdi dir="ltr">{nativeStore ? device.price(quote.productSlug) : formatUsd(quote.priceCents)}</bdi></span>
+              {busy && <Loader2 className="size-4 animate-spin" />}<span>{t("store.rm.continue")} · <StruckPrice price={fullPrice(pending.offer)} className="me-1.5 text-[0.85em] text-white/75 [text-decoration-color:#fff]" /><bdi dir="ltr">{nativeStore ? device.price(quote.productSlug) : formatUsd(quote.priceCents)}</bdi></span>
             </button>
             {launch && <p className="mt-2 text-center text-[12px] font-medium leading-tight text-white/70" data-launch>{launch}</p>}
             </div>

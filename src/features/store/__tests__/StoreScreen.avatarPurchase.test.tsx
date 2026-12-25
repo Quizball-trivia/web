@@ -54,7 +54,8 @@ vi.mock("@/stores/auth.store", () => {
 const { ApiError } = await import("@/lib/api/api");
 const { StoreScreen } = await import("../StoreScreen");
 
-function renderStore() {
+function renderStore(section = "jerseys") {
+  window.history.replaceState(null, "", section ? `/store#${section}` : "/store");
   const client = new QueryClient();
   client.invalidateQueries = mocks.invalidate as never;
   return render(<QueryClientProvider client={client}><StoreScreen /></QueryClientProvider>);
@@ -93,11 +94,11 @@ it("lists no Cup Draw, no Shmanini packs and no Season Pass while their switches
 });
 
 it("shows the groups as tabs with the first one open", () => {
-  const { container } = renderStore();
-  const kit = container.querySelector('[data-store-group="kitBag"]')!;
+  const { container } = renderStore("");
+  const first = container.querySelector('[data-store-group="celebrations"]')!;
   expect(container.querySelector('[data-dressing-nav="premium"]')).toBeNull();
-  expect(kit).toHaveAttribute("aria-pressed", "true");
-  expect(container.querySelector('[data-dressing-section="jerseys"]')).toBeVisible();
+  expect(first).toHaveAttribute("aria-pressed", "true");
+  expect(container.querySelector('[data-dressing-section="celebrations"]')).toBeVisible();
   // Nothing of the Toxic Cards while none are on sale.
   expect(container.querySelector('[data-store-group="toxic"]')).toBeNull();
 });
