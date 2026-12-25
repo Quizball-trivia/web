@@ -6,9 +6,9 @@ import { duelCopy } from "../duel.copy";
 import type { PistasDuelView } from "../duel.views";
 
 const seat = (patch: Partial<PistasDuelView["seats"][number]> = {}) => ({ locked: false, passed: false, wrong: null, ...patch });
-const board = (patch: Partial<PistasDuelView>) => {
+const board = (patch: Partial<PistasDuelView>, mySeat: 0 | 1 = 0) => {
   const view = { phase: "clue", round: 0, totalRounds: 5, clue: 2, ceiling: 10, pointsInPlay: 9, clues: [], seats: [seat(), seat()], settled: null, scores: [0, 0], ...patch } as unknown as PistasDuelView;
-  return render(<PistasDuelBoard view={view} mySeat={0} names={["Me", "Zorvath"]} copy={duelCopy("en")} locale="en" finished={false} onGuess={vi.fn()} onPass={vi.fn()} />);
+  return render(<PistasDuelBoard view={view} mySeat={mySeat} names={mySeat === 0 ? ["Me", "Zorvath"] : ["Zorvath", "Me"]} copy={duelCopy("en")} locale="en" finished={false} onGuess={vi.fn()} onPass={vi.fn()} />);
 };
 
 describe("PistasDuelBoard: asking for the next clue", () => {
@@ -23,6 +23,11 @@ describe("PistasDuelBoard: asking for the next clue", () => {
     board({ seats: [seat({ passed: true }), seat()] });
     expect(screen.getByRole("button", { name: "Waiting for Zorvath…" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Next clue" })).toBeNull();
+  });
+
+  it("names the rival from the second seat too", () => {
+    board({ seats: [seat(), seat({ passed: true })] }, 1);
+    expect(screen.getByRole("button", { name: "Waiting for Zorvath…" })).toBeDisabled();
   });
 
   it("does the same at the last clue, where the button skips the player", () => {
