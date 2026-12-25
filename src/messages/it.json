@@ -225,6 +225,41 @@
     "levelDetails": "Dettagli livello"
   },
   "store": {
+    "toxic": {
+      "set": {
+        "auction": "Frasi da asta",
+        "match": "Frasi da partita",
+        "whistle": "Dopo il fischio",
+        "faces": "Faccine"
+      },
+      "tagline": "{celebrations} esultanze. {emotes} emote. Zero rispetto.",
+      "goals": "Dopo il gol",
+      "goalsSub": "Segni in Kickoff e il rivale soffre. Equipaggiane una.",
+      "moments": "Grandi momenti",
+      "momentsSub": "Le tue partono da sole quando arriva il momento.",
+      "emotesSub": "Mandale in ogni partita classificata. Il rivale le legge nella sua lingua.",
+      "onGoal": "Quando segni",
+      "lines": "{count} emote",
+      "auto": "Parte da sola",
+      "ready": "Pronte nelle tue partite",
+      "wholePack": "Il pacchetto completo",
+      "equippedNote": "{name} parte dopo il tuo prossimo gol. Le altre aspettano il loro momento.",
+      "choose": "Scegli cosa parte dopo i tuoi gol"
+    },
+    "offer": {
+      "fan": "Gioca la prossima con i tuoi colori.",
+      "toxicRival": "Te l’hanno fatto. Ricambia.",
+      "toxicLocked": "Quella che volevi è qui.",
+      "toxic": "Fai male al prossimo.",
+      "see": "Guarda"
+    },
+    "filter": {
+      "label": "Mostra",
+      "all": "Tutte",
+      "clubs": "Club",
+      "countries": "Nazionali",
+      "other": "Divertenti"
+    },
     "gameItemsTitle": "Oggetti di gioco",
     "search": {
       "label": "Cerca nel negozio",
@@ -498,6 +533,8 @@
     "kit_boots_teen_pink_24": "Rosa giovanile '24",
     "kit_boots_kite_flyer_25": "Aquilone volante '25",
     "rm": {
+      "toxicCards": "Carte Tossiche",
+      "launch": "Prezzo di lancio fino al {date}, poi {price}",
       "title": "Monete",
       "subtitle": "Acquista monete con denaro reale · pagamento sicuro con Stripe",
       "coins": "{count} monete",
@@ -591,10 +628,11 @@
     "priceChanged": "Il prezzo è cambiato. Controllalo e riprova.",
     "coinDebt": "{coins} monete da restituire per un rimborso",
     "dressingRoom": {
+      "toxic": "Carte Tossiche",
       "kitBag": "Borsone",
       "look": "Look",
       "playerCard": "Carta giocatore",
-      "matchDay": "Giornata della partita",
+      "matchDay": "Partita",
       "sections": "Sezioni del negozio",
       "more": "Tutte le {count} sezioni"
     }
@@ -3369,7 +3407,6 @@
     "startsFinal": "La finale inizia tra",
     "speedTitle": "Velocità del campionato",
     "speedHost": "Impostata dall'host: {name}",
-    "emotesLocked": "Le emote con testo sono bloccate. Presto nel negozio.",
     "emoteLockedLabel": "{name}: bloccata",
     "silentTitle": "Asta silenziosa",
     "silentIntro": "Scrivi la tua cifra. Nessuno vede le altre e la più alta se lo prende.",
@@ -5003,6 +5040,11 @@
     "earned": "{delta} karma"
   },
   "emotes": {
+    "greatSave": "Gran parata!",
+    "tooSlow": "Troppo lento!",
+    "mySquare": "Casella mia!",
+    "soClose": "C’eri quasi!",
+    "lockedHint": "Questa non ce l’hai ancora. È nel negozio.",
     "title": "Emote",
     "mute": "Silenzia le emote",
     "unmute": "Mostra le emote",

@@ -225,6 +225,41 @@
     "levelDetails": "Detalhes do nível"
   },
   "store": {
+    "toxic": {
+      "set": {
+        "auction": "Papo de leilão",
+        "match": "Papo de jogo",
+        "whistle": "Depois do apito",
+        "faces": "Carinhas"
+      },
+      "tagline": "{celebrations} comemorações. {emotes} emotes. Zero respeito.",
+      "goals": "Depois do gol",
+      "goalsSub": "Você marca no Kickoff e o rival sofre. Equipe uma.",
+      "moments": "Grandes momentos",
+      "momentsSub": "As suas aparecem sozinhas na hora certa.",
+      "emotesSub": "Mande em qualquer partida ranqueada. O rival lê no idioma dele.",
+      "onGoal": "Quando você marca",
+      "lines": "{count} emotes",
+      "auto": "Aparece sozinha",
+      "ready": "Prontos nas suas partidas",
+      "wholePack": "O pacote completo",
+      "equippedNote": "{name} aparece depois do seu próximo gol. As outras esperam a vez delas.",
+      "choose": "Escolha o que aparece depois dos seus gols"
+    },
+    "offer": {
+      "fan": "Jogue a próxima com as suas cores.",
+      "toxicRival": "Fizeram com você. Dê o troco.",
+      "toxicLocked": "O que você queria está aqui.",
+      "toxic": "Faça o próximo sofrer.",
+      "see": "Ver"
+    },
+    "filter": {
+      "label": "Mostrar",
+      "all": "Todas",
+      "clubs": "Clubes",
+      "countries": "Seleções",
+      "other": "Divertidas"
+    },
     "gameItemsTitle": "Itens de jogo",
     "search": {
       "label": "Buscar na loja",
@@ -498,6 +533,8 @@
     "kit_boots_teen_pink_24": "Rosa teen '24",
     "kit_boots_kite_flyer_25": "Voo de pipa '25",
     "rm": {
+      "toxicCards": "Cartas Tóxicas",
+      "launch": "Preço de lançamento até {date}, depois {price}",
       "title": "Moedas",
       "subtitle": "Recarregue com dinheiro real · pagamento seguro pela Stripe",
       "coins": "{count} moedas",
@@ -591,6 +628,7 @@
     "priceChanged": "O preço mudou. Confira e tente de novo.",
     "coinDebt": "{coins} moedas devidas por um reembolso",
     "dressingRoom": {
+      "toxic": "Cartas Tóxicas",
       "kitBag": "Bolsa do uniforme",
       "look": "Visual",
       "playerCard": "Carta do jogador",
@@ -3476,7 +3514,6 @@
     "startsFinal": "A final começa em",
     "speedTitle": "Velocidade da liga",
     "speedHost": "Definida pelo anfitrião: {name}",
-    "emotesLocked": "Os emotes de texto estão bloqueados. Em breve na loja.",
     "emoteLockedLabel": "{name}: bloqueado",
     "silentTitle": "Leilão silencioso",
     "silentIntro": "Escreva o seu número. Ninguém vê os outros, e o maior leva o jogador.",
@@ -5003,6 +5040,11 @@
     "earned": "{delta} de karma"
   },
   "emotes": {
+    "greatSave": "Que defesa!",
+    "tooSlow": "Lento demais!",
+    "mySquare": "Minha casa!",
+    "soClose": "Quase!",
+    "lockedHint": "Você ainda não tem este. Está na loja.",
     "title": "Emotes",
     "mute": "Silenciar emotes",
     "unmute": "Mostrar emotes",

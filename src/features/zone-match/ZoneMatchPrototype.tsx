@@ -584,6 +584,7 @@ export function fullTimeWinner({ score, shootout }: Pick<MatchState, 'score' | '
 /** The live results hero + match stats, as the training match uses them. */
 export function FullTime({
   rankResult,
+  offer,
   state,
   player,
   opponent,
@@ -597,6 +598,8 @@ export function FullTime({
   opponent: ZoneMatchSeat;
   onPlayAgain: () => void;
   rankResult?: React.ReactNode;
+  /** What the Store has for this player, over the buttons. */
+  offer?: React.ReactNode;
   /** What "Play again" does: a new search, or back to the friends room for a rematch. */
   playAgainLabel?: 'findNew' | 'rematch';
   onExit?: () => void;
@@ -700,6 +703,8 @@ export function FullTime({
           >
             {playAgainLabel === 'rematch' ? c.fullTime.rematch : c.fullTime.findNew}
           </button>
+          {/* Under the button: the next match always comes before a purchase. */}
+          {offer}
           {onExit && (
             <button onClick={onExit} className="mx-auto h-11 px-6 text-sm font-semibold uppercase tracking-[0.1em] text-white/60 transition-colors hover:text-white">
               {c.fullTime.exit}

@@ -147,6 +147,22 @@ it("a coin pack opens the same sheet with its price", () => {
   expect(within(sheets[0]!).getByRole("button", { name: /store\.rm\.continue · \$4\.99/ })).toBeEnabled();
 });
 
+it("a link to one bundle opens its buy window once, and drops its word from the address", async () => {
+  mocks.params = "offer=s3_season_set&x=1";
+  renderStore();
+  await waitFor(() => expect(document.querySelectorAll('[data-rm-confirm="s3_season_set"]')).toHaveLength(1));
+  expect(mocks.replace).toHaveBeenCalledTimes(1);
+  expect(mocks.replace).toHaveBeenCalledWith("/store?x=1", { scroll: false });
+});
+
+it("a link to a bundle already bought, or no longer sold, opens nothing", async () => {
+  mocks.params = "offer=s3_starter_kit";
+  mocks.claimed = true;
+  renderStore();
+  await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/store", { scroll: false }));
+  expect(document.querySelector("[data-rm-confirm]")).toBeNull();
+});
+
 it("steps aside while searching", () => {
   mocks.search = "ball";
   const { container } = renderStore();

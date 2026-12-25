@@ -72,6 +72,7 @@ import { AuctionLeaveControl } from '@/features/auction/components/shared/Auctio
 import { KickoffCountdownOverlay } from '@/features/possession/components/KickoffCountdownOverlay';
 import { MatchHudAvatar } from '@/features/possession/components/MatchHudPrimitives';
 import { ShowdownScreen } from '@/components/ShowdownScreen';
+import { ResultOffer } from '@/features/store/coins/ResultOffer';
 import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
 import { useRankResult } from '@/features/online-kit/useRankResult';
 import { HideRankProvider } from '@/contexts/HideRankContext';
@@ -1882,6 +1883,8 @@ export function MatchBoard({
   const isMyTurn = state.phase === 'turn' && state.currentPlayerUserId === (activeUserId ?? selfUserId) && !challengeOpen(state);
   return (
     <motion.div
+      // Every board of a series builds in on its own: squares added to a board that already stands never leave "hidden" (half size).
+      key={`${state.matchId}:${state.board.boardId}`}
       variants={BOARD_BUILD_CONTAINER}
       initial="hidden"
       // Held hidden while the loading overlay covers the screen; the switch to
@@ -3577,6 +3580,7 @@ export function FootballGridFlowScreen() {
               showCoins={!(gridRank?.state === 'settled' && gridRank.coins)}
             />
           )}
+          <ResultOffer className="mt-4" />
           </div>
 
           <GridSeriesReview

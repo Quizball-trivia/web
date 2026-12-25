@@ -13,6 +13,7 @@ import samples from "./fanKitSamples.json";
 import { PackLookContext } from "./packLook";
 import { CoinRollUp } from "./Reveal";
 import { OfferRows } from "./OfferCards";
+import { TOXIC_ITEMS } from "@/features/store/toxic/catalog";
 
 /** Offers as the server sends them: club and country, a UK player, a country alone, neither. A guest has none. */
 const KITS = Object.entries(samples as unknown as Record<string, RealMoneyOffer>).map(([key, offer]) => ({ ...offer, slug: `s3_fan_kit:${key}` }));
@@ -27,7 +28,12 @@ const EXAMPLE = [
 ];
 const kitProduct = (slug: string) =>
   product(slug, "chest", { season: 3, chestId: "fan_kit", fanKit: true, limit: "club", coins: 10000, contents: EXAMPLE.map((item) => ({ slug: item.slug, quantity: 1 })) }, 499);
+const TOXIC_PRODUCTS = TOXIC_ITEMS.map(({ slug, kind, id }) =>
+  product(slug, "cosmetic", kind === "goal" ? { game: "zone_match", slot: "celebration", itemId: id, rarity: "legendary" } : { game: "profile", slot: kind === "moment" ? "moment" : "emote_set", itemId: id, rarity: "epic" }, 5000));
+const TOXIC_CHEST = product("s3_toxic_cards", "chest", { season: 3, chestId: "toxic_cards", limit: "account", coins: 0, contents: TOXIC_ITEMS.map(({ slug }) => ({ slug, quantity: 1 })) }, 599);
+const TOXIC_OFFER = { slug: "s3_toxic_cards", quoteHash: "toxic", limit: "account", claimed: false, choices: null, quote: { productSlug: "s3_toxic_cards", priceCents: 599, coins: 0, totalCoins: 0, converted: [], kind: "chest", choice: null } } as unknown as RealMoneyOffer;
 const CATALOGUE = [
+  ...TOXIC_PRODUCTS, TOXIC_CHEST,
   ...EXAMPLE,
   ...KITS.flatMap((offer) => (offer.contents ?? []).map((line) => product(line.slug, line.type, { slot: line.slot, itemId: line.itemId, rarity: line.rarity }))),
   ...KITS.map((offer) => kitProduct(offer.slug)),
@@ -41,10 +47,13 @@ const PACKS = coinPacksFrom([
 ]);
 
 const OFFERS = new Map<string, RealMoneyOffer>([
-  ...KITS.map((offer) => [offer.slug, offer] as const),
+  ...KITS.map((offer) => [offer.slug, { ...offer, launch: { until: "2027-01-07T20:00:00.000Z", thenPriceCents: 499 } }] as const),
+  [TOXIC_OFFER.slug, TOXIC_OFFER],
   ...PACKS.map(({ slug, coins, priceCents }) => [slug, { slug, quoteHash: slug, claimed: false, choices: null, quote: { productSlug: slug, priceCents, coins, totalCoins: coins, converted: [], kind: "coins", choice: null } } as unknown as RealMoneyOffer] as const),
 ]);
 const CHESTS = chestsFrom(CATALOGUE, OFFERS);
+const TOXIC_CARD = CHESTS.filter((chest) => chest.tier === "toxic_cards");
+const FAN_KITS = CHESTS.filter((chest) => chest.tier === "fan_kit");
 const price = (_: string, cents: number) => `$${(cents / 100).toFixed(2)}`;
 
 /** /dev/store-bundles: "buying" goes straight to the opening. */
@@ -63,10 +72,10 @@ export function BundleLab() {
   return (
     <main className="min-h-dvh bg-surface-page px-4 py-8">
       <div className="mx-auto max-w-6xl" data-lab-store>
-        <OfferRows chests={CHESTS.slice(0, 1)} packs={PACKS} offerBySlug={OFFERS} price={price} disabled={() => false} onChest={onChest}
+        <OfferRows chests={[...FAN_KITS.slice(0, 1), ...TOXIC_CARD]} packs={PACKS} offerBySlug={OFFERS} price={price} disabled={() => false} onChest={onChest}
           onPack={(pack, offer) => setPending({ kind: "pack", pack, offer: offer! })} />
         <div className="mt-10">
-          <OfferRows chests={CHESTS.slice(1)} packs={[]} offerBySlug={OFFERS} price={price} disabled={() => false} onChest={onChest} onPack={() => {}} />
+          <OfferRows chests={FAN_KITS.slice(1)} packs={[]} offerBySlug={OFFERS} price={price} disabled={() => false} onChest={onChest} onPack={() => {}} />
         </div>
       </div>
       <div className="mx-auto mt-10 flex max-w-3xl flex-wrap gap-3 font-poppins">

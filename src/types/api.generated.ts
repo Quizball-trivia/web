@@ -4085,6 +4085,11 @@ export interface paths {
                                     itemId: string | null;
                                     rarity: string | null;
                                 }[] | null;
+                                launch?: {
+                                    /** Format: date-time */
+                                    until: string;
+                                    thenPriceCents: number;
+                                };
                                 fanKit?: {
                                     /** @enum {string} */
                                     kind: "full" | "club" | "nation" | "classics";

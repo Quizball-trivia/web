@@ -12,6 +12,8 @@ const wire = vi.hoisted(() => {
   };
 });
 vi.mock('@/lib/realtime/socket-client', () => ({ getSocket: () => wire }));
+const sale = vi.hoisted(() => ({ pack: false, singles: false }));
+vi.mock('@/features/store/toxic/onSale', () => ({ useToxicOnSale: () => sale }));
 vi.mock('@/contexts/LocaleContext', () => ({ useLocale: () => ({ locale: 'en', t: (key: string) => key }) }));
 
 import { AUCTION2_REACTIONS } from '@/features/auction2/types';
@@ -88,6 +90,58 @@ describe('Dark Arts emotes in a match', () => {
     fireEvent.click(screen.getByRole('button', { name: 'emotes.unmute' }));
     emote('rival', 'yawn', { at: 'later' });
     expect(document.querySelector('[data-emote-side="rival"][data-emote-shown="yawn"]')).not.toBeNull();
+  });
+});
+
+describe('the free words and the Toxic Cards he does not have', () => {
+  const open = () => { fireEvent.click(button()!); return document.querySelector('[data-emote-tray]')!; };
+  const kinds = (sel: string) => [...document.querySelectorAll(`${sel} [data-emote]`)].map((el) => el.getAttribute('data-emote'));
+  beforeEach(() => { sale.pack = false; sale.singles = false; });
+
+  it('everybody has the two words, and may say one again', () => {
+    vi.useFakeTimers();
+    mount(true, 'auctionBid');
+    owned(['great_save', 'too_slow']);
+    for (let i = 0; i < 2; i++) {
+      open();
+      fireEvent.click(document.querySelector('[data-emote="great_save"]')!);
+      act(() => { vi.advanceTimersByTime(3_000); });
+    }
+    expect(wire.emit.mock.calls.filter(([event]) => event === 'match:emote_send')).toHaveLength(2);
+    vi.useRealTimers();
+  });
+
+  it('shows the toxic ones locked while they are on sale: a tap shows one, sends nothing and is remembered', () => {
+    sale.pack = true;
+    mount(true, 'auctionBid');
+    owned(['great_save', 'too_slow']);
+    open();
+    expect(kinds('[data-emote-locked]')).toEqual(expect.arrayContaining(['too_broke', 'robbed', 'yawn']));
+    wire.emit.mockClear();
+    const first = document.querySelector<HTMLButtonElement>('[data-emote-locked] [data-emote]')!;
+    fireEvent.click(first);
+    expect(document.querySelector('[data-emote-look]')?.getAttribute('data-emote-look')).toBe(first.dataset.emote);
+    expect(wire.emit).not.toHaveBeenCalled();
+    expect(window.sessionStorage.getItem('store:toxic-interest')).toContain('locked');
+  });
+
+  it('shows none of them where they cannot be bought, and none to who has them all', () => {
+    mount(true, 'auctionBid');
+    owned(['great_save', 'too_slow']);
+    open();
+    expect(kinds('[data-emote-locked]')).toEqual([]);
+    sale.pack = true;
+    owned(['great_save', 'too_slow', ...EMOTES]);
+    expect(kinds('[data-emote-locked]')).toEqual([]);
+  });
+
+  it('a toxic one from the rival is a reason to offer them after the match', () => {
+    mount(true, 'auctionBid');
+    owned(['great_save']);
+    emote('rival', 'too_slow');
+    expect(window.sessionStorage.getItem('store:toxic-interest')).toBeNull();
+    emote('rival', 'yawn', { at: 'later' });
+    expect(window.sessionStorage.getItem('store:toxic-interest')).toContain('rival');
   });
 });
 

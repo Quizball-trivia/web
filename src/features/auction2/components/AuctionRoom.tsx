@@ -565,7 +565,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       {seats.map((seat, index) => {
         const shown = shownReactions.find((entry) => entry.seatId === seat.seatId);
         return (
-          <div key={seat.seatId} ref={(el) => { reacts.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-40">
+          <div key={seat.seatId} ref={(el) => { reacts.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-[46]">
             <AnimatePresence>
               {shown && (
                 <motion.div

@@ -2,8 +2,8 @@
 
 /**
  * The emotes of a two-player ranked match (Kickoff, Tic Tac Toe), over whatever screen it is on: this player's come out
- * on the left, the rival's on the right, where the scoreboard has them. The button is there only for a player who has
- * emotes, or who has muted them (so he can have them back).
+ * on the left, the rival's on the right, where the scoreboard has them. Everybody has the game's two free words, so the
+ * button is there in every ranked match; a player who has muted emotes can have them back with it.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -13,7 +13,8 @@ import { useLocale } from '@/contexts/LocaleContext';
 import { EmoteBubble } from './EmoteBubble';
 import { EmoteTray } from './EmoteTray';
 import { LanguageNote } from './LanguageNote';
-import { isEmoteLine, type Emote } from './emotes';
+import { isEmote, isEmoteLine, type MatchEmote } from './emotes';
+import { noteToxicInterest } from '@/features/store/toxic/interest';
 import type { EmotePlace } from './places';
 import { useMutedEmotes } from './mute';
 import { useMatchEmotes, type EmoteSource, type ShownEmote } from './useEmotes';
@@ -23,9 +24,9 @@ interface LayerProps {
   /** Where the match is: it decides which emotes are on offer. */
   place: EmotePlace;
   selfUserId: string;
-  owned: readonly Emote[];
+  owned: readonly MatchEmote[];
   shown: readonly ShownEmote[];
-  onSend: (kind: Emote) => boolean | void;
+  onSend: (kind: MatchEmote) => boolean | void;
   /** On a phone: over the scoreboard's own two players, for a game whose board starts right under it. */
   high?: boolean;
 }
@@ -40,6 +41,9 @@ export function EmoteLayer({ matchId, place, selfUserId, owned, shown, onSend, h
   const [muted, setMuted] = useMutedEmotes();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  // The rival has just used one on him: the result screen can say where they come from.
+  const hit = shown.some((entry) => entry.userId !== selfUserId && isEmote(entry.kind) && !owned.includes(entry.kind)) && !muted;
+  useEffect(() => { if (hit) noteToxicInterest('rival'); }, [hit]);
   useEffect(() => {
     if (!open) return;
     const away = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };

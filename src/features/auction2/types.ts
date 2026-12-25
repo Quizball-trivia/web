@@ -117,11 +117,12 @@ export interface Auction2Market {
   nextLine: PositionGroup | 'MGR' | null;
 }
 
-/** The row of reactions: three faces everybody has, then the word emotes, locked until bought. */
+/** The row of reactions everybody has: three faces, then the two words about a price (only during the bidding). */
 export const ROW_REACTIONS = ['applause', 'laugh', 'shock', 'overpaid', 'steal'] as const;
-/** Everything a manager can send: the row, and the Dark Arts (features/emotes), shown to whoever has bought them. */
+/** Everything a manager can send: the row, and the Toxic Cards (features/emotes) he has bought. */
 export const AUCTION2_REACTIONS = [...ROW_REACTIONS, ...EMOTES] as const;
-export const FREE_REACTIONS = ['applause', 'laugh', 'shock'] as const;
+/** The faces: at home on every screen. */
+export const FACE_REACTIONS = ['applause', 'laugh', 'shock'] as const;
 export type Auction2ReactionKind = (typeof AUCTION2_REACTIONS)[number];
 /** A reaction sent to the room, shown at the sender's seat. */
 export interface Auction2ReactionPayload { matchId: string; seatId: string; kind: Auction2ReactionKind; at: string }

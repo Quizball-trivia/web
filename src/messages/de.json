@@ -225,6 +225,41 @@
     "levelDetails": "Level-Details"
   },
   "store": {
+    "toxic": {
+      "set": {
+        "auction": "Auktionssprüche",
+        "match": "Sprüche im Spiel",
+        "whistle": "Nach dem Abpfiff",
+        "faces": "Gesichter"
+      },
+      "tagline": "{celebrations} Jubel. {emotes} Emotes. Null Respekt.",
+      "goals": "Nach dem Tor",
+      "goalsSub": "Du triffst in Kickoff, dein Gegner leidet. Leg einen an.",
+      "moments": "Große Momente",
+      "momentsSub": "Deine spielen von selbst, wenn der Moment kommt.",
+      "emotesSub": "Schick sie in jedem Ranglistenspiel. Dein Gegner liest sie in seiner Sprache.",
+      "onGoal": "Wenn du triffst",
+      "lines": "{count} Emotes",
+      "auto": "Spielt von selbst",
+      "ready": "Bereit in deinen Spielen",
+      "wholePack": "Das ganze Paket",
+      "equippedNote": "{name} läuft nach deinem nächsten Tor. Der Rest wartet auf seinen Moment.",
+      "choose": "Wähl, was nach deinen Toren läuft"
+    },
+    "offer": {
+      "fan": "Spiel das nächste in deinen Farben.",
+      "toxicRival": "Das haben sie mit dir gemacht. Zahl es heim.",
+      "toxicLocked": "Was du wolltest, ist hier drin.",
+      "toxic": "Das nächste soll wehtun.",
+      "see": "Ansehen"
+    },
+    "filter": {
+      "label": "Zeigen",
+      "all": "Alle",
+      "clubs": "Vereine",
+      "countries": "Länder",
+      "other": "Spaß"
+    },
     "gameItemsTitle": "Spielartikel",
     "search": {
       "label": "Im Shop suchen",
@@ -498,6 +533,8 @@
     "kit_boots_teen_pink_24": "Teenie-Pink '24",
     "kit_boots_kite_flyer_25": "Drachenflug '25",
     "rm": {
+      "toxicCards": "Toxische Karten",
+      "launch": "Startpreis bis {date}, danach {price}",
       "title": "Münzen",
       "subtitle": "Mit echtem Geld aufladen · sichere Zahlung über Stripe",
       "coins": "{count} Münzen",
@@ -591,9 +628,10 @@
     "priceChanged": "Der Preis hat sich geändert. Prüfe ihn und versuch es noch einmal.",
     "coinDebt": "{coins} Münzen aus einer Rückerstattung offen",
     "dressingRoom": {
-      "kitBag": "Sporttasche",
+      "toxic": "Toxische Karten",
+      "kitBag": "Trikots",
       "look": "Look",
-      "playerCard": "Spielerkarte",
+      "playerCard": "Karte",
       "matchDay": "Spieltag",
       "sections": "Shop-Bereiche",
       "more": "Alle {count} Bereiche"
@@ -3476,7 +3514,6 @@
     "startsFinal": "Das Finale beginnt in",
     "speedTitle": "Liga-Tempo",
     "speedHost": "Vom Host festgelegt: {name}",
-    "emotesLocked": "Wort-Emotes sind gesperrt. Sie kommen bald in den Shop.",
     "emoteLockedLabel": "{name}: gesperrt",
     "silentTitle": "Stille Auktion",
     "silentIntro": "Schreib einfach deine Zahl. Niemand sieht die anderen, die höchste bekommt ihn.",
@@ -5003,6 +5040,11 @@
     "earned": "{delta} Karma"
   },
   "emotes": {
+    "greatSave": "Starke Parade!",
+    "tooSlow": "Zu langsam!",
+    "mySquare": "Mein Feld!",
+    "soClose": "So knapp!",
+    "lockedHint": "Das hast du noch nicht. Es liegt im Shop.",
     "title": "Emotes",
     "mute": "Emotes stummschalten",
     "unmute": "Emotes anzeigen",

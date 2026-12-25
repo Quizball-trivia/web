@@ -11,14 +11,10 @@
   overflow: hidden;
   isolation: isolate;
   flex: none;
-  width: 34%;
-  height: 120px;
+  width: 100%;
+  height: clamp(220px, 46dvh, 420px);
   border-radius: 12px;
   background: #12264a;
-}
-
-@media (min-width: 768px) {
-  .ground { width: 100%; height: clamp(120px, 26dvh, 212px); }
 }
 
 .pitch {

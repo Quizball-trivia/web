@@ -2147,7 +2147,7 @@ export interface ClientToServerEvents {
   'rank:result_get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
   /** The emotes the player may send in this ranked match: answered with match:emotes. */
   'match:emotes_get': (data: { source: 'room' | 'grid'; matchId: string }) => void;
-  'match:emote_send': (data: { source: 'room' | 'grid'; matchId: string; kind: import('@/features/emotes/emotes').Emote }) => void;
+  'match:emote_send': (data: { source: 'room' | 'grid'; matchId: string; kind: import('@/features/emotes/emotes').MatchEmote }) => void;
   'karma:get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
   'karma:vote_start': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
   'karma:vote': (data: { source: 'room' | 'grid' | 'auction'; matchId: string; yes: boolean }) => void;

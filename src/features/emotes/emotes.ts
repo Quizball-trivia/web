@@ -1,9 +1,9 @@
 import type { MessageKey } from '@/lib/i18n/messages';
 
 /**
- * The Dark Arts emotes: what one player can send another during a ranked match. A line is a sentence, read by each
+ * The Toxic Cards' emotes: what one player can send another during a ranked match. A line is a sentence, read by each
  * player in his own language; a face is an emoji. They have to be bought.
- * The same list is in the backend's modules/emotes/emotes.constants.ts.
+ * The same lists are in the backend's modules/emotes/emotes.constants.ts.
  */
 export const EMOTE_LINES = [
   'robbed', 'too_broke', 'finished', 'nobody_wanted', 'all_that_money', 'pub_team', 'last_place', 'no_defence', 'wake_keeper', 'my_bench',
@@ -20,7 +20,26 @@ export const isEmoteLine = (kind: string): kind is EmoteLine => (EMOTE_LINES as 
 export const isEmoteFace = (kind: string): kind is EmoteFace => (EMOTE_FACES as readonly string[]).includes(kind);
 export const isEmote = (kind: string): kind is Emote => isEmoteLine(kind) || isEmoteFace(kind);
 
-export const EMOTE_TEXT: Record<Emote, MessageKey> = {
+/** The two words everybody has in a ranked game (the Auction's are "Overpaid!" and "Steal!", in its own row). */
+export const FREE_WORDS = { room: ['great_save', 'too_slow'], grid: ['my_square', 'so_close'] } as const;
+export type FreeWord = (typeof FREE_WORDS)[keyof typeof FREE_WORDS][number];
+/** Everything that can be sent in a Kickoff or Tic Tac Toe match. */
+export type MatchEmote = Emote | FreeWord;
+export const isFreeWord = (kind: string): kind is FreeWord => ([...FREE_WORDS.room, ...FREE_WORDS.grid] as readonly string[]).includes(kind);
+export const isMatchEmote = (kind: string): kind is MatchEmote => isEmote(kind) || isFreeWord(kind);
+
+/** How the Store sells them: a set at a time (the item id of the product `toxic_emotes_<id>`). */
+export const EMOTE_SETS = {
+  auction: EMOTE_LINES.slice(0, 10),
+  match: EMOTE_LINES.slice(10, 18),
+  whistle: EMOTE_LINES.slice(18),
+  faces: EMOTE_FACES,
+} as const satisfies Record<string, readonly Emote[]>;
+export type EmoteSetId = keyof typeof EMOTE_SETS;
+export const isEmoteSetId = (id: string): id is EmoteSetId => Object.hasOwn(EMOTE_SETS, id);
+
+export const EMOTE_TEXT: Record<MatchEmote, MessageKey> = {
+  great_save: 'emotes.greatSave', too_slow: 'emotes.tooSlow', my_square: 'emotes.mySquare', so_close: 'emotes.soClose',
   robbed: 'emotes.robbed', too_broke: 'emotes.tooBroke', finished: 'emotes.finished', basketball: 'emotes.basketball',
   google: 'emotes.google', who_let_you: 'emotes.whoLetYou', free_points: 'emotes.freePoints', one_handed: 'emotes.oneHanded',
   nobody_wanted: 'emotes.nobodyWanted', all_that_money: 'emotes.allThatMoney', pub_team: 'emotes.pubTeam', last_place: 'emotes.lastPlace', no_defence: 'emotes.noDefence', wake_keeper: 'emotes.wakeKeeper',

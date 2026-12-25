@@ -225,6 +225,41 @@
     "levelDetails": "Seviye Detayları"
   },
   "store": {
+    "toxic": {
+      "set": {
+        "auction": "Açık Artırma Lafları",
+        "match": "Maç Lafları",
+        "whistle": "Düdükten Sonra",
+        "faces": "Yüzler"
+      },
+      "tagline": "{celebrations} sevinç. {emotes} ifade. Sıfır saygı.",
+      "goals": "Golden sonra",
+      "goalsSub": "Kickoff’ta gol atarsın, rakibin acı çeker. Birini kuşan.",
+      "moments": "Büyük anlar",
+      "momentsSub": "Seninkiler o an gelince kendiliğinden oynar.",
+      "emotesSub": "Her dereceli maçta gönder. Rakibin kendi dilinde okur.",
+      "onGoal": "Gol attığında",
+      "lines": "{count} ifade",
+      "auto": "Kendiliğinden oynar",
+      "ready": "Maçlarında hazır",
+      "wholePack": "Paketin tamamı",
+      "equippedNote": "{name}, bir sonraki golünden sonra oynar. Diğerleri kendi anını bekler.",
+      "choose": "Gollerinden sonra ne oynasın, seç"
+    },
+    "offer": {
+      "fan": "Sonrakini kendi renklerinle oyna.",
+      "toxicRival": "Sana yaptılar. Sen de yap.",
+      "toxicLocked": "İstediğin burada.",
+      "toxic": "Sonraki canını yaksın.",
+      "see": "İzle"
+    },
+    "filter": {
+      "label": "Göster",
+      "all": "Tümü",
+      "clubs": "Kulüpler",
+      "countries": "Ülkeler",
+      "other": "Eğlenceli"
+    },
     "gameItemsTitle": "Oyun eşyaları",
     "search": {
       "label": "Mağazada ara",
@@ -498,6 +533,8 @@
     "kit_boots_teen_pink_24": "Genç Pembe '24",
     "kit_boots_kite_flyer_25": "Uçurtma '25",
     "rm": {
+      "toxicCards": "Toksik Kartlar",
+      "launch": "Açılış fiyatı: son gün {date}, sonra {price}",
       "title": "Jetonlar",
       "subtitle": "Gerçek parayla yükle · Stripe ile güvenli ödeme",
       "coins": "{count} jeton",
@@ -591,6 +628,7 @@
     "priceChanged": "Fiyat değişti. Kontrol edip tekrar dene.",
     "coinDebt": "İade nedeniyle {coins} jeton borcun var",
     "dressingRoom": {
+      "toxic": "Toksik Kartlar",
       "kitBag": "Forma çantası",
       "look": "Görünüm",
       "playerCard": "Oyuncu kartı",
@@ -3476,7 +3514,6 @@
     "startsFinal": "Finale",
     "speedTitle": "Lig hızı",
     "speedHost": "Oda sahibi ayarlar: {name}",
-    "emotesLocked": "Yazılı ifadeler kilitli. Yakında mağazada.",
     "emoteLockedLabel": "{name}: kilitli",
     "silentTitle": "Sessiz açık artırma",
     "silentIntro": "Sadece rakamını yaz. Kimse diğerlerini görmez, en yüksek olan oyuncuyu alır.",
@@ -5003,6 +5040,11 @@
     "earned": "{delta} karma"
   },
   "emotes": {
+    "greatSave": "Müthiş kurtarış!",
+    "tooSlow": "Çok yavaş!",
+    "mySquare": "Benim karem!",
+    "soClose": "Az kaldı!",
+    "lockedHint": "Bu sende henüz yok. Mağazada.",
     "title": "İfadeler",
     "mute": "İfadeleri kapat",
     "unmute": "İfadeleri göster",

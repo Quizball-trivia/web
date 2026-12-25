@@ -57,16 +57,20 @@ import { SeasonRoadEntry } from "./season-road/SeasonRoadEntry";
 import { RealMoneyShop } from "./coins/CoinsSection";
 import { StoreOffers } from "./coins/StoreBundles";
 import { DressingRoom } from "./layouts/DressingRoom";
+import { JerseyShelf } from "./JerseyShelf";
+import { TOXIC_SHELF, TOXIC_SHELF_IDS, type ToxicShelfId } from "./toxic/catalog";
+import { ToxicSection } from "./toxic/ToxicSection";
+import { shownItems, useToxicItems } from "./toxic/useToxicItems";
 import { asItemRarity, type ItemRarity } from "./rarity";
 
 const STRIPE_PURCHASES_ENABLED = false;
 
 type StoreBlockId =
   | "new" | "seasonRoad" | "bundles" | "crates" | "stickers" | "coins" | "stripeCoins" | "frames" | "celebrations" | "tifos" | "balls"
-  | "stadiums" | "card-animations" | "jerseys" | "kit" | "hair" | "headwear" | "accessories" | "glasses" | "facialHair";
+  | ToxicShelfId | "stadiums" | "card-animations" | "jerseys" | "kit" | "hair" | "headwear" | "accessories" | "glasses" | "facialHair";
 
 /**
- * The Season 3 store's blocks. Since 12-05 the store is the Dressing room (layouts/DressingRoom.tsx), whose list sets
+ * The Season 3 store's blocks. Since 12-05 the store is the Dressing room (layouts/DressingRoom.tsx), whose tabs set
  * the order; this array says which blocks exist (`kit` and `accessories` are shown split per slot there). Helplines are
  * sold inside Quiz Match only, never here (owner 12-01). Cup Draw, Shmanini packs and the Season Pass are in the list
  * only while their own switch is on (lib/config; owner 12-21: hidden until finished). Everything sold for real money
@@ -74,7 +78,7 @@ type StoreBlockId =
  */
 const UNFINISHED: Partial<Record<StoreBlockId, boolean>> = { crates: CUP_DRAW_ENABLED, stickers: STICKERS_ENABLED };
 const STORE_ORDER: readonly StoreBlockId[] = ([
-  "new", "seasonRoad", "bundles", "crates", "stickers",
+  "new", "seasonRoad", "bundles", ...TOXIC_SHELF_IDS, "crates", "stickers",
   "jerseys", "hair", "frames", "celebrations", "balls", "tifos", "stadiums", "card-animations",
   "glasses", "facialHair", "accessories", "headwear", "kit",
 ] as const).filter((id) => UNFINISHED[id] !== false);
@@ -244,6 +248,9 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
     glasses: GLASSES_PARTS.filter((p) => isLocalPreview || !p.localOnly),
     facialHair: FACIAL_HAIR_PARTS.filter((p) => isLocalPreview || !p.localOnly),
   }), [isLocalPreview]);
+  // The Toxic Cards show once they are on sale (or the player has one).
+  const toxic = useToxicItems();
+  const toxicCounts = Object.fromEntries(TOXIC_SHELF_IDS.map((id) => [id, searchEnabled ? shownItems(TOXIC_SHELF[id], toxic).length : 0]));
   const kitIds = kitForSale.map((part) => part.id).join();
   // The tier the jersey and kit cards show (partRarity), for the search ("legendary jersey", "epic boots").
   const partRarities = useMemo(() => {
@@ -553,6 +560,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
             </section>
           )}</>,
     frames: searchEnabled && <SearchSlot section="frames"><FramesStoreSection /></SearchSlot>,
+    ...(Object.fromEntries(TOXIC_SHELF_IDS.map((id) => [id, toxicCounts[id] ? <SearchSlot key={id} section={id}><ToxicSection shelf={id} /></SearchSlot> : null])) as Record<ToxicShelfId, ReactNode>),
     celebrations: cosmeticSlot("celebration"),
     tifos: cosmeticSlot("tifo"),
     balls: cosmeticSlot("ball"),
@@ -565,9 +573,10 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
     jerseys: <><SearchSlot section="jerseys">
           <section id={searchEnabled ? "jerseys" : undefined} hidden={!sectionShown("jerseys")}>
             <SectionHeader title={t("store.jerseysTitle")} />
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-              {shownParts(partLists.jerseys).map((part) => (
-                <SearchItem key={part.id} section="jerseys" itemKey={part.id}>
+            <JerseyShelf className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4" cards={shownParts(partLists.jerseys).map((part) => ({
+              id: part.id,
+              card: (
+                <SearchItem section="jerseys" itemKey={part.id}>
                 <div>
                   <ItemCard
                     name={translatePartName(part.name)}
@@ -579,8 +588,8 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                   />
                 </div>
                 </SearchItem>
-              ))}
-            </div>
+              ),
+            }))} />
           </section>
           </SearchSlot></>,
     kit: <>{showKit && kitForSale.length > 0 && <SearchSlot section="kit"><section id="kit" hidden={!sectionShown("kit")}>
@@ -681,13 +690,14 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
             <DressingRoom
               present={new Set([
                 ...STORE_ORDER.filter((id) => id !== "new" && id !== "kit" && id !== "accessories"
-                  && !(id in partLists && partLists[id as keyof typeof partLists].length === 0)),
+                  && toxicCounts[id] !== 0 && !(id in partLists && partLists[id as keyof typeof partLists].length === 0)),
                 ...Object.keys(splitParts).filter((id) => splitParts[id]!.length > 0),
               ])}
               sections={{ ...sections, ...Object.fromEntries(Object.keys(splitParts).map((id) => [id, splitSection(id)])) }}
               counts={{
                 ...Object.fromEntries(Object.entries(partLists).map(([k, v]) => [k, v.length])),
                 ...Object.fromEntries(Object.entries(splitParts).map(([k, v]) => [k, v.length])),
+                ...toxicCounts,
               }}
               customization={currentCustomization}
               header={<>

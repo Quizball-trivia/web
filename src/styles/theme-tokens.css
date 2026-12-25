@@ -39,6 +39,9 @@
   /* Brand palette — exposed as bg-brand-blue, text-brand-yellow, border-brand-cyan/20 etc. */
   --color-brand-blue: hsl(var(--brand-blue));
   --color-brand-yellow: hsl(var(--brand-yellow));
+  /* The Toxic Cards (features/store/toxic). */
+  --color-toxic: #b6ff3c;
+  --color-toxic-deep: #1d3b0a;
   --color-brand-green: hsl(var(--brand-green));
   --color-brand-green-light: hsl(var(--brand-green-light));
   --color-brand-green-bright: hsl(var(--brand-green-bright));

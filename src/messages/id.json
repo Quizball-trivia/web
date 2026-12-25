@@ -225,6 +225,41 @@
     "levelDetails": "Detail Level"
   },
   "store": {
+    "toxic": {
+      "set": {
+        "auction": "Omongan Lelang",
+        "match": "Omongan Pertandingan",
+        "whistle": "Usai Peluit",
+        "faces": "Wajah"
+      },
+      "tagline": "{celebrations} perayaan. {emotes} emote. Nol hormat.",
+      "goals": "Setelah gol",
+      "goalsSub": "Kamu cetak gol di Kickoff, lawan menderita. Pakai satu.",
+      "moments": "Momen besar",
+      "momentsSub": "Milikmu muncul sendiri saat momennya tiba.",
+      "emotesSub": "Kirim di semua pertandingan ranked. Lawan membacanya dalam bahasanya.",
+      "onGoal": "Saat kamu cetak gol",
+      "lines": "{count} emote",
+      "auto": "Muncul sendiri",
+      "ready": "Siap di pertandinganmu",
+      "wholePack": "Seluruh paket",
+      "equippedNote": "{name} muncul setelah gol berikutmu. Sisanya menunggu momennya.",
+      "choose": "Pilih yang muncul setelah golmu"
+    },
+    "offer": {
+      "fan": "Mainkan laga berikutnya dengan warnamu.",
+      "toxicRival": "Dia melakukannya padamu. Balas.",
+      "toxicLocked": "Yang kamu mau ada di sini.",
+      "toxic": "Bikin lawan berikutnya sakit hati.",
+      "see": "Lihat"
+    },
+    "filter": {
+      "label": "Tampilkan",
+      "all": "Semua",
+      "clubs": "Klub",
+      "countries": "Negara",
+      "other": "Seru"
+    },
     "gameItemsTitle": "Item Game",
     "search": {
       "label": "Cari di toko",
@@ -498,6 +533,8 @@
     "kit_boots_teen_pink_24": "Merah Muda Remaja '24",
     "kit_boots_kite_flyer_25": "Penerbang Layang-layang '25",
     "rm": {
+      "toxicCards": "Kartu Toxic",
+      "launch": "Harga perdana sampai {date}, lalu {price}",
       "title": "Koin",
       "subtitle": "Isi saldo dengan uang sungguhan · pembayaran aman oleh Stripe",
       "coins": "{count} koin",
@@ -591,10 +628,11 @@
     "priceChanged": "Harga berubah. Periksa lalu coba lagi.",
     "coinDebt": "Utang {coins} koin dari pengembalian dana",
     "dressingRoom": {
-      "kitBag": "Tas perlengkapan",
+      "toxic": "Kartu Toxic",
+      "kitBag": "Jersey",
       "look": "Gaya",
       "playerCard": "Kartu pemain",
-      "matchDay": "Hari pertandingan",
+      "matchDay": "Laga",
       "sections": "Kategori toko",
       "more": "Semua {count} kategori"
     }
@@ -3408,7 +3446,6 @@
     "startsFinal": "Final dimulai dalam",
     "speedTitle": "Kecepatan liga",
     "speedHost": "Diatur host: {name}",
-    "emotesLocked": "Emote kata terkunci. Segera hadir di toko.",
     "emoteLockedLabel": "{name}: terkunci",
     "silentTitle": "Lelang senyap",
     "silentIntro": "Tulis angkamu. Tak ada yang melihat angka lain, yang tertinggi mendapatkannya.",
@@ -5005,6 +5042,11 @@
     "earned": "{delta} karma"
   },
   "emotes": {
+    "greatSave": "Penyelamatan hebat!",
+    "tooSlow": "Kelamaan!",
+    "mySquare": "Kotakku!",
+    "soClose": "Hampir saja!",
+    "lockedHint": "Kamu belum punya ini. Ada di toko.",
     "title": "Emote",
     "mute": "Senyapkan emote",
     "unmute": "Tampilkan emote",

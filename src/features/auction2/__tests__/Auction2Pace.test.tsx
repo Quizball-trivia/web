@@ -202,21 +202,12 @@ describe('emotes', () => {
     return { view, onReact, kinds, emote: (kind: string) => view.container.querySelector(`[data-emote="${kind}"]`) as HTMLButtonElement };
   };
 
-  it('gives everybody three faces; the words are locked until bought, and say so', () => {
+  it('gives everybody the faces and both words, bought or not', () => {
     const free = bar('auctionBid');
     expect(free.kinds()).toEqual(['applause', 'laugh', 'shock', 'overpaid', 'steal']);
-    expect([...free.view.container.querySelectorAll('[data-locked]')].map((el) => el.getAttribute('data-emote'))).toEqual(['overpaid', 'steal']);
+    expect(free.view.container.querySelectorAll('[data-locked]')).toHaveLength(0);
     fireEvent.click(free.emote('overpaid'));
-    expect(free.onReact).not.toHaveBeenCalled();
-    expect(screen.getByText('auction2.emotesLocked')).toBeTruthy();
-    fireEvent.click(free.emote('laugh'));
-    expect(free.onReact).toHaveBeenCalledWith('laugh');
-    free.view.unmount();
-    const bought = bar('auctionBid', ['applause', 'laugh', 'shock', 'overpaid']);
-    fireEvent.click(bought.emote('overpaid'));
-    expect(bought.onReact).toHaveBeenCalledWith('overpaid');
-    expect(bought.emote('steal').hasAttribute('data-locked')).toBe(true);
-    expect(bought.view.container.querySelector('[data-emote-button]')).toBeNull();
+    expect(free.onReact).toHaveBeenCalledWith('overpaid');
   });
 
   it('keeps the words about a price to the bidding, and gives each place its own Dark Arts', () => {
