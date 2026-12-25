@@ -9,6 +9,7 @@ import type { SampleNumericQuestion } from '@/features/numeric-question/sampleNu
 import { IDLE, MCQ_MS, MCQ_READ_MS, NUMERIC_MS, type MatchState } from './zoneMatch.machine';
 import { otherZoneSide, resolveBattle, type AttackZone, type BattleMods, type BattleOutcome, type Possession, type ZoneSide } from './zoneMatch.rules';
 import { CELEBRATION_LIST } from './zoneMatch.celebrations';
+import { DARK_ARTS } from './dark-arts/scenes';
 import { BIN_DAY } from './zoneMatch3d.bin';
 import { keeperSave, kneeSlideMove, slideTackleMove, tackledMove, type ReactionFrame, type SaveKind } from './ZoneMatchFutReactions';
 import { CELEBRATIONS, DRIBBLE_STYLES, GOAL_STYLES, LOOSE_STYLES, SAVE_STYLES, TACKLE_STYLES, buildScript, realTime, type DirectorInput, type DirectorMode } from './zoneMatch3d.director';
@@ -173,6 +174,16 @@ const BIN_DAY_GOALS: LabEntry[] = ([['shot', 'opponent', 0], ['round the keeper'
   source: 'zoneMatch3d.bin · binDay',
   scene: (A) => ({ ...(zone === 'own' ? outcomeScene(zone, 'D', { cleanSteal: true }, { seed }) : outcomeScene(zone, 'A', {}, { seed }))(A), celebrations: { player: BIN_DAY, opponent: BIN_DAY } }),
 }));
+
+/** The Dark Arts, each over two goals: a shot in the box, and a steal and score. */
+const DARK_ARTS_LAB: LabEntry[] = Object.keys(DARK_ARTS).flatMap((id) => (['opponent', 'own'] as const).map((zone): LabEntry => ({
+  id: `dark-${id}-${zone}`,
+  group: 'celebration',
+  label: `Dark Arts · ${id} · ${zone === 'own' ? 'steal and score' : 'shot'}`,
+  about: 'The scorer and the beaten player in a scene together.',
+  source: `dark-arts/scenes · ${id}`,
+  scene: (A) => ({ ...(zone === 'own' ? outcomeScene(zone, 'D', { cleanSteal: true }, { seed: 0 }) : outcomeScene(zone, 'A', {}, { seed: 0 }))(A), celebrations: { player: id, opponent: id } }),
+})));
 
 const GOALS: LabEntry[] = [
   // Goals count up through a match: the count picks the shot and the celebration.
@@ -383,4 +394,4 @@ const CELEBRATIONS_LAB: LabEntry[] = CELEBRATION_LIST.map((c) => ({
   },
 }));
 
-export const LAB_ENTRIES: LabEntry[] = [...OUTCOMES, ...DRIBBLES_LAB, ...GOALS, ...SAVES, ...QUESTIONS, ...DUEL, ...BODY, ...BIN_DAY_GOALS, ...CELEBRATIONS_LAB];
+export const LAB_ENTRIES: LabEntry[] = [...OUTCOMES, ...DRIBBLES_LAB, ...GOALS, ...SAVES, ...QUESTIONS, ...DUEL, ...BODY, ...BIN_DAY_GOALS, ...DARK_ARTS_LAB, ...CELEBRATIONS_LAB];

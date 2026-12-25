@@ -26,6 +26,8 @@ import { CardEffectsEngine } from './zoneMatch3d.effects';
 import { REAL_CLOCK, ZONE_3D_PAINTED, type SceneClock } from './zoneMatch3d.clock';
 import { makeMatchBallMaterial, useBallSkin } from './zoneMatch3d.balls';
 import { WheelieBin } from './ZoneMatch3DBin';
+import { DarkArtProps } from './dark-arts/DarkArtProps';
+import type { SceneWords } from './dark-arts/kit';
 import { ClothGoal } from './ZoneMatchGoal3D';
 import { useZoneCopy } from './useZoneCopy';
 import { CrowdDirector, type CrowdInput } from './zoneMatch.crowd';
@@ -56,6 +58,9 @@ export interface ZoneMatch3DSceneProps {
   fx: RefObject<CardFx>;
   /** DOM overlays the effects drive. */
   overlays: { speed: RefObject<HTMLDivElement | null> };
+  /** For a celebration that writes something down (the Dark Arts), and the players' kit colours. */
+  words?: SceneWords | null;
+  kits: Record<ZoneSide, string>;
   /** The players' cut-out DOM nodes (ZoneMatch3DCutouts). */
   cutouts: CutoutRegistry;
   plates: Record<ZoneSide, RefObject<HTMLDivElement | null>>;
@@ -483,7 +488,8 @@ function Markers({ director, plates, anchors, insets, swapColors = false }: { di
       const ring = rings.current[side];
       const pose = director.poseOf(side);
       if (ring) {
-        ring.visible = true;
+        // (Not under a player who is off his feet, or in something.)
+        ring.visible = !pose.plate;
         ring.position.set(pose.x, 0.02, pose.z);
       }
       // The body marker: the middle of the player, on screen.
@@ -681,7 +687,7 @@ function PaintSignal() {
   return null;
 }
 
-function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapColors, overlays, visible, onFailure, clock = REAL_CLOCK, teams, crowd, stadium }: ZoneMatch3DSceneProps) {
+function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapColors, overlays, visible, onFailure, clock = REAL_CLOCK, teams, crowd, stadium, words = null, kits }: ZoneMatch3DSceneProps) {
   const director = useMemo(() => new DuelDirector(), []);
   const { c } = useZoneCopy();
   const engine = useMemo(() => new CardEffectsEngine(director, c.fx), [director, c.fx]);
@@ -714,6 +720,7 @@ function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapCol
           <Ball director={director} />
         </Suspense>
         <WheelieBin frame={() => director.scriptFx.bin ?? null} />
+        <DarkArtProps frame={() => director.scriptFx.scene ?? null} words={words} colors={kits} />
         <CardEffects director={director} engine={engine} fx={fx} overlays={overlays} clock={clock} />
         <Markers director={director} plates={plates} anchors={anchors} insets={insets} swapColors={swapColors} />
         <CutoutDriver director={director} engine={engine} fx={fx} registry={cutouts} clock={clock} />

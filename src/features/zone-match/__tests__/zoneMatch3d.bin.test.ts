@@ -59,12 +59,12 @@ describe('Bin Day', () => {
     const victim = director.poseOf('opponent');
     const bin = director.scriptFx.bin!;
     expect(victim.inside).toHaveLength(4);
-    expect(victim.peel).toBe(1);
+    expect(victim.wear?.peel).toBe(1);
     expect(Math.abs(victim.x - bin.x)).toBeLessThan(0.7);
     expect(director.poseOf('player').inside).toBeUndefined();
     run({ ...goal, mode: 'idle', from: null, outcome: null, key: 'next' }, 4.3, 4.5);
     expect(victim.inside).toBeUndefined();
-    expect(victim.peel).toBeUndefined();
+    expect(victim.wear).toBeUndefined();
     expect(victim.up.y).toBeGreaterThan(0.95);
     expect(director.scriptFx.bin ?? null).toBeNull();
   });

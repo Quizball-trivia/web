@@ -11,6 +11,7 @@ import type { KeeperSaveStyle } from '@/features/mini-games/lib/keeperSaves';
 import type { ArmPose } from './zoneMatch.fullBody';
 import { CELEBRATION_CYCLE, CELEBRATION_LIST, CLASSIC_CELEBRATION } from './zoneMatch.celebrations';
 import type { ZoneSide } from './zoneMatch.rules';
+import type { SceneFrame } from './dark-arts/kit';
 import type { BinFrame } from './zoneMatch3d.bin';
 import type { CutoutPose } from './zoneMatch3d.clips';
 import { BALL_R } from './zoneMatch3d.layout';
@@ -176,6 +177,8 @@ export interface ScriptFx {
   hit: { x: number; y: number; z: number; age: number; hard: boolean; gloves?: ZoneSide } | null;
   /** Bin Day's wheelie bin (zoneMatch3d.bin), while it is out. */
   bin?: BinFrame | null;
+  /** The Dark Art that is on (dark-arts/kit), its goal included. */
+  scene?: SceneFrame | null;
 }
 
 export const NO_FX: ScriptFx = { ghosts: [], trail: [], ballTrail: null, goldBoots: null, gloves: null, rush: 0, hit: null };

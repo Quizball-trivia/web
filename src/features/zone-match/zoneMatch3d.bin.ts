@@ -11,8 +11,9 @@
 import * as THREE from 'three';
 import { ARMS_REST, FULL_GROUND, FULL_H, FULL_W, HIP_Y, STAND, crouchPose, idlePose, mixArms, mixPose, reachArm, runPose, type ArmPose, type ArmSegments, type FullBodyPose, type HandShape } from './zoneMatch.fullBody';
 import { type ZoneSide } from './zoneMatch.rules';
-import { CUTOUT_H, type CutoutPose } from './zoneMatch3d.clips';
-import { GOAL_X, attackDir, yawToward } from './zoneMatch3d.layout';
+import { CUT_AFTER_NET, SPOT_X, SPOT_Z, UNIT, track } from './dark-arts/kit';
+import type { CutoutPose } from './zoneMatch3d.clips';
+import { attackDir, yawToward } from './zoneMatch3d.layout';
 import { NO_FX, lerp, seg, smooth, type ActorFrame, type Script } from './zoneMatch3d.script';
 
 export const BIN_DAY = 'binday';
@@ -24,22 +25,9 @@ export const BIN = { h: 1.95, topW: 1.5, topD: 1.4, footW: 1.14, footD: 1.08, wh
 export const BIN_BEATS = { hit: 0.46, over: 0.8, landed: 1.08, sink: 1.46, pop: 1.56, up: 1.72, go: 1.78 } as const;
 const B = BIN_BEATS;
 
-/** Where it happens: this far short of the goal line, on the camera's side of the middle. */
-const SPOT_X = GOAL_X - 9;
-const SPOT_Z = 2.4;
 /** The victim's spot and the bin's when he comes down in it, along the scorer's run (0 = the middle of the shot). */
 const VICTIM_AT = 0.75;
 const CATCH_AT = 0.4;
-
-type Key = readonly [number, number];
-/** Eased from key to key. */
-function track(keys: readonly Key[], t: number): number {
-  if (t <= keys[0][0]) return keys[0][1];
-  for (let i = 1; i < keys.length; i += 1) {
-    if (t < keys[i][0]) return lerp(keys[i - 1][1], keys[i][1], smooth(seg(t, keys[i - 1][0], keys[i][0])));
-  }
-  return keys[keys.length - 1][1];
-}
 
 export interface BinFrame {
   /** The middle of the bin's foot on the pitch, and the way it rolls (+1: towards +x). */
@@ -97,7 +85,6 @@ export function binPoint(out: THREE.Vector3, f: BinFrame, x: number, y: number, 
 }
 
 const point = new THREE.Vector3();
-const UNIT = CUTOUT_H / FULL_H;
 
 /** The mouth's four corners, for a figure inside it. */
 function mouth(f: BinFrame): THREE.Vector3[] {
@@ -180,7 +167,7 @@ function victimPose(out: CutoutPose, u: number, dir: 1 | -1, hands: HandShape, n
   out.x = point.x;
   out.y = point.y;
   turn(f.tilt * 0.75 + 0.05 * Math.sin(u * 6.5) * gone);
-  out.peel = 1;
+  out.wear = { peel: 1 };
   setBody({ ...STAND, lean: 5 * Math.sin(u * 3) * gone }, u < B.up + 0.1 ? mixArms(FLAIL_UP, OUT_WIDE, smooth(seg(u, B.up - 0.04, B.up + 0.1))) : mixArms(OUT_WIDE, ON_RIM, smooth(seg(u, B.up + 0.1, B.up + 0.24))));
 }
 
@@ -247,11 +234,12 @@ function scorerPose(out: CutoutPose, u: number, dir: 1 | -1, now: number) {
 /* ── the script ──────────────────────────────────────────────────────── */
 
 /** `goal`'s script with Bin Day as its celebration. `gloved`: the beaten player was in goal and still has his gloves on. */
-export function binDay(goal: Script, scorer: ZoneSide, gloved: boolean): Script {
+export function binDay(goal: Script, scorer: ZoneSide, gloved: boolean, rate = 1): Script {
   if (!goal.beats) return goal;
   const dir = attackDir(scorer);
   // As soon as the net has taken the ball: the scene needs every second a goal has.
-  const from = goal.beats.arrival + 0.45;
+  const from = goal.beats.arrival + CUT_AFTER_NET;
+  const at = (t: number) => (t - from) * rate;
   const act = (side: ZoneSide, u: number): ActorFrame => {
     const mine = side === scorer;
     return {
@@ -267,21 +255,21 @@ export function binDay(goal: Script, scorer: ZoneSide, gloved: boolean): Script 
     ...goal,
     beats: { ...goal.beats, celebrate: from },
     cutAt: from,
-    actor: (side, t) => (t < from ? goal.actor(side, t) : act(side, t - from)),
+    actor: (side, t) => (t < from ? goal.actor(side, t) : act(side, at(t))),
     cam(t) {
       if (t < from) return goal.cam?.(t) ?? null;
       // Room over them for his flight; then along with the bin, letting it get away.
-      const u = t - from;
+      const u = at(t);
       const follow = u > B.go ? 0.55 * (binAlong(u) - CATCH_AT) : 0;
       return { focus: { x: dir * (SPOT_X + 0.1 + follow), z: SPOT_Z }, span: 4.6, lookY: 2.35, half: 3.75 };
     },
     fx(t) {
       const base = goal.fx?.(t) ?? NO_FX;
-      if (t < from) return base;
-      const u = t - from;
+      if (t < from) return { ...base, scene: { id: BIN_DAY, u: at(t), dir, scorer, sprites: [] } };
+      const u = at(t);
       const bin = binAt(u, dir);
       const thump = u >= B.landed ? { y: BIN.h, age: u - B.landed, x: bin.x } : u >= B.hit ? { y: 1.1, age: u - B.hit, x: dir * (SPOT_X + VICTIM_AT - 0.2) } : null;
-      return { ...NO_FX, bin, hit: thump ? { ...thump, z: SPOT_Z + 0.8, hard: true } : null };
+      return { ...NO_FX, bin, scene: { id: BIN_DAY, u, dir, scorer, sprites: [] }, hit: thump ? { ...thump, z: SPOT_Z + 0.8, hard: true } : null };
     },
   };
 }

@@ -53,6 +53,9 @@ import {
 } from './zoneMatch3d.layout';
 
 import { DRIBBLES, LOOSE_BALLS, dribble, looseBall } from './zoneMatch3d.dribbles';
+import { PENALTY_RATE, playScene } from './dark-arts/kit';
+import { DARK_ARTS } from './dark-arts/scenes';
+import type { Wear } from './dark-arts/types';
 import { BIN_DAY, binDay } from './zoneMatch3d.bin';
 import { BOX_GOALS, BOX_MISSES, BOX_SAVES, boxShot, forPenalty } from './zoneMatch3d.shots';
 import {
@@ -935,16 +938,20 @@ const TOP_PACE = 1.4;
 /** The outcome's script at match speed. Only the move is quickened: a celebration plays at its own speed. */
 export function buildScript(...args: Parameters<typeof outcomeScript>): Script {
   const [from, outcome, , , own] = args;
-  const script = withScene(outcomeScript(...args), from, outcome, own);
+  const script = withScene(outcomeScript(...args), from, outcome, own, args[5]);
   if (!script.beats) return { ...script, pace: Math.min(TOP_PACE, Math.max(BASE_PACE, script.end / MOVE_S)) };
   const { celebrate } = script.beats;
   return { ...script, pace: Math.min(TOP_PACE, Math.max(BASE_PACE, celebrate / GOAL_S)), paceUntil: celebrate };
 }
 
 /** A celebration that is a scene for both players takes over the goal's script once the ball is in. */
-function withScene(script: Script, from: Possession, outcome: BattleOutcome, own?: Celebrations): Script {
-  if (outcome.kind !== 'goal' || own?.[outcome.scorer] !== BIN_DAY) return script;
-  return binDay(script, outcome.scorer, from.zone === 'opponent' && !outcome.stolen);
+function withScene(script: Script, from: Possession, outcome: BattleOutcome, own?: Celebrations, penalty = false): Script {
+  if (outcome.kind !== 'goal') return script;
+  const id = own?.[outcome.scorer] ?? '';
+  const gloved = from.zone === 'opponent' && !outcome.stolen;
+  const rate = penalty ? PENALTY_RATE : 1;
+  if (id === BIN_DAY) return binDay(script, outcome.scorer, gloved, rate);
+  return Object.hasOwn(DARK_ARTS, id) ? playScene(DARK_ARTS[id], script, outcome.scorer, gloved, rate) : script;
 }
 
 function outcomeScript(from: Possession, outcome: BattleOutcome, seed: number, cards: ScriptCards = NO_CARDS, own?: Celebrations, penalty = false): Script {
@@ -1099,6 +1106,9 @@ export class DuelDirector {
   private scriptStart = 0;
   /** The running script's cut (Script.cutAt) has been made. */
   private cutMade = false;
+  /** What a Dark Art has left on a player: a clown's nose, a KICK ME sign. It stays on until he scores. */
+  private pending: { side: ZoneSide; wear: Wear } | null = null;
+  private stuck: Partial<Record<ZoneSide, Wear>> = {};
   private needsCut = true;
   private bulletStart = 0;
   private skyStart = 0;
@@ -1211,6 +1221,7 @@ export class DuelDirector {
       this.script = input.mode === 'outcome' && input.from && input.outcome ? buildScript(input.from, input.outcome, input.seed, input.cards, input.celebrations, input.penalty) : null;
       this.scriptStart = now;
       this.cutMade = false;
+      this.stick(input);
       if (input.replay && this.script?.beats) input.replay.arm(this.script.beats);
       if ((wasGoal && !this.script) || input.cut) this.needsCut = true;
       for (const a of Object.values(this.actors)) a.capture = { x: a.x, z: a.z, yaw: a.yaw };
@@ -1234,6 +1245,8 @@ export class DuelDirector {
 
     if (active?.cutAt !== undefined && t >= active.cutAt && !this.cutMade) {
       this.cutMade = true;
+      if (this.pending) this.stuck[this.pending.side] = this.pending.wear;
+      this.pending = null;
       this.snapCamera = true;
       for (const a of Object.values(this.actors)) {
         a.proc = 'none';
@@ -1275,6 +1288,7 @@ export class DuelDirector {
       }
       a.speed = Math.hypot(a.x - prevX, a.z - prevZ) / dt;
       this.easeLegs(a, now);
+      if (this.stuck[side] && !a.pose.wear && !(this.cutMade && active)) a.pose.wear = this.stuck[side];
       // (In a bin he may well be under the grass: the bin hides it.)
       if (!a.pose.inside) groundCutout(a.pose, a.proc === 'tackle' && tackle !== null && side !== tackle.runner, this.screenTilt(a.pose, camera, aspect));
     }
@@ -1328,6 +1342,15 @@ export class DuelDirector {
 
     const moving = Object.values(this.actors).some((a) => a.speed > 0.05 || a.recover !== null) || this.ballVel.lengthSq() > 0.01;
     this.wantFps = input.mode !== 'idle' || active || moving || this.crowdShot || !this.camSettled || now < this.busyUntil ? 60 : 30;
+  }
+
+  /** A goal takes off whatever its scorer had been left wearing; his own Dark Art may leave something on the other. */
+  private stick(input: DirectorInput) {
+    if (input.mode !== 'outcome' || input.outcome?.kind !== 'goal' || input.replay) return;
+    const { scorer } = input.outcome;
+    this.stuck[scorer] = undefined;
+    const art = DARK_ARTS[input.celebrations?.[scorer] ?? ''];
+    if (art?.sticks) this.pending = { side: otherZoneSide(scorer), wear: art.sticks };
   }
 
   /* ── players ── */

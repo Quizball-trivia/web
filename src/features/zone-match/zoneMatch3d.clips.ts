@@ -28,6 +28,7 @@ import {
   type ArmPose,
   type FullBodyPose,
 } from './zoneMatch.fullBody';
+import type { Wear } from './dark-arts/types';
 import { CELEBRATION_BY_CLIP, STRIKE_RATE, seg, smooth } from './zoneMatch3d.script';
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -66,8 +67,8 @@ export interface CutoutPose {
   inside?: THREE.Vector3[];
   /** Where the nameplate goes instead of over the head (world). */
   plate?: THREE.Vector3;
-  /** A banana peel on his head, 0–1. */
-  peel?: number;
+  /** What the Dark Arts have put on him. */
+  wear?: Wear;
 }
 
 export function blankPose(): CutoutPose {
@@ -78,7 +79,7 @@ export function blankPose(): CutoutPose {
 export function clearProps(out: CutoutPose) {
   out.inside = undefined;
   out.plate = undefined;
-  out.peel = undefined;
+  out.wear = undefined;
 }
 
 /** Lean `out.up` from vertical towards world direction (dx, dz) by `angle` radians. */
