@@ -1,9 +1,9 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Crown, MailCheck, WifiOff } from 'lucide-react';
+import { Bot, Crown, MailCheck, WifiOff } from 'lucide-react';
 import type { MessageKey } from '@/lib/i18n/messages';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { AvatarCustomization } from '@/types/game';
@@ -167,10 +167,10 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
 
   useEffect(() => {
     const out = seats.map((seat) => Boolean(lot && lot.resolution === null && (lot.outSeatIds.includes(seat.seatId) || !lot.eligibleSeatIds.includes(seat.seatId))));
-    live.current = { leader, out, winner, runnerUp, forfeited: seats.map((seat) => seat.forfeited) };
+    live.current = { leader, out, winner, runnerUp, forfeited: seats.map((seat) => seat.forfeited && !seat.botTakeover) };
     stage.current.leader = winner >= 0 ? winner : leader;
     stage.current.winner = winner;
-    stage.current.out = out.map((value, index) => value || seats[index].forfeited);
+    stage.current.out = out.map((value, index) => value || (seats[index].forfeited && !seats[index].botTakeover));
     stage.current.colors = colors;
     stage.current.insetRight = insetRight;
     stage.current.insetBottom = insetBottom;
@@ -410,9 +410,10 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             >
               <span className={`flex items-center gap-1 text-[10px] leading-tight ${compact ? 'max-w-[11cqw]' : 'max-w-[18cqw] @2xl:max-w-[min(10rem,15cqw)] @2xl:text-sm'} ${mine ? 'text-brand-yellow' : 'text-white'} @2xl:uppercase`} style={heavy}>
                 {leading && <Crown className={`size-3 shrink-0 text-brand-yellow ${compact ? '' : '@2xl:size-4'}`} aria-hidden="true" />}
+                {seat.botTakeover && <Bot className="size-3 shrink-0 text-brand-yellow @2xl:size-4" aria-label={t('auction2.botPlays')} />}
                 <span dir="auto" className="truncate">{seat.displayName}</span>
               </span>
-              {seat.forfeited ? (
+              {seat.forfeited && !seat.botTakeover ? (
                 <span className="text-[11px] text-white/70 @2xl:text-sm" style={poppins}>{t('auction2.left')}</span>
               ) : seat.away ? (
                 // His connection is gone: his seat folds for him until he is back.

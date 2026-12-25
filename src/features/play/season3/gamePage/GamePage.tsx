@@ -21,6 +21,7 @@ import { STORAGE_KEYS, storage } from "@/utils/storage";
 import type { Season3Card } from "../season3Cards";
 import { useSeason3Cards } from "../useSeason3Cards";
 import { gameActions, type GameAction, type GameActionKind } from "./gameActions";
+import { MyKarmaCard } from "@/features/karma/KarmaCard";
 import { GridGamePageExtras } from "@/features/football-grid/components/GridGamePageExtras";
 import { useGridPack, withGridPack } from "@/features/football-grid/gridPacks";
 import { AuctionRecord } from "@/features/auction2/components/AuctionRecord";
@@ -84,6 +85,7 @@ export function Season3GamePage({ slug }: { slug: string }) {
             <div className="min-w-0">
               <motion.div {...rise(0.06)}><GameHeading card={card} /></motion.div>
               <motion.div {...rise(0.12)} className="mt-4 md:mt-7"><GameActions actions={actions} /></motion.div>
+              {(card.online === "ranked" || card.online === "grid" || card.online === "auction") && <MyKarmaCard className="mt-3" />}
               {card.online === "grid" && <motion.div {...rise(0.16)}><GridGamePageExtras /></motion.div>}
             </div>
             <motion.div {...rise(0)} className="min-w-0">

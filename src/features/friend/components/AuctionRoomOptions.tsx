@@ -22,7 +22,7 @@ export interface AuctionRoomOptionsValue {
   /** Seconds. */
   clock: number;
   managers: boolean;
-  /** One silent auction in the match. Off unless the host wants it. */
+  /** Silent auctions in the match (two). Off unless the host wants it. */
   silent: boolean;
   /** Null: not chosen, the table's default when the match starts (home and away up to six players). */
   rounds: 1 | 2 | null;

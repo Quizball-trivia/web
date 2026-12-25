@@ -251,6 +251,8 @@ export function useSeatNotices(state: Auction2State, selfSeatId: string | null):
       const was = before.get(seat.seatId);
       const is = now.get(seat.seatId)!;
       if (!was) continue;
+      // (A seat a bot plays on is told of by BotTakeoverNotice.)
+      if (seat.botTakeover) continue;
       if (!was.gone && is.gone) fresh.push({ id: next.current++, tone: 'left', text: t('auction2.seatLeft', { name: seat.displayName }) });
       else if (!was.away && is.away && !is.gone) fresh.push({ id: next.current++, tone: 'away', text: t('auction2.seatAway', { name: seat.displayName }) });
       else if (was.away && !is.away && !is.gone) fresh.push({ id: next.current++, tone: 'back', text: t('auction2.seatBack', { name: seat.displayName }) });

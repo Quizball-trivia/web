@@ -8,12 +8,15 @@ import { useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '@/stores/auth.store';
 import { fetchUserStandings, standingsBySlug } from '@/features/online-kit/useGameStandings';
 import type { FormResult as MatchResultLetter } from '@/features/flair/FormPills';
+import type { KarmaBand } from '@/lib/realtime/socket.types';
 import { useSeatLoadout, type SeatWear } from './seatLoadout';
 import { useDuelStakes } from './useDuelStakes';
 import { ShowdownV2 } from './ShowdownV2';
 
 export interface ShowdownSeat extends Omit<SeatWear, 'tier'> {
   userId: string;
+  /** A ranked match karma is kept in: this player's, by colour. */
+  karma?: KarmaBand;
   name: string;
   country?: string | null;
   clubId?: string | null;
@@ -57,7 +60,7 @@ export function MatchShowdown({ source, matchId, rated: queued, gameName, you, t
   const info = (seat: ShowdownSeat, rank: typeof mine) => ({
     username: seat.name, avatar: 'avatar-1', avatarCustomization: seat.customization ?? undefined,
     rankPoints: rank?.rp, tier: rank?.tier, placement: rank && !rank.placed ? rank.placement : undefined,
-    countryCode: seat.country ?? undefined, favoriteClub: seat.clubId ?? null, recentForm: seat.form, pingMs: seat.pingMs,
+    countryCode: seat.country ?? undefined, favoriteClub: seat.clubId ?? null, recentForm: seat.form, karma: seat.karma, pingMs: seat.pingMs,
   });
   return (
     <ShowdownV2 design="f" rankless={!rated} stakes={stakes} matchType={rated ? 'ranked' : 'friendly'} gameMode={gameName} onComplete={onComplete} wrapperClassName={wrapperClassName}

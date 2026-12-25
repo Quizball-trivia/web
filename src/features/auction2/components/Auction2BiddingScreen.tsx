@@ -3,7 +3,7 @@
 import { latinDigits } from "@/lib/i18n/digits";
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronDown, ChevronLeft, ChevronRight, ClipboardList, SmilePlus, Users, X } from 'lucide-react';
+import { Bot, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, SmilePlus, Users, X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { AvatarCustomization } from '@/types/game';
 import { formatMoney } from '@/features/auction/data';
@@ -22,6 +22,7 @@ import { useServerNow } from '../useAuction2Match';
 import { CardPositions, FootballerPhoto, RatingChip, SeatAvatar, VersionTag } from './Auction2Bits';
 import { SquadOnPitch } from './Auction2SetupScreens';
 import { AuctionRoom } from './AuctionRoom';
+import { BotTakeoverTag } from './BotTakeover';
 import { SilentAnnouncement, SilentControls, SilentReveal, useSilentReveal } from './Auction2SilentLot';
 import { useWebGL } from '@/features/zone-match/zoneMatch3d.webgl';
 
@@ -627,7 +628,7 @@ function SeatStrip({
         const won = lot?.winnerSeatId === seat.seatId && !bidding && lot.resolution !== 'unsold';
         const inLot = Boolean(lot?.eligibleSeatIds.includes(seat.seatId));
         const out = Boolean(lot?.outSeatIds.includes(seat.seatId));
-        const dim = seat.forfeited || (bidding && (!inLot || out));
+        const dim = (seat.forfeited && !seat.botTakeover) || (bidding && (!inLot || out));
         const average = squadAverage(seat);
         return (
           <button
@@ -647,6 +648,7 @@ function SeatStrip({
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-1 text-xs text-white sm:text-sm" style={poppins}>
                 <span dir="auto" className="truncate">{seat.displayName}</span>
+                {seat.botTakeover && <Bot className="size-3.5 shrink-0 text-brand-yellow" aria-label={t('auction2.botPlays')} />}
                 {isSelf && <span className="shrink-0 text-[10px] uppercase text-brand-yellow">{t('auctionGame.you')}</span>}
               </span>
               <span className="mt-1 flex items-center gap-2 text-[11px] tabular-nums text-white/70 sm:text-xs" style={poppins}>
@@ -658,13 +660,13 @@ function SeatStrip({
                 {average !== null && <span className="text-white/50">{average.toFixed(1)}</span>}
               </span>
               <span className="mt-1 block h-3 text-[10px] uppercase text-white/60" style={poppins}>
-                {seat.forfeited
+                {seat.forfeited && !seat.botTakeover
                   ? t('auction2.left')
                   : leading
                     ? t('auction2.leading')
                     : bidding && inLot && out
                       ? t('auction2.out')
-                      : ''}
+                      : seat.botTakeover ? <BotTakeoverTag /> : ''}
               </span>
             </span>
           </button>
