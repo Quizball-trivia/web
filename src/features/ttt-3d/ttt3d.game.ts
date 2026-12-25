@@ -19,7 +19,8 @@ export interface Claim {
 export type SceneEvent =
   | { id: number; kind: 'intro' }
   | { id: number; kind: 'claim'; cell: number; by: Seat; name: string }
-  | { id: number; kind: 'miss'; by: Seat; cell: number | null }
+  /** `name`: the footballer a wrong answer named, when the game knows him; `typed`: what was typed. */
+  | { id: number; kind: 'miss'; by: Seat; cell: number | null; name?: string | null; typed?: string }
   | { id: number; kind: 'win'; by: Seat; line: readonly number[] }
   | { id: number; kind: 'drawn' }
   | { id: number; kind: 'reset' }
@@ -174,7 +175,7 @@ export function reduce(s: TttState, a: TttAction): TttState {
       if (!f || used.has(f.name) || !fits(f, board, a.cell)) {
         const code: NoteCode = !f ? 'unknown' : used.has(f.name) ? 'used' : 'wrong';
         const text = !f ? 'Not a player we know' : used.has(f.name) ? `${f.name} is already on the board` : `${f.name} doesn't fit that square`;
-        const missed = emit(s, { kind: 'miss', by: who, cell: a.cell });
+        const missed = emit(s, { kind: 'miss', by: who, cell: a.cell, name: f && !used.has(f.name) ? f.name : null, typed: a.name });
         return { ...passTurn(missed, a.now, s.timing.missLockMs), note: { text: who === 'you' ? text : `Rival missed: ${text.toLowerCase()}`, code, by: who, tone: who === 'you' ? 'bad' : 'good', at: a.now } };
       }
       const cells = s.cells.slice();
