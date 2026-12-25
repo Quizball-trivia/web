@@ -2272,6 +2272,847 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/telemetry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Steps and problems from the mobile app (signed in or out) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {number} */
+                        v: 1;
+                        session: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            install: string;
+                            started: number;
+                            /** @enum {string} */
+                            platform: "ios" | "android";
+                            os?: string | null;
+                            model?: string | null;
+                            memoryMb?: number | null;
+                            appVersion: string;
+                            build?: string | null;
+                            update?: string | null;
+                            locale?: string | null;
+                            graphics?: string | null;
+                            test?: boolean;
+                        };
+                        seq: number;
+                        steps: (number | string)[][];
+                        problems: {
+                            /** Format: uuid */
+                            id: string;
+                            at: number;
+                            /** @enum {string} */
+                            kind: "js_error" | "promise" | "render" | "native_crash" | "freeze" | "memory" | "exit";
+                            fatal: boolean;
+                            name?: string | null;
+                            message?: string | null;
+                            stack?: string | null;
+                            screen?: string | null;
+                            trail?: (number | string)[][] | null;
+                            /** Format: uuid */
+                            session: string;
+                            version?: {
+                                appVersion: string;
+                                build?: string | null;
+                                update?: string | null;
+                            } | null;
+                            info?: {
+                                [key: string]: string | number | boolean;
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Accepted, best effort; stored already if it holds a fatal problem. The app may forget the batch */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not a telemetry batch; the app drops it */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Telemetry is switched off; the app sends nothing until its next start */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Over 96 KB; the app drops it */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Too many batches; the app tries again later */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not stored; the app tries again later */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics/app-health/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** App health: sessions, crashes, screens and buttons (admin) */
+        get: {
+            parameters: {
+                query?: {
+                    range?: "24h" | "7d" | "30d";
+                    platform?: "ios" | "android";
+                    version?: string;
+                    includeTest?: "true" | "false";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The numbers of the window */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            from: string;
+                            computedAt: string;
+                            sessions: number;
+                            players: number;
+                            sessionsWithCrash: number;
+                            playersWithCrash: number;
+                            crashFreeSessions: number | null;
+                            crashFreePlayers: number | null;
+                            averageSessionSeconds: number | null;
+                            days: {
+                                day: string;
+                                sessions: number;
+                                sessionsWithCrash: number;
+                                problems: {
+                                    [key: string]: number;
+                                };
+                            }[];
+                            worstScreens: {
+                                screen: string;
+                                opens: number;
+                                problems: number;
+                                deadTaps: number;
+                                angryTaps: number;
+                                badRequests: number;
+                            }[];
+                            topScreens: {
+                                screen: string;
+                                opens: number;
+                            }[];
+                            topButtons: {
+                                screen: string;
+                                button: string;
+                                taps: number;
+                            }[];
+                            versions: {
+                                version: string;
+                                sessions: number;
+                                sessionsWithCrash: number;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Admin role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics/app-health/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** App versions in use, most sessions first (admin) */
+        get: {
+            parameters: {
+                query?: {
+                    range?: "24h" | "7d" | "30d";
+                    platform?: "ios" | "android";
+                    includeTest?: "true" | "false";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description For the version filter */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            versions: string[];
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Admin role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics/app-health/problems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** App problem groups, most players hit first (admin) */
+        get: {
+            parameters: {
+                query?: {
+                    range?: "24h" | "7d" | "30d";
+                    platform?: "ios" | "android";
+                    version?: string;
+                    includeTest?: "true" | "false";
+                    state?: "active" | "all" | "new" | "open" | "fixed" | "came_back" | "ignored";
+                    limit?: number;
+                    offset?: number | null;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One page and the total */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            total: number;
+                            groups: {
+                                fingerprint: string;
+                                /** @enum {string} */
+                                state: "new" | "open" | "fixed" | "came_back" | "ignored";
+                                stateAt: string | null;
+                                kind: string;
+                                fatal: boolean;
+                                name: string;
+                                message: string;
+                                count: number;
+                                players: number;
+                                firstSeen: string;
+                                lastSeen: string;
+                                platforms: {
+                                    name: string;
+                                    count: number;
+                                }[];
+                                versions: {
+                                    name: string;
+                                    count: number;
+                                }[];
+                                phones: {
+                                    name: string;
+                                    count: number;
+                                }[];
+                                screens: {
+                                    name: string;
+                                    count: number;
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Admin role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics/app-health/problems/{fingerprint}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One app problem group with its latest occurrences (admin) */
+        get: {
+            parameters: {
+                query?: {
+                    includeTest?: "true" | "false";
+                };
+                header?: never;
+                path: {
+                    fingerprint: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The group */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            fingerprint: string;
+                            /** @enum {string} */
+                            state: "new" | "open" | "fixed" | "came_back" | "ignored";
+                            stateAt: string | null;
+                            kind: string;
+                            fatal: boolean;
+                            name: string;
+                            message: string;
+                            count: number;
+                            players: number;
+                            firstSeen: string;
+                            lastSeen: string;
+                            platforms: {
+                                name: string;
+                                count: number;
+                            }[];
+                            versions: {
+                                name: string;
+                                count: number;
+                            }[];
+                            phones: {
+                                name: string;
+                                count: number;
+                            }[];
+                            screens: {
+                                name: string;
+                                count: number;
+                            }[];
+                            days: {
+                                day: string;
+                                count: number;
+                            }[];
+                            occurrences: {
+                                id: string;
+                                at: string;
+                                fatal: boolean;
+                                name: string;
+                                message: string;
+                                stack: string;
+                                screen: string;
+                                trail: (number | string)[][];
+                                info: {
+                                    [key: string]: string | number | boolean;
+                                };
+                                sessionId: string | null;
+                                sessionStartedAt: string | null;
+                                install: string;
+                                userId: string | null;
+                                nickname: string | null;
+                                platform: string;
+                                os: string | null;
+                                model: string | null;
+                                memoryMb: number | null;
+                                graphics: string | null;
+                                appVersion: string;
+                                build: string | null;
+                                update: string | null;
+                                test: boolean;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Admin role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics/app-health/problems/{fingerprint}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mark an app problem group fixed or ignored, or reopen it (admin) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    fingerprint: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        state: "open" | "fixed" | "ignored";
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Admin role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics/app-health/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** App sessions, newest first (admin) */
+        get: {
+            parameters: {
+                query?: {
+                    user?: string;
+                    install?: string;
+                    problems?: "true" | "false";
+                    platform?: "ios" | "android";
+                    version?: string;
+                    includeTest?: "true" | "false";
+                    before?: string;
+                    beforeId?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One page and the cursor of the next */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            sessions: {
+                                id: string;
+                                install: string;
+                                userId: string | null;
+                                nickname: string | null;
+                                platform: string;
+                                os: string | null;
+                                model: string | null;
+                                memoryMb: number | null;
+                                appVersion: string;
+                                build: string | null;
+                                update: string | null;
+                                locale: string | null;
+                                graphics: string | null;
+                                test: boolean;
+                                country: string | null;
+                                startedAt: string;
+                                lastAt: string;
+                                screens: number;
+                                taps: number;
+                                deadTaps: number;
+                                angryTaps: number;
+                                events: number;
+                                problems: number;
+                                crashed: boolean;
+                            }[];
+                            next: {
+                                before: string;
+                                beforeId: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Admin role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics/app-health/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One app session, step by step (admin) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The session */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            session: {
+                                id: string;
+                                install: string;
+                                userId: string | null;
+                                nickname: string | null;
+                                platform: string;
+                                os: string | null;
+                                model: string | null;
+                                memoryMb: number | null;
+                                appVersion: string;
+                                build: string | null;
+                                update: string | null;
+                                locale: string | null;
+                                graphics: string | null;
+                                test: boolean;
+                                country: string | null;
+                                startedAt: string;
+                                lastAt: string;
+                                screens: number;
+                                taps: number;
+                                deadTaps: number;
+                                angryTaps: number;
+                                events: number;
+                                problems: number;
+                                crashed: boolean;
+                            };
+                            steps: (number | string)[][];
+                            stepsExpired: boolean;
+                            stepsCut: boolean;
+                            problemsCut: boolean;
+                            problems: {
+                                id: string;
+                                fingerprint: string;
+                                kind: string;
+                                fatal: boolean;
+                                name: string;
+                                message: string;
+                                screen: string;
+                                test: boolean;
+                                at: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Admin role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/internal/ops/app-health-alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** App alerts due now, for the monitor that sends them */
+        get: {
+            parameters: {
+                query?: never;
+                header: {
+                    "x-ops-report-token": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Alerts with a stable key each */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            computedAt: string;
+                            alerts: {
+                                key: string;
+                                /** @enum {string} */
+                                type: "new_crash" | "crash_free_low";
+                                text: string;
+                            }[];
+                            lastHour: {
+                                sessions: number;
+                                sessionsWithCrash: number;
+                                crashFreeSessions: number | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/lobbies/public": {
         parameters: {
             query?: never;
@@ -3040,6 +3881,11 @@ export interface paths {
                                 }[];
                                 totalCoins: number;
                                 packs?: string[];
+                                kit?: {
+                                    claim: string;
+                                    club: string | null;
+                                    country: string | null;
+                                };
                             };
                             quoteHash?: string;
                             sessionId?: string;
@@ -3170,13 +4016,18 @@ export interface paths {
                                     }[];
                                     totalCoins: number;
                                     packs?: string[];
+                                    kit?: {
+                                        claim: string;
+                                        club: string | null;
+                                        country: string | null;
+                                    };
                                 };
                                 quoteHash: string;
                                 standardPriceCents: number;
                                 storeValue: number | null;
                                 storeValueCents: number | null;
                                 /** @enum {string|null} */
-                                limit: "account" | "season" | null;
+                                limit: "account" | "season" | "club" | null;
                                 claimed: boolean;
                                 claimRefunded: boolean;
                                 choices: {
@@ -3213,6 +4064,11 @@ export interface paths {
                                         }[];
                                         totalCoins: number;
                                         packs?: string[];
+                                        kit?: {
+                                            claim: string;
+                                            club: string | null;
+                                            country: string | null;
+                                        };
                                     };
                                     quoteHash: string;
                                 }[] | null;
@@ -3229,6 +4085,24 @@ export interface paths {
                                     itemId: string | null;
                                     rarity: string | null;
                                 }[] | null;
+                                fanKit?: {
+                                    /** @enum {string} */
+                                    kind: "full" | "club" | "nation" | "classics";
+                                    club: string | null;
+                                    country: string | null;
+                                    slots: {
+                                        key: string;
+                                        /** @enum {string} */
+                                        kind: "club" | "nation" | "classic";
+                                        code: string | null;
+                                        options: {
+                                            /** @enum {string} */
+                                            era: "current" | "alt" | "retro";
+                                            slug: string;
+                                            owned: boolean;
+                                        }[];
+                                    }[];
+                                };
                             }[];
                         };
                     };
@@ -3333,6 +4207,11 @@ export interface paths {
                                 }[];
                                 totalCoins: number;
                                 packs?: string[];
+                                kit?: {
+                                    claim: string;
+                                    club: string | null;
+                                    country: string | null;
+                                };
                             };
                             result: {
                                 freezes?: number;
@@ -8280,8 +9159,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Set or grant a user XP and/or RP
-         * @description Requires admin role. At least one of `xp` or `rp` must be provided (enforced server-side). Records the acting admin id for audit. Each of xp/rp may be a set (absolute) or delta (grant).
+         * Set or grant a user XP, RP and per-game ranks
+         * @description Requires admin role. At least one of `xp`, `rp` or a `gameRanks` entry must be provided (enforced server-side). Records the acting admin id for audit. Each may be a set (absolute) or delta (grant). `gameRanks` sets the open season rank in Kickoff, Tic Tac Toe or Auction (the Elo used by their leaderboards and matchmaking); `rp` is the old Kickoff ladder.
          */
         patch: {
             parameters: {
@@ -8304,6 +9183,23 @@ export interface paths {
                             /** @enum {string} */
                             mode: "set" | "delta";
                             value: number;
+                        };
+                        gameRanks?: {
+                            kickoff?: {
+                                /** @enum {string} */
+                                mode: "set" | "delta";
+                                value: number;
+                            };
+                            tic_tac_toe?: {
+                                /** @enum {string} */
+                                mode: "set" | "delta";
+                                value: number;
+                            };
+                            auction?: {
+                                /** @enum {string} */
+                                mode: "set" | "delta";
+                                value: number;
+                            };
                         };
                         reason: string;
                         /** @default true */
@@ -11340,6 +12236,8 @@ export interface paths {
                         "application/json": {
                             /** @enum {string} */
                             status: "linked" | "unknown" | "noLink";
+                            /** @enum {string} */
+                            why?: "which_one" | "surname_needed";
                             player: {
                                 /** Format: uuid */
                                 id: string;
@@ -11354,8 +12252,6 @@ export interface paths {
                             targetClub: string | null;
                             /** @enum {string|null} */
                             targetKind: "club" | "manager" | null;
-                            /** @enum {string} */
-                            why?: "which_one" | "surname_needed";
                         };
                     };
                 };
@@ -13711,6 +14607,8 @@ export interface paths {
                                     } | null;
                                     emoji?: string | null;
                                     sort_value: number;
+                                    value?: number;
+                                    source?: string;
                                 }[];
                             } | {
                                 /** @enum {string} */
@@ -14021,6 +14919,8 @@ export interface paths {
                                     } | null;
                                     emoji?: string | null;
                                     sort_value: number;
+                                    value?: number;
+                                    source?: string;
                                 }[];
                             } | {
                                 /** @enum {string} */
@@ -14755,6 +15655,8 @@ export interface paths {
                                     } | null;
                                     emoji?: string | null;
                                     sort_value: number;
+                                    value?: number;
+                                    source?: string;
                                 }[];
                             } | {
                                 /** @enum {string} */
@@ -17462,7 +18364,7 @@ export interface components {
             batchId: string;
             profilesReset: number;
             profilesArchived: number;
-            rpChangesArchived: number;
+            rpChangesArchived: number | null;
         };
         StoreProductsResponse: {
             items: {
@@ -17605,6 +18507,11 @@ export interface components {
                 }[];
                 totalCoins: number;
                 packs?: string[];
+                kit?: {
+                    claim: string;
+                    club: string | null;
+                    country: string | null;
+                };
             };
             quoteHash?: string;
             sessionId?: string;
@@ -19026,6 +19933,23 @@ export interface components {
                 tier: string | null;
                 /** @enum {string|null} */
                 placement_status: "unplaced" | "in_progress" | "placed" | null;
+                game_ranks: {
+                    kickoff: {
+                        rp: number | null;
+                        placement_played: number;
+                        placed: boolean;
+                    };
+                    tic_tac_toe: {
+                        rp: number | null;
+                        placement_played: number;
+                        placed: boolean;
+                    };
+                    auction: {
+                        rp: number | null;
+                        placement_played: number;
+                        placed: boolean;
+                    };
+                } | null;
                 coins: number;
                 /** @description Deprecated: always 0. Tickets were removed; kept only for admin clients that still read it. */
                 tickets: number;
@@ -19045,6 +19969,23 @@ export interface components {
             level: number;
             rp: number | null;
             tier: string | null;
+            game_ranks: {
+                kickoff: {
+                    rp: number | null;
+                    placement_played: number;
+                    placed: boolean;
+                };
+                tic_tac_toe: {
+                    rp: number | null;
+                    placement_played: number;
+                    placed: boolean;
+                };
+                auction: {
+                    rp: number | null;
+                    placement_played: number;
+                    placed: boolean;
+                };
+            } | null;
         };
         AdminUserTotalResponse: {
             registered: number;
@@ -19404,6 +20345,8 @@ export interface components {
                 details?: components["schemas"]["I18nField"] & unknown;
                 emoji?: string | null;
                 sort_value: number;
+                value?: number;
+                source?: string;
             }[];
         } | {
             /** @enum {string} */

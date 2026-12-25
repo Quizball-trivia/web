@@ -1,12 +1,14 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import type { StoreProductDTO } from "@/lib/queries/store.queries";
+import samples from "../coins/fanKitSamples.json";
 
-// The bundles on top of the Store (owner 12-21, where the Season Pass ticket was): the Starter Kit and Season Set from
-// the same shop as the Coins section, one sheet, sold once. Invented catalogue rows only.
-const mocks = vi.hoisted(() => ({ claimed: false, search: "", params: "", purchase: null as unknown, broken: false, loading: false, checkout: vi.fn(), refetch: vi.fn(), replace: vi.fn(), toastSuccess: vi.fn() }));
+// The bundles on top of the Store (owner 12-21, where the Season Pass ticket was) from the same shop as the Coins
+// section, one sheet, sold once: the Fan Kit (owner 12-25), and bundles of the older kind (the Starter Kit and Season
+// Set, off sale now) with invented rows.
+const mocks = vi.hoisted(() => ({ fan: null as null | "full" | "uk" | "nation", claimed: false, search: "", params: "", purchase: null as unknown, broken: false, loading: false, checkout: vi.fn(), refetch: vi.fn(), replace: vi.fn(), toastSuccess: vi.fn() }));
 
 const product = (slug: string, type: string, priceCents: number, metadata: unknown): StoreProductDTO => ({
   id: `${slug}-id`, slug, type: type as StoreProductDTO["type"], name: { en: slug }, description: {}, priceCents,
@@ -20,10 +22,13 @@ const CATALOGUE = [
   product("s3_starter_kit", "chest", 199, { season: 3, chestId: "starter_kit", coins: 5000, limit: "account", contents: [], choice: { options: ["zm_ball_moonrock", "zm_ball_comet"] } }),
   product("s3_season_set", "chest", 799, { season: 3, chestId: "season_set", coins: 3000, limit: "season", contents: [{ slug: "zm_cel_orbit", quantity: 1 }] }),
 ];
+const KIT = product("s3_fan_kit", "chest", 499, { season: 3, chestId: "fan_kit", fanKit: true, limit: "club", coins: 10000, contents: [{ slug: "zm_cel_orbit", quantity: 1 }] });
+/** The kit alone on sale, with its items priced as the store sells them. */
+const fanCatalogue = () => [KIT, ...samples[mocks.fan!].contents.map((c) => ({ ...product(c.slug, c.type, c.type === "avatar" ? 10000 : 3000, { slot: c.slot, itemId: c.itemId, rarity: c.rarity }), name: c.name }))];
 const quote = (productSlug: string, priceCents: number, coins: number) => ({ productSlug, priceCents, coins, totalCoins: coins, converted: [], kind: "chest", choice: null });
 const offers = () => ({
   tier: "standard",
-  offers: [
+  offers: mocks.fan ? [{ ...samples[mocks.fan], claimed: mocks.claimed }] : [
     { slug: "s3_coins_8500", quote: quote("s3_coins_8500", 499, 8500), quoteHash: "p", choices: null },
     {
       slug: "s3_starter_kit", quote: quote("s3_starter_kit", 199, 5000), quoteHash: "k", limit: "account", claimed: mocks.claimed, storeValue: 8000,
@@ -53,7 +58,7 @@ vi.mock("motion/react", () => ({
     },
   }),
 }));
-vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({}), useStoreProducts: () => (mocks.broken ? { data: undefined, isLoading: false, isError: true } : { data: { items: CATALOGUE }, isLoading: false }) }));
+vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({}), useStoreProducts: () => (mocks.broken ? { data: undefined, isLoading: false, isError: true } : { data: { items: mocks.fan ? fanCatalogue() : CATALOGUE }, isLoading: false }) }));
 vi.mock("@/stores/auth.store", () => {
   const state = { status: "authenticated", user: { id: "u1" } };
   return { useAuthStore: Object.assign((selector?: (s: typeof state) => unknown) => (selector ? selector(state) : state), { getState: () => state }) };
@@ -84,6 +89,7 @@ beforeEach(() => {
   mocks.broken = false;
   mocks.loading = false;
   mocks.claimed = false;
+  mocks.fan = null;
   mocks.search = "";
   mocks.params = "";
   mocks.purchase = null;
@@ -278,4 +284,72 @@ it("a paid bundle opens after a while even when the offers never answer", async 
   const clock = vi.spyOn(Date, "now").mockReturnValue(later);
   await waitFor(() => expect(document.querySelector('[data-opened="starter_kit"]')).toHaveTextContent("coins zm_ball_comet"), { timeout: 3000 });
   clock.mockRestore();
+});
+
+describe("the Fan Kit", () => {
+  const card = (container: HTMLElement) => container.querySelector<HTMLButtonElement>('[data-store-bundle="s3_fan_kit"]')!;
+  const shirt = (slug: string) => document.querySelector<HTMLButtonElement>(`[data-fan-shirt="${slug}"]`)!;
+
+  it("wears the player's club and country, and says it is sold once per club", () => {
+    mocks.fan = "full";
+    const { container } = renderStore();
+    expect(card(container)).toHaveTextContent("store.rm.fanKit");
+    expect(card(container)).toHaveTextContent("Boca Juniors × Argentina");
+    expect(card(container)).toHaveTextContent("store.rm.onceClubTag");
+    expect(card(container).querySelector('img[src="/assets/store/crests/boca.webp"]')).not.toBeNull();
+  });
+
+  it("opens on the server's pick, and pays the quote of the versions picked", async () => {
+    mocks.fan = "full";
+    mocks.checkout.mockResolvedValue({ url: "#paid" });
+    const { container } = renderStore();
+    fireEvent.click(card(container));
+    expect(shirt("avatar_jersey_boca_juniors")).toHaveAttribute("aria-pressed", "true");
+    expect(document.querySelector("[data-rm-worth]")).toHaveTextContent('{"count":"36,000"}');
+    fireEvent.click(shirt("avatar_jersey_boca_juniors_retro"));
+    expect(shirt("avatar_jersey_boca_juniors_retro")).toHaveAttribute("aria-pressed", "true");
+    expect(shirt("avatar_jersey_argentina")).toHaveAttribute("aria-pressed", "true");
+    expect(document.querySelector("[data-rm-look]")).toHaveAttribute("data-rm-look", "avatar_jersey_boca_juniors_retro");
+    expect(document.querySelector('[data-chest-line="avatar_jersey_boca_juniors"]')).toBeNull();
+    fireEvent.click(document.querySelector("[data-rm-continue]")!);
+    const picked = samples.full.choices!.find((c) => c.slug === "avatar_jersey_boca_juniors_retro+avatar_jersey_argentina")!;
+    await waitFor(() => expect(mocks.checkout).toHaveBeenCalledWith(expect.objectContaining({ productSlug: "s3_fan_kit", choice: picked.slug, quoteHash: picked.quoteHash })));
+  });
+
+  it("a shirt the player owns is marked, and when picked said not to be given again nor counted", () => {
+    mocks.fan = "uk";
+    const { container } = renderStore();
+    fireEvent.click(card(container));
+    expect(document.querySelectorAll('[data-fan-row="all"] [data-fan-shirt]')).toHaveLength(4);
+    expect(shirt("avatar_jersey_arsenal").querySelector("[data-fan-owned]")).not.toBeNull();
+    expect(document.querySelector("[data-owned-note]")).toBeNull();
+    expect(document.querySelector("[data-rm-worth]")).toHaveTextContent("66,000");
+    fireEvent.click(shirt("avatar_jersey_arsenal"));
+    expect(document.querySelector('[data-chest-line="avatar_jersey_arsenal"]')).toHaveTextContent("store.rm.fan.ownedNote");
+    expect(document.querySelector("[data-rm-worth]")).toHaveTextContent("56,000");
+  });
+
+  it("without a club says nothing about once: a club set later opens another kit", () => {
+    mocks.fan = "nation";
+    const { container } = renderStore();
+    expect(card(container)).toHaveTextContent("store.rm.fanKit");
+    expect(card(container)).not.toHaveTextContent("store.rm.once");
+  });
+
+  it("can't be bought twice for one club", () => {
+    mocks.fan = "full";
+    mocks.claimed = true;
+    const { container } = renderStore();
+    expect(card(container)).toBeDisabled();
+    expect(card(container)).toHaveTextContent("store.rm.claimed");
+  });
+
+  it("back from paying, opens what was bought though the player's club has changed since", async () => {
+    mocks.fan = "full";
+    mocks.params = "purchase=success&session=cs_test_fan";
+    const bought = samples.uk.quote;
+    mocks.purchase = { status: "completed", productType: "chest", productSlug: "s3_fan_kit", quote: bought, result: { coins: 10000, totalCoins: 10000, converted: [], items: bought.items } };
+    renderStore();
+    await waitFor(() => expect(document.querySelector('[data-opened="fan_kit"]')).toHaveTextContent(`coins ${bought.items.map((i) => i.slug).join(" ")}`));
+  });
 });
