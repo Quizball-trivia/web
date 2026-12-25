@@ -87,6 +87,8 @@ export const heightText = (score: number, locale?: Locale): string => formatAlti
 
 /** The climb that beats the run ahead (one point above it, as the other boards count); null when there is none. */
 export const heightGapText = (mine: number, ahead: number, locale?: Locale): string | null => {
+  // (The top cannot be beaten: there is no climb to name.)
+  if (ahead >= MAX_SCORE) return null;
   const metres = metresAt(heightOfScore(ahead + 1)) - metresAt(heightOfScore(mine));
   return metres > 0 ? formatAltitude(metres, locale) : null;
 };

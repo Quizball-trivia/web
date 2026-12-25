@@ -55,7 +55,10 @@ export function Auction2BiddingScreen(props: Auction2BiddingScreenProps) {
   const held = shown !== props.state;
   return (
     <div className="relative">
-      <BiddingRoom {...props} state={shown} selfSeat={held ? seatOf(shown, props.selfSeat?.seatId ?? null) : props.selfSeat} />
+      {/* While the numbers are opened over it, the lot underneath is closed: nothing in it can be pressed. */}
+      <div className="contents" inert={held}>
+        <BiddingRoom {...props} state={shown} selfSeat={held ? seatOf(shown, props.selfSeat?.seatId ?? null) : props.selfSeat} />
+      </div>
       {lot?.silent && <SilentAnnouncement key={lot.lotId} lot={lot} serverOffsetMs={props.serverOffsetMs} />}
       <SilentReveal state={props.state} lot={opened} selfSeatId={props.selfSeat?.seatId ?? null} />
     </div>

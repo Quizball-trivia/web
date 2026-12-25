@@ -39,10 +39,21 @@ function DeltaPill({ delta, unit }: { delta: number; unit: string }) {
  * the way to the next tier; the coins; and for a guest the prompt to sign up and keep it. `null` result: still asking.
  * Renders nothing for a match that was never ranked.
  */
+/** What the match did to the player's karma; nothing when it did nothing. */
+export function RankKarmaLine({ karma }: { karma: RankResultPayload["karma"] }) {
+  const { t } = useLocale();
+  if (!karma || karma.delta === 0) return null;
+  return (
+    <p className="mt-3 flex items-center justify-center gap-1.5 text-sm font-bold text-white/80" data-rank-karma={karma.delta}>
+      {karma.delta > 0 ? <ShieldCheck className="size-4 text-brand-green-light" aria-hidden /> : <ShieldAlert className="size-4 text-brand-orange" aria-hidden />}
+      {t("karma.earned", { delta: signed(karma.delta) })} <span className="tabular-nums text-white/55">({karma.score})</span>
+    </p>
+  );
+}
+
 export function RankResultPanel({ result, locale, returnTo, className, animateRank = true }: { animateRank?: boolean; result: RankResultPayload | null; locale: string; returnTo: string; className?: string }) {
   const c = onlineCopy(locale).result;
   const tierLabel = useTierLabel();
-  const { t } = useLocale();
   const reduced = useReducedMotion() ?? false;
   if (result?.state === "unrated") return null;
   const shell = cn("rounded-3xl border border-white/10 bg-white/5 px-5 py-4 text-center", className);
@@ -136,12 +147,7 @@ export function RankResultPanel({ result, locale, returnTo, className, animateRa
       )}
       {result.coinsNote === "daily_limit" && <p className="mt-3 text-xs font-bold text-white/65" data-rank-coins-note="daily_limit">{c.coinLimit}</p>}
       {result.coinsNote === "held" && <p className="mt-3 text-xs font-bold text-white/65" data-rank-coins-note="held">{c.coinsPending(result.pendingCoins ?? 0)}</p>}
-      {result.karma && result.karma.delta !== 0 && (
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-sm font-bold text-white/80" data-rank-karma={result.karma.delta}>
-          {result.karma.delta > 0 ? <ShieldCheck className="size-4 text-brand-green-light" aria-hidden /> : <ShieldAlert className="size-4 text-brand-orange" aria-hidden />}
-          {t("karma.earned", { delta: signed(result.karma.delta) })} <span className="tabular-nums text-white/55">({result.karma.score})</span>
-        </p>
-      )}
+      <RankKarmaLine karma={result.karma} />
       {result.provisional && (
         <div className="mt-4 rounded-2xl border border-brand-yellow/60 bg-brand-yellow/10 px-4 py-3" data-rank-guest>
           <p className="text-sm font-black text-white" style={poppins}>{(result.guestCoins ?? 0) > 0 ? c.guestTitleCoins(result.guestCoins!) : c.guestTitle}</p>

@@ -50,6 +50,8 @@ interface ExecuteOptions<T extends LobbyCommandOutcome> {
   commandKey: string;
   targetInviteCode?: string | null;
   maxRetries?: number;
+  /** Set: the command still finishes after its page closed, and is sent again only while this holds. */
+  resendAfterClose?: () => boolean;
   send: (correlationId: string) => Promise<T | LobbyCommandError>;
 }
 
@@ -168,6 +170,7 @@ export function useLobbyCommandMachine() {
     commandKey,
     targetInviteCode = null,
     maxRetries = 4,
+    resendAfterClose,
     send,
   }: ExecuteOptions<T>): Promise<T | LobbyCommandError | null> => {
     const current = stateRef.current;
@@ -194,9 +197,9 @@ export function useLobbyCommandMachine() {
     });
 
     // A reset (another code, leaving, an identity switch) or unmount ends this command: nothing is sent or applied after.
-    const superseded = () => sequenceRef.current !== sequence || !mountedRef.current;
+    const superseded = () => sequenceRef.current !== sequence || (!mountedRef.current && !resendAfterClose);
     for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
-      if (superseded()) return null;
+      if (superseded() || (!mountedRef.current && !resendAfterClose?.())) return null;
       const result = await send(correlationId);
       if (superseded()) return null;
 
@@ -295,15 +298,17 @@ export function useLobbyCommandMachine() {
     });
   }, [emitWithAck, execute, setMachineState]);
 
-  const leaveLobby = useCallback(() => {
+  /** `lobbyId`: leave this room only, whatever room the player is in when the server reads it. */
+  const leaveLobby = useCallback(({ lobbyId, ...options }: { lobbyId?: string; resendAfterClose?: () => boolean } = {}) => {
     return execute<LobbyLeaveResult>({
       operation: "leave",
       commandKey: "leave",
       maxRetries: 3,
+      ...options,
       send: (correlationId) =>
         emitWithAck<LobbyLeaveResult>(
           (id, ack) => {
-            getSocket().emit("lobby:leave", { correlationId: id }, ack);
+            getSocket().emit("lobby:leave", { ...(lobbyId ? { lobbyId } : {}), correlationId: id }, ack);
           },
           correlationId
         ),

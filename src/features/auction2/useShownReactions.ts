@@ -4,6 +4,7 @@ import type { Auction2ReactionKind, Auction2ReactionPayload } from './types';
 
 export interface ShownReaction { key: string; seatId: string; kind: Auction2ReactionKind }
 
+const NONE: ShownReaction[] = [];
 const keyOf = (reaction: Auction2ReactionPayload) => `${reaction.seatId}|${reaction.at}|${reaction.kind}`;
 
 /**
@@ -12,10 +13,16 @@ const keyOf = (reaction: Auction2ReactionPayload) => `${reaction.seatId}|${react
  */
 export function useShownReactions(reactions: readonly Auction2ReactionPayload[] | undefined, shownMs: number): ShownReaction[] {
   const [shown, setShown] = useState<ShownReaction[]>([]);
+  // Muted: what was on show is dropped there and then, so it cannot come back when they are heard again.
+  const muted = !reactions;
+  const [wasMuted, setWasMuted] = useState(muted);
+  if (muted !== wasMuted) { setWasMuted(muted); if (muted && shown.length) setShown([]); }
   const seen = useRef<Set<string> | null>(null);
   const timers = useRef(new Set<number>());
   useEffect(() => {
-    const list = reactions ?? [];
+    // Muted: what is sent meanwhile is not new when they are heard again (and nothing is on show, below).
+    if (!reactions) { seen.current = null; return; }
+    const list = reactions;
     if (seen.current === null) { seen.current = new Set(list.map(keyOf)); return; }
     const fresh = list.filter((reaction) => !seen.current!.has(keyOf(reaction)));
     // Only what the list still holds has to be remembered.
@@ -34,5 +41,5 @@ export function useShownReactions(reactions: readonly Auction2ReactionPayload[] 
     const running = timers.current;
     return () => { for (const timer of running) window.clearTimeout(timer); running.clear(); };
   }, []);
-  return shown;
+  return reactions ? shown : NONE;
 }

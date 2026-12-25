@@ -336,14 +336,15 @@ export function FirstHint({ id, text, show, className = '' }: { id: HintId; text
   // Read in the browser only (the server cannot know what this device has seen). A hint this page has started to
   // show stays up until it is done, although it is written down as seen the moment it appears.
   const fresh = useSyncExternalStore(noChange, () => (!hintSeen(id) || showing.has(id)) && !shown.has(id), () => false);
-  const [closed, setClosed] = useState(false);
-  const open = show && fresh && !closed;
-  const setOpen = (value: boolean) => { if (!value) { shown.add(id); setClosed(true); } };
+  // (By hint: the room shows one hint after another in this same place.)
+  const [closedId, setClosedId] = useState<HintId | null>(null);
+  const open = show && fresh && closedId !== id;
+  const setOpen = (value: boolean) => { if (!value) { shown.add(id); setClosedId(id); } };
   useEffect(() => {
     if (!open) return;
     showing.add(id);
     markHintSeen(id);
-    const timer = window.setTimeout(() => { shown.add(id); setClosed(true); }, 12_000);
+    const timer = window.setTimeout(() => { shown.add(id); setClosedId(id); }, 12_000);
     return () => window.clearTimeout(timer);
   }, [id, open]);
   return (
