@@ -1,0 +1,147 @@
+"use client";
+
+import Link from "next/link";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import type { CampaignLine, CardSpec, CreativeDraft, Goal, Invite } from "./api/adsTypes";
+
+/* ── addresses: no prefix on ads.quizball.io, /ads-site on a player host (local development, staging) ── */
+
+const BaseContext = createContext<{ base: string; staging: boolean }>({ base: "", staging: false });
+
+export function useAdsSite() {
+  return useContext(BaseContext);
+}
+
+/** Turns a site path ("/placements") into the address this host serves it at. */
+export function useHref(): (path: string) => string {
+  const { base } = useContext(BaseContext);
+  return useCallback((path: string) => `${base}${path === "/" && base ? "" : path}` || "/", [base]);
+}
+
+type AProps = Omit<ComponentProps<typeof Link>, "href"> & { to: string };
+/** A link inside the advertiser site. */
+export function A({ to, ...rest }: AProps) {
+  const href = useHref();
+  return <Link href={href(to)} {...rest} />;
+}
+
+/* ── toast ── */
+
+const ToastContext = createContext<(message: string) => void>(() => {});
+export const useToast = () => useContext(ToastContext);
+
+/* ── things remembered in this browser: the brand typed on the home page, the invite, the campaign being built ── */
+
+export type InviteMemo = Invite & { slug: string };
+
+export type Draft = {
+  /** Set once the draft has been saved to the API. */
+  campaignId: string | null;
+  name: string;
+  goal: Goal;
+  lines: CampaignLine[];
+  markets: string[];
+  weeks: string[];
+  creative: CreativeDraft;
+  /** A library creative used as is; null when the creative was typed or uploaded here. */
+  creativeId: string | null;
+  card: CardSpec;
+  agree: boolean;
+  step: number;
+};
+
+export const DEFAULT_BRAND: CreativeDraft = { text: "", line: "", bg: "#E4002B", fg: "#FFFFFF", imageUrl: null };
+
+type Memory = {
+  brand: CreativeDraft;
+  setBrand: (next: CreativeDraft) => void;
+  invite: InviteMemo | null;
+  rememberInvite: (invite: InviteMemo) => void;
+  forgetInvite: () => void;
+  draft: Draft | null;
+  setDraft: (next: Draft | null) => void;
+};
+
+const MemoryContext = createContext<Memory>({
+  brand: DEFAULT_BRAND, setBrand: () => {}, invite: null, rememberInvite: () => {}, forgetInvite: () => {}, draft: null, setDraft: () => {},
+});
+export const useAdsMemory = () => useContext(MemoryContext);
+
+const BRAND_KEY = "qb-ads-brand";
+const INVITE_KEY = "qb-ads-invite";
+const DRAFT_KEY = "qb-ads-draft";
+
+function load<T>(storage: () => Storage, key: string): T | null {
+  try {
+    const raw = storage().getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function save(storage: () => Storage, key: string, value: unknown) {
+  try {
+    if (value === null) storage().removeItem(key);
+    else storage().setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage is full or blocked: the site works without it, it only forgets on reload.
+  }
+}
+
+const local = () => window.localStorage;
+const session = () => window.sessionStorage;
+
+export function AdsSiteProvider({ base, staging, initialInvite, children }: { base: string; staging: boolean; initialInvite?: InviteMemo | null; children: ReactNode }) {
+  const [toast, setToast] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const showToast = useCallback((message: string) => {
+    setToast(message);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setToast(null), 4200);
+  }, []);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+
+  const [brand, setBrandState] = useState<CreativeDraft>(DEFAULT_BRAND);
+  const [invite, setInvite] = useState<InviteMemo | null>(initialInvite ?? null);
+  const [draft, setDraftState] = useState<Draft | null>(null);
+
+  // Read after hydration, so the server and the first client render agree.
+  useEffect(() => {
+    const storedBrand = load<CreativeDraft>(session, BRAND_KEY) ?? load<CreativeDraft>(local, BRAND_KEY);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser storage can only be read after hydration
+    if (storedBrand && typeof storedBrand.bg === "string") setBrandState({ ...DEFAULT_BRAND, ...storedBrand });
+    const storedInvite = load<InviteMemo>(local, INVITE_KEY);
+    if (storedInvite?.slug) setInvite((current) => current ?? storedInvite);
+    const storedDraft = load<Draft>(session, DRAFT_KEY);
+    if (storedDraft && Array.isArray(storedDraft.lines)) setDraftState(storedDraft);
+  }, []);
+
+  const memory = useMemo<Memory>(() => ({
+    brand,
+    setBrand: (next) => {
+      setBrandState(next);
+      // The picture can be large: it lives in this tab only, the words and colours are kept for the next visit.
+      save(session, BRAND_KEY, next);
+      save(local, BRAND_KEY, { ...next, imageUrl: null });
+    },
+    invite,
+    rememberInvite: (next) => { setInvite(next); save(local, INVITE_KEY, next); },
+    forgetInvite: () => { setInvite(null); save(local, INVITE_KEY, null); },
+    draft,
+    setDraft: (next) => { setDraftState(next); save(session, DRAFT_KEY, next); },
+  }), [brand, invite, draft]);
+
+  const site = useMemo(() => ({ base, staging }), [base, staging]);
+
+  return (
+    <BaseContext.Provider value={site}>
+      <ToastContext.Provider value={showToast}>
+        <MemoryContext.Provider value={memory}>
+          {children}
+          {toast && <div className="toast" role="status">{toast}</div>}
+        </MemoryContext.Provider>
+      </ToastContext.Provider>
+    </BaseContext.Provider>
+  );
+}
