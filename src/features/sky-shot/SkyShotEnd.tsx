@@ -136,6 +136,14 @@ export function SkyShotEnd(props: SkyShotEndProps) {
       {percent !== null && <p className="text-sm font-semibold text-white/70" data-sky-shot-percent>{g.betterThan(percent)}</p>}
       {!state.ranked && <p className="mt-2 text-xs text-white/60">{practiceNote}</p>}
 
+      {/* A visitor has just played: the one moment an account has something to save. Above the countdown, so a phone shows it without scrolling the sheet. */}
+      {!member && (
+        <div className="mt-4 flex items-center gap-3 rounded-2xl bg-black/20 p-3 text-left" data-sky-shot-save>
+          <Flame className="size-6 shrink-0 text-brand-yellow" aria-hidden />
+          <p className="min-w-0 flex-1 text-sm font-semibold leading-snug text-white/85">{g.guestPrompt}</p>
+          {signIn("end", "inline-flex min-h-10 shrink-0 items-center rounded-full bg-brand-green px-4 py-1 text-center text-xs font-black uppercase tracking-wide text-white hover:bg-brand-green-deep", d.board.joinButton)}
+        </div>
+      )}
       {(countdown || member) && (
         <div className={cn("mt-5 grid divide-x divide-white/10 rounded-2xl bg-black/20 py-3 text-left", countdown && member ? "grid-cols-2" : "grid-cols-1")}>
           {countdown && (
@@ -163,7 +171,6 @@ export function SkyShotEnd(props: SkyShotEndProps) {
           )}
         </div>
       )}
-      {!member && <div className="mt-3">{signIn("end", cn("block text-sm font-semibold text-brand-yellow hover:underline", !wide && "text-center"), g.guestPrompt)}</div>}
       <div className="mt-4 flex items-center gap-3">
         <button type="button" onClick={onShare} className={cn(CTA, "flex-1")} style={poppins} aria-live="polite"><Share2 className="size-5" aria-hidden />{copied ? d.copied : d.share}</button>
         <button type="button" onClick={onArchive} aria-label={d.archive} title={d.archive} className="flex h-12 shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-sm font-bold text-white/85 hover:bg-white/[0.12]">

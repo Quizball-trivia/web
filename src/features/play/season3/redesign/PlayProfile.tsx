@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
@@ -20,6 +20,7 @@ import { StadiumPicture } from "@/features/stadiums/StadiumPicture";
 import type { HomeStadiumId } from "@/features/stadiums/catalog";
 import { localStadiumName, useStadiumCatalogue } from "@/features/stadiums/stadiumNames";
 import { useMatchTimeOfDay } from "@/features/stadium/timeOfDay";
+import { GuestKeepChips, useGuestKeep } from "@/features/rewards/GuestKeep";
 import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
 import { useSaveAvatar } from "@/features/profile/useSaveAvatar";
 import { getClub } from "@/lib/clubs";
@@ -36,13 +37,6 @@ import { ranked } from "./art";
 import { useModeRank } from "./useModeRank";
 import { HeroAccountMenu, HeroName } from "./PlayProfileAccount";
 import s from "./PlayProfile.module.css";
-
-/** The Play screen's own flat illustrations for the ranked games. */
-const GAME_ICON: Record<string, string> = {
-  match: "/assets/play-redesign/matchday/flat/kick-off.webp",
-  "mini-football-grid": "/assets/play-redesign/matchday/flat/tic-tac-toe.webp",
-  auction: "/assets/play-redesign/matchday/flat/auction.webp",
-};
 
 // The profile's own avatar picker, loaded only once a player opens it from Play.
 const AvatarPicker = dynamic(() => import("@/features/profile/components/AvatarPicker").then((m) => m.AvatarPicker));
@@ -140,7 +134,6 @@ function ClubCrest({ club }: { club: string | null | undefined }) {
   );
 }
 
-/** Guests: the ranked games they could climb, and why an account matters. Opens sign-up. */
 /** Sign-in from the hero stays on Play, replacing any page an earlier, dismissed prompt remembered. */
 function useOpenAuth() {
   const open = useAuthPromptStore((state) => state.open);
@@ -150,27 +143,12 @@ function useOpenAuth() {
   };
 }
 
-function GuestPitch() {
-  const { t } = useLocale();
-  const open = useOpenAuth();
-  return (
-    <button type="button" className={s.guestPitch} onClick={() => open("signup")}>
-      <span className={s.guestIcons} aria-hidden>
-        {ranked.map((game) => (
-          <span key={game.slug} style={{ "--c": game.color } as CSSProperties}>
-            <Image unoptimized width={48} height={48} src={GAME_ICON[game.slug]} alt="" />
-          </span>
-        ))}
-      </span>
-      <span className={s.guestText}>{t("welcome.loginDescription")}</span>
-    </button>
-  );
-}
-
 /**
- * The player's own hero at the top of Play (owner 12-21, design "A2 home ground, blue"): the avatar juggling on their
- * home stadium, then name (with a quick rename), favourite club crest, the account menu, level, ranked places, Customise
- * (the avatar picker) and Store. Guests see the default player with an account prompt in place of the ranks.
+ * The player's own hero on Play (owner 12-21, design "A2 home ground, blue"): the avatar juggling on their home stadium,
+ * then name (with a quick rename), favourite club crest, the account menu, level, ranked places, Customise (the avatar
+ * picker) and Store. On a phone it is a strip one row of games tall, so the ranked games start on the first screen
+ * (12-25: a visitor's first screen was this card and its Customise button). Visitors get the default player and the
+ * account prompt instead, placed under the games they have just been shown.
  */
 export function PlayProfile() {
   const userId = useAuthStore((state) => state.user?.id);
@@ -219,6 +197,7 @@ function AccountHero() {
   };
   const motion = motionOn && !reduce;
   const guest = !userId;
+  const keep = useGuestKeep(guest);
   const avatar = player.avatarCustomization;
   const base = player.avatar;
   // Guests all get the same default player, whatever an earlier guest session saved.
@@ -292,37 +271,34 @@ function AccountHero() {
         </div>
 
         <div className={s.info}>
-          <div className={s.head}>
-            {guest ? (
-              <div className={s.id}>
-                <span className={s.name}>
-                  <span className={s.nameText}>{name}</span>
-                </span>
-                <span className={s.sub}>{sub}</span>
-              </div>
-            ) : (
-              <HeroName name={name} sub={sub} flag={country ? <CountryFlag code={country} className={s.flag} /> : null} />
-            )}
-            {!guest && (
-              <span className={s.headEnd}>
-                <ClubCrest club={club} />
-                <HeroAccountMenu name={name} level={level} />
-              </span>
-            )}
-          </div>
-
-          {guest || !SEASON_ROAD_ENABLED
-            ? <div className={levelClass} data-profile-level={level}>{levelBar}</div>
-            : <Link href={SEASON_ROAD_ROUTE} className={levelClass} data-profile-level={level}>{levelBar}</Link>}
-
-          {guest ? (
-            <GuestPitch />
-          ) : (
-            <div className={s.ranks}>
-              {ranked.map((game) => (
-                <RankTile key={game.slug} slug={game.slug as keyof typeof GAME_TITLE_KEY} userId={userId} games={games} />
-              ))}
+          {guest ? keep ? (
+            // The visitor has played: name what the server is holding for them, the best reason to sign up now.
+            <div className={s.keep} data-play-keep>
+              <p className={s.joinText}>{t("rewards.guestTrayTitle")}</p>
+              <GuestKeepChips keep={keep} />
             </div>
+          ) : (
+            <p className={s.joinText}>{t("welcome.loginDescription")}</p>
+          ) : (
+            <>
+              <div className={s.head}>
+                <HeroName name={name} sub={sub} flag={country ? <CountryFlag code={country} className={s.flag} /> : null} />
+                <span className={s.headEnd}>
+                  <ClubCrest club={club} />
+                  <HeroAccountMenu name={name} level={level} />
+                </span>
+              </div>
+
+              {!SEASON_ROAD_ENABLED
+                ? <div className={levelClass} data-profile-level={level}>{levelBar}</div>
+                : <Link href={SEASON_ROAD_ROUTE} className={levelClass} data-profile-level={level}>{levelBar}</Link>}
+
+              <div className={s.ranks}>
+                {ranked.map((game) => (
+                  <RankTile key={game.slug} slug={game.slug as keyof typeof GAME_TITLE_KEY} userId={userId} games={games} />
+                ))}
+              </div>
+            </>
           )}
 
           <div className={s.actions}>
