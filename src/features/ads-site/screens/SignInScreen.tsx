@@ -21,7 +21,7 @@ export function redirectErrorText(params: { get: (key: string) => string | null 
   if (code === "otp_expired" || code === "flow_state_expired" || code === "flow_state_not_found") return "That email link has run out or was already used. Ask for a new one.";
   if (error === "access_denied" || code === "user_cancelled") return "The sign-in was not completed. Try again when you are ready.";
   if (code === "email_not_confirmed" || code === "provider_email_needs_verification") return "Confirm your email first: open the link we sent you, then sign in.";
-  if (code === "user_banned") return "This sign-in is blocked. Write to partners@quizball.io.";
+  if (code === "user_banned") return "This sign-in is blocked. Write to nika@quizball.io.";
   if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit") return "Too many tries in a short time. Wait a minute and try again.";
   if (code === "signup_disabled" || code === "email_provider_disabled" || code === "provider_disabled") return "This way of signing in is not available right now. Use another one.";
   return "The sign-in did not go through. Try again.";

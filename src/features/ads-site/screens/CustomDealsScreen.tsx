@@ -181,9 +181,9 @@ export function CustomDealsScreen({ catalogue: initial }: { catalogue: Catalogue
             <textarea className="in" rows={3} maxLength={2000} placeholder="Countries, dates, the prize you would put up…" value={notes} onChange={(event) => setNotes(event.target.value)} />
           </label>
           {sent ? <div className="note good" role="status">Request sent. We answer at {emailValue || "your email"}, usually within two working days.</div> : null}
-          {send.error ? <div className="note bad" role="alert">{errorText(send.error, "The request could not be sent. Try again, or write to partners@quizball.io.")}</div> : null}
+          {send.error ? <div className="note bad" role="alert">{errorText(send.error, "The request could not be sent. Try again, or write to nika@quizball.io.")}</div> : null}
           <div><button className="btn primary" disabled={send.isPending}>{send.isPending ? "Sending…" : sent ? "Send another request" : "Send request"}</button></div>
-          <p className="small muted">Or write to <a href="mailto:partners@quizball.io">partners@quizball.io</a>.</p>
+          <p className="small muted">Or write to <a href="mailto:nika@quizball.io">nika@quizball.io</a>.</p>
         </form>
         <div className="card stack">
           <h3>What a cup looks like</h3>
