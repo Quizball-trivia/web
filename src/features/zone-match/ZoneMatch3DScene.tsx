@@ -25,6 +25,9 @@ import type { CardFx } from './zoneMatch3d.fx';
 import { CardEffectsEngine } from './zoneMatch3d.effects';
 import { REAL_CLOCK, ZONE_3D_PAINTED, type SceneClock } from './zoneMatch3d.clock';
 import { makeMatchBallMaterial, useBallSkin } from './zoneMatch3d.balls';
+import { WheelieBin } from './ZoneMatch3DBin';
+import { DarkArtProps } from './dark-arts/DarkArtProps';
+import type { SceneWords } from './dark-arts/kit';
 import { ClothGoal } from './ZoneMatchGoal3D';
 import { useZoneCopy } from './useZoneCopy';
 import { CrowdDirector, type CrowdInput } from './zoneMatch.crowd';
@@ -55,6 +58,9 @@ export interface ZoneMatch3DSceneProps {
   fx: RefObject<CardFx>;
   /** DOM overlays the effects drive. */
   overlays: { speed: RefObject<HTMLDivElement | null> };
+  /** For a celebration that writes something down (the Dark Arts), and the players' kit colours. */
+  words?: SceneWords | null;
+  kits: Record<ZoneSide, string>;
   /** The players' cut-out DOM nodes (ZoneMatch3DCutouts). */
   cutouts: CutoutRegistry;
   plates: Record<ZoneSide, RefObject<HTMLDivElement | null>>;
@@ -457,11 +463,13 @@ interface PlatePlacement {
   w: number;
   h: number;
   on: boolean;
+  /** Smaller while it is a label on something. */
+  scale: number;
 }
 
 function placePlate(plate: HTMLDivElement, p: PlatePlacement) {
   plate.style.opacity = p.on ? '1' : '0';
-  plate.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+  plate.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, -100%) scale(${p.scale.toFixed(2)})`;
 }
 
 function placeAnchor(anchor: HTMLDivElement, x: number, y: number) {
@@ -472,7 +480,7 @@ function placeAnchor(anchor: HTMLDivElement, x: number, y: number) {
 function Markers({ director, plates, anchors, insets, swapColors = false }: { director: DuelDirector; plates: ZoneMatch3DSceneProps['plates']; anchors?: ZoneMatch3DSceneProps['anchors']; insets: ZoneMatch3DSceneProps['insets']; swapColors?: boolean }) {
   const rings = useRef<Partial<Record<ZoneSide, THREE.Mesh | null>>>({});
   const point = useMemo(() => new THREE.Vector3(), []);
-  const placedRef = useRef<Record<ZoneSide, PlatePlacement>>({ player: { x: 0, y: 0, w: 0, h: 0, on: false }, opponent: { x: 0, y: 0, w: 0, h: 0, on: false } });
+  const placedRef = useRef<Record<ZoneSide, PlatePlacement>>({ player: { x: 0, y: 0, w: 0, h: 0, on: false, scale: 1 }, opponent: { x: 0, y: 0, w: 0, h: 0, on: false, scale: 1 } });
   useFrame(({ camera, size }) => {
     const placed = placedRef.current;
     for (const side of SIDES) {
@@ -480,7 +488,8 @@ function Markers({ director, plates, anchors, insets, swapColors = false }: { di
       const ring = rings.current[side];
       const pose = director.poseOf(side);
       if (ring) {
-        ring.visible = true;
+        // (Not under a player who is off his feet, or in something.)
+        ring.visible = !pose.plate;
         ring.position.set(pose.x, 0.02, pose.z);
       }
       // The body marker: the middle of the player, on screen.
@@ -498,7 +507,10 @@ function Markers({ director, plates, anchors, insets, swapColors = false }: { di
         p.w = plate.offsetWidth;
         p.h = plate.offsetHeight;
       }
-      head.y += 0.95;
+      // (A label on what he is in, instead of over his head.)
+      p.scale = pose.plate ? 0.68 : 1;
+      if (pose.plate) head.copy(pose.plate);
+      else head.y += 0.95;
       head.project(camera);
       p.on = head.z < 1 && Math.abs(head.x) < 1.1 && head.y > -1;
       // Keep the plate inside the open band, also when the head is above it (tight shots): never under the HUD.
@@ -675,7 +687,7 @@ function PaintSignal() {
   return null;
 }
 
-function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapColors, overlays, visible, onFailure, clock = REAL_CLOCK, teams, crowd, stadium }: ZoneMatch3DSceneProps) {
+function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapColors, overlays, visible, onFailure, clock = REAL_CLOCK, teams, crowd, stadium, words = null, kits }: ZoneMatch3DSceneProps) {
   const director = useMemo(() => new DuelDirector(), []);
   const { c } = useZoneCopy();
   const engine = useMemo(() => new CardEffectsEngine(director, c.fx), [director, c.fx]);
@@ -707,6 +719,8 @@ function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapCol
         <Suspense fallback={null}>
           <Ball director={director} />
         </Suspense>
+        <WheelieBin frame={() => director.scriptFx.bin ?? null} />
+        <DarkArtProps frame={() => director.scriptFx.scene ?? null} words={words} colors={kits} />
         <CardEffects director={director} engine={engine} fx={fx} overlays={overlays} clock={clock} />
         <Markers director={director} plates={plates} anchors={anchors} insets={insets} swapColors={swapColors} />
         <CutoutDriver director={director} engine={engine} fx={fx} registry={cutouts} clock={clock} />

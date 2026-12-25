@@ -561,6 +561,13 @@ export function FootballGridDevPreview() {
   const { locale, setLocale } = useLocale();
   const [scenario, setScenario] = useState<ScenarioId>('board-labels');
   const [panelOpen, setPanelOpen] = useState(false);
+  // `?s=fb-emotes` opens straight on that screen.
+  useEffect(() => {
+    const wanted = SCENARIOS.find((item) => item.id === new URLSearchParams(window.location.search).get('s'));
+    // Read after mount so the server and the first client render agree.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (wanted) setScenario(wanted.id);
+  }, []);
   // Played again from the start: what a state shows for a few seconds (a miss, a refusal) is gone otherwise.
   const [run, setRun] = useState(0);
   const selected = SCENARIOS.find((item) => item.id === scenario)!;

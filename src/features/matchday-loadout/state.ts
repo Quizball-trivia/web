@@ -10,6 +10,8 @@ import { BALL_ITEMS, CELEBRATION_ITEMS, TIFO_ITEMS, type CosmeticItem, type Cosm
 import { useMyCosmetics, useQuizMatchItems } from "@/features/play-redesign/cosmetics/quizMatchItems";
 import { ROAD_COPY } from "@/features/season-road/copy";
 import { ROAD_ITEM_ART, ROAD_ITEM_IDS } from "@/features/season-road/road";
+import { DARK_ART_GOALS } from "@/features/zone-match/dark-arts/moments";
+import { darkArtName } from "@/features/zone-match/dark-arts/names";
 import { BALL_STYLES } from "@/features/zone-match/zoneMatch.ballSkin";
 import { useAuthStore } from "@/stores/auth.store";
 
@@ -25,6 +27,7 @@ function slotItems(kind: CosmeticKind): CosmeticItem[] {
     items.push({ id, name, earned: true, rarity: !art.rarity || art.rarity === "iconic" ? "legendary" : art.rarity });
   }
   if (kind === "ball") for (const { id, label } of BALL_STYLES) if (!has(id)) items.push({ id, name: label, earned: true, rarity: "common" });
+  if (kind === "celebration") for (const id of DARK_ART_GOALS) if (!has(id)) items.push({ id, name: darkArtName(id, "en")!, earned: true, rarity: "legendary" });
   return items;
 }
 const SLOT_ITEMS: Record<CosmeticKind, CosmeticItem[]> = { ball: slotItems("ball"), celebration: slotItems("celebration"), tifo: slotItems("tifo") };

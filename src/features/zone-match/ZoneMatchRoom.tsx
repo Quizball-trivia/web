@@ -33,13 +33,20 @@ import { ZoneMatchDraft } from './ZoneMatchDraft';
 import { KarmaVersus } from '@/features/karma/KarmaVersus';
 import { KarmaVoteNotice } from '@/features/karma/KarmaParts';
 import { useMatchKarma } from '@/features/karma/useMatchKarma';
+import { MatchEmotes } from '@/features/emotes/MatchEmotes';
+import { emotePlaceOf } from './emotePlace';
 import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
 import { isZoneQueuedMatch } from './queuedMatch';
-import { FullTime, ScreenFrame, showdownFullBody } from './ZoneMatchPrototype';
+import { ResultOffer } from '@/features/store/coins/ResultOffer';
+import { isToxicGoal } from '@/features/store/toxic/catalog';
+import { FullTime, ScreenFrame, fullTimeWinner, showdownFullBody } from './ZoneMatchPrototype';
 import { ZoneMatchShootout } from './ZoneMatchShootout';
 import { ZoneMatchStage, type ZoneMatchSeat } from './ZoneMatchStage';
 import { ZONE_3D_PAINTED } from './zoneMatch3d.clock';
 import { GoalReplayGate, winningGoal } from './ZoneMatchGoalReplay';
+import { preloadSceneKit } from './dark-arts/host/useSceneKit';
+import { hasMoment } from './dark-arts/moments';
+import { WinSceneGate } from './ZoneMatchWinScene';
 import { goalsOf, noteGoal } from './zoneMatch.replay';
 import { Volume2, VolumeX } from 'lucide-react';
 import { MatchHudIconButton } from '@/features/possession/components/MatchHudPrimitives';
@@ -407,6 +414,10 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     </MatchHudIconButton>
   );
 
+  // Full time may open with the winner's celebration: its stage is fetched during the match, not at the whistle.
+  const winScene = hasMoment([view.loadouts?.you.moments, view.loadouts?.them.moments], 'kickoffWon');
+  useEffect(() => { if (winScene) preloadSceneKit(); }, [winScene]);
+
   // A match stored before loadouts were removed still waits for one: send an empty one (the server ignores it).
   const legacyLoadoutSent = useRef(false);
   useEffect(() => {
@@ -584,6 +595,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
           {notices}
         </div>
       )}
+      <MatchEmotes source="room" matchId={snapshot.matchId} place={emotePlaceOf(state)} selfUserId={snapshot.me.userId} />
       <LeaveMatchModal open={leaving} onStay={() => setLeaveAsked(null)} onForfeit={room.leave} karma={karma} />
       {(state.stage === 'showdown' || state.stage === 'idle') && <KarmaVersus karma={karma} you={seats.player.name} rival={seats.opponent.name} />}
       {state.stage !== 'fulltime' && <KarmaVoteNotice karma={karma} />}
@@ -610,6 +622,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
   // A friends room has its lobby to go back to; a queue match has none (also when reopened in another tab, with no mark there).
   const queued = snapshot.lobbyId === null || marked || !!stakes || (!!rank && rank.state !== 'unrated');
   // Full time opens on the winning goal, replayed (a match decided on the score, whose goal was seen here).
+  const winner = verdict ? verdict.winner : fullTimeWinner(view.match);
   const replayGoal = useMemo(() => {
     const { player: mine, opponent: theirs } = view.match.score;
     const winner = verdict ? verdict.winner : mine === theirs ? null : mine > theirs ? ('player' as const) : ('opponent' as const);
@@ -621,12 +634,14 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
     <ZoneLoadoutsContext.Provider value={view.loadouts ?? null}>
     <ZoneMatchSeedContext.Provider value={seedOf(snapshot.matchId)}>
     <GoalReplayGate moment={replayGoal} player={seats.player} opponent={seats.opponent}>
+    <WinSceneGate winner={winner} player={seats.player} opponent={seats.opponent}>
     <FullTime
       rankResult={rank && rank.state !== 'unrated' ? (
         <div className="flex justify-center px-4" data-zm-rank-result={rank.state}>
           <RankResultPanel animateRank className="w-full max-w-md" result={rank} locale={locale} returnTo="/ranked2" />
         </div>
       ) : null}
+      offer={<ResultOffer rivalToxic={view.match.score.opponent > 0 && isToxicGoal(view.loadouts?.them?.celebration ?? '')} />}
       state={view.match}
       player={seats.player}
       opponent={{ ...seats.opponent, friendId }}
@@ -635,7 +650,9 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
       onExit={onExit}
       verdict={verdict}
     />
+    </WinSceneGate>
     </GoalReplayGate>
+    <MatchEmotes source="room" matchId={snapshot.matchId} place={(verdict ? verdict.winner === 'player' : view.match.score.player > view.match.score.opponent) ? 'won' : 'lost'} selfUserId={snapshot.me.userId} />
     </ZoneMatchSeedContext.Provider>
     </ZoneLoadoutsContext.Provider>
   );

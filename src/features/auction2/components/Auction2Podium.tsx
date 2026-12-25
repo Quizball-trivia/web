@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { AddOpponentFriendButton } from '@/features/game/results/AddOpponentFriendButton';
 import { Crown, Trophy } from 'lucide-react';
@@ -10,6 +10,9 @@ import { poppins } from '@/features/auction/constants/auction.constants';
 import { randomBotAvatar } from '@/features/auction/data/botAvatars';
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from '@/features/zone-match/AvatarFullBody';
 import { celebratePose, idlePose, type ArmPose } from '@/features/zone-match/zoneMatch.fullBody';
+import { MOMENT_TIMING, hasMoment, pickMoment } from '@/features/zone-match/dark-arts/moments';
+import { MomentTheatre } from '@/features/zone-match/dark-arts/host/MomentTheatre';
+import { useSceneKit } from '@/features/zone-match/dark-arts/host/useSceneKit';
 import { seatOf } from '../logic';
 import type { Auction2FinishedPayload, Auction2Seat, Auction2State, Auction2Tournament } from '../types';
 import { ARMS_DOWN } from './AuctionRoom';
@@ -70,6 +73,11 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
       ?? (seat.seatId === selfSeatId ? selfCustomization ?? null : null)
       ?? randomBotAvatar(seat.seatId)
   ));
+  // The champion's celebration comes first, at the expense of whoever finished second; then the podium stands as it always did.
+  const kit = useSceneKit(!still && hasMoment([seats[0]?.moments], 'auctionTitle'));
+  const art = kit && seats[1] ? pickMoment(seats[0].moments, 'auctionTitle', state.matchId) : null;
+  const [celebrated, setCelebrated] = useState(false);
+  const manager = (rank: number) => ({ name: seats[rank].displayName, look: looks[rank], color: colorOfSeat(state, seats[rank].seatId) });
   const els = useRef<(FullBodyEls | null)[]>([]);
   const onPodium = podiumPlaces(seats.length);
   const forfeitedOf = (seatId: string) => state.rankings?.find((ranking) => ranking.seatId === seatId)?.forfeited ?? false;
@@ -110,6 +118,15 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
 
   return (
     <section className="relative overflow-hidden rounded-3xl border border-brand-yellow/40 bg-gradient-to-b from-[#3a2f08] via-[#16190f] to-black/60 px-2 pt-6 sm:px-6" style={poppins}>
+      {kit && art && !celebrated && (
+        <MomentTheatre
+          kit={kit}
+          className="absolute inset-0 z-20"
+          colors={{ you: [manager(0).color, '#FFD84D'], them: [manager(1).color, '#FFFFFF'] }}
+          play={{ key: state.matchId, art, scorer: manager(0), victim: manager(1), dir: 1, ...MOMENT_TIMING.auctionTitle }}
+          onDone={() => setCelebrated(true)}
+        />
+      )}
       {/* The lights on the champion. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-full bg-[radial-gradient(ellipse_55%_70%_at_50%_30%,rgba(255,216,77,0.35),transparent_70%)]" aria-hidden="true" />
       {!still && (

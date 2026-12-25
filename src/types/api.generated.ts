@@ -4085,6 +4085,11 @@ export interface paths {
                                     itemId: string | null;
                                     rarity: string | null;
                                 }[] | null;
+                                launch?: {
+                                    /** Format: date-time */
+                                    until: string;
+                                    thenPriceCents: number;
+                                };
                                 fanKit?: {
                                     /** @enum {string} */
                                     kind: "full" | "club" | "nation" | "classics";
@@ -6498,6 +6503,129 @@ export interface paths {
             };
         };
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's celebrations for the moments of the ranked games: owned and equipped, per moment */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Every moment */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            moments: {
+                                /** @enum {string} */
+                                moment: "kickoffSave" | "kickoffWon" | "auctionWon" | "auctionGoal" | "auctionTitle" | "gridSquare" | "gridMiss" | "gridWon";
+                                owned: string[];
+                                pick: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a member account (CAPABILITY_REQUIRED) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        /** Equip a celebration for one moment (null: everything owned for it takes turns) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        moment: "kickoffSave" | "kickoffWon" | "auctionWon" | "auctionGoal" | "auctionTitle" | "gridSquare" | "gridMiss" | "gridWon";
+                        pick: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Every moment after the change */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            moments: {
+                                /** @enum {string} */
+                                moment: "kickoffSave" | "kickoffWon" | "auctionWon" | "auctionGoal" | "auctionTitle" | "gridSquare" | "gridMiss" | "gridWon";
+                                owned: string[];
+                                pick: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not owned (not_owned) or invalid body */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a member account (CAPABILITY_REQUIRED) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;
@@ -18998,6 +19126,14 @@ export interface components {
             grants: {
                 slug: string;
                 quantity: number;
+            }[];
+        };
+        MomentSlotsResponse: {
+            moments: {
+                /** @enum {string} */
+                moment: "kickoffSave" | "kickoffWon" | "auctionWon" | "auctionGoal" | "auctionTitle" | "gridSquare" | "gridMiss" | "gridWon";
+                owned: string[];
+                pick: string | null;
             }[];
         };
         CardAnimationLockerResponse: {

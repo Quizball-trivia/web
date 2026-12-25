@@ -1,9 +1,12 @@
 import { createContext, useContext } from 'react';
+import type { SeatMoments } from './dark-arts/moments';
 
 /** One seat's Season 3 loadout as the server sends it (engine v5): its celebration and tifo. */
 export interface ZoneSeatLoadout {
   celebration: string;
   tifo: string;
+  /** What this seat plays when it saves a penalty or wins the match (dark-arts/moments); absent: nothing special. */
+  moments?: SeatMoments;
 }
 export interface ZoneSeatLoadouts {
   you: ZoneSeatLoadout;

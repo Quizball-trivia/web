@@ -7,6 +7,9 @@
  */
 
 import type { ReactNode } from 'react';
+import { DARK_ARTS } from '../dark-arts/scenes';
+import { MOMENTS } from '../dark-arts/moments';
+import { BIN_DAY } from '../zoneMatch3d.bin';
 import { LAB_ENTRIES } from '../zoneMatch.lab';
 import { DRAFT_BAN_MS, DRAFT_DEAL_MS, MCQ_REVEAL_MS, OUTCOME_MS, SHOOTOUT_INTRO_MS, type MatchState } from '../zoneMatch.machine';
 import { MATCHDAY_MIX } from '../zoneMatch.tifos';
@@ -97,7 +100,8 @@ function kick(b: MatchBuilder, shooterRight: boolean, keeperRight: boolean, keep
   const shooter = b.state.possession.attacker;
   const keeper = shooter === 'player' ? 'opponent' : 'player';
   const [first, firstRight, second, secondRight] = keeperFirst ? [keeper, keeperRight, shooter, shooterRight] as const : [shooter, shooterRight, keeper, keeperRight] as const;
-  b.wait(1200).answer(first, firstRight).wait(1500).answer(second, secondRight).wait(600).advance();
+  // (After the reading time: an answer before it does not count.)
+  b.wait(2500).answer(first, firstRight).wait(1500).answer(second, secondRight).wait(600).advance();
   if (frames) b.snap();
   b.wait(4200).advance();
   if (frames) b.snap();
@@ -204,6 +208,33 @@ const INTRO: StoryStep[] = [
     render: room({ build: (b) => b.intro('opponent', 'lineup').start() }), loop: 9500, clicks: [{ at: 1000, target: '[data-zm-coin-flip]' }] },
 ];
 
+/** Every Dark Art on the real match screen: a shot goes in, and the scorer has this one equipped. */
+const DARK_ART_STEPS: StoryStep[] = Object.keys(DARK_ARTS).map((id) => ({
+  id: `out-goal-${id}`, chapter: '5', title: `Shot · GOAL with ${id} (Dark Arts)`, status: 'prototype', file: 'dark-arts/scenes', dual: true,
+  caption: 'The scorer has this celebration equipped: it plays with the beaten player in it, on both screens.',
+  render: room({ build: outcome(true, false, 'opponent'), items: true, celebration: id }), loop: 11000,
+}));
+/** And from the spot, where a kick has less time. */
+const DARK_ART_PENS: StoryStep[] = [BIN_DAY, ...Object.keys(DARK_ARTS)].map((id) => ({
+  id: `shootout-goal-${id}`, chapter: '5', title: `Penalty · scored with ${id} (Dark Arts)`, status: 'prototype', file: 'dark-arts/scenes', dual: true,
+  caption: 'A penalty goal with this celebration equipped: the same scene, played faster.',
+  render: room({ build: (b) => kick(shootoutAt(b).start(), true, false, false, true), items: true, celebration: id }), loop: 13000,
+}));
+
+/** A penalty saved, and the match won, with each celebration there is for it. */
+const DARK_ART_MOMENTS: StoryStep[] = [
+  ...MOMENTS.kickoffSave.map((id): StoryStep => ({
+    id: `shootout-save-${id}`, chapter: '5', title: `Penalty · saved with ${id} (Dark Arts)`, status: 'prototype', file: 'dark-arts/scenes.kickoff', dual: true,
+    caption: 'The keeper has this one equipped: once he has the ball it plays with the shooter in it, on both screens.',
+    render: room({ build: (b) => { kick(shootoutAt(b), true, false); return kick(b.start(), true, true, true, true); }, items: true, moments: { kickoffSave: [id] } }), loop: 13000,
+  })),
+  ...MOMENTS.kickoffWon.map((id): StoryStep => ({
+    id: `results-win-${id}`, chapter: '7', title: `Full time · won with ${id} (Dark Arts)`, status: 'prototype', file: 'ZoneMatchWinScene.tsx', dual: true,
+    caption: 'The winner has this one equipped: it plays on both screens, then the result.',
+    render: room({ build: fullTime(3, 1), items: true, moments: { kickoffWon: [id] } }), loop: 9000,
+  })),
+];
+
 const FLOW: StoryStep[] = [
   { id: 'attack-pick', chapter: '5', title: 'Attack starts · pick a category', status: 'live', file: `${F.stage} (CategoryPick)`, dual: true,
     caption: 'Your attack: tap one of your unused categories (8 s, else one is picked). Their screen: "<you> is choosing" — the same moment from their side (their attack looks like this for you).',
@@ -232,6 +263,10 @@ const FLOW: StoryStep[] = [
   { id: 'out-goal', chapter: '5', title: 'Shot · you right, they wrong · GOAL', status: 'live', file: `${F.stage} · ZoneMatch3D`, dual: true,
     caption: 'From their half a win is a goal: strike, flight, net, celebration, score +1. The rival sees the same goal conceded.',
     render: room({ build: outcome(true, false, 'opponent') }), loop: 11000 },
+  { id: 'out-goal-binday', chapter: '5', title: 'Shot · GOAL with Bin Day (Dark Arts)', status: 'prototype', file: 'zoneMatch3d.bin · ZoneMatch3DBin', dual: true,
+    caption: 'The scorer has Bin Day equipped: the beaten player is scooped into a wheelie bin and wheeled off. Both players see it.',
+    render: room({ build: outcome(true, false, 'opponent'), items: true, celebration: 'binday' }), loop: 11000 },
+  ...DARK_ART_STEPS,
   { id: 'out-conceded', chapter: '5', title: 'Their shot · they score', status: 'live', file: `${F.stage} · ZoneMatch3D`, dual: true,
     caption: 'Their attack in your half, they right and you wrong: you concede.',
     render: room({ build: outcome(false, true, 'opponent', 'opponent') }), loop: 11000 },
@@ -271,6 +306,7 @@ const FLOW: StoryStep[] = [
   { id: 'shootout-goal', chapter: '5', title: 'Penalty · scored', status: 'live', file: F.shootout, dual: true,
     caption: 'You shoot: you right, they wrong → the points bar battle, then the kick goes in.',
     render: room({ build: (b) => kick(shootoutAt(b).start(), true, false, false, true) }), loop: 13000 },
+  ...DARK_ART_PENS, ...DARK_ART_MOMENTS,
   { id: 'shootout-save', chapter: '5', title: 'Penalty · saved', status: 'live', file: F.shootout, dual: true,
     caption: 'They shoot: both right but you (the keeper) were faster → more points → saved.',
     render: room({ build: (b) => { kick(shootoutAt(b), true, false); return kick(b.start(), true, true, true, true); } }), loop: 13000 },

@@ -20,6 +20,9 @@ import {
   type CosmeticKind,
 } from "@/features/play-redesign/cosmetics/locker";
 import { STADIUMS } from "@/features/stadiums/catalog";
+import { EMOTE_SETS, EMOTE_TEXT } from "@/features/emotes/emotes";
+import { darkArtName } from "@/features/zone-match/dark-arts/names";
+import { TOXIC_SHELF, TOXIC_SHELF_IDS } from "../toxic/catalog";
 import type { ItemRarity } from "../rarity";
 
 /**
@@ -28,6 +31,9 @@ import type { ItemRarity } from "../rarity";
  */
 export const STORE_SECTION_TITLE = {
   coins: "store.coinsTitle",
+  "toxic-goals": "store.toxic.goals",
+  "toxic-moments": "store.toxic.moments",
+  "toxic-emotes": "emotes.title",
   frames: "wlRewards.framesTab",
   celebrations: "cosmetics.celebrationsTitle",
   tifos: "cosmetics.tifosTitle",
@@ -184,6 +190,19 @@ const COSMETIC_SECTION: Record<CosmeticKind, StoreSectionId> = { celebration: "c
 
 /** Names are matched in the viewer's language and in English. */
 const bothNames = (local: string | null, english: string) => (local && local !== english ? [local, english] : [english]);
+
+/** The Toxic Cards one by one, keyed by product slug: named as on their cards; the pack's own name and the kind find them all. */
+export function toxicEntries(tr: StoreTranslators, locale = "en"): StoreSearchEntry[] {
+  const { t, en } = tr;
+  return TOXIC_SHELF_IDS.flatMap((section) => TOXIC_SHELF[section].map((item): StoreSearchEntry => ({
+    section,
+    key: item.slug,
+    terms: item.kind === "emotes"
+      ? [...both(tr, `store.toxic.set.${item.id}` as MessageKey), ...EMOTE_SETS[item.id].flatMap((kind) => [t(EMOTE_TEXT[kind]), en(EMOTE_TEXT[kind])])]
+      : [...new Set([darkArtName(item.id, locale) ?? item.id, darkArtName(item.id, "en") ?? item.id])],
+    attrs: [...both(tr, "store.rm.toxicCards"), ...both(tr, item.kind === "emotes" ? "emotes.title" : "cosmetics.celebrationsTitle")],
+  })));
+}
 
 export function quizMatchEntries(tr: StoreTranslators, locale = "en"): StoreSearchEntry[] {
   const cosmetic = (kind: CosmeticKind, item: CosmeticItem): StoreSearchEntry => ({

@@ -52,6 +52,15 @@ describe('useAuction2Match', () => {
     expect(stored()).toBeNull();
   });
 
+  it('shows a bought emote, which comes under a name of its own, and drops one this page does not know', () => {
+    const { result } = open();
+    act(() => net.fire('auction2:state', state('m1')));
+    act(() => net.fire('auction2:emote', { matchId: 'm1', seatId: 'b', kind: 'clown', at: '1' }));
+    act(() => net.fire('auction2:emote', { matchId: 'm1', seatId: 'a', kind: 'from_the_future', at: '2' }));
+    act(() => net.fire('auction2:reaction', { matchId: 'm1', seatId: 'a', kind: 'steal', at: '3' }));
+    expect(result.current.reactions?.map((entry) => entry.kind)).toEqual(['clown', 'steal']);
+  });
+
   it('a podium whose pay is still on its way asks for it until it is there', () => {
     vi.useFakeTimers();
     try {

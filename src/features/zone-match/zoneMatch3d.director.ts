@@ -53,6 +53,12 @@ import {
 } from './zoneMatch3d.layout';
 
 import { DRIBBLES, LOOSE_BALLS, dribble, looseBall } from './zoneMatch3d.dribbles';
+import { ALL_ARTS } from './dark-arts/arts';
+import { CUT_AFTER_NET, PENALTY_RATE, playScene } from './dark-arts/kit';
+import { MOMENT_TIMING } from './dark-arts/moments';
+import { DARK_ARTS } from './dark-arts/scenes';
+import type { Wear } from './dark-arts/types';
+import { BIN_DAY, binDay } from './zoneMatch3d.bin';
 import { BOX_GOALS, BOX_MISSES, BOX_SAVES, boxShot, forPenalty } from './zoneMatch3d.shots';
 import {
   BODY_HALF,
@@ -123,6 +129,8 @@ export interface DirectorInput {
   /** A side's own goal celebration (zoneMatch.celebrations id: what that player equipped); a side without one gets the
    * seed's. */
   celebrations?: Partial<Record<ZoneSide, string>>;
+  /** What a side does to the one whose penalty it has just saved (dark-arts moments); a side without one just saves it. */
+  saves?: Partial<Record<ZoneSide, string>>;
   /** Cards that shape the outcome animation. */
   cards: ScriptCards;
   /** A penalty kick: only the shots and saves a penalty can have. */
@@ -479,6 +487,7 @@ function shotScript(from: Possession, result: 'goal' | 'save' | 'block', seed: n
     },
     lit: (t) => (result === 'goal' || result === 'block' || t < arrival ? A : D),
     ...(result === 'goal' ? { beats: { contact: contactT, arrival, celebrate: celebrateAt } } : {}),
+    ...(result === 'save' ? { savedAt: arrival } : {}),
     replayCam(t, aspect) {
       // Until the net has taken the ball; then the match's own camera goes to the scorer (who runs this way).
       if (result !== 'goal' || t > arrival + REPLAY_NET_WATCH) return null;
@@ -932,11 +941,33 @@ const BASE_PACE = 1.25;
 const TOP_PACE = 1.4;
 
 /** The outcome's script at match speed. Only the move is quickened: a celebration plays at its own speed. */
-export function buildScript(...args: Parameters<typeof outcomeScript>): Script {
-  const script = outcomeScript(...args);
+export function buildScript(from: Possession, outcome: BattleOutcome, seed: number, cards?: ScriptCards, own?: Celebrations, penalty?: boolean, saves?: DirectorInput['saves']): Script {
+  const plain = outcomeScript(from, outcome, seed, cards, own, penalty);
+  const script = penalty && plain.savedAt !== undefined ? withSave(plain, otherZoneSide(from.attacker), saves) : withScene(plain, from, outcome, own, penalty);
   if (!script.beats) return { ...script, pace: Math.min(TOP_PACE, Math.max(BASE_PACE, script.end / MOVE_S)) };
   const { celebrate } = script.beats;
   return { ...script, pace: Math.min(TOP_PACE, Math.max(BASE_PACE, celebrate / GOAL_S)), paceUntil: celebrate };
+}
+
+/** A celebration that is a scene for both players takes over the goal's script once the ball is in. */
+function withScene(script: Script, from: Possession, outcome: BattleOutcome, own?: Celebrations, penalty = false): Script {
+  if (outcome.kind !== 'goal') return script;
+  const id = own?.[outcome.scorer] ?? '';
+  const gloved = from.zone === 'opponent' && !outcome.stolen;
+  const rate = penalty ? PENALTY_RATE : 1;
+  if (id === BIN_DAY) return binDay(script, outcome.scorer, gloved, rate);
+  return Object.hasOwn(DARK_ARTS, id) ? playScene(DARK_ARTS[id], script, outcome.scorer, gloved, rate) : script;
+}
+
+/** The keeper has held on to a penalty: he turns to the one who took it, soon after his hands have the ball. */
+const CUT_AFTER_SAVE = 0.3;
+function withSave(script: Script, keeper: ZoneSide, saves?: DirectorInput['saves']): Script {
+  const art = Object.hasOwn(ALL_ARTS, saves?.[keeper] ?? '') ? ALL_ARTS[saves![keeper]!] : null;
+  if (!art || script.savedAt === undefined) return script;
+  // (A scene is cut to from a goal's beats: the save's own, shaped like them.)
+  const arrival = script.savedAt + CUT_AFTER_SAVE - CUT_AFTER_NET;
+  const beats: GoalBeats = { contact: script.savedAt, arrival, celebrate: arrival };
+  return playScene(art, { ...script, end: Infinity, beats }, keeper, false, MOMENT_TIMING.kickoffSave.rate);
 }
 
 function outcomeScript(from: Possession, outcome: BattleOutcome, seed: number, cards: ScriptCards = NO_CARDS, own?: Celebrations, penalty = false): Script {
@@ -1089,6 +1120,11 @@ export class DuelDirector {
   private script: Script | null = null;
   private scriptKey = '';
   private scriptStart = 0;
+  /** The running script's cut (Script.cutAt) has been made. */
+  private cutMade = false;
+  /** What a Dark Art has left on a player: a clown's nose, a KICK ME sign. It stays on until he scores. */
+  private pending: { side: ZoneSide; wear: Wear } | null = null;
+  private stuck: Partial<Record<ZoneSide, Wear>> = {};
   private needsCut = true;
   private bulletStart = 0;
   private skyStart = 0;
@@ -1196,10 +1232,12 @@ export class DuelDirector {
 
     // A new outcome starts its script; leaving a goal cuts straight to the kick-off positions.
     if (input.key !== this.scriptKey) {
-      const wasGoal = this.script?.kind === 'shot-goal' || this.script?.kind === 'steal-score';
+      const wasGoal = this.script?.kind === 'shot-goal' || this.script?.kind === 'steal-score' || this.script?.cutAt !== undefined;
       this.scriptKey = input.key;
-      this.script = input.mode === 'outcome' && input.from && input.outcome ? buildScript(input.from, input.outcome, input.seed, input.cards, input.celebrations, input.penalty) : null;
+      this.script = input.mode === 'outcome' && input.from && input.outcome ? buildScript(input.from, input.outcome, input.seed, input.cards, input.celebrations, input.penalty, input.saves) : null;
       this.scriptStart = now;
+      this.cutMade = false;
+      this.stick(input);
       if (input.replay && this.script?.beats) input.replay.arm(this.script.beats);
       if ((wasGoal && !this.script) || input.cut) this.needsCut = true;
       for (const a of Object.values(this.actors)) a.capture = { x: a.x, z: a.z, yaw: a.yaw };
@@ -1220,6 +1258,19 @@ export class DuelDirector {
     const spots = splitFit ? splitFit.spots : duel;
     this.splitting = splitFit !== null;
     if (this.needsCut) this.cut(spots, input.possession.attacker, now);
+
+    if (active?.cutAt !== undefined && t >= active.cutAt && !this.cutMade) {
+      this.cutMade = true;
+      if (this.pending) this.stuck[this.pending.side] = this.pending.wear;
+      this.pending = null;
+      this.snapCamera = true;
+      for (const a of Object.values(this.actors)) {
+        a.proc = 'none';
+        a.recover = null;
+        a.easeFrom = null;
+        a.shown = null;
+      }
+    }
 
     // Players.
     this.camRight.set(1, 0, 0).applyQuaternion(camera.quaternion).setY(0);
@@ -1253,7 +1304,9 @@ export class DuelDirector {
       }
       a.speed = Math.hypot(a.x - prevX, a.z - prevZ) / dt;
       this.easeLegs(a, now);
-      groundCutout(a.pose, a.proc === 'tackle' && tackle !== null && side !== tackle.runner, this.screenTilt(a.pose, camera, aspect));
+      if (this.stuck[side] && !a.pose.wear && !(this.cutMade && active)) a.pose.wear = this.stuck[side];
+      // (In a bin he may well be under the grass: the bin hides it.)
+      if (!a.pose.inside) groundCutout(a.pose, a.proc === 'tackle' && tackle !== null && side !== tackle.runner, this.screenTilt(a.pose, camera, aspect));
     }
 
     // Ball.
@@ -1293,7 +1346,8 @@ export class DuelDirector {
     }
     const hint =
       // The full-time replay never cuts away to the stand: the shot it is showing would be off screen.
-      (this.crowdShot && !input.replay ? this.crowdCam(aspect, split > 0) : null) ??
+      // (Nor from a celebration that is a scene of its own.)
+      (this.crowdShot && !input.replay && !this.cutMade ? this.crowdCam(aspect, split > 0) : null) ??
       (input.replay ? active?.replayCam?.(t, aspect) : null) ??
       active?.cam?.(t) ??
       (input.mode === 'sky' ? this.skyCam(duel) : null) ??
@@ -1304,6 +1358,15 @@ export class DuelDirector {
 
     const moving = Object.values(this.actors).some((a) => a.speed > 0.05 || a.recover !== null) || this.ballVel.lengthSq() > 0.01;
     this.wantFps = input.mode !== 'idle' || active || moving || this.crowdShot || !this.camSettled || now < this.busyUntil ? 60 : 30;
+  }
+
+  /** A goal takes off whatever its scorer had been left wearing; his own Dark Art may leave something on the other. */
+  private stick(input: DirectorInput) {
+    if (input.mode !== 'outcome' || input.outcome?.kind !== 'goal' || input.replay) return;
+    const { scorer } = input.outcome;
+    this.stuck[scorer] = undefined;
+    const art = DARK_ARTS[input.celebrations?.[scorer] ?? ''];
+    if (art?.sticks) this.pending = { side: otherZoneSide(scorer), wear: art.sticks };
   }
 
   /* ── players ── */
@@ -1428,6 +1491,11 @@ export class DuelDirector {
     // A celebration's clip brings its own arms.
     if (f.arms) a.pose.body.arms = f.arms;
     if (f.spin) a.pose.spin = f.spin;
+    if (f.act) {
+      f.act(a.pose, now);
+      a.x = a.pose.x;
+      a.z = a.pose.z;
+    }
   }
 
   /**
@@ -1816,7 +1884,7 @@ export class DuelDirector {
     const fz = hint.focus.z;
     this.focus.set(fx, 0, fz);
     // Full-body figures (≈3.3 tall) plus room over the heads for nameplates, marks and card icons.
-    const fit = Math.max((hint.span / 2 + 1.4) / tanH, 3.3 / tanV, 8);
+    const fit = Math.max((hint.span / 2 + 1.4) / tanH, (hint.half ?? 3.3) / tanV, 8);
     let px: number;
     let py: number;
     let pz: number;
