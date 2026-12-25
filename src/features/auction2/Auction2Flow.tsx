@@ -9,12 +9,19 @@ import { GameConnectionIndicator } from '@/features/game/GameConnectionIndicator
 import { AuctionLeaveControl } from '@/features/auction/components/shared/AuctionLeaveControl';
 import { Auction2BiddingScreen } from './components/Auction2BiddingScreen';
 import { AUCTION2_FORMATION_SHAPES, Auction2FormationScreen, Auction2TacticsScreen } from './components/Auction2SetupScreens';
+import { BotTakeoverNotice } from './components/BotTakeover';
 import { Auction2TournamentScreen } from './components/Auction2TournamentScreen';
 import type { Auction2FormationName, Auction2State } from './types';
 import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
+import { KarmaVoteNotice } from '@/features/karma/KarmaParts';
+import { useMatchKarma } from '@/features/karma/useMatchKarma';
 import { useRankResult } from '@/features/online-kit/useRankResult';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { useAuction2Audio } from './useAuction2Audio';
+import { formatMoney } from '@/features/auction/data';
+import { Auction2EloBoard, eloBySeat } from './components/Auction2EloBoard';
+import type { RankResultPayload } from '@/lib/realtime/socket.types';
+import { refusalLine } from './pace';
 import type { UseAuction2MatchResult } from './useAuction2Match';
 
 const ERROR_VISIBLE_MS = 2_500;
@@ -26,6 +33,8 @@ interface Auction2FlowProps {
   playerClubId?: string | null;
   rematchStatus?: 'pending' | 'unavailable';
   onCreateRoom?: () => void;
+  /** The Studio's own result: there is no server to ask. */
+  rankPreview?: RankResultPayload | null;
   onPlayAgain: () => void;
   onExit: () => void;
 }
@@ -38,6 +47,7 @@ export function Auction2Flow({
   playerClubId,
   rematchStatus,
   onCreateRoom,
+  rankPreview = null,
   onPlayAgain,
   onExit,
 }: Auction2FlowProps) {
@@ -51,6 +61,9 @@ export function Auction2Flow({
     return () => window.clearTimeout(id);
   }, [error]);
   const errorVisible = error !== null && error.at !== hiddenErrorAt;
+  // Each refusal in its own words: "you already lead", "above your maximum of €41M", "too late"…
+  const refusal = refusalLine(error);
+  const errorText = t(refusal.key, refusal.amount === undefined ? undefined : { amount: formatMoney(refusal.amount) });
   // Until the first lot the server shows every seat as the default shape; this screen remembers its own pick.
   const [pickedFormation, setPickedFormation] = useState<Auction2FormationName>('4-3-3');
   // Ready pressed here, before the server's own answer arrived: that answer must not unlock the screen again.
@@ -60,7 +73,10 @@ export function Auction2Flow({
   const [takeBack, setTakeBack] = useState<{ at: number; formation: Auction2FormationName } | null>(null);
 
   const selfSeatId = match.selfSeat?.seatId ?? null;
-  const rank = useRankResult(state.matchId, SEASON_3_ENABLED && !state.friendly && state.phase === 'finished', 'auction');
+  const auctioning = state.phase !== 'tournament' && state.phase !== 'finished';
+  const karma = useMatchKarma('auction', state.matchId, !state.friendly && auctioning);
+  const asked = useRankResult(state.matchId, SEASON_3_ENABLED && !state.friendly && !rankPreview && state.phase === 'finished', 'auction');
+  const rank = rankPreview ?? asked;
   useAuction2Audio(state, selfSeatId, match.serverOffsetMs);
   // The server refuses a take-back only once the whole table is ready (the auction is starting): told by its reason, never by how long it took.
   const unreadyRefused = error !== null && takeBack !== null && error.at >= takeBack.at && state.phase === 'created' && /every manager is ready/i.test(error.message);
@@ -68,9 +84,13 @@ export function Auction2Flow({
 
   // Below the lot clock, the squad button and the way out, which all sit along the top.
   const connectionNotice = (
+    <>
+    <BotTakeoverNotice seats={state.seats} />
+    {auctioning && <KarmaVoteNotice karma={karma} />}
     <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+3.75rem)] z-[100] flex justify-center px-3">
       <GameConnectionIndicator inline />
     </div>
+    </>
   );
   const quitModal = (
     <QuitMatchModal
@@ -88,6 +108,8 @@ export function Auction2Flow({
       }}
       playerClubId={playerClubId ?? null}
       theme={AUCTION_QUIT_MODAL_THEME}
+      karma={karma}
+      karmaLoss={t('karma.leaveAuction')}
     />
   );
 
@@ -147,6 +169,8 @@ export function Auction2Flow({
   }
 
   if ((state.phase === 'tournament' || state.phase === 'finished') && state.tournament) {
+    // Settled: the change itself, as large as it is, and everybody's. Until then (or with no contest) the usual panel says so.
+    const settled = rank?.state === 'settled' && rank.deltaRp !== undefined;
     return (
       <>
         <Auction2TournamentScreen
@@ -163,14 +187,19 @@ export function Auction2Flow({
           transferRefusedAt={match.refusedAt.transfer}
           tacticRefusedAt={match.refusedAt.tactic}
           finished={match.finished}
-          rankResult={rank && rank.state !== 'unrated' ? <RankResultPanel result={rank} locale={locale} returnTo="/auction" className="mx-auto mt-4 w-full max-w-md" /> : null}
+          eloDeltas={eloBySeat(state, rank)}
+          rankResult={rank && rank.state !== 'unrated' ? settled && !rank.provisional ? <Auction2EloBoard state={state} result={rank} selfSeat={match.selfSeat} /> : <>{settled && <Auction2EloBoard state={state} result={rank} selfSeat={match.selfSeat} />}<RankResultPanel result={rank} locale={locale} returnTo="/auction" className="mx-auto mt-4 w-full max-w-md" /></> : null}
           rematchStatus={rematchStatus}
           onCreateRoom={onCreateRoom}
           onPlayAgain={onPlayAgain}
           onExit={onExit}
+          onSpeed={match.setSpeed}
+          emotes={match.own?.emotes}
+          onReact={match.react}
+          reactions={match.reactions}
         />
         {state.phase === 'tournament' && connectionNotice}
-        {/* The auction is over and the result is settled: leaving now costs nothing. */}
+        {/* The squad is bought and the result will be settled either way: leaving here never forfeits. */}
         <AuctionLeaveControl ariaLabel={t('auction2.exit')} onClick={onExit} />
       </>
     );
@@ -183,9 +212,15 @@ export function Auction2Flow({
         selfSeat={match.selfSeat}
         serverOffsetMs={match.serverOffsetMs}
         selfCustomization={selfCustomization}
-        errorMessage={errorVisible ? t('auction2.bidRejected') : null}
+        errorMessage={errorVisible ? errorText : null}
         onBid={match.bid}
         onOut={match.out}
+        sealedHeld={match.own?.sealed ?? null}
+        emotes={match.own?.emotes}
+        guessHeld={match.own?.guess ?? null}
+        onGuess={match.guess}
+        onReact={match.react}
+        reactions={match.reactions}
       />
       <AuctionLeaveControl ariaLabel={t('auction2.leaveMatch')} onClick={() => setShowQuit(true)} />
       {connectionNotice}

@@ -22,6 +22,8 @@ export interface AuctionRoomOptionsValue {
   /** Seconds. */
   clock: number;
   managers: boolean;
+  /** One silent auction in the match. Off unless the host wants it. */
+  silent: boolean;
   /** Null: not chosen, the table's default when the match starts (home and away up to six players). */
   rounds: 1 | 2 | null;
   /** Null: not chosen, the table's default (semi-finals for five or six players). */
@@ -40,6 +42,7 @@ export function readAuctionRoomOptions(raw: Record<string, unknown> | null | und
     budget: catalog.budgets.find((value) => value === raw?.budget) ?? catalog.defaults.budget,
     clock: catalog.clocks.find((value) => value === raw?.clock) ?? catalog.defaults.clock,
     managers: typeof raw?.managers === "boolean" ? raw.managers : catalog.defaults.managers,
+    silent: raw?.silent === true,
     rounds: raw?.rounds === 1 || raw?.rounds === 2 ? raw.rounds : null,
     knockout: raw?.knockout === "final" || raw?.knockout === "semis" ? raw.knockout : null,
   };
@@ -49,6 +52,7 @@ export function readAuctionRoomOptions(raw: Record<string, unknown> | null | und
 export function writeAuctionRoomOptions(value: AuctionRoomOptionsValue): Record<string, unknown> {
   return {
     ...(value.pack ? { pack: value.pack } : {}), budget: value.budget, clock: value.clock, managers: value.managers,
+    ...(value.silent ? { silent: true } : {}),
     ...(value.rounds ? { rounds: value.rounds } : {}), ...(value.knockout ? { knockout: value.knockout } : {}),
   };
 }
@@ -63,7 +67,7 @@ const LEGEND = "mb-1.5 text-[11px] font-bold uppercase tracking-wide text-white/
 
 /** Read in event handlers and effects only (never while rendering). */
 const wallClock = () => Date.now();
-const keyOf = (o: AuctionRoomOptionsValue) => `${o.pack ?? ""}:${o.budget}:${o.clock}:${o.managers ? 1 : 0}:${o.rounds ?? ""}:${o.knockout ?? ""}`;
+const keyOf = (o: AuctionRoomOptionsValue) => `${o.pack ?? ""}:${o.budget}:${o.clock}:${o.managers ? 1 : 0}:${o.silent ? 1 : 0}:${o.rounds ?? ""}:${o.knockout ?? ""}`;
 
 /** The host picks; everyone else sees what was picked. */
 export function AuctionRoomOptions({ lobbyId = null, hostUserId = null, options, catalog, unlocked, memberCount, canEdit, isHost = canEdit, onChange }: {
@@ -118,7 +122,7 @@ export function AuctionRoomOptions({ lobbyId = null, hostUserId = null, options,
   const chosen = catalog.packs.find((pack) => pack.slug === current.pack) ?? null;
   const played = packInPlay(catalog.packs, current.pack, unlockedSet, memberCount);
   const chosenLocked = chosen !== null && chosen.paid && !unlockedSet.has(chosen.slug);
-  const chips = <T extends number | boolean>(legend: MessageKey, field: "budget" | "clock" | "managers", values: readonly T[], label: (value: T) => string) => (
+  const chips = <T extends number | boolean>(legend: MessageKey, field: "budget" | "clock" | "managers" | "silent", values: readonly T[], label: (value: T) => string) => (
     <fieldset disabled={!canEdit} className="min-w-0">
       <legend className={LEGEND}>{t(legend)}</legend>
       <div className="flex flex-wrap gap-1.5">
@@ -165,6 +169,8 @@ export function AuctionRoomOptions({ lobbyId = null, hostUserId = null, options,
       {chips("friend.auctionOptionBudget", "budget", catalog.budgets, (value) => formatMoney(value * 1_000_000))}
       {chips("friend.auctionOptionClock", "clock", catalog.clocks, (value) => t("friend.gridTurnSeconds", { n: value }))}
       {chips("friend.auctionOptionManagers", "managers", [true, false] as const, (value) => t(value ? "friend.auctionManagersOn" : "friend.auctionManagersOff"))}
+      {/* Only on a server that knows it: an older one would refuse the whole choice. */}
+      {catalog.defaults.silent !== undefined && chips("friend.auctionOptionSilent", "silent", [false, true] as const, (value) => t(value ? "friend.auctionSilentOn" : "friend.auctionSilentOff"))}
       <FormatChips current={current} memberCount={memberCount} canEdit={canEdit} onPick={set} />
       {!canEdit && <p className="text-[11px] text-white/50">{t("friend.roomOptionsHostOnly")}</p>}
     </div>

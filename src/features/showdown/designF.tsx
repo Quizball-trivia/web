@@ -12,6 +12,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { CountryFlag } from '@/components/CountryFlag';
 import { BoardBadge } from '@/features/leaderboard/components/BoardBadge';
 import { useLocale } from '@/contexts/LocaleContext';
+import { KarmaBadge } from '@/features/karma/KarmaParts';
 import './duel.css';
 import { EMBLEM } from './emblems';
 import { cn } from '@/lib/utils';
@@ -96,8 +97,11 @@ export function BigInfo({ s, z, align, w, stack = false, style, stakes }: { stak
         <div className={cn('flex w-full items-center', justify, align === 'end' && 'flex-row-reverse')} style={{ gap: z.gap }}>
           {!placing && <img src={`/dev-emblems/patch/${EMBLEM[s.tier]}.webp`} alt="" className="shrink-0 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]" style={{ width: z.emblem, height: z.emblem }} data-showdown-emblem={s.tier} />}
           <span className={cn('flex min-w-0 flex-col', items, text)} style={{ gap: z.tier * 0.18 }}>
-            <span className="max-w-full truncate font-poppins font-extrabold uppercase leading-none text-white" style={{ fontSize: tierSize }} data-showdown-tier>{s.tierLabel}</span>
-            {s.rpText && <span className="font-poppins font-extrabold uppercase leading-none tabular-nums text-brand-yellow" style={{ fontSize: z.elo }} data-showdown-elo>{s.rpText}</span>}
+            <span className="flex max-w-full items-center" style={{ gap: z.gap * 0.5 }}>
+              <span className="min-w-0 truncate font-poppins font-extrabold uppercase leading-none text-white" style={{ fontSize: tierSize }} data-showdown-tier>{s.tierLabel}</span>
+              {s.karma && !s.rpText && <KarmaBadge band={s.karma} size={tierSize} />}
+            </span>
+            {s.rpText && <span className="flex items-center" style={{ gap: z.gap * 0.5 }}><span className="font-poppins font-extrabold uppercase leading-none tabular-nums text-brand-yellow" style={{ fontSize: z.elo }} data-showdown-elo>{s.rpText}</span>{s.karma && <KarmaBadge band={s.karma} size={z.elo} />}</span>}
           </span>
           {!stack && stakes}
         </div>

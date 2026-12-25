@@ -63,13 +63,28 @@ describe('the answer box in a Tic Tac Toe match', () => {
     expect(answerBox()).not.toBeNull();
   });
 
-  it('stays closed on the player\'s next turn after one that ended without a claim', async () => {
+  it('stays closed on the player\'s next turn after one that ended without a claim, and keeps what was typed for that square', async () => {
     open();
     show('board-1', 1);
     fireEvent.click(square());
     fireEvent.change(answerBox()!, { target: { value: 'half a na' } });
     show('board-1', 2);
     show('board-1', 3);
+    await waitFor(() => expect(answerBox()).toBeNull());
+    fireEvent.click(square());
+    // The turn ran out on it: the name is still there, and only there.
+    expect(answerBox()!.value).toBe('half a na');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Cancel' })[0]);
+    fireEvent.click(document.querySelector<HTMLButtonElement>('[data-grid-anchor="cell-5"]')!);
+    await waitFor(() => expect(answerBox()?.value).toBe(''));
+  });
+
+  it('starts the next board with empty squares, whatever was typed on the last', async () => {
+    open();
+    show('board-1', 1);
+    fireEvent.click(square());
+    fireEvent.change(answerBox()!, { target: { value: 'half a na' } });
+    show('board-2', 1);
     await waitFor(() => expect(answerBox()).toBeNull());
     fireEvent.click(square());
     expect(answerBox()!.value).toBe('');
