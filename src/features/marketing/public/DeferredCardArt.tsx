@@ -1,19 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
+import { PublicGameArt } from "./PublicGameArt";
 
-const EmptyCardArt = () => null;
-const PublicGameArt = dynamic(() => import("./PublicGameArt")
-  .then((module) => module.PublicGameArt)
-  .catch((error: unknown) => {
-    // Artwork is decorative. A failed code chunk must not break the card's
-    // server-rendered label/link, or the rest of the game page.
-    console.warn("Related-game artwork could not load.", error);
-    return EmptyCardArt;
-  }), { ssr: false });
-
-/** Keep decorative, below-the-fold related artwork off the critical network path. */
+/**
+ * Keep decorative, below-the-fold related artwork off the critical network path: its images are asked for only near the
+ * viewport. The art's code and styles come with the page. Loaded as a separate chunk (as it was until 2026-12-25) its
+ * stylesheet arrived in the same moment the page came alive on a wide screen, React failed on it ("Cannot read
+ * properties of null (reading 'querySelector')") and the whole page stayed dead: no "Play now" for a guest.
+ */
 export function DeferredCardArt({ slug, sizes, className }: { slug: string; sizes: string; className?: string }) {
   const container = useRef<HTMLDivElement>(null);
   const [nearViewport, setNearViewport] = useState(false);
