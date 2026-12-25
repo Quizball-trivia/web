@@ -22,6 +22,7 @@ import type { OnlineGameEntry } from "./onlineGames";
 import { useRankedOpenState } from "./useRankState";
 import { useRoomQueue, type QueuePhase } from "./useRoomQueue";
 import { useStartOnOpen } from "./useStartOnOpen";
+import { SponsorQueueLine } from "@/features/ads/sponsors/SponsorCards";
 
 const clock = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -172,6 +173,7 @@ export function OnlineQueueView({ gameId, brand, phase, headline, elapsedMs, me,
           <div aria-live="polite" className="min-h-16">
             <p className={cn("text-2xl font-black uppercase", found && "text-brand-green-light")} style={poppins}>{headline}</p>
             {searching && elapsedMs !== null && <p className="mt-1 text-sm font-bold tabular-nums text-white/60">{clock(elapsedMs)}</p>}
+            {searching && <SponsorQueueLine />}
             {searching && <p className="mx-auto mt-2 max-w-xs text-sm text-white/60">{c.rankedHint}</p>}
           </div>
 
