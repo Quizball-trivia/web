@@ -689,6 +689,15 @@ describe('useFriendLobbyLogic invite links', () => {
     expect(result.current.inviteJoinFailure).toBeNull();
   });
 
+  it('being removed from a room left behind does not refuse the invite being opened here', async () => {
+    const old = makeLobby('0LDR0M');
+    useRealtimeMatchStore.getState().setLobby(old);
+    const { result } = renderHook(() => useFriendLobbyLogic({ roomCode: 'NAYRR5', isHost: false }));
+    await act(async () => { mocks.socketHandlers.get('lobby:kicked')?.({ lobbyId: old.lobbyId }); });
+    expect(result.current.inviteJoinFailure).toBeNull();
+    expect(result.current.isResolvingInvite).toBe(true);
+  });
+
   it('a guest removed by the host does not get back in by signing up', async () => {
     const room = makeLobby('GUEST1');
     mocks.authUserId = 'user-1';
@@ -716,7 +725,7 @@ describe('useFriendLobbyLogic invite links', () => {
     act(() => result.current.actions.noteRemoval('user-2', true));
     await act(async () => { useRealtimeMatchStore.getState().setLobby(alone); });
     expect(toast.info).not.toHaveBeenCalled();
-    act(() => result.current.actions.noteRemoval('user-2', false));
+    // Invited back, then leaves by themselves: that is news.
     await act(async () => { useRealtimeMatchStore.getState().setLobby(both); });
     await act(async () => { useRealtimeMatchStore.getState().setLobby(alone); });
     expect(toast.info).toHaveBeenCalledTimes(1);

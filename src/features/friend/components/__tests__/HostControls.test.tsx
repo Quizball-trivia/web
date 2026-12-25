@@ -132,7 +132,7 @@ describe("removing a player", () => {
     expect(note).toHaveBeenLastCalledWith("beto", false);
   });
 
-  it("no answer in time: out only if the player is gone from the room", async () => {
+  it("no answer in time is never called a removal, also when the player is gone from the room", async () => {
     vi.useFakeTimers();
     try {
       socket.emit.mockImplementation(() => undefined);
@@ -144,7 +144,9 @@ describe("removing a player", () => {
       act(() => { pending = result.current.kick("beto"); });
       rerender({ members: [ANA] });
       await act(async () => { vi.advanceTimersByTime(8_000); });
-      expect(await pending).toBe(true);
+      expect(await pending).toBe(false);
+      expect(toast.error).toHaveBeenLastCalledWith('lobbyHost.gone {"name":"Beto"}');
+      expect(toast.success).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
     }

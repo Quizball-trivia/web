@@ -180,21 +180,21 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
   // Nobody left to manage: closed for good, not waiting to reopen when the next player walks in.
   if (hostSheet !== null && !canManagePlayers) setHostSheet(null);
   // The control that opened the sheet can leave with the removed player (their own row, or "Manage players" once nobody
-  // else is left), in the answer's render or in the room update after it: focus then goes to Ready.
-  const removedRef = useRef<string | null>(null);
+  // else is left), and the answer and the room update come in either order: focus then goes to Ready.
+  const [removed, setRemoved] = useState<string | null>(null);
   const closeSheetAfterRemoval = (userId: string) => {
-    removedRef.current = userId;
+    setRemoved(userId);
     setHostSheet(null);
   };
   useEffect(() => {
     // Settled only by the room update that drops them, once: a later change must not move the focus.
-    if (!removedRef.current || hostSheet !== null || members.some((member) => member.userId === removedRef.current)) return;
+    if (!removed || hostSheet !== null || members.some((member) => member.userId === removed)) return;
     const timer = window.setTimeout(() => {
-      removedRef.current = null;
+      setRemoved(null);
       if (document.activeElement === document.body) readyButton.current?.focus();
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [hostSheet, members]);
+  }, [hostSheet, members, removed]);
   const pickHost = canManagePlayers ? (userId: string) => setHostSheet({ initial: userId }) : undefined;
   const hostStrip = lobby ? <HostStrip members={members} myUserId={me?.userId ?? null} onManage={() => setHostSheet({ initial: null })} /> : null;
   const allReady = members.length > 0 && members.every((member) => member.isReady);

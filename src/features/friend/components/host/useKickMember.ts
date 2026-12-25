@@ -44,10 +44,10 @@ export function useKickMember(
     noteRemoval(userId, true);
     let settled = false;
     // Only the server's answer tells a removal from the player leaving by themselves (who can come back). No answer in
-    // time, and the player gone from the room: out either way.
+    // time, and the player gone from the room: said as that, never as a removal.
     const timer = window.setTimeout(() => {
       const gone = !offline && !membersRef.current.some((member) => member.userId === userId);
-      finish(gone ? { ok: true } : null);
+      finish(gone ? { ok: false, code: "NOT_MEMBER", message: "" } : null);
     }, offline ? 0 : ACK_TIMEOUT_MS);
     const finish = (result: LobbyKickResult | null) => {
       if (settled) return;

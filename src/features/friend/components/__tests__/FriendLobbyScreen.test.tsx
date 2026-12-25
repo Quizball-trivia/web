@@ -215,6 +215,25 @@ describe("FriendLobbyScreen auction rooms", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "friend.readyTapToUnready" })).toHaveFocus());
   });
 
+  it("the same when the room update comes before the server's answer", async () => {
+    const room = auctionRoom(2);
+    mocks.useFriendLobbyLogic.mockReturnValue(room);
+    let answer!: (done: boolean) => void;
+    kick.mockImplementationOnce(() => new Promise<boolean>((resolve) => { answer = resolve; }));
+    const { rerender } = render(<FriendLobbyScreen roomCode="AUCT01" isHost />);
+    const opener = screen.getByRole("button", { name: "lobbyHost.managePlayers" });
+    opener.focus();
+    fireEvent.click(opener);
+    fireEvent.click(document.querySelector('[data-remove-player="friend-1"]')!);
+    fireEvent.click(document.querySelector("[data-confirm-remove]")!);
+    const members = [room.members[0]];
+    mocks.useFriendLobbyLogic.mockReturnValue({ ...room, members, lobby: { ...room.lobby, members } });
+    rerender(<FriendLobbyScreen roomCode="AUCT01" isHost />);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    answer(true);
+    await waitFor(() => expect(screen.getByRole("button", { name: "friend.readyTapToUnready" })).toHaveFocus());
+  });
+
   it("shows the animated roster on desktop and lets players pause and resume it", () => {
     mocks.useFriendLobbyLogic.mockReturnValue(auctionRoom(2));
     render(<FriendLobbyScreen roomCode="AUCT01" isHost />);

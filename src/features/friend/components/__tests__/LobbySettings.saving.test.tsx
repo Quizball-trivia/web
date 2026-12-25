@@ -14,6 +14,7 @@ vi.mock("@/lib/analytics/game-events", () => ({ trackCategorySelected: vi.fn() }
 vi.mock("sonner", () => ({ toast: { info: vi.fn(), error: vi.fn(), success: vi.fn() } }));
 
 const { LobbySettings } = await import("../LobbySettings");
+const { toast } = await import("sonner");
 
 type Settings = Partial<LobbyState["settings"]> & { duelGame?: DuelGameId; roomGame?: RoomGameId };
 function makeLobby(gameMode: LobbyGameMode, settings: Settings = {}, lobbyId = "lobby-1"): LobbyState {
@@ -75,7 +76,9 @@ describe("LobbySettings: what it tells the lobby about unconfirmed changes", () 
     act(() => { vi.advanceTimersByTime(8_500); });
     expect(s.onUpdateSettings).toHaveBeenCalledWith({ isPublic: false });
     expect(screen.queryByText("friend.lobbyVisibilityPublic")).not.toBeNull();
-    expect(s.onAbandoned).toHaveBeenCalledTimes(1);
+    // Said once, without rolling back the other settings.
+    expect(toast.error).toHaveBeenCalledExactlyOnceWith("friend.toastLobbyError");
+    expect(s.onAbandoned).not.toHaveBeenCalled();
   });
 
   it("a confirmed private room is left alone", () => {
@@ -85,6 +88,7 @@ describe("LobbySettings: what it tells the lobby about unconfirmed changes", () 
     act(() => s.server({ ...makeLobby("auction"), isPublic: false }));
     act(() => { vi.advanceTimersByTime(20_000); });
     expect(screen.queryByText("friend.lobbyVisibilityPrivate")).not.toBeNull();
+    expect(toast.error).not.toHaveBeenCalled();
     expect(s.onAbandoned).not.toHaveBeenCalled();
   });
 

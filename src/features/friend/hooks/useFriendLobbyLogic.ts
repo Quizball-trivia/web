@@ -101,8 +101,6 @@ function isJoinEcho(error: { code: string; meta?: unknown }, inviteCode: string 
   return meta.source === "session:blocked" && (["INVALID_INVITE", "LOBBY_NOT_FOUND", "LOBBY_GAME_STARTED", "LOBBY_ENDED"].includes(meta.reason ?? ""));
 }
 
-/** The room without the removed player arrives within this; a later empty seat is someone leaving. */
-const REMOVAL_QUIET_MS = 15_000;
 const INVITE_STATE_CONFIRMATION_TIMEOUT_MS = 4_000;
 /** A room's own running match sends its room within this; without one, the match belongs to another game. */
 const OTHER_MATCH_WAIT_MS = 4_000;
@@ -251,8 +249,8 @@ export function useFriendLobbyLogic({
   const inviteOpenedTrackedRef = useRef<string | null>(null);
   const inviteJoinAttemptRef = useRef(0);
   const prevOpponentIdRef = useRef<string | null>(null);
-  /** Players this host has just removed, and when: their seat emptying is not "opponent left". */
-  const removedAtRef = useRef(new Map<string, number>());
+  /** Players this host is removing, until the room shows them gone: their seat emptying is not "opponent left". */
+  const removingRef = useRef(new Set<string>());
   const prevLobbyIdRef = useRef<string | null>(null);
   const initActionRef = useRef<string | null>(null);
   const startMatchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -454,11 +452,13 @@ export function useFriendLobbyLogic({
   }, [hostsMovedRoom, movedToCode, router]);
 
   // The host removed this player: say so, and do not ask for the room again by the code in the address.
+  const pageLobbyId = activeLobby?.lobbyId ?? null;
   useEffect(() => {
-    if (!normalizedRoomCode) return;
+    // Only the room on this page: a room left behind says nothing about the invite being opened here.
+    if (!normalizedRoomCode || !pageLobbyId) return;
     const socket = getSocket();
     const onKicked = ({ lobbyId }: { lobbyId: string }) => {
-      if (useRealtimeMatchStore.getState().lobby?.lobbyId !== lobbyId || leavingRef.current) return;
+      if (lobbyId !== pageLobbyId || leavingRef.current) return;
       terminalInviteJoinFailureRef.current = true;
       inviteJoinCancelledRef.current = true;
       setAwaitingInviteLobby(null);
@@ -475,7 +475,7 @@ export function useFriendLobbyLogic({
     return () => {
       socket.off("lobby:kicked", onKicked);
     };
-  }, [normalizedRoomCode]);
+  }, [normalizedRoomCode, pageLobbyId]);
 
   // The match this join was refused over has ended: ask again.
   const wasInMatchRef = useRef(isActiveMatchHandoff);
@@ -818,6 +818,7 @@ export function useFriendLobbyLogic({
     if (prevLobbyIdRef.current !== currentLobbyId) {
       prevOpponentIdRef.current = null;
       prevLobbyIdRef.current = currentLobbyId;
+      removingRef.current.clear();
     }
 
     const prevOpponentId = prevOpponentIdRef.current;
@@ -827,12 +828,16 @@ export function useFriendLobbyLogic({
       activeLobby.status === "waiting" &&
       prevOpponentId &&
       !currentOpponentId &&
-      Date.now() - (removedAtRef.current.get(prevOpponentId) ?? 0) > REMOVAL_QUIET_MS
+      !removingRef.current.has(prevOpponentId)
     ) {
       toast.info(t('friend.toastOpponentLeft'));
     }
 
     prevOpponentIdRef.current = currentOpponentId;
+    // Gone: invited back later, their leaving is news again.
+    for (const id of removingRef.current) {
+      if (!activeLobby.members.some((member) => member.userId === id)) removingRef.current.delete(id);
+    }
   }, [activeLobby, opponent?.userId, t]);
 
   useEffect(() => {
@@ -1207,8 +1212,8 @@ export function useFriendLobbyLogic({
   };
 
   const noteRemoval = useCallback((userId: string, removing: boolean) => {
-    if (removing) removedAtRef.current.set(userId, Date.now());
-    else removedAtRef.current.delete(userId);
+    if (removing) removingRef.current.add(userId);
+    else removingRef.current.delete(userId);
   }, []);
 
   const handleLeaveLobby = () => {

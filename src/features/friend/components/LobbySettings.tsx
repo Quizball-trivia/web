@@ -513,17 +513,18 @@ export function LobbySettings({
   }, [optimisticPublic, serverIsPublic]);
 
   // A visibility the server never confirmed must not stay on screen: a room shown as private would still be open.
-  const onAbandonedRef = useRef(onSettingsAbandoned);
+  // Only the visibility goes back: a game change still on its way keeps its own confirmation.
+  const unconfirmedCopyRef = useRef("");
   useEffect(() => {
-    onAbandonedRef.current = onSettingsAbandoned;
-  });
+    unconfirmedCopyRef.current = t("friend.toastLobbyError");
+  }, [t]);
   const publicUnconfirmed = optimisticPublic !== null && optimisticPublic !== serverIsPublic;
   useEffect(() => {
     if (!publicUnconfirmed) return;
     const timer = setTimeout(() => {
       clearPendingKeys(["isPublic"]);
       setOptimisticPublic(null);
-      onAbandonedRef.current?.();
+      toast.error(unconfirmedCopyRef.current);
     }, VISIBILITY_CONFIRM_TIMEOUT_MS);
     return () => clearTimeout(timer);
   }, [clearPendingKeys, lobbyId, publicUnconfirmed]);
