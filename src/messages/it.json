@@ -1619,6 +1619,7 @@
     "toastLobbyError": "Si è verificato un problema nella stanza. Riprova.",
     "toastLobbyClosed": "La lobby si è appena chiusa. Elenco lobby aggiornato.",
     "toastOpponentLeft": "L'avversario ha lasciato la lobby.",
+    "roomCodeChanged": "La stanza ora è privata. Il vecchio codice e il vecchio link non funzionano più: condividi quelli nuovi.",
     "toastRoomCodeCopied": "Codice stanza copiato!",
     "toastMatchStartTooLong": "L'avvio della partita sta richiedendo troppo tempo. Riprova.",
     "toastLeftPreviousLobby": "Hai lasciato la lobby precedente. Riprova a entrare.",

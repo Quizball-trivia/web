@@ -1656,6 +1656,7 @@
     "toastLobbyError": "Odada bir sorun oluştu. Tekrar dene.",
     "toastLobbyClosed": "O lobi az önce kapandı. Lobi listesi yenilendi.",
     "toastOpponentLeft": "Rakip lobiden ayrıldı.",
+    "roomCodeChanged": "Oda artık özel. Eski kod ve bağlantı çalışmıyor, yenilerini paylaş.",
     "toastRoomCodeCopied": "Oda Kodu kopyalandı!",
     "toastMatchStartTooLong": "Maç başlaması çok uzun sürüyor. Lütfen tekrar dene.",
     "toastLeftPreviousLobby": "Önceki lobiden ayrıldın. Tekrar katılmayı dene.",
