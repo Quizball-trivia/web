@@ -1262,7 +1262,7 @@ export function useFriendLobbyLogic({
     const closesNow = newRoomCode !== null;
     const leftLobbyId = activeLobby?.lobbyId;
     const stillInRoom = () => useRealtimeMatchStore.getState().lobby?.lobbyId === leftLobbyId;
-    void leaveLobby(closesNow ? { resendAfterClose: stillInRoom } : undefined).then((result) => {
+    void leaveLobby({ lobbyId: leftLobbyId, resendAfterClose: closesNow ? stillInRoom : undefined }).then((result) => {
       if (!result) return;
       if (closesNow) {
         // The open page drops these itself; left here, the next room page would show them.

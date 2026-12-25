@@ -537,6 +537,15 @@ describe('useFriendLobbyLogic invite links', () => {
     expect(mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:leave')).toHaveLength(1);
   });
 
+  it('an ordinary leave names its room too', () => {
+    const room = makeLobby('OLD123');
+    useRealtimeMatchStore.setState({ lobby: room });
+    mocks.socketEmit.mockImplementation(() => undefined);
+    const { result } = renderHook(() => useFriendLobbyLogic({ roomCode: 'OLD123', isHost: false }));
+    act(() => result.current.actions.handleLeaveLobby());
+    expect(mocks.socketEmit).toHaveBeenCalledWith('lobby:leave', { lobbyId: room.lobbyId, correlationId: expect.any(String) }, expect.any(Function));
+  });
+
   describe('a leave during that move, when the page closes before the server answers', () => {
     const busy = { ok: false, code: 'LOBBY_BUSY', message: '', retryable: true };
     const leaves = () => mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:leave');
@@ -564,6 +573,8 @@ describe('useFriendLobbyLogic invite links', () => {
     it('asks again while the room is busy, and says so when it never works', async () => {
       await answer(busy);
       expect(leaves()).toHaveLength(2);
+      const room = useRealtimeMatchStore.getState().lobby!.lobbyId;
+      expect(leaves().map(([, payload]) => (payload as { lobbyId?: string }).lobbyId)).toEqual([room, room]);
       await answer(busy);
       await answer(busy);
       expect(mocks.toastError).not.toHaveBeenCalled();
