@@ -102,7 +102,7 @@ function kindsOf(section: StoreSectionId, key: string): string[] {
   else if (section === "glasses") out.push("type:glasses");
   else if (section === "facialHair") out.push("type:facial-hair");
   else if (section === "frames") out.push("type:frame");
-  else if (section === "celebrations") out.push("type:celebration");
+  else if (section === "celebrations" || section === "toxic-goals" || section === "toxic-moments") out.push("type:celebration");
   else if (section === "tifos") out.push("type:tifo");
   else if (section === "balls") out.push("type:ball");
   else if (section === "card-animations") out.push("type:card-animation");

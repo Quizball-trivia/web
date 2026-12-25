@@ -225,6 +225,41 @@
     "levelDetails": "Level Details"
   },
   "store": {
+    "toxic": {
+      "set": {
+        "auction": "Auction Talk",
+        "match": "Match Talk",
+        "whistle": "After the Whistle",
+        "faces": "Faces"
+      },
+      "tagline": "{celebrations} celebrations. {emotes} emotes. Zero respect.",
+      "goals": "After a goal",
+      "goalsSub": "You score in Kickoff, your rival suffers. Equip one.",
+      "moments": "Big moments",
+      "momentsSub": "Yours play by themselves when the moment comes.",
+      "emotesSub": "Send them in any ranked match. Your rival reads them in their own language.",
+      "onGoal": "When you score",
+      "lines": "{count} emotes",
+      "auto": "Plays by itself",
+      "ready": "Ready in your matches",
+      "wholePack": "The whole pack",
+      "equippedNote": "{name} plays after your next goal. The rest wait for their moment.",
+      "choose": "Pick what plays after your goals"
+    },
+    "offer": {
+      "fan": "Play the next one in your colours.",
+      "toxicRival": "They did it to you. Do it back.",
+      "toxicLocked": "The one you wanted is in here.",
+      "toxic": "Make the next one hurt.",
+      "see": "Watch it"
+    },
+    "filter": {
+      "label": "Show",
+      "all": "All",
+      "clubs": "Clubs",
+      "countries": "Countries",
+      "other": "Fun"
+    },
     "gameItemsTitle": "Game items",
     "search": {
       "label": "Search the store",
@@ -498,6 +533,8 @@
     "kit_boots_teen_pink_24": "Teen Pink '24",
     "kit_boots_kite_flyer_25": "Kite Flyer '25",
     "rm": {
+      "toxicCards": "Toxic Cards",
+      "launch": "Launch price until {date}, then {price}",
       "title": "Coins",
       "subtitle": "Top up with real money · secure payment by Stripe",
       "coins": "{count} coins",
@@ -591,6 +628,7 @@
     "priceChanged": "The price changed. Check it and try again.",
     "coinDebt": "{coins} coins owed from a refund",
     "dressingRoom": {
+      "toxic": "Toxic Cards",
       "kitBag": "Kit bag",
       "look": "Look",
       "playerCard": "Player card",
@@ -3476,7 +3514,6 @@
     "startsFinal": "The final starts in",
     "speedTitle": "League speed",
     "speedHost": "Set by the host: {name}",
-    "emotesLocked": "Word emotes are locked. They are coming to the store.",
     "emoteLockedLabel": "{name}: locked",
     "silentTitle": "Silent auction",
     "silentIntro": "Just write your number. Nobody sees the others', and the highest takes him.",
@@ -5001,5 +5038,47 @@
     "howGood": "Every ranked match you finish adds 1.",
     "howBack": "Ranked matches to finish to be green again: {n}",
     "earned": "{delta} karma"
+  },
+  "emotes": {
+    "greatSave": "Great save!",
+    "tooSlow": "Too slow!",
+    "mySquare": "My square!",
+    "soClose": "So close!",
+    "lockedHint": "You don't have this one yet. It's in the Store.",
+    "title": "Emotes",
+    "mute": "Mute emotes",
+    "unmute": "Show emotes",
+    "robbed": "Robbed, and you said thanks.",
+    "tooBroke": "You're too broke for this.",
+    "finished": "He's finished. So are you.",
+    "basketball": "Stick to basketball.",
+    "google": "Even Google can't save you.",
+    "whoLetYou": "Who let you into ranked?",
+    "freePoints": "Thanks for the free points.",
+    "oneHanded": "I played one-handed.",
+    "yawn": "Yawn",
+    "popcorn": "Popcorn",
+    "violin": "Tiny violin",
+    "fakeTears": "Fake tears",
+    "clown": "Clown",
+    "nobodyWanted": "Nobody else wanted him.",
+    "allThatMoney": "All that money for this?",
+    "pubTeam": "A pub team would beat yours.",
+    "lastPlace": "Last place suits you.",
+    "noDefence": "Did your defence stay home?",
+    "wakeKeeper": "Wake your keeper up.",
+    "myBench": "My bench would beat you.",
+    "guessing": "Guessing again?",
+    "timeWontHelp": "More time won't help you.",
+    "fetchBall": "Go get the ball out of the net.",
+    "tooEasy": "Too easy.",
+    "legsShaking": "Your legs are shaking.",
+    "bottleIt": "You're going to bottle it.",
+    "underYourNose": "It was right under your nose.",
+    "deleteGame": "Delete the game.",
+    "lucky": "You got lucky. That's all.",
+    "more": "More",
+    "everyLanguage": "Everyone reads it in their own language.",
+    "theirLanguage": "Shown in their language"
   }
 }

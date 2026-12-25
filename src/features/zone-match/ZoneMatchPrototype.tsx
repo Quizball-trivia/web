@@ -39,7 +39,10 @@ import { ResultsHero } from '@/features/game/results/ResultsHero';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { FullTimeCards } from './ZoneMatchFullTimeHero';
 import { GoalReplayGate, useGoalLog, winningGoal } from './ZoneMatchGoalReplay';
-import { ZoneMatchSeedContext } from './zoneMatch.loadouts';
+import { WinSceneGate } from './ZoneMatchWinScene';
+import { useDevMoments } from './dark-arts/devMoments';
+import { DARK_ART_GOALS } from './dark-arts/moments';
+import { ZoneLoadoutsContext, ZoneMatchSeedContext, type ZoneSeatLoadouts } from './zoneMatch.loadouts';
 import { MatchStatsDropdown } from '@/features/game/results/ResultsStatsPanel';
 import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import type { SampleNumericQuestion } from '@/features/numeric-question/sampleNumericQuestions';
@@ -152,6 +155,13 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
   // the same shot and celebration for it.
   const [matchSeed, setMatchSeed] = useState(1);
   const [now, setNow] = useState(() => Date.now());
+  // Dev: `?art=doormat,nottoday` gives both sides those celebrations (and the goal one, if it names one).
+  const moments = useDevMoments();
+  const devLoadouts = useMemo<ZoneSeatLoadouts | null>(() => {
+    if (!moments) return null;
+    const seat = { celebration: DARK_ART_GOALS.find((id) => moments.gridWon?.includes(id)) ?? 'knee', tifo: 'hoops', moments };
+    return { you: seat, them: seat };
+  }, [moments]);
   const stateRef = useRef(state);
   useEffect(() => {
     stateRef.current = state;
@@ -516,14 +526,18 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
     const winner = mine === theirs ? null : mine > theirs ? 'player' : 'opponent';
     body = (
       <GoalReplayGate moment={SEASON_3_ENABLED ? winningGoal(goals, state, winner) : null} player={playerSeat} opponent={opponentSeat}>
-        <FullTime state={state} player={playerSeat} opponent={opponentSeat} onPlayAgain={findMatch} />
+        <WinSceneGate winner={fullTimeWinner(state)} player={playerSeat} opponent={opponentSeat}>
+          <FullTime state={state} player={playerSeat} opponent={opponentSeat} onPlayAgain={findMatch} />
+        </WinSceneGate>
       </GoalReplayGate>
     );
   }
 
   return (
     <div className="min-h-dvh bg-surface-page text-white" data-zm-stage={screen === 'match' ? state.stage : screen} data-zm-step={state.battleStep}>
-      <ZoneMatchSeedContext.Provider value={matchSeed}>{body}</ZoneMatchSeedContext.Provider>
+      <ZoneLoadoutsContext.Provider value={devLoadouts}>
+        <ZoneMatchSeedContext.Provider value={matchSeed}>{body}</ZoneMatchSeedContext.Provider>
+      </ZoneLoadoutsContext.Provider>
       {!asPlayed && <DevPanel
         skill={skill}
         onSkill={setSkill}
@@ -561,9 +575,16 @@ function isPlayableMcq(question: GameQuestion): boolean {
   return !question.image && question.options.length === 4 && question.correctIndex >= 0 && question.correctIndex < 4;
 }
 
+/** Who won a match that ran its course: on the score, or on penalties after a level one. */
+export function fullTimeWinner({ score, shootout }: Pick<MatchState, 'score' | 'shootout'>): DuelSide | null {
+  if (shootout?.winner) return shootout.winner;
+  return score.player === score.opponent ? null : score.player > score.opponent ? 'player' : 'opponent';
+}
+
 /** The live results hero + match stats, as the training match uses them. */
 export function FullTime({
   rankResult,
+  offer,
   state,
   player,
   opponent,
@@ -577,6 +598,8 @@ export function FullTime({
   opponent: ZoneMatchSeat;
   onPlayAgain: () => void;
   rankResult?: React.ReactNode;
+  /** What the Store has for this player, over the buttons. */
+  offer?: React.ReactNode;
   /** What "Play again" does: a new search, or back to the friends room for a rematch. */
   playAgainLabel?: 'findNew' | 'rematch';
   onExit?: () => void;
@@ -680,6 +703,8 @@ export function FullTime({
           >
             {playAgainLabel === 'rematch' ? c.fullTime.rematch : c.fullTime.findNew}
           </button>
+          {/* Under the button: the next match always comes before a purchase. */}
+          {offer}
           {onExit && (
             <button onClick={onExit} className="mx-auto h-11 px-6 text-sm font-semibold uppercase tracking-[0.1em] text-white/60 transition-colors hover:text-white">
               {c.fullTime.exit}

@@ -4,11 +4,15 @@ import { useMemo } from "react";
 import { motion } from "motion/react";
 
 import { useLocale } from "@/contexts/LocaleContext";
+import { cn } from "@/lib/utils";
 import { LineIcon, RarityChip, TIER_COLOR, useLineText } from "../ChestContents";
+import { EmoteBubble } from "@/features/emotes/EmoteBubble";
+import { EMOTE_SETS, isEmoteLine } from "@/features/emotes/emotes";
+import { ToxicClip } from "@/features/store/toxic/ToxicClip";
 import { LinePreview } from "../LinePreview";
 import { FOIL, PACK_BODY, PACK_SEAL, PackFront } from "../PackArt";
 import { usePackLook } from "../packLook";
-import type { ChestTier } from "../realMoney";
+import { isToxicLine, type ChestTier } from "../realMoney";
 import { Shards, type RevealEntry } from "../Reveal";
 import { OwnedChip, ROOM, SETTLE, backdropOf, bestLast, colorOf, slugOf, useScreen, useTimeline, type Cue, type SceneProps } from "./shared";
 
@@ -94,11 +98,24 @@ function CardFront({ entry, live }: { entry: RevealEntry; live: boolean }) {
   const { t } = useLocale();
   const { name, kind } = useLineText()(entry.line);
   const { fill, edge } = backdropOf(colorOf(entry.line));
+  // What the set says, not how much of it there is; the faces are their own picture.
+  const bubbles = entry.line.kind === "emoteSet" ? EMOTE_SETS[entry.line.itemId].filter(isEmoteLine).slice(0, 3) : [];
   return (
     <div className="absolute inset-0 flex flex-col overflow-hidden rounded-[7%] border-[6px] [backface-visibility:hidden]" style={{ backgroundColor: "#101B3A", borderColor: edge ?? "#FFFFFF" }}>
       <div className="relative min-h-0 flex-1 overflow-hidden" style={{ backgroundColor: fill }}>
         <span className="absolute inset-y-[-10%] left-[58%] w-[22%] -skew-x-12 bg-white/15" />
-        <div className="absolute inset-2 grid place-items-center">{live && entry.line.kind !== "coins" ? <LinePreview line={entry.line} /> : <LineIcon line={entry.line} size={150} />}</div>
+        <div className="absolute inset-2 grid place-items-center">{live && entry.line.kind !== "coins" && !isToxicLine(entry.line) ? <LinePreview line={entry.line} /> : <LineIcon line={entry.line} size={150} />}</div>
+        {/* (A canvas of its own for a card that is up for a second would come too late: the recorded clip.) */}
+        {isToxicLine(entry.line) && entry.line.kind !== "emoteSet" && entry.line.kind !== "coins" && <ToxicClip id={entry.line.itemId} play={live} className="absolute inset-0" />}
+        {bubbles.length > 0 && (
+          <span className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-toxic-deep" aria-hidden>
+            {bubbles.map((bubble, n) => (
+              <motion.span key={bubble} className={cn("block", n % 2 === 0 ? "-translate-x-2" : "translate-x-2")} initial={false} animate={{ scale: live ? 1 : 0.6, rotate: n % 2 === 0 ? -3 : 3 }} transition={{ type: "spring", stiffness: 420, damping: 15, delay: live ? 0.25 + n * 0.16 : 0 }}>
+                <EmoteBubble kind={bubble} size={128} compact />
+              </motion.span>
+            ))}
+          </span>
+        )}
       </div>
       <div className="flex min-h-[27%] flex-col items-center justify-center gap-1.5 px-2 py-2 text-center">
         <span className="line-clamp-2 text-[19px] font-extrabold leading-tight">{name}</span>

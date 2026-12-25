@@ -92,17 +92,24 @@ it("lists no Cup Draw, no Shmanini packs and no Season Pass while their switches
   expect(container.querySelector('[data-store-group="kitBag"]')).not.toBeNull();
 });
 
-it("starts store groups collapsed and toggles Kit Bag", () => {
+it("shows the groups as tabs with the first one open", () => {
   const { container } = renderStore();
-  const group = container.querySelector('[data-store-group="kitBag"]')!;
+  const kit = container.querySelector('[data-store-group="kitBag"]')!;
   expect(container.querySelector('[data-dressing-nav="premium"]')).toBeNull();
-  expect(group).toHaveAttribute("aria-expanded", "false");
-  expect(container.querySelector('[data-dressing-nav="jerseys"]')).toBeNull();
-  fireEvent.click(group);
-  expect(group).toHaveAttribute("aria-expanded", "true");
-  expect(container.querySelector('[data-dressing-nav="jerseys"]')).toBeVisible();
-  fireEvent.click(group);
-  expect(container.querySelector('[data-dressing-nav="jerseys"]')).toBeNull();
+  expect(kit).toHaveAttribute("aria-pressed", "true");
+  expect(container.querySelector('[data-dressing-section="jerseys"]')).toBeVisible();
+  // Nothing of the Toxic Cards while none are on sale.
+  expect(container.querySelector('[data-store-group="toxic"]')).toBeNull();
+});
+
+it("narrows the jerseys to clubs, countries or the rest", () => {
+  renderStore();
+  const barcelona = () => screen.queryByRole("button", { name: /^Barcelona — 5,000/ });
+  expect(barcelona()).not.toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "store.filter.countries" }));
+  expect(barcelona()).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "store.filter.clubs" }));
+  expect(barcelona()).not.toBeNull();
 });
 
 describe("Season 3 avatar-part purchase", () => {

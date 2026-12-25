@@ -14,8 +14,11 @@ import { storeFrameName, useFlairCopy } from "@/features/flair/copy";
 import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import { CARD_ANIMATION_NAME_KEY, isCardAnimationId } from "@/features/card-animations/catalog";
 import { ItemThumb } from "@/features/profile/season3/collection/ItemThumb";
+import { darkArtName, momentCopy } from "@/features/zone-match/dark-arts/names";
+import { TOXIC, clipOf, momentOf } from "@/features/store/toxic/catalog";
+import { EmoteSetIcon } from "@/features/store/toxic/EmoteSetIcon";
 import { lineEntry, useBuyer } from "./LinePreview";
-import type { ChestLine, ChestTier, ItemLine } from "./realMoney";
+import { isToxicLine, type ChestLine, type ChestTier, type ItemLine } from "./realMoney";
 
 export const H = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1 } as const;
 
@@ -24,9 +27,10 @@ export const TIER_COLOR: Record<ChestTier, { main: string; deep: string }> = {
   season_set: { main: "#FFC93C", deep: "#8a5a00" },
   /** Without a player's own colours (PackLookContext). */
   fan_kit: { main: "#BA02E8", deep: "#3B0764" },
+  toxic_cards: { main: TOXIC.main, deep: TOXIC.deep },
 };
 
-export const TIER_NAME_KEY: Record<ChestTier, MessageKey> = { starter_kit: "store.rm.starterKit", season_set: "store.rm.seasonSet", fan_kit: "store.rm.fanKit" };
+export const TIER_NAME_KEY: Record<ChestTier, MessageKey> = { starter_kit: "store.rm.starterKit", season_set: "store.rm.seasonSet", fan_kit: "store.rm.fanKit", toxic_cards: "store.rm.toxicCards" };
 
 const isFrameId = (id: string): id is StoreFrameId => id in STORE_FRAME_BY_ID;
 
@@ -53,8 +57,14 @@ export function LineIcon({ line, size }: { line: ChestLine; size: number }) {
           )}
         </span>
       );
+    case "emoteSet":
+      return <EmoteSetIcon id={line.itemId} size={size} />;
     case "cosmetic":
-      return <ItemPicture line={line} size={size} />;
+    case "moment":
+      return isToxicLine(line)
+        // eslint-disable-next-line @next/next/no-img-element -- a still of the game.
+        ? <img src={clipOf(line.itemId).still} alt="" draggable={false} className="block shrink-0 rounded-[10px] object-cover" style={{ width: size, height: size }} />
+        : <ItemPicture line={line} size={size} />;
     case "jersey":
       return (
         <span className="flex items-center justify-center rounded-[10px]" style={{ width: size, height: size, background: `${RARITY_COLOR[line.rarity]}26` }}>
@@ -93,7 +103,14 @@ export function useLineText() {
         return { name: t("store.rm.coins", { count: line.coins.toLocaleString() }), kind: "" };
       case "frame":
         return { name: isFrameId(line.itemId) ? storeFrameName(line.itemId, copy) : serverName(line), kind: t("store.rm.kindFrame") };
+      case "emoteSet":
+        return { name: t(`store.toxic.set.${line.itemId}` as MessageKey), kind: t("emotes.title") };
+      case "moment": {
+        const moment = momentOf(line.itemId);
+        return { name: darkArtName(line.itemId, locale) ?? serverName(line), kind: moment ? momentCopy(locale).moments[moment] : "" };
+      }
       case "cosmetic":
+        if (isToxicLine(line)) return { name: darkArtName(line.itemId, locale) ?? serverName(line), kind: t("store.toxic.onGoal") };
         return {
           name: cosmeticName(line.slot, line.itemId, locale) ?? serverName(line),
           kind: t(line.slot === "ball" ? "store.rm.kindBall" : line.slot === "celebration" ? "store.rm.kindCelebration" : "store.rm.kindTifo"),

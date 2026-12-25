@@ -44,6 +44,17 @@ export function bestLast(entries: readonly RevealEntry[]): RevealEntry[] {
   return [...entries].sort((a, b) => rank(a) - rank(b));
 }
 
+/** A big bundle's show: at most this many cards, or it goes on for a minute. */
+const MOST_CARDS = 8;
+const BEST_TOXIC = ["toxic_emotes_auction", "toxic_moment_moneyrain", "toxic_moment_pramexit", "zm_cel_clown"];
+/** The cards a bundle's opening turns over: all of a small one's, the best few of a big one's. */
+export function highlights(entries: readonly RevealEntry[]): RevealEntry[] {
+  if (entries.length <= MOST_CARDS) return [...entries];
+  const named = entries.filter(({ line }) => BEST_TOXIC.includes(slugOf(line)));
+  const rest = bestLast(entries).reverse().filter((entry) => !named.includes(entry));
+  return [...named, ...rest].slice(0, BEST_TOXIC.length);
+}
+
 export interface Cue {
   at: number;
   sound?: SoundName;

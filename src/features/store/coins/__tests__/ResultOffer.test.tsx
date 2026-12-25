@@ -1,0 +1,60 @@
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { ChestView, RealMoneyOffer } from "../realMoney";
+
+const mocks = vi.hoisted(() => ({ fanClaimed: false, toxicClaimed: false }));
+const product = (slug: string, metadata: object, type = "chest") => ({ id: slug, slug, type, name: { en: slug }, description: {}, priceCents: 599, currency: "usd", metadata, displayAmount: 0 });
+vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
+vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({}), useStoreInventory: () => ({}), useStoreProducts: () => ({ data: { items: [
+  product("s3_toxic_cards", { season: 3, chestId: "toxic_cards", coins: 0, contents: [{ slug: "zm_cel_clown", quantity: 1 }] }),
+  { ...product("zm_cel_clown", { game: "zone_match", slot: "celebration", itemId: "clown", rarity: "legendary" }, "cosmetic"), currency: "coins" },
+  product("s3_fan_kit", { season: 3, chestId: "fan_kit", coins: 10000, contents: [{ slug: "zm_cel_clown", quantity: 1 }] }),
+] } }) }));
+vi.mock("../CoinsSection", () => ({ readStandard: () => false }));
+vi.mock("../realMoney", async (orig) => ({
+  ...(await orig<typeof import("../realMoney")>()),
+  useRealMoneyOffers: () => ({ data: { tier: "standard", offers: [
+    { slug: "s3_fan_kit", claimed: mocks.fanClaimed, quote: { priceCents: 299 } }, { slug: "s3_toxic_cards", claimed: mocks.toxicClaimed, quote: { priceCents: 599 } },
+  ] } }),
+}));
+vi.mock("../OfferCards", () => ({ PlayerArt: () => null, useLaunchNote: () => null }));
+vi.mock("@/features/store/toxic/ToxicReel", () => ({ ToxicReel: () => null }));
+
+const { default: Offer, pickOffer } = await import("../ResultOfferCard");
+const { noteToxicInterest } = await import("@/features/store/toxic/interest");
+
+const card = () => document.querySelector("[data-result-offer]");
+beforeEach(() => { window.sessionStorage.clear(); Object.assign(mocks, { fanClaimed: false, toxicClaimed: false }); });
+afterEach(cleanup);
+
+it("offers the Fan Kit after an ordinary match and opens its buy window", () => {
+  render(<Offer />);
+  expect(card()).toHaveAttribute("href", "/store?offer=s3_fan_kit");
+  expect(card()).toHaveTextContent("store.offer.fan");
+  expect(card()).toHaveTextContent("$2.99");
+});
+
+it("offers the Toxic Cards to who tapped a locked one, was hit by one or saw the rival celebrate with one", () => {
+  render(<Offer rivalToxic />);
+  expect(card()).toHaveTextContent("store.offer.toxicRival");
+  cleanup();
+  noteToxicInterest("locked");
+  render(<Offer />);
+  expect(card()).toHaveAttribute("href", "/store?offer=s3_toxic_cards");
+  expect(card()).toHaveTextContent("store.offer.toxicLocked");
+  // The next match starts without it.
+  cleanup();
+  render(<Offer />);
+  expect(card()).toHaveTextContent("store.offer.fan");
+});
+
+it("never offers what is bought, and nothing when both are", () => {
+  mocks.fanClaimed = true;
+  render(<Offer />);
+  expect(card()).toHaveTextContent("store.offer.toxic");
+  cleanup();
+  mocks.toxicClaimed = true;
+  render(<Offer />);
+  expect(card()).toBeNull();
+  expect(pickOffer([{ tier: "toxic_cards", slug: "s3_toxic_cards" } as ChestView], new Map<string, RealMoneyOffer>(), "locked")).toBeNull();
+});

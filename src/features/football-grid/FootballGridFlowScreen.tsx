@@ -17,6 +17,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, Check, Clock3, Flag, LoaderCircle, SkipForward, UserRoundSearch, X } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
+import { MatchEmotes } from '@/features/emotes/MatchEmotes';
+import type { EmotePlace } from '@/features/emotes/places';
 import { KarmaVoteNotice } from '@/features/karma/KarmaParts';
 import { useMatchKarma } from '@/features/karma/useMatchKarma';
 import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
@@ -33,6 +35,7 @@ import { tttScene } from '@/features/search-stage/scenes/ttt';
 import { GRID_WIN_LINE_HOLD_MS, gridWinLine } from './winLine';
 import { GRID_WALL_WIN_HOLD_MS } from './stage/gridWall';
 import { KICK_LAND_MS } from '@/features/stage/stageTiming';
+import { gridMissSceneMs } from '@/features/zone-match/dark-arts/moments';
 import { LiveGridStage } from './stage/LiveGridStage';
 import type { GridMiss } from './stage/GridWallStage';
 import {
@@ -69,6 +72,7 @@ import { AuctionLeaveControl } from '@/features/auction/components/shared/Auctio
 import { KickoffCountdownOverlay } from '@/features/possession/components/KickoffCountdownOverlay';
 import { MatchHudAvatar } from '@/features/possession/components/MatchHudPrimitives';
 import { ShowdownScreen } from '@/components/ShowdownScreen';
+import { ResultOffer } from '@/features/store/coins/ResultOffer';
 import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
 import { useRankResult } from '@/features/online-kit/useRankResult';
 import { HideRankProvider } from '@/contexts/HideRankContext';
@@ -1879,6 +1883,8 @@ export function MatchBoard({
   const isMyTurn = state.phase === 'turn' && state.currentPlayerUserId === (activeUserId ?? selfUserId) && !challengeOpen(state);
   return (
     <motion.div
+      // Every board of a series builds in on its own: squares added to a board that already stands never leave "hidden" (half size).
+      key={`${state.matchId}:${state.board.boardId}`}
       variants={BOARD_BUILD_CONTAINER}
       initial="hidden"
       // Held hidden while the loading overlay covers the screen; the switch to
@@ -3119,6 +3125,9 @@ export function FootballGridFlowScreen() {
   // Asked about one running board: it closes when that board ends, and never carries over to the next one of the series.
   const [quitMatchId, setQuitMatchId] = useState<string | null>(null);
   const karma = useMatchKarma('grid', liveState?.matchId ?? grid.state?.matchId, source === 'matchmaking');
+  const emotesFor = (matchId: string, place: EmotePlace) => selfUserId && (
+    <MatchEmotes source="grid" matchId={matchId} contest={grid.completed?.series?.seriesId ?? grid.series?.seriesId} place={place} selfUserId={selfUserId} enabled={source === 'matchmaking'} />
+  );
   const showQuit = quitMatchId !== null && quitMatchId === liveState?.matchId && liveState.phase !== 'terminal';
   // The match this player has already seen the showdown intro for.
   // Grid settles once per series, under its series id, even for a one-board series.
@@ -3200,7 +3209,9 @@ export function FootballGridFlowScreen() {
     usedName: claimedPlayerName(grid.state.claims, usedCell, locale),
     attemptId: lastResult?.outcome === 'wrong' ? lastResult.attemptId : null,
   } : null;
-  const verdictOn = useShownFor(verdict?.key ?? null, verdict && verdict.kind !== 'timeout' ? landMs : 0, verdict?.kind === 'timeout' ? GRID_TIMEOUT_SHOWN_MS : GRID_VERDICT_SHOWN_MS);
+  // The rival's celebration over a wrong answer is for the one who missed: the refusal's sheet would cover it on a phone, so it comes after.
+  const jeerMs = shooting && ownMiss?.outcome === 'wrong' ? gridMissSceneMs(grid.opponent?.items?.moments) : 0;
+  const verdictOn = useShownFor(verdict?.key ?? null, verdict && verdict.kind !== 'timeout' ? landMs + jeerMs : 0, verdict?.kind === 'timeout' ? GRID_TIMEOUT_SHOWN_MS : GRID_VERDICT_SHOWN_MS);
   const shownVerdict = verdict && verdictOn && verdict.key !== closedVerdictKey ? verdict : null;
   // What the rival just did, said in a line: a skip and a turn that ran out move no ball, so nothing else shows them.
   const rivalName = grid.opponent?.username ?? copy.opponent;
@@ -3537,6 +3548,7 @@ export function FootballGridFlowScreen() {
     const accepted = Boolean(grid.rematch?.acceptedUserIds.includes(selfUserId));
     return (
       <FriendlyStage players={stagePlayers} winner={grid.state.winnerUserId ?? null}>
+      {emotesFor(grid.completed.matchId, (seriesDone ? seriesDone.winnerUserId === selfUserId : won) ? 'won' : 'lost')}
       <main className="min-h-dvh overflow-y-auto bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 py-10 text-white" style={GRID_BACKGROUND_STYLE}>
         <div className="mx-auto max-w-3xl text-center font-poppins">
           <div className="mx-auto max-w-xl">
@@ -3568,6 +3580,7 @@ export function FootballGridFlowScreen() {
               showCoins={!(gridRank?.state === 'settled' && gridRank.coins)}
             />
           )}
+          <ResultOffer className="mt-4" />
           </div>
 
           <GridSeriesReview
@@ -3749,6 +3762,7 @@ export function FootballGridFlowScreen() {
   );
   const chrome = (
     <>
+      {emotesFor(state.matchId, state.phase === 'turn' && state.currentPlayerUserId !== selfUserId ? 'gridTheirTurn' : 'gridMyTurn')}
       <AuctionLeaveControl ariaLabel={copy.quit} onClick={() => setQuitMatchId(liveState?.matchId ?? null)} />
       <AuctionAudioControl />
       <LeaveMatchModal open={showQuit} onStay={() => setQuitMatchId(null)} onForfeit={() => grid.actions.forfeit()} karma={karma} />
@@ -3767,7 +3781,7 @@ export function FootballGridFlowScreen() {
       : null;
     return (
       <LiveGridStage
-        me={{ name: player.username, look: player.avatarCustomization ?? { base: player.avatar } }}
+        me={{ name: player.username, look: player.avatarCustomization ?? { base: player.avatar }, moments: grid.myMoments }}
         rival={{ name: grid.opponent?.username ?? copy.opponent, look: grid.opponent?.avatarCustomization ?? { base: grid.opponent?.avatarUrl ?? undefined }, items: grid.opponent?.items }}
         state={state}
         selfUserId={selfUserId}

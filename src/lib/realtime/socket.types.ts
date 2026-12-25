@@ -155,6 +155,8 @@ export interface StageItemsPayload {
   ball?: string;
   celebration?: string;
   tifo?: string;
+  /** What they play at each moment (features/zone-match/dark-arts/moments). */
+  moments?: Record<string, string[]>;
 }
 
 export interface OpponentInfo {
@@ -1357,6 +1359,8 @@ export interface FootballGridMatchFoundPayload {
     canAddFriend: boolean;
     canChallenge: boolean;
   };
+  /** What the player himself plays when he takes a square, his rival misses or he wins the board (absent: none). */
+  moments?: Record<string, string[]>;
   serverNow: string;
 }
 
@@ -2141,6 +2145,9 @@ export interface ClientToServerEvents {
   'room:search_sync': () => void;
   'rank:preview_get': (data: { source: 'room' | 'grid'; matchId: string }) => void;
   'rank:result_get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
+  /** The emotes the player may send in this ranked match: answered with match:emotes. */
+  'match:emotes_get': (data: { source: 'room' | 'grid'; matchId: string }) => void;
+  'match:emote_send': (data: { source: 'room' | 'grid'; matchId: string; kind: import('@/features/emotes/emotes').MatchEmote }) => void;
   'karma:get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
   'karma:vote_start': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
   'karma:vote': (data: { source: 'room' | 'grid' | 'auction'; matchId: string; yes: boolean }) => void;
@@ -2465,6 +2472,8 @@ export interface ServerToClientEvents {
   'auction2:state': (data: import('@/features/auction2/types').Auction2StatePayload) => void;
   'auction2:finished': (data: import('@/features/auction2/types').Auction2FinishedPayload) => void;
   'auction2:reaction': (data: import('@/features/auction2/types').Auction2ReactionPayload) => void;
+  /** A Toxic Cards emote at the table, under a name pages from before them do not listen to. */
+  'auction2:emote': (data: import('@/features/auction2/types').Auction2ReactionPayload) => void;
   'auction2:error': (data: AuctionErrorPayload) => void;
   'auction:search_start': (data: AuctionSearchStartedPayload) => void;
   'auction:search_status': (data: AuctionSearchStatusPayload) => void;
@@ -2510,6 +2519,9 @@ export interface ServerToClientEvents {
   'room:search_state': (data: RoomSearchStatePayload) => void;
   'rank:preview': (data: RankPreviewPayload) => void;
   'rank:result': (data: RankResultPayload) => void;
+  'match:emotes': (data: { source: 'room' | 'grid'; matchId: string; owned: string[] }) => void;
+  /** One player's emote, sent to both (the sender included). */
+  'match:emote': (data: { source: 'room' | 'grid'; matchId: string; userId: string; kind: string; at: string }) => void;
   'karma:state': (data: KarmaStatePayload) => void;
   /** A vote moved: ask again. */
   'karma:changed': () => void;

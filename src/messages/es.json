@@ -225,6 +225,41 @@
     "levelDetails": "Detalles del nivel"
   },
   "store": {
+    "toxic": {
+      "set": {
+        "auction": "Frases de subasta",
+        "match": "Frases de partido",
+        "whistle": "Tras el pitido",
+        "faces": "Caras"
+      },
+      "tagline": "{celebrations} celebraciones. {emotes} emotes. Cero respeto.",
+      "goals": "Tras un gol",
+      "goalsSub": "Marcas en Kickoff y tu rival lo sufre. Equipa una.",
+      "moments": "Grandes momentos",
+      "momentsSub": "Las tuyas salen solas cuando llega el momento.",
+      "emotesSub": "Mándalos en cualquier partido clasificatorio. Tu rival los lee en su idioma.",
+      "onGoal": "Cuando marcas",
+      "lines": "{count} emotes",
+      "auto": "Sale sola",
+      "ready": "Listos en tus partidos",
+      "wholePack": "El pack completo",
+      "equippedNote": "{name} sale tras tu próximo gol. Las demás esperan su momento.",
+      "choose": "Elige qué sale tras tus goles"
+    },
+    "offer": {
+      "fan": "Juega el próximo con tus colores.",
+      "toxicRival": "Te lo hicieron. Devuélvesela.",
+      "toxicLocked": "El que querías está aquí.",
+      "toxic": "Que el próximo duela.",
+      "see": "Míralo"
+    },
+    "filter": {
+      "label": "Mostrar",
+      "all": "Todas",
+      "clubs": "Clubes",
+      "countries": "Países",
+      "other": "Divertidas"
+    },
     "gameItemsTitle": "Artículos de juego",
     "search": {
       "label": "Buscar en la tienda",
@@ -498,6 +533,8 @@
     "kit_boots_teen_pink_24": "Rosa adolescente '24",
     "kit_boots_kite_flyer_25": "Vuelo de cometa '25",
     "rm": {
+      "toxicCards": "Cartas Tóxicas",
+      "launch": "Precio de lanzamiento hasta el {date}, después {price}",
       "title": "Monedas",
       "subtitle": "Recarga con dinero real · pago seguro con Stripe",
       "coins": "{count} monedas",
@@ -591,7 +628,8 @@
     "priceChanged": "El precio ha cambiado. Revísalo e inténtalo de nuevo.",
     "coinDebt": "Debes {coins} monedas por un reembolso",
     "dressingRoom": {
-      "kitBag": "Bolsa de equipación",
+      "toxic": "Cartas Tóxicas",
+      "kitBag": "Ropa",
       "look": "Estilo",
       "playerCard": "Carta de jugador",
       "matchDay": "Día de partido",
@@ -3476,7 +3514,6 @@
     "startsFinal": "La final empieza en",
     "speedTitle": "Velocidad de la liga",
     "speedHost": "La pone el anfitrión: {name}",
-    "emotesLocked": "Los emotes con texto están bloqueados. Llegarán pronto a la tienda.",
     "emoteLockedLabel": "{name}: bloqueado",
     "silentTitle": "Subasta silenciosa",
     "silentIntro": "Escribe tu cifra. Nadie ve las demás y la más alta se lo lleva.",
@@ -5001,5 +5038,47 @@
     "howGood": "Cada partido clasificatorio que terminas suma 1.",
     "howBack": "Partidos clasificatorios por terminar para volver al verde: {n}",
     "earned": "{delta} de karma"
+  },
+  "emotes": {
+    "greatSave": "¡Paradón!",
+    "tooSlow": "¡Muy lento!",
+    "mySquare": "¡Mi casilla!",
+    "soClose": "¡Casi!",
+    "lockedHint": "Aún no lo tienes. Está en la tienda.",
+    "title": "Emotes",
+    "mute": "Silenciar emotes",
+    "unmute": "Mostrar emotes",
+    "robbed": "Te han robado y encima das las gracias.",
+    "tooBroke": "No te llega el bolsillo para esto.",
+    "finished": "Está acabado. Y tú también.",
+    "basketball": "Dedícate al baloncesto.",
+    "google": "A ti no te salva ni Google.",
+    "whoLetYou": "¿Quién te ha dejado jugar partidos clasificatorios?",
+    "freePoints": "Gracias por los puntos gratis.",
+    "oneHanded": "He jugado con una mano.",
+    "yawn": "Bostezo",
+    "popcorn": "Palomitas",
+    "violin": "Violín diminuto",
+    "fakeTears": "Lágrimas falsas",
+    "clown": "Payaso",
+    "nobodyWanted": "No lo quería nadie más.",
+    "allThatMoney": "¿Tanto dinero para esto?",
+    "pubTeam": "A tu equipo le gana uno de barrio.",
+    "lastPlace": "El último puesto te queda bien.",
+    "noDefence": "¿Tu defensa se quedó en casa?",
+    "wakeKeeper": "Despierta a tu portero.",
+    "myBench": "Mi banquillo te gana.",
+    "guessing": "¿Otra vez a boleo?",
+    "timeWontHelp": "Ni con más tiempo.",
+    "fetchBall": "Ve a sacar el balón de la red.",
+    "tooEasy": "Demasiado fácil.",
+    "legsShaking": "Te tiemblan las piernas.",
+    "bottleIt": "Te va a poder la presión.",
+    "underYourNose": "Lo tenías delante de las narices.",
+    "deleteGame": "Borra el juego.",
+    "lucky": "Tuviste suerte. Nada más.",
+    "more": "Más",
+    "everyLanguage": "Cada uno lo lee en su idioma.",
+    "theirLanguage": "Se muestra en su idioma"
   }
 }

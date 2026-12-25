@@ -15,6 +15,7 @@ import type { StageTierChoice } from '@/features/stage/stageTier';
 import { useMyLoadout } from '@/features/stage/myLoadout';
 import { useStageLab } from '@/features/stage/lab/stageLab';
 import type { BallStyle } from '@/features/zone-match/zoneMatch.ballSkin';
+import { useDevMoments } from '@/features/zone-match/dark-arts/devMoments';
 import { TTT_LOOKS, TTT_RIVAL, footballerFace } from '@/features/ttt-3d/ttt3d.fixtures';
 import { SELF_ID, RIVAL_INFO, gridSeries, gridState, rosterOf, userOf } from '@/features/ttt-3d/ttt3d.grid';
 import type { SceneEvent } from '@/features/ttt-3d/ttt3d.game';
@@ -26,6 +27,7 @@ export function TttDemo({ auto, tier, reduced }: { auto: Autopilot; tier: StageT
   const { locale } = useLocale();
   const copy = FOOTBALL_GRID_COPY[locale] ?? FOOTBALL_GRID_COPY.en;
   const mine = useMyLoadout(TTT_LOOKS[0].look);
+  const moments = useDevMoments();
   const labRival = useStageLab()?.rival;
   const { state, act, live } = useTttGame(auto, TIMING, false, false);
   const [now, setNow] = useState(() => performance.now());
@@ -112,8 +114,8 @@ export function TttDemo({ auto, tier, reduced }: { auto: Autopilot; tier: StageT
       reduced={reduced}
       theme={mine.theme}
       seats={[
-        { name: copy.you, look: mine.look, items: { celebration: mine.celebration, ball: mine.ball, tifo: mine.tifo } },
-        { name: TTT_RIVAL.name, look: TTT_RIVAL.look, items: { celebration: labRival?.celebration ?? 'samba', ball: (labRival?.ball ?? 'classicred') as BallStyle, tifo: labRival?.tifo ?? 'torch-wave' } },
+        { name: copy.you, look: mine.look, items: { celebration: mine.celebration, ball: mine.ball, tifo: mine.tifo, moments } },
+        { name: TTT_RIVAL.name, look: TTT_RIVAL.look, items: { celebration: labRival?.celebration ?? 'samba', ball: (labRival?.ball ?? 'classicred') as BallStyle, tifo: labRival?.tifo ?? 'torch-wave', moments } },
       ]}
       selectedCell={selected}
       miss={miss}
