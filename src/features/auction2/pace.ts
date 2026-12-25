@@ -10,8 +10,8 @@ const M = 1_000_000;
 
 /** How long a settled lot stays on screen before the next one opens. */
 export const LOT_RESULT_MS = { sold: 2_000, assigned: 2_000, unsold: 2_600 } as const;
-/** The silent auction: the announcement, the time to write, how long its result stays, and how much of that the numbers take. */
-export const SILENT = { minRating: 84, introMs: 3_500, writeMs: 15_000, resultMs: 6_500 } as const;
+/** The silent auctions (two a match, never of the same line): the lots between them, the announcement, the time to write, how long its result stays, and how much of that the numbers take. */
+export const SILENT = { minRating: 84, apart: 8, introMs: 3_500, writeMs: 15_000, resultMs: 6_500 } as const;
 export const SILENT_REVEAL_MS = 3_300;
 /** What a friendly table's host can choose from. */
 export const LEAGUE_SPEEDS = [1, 2, 3] as const;
