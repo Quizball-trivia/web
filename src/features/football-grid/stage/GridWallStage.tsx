@@ -26,7 +26,7 @@ import { claimedPlayerName } from '@/lib/football-grid/playerName';
 import { ALREADY_USED, MATCH_POINT } from './gridStage.copy';
 import { useStageLab } from '@/features/stage/lab/stageLab';
 import type { KickKind } from '@/features/stage/kicks';
-import { MOMENT_TIMING, hasMoment, pickMoment, type Moment } from '@/features/zone-match/dark-arts/moments';
+import { GRID_SCENE_GAP_MS, MOMENT_TIMING, hasMoment, pickMoment, type Moment } from '@/features/zone-match/dark-arts/moments';
 import { useSceneKit } from '@/features/zone-match/dark-arts/host/useSceneKit';
 import type { ScenePlace } from '@/features/zone-match/dark-arts/host/SceneDriver';
 import { WALL_W, WALL_Z, onWall, threats, wallBottom, wallLayout, type WallRect } from './gridWall';
@@ -77,7 +77,7 @@ const YOU = '#1CB0F6';
 const LAB_CELLS = ['Top left', 'Top', 'Top right', 'Left', 'Centre', 'Right', 'Bottom left', 'Bottom', 'Bottom right'].map((label, cell) => ({ label, cell }));
 const RIVAL = '#FF4B4B';
 /** From a shot leaving to the scorer starting on the other one (ms): the ball is in and the square has shown whose it is. */
-const SCENE_AFTER_MS = { gridSquare: KICK_LAND_MS + 260, gridMiss: KICK_LAND_MS + 260, gridWon: KICK_LAND_MS + 550 } as const;
+const SCENE_AFTER_MS = { gridSquare: KICK_LAND_MS + GRID_SCENE_GAP_MS, gridMiss: KICK_LAND_MS + GRID_SCENE_GAP_MS, gridWon: KICK_LAND_MS + 550 } as const;
 /** The win's scene ends with the time the finished board is held (GRID_WALL_WIN_HOLD_MS). */
 const WIN_SCENE_S = 3.2;
 const NO_CELLS: ReadonlySet<number> = new Set();

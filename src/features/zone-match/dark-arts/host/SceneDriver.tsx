@@ -121,6 +121,7 @@ export function SceneDriver({ host, place, priority = -2, onFrame, onEnd }: { ho
     eye.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
     eye.position.setFromMatrixPosition(eye.matrixWorld);
     const px = (v: THREE.Vector3) => { v.project(eye); return { x: ((v.x + 1) / 2) * size.width, y: ((1 - v.y) / 2) * size.height }; };
+    const names = { player: { x: 0, y: 0, shown: false }, opponent: { x: 0, y: 0, shown: false } };
     for (const side of SIDES) {
       const pose = poses[side];
       clearProps(pose);
@@ -133,8 +134,20 @@ export function SceneDriver({ host, place, priority = -2, onFrame, onEnd }: { ho
       const spot = px(head);
       const inside = spot.x > -40 && spot.x < size.width + 40;
       // (In place the two stand too close together for two names; the game's own header has them.)
-      placeTag(tag, spot, inside && !!at.cut);
+      names[side] = { x: spot.x, y: spot.y, shown: inside && !!at.cut };
     }
+    // Two long names over two heads close together: each gives way by half.
+    const { player: left, opponent: right } = host.tags;
+    if (left && right && names.player.shown && names.opponent.shown) {
+      const apart = names.opponent.x - names.player.x;
+      const short = (left.offsetWidth + right.offsetWidth) / 2 + 6 - Math.abs(apart);
+      if (short > 0 && Math.abs(names.player.y - names.opponent.y) < 24) {
+        const by = (Math.sign(apart || 1) * short) / 2;
+        names.player.x -= by;
+        names.opponent.x += by;
+      }
+    }
+    for (const side of SIDES) if (host.tags[side]) placeTag(host.tags[side]!, names[side], names[side].shown);
     if (frame?.scene) layoutSprites(registry.scene.sprites, frame.scene.sprites, eye, size);
     if (host.burst) {
       const hit = frame?.hit;

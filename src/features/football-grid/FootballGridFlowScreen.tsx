@@ -35,6 +35,7 @@ import { tttScene } from '@/features/search-stage/scenes/ttt';
 import { GRID_WIN_LINE_HOLD_MS, gridWinLine } from './winLine';
 import { GRID_WALL_WIN_HOLD_MS } from './stage/gridWall';
 import { KICK_LAND_MS } from '@/features/stage/stageTiming';
+import { gridMissSceneMs } from '@/features/zone-match/dark-arts/moments';
 import { LiveGridStage } from './stage/LiveGridStage';
 import type { GridMiss } from './stage/GridWallStage';
 import {
@@ -3205,7 +3206,9 @@ export function FootballGridFlowScreen() {
     usedName: claimedPlayerName(grid.state.claims, usedCell, locale),
     attemptId: lastResult?.outcome === 'wrong' ? lastResult.attemptId : null,
   } : null;
-  const verdictOn = useShownFor(verdict?.key ?? null, verdict && verdict.kind !== 'timeout' ? landMs : 0, verdict?.kind === 'timeout' ? GRID_TIMEOUT_SHOWN_MS : GRID_VERDICT_SHOWN_MS);
+  // The rival's celebration over a wrong answer is for the one who missed: the refusal's sheet would cover it on a phone, so it comes after.
+  const jeerMs = shooting && ownMiss?.outcome === 'wrong' ? gridMissSceneMs(grid.opponent?.items?.moments) : 0;
+  const verdictOn = useShownFor(verdict?.key ?? null, verdict && verdict.kind !== 'timeout' ? landMs + jeerMs : 0, verdict?.kind === 'timeout' ? GRID_TIMEOUT_SHOWN_MS : GRID_VERDICT_SHOWN_MS);
   const shownVerdict = verdict && verdictOn && verdict.key !== closedVerdictKey ? verdict : null;
   // What the rival just did, said in a line: a skip and a turn that ran out move no ball, so nothing else shows them.
   const rivalName = grid.opponent?.username ?? copy.opponent;

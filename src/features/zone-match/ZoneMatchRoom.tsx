@@ -42,6 +42,8 @@ import { ZoneMatchShootout } from './ZoneMatchShootout';
 import { ZoneMatchStage, type ZoneMatchSeat } from './ZoneMatchStage';
 import { ZONE_3D_PAINTED } from './zoneMatch3d.clock';
 import { GoalReplayGate, winningGoal } from './ZoneMatchGoalReplay';
+import { preloadSceneKit } from './dark-arts/host/useSceneKit';
+import { hasMoment } from './dark-arts/moments';
 import { WinSceneGate } from './ZoneMatchWinScene';
 import { goalsOf, noteGoal } from './zoneMatch.replay';
 import { Volume2, VolumeX } from 'lucide-react';
@@ -409,6 +411,10 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
       {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
     </MatchHudIconButton>
   );
+
+  // Full time may open with the winner's celebration: its stage is fetched during the match, not at the whistle.
+  const winScene = hasMoment([view.loadouts?.you.moments, view.loadouts?.them.moments], 'kickoffWon');
+  useEffect(() => { if (winScene) preloadSceneKit(); }, [winScene]);
 
   // A match stored before loadouts were removed still waits for one: send an empty one (the server ignores it).
   const legacyLoadoutSent = useRef(false);

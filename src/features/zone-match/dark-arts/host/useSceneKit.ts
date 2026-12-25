@@ -8,6 +8,9 @@ import type { SceneHost } from './sceneHost';
 type Parts = typeof import('./sceneKit');
 export interface SceneKit extends Pick<Parts, 'SceneDriver' | 'SceneLayer' | 'SceneTheatre'> { host: SceneHost }
 
+/** Fetches it ahead of the moment, where the stage goes up only when it is needed. */
+export const preloadSceneKit = () => { void import('./sceneKit').catch(() => {}); };
+
 export function useSceneKit(wanted: boolean): SceneKit | null {
   const [kit, setKit] = useState<SceneKit | null>(null);
   useEffect(() => {

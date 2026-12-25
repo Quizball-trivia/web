@@ -106,3 +106,12 @@ describe('the scene host', () => {
     expect(host.current).toBe(next);
   });
 });
+
+describe('the refusal waits for the rival\'s scene', () => {
+  it('for as long as it plays, and not at all when the rival has none', async () => {
+    const { gridMissSceneMs, MOMENT_TIMING } = await import('../dark-arts/moments');
+    expect(gridMissSceneMs({ gridMiss: ['duncecap'] })).toBeGreaterThanOrEqual(MOMENT_TIMING.gridMiss.length * 1000);
+    expect(gridMissSceneMs({ gridSquare: ['stamp'] })).toBe(0);
+    expect(gridMissSceneMs(null)).toBe(0);
+  });
+});

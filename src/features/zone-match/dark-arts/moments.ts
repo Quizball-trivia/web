@@ -47,3 +47,8 @@ export const MOMENT_TIMING: Record<Moment, { length: number; rate: number }> = {
   gridMiss: { length: 1.7, rate: 1 },
   gridWon: { length: 3.4, rate: 1 },
 };
+
+/** From a ball landing on the goal wall to the scene starting there (ms): the square shows whose it is first. */
+export const GRID_SCENE_GAP_MS = 260;
+/** How long after a wrong answer's ball lands the rival's scene over it is done (ms); 0 when the rival has none. What would cover the scene waits this long. */
+export const gridMissSceneMs = (rival: SeatMoments | null | undefined) => (hasMoment([rival], 'gridMiss') ? GRID_SCENE_GAP_MS + MOMENT_TIMING.gridMiss.length * 1000 : 0);
