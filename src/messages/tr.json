@@ -1022,7 +1022,7 @@
     "auctionRule1": "Masada dört menajer oturur. Herkes 300 Milyon Euro ile başlar ve seçtiği diziliş için 11 oyuncu alır.",
     "auctionRule2": "Her lot gerçek bir futbolcudur: fotoğrafını, mevkisini, kulübünü ve ligini görürsün. Reytingi satılana kadar gizli kalır.",
     "auctionRule3": "Her teklif süreyi yeniden 6 saniyeye çeker. Süre dolunca en yüksek teklifi veren oyuncuyu alır.",
-    "auctionRule4": "+1 veya +5 artır, kendi tutarını yaz, her şeyini ortaya koy ya da çekilip lotu tamamen bırak. Her maçta iyi bir oyuncu için sessiz açık artırma olur: herkes bir rakam yazar, en yüksek olan alır.",
+    "auctionRule4": "+1 veya +5 artır, kendi tutarını yaz, her şeyini ortaya koy ya da çekilip lotu tamamen bırak. Her maçta iki kez iyi bir oyuncu için sessiz açık artırma olur: herkes bir rakam yazar, en yüksek olan alır.",
     "auctionRule5": "Kimse teklif vermezse o mevkiye ihtiyacı olanlar 3 milyon avroya kadar ceza alabilir. Serbest bütçe yetmezse oyuncu takıma atanabilir.",
     "auctionRule6": "Açık artırmadan sonra kadronu ve taktiğini belirle: Dengeli, Kontra veya Agresif. Mevkisinin dışında oynayan oyuncu bir reyting puanı kaybeder.",
     "auctionRule7": "Kadrolar simüle edilen bir lig oynar, ardından birinci ile ikinci finalde karşılaşır. Açık artırmayı kazanmak için finali kazan.",
@@ -1766,7 +1766,7 @@
     "handoffRetry": "Tekrar dene",
     "handoffExit": "Menüye dön",
     "auctionOptionSilent": "Sessiz açık artırma",
-    "auctionSilentOn": "Bir lot",
+    "auctionSilentOn": "İki lot",
     "auctionSilentOff": "Kapalı"
   },
   "possession": {

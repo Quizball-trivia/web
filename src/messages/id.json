@@ -1022,7 +1022,7 @@
     "auctionRule1": "Empat manajer duduk di meja. Semua memulai dengan €300M dan merekrut 11 pemain sesuai formasi pilihan mereka.",
     "auctionRule2": "Setiap lot adalah pemain sepak bola sungguhan: kamu bisa melihat foto, posisi, klub, dan liganya. Ratingnya tetap tersembunyi sampai ia terjual.",
     "auctionRule3": "Setiap tawaran mengatur ulang hitung mundur ke 6 detik. Penawar tertinggi merekrut pemain saat waktunya habis.",
-    "auctionRule4": "Naikkan tawaran +1 atau +5, masukkan nominal sendiri, habiskan semua uangmu, atau menyerah agar lot ini lepas selamanya. Sekali per laga, seorang pemain bagus dilelang senyap: semua menulis satu angka dan yang tertinggi menang.",
+    "auctionRule4": "Naikkan tawaran +1 atau +5, masukkan nominal sendiri, habiskan semua uangmu, atau menyerah agar lot ini lepas selamanya. Dua kali per laga, seorang pemain bagus dilelang senyap: semua menulis satu angka dan yang tertinggi menang.",
     "auctionRule5": "Jika tak ada yang menawar, manajer yang membutuhkan pemain di posisi itu bisa kehilangan hingga €3M. Jika manajer kekurangan uang cadangan, pemain tersebut bisa diberikan kepadanya.",
     "auctionRule6": "Setelah lelang, atur susunan pemain dan taktikmu: Seimbang, Serangan Balik, atau Agresif. Pemain yang bermain di luar posisinya kehilangan satu poin rating.",
     "auctionRule7": "Skuad bertanding dalam liga simulasi, lalu peringkat pertama dan kedua bertemu di final. Menangkan final untuk menjadi juara lelang.",
@@ -1766,7 +1766,7 @@
     "handoffRetry": "Coba lagi",
     "handoffExit": "Kembali ke menu",
     "auctionOptionSilent": "Lelang senyap",
-    "auctionSilentOn": "Satu lot",
+    "auctionSilentOn": "Dua lot",
     "auctionSilentOff": "Mati"
   },
   "possession": {
