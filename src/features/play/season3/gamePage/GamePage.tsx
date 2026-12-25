@@ -21,6 +21,8 @@ import { STORAGE_KEYS, storage } from "@/utils/storage";
 import type { Season3Card } from "../season3Cards";
 import { useSeason3Cards } from "../useSeason3Cards";
 import { gameActions, type GameAction, type GameActionKind } from "./gameActions";
+import { GridGamePageExtras } from "@/features/football-grid/components/GridGamePageExtras";
+import { useGridPack, withGridPack } from "@/features/football-grid/gridPacks";
 import { AuctionRecord } from "@/features/auction2/components/AuctionRecord";
 import { GameRecord, recordModes } from "./GameRecord";
 
@@ -45,6 +47,8 @@ export function Season3GamePage({ slug }: { slug: string }) {
   const phone = useIsMobile();
   const boardSpec = dailyBoardSpec(slug, locale);
   const card = cards.find((entry) => entry.slug === slug) ?? null;
+  // Tic Tac Toe: "Play online" asks for the pack chosen under the buttons.
+  const gridPack = useGridPack();
 
   const skyShot = slug === "sky-shot";
   const guestQuiz = slug === "daily-careerPath" ? guestCardHref({ slug }, locale) : null;
@@ -60,7 +64,7 @@ export function Season3GamePage({ slug }: { slug: string }) {
   if (skyShot && authStatus === "anonymous") return <SkyShotGuestPage card={card} />;
   const actions: GameAction[] = guestQuiz && authStatus === "anonymous"
     ? [{ kind: "play", href: process.env.NEXT_PUBLIC_NATIVE_APP === "1" ? new URL(guestQuiz, process.env.NEXT_PUBLIC_SITE_URL).href : guestQuiz }]
-    : orderActions(gameActions(card, { openOnline }));
+    : orderActions(gameActions(card, { openOnline })).map((action) => (card.online === "grid" && action.kind === "online" ? { ...action, href: withGridPack(action.href, gridPack) } : action));
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-[calc(100dvh-4rem)]" data-game-page={card.slug}>
@@ -80,6 +84,7 @@ export function Season3GamePage({ slug }: { slug: string }) {
             <div className="min-w-0">
               <motion.div {...rise(0.06)}><GameHeading card={card} /></motion.div>
               <motion.div {...rise(0.12)} className="mt-4 md:mt-7"><GameActions actions={actions} /></motion.div>
+              {card.online === "grid" && <motion.div {...rise(0.16)}><GridGamePageExtras /></motion.div>}
             </div>
             <motion.div {...rise(0)} className="min-w-0">
               <GameDetailPreview slug={slug} />

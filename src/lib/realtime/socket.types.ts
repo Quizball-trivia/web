@@ -1228,6 +1228,8 @@ export interface FootballGridSubmitAnswerPayload extends FootballGridVersionedCo
   locale: 'en' | 'ka' | 'es' | 'tr' | 'ru' | 'pt' | 'de' | 'fr' | 'el' | 'it' | 'id' | 'ar';
   /** Pick-from-four: the footballer picked. */
   optionPlayerId?: string;
+  /** The footballer whose suggestion line was tapped: which of two of one name is meant. An older server ignores it. */
+  suggestedPlayerId?: string;
 }
 
 /** The ranked 1v1 queue of a room game: where this player's search stands. Never says what kind of player the opponent is. */
@@ -1319,6 +1321,8 @@ export interface FootballGridSearchStatePayload {
   searchId: string | null;
   queuedAt?: string;
   fallbackAt?: string;
+  /** With 'idle': why the search ended by itself. 'expired' = nobody was found in time. Absent from an older server. */
+  reason?: 'expired';
 }
 
 export interface FootballGridMatchFoundPayload {
@@ -1349,6 +1353,20 @@ export interface FootballGridCommandResultPayload {
   resolvedPlayerId: string | null;
   attemptId: string | null;
   duplicate: boolean;
+  /**
+   * With 'wrong': 'unknown_name' = the game knows no footballer by that name, 'no_fit' = one it knows who does not
+   * match both clues. Absent from an older server, or when it cannot be told.
+   */
+  reason?: 'unknown_name' | 'no_fit';
+}
+
+/** The footballer a refused answer named, as the game writes his name. */
+export interface FootballGridAttemptedName {
+  name: string;
+  nameKa?: string;
+  nameRu?: string;
+  nameEl?: string;
+  nameAr?: string;
 }
 
 export interface FootballGridTurnResolvedPayload extends FootballGridStatePayload {
@@ -1356,6 +1374,8 @@ export interface FootballGridTurnResolvedPayload extends FootballGridStatePayloa
   outcome: 'correct' | 'wrong' | 'already_used' | 'pass' | 'timeout';
   cellIndex: number | null;
   resolvedPlayerId: string | null;
+  /** With 'wrong': whom the answer named, when the game knows that footballer. Absent from an older server. */
+  attempted?: FootballGridAttemptedName;
 }
 
 export interface FootballGridCompletedPayload extends FootballGridStatePayload {
@@ -1366,12 +1386,19 @@ export interface FootballGridCompletedPayload extends FootballGridStatePayload {
     players: Array<{
       playerId: string;
       name: string;
+      nameKa?: string | null;
+      nameRu?: string | null;
+      nameEl?: string | null;
+      nameAr?: string | null;
       imageUrl: string | null;
       imageAssetKey: string | null;
     }>;
   }>;
-  /** `tp` = Tic Tac Toe Points (mode leaderboard currency); optional so older backends stay compatible. */
-  rewards?: { xp: number; coins: number; tp?: number; eligibilityReason?: string };
+  /**
+   * `tp` = Tic Tac Toe Points (mode leaderboard currency); optional so older backends stay compatible. The reasons
+   * say why a value is what it is ('eligible', or why nothing was paid).
+   */
+  rewards?: { xp: number; coins: number; tp?: number; eligibilityReason?: string; coinEligibilityReason?: string; tpEligibilityReason?: string };
   rematch?: {
     seriesId: string;
     seriesVersion: number;
