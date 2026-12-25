@@ -675,8 +675,8 @@ describe('useFriendLobbyLogic invite links', () => {
     expect(result.current.lobby?.lobbyId).toBe(room.lobbyId);
   });
 
-  it('an old link of the room this player already sits in leads to that room, not to "link expired"', async () => {
-    const room = makeLobby('N3WC0D');
+  it.each(['waiting', 'active'] as const)('an old link of the room this player already sits in (%s) leads to that room, not to "link expired"', async (status) => {
+    const room = { ...makeLobby('N3WC0D'), status };
     const plain = mocks.socketEmit.getMockImplementation()!;
     mocks.socketEmit.mockImplementation((event: string, payload?: unknown, ack?: (result: unknown) => void) => {
       if (event !== 'lobby:join_by_code') return plain(event, payload, ack);

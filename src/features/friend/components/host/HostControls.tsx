@@ -157,7 +157,7 @@ export function ManagePlayersSheet({ open, members, myUserId, initial, busy, rem
                           {selected && <Check className="size-4" strokeWidth={3.5} aria-hidden="true" />}
                         </span>
                       </button>
-                      <button type="button" data-remove-player={member.userId} autoFocus={refocus === member.userId} disabled={busy} onClick={() => setAsking(member.userId)}
+                      <button type="button" data-remove-player={member.userId} autoFocus={refocus === member.userId} disabled={busy} onClick={() => { setAsking(member.userId); setRefocus(null); }}
                         aria-label={t("lobbyHost.removeNamed", { name: member.username })} title={t("lobbyHost.removeNamed", { name: member.username })}
                         className="grid w-14 shrink-0 place-items-center rounded-2xl bg-brand-red text-white transition-[filter] hover:brightness-110 disabled:opacity-50">
                         <UserX className="size-5" strokeWidth={2.5} aria-hidden="true" />

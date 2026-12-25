@@ -102,6 +102,10 @@ describe("removing a player", () => {
     expect(document.querySelector("[data-remove-ask]")).toBeNull();
     expect(document.activeElement).toBe(document.querySelector('[data-remove-player="p2"]'));
     fireEvent.click(document.querySelector('[data-remove-player="p2"]')!);
+    // Asking about someone else moves focus to that question, not back to the one cancelled earlier.
+    fireEvent.click(document.querySelector('[data-remove-player="p1"]')!);
+    expect(document.querySelector('[data-remove-ask="p1"]')!.contains(document.activeElement)).toBe(true);
+    fireEvent.click(document.querySelector('[data-remove-player="p2"]')!);
     fireEvent.click(document.querySelector("[data-confirm-remove]")!);
     expect(onRemove).toHaveBeenCalledExactlyOnceWith("p2");
   });

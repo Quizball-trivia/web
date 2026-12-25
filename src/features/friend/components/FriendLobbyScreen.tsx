@@ -179,11 +179,22 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
   const canManagePlayers = isCurrentHost && lobby?.status === "waiting" && members.length > 1;
   // Nobody left to manage: closed for good, not waiting to reopen when the next player walks in.
   if (hostSheet !== null && !canManagePlayers) setHostSheet(null);
-  const closeSheetAfterRemoval = () => {
+  // The control that opened the sheet can leave with the removed player (their own row, or "Manage players" once nobody
+  // else is left), in the answer's render or in the room update after it: focus then goes to Ready.
+  const removedRef = useRef<string | null>(null);
+  const closeSheetAfterRemoval = (userId: string) => {
+    removedRef.current = userId;
     setHostSheet(null);
-    // With nobody else left, the button that opened the sheet is gone too.
-    window.setTimeout(() => { if (document.activeElement === document.body) readyButton.current?.focus(); }, 0);
   };
+  useEffect(() => {
+    // Settled only by the room update that drops them, once: a later change must not move the focus.
+    if (!removedRef.current || hostSheet !== null || members.some((member) => member.userId === removedRef.current)) return;
+    const timer = window.setTimeout(() => {
+      removedRef.current = null;
+      if (document.activeElement === document.body) readyButton.current?.focus();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [hostSheet, members]);
   const pickHost = canManagePlayers ? (userId: string) => setHostSheet({ initial: userId }) : undefined;
   const hostStrip = lobby ? <HostStrip members={members} myUserId={me?.userId ?? null} onManage={() => setHostSheet({ initial: null })} /> : null;
   const allReady = members.length > 0 && members.every((member) => member.isReady);
@@ -398,7 +409,7 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
         initial={hostSheet?.initial ?? null}
         busy={hostTransfer.busy || kickMember.removing !== null}
         removing={kickMember.removing}
-        onRemove={(userId) => void kickMember.kick(userId).then((done) => { if (done) closeSheetAfterRemoval(); })}
+        onRemove={(userId) => void kickMember.kick(userId).then((done) => { if (done) closeSheetAfterRemoval(userId); })}
         onConfirm={(userId) => void hostTransfer.transfer(userId).then((done) => { if (done) setHostSheet(null); })}
         onClose={() => setHostSheet(null)}
       />

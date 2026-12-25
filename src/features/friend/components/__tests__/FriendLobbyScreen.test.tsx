@@ -37,6 +37,8 @@ vi.mock("../LobbyHeader", () => ({
 vi.mock("../LobbySettings", () => ({
   LobbySettings: ({ layout }: { layout: (setup: null, controls: null) => React.ReactNode }) => layout(null, null),
 }));
+const kick = vi.hoisted(() => vi.fn(async () => true));
+vi.mock("../host/useKickMember", () => ({ useKickMember: () => ({ kick, removing: null }) }));
 vi.mock("../AlreadyInLobbyModal", () => ({ AlreadyInLobbyModal: () => null }));
 
 function makeHookResult(
@@ -191,6 +193,26 @@ describe("FriendLobbyScreen auction rooms", () => {
     rerender(<FriendLobbyScreen roomCode="AUCT01" isHost={false} />);
     expect(opener.isConnected).toBe(false);
     expect(screen.getByRole("button", { name: "friend.readyTapToUnready" })).toHaveFocus();
+  });
+
+  it.each([false, true])("removing the only other player leaves focus on Ready, once the room update drops them (mobile=%s)", async (mobile) => {
+    mocks.mobile = mobile;
+    const room = auctionRoom(2);
+    mocks.useFriendLobbyLogic.mockReturnValue(room);
+    const { rerender } = render(<FriendLobbyScreen roomCode="AUCT01" isHost />);
+    const opener = screen.getByRole("button", { name: "lobbyHost.managePlayers" });
+    opener.focus();
+    fireEvent.click(opener);
+    fireEvent.click(document.querySelector('[data-remove-player="friend-1"]')!);
+    fireEvent.click(document.querySelector("[data-confirm-remove]")!);
+    expect(kick).toHaveBeenCalledWith("friend-1");
+    // The server's answer comes first: the sheet closes while the player is still listed.
+    await waitFor(() => expect(opener).toHaveFocus());
+    const members = [room.members[0]];
+    mocks.useFriendLobbyLogic.mockReturnValue({ ...room, members, lobby: { ...room.lobby, members } });
+    rerender(<FriendLobbyScreen roomCode="AUCT01" isHost />);
+    expect(opener.isConnected).toBe(false);
+    await waitFor(() => expect(screen.getByRole("button", { name: "friend.readyTapToUnready" })).toHaveFocus());
   });
 
   it("shows the animated roster on desktop and lets players pause and resume it", () => {

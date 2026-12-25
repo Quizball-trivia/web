@@ -671,7 +671,7 @@ export function useFriendLobbyLogic({
           if (isOwnRoom()) return;
           // An old link of the room this player sits in (it took a new code when it went private): go to that room.
           const seat = useRealtimeMatchStore.getState().lobby;
-          const seated = result.code === "LOBBY_NOT_FOUND" && seat?.mode === "friendly" && seat.status === "waiting" && seat.inviteCode
+          const seated = result.code === "LOBBY_NOT_FOUND" && seat?.mode === "friendly" && (seat.status === "waiting" || seat.status === "active") && seat.inviteCode
             && "stateSnapshot" in result && result.stateSnapshot?.openLobbyIds.includes(seat.lobbyId);
           if (seated) {
             toast.info(tRef.current("friend.inviteOldLinkOwnRoom"), { id: "room-code-changed" });
