@@ -736,7 +736,7 @@ export function useFriendLobbyLogic({
     joinByCode,
     lobby?.inviteCode,
     lobby,
-    movedToCode,
+    newRoomCode,
     newRoomDuelGame,
     newRoomRoomGame,
     newRoomGameMode,
