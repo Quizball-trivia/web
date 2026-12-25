@@ -226,6 +226,8 @@ export interface RoomSceneProps {
   tifo?: string | null;
   /** A Season 3 items match (engine v5): each seat's own picks, no coin prices, both seats' loadouts in the view. */
   items?: boolean;
+  /** Seat 0's goal celebration (both seats' screens play it); needs `items`. */
+  celebration?: string;
 }
 
 function flipEnd(end: ZoneMatchServerView['end']): ZoneMatchServerView['end'] {
@@ -233,7 +235,7 @@ function flipEnd(end: ZoneMatchServerView['end']): ZoneMatchServerView['end'] {
   return { ...end, winner: end.winner === 'you' ? 'them' : 'you' };
 }
 
-export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeitIn, status, connecting, gate, meLeft, end, chosenCategories, pool, tifo, items = false }: RoomSceneProps) {
+export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeitIn, status, connecting, gate, meLeft, end, chosenCategories, pool, tifo, items = false, celebration = 'classic' }: RoomSceneProps) {
   const [scene] = useState(() => buildScene(build ?? ((b) => b.intro('player', 'showdown').start()), Date.now(), seed, pool));
   // Connecting straight from the search (Season 3): the room's stadium carries on from its first paint.
   useState(() => connecting && handOffStadium({ matchId: 'storyboard', self: { ...SEATS.player, rankPoints: null }, startedAt: Date.now() - 20_000, mystery: mysterySeat(null) }));
@@ -260,12 +262,12 @@ export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeit
       chosenCategories: chosenCategories ?? Boolean(full.draft),
       ...(items ? {
         loadouts: {
-          you: { celebration: 'classic', tifo: 'matchday-mix' },
-          them: { celebration: 'classic', tifo: 'matchday-mix' },
+          you: { celebration: mySeat === 0 ? celebration : 'classic', tifo: 'matchday-mix' },
+          them: { celebration: mySeat === 0 ? 'classic' : celebration, tifo: 'matchday-mix' },
         },
       } : {}),
     }),
-    [full, seen, mySeat, as, end, idleForfeitIn, scene.base, chosenCategories, items],
+    [full, seen, mySeat, as, end, idleForfeitIn, scene.base, chosenCategories, items, celebration],
   );
 
   const snapshot = useMemo<RoomStatePayload | null>(() => {

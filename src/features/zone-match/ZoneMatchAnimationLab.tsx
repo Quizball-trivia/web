@@ -61,7 +61,7 @@ function idleInput(scene: LabScene, key: string, cut: boolean): DirectorInput {
 
 function runInput(scene: LabScene, key: string): DirectorInput {
   if (scene.mode !== 'outcome' || !scene.outcome) return { ...idleInput(scene, key, false), possession: scene.moveTo ?? scene.from };
-  return { mode: 'outcome', possession: scene.outcome.next, from: scene.from, outcome: scene.outcome, key, seed: scene.seed, cards: scene.cards };
+  return { mode: 'outcome', possession: scene.outcome.next, from: scene.from, outcome: scene.outcome, key, seed: scene.seed, cards: scene.cards, celebrations: scene.celebrations };
 }
 
 function runFx(scene: LabScene, duelNo: number): CardFx {

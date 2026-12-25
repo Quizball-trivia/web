@@ -49,6 +49,8 @@ export interface CutoutEls {
   bluff: HTMLDivElement | null;
   /** A caught ball held to the chest (drawn here: the 3D ball would be behind the figure). */
   heldBall: HTMLDivElement | null;
+  /** Bin Day: a banana peel on the head. */
+  peel: HTMLDivElement | null;
   confetti: (HTMLSpanElement | null)[];
   /** The legs and upper body, posed every frame. */
   body: FullBodyEls | null;
@@ -56,7 +58,7 @@ export interface CutoutEls {
 
 export type CutoutRegistry = Record<ZoneSide, { main: CutoutEls; ghosts: CutoutEls[] }>;
 
-const emptyEls = (): CutoutEls => ({ root: null, art: null, armband: null, boots: null, lock: null, bluff: null, heldBall: null, confetti: [], body: null });
+const emptyEls = (): CutoutEls => ({ root: null, art: null, armband: null, boots: null, lock: null, bluff: null, heldBall: null, peel: null, confetti: [], body: null });
 
 /** The DOM nodes of every cut-out, filled in by the layer's refs and read by the driver each frame. */
 export function createCutoutRegistry(): CutoutRegistry {
@@ -66,7 +68,7 @@ export function createCutoutRegistry(): CutoutRegistry {
   };
 }
 
-type ElKey = 'root' | 'art' | 'armband' | 'boots' | 'lock' | 'bluff' | 'heldBall';
+type ElKey = 'root' | 'art' | 'armband' | 'boots' | 'lock' | 'bluff' | 'heldBall' | 'peel';
 function keep(els: CutoutEls, key: ElKey, el: HTMLDivElement | null) {
   els[key] = el;
 }
@@ -89,6 +91,20 @@ function UpperBadges({ els }: { els: CutoutEls }) {
         style={{ left: '74%', top: '54%', width: '17%', height: '9%', opacity: 0, background: 'linear-gradient(180deg, #FFE45C, #FFB800)', boxShadow: '0 0 10px 3px rgba(255,200,0,0.75)', fontSize: 15, transform: 'rotate(-28deg)' }}
       >
         C
+      </div>
+      {/* Bin Day: a banana peel, draped over the top of the head. */}
+      <div ref={(el) => keep(els, 'peel', el)} className="absolute" style={{ left: '27%', top: '-9%', width: '46%', opacity: 0 }}>
+        <svg viewBox="0 0 200 130" className="block w-full" aria-hidden>
+          <path d="M100 34 C60 30 26 52 10 98 C8 106 18 110 24 102 C42 78 66 64 92 62 Z" fill="#F6C915" />
+          <path d="M100 34 C140 30 174 52 190 98 C192 106 182 110 176 102 C158 78 134 64 108 62 Z" fill="#E9B80C" />
+          <path d="M84 40 C74 66 72 94 82 122 C86 130 96 128 97 120 C99 98 106 74 118 50 Z" fill="#FFDD3C" />
+          <path d="M100 34 C70 36 44 52 26 84" stroke="#FFF0A0" strokeWidth="6" fill="none" strokeLinecap="round" />
+          <path d="M84 48 L92 8 C94 2 106 2 108 8 L118 48 C108 58 94 58 84 48 Z" fill="#FFD62E" />
+          <path d="M92 10 C94 1 106 1 108 10 L106 18 L94 18 Z" fill="#6B4A1A" />
+          <circle cx="90" cy="92" r="4" fill="#8A6220" />
+          <circle cx="160" cy="72" r="4" fill="#8A6220" />
+          <circle cx="44" cy="70" r="3.5" fill="#8A6220" />
+        </svg>
       </div>
       {/* A caught ball, held to the chest between the gripping gloves. */}
       <div ref={(el) => keep(els, 'heldBall', el)} className="absolute" style={{ left: '42.5%', top: '68%', width: '15%', aspectRatio: '1', opacity: 0 }}>
@@ -182,6 +198,7 @@ export function CutoutLayer({ registry: reg, customizations }: { registry: Cutou
 
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
+const _c = new THREE.Vector3();
 const _right = new THREE.Vector3();
 
 interface Look {
@@ -198,6 +215,42 @@ interface Look {
 }
 
 const NO_GLOVES: Look['gloves'] = { on: 0, off: 1, card: false, flash: 0, beaten: false, inGoal: false };
+
+/**
+ * The clip that hides what is inside a bin: everything under the near edge of its mouth. The figure is drawn over the
+ * canvas, so the bin itself can't cover it. In the figure's own box, whose transform (`at`) is undone.
+ */
+function belowMouth(corners: THREE.Vector3[], camera: THREE.Camera, size: { width: number; height: number }, at: { x: number; y: number; angle: number; sx: number; sy: number }): string {
+  const on = corners
+    .map((c) => {
+      _c.copy(c).project(camera);
+      return { x: ((_c.x + 1) / 2) * size.width, y: ((1 - _c.y) / 2) * size.height };
+    })
+    .sort((a, b) => a.x - b.x);
+  // The mouth's lower edge on screen, left to right (the lower hull of its corners).
+  const edge: { x: number; y: number }[] = [];
+  for (const p of on) {
+    while (edge.length > 1) {
+      const a = edge[edge.length - 2];
+      const b = edge[edge.length - 1];
+      if ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) < 0) break;
+      edge.pop();
+    }
+    edge.push(p);
+  }
+  const first = edge[0];
+  const last = edge[edge.length - 1];
+  const FAR = 4000;
+  const outline = [{ x: first.x - FAR, y: first.y - FAR }, { x: last.x + FAR, y: last.y - FAR }, { x: last.x + FAR, y: last.y }, ...edge.reverse(), { x: first.x - FAR, y: first.y }];
+  const cos = Math.cos(at.angle);
+  const sin = Math.sin(at.angle);
+  const local = outline.map((p) => {
+    const dx = p.x - at.x;
+    const dy = p.y - at.y;
+    return `${(BASE_W / 2 + (dx * cos + dy * sin) / at.sx).toFixed(1)}px ${(BASE_H * CUTOUT_BASE + (dy * cos - dx * sin) / at.sy).toFixed(1)}px`;
+  });
+  return `polygon(${local.join(', ')})`;
+}
 
 /** Project a cut-out pose and write its CSS (module scope: the elements are DOM, not React state). */
 function layoutFigure(els: CutoutEls, pose: CutoutPose, look: Look, camera: THREE.Camera, size: { width: number; height: number }, now: number) {
@@ -255,6 +308,9 @@ function layoutFigure(els: CutoutEls, pose: CutoutPose, look: Look, camera: THRE
   }
   if (els.armband) els.armband.style.opacity = look.armband ? String(0.85 + 0.15 * Math.sin(now * 6)) : '0';
   if (els.heldBall) els.heldBall.style.opacity = body.arms?.L.shape === 'grip' ? '1' : '0';
+  if (els.peel) els.peel.style.opacity = pose.peel ? '1' : '0';
+  const hide = pose.inside ? belowMouth(pose.inside, camera, size, { x: fx, y: fy, angle, sx, sy }) : '';
+  if (root.style.clipPath !== hide) root.style.clipPath = hide;
   if (els.boots) {
     els.boots.style.opacity = look.boots.toFixed(2);
     els.boots.style.background = BOOT_GLOW[look.bootsTone];

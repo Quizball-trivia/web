@@ -53,6 +53,7 @@ import {
 } from './zoneMatch3d.layout';
 
 import { DRIBBLES, LOOSE_BALLS, dribble, looseBall } from './zoneMatch3d.dribbles';
+import { BIN_DAY, binDay } from './zoneMatch3d.bin';
 import { BOX_GOALS, BOX_MISSES, BOX_SAVES, boxShot, forPenalty } from './zoneMatch3d.shots';
 import {
   BODY_HALF,
@@ -933,10 +934,17 @@ const TOP_PACE = 1.4;
 
 /** The outcome's script at match speed. Only the move is quickened: a celebration plays at its own speed. */
 export function buildScript(...args: Parameters<typeof outcomeScript>): Script {
-  const script = outcomeScript(...args);
+  const [from, outcome, , , own] = args;
+  const script = withScene(outcomeScript(...args), from, outcome, own);
   if (!script.beats) return { ...script, pace: Math.min(TOP_PACE, Math.max(BASE_PACE, script.end / MOVE_S)) };
   const { celebrate } = script.beats;
   return { ...script, pace: Math.min(TOP_PACE, Math.max(BASE_PACE, celebrate / GOAL_S)), paceUntil: celebrate };
+}
+
+/** A celebration that is a scene for both players takes over the goal's script once the ball is in. */
+function withScene(script: Script, from: Possession, outcome: BattleOutcome, own?: Celebrations): Script {
+  if (outcome.kind !== 'goal' || own?.[outcome.scorer] !== BIN_DAY) return script;
+  return binDay(script, outcome.scorer, from.zone === 'opponent' && !outcome.stolen);
 }
 
 function outcomeScript(from: Possession, outcome: BattleOutcome, seed: number, cards: ScriptCards = NO_CARDS, own?: Celebrations, penalty = false): Script {
@@ -1089,6 +1097,8 @@ export class DuelDirector {
   private script: Script | null = null;
   private scriptKey = '';
   private scriptStart = 0;
+  /** The running script's cut (Script.cutAt) has been made. */
+  private cutMade = false;
   private needsCut = true;
   private bulletStart = 0;
   private skyStart = 0;
@@ -1200,6 +1210,7 @@ export class DuelDirector {
       this.scriptKey = input.key;
       this.script = input.mode === 'outcome' && input.from && input.outcome ? buildScript(input.from, input.outcome, input.seed, input.cards, input.celebrations, input.penalty) : null;
       this.scriptStart = now;
+      this.cutMade = false;
       if (input.replay && this.script?.beats) input.replay.arm(this.script.beats);
       if ((wasGoal && !this.script) || input.cut) this.needsCut = true;
       for (const a of Object.values(this.actors)) a.capture = { x: a.x, z: a.z, yaw: a.yaw };
@@ -1220,6 +1231,17 @@ export class DuelDirector {
     const spots = splitFit ? splitFit.spots : duel;
     this.splitting = splitFit !== null;
     if (this.needsCut) this.cut(spots, input.possession.attacker, now);
+
+    if (active?.cutAt !== undefined && t >= active.cutAt && !this.cutMade) {
+      this.cutMade = true;
+      this.snapCamera = true;
+      for (const a of Object.values(this.actors)) {
+        a.proc = 'none';
+        a.recover = null;
+        a.easeFrom = null;
+        a.shown = null;
+      }
+    }
 
     // Players.
     this.camRight.set(1, 0, 0).applyQuaternion(camera.quaternion).setY(0);
@@ -1253,7 +1275,8 @@ export class DuelDirector {
       }
       a.speed = Math.hypot(a.x - prevX, a.z - prevZ) / dt;
       this.easeLegs(a, now);
-      groundCutout(a.pose, a.proc === 'tackle' && tackle !== null && side !== tackle.runner, this.screenTilt(a.pose, camera, aspect));
+      // (In a bin he may well be under the grass: the bin hides it.)
+      if (!a.pose.inside) groundCutout(a.pose, a.proc === 'tackle' && tackle !== null && side !== tackle.runner, this.screenTilt(a.pose, camera, aspect));
     }
 
     // Ball.
@@ -1293,7 +1316,8 @@ export class DuelDirector {
     }
     const hint =
       // The full-time replay never cuts away to the stand: the shot it is showing would be off screen.
-      (this.crowdShot && !input.replay ? this.crowdCam(aspect, split > 0) : null) ??
+      // (Nor from a celebration that is a scene of its own.)
+      (this.crowdShot && !input.replay && !this.cutMade ? this.crowdCam(aspect, split > 0) : null) ??
       (input.replay ? active?.replayCam?.(t, aspect) : null) ??
       active?.cam?.(t) ??
       (input.mode === 'sky' ? this.skyCam(duel) : null) ??
@@ -1428,6 +1452,11 @@ export class DuelDirector {
     // A celebration's clip brings its own arms.
     if (f.arms) a.pose.body.arms = f.arms;
     if (f.spin) a.pose.spin = f.spin;
+    if (f.act) {
+      f.act(a.pose, now);
+      a.x = a.pose.x;
+      a.z = a.pose.z;
+    }
   }
 
   /**
@@ -1816,7 +1845,7 @@ export class DuelDirector {
     const fz = hint.focus.z;
     this.focus.set(fx, 0, fz);
     // Full-body figures (≈3.3 tall) plus room over the heads for nameplates, marks and card icons.
-    const fit = Math.max((hint.span / 2 + 1.4) / tanH, 3.3 / tanV, 8);
+    const fit = Math.max((hint.span / 2 + 1.4) / tanH, (hint.half ?? 3.3) / tanV, 8);
     let px: number;
     let py: number;
     let pz: number;

@@ -11,6 +11,8 @@ import type { KeeperSaveStyle } from '@/features/mini-games/lib/keeperSaves';
 import type { ArmPose } from './zoneMatch.fullBody';
 import { CELEBRATION_CYCLE, CELEBRATION_LIST, CLASSIC_CELEBRATION } from './zoneMatch.celebrations';
 import type { ZoneSide } from './zoneMatch.rules';
+import type { BinFrame } from './zoneMatch3d.bin';
+import type { CutoutPose } from './zoneMatch3d.clips';
 import { BALL_R } from './zoneMatch3d.layout';
 
 /** A goal's beats, in seconds from its script's start: the boot meets the ball, the ball meets the net, the scorer starts to celebrate. */
@@ -39,6 +41,8 @@ export interface MoveFrame {
   arms?: ArmPose;
   /** Turned round on the spot (radians): a roulette. */
   spin?: number;
+  /** Poses the whole figure itself, place included, over the clip (a scene the two of them play together). */
+  act?: (out: CutoutPose, now: number) => void;
 }
 export interface KeeperFrame {
   kind: 'keeper';
@@ -65,6 +69,8 @@ export interface CamHint {
   /** A fixed camera position looking at the focus (at `lookY`), instead of the touchline framing. */
   from?: { x: number; y: number; z: number };
   lookY?: number;
+  /** The height the frame takes in, from its middle to its edge (a jump needs more than the usual figure and nameplate). */
+  half?: number;
 }
 export interface TackleSpec {
   start: number;
@@ -91,6 +97,8 @@ export interface Script {
   /** Played this many times faster than it is timed, until `paceUntil` (script seconds), then as timed; see `played`. */
   pace?: number;
   paceUntil?: number;
+  /** The picture cuts here (script seconds): the camera jumps to its new frame and nobody carries a move over. */
+  cutAt?: number;
   /** The full-time replay's camera (DirectorInput.replay); null hands back to `cam`. */
   replayCam?(t: number, aspect: number): CamHint | null;
 }
@@ -166,6 +174,8 @@ export interface ScriptFx {
   rush: number;
   /** The ball has just hit something hard here (a post, the bar, the gloves), `age` seconds ago: a burst, and a jolt. `gloves`: whose, on a dive. */
   hit: { x: number; y: number; z: number; age: number; hard: boolean; gloves?: ZoneSide } | null;
+  /** Bin Day's wheelie bin (zoneMatch3d.bin), while it is out. */
+  bin?: BinFrame | null;
 }
 
 export const NO_FX: ScriptFx = { ghosts: [], trail: [], ballTrail: null, goldBoots: null, gloves: null, rush: 0, hit: null };

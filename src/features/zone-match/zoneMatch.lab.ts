@@ -9,8 +9,9 @@ import type { SampleNumericQuestion } from '@/features/numeric-question/sampleNu
 import { IDLE, MCQ_MS, MCQ_READ_MS, NUMERIC_MS, type MatchState } from './zoneMatch.machine';
 import { otherZoneSide, resolveBattle, type AttackZone, type BattleMods, type BattleOutcome, type Possession, type ZoneSide } from './zoneMatch.rules';
 import { CELEBRATION_LIST } from './zoneMatch.celebrations';
+import { BIN_DAY } from './zoneMatch3d.bin';
 import { keeperSave, kneeSlideMove, slideTackleMove, tackledMove, type ReactionFrame, type SaveKind } from './ZoneMatchFutReactions';
-import { CELEBRATIONS, DRIBBLE_STYLES, GOAL_STYLES, LOOSE_STYLES, SAVE_STYLES, TACKLE_STYLES, buildScript, realTime, type DirectorMode } from './zoneMatch3d.director';
+import { CELEBRATIONS, DRIBBLE_STYLES, GOAL_STYLES, LOOSE_STYLES, SAVE_STYLES, TACKLE_STYLES, buildScript, realTime, type DirectorInput, type DirectorMode } from './zoneMatch3d.director';
 import { BOX_MISSES } from './zoneMatch3d.shots';
 import { NO_CARDS, type CardFx, type ResultCard, type ScriptCards } from './zoneMatch3d.fx';
 import {
@@ -55,6 +56,8 @@ export interface LabScene {
   /** Idle: start at `from`'s spots, then jog to this duel's spots. */
   moveTo?: Possession;
   length: number;
+  /** A side's own goal celebration (as DirectorInput's). */
+  celebrations?: DirectorInput['celebrations'];
 }
 
 export interface LabEntry {
@@ -160,6 +163,16 @@ const OUTCOMES: LabEntry[] = [
   { id: 'steal-score', group: 'outcome', label: 'Steal and score', about: 'Defender wins it near the attacker’s goal and scores at once.', source: 'stealScoreScript', scene: outcomeScene('own', 'D', { cleanSteal: true }) },
 ];
 
+
+/** Bin Day over a few goals, from close in and from range: the beaten player goes in the bin whoever scores. */
+const BIN_DAY_GOALS: LabEntry[] = ([['shot', 'opponent', 0], ['round the keeper', 'opponent', 5], ['steal and score', 'own', 0]] as const).map(([how, zone, seed]) => ({
+  id: `binday-${seed}-${zone}`,
+  group: 'celebration',
+  label: `Bin Day · ${how}`,
+  about: 'The beaten player is scooped into a wheelie bin and wheeled off.',
+  source: 'zoneMatch3d.bin · binDay',
+  scene: (A) => ({ ...(zone === 'own' ? outcomeScene(zone, 'D', { cleanSteal: true }, { seed }) : outcomeScene(zone, 'A', {}, { seed }))(A), celebrations: { player: BIN_DAY, opponent: BIN_DAY } }),
+}));
 
 const GOALS: LabEntry[] = [
   // Goals count up through a match: the count picks the shot and the celebration.
@@ -370,4 +383,4 @@ const CELEBRATIONS_LAB: LabEntry[] = CELEBRATION_LIST.map((c) => ({
   },
 }));
 
-export const LAB_ENTRIES: LabEntry[] = [...OUTCOMES, ...DRIBBLES_LAB, ...GOALS, ...SAVES, ...QUESTIONS, ...DUEL, ...BODY, ...CELEBRATIONS_LAB];
+export const LAB_ENTRIES: LabEntry[] = [...OUTCOMES, ...DRIBBLES_LAB, ...GOALS, ...SAVES, ...QUESTIONS, ...DUEL, ...BODY, ...BIN_DAY_GOALS, ...CELEBRATIONS_LAB];
