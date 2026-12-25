@@ -298,7 +298,8 @@ export function useLobbyCommandMachine() {
     });
   }, [emitWithAck, execute, setMachineState]);
 
-  const leaveLobby = useCallback((options: { resendAfterClose?: () => boolean } = {}) => {
+  /** `lobbyId`: leave this room only, whatever room the player is in when the server reads it. */
+  const leaveLobby = useCallback(({ lobbyId, ...options }: { lobbyId?: string; resendAfterClose?: () => boolean } = {}) => {
     return execute<LobbyLeaveResult>({
       operation: "leave",
       commandKey: "leave",
@@ -307,7 +308,7 @@ export function useLobbyCommandMachine() {
       send: (correlationId) =>
         emitWithAck<LobbyLeaveResult>(
           (id, ack) => {
-            getSocket().emit("lobby:leave", { correlationId: id }, ack);
+            getSocket().emit("lobby:leave", { ...(lobbyId ? { lobbyId } : {}), correlationId: id }, ack);
           },
           correlationId
         ),
