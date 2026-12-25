@@ -8,8 +8,10 @@
 import { memo, useMemo, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { armJoints, bootPoint, FULL_W, HIP_X, HIP_Y, ARM, groundPoints } from '../zoneMatch.fullBody';
-import { BODY_POSE, DARK_ARTS } from './scenes';
+import { ALL_ARTS } from './arts';
+import { BODY_POSE } from './scenes';
 import { BoxArt, DummyArt, GlassesArt, SignArt, WigArt } from './DarkArtWear';
+import { MOMENT_ART } from './momentArt';
 import type { Sprite, SpriteKind } from './types';
 
 /** Every prop is laid out this wide and scaled from there. */
@@ -127,13 +129,14 @@ const ART: Record<SpriteKind, Art> = {
   towel: { box: [-60, -40, 120, 80], art: () => (<><path d="M-54 -22 Q-20 -42 10 -24 T54 -18 L50 22 Q20 6 -8 24 T-52 22 Z" fill="#F7F9FB" /><path d="M30 -28 L42 -26 L38 14 L26 12 Z" fill="#E8352E" /></>) },
   sign: { box: [-116, -94, 232, 176], art: () => <SignArt /> },
   glasses: { box: [112, 50, 258, 130], art: () => <GlassesArt /> },
+  ...MOMENT_ART,
 };
 
 export type SpriteEls = Map<string, HTMLDivElement>;
 
 /** The drawn props of one scene, mounted while it is on (hidden until the scene places them). */
 export const SpriteLayer = memo(function SpriteLayer({ scene, els, victim }: { scene: string; els: SpriteEls; victim: string }) {
-  const list = Object.entries(DARK_ARTS[scene]?.sprites ?? {});
+  const list = Object.entries(ALL_ARTS[scene]?.sprites ?? {});
   return list.map(([key, kind]) => {
     const { box, art } = ART[kind];
     return (
@@ -165,7 +168,7 @@ export function layoutSprites(els: SpriteEls, sprites: readonly Sprite[], camera
     const far = camera.position.distanceTo(_p);
     _p.project(camera);
     // (Across the view, whichever way the camera looks.)
-    _q.setFromMatrixColumn(camera.matrixWorld, 0).add(new THREE.Vector3(p.x, p.y, p.z)).project(camera);
+    _q.setFromMatrixColumn(camera.matrixWorld, 0).normalize().add(new THREE.Vector3(p.x, p.y, p.z)).project(camera);
     const perUnit = Math.hypot(((_q.x - _p.x) / 2) * size.width, ((_q.y - _p.y) / 2) * size.height);
     const { box } = ART[kind];
     const h = (BASE * box[3]) / box[2];
@@ -175,8 +178,9 @@ export function layoutSprites(els: SpriteEls, sprites: readonly Sprite[], camera
     el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${p.rot.toFixed(3)}rad) scale(${(scale * p.sx).toFixed(3)}, ${(scale * p.sy).toFixed(3)})`;
     el.style.opacity = p.o.toFixed(2);
     el.style.zIndex = String(1000 - Math.round(far * 10));
-    if (kind === 'chalk' || kind === 'tape') {
-      // Drawn from the head down; unrolled from the scorer's far side.
+    if (kind === 'signball') el.style.setProperty('--k', p.k.toFixed(3));
+    if (kind === 'chalk' || kind === 'tape' || kind === 'paint') {
+      // Drawn from the head down; unrolled (or sprayed) from the scorer's far side.
       const hide = `${((1 - p.k) * 124 - 12).toFixed(1)}%`;
       el.style.clipPath = kind === 'chalk' ? `inset(-30% -40% ${hide} -40%)` : `inset(-10% ${p.flip ? hide : '-5%'} -10% ${p.flip ? '-5%' : hide})`;
     }

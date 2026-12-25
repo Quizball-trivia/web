@@ -11,6 +11,8 @@ import * as THREE from 'three';
 import { otherZoneSide, type ZoneSide } from '../zoneMatch.rules';
 import { SPOT_X, SPOT_Z, type SceneFrame, type SceneWords } from './kit';
 import { CHART_AT, FUNERAL_BEATS, FUNERAL_PLACE, PRAM, TV_BEATS, chartAt, coffinDown, pramAt, stoneAt, tvAt } from './scenes';
+import { PODIUM } from './scenes.auction';
+import { pramExitAt } from './scenes.kickoff';
 
 type Frame = () => SceneFrame | null;
 
@@ -182,7 +184,7 @@ function Pram({ frame }: { frame: Frame }) {
   useFrame(() => {
     const f = frame();
     if (!f || !root.current || !tip.current) return;
-    const p = pramAt(Math.max(0, f.u));
+    const p = (f.id === 'pramexit' ? pramExitAt : pramAt)(Math.max(0, f.u));
     root.current.position.set(f.dir * p.at, 0, 0);
     root.current.rotation.y = f.dir > 0 ? 0 : Math.PI;
     tip.current.rotation.z = -p.tilt;
@@ -327,6 +329,33 @@ function Telly({ frame, colors }: { frame: Frame; colors: TvColors }) {
   );
 }
 
+/* ── the podium ──────────────────────────────────────────────────────── */
+
+const STEPS = [{ ...PODIUM.first, n: 1, color: '#FFC928' }, { ...PODIUM.second, n: 2, color: '#C3CEDA' }, { ...PODIUM.third, n: 3, color: '#D08A4E' }];
+function PodiumStep({ step }: { step: (typeof STEPS)[number] }) {
+  const n = usePainted(256, 160, (ctx) => {
+    ctx.fillStyle = '#12306E';
+    ctx.fillRect(0, 0, 256, 160);
+    ctx.fillStyle = step.color;
+    ctx.textAlign = 'center';
+    ctx.font = `900 132px ${FONT}`;
+    ctx.fillText(String(step.n), 128, 126);
+  }, String(step.n));
+  const { w, d } = PODIUM;
+  return (
+    <group>
+      <mesh position={[0, step.h / 2 - 0.05, 0]} castShadow receiveShadow><boxGeometry args={[w, step.h - 0.1, d]} /><Mat color="#12306E" /></mesh>
+      <mesh position={[0, step.h - 0.06, 0]} castShadow receiveShadow><boxGeometry args={[w + 0.06, 0.12, d + 0.06]} /><Mat color={step.color} /></mesh>
+      <mesh position={[0, (step.h - 0.12) / 2, d / 2 + 0.006]}><planeGeometry args={[Math.min(w, step.h * 1.35), step.h * 0.78]} /><meshBasicMaterial map={n} toneMapped={false} /></mesh>
+    </group>
+  );
+}
+function Podium({ frame }: { frame: Frame }) {
+  const steps = useRef<(THREE.Group | null)[]>([]);
+  useFrame(() => { const f = frame(); if (f) steps.current.forEach((g, i) => g?.position.set(f.dir * STEPS[i].at, 0, 0)); });
+  return <>{STEPS.map((step, i) => <group key={step.n} ref={(g) => { steps.current[i] = g; }}><PodiumStep step={step} /></group>)}</>;
+}
+
 /** Whichever scene is on (put up while its goal is still flying in, so nothing loads at the cut). */
 export function DarkArtProps({ frame, words, colors }: { frame: Frame; words: SceneWords | null; colors: Record<ZoneSide, string> }) {
   const [id, setId] = useState<string | null>(null);
@@ -347,4 +376,4 @@ export function DarkArtProps({ frame, words, colors }: { frame: Frame; words: Sc
   const kits = useMemo(() => ({ scorer: colors[scorer], victim: colors[victim] }), [colors, scorer, victim]);
   return <group ref={root} visible={false}>{Prop && <Prop frame={frame} score={score} colors={kits} />}</group>;
 }
-const PROPS: Record<string, (p: { frame: Frame; score: string; colors: TvColors }) => ReactNode> = { funeral: Funeral, eyetest: EyeChart, baby: Pram, watchagain: Telly };
+const PROPS: Record<string, (p: { frame: Frame; score: string; colors: TvColors }) => ReactNode> = { funeral: Funeral, eyetest: EyeChart, baby: Pram, pramexit: Pram, watchagain: Telly, podiumkick: Podium };

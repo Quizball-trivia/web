@@ -224,7 +224,7 @@ const _b = new THREE.Vector3();
 const _c = new THREE.Vector3();
 const _right = new THREE.Vector3();
 
-interface Look {
+export interface Look {
   opacity: number;
   /** CSS filter: blur, darkness, fog. */
   filter: string;
@@ -237,7 +237,7 @@ interface Look {
   bluff: boolean;
 }
 
-const NO_GLOVES: Look['gloves'] = { on: 0, off: 1, card: false, flash: 0, beaten: false, inGoal: false };
+export const NO_GLOVES: Look['gloves'] = { on: 0, off: 1, card: false, flash: 0, beaten: false, inGoal: false };
 
 /**
  * The clip that hides what is inside a bin: everything under the near edge of its mouth. The figure is drawn over the
@@ -276,7 +276,7 @@ function belowMouth(corners: THREE.Vector3[], camera: THREE.Camera, size: { widt
 }
 
 /** Project a cut-out pose and write its CSS (module scope: the elements are DOM, not React state). */
-function layoutFigure(els: CutoutEls, pose: CutoutPose, look: Look, camera: THREE.Camera, size: { width: number; height: number }, now: number) {
+export function layoutFigure(els: CutoutEls, pose: CutoutPose, look: Look, camera: THREE.Camera, size: { width: number; height: number }, now: number) {
   const root = els.root;
   if (!root) return;
   const foot = _a.set(pose.x, pose.y, pose.z).project(camera);
@@ -287,7 +287,7 @@ function layoutFigure(els: CutoutEls, pose: CutoutPose, look: Look, camera: THRE
   const fx = ((foot.x + 1) / 2) * size.width;
   const fy = ((1 - foot.y) / 2) * size.height;
   // Pixels per world unit at the figure's depth, across the view.
-  _right.setFromMatrixColumn(camera.matrixWorld, 0);
+  _right.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
   const side = _b.set(pose.x, pose.y, pose.z).add(_right).project(camera);
   const pxPerUnit = Math.hypot(((side.x - foot.x) / 2) * size.width, ((side.y - foot.y) / 2) * size.height);
   // The figure's lean, as the screen sees it (a dive or a fall towards / away from the camera shortens it).

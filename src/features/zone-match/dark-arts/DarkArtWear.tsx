@@ -6,6 +6,7 @@
  */
 
 import { memo } from 'react';
+import { DunceArt, LoserMark, NetArt, NoteArt, PaintSplat } from './momentArt';
 import type { Wear, WearKind } from './types';
 
 export type WearEls = Partial<Record<WearKind, SVGGElement | null>>;
@@ -14,7 +15,10 @@ export type WearEls = Partial<Record<WearKind, SVGGElement | null>>;
 const PIVOT: Record<WearKind, [number, number]> = {
   peel: [232, 30], nose: [276, 137], wig: [226, 60], bowtie: [226, 268], bonnet: [232, 110], dummy: [288, 168], sign: [238, 384],
   towel: [150, 270], nightcap: [220, 60], box: [230, 215], glasses: [262, 110], tears: [260, 130], fedora: [226, 40],
+  pockets: [240, 540], lmark: [268, 82], dunce: [226, 6], net: [248, 330], cashface: [276, 128], paint: [276, 140],
 };
+/** Writing on these: it is turned back on a figure that is flipped. */
+const WRITING: readonly WearKind[] = ['sign', 'lmark', 'dunce', 'cashface'];
 
 /** Shows what he has on; `mirrored`: the figure is flipped, so writing is turned back. */
 export function applyWear(els: WearEls, wear: Wear | undefined, mirrored: boolean) {
@@ -26,7 +30,7 @@ export function applyWear(els: WearEls, wear: Wear | undefined, mirrored: boolea
     if (el.getAttribute('display') !== display) el.setAttribute('display', display);
     if (display === 'none') continue;
     const [x, y] = PIVOT[key];
-    const flip = key === 'sign' && mirrored ? -1 : 1;
+    const flip = mirrored && WRITING.includes(key) ? -1 : 1;
     el.setAttribute('transform', `translate(${x} ${y}) scale(${(k * flip).toFixed(3)} ${k.toFixed(3)}) translate(${-x} ${-y})`);
   }
 }
@@ -174,6 +178,21 @@ export const WearLayer = memo(function WearLayer({ els }: { els: WearEls }) {
       </g>
       <g ref={on('box')} display="none"><g transform="translate(134 18)"><BoxArt /></g></g>
       <g ref={on('peel')} display="none"><PeelArt /></g>
+      <g ref={on('pockets')} display="none">
+        {/* Both linings out, and nothing in them. */}
+        {[[142, 536, -1], [338, 536, 1]].map(([x, y, s]) => (
+          <g key={x} transform={`translate(${x} ${y}) scale(${s} 1)`}>
+            <path d="M-26 -18 Q10 -32 34 -12 Q74 36 62 98 Q34 126 2 102 Q-18 44 -26 -18 Z" fill="#EAD9B4" stroke="#8C7444" strokeWidth={6} strokeLinejoin="round" />
+            <path d="M34 -12 Q74 36 62 98 Q50 112 36 114 Q50 50 18 -24 Z" fill="#CDB681" />
+            <path d="M-10 8 Q8 50 16 96" stroke="#8C7444" strokeWidth={5} fill="none" strokeDasharray="9 8" />
+          </g>
+        ))}
+      </g>
+      <g ref={on('cashface')} display="none"><g transform="translate(276 128) rotate(-14) scale(1.12)"><NoteArt /></g></g>
+      <g ref={on('paint')} display="none"><g transform="translate(276 136) scale(1.05)"><PaintSplat /></g></g>
+      <g ref={on('lmark')} display="none"><g transform="translate(268 82) rotate(-9)"><LoserMark /></g></g>
+      <g ref={on('dunce')} display="none"><g transform="translate(222 14) rotate(-6)"><DunceArt /></g></g>
+      <g ref={on('net')} display="none"><g transform="translate(248 322) scale(1.02)"><NetArt id="zm-net-worn" /></g></g>
     </svg>
   );
 });

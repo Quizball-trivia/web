@@ -52,6 +52,8 @@ export interface Act {
   /** +1 looks the way of the attack, −1 back at the scorer. */
   face: 1 | -1;
   spin?: number;
+  /** Pressed flat: his height, 1 standing (he widens as he goes down). */
+  squash?: number;
   body: FullBodyPose;
   arms: ArmPose;
   wear?: Wear;
@@ -175,6 +177,9 @@ export function poseAct(out: CutoutPose, a: Act, dir: 1 | -1) {
   out.up.set(dir * Math.sin(turn), Math.cos(turn), 0);
   out.face = (dir * a.face) as 1 | -1;
   out.spin = a.spin ?? 0;
+  const squash = a.squash ?? 1;
+  out.sy = squash;
+  out.sx = 1 + (1 - squash) * 0.55;
   Object.assign(out.body, a.body);
   out.body.arms = a.arms;
   out.wear = a.wear;
@@ -183,7 +188,7 @@ export function poseAct(out: CutoutPose, a: Act, dir: 1 | -1) {
   out.plate = a.plate && world(a.plate);
 }
 
-/** `goal`'s script with `art` as its celebration. */
+/** `goal`'s script with `art` as its celebration. `gloved`: the beaten player was in goal. */
 export function playScene(art: DarkArt, goal: Script, scorer: ZoneSide, gloved: boolean, rate = 1): Script {
   if (!goal.beats) return goal;
   const dir = attackDir(scorer);
