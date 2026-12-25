@@ -1729,6 +1729,7 @@
     "toastLobbyError": "Something went wrong in the room. Please try again.",
     "toastLobbyClosed": "That lobby just closed. Lobby list refreshed.",
     "toastOpponentLeft": "Opponent left the lobby.",
+    "roomCodeChanged": "The room is private now. The old code and link no longer work, so share the new ones.",
     "toastRoomCodeCopied": "Room Code copied!",
     "toastMatchStartTooLong": "Match start is taking too long. Please try again.",
     "toastLeftPreviousLobby": "Left previous lobby. Try joining again.",

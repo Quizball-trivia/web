@@ -27,9 +27,13 @@ describe('the Game Studio auction plays by the live game\'s rules', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date', 'performance'] });
     window.localStorage.clear();
   });
-  afterEach(() => { vi.runOnlyPendingTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+  afterEach(() => { vi.runOnlyPendingTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
   it('shows the pack, takes a fold and then a guess, and plays on lot after lot', () => {
+    // The lots before this one go to whoever the dice say: the same dice every run, so the lot on show is always one
+    // the player can still bid on.
+    let dice = 7;
+    vi.spyOn(Math, 'random').mockImplementation(() => { dice = (dice * 16807) % 2147483647; return dice / 2147483647; });
     const { container } = render(<AuctionLocal start="bidding" onExit={vi.fn()} />);
     // The market: players left per line; the lots to come are not shown.
     expect(screen.queryByText('auction2.nextUp')).toBeNull();

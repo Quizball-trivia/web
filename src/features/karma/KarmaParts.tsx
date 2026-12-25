@@ -39,7 +39,10 @@ export function KarmaLeaveNotice({ karma, loss, canComeBack }: { karma: MatchKar
   return (
     <div className="mx-auto mt-4 w-full rounded-2xl bg-black/25 px-3 py-3 text-center text-sm font-medium text-white sm:text-base" data-karma-leave={off ? "off" : "on"}>
       {off || !leave ? (
-        <p className="flex items-center justify-center gap-2"><ShieldOff className="size-5 shrink-0" aria-hidden />{t("karma.leaveOff")}</p>
+        <>
+          <p className="flex items-center justify-center gap-2"><ShieldOff className="size-5 shrink-0" aria-hidden />{t("karma.leaveOff")}</p>
+          <p className="mt-2">{loss}</p>
+        </>
       ) : (
         <>
           <p className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xl font-bold tabular-nums sm:text-2xl">

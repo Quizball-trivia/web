@@ -140,6 +140,26 @@ export function newRoomPathFor(room: LobbyJoinRoomInfo | null): string {
   return "/friend/room/new";
 }
 
+/** The room last shown at its own link in this tab, so a reload of an old link still knows which room it was. */
+const SHOWN_ROOM_KEY = "quizball_friend_room_shown";
+interface ShownRoom {
+  code: string;
+  lobbyId: string;
+}
+
+function readShownRoom(): ShownRoom | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const stored = JSON.parse(window.sessionStorage.getItem(SHOWN_ROOM_KEY) ?? "null") as Partial<ShownRoom> | null;
+    return typeof stored?.code === "string" && typeof stored.lobbyId === "string" ? { code: stored.code, lobbyId: stored.lobbyId } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Refusals the leave command retries by itself. */
+const LEAVE_BUSY_CODES = ["LOBBY_BUSY", "TRANSITION_IN_PROGRESS"];
+
 interface AwaitingInviteLobbyState {
   inviteCode: string;
   correlationId: string;
@@ -291,17 +311,17 @@ export function useFriendLobbyLogic({
   const expectsInviteLobby = Boolean(normalizedRoomCode);
   const shouldTrackSharedInvite = expectsInviteLobby && inviteSource === "shared_link";
   const lobbyMatchesInvite = !expectsInviteLobby || lobby?.inviteCode?.toUpperCase() === normalizedRoomCode;
-  // The room this page is showing. Going private gives a room a new code: the page stays with the same room and moves to
-  // its new link, instead of asking for the old code again (which no longer opens anything).
-  const [shownRoom, setShownRoom] = useState<{ code: string; lobbyId: string } | null>(null);
-  if (normalizedRoomCode && lobby && lobbyMatchesInvite && (shownRoom?.code !== normalizedRoomCode || shownRoom.lobbyId !== lobby.lobbyId)) {
-    setShownRoom({ code: normalizedRoomCode, lobbyId: lobby.lobbyId });
+  // A public room that goes private gets a new code: this page stays with the room and moves to its new link.
+  const [shownRoom, setShownRoom] = useState(readShownRoom);
+  const lobbyId = lobby?.lobbyId ?? null;
+  if (normalizedRoomCode && lobbyId && lobbyMatchesInvite && (shownRoom?.code !== normalizedRoomCode || shownRoom.lobbyId !== lobbyId)) {
+    setShownRoom({ code: normalizedRoomCode, lobbyId });
   }
-  const movedToCode =
-    !lobbyMatchesInvite && lobby?.inviteCode && shownRoom?.code === normalizedRoomCode && shownRoom.lobbyId === lobby.lobbyId
+  const newRoomCode =
+    !lobbyMatchesInvite && lobby?.inviteCode && shownRoom?.code === normalizedRoomCode && shownRoom.lobbyId === lobbyId
       ? lobby.inviteCode.toUpperCase()
       : null;
-  const activeLobby = lobbyMatchesInvite || movedToCode ? lobby : null;
+  const activeLobby = lobbyMatchesInvite || newRoomCode ? lobby : null;
   const isActiveMatchHandoff =
     expectsInviteLobby &&
     (hasActiveMatch ||
@@ -444,12 +464,19 @@ export function useFriendLobbyLogic({
     return () => clearTimeout(timer);
   }, [clearLobbyHandoff, lobby?.inviteCode, normalizedRoomCode, pendingLobbyHandoffCode]);
 
-  const hostsMovedRoom = Boolean(movedToCode && me?.isHost);
   useEffect(() => {
-    if (!movedToCode || leavingRef.current) return;
-    if (hostsMovedRoom) toast.info(tRef.current("friend.roomCodeChanged"), { id: "room-code-changed" });
-    router.replace(`/friend/room/${movedToCode}?source=current_lobby`);
-  }, [hostsMovedRoom, movedToCode, router]);
+    if (!shownRoom) return;
+    try {
+      window.sessionStorage.setItem(SHOWN_ROOM_KEY, JSON.stringify(shownRoom));
+    } catch { /* storage unavailable */ }
+  }, [shownRoom]);
+
+  const hostGotNewCode = Boolean(newRoomCode && me?.isHost);
+  useEffect(() => {
+    if (!newRoomCode || leavingRef.current) return;
+    if (hostGotNewCode) toast.info(tRef.current("friend.roomCodeChanged"), { id: "room-code-changed" });
+    router.replace(`/friend/room/${newRoomCode}?source=current_lobby`);
+  }, [hostGotNewCode, newRoomCode, router]);
 
   // The host removed this player: say so, and do not ask for the room again by the code in the address.
   const pageLobbyId = activeLobby?.lobbyId ?? null;
@@ -565,7 +592,7 @@ export function useFriendLobbyLogic({
     }
 
     if (!roomCode || isNewRoomRoute) return;
-    if (currentCode && (currentCode === targetCode || currentCode === movedToCode)) return;
+    if (currentCode && (currentCode === targetCode || currentCode === newRoomCode)) return;
     if (
       targetCode &&
       pendingLobbyHandoffCode === targetCode &&
@@ -660,7 +687,12 @@ export function useFriendLobbyLogic({
       // Reopening your own active room: the join says "game started" (older servers say "not found"),
       // but the player still has that room in the server snapshot. Wait briefly for
       // its state: when it is this code's room, the room screen hands off to the match and no failure is shown.
-      const isOwnRoom = () => useRealtimeMatchStore.getState().lobby?.inviteCode?.toUpperCase() === targetCode;
+      const isOwnRoom = () => {
+        const own = useRealtimeMatchStore.getState().lobby;
+        if (own?.inviteCode?.toUpperCase() === targetCode) return true;
+        const shown = readShownRoom();
+        return Boolean(own && shown?.code === targetCode && shown.lobbyId === own.lobbyId);
+      };
       if ((result.code === "LOBBY_NOT_FOUND" || result.code === "LOBBY_GAME_STARTED") && (isOwnRoom() || ("stateSnapshot" in result && (result.stateSnapshot?.openLobbyIds.length ?? 0) > 0))) {
         const startedAt = Date.now();
         const check = () => {
@@ -704,7 +736,7 @@ export function useFriendLobbyLogic({
     joinByCode,
     lobby?.inviteCode,
     lobby,
-    movedToCode,
+    newRoomCode,
     newRoomDuelGame,
     newRoomRoomGame,
     newRoomGameMode,
@@ -1032,7 +1064,7 @@ export function useFriendLobbyLogic({
 
   useEffect(() => {
     if (!error) return;
-    if (["LOBBY_BUSY", "TRANSITION_IN_PROGRESS"].includes(error.code) && leavingRef.current) {
+    if (LEAVE_BUSY_CODES.includes(error.code) && leavingRef.current) {
       clearError();
       return;
     }
@@ -1225,8 +1257,20 @@ export function useFriendLobbyLogic({
     initActionRef.current = null;
     clearStartMatchTimeout();
     setIsStartingMatch(false);
-    void leaveLobby().then((result) => {
+    // Leaving while the room moves to its new link: that move would open a fresh screen that joins the room again,
+    // so this page closes at once and the leave finishes without it.
+    const closesNow = newRoomCode !== null;
+    const leftLobbyId = activeLobby?.lobbyId;
+    const stillInRoom = () => useRealtimeMatchStore.getState().lobby?.lobbyId === leftLobbyId;
+    void leaveLobby(closesNow ? { resendAfterClose: stillInRoom } : undefined).then((result) => {
       if (!result) return;
+      if (closesNow) {
+        // The open page drops these itself; left here, the next room page would show them.
+        const { error, clearError } = useRealtimeMatchStore.getState();
+        if (error && LEAVE_BUSY_CODES.includes(error.code)) clearError();
+        // Out already, maybe in another room by now: nothing here to clean up or report.
+        if (!stillInRoom()) return;
+      }
       if (!result.ok) {
         leavingRef.current = false;
         toast.error(tRef.current(lobbyErrorKey(result.code, "leave")));
@@ -1238,12 +1282,13 @@ export function useFriendLobbyLogic({
         correlationId: result.correlationId,
       });
       // Leave room route after server ack so URL-driven rejoin cannot race the backend removal.
-      router.replace("/play");
+      if (!closesNow) router.replace("/play");
       useRankedMatchmakingStore.getState().clearRankedMatchmaking();
       useRealtimeMatchStore.getState().reset();
       resetLobbyCommand();
       leavingRef.current = false;
     });
+    if (closesNow) router.replace("/play");
     logger.info("Socket emit lobby:leave via command machine");
   };
 

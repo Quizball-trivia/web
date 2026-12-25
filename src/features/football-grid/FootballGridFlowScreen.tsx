@@ -2476,7 +2476,7 @@ export function FootballGridTurnPanel({
                       verdictShown.kind === 'timeout' ? 'text-white' : 'text-white/75 line-through decoration-brand-red-soft decoration-2',
                       !verdictShown.text && 'font-poppins text-sm font-black uppercase tracking-wide no-underline',
                     )}>
-                      {verdictShown.text || fb.timesUp}
+                      {verdictShown.text || (verdictShown.kind === 'timeout' ? fb.timesUp : '—')}
                     </span>
                   </div>
                   <p className={cn('mt-2.5 text-center font-poppins text-sm font-bold leading-snug', verdictShown.kind === 'timeout' ? 'text-brand-yellow' : 'text-brand-red-soft')}>
