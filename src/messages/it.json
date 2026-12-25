@@ -3092,6 +3092,8 @@
     "leading": "In testa",
     "out": "Fuori",
     "left": "Ha lasciato la partita",
+    "botPlays": "Uscito, gioca un bot",
+    "botTookOver": "{name} ha lasciato la partita. Subentra un bot.",
     "sold": "Aggiudicato",
     "assigned": "Ingaggiato al prezzo minimo",
     "versionPrime": "Forma al top",
@@ -4891,5 +4893,28 @@
     "xpLeft": "{n} XP al prossimo",
     "customise": "Personalizza",
     "store": "Negozio"
+  },
+  "karma": {
+    "title": "Karma",
+    "good": "Buono",
+    "yellow": "Avviso",
+    "red": "Basso",
+    "leaveLoss": "Perderai la partita e non riceverai monete.",
+    "leaveAuction": "Finirai ultimo, senza monete, e un bot prenderà il tuo posto.",
+    "leaveLater": "Se esci temporaneamente, torna in tempo o perderai karma.",
+    "leaveButton": "Esci e perdi {n} karma",
+    "leaveOff": "Il karma è disattivato per questa partita. Uscire non toglie karma, ma conta come sconfitta.",
+    "voteAsk": "Vota per disattivare il karma",
+    "voteTitle": "Giocare questa partita senza karma?",
+    "voteBody": "Tutti devono essere d'accordo.",
+    "voteYes": "D'accordo",
+    "voteNo": "No",
+    "voteWaiting": "Voto sul karma: {yes} su {seats} d'accordo",
+    "votePassed": "Il karma è disattivato per questa partita",
+    "voteRejected": "Il karma resta attivo",
+    "howFull": "Karma al massimo. Finisci le tue partite.",
+    "howGood": "Ogni partita classificata che finisci aggiunge 1.",
+    "howBack": "Partite classificate da finire per tornare al verde: {n}",
+    "earned": "{delta} karma"
   }
 }

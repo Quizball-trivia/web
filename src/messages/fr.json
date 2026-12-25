@@ -3129,6 +3129,8 @@
     "leading": "En tête",
     "out": "Passe",
     "left": "A quitté la partie",
+    "botPlays": "Parti, un bot joue",
+    "botTookOver": "{name} a quitté la partie. Un bot prend le relais.",
     "sold": "Vendu",
     "assigned": "Signé au prix minimum",
     "versionPrime": "Meilleure forme",
@@ -4891,5 +4893,28 @@
     "xpLeft": "{n} XP avant le suivant",
     "customise": "Personnaliser",
     "store": "Boutique"
+  },
+  "karma": {
+    "title": "Karma",
+    "good": "Bon",
+    "yellow": "Avertissement",
+    "red": "Bas",
+    "leaveLoss": "Tu perds le match et tu ne reçois aucune pièce.",
+    "leaveAuction": "Tu finis dernier, sans pièces, et un bot prend ta place.",
+    "leaveLater": "Si tu pars temporairement, reviens à temps ou tu perdras du karma.",
+    "leaveButton": "Quitter et perdre {n} de karma",
+    "leaveOff": "Le karma est désactivé pour ce match. Partir n’enlève pas de karma, mais compte comme une défaite.",
+    "voteAsk": "Voter pour désactiver le karma",
+    "voteTitle": "Jouer ce match sans karma ?",
+    "voteBody": "Tout le monde doit être d’accord.",
+    "voteYes": "D’accord",
+    "voteNo": "Non",
+    "voteWaiting": "Vote karma : {yes} sur {seats} d’accord",
+    "votePassed": "Le karma est désactivé pour ce match",
+    "voteRejected": "Le karma reste activé",
+    "howFull": "Karma au maximum. Tu finis tes matchs.",
+    "howGood": "Chaque match classé terminé ajoute 1.",
+    "howBack": "Matchs classés à finir pour repasser au vert : {n}",
+    "earned": "{delta} de karma"
   }
 }

@@ -3129,6 +3129,8 @@
     "leading": "Na frente",
     "out": "Fora",
     "left": "Saiu da partida",
+    "botPlays": "Saiu, bot a jogar",
+    "botTookOver": "{name} saiu. Um bot assume o lugar.",
     "sold": "Vendido",
     "assigned": "Contratado pelo preço mínimo",
     "versionPrime": "No auge",
@@ -4891,5 +4893,28 @@
     "xpLeft": "{n} XP para o próximo",
     "customise": "Personalizar",
     "store": "Loja"
+  },
+  "karma": {
+    "title": "Karma",
+    "good": "Bom",
+    "yellow": "Aviso",
+    "red": "Baixo",
+    "leaveLoss": "Você vai levar a derrota e não vai ganhar moedas.",
+    "leaveAuction": "Você vai terminar em último, sem moedas, e um bot vai assumir seu lugar.",
+    "leaveLater": "Se sair temporariamente, volte a tempo ou vai perder karma.",
+    "leaveButton": "Sair e perder {n} de karma",
+    "leaveOff": "O karma está desativado nesta partida. Sair não tira karma, mas conta como derrota.",
+    "voteAsk": "Votar para desativar o karma",
+    "voteTitle": "Jogar esta partida sem karma?",
+    "voteBody": "Todos precisam concordar.",
+    "voteYes": "Concordo",
+    "voteNo": "Não",
+    "voteWaiting": "Votação do karma: {yes} de {seats} concordaram",
+    "votePassed": "O karma está desativado nesta partida",
+    "voteRejected": "O karma continua ativado",
+    "howFull": "Karma no máximo. Você termina suas partidas.",
+    "howGood": "Cada partida ranqueada que você termina soma 1.",
+    "howBack": "Partidas ranqueadas a terminar para voltar ao verde: {n}",
+    "earned": "{delta} de karma"
   }
 }

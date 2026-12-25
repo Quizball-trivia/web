@@ -1271,6 +1271,23 @@ export interface RankStakesPayload {
   rivals: Array<{ userId: string; elo?: number; tier?: string }>;
 }
 
+export type KarmaBand = 'good' | 'yellow' | 'red';
+
+/** Karma in one ranked match, for the player asking. The others are shown by colour only. */
+export interface KarmaStatePayload {
+  source: 'room' | 'grid' | 'auction';
+  matchId: string;
+  /** Null: karma isn't kept in this match. */
+  me: { score: number; band: KarmaBand } | null;
+  /** What pressing Leave now would do. Null once the table voted karma off. */
+  leave: { score: number; band: KarmaBand } | null;
+  rivals: Array<{ userId: string; band: KarmaBand }>;
+  off: boolean;
+  /** `id`: which of the match's votes this is. */
+  vote: { id: number; state: 'open' | 'passed' | 'rejected'; yes: number; seats: number; mine: boolean | null; startedByMe: boolean; endsInMs: number } | null;
+  canStartVote: boolean;
+}
+
 /** A rated match's result for the player asking: still being worked out, no contest, or the player's own change. */
 export interface RankResultPayload {
   source: RatedSource;
@@ -1295,6 +1312,8 @@ export interface RankResultPayload {
   provisional?: boolean;
   /** A guest: the coins signing up would pay (held from its ranked matches, capped). */
   guestCoins?: number;
+  /** What the match did to the player's karma (absent: nothing, or karma is off). */
+  karma?: { delta: number; score: number };
   bands?: Array<{ tier: string; minRp: number }>;
   /** Everybody's change at a table of more than two (Auction), best place first; `rp` once their placement games are played. */
   table?: Array<{ userId: string; place: number; deltaRp: number; rp?: number; tier?: string }>;
@@ -2115,6 +2134,9 @@ export interface ClientToServerEvents {
   'room:search_sync': () => void;
   'rank:preview_get': (data: { source: 'room' | 'grid'; matchId: string }) => void;
   'rank:result_get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
+  'karma:get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
+  'karma:vote_start': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
+  'karma:vote': (data: { source: 'room' | 'grid' | 'auction'; matchId: string; yes: boolean }) => void;
   'rank:stakes_get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
   'grid:search_start': (data?: FootballGridSearchStartPayload) => void;
   /** `attemptId`: the screen's id for this start (older screens send nothing). */
@@ -2479,6 +2501,9 @@ export interface ServerToClientEvents {
   'room:search_state': (data: RoomSearchStatePayload) => void;
   'rank:preview': (data: RankPreviewPayload) => void;
   'rank:result': (data: RankResultPayload) => void;
+  'karma:state': (data: KarmaStatePayload) => void;
+  /** A vote moved: ask again. */
+  'karma:changed': () => void;
   'rank:stakes': (data: RankStakesPayload) => void;
   'room:command_result': (data: DuelCommandResultPayload) => void;
   'room:error': (data: ErrorPayload & { matchId?: string }) => void;

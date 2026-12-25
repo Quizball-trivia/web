@@ -3129,6 +3129,8 @@
     "leading": "Führt",
     "out": "Raus",
     "left": "Hat das Spiel verlassen",
+    "botPlays": "Weg, Bot spielt",
+    "botTookOver": "{name} ist weg. Ein Bot übernimmt.",
     "sold": "Verkauft",
     "assigned": "Zum Mindestpreis verpflichtet",
     "versionPrime": "Bestform",
@@ -4891,5 +4893,28 @@
     "xpLeft": "{n} XP bis zum nächsten",
     "customise": "Anpassen",
     "store": "Shop"
+  },
+  "karma": {
+    "title": "Karma",
+    "good": "Gut",
+    "yellow": "Warnung",
+    "red": "Niedrig",
+    "leaveLoss": "Du verlierst das Spiel und bekommst keine Münzen.",
+    "leaveAuction": "Du wirst Letzter, bekommst keine Münzen und ein Bot übernimmt deinen Platz.",
+    "leaveLater": "Wenn du vorübergehend gehst, komm rechtzeitig zurück, sonst verlierst du Karma.",
+    "leaveButton": "Verlassen und {n} Karma verlieren",
+    "leaveOff": "Karma ist für dieses Spiel aus. Verlassen kostet kein Karma, zählt aber als Niederlage.",
+    "voteAsk": "Abstimmen: Karma ausschalten",
+    "voteTitle": "Dieses Spiel ohne Karma spielen?",
+    "voteBody": "Alle müssen zustimmen.",
+    "voteYes": "Zustimmen",
+    "voteNo": "Nein",
+    "voteWaiting": "Karma-Abstimmung: {yes} von {seats} dafür",
+    "votePassed": "Karma ist für dieses Spiel aus",
+    "voteRejected": "Karma bleibt an",
+    "howFull": "Volles Karma. Du spielst deine Spiele zu Ende.",
+    "howGood": "Jedes beendete Ranglistenspiel bringt 1 dazu.",
+    "howBack": "Ranglistenspiele bis zum grünen Bereich: {n}",
+    "earned": "{delta} Karma"
   }
 }

@@ -20,6 +20,7 @@ import { ballImage, portraitBall } from '@/features/zone-match/zoneMatch.ballSki
 import { CountryFlag } from '@/components/CountryFlag';
 import { useHideRank } from '@/contexts/HideRankContext';
 import { onlineCopy } from '@/features/online-kit/copy';
+import { KarmaBadge } from '@/features/karma/KarmaParts';
 import { StakesByPlace } from '@/features/online-kit/RankStakes';
 import type { RankStakesPayload } from '@/lib/realtime/socket.types';
 import { formatMoney } from '@/features/auction/data';
@@ -98,6 +99,7 @@ function SeatCard({ number, info, color, ranked }: { number: number; info: Searc
       {info.isSelf && <small className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-[60%] rounded-full text-[#031426]" style={{ background: color, fontSize: u(12), padding: `${u(2)} ${u(12)}` }}>{t('common.you')}</small>}
       <span className="absolute grid place-items-center rounded-full bg-white text-[#111]" style={{ left: u(7), top: u(7), width: u(25), height: u(25), fontSize: u(13), border: `${u(3)} solid ${color}` }}>{number}</span>
       <strong className="block truncate" style={{ fontSize: u(20), padding: `0 ${u(26)}` }}>{info.displayName}</strong>
+      {ranked && info.karma && <span className="absolute" style={{ right: u(8), top: u(9), fontSize: u(20) }}><KarmaBadge band={info.karma} size="1em" /></span>}
       {(info.country || club) && (
         <div className="flex items-center justify-center font-semibold normal-case" style={{ fontSize: u(13), marginTop: u(6), gap: u(6) }}>
           {info.country && <CountryFlag code={info.country} style={{ width: '1.65em', height: '1.15em' }} />}

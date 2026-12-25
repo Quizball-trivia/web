@@ -3130,6 +3130,8 @@
     "leading": "Memimpin",
     "out": "Gugur",
     "left": "Keluar dari pertandingan",
+    "botPlays": "Keluar, bot bermain",
+    "botTookOver": "{name} keluar. Bot mengambil alih.",
     "sold": "Terjual",
     "assigned": "Direkrut dengan harga minimum",
     "versionPrime": "Performa terbaik",
@@ -4893,5 +4895,28 @@
     "xpLeft": "{n} XP ke level berikutnya",
     "customise": "Ubah gaya",
     "store": "Toko"
+  },
+  "karma": {
+    "title": "Karma",
+    "good": "Baik",
+    "yellow": "Peringatan",
+    "red": "Rendah",
+    "leaveLoss": "Kamu akan kalah dan tidak mendapat koin.",
+    "leaveAuction": "Kamu akan finis terakhir tanpa koin, dan bot mengambil tempatmu.",
+    "leaveLater": "Kalau keluar sementara, kembalilah tepat waktu atau karmamu berkurang.",
+    "leaveButton": "Keluar dan kehilangan {n} karma",
+    "leaveOff": "Karma nonaktif di pertandingan ini. Keluar tidak mengurangi karma, tapi tetap dihitung kalah.",
+    "voteAsk": "Voting untuk menonaktifkan karma",
+    "voteTitle": "Main pertandingan ini tanpa karma?",
+    "voteBody": "Semua harus setuju.",
+    "voteYes": "Setuju",
+    "voteNo": "Tidak",
+    "voteWaiting": "Voting karma: {yes} dari {seats} setuju",
+    "votePassed": "Karma nonaktif di pertandingan ini",
+    "voteRejected": "Karma tetap aktif",
+    "howFull": "Karma penuh. Kamu menyelesaikan pertandinganmu.",
+    "howGood": "Setiap pertandingan peringkat yang selesai menambah 1.",
+    "howBack": "Pertandingan peringkat yang harus diselesaikan agar hijau lagi: {n}",
+    "earned": "{delta} karma"
   }
 }
