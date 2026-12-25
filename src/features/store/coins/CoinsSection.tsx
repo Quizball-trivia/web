@@ -28,6 +28,9 @@ import { ChestContentsList, H, LineIcon, RarityChip, TIER_NAME_KEY, useLineText 
 import { CoinStage, OfferRows } from "./OfferCards";
 import { LinePreview } from "./LinePreview";
 import { ChestOpening } from "./ChestOpening";
+import { FanKitPicks } from "./FanKitPicks";
+import { useFanKitLook } from "./fanKitLook";
+import { PackLookContext } from "./packLook";
 import { CoinRollUp } from "./Reveal";
 import {
   REAL_MONEY_OFFERS_KEY,
@@ -41,6 +44,7 @@ import {
   linesWithPick,
   ownedConversions,
   quoteFor,
+  shirtsWithPick,
   startRealMoneyCheckout,
   useRealMoneyOffers,
   type ChestView,
@@ -76,7 +80,7 @@ export function readStandard(): boolean {
   }
 }
 
-/** The Starter Kit's pick: the options side by side. */
+/** A bundle's pick of one item (the Starter Kit's ball, while it was sold): the options side by side. */
 function PickRow({ chest, selected, owned, disabled, onPick }: { chest: ChestView; selected?: string | null; owned?: Map<string, number>; disabled?: boolean; onPick?: (slug: string) => void }) {
   const { t } = useLocale();
   const text = useLineText();
@@ -105,7 +109,10 @@ function PickRow({ chest, selected, owned, disabled, onPick }: { chest: ChestVie
   );
 }
 
-/** Before Stripe: the pick (Starter Kit), exactly what the quote gives, the price. The waiver line is on Stripe's page. */
+/** The pick an opened offer starts with: a Fan Kit's is the server's (the versions the buyer doesn't own first), another bundle's is the buyer's to make. */
+const firstPick = (offer: RealMoneyOffer) => (offer.fanKit && offer.choices ? offer.quote.choice : null);
+
+/** Before Stripe: the pick (a Fan Kit's shirts), exactly what the quote gives, the price. The waiver line is on Stripe's page. */
 export function ConfirmSheet({ pending, onClose, onConfirm, busy, locked = busy, choice, setChoice }: {
   pending: Pending | null;
   onClose: () => void;
@@ -119,7 +126,9 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, locked = busy,
   const { t } = useLocale();
   const device = useDeviceStore();
   const chest = pending?.kind === "chest" ? pending.chest : null;
-  const needsPick = (chest?.options.length ?? 0) > 0;
+  const kit = chest?.fanKit;
+  const dress = useFanKitLook(chest?.tier === "fan_kit", kit);
+  const needsPick = (chest?.options.length ?? 0) > 0 || Boolean(kit && pending?.offer.choices);
   const picked = pending ? quoteFor(pending.offer, choice) : null;
   const quote = picked?.quote ?? pending?.offer.quote;
   const owned = ownedConversions(quote);
@@ -131,7 +140,12 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, locked = busy,
   const text = useLineText();
   const [look, setLook] = useState<{ sheet: Pending; slug: string } | null>(null);
   const lines = chest ? linesWithPick(chest, picked ? choice : null) : [];
-  const looks = chest ? [...chest.lines, ...chest.options].filter((line) => line.kind !== "coins") : [];
+  // A Fan Kit's shirt the buyer has already isn't given again.
+  const already = useMemo(() => new Set(kit ? shirtsWithPick(kit, choice).flatMap((option) => (option.owned ? [option.line.slug] : [])) : []), [kit, choice]);
+  // What the items that do come are worth in the store; unknown while one has no price.
+  const given = lines.flatMap((line) => (line.kind === "coins" || already.has(line.slug) || owned.has(line.slug) ? [] : [line.price]));
+  const worth = kit && quote && given.every((price) => price !== undefined) ? given.reduce((sum, price) => sum + price, quote.totalCoins) : null;
+  const looks = chest ? (kit ? lines : [...chest.lines, ...chest.options]).filter((line) => line.kind !== "coins") : [];
   const lookSlug = look && look.sheet === pending ? look.slug : null;
   const shown = looks.find((line) => line.slug === lookSlug) ?? looks.find((line) => line.kind === "jersey") ?? looks[0] ?? null;
   const stage = useRef<HTMLDivElement>(null);
@@ -146,7 +160,7 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, locked = busy,
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: "none" }} className="fixed inset-0 z-[90] flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={() => !locked && onClose()}>
           <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ type: "spring", stiffness: 320, damping: 28 }}
-            className={cn("relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[24px] border-[3px] border-b-0 border-store-accent bg-store-card sm:rounded-[24px] sm:border-b-[3px]", chest ? "max-w-[460px] md:max-w-[860px]" : "max-w-[460px]")}
+            className={cn("relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[24px] border-[3px] border-b-0 border-store-accent bg-store-card sm:rounded-[24px] sm:border-b-[3px]", chest ? "max-w-[460px] md:max-w-[860px]" : "max-w-[460px]")} style={dress ? { borderColor: dress.main } : undefined}
             ref={dialog} tabIndex={-1} aria-label={chest ? t(TIER_NAME_KEY[chest.tier]) : t("store.rm.coins", { count: quote.coins.toLocaleString() })}
             onKeyDown={(e) => { if (e.key === "Escape" && !locked) onClose(); }}
             onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" data-rm-confirm={quote.productSlug}>
@@ -154,7 +168,10 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, locked = busy,
             <div className={cn("min-h-0 overflow-y-auto px-5 pt-5 sm:px-6 sm:pt-6", chest && "md:grid md:grid-cols-[320px_1fr] md:gap-x-6")}>
             {chest && shown ? (
               <div ref={stage} data-rm-look={shown.slug}>
-                <div className="h-[210px] overflow-hidden rounded-[16px] bg-black/30 p-3 md:h-[380px] md:p-5"><LinePreview key={shown.slug} line={shown} /></div>
+                <div className="relative h-[210px] overflow-hidden rounded-[16px] bg-black/30 p-3 md:h-[380px] md:p-5" style={dress ? { backgroundColor: dress.floor } : undefined}>
+                  {dress && <span className="absolute inset-y-0 left-[24%] w-[52%] -skew-x-12 border-x-[5px]" style={{ backgroundColor: dress.deep, borderColor: dress.main }} aria-hidden />}
+                  <div className="relative size-full"><LinePreview key={shown.slug} line={shown} /></div>
+                </div>
                 <div className="flex items-center justify-between gap-3 py-3" aria-live="polite">
                   <span className="min-w-0">
                     <span className="block text-[16px] text-white" style={{ ...H, lineHeight: 1.2 }}>{text(shown).name}</span>
@@ -167,25 +184,40 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, locked = busy,
               <CoinStage pack={pending.kind === "pack" ? pending.pack : null} />
             )}
             <div className="min-w-0">
-            <div className={cn("text-[22px] uppercase text-white", chest ? "md:pe-14" : "mt-3 text-center")} style={H}>
-              {chest ? t(TIER_NAME_KEY[chest.tier]) : t("store.rm.coins", { count: quote.coins.toLocaleString() })}
-            </div>
+            {chest && dress ? (
+              <div className="flex items-center gap-3 md:pe-14">
+                {/* eslint-disable-next-line @next/next/no-img-element -- a small static crest. */}
+                {dress.crest && <img src={dress.crest} alt="" className="h-12 shrink-0 object-contain" />}
+                <div className="min-w-0">
+                  <div className="text-[22px] uppercase text-white" style={H}>{t(TIER_NAME_KEY[chest.tier])}</div>
+                  <div className="mt-1.5 text-[13px] font-medium leading-tight text-white/70">{dress.subtitle}</div>
+                </div>
+              </div>
+            ) : (
+              <div className={cn("text-[22px] uppercase text-white", chest ? "md:pe-14" : "mt-3 text-center")} style={H}>
+                {chest ? t(TIER_NAME_KEY[chest.tier]) : t("store.rm.coins", { count: quote.coins.toLocaleString() })}
+              </div>
+            )}
 
-            {chest && needsPick && (
+            {kit && <FanKitPicks kit={kit} choice={choice} looked={shown?.slug ?? null} disabled={busy} onChoice={setChoice} onLook={lookAt} />}
+            {chest && chest.options.length > 0 && (
               <div className="mt-5"><PickRow chest={chest} selected={choice} owned={ownedOptions} disabled={busy} onPick={(slug) => { setChoice(slug); lookAt(slug); }} /></div>
             )}
 
             <div className="mt-5 text-[11px] uppercase tracking-[0.08em] text-white/55" style={H}>{t("store.rm.youGet")}</div>
             <div className="mt-2">
               {chest ? (
-                <ChestContentsList lines={lines} owned={owned} shown={shown?.slug} onPick={(slug) => { lookAt(slug); stage.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); }} />
+                <ChestContentsList lines={lines} owned={owned} already={already} shown={shown?.slug} onPick={(slug) => { lookAt(slug); stage.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); }} />
               ) : (
                 <ul className="flex flex-col gap-1.5">
                   <li className="flex items-center gap-2.5 rounded-[12px] bg-white/[0.04] px-2 py-2 text-[14px] text-white" style={H}><CoinIcon size={28} />{t("store.rm.coins", { count: quote.coins.toLocaleString() })}</li>
                 </ul>
               )}
             </div>
-            {chest && (!needsPick || picked) && (
+            {worth !== null && picked && (
+              <div className="mt-3 rounded-[12px] border border-white/10 px-3 py-2.5 text-[12px] uppercase tracking-[0.04em] text-white/70" style={H} data-rm-worth>{t("store.rm.storeValue", { count: worth.toLocaleString() })}</div>
+            )}
+            {chest && !kit && (!needsPick || picked) && (
               <div className="mt-3 flex items-center justify-between rounded-[12px] border border-white/10 px-3 py-2.5" data-rm-total>
                 <span className="text-[12px] uppercase tracking-[0.04em] text-white/60" style={H}>{t("store.rm.total")}</span>
                 <span className="flex items-center gap-1.5 text-[18px] tabular-nums text-white" style={H}><CoinIcon size={18} />{quote.totalCoins.toLocaleString()}</span>
@@ -268,7 +300,7 @@ const PassStrip = dynamic(() => import("@/features/season-road/SeasonRoadBanners
 const NO_OFFERS: ReadonlyMap<string, RealMoneyOffer> = new Map();
 
 /**
- * The Store's real-money shop: the catalogue (coin packs, the Starter Kit and Season Set), the one purchase in progress
+ * The Store's real-money shop: the catalogue (coin packs and the Fan Kit), the one purchase in progress
  * (pick, confirm, checkout) and the way back from Stripe. One per page (`RealMoneyShop`), so the bundle strip on top of
  * the Store and the Coins section sell through the same sheet and a payment is reported once.
  */
@@ -327,7 +359,7 @@ function useShop() {
       return;
     }
     if (!next) return;
-    setChoice(null);
+    setChoice(firstPick(next.offer));
     setRefreshing(false);
     setPendingOwner(useAuthStore.getState().user?.id ?? null);
     setPending(next);
@@ -385,7 +417,7 @@ function useShop() {
         if (pending.kind === "pack") return setPending({ ...pending, offer });
         // The bundle may have changed with its price: show the one this quote is for.
         const chest = chestsFrom(products?.items ?? [], new Map((fresh?.offers ?? []).map((o) => [o.slug, o]))).find((c) => c.slug === offer.slug);
-        if (choice && !quoteFor(offer, choice)) setChoice(null);
+        if (!quoteFor(offer, choice)) setChoice(firstPick(offer));
         setPending(chest ? { kind: "chest", chest, offer } : null);
         return;
       }
@@ -443,6 +475,8 @@ function useShop() {
   }
   const result = receipt && receipt.session === returnSession && !outcome ? receipt : null;
   const paidChest = result?.chest ?? null;
+  // In the colours of the club it was bought for, whatever the player's club is now.
+  const paidLook = useFanKitLook(paidChest?.tier === "fan_kit", paidChest?.kit);
   const router = useRouter();
   const passPaid = passReturn && purchase?.status === "completed";
   useEffect(() => {
@@ -479,7 +513,7 @@ function useShop() {
 
       <AnimatePresence>
         {result && result.session !== collected && (paidChest
-          ? <ChestOpening key="chest" tier={paidChest.tier} name={t(TIER_NAME_KEY[paidChest.tier])} entries={paidChest.entries} onClose={finish} />
+          ? <PackLookContext.Provider key="chest" value={paidLook}><ChestOpening tier={paidChest.tier} name={t(TIER_NAME_KEY[paidChest.tier])} entries={paidChest.entries} onClose={finish} /></PackLookContext.Provider>
           : <CoinRollUp key="coins" coins={result.totalCoins} onClose={finish} />)}
       </AnimatePresence>
     </>

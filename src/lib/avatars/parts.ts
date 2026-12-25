@@ -1,5 +1,6 @@
 import { avatarAssetUrl } from "./assetUrl";
 import { COLLECTION_PARTS } from "./collection";
+import { FAN_JERSEY_PARTS, JERSEY_REDRAWS } from "./fanJerseys";
 import { KIT_PARTS, type KitColors, type KitSlot } from "./kit";
 import type { AvatarCustomization } from "@/types/game";
 
@@ -412,7 +413,7 @@ export const JERSEY_COLOR_PARTS: AvatarPart[] = [
   },
 ];
 
-export const JERSEY_DESIGN_PARTS: AvatarPart[] = [
+const DESIGNS: AvatarPart[] = [
   ...COLLECTION_PARTS.filter(p => p.slot === "jersey"),
   ...([{
     id: "jersey_celtic",
@@ -693,6 +694,12 @@ export const JERSEY_DESIGN_PARTS: AvatarPart[] = [
     productSlug: "avatar_jersey_mimino",
     position: { top: 43, left: 13, width: 70 },
   },
+];
+
+/** Every jersey with a design: the redrawn ones in their new picture, then the clubs' and countries' shirts of the Fan Kit. */
+export const JERSEY_DESIGN_PARTS: AvatarPart[] = [
+  ...DESIGNS.map((part) => ({ ...part, ...JERSEY_REDRAWS[part.id] })),
+  ...FAN_JERSEY_PARTS,
 ];
 
 /** Weekend League podium jerseys ("Retro Playmaker" edition). Asset paths are

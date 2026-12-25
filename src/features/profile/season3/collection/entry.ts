@@ -43,7 +43,7 @@ export function howLine(entry: CollectionEntry, t: T, locale: string): string {
   // Season Road off (lib/config): its items are not offered anywhere (the server lists only the ones already held).
   if (path?.source === "road" && !SEASON_ROAD_ENABLED) return t("profileCollection.collection.offSale");
   if (path && (path.source === "badge" || path.source === "road" || path.source === "ranked_wins")) {
-    return earnLine({ path: { ...path, source: path.source }, buyVia: null } as unknown as EarnItem, t);
+    return earnLine({ path: { ...path, source: path.source } } as unknown as EarnItem, t);
   }
   if (entry.price) return t("profileCollection.collection.inStore", { price: entry.price.toLocaleString(locale) });
   return t("profileCollection.collection.offSale");

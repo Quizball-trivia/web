@@ -9,8 +9,8 @@ import { OfferRows } from "./OfferCards";
 
 /**
  * Everything sold for real money, always on top of the Store (owner 12-21, where the Season Pass ticket was; never a
- * row of the section list): the Starter Kit and the Season Set, then
- * the coin packs (`OfferRows`). Each opens the shop's own sheet (the pick, every line, the total). `/store#coins` (the header's coin
+ * row of the section list): the Fan Kit, then the coin
+ * packs (`OfferRows`). Each opens the shop's own sheet (the pick, every line, the total). `/store#coins` (the header's coin
  * pill) lands here. Steps aside while searching.
  */
 export function StoreOffers({ className }: { className?: string }) {

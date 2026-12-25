@@ -3,6 +3,7 @@
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { translatePartName } from "@/lib/avatars/partNames";
+import { getAvatarPart } from "@/lib/avatars/parts";
 import { cn } from "@/lib/utils";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { STORE_FRAME_BY_ID, type StoreFrameId } from "@/features/flair/catalog";
@@ -21,9 +22,11 @@ export const H = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterS
 export const TIER_COLOR: Record<ChestTier, { main: string; deep: string }> = {
   starter_kit: { main: "#5cc8ff", deep: "#0b5f8a" },
   season_set: { main: "#FFC93C", deep: "#8a5a00" },
+  /** Without a player's own colours (PackLookContext). */
+  fan_kit: { main: "#BA02E8", deep: "#3B0764" },
 };
 
-export const TIER_NAME_KEY: Record<ChestTier, MessageKey> = { starter_kit: "store.rm.starterKit", season_set: "store.rm.seasonSet" };
+export const TIER_NAME_KEY: Record<ChestTier, MessageKey> = { starter_kit: "store.rm.starterKit", season_set: "store.rm.seasonSet", fan_kit: "store.rm.fanKit" };
 
 const isFrameId = (id: string): id is StoreFrameId => id in STORE_FRAME_BY_ID;
 
@@ -101,7 +104,7 @@ export function useLineText() {
           kind: t("store.rm.kindCardAnimation"),
         };
       case "jersey":
-        return { name: line.name?.[locale] ?? translatePartName(serverName(line), t), kind: t("profile.avatarPicker.tabJersey") };
+        return { name: line.name?.[locale] ?? translatePartName(getAvatarPart(line.itemId)?.name ?? serverName(line), t), kind: t("profile.avatarPicker.tabJersey") };
     }
   };
 }
@@ -109,9 +112,11 @@ export function useLineText() {
 const slugOf = (line: ChestLine) => ("slug" in line ? line.slug : "coins");
 
 /** Every line of a bundle: picture, name, kind, rarity; an owned item shows the coins it becomes. `onPick`: a line can be tapped to look at it. */
-export function ChestContentsList({ lines, owned, compact = false, shown, onPick }: {
+export function ChestContentsList({ lines, owned, already, compact = false, shown, onPick }: {
   lines: ChestLine[];
   owned: Map<string, number>;
+  /** Lines the buyer has already and doesn't get again (a Fan Kit's shirt). */
+  already?: ReadonlySet<string>;
   compact?: boolean;
   shown?: string | null;
   onPick?: (slug: string) => void;
@@ -124,14 +129,16 @@ export function ChestContentsList({ lines, owned, compact = false, shown, onPick
         const { name, kind } = text(line);
         const slug = slugOf(line);
         const convertedTo = owned.get(slug);
+        const has = already?.has(slug) === true;
         const row = (
           <>
             <LineIcon line={line} size={compact ? 36 : 52} />
             <span className="min-w-0 flex-1">
-              <span className={cn("line-clamp-2 leading-tight text-white", compact ? "text-[12px]" : "text-[14px]", convertedTo !== undefined && "text-white/50 line-through")} style={{ ...H, lineHeight: 1.2 }}>{name}</span>
-              {(kind || convertedTo !== undefined) && (
+              <span className={cn("line-clamp-2 leading-tight text-white", compact ? "text-[12px]" : "text-[14px]", (convertedTo !== undefined || has) && "text-white/50 line-through")} style={{ ...H, lineHeight: 1.2 }}>{name}</span>
+              {(kind || convertedTo !== undefined || has) && (
                 <span className="mt-1 block text-[12px] font-medium text-white/60">
-                  {convertedTo !== undefined ? <span className="text-brand-yellow" data-owned-note>{t("store.rm.owned", { count: convertedTo.toLocaleString() })}</span> : kind}
+                  {convertedTo !== undefined ? <span className="text-brand-yellow" data-owned-note>{t("store.rm.owned", { count: convertedTo.toLocaleString() })}</span>
+                    : has ? <span className="text-brand-yellow" data-owned-note>{t("store.rm.fan.ownedNote")}</span> : kind}
                 </span>
               )}
             </span>

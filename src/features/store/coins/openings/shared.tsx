@@ -37,9 +37,10 @@ export function backdropOf(color: string): { fill: string; edge: string | null }
 }
 
 const RANK: Record<Rarity, number> = { free: 0, starter: 1, common: 2, rare: 3, epic: 4, legendary: 5 };
-/** Coins first, then up to the best; the shirt closes its rarity, as the finale is worn in it. */
+/** Coins first, then up to the best; the shirts close their rarity, the first one (worn in the finale) last. */
 export function bestLast(entries: readonly RevealEntry[]): RevealEntry[] {
-  const rank = ({ line }: RevealEntry) => (line.kind === "coins" ? -1 : RANK[line.rarity] + (line.kind === "jersey" ? 0.5 : 0));
+  const worn = shirtOf(entries.map((entry) => entry.line));
+  const rank = ({ line }: RevealEntry) => (line.kind === "coins" ? -1 : RANK[line.rarity] + (line === worn ? 0.6 : line.kind === "jersey" ? 0.5 : 0));
   return [...entries].sort((a, b) => rank(a) - rank(b));
 }
 
@@ -100,8 +101,8 @@ export function useScreen(): { w: number; h: number } {
 }
 
 /** The slanted colour an item stands on. */
-export function Band({ color, reduce = false, className }: { color: string; reduce?: boolean; className: string }) {
-  const { fill, edge } = backdropOf(color);
+export function Band({ color, edge: given, reduce = false, className }: { color: string; /** Given: `color` is used as it is, between two lines of this. */ edge?: string; reduce?: boolean; className: string }) {
+  const { fill, edge } = given ? { fill: color, edge: given } : backdropOf(color);
   return (
     <motion.div className={`absolute inset-x-[-10%] ${className}`} initial={reduce ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.3, ease: SETTLE }}
       style={{ backgroundColor: fill, borderBlock: edge ? `10px solid ${edge}` : undefined, skewY: -5, originX: 0 }} />
