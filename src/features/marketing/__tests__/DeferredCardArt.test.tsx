@@ -48,3 +48,8 @@ describe("DeferredCardArt", () => {
     expect(readFileSync("src/features/marketing/public/DeferredCardArt.tsx", "utf8")).not.toMatch(/next\/dynamic|import\(/);
   });
 });
+
+// The same for the page's leaderboard: its lazy chunk was what killed the Auction, Tic Tac Toe and Kick Off pages.
+it("does not load the page boards as separate chunks", () => {
+  expect(readFileSync("src/features/marketing/public/PublicPageBoard.tsx", "utf8")).not.toMatch(/next\/dynamic|import\(/);
+});
