@@ -32,7 +32,10 @@ export function TopUpProvider({ children }: { children: ReactNode }) {
 function TopUpDialog({ needCents, onClose }: { needCents: number; onClose: () => void }) {
   const { account, user } = useAdsSession();
   const queryClient = useQueryClient();
-  const suggested = needCents ? Math.min(MAX_CENTS, Math.max(MIN_CENTS, Math.ceil(needCents / 5_000) * 5_000)) : 25_000;
+  // The first top-up is matched with credit, so less cash than the gap may be enough.
+  const matchOpenCents = account && account.wallet.matchUsedCents === 0 ? account.wallet.matchCapCents : 0;
+  const cashNeededCents = needCents <= matchOpenCents * 2 ? Math.ceil(needCents / 2) : needCents - matchOpenCents;
+  const suggested = needCents ? Math.min(MAX_CENTS, Math.max(MIN_CENTS, Math.ceil(cashNeededCents / 5_000) * 5_000)) : 25_000;
   const [amount, setAmount] = useState(suggested);
   const [custom, setCustom] = useState(PRESETS.includes(suggested) ? "" : String(suggested / 100));
   const [method, setMethod] = useState<TopupMethod>("card");

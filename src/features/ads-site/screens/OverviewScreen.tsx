@@ -130,7 +130,7 @@ export function OverviewScreen() {
 
       {!campaigns.isPending && first ? (
         <div className="grid g2">
-          <div className="card"><h3>Try it on the pitch first</h3><StageBox scenes={["k-q", "k-goal", "sky", "m-q"]} creative={{ ...brand, text: brand.text || account.advertiser.name.slice(0, 18) }} /></div>
+          <div className="card"><h3>Try it on the pitch first</h3><StageBox scenes={["k-goal", "sky", "k-q", "m-goal"]} creative={{ ...brand, text: brand.text || account.advertiser.name.slice(0, 18) }} /></div>
           <div className="card stack">
             <h3>A good first campaign</h3>
             <p className="muted">
@@ -150,7 +150,7 @@ export function OverviewScreen() {
         <>
           <div className="card">
             <div className="grid g4">
-              <Kpi label="People reached" value={reportsPending ? "…" : num(totals.people)} hint={list.length > MAX_REPORTS ? `latest ${MAX_REPORTS} campaigns` : "all campaigns so far"} />
+              <Kpi label="People reached" value={reportsPending ? "…" : num(totals.people)} hint={list.length > MAX_REPORTS ? `latest ${MAX_REPORTS} campaigns, added up` : "added up across campaigns"} />
               <Kpi label="Viewable impressions" value={reportsPending ? "…" : num(totals.impressions)} hint="half on screen for a second" />
               <Kpi label="Time on screen" value={reportsPending ? "…" : hours(totals.seconds / 3600)} hint="your boards, in view" />
               <Kpi label="Taps" value={reportsPending ? "…" : num(totals.clicks)} hint="cards people can tap" />

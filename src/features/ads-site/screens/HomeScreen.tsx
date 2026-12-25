@@ -97,7 +97,7 @@ export function HomeScreen({ catalogue: initial, invite = null, inviteProblem = 
           {inviteProblem === "unknown" ? <p className="small" style={{ color: "#ffd9a8" }} role="status">This invite link is not in use any more. You can still open an account below.</p> : null}
           {inviteProblem === "unavailable" ? <p className="small" style={{ color: "#ffd9a8" }} role="status">We could not read your invite just now. Reload this page before you open your account, so the credit that comes with the invite is attached to it.</p> : null}
         </div>
-        <StageBox scenes={["k-q", "k-goal", "sky", "ttt", "m-q", "m-goal"]} creative={shownBrand} dark />
+        <StageBox scenes={["k-goal", "sky", "k-q", "ttt", "m-goal", "m-q"]} creative={shownBrand} dark />
       </section>
 
       <div className="ticker" aria-hidden="true"><div>

@@ -58,7 +58,8 @@ function ReportView({ detail, report }: { detail: CampaignDetail; report: Report
   const pct = promise ? Math.min(100, (totals.impressions / promise) * 100) : 0;
   const paceTarget = promise && report.daysTotal ? (promise * report.daysElapsed) / report.daysTotal : 0;
   const spentShare = report.daysTotal ? Math.min(1, report.daysElapsed / report.daysTotal) : 1;
-  const cpm = totals.impressions ? ((campaign.priceCents * spentShare) / totals.impressions) * 1000 : null;
+  // Under 1,000 impressions the figure is noise (a handful of impressions against days of spend).
+  const cpm = totals.impressions >= 1000 ? ((campaign.priceCents * spentShare) / totals.impressions) * 1000 : null;
   const status = campaign.status === "done" ? (pct >= 100 ? "met" : "short: the difference is credited to you")
     : totals.impressions >= paceTarget ? "on pace" : "behind: any shortfall comes back as credit";
   const placementName = (id: string) => catalogue.data?.placements.find((placement) => placement.id === id)?.name ?? placementCopy(id).name;
@@ -73,7 +74,7 @@ function ReportView({ detail, report }: { detail: CampaignDetail; report: Report
           <Kpi label="Viewable impressions" value={num(totals.impressions)} hint="half on screen for a second" />
           {boards ? <Kpi label="Time on screen" value={hours(totals.secondsInView / 3600)} hint={`${num(totals.shows)} times your slot came round in view`} /> : null}
           {clicky ? <Kpi label="Taps" value={num(totals.clicks)} hint={campaign.card.code ? `${num(totals.codeCopies)} code copies` : "on the card"} /> : null}
-          <Kpi label="Cost per 1,000 impressions" value={cpm === null ? "–" : usd(cpm)} hint={`${usd(campaign.priceCents)} for the whole campaign`} />
+          <Kpi label="Cost per 1,000 impressions" value={cpm === null ? "–" : usd(cpm)} hint={cpm === null ? `shown after 1,000 impressions · ${usd(campaign.priceCents)} for the campaign` : `${usd(campaign.priceCents)} for the whole campaign`} />
         </div>
       </div>
       <div className="grid g2 top">
@@ -260,7 +261,7 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
           <h3>What the campaign showed</h3>
           <p>
             {num(report.totals.people)} people in {marketNames(campaign.markets, catalogue.data)} saw your creative
-            {report.totals.secondsInView ? <> for a total of {hours(report.totals.secondsInView / 3600)}</> : null}, at {usd((campaign.priceCents / report.totals.impressions) * 1000)} per 1,000 viewable impressions.
+            {report.totals.secondsInView ? <> for a total of {hours(report.totals.secondsInView / 3600)}</> : null}{report.totals.impressions >= 1000 ? <>, at {usd((campaign.priceCents / report.totals.impressions) * 1000)} per 1,000 viewable impressions</> : null}.
             {report.promiseImpressions ? (report.totals.impressions >= report.promiseImpressions
               ? ` The promise of ${num(report.promiseImpressions)} impressions was met.`
               : ` It ended below the promise of ${num(report.promiseImpressions)} impressions; the difference is credited to your balance.`) : ""}
