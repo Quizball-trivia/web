@@ -7,6 +7,7 @@
  * `?seats=7` previews a friendly table of that size (2 to 10; an odd one has a
  * squad resting each matchday), `?self=3` sits the viewer in that seat, and
  * `?phone=1` opens the bidding room in a phone-sized frame.
+ * `?emotes=1` owns every Dark Arts emote: what is sent shows in the room, and two rivals answer it.
  * Guarded by NODE_ENV.
  */
 
@@ -21,7 +22,7 @@ import { Auction2TournamentScreen } from '@/features/auction2/components/Auction
 import sample from '@/features/auction2/dev/sampleTournament.json';
 import { sampleTable } from '@/features/auction2/dev/sampleTable';
 import { changeMsAfter, leagueMatchdays } from '@/features/auction2/logic';
-import type { Auction2Seat, Auction2State, Auction2Tournament, Auction2TransferOffer } from '@/features/auction2/types';
+import { AUCTION2_REACTIONS, type Auction2ReactionKind, type Auction2ReactionPayload, type Auction2Seat, type Auction2State, type Auction2Tournament, type Auction2TransferOffer } from '@/features/auction2/types';
 import type { Auction2Position } from '@/features/auction2/positions';
 import { useAuction2Audio } from '@/features/auction2/useAuction2Audio';
 
@@ -215,11 +216,12 @@ function Stages() {
     + Array.from({ length: n - 1 }, (_, index) => changeMsAfter(timeline, index + 1, matchdays)).reduce((sum, ms) => sum + ms, 0);
   const league = startOf(matchdays + 1);
 
+  const [withEmotes, setWithEmotes] = useState(false);
   const state = useMemo<Auction2State>(() => ({
     matchId: 'dev', version: 1, phase: 'tournament', formation: '4-3-3',
     required: sample.required as Auction2State['required'],
     category: null,
-    rules: { minBid: 0, bidStep: 0, bidClockMs: 0 },
+    rules: { minBid: 0, bidStep: 0, bidClockMs: 0, ...(withEmotes ? { duelClockMs: 4_000 } : {}) },
     seats: table.seats.map((seat, index): Auction2Seat => ({
       seatId: seat.seatId, userId: seat.seatId, displayName: seat.displayName, avatarUrl: null, avatarCustomization: null,
       tier: null, rp: null, budget: [24, 6, 41, 0][index % 4] * 1_000_000, maxBid: 0, emptySlots: 0, forfeited: false,
@@ -239,7 +241,19 @@ function Stages() {
     transferWindow: hasWindow ? { matchday: windowAfter, offers: Object.fromEntries(table.seats.map((seat, index) => [seat.seatId, devOffer(index)])), deals: null } : null,
     tournamentStartedAt: new Date(startedAt).toISOString(), tournamentTimeline: timeline,
     rankings: null, createdAt: '', updatedAt: '',
-  }), [startedAt, table, tournament, hasWindow, timeline, windowAfter]);
+  }), [startedAt, table, tournament, hasWindow, timeline, windowAfter, withEmotes]);
+
+  const [reactions, setReactions] = useState<Auction2ReactionPayload[]>([]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- read after mount so the server and the first client render agree
+  useEffect(() => { setWithEmotes(new URLSearchParams(window.location.search).get('emotes') === '1'); }, []);
+  const react = (kind: Auction2ReactionKind) => {
+    const say = (at: number, said: Auction2ReactionKind) => setReactions((now) => [...now.slice(-11), { matchId: 'dev', seatId: state.seats[at].seatId, kind: said, at: new Date().toISOString() }]);
+    say(0, kind);
+    window.setTimeout(() => say(1, kind), 900);
+    window.setTimeout(() => say(state.seats.length - 1, 'popcorn'), 1_600);
+    return true;
+  };
+  const emoteProps = withEmotes ? { onReact: react, reactions, emotes: AUCTION2_REACTIONS } : {};
 
   const jump = (offsetMs: number) => { setScreen('league'); setStartedAt(Date.now() - offsetMs); };
   const M = 1_000_000;
@@ -259,7 +273,7 @@ function Stages() {
     phase: sold ? 'lot_result' : 'bidding',
     tournament: null,
     tournamentStartedAt: null,
-    rules: { minBid: 3 * M, bidStep: M, bidClockMs: 10_000 },
+    rules: { minBid: 3 * M, bidStep: M, bidClockMs: 10_000, ...(withEmotes ? { duelClockMs: 4_000 } : {}) },
     seats: state.seats.map((seat, index) => ({
       ...seat,
       budget: Math.max(5, 212 - index * 23) * M,
@@ -343,6 +357,7 @@ function Stages() {
           errorMessage={null}
           onBid={() => setSold(true)}
           onOut={() => {}}
+          {...emoteProps}
         />
           </div>
         ) : (
@@ -354,6 +369,7 @@ function Stages() {
           errorMessage={null}
           onBid={() => setSold(true)}
           onOut={() => {}}
+          {...emoteProps}
         />
           </>
         )
@@ -381,6 +397,7 @@ function Stages() {
           onTransfer={() => {}}
           onPlayAgain={() => jump(0)}
           onExit={() => jump(0)}
+          {...emoteProps}
         />
       )}
       {/* On the bidding screen the bar moves out of the way of the controls. */}

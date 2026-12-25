@@ -4929,5 +4929,23 @@
     "howGood": "Setiap pertandingan peringkat yang selesai menambah 1.",
     "howBack": "Pertandingan peringkat yang harus diselesaikan agar hijau lagi: {n}",
     "earned": "{delta} karma"
+  },
+  "emotes": {
+    "title": "Emote",
+    "mute": "Senyapkan emote",
+    "unmute": "Tampilkan emote",
+    "robbed": "Dirampok, malah bilang makasih.",
+    "tooBroke": "Kantongmu nggak cukup buat ini.",
+    "finished": "Dia sudah habis. Kamu juga.",
+    "basketball": "Nonton basket saja sana.",
+    "google": "Google pun nggak bisa menolongmu.",
+    "whoLetYou": "Siapa yang meloloskanmu ke laga peringkat?",
+    "freePoints": "Makasih poin gratisnya.",
+    "oneHanded": "Aku main pakai satu tangan.",
+    "yawn": "Menguap",
+    "popcorn": "Popcorn",
+    "violin": "Biola mungil",
+    "fakeTears": "Air mata palsu",
+    "slowClap": "Tepuk tangan pelan"
   }
 }

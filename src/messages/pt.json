@@ -4927,5 +4927,23 @@
     "howGood": "Cada partida ranqueada que você termina soma 1.",
     "howBack": "Partidas ranqueadas a terminar para voltar ao verde: {n}",
     "earned": "{delta} de karma"
+  },
+  "emotes": {
+    "title": "Emotes",
+    "mute": "Silenciar emotes",
+    "unmute": "Mostrar emotes",
+    "robbed": "Te roubaram e você ainda agradeceu.",
+    "tooBroke": "Isso não é pro seu bolso.",
+    "finished": "Ele está acabado. E você também.",
+    "basketball": "Vai ver basquete.",
+    "google": "Nem o Google te salva.",
+    "whoLetYou": "Quem deixou você entrar na ranqueada?",
+    "freePoints": "Valeu pelos pontos de graça.",
+    "oneHanded": "Joguei com uma mão só.",
+    "yawn": "Bocejo",
+    "popcorn": "Pipoca",
+    "violin": "Violino minúsculo",
+    "fakeTears": "Lágrimas falsas",
+    "slowClap": "Palmas lentas"
   }
 }

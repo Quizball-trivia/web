@@ -4927,5 +4927,23 @@
     "howGood": "Ogni partita classificata che finisci aggiunge 1.",
     "howBack": "Partite classificate da finire per tornare al verde: {n}",
     "earned": "{delta} karma"
+  },
+  "emotes": {
+    "title": "Emote",
+    "mute": "Silenzia le emote",
+    "unmute": "Mostra le emote",
+    "robbed": "Ti hanno derubato e hai pure ringraziato.",
+    "tooBroke": "Non è roba per le tue tasche.",
+    "finished": "Lui è finito. E pure tu.",
+    "basketball": "Datti al basket.",
+    "google": "Non ti salva nemmeno Google.",
+    "whoLetYou": "Chi ti ha fatto entrare in classificata?",
+    "freePoints": "Grazie per i punti gratis.",
+    "oneHanded": "Ho giocato con una mano sola.",
+    "yawn": "Sbadiglio",
+    "popcorn": "Popcorn",
+    "violin": "Violino minuscolo",
+    "fakeTears": "Lacrime finte",
+    "slowClap": "Applauso lento"
   }
 }

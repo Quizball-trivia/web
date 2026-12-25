@@ -2,9 +2,14 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Lightbulb, Lock, Volume2, VolumeX, WifiOff, X } from 'lucide-react';
+import { Check, Drama, Lightbulb, Lock, Volume2, VolumeX, WifiOff, X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { MessageKey } from '@/lib/i18n/messages';
+import type { AvatarCustomization } from '@/types/game';
+import { AvatarEmote } from '@/features/emotes/AvatarEmote';
+import { EmoteBubble } from '@/features/emotes/EmoteBubble';
+import { EmoteTray } from '@/features/emotes/EmoteTray';
+import { isEmote, isEmoteMove } from '@/features/emotes/emotes';
 import { formatMoney } from '@/features/auction/data';
 import { POS_COLORS, poppins } from '@/features/auction/constants/auction.constants';
 import {
@@ -15,11 +20,9 @@ import {
   markHintSeen,
   priceBands,
   priceInBand,
-  reactionsMuted,
-  setReactionsMuted,
   type HintId,
 } from '../pace';
-import { AUCTION2_REACTIONS, FREE_REACTIONS, POSITIONS, type Auction2Lot, type Auction2Market, type Auction2PriceBand, type Auction2ReactionKind, type Auction2State } from '../types';
+import { FREE_REACTIONS, ROW_REACTIONS, POSITIONS, type Auction2Lot, type Auction2Market, type Auction2PriceBand, type Auction2ReactionKind, type Auction2State } from '../types';
 
 const heavy = { ...poppins, fontWeight: 900 } as const;
 
@@ -99,32 +102,30 @@ export function GuessPanel({ lot, held, scoutPoints, onGuess }: {
   );
 }
 
-const muteListeners = new Set<() => void>();
-const onMuteChange = (listener: () => void) => { muteListeners.add(listener); return () => { muteListeners.delete(listener); }; };
-
-/** Reactions muted on this device: read from the browser (never on the server), and the same on every screen that asks. */
-export function useMutedReactions(): [boolean, (muted: boolean) => void] {
-  const muted = useSyncExternalStore(onMuteChange, reactionsMuted, () => false);
-  const set = (value: boolean) => { setReactionsMuted(value); for (const listener of muteListeners) listener(); };
-  return [muted, set];
-}
-
 /**
  * The three faces everybody has, the word emotes (locked until they are bought) and the mute switch. A sent reaction
- * locks the row for two seconds: the server takes one in that long.
+ * locks the row for two seconds: the server takes one in that long. Whoever has Dark Arts emotes gets a button for them.
  */
-export function ReactionBar({ onReact, muted, onMuted, owned, className = '' }: {
-  onReact: (kind: Auction2ReactionKind) => void;
+export function ReactionBar({ onReact, muted, onMuted, owned, matchId, customization = null, opens = 'up', className = '' }: {
+  /** False: not sent (too soon after the last one). */
+  onReact: (kind: Auction2ReactionKind) => boolean | void;
   muted: boolean;
   onMuted: (muted: boolean) => void;
   /** Everything this manager may send, once he has bought any. */
   owned?: readonly Auction2ReactionKind[];
+  matchId: string;
+  /** This manager's look, for the emotes his avatar acts out. */
+  customization?: AvatarCustomization | null;
+  /** Which way there is room for the emotes. */
+  opens?: 'up' | 'down';
   className?: string;
 }) {
   const { t } = useLocale();
   const [sentAt, setSentAt] = useState(0);
   const [cooling, setCooling] = useState(false);
   const [askedLocked, setAskedLocked] = useState(0);
+  const [trayOpen, setTrayOpen] = useState(false);
+  const emotes = owned?.filter(isEmote) ?? [];
   useEffect(() => {
     if (!sentAt) return;
     const id = window.setTimeout(() => setCooling(false), REACTION_EVERY_MS);
@@ -137,7 +138,7 @@ export function ReactionBar({ onReact, muted, onMuted, owned, className = '' }: 
   }, [askedLocked]);
   return (
     <div className={`relative flex items-center gap-1 ${className}`} role="group" aria-label={t('auction2.reactions')}>
-      {AUCTION2_REACTIONS.map((kind) => {
+      {ROW_REACTIONS.map((kind) => {
         const locked = !(FREE_REACTIONS as readonly string[]).includes(kind) && !owned?.includes(kind);
         const name = t(REACTION_LABEL[kind]);
         return (
@@ -163,6 +164,19 @@ export function ReactionBar({ onReact, muted, onMuted, owned, className = '' }: 
           </motion.button>
         );
       })}
+      {emotes.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setTrayOpen((open) => !open)}
+          aria-expanded={trayOpen}
+          aria-label={t('emotes.title')}
+          title={t('emotes.title')}
+          className={`grid size-8 shrink-0 place-items-center rounded-full border transition ${trayOpen ? 'border-brand-yellow bg-brand-yellow text-black' : 'border-white/10 bg-surface-page-alt/90 text-brand-yellow hover:bg-white/15'}`}
+          data-emote-button
+        >
+          <Drama className="size-4" aria-hidden="true" />
+        </button>
+      )}
       <button
         type="button"
         onClick={() => onMuted(!muted)}
@@ -174,6 +188,17 @@ export function ReactionBar({ onReact, muted, onMuted, owned, className = '' }: 
         {muted ? <VolumeX className="size-4" aria-hidden="true" /> : <Volume2 className="size-4" aria-hidden="true" />}
       </button>
       <AnimatePresence>
+        {trayOpen && emotes.length > 0 && (
+          <motion.div initial={{ opacity: 0, y: 8, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
+            className={`absolute z-20 w-[min(320px,calc(100vw-24px))] ${opens === 'up' ? 'bottom-full right-0 mb-2 origin-bottom-right' : 'left-1/2 top-full -ml-[min(160px,calc(50vw-12px))] mt-2 origin-top'}`}>
+            <EmoteTray owned={emotes} matchId={matchId} customization={customization} className={`overflow-y-auto ${opens === 'up' ? 'max-h-[max(180px,min(56vh,calc(100dvh-380px)))]' : 'max-h-[56vh]'}`}
+              onSend={(kind) => {
+                if (onReact(kind) === false) return false;
+                setSentAt(Date.now()); setCooling(true); setTrayOpen(false);
+                return true;
+              }} />
+          </motion.div>
+        )}
         {askedLocked > 0 && (
           <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} role="status"
             className="absolute bottom-full right-0 z-10 mb-2 flex w-60 items-center gap-2 rounded-2xl border-2 border-brand-yellow/50 bg-surface-page-alt px-3 py-2 text-left text-xs leading-snug text-white shadow-xl" style={poppins}>
@@ -186,8 +211,13 @@ export function ReactionBar({ onReact, muted, onMuted, owned, className = '' }: 
 }
 
 /** One reaction as it shows at a seat (or in a league list): a face, or a called word on its own colour. */
-export function ReactionChip({ kind, large = false }: { kind: Auction2ReactionKind; large?: boolean }) {
+export function ReactionChip({ kind, large = false, customization = null, color }: { kind: Auction2ReactionKind; large?: boolean; /** The sender's look and colour. */ customization?: AvatarCustomization | null; color?: string }) {
   const { t } = useLocale();
+  const [wide] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 720);
+  if (isEmote(kind)) return large
+    ? <EmoteBubble kind={kind} customization={customization} color={color} size={wide ? 116 : 92} />
+    : isEmoteMove(kind) ? <AvatarEmote kind={kind} customization={customization} color={color} size={52} />
+      : <span className="text-xs text-white" style={heavy}>{t(REACTION_LABEL[kind])}</span>;
   const face = REACTION_FACE[kind];
   if (face) return <span className={large ? 'text-4xl drop-shadow-lg @2xl:text-5xl' : 'text-xl'} role="img" aria-label={t(REACTION_LABEL[kind])}>{face}</span>;
   return (

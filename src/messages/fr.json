@@ -4927,5 +4927,23 @@
     "howGood": "Chaque match classé terminé ajoute 1.",
     "howBack": "Matchs classés à finir pour repasser au vert : {n}",
     "earned": "{delta} de karma"
+  },
+  "emotes": {
+    "title": "Emotes",
+    "mute": "Masquer les emotes",
+    "unmute": "Afficher les emotes",
+    "robbed": "On t’a volé, et tu as dit merci.",
+    "tooBroke": "T’as pas les moyens.",
+    "finished": "Il est fini. Et toi aussi.",
+    "basketball": "Reste au basket.",
+    "google": "Même Google ne peut rien pour toi.",
+    "whoLetYou": "Qui t’a laissé entrer en classé ?",
+    "freePoints": "Merci pour les points gratuits.",
+    "oneHanded": "J’ai joué d’une seule main.",
+    "yawn": "Bâillement",
+    "popcorn": "Pop-corn",
+    "violin": "Mini violon",
+    "fakeTears": "Fausses larmes",
+    "slowClap": "Applaudissement lent"
   }
 }

@@ -84,7 +84,7 @@ interface Auction2TournamentScreenProps {
   onSpeed?: (speed: number) => void;
   /** Every emote this manager has, once he has bought any. */
   emotes?: readonly Auction2ReactionKind[];
-  onReact?: (kind: Auction2ReactionKind) => void;
+  onReact?: (kind: Auction2ReactionKind) => boolean | void;
   reactions?: Auction2ReactionPayload[];
 }
 
@@ -225,6 +225,7 @@ export function Auction2TournamentScreen({
             selfSeatId={selfSeat.seatId}
             onSpeed={onSpeed}
             emotes={emotes}
+            selfCustomization={selfCustomization}
             onReact={onReact}
             reactions={reactions}
           />

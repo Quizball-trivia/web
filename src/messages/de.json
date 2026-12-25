@@ -4927,5 +4927,23 @@
     "howGood": "Jedes beendete Ranglistenspiel bringt 1 dazu.",
     "howBack": "Ranglistenspiele bis zum grünen Bereich: {n}",
     "earned": "{delta} Karma"
+  },
+  "emotes": {
+    "title": "Emotes",
+    "mute": "Emotes stummschalten",
+    "unmute": "Emotes anzeigen",
+    "robbed": "Ausgeraubt, und du sagst noch danke.",
+    "tooBroke": "Dafür bist du zu pleite.",
+    "finished": "Der ist fertig. Und du auch.",
+    "basketball": "Bleib beim Basketball.",
+    "google": "Dich rettet nicht mal Google.",
+    "whoLetYou": "Wer hat dich in Ranked gelassen?",
+    "freePoints": "Danke für die Gratispunkte.",
+    "oneHanded": "Ich habe einhändig gespielt.",
+    "yawn": "Gähnen",
+    "popcorn": "Popcorn",
+    "violin": "Winzige Geige",
+    "fakeTears": "Falsche Tränen",
+    "slowClap": "Langsamer Applaus"
   }
 }

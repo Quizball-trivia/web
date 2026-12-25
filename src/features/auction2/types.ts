@@ -1,3 +1,4 @@
+import { EMOTES } from '@/features/emotes/emotes';
 import type { Flair } from '@/features/flair/api';
 import type { Auction2Manager } from './managers';
 import type { Auction2Position } from './positions';
@@ -113,8 +114,10 @@ export interface Auction2Market {
   nextLine: PositionGroup | 'MGR' | null;
 }
 
-/** Three faces everybody has, then the word emotes: locked until bought. */
-export const AUCTION2_REACTIONS = ['applause', 'laugh', 'shock', 'overpaid', 'steal'] as const;
+/** The row of reactions: three faces everybody has, then the word emotes, locked until bought. */
+export const ROW_REACTIONS = ['applause', 'laugh', 'shock', 'overpaid', 'steal'] as const;
+/** Everything a manager can send: the row, and the Dark Arts (features/emotes), shown to whoever has bought them. */
+export const AUCTION2_REACTIONS = [...ROW_REACTIONS, ...EMOTES] as const;
 export const FREE_REACTIONS = ['applause', 'laugh', 'shock'] as const;
 export type Auction2ReactionKind = (typeof AUCTION2_REACTIONS)[number];
 /** A reaction sent to the room, shown at the sender's seat. */

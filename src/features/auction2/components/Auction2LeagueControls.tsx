@@ -4,27 +4,30 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Gauge, Search } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { poppins } from '@/features/auction/constants/auction.constants';
+import type { AvatarCustomization } from '@/types/game';
+import { useMutedEmotes } from '@/features/emotes/mute';
 import { GuestResultsCta } from '@/features/friend/components/GuestResultsCta';
 import { seatOf } from '../logic';
 import { useShownReactions } from '../useShownReactions';
 import { LEAGUE_SPEEDS, REACTION_SHOWN_MS, bestScouts } from '../pace';
 import type { Auction2FinishedPayload, Auction2ReactionKind, Auction2ReactionPayload, Auction2State } from '../types';
-import { SeatAvatar } from './Auction2Bits';
-import { ReactionBar, ReactionChip, useMutedReactions } from './Auction2RoomExtras';
+import { SeatAvatar, seatLook } from './Auction2Bits';
+import { ReactionBar, ReactionChip } from './Auction2RoomExtras';
 
 const heavy = { ...poppins, fontWeight: 900 } as const;
 
 /** What a manager can do about the league besides watch it: react; and, for the host of a friendly table, set how fast it plays. */
-export function LeagueControls({ state, selfSeatId, onSpeed, onReact, reactions, emotes }: {
+export function LeagueControls({ state, selfSeatId, onSpeed, onReact, reactions, emotes, selfCustomization = null }: {
   state: Auction2State;
   selfSeatId: string;
   onSpeed?: (speed: number) => void;
-  onReact?: (kind: Auction2ReactionKind) => void;
+  onReact?: (kind: Auction2ReactionKind) => boolean | void;
   reactions?: Auction2ReactionPayload[];
   emotes?: readonly Auction2ReactionKind[];
+  selfCustomization?: AvatarCustomization | null;
 }) {
   const { t } = useLocale();
-  const [muted, setMuted] = useMutedReactions();
+  const [muted, setMuted] = useMutedEmotes();
   const speed = state.tournamentTimeline.speed ?? 1;
   const host = state.friendly ? seatOf(state, state.hostSeatId ?? null) : null;
   const mine = host?.seatId === selfSeatId;
@@ -47,8 +50,8 @@ export function LeagueControls({ state, selfSeatId, onSpeed, onReact, reactions,
       )}
       {onReact && (
         <div className="flex flex-col items-center gap-1.5">
-          <ReactionBar onReact={onReact} muted={muted} onMuted={setMuted} owned={emotes} />
-          {!muted && <LeagueReactions state={state} reactions={reactions} />}
+          <ReactionBar opens="down" onReact={onReact} muted={muted} onMuted={setMuted} owned={emotes} matchId={state.matchId} customization={selfCustomization} />
+          {!muted && <LeagueReactions state={state} reactions={reactions} selfSeatId={selfSeatId} selfCustomization={selfCustomization} />}
         </div>
       )}
     </div>
@@ -82,10 +85,10 @@ export function StartsIn({ label, remainingMs, big = false }: { label: string; r
 }
 
 /** The league has no room to stand in: a reaction shows here, next to its sender's face and name, for a moment. */
-function LeagueReactions({ state, reactions }: { state: Auction2State; reactions?: Auction2ReactionPayload[] }) {
+function LeagueReactions({ state, reactions, selfSeatId, selfCustomization }: { state: Auction2State; reactions?: Auction2ReactionPayload[]; selfSeatId: string; selfCustomization: AvatarCustomization | null }) {
   const shown = useShownReactions(reactions, REACTION_SHOWN_MS + 600).slice(-4);
   return (
-    <div className="flex h-9 items-center justify-center gap-2" aria-live="polite">
+    <div className="flex min-h-9 flex-wrap items-center justify-center gap-2" aria-live="polite">
       <AnimatePresence>
         {shown.map((entry) => {
           const seat = seatOf(state, entry.seatId);
@@ -99,9 +102,9 @@ function LeagueReactions({ state, reactions }: { state: Auction2State; reactions
               exit={{ opacity: 0, y: -8 }}
               className="flex items-center gap-1.5 rounded-full border border-white/10 bg-black/50 py-0.5 pl-0.5 pr-2.5"
             >
-              <SeatAvatar seat={seat} size={26} />
+              <SeatAvatar seat={seat} size={26} selfCustomization={seat.seatId === selfSeatId ? selfCustomization : null} />
               <span className="max-w-24 truncate text-xs text-white/80">{seat.displayName}</span>
-              <ReactionChip kind={entry.kind} />
+              <ReactionChip kind={entry.kind} customization={seatLook(seat, seat.seatId === selfSeatId ? selfCustomization : null)} />
             </motion.span>
           );
         })}

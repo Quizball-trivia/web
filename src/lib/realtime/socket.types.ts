@@ -2141,6 +2141,9 @@ export interface ClientToServerEvents {
   'room:search_sync': () => void;
   'rank:preview_get': (data: { source: 'room' | 'grid'; matchId: string }) => void;
   'rank:result_get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
+  /** The emotes the player may send in this ranked match: answered with match:emotes. */
+  'match:emotes_get': (data: { source: 'room' | 'grid'; matchId: string }) => void;
+  'match:emote_send': (data: { source: 'room' | 'grid'; matchId: string; kind: import('@/features/emotes/emotes').Emote }) => void;
   'karma:get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
   'karma:vote_start': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
   'karma:vote': (data: { source: 'room' | 'grid' | 'auction'; matchId: string; yes: boolean }) => void;
@@ -2510,6 +2513,9 @@ export interface ServerToClientEvents {
   'room:search_state': (data: RoomSearchStatePayload) => void;
   'rank:preview': (data: RankPreviewPayload) => void;
   'rank:result': (data: RankResultPayload) => void;
+  'match:emotes': (data: { source: 'room' | 'grid'; matchId: string; owned: string[] }) => void;
+  /** One player's emote, sent to both (the sender included). */
+  'match:emote': (data: { source: 'room' | 'grid'; matchId: string; userId: string; kind: string; at: string }) => void;
   'karma:state': (data: KarmaStatePayload) => void;
   /** A vote moved: ask again. */
   'karma:changed': () => void;

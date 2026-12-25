@@ -4927,5 +4927,23 @@
     "howGood": "Cada partido clasificatorio que terminas suma 1.",
     "howBack": "Partidos clasificatorios por terminar para volver al verde: {n}",
     "earned": "{delta} de karma"
+  },
+  "emotes": {
+    "title": "Emotes",
+    "mute": "Silenciar emotes",
+    "unmute": "Mostrar emotes",
+    "robbed": "Te han robado y encima das las gracias.",
+    "tooBroke": "No te llega el bolsillo para esto.",
+    "finished": "Está acabado. Y tú también.",
+    "basketball": "Dedícate al baloncesto.",
+    "google": "A ti no te salva ni Google.",
+    "whoLetYou": "¿Quién te ha dejado jugar partidos clasificatorios?",
+    "freePoints": "Gracias por los puntos gratis.",
+    "oneHanded": "He jugado con una mano.",
+    "yawn": "Bostezo",
+    "popcorn": "Palomitas",
+    "violin": "Violín diminuto",
+    "fakeTears": "Lágrimas falsas",
+    "slowClap": "Aplauso lento"
   }
 }

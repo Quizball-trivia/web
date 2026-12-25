@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { EMOTE_SHOWN_MS, isEmote } from '@/features/emotes/emotes';
 import type { Auction2ReactionKind, Auction2ReactionPayload } from './types';
 
 export interface ShownReaction { key: string; seatId: string; kind: Auction2ReactionKind }
@@ -7,7 +8,7 @@ const keyOf = (reaction: Auction2ReactionPayload) => `${reaction.seatId}|${react
 
 /**
  * The reactions on show now: each stays `shownMs` from when it reached this screen, whatever comes after it, and a
- * manager's new one replaces his last. What was sent before the screen opened is not shown as if it were new.
+ * manager's new one replaces his last. A Dark Arts emote is a sentence or a small scene: it stays longer. What was sent before the screen opened is not shown as if it were new.
  */
 export function useShownReactions(reactions: readonly Auction2ReactionPayload[] | undefined, shownMs: number): ShownReaction[] {
   const [shown, setShown] = useState<ShownReaction[]>([]);
@@ -25,7 +26,7 @@ export function useShownReactions(reactions: readonly Auction2ReactionPayload[] 
       const timer = window.setTimeout(() => {
         timers.current.delete(timer);
         setShown((now) => now.filter((entry) => entry.key !== key));
-      }, shownMs);
+      }, isEmote(reaction.kind) ? Math.max(shownMs, EMOTE_SHOWN_MS) : shownMs);
       timers.current.add(timer);
     }
   }, [reactions, shownMs]);

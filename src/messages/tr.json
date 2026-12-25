@@ -4927,5 +4927,23 @@
     "howGood": "Bitirdiğin her dereceli maç 1 ekler.",
     "howBack": "Yeşile dönmek için bitirilecek dereceli maç: {n}",
     "earned": "{delta} karma"
+  },
+  "emotes": {
+    "title": "İfadeler",
+    "mute": "İfadeleri kapat",
+    "unmute": "İfadeleri göster",
+    "robbed": "Soyuldun, bir de teşekkür ettin.",
+    "tooBroke": "Bu senin cebini aşar.",
+    "finished": "O bitmiş. Sen de öyle.",
+    "basketball": "Sen basketbola bak.",
+    "google": "Seni Google bile kurtaramaz.",
+    "whoLetYou": "Seni sıralamalıya kim aldı?",
+    "freePoints": "Bedava puanlar için sağ ol.",
+    "oneHanded": "Tek elle oynadım.",
+    "yawn": "Esneme",
+    "popcorn": "Patlamış mısır",
+    "violin": "Minik keman",
+    "fakeTears": "Sahte gözyaşı",
+    "slowClap": "Yavaş alkış"
   }
 }

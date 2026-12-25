@@ -4927,5 +4927,23 @@
     "howGood": "Every ranked match you finish adds 1.",
     "howBack": "Ranked matches to finish to be green again: {n}",
     "earned": "{delta} karma"
+  },
+  "emotes": {
+    "title": "Emotes",
+    "mute": "Mute emotes",
+    "unmute": "Show emotes",
+    "robbed": "Robbed, and you said thanks.",
+    "tooBroke": "You're too broke for this.",
+    "finished": "He's finished. So are you.",
+    "basketball": "Stick to basketball.",
+    "google": "Even Google can't save you.",
+    "whoLetYou": "Who let you into ranked?",
+    "freePoints": "Thanks for the free points.",
+    "oneHanded": "I played one-handed.",
+    "yawn": "Yawn",
+    "popcorn": "Popcorn",
+    "violin": "Tiny violin",
+    "fakeTears": "Fake tears",
+    "slowClap": "Slow clap"
   }
 }

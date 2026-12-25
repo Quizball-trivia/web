@@ -22,6 +22,7 @@ import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { squadCount } from '../logic';
 import { REACTION_SHOWN_MS, saleVerdict } from '../pace';
 import { useShownReactions } from '../useShownReactions';
+import { isEmote } from '@/features/emotes/emotes';
 import { ReactionChip } from './Auction2RoomExtras';
 import { SALE_LANDS_S, beatenSlump, confettiBurst, hashSeed, runnerUpSeatId } from '../saleMoment';
 import { styleEffect, styleName } from '../managers';
@@ -141,6 +142,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const figures = useRef<(HTMLDivElement | null)[]>([]);
   const labels = useRef<(HTMLDivElement | null)[]>([]);
   const bubbles = useRef<(HTMLDivElement | null)[]>([]);
+  const root = useRef<HTMLDivElement | null>(null);
   const reacts = useRef<(HTMLDivElement | null)[]>([]);
   const charges = useRef<(HTMLDivElement | null)[]>([]);
   const shownReactions = useShownReactions(reactions, REACTION_SHOWN_MS);
@@ -290,9 +292,14 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       // A reaction floats over the manager's head, on the side his bid is not called from.
       const react = reacts.current[index];
       if (react) {
-        react.style.transform = layout.squad
+        // (A long line at the end of the row stays on the screen.)
+        const half = react.offsetWidth / 2 + 6;
+        const overHead = Math.min(Math.max(head.x, half), Math.max(half, (root.current?.clientWidth ?? 1e4) - half));
+        // Beside his head where the board leaves no room above it; a line or an acted emote is too wide for that, and goes over the board.
+        const emote = isEmote(react.firstElementChild?.getAttribute('data-auction-reaction') ?? '');
+        react.style.transform = layout.squad && !emote
           ? `translate3d(${(head.x + (feet.y - head.y) * 0.2).toFixed(1)}px, ${(head.y - (feet.y - head.y) * 0.02).toFixed(1)}px, 0) translate(0, -50%)`
-          : `translate3d(${head.x.toFixed(1)}px, ${(head.y - (feet.y - head.y) * 0.16).toFixed(1)}px, 0) translate(-50%, -100%)`;
+          : `translate3d(${overHead.toFixed(1)}px, ${(head.y - (feet.y - head.y) * 0.16).toFixed(1)}px, 0) translate(-50%, -100%)`;
       }
     });
     const hang = (el: HTMLDivElement | null, rect: WallRect | null, width: number) => {
@@ -316,7 +323,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const footballer = lot?.footballer ?? null;
   const verdict = lot ? saleVerdict(state, lot) : null;
   return (
-    <div className={fill ? 'absolute inset-0 isolate overflow-hidden bg-surface-page-alt' : 'relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-white/10 bg-surface-page-alt sm:aspect-[16/7]'}>
+    <div ref={root} className={fill ? 'absolute inset-0 isolate overflow-hidden bg-surface-page-alt' : 'relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-white/10 bg-surface-page-alt sm:aspect-[16/7]'}>
       <AuctionRoomScene stage={stage} count={seats.length} />
 
       {/* The lot, hanging in its frame on the back wall. */}
@@ -509,7 +516,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
                   transition={{ duration: 0.45, ease: 'easeOut' }}
                   data-auction-reaction={shown.kind}
                 >
-                  <ReactionChip kind={shown.kind} large />
+                  <ReactionChip kind={shown.kind} large customization={customizations[index]} color={colors[index]} />
                 </motion.div>
               )}
             </AnimatePresence>

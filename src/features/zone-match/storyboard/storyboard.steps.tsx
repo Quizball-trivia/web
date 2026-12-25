@@ -99,7 +99,8 @@ function kick(b: MatchBuilder, shooterRight: boolean, keeperRight: boolean, keep
   const shooter = b.state.possession.attacker;
   const keeper = shooter === 'player' ? 'opponent' : 'player';
   const [first, firstRight, second, secondRight] = keeperFirst ? [keeper, keeperRight, shooter, shooterRight] as const : [shooter, shooterRight, keeper, keeperRight] as const;
-  b.wait(1200).answer(first, firstRight).wait(1500).answer(second, secondRight).wait(600).advance();
+  // (After the reading time: an answer before it does not count.)
+  b.wait(2500).answer(first, firstRight).wait(1500).answer(second, secondRight).wait(600).advance();
   if (frames) b.snap();
   b.wait(4200).advance();
   if (frames) b.snap();
