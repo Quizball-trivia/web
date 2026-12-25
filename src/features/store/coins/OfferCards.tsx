@@ -177,11 +177,12 @@ function BundleOffer({ chest, offer, price, disabled, tease = false, index = 0, 
           <span className="flex flex-col items-start gap-1.5">
             <span className="text-[clamp(18px,5cqw,28px)] uppercase [overflow-wrap:anywhere]" style={{ ...H, fontWeight: 800, lineHeight: 1.05 }}>{name}</span>
             {look?.subtitle && <span className="text-[clamp(11px,2.6cqw,14px)] font-semibold leading-tight text-white/80 [overflow-wrap:anywhere]">{look.subtitle}</span>}
+            {/* A Fan Kit without a club isn't "once per account": setting a club opens the next one, so it says nothing. */}
             {/* A claimed bundle says so here and has no price: its label is a sentence in some languages, too long for the button. */}
-            {(claimed || offer?.limit) && (
+            {(claimed || (offer?.limit && !(offer.fanKit && !offer.fanKit.club))) && (
               <span className="flex items-center gap-1 rounded-full bg-black/35 px-2 py-1 text-[10px] uppercase text-white sm:text-[11px]" style={H}>
                 {claimed && <Check aria-hidden size={12} strokeWidth={3} />}
-                {t(claimed ? "store.rm.claimed" : offer?.limit === "season" ? "store.rm.onceSeasonTag" : offer?.fanKit?.club ? "store.rm.onceClubTag" : "store.rm.onceTag")}
+                {t(claimed ? "store.rm.claimed" : offer?.limit === "season" ? "store.rm.onceSeasonTag" : offer?.fanKit ? "store.rm.onceClubTag" : "store.rm.onceTag")}
               </span>
             )}
           </span>

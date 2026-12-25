@@ -22,12 +22,12 @@ function ShirtRow({ title, note, code, tiles, active, pick, disabled, onTap }: {
       <div className="flex flex-wrap items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] text-white/55" style={H}>
         {title}{code && <CountryFlag code={code} className="text-[12px]" />}{note && <span className="text-brand-yellow">· {note}</span>}
       </div>
-      <div className="mt-2 grid gap-2" style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }} {...(pick ? { role: "radiogroup", "aria-label": title } : {})}>
+      <div className="mt-2 grid gap-2" style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }} {...(pick ? { role: "group", "aria-label": title } : {})}>
         {tiles.map((tile) => {
           const on = active === tile.slug;
           return (
             <button key={tile.slug} type="button" disabled={disabled} onClick={() => onTap(tile.slug)} data-fan-shirt={tile.slug}
-              {...(pick ? { role: "radio", "aria-checked": on } : { "aria-pressed": on })}
+              aria-pressed={on}
               className={cn("flex min-w-0 flex-col items-center rounded-[12px] border-2 px-1 py-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
                 on ? "bg-white/10" : "bg-white/[0.04] hover:bg-white/10", on && pick ? "border-brand-yellow" : on ? "border-white/40" : "border-transparent")}>
               {/* eslint-disable-next-line @next/next/no-img-element -- flat jersey art, as the store shows it. */}

@@ -8,7 +8,7 @@ import samples from "../coins/fanKitSamples.json";
 // The bundles on top of the Store (owner 12-21, where the Season Pass ticket was) from the same shop as the Coins
 // section, one sheet, sold once: the Fan Kit (owner 12-25), and bundles of the older kind (the Starter Kit and Season
 // Set, off sale now) with invented rows.
-const mocks = vi.hoisted(() => ({ fan: null as null | "full" | "uk", claimed: false, search: "", params: "", purchase: null as unknown, broken: false, loading: false, checkout: vi.fn(), refetch: vi.fn(), replace: vi.fn(), toastSuccess: vi.fn() }));
+const mocks = vi.hoisted(() => ({ fan: null as null | "full" | "uk" | "nation", claimed: false, search: "", params: "", purchase: null as unknown, broken: false, loading: false, checkout: vi.fn(), refetch: vi.fn(), replace: vi.fn(), toastSuccess: vi.fn() }));
 
 const product = (slug: string, type: string, priceCents: number, metadata: unknown): StoreProductDTO => ({
   id: `${slug}-id`, slug, type: type as StoreProductDTO["type"], name: { en: slug }, description: {}, priceCents,
@@ -304,11 +304,11 @@ describe("the Fan Kit", () => {
     mocks.checkout.mockResolvedValue({ url: "#paid" });
     const { container } = renderStore();
     fireEvent.click(card(container));
-    expect(shirt("avatar_jersey_boca_juniors")).toHaveAttribute("aria-checked", "true");
+    expect(shirt("avatar_jersey_boca_juniors")).toHaveAttribute("aria-pressed", "true");
     expect(document.querySelector("[data-rm-worth]")).toHaveTextContent('{"count":"36,000"}');
     fireEvent.click(shirt("avatar_jersey_boca_juniors_retro"));
-    expect(shirt("avatar_jersey_boca_juniors_retro")).toHaveAttribute("aria-checked", "true");
-    expect(shirt("avatar_jersey_argentina")).toHaveAttribute("aria-checked", "true");
+    expect(shirt("avatar_jersey_boca_juniors_retro")).toHaveAttribute("aria-pressed", "true");
+    expect(shirt("avatar_jersey_argentina")).toHaveAttribute("aria-pressed", "true");
     expect(document.querySelector("[data-rm-look]")).toHaveAttribute("data-rm-look", "avatar_jersey_boca_juniors_retro");
     expect(document.querySelector('[data-chest-line="avatar_jersey_boca_juniors"]')).toBeNull();
     fireEvent.click(document.querySelector("[data-rm-continue]")!);
@@ -327,6 +327,13 @@ describe("the Fan Kit", () => {
     fireEvent.click(shirt("avatar_jersey_arsenal"));
     expect(document.querySelector('[data-chest-line="avatar_jersey_arsenal"]')).toHaveTextContent("store.rm.fan.ownedNote");
     expect(document.querySelector("[data-rm-worth]")).toHaveTextContent("56,000");
+  });
+
+  it("without a club says nothing about once: a club set later opens another kit", () => {
+    mocks.fan = "nation";
+    const { container } = renderStore();
+    expect(card(container)).toHaveTextContent("store.rm.fanKit");
+    expect(card(container)).not.toHaveTextContent("store.rm.once");
   });
 
   it("can't be bought twice for one club", () => {

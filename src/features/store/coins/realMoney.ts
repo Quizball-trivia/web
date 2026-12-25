@@ -32,9 +32,11 @@ export function useRealMoneyOffers(enabled: boolean, standard = false) {
   if (process.env.NEXT_PUBLIC_NATIVE_APP === "1") standard = true;
   const signedIn = useAuthStore((s) => s.status === "authenticated");
   const userId = useAuthStore((s) => s.user?.id ?? null);
+  const club = useAuthStore((s) => s.user?.favorite_club ?? null);
+  const country = useAuthStore((s) => s.user?.country ?? null);
   return useQuery({
-    // Per account: a quote (owned items) belongs to one buyer.
-    queryKey: [...REAL_MONEY_OFFERS_KEY, userId, standard ? "standard" : "local"],
+    // Per account: a quote (owned items) belongs to one buyer, and the Fan Kit in it to their club and country.
+    queryKey: [...REAL_MONEY_OFFERS_KEY, userId, club, country, standard ? "standard" : "local"],
     queryFn: () => apiFetch("get", "/api/v1/store/real-money/offers", standard ? { query: { tier: "standard" } } : {}),
     enabled: enabled && signedIn,
     staleTime: 30_000,
@@ -357,7 +359,11 @@ export function bundleReceipt(purchase: Pick<RealMoneyPurchase, "productSlug" | 
   const drawn = chest ? linesWithPick(chest, purchase.quote.choice).filter((line): line is ItemLine => line.kind !== "coins" && granted.has(line.slug)) : [];
   const missing = [...granted].filter((slug) => !drawn.some((line) => line.slug === slug));
   const found = missing.flatMap((slug) => itemLine(products.find((p) => p.slug === slug)) ?? lineFromSlug(slug) ?? []);
-  return { tier, kit: purchase.quote.kit ?? null, entries: [{ line: { kind: "coins", coins: result.coins } }, ...[...drawn, ...found].map((line) => ({ line, convertedTo: converted.get(line.slug) }))] };
+  // A Fan Kit in the order it was sold, whatever the offer is now: the club's shirt first, the one the player is dressed in.
+  const order = purchase.quote.kit ? purchase.quote.items.map((item) => item.slug) : [];
+  const place = (line: ItemLine) => (order.includes(line.slug) ? order.indexOf(line.slug) : order.length);
+  const lines = [...drawn, ...found].sort((a, b) => place(a) - place(b));
+  return { tier, kit: purchase.quote.kit ?? null, entries: [{ line: { kind: "coins", coins: result.coins } }, ...lines.map((line) => ({ line, convertedTo: converted.get(line.slug) }))] };
 }
 
 /** Bundle items the quote pays as coins because the buyer owns them (slug → coins). */

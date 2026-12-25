@@ -268,4 +268,11 @@ describe("the Fan Kit (offers as the server sends them)", () => {
     expect(slugs(receipt!.entries.map((e) => e.line))).toEqual(["coins", ...quote.items.map((i) => i.slug)]);
     expect(quote.items.some((i) => i.slug === "avatar_jersey_arsenal")).toBe(false);
   });
+
+  it("the receipt keeps the order it was sold in after a club change, so the club's shirt is worn first", () => {
+    const quote = OFFERS.full.quote;
+    const changed = chestsFrom([...CATALOGUE, KIT], new Map([["s3_fan_kit", { ...OFFERS.full, fanKit: OFFERS.nation.fanKit }]]));
+    const receipt = bundleReceipt({ productType: "chest", productSlug: "s3_fan_kit", quote }, { coins: 10000, items: [...quote.items].reverse(), converted: [] }, changed, []);
+    expect(slugs(receipt!.entries.map((e) => e.line))).toEqual(["coins", ...quote.items.map((i) => i.slug)]);
+  });
 });
