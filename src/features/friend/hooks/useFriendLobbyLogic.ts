@@ -740,7 +740,6 @@ export function useFriendLobbyLogic({
     newRoomDuelGame,
     newRoomRoomGame,
     newRoomGameMode,
-    newRoomCode,
     normalizedRoomCode,
     pendingLobbyHandoffCode,
     roomCode,
