@@ -9,6 +9,7 @@ import { QuizMatchShowdown } from "@/features/showdown/QuizMatchShowdown";
 import { RankedCategoryBlockingScreen } from "@/features/play/RankedCategoryBlockingScreen";
 import { RealtimeResultsScreen } from "./RealtimeResultsScreen";
 import { ManualAdSlot } from '@/features/ads/ManualAdSlot';
+import { SponsorCardSlot } from '@/features/ads/sponsors/SponsorCards';
 import type { MatchResultSummary } from "./results/results.types";
 import { CancelledMatchScreen } from "./CancelledMatchScreen";
 import { RealtimePossessionMatchScreen } from "@/features/possession/RealtimePossessionMatchScreen";
@@ -814,7 +815,7 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
 
       return (
         <RealtimeResultsScreen
-          afterActionsSlot={<ManualAdSlot placement="results" />}
+          afterActionsSlot={<SponsorCardSlot position="result" fallback={<ManualAdSlot placement="results" />} />}
           {...matchSummary}
           matchType={matchType}
           cancelledNoContest={final?.cancelledNoContest === true}
