@@ -131,7 +131,7 @@ export function BillingScreen() {
 
       {cardReturn?.state === "waiting" ? <div className="note" role="status">Payment received. We are adding it to your balance; this takes a few seconds.</div> : null}
       {cardReturn?.state === "done" ? <div className="note good" role="status">Payment received{cardReturn.addedCents ? <>: <b>{usd(cardReturn.addedCents)}</b> is in your balance</> : ". Your balance is up to date"}.</div> : null}
-      {cardReturn?.state === "slow" ? <div className="note warn" role="status">Your payment went through, but it has not reached your balance yet. This can take a few minutes: reload this page shortly. If it is still missing after ten minutes, write to <a href="mailto:partners@quizball.io">partners@quizball.io</a>.</div> : null}
+      {cardReturn?.state === "slow" ? <div className="note warn" role="status">Your payment went through, but it has not reached your balance yet. This can take a few minutes: reload this page shortly. If it is still missing after ten minutes, write to <a href="mailto:nika@quizball.io">nika@quizball.io</a>.</div> : null}
       {cardReturn?.state === "cancelled" ? <div className="note" role="status">The card payment was not completed. Nothing was charged.</div> : null}
 
       <div className="grid g3">

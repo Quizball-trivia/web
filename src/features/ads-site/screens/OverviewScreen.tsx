@@ -122,7 +122,7 @@ export function OverviewScreen() {
             <p className="small muted" style={{ marginTop: 10 }}>
               {waiting
                 ? <>You can build a campaign, see its estimate and save it as a draft now. Submitting opens when the business check is done{arriving ? <>, and your <b>{usd(arriving)} pilot credit</b> arrives at the same moment</> : null}.</>
-                : "This account cannot book right now. Write to partners@quizball.io."}
+                : "This account cannot book right now. Write to nika@quizball.io."}
             </p>
           )}
         </div>

@@ -61,7 +61,7 @@ export function PublicFooter() {
   return (
     <footer className="foot">
       <span>QuizBall Ads · sponsor placements in QuizBall, the football trivia game.</span>
-      <span><a href="mailto:partners@quizball.io">partners@quizball.io</a> · <a href="https://quizball.io" rel="noopener">quizball.io</a></span>
+      <span><a href="mailto:nika@quizball.io">nika@quizball.io</a> · <a href="https://quizball.io" rel="noopener">quizball.io</a></span>
     </footer>
   );
 }
@@ -143,7 +143,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <SideNav />
         <main className="main" id="main">
           {session.account?.advertiser.status === "blocked" ? (
-            <div className="note bad" role="alert">This ad account is on hold. Write to <a href="mailto:partners@quizball.io">partners@quizball.io</a> and we will sort it out.</div>
+            <div className="note bad" role="alert">This ad account is on hold. Write to <a href="mailto:nika@quizball.io">nika@quizball.io</a> and we will sort it out.</div>
           ) : null}
           {children}
         </main>
