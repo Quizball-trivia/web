@@ -57,18 +57,24 @@ export function deviceOf(ua: string, width: number, touchPoints = 0): SponsorDev
   return width > 0 && width <= 640 ? 'phone' : 'computer';
 }
 
-interface Pending { game: string; counts: Map<string, number> }
+interface Pending { game: string; token: string; counts: Map<string, number> }
 const queue = new Map<string, Pending>();
 const counted = new Map<string, Set<string>>();
 let timer: ReturnType<typeof setTimeout> | null = null;
 let listening = false;
+let token: string | null = null;
+
+/** The `token` of the sponsors being shown (from `/serve`); the server ignores events without it. Null: report nothing. */
+export function setSponsorToken(next: string | null): void {
+  token = next || null;
+}
 
 const keyOf = (lineId: string, type: SponsorEventType) => `${type}\u0000${lineId}`;
 
 /** Queues one event. `impression` is kept to one per line per session here too (the server dedupes as well). */
 export function reportSponsorEvent(session: SponsorSession, lineId: string, type: SponsorEventType, value = 1): void {
   try {
-    if (!adsEnabled() || typeof window === 'undefined' || !lineId) return;
+    if (!adsEnabled() || typeof window === 'undefined' || !lineId || !token) return;
     if (type === 'impression') {
       let seen = counted.get(session.id);
       if (!seen) {
@@ -83,9 +89,10 @@ export function reportSponsorEvent(session: SponsorSession, lineId: string, type
     if (!(amount > 0) || !Number.isFinite(amount)) return;
     let pending = queue.get(session.id);
     if (!pending) {
-      pending = { game: session.game, counts: new Map() };
+      pending = { game: session.game, token, counts: new Map() };
       queue.set(session.id, pending);
     }
+    pending.token = token;
     const key = keyOf(lineId, type);
     pending.counts.set(key, type === 'impression' ? 1 : (pending.counts.get(key) ?? 0) + amount);
     listen();
@@ -96,8 +103,8 @@ export function reportSponsorEvent(session: SponsorSession, lineId: string, type
 type WireEvent = { lineId: string; type: SponsorEventType; value?: number };
 
 /** The queue as request bodies: one or more per session, at most 40 events each, `time` summed per line. */
-export function drainSponsorEvents(): { session: string; game: string; events: WireEvent[] }[] {
-  const out: { session: string; game: string; events: WireEvent[] }[] = [];
+export function drainSponsorEvents(): { session: string; game: string; token: string; events: WireEvent[] }[] {
+  const out: { session: string; game: string; token: string; events: WireEvent[] }[] = [];
   for (const [session, pending] of queue) {
     const events: WireEvent[] = [];
     for (const [key, amount] of pending.counts) {
@@ -107,7 +114,7 @@ export function drainSponsorEvents(): { session: string; game: string; events: W
         for (let left = Math.round(amount * 10) / 10; left > 0.049; left -= MAX_TIME_S) events.push({ lineId, type, value: Math.round(Math.min(left, MAX_TIME_S) * 10) / 10 });
       } else for (let i = 0; i < amount; i += 1) events.push({ lineId, type });
     }
-    for (let i = 0; i < events.length; i += MAX_EVENTS) out.push({ session, game: pending.game, events: events.slice(i, i + MAX_EVENTS) });
+    for (let i = 0; i < events.length; i += MAX_EVENTS) out.push({ session, game: pending.game, token: pending.token, events: events.slice(i, i + MAX_EVENTS) });
   }
   queue.clear();
   return out;
@@ -131,7 +138,7 @@ export function flushSponsorEvents(): void {
     if (queue.size === 0) return;
     const viewer = sponsorViewerId();
     const device = deviceOf(navigator.userAgent, window.innerWidth, navigator.maxTouchPoints);
-    for (const batch of drainSponsorEvents()) send(JSON.stringify({ viewer, session: batch.session, game: batch.game, device, events: batch.events }));
+    for (const batch of drainSponsorEvents()) send(JSON.stringify({ token: batch.token, viewer, session: batch.session, game: batch.game, device, events: batch.events }));
   } catch { /* counting must never break the game */ }
 }
 
@@ -151,4 +158,5 @@ export function resetSponsorReporter(): void {
   queue.clear();
   counted.clear();
   memoryViewer = null;
+  token = null;
 }

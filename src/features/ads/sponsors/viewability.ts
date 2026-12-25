@@ -168,7 +168,9 @@ export type BoardEvent = { lineId: string; type: 'impression' | 'show' | 'time';
 export function createBoardTracker(emit: (event: BoardEvent) => void) {
   const impressed = new Set<string>();
   let run: { lineId: string; turn: number; counted: boolean } | null = null;
+  /** Seconds in view since the first sample of this unbroken stretch (that sample itself is second 0). */
   let held = 0;
+  let viewing = false;
   return {
     /**
      * One sample. `lineId`: the sponsor on the boards (null: a house slot); `turn`: the loop's slot counter;
@@ -179,13 +181,22 @@ export function createBoardTracker(emit: (event: BoardEvent) => void) {
       if (!lineId) {
         run = null;
         held = 0;
+        viewing = false;
         return;
       }
       if (!run || run.lineId !== lineId || (turn !== run.turn && turn !== run.turn + 1)) {
         run = { lineId, turn, counted: false };
         held = 0;
+        viewing = false;
       } else run.turn = turn;
       if (!live || !viewable || !(dt > 0) || dt > VIEW.maxGapS) {
+        held = 0;
+        viewing = false;
+        return;
+      }
+      // The first sample in view after a break starts the stretch: the time before it was not seen to be in view.
+      if (!viewing) {
+        viewing = true;
         held = 0;
         return;
       }
@@ -203,6 +214,7 @@ export function createBoardTracker(emit: (event: BoardEvent) => void) {
     /** The frame loop stopped for a while (or the screen changed): the continuous second starts again. */
     interrupt() {
       held = 0;
+      viewing = false;
     },
   };
 }

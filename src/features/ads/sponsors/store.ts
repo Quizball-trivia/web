@@ -9,10 +9,13 @@
 import { useSyncExternalStore } from 'react';
 import { apiFetch } from '@/lib/api/client';
 import { parseSponsorFeed, type SponsorCard, type SponsorCardPosition, type SponsorFeed } from './feed';
-import { adsEnabled } from './flag';
+import { adsEnabled, adsFlagOn } from './flag';
+import { setSponsorToken } from './reporter';
 
 const SERVE_PATH = '/api/v1/ads/serve';
 const REFRESH_MS = 10 * 60_000;
+/** After a failed ask, the next one may go this soon. */
+const RETRY_MS = 60_000;
 const TIMEOUT_MS = 8_000;
 
 /** `settled`: an answer (or a failure) has arrived at least once, so "no sponsor" is final for now. */
@@ -25,6 +28,7 @@ const listeners = new Set<() => void>();
 
 function set(next: State) {
   state = next;
+  setSponsorToken(next.feed?.token || null);
   listeners.forEach((listener) => {
     try { listener(); } catch { /* one listener must not stop the others */ }
   });
@@ -40,10 +44,13 @@ export function ensureSponsors(now: number = Date.now()): void {
   inFlight = true;
   const abort = new AbortController();
   const timeout = setTimeout(() => abort.abort(), TIMEOUT_MS);
-  // Signed-in players send their token (the server gives QuizBall Club members boards but no cards).
   Promise.resolve()
     .then(() => get('get', SERVE_PATH, { signal: abort.signal }))
-    .then((data) => set({ feed: parseSponsorFeed(data), settled: true }), () => set({ feed: null, settled: true }))
+    .then((data) => set({ feed: parseSponsorFeed(data), settled: true }), () => {
+      // A failure is asked about again after a minute, not after the ten a good answer lasts.
+      askedAt = now - REFRESH_MS + RETRY_MS;
+      set({ feed: null, settled: true });
+    })
     .finally(() => {
       clearTimeout(timeout);
       inFlight = false;
@@ -63,7 +70,7 @@ export function subscribeSponsors(listener: () => void): () => void {
 const snapshot = () => (adsEnabled() ? state : OFF);
 // Before the page has asked, a flagged-on server render shows neither a sponsor nor the fallback (no flash of either).
 const PENDING: State = { feed: null, settled: false };
-const serverSnapshot = () => (adsEnabled() ? PENDING : OFF);
+const serverSnapshot = () => (adsFlagOn() ? PENDING : OFF);
 
 /** The sponsors, for React. Asking is the caller's job (`ensureSponsors` in an effect). */
 export function useSponsorState(): State {

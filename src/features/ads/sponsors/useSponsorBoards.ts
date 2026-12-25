@@ -14,7 +14,7 @@ import * as THREE from 'three';
 import { sponsorFace, type SponsorPanel } from './boardPanels';
 import { creativeKey, type SponsorFeed, type SponsorSlot } from './feed';
 import { adsEnabled } from './flag';
-import { slotAt } from './loop';
+import { loopSlots, slotAt } from './loop';
 import { newSponsorSession, reportSponsorEvent, type SponsorSession } from './reporter';
 import { ensureSponsors, getSponsors, subscribeSponsors } from './store';
 import { VIEW, boardArea, createBoardTracker, createGraceGate, inView, type BoardEvent } from './viewability';
@@ -31,6 +31,7 @@ export interface BoardShape {
 }
 
 interface Face {
+  /** The creative (the first slot that used it; every slot with this face draws the same). */
   slot: SponsorSlot;
   /** One texture per board (boards of a length share one). */
   textures: THREE.Texture[];
@@ -43,7 +44,7 @@ const _cam: [number, number, number] = [0, 0, 0];
 function createRuntime(shape: BoardShape) {
   const faces = new Map<string, Face>();
   /** The served loop with a face per slot (null: a house slot); null while no sponsor has a board slot. */
-  let loop: { spec: SponsorFeed['loop']; slots: (Face | null)[] } | null = null;
+  let loop: { spec: SponsorFeed['loop']; slots: ({ face: Face; lineId: string } | null)[] } | null = null;
   /** Wall-clock phase of the loop, fixed at the first frame: no sponsor is favoured by always being first up. */
   let phase: number | null = null;
   let session: SponsorSession | null = null;
@@ -84,11 +85,7 @@ function createRuntime(shape: BoardShape) {
       faces.delete(key);
     }
     for (const [key, slot] of wanted) {
-      const known = faces.get(key);
-      if (known) {
-        known.slot = slot;
-        continue;
-      }
+      if (faces.has(key)) continue;
       // The name first; the logo takes over once (and only if) its image arrives.
       const face: Face = { slot, textures: build(sponsorFace(slot, null)), image: null };
       faces.set(key, face);
@@ -111,11 +108,11 @@ function createRuntime(shape: BoardShape) {
       image.src = slot.imageUrl;
     }
     loop = feed && wanted.size > 0
-      ? { spec: feed.loop, slots: feed.boards.map((slot) => (slot ? faces.get(creativeKey(slot)) ?? null : null)) }
+      ? { spec: feed.loop, slots: loopSlots(feed.boards, (slot) => faces.get(creativeKey(slot))) }
       : null;
   }
 
-  function sample(nowMs: number, t: number, scroll: number, turn: number, face: Face | null, camera: THREE.Camera, meshes: readonly (THREE.Object3D | null)[], groups: readonly (THREE.Object3D | null)[]) {
+  function sample(nowMs: number, t: number, scroll: number, turn: number, lineId: string | null, camera: THREE.Camera, meshes: readonly (THREE.Object3D | null)[], groups: readonly (THREE.Object3D | null)[]) {
     const dt = (nowMs - lastSample) / 1000;
     lastSample = nowMs;
     gate.tick((nowMs - mountedAt) / 1000);
@@ -125,7 +122,7 @@ function createRuntime(shape: BoardShape) {
     lastT = t;
     if (!hidden) ensureSponsors();
     let area = 0;
-    if (face && live) {
+    if (lineId && live) {
       const e = camera.matrixWorld.elements;
       _cam[0] = e[12]!;
       _cam[1] = e[13]!;
@@ -138,7 +135,7 @@ function createRuntime(shape: BoardShape) {
         area += boardArea(_mvp.elements, mesh.matrixWorld.elements, _cam, shape.lens[i]!, shape.height, scroll, shape.faceLen, shape.panelsPerFace);
       }
     }
-    tracker.sample({ lineId: face ? face.slot.lineId : null, turn, viewable: inView(area), dt, live });
+    tracker.sample({ lineId, turn, viewable: inView(area), dt, live });
   }
 
   return {
@@ -170,10 +167,11 @@ function createRuntime(shape: BoardShape) {
       if (!loop) return null;
       phase ??= Date.now() / 1000 - t;
       const { turn, index } = slotAt(t + phase, loop.spec);
-      const face = loop.slots[index] ?? null;
+      const slot = loop.slots[index] ?? null;
       const nowMs = performance.now();
-      if (nowMs - lastSample >= VIEW.sampleMs) sample(nowMs, t, scroll, turn, face, camera, meshes, groups);
-      if (!face) return null;
+      if (nowMs - lastSample >= VIEW.sampleMs) sample(nowMs, t, scroll, turn, slot ? slot.lineId : null, camera, meshes, groups);
+      if (!slot) return null;
+      const face = slot.face;
       // Boards of a length share a texture: the same offset twice is harmless.
       for (const texture of face.textures) texture.offset.x = scroll;
       return face.textures;

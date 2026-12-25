@@ -18,3 +18,14 @@ export function slotAt(t: number, loop: LoopSpec): { turn: number; index: number
 export function sponsorAt(t: number, loop: LoopSpec, boards: readonly (SponsorSlot | null)[]): SponsorSlot | null {
   return boards[slotAt(t, loop).index] ?? null;
 }
+
+/**
+ * The loop as the boards run it: for each slot the face to draw and the line it is counted for. Two lines may share a
+ * creative (one face, drawn once), but a view in a slot always belongs to that slot's own line.
+ */
+export function loopSlots<F>(boards: readonly (SponsorSlot | null)[], faceOf: (slot: SponsorSlot) => F | undefined): ({ face: F; lineId: string } | null)[] {
+  return boards.map((slot) => {
+    const face = slot ? faceOf(slot) : undefined;
+    return slot && face !== undefined ? { face, lineId: slot.lineId } : null;
+  });
+}

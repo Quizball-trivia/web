@@ -110,9 +110,10 @@ describe('counting', () => {
     return { events, tracker, feed, of, time };
   };
 
-  it('one continuous second in view is the impression', () => {
+  it('one continuous second in view is the impression: six samples 200 ms apart, not five', () => {
     const t = run();
-    t.feed(4);
+    // The first sample in view is second 0; the fifth is 0.8 s later.
+    t.feed(5);
     expect(t.events).toEqual([]);
     t.feed(1);
     expect(t.events[0]).toEqual({ lineId: 'a', type: 'impression' });
@@ -124,13 +125,23 @@ describe('counting', () => {
   });
   it('a break starts the second again', () => {
     const t = run();
-    t.feed(4);
+    t.feed(5);
     t.feed(1, { viewable: false });
-    t.feed(4);
+    // In view again: the sample after the break starts a new second, it is not credited the gap before it.
+    t.feed(5);
     expect(t.events).toEqual([]);
     t.feed(1);
     expect(t.of('impression')).toHaveLength(1);
     expect(t.time()).toBeCloseTo(1);
+  });
+  it('a long gap before coming into view is not credited', () => {
+    const t = run();
+    t.feed(1, { viewable: false });
+    t.feed(1, { dt: 0.5 });
+    t.feed(4);
+    expect(t.events).toEqual([]);
+    t.feed(1);
+    expect(t.of('impression')).toHaveLength(1);
   });
   it('a hidden tab, a paused scene or a stalled frame loop count nothing', () => {
     const t = run();
@@ -153,12 +164,14 @@ describe('counting', () => {
     t.feed(10, { turn: 24 });
     expect(t.of('impression')).toHaveLength(1);
     expect(t.of('show')).toHaveLength(2);
-    // The 0.6 s glimpse at turn 8 added no time.
-    expect(t.time()).toBeCloseTo(4 + 2 + 2);
+    // The 0.4 s glimpse at turn 8 added no time.
+    expect(t.time()).toBeCloseTo(3.8 + 1.8 + 1.8);
   });
   it('another line gets its own impression', () => {
     const t = run();
-    t.feed(6, { lineId: 'a', turn: 0 });
+    t.feed(5, { lineId: 'a', turn: 0 });
+    expect(t.events).toEqual([]);
+    t.feed(1, { lineId: 'a', turn: 0 });
     t.feed(6, { lineId: 'b', turn: 1 });
     t.feed(6, { lineId: 'a', turn: 8 });
     expect(t.events.filter((e) => e.type !== 'time')).toEqual([{ lineId: 'a', type: 'impression' }, { lineId: 'b', type: 'impression' }, { lineId: 'a', type: 'show' }]);

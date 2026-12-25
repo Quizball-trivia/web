@@ -26,6 +26,8 @@ export type SponsorCardPosition = 'queue' | 'result' | 'home' | 'daily';
 
 export interface SponsorFeed {
   market: string;
+  /** Goes back with every report of what was seen; the server ignores events without it. Empty: nothing is reported. */
+  token: string;
   loop: { slots: number; seconds: number };
   /** `loop.slots` entries; null = QuizBall's own boards for that slot. */
   boards: (SponsorSlot | null)[];
@@ -92,6 +94,7 @@ export function parseSponsorFeed(v: unknown): SponsorFeed | null {
   const boards = loopOk ? Array.from({ length: slots }, (_, i) => parseSlot(raw[i])) : [];
   const feed: SponsorFeed = {
     market: str(o.market, 16),
+    token: typeof o.token === 'string' && o.token.length <= 4096 ? o.token : '',
     loop: loopOk ? { slots, seconds } : { slots: 1, seconds: 1 },
     boards,
     queue: parseCard(o.queue),

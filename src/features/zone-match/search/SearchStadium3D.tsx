@@ -316,7 +316,7 @@ export function SearchStadium3D({
         <fog attach="fog" args={['#1a2442', 55, 190]} />
         <Lights live={live} />
         <StadiumPitch />
-        <Stadium3D scene={scene} text="" clock={clock} brightness={brightness} fill={crowd} exterior glow={glow} cutaway />
+        <Stadium3D scene={scene} text="" clock={clock} brightness={brightness} fill={crowd} exterior glow={glow} cutaway sponsors="search" />
         <BigScreen show={opponent || reveal ? { kind: 'pair', left: self.name, right: opponent?.name ?? '???' } : { kind: 'search', label: fill(c.search.screenSearching, { clock: '' }).trim(), clock: clockText(seconds), seconds }} />
         <Camera live={live} phone={phone} />
       </Canvas>

@@ -404,10 +404,10 @@ export const Stadium3D = memo(function Stadium3D({
   detail = 'full',
   time,
   holdAbove = Infinity,
-  sponsors = 'kickoff',
+  sponsors = false,
 }: {
-  /** QuizBall Ads on the LED boards: the short name this stadium's views are reported under, or false for a stadium
-   * that never shows sponsors (the showdown, labs, previews). Unnamed, it is the Kick Off match. */
+  /** QuizBall Ads on the LED boards: the short name this stadium's views are reported under. Omitted (or false): this
+   * stadium never shows sponsors. Only the stadiums that name themselves carry them. */
   sponsors?: string | false;
   /** A ground (features/stadiums themes): its seat colours, stand shape, roof, skin and signature pieces. Omitted:
    * the default bowl, exactly as before. */

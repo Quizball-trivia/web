@@ -7,12 +7,13 @@
  */
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { cn } from '@/lib/utils';
 import { sponsorCopy } from './copy';
 import type { SponsorCard, SponsorCardPosition } from './feed';
-import { adsEnabled } from './flag';
+import { adsEnabled, adsFlagOn } from './flag';
 import { linkLabel, sponsorLink } from './links';
 import { newSponsorSession, reportSponsorEvent, type SponsorSession } from './reporter';
 import { cardOf, ensureSponsors, useSponsorState } from './store';
@@ -33,25 +34,33 @@ function useCardView(card: SponsorCard | null, position: SponsorCardPosition) {
     if (!el || !lineId || typeof IntersectionObserver === 'undefined') return;
     let timer: ReturnType<typeof setTimeout> | null = null;
     let done = false;
+    let half = false;
     const stop = () => {
       if (timer) clearTimeout(timer);
       timer = null;
     };
-    const observer = new IntersectionObserver((entries) => {
-      const seen = entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5);
-      if (!seen || document.hidden) return stop();
+    // The second runs only while half the card is on screen and the tab is the one being looked at.
+    const check = () => {
+      if (done) return;
+      if (!half || document.hidden) return stop();
       timer ??= setTimeout(() => {
         timer = null;
-        if (done || document.hidden) return;
+        if (done || !half || document.hidden) return;
         done = true;
         reportSponsorEvent(session, lineId, 'impression');
         observer.disconnect();
       }, VIEW_MS);
+    };
+    const observer = new IntersectionObserver((entries) => {
+      // A batch can hold several changes of the same element: the last one is how things stand now.
+      const last = entries[entries.length - 1];
+      if (!last) return;
+      half = Boolean(last.isIntersecting) && (last.intersectionRatio ?? 0) >= 0.5;
+      check();
     }, { threshold: [0, 0.5] });
     observer.observe(el);
-    const onHide = () => {
-      if (document.hidden) stop();
-    };
+    // Hidden: the second stops. Visible again with the card still half on screen: a new full second starts.
+    const onHide = check;
     document.addEventListener('visibilitychange', onHide);
     return () => {
       stop();
@@ -62,12 +71,12 @@ function useCardView(card: SponsorCard | null, position: SponsorCardPosition) {
   return { ref, session };
 }
 
-/** The sponsor served for `position`, asked for on mount. `settled`: the answer (or the failure) is in. */
-function useSponsorCard(position: SponsorCardPosition) {
+/** The sponsor served for `position`, asked for on mount (unless `ask` is false). `settled`: the answer (or the failure) is in. */
+function useSponsorCard(position: SponsorCardPosition, ask = true) {
   const state = useSponsorState();
   useEffect(() => {
-    ensureSponsors();
-  }, []);
+    if (ask) ensureSponsors();
+  }, [ask]);
   return { card: cardOf(state.feed, position), settled: state.settled };
 }
 
@@ -111,17 +120,17 @@ function CardView({ card, position }: { card: SponsorCard; position: 'result' | 
         <div className="min-w-0 flex-1">
           <p className="mb-0.5 truncate text-[10px] font-bold uppercase tracking-[0.1em] text-white/55">{label}</p>
           {href ? (
-            <a href={href} target="_blank" rel="sponsored noopener" onClick={() => reportSponsorEvent(session, card.lineId, 'click')}
-              className="block text-[15px] font-extrabold leading-tight outline-none after:absolute after:inset-0 after:rounded-[14px] focus-visible:after:ring-2 focus-visible:after:ring-brand-yellow">
+            <a href={href} target="_blank" rel="sponsored noopener noreferrer" onClick={() => reportSponsorEvent(session, card.lineId, 'click')}
+              className="block break-words text-[15px] font-extrabold leading-tight outline-none after:absolute after:inset-0 after:rounded-[14px] focus-visible:after:ring-2 focus-visible:after:ring-brand-yellow">
               {headline}
             </a>
-          ) : <p className="text-[15px] font-extrabold leading-tight">{headline}</p>}
-          {card.line && <p className="mt-0.5 text-[12.5px] leading-snug text-white/70">{card.line}</p>}
+          ) : <p className="break-words text-[15px] font-extrabold leading-tight">{headline}</p>}
+          {card.line && <p className="mt-0.5 break-words text-[12.5px] leading-snug text-white/70">{card.line}</p>}
           {(card.code || href) && (
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
               {card.code && (
                 <button type="button" onClick={copy} aria-label={`${c.copyCode}: ${card.code}`}
-                  className="relative z-10 inline-flex items-center gap-1.5 rounded-lg border-2 border-dashed border-brand-yellow-deep px-2 py-0.5 text-[13px] font-extrabold text-brand-yellow-deep hover:bg-white/5">
+                  className="relative z-10 inline-flex items-center gap-1.5 rounded-lg border-2 border-dashed border-brand-yellow-deep px-2 py-0.5 max-w-full break-all text-start text-[13px] font-extrabold text-brand-yellow-deep hover:bg-white/5">
                   <span>{copied ? c.copied : card.code}</span>
                   {copied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
                 </button>
@@ -135,24 +144,29 @@ function CardView({ card, position }: { card: SponsorCard; position: 'result' | 
   );
 }
 
+/** Where each card may show: the same pages the Google slot it replaces is allowed on (ManualAdSlot). */
+const PAGE: Record<'result' | 'home', string> = { home: '/play', result: '/game' };
+
 /**
  * The full-time card or the home billboard, where the Google ad slot is today: the sponsor's card when one is served
- * for this position, `fallback` (the Google slot, untouched) when none is. With QuizBall Ads off this is `fallback`.
+ * for this position, `fallback` (the Google slot, untouched) when none is. With QuizBall Ads off, on a partner's host,
+ * or on any page other than the slot's own (/play, /game), this is `fallback` and nothing is asked for.
  */
 export function SponsorCardSlot({ position, fallback }: { position: 'result' | 'home'; fallback: ReactNode }) {
-  const { card, settled } = useSponsorCard(position);
+  const allowed = usePathname() === PAGE[position];
+  const { card, settled } = useSponsorCard(position, allowed);
   // What this screen view shows is decided once: the first answer, or the fallback if the answer takes too long.
   const [shown, setShown] = useState<SponsorCard | 'fallback' | null>(null);
   useEffect(() => {
-    if (shown !== null || !adsEnabled()) return;
-    if (settled) {
-      const id = setTimeout(() => setShown(card ?? 'fallback'), 0);
+    if (shown !== null || !adsFlagOn()) return;
+    if (!allowed || !adsEnabled() || settled) {
+      const id = setTimeout(() => setShown(allowed && adsEnabled() && card ? card : 'fallback'), 0);
       return () => clearTimeout(id);
     }
     const id = setTimeout(() => setShown('fallback'), GIVE_UP_MS);
     return () => clearTimeout(id);
-  }, [shown, settled, card]);
-  if (!adsEnabled()) return <>{fallback}</>;
+  }, [shown, settled, card, allowed]);
+  if (!adsFlagOn()) return <>{fallback}</>;
   if (shown === null) return null;
   if (shown === 'fallback') return <>{fallback}</>;
   return <CardView card={shown} position={position} />;

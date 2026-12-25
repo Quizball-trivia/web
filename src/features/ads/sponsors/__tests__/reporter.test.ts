@@ -1,13 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { deviceOf, drainSponsorEvents, flushSponsorEvents, newSponsorSession, reportSponsorEvent, resetSponsorReporter, sponsorViewerId } from '../reporter';
+import { deviceOf, drainSponsorEvents, flushSponsorEvents, newSponsorSession, reportSponsorEvent, resetSponsorReporter, setSponsorToken, sponsorViewerId } from '../reporter';
 
 let beacons: { url: string; body: Record<string, unknown> }[];
-const lastBody = () => beacons[beacons.length - 1]!.body as { viewer: string; session: string; game: string; device: string; events: { lineId: string; type: string; value?: number }[] };
+const lastBody = () => beacons[beacons.length - 1]!.body as { token: string; viewer: string; session: string; game: string; device: string; events: { lineId: string; type: string; value?: number }[] };
 
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubEnv('NEXT_PUBLIC_ADS_ENABLED', '1');
   resetSponsorReporter();
+  setSponsorToken('signed.token');
   window.localStorage.clear();
   beacons = [];
   Object.defineProperty(navigator, 'sendBeacon', {
@@ -32,6 +33,16 @@ describe('the event queue', () => {
     reportSponsorEvent(newSponsorSession('kickoff'), 'line-1', 'impression');
     expect(drainSponsorEvents()).toEqual([]);
   });
+  it('queues nothing without the feed\'s token, and does not use up the impression', () => {
+    const s = newSponsorSession('kickoff');
+    setSponsorToken(null);
+    reportSponsorEvent(s, 'line-1', 'impression');
+    reportSponsorEvent(s, 'line-1', 'time', 3);
+    expect(drainSponsorEvents()).toEqual([]);
+    setSponsorToken('signed.token');
+    reportSponsorEvent(s, 'line-1', 'impression');
+    expect(drainSponsorEvents()).toEqual([{ session: s.id, game: 'kickoff', token: 'signed.token', events: [{ lineId: 'line-1', type: 'impression' }] }]);
+  });
   it('one impression per line per session, shows counted, time summed', () => {
     const s = newSponsorSession('kickoff');
     reportSponsorEvent(s, 'line-1', 'impression');
@@ -43,7 +54,7 @@ describe('the event queue', () => {
     reportSponsorEvent(s, 'line-1', 'time', 0.2);
     reportSponsorEvent(s, 'line-2', 'click');
     const [batch] = drainSponsorEvents();
-    expect(batch).toMatchObject({ session: s.id, game: 'kickoff' });
+    expect(batch).toMatchObject({ session: s.id, game: 'kickoff', token: 'signed.token' });
     expect(batch!.events).toEqual([
       { lineId: 'line-1', type: 'impression' },
       { lineId: 'line-1', type: 'show' },
@@ -88,6 +99,7 @@ describe('sending', () => {
     expect(navigator.sendBeacon).toHaveBeenCalledTimes(1);
     expect(beacons[0]!.url).toMatch(/\/api\/v1\/ads\/events$/);
     const body = lastBody();
+    expect(body.token).toBe('signed.token');
     expect(body.viewer).toMatch(/^[a-z0-9]{8,64}$/);
     expect(body.session).toBe(s.id);
     expect(body.session.length).toBeGreaterThanOrEqual(8);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { creativeKey, parseSponsorFeed, safeHttpUrl } from '../feed';
 import { linkLabel, sponsorLink } from '../links';
-import { slotAt, sponsorAt } from '../loop';
+import { loopSlots, slotAt, sponsorAt } from '../loop';
 
 const slot = (lineId: string, extra: Record<string, unknown> = {}) => ({ lineId, campaignId: 'c-' + lineId, brand: 'Telco', text: 'Telco', line: 'Double data', bg: '#101010', fg: '#ffee00', imageUrl: null, ...extra });
 const card = (lineId: string) => ({ ...slot(lineId), headline: 'Double data all winter', code: 'QUIZ2X', url: 'https://telco.example/offer' });
@@ -25,6 +25,19 @@ describe('the sponsor loop', () => {
     expect(sponsorAt(25, a.loop, a.boards)?.lineId).toBe('b');
     expect(sponsorAt(40, a.loop, a.boards)).toBeNull();
     expect(sponsorAt(65, a.loop, a.boards)?.lineId).toBe('a');
+  });
+  it('counts a slot for its own line, even when two lines share one creative', () => {
+    const feed = parseSponsorFeed({ loop: { slots: 4, seconds: 8 }, boards: [slot('first'), slot('second'), null, slot('first')] })!;
+    const faces = new Map<string, object>();
+    const slots = loopSlots(feed.boards, (s) => {
+      const key = creativeKey(s);
+      if (!faces.has(key)) faces.set(key, {});
+      return faces.get(key);
+    });
+    expect(faces.size).toBe(1);
+    expect(slots.map((s) => s?.lineId ?? null)).toEqual(['first', 'second', null, 'first']);
+    expect(slots[0]!.face).toBe(slots[1]!.face);
+    expect(loopSlots(feed.boards, () => undefined)).toEqual([null, null, null, null]);
   });
   it('survives a broken loop', () => {
     expect(slotAt(5, { slots: 0, seconds: 0 })).toEqual({ turn: 0, index: 0 });
@@ -55,6 +68,11 @@ describe('the served feed', () => {
     expect(safeHttpUrl('http://localhost:4599/a.png')).toBe('http://localhost:4599/a.png');
     expect(safeHttpUrl('http://cdn.example/a.png')).toBeNull();
     expect(safeHttpUrl('data:image/png;base64,AAAA')).toBeNull();
+  });
+  it('carries the token, or none', () => {
+    expect(parseSponsorFeed({ token: 'signed.abc', loop: { slots: 1, seconds: 5 }, boards: [slot('a')] })!.token).toBe('signed.abc');
+    expect(parseSponsorFeed({ loop: { slots: 1, seconds: 5 }, boards: [slot('a')] })!.token).toBe('');
+    expect(parseSponsorFeed({ token: 42, loop: { slots: 1, seconds: 5 }, boards: [slot('a')] })!.token).toBe('');
   });
   it('tells creatives apart by what is drawn', () => {
     expect(creativeKey(parseSponsorFeed({ loop: { slots: 1, seconds: 5 }, boards: [slot('a')] })!.boards[0]!))

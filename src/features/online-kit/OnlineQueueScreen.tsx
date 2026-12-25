@@ -173,9 +173,10 @@ export function OnlineQueueView({ gameId, brand, phase, headline, elapsedMs, me,
           <div aria-live="polite" className="min-h-16">
             <p className={cn("text-2xl font-black uppercase", found && "text-brand-green-light")} style={poppins}>{headline}</p>
             {searching && elapsedMs !== null && <p className="mt-1 text-sm font-bold tabular-nums text-white/60">{clock(elapsedMs)}</p>}
-            {searching && <SponsorQueueLine />}
             {searching && <p className="mx-auto mt-2 max-w-xs text-sm text-white/60">{c.rankedHint}</p>}
           </div>
+          {/* Outside the live region above: a screen reader hears the search's state, not the sponsor, on each change. */}
+          {searching && <SponsorQueueLine className="-mt-3" />}
 
           {(searching || found) && <GameBrief game={gameId} locale={locale} />}
 
