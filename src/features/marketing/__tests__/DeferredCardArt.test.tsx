@@ -1,29 +1,16 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ComponentType } from "react";
 import { DeferredCardArt } from "../public/DeferredCardArt";
 
-const loading = vi.hoisted(() => ({ calls: vi.fn(), wait: null as Promise<void> | null }));
-vi.mock("next/dynamic", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("next/dynamic")>();
-  return {
-    default: <P,>(loader: () => Promise<ComponentType<P>>, options: { ssr?: boolean }) => actual.default(() => {
-      loading.calls();
-      return (loading.wait ?? Promise.resolve()).then(loader);
-    }, options),
-  };
-});
-
-vi.mock("@/features/demos/DemoModeArt", () => ({
-  DemoModeArt: (props: Record<string, unknown>) => <div data-testid="art" data-props={JSON.stringify(props)} />,
+vi.mock("../public/PublicGameArt", () => ({
+  PublicGameArt: (props: Record<string, unknown>) => <div data-testid="art" data-props={JSON.stringify(props)} />,
 }));
 
-afterEach(() => { vi.unstubAllGlobals(); loading.wait = null; });
+afterEach(() => { vi.unstubAllGlobals(); });
 
 describe("DeferredCardArt", () => {
-  it("does not load code until intersection, and uses the latest props while the chunk is pending", async () => {
-    let finish!: () => void;
-    loading.wait = new Promise<void>((resolve) => { finish = resolve; });
+  it("shows no artwork until intersection, then the art with the latest props", () => {
     let notify!: IntersectionObserverCallback;
     let options: IntersectionObserverInit | undefined;
     const observe = vi.fn();
@@ -38,28 +25,26 @@ describe("DeferredCardArt", () => {
     expect(options).toEqual({ rootMargin: "200px" });
     expect(observe).toHaveBeenCalledOnce();
     expect(screen.queryByTestId("art")).not.toBeInTheDocument();
-    expect(loading.calls).not.toHaveBeenCalled();
     view.rerender(<DeferredCardArt slug="name-chain" sizes="300px" className="size-full" />);
     act(() => notify([{ isIntersecting: false }] as IntersectionObserverEntry[], {} as IntersectionObserver));
     expect(screen.queryByTestId("art")).not.toBeInTheDocument();
-    expect(loading.calls).not.toHaveBeenCalled();
-    act(() => notify([{ isIntersecting: true }] as IntersectionObserverEntry[], {} as IntersectionObserver));
-    expect(loading.calls).toHaveBeenCalledOnce();
-    expect(screen.queryByTestId("art")).not.toBeInTheDocument();
     view.rerender(<DeferredCardArt slug="shared-player" sizes="400px" className="size-full" />);
-    await act(async () => { finish(); });
-    expect(JSON.parse((await screen.findByTestId("art")).dataset.props!)).toEqual({ slug: "shared-player", sizes: "400px", className: "size-full" });
-    expect(disconnect).toHaveBeenCalledOnce();
     act(() => notify([{ isIntersecting: true }] as IntersectionObserverEntry[], {} as IntersectionObserver));
-    expect(loading.calls).toHaveBeenCalledOnce();
+    expect(JSON.parse(screen.getByTestId("art").dataset.props!)).toEqual({ slug: "shared-player", sizes: "400px", className: "size-full" });
+    expect(disconnect).toHaveBeenCalledOnce();
     view.unmount();
-    // Includes the deliberately repeated notification after disconnect.
-    expect(disconnect).toHaveBeenCalledTimes(3);
+    expect(disconnect).toHaveBeenCalledTimes(2);
   });
 
-  it("still loads artwork when IntersectionObserver is unavailable", async () => {
+  it("still shows artwork when IntersectionObserver is unavailable", async () => {
     vi.stubGlobal("IntersectionObserver", undefined);
     render(<DeferredCardArt slug="pistas" sizes="200px" />);
     await waitFor(() => expect(screen.getByTestId("art")).toBeInTheDocument());
+  });
+
+  // A lazily loaded art chunk brings its own stylesheet, and that stylesheet arriving as the page comes alive kills the
+  // page for a first-time visitor (production, 21 to 25 December 2026).
+  it("does not load the art as a separate chunk", () => {
+    expect(readFileSync("src/features/marketing/public/DeferredCardArt.tsx", "utf8")).not.toMatch(/next\/dynamic|import\(/);
   });
 });
