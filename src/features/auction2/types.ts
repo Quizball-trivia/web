@@ -1,3 +1,5 @@
+import type { SeatMoments } from '@/features/zone-match/dark-arts/moments';
+import { EMOTES } from '@/features/emotes/emotes';
 import type { Flair } from '@/features/flair/api';
 import type { Auction2Manager } from './managers';
 import type { Auction2Position } from './positions';
@@ -54,6 +56,8 @@ export interface Auction2Seat {
   rp: number | null;
   /** Season 3, for the versus screen (absent: switched off, a guest, or not read). */
   card?: { country: string | null; clubId: string | null; flair: Flair | null };
+  /** The celebrations he plays when he wins a player, scores or takes the title (absent: none). */
+  moments?: SeatMoments;
   budget: number;
   maxBid: number;
   emptySlots: number;
@@ -113,9 +117,12 @@ export interface Auction2Market {
   nextLine: PositionGroup | 'MGR' | null;
 }
 
-/** Three faces everybody has, then the word emotes: locked until bought. */
-export const AUCTION2_REACTIONS = ['applause', 'laugh', 'shock', 'overpaid', 'steal'] as const;
-export const FREE_REACTIONS = ['applause', 'laugh', 'shock'] as const;
+/** The row of reactions everybody has: three faces, then the two words about a price (only during the bidding). */
+export const ROW_REACTIONS = ['applause', 'laugh', 'shock', 'overpaid', 'steal'] as const;
+/** Everything a manager can send: the row, and the Toxic Cards (features/emotes) he has bought. */
+export const AUCTION2_REACTIONS = [...ROW_REACTIONS, ...EMOTES] as const;
+/** The faces: at home on every screen. */
+export const FACE_REACTIONS = ['applause', 'laugh', 'shock'] as const;
 export type Auction2ReactionKind = (typeof AUCTION2_REACTIONS)[number];
 /** A reaction sent to the room, shown at the sender's seat. */
 export interface Auction2ReactionPayload { matchId: string; seatId: string; kind: Auction2ReactionKind; at: string }

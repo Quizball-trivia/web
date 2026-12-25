@@ -20,7 +20,7 @@ const seat = (n: number) => ({ userId: `u${n}`, seat: n, slot: n, username: `P${
 const board = (stage: string, leave: () => void, shootout?: object, now?: object) => (
   <ZoneMatchBoard
     view={{ phase: "match", you: 0, idleForfeitAt: null, loadoutIn: { you: true, them: true }, match: { stage, round: 3, battleStep: "mcq", shootout, advanceAt: null, mcq: null, numeric: null, deck: { player: [], opponent: [] }, choice: {}, played: { player: [], opponent: [] }, ...now } } as unknown as ZoneMatchServerView}
-    snapshot={{ matchId: "m1", seats: [seat(0), seat(1)] } as never}
+    snapshot={{ matchId: "m1", me: { userId: "u0" }, seats: [seat(0), seat(1)] } as never}
     room={{ leave, nowMs: () => Date.now(), send: vi.fn(), isSlotBusy: () => false, isSlotPending: () => false, resendRetained: vi.fn() } as never}
     error={null}
   />

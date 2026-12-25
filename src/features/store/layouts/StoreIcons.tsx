@@ -152,10 +152,34 @@ export const StickerPackIcon = (p: P) => (
   </Svg>
 );
 
+/** A speech bubble with teeth: the Toxic Cards. */
+export const ToxicIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M5 3.5 H19 A2.5 2.5 0 0 1 21.5 6 V14 A2.5 2.5 0 0 1 19 16.5 H12.5 L7.5 21 V16.5 H5 A2.5 2.5 0 0 1 2.5 14 V6 A2.5 2.5 0 0 1 5 3.5 Z" />
+    <path d="M6.8 6.6 L9.8 8 M17.2 6.6 L14.2 8" />
+    <path d="M7 10.4 H17 C16.6 12.9 14.7 14 12 14 C9.3 14 7.4 12.9 7 10.4 Z" fill="currentColor" />
+  </Svg>
+);
+export const WhistleIcon = (p: P) => (
+  <Svg {...p}>
+    <circle cx="9" cy="14" r="5.5" />
+    <path d="M9 8.5 H21 V12 H14.2" />
+    <path d="M12 5.5 V3 M16 5.5 L17 3.4 M8 5.5 L7 3.4" />
+    <circle cx="9" cy="14" r="1.6" fill="currentColor" />
+  </Svg>
+);
+export const EmoteIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M5 4 H19 A2.5 2.5 0 0 1 21.5 6.5 V14 A2.5 2.5 0 0 1 19 16.5 H12.5 L7.5 21 V16.5 H5 A2.5 2.5 0 0 1 2.5 14 V6.5 A2.5 2.5 0 0 1 5 4 Z" />
+    <path d="M7 8.5 H17 M7 12 H13" />
+  </Svg>
+);
+
 export const STORE_ICON: Record<string, (p: P) => React.JSX.Element> = {
   crates: CupDrawIcon, stickers: StickerPackIcon, jerseys: JerseyIcon, shorts: ShortsIcon, socks: SocksIcon, boots: BootsIcon, hair: HairIcon,
   facialHair: FacialHairIcon, glasses: GlassesIcon, headwear: CapIcon, earwear: EarringIcon, accessories: EarringIcon,
   armwear: ArmbandIcon, wristwear: WristbandIcon, facePaint: FacePaintIcon, frames: FrameIcon,
   "card-animations": CardMoveIcon, balls: BallIcon, celebrations: CelebrationIcon, tifos: TifoIcon, stadiums: StadiumIcon,
+  toxic: ToxicIcon, "toxic-goals": CelebrationIcon, "toxic-moments": WhistleIcon, "toxic-emotes": EmoteIcon,
   coins: CoinsIcon, kit: BootsIcon,
 };

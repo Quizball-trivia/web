@@ -225,6 +225,41 @@
     "levelDetails": "Détails du niveau"
   },
   "store": {
+    "toxic": {
+      "set": {
+        "auction": "Piques d’enchères",
+        "match": "Piques de match",
+        "whistle": "Après le coup de sifflet",
+        "faces": "Visages"
+      },
+      "tagline": "{celebrations} célébrations. {emotes} emotes. Zéro respect.",
+      "goals": "Après un but",
+      "goalsSub": "Tu marques en Kickoff, ton rival souffre. Équipes-en une.",
+      "moments": "Grands moments",
+      "momentsSub": "Les tiennes se lancent toutes seules au bon moment.",
+      "emotesSub": "Envoie-les dans n’importe quel match classé. Ton rival les lit dans sa langue.",
+      "onGoal": "Quand tu marques",
+      "lines": "{count} emotes",
+      "auto": "Se lance toute seule",
+      "ready": "Prêts dans tes matchs",
+      "wholePack": "Le pack complet",
+      "equippedNote": "{name} se lance après ton prochain but. Les autres attendent leur moment.",
+      "choose": "Choisis ce qui se lance après tes buts"
+    },
+    "offer": {
+      "fan": "Joue le prochain sous tes couleurs.",
+      "toxicRival": "On te l’a fait. Rends la pareille.",
+      "toxicLocked": "Celui que tu voulais est ici.",
+      "toxic": "Fais mal au prochain.",
+      "see": "Voir"
+    },
+    "filter": {
+      "label": "Afficher",
+      "all": "Tous",
+      "clubs": "Clubs",
+      "countries": "Pays",
+      "other": "Fun"
+    },
     "gameItemsTitle": "Objets de jeu",
     "search": {
       "label": "Rechercher dans la boutique",
@@ -498,6 +533,8 @@
     "kit_boots_teen_pink_24": "Rose ado '24",
     "kit_boots_kite_flyer_25": "Cerf-volant '25",
     "rm": {
+      "toxicCards": "Cartes Toxiques",
+      "launch": "Prix de lancement jusqu’au {date}, puis {price}",
       "title": "Pièces",
       "subtitle": "Recharge avec de l’argent réel · paiement sécurisé par Stripe",
       "coins": "{count} pièces",
@@ -591,6 +628,7 @@
     "priceChanged": "Le prix a changé. Vérifie-le et réessaie.",
     "coinDebt": "{coins} pièces dues suite à un remboursement",
     "dressingRoom": {
+      "toxic": "Cartes Toxiques",
       "kitBag": "Sac de sport",
       "look": "Look",
       "playerCard": "Carte joueur",
@@ -3406,7 +3444,6 @@
     "startsFinal": "La finale commence dans",
     "speedTitle": "Vitesse de la ligue",
     "speedHost": "Réglée par l’hôte : {name}",
-    "emotesLocked": "Les emotes textuels sont verrouillés. Bientôt en boutique.",
     "emoteLockedLabel": "{name} : verrouillé",
     "silentTitle": "Enchère secrète",
     "silentIntro": "Écris ton montant. Personne ne voit ceux des autres, le plus haut l’emporte.",
@@ -5001,5 +5038,47 @@
     "howGood": "Chaque match classé terminé ajoute 1.",
     "howBack": "Matchs classés à finir pour repasser au vert : {n}",
     "earned": "{delta} de karma"
+  },
+  "emotes": {
+    "greatSave": "Quel arrêt !",
+    "tooSlow": "Trop lent !",
+    "mySquare": "Ma case !",
+    "soClose": "Presque !",
+    "lockedHint": "Tu ne l’as pas encore. Il est en boutique.",
+    "title": "Emotes",
+    "mute": "Masquer les emotes",
+    "unmute": "Afficher les emotes",
+    "robbed": "On t’a volé, et tu as dit merci.",
+    "tooBroke": "T’as pas les moyens.",
+    "finished": "Il est fini. Et toi aussi.",
+    "basketball": "Reste au basket.",
+    "google": "Même Google ne peut rien pour toi.",
+    "whoLetYou": "Qui t’a laissé entrer en classé ?",
+    "freePoints": "Merci pour les points gratuits.",
+    "oneHanded": "J’ai joué d’une seule main.",
+    "yawn": "Bâillement",
+    "popcorn": "Pop-corn",
+    "violin": "Mini violon",
+    "fakeTears": "Fausses larmes",
+    "clown": "Clown",
+    "nobodyWanted": "Personne d’autre n’en voulait.",
+    "allThatMoney": "Tout cet argent pour ça ?",
+    "pubTeam": "Une équipe de quartier te battrait.",
+    "lastPlace": "La dernière place te va bien.",
+    "noDefence": "Ta défense est restée à la maison ?",
+    "wakeKeeper": "Réveille ton gardien.",
+    "myBench": "Mon banc te battrait.",
+    "guessing": "Encore au hasard ?",
+    "timeWontHelp": "Plus de temps n’y changera rien.",
+    "fetchBall": "Va chercher le ballon au fond des filets.",
+    "tooEasy": "Trop facile.",
+    "legsShaking": "Tu as les jambes qui tremblent.",
+    "bottleIt": "Tu vas craquer.",
+    "underYourNose": "C’était sous ton nez.",
+    "deleteGame": "Supprime le jeu.",
+    "lucky": "T’as eu de la chance. C’est tout.",
+    "more": "Plus",
+    "everyLanguage": "Chacun le lit dans sa langue.",
+    "theirLanguage": "Affiché dans sa langue"
   }
 }

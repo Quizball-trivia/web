@@ -11,11 +11,13 @@ import type { paths } from "@/types/api.generated";
 import { cardAnimation } from "@/features/card-animations/catalog";
 import { STORE_FRAME_BY_ID, type StoreFrameId } from "@/features/flair/catalog";
 import { findItem, type CosmeticKind, type Rarity } from "@/features/play-redesign/cosmetics/locker";
+import { isEmoteSetId, type EmoteSetId } from "@/features/emotes/emotes";
+import { isToxicArt, isToxicGoal, type ToxicArt } from "@/features/store/toxic/catalog";
 
 /*
- * Season 3 real-money products (Stripe Checkout): three coin packs and the Fan Kit, one bundle made for each player from
- * their favourite club and country (the Starter Kit and the Season Set are off sale since 2026-12-25; their receipts
- * still open). The server quotes what each gives this account now (price tier of the request's country, owned
+ * Season 3 real-money products (Stripe Checkout): three coin packs and two bundles, the Fan Kit, made for each player from
+ * their favourite club and country, and the Toxic Cards (the Starter Kit and the Season Set are off sale since
+ * 2026-12-25; their receipts still open). The server quotes what each gives this account now (price tier of the request's country, owned
  * items paid as coins); checkout sends that quote's hash back so nothing other than what was shown can be charged.
  */
 
@@ -119,7 +121,7 @@ export function coinPacksFrom(products: Pick<StoreProductDTO, "slug" | "type" | 
 
 /* ── bundles ────────────────────────────────────────────────────────── */
 
-export type ChestTier = "starter_kit" | "season_set" | "fan_kit";
+export type ChestTier = "starter_kit" | "season_set" | "fan_kit" | "toxic_cards";
 
 /** An item line: `name` is the server's (localized) when the line came from the offer, for items the web doesn't know. */
 interface ItemLineBase { slug: string; itemId: string; rarity: Rarity; name?: Record<string, string>; /** `rarity` is a stand-in: say nothing about it. */ unrated?: true; /** Its price in coins in the store, when it is sold there. */ price?: number }
@@ -130,7 +132,11 @@ export type ChestLine =
   | ({ kind: "frame" } & ItemLineBase)
   | ({ kind: "cardAnimation" } & ItemLineBase)
   /** An avatar jersey (`itemId`: its avatar part id); `asset`: its flat picture. */
-  | ({ kind: "jersey"; asset: string } & ItemLineBase);
+  | ({ kind: "jersey"; asset: string } & ItemLineBase)
+  /** A celebration for one moment of the ranked games (Toxic Cards). */
+  | ({ kind: "moment" } & ItemLineBase & { itemId: ToxicArt })
+  /** A set of emotes. */
+  | ({ kind: "emoteSet" } & ItemLineBase & { itemId: EmoteSetId });
 
 export type ItemLine = Exclude<ChestLine, { kind: "coins" }>;
 
@@ -157,7 +163,7 @@ export interface ChestView {
   /** Standard price; the offer's quote carries the price in the buyer's tier. */
   priceCents: number;
   coins: number;
-  /** Fixed contents: coins first, then the items. */
+  /** Fixed contents: coins first (when it has any), then the items. */
   lines: ChestLine[];
   /** The buyer picks one of these (the Starter Kit's balls); empty when there is no such pick. */
   options: ItemLine[];
@@ -165,7 +171,11 @@ export interface ChestView {
   fanKit?: FanKitContents;
 }
 
-const TIERS: readonly ChestTier[] = ["starter_kit", "season_set", "fan_kit"];
+const TIERS: readonly ChestTier[] = ["starter_kit", "season_set", "fan_kit", "toxic_cards"];
+const coinsHead = (coins: number): ChestLine[] => (coins > 0 ? [{ kind: "coins", coins }] : []);
+
+/** A line of the Toxic Cards: one of its celebrations or a set of its emotes. */
+export const isToxicLine = (line: ChestLine): boolean => line.kind === "moment" || line.kind === "emoteSet" || (line.kind === "cosmetic" && line.slot === "celebration" && isToxicGoal(line.itemId));
 
 /** A jersey's flat picture: the one the avatar wears (a redrawn jersey's product still names its old file), else its product's. */
 const jerseyArt = (partId: string, product?: string | null) => getAvatarPart(partId)?.asset || product || `/assets/store/collection/${partId}.webp`;
@@ -184,6 +194,8 @@ export function lineOf(slug: string, type: unknown, meta: Record<string, unknown
   const base: ItemLineBase = { slug, itemId: meta.itemId, rarity, ...(name ? { name } : {}) };
   if (meta.slot === "card_animation") return { kind: "cardAnimation", ...base };
   if (meta.slot === "frame") return { kind: "frame", ...base };
+  if (meta.slot === "moment") return isToxicArt(meta.itemId) ? { kind: "moment", ...base, itemId: meta.itemId } : null;
+  if (meta.slot === "emote_set") return isEmoteSetId(meta.itemId) ? { kind: "emoteSet", ...base, itemId: meta.itemId } : null;
   if (meta.slot === "ball" || meta.slot === "celebration" || meta.slot === "tifo") return { kind: "cosmetic", slot: meta.slot, ...base };
   return null;
 }
@@ -239,9 +251,8 @@ export function chestsFrom(products: StoreProductDTO[], offers?: ReadonlyMap<str
       const offer = offers?.get(p.slug);
       // The offer is what gets charged and granted: its coins, not a catalogue loaded earlier.
       const coins = typeof offer?.quote?.coins === "number" ? offer.quote.coins : metadata.coins;
-      const head: ChestLine = { kind: "coins", coins };
       const view = (lines: ItemLine[], options: ItemLine[]): ChestView[] =>
-        [{ slug: p.slug, tier, priceCents: p.priceCents, coins, lines: [head, ...lines], options }];
+        [{ slug: p.slug, tier, priceCents: p.priceCents, coins, lines: [...coinsHead(coins), ...lines], options }];
 
       // Only the options the offer quotes can be picked (an older offer without lines included).
       const quoted = offer ? new Set((offer.choices ?? []).map((choice) => choice.slug)) : null;
@@ -259,7 +270,7 @@ export function chestsFrom(products: StoreProductDTO[], offers?: ReadonlyMap<str
             const line = fromOffer(c);
             return line ? [priced(line, bySlug.get(c.slug))] : [];
           }), offer.choices);
-          const drawn: ChestView = { slug: p.slug, tier, priceCents: p.priceCents, coins, lines: [head], options: [], ...(kit ? { fanKit: kit } : {}) };
+          const drawn: ChestView = { slug: p.slug, tier, priceCents: p.priceCents, coins, lines: coinsHead(coins), options: [], ...(kit ? { fanKit: kit } : {}) };
           return kit ? [{ ...drawn, lines: linesWithPick(drawn, offer.quote.choice) }] : [];
         }
         const lines: ItemLine[] = [];
@@ -318,7 +329,7 @@ export function repick(shirt: FanKitShirt, choice: string, slug: string): string
   return choice.split(PICK_JOIN).map((picked) => (shirt.options.some((option) => option.line.slug === picked) ? slug : picked)).join(PICK_JOIN);
 }
 
-const PAID_TIER: Record<string, ChestTier> = { s3_starter_kit: "starter_kit", s3_season_set: "season_set", s3_fan_kit: "fan_kit" };
+const PAID_TIER: Record<string, ChestTier> = { s3_starter_kit: "starter_kit", s3_season_set: "season_set", s3_fan_kit: "fan_kit", s3_toxic_cards: "toxic_cards" };
 const COSMETIC_SLUG = { ball: "ball", cel: "celebration", tifo: "tifo" } as const satisfies Record<string, CosmeticKind>;
 
 const rated = (rarity: Rarity | undefined): Pick<ItemLineBase, "rarity" | "unrated"> => (rarity ? { rarity } : { rarity: "common", unrated: true });
@@ -328,8 +339,12 @@ export function lineFromSlug(slug: string): ItemLine | null {
   const cosmetic = /^zm_(ball|cel|tifo)_(.+)$/.exec(slug);
   if (cosmetic) {
     const slot = COSMETIC_SLUG[cosmetic[1] as keyof typeof COSMETIC_SLUG];
-    return { kind: "cosmetic", slot, slug, itemId: cosmetic[2]!, ...rated(findItem(slot, cosmetic[2]!)?.rarity) };
+    return { kind: "cosmetic", slot, slug, itemId: cosmetic[2]!, ...rated(slot === "celebration" && isToxicGoal(cosmetic[2]!) ? "legendary" : findItem(slot, cosmetic[2]!)?.rarity) };
   }
+  const moment = /^toxic_moment_(.+)$/.exec(slug)?.[1];
+  if (moment) return isToxicArt(moment) ? { kind: "moment", slug, itemId: moment, rarity: "epic" } : null;
+  const emotes = /^toxic_emotes_(.+)$/.exec(slug)?.[1];
+  if (emotes) return isEmoteSetId(emotes) ? { kind: "emoteSet", slug, itemId: emotes, rarity: "epic" } : null;
   const move = /^card_anim_(.+)$/.exec(slug);
   if (move) {
     const itemId = move[1]!.replaceAll("_", "-");
@@ -363,7 +378,7 @@ export function bundleReceipt(purchase: Pick<RealMoneyPurchase, "productSlug" | 
   const order = purchase.quote.kit ? purchase.quote.items.map((item) => item.slug) : [];
   const place = (line: ItemLine) => (order.includes(line.slug) ? order.indexOf(line.slug) : order.length);
   const lines = [...drawn, ...found].sort((a, b) => place(a) - place(b));
-  return { tier, kit: purchase.quote.kit ?? null, entries: [{ line: { kind: "coins", coins: result.coins } }, ...lines.map((line) => ({ line, convertedTo: converted.get(line.slug) }))] };
+  return { tier, kit: purchase.quote.kit ?? null, entries: [...coinsHead(result.coins).map((line) => ({ line })), ...lines.map((line) => ({ line, convertedTo: converted.get(line.slug) }))] };
 }
 
 /** Bundle items the quote pays as coins because the buyer owns them (slug → coins). */
@@ -373,9 +388,18 @@ export function ownedConversions(quote: RealMoneyQuote | undefined): Map<string,
 
 /** What a bundle gives with a pick: its fixed lines with the picked option after the coins. */
 export function linesWithPick(chest: ChestView, choice: string | null | undefined): ChestLine[] {
-  if (chest.fanKit) return [chest.lines[0]!, ...shirtsWithPick(chest.fanKit, choice).map((option) => option.line), ...chest.fanKit.extras];
+  const coins = chest.lines.filter((line) => line.kind === "coins");
+  if (chest.fanKit) return [...coins, ...shirtsWithPick(chest.fanKit, choice).map((option) => option.line), ...chest.fanKit.extras];
   const picked = chest.options.find((o) => o.slug === choice);
-  return picked ? [chest.lines[0], picked, ...chest.lines.slice(1)] : chest.lines;
+  return picked ? [...coins, picked, ...chest.lines.slice(coins.length)] : chest.lines;
+}
+
+/** Lines the buyer has already and doesn't get again: a Fan Kit's owned shirt, whatever a quote of the Toxic Cards leaves out. */
+export function notGiven(chest: ChestView, quote: RealMoneyQuote | undefined, choice: string | null): ReadonlySet<string> {
+  if (chest.fanKit) return new Set(shirtsWithPick(chest.fanKit, choice).flatMap((option) => (option.owned ? [option.line.slug] : [])));
+  if (chest.tier !== "toxic_cards" || !quote) return new Set();
+  const given = new Set(quote.items.map((item) => item.slug));
+  return new Set(chest.lines.flatMap((line) => (line.kind === "coins" || given.has(line.slug) ? [] : [line.slug])));
 }
 
 /** The region name of a card's country in the reader's language (the code itself when unknown). */

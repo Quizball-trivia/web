@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Bot, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, SmilePlus, Users, X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
+import { useMutedEmotes } from '@/features/emotes/mute';
 import type { AvatarCustomization } from '@/types/game';
 import { formatMoney } from '@/features/auction/data';
 import { poppins } from '@/features/auction/constants/auction.constants';
@@ -15,7 +16,7 @@ import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop
 import { AuctionScreen } from '@/features/auction/components/shared/AuctionScreen';
 import { myLotStatus, seatOf, squadAverage, squadCount } from '../logic';
 import { canGuess, clockTotalMs, foldCost, paceServer } from '../pace';
-import { FirstHint, GuessPanel, MarketStrip, ReactionBar, RoomNotices, useMutedReactions, useSeatNotices } from './Auction2RoomExtras';
+import { FirstHint, GuessPanel, MarketStrip, ReactionBar, RoomNotices, useSeatNotices } from './Auction2RoomExtras';
 import { styleEffect, styleName } from '../managers';
 import { POSITIONS, type Auction2Lot, type Auction2PriceBand, type Auction2ReactionKind, type Auction2ReactionPayload, type Auction2Seat, type Auction2State } from '../types';
 import { useServerNow } from '../useAuction2Match';
@@ -43,7 +44,7 @@ interface Auction2BiddingScreenProps {
   /** Every emote he has, once he has bought any. */
   emotes?: readonly Auction2ReactionKind[];
   /** Reactions: how to send one, and what the room has just seen. */
-  onReact?: (kind: Auction2ReactionKind) => void;
+  onReact?: (kind: Auction2ReactionKind) => boolean | void;
   reactions?: Auction2ReactionPayload[];
 }
 
@@ -84,7 +85,7 @@ function BiddingRoom({
   const lot = state.currentLot;
   const notices = useSeatNotices(state, selfSeat?.seatId ?? null);
   // Muted on this device: neither the bar nor anybody's reactions are shown.
-  const [muted, mute] = useMutedReactions();
+  const [muted, mute] = useMutedEmotes();
   const [reactOpen, setReactOpen] = useState(false);
   const reacting = paceServer(state) && onReact && selfSeat && !selfSeat.forfeited ? onReact : null;
   const guessing = paceServer(state) && onGuess ? onGuess : null;
@@ -119,7 +120,9 @@ function BiddingRoom({
       // The squad is on the wall on a wide screen and in the slide-up panel on a phone: fly to the one that is shown.
       const to = [...document.querySelectorAll(`[data-squad-slot="${CSS.escape(signedId)}"]`)].map((slot) => slot.getBoundingClientRect()).find((rect) => rect.width > 0);
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!from || !to || still) setLandedLotId(signingLotId);
+      // (A celebration has the camera: the wall he would leave from is not where it was.)
+      const cut = photoRef.current?.closest('[data-cut]') != null;
+      if (!from || !to || still || cut) setLandedLotId(signingLotId);
       else setFlight({ lotId: signingLotId, from, to });
       // The settled lot is on screen two seconds: he sets off as the hammer's second knock lands, and is in his slot before the next lot.
     }, 600);
@@ -313,7 +316,7 @@ function BiddingRoom({
               {reacting && (
                 <div className="relative shrink-0">
                   {/* Wide: the whole row. Narrow: one button that opens it over the room. */}
-                  <ReactionBar onReact={reacting} muted={muted} onMuted={mute} owned={emotes} className="hidden @3xl:flex" />
+                  <ReactionBar onReact={reacting} muted={muted} onMuted={mute} owned={emotes} place="auctionBid" matchId={state.matchId} className="hidden @3xl:flex" />
                   <button
                     type="button"
                     onClick={() => setReactOpen((open) => !open)}
@@ -329,9 +332,9 @@ function BiddingRoom({
                         initial={{ opacity: 0, y: 6, scale: 0.96 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 4 }}
-                        className="absolute bottom-full right-0 mb-2 rounded-full border-2 border-white/10 bg-surface-page-alt/95 p-1 shadow-lg @3xl:hidden"
+                        className="absolute bottom-full right-0 mb-2 w-max max-w-[calc(100vw-1.5rem)] rounded-3xl border-2 border-white/10 bg-surface-page-alt/95 p-1 shadow-lg @3xl:hidden"
                       >
-                        <ReactionBar onReact={(kind) => { reacting(kind); setReactOpen(false); }} muted={muted} onMuted={mute} owned={emotes} />
+                        <ReactionBar onReact={(kind) => { const sent = reacting(kind); setReactOpen(false); return sent; }} muted={muted} onMuted={mute} owned={emotes} place="auctionBid" matchId={state.matchId} className="flex-wrap justify-end" />
                       </motion.div>
                     )}
                   </AnimatePresence>

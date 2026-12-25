@@ -17,6 +17,7 @@ import { DEFAULT_BALL, DEFAULT_CELEBRATIONS, pickOne, stageTifoFor } from '@/fea
 import { CELEBRATION_LIST } from '@/features/zone-match/zoneMatch.celebrations';
 import { MATCHDAY_MIX, tifoScene } from '@/features/zone-match/zoneMatch.tifos';
 import { BALL_STYLES, type BallStyle } from '@/features/zone-match/zoneMatch.ballSkin';
+import type { SeatMoments } from '@/features/zone-match/dark-arts/moments';
 import type { StageItemsPayload } from '@/lib/realtime/socket.types';
 import { useAuthStore } from '@/stores/auth.store';
 import type { AvatarCustomization } from '@/types/game';
@@ -157,9 +158,9 @@ const CELEBRATION_IDS = new Set(CELEBRATION_LIST.map((c) => c.id));
  * A rival's items on a stage: the bought ones the server sends (only ids this screen can draw), each missing one free
  * and fixed by `seed` (their id or name), so a rival looks the same on every screen and in every match.
  */
-export function rivalItems(server: StageItemsPayload | null | undefined, seed: number): { celebration: string; ball: BallStyle; tifo: string } {
+export function rivalItems(server: StageItemsPayload | null | undefined, seed: number): { celebration: string; ball: BallStyle; tifo: string; moments?: SeatMoments } {
   const celebration = server?.celebration && CELEBRATION_IDS.has(server.celebration) ? server.celebration : pickOne(DEFAULT_CELEBRATIONS, seed);
   const ball = BALL_STYLES.find((b) => b.id === server?.ball)?.id ?? (DEFAULT_BALL as BallStyle);
   const tifo = server?.tifo && server.tifo !== MATCHDAY_MIX && tifoScene(server.tifo) ? server.tifo : stageTifoFor([], seed);
-  return { celebration, ball, tifo };
+  return { celebration, ball, tifo, ...(server?.moments ? { moments: server.moments } : {}) };
 }
