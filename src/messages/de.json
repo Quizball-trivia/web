@@ -225,6 +225,41 @@
     "levelDetails": "Level-Details"
   },
   "store": {
+    "toxic": {
+      "set": {
+        "auction": "Auktionssprüche",
+        "match": "Sprüche im Spiel",
+        "whistle": "Nach dem Abpfiff",
+        "faces": "Gesichter"
+      },
+      "tagline": "{celebrations} Jubel. {emotes} Emotes. Null Respekt.",
+      "goals": "Nach dem Tor",
+      "goalsSub": "Du triffst in Kickoff, dein Gegner leidet. Leg einen an.",
+      "moments": "Große Momente",
+      "momentsSub": "Deine spielen von selbst, wenn der Moment kommt.",
+      "emotesSub": "Schick sie in jedem Ranglistenspiel. Dein Gegner liest sie in seiner Sprache.",
+      "onGoal": "Wenn du triffst",
+      "lines": "{count} Emotes",
+      "auto": "Spielt von selbst",
+      "ready": "Bereit in deinen Spielen",
+      "wholePack": "Das ganze Paket",
+      "equippedNote": "{name} läuft nach deinem nächsten Tor. Der Rest wartet auf seinen Moment.",
+      "choose": "Wähl, was nach deinen Toren läuft"
+    },
+    "offer": {
+      "fan": "Spiel das nächste in deinen Farben.",
+      "toxicRival": "Das haben sie mit dir gemacht. Zahl es heim.",
+      "toxicLocked": "Was du wolltest, ist hier drin.",
+      "toxic": "Das nächste soll wehtun.",
+      "see": "Ansehen"
+    },
+    "filter": {
+      "label": "Zeigen",
+      "all": "Alle",
+      "clubs": "Vereine",
+      "countries": "Länder",
+      "other": "Spaß"
+    },
     "gameItemsTitle": "Spielartikel",
     "search": {
       "label": "Im Shop suchen",
@@ -498,6 +533,8 @@
     "kit_boots_teen_pink_24": "Teenie-Pink '24",
     "kit_boots_kite_flyer_25": "Drachenflug '25",
     "rm": {
+      "toxicCards": "Toxische Karten",
+      "launch": "Startpreis bis {date}, danach {price}",
       "title": "Münzen",
       "subtitle": "Mit echtem Geld aufladen · sichere Zahlung über Stripe",
       "coins": "{count} Münzen",
@@ -591,9 +628,10 @@
     "priceChanged": "Der Preis hat sich geändert. Prüfe ihn und versuch es noch einmal.",
     "coinDebt": "{coins} Münzen aus einer Rückerstattung offen",
     "dressingRoom": {
-      "kitBag": "Sporttasche",
+      "toxic": "Toxische Karten",
+      "kitBag": "Trikots",
       "look": "Look",
-      "playerCard": "Spielerkarte",
+      "playerCard": "Karte",
       "matchDay": "Spieltag",
       "sections": "Shop-Bereiche",
       "more": "Alle {count} Bereiche"
@@ -3476,7 +3514,6 @@
     "startsFinal": "Das Finale beginnt in",
     "speedTitle": "Liga-Tempo",
     "speedHost": "Vom Host festgelegt: {name}",
-    "emotesLocked": "Wort-Emotes sind gesperrt. Sie kommen bald in den Shop.",
     "emoteLockedLabel": "{name}: gesperrt",
     "silentTitle": "Stille Auktion",
     "silentIntro": "Schreib einfach deine Zahl. Niemand sieht die anderen, die höchste bekommt ihn.",
@@ -5001,5 +5038,47 @@
     "howGood": "Jedes beendete Ranglistenspiel bringt 1 dazu.",
     "howBack": "Ranglistenspiele bis zum grünen Bereich: {n}",
     "earned": "{delta} Karma"
+  },
+  "emotes": {
+    "greatSave": "Starke Parade!",
+    "tooSlow": "Zu langsam!",
+    "mySquare": "Mein Feld!",
+    "soClose": "So knapp!",
+    "lockedHint": "Das hast du noch nicht. Es liegt im Shop.",
+    "title": "Emotes",
+    "mute": "Emotes stummschalten",
+    "unmute": "Emotes anzeigen",
+    "robbed": "Ausgeraubt, und du sagst noch danke.",
+    "tooBroke": "Dafür bist du zu pleite.",
+    "finished": "Der ist fertig. Und du auch.",
+    "basketball": "Bleib beim Basketball.",
+    "google": "Dich rettet nicht mal Google.",
+    "whoLetYou": "Wer hat dich in Ranked gelassen?",
+    "freePoints": "Danke für die Gratispunkte.",
+    "oneHanded": "Ich habe einhändig gespielt.",
+    "yawn": "Gähnen",
+    "popcorn": "Popcorn",
+    "violin": "Winzige Geige",
+    "fakeTears": "Falsche Tränen",
+    "clown": "Clown",
+    "nobodyWanted": "Den wollte sonst keiner.",
+    "allThatMoney": "So viel Geld für das hier?",
+    "pubTeam": "Jede Thekenmannschaft schlägt dich.",
+    "lastPlace": "Der letzte Platz steht dir.",
+    "noDefence": "Ist deine Abwehr zu Hause geblieben?",
+    "wakeKeeper": "Weck mal deinen Torwart.",
+    "myBench": "Meine Ersatzbank schlägt dich.",
+    "guessing": "Schon wieder geraten?",
+    "timeWontHelp": "Mehr Zeit hilft dir auch nicht.",
+    "fetchBall": "Hol den Ball aus dem Netz.",
+    "tooEasy": "Viel zu leicht.",
+    "legsShaking": "Dir zittern die Knie.",
+    "bottleIt": "Dir versagen gleich die Nerven.",
+    "underYourNose": "Es lag direkt vor deiner Nase.",
+    "deleteGame": "Lösch das Spiel.",
+    "lucky": "Du hattest Glück. Mehr nicht.",
+    "more": "Mehr",
+    "everyLanguage": "Jeder liest es in seiner Sprache.",
+    "theirLanguage": "Erscheint in der Sprache des Gegners"
   }
 }

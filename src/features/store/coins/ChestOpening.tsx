@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "motion/react";
 
@@ -15,8 +15,9 @@ import { playSfx, preloadSfx, type SoundName } from "@/lib/sounds/gameSounds";
 import { LineIcon, TIER_COLOR, useLineText } from "./ChestContents";
 import { useBuyer } from "./LinePreview";
 import { usePackLook } from "./packLook";
+import { ToxicFinale } from "@/features/store/toxic/ToxicFinale";
 import { PackScene } from "./openings/PackRip";
-import { Band, OwnedChip, ROOM, ballOf, shirtOf, slugOf } from "./openings/shared";
+import { Band, OwnedChip, ROOM, ballOf, highlights, shirtOf, slugOf } from "./openings/shared";
 import type { ChestTier, ItemLine } from "./realMoney";
 import { CollectButton, Shards, type RevealEntry } from "./Reveal";
 
@@ -26,6 +27,9 @@ const SOUNDS: SoundName[] = ["openingPackShake", "openingPackRip", "openingCards
 export function ChestOpening({ tier, name, entries, onClose }: { tier: ChestTier; name: string; entries: RevealEntry[]; onClose: () => void }) {
   const { t } = useLocale();
   const reduce = useReducedMotion() ?? false;
+  // The show turns over a handful of cards; the end has everything.
+  const cards = useMemo(() => highlights(entries), [entries]);
+  const slugs = useMemo(() => new Set(entries.map(({ line }) => slugOf(line))), [entries]);
   const [phase, setPhase] = useState<"sealed" | "playing" | "done">("sealed");
   const [tapped, setTapped] = useState(false);
   const finish = useCallback(() => setPhase("done"), []);
@@ -52,10 +56,10 @@ export function ChestOpening({ tier, name, entries, onClose }: { tier: ChestTier
     <motion.div ref={dialog} tabIndex={-1} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-label={name}
       className="fixed inset-0 z-[100] overflow-x-hidden overflow-y-auto font-poppins text-white" style={{ backgroundColor: ROOM }}
       data-real-money-reveal={phase === "done" ? "chest-open" : phase === "playing" ? "chest-opening" : "chest-sealed"}>
-      {phase === "done" ? <Finale tier={tier} name={name} entries={entries} reduce={reduce} onClose={onClose} /> : (
+      {phase === "done" ? tier === "toxic_cards" ? <ToxicFinale name={name} slugs={slugs} onClose={onClose} /> : <Finale tier={tier} name={name} entries={entries} reduce={reduce} onClose={onClose} /> : (
         <>
-          <PackScene tier={tier} name={name} entries={entries} started={phase === "playing"} still={reduce} onDone={finish} />
-          {phase === "sealed" && <Pictures ref={pictures} entries={entries} />}
+          <PackScene tier={tier} name={name} entries={cards} started={phase === "playing"} still={reduce} onDone={finish} />
+          {phase === "sealed" && <Pictures ref={pictures} entries={cards} />}
           {phase === "sealed" ? (
             <button type="button" autoFocus onClick={() => (reduce ? setPhase("done") : setTapped(true))} className="absolute inset-0 z-[400] focus-visible:outline-none" data-chest-seal>
               <span className="sr-only">{name}</span>

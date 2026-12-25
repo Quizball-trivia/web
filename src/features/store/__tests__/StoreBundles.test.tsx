@@ -147,6 +147,22 @@ it("a coin pack opens the same sheet with its price", () => {
   expect(within(sheets[0]!).getByRole("button", { name: /store\.rm\.continue · \$4\.99/ })).toBeEnabled();
 });
 
+it("a link to one bundle opens its buy window once, and drops its word from the address", async () => {
+  mocks.params = "offer=s3_season_set&x=1";
+  renderStore();
+  await waitFor(() => expect(document.querySelectorAll('[data-rm-confirm="s3_season_set"]')).toHaveLength(1));
+  expect(mocks.replace).toHaveBeenCalledTimes(1);
+  expect(mocks.replace).toHaveBeenCalledWith("/store?x=1", { scroll: false });
+});
+
+it("a link to a bundle already bought, or no longer sold, opens nothing", async () => {
+  mocks.params = "offer=s3_starter_kit";
+  mocks.claimed = true;
+  renderStore();
+  await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/store", { scroll: false }));
+  expect(document.querySelector("[data-rm-confirm]")).toBeNull();
+});
+
 it("steps aside while searching", () => {
   mocks.search = "ball";
   const { container } = renderStore();
@@ -271,6 +287,15 @@ it("a second purchase on the same page opens too", async () => {
   mocks.purchase = { ...set, productSlug: "s3_starter_kit", quote: { kind: "chest", choice: "zm_ball_comet" }, result: { ...set.result, items: [{ slug: "zm_ball_comet" }] } };
   rerender(page());
   await waitFor(() => expect(document.querySelector('[data-opened="starter_kit"]')).not.toBeNull());
+});
+
+it("a pack whose last item became the player's while he paid is said to be refunded, not opened empty", async () => {
+  const { toast } = await import("sonner");
+  mocks.params = "purchase=success&session=cs_test_nothing";
+  mocks.purchase = { status: "completed", productType: "chest", productSlug: "s3_toxic_cards", quote: { kind: "chest", choice: null }, result: { totalCoins: 0, coins: 0, converted: [], items: [], nothingLeft: true } };
+  renderStore();
+  await waitFor(() => expect(toast.message).toHaveBeenCalledWith("store.rm.refunded"));
+  expect(document.querySelector("[data-opened]")).toBeNull();
 });
 
 it("a paid bundle opens after a while even when the offers never answer", async () => {

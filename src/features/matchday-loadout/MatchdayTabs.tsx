@@ -21,6 +21,9 @@ import { cn } from "@/lib/utils";
 import type { BrowseItem } from "@/features/store-browse/catalog";
 import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import type { AvatarCustomization } from "@/types/game";
+import { darkArtName } from "@/features/zone-match/dark-arts/names";
+import type { Moment } from "@/features/zone-match/dark-arts/moments";
+import { MomentPicker, MomentPreview, type MomentTap } from "./MomentPicker";
 import { useMatchdayEquipped, useMatchdaySlot } from "./state";
 import type { MessageKey } from "@/lib/i18n/messages";
 
@@ -46,11 +49,12 @@ const artOf = (kind: CosmeticKind, id: string) =>
   ({ art: kind === "ball" ? { kind: "ball", id, src: ballImage(id as BallStyle) } : { kind, id } }) as unknown as BrowseItem;
 
 /** The editor's top preview for these tabs: only the item itself, the way a match shows it. */
-export function MatchdayPreview({ kind, customization, replay }: { kind: MatchdayTab; customization: AvatarCustomization; replay: number }) {
+export function MatchdayPreview({ kind, customization, replay, moment, onMomentDone }: { kind: MatchdayTab; customization: AvatarCustomization; replay: number; moment?: MomentTap | null; onMomentDone?: () => void }) {
   const equipped = useMatchdayEquipped(kind);
   return (
     <div className="relative h-[230px] w-full overflow-hidden rounded-2xl" data-matchday-preview={kind}>
       {kind === "celebration" && <CelebrationStage id={equipped} customization={customization} replay={replay} />}
+      {kind === "celebration" && moment && onMomentDone && <MomentPreview tap={moment} customization={customization} onDone={onMomentDone} />}
       {kind === "tifo" && <TifoStage id={equipped} />}
       {kind === "ball" && <BallStage id={equipped} customization={customization} />}
     </div>
@@ -119,10 +123,10 @@ function BallStage({ id, customization }: { id: string; customization: AvatarCus
   );
 }
 
-export function MatchdayTabContent({ kind, customization, onPicked }: { kind: MatchdayTab; customization: AvatarCustomization; onPicked: () => void }) {
+export function MatchdayTabContent({ kind, customization, onPicked, onMoment }: { kind: MatchdayTab; customization: AvatarCustomization; onPicked: () => void; onMoment?: (moment: Moment, art: string) => void }) {
   const { locale, t } = useLocale();
   const { owned, equipped, ready, failed, saveFailed, equip } = useMatchdaySlot(kind);
-  const name = (item: CosmeticItem) => cosmeticName(kind, item.id, locale) ?? (ROAD_COPY[locale]?.items as Record<string, string> | undefined)?.[item.id] ?? item.name;
+  const name = (item: CosmeticItem) => (kind === "celebration" ? darkArtName(item.id, locale) : null) ?? cosmeticName(kind, item.id, locale) ?? (ROAD_COPY[locale]?.items as Record<string, string> | undefined)?.[item.id] ?? item.name;
 
   return (
     <div className="space-y-4" data-matchday-tab={kind}>
@@ -167,6 +171,8 @@ export function MatchdayTabContent({ kind, customization, onPicked }: { kind: Ma
         </div>
       )}
       {saveFailed && <p className="font-poppins text-[12px] font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.equipFailed")}</p>}
+
+      {kind === "celebration" && onMoment && <MomentPicker onPlay={onMoment} />}
 
       <Link href="/store" className="inline-block font-poppins text-[12px] font-semibold text-white/65 underline decoration-white/30 underline-offset-2 hover:text-white">
         {t("profile.avatarPicker.getMore")}

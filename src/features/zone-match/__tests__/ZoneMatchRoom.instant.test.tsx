@@ -28,7 +28,7 @@ const room = {
   send: vi.fn((c: { type: string; key: number; index: number }) => { held.add(`answer:${c.key}:${c.index}`); }),
 };
 const board = (deadline: number, advanceAt: number | null = null, squeeze = 0, checkField = "tapCheck") => (
-  <ZoneMatchBoard snapshot={{ matchId: "m1", seats: [seat(0), seat(1)] } as never} room={room as never} error={null}
+  <ZoneMatchBoard snapshot={{ matchId: "m1", me: { userId: "u0" }, seats: [seat(0), seat(1)] } as never} room={room as never} error={null}
     view={{ phase: "match", you: 0, idleForfeitAt: null, loadoutIn: { you: true, them: true }, [checkField]: { key: 7, salt: "s", tag: answerTag("s", RIGHT) },
       match: { stage: "play", round: 3, battleStep: "mcq", advanceAt, numeric: null, deck: { player: [], opponent: [] }, choice: {}, played: { player: [], opponent: [] },
         mcq: { key: 7, startedAt: NOW, deadline, squeeze: { player: squeeze, opponent: 0 }, question: { id: "q7", correctIndex: -1 }, answers: { player: null, opponent: null }, firstMiss: { player: null, opponent: null }, hidden: { player: [], opponent: [] } } } } as unknown as ZoneMatchServerView} />

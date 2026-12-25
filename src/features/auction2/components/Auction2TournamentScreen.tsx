@@ -28,6 +28,7 @@ import {
   tournamentStats,
 } from '../logic';
 import { paceServer } from '../pace';
+import { ResultOffer } from '@/features/store/coins/ResultOffer';
 import { BestScoutCard, CoinsNote, LeagueControls, StartsIn } from './Auction2LeagueControls';
 import type {
   Auction2ReactionKind,
@@ -84,7 +85,7 @@ interface Auction2TournamentScreenProps {
   onSpeed?: (speed: number) => void;
   /** Every emote this manager has, once he has bought any. */
   emotes?: readonly Auction2ReactionKind[];
-  onReact?: (kind: Auction2ReactionKind) => void;
+  onReact?: (kind: Auction2ReactionKind) => boolean | void;
   reactions?: Auction2ReactionPayload[];
 }
 
@@ -222,6 +223,7 @@ export function Auction2TournamentScreen({
           <LeagueControls
             key={state.matchId}
             state={state}
+            playing={stage.kind === 'matchday' || stage.kind === 'semis' || stage.kind === 'semiShootout' || stage.kind === 'final' || stage.kind === 'shootout'}
             selfSeatId={selfSeat.seatId}
             onSpeed={onSpeed}
             emotes={emotes}
@@ -317,6 +319,7 @@ export function Auction2TournamentScreen({
                   now={now}
                   serverOffsetMs={serverOffsetMs}
                   selfSeatId={self}
+                  selfCustomization={selfCustomization}
                   note={<MatchNote state={state} tournament={tournament} fixture={mine} quit={quit} />}
                   onScore={(home, away) => setLiveScore((old) => (old && old.fixtureId === mine.fixtureId && old.home === home && old.away === away ? old : { fixtureId: mine.fixtureId, home, away }))}
                 />
@@ -427,6 +430,7 @@ export function Auction2TournamentScreen({
                     now={now}
                     serverOffsetMs={serverOffsetMs}
                     selfSeatId={self}
+                    selfCustomization={selfCustomization}
                     // Only a semi-final that ended level has a shootout; the other sits at full time meanwhile.
                     shootout={stage.kind === 'semiShootout' && fixture.penalties ? { startedAt: leagueEndsAt + semiMs, durationMs: semiShootoutMs } : null}
                     onScore={index === 0 ? (home, away) => setLiveScore((old) => (old && old.fixtureId === fixture.fixtureId && old.home === home && old.away === away ? old : { fixtureId: fixture.fixtureId, home, away })) : undefined}
@@ -449,6 +453,7 @@ export function Auction2TournamentScreen({
             now={now}
             serverOffsetMs={serverOffsetMs}
             selfSeatId={self}
+            selfCustomization={selfCustomization}
             shootout={stage.kind === 'shootout' ? { startedAt: finalStartsAt + timeline.finalMs, durationMs: timeline.shootoutMs ?? 0 } : null}
             onScore={onFinalScore}
           />
@@ -464,6 +469,7 @@ export function Auction2TournamentScreen({
               {rankResult && <div className="flex min-w-0 flex-col gap-4 [&>*:first-child]:flex-1">{rankResult}</div>}
             </div>
             <CoinsNote finished={finished} friendly={Boolean(state.friendly)} />
+            <ResultOffer className="mx-auto w-full max-w-xl" />
             <FixtureCard state={state} fixture={tournament.final} minute={90} showPenalties selfSeatId={self} />
             {hasSemis && (
               <div className="grid gap-2 sm:grid-cols-2">

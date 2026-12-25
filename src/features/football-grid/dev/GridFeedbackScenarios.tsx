@@ -29,12 +29,13 @@ import {
   type GridVerdict,
 } from '../FootballGridFlowScreen';
 import { GRID_FEEDBACK_COPY, fillFeedback } from '../gridFeedback.copy';
+import { MatchEmotes } from '@/features/emotes/MatchEmotes';
 import { GridWallStage, type GridMiss } from '../stage/GridWallStage';
 
 export type FeedbackScenarioId =
   | 'fb-suggestions' | 'fb-ambiguous' | 'fb-unknown' | 'fb-no-fit' | 'fb-used' | 'fb-times-up' | 'fb-times-up-closed'
   | 'fb-idle' | 'fb-rival-miss' | 'fb-rival-skip' | 'fb-rival-timeout' | 'fb-skip' | 'fb-you-start' | 'fb-rival-starts'
-  | 'fb-paused' | 'fb-challenge' | 'fb-between-win' | 'fb-between-draw' | 'fb-expired' | 'fb-no-opponent';
+  | 'fb-paused' | 'fb-challenge' | 'fb-between-win' | 'fb-between-draw' | 'fb-expired' | 'fb-no-opponent' | 'fb-emotes';
 
 export const FEEDBACK_SCENARIOS: Array<{ id: FeedbackScenarioId; label: string; hint: string }> = [
   { id: 'fb-suggestions', label: 'Suggestions with faces', hint: 'Type in the box. A tap on a name answers at once. Two footballers called "Gabriel" each have a line.' },
@@ -55,6 +56,7 @@ export const FEEDBACK_SCENARIOS: Array<{ id: FeedbackScenarioId; label: string; 
   { id: 'fb-challenge', label: 'Turn label: challenge', hint: 'The label only: the quiz itself is not drawn in this preview.' },
   { id: 'fb-between-win', label: 'Between boards: answers (win)', hint: 'Open squares show who would have counted. The score line shows the draw.' },
   { id: 'fb-between-draw', label: 'Between boards: drawn board', hint: 'Says which kind of draw it was.' },
+  { id: 'fb-emotes', label: 'Dark Arts emotes', hint: 'The smiley under the way out opens them. The rival gives back whatever you send.' },
   { id: 'fb-expired', label: 'Search expired', hint: 'Shown instead of a silent return to Play.' },
   { id: 'fb-no-opponent', label: 'No opponent (localized)', hint: 'Switch the language: it is no longer English everywhere.' },
 ];
@@ -288,7 +290,10 @@ function Scenario({ scenario }: { scenario: FeedbackScenarioId }) {
           )}
         </>
       }
-      overlay={<PhaseOverlay state={state} remaining={remaining} copy={copy} starts={starts} />}
+      overlay={<>
+        <PhaseOverlay state={state} remaining={remaining} copy={copy} starts={starts} />
+        {scenario === 'fb-emotes' && <MatchEmotes source="grid" place={isMyTurn ? 'gridMyTurn' : 'gridTheirTurn'} matchId={state.matchId} selfUserId={SELF} />}
+      </>}
     />
   );
 }
