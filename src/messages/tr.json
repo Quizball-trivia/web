@@ -3128,6 +3128,8 @@
     "leading": "Önde",
     "out": "Çekildi",
     "left": "Maçtan ayrıldı",
+    "botPlays": "Ayrıldı, bot oynuyor",
+    "botTookOver": "{name} ayrıldı. Yerine bir bot geçiyor.",
     "sold": "Satıldı",
     "assigned": "Asgari fiyata alındı",
     "versionPrime": "Zirve formu",
@@ -4890,5 +4892,28 @@
     "xpLeft": "Sonrakine {n} XP",
     "customise": "Özelleştir",
     "store": "Mağaza"
+  },
+  "karma": {
+    "title": "Karma",
+    "good": "İyi",
+    "yellow": "Uyarı",
+    "red": "Düşük",
+    "leaveLoss": "Maçı kaybedersin ve jeton alamazsın.",
+    "leaveAuction": "Sonuncu olursun, jeton alamazsın ve yerine bir bot geçer.",
+    "leaveLater": "Geçici olarak çıkarsan zamanında dön, yoksa karma kaybedersin.",
+    "leaveButton": "Çık ve {n} karma kaybet",
+    "leaveOff": "Bu maçta karma kapalı. Çıkmak karma kaybettirmez ama yenilgi sayılır.",
+    "voteAsk": "Karmayı kapatmak için oyla",
+    "voteTitle": "Bu maç karmasız oynansın mı?",
+    "voteBody": "Herkesin kabul etmesi gerekir.",
+    "voteYes": "Kabul",
+    "voteNo": "Hayır",
+    "voteWaiting": "Karma oylaması: kabul eden {yes}/{seats}",
+    "votePassed": "Bu maçta karma kapalı",
+    "voteRejected": "Karma açık kalıyor",
+    "howFull": "Karman tam. Maçlarını bitiriyorsun.",
+    "howGood": "Bitirdiğin her dereceli maç 1 ekler.",
+    "howBack": "Yeşile dönmek için bitirilecek dereceli maç: {n}",
+    "earned": "{delta} karma"
   }
 }

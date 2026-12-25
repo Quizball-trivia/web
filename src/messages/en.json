@@ -3128,6 +3128,8 @@
     "leading": "Leading",
     "out": "Out",
     "left": "Left the match",
+    "botPlays": "Left, bot playing",
+    "botTookOver": "{name} left. A bot is taking over.",
     "sold": "Sold",
     "assigned": "Signed at the minimum price",
     "versionPrime": "Prime form",
@@ -4890,5 +4892,28 @@
     "xpLeft": "{n} XP to next",
     "customise": "Customise",
     "store": "Store"
+  },
+  "karma": {
+    "title": "Karma",
+    "good": "Good",
+    "yellow": "Warning",
+    "red": "Low",
+    "leaveLoss": "You'll get a loss and no coins.",
+    "leaveAuction": "You'll finish last, with no coins, and a bot will take your seat.",
+    "leaveLater": "If you leave temporarily, come back in time or you'll lose karma.",
+    "leaveButton": "Leave and lose {n} karma",
+    "leaveOff": "Karma is off for this match. Leaving costs no karma, but it still counts as a loss.",
+    "voteAsk": "Vote to turn karma off",
+    "voteTitle": "Play this match without karma?",
+    "voteBody": "Everyone has to agree.",
+    "voteYes": "Agree",
+    "voteNo": "No",
+    "voteWaiting": "Karma vote: {yes} of {seats} agreed",
+    "votePassed": "Karma is off for this match",
+    "voteRejected": "Karma stays on",
+    "howFull": "Full karma. You finish your matches.",
+    "howGood": "Every ranked match you finish adds 1.",
+    "howBack": "Ranked matches to finish to be green again: {n}",
+    "earned": "{delta} karma"
   }
 }
