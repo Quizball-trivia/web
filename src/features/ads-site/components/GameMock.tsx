@@ -1,12 +1,15 @@
 import type { CardSpec, CreativeDraft } from "../api/adsTypes";
 
-/** Game-screen mock-ups for the placements that are not on the boards: full-time card, daily game, play page. */
-export function GameMock({ placementId, creative, card }: { placementId: string; creative: CreativeDraft; card: Partial<CardSpec> }) {
-  const name = creative.text || "Your brand";
+/**
+ * Game-screen mock-ups for the placements that are not on the boards: full-time card, daily game, play page.
+ * `brand` is the company name: the game writes "Sponsored · <company name>" on a card, not the text of the board.
+ */
+export function GameMock({ placementId, creative, card, brand }: { placementId: string; creative: CreativeDraft; card: Partial<CardSpec>; brand?: string }) {
+  const name = brand || creative.text || "Your brand";
   const logo = (
     <div className="logo" style={{ background: creative.bg, color: creative.fg }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- an advertiser's own upload, often a local data URL */}
-      {creative.imageUrl ? <img src={creative.imageUrl} alt="" /> : name.slice(0, 2).toUpperCase()}
+      {creative.imageUrl ? <img src={creative.imageUrl} alt="" /> : (creative.text || name).slice(0, 2).toUpperCase()}
     </div>
   );
   if (placementId === "result") {

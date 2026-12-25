@@ -185,7 +185,9 @@
 .qba .pcard .price small { font: 500 12px/1.2 var(--body); color: var(--muted); }
 .qba .pcard p { font-size: 14px; color: var(--muted); flex: 1; }
 .qba .bars { display: flex; flex-direction: column; gap: 7px; }
-.qba .bar { display: grid; grid-template-columns: 150px 1fr 70px; gap: 10px; align-items: center; font-size: 13.5px; }
+/* The label and the track share the row, so four of these cards side by side (a report with two countries) still fit. */
+.qba .bar { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) max-content; gap: 10px; align-items: center; font-size: 13.5px; }
+.qba .bar > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qba .bar .track { height: 14px; background: #eef1f7; border-radius: 0 4px 4px 0; overflow: hidden; }
 .qba .bar .fill { height: 100%; background: var(--series-1); border-radius: 0 4px 4px 0; }
 .qba .bar b { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }

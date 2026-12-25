@@ -1,12 +1,13 @@
 /**
- * Reads API answers defensively. The contract fixes the names inside the documented shapes; for the parts it leaves
- * open (the campaign object, list wrappers) both camelCase and the database's snake_case are accepted, so a harmless
- * difference in the backend does not blank a screen.
+ * Reads API answers into the site's types. The names here are the backend's wire names, one for one
+ * (`src/modules/ads` in quizball-backend): camelCase objects, lists under their own key. A field that is missing or of
+ * the wrong type becomes an empty value, so a screen shows a dash instead of crashing, but no second spelling is tried:
+ * a renamed field must show up as a visible gap, not be papered over.
  */
 import type { Range } from "../lib/format";
 import type {
   Advertiser, AdvertiserAccount, AdvertiserStatus, AdvertiserSummary, Billing, Campaign, CampaignDetail, CampaignLine,
-  CampaignStatus, CardSpec, Catalogue, Creative, CreativeSpec, CreativeStatus, Estimate, Goal, Invite, LedgerRow, Me,
+  CampaignStatus, CardSpec, Catalogue, Creative, CreativeSpec, CreativeStatus, Estimate, Goal, Invite, Lead, LedgerRow, Me,
   Member, Proposal, Quote, QuoteRow, QuoteWeek, Report, ReportDay, ReportSplit, Role, Topup, TopupResult, Wallet,
 } from "./adsTypes";
 
@@ -14,52 +15,38 @@ type Bag = Record<string, unknown>;
 
 const isBag = (value: unknown): value is Bag => typeof value === "object" && value !== null && !Array.isArray(value);
 const bag = (value: unknown): Bag => (isBag(value) ? value : {});
-const snake = (key: string) => key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
 
-function read(source: Bag, ...keys: string[]): unknown {
-  for (const key of keys) {
-    if (source[key] !== undefined && source[key] !== null) return source[key];
-    const alt = snake(key);
-    if (source[alt] !== undefined && source[alt] !== null) return source[alt];
-  }
-  return undefined;
+function str(source: Bag, key: string): string {
+  const value = source[key];
+  return typeof value === "string" ? value : "";
 }
 
-function str(source: Bag, ...keys: string[]): string {
-  const value = read(source, ...keys);
-  return typeof value === "string" ? value : typeof value === "number" ? String(value) : "";
+function strOrNull(source: Bag, key: string): string | null {
+  return str(source, key) || null;
 }
 
-function strOrNull(source: Bag, ...keys: string[]): string | null {
-  const value = str(source, ...keys);
-  return value === "" ? null : value;
+function numberOf(source: Bag, key: string): number {
+  const value = source[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
-function numberOf(source: Bag, ...keys: string[]): number {
-  const value = read(source, ...keys);
-  const parsed = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
-function numberOrNull(source: Bag, ...keys: string[]): number | null {
-  const value = read(source, ...keys);
-  if (value === undefined) return null;
-  const parsed = typeof value === "number" ? value : Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
+function numberOrNull(source: Bag, key: string): number | null {
+  const value = source[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
 function strings(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 }
 
-/** A list endpoint may answer with a bare array or wrap it (`{campaigns:[…]}`, `{items:[…]}`). */
-export function listOf(value: unknown, ...keys: string[]): unknown[] {
-  if (Array.isArray(value)) return value;
-  const source = bag(value);
-  for (const key of [...keys, "items", "data", "rows"]) {
-    if (Array.isArray(source[key])) return source[key] as unknown[];
-  }
-  return [];
+/** An array field. List endpoints wrap theirs under their own key: `listOf(bag(answer).campaigns)`. */
+export function listOf(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [];
+}
+
+/** The list a list endpoint answers with, e.g. `listUnder(answer, "campaigns")` for `{campaigns:[…]}`. */
+export function listUnder(value: unknown, key: string): unknown[] {
+  return listOf(bag(value)[key]);
 }
 
 function oneOf<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
@@ -69,8 +56,7 @@ function oneOf<T extends string>(value: unknown, allowed: readonly T[], fallback
 function numberMap(value: unknown): Record<string, number> {
   const out: Record<string, number> = {};
   for (const [key, item] of Object.entries(bag(value))) {
-    const parsed = typeof item === "number" ? item : Number(item);
-    if (Number.isFinite(parsed)) out[key] = parsed;
+    if (typeof item === "number" && Number.isFinite(item)) out[key] = item;
   }
   return out;
 }
@@ -119,7 +105,7 @@ export function toCatalogue(value: unknown): Catalogue | null {
       countries: listOf(traffic.countries).map((item) => {
         const country = bag(item);
         return {
-          market: str(country, "market", "code"),
+          market: str(country, "market"),
           name: str(country, "name"),
           visitors30: numberOf(country, "visitors30"),
           visitors7: numberOf(country, "visitors7"),
@@ -221,6 +207,7 @@ export function toAccount(value: unknown): AdvertiserAccount {
     advertiser: toAdvertiser(source.advertiser),
     role: oneOf<Role>(source.role, ROLES, "viewer"),
     wallet: toWallet(source.wallet),
+    pendingPilotCreditCents: numberOf(source, "pendingPilotCreditCents"),
   };
 }
 
@@ -266,9 +253,9 @@ export function toCampaign(value: unknown): Campaign {
     creativeId: strOrNull(source, "creativeId"),
     card: toCard(source.card),
     markets: strings(source.markets),
-    weeks: strings(source.weeks).map((week) => week.slice(0, 10)),
-    startsOn: strOrNull(source, "startsOn")?.slice(0, 10) ?? null,
-    endsOn: strOrNull(source, "endsOn")?.slice(0, 10) ?? null,
+    weeks: strings(source.weeks),
+    startsOn: strOrNull(source, "startsOn"),
+    endsOn: strOrNull(source, "endsOn"),
     priceCents: numberOf(source, "priceCents"),
     creditCents: numberOf(source, "creditCents"),
     cashCents: numberOf(source, "cashCents"),
@@ -276,22 +263,23 @@ export function toCampaign(value: unknown): Campaign {
     reviewNote: strOrNull(source, "reviewNote"),
     submittedAt: strOrNull(source, "submittedAt"),
     createdAt: strOrNull(source, "createdAt"),
-    deliveredImpressions: numberOrNull(source, "deliveredImpressions", "impressions"),
+    deliveredImpressions: numberOrNull(source, "deliveredImpressions"),
     lines: toLines(source.lines),
     estimate: toEstimate(source.estimate),
   };
 }
 
+/** `{campaign, lines, creative, estimate}`: what every single-campaign endpoint answers (get, create, patch, submit, pause…). */
 export function toCampaignDetail(value: unknown): CampaignDetail {
   const source = bag(value);
-  const campaign = toCampaign(isBag(source.campaign) ? source.campaign : source);
   const lines = toLines(source.lines);
   const estimate = toEstimate(source.estimate);
   return {
-    campaign: { ...campaign, lines: lines.length ? lines : campaign.lines },
-    lines: lines.length ? lines : campaign.lines,
+    // The campaign object itself carries no lines; the list endpoint's rows do.
+    campaign: { ...toCampaign(source.campaign), lines, estimate },
+    lines,
     creative: isBag(source.creative) ? toCreative(source.creative) : null,
-    estimate: estimate.impressions || estimate.people ? estimate : campaign.estimate,
+    estimate,
   };
 }
 
@@ -322,9 +310,9 @@ export function toQuote(value: unknown): Quote {
     weeks: listOf(source.weeks).map((item): QuoteWeek => {
       const week = bag(item);
       return {
-        weekStart: str(week, "weekStart").slice(0, 10),
+        weekStart: str(week, "weekStart"),
         bookable: week.bookable === true,
-        reason: strOrNull(week, "reason"),
+        reason: week.reason === "TOO_SOON" || week.reason === "SOLD_OUT" ? week.reason : null,
         boardSlotsOpen: numberOrNull(week, "boardSlotsOpen"),
       };
     }).filter((week) => week.weekStart),
@@ -353,7 +341,7 @@ export function toReport(value: unknown): Report {
     daily: listOf(source.daily).map((item): ReportDay => {
       const day = bag(item);
       return {
-        day: str(day, "day").slice(0, 10),
+        day: str(day, "day"),
         impressions: numberOf(day, "impressions"),
         shows: numberOf(day, "shows"),
         secondsInView: numberOf(day, "secondsInView"),
@@ -382,7 +370,7 @@ export function toTopup(value: unknown): Topup {
 
 export function toTopupResult(value: unknown): TopupResult {
   const source = bag(value);
-  return { topup: toTopup(isBag(source.topup) ? source.topup : source), checkoutUrl: strOrNull(source, "checkoutUrl") };
+  return { topup: toTopup(source.topup), checkoutUrl: strOrNull(source, "checkoutUrl") };
 }
 
 export function toBilling(value: unknown): Billing {
@@ -405,16 +393,17 @@ export function toBilling(value: unknown): Billing {
   };
 }
 
+/** `{members, invites}`: people in the account, then invitations still open (the owner alone is sent those). */
 export function toMembers(value: unknown): Member[] {
   const source = bag(value);
-  const members = listOf(value, "members").map((item): Member => {
+  const members = listOf(source.members).map((item): Member => {
     const member = bag(item);
     return {
-      userId: str(member, "userId", "id"),
+      userId: str(member, "userId"),
       email: str(member, "email"),
-      name: strOrNull(member, "name", "nickname"),
+      name: strOrNull(member, "name"),
       role: oneOf<Role>(member.role, ROLES, "viewer"),
-      pending: member.pending === true,
+      pending: false,
     };
   });
   const invites = listOf(source.invites).map((item): Member => {
@@ -425,7 +414,7 @@ export function toMembers(value: unknown): Member[] {
 }
 
 export function toProposals(value: unknown): Proposal[] {
-  return listOf(value, "proposals").map((item): Proposal => {
+  return listUnder(value, "proposals").map((item): Proposal => {
     const proposal = bag(item);
     return {
       id: str(proposal, "id"),
@@ -436,4 +425,20 @@ export function toProposals(value: unknown): Proposal[] {
       createdAt: strOrNull(proposal, "createdAt"),
     };
   }).filter((proposal) => proposal.id);
+}
+
+const LEAD_STAGES = ["new", "proposal", "won", "lost"] as const;
+
+export function toLeads(value: unknown): Lead[] {
+  return listUnder(value, "leads").map((item): Lead => {
+    const lead = bag(item);
+    return {
+      id: str(lead, "id"),
+      wants: strings(lead.wants),
+      budget: str(lead, "budget"),
+      notes: str(lead, "notes"),
+      stage: oneOf(lead.stage, LEAD_STAGES, "new"),
+      createdAt: strOrNull(lead, "createdAt"),
+    };
+  }).filter((lead) => lead.id);
 }

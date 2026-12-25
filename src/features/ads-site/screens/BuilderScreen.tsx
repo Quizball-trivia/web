@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { adsApi, errorText, isAdsError, shortCentsOf } from "../api/adsApi";
-import type { Catalogue, CreativeDraft, Quote, Wallet } from "../api/adsTypes";
+import { adsApi, errorText, isAdsError, newTotalCentsOf, shortCentsOf } from "../api/adsApi";
+import type { Catalogue, CreativeDraft, Quote, QuoteWeek, Wallet } from "../api/adsTypes";
 import { A, useAdsMemory, useHref, useToast, type Draft } from "../context";
 import { useCatalogue, useCreatives } from "../hooks";
 import { GOALS, can, placementCopy, shareLabel } from "../lib/copy";
@@ -29,11 +29,10 @@ function probeWeek(): string {
   return lead >= 3 ? mondays[0] : mondays[1];
 }
 
-function weekReason(reason: string | null): string {
-  if (!reason) return "Not available";
-  if (/soon|late|deadline|past/i.test(reason)) return "Too close to book";
-  if (/sold|full|capacity/i.test(reason)) return "Sold out";
-  return reason.length <= 28 ? reason : "Not available";
+function weekReason(reason: QuoteWeek["reason"]): string {
+  if (reason === "TOO_SOON") return "Too close to book";
+  if (reason === "SOLD_OUT") return "Sold out";
+  return "Not available";
 }
 
 function stepOk(draft: Draft, step: number, quote: Quote | undefined, quoteIsCurrent: boolean): boolean {
@@ -95,6 +94,8 @@ export function BuilderScreen() {
   const toast = useToast();
   const openTopUp = useTopUp();
   const [notice, setNotice] = useState<string | null>(null);
+  /** Set when the API refused a submit because the price moved: what the advertiser saw, and what it is now. */
+  const [repriced, setRepriced] = useState<{ wasCents: number; nowCents: number } | null>(null);
   const [probe] = useState(probeWeek);
 
   // A campaign started from this page: the advertiser's country, the brand typed on the home page.
@@ -122,7 +123,7 @@ export function BuilderScreen() {
   }, [draft, quote.data, quote.isPlaceholderData, setDraft]);
 
   const submit = useMutation({
-    mutationFn: async (mode: "submit" | "save") => {
+    mutationFn: async ({ mode, expectedTotalCents }: { mode: "submit" | "save"; expectedTotalCents: number }) => {
       if (!draft || !aid) throw new Error("No draft");
       const name = draft.name.trim() || defaultName(draft, catalogue);
       let working = draft;
@@ -141,7 +142,7 @@ export function BuilderScreen() {
       working = { ...working, campaignId: saved.id || working.campaignId };
       setDraft(working);
       if (mode === "save") return { mode, id: working.campaignId };
-      const sent = await adsApi.submitCampaign(working.campaignId as string);
+      const sent = await adsApi.submitCampaign(working.campaignId as string, expectedTotalCents);
       return { mode, id: sent.id || working.campaignId };
     },
     onSuccess: async (result) => {
@@ -156,8 +157,15 @@ export function BuilderScreen() {
       toast("Submitted. A person at QuizBall reviews it within one working day.");
       router.push(href(`/app/campaigns/${result.id}`));
     },
-    onError: (error) => {
-      if (isAdsError(error, "INSUFFICIENT_FUNDS")) {
+    onError: (error, variables) => {
+      if (isAdsError(error, "PRICE_CHANGED")) {
+        // Nothing was booked or held. Show the new price and let the advertiser say yes to it.
+        setRepriced({ wasCents: variables.expectedTotalCents, nowCents: newTotalCentsOf(error) });
+        void queryClient.invalidateQueries({ queryKey: ["ads", "quote"] });
+        void queryClient.invalidateQueries({ queryKey: ["ads", "catalogue"] });
+      } else if (isAdsError(error, "ADVERTISER_NOT_VERIFIED")) {
+        void session.refresh();
+      } else if (isAdsError(error, "INSUFFICIENT_FUNDS")) {
         void session.refresh();
         openTopUp({ needCents: shortCentsOf(error) });
       } else if (isAdsError(error, "WEEK_UNAVAILABLE")) {
@@ -180,7 +188,7 @@ export function BuilderScreen() {
   if (!draft) return <Loading label="Preparing the campaign builder…" />;
 
   const step = Math.min(Math.max(draft.step, 0), 4);
-  const patch = (changes: Partial<Draft>) => { setNotice(null); setDraft({ ...draft, ...changes }); };
+  const patch = (changes: Partial<Draft>) => { setNotice(null); setRepriced(null); setDraft({ ...draft, ...changes }); };
   // Changing a library creative makes a new one; a picture that is not on this device cannot be sent again with it.
   const patchCreative = (creative: CreativeDraft) => patch({
     creative: draft.creativeId && creative.imageUrl && !creative.imageUrl.startsWith("data:") ? { ...creative, imageUrl: null } : creative,
@@ -376,7 +384,7 @@ export function BuilderScreen() {
           </div>
           <div className="stack">
             {stageLines.length ? <StageBox scenes={scenes} creative={creative} queueLineOn={has("queue") ? ["k-search"] : undefined} /> : null}
-            {draft.lines.filter((line) => MOCK_PLACEMENTS.includes(line.placementId)).map((line) => <GameMock key={line.placementId} placementId={line.placementId} creative={creative} card={draft.card} />)}
+            {draft.lines.filter((line) => MOCK_PLACEMENTS.includes(line.placementId)).map((line) => <GameMock key={line.placementId} placementId={line.placementId} creative={creative} card={draft.card} brand={account.advertiser.name} />)}
           </div>
         </div>
       </>
@@ -391,8 +399,15 @@ export function BuilderScreen() {
     const short = Math.max(0, cash - wallet.cashCents);
     const firstWeek = draft.weeks[0], lastWeek = draft.weeks[draft.weeks.length - 1];
     const weeks = draft.weeks.length;
-    const submitError = submit.error && !isAdsError(submit.error, "INSUFFICIENT_FUNDS") && !isAdsError(submit.error, "WEEK_UNAVAILABLE")
+    const submitError = submit.error && !isAdsError(submit.error, "INSUFFICIENT_FUNDS") && !isAdsError(submit.error, "WEEK_UNAVAILABLE") && !isAdsError(submit.error, "PRICE_CHANGED")
       ? errorText(submit.error, "The campaign could not be submitted. Nothing was charged. Try again.") : null;
+    // The business check comes first: until then everything can be built and saved, nothing can be sent.
+    const waitingForCheck = account.advertiser.status === "pending";
+    const busy = submit.isPending;
+    const ready = draft.agree && !!data && !busy;
+    const saveDraft = () => data && submit.mutate({ mode: "save", expectedTotalCents: data.totalCents }, {
+      onSuccess: () => toast(waitingForCheck ? "Draft saved. It waits under Campaigns until your business is checked." : "Draft saved. It waits under Campaigns."),
+    });
     body = (
       <>
         <h3>Review</h3>
@@ -404,7 +419,7 @@ export function BuilderScreen() {
         {data ? (
           <>
             <div className="tblwrap"><table>
-              <thead><tr><th>Placement</th><th>Country</th><th className="r">Est. impressions</th><th className="r">A week</th><th className="r">{weeks} {plural(weeks, "week", "weeks")}</th></tr></thead>
+              <thead><tr><th>Placement</th><th>Country</th><th className="r">Est. impressions a week</th><th className="r">A week</th><th className="r">{weeks} {plural(weeks, "week", "weeks")}</th></tr></thead>
               <tbody>
                 {data.rows.map((row, index) => {
                   const board = placements.find((placement) => placement.id === row.placementId)?.kind === "board";
@@ -421,9 +436,10 @@ export function BuilderScreen() {
                 {data.discountCents ? <tr><td colSpan={4}>{catalogue?.pricing.multiMarketMin ?? "Several"} or more countries</td><td className="r">−{usd(data.discountCents)}</td></tr> : null}
                 <tr><td colSpan={4}><b>Total</b> · {dayRange(firstWeek, addDays(lastWeek, 6))}</td><td className="r"><b>{usd(data.totalCents)}</b></td></tr>
                 {credit ? <tr><td colSpan={4}>Ad credit used</td><td className="r">−{usd(credit)}</td></tr> : null}
-                <tr><td colSpan={4}><b>Held from your balance today</b></td><td className="r"><b>{usd(cash)}</b></td></tr>
+                <tr><td colSpan={4}><b>{waitingForCheck ? "Held from your balance when you submit" : "Held from your balance today"}</b></td><td className="r"><b>{usd(cash)}</b></td></tr>
               </tbody>
             </table></div>
+            <p className="small muted">The rows show one week. Over the whole campaign: {rangeText(data.impressions)} viewable impressions, {rangeText(data.people)} people reached.</p>
             <div className="note good"><b>Delivery promise.</b> If the campaign ends below {num(data.promiseImpressions)} viewable impressions, the difference comes back to you as ad credit, automatically.</div>
           </>
         ) : null}
@@ -431,24 +447,47 @@ export function BuilderScreen() {
           <input type="checkbox" checked={draft.agree} onChange={(event) => patch({ agree: event.target.checked })} />
           <span>The creative follows the <A to="/how-we-count">advertising rules</A>: no betting, alcohol, tobacco, crypto or political messages, and we hold the rights to everything shown.</span>
         </label>
-        {account.advertiser.status === "pending" ? <div className="note warn">Your business is not checked yet. You can submit now; the campaign starts once the check is done.</div> : null}
+        {waitingForCheck ? (
+          <div className="note warn">
+            <b>One step before you can submit: our business check.</b> A person at QuizBall checks every new company, usually the same working day, and we email you when it is done.
+            Save this campaign as a draft now: nothing is lost, and you submit it from Campaigns as soon as the check is through.
+          </div>
+        ) : null}
+        {repriced && data ? (
+          <div className="note warn" role="alert">
+            <b>The price has changed.</b> It was {usd(repriced.wasCents)} when you last saw it and is {usd(data.totalCents)} now. Nothing was charged or booked.
+            Check the table above, then confirm the new price to submit.
+          </div>
+        ) : null}
         {notice ? <div className="note warn" role="alert">{notice}</div> : null}
         {submitError ? <div className="note bad" role="alert">{submitError}</div> : null}
         {isAdsError(submit.error, "INSUFFICIENT_FUNDS") ? <div className="note warn" role="alert">Your balance does not cover this campaign yet. The draft is saved: add funds, then submit.</div> : null}
         <div className="row">
-          {short && can.billing(account.role) ? (
-            <button
-              type="button" className="btn primary lg" disabled={!draft.agree || !data || submit.isPending}
-              onClick={() => submit.mutate("save", { onSuccess: () => openTopUp({ needCents: short }) })}
-            >
-              {submit.isPending ? "Saving the draft…" : `Add ${usd(short)} and submit`}
-            </button>
+          {waitingForCheck ? (
+            <>
+              <button type="button" className="btn primary lg" disabled={!data || busy} onClick={saveDraft}>{busy ? "Saving the draft…" : "Save the draft"}</button>
+              <button type="button" className="btn lg" disabled aria-describedby="submit-blocked">Submit for review</button>
+              <span className="small muted grow" id="submit-blocked">Submit opens when the business check is done, usually the same working day.</span>
+            </>
+          ) : short && can.billing(account.role) ? (
+            <>
+              <button
+                type="button" className="btn primary lg" disabled={!ready}
+                onClick={() => submit.mutate({ mode: "save", expectedTotalCents: data!.totalCents }, { onSuccess: () => openTopUp({ needCents: short }) })}
+              >
+                {busy ? "Saving the draft…" : `Save the draft and add ${usd(short)}`}
+              </button>
+              <span className="small muted grow">The draft is saved first. Once the funds are in your balance, come back and submit.</span>
+            </>
           ) : (
-            <button type="button" className="btn primary lg" disabled={!draft.agree || !data || submit.isPending} onClick={() => submit.mutate("submit")}>
-              {submit.isPending ? "Submitting…" : "Submit for review"}
-            </button>
+            <>
+              <button type="button" className="btn primary lg" disabled={!ready} onClick={() => submit.mutate({ mode: "submit", expectedTotalCents: data!.totalCents })}>
+                {busy ? "Submitting…" : repriced ? `Confirm ${usd(data ? data.totalCents : repriced.nowCents)} and submit` : "Submit for review"}
+              </button>
+              <button type="button" className="btn lg" disabled={!data || busy} onClick={saveDraft}>Save as a draft</button>
+              <span className="small muted grow">The amount is held now and returned in full if a person at QuizBall does not approve the campaign.</span>
+            </>
           )}
-          <span className="small muted grow">The amount is held now and returned in full if a person at QuizBall does not approve the campaign.</span>
         </div>
         {short && !can.billing(account.role) ? <p className="small muted">Your balance is {usd(short)} short. Ask the account owner or the billing contact to add funds.</p> : null}
       </>

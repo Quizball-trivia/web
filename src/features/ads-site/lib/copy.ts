@@ -172,7 +172,7 @@ export const LEDGER_LABEL: Record<string, string> = {
   match_credit: "First top-up matched by QuizBall",
   goodwill_credit: "Credit from QuizBall",
   shortfall_credit: "Shortfall credit",
-  hold: "Held for a campaign",
+  hold: "Held for an order",
   release: "Returned to your balance",
   refund: "Refund",
   credit_expiry: "Credit expired",
@@ -199,9 +199,10 @@ export const LEAD_WANTS: { id: string; label: string }[] = [
 ];
 export const LEAD_BUDGETS = ["Under $1,500", "$1,500 – $5,000", "$5,000 – $15,000", "Over $15,000"];
 
+/** The scene names the game reports with its events (`features/ads/sponsors` in the game): the stadium scenes, then the 2D screens. */
 export const GAME_LABEL: Record<string, string> = {
-  ranked: "Kick Off", kickoff: "Kick Off", friendly: "Kick Off (friendly)", duel: "Duel", grid: "Tic Tac Toe",
-  auction: "Auction", daily: "Daily games", home: "Play page", sky_shot: "Sky Shot", room: "Friend rooms",
+  kickoff: "Kick Off", "tic-tac-toe": "Tic Tac Toe", "sky-shot": "Sky Shot", stage: "Other stadium games",
+  search: "Matchmaking screen", "full-time": "Full-time screen", play: "Play page", daily: "Daily games",
 };
 export const DEVICE_LABEL: Record<string, string> = { phone: "Phone", computer: "Computer", tablet: "Tablet" };
 

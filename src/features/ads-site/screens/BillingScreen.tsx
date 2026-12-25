@@ -35,7 +35,7 @@ function InvoiceDetails() {
       <label className="f">VAT or tax number<input className="in" maxLength={40} disabled={!editable} placeholder="Checked before any invoice without VAT" value={taxValue} onChange={(event) => setTaxId(event.target.value)} /></label>
       {save.error ? <div className="note bad" role="alert">{errorText(save.error, "The details could not be saved. Try again.")}</div> : null}
       {editable ? <div><button className="btn" disabled={!dirty || save.isPending}>{save.isPending ? "Saving…" : "Save details"}</button></div> : null}
-      <p className="small muted">An invoice is issued for every top-up. You can pay by card or by bank transfer.</p>
+      <p className="small muted">These details go on the invoice we email you for a bank transfer. You can pay by card or by bank transfer.</p>
     </form>
   );
 }
@@ -51,6 +51,7 @@ export function BillingScreen() {
   const role = account.role;
   const wallet = billing.data?.wallet ?? account.wallet;
   const verified = account.advertiser.status === "active";
+  const arriving = account.advertiser.status === "pending" ? account.pendingPilotCreditCents : 0;
   const credits = catalogue.data?.credits;
   const validDays = credits?.validDays;
   const matchCap = wallet.matchCapCents || credits?.matchCapCents || 0;
@@ -69,7 +70,8 @@ export function BillingScreen() {
           <span>Ad credit</span><b>{usd(wallet.creditCents)}</b>
           <small>
             {wallet.creditCents ? `${wallet.creditExpiresOn ? `Use it by ${dayYearLabel(wallet.creditExpiresOn)}. ` : ""}Spent before cash.`
-              : verified ? "None right now" : "Your pilot credit arrives once your business is checked"}
+              : arriving ? <><b>{usd(arriving)} pilot credit</b> arriving after the business check, usually the same working day</>
+              : verified ? "None right now" : "We are checking your business, usually the same working day"}
           </small>
         </div>
         <div className="card stack" style={{ gap: 8 }}>
@@ -97,7 +99,7 @@ export function BillingScreen() {
               </li>
             ))}
           </ul>
-          <p className="small muted" style={{ marginTop: 10 }}>The balance is added when the transfer arrives. Put the reference on the transfer so we can match it.</p>
+          <p className="small muted" style={{ marginTop: 10 }}>We email the invoice with our bank details within one working day of your request. Put the reference on the transfer; the balance is added when the money arrives.</p>
         </div>
       ) : null}
 

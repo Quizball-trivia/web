@@ -3,11 +3,11 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { adsApi, errorText, isAdsError, shortCentsOf } from "../api/adsApi";
-import type { Catalogue, Proposal } from "../api/adsTypes";
+import type { Catalogue, Lead, Proposal } from "../api/adsTypes";
 import { useAdsMemory, useToast } from "../context";
-import { useCatalogue, useProposals } from "../hooks";
+import { useCatalogue, useLeads, useProposals } from "../hooks";
 import { LEAD_BUDGETS, LEAD_WANTS, can } from "../lib/copy";
-import { usd } from "../lib/format";
+import { dayLabel, usd } from "../lib/format";
 import { useAdsSession } from "../session";
 import { OfferGrid, customOffers } from "../components/Placements";
 import { SiteFrame } from "../components/Shell";
@@ -23,7 +23,8 @@ function ProposalCard({ proposal }: { proposal: Proposal }) {
   const accept = useMutation({
     mutationFn: () => adsApi.acceptProposal(proposal.id),
     onSuccess: async () => {
-      await Promise.all([queryClient.invalidateQueries({ queryKey: ["ads", "proposals"] }), queryClient.invalidateQueries({ queryKey: ["ads", "billing"] }), session.refresh()]);
+      // The request the proposal answered is now agreed too.
+      await Promise.all([queryClient.invalidateQueries({ queryKey: ["ads", "proposals"] }), queryClient.invalidateQueries({ queryKey: ["ads", "leads"] }), queryClient.invalidateQueries({ queryKey: ["ads", "billing"] }), session.refresh()]);
       toast("Accepted. Your partner manager will be in touch to plan it.");
     },
     onError: (error) => {
@@ -37,11 +38,13 @@ function ProposalCard({ proposal }: { proposal: Proposal }) {
       <ul className="list">{proposal.items.map((item, index) => <li key={index}>{item}</li>)}</ul>
       <div className="row between">
         <b style={{ font: "700 28px var(--display)" }}>{usd(proposal.priceCents)}</b>
-        {proposal.state === "sent" && can.billing(role) ? (
+        {proposal.state === "sent" && can.campaigns(role) ? (
           <button type="button" className="btn primary" disabled={accept.isPending} onClick={() => accept.mutate()}>{accept.isPending ? "Accepting…" : "Accept and pay from balance"}</button>
         ) : null}
       </div>
-      {accept.error ? <div className="note bad" role="alert">{errorText(accept.error, "The proposal could not be accepted. Nothing was charged. Try again.")}</div> : null}
+      {proposal.state === "sent" && !can.campaigns(role) ? <p className="small muted">The account owner or a campaign manager can accept this.</p> : null}
+      {isAdsError(accept.error, "INSUFFICIENT_FUNDS") ? <div className="note warn" role="alert">Your balance is {usd(shortCentsOf(accept.error))} short of this proposal. Add funds, then accept it. Nothing was charged.</div>
+        : accept.error ? <div className="note bad" role="alert">{errorText(accept.error, "The proposal could not be accepted. Nothing was charged. Try again.")}</div> : null}
     </div>
   );
 }
@@ -53,6 +56,42 @@ function Proposals() {
   if (proposals.isPending) return <Loading label="Loading your proposals…" lines={2} />;
   if (proposals.isError) return <ErrorNote onRetry={() => void proposals.refetch()}>Your proposals could not be loaded.</ErrorNote>;
   return <>{proposals.data.map((proposal) => <ProposalCard key={proposal.id} proposal={proposal} />)}</>;
+}
+
+const LEAD_STAGE: Record<Lead["stage"], { label: string; tone: "warn" | "info" | "good" | "mute" }> = {
+  new: { label: "We are reading it", tone: "warn" },
+  proposal: { label: "Proposal sent", tone: "info" },
+  won: { label: "Agreed", tone: "good" },
+  lost: { label: "Closed", tone: "mute" },
+};
+
+/** What this company has asked for so far, so a sent request is not a dead end. */
+function Requests() {
+  const session = useAdsSession();
+  const leads = useLeads(session.status === "ready" ? session.account?.advertiser.id : null);
+  if (session.status !== "ready" || leads.isPending) return null;
+  if (leads.isError) return <ErrorNote onRetry={() => void leads.refetch()}>Your requests could not be loaded.</ErrorNote>;
+  if (!leads.data.length) return null;
+  return (
+    <div className="card">
+      <h3>Your requests</h3>
+      <ul className="list">
+        {leads.data.map((lead) => {
+          const wants = lead.wants.map((id) => LEAD_WANTS.find((want) => want.id === id)?.label ?? id).join(", ");
+          return (
+            <li key={lead.id} style={{ alignItems: "center" }}>
+              <span className="grow">
+                <b>{wants || "A custom deal"}</b>{lead.budget ? ` · ${lead.budget}` : ""}{lead.createdAt ? ` · sent ${dayLabel(lead.createdAt)}` : ""}
+                {lead.notes ? <span className="small muted" style={{ display: "block" }}>{lead.notes}</span> : null}
+              </span>
+              <Pill tone={LEAD_STAGE[lead.stage].tone}>{LEAD_STAGE[lead.stage].label}</Pill>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="small muted" style={{ marginTop: 10 }}>We answer by email, usually within two working days. A proposal appears at the top of this page for you to accept.</p>
+    </div>
+  );
 }
 
 export function CustomDealsScreen({ catalogue: initial }: { catalogue: Catalogue | null }) {
@@ -69,9 +108,15 @@ export function CustomDealsScreen({ catalogue: initial }: { catalogue: Catalogue
   const companyValue = company ?? session.account?.advertiser.name ?? invite?.company ?? "";
   const emailValue = email ?? session.user?.email ?? "";
 
+  const queryClient = useQueryClient();
+  // Signed in with an ad account: the request is kept with the account, so it shows under "Your requests".
+  const aid = session.status === "ready" ? session.account?.advertiser.id ?? null : null;
   const send = useMutation({
-    mutationFn: () => adsApi.sendLead({ company: companyValue.trim(), email: emailValue.trim(), wants, budget, notes: notes.trim() }),
-    onSuccess: () => { setSent(true); setNotes(""); },
+    mutationFn: () => {
+      const lead = { company: companyValue.trim(), email: emailValue.trim(), wants, budget, notes: notes.trim() };
+      return aid ? adsApi.sendOwnLead(aid, lead) : adsApi.sendLead(lead);
+    },
+    onSuccess: () => { setSent(true); setNotes(""); void queryClient.invalidateQueries({ queryKey: ["ads", "leads"] }); },
   });
 
   return (
@@ -81,6 +126,7 @@ export function CustomDealsScreen({ catalogue: initial }: { catalogue: Catalogue
         <p>Some things are built, not booked: a cup in your name, a question pack about your world, a kit people wear. Tell us what you have in mind and you get a proposal here, usually within two working days.</p>
       </div></header>
       <Proposals />
+      <Requests />
       <OfferGrid catalogue={data ?? null} offers={customOffers(data ?? null)} columns="g4" />
       <div className="grid g2">
         <form className="card stack" onSubmit={(event) => { event.preventDefault(); if (!send.isPending) send.mutate(); }}>

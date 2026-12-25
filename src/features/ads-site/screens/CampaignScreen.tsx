@@ -30,6 +30,7 @@ function downloadCsv(name: string, text: string) {
 }
 
 function Preview({ detail }: { detail: CampaignDetail }) {
+  const brand = useAdsSession().account?.advertiser.name;
   const { campaign, creative } = detail;
   const shown: CreativeDraft = creative ? { ...creative.spec, imageUrl: creative.imageUrl } : { text: "", line: "", bg: "#0B1430", fg: "#FFFFFF", imageUrl: null };
   const has = (id: string) => campaign.lines.some((line) => line.placementId === id);
@@ -39,7 +40,7 @@ function Preview({ detail }: { detail: CampaignDetail }) {
       <h3>The creative</h3>
       {scenes ? <StageBox scenes={scenes} creative={shown} queueLineOn={has("queue") && !has("boards") ? ["k-search"] : undefined} /> : null}
       {campaign.lines.filter((line) => MOCK_PLACEMENTS.includes(line.placementId)).map((line) => (
-        <div style={{ marginTop: 12 }} key={line.placementId}><GameMock placementId={line.placementId} creative={shown} card={campaign.card} /></div>
+        <div style={{ marginTop: 12 }} key={line.placementId}><GameMock placementId={line.placementId} creative={shown} card={campaign.card} brand={brand} /></div>
       ))}
       {creative?.status === "rejected" && creative.reviewNote ? <p className="small" style={{ color: "var(--bad)", marginTop: 10 }}>{creative.reviewNote}</p> : null}
     </div>
@@ -178,6 +179,7 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
     const name = placement?.name ?? placementCopy(line.placementId).name;
     return placement?.kind === "board" || line.placementId === "boards" ? `${name} (${shareLabel(line.slots, loopSlots).toLowerCase()})` : name;
   }).join(" + ");
+  // keepId: carry on with this very campaign (a draft, or one sent back for a change: editing it makes it a draft again).
   const again = (keepId: boolean) => {
     setDraft(draftFromCampaign(campaign, creative, { id: keepId, weeks: keepId }));
     router.push(href("/app/campaigns/new"));
@@ -206,7 +208,8 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
           {manage && campaign.status === "running" ? <button type="button" className="btn" disabled={act.isPending} onClick={() => act.mutate("pause")}>Pause</button> : null}
           {manage && campaign.status === "paused" ? <button type="button" className="btn" disabled={act.isPending} onClick={() => act.mutate("resume")}>Resume</button> : null}
           {manage && beforeStart ? <button type="button" className="btn danger" disabled={act.isPending} onClick={() => setConfirmCancel(true)}>Cancel campaign</button> : null}
-          {manage && campaign.status !== "draft" ? <button type="button" className="btn" onClick={() => again(false)}>Book it again</button> : null}
+          {manage && campaign.status === "rejected" ? <button type="button" className="btn primary" onClick={() => again(true)}>Fix and resubmit</button> : null}
+          {manage && campaign.status !== "draft" && campaign.status !== "rejected" ? <button type="button" className="btn" onClick={() => again(false)}>Book it again</button> : null}
           {report?.daily.length ? <button type="button" className="btn" disabled={csv.isPending} onClick={() => csv.mutate()}>{csv.isPending ? "Preparing…" : "Download CSV"}</button> : null}
         </div>
       </header>
@@ -215,7 +218,7 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
       {campaign.status === "rejected" ? (
         <div className="note bad">
           <b>Changes needed.</b> {campaign.reviewNote} The {usd(campaign.priceCents)} held for it is back in your balance.{" "}
-          {manage ? <button type="button" className="linkbtn dark" onClick={() => again(false)}>Fix and resubmit</button> : null}
+          {manage ? <button type="button" className="linkbtn dark" onClick={() => again(true)}>Fix and resubmit</button> : null}
         </div>
       ) : null}
       {campaign.status === "cancelled" ? <div className="note">This campaign was cancelled before it started. The amount held for it went back to your balance.</div> : null}

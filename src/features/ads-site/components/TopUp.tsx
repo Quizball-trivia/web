@@ -66,12 +66,16 @@ function TopUpDialog({ needCents, onClose }: { needCents: number; onClose: () =>
   if (bank) {
     return (
       <Modal title="Bank transfer" onClose={onClose}>
-        <p>Your transfer of <b>{usd(bank.amountCents)}</b> is recorded and waiting for the money.</p>
+        <p>Your request to add <b>{usd(bank.amountCents)}</b> by bank transfer is recorded. Nothing has been charged.</p>
         <div className="note">
           <span className="eyebrow">Reference to put on the transfer</span>
           <div className="refcode num">{bank.reference || "–"}</div>
         </div>
-        <p className="muted">We send the invoice with our bank details to {user?.email || "your email"}. The balance is added when the money arrives, usually within one to three working days. Until then it shows as pending under Billing.</p>
+        <ul className="list">
+          <li>Our team emails the invoice with our bank details to {user?.email || "your email"} within one working day.</li>
+          <li>You send {usd(bank.amountCents)} with the reference above.</li>
+          <li>The balance is added when the transfer arrives. Until then the request shows as waiting under Billing.</li>
+        </ul>
         <div className="row"><button type="button" className="btn primary" onClick={onClose}>Done</button></div>
       </Modal>
     );
@@ -99,7 +103,7 @@ function TopUpDialog({ needCents, onClose }: { needCents: number; onClose: () =>
           <span className="tick" /><span><b>Card</b><span>{cardOff ? "Not available right now." : "You pay on a secure payment page and the money is in your balance at once."}</span></span>
         </button>
         <button type="button" className="opt radio" aria-pressed={method === "bank"} onClick={() => setMethod("bank")}>
-          <span className="tick" /><span><b>Bank transfer on invoice</b><span>You get a reference for the transfer; the balance is added when the money arrives.</span></span>
+          <span className="tick" /><span><b>Bank transfer on invoice</b><span>You get a reference now and our team emails the invoice with bank details within one working day. The balance is added when the transfer arrives.</span></span>
         </button>
       </div>
       {cardOff ? <div className="note warn" role="status">Card payments are not available right now. You can pay by bank transfer instead.</div> : null}

@@ -26,6 +26,9 @@ export const useBilling = (aid: string | null | undefined) =>
 export const useProposals = (aid: string | null | undefined) =>
   useQuery({ queryKey: ["ads", "proposals", aid], enabled: !!aid, queryFn: () => adsApi.proposals(aid as string) });
 
+export const useLeads = (aid: string | null | undefined) =>
+  useQuery({ queryKey: ["ads", "leads", aid], enabled: !!aid, queryFn: () => adsApi.leads(aid as string) });
+
 export const useMembers = (aid: string | null | undefined) =>
   useQuery({ queryKey: ["ads", "members", aid], enabled: !!aid, queryFn: () => adsApi.members(aid as string) });
 

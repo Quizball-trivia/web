@@ -76,7 +76,13 @@ export type Wallet = {
   matchUsedCents: number;
 };
 
-export type AdvertiserAccount = { advertiser: Advertiser; role: Role; wallet: Wallet };
+export type AdvertiserAccount = {
+  advertiser: Advertiser;
+  role: Role;
+  wallet: Wallet;
+  /** The pilot credit the business check will add; 0 once the company is checked. */
+  pendingPilotCreditCents: number;
+};
 
 export type CreativeStatus = "draft" | "review" | "approved" | "rejected";
 export type Creative = {
@@ -138,12 +144,14 @@ export type QuoteRow = {
   slots: number;
   market: MarketCode;
   weekPriceCents: number;
+  /** For all the chosen weeks. */
   totalCents: number;
+  /** The three estimates are for ONE week of this line in this market; the quote's top-level ranges cover the whole campaign. */
   impressions: number;
   people: number;
   hours: number;
 };
-export type QuoteWeek = { weekStart: string; bookable: boolean; reason: string | null; boardSlotsOpen: number | null };
+export type QuoteWeek = { weekStart: string; bookable: boolean; reason: "TOO_SOON" | "SOLD_OUT" | null; boardSlotsOpen: number | null };
 export type Quote = {
   rows: QuoteRow[];
   grossCents: number;
@@ -205,6 +213,16 @@ export type Proposal = {
   items: string[];
   priceCents: number;
   state: "sent" | "accepted" | "declined";
+  createdAt: string | null;
+};
+
+/** A custom-deal request this company sent, and where it stands. */
+export type Lead = {
+  id: string;
+  wants: string[];
+  budget: string;
+  notes: string;
+  stage: "new" | "proposal" | "won" | "lost";
   createdAt: string | null;
 };
 

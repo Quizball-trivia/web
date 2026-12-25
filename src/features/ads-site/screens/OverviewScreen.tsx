@@ -41,6 +41,7 @@ export function OverviewScreen() {
   const first = submitted.length === 0;
   const live = list.filter((campaign) => campaign.status === "running");
   const attention = list.filter((campaign) => campaign.status === "rejected");
+  const drafts = list.filter((campaign) => campaign.status === "draft");
   const reportOf = (campaign: Campaign) => reports[delivering.findIndex((item) => item.id === campaign.id)]?.data;
 
   const totals = reports.reduce((sum, report) => report.data ? {
@@ -57,8 +58,10 @@ export function OverviewScreen() {
   const homeCode = marketForCountry(account.advertiser.country, data?.markets.map((market) => market.code) ?? []);
   const homeMarket = data?.markets.find((market) => market.code === homeCode) ?? null;
   const pilotPrice = boards && homeCode ? boards.unitPrices[homeCode] : undefined;
-  // Before the business check the credit has not arrived and its size is not ours to guess.
-  const pilotCredit = verified ? account.wallet.creditCents : 0;
+  // Before the business check the credit has not arrived; the API says how much is coming.
+  const waiting = account.advertiser.status === "pending";
+  const arriving = waiting ? account.pendingPilotCreditCents : 0;
+  const pilotCredit = verified ? account.wallet.creditCents : arriving;
   const loop = data?.loop;
 
   const start = (pilot: boolean) => {
@@ -82,7 +85,10 @@ export function OverviewScreen() {
       <header>
         <div>
           <h2>{account.advertiser.name}</h2>
-          <p>{first ? "Your account is ready. Build a first campaign: the estimate and the in-game preview update as you choose." : "Everything running in the stadium right now, and what it has delivered."}</p>
+          <p>{first ? (waiting
+            ? "We are checking your business, usually the same working day. Meanwhile, build your first campaign: the estimate and the in-game preview update as you choose."
+            : "Your account is ready. Build a first campaign: the estimate and the in-game preview update as you choose.")
+            : "Everything running in the stadium right now, and what it has delivered."}</p>
         </div>
         {can.campaigns(role) ? <A className="btn primary" to="/app/campaigns/new">New campaign</A> : null}
       </header>
@@ -93,6 +99,14 @@ export function OverviewScreen() {
           <b>{campaign.name}</b> needs a change before it can run{campaign.reviewNote ? `: ${campaign.reviewNote}` : "."} <A to={`/app/campaigns/${campaign.id}`}>Open it</A>
         </div>
       ))}
+
+      {drafts.length ? (
+        <div className="note">
+          {drafts.length === 1 ? <>Your draft <b>{drafts[0].name}</b> is saved.</> : <>You have {drafts.length} saved drafts.</>}{" "}
+          {waiting ? "You can submit as soon as the business check is done. " : "Nothing is booked or held until you submit. "}
+          <A to={drafts.length === 1 ? `/app/campaigns/${drafts[0].id}` : "/app/campaigns"}>{drafts.length === 1 ? "Open it" : "See them"}</A>
+        </div>
+      ) : null}
 
       {campaigns.isPending ? <Loading label="Loading your campaigns…" /> : null}
 
@@ -106,7 +120,9 @@ export function OverviewScreen() {
           </ul>
           {verified ? null : (
             <p className="small muted" style={{ marginTop: 10 }}>
-              Your account works already: you can build and submit a campaign now. Your pilot credit arrives when the business is checked.
+              {waiting
+                ? <>You can build a campaign, see its estimate and save it as a draft now. Submitting opens when the business check is done{arriving ? <>, and your <b>{usd(arriving)} pilot credit</b> arrives at the same moment</> : null}.</>
+                : "This account cannot book right now. Write to partners@quizball.io."}
             </p>
           )}
         </div>
@@ -119,7 +135,7 @@ export function OverviewScreen() {
             <h3>A good first campaign</h3>
             <p className="muted">
               One board slot{homeMarket ? ` in ${homeMarket.name}` : ""} for one week{pilotPrice !== undefined ? `: ${usd(pilotPrice)}` : ""}.
-              {pilotPrice !== undefined && pilotCredit >= pilotPrice ? " Your ad credit covers it." : ""} You get a results page at the end.
+              {pilotPrice !== undefined && pilotCredit >= pilotPrice ? (verified ? " Your ad credit covers it." : ` Your ${usd(pilotCredit)} pilot credit will cover it.`) : ""} You get a results page at the end.
             </p>
             {loop ? <>
               <LedLoop slots={loop.slots} mine={1} big label={brand.text || "You"} />

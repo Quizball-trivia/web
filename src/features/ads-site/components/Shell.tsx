@@ -121,7 +121,11 @@ function SideNav() {
         <div className="wallet">
           <span>Balance</span>
           <b className="num">{usd(wallet.cashCents + wallet.creditCents)}</b>
-          <div className="small">{wallet.creditCents ? `${usd(wallet.creditCents)} of it is ad credit` : "No ad credit"}</div>
+          <div className="small">
+            {wallet.creditCents ? `${usd(wallet.creditCents)} of it is ad credit`
+              : session.account?.pendingPilotCreditCents ? `${usd(session.account.pendingPilotCreditCents)} pilot credit arriving after the business check`
+              : "No ad credit"}
+          </div>
           {can.billing(role) ? <button type="button" className="btn sm yellow" style={{ marginTop: 8, width: "100%" }} onClick={() => openTopUp()}>Add funds</button> : null}
         </div>
       ) : null}
