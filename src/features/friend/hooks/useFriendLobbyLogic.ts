@@ -157,6 +157,9 @@ function readShownRoom(): ShownRoom | null {
   }
 }
 
+/** Refusals the leave command retries by itself. */
+const LEAVE_BUSY_CODES = ["LOBBY_BUSY", "TRANSITION_IN_PROGRESS"];
+
 interface AwaitingInviteLobbyState {
   inviteCode: string;
   correlationId: string;
@@ -1018,7 +1021,7 @@ export function useFriendLobbyLogic({
 
   useEffect(() => {
     if (!error) return;
-    if (["LOBBY_BUSY", "TRANSITION_IN_PROGRESS"].includes(error.code) && leavingRef.current) {
+    if (LEAVE_BUSY_CODES.includes(error.code) && leavingRef.current) {
       clearError();
       return;
     }
@@ -1206,8 +1209,20 @@ export function useFriendLobbyLogic({
     initActionRef.current = null;
     clearStartMatchTimeout();
     setIsStartingMatch(false);
-    void leaveLobby().then((result) => {
+    // Leaving while the room moves to its new link: that move would open a fresh screen that joins the room again,
+    // so this page closes at once and the leave finishes without it.
+    const closesNow = newRoomCode !== null;
+    const leftLobbyId = activeLobby?.lobbyId;
+    const stillInRoom = () => useRealtimeMatchStore.getState().lobby?.lobbyId === leftLobbyId;
+    void leaveLobby(closesNow ? { resendAfterClose: stillInRoom } : undefined).then((result) => {
       if (!result) return;
+      if (closesNow) {
+        // The open page drops these itself; left here, the next room page would show them.
+        const { error, clearError } = useRealtimeMatchStore.getState();
+        if (error && LEAVE_BUSY_CODES.includes(error.code)) clearError();
+        // Out already, maybe in another room by now: nothing here to clean up or report.
+        if (!stillInRoom()) return;
+      }
       if (!result.ok) {
         leavingRef.current = false;
         toast.error(tRef.current(lobbyErrorKey(result.code, "leave")));
@@ -1219,14 +1234,13 @@ export function useFriendLobbyLogic({
         correlationId: result.correlationId,
       });
       // Leave room route after server ack so URL-driven rejoin cannot race the backend removal.
-      router.replace("/play");
+      if (!closesNow) router.replace("/play");
       useRankedMatchmakingStore.getState().clearRankedMatchmaking();
       useRealtimeMatchStore.getState().reset();
       resetLobbyCommand();
       leavingRef.current = false;
     });
-    // The move to the room's new link is still on its way: it would open a fresh screen that joins the room again.
-    if (newRoomCode) router.replace("/play");
+    if (closesNow) router.replace("/play");
     logger.info("Socket emit lobby:leave via command machine");
   };
 

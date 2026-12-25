@@ -537,6 +537,67 @@ describe('useFriendLobbyLogic invite links', () => {
     expect(mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:leave')).toHaveLength(1);
   });
 
+  describe('a leave during that move, when the page closes before the server answers', () => {
+    const busy = { ok: false, code: 'LOBBY_BUSY', message: '', retryable: true };
+    const leaves = () => mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:leave');
+    const answer = (result: object) => act(async () => { (leaves().at(-1)![2] as (r: object) => void)(result); await vi.advanceTimersByTimeAsync(1_000); });
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      const room = makeLobby('OLD123');
+      useRealtimeMatchStore.setState({ lobby: room });
+      mocks.socketEmit.mockImplementation(() => undefined);
+      const page = renderHook(() => useFriendLobbyLogic({ roomCode: 'OLD123', isHost: false }));
+      act(() => useRealtimeMatchStore.setState({ lobby: { ...room, inviteCode: 'NEW456' } }));
+      act(() => page.result.current.actions.handleLeaveLobby());
+      page.unmount();
+      mocks.routerReplace.mockClear();
+    });
+
+    it('forgets the room once the server confirms', async () => {
+      await answer({ ok: true, lobbyId: 'lobby-OLD123', closed: false });
+      expect(useRealtimeMatchStore.getState().lobby).toBeNull();
+      expect(mocks.routerReplace).not.toHaveBeenCalled();
+      expect(mocks.toastError).not.toHaveBeenCalled();
+    });
+
+    it('asks again while the room is busy, and says so when it never works', async () => {
+      await answer(busy);
+      expect(leaves()).toHaveLength(2);
+      await answer(busy);
+      await answer(busy);
+      expect(mocks.toastError).not.toHaveBeenCalled();
+      await answer(busy);
+      expect(leaves()).toHaveLength(4);
+      expect(mocks.toastError).toHaveBeenCalledTimes(1);
+    });
+
+    it('a busy answer on the way out is not left for the next room page to show', async () => {
+      act(() => useRealtimeMatchStore.getState().setError({ code: 'LOBBY_BUSY', message: '' }));
+      await answer(busy);
+      act(() => useRealtimeMatchStore.getState().setSessionState({ state: 'IDLE', activeMatchId: null, waitingLobbyId: null, queueSearchId: null, openLobbyIds: [], resolvedAt: new Date().toISOString() }));
+      expect(useRealtimeMatchStore.getState().lobby).toBeNull();
+      await answer({ ok: true, lobbyId: 'lobby-OLD123', closed: false });
+      expect(useRealtimeMatchStore.getState().error).toBeNull();
+      expect(mocks.toastError).not.toHaveBeenCalled();
+    });
+
+    it('never touches another room entered meanwhile', async () => {
+      const other = { ...makeLobby('OTHER2'), lobbyId: 'another-room' };
+      act(() => useRealtimeMatchStore.setState({ lobby: other }));
+      await answer(busy);
+      expect(leaves()).toHaveLength(1);
+      expect(useRealtimeMatchStore.getState().lobby?.lobbyId).toBe('another-room');
+      expect(mocks.toastError).not.toHaveBeenCalled();
+    });
+
+    it('a late yes leaves that other room alone too', async () => {
+      act(() => useRealtimeMatchStore.setState({ lobby: { ...makeLobby('OTHER2'), lobbyId: 'another-room' } }));
+      await answer({ ok: true, lobbyId: 'x', closed: false });
+      expect(useRealtimeMatchStore.getState().lobby?.lobbyId).toBe('another-room');
+    });
+  });
+
   it("another room's invite is not mistaken for this room's new code", async () => {
     const room = makeLobby('ROOM11');
     useRealtimeMatchStore.setState({ lobby: room });
