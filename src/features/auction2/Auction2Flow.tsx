@@ -12,7 +12,7 @@ import { AUCTION2_FORMATION_SHAPES, Auction2FormationScreen, Auction2TacticsScre
 import { BotTakeoverNotice } from './components/BotTakeover';
 import { Auction2TournamentScreen } from './components/Auction2TournamentScreen';
 import type { Auction2FormationName, Auction2State } from './types';
-import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
+import { RankKarmaLine, RankResultPanel } from '@/features/online-kit/RankResultPanel';
 import { KarmaVoteNotice } from '@/features/karma/KarmaParts';
 import { useMatchKarma } from '@/features/karma/useMatchKarma';
 import { useRankResult } from '@/features/online-kit/useRankResult';
@@ -188,7 +188,7 @@ export function Auction2Flow({
           tacticRefusedAt={match.refusedAt.tactic}
           finished={match.finished}
           eloDeltas={eloBySeat(state, rank)}
-          rankResult={rank && rank.state !== 'unrated' ? settled && !rank.provisional ? <Auction2EloBoard state={state} result={rank} selfSeat={match.selfSeat} /> : <>{settled && <Auction2EloBoard state={state} result={rank} selfSeat={match.selfSeat} />}<RankResultPanel result={rank} locale={locale} returnTo="/auction" className="mx-auto mt-4 w-full max-w-md" /></> : null}
+          rankResult={rank && rank.state !== 'unrated' ? settled && !rank.provisional ? <><Auction2EloBoard state={state} result={rank} selfSeat={match.selfSeat} /><RankKarmaLine karma={rank.karma} /></> : <>{settled && <Auction2EloBoard state={state} result={rank} selfSeat={match.selfSeat} />}<RankResultPanel result={rank} locale={locale} returnTo="/auction" className="mx-auto mt-4 w-full max-w-md" /></> : null}
           rematchStatus={rematchStatus}
           onCreateRoom={onCreateRoom}
           onPlayAgain={onPlayAgain}
