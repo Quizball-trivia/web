@@ -117,6 +117,8 @@ const ALL: StudioGame[] = [
     screen("versus", "You against your rival", "Before the match", () => <Versus game="Tic Tac Toe" />),
     // Of the old flat boards' screens only those that the match on the goal wall still opens with.
     ...TTT_SCREENS.filter((s) => TTT_LIVE.includes(s.id)).map((s) => screen(`screen.${s.id}`, s.label, "Before the match", () => <TttScreen scenario={s.id} />)),
+    // What the match says back to the player (a refusal, the rival's miss, the gap between boards), on the wall.
+    ...TTT_SCREENS.filter((s) => s.group === "Feedback on the wall").map((s) => screen(`screen.${s.id}`, s.label, "Feedback", () => <TttScreen scenario={s.id} />, { devOnly: true })),
     screen("win", "Watch a match you win", "Results", (ctx) => <FiveGame game="ttt" demo="win" tier="auto" locale={ctx.locale} />, { shot: 24 }),
     screen("lose", "Watch a match you lose", "Results", (ctx) => <FiveGame game="ttt" demo="lose" tier="auto" locale={ctx.locale} />, { shot: 24 }),
   ] },

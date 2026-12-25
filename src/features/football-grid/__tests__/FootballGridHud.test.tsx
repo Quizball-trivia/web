@@ -58,7 +58,7 @@ describe('GridHud', () => {
         pendingCommand={false} myOfferPending onSkip={vi.fn()} onOfferDraw={vi.fn()} />,
     );
     expect(screen.getByText("Opponent's turn")).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Skip' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Skip turn' }) as HTMLButtonElement).disabled).toBe(true);
     const draw = screen.getByRole('button', { name: 'Draw requested…' }) as HTMLButtonElement;
     expect(draw.disabled).toBe(true);
   });
