@@ -11,6 +11,7 @@
  * Guarded by NODE_ENV.
  */
 
+import { useDevMoments } from '@/features/zone-match/dark-arts/devMoments';
 import { useEffect, useMemo, useState } from 'react';
 import { setPitchLimbs } from '@/features/auction2/components/MatchPitch';
 import { Auction2SearchDemo, Auction2SearchShowdownDemo } from '@/features/auction2/components/Auction2Search';
@@ -217,6 +218,8 @@ function Stages() {
   const league = startOf(matchdays + 1);
 
   const [withEmotes, setWithEmotes] = useState(false);
+  // `?art=moneyrain,benchdance`: the celebrations every manager has here; `?art=all` for all of them.
+  const arts = useDevMoments();
   const state = useMemo<Auction2State>(() => ({
     matchId: 'dev', version: 1, phase: 'tournament', formation: '4-3-3',
     required: sample.required as Auction2State['required'],
@@ -225,7 +228,7 @@ function Stages() {
     seats: table.seats.map((seat, index): Auction2Seat => ({
       seatId: seat.seatId, userId: seat.seatId, displayName: seat.displayName, avatarUrl: null, avatarCustomization: null,
       tier: null, rp: null, budget: [24, 6, 41, 0][index % 4] * 1_000_000, maxBid: 0, emptySlots: 0, forfeited: false,
-      formation: '4-3-3',
+      formation: '4-3-3', moments: arts,
       squad: withPositions(seat.squad as unknown as Auction2Seat['squad']),
       // Invented fees for the market report: roughly by rating, with some over- and under-payment.
       paid: Object.fromEntries(Object.values(seat.squad as unknown as Auction2Seat['squad']).flat().map((player, at) => [
@@ -241,7 +244,7 @@ function Stages() {
     transferWindow: hasWindow ? { matchday: windowAfter, offers: Object.fromEntries(table.seats.map((seat, index) => [seat.seatId, devOffer(index)])), deals: null } : null,
     tournamentStartedAt: new Date(startedAt).toISOString(), tournamentTimeline: timeline,
     rankings: null, createdAt: '', updatedAt: '',
-  }), [startedAt, table, tournament, hasWindow, timeline, windowAfter, withEmotes]);
+  }), [startedAt, table, tournament, hasWindow, timeline, windowAfter, withEmotes, arts]);
 
   const [reactions, setReactions] = useState<Auction2ReactionPayload[]>([]);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- read after mount so the server and the first client render agree

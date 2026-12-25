@@ -318,6 +318,7 @@ export function Auction2TournamentScreen({
                   now={now}
                   serverOffsetMs={serverOffsetMs}
                   selfSeatId={self}
+                  selfCustomization={selfCustomization}
                   note={<MatchNote state={state} tournament={tournament} fixture={mine} quit={quit} />}
                   onScore={(home, away) => setLiveScore((old) => (old && old.fixtureId === mine.fixtureId && old.home === home && old.away === away ? old : { fixtureId: mine.fixtureId, home, away }))}
                 />
@@ -428,6 +429,7 @@ export function Auction2TournamentScreen({
                     now={now}
                     serverOffsetMs={serverOffsetMs}
                     selfSeatId={self}
+                    selfCustomization={selfCustomization}
                     // Only a semi-final that ended level has a shootout; the other sits at full time meanwhile.
                     shootout={stage.kind === 'semiShootout' && fixture.penalties ? { startedAt: leagueEndsAt + semiMs, durationMs: semiShootoutMs } : null}
                     onScore={index === 0 ? (home, away) => setLiveScore((old) => (old && old.fixtureId === fixture.fixtureId && old.home === home && old.away === away ? old : { fixtureId: fixture.fixtureId, home, away })) : undefined}
@@ -450,6 +452,7 @@ export function Auction2TournamentScreen({
             now={now}
             serverOffsetMs={serverOffsetMs}
             selfSeatId={self}
+            selfCustomization={selfCustomization}
             shootout={stage.kind === 'shootout' ? { startedAt: finalStartsAt + timeline.finalMs, durationMs: timeline.shootoutMs ?? 0 } : null}
             onScore={onFinalScore}
           />

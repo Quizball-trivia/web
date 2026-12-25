@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { DEFAULT_WALL, PLAIN_WALLS, WALL_ART, wallTextures, type WallStyle } from './roomWalls';
@@ -40,6 +40,10 @@ export interface RoomStage {
   soldAt: number;
   /** The seat the lot was sold to (-1 while it is open): his lamp flares at the sale and the others dim. */
   winner?: number;
+  /** A celebration has the camera: the room keeps its hands off it, and frames itself again afterwards. */
+  cut?: boolean;
+  /** How far forward the front row stands. */
+  front?: number;
   /** Called every frame with where the managers stand. */
   onFrame: (project: Project, spots: RoomSpot[], now: number, layout: RoomLayout) => void;
 }
@@ -107,8 +111,11 @@ function Rig({ stage, count }: { stage: RefObject<RoomStage>; count: number }) {
     const left = Math.min(...spots.map((spot) => spot[0]));
     const right = Math.max(...spots.map((spot) => spot[0]));
     const key = `${size.width}:${size.height}:${s.insetRight}:${top}:${bottom}:${count}:${shape}`;
-    if (framed.current !== key) {
+    s.front = Math.max(...spots.map((spot) => spot[1]));
+    if (s.cut) framed.current = '';
+    else if (framed.current !== key) {
       framed.current = key;
+      camera.fov = FOV;
       const rects = [layout.display, layout.squad].filter((rect): rect is WallRect => rect !== null);
       const roof = Math.max(...rects.map((rect) => rect.y + rect.height * 0.55)) + 0.15;
       const pad = tall ? 1.0 : 1.5;
@@ -354,7 +361,7 @@ export function Room({ level, wall: style = DEFAULT_WALL, stillWithin }: { level
   );
 }
 
-export default function AuctionRoomScene({ stage, count = 4, wall = 'brown' }: { stage: RefObject<RoomStage>; count?: number; wall?: WallStyle }) {
+export default function AuctionRoomScene({ stage, count = 4, wall = 'brown', children }: { stage: RefObject<RoomStage>; count?: number; wall?: WallStyle; children?: ReactNode }) {
   return (
     <Canvas
       className="!absolute inset-0"
@@ -367,6 +374,7 @@ export default function AuctionRoomScene({ stage, count = 4, wall = 'brown' }: {
       {/* Bidding: a plain wall, one colour. */}
       <Room wall={wall} />
       <Rig stage={stage} count={count} />
+      {children}
     </Canvas>
   );
 }

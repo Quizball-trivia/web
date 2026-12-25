@@ -37,11 +37,12 @@ import { MatchEmotes } from '@/features/emotes/MatchEmotes';
 import { emotePlaceOf } from './emotePlace';
 import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
 import { isZoneQueuedMatch } from './queuedMatch';
-import { FullTime, ScreenFrame, showdownFullBody } from './ZoneMatchPrototype';
+import { FullTime, ScreenFrame, fullTimeWinner, showdownFullBody } from './ZoneMatchPrototype';
 import { ZoneMatchShootout } from './ZoneMatchShootout';
 import { ZoneMatchStage, type ZoneMatchSeat } from './ZoneMatchStage';
 import { ZONE_3D_PAINTED } from './zoneMatch3d.clock';
 import { GoalReplayGate, winningGoal } from './ZoneMatchGoalReplay';
+import { WinSceneGate } from './ZoneMatchWinScene';
 import { goalsOf, noteGoal } from './zoneMatch.replay';
 import { Volume2, VolumeX } from 'lucide-react';
 import { MatchHudIconButton } from '@/features/possession/components/MatchHudPrimitives';
@@ -613,6 +614,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
   // A friends room has its lobby to go back to; a queue match has none (also when reopened in another tab, with no mark there).
   const queued = snapshot.lobbyId === null || marked || !!stakes || (!!rank && rank.state !== 'unrated');
   // Full time opens on the winning goal, replayed (a match decided on the score, whose goal was seen here).
+  const winner = verdict ? verdict.winner : fullTimeWinner(view.match);
   const replayGoal = useMemo(() => {
     const { player: mine, opponent: theirs } = view.match.score;
     const winner = verdict ? verdict.winner : mine === theirs ? null : mine > theirs ? ('player' as const) : ('opponent' as const);
@@ -624,6 +626,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
     <ZoneLoadoutsContext.Provider value={view.loadouts ?? null}>
     <ZoneMatchSeedContext.Provider value={seedOf(snapshot.matchId)}>
     <GoalReplayGate moment={replayGoal} player={seats.player} opponent={seats.opponent}>
+    <WinSceneGate winner={winner} player={seats.player} opponent={seats.opponent}>
     <FullTime
       rankResult={rank && rank.state !== 'unrated' ? (
         <div className="flex justify-center px-4" data-zm-rank-result={rank.state}>
@@ -638,6 +641,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
       onExit={onExit}
       verdict={verdict}
     />
+    </WinSceneGate>
     </GoalReplayGate>
     <MatchEmotes source="room" matchId={snapshot.matchId} place={(verdict ? verdict.winner === 'player' : view.match.score.player > view.match.score.opponent) ? 'won' : 'lost'} selfUserId={snapshot.me.userId} />
     </ZoneMatchSeedContext.Provider>

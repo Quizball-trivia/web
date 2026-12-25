@@ -117,7 +117,9 @@ function BiddingRoom({
       // The squad is on the wall on a wide screen and in the slide-up panel on a phone: fly to the one that is shown.
       const to = [...document.querySelectorAll(`[data-squad-slot="${CSS.escape(signedId)}"]`)].map((slot) => slot.getBoundingClientRect()).find((rect) => rect.width > 0);
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!from || !to || still) setLandedLotId(signingLotId);
+      // (A celebration has the camera: the wall he would leave from is not where it was.)
+      const cut = photoRef.current?.closest('[data-cut]') != null;
+      if (!from || !to || still || cut) setLandedLotId(signingLotId);
       else setFlight({ lotId: signingLotId, from, to });
       // The settled lot is on screen two seconds: he sets off as the hammer's second knock lands, and is in his slot before the next lot.
     }, 600);

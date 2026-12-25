@@ -32,6 +32,7 @@ import type { SceneClock } from './zoneMatch3d.clock';
 import { SIDE_COLOR } from './zoneMatch3d.layout';
 import { useZoneCopy } from './useZoneCopy';
 import { useEquippedCelebration, useEquippedTifo } from '@/features/play-redesign/cosmetics/quizMatchItems';
+import { hasMoment, pickMoment } from './dark-arts/moments';
 import { useZoneLoadouts, useZoneMatchSeed } from './zoneMatch.loadouts';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import type { StandTeams } from '@/features/stadium/Stadium3D';
@@ -77,6 +78,7 @@ export function directorInput(
   fx: Pick<CardFx, 'results' | 'gloves' | 'goldenBoot'>,
   salt = 0,
   celebrations?: DirectorInput['celebrations'],
+  saves?: DirectorInput['saves'],
 ): DirectorInput {
   if (state.battleStep === 'outcome' && state.outcome && state.outcomeFrom) {
     const attacker = state.outcomeFrom.attacker;
@@ -90,6 +92,7 @@ export function directorInput(
       // leave the score alone: each kick is a duel of its own.)
       seed: salt + (state.outcome.kind === 'goal' && state.score && state.stage !== 'shootout' ? state.score.player + state.score.opponent : state.duelNo),
       celebrations,
+      saves,
       penalty: state.stage === 'shootout',
       cards: {
         results: fx.results,
@@ -236,12 +239,24 @@ export function ZoneMatch3D({
     const them = swapSides ? 'player' : 'opponent';
     return { ...(mine ? { [you]: mine } : {}), ...(theirs ? { [them]: theirs } : {}) };
   }, [mine, theirs, swapSides]);
+  // A penalty saved: the keeper's own answer to it, the same one on both screens.
+  const kick = state.stage === 'shootout' ? `${matchSeed}:${state.duelNo}` : null;
+  const saves = useMemo(() => {
+    const you = kick && pickMoment(loadouts?.you.moments, 'kickoffSave', kick);
+    const them = kick && pickMoment(loadouts?.them.moments, 'kickoffSave', kick);
+    if (!you && !them) return undefined;
+    const [mineAt, theirsAt] = swapSides ? (['opponent', 'player'] as const) : (['player', 'opponent'] as const);
+    return { ...(you ? { [mineAt]: you } : {}), ...(them ? { [theirsAt]: them } : {}) };
+  }, [kick, loadouts, swapSides]);
+  // (The scene of a win is played at full time, on a stage of its own: fetched while the match is still on.)
+  const warm = hasMoment([loadouts?.you.moments, loadouts?.them.moments], 'kickoffWon');
+  useEffect(() => { if (warm) void import('./dark-arts/host/sceneKit').catch(() => {}); }, [warm]);
   const input = useMemo(() => {
-    const base = directorInput(state, fx, salt, celebrations);
+    const base = directorInput(state, fx, salt, celebrations, saves);
     // As the replay's goal starts, the director hands its beats over: the clock slows from just before the boot meets
     // the ball until the net has taken it.
     return replay ? { ...base, replay: { arm: (beats: GoalBeats) => replay.arm(slowWindow(beats)) } } : base;
-  }, [state, fx, salt, celebrations, replay]);
+  }, [state, fx, salt, celebrations, saves, replay]);
   // Season 3: home and away halves that follow the match, and both seats' tifos (from the server's loadouts in v5).
   const teams = useStandTeams(player, opponent);
   const equippedTifo = useEquippedTifo();

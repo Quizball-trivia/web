@@ -15,7 +15,10 @@ import { Season3GameCard, type CardEnv } from '@/features/play/season3/Season3Ca
 import { buildSeason3Cards } from '@/features/play/season3/season3Cards';
 import { MATCH_ROUNDS } from '../zoneMatch.rules';
 import { seatView } from '../zoneMatch.view';
-import { FullTime } from '../ZoneMatchPrototype';
+import type { SeatMoments } from '../dark-arts/moments';
+import { WinSceneGate } from '../ZoneMatchWinScene';
+import { ZoneLoadoutsContext } from '../zoneMatch.loadouts';
+import { FullTime, fullTimeWinner } from '../ZoneMatchPrototype';
 import { ZoneMatchBoard, zoneMatchScreens, type ZoneMatchCommand, type ZoneMatchServerView } from '../ZoneMatchRoom';
 import { SearchStadium3D } from '../search/SearchStadium3D';
 import { mysterySeat } from '../search/searchShared';
@@ -178,16 +181,13 @@ function StoryResults({ view }: { view: ZoneMatchServerView }) {
   const ctx = useContext(RoomCtx);
   const mine = ctx?.as === 'opponent' ? 'opponent' : 'player';
   const verdict = view.end ? { winner: view.end.winner === 'you' ? ('player' as const) : view.end.winner === 'them' ? ('opponent' as const) : null, reason: view.end.reason } : undefined;
+  const [you, them] = [roomSeat(mine), roomSeat(mine === 'player' ? 'opponent' : 'player')];
   return (
-    <FullTime
-      state={view.match}
-      player={roomSeat(mine)}
-      opponent={roomSeat(mine === 'player' ? 'opponent' : 'player')}
-      onPlayAgain={noop}
-      playAgainLabel="findNew"
-      onExit={noop}
-      verdict={verdict}
-    />
+    <ZoneLoadoutsContext.Provider value={view.loadouts ?? null}>
+      <WinSceneGate winner={verdict ? verdict.winner : fullTimeWinner(view.match)} player={you} opponent={them}>
+        <FullTime state={view.match} player={you} opponent={them} onPlayAgain={noop} playAgainLabel="findNew" onExit={noop} verdict={verdict} />
+      </WinSceneGate>
+    </ZoneLoadoutsContext.Provider>
   );
 }
 
@@ -228,6 +228,8 @@ export interface RoomSceneProps {
   items?: boolean;
   /** Seat 0's goal celebration (both seats' screens play it); needs `items`. */
   celebration?: string;
+  /** What seat 0 plays when it saves a penalty or wins the match (dark-arts moments); needs `items`. */
+  moments?: SeatMoments;
 }
 
 function flipEnd(end: ZoneMatchServerView['end']): ZoneMatchServerView['end'] {
@@ -235,7 +237,7 @@ function flipEnd(end: ZoneMatchServerView['end']): ZoneMatchServerView['end'] {
   return { ...end, winner: end.winner === 'you' ? 'them' : 'you' };
 }
 
-export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeitIn, status, connecting, gate, meLeft, end, chosenCategories, pool, tifo, items = false, celebration = 'classic' }: RoomSceneProps) {
+export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeitIn, status, connecting, gate, meLeft, end, chosenCategories, pool, tifo, items = false, celebration = 'classic', moments }: RoomSceneProps) {
   const [scene] = useState(() => buildScene(build ?? ((b) => b.intro('player', 'showdown').start()), Date.now(), seed, pool));
   // Connecting straight from the search (Season 3): the room's stadium carries on from its first paint.
   useState(() => connecting && handOffStadium({ matchId: 'storyboard', self: { ...SEATS.player, rankPoints: null }, startedAt: Date.now() - 20_000, mystery: mysterySeat(null) }));
@@ -262,12 +264,12 @@ export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeit
       chosenCategories: chosenCategories ?? Boolean(full.draft),
       ...(items ? {
         loadouts: {
-          you: { celebration: mySeat === 0 ? celebration : 'classic', tifo: 'matchday-mix' },
-          them: { celebration: mySeat === 0 ? 'classic' : celebration, tifo: 'matchday-mix' },
+          you: { celebration: mySeat === 0 ? celebration : 'classic', tifo: 'matchday-mix', ...(mySeat === 0 && moments ? { moments } : {}) },
+          them: { celebration: mySeat === 0 ? 'classic' : celebration, tifo: 'matchday-mix', ...(mySeat === 1 && moments ? { moments } : {}) },
         },
       } : {}),
     }),
-    [full, seen, mySeat, as, end, idleForfeitIn, scene.base, chosenCategories, items, celebration],
+    [full, seen, mySeat, as, end, idleForfeitIn, scene.base, chosenCategories, items, celebration, moments],
   );
 
   const snapshot = useMemo<RoomStatePayload | null>(() => {

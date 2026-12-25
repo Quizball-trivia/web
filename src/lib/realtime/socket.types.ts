@@ -155,6 +155,8 @@ export interface StageItemsPayload {
   ball?: string;
   celebration?: string;
   tifo?: string;
+  /** What they play at each moment (features/zone-match/dark-arts/moments). */
+  moments?: Record<string, string[]>;
 }
 
 export interface OpponentInfo {

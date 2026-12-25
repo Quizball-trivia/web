@@ -1,3 +1,4 @@
+import type { SeatMoments } from '@/features/zone-match/dark-arts/moments';
 import { EMOTES } from '@/features/emotes/emotes';
 import type { Flair } from '@/features/flair/api';
 import type { Auction2Manager } from './managers';
@@ -55,6 +56,8 @@ export interface Auction2Seat {
   rp: number | null;
   /** Season 3, for the versus screen (absent: switched off, a guest, or not read). */
   card?: { country: string | null; clubId: string | null; flair: Flair | null };
+  /** The celebrations he plays when he wins a player, scores or takes the title (absent: none). */
+  moments?: SeatMoments;
   budget: number;
   maxBid: number;
   emptySlots: number;

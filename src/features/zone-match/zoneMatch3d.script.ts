@@ -95,6 +95,8 @@ export interface Script {
   fx?(t: number): ScriptFx;
   /** A goal's beats, in seconds from the script's start: the boot meets the ball, the ball meets the net. */
   beats?: GoalBeats;
+  /** A keeper's save: when his hands have it, in seconds from the script's start. */
+  savedAt?: number;
   /** Played this many times faster than it is timed, until `paceUntil` (script seconds), then as timed; see `played`. */
   pace?: number;
   paceUntil?: number;

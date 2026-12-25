@@ -28,6 +28,8 @@ export interface ScenePlace {
   scale: number;
   /** Cut to a close look at the two of them; `open`: the part of the screen it is framed in (px kept free on each side). */
   cut: boolean;
+  /** How much closer than Kickoff's own framing (1). */
+  zoom?: number;
   open?: { left: number; top: number; right: number; bottom: number };
 }
 
@@ -51,7 +53,7 @@ function cutTo(camera: THREE.PerspectiveCamera, hint: CamHint, dir: 1 | -1, plac
   }
   camera.updateProjectionMatrix();
   const tanV = Math.tan(THREE.MathUtils.degToRad(FOV) / 2);
-  const dist = Math.max((hint.span / 2 + 0.7) / (tanV * camera.aspect), (hint.half ?? 3.3) / tanV);
+  const dist = Math.max((hint.span / 2 + 0.7) / (tanV * camera.aspect), (hint.half ?? 3.3) / tanV) / (place.zoom ?? 1);
   const x = hint.focus.x - dir * SPOT_X;
   const jolt = hit ? 0.14 * Math.exp(-9 * hit.age) : 0;
   const to = (v: THREE.Vector3, px: number, py: number, pz: number) => v.set(place.x + px * place.scale, place.y + py * place.scale, place.z + pz * place.scale);
@@ -120,7 +122,8 @@ export function SceneDriver({ host, place, priority = -2, onFrame, onEnd }: { ho
       const head = pose.plate ? _p.copy(pose.plate) : _p.set(pose.x, pose.y, pose.z).addScaledVector(pose.up, CUTOUT_H * 1.06 * pose.sy);
       const spot = px(head);
       const inside = spot.x > -40 && spot.x < size.width + 40;
-      tag.style.opacity = inside ? '1' : '0';
+      // (In place the two stand too close together for two names; the game's own header has them.)
+      tag.style.opacity = inside && at.cut ? '1' : '0';
       tag.style.transform = `translate3d(${spot.x.toFixed(1)}px, ${Math.max(18, spot.y).toFixed(1)}px, 0) translate(-50%, -100%)`;
     }
     if (frame?.scene) layoutSprites(registry.scene.sprites, frame.scene.sprites, eye, size);

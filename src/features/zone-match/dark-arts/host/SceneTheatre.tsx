@@ -24,7 +24,7 @@ function Painted({ onReady }: { onReady?: () => void }) {
   return null;
 }
 
-export default function SceneTheatre({ host, colors, onReady, open }: { host: SceneHost; colors: StandTeams['colors']; onReady?: () => void; open?: ScenePlace['open'] }) {
+export default function SceneTheatre({ host, colors, onReady, open, zoom }: { host: SceneHost; colors: StandTeams['colors']; onReady?: () => void; open?: ScenePlace['open']; zoom?: number }) {
   const [teams] = useState<StandTeams>(() => ({ colors, yourEnd: -1 }));
   useEffect(() => () => host.stop(), [host]);
   return (
@@ -38,7 +38,7 @@ export default function SceneTheatre({ host, colors, onReady, open }: { host: Sc
         <directionalLight position={[-10, 8, 6]} intensity={0.9} color="#9FC8FF" />
         <StadiumPitch />
         <LiteStands teams={teams} tifo={NONE} />
-        <SceneDriver host={host} place={() => (open ? { ...PLACE, open } : PLACE)} />
+        <SceneDriver host={host} place={() => ({ ...PLACE, open, zoom })} />
         <Painted onReady={onReady} />
       </Canvas>
       <SceneLayer host={host} className="z-10" />

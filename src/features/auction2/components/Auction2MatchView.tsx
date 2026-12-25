@@ -1,10 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, type ReactNode } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Star } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
+import type { AvatarCustomization } from '@/types/game';
 import { poppins } from '@/features/auction/constants/auction.constants';
+import { randomBotAvatar } from '@/features/auction/data/botAvatars';
+import { MOMENT_TIMING, hasMoment, pickMoment } from '@/features/zone-match/dark-arts/moments';
+import { MomentTheatre } from '@/features/zone-match/dark-arts/host/MomentTheatre';
+import { useSceneKit } from '@/features/zone-match/dark-arts/host/useSceneKit';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { buildMatchScript, clockAt, kickOutcome, scoreAt, shootoutClock, SHOOTOUT_INTRO_MS, statAt, underReview, VAR_VERDICT, type SimTeam } from '../matchSim';
 import { lineBySlot } from '../positions';
@@ -98,6 +103,9 @@ export function eventText(t: Translate, event: Auction2MatchEvent): string {
   return t('auction2.evYellow', values);
 }
 
+/** The ball is in the net this long before the scorer's manager starts on the other one (ms). */
+const GOAL_SCENE_AFTER_MS = 300;
+
 interface Auction2MatchViewProps {
   /** Told the score as it stands whenever it changes: what the live table counts. */
   onScore?: (home: number, away: number) => void;
@@ -115,12 +123,13 @@ interface Auction2MatchViewProps {
   now: number;
   serverOffsetMs: number;
   selfSeatId: string | null;
+  selfCustomization?: AvatarCustomization | null;
   /** The penalty shootout after this match, once it has begun: played on the same pitch. */
   shootout?: { startedAt: number; durationMs: number } | null;
 }
 
 /** One match, live: scoreboard, pitch, commentary and the numbers as they build. */
-export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageStartedAt, now, serverOffsetMs, selfSeatId, shootout = null, onScore, note }: Auction2MatchViewProps) {
+export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageStartedAt, now, serverOffsetMs, selfSeatId, selfCustomization = null, shootout = null, onScore, note }: Auction2MatchViewProps) {
   const { t } = useLocale();
   const { playSfx } = useGameSounds();
   const home = state.seats.find((seat) => seat.seatId === fixture.homeSeatId) ?? null;
@@ -175,6 +184,22 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
     else if (freshType === 'woodwork') playSfx('auctionCrowd');
     else if (freshType === 'red' || freshType === 'disallowed') playSfx('whistle');
   }, [freshKey, freshType, freshOwn, playSfx]);
+  // A goal the scorer's manager has a celebration for: its stage is set while the move is built up, and it plays over the
+  // pitch once the ball is in. Never for an own goal or one the video referee looks at, nor when the replay runs too fast.
+  const still = useReducedMotion();
+  const kit = useSceneKit(!still && hasMoment([home?.moments, away?.moments], 'auctionGoal'));
+  const coming = clock.highlight;
+  const goalAt = coming ? coming.startMs + coming.buildMs + coming.shotMs + GOAL_SCENE_AFTER_MS : 0;
+  const scorerSeat = coming?.event.seatId === fixture.homeSeatId ? home : away;
+  const beatenSeat = scorerSeat === home ? away : home;
+  const goalKey = coming ? `${fixture.fixtureId}:${coming.event.minute}:${coming.event.extra ?? 0}:${coming.event.seatId}` : '';
+  const goalArt = kit && coming && coming.event.type === 'goal' && !coming.event.ownGoal && !underReview(coming.event) && !shootout
+    && (coming.afterMs - GOAL_SCENE_AFTER_MS) / speed >= 1200 ? pickMoment(scorerSeat?.moments, 'auctionGoal', goalKey) : null;
+  const [celebrated, setCelebrated] = useState('');
+  const manager = (seat: Auction2Seat | null) => ({
+    name: seat?.displayName ?? '', color: colors[seat === home ? 0 : 1],
+    look: (seat?.avatarCustomization as AvatarCustomization | null) ?? (seat && seat.seatId === selfSeatId ? selfCustomization : null) ?? randomBotAvatar(seat?.seatId ?? ''),
+  });
   const inForm = (fixture.inForm ?? []).map((id) => fixture.players?.find((player) => player.footballerId === id)?.name.split(' ').slice(-1)[0]).filter(Boolean);
   const added = fixture.addedTime;
   const motm = clock.fullTime ? fixture.players?.find((player) => player.footballerId === fixture.manOfTheMatchId) ?? null : null;
@@ -232,6 +257,23 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
 
       <div className="relative">
         <MatchPitch script={script} colors={colors} getElapsedMs={getElapsedMs} shootout={pitchShootout} />
+        {kit && goalArt && celebrated !== goalKey && coming && elapsed < goalAt + 900 * speed + coming.afterMs && (
+          <MomentTheatre
+            key={goalKey}
+            kit={kit}
+            className="absolute inset-0 overflow-hidden rounded-2xl"
+            colors={{ you: [colors[0], '#FFFFFF'], them: [colors[1], '#FFFFFF'] }}
+            // (The scorer's line stays at the bottom of the pitch.)
+            open={{ left: 0, top: 0, right: 0, bottom: 36 }}
+            zoom={1.18}
+            go={elapsed >= goalAt}
+            play={{
+              key: goalKey, art: goalArt, scorer: manager(scorerSeat), victim: manager(beatenSeat), dir: scorerSeat === home ? 1 : -1,
+              ...MOMENT_TIMING.auctionGoal, length: Math.min(MOMENT_TIMING.auctionGoal.length, (coming.afterMs - GOAL_SCENE_AFTER_MS) / speed / 1000),
+            }}
+            onDone={() => setCelebrated(goalKey)}
+          />
+        )}
         <AnimatePresence>
           {pens && pensElapsed < SHOOTOUT_INTRO_MS - 500 && (
             <motion.div

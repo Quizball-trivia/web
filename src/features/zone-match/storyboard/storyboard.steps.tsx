@@ -8,6 +8,7 @@
 
 import type { ReactNode } from 'react';
 import { DARK_ARTS } from '../dark-arts/scenes';
+import { MOMENTS } from '../dark-arts/moments';
 import { BIN_DAY } from '../zoneMatch3d.bin';
 import { LAB_ENTRIES } from '../zoneMatch.lab';
 import { DRAFT_BAN_MS, DRAFT_DEAL_MS, MCQ_REVEAL_MS, OUTCOME_MS, SHOOTOUT_INTRO_MS, type MatchState } from '../zoneMatch.machine';
@@ -220,6 +221,20 @@ const DARK_ART_PENS: StoryStep[] = [BIN_DAY, ...Object.keys(DARK_ARTS)].map((id)
   render: room({ build: (b) => kick(shootoutAt(b).start(), true, false, false, true), items: true, celebration: id }), loop: 13000,
 }));
 
+/** A penalty saved, and the match won, with each celebration there is for it. */
+const DARK_ART_MOMENTS: StoryStep[] = [
+  ...MOMENTS.kickoffSave.map((id): StoryStep => ({
+    id: `shootout-save-${id}`, chapter: '5', title: `Penalty · saved with ${id} (Dark Arts)`, status: 'prototype', file: 'dark-arts/scenes.kickoff', dual: true,
+    caption: 'The keeper has this one equipped: once he has the ball it plays with the shooter in it, on both screens.',
+    render: room({ build: (b) => { kick(shootoutAt(b), true, false); return kick(b.start(), true, true, true, true); }, items: true, moments: { kickoffSave: [id] } }), loop: 13000,
+  })),
+  ...MOMENTS.kickoffWon.map((id): StoryStep => ({
+    id: `results-win-${id}`, chapter: '7', title: `Full time · won with ${id} (Dark Arts)`, status: 'prototype', file: 'ZoneMatchWinScene.tsx', dual: true,
+    caption: 'The winner has this one equipped: it plays on both screens, then the result.',
+    render: room({ build: fullTime(3, 1), items: true, moments: { kickoffWon: [id] } }), loop: 9000,
+  })),
+];
+
 const FLOW: StoryStep[] = [
   { id: 'attack-pick', chapter: '5', title: 'Attack starts · pick a category', status: 'live', file: `${F.stage} (CategoryPick)`, dual: true,
     caption: 'Your attack: tap one of your unused categories (8 s, else one is picked). Their screen: "<you> is choosing" — the same moment from their side (their attack looks like this for you).',
@@ -291,7 +306,7 @@ const FLOW: StoryStep[] = [
   { id: 'shootout-goal', chapter: '5', title: 'Penalty · scored', status: 'live', file: F.shootout, dual: true,
     caption: 'You shoot: you right, they wrong → the points bar battle, then the kick goes in.',
     render: room({ build: (b) => kick(shootoutAt(b).start(), true, false, false, true) }), loop: 13000 },
-  ...DARK_ART_PENS,
+  ...DARK_ART_PENS, ...DARK_ART_MOMENTS,
   { id: 'shootout-save', chapter: '5', title: 'Penalty · saved', status: 'live', file: F.shootout, dual: true,
     caption: 'They shoot: both right but you (the keeper) were faster → more points → saved.',
     render: room({ build: (b) => { kick(shootoutAt(b), true, false); return kick(b.start(), true, true, true, true); } }), loop: 13000 },

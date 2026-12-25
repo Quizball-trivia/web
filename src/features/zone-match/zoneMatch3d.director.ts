@@ -53,7 +53,9 @@ import {
 } from './zoneMatch3d.layout';
 
 import { DRIBBLES, LOOSE_BALLS, dribble, looseBall } from './zoneMatch3d.dribbles';
-import { PENALTY_RATE, playScene } from './dark-arts/kit';
+import { ALL_ARTS } from './dark-arts/arts';
+import { CUT_AFTER_NET, PENALTY_RATE, playScene } from './dark-arts/kit';
+import { MOMENT_TIMING } from './dark-arts/moments';
 import { DARK_ARTS } from './dark-arts/scenes';
 import type { Wear } from './dark-arts/types';
 import { BIN_DAY, binDay } from './zoneMatch3d.bin';
@@ -127,6 +129,8 @@ export interface DirectorInput {
   /** A side's own goal celebration (zoneMatch.celebrations id: what that player equipped); a side without one gets the
    * seed's. */
   celebrations?: Partial<Record<ZoneSide, string>>;
+  /** What a side does to the one whose penalty it has just saved (dark-arts moments); a side without one just saves it. */
+  saves?: Partial<Record<ZoneSide, string>>;
   /** Cards that shape the outcome animation. */
   cards: ScriptCards;
   /** A penalty kick: only the shots and saves a penalty can have. */
@@ -483,6 +487,7 @@ function shotScript(from: Possession, result: 'goal' | 'save' | 'block', seed: n
     },
     lit: (t) => (result === 'goal' || result === 'block' || t < arrival ? A : D),
     ...(result === 'goal' ? { beats: { contact: contactT, arrival, celebrate: celebrateAt } } : {}),
+    ...(result === 'save' ? { savedAt: arrival } : {}),
     replayCam(t, aspect) {
       // Until the net has taken the ball; then the match's own camera goes to the scorer (who runs this way).
       if (result !== 'goal' || t > arrival + REPLAY_NET_WATCH) return null;
@@ -936,9 +941,9 @@ const BASE_PACE = 1.25;
 const TOP_PACE = 1.4;
 
 /** The outcome's script at match speed. Only the move is quickened: a celebration plays at its own speed. */
-export function buildScript(...args: Parameters<typeof outcomeScript>): Script {
-  const [from, outcome, , , own] = args;
-  const script = withScene(outcomeScript(...args), from, outcome, own, args[5]);
+export function buildScript(from: Possession, outcome: BattleOutcome, seed: number, cards?: ScriptCards, own?: Celebrations, penalty?: boolean, saves?: DirectorInput['saves']): Script {
+  const plain = outcomeScript(from, outcome, seed, cards, own, penalty);
+  const script = penalty && plain.savedAt !== undefined ? withSave(plain, otherZoneSide(from.attacker), saves) : withScene(plain, from, outcome, own, penalty);
   if (!script.beats) return { ...script, pace: Math.min(TOP_PACE, Math.max(BASE_PACE, script.end / MOVE_S)) };
   const { celebrate } = script.beats;
   return { ...script, pace: Math.min(TOP_PACE, Math.max(BASE_PACE, celebrate / GOAL_S)), paceUntil: celebrate };
@@ -952,6 +957,17 @@ function withScene(script: Script, from: Possession, outcome: BattleOutcome, own
   const rate = penalty ? PENALTY_RATE : 1;
   if (id === BIN_DAY) return binDay(script, outcome.scorer, gloved, rate);
   return Object.hasOwn(DARK_ARTS, id) ? playScene(DARK_ARTS[id], script, outcome.scorer, gloved, rate) : script;
+}
+
+/** The keeper has held on to a penalty: he turns to the one who took it, soon after his hands have the ball. */
+const CUT_AFTER_SAVE = 0.3;
+function withSave(script: Script, keeper: ZoneSide, saves?: DirectorInput['saves']): Script {
+  const art = Object.hasOwn(ALL_ARTS, saves?.[keeper] ?? '') ? ALL_ARTS[saves![keeper]!] : null;
+  if (!art || script.savedAt === undefined) return script;
+  // (A scene is cut to from a goal's beats: the save's own, shaped like them.)
+  const arrival = script.savedAt + CUT_AFTER_SAVE - CUT_AFTER_NET;
+  const beats: GoalBeats = { contact: script.savedAt, arrival, celebrate: arrival };
+  return playScene(art, { ...script, end: Infinity, beats }, keeper, false, MOMENT_TIMING.kickoffSave.rate);
 }
 
 function outcomeScript(from: Possession, outcome: BattleOutcome, seed: number, cards: ScriptCards = NO_CARDS, own?: Celebrations, penalty = false): Script {
@@ -1216,9 +1232,9 @@ export class DuelDirector {
 
     // A new outcome starts its script; leaving a goal cuts straight to the kick-off positions.
     if (input.key !== this.scriptKey) {
-      const wasGoal = this.script?.kind === 'shot-goal' || this.script?.kind === 'steal-score';
+      const wasGoal = this.script?.kind === 'shot-goal' || this.script?.kind === 'steal-score' || this.script?.cutAt !== undefined;
       this.scriptKey = input.key;
-      this.script = input.mode === 'outcome' && input.from && input.outcome ? buildScript(input.from, input.outcome, input.seed, input.cards, input.celebrations, input.penalty) : null;
+      this.script = input.mode === 'outcome' && input.from && input.outcome ? buildScript(input.from, input.outcome, input.seed, input.cards, input.celebrations, input.penalty, input.saves) : null;
       this.scriptStart = now;
       this.cutMade = false;
       this.stick(input);
