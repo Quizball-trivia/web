@@ -30,6 +30,9 @@ import { CoinToss } from './ZoneMatchCoinToss';
 import { DeckReveal } from './ZoneMatchCards';
 import { CategoriesReveal } from './ZoneMatchCategories';
 import { ZoneMatchDraft } from './ZoneMatchDraft';
+import { KarmaVersus } from '@/features/karma/KarmaVersus';
+import { KarmaVoteNotice } from '@/features/karma/KarmaParts';
+import { useMatchKarma } from '@/features/karma/useMatchKarma';
 import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
 import { isZoneQueuedMatch } from './queuedMatch';
 import { FullTime, ScreenFrame, showdownFullBody } from './ZoneMatchPrototype';
@@ -211,6 +214,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   const clock = useServerClock(room);
   // (Always asked: a match reopened in another tab is as rated as before, and the server says when nothing is at stake.)
   const stakes = useRankStakes('room', snapshot.matchId);
+  const karma = useMatchKarma('room', snapshot.matchId);
   const seats = useMemo(() => seatsOf(snapshot, view.you, stakes), [snapshot, view.you, stakes]);
   const refused = error === 'rejected';
   useEffect(() => {
@@ -580,7 +584,9 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
           {notices}
         </div>
       )}
-      <LeaveMatchModal open={leaving} onStay={() => setLeaveAsked(null)} onForfeit={room.leave} />
+      <LeaveMatchModal open={leaving} onStay={() => setLeaveAsked(null)} onForfeit={room.leave} karma={karma} />
+      {(state.stage === 'showdown' || state.stage === 'idle') && <KarmaVersus karma={karma} you={seats.player.name} rival={seats.opponent.name} />}
+      {state.stage !== 'fulltime' && <KarmaVoteNotice karma={karma} />}
     </div>
     </ZoneMatchSeedContext.Provider>
     </ZoneLoadoutsContext.Provider>

@@ -58,6 +58,8 @@ export interface Auction2Seat {
   maxBid: number;
   emptySlots: number;
   forfeited: boolean;
+  /** Its manager left and a bot plays the seat on (it still finishes last). */
+  botTakeover?: true;
   /** His connection is gone for now: his seat folds for him until he is back. Older servers send none. */
   away?: true;
   /** He has left the league replay for his result: his squad plays on. */

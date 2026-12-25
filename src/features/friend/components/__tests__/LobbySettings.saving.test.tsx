@@ -14,6 +14,7 @@ vi.mock("@/lib/analytics/game-events", () => ({ trackCategorySelected: vi.fn() }
 vi.mock("sonner", () => ({ toast: { info: vi.fn(), error: vi.fn(), success: vi.fn() } }));
 
 const { LobbySettings } = await import("../LobbySettings");
+const { toast } = await import("sonner");
 
 type Settings = Partial<LobbyState["settings"]> & { duelGame?: DuelGameId; roomGame?: RoomGameId };
 function makeLobby(gameMode: LobbyGameMode, settings: Settings = {}, lobbyId = "lobby-1"): LobbyState {
@@ -30,15 +31,16 @@ function mount(initial: LobbyState) {
   const onUpdateSettings = vi.fn();
   const saving: boolean[] = [];
   const shown: Array<string | null> = [];
+  const onAbandoned = vi.fn();
   let lobby = initial;
   let errorVersion = 0;
   const ui = () => (
-    <LobbySettings isHost lobby={lobby} categories={CATEGORIES} onUpdateSettings={onUpdateSettings} settingsErrorVersion={errorVersion}
+    <LobbySettings isHost lobby={lobby} categories={CATEGORIES} onUpdateSettings={onUpdateSettings} settingsErrorVersion={errorVersion} onSettingsAbandoned={onAbandoned}
       onSavingChange={(value) => saving.push(value)} onGameShown={(game) => shown.push(game && `${game.lobbyId}/${game.choiceKey}`)} />
   );
   const view = render(ui());
   return {
-    onUpdateSettings, saving, shown,
+    onUpdateSettings, saving, shown, onAbandoned,
     server: (next: LobbyState) => { lobby = next; view.rerender(ui()); },
     refuse: () => { errorVersion += 1; view.rerender(ui()); },
     pressed: (name: string) => gameButton(name).getAttribute("aria-pressed"),
@@ -65,6 +67,29 @@ describe("LobbySettings: what it tells the lobby about unconfirmed changes", () 
     act(() => s.server(makeLobby("duel", { duelGame: "pistas" })));
     expect(s.saving).toEqual([true, false]);
     expect(s.pressed("friend.duelTabPistas")).toBe("true");
+  });
+
+  it("a room never stays shown as private when the server did not make it private", () => {
+    const s = mount({ ...makeLobby("auction"), isPublic: true });
+    fireEvent.click(screen.getByText("friend.lobbyVisibilityPublic"));
+    expect(screen.queryByText("friend.lobbyVisibilityPrivate")).not.toBeNull();
+    act(() => { vi.advanceTimersByTime(8_500); });
+    expect(s.onUpdateSettings).toHaveBeenCalledWith({ isPublic: false });
+    expect(screen.queryByText("friend.lobbyVisibilityPublic")).not.toBeNull();
+    // Said once, without rolling back the other settings.
+    expect(toast.error).toHaveBeenCalledExactlyOnceWith("friend.toastLobbyError");
+    expect(s.onAbandoned).not.toHaveBeenCalled();
+  });
+
+  it("a confirmed private room is left alone", () => {
+    const s = mount({ ...makeLobby("auction"), isPublic: true });
+    fireEvent.click(screen.getByText("friend.lobbyVisibilityPublic"));
+    act(() => { vi.advanceTimersByTime(400); });
+    act(() => s.server({ ...makeLobby("auction"), isPublic: false }));
+    act(() => { vi.advanceTimersByTime(20_000); });
+    expect(screen.queryByText("friend.lobbyVisibilityPrivate")).not.toBeNull();
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(s.onAbandoned).not.toHaveBeenCalled();
   });
 
   it("rapid selections: the second waits for the first, and it stays busy until the last is confirmed", () => {

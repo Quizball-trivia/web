@@ -71,12 +71,19 @@ interface Table {
   order: Record<PositionGroup, string[]>;
   /** What the room has just been sent, and reactions the computer managers are about to send. */
   reactions: Auction2ReactionPayload[]; toReact: { at: number; seatId: string; kind: Auction2ReactionKind }[];
-  /** The silent auction: after how many outfield signings it comes, and what has been written so far. */
-  silentAfter: number; silentDone: boolean; sealed: Record<string, number>;
+  /** The silent auctions: the two lines drawn for them and after how many signings of each, the lots they were held on, and what has been written so far. */
+  silentPlan: Partial<Record<PositionGroup, number>>; silentHeld: number[]; sealed: Record<string, number>;
   /** A rival's connection, in the `away` game: when it drops and when it is back. */
   drop: { seatId: string; from: number; to: number } | null;
   /** The last thing the table refused, in the server's own code. */
   refused: { code: string; meta?: Record<string, unknown>; at: number } | null;
+}
+
+/** Two different lines of the three, a random moment in each (early among the forwards), as the server draws them. */
+function drawSilentPlan(): Table["silentPlan"] {
+  const all: [PositionGroup, number][] = [["DEF", 1 + Math.floor(Math.random() * 10)], ["MID", Math.floor(Math.random() * 8)], ["FWD", Math.floor(Math.random() * 4)]];
+  all.splice(Math.floor(Math.random() * 3), 1);
+  return Object.fromEntries(all);
 }
 
 function newTable(): Table {
@@ -93,7 +100,7 @@ function newTable(): Table {
   return {
     pool, managers: MANAGERS.map((_, i) => i), limits: {}, nextMoveAt: 0, until: now + FORMATION_MS, readyAt: null, own: { formation: "4-3-3", tactic: null, tacticReady: false },
     order: Object.fromEntries(LINES.map((line) => [line, shuffled(pool.filter((p) => p.positionGroup === line).map((p) => p.id))])) as Record<PositionGroup, string[]>,
-    reactions: [], toReact: [], silentAfter: 3 + Math.floor(Math.random() * 25), silentDone: false, sealed: {}, drop: null, refused: null,
+    reactions: [], toReact: [], silentPlan: drawSilentPlan(), silentHeld: [], sealed: {}, drop: null, refused: null,
     state: {
       matchId: `studio-${now}`, version: 1, phase: "created", formation: "4-3-3", required: shapeOf("4-3-3"), category: { id: "sample", slug: "sample", title: { en: "Sample players" } },
       rules: { minBid: MIN, bidStep: STEP, bidClockMs: BID_CLOCK_MS, raiseClockMs: RAISE_CLOCK_MS, duelClockMs: DUEL_CLOCK_MS },
@@ -152,9 +159,11 @@ function nextLot(t: Table, now: number): Table {
   const needers = t.state.seats.filter((s) => stillNeeds(s, line));
   // A player comes up once, in the order drawn for his line: sold or passed on, he does not come back.
   const queue = line === "MGR" ? [] : t.order[line].filter((id) => !isUsed(t, id));
-  // The silent auction: once its moment has come, over the next player good enough for it.
-  const signed = t.state.seats.reduce((sum, s) => sum + s.squad.DEF.length + s.squad.MID.length + s.squad.FWD.length, 0);
-  const worthy = !t.silentDone && line !== "MGR" && line !== "GK" && needers.length >= 3 && signed >= t.silentAfter ? queue.find((id) => (t.pool.find((p) => p.id === id)?.rating ?? 0) >= SILENT.minRating) : undefined;
+  // A silent auction: once its moment in this line has come and the last one is far enough back, over the next player good enough for it.
+  const planned = line === "MGR" ? undefined : t.silentPlan[line];
+  const signed = line === "MGR" ? 0 : t.state.seats.reduce((sum, s) => sum + s.squad[line].length, 0);
+  const apart = t.silentHeld.length === 0 || t.state.lotsPlayed + 1 - t.silentHeld[t.silentHeld.length - 1]! > SILENT.apart;
+  const worthy = planned !== undefined && signed >= planned && apart && needers.length >= 3 ? queue.find((id) => (t.pool.find((p) => p.id === id)?.rating ?? 0) >= SILENT.minRating) : undefined;
   const player = line === "MGR" ? null : t.pool.find((p) => p.id === (worthy ?? queue[0])) ?? t.pool.find((p) => p.positionGroup === line && !isUsed(t, p.id))!;
   const coach = line === "MGR" ? pick(t.managers.length ? t.managers : MANAGERS.map((_, i) => i).filter((i) => !t.state.seats.some((s) => s.manager?.id === `m${i}`))) : null;
   const manager = coach === null ? null : { id: `m${coach}`, name: MANAGERS[coach][0], style: MANAGERS[coach][1] };
@@ -174,7 +183,7 @@ function nextLot(t: Table, now: number): Table {
   // What each computer manager would pay: about his share of what is left, more for a better player, never exact.
   const limits = Object.fromEntries(needers.map((s) => [s.seatId, Math.max(MIN, Math.round((s.budget / (s.emptySlots + 1)) * (0.4 + ((rating - 68) / 18) * 1.1) * (0.7 + Math.random() * 0.6) / M) * M)]));
   // `until`: when this lot opened (an absent manager's seat folds a moment after it).
-  const opened = change(t, { phase: "bidding", currentLot: lot, lotsPlayed: t.state.lotsPlayed + 1, market }, { limits, managers: t.managers.filter((m) => m !== coach), nextMoveAt: now + (worthy ? SILENT.introMs + 2_500 : 1_200) + Math.random() * 1_500, until: now, ...(worthy ? { silentDone: true, sealed: {} } : {}) });
+  const opened = change(t, { phase: "bidding", currentLot: lot, lotsPlayed: t.state.lotsPlayed + 1, market }, { limits, managers: t.managers.filter((m) => m !== coach), nextMoveAt: now + (worthy ? SILENT.introMs + 2_500 : 1_200) + Math.random() * 1_500, until: now, ...(worthy ? { silentPlan: { ...t.silentPlan, [line]: undefined }, silentHeld: [...t.silentHeld, lot.lotIndex], sealed: {} } : {}) });
   return needers.length === 1 ? settle(opened, needers[0].seatId, MIN, "assigned", now) : opened;
 }
 const isUsed = (t: Table, id: string) => usedOf(t).has(id);
@@ -387,11 +396,8 @@ function tableAt(start: AuctionStart): Table {
   let t = newTable();
   if (start === "formation") return t;
   const now = Date.now();
-  t = nextLot(t, now);
-  if (start === "silent") t = { ...t, silentAfter: 14 };
-  else if (start !== "bidding" && start !== "away" && start !== "unsold") t = { ...t, silentDone: true };
-  // Joined in the middle: the silent auction is still to come.
-  else t = { ...t, silentAfter: Infinity };
+  // Joined in the middle: one is up right now (`silent`), or one is still to come.
+  t = nextLot({ ...t, silentPlan: start === "silent" ? { MID: 0, FWD: 0 } : {} }, now);
   const enough = (table: Table) => (start === "silent" ? Boolean(table.state.currentLot?.silent) && table.state.phase === "bidding" : start === "bidding" || start === "away" || start === "unsold" ? table.state.lotsPlayed >= 24 && table.state.phase === "bidding" : table.state.phase === "tactics");
   for (let i = 0; i < 600 && !enough(t); i++) {
     if (t.state.phase !== "bidding") { t = nextLot(t, now); continue; }
@@ -403,7 +409,7 @@ function tableAt(start: AuctionStart): Table {
   // A lot the whole table passes on: fold (or let the clock run out) and see what it costs.
   if (start === "unsold") return { ...t, toReact: [], limits: Object.fromEntries(Object.keys(t.limits).map((id) => [id, 0])), nextMoveAt: now + 2_500 };
   if (start === "bidding" || start === "away") {
-    t = { ...t, silentAfter: 20 };
+    t = { ...t, silentPlan: { FWD: 1 } };
     const lot = t.state.currentLot!;
     const rivals = lot.eligibleSeatIds.filter((id) => id !== t.state.seats[0].seatId);
     for (let i = 0; i < 3 && rivals.length > 1; i++) t = bid(t, rivals[i % rivals.length], t.state.currentLot!.minBid + 2 * M, now);
