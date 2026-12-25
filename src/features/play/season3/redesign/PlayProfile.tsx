@@ -20,6 +20,7 @@ import { StadiumPicture } from "@/features/stadiums/StadiumPicture";
 import type { HomeStadiumId } from "@/features/stadiums/catalog";
 import { localStadiumName, useStadiumCatalogue } from "@/features/stadiums/stadiumNames";
 import { useMatchTimeOfDay } from "@/features/stadium/timeOfDay";
+import { GuestKeepChips, useGuestKeep } from "@/features/rewards/GuestKeep";
 import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
 import { useSaveAvatar } from "@/features/profile/useSaveAvatar";
 import { getClub } from "@/lib/clubs";
@@ -196,6 +197,7 @@ function AccountHero() {
   };
   const motion = motionOn && !reduce;
   const guest = !userId;
+  const keep = useGuestKeep(guest);
   const avatar = player.avatarCustomization;
   const base = player.avatar;
   // Guests all get the same default player, whatever an earlier guest session saved.
@@ -269,7 +271,13 @@ function AccountHero() {
         </div>
 
         <div className={s.info}>
-          {guest ? (
+          {guest ? keep ? (
+            // The visitor has played: name what the server is holding for them, the best reason to sign up now.
+            <div className={s.keep} data-play-keep>
+              <p className={s.joinText}>{t("rewards.guestTrayTitle")}</p>
+              <GuestKeepChips keep={keep} />
+            </div>
+          ) : (
             <p className={s.joinText}>{t("welcome.loginDescription")}</p>
           ) : (
             <>

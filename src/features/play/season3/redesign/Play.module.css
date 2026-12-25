@@ -612,11 +612,12 @@
     padding: 12px 14px;
   }
   .rankSlot:first-child .format { font-size: clamp(10px, 3.2cqw, 12px); max-width: 62%; }
+  /* The title stops growing at 34px: taller, it would push the format chip into the Play button on wide phones and tablets. */
   .rankSlot:first-child .rk b {
-    font-size: min(40px, 8.8cqw);
+    font-size: min(34px, 8.8cqw);
   }
   .rankSlot:first-child .rk[data-play-card="mini-football-grid"] b {
-    font-size: min(40px, 7.3cqw);
+    font-size: min(34px, 7.3cqw);
   }
   .rankSlot:first-child .rk::before {
     left: auto;
@@ -1125,6 +1126,10 @@
 .bars i { flex: 1; height: 6px; border-radius: 9px; background: #ffffff38; }
 .bars i[data-on] { background: var(--yel); }
 .plainFormat { font-size: 12px; font-weight: 700; line-height: 1.3; }
+/* Wide phones and tablets: the first card is a little taller, so its chip and its Play button keep a gap. */
+@container play (min-width: 480px) and (max-width: 859px) {
+  .rankSlot:first-child .rk { height: 142px; }
+}
 @container play (max-width: 859px) {
   .rankSlot:first-child .rk:has(.strip) { height: 164px; }
   .rankSlot:first-child:has(.strip) .playNow { bottom: 58px; }

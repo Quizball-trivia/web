@@ -229,7 +229,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
                             onClick={(event) => openStreakSheet("view", event.currentTarget)}
                             aria-label={t("rewards.streak", { count: vm.navbarStreak.days })}
                             data-header-streak={vm.navbarStreak.days}
-                            className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white/[0.08] pl-2 pr-2.5 text-sm font-black tabular-nums text-white transition-colors hover:bg-white/[0.14] md:hidden"
+                            className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white/[0.08] ps-2 pe-2.5 text-sm font-black tabular-nums text-white transition-colors hover:bg-white/[0.14] md:hidden"
                           >
                             <Flame className={vm.navbarStreak.days > 0 ? "size-4 fill-brand-yellow text-brand-yellow" : "size-4 text-white/45"} aria-hidden />
                             {vm.navbarStreak.days}
