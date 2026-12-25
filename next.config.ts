@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { partnerHostPattern } from "./src/features/partner/partnerHosts";
+import { ADS_SITE_PREFIX, adsHostPattern } from "./src/features/ads-site/adsHosts";
 import { limitClientInitialRequests, startupRequestLimitEnabled } from "./scripts/lib/initial-request-limit";
 import { deferredShellChromeEnabled, optimizeWordShellStartup } from "./scripts/lib/deferred-shell-chrome";
 import { buildAvatarAssetCache } from "./scripts/lib/avatar-asset-cache";
@@ -162,6 +163,18 @@ const nextConfig: NextConfig = {
         hostname: "flagcdn.com",
       },
     ],
+  },
+  async rewrites() {
+    // QuizBall Ads has its own robots.txt and sitemap. Dotted paths skip the middleware, so the host rule lives here.
+    const adsHost = [{ type: "host" as const, value: adsHostPattern() }];
+    return {
+      beforeFiles: [
+        { source: "/robots.txt", has: adsHost, destination: `${ADS_SITE_PREFIX}/robots.txt` },
+        { source: "/sitemap.xml", has: adsHost, destination: `${ADS_SITE_PREFIX}/sitemap.xml` },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   async headers() {
     // Brand images are embedded by email clients and other sites: the site-wide same-origin CORP would block them.

@@ -19,6 +19,7 @@ import {
   serializeJsonLd,
 } from "@/lib/seo/structured-data";
 import { partnerFromHost } from "@/features/partner/partnerHosts";
+import { isAdsHost, isAdsSitePath } from "@/features/ads-site/adsHosts";
 import { PARTNER_LAUNCH_CAPTURE_SCRIPT } from "@/features/partner/partnerLaunchToken";
 import "../styles/globals.css";
 import { isLightweightSeoRoute } from "@/lib/seo/lightweight-routes";
@@ -135,6 +136,8 @@ export default async function RootLayout({
   const geoCountry = headerList.get("x-vercel-ip-country");
   // Host decides the provider tree: a partner host never changes during client navigation (another origin).
   const partner = partnerFromHost(headerList.get("host"));
+  // QuizBall Ads (ads.quizball.io) is a separate site for companies: none of the player providers, scripts or banners.
+  const adsSite = isAdsHost(headerList.get("host")) || isAdsSitePath(pathname);
   const isSeoRoute = isLightweightSeoRoute(pathname);
   const localeAssetSeed = startupLocaleAssetSeedEnabled(process.env);
 
@@ -155,9 +158,9 @@ export default async function RootLayout({
             dangerouslySetInnerHTML={{ __html: PARTNER_LAUNCH_CAPTURE_SCRIPT }}
           />
         )}
-        <WordGameFontPreloads initialPathname={pathname} />
+        {!adsSite && <WordGameFontPreloads initialPathname={pathname} />}
         {/* JSON-LD in <body> not <head> to avoid hydration collision with Messenger's pcm.js injection. */}
-        {!partner && (
+        {!partner && !adsSite && (
           <script
             nonce={cspNonce}
             type="application/ld+json"
@@ -167,6 +170,7 @@ export default async function RootLayout({
         )}
         <RouteProviders
           partner={partner}
+          adsSite={adsSite}
           isSeoRoute={isSeoRoute}
           initialLocale={explicitLocale}
           initialMessages={!localeAssetSeed && !partner && !isSeoRoute && explicitLocale && explicitLocale !== "en" ? dictionaries[explicitLocale] : undefined}
@@ -176,7 +180,7 @@ export default async function RootLayout({
         >
           {children}
         </RouteProviders>
-        {!partner && googleAnalyticsId(headerList.get("host")) && <GoogleAnalyticsConsent />}
+        {!partner && !adsSite && googleAnalyticsId(headerList.get("host")) && <GoogleAnalyticsConsent />}
       </body>
     </html>
   );
