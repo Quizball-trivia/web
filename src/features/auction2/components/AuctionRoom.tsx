@@ -3,7 +3,8 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Bot, Crown } from 'lucide-react';
+import { Bot, Crown, MailCheck, WifiOff } from 'lucide-react';
+import type { MessageKey } from '@/lib/i18n/messages';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { AvatarCustomization } from '@/types/game';
 import { formatMoney } from '@/features/auction/data';
@@ -19,9 +20,12 @@ import { Howl } from 'howler';
 import { useEffectsOn } from '@/lib/sounds/useGameSounds';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { squadCount } from '../logic';
+import { REACTION_SHOWN_MS, saleVerdict } from '../pace';
+import { useShownReactions } from '../useShownReactions';
+import { ReactionChip } from './Auction2RoomExtras';
 import { SALE_LANDS_S, beatenSlump, confettiBurst, hashSeed, runnerUpSeatId } from '../saleMoment';
 import { styleEffect, styleName } from '../managers';
-import type { Auction2Lot, Auction2State } from '../types';
+import type { Auction2Lot, Auction2ReactionPayload, Auction2State } from '../types';
 import { FootballerPhoto, RatingChip, VersionTag } from './Auction2Bits';
 import { ROOM_MAX_SEATS, plateGap, type RoomLayout, type RoomSpot, type WallRect } from '../roomLayout';
 import { ROOM_AVATAR_HEIGHT, ROOM_WALL_Z, type Project, type RoomStage } from './AuctionRoomScene';
@@ -112,10 +116,12 @@ interface AuctionRoomProps {
   wallSquad?: ReactNode;
   /** Told whenever the room starts or stops having space for the squad on the wall. */
   onWallSquadShown?: (shown: boolean) => void;
+  /** What the managers have just sent to the room: each shows over its sender's head for a moment. */
+  reactions?: Auction2ReactionPayload[];
 }
 
 /** The auction house: the managers in the room (four at a ranked table, two to ten at a friendly one), bidding with their paddles; the hammer falls on a sale. */
-export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSeatId, onView, fill = false, insetRight = 0, insetBottom = 0, insetTop = 0, compact = false, photoRef, photoGone = false, wallSquad, onWallSquadShown }: AuctionRoomProps) {
+export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSeatId, onView, fill = false, insetRight = 0, insetBottom = 0, insetTop = 0, compact = false, photoRef, photoGone = false, wallSquad, onWallSquadShown, reactions }: AuctionRoomProps) {
   const wallShown = useRef<boolean | null>(null);
   const tellWall = useRef(onWallSquadShown);
   useEffect(() => { tellWall.current = onWallSquadShown; }, [onWallSquadShown]);
@@ -135,6 +141,9 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const figures = useRef<(HTMLDivElement | null)[]>([]);
   const labels = useRef<(HTMLDivElement | null)[]>([]);
   const bubbles = useRef<(HTMLDivElement | null)[]>([]);
+  const reacts = useRef<(HTMLDivElement | null)[]>([]);
+  const charges = useRef<(HTMLDivElement | null)[]>([]);
+  const shownReactions = useShownReactions(reactions, REACTION_SHOWN_MS);
   const display = useRef<HTMLDivElement | null>(null);
   const squadBoard = useRef<HTMLDivElement | null>(null);
   const els = useRef<(FullBodyEls | null)[]>([]);
@@ -276,6 +285,15 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
           // Shoulder to shoulder on a phone: there is only room above the paddle.
           : `translate3d(${head.x.toFixed(1)}px, ${(head.y - (feet.y - head.y) * 0.62).toFixed(1)}px, 0) translate(-50%, -100%)`;
       }
+      const charge = charges.current[index];
+      if (charge) charge.style.transform = `translate3d(${head.x.toFixed(1)}px, ${(head.y - (feet.y - head.y) * 0.03).toFixed(1)}px, 0) translate(-50%, -100%)`;
+      // A reaction floats over the manager's head, on the side his bid is not called from.
+      const react = reacts.current[index];
+      if (react) {
+        react.style.transform = layout.squad
+          ? `translate3d(${(head.x + (feet.y - head.y) * 0.2).toFixed(1)}px, ${(head.y - (feet.y - head.y) * 0.02).toFixed(1)}px, 0) translate(0, -50%)`
+          : `translate3d(${head.x.toFixed(1)}px, ${(head.y - (feet.y - head.y) * 0.16).toFixed(1)}px, 0) translate(-50%, -100%)`;
+      }
     });
     const hang = (el: HTMLDivElement | null, rect: WallRect | null, width: number) => {
       if (!el) return;
@@ -296,6 +314,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   useEffect(() => { stage.current.onFrame = onFrame; }, [onFrame]);
 
   const footballer = lot?.footballer ?? null;
+  const verdict = lot ? saleVerdict(state, lot) : null;
   return (
     <div className={fill ? 'absolute inset-0 isolate overflow-hidden bg-surface-page-alt' : 'relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-white/10 bg-surface-page-alt sm:aspect-[16/7]'}>
       <AuctionRoomScene stage={stage} count={seats.length} />
@@ -332,6 +351,21 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
                 <p className="mt-1 text-[17px] leading-snug text-white/80" style={poppins}>
                   <span className="text-brand-yellow">{styleName(lot.manager.style)}</span>
                   <span className="block text-[14px] text-white/60">{styleEffect(lot.manager.style)}</span>
+                </p>
+              )}
+              {!lot?.manager && (footballer.currentClub || footballer.nationality) && (
+                // Who he is, where a manager looks first: his club and his country.
+                <dl className="mt-1.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 gap-y-0.5 text-[15px] leading-tight" style={poppins}>
+                  {footballer.currentClub && (<><dt className="text-[11px] uppercase tracking-wider text-auction-frame/80">{t('auction2.lotClub')}</dt><dd className="truncate text-white">{footballer.currentClub}</dd></>)}
+                  {footballer.nationality && (<><dt className="text-[11px] uppercase tracking-wider text-auction-frame/80">{t('auction2.lotCountry')}</dt><dd className="truncate text-white">{footballer.nationality}</dd></>)}
+                </dl>
+              )}
+              {!lot?.manager && footballer.position && (
+                // One line on the card itself: his role, and which of his ratings the card carries.
+                <p className="mt-1 text-[13px] leading-snug text-white/65" style={poppins}>
+                  {footballer.version === 'prime' || footballer.version === 'today'
+                    ? t(footballer.version === 'prime' ? 'auction2.whoPrime' : 'auction2.whoToday', { role: t(`auction2.pos${footballer.position}` as MessageKey) })
+                    : t(`auction2.pos${footballer.position}` as MessageKey)}
                 </p>
               )}
               {lot && lot.highestBid > 0 && <p className="mt-2 text-[34px] tabular-nums text-brand-yellow" style={poppins}>{formatMoney(lot.resolution ? lot.winningBid || lot.highestBid : lot.highestBid)}</p>}
@@ -381,10 +415,15 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
               </span>
               {seat.forfeited && !seat.botTakeover ? (
                 <span className="text-[11px] text-white/70 @2xl:text-sm" style={poppins}>{t('auction2.left')}</span>
+              ) : seat.away ? (
+                // His connection is gone: his seat folds for him until he is back.
+                <span className="mt-0.5 flex items-center gap-1 text-[10px] text-brand-yellow @2xl:text-xs" style={poppins}>
+                  <WifiOff className="size-3 shrink-0" aria-hidden="true" />{t('auction2.away')}
+                </span>
               ) : (
                 // The two numbers a manager reads off a rival at a glance: what he can still spend, and how full his eleven is.
                 <span className={`mt-0.5 flex items-center gap-1 tabular-nums leading-none ${compact ? '' : '@2xl:gap-2'}`} style={poppins}>
-                  <span className={`text-[11px] text-brand-yellow @sm:text-xs ${compact ? '' : '@2xl:text-lg @4xl:text-xl'}`}>{formatMoney(seat.budget)}</span>
+                  <span className={`text-[11px] ${lot?.resolution === 'unsold' && lot.penalties.some((penalty) => penalty.seatId === seat.seatId) ? 'text-brand-red-light' : 'text-brand-yellow'} @sm:text-xs ${compact ? '' : '@2xl:text-lg @4xl:text-xl'}`}>{formatMoney(seat.budget)}</span>
                   <span className={`whitespace-nowrap rounded-md bg-white/10 px-0.5 py-0.5 text-[9px] text-white/80 group-data-[tight=1]:hidden ${compact ? '' : '@2xl:rounded-lg @2xl:px-1.5 @2xl:text-sm'}`}>
                     {/* While a line is being bought: how many of that line he has, out of how many his formation needs. */}
                     {lot
@@ -415,9 +454,68 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
                 {formatMoney(lastBid.amount)}
               </motion.div>
             )}
+            {/* The silent auction: he has written his number; nobody sees what it is. */}
+            {lot?.silent && lot.resolution === null && lot.silent.seatIds.includes(seat.seatId) && (
+              <motion.div
+                key={`${lot.lotId}-sealed`}
+                initial={{ opacity: 0, y: 14, scale: 0.5 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+                className="grid size-10 place-items-center rounded-xl bg-brand-yellow text-black shadow-lg @2xl:size-12"
+                data-auction-sealed={seat.seatId}
+              >
+                <MailCheck className="size-6 @2xl:size-7" aria-hidden="true" />
+              </motion.div>
+            )}
           </AnimatePresence>
         </div>
       ))}
+
+      {/* Nobody bid: what the pass cost him, dropped on his own head. */}
+      {seats.map((seat, index) => (
+        <div key={seat.seatId} ref={(el) => { charges.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-[45]">
+          <AnimatePresence>
+            {lot?.resolution === 'unsold' && lot.penalties.filter((penalty) => penalty.seatId === seat.seatId && penalty.amount > 0).map((penalty) => (
+              <motion.div
+                key={`${lot.lotId}-penalty`}
+                initial={{ opacity: 0, y: -46, scale: 0.4 }}
+                animate={{ opacity: 1, y: [-46, 8, 0], scale: [0.4, 1.25, 1], rotate: [0, -5, 0] }}
+                exit={{ opacity: 0, y: 24, scale: 0.7 }}
+                transition={{ duration: 0.5, delay: 0.25, ease: 'easeOut' }}
+                className="whitespace-nowrap rounded-xl border-2 border-white bg-brand-red px-2.5 py-0.5 text-lg tabular-nums text-white shadow-[0_6px_24px_rgba(0,0,0,0.6)] @2xl:px-3 @2xl:py-1 @2xl:text-3xl"
+                style={heavy}
+                data-penalty={seat.seatId}
+              >
+                −{formatMoney(penalty.amount)}
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+      ))}
+
+      {/* A reaction, over its sender's head for a moment. */}
+      {seats.map((seat, index) => {
+        const shown = shownReactions.find((entry) => entry.seatId === seat.seatId);
+        return (
+          <div key={seat.seatId} ref={(el) => { reacts.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-40">
+            <AnimatePresence>
+              {shown && (
+                <motion.div
+                  key={shown.key}
+                  initial={{ opacity: 0, y: 18, scale: 0.4 }}
+                  animate={{ opacity: 1, y: [18, -6, 0], scale: [0.4, 1.15, 1] }}
+                  exit={{ opacity: 0, y: -22, scale: 0.9 }}
+                  transition={{ duration: 0.45, ease: 'easeOut' }}
+                  data-auction-reaction={shown.kind}
+                >
+                  <ReactionChip kind={shown.kind} large />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        );
+      })}
 
       {/* Sold: confetti in the winner's colour over his head as the hammer lands. */}
       {/* Hidden until the scene has placed it over the winner: a room that is still loading must not throw it from the corner. */}
@@ -464,6 +562,28 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
               style={{ ...poppins, backgroundColor: 'rgba(0,0,0,0.55)' }}
             >
               {lot.resolution === 'unsold' ? t('auction2.unsold') : lot.resolution === 'sold' ? t('auction2.sold') : t('auction2.assigned')}
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {/* What the sale was worth, stamped under "sold" once the rating is out: a steal, a fair price, or too much. */}
+      <AnimatePresence>
+        {verdict && lot && (
+          <motion.div
+            key={`${lot.lotId}-verdict`}
+            initial={{ opacity: 0, scale: 2.2, rotate: 10 }}
+            animate={{ opacity: 1, scale: 1, rotate: 4 }}
+            exit={{ opacity: 0 }}
+            transition={{ delay: 1.05, type: 'spring', stiffness: 520, damping: 20 }}
+            className="pointer-events-none absolute inset-x-0 top-[calc(44%_+_3.5rem)] z-40 flex justify-center @2xl:top-[calc(44%_+_5rem)]"
+            style={{ paddingRight: insetRight }}
+            data-auction-verdict={verdict}
+          >
+            <span
+              className={`rounded-xl border-[3px] px-3 py-0.5 text-base uppercase tracking-wider @2xl:text-2xl ${verdict === 'steal' ? 'border-brand-green text-brand-green' : verdict === 'overpaid' ? 'border-brand-red text-brand-red' : 'border-white/50 text-white/80'}`}
+              style={{ ...poppins, backgroundColor: 'rgba(0,0,0,0.6)' }}
+            >
+              {t(verdict === 'steal' ? 'auction2.verdictSteal' : verdict === 'overpaid' ? 'auction2.verdictOverpaid' : 'auction2.verdictFair')}
             </span>
           </motion.div>
         )}

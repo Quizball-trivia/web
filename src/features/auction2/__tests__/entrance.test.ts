@@ -28,8 +28,13 @@ it('walks in with the ball, ends in his own pose, then goes back to rest', () =>
   }
 });
 
-it('keeps the close-up long enough to read inside the server\'s 12.5 seconds', () => {
-  const lastOfFour = 3 * 900 + 1500;
-  const { zoomAt } = showdownSchedule(lastOfFour);
-  expect(12_500 - (zoomAt + 1500)).toBeGreaterThan(4_500);
+it('has the camera close, with time to read the cards, inside the server\'s 6 seconds', () => {
+  // The usual ranked table: one manager already seated, three walking in 300 ms apart, 1.5 s each.
+  const lastOfThree = 2 * 300 + 1500;
+  const { gatherAt, zoomAt, doneAt } = showdownSchedule(lastOfThree);
+  expect(gatherAt).toBeLessThan(zoomAt);
+  // The camera takes 1.5 s to move in.
+  expect(6_000 - (zoomAt + 1500)).toBeGreaterThanOrEqual(1_500);
+  // A table that plays the reveal by itself (the dev preview) ends it inside the same six seconds.
+  expect(doneAt).toBeLessThanOrEqual(6_000);
 });
