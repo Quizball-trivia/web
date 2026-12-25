@@ -1656,6 +1656,7 @@
     "toastLobbyError": "Terjadi masalah di ruangan. Coba lagi.",
     "toastLobbyClosed": "Lobi itu baru saja ditutup. Daftar lobi diperbarui.",
     "toastOpponentLeft": "Lawan keluar dari lobi.",
+    "roomCodeChanged": "Ruangan sekarang privat. Kode dan tautan lama tidak berlaku lagi, bagikan yang baru.",
     "toastRoomCodeCopied": "Kode ruangan disalin!",
     "toastMatchStartTooLong": "Pertandingan terlalu lama untuk dimulai. Coba lagi.",
     "toastLeftPreviousLobby": "Keluar dari lobi sebelumnya. Coba bergabung lagi.",

@@ -1656,6 +1656,7 @@
     "toastLobbyError": "Algo deu errado na sala. Tente de novo.",
     "toastLobbyClosed": "Essa sala acabou de fechar. Lista de salas atualizada.",
     "toastOpponentLeft": "O adversário saiu da sala.",
+    "roomCodeChanged": "A sala agora é privada. O código e o link antigos não funcionam mais: compartilhe os novos.",
     "toastRoomCodeCopied": "Código da sala copiado!",
     "toastMatchStartTooLong": "A partida está demorando para começar. Tente de novo.",
     "toastLeftPreviousLobby": "Você saiu da sala anterior. Tente entrar de novo.",

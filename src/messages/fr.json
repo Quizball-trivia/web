@@ -1656,6 +1656,7 @@
     "toastLobbyError": "Une erreur est survenue dans le salon. Réessaie.",
     "toastLobbyClosed": "Ce salon vient de fermer. La liste a été actualisée.",
     "toastOpponentLeft": "L’adversaire a quitté le salon.",
+    "roomCodeChanged": "Le salon est maintenant privé. L’ancien code et l’ancien lien ne marchent plus : partage les nouveaux.",
     "toastRoomCodeCopied": "Code du salon copié !",
     "toastMatchStartTooLong": "Le lancement du match prend trop de temps. Réessaie.",
     "toastLeftPreviousLobby": "Salon précédent quitté. Réessaie de le rejoindre.",

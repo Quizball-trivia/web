@@ -1656,6 +1656,7 @@
     "toastLobbyError": "Im Raum ist ein Fehler aufgetreten. Bitte versuche es erneut.",
     "toastLobbyClosed": "Diese Lobby wurde gerade geschlossen. Die Lobby-Liste wurde aktualisiert.",
     "toastOpponentLeft": "Dein Gegner hat die Lobby verlassen.",
+    "roomCodeChanged": "Der Raum ist jetzt privat. Der alte Code und Link funktionieren nicht mehr, teile die neuen.",
     "toastRoomCodeCopied": "Raumcode kopiert!",
     "toastMatchStartTooLong": "Der Match-Start dauert zu lange. Bitte versuche es erneut.",
     "toastLeftPreviousLobby": "Vorherige Lobby verlassen. Versuche erneut beizutreten.",
