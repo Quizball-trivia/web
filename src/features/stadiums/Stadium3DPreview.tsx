@@ -57,7 +57,7 @@ export function Stadium3DPreview({ id, time, detail, view, animate }: { id: Stad
           <directionalLight position={[20, 40, 25]} intensity={light.sun} color={light.sunColor} />
           <directionalLight position={[-25, 30, -20]} intensity={light.fill} />
           <StadiumPitch />
-          <Stadium3D scene={IDLE} clock={clock} theme={THEMES[id]} detail={detail} exterior time={time} hideNear={view === "match"} />
+          <Stadium3D scene={IDLE} clock={clock} theme={THEMES[id]} detail={detail} exterior time={time} hideNear={view === "match"} sponsors={false} />
           <Rig view={view} animate={animate} />
         </Canvas>
       )}

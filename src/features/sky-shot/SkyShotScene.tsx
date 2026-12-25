@@ -198,7 +198,7 @@ function Ground({ stadium }: { stadium: { theme: StadiumTheme | null; detail: Th
   return (
     <group>
       <StadiumPitch />
-      <Stadium3D scene={STAND_SCENE} clock={standClock} glow={standLamps} time="dusk" cutaway exterior={stadium.exterior} exteriorOptions={STAND_EXTERIOR} theme={stadium.theme} detail={stadium.detail} holdAbove={stadium.holdAbove} />
+      <Stadium3D scene={STAND_SCENE} clock={standClock} glow={standLamps} time="dusk" cutaway exterior={stadium.exterior} exteriorOptions={STAND_EXTERIOR} theme={stadium.theme} detail={stadium.detail} holdAbove={stadium.holdAbove} sponsors="sky-shot" />
     </group>
   );
 }

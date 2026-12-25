@@ -307,7 +307,7 @@ export function StadiumLab() {
           <directionalLight position={[20, 40, 25]} intensity={light.sun} color={light.sunColor} castShadow />
           <directionalLight position={[-25, 30, -20]} intensity={light.fill} />
           <StadiumPitch />
-          <Stadium3D scene={scene} text={text} replay={run} clock={clock} theme={theme} detail={detail} exterior time={time} hideNear={matchView} />
+          <Stadium3D scene={scene} text={text} replay={run} clock={clock} theme={theme} detail={detail} exterior time={time} hideNear={matchView} sponsors={false} />
           <OrbitRig orbit={orbit} />
           <RenderInfo write={writeInfo} />
         </Canvas>

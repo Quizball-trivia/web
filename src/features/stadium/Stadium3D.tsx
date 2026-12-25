@@ -9,7 +9,7 @@
  * frame from the scene's per-fan state (CrowdDriver). The stands are one mesh of terrace steps.
  */
 
-import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CrowdDriver } from './crowdDriver';
@@ -23,6 +23,7 @@ import { StadiumExterior, glowTexture, type ExteriorOptions } from './StadiumExt
 import { useCanvasFrameBudget } from './canvasFrameBudget';
 import { profileOf, type StadiumTheme, type ThemeDetail } from './theme';
 import { ThemeShell } from './ThemeShell';
+import { useSponsorBoards } from '@/features/ads/sponsors/useSponsorBoards';
 
 /** Seat spacing along a stand (world units) and between rows: the size a held-up card needs to tile a mosaic. */
 const CARD = { w: 0.72, h: 0.9, at: 0.7 };
@@ -221,8 +222,11 @@ const BOARD_H = 0.95;
 /**
  * Boards on the track, all four sides: a dark housing leaning back a little, the LED face scrolling, and every few
  * seconds a flash to another message. Boards of the same length share their textures.
+ *
+ * QuizBall Ads (`sponsors`, features/ads/sponsors): in a slot a sponsor has booked, every board shows that sponsor's
+ * face instead; in every other slot, and whenever no sponsor is served, the boards are exactly the ones below.
  */
-function LedBoards({ clock }: { clock: () => number }) {
+function LedBoards({ clock, sponsors }: { clock: () => number; sponsors: string | false }) {
   const inset = 1.1;
   const boards = useMemo(() => {
     const { hx, hz } = TRACK_W;
@@ -246,8 +250,13 @@ function LedBoards({ clock }: { clock: () => number }) {
   useEffect(() => () => new Set(boards.flatMap((b) => b.textures)).forEach((t) => t.dispose()), [boards]);
   const materials = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const groups = useRef<(THREE.Group | null)[]>([]);
+  const faces = useRef<(THREE.Mesh | null)[]>([]);
+  const [shape] = useState(() => ({ lens: boards.map((b) => b.len), height: BOARD_H, faceLen: FACE_LEN, panelsPerFace: 4, texture: boardTexture }));
+  const ads = useSponsorBoards(sponsors, shape);
   useFrame(({ camera }) => {
     const t = clock();
+    // Null unless a sponsor has this slot (always null with QuizBall Ads off): then everything below is as it was.
+    const sponsored = ads.frame(t, (t * 0.05) % 1, camera, faces.current, groups.current);
     const cycle = Math.floor(t / 7);
     const flash = cycle % 2 === 1 && t % 7 < 2.4;
     // The flashes take turns: GO GO GO, then PLAY ONLINE.
@@ -260,6 +269,15 @@ function LedBoards({ clock }: { clock: () => number }) {
       for (const tex of board.textures) tex.offset.x = (t * 0.05) % 1;
       const m = materials.current[i];
       if (!m) return;
+      const sponsor = sponsored?.[i];
+      if (sponsor) {
+        if (m.map !== sponsor) {
+          m.map = sponsor;
+          m.needsUpdate = true;
+        }
+        m.color.setScalar(1);
+        return;
+      }
       const tex = board.textures[face]!;
       if (m.map !== tex) {
         m.map = tex;
@@ -285,7 +303,11 @@ function LedBoards({ clock }: { clock: () => number }) {
               <boxGeometry args={[board.len + 0.3, BOARD_H + 0.2, 0.24]} />
               <meshBasicMaterial color="#0a0d16" />
             </mesh>
-            <mesh>
+            <mesh
+              ref={(mesh) => {
+                faces.current[i] = mesh;
+              }}
+            >
               <planeGeometry args={[board.len, BOARD_H]} />
               <meshBasicMaterial
                 ref={(m) => {
@@ -382,7 +404,11 @@ export const Stadium3D = memo(function Stadium3D({
   detail = 'full',
   time,
   holdAbove = Infinity,
+  sponsors = 'kickoff',
 }: {
+  /** QuizBall Ads on the LED boards: the short name this stadium's views are reported under, or false for a stadium
+   * that never shows sponsors (the showdown, labs, previews). Unnamed, it is the Kick Off match. */
+  sponsors?: string | false;
   /** A ground (features/stadiums themes): its seat colours, stand shape, roof, skin and signature pieces. Omitted:
    * the default bowl, exactly as before. */
   theme?: StadiumTheme | null;
@@ -876,7 +902,7 @@ export const Stadium3D = memo(function Stadium3D({
           <meshBasicMaterial map={flashMap} color="#f4f8ff" transparent opacity={0.95} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
         </instancedMesh>
       )}
-      <LedBoards clock={clock} />
+      <LedBoards clock={clock} sponsors={sponsors} />
       {exterior && <StadiumExterior rows={rows} glow={glow} options={outside} />}
       {shaped && <ThemeShell theme={theme} detail={detail} rows={rows} profile={profile} night={isNight} hideNear={skipNear} cut={cutaway || nearFade ? cut : null} />}
       <group ref={crowdGroup}>
