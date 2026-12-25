@@ -148,6 +148,8 @@ export const adsApi = {
   topup: async (aid: string, amountCents: number, method: TopupMethod): Promise<TopupResult> =>
     toTopupResult(await call("post", `/advertisers/${enc(aid)}/topups`, { body: { amountCents, method } })),
 
+  cancelTopup: (aid: string, topupId: string) => call("post", `/advertisers/${enc(aid)}/topups/${enc(topupId)}/cancel`),
+
   /* team */
   members: async (aid: string): Promise<Member[]> => toMembers(await call("get", `/advertisers/${enc(aid)}/members`)),
   inviteMember: (aid: string, email: string, role: Role) => call("post", `/advertisers/${enc(aid)}/members/invite`, { body: { email, role } }),

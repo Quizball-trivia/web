@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import sceneData from "../../../../public/assets/ads-site/stage/scenes.json";
 import type { CreativeDraft } from "../api/adsTypes";
 import type { SceneId } from "../lib/copy";
+import { fitImage } from "../lib/inputs";
 
 type Point = [number, number];
 type Quad = { len: number; u0: number; tl: Point; tr: Point; br: Point; bl: Point };
@@ -281,7 +282,10 @@ export function StageBox({ scenes, creative, dark, caption, queueLineOn }: Stage
   );
 }
 
-/** Shrinks a chosen picture to board size and returns it as a PNG data URL, ready to preview and to upload. */
+/**
+ * Shrinks a chosen picture to board size and returns it as a data URL that fits the upload limit: PNG when that is
+ * small enough (logos), otherwise WebP or JPEG, otherwise a smaller size. Refused here, not at save time, if nothing fits.
+ */
 export function readImageFile(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { reject(new Error("Use a PNG, JPG or WebP picture.")); return; }
@@ -292,13 +296,21 @@ export function readImageFile(file: File): Promise<string> {
       image.onerror = () => reject(new Error("That file is not a picture we can open."));
       image.onload = () => {
         const fit = Math.min(1, 1392 / image.width, 480 / image.height);
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(image.width * fit));
-        canvas.height = Math.max(1, Math.round(image.height * fit));
-        const ctx = canvas.getContext("2d");
-        if (!ctx) { reject(new Error("This browser cannot prepare the picture.")); return; }
-        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/png"));
+        let failed = false;
+        const out = fitImage(({ type, quality, scale }) => {
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(image.width * fit * scale));
+          canvas.height = Math.max(1, Math.round(image.height * fit * scale));
+          const ctx = canvas.getContext("2d");
+          if (!ctx) { failed = true; return null; }
+          // JPEG has no transparency: put the picture on white instead of black.
+          if (type === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+          ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+          return canvas.toDataURL(type, quality);
+        });
+        if (failed) { reject(new Error("This browser cannot prepare the picture.")); return; }
+        if (!out) { reject(new Error("This picture is too large to send, even made smaller. Use a simpler one, up to 2 MB.")); return; }
+        resolve(out);
       };
       image.src = String(reader.result);
     };

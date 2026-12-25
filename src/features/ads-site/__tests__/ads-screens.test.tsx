@@ -3,11 +3,13 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { AdsApiError, adsApi } from "../api/adsApi";
-import type { AdvertiserAccount, Billing, Campaign, Catalogue, Quote } from "../api/adsTypes";
+import type { AdvertiserAccount, Billing, Campaign, Catalogue, Proposal, Quote } from "../api/adsTypes";
 import { AppShell } from "../components/Shell";
-import { AdsSiteProvider } from "../context";
+import { AdsSiteProvider, useAdsMemory } from "../context";
 import { BillingScreen } from "../screens/BillingScreen";
 import { BuilderScreen } from "../screens/BuilderScreen";
+import { CustomDealsScreen } from "../screens/CustomDealsScreen";
+import { RulesScreen } from "../screens/RulesScreen";
 import { PlacementsScreen } from "../screens/PlacementsScreen";
 import { AdsSessionContext, type AdsSession } from "../session";
 
@@ -101,6 +103,126 @@ describe("billing, signed in", () => {
   });
 });
 
+describe("billing: money that moves", () => {
+  afterEach(() => window.history.replaceState({}, "", "/"));
+
+  it("re-reads the balance after a card payment until the payment shows", async () => {
+    window.history.replaceState({}, "", "/ads-site/app/billing?topup=success");
+    const card = { id: "t9", amountCents: 25000, method: "card" as const, reference: "", createdAt: "2026-12-26T10:00:00Z", paidAt: null };
+    const before: Billing = { ...billing, topups: [{ ...card, status: "pending" }] };
+    const after: Billing = { ...billing, wallet: { ...billing.wallet, cashCents: 39000 }, topups: [{ ...card, status: "paid" }] };
+    let paid = false;
+    vi.spyOn(adsApi, "billing").mockImplementation(async () => (paid ? after : before));
+    const refresh = vi.fn(async () => {});
+    renderWith({ ...signedIn, refresh }, <AppShell><BillingScreen /></AppShell>);
+    expect(await screen.findByText(/Payment received\. We are adding it to your balance/)).toBeInTheDocument();
+    // The address is cleaned so a reload does not replay the message.
+    paid = true;
+    expect(await screen.findByText(/is in your balance/, undefined, { timeout: 6000 })).toBeInTheDocument();
+    expect(screen.getByText("$390")).toBeInTheDocument();
+    expect(refresh).toHaveBeenCalled();
+  }, 10_000);
+
+  it("says a cancelled card payment charged nothing", async () => {
+    window.history.replaceState({}, "", "/ads-site/app/billing?topup=cancelled");
+    renderWith(signedIn, <AppShell><BillingScreen /></AppShell>);
+    expect(await screen.findByText(/The card payment was not completed\. Nothing was charged/)).toBeInTheDocument();
+  });
+
+  it("cancels a bank transfer that is still waiting and re-reads the wallet", async () => {
+    const cancel = vi.spyOn(adsApi, "cancelTopup").mockResolvedValue(undefined);
+    const refresh = vi.fn(async () => {});
+    renderWith({ ...signedIn, refresh }, <AppShell><BillingScreen /></AppShell>);
+    fireEvent.click(await screen.findByRole("button", { name: /Cancel the transfer request of \$1,000, reference QBA-7F3K2M/ }));
+    await waitFor(() => expect(cancel).toHaveBeenCalledWith("adv-1", "t1"));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it("shows the invoice details read-only to everyone but the owner", async () => {
+    renderWith({ ...signedIn, account: { ...account, role: "billing" } }, <AppShell><BillingScreen /></AppShell>);
+    expect(await screen.findByLabelText("Legal name")).toBeDisabled();
+    expect(screen.getByLabelText("VAT or tax number")).toBeDisabled();
+    expect(screen.getByText("Only the account owner can change these details.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save details" })).toBeNull();
+  });
+
+  it("reads a typed amount as dollars and refuses one it would have to guess", async () => {
+    renderWith(signedIn, <AppShell><BillingScreen /></AppShell>);
+    fireEvent.click((await screen.findAllByRole("button", { name: "Add funds" }))[0]);
+    const field = await screen.findByLabelText("Another amount, in US dollars");
+    fireEvent.change(field, { target: { value: "50,00" } });
+    expect(screen.getByRole("button", { name: "Pay $50 by card" })).toBeEnabled();
+    fireEvent.change(field, { target: { value: "1,000" } });
+    expect(screen.getByText(/Type the amount as dollars, like 50 or 50\.00/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay by card" })).toBeDisabled();
+  });
+});
+
+describe("accepting a proposal", () => {
+  const proposal: Proposal = { id: "p1", title: "The Lumo Cup", items: ["Weekend knockout"], priceCents: 10000, state: "sent", createdAt: null };
+
+  it("asks first, naming the amount and the balance after", async () => {
+    vi.spyOn(adsApi, "proposals").mockResolvedValue([proposal]);
+    vi.spyOn(adsApi, "leads").mockResolvedValue([]);
+    const accept = vi.spyOn(adsApi, "acceptProposal").mockResolvedValue(undefined);
+    renderWith(signedIn, <CustomDealsScreen catalogue={null} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Accept and pay from balance" }));
+    expect(accept).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole("dialog", { name: "Accept this proposal?" });
+    expect(dialog.textContent).toContain("Balance now$140");
+    expect(dialog.textContent).toContain("Balance after$40");
+    fireEvent.click(screen.getByRole("button", { name: "Accept and pay $100" }));
+    await waitFor(() => expect(accept).toHaveBeenCalledWith("p1"));
+  });
+
+  it("offers to add funds instead when the balance does not cover it", async () => {
+    vi.spyOn(adsApi, "proposals").mockResolvedValue([{ ...proposal, priceCents: 150000 }]);
+    vi.spyOn(adsApi, "leads").mockResolvedValue([]);
+    renderWith(signedIn, <CustomDealsScreen catalogue={null} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Accept and pay from balance" }));
+    const dialog = await screen.findByRole("dialog", { name: "Accept this proposal?" });
+    expect(dialog.textContent).toContain("$1,360 short");
+    expect(screen.queryByRole("button", { name: /Accept and pay \$/ })).toBeNull();
+  });
+});
+
+describe("the published counting rule", () => {
+  it("says what the game measures, including what it does not subtract yet", () => {
+    renderWith(signedOut, <RulesScreen />);
+    const page = document.body.textContent ?? "";
+    for (const phrase of [
+      "At least half of one of your board panels is on screen and faces the camera, within 55°",
+      "together cover at least 1.5% of the game picture",
+      "one continuous second. We check five times a second",
+      "Counted once per game screen. A match and its search screen are separate screens",
+      "are not subtracted in this version, so a board can count while it is partly covered",
+      "screens left within five seconds count nothing",
+      "test accounts are not filtered out separately",
+      "It is not accredited",
+      "Covered boards are the known gap",
+    ]) expect(page).toContain(phrase);
+    expect(page).not.toMatch(/after anything in front of it is taken away|once per person per match/);
+  });
+});
+
+describe("what one person leaves in the browser", () => {
+  function Probe() {
+    const { draft, invite, forgetPerson } = useAdsMemory();
+    return <button type="button" onClick={() => forgetPerson()}>{draft ? "draft" : "no draft"} / {invite ? "invite" : "no invite"}</button>;
+  }
+
+  it("is dropped on sign-out: the draft and the invite", async () => {
+    window.sessionStorage.setItem("qb-ads-draft", JSON.stringify({ lines: [], markets: [], weeks: [] }));
+    window.localStorage.setItem("qb-ads-invite", JSON.stringify({ slug: "lumo", company: "Lumo", market: "ge", creditCents: 10000, brand: null, at: 1 }));
+    renderWith(signedOut, <Probe />);
+    const button = await screen.findByRole("button", { name: "draft / invite" });
+    fireEvent.click(button);
+    expect(await screen.findByRole("button", { name: "no draft / no invite" })).toBeInTheDocument();
+    expect(window.sessionStorage.getItem("qb-ads-draft")).toBeNull();
+    expect(window.localStorage.getItem("qb-ads-invite")).toBeNull();
+  });
+});
+
 describe("the last step of the campaign builder", () => {
   const catalogue: Catalogue = {
     traffic: { asOf: "2026-12-25", visitors7: 1, visitors30: 1, views7: 1, views30: 1, perDay: 1, viewsPerDay: 1, daily: [], countries: [] },
@@ -153,6 +275,17 @@ describe("the last step of the campaign builder", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
+  it("drops a placement the catalogue no longer sells from a kept draft", async () => {
+    window.sessionStorage.setItem("qb-ads-draft", JSON.stringify({ ...draft, lines: [...draft.lines, { placementId: "daily", slots: 1 }] }));
+    const quote = vi.spyOn(adsApi, "quote").mockResolvedValue(quoteOf(24000));
+    renderWith(withStatus("active", 50000), <BuilderScreen />);
+    // Back on the placements step, with only what is on sale.
+    expect(await screen.findByRole("heading", { name: "Choose placements" })).toBeInTheDocument();
+    expect(screen.queryByText("Daily game partner")).toBeNull();
+    await waitFor(() => expect(quote).toHaveBeenCalled());
+    expect(quote.mock.calls.at(-1)![1].lines).toEqual([{ placementId: "boards", slots: 1 }]);
+  });
+
   it("sends the price it showed and asks again when the price has moved", async () => {
     const quote = vi.spyOn(adsApi, "quote").mockResolvedValue(quoteOf(24000));
     const submit = vi.spyOn(adsApi, "submitCampaign").mockImplementation(async (_cid, expected) => {
@@ -166,8 +299,10 @@ describe("the last step of the campaign builder", () => {
     fireEvent.click(button);
     await waitFor(() => expect(submit).toHaveBeenCalledWith("c9", 24000));
     // Nothing went through: the new price is shown and has to be confirmed.
+    // The new price comes from the refusal itself, before the new quote is back.
+    expect(await screen.findByText(/It was \$240 when you last saw it and is \$300 now/)).toBeInTheDocument();
     const confirm = await screen.findByRole("button", { name: "Confirm $300 and submit" });
-    expect(screen.getByText(/It was \$240 when you last saw it and is \$300 now/)).toBeInTheDocument();
+    await waitFor(() => expect(confirm).toBeEnabled());
     fireEvent.click(confirm);
     await waitFor(() => expect(submit).toHaveBeenLastCalledWith("c9", 30000));
   });

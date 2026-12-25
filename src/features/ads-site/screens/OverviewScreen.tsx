@@ -151,7 +151,7 @@ export function OverviewScreen() {
           <div className="card">
             <div className="grid g4">
               <Kpi label="People reached" value={reportsPending ? "…" : num(totals.people)} hint={list.length > MAX_REPORTS ? `latest ${MAX_REPORTS} campaigns, added up` : "added up across campaigns"} />
-              <Kpi label="Viewable impressions" value={reportsPending ? "…" : num(totals.impressions)} hint="half on screen for a second" />
+              <Kpi label="Viewable impressions" value={reportsPending ? "…" : num(totals.impressions)} hint="half a panel in view for a second" />
               <Kpi label="Time on screen" value={reportsPending ? "…" : hours(totals.seconds / 3600)} hint="your boards, in view" />
               <Kpi label="Taps" value={reportsPending ? "…" : num(totals.clicks)} hint="cards people can tap" />
             </div>

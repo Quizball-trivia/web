@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/api";
 import { getSupabaseClient } from "@/lib/auth/supabase";
 import { adsApi } from "./api/adsApi";
+import { useAdsMemory } from "./context";
 import type { AdvertiserAccount, AdvertiserSummary } from "./api/adsTypes";
 
 export type AdsSessionStatus =
@@ -42,6 +43,8 @@ export const useAdsSession = () => useContext(AdsSessionContext);
 
 const SELECTED_KEY = "qb-ads-advertiser";
 const PROVISIONED_KEY = "qb-ads-user";
+/** Who last used the ads manager in this browser, and since when: `{id, at}`. */
+const LAST_USER_KEY = "qb-ads-last-user";
 
 type AuthUser = { id: string; email: string };
 
@@ -61,6 +64,7 @@ export function AdsSessionProvider({ children }: { children: ReactNode }) {
   // undefined = not known yet
   const [authUser, setAuthUser] = useState<AuthUser | null | undefined>(undefined);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { forgetPerson } = useAdsMemory();
 
   useEffect(() => {
     let active = true;
@@ -85,6 +89,24 @@ export function AdsSessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const userId = authUser?.id ?? null;
+
+  // Someone else signs in on this browser: the last person's draft, chosen account and invite are not theirs.
+  useEffect(() => {
+    if (!userId) return;
+    try {
+      const last = JSON.parse(window.localStorage.getItem(LAST_USER_KEY) ?? "null") as { id?: string; at?: number } | null;
+      if (last?.id === userId) return;
+      if (last?.id) {
+        window.localStorage.removeItem(SELECTED_KEY);
+        setSelectedId(null);
+        forgetPerson(last.at ?? Date.now());
+      }
+      window.localStorage.setItem(LAST_USER_KEY, JSON.stringify({ id: userId, at: Date.now() }));
+    } catch {
+      // Storage is blocked: nothing was kept, so there is nothing to clear.
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the signed-in person changes
+  }, [userId]);
   const me = useQuery({
     queryKey: ["ads", "me", userId],
     enabled: !!userId,
@@ -120,8 +142,12 @@ export function AdsSessionProvider({ children }: { children: ReactNode }) {
       await getSupabaseClient().auth.signOut({ scope: "local" });
     } finally {
       setAuthUser(null);
+      setSelectedId(null);
+      try { window.localStorage.removeItem(SELECTED_KEY); } catch { /* nothing kept */ }
+      forgetPerson();
       queryClient.removeQueries({ queryKey: ["ads"] });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- forgetPerson changes identity with every draft edit
   }, [queryClient]);
 
   const retry = useCallback(() => { void me.refetch(); void account.refetch(); }, [me, account]);

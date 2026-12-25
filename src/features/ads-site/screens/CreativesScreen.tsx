@@ -6,7 +6,7 @@ import { adsApi, errorText } from "../api/adsApi";
 import type { CreativeDraft, CreativeStatus } from "../api/adsTypes";
 import { A, useAdsMemory, useToast } from "../context";
 import { useCampaigns, useCatalogue, useCreatives } from "../hooks";
-import { PLACEMENT_ORDER, can, placementCopy, type Tone } from "../lib/copy";
+import { can, placementCopy, type Tone } from "../lib/copy";
 import { useAdsSession } from "../session";
 import { ImagePicker, Swatches, withColor } from "../components/BrandFields";
 import { SCENES, Stage, StageBox } from "../components/Stage";
@@ -70,7 +70,8 @@ export function CreativesScreen() {
   const campaigns = useCampaigns(aid);
   const catalogue = useCatalogue();
   const [uploading, setUploading] = useState(false);
-  const ids = catalogue.data?.placements.map((placement) => placement.id) ?? PLACEMENT_ORDER;
+  // Only what is on sale right now, as the catalogue lists it.
+  const ids = catalogue.data?.placements.map((placement) => placement.id) ?? [];
 
   return (
     <>
@@ -101,6 +102,7 @@ export function CreativesScreen() {
         ) : <Empty title="No creatives yet">You make the first one inside a campaign, or upload one here: type your name or add an image and see it on the pitch.</Empty>}
       <div className="card">
         <h3>Sizes</h3>
+        {ids.length ? null : <p className="muted">{catalogue.isPending ? "Loading the placements…" : "The placements are unavailable right now."}</p>}
         <div className="tblwrap"><table>
           <thead><tr><th>Placement</th><th>What we need</th></tr></thead>
           <tbody>{ids.map((id) => { const copy = placementCopy(id); return copy.spec ? <tr key={id}><td><b>{copy.name}</b></td><td>{copy.spec}</td></tr> : null; })}</tbody>

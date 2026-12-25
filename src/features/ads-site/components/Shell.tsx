@@ -9,6 +9,7 @@ import { useCampaigns, useCatalogue, useProposals } from "../hooks";
 import { INDUSTRIES, can } from "../lib/copy";
 import { countries } from "../lib/countries";
 import { usd } from "../lib/format";
+import { normaliseLink } from "../lib/inputs";
 import { useAdsSession } from "../session";
 import { TopUpProvider, useTopUp } from "./TopUp";
 import { ErrorNote, Loading } from "./ui";
@@ -212,12 +213,14 @@ export function OpenAccountForm() {
   const countryValue = country || (invite && invite.market !== "row" ? invite.market.toUpperCase() : "");
   const chosen = INDUSTRIES.find((item) => item.id === industry);
 
+  const link = normaliseLink(website);
+
   const create = useMutation({
     mutationFn: () => adsApi.createAdvertiser({
       name: companyValue.trim(),
       country: countryValue,
       industry,
-      ...(website.trim() ? { website: website.trim() } : {}),
+      ...(link.url ? { website: link.url } : {}),
       ...(invite?.slug ? { inviteSlug: invite.slug } : {}),
     }),
     onSuccess: async () => {
@@ -233,7 +236,7 @@ export function OpenAccountForm() {
   const validDays = catalogue.data?.credits.validDays;
 
   return (
-    <form className="card stack account" onSubmit={(event) => { event.preventDefault(); if (!blocked && !create.isPending) create.mutate(); }}>
+    <form className="card stack account" onSubmit={(event) => { event.preventDefault(); if (!blocked && !link.error && !create.isPending) create.mutate(); }}>
       <h2>Open your ad account</h2>
       <p className="muted">Two minutes. No card needed to look round and build a campaign.</p>
       <label className="f">Company
@@ -254,7 +257,10 @@ export function OpenAccountForm() {
       </div>
       {blocked ? <div className="note bad" role="alert">{blocked}</div> : null}
       <label className="f">Website (optional)
-        <input className="in" type="text" inputMode="url" autoComplete="url" placeholder="yourbrand.com" maxLength={200} value={website} onChange={(event) => setWebsite(event.target.value)} />
+        <input className="in" type="text" inputMode="url" autoComplete="url" placeholder="yourbrand.com" maxLength={200} value={website} aria-invalid={!!link.error || undefined}
+          onChange={(event) => setWebsite(event.target.value)} onBlur={() => { if (!link.error && link.url) setWebsite(link.url); }} />
+        {link.error ? <span className="small" role="alert" style={{ color: "var(--bad)", fontWeight: 500 }}>{link.error}</span>
+          : link.url && link.url !== website.trim() ? <span className="small" style={{ fontWeight: 500 }}>Saved as {link.url}</span> : null}
       </label>
       <div className="note">
         {credit ? <>Your {usd(credit)} pilot credit is added once we have checked the business, usually the same working day.</> : <>Your pilot credit is added once we have checked the business, usually the same working day.</>}
@@ -262,7 +268,7 @@ export function OpenAccountForm() {
       </div>
       {create.error && !blockedByServer ? <div className="note bad" role="alert">{errorText(create.error, "The account could not be created. Try again.")}</div> : null}
       <div className="row">
-        <button className="btn primary" disabled={!!blocked || create.isPending}>{create.isPending ? "Creating…" : "Create account"}</button>
+        <button className="btn primary" disabled={!!blocked || !!link.error || create.isPending}>{create.isPending ? "Creating…" : "Create account"}</button>
         {blocked ? <A className="btn" to="/custom">Talk to us</A> : null}
       </div>
       <p className="small muted">Signed in as {session.user?.email}. <button type="button" className="linkbtn dark" onClick={() => void session.signOut()}>Use another account</button></p>

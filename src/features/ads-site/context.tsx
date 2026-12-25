@@ -32,7 +32,8 @@ export const useToast = () => useContext(ToastContext);
 
 /* ── things remembered in this browser: the brand typed on the home page, the invite, the campaign being built ── */
 
-export type InviteMemo = Invite & { slug: string };
+/** `at` is when this browser saw the invite link, so it can tell whose it was. */
+export type InviteMemo = Invite & { slug: string; at?: number };
 
 export type Draft = {
   /** Set once the draft has been saved to the API. */
@@ -60,10 +61,12 @@ type Memory = {
   forgetInvite: () => void;
   draft: Draft | null;
   setDraft: (next: Draft | null) => void;
+  /** Drops what the previous person left in this browser: their draft, and an invite seen before `since` (all of it when omitted). */
+  forgetPerson: (since?: number) => void;
 };
 
 const MemoryContext = createContext<Memory>({
-  brand: DEFAULT_BRAND, setBrand: () => {}, invite: null, rememberInvite: () => {}, forgetInvite: () => {}, draft: null, setDraft: () => {},
+  brand: DEFAULT_BRAND, setBrand: () => {}, invite: null, rememberInvite: () => {}, forgetInvite: () => {}, draft: null, setDraft: () => {}, forgetPerson: () => {},
 });
 export const useAdsMemory = () => useContext(MemoryContext);
 
@@ -126,10 +129,15 @@ export function AdsSiteProvider({ base, staging, initialInvite, children }: { ba
       save(local, BRAND_KEY, { ...next, imageUrl: null });
     },
     invite,
-    rememberInvite: (next) => { setInvite(next); save(local, INVITE_KEY, next); },
+    rememberInvite: (next) => { const stamped = { ...next, at: Date.now() }; setInvite(stamped); save(local, INVITE_KEY, stamped); },
     forgetInvite: () => { setInvite(null); save(local, INVITE_KEY, null); },
     draft,
     setDraft: (next) => { setDraftState(next); save(session, DRAFT_KEY, next); },
+    forgetPerson: (since) => {
+      setDraftState(null); save(session, DRAFT_KEY, null);
+      const stored = load<InviteMemo>(local, INVITE_KEY);
+      if (since === undefined || !stored?.at || stored.at < since) { setInvite(null); save(local, INVITE_KEY, null); }
+    },
   }), [brand, invite, draft]);
 
   const site = useMemo(() => ({ base, staging }), [base, staging]);

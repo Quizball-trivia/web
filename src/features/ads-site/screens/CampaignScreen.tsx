@@ -71,7 +71,7 @@ function ReportView({ detail, report }: { detail: CampaignDetail; report: Report
       <div className="card">
         <div className="grid g4">
           <Kpi label="People reached" value={num(totals.people)} hint="unique people who saw it" />
-          <Kpi label="Viewable impressions" value={num(totals.impressions)} hint="half on screen for a second" />
+          <Kpi label="Viewable impressions" value={num(totals.impressions)} hint="half a panel in view for a second" />
           {boards ? <Kpi label="Time on screen" value={hours(totals.secondsInView / 3600)} hint={`${num(totals.shows)} times your slot came round in view`} /> : null}
           {clicky ? <Kpi label="Taps" value={num(totals.clicks)} hint={campaign.card.code ? `${num(totals.codeCopies)} code copies` : "on the card"} /> : null}
           <Kpi label="Cost per 1,000 impressions" value={cpm === null ? "–" : usd(cpm)} hint={cpm === null ? `shown after 1,000 impressions · ${usd(campaign.priceCents)} for the campaign` : `${usd(campaign.priceCents)} for the whole campaign`} />

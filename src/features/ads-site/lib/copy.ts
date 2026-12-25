@@ -1,5 +1,6 @@
 /**
- * Words that describe the product: what each placement is, where it shows, how it is counted. Every number an
+ * Words that describe the product: what each placement is, where it shows, how it is counted. Which placements are
+ * on sale is the catalogue's decision: nothing here lists them, the words are looked up by the ids it sends. Every number an
  * advertiser pays for or is promised (traffic, prices, estimates, availability) comes from the API instead.
  */
 import type { CampaignStatus, Goal, Role } from "../api/adsTypes";
@@ -27,7 +28,7 @@ export const PLACEMENT_COPY: Record<string, PlacementCopy> = {
     volumeLabel: "stadium matches a week",
     line: "Your brand on the LED boards round the pitch, in every match on a stadium stage.",
     where: "Kick Off, Tic Tac Toe, Sky Shot, friend rooms and the matchmaking stadium.",
-    counted: "One viewable impression per person per match: at least half the board on screen for one continuous second. Time on screen is reported next to it.",
+    counted: "One viewable impression per game screen: at least half of one of your board panels in view and facing the camera for one continuous second. Later appearances are counted as times shown, and time on screen is reported next to it.",
     spec: "Image 1392 × 240 px (5.8 : 1), PNG or JPG, or type your name and we set it. No sound, no click.",
     scenes: ["k-q", "k-goal", "sky", "ttt", "k-pens", "k-search", "m-q", "m-goal", "m-sky"],
   },
@@ -72,14 +73,11 @@ export const PLACEMENT_COPY: Record<string, PlacementCopy> = {
     volumeLabel: "Kick Off matches a week",
     line: "The crowd holds up cards that spell your name as the match kicks off.",
     where: "The stand behind the players at kick-off in Kick Off, the 1v1 ranked match.",
-    counted: "One impression per person per match in which the tifo was raised and on screen.",
+    counted: "One impression per match in which the tifo was raised and on screen.",
     spec: "Up to 15 letters and two colours. We build it and send you a preview within one working day.",
     scenes: ["k-attack"],
   },
 };
-
-/** Order the placements are offered in when the catalogue is unavailable. */
-export const PLACEMENT_ORDER = ["boards", "queue", "result", "daily", "home", "tifo"];
 
 export function placementCopy(id: string, fallbackName?: string): PlacementCopy {
   return PLACEMENT_COPY[id] ?? {

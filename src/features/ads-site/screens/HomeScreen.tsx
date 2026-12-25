@@ -107,7 +107,7 @@ export function HomeScreen({ catalogue: initial, invite = null, inviteProblem = 
             {stadiumMatches ? <span><b>{num(stadiumMatches)}</b> stadium matches last week</span> : null}
             <span><b>12</b> languages</span>
             <span>No pop-ups <b>·</b> no video breaks <b>·</b> no ranked questions for sale</span>
-            <span>Counted to the <b>IAB in-game rule</b></span>
+            <span>Counted in line with the <b>IAB in-game guidelines</b></span>
           </span>
         ))}
       </div></div>

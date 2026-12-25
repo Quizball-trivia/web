@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { AdsApiError, errorText, newTotalCentsOf, shortCentsOf } from "../api/adsApi";
 import { listUnder, toAccount, toCampaignDetail, toCatalogue, toLeads, toMembers, toProposals, toQuote } from "../api/normalize";
 import { rangeText, signedUsd, upcomingMondays, usd, weekLabel } from "../lib/format";
-import { safeNext } from "../screens/SignInScreen";
+import { MAX_IMAGE_DATA_URL, fitImage, normaliseLink, parseDollars, safeNext } from "../lib/inputs";
+import { redirectErrorText } from "../screens/SignInScreen";
 
 describe("money and dates", () => {
   it("formats cents as dollars", () => {
@@ -96,9 +97,87 @@ describe("reading API errors", () => {
 });
 
 describe("where sign-in returns to", () => {
-  it("only ever goes to a path inside the site", () => {
-    expect(safeNext("/app/billing")).toBe("/app/billing");
-    expect(safeNext("/join?token=abc")).toBe("/join?token=abc");
-    for (const bad of [null, "", "https://evil.example", "//evil.example", "/\\evil.example", "app"]) expect(safeNext(bad)).toBe("/app");
+  const ORIGIN = "https://adsmanager.quizball.io";
+
+  it("keeps a path inside the site, with its query and fragment", () => {
+    expect(safeNext("/app/billing", ORIGIN)).toBe("/app/billing");
+    expect(safeNext("/join?token=abc", ORIGIN)).toBe("/join?token=abc");
+    expect(safeNext("/app/campaigns/new?x=1#step", ORIGIN)).toBe("/app/campaigns/new?x=1#step");
+    expect(safeNext("/app/../placements", ORIGIN)).toBe("/placements");
+  });
+
+  it.each([
+    null, "", "app", "https://evil.example", "http://evil.example/app", "javascript:alert(1)",
+    "//evil.example", "///evil.example", "/\\evil.example", "/\\/evil.example",
+    // Browsers drop tabs and newlines inside an address, which turns these into //evil.example.
+    "/\t/evil.example", "/\n/evil.example", "/\r/evil.example", "/ \t//evil.example",
+    "/%09/evil.example", "/%0a/evil.example", "/%0D/evil.example", "/%5Cevil.example", "/%2F/evil.example",
+    "/app\u0000", "/%E0%A4%A",
+  ])("sends %j to the ads manager instead", (bad) => {
+    expect(safeNext(bad, ORIGIN)).toBe("/app");
+  });
+});
+
+describe("links people type", () => {
+  it("adds https:// when no scheme was typed and leaves a full address alone", () => {
+    expect(normaliseLink("yourbrand.com")).toEqual({ url: "https://yourbrand.com", error: null });
+    expect(normaliseLink("  yourbrand.com/offer?x=1 ")).toEqual({ url: "https://yourbrand.com/offer?x=1", error: null });
+    expect(normaliseLink("http://shop.example/a")).toEqual({ url: "http://shop.example/a", error: null });
+    expect(normaliseLink("HTTPS://Shop.Example")).toEqual({ url: "https://shop.example", error: null });
+    expect(normaliseLink("")).toEqual({ url: "", error: null });
+  });
+
+  it.each(["not a link", "yourbrand", "javascript:alert(1)", "ftp://files.example", "mailto:a@b.example", "https://", "user:pw@evil.example"])("refuses %j", (bad) => {
+    expect(normaliseLink(bad).error).toMatch(/web address/);
+  });
+});
+
+describe("dollar amounts people type", () => {
+  it("reads 50, 50.00 and 50,00 as fifty dollars", () => {
+    for (const typed of ["50", "50.00", "50,00", " $50 ", "50.0"]) expect(parseDollars(typed)).toBe(5000);
+    expect(parseDollars("1250.5")).toBe(125050);
+    expect(parseDollars("0,99")).toBe(99);
+  });
+
+  it.each(["1,000", "1.000", "1,000.00", "1.000,50", "50.5.0", "50,000", "fifty", "", "-50", "5e3", "50 000"])("refuses %j rather than guess", (bad) => {
+    expect(parseDollars(bad)).toBeNull();
+  });
+});
+
+describe("fitting a picture under the upload limit", () => {
+  const dataUrl = (type: string, length: number) => `data:${type};base64,`.padEnd(length, "A");
+
+  it("keeps a small PNG as it is", () => {
+    expect(fitImage(({ type }) => dataUrl(type, 400_000))).toMatch(/^data:image\/png/);
+  });
+
+  it("moves to WebP or JPEG, then to a smaller size, when the PNG is too big", () => {
+    const sizes: Record<string, number> = { "image/png": 6_000_000, "image/webp": 1_200_000, "image/jpeg": 1_500_000 };
+    expect(fitImage(({ type }) => dataUrl(type, sizes[type]))).toMatch(/^data:image\/webp/);
+    // A browser that cannot write WebP answers with a PNG: that answer is not taken for WebP.
+    expect(fitImage(({ type }) => (type === "image/webp" ? dataUrl("image/png", 100) : dataUrl(type, sizes[type])))).toMatch(/^data:image\/jpeg/);
+    const scales: number[] = [];
+    const out = fitImage(({ type, scale }) => { scales.push(scale); return dataUrl(type, 4_000_000 * scale * scale); });
+    expect(out).not.toBeNull();
+    expect(out!.length).toBeLessThanOrEqual(MAX_IMAGE_DATA_URL);
+    expect(Math.min(...scales)).toBeLessThan(1);
+  });
+
+  it("gives up with nothing when no form fits, so the form can say so at once", () => {
+    expect(fitImage(({ type }) => dataUrl(type, 9_000_000))).toBeNull();
+  });
+});
+
+describe("a sign-in error in the address", () => {
+  const params = (query: string) => new URLSearchParams(query);
+  it("is never shown word for word", () => {
+    const text = redirectErrorText(params("error=server_error&error_description=%3Cb%3EYour+account+is+locked.+Call+555-0100%3C%2Fb%3E"));
+    expect(text).toBe("The sign-in did not go through. Try again.");
+    expect(redirectErrorText(params("error_description=Call+555-0100"))).toBe("The sign-in did not go through. Try again.");
+  });
+  it("uses our own words for the errors we know", () => {
+    expect(redirectErrorText(params("error=access_denied&error_code=otp_expired&error_description=x"))).toMatch(/email link has run out/);
+    expect(redirectErrorText(params("error=access_denied"))).toMatch(/not completed/);
+    expect(redirectErrorText(params("next=/app"))).toBeNull();
   });
 });

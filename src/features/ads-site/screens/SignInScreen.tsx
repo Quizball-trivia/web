@@ -5,15 +5,26 @@ import { useEffect, useState } from "react";
 import { forgotPassword, login, register, resetPassword, socialLogin } from "@/lib/auth/auth.service";
 import { A, useAdsMemory, useHref } from "../context";
 import { usd } from "../lib/format";
+import { safeNext } from "../lib/inputs";
 import { useAdsSession } from "../session";
 import { PublicNav } from "../components/Shell";
 
 type Mode = "signin" | "signup" | "forgot" | "recovery";
 
-/** Only paths inside this site: never an address someone put in a link. */
-export function safeNext(value: string | null | undefined): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\") || value.includes("://")) return "/app";
-  return value;
+export { safeNext } from "../lib/inputs";
+
+/** Sign-in errors arrive in the address after a redirect. Only our own words are shown, never the address's. */
+export function redirectErrorText(params: { get: (key: string) => string | null }): string | null {
+  const code = params.get("error_code") ?? "";
+  const error = params.get("error") ?? "";
+  if (!code && !error && !params.get("error_description")) return null;
+  if (code === "otp_expired" || code === "flow_state_expired" || code === "flow_state_not_found") return "That email link has run out or was already used. Ask for a new one.";
+  if (error === "access_denied" || code === "user_cancelled") return "The sign-in was not completed. Try again when you are ready.";
+  if (code === "email_not_confirmed" || code === "provider_email_needs_verification") return "Confirm your email first: open the link we sent you, then sign in.";
+  if (code === "user_banned") return "This sign-in is blocked. Write to partners@quizball.io.";
+  if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit") return "Too many tries in a short time. Wait a minute and try again.";
+  if (code === "signup_disabled" || code === "email_provider_disabled" || code === "provider_disabled") return "This way of signing in is not available right now. Use another one.";
+  return "The sign-in did not go through. Try again.";
 }
 
 function authMessage(error: unknown, fallback: string): string {
@@ -49,7 +60,7 @@ export function SignInScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(params.get("error_description"));
+  const [error, setError] = useState<string | null>(() => redirectErrorText(params));
   const [notice, setNotice] = useState<string | null>(null);
 
   const signedIn = session.status === "ready" || session.status === "needs-account" || session.status === "error";

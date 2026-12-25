@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { adsApi, errorText } from "../api/adsApi";
-import { useToast } from "../context";
+import type { Billing, Topup } from "../api/adsTypes";
+import { useHref, useToast } from "../context";
 import { useBilling, useCatalogue } from "../hooks";
 import { LEDGER_LABEL, can } from "../lib/copy";
 import { dayLabel, dayYearLabel, signedUsd, usd } from "../lib/format";
@@ -21,7 +23,8 @@ function InvoiceDetails() {
   const nameValue = name ?? advertiser?.name ?? "";
   const taxValue = taxId ?? advertiser?.taxId ?? "";
   const dirty = name !== null || taxId !== null;
-  const editable = can.billing(role);
+  // The API lets only the account owner change the legal name and tax number.
+  const editable = role === "owner";
 
   const save = useMutation({
     mutationFn: () => adsApi.updateAdvertiser(advertiser?.id as string, { name: nameValue.trim(), taxId: taxValue.trim() }),
@@ -34,10 +37,62 @@ function InvoiceDetails() {
       <label className="f">Legal name<input className="in" required maxLength={120} disabled={!editable} value={nameValue} onChange={(event) => setName(event.target.value)} /></label>
       <label className="f">VAT or tax number<input className="in" maxLength={40} disabled={!editable} placeholder="Checked before any invoice without VAT" value={taxValue} onChange={(event) => setTaxId(event.target.value)} /></label>
       {save.error ? <div className="note bad" role="alert">{errorText(save.error, "The details could not be saved. Try again.")}</div> : null}
-      {editable ? <div><button className="btn" disabled={!dirty || save.isPending}>{save.isPending ? "Saving…" : "Save details"}</button></div> : null}
+      {editable ? <div><button className="btn" disabled={!dirty || save.isPending}>{save.isPending ? "Saving…" : "Save details"}</button></div>
+        : <p className="small muted">Only the account owner can change these details.</p>}
       <p className="small muted">These details go on the invoice we email you for a bank transfer. You can pay by card or by bank transfer.</p>
     </form>
   );
+}
+
+type CardReturn = { state: "waiting" | "done" | "slow" | "cancelled"; addedCents?: number };
+const POLL_MS = 3_000;
+const GIVE_UP_MS = 60_000;
+
+/** The newest card top-up, by the time it was started. */
+function latestCardTopup(billing: Billing | undefined): Topup | null {
+  const cards = (billing?.topups ?? []).filter((topup) => topup.method === "card");
+  return cards.sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))[0] ?? null;
+}
+
+/**
+ * Coming back from the card payment page (`?topup=success`): the payment provider tells the API a moment later, so
+ * the balance is re-read until the payment shows, for up to a minute. `?topup=cancelled` only says so.
+ */
+function useCardReturn(billing: ReturnType<typeof useBilling>, refresh: () => Promise<void>): CardReturn | null {
+  const router = useRouter();
+  const href = useHref();
+  const [result, setResult] = useState<CardReturn | null>(null);
+  const baseline = useRef<number | null>(null);
+  const latest = useRef({ billing, refresh });
+  useEffect(() => { latest.current = { billing, refresh }; });
+
+  useEffect(() => {
+    const outcome = new URLSearchParams(window.location.search).get("topup");
+    if (outcome !== "success" && outcome !== "cancelled" && outcome !== "cancel") return;
+    // The address is cleaned at once, so a reload or a shared link does not replay the message.
+    router.replace(href("/app/billing"));
+    if (outcome !== "success") { setResult({ state: "cancelled" }); return; }
+    setResult({ state: "waiting" });
+    const started = Date.now();
+    let timer: ReturnType<typeof setTimeout>;
+    const check = async () => {
+      const now = latest.current;
+      // The session's wallet (side bar, builder) and this page's own copy are both re-read.
+      const [, fetched] = await Promise.all([now.refresh().catch(() => undefined), now.billing.refetch().catch(() => null)]);
+      const fresh = fetched?.data;
+      if (baseline.current === null && fresh) baseline.current = fresh.wallet.cashCents;
+      const card = latestCardTopup(fresh);
+      const grew = baseline.current !== null && !!fresh && fresh.wallet.cashCents > baseline.current;
+      if (card?.status === "paid" || grew) { setResult({ state: "done", addedCents: card?.status === "paid" ? card.amountCents : undefined }); return; }
+      if (Date.now() - started >= GIVE_UP_MS) { setResult({ state: "slow" }); return; }
+      timer = setTimeout(() => void check(), POLL_MS);
+    };
+    void check();
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page opens
+  }, []);
+
+  return result;
 }
 
 export function BillingScreen() {
@@ -46,6 +101,16 @@ export function BillingScreen() {
   const billing = useBilling(account?.advertiser.id);
   const catalogue = useCatalogue();
   const openTopUp = useTopUp();
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  const cardReturn = useCardReturn(billing, session.refresh);
+  const cancelTopup = useMutation({
+    mutationFn: (topup: Topup) => adsApi.cancelTopup(account?.advertiser.id as string, topup.id),
+    onSuccess: async () => {
+      await Promise.all([queryClient.invalidateQueries({ queryKey: ["ads", "billing"] }), session.refresh()]);
+      toast("Transfer request cancelled.");
+    },
+  });
   if (!account) return null;
 
   const role = account.role;
@@ -63,6 +128,11 @@ export function BillingScreen() {
         <div><h2>Billing and credits</h2><p>You pay from a balance. A campaign&apos;s cost is held when you submit and returned in full if it is not approved; a campaign that ends under its promise gets the difference back as credit.</p></div>
         {can.billing(role) ? <button type="button" className="btn primary" onClick={() => openTopUp()}>Add funds</button> : null}
       </header>
+
+      {cardReturn?.state === "waiting" ? <div className="note" role="status">Payment received. We are adding it to your balance; this takes a few seconds.</div> : null}
+      {cardReturn?.state === "done" ? <div className="note good" role="status">Payment received{cardReturn.addedCents ? <>: <b>{usd(cardReturn.addedCents)}</b> is in your balance</> : ". Your balance is up to date"}.</div> : null}
+      {cardReturn?.state === "slow" ? <div className="note warn" role="status">Your payment went through, but it has not reached your balance yet. This can take a few minutes: reload this page shortly. If it is still missing after ten minutes, write to <a href="mailto:partners@quizball.io">partners@quizball.io</a>.</div> : null}
+      {cardReturn?.state === "cancelled" ? <div className="note" role="status">The card payment was not completed. Nothing was charged.</div> : null}
 
       <div className="grid g3">
         <div className="card kpi"><span>Cash balance</span><b>{usd(wallet.cashCents)}</b><small>Refundable on request</small></div>
@@ -96,10 +166,16 @@ export function BillingScreen() {
               <li key={topup.id} style={{ alignItems: "center" }}>
                 <span className="grow"><b>{usd(topup.amountCents)}</b> · reference <b className="num">{topup.reference}</b>{topup.createdAt ? ` · asked on ${dayLabel(topup.createdAt)}` : ""}</span>
                 <Pill tone="warn">Waiting for the money</Pill>
+                {can.billing(role) ? (
+                  <button type="button" className="btn sm ghost danger" disabled={cancelTopup.isPending} onClick={() => cancelTopup.mutate(topup)} aria-label={`Cancel the transfer request of ${usd(topup.amountCents)}, reference ${topup.reference}`}>
+                    {cancelTopup.isPending && cancelTopup.variables?.id === topup.id ? "Cancelling…" : "Cancel"}
+                  </button>
+                ) : null}
               </li>
             ))}
           </ul>
-          <p className="small muted" style={{ marginTop: 10 }}>We email the invoice with our bank details within one working day of your request. Put the reference on the transfer; the balance is added when the money arrives.</p>
+          {cancelTopup.error ? <div className="note bad" role="alert" style={{ marginTop: 10 }}>{errorText(cancelTopup.error, "The request could not be cancelled. Try again.")}</div> : null}
+          <p className="small muted" style={{ marginTop: 10 }}>Cancel a request you will not pay; a transfer already sent still reaches your balance. We email the invoice with our bank details within one working day of your request. Put the reference on the transfer; the balance is added when the money arrives.</p>
         </div>
       ) : null}
 

@@ -12,7 +12,7 @@ import { useAdsSession } from "../session";
 import { OfferGrid, customOffers } from "../components/Placements";
 import { SiteFrame } from "../components/Shell";
 import { useTopUp } from "../components/TopUp";
-import { ErrorNote, Loading, Pill } from "../components/ui";
+import { ErrorNote, Loading, Modal, Pill } from "../components/ui";
 
 function ProposalCard({ proposal }: { proposal: Proposal }) {
   const session = useAdsSession();
@@ -20,14 +20,22 @@ function ProposalCard({ proposal }: { proposal: Proposal }) {
   const toast = useToast();
   const openTopUp = useTopUp();
   const role = session.account?.role ?? "viewer";
+  const [confirming, setConfirming] = useState(false);
+  const wallet = session.account?.wallet;
+  const balance = wallet ? wallet.cashCents + wallet.creditCents : 0;
+  const creditUsed = wallet ? Math.min(wallet.creditCents, proposal.priceCents) : 0;
+  const shortBy = Math.max(0, proposal.priceCents - balance);
   const accept = useMutation({
     mutationFn: () => adsApi.acceptProposal(proposal.id),
     onSuccess: async () => {
       // The request the proposal answered is now agreed too.
       await Promise.all([queryClient.invalidateQueries({ queryKey: ["ads", "proposals"] }), queryClient.invalidateQueries({ queryKey: ["ads", "leads"] }), queryClient.invalidateQueries({ queryKey: ["ads", "billing"] }), session.refresh()]);
+      setConfirming(false);
       toast("Accepted. Your partner manager will be in touch to plan it.");
     },
     onError: (error) => {
+      setConfirming(false);
+      void session.refresh();
       if (isAdsError(error, "INSUFFICIENT_FUNDS")) openTopUp({ needCents: shortCentsOf(error) });
     },
   });
@@ -39,12 +47,34 @@ function ProposalCard({ proposal }: { proposal: Proposal }) {
       <div className="row between">
         <b style={{ font: "700 28px var(--display)" }}>{usd(proposal.priceCents)}</b>
         {proposal.state === "sent" && can.campaigns(role) ? (
-          <button type="button" className="btn primary" disabled={accept.isPending} onClick={() => accept.mutate()}>{accept.isPending ? "Accepting…" : "Accept and pay from balance"}</button>
+          <button type="button" className="btn primary" disabled={accept.isPending} onClick={() => { accept.reset(); setConfirming(true); }}>Accept and pay from balance</button>
         ) : null}
       </div>
       {proposal.state === "sent" && !can.campaigns(role) ? <p className="small muted">The account owner or a campaign manager can accept this.</p> : null}
       {isAdsError(accept.error, "INSUFFICIENT_FUNDS") ? <div className="note warn" role="alert">Your balance is {usd(shortCentsOf(accept.error))} short of this proposal. Add funds, then accept it. Nothing was charged.</div>
         : accept.error ? <div className="note bad" role="alert">{errorText(accept.error, "The proposal could not be accepted. Nothing was charged. Try again.")}</div> : null}
+      {confirming ? (
+        <Modal title="Accept this proposal?" onClose={() => { if (!accept.isPending) setConfirming(false); }}>
+          <p><b>{proposal.title}</b> costs <b>{usd(proposal.priceCents)}</b>, paid from your balance now.</p>
+          {shortBy ? (
+            <div className="note warn" role="alert">Your balance is {usd(balance)}: {usd(shortBy)} short. Add funds first; nothing is charged until you accept.</div>
+          ) : (
+            <div className="tblwrap"><table><tbody>
+              <tr><td>Balance now</td><td className="r">{usd(balance)}</td></tr>
+              {creditUsed ? <tr><td>Paid from ad credit</td><td className="r">−{usd(creditUsed)}</td></tr> : null}
+              {proposal.priceCents - creditUsed ? <tr><td>Paid from cash</td><td className="r">−{usd(proposal.priceCents - creditUsed)}</td></tr> : null}
+              <tr><td><b>Balance after</b></td><td className="r"><b>{usd(balance - proposal.priceCents)}</b></td></tr>
+            </tbody></table></div>
+          )}
+          <div className="row">
+            {shortBy
+              ? (can.billing(role) ? <button type="button" className="btn primary" onClick={() => { setConfirming(false); openTopUp({ needCents: shortBy }); }}>Add funds</button>
+                : <span className="small muted">Ask the account owner or the billing contact to add funds.</span>)
+              : <button type="button" className="btn primary" disabled={accept.isPending} onClick={() => accept.mutate()}>{accept.isPending ? "Accepting…" : `Accept and pay ${usd(proposal.priceCents)}`}</button>}
+            <button type="button" className="btn ghost" disabled={accept.isPending} onClick={() => setConfirming(false)}>Not now</button>
+          </div>
+        </Modal>
+      ) : null}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { A, useAdsMemory, useHref, useToast, type Draft } from "../context";
 import { useCatalogue, useCreatives } from "../hooks";
 import { GOALS, can, placementCopy, shareLabel } from "../lib/copy";
 import { needsCard, newDraft } from "../lib/draft";
+import { normaliseLink } from "../lib/inputs";
 import { addDays, dayRange, hours, num, percent, plural, rangeText, sig, upcomingMondays, usd, weekLabel } from "../lib/format";
 import { useAdsSession } from "../session";
 import { ImagePicker, Swatches, withColor } from "../components/BrandFields";
@@ -41,7 +42,10 @@ function stepOk(draft: Draft, step: number, quote: Quote | undefined, quoteIsCur
     if (!draft.markets.length || !draft.weeks.length || !quote || !quoteIsCurrent) return false;
     return draft.weeks.every((week) => quote.weeks.find((item) => item.weekStart === week)?.bookable);
   }
-  if (step === 3) return !!(draft.creative.text.trim() || draft.creative.imageUrl) && (!needsCard(draft.lines) || !!draft.card.headline.trim());
+  if (step === 3) {
+    if (!(draft.creative.text.trim() || draft.creative.imageUrl)) return false;
+    return !needsCard(draft.lines) || (!!draft.card.headline.trim() && !normaliseLink(draft.card.url).error);
+  }
   return true;
 }
 
@@ -115,6 +119,13 @@ export function BuilderScreen() {
   });
   const quoteIsCurrent = !!quote.data && !quote.isPlaceholderData;
 
+  // A placement that is no longer on sale (a draft kept from an earlier visit) leaves the campaign.
+  useEffect(() => {
+    if (!draft || !catalogue) return;
+    const onSale = draft.lines.filter((line) => catalogue.placements.some((placement) => placement.id === line.placementId));
+    if (onSale.length !== draft.lines.length) setDraft({ ...draft, lines: onSale, step: Math.min(draft.step, 1) });
+  }, [draft, catalogue, setDraft]);
+
   // A week that sold out (or stopped fitting after a change of placements or countries) leaves the selection.
   useEffect(() => {
     if (!draft || !quote.data || quote.isPlaceholderData || !draft.weeks.length) return;
@@ -137,7 +148,9 @@ export function BuilderScreen() {
         working = { ...working, creativeId: creative.id, creative: { ...working.creative, imageUrl: creative.imageUrl ?? working.creative.imageUrl } };
         setDraft(working);
       }
-      const input = { name, goal: working.goal, lines: working.lines, markets: working.markets, weeks: working.weeks, creativeId: working.creativeId, card: working.card };
+      // The link goes out with its scheme, as the API requires.
+      const card = { ...working.card, url: normaliseLink(working.card.url).url };
+      const input = { name, goal: working.goal, lines: working.lines, markets: working.markets, weeks: working.weeks, creativeId: working.creativeId, card };
       const saved = working.campaignId ? await adsApi.updateCampaign(working.campaignId, input) : await adsApi.createCampaign(aid, input);
       working = { ...working, campaignId: saved.id || working.campaignId };
       setDraft(working);
@@ -209,7 +222,7 @@ export function BuilderScreen() {
   const canNext = okAt(step);
   const hint = step === 2
     ? (!draft.markets.length ? "Choose at least one country." : !draft.weeks.length ? "Choose at least one week." : "Checking the weeks…")
-    : step === 3 ? `Add a brand name or an image${cardNeeded ? ", and a card headline." : "."}` : HINTS[step];
+    : step === 3 ? (cardNeeded && normaliseLink(draft.card.url).error ? "Correct the card link." : `Add a brand name or an image${cardNeeded ? ", and a card headline." : "."}`) : HINTS[step];
 
   let body: React.ReactNode = null;
 
@@ -333,6 +346,7 @@ export function BuilderScreen() {
     const stageLines = draft.lines.filter((line) => STAGE_PLACEMENTS.includes(line.placementId));
     const scenes: SceneId[] = has("boards") ? ["k-q", "k-goal", "sky", "ttt", "m-q", "m-goal", ...(has("queue") ? ["k-search" as const] : [])] : has("queue") ? ["k-search"] : ["k-attack"];
     const library = (creatives.data ?? []).filter((item) => item.status !== "rejected");
+    const cardLink = normaliseLink(draft.card.url);
     body = (
       <>
         <h3>Your creative</h3>
@@ -376,7 +390,13 @@ export function BuilderScreen() {
                     <input className="in" maxLength={14} value={draft.card.code} onChange={(event) => patch({ card: { ...draft.card, code: event.target.value } })} />
                   </label>
                   <label className="f grow">Link
-                    <input className="in" maxLength={300} inputMode="url" placeholder="yourbrand.com/offer" value={draft.card.url} onChange={(event) => patch({ card: { ...draft.card, url: event.target.value } })} />
+                    <input
+                      className="in" maxLength={300} inputMode="url" placeholder="yourbrand.com/offer" value={draft.card.url} aria-invalid={!!cardLink.error || undefined}
+                      onChange={(event) => patch({ card: { ...draft.card, url: event.target.value } })}
+                      onBlur={() => { if (!cardLink.error && cardLink.url && cardLink.url !== draft.card.url) patch({ card: { ...draft.card, url: cardLink.url } }); }}
+                    />
+                    {cardLink.error ? <span className="small" role="alert" style={{ color: "var(--bad)", fontWeight: 500 }}>{cardLink.error}</span>
+                      : cardLink.url && cardLink.url !== draft.card.url.trim() ? <span className="small" style={{ fontWeight: 500 }}>Opens {cardLink.url}</span> : null}
                   </label>
                 </div>
               </>
@@ -404,7 +424,10 @@ export function BuilderScreen() {
     // The business check comes first: until then everything can be built and saved, nothing can be sent.
     const waitingForCheck = account.advertiser.status === "pending";
     const busy = submit.isPending;
-    const ready = draft.agree && !!data && !busy;
+    // After a refused submit the new price comes with the refusal; the table catches up when the quote is back.
+    const requoting = !!repriced && (quote.isFetching || !data);
+    const newTotalCents = repriced ? (requoting && repriced.nowCents ? repriced.nowCents : data?.totalCents ?? repriced.nowCents) : 0;
+    const ready = draft.agree && !!data && !busy && !requoting;
     const saveDraft = () => data && submit.mutate({ mode: "save", expectedTotalCents: data.totalCents }, {
       onSuccess: () => toast(waitingForCheck ? "Draft saved. It waits under Campaigns until your business is checked." : "Draft saved. It waits under Campaigns."),
     });
@@ -453,10 +476,10 @@ export function BuilderScreen() {
             Save this campaign as a draft now: nothing is lost, and you submit it from Campaigns as soon as the check is through.
           </div>
         ) : null}
-        {repriced && data ? (
+        {repriced ? (
           <div className="note warn" role="alert">
-            <b>The price has changed.</b> It was {usd(repriced.wasCents)} when you last saw it and is {usd(data.totalCents)} now. Nothing was charged or booked.
-            Check the table above, then confirm the new price to submit.
+            <b>The price has changed.</b> It was {usd(repriced.wasCents)} when you last saw it{newTotalCents ? <> and is {usd(newTotalCents)} now</> : null}. Nothing was charged or booked.
+            {requoting ? " The table above is being updated…" : " Check the table above, then confirm the new price to submit."}
           </div>
         ) : null}
         {notice ? <div className="note warn" role="alert">{notice}</div> : null}
@@ -482,7 +505,7 @@ export function BuilderScreen() {
           ) : (
             <>
               <button type="button" className="btn primary lg" disabled={!ready} onClick={() => submit.mutate({ mode: "submit", expectedTotalCents: data!.totalCents })}>
-                {busy ? "Submitting…" : repriced ? `Confirm ${usd(data ? data.totalCents : repriced.nowCents)} and submit` : "Submit for review"}
+                {busy ? "Submitting…" : requoting ? "Updating the price…" : repriced ? `Confirm ${usd(newTotalCents)} and submit` : "Submit for review"}
               </button>
               <button type="button" className="btn lg" disabled={!data || busy} onClick={saveDraft}>Save as a draft</button>
               <span className="small muted grow">The amount is held now and returned in full if a person at QuizBall does not approve the campaign.</span>

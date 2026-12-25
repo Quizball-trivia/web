@@ -10,13 +10,16 @@ export function RulesScreen() {
         <div className="card stack">
           <h3>A viewable impression</h3>
           <ul className="list">
-            <li>At least half of your creative is on the person&apos;s screen, after anything in front of it is taken away.</li>
-            <li>It covers at least 1.5% of the screen and is seen at no more than 55° from straight on.</li>
-            <li>That holds for one continuous second. We check five times a second, on the person&apos;s device.</li>
-            <li>Counted once per person per match. Later showings add to time on screen, not to impressions.</li>
-            <li>Hidden tabs, paused scenes and matches abandoned in their first seconds are left out.</li>
+            <li>At least half of one of your board panels is on screen and faces the camera, within 55° of straight on.</li>
+            <li>Your panels in view together cover at least 1.5% of the game picture.</li>
+            <li>That holds for one continuous second. We check five times a second, on the viewer&apos;s device.</li>
+            <li>Counted once per game screen. A match and its search screen are separate screens. Later appearances on the same screen are counted as “times shown” and add to time on screen, not to impressions.</li>
+            <li>Things that pass in front of a board (the footballers, the question card) are not subtracted in this version, so a board can count while it is partly covered.</li>
+            <li>Hidden tabs, paused scenes and screens left within five seconds count nothing.</li>
+            <li>The game&apos;s own test accounts are not filtered out separately.</li>
           </ul>
-          <p className="small muted">This follows the IAB and MRC in-game measurement guidelines (version 2.0). No in-game measurement is independently accredited today, ours included, so the rule is written here in full.</p>
+          <p className="small muted">This is in line with the IAB and MRC in-game measurement guidelines (version 2.0). It is not accredited: no in-game measurement is independently accredited today, ours included, so the rule is written here in full.</p>
+          <p className="small muted">Covered boards are the known gap. We are working on subtracting what stands in front of a board, and will say here when the rule changes.</p>
         </div>
         <div className="card stack">
           <h3>What you always get</h3>

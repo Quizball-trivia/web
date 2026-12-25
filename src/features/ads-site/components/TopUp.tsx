@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { adsApi, errorText, isAdsError } from "../api/adsApi";
 import type { Topup, TopupMethod } from "../api/adsTypes";
+import { parseDollars } from "../lib/inputs";
 import { useAdsSession } from "../session";
 import { usd } from "../lib/format";
 import { Modal } from "./ui";
@@ -30,7 +31,7 @@ export function TopUpProvider({ children }: { children: ReactNode }) {
 }
 
 function TopUpDialog({ needCents, onClose }: { needCents: number; onClose: () => void }) {
-  const { account, user } = useAdsSession();
+  const { account, user, refresh } = useAdsSession();
   const queryClient = useQueryClient();
   // The first top-up is matched with credit, so less cash than the gap may be enough.
   const matchOpenCents = account && account.wallet.matchUsedCents === 0 ? account.wallet.matchCapCents : 0;
@@ -46,12 +47,15 @@ function TopUpDialog({ needCents, onClose }: { needCents: number; onClose: () =>
   const aid = account?.advertiser.id;
   // QuizBall matches the first top-up only, up to the cap the API reports.
   const match = wallet && wallet.matchUsedCents === 0 ? Math.min(wallet.matchCapCents, amount) : 0;
-  const valid = Number.isFinite(amount) && amount >= MIN_CENTS && amount <= MAX_CENTS;
+  // A typed amount that could be read two ways ("1,000", "50.5.0") is refused instead of guessed.
+  const unreadable = custom.trim() !== "" && parseDollars(custom) === null;
+  const valid = !unreadable && Number.isFinite(amount) && amount >= MIN_CENTS && amount <= MAX_CENTS;
 
   const pay = useMutation({
     mutationFn: () => adsApi.topup(aid as string, amount, method),
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: ["ads", "billing"] });
+      void refresh();
       if (result.topup.method === "bank" || !result.checkoutUrl) { setBank(result.topup); return; }
       // Card: the payment page is hosted by the payment provider.
       window.location.assign(result.checkoutUrl);
@@ -97,10 +101,13 @@ function TopUpDialog({ needCents, onClose }: { needCents: number; onClose: () =>
       <label className="f">Another amount, in US dollars
         <input
           className="in" inputMode="decimal" placeholder={`${MIN_CENTS / 100} to ${(MAX_CENTS / 100).toLocaleString("en-US")}`} value={custom}
-          onChange={(event) => { setCustom(event.target.value); const parsed = Math.round(Number(event.target.value.replace(/[^0-9.]/g, "")) * 100); setAmount(Number.isFinite(parsed) ? parsed : 0); }}
+          aria-invalid={unreadable || undefined}
+          onChange={(event) => { setCustom(event.target.value); setAmount(parseDollars(event.target.value) ?? 0); }}
         />
       </label>
-      {!valid ? <p className="small" style={{ color: "var(--bad)" }}>Choose an amount between {usd(MIN_CENTS)} and {usd(MAX_CENTS)}.</p> : null}
+      {unreadable ? <p className="small" role="alert" style={{ color: "var(--bad)" }}>Type the amount as dollars, like 50 or 50.00, without a thousands separator.</p>
+        : !valid ? <p className="small" role="alert" style={{ color: "var(--bad)" }}>Choose an amount between {usd(MIN_CENTS)} and {usd(MAX_CENTS)}.</p>
+        : custom.trim() ? <p className="small muted">You are adding {usd(amount)}.</p> : null}
       <div className="stack" style={{ gap: 8 }} role="group" aria-label="How to pay">
         <button type="button" className="opt radio" aria-pressed={method === "card"} disabled={cardOff} onClick={() => setMethod("card")}>
           <span className="tick" /><span><b>Card</b><span>{cardOff ? "Not available right now." : "You pay on a secure payment page and the money is in your balance at once."}</span></span>
@@ -114,7 +121,7 @@ function TopUpDialog({ needCents, onClose }: { needCents: number; onClose: () =>
       {error ? <div className="note bad" role="alert">{error}</div> : null}
       <div className="row">
         <button className="btn primary" disabled={!valid || !aid || pay.isPending}>
-          {pay.isPending ? "One moment…" : method === "card" ? `Pay ${usd(valid ? amount : 0)} by card` : `Get the reference for ${usd(valid ? amount : 0)}`}
+          {pay.isPending ? "One moment…" : method === "card" ? valid ? `Pay ${usd(amount)} by card` : "Pay by card" : valid ? `Get the reference for ${usd(amount)}` : "Get the reference"}
         </button>
         <button type="button" className="btn ghost" onClick={onClose}>Cancel</button>
       </div>
