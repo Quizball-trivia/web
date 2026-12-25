@@ -94,7 +94,7 @@ export function MobileLobby({ navigation, setup, controls, members, name, code, 
       </header>
       <div className={styles.scene}>
         {count ? <>
-        <WinterPitch members={members} paused={paused} onPickHost={onPickHost} pickLabel={(name)=>t("lobbyHost.confirm",{name})}/>
+        <WinterPitch members={members} paused={paused} onPickHost={onPickHost} pickLabel={(name)=>t("lobbyHost.managePlayer",{name})}/>
         <button aria-expanded={section==="players"} aria-label={t("friend.lobbySize")+" "+count+(capacity===null?"":"/"+capacity)} onClick={()=>navigate(section==="players"?"setup":"players")}><Users size={15}/>{count}{capacity!==null&&`/${capacity}`}</button>
         <button aria-label={t(paused?"friend.gridPlay":"friend.gridPause")} onClick={()=>setPaused(!paused)}>{paused?<Play size={15}/>:<Pause size={15}/>}</button>
         </> : <ConnectingPitch message={t("friend.creatingRoom")}/> }
@@ -110,7 +110,7 @@ export function MobileLobby({ navigation, setup, controls, members, name, code, 
           const label = <><DuelAvatar customization={seatAvatar(m)} size="sm" flair={m.flair}/>
             <bdi className="min-w-0 flex-1 text-start">{m.username}{m.isGuest && <small className="ms-1">{t("friend.guestBadge")}</small>}</bdi>{m.isHost && <HostCrown className="ms-2 align-middle"/>}<span>{t(m.isReady?"friend.ready":"friend.waiting")}</span></>;
           return onPickHost && m.userId !== myUserId
-            ? <div data-roster-row="" key={m.userId}><button type="button" data-pick-host={m.userId} aria-label={`${t("lobbyHost.makeHost")}: ${m.username}`} onClick={()=>onPickHost(m.userId)} className="flex w-full items-center justify-between gap-2 text-start">{label}</button></div>
+            ? <div data-roster-row="" key={m.userId}><button type="button" data-pick-host={m.userId} aria-label={t("lobbyHost.managePlayer", { name: m.username })} onClick={()=>onPickHost(m.userId)} className="flex w-full items-center justify-between gap-2 text-start">{label}</button></div>
             : <div data-roster-row="" key={m.userId}>{label}</div>;
         })}
       </div>}
