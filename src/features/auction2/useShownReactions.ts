@@ -12,6 +12,10 @@ const keyOf = (reaction: Auction2ReactionPayload) => `${reaction.seatId}|${react
  */
 export function useShownReactions(reactions: readonly Auction2ReactionPayload[] | undefined, shownMs: number): ShownReaction[] {
   const [shown, setShown] = useState<ShownReaction[]>([]);
+  // Muted: what was on show is dropped there and then, so it cannot come back when they are heard again.
+  const muted = !reactions;
+  const [wasMuted, setWasMuted] = useState(muted);
+  if (muted !== wasMuted) { setWasMuted(muted); if (muted && shown.length) setShown([]); }
   const seen = useRef<Set<string> | null>(null);
   const timers = useRef(new Set<number>());
   useEffect(() => {
