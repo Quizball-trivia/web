@@ -217,8 +217,6 @@ export function Auction2Flow({
         onOut={match.out}
         sealedHeld={match.own?.sealed ?? null}
         emotes={match.own?.emotes}
-        guessHeld={match.own?.guess ?? null}
-        onGuess={match.guess}
         onReact={match.react}
         reactions={match.reactions}
       />

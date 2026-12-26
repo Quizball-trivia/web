@@ -104,8 +104,6 @@ export interface Auction2Lot {
   winnerSeatId: string | null;
   winningBid: number;
   penalties: { seatId: string; amount: number }[];
-  /** Once settled: the seats whose "guess the price" was right. */
-  scoutHits?: string[];
   /** The silent auction: when the numbers can be written, and who has written one. How much is in `bids`, once it is settled. */
   silent?: { from: string; seatIds: string[] };
 }
@@ -126,8 +124,6 @@ export const FACE_REACTIONS = ['applause', 'laugh', 'shock'] as const;
 export type Auction2ReactionKind = (typeof AUCTION2_REACTIONS)[number];
 /** A reaction sent to the room, shown at the sender's seat. */
 export interface Auction2ReactionPayload { matchId: string; seatId: string; kind: Auction2ReactionKind; at: string }
-/** A band of "guess the price": [min, max), `max` null for "or more". */
-export interface Auction2PriceBand { min: number; max: number | null }
 
 export interface Auction2Goal {
   minute: number;
@@ -377,10 +373,8 @@ export interface Auction2State {
   /** Started from a friendly room: "play again" opens a new room, not the ranked queue. */
   friendly?: true;
   /** `raiseClockMs`: the clock every bid restarts once a lot has a bid (ranked: shorter). Older servers send none. */
-  /** `duelClockMs`: the clock once two managers are left in a lot. Sent by servers that know the 2026-12-24 rules (guess the price, reactions). */
+  /** `duelClockMs`: the clock once two managers are left in a lot. Sent by servers that know the 2026-12-24 rules (reactions). */
   rules: { minBid: number; bidStep: number; bidClockMs: number; raiseClockMs?: number; duelClockMs?: number };
-  /** Scout points ("guess the price" answers that were right), by seat. */
-  scout?: Record<string, number>;
   market?: Auction2Market;
   /** A friendly table: the seat that may set how fast the league plays. */
   hostSeatId?: string;
@@ -431,8 +425,6 @@ export interface Auction2StatePayload {
     formation: string; tactic: Auction2Tactic | null; tacticReady: boolean; formationReady?: boolean; nextTactic?: Auction2Tactic | null; lineup?: { formation: string; order: string[] } | null;
     /** His pick in the January window: absent = none yet, null = he signs nobody. */
     transfer?: { inId: string; outId: string } | null;
-    /** His "guess the price" on the open lot. */
-    guess?: { lotId: string; min: number; max: number | null };
     /** The number he wrote in the silent auction now open (0: he passed). */
     sealed?: { lotId: string; amount: number };
     /** Everything he may send to the room, once he has bought more than the free faces. */

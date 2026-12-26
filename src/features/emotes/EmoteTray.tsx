@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Globe, Lock, Volume2, VolumeX } from 'lucide-react';
+import { Globe, Lock, MessageSquare, MessageSquareOff } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { noteToxicInterest } from '@/features/store/toxic/interest';
 import { useToxicOnSale } from '@/features/store/toxic/onSale';
@@ -65,7 +65,7 @@ export function EmoteTray({ owned: kinds, place, matchId, onSend, className = ''
         </div>
         <button type="button" onClick={() => setMuted(!muted)} aria-pressed={muted} aria-label={t(muted ? 'emotes.unmute' : 'emotes.mute')} title={t(muted ? 'emotes.unmute' : 'emotes.mute')}
           className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-white/80 transition hover:bg-white/20">
-          {muted ? <VolumeX className="size-4" aria-hidden /> : <Volume2 className="size-4" aria-hidden />}
+          {muted ? <MessageSquareOff className="size-4" aria-hidden /> : <MessageSquare className="size-4" aria-hidden />}
         </button>
       </div>
       <div className="min-h-0 overflow-y-auto overscroll-contain">

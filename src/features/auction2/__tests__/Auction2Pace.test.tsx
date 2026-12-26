@@ -17,7 +17,7 @@ const health = vi.hoisted(() => ({ phase: 'connected' }));
 vi.mock('@/lib/realtime/connection-health', async (original) => ({ ...(await original<object>()), useRealtimeConnectionHealth: () => health }));
 
 import { Auction2Flow } from '../Auction2Flow';
-import { BestScoutCard, CoinsNote } from '../components/Auction2LeagueControls';
+import { CoinsNote } from '../components/Auction2LeagueControls';
 import { useSeatNotices } from '../components/Auction2RoomExtras';
 import { useShownReactions } from '../useShownReactions';
 import { sampleTable } from '../dev/sampleTable';
@@ -52,7 +52,7 @@ function match(state: Auction2State, overrides: Partial<UseAuction2MatchResult> 
   return {
     state, selfSeat: state.seats[0], lastEvent: null, serverOffsetMs: 0, finished: null, error: null, refusedAt: { tactic: null, transfer: null },
     bid: vi.fn(), out: vi.fn(), setFormation: vi.fn(), setTactic: vi.fn(), setTransfer: vi.fn(), setLineup: vi.fn(), forfeit: vi.fn(), reset: vi.fn(), own: null, lost: null,
-    guess: vi.fn(), react: vi.fn(), setSpeed: vi.fn(), reactions: [],
+    react: vi.fn(), setSpeed: vi.fn(), reactions: [],
     ...overrides,
   };
 }
@@ -97,33 +97,50 @@ describe('the bidding room says what happened', () => {
   });
 });
 
-describe('guess the price', () => {
-  const out = { outSeatIds: ['a'], highestBidderSeatId: 'b', highestBid: 12 * M, minBid: 13 * M, bids: [{ seatId: 'b', amount: 12 * M }] };
+const PLAYER = (id: string) => ({ id, name: id, positionGroup: 'MID' as const, imageUrl: null, currentClub: null, nationality: null, league: null });
+const midfield = (signed: number) => ({ GK: [], DEF: [], MID: Array.from({ length: signed }, (_, i) => PLAYER(`p${i}`)), FWD: [] });
 
-  it('is offered to a manager who is out of the lot, with bands from the standing bid, and takes one answer', () => {
-    const { result } = show(bidding(out));
-    expect(screen.getAllByText('auction2.guessTitle').length).toBeGreaterThan(0);
-    fireEvent.click(screen.getAllByText('€12M – €17M')[0]);
-    expect(result.guess).toHaveBeenCalledWith({ min: 12 * M, max: 17 * M });
-    // Locked: the bands are gone, his answer is shown.
-    expect(screen.getAllByText('auction2.guessLocked {"band":"€12M – €17M"}').length).toBeGreaterThan(0);
-    expect(screen.queryByText('€17M – €25M')).toBeNull();
+describe('guess the rating, while the others go on buying', () => {
+  // a's midfield is full; the others still have `places` between them.
+  const waiting = (b: number, c: number, d: number, lot = {}, overrides: Partial<Auction2State> = {}) => bidding(
+    { eligibleSeatIds: ['b', 'c', 'd'], ...lot },
+    { seats: [seat('a', 'user-1', { squad: midfield(3) }), seat('b', 'user-2', { squad: midfield(3 - b) }), seat('c', null, { squad: midfield(3 - c) }), seat('d', null, { squad: midfield(3 - d) })], ...overrides },
+  );
+
+  it('is offered to a manager whose line is full with two lots or more to sit out, and says it is only for fun', () => {
+    show(waiting(1, 1, 0));
+    expect(screen.getAllByText('auction2.waitGameTitle').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('auction2.waitGameHint').length).toBeGreaterThan(0);
   });
 
-  it('is never shown to a manager who can still bid, nor on a server that does not take guesses', () => {
-    const canBid = show(bidding());
-    expect(screen.queryByText('auction2.guessTitle')).toBeNull();
-    canBid.view.unmount();
-    show(bidding(out, { rules: { minBid: 3 * M, bidStep: M, bidClockMs: 10_000, raiseClockMs: 6_000 } }));
-    expect(screen.queryByText('auction2.guessTitle')).toBeNull();
+  it('is not offered for the last lot of a wait, nor to one who can still buy in the line, folded or not, nor on a manager lot', () => {
+    for (const state of [waiting(1, 0, 0), bidding(), bidding({ outSeatIds: ['a'] }), waiting(1, 1, 1, { positionGroup: 'MGR' })]) {
+      const { view } = show(state);
+      expect(screen.queryByText('auction2.waitGameTitle')).toBeNull();
+      view.unmount();
+    }
   });
 
-  it('answers with the hammer: right or not, and the points so far', () => {
-    const sold = { ...out, resolution: 'sold' as const, winnerSeatId: 'b', winningBid: 14 * M, clockEndsAt: null, scoutHits: ['a'] };
-    const state = bidding(sold, { phase: 'lot_result', scout: { a: 2 } });
-    show(state, match(state, { own: { formation: '4-3-3', tactic: null, tacticReady: false, guess: { lotId: 'lot-9', min: 12 * M, max: 17 * M } } }));
-    expect(screen.getAllByText('auction2.guessRight').length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/auction2\.scoutPoints \{"count":2\}/).length).toBeGreaterThan(0);
+  it('takes an answer, lets him change it, and tells him with the hammer', async () => {
+    const open = waiting(1, 1, 1);
+    const result = match(open);
+    const { view } = show(open, result);
+    fireEvent.click(screen.getAllByText('≤ 81')[0]);
+    fireEvent.click(screen.getAllByText('85–88')[0]);
+    expect(screen.getAllByText('85–88')[0].getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getAllByText('≤ 81')[0].getAttribute('aria-pressed')).toBe('false');
+    const sold = waiting(0, 1, 1, { resolution: 'sold', winnerSeatId: 'b', winningBid: 14 * M, clockEndsAt: null, footballer: { ...open.currentLot!.footballer, rating: 86 } }, { phase: 'lot_result' });
+    view.rerender(<Auction2Flow match={match(sold)} state={sold} onPlayAgain={vi.fn()} onExit={vi.fn()} />);
+    expect((await screen.findAllByText('auction2.waitGameRight {"rating":86}')).length).toBeGreaterThan(0);
+    expect(screen.queryByText('auction2.waitGameTitle')).toBeNull();
+  });
+});
+
+describe('a manager who is out of the lot', () => {
+  it('is told so, and is not asked to guess anything', () => {
+    show(bidding({ outSeatIds: ['a'], highestBidderSeatId: 'b', highestBid: 12 * M, minBid: 13 * M, bids: [{ seatId: 'b', amount: 12 * M }] }));
+    expect(screen.getAllByText('auction2.youFolded').length).toBeGreaterThan(0);
+    expect(screen.queryByText(/guess|waitGame/i)).toBeNull();
   });
 });
 
@@ -197,7 +214,7 @@ describe('the league', () => {
 describe('emotes', () => {
   const bar = (place: 'auctionBid' | 'auctionTable' | 'auctionMatch', owned?: readonly Auction2ReactionKind[]) => {
     const onReact = vi.fn();
-    const view = render(<ReactionBar onReact={onReact} muted={false} onMuted={vi.fn()} owned={owned} place={place} matchId="m1" />);
+    const view = render(<ReactionBar onReact={onReact} owned={owned} place={place} matchId="m1" />);
     const kinds = (root: ParentNode = view.container) => [...root.querySelectorAll('[data-emote]')].map((el) => el.getAttribute('data-emote'));
     return { view, onReact, kinds, emote: (kind: string) => view.container.querySelector(`[data-emote="${kind}"]`) as HTMLButtonElement };
   };
@@ -342,16 +359,5 @@ describe('the closing screen', () => {
     expect(render(<CoinsNote finished={none} friendly={false} />).container.textContent).toBe('');
     expect(render(<CoinsNote finished={{ ...none, coins: 300 }} friendly={false} />).container.textContent).toBe('');
     expect(render(<CoinsNote finished={{ ...none, coinsReason: 'guest', payoutPending: true }} friendly={false} />).container.textContent).toBe('');
-  });
-
-  it('names the best scout of the auction, and nobody when nobody called a price', () => {
-    const state = league(999_000, { phase: 'finished' });
-    expect(render(<BestScoutCard state={state} />).container.textContent).toBe('');
-    const [a, b] = state.seats;
-    const view = render(<BestScoutCard state={{ ...state, scout: { [a.seatId]: 4, [b.seatId]: 1 } }} />);
-    expect(view.container.textContent).toContain('auction2.awardBestScout');
-    expect(view.container.textContent).toContain(a.displayName);
-    expect(view.container.textContent).not.toContain(b.displayName);
-    expect(view.container.textContent).toContain('auction2.scoutRight {"count":4}');
   });
 });

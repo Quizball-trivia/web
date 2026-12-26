@@ -29,7 +29,7 @@ describe('the Game Studio auction plays by the live game\'s rules', () => {
   });
   afterEach(() => { vi.runOnlyPendingTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-  it('shows the pack, takes a fold and then a guess, and plays on lot after lot', () => {
+  it('shows the pack, takes a fold, and plays on lot after lot', () => {
     // The lots before this one go to whoever the dice say: the same dice every run, so the lot on show is always one
     // the player can still bid on.
     let dice = 7;
@@ -38,14 +38,9 @@ describe('the Game Studio auction plays by the live game\'s rules', () => {
     // The market: players left per line; the lots to come are not shown.
     expect(screen.queryByText('auction2.nextUp')).toBeNull();
     expect(container.textContent).toContain('GK');
-    // You fold: the lot is no longer yours to bid on, so you are asked what he will go for.
+    // You fold: the lot is no longer yours to bid on, and you just watch.
     fireEvent.click(screen.getAllByText('auction2.fold')[0]);
     expect(screen.getAllByText('auction2.youFolded').length).toBeGreaterThan(0);
-    const bands = container.querySelectorAll('button.h-11');
-    expect(screen.getAllByText('auction2.guessTitle').length).toBeGreaterThan(0);
-    expect(bands.length).toBe(4);
-    fireEvent.click(bands[0]);
-    expect(container.textContent).toContain('auction2.guessLocked');
     // A minute of auction: lots open and close on the new clocks without anything breaking.
     pass(60_000);
     expect(container.textContent).toContain('auction2.lotProgress');

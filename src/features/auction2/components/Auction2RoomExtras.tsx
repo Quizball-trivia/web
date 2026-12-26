@@ -2,118 +2,89 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Drama, Lightbulb, Volume2, VolumeX, WifiOff, X } from 'lucide-react';
+import { Check, Drama, Lightbulb, WifiOff, X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { MessageKey } from '@/lib/i18n/messages';
 import { EmoteBubble } from '@/features/emotes/EmoteBubble';
 import type { EmotePlace } from '@/features/emotes/places';
 import { LanguageNote } from '@/features/emotes/LanguageNote';
+import { useMutedEmotes } from '@/features/emotes/mute';
 import { EmoteTray } from '@/features/emotes/EmoteTray';
 import { noteToxicInterest } from '@/features/store/toxic/interest';
 import { useToxicOnSale } from '@/features/store/toxic/onSale';
 import { EMOTE_FACE, isEmote, isEmoteLine, isEmoteFace } from '@/features/emotes/emotes';
-import { formatMoney } from '@/features/auction/data';
 import { POS_COLORS, poppins } from '@/features/auction/constants/auction.constants';
 import {
   REACTION_EVERY_MS,
   REACTION_FACE,
   REACTION_LABEL,
+  RATING_BANDS,
   hintSeen,
+  ratingInBand,
   markHintSeen,
-  priceBands,
-  priceInBand,
   type HintId,
+  type RatingBand,
 } from '../pace';
-import { FACE_REACTIONS, ROW_REACTIONS, POSITIONS, type Auction2Lot, type Auction2Market, type Auction2PriceBand, type Auction2ReactionKind, type Auction2State } from '../types';
+import { FACE_REACTIONS, ROW_REACTIONS, POSITIONS, type Auction2Lot, type Auction2Market, type Auction2ReactionKind, type Auction2State } from '../types';
 
 const heavy = { ...poppins, fontWeight: 900 } as const;
 
-/** A band as the manager reads it: "Under €10M", "€10M – €25M", "€45M or more". */
-export function bandLabel(t: (key: MessageKey, values?: Record<string, string | number>) => string, band: Auction2PriceBand): string {
-  if (band.max === null) return t('auction2.guessOver', { min: formatMoney(band.min) });
-  if (band.min === 0) return t('auction2.guessUnder', { max: formatMoney(band.max) });
-  return `${formatMoney(band.min)} – ${formatMoney(band.max)}`;
-}
-
 /**
- * "Guess the price": what a manager who cannot bid on the lot does instead of watching. Four price bands, one tap,
- * no taking it back; the answer comes with the hammer. Never shown to a manager who can still bid.
+ * "Guess the rating": something to do for a manager whose line is full while the others go on buying in it. Only a bit
+ * of fun: the answer never leaves this screen, nothing is scored, and he may change it until the hammer falls.
  */
-export function GuessPanel({ lot, held, scoutPoints, onGuess }: {
-  lot: Auction2Lot;
-  /** His answer as the server holds it (after a reload), when it is for this lot. */
-  held: Auction2PriceBand | null;
-  scoutPoints: number;
-  onGuess: (band: Auction2PriceBand) => void;
-}) {
+export function RatingGame({ lot, picked, onPick }: { lot: Auction2Lot; picked: RatingBand | null; onPick: (band: RatingBand) => void }) {
   const { t } = useLocale();
-  const [picked, setPicked] = useState<{ lotId: string; band: Auction2PriceBand } | null>(null);
-  // The bands on offer are those of the moment he was asked. They are drawn again only when the price has left the
-  // first of them behind: buttons that moved under a thumb with every bid would be a trap.
-  const [offer, setOffer] = useState(() => ({ lotId: lot.lotId, bands: priceBands(lot.highestBid) }));
-  const stale = offer.lotId !== lot.lotId || (offer.bands[0].max !== null && lot.highestBid >= offer.bands[0].max);
-  if (stale && lot.resolution === null) setOffer({ lotId: lot.lotId, bands: priceBands(lot.highestBid) });
-  const mine = picked?.lotId === lot.lotId ? picked.band : held;
-  const settled = lot.resolution !== null;
-  const right = settled && mine !== null && lot.resolution !== 'unsold' && priceInBand(lot.winningBid, mine);
-
-  if (settled) {
-    if (!mine) return null;
+  if (lot.resolution !== null) {
+    const rating = lot.footballer.rating;
+    if (!picked || typeof rating !== 'number') return null;
+    const right = ratingInBand(rating, picked);
     return (
       <motion.p
         initial={{ opacity: 0, scale: 0.92 }}
         animate={{ opacity: 1, scale: 1 }}
-        className={`flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-center text-sm ${right ? 'bg-brand-green/20 text-brand-green' : 'bg-white/5 text-white/70'}`}
+        className={`flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-center text-sm ${right ? 'bg-brand-green/20 text-brand-green' : 'bg-white/5 text-white/70'}`}
         style={poppins}
         role="status"
       >
         {right ? <Check className="size-4 shrink-0" aria-hidden="true" /> : <X className="size-4 shrink-0" aria-hidden="true" />}
-        {right ? t('auction2.guessRight') : t('auction2.guessWrong')}
-        <span className="text-white/50">· {t('auction2.scoutPoints', { count: scoutPoints })}</span>
+        {t(right ? 'auction2.waitGameRight' : 'auction2.waitGameWrong', { rating })}
       </motion.p>
     );
   }
-
   return (
-    <div className="rounded-2xl bg-white/5 px-3 py-2.5" style={poppins}>
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <p className="text-xs uppercase tracking-wide text-brand-yellow" style={heavy}>{t('auction2.guessTitle')}</p>
-        <p className="shrink-0 text-[11px] tabular-nums text-white/55">{t('auction2.scoutPoints', { count: scoutPoints })}</p>
+    <div className="rounded-2xl bg-white/5 px-3 py-2.5" style={poppins} role="group" aria-label={t('auction2.waitGameTitle')} data-wait-game>
+      <p className="text-center text-sm text-brand-yellow" style={heavy}>{t('auction2.waitGameTitle')}</p>
+      <p className="mb-2 mt-0.5 text-center text-[11px] leading-snug text-white/70">{t('auction2.waitGameHint')}</p>
+      <div className="grid grid-cols-4 gap-1.5">
+        {RATING_BANDS.map((band) => {
+          const chosen = picked === band;
+          return (
+            <motion.button
+              key={band.max ?? 'top'}
+              type="button"
+              whileTap={{ scale: 0.95 }}
+              aria-pressed={chosen}
+              onClick={() => onPick(band)}
+              className={`h-11 rounded-xl border-2 px-1 text-sm tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow ${chosen ? 'border-brand-yellow bg-brand-yellow text-black' : 'border-white/10 bg-black/30 text-white hover:border-brand-yellow hover:bg-brand-yellow/10'}`}
+            >
+              {band.min === null ? `≤ ${band.max}` : band.max === null ? `${band.min}+` : `${band.min}–${band.max}`}
+            </motion.button>
+          );
+        })}
       </div>
-      {mine ? (
-        <p className="rounded-xl bg-black/30 px-3 py-2.5 text-center text-sm text-white" role="status">{t('auction2.guessLocked', { band: bandLabel(t, mine) })}</p>
-      ) : (
-        <>
-          <p className="mb-2 text-[11px] leading-snug text-white/60 [@media(max-height:480px)]:hidden">{t('auction2.guessHint')}</p>
-          <div className="grid grid-cols-2 gap-1.5 @xl:grid-cols-4">
-            {offer.bands.map((band) => (
-              <motion.button
-                key={`${band.min}-${band.max}`}
-                type="button"
-                whileTap={{ scale: 0.95 }}
-                onClick={() => { setPicked({ lotId: lot.lotId, band }); onGuess(band); }}
-                className="h-11 rounded-xl border-2 border-white/10 bg-black/30 px-2 text-sm tabular-nums text-white transition hover:border-brand-yellow hover:bg-brand-yellow/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow"
-              >
-                {bandLabel(t, band)}
-              </motion.button>
-            ))}
-          </div>
-        </>
-      )}
     </div>
   );
 }
 
 /**
  * The faces everybody has, the two free words while a player is under the hammer, the emotes (the Toxic Cards he has
- * bought, and the ones he has not, locked) and the mute switch. A sent reaction locks the row for two seconds: the
+ * bought, and the ones he has not, locked). A sent reaction locks the row for two seconds: the
  * server takes one in that long.
  */
-export function ReactionBar({ onReact, muted, onMuted, owned, matchId, place, opens = 'up', className = '' }: {
+export function ReactionBar({ onReact, owned, matchId, place, opens = 'up', className = '' }: {
   /** False: not sent (too soon after the last one). */
   onReact: (kind: Auction2ReactionKind) => boolean | void;
-  muted: boolean;
-  onMuted: (muted: boolean) => void;
   /** Everything this manager may send, once he has bought any. */
   owned?: readonly Auction2ReactionKind[];
   matchId: string;
@@ -129,7 +100,9 @@ export function ReactionBar({ onReact, muted, onMuted, owned, matchId, place, op
   const [trayOpen, setTrayOpen] = useState(false);
   const emotes = owned?.filter(isEmote) ?? [];
   const onSale = useToxicOnSale();
-  const hasTray = emotes.length > 0 || onSale.singles || onSale.pack;
+  // Muted: the tray is where he can hear the table again, whatever is on sale.
+  const [muted] = useMutedEmotes();
+  const hasTray = emotes.length > 0 || onSale.singles || onSale.pack || muted;
   useEffect(() => {
     if (!sentAt) return;
     const id = window.setTimeout(() => setCooling(false), REACTION_EVERY_MS);
@@ -169,16 +142,6 @@ export function ReactionBar({ onReact, muted, onMuted, owned, matchId, place, op
           <Drama className="size-4" aria-hidden="true" />
         </button>
       )}
-      <button
-        type="button"
-        onClick={() => onMuted(!muted)}
-        aria-pressed={muted}
-        aria-label={t(muted ? 'auction2.reactUnmute' : 'auction2.reactMute')}
-        title={t(muted ? 'auction2.reactUnmute' : 'auction2.reactMute')}
-        className="grid size-8 shrink-0 place-items-center rounded-full border border-white/10 bg-surface-page-alt/90 text-white/70 transition hover:bg-white/15"
-      >
-        {muted ? <VolumeX className="size-4" aria-hidden="true" /> : <Volume2 className="size-4" aria-hidden="true" />}
-      </button>
       <AnimatePresence>
         {trayOpen && hasTray && (
           <motion.div initial={{ opacity: 0, y: 8, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}

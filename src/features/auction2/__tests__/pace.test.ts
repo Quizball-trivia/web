@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { tournamentStageAt } from '../logic';
-import { TIMELINE, bestScouts, canGuess, clockTotalMs, foldCost, paceServer, priceBands, priceInBand, refusalLine, saleVerdict } from '../pace';
+import { RATING_BANDS, TIMELINE, clockTotalMs, foldCost, paceServer, ratingInBand, refusalLine, saleVerdict } from '../pace';
 import type { Auction2Footballer, Auction2Lot, Auction2Seat } from '../types';
 
 const M = 1_000_000;
@@ -46,28 +46,9 @@ describe('the clocks', () => {
   });
 });
 
-describe('guess the price', () => {
-  it('offers the same four bands as the server, from the standing bid alone', () => {
-    expect(priceBands(0)).toEqual([{ min: 0, max: 10 * M }, { min: 10 * M, max: 25 * M }, { min: 25 * M, max: 45 * M }, { min: 45 * M, max: null }]);
-    expect(priceBands(40 * M)).toEqual([{ min: 40 * M, max: 50 * M }, { min: 50 * M, max: 65 * M }, { min: 65 * M, max: 85 * M }, { min: 85 * M, max: null }]);
-    expect(priceBands(12 * M)[0]).toEqual({ min: 12 * M, max: 17 * M });
-    expect(priceInBand(25 * M, priceBands(0)[1])).toBe(false);
-    expect(priceInBand(25 * M, priceBands(0)[2])).toBe(true);
-    expect(priceInBand(300 * M, priceBands(0)[3])).toBe(true);
-  });
-  it('is only for a manager who cannot bid: never one who still can, or who leads', () => {
-    expect(canGuess(seat(), lot())).toBe(false);
-    expect(canGuess(seat(), lot({ highestBidderSeatId: 'a' }))).toBe(false);
-    expect(canGuess(seat(), lot({ outSeatIds: ['a'] }))).toBe(true);
-    expect(canGuess(seat(), lot({ eligibleSeatIds: ['b', 'c'] }))).toBe(true);
-    expect(canGuess(seat(), lot({ outSeatIds: ['a'], resolution: 'sold' }))).toBe(false);
-    expect(canGuess(seat({ forfeited: true }), lot({ outSeatIds: ['a'] }))).toBe(false);
-  });
-  it('names the best scout, or scouts when level, and nobody when nobody was right', () => {
-    expect(bestScouts(undefined)).toBeNull();
-    expect(bestScouts({ a: 0 })).toBeNull();
-    expect(bestScouts({ a: 2, b: 5, c: 1 })).toEqual({ seatIds: ['b'], points: 5 });
-    expect(bestScouts({ a: 3, b: 3 })).toEqual({ seatIds: ['a', 'b'], points: 3 });
+describe('guess the rating', () => {
+  it('has exactly one right answer for every rating', () => {
+    for (let rating = 40; rating <= 99; rating += 1) expect(RATING_BANDS.filter((band) => ratingInBand(rating, band))).toHaveLength(1);
   });
 });
 
