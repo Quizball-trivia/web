@@ -6,9 +6,10 @@
  */
 import type { Range } from "../lib/format";
 import type {
-  Advertiser, AdvertiserAccount, AdvertiserStatus, AdvertiserSummary, Billing, Campaign, CampaignDetail, CampaignLine,
+  Advertiser, AdvertiserAccount, AdvertiserStatus, AdvertiserSummary, Billing, Campaign, CampaignCell, CampaignDetail, CampaignLine,
   CampaignStatus, CardSpec, Catalogue, Creative, CreativeSpec, CreativeStatus, Estimate, Goal, Invite, Lead, LedgerRow, Me,
-  Member, Proposal, Quote, QuoteRow, QuoteWeek, Report, ReportDay, ReportSplit, Role, Topup, TopupResult, Wallet,
+  Member, PaceState, Proposal, Quote, QuoteDates, QuoteProblem, QuoteRow, Report, ReportDay, ReportSpendSplit, ReportSplit, Role, Topup,
+  TopupResult, Wallet,
 } from "./adsTypes";
 
 type Bag = Record<string, unknown>;
@@ -123,18 +124,18 @@ export function toCatalogue(value: unknown): Catalogue | null {
         name: str(placement, "name"),
         kind: oneOf(placement.kind, ["board", "card", "custom"] as const, "card"),
         mode: oneOf(placement.mode, ["self", "assist"] as const, "self"),
-        capacity: numberOf(placement, "capacity"),
-        unitPrices: numberMap(placement.unitPrices),
+        cpmCents: numberMap(placement.cpmCents),
         weeklyImpressions: numberMap(placement.weeklyImpressions),
       };
     }).filter((placement) => placement.id),
     loop: { slots: numberOf(loop, "slots") || 8, seconds: numberOf(loop, "seconds") || 6 },
-    shares: listOf(source.shares).map((item) => ({ slots: numberOf(bag(item), "slots"), mult: numberOf(bag(item), "mult") })).filter((share) => share.slots > 0),
     pricing: {
-      minCents: numberOf(pricing, "minCents"),
-      roundCents: numberOf(pricing, "roundCents"),
-      multiMarketMin: numberOf(pricing, "multiMarketMin"),
-      multiMarketDiscount: numberOf(pricing, "multiMarketDiscount"),
+      minBudgetCents: numberOf(pricing, "minBudgetCents"),
+      maxBudgetCents: numberOf(pricing, "maxBudgetCents"),
+      minDays: numberOf(pricing, "minDays"),
+      maxDays: numberOf(pricing, "maxDays"),
+      leadDays: numberOf(pricing, "leadDays"),
+      horizonDays: numberOf(pricing, "horizonDays"),
     },
     credits: {
       pilotDefaultCents: numberOf(credits, "pilotDefaultCents"),
@@ -227,7 +228,7 @@ export function toCreative(value: unknown): Creative {
 function toLines(value: unknown): CampaignLine[] {
   return listOf(value).map((item) => {
     const line = bag(item);
-    return { placementId: str(line, "placementId"), slots: numberOf(line, "slots") || 1 };
+    return { placementId: str(line, "placementId") };
   }).filter((line) => line.placementId);
 }
 
@@ -238,7 +239,7 @@ function toCard(value: unknown): CardSpec {
 
 export function toEstimate(value: unknown): Estimate {
   const source = bag(value);
-  return { impressions: range(source.impressions), people: range(source.people), hours: range(source.hours) };
+  return { impressions: range(source.impressions), people: range(source.people), expectedSpendCents: numberOrNull(source, "expectedSpendCents"), limited: source.limited === true };
 }
 
 const CAMPAIGN_STATUSES = ["draft", "review", "scheduled", "running", "paused", "done", "rejected", "cancelled"] as const;
@@ -253,23 +254,39 @@ export function toCampaign(value: unknown): Campaign {
     creativeId: strOrNull(source, "creativeId"),
     card: toCard(source.card),
     markets: strings(source.markets),
-    weeks: strings(source.weeks),
     startsOn: strOrNull(source, "startsOn"),
     endsOn: strOrNull(source, "endsOn"),
-    priceCents: numberOf(source, "priceCents"),
+    budgetCents: numberOf(source, "budgetCents"),
+    spentCents: numberOf(source, "spentCents"),
     creditCents: numberOf(source, "creditCents"),
     cashCents: numberOf(source, "cashCents"),
-    promiseImpressions: numberOf(source, "promiseImpressions"),
+    impressions: numberOf(source, "impressions"),
+    plannedImpressions: numberOf(source, "plannedImpressions"),
+    blendedCpmCents: numberOf(source, "blendedCpmCents"),
     reviewNote: strOrNull(source, "reviewNote"),
     submittedAt: strOrNull(source, "submittedAt"),
     createdAt: strOrNull(source, "createdAt"),
-    deliveredImpressions: numberOrNull(source, "deliveredImpressions"),
     lines: toLines(source.lines),
     estimate: toEstimate(source.estimate),
   };
 }
 
-/** `{campaign, lines, creative, estimate}`: what every single-campaign endpoint answers (get, create, patch, submit, pause…). */
+function toCells(value: unknown): CampaignCell[] {
+  return listOf(value).map((item): CampaignCell => {
+    const cell = bag(item);
+    return {
+      placementId: str(cell, "placementId"),
+      market: str(cell, "market"),
+      cpmCents: numberOf(cell, "cpmCents"),
+      budgetCents: numberOf(cell, "budgetCents"),
+      plannedImpressions: numberOf(cell, "plannedImpressions"),
+      impressions: numberOf(cell, "impressions"),
+      spentCents: numberOf(cell, "spentCents"),
+    };
+  }).filter((cell) => cell.placementId && cell.market);
+}
+
+/** `{campaign, lines, creative, estimate, cells}`: what every single-campaign endpoint answers (get, create, patch, submit, pause…). */
 export function toCampaignDetail(value: unknown): CampaignDetail {
   const source = bag(value);
   const lines = toLines(source.lines);
@@ -280,7 +297,16 @@ export function toCampaignDetail(value: unknown): CampaignDetail {
     lines,
     creative: isBag(source.creative) ? toCreative(source.creative) : null,
     estimate,
+    cells: toCells(source.cells),
   };
+}
+
+function toQuoteDates(value: unknown): QuoteDates | null {
+  const source = bag(value);
+  const minStart = str(source, "minStart");
+  const maxEnd = str(source, "maxEnd");
+  if (!minStart || !maxEnd) return null;
+  return { minStart, maxEnd, minDays: numberOf(source, "minDays"), maxDays: numberOf(source, "maxDays") };
 }
 
 export function toQuote(value: unknown): Quote {
@@ -290,32 +316,28 @@ export function toQuote(value: unknown): Quote {
       const row = bag(item);
       return {
         placementId: str(row, "placementId"),
-        slots: numberOf(row, "slots") || 1,
         market: str(row, "market"),
-        weekPriceCents: numberOf(row, "weekPriceCents"),
-        totalCents: numberOf(row, "totalCents"),
-        impressions: numberOf(row, "impressions"),
-        people: numberOf(row, "people"),
-        hours: numberOf(row, "hours"),
+        cpmCents: numberOf(row, "cpmCents"),
+        budgetCents: numberOf(row, "budgetCents"),
+        boughtImpressions: numberOf(row, "boughtImpressions"),
+        forecastImpressions: numberOf(row, "forecastImpressions"),
+        openImpressions: numberOf(row, "openImpressions"),
+        plannedImpressions: numberOf(row, "plannedImpressions"),
       };
-    }),
-    grossCents: numberOf(source, "grossCents"),
-    discountCents: numberOf(source, "discountCents"),
-    totalCents: numberOf(source, "totalCents"),
+    }).filter((row) => row.placementId && row.market),
+    budgetCents: numberOf(source, "budgetCents"),
+    expectedSpendCents: numberOf(source, "expectedSpendCents"),
+    limited: source.limited === true,
+    maxUsefulBudgetCents: numberOf(source, "maxUsefulBudgetCents"),
+    blendedCpmCents: numberOf(source, "blendedCpmCents"),
+    days: numberOf(source, "days"),
     impressions: range(source.impressions) ?? ZERO_RANGE,
     people: range(source.people) ?? ZERO_RANGE,
-    hours: range(source.hours) ?? ZERO_RANGE,
-    promiseImpressions: numberOf(source, "promiseImpressions"),
-    cpmCents: numberOf(source, "cpmCents"),
-    weeks: listOf(source.weeks).map((item): QuoteWeek => {
-      const week = bag(item);
-      return {
-        weekStart: str(week, "weekStart"),
-        bookable: week.bookable === true,
-        reason: week.reason === "TOO_SOON" || week.reason === "SOLD_OUT" ? week.reason : null,
-        boardSlotsOpen: numberOrNull(week, "boardSlotsOpen"),
-      };
-    }).filter((week) => week.weekStart),
+    dates: toQuoteDates(source.dates),
+    problems: listOf(source.problems).map((item): QuoteProblem => {
+      const problem = bag(item);
+      return { code: str(problem, "code"), message: str(problem, "message"), placementId: strOrNull(problem, "placementId"), market: strOrNull(problem, "market") };
+    }).filter((problem) => problem.code),
   };
 }
 
@@ -323,9 +345,19 @@ function toSplits(value: unknown): ReportSplit[] {
   return listOf(value).map((item) => ({ key: str(bag(item), "key"), impressions: numberOf(bag(item), "impressions") }));
 }
 
+function toSpendSplits(value: unknown): ReportSpendSplit[] {
+  return listOf(value).map((item) => {
+    const row = bag(item);
+    return { key: str(row, "key"), impressions: numberOf(row, "impressions"), spentCents: numberOf(row, "spentCents"), cpmCents: numberOf(row, "cpmCents") };
+  });
+}
+
+const PACE_STATES = ["ahead", "on_track", "behind", "not_started", "finished"] as const;
+
 export function toReport(value: unknown): Report {
   const source = bag(value);
   const totals = bag(source.totals);
+  const pace = bag(source.pace);
   return {
     totals: {
       people: numberOf(totals, "people"),
@@ -335,9 +367,16 @@ export function toReport(value: unknown): Report {
       clicks: numberOf(totals, "clicks"),
       codeCopies: numberOf(totals, "codeCopies"),
     },
-    promiseImpressions: numberOf(source, "promiseImpressions"),
-    pausedSeconds: numberOf(source, "pausedSeconds"),
-    promiseDueImpressions: numberOf(source, "promiseDueImpressions"),
+    budgetCents: numberOf(source, "budgetCents"),
+    spentCents: numberOf(source, "spentCents"),
+    remainingCents: numberOf(source, "remainingCents"),
+    effectiveCpmCents: numberOf(source, "effectiveCpmCents"),
+    plannedImpressions: numberOf(source, "plannedImpressions"),
+    pace: {
+      expectedByNow: numberOf(pace, "expectedByNow"),
+      delivered: numberOf(pace, "delivered"),
+      state: oneOf<PaceState>(pace.state, PACE_STATES, "not_started"),
+    },
     daysElapsed: numberOf(source, "daysElapsed"),
     daysTotal: numberOf(source, "daysTotal"),
     daily: listOf(source.daily).map((item): ReportDay => {
@@ -348,12 +387,13 @@ export function toReport(value: unknown): Report {
         shows: numberOf(day, "shows"),
         secondsInView: numberOf(day, "secondsInView"),
         clicks: numberOf(day, "clicks"),
+        spendCents: numberOf(day, "spendCents"),
       };
     }).filter((day) => day.day),
     byGame: toSplits(source.byGame),
     byDevice: toSplits(source.byDevice),
-    byMarket: toSplits(source.byMarket),
-    byPlacement: toSplits(source.byPlacement),
+    byMarket: toSpendSplits(source.byMarket),
+    byPlacement: toSpendSplits(source.byPlacement),
   };
 }
 

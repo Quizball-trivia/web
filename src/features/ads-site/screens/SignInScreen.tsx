@@ -115,7 +115,7 @@ export function SignInScreen() {
           <h1 className="h2">{title}</h1>
           {mode === "signup" ? (
             <p className="muted">
-              First a sign-in for you, then two minutes for the company details. No card needed to look round and build a campaign.
+              First a sign-in for you, then two minutes for the company details. No card needed to look round, build a campaign and see its estimate.
               {invite ? ` Prepared for ${invite.company}${credit ? `: ${usd(credit)} pilot credit after the business check` : ""}.` : ""}
             </p>
           ) : mode === "signin" ? <p className="muted">For companies that advertise in QuizBall. Use your work account.</p> : null}

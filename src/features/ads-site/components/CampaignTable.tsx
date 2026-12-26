@@ -3,8 +3,12 @@
 import type { Campaign, Catalogue } from "../api/adsTypes";
 import { A } from "../context";
 import { placementCopy } from "../lib/copy";
-import { dayRange, num, rangeText, usd } from "../lib/format";
-import { StatusPill } from "./ui";
+import { spendShare } from "../lib/budget";
+import { dayRange, num, percent, rangeText, usd } from "../lib/format";
+import { Meter, StatusPill } from "./ui";
+
+/** Statuses in which money has been spent or is being spent. */
+const SPENDING = ["running", "paused", "done"];
 
 export function placementNames(campaign: Campaign, catalogue: Catalogue | null | undefined): string {
   return campaign.lines
@@ -20,7 +24,7 @@ export function CampaignTable({ campaigns, catalogue }: { campaigns: Campaign[];
   if (!campaigns.length) return <p className="muted" style={{ padding: 18 }}>No campaigns yet.</p>;
   return (
     <div className="tblwrap"><table>
-      <thead><tr><th>Campaign</th><th>Status</th><th>Dates</th><th className="r">Impressions</th><th className="r">Cost</th></tr></thead>
+      <thead><tr><th>Campaign</th><th>Status</th><th>Dates</th><th className="r">Viewable impressions</th><th className="r">Budget</th><th>Spent</th></tr></thead>
       <tbody>
         {campaigns.map((campaign) => {
           const placements = placementNames(campaign, catalogue);
@@ -34,11 +38,19 @@ export function CampaignTable({ campaigns, catalogue }: { campaigns: Campaign[];
               <td><StatusPill status={campaign.status} /></td>
               <td className="num">{dayRange(campaign.startsOn, campaign.endsOn)}</td>
               <td className="r">
-                {campaign.deliveredImpressions ? num(campaign.deliveredImpressions)
+                {campaign.impressions ? num(campaign.impressions)
                   : campaign.estimate.impressions ? <span className="muted">est. {rangeText(campaign.estimate.impressions)}</span>
                   : <span className="muted">–</span>}
               </td>
-              <td className="r">{usd(campaign.priceCents)}</td>
+              <td className="r">{usd(campaign.budgetCents)}</td>
+              <td className="spentcell">
+                {SPENDING.includes(campaign.status) || campaign.spentCents > 0 ? (
+                  <>
+                    <span className="num">{usd(campaign.spentCents)}</span>
+                    <Meter share={spendShare(campaign.spentCents, campaign.budgetCents)} tone={campaign.status === "done" ? "good" : undefined} label={`${percent(spendShare(campaign.spentCents, campaign.budgetCents))} of the budget spent`} />
+                  </>
+                ) : <span className="muted">–</span>}
+              </td>
             </tr>
           );
         })}

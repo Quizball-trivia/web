@@ -5,7 +5,7 @@ import { ADS_PRODUCTION_ORIGIN, ADS_STAGING_ORIGIN, adsBasePath, isAdsHost, isAd
 
 export const ADS_SITE_NAME = "QuizBall Ads";
 export const ADS_DESCRIPTION =
-  "Book sponsor placements in QuizBall, the football trivia game played in a 3D stadium: stadium boards, matchmaking screen, full-time card and more. Flat public prices by country and week, a preview of your brand on the real boards, and a delivery report.";
+  "Book sponsor placements in QuizBall, the football trivia game played in a 3D stadium: stadium boards, matchmaking screen, full-time card and more. A public price per 1,000 viewable impressions by country, a budget you set, a preview of your brand on the real boards, and a report of what was counted and spent.";
 
 export type AdsRequest = { base: string; staging: boolean; origin: string; indexable: boolean };
 

@@ -1,13 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { AdsApiError, adsApi } from "../api/adsApi";
-import type { AdvertiserAccount, Billing, Campaign, Catalogue, Proposal, Quote } from "../api/adsTypes";
+import type { AdvertiserAccount, Billing, Campaign, CampaignDetail, Catalogue, Proposal, Quote, Report } from "../api/adsTypes";
 import { AppShell } from "../components/Shell";
 import { AdsSiteProvider, useAdsMemory } from "../context";
 import { BillingScreen } from "../screens/BillingScreen";
 import { BuilderScreen } from "../screens/BuilderScreen";
+import { CampaignScreen } from "../screens/CampaignScreen";
+import { HomeScreen } from "../screens/HomeScreen";
+import { addDays, isoDay } from "../lib/format";
 import { CustomDealsScreen } from "../screens/CustomDealsScreen";
 import { RulesScreen } from "../screens/RulesScreen";
 import { PlacementsScreen } from "../screens/PlacementsScreen";
@@ -28,7 +31,11 @@ const account: AdvertiserAccount = {
 };
 const billing: Billing = {
   wallet: account.wallet,
-  ledger: [{ id: "l1", kind: "topup", cashCents: 14000, creditCents: 0, note: "Card", campaignId: null, createdAt: "2026-12-20T10:00:00Z" }],
+  ledger: [
+    { id: "l1", kind: "topup", cashCents: 14000, creditCents: 0, note: "Card", campaignId: null, createdAt: "2026-12-20T10:00:00Z" },
+    { id: "l2", kind: "hold", cashCents: -50000, creditCents: 0, note: "Budget held: Winter boards", campaignId: "c1", createdAt: "2026-12-21T10:00:00Z" },
+    { id: "l3", kind: "release", cashCents: 11747, creditCents: 0, note: "Unspent budget returned: Winter boards", campaignId: "c1", createdAt: "2026-12-22T10:00:00Z" },
+  ],
   topups: [{ id: "t1", amountCents: 100000, method: "bank", status: "pending", reference: "QBA-7F3K2M", createdAt: "2026-12-24T10:00:00Z", paidAt: null }],
 };
 
@@ -54,6 +61,8 @@ function renderWith(session: AdsSession, ui: ReactNode) {
 }
 
 beforeEach(() => {
+  // jsdom has no media queries; the stadium preview asks for "prefers-reduced-motion" and gets "reduce": no 3D in tests.
+  window.matchMedia = ((query: string) => ({ matches: true, media: query, addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof window.matchMedia;
   vi.spyOn(adsApi, "catalogue").mockRejectedValue(new AdsApiError("down", 0, "NETWORK", null));
   vi.spyOn(adsApi, "campaigns").mockResolvedValue([]);
   vi.spyOn(adsApi, "proposals").mockResolvedValue([]);
@@ -72,6 +81,47 @@ describe("public pages without the API", () => {
   });
 });
 
+const catalogue: Catalogue = {
+  traffic: { asOf: "2026-12-25", visitors7: 53168, visitors30: 143578, views7: 805095, views30: 2045362, perDay: 7595, viewsPerDay: 115013, daily: [], countries: [] },
+  markets: [{ code: "gb", name: "United Kingdom", tier: 0, weekVisitors: 4004 }, { code: "tr", name: "Türkiye", tier: 1, weekVisitors: 8030 }, { code: "br", name: "Brazil", tier: 2, weekVisitors: 5580 }],
+  placements: [
+    { id: "boards", name: "Stadium boards", kind: "board", mode: "self", cpmCents: { gb: 3200, tr: 2400, br: 1400 }, weeklyImpressions: { gb: 5033, tr: 10082, br: 7006 } },
+    { id: "home", name: "Home billboard", kind: "card", mode: "self", cpmCents: { gb: 1000, tr: 700, br: 400 }, weeklyImpressions: { gb: 2500, tr: 5000, br: 3500 } },
+  ],
+  loop: { slots: 8, seconds: 6 },
+  pricing: { minBudgetCents: 5000, maxBudgetCents: 5000000, minDays: 3, maxDays: 56, leadDays: 2, horizonDays: 90 },
+  credits: { pilotDefaultCents: 10000, matchCapCents: 25000, validDays: 30 },
+  estimate: { low: 0.8, high: 1.15, inViewRate: 0.93 },
+};
+
+describe("public prices", () => {
+  it("lists every placement's price per 1,000 by country, dearest first, with no weekly price anywhere", () => {
+    renderWith(signedOut, <PlacementsScreen catalogue={catalogue} />);
+    const card = screen.getByRole("table", { name: "Stadium boards: price per 1,000 viewable impressions by country" });
+    const rows = Array.from(card.querySelectorAll("tbody tr")).map((row) => row.textContent);
+    expect(rows).toEqual(["United Kingdomabout 4,700$32", "Türkiyeabout 9,400$24", "Brazilabout 6,500$14"]);
+    expect(screen.getAllByText(/You pay only for impressions that were counted\. Unspent budget goes back to your balance\./).length).toBeGreaterThan(0);
+    expect(screen.getByText("smallest campaign budget").previousSibling?.textContent).toBe("$50");
+    expect(document.body.textContent).not.toMatch(/slot|share of|a week in one country|promise|shortfall/i);
+  });
+
+  it("opens the home page on the lowest real price and works out what a budget buys", () => {
+    renderWith(signedOut, <HomeScreen catalogue={catalogue} />);
+    expect(screen.getByText(/pay only for viewable impressions\s*, from \$4 per 1,000/)).toBeInTheDocument();
+    // $500 in Türkiye (the biggest audience) on the boards at $24 per 1,000.
+    const result = screen.getByText("Estimate · Stadium boards · Türkiye").parentElement!;
+    expect(result.textContent).toContain("about 21,000");
+    expect(result.textContent).toContain("Price per 1,000 in Türkiye$24");
+    expect(result.textContent).toContain("about 16 days");
+    fireEvent.change(screen.getByLabelText("Country"), { target: { value: "br" } });
+    fireEvent.change(screen.getByLabelText("Budget, in US dollars"), { target: { value: "100" } });
+    expect(result.textContent).toContain("about 7,100");
+    fireEvent.change(screen.getByLabelText("Budget, in US dollars"), { target: { value: "20" } });
+    expect(screen.getByText("Campaign budgets start at $50.")).toBeInTheDocument();
+    expect(result.textContent).not.toMatch(/about \d/);
+  });
+});
+
 describe("billing, signed in", () => {
   it("shows cents as dollars, the pending account and the bank transfer being waited for", async () => {
     renderWith(signedIn, <AppShell><BillingScreen /></AppShell>);
@@ -83,6 +133,16 @@ describe("billing, signed in", () => {
     expect(screen.getByText(/We email the invoice with our bank details within one working day/)).toBeInTheDocument();
     expect(screen.getByText("+$140")).toBeInTheDocument();
     expect(screen.getByText(/dollar for dollar/).textContent).toContain("$250");
+  });
+
+  it("names a held budget and the unspent part coming back", async () => {
+    renderWith(signedIn, <AppShell><BillingScreen /></AppShell>);
+    const rows = Array.from((await screen.findByText("+$117.47")).closest("tbody")!.querySelectorAll("tr")).map((row) => row.children[1].textContent);
+    // The API's own notes are read once: not "Budget held · Budget held: Winter boards".
+    expect(rows).toEqual(["Top-up · Card", "Budget held · Winter boards", "Unspent budget returned · Winter boards"]);
+    expect(screen.getByText("−$500")).toBeInTheDocument();
+    expect(screen.getByText("+$117.47")).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/shortfall|promise/i);
   });
 
   it("offers a bank transfer when card payments are unavailable", async () => {
@@ -236,35 +296,32 @@ describe("the team page of a company still being checked", () => {
   });
 });
 
-describe("the last step of the campaign builder", () => {
-  const catalogue: Catalogue = {
-    traffic: { asOf: "2026-12-25", visitors7: 1, visitors30: 1, views7: 1, views30: 1, perDay: 1, viewsPerDay: 1, daily: [], countries: [] },
-    markets: [{ code: "tr", name: "Türkiye", tier: 1, weekVisitors: 8030 }],
-    placements: [{ id: "boards", name: "Stadium boards", kind: "board", mode: "self", capacity: 8, unitPrices: { tr: 24000 }, weeklyImpressions: { tr: 10082 } }],
-    loop: { slots: 8, seconds: 6 },
-    shares: [{ slots: 1, mult: 1 }],
-    pricing: { minCents: 4000, roundCents: 500, multiMarketMin: 5, multiMarketDiscount: 0.15 },
-    credits: { pilotDefaultCents: 10000, matchCapCents: 25000, validDays: 30 },
-    estimate: { low: 0.8, high: 1.15, inViewRate: 0.93 },
+describe("the campaign builder", () => {
+  const TODAY = isoDay(new Date());
+  const START = addDays(TODAY, 10), END = addDays(TODAY, 23);
+  const DATES = { minStart: addDays(TODAY, 2), maxEnd: addDays(TODAY, 90), minDays: 3, maxDays: 56 };
+  const quoteOf = (budgetCents: number, extra: Partial<Quote> = {}): Quote => {
+    const planned = Math.floor((budgetCents * 1000) / 2400);
+    return {
+      rows: [{ placementId: "boards", market: "tr", cpmCents: 2400, budgetCents, boughtImpressions: planned, forecastImpressions: 18752, openImpressions: 15939, plannedImpressions: planned }],
+      budgetCents, expectedSpendCents: Math.floor((planned * 2400) / 1000), limited: false, maxUsefulBudgetCents: 38300, blendedCpmCents: 2400, days: 14,
+      impressions: { low: Math.floor(planned * 0.8), high: planned }, people: { low: 2300, high: 3400 }, dates: DATES, problems: [], ...extra,
+    };
   };
-  const WEEK = "2027-01-11";
-  const quoteOf = (totalCents: number): Quote => ({
-    rows: [{ placementId: "boards", slots: 1, market: "tr", weekPriceCents: totalCents, totalCents, impressions: 8500, people: 2900, hours: 112 }],
-    grossCents: totalCents, discountCents: 0, totalCents, impressions: { low: 6800, high: 9800 }, people: { low: 2300, high: 3400 }, hours: { low: 90, high: 129 },
-    promiseImpressions: 6800, cpmCents: 2800, weeks: [{ weekStart: WEEK, bookable: true, reason: null, boardSlotsOpen: 8 }],
-  });
   const saved = { id: "c9" } as Campaign;
   const draft = {
-    campaignId: null, name: "Winter boards", goal: "seen", lines: [{ placementId: "boards", slots: 1 }], markets: ["tr"], weeks: [WEEK],
-    creative: { text: "LUMO", line: "", bg: "#E4002B", fg: "#FFFFFF", imageUrl: null }, creativeId: "cr1", card: { headline: "", line: "", code: "", url: "" }, agree: true, step: 4,
+    campaignId: null, name: "Winter boards", goal: "seen", lines: [{ placementId: "boards" }], markets: ["tr"], startsOn: START, endsOn: END, budgetCents: 25000,
+    creative: { text: "LUMO", line: "", bg: "#E4002B", fg: "#FFFFFF", imageUrl: null }, creativeId: "cr1", card: { headline: "", line: "", code: "", url: "" }, agree: true, step: 5,
   };
-  const withStatus = (status: "pending" | "active", creditCents: number): AdsSession => ({
+  const withStatus = (status: "pending" | "active", creditCents: number, cashCents = 0): AdsSession => ({
     ...signedIn,
-    account: { ...account, advertiser: { ...account.advertiser, status }, wallet: { ...account.wallet, cashCents: 0, creditCents }, pendingPilotCreditCents: status === "pending" ? 25000 : 0 },
+    account: { ...account, advertiser: { ...account.advertiser, status }, wallet: { ...account.wallet, cashCents, creditCents }, pendingPilotCreditCents: status === "pending" ? 25000 : 0 },
   });
+  const store = (value: unknown) => window.sessionStorage.setItem("qb-ads-draft", JSON.stringify(value));
+  const SLOW = { timeout: 4000 };
 
   beforeEach(() => {
-    window.sessionStorage.setItem("qb-ads-draft", JSON.stringify(draft));
+    store(draft);
     vi.spyOn(adsApi, "catalogue").mockResolvedValue(catalogue);
     vi.spyOn(adsApi, "creatives").mockResolvedValue([]);
     vi.spyOn(adsApi, "createCampaign").mockResolvedValue(saved);
@@ -273,50 +330,221 @@ describe("the last step of the campaign builder", () => {
   afterEach(() => window.sessionStorage.clear());
 
   it("lets a company that is still being checked save the draft, and says why it cannot submit yet", async () => {
-    vi.spyOn(adsApi, "quote").mockResolvedValue(quoteOf(24000));
+    vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents));
     const submit = vi.spyOn(adsApi, "submitCampaign");
     renderWith(withStatus("pending", 0), <BuilderScreen />);
     expect(await screen.findByText(/One step before you can submit: our business check/)).toBeInTheDocument();
     // The numbers are all there to look at.
-    expect(await screen.findByText("Est. impressions a week")).toBeInTheDocument();
-    expect(screen.getByText(/The rows show one week\. Over the whole campaign: 6,800 – 9,800 viewable impressions/)).toBeInTheDocument();
+    expect(await screen.findByText("Est. viewable impressions", undefined, SLOW)).toBeInTheDocument();
+    expect(screen.getByText(/Estimates for the whole campaign: 8,300 – 10,000 viewable impressions, 2,300 – 3,400 people reached/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Submit for review" })).toBeDisabled();
     expect(screen.getByText(/Submit opens when the business check is done/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Save the draft" }));
-    await waitFor(() => expect(adsApi.createCampaign).toHaveBeenCalledWith("adv-1", expect.objectContaining({ name: "Winter boards", weeks: [WEEK], creativeId: "cr1" })));
+    await waitFor(() => expect(adsApi.createCampaign).toHaveBeenCalledWith("adv-1", expect.objectContaining({
+      name: "Winter boards", lines: [{ placementId: "boards" }], markets: ["tr"], startsOn: START, endsOn: END, budgetCents: 25000, creativeId: "cr1",
+    })));
+    expect(vi.mocked(adsApi.createCampaign).mock.calls[0][1]).not.toHaveProperty("weeks");
     expect(await screen.findByText(/Draft saved\. It waits under Campaigns until your business is checked/)).toBeInTheDocument();
     expect(submit).not.toHaveBeenCalled();
   });
 
   it("drops a placement the catalogue no longer sells from a kept draft", async () => {
-    window.sessionStorage.setItem("qb-ads-draft", JSON.stringify({ ...draft, lines: [...draft.lines, { placementId: "daily", slots: 1 }] }));
-    const quote = vi.spyOn(adsApi, "quote").mockResolvedValue(quoteOf(24000));
+    store({ ...draft, lines: [...draft.lines, { placementId: "daily" }] });
+    const quote = vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents));
     renderWith(withStatus("active", 50000), <BuilderScreen />);
     // Back on the placements step, with only what is on sale.
     expect(await screen.findByRole("heading", { name: "Choose placements" })).toBeInTheDocument();
     expect(screen.queryByText("Daily game partner")).toBeNull();
-    await waitFor(() => expect(quote).toHaveBeenCalled());
-    expect(quote.mock.calls.at(-1)![1].lines).toEqual([{ placementId: "boards", slots: 1 }]);
+    await waitFor(() => expect(quote).toHaveBeenCalled(), SLOW);
+    expect(quote.mock.calls.at(-1)![1]).toEqual({ lines: [{ placementId: "boards" }], markets: ["tr"], startsOn: START, endsOn: END, budgetCents: 25000 });
   });
 
-  it("sends the price it showed and asks again when the price has moved", async () => {
-    const quote = vi.spyOn(adsApi, "quote").mockResolvedValue(quoteOf(24000));
-    const submit = vi.spyOn(adsApi, "submitCampaign").mockImplementation(async (_cid, expected) => {
-      if (expected === 24000) throw new AdsApiError("The price has changed", 409, "PRICE_CHANGED", { code: "PRICE_CHANGED", message: "x", details: { totalCents: 30000 } });
-      return saved;
-    });
+  it("opens a draft kept from the weekly-price version instead of crashing on it", async () => {
+    store({ campaignId: null, name: "", goal: "seen", lines: [{ placementId: "boards", slots: 4 }], markets: ["tr"], weeks: [], creative: draft.creative, creativeId: null, card: draft.card, agree: true, step: 4 });
+    const quote = vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents));
     renderWith(withStatus("active", 50000), <BuilderScreen />);
-    const button = await screen.findByRole("button", { name: "Submit for review" });
-    await waitFor(() => expect(button).toBeEnabled());
-    quote.mockResolvedValue(quoteOf(30000));
+    // It reopens on its countries and dates: the dates are filled in from today's rules and it has the starting budget.
+    expect(await screen.findByRole("heading", { name: "Where" })).toBeInTheDocument();
+    await waitFor(() => expect((screen.getByLabelText("First day") as HTMLInputElement).value).toBe(DATES.minStart));
+    expect((screen.getByLabelText("Last day") as HTMLInputElement).value).toBe(addDays(DATES.minStart, 13));
+    await waitFor(() => expect(quote).toHaveBeenCalled(), SLOW);
+    expect(quote.mock.calls.at(-1)![1]).toEqual({ lines: [{ placementId: "boards" }], markets: ["tr"], startsOn: DATES.minStart, endsOn: addDays(DATES.minStart, 13), budgetCents: 10000 });
+    expect(JSON.parse(window.sessionStorage.getItem("qb-ads-draft")!)).not.toHaveProperty("weeks");
+  });
+
+  it("holds the budget on submit and says how it is charged", async () => {
+    vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents));
+    const submit = vi.spyOn(adsApi, "submitCampaign").mockResolvedValue(saved);
+    renderWith(withStatus("active", 10000, 20000), <BuilderScreen />);
+    const button = await screen.findByRole("button", { name: "Hold $250 and submit for review" });
+    await waitFor(() => expect(button).toBeEnabled(), SLOW);
+    const terms = screen.getByText("How you are charged").parentElement!.textContent ?? "";
+    expect(terms).toContain("$250 is held now: $100 from ad credit and $150 from cash");
+    expect(terms).toContain("You are charged only for counted impressions, each at the price per 1,000 listed");
+    expect(terms).toContain("Unspent budget is returned to your balance when the campaign ends");
     fireEvent.click(button);
-    await waitFor(() => expect(submit).toHaveBeenCalledWith("c9", 24000));
-    // Nothing went through: the new price is shown and has to be confirmed.
-    // The new price comes from the refusal itself, before the new quote is back.
-    expect(await screen.findByText(/It was \$240 when you last saw it and is \$300 now/)).toBeInTheDocument();
-    const confirm = await screen.findByRole("button", { name: "Confirm $300 and submit" });
-    await waitFor(() => expect(confirm).toBeEnabled());
-    fireEvent.click(confirm);
-    await waitFor(() => expect(submit).toHaveBeenLastCalledWith("c9", 30000));
+    // The budget that was shown goes with the submit, and no weekly-price field goes anywhere.
+    await waitFor(() => expect(submit).toHaveBeenCalledWith("c9", 25000));
+  });
+
+  it("sends the advertiser back to the field when the API refuses the dates at submit", async () => {
+    vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents));
+    vi.spyOn(adsApi, "submitCampaign").mockRejectedValue(new AdsApiError("Too soon", 422, "START_TOO_SOON", { code: "START_TOO_SOON", message: "x", details: null }));
+    renderWith(withStatus("active", 50000), <BuilderScreen />);
+    const button = await screen.findByRole("button", { name: "Hold $250 and submit for review" });
+    await waitFor(() => expect(button).toBeEnabled(), SLOW);
+    fireEvent.click(button);
+    expect(await screen.findByRole("heading", { name: "When" })).toBeInTheDocument();
+    expect(screen.getByText(/The start date is now too close.*Nothing was held\./)).toBeInTheDocument();
+  });
+
+  describe("the budget step", () => {
+    beforeEach(() => store({ ...draft, step: 3 }));
+
+    it("asks for the estimate again as the budget is typed, and shows where the budget goes", async () => {
+      const quote = vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents));
+      renderWith(withStatus("active", 0, 14000), <BuilderScreen />);
+      const field = await screen.findByLabelText("Campaign budget, in US dollars");
+      expect((field as HTMLInputElement).value).toBe("250");
+      expect(await screen.findByText("Where the budget goes", undefined, SLOW)).toBeInTheDocument();
+      fireEvent.change(field, { target: { value: "5" } });
+      fireEvent.change(field, { target: { value: "50" } });
+      fireEvent.change(field, { target: { value: "500" } });
+      await waitFor(() => expect(quote.mock.calls.at(-1)![1].budgetCents).toBe(50000), SLOW);
+      // The keystrokes on the way were not each sent.
+      expect(quote.mock.calls.map((call) => call[1].budgetCents)).toEqual([25000, 50000]);
+      const table = (await screen.findByText("Whole campaign", undefined, SLOW)).closest("table")!;
+      await waitFor(() => expect(table.textContent).toContain("Stadium boardsTürkiye$24$500 · 100%17,000 – 21,000"), SLOW);
+      expect(screen.getByText(/Your balance is \$140\. This budget needs \$360 more; you can add funds at the last step\./)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
+    });
+
+    it("says calmly when the audience cannot use the whole budget, with one-tap ways to use more", async () => {
+      const quote = vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => (input.budgetCents > 38300
+        ? quoteOf(input.budgetCents, { limited: true, expectedSpendCents: 38253, rows: [{ placementId: "boards", market: "tr", cpmCents: 2400, budgetCents: input.budgetCents, boughtImpressions: 41666, forecastImpressions: 18752, openImpressions: 15939, plannedImpressions: 15939 }] })
+        : quoteOf(input.budgetCents)));
+      store({ ...draft, step: 3, budgetCents: 100000 });
+      renderWith(withStatus("active", 0, 200000), <BuilderScreen />);
+      const note = (await screen.findByText("This budget is more than the audience can use.", undefined, SLOW)).closest(".note")!;
+      expect(note.textContent).toContain("there is room for about $382.53 of your $1,000 (an estimate)");
+      expect(note.textContent).toContain("about $617.47 goes back to your balance when the campaign ends");
+      // It is advice, not an error: the campaign can go on as it is.
+      expect(note.getAttribute("role")).toBe("status");
+      expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
+      expect(screen.getByText(/audience limit: about \$382\.53 of it can be used/)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Add Brazil" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /^Run until / })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Set the budget to $383" }));
+      await waitFor(() => expect(quote.mock.calls.at(-1)![1].budgetCents).toBe(38300), SLOW);
+      await waitFor(() => expect(screen.queryByText("This budget is more than the audience can use.")).toBeNull(), SLOW);
+      expect((screen.getByLabelText("Campaign budget, in US dollars") as HTMLInputElement).value).toBe("383");
+    });
+
+    it("puts a problem next to the budget with a way out, and does not let the campaign go on", async () => {
+      vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents, input.budgetCents < 5000 ? { problems: [{ code: "BUDGET_TOO_LOW", message: "min", placementId: null, market: null }] } : {}));
+      store({ ...draft, step: 3, budgetCents: 2000 });
+      renderWith(withStatus("active", 50000), <BuilderScreen />);
+      const field = await screen.findByLabelText("Campaign budget, in US dollars");
+      expect(await screen.findByText("The smallest campaign budget is $50.")).toBeInTheDocument();
+      expect(field).toHaveAttribute("aria-invalid", "true");
+      expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+      fireEvent.click(screen.getByRole("button", { name: "Set $50" }));
+      await waitFor(() => expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled(), SLOW);
+      expect(screen.queryByText("The smallest campaign budget is $50.")).toBeNull();
+      fireEvent.change(field, { target: { value: "1,000" } });
+      expect(screen.getByText(/Type the budget as dollars, like 500 or 500\.00/)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+    });
+  });
+
+  it("checks the dates against the API's limits and offers the nearest date that works", async () => {
+    store({ ...draft, step: 2, startsOn: TODAY, endsOn: addDays(TODAY, 13) });
+    vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents, input.startsOn < DATES.minStart ? { problems: [{ code: "START_TOO_SOON", message: "soon", placementId: null, market: null }] } : {}));
+    renderWith(withStatus("active", 50000), <BuilderScreen />);
+    expect(await screen.findByText(/The earliest first day is .*: a person reviews every creative before it runs\./)).toBeInTheDocument();
+    expect(screen.getByLabelText("First day")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText("First day")).toHaveAttribute("min", DATES.minStart);
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: /^Start on / }));
+    // The campaign keeps its fourteen days.
+    expect((screen.getByLabelText("First day") as HTMLInputElement).value).toBe(DATES.minStart);
+    expect((screen.getByLabelText("Last day") as HTMLInputElement).value).toBe(addDays(DATES.minStart, 13));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled(), SLOW);
+    fireEvent.click(screen.getByRole("button", { name: "4 weeks" }));
+    expect((screen.getByLabelText("Last day") as HTMLInputElement).value).toBe(addDays(DATES.minStart, 27));
+    expect(screen.getByText("28 days")).toBeInTheDocument();
+  });
+});
+
+describe("a campaign and its report", () => {
+  const campaign: Campaign = {
+    id: "c1", name: "Winter boards", goal: "seen", status: "running", creativeId: null, card: { headline: "", line: "", code: "", url: "" }, markets: ["tr", "br"],
+    startsOn: "2027-01-04", endsOn: "2027-01-17", budgetCents: 50000, spentCents: 12345, creditCents: 10000, cashCents: 40000, impressions: 5144, plannedImpressions: 20833,
+    blendedCpmCents: 2100, reviewNote: null, submittedAt: "2026-12-27T10:00:00Z", createdAt: "2026-12-27T09:00:00Z", lines: [{ placementId: "boards" }],
+    estimate: { impressions: { low: 16666, high: 20833 }, people: { low: 4400, high: 5500 }, expectedSpendCents: 50000, limited: false },
+  };
+  const detail: CampaignDetail = {
+    campaign, lines: campaign.lines, creative: null, estimate: campaign.estimate,
+    cells: [
+      { placementId: "boards", market: "tr", cpmCents: 2400, budgetCents: 35000, plannedImpressions: 14583, impressions: 3900, spentCents: 9360 },
+      { placementId: "boards", market: "br", cpmCents: 1400, budgetCents: 15000, plannedImpressions: 6250, impressions: 2132, spentCents: 2985 },
+    ],
+  };
+  const report: Report = {
+    totals: { people: 2100, impressions: 6032, shows: 9000, secondsInView: 7200, clicks: 0, codeCopies: 0 },
+    budgetCents: 50000, spentCents: 12345, remainingCents: 37655, effectiveCpmCents: 2047, plannedImpressions: 20833,
+    pace: { expectedByNow: 5952, delivered: 6032, state: "on_track" }, daysElapsed: 4, daysTotal: 14, daily: [],
+    byGame: [], byDevice: [],
+    byMarket: [{ key: "tr", impressions: 3900, spentCents: 9360, cpmCents: 2400 }, { key: "br", impressions: 2132, spentCents: 2985, cpmCents: 1400 }],
+    byPlacement: [{ key: "boards", impressions: 6032, spentCents: 12345, cpmCents: 2047 }],
+  };
+  const active: AdsSession = { ...signedIn, account: { ...account, advertiser: { ...account.advertiser, status: "active" } } };
+
+  beforeEach(() => {
+    vi.spyOn(adsApi, "catalogue").mockResolvedValue(catalogue);
+    vi.spyOn(adsApi, "campaign").mockResolvedValue(detail);
+    vi.spyOn(adsApi, "report").mockResolvedValue(report);
+  });
+
+  it("shows budget against spend, what is left, the pace in plain words and spend by country", async () => {
+    renderWith(active, <CampaignScreen campaignId="c1" />);
+    const spend = (await screen.findByRole("heading", { name: "Budget" })).closest(".card")!;
+    expect(spend.textContent).toContain("$123.45 spent of $500");
+    expect(spend.textContent).toContain("$376.55 remaining");
+    expect(spend.textContent).toContain("On track");
+    expect(spend.textContent).toContain("At this rate the budget is used by the last day");
+    expect(spend.textContent).toContain("Counted so far: 6,032; an even spread would be at about 6,000 by now");
+    expect(spend.textContent).toContain("Effective price per 1,000$20.47");
+    expect(spend.textContent).toContain("6,032 of about 21,000");
+    expect(screen.getByRole("img", { name: "24.7% of the budget spent: $123.45 of $500" })).toBeInTheDocument();
+    const byCountry = screen.getByRole("heading", { name: "By country" }).closest(".card")!;
+    expect(Array.from(byCountry.querySelectorAll("tbody tr")).map((row) => row.textContent)).toEqual(["Türkiye3,900$93.60$24", "Brazil2,132$29.85$14"]);
+    expect(document.body.textContent).not.toMatch(/promise|shortfall|slot/i);
+  });
+
+  it("lets a running campaign be stopped, saying what is charged and what comes back", async () => {
+    const act = vi.spyOn(adsApi, "campaignAction").mockResolvedValue(undefined);
+    renderWith(active, <CampaignScreen campaignId="c1" />);
+    await screen.findByRole("heading", { name: "Budget" });
+    fireEvent.click(screen.getByRole("button", { name: "Stop and cancel" }));
+    const dialog = await screen.findByRole("dialog", { name: "Stop and cancel this campaign?" });
+    expect(dialog.textContent).toContain("The campaign stops now");
+    expect(dialog.textContent).toContain("$123.45 of the $500 budget at this moment");
+    expect(dialog.textContent).toContain("about $376.55, goes back to your balance at once");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Stop and cancel" }));
+    await waitFor(() => expect(act).toHaveBeenCalledWith("c1", "cancel"));
+  });
+
+  it("shows the fixed prices and the estimate of a campaign that has not started", async () => {
+    vi.spyOn(adsApi, "campaign").mockResolvedValue({ ...detail, campaign: { ...campaign, status: "scheduled", spentCents: 0, impressions: 0 }, cells: detail.cells.map((cell) => ({ ...cell, impressions: 0, spentCents: 0 })) });
+    const reportCall = vi.spyOn(adsApi, "report");
+    renderWith(active, <CampaignScreen campaignId="c1" />);
+    const table = (await screen.findByRole("heading", { name: "Where the budget goes" })).closest(".card")!;
+    expect(Array.from(table.querySelectorAll("tbody tr")).map((row) => row.textContent)).toEqual(["Stadium boardsTürkiye$24$350up to 14,583", "Stadium boardsBrazil$14$150up to 6,250"]);
+    expect(screen.getByText("$100 of it from ad credit")).toBeInTheDocument();
+    expect(screen.getByText(/Blended price: \$21 per 1,000 viewable impressions\./)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel campaign" }));
+    expect((await screen.findByRole("dialog", { name: "Cancel this campaign?" })).textContent).toContain("the whole $500 held for it goes back to your balance");
+    expect(reportCall).not.toHaveBeenCalled();
   });
 });

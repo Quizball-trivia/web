@@ -40,18 +40,15 @@ export function Bars({ rows, format = num }: { rows: { key: string; value: numbe
   );
 }
 
-/** The board loop: which of its slots are yours. The one loud element of the design. */
-export function LedLoop({ slots, mine, big, label }: { slots: number; mine: number; big?: boolean; label?: string }) {
-  const text = (label || "You").slice(0, 8);
-  return (
-    <div className={`led${big ? " big" : ""}`} role="img" aria-label={`${mine} of ${slots} slots in the board loop are yours`}>
-      {Array.from({ length: slots }, (_, index) => (
-        index < mine
-          ? <i className="mine" key={index}>{text}</i>
-          : index === slots - 1 ? <i className="house" key={index}>QuizBall</i> : <i key={index}>Open</i>
-      ))}
-    </div>
-  );
+/** A filled bar for a part of a whole (budget spent, impressions against the estimate). `label` is read out in full. */
+export function Meter({ share, tone, label }: { share: number; tone?: "good" | "warn"; label: string }) {
+  const pct = Math.max(0, Math.min(1, Number.isFinite(share) ? share : 0)) * 100;
+  return <div className={`meter${tone ? ` ${tone}` : ""}`} role="img" aria-label={label}><i style={{ width: `${pct}%` }} /></div>;
+}
+
+/** A message under a field, tied to it with `aria-describedby`. */
+export function FieldNote({ id, tone = "bad", children }: { id?: string; tone?: "bad" | "mute"; children: ReactNode }) {
+  return <p id={id} className={`fieldnote${tone === "bad" ? " bad" : ""}`} role={tone === "bad" ? "alert" : undefined}>{children}</p>;
 }
 
 type ChartRow = { date: string; value: number };
@@ -59,7 +56,7 @@ type ChartProps = { rows: ChartRow[]; label: string; unit: string; guide?: { val
 
 const W = 720, H = 220, L = 46, R = 12, T = 12, B = 26;
 
-/** One series by day, with a hover read-out and an optional dashed guide line (the daily pace of a promise). */
+/** One series by day, with a hover read-out and an optional dashed guide line (an even daily pace). */
 export function AreaChart({ rows, label, unit, guide }: ChartProps) {
   const [hover, setHover] = useState<number | null>(null);
   if (!rows.length) return <p className="muted small">No days to chart yet.</p>;

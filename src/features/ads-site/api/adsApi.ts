@@ -32,7 +32,7 @@ export class AdsApiError extends Error {
   }
 }
 
-/** The API's error body is `{code, message, details, request_id}`; whatever an error adds (`shortCents`, `totalCents`) is under `details`. */
+/** The API's error body is `{code, message, details, request_id}`; whatever an error adds (`shortCents`) is under `details`. */
 function field(data: unknown, key: string): unknown {
   return data && typeof data === "object" ? (data as Record<string, unknown>)[key] : undefined;
 }
@@ -71,17 +71,25 @@ export function shortCentsOf(error: unknown): number {
   return detailCents(error, "shortCents");
 }
 
-/** The price the API would charge now, from a `PRICE_CHANGED` answer. */
-export function newTotalCentsOf(error: unknown): number {
-  return detailCents(error, "totalCents");
+/** The codes a quote lists under `problems`; a submit refuses with the same ones (422). */
+export const CAMPAIGN_RULE_CODES = ["BUDGET_TOO_LOW", "BUDGET_TOO_HIGH", "START_TOO_SOON", "END_TOO_FAR", "TOO_SHORT", "TOO_LONG", "NO_INVENTORY"];
+
+export function isCampaignRuleError(error: unknown): error is AdsApiError {
+  return error instanceof AdsApiError && !!error.code && CAMPAIGN_RULE_CODES.includes(error.code);
 }
 
 const KNOWN_MESSAGES: Record<string, string> = {
   NETWORK: "We cannot reach QuizBall Ads right now. Check your connection and try again.",
   INDUSTRY_BLOCKED: "We cannot open a self-serve account for this kind of business. Tell us about it under Custom deals.",
   INSUFFICIENT_FUNDS: "There is not enough in your balance for this. Add funds and try again.",
-  WEEK_UNAVAILABLE: "One of the weeks you chose can no longer be booked. Pick another week.",
-  PRICE_CHANGED: "The price has changed since you last saw it. Check the new price and submit again.",
+  PRICE_CHANGED: "The saved budget is not the one shown here. Check the budget and submit again. Nothing was held.",
+  BUDGET_TOO_LOW: "The budget is below the smallest we accept. Raise it and submit again. Nothing was held.",
+  BUDGET_TOO_HIGH: "The budget is above the largest we accept online. Lower it, or talk to us about a custom deal. Nothing was held.",
+  START_TOO_SOON: "The start date is now too close: we need time to review the creative. Pick a later start date. Nothing was held.",
+  END_TOO_FAR: "The end date is too far ahead. Pick an earlier end date. Nothing was held.",
+  TOO_SHORT: "The campaign is shorter than the shortest we run. Move the end date. Nothing was held.",
+  TOO_LONG: "The campaign is longer than the longest we run. Move the end date. Nothing was held.",
+  NO_INVENTORY: "One of the placements has no audience in one of the countries you chose. Remove that country or placement. Nothing was held.",
   ADVERTISER_NOT_VERIFIED: "We are still checking your business, usually the same working day. This opens as soon as that is done.",
   ADVERTISER_BLOCKED: "This account is blocked. Write to nika@quizball.io.",
   CARD_UNAVAILABLE: "Card payments are not available right now. You can pay by bank transfer instead.",
@@ -132,7 +140,10 @@ export const adsApi = {
     toCampaignDetail(await call("post", `/advertisers/${enc(aid)}/campaigns`, { body: input })).campaign,
   updateCampaign: async (cid: string, input: CampaignInput): Promise<Campaign> =>
     toCampaignDetail(await call("patch", `/campaigns/${enc(cid)}`, { body: input })).campaign,
-  /** `expectedTotalCents` is the price the advertiser was shown: the API refuses (PRICE_CHANGED) if it has moved. */
+  /**
+   * Holds the campaign's budget and sends it for review. The API checks the budget and dates again and locks the prices
+   * per 1,000. `expectedTotalCents` is the budget the advertiser was shown: the API refuses (PRICE_CHANGED) if the saved one differs.
+   */
   submitCampaign: async (cid: string, expectedTotalCents: number): Promise<Campaign> =>
     toCampaignDetail(await call("post", `/campaigns/${enc(cid)}/submit`, { body: { expectedTotalCents } })).campaign,
   campaignAction: (cid: string, action: "pause" | "resume" | "cancel") => call("post", `/campaigns/${enc(cid)}/${action}`),

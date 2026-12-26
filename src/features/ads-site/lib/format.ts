@@ -92,17 +92,25 @@ export function dayRange(start: string | null | undefined, end: string | null | 
   return `${dayLabel(start)} – ${dayLabel(end)}`;
 }
 
-/** A week is named by its Monday and runs to Sunday. */
-export function weekLabel(weekStart: string): string {
-  return dayRange(weekStart, addDays(weekStart, 6));
+/** "4 Jan – 17 Jan 2027": a campaign's dates with the year, for places where it matters. */
+export function dayRangeYear(start: string | null | undefined, end: string | null | undefined): string {
+  if (!start && !end) return "–";
+  return `${dayLabel(start)} – ${dayYearLabel(end)}`;
 }
 
-/** The next `count` Mondays after today (UTC), for asking the API about weeks before any is chosen. */
-export function upcomingMondays(today: Date, count: number): string[] {
-  const start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
-  const toMonday = (8 - start.getUTCDay()) % 7 || 7;
-  const first = new Date(start.getTime() + toMonday * DAY_MS);
-  return Array.from({ length: count }, (_, index) => isoDay(new Date(first.getTime() + index * 7 * DAY_MS)));
+/** Days from `start` to `end`, both counted: 4 Jan to 10 Jan is 7. Zero when either is missing or they are the wrong way round. */
+export function daysInclusive(start: string | null | undefined, end: string | null | undefined): number {
+  const from = parseDay(start), to = parseDay(end);
+  if (!from || !to) return 0;
+  const days = Math.round((to.getTime() - from.getTime()) / DAY_MS) + 1;
+  return days > 0 ? days : 0;
+}
+
+/** True for a real calendar day written `YYYY-MM-DD`. */
+export function isDay(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = parseDay(value);
+  return !!parsed && isoDay(parsed) === value;
 }
 
 export function plural(count: number, one: string, many: string): string {
