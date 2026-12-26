@@ -8,6 +8,7 @@ import type { MessageKey } from '@/lib/i18n/messages';
 import { EmoteBubble } from '@/features/emotes/EmoteBubble';
 import type { EmotePlace } from '@/features/emotes/places';
 import { LanguageNote } from '@/features/emotes/LanguageNote';
+import { useMutedEmotes } from '@/features/emotes/mute';
 import { EmoteTray } from '@/features/emotes/EmoteTray';
 import { noteToxicInterest } from '@/features/store/toxic/interest';
 import { useToxicOnSale } from '@/features/store/toxic/onSale';
@@ -99,7 +100,9 @@ export function ReactionBar({ onReact, owned, matchId, place, opens = 'up', clas
   const [trayOpen, setTrayOpen] = useState(false);
   const emotes = owned?.filter(isEmote) ?? [];
   const onSale = useToxicOnSale();
-  const hasTray = emotes.length > 0 || onSale.singles || onSale.pack;
+  // Muted: the tray is where he can hear the table again, whatever is on sale.
+  const [muted] = useMutedEmotes();
+  const hasTray = emotes.length > 0 || onSale.singles || onSale.pack || muted;
   useEffect(() => {
     if (!sentAt) return;
     const id = window.setTimeout(() => setCooling(false), REACTION_EVERY_MS);
