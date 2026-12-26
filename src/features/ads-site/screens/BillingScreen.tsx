@@ -184,7 +184,7 @@ export function BillingScreen() {
         {billing.isPending ? <div style={{ padding: 18 }}><Loading label="Loading your activity…" lines={3} /></div>
           : billing.isError ? <div style={{ padding: 18 }}><ErrorNote onRetry={() => void billing.refetch()}>Your activity could not be loaded.</ErrorNote></div>
           : billing.data.ledger.length ? (
-            <div className="tblwrap"><table>
+            <div className="tblwrap"><table className="stackrows">
               <thead><tr><th>Date</th><th>What</th><th className="r">Cash</th><th className="r">Credit</th></tr></thead>
               <tbody>
                 {billing.data.ledger.map((row) => {
@@ -192,9 +192,9 @@ export function BillingScreen() {
                   return (
                   <tr key={row.id}>
                     <td className="num">{dayLabel(row.createdAt)}</td>
-                    <td>{text.label}{text.note ? <span className="muted"> · {text.note}</span> : null}</td>
-                    <td className="r">{signedUsd(row.cashCents)}</td>
-                    <td className="r">{signedUsd(row.creditCents)}</td>
+                    <td className="wide">{text.label}{text.note ? <span className="muted"> · {text.note}</span> : null}</td>
+                    <td className={row.cashCents ? "r" : "r empty"} data-label="Cash"><span>{signedUsd(row.cashCents)}</span></td>
+                    <td className={row.creditCents ? "r" : "r empty"} data-label="Credit"><span>{signedUsd(row.creditCents)}</span></td>
                   </tr>
                   );
                 })}

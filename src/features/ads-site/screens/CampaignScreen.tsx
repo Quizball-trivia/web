@@ -195,7 +195,7 @@ function ReportView({ detail, report }: { detail: CampaignDetail; report: Report
       <div className="card flush">
         <div className="cardhead"><h3>Day by day</h3></div>
         {report.daily.length ? (
-          <div className="tblwrap"><table>
+          <div className="tblwrap"><table className="fit">
             <thead><tr><th scope="col">Day</th><th scope="col" className="r">Viewable impressions</th><th scope="col" className="r">Cost</th>{boards ? <><th scope="col" className="r">Times shown</th><th scope="col" className="r">Time on screen</th></> : null}{clicky ? <th scope="col" className="r">Taps</th> : null}</tr></thead>
             <tbody>
               {report.daily.map((day) => (

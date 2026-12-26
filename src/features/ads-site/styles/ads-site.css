@@ -501,5 +501,9 @@ html:has(.qba) { background: #0b1430; color-scheme: light; }
   .qba table.stackrows td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: 13px; text-align: left; flex: none; }
   .qba table.stackrows tr.total { background: #f7f9fd; border-top: 2px solid var(--line-2); }
   .qba table.stackrows tr.total td { border-top: 0; }
-  .qba table.stackrows td:not([data-label]) + td:not([data-label])::before { content: '· '; color: var(--muted); }
+  .qba table.stackrows td:not([data-label]) + td:not([data-label]):not(.wide)::before { content: '· '; color: var(--muted); }
+  /* a cell that takes a line of its own */
+  .qba table.stackrows td.wide { flex: 0 0 100%; }
+  /* a figure the row does not have (no cash moved, no credit moved) is left out of the block */
+  .qba table.stackrows td.empty { display: none; }
 }
