@@ -2119,7 +2119,6 @@ export interface ClientToServerEvents {
   'auction2:lineup': (data: { matchId: string; formation: string; order: string[] }) => void;
   'auction2:sync': (data: { matchId?: string }) => void;
   'auction2:forfeit': (data: { matchId: string }) => void;
-  'auction2:guess': (data: { matchId: string; lotId: string; min: number; max: number | null }) => void;
   'auction2:react': (data: { matchId: string; kind: import('@/features/auction2/types').Auction2ReactionKind }) => void;
   'auction2:speed': (data: { matchId: string; speed: number }) => void;
   'auction:fold': (data: AuctionFoldPayload) => void;
