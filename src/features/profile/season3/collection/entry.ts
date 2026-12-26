@@ -69,8 +69,7 @@ export function getItHref(entry: CollectionEntry): string | null {
   if (entry.path?.source === "road") return SEASON_ROAD_ENABLED ? seasonRoadHref(entry.path.level) : null;
   if (entry.path?.source === "badge") return "/badges";
   if (!entry.price) return null;
-  if (entry.itemId && entry.slot === "celebration" && isToxicGoal(entry.itemId)) return "/store#toxic-goals";
-  if (entry.itemId && momentOf(entry.itemId)) return "/store#toxic-moments";
+  if (entry.itemId && ((entry.slot === "celebration" && isToxicGoal(entry.itemId)) || momentOf(entry.itemId))) return "/store#toxic-celebrations";
   const section = entry.slot === "style" ? STYLE_SECTION[entry.part ?? ""] : STORE_SECTION[entry.slot];
   return section ? `/store#${section}` : "/store";
 }

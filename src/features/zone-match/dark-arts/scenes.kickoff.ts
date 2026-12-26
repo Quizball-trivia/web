@@ -1,10 +1,9 @@
 /** The Dark Arts of Kickoff after the goals: a penalty saved (the keeper's own), and the match won. */
 
-import { STAND, idlePose, mixArms, mixPose, reachArm, runPose, type ArmPose } from '../zoneMatch.fullBody';
+import { STAND, idlePose, mixArms, mixPose, reachArm, type ArmPose } from '../zoneMatch.fullBody';
 import { lerp, seg, smooth } from '../zoneMatch3d.script';
 import { handOf, handTo, over, pop, shudder, track, type Act, type DarkArt, type Place } from './kit';
 import { FLAIL, HIPS, ON_HEAD, OUT_WIDE, PLEAD, R, SIDES, SLUMP, TA_DA, armsAt, both, going, held, shot, thrown, wave } from './poses';
-import { PRAM } from './scenes';
 
 /* ── Not Today ───────────────────────────────────────────────────────── */
 
@@ -97,63 +96,6 @@ const autograph: DarkArt = {
   },
 };
 
-/* ── The Pram Exit ───────────────────────────────────────────────────── */
-
-const EXIT = { scoop: 0.5, sat: 0.84, bonnet: 0.95, dummy: 1.2, go: 1.65 };
-export function pramExitAt(u: number): { at: number; tilt: number; roll: number } {
-  const gone = Math.max(0, u - EXIT.go);
-  const at = track([[0, -3.6], [EXIT.scoop, 0.12], [EXIT.sat + 0.1, 0.45]], u) + 1.7 * (gone - 0.5 * (1 - Math.exp(-gone / 0.5)));
-  return { at, tilt: -0.1 * Math.sin(Math.PI * seg(u, EXIT.scoop - 0.1, EXIT.sat)) + 0.07 * shudder(u, EXIT.sat, 18, 6) + 0.012 * Math.sin(u * 26) * over(u, EXIT.go, EXIT.go + 0.3), roll: at / PRAM.wheel };
-}
-const exitScorer = (u: number, now: number): Act => {
-  const p = pramExitAt(u);
-  const along = (t: number) => pramExitAt(t).at + PRAM.handle[0] - 0.62 + 0.78 * over(t, EXIT.sat, EXIT.bonnet) * (1 - over(t, EXIT.dummy + 0.08, EXIT.go - 0.12));
-  const a: Act = { at: along(u), z: 0.55, face: 1, body: { ...going(u, now, along), lean: 8 * (1 - over(u, EXIT.scoop, EXIT.sat)) + 4 }, arms: SIDES };
-  const grip = (dx: number, side: 'L' | 'R') => handTo(a, side, p.at + PRAM.handle[0] + dx, PRAM.handle[1], 92, 'fist');
-  const push: ArmPose = { L: grip(-0.06, 'L'), R: grip(0.04, 'R') };
-  const tie: ArmPose = { L: handTo(a, 'L', p.at - 0.5, 2.6, 92, 'curl'), R: handTo(a, 'R', p.at - 0.25, 2.5, 92, 'curl') };
-  const plug = R(push, handTo(a, 'R', p.at - 0.42, 2.55, 92, 'fist'));
-  const bye: ArmPose = { L: { upper: -132, fore: -168 + 24 * Math.sin(u * 12), hand: -176 + 34 * Math.sin(u * 12), shape: 'open' }, R: push.R };
-  a.arms = armsAt(u, [[EXIT.sat, push], [EXIT.bonnet, tie], [EXIT.bonnet + 0.06, tie], [EXIT.dummy, plug], [EXIT.dummy + 0.08, plug], [EXIT.go - 0.1, push], [EXIT.go + 0.15, push], [EXIT.go + 0.4, bye]]);
-  return a;
-};
-const pramExit: DarkArt = {
-  id: 'pramexit',
-  party: EXIT.go,
-  hits: [{ u: EXIT.sat, at: 0.45, y: 1.5 }, { u: EXIT.dummy, at: 0.1, y: 2.5 }],
-  sprites: { dummy: 'dummy' },
-  cam: (u) => shot(-0.25 + 0.62 * (pramExitAt(Math.max(u, EXIT.go)).at - pramExitAt(EXIT.go).at), 4.9, 3.3, 2.1),
-  scorer: (u, { now }) => exitScorer(u, now),
-  victim(u, { now }) {
-    const p = pramExitAt(u);
-    const { w, d, rim } = PRAM;
-    const plugged = u >= EXIT.dummy;
-    const plate: [number, number, number] | undefined = u > EXIT.scoop ? [p.at + 0.1, 0.92, d + 0.1] : undefined;
-    if (u < EXIT.scoop - 0.06) return { at: 0.95, face: -1, body: { ...mixPose(idlePose(now), SLUMP, 0.9), lean: 11 + 2 * Math.sin(u * 20) }, arms: ON_HEAD, wear: { tears: 1 } };
-    // Taken off his feet, and down into it.
-    const k = seg(u, EXIT.scoop - 0.06, EXIT.sat);
-    const fists: ArmPose = { L: { upper: -96, fore: -160 + 34 * Math.sin(u * 24), hand: -165, shape: 'fist' }, R: { upper: 96, fore: 160 + 34 * Math.sin(u * 24 + 1.5), hand: 165, shape: 'fist' } };
-    const rimHold: ArmPose = { L: reachArm('L', 100, 350, -40, 'open'), R: reachArm('R', 396, 350, 40, 'open') };
-    const seat = rim - 2.02 - 0.12 * Math.max(0, shudder(u, EXIT.sat, 22, 7));
-    if (k < 1) return { at: lerp(0.95, p.at + 0.12, k), y: 4 * 1.35 * k * (1 - k) + seat * smooth(seg(k, 0.55, 1)), turn: 0.5 * Math.sin(Math.PI * k), face: -1, body: { ...runPose(u * 3, 1), lean: -6 }, arms: FLAIL, wear: { tears: 1 }, inside: k > 0.6 ? mouth(p, w, d, rim) : undefined, plate };
-    return {
-      at: p.at + 0.12, y: seat + 0.05 * Math.abs(Math.sin(u * 13)) * (plugged ? 0 : 1), z: 0, turn: p.tilt, face: -1,
-      body: { ...STAND, lean: plugged ? 3 * Math.sin(u * 4) : 4 * Math.sin(u * 20) },
-      arms: mixArms(fists, rimHold, over(u, EXIT.dummy, EXIT.dummy + 0.2)),
-      wear: { bonnet: pop(u, EXIT.bonnet, 0.18), tears: plugged ? 0 : 1, dummy: plugged ? pop(u, EXIT.dummy, 0.14) : 0 },
-      inside: mouth(p, w, d, rim),
-      plate,
-    };
-  },
-  place(u) {
-    return { dummy: u > EXIT.bonnet + 0.04 && u < EXIT.dummy ? held(exitScorer(u, 0), 'R', 0.34 * pop(u, EXIT.bonnet + 0.04, 0.12), {}, 1.15) : null };
-  },
-};
-/** The pram's mouth, which hides what is under it. */
-function mouth(p: { at: number; tilt: number }, w: number, d: number, rim: number): [number, number, number][] {
-  return ([[-w, d], [w, d], [w, -d], [-w, -d]] as const).map(([x, z]): [number, number, number] => [p.at + x * Math.cos(p.tilt) + rim * Math.sin(p.tilt), rim * Math.cos(p.tilt) - x * Math.sin(p.tilt), z]);
-}
-
 /* ── The Doormat ─────────────────────────────────────────────────────── */
 
 const MAT = { fall: 0.3, mat: 0.52, up: 0.78, wipe: 0.9, done: 2.3 };
@@ -207,4 +149,4 @@ const doormat: DarkArt = {
     return { mat: u > MAT.mat - 0.2 ? { at: 0.3, y: lerp(4.2, 1.0, fall * fall) + 0.03 * Math.sin(u * 40) * over(u, MAT.wipe, MAT.wipe + 0.1) * (1 - over(u, MAT.done, MAT.done + 0.1)), z: 0.12, w: 1.95, rot: 0.3 * (1 - fall) } : null, d1: flake(0), d2: flake(1), d3: flake(2), d4: flake(3) };
   },
 };
-export const KICKOFF_ARTS: DarkArt[] = [notToday, autograph, pramExit, doormat];
+export const KICKOFF_ARTS: DarkArt[] = [notToday, autograph, doormat];

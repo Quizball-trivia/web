@@ -233,10 +233,7 @@
         "faces": "Caras"
       },
       "tagline": "{celebrations} celebraciones. {emotes} emotes. Cero respeto.",
-      "goals": "Tras un gol",
-      "goalsSub": "Marcas en Kickoff y tu rival lo sufre. Equipa una.",
-      "moments": "Grandes momentos",
-      "momentsSub": "Las tuyas salen solas cuando llega el momento.",
+      "celebrationsSub": "Tu rival sale en todas. Cada carta dice cuándo se ve.",
       "emotesSub": "Mándalos en cualquier partido clasificatorio. Tu rival los lee en su idioma.",
       "onGoal": "Cuando marcas",
       "lines": "{count} emotes",
@@ -1767,7 +1764,7 @@
     "toastLobbyError": "Algo salió mal en la sala. Inténtalo de nuevo.",
     "toastLobbyClosed": "Esa sala se acaba de cerrar. Lista de salas actualizada.",
     "toastOpponentLeft": "El oponente salió de la sala.",
-    "roomCodeChanged": "La sala ahora es privada. El código y el enlace anteriores ya no funcionan: comparte los nuevos.",
+    "roomCodeChanged": "La sala tiene un código nuevo. El enlace anterior ya no funciona.",
     "toastRoomCodeCopied": "¡Código de sala copiado!",
     "toastMatchStartTooLong": "El inicio del partido está tardando demasiado. Inténtalo de nuevo.",
     "toastLeftPreviousLobby": "Saliste de la sala anterior. Intenta unirte de nuevo.",
@@ -1882,7 +1879,6 @@
     "auctionSilentOff": "No",
     "inviteKickedTitle": "El anfitrión te ha expulsado de esta sala",
     "inviteKickedDescription": "Solo puedes volver si el anfitrión te invita de nuevo.",
-    "roomCodeChanged": "La sala tiene un código nuevo. El enlace anterior ya no funciona.",
     "inviteOldLinkOwnRoom": "Ese enlace ya no funciona. Esta es la sala en la que estás."
   },
   "possession": {

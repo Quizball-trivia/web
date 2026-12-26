@@ -233,10 +233,7 @@
         "faces": "Faccine"
       },
       "tagline": "{celebrations} esultanze. {emotes} emote. Zero rispetto.",
-      "goals": "Dopo il gol",
-      "goalsSub": "Segni in Kickoff e il rivale soffre. Equipaggiane una.",
-      "moments": "Grandi momenti",
-      "momentsSub": "Le tue partono da sole quando arriva il momento.",
+      "celebrationsSub": "Il tuo rivale c’è in tutte. Ogni carta dice quando parte.",
       "emotesSub": "Mandale in ogni partita classificata. Il rivale le legge nella sua lingua.",
       "onGoal": "Quando segni",
       "lines": "{count} emote",
@@ -1730,7 +1727,7 @@
     "toastLobbyError": "Si è verificato un problema nella stanza. Riprova.",
     "toastLobbyClosed": "La lobby si è appena chiusa. Elenco lobby aggiornato.",
     "toastOpponentLeft": "L'avversario ha lasciato la lobby.",
-    "roomCodeChanged": "La stanza ora è privata. Il vecchio codice e il vecchio link non funzionano più: condividi quelli nuovi.",
+    "roomCodeChanged": "La stanza ha un nuovo codice. Il vecchio link non funziona più.",
     "toastRoomCodeCopied": "Codice stanza copiato!",
     "toastMatchStartTooLong": "L'avvio della partita sta richiedendo troppo tempo. Riprova.",
     "toastLeftPreviousLobby": "Hai lasciato la lobby precedente. Riprova a entrare.",
@@ -1845,7 +1842,6 @@
     "auctionSilentOff": "No",
     "inviteKickedTitle": "L’host ti ha rimosso da questa stanza",
     "inviteKickedDescription": "Puoi tornare solo se l’host ti invita di nuovo.",
-    "roomCodeChanged": "La stanza ha un nuovo codice. Il vecchio link non funziona più.",
     "inviteOldLinkOwnRoom": "Quel link non funziona più. Questa è la stanza in cui ti trovi."
   },
   "possession": {

@@ -1,5 +1,5 @@
 /**
- * Where a Dark Art belongs: one is equipped for each of these, and the pack has something for every one. The ids are the
+ * Where a Dark Art belongs: one is equipped for each of these, but not every one has one to equip. The ids are the
  * store's and the server's (quizball-backend: moments.ts holds the same list).
  */
 
@@ -7,13 +7,14 @@ export const DARK_ART_GOALS = ['binday', 'funeral', 'selfie', 'tissue', 'eyetest
 
 export const MOMENTS = {
   kickoffSave: ['nottoday', 'autograph'],
-  kickoffWon: ['pramexit', 'doormat'],
-  auctionWon: ['moneyrain', 'emptypockets', 'hammertime'],
-  auctionGoal: ['benchdance', 'alarmclock'],
-  auctionTitle: ['trophytease', 'podiumkick'],
+  kickoffWon: ['doormat'],
+  // (The auction's three and the rival's miss have none now, owner 12-26: the games still play one there once there is.)
+  auctionWon: [],
+  auctionGoal: [],
+  auctionTitle: [],
   gridSquare: ['stamp', 'undernose'],
-  gridMiss: ['slowclap', 'duncecap'],
-  gridWon: ['caught', 'spraypaint', ...DARK_ART_GOALS],
+  gridMiss: [],
+  gridWon: DARK_ART_GOALS,
 } as const satisfies Record<string, readonly string[]>;
 export type Moment = keyof typeof MOMENTS;
 export const MOMENT_IDS = Object.keys(MOMENTS) as Moment[];
@@ -34,7 +35,8 @@ export function pickMoment(moments: SeatMoments | null | undefined, moment: Mome
   return ids.length ? ids[hash(key) % ids.length] : null;
 }
 
-export const hasMoment = (seats: readonly (SeatMoments | null | undefined)[], ...which: Moment[]) => seats.some((m) => which.some((moment) => (m?.[moment]?.length ?? 0) > 0));
+/** Something to play there (one this build still has: a dropped one holds nothing up). */
+export const hasMoment = (seats: readonly (SeatMoments | null | undefined)[], ...which: Moment[]) => seats.some((m) => which.some((moment) => pickMoment(m, moment, '') !== null));
 
 /** How long each plays where it plays (s), and how much faster than it is written: a sale waits for nobody. */
 export const MOMENT_TIMING: Record<Moment, { length: number; rate: number }> = {

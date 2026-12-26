@@ -2,7 +2,7 @@ import { EMOTES, EMOTE_SETS, type Emote, type EmoteSetId } from '@/features/emot
 import { ART_IDS } from '@/features/zone-match/dark-arts/names';
 import { DARK_ART_GOALS, MOMENTS, MOMENT_TIMING, type Moment } from '@/features/zone-match/dark-arts/moments';
 
-/** The Toxic Cards as the Store sells them (backend 20261226234100_toxic_cards.sql). */
+/** The Toxic Cards as the Store sells them (backend 20261226234100_toxic_cards.sql, 20261226240200_toxic_cards_trim.sql). */
 
 export type ToxicArt = (typeof ART_IDS)[number];
 export const isToxicArt = (id: string): id is ToxicArt => (ART_IDS as readonly string[]).includes(id);
@@ -16,7 +16,8 @@ const moments: ToxicItem[] = (Object.entries(MOMENTS) as [Moment, readonly Toxic
   ids.filter((id) => !isToxicGoal(id)).map((id): ToxicItem => ({ kind: 'moment', id, slug: `toxic_moment_${id}`, moment })));
 const emotes: ToxicItem[] = (Object.keys(EMOTE_SETS) as EmoteSetId[]).map((id) => ({ kind: 'emotes', id, slug: `toxic_emotes_${id}` }));
 
-export const TOXIC_SHELF = { 'toxic-goals': goals, 'toxic-moments': moments, 'toxic-emotes': emotes } as const satisfies Record<string, readonly ToxicItem[]>;
+/** Every animation together, whatever it plays after (owner 12-26); each card says when. */
+export const TOXIC_SHELF = { 'toxic-celebrations': [...goals, ...moments], 'toxic-emotes': emotes } as const satisfies Record<string, readonly ToxicItem[]>;
 export type ToxicShelfId = keyof typeof TOXIC_SHELF;
 export const TOXIC_SHELF_IDS = Object.keys(TOXIC_SHELF) as ToxicShelfId[];
 export const TOXIC_ITEMS: readonly ToxicItem[] = [...goals, ...moments, ...emotes];
@@ -39,12 +40,12 @@ export const clipOf = (id: string) => ({ video: `/assets/store/toxic/${id}.mp4`,
 export const TOXIC_REEL: readonly { art: ToxicArt; emote: Emote }[] = [
   { art: 'clown', emote: 'too_easy' },
   { art: 'binday', emote: 'pub_team' },
-  { art: 'moneyrain', emote: 'too_broke' },
+  { art: 'baby', emote: 'delete_game' },
   { art: 'crime', emote: 'finished' },
-  { art: 'pramexit', emote: 'delete_game' },
+  { art: 'doormat', emote: 'free_points' },
   { art: 'watchagain', emote: 'fetch_ball' },
-  { art: 'duncecap', emote: 'guessing' },
-  { art: 'spraypaint', emote: 'free_points' },
+  { art: 'eyetest', emote: 'guessing' },
+  { art: 'stamp', emote: 'under_your_nose' },
 ];
 
 export const TOXIC = { main: '#B6FF3C', deep: '#1D3B0A', floor: '#11200A' } as const;

@@ -233,10 +233,7 @@
         "faces": "Visages"
       },
       "tagline": "{celebrations} célébrations. {emotes} emotes. Zéro respect.",
-      "goals": "Après un but",
-      "goalsSub": "Tu marques en Kickoff, ton rival souffre. Équipes-en une.",
-      "moments": "Grands moments",
-      "momentsSub": "Les tiennes se lancent toutes seules au bon moment.",
+      "celebrationsSub": "Ton rival est dans chacune d’elles. Chaque carte dit quand elle se joue.",
       "emotesSub": "Envoie-les dans n’importe quel match classé. Ton rival les lit dans sa langue.",
       "onGoal": "Quand tu marques",
       "lines": "{count} emotes",
@@ -1767,7 +1764,7 @@
     "toastLobbyError": "Une erreur est survenue dans le salon. Réessaie.",
     "toastLobbyClosed": "Ce salon vient de fermer. La liste a été actualisée.",
     "toastOpponentLeft": "L’adversaire a quitté le salon.",
-    "roomCodeChanged": "Le salon est maintenant privé. L’ancien code et l’ancien lien ne marchent plus : partage les nouveaux.",
+    "roomCodeChanged": "Le salon a un nouveau code. L’ancien lien ne fonctionne plus.",
     "toastRoomCodeCopied": "Code du salon copié !",
     "toastMatchStartTooLong": "Le lancement du match prend trop de temps. Réessaie.",
     "toastLeftPreviousLobby": "Salon précédent quitté. Réessaie de le rejoindre.",
@@ -1882,7 +1879,6 @@
     "auctionSilentOff": "Non",
     "inviteKickedTitle": "L’hôte t’a exclu de ce salon",
     "inviteKickedDescription": "Tu ne peux revenir que si l’hôte t’invite à nouveau.",
-    "roomCodeChanged": "Le salon a un nouveau code. L’ancien lien ne fonctionne plus.",
     "inviteOldLinkOwnRoom": "Ce lien ne fonctionne plus. Voici le salon où tu te trouves."
   },
   "possession": {

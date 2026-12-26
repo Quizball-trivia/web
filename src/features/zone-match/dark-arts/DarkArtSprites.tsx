@@ -179,8 +179,8 @@ export function layoutSprites(els: SpriteEls, sprites: readonly Sprite[], camera
     el.style.opacity = p.o.toFixed(2);
     el.style.zIndex = String(1000 - Math.round(far * 10));
     if (kind === 'signball') el.style.setProperty('--k', p.k.toFixed(3));
-    if (kind === 'chalk' || kind === 'tape' || kind === 'paint') {
-      // Drawn from the head down; unrolled (or sprayed) from the scorer's far side.
+    if (kind === 'chalk' || kind === 'tape') {
+      // Drawn from the head down; unrolled from the scorer's far side.
       const hide = `${((1 - p.k) * 124 - 12).toFixed(1)}%`;
       el.style.clipPath = kind === 'chalk' ? `inset(-30% -40% ${hide} -40%)` : `inset(-10% ${p.flip ? hide : '-5%'} -10% ${p.flip ? '-5%' : hide})`;
     }

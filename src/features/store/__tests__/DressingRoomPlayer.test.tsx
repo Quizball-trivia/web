@@ -32,12 +32,14 @@ it("opens the matching group and catalogue from each player shortcut, including 
 });
 
 it("shows every tab at once, opens a tab on its first section, and keeps toxic links working", () => {
-  const present = new Set(["toxic-goals", "toxic-moments", "toxic-emotes", "celebrations", "tifos", "card-animations", "jerseys", "boots"]);
+  const present = new Set(["toxic-celebrations", "toxic-emotes", "celebrations", "tifos", "card-animations", "jerseys", "boots"]);
   const { container } = render(<DressingRoom customization={{}} header={null} counts={{}} present={present} sections={Object.fromEntries([...present].map((id) => [id, id]))} />);
   const tabs = () => [...container.querySelectorAll("[data-store-group]")].map((el) => el.getAttribute("data-store-group"));
   const chips = () => [...container.querySelectorAll("[data-dressing-nav]")].map((el) => el.getAttribute("data-dressing-nav"));
   expect(tabs()).toEqual(["toxic", "celebrations", "emotes", "kitBag"]);
-  expect(chips()).toEqual(["toxic-goals", "toxic-moments"]);
+  // All toxic animations are one list, with the emotes under it.
+  expect(chips()).toEqual([]);
+  expect(container.querySelector("[data-dressing-section]")).toHaveTextContent("toxic-celebrationstoxic-emotes");
   fireEvent.click(container.querySelector('[data-store-group="kitBag"]')!);
   expect(container.querySelector("[data-dressing-section]")).toHaveTextContent("jerseys");
   expect(chips()).toEqual(["jerseys", "boots"]);
@@ -48,8 +50,11 @@ it("shows every tab at once, opens a tab on its first section, and keeps toxic l
   fireEvent.click(container.querySelector('[data-store-group="emotes"]')!);
   expect(container.querySelector("[data-dressing-section]")).toHaveTextContent("toxic-emotes");
   expect(chips()).toEqual([]);
-  act(() => { window.location.hash = "#toxic"; window.dispatchEvent(new HashChangeEvent("hashchange")); });
-  expect(container.querySelector("[data-dressing-section]")).toHaveTextContent("toxic-goals");
+  expect(container.querySelector("[data-dressing-section]")).not.toHaveTextContent("toxic-celebrations");
+  for (const old of ["toxic", "toxic-goals", "toxic-moments"]) {
+    act(() => { window.location.hash = "#balls"; window.location.hash = `#${old}`; window.dispatchEvent(new HashChangeEvent("hashchange")); });
+    expect(container.querySelector("[data-dressing-section]")).toHaveTextContent("toxic-celebrations");
+  }
   expect(tabs()).toHaveLength(4);
   window.history.replaceState(null, "", "/store");
 });

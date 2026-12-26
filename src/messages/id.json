@@ -233,10 +233,7 @@
         "faces": "Wajah"
       },
       "tagline": "{celebrations} perayaan. {emotes} emote. Nol hormat.",
-      "goals": "Setelah gol",
-      "goalsSub": "Kamu cetak gol di Kickoff, lawan menderita. Pakai satu.",
-      "moments": "Momen besar",
-      "momentsSub": "Milikmu muncul sendiri saat momennya tiba.",
+      "celebrationsSub": "Lawanmu ada di semuanya. Tiap kartu menulis kapan diputar.",
       "emotesSub": "Kirim di semua pertandingan ranked. Lawan membacanya dalam bahasanya.",
       "onGoal": "Saat kamu cetak gol",
       "lines": "{count} emote",
@@ -1767,7 +1764,7 @@
     "toastLobbyError": "Terjadi masalah di ruangan. Coba lagi.",
     "toastLobbyClosed": "Lobi itu baru saja ditutup. Daftar lobi diperbarui.",
     "toastOpponentLeft": "Lawan keluar dari lobi.",
-    "roomCodeChanged": "Ruangan sekarang privat. Kode dan tautan lama tidak berlaku lagi, bagikan yang baru.",
+    "roomCodeChanged": "Room punya kode baru. Tautan lama tidak berlaku lagi.",
     "toastRoomCodeCopied": "Kode ruangan disalin!",
     "toastMatchStartTooLong": "Pertandingan terlalu lama untuk dimulai. Coba lagi.",
     "toastLeftPreviousLobby": "Keluar dari lobi sebelumnya. Coba bergabung lagi.",
@@ -1882,7 +1879,6 @@
     "auctionSilentOff": "Mati",
     "inviteKickedTitle": "Host mengeluarkanmu dari room ini",
     "inviteKickedDescription": "Kamu hanya bisa kembali jika host mengundangmu lagi.",
-    "roomCodeChanged": "Room punya kode baru. Tautan lama tidak berlaku lagi.",
     "inviteOldLinkOwnRoom": "Tautan itu tidak berlaku lagi. Ini room tempatmu sekarang."
   },
   "possession": {

@@ -233,10 +233,7 @@
         "faces": "Yüzler"
       },
       "tagline": "{celebrations} sevinç. {emotes} ifade. Sıfır saygı.",
-      "goals": "Golden sonra",
-      "goalsSub": "Kickoff’ta gol atarsın, rakibin acı çeker. Birini kuşan.",
-      "moments": "Büyük anlar",
-      "momentsSub": "Seninkiler o an gelince kendiliğinden oynar.",
+      "celebrationsSub": "Hepsinde rakibin de var. Ne zaman oynadığı kartında yazıyor.",
       "emotesSub": "Her dereceli maçta gönder. Rakibin kendi dilinde okur.",
       "onGoal": "Gol attığında",
       "lines": "{count} ifade",
@@ -1767,7 +1764,7 @@
     "toastLobbyError": "Odada bir sorun oluştu. Tekrar dene.",
     "toastLobbyClosed": "O lobi az önce kapandı. Lobi listesi yenilendi.",
     "toastOpponentLeft": "Rakip lobiden ayrıldı.",
-    "roomCodeChanged": "Oda artık özel. Eski kod ve bağlantı çalışmıyor, yenilerini paylaş.",
+    "roomCodeChanged": "Odanın yeni bir kodu var. Eski bağlantı artık çalışmıyor.",
     "toastRoomCodeCopied": "Oda Kodu kopyalandı!",
     "toastMatchStartTooLong": "Maç başlaması çok uzun sürüyor. Lütfen tekrar dene.",
     "toastLeftPreviousLobby": "Önceki lobiden ayrıldın. Tekrar katılmayı dene.",
@@ -1882,7 +1879,6 @@
     "auctionSilentOff": "Kapalı",
     "inviteKickedTitle": "Ev sahibi seni bu odadan çıkardı",
     "inviteKickedDescription": "Yalnızca ev sahibi seni yeniden davet ederse geri dönebilirsin.",
-    "roomCodeChanged": "Odanın yeni bir kodu var. Eski bağlantı artık çalışmıyor.",
     "inviteOldLinkOwnRoom": "O bağlantı artık çalışmıyor. Şu anda bu odadasın."
   },
   "possession": {
