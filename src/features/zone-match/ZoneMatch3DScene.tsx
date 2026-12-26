@@ -210,8 +210,26 @@ function Zones({ director }: { director: DuelDirector }) {
   );
 }
 
-function Pitch({ grass }: { grass?: ReactNode }) {
+/** The plain bowl's grass (a home ground brings its own). */
+function PlainTurf() {
   const { map, bumpMap } = usePitchTurf(10, 6);
+  return (
+    <>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
+        <planeGeometry args={[84, 48]} />
+        <meshStandardMaterial map={map} bumpMap={bumpMap} bumpScale={0.006} roughness={0.94} metalness={0} />
+      </mesh>
+      {Array.from({ length: 12 }, (_, i) => (
+        <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-GOAL_X + 2.5 + i * (50 / 12), -0.015, 0]} receiveShadow>
+          <planeGeometry args={[50 / 12, PITCH_HALF_W * 2]} />
+          <meshStandardMaterial color={i % 2 ? '#bedb9f' : '#102c1b'} transparent opacity={0.05} depthWrite={false} roughness={1} />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
+function Pitch({ grass }: { grass?: ReactNode }) {
   const box = 8;
   const boxHalf = 10;
   const six = 2.8;
@@ -235,17 +253,7 @@ function Pitch({ grass }: { grass?: ReactNode }) {
   }
   return (
     <group>
-      {grass}
-      {!grass && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
-        <planeGeometry args={[84, 48]} />
-        <meshStandardMaterial map={map} bumpMap={bumpMap} bumpScale={0.006} roughness={0.94} metalness={0} />
-      </mesh>}
-      {!grass && Array.from({ length: 12 }, (_, i) => (
-        <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-GOAL_X + 2.5 + i * (50 / 12), -0.015, 0]} receiveShadow>
-          <planeGeometry args={[50 / 12, PITCH_HALF_W * 2]} />
-          <meshStandardMaterial color={i % 2 ? '#bedb9f' : '#102c1b'} transparent opacity={0.05} depthWrite={false} roughness={1} />
-        </mesh>
-      ))}
+      {grass ?? <PlainTurf />}
       {lines.map(([x, z, w, d], i) => (
         <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.005, z]}>
           <planeGeometry args={[w, d]} />

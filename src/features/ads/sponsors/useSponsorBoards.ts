@@ -36,12 +36,15 @@ interface Face {
   /** One texture per board (boards of a length share one). */
   textures: THREE.Texture[];
   image: HTMLImageElement | null;
+  /** The image once it has loaded. */
+  logo: HTMLImageElement | null;
 }
 
 const _mvp = new THREE.Matrix4();
 const _cam: [number, number, number] = [0, 0, 0];
 
-function createRuntime(shape: BoardShape) {
+export function createSponsorRuntime(first: BoardShape) {
+  let shape = first;
   const faces = new Map<string, Face>();
   /** The served loop with a face per slot (null: a house slot); null while no sponsor has a board slot. */
   let loop: { spec: SponsorFeed['loop']; slots: ({ face: Face; lineId: string } | null)[] } | null = null;
@@ -87,7 +90,7 @@ function createRuntime(shape: BoardShape) {
     for (const [key, slot] of wanted) {
       if (faces.has(key)) continue;
       // The name first; the logo takes over once (and only if) its image arrives.
-      const face: Face = { slot, textures: build(sponsorFace(slot, null)), image: null };
+      const face: Face = { slot, textures: build(sponsorFace(slot, null)), image: null, logo: null };
       faces.set(key, face);
       if (!slot.imageUrl) continue;
       const image = new Image();
@@ -96,6 +99,7 @@ function createRuntime(shape: BoardShape) {
         if (faces.get(key) !== face) return;
         try {
           const next = build(sponsorFace(face.slot, image));
+          face.logo = image;
           const old = face.textures;
           face.textures = next;
           dispose(old);
@@ -110,6 +114,17 @@ function createRuntime(shape: BoardShape) {
     loop = feed && wanted.size > 0
       ? { spec: feed.loop, slots: loopSlots(feed.boards, (slot) => faces.get(creativeKey(slot))) }
       : null;
+  }
+
+  /** The boards were cut anew (a home ground's tunnel): the same faces on the new lengths; the counting goes on. */
+  function reshape(next: BoardShape) {
+    if (next === shape) return;
+    shape = next;
+    for (const face of faces.values()) {
+      const old = face.textures;
+      face.textures = build(sponsorFace(face.slot, face.logo));
+      dispose(old);
+    }
   }
 
   function sample(nowMs: number, t: number, scroll: number, turn: number, lineId: string | null, camera: THREE.Camera, meshes: readonly (THREE.Object3D | null)[], groups: readonly (THREE.Object3D | null)[]) {
@@ -139,6 +154,7 @@ function createRuntime(shape: BoardShape) {
   }
 
   return {
+    reshape,
     /** Mounted: start a session for this screen, follow the served sponsors. Returns the unmount. */
     start(game: string) {
       session = newSponsorSession(game);
@@ -179,14 +195,15 @@ function createRuntime(shape: BoardShape) {
   };
 }
 
-export type SponsorBoards = Pick<ReturnType<typeof createRuntime>, 'frame'>;
+export type SponsorBoards = Pick<ReturnType<typeof createSponsorRuntime>, 'frame'>;
 
 /**
  * `game`: the short name events from this stadium are reported under, or false for a stadium that never shows
- * sponsors. `shape` is read once (the boards never change shape).
+ * sponsors. A new `shape` (keep it stable between renders) redraws the boards within the same session.
  */
 export function useSponsorBoards(game: string | false, shape: BoardShape): SponsorBoards {
-  const [runtime] = useState(() => createRuntime(shape));
+  const [runtime] = useState(() => createSponsorRuntime(shape));
+  useEffect(() => runtime.reshape(shape), [runtime, shape]);
   useEffect(() => {
     if (game === false || !adsEnabled()) return;
     return runtime.start(game);

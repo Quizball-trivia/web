@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useHomeGround } from "@/features/zone-match/useHomeGround";
 import { useMyStadium } from "@/features/stage/myLoadout";
 import { SEASON_3_ENABLED } from "@/lib/config";
+import { SceneGuard } from "./SceneGuard";
 import { StadiumPhoto } from "./StadiumPhoto";
 
 /**
@@ -19,7 +20,7 @@ export function HomeStadiumBackdrop() {
   return (
     <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden data-home-stadium={id}>
       <StadiumPhoto id={id} size="wide" />
-      {kit && <div className="absolute inset-0 animate-in fade-in duration-700"><kit.Backdrop kit={kit} horizon={horizon} on /></div>}
+      {kit && <SceneGuard className="absolute inset-0 animate-in fade-in duration-700"><kit.Backdrop kit={kit} horizon={horizon} on /></SceneGuard>}
       {/* The words and the players stay easy to read over the crowd. */}
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,13,32,0.86)_0%,rgba(7,13,32,0.56)_30%,rgba(7,13,32,0.5)_60%,rgba(7,13,32,0.88)_100%)]" />
     </div>

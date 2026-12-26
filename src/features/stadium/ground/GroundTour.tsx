@@ -36,6 +36,11 @@ function tunnelAt(ground: Ground): [number, number] {
 
 function TourCamera({ ground, view, still }: { ground: Ground; view: TourView; still: boolean }) {
   const gl = useThree((s) => s.gl);
+  const seat = useMemo(() => {
+    const rows = rowsOf(ground.sides.right);
+    return rows[Math.floor(rows.length * 0.62)];
+  }, [ground]);
+  const way = useMemo(() => tunnelAt(ground), [ground]);
   const turn = useRef<Turn>({ yaw: 0, el: 0, held: 0 });
   useEffect(() => { turn.current = { yaw: 0, el: 0, held: 0 }; }, [view, ground]);
   useEffect(() => {
@@ -54,11 +59,24 @@ function TourCamera({ ground, view, still }: { ground: Ground; view: TourView; s
       last = { x: e.clientX, y: e.clientY };
     };
     const up = () => { last = null; };
+    // From the keyboard: the arrows, while the picture has the focus.
+    const holder = el.closest<HTMLElement>('[data-look-round]');
+    const key = (e: KeyboardEvent) => {
+      const [dx, dy] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key] ?? [0, 0];
+      if (!dx && !dy) return;
+      e.preventDefault();
+      const t = turn.current;
+      t.yaw += dx * 0.18;
+      t.el = Math.max(-0.3, Math.min(0.9, t.el + dy * 0.1));
+      t.held = performance.now();
+    };
+    holder?.addEventListener('keydown', key);
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
     return () => {
+      holder?.removeEventListener('keydown', key);
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerup', up);
@@ -77,15 +95,13 @@ function TourCamera({ ground, view, still }: { ground: Ground; view: TourView; s
       el = 0.1 + t.el * 0.3;
       fov = 58;
     } else if (view === 'tunnel') {
-      const [tx, tz] = tunnelAt(ground);
+      const [tx, tz] = way;
       const back = 13 / Math.hypot(tx, tz);
       camera.position.set(tx - tx * back + (tx ? 0 : 5), 2.7, tz - tz * back);
       yaw = Math.atan2(tx - camera.position.x, camera.position.z - tz) + t.yaw * 0.6 + sway * 0.4;
       el = -0.02 + t.el * 0.4;
       fov = 62;
     } else if (view === 'seat') {
-      const rows = rowsOf(ground.sides.right);
-      const seat = rows[Math.floor(rows.length * 0.62)];
       camera.position.set(CORE_X + seat.out - 0.4, seat.y + 1.7, 4);
       yaw = -Math.PI / 2 + 0.12 + t.yaw * 0.6 + sway * 0.6;
       el = -0.2 + t.el * 0.5;

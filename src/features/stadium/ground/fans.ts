@@ -2,7 +2,7 @@
  * seats left over, and what each of them wears. */
 
 import * as THREE from 'three';
-import type { Crowd } from '../crowd/seats';
+import { STANDS, type Crowd } from '../crowd/seats';
 import { CAP_FROM, NON_SHIRT_ALPHA, POSED_ATLAS, POSED_VARIANTS } from '../fanAtlas';
 import { TERRACE, TRACK_W, placeFans, trackEdge, type FanPlaces } from '../stadium3d.layout';
 import { artAt } from './art';
@@ -27,7 +27,44 @@ const inDoor = (g: Ground, part: Part, row: Row, along: number) => part.length <
   const n = blocksOf(part);
   return Math.abs(((along * n) % 1) - 0.5) * ((part === 'far' || part === 'near' ? 2 * CORE_X : 2 * CORE_Z) / n) < 1.15;
 });
-export type GroundPlaces = FanPlaces & { gone: Uint8Array; spots: (Spot | null)[] };
+/** Where each card of a tifo is held up (feet of the holder), and its size against a card in the plain bowl; `w` 0: nowhere. */
+export interface TifoCards { x: Float32Array; y: Float32Array; z: Float32Array; w: Float32Array; h: Float32Array }
+export type GroundPlaces = FanPlaces & { gone: Uint8Array; spots: (Spot | null)[]; tifo: TifoCards };
+
+const MOSAIC_STAND = STANDS.indexOf('south');
+/** A tifo goes up whole, whoever has a seat: over the aisles and empty seats, and drawn in where the far stand has fewer
+ * rows, or is shorter, than the plain bowl's. */
+function tifoCards(crowd: Crowd, g: Ground, base: FanPlaces, rows: Map<Part, Row[]>): TifoCards {
+  const n = crowd.count;
+  const cards: TifoCards = { x: new Float32Array(n), y: new Float32Array(n), z: new Float32Array(n), w: new Float32Array(n), h: new Float32Array(n) };
+  const bend = bendOf(g.oval);
+  const mine = Array.from({ length: n }, (_, i) => i).filter((i) => crowd.stand[i] === MOSAIC_STAND);
+  const deep = Math.max(...mine.map((i) => Math.round(base.depth[i] / STEP))) + 1;
+  const half = Math.max(...mine.map((i) => Math.abs(trackEdge(base.x[i], base.z[i]).ex)));
+  const span = spanOf(g, 'far');
+  const short = span[0] > 0 || span[1] < 1 || !rows.get('farLeft')!.length || !rows.get('farRight')!.length;
+  for (const i of mine) {
+    const e = trackEdge(base.x[i], base.z[i]);
+    const part = short ? 'far' : partAt(base.nx[i], base.nz[i]);
+    const list = rows.get(part)!;
+    if (!list.length) continue;
+    const across = short ? span[0] + (span[1] - span[0]) * (0.5 + e.ex / (2 * half)) : 0;
+    const [px, pz] = short ? [(across * 2 - 1) * CORE_X, -CORE_Z] : [e.ex - base.nx[i] * TRACK_W.r, e.ez - base.nz[i] * TRACK_W.r];
+    const [nx, nz] = short ? [0, -1] : [base.nx[i], base.nz[i]];
+    const fit = Math.min(1, list.length / deep);
+    const at = Math.min(list.length - 1, Math.round(base.depth[i] / STEP) * (fit < 1 ? (list.length - 1) / (deep - 1) : 1));
+    const [low, high] = [list[Math.floor(at)], list[Math.ceil(at)]];
+    const out = low.out + (high.out - low.out) * (at % 1);
+    const [x, z] = [px + nx * out, pz + nz * out];
+    // The way out stays open under it.
+    if (makesWay(g, part, x, z, low)) continue;
+    [cards.x[i], cards.z[i]] = bend(x, z);
+    cards.y[i] = low.y + (high.y - low.y) * (at % 1);
+    cards.w[i] = short ? ((span[1] - span[0]) * CORE_X) / half : 1;
+    cards.h[i] = fit;
+  }
+  return cards;
+}
 
 function alongAt(part: Part, x: number, z: number, nx: number, nz: number): number {
   if (part === 'far') return (x + CORE_X) / (2 * CORE_X);
@@ -45,6 +82,7 @@ export function placeOnGround(crowd: Crowd, g: Ground): GroundPlaces {
   const gone = new Uint8Array(crowd.count);
   const spots: (Spot | null)[] = Array(crowd.count).fill(null);
   const rows = new Map<Part, Row[]>([...SIDES, ...CORNERS].map((p) => [p, rowsOf(shapeOf(g, p))]));
+  const tifo = tifoCards(crowd, g, base, rows);
   for (let i = 0; i < crowd.count; i += 1) {
     const [nx, nz] = [base.nx[i], base.nz[i]];
     const part = partAt(nx, nz);
@@ -66,7 +104,7 @@ export function placeOnGround(crowd: Crowd, g: Ground): GroundPlaces {
     base.y[i] = row.y;
     spots[i] = { part, along: share, row, rows: list.length, x, z };
   }
-  return { ...base, gone, spots };
+  return { ...base, gone, spots, tifo };
 }
 
 /** The visitors sit together: a corner at the other end, or the end of the far stand. */

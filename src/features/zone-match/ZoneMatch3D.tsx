@@ -20,6 +20,7 @@ import type { SceneInsets, ZoneMatch3DSceneProps } from './ZoneMatch3DScene';
 import { useMyStadium } from '@/features/stage/myLoadout';
 import { detailForTier } from '@/features/stadiums/themes';
 import type { ThemeDetail } from '@/features/stadium/theme';
+import { useGroundSettled } from '@/features/stadium/ground/load';
 import { useHomeGround } from './useHomeGround';
 import { initialTier } from '@/features/stage/stageTier';
 import { cardFx, type CardFx } from './zoneMatch3d.fx';
@@ -269,6 +270,7 @@ export function ZoneMatch3D({
   // Your home stadium (the profile's pick), drawn in as much detail as the device's 3D tier allows.
   const homeTheme = useMyStadium().theme?.stadium ?? null;
   const kit = useHomeGround();
+  const ready = useGroundSettled(kit);
   const detail = useRef<ThemeDetail | null>(null);
   const stadium = useMemo(() => {
     if (!homeTheme) return null;
@@ -277,7 +279,7 @@ export function ZoneMatch3D({
     return { theme: homeTheme, detail: detail.current, kit };
   }, [homeTheme, kit]);
   // The sky shot labels each ball itself: the nameplates step out of its sky.
-  return <ZoneMatch3DView input={input} fx={fx} player={player} opponent={opponent} insets={insets} fallback={fallback} plates={state.battleStep !== 'numericReveal' && !replay} swapSides={swapSides} underlay={underlay} teams={teams} crowd={crowd} clock={replay} stadium={stadium} ready={kit !== undefined} score={state.score} />;
+  return <ZoneMatch3DView input={input} fx={fx} player={player} opponent={opponent} insets={insets} fallback={fallback} plates={state.battleStep !== 'numericReveal' && !replay} swapSides={swapSides} underlay={underlay} teams={teams} crowd={crowd} clock={replay} stadium={stadium} ready={ready} score={state.score} />;
 }
 
 /** The 3D view from the director's input and the card effects directly (the match above; the dev animation lab). */

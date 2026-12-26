@@ -21,7 +21,7 @@ import type { PlayerTitleValue } from '@/features/flair/catalog';
 import type { StandTeams } from '@/features/stadium/Stadium3D';
 import type { StadiumTheme } from '@/features/stadium/theme';
 import type { SeatMoments } from '@/features/zone-match/dark-arts/moments';
-import { useGroundKit } from '@/features/stadium/ground/load';
+import { useGroundKit, useGroundSettled } from '@/features/stadium/ground/load';
 import type { StageShot } from './stageExtras';
 import { StageSetContext, createStageSetLink, type StageSetLayout } from './set/stageSet';
 import type { AvatarCustomization } from '@/types/game';
@@ -468,7 +468,8 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
   const timed = useCadenceReady();
   // Your home stadium as the real ground it is modelled on (not on the weakest tier); the scene waits for its code.
   const kit = useGroundKit((shownTier === 'high' || shownTier === 'medium') && arena !== 'futsal' && theme?.stadium ? theme.id : null);
-  const live3d = timed && shownTier !== null && shownTier !== '2d' && root.w > 0 && kit !== undefined;
+  const groundReady = useGroundSettled(kit);
+  const live3d = timed && shownTier !== null && shownTier !== '2d' && root.w > 0 && groundReady;
 
   return (
     <div ref={rootRef} className="relative h-dvh w-full overflow-hidden bg-surface-page font-poppins text-white" data-match-stage={mode} data-stage-painted={painted ? 'yes' : 'no'} data-stage-tier={shownTier ?? ''}>

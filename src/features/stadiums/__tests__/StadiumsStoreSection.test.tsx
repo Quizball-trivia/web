@@ -6,6 +6,7 @@ const h = vi.hoisted(() => ({
   set: vi.fn(),
   loadout: { enabled: true, stadium: { equipped: "tbilisi", owned: ["tbilisi"] } },
   wallet: { coins: 9000 },
+  price: 8000,
 }));
 
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ t: (key: string) => key, locale: "en" }) }));
@@ -16,7 +17,7 @@ vi.mock("@/features/flair/api", () => ({
 }));
 vi.mock("@/lib/queries/store.queries", () => ({
   useStoreWallet: () => ({ data: h.wallet }),
-  useStoreProducts: () => ({ isLoading: false, data: { items: ["tbilisi", "madrid"].map((id) => ({ type: "cosmetic", slug: `stadium_${id}`, priceCents: 8000, name: { en: id }, metadata: { game: "profile", slot: "stadium", itemId: id } })) } }),
+  useStoreProducts: () => ({ isLoading: false, data: { items: ["tbilisi", "madrid"].map((id) => ({ type: "cosmetic", slug: `stadium_${id}`, priceCents: h.price, name: { en: id }, metadata: { game: "profile", slot: "stadium", itemId: id } })) } }),
 }));
 vi.mock("@/stores/auth.store", () => ({ useAuthStore: (pick: (s: unknown) => unknown) => pick({ status: "authenticated", user: { id: "u1" } }) }));
 vi.mock("@/features/store/search/StoreSearchProvider", () => ({ SearchItem: ({ children }: { children: React.ReactNode }) => children }));
@@ -32,6 +33,7 @@ describe("StadiumsStoreSection", () => {
     h.buy.mockReset().mockResolvedValue({ ok: true });
     h.set.mockReset().mockResolvedValue({ ok: true });
     h.wallet.coins = 9000;
+    h.price = 8000;
   });
 
   it("shows the ground before buying, then stays on it to equip it", async () => {
@@ -45,6 +47,28 @@ describe("StadiumsStoreSection", () => {
     fireEvent.click(within(document.querySelector(".fixed") as HTMLElement).getByText("cosmetics.equip"));
     await waitFor(() => expect(h.set).toHaveBeenCalledExactlyOnceWith({ stadium: "madrid" }));
     expect(h.buy).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays yours after the window is closed, before the server's list has been read again", async () => {
+    render(<StadiumsStoreSection />);
+    look("madrid");
+    fireEvent.click(screen.getByText("profile.purchase.confirm"));
+    await waitFor(() => expect(screen.getByTestId("tour").dataset.party).toBe("true"));
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByTestId("tour")).toBeNull());
+    expect(document.querySelector('[data-store-stadium-buy="madrid"]')).toBeNull();
+    look("madrid");
+    expect(screen.queryByText("profile.purchase.confirm")).toBeNull();
+    expect(h.buy).toHaveBeenCalledTimes(1);
+  });
+
+  it("buys at the price it was opened with", async () => {
+    const { rerender } = render(<StadiumsStoreSection />);
+    look("madrid");
+    h.price = 9000;
+    rerender(<StadiumsStoreSection />);
+    fireEvent.click(screen.getByText("profile.purchase.confirm"));
+    await waitFor(() => expect(h.buy).toHaveBeenCalledExactlyOnceWith("stadium_madrid", 8000));
   });
 
   it("never sells an owned stadium again", async () => {

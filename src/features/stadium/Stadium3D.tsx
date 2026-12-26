@@ -9,7 +9,7 @@
  * frame from the scene's per-fan state (CrowdDriver). The stands are one mesh of terrace steps.
  */
 
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CrowdDriver } from './crowdDriver';
@@ -270,7 +270,7 @@ function LedBoards({ clock, sponsors, preview, look, gap }: { clock: () => numbe
   const materials = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const groups = useRef<(THREE.Group | null)[]>([]);
   const faces = useRef<(THREE.Mesh | null)[]>([]);
-  const [shape] = useState(() => ({ lens: boards.map((b) => b.len), height: BOARD_H, faceLen: FACE_LEN, panelsPerFace: 4, texture: boardTexture }));
+  const shape = useMemo(() => ({ lens: boards.map((b) => b.len), height: BOARD_H, faceLen: FACE_LEN, panelsPerFace: 4, texture: boardTexture }), [boards]);
   const ads = useSponsorBoards(sponsors, shape);
   // The Ads site's preview: one creative on every board, all the time (null everywhere else).
   const previewed = usePreviewBoards(preview, shape);
@@ -515,7 +515,7 @@ export const Stadium3D = memo(function Stadium3D({
   }, [driver, places, teams?.yourEnd, kit, onGround]);
   const rows = useMemo(() => Math.ceil(deepestRow(driver.crowd) / (TERRACE.row / TERRACE.gain)) + 1, [driver]);
   const terraceTheme = useMemo(() => (theme ? { seats: theme.seats, profile } : null), [theme, profile]);
-  const terraces = useMemo(() => terraceGeometry(rows, skipNear, isNight, terraceTheme), [rows, skipNear, isNight, terraceTheme]);
+  const terraces = useMemo(() => (ground ? null : terraceGeometry(rows, skipNear, isNight, terraceTheme)), [ground, rows, skipNear, isNight, terraceTheme]);
   const shaped = theme !== null && detail !== 'colors';
   const outside = useMemo<ExteriorOptions | undefined>(
     () => (ground ? { ...exteriorOptions, roof: 'none', time: timeOfDay } : shaped ? { ...exteriorOptions, profile, roof: theme.floodlights === 'masts' ? 'none' : 'lamps', time: timeOfDay } : time ? { ...exteriorOptions, time } : exteriorOptions),
@@ -543,7 +543,7 @@ export const Stadium3D = memo(function Stadium3D({
   const flashMap = useMemo(() => (exterior ? glowTexture() : null), [exterior]);
   useEffect(() => () => flashMap?.dispose(), [flashMap]);
   const flashes = useRef<{ fan: Int32Array; at: Float32Array } | null>(null);
-  useEffect(() => () => terraces.dispose(), [terraces]);
+  useEffect(() => () => terraces?.dispose(), [terraces]);
   const meshes = useRef<Partial<Record<Part, THREE.InstancedMesh | null>>>({});
   // Filling up: each fan's own mark (0–1, scattered round the bowl) and when he arrived (−1: not yet).
   const arrivalsRef = useRef<{ at: Float32Array; mark: Float32Array; started: boolean } | null>(null);
@@ -823,7 +823,19 @@ export const Stadium3D = memo(function Stadium3D({
           bob = 0.16 * Math.abs(Math.sin(u * Math.PI * 5)) * (1 - u);
         }
       }
-      const hidden = !seated || gone[i] === 1 || (!!fill && !atlasReady.current) || (scale <= 0.001 && !ground) || ((skipNear || nearOn) && places.nz[i] > NEAR_NZ) || (cutaway && -Math.sin(places.yaw[i]) * camX - Math.cos(places.yaw[i]) * camZ > CUT_DOT);
+      const cutAway = cutaway && -Math.sin(places.yaw[i]) * camX - Math.cos(places.yaw[i]) * camZ > CUT_DOT;
+      const hidden = !seated || gone[i] === 1 || (!!fill && !atlasReady.current) || (scale <= 0.001 && !ground) || ((skipNear || nearOn) && places.nz[i] > NEAR_NZ) || cutAway;
+      // A coloured fan (mosaics, text walls) holds a card of that colour in front of his face, facing the pitch. At a
+      // ground the far stand's cards make one whole sheet: over an aisle or an empty seat too.
+      const holds = st.shape[i] === SHAPE_CARD || st.color[i] !== 0;
+      const sheeted = holds && seated && !cutAway && onGround !== null && onGround.tifo.w[i] > 0;
+      if (sheeted) {
+        const { x: cx, y: cy, z: cz, w, h } = onGround.tifo;
+        const face = places.yaw[i];
+        _q.setFromEuler(_e.set(-0.08 + 0.06 * Math.sin(now * 7 + driver.crowd.seed[i]), face, 0));
+        _m.compose(_p.set(cx[i] + Math.sin(face) * 0.12, cy[i] + CARD.at + Math.max(-0.4, -st.oy[i] * OFFSET_TO_WORLD.up) * h[i], cz[i] + Math.cos(face) * 0.12), _q, _s.set(w[i], h[i], 1));
+        place('card', _m, _c.copy(colour(d, table, i)).multiplyScalar(lit));
+      }
       if (hidden) {
         if (shown.lit[i] !== -1) {
           shown.lit[i] = -1;
@@ -864,8 +876,7 @@ export const Stadium3D = memo(function Stadium3D({
           posesChanged = true;
         }
       }
-      // A coloured fan (mosaics, text walls) holds a card of that colour in front of his face, facing the pitch.
-      if (st.shape[i] === SHAPE_CARD || st.color[i] !== 0) {
+      if (holds && !sheeted) {
         const flutter = 0.06 * Math.sin(now * 7 + driver.crowd.seed[i]);
         _q.setFromEuler(_e.set(-0.08 + flutter, yaw, 0));
         _m.compose(_p.set(x + Math.sin(yaw) * 0.12, places.y[i] + CARD.at + lift, z + Math.cos(yaw) * 0.12), _q, _s.set(1, 1, 1));
@@ -977,7 +988,7 @@ export const Stadium3D = memo(function Stadium3D({
 
   return (
     <group>
-      {kit && onGround ? <kit.Shell ground={kit.ground} places={onGround} map={sheet} live={groundLive} clock={clock} cut={cut} away={teams?.colors.them ?? null} yourEnd={teams?.yourEnd ?? 1} score={score} /> : <mesh geometry={terraces} material={terraceMaterial} receiveShadow />}
+      {kit && onGround ? <kit.Shell ground={kit.ground} places={onGround} map={sheet} live={groundLive} clock={clock} cut={cut} away={teams?.colors.them ?? null} yourEnd={teams?.yourEnd ?? 1} score={score} /> : terraces && <mesh geometry={terraces} material={terraceMaterial} receiveShadow />}
       {exterior && (
         <instancedMesh
           ref={(mesh) => {
@@ -989,8 +1000,7 @@ export const Stadium3D = memo(function Stadium3D({
           <meshBasicMaterial map={flashMap} color="#f4f8ff" transparent opacity={0.95} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
         </instancedMesh>
       )}
-      {/* Keyed: the sponsor boards count and size their boards once, and a home ground's tunnel splits one in two. */}
-      <LedBoards key={kit?.ground.id ?? 'plain'} clock={clock} sponsors={sponsors} preview={sponsorPreview} look={kit?.ground.side.boards} gap={kit?.gap} />
+      <LedBoards clock={clock} sponsors={sponsors} preview={sponsorPreview} look={kit?.ground.side.boards} gap={kit?.gap} />
       {exterior && <StadiumExterior rows={rows} glow={glow} options={outside} />}
       {shaped && <ThemeShell theme={theme} detail={detail} rows={rows} profile={profile} night={isNight} hideNear={skipNear} cut={cutaway || nearFade ? cut : null} />}
       <group ref={crowdGroup}>

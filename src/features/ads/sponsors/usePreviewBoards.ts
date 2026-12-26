@@ -5,7 +5,7 @@
  * (`sponsorFace`), on every board, all the time. Nothing is fetched and nothing is counted.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { sponsorFace } from './boardPanels';
 import type { SponsorSlot } from './feed';
@@ -74,7 +74,7 @@ function createPreview(shape: BoardShape) {
 export type PreviewBoards = Pick<ReturnType<typeof createPreview>, 'frame'>;
 
 export function usePreviewBoards(preview: BoardPreview | null | undefined, shape: BoardShape): PreviewBoards {
-  const [runtime] = useState(() => createPreview(shape));
+  const runtime = useMemo(() => createPreview(shape), [shape]);
   const on = !!preview;
   const text = preview?.text ?? '';
   const line = preview?.line ?? '';

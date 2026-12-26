@@ -62,12 +62,15 @@ export function StadiumsStoreSection() {
   const { buy, busy } = useBuyProfileItem();
   const { set, busy: saving } = useSetIdentityLoadout();
   const { data: wallet } = useStoreWallet({ enabled: signedIn });
-  /** The stadium whose window is open; `boughtAt`: bought in it just now (performance.now()). */
-  const [open, setOpen] = useState<{ id: HomeStadiumId; boughtAt?: number } | null>(null);
+  const userId = useAuthStore((s) => s.user?.id);
+  /** The stadium whose window is open, at the price it was opened with; `boughtAt`: bought in it just now (performance.now()). */
+  const [open, setOpen] = useState<{ id: HomeStadiumId; sale: { slug: string; price: number } | null; boughtAt?: number } | null>(null);
+  /** Bought here by this account: yours at once, before the loadout has been read again. */
+  const [bought, setBought] = useState<{ by?: string; ids: HomeStadiumId[] }>({ ids: [] });
 
   const local = useStadiumPreview(loadout?.enabled === false);
   const mine = local ?? stadiumLoadout(loadout);
-  const owned = new Set(mine.owned);
+  const owned = new Set([...mine.owned, ...(bought.by === userId ? bought.ids : [])]);
   // Sold ones (and any owned ones), in the catalogue's order: cheapest tier first.
   const stadiums = STADIUMS.filter((s) => owned.has(s.id) || catalogue[s.id]);
   const { isLoading } = useStoreProducts();
@@ -97,8 +100,12 @@ export function StadiumsStoreSection() {
     toast.success(t("store.equipped", { name: stadiumName(id, locale, catalogue[id]) }));
   };
 
-  const onSale = open ? catalogue[open.id] : undefined;
-  const yours = !!open && (owned.has(open.id) || open.boughtAt !== undefined);
+  const look = (id: HomeStadiumId) => {
+    const product = catalogue[id];
+    setOpen({ id, sale: product ? { slug: product.slug, price: product.price } : null });
+  };
+  const onSale = open?.sale;
+  const yours = !!open && owned.has(open.id);
   const affordable = yours || !onSale || wallet == null || wallet.coins >= onSale.price;
 
   const confirm = async () => {
@@ -116,6 +123,7 @@ export function StadiumsStoreSection() {
       return;
     }
     toast.success(t("store.purchaseCompleted"));
+    setBought((now) => ({ by: userId, ids: [...(now.by === userId ? now.ids : []), open.id] }));
     // The window stays: the crowd celebrates in your new ground, and it is one tap to play in it.
     setOpen((now) => (now?.id === open.id ? { ...now, boughtAt: performance.now() } : now));
   };
@@ -141,7 +149,7 @@ export function StadiumsStoreSection() {
                 data-store-stadium={def.id}
               >
                 <RarityDot rarity={rarity} label={t(`store.rarity.${rarity}` as MessageKey)} className="ring-1 ring-black/30" />
-                <button type="button" onClick={() => setOpen({ id: def.id })} aria-label={name} data-store-stadium-look={def.id}
+                <button type="button" onClick={() => look(def.id)} aria-label={name} data-store-stadium-look={def.id}
                   className={cn("group relative block aspect-[400/240] w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white", afford.art)}>
                   <StadiumPhoto id={def.id} className="transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:transition-none" />
                 </button>
@@ -157,7 +165,7 @@ export function StadiumsStoreSection() {
                       {t("cosmetics.equip")}
                     </button>
                   ) : product ? (
-                    <BuyButton price={product.price} coins={wallet?.coins} disabled={busy || !signedIn} onClick={() => setOpen({ id: def.id })}
+                    <BuyButton price={product.price} coins={wallet?.coins} disabled={busy || !signedIn} onClick={() => look(def.id)}
                       style={{ ...HEADER, ...BUY }} data-store-stadium-buy={def.id} label={name} />
                   ) : null}
                 </div>
@@ -174,11 +182,11 @@ export function StadiumsStoreSection() {
         }}
         onConfirm={() => void confirm()}
         isPending={busy || saving}
-        name={open ? stadiumName(open.id, locale, onSale) : ""}
+        name={open ? stadiumName(open.id, locale, catalogue[open.id]) : ""}
         price={onSale && !yours ? onSale.price.toLocaleString(locale) : ""}
         confirmLabel={yours ? t(mine.equipped === open?.id ? "cosmetics.equipped" : "cosmetics.equip") : undefined}
         priceInCoins
-        preview={open ? <StadiumTour key={open.id} id={open.id} name={stadiumName(open.id, locale, onSale)} partyAt={open.boughtAt} /> : undefined}
+        preview={open ? <StadiumTour key={open.id} id={open.id} name={stadiumName(open.id, locale, catalogue[open.id])} partyAt={open.boughtAt} /> : undefined}
         affordable={affordable}
       />
     </section>
