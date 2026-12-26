@@ -6,12 +6,12 @@ import { TOXIC_CELEBRATIONS, TOXIC_EMOTES, TOXIC_ITEMS, TOXIC_REEL, TOXIC_SHELF,
 import { clearToxicInterest, freshInterest, noteToxicInterest } from '../interest';
 
 describe('the Toxic Cards', () => {
-  it('are 29 celebrations and 29 emotes in 33 items, each once', () => {
-    expect(TOXIC_CELEBRATIONS).toBe(29);
+  it('are 17 celebrations and 29 emotes in 21 items, each once', () => {
+    expect(TOXIC_CELEBRATIONS).toBe(17);
     expect(TOXIC_EMOTES).toBe(29);
-    expect(TOXIC_SHELF['toxic-goals']).toHaveLength(12);
-    expect(TOXIC_ITEMS).toHaveLength(33);
-    expect(new Set(TOXIC_ITEMS.map((item) => item.slug)).size).toBe(33);
+    expect(TOXIC_SHELF['toxic-celebrations']).toHaveLength(17);
+    expect(TOXIC_ITEMS).toHaveLength(21);
+    expect(new Set(TOXIC_ITEMS.map((item) => item.slug)).size).toBe(21);
   });
 
   it('every celebration has its recorded clip and still', () => {

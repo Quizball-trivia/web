@@ -21,12 +21,12 @@ const SPLIT_TITLE: Record<string, MessageKey> = {
 };
 
 /**
- * The Store's tabs, in this order: the toxic celebrations, every other animation together, the emotes (owner 12-26:
- * three separate things), then what the player wears and plays with, and Cup Draw or the Shmanini packs while they are on. Coins and bundles are not in them (owner 12-21): what is sold for real money is
- * always on top of the page. `icon`: the section whose icon stands for the group.
+ * The Store's tabs, in this order: the Toxic Cards (their celebrations, and the emotes `under` them), every other
+ * animation together, the emotes on their own (owner 12-26), then what the player wears and plays with, and Cup Draw or the Shmanini packs while they are on. Coins and bundles are not in them (owner 12-21): what is sold for real money is
+ * always on top of the page. `icon`: the section whose icon stands for the group; `under`: another tab's section shown below this one's.
  */
-const GROUPS: ReadonlyArray<{ id: string; title: MessageKey; icon: string; ids: readonly string[] }> = [
-  { id: "toxic", title: "store.dressingRoom.toxic", icon: "toxic", ids: ["toxic-goals", "toxic-moments"] },
+const GROUPS: ReadonlyArray<{ id: string; title: MessageKey; icon: string; ids: readonly string[]; under?: string }> = [
+  { id: "toxic", title: "store.dressingRoom.toxic", icon: "toxic", ids: ["toxic-celebrations"], under: "toxic-emotes" },
   { id: "celebrations", title: "cosmetics.celebrationsTitle", icon: "celebrations", ids: ["celebrations", "tifos", "card-animations"] },
   { id: "emotes", title: "emotes.title", icon: "toxic-emotes", ids: ["toxic-emotes"] },
   { id: "kitBag", title: "store.dressingRoom.kitBag", icon: "jerseys", ids: ["jerseys", "shorts", "socks", "boots"] },
@@ -164,7 +164,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
             </nav>
           )}
           <div className={cn("min-w-0", !searching && "mt-6", css.compact, css.row3, searching && "space-y-12")} data-dressing-section={searching ? "search" : shown}>
-            {searching ? all.filter((id) => !outsideSearch.has(id)).map((id) => <Fragment key={id}>{sections[id]}</Fragment>) : shown && sections[shown]}
+            {searching ? all.filter((id) => !outsideSearch.has(id)).map((id) => <Fragment key={id}>{sections[id]}</Fragment>) : shown && <>{sections[shown]}{group?.under && present.has(group.under) && <div className="mt-10">{sections[group.under]}</div>}</>}
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 /** The open section of the Store lives in the address (`/store#balls`). */
 
-/** Old whole-group links land on a slot of the group. */
-export const STORE_ALIAS: Record<string, string> = { kit: "boots", accessories: "earwear", toxic: "toxic-goals" };
+/** Old links: a whole group lands on a slot of it, the two toxic shelves on the one they became. */
+export const STORE_ALIAS: Record<string, string> = { kit: "boots", accessories: "earwear", toxic: "toxic-celebrations", "toxic-goals": "toxic-celebrations", "toxic-moments": "toxic-celebrations" };
 const HASH_EVENT = "dressing-room:hash";
 
 export const subscribeStoreHash = (onChange: () => void) => {

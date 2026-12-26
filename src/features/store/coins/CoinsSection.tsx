@@ -411,7 +411,7 @@ function useShop() {
     const rest = new URLSearchParams(params.toString());
     rest.delete("offer");
     const query = rest.toString();
-    router.replace(`${pathname}${query ? `?${query}` : ""}${offer?.claimed && wantedChest?.tier === "toxic_cards" ? "#toxic-goals" : ""}`, { scroll: false });
+    router.replace(`${pathname}${query ? `?${query}` : ""}${offer?.claimed && wantedChest?.tier === "toxic_cards" ? "#toxic" : ""}`, { scroll: false });
   });
   useEffect(() => {
     if (settled) openWanted();

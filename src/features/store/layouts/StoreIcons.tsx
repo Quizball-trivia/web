@@ -180,6 +180,6 @@ export const STORE_ICON: Record<string, (p: P) => React.JSX.Element> = {
   facialHair: FacialHairIcon, glasses: GlassesIcon, headwear: CapIcon, earwear: EarringIcon, accessories: EarringIcon,
   armwear: ArmbandIcon, wristwear: WristbandIcon, facePaint: FacePaintIcon, frames: FrameIcon,
   "card-animations": CardMoveIcon, balls: BallIcon, celebrations: CelebrationIcon, tifos: TifoIcon, stadiums: StadiumIcon,
-  toxic: ToxicIcon, "toxic-goals": CelebrationIcon, "toxic-moments": WhistleIcon, "toxic-emotes": EmoteIcon,
+  toxic: ToxicIcon, "toxic-celebrations": CelebrationIcon, "toxic-emotes": EmoteIcon,
   coins: CoinsIcon, kit: BootsIcon,
 };

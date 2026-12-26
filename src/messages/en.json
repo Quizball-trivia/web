@@ -233,10 +233,7 @@
         "faces": "Faces"
       },
       "tagline": "{celebrations} celebrations. {emotes} emotes. Zero respect.",
-      "goals": "After a goal",
-      "goalsSub": "You score in Kickoff, your rival suffers. Equip one.",
-      "moments": "Big moments",
-      "momentsSub": "Yours play by themselves when the moment comes.",
+      "celebrationsSub": "Your rival is in every one of them. Each card says when it plays.",
       "emotesSub": "Send them in any ranked match. Your rival reads them in their own language.",
       "onGoal": "When you score",
       "lines": "{count} emotes",
@@ -1767,7 +1764,7 @@
     "toastLobbyError": "Something went wrong in the room. Please try again.",
     "toastLobbyClosed": "That lobby just closed. Lobby list refreshed.",
     "toastOpponentLeft": "Opponent left the lobby.",
-    "roomCodeChanged": "The room is private now. The old code and link no longer work, so share the new ones.",
+    "roomCodeChanged": "The room has a new code. The old link no longer works.",
     "toastRoomCodeCopied": "Room Code copied!",
     "toastMatchStartTooLong": "Match start is taking too long. Please try again.",
     "toastLeftPreviousLobby": "Left previous lobby. Try joining again.",
@@ -1882,7 +1879,6 @@
     "auctionSilentOff": "Off",
     "inviteKickedTitle": "The host removed you from this room",
     "inviteKickedDescription": "You can come back only if the host invites you again.",
-    "roomCodeChanged": "The room has a new code. The old link no longer works.",
     "inviteOldLinkOwnRoom": "That link no longer works. This is the room you're in."
   },
   "possession": {

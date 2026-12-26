@@ -31,8 +31,7 @@ import type { ItemRarity } from "../rarity";
  */
 export const STORE_SECTION_TITLE = {
   coins: "store.coinsTitle",
-  "toxic-goals": "store.toxic.goals",
-  "toxic-moments": "store.toxic.moments",
+  "toxic-celebrations": "cosmetics.celebrationsTitle",
   "toxic-emotes": "emotes.title",
   frames: "wlRewards.framesTab",
   celebrations: "cosmetics.celebrationsTitle",

@@ -26,7 +26,7 @@ export function StoreOffers({ className }: { className?: string }) {
   return (
     <section id="coins" aria-label={t("store.rm.title")} className={cn("scroll-mt-44 md:scroll-mt-28", className)} data-store-offers data-rm-tier={shop.offers?.tier ?? ""}>
       <OfferRows chests={shop.chests} packs={shop.packs} offerBySlug={shop.offerBySlug} price={shop.buyLabel} disabled={shop.unavailable}
-        onChest={(chest, offer) => (offer?.claimed && chest.tier === "toxic_cards" ? openStoreSection("toxic-goals") : shop.open(offer && !offer.claimed ? { kind: "chest", chest, offer } : null))}
+        onChest={(chest, offer) => (offer?.claimed && chest.tier === "toxic_cards" ? openStoreSection("toxic") : shop.open(offer && !offer.claimed ? { kind: "chest", chest, offer } : null))}
         onPack={(pack, offer) => shop.open(offer ? { kind: "pack", pack, offer } : null)} />
     </section>
   );

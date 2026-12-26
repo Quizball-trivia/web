@@ -1,4 +1,4 @@
-/** Dev pages: `?art=all`, or the celebrations to play by id (`?art=moneyrain,caught`), for every seat on the page. */
+/** Dev pages: `?art=all`, or the celebrations to play by id (`?art=stamp,clown`), for every seat on the page. */
 
 import { useSyncExternalStore } from 'react';
 import { MOMENTS, MOMENT_IDS, type SeatMoments } from './moments';

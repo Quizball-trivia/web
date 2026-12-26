@@ -218,7 +218,7 @@ function Stages() {
   const league = startOf(matchdays + 1);
 
   const [withEmotes, setWithEmotes] = useState(false);
-  // `?art=moneyrain,benchdance`: the celebrations every manager has here; `?art=all` for all of them.
+  // `?art=stamp,clown`: the celebrations every manager has here; `?art=all` for all of them.
   const arts = useDevMoments();
   const state = useMemo<Auction2State>(() => ({
     matchId: 'dev', version: 1, phase: 'tournament', formation: '4-3-3',

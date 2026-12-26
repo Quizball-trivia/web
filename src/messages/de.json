@@ -233,10 +233,7 @@
         "faces": "Gesichter"
       },
       "tagline": "{celebrations} Jubel. {emotes} Emotes. Null Respekt.",
-      "goals": "Nach dem Tor",
-      "goalsSub": "Du triffst in Kickoff, dein Gegner leidet. Leg einen an.",
-      "moments": "Große Momente",
-      "momentsSub": "Deine spielen von selbst, wenn der Moment kommt.",
+      "celebrationsSub": "Dein Gegner ist immer mittendrin. Wann es läuft, steht auf der Karte.",
       "emotesSub": "Schick sie in jedem Ranglistenspiel. Dein Gegner liest sie in seiner Sprache.",
       "onGoal": "Wenn du triffst",
       "lines": "{count} Emotes",
@@ -1767,7 +1764,7 @@
     "toastLobbyError": "Im Raum ist ein Fehler aufgetreten. Bitte versuche es erneut.",
     "toastLobbyClosed": "Diese Lobby wurde gerade geschlossen. Die Lobby-Liste wurde aktualisiert.",
     "toastOpponentLeft": "Dein Gegner hat die Lobby verlassen.",
-    "roomCodeChanged": "Der Raum ist jetzt privat. Der alte Code und Link funktionieren nicht mehr, teile die neuen.",
+    "roomCodeChanged": "Der Raum hat einen neuen Code. Der alte Link funktioniert nicht mehr.",
     "toastRoomCodeCopied": "Raumcode kopiert!",
     "toastMatchStartTooLong": "Der Match-Start dauert zu lange. Bitte versuche es erneut.",
     "toastLeftPreviousLobby": "Vorherige Lobby verlassen. Versuche erneut beizutreten.",
@@ -1882,7 +1879,6 @@
     "auctionSilentOff": "Aus",
     "inviteKickedTitle": "Der Gastgeber hat dich aus diesem Raum entfernt",
     "inviteKickedDescription": "Du kannst nur zurückkommen, wenn dich der Gastgeber wieder einlädt.",
-    "roomCodeChanged": "Der Raum hat einen neuen Code. Der alte Link funktioniert nicht mehr.",
     "inviteOldLinkOwnRoom": "Dieser Link funktioniert nicht mehr. Das ist der Raum, in dem du gerade bist."
   },
   "possession": {

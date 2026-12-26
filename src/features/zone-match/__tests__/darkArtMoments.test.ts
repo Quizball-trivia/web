@@ -49,21 +49,24 @@ describe('the Dark Arts by moment', () => {
   });
 
   it('picks the same one on every screen, takes turns, and plays the equipped one', () => {
-    const all = { auctionWon: [...MOMENTS.auctionWon] };
-    const seen = new Set(Array.from({ length: 40 }, (_, i) => pickMoment(all, 'auctionWon', `lot-${i}`)));
-    expect([...seen].sort()).toEqual([...MOMENTS.auctionWon].sort());
-    expect(pickMoment({ ...all }, 'auctionWon', 'lot-7')).toBe(pickMoment(all, 'auctionWon', 'lot-7'));
-    expect(pickMoment({ auctionWon: ['hammertime'] }, 'auctionWon', 'any')).toBe('hammertime');
-    expect(pickMoment({ auctionWon: ['from-the-future'] }, 'auctionWon', 'any')).toBeNull();
+    const all = { gridSquare: [...MOMENTS.gridSquare] };
+    const seen = new Set(Array.from({ length: 40 }, (_, i) => pickMoment(all, 'gridSquare', `claim-${i}`)));
+    expect([...seen].sort()).toEqual([...MOMENTS.gridSquare].sort());
+    expect(pickMoment({ ...all }, 'gridSquare', 'claim-7')).toBe(pickMoment(all, 'gridSquare', 'claim-7'));
+    expect(pickMoment({ gridSquare: ['undernose'] }, 'gridSquare', 'any')).toBe('undernose');
+    expect(pickMoment({ gridSquare: ['from-the-future'] }, 'gridSquare', 'any')).toBeNull();
+    // Bought before it was dropped (owner 12-26): it plays no more.
+    expect(pickMoment({ auctionWon: ['moneyrain'], kickoffWon: ['pramexit'] }, 'auctionWon', 'any')).toBeNull();
     expect(pickMoment(null, 'gridWon', 'any')).toBeNull();
   });
 
   it('offers in the editor only what this build can play', () => {
     expect(playableSlots([
-      { moment: 'auctionWon', owned: ['moneyrain', 'from-the-future'], pick: 'from-the-future' },
+      { moment: 'gridSquare', owned: ['stamp', 'from-the-future'], pick: 'from-the-future' },
+      { moment: 'auctionWon', owned: ['moneyrain'], pick: null },
       { moment: 'gridMiss', owned: [], pick: null },
       { moment: 'half-time', owned: ['stamp'], pick: null },
-    ])).toEqual([{ moment: 'auctionWon', owned: ['moneyrain'], pick: null }]);
+    ])).toEqual([{ moment: 'gridSquare', owned: ['stamp'], pick: null }]);
   });
 });
 
