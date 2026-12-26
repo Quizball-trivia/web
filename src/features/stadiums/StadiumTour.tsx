@@ -36,7 +36,7 @@ export function StadiumTour({ id, name, partyAt = 0 }: { id: HomeStadiumId; name
         <StadiumPhoto id={id} size="wide" title={name} />
         {kit && (
           <SceneGuard onFail={() => setFailed(true)} className={cn("absolute inset-0 cursor-grab transition-opacity duration-300 active:cursor-grabbing", !painted && "pointer-events-none opacity-0")}>
-            <div className="h-full w-full rounded-[16px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white" tabIndex={0} role="group" aria-label={`${name}: ${t("store.stadiumLook")}`} data-look-round>
+            <div className="h-full w-full rounded-[16px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white" tabIndex={painted ? 0 : -1} role="group" aria-label={`${name}: ${t("store.stadiumLook")}`} data-look-round>
               <kit.Tour kit={kit} view={view} partyAt={partyAt} onPainted={() => setPainted(true)} />
             </div>
           </SceneGuard>
