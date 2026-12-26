@@ -202,7 +202,7 @@ export type Quote = {
 /** `spendCents` is what the day's impressions cost at their prices per 1,000, before the budget's cap. */
 export type ReportDay = { day: string; impressions: number; shows: number; secondsInView: number; clicks: number; spendCents: number };
 export type ReportSplit = { key: string; impressions: number };
-/** A split that carries money: by country and by placement. */
+/** A split that carries money: by country and by placement. `cpmCents` is the price fixed at submit, averaged by budget when the row covers several; what was paid per 1,000 is `spentCents` over `impressions`. */
 export type ReportSpendSplit = ReportSplit & { spentCents: number; cpmCents: number };
 export type PaceState = "ahead" | "on_track" | "behind" | "not_started" | "finished";
 export type Report = {

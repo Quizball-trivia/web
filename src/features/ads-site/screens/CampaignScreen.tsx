@@ -22,6 +22,14 @@ const REPORTED = ["running", "paused", "done"];
 const hasReport = (campaign: Campaign) => REPORTED.includes(campaign.status) || (campaign.status === "cancelled" && (campaign.impressions > 0 || campaign.spentCents > 0));
 /** Under 1,000 impressions a price per 1,000 is noise. */
 const MIN_FOR_CPM = 1000;
+/** A row of a breakdown shows what was paid per 1,000 once it has this many impressions. */
+const MIN_FOR_ROW_CPM = 100;
+/**
+ * What a row of a breakdown paid per 1,000: its spend over its counted impressions. The API's `cpmCents` for a row is
+ * the price fixed at submit (averaged by budget when the row covers several prices), which is not what was paid when
+ * part of the row delivered nothing or went past its budget.
+ */
+const paidPer1000 = (row: ReportSpendSplit): number => (row.impressions >= MIN_FOR_ROW_CPM && row.spentCents > 0 ? Math.round((row.spentCents * 1000) / row.impressions) : 0);
 
 function downloadCsv(name: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
@@ -99,10 +107,10 @@ function SpendTable({ title, first, rows, name }: { title: string; first: string
       <div className="cardhead"><h3>{title}</h3></div>
       {rows.length ? (
         <div className="tblwrap"><table className="fit">
-          <thead><tr><th scope="col">{first}</th><th scope="col" className="r">Viewable impressions</th><th scope="col" className="r">Spent</th><th scope="col" className="r">Per 1,000</th></tr></thead>
+          <thead><tr><th scope="col">{first}</th><th scope="col" className="r">Viewable impressions</th><th scope="col" className="r">Spent</th><th scope="col" className="r">Paid per 1,000</th></tr></thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.key}><td><b>{name(row.key)}</b></td><td className="r">{num(row.impressions)}</td><td className="r">{usd(row.spentCents)}</td><td className="r">{row.cpmCents ? usd(row.cpmCents) : "–"}</td></tr>
+              <tr key={row.key}><td><b>{name(row.key)}</b></td><td className="r">{num(row.impressions)}</td><td className="r">{usd(row.spentCents)}</td><td className="r">{paidPer1000(row) ? usd(paidPer1000(row)) : "–"}</td></tr>
             ))}
           </tbody>
         </table></div>

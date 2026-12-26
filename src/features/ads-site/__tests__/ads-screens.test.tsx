@@ -496,7 +496,8 @@ describe("a campaign and its report", () => {
     pace: { expectedByNow: 5952, delivered: 6032, state: "on_track" }, daysElapsed: 4, daysTotal: 14, daily: [],
     byGame: [], byDevice: [],
     byMarket: [{ key: "tr", impressions: 3900, spentCents: 9360, cpmCents: 2400 }, { key: "br", impressions: 2132, spentCents: 2985, cpmCents: 1400 }],
-    byPlacement: [{ key: "boards", impressions: 6032, spentCents: 12345, cpmCents: 2047 }],
+    // As the API sends it: a row's `cpmCents` is the price fixed at submit, averaged by budget (not what was paid).
+    byPlacement: [{ key: "boards", impressions: 6032, spentCents: 12345, cpmCents: 2100 }],
   };
   const active: AdsSession = { ...signedIn, account: { ...account, advertiser: { ...account.advertiser, status: "active" } } };
 
@@ -519,6 +520,9 @@ describe("a campaign and its report", () => {
     expect(screen.getByRole("img", { name: "24.7% of the budget spent: $123.45 of $500" })).toBeInTheDocument();
     const byCountry = screen.getByRole("heading", { name: "By country" }).closest(".card")!;
     expect(Array.from(byCountry.querySelectorAll("tbody tr")).map((row) => row.textContent)).toEqual(["Türkiye3,900$93.60$24", "Brazil2,132$29.85$14"]);
+    // The last column is what was paid (spend over counted impressions), not the budget-weighted list price the API sends.
+    const byPlacement = screen.getByRole("heading", { name: "By placement" }).closest(".card")!;
+    expect(Array.from(byPlacement.querySelectorAll("tbody tr")).map((row) => row.textContent)).toEqual(["Stadium boards6,032$123.45$20.47"]);
     expect(document.body.textContent).not.toMatch(/promise|shortfall|slot/i);
   });
 
