@@ -2,7 +2,7 @@ import { EMOTES, EMOTE_SETS, type Emote, type EmoteSetId } from '@/features/emot
 import { ART_IDS } from '@/features/zone-match/dark-arts/names';
 import { DARK_ART_GOALS, MOMENTS, MOMENT_TIMING, type Moment } from '@/features/zone-match/dark-arts/moments';
 
-/** The Toxic Cards as the Store sells them (backend 20261226234100_toxic_cards.sql, 20261228110000_toxic_cards_trim.sql). */
+/** The Toxic Cards as the Store sells them (backend 20261226234100_toxic_cards.sql, 20261226240200_toxic_cards_trim.sql). */
 
 export type ToxicArt = (typeof ART_IDS)[number];
 export const isToxicArt = (id: string): id is ToxicArt => (ART_IDS as readonly string[]).includes(id);
