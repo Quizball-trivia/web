@@ -15,7 +15,7 @@ import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop
 import { AuctionScreen } from '@/features/auction/components/shared/AuctionScreen';
 import { myLotStatus, seatOf, squadAverage, squadCount } from '../logic';
 import { WAIT_GAME_LOTS, clockTotalMs, foldCost, lotsToSitOut, paceServer, type RatingBand } from '../pace';
-import { FirstHint, MarketStrip, RatingGame, ReactionBar, RoomNotices, useMutedReactions, useSeatNotices } from './Auction2RoomExtras';
+import { FirstHint, MarketStrip, RatingGame, ReactionBar, RoomNotices, useSeatNotices } from './Auction2RoomExtras';
 import { styleEffect, styleName } from '../managers';
 import { POSITIONS, type Auction2Lot, type Auction2ReactionKind, type Auction2ReactionPayload, type Auction2Seat, type Auction2State } from '../types';
 import { useServerNow } from '../useAuction2Match';
@@ -78,8 +78,6 @@ function BiddingRoom({
   const webgl = useWebGL();
   const lot = state.currentLot;
   const notices = useSeatNotices(state, selfSeat?.seatId ?? null);
-  // Muted on this device: neither the bar nor anybody's reactions are shown.
-  const [muted, mute] = useMutedReactions();
   const [reactOpen, setReactOpen] = useState(false);
   const reacting = paceServer(state) && onReact && selfSeat && !selfSeat.forfeited ? onReact : null;
   // "Guess the rating": only for a manager whose line is full and who has a while to wait. It stays on this screen.
@@ -248,7 +246,7 @@ function BiddingRoom({
             // On a narrow screen the header and the clock; on a wider one the clock is in the controls and the boards may reach the top.
             insetTop={insets.width >= 576 ? (insets.low ? 44 : 16) : 100}
             compact={insets.low}
-            reactions={muted ? undefined : reactions}
+            reactions={reactions}
             photoRef={photoRef}
             photoGone={flying || landed}
             wallSquad={viewedSeat && (
@@ -313,7 +311,7 @@ function BiddingRoom({
               {reacting && (
                 <div className="relative shrink-0">
                   {/* Wide: the whole row. Narrow: one button that opens it over the room. */}
-                  <ReactionBar onReact={reacting} muted={muted} onMuted={mute} owned={emotes} className="hidden @3xl:flex" />
+                  <ReactionBar onReact={reacting} owned={emotes} className="hidden @3xl:flex" />
                   <button
                     type="button"
                     onClick={() => setReactOpen((open) => !open)}
@@ -331,7 +329,7 @@ function BiddingRoom({
                         exit={{ opacity: 0, y: 4 }}
                         className="absolute bottom-full right-0 mb-2 rounded-full border-2 border-white/10 bg-surface-page-alt/95 p-1 shadow-lg @3xl:hidden"
                       >
-                        <ReactionBar onReact={(kind) => { reacting(kind); setReactOpen(false); }} muted={muted} onMuted={mute} owned={emotes} />
+                        <ReactionBar onReact={(kind) => { reacting(kind); setReactOpen(false); }} owned={emotes} />
                       </motion.div>
                     )}
                   </AnimatePresence>

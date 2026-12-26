@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Lightbulb, Lock, Volume2, VolumeX, WifiOff, X } from 'lucide-react';
+import { Check, Lightbulb, Lock, WifiOff, X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { MessageKey } from '@/lib/i18n/messages';
 import { POS_COLORS, poppins } from '@/features/auction/constants/auction.constants';
@@ -14,8 +14,6 @@ import {
   hintSeen,
   ratingInBand,
   markHintSeen,
-  reactionsMuted,
-  setReactionsMuted,
   type HintId,
   type RatingBand,
 } from '../pace';
@@ -71,24 +69,12 @@ export function RatingGame({ lot, picked, onPick }: { lot: Auction2Lot; picked: 
   );
 }
 
-const muteListeners = new Set<() => void>();
-const onMuteChange = (listener: () => void) => { muteListeners.add(listener); return () => { muteListeners.delete(listener); }; };
-
-/** Reactions muted on this device: read from the browser (never on the server), and the same on every screen that asks. */
-export function useMutedReactions(): [boolean, (muted: boolean) => void] {
-  const muted = useSyncExternalStore(onMuteChange, reactionsMuted, () => false);
-  const set = (value: boolean) => { setReactionsMuted(value); for (const listener of muteListeners) listener(); };
-  return [muted, set];
-}
-
 /**
- * The faces and the words everybody has, and the mute switch (an emote he has not got would show locked). A sent reaction
+ * The faces and the words everybody has (an emote he has not got would show locked). A sent reaction
  * locks the row for two seconds: the server takes one in that long.
  */
-export function ReactionBar({ onReact, muted, onMuted, owned, className = '' }: {
+export function ReactionBar({ onReact, owned, className = '' }: {
   onReact: (kind: Auction2ReactionKind) => void;
-  muted: boolean;
-  onMuted: (muted: boolean) => void;
   /** Everything this manager may send, once he has bought any. */
   owned?: readonly Auction2ReactionKind[];
   className?: string;
@@ -135,16 +121,6 @@ export function ReactionBar({ onReact, muted, onMuted, owned, className = '' }: 
           </motion.button>
         );
       })}
-      <button
-        type="button"
-        onClick={() => onMuted(!muted)}
-        aria-pressed={muted}
-        aria-label={t(muted ? 'auction2.reactUnmute' : 'auction2.reactMute')}
-        title={t(muted ? 'auction2.reactUnmute' : 'auction2.reactMute')}
-        className="grid size-8 shrink-0 place-items-center rounded-full border border-white/10 bg-surface-page-alt/90 text-white/70 transition hover:bg-white/15"
-      >
-        {muted ? <VolumeX className="size-4" aria-hidden="true" /> : <Volume2 className="size-4" aria-hidden="true" />}
-      </button>
       <AnimatePresence>
         {askedLocked > 0 && (
           <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} role="status"

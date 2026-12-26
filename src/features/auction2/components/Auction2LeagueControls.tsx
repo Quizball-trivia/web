@@ -10,7 +10,7 @@ import { useShownReactions } from '../useShownReactions';
 import { LEAGUE_SPEEDS, REACTION_SHOWN_MS } from '../pace';
 import type { Auction2FinishedPayload, Auction2ReactionKind, Auction2ReactionPayload, Auction2State } from '../types';
 import { SeatAvatar } from './Auction2Bits';
-import { ReactionBar, ReactionChip, useMutedReactions } from './Auction2RoomExtras';
+import { ReactionBar, ReactionChip } from './Auction2RoomExtras';
 
 const heavy = { ...poppins, fontWeight: 900 } as const;
 
@@ -24,7 +24,6 @@ export function LeagueControls({ state, selfSeatId, onSpeed, onReact, reactions,
   emotes?: readonly Auction2ReactionKind[];
 }) {
   const { t } = useLocale();
-  const [muted, setMuted] = useMutedReactions();
   const speed = state.tournamentTimeline.speed ?? 1;
   const host = state.friendly ? seatOf(state, state.hostSeatId ?? null) : null;
   const mine = host?.seatId === selfSeatId;
@@ -47,8 +46,8 @@ export function LeagueControls({ state, selfSeatId, onSpeed, onReact, reactions,
       )}
       {onReact && (
         <div className="flex flex-col items-center gap-1.5">
-          <ReactionBar onReact={onReact} muted={muted} onMuted={setMuted} owned={emotes} />
-          {!muted && <LeagueReactions state={state} reactions={reactions} />}
+          <ReactionBar onReact={onReact} owned={emotes} />
+          <LeagueReactions state={state} reactions={reactions} />
         </div>
       )}
     </div>

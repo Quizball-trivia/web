@@ -143,19 +143,11 @@ export function refusalLine(error: { code: string; meta?: Record<string, unknown
 
 // ── Reactions ────────────────────────────────────────────────────────────────
 
-/** The faces are pictures the whole world reads; the calls are words, in the manager's own language, and have to be bought. */
+/** The faces are pictures the whole world reads; the calls are words, in the manager's own language. */
 export const REACTION_FACE: Record<Auction2ReactionKind, string | null> = { applause: '👏', laugh: '😂', shock: '😱', overpaid: null, steal: null };
 export const REACTION_LABEL: Record<Auction2ReactionKind, MessageKey> = {
   applause: 'auction2.reactApplause', laugh: 'auction2.reactLaugh', shock: 'auction2.reactShock', overpaid: 'auction2.reactOverpaid', steal: 'auction2.reactSteal',
 };
-
-const MUTE_KEY = 'auction2:reactions-muted';
-export function reactionsMuted(): boolean {
-  try { return window.localStorage.getItem(MUTE_KEY) === '1'; } catch { return false; }
-}
-export function setReactionsMuted(muted: boolean): void {
-  try { if (muted) window.localStorage.setItem(MUTE_KEY, '1'); else window.localStorage.removeItem(MUTE_KEY); } catch { /* storage unavailable */ }
-}
 
 // ── First-time one-liners ────────────────────────────────────────────────────
 
