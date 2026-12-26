@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Drama, Lightbulb, Volume2, VolumeX, WifiOff, X } from 'lucide-react';
+import { Check, Drama, Lightbulb, MessageSquare, MessageSquareOff, WifiOff, X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { MessageKey } from '@/lib/i18n/messages';
 import { EmoteBubble } from '@/features/emotes/EmoteBubble';
@@ -177,7 +177,7 @@ export function ReactionBar({ onReact, muted, onMuted, owned, matchId, place, op
         title={t(muted ? 'auction2.reactUnmute' : 'auction2.reactMute')}
         className="grid size-8 shrink-0 place-items-center rounded-full border border-white/10 bg-surface-page-alt/90 text-white/70 transition hover:bg-white/15"
       >
-        {muted ? <VolumeX className="size-4" aria-hidden="true" /> : <Volume2 className="size-4" aria-hidden="true" />}
+        {muted ? <MessageSquareOff className="size-4" aria-hidden="true" /> : <MessageSquare className="size-4" aria-hidden="true" />}
       </button>
       <AnimatePresence>
         {trayOpen && hasTray && (

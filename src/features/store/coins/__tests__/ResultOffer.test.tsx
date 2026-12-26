@@ -17,7 +17,7 @@ vi.mock("../realMoney", async (orig) => ({
     { slug: "s3_fan_kit", claimed: mocks.fanClaimed, quote: { priceCents: 299 } }, { slug: "s3_toxic_cards", claimed: mocks.toxicClaimed, quote: { priceCents: 599 } },
   ] } }),
 }));
-vi.mock("../OfferCards", () => ({ PlayerArt: () => null, useLaunchNote: () => null }));
+vi.mock("../OfferCards", () => ({ PlayerArt: () => null, useLaunchNote: () => null, fullPrice: () => null, StruckPrice: () => null }));
 vi.mock("@/features/store/toxic/ToxicReel", () => ({ ToxicReel: () => null }));
 
 const { default: Offer, pickOffer } = await import("../ResultOfferCard");

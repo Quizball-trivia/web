@@ -47,14 +47,14 @@ const PACKS = coinPacksFrom([
 ]);
 
 const OFFERS = new Map<string, RealMoneyOffer>([
-  ...KITS.map((offer) => [offer.slug, { ...offer, launch: { until: "2027-01-07T20:00:00.000Z", thenPriceCents: 499 } }] as const),
+  ...KITS.map((offer) => [offer.slug, { ...offer, quote: { ...offer.quote, priceCents: 299 }, choices: offer.choices?.map((c) => ({ ...c, quote: { ...c.quote, priceCents: 299 } })) ?? null, launch: { until: "2027-01-07T20:00:00.000Z", thenPriceCents: 499 } }] as const),
   [TOXIC_OFFER.slug, TOXIC_OFFER],
   ...PACKS.map(({ slug, coins, priceCents }) => [slug, { slug, quoteHash: slug, claimed: false, choices: null, quote: { productSlug: slug, priceCents, coins, totalCoins: coins, converted: [], kind: "coins", choice: null } } as unknown as RealMoneyOffer] as const),
 ]);
 const CHESTS = chestsFrom(CATALOGUE, OFFERS);
 const TOXIC_CARD = CHESTS.filter((chest) => chest.tier === "toxic_cards");
 const FAN_KITS = CHESTS.filter((chest) => chest.tier === "fan_kit");
-const price = (_: string, cents: number) => `$${(cents / 100).toFixed(2)}`;
+const price = (slug: string, cents: number) => `$${((OFFERS.get(slug)?.quote.priceCents ?? cents) / 100).toFixed(2)}`;
 
 /** /dev/store-bundles: "buying" goes straight to the opening. */
 export function BundleLab() {

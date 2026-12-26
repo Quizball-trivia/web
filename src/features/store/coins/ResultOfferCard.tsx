@@ -14,7 +14,7 @@ import { ToxicReel } from "@/features/store/toxic/ToxicReel";
 import { H, TIER_COLOR, TIER_NAME_KEY } from "./ChestContents";
 import { readStandard } from "./CoinsSection";
 import { useFanKitLook } from "./fanKitLook";
-import { PlayerArt, useLaunchNote } from "./OfferCards";
+import { PlayerArt, StruckPrice, fullPrice, useLaunchNote } from "./OfferCards";
 import { PackLookContext } from "./packLook";
 import { chestsFrom, formatUsd, useRealMoneyOffers, type ChestView, type RealMoneyOffer } from "./realMoney";
 
@@ -66,7 +66,7 @@ export function OfferCard({ chest, offer, why, className }: { chest: ChestView; 
           <span className="text-[12px] font-semibold leading-[1.3] text-white/90 sm:text-[14px]">{t(line)}</span>
           <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="flex min-h-9 items-center gap-1 rounded-[11px] bg-brand-yellow ps-3 pe-2 text-[13px] font-bold text-black sm:text-[14px]">{t("store.offer.see")}<ChevronRight aria-hidden className="size-4 rtl:rotate-180" /></span>
-            <span className="text-[14px] tabular-nums sm:text-[16px]" style={H}>{formatUsd(offer.quote.priceCents)}</span>
+            <span className="flex items-baseline gap-1.5 text-[14px] tabular-nums sm:text-[16px]" style={H}><StruckPrice price={fullPrice(offer)} className="text-[0.85em] text-white/65" />{formatUsd(offer.quote.priceCents)}</span>
           </span>
           {launch && <span className="text-[10px] font-semibold leading-tight text-white/75 sm:text-[11px]">{launch}</span>}
         </span>
