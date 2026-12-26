@@ -23,6 +23,7 @@ import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPa
 import { useRankResult } from "@/features/online-kit/useRankResult";
 import { useStageSet } from "@/features/stage/set/stageSet";
 import { sharedPlayerStage } from "./sharedPlayer.cues";
+import { ReportRow } from "@/features/report";
 
 const RACE_MS = 10_000;
 
@@ -263,6 +264,7 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: SharedPlaye
                 <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full", won ? "bg-brand-green" : "bg-white/15")}>{won ? <Check className="size-3.5" strokeWidth={3} /> : <X className="size-3 text-white/60" />}</span>
                 <span className="min-w-0 flex-1 whitespace-normal [overflow-wrap:anywhere] font-semibold">{r.clubs[0].name} × {r.clubs[1].name}</span>
                 <span className="max-w-[45%] whitespace-normal [overflow-wrap:anywhere] text-end text-xs text-white/65">{r.answers[me] ?? r.answers.find((a) => a !== null) ?? r.examples[0]}</span>
+                <ReportRow round={r.round} className="-my-2 -me-2" />
               </li>
             );
           })}

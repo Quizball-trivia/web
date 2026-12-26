@@ -50,6 +50,7 @@ import { settleOnce, trackMiniGameRoundStarted } from '../analytics/coinGames.an
 import { createRealtimeCommandId } from '@/lib/realtime/command-id';
 import { answerSecondsForQuestion, liveAnswerSeconds } from '../lib/freeKicksTiming';
 import { decimalText, percentText } from "@/lib/i18n/typography";
+import { ReportFlag, numbered } from '@/features/report';
 
 const BALL_URL = '/assets/brand/goal-ball-small.webp';
 const MIN_STAKE = 5;
@@ -303,6 +304,8 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
     topRuns: Array<{ name: string; mult: number }>;
   } | null>(null);
 
+  /** The round on screen, for a report about one of its questions (a sample has none). */
+  const [liveRound, setLiveRound] = useState<string | null>(null);
   const applyLiveState = (state: FreeKicksState) => {
     const prev = liveStateRef.current;
     // Reject regressions: a late response for the same round must never roll
@@ -313,6 +316,7 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
     settleOnce(liveSettledTrackedRef, 'free_kicks', state, state.goals);
     setPot(state.pot_coins);
     setRoundStake(state.stake_coins);
+    setLiveRound(state.round_id);
     setAttack(state.attack);
     setOpenCount(state.open_count);
     setLiveZones(state.open_zones);
@@ -1022,6 +1026,9 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
     </div>
   );
 
+  const liveReport = live && !sample && liveRound && (
+    <ReportFlag key={liveRound} target={{ game: 'free-kicks', place: 'solo', context: liveRound }} locale={miniLocale} items={numbered(attack + 1)} />
+  );
   return (
     <MiniGameShell
       backHref={backHref}
@@ -1468,6 +1475,7 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
               >
                 {t('New round')}
               </button>
+              {liveReport}
             </motion.div>
           )}
 
@@ -1488,6 +1496,7 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
               >
                 {t('New round')}
               </button>
+              {liveReport}
             </motion.div>
           )}
 

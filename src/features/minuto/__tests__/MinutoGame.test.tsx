@@ -20,7 +20,7 @@ vi.mock("@/features/marketing/public/PublicCards", () => ({ PublicCardGrid: () =
 vi.mock("@/features/duel/PlayWithFriendButton", () => ({ PlayWithFriendButton: () => null }));
 vi.mock("../MinutoLeaderboard", () => ({ MinutoLeaderboard: () => null }));
 vi.mock("../minuto.analytics", () => Object.fromEntries(
-  ["trackRoundEnd", "trackRunStart", "trackRunComplete", "trackShare", "trackArchiveOpen", "trackReport", "trackLeaderboardView", "trackActionError", "trackLoadError"].map((name) => [name, vi.fn()]),
+  ["trackRoundEnd", "trackRunStart", "trackRunComplete", "trackShare", "trackArchiveOpen", "trackLeaderboardView", "trackActionError", "trackLoadError"].map((name) => [name, vi.fn()]),
 ));
 
 import { MinutoApiError } from "@/lib/repositories/minuto.repo";

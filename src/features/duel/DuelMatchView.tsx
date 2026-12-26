@@ -25,6 +25,7 @@ import { DuelIntro } from "./DuelIntro";
 import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { seatFriendId } from "@/features/online-kit/SeatFriendButton";
 import { DuelAvatar, seatAvatar } from "./DuelAvatar";
+import { ReportFoot, ReportScope, reportGameOf } from "@/features/report";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 
@@ -238,6 +239,7 @@ function ResultCard({ snapshot, names, copy, locale, onRoom, onExit }: { snapsho
   const result = snapshot.result;
   const me = snapshot.mySeat;
   const rows = reviewRows(snapshot, locale, copy);
+  const game = result && result.reason !== "cancelled" ? reportGameOf(snapshot.game) : null;
   const headline = !result || result.reason === "cancelled" ? copy.result.cancelled
     : result.winnerSeat === null ? copy.result.draw
     : result.winnerSeat === me ? copy.result.win : copy.result.lose;
@@ -250,7 +252,7 @@ function ResultCard({ snapshot, names, copy, locale, onRoom, onExit }: { snapsho
     : result.reason === "disconnect" ? (byMe ? copy.result.youDisconnect : copy.result.disconnect(leftName))
     : result.reason === "cancelled" ? (byMe ? copy.result.youNoShow : copy.result.noShow(leftName)) : null;
   return (
-    <>
+    <ReportScope target={game && { game, place: "duel", context: snapshot.matchId }} locale={locale} typed={snapshot.game === "pistas" || snapshot.game === "ultimo"} rounds={result && result.reason !== "cancelled" ? rows.length : 0}>
     <div aria-hidden className="fixed inset-0 z-50 bg-black/55" />
     <motion.div role="dialog" aria-modal="true" initial={{ y: 40 }} animate={{ y: 0 }}
       className="fixed inset-x-0 bottom-0 z-[51] mx-auto max-h-[min(88dvh,100%)] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface-page px-5 pt-5 text-white shadow-[0_-12px_40px_rgba(0,0,0,0.5)]">
@@ -268,9 +270,10 @@ function ResultCard({ snapshot, names, copy, locale, onRoom, onExit }: { snapsho
       <div className="sticky bottom-0 mt-5 bg-surface-page pt-2 pb-[max(env(safe-area-inset-bottom,0px),20px)]">
         <button type="button" onClick={onRoom} className="h-14 w-full rounded-full bg-brand-green text-base font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>{copy.result.backToRoom}</button>
         <button type="button" onClick={onExit} className="mt-2 h-11 w-full rounded-full bg-white/15 text-sm font-bold uppercase text-white hover:bg-black/15" style={poppins}>{copy.result.exit}</button>
+        <ReportFoot />
       </div>
     </motion.div>
-    </>
+    </ReportScope>
   );
 }
 

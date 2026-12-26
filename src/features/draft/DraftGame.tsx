@@ -20,6 +20,7 @@ import { boardRowsOf } from "./DraftBoardPage";
 import { draftApi, reasonOf, withRetry, type ChallengeView, type DraftToday, type RunEnvelope, type RunKind, type TieResponse } from "./draft.api";
 import { FORMATIONS, SEASON_PACE, matchMs, type ClubSeason, type League, type MatchDay, type Pick, type Variant } from "./draft.rules";
 import type { ChallengeTarget } from "./draft.engine";
+import { ReportFlag } from "@/features/report";
 
 /** At full speed for at least this long, then the reels brake one after the other (DraftReels). */
 const ROLL_MS = 700;
@@ -428,6 +429,7 @@ export function DraftGame({ locale, onExit, onEvent, initialDay, onDay, initialC
               <button type="button" onClick={() => void copyChallengeLink()} className="shrink-0 rounded-lg bg-brand-blue px-3 py-1.5 text-xs font-black uppercase text-white">{copiedUrl === shownLink ? c.shareCopied : c.shareCopy}</button>
             </div>
           )}
+          {boardDay && <ReportFlag target={{ game: "draft", place: "daily", context: boardDay }} locale={locale} className="mx-auto mt-2" />}
           <p role="status" aria-live="polite" className="sr-only">{shownLink && copiedUrl === shownLink ? c.shareCopied : ""}</p>
           {openRival && <TeamSheet c={c} name={openRival.name} slots={slots} picks={openRival.picks} onPlay={() => void playRival()} onClose={() => setOpenRival(null)} />}
         </>

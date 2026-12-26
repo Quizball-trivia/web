@@ -276,6 +276,7 @@ export function FootballLogicGame({
       />
 
       <DailyChallengeCompleteModal
+        attempt={verified?.attempt}
         practice={practice}
         open={finished}
         title={session.title}

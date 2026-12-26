@@ -1002,6 +1002,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
       />
 
       <DailyChallengeCompleteModal
+        attempt={verified?.attempt}
         practice={practice}
         open={finalMoney !== null}
         title={session.title}

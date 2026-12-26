@@ -194,7 +194,7 @@ export function CodenamesEndView({ locale, number, state, guestOnPastBoard, lead
   const found = soloFound(state);
   const total = mineTotal(state);
   return (
-    <DailyEnd game={codenamesDailyGame(locale)} locale={locale} day={state.day} shareText={c.shareText(number, found, total, shareGrid(state))}
+    <DailyEnd report="codenames" game={codenamesDailyGame(locale)} locale={locale} day={state.day} shareText={c.shareText(number, found, total, shareGrid(state))}
       guestOnPastBoard={guestOnPastBoard} ranked={state.ranked} rank={state.rank} lost={state.endReason !== "complete"} leaderboard={leaderboard} friends={friends} onArchive={onArchive} onExit={onExit}>
       <div className="rounded-3xl bg-brand-blue px-5 pb-5 pt-4 text-center">
         <p className="text-xs font-black uppercase tracking-[0.2em] text-white/75">{c.brand.join(" ")} #{number}</p>

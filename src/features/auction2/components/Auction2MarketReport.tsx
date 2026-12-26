@@ -7,6 +7,7 @@ import type { MessageKey } from '@/lib/i18n/messages';
 import { marketReport, seatOf, type MarketPick } from '../logic';
 import { poppins } from '@/features/auction/constants/auction.constants';
 import type { Auction2State } from '../types';
+import { ReportFlag } from '@/features/report';
 import { FootballerPhoto, RatingChip, SeatAvatar } from './Auction2Bits';
 
 /**
@@ -14,7 +15,7 @@ import { FootballerPhoto, RatingChip, SeatAvatar } from './Auction2Bits';
  * the best player bought, who splashed the cash and who kept it (owner 12-21).
  */
 export function Auction2MarketReport({ state, selfSeatId }: { state: Auction2State; selfSeatId: string | null }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const report = marketReport(state);
   const name = (seatId: string) => seatOf(state, seatId)?.displayName ?? '';
   const picks: Array<{ key: MessageKey; pick: MarketPick | null; tone: string; note: MessageKey }> = [
@@ -44,6 +45,7 @@ export function Auction2MarketReport({ state, selfSeatId }: { state: Auction2Sta
               </p>
             </div>
             {typeof pick.footballer.rating === 'number' && <RatingChip rating={pick.footballer.rating} size="xl" />}
+            {!pick.footballer.academy && <ReportFlag target={{ game: 'auction', place: 'match', context: state.matchId }} locale={locale} items={[{ refId: pick.footballer.id, label: pick.footballer.name }]} bare className="-mx-2 self-start text-white" />}
           </motion.div>
         ))}
       </div>

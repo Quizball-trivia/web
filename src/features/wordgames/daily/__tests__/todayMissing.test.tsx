@@ -28,7 +28,7 @@ describe("a day that was never stored", () => {
 });
 
 it("cheers a rank only after a win", () => {
-  const props = { game: "tenable" as never, locale: "en", day: "2026-12-16", shareText: "x", guestOnPastBoard: false, ranked: true, rank: 1, leaderboard: null, onArchive: vi.fn(), friends: <i /> };
+  const props = { game: "tenable" as never, report: "tenable" as const, locale: "en", day: "2026-12-16", shareText: "x", guestOnPastBoard: false, ranked: true, rank: 1, leaderboard: null, onArchive: vi.fn(), friends: <i /> };
   const { rerender } = render(<DailyEnd {...props}>end</DailyEnd>);
   expect(screen.getByText(/#1/)).toBeInTheDocument();
   rerender(<DailyEnd {...props} lost>end</DailyEnd>);

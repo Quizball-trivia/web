@@ -33,6 +33,7 @@ import { PistasLeaderboard } from "./PistasLeaderboard";
 import { PlayWithFriendButton } from "@/features/duel/PlayWithFriendButton";
 import { trackActionError, trackArchiveOpen, trackLoadError, trackReport, trackRoundEnd, trackRunComplete, trackRunStart, trackShare } from "./pistas.analytics";
 import { decimalText } from "@/lib/i18n/typography";
+import { ReportFlag, numbered } from "@/features/report";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 type View = "intro" | "play" | "end" | "archive";
@@ -749,6 +750,7 @@ export function EndScreen({ locale, day, today, state, days, versions, boardRefr
       {day === days[0] && !closed && <p className="mt-3 text-center text-sm text-white/60">{c.end.comeBack}</p>}
       <PlayWithFriendButton game="pistas" locale={locale} className="mt-3" />
       <button type="button" onClick={onArchive} className="mt-3 h-11 rounded-full border border-white/15 text-sm font-bold uppercase tracking-wide text-white/85 hover:bg-white/10" style={poppins}>{c.end.past}</button>
+      <ReportFlag target={{ game: "pistas", place: "daily", context: day }} locale={locale} items={numbered(results.length)} typed className="mx-auto mt-2" />
 
       <Answers locale={locale} day={day} closed={closed} results={results} />
 

@@ -111,7 +111,7 @@ export function TenableEndView({ locale, number, state, guestOnPastBoard, leader
   // The list was corrected after this run finished: the server sends none of either version's content.
   const corrected = state.slots.length === 0;
   return (
-    <DailyEnd game={tenableDailyGame(locale)} locale={locale} day={state.day} shareText={c.shareText(number, found, towerEmoji(state.slots)).trimEnd()}
+    <DailyEnd report="tenable" game={tenableDailyGame(locale)} locale={locale} day={state.day} shareText={c.shareText(number, found, towerEmoji(state.slots)).trimEnd()}
       guestOnPastBoard={guestOnPastBoard} ranked={state.ranked} rank={state.rank} lost={state.endReason !== "complete"} leaderboard={leaderboard} friends={friends} onArchive={onArchive} onExit={onExit}>
       <div className="rounded-3xl bg-brand-blue px-5 pb-5 pt-4 text-center">
         <p className="text-xs font-black uppercase tracking-[0.2em] text-white/75">{c.title} #{number}</p>

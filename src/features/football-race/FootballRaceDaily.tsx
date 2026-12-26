@@ -142,7 +142,7 @@ export function FootballRaceDaily({ locale, onExit, onEvent, initialDay, onDay }
   )) : null;
   const number = day ? puzzleNumber(FOOTBALL_RACE_CALENDAR, day) : 0;
   const end = state?.done && day ? (
-    <DailyEnd game={game} locale={locale} day={day} shareText={`${copy.shareTitle(number)}\n${dailyShareLine(state)}`} guestOnPastBoard={daily.guestOnPastBoard}
+    <DailyEnd report="football-race" game={game} locale={locale} day={day} shareText={`${copy.shareTitle(number)}\n${dailyShareLine(state)}`} guestOnPastBoard={daily.guestOnPastBoard}
       ranked={state.ranked} rank={state.rank} lost={state.result !== "won"} onArchive={() => daily.setView("archive")} onExit={onExit}
       leaderboard={<WordDailyLeaderboard game={game} locale={locale} load={loadRaceBoard} pointsLabel={copy.picksLabel} day={isLiveDay(FOOTBALL_RACE_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />}>
       {view && wording ? <ResultCard state={state} view={{ ...view, phase: "over", reveal: null }} wording={wording} locale={locale} number={number} />
