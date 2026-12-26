@@ -241,6 +241,7 @@ export function CareerPathGame({
       {!staged && <ResultSplash {...splashProps} />}
 
       <DailyChallengeCompleteModal
+        attempt={verified?.attempt}
         practice={practice}
         challengeType={session.challengeType}
         open={finished}

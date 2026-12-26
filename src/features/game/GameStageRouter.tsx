@@ -15,6 +15,7 @@ import { RealtimePossessionMatchScreen } from "@/features/possession/RealtimePos
 import { RealtimePartyQuizScreen } from "@/features/party/RealtimePartyQuizScreen";
 import { PartyQuizResultsScreen } from "@/features/party/PartyQuizResultsScreen";
 import { usePartyRewards } from "@/features/party/usePartyRewards";
+import { ReportScope } from "@/features/report";
 import { getSocket } from "@/lib/realtime/socket-client";
 import type { MatchFinalResultsPayload } from "@/lib/realtime/socket.types";
 import { logger } from "@/utils/logger";
@@ -51,6 +52,12 @@ import {
 const POSSESSION_TOTAL_QUESTIONS_FALLBACK = 12;
 const RANKED_BOOT_TIMEOUT_MS = 90_000;
 const RANKED_BOOT_NOTICE_DISMISS_MS = 8_000;
+
+/** The questions of a Party Quiz that somebody answered: one that ended early was meant to have more. */
+function partyQuestionsAsked({ questionResults, totalQuestions = 0 }: MatchFinalResultsPayload): number {
+  const rows = Object.values(questionResults ?? {});
+  return rows.length ? Math.max(...rows.map((row) => row.findLastIndex((result) => result !== null) + 1)) : totalQuestions;
+}
 
 function isAiOpponentInfo(opponentInfo: { id?: string; isAiOpponent?: boolean } | null | undefined): boolean {
   if (!opponentInfo) return false;
@@ -701,25 +708,27 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
         : [];
       if (isPartyQuizMatch && final) {
         return (
-          <PartyQuizResultsScreen
-            finalResults={final}
-            participants={realtimeMatch?.participants ?? []}
-            selfUserId={selfUserId}
-            unlockedAchievements={unlockedAchievements}
-            preMatchProgression={stableProgression}
-            rewards={partyRewards}
-            onPlayAgain={() => {
-              if (!realtimeMatch?.matchId) {
-                logger.warn("Play Again clicked for friendly party quiz without an active match id");
-                return;
-              }
-              socket.emit("match:play_again", { matchId: realtimeMatch.matchId });
-              logger.info("Socket emit match:play_again", { matchId: realtimeMatch.matchId });
-            }}
-            onMainMenu={() => {
-              exitToPlay("party_results_main_menu");
-            }}
-          />
+          <ReportScope target={{ game: "party-quiz", place: "match", context: final.matchId }} locale={locale} rounds={partyQuestionsAsked(final)}>
+            <PartyQuizResultsScreen
+              finalResults={final}
+              participants={realtimeMatch?.participants ?? []}
+              selfUserId={selfUserId}
+              unlockedAchievements={unlockedAchievements}
+              preMatchProgression={stableProgression}
+              rewards={partyRewards}
+              onPlayAgain={() => {
+                if (!realtimeMatch?.matchId) {
+                  logger.warn("Play Again clicked for friendly party quiz without an active match id");
+                  return;
+                }
+                socket.emit("match:play_again", { matchId: realtimeMatch.matchId });
+                logger.info("Socket emit match:play_again", { matchId: realtimeMatch.matchId });
+              }}
+              onMainMenu={() => {
+                exitToPlay("party_results_main_menu");
+              }}
+            />
+          </ReportScope>
         );
       }
 

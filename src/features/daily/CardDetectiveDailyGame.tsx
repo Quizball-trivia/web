@@ -332,6 +332,7 @@ export function CardDetectiveDailyGame({ session, onBack, onComplete, practice =
       <QuitGameDialog open={showQuit} onOpenChange={setShowQuit} onQuit={onBack} />
 
       <DailyChallengeCompleteModal
+        attempt={verified?.attempt}
         practice={practice}
         open={final !== null}
         title={session.title}

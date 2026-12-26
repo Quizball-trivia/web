@@ -13,6 +13,8 @@ vi.mock("@/lib/repositories/squadSpin.repo", async (importOriginal) => ({ ...(aw
 
 vi.mock("@/lib/queries/store.queries", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/queries/store.queries")>()), useStoreWallet: () => ({ data: { coins: 1000 } }) }));
 
+const report = vi.hoisted(() => vi.fn<(path: string, method: string, body: unknown) => Promise<null>>(async () => null));
+vi.mock("@/lib/repositories/dailyGameApi", () => ({ createDailyGameCall: () => report }));
 const { SquadSpinPractice } = await import("../SquadSpinPractice");
 const { SquadSpinLive } = await import("../SquadSpinLive");
 const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>;
@@ -29,6 +31,20 @@ describe("Squad Spin relaxed practice", () => {
     expect(screen.getByText(/Any point in his career/)).toBeTruthy();
     expect(screen.getByText("900")).toBeTruthy(); // practice bankroll 1,000 minus the stake
     for (const fn of Object.values(liveApi)) expect(fn).not.toHaveBeenCalled();
+  });
+
+  it("reports the lost spin by its number from zero", async () => {
+    const at = new Date().toISOString();
+    liveApi.latest.mockResolvedValueOnce({
+      round_id: "spin-round", status: "lost", phase: "settled", state_version: 5, stake_coins: 50, reels: 3, pot_coins: 0, mult_bp: 10000, spins_cleared: 1, steps_bp: { t3e: 1, t3m: 1, t4: 1, t5: 1, margin: 1 },
+      spin: { index: 2, tier: "t3e", step_bp: 12000, next_pot_coins: 60, reels: [], dealt_at: at, deadline_at: at }, decision_deadline_at: null, payout_coins: 0, commit_hash: "c", fairness_version: 1, reveal: null, server_now: at,
+    } as never);
+    render(<SquadSpinLive />, { wrapper });
+    await waitFor(() => expect(document.querySelector('[data-report-flag="squad-spin"]')).not.toBeNull());
+    fireEvent.click(document.querySelector('[data-report-flag="squad-spin"]')!);
+    await act(async () => { fireEvent.click(document.querySelector('[data-report-kind="question_wrong"]')!); });
+    expect(report).toHaveBeenCalledOnce();
+    expect(report.mock.calls[0][2]).toMatchObject({ context: "spin-round", round: 1 });
   });
 
   it("locks the practice exit while a paid start is waiting on the server", async () => {

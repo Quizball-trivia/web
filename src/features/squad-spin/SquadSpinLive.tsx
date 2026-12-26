@@ -31,6 +31,7 @@ import { settleOnce, trackMiniGameError, trackMiniGameRoundStarted } from "@/fea
 import { squadSpinApi, SquadSpinApiError, type SquadSpinPlayer, type SquadSpinReel, type SquadSpinState } from "@/lib/repositories/squadSpin.repo";
 import { createRealtimeCommandId } from "@/lib/realtime/command-id";
 import { decimalText } from "@/lib/i18n/typography";
+import { ReportFlag } from "@/features/report";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 const STAKES = [50, 100, 250];
@@ -423,6 +424,7 @@ export function SquadSpinLive({ backHref = "/play", client, sample, onPractice }
                     <button type="button" onClick={() => { applyState(null); setError(null); setLastHit(null); setLastMiss(null); }} className="font-poppins mt-3 h-12 w-full rounded-[20px] bg-brand-yellow text-[15px] font-black uppercase tracking-wide text-black transition-all active:translate-y-[2px]">
                       {t("squadSpin.playAgain")}
                     </button>
+                    {!sample && <ReportFlag key={state.round_id} target={{ game: "squad-spin", place: "solo", context: state.round_id }} locale={locale} items={state.spin ? [{ round: state.spin.index - 1, label: String(state.spin.index) }] : undefined} typed typedText={lastMiss === "wrong" ? input : ""} className="mt-1" />}
                   </motion.div>
                 )}
               </AnimatePresence>

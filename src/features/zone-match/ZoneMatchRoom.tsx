@@ -41,6 +41,8 @@ import { ZoneMatchStage, type ZoneMatchSeat } from './ZoneMatchStage';
 import { ZONE_3D_PAINTED } from './zoneMatch3d.clock';
 import { GoalReplayGate, winningGoal } from './ZoneMatchGoalReplay';
 import { goalsOf, noteGoal } from './zoneMatch.replay';
+import { noteQuestion, questionsSeen } from './zoneMatch.seen';
+import { ReportFlag } from '@/features/report';
 import { Volume2, VolumeX } from 'lucide-react';
 import { MatchHudIconButton } from '@/features/possession/components/MatchHudPrimitives';
 import { getServerReach } from '@/lib/realtime/connection-health';
@@ -210,6 +212,7 @@ function IdleWarning({ at, text }: { at: number | null | undefined; text: string
 
 
 export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatchServerView; snapshot: RoomStatePayload; room: RoomConnection<ZoneMatchCommand>; error: string | null }) {
+  const { locale } = useLocale();
   const { c } = useZoneCopy();
   const clock = useServerClock(room);
   // (Always asked: a match reopened in another tab is as rated as before, and the server says when nothing is at stake.)
@@ -254,7 +257,8 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   // Every goal is noted as it plays, for the full-time replay of the winning one (the results screen reads them).
   useEffect(() => {
     noteGoal(snapshot.matchId, view.match);
-  }, [snapshot.matchId, view.match]);
+    noteQuestion(snapshot.matchId, view.match, locale);
+  }, [snapshot.matchId, view.match, locale]);
   // (The soundtrack is the room shell's; the board's speaker button mutes it with every other sound.)
   const muted = useMuted();
   const countdownHere = view.match.stage === 'deckReveal' || view.match.stage === 'categories';
@@ -609,6 +613,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
   const rank = useRankResult(snapshot.matchId, SEASON_3_ENABLED);
   // A friends room has its lobby to go back to; a queue match has none (also when reopened in another tab, with no mark there).
   const queued = snapshot.lobbyId === null || marked || !!stakes || (!!rank && rank.state !== 'unrated');
+  const asked = useMemo(() => questionsSeen(snapshot.matchId).map((q) => ({ refId: q.id, label: q.prompt })), [snapshot.matchId]);
   // Full time opens on the winning goal, replayed (a match decided on the score, whose goal was seen here).
   const replayGoal = useMemo(() => {
     const { player: mine, opponent: theirs } = view.match.score;
@@ -622,11 +627,14 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
     <ZoneMatchSeedContext.Provider value={seedOf(snapshot.matchId)}>
     <GoalReplayGate moment={replayGoal} player={seats.player} opponent={seats.opponent}>
     <FullTime
-      rankResult={rank && rank.state !== 'unrated' ? (
-        <div className="flex justify-center px-4" data-zm-rank-result={rank.state}>
-          <RankResultPanel animateRank className="w-full max-w-md" result={rank} locale={locale} returnTo="/ranked2" />
-        </div>
-      ) : null}
+      rankResult={<>
+        {rank && rank.state !== 'unrated' ? (
+          <div className="flex justify-center px-4" data-zm-rank-result={rank.state}>
+            <RankResultPanel animateRank className="w-full max-w-md" result={rank} locale={locale} returnTo="/ranked2" />
+          </div>
+        ) : null}
+        <ReportFlag target={{ game: 'zone-match', place: 'room', context: snapshot.matchId }} locale={locale} items={asked} className="mx-auto" />
+      </>}
       state={view.match}
       player={seats.player}
       opponent={{ ...seats.opponent, friendId }}

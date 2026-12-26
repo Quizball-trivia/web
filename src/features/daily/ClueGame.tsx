@@ -323,6 +323,7 @@ export function ClueGame({ session, onBack, onComplete, practice = false }: Clue
       />
 
       <DailyChallengeCompleteModal
+        attempt={verified?.attempt}
         practice={practice}
         open={finished}
         title={session.title}

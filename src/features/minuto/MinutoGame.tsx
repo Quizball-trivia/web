@@ -3,7 +3,7 @@
 import { useAutoStart, useStartWhenSeen } from "@/features/wordgames/daily/useAutoStart";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { ArrowLeft, Copy, Flag, Share2, X } from "lucide-react";
+import { ArrowLeft, Copy, Share2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { useUserPreferences } from "@/lib/preferences/userPreferences";
@@ -30,8 +30,9 @@ import { GoalCard, GoalPicture } from "./MinutoCard";
 import { MinuteInput } from "./MinuteInput";
 import { isTodayMissing, TodayMissingNote } from "@/features/wordgames/daily/TodayMissingNote";
 import { MinutoLeaderboard } from "./MinutoLeaderboard";
-import { trackActionError, trackArchiveOpen, trackLoadError, trackReport, trackRoundEnd, trackRunComplete, trackRunStart, trackShare } from "./minuto.analytics";
+import { trackActionError, trackArchiveOpen, trackLoadError, trackRoundEnd, trackRunComplete, trackRunStart, trackShare } from "./minuto.analytics";
 import { decimalText, labelColon } from "@/lib/i18n/typography";
+import { ReportFlag } from "@/features/report";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 type View = "intro" | "play" | "end" | "archive";
@@ -401,7 +402,7 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
         ) : view === "end" && state ? (
           <EndScreen locale={locale} day={day} today={today} state={state} days={days} versions={versions} boardRefresh={boardRefresh} guestOnPastBoard={guestOnPastBoard} todayMissing={todayMissing} onArchive={() => setView("archive")} onExit={onExit} />
         ) : view === "play" && state ? (
-          <Play key={`${run?.run.id ?? "run"}-${state.round}`} locale={locale} day={day} contentVersion={contentVersion ?? 0} state={state} pending={pending} notice={notice} onGuess={guess} onNext={advance} onExit={onExit} />
+          <Play key={`${run?.run.id ?? "run"}-${state.round}`} locale={locale} day={day} state={state} pending={pending} notice={notice} onGuess={guess} onNext={advance} onExit={onExit} />
         ) : startsItself || (view === "intro" && pending === "start" && !notice) ? (
           <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p>{onExit && <ExitLink label={c.exit} onExit={onExit} />}</Centered>
         ) : (
@@ -493,23 +494,17 @@ function ResultBanner({ locale, result }: { locale: Locale; result: GoalResult }
   );
 }
 
-export function Play({ locale, day, contentVersion, state, pending, notice, onGuess, onNext, onExit }: {
-  locale: Locale; day: string; contentVersion: number; state: MinutoRunState; pending: string | null; notice: string | null;
+export function Play({ locale, day, state, pending, notice, onGuess, onNext, onExit }: {
+  locale: Locale; day: string; state: MinutoRunState; pending: string | null; notice: string | null;
   onGuess: (minute: number) => void; onNext: () => void; onExit?: () => void;
 }) {
   const c = minutoCopy(locale);
-  const [reported, setReported] = useState<string | null>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const settled = state.settled ?? (state.done ? state.results[state.results.length - 1] ?? null : null);
   const roundKey = `${day}-${state.round}`;
   const goal = state.goal;
   // The bar flows under the picture, so focusing may scroll it into view on a short screen.
   useEffect(() => { if (settled) nextRef.current?.focus(); }, [settled, roundKey]);
-
-  const report = () => {
-    trackReport({ puzzleId: day, contentVersion, round: state.round + 1, locale });
-    setReported(roundKey);
-  };
 
   return (
     <div className="flex flex-1 flex-col">
@@ -557,11 +552,11 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onGu
         ) : (
           <MinuteInput key={roundKey} locale={locale} busy={pending !== null} onSubmit={onGuess} />
         )}
-        <div className="mt-2 flex justify-end">
-          <button type="button" onClick={report} disabled={reported === roundKey} className="flex items-center gap-1.5 text-[11px] font-semibold text-white/40 hover:text-white/70 disabled:text-white/60">
-            <Flag className="size-3" /> {reported === roundKey ? c.reported : c.report}
-          </button>
-        </div>
+        {settled && (
+          <div className="mt-1 flex justify-end">
+            <ReportFlag key={roundKey} target={{ game: "minuto", place: "daily", context: day }} locale={locale} items={[{ round: state.results.length - 1, label: String(state.results.length) }]} />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -697,6 +692,7 @@ function Goals({ locale, day, closed, results }: { locale: Locale; day: string; 
                 <p className="text-sm font-black tabular-nums text-brand-green-light" style={poppins}>{formatMinute(r.answer)}</p>
                 <p className="text-[10px] text-white/45">{c.end.you}{labelColon(locale)} {r.guess}&apos;</p>
               </div>
+              <ReportFlag target={{ game: "minuto", place: "daily", context: day }} locale={locale} items={[{ round: i, label: String(i + 1) }]} bare className="-mx-1.5" />
             </li>
           );
         })}
