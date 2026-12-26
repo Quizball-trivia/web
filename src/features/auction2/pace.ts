@@ -1,5 +1,5 @@
 import type { MessageKey } from '@/lib/i18n/messages';
-import type { Auction2Footballer, Auction2Lot, Auction2PriceBand, Auction2ReactionKind, Auction2Seat, Auction2State } from './types';
+import type { Auction2Footballer, Auction2Lot, Auction2ReactionKind, Auction2Seat, Auction2State } from './types';
 
 /**
  * The 2026-12-24 rules of the room, client side: pure helpers, no React. The numbers mirror the backend's
@@ -30,7 +30,7 @@ export const TIMELINE = {
   transferMs: 30_000, semiMs: 40_000, finalMs: 60_000, shootoutMs: 40_000, awardsMs: 0,
 } as const;
 
-/** The server speaks the 2026-12-24 rules (it sends the duel clock): guesses and reactions have someone to go to. */
+/** The server speaks the 2026-12-24 rules (it sends the duel clock): reactions have someone to go to. */
 export const paceServer = (state: Pick<Auction2State, 'rules'>): boolean => typeof state.rules.duelClockMs === 'number';
 
 /** The full length of the clock now running on a lot. */
@@ -38,37 +38,28 @@ export function clockTotalMs(rules: Auction2State['rules'], lot: Pick<Auction2Lo
   return lot.clockMs ?? (lot.highestBidderSeatId ? rules.raiseClockMs ?? rules.bidClockMs : rules.bidClockMs);
 }
 
-// ── Guess the price ──────────────────────────────────────────────────────────
+// ── Guess the rating ─────────────────────────────────────────────────────────
 
-const BAND_ROUND = 5 * M;
+/** An answer to "guess the rating", both ends included. `min` null: "or less"; `max` null: "or more". */
+export interface RatingBand { min: number | null; max: number | null }
+
+/** The same four for every player, so they say nothing about him. Cut so that each holds a fair share of the cards. */
+export const RATING_BANDS: readonly RatingBand[] = [{ min: null, max: 81 }, { min: 82, max: 84 }, { min: 85, max: 88 }, { min: 89, max: null }];
+
+export const ratingInBand = (rating: number, band: RatingBand): boolean => (band.min === null || rating >= band.min) && (band.max === null || rating <= band.max);
+
+/** How long a wait has to be, in lots with the open one counted, before the game is offered. */
+export const WAIT_GAME_LOTS = 2;
 
 /**
- * The four answers offered to a manager who cannot bid, from the standing bid when he is asked (0: nobody has bid).
- * From the price alone, never from the player: a band must not give his hidden rating away.
+ * How many lots this manager sits out, the open one included, because his line is already full: the places the others
+ * still have to fill in it (the table buys a line at a time). 0 for one who can still buy in it, folded or not.
  */
-export function priceBands(standingBid: number): Auction2PriceBand[] {
-  if (standingBid < 10 * M) {
-    return [{ min: 0, max: 10 * M }, { min: 10 * M, max: 25 * M }, { min: 25 * M, max: 45 * M }, { min: 45 * M, max: null }];
-  }
-  const step = Math.max(BAND_ROUND, Math.round((standingBid * 0.25) / BAND_ROUND) * BAND_ROUND);
-  const cuts = [standingBid + step, standingBid + 2.5 * step, standingBid + 4.5 * step].map((cut) => Math.round(cut / M) * M);
-  return [{ min: standingBid, max: cuts[0] }, { min: cuts[0], max: cuts[1] }, { min: cuts[1], max: cuts[2] }, { min: cuts[2], max: null }];
-}
-
-export const priceInBand = (price: number, band: Auction2PriceBand): boolean => price >= band.min && (band.max === null || price < band.max);
-
-/** May this seat guess on the open lot? Only a manager who cannot bid on it: his line is full, or he is out of the lot. */
-export function canGuess(seat: Auction2Seat | null, lot: Auction2Lot | null): boolean {
-  if (!seat || !lot || seat.forfeited || lot.resolution !== null) return false;
-  return !lot.eligibleSeatIds.includes(seat.seatId) || lot.outSeatIds.includes(seat.seatId);
-}
-
-/** The best scouts of the auction: the seats with the most right guesses (more than one when level), and how many. */
-export function bestScouts(scout: Record<string, number> | undefined): { seatIds: string[]; points: number } | null {
-  const entries = Object.entries(scout ?? {}).filter(([, points]) => points > 0);
-  if (entries.length === 0) return null;
-  const points = Math.max(...entries.map(([, value]) => value));
-  return { seatIds: entries.filter(([, value]) => value === points).map(([seatId]) => seatId), points };
+export function lotsToSitOut(state: Auction2State, seat: Auction2Seat | null, lot: Auction2Lot | null): number {
+  if (!seat || !lot || seat.forfeited || lot.positionGroup === 'MGR' || lot.eligibleSeatIds.includes(seat.seatId)) return 0;
+  const line = lot.positionGroup;
+  const places = (one: Auction2Seat) => (one.forfeited && !one.botTakeover ? 0 : Math.max(0, (one.required ?? state.required)[line] - one.squad[line].length));
+  return places(seat) > 0 ? 0 : state.seats.reduce((sum, one) => sum + places(one), 0);
 }
 
 // ── What a sale was worth ────────────────────────────────────────────────────
@@ -152,23 +143,15 @@ export function refusalLine(error: { code: string; meta?: Record<string, unknown
 
 // ── Reactions ────────────────────────────────────────────────────────────────
 
-/** The faces are pictures the whole world reads; the calls are words, in the manager's own language, and have to be bought. */
+/** The faces are pictures the whole world reads; the calls are words, in the manager's own language. */
 export const REACTION_FACE: Record<Auction2ReactionKind, string | null> = { applause: '👏', laugh: '😂', shock: '😱', overpaid: null, steal: null };
 export const REACTION_LABEL: Record<Auction2ReactionKind, MessageKey> = {
   applause: 'auction2.reactApplause', laugh: 'auction2.reactLaugh', shock: 'auction2.reactShock', overpaid: 'auction2.reactOverpaid', steal: 'auction2.reactSteal',
 };
 
-const MUTE_KEY = 'auction2:reactions-muted';
-export function reactionsMuted(): boolean {
-  try { return window.localStorage.getItem(MUTE_KEY) === '1'; } catch { return false; }
-}
-export function setReactionsMuted(muted: boolean): void {
-  try { if (muted) window.localStorage.setItem(MUTE_KEY, '1'); else window.localStorage.removeItem(MUTE_KEY); } catch { /* storage unavailable */ }
-}
-
 // ── First-time one-liners ────────────────────────────────────────────────────
 
-export type HintId = 'lines' | 'coach' | 'leftover' | 'tactic' | 'guess';
+export type HintId = 'lines' | 'coach' | 'leftover' | 'tactic';
 const HINT_KEY = 'auction2:hints-seen';
 
 export function hintSeen(id: HintId): boolean {

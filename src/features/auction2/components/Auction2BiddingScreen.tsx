@@ -1,7 +1,7 @@
 'use client';
 
 import { latinDigits } from "@/lib/i18n/digits";
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Bot, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, SmilePlus, Users, X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -14,10 +14,10 @@ const heavy = { ...poppins, fontWeight: 900 } as const;
 import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop';
 import { AuctionScreen } from '@/features/auction/components/shared/AuctionScreen';
 import { myLotStatus, seatOf, squadAverage, squadCount } from '../logic';
-import { canGuess, clockTotalMs, foldCost, paceServer } from '../pace';
-import { FirstHint, GuessPanel, MarketStrip, ReactionBar, RoomNotices, useMutedReactions, useSeatNotices } from './Auction2RoomExtras';
+import { WAIT_GAME_LOTS, clockTotalMs, foldCost, lotsToSitOut, paceServer, type RatingBand } from '../pace';
+import { FirstHint, MarketStrip, RatingGame, ReactionBar, RoomNotices, useSeatNotices } from './Auction2RoomExtras';
 import { styleEffect, styleName } from '../managers';
-import { POSITIONS, type Auction2Lot, type Auction2PriceBand, type Auction2ReactionKind, type Auction2ReactionPayload, type Auction2Seat, type Auction2State } from '../types';
+import { POSITIONS, type Auction2Lot, type Auction2ReactionKind, type Auction2ReactionPayload, type Auction2Seat, type Auction2State } from '../types';
 import { useServerNow } from '../useAuction2Match';
 import { CardPositions, FootballerPhoto, RatingChip, SeatAvatar, VersionTag } from './Auction2Bits';
 import { SquadOnPitch } from './Auction2SetupScreens';
@@ -35,9 +35,6 @@ interface Auction2BiddingScreenProps {
   errorMessage?: string | null;
   onBid: (amount: number) => void;
   onOut: () => void;
-  /** "Guess the price", for a manager who cannot bid on the lot: his answer as the server holds it, and how to give one. */
-  guessHeld?: { lotId: string; min: number; max: number | null } | null;
-  onGuess?: (band: Auction2PriceBand) => void;
   /** The silent auction: the number he has written, as the server holds it. */
   sealedHeld?: { lotId: string; amount: number } | null;
   /** Every emote he has, once he has bought any. */
@@ -72,8 +69,6 @@ function BiddingRoom({
   errorMessage,
   onBid,
   onOut,
-  guessHeld = null,
-  onGuess,
   sealedHeld = null,
   emotes,
   onReact,
@@ -83,11 +78,14 @@ function BiddingRoom({
   const webgl = useWebGL();
   const lot = state.currentLot;
   const notices = useSeatNotices(state, selfSeat?.seatId ?? null);
-  // Muted on this device: neither the bar nor anybody's reactions are shown.
-  const [muted, mute] = useMutedReactions();
   const [reactOpen, setReactOpen] = useState(false);
   const reacting = paceServer(state) && onReact && selfSeat && !selfSeat.forfeited ? onReact : null;
-  const guessing = paceServer(state) && onGuess ? onGuess : null;
+  // "Guess the rating": only for a manager whose line is full and who has a while to wait. It stays on this screen.
+  const [ratingPick, setRatingPick] = useState<{ lotId: string; band: RatingBand } | null>(null);
+  const picked = lot && ratingPick?.lotId === lot.lotId ? ratingPick.band : null;
+  const ratingGame = lot && (picked || (lot.resolution === null && lotsToSitOut(state, selfSeat, lot) >= WAIT_GAME_LOTS))
+    ? <RatingGame lot={lot} picked={picked} onPick={(band) => setRatingPick({ lotId: lot.lotId, band })} />
+    : null;
   // One rule at a time, each the first time it matters: the lines, the manager lots, and money that will be left over.
   const firstLot = lot !== null && lot.lotIndex <= 2 && lot.resolution === null;
   const coachLot = lot?.positionGroup === 'MGR' && lot.resolution === null;
@@ -218,7 +216,7 @@ function BiddingRoom({
   const dock = (
     <>
             {lot ? (
-              <RoomDock state={state} lot={lot} selfSeat={selfSeat} errorMessage={errorMessage} onBid={onBid} onOut={onOut} guessHeld={guessHeld} onGuess={guessing} sealedHeld={sealedHeld} />
+              <RoomDock state={state} lot={lot} selfSeat={selfSeat} errorMessage={errorMessage} onBid={onBid} onOut={onOut} sealedHeld={sealedHeld} ratingGame={ratingGame} />
             ) : (
               <div className="flex items-center justify-center gap-3 py-3 text-white">
                 <div className="size-6 animate-spin rounded-full border-[3px] border-white/15 border-t-brand-yellow" />
@@ -248,7 +246,7 @@ function BiddingRoom({
             // On a narrow screen the header and the clock; on a wider one the clock is in the controls and the boards may reach the top.
             insetTop={insets.width >= 576 ? (insets.low ? 44 : 16) : 100}
             compact={insets.low}
-            reactions={muted ? undefined : reactions}
+            reactions={reactions}
             photoRef={photoRef}
             photoGone={flying || landed}
             wallSquad={viewedSeat && (
@@ -313,7 +311,7 @@ function BiddingRoom({
               {reacting && (
                 <div className="relative shrink-0">
                   {/* Wide: the whole row. Narrow: one button that opens it over the room. */}
-                  <ReactionBar onReact={reacting} muted={muted} onMuted={mute} owned={emotes} className="hidden @3xl:flex" />
+                  <ReactionBar onReact={reacting} owned={emotes} className="hidden @3xl:flex" />
                   <button
                     type="button"
                     onClick={() => setReactOpen((open) => !open)}
@@ -331,7 +329,7 @@ function BiddingRoom({
                         exit={{ opacity: 0, y: 4 }}
                         className="absolute bottom-full right-0 mb-2 rounded-full border-2 border-white/10 bg-surface-page-alt/95 p-1 shadow-lg @3xl:hidden"
                       >
-                        <ReactionBar onReact={(kind) => { reacting(kind); setReactOpen(false); }} muted={muted} onMuted={mute} owned={emotes} />
+                        <ReactionBar onReact={(kind) => { reacting(kind); setReactOpen(false); }} owned={emotes} />
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -448,9 +446,8 @@ function BiddingRoom({
                 onOut={onOut}
                 photoRef={photoRef}
                 photoGone={flying || landed}
-                guessHeld={guessHeld}
-                onGuess={guessing}
                 sealedHeld={sealedHeld}
+                ratingGame={ratingGame}
               />
             ) : (
               <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center text-white">
@@ -495,10 +492,10 @@ function RoomDock({
   errorMessage,
   onBid,
   onOut,
-  guessHeld,
-  onGuess,
   sealedHeld,
+  ratingGame,
 }: {
+  ratingGame?: ReactNode;
   sealedHeld?: { lotId: string; amount: number } | null;
   state: Auction2State;
   lot: Auction2Lot;
@@ -506,8 +503,6 @@ function RoomDock({
   errorMessage?: string | null;
   onBid: (amount: number) => void;
   onOut: () => void;
-  guessHeld?: { lotId: string; min: number; max: number | null } | null;
-  onGuess?: ((band: Auction2PriceBand) => void) | null;
 }) {
   const { t } = useLocale();
   const bidding = lot.resolution === null;
@@ -518,7 +513,6 @@ function RoomDock({
   const details = lot.manager
     ? [styleName(lot.manager.style), styleEffect(lot.manager.style)]
     : [footballer.currentClub, footballer.league, footballer.nationality].filter(Boolean) as string[];
-  const guess = guessPanelFor(state, lot, selfSeat, guessHeld ?? null, onGuess ?? null);
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-center justify-between gap-3">
@@ -561,12 +555,12 @@ function RoomDock({
         <BidControls key={lot.lotId} lot={lot} seat={selfSeat} step={state.rules.bidStep} minPlayerCost={state.rules.minBid} onBid={onBid} onOut={onOut} />
       ) : (
         <>
-          <p className={`rounded-2xl bg-white/5 px-4 text-center text-white/80 ${guess ? 'py-1.5 text-xs' : 'py-3 text-sm'}`} style={poppins}>
+          <p className={`rounded-2xl bg-white/5 px-4 text-center text-white/80 ${ratingGame ? 'py-1.5 text-xs' : 'py-3 text-sm'}`} style={poppins}>
             {!bidding && lot.resolution === 'unsold' && t('auction2.unsoldPenalty', { amount: formatMoney(state.rules.minBid) })}
             {!bidding && lot.resolution !== 'unsold' && typeof footballer.rating === 'number' && `${footballer.name} · ${footballer.rating}`}
             {bidding && <StatusLine state={state} lot={lot} selfSeat={selfSeat} />}
           </p>
-          {guess}
+          {ratingGame}
         </>
       )}
       {errorMessage && <p className="text-center text-xs text-brand-red" role="status">{errorMessage}</p>}
@@ -585,24 +579,6 @@ function StatusLine({ state, lot, selfSeat }: { state: Auction2State; lot: Aucti
   if (status === 'forfeited') return <>{t('auction2.left')}</>;
   void state;
   return <>{t('auction2.watching')}</>;
-}
-
-/** "Guess the price" for this manager on this lot, or nothing: only for one who cannot bid, on a server that takes guesses. */
-function guessPanelFor(
-  state: Auction2State,
-  lot: Auction2Lot,
-  selfSeat: Auction2Seat | null,
-  held: { lotId: string; min: number; max: number | null } | null,
-  onGuess: ((band: Auction2PriceBand) => void) | null,
-) {
-  if (!onGuess || !selfSeat || selfSeat.forfeited) return null;
-  const mine = held && held.lotId === lot.lotId ? { min: held.min, max: held.max } : null;
-  // While the lot is open: anyone who cannot bid. Once it is settled: whoever sat it out gets his answer.
-  const satOut = !lot.eligibleSeatIds.includes(selfSeat.seatId) || lot.outSeatIds.includes(selfSeat.seatId);
-  if (lot.resolution === null ? !canGuess(selfSeat, lot) : !satOut) return null;
-  // A lot given out as it opened was never open to guess on.
-  if (lot.resolution !== null && lot.bids.length === 0 && lot.resolution === 'assigned' && lot.eligibleSeatIds.length <= 1) return null;
-  return <GuessPanel key={lot.lotId} lot={lot} held={mine} scoutPoints={state.scout?.[selfSeat.seatId] ?? 0} onGuess={onGuess} />;
 }
 
 function SeatStrip({
@@ -689,13 +665,11 @@ function LotPanel({
   onOut,
   photoRef,
   photoGone,
-  guessHeld,
-  onGuess,
   sealedHeld,
+  ratingGame,
 }: {
+  ratingGame?: ReactNode;
   sealedHeld?: { lotId: string; amount: number } | null;
-  guessHeld?: { lotId: string; min: number; max: number | null } | null;
-  onGuess?: ((band: Auction2PriceBand) => void) | null;
   /** The player's picture on the block: where his flight to the squad starts. */
   photoRef: RefObject<HTMLDivElement | null>;
   /** He has left for the buyer's squad. */
@@ -787,7 +761,7 @@ function LotPanel({
                 <p className="rounded-2xl bg-white/5 px-4 py-3 text-sm text-white/80" style={poppins}>
                   <StatusLine state={state} lot={lot} selfSeat={selfSeat} />
                 </p>
-                {guessPanelFor(state, lot, selfSeat, guessHeld ?? null, onGuess ?? null)}
+                {ratingGame}
               </div>
             )}
             <p className="mt-2 h-4 text-xs text-brand-red" role="status">{errorMessage ?? ''}</p>
@@ -817,7 +791,7 @@ function LotPanel({
                 </p>
               </>
             )}
-            <div className="mt-3">{guessPanelFor(state, lot, selfSeat, guessHeld ?? null, onGuess ?? null)}</div>
+            {ratingGame && <div className="mt-3">{ratingGame}</div>}
           </motion.div>
         )}
       </AnimatePresence>
