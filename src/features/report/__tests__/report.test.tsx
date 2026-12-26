@@ -54,6 +54,21 @@ describe("the report flag", () => {
     expect(choice("1")).toBeEnabled();
   });
 
+  it("keeps the chosen round while its report is on the way", async () => {
+    let answer: (value: null) => void = () => undefined;
+    post.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    render(<ReportFlag target={DAY} locale="en" items={numbered(3)} />);
+    open();
+    fireEvent.click(choice("1"));
+    fireEvent.click(choice(en.kinds.question_wrong));
+    for (const round of ["1", "2", "3"]) expect(choice(round)).toBeDisabled();
+    fireEvent.click(choice("2"));
+    expect(choice("1")).toHaveAttribute("aria-pressed", "true");
+    await act(async () => { answer(null); });
+    expect(await screen.findByText(en.thanks)).toBeInTheDocument();
+    expect(post).toHaveBeenCalledOnce();
+  });
+
   it("takes the refused answer in words, filled in when it is known", async () => {
     render(<ReportFlag target={DAY} locale="en" typed typedText="Orlo Venn" />);
     open();
@@ -176,7 +191,8 @@ describe("the flag of a finished match", () => {
 describe("what a report is about", () => {
   it("knows the server's name of a room game", () => {
     expect(reportGameOf("shared_player")).toBe("shared-player");
-    expect(reportGameOf("football_treble")).toBeNull();
+    expect(reportGameOf("football_treble")).toBe("football-treble");
+    expect(reportGameOf("partner_quiz")).toBeNull();
   });
   it("counts the rounds that were on screen", () => {
     expect(roundsPlayed({ review: [1, 2, 3], results: [1] })).toBe(3);

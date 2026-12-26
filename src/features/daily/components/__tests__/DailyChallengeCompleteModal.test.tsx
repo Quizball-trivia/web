@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -54,11 +54,14 @@ describe('DailyChallengeCompleteModalContent comeback treatment', () => {
 
 describe('DailyChallengeCompleteModal reports', () => {
   const props = { open: true, title: 'Countdown', correct: 3, total: 5, onDone: vi.fn(), challengeType: 'countdown' };
-  const attempt = { id: 'attempt-1', itemCount: 5 } as ComponentProps<typeof DailyChallengeCompleteModal>['attempt'];
+  const attempt = { id: 'attempt-1', itemCount: 5, index: 2 } as ComponentProps<typeof DailyChallengeCompleteModal>['attempt'];
 
   it('has the flag for a finished run, and none without one', () => {
     const { rerender } = render(<DailyChallengeCompleteModal {...props} attempt={attempt} />);
     expect(document.querySelectorAll('[data-report-flag="daily-challenges"]')).toHaveLength(1);
+    // Only what was on screen: the run ended with its third item.
+    fireEvent.click(document.querySelector('[data-report-flag]')!);
+    expect(document.querySelectorAll('[data-report-sheet] [aria-pressed]')).toHaveLength(3);
     rerender(<DailyChallengeCompleteModal {...props} />);
     expect(document.querySelectorAll('[data-report-flag]')).toHaveLength(0);
   });

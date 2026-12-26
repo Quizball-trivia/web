@@ -6,7 +6,7 @@ import { asWordLocale } from "@/features/wordgames/copy";
 export const REPORT_GAMES = [
   "zone-match", "auction", "pistas", "minuto", "darts501", "conexiones", "dato-falso", "buscaminas", "football-race", "codenames", "draft", "sky-shot",
   "daily-challenges", "aproximado", "free-kicks", "squad-spin", "guess-the-goal", "tenable", "shared-player", "name-chain", "grid-daily", "ultimo",
-  "career-path", "countdown",
+  "career-path", "countdown", "football-grid", "football-treble", "party-quiz",
 ] as const;
 export type ReportGame = (typeof REPORT_GAMES)[number];
 export type ReportKind = "answer_right" | "question_wrong" | "translation_wrong" | "picture_or_name_wrong" | "other";

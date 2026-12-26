@@ -597,7 +597,7 @@ export function DailyChallengeCompleteModalContent({
         >
           {t("dailyGames.backToChallenges")}
         </button>
-        {attempt && <ReportFlag target={{ game: "daily-challenges", place: "solo", context: attempt.id }} locale={locale} items={numbered(attempt.itemCount)} typed={TYPED_CHALLENGES.has(challengeType ?? "")} className="mt-2" />}
+        {attempt && <ReportFlag target={{ game: "daily-challenges", place: "solo", context: attempt.id }} locale={locale} items={numbered(Math.min(attempt.index + 1, attempt.itemCount))} typed={TYPED_CHALLENGES.has(challengeType ?? "")} className="mt-2" />}
       </motion.div>
 
       {/* Don't end on a dead end — offer the next game, streaming-style. */}

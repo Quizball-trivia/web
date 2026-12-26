@@ -157,7 +157,7 @@ function ReportSheet({ target, locale, items, typed, typedText, onClose }: {
                   {items.map((i) => {
                     const chosen = item !== null && keyOf(i) === keyOf(item);
                     return (
-                      <button key={keyOf(i)} type="button" aria-pressed={chosen} disabled={reported(i)} onClick={() => { setChosenKey(keyOf(i)); setStatus("idle"); }}
+                      <button key={keyOf(i)} type="button" aria-pressed={chosen} disabled={reported(i) || status === "sending"} onClick={() => { setChosenKey(keyOf(i)); setStatus("idle"); }}
                         className={cn("shrink-0 rounded-xl border text-sm font-semibold transition-colors disabled:opacity-35", wordy ? "px-3 py-2 text-start leading-snug" : "size-10 tabular-nums",
                           chosen ? "border-transparent bg-brand-blue text-white" : "border-white/15 hover:bg-white/[0.06]")}>{i.label}</button>
                     );

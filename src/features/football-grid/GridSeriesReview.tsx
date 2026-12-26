@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale } from '@/contexts/LocaleContext';
+import { ReportFlag } from '@/features/report';
 import { localizedPlayerName } from '@/lib/football-grid/playerName';
 import type { FootballGridAnswersPayload, FootballGridState } from '@/lib/realtime/socket.types';
 import { cn } from '@/lib/utils';
@@ -49,6 +50,7 @@ export function GridSeriesReview({ last, boards, answers, selfUserId, onRequestR
   const shown = boards?.length ? boards : [last];
   const index = picked === null ? shown.length - 1 : Math.min(picked, shown.length - 1);
   const board = shown[index];
+  const squares = board.board.rows.flatMap((row, r) => board.board.columns.map((column, c) => ({ round: r * 3 + c, label: `${criterionLabel(row, locale)} × ${criterionLabel(column, locale)}` })));
   const claims = new Map(board.claims.map((claim) => [claim.cellIndex, claim]));
   const calledOff = !board.winnerUserId && (board.status === 'cancelled' || CALLED_OFF.has(board.completionReason ?? ''));
   const outcome = calledOff ? copy.boardCancelled : !board.winnerUserId ? copy.boardDrawn : board.winnerUserId === selfUserId ? copy.boardWon : copy.boardLost;
@@ -99,6 +101,9 @@ export function GridSeriesReview({ last, boards, answers, selfUserId, onRequestR
           title={`${criterionLabel(board.board.rows[Math.floor(cell / 3)], locale)} × ${criterionLabel(board.board.columns[cell % 3], locale)}`}
           ask={() => onRequestAnswers(board.matchId, cell)} />
       )}
+      <div className="flex justify-center pt-3">
+        <ReportFlag key={board.matchId} target={{ game: 'football-grid', place: 'match', context: board.matchId }} locale={locale} items={squares} />
+      </div>
     </section>
   );
 }
