@@ -8,9 +8,9 @@ import { AuctionRecord } from "@/features/auction2/components/AuctionRecord";
 import { finalOrder } from "@/features/auction2/components/Auction2Podium";
 import type { RankResultPayload } from "@/lib/realtime/socket.types";
 import { changeMsAfter, leagueMatchdays } from "@/features/auction2/logic";
-import { AWAY_FOLD_MS, BID_CLOCK_MS, DUEL_CLOCK_MS, LOT_RESULT_MS, RAISE_CLOCK_MS, REACTION_EVERY_MS, SILENT, TIMELINE as LEAGUE_TIMELINE, priceInBand } from "@/features/auction2/pace";
+import { AWAY_FOLD_MS, BID_CLOCK_MS, DUEL_CLOCK_MS, LOT_RESULT_MS, RAISE_CLOCK_MS, REACTION_EVERY_MS, SILENT, TIMELINE as LEAGUE_TIMELINE } from "@/features/auction2/pace";
 import { isLineupFormation, lineupShape, lineupSlots, slotNames, slotPenalty } from "@/features/auction2/positions";
-import type { Auction2FormationName, Auction2Footballer, Auction2Lot, Auction2LotResolution, Auction2Market, Auction2PriceBand, Auction2ReactionKind, Auction2ReactionPayload, Auction2Seat, Auction2State, Auction2TransferOffer, PositionGroup } from "@/features/auction2/types";
+import type { Auction2FormationName, Auction2Footballer, Auction2Lot, Auction2LotResolution, Auction2Market, Auction2ReactionKind, Auction2ReactionPayload, Auction2Seat, Auction2State, Auction2TransferOffer, PositionGroup } from "@/features/auction2/types";
 import type { UseAuction2MatchResult } from "@/features/auction2/useAuction2Match";
 import { randomBotAvatar } from "@/features/auction/data/botAvatars";
 
@@ -128,13 +128,7 @@ function settle(t: Table, winnerSeatId: string | null, price: number, resolution
     return counted({ ...won, squad: { ...won.squad, [lot.positionGroup]: placed(won, lot.positionGroup) } });
   });
   const lotsRemaining = seats.reduce((sum, s) => sum + s.emptySlots + (s.manager ? 0 : 1), 0);
-  // "Guess the price": yours is checked against the price; a computer manager who sat the lot out is right now and then.
-  const open = t.state.phase === "bidding" && resolution !== "unsold";
-  const satOut = (seatId: string) => !lot.eligibleSeatIds.includes(seatId) || lot.outSeatIds.includes(seatId);
-  const mine = t.own.guess?.lotId === lot.lotId ? t.own.guess : null;
-  const scoutHits = !open ? [] : t.state.seats.filter((s, i) => (i === 0 ? Boolean(mine) && priceInBand(price, mine!) : resolution === "sold" && satOut(s.seatId) && Math.random() < 0.25)).map((s) => s.seatId);
-  const scout = { ...t.state.scout, ...Object.fromEntries(scoutHits.map((id) => [id, (t.state.scout?.[id] ?? 0) + 1])) };
-  const settled: Auction2Lot = { ...lot, footballer: winnerSeatId && sold ? sold : lot.footballer, clockEndsAt: null, resolution, winnerSeatId, winningBid: price, penalties, ...(scoutHits.length ? { scoutHits } : {}) };
+  const settled: Auction2Lot = { ...lot, footballer: winnerSeatId && sold ? sold : lot.footballer, clockEndsAt: null, resolution, winnerSeatId, winningBid: price, penalties };
   // A computer manager reacts only to what a person would: a price that makes the room laugh, a star changing hands.
   const rating = settled.footballer.rating ?? 0;
   const second = lot.silent ? lot.bids[lot.bids.length - 2]?.amount ?? 0 : null;
@@ -143,7 +137,7 @@ function settle(t: Table, winnerSeatId: string | null, price: number, resolution
   const speaker = says && Math.random() < 0.4 ? pick(t.state.seats.slice(1).filter((s) => s.seatId !== winnerSeatId)) : null;
   const toReact = speaker && says ? [...t.toReact, { at: now + (lot.silent ? 3_800 : 500) + Math.random() * 1_200, seatId: speaker.seatId, kind: says }] : t.toReact;
   return change(t, {
-    phase: "lot_result", seats, lotsRemaining, currentLot: settled, ...(Object.keys(scout).length ? { scout } : {}),
+    phase: "lot_result", seats, lotsRemaining, currentLot: settled,
   }, { until: now + (lot.silent && resolution === "sold" ? SILENT.resultMs : RESULT_MS[resolution]), toReact });
 }
 
@@ -416,7 +410,7 @@ function tableAt(start: AuctionStart): Table {
     // The `away` game: the second rival's connection goes eight seconds in and is back half a minute later.
     return { ...t, nextMoveAt: now + 3_500, toReact: [], drop: start === "away" ? { seatId: t.state.seats[2].seatId, from: now + 8_000, to: now + 38_000 } : null };
   }
-  // The lots played out to get here were nobody's to guess on or react to.
+  // The lots played out to get here were nobody's to react to.
   const clean = { ...t, toReact: [], reactions: [], state: { ...t.state, scout: undefined } };
   if (start === "tactics") return clean;
   const league = startTournament(clean, now);
@@ -458,11 +452,6 @@ export function AuctionLocal({ start = "formation", onExit }: { start?: AuctionS
       reactions,
       bid: (amount) => setTable((t) => { const no = refusal(t, me, amount); return no ? { ...t, refused: no } : bid(t, me, amount, Date.now()); }),
       out: () => setTable((t) => (t.state.currentLot?.highestBidderSeatId === me ? { ...t, refused: { code: "auction2_fold_leader", at: Date.now() } } : out(t, me, Date.now()))),
-      guess: (band: Auction2PriceBand) => setTable((t) => {
-        const lot = t.state.currentLot;
-        const canBid = lot && lot.eligibleSeatIds.includes(me) && !lot.outSeatIds.includes(me);
-        return !lot || lot.resolution !== null || canBid || t.own.guess?.lotId === lot.lotId ? t : { ...t, own: { ...t.own, guess: { lotId: lot.lotId, ...band } } };
-      }),
       react: (kind: Auction2ReactionKind) => {
         if (Date.now() - lastReact.current < REACTION_EVERY_MS) return;
         lastReact.current = Date.now();

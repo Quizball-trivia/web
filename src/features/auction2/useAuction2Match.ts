@@ -8,7 +8,6 @@ import { REACTION_EVERY_MS } from './pace';
 import type {
   Auction2FinishedPayload,
   Auction2FormationName,
-  Auction2PriceBand,
   Auction2ReactionKind,
   Auction2ReactionPayload,
   Auction2Tactic,
@@ -51,8 +50,6 @@ export interface UseAuction2MatchResult {
   /** After the auction: the shape and who stands in each of its slots (one footballer id per slot, goalkeeper first). */
   setLineup: (formation: string, order: string[]) => void;
   forfeit: () => void;
-  /** "Guess the price" on the open lot (a manager who cannot bid on it). */
-  guess?: (band: Auction2PriceBand) => void;
   /** A reaction for the room. At most one every two seconds: more are dropped here. */
   react?: (kind: Auction2ReactionKind) => void;
   /** The host of a friendly table: how fast the league plays. */
@@ -302,12 +299,6 @@ export function useAuction2Match(params: {
     forgetActiveAuctionMatch();
   }, [socket]);
 
-  const guess = useCallback((band: Auction2PriceBand) => {
-    const current = stateRef.current;
-    if (!current?.currentLot) return;
-    socket.emit('auction2:guess', { matchId: current.matchId, lotId: current.currentLot.lotId, min: band.min, max: band.max });
-  }, [socket]);
-
   const react = useCallback((kind: Auction2ReactionKind) => {
     const current = stateRef.current;
     const now = Date.now();
@@ -329,7 +320,7 @@ export function useAuction2Match(params: {
 
   // Signed out while the screen stayed up: the match that was on it belongs to nobody here.
   if (!enabled) return { state: null, selfSeat: null, lastEvent: null, serverOffsetMs, finished: null, error: null, refusedAt: NOTHING_REFUSED, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, reset, own: null, lost: null };
-  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, refusedAt, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, guess, react, setSpeed, reactions, reset, own, lost };
+  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, refusedAt, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, react, setSpeed, reactions, reset, own, lost };
 }
 
 /** Re-renders on an interval and returns the server's current time; for countdowns and the league replay. */

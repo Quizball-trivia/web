@@ -1,13 +1,13 @@
 'use client';
 
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Gauge, Search } from 'lucide-react';
+import { Gauge } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { poppins } from '@/features/auction/constants/auction.constants';
 import { GuestResultsCta } from '@/features/friend/components/GuestResultsCta';
 import { seatOf } from '../logic';
 import { useShownReactions } from '../useShownReactions';
-import { LEAGUE_SPEEDS, REACTION_SHOWN_MS, bestScouts } from '../pace';
+import { LEAGUE_SPEEDS, REACTION_SHOWN_MS } from '../pace';
 import type { Auction2FinishedPayload, Auction2ReactionKind, Auction2ReactionPayload, Auction2State } from '../types';
 import { SeatAvatar } from './Auction2Bits';
 import { ReactionBar, ReactionChip, useMutedReactions } from './Auction2RoomExtras';
@@ -107,33 +107,6 @@ function LeagueReactions({ state, reactions }: { state: Auction2State; reactions
         })}
       </AnimatePresence>
     </div>
-  );
-}
-
-/** The auction's best scout: whoever called the most prices while he could not bid. Nothing when nobody called one. */
-export function BestScoutCard({ state }: { state: Auction2State }) {
-  const { t } = useLocale();
-  const best = bestScouts(state.scout);
-  if (!best) return null;
-  const seats = best.seatIds.map((seatId) => seatOf(state, seatId)).filter((seat): seat is NonNullable<typeof seat> => seat !== null);
-  if (seats.length === 0) return null;
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.6 }}
-      className="flex items-center gap-3 rounded-2xl border border-brand-yellow/30 bg-gradient-to-r from-brand-yellow/15 to-black/40 px-4 py-3"
-      style={poppins}
-      data-best-scout
-    >
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-yellow text-black"><Search className="size-5" aria-hidden="true" /></span>
-      <div className="min-w-0 flex-1">
-        <p className="text-[10px] uppercase tracking-wide text-brand-yellow">{t('auction2.awardBestScout')}</p>
-        <p className="truncate text-sm text-white">{seats.map((seat) => seat.displayName).join(' · ')}</p>
-      </div>
-      <span className="flex shrink-0 -space-x-2">{seats.slice(0, 3).map((seat) => <SeatAvatar key={seat.seatId} seat={seat} size={32} />)}</span>
-      <p className="shrink-0 rounded-full bg-brand-yellow px-3 py-0.5 text-sm tabular-nums text-black">{t('auction2.scoutRight', { count: best.points })}</p>
-    </motion.div>
   );
 }
 

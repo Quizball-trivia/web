@@ -28,7 +28,7 @@ import {
   tournamentStats,
 } from '../logic';
 import { paceServer } from '../pace';
-import { BestScoutCard, CoinsNote, LeagueControls, StartsIn } from './Auction2LeagueControls';
+import { CoinsNote, LeagueControls, StartsIn } from './Auction2LeagueControls';
 import type {
   Auction2ReactionKind,
   Auction2ReactionPayload,
@@ -471,7 +471,6 @@ export function Auction2TournamentScreen({
               </div>
             )}
             <Awards state={state} tournament={tournament} />
-            <BestScoutCard state={state} />
             <Auction2GoalOfTournament state={state} tournament={tournament} />
             <TournamentNumbers state={state} tournament={tournament} selfSeatId={self} />
             {stage.kind === 'done' && (
