@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { SmilePlus, VolumeX } from 'lucide-react';
+import { SmilePlus, MessageSquareOff } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { EmoteBubble } from './EmoteBubble';
 import { EmoteTray } from './EmoteTray';
@@ -77,7 +77,7 @@ export function EmoteLayer({ matchId, contest, place, selfUserId, owned, shown, 
               {side === 'rival' && (
                 <button type="button" onClick={() => setMuted(true)} aria-label={t('emotes.mute')} title={t('emotes.mute')}
                   className="pointer-events-auto absolute -bottom-6 -right-1 grid size-9 place-items-center rounded-full border-2 border-white/20 bg-black/80 text-white">
-                  <VolumeX className="size-4" aria-hidden />
+                  <MessageSquareOff className="size-4" aria-hidden />
                 </button>
               )}
             </motion.div>
@@ -101,7 +101,7 @@ export function EmoteLayer({ matchId, contest, place, selfUserId, owned, shown, 
             className="grid size-10 place-items-center rounded-full border-2 border-white/15 bg-surface-page-alt/90 text-white transition hover:bg-white/15"
             data-emote-button
           >
-            {owned.length > 0 ? <SmilePlus className="size-5" aria-hidden /> : <VolumeX className="size-5" aria-hidden />}
+            {owned.length > 0 ? <SmilePlus className="size-5" aria-hidden /> : <MessageSquareOff className="size-5" aria-hidden />}
           </button>
           <AnimatePresence>
             {open && owned.length > 0 && (

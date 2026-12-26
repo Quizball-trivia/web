@@ -21,18 +21,17 @@ const SPLIT_TITLE: Record<string, MessageKey> = {
 };
 
 /**
- * The Store's tabs, in this order: the Toxic Cards, then the four football groups (owner 12-05), and Cup Draw or the
- * Shmanini packs while they are on. Coins and bundles are not in them (owner 12-21): what is sold for real money is
+ * The Store's tabs, in this order: the toxic celebrations, every other animation together, the emotes (owner 12-26:
+ * three separate things), then what the player wears and plays with, and Cup Draw or the Shmanini packs while they are on. Coins and bundles are not in them (owner 12-21): what is sold for real money is
  * always on top of the page. `icon`: the section whose icon stands for the group.
  */
-/** Five tabs share a phone's width: a word this long only fits on one line a size smaller. */
-const longWord = (text: string) => text.split(/\s+/).some((word) => word.length > 8);
 const GROUPS: ReadonlyArray<{ id: string; title: MessageKey; icon: string; ids: readonly string[] }> = [
-  { id: "toxic", title: "store.dressingRoom.toxic", icon: "toxic", ids: ["toxic-goals", "toxic-moments", "toxic-emotes"] },
+  { id: "toxic", title: "store.dressingRoom.toxic", icon: "toxic", ids: ["toxic-goals", "toxic-moments"] },
+  { id: "celebrations", title: "cosmetics.celebrationsTitle", icon: "celebrations", ids: ["celebrations", "tifos", "card-animations"] },
+  { id: "emotes", title: "emotes.title", icon: "toxic-emotes", ids: ["toxic-emotes"] },
   { id: "kitBag", title: "store.dressingRoom.kitBag", icon: "jerseys", ids: ["jerseys", "shorts", "socks", "boots"] },
-  { id: "look", title: "store.dressingRoom.look", icon: "hair", ids: ["hair", "facialHair", "glasses", "headwear", "earwear", "armwear", "wristwear", "facePaint"] },
-  { id: "matchDay", title: "store.dressingRoom.matchDay", icon: "balls", ids: ["balls", "celebrations", "tifos", "stadiums"] },
-  { id: "playerCard", title: "store.dressingRoom.playerCard", icon: "frames", ids: ["frames", "card-animations"] },
+  { id: "look", title: "store.dressingRoom.look", icon: "hair", ids: ["hair", "facialHair", "glasses", "headwear", "earwear", "armwear", "wristwear", "facePaint", "frames"] },
+  { id: "matchDay", title: "store.dressingRoom.matchDay", icon: "balls", ids: ["balls", "stadiums"] },
   { id: "crates", title: "crates.title", icon: "crates", ids: ["crates"] },
   { id: "stickers", title: "stickers.storeTitle", icon: "stickers", ids: ["stickers"] },
 ];
@@ -130,7 +129,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
         <div className="min-w-0">
           {!searching && (
             <nav aria-label={t("store.dressingRoom.sections")}>
-              <div className="grid gap-1.5 sm:gap-2" style={{ gridTemplateColumns: `repeat(${groups.length}, minmax(0, 1fr))` }} data-store-tabs>
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2 lg:[grid-template-columns:repeat(var(--tabs),minmax(0,1fr))]" style={{ ["--tabs" as string]: groups.length }} data-store-tabs>
                 {groups.map((g) => {
                   const Icon = STORE_ICON[g.icon];
                   const active = g === group;
@@ -141,7 +140,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
                         active ? (toxic ? "border-transparent text-black" : "border-white bg-white text-black") : toxic ? "" : "border-transparent bg-white/[0.08] text-white hover:bg-white/15")}
                       style={toxic ? (active ? { backgroundColor: TOXIC.main } : { backgroundColor: TOXIC.floor, borderColor: `${TOXIC.main}80`, color: TOXIC.main }) : undefined}>
                       {Icon && <Icon className="size-6 shrink-0 sm:size-7" />}
-                      <span className={cn("line-clamp-2 max-w-full [overflow-wrap:anywhere] sm:text-[13px]", longWord(t(g.title)) ? "text-[9px]" : "text-[10.5px]")}>{t(g.title)}</span>
+                      <span className={cn("line-clamp-2 max-w-full [overflow-wrap:anywhere] sm:text-[13px]", "text-[11.5px]")}>{t(g.title)}</span>
                     </button>
                   );
                 })}

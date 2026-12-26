@@ -122,3 +122,13 @@ it("a bundle that stops being for sale drops the juggling at once", () => {
   expect(juggling()).toBe(false);
   expect(document.querySelector("[data-ball-out]")).toBeNull();
 });
+
+it("a launch price shows the full price struck through beside it, and nothing else does", () => {
+  const offer = (launch?: { until: string; thenPriceCents: number }) => ({ offerBySlug: new Map([["kit", { slug: "kit", quote: { priceCents: 299 }, launch } as unknown as RealMoneyOffer]]) });
+  const struck = () => [...document.querySelectorAll("s[data-full-price]")].map((el) => el.textContent);
+  show(offer({ until: "2027-01-07T00:00:00.000Z", thenPriceCents: 499 }));
+  expect(struck()).toEqual(["$4.99"]);
+  cleanup();
+  show(offer());
+  expect(struck()).toEqual([]);
+});
