@@ -43,7 +43,7 @@ export function StadiumTour({ id, name, partyAt = 0 }: { id: HomeStadiumId; name
         )}
       </div>
       {kit && (
-        <div className="flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label={name}>
+        <div className={cn("flex flex-wrap items-center justify-center gap-1.5", !painted && "invisible")} role="group" aria-label={name}>
           {VIEWS.map(([v, label]) => (
             <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} data-stadium-view={v}
               className={cn("min-h-10 rounded-full px-4 text-[13px] font-semibold transition-colors", view === v ? "bg-white text-surface-page" : "bg-white/[0.08] text-white/80 hover:bg-white/15 hover:text-white")}>
@@ -52,7 +52,7 @@ export function StadiumTour({ id, name, partyAt = 0 }: { id: HomeStadiumId; name
           ))}
         </div>
       )}
-      {kit && <p className="text-[13px] font-medium text-white/60">{t("store.stadiumLook")}</p>}
+      {kit && <p className={cn("text-[13px] font-medium text-white/60", !painted && "invisible")}>{t("store.stadiumLook")}</p>}
     </div>
   );
 }
