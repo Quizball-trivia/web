@@ -10,7 +10,7 @@ describe('roomSeating', () => {
     expect(wide.spots).toEqual([[-4.0, 2.2], [-1.7, 1.4], [1.7, 1.4], [4.0, 2.2]]);
     expect(wide.lectern).toEqual([0, 0, -1.2]);
     expect(wide.gallery).toBeNull();
-    expect(wide.layout).toEqual({ display: { x: -3.7, y: 4.6, width: 5.2, height: 3.25 }, squad: { x: 4.4, y: 5.15, width: 7.0, height: 6.9 } });
+    expect(wide.layout).toEqual({ display: { x: -4.5, y: 5.0, width: 6.6, height: 4.125 }, squad: { x: 4.4, y: 5.15, width: 7.0, height: 6.9 } });
 
     const short = roomSeating(4, 'short');
     expect(short.spots).toEqual([[-1.8, 2.2], [0.5, 1.4], [3.9, 1.4], [6.2, 2.2]]);
@@ -82,7 +82,7 @@ describe('roomSeating', () => {
     // Two managers leave the middle free, as the four do.
     expect(roomSeating(2, 'wide').lectern).toEqual([0, 0, -1.2]);
     // Three do not: it goes up behind them, under the lot and clear of the squad board.
-    expect(roomSeating(3, 'wide').lectern).toEqual([-3.7, 0.9, -2.6]);
+    expect(roomSeating(3, 'wide').lectern).toEqual([-4.5, 0.9, -2.6]);
     expect(roomSeating(7, 'short').lectern[1]).toBe(0.9);
     expect(roomSeating(7, 'tall').lectern[1]).toBeGreaterThan(ROOM_GALLERY_HEIGHT);
   });

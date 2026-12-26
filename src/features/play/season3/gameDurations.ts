@@ -46,7 +46,13 @@ export const GAME_DURATIONS: Record<string, GameDuration> = {
   pistas: { medianSec: 431, within5MinPct: 22.5, basis: "measured" },
   "football-treble": { medianSec: 480, within5MinPct: null, basis: "estimate" },
   "football-chess": { medianSec: 600, within5MinPct: null, basis: "estimate" },
-  auction: { medianSec: 618, within5MinPct: 31.1, basis: "proxy" },
+  // Auction since 2026-12-24 (four managers, 11 players and a manager each, then a league): NOT measured yet. The 618 s
+  // here before was a proxy taken on the old three-manager auction. From its timers, with every seat bidding at the
+  // computer managers' pace (300 simulated tables): table reveal 6 s + formation about 8 s + bidding about 700 s
+  // (about 53 lots: 11.4 s of bidding and a 2 s result each) + tactics about 25 s, then the league: about 85 s when it is
+  // fast forwarded and the final watched (the number used here), 428 s watched in full, a few seconds when the
+  // manager leaves for his result. So about 12.5 to 19.5 minutes; replace with the measured median once there is one.
+  auction: { medianSec: 830, within5MinPct: null, basis: "estimate" },
 };
 
 /**

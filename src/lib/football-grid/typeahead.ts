@@ -1,4 +1,18 @@
-export interface GridTypeaheadPlayer {
+/** What tells a footballer from a namesake in the suggestions; all of it optional (an older server sends none). */
+export interface GridTypeaheadFacts {
+  /** Year of birth. */
+  born?: number;
+  /** His country: its English name, and its code as the server holds it. */
+  nat?: string;
+  natCode?: string;
+  pos?: 'GK' | 'DEF' | 'MID' | 'FWD';
+  /** Photo. */
+  img?: string;
+  /** Another footballer of the very same name is listed too: the line needs its facts, and a tap says which is meant. */
+  twin?: boolean;
+}
+
+export interface GridTypeaheadPlayer extends GridTypeaheadFacts {
   id: string;
   nameEn: string;
   nameKa: string | null;
@@ -86,10 +100,15 @@ export function searchGridPlayers(
   const seenNames = new Set<string>();
   const deduped: GridTypeaheadPlayer[] = [];
   for (const match of matches) {
-    const key = normalizeGridAnswerText(match.player.nameEn);
+    // A roster that marks two footballers of one name as such (`twin`) keeps a line for each.
+    const key = match.player.twin ? `${normalizeGridAnswerText(match.player.nameEn)}|${match.player.id}` : normalizeGridAnswerText(match.player.nameEn);
     if (seenNames.has(key)) continue;
     seenNames.add(key);
-    deduped.push({ id: match.player.id, nameEn: match.player.nameEn, nameKa: match.player.nameKa, nameRu: match.player.nameRu ?? null, nameEl: match.player.nameEl ?? null, nameAr: match.player.nameAr ?? null });
+    const { born, nat, natCode, pos, img, twin } = match.player;
+    deduped.push({
+      id: match.player.id, nameEn: match.player.nameEn, nameKa: match.player.nameKa, nameRu: match.player.nameRu ?? null, nameEl: match.player.nameEl ?? null, nameAr: match.player.nameAr ?? null,
+      ...(born !== undefined && { born }), ...(nat && { nat }), ...(natCode && { natCode }), ...(pos && { pos }), ...(img && { img }), ...(twin && { twin }),
+    });
     if (deduped.length >= limit) break;
   }
   return deduped;

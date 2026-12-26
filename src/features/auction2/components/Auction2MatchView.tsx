@@ -105,8 +105,10 @@ interface Auction2MatchViewProps {
   note?: ReactNode;
   state: Auction2State;
   fixture: Auction2Fixture;
-  /** Length of the stage this match is replayed in. */
+  /** Length of the stage this match is replayed in, at normal speed. */
   stageMs: number;
+  /** How many times faster it plays (a friendly table's host). */
+  speed?: number;
   /** Server time (epoch ms) the stage began. */
   stageStartedAt: number;
   /** Server time now; re-rendered a few times a second for the board. The pitch reads its own clock. */
@@ -118,7 +120,7 @@ interface Auction2MatchViewProps {
 }
 
 /** One match, live: scoreboard, pitch, commentary and the numbers as they build. */
-export function Auction2MatchView({ state, fixture, stageMs, stageStartedAt, now, serverOffsetMs, selfSeatId, shootout = null, onScore, note }: Auction2MatchViewProps) {
+export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageStartedAt, now, serverOffsetMs, selfSeatId, shootout = null, onScore, note }: Auction2MatchViewProps) {
   const { t } = useLocale();
   const { playSfx } = useGameSounds();
   const home = state.seats.find((seat) => seat.seatId === fixture.homeSeatId) ?? null;
@@ -136,9 +138,9 @@ export function Auction2MatchView({ state, fixture, stageMs, stageStartedAt, now
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [fixture.fixtureId]
   );
-  const getElapsedMs = useCallback(() => Date.now() + serverOffsetMs - stageStartedAt, [serverOffsetMs, stageStartedAt]);
+  const getElapsedMs = useCallback(() => (Date.now() + serverOffsetMs - stageStartedAt) * speed, [serverOffsetMs, stageStartedAt, speed]);
 
-  const elapsed = now - stageStartedAt;
+  const elapsed = (now - stageStartedAt) * speed;
   const clock = clockAt(script, elapsed);
   const score = scoreAt(script, fixture, elapsed);
   useEffect(() => { onScore?.(score.home, score.away); }, [onScore, score.home, score.away]);
@@ -250,7 +252,8 @@ export function Auction2MatchView({ state, fixture, stageMs, stageStartedAt, now
               key={`pen-${pens?.index}`}
               initial={{ opacity: 0, y: 14, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8 }}
+              // Gone at once: the next kick's line takes the same place.
+              exit={{ opacity: 0, transition: { duration: 0 } }}
               className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center"
             >
               <span
@@ -350,13 +353,15 @@ export function Auction2MatchView({ state, fixture, stageMs, stageStartedAt, now
             </motion.div>
           )}
         </AnimatePresence>
-        <AnimatePresence>
-          {fresh && (
+        {/* One line at a time: the old one leaves before the new one comes in, so two never sit on top of each other
+            (two moments of the same minute used to cross here), and none while a shootout kick has the place. */}
+        <AnimatePresence mode="wait">
+          {fresh && !lastKick && (
             <motion.div
               key={freshKey}
               initial={{ opacity: 0, y: 14, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8 }}
+              exit={{ opacity: 0, transition: { duration: 0.1 } }}
               className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center"
             >
               <span

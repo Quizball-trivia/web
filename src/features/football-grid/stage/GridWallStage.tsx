@@ -40,6 +40,8 @@ export interface GridMiss {
    * leaving it to look like a wrong answer. `cell` is the square he sits in, when this player is told who it was.
    */
   used?: { cell: number | null };
+  /** A wrong answer: the footballer it named, struck through on its square once the ball is back out. */
+  name?: string | null;
 }
 
 export interface GridWallStageProps {
@@ -64,6 +66,8 @@ export interface GridWallStageProps {
   solo?: boolean;
   tier?: StageTierChoice;
   reduced?: boolean;
+  /** Told whether answers are being shot at the wall (3D, full motion): what waits for a ball to land waits only then. */
+  onShooting?: (shooting: boolean) => void;
 }
 
 const YOU = '#1CB0F6';
@@ -72,6 +76,8 @@ const RIVAL = '#FF4B4B';
 const NO_CELLS: ReadonlySet<number> = new Set();
 /** How long the square already holding a refused footballer stays ringed. */
 const USED_SHOWN_MS = 4_200;
+/** How long a wrong answer's name stays struck through on its square. */
+const TRIED_SHOWN_MS = 2_200;
 
 interface Boxes {
   w: number;
@@ -96,11 +102,12 @@ function readBoxes(host: HTMLElement): Boxes {
 
 const sameBoxes = (a: Boxes | null, b: Boxes) => !!a && a.w === b.w && a.h === b.h && a.cells.every((c, i) => c.x === b.cells[i].x && c.y === b.cells[i].y && c.w === b.cells[i].w && c.h === b.cells[i].h);
 
-export function GridWallStage({ state, selfUserId, locale, seats, theme = null, itemsReady = true, header, foot, overlay, board, selectedCell, miss, tense, solo = false, tier = 'auto', reduced = false }: GridWallStageProps) {
+export function GridWallStage({ state, selfUserId, locale, seats, theme = null, itemsReady = true, header, foot, overlay, board, selectedCell, miss, tense, solo = false, tier = 'auto', reduced = false, onShooting }: GridWallStageProps) {
   const cue = useStageCue();
   const [mode, setMode] = useState<{ wall: boolean; reduced: boolean }>({ wall: false, reduced });
   const onMode = useCallback((m: string, o: { reduced: boolean }) => setMode((cur) => (cur.wall === (m === 'set') && cur.reduced === o.reduced ? cur : { wall: m === 'set', reduced: o.reduced })), []);
   const shooting = mode.wall && !mode.reduced;
+  useEffect(() => { onShooting?.(shooting); }, [onShooting, shooting]);
   const seatOf = useCallback((userId: string | null) => (userId === null ? null : userId === selfUserId ? 0 : 1), [selfUserId]);
 
   /* ── the wall's measurements ── */
@@ -259,6 +266,21 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
     [usedKey, usedName, usedDelayMs, locale],
   );
 
+  // A wrong answer's name, struck through on the square it was tried on, from the moment its ball comes back out.
+  const [tried, setTried] = useState<{ key: string; cell: number; name: string; delayMs: number; on: boolean } | null>(null);
+  if (miss?.name && miss.cell !== null && tried?.key !== miss.key) {
+    setTried({ key: miss.key, cell: miss.cell, name: miss.name, delayMs: shooting ? KICK_LAND_MS + 60 : 0, on: true });
+  }
+  // A new board has no square left from the old one's last miss.
+  if (tried?.on && !tried.key.startsWith(`${state.matchId}:`)) setTried({ ...tried, on: false });
+  const triedKey = tried?.on ? tried.key : null;
+  const triedDelayMs = tried?.delayMs ?? 0;
+  useEffect(() => {
+    if (!triedKey) return;
+    const id = window.setTimeout(() => setTried((cur) => (cur && cur.key === triedKey ? { ...cur, on: false } : cur)), triedDelayMs + TRIED_SHOWN_MS);
+    return () => window.clearTimeout(id);
+  }, [triedKey, triedDelayMs]);
+
   /* ── the scene ── */
   const mouth = useMemo<WallRect>(() => {
     if (!boxes) return { x: 0, y: 0, w: 0, h: 0 };
@@ -327,6 +349,21 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
           animate={mode.reduced ? { opacity: [0, 1, 1, 0] } : { opacity: [0, 1, 0.35, 1, 0.35, 1, 1, 0], scale: [1.18, 1, 1.05, 1, 1.05, 1, 1, 1] }}
           transition={{ duration: USED_SHOWN_MS / 1000, delay: usedDelayMs / 1000, ease: 'easeInOut' }}
         />
+      )}
+      {boxes && tried?.on && boxes.cells[tried.cell] && !state.claims.some((c) => c.cellIndex === tried.cell) && (
+        <motion.span
+          key={`tried-${tried.key}`}
+          role="status"
+          data-grid-tried={tried.cell}
+          className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[18px] border-2 border-brand-red-soft bg-brand-red-rust-deep/90 px-1.5 text-center shadow-[0_0_18px_rgba(255,75,75,0.55)]"
+          style={{ left: boxes.cells[tried.cell].x, top: boxes.cells[tried.cell].y, width: boxes.cells[tried.cell].w, height: boxes.cells[tried.cell].h }}
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: [0, 1, 1, 0], scale: mode.reduced ? 1 : [0.9, 1, 1, 1] }}
+          transition={{ duration: TRIED_SHOWN_MS / 1000, delay: tried.delayMs / 1000, times: [0, 0.1, 0.85, 1], ease: 'easeOut' }}
+        >
+          <span aria-hidden className="font-poppins text-sm font-black leading-none text-brand-red-soft">✕</span>
+          <span dir="auto" className="line-clamp-3 w-full font-poppins text-[11px] font-black leading-tight text-white line-through decoration-brand-red-soft decoration-2 [overflow-wrap:anywhere]">{tried.name}</span>
+        </motion.span>
       )}
       {impact && boxes && mode.wall && <Impact key={impact.id} box={boxes.cells[impact.cell]} tone={impact.tone} off={impact.off} />}
     </div>
@@ -405,4 +442,6 @@ const WALL_CSS = [
   '[data-grid-wall] [data-grid-anchor^="cell-"]:has([data-stage-label]).border-brand-red-soft { background: linear-gradient(160deg, rgba(255,75,75,0.92), rgba(140,20,40,0.94)); }',
   '[data-grid-wall] [data-grid-anchor^="cell-"] [data-stage-label] { color: #fff; font-size: 11px; text-shadow: 0 1px 3px rgba(0,0,0,0.6); }',
   '[data-grid-wall] [data-grid-anchor^="cell-"] > .text-lg { visibility: hidden; }',
+  // A finished board's open squares carry the answers they would have taken: no target behind the names.
+  '[data-grid-wall] [data-grid-anchor^="cell-"]:has([data-grid-recap]) { background: rgba(7,18,43,0.86) !important; border-color: rgba(255,255,255,0.28) !important; }',
 ].join('\n');

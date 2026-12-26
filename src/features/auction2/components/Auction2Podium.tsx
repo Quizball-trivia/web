@@ -47,7 +47,9 @@ export function podiumPlaces(finishers: number): number {
  * the champion jumps under the lights with confetti coming down. A friendly
  * table of more than four puts its first three there and lists the rest below.
  */
-export function Auction2Podium({ state, tournament, selfSeatId, selfCustomization, finished }: {
+export function Auction2Podium({ state, tournament, selfSeatId, selfCustomization, finished, eloDeltas = {} }: {
+  /** What the match did to each seat's Elo: under every name once it is known. */
+  eloDeltas?: Record<string, number>;
   state: Auction2State;
   tournament: Auction2Tournament;
   selfSeatId: string | null;
@@ -71,10 +73,20 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
   const els = useRef<(FullBodyEls | null)[]>([]);
   const onPodium = podiumPlaces(seats.length);
   const forfeitedOf = (seatId: string) => state.rankings?.find((ranking) => ranking.seatId === seatId)?.forfeited ?? false;
+  const change = (seatId: string) => {
+    const delta = eloDeltas[seatId];
+    return delta === undefined ? null : (
+      <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 16 }}
+        className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm tabular-nums sm:text-lg ${delta > 0 ? 'bg-brand-green text-black' : delta < 0 ? 'bg-brand-red-rust text-white' : 'bg-white/15 text-white'}`} style={{ ...poppins, fontWeight: 900 }} data-podium-elo={delta}>
+        {delta > 0 ? `+${delta}` : delta < 0 ? `−${Math.abs(delta)}` : '0'}
+      </motion.span>
+    );
+  };
   const rewards = finished && !finished.payoutPending && (
     <span className="text-center text-[10px] tabular-nums text-brand-green sm:text-xs">
-      {t('auction2.coins', { count: finished.coins })}
-      {finished.auctionPoints !== null && <><br />{t('auction2.auctionPoints', { count: finished.auctionPoints })}</>}
+      {/* A match that paid nothing says why under the podium, instead of a bare "+0" here. */}
+      {(finished.coins > 0 || !(finished.coinsReason || state.friendly)) && t('auction2.coins', { count: finished.coins })}
+      {finished.auctionPoints !== null && <>{(finished.coins > 0 || !(finished.coinsReason || state.friendly)) && <br />}{t('auction2.auctionPoints', { count: finished.auctionPoints })}</>}
     </span>
   );
 
@@ -154,7 +166,10 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
                   <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: colorOfSeat(state, seat.seatId) }} aria-hidden="true" />
                   <span className="truncate">{seat.displayName}</span>
                 </p>
-                {team && <RatingChip rating={Math.round(team.overall)} size="sm" />}
+                <span className="flex flex-wrap items-center justify-center gap-1.5">
+                  {team && <RatingChip rating={Math.round(team.overall)} size="sm" />}
+                  {change(seat.seatId)}
+                </span>
                 {forfeited && <span className="text-[9px] uppercase text-white/50">{t('auction2.left')}</span>}
                 {mine && rewards}
                 {state.phase === 'finished' && !state.friendly && selfSeatId && !mine && seat.canAddFriend && seat.userId && (

@@ -1,0 +1,288 @@
+'use client';
+
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Check, Lightbulb, Lock, WifiOff, X } from 'lucide-react';
+import { useLocale } from '@/contexts/LocaleContext';
+import type { MessageKey } from '@/lib/i18n/messages';
+import { POS_COLORS, poppins } from '@/features/auction/constants/auction.constants';
+import {
+  REACTION_EVERY_MS,
+  REACTION_FACE,
+  REACTION_LABEL,
+  RATING_BANDS,
+  hintSeen,
+  ratingInBand,
+  markHintSeen,
+  type HintId,
+  type RatingBand,
+} from '../pace';
+import { AUCTION2_REACTIONS, FREE_REACTIONS, POSITIONS, type Auction2Lot, type Auction2Market, type Auction2ReactionKind, type Auction2State } from '../types';
+
+const heavy = { ...poppins, fontWeight: 900 } as const;
+
+/**
+ * "Guess the rating": something to do for a manager whose line is full while the others go on buying in it. Only a bit
+ * of fun: the answer never leaves this screen, nothing is scored, and he may change it until the hammer falls.
+ */
+export function RatingGame({ lot, picked, onPick }: { lot: Auction2Lot; picked: RatingBand | null; onPick: (band: RatingBand) => void }) {
+  const { t } = useLocale();
+  if (lot.resolution !== null) {
+    const rating = lot.footballer.rating;
+    if (!picked || typeof rating !== 'number') return null;
+    const right = ratingInBand(rating, picked);
+    return (
+      <motion.p
+        initial={{ opacity: 0, scale: 0.92 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className={`flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-center text-sm ${right ? 'bg-brand-green/20 text-brand-green' : 'bg-white/5 text-white/70'}`}
+        style={poppins}
+        role="status"
+      >
+        {right ? <Check className="size-4 shrink-0" aria-hidden="true" /> : <X className="size-4 shrink-0" aria-hidden="true" />}
+        {t(right ? 'auction2.waitGameRight' : 'auction2.waitGameWrong', { rating })}
+      </motion.p>
+    );
+  }
+  return (
+    <div className="rounded-2xl bg-white/5 px-3 py-2.5" style={poppins} role="group" aria-label={t('auction2.waitGameTitle')} data-wait-game>
+      <p className="text-center text-sm text-brand-yellow" style={heavy}>{t('auction2.waitGameTitle')}</p>
+      <p className="mb-2 mt-0.5 text-center text-[11px] leading-snug text-white/70">{t('auction2.waitGameHint')}</p>
+      <div className="grid grid-cols-4 gap-1.5">
+        {RATING_BANDS.map((band) => {
+          const chosen = picked === band;
+          return (
+            <motion.button
+              key={band.max ?? 'top'}
+              type="button"
+              whileTap={{ scale: 0.95 }}
+              aria-pressed={chosen}
+              onClick={() => onPick(band)}
+              className={`h-11 rounded-xl border-2 px-1 text-sm tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow ${chosen ? 'border-brand-yellow bg-brand-yellow text-black' : 'border-white/10 bg-black/30 text-white hover:border-brand-yellow hover:bg-brand-yellow/10'}`}
+            >
+              {band.min === null ? `≤ ${band.max}` : band.max === null ? `${band.min}+` : `${band.min}–${band.max}`}
+            </motion.button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The faces and the words everybody has (an emote he has not got would show locked). A sent reaction
+ * locks the row for two seconds: the server takes one in that long.
+ */
+export function ReactionBar({ onReact, owned, className = '' }: {
+  onReact: (kind: Auction2ReactionKind) => void;
+  /** Everything this manager may send, once he has bought any. */
+  owned?: readonly Auction2ReactionKind[];
+  className?: string;
+}) {
+  const { t } = useLocale();
+  const [sentAt, setSentAt] = useState(0);
+  const [cooling, setCooling] = useState(false);
+  const [askedLocked, setAskedLocked] = useState(0);
+  useEffect(() => {
+    if (!sentAt) return;
+    const id = window.setTimeout(() => setCooling(false), REACTION_EVERY_MS);
+    return () => window.clearTimeout(id);
+  }, [sentAt]);
+  useEffect(() => {
+    if (!askedLocked) return;
+    const id = window.setTimeout(() => setAskedLocked(0), 3_000);
+    return () => window.clearTimeout(id);
+  }, [askedLocked]);
+  return (
+    <div className={`relative flex items-center gap-1 ${className}`} role="group" aria-label={t('auction2.reactions')}>
+      {AUCTION2_REACTIONS.map((kind) => {
+        const locked = !(FREE_REACTIONS as readonly string[]).includes(kind) && !owned?.includes(kind);
+        const name = t(REACTION_LABEL[kind]);
+        return (
+          <motion.button
+            key={kind}
+            type="button"
+            whileTap={{ scale: 0.88 }}
+            disabled={cooling && !locked}
+            aria-disabled={locked}
+            onClick={() => {
+              if (locked) { setAskedLocked(Date.now()); return; }
+              setSentAt(Date.now()); setCooling(true); onReact(kind);
+            }}
+            aria-label={locked ? t('auction2.emoteLockedLabel', { name }) : name}
+            title={locked ? t('auction2.emotesLocked') : name}
+            data-emote={kind}
+            data-locked={locked || undefined}
+            className={`flex h-8 shrink-0 items-center justify-center gap-1 rounded-full border bg-surface-page-alt/90 transition ${locked ? 'border-dashed border-white/25 text-white/45 hover:text-white/70' : 'border-white/10 text-white hover:bg-white/15 disabled:opacity-40'} ${REACTION_FACE[kind] ? 'w-8 text-base' : `px-2.5 text-[11px] uppercase ${locked ? '' : kind === 'steal' ? '!text-brand-green' : '!text-brand-red'}`}`}
+            style={REACTION_FACE[kind] ? undefined : heavy}
+          >
+            {locked && <Lock className="size-3 shrink-0" aria-hidden="true" />}
+            {REACTION_FACE[kind] ?? name}
+          </motion.button>
+        );
+      })}
+      <AnimatePresence>
+        {askedLocked > 0 && (
+          <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} role="status"
+            className="absolute bottom-full right-0 z-10 mb-2 flex w-60 items-center gap-2 rounded-2xl border-2 border-brand-yellow/50 bg-surface-page-alt px-3 py-2 text-left text-xs leading-snug text-white shadow-xl" style={poppins}>
+            <Lock className="size-4 shrink-0 text-brand-yellow" aria-hidden="true" />{t('auction2.emotesLocked')}
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/** One reaction as it shows at a seat (or in a league list): a face, or a called word on its own colour. */
+export function ReactionChip({ kind, large = false }: { kind: Auction2ReactionKind; large?: boolean }) {
+  const { t } = useLocale();
+  const face = REACTION_FACE[kind];
+  if (face) return <span className={large ? 'text-4xl drop-shadow-lg @2xl:text-5xl' : 'text-xl'} role="img" aria-label={t(REACTION_LABEL[kind])}>{face}</span>;
+  return (
+    <span
+      className={`inline-block -rotate-3 whitespace-nowrap rounded-lg border-2 border-black px-2 py-0.5 uppercase text-black shadow-lg ${kind === 'steal' ? 'bg-brand-green' : 'bg-brand-red text-white'} ${large ? 'text-sm @2xl:text-lg' : 'text-[11px]'}`}
+      style={heavy}
+    >
+      {t(REACTION_LABEL[kind])}
+    </span>
+  );
+}
+
+/** What is left of the pack, line by line. The lots to come are not shown. */
+export function MarketStrip({ market, lot, className = '' }: { market: Auction2Market; lot: Auction2Lot | null; className?: string }) {
+  const { t } = useLocale();
+  return (
+    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 text-white ${className}`} style={poppins}>
+      <div className="flex items-center gap-1.5" role="group" aria-label={t('auction2.marketLeft')}>
+        <span className="hidden text-[10px] uppercase tracking-wide text-white/50 @2xl:inline">{t('auction2.marketLeft')}</span>
+        {POSITIONS.map((line) => (
+          <span
+            key={line}
+            className={`flex h-6 items-center gap-1 rounded-md px-1.5 text-[11px] tabular-nums ${lot?.positionGroup === line ? 'bg-white/15 ring-1 ring-white/30' : 'bg-black/40'}`}
+            title={`${t(`auction2.line${line}` as MessageKey)}: ${market.left[line]}`}
+          >
+            <span className="size-2 rounded-full" style={{ backgroundColor: POS_COLORS[line] }} aria-hidden="true" />
+            <span className="text-white/60">{line}</span>
+            <span style={heavy}>{market.left[line]}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export interface RoomNotice { id: number; text: string; tone: 'away' | 'back' | 'left' }
+
+/**
+ * What the table should be told about its managers: one who lost his connection (his seat folds for him), one who
+ * is back, one who has gone for good. Read off the seats themselves, so it is right after a reconnect too.
+ */
+export function useSeatNotices(state: Auction2State, selfSeatId: string | null): RoomNotice[] {
+  const { t } = useLocale();
+  const [notices, setNotices] = useState<RoomNotice[]>([]);
+  const seen = useRef<{ matchId: string; seats: Map<string, { away: boolean; gone: boolean }> } | null>(null);
+  const next = useRef(1);
+  const timers = useRef(new Set<number>());
+  useEffect(() => {
+    const running = timers.current;
+    return () => { for (const timer of running) window.clearTimeout(timer); running.clear(); };
+  }, []);
+  useEffect(() => {
+    const now = new Map(state.seats.map((seat) => [seat.seatId, { away: Boolean(seat.away), gone: seat.forfeited || Boolean(seat.left) }]));
+    const before = seen.current?.matchId === state.matchId ? seen.current.seats : null;
+    seen.current = { matchId: state.matchId, seats: now };
+    // The first look at a table announces nothing: nobody "has just" left a room one has only just walked into.
+    if (!before) return;
+    const fresh: RoomNotice[] = [];
+    for (const seat of state.seats) {
+      if (seat.seatId === selfSeatId) continue;
+      const was = before.get(seat.seatId);
+      const is = now.get(seat.seatId)!;
+      if (!was) continue;
+      // (A seat a bot plays on is told of by BotTakeoverNotice.)
+      if (seat.botTakeover) continue;
+      if (!was.gone && is.gone) fresh.push({ id: next.current++, tone: 'left', text: t('auction2.seatLeft', { name: seat.displayName }) });
+      else if (!was.away && is.away && !is.gone) fresh.push({ id: next.current++, tone: 'away', text: t('auction2.seatAway', { name: seat.displayName }) });
+      else if (was.away && !is.away && !is.gone) fresh.push({ id: next.current++, tone: 'back', text: t('auction2.seatBack', { name: seat.displayName }) });
+    }
+    if (fresh.length === 0) return;
+    setNotices((shown) => [...shown, ...fresh].slice(-3));
+    const ids = new Set(fresh.map((notice) => notice.id));
+    // Its own time, whatever the seats do next: a rival back within a second must not keep "lost connection" up for good.
+    const timer = window.setTimeout(() => { timers.current.delete(timer); setNotices((shown) => shown.filter((notice) => !ids.has(notice.id))); }, 4_500);
+    timers.current.add(timer);
+    // Only the seats' own flags matter: a bid must not rerun this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.matchId, state.seats.map((seat) => `${seat.seatId}${seat.away ? 'a' : ''}${seat.forfeited ? 'f' : ''}${seat.left ? 'l' : ''}`).join('|'), selfSeatId]);
+  return notices;
+}
+
+export function RoomNotices({ notices, className = '' }: { notices: RoomNotice[]; className?: string }) {
+  return (
+    <div className={`pointer-events-none flex flex-col items-center gap-1.5 ${className}`} aria-live="polite">
+      <AnimatePresence>
+        {notices.map((notice) => (
+          <motion.p
+            key={notice.id}
+            layout
+            initial={{ opacity: 0, y: -10, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6 }}
+            className={`flex max-w-full items-center gap-2 rounded-full border-2 bg-surface-page-alt/95 px-3.5 py-1.5 text-xs shadow-lg @2xl:text-sm ${notice.tone === 'back' ? 'border-brand-green/60 text-white' : notice.tone === 'left' ? 'border-brand-red/60 text-white' : 'border-brand-yellow/60 text-white'}`}
+            style={poppins}
+          >
+            {notice.tone === 'away' && <WifiOff className="size-4 shrink-0 text-brand-yellow" aria-hidden="true" />}
+            <span className="min-w-0">{notice.text}</span>
+          </motion.p>
+        ))}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/** Hints this page is showing, and has finished showing. */
+const showing = new Set<HintId>();
+const shown = new Set<HintId>();
+const noChange = () => () => {};
+
+/**
+ * A rule said once, at the moment it starts to matter, to a manager who has not been told it yet. Leaves by itself
+ * after a while, or at "Got it"; either way it is not shown again on this device.
+ */
+export function FirstHint({ id, text, show, className = '' }: { id: HintId; text: string; show: boolean; className?: string }) {
+  const { t } = useLocale();
+  // Read in the browser only (the server cannot know what this device has seen). A hint this page has started to
+  // show stays up until it is done, although it is written down as seen the moment it appears.
+  const fresh = useSyncExternalStore(noChange, () => (!hintSeen(id) || showing.has(id)) && !shown.has(id), () => false);
+  // (By hint: the room shows one hint after another in this same place.)
+  const [closedId, setClosedId] = useState<HintId | null>(null);
+  const open = show && fresh && closedId !== id;
+  const setOpen = (value: boolean) => { if (!value) { shown.add(id); setClosedId(id); } };
+  useEffect(() => {
+    if (!open) return;
+    showing.add(id);
+    markHintSeen(id);
+    const timer = window.setTimeout(() => { shown.add(id); setClosedId(id); }, 12_000);
+    return () => window.clearTimeout(timer);
+  }, [id, open]);
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 4 }}
+          className={`flex items-start gap-2 rounded-2xl border-2 border-brand-yellow/50 bg-surface-page-alt/95 px-3 py-2 text-white shadow-lg ${className}`}
+          style={poppins}
+          role="note"
+        >
+          <Lightbulb className="mt-0.5 size-4 shrink-0 text-brand-yellow" aria-hidden="true" />
+          <p className="min-w-0 flex-1 text-xs leading-snug @2xl:text-sm">{text}</p>
+          <button type="button" onClick={() => setOpen(false)} className="shrink-0 rounded-lg bg-white/10 px-2 py-1 text-[11px] uppercase text-white transition hover:bg-white/15">
+            {t('auction2.hintGotIt')}
+          </button>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { DndContext, DragOverlay, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
 import { Wand2 } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -94,6 +94,8 @@ export function Auction2LineupEditor({ formation, order, disabled = false, onCha
   const { t } = useLocale();
   const [picked, setPicked] = useState<number | null>(null);
   const [dragged, setDragged] = useState<number | null>(null);
+  const best = useMemo(() => arrangeLineup(order, formation), [order, formation]);
+  const bestMoves = best.some((footballer, at) => footballer !== order[at]);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 8 } }),
@@ -140,16 +142,17 @@ export function Auction2LineupEditor({ formation, order, disabled = false, onCha
             {name}
           </button>
         ))}
-        <button
+        {/* Only when it would move someone: on a lineup that is already the best one the button did nothing. */}
+        {bestMoves && <button
           type="button"
           disabled={disabled}
-          onClick={() => { setPicked(null); onChange(formation, arrangeLineup(order, formation)); }}
+          onClick={() => { setPicked(null); onChange(formation, best); }}
           className={`flex items-center gap-1 rounded-full border border-white/20 bg-black/30 px-2.5 py-1 text-[11px] text-white/80 transition hover:border-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow ${disabled ? 'opacity-60' : ''}`}
           style={poppins}
         >
           <Wand2 className="size-3" aria-hidden="true" />
           {t('auction2.lineupBest')}
-        </button>
+        </button>}
       </div>
       <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragged(null)}>
         <div className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl shadow-inner" style={{ backgroundColor: '#2A8334' }} data-testid="lineup-pitch">

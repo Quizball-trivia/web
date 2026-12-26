@@ -40,7 +40,8 @@ import type { AvatarCustomization } from '@/types/game';
 import type { AuctionGameState } from './types';
 import { Auction2Flow } from '@/features/auction2/Auction2Flow';
 import { useAuction2Match } from '@/features/auction2/useAuction2Match';
-import { seatRank } from '@/features/auction2/seatRank';
+import { seatKarma, seatRank } from '@/features/auction2/seatRank';
+import { useMatchKarma } from '@/features/karma/useMatchKarma';
 import { useRankStakesAnswer } from '@/features/online-kit/useRankStakes';
 
 // The matchmaking search still sends a formation name (the hook requires one),
@@ -511,6 +512,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
     && preMatchSchedule?.matchId === table.matchId && preMatchStage !== 'done';
   // As the table was admitted: who is rated, at what Elo, and what each finishing place is worth.
   const stakes = useRankStakesAnswer('auction', table?.matchId, !practiceBot && !table?.friendly && table?.phase === 'created');
+  const karma = useMatchKarma('auction', table?.matchId, introducing && !practiceBot && !table?.friendly);
   const tableSeats = introducing ? table.seats.map((seat) => {
     const rank = seatRank(table.seats, seat, auction2.selfSeat?.seatId ?? null, stakes);
     // Until that answer, the rank the queue showed: a seat's own points may be the old ladder's.
@@ -524,6 +526,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
       tier: rank?.tier ?? queued?.tier,
       rp: rank?.elo ?? queued?.rp,
       placement: rank?.placement,
+      karma: seatKarma(table.seats, seat, auction2.selfSeat?.seatId ?? null, karma?.state),
     };
   }) : undefined;
   const auction2Search = (
@@ -540,6 +543,8 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
       selfAvatarCustomization={avatarCustomization}
       showdown={seatTotal > 3 ? { ranked: !practiceBot && !table?.friendly, stakes } : undefined}
       onCancel={auctionStarted && !state && !table && !attachMatchId && !foundMatchId ? handleCancelSearch : undefined}
+      // While the table is being shown: out of the match before its first lot (a forfeit, asked twice by the button).
+      onLeave={introducing ? () => { auction2.forfeit(); auction2.reset(); handleExit(); } : undefined}
     />
   );
   if (introducing) return auction2Search;

@@ -1,4 +1,4 @@
-import type { RankStakesPayload } from '@/lib/realtime/socket.types';
+import type { KarmaBand, KarmaStatePayload, RankStakesPayload } from '@/lib/realtime/socket.types';
 import type { Auction2Seat } from './types';
 
 export type SeatRank = { elo?: number; tier?: string; placement?: { played: number; needed: number } };
@@ -12,4 +12,12 @@ export function seatRank(seats: readonly Pick<Auction2Seat, 'seatId' | 'userId'>
   if (seat.seatId === self) return stakes;
   const at = seats.filter((s) => s.seatId !== self).findIndex((s) => s.seatId === seat.seatId);
   return (seat.userId ? stakes.rivals.find((r) => r.userId === seat.userId) : undefined) ?? stakes.rivals[at] ?? {};
+}
+
+/** A seat's karma by colour, matched like its rank. Null: karma isn't kept at this table. */
+export function seatKarma(seats: readonly Pick<Auction2Seat, 'seatId' | 'userId'>[], seat: Pick<Auction2Seat, 'seatId' | 'userId'>, self: string | null, karma: KarmaStatePayload | null | undefined): KarmaBand | undefined {
+  if (!karma?.me) return undefined;
+  if (seat.seatId === self) return karma.me.band;
+  const at = seats.filter((s) => s.seatId !== self).findIndex((s) => s.seatId === seat.seatId);
+  return ((seat.userId ? karma.rivals.find((r) => r.userId === seat.userId) : undefined) ?? karma.rivals[at])?.band;
 }

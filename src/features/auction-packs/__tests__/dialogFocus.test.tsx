@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ChangeHostSheet } from "@/features/friend/components/host/HostControls";
+import { ManagePlayersSheet } from "@/features/friend/components/host/HostControls";
 import { PackOpening } from "../PackOpening";
 import { PackSheet } from "../PackSheet";
 
@@ -17,7 +17,7 @@ describe("Auction room dialogs", () => {
   it.each(["pack", "opening", "host"])("%s keeps Tab inside and restores the actual opener", async (kind) => {
     const view = (open: boolean) => <>
       <button>Show</button>
-      {kind === "host" && <ChangeHostSheet open={open} members={members} myUserId="host" initial={null} busy={false} onConfirm={vi.fn()} onClose={vi.fn()} />}
+      {kind === "host" && <ManagePlayersSheet open={open} members={members} myUserId="host" initial={null} busy={false} removing={null} onConfirm={vi.fn()} onRemove={vi.fn()} onClose={vi.fn()} />}
       {kind === "pack" && <PackSheet target={open ? { kind: "pack", slug: pack.slug } : null} packs={[pack]} bundle={null} unlocked={new Set()} busy={false} onBuy={vi.fn()} onClose={vi.fn()} />}
       {kind === "opening" && <PackOpening packs={open ? [{ slug: pack.slug, title: "Test" }] : null} cards={[]} onPlay={vi.fn()} onClose={vi.fn()} />}
     </>;

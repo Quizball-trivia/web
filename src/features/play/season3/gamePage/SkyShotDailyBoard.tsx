@@ -5,6 +5,7 @@ import { Check, Flame } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale } from "@/contexts/LocaleContext";
 import { SkyShotBoard } from "@/features/sky-shot/SkyShotBoard";
+import { skyShotBoardScores } from "@/features/sky-shot/skyShot.board";
 import { skyShotBoardQuery, skyShotStreakQuery } from "./skyShotBoardQuery";
 import { wordDailyCopy } from "@/features/wordgames/copy";
 import { useAuthStore } from "@/stores/auth.store";
@@ -19,7 +20,7 @@ export function SkyShotDailyBoard() {
   });
   return (
     <div className="mt-6 md:mt-10">
-      <SkyShotBoard fullWidth={!!userId} board={board.data ?? null} {...copy.board} />
+      <SkyShotBoard fullWidth={!!userId} board={board.data ?? null} {...copy.board} {...skyShotBoardScores(locale)} />
       {board.isPending && <p role="status" className="mt-3 text-sm text-white/70">{copy.loading}</p>}
       {board.isError && (
         <button type="button" onClick={() => void board.refetch()} className="mt-3 text-sm font-bold text-brand-yellow">

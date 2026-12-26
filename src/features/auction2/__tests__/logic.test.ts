@@ -46,8 +46,10 @@ describe('myLotStatus', () => {
   it('walks through every situation a manager can be in', () => {
     expect(myLotStatus(seat(), lot())).toBe('can_bid');
     expect(myLotStatus(seat(), lot({ highestBidderSeatId: 'a', highestBid: 5 * M, minBid: 6 * M }))).toBe('leading');
+    // Folded is his own doing; priced out is not, and the screen says which.
     expect(myLotStatus(seat(), lot({ outSeatIds: ['a'] }))).toBe('out');
-    expect(myLotStatus(seat({ maxBid: 4 * M }), lot({ minBid: 5 * M }))).toBe('out');
+    expect(myLotStatus(seat(), lot({ outSeatIds: ['a'], pricedOutSeatIds: ['a'] }))).toBe('priced_out');
+    expect(myLotStatus(seat({ maxBid: 4 * M }), lot({ minBid: 5 * M }))).toBe('priced_out');
     expect(myLotStatus(seat(), lot({ eligibleSeatIds: ['b'] }))).toBe('not_needed');
     expect(myLotStatus(seat({ forfeited: true }), lot())).toBe('forfeited');
     expect(myLotStatus(null, lot())).toBeNull();
@@ -67,11 +69,11 @@ describe('tournament replay', () => {
   const league = 6000 + 3 * 14000;
 
   it('maps elapsed time to the stage every screen should show', () => {
-    expect(tournamentStageAt(0, timeline, 3)).toEqual({ kind: 'intro', progress: 0 });
+    expect(tournamentStageAt(0, timeline, 3)).toMatchObject({ kind: 'intro', progress: 0 });
     expect(tournamentStageAt(6000, timeline, 3)).toMatchObject({ kind: 'matchday', matchday: 1, progress: 0, elapsedMs: 0 });
-    expect(tournamentStageAt(6000 + 10000 + 100, timeline, 3)).toEqual({ kind: 'table', matchday: 1 });
+    expect(tournamentStageAt(6000 + 10000 + 100, timeline, 3)).toMatchObject({ kind: 'table', matchday: 1 });
     expect(tournamentStageAt(6000 + 14000 * 2 + 5000, timeline, 3)).toMatchObject({ kind: 'matchday', matchday: 3, progress: 0.5 });
-    expect(tournamentStageAt(league - 1, timeline, 3)).toEqual({ kind: 'table', matchday: 3 });
+    expect(tournamentStageAt(league - 1, timeline, 3)).toMatchObject({ kind: 'table', matchday: 3 });
     expect(tournamentStageAt(league + 6000, timeline, 3)).toEqual({ kind: 'final', progress: 0.5, elapsedMs: 6000 });
   });
 
@@ -80,7 +82,7 @@ describe('tournament replay', () => {
     const round = 14000 + 7000;
     for (let matchday = 1; matchday <= 3; matchday++) {
       const opens = 6000 + matchday * 14000 + (matchday - 1) * 7000;
-      expect(tournamentStageAt(opens - 1, talks, 3)).toEqual({ kind: 'table', matchday });
+      expect(tournamentStageAt(opens - 1, talks, 3)).toMatchObject({ kind: 'table', matchday });
       expect(tournamentStageAt(opens, talks, 3)).toEqual({ kind: 'change', matchday, remainingMs: 7000 });
       expect(tournamentStageAt(opens + 6999, talks, 3)).toEqual({ kind: 'change', matchday, remainingMs: 1 });
     }

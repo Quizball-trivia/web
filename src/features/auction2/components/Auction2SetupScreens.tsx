@@ -1,5 +1,6 @@
 'use client';
 
+import { FirstHint } from './Auction2RoomExtras';
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Check, Shield, Swords, Scale, ClipboardList } from 'lucide-react';
@@ -395,6 +396,8 @@ export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, s
           <h1 className="text-xl uppercase tracking-wide text-white sm:text-2xl" style={poppins}>{t('auction2.tacticsTitle')}</h1>
           <p className="mt-1 text-xs text-white/60 sm:text-sm" style={poppins}>{t('auction2.tacticsHint')}</p>
         </div>
+        {/* How much is riding on this choice, said the first time a manager makes it. */}
+        <FirstHint id="tactic" show text={t('auction2.hintTactic')} className="mx-auto w-full max-w-xl" />
         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-2">
             {lineup ? (

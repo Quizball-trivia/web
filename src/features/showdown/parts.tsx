@@ -35,13 +35,14 @@ import { StadiumArt } from '@/features/stadiums/art/StadiumArt';
 import type { StadiumId } from '@/features/stadiums/art/scenes';
 import { normalizeCountryCode } from '@/lib/geo/countryCode';
 import type { MessageKey } from '@/lib/i18n/messages';
+import type { KarmaBand } from '@/lib/realtime/socket.types';
 import { cn } from '@/lib/utils';
 import type { AvatarCustomization } from '@/types/game';
 import { isCompletion, specialAward, specialLabel, tagFamily, type ShowdownLoadout } from './loadout';
 import { MOVE_LOOP, MovingFigure } from './moves';
 
 type V1Props = ComponentProps<typeof ShowdownScreen>;
-export type PlayerInfo = NonNullable<V1Props['playerInfo']> & { placement?: { played: number; needed: number } };
+export type PlayerInfo = NonNullable<V1Props['playerInfo']> & { placement?: { played: number; needed: number }; karma?: KarmaBand };
 export type Layout = 'horizontal' | 'vertical';
 export type Design = 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
 export const DESIGNS: { id: Design; name: string }[] = [
@@ -107,6 +108,8 @@ export interface Side {
   rp?: number;
   /** The rating as shown, in the player's language: "1.240 Elo" in German. */
   rpText?: string;
+  /** Karma by colour (a ranked match karma is kept in). */
+  karma?: KarmaBand;
   /** The rating's unit ("Elo"). */
   unit: string;
   flag: string | null;
@@ -193,6 +196,7 @@ export function useSide(info: PlayerInfo, loadout: ShowdownLoadout, side: 'you' 
     ranked,
     rp: ranked && !placing ? info.rankPoints : undefined,
     rpText: ranked && !placing && info.rankPoints !== undefined ? `${new Intl.NumberFormat(locale, { numberingSystem: 'latn' }).format(info.rankPoints)} ${onlineCopy(locale).result.rp}` : undefined,
+    ...(info.karma ? { karma: info.karma } : {}),
     unit: onlineCopy(locale).result.rp,
     flag: normalizeCountryCode(info.countryCode ?? info.country),
     club: clubOf(clubId),

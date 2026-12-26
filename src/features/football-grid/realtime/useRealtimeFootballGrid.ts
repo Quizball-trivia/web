@@ -241,6 +241,8 @@ export function useRealtimeFootballGrid({
     const timer = window.setTimeout(() => {
       searchedRef.current = false;
       const latest = useFootballGridStore.getState();
+      // A search that ran out says so on this screen (see `expired`): the player is not sent away from it.
+      if (latest.search.state === 'idle' && latest.search.reason === 'expired') return;
       if (latest.search.state === 'idle' && !latest.state && !latest.error && !startPendingRef.current) setRefused(true);
     }, SEARCH_END_REASON_MS);
     return () => window.clearTimeout(timer);
@@ -410,7 +412,8 @@ export function useRealtimeFootballGrid({
     if (current.search.searchId) socket.emit('grid:search_cancel', { searchId: current.search.searchId });
   }, [cancelAutoStartTimer, socket]);
 
-  const submitAnswer = useCallback((cellIndex: number, text: string) => {
+  /** `suggestedPlayerId`: the footballer whose suggestion line was tapped, so two of one name can be told apart. */
+  const submitAnswer = useCallback((cellIndex: number, text: string, suggestedPlayerId?: string) => {
     const current = useFootballGridStore.getState();
     const snapshot = current.state;
     if (
@@ -430,6 +433,7 @@ export function useRealtimeFootballGrid({
       cellIndex,
       text: text.trim(),
       locale,
+      ...(suggestedPlayerId ? { suggestedPlayerId } : {}),
     });
     return true;
   }, [locale, selfUserId, socket]);
@@ -570,6 +574,8 @@ export function useRealtimeFootballGrid({
   return {
     search,
     refused,
+    /** The search ended because nobody was found in time (the server says so; an older one sends no reason). */
+    expired: search.state === 'idle' && search.reason === 'expired' && !state && !completed,
     state,
     series,
     lastGameResult,

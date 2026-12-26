@@ -24,7 +24,7 @@
 //     Main Menu CTAs on the results screen; this modal is closer in
 //     spirit to a system dialog so the flat fill reads better.
 
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -35,6 +35,8 @@ import { cn } from '@/lib/utils';
 import { getClub } from '@/lib/clubs';
 import { getRandomFamousPlayer } from './clubFamousPlayers';
 import { useLocale } from '@/contexts/LocaleContext';
+import { KarmaLeaveNotice } from '@/features/karma/KarmaParts';
+import type { MatchKarma } from '@/features/karma/useMatchKarma';
 
 interface QuitMatchModalProps {
   open: boolean;
@@ -47,6 +49,10 @@ interface QuitMatchModalProps {
   /** User's favourite club ID (kebab-case slug). When provided, the modal
    *  picks a random famous player from that club's roster for the headline. */
   playerClubId?: string | null;
+  /** A ranked match karma is kept in: the pop-up says what leaving does to it, instead of the description. */
+  karma?: MatchKarma | null;
+  /** What else leaving costs in this game (with `karma`). */
+  karmaLoss?: string;
   /** Optional card theme override. Defaults to the ranked blue gradient; the
    *  auction flow passes its purple so the modal matches the auction card. */
   theme?: {
@@ -67,9 +73,12 @@ export function QuitMatchModal({
   description,
   playerClubId = null,
   theme,
+  karma = null,
+  karmaLoss,
 }: QuitMatchModalProps) {
   const { t } = useLocale();
-  const resolvedConfirm = confirmLabel ?? t("quitMatch.forfeitMatch");
+  const karmaCost = karma?.state.leave ? karma.state.me.score - karma.state.leave.score : 0;
+  const resolvedConfirm = karmaCost > 0 ? t("karma.leaveButton", { n: karmaCost }) : confirmLabel ?? t("quitMatch.forfeitMatch");
   const resolvedSecondary = secondaryConfirmLabel ?? t("quitMatch.leaveTemporary");
   const resolvedDescription = description ?? t("quitMatch.description");
   // Recompute the famous player each time the modal opens so the headline
@@ -82,6 +91,15 @@ export function QuitMatchModal({
     const resolved = getClub(playerClubId);
     return getRandomFamousPlayer(resolved?.id ?? playerClubId);
   }, [playerClubId, open]);
+
+  // The score may have moved since the match began.
+  const refreshKarma = karma?.refresh;
+  useEffect(() => { if (open) refreshKarma?.(); }, [open, refreshKarma]);
+
+  // With karma there is more to read: the way out stays on the screen with it.
+  const buttonSize = karma
+    ? "min-h-12 px-3 py-1.5 text-base leading-tight sm:min-h-14 sm:text-lg"
+    : "h-14 sm:h-16 md:h-[78px] text-lg sm:text-xl md:text-[28px]";
 
   // Opened by a plain button, not a Radix trigger: focus goes back to it by hand.
   const openedFrom = useRef<HTMLElement | null>(null);
@@ -97,7 +115,8 @@ export function QuitMatchModal({
         }}
         onCloseAutoFocus={(event) => { event.preventDefault(); openedFrom.current?.focus(); }}
         className={cn(
-          "w-[min(92vw,560px)] max-w-[560px] max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-8 sm:p-10 text-center",
+          "w-[min(92vw,560px)] max-w-[560px] max-h-[calc(100dvh-1.5rem)] overflow-y-auto text-center",
+          karma ? "gap-2 p-5 sm:p-7" : "p-8 sm:p-10",
           "rounded-[20px] border-[3px]",
           "font-poppins",
         )}
@@ -116,21 +135,26 @@ export function QuitMatchModal({
           asChild
           className="text-white font-semibold uppercase leading-[1.18]"
         >
-          <h2 style={{ fontSize: "clamp(26px, 5vw, 52px)" }}>
+          <h2 style={{ fontSize: karma ? "clamp(20px, 3.4vw, 30px)" : "clamp(26px, 5vw, 52px)" }}>
             <span className="block">{t("quitMatch.leaving")}</span>
             <span className="block">{t("quitMatch.playerWouldNotGiveUp", { name: famousPlayer })}</span>
             <span className="block">{t("quitMatch.notGiveUp")}</span>
           </h2>
         </AlertDialogTitle>
 
-        <AlertDialogDescription
+        {karma && (
+          <AlertDialogDescription asChild>
+            <div><KarmaLeaveNotice karma={karma} loss={karmaLoss ?? t("karma.leaveLoss")} canComeBack={!!onSecondaryConfirm} /></div>
+          </AlertDialogDescription>
+        )}
+        {!karma && <AlertDialogDescription
           className="mx-auto mt-4 max-w-[36rem] font-semibold leading-snug text-white/55"
           style={{ fontSize: "clamp(13px, 1.4vw, 18px)" }}
         >
           {resolvedDescription}
-        </AlertDialogDescription>
+        </AlertDialogDescription>}
 
-        <div className="mt-7 flex flex-col gap-3 sm:gap-4">
+        <div className={cn("flex flex-col", karma ? "mt-2 gap-2.5" : "mt-7 gap-3 sm:gap-4")}>
           {/* Keep Playing — solid green fill with a soft outer glow only
               (no chunky bottom-edge shadow / no press translate, matching
               the Figma comp). */}
@@ -140,7 +164,7 @@ export function QuitMatchModal({
             onClick={() => onOpenChange(false)}
             className={cn(
               "w-full rounded-[20px] uppercase font-semibold text-white transition-colors",
-              "h-14 sm:h-16 md:h-[78px] text-lg sm:text-xl md:text-[28px]",
+              buttonSize,
               "bg-brand-green hover:bg-brand-green/90",
             )}
             style={{ boxShadow: '0 1.76px 6.334px 1.32px rgba(56, 182, 14, 0.25)' }}
@@ -154,7 +178,7 @@ export function QuitMatchModal({
               onClick={onSecondaryConfirm}
               className={cn(
                 "w-full rounded-[20px] uppercase font-semibold text-white transition-colors",
-                "h-14 sm:h-16 md:h-[78px] text-lg sm:text-xl md:text-[28px]",
+                buttonSize,
                 "border-[3px] border-brand-yellow bg-transparent",
                 "hover:bg-brand-yellow/10",
               )}
@@ -169,7 +193,7 @@ export function QuitMatchModal({
             onClick={onConfirm}
             className={cn(
               "w-full rounded-[20px] uppercase font-semibold text-white transition-colors",
-              "h-14 sm:h-16 md:h-[78px] text-lg sm:text-xl md:text-[28px]",
+              buttonSize,
               "border-[3px] border-brand-red bg-transparent",
               "hover:bg-brand-red/10",
             )}

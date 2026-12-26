@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { AlertCircle, ArrowLeft, Flag, Hourglass, Plus, RotateCcw, UserPlus, Users } from "lucide-react";
+import { AlertCircle, ArrowLeft, Flag, Hourglass, Plus, RotateCcw, UserPlus, Users, UserX } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -15,13 +15,14 @@ export interface InviteFailureView {
   room: LobbyJoinRoomInfo | null;
 }
 
-type Kind = "account" | "reload" | "full" | "ended" | "in_progress" | "expired" | "failed";
+type Kind = "account" | "reload" | "full" | "kicked" | "ended" | "in_progress" | "expired" | "failed";
 
 export function inviteFailureKind(failure: Pick<InviteFailureView, "reasonCode" | "room">): Kind {
   if (failure.reasonCode === "LOBBY_MODE_REQUIRES_ACCOUNT") return "account";
   // The invite is fine: this page is older than the room's game.
   if (failure.reasonCode === "GAME_NEEDS_RELOAD") return "reload";
   if (failure.reasonCode === "LOBBY_FULL") return "full";
+  if (failure.reasonCode === "LOBBY_KICKED") return "kicked";
   if (failure.reasonCode === "LOBBY_GAME_STARTED") return "in_progress";
   if (failure.reasonCode === "LOBBY_ENDED") return "ended";
   if (failure.reasonCode === "LOBBY_NOT_FOUND") {
@@ -71,12 +72,13 @@ export function InviteFailureScreen({ failure, code, onRetry, onBack, onSignUp, 
   const kind = inviteFailureKind(failure);
   const host = failure.room?.hostNickname?.trim() || t("friend.inviteHostFallback");
   const isError = kind === "failed" || kind === "expired";
-  const Icon = kind === "account" ? UserPlus : kind === "reload" ? RotateCcw : kind === "ended" ? Flag : kind === "in_progress" ? Hourglass : kind === "full" ? Users : AlertCircle;
+  const Icon = kind === "account" ? UserPlus : kind === "reload" ? RotateCcw : kind === "ended" ? Flag : kind === "in_progress" ? Hourglass : kind === "full" ? Users : kind === "kicked" ? UserX : AlertCircle;
 
   const title =
     kind === "account" ? t("friend.inviteAccountTitle", { host })
       : kind === "reload" ? t("friend.inviteReloadTitle")
       : kind === "full" ? t("friend.inviteFullTitle")
+      : kind === "kicked" ? t("friend.inviteKickedTitle")
         : kind === "ended" ? t("friend.inviteEndedTitle")
           : kind === "in_progress" ? t("friend.inviteInProgressTitle", { host })
             : kind === "expired" ? t("friend.inviteExpiredTitle")
@@ -85,6 +87,7 @@ export function InviteFailureScreen({ failure, code, onRetry, onBack, onSignUp, 
     kind === "account" ? t("friend.inviteAccountDescription")
       : kind === "reload" ? t("friend.errorNeedsReload")
       : kind === "full" ? t("friend.inviteFullDescription", { code })
+      : kind === "kicked" ? t("friend.inviteKickedDescription")
         : kind === "ended" ? t("friend.inviteEndedDescription", { host })
           : kind === "in_progress" ? t("friend.inviteInProgressDescription")
             : kind === "expired" ? t("friend.inviteExpiredDescription")
@@ -111,7 +114,7 @@ export function InviteFailureScreen({ failure, code, onRetry, onBack, onSignUp, 
           {kind === "account" && <ActionButton primary onClick={onSignUp} icon={<UserPlus className="size-4" />}>{t("friend.inviteCreateAccount")}</ActionButton>}
           {kind === "in_progress" && <ActionButton primary onClick={onTryAgain} icon={<RotateCcw className="size-4" />}>{t("friend.inviteTryAgain")}</ActionButton>}
           {(kind === "ended" || kind === "expired") && <ActionButton primary onClick={onNewRoom} icon={<Plus className="size-4" />}>{t("friend.inviteNewRoom")}</ActionButton>}
-          {(kind === "full" || kind === "in_progress") && <ActionButton primary={kind === "full"} onClick={onNewRoom} icon={<Plus className="size-4" />}>{t("friend.inviteOwnRoom")}</ActionButton>}
+          {(kind === "full" || kind === "kicked" || kind === "in_progress") && <ActionButton primary={kind !== "in_progress"} onClick={onNewRoom} icon={<Plus className="size-4" />}>{t("friend.inviteOwnRoom")}</ActionButton>}
           {kind === "failed" && failure.retryable && <ActionButton primary onClick={onRetry} icon={<RotateCcw className="size-4" />}>{t("friend.retry")}</ActionButton>}
           {back}
         </div>

@@ -245,7 +245,7 @@ export function LobbyHeader({
                   <div className="relative shrink-0">
                     {pickable && (
                       <button type="button" data-pick-host={member.userId} onClick={() => onPickHost?.(member.userId)}
-                        aria-label={`${t("lobbyHost.makeHost")}: ${member.username}`} title={t("lobbyHost.makeHost")}
+                        aria-label={t("lobbyHost.managePlayer", { name: member.username })} title={t("lobbyHost.managePlayer", { name: member.username })}
                         className="absolute inset-0 z-30 rounded-full ring-brand-yellow transition-shadow hover:ring-2 focus-visible:ring-2 focus-visible:outline-none" />
                     )}
                     <SeatFlairAvatar

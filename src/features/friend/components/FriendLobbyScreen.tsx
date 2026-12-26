@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useEnsureGuestPrincipal } from "@/lib/realtime/realtime-principal";
 import { ZONE_BOT_ENABLED } from "@/lib/config";
-import { CheckCircle2, Crown, Loader2, LogOut, Pause, Play, RotateCw } from "lucide-react";
+import { CheckCircle2, Loader2, LogOut, Pause, Play, RotateCw, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useMobile";
 import { MobileLobby, useGridNavigation } from "./grid/MobileLobby";
@@ -13,8 +13,9 @@ import { LobbyHeader } from "./LobbyHeader";
 import { LobbySettings } from "./LobbySettings";
 import { type FriendLobbyInviteSource, useFriendLobbyLogic } from "../hooks/useFriendLobbyLogic";
 import { AlreadyInLobbyModal } from "./AlreadyInLobbyModal";
-import { ChangeHostSheet, HostStrip } from "./host/HostControls";
+import { HostStrip, ManagePlayersSheet } from "./host/HostControls";
 import { useHostTransfer } from "./host/useHostTransfer";
+import { useKickMember } from "./host/useKickMember";
 import { InviteFailureScreen } from "./InviteFailureScreen";
 import { useLocale } from "@/contexts/LocaleContext";
 import { OtherMatchScreen } from "./OtherMatchScreen";
@@ -164,7 +165,7 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
     const handedOver = lobbyId && hostedRoom.current === lobbyId && me?.isHost === false;
     hostedRoom.current = me?.isHost ? lobbyId : null;
     const focused = document.activeElement;
-    if (handedOver && (focused === document.body || focused?.closest("[data-change-host-sheet]"))) {
+    if (handedOver && (focused === document.body || focused?.closest("[data-manage-players-sheet]"))) {
       readyButton.current?.focus();
     }
   }, [lobbyId, me?.isHost]);
@@ -172,11 +173,30 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
   const [paused, setPaused] = useState(false);
   const navigation = useGridNavigation(isCurrentHost);
   const hostTransfer = useHostTransfer(lobby?.lobbyId ?? null, me?.userId ?? null, members);
-  /** Open with the member tapped on the roster (or nobody, from "Change host"). */
+  const kickMember = useKickMember(lobby?.lobbyId ?? null, members, actions.noteRemoval);
+  /** Open with the member tapped on the roster (or nobody, from "Manage players"). */
   const [hostSheet, setHostSheet] = useState<{ initial: string | null } | null>(null);
-  const canHandOver = isCurrentHost && lobby?.status === "waiting" && members.length > 1;
-  const pickHost = canHandOver ? (userId: string) => setHostSheet({ initial: userId }) : undefined;
-  const hostStrip = lobby ? <HostStrip members={members} myUserId={me?.userId ?? null} onChangeHost={() => setHostSheet({ initial: null })} /> : null;
+  const canManagePlayers = isCurrentHost && lobby?.status === "waiting" && members.length > 1;
+  // Nobody left to manage: closed for good, not waiting to reopen when the next player walks in.
+  if (hostSheet !== null && !canManagePlayers) setHostSheet(null);
+  // The control that opened the sheet can leave with the removed player (their own row, or "Manage players" once nobody
+  // else is left), and the answer and the room update come in either order: focus then goes to Ready.
+  const [removed, setRemoved] = useState<string | null>(null);
+  const closeSheetAfterRemoval = (userId: string) => {
+    setRemoved(userId);
+    setHostSheet(null);
+  };
+  useEffect(() => {
+    // Settled only by the room update that drops them, once: a later change must not move the focus.
+    if (!removed || hostSheet !== null || members.some((member) => member.userId === removed)) return;
+    const timer = window.setTimeout(() => {
+      setRemoved(null);
+      if (document.activeElement === document.body) readyButton.current?.focus();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [hostSheet, members, removed]);
+  const pickHost = canManagePlayers ? (userId: string) => setHostSheet({ initial: userId }) : undefined;
+  const hostStrip = lobby ? <HostStrip members={members} myUserId={me?.userId ?? null} onManage={() => setHostSheet({ initial: null })} /> : null;
   const allReady = members.length > 0 && members.every((member) => member.isReady);
   const isPartyMode =
     settings?.gameMode === "friendly_party_quiz" || (members.length > 2 && modeCaps.promotesToPartyQuiz);
@@ -366,7 +386,7 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
 
       {!mobile && <LobbyHeader
         rosterScene={members.length ? <>
-          <WinterPitch members={members} paused={paused} onPickHost={pickHost} pickLabel={(name) => t("lobbyHost.confirm", { name })}/>
+          <WinterPitch members={members} paused={paused} onPickHost={pickHost} pickLabel={(name) => t("lobbyHost.managePlayer", { name })}/>
           <button type="button" aria-label={t(paused ? "friend.gridPlay" : "friend.gridPause")}
             onClick={() => setPaused(!paused)}
             className="absolute top-2 right-2 grid size-11 place-items-center rounded-xl bg-black/65 text-white">
@@ -382,12 +402,14 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
         onPickHost={pickHost}
       />}
 
-      <ChangeHostSheet
-        open={hostSheet !== null && canHandOver}
+      <ManagePlayersSheet
+        open={hostSheet !== null && canManagePlayers}
         members={members}
         myUserId={me?.userId ?? null}
         initial={hostSheet?.initial ?? null}
-        busy={hostTransfer.busy}
+        busy={hostTransfer.busy || kickMember.removing !== null}
+        removing={kickMember.removing}
+        onRemove={(userId) => void kickMember.kick(userId).then((done) => { if (done) closeSheetAfterRemoval(userId); })}
         onConfirm={(userId) => void hostTransfer.transfer(userId).then((done) => { if (done) setHostSheet(null); })}
         onClose={() => setHostSheet(null)}
       />
@@ -512,16 +534,16 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
                     </div>
                   )}
 
-                  {canHandOver && (
+                  {canManagePlayers && (
                     <button
                       type="button"
-                      data-change-host=""
+                      data-manage-players=""
                       onClick={() => setHostSheet({ initial: null })}
                       className="w-full h-12 rounded-[20px] bg-brand-yellow text-black uppercase transition-[filter] hover:brightness-105 flex items-center justify-center gap-2 active:scale-[0.98]"
                       style={{ fontFamily: poppins, fontWeight: 600, fontSize: 13, letterSpacing: '0.04em' }}
                     >
-                      <Crown className="size-4" strokeWidth={2.5} />
-                      {t("lobbyHost.changeHost")}
+                      <Users className="size-4" strokeWidth={2.5} />
+                      {t("lobbyHost.managePlayers")}
                     </button>
                   )}
 

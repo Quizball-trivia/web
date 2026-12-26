@@ -37,7 +37,7 @@ export interface AuctionFriendlyOptions {
   budgets: number[];
   /** Bid clocks on offer, in seconds. */
   clocks: number[];
-  defaults: { budget: number; clock: number; managers: boolean };
+  defaults: { budget: number; clock: number; managers: boolean; /** Absent from a server that has no silent auction to offer. */ silent?: boolean };
   maxPlayers: number;
   bundle: AuctionPackBundle | null;
 }
@@ -79,6 +79,7 @@ export function parseAuctionFriendlyOptions(raw: unknown): AuctionFriendlyOption
       budget: typeof defaults.budget === 'number' ? defaults.budget : 300,
       clock: typeof defaults.clock === 'number' ? defaults.clock : 10,
       managers: defaults.managers !== false,
+      ...(typeof defaults.silent === 'boolean' ? { silent: defaults.silent } : {}),
     },
     maxPlayers: typeof body.maxPlayers === 'number' ? body.maxPlayers : 0,
     bundle,

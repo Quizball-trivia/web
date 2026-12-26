@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { MessageKey } from '@/lib/i18n/messages';
+import type { KarmaBand } from '@/lib/realtime/socket.types';
 import type { AvatarCustomization } from '@/types/game';
 
 /**
@@ -72,6 +73,8 @@ export interface SearchSlot {
   /** Placement games behind them, while their rank is hidden. */
   placement?: { played: number; needed: number } | null;
   budget?: number;
+  /** Karma by colour, once the ranked table is set. */
+  karma?: KarmaBand;
 }
 
 /** Who is at the table so far, in the server's order: the match seats them the same way, so nobody changes places when it starts. */

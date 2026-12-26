@@ -44,16 +44,17 @@ const option = (name: string) => document.querySelector(`[data-auction-option="$
 
 describe("AuctionRoomOptions", () => {
   it("reads the room's options with the server's defaults for anything missing or no longer offered", () => {
-    const none = { rounds: null, knockout: null };
+    const none = { silent: false, rounds: null, knockout: null };
     expect(readAuctionRoomOptions(null, CATALOG)).toEqual({ pack: null, budget: 300, clock: 10, managers: true, ...none });
-    expect(readAuctionRoomOptions({ pack: "legends", budget: 500, clock: 7, managers: false, rounds: 1, knockout: "semis" }, CATALOG))
-      .toEqual({ pack: "legends", budget: 500, clock: 7, managers: false, rounds: 1, knockout: "semis" });
-    expect(readAuctionRoomOptions({ budget: 999, clock: "10", managers: "yes", rounds: 3, knockout: "quarters" }, CATALOG)).toEqual({ pack: null, budget: 300, clock: 10, managers: true, ...none });
+    expect(readAuctionRoomOptions({ pack: "legends", budget: 500, clock: 7, managers: false, silent: true, rounds: 1, knockout: "semis" }, CATALOG))
+      .toEqual({ pack: "legends", budget: 500, clock: 7, managers: false, silent: true, rounds: 1, knockout: "semis" });
+    expect(readAuctionRoomOptions({ budget: 999, clock: "10", managers: "yes", silent: "on", rounds: 3, knockout: "quarters" }, CATALOG)).toEqual({ pack: null, budget: 300, clock: 10, managers: true, ...none });
   });
 
   it("writes exactly the keys the server accepts, and no pack until one is chosen", () => {
-    expect(writeAuctionRoomOptions({ pack: null, budget: 150, clock: 20, managers: false, rounds: null, knockout: null })).toEqual({ budget: 150, clock: 20, managers: false });
-    expect(Object.keys(writeAuctionRoomOptions({ pack: "legends", budget: 300, clock: 10, managers: true, rounds: 2, knockout: "final" }))).toEqual(["pack", "budget", "clock", "managers", "rounds", "knockout"]);
+    expect(writeAuctionRoomOptions({ pack: null, budget: 150, clock: 20, managers: false, silent: false, rounds: null, knockout: null })).toEqual({ budget: 150, clock: 20, managers: false });
+    expect(writeAuctionRoomOptions({ pack: null, budget: 150, clock: 20, managers: false, silent: true, rounds: null, knockout: null })).toEqual({ budget: 150, clock: 20, managers: false, silent: true });
+    expect(Object.keys(writeAuctionRoomOptions({ pack: "legends", budget: 300, clock: 10, managers: true, silent: false, rounds: 2, knockout: "final" }))).toEqual(["pack", "budget", "clock", "managers", "rounds", "knockout"]);
   });
 
   it("shows the table's default format until the host chooses, and no semi-finals below four players", () => {

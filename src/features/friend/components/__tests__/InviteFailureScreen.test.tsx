@@ -12,6 +12,7 @@ describe("refused invite: a way forward for each reason", () => {
   it("classifies the reason", () => {
     expect(inviteFailureKind(failure("LOBBY_MODE_REQUIRES_ACCOUNT"))).toBe("account");
     expect(inviteFailureKind(failure("LOBBY_FULL"))).toBe("full");
+    expect(inviteFailureKind(failure("LOBBY_KICKED"))).toBe("kicked");
     expect(inviteFailureKind(failure("LOBBY_GAME_STARTED"))).toBe("in_progress");
     expect(inviteFailureKind(failure("LOBBY_ENDED"))).toBe("ended");
     expect(inviteFailureKind(failure("LOBBY_NOT_FOUND", room("ended")))).toBe("ended");

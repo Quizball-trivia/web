@@ -11,6 +11,7 @@ import { d501DailyGame } from "@/features/darts501/d501.game";
 import { datoFalsoDailyApi } from "@/features/dato-falso/datoFalso.daily";
 import { datoFalsoDailyGame } from "@/features/dato-falso/datoFalso.game";
 import { footballRaceDailyGame, loadRaceBoard } from "@/features/football-race/race.daily";
+import { skyShotBoardScores } from "@/features/sky-shot/skyShot.board";
 import { skyShotApi } from "@/features/sky-shot/skyShot.game";
 import { tenableDailyGame } from "@/features/tenable/tenable.game";
 import { createWordDailyApi, type WordBoard, type WordBoardRow, type WordRunStateBase } from "@/features/wordgames/daily/wordDaily.api";
@@ -25,6 +26,7 @@ export interface DailyBoardSpec {
   day: (today: string) => string | null;
   unit?: string;
   formatPoints?: (row: WordBoardRow) => string;
+  formatGap?: (mine: number, ahead: number) => string | null;
 }
 
 // Ranking modules must not import playable engines or animation UI (as WordDailyPageBoards).
@@ -39,7 +41,10 @@ const dayOf = (game: WordDailyGame) => (today: string) =>
 export function dailyBoardSpec(slug: string, locale: string): DailyBoardSpec | null {
   switch (slug) {
     case "sky-shot":
-      return { key: slug, load: (day, l) => skyShotApi.leaderboard(day, l), day: () => releaseDay() };
+    {
+      const { unit, points, gap } = skyShotBoardScores(locale);
+      return { key: slug, load: (day, l) => skyShotApi.leaderboard(day, l), day: () => releaseDay(), unit, formatPoints: points, formatGap: gap };
+    }
     case "tenable":
       return { key: slug, load: (day, l) => tenableApi.leaderboard(day, l), day: dayOf(tenableDailyGame(locale)) };
     case "shared-player":

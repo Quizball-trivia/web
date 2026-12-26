@@ -64,6 +64,7 @@ import {
 import { useNicknameQuota } from "./useNicknameQuota";
 import { PrivacyCard } from "./collection/PrivacyCard";
 import { ProfileAlbumStrip, ProfileTabs } from "./collection/ProfileTabs";
+import { MyKarmaCard, PlayerKarma } from "@/features/karma/KarmaCard";
 import { CrestDisc } from '@/components/shared/CrestDisc';
 
 const Hidden = dynamic(() => import("./collection/CollectionTab").then((m) => m.Hidden));
@@ -330,6 +331,7 @@ export function ProfileSeason3({
               </span>
             )}
             {favoriteClub && <ClubMark club={favoriteClub} />}
+            {!isSelf && <PlayerKarma userId={player.id} />}
           </div>
           {isSelf && <RoadLevelLine className="mt-2.5" />}
           <ProfilePins flair={flair} isSelf={isSelf} userId={player.id} onPinBadges={() => { setPickerTab("badges"); setPickerOpen(true); }} />
@@ -341,6 +343,7 @@ export function ProfileSeason3({
       <ProfileTabs ownerId={player.id} ownerName={player.username} owner={customization} ownerClub={favoriteClub} ownerCountry={country} isSelf={isSelf} overview={
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8">
         <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
+          {isSelf && <MyKarmaCard />}
           {rankedProfileLoading ? (
             <div className={cn(card, "h-[160px] animate-pulse")} />
           ) : ranksHidden ? (

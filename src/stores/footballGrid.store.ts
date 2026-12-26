@@ -249,6 +249,9 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
     ) {
       return current;
     }
+    // The end of a search can be told twice; the telling that carries no reason must not take the reason away.
+    if (payload.state === 'idle' && !payload.reason && current.search.state === 'idle' && current.search.reason
+      && (!payload.searchId || payload.searchId === current.search.searchId)) return current;
     return {
       // Only 'searching' carries the time; the later steps of the same search keep it.
       search: payload.queuedAt || !payload.searchId || payload.searchId !== current.search.searchId || payload.state === 'idle'
