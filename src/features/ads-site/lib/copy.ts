@@ -1,9 +1,9 @@
 /**
  * Words that describe the product: what each placement is, where it shows, how it is counted. Which placements are
  * on sale is the catalogue's decision: nothing here lists them, the words are looked up by the ids it sends. Every number an
- * advertiser pays for or is promised (traffic, prices, estimates, availability) comes from the API instead.
+ * advertiser pays for or is told to expect (traffic, prices per 1,000, estimates) comes from the API instead.
  */
-import type { CampaignStatus, Goal, Role } from "../api/adsTypes";
+import type { CampaignStatus, Goal, LedgerRow, PaceState, Role } from "../api/adsTypes";
 
 export type SceneId = "k-q" | "k-attack" | "k-goal" | "k-pens" | "k-search" | "sky" | "ttt" | "m-q" | "m-goal" | "m-sky";
 
@@ -11,10 +11,6 @@ export type PlacementCopy = {
   id: string;
   name: string;
   goals: Goal[];
-  /** What one booked unit is. */
-  unit: string;
-  /** What the weekly volume from the catalogue counts for this placement. */
-  volumeLabel: string;
   line: string;
   where: string;
   counted: string;
@@ -24,17 +20,15 @@ export type PlacementCopy = {
 
 export const PLACEMENT_COPY: Record<string, PlacementCopy> = {
   boards: {
-    id: "boards", name: "Stadium boards", goals: ["seen"], unit: "per slot, per country, per week",
-    volumeLabel: "stadium matches a week",
+    id: "boards", name: "Stadium boards", goals: ["seen"],
     line: "Your brand on the LED boards round the pitch, in every match on a stadium stage.",
     where: "Kick Off, Tic Tac Toe, Sky Shot, friend rooms and the matchmaking stadium.",
-    counted: "One viewable impression per game screen: at least half of one of your board panels in view and facing the camera for one continuous second. Later appearances are counted as times shown, and time on screen is reported next to it.",
+    counted: "One viewable impression per game screen: at least half of one of your board panels in view and facing the camera for one continuous second. Later appearances on the same screen are reported as times shown and are not charged.",
     spec: "Image 1392 × 240 px (5.8 : 1), PNG or JPG, or type your name and we set it. No sound, no click.",
     scenes: ["k-q", "k-goal", "sky", "ttt", "k-pens", "k-search", "m-q", "m-goal", "m-sky"],
   },
   queue: {
-    id: "queue", name: "Matchmaking screen", goals: ["seen", "moment"], unit: "one brand per country, per week",
-    volumeLabel: "search screens a week",
+    id: "queue", name: "Matchmaking screen", goals: ["seen", "moment"],
     line: "“Finding your opponent, with Brand” while a person waits for a match.",
     where: "The search screen before ranked Kick Off, Tic Tac Toe and Auction.",
     counted: "One impression each time the search screen is shown for at least one second.",
@@ -42,17 +36,15 @@ export const PLACEMENT_COPY: Record<string, PlacementCopy> = {
     scenes: ["k-search"],
   },
   result: {
-    id: "result", name: "Full-time card", goals: ["visit", "moment"], unit: "a share of all result screens, per country, per week",
-    volumeLabel: "result screens a week in your share",
+    id: "result", name: "Full-time card", goals: ["visit", "moment"],
     line: "A card on the result screen after the final whistle. The one placement a person can tap.",
-    where: "The result screen of every finished match. Brands share it in equal parts.",
+    where: "The result screen of every finished match. Brands take turns on it.",
     counted: "One impression when the card is at least half on screen for one second. Taps and code copies are counted too.",
     spec: "Headline up to 40 letters, one line up to 70, optional offer code, a link, a logo 240 × 240 px.",
     scenes: [],
   },
   daily: {
-    id: "daily", name: "Daily game partner", goals: ["moment"], unit: "one daily game, per country, per week",
-    volumeLabel: "daily game plays a week",
+    id: "daily", name: "Daily game partner", goals: ["moment"],
     line: "“Today’s Football Grid, with Brand” on a daily game and on its share card.",
     where: "One of the three biggest daily games (Football Grid, Connections, Who Am I?).",
     counted: "One impression per play of the daily game.",
@@ -60,17 +52,15 @@ export const PLACEMENT_COPY: Record<string, PlacementCopy> = {
     scenes: [],
   },
   home: {
-    id: "home", name: "Home billboard", goals: ["visit", "seen"], unit: "a share of play-page views, per country, per week",
-    volumeLabel: "play-page views a week in your share",
+    id: "home", name: "Home billboard", goals: ["visit", "seen"],
     line: "A wide tile on the play page, where every session starts.",
-    where: "The play page on web and in the app. Brands rotate in equal parts.",
+    where: "The play page on web and in the app. Brands take turns on it.",
     counted: "One impression when the tile is at least half on screen for one second. Taps are counted.",
     spec: "Image 1200 × 300 px, headline up to 40 letters, a link.",
     scenes: [],
   },
   tifo: {
-    id: "tifo", name: "Kick-off tifo", goals: ["seen", "moment"], unit: "one brand per country, per week",
-    volumeLabel: "Kick Off matches a week",
+    id: "tifo", name: "Kick-off tifo", goals: ["seen", "moment"],
     line: "The crowd holds up cards that spell your name as the match kicks off.",
     where: "The stand behind the players at kick-off in Kick Off, the 1v1 ranked match.",
     counted: "One impression per match in which the tifo was raised and on screen.",
@@ -81,7 +71,7 @@ export const PLACEMENT_COPY: Record<string, PlacementCopy> = {
 
 export function placementCopy(id: string, fallbackName?: string): PlacementCopy {
   return PLACEMENT_COPY[id] ?? {
-    id, name: fallbackName ?? id, goals: [], unit: "per country, per week", volumeLabel: "times shown a week",
+    id, name: fallbackName ?? id, goals: [],
     line: "", where: "", counted: "", spec: "", scenes: [],
   };
 }
@@ -100,7 +90,7 @@ export const CUSTOM_DEALS: CustomDeal[] = [
     id: "cup", name: "Sponsored cup",
     line: "A weekend tournament in your name, with your prize, your boards and your tifo in every tie.",
     where: "A named cup on the events page, with every placement above inside it.",
-    counted: "Entrants, matches played, people reached, and each promised item ticked off.",
+    counted: "Entrants, matches played, people reached, and each agreed item ticked off.",
     spec: "Planned with our team. Prizes in kind are welcome.",
   },
   {
@@ -164,28 +154,41 @@ export const can = {
   team: (role: Role) => role === "owner",
 };
 
+/** How the budget is doing against an even spread over the dates, in plain words. */
+export const PACE: Record<PaceState, { label: string; tone: Tone; line: string }> = {
+  not_started: { label: "Not started", tone: "mute", line: "Nothing is shown before the first day." },
+  ahead: { label: "Ahead", tone: "info", line: "More impressions than an even spread over the dates. Delivery slows down so the budget lasts to the last day." },
+  on_track: { label: "On track", tone: "good", line: "Close to an even spread over the dates. At this rate the budget is used by the last day." },
+  behind: { label: "Behind", tone: "warn", line: "Fewer impressions than an even spread over the dates. If the audience stays this size, part of the budget will not be used and goes back to your balance." },
+  finished: { label: "Finished", tone: "mute", line: "The campaign has ended. What was not spent went back to your balance." },
+};
+
 export const LEDGER_LABEL: Record<string, string> = {
   topup: "Top-up",
   pilot_credit: "Pilot credit",
   match_credit: "First top-up matched by QuizBall",
   goodwill_credit: "Credit from QuizBall",
-  shortfall_credit: "Shortfall credit",
-  hold: "Held for an order",
+  // Written only under the earlier weekly prices; kept so old rows still read.
+  shortfall_credit: "Delivery credit",
+  hold: "Budget held",
   release: "Returned to your balance",
   refund: "Refund",
   credit_expiry: "Credit expired",
 };
 
+/** One line of the billing activity. The settlement's own note ("Unspent budget returned") says it better than the kind does. */
+export function ledgerText(row: Pick<LedgerRow, "kind" | "note">): { label: string; note: string } {
+  const label = LEDGER_LABEL[row.kind] ?? "Adjustment";
+  // The API writes "Budget held: <campaign>" and "Unspent budget returned: <campaign>": the words before the colon are the label.
+  const own = /^(budget held|unspent budget returned)\s*:?\s*(.*)$/i.exec(row.note.trim());
+  if (own && row.kind === "hold") return { label: "Budget held", note: own[2] };
+  if (own && row.kind === "release" && /^unspent/i.test(own[1])) return { label: "Unspent budget returned", note: own[2] };
+  return { label, note: row.note };
+}
+
 export const BOARD_COLORS = ["#E4002B", "#1645FF", "#0A7D4F", "#101828", "#FF6C0A", "#7A2BF5", "#FFE500", "#FFFFFF"];
 /** Dark lettering on the two light boards, white on the rest. */
 export const inkFor = (bg: string) => (["#FFE500", "#FFFFFF"].includes(bg.toUpperCase()) ? "#0B1430" : "#FFFFFF");
-
-export const SHARE_LABEL: Record<number, string> = { 1: "One slot", 2: "Two slots", 4: "Half the loop", 8: "Takeover" };
-export function shareLabel(slots: number, loopSlots: number): string {
-  if (slots >= loopSlots) return "Takeover";
-  if (slots * 2 === loopSlots) return "Half the loop";
-  return SHARE_LABEL[slots] ?? `${slots} slots`;
-}
 
 export const LEAD_WANTS: { id: string; label: string }[] = [
   { id: "cup", label: "A sponsored cup or event" },

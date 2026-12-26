@@ -238,7 +238,7 @@ export function OpenAccountForm() {
   return (
     <form className="card stack account" onSubmit={(event) => { event.preventDefault(); if (!blocked && !link.error && !create.isPending) create.mutate(); }}>
       <h2>Open your ad account</h2>
-      <p className="muted">Two minutes. No card needed to look round and build a campaign.</p>
+      <p className="muted">Two minutes. No card needed to look round, build a campaign and see its estimate. Later you pay from a prepaid balance, only for viewable impressions that were counted.</p>
       <label className="f">Company
         <input className="in" required maxLength={120} autoComplete="organization" value={companyValue} onChange={(event) => { setTouched(true); setName(event.target.value); }} />
       </label>

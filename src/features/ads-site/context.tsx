@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import type { CampaignLine, CardSpec, CreativeDraft, Goal, Invite } from "./api/adsTypes";
+import { migrateDraft } from "./lib/draft";
 
 /* ── addresses: no prefix on adsmanager.quizball.io, /ads-site on a player host (local development, staging) ── */
 
@@ -40,9 +41,14 @@ export type Draft = {
   campaignId: string | null;
   name: string;
   goal: Goal;
+  /** The placements; the budget is split over them and the countries by the API. */
   lines: CampaignLine[];
   markets: string[];
-  weeks: string[];
+  /** First and last day, `YYYY-MM-DD`; empty until the builder has the catalogue's date rules. */
+  startsOn: string;
+  endsOn: string;
+  /** One total for the whole campaign; 0 until one is chosen. */
+  budgetCents: number;
   creative: CreativeDraft;
   /** A library creative used as is; null when the creative was typed or uploaded here. */
   creativeId: string | null;
@@ -116,8 +122,10 @@ export function AdsSiteProvider({ base, staging, initialInvite, children }: { ba
     if (storedBrand && typeof storedBrand.bg === "string") setBrandState({ ...DEFAULT_BRAND, ...storedBrand });
     const storedInvite = load<InviteMemo>(local, INVITE_KEY);
     if (storedInvite?.slug) setInvite((current) => current ?? storedInvite);
-    const storedDraft = load<Draft>(session, DRAFT_KEY);
-    if (storedDraft && Array.isArray(storedDraft.lines)) setDraftState(storedDraft);
+    // A draft kept by an earlier version of the site is carried over or dropped, never used as it is.
+    const storedDraft = migrateDraft(load<unknown>(session, DRAFT_KEY));
+    if (storedDraft) setDraftState(storedDraft);
+    else save(session, DRAFT_KEY, null);
   }, []);
 
   const memory = useMemo<Memory>(() => ({

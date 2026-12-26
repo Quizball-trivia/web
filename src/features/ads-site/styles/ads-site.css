@@ -1,7 +1,7 @@
 /* QuizBall Ads: every rule is scoped to .qba, the root element of the advertiser site, so nothing reaches the player app.
    Ported from the approved prototype (tokens, layout, components). */
 .qba {
-  /* Layout idea: a night-stadium navy frame round a light working surface; LED-board strips are the one loud element. */
+  /* Layout idea: a night-stadium navy frame round a light working surface; the ticker and the stadium preview are the loud elements. */
   color-scheme: light;
   --ink: #0b1430;
   --ink-2: #17224a;
@@ -102,13 +102,7 @@
 .qba tr.click { cursor: pointer; }
 .qba tr.click:hover td { background: #f7f9fd; }
 
-/* ── LED strip: the signature element ── */
-.qba .led { display: flex; background: #05070f; border-radius: 6px; padding: 4px; gap: 3px; overflow: hidden; }
-.qba .led i { flex: 1 1 0; min-width: 0; height: 34px; border-radius: 3px; display: flex; align-items: center; justify-content: center; font: 700 14px/1 var(--display); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; color: #6b7699; background: repeating-linear-gradient(0deg, #141b33 0 2px, #101629 2px 3px); white-space: nowrap; overflow: hidden; }
-.qba .led i.sold { color: #8a94b5; background: repeating-linear-gradient(0deg, #2a3356 0 2px, #232b4a 2px 3px); }
-.qba .led i.mine { color: var(--ink); background: repeating-linear-gradient(0deg, var(--yellow) 0 2px, #e6cf00 2px 3px); }
-.qba .led i.house { color: #fff; background: repeating-linear-gradient(0deg, var(--orange) 0 2px, #e25f00 2px 3px); }
-.qba .led.big i { height: 46px; font-size: 17px; }
+/* ── ticker ── */
 .qba .ticker { background: var(--ink); color: #fff; overflow: hidden; white-space: nowrap; border-block: 3px solid #05070f; }
 .qba .ticker div { display: inline-block; padding: 7px 0; font: 700 17px/1 var(--display); letter-spacing: 0.1em; text-transform: uppercase; animation: qba-tick 40s linear infinite; }
 .qba .ticker span { margin-right: 44px; }
@@ -225,7 +219,9 @@
 .qba .crumbs a { color: var(--muted); }
 
 /* ── builder ── */
-.qba .build { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.qba .build { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto auto auto 1fr; gap: 20px; align-items: start; }
+.qba .build > .bbody, .qba .build > .bextra, .qba .build > .bnav { grid-column: 1; }
+.qba .build > .rail { grid-column: 2; grid-row: 1 / -1; }
 .qba .steps { display: flex; gap: 4px; flex-wrap: wrap; counter-reset: s; }
 .qba .steps button { counter-increment: s; border: 0; background: #e6eaf3; color: var(--muted); padding: 8px 14px; font-weight: 600; font-size: 13.5px; border-radius: 6px; display: flex; gap: 8px; align-items: center; }
 .qba .steps button::before { content: counter(s); width: 20px; height: 20px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
@@ -257,7 +253,6 @@
 .qba .chip span { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .qba .chip[aria-pressed='true'] { border-color: var(--blue); background: #f5f7ff; }
 .qba .chip[disabled] { opacity: 0.5; cursor: not-allowed; text-decoration: line-through; }
-.qba .weeks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 
 /* ── charts ── */
 .qba .chart { position: relative; }
@@ -289,7 +284,8 @@
 }
 @media (max-width: 980px) {
   .qba .hero { grid-template-columns: 1fr; }
-  .qba .build { grid-template-columns: 1fr; }
+  .qba .build { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .qba .build > .rail { grid-column: 1; grid-row: auto; }
   .qba .rail { position: static; }
   .qba .shell { grid-template-columns: 1fr; }
   .qba .side { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 12px; gap: 2px; }
@@ -399,7 +395,6 @@ html:has(.qba) { background: #0b1430; color-scheme: light; }
   .qba .subcard { margin-left: 0; }
   .qba .optside { display: none; }
   .qba .chip { min-width: 0; flex: 1 1 130px; }
-  .qba .weeks { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
   .qba .modal { padding: 18px; }
   .qba .scrim { padding: 12px 10px; }
   .qba .g2, .qba .g3 { grid-template-columns: minmax(0, 1fr); }
@@ -422,5 +417,96 @@ html:has(.qba) { background: #0b1430; color-scheme: light; }
   .qba .side .wallet { display: flex; align-items: baseline; gap: 8px; }
 }
 .qba .list.checks li::before { display: none; }
-.qba .led i.house { letter-spacing: 0.02em; font-size: 12px; }
-.qba .led.big i.house { font-size: 13px; }
+
+/* ── prices per 1,000, budgets and spend ── */
+.qba .cardhead { padding: 18px 18px 12px; display: flex; flex-direction: column; gap: 6px; }
+.qba .cardhead p { font-size: 14px; max-width: 78ch; }
+.qba tbody th { text-align: left; font: 600 14px/1.4 var(--body); letter-spacing: 0; text-transform: none; color: var(--text); padding: 12px 14px; white-space: normal; }
+.qba tr:last-child th { border-bottom: 0; }
+.qba table.prices td b { font-weight: 700; }
+/* a heavier line where the price changes, so countries at one price read as a group */
+.qba table.prices tr.pricestep:not(:first-child) > * { border-top: 2px solid var(--line-2); }
+.qba table.ratecard thead th { white-space: normal; vertical-align: bottom; }
+.qba tr.total td { background: #f7f9fd; border-top: 2px solid var(--line-2); }
+.qba .warnink { color: var(--warn); }
+.qba .pdetail { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px 28px; align-items: start; }
+.qba .pdetail h3 { margin: 0; }
+.qba .pdetail .tblwrap { border: 1px solid var(--line); border-radius: 8px; }
+.qba .terms { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); border: 1px solid var(--line); border-radius: var(--r); background: #fff; overflow: hidden; }
+.qba .terms li { padding: 14px 18px; display: flex; flex-direction: column; gap: 3px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0; }
+.qba .terms b { font: 700 22px/1.1 var(--display); text-transform: uppercase; letter-spacing: 0.01em; }
+.qba .terms span { font-size: 13px; color: var(--muted); }
+.qba .pricepoints { gap: 14px; }
+.qba .pricepoints li { font-size: 15.5px; }
+.qba .calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; align-items: stretch; }
+.qba .calc .est { justify-content: flex-start; }
+.qba .money { position: relative; display: block; }
+.qba .money > span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-weight: 600; color: var(--muted); pointer-events: none; }
+.qba .money .in { padding-left: 26px; font-variant-numeric: tabular-nums; }
+.qba .money.lg > span { font: 700 26px/1 var(--display); left: 14px; }
+.qba .money.lg .in { font: 700 30px/1.1 var(--display); padding: 10px 14px 9px 34px; }
+.qba .fgroup { display: flex; flex-direction: column; gap: 5px; }
+.qba .fgroup > label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.qba .budgetfield { max-width: 360px; }
+.qba .chips.tight .chip { min-width: 0; flex: none; padding: 6px 13px; }
+.qba .fieldnote { font-size: 13px; color: var(--muted); }
+.qba .fieldnote.bad { color: var(--bad); font-weight: 500; }
+.qba .in[aria-invalid='true'] { border-color: var(--bad); }
+.qba .problems { display: flex; flex-direction: column; gap: 8px; }
+.qba .problem { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; border-left: 4px solid #e59a00; background: var(--warn-soft); padding: 9px 12px; border-radius: 0 8px 8px 0; font-size: 14px; }
+.qba .problem > span { flex: 1 1 240px; }
+.qba .note.limited { display: flex; flex-direction: column; gap: 10px; }
+.qba .note .fixes { gap: 8px; }
+.qba .note .list li { font-size: 14px; }
+.qba .est .stale { opacity: 0.5; }
+.qba .est > div, .qba .est > dl { transition: opacity 0.15s ease; }
+.qba .facts2 { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 20px; }
+.qba .facts2 dt { font: 600 12px/1.2 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.qba .facts2 dd { margin: 0; font-weight: 600; }
+.qba .flight { font-size: 15px; font-variant-numeric: tabular-nums; }
+.qba .dates .in { min-height: 42px; }
+.qba .spend .spendline { align-items: baseline; }
+.qba .spend .spendline b { font: 700 34px/1 var(--display); font-variant-numeric: tabular-nums; }
+.qba .spend .spendline > div:last-child b { font-size: 24px; }
+.qba .spentcell { min-width: 130px; }
+.qba .spentcell .meter { height: 6px; margin-top: 5px; }
+.qba .spentcell .spent { display: block; }
+.qba .bnav { min-height: 42px; }
+@media (max-width: 620px) {
+  .qba .pdetail { grid-template-columns: minmax(0, 1fr); }
+  .qba .tblwrap table.prices:not(.ratecard), .qba .tblwrap table.fit { min-width: 0; }
+  .qba .tblwrap table.fit th, .qba .tblwrap table.prices:not(.ratecard) thead th { white-space: normal; }
+  .qba .tblwrap table.ratecard { min-width: 760px; }
+  .qba table.prices th, .qba table.prices td, .qba table.fit th, .qba table.fit td { padding-inline: 10px; }
+  .qba .money.lg .in { font-size: 28px; }
+  .qba .spend .spendline b { font-size: 28px; }
+  .qba .budgetfield { max-width: none; }
+  .qba .bnav .row { flex: 1; justify-content: flex-end; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qba .est > div, .qba .est > dl { transition: none; }
+}
+.qba table.prices tbody th, .qba table.prices tbody td { padding-block: 9px; }
+.qba td.nw { white-space: nowrap; }
+.qba .pcard .price small { display: block; margin-top: 5px; }
+.qba .cellnote { display: block; }
+/* budget tables on a phone: one block per row, every figure with its label, nothing off-screen */
+@media (max-width: 620px) {
+  .qba .tblwrap table.stackrows { min-width: 0; display: block; }
+  .qba table.stackrows thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .qba table.stackrows tbody { display: block; }
+  .qba table.stackrows tr { display: flex; flex-wrap: wrap; gap: 5px 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .qba table.stackrows tr:last-child { border-bottom: 0; }
+  .qba table.stackrows td { display: block; padding: 0; border: 0; background: none; text-align: left; }
+  .qba table.stackrows td[data-label] { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; flex: 0 0 100%; text-align: right; }
+  .qba table.stackrows td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: 13px; text-align: left; flex: none; }
+  .qba table.stackrows tr.total { background: #f7f9fd; border-top: 2px solid var(--line-2); }
+  .qba table.stackrows tr.total td { border-top: 0; }
+  .qba table.stackrows td:not([data-label]):not(.wide) + td:not([data-label]):not(.wide)::before { content: '· '; color: var(--muted); }
+  /* a cell that takes a line of its own */
+  .qba table.stackrows td.wide { flex: 0 0 100%; }
+  .qba table.stackrows .spentcell { min-width: 0; }
+  .qba table.stackrows .spentcell .spent { min-width: 110px; }
+  /* a figure the row does not have (no cash moved, no credit moved) is left out of the block */
+  .qba table.stackrows td.empty { display: none; }
+}

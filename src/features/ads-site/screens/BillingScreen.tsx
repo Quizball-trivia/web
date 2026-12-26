@@ -7,7 +7,7 @@ import { adsApi, errorText } from "../api/adsApi";
 import type { Billing, Topup } from "../api/adsTypes";
 import { useHref, useToast } from "../context";
 import { useBilling, useCatalogue } from "../hooks";
-import { LEDGER_LABEL, can } from "../lib/copy";
+import { can, ledgerText } from "../lib/copy";
 import { dayLabel, dayYearLabel, signedUsd, usd } from "../lib/format";
 import { useAdsSession } from "../session";
 import { useTopUp } from "../components/TopUp";
@@ -125,7 +125,7 @@ export function BillingScreen() {
   return (
     <>
       <header>
-        <div><h2>Billing and credits</h2><p>You pay from a balance. A campaign&apos;s cost is held when you submit and returned in full if it is not approved; a campaign that ends under its promise gets the difference back as credit.</p></div>
+        <div><h2>Billing and credits</h2><p>You pay from a balance. A campaign&apos;s budget is held when you submit. It is spent only on viewable impressions that were counted, and what is not spent returns here when the campaign ends. A campaign we do not approve gets its whole budget back.</p></div>
         {can.billing(role) ? <button type="button" className="btn primary" onClick={() => openTopUp()}>Add funds</button> : null}
       </header>
 
@@ -184,20 +184,24 @@ export function BillingScreen() {
         {billing.isPending ? <div style={{ padding: 18 }}><Loading label="Loading your activity…" lines={3} /></div>
           : billing.isError ? <div style={{ padding: 18 }}><ErrorNote onRetry={() => void billing.refetch()}>Your activity could not be loaded.</ErrorNote></div>
           : billing.data.ledger.length ? (
-            <div className="tblwrap"><table>
+            <div className="tblwrap"><table className="stackrows">
               <thead><tr><th>Date</th><th>What</th><th className="r">Cash</th><th className="r">Credit</th></tr></thead>
               <tbody>
-                {billing.data.ledger.map((row) => (
+                {billing.data.ledger.map((row) => {
+                  const text = ledgerText(row);
+                  return (
                   <tr key={row.id}>
                     <td className="num">{dayLabel(row.createdAt)}</td>
-                    <td>{LEDGER_LABEL[row.kind] ?? "Adjustment"}{row.note ? <span className="muted"> · {row.note}</span> : null}</td>
-                    <td className="r">{signedUsd(row.cashCents)}</td>
-                    <td className="r">{signedUsd(row.creditCents)}</td>
+                    <td className="wide">{text.label}{text.note ? <span className="muted"> · {text.note}</span> : null}</td>
+                    <td className={row.cashCents ? "r" : "r empty"} data-label="Cash"><span>{signedUsd(row.cashCents)}</span></td>
+                    <td className={row.creditCents ? "r" : "r empty"} data-label="Credit"><span>{signedUsd(row.creditCents)}</span></td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table></div>
           ) : <p className="muted" style={{ padding: 18 }}>Nothing yet.</p>}
+        <p className="small muted" style={{ padding: "0 18px 16px" }}>A minus is money held for a campaign&apos;s budget. A plus is a top-up, a credit, or budget coming back: all of it when a campaign is not approved or is cancelled before its first day, the unspent part when it ends or is stopped.</p>
       </div>
 
       <div className="grid g2">
@@ -207,8 +211,8 @@ export function BillingScreen() {
           <ul className="list">
             <li>Pilot credit: once per company, after the business check{validDays ? `. Valid ${validDays} days` : ""}.</li>
             <li>Matched credit: your first top-up, matched{matchCap ? ` up to ${usd(matchCap)}` : ""}{validDays ? `. Valid ${validDays} days` : ""}.</li>
-            <li>Credit is spent before cash and cannot be withdrawn or passed on.</li>
-            <li>Shortfall credit: if a campaign ends under its promise, the difference is credited automatically.</li>
+            <li>Credit is used before cash, both when a budget is held and when it is spent, and cannot be withdrawn or passed on.</li>
+            <li>Unspent budget returns the way it was held: credit as credit, cash as cash.</li>
           </ul>
         </div>
       </div>

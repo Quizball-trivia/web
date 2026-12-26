@@ -13,10 +13,9 @@ export type CataloguePlacement = {
   name: string;
   kind: PlacementKind;
   mode: PlacementMode;
-  capacity: number;
-  /** Price of one unit for one week, by market. */
-  unitPrices: Record<MarketCode, number>;
-  /** Times the placement was shown in the last complete week, by market. */
+  /** Price per 1,000 viewable impressions, by market. */
+  cpmCents: Record<MarketCode, number>;
+  /** Times the placement was shown in the last complete week, by market (before the in-view rate). */
   weeklyImpressions: Record<MarketCode, number>;
 };
 
@@ -35,13 +34,15 @@ export type Traffic = {
   countries: TrafficCountry[];
 };
 
+/** The limits a campaign must keep: budget in cents, length in days, how soon it may start and how far ahead it may end. */
+export type Pricing = { minBudgetCents: number; maxBudgetCents: number; minDays: number; maxDays: number; leadDays: number; horizonDays: number };
+
 export type Catalogue = {
   traffic: Traffic;
   markets: Market[];
   placements: CataloguePlacement[];
   loop: { slots: number; seconds: number };
-  shares: { slots: number; mult: number }[];
-  pricing: { minCents: number; roundCents: number; multiMarketMin: number; multiMarketDiscount: number };
+  pricing: Pricing;
   credits: { pilotDefaultCents: number; matchCapCents: number; validDays: number };
   estimate: { low: number; high: number; inViewRate: number };
 };
@@ -97,10 +98,17 @@ export type Creative = {
 
 export type Goal = "seen" | "moment" | "visit";
 export type CampaignStatus = "draft" | "review" | "scheduled" | "running" | "paused" | "done" | "rejected" | "cancelled";
-export type CampaignLine = { placementId: string; slots: number };
+export type CampaignLine = { placementId: string };
 export type CardSpec = { headline: string; line: string; code: string; url: string };
 
-export type Estimate = { impressions: Range | null; people: Range | null; hours: Range | null };
+export type Estimate = {
+  impressions: Range | null;
+  people: Range | null;
+  /** What the audience was expected to use of the budget when the campaign was last saved; null when the API did not say. */
+  expectedSpendCents: number | null;
+  /** The audience was expected to use clearly less than the budget. */
+  limited: boolean;
+};
 
 export type Campaign = {
   id: string;
@@ -110,77 +118,109 @@ export type Campaign = {
   creativeId: string | null;
   card: CardSpec;
   markets: MarketCode[];
-  weeks: string[];
   startsOn: string | null;
   endsOn: string | null;
-  priceCents: number;
+  /** The amount held for the campaign. */
+  budgetCents: number;
+  /** What counted impressions have cost so far; final once the campaign has ended. */
+  spentCents: number;
+  /** How the held budget was split between ad credit and cash. */
   creditCents: number;
   cashCents: number;
-  promiseImpressions: number;
+  /** Viewable impressions counted so far. */
+  impressions: number;
+  /** The impressions the budget was expected to buy when it was submitted (an estimate). */
+  plannedImpressions: number;
+  blendedCpmCents: number;
   reviewNote: string | null;
   submittedAt: string | null;
   createdAt: string | null;
-  /** Viewable impressions delivered so far; null when the list did not say. */
-  deliveredImpressions: number | null;
   lines: CampaignLine[];
   estimate: Estimate;
 };
 
-export type CampaignDetail = { campaign: Campaign; lines: CampaignLine[]; creative: Creative | null; estimate: Estimate };
+/** One placement in one country: its locked price, its part of the budget and what it has delivered. */
+export type CampaignCell = {
+  placementId: string;
+  market: MarketCode;
+  cpmCents: number;
+  budgetCents: number;
+  plannedImpressions: number;
+  impressions: number;
+  spentCents: number;
+};
+
+export type CampaignDetail = { campaign: Campaign; lines: CampaignLine[]; creative: Creative | null; estimate: Estimate; cells: CampaignCell[] };
 
 export type CampaignInput = {
   name: string;
   goal: Goal;
   lines: CampaignLine[];
   markets: MarketCode[];
-  weeks: string[];
+  startsOn: string;
+  endsOn: string;
+  budgetCents: number;
   creativeId: string | null;
   card: CardSpec;
 };
 
-export type QuoteInput = { lines: CampaignLine[]; markets: MarketCode[]; weeks: string[] };
+export type QuoteInput = { lines: CampaignLine[]; markets: MarketCode[]; startsOn: string; endsOn: string; budgetCents: number };
 export type QuoteRow = {
   placementId: string;
-  slots: number;
   market: MarketCode;
-  weekPriceCents: number;
-  /** For all the chosen weeks. */
-  totalCents: number;
-  /** The three estimates are for ONE week of this line in this market; the quote's top-level ranges cover the whole campaign. */
-  impressions: number;
-  people: number;
-  hours: number;
+  cpmCents: number;
+  /** This row's part of the budget. */
+  budgetCents: number;
+  /** What that part would buy at the price. */
+  boughtImpressions: number;
+  /** What the audience is expected to produce over the dates. */
+  forecastImpressions: number;
+  /** What is still free of other campaigns. */
+  openImpressions: number;
+  /** The smaller of bought and open: what the campaign is expected to deliver. */
+  plannedImpressions: number;
 };
-export type QuoteWeek = { weekStart: string; bookable: boolean; reason: "TOO_SOON" | "SOLD_OUT" | null; boardSlotsOpen: number | null };
+export type QuoteProblemCode = "BUDGET_TOO_LOW" | "BUDGET_TOO_HIGH" | "START_TOO_SOON" | "END_TOO_FAR" | "TOO_SHORT" | "TOO_LONG" | "NO_INVENTORY";
+export type QuoteProblem = { code: QuoteProblemCode | string; message: string; placementId: string | null; market: MarketCode | null };
+export type QuoteDates = { minStart: string; maxEnd: string; minDays: number; maxDays: number };
 export type Quote = {
   rows: QuoteRow[];
-  grossCents: number;
-  discountCents: number;
-  totalCents: number;
+  budgetCents: number;
+  expectedSpendCents: number;
+  /** The audience can use clearly less than the budget. */
+  limited: boolean;
+  /** The budget at which every row is exactly full. */
+  maxUsefulBudgetCents: number;
+  blendedCpmCents: number;
+  days: number;
   impressions: Range;
   people: Range;
-  hours: Range;
-  promiseImpressions: number;
-  cpmCents: number;
-  weeks: QuoteWeek[];
+  dates: QuoteDates | null;
+  problems: QuoteProblem[];
 };
 
-export type ReportDay = { day: string; impressions: number; shows: number; secondsInView: number; clicks: number };
+/** `spendCents` is what the day's impressions cost at their prices per 1,000, before the budget's cap. */
+export type ReportDay = { day: string; impressions: number; shows: number; secondsInView: number; clicks: number; spendCents: number };
 export type ReportSplit = { key: string; impressions: number };
+/** A split that carries money: by country and by placement. `cpmCents` is the price fixed at submit, averaged by budget when the row covers several; what was paid per 1,000 is `spentCents` over `impressions`. */
+export type ReportSpendSplit = ReportSplit & { spentCents: number; cpmCents: number };
+export type PaceState = "ahead" | "on_track" | "behind" | "not_started" | "finished";
 export type Report = {
   totals: { people: number; impressions: number; shows: number; secondsInView: number; clicks: number; codeCopies: number };
-  promiseImpressions: number;
-  /** Booked time the advertiser kept the campaign paused, in seconds. */
-  pausedSeconds: number;
-  /** The promise for the time it was not paused: what the shortfall credit is measured against. */
-  promiseDueImpressions: number;
+  budgetCents: number;
+  spentCents: number;
+  remainingCents: number;
+  /** Spend per 1,000 counted impressions; 0 when nothing was counted. */
+  effectiveCpmCents: number;
+  plannedImpressions: number;
+  pace: { expectedByNow: number; delivered: number; state: PaceState };
   daysElapsed: number;
   daysTotal: number;
   daily: ReportDay[];
   byGame: ReportSplit[];
   byDevice: ReportSplit[];
-  byMarket: ReportSplit[];
-  byPlacement: ReportSplit[];
+  byMarket: ReportSpendSplit[];
+  byPlacement: ReportSpendSplit[];
 };
 
 export type LedgerKind =

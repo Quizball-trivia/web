@@ -4,10 +4,12 @@ import { useEffect } from "react";
 import type { Catalogue } from "../api/adsTypes";
 import { A, useAdsMemory, type InviteMemo } from "../context";
 import { useCatalogue } from "../hooks";
-import { compactMillions, dayLabel, dayYearLabel, num, percent, usd } from "../lib/format";
+import { fromCpm, impressionsFor, lowestCpm } from "../lib/budget";
+import { compactMillions, dayLabel, dayYearLabel, num, sig, usd } from "../lib/format";
 import { useAdsSession } from "../session";
 import { ImagePicker, Swatches, withColor } from "../components/BrandFields";
-import { OfferGrid, allOffers, fromPrice } from "../components/Placements";
+import { BudgetCalculator } from "../components/BudgetCalculator";
+import { OfferGrid, allOffers } from "../components/Placements";
 import { PublicShell } from "../components/Shell";
 import { StageBox } from "../components/Stage";
 import { AreaChart, Bars, NumbersUnavailable } from "../components/ui";
@@ -21,10 +23,10 @@ type Props = {
 };
 
 const HOW = [
-  ["Pick", "Choose placements, countries and weeks. The estimate updates as you go."],
+  ["Plan", "Choose placements, countries and dates, and set one budget. The estimate updates as you go."],
   ["Create", "Type your name or upload a logo and see it in a real match before you pay."],
-  ["We check it", "A person reviews every creative within one working day. A refusal returns the full amount."],
-  ["Watch it run", "People reached, viewable impressions and time on screen, by day, country, game and device."],
+  ["We check it", "A person reviews every creative within one working day. A refusal returns the whole budget."],
+  ["Watch it run", "Budget spent, people reached and viewable impressions, by day, country, game and device. What is not spent comes back."],
 ];
 
 export function HomeScreen({ catalogue: initial, invite = null, inviteProblem = null }: Props) {
@@ -44,15 +46,16 @@ export function HomeScreen({ catalogue: initial, invite = null, inviteProblem = 
 
   const traffic = catalogue?.traffic ?? null;
   const boards = catalogue?.placements.find((placement) => placement.kind === "board") ?? null;
-  const boardFrom = boards ? fromPrice(boards) : null;
+  const boardFrom = boards ? fromCpm(boards) : null;
+  const anyFrom = lowestCpm(catalogue);
   const stadiumMatches = boards ? Object.values(boards.weeklyImpressions).reduce((sum, value) => sum + value, 0) : 0;
   const market = catalogue?.markets.find((item) => item.code === invite?.market) ?? null;
   const credit = invite?.creditCents ?? catalogue?.credits.pilotDefaultCents ?? 0;
-  const marketPrice = market && boards ? boards.unitPrices[market.code] : undefined;
-  const marketMatches = market && boards ? boards.weeklyImpressions[market.code] : undefined;
+  const marketCpm = market && boards ? boards.cpmCents[market.code] : undefined;
+  const creditBuys = marketCpm && credit ? impressionsFor(credit, marketCpm) : 0;
   const countries = (traffic?.countries ?? []).filter((country) => country.market !== "row").sort((a, b) => b.visitors30 - a.visitors30).slice(0, 9);
   const others = traffic?.countries.find((country) => country.market === "row");
-  const loop = catalogue?.loop;
+  const pricing = catalogue?.pricing;
   const cta = signedIn ? "/app" : "/signin?mode=signup";
 
   return (
@@ -65,8 +68,8 @@ export function HomeScreen({ catalogue: initial, invite = null, inviteProblem = 
             {traffic ? <> with {num(traffic.visitors30)} visitors in the last 30 days.</> : <> played in a 3D stadium.</>}
           </h1>
           <p className="lead">
-            QuizBall is a football trivia game played in a 3D stadium. The boards round the pitch are yours to book: by country, by week
-            {boardFrom !== null ? <>, from {usd(boardFrom)}</> : null}. Type your name and look right.
+            QuizBall is a football trivia game played in a 3D stadium. Set a budget, choose countries and dates, and pay only for viewable impressions
+            {anyFrom !== null ? <>, from {usd(anyFrom)} per 1,000</> : null}. Type your name and look right.
           </p>
           <div className="try">
             <div className="row">
@@ -88,10 +91,10 @@ export function HomeScreen({ catalogue: initial, invite = null, inviteProblem = 
             </A>
             <A className="btn ghost onink" to="/custom">Talk to us about a custom deal</A>
           </div>
-          {market && marketPrice !== undefined ? (
+          {market && marketCpm ? (
             <p className="small" style={{ color: "#9aa6cc" }}>
-              {market.name}: {marketMatches !== undefined ? <>about {num(marketMatches)} stadium matches a week carry the boards. </> : null}
-              One board slot for one week is {usd(marketPrice)}.{credit >= marketPrice ? ` Your ${usd(credit)} credit covers it.` : ""}
+              {market.name}: the stadium boards are {usd(marketCpm)} per 1,000 viewable impressions.
+              {creditBuys ? ` Your ${usd(credit)} credit buys about ${num(sig(creditBuys))} of them (an estimate).` : ""}
             </p>
           ) : null}
           {inviteProblem === "unknown" ? <p className="small" style={{ color: "#ffd9a8" }} role="status">This invite link is not in use any more. You can still open an account below.</p> : null}
@@ -145,19 +148,31 @@ export function HomeScreen({ catalogue: initial, invite = null, inviteProblem = 
       </section>
 
       <section className="band alt">
-        <h2>What you can book</h2>
-        <p className="sub">Placements you can book yourself in a few minutes, and some we build with you. Every price is public and every placement says how it is counted.</p>
-        {catalogue ? null : <div style={{ marginBottom: 16 }}><NumbersUnavailable /></div>}
-        <OfferGrid catalogue={catalogue} offers={allOffers(catalogue)} />
-        {loop && catalogue ? (
-          <p className="small muted" style={{ marginTop: 14 }}>
-            The board loop has {loop.slots} slots of {loop.seconds} seconds, so one slot is on the boards {percent(1 / loop.slots)} of the time and comes round every {loop.slots * loop.seconds} seconds.
-            {catalogue.pricing.multiMarketDiscount > 0 ? ` Book ${catalogue.pricing.multiMarketMin} or more countries in one campaign and the total drops ${percent(catalogue.pricing.multiMarketDiscount)}.` : ""}
-          </p>
-        ) : null}
+        <h2>Prices</h2>
+        <p className="sub">
+          One public price per 1,000 viewable impressions for each placement and country
+          {anyFrom !== null ? <>, from {usd(anyFrom)}</> : null}{boardFrom !== null ? <>; the stadium boards from {usd(boardFrom)}</> : null}. No weekly fees, no minimum per country.
+        </p>
+        {catalogue ? (
+          <div className="grid g2 top">
+            <ul className="list pricepoints">
+              <li><span><b>You set one budget.</b> {pricing?.minBudgetCents ? <>From {usd(pricing.minBudgetCents)}. </> : null}It is held when you submit and spread evenly over your dates{pricing?.minDays && pricing?.maxDays ? <>, {pricing.minDays} to {pricing.maxDays} days</> : null}.</span></li>
+              <li><span><b>You pay only for impressions that were counted.</b> A viewable impression is at least half of your creative on screen for one continuous second. <A to="/how-we-count">The full rule</A></span></li>
+              <li><span><b>Unspent budget goes back to your balance</b> when the campaign ends. If a country has less audience than your budget could use, the builder tells you before you pay.</span></li>
+              <li><span><b>The price is fixed when you submit.</b> A later change to the price list never touches a submitted campaign. <A to="/placements">See every price</A></span></li>
+            </ul>
+            <BudgetCalculator catalogue={catalogue} market={market?.code} />
+          </div>
+        ) : <NumbersUnavailable />}
       </section>
 
       <section className="band">
+        <h2>What you can book</h2>
+        <p className="sub">Placements you can book yourself in a few minutes, and some we build with you. Every price is public and every placement says how it is counted.</p>
+        <OfferGrid catalogue={catalogue} offers={allOffers(catalogue)} />
+      </section>
+
+      <section className="band alt">
         <h2>How it works</h2>
         <div className="grid g4" style={{ marginTop: 14 }}>
           {HOW.map(([title, text], index) => (

@@ -153,7 +153,7 @@ export function CustomDealsScreen({ catalogue: initial }: { catalogue: Catalogue
     <SiteFrame>
       <header><div>
         <h2>Custom deals</h2>
-        <p>Some things are built, not booked: a cup in your name, a question pack about your world, a kit people wear. Tell us what you have in mind and you get a proposal here, usually within two working days.</p>
+        <p>Some things are built, not booked: a cup in your name, a question pack about your world, a kit people wear. They are not sold per 1,000 impressions: tell us what you have in mind and you get a proposal here with one fixed price, usually within two working days.</p>
       </div></header>
       <Proposals />
       <Requests />
@@ -174,7 +174,7 @@ export function CustomDealsScreen({ catalogue: initial }: { catalogue: Catalogue
               </label>
             ))}
           </fieldset>
-          <label className="f">Budget
+          <label className="f">Budget for the deal
             <select className="in" value={budget} onChange={(event) => setBudget(event.target.value)}>{LEAD_BUDGETS.map((item) => <option key={item}>{item}</option>)}</select>
           </label>
           <label className="f">Anything else
@@ -187,12 +187,12 @@ export function CustomDealsScreen({ catalogue: initial }: { catalogue: Catalogue
         </form>
         <div className="card stack">
           <h3>What a cup looks like</h3>
-          <p className="muted">“The {(brand.text || session.account?.advertiser.name || "Brand").toUpperCase()} Cup”: a weekend knockout on the events page, your boards and tifo in every tie, your prize for the winner, and a results page with every promised item ticked off.</p>
+          <p className="muted">“The {(brand.text || session.account?.advertiser.name || "Brand").toUpperCase()} Cup”: a weekend knockout on the events page, your boards and tifo in every tie, your prize for the winner, and a results page with every agreed item ticked off.</p>
           <h3 style={{ marginTop: 10 }}>How a custom deal goes</h3>
           <ul className="list">
             <li>You send the request on this page.</li>
-            <li>We agree the scope with you and send a proposal with one price.</li>
-            <li>You accept it here, signed in, and pay from your balance.</li>
+            <li>We agree the scope with you and send a proposal with one fixed price.</li>
+            <li>You accept it here, signed in, and pay that price from your balance. Nothing else is charged.</li>
           </ul>
         </div>
       </div>
