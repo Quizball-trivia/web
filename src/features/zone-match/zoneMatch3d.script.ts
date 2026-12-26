@@ -63,6 +63,8 @@ export type BallFrame =
   | { kind: 'loose' }
   | { kind: 'settle' };
 export interface CamHint {
+  /** Lens (degrees); omitted: the match's own. */
+  fov?: number;
   focus: { x: number; z: number };
   span: number;
   /** Bullet time: circle the focus, centred on this yaw (0 = the +z touchline camera). */

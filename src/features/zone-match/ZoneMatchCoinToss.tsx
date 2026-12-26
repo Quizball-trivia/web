@@ -20,6 +20,10 @@ import { fill } from './zoneMatch.copy';
 import { FULL_H, FULL_W } from './zoneMatch.fullBody';
 import { useZoneCopy } from './useZoneCopy';
 import { COIN_CALL_MS, LINEUP_MS } from './zoneMatch.machine';
+import { useLocale } from '@/contexts/LocaleContext';
+import type { HomeStadiumId } from '@/features/stadiums/catalog';
+import { stadiumName } from '@/features/stadiums/stadiumNames';
+import { useHomeGround } from './useHomeGround';
 
 export type CoinFace = 'heads' | 'tails';
 
@@ -538,6 +542,8 @@ export function CoinToss({
 }) {
   const { c } = useZoneCopy();
   const reduce = useReducedMotion() ?? false;
+  const kit = useHomeGround();
+  const { locale } = useLocale();
   const [stageRef, size] = useStageSize();
   const L = stageLayout(size.w || 390, size.h || 720);
   // The animations read the latest layout and result without restarting on a resize.
@@ -674,8 +680,17 @@ export function CoinToss({
       {size.w > 0 && (
         <>
           <div className="absolute inset-0" style={{ background: 'radial-gradient(120% 60% at 50% 0%, #16204A 0%, #0A1024 55%, #070B16 100%)' }} />
-          <Stands L={L} still={reduce} />
-          <Pitch L={L} ringMs={windowMs} ringOn={!flipped && !reduce} />
+          {kit === undefined ? null : kit ? (
+            <>
+              <kit.Backdrop kit={kit} horizon={0.46} on={msLeft !== 0} />
+              <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(4,8,18,.86) 0%, rgba(4,8,18,.66) 24%, transparent 42%)' }} />
+            </>
+          ) : (
+            <>
+              <Stands L={L} still={reduce} />
+              <Pitch L={L} ringMs={windowMs} ringOn={!flipped && !reduce} />
+            </>
+          )}
           <Captain seat={seats.player} side="player" face={yourFace} L={L} outcome={outcome('player')} />
           <Captain seat={seats.opponent} side="opponent" face={other(yourFace)} L={L} outcome={outcome('opponent')} />
 
@@ -740,6 +755,7 @@ export function CoinToss({
                   : fill(c.coin.themFirst, { face: c.coin[face], name: theirName })
                 : c.coin.sideRule}
             </p>
+            {kit && <p className="mt-2 max-w-full text-[15px] font-bold sm:text-lg">{stadiumName(kit.ground.id as HomeStadiumId, locale)}</p>}
           </div>
 
           {/* Controls: flip, then the count to kick-off. */}

@@ -13,7 +13,7 @@ import { useIdentityLoadout, useSetIdentityLoadout } from "@/features/flair/api"
 import { cn } from "@/lib/utils";
 import { STADIUMS, type HomeStadiumId } from "./catalog";
 import { useStadiumPreview } from "./useStadiumPreview";
-import { StadiumPicture } from "./StadiumPicture";
+import { StadiumPhoto } from "./StadiumPhoto";
 import { stadiumLoadout, stadiumName, useStadiumCatalogue } from "./store/StadiumsStoreSection";
 
 /**
@@ -111,7 +111,7 @@ export function ProfileStadiumPicker({ className }: { className?: string }) {
                         return (
                           <li key={s.id}>
                             <button type="button" disabled={busy} onClick={() => void pick(s.id)} aria-pressed={on} className={tile(on)} data-stadium-option={s.id}>
-                              <span className="relative block aspect-[16/10] overflow-hidden bg-white/[0.04]"><StadiumPicture id={s.id} /></span>
+                              <span className="relative block aspect-[16/10] overflow-hidden bg-white/[0.04]"><StadiumPhoto id={s.id} /></span>
                               <span className="relative z-[1] flex items-center gap-1.5 bg-surface-card px-2.5 py-2 font-poppins text-[12px] font-bold leading-tight">
                                 <span className="min-w-0 flex-1 truncate">{stadiumName(s.id, locale, catalogue[s.id])}</span>
                                 {on && <Check className="size-3.5 shrink-0 text-store-accent" strokeWidth={3} aria-hidden />}

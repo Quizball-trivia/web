@@ -27,6 +27,7 @@ import { tierFromRp } from '@/utils/rankedTier';
 import { ZoneLoadoutsContext, ZoneMatchSeedContext, type ZoneSeatLoadouts } from './zoneMatch.loadouts';
 import { seedOf } from '@/features/locker-games/shuffle';
 import { CoinToss } from './ZoneMatchCoinToss';
+import { useHomeGround } from './useHomeGround';
 import { DeckReveal } from './ZoneMatchCards';
 import { CategoriesReveal } from './ZoneMatchCategories';
 import { ZoneMatchDraft } from './ZoneMatchDraft';
@@ -215,6 +216,12 @@ function IdleWarning({ at, text }: { at: number | null | undefined; text: string
   );
 }
 
+
+/** Your stadium's code comes while the match is being set up, so the coin toss opens in it. */
+function StadiumPreload() {
+  useHomeGround();
+  return null;
+}
 
 export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatchServerView; snapshot: RoomStatePayload; room: RoomConnection<ZoneMatchCommand>; error: string | null }) {
   const { c } = useZoneCopy();
@@ -568,6 +575,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     <ZoneLoadoutsContext.Provider value={view.loadouts ?? null}>
     <ZoneMatchSeedContext.Provider value={seedOf(snapshot.matchId)}>
     <div className={sceneStage ? 'min-h-dvh text-white' : 'min-h-dvh bg-surface-page text-white'} data-zm-stage={state.stage} data-zm-step={state.battleStep}>
+      {webgl && <StadiumPreload />}
       {body}
       {state.stage !== 'play' && speaker}
       {tossLayer && (

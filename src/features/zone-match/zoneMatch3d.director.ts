@@ -148,6 +148,10 @@ const GRAVITY = 15;
 const BLEND_IN = 0.35;
 /** The broadcast lens (the Canvas camera's fov). */
 export const BASE_FOV = 36;
+/** At a real-looking ground the camera rests lower, so the stands rise behind the players; and once a goal is in, it
+ * looks up at them over the scorer. */
+const GROUND_REST = { climb: 0.2, lookY: 2.75 };
+const GROUND_GOAL = { after: 1.7, fov: 53, lookY: 3.25 };
 
 /**
  * "Card between the players" (desktop steps): the players stand apart, one each side of the screen, with the step's
@@ -1354,7 +1358,10 @@ export class DuelDirector {
       splitFit?.cam ??
       framed ??
       (input.mode === 'bullet' && !active ? this.bulletCam(spots) : null);
-    this.updateCamera(camera, aspect, dt, hint ?? this.defaultCam(), input.mode === 'bullet' && !active && !splitFit ? now - this.bulletStart : 0);
+    const shot = hint ?? this.defaultCam();
+    // (A shot that says where it looks keeps its own framing: a celebration's scene, the net, the stand.)
+    const scored = this.atGround && !input.replay && input.outcome?.kind === 'goal' && active !== null && t > GROUND_GOAL.after && !this.cutMade && !shot.from && shot.lookY === undefined;
+    this.updateCamera(camera, aspect, dt, scored ? { ...shot, fov: GROUND_GOAL.fov, lookY: GROUND_GOAL.lookY } : shot, input.mode === 'bullet' && !active && !splitFit ? now - this.bulletStart : 0);
 
     const moving = Object.values(this.actors).some((a) => a.speed > 0.05 || a.recover !== null) || this.ballVel.lengthSq() > 0.01;
     this.wantFps = input.mode !== 'idle' || active || moving || this.crowdShot || !this.camSettled || now < this.busyUntil ? 60 : 30;
@@ -1841,6 +1848,16 @@ export class DuelDirector {
     this.crowdShot = on;
   }
 
+  /** A real-looking ground to show: the camera rests lower, so the stands rise behind the players. */
+  private atGround = false;
+  setGround(on: boolean) {
+    this.atGround = on;
+  }
+  /** The far stand is what the camera looks at now. */
+  showsStadium(): boolean {
+    return this.crowdShot;
+  }
+
   /**
    * The far stand, wide, from over the near touchline: as much of its width as the screen takes. `overCard`: desktop's
    * step card floats mid-screen, so the stand is framed in the band above it.
@@ -1875,7 +1892,8 @@ export class DuelDirector {
     const tanV = Math.tan(THREE.MathUtils.degToRad(BASE_FOV) / 2);
     const tanH = tanV * aspect;
     // Camera rush (sprints, breaks): widen the lens a touch and chase harder.
-    const fov = BASE_FOV + 11 * this.rush;
+    const wantFov = hint.fov ?? BASE_FOV + 11 * this.rush;
+    const fov = this.snapCamera ? wantFov : THREE.MathUtils.damp(camera.fov, wantFov, 9, dt);
     if (Math.abs(camera.fov - fov) > 0.01) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
@@ -1904,12 +1922,13 @@ export class DuelDirector {
       const dist = Math.min(fit, 30) * (1 - 0.12 * k);
       const side = Math.sign(fx) || 1;
       px = fx - side * k * dist * 0.36;
-      py = 0.9 + dist * 0.38;
+      // (A celebration's scene is framed the same wherever it is played.)
+      py = 0.9 + dist * (this.atGround && !this.cutMade ? GROUND_REST.climb : 0.38);
       pz = fz + dist * (1 - 0.1 * k);
       lx = fx + side * k * 1.2;
     }
     const target = _v.set(px, py, pz);
-    const look = _v2.set(lx, hint.lookY ?? 1.75, fz);
+    const look = _v2.set(lx, hint.lookY ?? (this.atGround && !hint.from && hint.orbit === undefined ? GROUND_REST.lookY : 1.75), fz);
     if (this.snapCamera) {
       this.camPos.copy(target);
       this.camLook.copy(look);

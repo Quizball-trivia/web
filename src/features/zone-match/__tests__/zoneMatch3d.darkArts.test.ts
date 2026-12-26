@@ -23,6 +23,7 @@ function match() {
   let t = 0;
   return {
     director,
+    camera,
     run(input: DirectorInput, seconds: number) {
       for (const end = t + seconds; t < end; t += 1 / 60) {
         director.update(input, t, 1 / 60, camera, 1.4);
@@ -39,6 +40,18 @@ const goalBy = (scorer: 'player' | 'opponent', celebrations: DirectorInput['cele
 const play = (goal: DirectorInput, key: string): DirectorInput => ({ ...goal, mode: 'idle', from: null, outcome: null, key });
 
 describe('Dark Arts', () => {
+  it.each(IDS)('%s is framed the same at a home ground as in the plain bowl', (id) => {
+    const goal = goalBy('player', { player: id }, 'g-frame');
+    const script = buildScript(SHOT, resolveBattle(SHOT, 'player'), 0, NO_CARDS, { player: id });
+    const until = realTime(script, script.cutAt! + 1);
+    const [plain, ground] = [match(), match()];
+    ground.director.setGround(true);
+    plain.run(goal, until);
+    ground.run(goal, until);
+    expect(ground.camera.fov).toBeCloseTo(plain.camera.fov, 3);
+    expect(ground.camera.getWorldDirection(new THREE.Vector3()).y).toBeCloseTo(plain.camera.getWorldDirection(new THREE.Vector3()).y, 3);
+  });
+
   it.each(IDS)('%s plays only for the side that has it equipped', (id) => {
     const outcome = resolveBattle(SHOT, 'player');
     expect(buildScript(SHOT, outcome, 0, NO_CARDS, { player: id }).cutAt).toBeDefined();

@@ -13,6 +13,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Stadium3D, type SideCues, type StandTeams } from '@/features/stadium/Stadium3D';
 import type { StadiumTheme } from '@/features/stadium/theme';
+import type { GroundKit } from '@/features/stadium/ground/kit';
 import { THEME_DETAIL } from '@/features/stadiums/themes';
 import { stageBurst, stageBursting, type StageShot } from './stageExtras';
 import { StadiumPitch } from '@/features/stadium/StadiumLab';
@@ -79,6 +80,8 @@ export interface StageSceneProps {
   shot?: RefObject<StageShot | null>;
   /** The equipped home stadium's look (stand shape, seats, roof, signature pieces). */
   stadium?: StadiumTheme | null;
+  /** The home stadium drawn as the real ground it is modelled on. */
+  kit?: GroundKit | null;
   /** Dev prototype: a ground board's claims as match kicks or street tricks. */
   kicks?: 'match' | 'street';
   /** Dev prototype: the ground — the stadium's grass, or an indoor futsal hall. */
@@ -454,7 +457,7 @@ function PaintSignal({ onPainted }: { onPainted: () => void }) {
   return null;
 }
 
-function Stands({ tier, teams, base, sides, stadium }: { tier: Exclude<StageTier, '2d'>; teams: StandTeams; base: CrowdScene | null; sides: RefObject<Sides>; stadium: StadiumTheme | null }) {
+function Stands({ tier, teams, base, sides, stadium, kit }: { kit: GroundKit | null; tier: Exclude<StageTier, '2d'>; teams: StandTeams; base: CrowdScene | null; sides: RefObject<Sides>; stadium: StadiumTheme | null }) {
   const spec = TIER_SPEC[tier];
   const [clock] = useState(() => now);
   const [sideFn] = useState(() => () => ({ you: sides.current.you, them: sides.current.them }));
@@ -462,7 +465,7 @@ function Stands({ tier, teams, base, sides, stadium }: { tier: Exclude<StageTier
   const [lamps] = useState(() => () => 0.9);
   if (!spec.crowd) return <LiteStands teams={teams} tifo={tifoFn} />;
   if (!base) return null;
-  return <Stadium3D scene={base} clock={clock} teams={teams} sides={sideFn} hideNear exterior={spec.exterior} exteriorOptions={EXTERIOR} glow={lamps} theme={stadium} detail={THEME_DETAIL[tier]} sponsors="stage" />;
+  return <Stadium3D scene={base} clock={clock} teams={teams} sides={sideFn} hideNear exterior={spec.exterior} exteriorOptions={EXTERIOR} glow={lamps} kit={kit} theme={stadium} detail={THEME_DETAIL[tier]} sponsors="stage" />;
 }
 
 const EXTERIOR = { skyRadius: 150, cull: 'near', beams: 0.45, pool: 0.25 } as const;
@@ -505,7 +508,7 @@ function TrophyArt() {
   );
 }
 
-function StageScene({ namesOnScores, input, seats, teams, tier, meter, onSlow, onPainted, onFailure, tifos, ballStyles, front, pins, extra, shot, stadium = null, kicks = 'match', arena = 'stadium' }: StageSceneProps) {
+function StageScene({ namesOnScores, input, seats, teams, tier, meter, onSlow, onPainted, onFailure, tifos, ballStyles, front, pins, extra, shot, stadium = null, kit = null, kicks = 'match', arena = 'stadium' }: StageSceneProps) {
   // Eight figure slots: the most seats any game has.
   const count = Math.min(seats.length, 8);
   const [director] = useState(() => {
@@ -581,13 +584,13 @@ function StageScene({ namesOnScores, input, seats, teams, tier, meter, onSlow, o
             )
           }
         >
-          <color attach="background" args={[futsal ? '#0d111c' : '#07111d']} />
-          <fog attach="fog" args={[futsal ? '#0d111c' : '#07111d', 70, 190]} />
+          <color attach="background" args={[futsal ? '#0d111c' : kit?.light.sky ?? '#07111d']} />
+          <fog attach="fog" args={!futsal && kit ? kit.light.fog : [futsal ? '#0d111c' : '#07111d', 70, 190]} />
           <Driver director={director} input={input} onBase={setBase} sides={sides} lite={tier === 'low'} shot={shot} />
           <Lights shadows={spec.shadows} />
-          {futsal ? <FutsalCourt /> : <StadiumPitch />}
+          {futsal ? <FutsalCourt /> : kit ? <kit.Field ground={kit.ground} /> : <StadiumPitch />}
           <Suspense fallback={null}>
-            <Stands tier={tier} teams={teams} base={base} sides={sides} stadium={futsal ? FUTSAL_THEME : stadium} />
+            <Stands tier={tier} teams={teams} base={base} sides={sides} stadium={futsal ? FUTSAL_THEME : stadium} kit={futsal ? null : kit} />
           </Suspense>
           <Suspense fallback={null}>{extra}</Suspense>
           <Balls director={director} input={input} count={count} shadows={spec.shadows} />
