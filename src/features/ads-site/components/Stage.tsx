@@ -1,20 +1,23 @@
 "use client";
 
 /**
- * Stage preview: a real game frame with the perimeter boards cut out, and a creative warped onto them.
- * The frames and their board geometry live in public/assets/ads-site/stage.
+ * Stage preview. The boards and the tifo: the game's own 3D stadium, live (StageLive), with the creative on it.
+ * Matchmaking: a real game frame (public/assets/ads-site/stage) with the sponsor line drawn over it.
  */
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import sceneData from "../../../../public/assets/ads-site/stage/scenes.json";
 import type { CreativeDraft } from "../api/adsTypes";
 import type { SceneId } from "../lib/copy";
 import { fitImage } from "../lib/inputs";
+import type { LiveView } from "./StageLive";
 
 type Point = [number, number];
 type Quad = { len: number; u0: number; tl: Point; tr: Point; br: Point; bl: Point };
 export type Scene = { w: number; h: number; quads: Quad[]; src: string; label: string; device: "desk" | "phone" };
 
-export const SCENES = sceneData as unknown as Record<SceneId, Scene>;
+/** Only matchmaking is still a frame; the boards and the tifo are the live stadium. */
+export const SCENES = sceneData as unknown as Partial<Record<SceneId, Scene>>;
 
 const PX = 48; // creative pixels per pitch unit
 const PANEL = 5.5; // one board panel, in pitch units
@@ -244,6 +247,95 @@ export function QueueOverlay({ creative }: { creative: CreativeDraft | null }) {
   );
 }
 
+/** The creative as a flat run of board panels: thumbnails, and the stand-in while (or if) the 3D stadium cannot show. */
+export function BoardStrip({ creative, still, label }: { creative: CreativeDraft | null; still?: boolean; label: string }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const textures = useBoardTextures(creative, ref);
+  return (
+    <div className="boardstrip" ref={ref} role="img" aria-label={label}>
+      <div className={`boardstrip-run${still ? " still" : ""}`}>
+        {textures.length ? Array.from({ length: 8 }, (_, panel) => (
+          <i key={panel} style={{ backgroundImage: `url(${textures[panel % textures.length]})` }} />
+        )) : null}
+      </div>
+    </div>
+  );
+}
+
+const StageLive = dynamic(() => import("./StageLive"), { ssr: false });
+
+type Tab = { id: string; label: string; live?: LiveView; still?: SceneId; phone?: boolean };
+
+const BOARD_TABS: Tab[] = [
+  { id: "touchline", label: "Along the boards", live: "touchline" },
+  { id: "match", label: "Match camera", live: "match" },
+  { id: "goal", label: "Behind the goal", live: "goal" },
+  { id: "corner", label: "Corner", live: "corner" },
+  { id: "above", label: "From above", live: "above" },
+  { id: "phone", label: "On a phone", live: "phone", phone: true },
+];
+
+/** The views a set of placement screens turns into: the live stadium for the boards and the tifo, a frame for matchmaking. */
+function tabsFor(scenes: SceneId[]): Tab[] {
+  const tabs: Tab[] = [];
+  if (scenes.some((id) => id !== "k-search" && id !== "k-attack")) tabs.push(...BOARD_TABS);
+  if (scenes.includes("k-attack")) tabs.push({ id: "tifo", label: "Crowd tifo", live: "tifo" });
+  if (scenes.includes("k-search")) tabs.push({ id: "k-search", label: "Matchmaking", still: "k-search" });
+  return tabs;
+}
+
+const noSubscribe = () => () => {};
+const webglWorks = (() => {
+  let known: boolean | null = null;
+  return () => {
+    if (known === null) {
+      try {
+        const canvas = document.createElement("canvas");
+        known = !!(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+      } catch {
+        known = false;
+      }
+    }
+    return known;
+  };
+})();
+
+/** The 3D stadium once this box is near the screen and the page has settled; the flat boards until then. */
+function LiveStage({ creative, view, label }: { creative: CreativeDraft | null; view: LiveView; label: string }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [armed, setArmed] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const calm = useSyncExternalStore(noSubscribe, () => window.matchMedia("(prefers-reduced-motion: reduce)").matches, () => false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (!webglWorks()) {
+      setFailed(true);
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    // Well after hydration, and only for a box the visitor is about to see: the stadium is a heavy download.
+    const arm = () => { timer ??= setTimeout(() => setArmed(true), 350); };
+    if (typeof IntersectionObserver === "undefined") { arm(); return () => { if (timer) clearTimeout(timer); }; }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) { arm(); observer.disconnect(); }
+    }, { rootMargin: "300px" });
+    observer.observe(node);
+    return () => { observer.disconnect(); if (timer) clearTimeout(timer); };
+  }, []);
+  const shown: CreativeDraft = creative && (creative.text || creative.imageUrl) ? creative : creative ? { ...creative, text: "YOUR BRAND" } : HOUSE;
+  return (
+    <div className={`stage live${ready ? " on" : ""}`} ref={ref} role="img" aria-label={label}>
+      <div className="stage-poster" aria-hidden="true">
+        <BoardStrip creative={creative} label="" />
+        {failed ? <span>This browser cannot show the 3D stadium. These are your boards, flat.</span> : <span>Opening the stadium…</span>}
+      </div>
+      {armed && !failed ? <StageLive creative={shown} view={view} still={calm} onReady={() => setReady(true)} onFail={() => setFailed(true)} /> : null}
+    </div>
+  );
+}
+
 type StageBoxProps = {
   scenes: SceneId[];
   creative: CreativeDraft | null;
@@ -253,31 +345,36 @@ type StageBoxProps = {
   queueLineOn?: SceneId[];
 };
 
-/** A stage with tabs for the screens a placement shows on. */
+/** A stage with tabs for the views a placement shows in. */
 export function StageBox({ scenes, creative, dark, caption, queueLineOn }: StageBoxProps) {
-  const [picked, setPicked] = useState<SceneId | null>(null);
-  const current = picked && scenes.includes(picked) ? picked : scenes[0];
-  const scene = SCENES[current];
-  if (!scene) return null;
-  const stage = (
+  const tabs = tabsFor(scenes);
+  const [picked, setPicked] = useState<string | null>(null);
+  const tab = tabs.find((item) => item.id === picked) ?? tabs[0];
+  if (!tab) return null;
+  const still = tab.still ? SCENES[tab.still] : null;
+  const stage = tab.live ? (
+    <LiveStage creative={creative} view={tab.live} label={`${tab.label}: the stadium with the creative on its boards`} />
+  ) : still ? (
     <Stage
-      scene={scene}
+      scene={still}
       creative={creative}
-      alt={`${scene.label}: a game frame with the boards showing the creative`}
-      overlay={queueLineOn?.includes(current) ? <QueueOverlay creative={creative} /> : undefined}
+      alt={`${tab.label}: a game frame showing the creative`}
+      overlay={tab.still && queueLineOn?.includes(tab.still) ? <QueueOverlay creative={creative} /> : undefined}
     />
-  );
+  ) : null;
+  const live = !!tab.live;
   return (
     <div className={`stagebox${dark ? " dark" : ""}`}>
-      {scenes.length > 1 ? (
+      {tabs.length > 1 ? (
         <div className="tabs" role="group" aria-label="Where it shows">
-          {scenes.map((id) => (
-            <button type="button" key={id} aria-pressed={id === current} onClick={() => setPicked(id)}>{SCENES[id]?.label ?? id}</button>
+          {tabs.map((item) => (
+            <button type="button" key={item.id} aria-pressed={item.id === tab.id} onClick={() => setPicked(item.id)}>{item.label}</button>
           ))}
         </div>
       ) : null}
-      {scene.device === "phone" ? <div className="phone">{stage}</div> : stage}
-      {caption === false ? null : <div className="cap">{caption || "A real frame from the game. The boards carry your creative exactly where people see them."}</div>}
+      {/* One box for every live view: the stadium stays loaded while the camera moves between them. */}
+      {live ? <div className={tab.phone ? "phone tall" : "wide"}>{stage}</div> : stage}
+      {caption === false ? null : <div className="cap">{caption || (live ? "The game's own 3D stadium, running live with your creative on the boards. Drag to look around." : "A real frame from the game.")}</div>}
     </div>
   );
 }
