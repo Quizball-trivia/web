@@ -111,10 +111,11 @@ describe('the scene host', () => {
 });
 
 describe('the refusal waits for the rival\'s scene', () => {
-  it('for as long as it plays, and not at all when the rival has none', async () => {
-    const { gridMissSceneMs, MOMENT_TIMING } = await import('../dark-arts/moments');
-    expect(gridMissSceneMs({ gridMiss: ['duncecap'] })).toBeGreaterThanOrEqual(MOMENT_TIMING.gridMiss.length * 1000);
+  it('not at all when the rival has none, or only one that was dropped', async () => {
+    const { gridMissSceneMs, hasMoment } = await import('../dark-arts/moments');
+    expect(gridMissSceneMs({ gridMiss: ['duncecap'] })).toBe(0);
     expect(gridMissSceneMs({ gridSquare: ['stamp'] })).toBe(0);
     expect(gridMissSceneMs(null)).toBe(0);
+    expect(hasMoment([null, { gridSquare: ['stamp'] }], 'gridSquare')).toBe(true);
   });
 });

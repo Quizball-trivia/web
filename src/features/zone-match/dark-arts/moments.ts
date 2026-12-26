@@ -35,7 +35,8 @@ export function pickMoment(moments: SeatMoments | null | undefined, moment: Mome
   return ids.length ? ids[hash(key) % ids.length] : null;
 }
 
-export const hasMoment = (seats: readonly (SeatMoments | null | undefined)[], ...which: Moment[]) => seats.some((m) => which.some((moment) => (m?.[moment]?.length ?? 0) > 0));
+/** Something to play there (one this build still has: a dropped one holds nothing up). */
+export const hasMoment = (seats: readonly (SeatMoments | null | undefined)[], ...which: Moment[]) => seats.some((m) => which.some((moment) => pickMoment(m, moment, '') !== null));
 
 /** How long each plays where it plays (s), and how much faster than it is written: a sale waits for nobody. */
 export const MOMENT_TIMING: Record<Moment, { length: number; rate: number }> = {
