@@ -30,7 +30,10 @@ export function OverviewScreen() {
   const href = useHref();
 
   const list = campaigns.data ?? [];
-  const delivering = list.filter((campaign) => DELIVERING.includes(campaign.status)).slice(0, MAX_REPORTS);
+  // A campaign stopped while it ran was shown and charged too: it has a report like the ones that ran to the end.
+  const delivering = list
+    .filter((campaign) => DELIVERING.includes(campaign.status) || (campaign.status === "cancelled" && (campaign.impressions > 0 || campaign.spentCents > 0)))
+    .slice(0, MAX_REPORTS);
   const reports = useQueries({
     queries: delivering.map((campaign) => ({ queryKey: ["ads", "report", campaign.id], queryFn: () => adsApi.report(campaign.id) })),
   });
@@ -47,11 +50,12 @@ export function OverviewScreen() {
 
   const totals = reports.reduce((sum, report) => report.data ? {
     people: sum.people + report.data.totals.people,
-    impressions: sum.impressions + report.data.totals.impressions,
     clicks: sum.clicks + report.data.totals.clicks,
-  } : sum, { people: 0, impressions: 0, clicks: 0 });
-  // Money comes from the campaigns themselves, so it is right even before the reports have loaded.
+  } : sum, { people: 0, clicks: 0 });
+  // Money and impressions come from the campaigns themselves, so they cover the same campaigns (the price per 1,000
+  // divides one by the other) and are right even before the reports have loaded.
   const money = { spent: list.reduce((sum, campaign) => sum + campaign.spentCents, 0) };
+  const counted = list.reduce((sum, campaign) => sum + campaign.impressions, 0);
   const held = list.filter((campaign) => ["review", "scheduled", "running", "paused"].includes(campaign.status)).reduce((sum, campaign) => sum + Math.max(0, campaign.budgetCents - campaign.spentCents), 0);
   const reportsPending = reports.some((report) => report.isPending);
   const reportsFailed = reports.some((report) => report.isError);
@@ -158,11 +162,11 @@ export function OverviewScreen() {
           <div className="card">
             <div className="grid g4">
               <Kpi label="Spent" value={usd(money.spent)} hint={held ? `${usd(held)} more is held for campaigns still to run` : "on counted impressions"} />
-              <Kpi label="Viewable impressions" value={reportsPending ? "…" : num(totals.impressions)} hint="the only thing you are charged for" />
+              <Kpi label="Viewable impressions" value={num(counted)} hint="the only thing you are charged for" />
               <Kpi label="People reached" value={reportsPending ? "…" : num(totals.people)} hint={list.length > MAX_REPORTS ? `latest ${MAX_REPORTS} campaigns, added up` : "added up across campaigns"} />
-              <Kpi label="Price per 1,000" value={!reportsPending && totals.impressions >= 1000 && money.spent ? usd(Math.round((money.spent * 1000) / totals.impressions)) : "–"} hint={totals.clicks ? `${num(totals.clicks)} taps on cards` : "what you spent, per 1,000 counted"} />
+              <Kpi label="Price per 1,000" value={counted >= 1000 && money.spent ? usd(Math.round((money.spent * 1000) / counted)) : "–"} hint={totals.clicks ? `${num(totals.clicks)} taps on cards` : "what you spent, per 1,000 counted"} />
             </div>
-            {reportsFailed ? <p className="small" style={{ color: "var(--bad)", marginTop: 10 }}>Some results could not be loaded, so the impressions and people here are incomplete.</p> : null}
+            {reportsFailed ? <p className="small" style={{ color: "var(--bad)", marginTop: 10 }}>Some results could not be loaded, so the people reached here is incomplete.</p> : null}
           </div>
           <div className="grid g2">
             {live.length ? live.map((campaign) => {

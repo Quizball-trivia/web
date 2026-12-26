@@ -10,6 +10,7 @@ import { BillingScreen } from "../screens/BillingScreen";
 import { BuilderScreen } from "../screens/BuilderScreen";
 import { CampaignScreen } from "../screens/CampaignScreen";
 import { HomeScreen } from "../screens/HomeScreen";
+import { OverviewScreen } from "../screens/OverviewScreen";
 import { addDays, isoDay } from "../lib/format";
 import { CustomDealsScreen } from "../screens/CustomDealsScreen";
 import { RulesScreen } from "../screens/RulesScreen";
@@ -524,6 +525,18 @@ describe("a campaign and its report", () => {
     const byPlacement = screen.getByRole("heading", { name: "By placement" }).closest(".card")!;
     expect(Array.from(byPlacement.querySelectorAll("tbody tr")).map((row) => row.textContent)).toEqual(["Stadium boards6,032$123.45$20.47"]);
     expect(document.body.textContent).not.toMatch(/promise|shortfall|slot/i);
+  });
+
+  it("adds up spend and impressions over the same campaigns on the overview, one stopped mid-run included", async () => {
+    // Stopped while it ran: charged for 4,835 impressions. Its impressions belong in the total its spend is in.
+    const stopped: Campaign = { ...campaign, id: "c2", name: "Stopped early", status: "cancelled", budgetCents: 40000, spentCents: 11119, impressions: 4835 };
+    vi.spyOn(adsApi, "campaigns").mockResolvedValue([campaign, stopped]);
+    renderWith(active, <OverviewScreen />);
+    const spent = (await screen.findByText("the only thing you are charged for")).closest(".card")!;
+    await waitFor(() => expect(spent.textContent).toContain("$234.64"));
+    expect(spent.textContent).toContain("Viewable impressions9,979");
+    // (12345 + 11119) × 1000 / (5144 + 4835)
+    expect(spent.textContent).toContain("Price per 1,000$23.51");
   });
 
   it("lets a running campaign be stopped, saying what is charged and what comes back", async () => {
