@@ -89,6 +89,7 @@ export function DailyChallengeCompleteModal({
   challengeType,
   friendAction,
   details,
+  attempt,
 }: DailyChallengeCompleteModalProps) {
   if (!open) return null;
 
@@ -96,7 +97,7 @@ export function DailyChallengeCompleteModal({
   // screen, so this modal finishes immediately instead of stacking on it.
   if (practice) return <PracticeAutoDone onDone={onDone} />;
 
-  const contentProps = { title, correct, total, onDone, practice, scoreLabel, scoreValue, challengeType, friendAction, details };
+  const contentProps = { title, correct, total, onDone, practice, scoreLabel, scoreValue, challengeType, friendAction, details, attempt };
   if (!process.env.NEXT_PUBLIC_POSTHOG_KEY) {
     return <DailyChallengeCompleteModalContent {...contentProps} />;
   }

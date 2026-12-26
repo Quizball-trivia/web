@@ -50,7 +50,7 @@ import { settleOnce, trackMiniGameRoundStarted } from '../analytics/coinGames.an
 import { createRealtimeCommandId } from '@/lib/realtime/command-id';
 import { answerSecondsForQuestion, liveAnswerSeconds } from '../lib/freeKicksTiming';
 import { decimalText, percentText } from "@/lib/i18n/typography";
-import { ReportFlag, numbered } from '@/features/report';
+import { ReportFlag, type ReportItem } from '@/features/report';
 
 const BALL_URL = '/assets/brand/goal-ball-small.webp';
 const MIN_STAKE = 5;
@@ -225,6 +225,8 @@ export interface CoinSampleMode {
   untimed?: boolean;
 }
 
+const localPrompt = (question: NonNullable<FreeKicksState['question']>, locale: string) => (question.prompt as unknown as Record<string, string | undefined>)[locale] ?? question.prompt.en;
+
 export function FinalThird({ backHref, live = false, sample, onPractice }: {
   backHref?: string;
   live?: boolean;
@@ -306,6 +308,8 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
 
   /** The round on screen, for a report about one of its questions (a sample has none). */
   const [liveRound, setLiveRound] = useState<string | null>(null);
+  /** The questions of that round this page has shown: one attack can ask several, so a report names the question itself. */
+  const [liveAsked, setLiveAsked] = useState<ReportItem[]>([]);
   const applyLiveState = (state: FreeKicksState) => {
     const prev = liveStateRef.current;
     // Reject regressions: a late response for the same round must never roll
@@ -317,6 +321,12 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
     setPot(state.pot_coins);
     setRoundStake(state.stake_coins);
     setLiveRound(state.round_id);
+    const { question } = state;
+    const sameRound = prev?.round_id === state.round_id;
+    setLiveAsked((all) => {
+      const kept = sameRound ? all : [];
+      return !question || kept.some((item) => item.refId === question.question_id) ? kept : [...kept, { refId: question.question_id, label: localPrompt(question, miniLocale) }];
+    });
     setAttack(state.attack);
     setOpenCount(state.open_count);
     setLiveZones(state.open_zones);
@@ -336,7 +346,7 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
     const answerS = liveAnswerSeconds(state.question.time_limit_ms);
     setLiveQuestion({
       id: state.question.question_id,
-      q: (state.question.prompt as unknown as Record<string, string | undefined>)[miniLocale] ?? state.question.prompt.en,
+      q: localPrompt(state.question, miniLocale),
       options: state.question.options.map((option) => (option.text as unknown as Record<string, string | undefined>)[miniLocale] ?? option.text.en),
       optionIds: state.question.options.map((option) => option.id),
       answer: -1,
@@ -1027,7 +1037,7 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
   );
 
   const liveReport = live && !sample && liveRound && (
-    <ReportFlag key={liveRound} target={{ game: 'free-kicks', place: 'solo', context: liveRound }} locale={miniLocale} items={numbered(attack + 1)} />
+    <ReportFlag key={liveRound} target={{ game: 'free-kicks', place: 'solo', context: liveRound }} locale={miniLocale} items={liveAsked} />
   );
   return (
     <MiniGameShell

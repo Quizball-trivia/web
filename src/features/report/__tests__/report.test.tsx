@@ -10,12 +10,14 @@ import { reportCopy } from "../report.copy";
 const post = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/repositories/dailyGameApi", () => ({ createDailyGameCall: (base: string) => (path: string, method: string, body: unknown, locale: string) => post(base + path, method, body, locale) }));
 
-const DAY: ReportTarget = { game: "pistas", place: "daily", context: "2031-05-01" };
+/** A day of its own for every test: what was sent is remembered for as long as the page lives. */
+let day = 0;
+let DAY: ReportTarget;
 const en = reportCopy("en");
 const open = () => fireEvent.click(screen.getByRole("button", { name: en.open }));
 const choice = (name: string) => screen.getByRole("button", { name });
 
-beforeEach(() => { post.mockReset().mockResolvedValue(null); });
+beforeEach(() => { day += 1; DAY = { game: "pistas", place: "daily", context: `2031-05-${String(day).padStart(2, "0")}` }; post.mockReset().mockResolvedValue(null); });
 afterEach(cleanup);
 
 describe("the report flag", () => {
@@ -87,6 +89,54 @@ describe("the report flag", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(en.failed);
     fireEvent.click(choice(en.kinds.question_wrong));
     expect(await screen.findByText(en.thanks)).toBeInTheDocument();
+  });
+
+  it("sends the same thing once, also when the sheet was closed and opened while it was on its way", async () => {
+    let answer = () => {};
+    post.mockImplementationOnce(() => new Promise((resolve) => { answer = () => resolve(null); }));
+    const { unmount } = render(<ReportFlag target={DAY} locale="en" />);
+    open();
+    fireEvent.click(choice(en.kinds.question_wrong));
+    fireEvent.click(choice(en.close));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    open();
+    expect(choice(en.kinds.question_wrong)).toBeDisabled();
+    expect(choice(en.kinds.picture_or_name_wrong)).toBeEnabled();
+    await act(async () => { answer(); });
+    unmount();
+    // The same flag drawn again, as a result screen does when it is opened a second time.
+    render(<ReportFlag target={{ ...DAY }} locale="en" />);
+    open();
+    expect(choice(en.kinds.question_wrong)).toBeDisabled();
+    expect(post).toHaveBeenCalledOnce();
+  });
+
+  it("thanks for the same refused answer without a second request, and sends another one", async () => {
+    render(<ReportFlag target={DAY} locale="en" typed />);
+    const say = async (typed: string) => {
+      open();
+      fireEvent.click(choice(en.kinds.answer_right));
+      fireEvent.change(screen.getByLabelText(en.typed), { target: { value: typed } });
+      fireEvent.click(choice(en.send));
+      await screen.findByText(en.thanks);
+      fireEvent.click(choice(en.close));
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    };
+    await say("Orlo Venn");
+    await say(" orlo venn ");
+    expect(post).toHaveBeenCalledOnce();
+    await say("Teo Grana");
+    expect(post).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the chosen round when the screen reads its data again", () => {
+    const { rerender } = render(<ReportFlag target={DAY} locale="en" items={numbered(3)} />);
+    open();
+    fireEvent.click(choice("2"));
+    rerender(<ReportFlag target={{ ...DAY }} locale="en" items={numbered(3)} />);
+    expect(choice("2")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(choice(en.kinds.question_wrong));
+    expect(post.mock.calls[0][2]).toMatchObject({ round: 1 });
   });
 
   it("closes on Escape without the screen under it hearing the key, and gives the focus back", async () => {

@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { createDailyGameCall } from "@/lib/repositories/dailyGameApi";
 import { asWordLocale } from "@/features/wordgames/copy";
 
@@ -15,8 +16,35 @@ export interface ReportTarget { game: ReportGame; place: "daily" | "room" | "due
 
 export interface ReportBody { round?: number; ref?: string; kind: ReportKind; typed?: string; comment?: string }
 
-export const sendReport = (target: ReportTarget, body: ReportBody, locale: string): Promise<null> =>
+const sendReport = (target: ReportTarget, body: ReportBody, locale: string): Promise<null> =>
   createDailyGameCall("/api/v1/reports")<null>("", "POST", { ...target, ...body, locale: asWordLocale(locale) }, locale);
+
+/** What this page has sent or is sending. The map is replaced, never changed, so that a render can hold it. */
+let reports: ReadonlyMap<string, { answer: Promise<null>; done: boolean }> = new Map();
+const watchers = new Set<() => void>();
+const put = (key: string, entry: { answer: Promise<null>; done: boolean } | null) => {
+  const next = new Map(reports);
+  if (entry) next.set(key, entry); else next.delete(key);
+  reports = next;
+  for (const tell of watchers) tell();
+};
+const watch = (tell: () => void) => { watchers.add(tell); return () => { watchers.delete(tell); }; };
+const noReports: typeof reports = new Map();
+/** Every report of this page, by `reportKey`; it outlives the sheet and the flag. */
+export const useReports = () => useSyncExternalStore(watch, () => reports, () => noReports);
+export const itemKey = ({ game, place, context }: ReportTarget, item: Pick<ReportBody, "round" | "ref">) => JSON.stringify([game, place, context, item.round ?? null, item.ref ?? null]);
+export const reportKey = (target: ReportTarget, body: ReportBody) => `${itemKey(target, body)} ${body.kind} ${(body.typed ?? "").toLowerCase()}`;
+
+/** The same thing is sent once: a second ask joins the first request, and only a failed one can be sent again. */
+export function reportOnce(target: ReportTarget, body: ReportBody, locale: string): Promise<null> {
+  const key = reportKey(target, body);
+  const before = reports.get(key);
+  if (before) return before.answer;
+  const answer = sendReport(target, body, locale);
+  put(key, { answer, done: false });
+  answer.then(() => put(key, { answer, done: true }), () => put(key, null));
+  return answer;
+}
 
 /** The report name of a room or duel game ("shared_player"); null for a game that takes none here. */
 export function reportGameOf(game: string): ReportGame | null {

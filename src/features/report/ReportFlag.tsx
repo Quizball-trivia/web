@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Flag, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { sendReport, type ReportKind, type ReportTarget } from "./report.api";
+import { itemKey, reportKey, reportOnce, useReports, type ReportKind, type ReportTarget } from "./report.api";
 import { reportCopy } from "./report.copy";
 
 const THANKS_MS = 1_600;
@@ -18,7 +18,13 @@ export interface ReportItem { round?: number; refId?: string; label: string }
 export const numbered = (rounds: number): ReportItem[] => Array.from({ length: rounds }, (_, i) => ({ round: i, label: String(i + 1) }));
 
 const NO_ITEMS: readonly ReportItem[] = [];
-const keyOf = (item: ReportItem | null) => (item ? `${item.round ?? ""}:${item.refId ?? ""}` : "");
+const partOf = (item: ReportItem | null) => ({ ...(item?.round !== undefined ? { round: item.round } : {}), ...(item?.refId ? { ref: item.refId } : {}) });
+/** Whether anything about this item was reported from this page. */
+function useReported(target: ReportTarget) {
+  const reports = useReports();
+  const done = [...reports].flatMap(([key, entry]) => (entry.done ? [key] : []));
+  return (item: ReportItem | null) => { const about = `${itemKey(target, partOf(item))} `; return done.some((key) => key.startsWith(about)); };
+}
 
 export interface ReportFlagProps {
   target: ReportTarget; locale: string;
@@ -34,9 +40,9 @@ export interface ReportFlagProps {
 export function ReportFlag({ target, locale, items = NO_ITEMS, typed = false, typedText = "", bare = false, className }: ReportFlagProps) {
   const c = reportCopy(locale);
   const [open, setOpen] = useState(false);
-  const [sent, setSent] = useState<readonly string[]>([]);
+  const reported = useReported(target);
   const button = useRef<HTMLButtonElement>(null);
-  const done = items.length > 1 ? items.every((item) => sent.includes(keyOf(item))) : sent.length > 0;
+  const done = items.length > 1 ? items.every(reported) : reported(items[0] ?? null);
   const Icon = done ? Check : Flag;
   const close = () => { setOpen(false); button.current?.focus({ preventScroll: true }); };
   return (
@@ -49,8 +55,7 @@ export function ReportFlag({ target, locale, items = NO_ITEMS, typed = false, ty
       </button>
       {typeof document !== "undefined" && createPortal(
         <AnimatePresence>
-          {open && <ReportSheet key="sheet" target={target} locale={locale} items={items} typed={typed} typedText={typedText} sent={sent}
-            onSent={(key) => setSent((all) => (all.includes(key) ? all : [...all, key]))} onClose={close} />}
+          {open && <ReportSheet key="sheet" target={target} locale={locale} items={items} typed={typed} typedText={typedText} onClose={close} />}
         </AnimatePresence>, document.body)}
     </>
   );
@@ -58,11 +63,16 @@ export function ReportFlag({ target, locale, items = NO_ITEMS, typed = false, ty
 
 const STOPS = "button:not([disabled]), input, textarea";
 
-function ReportSheet({ target, locale, items, typed, typedText, sent, onSent, onClose }: {
-  target: ReportTarget; locale: string; items: readonly ReportItem[]; typed: boolean; typedText: string; sent: readonly string[]; onSent: (key: string) => void; onClose: () => void;
+function ReportSheet({ target, locale, items, typed, typedText, onClose }: {
+  target: ReportTarget; locale: string; items: readonly ReportItem[]; typed: boolean; typedText: string; onClose: () => void;
 }) {
   const c = reportCopy(locale);
-  const [item, setItem] = useState<ReportItem | null>(items.length === 1 ? items[0] : null);
+  const reports = useReports();
+  const reported = useReported(target);
+  /** By its key: a screen that reads its data again hands over new objects. */
+  const [chosenKey, setChosenKey] = useState<string | null>(null);
+  const keyOf = (i: ReportItem) => itemKey(target, partOf(i));
+  const item = items.length === 1 ? items[0] : items.find((i) => keyOf(i) === chosenKey) ?? null;
   /** The two choices that take words open a box; the others are sent by the tap. */
   const [writing, setWriting] = useState<"answer_right" | "other" | null>(null);
   const [text, setText] = useState("");
@@ -103,10 +113,10 @@ function ReportSheet({ target, locale, items, typed, typedText, sent, onSent, on
     sending.current = true;
     setStatus("sending");
     const words = text.trim();
-    void sendReport(target, {
-      kind, ...(item?.round !== undefined ? { round: item.round } : {}), ...(item?.refId ? { ref: item.refId } : {}),
+    void reportOnce(target, {
+      kind, ...partOf(item),
       ...(kind === "answer_right" ? { typed: words } : kind === "other" && words ? { comment: words } : {}),
-    }, locale).then(() => { onSent(keyOf(item)); setStatus("sent"); }, () => setStatus("failed")).finally(() => { sending.current = false; });
+    }, locale).then(() => setStatus("sent"), () => setStatus("failed")).finally(() => { sending.current = false; });
   };
   const choose = (kind: ReportKind) => {
     if (kind !== "answer_right" && kind !== "other") { send(kind); return; }
@@ -145,9 +155,9 @@ function ReportSheet({ target, locale, items, typed, typedText, sent, onSent, on
                 <p className="mb-1.5 text-xs font-semibold opacity-70">{c.which}</p>
                 <div className={cn("flex gap-1.5", wordy ? "max-h-52 flex-col overflow-y-auto" : "flex-wrap")}>
                   {items.map((i) => {
-                    const chosen = i === item;
+                    const chosen = item !== null && keyOf(i) === keyOf(item);
                     return (
-                      <button key={keyOf(i)} type="button" aria-pressed={chosen} disabled={sent.includes(keyOf(i))} onClick={() => { setItem(i); setStatus("idle"); }}
+                      <button key={keyOf(i)} type="button" aria-pressed={chosen} disabled={reported(i)} onClick={() => { setChosenKey(keyOf(i)); setStatus("idle"); }}
                         className={cn("shrink-0 rounded-xl border text-sm font-semibold transition-colors disabled:opacity-35", wordy ? "px-3 py-2 text-start leading-snug" : "size-10 tabular-nums",
                           chosen ? "border-transparent bg-brand-blue text-white" : "border-white/15 hover:bg-white/[0.06]")}>{i.label}</button>
                     );
@@ -158,7 +168,7 @@ function ReportSheet({ target, locale, items, typed, typedText, sent, onSent, on
             <ul className="divide-y divide-white/10">
               {kinds.map((kind) => (
                 <li key={kind}>
-                  <button type="button" data-report-kind={kind} disabled={waiting || status === "sending"} onClick={() => choose(kind)}
+                  <button type="button" data-report-kind={kind} disabled={waiting || status === "sending" || (kind !== "answer_right" && reports.has(reportKey(target, { kind, ...partOf(item) })))} onClick={() => choose(kind)}
                     className="min-h-12 w-full rounded-lg px-1 text-start text-sm font-semibold transition-colors hover:bg-white/[0.06] disabled:opacity-40">{c.kinds[kind]}</button>
                 </li>
               ))}
