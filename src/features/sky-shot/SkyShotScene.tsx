@@ -19,6 +19,8 @@ import { Stadium3D } from "@/features/stadium/Stadium3D";
 import { StadiumPitch } from "@/features/stadium/StadiumLab";
 import { SCENES } from "@/features/stadium/crowd/scenes";
 import type { StadiumTheme, ThemeDetail } from "@/features/stadium/theme";
+import type { GroundKit } from "@/features/stadium/ground/kit";
+import { useGroundKit } from "@/features/stadium/ground/load";
 import { detailForTier } from "@/features/stadiums/themes";
 import { useMyStadium } from "@/features/stage/myLoadout";
 import { initialTier, TIER_SPEC } from "@/features/stage/stageTier";
@@ -194,11 +196,11 @@ const standClock = () => performance.now() / 1000;
 const standLamps = () => 0.9;
 
 /** The pitch and the same stadium every 3D game draws: your own ground if you have one, the standard bowl if not. */
-function Ground({ stadium }: { stadium: { theme: StadiumTheme | null; detail: ThemeDetail; exterior: boolean; holdAbove: number } }) {
+function Ground({ stadium }: { stadium: StadiumStage }) {
   return (
     <group>
-      <StadiumPitch />
-      <Stadium3D scene={STAND_SCENE} clock={standClock} glow={standLamps} time="dusk" cutaway exterior={stadium.exterior} exteriorOptions={STAND_EXTERIOR} theme={stadium.theme} detail={stadium.detail} holdAbove={stadium.holdAbove} sponsors="sky-shot" />
+      {stadium.kit ? <stadium.kit.Field ground={stadium.kit.ground} wear={0.12} tone={0.95} /> : <StadiumPitch />}
+      <Stadium3D scene={STAND_SCENE} clock={standClock} glow={standLamps} time="dusk" cutaway exterior={stadium.exterior} exteriorOptions={STAND_EXTERIOR} kit={stadium.kit} theme={stadium.theme} detail={stadium.detail} holdAbove={stadium.holdAbove} sponsors="sky-shot" />
     </group>
   );
 }
@@ -693,7 +695,7 @@ function Streaks({ motion }: { motion: RefObject<{ y: number; speed: number }> }
 const STREAK_SPAN = 14;
 
 /** What the stand draws: your ground's theme (null: the standard bowl), how much of it, and the roof and floodlights. */
-interface StadiumStage { theme: StadiumTheme | null; detail: ThemeDetail; exterior: boolean; holdAbove: number }
+interface StadiumStage { theme: StadiumTheme | null; /** Your ground as the real one it is modelled on. */ kit: GroundKit | null; detail: ThemeDetail; exterior: boolean; holdAbove: number }
 
 function ClassicBall() {
   const texture = useMatchBallTexture();
@@ -1362,7 +1364,8 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
   // Your equipped ball (the free classic one if you have none) and your ground (the standard bowl if you have none).
   const equipped = useMyCosmetics().ball;
   const ball: BallStyle = ballPick ?? (BALL_STYLES.some((b) => b.id === equipped) ? (equipped as BallStyle) : "classic");
-  const theme = useMyStadium().theme?.stadium ?? null;
+  const home = useMyStadium().theme;
+  const theme = home?.stadium ?? null;
   const country = useAuthStore((s) => s.user?.country ?? null);
   const flag = flagPick !== undefined ? flagPick : moonFlag(country);
   const look = customization ?? FALLBACK_AVATAR;
@@ -1370,8 +1373,9 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
   const [tier] = useState(initialTier);
   const in3D = useSupports3D() !== false;
   const spec = TIER_SPEC[tier === "2d" ? "low" : tier];
+  const kit = useGroundKit(in3D && home && detailForTier(tier) !== "colors" ? home.id : null) ?? null;
   // The fans stop once the climb leaves them too small to see move (an old phone: as soon as the ball is up).
-  const stadium = useMemo<StadiumStage>(() => ({ theme, detail: detailForTier(tier), exterior: tier === "high", holdAbove: spec.crowd ? 40 : 12 }), [theme, tier, spec.crowd]);
+  const stadium = useMemo<StadiumStage>(() => ({ theme, kit, detail: detailForTier(tier), exterior: tier === "high", holdAbove: spec.crowd ? 40 : 12 }), [theme, kit, tier, spec.crowd]);
   // The lobby's freestyle, planned for this look's hair (headers meet the top of it).
   const headTop = headTopOf(customization ?? FALLBACK_AVATAR);
   const reduced = usePrefersReducedMotion();

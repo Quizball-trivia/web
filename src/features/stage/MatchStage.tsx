@@ -21,6 +21,7 @@ import type { PlayerTitleValue } from '@/features/flair/catalog';
 import type { StandTeams } from '@/features/stadium/Stadium3D';
 import type { StadiumTheme } from '@/features/stadium/theme';
 import type { SeatMoments } from '@/features/zone-match/dark-arts/moments';
+import { useGroundKit } from '@/features/stadium/ground/load';
 import type { StageShot } from './stageExtras';
 import { StageSetContext, createStageSetLink, type StageSetLayout } from './set/stageSet';
 import type { AvatarCustomization } from '@/types/game';
@@ -465,14 +466,16 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
     else setRevived(true);
   }, [revived]);
   const timed = useCadenceReady();
-  const live3d = timed && shownTier !== null && shownTier !== '2d' && root.w > 0;
+  // Your home stadium as the real ground it is modelled on (not on the weakest tier); the scene waits for its code.
+  const kit = useGroundKit((shownTier === 'high' || shownTier === 'medium') && arena !== 'futsal' && theme?.stadium ? theme.id : null);
+  const live3d = timed && shownTier !== null && shownTier !== '2d' && root.w > 0 && kit !== undefined;
 
   return (
     <div ref={rootRef} className="relative h-dvh w-full overflow-hidden bg-surface-page font-poppins text-white" data-match-stage={mode} data-stage-painted={painted ? 'yes' : 'no'} data-stage-tier={shownTier ?? ''}>
       <div className="absolute inset-0" style={{ background: FLAT_BACKDROP }} aria-hidden />
       {live3d && (
         <div className="absolute inset-0" style={{ opacity: painted ? 1 : 0, transition: 'opacity 0.4s' }} aria-hidden>
-          <StageScene namesOnScores={plateless} key={`${shownTier}:${revived ? 1 : 0}`} input={input} seats={views} teams={teams} tier={shownTier} meter={meter} onSlow={choice === 'auto' ? onSlow : noop} onPainted={onPainted} onFailure={onFailure} tifos={tifos} ballStyles={balls} front={onGround || onSet ? front : null} pins={link} extra={onSet || !set ? scene : null} shot={shot} stadium={theme?.stadium ?? null} kicks={kicks} arena={arena} />
+          <StageScene namesOnScores={plateless} key={`${shownTier}:${revived ? 1 : 0}`} input={input} seats={views} teams={teams} tier={shownTier} meter={meter} onSlow={choice === 'auto' ? onSlow : noop} onPainted={onPainted} onFailure={onFailure} tifos={tifos} ballStyles={balls} front={onGround || onSet ? front : null} pins={link} extra={onSet || !set ? scene : null} shot={shot} stadium={theme?.stadium ?? null} kit={kit} kicks={kicks} arena={arena} />
         </div>
       )}
       <div ref={setSwellEl} className="pointer-events-none absolute inset-0 opacity-0" aria-hidden />

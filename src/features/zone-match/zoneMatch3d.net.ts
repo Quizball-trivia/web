@@ -32,6 +32,9 @@ const BALL_REACH = 0.22;
 /** One mesh square of the drawn net, in metres. */
 const MESH_SIZE = 0.16;
 
+/** How the net hangs once it is still: worked out for the first goal, copied for the others. */
+let hung: Float32Array | null = null;
+
 export class GoalNet {
   readonly geometry = new THREE.BufferGeometry();
   private readonly count: number;
@@ -41,10 +44,14 @@ export class GoalNet {
   private readonly pinned: Uint8Array;
   /** Outward normal of each particle's panel (for the one-sided ball push). */
   private readonly normal: Float32Array;
+  /** The drawn surface: its corners, and which way each one faces. */
+  private readonly faces: Uint16Array;
+  private readonly facing: Float32Array;
   private readonly links: Uint16Array;
   private readonly lengths: Float32Array;
   private carry = 0;
-  private calm = 0;
+  /** Seconds it has hung still (it starts still: see `hung`). */
+  private calm = 2;
 
   constructor() {
     const pts: number[] = [];
@@ -88,6 +95,7 @@ export class GoalNet {
     this.pos = new Float32Array(pts);
     this.prev = new Float32Array(pts);
     this.normal = new Float32Array(normals);
+    this.facing = new Float32Array(pts.length);
     this.pinned = new Uint8Array(pins);
 
     const links: number[] = [];
@@ -129,11 +137,19 @@ export class GoalNet {
     surface(u, (c, r) => [c <= NZ ? (D * c) / NZ : c <= NZ + NX ? D + (2 * W * (c - NZ)) / NX : D + 2 * W + (D * (c - NZ - NX)) / NZ, ((H - 0.04) * r) / NY]);
     this.geometry.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
     this.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    this.geometry.setIndex(index);
+    this.geometry.setAttribute('normal', new THREE.BufferAttribute(this.facing, 3));
+    this.faces = new Uint16Array(index);
+    this.geometry.setIndex(new THREE.BufferAttribute(this.faces, 1));
 
     // Let it hang before anyone sees it.
-    for (let i = 0; i < 240; i++) this.step(null);
-    this.geometry.computeVertexNormals();
+    if (hung?.length === this.pos.length) {
+      this.pos.set(hung);
+      this.prev.set(hung);
+    } else {
+      for (let i = 0; i < 240; i++) this.step(null);
+      hung = this.pos.slice();
+    }
+    this.shade();
   }
 
   /** Advance by dt; `ball` is the ball's centre in goal-local coordinates (or null). */
@@ -148,12 +164,32 @@ export class GoalNet {
       moved = Math.max(moved, this.step(near ? ball : null));
     }
     this.calm = moved < 2e-4 && !near ? this.calm + dt : 0;
-    (this.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
-    this.geometry.computeVertexNormals();
+    this.geometry.getAttribute('position').needsUpdate = true;
+    this.shade();
+  }
+
+  /** The surface's normals (three's computeVertexNormals, without a vector per corner: this runs every frame). */
+  private shade() {
+    const { pos, facing, faces } = this;
+    facing.fill(0);
+    for (let i = 0; i < faces.length; i += 3) {
+      const a = faces[i] * 3, b = faces[i + 1] * 3, c = faces[i + 2] * 3;
+      const ux = pos[c] - pos[b], uy = pos[c + 1] - pos[b + 1], uz = pos[c + 2] - pos[b + 2];
+      const vx = pos[a] - pos[b], vy = pos[a + 1] - pos[b + 1], vz = pos[a + 2] - pos[b + 2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      facing[a] += nx; facing[a + 1] += ny; facing[a + 2] += nz;
+      facing[b] += nx; facing[b + 1] += ny; facing[b + 2] += nz;
+      facing[c] += nx; facing[c + 1] += ny; facing[c + 2] += nz;
+    }
+    for (let i = 0; i < facing.length; i += 3) {
+      const k = 1 / (Math.sqrt(facing[i] * facing[i] + facing[i + 1] * facing[i + 1] + facing[i + 2] * facing[i + 2]) || 1);
+      facing[i] *= k; facing[i + 1] *= k; facing[i + 2] *= k;
+    }
+    this.geometry.getAttribute('normal').needsUpdate = true;
   }
 
   private step(ball: THREE.Vector3 | null): number {
-    const { pos, prev, pinned, count } = this;
+    const { pos, prev, pinned, count, links, lengths } = this;
     let moved = 0;
     for (let i = 0; i < count; i++) {
       if (pinned[i]) continue;
@@ -166,14 +202,17 @@ export class GoalNet {
       }
     }
     for (let it = 0; it < ITERATIONS; it++) {
-      for (let l = 0; l < this.lengths.length; l++) {
-        const a = this.links[l * 2] * 3, b = this.links[l * 2 + 1] * 3;
+      for (let l = 0; l < lengths.length; l++) {
+        const na = links[l * 2], nb = links[l * 2 + 1];
+        const a = na * 3, b = nb * 3;
         const dx = pos[b] - pos[a], dy = pos[b + 1] - pos[a + 1], dz = pos[b + 2] - pos[a + 2];
-        const dist = Math.hypot(dx, dy, dz);
+        const long = lengths[l];
+        const dist2 = dx * dx + dy * dy + dz * dz;
         // Strings pull, they don't push: a slack string just hangs.
-        if (dist <= this.lengths[l] || dist === 0) continue;
-        const pa = pinned[a / 3], pb = pinned[b / 3];
-        const f = (dist - this.lengths[l]) / dist / (pa || pb ? 1 : 2);
+        if (dist2 <= long * long || dist2 === 0) continue;
+        const dist = Math.sqrt(dist2);
+        const pa = pinned[na], pb = pinned[nb];
+        const f = (dist - long) / dist / (pa || pb ? 1 : 2);
         if (!pa) { pos[a] += dx * f; pos[a + 1] += dy * f; pos[a + 2] += dz * f; }
         if (!pb) { pos[b] -= dx * f; pos[b + 1] -= dy * f; pos[b + 2] -= dz * f; }
       }
@@ -204,6 +243,24 @@ export class GoalNet {
       pos[k + 1] += ny * push;
       pos[k + 2] += nz * push;
     }
+  }
+
+  /** Club colours: broad stripes along the net, from post to post and up the back. */
+  paint(colors: string[]) {
+    // Never so dark that the net disappears against the crowd.
+    const tint = colors.map((c) => {
+      const t = new THREE.Color(c);
+      const { l } = t.getHSL({ h: 0, s: 0, l: 0 });
+      return l < 0.45 ? t.lerp(new THREE.Color('#ffffff'), 0.42 - l * 0.6) : t;
+    });
+    const col = new Float32Array(this.count * 3);
+    for (let i = 0; i < this.count; i++) {
+      const [x, z] = [this.rest[i * 3], this.rest[i * 3 + 2]];
+      const band = Math.abs(x) > W - 0.01 && z > -D + 0.01 ? 0 : Math.floor(((x + W) / (2 * W)) * 8 * 0.999);
+      const c = tint[band % tint.length];
+      col.set([c.r, c.g, c.b], i * 3);
+    }
+    this.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3));
   }
 
   dispose() {

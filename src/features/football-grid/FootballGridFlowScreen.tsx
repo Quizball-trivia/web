@@ -30,6 +30,7 @@ import { GridSeriesReview } from './GridSeriesReview';
 import { GRID_REVIEW_COPY } from './gridReview.copy';
 import { GridWinLine } from './components/GridWinLine';
 import { CHALLENGE_REVEAL_MS, GridChallengeOverlay, GridChallengeResult, ProveItButton } from './components/GridChallenge';
+import { HomeStadiumBackdrop } from '@/features/stadiums/HomeStadiumBackdrop';
 import { SearchStage } from '@/features/search-stage/SearchStage';
 import { tttScene } from '@/features/search-stage/scenes/ttt';
 import { GRID_WIN_LINE_HOLD_MS, gridWinLine } from './winLine';
@@ -2776,7 +2777,8 @@ export function SearchScreen({
   }, [opponent, paired, queuedAt]);
   const elapsedLabel = `${Math.floor(elapsedSeconds / 60)}:${String(elapsedSeconds % 60).padStart(2, '0')}`;
   return (
-    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 py-10 text-white" style={GRID_BACKGROUND_STYLE}>
+    <main className="relative isolate flex min-h-dvh items-center justify-center overflow-hidden bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 py-10 text-white" style={GRID_BACKGROUND_STYLE}>
+      <HomeStadiumBackdrop />
       <div className="relative z-10 w-full max-w-4xl text-center">
         <h1 className="text-3xl font-black uppercase tracking-tight sm:text-5xl">{opponent || status === 'pairing' ? copy.ready : copy.searching}</h1>
         <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-white/55 sm:text-base">{opponent ? copy.getReady : status === 'pairing' ? copy.matching : copy.searchingBody}</p>

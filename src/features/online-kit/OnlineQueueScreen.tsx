@@ -22,6 +22,7 @@ import type { OnlineGameEntry } from "./onlineGames";
 import { useRankedOpenState } from "./useRankState";
 import { useRoomQueue, type QueuePhase } from "./useRoomQueue";
 import { useStartOnOpen } from "./useStartOnOpen";
+import { HomeStadiumBackdrop } from "@/features/stadiums/HomeStadiumBackdrop";
 import { SponsorQueueLine } from "@/features/ads/sponsors/SponsorCards";
 
 const clock = (ms: number) => {
@@ -140,6 +141,7 @@ export function OnlineQueueView({ gameId, brand, phase, headline, elapsedMs, me,
   return (
     <MotionConfig reducedMotion="user">
       <Frame lang={locale} wide>
+        <HomeStadiumBackdrop />
         <header className="flex h-10 items-center">
           {!found && (
             <button type="button" onClick={onExit} aria-label={c.back} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">

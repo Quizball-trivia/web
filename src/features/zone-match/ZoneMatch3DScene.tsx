@@ -13,6 +13,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Stadium3D, type SideCues, type StandTeams } from '@/features/stadium/Stadium3D';
 import type { StadiumTheme, ThemeDetail } from '@/features/stadium/theme';
+import type { GroundKit } from '@/features/stadium/ground/kit';
 import { useCanvasDpr } from '@/features/stadium/canvasFrameBudget';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { findScene } from '@/features/stadium/crowd/scenes';
@@ -30,7 +31,7 @@ import { DarkArtProps } from './dark-arts/DarkArtProps';
 import type { SceneWords } from './dark-arts/kit';
 import { ClothGoal } from './ZoneMatchGoal3D';
 import { useZoneCopy } from './useZoneCopy';
-import { CrowdDirector, type CrowdInput } from './zoneMatch.crowd';
+import { CROWD_TIMING, CrowdDirector, type CrowdInput } from './zoneMatch.crowd';
 
 /**
  * Screen px covered by overlays on each edge of the full-screen view: the HUD on top, the question sheet and the hand
@@ -77,7 +78,9 @@ export interface ZoneMatch3DSceneProps {
   teams?: StandTeams | null;
   crowd?: RefObject<CrowdInput | null>;
   /** Season 3: your home stadium (the profile's pick) and how much of it to draw; omitted: the default bowl. */
-  stadium?: { theme: StadiumTheme; detail: ThemeDetail } | null;
+  stadium?: { theme: StadiumTheme; detail: ThemeDetail; /** Drawn as the real ground it is modelled on. */ kit?: GroundKit | null } | null;
+  /** Yours and theirs, for the ground's screens. */
+  score?: [number, number];
 }
 
 /** WebGL / three failures fall back to the 2D ball strip instead of crashing the match screen. */
@@ -207,7 +210,7 @@ function Zones({ director }: { director: DuelDirector }) {
   );
 }
 
-function Pitch() {
+function Pitch({ grass }: { grass?: ReactNode }) {
   const { map, bumpMap } = usePitchTurf(10, 6);
   const box = 8;
   const boxHalf = 10;
@@ -232,11 +235,12 @@ function Pitch() {
   }
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
+      {grass}
+      {!grass && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
         <planeGeometry args={[84, 48]} />
         <meshStandardMaterial map={map} bumpMap={bumpMap} bumpScale={0.006} roughness={0.94} metalness={0} />
-      </mesh>
-      {Array.from({ length: 12 }, (_, i) => (
+      </mesh>}
+      {!grass && Array.from({ length: 12 }, (_, i) => (
         <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-GOAL_X + 2.5 + i * (50 / 12), -0.015, 0]} receiveShadow>
           <planeGeometry args={[50 / 12, PITCH_HALF_W * 2]} />
           <meshStandardMaterial color={i % 2 ? '#bedb9f' : '#102c1b'} transparent opacity={0.05} depthWrite={false} roughness={1} />
@@ -272,8 +276,8 @@ const isDark = (fx: CardFx) => fx.dark !== null && Date.now() >= fx.dark.from &&
  * floodlights fail, a scarf wall for Home Advantage. The stand on the camera's side is left out (it would only block
  * the touchline shots). Home Advantage also tints the boards on the far side in the owner's colour.
  */
-function Stadium({ fx, input, clock, director, teams, crowd, stadium }: { fx: RefObject<CardFx>; input: RefObject<DirectorInput>; clock: SceneClock; director: DuelDirector; teams?: StandTeams | null; crowd?: RefObject<CrowdInput | null>; stadium?: ZoneMatch3DSceneProps['stadium'] }) {
-  if (teams && crowd) return <TeamStadium fx={fx} input={input} clock={clock} director={director} teams={teams} crowd={crowd} stadium={stadium ?? null} />;
+function Stadium({ fx, input, clock, director, teams, crowd, stadium, score }: { score?: [number, number]; fx: RefObject<CardFx>; input: RefObject<DirectorInput>; clock: SceneClock; director: DuelDirector; teams?: StandTeams | null; crowd?: RefObject<CrowdInput | null>; stadium?: ZoneMatch3DSceneProps['stadium'] }) {
+  if (teams && crowd) return <TeamStadium fx={fx} input={input} clock={clock} director={director} teams={teams} crowd={crowd} stadium={stadium ?? null} score={score} />;
   return <MixedStadium fx={fx} input={input} clock={clock} />;
 }
 
@@ -298,14 +302,25 @@ function HomeBoards({ fx }: { fx: RefObject<CardFx> }) {
  * CrowdDirector picks the scenes every frame; the fans themselves never touch React state). Your tifo can ask the
  * camera for a short wide shot of the stand.
  */
-function TeamStadium({ fx, input, clock, director, teams, crowd, stadium }: { fx: RefObject<CardFx>; input: RefObject<DirectorInput>; clock: SceneClock; director: DuelDirector; teams: StandTeams; crowd: RefObject<CrowdInput | null>; stadium: ZoneMatch3DSceneProps['stadium'] }) {
-  const [crowdDirector] = useState(() => new CrowdDirector(KICKOFF_TIFOS[Math.floor(Math.random() * KICKOFF_TIFOS.length)]));
+function TeamStadium({ fx, input, clock, director, teams, crowd, stadium, score }: { score?: [number, number]; fx: RefObject<CardFx>; input: RefObject<DirectorInput>; clock: SceneClock; director: DuelDirector; teams: StandTeams; crowd: RefObject<CrowdInput | null>; stadium: ZoneMatch3DSceneProps['stadium'] }) {
   const [base, setBase] = useState(() => findScene('idle'));
   const frame = useRef<{ sides: SideCues; dim: number }>({ sides: { you: null, them: null }, dim: 1 });
   const now = useMemo(() => () => clock.now(), [clock]);
   const [lit] = useState(() => () => (isDark(fx.current) ? 0.22 : frame.current.dim));
   const [lamps] = useState(() => () => (isDark(fx.current) ? 0.1 : 0.9));
   const [sides] = useState(() => () => frame.current.sides);
+  const kit = stadium?.kit ?? null;
+  const [crowdDirector] = useState(() => new CrowdDirector(kit?.ground.art?.some((a) => a.read && a.on.includes('far')) ? 'idle' : KICKOFF_TIFOS[Math.floor(Math.random() * KICKOFF_TIFOS.length)]));
+  // A ground opens with its city's name on the far stand (a tifo you own goes up over it), and shows it again on goals.
+  const [cards] = useState(() => {
+    let from = -1;
+    return () => {
+      const t = performance.now() / 1000;
+      if (from < 0) from = t;
+      return director.showsStadium() || t - from < CROWD_TIMING.kickoff ? 1 : 0;
+    };
+  });
+  useEffect(() => director.setGround(kit !== null), [director, kit]);
   // Before the stadium draws (lower priority runs first): the crowd's scenes for this frame.
   useFrame(() => {
     const c = crowd.current;
@@ -318,7 +333,7 @@ function TeamStadium({ fx, input, clock, director, teams, crowd, stadium }: { fx
   }, -2);
   return (
     <>
-      <Stadium3D scene={base} clock={now} brightness={lit} hideNear exterior exteriorOptions={MATCH_EXTERIOR} glow={lamps} teams={teams} sides={sides} theme={stadium?.theme ?? null} detail={stadium?.detail} sponsors="kickoff" />
+      <Stadium3D scene={base} clock={now} brightness={lit} hideNear exterior exteriorOptions={kit ? GROUND_EXTERIOR : MATCH_EXTERIOR} glow={lamps} teams={teams} sides={sides} kit={kit} score={score} cards={cards} theme={stadium?.theme ?? null} detail={stadium?.detail} sponsors="kickoff" />
       <HomeBoards fx={fx} />
     </>
   );
@@ -378,6 +393,7 @@ function MixedStadium({ fx, input, clock }: { fx: RefObject<CardFx>; input: RefO
   );
 }
 
+const GROUND_EXTERIOR = { skyRadius: 160, cull: 'near', beams: 0.5, pool: 0.25 } as const;
 const MATCH_EXTERIOR = { skyRadius: 125, cull: 'near', beams: 0.55, pool: 0.3 } as const;
 
 /** Kick-off tifos (one at random), and the crowd's goal celebrations (picked by the duel). */
@@ -687,7 +703,10 @@ function PaintSignal() {
   return null;
 }
 
-function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapColors, overlays, visible, onFailure, clock = REAL_CLOCK, teams, crowd, stadium, words = null, kits }: ZoneMatch3DSceneProps) {
+function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapColors, overlays, visible, onFailure, clock = REAL_CLOCK, teams, crowd, stadium: anyStadium, score, words = null, kits }: ZoneMatch3DSceneProps) {
+  const stadium = SEASON_3_ENABLED ? anyStadium : null;
+  const kit = stadium?.kit && teams ? stadium.kit : null;
+  const sky = kit?.light ?? null;
   const director = useMemo(() => new DuelDirector(), []);
   const { c } = useZoneCopy();
   const engine = useMemo(() => new CardEffectsEngine(director, c.fx), [director, c.fx]);
@@ -701,20 +720,20 @@ function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapCol
         frameloop={frameloop}
         dpr={dpr}
         shadows={{ type: THREE.PCFShadowMap }}
-        camera={{ position: [0, 6, 14], fov: 36, near: 0.1, far: 140 }}
+        camera={{ position: [0, 6, 14], fov: 36, near: 0.1, far: 300 }}
         gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
       >
-        <color attach="background" args={['#07111d']} />
-        <fog attach="fog" args={['#07111d', SEASON_3_ENABLED ? 55 : 45, SEASON_3_ENABLED ? 118 : 90]} />
+        <color attach="background" args={[sky?.sky ?? '#07111d']} />
+        <fog attach="fog" args={sky?.fog ?? ['#07111d', SEASON_3_ENABLED ? 55 : 45, SEASON_3_ENABLED ? 118 : 90]} />
         <PaintSignal />
         <Lights director={director} fx={fx} />
         <Suspense fallback={null}>
-          <Stadium fx={fx} input={input} clock={clock} director={director} teams={SEASON_3_ENABLED ? teams : null} crowd={crowd} stadium={SEASON_3_ENABLED ? stadium : null} />
+          <Stadium fx={fx} input={input} clock={clock} director={director} teams={SEASON_3_ENABLED ? teams : null} crowd={crowd} stadium={stadium} score={score} />
         </Suspense>
-        <Pitch />
+        <Pitch grass={kit ? <kit.MatchGrass key={kit.ground.id} ground={kit.ground} input={input} clock={clock} /> : undefined} />
         <Zones director={director} />
         {([-1, 1] as const).map((dir) => (
-          <ClothGoal key={dir} position={[dir * GOAL_X, 0, 0]} rotation={[0, -dir * (Math.PI / 2), 0]} ball={() => director.ballPosition()} rate={() => clock.rate()} />
+          <ClothGoal key={`${dir}${kit?.ground.id ?? ''}`} net={kit?.ground.side.net} position={[dir * GOAL_X, 0, 0]} rotation={[0, -dir * (Math.PI / 2), 0]} ball={() => director.ballPosition()} rate={() => clock.rate()} />
         ))}
         <Suspense fallback={null}>
           <Ball director={director} />

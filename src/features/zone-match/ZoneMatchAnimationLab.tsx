@@ -19,6 +19,10 @@ import { SkyShot } from './ZoneMatchSkyShot';
 import { CardsInPlay, McqPanel, NumericPanel, STEP_CARD_BG, numericLightsOut } from './ZoneMatchStage';
 import { DEMO_NUMBER, LAB_ENTRIES, LAB_GROUPS, emptyFx, type LabEntry, type LabGroup, type LabScene } from './zoneMatch.lab';
 import { otherZoneSide, type ZoneSide } from './zoneMatch.rules';
+import type { StandTeams } from '@/features/stadium/Stadium3D';
+import { useMyStadium } from '@/features/stage/myLoadout';
+import { useGroundKit } from '@/features/stadium/ground/load';
+import type { CrowdInput } from './zoneMatch.crowd';
 import type { SceneClock } from './zoneMatch3d.clock';
 import type { DirectorInput } from './zoneMatch3d.director';
 import type { CardFx } from './zoneMatch3d.fx';
@@ -26,6 +30,9 @@ import type { CardFx } from './zoneMatch3d.fx';
 const PLAYER: ZoneMatch3DSeat = { name: 'You', avatarCustomization: { skin: 'skin_male_white', jersey: 'jersey_green', hair: 'hair_boy_basic' } };
 const OPPONENT: ZoneMatch3DSeat = { name: 'Rival', avatarCustomization: { skin: 'skin_male_dark', jersey: 'jersey_red', hair: 'hair_wave' } };
 const SPEEDS = [0.1, 0.25, 0.5, 1, 2];
+const LAB_SCORE = { player: 2, opponent: 1 };
+const LAB_TEAMS: StandTeams = { colors: { you: ['#39B54A', '#ffffff'], them: ['#E3342F', '#ffffff'] }, yourEnd: 1 };
+const LAB_CROWD: CrowdInput = { kickoff: false, busy: false, teams: LAB_TEAMS, tifo: null, yourGoals: 2, finalRound: false, level: false, streaks: {}, jeer: null, winner: null, swap: false };
 const INSETS = { top: 0, bottom: 0, left: 0, right: 0 };
 const SKY_QUESTION = DEMO_NUMBER;
 
@@ -289,6 +296,10 @@ function QuestionSheet({ question, clock, startAt, wall }: { question: NonNullab
 /** `initialEntry`: open on that entry (the Quiz Match storyboard embeds the lab one animation per step). `bare`: the animation alone, over and over. */
 export function ZoneMatchAnimationLab({ initialEntry, bare = false }: { initialEntry?: string; bare?: boolean } = {}) {
   const [clock] = useState(() => new LabClock());
+  // The stadium picked for this browser (/dev/stage-games' My items, or ?stadium=), so an animation plays at home.
+  const mine = useMyStadium().theme;
+  const kit = useGroundKit(mine?.id ?? null);
+  const home = useMemo(() => (mine?.stadium ? { theme: mine.stadium, detail: 'full' as const, kit } : null), [mine, kit]);
   const first = LAB_ENTRIES.find((e) => e.id === initialEntry) ?? LAB_ENTRIES[0];
   const [entryId, setEntryId] = useState(first.id);
   const [group, setGroup] = useState<LabGroup>(first.group);
@@ -428,6 +439,11 @@ export function ZoneMatchAnimationLab({ initialEntry, bare = false }: { initialE
                 insets={insets}
                 plates={scene?.sky == null}
                 clock={clock}
+                teams={home ? LAB_TEAMS : null}
+                crowd={home ? LAB_CROWD : null}
+                stadium={home}
+                ready={kit !== undefined}
+                score={LAB_SCORE}
                 fallback={<div className="grid h-full place-items-center text-white/60">WebGL unavailable</div>}
               />
             )

@@ -20,6 +20,7 @@ import type { SceneInsets, ZoneMatch3DSceneProps } from './ZoneMatch3DScene';
 import { useMyStadium } from '@/features/stage/myLoadout';
 import { detailForTier } from '@/features/stadiums/themes';
 import type { ThemeDetail } from '@/features/stadium/theme';
+import { useHomeGround } from './useHomeGround';
 import { initialTier } from '@/features/stage/stageTier';
 import { cardFx, type CardFx } from './zoneMatch3d.fx';
 import type { Mark } from './zoneMatch.reason';
@@ -267,15 +268,16 @@ export function ZoneMatch3D({
   const crowd = useMemo(() => (teams ? crowdInput(state, teams, tifo, swapSides, theirTifo) : null), [state, teams, tifo, swapSides, theirTifo]);
   // Your home stadium (the profile's pick), drawn in as much detail as the device's 3D tier allows.
   const homeTheme = useMyStadium().theme?.stadium ?? null;
+  const kit = useHomeGround();
   const detail = useRef<ThemeDetail | null>(null);
   const stadium = useMemo(() => {
     if (!homeTheme) return null;
     // Probed once, and only with a stadium to draw.
     detail.current ??= detailForTier(initialTier());
-    return { theme: homeTheme, detail: detail.current };
-  }, [homeTheme]);
+    return { theme: homeTheme, detail: detail.current, kit };
+  }, [homeTheme, kit]);
   // The sky shot labels each ball itself: the nameplates step out of its sky.
-  return <ZoneMatch3DView input={input} fx={fx} player={player} opponent={opponent} insets={insets} fallback={fallback} plates={state.battleStep !== 'numericReveal' && !replay} swapSides={swapSides} underlay={underlay} teams={teams} crowd={crowd} clock={replay} stadium={stadium} score={state.score} />;
+  return <ZoneMatch3DView input={input} fx={fx} player={player} opponent={opponent} insets={insets} fallback={fallback} plates={state.battleStep !== 'numericReveal' && !replay} swapSides={swapSides} underlay={underlay} teams={teams} crowd={crowd} clock={replay} stadium={stadium} ready={kit !== undefined} score={state.score} />;
 }
 
 /** The 3D view from the director's input and the card effects directly (the match above; the dev animation lab). */
@@ -294,6 +296,7 @@ export function ZoneMatch3DView({
   teams = null,
   crowd = null,
   stadium = null,
+  ready = true,
 }: {
   /** The score as it stands (the player's goals first); omitted: nothing is written of it. */
   score?: Record<ZoneSide, number>;
@@ -302,6 +305,8 @@ export function ZoneMatch3DView({
   crowd?: CrowdInput | null;
   /** Your home stadium (the profile's pick); omitted: the default bowl. */
   stadium?: ZoneMatch3DSceneProps['stadium'];
+  /** False while the stadium's code is on its way: the scene is built once, with it. */
+  ready?: boolean;
   input: DirectorInput;
   fx: CardFx;
   player: ZoneMatch3DSeat;
@@ -341,6 +346,7 @@ export function ZoneMatch3DView({
   const [cutouts] = useState(createCutoutRegistry);
   const scored = score?.player;
   const conceded = score?.opponent;
+  const goals = useMemo<[number, number] | undefined>(() => (scored === undefined || conceded === undefined ? undefined : [scored, conceded]), [scored, conceded]);
   const customizations = useMemo(
     () => (swapSides ? { player: opponent.avatarCustomization, opponent: player.avatarCustomization } : { player: player.avatarCustomization, opponent: opponent.avatarCustomization }),
     [player.avatarCustomization, opponent.avatarCustomization, swapSides],
@@ -382,8 +388,8 @@ export function ZoneMatch3DView({
       // Decorative: the duel banner and the result card say the same in words.
       aria-hidden
     >
-      {webgl && (
-        <ZoneMatch3DScene input={inputRef} fx={fxRef} cutouts={cutouts} plates={plates} anchors={anchors} swapColors={swapSides} overlays={overlays} insets={insetsRef} visible={visibleRef} onFailure={onFailure} clock={clock} teams={teams} crowd={crowdRef} stadium={stadium} words={words} kits={kits} />
+      {webgl && ready && (
+        <ZoneMatch3DScene input={inputRef} fx={fxRef} cutouts={cutouts} plates={plates} anchors={anchors} swapColors={swapSides} overlays={overlays} insets={insetsRef} visible={visibleRef} onFailure={onFailure} clock={clock} teams={teams} crowd={crowdRef} stadium={stadium} score={goals} words={words} kits={kits} />
       )}
       {/* Speed lines for a sprint or a break; the scene sets their opacity. */}
       <div
