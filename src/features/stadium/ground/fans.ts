@@ -27,8 +27,8 @@ const inDoor = (g: Ground, part: Part, row: Row, along: number) => part.length <
   const n = blocksOf(part);
   return Math.abs(((along * n) % 1) - 0.5) * ((part === 'far' || part === 'near' ? 2 * CORE_X : 2 * CORE_Z) / n) < 1.15;
 });
-/** Where each card of a tifo is held up (feet of the holder), and its size against a card in the plain bowl; `w` 0: nowhere. */
-export interface TifoCards { x: Float32Array; y: Float32Array; z: Float32Array; w: Float32Array; h: Float32Array }
+/** Where each card of a tifo is held up (feet of the holder), which way it faces, and its size against a card in the plain bowl; `w` 0: nowhere. */
+export interface TifoCards { x: Float32Array; y: Float32Array; z: Float32Array; yaw: Float32Array; w: Float32Array; h: Float32Array }
 export type GroundPlaces = FanPlaces & { gone: Uint8Array; spots: (Spot | null)[]; tifo: TifoCards };
 
 const MOSAIC_STAND = STANDS.indexOf('south');
@@ -36,7 +36,7 @@ const MOSAIC_STAND = STANDS.indexOf('south');
  * rows, or is shorter, than the plain bowl's. */
 function tifoCards(crowd: Crowd, g: Ground, base: FanPlaces, rows: Map<Part, Row[]>): TifoCards {
   const n = crowd.count;
-  const cards: TifoCards = { x: new Float32Array(n), y: new Float32Array(n), z: new Float32Array(n), w: new Float32Array(n), h: new Float32Array(n) };
+  const cards: TifoCards = { x: new Float32Array(n), y: new Float32Array(n), z: new Float32Array(n), yaw: new Float32Array(n), w: new Float32Array(n), h: new Float32Array(n) };
   const bend = bendOf(g.oval);
   const mine = Array.from({ length: n }, (_, i) => i).filter((i) => crowd.stand[i] === MOSAIC_STAND);
   const deep = Math.max(...mine.map((i) => Math.round(base.depth[i] / STEP))) + 1;
@@ -60,6 +60,7 @@ function tifoCards(crowd: Crowd, g: Ground, base: FanPlaces, rows: Map<Part, Row
     if (makesWay(g, part, x, z, low)) continue;
     [cards.x[i], cards.z[i]] = bend(x, z);
     cards.y[i] = low.y + (high.y - low.y) * (at % 1);
+    cards.yaw[i] = Math.atan2(-nx, -nz);
     cards.w[i] = short ? ((span[1] - span[0]) * CORE_X) / half : 1;
     cards.h[i] = fit;
   }

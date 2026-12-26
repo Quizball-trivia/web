@@ -423,6 +423,7 @@ export const Stadium3D = memo(function Stadium3D({
   sides,
   theme: anyTheme = null,
   kit = null,
+  onCrowd,
   score,
   cards,
   detail = 'full',
@@ -442,6 +443,8 @@ export const Stadium3D = memo(function Stadium3D({
   /** A real-looking ground (ground/kit, fetched only for a player who has one): its own stands, roof and home crowd in
    * place of the theme's. */
   kit?: GroundKit | null;
+  /** The crowd's picture has loaded: from the next frame the fans are in their seats. */
+  onCrowd?: () => void;
   /** What a ground's screens show. */
   score?: [number, number] | null | false;
   /** A ground's far stand holds up its cards (read every frame), 0 to 1. */
@@ -551,6 +554,10 @@ export const Stadium3D = memo(function Stadium3D({
   const last = useRef<number | null>(null);
   // The fans are drawn once their avatar sheet is; with a fill, their props wait for them too (no floating scarves).
   const atlasReady = useRef(false);
+  const seated = useRef(onCrowd);
+  useEffect(() => {
+    seated.current = onCrowd;
+  });
   const sheet = useRef<THREE.Texture | null>(null);
   const groundLive = useRef<GroundLive>({ party: [0, 0], near: false, lit: 1, cards: 0, slow: false, full: fill ? 0 : 1 });
   // On a slow device the crowd moves at ~30 fps (its matrices are most of a frame's script).
@@ -651,6 +658,9 @@ export const Stadium3D = memo(function Stadium3D({
       if (meshes.current.fan) meshes.current.fan.visible = true;
       if (fillerMesh.current) fillerMesh.current.visible = true;
       atlasReady.current = true;
+      seated.current?.();
+    }, () => {
+      // No crowd came down the line: the stands stay empty, and the next stadium asks again.
     });
     return () => {
       cancelled = true;
@@ -830,8 +840,8 @@ export const Stadium3D = memo(function Stadium3D({
       const holds = st.shape[i] === SHAPE_CARD || st.color[i] !== 0;
       const sheeted = holds && seated && !cutAway && onGround !== null && onGround.tifo.w[i] > 0;
       if (sheeted) {
-        const { x: cx, y: cy, z: cz, w, h } = onGround.tifo;
-        const face = places.yaw[i];
+        const { x: cx, y: cy, z: cz, yaw: facing, w, h } = onGround.tifo;
+        const face = facing[i];
         _q.setFromEuler(_e.set(-0.08 + 0.06 * Math.sin(now * 7 + driver.crowd.seed[i]), face, 0));
         _m.compose(_p.set(cx[i] + Math.sin(face) * 0.12, cy[i] + CARD.at + Math.max(-0.4, -st.oy[i] * OFFSET_TO_WORLD.up) * h[i], cz[i] + Math.cos(face) * 0.12), _q, _s.set(w[i], h[i], 1));
         place('card', _m, _c.copy(colour(d, table, i)).multiplyScalar(lit));

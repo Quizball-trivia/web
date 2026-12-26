@@ -35,5 +35,10 @@ async function load(kind: keyof typeof SHEETS): Promise<FanSheet> {
 
 /** Fetched once per visit: whoever asks first waits, and the match finds its fans ready. */
 const asked: Partial<Record<keyof typeof SHEETS, Promise<FanSheet>>> = {};
-export const buildFanAtlas = (): Promise<FanSheet> => (asked.plain ??= load('plain'));
-export const buildPosedFanAtlas = (): Promise<FanSheet> => (asked.posed ??= load('posed'));
+const sheetOf = (kind: keyof typeof SHEETS): Promise<FanSheet> => (asked[kind] ??= load(kind).catch((error: unknown) => {
+  // Neither the picture nor the drawing came: the next stadium asks again.
+  delete asked[kind];
+  throw error;
+}));
+export const buildFanAtlas = () => sheetOf('plain');
+export const buildPosedFanAtlas = () => sheetOf('posed');

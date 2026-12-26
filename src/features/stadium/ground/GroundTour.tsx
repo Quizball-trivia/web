@@ -3,7 +3,7 @@
 /** Stand inside a ground: from the pitch, the stands or the tunnel, dragging to look round. The match's own stadium code,
  * so what the store shows is what you play in. */
 
-import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useReducedMotion } from 'motion/react';
@@ -124,10 +124,10 @@ function TourCamera({ ground, view, still }: { ground: Ground; view: TourView; s
 }
 
 /** Says when the first whole picture is up (whatever stands in for it can go). */
-function Painted({ onPainted }: { onPainted: () => void }) {
+function Painted({ crowd, onPainted }: { /** The fans have taken their seats. */ crowd: RefObject<boolean>; onPainted: () => void }) {
   const frames = useRef(0);
   useFrame(() => {
-    frames.current += 1;
+    if (crowd.current) frames.current += 1;
     if (frames.current === 3) onPainted();
   });
   return null;
@@ -153,6 +153,10 @@ export function GroundTour({ kit, view, wear = 0.12, partyAt = 0, homeOnly = fal
   const still = !!useReducedMotion();
   const dpr = useCanvasDpr();
   const clock = useCallback(() => (still ? 1 : performance.now() / 1000), [still]);
+  const crowd = useRef(false);
+  const onCrowd = useCallback(() => {
+    crowd.current = true;
+  }, []);
   // Asked every frame: the same two objects each time.
   const cheer = useMemo<SideCues>(() => ({ you: { scene: PARTY, key: String(partyAt), boost: 1.2, keepFar: false }, them: null }), [partyAt]);
   const sides = useCallback(() => (partyAt > 0 && performance.now() - partyAt < PARTY_S * 1000 ? cheer : QUIET), [cheer, partyAt]);
@@ -165,9 +169,9 @@ export function GroundTour({ kit, view, wear = 0.12, partyAt = 0, homeOnly = fal
       <directionalLight intensity={light.fill} position={[-20, 24, -18]} />
       <GroundGrass ground={ground} wear={wear} />
       <LabPitch />
-      <Stadium3D key={ground.id} scene={IDLE} clock={clock} kit={kit} teams={homeOnly ? null : TEAMS} sides={sides} exterior exteriorOptions={EXTERIOR} hideNear={view === 'match'} score={score} />
+      <Stadium3D key={ground.id} scene={IDLE} clock={clock} kit={kit} teams={homeOnly ? null : TEAMS} sides={sides} exterior exteriorOptions={EXTERIOR} hideNear={view === 'match'} score={score} onCrowd={onCrowd} />
       {camera && <TourCamera ground={ground} view={view} still={still} />}
-      {onPainted && <Painted onPainted={onPainted} />}
+      {onPainted && <Painted crowd={crowd} onPainted={onPainted} />}
       {children}
     </Canvas>
   );

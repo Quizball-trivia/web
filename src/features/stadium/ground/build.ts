@@ -131,7 +131,8 @@ function stand(g: Ground, { m, lit }: Molds, all: Edge[], shape: StandShape, loo
     else for (const [from, to, color] of runs) {
       const [a, b] = [Math.max(from, 0.5 - fill / 2), Math.min(to, 0.5 + fill / 2)];
       if (b - a < 1e-4) continue;
-      const steps = part.length > 5 ? Math.max(1, Math.round((b - a) * 10)) : 1;
+      // Cut fine wherever the row bends: round a corner, or along an oval's side.
+      const steps = part.length > 5 || g.oval ? Math.max(1, Math.round((b - a) * (all.length - 1))) : 1;
       seats(Array.from({ length: steps + 1 }, (_, q) => edgeAt(all, a + ((b - a) * q) / steps)), color ?? base, riser && (color ?? riser));
     }
     for (const e of [edges[0], edges.at(-1)!]) m.cap(e, front, r.out + 0.5, r.tier ? r.under : 0, r.y, g.concrete);
