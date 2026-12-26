@@ -9,7 +9,7 @@ import { useCampaigns, useCatalogue, useCreatives } from "../hooks";
 import { can, placementCopy, type Tone } from "../lib/copy";
 import { useAdsSession } from "../session";
 import { ImagePicker, Swatches, withColor } from "../components/BrandFields";
-import { SCENES, Stage, StageBox } from "../components/Stage";
+import { BoardStrip, StageBox } from "../components/Stage";
 import { Empty, ErrorNote, Loading, Modal, Pill } from "../components/ui";
 
 const STATUS: Record<CreativeStatus, { label: string; tone: Tone }> = {
@@ -91,7 +91,7 @@ export function CreativesScreen() {
               const status = STATUS[creative.status];
               return (
                 <div className="card stack" key={creative.id}>
-                  <Stage scene={SCENES["k-q"]} creative={{ ...creative.spec, imageUrl: creative.imageUrl }} still alt={`${creative.name} on the stadium boards`} />
+                  <BoardStrip creative={{ ...creative.spec, imageUrl: creative.imageUrl }} still label={`${creative.name} on the stadium boards`} />
                   <div className="row between"><h4>{creative.name}</h4><Pill tone={status.tone}>{status.label}</Pill></div>
                   {creative.reviewNote ? <p className="small" style={{ color: "var(--bad)" }}>{creative.reviewNote}</p> : null}
                   <p className="small muted">Used in {used.length ? used.join(", ") : "no campaign yet"}</p>

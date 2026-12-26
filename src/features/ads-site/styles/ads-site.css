@@ -124,6 +124,21 @@
 .qba .stage-strip i { display: block; flex: none; background-size: 100% 100%; }
 .qba .stage-frame { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
 .qba .stage-over { position: absolute; z-index: 3; }
+/* the live 3D stadium: flat boards underneath until its first frame is drawn */
+.qba .stage.live { aspect-ratio: 16 / 9; }
+.qba .phone.tall .stage.live { aspect-ratio: 9 / 17; }
+.qba .stage-poster { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 14px; background: radial-gradient(ellipse at 50% 120%, #14306a 0%, #060a16 70%); }
+.qba .stage-poster span { text-align: center; font-size: 13px; font-weight: 600; color: #9aa6cc; padding: 0 16px; }
+.qba .stage-live { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease; cursor: grab; }
+.qba .stage-live:active { cursor: grabbing; }
+.qba .stage.live.on .stage-live { opacity: 1; }
+.qba .stage-live canvas { display: block; touch-action: pan-y; }
+.qba .boardstrip { position: relative; overflow: hidden; width: 100%; height: 44px; background: #0a0d16; border-radius: 6px; }
+.qba .stage-poster .boardstrip { border-radius: 0; height: 12%; min-height: 34px; }
+.qba .boardstrip-run { position: absolute; inset: 3px 0; display: flex; width: max-content; animation: qba-strip 18s linear infinite; }
+.qba .boardstrip-run.still { animation: none; }
+.qba .boardstrip-run i { display: block; flex: none; height: 100%; aspect-ratio: 5.79 / 1; background-size: 100% 100%; }
+@keyframes qba-strip { to { transform: translateX(-25%); } }
 @keyframes qba-qbscroll { to { transform: translateX(var(--loop)); } }
 .qba .stagebox { display: flex; flex-direction: column; gap: 10px; }
 .qba .stagebox .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -286,7 +301,7 @@
   .qba .bar { grid-template-columns: 110px 1fr 60px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .qba .stage-strip, .qba .ticker div { animation: none; }
+  .qba .stage-strip, .qba .boardstrip-run, .qba .ticker div { animation: none; }
 }
 
 /* ── additions for the real site (not in the prototype) ── */

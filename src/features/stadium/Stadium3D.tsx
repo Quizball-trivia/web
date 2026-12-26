@@ -24,6 +24,7 @@ import { useCanvasFrameBudget } from './canvasFrameBudget';
 import { profileOf, type StadiumTheme, type ThemeDetail } from './theme';
 import { ThemeShell } from './ThemeShell';
 import { useSponsorBoards } from '@/features/ads/sponsors/useSponsorBoards';
+import { usePreviewBoards, type BoardPreview } from '@/features/ads/sponsors/usePreviewBoards';
 
 /** Seat spacing along a stand (world units) and between rows: the size a held-up card needs to tile a mosaic. */
 const CARD = { w: 0.72, h: 0.9, at: 0.7 };
@@ -226,7 +227,7 @@ const BOARD_H = 0.95;
  * QuizBall Ads (`sponsors`, features/ads/sponsors): in a slot a sponsor has booked, every board shows that sponsor's
  * face instead; in every other slot, and whenever no sponsor is served, the boards are exactly the ones below.
  */
-function LedBoards({ clock, sponsors }: { clock: () => number; sponsors: string | false }) {
+function LedBoards({ clock, sponsors, preview }: { clock: () => number; sponsors: string | false; preview?: BoardPreview | null }) {
   const inset = 1.1;
   const boards = useMemo(() => {
     const { hx, hz } = TRACK_W;
@@ -253,10 +254,12 @@ function LedBoards({ clock, sponsors }: { clock: () => number; sponsors: string 
   const faces = useRef<(THREE.Mesh | null)[]>([]);
   const [shape] = useState(() => ({ lens: boards.map((b) => b.len), height: BOARD_H, faceLen: FACE_LEN, panelsPerFace: 4, texture: boardTexture }));
   const ads = useSponsorBoards(sponsors, shape);
+  // The Ads site's preview: one creative on every board, all the time (null everywhere else).
+  const previewed = usePreviewBoards(preview, shape);
   useFrame(({ camera }) => {
     const t = clock();
     // Null unless a sponsor has this slot (always null with QuizBall Ads off): then everything below is as it was.
-    const sponsored = ads.frame(t, (t * 0.05) % 1, camera, faces.current, groups.current);
+    const sponsored = previewed.frame((t * 0.05) % 1) ?? ads.frame(t, (t * 0.05) % 1, camera, faces.current, groups.current);
     const cycle = Math.floor(t / 7);
     const flash = cycle % 2 === 1 && t % 7 < 2.4;
     // The flashes take turns: GO GO GO, then PLAY ONLINE.
@@ -405,7 +408,10 @@ export const Stadium3D = memo(function Stadium3D({
   time,
   holdAbove = Infinity,
   sponsors = false,
+  sponsorPreview = null,
 }: {
+  /** The Ads site's preview only: this creative on every board, all the time, never counted. */
+  sponsorPreview?: BoardPreview | null;
   /** QuizBall Ads on the LED boards: the short name this stadium's views are reported under. Omitted (or false): this
    * stadium never shows sponsors. Only the stadiums that name themselves carry them. */
   sponsors?: string | false;
@@ -902,7 +908,7 @@ export const Stadium3D = memo(function Stadium3D({
           <meshBasicMaterial map={flashMap} color="#f4f8ff" transparent opacity={0.95} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
         </instancedMesh>
       )}
-      <LedBoards clock={clock} sponsors={sponsors} />
+      <LedBoards clock={clock} sponsors={sponsors} preview={sponsorPreview} />
       {exterior && <StadiumExterior rows={rows} glow={glow} options={outside} />}
       {shaped && <ThemeShell theme={theme} detail={detail} rows={rows} profile={profile} night={isNight} hideNear={skipNear} cut={cutaway || nearFade ? cut : null} />}
       <group ref={crowdGroup}>

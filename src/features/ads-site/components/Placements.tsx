@@ -76,7 +76,7 @@ function OfferDialog({ offer, catalogue, creative, onClose }: { offer: Offer; ca
   const copy = placementCopy(placement.id, placement.name);
   const preview = placement.kind === "board" ? <StageBox scenes={copy.scenes} creative={creative} />
     : placement.id === "queue" ? <StageBox scenes={["k-search"]} creative={creative} queueLineOn={["k-search"]} caption="A real frame of the search screen with the sponsor line added." />
-    : placement.id === "tifo" ? <StageBox scenes={["k-attack"]} creative={creative} caption="A real kick-off tifo. Yours spells your name in your two colours; we send the preview before it runs." />
+    : placement.id === "tifo" ? <StageBox scenes={["k-attack"]} creative={creative} caption="The crowd spelling your name in your two colours, live in the game's own stadium. We send the final preview before it runs." />
     : <GameMock placementId={placement.id} creative={creative} card={SAMPLE_CARD} />;
   const markets = (catalogue?.markets ?? []).filter((market) => placement.unitPrices[market.code] !== undefined).slice(0, 6);
 
