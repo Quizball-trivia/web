@@ -362,7 +362,7 @@ export default function AuctionRoomScene({ stage, count = 4, wall = 'brown' }: {
     <Canvas
       className="!absolute inset-0"
       dpr={[1, 1.5]}
-      camera={{ position: [0, 2.35, 9], fov: FOV, near: 0.1, far: 60 }}
+      camera={{ position: [0, 2.35, 9], fov: FOV, near: 0.1, far: 100 }}
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
     >
       <color attach="background" args={['#060c22']} />

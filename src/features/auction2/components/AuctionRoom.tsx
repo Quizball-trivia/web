@@ -280,7 +280,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
 
       const label = labels.current[index];
       // On the very smallest screens there is room for the budget only.
-      if (label) label.dataset.tight = gap < 68 ? '1' : '0';
+      if (label) label.dataset.tight = gap < 56 ? '1' : '0';
       // Shrunk to fit when the managers stand closer together than a plate is wide. Closer still, a long name is cut, and then the plate shrinks on.
       if (label) label.style.setProperty('--plate-max', staggered ? '100vw' : `${Math.max(0, (gap - 4) / PLATE_MIN_SCALE).toFixed(0)}px`);
       const plate = label ? Math.max(staggered ? PLATE_MIN_SCALE : PLATE_LAST_SCALE, Math.min(1, (gap - 4) / Math.max(1, label.offsetWidth))) : 1;
