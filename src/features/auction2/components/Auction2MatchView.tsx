@@ -11,7 +11,7 @@ import { MOMENT_TIMING, hasMoment, pickMoment } from '@/features/zone-match/dark
 import { MomentTheatre } from '@/features/zone-match/dark-arts/host/MomentTheatre';
 import { useSceneKit } from '@/features/zone-match/dark-arts/host/useSceneKit';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
-import { buildMatchScript, clockAt, kickOutcome, scoreAt, shootoutClock, SHOOTOUT_INTRO_MS, statAt, underReview, VAR_VERDICT, type SimTeam } from '../matchSim';
+import { buildMatchScript, clockAt, kickOutcome, scoreAt, shootoutClock, shootoutRows, SHOOTOUT_INTRO_MS, statAt, underReview, VAR_VERDICT, type SimTeam } from '../matchSim';
 import { lineBySlot } from '../positions';
 import type { Auction2Fixture, Auction2MatchEvent, Auction2MatchStats, Auction2Odds, Auction2Seat, Auction2State, PositionGroup } from '../types';
 import { MatchPitch, TEAM_COLORS } from './MatchPitch';
@@ -447,11 +447,13 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
               <div key={seatId} className="flex items-center gap-2">
                 <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: colors[sideIndex] }} aria-hidden="true" />
                 <span className="flex gap-1">
-                  {mine.map((entry) => {
-                    const done = entry.index < pens.decided;
+                  {Array.from({ length: shootoutRows(pens) }, (_, round) => {
+                    // A kick that was never needed stays an empty circle.
+                    const entry = mine[round];
+                    const done = entry !== undefined && entry.index < pens.decided;
                     return (
                       <motion.span
-                        key={`${entry.index}-${done}`}
+                        key={`${round}-${done}`}
                         initial={done ? { scale: 0.2 } : false}
                         animate={{ scale: 1 }}
                         className={`size-3.5 rounded-full ${!done ? 'border border-white/30' : entry.kick.scored ? 'bg-brand-green' : 'bg-brand-red'}`}

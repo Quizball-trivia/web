@@ -634,6 +634,14 @@ export function shootoutClock(count: number, elapsedMs: number, totalMs: number)
   return { intro: 1, index, k, decided: index + (k >= STRUCK ? 1 : 0), struck: index + (k >= RUN ? 1 : 0), over: false };
 }
 
+/**
+ * How many kicks each side's row shows: five, and one more as each round of sudden death begins. Never the number
+ * still to come, which would tell how the shootout ends.
+ */
+export function shootoutRows(clock: Pick<ShootoutClock, 'index'>): number {
+  return Math.max(5, Math.floor(Math.max(0, clock.index) / 2) + 1);
+}
+
 /** A kick that stayed out is saved more often than it is missed; the same answer on every screen. */
 export function kickOutcome(script: MatchScript, kicks: SimKick[], index: number): KickOutcome {
   if (kicks[index]?.scored) return 'goal';
