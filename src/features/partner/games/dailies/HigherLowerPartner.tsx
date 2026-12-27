@@ -127,7 +127,7 @@ function Half({ side, name, values, picked, disabled, onPick }: {
       {values && <Rolling value={values[side]} />}
       {values && mine && (
         <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 16, delay: ROLL_MS / 1000 * 0.8 }} className="absolute right-4 top-4 flex size-11 items-center justify-center rounded-full bg-[var(--cream)]">
-          {wins ? <PaperCheck className="size-6 text-[#2b9b57]" /> : <PaperCross className="size-6 text-[var(--navy)]" />}
+          {wins ? <PaperCheck className="size-6 text-[var(--leaf-ink)]" /> : <PaperCross className="size-6 text-[var(--navy)]" />}
         </motion.span>
       )}
     </motion.button>

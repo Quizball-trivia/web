@@ -108,7 +108,7 @@ function Route({ clubs, matchNames, outcome }: { clubs: string[]; matchNames: st
   const travel = 0.2 + clubs.length * (STOP_MS / 1000);
   const small = (route?.rowHeight ?? 120) < 96;
   return (
-    <div ref={measure} className="relative min-h-[190px] w-full flex-1 overflow-hidden rounded-[28px] bg-[#0a2a4a] max-lg:max-h-[460px]">
+    <div ref={measure} className="relative min-h-[190px] w-full flex-1 overflow-hidden rounded-[28px] bg-[var(--navy-soft)] max-lg:max-h-[460px]">
       {route && (
         <svg aria-hidden className="absolute inset-0 size-full" fill="none">
           <g stroke="#fff" strokeOpacity="0.09" strokeWidth="3">

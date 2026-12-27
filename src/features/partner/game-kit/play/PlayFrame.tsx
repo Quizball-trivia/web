@@ -16,6 +16,13 @@ export const PAPER = {
   "--leaf": "#44c26a",
   "--sky": "#93cbff",
   "--lilac": "#cfa6ec",
+  "--navy-soft": "#0a2a4a",
+  "--leaf-ink": "#2b9b57",
+  "--cream-shade": "#d9c79a",
+  "--pitch": "#1f7a41",
+  "--pitch-dark": "#14532c",
+  "--pitch-stripe": "#38b05d",
+  "--pitch-open": "#a9e58d",
 } as CSSProperties;
 
 export type StepMark = "right" | "wrong" | "done" | null;

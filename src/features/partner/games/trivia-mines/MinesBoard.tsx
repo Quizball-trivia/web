@@ -32,7 +32,7 @@ export function MinesBoard({ state, locked, onPick, className }: {
     <motion.div
       animate={lost && !still ? { x: [0, -7, 6, -4, 2, 0] } : { x: 0 }}
       transition={{ duration: 0.4 }}
-      className={cn("relative rounded-[26px] bg-[#1f7a41] p-2.5", className)}
+      className={cn("relative rounded-[26px] bg-[var(--pitch)] p-2.5", className)}
     >
       <svg viewBox="0 0 100 100" aria-hidden className="pointer-events-none absolute inset-2.5 z-[1] opacity-35" fill="none" stroke="var(--cream)" strokeWidth="0.8">
         <path d="M0 50h100" /><circle cx="50" cy="50" r="15" /><path d="M28 0v13h44V0M28 100V87h44v13" />
@@ -58,9 +58,9 @@ export function MinesBoard({ state, locked, onPick, className }: {
                 "relative flex aspect-square items-center justify-center rounded-[10px] transition-[background-color,transform,filter] duration-150 focus-visible:z-[2] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--sun)] sm:rounded-xl",
                 bust ? "bg-[var(--sun)]"
                   : flagged ? "bg-[var(--lilac)]"
-                  : revealed ? "bg-[#14532c]"
-                  : opened ? "bg-[#a9e58d]"
-                  : light ? "bg-[var(--leaf)]" : "bg-[#38b05d]",
+                  : revealed ? "bg-[var(--pitch-dark)]"
+                  : opened ? "bg-[var(--pitch-open)]"
+                  : light ? "bg-[var(--leaf)]" : "bg-[var(--pitch-stripe)]",
                 closed && !locked && "hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 active:scale-95",
                 closed && state.status !== "active" && "brightness-[0.62]",
               )}
@@ -68,7 +68,7 @@ export function MinesBoard({ state, locked, onPick, className }: {
               {opened && i === last && !lost && (
                 <motion.span layoutId={still ? undefined : `mines-ball-${state.round_id}`} transition={{ type: "spring", stiffness: 420, damping: 26 }} className="z-[2] flex size-[62%]"><PaperBall className="size-full" /></motion.span>
               )}
-              {opened && (i !== last || lost) && <span className="size-[18%] rounded-full bg-[#1f7a41]/55" />}
+              {opened && (i !== last || lost) && <span className="size-[18%] rounded-full bg-[var(--pitch)]/55" />}
               {(bust || revealed || flagged) && (
                 <motion.span
                   initial={still ? false : { scale: 0, rotate: -14 }}
