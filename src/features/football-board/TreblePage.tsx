@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
+import { GUEST_LOBBIES_ENABLED } from "@/lib/config";
 import { useRealtimePrincipal } from "@/lib/realtime/realtime-principal";
 import { BoardIntro } from "./parts/BoardIntro";
 
@@ -13,8 +14,11 @@ export function TreblePage() {
   const { locale } = useLocale();
   const router = useRouter();
   const principal = useRealtimePrincipal();
+  const guest = principal.kind === "guest" || principal.kind === "none";
+  // Where guests may not play in rooms, both ways ask them to sign in first.
+  const open = (path: string) => router.push(guest && !GUEST_LOBBIES_ENABLED ? "/play?signin=1&signup=1" : path);
   return (
-    <BoardIntro locale={locale} seats={SEATS} onStart={() => router.push("/online/football-treble")} onBack={() => router.push("/play")}
-      online={{ onFriends: () => router.push("/friend/room/new?room=football_treble"), guest: principal.kind === "guest" || principal.kind === "none" }} />
+    <BoardIntro locale={locale} seats={SEATS} onStart={() => open("/online/football-treble")} onBack={() => router.push("/play")}
+      online={{ onFriends: () => open("/friend/room/new?room=football_treble"), guest }} />
   );
 }
