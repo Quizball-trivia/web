@@ -76,7 +76,7 @@ export const WORD_DYNAMIC_BOUNDARIES = Object.fromEntries([
   boundary("src/components/layout/app-shell/DeferredShellRealtime.tsx", "./ShellRealtime", "pre-play", "Preserve the CSS-neutral member realtime boundary."),
   ...[
     "@/features/social/LiveFriendsLauncher", "@/features/streaks/StreakSheet",
-    "@/components/layout/LetterPrompt", "@/components/layout/ChallengeInvitePrompt", "@/components/layout/NotificationsDropdown",
+    "@/components/layout/LetterPrompt", "@/components/layout/ChallengeInvitePrompt", "@/components/layout/NotificationsDropdown", "./app-shell/NavbarAccountMenu",
     "@/components/shared/EventAwardCeremony", "@/features/awards/season2/SeasonRecapHost", "@/features/weekend-league/rewards/WlRewardCeremonyHost",
   ].map((specifier) => boundary("src/components/layout/AppShellFrame.tsx", specifier, "pre-play", "Member UI can render immediately on session restoration.")),
   ...["@/features/play-redesign/v2/Snippets", "./gamePage/ExtraPreview"].map((specifier) =>
