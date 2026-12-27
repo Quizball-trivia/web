@@ -489,6 +489,41 @@ it.each([
   }
 });
 
+it("chat-only lifts the row again when the friend gets free and Challenge appears", async () => {
+  const scrollBy = vi.spyOn(window, "scrollBy").mockImplementation(() => {});
+  vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) => setTimeout(() => run(0), 0));
+  vi.stubGlobal("cancelAnimationFrame", (id: number) => clearTimeout(id));
+  const box = (top: number, height: number) =>
+    ({ top, left: 250, bottom: top + height, right: 361, height, width: 111, x: 250, y: top, toJSON() {} }) as DOMRect;
+  let friend: Record<string, unknown> = { friendId: "two", status: "online", canInvite: false };
+  mock.socket.emitWithAck.mockImplementation(async (_, cmd: FriendsCommand) =>
+    cmd.op === "list" ? { ok: true, friends: [friend] } : { ok: true, messages: [], updated: true },
+  );
+  const { container } = mount("en", true);
+  const actions = document.createElement("div");
+  actions.dataset.friendActions = "";
+  actions.innerHTML = '<button data-friend-chat="two"></button>';
+  container.appendChild(actions);
+  let height = 36;
+  const rects = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    if (this === actions) return box(366, height);
+    return this.classList.contains("friendsList") ? box(414, 356) : box(0, 0);
+  });
+  try {
+    act(() => openFriendChat("two"));
+    await screen.findByRole("log", { name: /Chat with Giorgi/ });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(scrollBy).not.toHaveBeenCalled();
+    friend = { friendId: "two", status: "online" };
+    height = 74;
+    notify("friends:changed", { friendId: "two" });
+    await waitFor(() => expect(scrollBy).toHaveBeenCalledWith({ top: 366 + 74 + 12 - 414, behavior: "smooth" }));
+  } finally {
+    rects.mockRestore();
+    scrollBy.mockRestore();
+  }
+});
+
 it("chat-only lifts the button inside the scrolling column on wide desktops", async () => {
   vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) => setTimeout(() => run(0), 0));
   vi.stubGlobal("cancelAnimationFrame", (id: number) => clearTimeout(id));
