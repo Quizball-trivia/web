@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Bot, Crown, MailCheck, WifiOff } from 'lucide-react';
 import type { MessageKey } from '@/lib/i18n/messages';
@@ -22,6 +22,7 @@ import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { squadCount } from '../logic';
 import { REACTION_SHOWN_MS, saleVerdict } from '../pace';
 import { useShownReactions } from '../useShownReactions';
+import { placeSaid, type Said, type SaidBox } from '../bubbleStack';
 import { isEmoteLine } from '@/features/emotes/emotes';
 import { ReactionChip } from './Auction2RoomExtras';
 import { SALE_LANDS_S, beatenSlump, confettiBurst, hashSeed, runnerUpSeatId } from '../saleMoment';
@@ -41,6 +42,8 @@ export const BASE_W = 200;
 export const BASE_H = (BASE_W * FULL_H) / FULL_W;
 const DISPLAY_W = 480;
 const DISPLAY_H = 300;
+/** The tail of a speech bubble hangs this far under it. */
+const BUBBLE_TAIL = 16;
 /** The squad board on the wall is laid out at this width. */
 export const WALL_SQUAD_W = 380;
 
@@ -150,8 +153,11 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const bubbles = useRef<(HTMLDivElement | null)[]>([]);
   const root = useRef<HTMLDivElement | null>(null);
   const reacts = useRef<(HTMLDivElement | null)[]>([]);
+  /** What is being said, the oldest first, and how far up each is, and whether it has made way for a newer one. */
+  const lifts = useRef(new Map<string, { lift: number; gone: boolean }>());
+  const [madeWay, setMadeWay] = useState<string[]>([]);
   const charges = useRef<(HTMLDivElement | null)[]>([]);
-  const shownReactions = useShownReactions(reactions, REACTION_SHOWN_MS);
+  const shownReactions = useShownReactions(reactions, REACTION_SHOWN_MS).filter((entry) => !madeWay.includes(entry.key));
   const display = useRef<HTMLDivElement | null>(null);
   const squadBoard = useRef<HTMLDivElement | null>(null);
   const els = useRef<(FullBodyEls | null)[]>([]);
@@ -269,6 +275,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     const feetX = spots.map(([x, z, y = 0]) => project(x, y, z).x);
     front.current = Math.max(...spots.map((spot) => spot[1]));
     const gap = plateGap(spots, feetX);
+    const saying: { el: HTMLDivElement; key: string; x: number; bottom: number; beside: boolean; boxes: SaidBox[] }[] = [];
     spots.forEach(([x, z, y = 0], index) => {
       const figure = figures.current[index];
       if (!figure) return;
@@ -342,11 +349,41 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         const overHead = Math.min(Math.max(head.x, half), Math.max(half, (root.current?.clientWidth ?? 1e4) - half));
         // Beside his head where the board leaves no room above it; a line is too wide for that, and goes over the board.
         const line = isEmoteLine(react.firstElementChild?.getAttribute('data-auction-reaction') ?? '');
-        react.style.transform = layout.squad && !line
-          ? `translate3d(${(head.x + (feet.y - head.y) * 0.2).toFixed(1)}px, ${(head.y - (feet.y - head.y) * 0.02).toFixed(1)}px, 0) translate(0, -50%)`
-          : `translate3d(${overHead.toFixed(1)}px, ${(head.y - (feet.y - head.y) * 0.16).toFixed(1)}px, 0) translate(-50%, -100%)`;
+        const beside = layout.squad !== null && !line;
+        const said = react.lastElementChild as HTMLElement | null;
+        const height = said?.offsetHeight ?? 0;
+        const x = beside ? head.x + (feet.y - head.y) * 0.2 : overHead;
+        const bottom = beside ? head.y - (feet.y - head.y) * 0.02 + height / 2 : head.y - (feet.y - head.y) * 0.16;
+        const left = beside ? x : x - react.offsetWidth / 2;
+        react.style.transform = `translate3d(${x.toFixed(1)}px, ${bottom.toFixed(1)}px, 0) translate(${beside ? '0' : '-50%'}, -100%)`;
+        if (said) {
+          const boxes: SaidBox[] = [{ left, right: left + said.offsetWidth, top: bottom - height, bottom, tail: line ? BUBBLE_TAIL : 0 }];
+          const note = said.querySelector<HTMLElement>('[data-emote-language-note]');
+          if (note) boxes.push({ left, right: left + note.offsetWidth, top: bottom - height - note.offsetHeight - 4, bottom: bottom - height });
+          saying.push({ el: react, key: said.dataset.reactionKey ?? '', x, bottom, beside, boxes });
+        }
       }
     });
+    // Neighbours stand closer together than a line is wide: whoever speaks second is put above the first.
+    for (const key of [...lifts.current.keys()]) if (!saying.some((entry) => entry.key === key)) lifts.current.delete(key);
+    const order = [...lifts.current.keys()];
+    const age = (key: string) => { const at = order.indexOf(key); return at < 0 ? order.length : at; };
+    let said: Said[] = [];
+    for (const { el, key, x, bottom, beside, boxes } of saying.sort((a, b) => age(a.key) - age(b.key))) {
+      // (Settled once: it does not drop when the line under it goes.)
+      let at = lifts.current.get(key);
+      if (!at) {
+        const { lift, gone } = placeSaid(boxes, said);
+        at = { lift, gone: false };
+        lifts.current.set(key, at);
+        said = said.filter((entry) => !gone.includes(entry.key));
+        for (const old of gone) lifts.current.get(old)!.gone = true;
+        if (gone.length) setMadeWay((keys) => [...keys, ...gone].slice(-20));
+      }
+      el.style.zIndex = at.gone ? '45' : '';
+      if (!at.gone) said.push({ key, lift: at.lift, boxes });
+      if (at.lift) el.style.transform = `translate3d(${x.toFixed(1)}px, ${(bottom - at.lift).toFixed(1)}px, 0) translate(${beside ? '0' : '-50%'}, -100%)`;
+    }
     const hang = (el: HTMLDivElement | null, rect: WallRect | null, width: number) => {
       if (!el) return;
       el.style.display = rect ? '' : 'none';
@@ -575,6 +612,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
                   exit={{ opacity: 0, y: -22, scale: 0.9 }}
                   transition={{ duration: 0.45, ease: 'easeOut' }}
                   data-auction-reaction={shown.kind}
+                  data-reaction-key={shown.key}
                 >
                   <ReactionChip kind={shown.kind} large mine={seat.seatId === selfSeatId} />
                 </motion.div>
