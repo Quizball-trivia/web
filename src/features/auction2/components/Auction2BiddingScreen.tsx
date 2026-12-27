@@ -154,7 +154,7 @@ function BiddingRoom({
   }, [webgl]);
   const low = insets.height < 480;
   // A laptop: too low for the squad on the wall, wide enough to keep it beside the room. Only a phone has to open it.
-  const beside = wallSquadShown ? null : squadBeside(insets.width, insets.height - insets.controls);
+  const beside = wallSquadShown ? null : squadBeside(insets.width, insets.height - insets.controls, state.seats.length);
   const categoryTitle = state.category ? state.category.title[locale] ?? state.category.title.en ?? null : null;
 
   const flightLayer = flying && flight && lot && (
