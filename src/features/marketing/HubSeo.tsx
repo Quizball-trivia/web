@@ -32,7 +32,7 @@ export function HubBody({ locale }: { locale: Locale }) {
       <section>
         <h2 className={h2}>{copy.sections.daily}</h2>
         <p className="mt-1 text-pretty text-sm text-white/60">{copy.sections.dailyHint}</p>
-        <Link href={dailyCollectionPath(isSeoPageLocale(locale) ? locale : "en")} className="mt-2 inline-block text-sm font-bold uppercase tracking-wide text-brand-yellow hover:underline">{copy.sections.dailyAll}</Link>
+        <Link href={dailyCollectionPath(isSeoPageLocale(locale) ? locale : "en")} prefetch={false} className="mt-2 inline-block text-sm font-bold uppercase tracking-wide text-brand-yellow hover:underline">{copy.sections.dailyAll}</Link>
       </section>
 
       <section>
@@ -44,9 +44,9 @@ export function HubBody({ locale }: { locale: Locale }) {
       <section>
         <h2 className={h2}>{copy.sections.quizzes}</h2>
         <ul className="mt-3 flex flex-wrap gap-3">
-          <li><Link href={quizHubHref(locale)} className={pill}>{copy.quizLinks.hub}</Link></li>
-          <li><Link href={`${quizHubHref(locale)}/${campaignPublicSlug("guess-the-player", quizLocale)}`} className={pill}>{copy.quizLinks.guessPlayer}</Link></li>
-          <li><Link href={`${quizHubHref(locale)}/${campaignPublicSlug("career-path", quizLocale)}`} className={pill}>{copy.quizLinks.careerPath}</Link></li>
+          <li><Link href={quizHubHref(locale)} prefetch={false} className={pill}>{copy.quizLinks.hub}</Link></li>
+          <li><Link href={`${quizHubHref(locale)}/${campaignPublicSlug("guess-the-player", quizLocale)}`} prefetch={false} className={pill}>{copy.quizLinks.guessPlayer}</Link></li>
+          <li><Link href={`${quizHubHref(locale)}/${campaignPublicSlug("career-path", quizLocale)}`} prefetch={false} className={pill}>{copy.quizLinks.careerPath}</Link></li>
         </ul>
       </section>
 
@@ -56,7 +56,7 @@ export function HubBody({ locale }: { locale: Locale }) {
       </section>
 
       <section>
-        <h2 className={h2}><Link href={downloadPath(locale)} className="hover:text-brand-yellow">{DOWNLOAD_COPY[locale].homeCta}</Link></h2>
+        <h2 className={h2}><Link href={downloadPath(locale)} prefetch={false} className="hover:text-brand-yellow">{DOWNLOAD_COPY[locale].homeCta}</Link></h2>
         <p className="mt-3 text-pretty text-sm leading-relaxed text-white/75">{DOWNLOAD_COPY[locale].description}</p>
         <p className="mt-2 text-sm text-white/75">{DOWNLOAD_COPY[locale].free}</p>
         <a href={GOOGLE_PLAY_URL} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand-yellow px-5 py-2 text-sm font-bold text-black hover:bg-brand-yellow-deep focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-yellow">{DOWNLOAD_COPY[locale].storeCta} →</a>
