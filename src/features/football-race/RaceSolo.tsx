@@ -50,7 +50,7 @@ export function LanesTrack({ view, locale, rivalTarget }: { view: RaceView; loca
             return (
               <li key={s.seat} aria-label={`${l10n(s.nation.name, locale)}: ${copy.toGo(left)}`}
                 className={cn("flex items-stretch border-b border-line last:border-b-0", me && "bg-brand-green/30")}>
-                <div className="flex w-[5.75rem] shrink-0 items-center gap-1.5 border-e-2 border-white/70 px-1.5 py-1 lg:w-40">
+                <div className="flex w-[6.75rem] shrink-0 items-center gap-1.5 border-e-2 border-white/70 px-1.5 py-1 lg:w-40">
                   {s.avatar && <DuelAvatar size="xs" customization={s.avatar} />}
                   <span className="min-w-0">
                     <span className="block text-xs font-black leading-tight lg:hidden" style={poppins}>{s.nation.code ?? s.nation.id}</span>
