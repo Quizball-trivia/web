@@ -98,4 +98,10 @@ describe('LeaderboardScreen boards', () => {
     expect(getBoardRankMock).not.toHaveBeenCalled();
     expect(getBoardMock).toHaveBeenCalledWith('ranked', { kind: 'club', club: 'fc-barcelona' }, 50, 0, undefined);
   });
+
+  it('says a club table with few players needs more fans', async () => {
+    nav.search = 'board=club&club=fc-barcelona';
+    render(<LeaderboardScreen />, { wrapper });
+    expect(await screen.findByText(/This table needs more fans/)).toBeInTheDocument();
+  });
 });

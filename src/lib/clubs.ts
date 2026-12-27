@@ -1,6 +1,8 @@
 import clubsData from '@/data/clubs.json';
 import crestFileList from '@/data/club-crest-files.json';
 import crestIndex from '@/data/club-crest-index.json';
+import fanClubsData from '@/data/fan-clubs.json';
+import { clubShield, type ShieldPattern } from '@/lib/clubShield';
 
 export interface Club {
   id: string;
@@ -10,6 +12,8 @@ export interface Club {
   country: string;
   /** Country name (Georgian) for the grouped picker headings. */
   countryKa?: string;
+  /** ISO code (GB-ENG, GB-SCT, GB-WLS for the home nations). */
+  countryCode?: string;
   /** Flag emoji for the country group. */
   flag?: string;
   /** Resolved, ready-to-use crest URL (built from the active Supabase env). */
@@ -51,16 +55,38 @@ export const clubs: Club[] = (clubsData as ClubRow[]).map((c) => ({
 const byId = new Map<string, Club>(clubs.map((c) => [c.id, c]));
 const byValue = new Map<string, Club>(clubs.map((c) => [c.value.toLowerCase(), c]));
 
+const COUNTRY_CODES: Record<string, string> = {
+  England: 'GB-ENG', Spain: 'ES', Italy: 'IT', Germany: 'DE', France: 'FR', Turkey: 'TR', Netherlands: 'NL',
+  Portugal: 'PT', Scotland: 'GB-SCT', Argentina: 'AR', Brazil: 'BR', Georgia: 'GE',
+};
+for (const club of clubs) club.countryCode = COUNTRY_CODES[club.country];
+
+/**
+ * Clubs a fan can pick that have no crest of their own here: [id, stored value, country code, colour, colour, pattern].
+ * Kept apart from `clubs`, so the games' lookup of a crest by club name (findClubByName) never lands on a drawn shield.
+ * An id that starts with "wl-" is the one its club board already has.
+ */
+const fanClubs: Club[] = (fanClubsData as [string, string, string, string, string, ShieldPattern][]).map(
+  ([id, value, countryCode, first, second, pattern]) => ({
+    id, label: value, value, country: countryCode, countryCode, primaryColor: first,
+    // Drawn when shown: over a thousand shields would slow the start of every page that knows clubs.
+    get logo() { return clubShield(first, second, pattern); },
+  }),
+);
+const fanById = new Map<string, Club>(fanClubs.map((c) => [c.id, c]));
+const fanByValue = new Map<string, Club>(fanClubs.map((c) => [c.value.toLowerCase(), c]));
+
 /**
  * Clubs selectable by a given user in the picker. Public clubs are always
  * included; a hidden club is included only when it is restricted to exactly this
  * user (e.g. the owms-only "Zlatan F.C."). Pass null for an anonymous/other user.
  */
 export function selectableClubs(userId: string | null | undefined): Club[] {
-  return clubs.filter((c) => {
+  const registry = clubs.filter((c) => {
     if (!c.hidden) return true;
     return Boolean(c.restrictedToUserId && c.restrictedToUserId === userId);
   });
+  return [...registry, ...fanClubs];
 }
 
 /**
@@ -71,6 +97,12 @@ export function selectableClubs(userId: string | null | undefined): Club[] {
  * restricted club still renders for its owner everywhere it's displayed).
  */
 export function getClub(idOrValue: string | null | undefined): Club | null {
+  if (!idOrValue) return null;
+  return fanById.get(idOrValue) ?? fanByValue.get(idOrValue.toLowerCase()) ?? getRegistryClub(idOrValue);
+}
+
+/** The same without the drawn shields: only clubs of the crest registry. */
+export function getRegistryClub(idOrValue: string | null | undefined): Club | null {
   if (!idOrValue) return null;
   const direct = byId.get(idOrValue) ?? byValue.get(idOrValue.toLowerCase());
   if (direct) return direct;
@@ -102,7 +134,7 @@ export function findClubByName(
   { strictPrefix = false }: { strictPrefix?: boolean } = {},
 ): Club | null {
   if (!name) return null;
-  const direct = getClub(name);
+  const direct = getRegistryClub(name);
   if (direct) return direct;
   const norm = expandAliases(normalizeClubName(name));
   if (norm === '') return null;

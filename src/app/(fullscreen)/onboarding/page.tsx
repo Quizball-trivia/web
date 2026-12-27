@@ -67,7 +67,7 @@ export default function OnboardingPage() {
         nickname: data.username?.trim() || undefined,
         avatar_url: null,
         avatar_customization: selectedAvatarCustomization,
-        favorite_club: data.favoriteClub === undefined ? undefined : data.favoriteClub,
+        favorite_club: data.favoriteClub || undefined,
         preferred_language: data.preferredLanguage === undefined ? undefined : data.preferredLanguage,
       });
 

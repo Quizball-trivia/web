@@ -385,7 +385,10 @@
 @source "../features/mini-games/lib/i18n.ts";
 @source "../features/mini-games/lib/matching.ts";
 @source "../features/numeric-question/numericDuel.ts";
+@source "../features/onboarding/ClubPickerList.tsx";
 @source "../features/onboarding/ClubSelect.tsx";
+@source "../features/onboarding/clubSearch.ts";
+@source "../features/onboarding/useHomeCountry.ts";
 @source "../features/online-kit/GuestProgressCard.tsx";
 @source "../features/online-kit/ResultSeats.tsx";
 @source "../features/online-kit/SeatFriendButton.tsx";
@@ -632,6 +635,7 @@
 @source "../features/zone-match/zoneMatch.tifos.ts";
 @source "../features/zone-match/zoneMatch3d.balls.ts";
 @source "../features/zone-match/zoneMatch3d.webgl.ts";
+@source "../hooks/useGrowingList.ts";
 @source "../hooks/useIsDesktop.ts";
 @source "../hooks/useMobile.ts";
 @source "../hooks/useTierLabel.ts";
@@ -677,6 +681,7 @@
 @source "../lib/avatars/parts.ts";
 @source "../lib/avatars/teamKits.ts";
 @source "../lib/avatars/usePartTuning.ts";
+@source "../lib/clubShield.ts";
 @source "../lib/clubs.ts";
 @source "../lib/config.ts";
 @source "../lib/constants/matches.ts";

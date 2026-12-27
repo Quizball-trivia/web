@@ -50,16 +50,13 @@ export function PreferencesCard({
             {editingClub ? (
               <div className="w-full min-w-0">
                 <ClubSelect
+                  startOpen
+                  onClose={() => setEditingClub(false)}
                   value={favoriteClub ?? ""}
                   onChange={async (value) => {
-                    // Cleared or unchanged: keep the current club (the backend requires one).
-                    if (!value || value === (favoriteClub ?? "")) {
-                      setEditingClub(false);
-                      return;
-                    }
+                    if (value === (favoriteClub ?? "")) return;
                     try {
                       await onClubChange?.(value);
-                      setEditingClub(false);
                     } catch {
                       toast.error(t("profile.failedToUpdateClub"));
                     }

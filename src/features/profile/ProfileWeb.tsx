@@ -809,18 +809,13 @@ export function ProfileWeb({
                       {isEditingClub ? (
                         <div className="w-full min-w-0">
                           <ClubSelect
+                            startOpen
+                            onClose={() => setIsEditingClub(false)}
                             value={favoriteClub ?? ''}
                             onChange={async (val) => {
-                              // Close without saving when nothing changed OR when
-                              // cleared (×): the backend requires a non-empty club,
-                              // so an empty value just keeps the current pick.
-                              if (!val || val === (favoriteClub ?? '')) {
-                                setIsEditingClub(false);
-                                return;
-                              }
+                              if (val === (favoriteClub ?? '')) return;
                               try {
                                 await onClubChange?.(val);
-                                setIsEditingClub(false);
                               } catch {
                                 toast.error(t('profile.failedToUpdateClub'));
                               }

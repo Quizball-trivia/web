@@ -36,6 +36,9 @@ const poppinsTitle = {
   lineHeight: 1,
 } as const;
 
+/** Under this many players a club's table asks for more fans. */
+const CLUB_BOARD_FEW = 10;
+
 const MODE_TABS: { value: LeaderboardMode; labelKey: MessageKey }[] = [
   { value: "ranked", labelKey: "leaderboard.tabRanked" },
   { value: "auction", labelKey: "leaderboard.tabAuction" },
@@ -310,6 +313,9 @@ export function LeaderboardView(props: LeaderboardViewProps) {
                     </div>
                   ) : (
                     <LeaderboardTable entries={entries} currentUserId={currentPlayerId} onEntryClick={onEntryClick} pointsLabel={pointsUnit} />
+                  )}
+                  {groupKind === "club" && entries.length < CLUB_BOARD_FEW && (
+                    <p className="px-1 text-center font-poppins text-sm font-medium text-white/70" data-board-few-fans>{t("leaderboard.boardNeedsFans")}</p>
                   )}
                 </div>
               </div>

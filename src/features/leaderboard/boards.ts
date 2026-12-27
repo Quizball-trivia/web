@@ -1,6 +1,6 @@
 import { KA_COUNTRIES } from "@/lib/i18n/kaCountries";
 import type { BoardScope, BoardView } from "@/lib/domain/leaderboard";
-import { clubs, getClub, type Club } from "@/lib/clubs";
+import { getClub, selectableClubs, type Club } from "@/lib/clubs";
 import { normalizeCountryCode } from "@/lib/geo/countryCode";
 import { SEASON_3_ENABLED } from "@/lib/config";
 
@@ -133,7 +133,7 @@ const CLUB_TWINS: Record<string, string> = {
 };
 
 /** Every club a fan can pick; boards of other clubs appear once they have scoring players. */
-export const BOARD_CLUB_IDS: readonly string[] = clubs.filter((club) => !club.hidden && !club.restrictedToUserId).map((club) => club.id);
+export const BOARD_CLUB_IDS: readonly string[] = selectableClubs(null).map((club) => club.id);
 
 /** A board's club: catalogue id or stored name. Owner-restricted clubs never get a public board. */
 export function clubOf(value: string | null | undefined): Club | null {
