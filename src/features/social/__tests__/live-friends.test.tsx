@@ -457,7 +457,10 @@ it("a message during the very first unread load is not lost", async () => {
   await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("2"));
 });
 
-it("chat-only lifts the friend's Message button above the panel when the panel would cover it", async () => {
+it.each([
+  ["Message button", false, 715 + 36],
+  ["Challenge button under Message", true, 715 + 74],
+])("chat-only lifts the friend's %s above the panel when the panel would cover it", async (_, stacked, bottom) => {
   const scrollBy = vi.spyOn(window, "scrollBy").mockImplementation(() => {});
   // jsdom's animation frames stop after an earlier test's fake timers; run the frame on a plain timeout.
   vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) => setTimeout(() => run(0), 0));
@@ -468,14 +471,18 @@ it("chat-only lifts the friend's Message button above the panel when the panel w
   const bubble = document.createElement("button");
   bubble.dataset.friendChat = "one";
   bubble.getBoundingClientRect = () => rect(715, 325, 36, 36);
-  container.appendChild(bubble);
+  const actions = document.createElement("div");
+  if (stacked) actions.dataset.friendActions = "";
+  actions.getBoundingClientRect = () => rect(715, 250, 74, 111);
+  actions.appendChild(bubble);
+  container.appendChild(actions);
   const panelRect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
     return this.classList.contains("friendsList") ? rect(414, 58, 432, 356) : rect(0, 0, 0, 0);
   });
   try {
     act(() => openFriendChat("one"));
     await screen.findByRole("log", { name: /Chat with Nika/ });
-    await waitFor(() => expect(scrollBy).toHaveBeenCalledWith({ top: 715 + 36 + 12 - 414, behavior: "smooth" }));
+    await waitFor(() => expect(scrollBy).toHaveBeenCalledWith({ top: bottom + 12 - 414, behavior: "smooth" }));
   } finally {
     panelRect.mockRestore();
     scrollBy.mockRestore();
