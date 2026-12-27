@@ -136,8 +136,8 @@ export default async function DownloadPage({ params }: { params: Params }) {
       <footer className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 border-t border-white/10 px-5 py-6 text-xs text-white/70 md:px-8">
         <p>© 2026 Quizball</p>
         <nav className="flex flex-wrap gap-5">
-          <Link href={`/${locale}/privacy`} className="hover:text-brand-yellow focus-visible:outline-2 focus-visible:outline-brand-yellow">{copy.privacy}</Link>
-          <Link href={`/${locale}/terms`} className="hover:text-brand-yellow focus-visible:outline-2 focus-visible:outline-brand-yellow">{copy.terms}</Link>
+          <Link href={`/${locale}/privacy`} prefetch={false} className="hover:text-brand-yellow focus-visible:outline-2 focus-visible:outline-brand-yellow">{copy.privacy}</Link>
+          <Link href={`/${locale}/terms`} prefetch={false} className="hover:text-brand-yellow focus-visible:outline-2 focus-visible:outline-brand-yellow">{copy.terms}</Link>
         </nav>
       </footer>
     </div>

@@ -165,13 +165,13 @@ export function AboutScreen({ copy, locale }: AboutScreenProps) {
               <h2 className="mt-3 text-2xl font-semibold leading-tight text-white">{credibility.title}</h2>
               <p className="mt-4 text-sm font-medium leading-7 text-white/60">{credibility.body}</p>
               <nav className="mt-6 flex flex-col items-start gap-3" aria-label={credibility.eyebrow}>
-                <Link href={`/${locale}/editorial-methodology`} className="font-semibold text-brand-cyan hover:text-white">
+                <Link href={`/${locale}/editorial-methodology`} prefetch={false} className="font-semibold text-brand-cyan hover:text-white">
                   {credibility.methodologyLink} →
                 </Link>
-                <Link href={`/${reportLocale}/football-knowledge-index`} className="font-semibold text-brand-green-light hover:text-white">
+                <Link href={`/${reportLocale}/football-knowledge-index`} prefetch={false} className="font-semibold text-brand-green-light hover:text-white">
                   {credibility.reportLink} →
                 </Link>
-                <Link href={`/${reportLocale}/press`} className="font-semibold text-brand-yellow hover:text-white">
+                <Link href={`/${reportLocale}/press`} prefetch={false} className="font-semibold text-brand-yellow hover:text-white">
                   {credibility.pressLink} →
                 </Link>
               </nav>
@@ -188,7 +188,7 @@ export function AboutScreen({ copy, locale }: AboutScreenProps) {
                   [campaignQuizPath("club-badges", quizLocale), credibility.clubBadgesLink],
                   [campaignHubPath(quizLocale), credibility.hubLink],
                 ].map(([href, label]) => (
-                  <Link key={href} href={href} className="font-semibold text-white hover:text-brand-yellow">
+                  <Link key={href} href={href} prefetch={false} className="font-semibold text-white hover:text-brand-yellow">
                     {label} →
                   </Link>
                 ))}
