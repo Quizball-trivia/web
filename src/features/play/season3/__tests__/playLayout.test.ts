@@ -1,3 +1,4 @@
+import { SEASON_3_ENABLED } from "@/lib/config";
 import { describe, expect, it } from "vitest";
 import type { DemoModeCard } from "@/features/demos/demoModes";
 import { cardBadges, featuredDailies, layoutPlayCards, orderPlayList } from "../playLayout";
@@ -78,7 +79,7 @@ describe("Card badges", () => {
 
   it("a game with one run a day is a daily too", () => {
     expect(cardBadges(card("football-darts-501"))).toEqual(["friends", "solo", "daily"]);
-    expect(cardBadges(card("football-treble", { group: "page" }))).toEqual(["friends", "solo"]);
+    expect(cardBadges(card("football-treble", { group: "page" }))).toEqual(SEASON_3_ENABLED ? ["online", "friends"] : ["friends"]);
   });
 
   it("Sky Shot is a solo daily", () => {

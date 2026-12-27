@@ -11,6 +11,7 @@ import { Bot, CalendarDays, Check, Clock3, Hourglass, Play, Star, User, Users, W
 import { useLocale } from "@/contexts/LocaleContext";
 import { cn } from "@/lib/utils";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
+import { onlineGameBySlug } from "@/features/online-kit/onlineGames";
 import { trackPlayCardClicked } from "@/lib/analytics/game-events";
 import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
@@ -62,7 +63,7 @@ function Status({ card }: { card: CardData }) {
   if (card.group === "coins") {
     return <span className="inline-flex items-center gap-1 text-white"><CoinIcon size={13} />{t("play.coinsBadge")}</span>;
   }
-  if (card.group === "online") {
+  if (card.group === "online" || (!card.soon && onlineGameBySlug(card.slug)?.table)) {
     return <span className="inline-flex items-center gap-1 text-white/80"><Wifi className="size-3.5" />{t("playSeason3.online")}</span>;
   }
   if (card.soon) {
