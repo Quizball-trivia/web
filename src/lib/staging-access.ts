@@ -9,7 +9,7 @@ export function requiresStagingAccess(req: NextRequest): boolean {
   const host = (req.headers.get("host") ?? req.nextUrl.host).toLowerCase().replace(/:\d+$/, "");
   if (host === "staging.quizball.io") return true;
   // Hosting trial: always behind the password.
-  if (host === "railway-test.quizball.io" || host.endsWith(".up.railway.app")) return true;
+  if (/^(railway|bunny)-test\.quizball\.io$/.test(host) || host.endsWith(".up.railway.app")) return true;
   // Include the branch alias and immutable deployment URL. The separate partner
   // host serves only Freecroco routes and has its own launch-token flow.
   return host.endsWith(".vercel.app") && process.env.VERCEL_ENV !== "production" &&
