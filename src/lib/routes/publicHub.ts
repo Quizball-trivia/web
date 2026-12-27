@@ -73,7 +73,7 @@ export function isGuestAllowedPath(pathname: string | null | undefined): boolean
   // Same-phone Tic Tac Toe keeps the game on the device: no account and no guest session.
   if (pathname === "/tic-tac-toe/local") return true;
   if (pathname === "/leaderboard" || pathname === "/events" || pathname === "/orshabatoba" || pathname === "/weekend-league" || pathname === "/buscaminas" || pathname === "/pistas" || pathname === "/ultimo" || pathname === "/minuto" || pathname === "/ortak-futbolcu" || pathname === "/sky-shot" || pathname === "/son-harfle" || pathname === "/daily-grid" || pathname === "/football-tenable" || pathname === "/horserace" || pathname === "/codenames" || pathname === "/dato-falso-futbolero" || pathname === "/conexiones-futboleras" || pathname === "/football-darts-501" || pathname === "/football-draft") return true;
-  // Season 3: Football Treble and (behind its own switch) Football Chess are played in the browser against the computer (their public pages' Play now).
+  // Season 3: Football Treble (online, friends) and, behind its own switch, Football Chess against the computer (their public pages' Play now).
   if (SEASON_3_ENABLED && pathname === "/football-treble") return true;
   if (pathname === "/football-chess") return FOOTBALL_CHESS_ENABLED;
   // Season 3: a member's game page sends a visitor on to that game's public page (or the Play page) itself.

@@ -20,7 +20,7 @@ import { TrophyStrip } from "./TrophyStrip";
 export function BoardIntro({ locale, onStart, seats, party, length = "normal", onLength, extras = false, onExtras, online, onBack }: {
   locale: string; onStart: () => void; seats: number; party?: boolean; length?: GameLength; onLength?: (l: GameLength) => void; extras?: boolean; onExtras?: (on: boolean) => void;
   /** The real game's entry: Play online (the queue) and Play with friends (a room), instead of a local kick-off. */
-  online?: { onFriends: () => void; onPractice: () => void; busy?: boolean; guest?: boolean };
+  online?: { onFriends: () => void; busy?: boolean; guest?: boolean };
   onBack?: () => void;
 }) {
   const copy = boardCopy(locale);
@@ -62,7 +62,6 @@ export function BoardIntro({ locale, onStart, seats, party, length = "normal", o
             <p className="mt-2 text-xs font-bold text-brand-yellow" style={poppins}><CoinsLine text={copy.online.coins} /></p>
             {online.guest && <p className="mt-0.5 text-xs font-bold text-white/60" style={poppins}>{copy.online.guestCoins}</p>}
             <button type="button" onClick={online.onFriends} className={cn(secondaryButton, "mt-3 w-full border-brand-blue bg-brand-blue hover:bg-brand-blue/85")}>{copy.online.friends}</button>
-            <button type="button" onClick={online.onPractice} className={cn(secondaryButton, "mt-2 w-full")}>{copy.online.practice}</button>
           </>
         ) : (
           <button type="button" onClick={onStart} className={cn(primaryButton, "mt-5 w-full py-4 text-base")}>{copy.start}</button>
