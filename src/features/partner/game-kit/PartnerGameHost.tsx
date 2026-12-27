@@ -44,7 +44,7 @@ export function PartnerGameHost({ gameId, registry }: { gameId: PartnerGameId; r
   );
 
   if (!Screen) return <PartnerGamePlaceholder gameId={gameId} />;
-  if (finished) return <PartnerPlayResult gameId={gameId} play={finished} games={games.data?.games ?? []} />;
+  if (finished) return <PartnerPlayResult gameId={gameId} play={finished} games={games.data?.games ?? []} resetsAt={games.data?.resetsAt} />;
   if (!opened) {
     return (
       <div className="mt-16 flex justify-center" aria-busy="true">

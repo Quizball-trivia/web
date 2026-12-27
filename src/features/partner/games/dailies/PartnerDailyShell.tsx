@@ -46,6 +46,9 @@ export function PartnerDailyShell<Item>({ gameId, api, onFinished, onExit, revea
   const [marks, setMarks] = useState<Record<string, StepMark>>({});
   const [verdict, setVerdict] = useState<(Verdict & { item: string }) | null>(null);
   const streak = useRef(0);
+  /** What the clock said before the item closed: with time left, a lost answer read back later is not a timeout. */
+  const lastLeft = useRef<number | null>(null);
+  useEffect(() => { if (play && !play.resolved) lastLeft.current = timeLeft; }, [play, timeLeft]);
   const [quitOpen, setQuitOpen] = useState(false);
   const reported = useRef(false);
 
@@ -132,7 +135,8 @@ export function PartnerDailyShell<Item>({ gameId, api, onFinished, onExit, revea
   }
 
   const itemKey = `${play.playId}:${play.index}`;
-  const settle: PartnerDailyBoardContext<Item>["settle"] = ({ right, late = false, text }) => {
+  const settle: PartnerDailyBoardContext<Item>["settle"] = ({ right, late: unanswered = false, text }) => {
+    const late = unanswered && !lastLeft.current;
     streak.current = right ? streak.current + 1 : 0;
     // Every right answer in a row sounds a little higher.
     if (right) playSfx("playRight", { rate: 1 + Math.min(4, streak.current - 1) * 0.07 });

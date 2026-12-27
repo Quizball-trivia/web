@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { animate, AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { footballText } from "@/components/game/FootballText";
 import { playSfx } from "@/lib/sounds/gameSounds";
@@ -63,12 +63,16 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<High
   const disabled = play.resolved || pending !== null || flash !== null;
   const passed = item.passed.filter((p) => p.correct).length;
 
+  const gone = useRef(false);
+  useEffect(() => { gone.current = false; return () => { gone.current = true; }; }, []);
+
   const pick = async (side: Side) => {
     if (disabled) return;
     setPending(side);
     playSfx("gameTap");
     const shown = { left: item.left, right: item.right };
     const result = await controller.answer<HigherLowerFeedback>({ matchupIndex: item.matchupIndex, pick: side });
+    if (gone.current) return;
     setPending(null);
     const feedback = result?.feedback;
     if (feedback?.correct && result && !result.play.resolved) {

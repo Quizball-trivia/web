@@ -36,18 +36,19 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Coun
   const [missed, setMissed] = useState<{ n: number; word: string } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const combo = useRef(0);
+  const skipped = useRef(false);
   const left = play.resolved ? 0 : controller.timeLeft;
   const open = !play.resolved && controller.timeLeft > 0;
   const found = item.found;
 
   useEffect(() => { inputRef.current?.focus(); }, []);
   useEffect(() => {
-    if (!missed) return;
+    if (!missed?.word) return;
     const id = window.setTimeout(() => setMissed((m) => (m === missed ? { ...m, word: "" } : m)), 1300);
     return () => window.clearTimeout(id);
   }, [missed]);
   useEffect(() => {
-    if (play.resolved) settle({ right: found.length > 0, late: true, text: found.length > 0 ? texts.found(found.length) : undefined });
+    if (play.resolved) settle({ right: found.length > 0, late: !skipped.current, text: found.length > 0 || skipped.current ? texts.found(found.length) : undefined });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [play.resolved]);
 
@@ -56,6 +57,7 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Coun
     if (!guess || !open) return;
     setInput("");
     const result = await controller.answer<CountdownFeedback>({ guess });
+    if (!inputRef.current) return;
     if (result?.feedback?.accepted) {
       combo.current += 1;
       playSfx("playFound", { rate: Math.min(1.7, 1 + (combo.current - 1) * 0.06) });
@@ -70,10 +72,13 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Coun
       <div className="flex shrink-0 flex-col gap-4">
         <div className="flex items-center gap-4">
           <Hourglass left={left} total={play.secondsPerItem} running={open} />
-          <motion.span key={left <= 5 ? left : "calm"} initial={{ scale: left <= 5 ? 1.2 : 1 }} animate={{ scale: 1 }} data-testid="play-clock" className={cn("origin-left text-[64px] font-black leading-none tabular-nums", left <= 5 ? "text-[var(--coral)]" : "text-[var(--cream)]")}>{left}</motion.span>
-          <motion.span key={found.length} initial={{ scale: found.length ? 1.2 : 1 }} animate={{ scale: 1 }} className="ml-auto origin-right text-right text-lg font-black text-[var(--sun)]">{texts.found(found.length)}</motion.span>
+          <motion.span key={left <= 5 ? `clock-${left}` : "clock"} initial={{ scale: left <= 5 ? 1.2 : 1 }} animate={{ scale: 1 }} data-testid="play-clock" className={cn("origin-left text-[64px] font-black leading-none tabular-nums", left <= 5 ? "text-[var(--coral)]" : "text-[var(--cream)]")}>{left}</motion.span>
+          <motion.span key={`found-${found.length}`} initial={{ scale: found.length ? 1.2 : 1 }} animate={{ scale: 1 }} className="ml-auto origin-right text-right text-lg font-black text-[var(--sun)]">{texts.found(found.length)}</motion.span>
         </div>
-        <p className={cn("text-balance font-black leading-tight", item.prompt.length > 80 ? "text-xl" : "text-2xl lg:text-3xl")}>{footballText(item.prompt)}</p>
+        <div>
+          {item.category && item.category !== item.prompt && <p className="mb-1 text-sm font-bold text-[var(--sun)] lg:text-base">{item.category}</p>}
+          <p className={cn("text-balance font-black leading-tight", item.prompt.length > 80 ? "text-xl" : "text-2xl lg:text-3xl")}>{footballText(item.prompt)}</p>
+        </div>
         <div>
           <AnswerBar inputRef={inputRef} value={input} onChange={setInput} onSubmit={() => void submit()} placeholder={texts.typeAnswer} submitLabel={texts.send} miss={missed?.n ?? 0} />
           <p className="mt-2 h-5 text-sm font-bold text-[var(--coral)]" role="status">{missed?.word ? <><s>{missed.word}</s> · {texts.notCounted}</> : null}</p>
@@ -93,7 +98,7 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Coun
         ))}
       </ul>
 
-      <button type="button" onClick={() => void controller.next()} data-testid="daily-countdown-skip" className="flex h-14 w-full shrink-0 items-center justify-center gap-2 rounded-[20px] bg-white/10 text-base font-bold text-white transition-colors hover:bg-white/20 lg:self-end">
+      <button type="button" onClick={() => { skipped.current = true; void controller.next(); }} data-testid="daily-countdown-skip" className="flex h-14 w-full shrink-0 items-center justify-center gap-2 rounded-[20px] bg-white/10 text-base font-bold text-white transition-colors hover:bg-white/20 lg:self-end">
         {play.index >= play.itemCount - 1 ? texts.finishRound : texts.nextRound}
         <ArrowRight className="size-5" aria-hidden />
       </button>

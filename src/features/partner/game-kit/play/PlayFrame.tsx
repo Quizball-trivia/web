@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { SoundButton } from "@/features/auction/components/shared/AuctionAudioControl";
@@ -41,14 +41,15 @@ export function PlayFrame({ onBack, backLabel, steps, score, scoreTestId, scoreL
   children: ReactNode;
   className?: string;
 } & { [key: `data-${string}`]: string | number | boolean | undefined }) {
+  const { ref, inner, tall } = useTallGame();
   return (
-    <div style={PAPER} className="fixed inset-0 z-40 flex flex-col overflow-hidden bg-[var(--navy)] font-poppins text-white" {...rest}>
+    <div data-play-frame style={PAPER} className="fixed inset-0 z-40 flex flex-col overflow-hidden bg-[var(--navy)] font-poppins text-white" {...rest}>
       <div className={cn("mx-auto flex min-h-0 w-full max-w-[560px] flex-1 flex-col px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] lg:max-w-[1040px] lg:px-8 lg:pb-6", className)}>
         <header className="flex shrink-0 items-center gap-2.5">
           <button type="button" onClick={onBack} aria-label={backLabel} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
             <ArrowLeft className="size-5" aria-hidden />
           </button>
-          <div className="flex min-w-0 flex-1 items-center gap-1.5" role="img" aria-label={steps ? `${steps.index + 1}/${steps.marks.length}` : undefined}>
+          <div className="flex min-w-0 flex-1 items-center gap-1.5" role="img" aria-label={steps ? `${Math.min(steps.index + 1, steps.marks.length)}/${steps.marks.length}` : undefined}>
             {steps?.marks.map((mark, i) => (
               <span key={i} className={cn("h-2.5 flex-1 rounded-full transition-colors duration-300", mark === "right" ? "bg-[var(--leaf)]" : mark === "wrong" ? "bg-[var(--coral)]" : mark === "done" ? "bg-white/45" : i === steps.index ? "bg-[var(--cream)]" : "bg-white/15")} />
             ))}
@@ -57,13 +58,36 @@ export function PlayFrame({ onBack, backLabel, steps, score, scoreTestId, scoreL
           <ScorePill score={score} testId={scoreTestId} label={scoreLabel} locale={locale} />
         </header>
         {clock && <ClockBar key={clock.key} left={clock.left} total={clock.total} stopped={clock.stopped} />}
-        {/* On a low screen the game keeps the height it needs and scrolls; a phone on its side always does. */}
-        <main className="-mx-4 -mb-2 flex min-h-0 flex-1 flex-col px-4 pb-2 pt-4 lg:-mx-8 lg:px-8 [@media(max-height:700px)]:overflow-y-auto [@media(max-height:700px)]:overflow-x-hidden [@media(max-height:700px)]:[scrollbar-width:thin]">
-          <div className="flex min-h-0 flex-1 flex-col [@media(max-height:700px)]:flex-[1_0_auto] [@media(max-height:480px)]:min-h-[560px]">{children}</div>
+        <main ref={ref} data-tall={tall || undefined} className={cn("-mx-4 -mb-2 flex min-h-0 flex-1 flex-col px-4 pb-2 pt-4 lg:-mx-8 lg:px-8", tall && "overflow-y-auto overflow-x-hidden [scrollbar-width:thin]")}>
+          {/* The game keeps the height it needs; a phone on its side gets a playable one. */}
+          <div ref={inner} className="flex flex-[1_0_auto] flex-col [@media(max-height:480px)]:min-h-[560px]">{children}</div>
         </main>
       </div>
     </div>
   );
+}
+
+/** A game higher than its screen scrolls. Only then, as a scrolling box also cuts the wedges thrown past its edge. */
+function useTallGame() {
+  const [tall, setTall] = useState(false);
+  const box = useRef<HTMLElement | null>(null);
+  const game = useRef<HTMLDivElement | null>(null);
+  const observer = useRef<ResizeObserver | null>(null);
+  const watch = useCallback(() => {
+    observer.current?.disconnect();
+    observer.current = null;
+    if (!box.current || !game.current || typeof ResizeObserver === "undefined") return;
+    observer.current = new ResizeObserver(() => {
+      if (!box.current || !game.current) return;
+      const pad = getComputedStyle(box.current);
+      setTall(game.current.offsetHeight > box.current.clientHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom) + 1);
+    });
+    observer.current.observe(box.current);
+    observer.current.observe(game.current);
+  }, []);
+  const ref = useCallback((el: HTMLElement | null) => { box.current = el; watch(); }, [watch]);
+  const inner = useCallback((el: HTMLDivElement | null) => { game.current = el; watch(); }, [watch]);
+  return { ref, inner, tall };
 }
 
 function ScorePill({ score, testId, label, locale }: { score: number; testId?: string; label?: string; locale: PartnerLocale }) {

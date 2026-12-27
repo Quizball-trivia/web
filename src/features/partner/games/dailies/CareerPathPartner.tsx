@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { indexedClubCrest, findClubByName } from "@/lib/clubs";
 import { getDailyChallengeCopy } from "@/lib/i18n/dailyChallenge";
@@ -110,9 +110,9 @@ function Route({ clubs, matchNames, outcome }: { clubs: string[]; matchNames: st
 
   const route = box && box.w > 0 ? careerRoute(clubs.length + 1, box.w, box.h) : null;
   const travel = 0.2 + clubs.length * (STOP_MS / 1000);
-  const small = (route?.rowHeight ?? 120) < 96;
+  const small = (route?.rowHeight ?? 120) < 132;
   return (
-    <div ref={measure} className="relative min-h-[190px] w-full flex-1 overflow-hidden rounded-[28px] bg-[var(--navy-soft)] max-lg:max-h-[460px]">
+    <div ref={measure} style={{ "--route": `${Math.ceil((clubs.length + 1) / (clubs.length < 9 ? 3 : 4)) * 124}px` } as CSSProperties} className="relative min-h-[190px] max-lg:min-h-[max(190px,var(--route))] w-full flex-1 overflow-hidden rounded-[28px] bg-[var(--navy-soft)] max-lg:max-h-[460px]">
       {route && (
         <svg aria-hidden className="absolute inset-0 size-full" fill="none">
           <g stroke="#fff" strokeOpacity="0.09" strokeWidth="3">

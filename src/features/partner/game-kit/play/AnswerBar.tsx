@@ -19,9 +19,10 @@ export function AnswerBar({ value, onChange, onSubmit, placeholder, submitLabel,
   inputRef?: Ref<HTMLInputElement>;
   testId?: string;
 }) {
+  const send = () => { if (!waiting && value.trim()) onSubmit(); };
   return (
     // The shake restarts by alternating between two equal keyframe lists, so the field keeps its focus.
-    <motion.form onSubmit={(event) => { event.preventDefault(); if (value.trim()) onSubmit(); }} animate={miss === 0 ? { x: 0 } : { x: miss % 2 ? [0, -9, 8, -5, 3, 0] : [0, -9, 8, -5, 3, 0.01] }} transition={{ duration: 0.34 }} className="relative w-full shrink-0">
+    <motion.form onSubmit={(event) => { event.preventDefault(); send(); }} animate={miss === 0 ? { x: 0 } : { x: miss % 2 ? [0, -9, 8, -5, 3, 0] : [0, -9, 8, -5, 3, 0.01] }} transition={{ duration: 0.34 }} className="relative w-full shrink-0">
       <input
         ref={inputRef}
         data-testid={testId}
@@ -36,7 +37,7 @@ export function AnswerBar({ value, onChange, onSubmit, placeholder, submitLabel,
         onKeyDown={(event) => {
           if (composingAnswer(event) || event.key !== "Enter") return;
           event.preventDefault();
-          if (value.trim()) onSubmit();
+          send();
         }}
         className="h-16 w-full rounded-[20px] bg-[var(--cream)] pl-5 pr-[72px] text-lg font-bold text-[var(--navy)] outline-none placeholder:text-[var(--navy)]/55 focus-visible:ring-4 focus-visible:ring-[var(--sun)]/60 disabled:opacity-60"
       />

@@ -96,7 +96,10 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
         report(state);
         return;
       }
-      if (dealNext) setPhase(state.current ? "deal" : "result");
+      if (dealNext) {
+        setGuessText("");
+        setPhase(state.current ? "deal" : "result");
+      }
     },
     [report],
   );
@@ -178,6 +181,8 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
           return;
         }
         setShown(null);
+        // A name typed while the last answer was on its way is not for this card.
+        setGuessText("");
         setPhase("deal");
       }, solved ? 1600 : 2400);
     },

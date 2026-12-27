@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, Play } from "lucide-react";
@@ -24,7 +24,7 @@ export function nextPartnerGame(games: PartnerGameTile[], gameId: PartnerGameId)
 }
 
 /** "+N points" once the server has scored the play; delivery to Freecroco happens server-side (contract §6). */
-export function PartnerPlayResult({ gameId, play, games }: { gameId: PartnerGameId; play: PartnerFinishedPlay; games: PartnerGameTile[] }) {
+export function PartnerPlayResult({ gameId, play, games, resetsAt }: { gameId: PartnerGameId; play: PartnerFinishedPlay; games: PartnerGameTile[]; resetsAt?: string }) {
   const { locale } = useLocale();
   const partnerLocale = toPartnerLocale(locale);
   const copy = partnerCopy(partnerLocale);
@@ -34,8 +34,10 @@ export function PartnerPlayResult({ gameId, play, games }: { gameId: PartnerGame
   const mood = play.score === 0 ? "zero" : share !== null && share >= 0.6 ? "great" : "some";
   const next = nextPartnerGame(games, gameId);
   const solos = games.filter((g) => g.gameId !== "ranked" && g.available && g.playsLimit > 0);
-  // This play may not be in the list yet: its own game counts as done.
-  const done = solos.filter((g) => g.gameId === gameId || g.lastResult !== null || partnerTileState(g) === "done").length;
+  // This play may not be in the list yet: its own game counts as done, until the next day begins.
+  const [day] = useState(resetsAt);
+  const today = !day || day === resetsAt;
+  const done = solos.filter((g) => (today && g.gameId === gameId) || g.lastResult !== null || partnerTileState(g) === "done").length;
 
   useEffect(() => { playSfx(mood === "zero" ? "gameZero" : mood === "great" ? "gameWin" : "gameBank"); }, [mood]);
 

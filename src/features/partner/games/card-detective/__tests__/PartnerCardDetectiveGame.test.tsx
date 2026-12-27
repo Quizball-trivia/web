@@ -97,6 +97,26 @@ describe("PartnerCardDetectiveGame", () => {
     expect((screen.getByTestId("cd-give-up") as HTMLButtonElement).disabled).toBe(false);
   }, 15_000);
 
+  it("does not carry a name typed for the last card over to the next one", async () => {
+    const card = { name: "Revealed Name", editionLabel: "FC 24", overall: 90, position: "ST", nation: "Testland", nationCode: "tl", league: "L", club: "C", stats: { pac: 1, sho: 2, pas: 3, dri: 4, def: 5, phy: 6 }, faceUrl: null };
+    const { calls } = setup({
+      "GET current": { play: state() },
+      "POST guess": { correct: true, state: state({ version: 1, index: 1, score: 100, current: { ...state().current!, ref: "ffffffffffffffff" }, resolved: [{ ref: "a1b2c3d4e5f60718", solved: true, points: 100, card }] }) },
+    });
+    await dealt();
+    const input = () => screen.getByTestId("cd-guess-input") as HTMLInputElement;
+    fireEvent.change(input(), { target: { value: "First" } });
+    fireEvent.submit(input().closest("form")!);
+    // Typed, and sent with Enter, before the answer is back.
+    fireEvent.change(input(), { target: { value: "Second" } });
+    fireEvent.keyDown(input(), { key: "Enter" });
+    expect(input().value).toBe("Second");
+    await screen.findAllByText(/Revealed Name/);
+    await waitFor(() => expect(input().value).toBe(""), { timeout: 4000 });
+    await dealt();
+    expect(calls.filter((c) => c.method === "POST")).toHaveLength(1);
+  }, 15_000);
+
   it("reports the server's score when the last card resolves", async () => {
     const card = { name: "Revealed Name", editionLabel: "FC 24", overall: 90, position: "ST", nation: "Testland", nationCode: "tl", league: "L", club: "C", stats: { pac: 1, sho: 2, pas: 3, dri: 4, def: 5, phy: 6 }, faceUrl: null };
     const { onFinished } = setup({
