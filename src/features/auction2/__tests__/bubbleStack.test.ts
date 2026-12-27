@@ -37,6 +37,14 @@ describe('placeSaid', () => {
     expect(placeSaid([line(1)], [{ key: 'mine', lift: 0, boxes: [line(0), note] }])).toEqual({ lift: 103, gone: [] });
   });
 
+  it('does not let a taller line run into the tail hanging over it', () => {
+    const tail: SaidBox = { left: 68, right: 84, top: 440, bottom: 456 };
+    const raised: Said = { key: 'up', lift: 68, boxes: [line(0, 52), tail] };
+    expect(placeSaid([line(0, 52)], [raised])).toEqual({ lift: 0, gone: [] });
+    expect(placeSaid([line(0, 60)], [raised])).toEqual({ lift: 0, gone: ['up'] });
+    expect(placeSaid([line(1, 60)], [raised])).toEqual({ lift: 0, gone: [] });
+  });
+
   it('stays on the screen', () => {
     const low: SaidBox = { left: 0, right: 136, top: 20, bottom: 72 };
     expect(placeSaid([low], [{ key: 'a', lift: 0, boxes: [low] }])).toEqual({ lift: 0, gone: ['a'] });

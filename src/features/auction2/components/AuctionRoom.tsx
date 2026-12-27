@@ -154,10 +154,12 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const root = useRef<HTMLDivElement | null>(null);
   const reacts = useRef<(HTMLDivElement | null)[]>([]);
   /** What is being said, the oldest first, and how far up each is, and whether it has made way for a newer one. */
-  const lifts = useRef(new Map<string, { lift: number; gone: boolean }>());
+  const lifts = useRef(new Map<string, { lift: number; gone: boolean; width: number }>());
   const [madeWay, setMadeWay] = useState<string[]>([]);
   const charges = useRef<(HTMLDivElement | null)[]>([]);
   const shownReactions = useShownReactions(reactions, REACTION_SHOWN_MS).filter((entry) => !madeWay.includes(entry.key));
+  const spoken = useRef<string[]>([]);
+  useEffect(() => { spoken.current = shownReactions.map((entry) => entry.key); });
   const display = useRef<HTMLDivElement | null>(null);
   const squadBoard = useRef<HTMLDivElement | null>(null);
   const els = useRef<(FullBodyEls | null)[]>([]);
@@ -344,13 +346,14 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       // A reaction floats over the manager's head, on the side his bid is not called from.
       const react = reacts.current[index];
       if (react) {
+        // (The last: one he sent before it may still be fading out.)
+        const said = react.lastElementChild as HTMLElement | null;
         // (A long line at the end of the row stays on the screen.)
         const half = react.offsetWidth / 2 + 6;
         const overHead = Math.min(Math.max(head.x, half), Math.max(half, (root.current?.clientWidth ?? 1e4) - half));
         // Beside his head where the board leaves no room above it; a line is too wide for that, and goes over the board.
-        const line = isEmoteLine(react.firstElementChild?.getAttribute('data-auction-reaction') ?? '');
+        const line = isEmoteLine(said?.dataset.auctionReaction ?? '');
         const beside = layout.squad !== null && !line;
-        const said = react.lastElementChild as HTMLElement | null;
         const height = said?.offsetHeight ?? 0;
         const x = beside ? head.x + (feet.y - head.y) * 0.2 : overHead;
         const bottom = beside ? head.y - (feet.y - head.y) * 0.02 + height / 2 : head.y - (feet.y - head.y) * 0.16;
@@ -358,6 +361,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         react.style.transform = `translate3d(${x.toFixed(1)}px, ${bottom.toFixed(1)}px, 0) translate(${beside ? '0' : '-50%'}, -100%)`;
         if (said) {
           const boxes: SaidBox[] = [{ left, right: left + said.offsetWidth, top: bottom - height, bottom, tail: line ? BUBBLE_TAIL : 0 }];
+          if (line) boxes.push({ left: x - 8, right: x + 8, top: bottom, bottom: bottom + BUBBLE_TAIL });
           const note = said.querySelector<HTMLElement>('[data-emote-language-note]');
           if (note) boxes.push({ left, right: left + note.offsetWidth, top: bottom - height - note.offsetHeight - 4, bottom: bottom - height });
           saying.push({ el: react, key: said.dataset.reactionKey ?? '', x, bottom, beside, boxes });
@@ -367,14 +371,15 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     // Neighbours stand closer together than a line is wide: whoever speaks second is put above the first.
     for (const key of [...lifts.current.keys()]) if (!saying.some((entry) => entry.key === key)) lifts.current.delete(key);
     const order = [...lifts.current.keys()];
-    const age = (key: string) => { const at = order.indexOf(key); return at < 0 ? order.length : at; };
+    const age = (key: string) => (lifts.current.has(key) ? order.indexOf(key) : order.length + spoken.current.indexOf(key));
+    const width = root.current?.clientWidth ?? 0;
     let said: Said[] = [];
     for (const { el, key, x, bottom, beside, boxes } of saying.sort((a, b) => age(a.key) - age(b.key))) {
-      // (Settled once: it does not drop when the line under it goes.)
+      // (Settled once: it does not drop when the line under it goes. A turned phone settles it again.)
       let at = lifts.current.get(key);
-      if (!at) {
+      if (!at || (!at.gone && at.width !== width)) {
         const { lift, gone } = placeSaid(boxes, said);
-        at = { lift, gone: false };
+        at = { lift, gone: false, width };
         lifts.current.set(key, at);
         said = said.filter((entry) => !gone.includes(entry.key));
         for (const old of gone) lifts.current.get(old)!.gone = true;
