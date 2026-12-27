@@ -29,6 +29,8 @@ export interface RoomStage {
   insetBottom: number;
   /** Screen space the header and the clock cover at the top. */
   insetTop?: number;
+  /** How much of insetBottom is the squad strip. It stands in for the squad on the wall, so it has no say in the room's shape: the two would take turns. */
+  insetStrip?: number;
   /** Height of the name plates under the managers' feet, kept clear of the controls. */
   labelReserve?: number;
   leader: number;
@@ -85,9 +87,10 @@ function Rig({ stage, count }: { stage: RefObject<RoomStage>; count: number }) {
     const bottom = s.insetBottom + (s.labelReserve ?? 0);
     const availW = Math.max(120, size.width - s.insetRight - 16);
     const availH = Math.max(120, size.height - top - bottom);
-    const tall = (size.width - s.insetRight) / Math.max(1, size.height - s.insetBottom) < WIDE_ROOM;
+    const strip = s.insetStrip ?? 0;
+    const tall = (size.width - s.insetRight) / Math.max(1, size.height - s.insetBottom + strip) < WIDE_ROOM;
     // The squad hangs on the wall only when it would be big enough to read.
-    const short = !tall && availH < 400;
+    const short = !tall && availH + strip < 400;
     const shape: RoomShape = tall ? 'tall' : short ? 'short' : 'wide';
     if (seated.current?.key !== `${count}:${shape}`) seated.current = { key: `${count}:${shape}`, seating: roomSeating(count, shape) };
     const { spots, layout, lectern: lecternAt, gallery: galleryAt } = seated.current.seating;
