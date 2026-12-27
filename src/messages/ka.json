@@ -906,6 +906,7 @@
     "bigEuropeanClubs": "ევროპის დიდი კლუბები",
     "noClub": "კლუბი არ მყავს",
     "clubsNotLoaded": "კლუბები არ ჩაიტვირთა. სცადე თავიდან.",
+    "clubOnceAMonth": "ახალი კლუბის არჩევა 30 დღეში ერთხელ შეგიძლია.",
     "usernameTaken": "ეს სახელი უკვე დაკავებულია. სცადეთ სხვა.",
     "toastWelcome": "მოგესალმება QuizBall!",
     "toastWelcomeDescription": "შენი საფეხბურთო თავგადასავალი ახლა იწყება!",

@@ -677,6 +677,7 @@
     "bigEuropeanClubs": "Grandes de Europa",
     "noClub": "No tengo club",
     "clubsNotLoaded": "No se han cargado los clubes. Inténtalo de nuevo.",
+    "clubOnceAMonth": "Puedes elegir un club nuevo una vez cada 30 días.",
     "usernameTaken": "Este nombre ya está en uso. Prueba otro.",
     "toastWelcome": "¡Bienvenido a QuizBall!",
     "toastWelcomeDescription": "¡Tu viaje en la trivia de fútbol comienza ahora!",

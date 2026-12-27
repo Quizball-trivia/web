@@ -4,13 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import { Check, Search } from "lucide-react";
 
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { CountryFlag } from "@/components/CountryFlag";
 import { useLocale } from "@/contexts/LocaleContext";
-import { clubName, foldName, type ClubNames } from "@/features/onboarding/clubSearch";
+import { clubCountryName, clubName, foldName, type ClubNames } from "@/features/onboarding/clubSearch";
 import { useGrowingList } from "@/hooks/useGrowingList";
 import type { LeaderboardStanding } from "@/lib/domain/leaderboard";
 import { cn } from "@/lib/utils";
-import { SHOW_PLAYER_COUNTS, clubOf } from "../boards";
-import { BoardBadge, boardName } from "./BoardBadge";
+import { SHOW_PLAYER_COUNTS, clubOf, countryLabel } from "../boards";
+import { BoardBadge } from "./BoardBadge";
 
 interface BoardPickerProps {
   kind: "country" | "club" | null;
@@ -34,7 +35,7 @@ export function BoardPicker({ kind, standings, selected, mine, catalogue, points
     if (kind !== "club" || names) return;
     let gone = false;
     // Without them the list shows and finds the English names.
-    import("@/data/fan-club-names.json").then((file) => { if (!gone) setNames(file.default as unknown as ClubNames); }, () => {});
+    import("@/data/club-names/all").then((file) => { if (!gone) setNames(file.default); }, () => {});
     return () => { gone = true; };
   }, [kind, names]);
 
@@ -42,8 +43,8 @@ export function BoardPicker({ kind, standings, selected, mine, catalogue, points
     if (!kind) return [];
     const named = (key: string) => {
       const club = kind === "club" ? clubOf(key) : null;
-      const name = club ? clubName(club, names, locale) : boardName(kind, key, locale);
-      return { name, words: [name, ...(club ? [club.value, ...(names?.[club.id] ?? [])] : [])].map(foldName) };
+      const name = club ? clubName(club, names, locale) : kind === "country" ? countryLabel(key, locale) : key;
+      return { name, country: club?.countryCode ?? null, words: [name, ...(club ? [club.value, ...(names?.[club.id] ?? [])] : [])].map(foldName) };
     };
     const needle = foldName(query);
     const ranked = new Set(standings.map((row) => row.key));
@@ -51,10 +52,14 @@ export function BoardPicker({ kind, standings, selected, mine, catalogue, points
       .filter((key) => !ranked.has(key))
       .map((key) => ({ key, rank: null as number | null, score: null as number | null, players: null as number | null, ...named(key) }))
       .sort((a, b) => a.name.localeCompare(b.name, locale));
-    return [
+    const all = [
       ...standings.map((row) => ({ key: row.key, rank: row.rank as number | null, score: row.score as number | null, players: row.players as number | null, ...named(row.key) })),
       ...unranked,
-    ].filter((row) => !needle || row.words.some((words) => words.includes(needle)) || row.key.toLowerCase() === needle);
+    ];
+    const times = new Map<string, number>();
+    for (const row of all) times.set(row.name, (times.get(row.name) ?? 0) + 1);
+    // Two clubs of one name (Nacional, Racing Club) are told apart by their country.
+    return all.map((row) => ({ ...row, country: times.get(row.name)! > 1 ? row.country : null })).filter((row) => !needle || row.words.some((words) => words.includes(needle)) || row.key.toLowerCase() === needle);
   }, [kind, standings, catalogue, query, locale, names]);
   const mineRow = rows.find((row) => row.key === mine);
   const { count, more, scroller, end } = useGrowingList(rows.length, `${kind} ${query}`);
@@ -77,7 +82,10 @@ export function BoardPicker({ kind, standings, selected, mine, catalogue, points
         <span className="text-center text-sm font-black tabular-nums text-white/50">{row.rank === null ? "–" : `#${row.rank}`}</span>
         <span className="flex items-center justify-center"><BoardBadge kind={kind ?? "country"} value={row.key} /></span>
         <span className="min-w-0">
-          <span className="block truncate text-[13px] font-black uppercase tracking-wide text-white">{row.name}</span>
+          <span className="flex items-center gap-1.5 text-[13px] font-black uppercase tracking-wide text-white">
+            <span className="truncate">{row.name}</span>
+            {row.country && <><CountryFlag code={row.country} className="h-3 w-4 shrink-0" /><span className="sr-only">{clubCountryName(row.country, locale)}</span></>}
+          </span>
           {SHOW_PLAYER_COUNTS && row.players !== null && (
             <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-white/45">
               {t("leaderboard.pickerPlayers", { n: row.players.toLocaleString() })}

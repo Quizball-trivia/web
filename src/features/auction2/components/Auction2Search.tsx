@@ -18,6 +18,7 @@ import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { useMyCosmetics } from '@/features/play-redesign/cosmetics/quizMatchItems';
 import { ballImage, portraitBall } from '@/features/zone-match/zoneMatch.ballSkin';
 import { CountryFlag } from '@/components/CountryFlag';
+import { CrestDisc } from '@/components/shared/CrestDisc';
 import { useHideRank } from '@/contexts/HideRankContext';
 import { onlineCopy } from '@/features/online-kit/copy';
 import { KarmaBadge } from '@/features/karma/KarmaParts';
@@ -103,8 +104,7 @@ function SeatCard({ number, info, color, ranked }: { number: number; info: Searc
       {(info.country || club) && (
         <div className="flex items-center justify-center font-semibold normal-case" style={{ fontSize: u(13), marginTop: u(6), gap: u(6) }}>
           {info.country && <CountryFlag code={info.country} style={{ width: '1.65em', height: '1.15em' }} />}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {club && <><img src={club.logo} alt="" className="shrink-0 rounded-full bg-white object-contain" style={{ width: u(20), height: u(20), padding: 1 }} /><span className="truncate">{club.label}</span></>}
+          {club && <><CrestDisc src={club.logo} style={{ width: u(20), height: u(20) }} /><span className="truncate">{club.label}</span></>}
         </div>
       )}
       {ranked && (tier || info.rp != null || placement) && (

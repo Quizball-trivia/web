@@ -82,7 +82,7 @@ describe('LeaderboardScreen boards', () => {
     const tabs = await screen.findByRole('tablist', { name: 'Choose a board' });
     await user.click(within(tabs).getByRole('tab', { name: /Club/ }));
     await waitFor(() => expect(getBoardMock).toHaveBeenCalledWith('ranked', { kind: 'club', club: 'fc-barcelona' }, 50, 0, undefined));
-    expect(await screen.findByRole('heading', { name: /Top FC Barcelona fans/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Top Barcelona fans/i })).toBeInTheDocument();
     await waitFor(() => expect(nav.replace).toHaveBeenLastCalledWith('/leaderboard?board=club&club=fc-barcelona', { scroll: false }));
   });
 

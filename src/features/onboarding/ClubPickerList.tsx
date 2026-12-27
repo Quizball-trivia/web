@@ -6,15 +6,13 @@ import { Check, Search } from "lucide-react";
 import { CountryFlag } from "@/components/CountryFlag";
 import { CrestDisc } from "@/components/shared/CrestDisc";
 import { useLocale } from "@/contexts/LocaleContext";
-import fanClubNames from "@/data/fan-club-names.json";
+import NAMES from "@/data/club-names/all";
 import { useGrowingList } from "@/hooks/useGrowingList";
 import { selectableClubs, type Club } from "@/lib/clubs";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
-import { clubCountryName, clubName, groupClubs, indexClubs, searchClubs, type ClubNames } from "./clubSearch";
+import { clubCountryName, clubName, groupClubs, indexClubs, searchClubs } from "./clubSearch";
 import { useHomeCountry } from "./useHomeCountry";
-
-const NAMES = fanClubNames as unknown as ClubNames;
 
 type Row = { key: string; club: Club } | { key: string; heading: string; flag?: string };
 
@@ -108,6 +106,3 @@ const ClubRow = memo(function ClubRow({ club, name, country, picked, onPick }: C
     </button>
   );
 });
-
-/** The picked club's name in the player's language, once this file is here. */
-export const pickedClubName = (club: Club, locale: Parameters<typeof clubName>[2]) => clubName(club, NAMES, locale);

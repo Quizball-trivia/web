@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import clubsData from '@/data/clubs.json';
 import fanClubs from '@/data/fan-clubs.json';
-import fanClubNames from '@/data/fan-club-names.json';
+import registryLetters from '@/data/club-letters.json';
+import { clubOf } from '@/features/leaderboard/boards';
+import names from '@/data/club-names/all';
 import { foldName } from '@/features/onboarding/clubSearch';
-import { findClubByName, getClub, getRegistryClub, selectableClubs } from '../clubs';
+import { clubShield, contrast, letterColour, lettersFromName } from '../clubShield';
+import { SHIELD_LETTERS } from '../clubShieldLetters';
+import { clubLetters, findClubByName, getClub, getRegistryClub, selectableClubs } from '../clubs';
 
-const names = fanClubNames as Record<string, string[]>;
 const rows = fanClubs as string[][];
 const SCRIPT: Record<number, RegExp> = { 1: /[\u10d0-\u10ff]/, 4: /[а-яё]/i, 8: /[α-ωά-ώ]/i, 11: /[\u0600-\u06ff]/ };
 
@@ -57,5 +60,65 @@ describe('fan clubs', () => {
         seen.set(shown, id);
       }
     }
+  });
+});
+
+/** Every club of the picker; a club of the first list has letters only, its picture is its crest. */
+const lettered = selectableClubs(null).map((club) => ({ club, letters: clubLetters(club.id) }));
+const plainText = (text: string) =>
+  text.replace(/[øłıđßæ]/gi, (c) => ({ ø: 'o', ł: 'l', ı: 'i', đ: 'd', ß: 'ss', æ: 'ae' })[c.toLowerCase()] ?? c)
+    .normalize('NFD').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const inOrder = (letters: string, text: string) => {
+  let at = 0;
+  for (const letter of plainText(text)) if (letter === letters[at]) at += 1;
+  return at === letters.length;
+};
+
+describe('club shields', () => {
+  it('carry one to three letters of the club\u2019s own name', () => {
+    expect(Object.keys(registryLetters)).toEqual(expect.arrayContaining(clubsData.filter((row) => !row.hidden).map((row) => row.id)));
+    for (const { club, letters } of lettered) {
+      expect(letters, club.id).toMatch(/^[A-Z0-9]{1,3}$/);
+      for (const letter of letters) expect(SHIELD_LETTERS[letter], letter).toBeDefined();
+      const spelled = [club.value, names[club.id][0], ...names[club.id][12].split('|')];
+      expect(spelled.some((name) => inOrder(letters, name)), `${club.value}: ${letters}`).toBe(true);
+    }
+  });
+
+  it('are the same for a club\u2019s id, its stored name and its hidden twin', () => {
+    for (const { club, letters } of lettered) expect(clubLetters(club.value), club.value).toBe(letters);
+    for (const row of clubsData) {
+      const shown = clubOf(row.id);
+      if (shown) expect(clubLetters(row.id), row.id).toBe(clubLetters(shown.id));
+    }
+  });
+
+  it('never give two clubs of one country the same letters, so never the same letters and colours', () => {
+    const seen = new Map<string, string>();
+    for (const { club, letters } of lettered) {
+      const key = `${club.countryCode} ${letters}`;
+      expect(seen.get(key), `${key}: ${club.value}`).toBeUndefined();
+      seen.set(key, club.value);
+    }
+    const drawn = selectableClubs(null).filter((club) => club.shield).map((club) => `${club.countryCode} ${club.logo}`);
+    expect(new Set(drawn).size).toBe(rows.length);
+  });
+
+  it('write the letters in a colour that can be read on the shield', () => {
+    for (const [id, , , first, second] of rows) expect(contrast(first, letterColour(first, second)), id).toBeGreaterThanOrEqual(3);
+  });
+
+  it('draw the letters themselves, with no text that needs a font', () => {
+    const src = decodeURIComponent(clubShield({ first: '#0B4DA2', second: '#FFFFFF', letters: 'QZX' }));
+    expect(src).not.toContain('<text');
+    for (const letter of 'QZX') expect(src).toContain(SHIELD_LETTERS[letter][1]);
+    expect(clubShield({ first: '#0B4DA2', second: '#FFFFFF', letters: 'QZX' })).not.toBe(clubShield({ first: '#0B4DA2', second: '#FFFFFF', letters: 'QZY' }));
+  });
+
+  it('find letters for a club outside the list', () => {
+    expect(lettersFromName('FC Northwick')).toBe('NOR');
+    expect(lettersFromName('Østvik Harbour Rovers')).toBe('OHR');
+    expect(clubLetters('Zorvik')).toBe('ZOR');
+    expect(lettersFromName('FC')).toBe('FC');
   });
 });

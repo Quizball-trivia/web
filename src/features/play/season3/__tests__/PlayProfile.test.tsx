@@ -36,6 +36,7 @@ vi.mock("@/features/profile/components/AvatarPicker", () => ({
     return props.open ? <div data-avatar-picker /> : null;
   },
 }));
+vi.mock("@/hooks/useClubNames", () => ({ useClubNames: () => (club: string) => (club === "dinamo" ? "Dinamo Tbilisi" : club === "plain" ? "Plain FC" : club) }));
 vi.mock("@/lib/clubs", () => ({
   getClub: (id: string) => (id === "dinamo" ? { label: "Dinamo Tbilisi", logo: "https://example.test/dinamo.png" } : id === "plain" ? { label: "Plain FC", logo: "" } : undefined),
 }));

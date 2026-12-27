@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type ComponentProps } from "react";
+import { useRef, useState, type ComponentProps } from "react";
 import { toast } from "sonner";
 import { storage, STORAGE_KEYS } from "@/utils/storage";
 import { OnboardingFlow } from "@/features/onboarding/OnboardingFlow";
@@ -27,6 +27,8 @@ export default function OnboardingPage() {
   const setAuthenticated = useAuthStore((state) => state.setAuthenticated);
   const user = useAuthStore((state) => state.user);
   const phoneAuthAvailability = useGeorgianPhoneAuthAvailability();
+  // A first try may have saved a club and then failed to finish; the account here does not know it yet.
+  const savedClub = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [usernameError, setUsernameError] = useState<string | null>(null);
   const [showMobileVerification, setShowMobileVerification] = useState(false);
@@ -67,9 +69,11 @@ export default function OnboardingPage() {
         nickname: data.username?.trim() || undefined,
         avatar_url: null,
         avatar_customization: selectedAvatarCustomization,
-        favorite_club: data.favoriteClub || undefined,
+        // "I have no club" also takes back one saved by a sign-up that was never finished.
+        favorite_club: data.favoriteClub || (user?.favorite_club || savedClub.current ? null : undefined),
         preferred_language: data.preferredLanguage === undefined ? undefined : data.preferredLanguage,
       });
+      if (data.favoriteClub) savedClub.current = true;
 
       const eligibleForMobileVerification = Boolean(
         user &&

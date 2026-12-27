@@ -1,6 +1,8 @@
 import { Shield } from "lucide-react";
 
 import { CountryFlag } from "@/components/CountryFlag";
+import { useLocale } from "@/contexts/LocaleContext";
+import { useClubNames } from "@/hooks/useClubNames";
 import { cn } from "@/lib/utils";
 import { clubOf, countryLabel } from "../boards";
 import { CrestDisc } from "@/components/shared/CrestDisc";
@@ -21,6 +23,9 @@ export function BoardBadge({ kind, value, className }: BoardBadgeProps) {
   return <CrestDisc src={club.logo} className={cn("size-7", className)} />;
 }
 
-export function boardName(kind: "country" | "club", value: string, locale: string): string {
-  return kind === "country" ? countryLabel(value, locale) : clubOf(value)?.label ?? value;
+/** Names a board's country or club in the player's language. `kind`: which board is open; null or "global" when none. */
+export function useBoardName(kind: "country" | "club" | "global" | null): (kind: "country" | "club", value: string) => string {
+  const { locale } = useLocale();
+  const clubName = useClubNames(kind === "club");
+  return (of, value) => (of === "country" ? countryLabel(value, locale) : clubName(value));
 }

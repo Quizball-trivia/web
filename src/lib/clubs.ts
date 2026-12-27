@@ -1,8 +1,9 @@
 import clubsData from '@/data/clubs.json';
 import crestFileList from '@/data/club-crest-files.json';
 import crestIndex from '@/data/club-crest-index.json';
+import registryLetters from '@/data/club-letters.json';
 import fanClubsData from '@/data/fan-clubs.json';
-import { clubShield, type ShieldPattern } from '@/lib/clubShield';
+import { clubShield, lettersFromName, type ShieldLook, type ShieldPattern } from '@/lib/clubShield';
 
 export interface Club {
   id: string;
@@ -23,6 +24,8 @@ export interface Club {
   hidden?: boolean;
   /** When set, only this user may see/choose this club in the picker. */
   restrictedToUserId?: string;
+  /** A club without a crest of its own here: how its shield (`logo`) is drawn. */
+  shield?: ShieldLook;
 }
 
 /** Raw club rows store the crest as a bare filename (e.g. "arsenal.webp"). */
@@ -62,15 +65,16 @@ const COUNTRY_CODES: Record<string, string> = {
 for (const club of clubs) club.countryCode = COUNTRY_CODES[club.country];
 
 /**
- * Clubs a fan can pick that have no crest of their own here: [id, stored value, country code, colour, colour, pattern].
+ * Clubs a fan can pick that have no crest of their own here: [id, stored value, country code, colour, colour, pattern, letters].
  * Kept apart from `clubs`, so the games' lookup of a crest by club name (findClubByName) never lands on a drawn shield.
  * An id that starts with "wl-" is the one its club board already has.
  */
-const fanClubs: Club[] = (fanClubsData as [string, string, string, string, string, ShieldPattern][]).map(
-  ([id, value, countryCode, first, second, pattern]) => ({
+const fanClubs: Club[] = (fanClubsData as [string, string, string, string, string, ShieldPattern, string][]).map(
+  ([id, value, countryCode, first, second, pattern, letters]) => ({
     id, label: value, value, country: countryCode, countryCode, primaryColor: first,
+    shield: { first, second, pattern, letters },
     // Drawn when shown: over a thousand shields would slow the start of every page that knows clubs.
-    get logo() { return clubShield(first, second, pattern); },
+    get logo() { return clubShield({ first, second, pattern, letters }); },
   }),
 );
 const fanById = new Map<string, Club>(fanClubs.map((c) => [c.id, c]));
@@ -101,7 +105,13 @@ export function getClub(idOrValue: string | null | undefined): Club | null {
   return fanById.get(idOrValue) ?? fanByValue.get(idOrValue.toLowerCase()) ?? getRegistryClub(idOrValue);
 }
 
-/** The same without the drawn shields: only clubs of the crest registry. */
+/** One to three letters for a club's shield, by id or name; different for every club of a country in our list. */
+export function clubLetters(idOrName: string): string {
+  const club = getClub(idOrName);
+  return club?.shield?.letters ?? (registryLetters as Record<string, string>)[club?.id ?? ''] ?? lettersFromName(club?.value ?? idOrName);
+}
+
+/** getClub without the drawn shields: only clubs of the crest registry. */
 export function getRegistryClub(idOrValue: string | null | undefined): Club | null {
   if (!idOrValue) return null;
   const direct = byId.get(idOrValue) ?? byValue.get(idOrValue.toLowerCase());

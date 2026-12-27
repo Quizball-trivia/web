@@ -677,6 +677,7 @@
     "bigEuropeanClubs": "أندية أوروبا الكبرى",
     "noClub": "ليس لديّ نادٍ مفضل",
     "clubsNotLoaded": "تعذّر تحميل الأندية. حاول مرة أخرى.",
+    "clubOnceAMonth": "يمكنك اختيار نادٍ جديد مرة كل 30 يومًا.",
     "usernameTaken": "اسم المستخدم هذا محجوز بالفعل. جرّب اسمًا آخر.",
     "toastWelcome": "مرحبًا بك في QuizBall!",
     "toastWelcomeDescription": "تبدأ الآن رحلتك في عالم أسئلة كرة القدم!",

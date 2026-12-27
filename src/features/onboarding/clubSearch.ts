@@ -2,7 +2,7 @@ import { KA_COUNTRIES } from "@/lib/i18n/kaCountries";
 import type { Locale } from "@/lib/i18n/locale-config";
 import type { Club } from "@/lib/clubs";
 
-/** The order of the names in fan-club-names.json; a last text holds the short names people use, split by "|". */
+/** The order of the names in data/club-names/all; a last text holds the short names people use, split by "|". */
 export const NAME_ORDER: readonly Locale[] = ["en", "ka", "es", "tr", "ru", "pt", "de", "fr", "el", "it", "id", "ar"];
 /** Club id → its names. An empty name is the same as the English one. The clubs come best known first. */
 export type ClubNames = Readonly<Record<string, readonly string[]>>;

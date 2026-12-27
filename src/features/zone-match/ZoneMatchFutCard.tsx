@@ -864,8 +864,8 @@ export const FutCard = memo(function FutCard({
 
           {!bare && !mystery && club && (
             <div
-              className="absolute grid place-items-center rounded-full bg-white shadow-md"
-              style={{ right: width * CORNER_X, top: height * CORNER_Y, transform: 'translate(50%, -50%) translateZ(22px)', width: s(0.18), height: s(0.18), padding: s(0.015) }}
+              className={cn('absolute grid place-items-center rounded-full', !club.shield && 'bg-white shadow-md')}
+              style={{ right: width * CORNER_X, top: height * CORNER_Y, transform: 'translate(50%, -50%) translateZ(22px)', width: s(0.18), height: s(0.18), padding: club.shield ? 0 : s(0.015) }}
               data-fut-club={seat.clubId}
               title={club.label}
             >

@@ -10,6 +10,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { CardAnimationControl } from "@/features/card-animations/CardAnimationControl";
 import ClubSelect from "@/features/onboarding/ClubSelect";
 import { countryLabel } from "@/features/leaderboard/boards";
+import { useClubNames } from "@/hooks/useClubNames";
 import { isSupportedLocale } from "@/lib/i18n/locale-config";
 import { cn } from "@/lib/utils";
 import { card, FoldSection } from "./sections";
@@ -26,12 +27,22 @@ export function PreferencesCard({
   country: string | null;
   favoriteClub: string | null;
   preferredLanguage: string | null;
-  onClubChange?: (club: string) => Promise<void> | void;
+  /** Null: no club any more. */
+  onClubChange?: (club: string | null) => Promise<void> | void;
   onLanguageChange?: (language: string) => Promise<void> | void;
   isUpdating: boolean;
 }) {
   const { t, locale } = useLocale();
   const [editingClub, setEditingClub] = useState(false);
+  const nameOf = useClubNames(!!favoriteClub);
+  const changeClub = async (club: string | null) => {
+    if (club === (favoriteClub || null)) return;
+    try {
+      await onClubChange?.(club);
+    } catch {
+      toast.error(t("profile.failedToUpdateClub"));
+    }
+  };
   return (
     <FoldSection title={t("profileScreen.preferences")} data-profile-preferences>
       <div className={cn(card, "divide-y divide-white/10 px-4")}>
@@ -53,19 +64,13 @@ export function PreferencesCard({
                   startOpen
                   onClose={() => setEditingClub(false)}
                   value={favoriteClub ?? ""}
-                  onChange={async (value) => {
-                    if (value === (favoriteClub ?? "")) return;
-                    try {
-                      await onClubChange?.(value);
-                    } catch {
-                      toast.error(t("profile.failedToUpdateClub"));
-                    }
-                  }}
+                  onChange={changeClub}
+                  onClear={() => changeClub(null)}
                 />
               </div>
             ) : (
               <>
-                <span className="max-w-[150px] truncate font-poppins text-[12px] font-semibold uppercase text-white">{favoriteClub || t("profile.notSet")}</span>
+                <span className="max-w-[150px] truncate font-poppins text-[12px] font-semibold uppercase text-white">{favoriteClub ? nameOf(favoriteClub) : t("profile.notSet")}</span>
                 <button
                   type="button"
                   onClick={() => setEditingClub(true)}

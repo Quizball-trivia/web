@@ -7,12 +7,14 @@ import { CrestDisc } from "@/components/shared/CrestDisc";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { useLocale } from "@/contexts/LocaleContext";
 import { getClub, selectableClubs, type Club } from "@/lib/clubs";
-import type { Locale } from "@/lib/i18n/locale-config";
+import { useClubNames } from "@/hooks/useClubNames";
 import { cn } from "@/lib/utils";
 
 interface ClubSelectProps {
   value: string;
   onChange: (value: string) => void;
+  /** Given: a player with a club can go back to having none, from the foot of the list. */
+  onClear?: () => void;
   /** Opens the list at once (the profile's pencil already asked for it). */
   startOpen?: boolean;
   onClose?: () => void;
@@ -20,15 +22,15 @@ interface ClubSelectProps {
 
 interface ListModule {
   default: ComponentType<{ value: string; onPick: (club: Club) => void }>;
-  pickedClubName: (club: Club, locale: Locale) => string;
 }
 
 let loaded: ListModule | null = null;
-/** The names of 900 clubs in twelve languages: fetched when a player first opens the list. */
+/** The names of 1,300 clubs in twelve languages: fetched when a player first opens the list. */
 const loadList = () => import("./ClubPickerList").then((module) => (loaded = module));
 
-export default function ClubSelect({ value, onChange, startOpen = false, onClose }: ClubSelectProps) {
-  const { t, locale } = useLocale();
+export default function ClubSelect({ value, onChange, onClear, startOpen = false, onClose }: ClubSelectProps) {
+  const { t } = useLocale();
+  const nameOf = useClubNames(value !== "");
   const [open, setOpen] = useState(startOpen);
   const [list, setList] = useState<ListModule | null>(loaded);
   const [failed, setFailed] = useState(false);
@@ -62,7 +64,7 @@ export default function ClubSelect({ value, onChange, startOpen = false, onClose
       >
         {selected && <CrestDisc src={selected.logo} className="size-8" />}
         <span className={cn("min-w-0 flex-1 truncate", !selected && "text-white/75")}>
-          {selected ? <bdi>{list?.pickedClubName(selected, locale) ?? selected.label}</bdi> : t("onboarding.searchAndSelectClub")}
+          {selected ? <bdi>{nameOf(value)}</bdi> : t("onboarding.searchAndSelectClub")}
         </span>
         <ChevronDown className="size-5 shrink-0 text-white/80" aria-hidden />
       </button>
@@ -84,6 +86,19 @@ export default function ClubSelect({ value, onChange, startOpen = false, onClose
             </button>
           ) : (
             <Loader2 className="m-auto size-7 animate-spin text-white/60 motion-reduce:animate-none" aria-hidden />
+          )}
+          {onClear && value && (
+            <div className="shrink-0 border-t border-white/10 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 text-center">
+              <button
+                type="button"
+                onClick={() => { onClear(); hide(); }}
+                data-club-clear
+                className="flex h-11 w-full items-center justify-center rounded-xl font-poppins text-[15px] font-semibold text-white/75 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              >
+                {t("onboarding.noClub")}
+              </button>
+              <p className="font-poppins text-[12px] font-medium text-white/50">{t("onboarding.clubOnceAMonth")}</p>
+            </div>
           )}
         </SheetContent>
       </Sheet>

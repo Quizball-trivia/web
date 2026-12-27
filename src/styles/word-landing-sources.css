@@ -635,6 +635,7 @@
 @source "../features/zone-match/zoneMatch.tifos.ts";
 @source "../features/zone-match/zoneMatch3d.balls.ts";
 @source "../features/zone-match/zoneMatch3d.webgl.ts";
+@source "../hooks/useClubNames.ts";
 @source "../hooks/useGrowingList.ts";
 @source "../hooks/useIsDesktop.ts";
 @source "../hooks/useMobile.ts";
@@ -681,7 +682,9 @@
 @source "../lib/avatars/parts.ts";
 @source "../lib/avatars/teamKits.ts";
 @source "../lib/avatars/usePartTuning.ts";
+@source "../lib/clubNames.ts";
 @source "../lib/clubShield.ts";
+@source "../lib/clubShieldLetters.ts";
 @source "../lib/clubs.ts";
 @source "../lib/config.ts";
 @source "../lib/constants/matches.ts";

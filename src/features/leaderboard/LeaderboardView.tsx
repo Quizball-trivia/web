@@ -26,7 +26,7 @@ import { StandingsBoard } from "./components/StandingsBoard";
 import { BOARD_COUNTRY_CODES } from "./countryCodes";
 import { BOARD_CLUB_IDS } from "./boards";
 import { TopBadge } from "./components/TopBadge";
-import { boardName } from "./components/BoardBadge";
+import { useBoardName } from "./components/BoardBadge";
 import { UserRankStrip } from "./components/UserRankStrip";
 
 const poppinsTitle = {
@@ -108,7 +108,7 @@ export function LeaderboardView(props: LeaderboardViewProps) {
     entries, isError, userEntry, viewerPending = false, boardStanding, groupStanding,
     currentPlayerId, onEntryClick, onSignIn, isEventMode, modeTabs, title: titleOverride, subtitle: subtitleOverride, noBoard = false, playCta,
   } = props;
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
 
   const isAuction = mode === "auction" && !rankLayer;
   const isTicTacToe = mode === "ticTacToe" && !rankLayer;
@@ -121,6 +121,7 @@ export function LeaderboardView(props: LeaderboardViewProps) {
   const accentHex = isEventMode ? "#FF6C0A" : undefined;
 
   const groupKind = scope.kind === "global" ? null : scope.kind;
+  const boardName = useBoardName(groupKind);
   const groupValue = scope.kind === "country" ? scope.country : scope.kind === "club" ? scope.club : null;
   const mine = groupKind === "country" ? myCountry : groupKind === "club" ? myClub : null;
   const isVisitor = !!groupKind && !!groupValue && groupValue !== mine;
@@ -147,9 +148,9 @@ export function LeaderboardView(props: LeaderboardViewProps) {
         // No past season (or the list failed): keep the row the skeleton held, so the board does not jump up. Beside the board card the card holds the row.
         : besideCard ? undefined : <div aria-hidden className="invisible"><SeasonSelectSkeleton /></div>;
   const boardHeading = groupKind === "club" && groupValue
-    ? t("leaderboard.fansHeading", { name: boardName("club", groupValue, locale) })
+    ? t("leaderboard.fansHeading", { name: boardName("club", groupValue) })
     : groupKind === "country" && groupValue
-      ? t("leaderboard.countryHeading", { name: boardName("country", groupValue, locale) })
+      ? t("leaderboard.countryHeading", { name: boardName("country", groupValue) })
       : t("leaderboard.rankings");
 
   return (

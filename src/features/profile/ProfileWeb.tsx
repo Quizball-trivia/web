@@ -46,6 +46,7 @@ import type { RankedProfileResponse } from '@/lib/repositories/ranked.repo';
 import { getTierVisual } from '@/utils/tierVisuals';
 import { RANKED_TIER_BANDS, getNextTierBand } from '@/utils/rankedTier';
 import { useLocale } from '@/contexts/LocaleContext';
+import { useClubNames } from '@/hooks/useClubNames';
 import { useTierLabel } from '@/hooks/useTierLabel';
 import { useActiveEventMode } from '@/lib/hooks/useActiveEventMode';
 
@@ -118,7 +119,8 @@ interface ProfileWebProps {
   nicknameNextChangeAt?: string | null;
   onNameChange?: (newName: string) => Promise<void> | void;
   onAvatarChange?: (avatarUrl: string) => Promise<void> | void;
-  onClubChange?: (club: string) => Promise<void> | void;
+  /** Null: no club any more. */
+  onClubChange?: (club: string | null) => Promise<void> | void;
   onLanguageChange?: (language: string) => Promise<void> | void;
   isUpdating?: boolean;
 }
@@ -179,6 +181,15 @@ export function ProfileWeb({
   const [isAvatarPickerOpen, setIsAvatarPickerOpen] = useState(false);
   const [isSavingAvatar, setIsSavingAvatar] = useState(false);
   const [isEditingClub, setIsEditingClub] = useState(false);
+  const nameOf = useClubNames(!!favoriteClub);
+  const changeClub = async (club: string | null) => {
+    if (club === (favoriteClub || null)) return;
+    try {
+      await onClubChange?.(club);
+    } catch {
+      toast.error(t('profile.failedToUpdateClub'));
+    }
+  };
   const [isMatchesExpanded, setIsMatchesExpanded] = useState(false);
 
   const { visibleMatches, hiddenCount, canExpand } = useMemo(() => {
@@ -812,20 +823,14 @@ export function ProfileWeb({
                             startOpen
                             onClose={() => setIsEditingClub(false)}
                             value={favoriteClub ?? ''}
-                            onChange={async (val) => {
-                              if (val === (favoriteClub ?? '')) return;
-                              try {
-                                await onClubChange?.(val);
-                              } catch {
-                                toast.error(t('profile.failedToUpdateClub'));
-                              }
-                            }}
+                            onChange={changeClub}
+                            onClear={() => changeClub(null)}
                           />
                         </div>
                       ) : (
                         <>
                           <span className="font-poppins text-sm font-semibold uppercase text-white truncate max-w-[160px]">
-                            {favoriteClub || t('profile.notSet')}
+                            {favoriteClub ? nameOf(favoriteClub) : t('profile.notSet')}
                           </span>
                           <button
                             onClick={() => setIsEditingClub(true)}
