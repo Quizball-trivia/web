@@ -44,10 +44,10 @@ const DISPLAY_W = 480;
 const DISPLAY_H = 300;
 /** The tail of a speech bubble hangs this far under it. */
 const BUBBLE_TAIL = 16;
-/** The smallest a name plate is drawn. */
+/** The smallest a name plate is drawn with its whole name; closer together, the name is cut first. */
 const PLATE_MIN_SCALE = 0.55;
-/** The padding and border on both sides of a phone's name plate. */
-const PLATE_EDGES = 12;
+/** With the name cut, the budget alone may still need this. */
+const PLATE_LAST_SCALE = 0.4;
 
 // Arms as directions in degrees: 0 hangs straight down, 180 points straight up, 90 is towards the viewer's right.
 export const ARMS_DOWN: ArmPose = {
@@ -282,8 +282,10 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     // A name plate is never wider than the gap to the next manager, so two plates cannot cover each other.
     const feetX = spots.map(([x, z, y = 0]) => project(x, y, z).x);
     front.current = Math.max(...spots.map((spot) => spot[1]));
-    const gap = plateGap(spots, feetX);
     const saying: { el: HTMLDivElement; key: string; x: number; bottom: number; beside: boolean; boxes: SaidBox[] }[] = [];
+    const gap = Math.min(plateGap(spots, feetX), 10_000);
+    // A large table in a wide room stands in two staggered rows on one floor: their plates hang one under the other.
+    const staggered = spots.length > 5 && spots.every(([, , y = 0]) => y === 0);
     spots.forEach(([x, z, y = 0], index) => {
       const figure = figures.current[index];
       if (!figure) return;
@@ -336,9 +338,9 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       const label = labels.current[index];
       // On the very smallest screens there is room for the budget only.
       if (label) label.dataset.tight = gap < 68 ? '1' : '0';
-      // Shrunk to fit when the managers stand closer together than a plate is wide; at the smallest readable size a long name is cut instead (on a phone).
-      if (label && Number.isFinite(gap)) label.style.setProperty('--name-max', `${Math.max(0, (gap - 4) / PLATE_MIN_SCALE - PLATE_EDGES).toFixed(0)}px`);
-      const plate = label ? Math.max(PLATE_MIN_SCALE, Math.min(1, (gap - 4) / Math.max(1, label.offsetWidth))) : 1;
+      // Shrunk to fit when the managers stand closer together than a plate is wide. Closer still, a long name is cut, and then the plate shrinks on.
+      if (label) label.style.setProperty('--plate-max', staggered ? '100vw' : `${Math.max(0, (gap - 4) / PLATE_MIN_SCALE).toFixed(0)}px`);
+      const plate = label ? Math.max(staggered ? PLATE_MIN_SCALE : PLATE_LAST_SCALE, Math.min(1, (gap - 4) / Math.max(1, label.offsetWidth))) : 1;
       if (label) label.style.transform = `translate3d(${feet.x.toFixed(1)}px, ${(feet.y + 4).toFixed(1)}px, 0) translateX(-50%) scale(${plate.toFixed(3)})`;
       const bubble = bubbles.current[index];
       // Beside the bidder's head, clear of the boards on the wall.
@@ -523,7 +525,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
               aria-pressed={viewSeatId === seat.seatId}
               className={`flex flex-col items-center rounded-[12px] border-2 px-1 py-0.5 text-center shadow-lg ${compact ? '' : '@2xl:rounded-2xl @2xl:px-2 @2xl:py-1.5 @4xl:px-3'} ${leading ? 'border-brand-yellow bg-surface-page-alt/95' : viewSeatId === seat.seatId ? 'border-white/60 bg-surface-page-alt/95' : 'border-white/15 bg-surface-page-alt/90'}`}
             >
-              <span className={`flex items-center gap-1 text-[10px] leading-tight ${compact ? 'max-w-[11cqw]' : 'max-w-[min(18cqw,var(--name-max,18cqw))] @2xl:max-w-[min(10rem,15cqw)] @2xl:text-sm'} ${mine ? 'text-brand-yellow' : 'text-white'} @2xl:uppercase`} style={heavy}>
+              <span className={`flex items-center gap-1 text-[10px] leading-tight ${compact ? 'max-w-[min(11cqw,calc(var(--plate-max,100vw)-12px))]' : 'max-w-[min(18cqw,calc(var(--plate-max,100vw)-12px))] @2xl:max-w-[min(10rem,15cqw,calc(var(--plate-max,100vw)-28px))] @2xl:text-sm'} ${mine ? 'text-brand-yellow' : 'text-white'} @2xl:uppercase`} style={heavy}>
                 {leading && <Crown className={`size-3 shrink-0 text-brand-yellow ${compact ? '' : '@2xl:size-4'}`} aria-hidden="true" />}
                 {seat.botTakeover && <Bot className="size-3 shrink-0 text-brand-yellow @2xl:size-4" aria-label={t('auction2.botPlays')} />}
                 <span dir="auto" className="truncate">{seat.displayName}</span>
