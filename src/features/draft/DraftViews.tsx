@@ -383,7 +383,9 @@ export function RatingSheet({ c, player, spin, teams, onClose }: { c: DraftText;
 
 export interface BoardSeat { friendId?: string | null; flair?: import("@/features/flair/api").Flair | null; name: string; avatar: AvatarCustomization | null; picks: (Pick | null)[]; me: boolean; active: boolean; note?: string | null }
 
-export function DraftBoard({ locale, slots, spin, league, variant, round, seats, myPicks, taken, respins, respinCost, coins, mode, notice, spinning, armed = false, seconds, waitingFor, side, pool, feed = null, initialWhy = null, initialTeam = null, undoName = null, onUndo, onSpin, onReelStop, onPick, onRespin, onExit, budget = BUDGET.total, onAcademy }: {
+export function DraftBoard({ locale, slots, spin, league, variant, round, seats, myPicks, taken, respins, respinCost, coins, mode, notice, spinning, armed = false, seconds, waitingFor, side, pool, feed = null, initialWhy = null, initialTeam = null, undoName = null, onUndo, onSpin, onReelStop, onPick, onRespin, onExit, budget = BUDGET.total, onAcademy, guestNote = null, onSignIn }: {
+  /** Before a visitor's first spin: this is a past day's draft, and what opens today's. */
+  guestNote?: string | null; onSignIn?: () => void;
   locale: string; slots: Slot[]; spin: ClubSeason; league: League; variant: Variant; round: number; seats: BoardSeat[]; myPicks: (Pick | null)[];
   taken: { playerId: string; by: string }[]; respins: number; respinCost: number | null; coins: number | null; mode: "daily" | "free" | "duel" | "room" | "challenge";
   notice: string | null; spinning?: Rolling;
@@ -458,6 +460,7 @@ export function DraftBoard({ locale, slots, spin, league, variant, round, seats,
           <SpinCard c={c} spin={spin} league={league} spinning={spinning} stage={reels} armed={armed} pool={pool} tight={short} />
           <DraftPitch signing={signing} slots={slots} picks={myPicks} highlight={target ? [target] : []} hideRatings={hidden} academy={c.academy} tight={short} className={short ? "h-[14.5rem]" : "aspect-[4/3.25] lg:aspect-auto lg:h-[calc(100dvh-27rem)] lg:min-h-[20rem]"}
             onSlot={() => setTarget(null)} onEmptySlot={(slot) => { setPos(slot.pos); setTarget(slot.id); }} />
+          {armed && guestNote && <button type="button" onClick={onSignIn} className="mx-auto block min-h-10 px-3 text-center text-sm font-semibold text-brand-green-light underline underline-offset-4">{guestNote}</button>}
           {armed && <p className="pb-20 text-center text-sm font-semibold text-white/70 lg:pb-0">{c.spinHint}</p>}
           {armed && onSpin && (
             <div className="fixed inset-x-0 bottom-4 z-30 px-4 lg:static lg:px-0">

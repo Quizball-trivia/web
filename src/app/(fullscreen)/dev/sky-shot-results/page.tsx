@@ -67,7 +67,7 @@ function Lab() {
   const { avatarCustomization } = usePlayerAvatar();
   const wide = useWideScreen();
   const [runName, setRunName] = useState<RunName>(() => (Object.keys(RUNS) as RunName[]).find((name) => name === params.get("run")) ?? "great");
-  const [member, setMember] = useState(true);
+  const [member, setMember] = useState(() => params.get("guest") !== "1");
   const [players, setPlayers] = useState(240);
   const [streak, setStreak] = useState(5);
   const [countdown, setCountdown] = useState(true);

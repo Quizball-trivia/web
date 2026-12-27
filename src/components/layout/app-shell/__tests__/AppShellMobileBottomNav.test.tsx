@@ -1,14 +1,19 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FixedLocaleProvider } from "@/contexts/LocaleContext";
 import { LOCALES } from "@/lib/i18n/locale";
 import { messages } from "@/lib/i18n/messages";
 import { AppShellMobileBottomNav } from "../AppShellMobileBottomNav";
 
+const today = vi.hoisted(() => ({ event: true }));
+vi.mock("@/features/live-event/useEventToday", () => ({ useEventToday: () => today.event }));
+
 // A fifth of a 390px phone holds about 12 characters at the nav's 10px type (Georgian and Greek run wider).
 const MAX_LABEL_CHARS = 11;
 
 describe("AppShellMobileBottomNav labels", () => {
+  beforeEach(() => { today.event = true; });
+
   it.each(LOCALES)("%s: every tab label is short enough for one line", (locale) => {
     const nav = messages[locale].navigation;
     for (const label of [nav.home, nav.friends, nav.leaderboardShort, nav.events, nav.store]) {
@@ -40,5 +45,15 @@ describe("AppShellMobileBottomNav labels", () => {
       expect(text?.className).toContain("truncate");
       expect(text?.className).not.toContain("overflow-wrap");
     }
+  });
+
+  it("has no Events tab on a day without an event", () => {
+    today.event = false;
+    render(
+      <FixedLocaleProvider locale="en">
+        <AppShellMobileBottomNav isPathActive={() => false} socialBadgeCount={0} />
+      </FixedLocaleProvider>,
+    );
+    expect(screen.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/play", "/social", "/leaderboard", "/store"]);
   });
 });

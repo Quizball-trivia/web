@@ -334,6 +334,9 @@ export function StageReadout({ tier, meter, className }: { tier: StageTier | nul
   );
 }
 
+/** The band over a set's 2D board (px): the height of the words shown in it. */
+const FLAT_SET_BAND = 40;
+
 export function MatchStage({ seats, cue, header, children, tier: choice = 'auto', theme = null, reduced: reducedProp = false, column = 448, band = 128, overlay, controls, clearBody = false, onTier, onReady, meter: meterProp, ground = null, set = null, onMode, scene, shot, kicks, arena }: MatchStageProps) {
   const { tier, onSlow } = useStageTier(choice);
   const [failed, setFailed] = useState(false);
@@ -384,7 +387,8 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
   const wings = root.w - column >= 2 * WINGS_MIN;
   // A wide screen without wings (a wide game) gets a taller band: the figures stay a readable size.
   // band ≤ 1 is a share of the screen's height (a 3D variant whose stage is the game).
-  const bandPx = band <= 1 ? Math.round(root.h * band) : band;
+  // A set's 2D board has no figures to stand in the band: only the called words need it, and a phone needs the height.
+  const bandPx = set && shownTier === '2d' ? FLAT_SET_BAND : band <= 1 ? Math.round(root.h * band) : band;
   const bandH = wings ? 0 : root.w > 900 ? Math.max(bandPx, Math.round(root.h * 0.24)) : bandPx;
 
   const footBeside = onSet && set?.dock === 'foot' && footStandsBeside(root.w, root.h);
