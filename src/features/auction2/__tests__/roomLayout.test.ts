@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ROOM_GALLERY_HEIGHT, ROOM_SPOTS, plateGap, roomSeating, type RoomShape } from '../roomLayout';
+import { ROOM_GALLERY_HEIGHT, ROOM_SPOTS, plateGap, roomSeating, squadBeside, type RoomShape } from '../roomLayout';
 
 const SHAPES: RoomShape[] = ['wide', 'short', 'tall'];
 
@@ -99,5 +99,26 @@ describe('plateGap', () => {
     // The two rows of a gallery do not limit each other.
     expect(plateGap([[-1, 2], [1, 2], [0, 0, ROOM_GALLERY_HEIGHT], [2, 0, ROOM_GALLERY_HEIGHT]], [100, 200, 150, 260])).toBe(100);
     expect(plateGap([[0, 2]], [100])).toBe(Infinity);
+  });
+});
+
+describe('squadBeside', () => {
+  it('keeps the squad beside the room on every laptop too low for the board on the wall', () => {
+    for (const width of [1024, 1280, 1366, 1536, 1920]) {
+      for (let above = 270; above <= 480; above += 5) {
+        const beside = squadBeside(width, above);
+        expect(beside, `${width} wide, ${above} above the controls`).not.toBeNull();
+        // The managers keep more than half of the screen.
+        expect(beside!.inset).toBeLessThan(width / 2);
+      }
+    }
+  });
+
+  it('leaves it to the strip on a phone and an upright tablet', () => {
+    expect(squadBeside(390, 560)).toBeNull();
+    expect(squadBeside(844, 180)).toBeNull();
+    expect(squadBeside(1024, 1100)).toBeNull();
+    // Tall enough for the wall: beside the room it would turn the room upright and never go back.
+    expect(squadBeside(1024, 720)).toBeNull();
   });
 });
