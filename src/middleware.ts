@@ -433,6 +433,6 @@ export const config = {
     "/((?!_next/|api/|.*\\..*).*)",
     // Also protect API routes and dotted paths on staging. Leave the public
     // Next.js runtime and image optimizer out of application middleware.
-    { source: "/((?!_next/static/|_next/image$).*)", has: [{ type: "host", value: "(?:(?:staging|railway-test|bunny-test)\\.quizball\\.io|.+\\.vercel\\.app|.+\\.up\\.railway\\.app)" }] },
+    { source: "/((?!_next/static/|_next/image$).*)", has: [{ type: "host", value: "(?:(?:staging|railway-test|bunny-test)\\.quizball\\.io|.+\\.vercel\\.app|.+\\.up\\.railway\\.app|.+\\.b-cdn\\.net)" }] },
   ],
 };
