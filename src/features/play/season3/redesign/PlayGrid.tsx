@@ -375,10 +375,10 @@ export function PlayGrid({
             </span>
           </Link>
           <div className={s.frActions}>
-            <Link href="/play/friend?tab=create" data-friendly-action="create" onClick={onFriendly}>
+            <Link href="/play/friend?tab=create" prefetch={false} data-friendly-action="create" onClick={onFriendly}>
               <Plus size={15} strokeWidth={3} aria-hidden />{copy.create}
             </Link>
-            <Link href="/play/friend?tab=join" data-friendly-action="join" onClick={onFriendly}>
+            <Link href="/play/friend?tab=join" prefetch={false} data-friendly-action="join" onClick={onFriendly}>
               <KeyRound size={14} strokeWidth={2.6} aria-hidden />{copy.join}
             </Link>
           </div>

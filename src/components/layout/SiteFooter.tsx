@@ -101,7 +101,7 @@ export function SiteFooter({ locale: forcedLocale }: { locale?: Locale } = {}) {
               </summary>
               <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 pb-4">
                 {group.items.map((item) => (
-                  <li key={item.href}><Link href={item.href} className={linkClass}>{item.label}</Link></li>
+                  <li key={item.href}><Link href={item.href} prefetch={false} className={linkClass}>{item.label}</Link></li>
                 ))}
               </ul>
             </details>
@@ -115,7 +115,7 @@ export function SiteFooter({ locale: forcedLocale }: { locale?: Locale } = {}) {
               <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-white/35">{group.title}</p>
               <ul className={cn("space-y-1", group.items.length > 6 && "columns-2 gap-x-6 space-y-0 [&>li]:mb-1 [&>li]:break-inside-avoid")}>
                 {group.items.map((item) => (
-                  <li key={item.href}><Link href={item.href} className={linkClass}>{item.label}</Link></li>
+                  <li key={item.href}><Link href={item.href} prefetch={false} className={linkClass}>{item.label}</Link></li>
                 ))}
               </ul>
             </div>

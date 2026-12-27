@@ -32,6 +32,7 @@ export function CampaignTrackedLink({
   return (
     <Link
       href={href}
+      prefetch={false}
       className={className}
       onClick={() =>
         fromSlug

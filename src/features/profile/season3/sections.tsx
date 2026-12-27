@@ -125,7 +125,7 @@ function RankRowView({ row, open, onToggle, panel }: { row: RankRow; open?: bool
     );
   }
   return href ? (
-    <Link href={href} className={cn(rowClass, "transition-colors hover:bg-white/[0.04]")} data-profile-rank={row.slug}>{body}</Link>
+    <Link href={href} prefetch={false} className={cn(rowClass, "transition-colors hover:bg-white/[0.04]")} data-profile-rank={row.slug}>{body}</Link>
   ) : (
     <div className={rowClass} data-profile-rank={row.slug}>{body}</div>
   );
@@ -147,7 +147,7 @@ function UnrankedGames({ unranked, isSelf }: { unranked: string[]; isSelf: boole
               <span className="block font-poppins text-[10px] font-semibold uppercase tracking-wide text-white/50">{t("profileScreen.unranked")}</span>
             </span>
             {href && (
-              <Link href={href} data-profile-play-cta={slug} className="shrink-0 rounded-[8px] bg-brand-yellow px-2.5 py-1.5 font-poppins text-[10px] font-black uppercase text-black hover:opacity-90">
+              <Link href={href} prefetch={false} data-profile-play-cta={slug} className="shrink-0 rounded-[8px] bg-brand-yellow px-2.5 py-1.5 font-poppins text-[10px] font-black uppercase text-black hover:opacity-90">
                 {t("common.play")}
               </Link>
             )}
@@ -421,7 +421,7 @@ function SeasonGamePanel({ game, past, compact = false }: { game: SeasonGame; pa
   const gameName = useGameName();
   const rankText = (rank: number | null) => (rank === null ? null : `#${rank.toLocaleString(locale)}`);
   const leaderboard = (
-    <Link href={`/leaderboard?game=${game.slug}`} className="mt-3 inline-flex items-center gap-0.5 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/45 hover:text-white" data-season-leaderboard>
+    <Link href={`/leaderboard?game=${game.slug}`} prefetch={false} className="mt-3 inline-flex items-center gap-0.5 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/45 hover:text-white" data-season-leaderboard>
       {t("profileS3.openLeaderboard")}
       <ChevronRight className="size-3.5" />
     </Link>
