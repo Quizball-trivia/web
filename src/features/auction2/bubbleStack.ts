@@ -2,7 +2,8 @@
 export interface SaidBox { left: number; right: number; top: number; bottom: number; tail?: number }
 export interface Said { key: string; lift: number; boxes: readonly SaidBox[] }
 
-const hits = (boxes: readonly SaidBox[], lift: number, said: Said) => boxes.some((box) => said.boxes.some((other) => (
+/** Whether what is said this far up covers something else. */
+export const covers = (boxes: readonly SaidBox[], lift: number, said: Said) => boxes.some((box) => said.boxes.some((other) => (
   box.left < other.right && box.right > other.left
   && box.top - lift < other.bottom - said.lift && box.bottom - lift > other.top - said.lift
 )));
@@ -13,7 +14,7 @@ const hits = (boxes: readonly SaidBox[], lift: number, said: Said) => boxes.some
  * `said` is the oldest first.
  */
 export function placeSaid(boxes: readonly SaidBox[], said: readonly Said[]): { lift: number; gone: string[] } {
-  const inTheWay = (lift: number) => said.filter((entry) => hits(boxes, lift, entry));
+  const inTheWay = (lift: number) => said.filter((entry) => covers(boxes, lift, entry));
   const low = inTheWay(0);
   if (low.length === 0) return { lift: 0, gone: [] };
   const under = low.filter((entry) => entry.lift === 0);

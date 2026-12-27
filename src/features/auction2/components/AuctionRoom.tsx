@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Bot, Crown, MailCheck, WifiOff } from 'lucide-react';
 import type { MessageKey } from '@/lib/i18n/messages';
@@ -22,7 +22,7 @@ import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { squadCount } from '../logic';
 import { REACTION_SHOWN_MS, saleVerdict } from '../pace';
 import { useShownReactions } from '../useShownReactions';
-import { placeSaid, type Said, type SaidBox } from '../bubbleStack';
+import { covers, placeSaid, type Said, type SaidBox } from '../bubbleStack';
 import { isEmoteLine } from '@/features/emotes/emotes';
 import { ReactionChip } from './Auction2RoomExtras';
 import { SALE_LANDS_S, beatenSlump, confettiBurst, hashSeed, runnerUpSeatId } from '../saleMoment';
@@ -154,12 +154,13 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const root = useRef<HTMLDivElement | null>(null);
   const reacts = useRef<(HTMLDivElement | null)[]>([]);
   /** What is being said, the oldest first, and how far up each is, and whether it has made way for a newer one. */
-  const lifts = useRef(new Map<string, { lift: number; gone: boolean; width: number }>());
+  const lifts = useRef(new Map<string, { lift: number; gone: boolean }>());
   const [madeWay, setMadeWay] = useState<string[]>([]);
   const charges = useRef<(HTMLDivElement | null)[]>([]);
   const shownReactions = useShownReactions(reactions, REACTION_SHOWN_MS).filter((entry) => !madeWay.includes(entry.key));
   const spoken = useRef<string[]>([]);
-  useEffect(() => { spoken.current = shownReactions.map((entry) => entry.key); });
+  // (Before the next frame places them.)
+  useLayoutEffect(() => { spoken.current = shownReactions.map((entry) => entry.key); });
   const display = useRef<HTMLDivElement | null>(null);
   const squadBoard = useRef<HTMLDivElement | null>(null);
   const els = useRef<(FullBodyEls | null)[]>([]);
@@ -372,14 +373,13 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     for (const key of [...lifts.current.keys()]) if (!saying.some((entry) => entry.key === key)) lifts.current.delete(key);
     const order = [...lifts.current.keys()];
     const age = (key: string) => (lifts.current.has(key) ? order.indexOf(key) : order.length + spoken.current.indexOf(key));
-    const width = root.current?.clientWidth ?? 0;
     let said: Said[] = [];
     for (const { el, key, x, bottom, beside, boxes } of saying.sort((a, b) => age(a.key) - age(b.key))) {
-      // (Settled once: it does not drop when the line under it goes. A turned phone settles it again.)
+      // (Settled once: it does not drop when the line under it goes. Unless the room moves and they meet after all: a turned phone.)
       let at = lifts.current.get(key);
-      if (!at || (!at.gone && at.width !== width)) {
+      if (!at || (!at.gone && said.some((entry) => covers(boxes, at!.lift, entry)))) {
         const { lift, gone } = placeSaid(boxes, said);
-        at = { lift, gone: false, width };
+        at = { lift, gone: false };
         lifts.current.set(key, at);
         said = said.filter((entry) => !gone.includes(entry.key));
         for (const old of gone) lifts.current.get(old)!.gone = true;
