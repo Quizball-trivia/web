@@ -34,6 +34,8 @@ import {
 } from "@/lib/repositories/dailyChallenges.repo";
 import { useAuthStore } from "@/stores/auth.store";
 import { DailyNextUpRow } from "./DailyNextUpRow";
+import { ReportFlag, numbered } from "@/features/report";
+import type { DailyAttemptView } from "../verified/attemptApi";
 
 export interface DailyChallengeWeekendLeagueCta {
   state: DailyWeekendLeagueCtaState;
@@ -50,6 +52,9 @@ export interface DailyChallengeComebackCta {
   reminderScheduled: boolean;
   onReminder: () => Promise<void>;
 }
+
+/** The challenges answered in the player's own words, where a right answer can be refused. */
+const TYPED_CHALLENGES: ReadonlySet<string> = new Set(["clues", "careerPath", "countdown", "missingXi", "passChain", "footballLogic", "cardDetective"]);
 
 interface DailyChallengeCompleteModalProps {
   open: boolean;
@@ -68,6 +73,8 @@ interface DailyChallengeCompleteModalProps {
   friendAction?: ReactNode;
   /** Opt-in, game-specific breakdown under the score (Pass Chain routes, Career Path review, personal bests). */
   details?: ReactNode;
+  /** The server's record of this run: what a report about one of its questions is found by. Absent for a sample. */
+  attempt?: DailyAttemptView;
 }
 
 export function DailyChallengeCompleteModal({
@@ -82,6 +89,7 @@ export function DailyChallengeCompleteModal({
   challengeType,
   friendAction,
   details,
+  attempt,
 }: DailyChallengeCompleteModalProps) {
   if (!open) return null;
 
@@ -89,7 +97,7 @@ export function DailyChallengeCompleteModal({
   // screen, so this modal finishes immediately instead of stacking on it.
   if (practice) return <PracticeAutoDone onDone={onDone} />;
 
-  const contentProps = { title, correct, total, onDone, practice, scoreLabel, scoreValue, challengeType, friendAction, details };
+  const contentProps = { title, correct, total, onDone, practice, scoreLabel, scoreValue, challengeType, friendAction, details, attempt };
   if (!process.env.NEXT_PUBLIC_POSTHOG_KEY) {
     return <DailyChallengeCompleteModalContent {...contentProps} />;
   }
@@ -348,13 +356,14 @@ export function DailyChallengeCompleteModalContent({
   challengeType,
   friendAction,
   details,
+  attempt,
   weekendLeagueCta,
   comebackCta,
 }: OpenModalProps & {
   weekendLeagueCta?: DailyChallengeWeekendLeagueCta;
   comebackCta?: DailyChallengeComebackCta;
 }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [reminderPending, setReminderPending] = useState(false);
   const [reminderFailed, setReminderFailed] = useState(false);
 
@@ -588,6 +597,7 @@ export function DailyChallengeCompleteModalContent({
         >
           {t("dailyGames.backToChallenges")}
         </button>
+        {attempt && <ReportFlag target={{ game: "daily-challenges", place: "solo", context: attempt.id }} locale={locale} items={numbered(Math.min(attempt.index + 1, attempt.itemCount))} typed={TYPED_CHALLENGES.has(challengeType ?? "")} className="mt-2" />}
       </motion.div>
 
       {/* Don't end on a dead end — offer the next game, streaming-style. */}

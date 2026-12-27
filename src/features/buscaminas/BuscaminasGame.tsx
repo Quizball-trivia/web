@@ -33,6 +33,7 @@ import { encodeShare } from "./buscaminas.share";
 import { actionOf, trackActionError, trackActionRecovered, trackArchiveOpen, trackLoadError, trackReport, trackRoundEnd, trackRunComplete, trackRunStart, trackShare } from "./buscaminas.analytics";
 import { PlayWithFriendButton } from "@/features/duel/PlayWithFriendButton";
 import { labelColon } from "@/lib/i18n/typography";
+import { ReportFlag, numbered } from "@/features/report";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 // Boards come from the backend, which serves a day only once it is playable (future boards stay private).
@@ -752,6 +753,7 @@ function EndScreen({ locale, day, liveDay, todayMissing, guestOnYesterday, state
       {isToday && <p className="mt-3 text-center text-sm text-white/60">{c.end.comeBack}</p>}
       <PlayWithFriendButton game="buscaminas" locale={locale} className="mt-3" />
       <button type="button" onClick={onArchive} className="mt-3 h-11 rounded-full border border-white/15 text-sm font-bold uppercase tracking-wide text-white/85 hover:bg-white/10" style={poppins}>{c.end.past}</button>
+      <ReportFlag target={{ game: "buscaminas", place: "daily", context: day }} locale={locale} items={numbered(state.results.length)} className="mx-auto mt-2" />
 
       {liveDay && <BuscaminasLeaderboard locale={locale} day={liveDay} refreshKey={boardRefresh} placement="end" className="mt-4" />}
 

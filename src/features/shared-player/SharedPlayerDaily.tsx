@@ -155,7 +155,7 @@ export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, onDay }
   }
 
   const end = state?.done && day ? (
-    <DailyEnd game={game} locale={locale} day={day} shareText={gd.shareText(puzzleNumber(SHARED_PLAYER_CALENDAR, day), state.score, state.totalPairs)} guestOnPastBoard={daily.guestOnPastBoard}
+    <DailyEnd report="shared-player" parts={state.results.length} game={game} locale={locale} day={day} shareText={gd.shareText(puzzleNumber(SHARED_PLAYER_CALENDAR, day), state.score, state.totalPairs)} guestOnPastBoard={daily.guestOnPastBoard}
       ranked={state.ranked} rank={state.rank} onArchive={() => daily.setView("archive")} onExit={onExit}
       leaderboard={<WordDailyLeaderboard game={game} locale={locale} load={loadBoard} day={isLiveDay(SHARED_PLAYER_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />}>
       <div className="rounded-3xl bg-brand-blue px-5 pb-5 pt-4 text-center">

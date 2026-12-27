@@ -40,6 +40,7 @@ import {
   type GgtI18nText,
   type GgtSession,
 } from '@/lib/repositories/guessTheGoal.repo';
+import { ReportFlag } from '@/features/report';
 
 /** What a partner play adds to the shared payloads (backend partners/games/guess-the-goal). */
 export interface GgtPlayEnd {
@@ -1525,6 +1526,8 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                             : t('Next goal')}
                         <ChevronRight className="size-4" />
                       </button>
+                      {/* A partner's site plays with sessions of its own, which these reports cannot be matched to. */}
+                      {!partner && session && <ReportFlag key={session.session_id} target={{ game: 'guess-the-goal', place: 'solo', context: session.session_id }} locale={locale} className="mx-auto" />}
                     </motion.div>
                   )}
                 </motion.div>
@@ -1607,6 +1610,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                         {partner ? partner.copy.seeResult : t('Next goal')}
                         {partner ? <ChevronRight className="size-4" /> : <RotateCcw className="size-4" />}
                       </button>
+                      {!partner && session && <ReportFlag key={session.session_id} target={{ game: 'guess-the-goal', place: 'solo', context: session.session_id }} locale={locale} className="mx-auto" />}
                     </motion.div>
                   )}
                   {error && phase === 'bonus' && bonusPicked && (

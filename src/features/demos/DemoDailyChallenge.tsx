@@ -22,7 +22,8 @@ import type { DailyChallengeSession, DailyChallengeType, StatSniperLeaderboard }
 import { buildDemoDailySession, toSneakPeekSession } from "./data/demoDailySessions";
 import { DemoResultScreen } from "./DemoResultScreen";
 import { DemoBackButton } from "./DemoBackButton";
-import type { AttemptTransport } from "@/features/daily/verified/attemptApi";
+import { attemptOf, type AttemptTransport } from "@/features/daily/verified/attemptApi";
+import { ReportFlag, numbered } from "@/features/report";
 
 interface DemoDailyChallengeProps {
   type: DailyChallengeType;
@@ -96,6 +97,8 @@ export function DemoDailyChallenge({ type, backHref = "/demos", onExit, onEvent,
   }, [onEvent]);
 
   if (finalScore !== null) {
+    // A guest's real run, kept by the server; a sample has nothing to report about. It ends with its last question.
+    const played = attemptOf(session);
     return (
       <DemoResultScreen
         title={session.title}
@@ -105,7 +108,7 @@ export function DemoDailyChallenge({ type, backHref = "/demos", onExit, onEvent,
         onExit={handleBack}
         embedded={Boolean(onExit)}
         cta={resultCta}
-        extra={resultExtra}
+        extra={played ? <>{resultExtra}<ReportFlag target={{ game: "daily-challenges", place: "solo", context: played.id }} locale={locale} items={numbered(played.itemCount)} className="mt-2" /></> : resultExtra}
       />
     );
   }

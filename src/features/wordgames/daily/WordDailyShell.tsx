@@ -21,6 +21,7 @@ export type { WordDailyGame } from "./wordDaily.games";
 import { TodayMissingNote } from "./TodayMissingNote";
 import type { WordDailyNotice } from "./useWordDaily";
 import { useStartWhenSeen } from "./useAutoStart";
+import { ReportFlag, numbered, type ReportGame } from "@/features/report";
 
 export function Centered({ children }: { children: ReactNode }) {
   return <div className="flex flex-1 flex-col items-center justify-center">{children}</div>;
@@ -121,10 +122,15 @@ export function DailyArchive({ game, locale, days, today, current, onBack, onOpe
 }
 
 /** The end of a run: the game's own result card, then share, friends, archive and the day's ranking. */
-export function DailyEnd({ game, locale, day, shareText, guestOnPastBoard, ranked, rank, lost = false, children, leaderboard, onArchive, onExit, friends }: {
+/** The dailies answered in the player's own words, where a right answer can be refused. */
+const TYPED_DAILIES: ReadonlySet<ReportGame> = new Set<ReportGame>(["darts501", "tenable", "shared-player", "name-chain"]);
+
+export function DailyEnd({ game, locale, day, shareText, guestOnPastBoard, ranked, rank, lost = false, report, parts = 0, children, leaderboard, onArchive, onExit, friends }: {
   game: WordDailyGame; locale: string; day: string; shareText: string; guestOnPastBoard: boolean; ranked: boolean; rank?: number;
   /** The run was lost: its place on the board is left to the table, not cheered. */
   lost?: boolean;
+  /** The game's name in reports, and how many parts its day has when each is asked by itself. */
+  report: ReportGame; parts?: number;
   children: ReactNode; leaderboard: ReactNode; onArchive: () => void; onExit?: () => void; friends?: ReactNode;
 }) {
   const c = wordDailyCopy(locale);
@@ -160,6 +166,7 @@ export function DailyEnd({ game, locale, day, shareText, guestOnPastBoard, ranke
       {!friends && game.roomGame && <PlayRankedLink roomGame={game.roomGame} locale={locale} className="mt-3" />}
       {friends ?? <PlayRoomWithFriends game={game} locale={locale} className="mt-3" />}
       <button type="button" onClick={onArchive} className="mx-auto mt-3 min-h-9 text-sm font-bold text-white/60 underline-offset-4 hover:text-white hover:underline">{c.archive}</button>
+      <ReportFlag target={{ game: report, place: "daily", context: day }} locale={locale} items={numbered(parts)} typed={TYPED_DAILIES.has(report)} className="mx-auto" />
       {leaderboard}
     </div>
   );

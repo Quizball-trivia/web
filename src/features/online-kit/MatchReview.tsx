@@ -7,6 +7,7 @@ import { wordSharedCopy } from "@/features/wordgames/copy";
 import { labelColon } from "@/lib/i18n/typography";
 import type { ReviewRow } from "./reviewRows";
 import { reviewCopy } from "./review.copy";
+import { ReportRow } from "@/features/report";
 
 const MARK = {
   me: { Icon: Check, tone: "bg-brand-green text-black" }, rival: { Icon: X, tone: "bg-brand-red-soft/80 text-white" },
@@ -31,6 +32,7 @@ export function MatchReview({ rows, locale, rivalName, early = false, className 
               <div className="flex items-start gap-2">
                 <span className={cn("mt-px flex size-5 shrink-0 items-center justify-center rounded-full", tone)}><Icon className="size-3.5" strokeWidth={3} aria-hidden /></span>
                 <p className="min-w-0 flex-1 break-words font-semibold leading-snug">{row.title}</p>
+                <ReportRow round={i} className="-my-1.5 -me-1.5" />
               </div>
               <div className="mt-1 space-y-0.5 pl-7 text-xs leading-snug text-white/75">
                 {row.answer && <p className="break-words font-bold text-white">{row.answer}</p>}

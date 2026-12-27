@@ -257,6 +257,7 @@ export function TrueFalseGame({
       <ResultSplash {...splashProps} />
 
       <DailyChallengeCompleteModal
+        attempt={verified?.attempt}
         practice={practice}
         challengeType={session.challengeType}
         open={finished && !autoComplete}

@@ -78,7 +78,7 @@ export function DatoFalsoEndView({ locale, number, state, guestOnPastBoard, lead
   const c = datoFalsoCopy(locale);
   const right = dfRightCount(state.marks);
   return (
-    <DailyEnd game={datoFalsoDailyGame(locale)} locale={locale} day={state.day} shareText={c.shareText(number, state.score, dfShareGrid(state.marks))}
+    <DailyEnd report="dato-falso" parts={state.marks.length} game={datoFalsoDailyGame(locale)} locale={locale} day={state.day} shareText={c.shareText(number, state.score, dfShareGrid(state.marks))}
       guestOnPastBoard={guestOnPastBoard} ranked={state.ranked} rank={state.rank} leaderboard={leaderboard} friends={friends} onArchive={onArchive} onExit={onExit}>
       <div className="rounded-3xl bg-brand-blue px-5 pb-5 pt-4 text-center" data-df-end>
         <p className="text-xs font-black uppercase tracking-[0.2em] text-white/75">{c.title} #{number}</p>

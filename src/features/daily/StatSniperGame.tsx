@@ -341,6 +341,7 @@ export function StatSniperGame({
 
       <QuitGameDialog open={showQuit} onOpenChange={setShowQuit} onQuit={onBack} />
       <DailyChallengeCompleteModal
+        attempt={verified?.attempt}
         practice={practice}
         open={done}
         title={t("play.statSniperTitle")}

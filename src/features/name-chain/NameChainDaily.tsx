@@ -173,7 +173,7 @@ export function NameChainDaily({ locale, onExit, onEvent, initialDay, onDay }: {
   }
 
   const end = state?.done && day ? (
-    <DailyEnd game={game} locale={locale} day={day} shareText={gd.shareText(puzzleNumber(NAME_CHAIN_CALENDAR, day), state.score, state.results.join(" + "))} guestOnPastBoard={daily.guestOnPastBoard}
+    <DailyEnd report="name-chain" game={game} locale={locale} day={day} shareText={gd.shareText(puzzleNumber(NAME_CHAIN_CALENDAR, day), state.score, state.results.join(" + "))} guestOnPastBoard={daily.guestOnPastBoard}
       ranked={state.ranked} rank={state.rank} onArchive={() => daily.setView("archive")} onExit={onExit}
       leaderboard={<WordDailyLeaderboard game={game} locale={locale} load={state.alphabet === "cyrillic" ? loadCyrillicBoard : state.alphabet === "greek" ? loadGreekBoard : state.alphabet === "arabic" ? loadArabicBoard : loadLatinBoard} day={isLiveDay(NAME_CHAIN_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />}>
       <div className="rounded-3xl bg-brand-blue px-5 pb-5 pt-4 text-center">

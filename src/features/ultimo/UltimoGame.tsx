@@ -25,6 +25,7 @@ import { ULTIMO_SOUNDS, type UltimoSoundMoment } from "./ultimo.sounds";
 import {
   Brand, Centered, ExitLink, UltimoArchiveView, UltimoEndView, UltimoFrame, UltimoIntroView, UltimoPlayView, plural, type Feedback,
 } from "./ultimo.views";
+import { ReportFlag, numbered } from "@/features/report";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 type View = "intro" | "play" | "end" | "archive";
@@ -473,7 +474,7 @@ function EndScreen({ locale, day, today, state, boardRefresh, guestOnPastBoard, 
   return (
     <UltimoEndView locale={locale} day={day} state={state} guestOnPastBoard={guestOnPastBoard} todayMissing={todayMissing} onShare={share} onCopy={copy} onArchive={onArchive} onExit={onExit}
       slots={{
-        friend: <PlayWithFriendButton game="ultimo" locale={locale} className="mt-3" />,
+        friend: <><PlayWithFriendButton game="ultimo" locale={locale} className="mt-3" /><ReportFlag target={{ game: "ultimo", place: "daily", context: day }} locale={locale} items={numbered(state.results.length)} typed className="mx-auto mt-2" /></>,
         // Like Pistas: a past (or pre-launch) board ends on today's leaderboard, the one there is still a rank to win on.
         leaderboard: <UltimoLeaderboard locale={locale} day={isLiveDay(day, today) ? day : undefined} refreshKey={boardRefresh} placement="end" className="mt-6" />,
       }} />

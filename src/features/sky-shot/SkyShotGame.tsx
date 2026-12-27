@@ -37,6 +37,7 @@ import { skyShotCopy } from "./skyShot.copy";
 import { loadSkyShotStreak, skyShotApi, type SkyShotPrompt, type SkyShotResult, type SkyShotState, type SkyShotStreak } from "./skyShot.game";
 import { formatAltitude, heightOfScore, metresAt, shareRow, SKY_SHOT_CALENDAR, TIER_EMOJI, TOP_Y } from "./skyShot.logic";
 import type { SkyShotKick } from "./SkyShotScene";
+import { ReportScope } from "@/features/report";
 
 // WebGL and the footballer model stay out of the page's first load (and off the server).
 const SkyShotScene = dynamic(() => import("./SkyShotScene").then((m) => m.SkyShotScene), { ssr: false });
@@ -466,10 +467,12 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
     );
   } else if (view === "end" && state?.done) {
     hud = (
+      <ReportScope target={day ? { game: "sky-shot", place: "daily", context: day } : null} locale={locale} typed rounds={state.results.length}>
       <SkyShotEnd locale={locale} state={state} number={number} board={dayBoard} onBoardRetry={boardFailed ? () => setBoardTry((n) => n + 1) : undefined} boardTitle={boardHeading(d.board.title, day, daily.today, locale)}
         countdown={countdown} member={member} streak={shownStreak} pay={pay} practiceNote={daily.guestOnPastBoard ? d.guestPast : d.practice}
         todayMissing={daily.todayMissing ? <TodayMissingNote locale={locale} day={day} /> : null} signIn={signIn} copied={copied} promptText={promptText}
         onShare={() => void share()} onArchive={() => daily.setView("archive")} onExit={onExit} exitLabel={c.exit} />
+      </ReportScope>
     );
   } else if (startsItself || (view === "intro" && busy && !daily.notice)) {
     // Opening straight on the first kick: the stadium is already there.

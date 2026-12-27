@@ -11,6 +11,7 @@ import { DuelAvatar } from "@/features/duel/DuelAvatar";
 import type { Flair } from "@/features/flair/api";
 import { SeatFlairAvatar } from "@/features/flair/SeatFlair";
 import type { AvatarCustomization } from "@/types/game";
+import { ReportFoot } from "@/features/report";
 
 /** Shared pieces of the word games (name chain, played for both), in the look of the other solo + duel games. */
 export const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
@@ -21,7 +22,7 @@ export const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 export function Frame({ lang, wide = false, full = false, clear = false, children }: { lang: string; wide?: boolean; full?: boolean; clear?: boolean; children: ReactNode }) {
   return (
     <div lang={lang} className={cn("fixed inset-0 z-40 flex flex-col overflow-y-auto text-white", !clear && "bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center")}>
-      <div className={cn("mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3", full ? "md:max-w-none md:px-0" : wide && "lg:max-w-5xl")}>{children}</div>
+      <div className={cn("mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3", full ? "md:max-w-none md:px-0" : wide && "lg:max-w-5xl")}>{children}<ReportFoot /></div>
     </div>
   );
 }

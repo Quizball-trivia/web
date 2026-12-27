@@ -249,6 +249,7 @@ export function PutInOrderGame({ session, onBack, onComplete, practice = false }
   // Weekend League modal is the real end of the run.
   const completeModal = (
         <DailyChallengeCompleteModal
+        attempt={verified?.attempt}
           practice={practice}
           open={finished}
           title={session.title}

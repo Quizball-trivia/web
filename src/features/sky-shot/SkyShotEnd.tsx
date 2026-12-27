@@ -15,6 +15,7 @@ import { skyShotCopy, type SkyShotCopy } from "./skyShot.copy";
 import type { SkyShotKickResult, SkyShotPrompt, SkyShotState, SkyShotStreak } from "./skyShot.game";
 import { TierIcon, tierColour } from "./skyShot.icons";
 import { betterThan, formatAltitude, heightOfScore, metresAt, verdictOf } from "./skyShot.logic";
+import { ReportRow } from "@/features/report";
 
 const CTA = "flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-yellow text-base font-bold uppercase text-black transition-colors hover:brightness-105 active:brightness-95 disabled:opacity-50";
 export const ROUND = "flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur-md hover:bg-black/60";
@@ -51,7 +52,8 @@ function KickList({ results, copy, promptText }: { results: readonly SkyShotKick
           const expanded = open === i;
           return (
             <li key={i}>
-              <button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : i)} className="flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left hover:bg-white/[0.06]">
+              <div className="flex items-center gap-1 text-white">
+              <button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : i)} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 py-2 text-left hover:bg-white/[0.06]">
                 <TierIcon tier={r.tier} size={40} />
                 <span className="min-w-0 flex-1">
                   <span className={cn("block text-xs text-white/55", !expanded && "truncate")}>{r.prompt ? promptText(r.prompt) : `#${i + 1}`}</span>
@@ -59,6 +61,8 @@ function KickList({ results, copy, promptText }: { results: readonly SkyShotKick
                 </span>
                 <span className="shrink-0 text-lg font-black tabular-nums" style={{ ...poppins, color: r.points ? tierColour(r.tier) : "rgba(255,255,255,0.35)" }}>+{r.points}</span>
               </button>
+              <ReportRow round={i} />
+              </div>
               {expanded && (r.obvious || (r.rarest && r.rarest.length > 0)) && (
                 <div className="space-y-1 pb-3 pl-[60px] pr-2 text-xs">
                   {r.obvious && <p className="text-white/60"><span className="font-bold text-white/40">{copy.obvious}:</span> {r.obvious}</p>}

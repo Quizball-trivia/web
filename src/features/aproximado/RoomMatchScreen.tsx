@@ -32,6 +32,7 @@ import { useRoomShowdown } from "@/features/room/roomShowdown";
 import { RoomShowdown } from "@/features/showdown/RoomShowdown";
 import { closestStage } from "./closest.stage";
 import { roomClosestView } from "./closest.view";
+import { ReportScope } from "@/features/report";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 
@@ -156,11 +157,12 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
   } else if (!snapshot.me.admitted && !snapshot.me.left) {
     body = <AproximadoNotice kind="excluded" locale={locale} onRoom={toRoom} roomLabel={roomLabel} />;
   } else if (snapshot.status === "completed" && view) {
+    const report = { target: { game: "aproximado", place: "room", context: snapshot.matchId }, locale, rounds: view.results.length } as const;
     // Its own full screen, outside AproximadoFrame: it needs the same reduced-motion policy.
     // (A ranked 1v1 uses the podium with the rank panel; the party screen is for rooms.)
-    if (layout === "party" && !online) return <MotionConfig reducedMotion="user"><AproximadoPartyResults view={{ ...view, phase: "over" }} locale={locale} onRoom={toRoom} onExit={exit} /></MotionConfig>;
-    body = <AproximadoPodium view={{ ...view, phase: "over" }} locale={locale} onRoom={toRoom} onExit={exit}
-      extra={online ? <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/play" /> : null} roomLabel={roomLabel} />;
+    if (layout === "party" && !online) return <MotionConfig reducedMotion="user"><ReportScope {...report}><AproximadoPartyResults view={{ ...view, phase: "over" }} locale={locale} onRoom={toRoom} onExit={exit} /></ReportScope></MotionConfig>;
+    body = <ReportScope {...report}><AproximadoPodium view={{ ...view, phase: "over" }} locale={locale} onRoom={toRoom} onExit={exit}
+      extra={online ? <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/play" /> : null} roomLabel={roomLabel} /></ReportScope>;
   } else if (!snapshot.me.active) {
     body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} roomLabel={roomLabel} />;
   } else if (view?.phase === "intro") {

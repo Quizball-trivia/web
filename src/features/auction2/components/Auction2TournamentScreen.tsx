@@ -46,6 +46,7 @@ import { FootballerPhoto, PositionBadge, RatingChip, SeatAvatar, SeatFigure } fr
 import { Auction2MatchView, colorOfSeat, teamOf } from './Auction2MatchView';
 import { Auction2GoalOfTournament } from './Auction2GoalOfTournament';
 import { Auction2MarketReport } from './Auction2MarketReport';
+import { ReportFlag } from '@/features/report';
 import { Auction2Podium } from './Auction2Podium';
 import { MatchPitch } from './MatchPitch';
 import { SquadOnPitch, TacticPicker, tacticLabel } from './Auction2SetupScreens';
@@ -119,7 +120,7 @@ export function Auction2TournamentScreen({
   onReact,
   reactions,
 }: Auction2TournamentScreenProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   // What this manager picked here; until then, what the server says he picked (it can arrive after the screen does).
   // Kept per talk: a pick that reached the server too late must not show as the choice in the next talk.
   const [localPick, setLocalPick] = useState<{ matchday: number; tactic: Auction2Tactic; at: number } | null>(null);
@@ -473,6 +474,10 @@ export function Auction2TournamentScreen({
             <Awards state={state} tournament={tournament} />
             <Auction2GoalOfTournament state={state} tournament={tournament} />
             <TournamentNumbers state={state} tournament={tournament} selfSeatId={self} />
+            {selfSeat && (
+              <ReportFlag target={{ game: 'auction', place: 'match', context: state.matchId }} locale={locale} className="mx-auto text-white"
+                items={Object.values(selfSeat.squad).flat().filter((footballer) => !footballer.academy).map((footballer) => ({ refId: footballer.id, label: footballer.name }))} />
+            )}
             {stage.kind === 'done' && (
               <div className="sticky bottom-3 z-20 flex flex-col gap-2 sm:flex-row">
                 <AuctionPrimaryButton disabled={rematchStatus === 'pending'} onClick={onPlayAgain}>

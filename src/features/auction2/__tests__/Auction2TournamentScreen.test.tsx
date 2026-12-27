@@ -22,7 +22,7 @@ import { restingSeats } from '../logic';
 
 const TIMELINE = { introMs: 1000, matchdayMs: 40_000, tableMs: 5000, finalMs: 14_000 };
 
-function tableOf(count: number, elapsedMs: number, phase: Auction2State['phase'] = 'tournament') {
+function tableOf(count: number, elapsedMs: number, phase: Auction2State['phase'] = 'tournament', timeline: Auction2State['tournamentTimeline'] = TIMELINE) {
   const { seats, tournament } = sampleTable(count);
   const state: Auction2State = {
     matchId: 'm1', version: 1, phase, formation: '4-3-3', required: { GK: 1, DEF: 4, MID: 3, FWD: 3 }, category: null,
@@ -32,7 +32,7 @@ function tableOf(count: number, elapsedMs: number, phase: Auction2State['phase']
       budget: 0, maxBid: 0, emptySlots: 0, forfeited: false, formation: '4-3-3', squad: seat.squad, paid: {},
     })),
     currentLot: null, lotsPlayed: 0, lotsRemaining: 0, firstLotAt: null,
-    tournament, tournamentStartedAt: new Date(Date.now() - elapsedMs).toISOString(), tournamentTimeline: TIMELINE,
+    tournament, tournamentStartedAt: new Date(Date.now() - elapsedMs).toISOString(), tournamentTimeline: timeline,
     rankings: null, createdAt: '', updatedAt: '',
   };
   return { state, tournament };
@@ -80,6 +80,22 @@ describe('Auction2TournamentScreen with a friendly table', () => {
     show(5, tournament.league[0].homeSeatId, TIMELINE.introMs + TIMELINE.matchdayMs + 1000);
     expect(screen.getByText(`auction2.restingManagers ${JSON.stringify({ names: state.seats.find((seat) => seat.seatId === resting)!.displayName })}`)).toBeTruthy();
     expect(screen.getAllByRole('row')).toHaveLength(1 + 5);
+  });
+
+  it('offers a report about the own squad at the end, and none while the introduction runs', () => {
+    const { state, tournament } = tableOf(4, 500, 'tournament', { ...TIMELINE, marketMs: 1000 });
+    const seat = state.seats[0];
+    const signing = Object.values(seat.squad).flat()[0];
+    signing.rating = 80;
+    seat.paid = { [signing.id]: 10 };
+    const props = { tournament, selfSeat: seat, serverOffsetMs: 0, finished: null, onPlayAgain: vi.fn(), onExit: vi.fn() };
+    const { unmount } = render(<Auction2TournamentScreen {...props} state={state} />);
+    expect(screen.getByText('auction2.marketReport')).toBeTruthy();
+    expect(document.querySelectorAll('[data-market]').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('[data-report-flag]')).toHaveLength(0);
+    unmount();
+    render(<Auction2TournamentScreen {...props} state={{ ...state, phase: 'finished' }} />);
+    expect(document.querySelectorAll('[data-report-flag="auction"]')).toHaveLength(1);
   });
 
   it('says nothing about resting at an even table', () => {
