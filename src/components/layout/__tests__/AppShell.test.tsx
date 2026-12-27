@@ -1,6 +1,6 @@
 import { fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactElement } from 'react';
 
 // AppShell reads the wallet/RP via TanStack Query, so renders need a
@@ -798,20 +798,68 @@ describe('AppShell — logout dialog wiring', () => {
 });
 
 describe('AppShell — Season 3 header', () => {
-  // Owner 12-21: the avatar, name and RP leave the header; Profile, Settings and Log out live on the Play hero.
-  it('shows no avatar or account menu in either header, but keeps coins and the bell', () => {
+  // Loaded on demand by the shell: ready beforehand, so a busy machine cannot time these tests out.
+  beforeAll(async () => { await import('@/components/layout/app-shell/NavbarAccountMenu'); });
+
+  // Owner 12-21: the avatar, name and RP leave the header. Owner 12-27: Profile and Log out come back to it, behind a menu button.
+  it('keeps coins, the bell and the account menu in both headers, away from Play too', async () => {
     config.season3 = true;
     try {
       pathnameMock.mockReturnValue('/leaderboard');
-      const { container } = renderShell();
-      expect(container.querySelector('[data-qb-profile-trigger]')).toBeNull();
-      expect(screen.queryByText(/accountMenu.logOut$/)).toBeNull();
+      renderShell();
+      expect(await screen.findAllByRole('button', { name: 'accountMenu.open' })).toHaveLength(2);
+      expect(screen.queryByTestId('avatar')).toBeNull();
       expect(screen.getAllByText('1,500').length).toBeGreaterThan(0);
       expect(screen.getAllByTestId('notifications').length).toBeGreaterThan(0);
     } finally {
       config.season3 = false;
     }
   });
+
+  it('gives guests no account menu', async () => {
+    config.season3 = true;
+    try {
+      seedAuth({ status: 'anonymous', user: null });
+      pathnameMock.mockReturnValue('/play');
+      renderShell();
+      expect((await screen.findAllByRole('button', { name: 'welcome.signInTab' })).length).toBeGreaterThan(0);
+      expect(screen.queryByRole('button', { name: 'accountMenu.open' })).toBeNull();
+    } finally {
+      config.season3 = false;
+    }
+  });
+
+  it('drops the log-out question when another account takes over', async () => {
+    config.season3 = true;
+    try {
+      pathnameMock.mockReturnValue('/play');
+      const { rerender } = render(<AppShell><div /></AppShell>);
+      fireEvent.click((await screen.findAllByText(/accountMenu.logOut$/))[0]);
+      expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+      seedAuth({ user: { ...defaultAuth.user!, id: 'someone-else' } });
+      rerender(<AppShell><div /></AppShell>);
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+    } finally {
+      config.season3 = false;
+    }
+  });
+
+  it('logs out from the menu only after the question is confirmed', async () => {
+    config.season3 = true;
+    try {
+      const logoutSpy = vi.fn(async () => {});
+      seedAuth({ logout: logoutSpy });
+      pathnameMock.mockReturnValue('/store');
+      renderShell();
+      fireEvent.click((await screen.findAllByText(/accountMenu.logOut$/))[0]);
+      expect(logoutSpy).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByTestId('logout-confirm'));
+      await waitFor(() => expect(logoutSpy).toHaveBeenCalledTimes(1));
+    } finally {
+      config.season3 = false;
+    }
+  });
+
 });
 
 describe('AppShell — chrome details', () => {

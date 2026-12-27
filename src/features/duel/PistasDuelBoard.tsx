@@ -112,8 +112,8 @@ export function PistasDuelBoard({ view, mySeat, names, copy, locale, finished, o
                 <button type="submit" disabled={!draft.trim()} className="h-12 shrink-0 rounded-full bg-brand-green px-5 text-sm font-black uppercase text-white hover:bg-brand-green-deep disabled:opacity-50" style={poppins}>{copy.pf.guess}</button>
               </form>
               <button type="button" onClick={onPass} disabled={me.passed}
-                className="mt-2 h-10 w-full rounded-full bg-white/10 text-xs font-black uppercase tracking-wide text-white/85 hover:bg-white/15 disabled:opacity-40" style={poppins}>
-                {view.clue >= view.ceiling ? copy.pf.skip : copy.pf.nextClue}
+                className="mt-2 min-h-10 w-full break-words rounded-full bg-white/10 px-4 py-2 text-xs font-black uppercase tracking-wide text-white/85 hover:bg-white/15 disabled:opacity-60" style={poppins}>
+                {me.passed ? copy.waitingRival(names[rival]) : view.clue >= view.ceiling ? copy.pf.skip : copy.pf.nextClue}
               </button>
             </>
           )}

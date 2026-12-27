@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { InPlaceLanguageSwitcher, LanguageSwitcher } from "../LanguageSwitcher";
@@ -7,6 +7,7 @@ const navigation = vi.hoisted(() => ({ pathname: "/en/about", search: "" }));
 
 vi.mock("next/navigation", () => ({
   usePathname: () => navigation.pathname,
+  useRouter: () => ({ push: vi.fn() }),
   useSearchParams: () => new URLSearchParams(navigation.search),
 }));
 
@@ -23,10 +24,8 @@ describe("LanguageSwitcher", () => {
 
     await user.click(screen.getByRole("button", { name: /current language: english/i }));
 
-    expect(await screen.findByRole("menuitem", { name: /español/i })).toHaveAttribute(
-      "href",
-      "/es/about?ref=campaign&signup=1",
-    );
+    const spanish = await screen.findByRole("menuitem", { name: /español/i });
+    await waitFor(() => expect(spanish).toHaveAttribute("href", "/es/about?ref=campaign&signup=1"));
   });
 
   it("picking a language drops a pending signup language and saves the choice", async () => {
@@ -73,5 +72,43 @@ describe("InPlaceLanguageSwitcher field", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
     expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("moves between the two columns with Left and Right", async () => {
+    const user = userEvent.setup();
+    render(<InPlaceLanguageSwitcher locale="en" onSelect={vi.fn()} />);
+    screen.getByRole("button", { name: /current language: english/i }).focus();
+    await user.keyboard("{Enter}");
+    (await screen.findByRole("menuitem", { name: /ქართული/i })).focus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("menuitem", { name: /français/i })).toHaveFocus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("menuitem", { name: /français/i })).toHaveFocus();
+    await user.keyboard("{ArrowLeft}");
+    expect(screen.getByRole("menuitem", { name: /ქართული/i })).toHaveFocus();
+  });
+
+  it("mirrors the columns and arrow keys in Arabic, and leaves browser shortcuts alone", async () => {
+    const user = userEvent.setup();
+    render(<InPlaceLanguageSwitcher locale="ar" onSelect={vi.fn()} />);
+    screen.getByRole("button", { name: /العربية/ }).focus();
+    await user.keyboard("{Enter}");
+    expect(await screen.findByRole("menu")).toHaveAttribute("dir", "rtl");
+    const english = screen.getByRole("menuitem", { name: /english/i });
+    english.focus();
+    await user.keyboard("{Alt>}{ArrowLeft}{/Alt}");
+    expect(english).toHaveFocus();
+    await user.keyboard("{ArrowLeft}");
+    expect(screen.getByRole("menuitem", { name: /deutsch/i })).toHaveFocus();
+  });
+
+  it("uses one column for a short list", async () => {
+    const user = userEvent.setup();
+    render(<InPlaceLanguageSwitcher locale="en" locales={["en", "es", "fr"]} onSelect={vi.fn()} />);
+    await user.click(screen.getByRole("button", { name: /current language: english/i }));
+    const first = await screen.findByRole("menuitem", { name: /english/i });
+    first.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(first).toHaveFocus();
   });
 });

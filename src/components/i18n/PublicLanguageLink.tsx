@@ -1,9 +1,4 @@
-"use client";
-
-import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { HTML_LANG, isLocale, type Locale } from "@/lib/i18n/locale";
+import { isLocale, type Locale } from "@/lib/i18n/locale";
 import { decodeLocalizedPath, swapCampaignLocalePath } from "@/features/campaign-quiz/campaignQuiz.routes";
 import { DAILY_COLLECTION_SLUG, PUBLIC_GAMES_FOLDER, dailyCollectionPath, gamePagePath, gamePageSlug, isSeoPageLocale } from "@/lib/seo/game-page-routes";
 import { PUBLIC_GAMES, isPublishedIn } from "@/lib/seo/public-game-links";
@@ -30,14 +25,8 @@ function swapLocale(pathname: string, target: Locale): string {
   return `/${segments.join("/")}`;
 }
 
-
-/** The full catalogue is needed only after the visitor opens the language menu. */
-export function PublicLanguageLink({ pathname, queryString, code, active, className, onClick, children, ...linkProps }: {
-  pathname: string; queryString: string; code: Locale; active: boolean; className: string; onClick: () => void; children: ReactNode;
-} & Omit<ComponentProps<typeof Link>, "href" | "onClick">) {
-  const localePath = swapLocale(pathname, code);
-  const href = queryString ? `${localePath}?${queryString}` : localePath;
-  // Register a roving-focus item only once its real anchor exists. A menu item
-  // outside the dynamic boundary registers a null ref while the chunk loads.
-  return <DropdownMenuItem asChild className="p-0 focus:bg-transparent"><Link {...linkProps} href={href} prefetch={false} hrefLang={HTML_LANG[code]} lang={HTML_LANG[code]} onClick={onClick} aria-current={active ? "page" : undefined} className={className}>{children}</Link></DropdownMenuItem>;
+/** The same page in another language. Loaded with the menu, because it needs the full catalogue of pages. */
+export function publicLanguageHref(pathname: string, queryString: string, code: Locale): string {
+  const path = swapLocale(pathname, code);
+  return queryString ? `${path}?${queryString}` : path;
 }
