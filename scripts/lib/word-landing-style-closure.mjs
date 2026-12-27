@@ -54,7 +54,7 @@ export const WORD_DYNAMIC_BOUNDARIES = Object.fromEntries([
     "./AppShellProfileMenu", "./AppShellLogoutDialog",
   ].map((specifier) => boundary("src/components/layout/app-shell/DeferredShellChrome.tsx", specifier, "pre-play", "Flag-on non-word fallbacks and restored members use the unchanged originals before Play.")),
   ...[
-    "../../i18n/LanguageSwitcher", "../../i18n/PublicLanguageLink", "../../shared/SocialLinks",
+    "../../i18n/LanguageSwitcher", "../../shared/SocialLinks",
     "../../shared/ContactModal", "./AppShellProfileMenu", "./AppShellLogoutDialog",
   ].map((specifier) => boundary("src/components/layout/app-shell/shellChromeLoader.ts", specifier, "pre-play", "Explicit intent loads an original popup; include its complete styles, not just the first viewport.")),
   boundary("src/features/awards/season2/SeasonRecapHost.tsx", "./SeasonRecapPresenter", "pre-play", "A returning member can open the season recap before playing."),
@@ -72,7 +72,7 @@ export const WORD_DYNAMIC_BOUNDARIES = Object.fromEntries([
   boundary("src/components/auth/AppAuthGate.tsx", "@/components/shared/LoadingScreen", "pre-play", "Retain all authentication loading states."),
   boundary("src/components/AppLogo.tsx", "./AnimatedAppLogo", "pre-play", "Preserve animated-logo styling even when currently dormant."),
   boundary("src/components/layout/app-shell/AppShellProfileMenu.tsx", "@/components/TierFrameAvatar", "pre-play", "A restored member renders avatar equipment before Play."),
-  boundary("src/components/i18n/LanguageSwitcher.tsx", "./PublicLanguageLink", "pre-play", "The existing language menu opens before Play."),
+  boundary("src/components/i18n/languageHref.ts", "./PublicLanguageLink", "pre-play", "The existing language menu opens before Play."),
   boundary("src/components/layout/app-shell/DeferredShellRealtime.tsx", "./ShellRealtime", "pre-play", "Preserve the CSS-neutral member realtime boundary."),
   ...[
     "@/features/social/LiveFriendsLauncher", "@/features/streaks/StreakSheet",
