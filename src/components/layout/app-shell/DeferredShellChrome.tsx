@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type KeyboardEvent } from "react";
 import { FaFacebookF, FaInstagram } from "react-icons/fa";
-import { CountryFlag } from "@/components/CountryFlag";
+import { LanguageFlag } from "@/components/i18n/LanguageFlag";
 import { useLocale } from "@/contexts/LocaleContext";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { LOCALES } from "@/lib/i18n/locale-config";
@@ -61,14 +61,14 @@ function DeferredLanguage(props: LanguageProps) {
     if (ready.focus === "pointer") return;
     const items = event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]:not([data-disabled])');
     (ready.focus === "last" ? items[items.length - 1] : items[0])?.focus();
-  }} publicLink={ready.module.PublicLanguageLink} />;
+  }} />;
   return <>
     <button type="button" aria-label={t("languageSwitcher.chooseLanguage", { language: option.nativeName })} title={option.nativeName}
       aria-haspopup="menu" aria-expanded={false} aria-busy={intent.pending || undefined}
       className={cn("group inline-flex size-10 items-center justify-center rounded-full bg-transparent text-white outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-brand-yellow/60 data-[state=open]:bg-white/10", props.className)}
       onPointerEnter={intent.preload} onFocus={intent.preload} onKeyDown={keyboard}
       onClick={event => intent.activate(event.currentTarget, event.detail === 0 ? "first" : "pointer")}>
-      <CountryFlag code={option.countryCode} className="!h-5 !w-7 rounded-[3px]" />
+      <LanguageFlag code={option.countryCode} className="w-7 rounded-[3px]" />
     </button>
     {intent.failed && <LoadError />}
   </>;

@@ -122,8 +122,10 @@
 @source "../components/auth/AppAuthGate.tsx";
 @source "../components/auth/AuthSessionBridge.tsx";
 @source "../components/brand/BrandIcon.tsx";
+@source "../components/i18n/LanguageFlag.tsx";
 @source "../components/i18n/LanguageSwitcher.tsx";
 @source "../components/i18n/PublicLanguageLink.tsx";
+@source "../components/i18n/languageHref.ts";
 @source "../components/layout/AppShell.tsx";
 @source "../components/layout/AppShellFrame.tsx";
 @source "../components/layout/ChallengeInvitePrompt.tsx";
