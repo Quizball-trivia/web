@@ -51,6 +51,35 @@ export const SOUND_FILES = {
   packFlip5: "/sounds/packs/flip-5.mp3",
   packCascade: "/sounds/packs/cascade.mp3",
   packReveal: "/sounds/packs/reveal.mp3",
+  // Freecroco games and Trivia Mines: ElevenLabs, by scripts/sounds/generate-freecroco-sounds.mjs.
+  gameTap: "/sounds/freecroco/tap.mp3",
+  gameTick: "/sounds/freecroco/tick.mp3",
+  gameBank: "/sounds/freecroco/bank.mp3",
+  gameWin: "/sounds/freecroco/win.mp3",
+  gameZero: "/sounds/freecroco/zero.mp3",
+  minesSafe: "/sounds/freecroco/safe.mp3",
+  minesScout: "/sounds/freecroco/scout.mp3",
+  minesSpotted: "/sounds/freecroco/spotted.mp3",
+  minesTackle: "/sounds/freecroco/tackle.mp3",
+  playSwipe: "/sounds/freecroco/swipe.mp3",
+  playRight: "/sounds/freecroco/right.mp3",
+  playPop: "/sounds/freecroco/pop.mp3",
+  playPin: "/sounds/freecroco/pin.mp3",
+  playWrong: "/sounds/freecroco/wrong.mp3",
+  playCount: "/sounds/freecroco/count.mp3",
+  playPrint: "/sounds/freecroco/print.mp3",
+  playPerfect: "/sounds/freecroco/perfect.mp3",
+  playTimeup: "/sounds/freecroco/timeup.mp3",
+  playStamp: "/sounds/freecroco/stamp.mp3",
+  playReveal: "/sounds/freecroco/reveal.mp3",
+  playFound: "/sounds/freecroco/found.mp3",
+  playStation: "/sounds/freecroco/station.mp3",
+  playBusted: "/sounds/freecroco/busted.mp3",
+  playClimb: "/sounds/freecroco/climb.mp3",
+  playGoal: "/sounds/freecroco/goal.mp3",
+  playOpen: "/sounds/freecroco/open.mp3",
+  playDribble: "/sounds/freecroco/dribble.mp3",
+  playLock: "/sounds/freecroco/lock.mp3",
   // Bundle openings: ElevenLabs, by scripts/sounds/generate-store-opening-sounds.mjs.
   openingCrowdRoar: "/sounds/opening/crowd-roar.mp3",
   openingRush: "/sounds/opening/rush.mp3",
@@ -114,6 +143,34 @@ const SOUND_VOLUME: Partial<Record<SoundName, number>> = {
   packFlip5: 0.38,
   packCascade: 0.36,
   packReveal: 0.42,
+  gameTap: 0.35,
+  gameTick: 0.4,
+  gameBank: 0.5,
+  gameWin: 0.42,
+  gameZero: 0.4,
+  minesSafe: 0.5,
+  minesScout: 0.35,
+  minesSpotted: 0.5,
+  minesTackle: 0.55,
+  playSwipe: 0.34,
+  playPop: 0.14,
+  playPin: 0.48,
+  playCount: 0.35,
+  playRight: 0.22,
+  playWrong: 0.32,
+  playPerfect: 0.4,
+  playOpen: 0.46,
+  playDribble: 0.9,
+  playTimeup: 0.45,
+  playPrint: 0.26,
+  playStamp: 0.55,
+  playReveal: 0.42,
+  playFound: 0.6,
+  playStation: 0.24,
+  playBusted: 0.42,
+  playClimb: 0.22,
+  playGoal: 0.34,
+  playLock: 0.6,
   openingCrowdRoar: 0.42,
   openingRush: 0.42,
   openingImpact: 0.32,
@@ -145,14 +202,21 @@ function getSound(name: SoundName): Howl {
 /** Whether an effect may sound this moment. One asked for on a page still locked is dropped: later it would mean nothing. */
 export const canPlayEffect = () => areEffectsOn() && !isDocumentHidden() && isAudioAwake();
 
-/** Play a one-shot sound effect */
-export function playSfx(name: SoundName) {
+/** Play a one-shot sound effect; `rate` 1.1 is a little higher and faster. */
+export function playSfx(name: SoundName, { rate = 1 }: { rate?: number } = {}) {
   try {
     if (!canPlayEffect()) return;
-    getSound(name).play();
+    const sound = getSound(name);
+    const id = sound.play();
+    if (rate !== 1) sound.rate(rate, id);
   } catch {
     // Silently fail — sound files might not exist yet
   }
+}
+
+/** Cuts a long effect short. */
+export function stopSfx(name: SoundName) {
+  sounds[name]?.stop();
 }
 
 /** Set master volume (0-1) */
@@ -266,8 +330,8 @@ export function preloadSfx(...names: SoundName[]) {
 /** Preload all sounds (call on game start) */
 export function preloadAll() {
   if (!areEffectsOn()) return;
-  // Football Draft and the pack and bundle openings preload their own clips, so other screens do not download them.
-  (Object.keys(SOUND_FILES) as SoundName[]).filter((name) => !/^(draft|pack|opening)/.test(name)).forEach(getSound);
+  // Football Draft, the pack and bundle openings and Freecroco load their own clips, so other screens do not download them.
+  (Object.keys(SOUND_FILES) as SoundName[]).filter((name) => !/^(draft|pack|opening)/.test(name) && !SOUND_FILES[name].startsWith("/sounds/freecroco/")).forEach(getSound);
 }
 
 // ─── Background music (looping) ──────────────────────────────────

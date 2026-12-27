@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 // The partner game must never ship the bundled FIFA card dataset (names + stats = every answer).
@@ -6,7 +6,7 @@ vi.mock("@/features/mini-games/data/guessFifaCard", () => {
   throw new Error("the FIFA card dataset was imported by the partner Card Detective");
 });
 vi.mock("@/lib/sounds/gameSounds", async (importOriginal) => ({ ...(await importOriginal<object>()), playSfx: vi.fn() }));
-// Reduced motion: the deal reel hands over after 400 ms instead of waiting on an animation jsdom never runs.
+// Reduced motion: the dealt card opens almost at once.
 vi.mock("motion/react", async (importOriginal) => ({ ...(await importOriginal<object>()), useReducedMotion: () => true }));
 
 import { LocaleProvider } from "@/contexts/LocaleContext";
@@ -49,12 +49,15 @@ function setup(responses: Record<string, unknown>, onExit = vi.fn()) {
   };
   const onFinished = vi.fn();
   render(
-    <LocaleProvider>
+    <LocaleProvider initialLocale="en">
       <PartnerCardDetectiveGame gameId="card-detective" api={api as never} onFinished={onFinished} onExit={onExit} />
     </LocaleProvider>,
   );
   return { api, calls, onFinished };
 }
+
+/** The card has been dealt and takes clues and guesses. */
+const dealt = () => waitFor(() => expect((screen.getByTestId("cd-give-up") as HTMLButtonElement).disabled).toBe(false));
 
 describe("PartnerCardDetectiveGame", () => {
   it("plays from the server's state: starts, buys clues and sends guesses with the card ref and version", async () => {
@@ -65,8 +68,7 @@ describe("PartnerCardDetectiveGame", () => {
       "POST guess": { correct: false, state: state({ version: 2, current: { ...state().current!, points: 60 } }) },
     });
     fireEvent.click(await screen.findByTestId("cd-start"));
-    // The deal animation hands over to the board.
-    await act(async () => { await new Promise((r) => setTimeout(r, 700)); });
+    await dealt();
     await waitFor(() => expect(screen.getByTestId("cd-card-points").textContent).toContain("100"));
     fireEvent.click(screen.getByRole("button", { name: /OVR/ }));
     await waitFor(() => expect(screen.getByTestId("cd-card-points").textContent).toContain("75"));
@@ -86,7 +88,7 @@ describe("PartnerCardDetectiveGame", () => {
       "GET current": { play: state({ index: 9 }) },
       "POST skip": state({ state: "finished", index: 10, current: null, score: 120, resolved: [{ ref: "a1b2c3d4e5f60718", solved: false, points: 0, card }], finished: { playId: "play-1", score: 120, sent: true } }),
     });
-    await act(async () => { await new Promise((r) => setTimeout(r, 700)); });
+    await dealt();
     fireEvent.click(await screen.findByTestId("cd-give-up"));
     expect((await screen.findAllByText(/Revealed Name/)).length).toBeGreaterThan(0);
     await waitFor(() => expect(onFinished).toHaveBeenCalledWith({ playId: "play-1", score: 120 }), { timeout: 4000 });
@@ -99,7 +101,7 @@ describe("PartnerCardDetectiveGame", () => {
       "POST skip": new PartnerApiError(409, "stale_version", "stale"),
       "GET plays/play-1": finished,
     });
-    await act(async () => { await new Promise((r) => setTimeout(r, 700)); });
+    await dealt();
     fireEvent.click(await screen.findByTestId("cd-give-up"));
     await waitFor(() => expect(onFinished).toHaveBeenCalledWith({ playId: "play-1", score: 75 }));
     expect(calls.map((c) => `${c.method} ${c.path}`)).toContain("GET plays/play-1");
@@ -112,7 +114,7 @@ describe("PartnerCardDetectiveGame", () => {
       "POST skip": new PartnerApiError(409, "play_not_active", "gone"),
       "GET plays/play-1": state({ state: "finished", current: null, finished: { playId: "play-1", score: 0, sent: false } }),
     }, onExit);
-    await act(async () => { await new Promise((r) => setTimeout(r, 700)); });
+    await dealt();
     fireEvent.click(await screen.findByTestId("cd-give-up"));
     await waitFor(() => expect(onExit).toHaveBeenCalled());
     expect(onFinished).not.toHaveBeenCalled();

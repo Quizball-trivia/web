@@ -2,7 +2,7 @@
 
 import { ROAD_FINISH_MS } from '../lib/footballMotion';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'motion/react';
@@ -794,6 +794,30 @@ export interface RoadToGoalPartnerClient {
   cashout: typeof roadToGoalApi.cashout;
 }
 
+/** What a partner's own screen gets to draw and call; the run stays here. */
+export interface RoadToGoalPartnerView {
+  phase: Phase;
+  progress: number;
+  /** `answer` is -1 until the server has judged the question. */
+  question?: TriviaQuestion;
+  selected: number | null;
+  remainingMs: number;
+  durationMs: number;
+  currentPoints: number;
+  nextPoints: number;
+  payout: number;
+  multipliers: readonly number[];
+  /** False while a run left open is being looked up. */
+  ready: boolean;
+  busy: boolean;
+  error: string | null;
+  start: () => void;
+  answer: (index: number) => void;
+  goOn: () => void;
+  bank: () => void;
+  finish: () => void;
+}
+
 export interface RoadToGoalPartnerMode {
   client: RoadToGoalPartnerClient;
   /** Replaces the coin/stake wording; the stake picker shows `startLabel` instead. */
@@ -803,6 +827,8 @@ export interface RoadToGoalPartnerMode {
   /** The run is over: the host shows the points and their delivery. */
   onFinished: (state: RoadToGoalState) => void;
   onExit: () => void;
+  /** The partner's own screen in place of the site's. */
+  renderView?: (view: RoadToGoalPartnerView) => ReactNode;
 }
 
 export function RoadToGoal({
@@ -1502,7 +1528,7 @@ export function RoadToGoal({
           expectedVersion: state.state_version,
           requestNonce: pending.nonce,
         });
-        playCash();
+        if (!partner?.renderView) playCash();
         await finishLiveMutation(next);
       } catch (error) {
         trackRoadToGoalError({
@@ -1572,6 +1598,14 @@ export function RoadToGoal({
     if (index === selected) return 'wrong';
     return 'dim';
   };
+
+  if (partner?.renderView) {
+    return partner.renderView({
+      phase, progress, question, selected, payout, busy, error: liveError, ready: resumed, multipliers: MULTIPLIERS,
+      remainingMs: remaining, durationMs: questionDuration, currentPoints: currentReturn, nextPoints: nextReturn,
+      start: () => void start(), answer: (index) => void answer(index), goOn: () => void continueRun(), bank: () => void cashOut(), finish: finishOrReset,
+    });
+  }
 
   return (
     <MiniGameShell

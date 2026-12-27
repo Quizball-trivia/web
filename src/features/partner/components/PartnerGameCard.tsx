@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { CheckCircle2, Clock3, Lock, Play } from "lucide-react";
-import { DemoModeArt } from "@/features/demos/DemoModeArt";
-import { CARD_WIDTH } from "@/features/play/CardScroller";
+import { PartnerGameArt } from "./PartnerGameArt";
 import { cn } from "@/lib/utils";
 import type { PartnerGameTile } from "../api/partnerApi.types";
 import { partnerCopy, type PartnerLocale } from "../partnerCopy";
-import { PARTNER_GAME_DEMO_SLUG, partnerGamePath, partnerGameTitle } from "../partnerGames";
+import { partnerGamePath, partnerGameTitle } from "../partnerGames";
 
 export type PartnerTileState = "playable" | "done" | "coming_soon";
 
@@ -22,12 +21,10 @@ export function formatPartnerPoints(points: number, locale: PartnerLocale): stri
   return new Intl.NumberFormat(locale === "ka" ? "ka-GE" : locale === "ru" ? "ru-RU" : "en-GB").format(points);
 }
 
-export function PartnerGameCard({ tile, locale, index, fill = false }: { tile: PartnerGameTile; locale: PartnerLocale; index: number; fill?: boolean }) {
-  const width = fill ? "w-full" : CARD_WIDTH;
+export function PartnerGameCard({ tile, locale, index }: { tile: PartnerGameTile; locale: PartnerLocale; index: number }) {
   const copy = partnerCopy(locale);
   const state = partnerTileState(tile);
   const title = partnerGameTitle(tile.gameId, locale);
-  const slug = PARTNER_GAME_DEMO_SLUG[tile.gameId];
   const statusLabel =
     state === "done" ? copy.doneForToday
     : state === "coming_soon" ? copy.comingSoon
@@ -37,15 +34,11 @@ export function PartnerGameCard({ tile, locale, index, fill = false }: { tile: P
   const body = (
     <>
       <div className="relative aspect-video w-full overflow-hidden">
-        <DemoModeArt
-          slug={slug}
+        <PartnerGameArt
+          gameId={tile.gameId}
           className={cn("size-full transition-transform duration-300", state === "playable" ? "group-hover:scale-[1.04]" : "opacity-30")}
         />
-        {state === "playable" ? (
-          <span className="absolute left-2 top-2 rounded-full bg-brand-yellow px-2 py-1 font-poppins text-[10px] font-bold uppercase leading-none text-black">
-            {statusLabel}
-          </span>
-        ) : (
+        {state !== "playable" && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/45 text-center">
             {state === "done" ? (
               <CheckCircle2 className="size-6 text-brand-green-light" aria-hidden />
@@ -71,9 +64,17 @@ export function PartnerGameCard({ tile, locale, index, fill = false }: { tile: P
           </p>
         ) : (
           // The line stays without a cap so every card in a row keeps the same height.
-          <p className="mt-auto pt-2 font-poppins text-[10px] text-white/60">
-            {tile.maxScore !== null ? copy.upToPoints(formatPartnerPoints(tile.maxScore, locale)) : "\u00a0"}
-          </p>
+          <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+            <p className="min-w-0 font-poppins text-[11px] leading-snug text-white/75">
+              {state === "playable" && <span className="block font-semibold text-brand-yellow">{statusLabel}</span>}
+              {tile.maxScore !== null ? copy.upToPoints(formatPartnerPoints(tile.maxScore, locale)) : "\u00a0"}
+            </p>
+            {state === "playable" && (
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-yellow text-black transition-colors group-hover:bg-brand-yellow-deep" aria-hidden>
+                <Play className="ml-0.5 size-3.5 fill-current" />
+              </span>
+            )}
+          </div>
         )}
       </div>
     </>
@@ -86,7 +87,7 @@ export function PartnerGameCard({ tile, locale, index, fill = false }: { tile: P
         data-game-id={tile.gameId}
         data-state={state}
         aria-label={`${title}: ${statusLabel}`}
-        className={cn(width, "relative flex flex-col overflow-hidden rounded-xl bg-brand-blue/50")}
+        className={cn("relative flex flex-col overflow-hidden rounded-xl bg-brand-blue/50")}
       >
         {body}
       </div>
@@ -101,14 +102,12 @@ export function PartnerGameCard({ tile, locale, index, fill = false }: { tile: P
       data-state={state}
       aria-label={`${title}: ${statusLabel}`}
       className={cn(
-        width,
         "group relative flex animate-in fade-in slide-in-from-bottom-2 flex-col overflow-hidden rounded-xl bg-brand-blue duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
       )}
       style={{ animationDelay: `${Math.min(index * 30, 300)}ms`, animationFillMode: "backwards" }}
     >
       {body}
       <span className="sr-only">{copy.play}</span>
-      <Play className="absolute right-2 top-2 size-6 rounded-full bg-black/40 p-1.5 text-white" aria-hidden />
     </Link>
   );
 }

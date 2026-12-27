@@ -30,6 +30,27 @@ const HEARTBEAT_MS = 10_000;
 type Locale = ReturnType<typeof useLocale>["locale"];
 const text = (value: { en: string; ka: string; es?: string; tr?: string; ru?: string; pt?: string; de?: string; fr?: string; it?: string; id?: string; ar?: string; el?: string }, locale: Locale) => (locale === "ka" ? value.ka : locale === "es" ? value.es ?? value.en : locale === "pt" ? value.pt ?? value.en : locale === "de" ? value.de ?? value.en : locale === "it" ? value.it ?? value.en : locale === "ar" ? value.ar ?? value.en : locale === "id" ? value.id ?? value.en : locale === "fr" ? value.fr ?? value.en : locale === "el" ? value.el ?? value.en : locale === "tr" ? value.tr ?? value.en : locale === "ru" ? value.ru ?? value.en : value.en) || value.en;
 
+/** What a partner's own board gets to draw and call; the rounds stay here. */
+export interface TriviaMinesBoardView {
+  state: TriviaMinesState;
+  busy: boolean;
+  error: string | null;
+  secondsLeft: number;
+  selected: string | null;
+  answerResult: { outcome: string; correct: string; flagged: number | null } | null;
+  pick: (tile: number) => void;
+  scout: () => void;
+  answer: (optionId: string) => void;
+  cashout: (event: { currentTarget: HTMLElement }) => void;
+  playAgain: () => void;
+}
+export type TriviaMinesEvent =
+  | { type: "safe"; opened: number }
+  | { type: "tackled" }
+  | { type: "scout" }
+  | { type: "banked" }
+  | { type: "answer"; correct: boolean; flagged: boolean };
+
 /** Partner play (Freecroco): free, start 100 points, no wallet, coins or live feeds; the host shows the result. */
 export interface TriviaMinesPartnerMode {
   labels: {
@@ -47,6 +68,10 @@ export interface TriviaMinesPartnerMode {
   onExit: () => void;
   /** The partner's own start screen in place of the start card (it carries its own way back). */
   renderIntro?: (ctx: { start: () => void; busy: boolean; error: string | null }) => ReactNode;
+  /** The partner's own board in place of the site's. */
+  renderBoard?: (view: TriviaMinesBoardView) => ReactNode;
+  /** The partner's own sounds in place of the site's cash sound. */
+  onEvent?: (event: TriviaMinesEvent) => void;
 }
 
 /** Trivia Mines, live: the board is held server-side; every pick, scout and cash-out is a request. */
@@ -149,10 +174,12 @@ export function TriviaMinesLive({ backHref = "/play", client, sample, partner }:
     } finally { setBusy(false); }
   };
 
+  const banked = () => { if (partner?.onEvent) partner.onEvent({ type: "banked" }); else playCash(); };
+
   const pick = async (tile: number) => {
     if (!state || busy || state.phase !== "picking" || state.opened.includes(tile) || state.flagged.includes(tile)) return;
     setBusy(true); setError(null);
-    try { const r = await api.pick(state.round_id, tile, state.state_version); if (r.state.status === "cashed") playCash(); setState(r.state); if (!r.safe || r.state.status !== "active") refreshWallet(); }
+    try { const r = await api.pick(state.round_id, tile, state.state_version); if (r.state.status === "cashed") banked(); else partner?.onEvent?.(r.safe ? { type: "safe", opened: r.state.opened.length } : { type: "tackled" }); setState(r.state); if (!r.safe || r.state.status !== "active") refreshWallet(); }
     catch (e) { await recover(e); fail(e); }
     finally { setBusy(false); }
   };
@@ -160,6 +187,7 @@ export function TriviaMinesLive({ backHref = "/play", client, sample, partner }:
   const scout = async () => {
     if (!state || busy || state.phase !== "picking" || state.scouts_left <= 0) return;
     setBusy(true); setError(null); setSelected(null); setAnswerResult(null);
+    partner?.onEvent?.({ type: "scout" });
     try { setState(await api.deal(state.round_id, state.state_version)); }
     catch (e) { await recover(e); fail(e); }
     finally { setBusy(false); }
@@ -171,6 +199,7 @@ export function TriviaMinesLive({ backHref = "/play", client, sample, partner }:
     try {
       const r = await api.answer(state.round_id, state.question.question_id, optionId, state.state_version);
       setAnswerResult({ outcome: r.outcome, correct: r.correct_option_id, flagged: r.flagged_tile });
+      partner?.onEvent?.({ type: "answer", correct: r.outcome === "correct", flagged: r.flagged_tile !== null });
       window.setTimeout(() => { setState(r.state); setSelected(null); setAnswerResult(null); }, 1400);
     } catch (e) { setSelected(null); await recover(e); fail(e); }
     finally { setBusy(false); }
@@ -182,7 +211,7 @@ export function TriviaMinesLive({ backHref = "/play", client, sample, partner }:
     setBusy(true); setError(null);
     try {
       const s = await api.cashout(state.round_id, state.state_version);
-      playCash();
+      banked();
       if (!partner) {
         setFlight(flightFrom(origin, (s.payout_coins ?? 0) * 17 + 3));
         window.setTimeout(() => setFlight(null), 1200);
@@ -202,7 +231,7 @@ export function TriviaMinesLive({ backHref = "/play", client, sample, partner }:
       <MoneyFlight flight={flight} />
       <div className={cn("mx-auto flex w-full flex-1 flex-col px-4 pt-4 md:pb-8", partner ? "pb-6" : "pb-28", state ? "max-w-md lg:max-w-4xl" : intro ? "px-0 pt-0" : "max-w-md")}>
         {intro}
-        {!intro && <div className="mb-3 flex items-center justify-between">
+        {!intro && !(state && partner?.renderBoard) && <div className="mb-3 flex items-center justify-between">
           <button type="button" onClick={() => { if (partner) partner.onExit(); else if (sample?.onExit) sample.onExit(); else router.push(backHref); }} aria-label={t("common.back")} className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white"><ArrowLeft className="size-5" /></button>
         </div>}
 
@@ -256,7 +285,8 @@ export function TriviaMinesLive({ backHref = "/play", client, sample, partner }:
         {!state && !quiet && <RunsBoard runs={topRuns} className="mt-4" />}
 
         {/* Board */}
-        {state && (
+        {state && partner?.renderBoard?.({ state, busy, error, secondsLeft: qLeft, selected, answerResult, pick: (tile) => void pick(tile), scout: () => void scout(), answer: (id) => void answer(id), cashout: (event) => void cashout(event), playAgain: () => { setState(null); setError(null); } })}
+        {state && !partner?.renderBoard && (
           <div className={cn("mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-6", (!settled) ? "" : "opacity-90")}>
           <div>
             <div className="mb-3 grid grid-cols-3 text-center">

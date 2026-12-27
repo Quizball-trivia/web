@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { CheckCircle2, Clock3, Lock, Play } from "lucide-react";
-import { DemoModeArt } from "@/features/demos/DemoModeArt";
+import { PartnerGameArt } from "./PartnerGameArt";
 import { cn } from "@/lib/utils";
 import type { PartnerGameTile } from "../api/partnerApi.types";
 import { partnerCopy, type PartnerLocale } from "../partnerCopy";
-import { PARTNER_GAME_DEMO_SLUG, partnerGamePath } from "../partnerGames";
+import { partnerGamePath } from "../partnerGames";
 import { formatPartnerPoints, partnerTileState } from "./PartnerGameCard";
 import { usePartnerRankedResume } from "../games/ranked/usePartnerRankedResume";
 import { rankedCopy } from "../games/ranked/rankedCopy";
@@ -86,7 +86,7 @@ export function PartnerRankedCard({
       <section {...sectionProps} className="col-span-2 row-span-2 flex min-h-[360px] flex-col overflow-hidden rounded-xl bg-brand-blue">
         <div className="relative min-h-0 flex-1 overflow-hidden">
           <div className="absolute inset-0">
-            <DemoModeArt slug={PARTNER_GAME_DEMO_SLUG.ranked} className={cn("size-full", dimmed && "opacity-40")} />
+            <PartnerGameArt gameId="ranked" className={cn("size-full", dimmed && "opacity-40")} />
           </div>
         </div>
         <div className="flex items-end justify-between gap-3 px-4 pt-3">
@@ -111,12 +111,12 @@ export function PartnerRankedCard({
   return (
     <section {...sectionProps} className="overflow-hidden rounded-2xl bg-brand-blue">
       <div className="relative aspect-[21/9] w-full overflow-hidden">
-        <DemoModeArt slug={PARTNER_GAME_DEMO_SLUG.ranked} className={cn("size-full", dimmed && "opacity-40")} />
+        <PartnerGameArt gameId="ranked" className={cn("size-full", dimmed && "opacity-40")} />
       </div>
 
       <div className="flex items-end justify-between gap-3 px-4 pt-3">
         <div className="min-w-0">
-          {title("text-[17px]")}
+          {title("text-[17px] max-[359px]:text-[14px]")}
           <p className="mt-0.5 font-poppins text-[11px] text-white/70">{copy.rankedSubtitle}</p>
             {lastMatch}
         </div>

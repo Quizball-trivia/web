@@ -1,19 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Flag as FlagIcon, Loader2, Send, X } from "lucide-react";
-import { CardDealReel } from "@/features/fifa-universe/components/CardDealReel";
-import { DetectiveCard, type ClueKey, type DetectiveCardData } from "@/features/fifa-universe/components/DetectiveCard";
-import { ResultSplash } from "@/features/daily/components/ResultSplash";
-import { useResultSplash } from "@/features/daily/components/useResultSplash";
+import { AnimatePresence, motion } from "motion/react";
+import { Loader2 } from "lucide-react";
+import { useLocale } from "@/contexts/LocaleContext";
+import type { ClueKey, DetectiveCardData } from "@/features/fifa-universe/components/DetectiveCard";
 import { QuitGameDialog } from "@/features/daily/QuitGameDialog";
-import { useMiniT } from "@/features/mini-games/lib/i18n";
+import { playSfx } from "@/lib/sounds/gameSounds";
 import { PartnerApiError } from "../../api/partnerApiClient";
 import { PartnerGameIntro } from "../../game-kit/PartnerGameIntro";
+import { AnswerBar } from "../../game-kit/play/AnswerBar";
+import { PlayFrame, Rays } from "../../game-kit/play/PlayFrame";
+import { toPartnerLocale } from "../../partnerCopy";
 import type { PartnerGameScreenProps } from "../../game-kit/types";
 import type { CdPlayState } from "./cardDetectivePartner.types";
 import { useCardDetectiveCopy } from "./cardDetectivePartnerCopy";
+import { DetectivePaper, WorthMeter } from "./DetectivePaper";
 
 type Phase = "loading" | "intro" | "deal" | "play" | "result" | "error";
 
@@ -48,13 +50,12 @@ function boardCard(current: NonNullable<CdPlayState["current"]>): DetectiveCardD
 }
 
 /**
- * FIFA Card Detective for Freecroco: the quizball.io board (DetectiveCard) driven by the server. Every clue purchase,
+ * FIFA Card Detective for Freecroco: a paper player card driven by the server. Every clue purchase,
  * guess and give-up is a request; the browser never holds a card's identity before the server resolves it.
  */
 export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGameScreenProps) {
-  const t = useMiniT();
+  const { locale } = useLocale();
   const copy = useCardDetectiveCopy();
-  const reduceMotion = useReducedMotion();
   const [phase, setPhase] = useState<Phase>("loading");
   const [play, setPlay] = useState<CdPlayState | null>(null);
   const [shown, setShown] = useState<Shown | null>(null);
@@ -63,7 +64,8 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
   const [busy, setBusy] = useState(false);
   const [guessText, setGuessText] = useState("");
   const [showQuit, setShowQuit] = useState(false);
-  const { splashProps, fire } = useResultSplash();
+  const [misses, setMisses] = useState(0);
+  const streakRef = useRef(0);
   const nonceRef = useRef<string | null>(null);
   const advanceRef = useRef<number | null>(null);
   const reportedRef = useRef(false);
@@ -159,8 +161,9 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
       setWrong(null);
       if (done) {
         setShown({ card: done.card, solved, points: done.points });
-        if (solved) fire("correct", "right", { points: done.points, forcePoints: true });
-        else fire("wrong", "right");
+        streakRef.current = solved ? streakRef.current + 1 : 0;
+        if (solved) playSfx("playReveal", { rate: 1 + Math.min(4, streakRef.current - 1) * 0.03 });
+        else playSfx("playWrong");
       }
       setPhase("result");
       if (advanceRef.current) window.clearTimeout(advanceRef.current);
@@ -174,7 +177,7 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
         setPhase("deal");
       }, solved ? 1600 : 2400);
     },
-    [fire, report],
+    [report],
   );
 
   const act = async <T,>(path: string, body: Record<string, unknown>, then: (result: T) => void) => {
@@ -192,17 +195,22 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
 
   const reveal = (clue: ClueKey) => {
     if (phase !== "play") return;
-    void act<CdPlayState>("reveal", { clue }, (state) => adopt(state, false));
+    void act<CdPlayState>("reveal", { clue }, (state) => {
+      playSfx("playPrint", { rate: clue.length === 3 ? 1.2 : 0.95 });
+      adopt(state, false);
+    });
   };
 
   const guess = (name: string) => {
-    if (phase !== "play" || !name.trim()) return;
+    if (phase !== "play" || busy || !name.trim()) return;
     setGuessText("");
     void act<{ correct: boolean; state: CdPlayState }>("guess", { name: name.trim() }, ({ correct, state }) => {
       if (correct) resolve(state, true);
       else {
         adopt(state, false);
+        playSfx("playWrong");
         setWrong(name.trim());
+        setMisses((n) => n + 1);
       }
     });
   };
@@ -224,9 +232,6 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
 
   const current = play?.current ?? null;
   const open = useMemo(() => new Set<ClueKey>(current?.open ?? []), [current]);
-  const index = play ? Math.min(play.index + (phase === "result" ? 0 : 1), play.cardCount) : 0;
-  const cardNumber = shown ? (play?.resolved.length ?? 1) : index;
-
   if (phase === "loading") {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
@@ -265,98 +270,60 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
 
   const boardData = shown?.card ?? (current ? boardCard(current) : null);
 
-  return (
-    <div className="mx-auto flex max-w-md flex-col pb-6 lg:max-w-3xl">
-      <div className="mb-2 mt-2 flex items-center justify-between gap-3">
-        <button type="button" aria-label={copy.quit} onClick={() => setShowQuit(true)} className="flex size-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20">
-          <X className="size-5" aria-hidden />
-        </button>
-        <span className="font-poppins text-xs font-semibold uppercase tracking-wider text-white/70">
-          {t("Card {n}/{total}", { n: Math.max(1, cardNumber), total: play?.cardCount ?? 10 })}
-        </span>
-        <span className="font-poppins text-sm font-semibold text-brand-yellow" data-testid="cd-score">
-          {copy.pointsTotal(play?.score ?? 0)}
-        </span>
-      </div>
+  const marks = Array.from({ length: play?.cardCount ?? 10 }, (_, i) => {
+    const done = play?.resolved[i];
+    return done ? (done.solved ? ("right" as const) : ("wrong" as const)) : null;
+  });
+  const at = Math.max(0, (play?.resolved.length ?? 0) - (shown ? 1 : 0));
 
-      <AnimatePresence mode="wait">
-        {phase === "deal" && current ? (
-          <motion.div key={`deal-${current.ref}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex min-h-[420px] flex-col justify-center">
-            <CardDealReel cardNumber={play?.index ?? 0} hint={copy.dealHint} onDone={() => setPhase((p) => (p === "deal" ? "play" : p))} />
-          </motion.div>
-        ) : boardData ? (
-          <motion.div
-            key={`card-${shown ? "shown" : current?.ref}`}
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, rotateY: 90, scale: 0.9 }}
-            animate={{ opacity: 1, rotateY: 0, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ type: "spring", stiffness: 220, damping: 22 }}
-            style={{ transformPerspective: 900 }}
-            className="lg:grid lg:grid-cols-[336px_minmax(0,1fr)] lg:items-center lg:gap-x-8"
-          >
-            <div className="mb-2 flex items-center justify-between font-poppins text-[11px] font-semibold uppercase tracking-wider text-white/55 lg:col-span-2">
-              <span>{shown ? (shown.solved ? t("Solved") : t("Revealed")) : t("Tap a lock to buy that clue")}</span>
-              {!shown && current && <span className="text-brand-yellow" data-testid="cd-card-points">{copy.cardPoints(current.points)}</span>}
-            </div>
-            {/* Wide frames: the guess sits beside the card; a short frame scales the card so it all stays in view. */}
-            <div className="[@media(min-width:1024px)_and_(min-height:641px)_and_(max-height:700px)]:[zoom:0.94] [@media(min-width:1024px)_and_(min-height:601px)_and_(max-height:640px)]:[zoom:0.82] [@media(min-width:1024px)_and_(min-height:521px)_and_(max-height:600px)]:[zoom:0.76] [@media(min-width:1024px)_and_(max-height:520px)]:[zoom:0.66]">
-            <DetectiveCard
-              card={boardData}
-              costs={play?.clueCosts}
-              open={open}
-              coins={shown ? 0 : (current?.points ?? 0)}
-              over={Boolean(shown)}
-              solved={shown?.solved ?? false}
-              onReveal={reveal}
-            />
-            </div>
-            <div className="mt-4 lg:mt-0">
-              {shown ? (
-                <p className="text-center font-poppins text-sm font-semibold text-white/75">
-                  {shown.solved ? copy.solvedFor(shown.points) : t("It was {name}", { name: shown.card.name })}
-                </p>
-              ) : (
-                <div className="space-y-2.5">
-                  <form
-                    className="relative"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      guess(guessText);
-                    }}
-                  >
-                    <input
-                      value={guessText}
-                      onChange={(e) => setGuessText(e.target.value)}
-                      disabled={busy || phase !== "play"}
-                      placeholder={t("Name the player…")}
-                      aria-label={t("Name the player…")}
-                      autoComplete="off"
-                      spellCheck={false}
-                      data-testid="cd-guess-input"
-                      className="h-14 w-full rounded-[14px] bg-brand-blue px-5 pr-14 text-center font-poppins text-base font-semibold text-white outline-none placeholder:normal-case placeholder:text-white/50 focus-visible:ring-2 focus-visible:ring-brand-yellow disabled:opacity-50"
-                    />
-                    <button type="submit" aria-label={copy.send} disabled={busy || !guessText.trim()} className="absolute right-3 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-white/85 hover:bg-white/10 disabled:opacity-40">
-                      <Send className="size-4" aria-hidden />
-                    </button>
-                  </form>
-                  <div className="flex items-center justify-between">
-                    <span className={`font-poppins text-[11px] font-semibold uppercase tracking-wider ${wrong ? "text-brand-red" : "text-white/40"}`}>
-                      {wrong ? copy.wrongGuess(wrong, play?.wrongGuessCost ?? 15) : copy.correctNow(current?.points ?? 0)}
-                    </span>
-                    <button type="button" onClick={giveUp} disabled={busy || phase !== "play"} data-testid="cd-give-up" className="inline-flex items-center gap-1 font-poppins text-[11px] font-semibold uppercase tracking-wider text-white/50 underline-offset-2 hover:underline disabled:opacity-40">
-                      <FlagIcon className="size-3.5" aria-hidden /> {t("Give up")}
-                    </button>
-                  </div>
-                  {error && <p className="font-poppins text-xs text-brand-red-soft">{error}</p>}
-                </div>
+  return (
+    <PlayFrame onBack={() => setShowQuit(true)} backLabel={copy.quit} steps={{ index: at, marks }} score={play?.score ?? 0} scoreTestId="cd-score" scoreLabel={copy.pointsTotal(play?.score ?? 0)} locale={toPartnerLocale(locale)} data-testid="cd-play">
+      <div className="relative flex min-h-0 flex-1 flex-col gap-3 lg:grid lg:grid-cols-[400px_minmax(0,440px)] lg:content-center lg:items-center lg:justify-center lg:gap-16">
+        <div className="contents lg:order-2 lg:flex lg:flex-col lg:gap-5">
+          {!shown && current ? <WorthMeter key={current.ref} points={current.points} start={play?.startPoints ?? 100} label={copy.cardPoints(current.points)} /> : <div className="h-6 shrink-0 lg:hidden" />}
+          <div className="order-3 shrink-0 lg:order-none">
+            {shown ? (
+              <motion.p initial={{ scale: 0.92 }} animate={{ scale: 1 }} role="status" className={`relative flex h-16 items-center justify-center gap-3 rounded-[20px] px-4 text-center text-xl font-black leading-tight text-[var(--navy)] ${shown.solved ? "bg-[var(--leaf)]" : "bg-[var(--coral)]"}`}>
+                <Rays show={shown.solved} />
+                <span className="text-2xl tabular-nums">{shown.points > 0 ? `+${shown.points}` : 0}</span>
+              </motion.p>
+            ) : (
+              <AnswerBar value={guessText} onChange={setGuessText} onSubmit={() => guess(guessText)} placeholder={copy.namePlayer} submitLabel={copy.send} miss={misses} testId="cd-guess-input" />
+            )}
+            <div className="mt-2 flex min-h-11 items-center justify-between gap-3 lg:mt-3">
+              {!shown && (
+                <>
+                  <span className="line-clamp-2 min-w-0 text-sm font-bold leading-tight text-[var(--coral)]">
+                    {error ?? (wrong ? copy.wrongGuess(wrong, play?.wrongGuessCost ?? 15) : null)}
+                  </span>
+                  <button type="button" onClick={giveUp} disabled={busy || phase !== "play"} data-testid="cd-give-up" className="h-11 shrink-0 rounded-full bg-white/10 px-4 text-sm font-bold text-white transition-colors hover:bg-white/20 disabled:opacity-40">
+                    {copy.giveUp}
+                  </button>
+                </>
               )}
             </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-
-      <ResultSplash {...splashProps} />
+          </div>
+        </div>
+        <div className="relative order-2 min-h-0 flex-1 max-lg:mx-1 max-lg:max-h-[540px] lg:order-1 lg:h-[min(560px,calc(100dvh-130px))] lg:flex-none">
+          <AnimatePresence mode="wait">
+            {boardData && (
+              <DetectivePaper
+                key={shown ? play?.resolved[play.resolved.length - 1]?.ref : current?.ref}
+                card={boardData}
+                open={open}
+                costs={play!.clueCosts}
+                points={current?.points ?? 0}
+                outcome={shown ? (shown.solved ? "solved" : "missed") : null}
+                names={copy.clues}
+                busy={busy || phase !== "play"}
+                onReveal={reveal}
+                onDealt={() => setPhase((p) => (p === "deal" ? "play" : p))}
+              />
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
       <QuitGameDialog open={showQuit} onOpenChange={setShowQuit} description={copy.quitBody} onQuit={() => void quit()} />
-    </div>
+    </PlayFrame>
   );
 }

@@ -51,7 +51,7 @@ describe("Quiz Board partner screen (solo)", () => {
     fireEvent.click(await screen.findByTestId("quiz-board-tile-2"));
     expect(api.post).toHaveBeenCalledWith("pick", { playId: "play-1", turn: 0, tile: 2 });
     await screen.findByText("Who won the 2005 final?");
-    expect(screen.getByTestId("quiz-board-timer")).toBeTruthy();
+    expect(screen.getByTestId("play-clock")).toBeTruthy();
     // act flushes the answer response, so the 1.4 s reveal is checked before its timer can end it.
     await act(async () => {
       fireEvent.click(screen.getByTestId("quiz-board-option-1"));
@@ -79,7 +79,7 @@ describe("Quiz Board partner screen (solo)", () => {
   it("leaving from the dialog ends the play with the points earned so far", async () => {
     const left = board({ phase: "finished", turn: 5, deadlineAt: null, playerScore: 300, result: { score: 300, endReason: "left" } });
     const { api, onFinished } = renderWith(board({ playerScore: 300, tiles: tiles({ 2: "player" }) }), { leave: left });
-    fireEvent.click(await screen.findByRole("button", { name: "common.back" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Back" }));
     fireEvent.click(await screen.findByRole("button", { name: "dailyQuit.quitGame" }));
     await waitFor(() => expect(onFinished).toHaveBeenCalledWith({ playId: "play-1", score: 300 }));
     expect(api.post).toHaveBeenCalledWith("leave", { playId: "play-1" });

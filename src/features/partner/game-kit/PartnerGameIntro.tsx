@@ -2,9 +2,8 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, Loader2, Play } from "lucide-react";
-import { DemoModeArt } from "@/features/demos/DemoModeArt";
+import { PartnerGameArt } from "../components/PartnerGameArt";
 import type { PartnerGameId } from "../api/partnerApi.types";
-import { PARTNER_GAME_DEMO_SLUG } from "../partnerGames";
 
 /**
  * A game's start screen. Phones: the art on top of the rules. Wide partner frames: the art beside the rules, so the
@@ -62,9 +61,8 @@ export function PartnerGameIntro({
         className="overflow-hidden rounded-2xl bg-brand-blue lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
       >
         {/* Capped on short phones so Start stays near the top of the screen. */}
-        {/* Cover, not the art's default contain: this box is taller than the image, which left dark bands beside the rules. */}
-        <div className="relative aspect-video max-h-[32dvh] w-full overflow-hidden lg:aspect-auto lg:h-full lg:max-h-none lg:min-h-[320px] [&_img]:object-cover">
-          <DemoModeArt slug={PARTNER_GAME_DEMO_SLUG[gameId]} className="absolute inset-0 size-full" />
+        <div className="relative aspect-video max-h-[32dvh] w-full overflow-hidden lg:aspect-auto lg:h-full lg:max-h-none lg:min-h-[320px]">
+          <PartnerGameArt gameId={gameId} className="absolute inset-0 size-full" />
         </div>
         {/* Phones: Start right under the title, so a long rules list never pushes it off a short screen. */}
         <div className="flex flex-col gap-2 p-4 lg:justify-center lg:gap-3 lg:p-8">
