@@ -1,3 +1,5 @@
+import type { MessageKey } from "@/lib/i18n/messages";
+
 export const ART = "/assets/play-redesign/grid-v2/";
 /** The same pictures at 192 pixels, for tiles and rows up to 64 wide. */
 export const SMALL_ART = `${ART}s/`;
@@ -12,6 +14,12 @@ export const ranked: GameArt[] = [
   { slug: "mini-football-grid", title: "Tic Tac Toe", image: "mini-football-grid.webp", color: "#FFD23F" },
   { slug: "auction", title: "Auction", image: "auction.webp", color: "#E76F51" },
 ];
+/** The ranked games' names in the viewer's language. */
+export const GAME_TITLE_KEY = {
+  match: "playSeason3.quizMatch",
+  "mini-football-grid": "leaderboard.tabTicTacToe",
+  auction: "auction2.title",
+} as const satisfies Record<string, MessageKey>;
 /** The ranked games' Matchday posters for small tiles: the art, its own paper colour and the ink that reads on it. */
 export const RANKED_POSTER: Record<string, { src: string; paper: string; ink: string }> = {
   match: { src: "/assets/play-redesign/matchday/flat/s/kick-off.webp", paper: "#37b209", ink: "#101d39" },
