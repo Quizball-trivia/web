@@ -29,7 +29,7 @@ import { SALE_LANDS_S, beatenSlump, confettiBurst, hashSeed, runnerUpSeatId } fr
 import { styleEffect, styleName } from '../managers';
 import type { Auction2Lot, Auction2ReactionPayload, Auction2State } from '../types';
 import { FootballerPhoto, RatingChip, VersionTag } from './Auction2Bits';
-import { ROOM_MAX_SEATS, plateGap, type RoomLayout, type RoomSpot, type WallRect } from '../roomLayout';
+import { ROOM_MAX_SEATS, WALL_SQUAD_W, plateGap, type RoomLayout, type RoomSpot, type WallRect } from '../roomLayout';
 import { ROOM_AVATAR_HEIGHT, ROOM_WALL_Z, type Project, type RoomStage } from './AuctionRoomScene';
 import { MOMENT_TIMING, hasMoment, pickMoment } from '@/features/zone-match/dark-arts/moments';
 import { useSceneKit } from '@/features/zone-match/dark-arts/host/useSceneKit';
@@ -44,8 +44,6 @@ const DISPLAY_W = 480;
 const DISPLAY_H = 300;
 /** The tail of a speech bubble hangs this far under it. */
 const BUBBLE_TAIL = 16;
-/** The squad board on the wall is laid out at this width. */
-export const WALL_SQUAD_W = 380;
 
 // Arms as directions in degrees: 0 hangs straight down, 180 points straight up, 90 is towards the viewer's right.
 export const ARMS_DOWN: ArmPose = {
@@ -117,6 +115,8 @@ interface AuctionRoomProps {
   insetRight?: number;
   insetBottom?: number;
   insetTop?: number;
+  /** The part of insetBottom that is the squad strip. */
+  insetStrip?: number;
   /** A low screen: the name plates keep their phone size however wide it is. */
   compact?: boolean;
   /** The lot's picture in its frame: where the signed player's flight to the squad starts. */
@@ -131,7 +131,7 @@ interface AuctionRoomProps {
 }
 
 /** The auction house: the managers in the room (four at a ranked table, two to ten at a friendly one), bidding with their paddles; the hammer falls on a sale. */
-export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSeatId, onView, fill = false, insetRight = 0, insetBottom = 0, insetTop = 0, compact = false, photoRef, photoGone = false, wallSquad, onWallSquadShown, reactions }: AuctionRoomProps) {
+export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSeatId, onView, fill = false, insetRight = 0, insetBottom = 0, insetTop = 0, insetStrip = 0, compact = false, photoRef, photoGone = false, wallSquad, onWallSquadShown, reactions }: AuctionRoomProps) {
   const wallShown = useRef<boolean | null>(null);
   const tellWall = useRef(onWallSquadShown);
   useEffect(() => { tellWall.current = onWallSquadShown; }, [onWallSquadShown]);
@@ -197,6 +197,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     stage.current.insetRight = insetRight;
     stage.current.insetBottom = insetBottom;
     stage.current.insetTop = insetTop;
+    stage.current.insetStrip = insetStrip;
     // The name plates hang under the managers' feet: the room is framed to keep them above the controls.
     stage.current.labelReserve = Math.max(0, ...labels.current.map((label) => label?.offsetHeight ?? 0)) + 14;
   });

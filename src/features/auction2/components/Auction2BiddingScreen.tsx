@@ -1,20 +1,22 @@
 'use client';
 
 import { latinDigits } from "@/lib/i18n/digits";
-import { useEffect, useRef, useState, type RefObject, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Bot, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, SmilePlus, Users, X } from 'lucide-react';
+import { Bot, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardList, SmilePlus, Users, X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useMutedEmotes } from '@/features/emotes/mute';
 import type { AvatarCustomization } from '@/types/game';
 import { formatMoney } from '@/features/auction/data';
-import { poppins } from '@/features/auction/constants/auction.constants';
+import { POS_COLORS, poppins } from '@/features/auction/constants/auction.constants';
 
 /** Auction 1.0's heavy type, for names, amounts and buttons. */
 const heavy = { ...poppins, fontWeight: 900 } as const;
 import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop';
 import { AuctionScreen } from '@/features/auction/components/shared/AuctionScreen';
 import { myLotStatus, seatOf, squadAverage, squadCount } from '../logic';
+import { playedRating } from '../positions';
+import { SQUAD_BESIDE_GAP, SQUAD_BOARD_H, WALL_SQUAD_W, squadBeside } from '../roomLayout';
 import { WAIT_GAME_LOTS, clockTotalMs, foldCost, lotsToSitOut, paceServer, type RatingBand } from '../pace';
 import { FirstHint, MarketStrip, RatingGame, ReactionBar, RoomNotices, useSeatNotices } from './Auction2RoomExtras';
 import { styleEffect, styleName } from '../managers';
@@ -133,17 +135,20 @@ function BiddingRoom({
   // How much of the room the controls cover, so the room can frame itself in the rest.
   const dockRef = useRef<HTMLDivElement>(null);
   const roomRef = useRef<HTMLDivElement>(null);
-  const [insets, setInsets] = useState({ bottom: 0, width: 0, low: false });
+  const [insets, setInsets] = useState({ controls: 0, strip: 0, width: 0, height: 0 });
   useEffect(() => {
     if (!webgl) return;
     const measure = () => {
       const width = roomRef.current?.clientWidth ?? 0;
-      const height = dockRef.current?.offsetHeight ?? 0;
-      const low = (roomRef.current?.clientHeight ?? 0) < 480;
+      // The squad strip is counted apart: whether the squad fits beside the room must not depend on the strip it would replace.
+      const stripEl = dockRef.current?.querySelector<HTMLElement>('[data-squad-strip]');
+      const stripHeight = stripEl ? stripEl.offsetHeight + SQUAD_STRIP_GAP : 0;
+      const height = (dockRef.current?.offsetHeight ?? 0) - stripHeight;
+      const roomHeight = roomRef.current?.clientHeight ?? 0;
       // The controls come and go with the manager's turn; the room is framed for the tallest they get, so it never moves.
       setInsets((old) => {
-        const bottom = old.width === width ? Math.max(old.bottom, height) : height;
-        return old.bottom === bottom && old.width === width && old.low === low ? old : { bottom, width, low };
+        const controls = old.width === width ? Math.max(old.controls, height) : height;
+        return old.controls === controls && old.strip === stripHeight && old.width === width && old.height === roomHeight ? old : { controls, strip: stripHeight, width, height: roomHeight };
       });
     };
     const observer = new ResizeObserver(measure);
@@ -152,6 +157,9 @@ function BiddingRoom({
     window.addEventListener('resize', measure);
     return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
   }, [webgl]);
+  const low = insets.height < 480;
+  // A laptop: too low for the squad on the wall, wide enough to keep it beside the room. Only a phone has to open it.
+  const beside = wallSquadShown ? null : squadBeside(insets.width, insets.height - insets.controls);
   const categoryTitle = state.category ? state.category.title[locale] ?? state.category.title.en ?? null : null;
 
   const flightLayer = flying && flight && lot && (
@@ -177,8 +185,13 @@ function BiddingRoom({
   const onView = (seatId: string) => { setViewSeatId(seatId); if (lot?.resolution) setPickedDuringLotId(lot.lotId); };
   // Where the squad is not on the wall (a phone), it slides up over the room.
   const [squadOpen, setSquadOpen] = useState(false);
-  const showSquad = () => { if (!wallSquadShown) setSquadOpen(true); };
-  const sheetOpen = squadOpen && !wallSquadShown;
+  const squadShown = wallSquadShown || beside !== null;
+  // On a phone his squad is always there as a strip over the controls. (Held on its side there is no height for it: the button in the header.)
+  const strip = !squadShown && !low && insets.height > 0;
+  const showSquad = () => { if (!squadShown) setSquadOpen(true); };
+  // The window grew until the squad stands beside the room: the sheet is closed for good, not only while it does.
+  if (beside && squadOpen) setSquadOpen(false);
+  const sheetOpen = squadOpen && !squadShown;
   const sheet = useRef<HTMLDivElement>(null);
   const sheetClose = useRef<HTMLButtonElement>(null);
   // A modal sheet: focus moves into it and stays there, Escape closes it, and focus goes back to what opened it.
@@ -218,6 +231,18 @@ function BiddingRoom({
     />
   );
 
+  const wideSquad = viewedSeat && (
+    <SquadPanel
+      wide
+      onStep={stepSquad}
+      seat={viewedSeat}
+      required={viewedSeat.required ?? state.required}
+      isSelf={viewedSeat.seatId === selfSeat?.seatId}
+      pendingId={signingLotId && !landed ? signedId : null}
+      freshId={landed ? signedId : null}
+    />
+  );
+
   const dock = (
     <>
             {lot ? (
@@ -246,25 +271,16 @@ function BiddingRoom({
             selfCustomization={selfCustomization}
             viewSeatId={viewedSeat?.seatId ?? null}
             onView={(seatId) => { onView(seatId); showSquad(); }}
-            insetRight={0}
-            insetBottom={insets.bottom}
+            insetRight={beside?.inset ?? 0}
+            insetBottom={insets.controls + insets.strip}
+            insetStrip={insets.strip}
             // On a narrow screen the header and the clock; on a wider one the clock is in the controls and the boards may reach the top.
-            insetTop={insets.width >= 576 ? (insets.low ? 44 : 16) : 100}
-            compact={insets.low}
+            insetTop={insets.width >= 576 ? (low ? 44 : 16) : 100}
+            compact={low}
             reactions={muted ? undefined : reactions}
             photoRef={photoRef}
             photoGone={flying || landed}
-            wallSquad={viewedSeat && (
-              <SquadPanel
-                wide
-                onStep={stepSquad}
-                seat={viewedSeat}
-                required={viewedSeat.required ?? state.required}
-                isSelf={viewedSeat.seatId === selfSeat?.seatId}
-                pendingId={signingLotId && !landed ? signedId : null}
-                freshId={landed ? signedId : null}
-              />
-            )}
+            wallSquad={beside ? null : wideSquad}
           />
         </div>
 
@@ -287,7 +303,7 @@ function BiddingRoom({
             <button
               type="button"
               onClick={() => { onView(selfSeat?.seatId ?? state.seats[0].seatId); showSquad(); }}
-              className={`pointer-events-auto flex h-9 shrink-0 items-center gap-1.5 rounded-full border-2 border-white/10 bg-surface-page-alt/90 px-3 text-xs uppercase text-white ${wallSquadShown ? '@5xl:hidden' : ''}`}
+              className={`pointer-events-auto flex h-9 shrink-0 items-center gap-1.5 rounded-full border-2 border-white/10 bg-surface-page-alt/90 px-3 text-xs uppercase text-white ${strip ? 'hidden' : squadShown ? '@5xl:hidden' : ''}`}
               style={poppins}
             >
               <Users className="size-4 shrink-0" aria-hidden="true" />
@@ -299,6 +315,8 @@ function BiddingRoom({
             {categoryTitle ?? t('auction2.title')} · {t('auction2.lotProgress', { current: Math.max(1, state.lotsPlayed), remaining: state.lotsRemaining })}
           </p>
         </div>
+
+        {beside && wideSquad && <SquadBeside height={beside.height}>{wideSquad}</SquadBeside>}
 
         {/* A manager dropped, came back or left: said once, under the header, where it covers nobody. */}
         <RoomNotices notices={notices} className="absolute inset-x-3 top-[calc(env(safe-area-inset-top)+6.75rem)] z-30 @xl:top-[calc(env(safe-area-inset-top)+4.25rem)]" />
@@ -342,6 +360,17 @@ function BiddingRoom({
               )}
             </div>
           )}
+          {strip && (
+            <SquadStrip
+              slim={insets.height < 700}
+              seat={selfSeat ?? viewedSeat ?? state.seats[0]}
+              required={(selfSeat ?? viewedSeat)?.required ?? state.required}
+              isSelf={selfSeat !== null}
+              pendingId={signingLotId && !landed ? signedId : null}
+              target={!sheetOpen}
+              onOpen={() => { onView((selfSeat ?? viewedSeat ?? state.seats[0]).seatId); showSquad(); }}
+            />
+          )}
           <div className="mx-auto w-full max-w-3xl rounded-[20px] border-2 border-white/10 bg-surface-page-alt/95 p-3 shadow-[0_-8px_40px_rgba(0,0,0,0.45)] @2xl:p-4">
             {/* On a wider screen the clock runs along the top of the controls, where the manager is already looking. */}
             <div className="mb-2 hidden h-6 @xl:block">
@@ -378,7 +407,10 @@ function BiddingRoom({
                 exit={{ y: '100%' }}
                 transition={{ type: 'spring', stiffness: 380, damping: 36 }}
               >
-                <div className="relative flex h-11 items-center justify-end px-2">
+                <motion.div
+                  onPanEnd={(_, info) => { if (info.offset.y > 24) setSquadOpen(false); }}
+                  className="relative flex h-11 touch-none items-center justify-end px-2"
+                >
                   <span className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-white/20" aria-hidden="true" />
                   <button
                     ref={sheetClose}
@@ -389,7 +421,7 @@ function BiddingRoom({
                   >
                     <X className="size-4" aria-hidden="true" />
                   </button>
-                </div>
+                </motion.div>
                 {viewedSeat && (
                   <SquadPanel
                     bare
@@ -956,6 +988,93 @@ function FlyingPhoto({ footballer }: { footballer: Auction2Lot['footballer'] }) 
   }
   // eslint-disable-next-line @next/next/no-img-element -- remote player photos of unknown size
   return <img src={footballer.imageUrl} alt="" className="size-full bg-surface-page-alt object-cover object-top" />;
+}
+
+const SQUAD_STRIP_GAP = 6;
+
+/** The manager's whole squad in one line, for a phone: a place per player, filled with his rating. A tap or a swipe up opens it. */
+export function SquadStrip({ slim = false, seat, required, isSelf, pendingId, target, onOpen }: {
+  /** A short phone: the places only, in one line. */
+  slim?: boolean;
+  seat: Auction2Seat;
+  required: Auction2State['required'];
+  isSelf: boolean;
+  /** Signed, and still on his way to his place. */
+  pendingId: string | null;
+  /** A signed player flies to his place here (not while the squad is open over it). */
+  target: boolean;
+  onOpen: () => void;
+}) {
+  const { t } = useLocale();
+  const total = POSITIONS.reduce((sum, position) => sum + required[position], 0);
+  const signed = POSITIONS.flatMap((position) => seat.squad[position]);
+  const arriving = signed.some((footballer) => footballer.id === pendingId) ? 1 : 0;
+  const average = squadAverage(seat);
+  const name = isSelf ? t('auction2.mySquad') : seat.displayName;
+  return (
+    <motion.button
+      type="button"
+      data-squad-strip=""
+      onClick={onOpen}
+      onPanEnd={(_, info) => { if (info.offset.y < -24) onOpen(); }}
+      aria-haspopup="dialog"
+      aria-label={`${name} ${signed.length - arriving}/${total}`}
+      style={{ ...poppins, marginBottom: SQUAD_STRIP_GAP }}
+      className="mx-auto flex w-full max-w-3xl touch-none flex-col items-center gap-1 rounded-2xl border-2 border-white/10 bg-surface-page-alt/95 px-2.5 pb-1.5 pt-1 text-white"
+    >
+      <span className="h-1 w-8 rounded-full bg-white/25" aria-hidden="true" />
+      {!slim && <span className="flex w-full items-center justify-between gap-2 text-[11px] leading-tight">
+        <span className="min-w-0 truncate uppercase">{name}</span>
+        <span className="flex shrink-0 items-center gap-1.5 tabular-nums text-white/70">
+          {signed.length - arriving}/{total}
+          {average !== null && <RatingChip rating={Math.round(average)} />}
+          <ChevronUp className="size-4" aria-hidden="true" />
+        </span>
+      </span>}
+      <span className="flex w-full items-center justify-between" aria-hidden="true">
+        {POSITIONS.map((position) => (
+          <span key={position} className="flex gap-0.5">
+            {Array.from({ length: Math.max(required[position], seat.squad[position].length) }, (_, index) => {
+              const footballer = seat.squad[position][index];
+              const here = footballer && footballer.id !== pendingId;
+              const rating = here ? playedRating(footballer) : null;
+              return (
+                <span
+                  key={footballer?.id ?? index}
+                  data-squad-slot={target ? footballer?.id : undefined}
+                  className={`grid ${slim ? 'size-5' : 'size-6'} place-items-center rounded-full text-[10px] tabular-nums ${here ? 'text-black' : 'border border-dashed'}`}
+                  style={here ? { backgroundColor: POS_COLORS[position] } : { borderColor: POS_COLORS[position] }}
+                >
+                  {here ? rating === null ? '✓' : Math.round(rating) : ''}
+                </span>
+              );
+            })}
+          </span>
+        ))}
+        {slim && <ChevronUp className="size-4 text-white/70" />}
+      </span>
+    </motion.button>
+  );
+}
+
+/** The squad beside the room: as wide as the board on the wall, and shrunk only when a bench line makes it too tall. */
+function SquadBeside({ height, children }: { height: number; children: ReactNode }) {
+  const panel = useRef<HTMLDivElement>(null);
+  const [natural, setNatural] = useState(SQUAD_BOARD_H);
+  useLayoutEffect(() => {
+    const el = panel.current;
+    if (!el) return;
+    const measure = () => { if (el.offsetHeight > 0) setNatural(el.offsetHeight); };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={panel} data-squad-beside="" className="absolute z-10 origin-top-right" style={{ top: SQUAD_BESIDE_GAP, right: SQUAD_BESIDE_GAP, width: WALL_SQUAD_W, transform: `scale(${Math.min(1, height / natural)})` }}>
+      {children}
+    </div>
+  );
 }
 
 /** A manager's squad as it is being built: on the pitch, in his formation, with the gaps still to fill. */
