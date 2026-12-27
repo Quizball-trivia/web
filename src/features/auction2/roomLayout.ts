@@ -139,9 +139,10 @@ export const SQUAD_BESIDE_GAP = 12;
  * The squad beside the room, for a screen too low to hang it on the wall: how tall it may be and how much of the
  * room's right side it takes. Null where it would crowd the managers or be too small to read (a phone).
  */
-export function squadBeside(width: number, above: number): { height: number; inset: number } | null {
+export function squadBeside(width: number, above: number, seats: number): { height: number; inset: number } | null {
   const height = above - SQUAD_BESIDE_GAP * 2;
-  if (width < 1024 || height < 240) return null;
+  // More than four managers need the whole width for their name plates.
+  if (seats > 4 || width < 1100 || height < 240) return null;
   const inset = Math.round(WALL_SQUAD_W * Math.min(1, height / SQUAD_BOARD_H)) + SQUAD_BESIDE_GAP * 2;
   // What is left must still be a wide room: were it upright, the board could never go back on the wall.
   return width - inset < above * WIDE_ROOM ? null : { height, inset };
