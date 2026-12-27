@@ -252,7 +252,7 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
     const marks: StepMark[] = [...owners.values()].filter((owner) => owner !== null).map((owner) => (owner === "player" ? "right" : "wrong"));
     const right = reveal !== null && reveal.choice !== null && reveal.choice === reveal.correctIndex;
     // Answered, but its reveal has not started yet: the sheet must not leave for that moment.
-    const settling = !reveal && lastQuestion !== null && view.events.some((e) => e.seq > shownSeq && (e.kind === "answer" || e.kind === "timeout") && e.tile === lastQuestion.tile);
+    const settling = reveal || !lastQuestion ? undefined : view.events.find((e) => e.seq > shownSeq && (e.kind === "answer" || e.kind === "timeout") && e.tile === lastQuestion.tile);
     const question = reveal?.question ?? (settling ? lastQuestion : view.phase === "answer" ? view.question : null);
     return (
       <>
@@ -266,7 +266,7 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
           scoreTestId="quiz-board-score"
           scoreLabel={copy.pointsLabel}
           steps={{ index: marks.length, marks: view.tiles.map((_, i) => marks[i] ?? null) }}
-          clock={question ? { left: Math.min(QUESTION_SECONDS, secondsLeft ?? 0), total: QUESTION_SECONDS, stopped: reveal !== null || settling, key: question.tile } : null}
+          clock={question ? { left: Math.min(QUESTION_SECONDS, secondsLeft ?? 0), total: QUESTION_SECONDS, stopped: reveal !== null || settling !== undefined, key: question.tile } : null}
         >
           <div className="relative flex min-h-0 flex-1 flex-col justify-center gap-4">
             <div className={question ? "hidden" : "flex min-h-0 flex-1 flex-col justify-center gap-4"}>
@@ -280,7 +280,7 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
             </div>
             {question && (
               // The same sheet before and after the answer: it stays put while it turns right / wrong.
-              <PaperQuestion key={question.tile} question={question} selected={reveal ? reveal.choice : pendingChoice} correctIndex={reveal ? reveal.correctIndex : null} onAnswer={answer} />
+              <PaperQuestion key={question.tile} question={question} selected={reveal ? reveal.choice : settling ? settling.choice : pendingChoice} correctIndex={reveal ? reveal.correctIndex : null} locked={busy || settling !== undefined} onAnswer={answer} />
             )}
             {!question && view.phase === "finished" && view.result && (view.result.endReason === "cancelled" ? (
               <div className="flex flex-col items-center gap-2 rounded-[28px] bg-white/10 p-5 text-center" data-testid="quiz-board-cancelled">

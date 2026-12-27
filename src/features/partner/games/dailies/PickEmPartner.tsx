@@ -74,7 +74,7 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Pick
         <p className={cn("text-balance font-black leading-tight", item.prompt.length > 90 ? "text-xl" : "text-2xl lg:text-3xl")}>{footballText(item.prompt)}</p>
         <p className="mt-1.5 text-sm font-semibold text-white/75">{texts.pickAll}</p>
       </div>
-      <div className="grid min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-2.5 max-lg:max-h-[470px] lg:max-h-[320px] lg:grid-cols-5 lg:gap-3">
+      <div className="grid flex-1 auto-rows-fr grid-cols-2 gap-2.5 max-lg:max-h-[470px] lg:max-h-[320px] lg:grid-cols-5 lg:gap-3">
         {item.options.map((option, i) => {
           const mark = markOf(option.id);
           const on = picks.includes(option.id);
@@ -95,7 +95,7 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Pick
               animate={{ opacity: 1, y: 0, scale: mark === "hit" || mark === "wrong" ? [1, 1.08, 1] : 1, rotate: on && !mark ? (i % 2 ? 1.5 : -1.5) : 0 }}
               transition={{ duration: 0.24, delay: reveal || on ? 0 : i * 0.025 }}
               className={cn(
-                "relative flex min-h-[52px] items-center justify-center rounded-[18px] px-3 py-2 text-center font-extrabold leading-tight transition-[background-color,color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/70 lg:min-h-[96px]",
+                "relative flex min-h-[52px] [@media(max-height:640px)]:min-h-11 items-center justify-center rounded-[18px] px-3 py-2 text-center font-extrabold leading-tight transition-[background-color,color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/70 lg:min-h-[96px]",
                 option.text.length > 18 ? "text-[15px] max-[359px]:text-[13px]" : "text-[17px] max-[359px]:text-[14px] lg:text-lg",
                 mark === "hit" ? "bg-[var(--leaf)] text-[var(--navy)]"
                   : mark === "missed" ? "bg-[var(--navy)] text-[var(--leaf)] outline-dashed outline-[3px] -outline-offset-[3px] outline-[var(--leaf)]"
@@ -118,7 +118,7 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Pick
       <button
         type="button"
         data-testid="daily-imposter-submit"
-        disabled={locked || selected.length === 0}
+        disabled={locked}
         onClick={() => {
           if (locked) return;
           setSubmitted(true);

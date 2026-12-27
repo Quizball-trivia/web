@@ -66,6 +66,26 @@ describe("Quiz Board partner screen (solo)", () => {
     expect((screen.getByTestId("quiz-board-tile-0") as HTMLButtonElement).disabled).toBe(false);
   });
 
+  it("takes one answer only, also in the moment before its reveal starts", async () => {
+    const open = board({ phase: "answer", turn: 1, activeTile: 2, question, events: [ev(1, { tile: 2 })] });
+    const answered = board({
+      turn: 2, playerScore: 150, tiles: tiles({ 2: "player" }),
+      events: [ev(1, { tile: 2 }), ev(2, { kind: "answer", tile: 2, correct: true, choice: 1, correctIndex: 1, points: 150 })],
+    });
+    const { api } = renderWith(open, { answer: answered });
+    const option = (await screen.findByTestId("quiz-board-option-1")) as HTMLButtonElement;
+    // Closed once by the tap and never opened again on the way to the reveal.
+    let switched = 0;
+    const watch = new MutationObserver((changes) => { switched += changes.length; });
+    watch.observe(option, { attributeFilter: ["disabled"] });
+    await act(async () => { fireEvent.click(option); });
+    watch.disconnect();
+    expect(option.dataset.state).toBe("correct");
+    expect(switched).toBe(1);
+    fireEvent.click(screen.getByTestId("quiz-board-option-0"));
+    expect(api.post).toHaveBeenCalledTimes(1);
+  });
+
   it("a finished board shows the points and reports them to the host", async () => {
     const { onFinished } = renderWith(
       board({ phase: "finished", turn: 18, deadlineAt: null, playerScore: 600, result: { score: 600, endReason: "completed" } }),

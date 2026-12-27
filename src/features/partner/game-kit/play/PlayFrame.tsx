@@ -53,11 +53,14 @@ export function PlayFrame({ onBack, backLabel, steps, score, scoreTestId, scoreL
               <span key={i} className={cn("h-2.5 flex-1 rounded-full transition-colors duration-300", mark === "right" ? "bg-[var(--leaf)]" : mark === "wrong" ? "bg-[var(--coral)]" : mark === "done" ? "bg-white/45" : i === steps.index ? "bg-[var(--cream)]" : "bg-white/15")} />
             ))}
           </div>
-          <SoundButton className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" />
+          <SoundButton plain className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" />
           <ScorePill score={score} testId={scoreTestId} label={scoreLabel} locale={locale} />
         </header>
         {clock && <ClockBar key={clock.key} left={clock.left} total={clock.total} stopped={clock.stopped} />}
-        <main className="mt-4 flex min-h-0 flex-1 flex-col">{children}</main>
+        {/* On a low screen the game keeps the height it needs and scrolls; a phone on its side always does. */}
+        <main className="-mx-4 -mb-2 flex min-h-0 flex-1 flex-col px-4 pb-2 pt-4 lg:-mx-8 lg:px-8 [@media(max-height:700px)]:overflow-y-auto [@media(max-height:700px)]:overflow-x-hidden [@media(max-height:700px)]:[scrollbar-width:thin]">
+          <div className="flex min-h-0 flex-1 flex-col [@media(max-height:700px)]:flex-[1_0_auto] [@media(max-height:480px)]:min-h-[560px]">{children}</div>
+        </main>
       </div>
     </div>
   );

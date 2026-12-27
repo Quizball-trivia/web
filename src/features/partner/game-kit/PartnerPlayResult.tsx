@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 import type { PartnerGameId, PartnerGameTile } from "../api/partnerApi.types";
 import { formatPartnerPoints, partnerTileState } from "../components/PartnerGameCard";
 import { PartnerPointsCount } from "../components/PartnerPointsCount";
-import { usePartnerGames } from "../hooks/usePartnerGames";
 import { PAPER } from "./play/PlayFrame";
 import { partnerCopy, toPartnerLocale } from "../partnerCopy";
 import { FREECROCO_HOME_PATH, partnerGamePath, partnerGameTitle } from "../partnerGames";
@@ -25,20 +24,18 @@ export function nextPartnerGame(games: PartnerGameTile[], gameId: PartnerGameId)
 }
 
 /** "+N points" once the server has scored the play; delivery to Freecroco happens server-side (contract §6). */
-export function PartnerPlayResult({ gameId, play }: { gameId: PartnerGameId; play: PartnerFinishedPlay }) {
+export function PartnerPlayResult({ gameId, play, games }: { gameId: PartnerGameId; play: PartnerFinishedPlay; games: PartnerGameTile[] }) {
   const { locale } = useLocale();
   const partnerLocale = toPartnerLocale(locale);
   const copy = partnerCopy(partnerLocale);
   const still = useReducedMotion() ?? false;
-  const { data } = usePartnerGames();
-  const games = data?.games ?? [];
   const max = games.find((g) => g.gameId === gameId)?.maxScore ?? null;
   const share = max ? play.score / max : null;
   const mood = play.score === 0 ? "zero" : share !== null && share >= 0.6 ? "great" : "some";
   const next = nextPartnerGame(games, gameId);
   const solos = games.filter((g) => g.gameId !== "ranked" && g.available && g.playsLimit > 0);
   // This play may not be in the list yet: its own game counts as done.
-  const done = solos.filter((g) => g.gameId === gameId || partnerTileState(g) === "done").length;
+  const done = solos.filter((g) => g.gameId === gameId || g.lastResult !== null || partnerTileState(g) === "done").length;
 
   useEffect(() => { playSfx(mood === "zero" ? "gameZero" : mood === "great" ? "gameWin" : "gameBank"); }, [mood]);
 

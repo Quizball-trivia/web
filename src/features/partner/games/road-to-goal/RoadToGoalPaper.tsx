@@ -30,6 +30,12 @@ export function RoadToGoalPaper({ view, locale, onExit }: { view: RoadToGoalPart
 
   useEffect(() => { preloadSfx("playDribble", "minesTackle", "gameBank", "playGoal"); }, []);
   const heard = useRef<string>("");
+  const later = useRef(0);
+  const playLater = (name: Parameters<typeof playSfx>[0], ms: number) => {
+    window.clearTimeout(later.current);
+    later.current = window.setTimeout(() => playSfx(name), ms);
+  };
+  useEffect(() => () => window.clearTimeout(later.current), []);
   useEffect(() => {
     const now = `${phase}:${progress}`;
     if (heard.current === now) return;
@@ -39,9 +45,9 @@ export function RoadToGoalPaper({ view, locale, onExit }: { view: RoadToGoalPart
     if (first) return;
     if (phase === "correct") {
       playSfx("playRight", { rate: 1 + progress * 0.05 });
-      if (last) window.setTimeout(() => playSfx("playGoal"), 560);
-      else window.setTimeout(() => playSfx("playDribble"), 120);
-    } else if (phase === "tackle") window.setTimeout(() => playSfx(last ? "playWrong" : "minesTackle"), last ? 480 : 60);
+      if (last) playLater("playGoal", 560);
+      else playLater("playDribble", 120);
+    } else if (phase === "tackle") playLater(last ? "playWrong" : "minesTackle", last ? 480 : 60);
     else if (phase === "cashed") playSfx("gameBank");
     else if (phase === "complete") playSfx("playPerfect");
   }, [phase, progress, last]);
@@ -91,7 +97,7 @@ export function RoadToGoalPaper({ view, locale, onExit }: { view: RoadToGoalPart
       clock={answering ? { left: seconds, total: Math.round(view.durationMs / 1000), stopped: phase !== "question", key: progress } : null}
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-6">
-        <div className="relative min-h-[120px] flex-1 overflow-hidden rounded-[28px] max-lg:max-h-[430px] lg:h-full">
+        <div className="relative min-h-[120px] flex-1 [@media(max-height:640px)]:min-h-[96px] overflow-hidden rounded-[28px] max-lg:max-h-[430px] lg:h-full">
           <Scene view={view} />
           <VerdictSticker rays={progress} verdict={verdict} />
         </div>

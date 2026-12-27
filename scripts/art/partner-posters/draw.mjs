@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Draws the partner games' posters that the Play page has no flat matchday art for, in that art's style, as SVG next to this file.
-// Then: python3 scripts/art/partner-posters/export.py
+// Then turn the SVGs into PNGs (e.g. rsvg-convert -w 936 x.svg -o <folder>/x.png) and run export.py with that folder.
 import { writeFileSync } from 'node:fs';
 
 const NAVY = '#041a33', CREAM = '#ffeec6', CORAL = '#ff6a60', MINT = '#7fd3a6', YELLOW = '#ffcf26', SKY = '#8fcbff', LILAC = '#cfa3e6', GREEN = '#43c06a';

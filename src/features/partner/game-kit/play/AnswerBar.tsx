@@ -6,13 +6,15 @@ import { motion } from "motion/react";
 import { answerInputProps, composingAnswer } from "@/lib/answerKeyboard";
 
 /** Typed answer on a strip of paper; `miss` changes on every refused answer and shakes it. */
-export function AnswerBar({ value, onChange, onSubmit, placeholder, submitLabel, disabled = false, miss = 0, inputRef, testId }: {
+export function AnswerBar({ value, onChange, onSubmit, placeholder, submitLabel, disabled = false, waiting = false, miss = 0, inputRef, testId }: {
   value: string;
   onChange: (value: string) => void;
   onSubmit: () => void;
   placeholder: string;
   submitLabel: string;
   disabled?: boolean;
+  /** Nothing can be sent this moment; the field keeps its focus, so the phone keyboard stays up. */
+  waiting?: boolean;
   miss?: number;
   inputRef?: Ref<HTMLInputElement>;
   testId?: string;
@@ -38,7 +40,7 @@ export function AnswerBar({ value, onChange, onSubmit, placeholder, submitLabel,
         }}
         className="h-16 w-full rounded-[20px] bg-[var(--cream)] pl-5 pr-[72px] text-lg font-bold text-[var(--navy)] outline-none placeholder:text-[var(--navy)]/55 focus-visible:ring-4 focus-visible:ring-[var(--sun)]/60 disabled:opacity-60"
       />
-      <button type="submit" disabled={disabled || !value.trim()} aria-label={submitLabel} className="absolute right-2 top-2 flex size-12 items-center justify-center rounded-[14px] bg-[var(--navy)] text-[var(--cream)] transition-opacity hover:opacity-90 disabled:opacity-30">
+      <button type="submit" disabled={disabled || waiting || !value.trim()} aria-label={submitLabel} className="absolute right-2 top-2 flex size-12 items-center justify-center rounded-[14px] bg-[var(--navy)] text-[var(--cream)] transition-opacity hover:opacity-90 disabled:opacity-30">
         <ArrowUp className="size-6" strokeWidth={3} aria-hidden />
       </button>
     </motion.form>

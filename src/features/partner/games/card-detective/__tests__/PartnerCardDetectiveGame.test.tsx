@@ -82,6 +82,21 @@ describe("PartnerCardDetectiveGame", () => {
     ]);
   }, 15_000);
 
+  it("stays playable when its host renders again with new callbacks (a refreshed games list)", async () => {
+    const api = { get: vi.fn(async () => ({ play: state() })), post: vi.fn() };
+    const screenOf = () => (
+      <LocaleProvider initialLocale="en">
+        <PartnerCardDetectiveGame gameId="card-detective" api={api as never} onFinished={() => {}} onExit={() => {}} />
+      </LocaleProvider>
+    );
+    const { rerender } = render(screenOf());
+    await dealt();
+    rerender(screenOf());
+    await new Promise((r) => setTimeout(r, 300));
+    expect(api.get).toHaveBeenCalledTimes(1);
+    expect((screen.getByTestId("cd-give-up") as HTMLButtonElement).disabled).toBe(false);
+  }, 15_000);
+
   it("reports the server's score when the last card resolves", async () => {
     const card = { name: "Revealed Name", editionLabel: "FC 24", overall: 90, position: "ST", nation: "Testland", nationCode: "tl", league: "L", club: "C", stats: { pac: 1, sho: 2, pas: 3, dri: 4, def: 5, phy: 6 }, faceUrl: null };
     const { onFinished } = setup({

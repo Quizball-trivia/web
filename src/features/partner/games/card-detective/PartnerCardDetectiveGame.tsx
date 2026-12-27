@@ -70,15 +70,19 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
   const advanceRef = useRef<number | null>(null);
   const reportedRef = useRef(false);
 
+  // The host hands over new callbacks on every render; they must not read the play again.
+  const host = useRef({ onFinished, onExit });
+  useEffect(() => { host.current = { onFinished, onExit }; });
+
   const report = useCallback(
     (state: CdPlayState) => {
       if (!state.finished || reportedRef.current) return;
       reportedRef.current = true;
       // A play cancelled by a block (sent: false) has no points to show.
-      if (state.finished.sent) onFinished({ playId: state.finished.playId, score: state.finished.score });
-      else onExit();
+      if (state.finished.sent) host.current.onFinished({ playId: state.finished.playId, score: state.finished.score });
+      else host.current.onExit();
     },
-    [onExit, onFinished],
+    [],
   );
 
   useEffect(() => () => { if (advanceRef.current) window.clearTimeout(advanceRef.current); }, []);
@@ -288,7 +292,7 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
                 <span className="text-2xl tabular-nums">{shown.points > 0 ? `+${shown.points}` : 0}</span>
               </motion.p>
             ) : (
-              <AnswerBar value={guessText} onChange={setGuessText} onSubmit={() => guess(guessText)} placeholder={copy.namePlayer} submitLabel={copy.send} miss={misses} testId="cd-guess-input" />
+              <AnswerBar value={guessText} onChange={setGuessText} onSubmit={() => guess(guessText)} placeholder={copy.namePlayer} submitLabel={copy.send} waiting={busy || phase !== "play"} miss={misses} testId="cd-guess-input" />
             )}
             <div className="mt-2 flex min-h-11 items-center justify-between gap-3 lg:mt-3">
               {!shown && (
@@ -317,6 +321,7 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
                 names={copy.clues}
                 busy={busy || phase !== "play"}
                 onReveal={reveal}
+                dealing={phase === "deal"}
                 onDealt={() => setPhase((p) => (p === "deal" ? "play" : p))}
               />
             )}

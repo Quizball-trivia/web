@@ -79,7 +79,9 @@ export function PartnerFakeFactGame({ api, onFinished, onExit }: PartnerGameScre
     const shown = playRef.current;
     // A slow response from before a newer one (e.g. an expiry read overtaken by opening the bonus) is dropped.
     if (shown && shown.playId === state.playId && progress(state) < progress(shown)) return;
-    if (shown?.playId !== state.playId) setTold(state.results.length);
+    // A verdict on a card this screen never had open (settled while away) is not told fact by fact.
+    const missed = shown !== null && state.results.length > shown.results.length && state.results[state.results.length - 1].card.id !== shown.card?.id;
+    if (shown?.playId !== state.playId || missed) setTold(state.results.length);
     if (state.card) setOpened(state.card.id);
     playRef.current = state;
     setOffset(offsetRef.current);

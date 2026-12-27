@@ -80,7 +80,7 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Coun
         </div>
       </div>
 
-      <ul className="flex min-h-0 flex-1 flex-wrap content-start gap-2 overflow-hidden lg:row-span-2">
+      <ul className="-mx-1 flex min-h-0 flex-[1_1_100px] flex-wrap content-start gap-2 overflow-y-auto px-1 py-0.5 lg:row-span-2">
         <AnimatePresence initial={false}>
           {[...found].reverse().map((name, i) => (
             <motion.li key={name} layout initial={{ scale: 0, rotate: -12 }} animate={{ scale: 1, rotate: ((found.length - i) % 3) - 1 }} transition={{ type: "spring", stiffness: 420, damping: 20 }} className={cn("rounded-[14px] px-3.5 py-2.5 text-base font-extrabold leading-tight text-[var(--navy)]", TILES[(found.length - 1 - i) % TILES.length])}>
@@ -109,7 +109,7 @@ function Hourglass({ left, total, running }: { left: number; total: number; runn
   const id = useId();
   const share = Math.min(1, left / total);
   return (
-    <motion.svg viewBox="0 0 100 112" aria-hidden className="h-24 w-[86px] shrink-0" initial={still ? false : { rotate: -180 }} animate={{ rotate: running && left <= 5 && !still ? [8, 2, 8] : 8 }} transition={{ type: "spring", stiffness: 160, damping: 14 }}>
+    <motion.svg viewBox="0 0 100 112" aria-hidden className="h-24 w-[86px] shrink-0" initial={still ? false : { rotate: -180 }} animate={{ rotate: running && left <= 5 && !still && left % 2 ? 2 : 8 }} transition={{ type: "spring", stiffness: 160, damping: 14 }}>
       <clipPath id={`${id}t`}><path d={GLASS_TOP} /></clipPath>
       <clipPath id={`${id}b`}><path d={GLASS_BOTTOM} /></clipPath>
       <path d={GLASS_TOP} fill="#0c2c50" /><path d={GLASS_BOTTOM} fill="#0c2c50" />

@@ -80,15 +80,16 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<High
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="shrink-0 text-center">
+        {item.statLabel && item.statLabel !== item.prompt && <p className="mb-1 text-sm font-bold text-[var(--sun)] lg:text-base">{item.statLabel}</p>}
         <p className={cn("text-balance font-black leading-tight", item.prompt.length > 90 ? "text-lg" : "text-xl lg:text-3xl")}>{footballText(item.prompt)}</p>
         <Stairs total={item.matchupCount} passed={passed} current={play.resolved ? -1 : step} failed={reveal !== null && !reveal.cleared ? passed : -1} />
       </div>
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={step} initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60 }} transition={{ duration: 0.16 }} className="relative flex min-h-0 flex-1 flex-col gap-2 max-lg:max-h-[520px] lg:max-h-[380px] lg:flex-row lg:gap-3">
+        <motion.div key={step} initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60 }} transition={{ duration: 0.16 }} className="relative flex min-h-[220px] flex-1 flex-col gap-2 max-lg:max-h-[520px] lg:max-h-[380px] lg:flex-row lg:gap-3">
           <Half side="left" name={names.left} values={values} picked={picked} disabled={disabled} onPick={pick} />
           <Half side="right" name={names.right} values={values} picked={picked} disabled={disabled} onPick={pick} />
           {!values && (
-            <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--navy)] p-1.5"><PaperBall className="size-14" /></span>
+            <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--navy)] p-1.5"><PaperBall className="size-14 [@media(max-height:640px)]:size-8" /></span>
           )}
         </motion.div>
       </AnimatePresence>

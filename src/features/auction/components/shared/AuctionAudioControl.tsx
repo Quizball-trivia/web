@@ -10,7 +10,7 @@ import { cn } from '@/components/ui/utils';
 
 interface AudioPreferenceRowProps {
   checked: boolean;
-  description: string;
+  description?: string;
   icon: typeof Music2;
   label: string;
   onCheckedChange: (checked: boolean) => void;
@@ -38,7 +38,7 @@ function AudioPreferenceRow({ checked, description, icon: Icon, label, onChecked
 
       <div className="min-w-0 flex-1 font-poppins">
         <div className="text-[13px] font-black leading-4 text-white">{label}</div>
-        <div className="mt-0.5 line-clamp-2 text-[11px] font-semibold leading-4 text-white/55">{description}</div>
+        {description && <div className="mt-0.5 line-clamp-2 text-[11px] font-semibold leading-4 text-white/55">{description}</div>}
       </div>
 
       <div className="flex shrink-0 flex-col items-end gap-1">
@@ -65,7 +65,7 @@ function AudioPreferenceRow({ checked, description, icon: Icon, label, onChecked
  * The sound button of a match: music and effects, each on or off. The same two switches in every game and in Settings;
  * while the game is muted both read off, and switching one on brings back that one alone.
  */
-export function SoundButton({ className }: { className?: string }) {
+export function SoundButton({ className, plain = false }: { className?: string; /** Without the descriptions, which speak of the auction. */ plain?: boolean }) {
   const { t } = useLocale();
   const soundEnabled = useEffectsOn();
   const musicEnabled = useMusicOn();
@@ -91,22 +91,24 @@ export function SoundButton({ className }: { className?: string }) {
             <div className="text-[10px] font-black uppercase tracking-[0.24em] text-brand-yellow">
               {t('auctionGame.audioControls')}
             </div>
-            <div className="mt-1 text-xs font-semibold leading-4 text-white/60">
-              {t('auctionGame.audioControlsDescription')}
-            </div>
+            {!plain && (
+              <div className="mt-1 text-xs font-semibold leading-4 text-white/60">
+                {t('auctionGame.audioControlsDescription')}
+              </div>
+            )}
           </div>
 
           <div className="space-y-2">
             <AudioPreferenceRow
               checked={musicEnabled}
-              description={t('auctionGame.backgroundMusicDescription')}
+              description={plain ? undefined : t('auctionGame.backgroundMusicDescription')}
               icon={Music2}
               label={t('auctionGame.backgroundMusic')}
               onCheckedChange={(checked) => setAudioChannel('music', checked)}
             />
             <AudioPreferenceRow
               checked={soundEnabled}
-              description={t('auctionGame.soundEffectsDescription')}
+              description={plain ? undefined : t('auctionGame.soundEffectsDescription')}
               icon={AudioLines}
               label={t('auctionGame.soundEffects')}
               onCheckedChange={(checked) => setAudioChannel('effects', checked)}

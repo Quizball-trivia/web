@@ -21,7 +21,7 @@ COPIES = {
 }
 out.mkdir(parents=True, exist_ok=True)
 for png in sorted(Path(sys.argv[1]).glob("*.png")):
-    Image.open(png).convert("RGB").save(out / f"{png.stem}.webp", quality=88, method=6)
+    Image.open(png).convert("RGB").resize((936, 520), Image.LANCZOS).save(out / f"{png.stem}.webp", quality=88, method=6)
 for name, (source, accents) in COPIES.items():
     big = Image.open(flat / f"{source}.webp").convert("RGB").resize((468 * 8, 260 * 8), Image.LANCZOS).filter(ImageFilter.GaussianBlur(5))
     pixels = np.asarray(big, dtype=np.int32)

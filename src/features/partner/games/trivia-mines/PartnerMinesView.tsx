@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { Eye } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -14,6 +15,8 @@ import { PaperCheck, PaperCross } from "../../game-kit/play/shapes";
 import { toPartnerLocale } from "../../partnerCopy";
 import { DefenderShirt, MinesBoard } from "./MinesBoard";
 
+let spottedTimer = 0;
+
 export function playMinesEvent(event: TriviaMinesEvent) {
   // Every safe patch in a row sounds a little higher.
   if (event.type === "safe") playSfx("minesSafe", { rate: Math.min(1.8, 1 + (event.opened - 1) * 0.06) });
@@ -22,7 +25,7 @@ export function playMinesEvent(event: TriviaMinesEvent) {
   else if (event.type === "banked") playSfx("gameBank");
   else {
     playSfx(event.correct ? "playRight" : "playWrong");
-    if (event.flagged) window.setTimeout(() => playSfx("minesSpotted"), 1400);
+    if (event.flagged) spottedTimer = window.setTimeout(() => playSfx("minesSpotted"), 1400);
   }
 }
 
@@ -34,6 +37,8 @@ export function PartnerMinesView({ view, labels, onFinished, onExit, onLeave }: 
   const lang = toPartnerLocale(locale);
   const { state, busy, error, secondsLeft, selected, answerResult } = view;
   const settled = state.status !== "active";
+
+  useEffect(() => () => window.clearTimeout(spottedTimer), []);
   const returned = state.status === "expired";
   const number = (value: number) => value.toLocaleString(lang === "ru" ? "ru-RU" : lang === "ka" ? "ka-GE" : "en-GB");
   const points = state.status === "lost" ? 0 : state.status === "cashed" ? state.payout_coins ?? state.pot_coins : state.pot_coins;
@@ -53,7 +58,7 @@ export function PartnerMinesView({ view, labels, onFinished, onExit, onLeave }: 
         </div>
 
         {/* A partner frame is short: the board shrinks with its height so the buttons under it stay in view. */}
-        <MinesBoard state={state} locked={settled || state.phase !== "picking" || busy} onPick={view.pick} className="mx-auto w-full max-w-[min(100%,calc(100dvh_-_250px))] shrink-0 max-lg:my-auto lg:col-start-1 lg:self-center lg:row-span-2 lg:row-start-1 lg:max-w-[min(100%,calc(100dvh_-_130px))]" />
+        <MinesBoard state={state} locked={settled || state.phase !== "picking" || busy} onPick={view.pick} className="mx-auto w-full max-w-[min(100%,max(300px,calc(100dvh_-_250px)))] shrink-0 max-lg:my-auto lg:col-start-1 lg:self-center lg:row-span-2 lg:row-start-1 lg:max-w-[min(100%,calc(100dvh_-_130px))]" />
 
         <div className="shrink-0 lg:col-start-2">
           {!settled && state.phase === "picking" && (

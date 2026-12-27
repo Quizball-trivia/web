@@ -36,6 +36,9 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Care
   const [answer, setAnswer] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const given = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => { inputRef.current?.focus(); }, []);
 
   useEffect(() => {
     if (still || play.resolved) return;
@@ -69,6 +72,7 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Care
           </motion.p>
         ) : (
           <AnswerBar
+            inputRef={inputRef}
             value={answer}
             onChange={setAnswer}
             onSubmit={() => {

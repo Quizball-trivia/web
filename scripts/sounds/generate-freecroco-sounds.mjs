@@ -3,9 +3,10 @@
 // Usage: node --env-file=.env scripts/sounds/generate-freecroco-sounds.mjs [--out <folder>] [name …]
 // Existing files are kept unless named. Needs ffmpeg: every take loses its leading silence, so a hit lands on its frame.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** seconds, prompt, prompt influence. */
 const SOUNDS = {
@@ -39,7 +40,7 @@ const SOUNDS = {
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--out');
-const OUT = at >= 0 ? resolve(args.splice(at, 2)[1]) : new URL('../../public/sounds/freecroco', import.meta.url).pathname;
+const OUT = at >= 0 ? resolve(args.splice(at, 2)[1]) : fileURLToPath(new URL('../../public/sounds/freecroco', import.meta.url));
 const key = (process.env.ELEVENLABS_API_KEY ?? '').trim();
 if (!key) { console.error('No ELEVENLABS_API_KEY.'); process.exit(1); }
 const unknown = args.filter((name) => !SOUNDS[name]);
@@ -58,10 +59,11 @@ async function make(name) {
       body: JSON.stringify({ text, duration_seconds, prompt_influence, model_id: 'eleven_text_to_sound_v3' }),
     }).catch((error) => ({ ok: false, status: 0, text: async () => String(error) }));
     if (res.ok) {
-      const raw = join(tmp, `${name}.mp3`);
+      const raw = join(tmp, `${name}.mp3`), ready = join(OUT, `.${name}-new`);
       writeFileSync(raw, Buffer.from(await res.arrayBuffer()));
       const filters = 'silenceremove=start_periods=1:start_threshold=-38dB,loudnorm=I=-16:TP=-1.5';
-      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-af', filters, '-ar', '44100', '-b:a', '96k', join(OUT, `${name}.mp3`)]);
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-af', filters, '-ar', '44100', '-b:a', '96k', `${ready}.mp3`]);
+      renameSync(`${ready}.mp3`, join(OUT, `${name}.mp3`));
       console.log('made', name);
       return;
     }

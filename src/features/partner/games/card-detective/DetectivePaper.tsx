@@ -19,7 +19,7 @@ export type ClueNames = Record<Exclude<ClueKey, (typeof STATS)[number]>, string>
  * stats, then nation, league and club. A closed clue shows only its price. It is dealt face down and turns over; once
  * resolved the face takes the shadow's place and the name line says who it was.
  */
-export function DetectivePaper({ card, open, costs, points, outcome, names, busy, onReveal, onDealt }: {
+export function DetectivePaper({ card, open, costs, points, outcome, names, busy, dealing, onReveal, onDealt }: {
   card: DetectiveCardData;
   open: ReadonlySet<ClueKey>;
   costs: ClueCosts;
@@ -27,6 +27,8 @@ export function DetectivePaper({ card, open, costs, points, outcome, names, busy
   outcome: "solved" | "missed" | null;
   names: ClueNames;
   busy: boolean;
+  /** The game waits for this card to land. */
+  dealing: boolean;
   onReveal: (clue: ClueKey) => void;
   onDealt: () => void;
 }) {
@@ -34,14 +36,16 @@ export function DetectivePaper({ card, open, costs, points, outcome, names, busy
   useEffect(() => {
     if (!still) playSfx("playSwipe");
     const flip = still ? null : window.setTimeout(() => playSfx("openingCardFlip"), 260);
-    const id = window.setTimeout(onDealt, still ? 60 : 620);
-    return () => {
-      if (flip) window.clearTimeout(flip);
-      window.clearTimeout(id);
-    };
+    return () => { if (flip) window.clearTimeout(flip); };
     // The card is mounted once per deal.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => {
+    if (!dealing) return;
+    const id = window.setTimeout(onDealt, still ? 60 : 620);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dealing]);
 
   const clue = (key: ClueKey, value: ReactNode, look: ClueLook) => {
     const label = key in names ? (names[key as keyof ClueNames] as string) : key.toUpperCase();
