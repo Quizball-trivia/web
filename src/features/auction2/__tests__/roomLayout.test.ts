@@ -125,12 +125,18 @@ describe('squadBeside', () => {
 
 describe('squadStripFits', () => {
   it('shows the strip on a usual phone, also with the tall controls of a silent auction', () => {
-    expect(squadStripFits(553 - 297)).toBe(true);
-    expect(squadStripFits(640 - 297)).toBe(true);
+    expect(squadStripFits(553 - 297, 4)).toBe(true);
+    expect(squadStripFits(640 - 297, 4)).toBe(true);
   });
 
   it('leaves the button to a phone where the strip would push the lot off the screen', () => {
-    expect(squadStripFits(500 - 271)).toBe(false);
-    expect(squadStripFits(0)).toBe(false);
+    expect(squadStripFits(500 - 271, 4)).toBe(false);
+    expect(squadStripFits(0, 4)).toBe(false);
+  });
+
+  it('gives a crowded table the strip only where the names still have room', () => {
+    expect(squadStripFits(664 - 271, 10)).toBe(false);
+    expect(squadStripFits(720 - 297, 5)).toBe(false);
+    expect(squadStripFits(844 - 297, 10)).toBe(true);
   });
 });

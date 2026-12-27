@@ -149,8 +149,9 @@ export function squadBeside(width: number, above: number): { height: number; ins
 
 /**
  * Whether the squad strip fits over the controls of an upright screen. Under this much space above the controls (the strip
- * not counted) it would push the lot up behind the clock: such a phone keeps the button in the header.
+ * not counted) it would push the lot up behind the clock, and at a table of more than four the managers would stand too
+ * close for their names: such a screen keeps the button in the header.
  */
-export function squadStripFits(above: number): boolean {
-  return above >= 250;
+export function squadStripFits(above: number, seats: number): boolean {
+  return above >= (seats > 4 ? 472 : 256);
 }

@@ -186,8 +186,8 @@ function BiddingRoom({
   // Where the squad is not on the wall (a phone), it slides up over the room.
   const [squadOpen, setSquadOpen] = useState(false);
   const squadShown = wallSquadShown || beside !== null;
-  // On a phone his squad is always there as a strip over the controls. (Held on its side, or very small, it has no height for it: the button in the header.)
-  const strip = !squadShown && !low && squadStripFits(insets.height - insets.controls);
+  // On a phone his squad is always there as a strip over the controls. (Without the height for it, the button in the header.)
+  const strip = !squadShown && !low && squadStripFits(insets.height - insets.controls, state.seats.length);
   const showSquad = () => { if (!squadShown) setSquadOpen(true); };
   // The window grew until the squad stands beside the room: the sheet is closed for good, not only while it does.
   if (beside && squadOpen) setSquadOpen(false);
@@ -284,7 +284,7 @@ function BiddingRoom({
           />
         </div>
 
-        <div inert={sheetOpen} className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/70 to-transparent px-14 pb-10 @3xl:pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/80">
+        <div inert={sheetOpen} style={beside ? { right: beside.inset } : undefined} className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/70 to-transparent px-14 pb-10 @3xl:pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/80">
           <div className="flex items-center justify-between gap-2">
             <div className="hidden min-w-0 @xl:block">
               <p className="truncate text-xs uppercase tracking-wide @2xl:text-sm" style={poppins}>{categoryTitle ?? t('auction2.title')}</p>
@@ -357,7 +357,7 @@ function BiddingRoom({
           )}
           {strip && (
             <SquadStrip
-              slim={insets.height < 700 || state.seats.length > 5}
+              slim={insets.height < 700 || state.seats.length > 4}
               seat={selfSeat ?? viewedSeat ?? state.seats[0]}
               required={(selfSeat ?? viewedSeat)?.required ?? state.required}
               isSelf={selfSeat !== null}
