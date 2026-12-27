@@ -56,7 +56,7 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Coun
     if (!guess || !open) return;
     setInput("");
     const result = await controller.answer<CountdownFeedback>({ guess });
-    if (!inputRef.current) return;
+    if (!inputRef.current || result?.late) return;
     if (result?.feedback?.accepted) {
       combo.current += 1;
       playSfx("playFound", { rate: Math.min(1.7, 1 + (combo.current - 1) * 0.06) });

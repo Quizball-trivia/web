@@ -110,7 +110,7 @@ function Route({ clubs, matchNames, outcome }: { clubs: string[]; matchNames: st
   const travel = 0.2 + clubs.length * (STOP_MS / 1000);
   const small = (route?.rowHeight ?? 120) < 150;
   return (
-    <div ref={measure} style={{ "--route": `${Math.ceil((clubs.length + 1) / (clubs.length < 9 ? 3 : 4)) * 124}px` } as CSSProperties} className="relative min-h-[190px] max-lg:min-h-[max(190px,var(--route))] w-full flex-1 overflow-hidden rounded-[28px] bg-[var(--navy-soft)] max-lg:max-h-[460px]">
+    <div ref={measure} style={{ "--route": `${Math.ceil((clubs.length + 1) / (clubs.length < 9 ? 3 : 4)) * 124}px` } as CSSProperties} className="relative min-h-[190px] max-lg:min-h-[max(190px,var(--route))] w-full flex-1 rounded-[28px] bg-[var(--navy-soft)] max-lg:max-h-[460px]">
       {route && (
         <svg aria-hidden className="absolute inset-0 size-full" fill="none">
           <g stroke="#fff" strokeOpacity="0.09" strokeWidth="3">
@@ -140,7 +140,7 @@ function Route({ clubs, matchNames, outcome }: { clubs: string[]; matchNames: st
               ) : (
                 <>
                   <Crest name={matchNames[i] ?? clubs[i]} label={clubs[i]} small={small} />
-                  <span className={cn("mt-1 text-center font-bold leading-[1.1] text-white [overflow-wrap:anywhere]", small ? "text-[10px]" : "text-[11.5px] lg:text-[13px]")} style={{ width: route.columnWidth - 8 }}>{clubs[i]}</span>
+                  <span className={cn("mt-1 text-center font-bold text-white [overflow-wrap:anywhere]", small ? "text-[10px]/[1.1]" : "text-[11.5px]/[1.1] lg:text-[13px]/[1.1]")} style={{ width: route.columnWidth - 8 }}>{clubs[i]}</span>
                 </>
               )}
             </motion.li>

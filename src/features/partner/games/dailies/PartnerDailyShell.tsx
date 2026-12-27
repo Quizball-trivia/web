@@ -56,7 +56,14 @@ export function PartnerDailyShell<Item>({ gameId, api, onFinished, onExit, revea
   /** What the clock said before the item closed, and the item the player closed: a lost answer read back later is no timeout. */
   const lastLeft = useRef<number | null>(null);
   useEffect(() => { if (play && !play.resolved) lastLeft.current = timeLeft; }, [play, timeLeft]);
-  const closed = useRef<string | null>(null);
+  const saidLate = useRef<string | null>(null);
+  const closed = useRef<{ item: string; epoch: number } | null>(null);
+  // Read again after a failed call and still open: that answer never arrived.
+  useEffect(() => {
+    if (play && !play.resolved && closed.current && closed.current.epoch !== controller.epoch) closed.current = null;
+    // Only a newly read play says so, not the failure itself.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [play]);
   const [quitOpen, setQuitOpen] = useState(false);
   const reported = useRef(false);
 
@@ -144,7 +151,7 @@ export function PartnerDailyShell<Item>({ gameId, api, onFinished, onExit, revea
 
   const itemKey = `${play.playId}:${play.index}`;
   const settle: PartnerDailyBoardContext<Item>["settle"] = ({ right, late: missed = false, unclear = false, text }) => {
-    const late = !right && (missed || (unclear && lastLeft.current === 0 && closed.current !== itemKey));
+    const late = !right && (missed || saidLate.current === itemKey || (unclear && lastLeft.current === 0 && closed.current?.item !== itemKey));
     streak.current = right ? streak.current + 1 : 0;
     // Every right answer in a row sounds a little higher.
     if (right) playSfx("playRight", { rate: 1 + Math.min(4, streak.current - 1) * 0.07 });
@@ -155,8 +162,13 @@ export function PartnerDailyShell<Item>({ gameId, api, onFinished, onExit, revea
   const boardController: PartnerDailyController = {
     ...controller,
     // In Countdown an answer does not close the round, the button does.
-    answer: (input) => { if (!ownClock) closed.current = itemKey; return controller.answer(input); },
-    next: () => { closed.current = itemKey; return controller.next(); },
+    answer: async <F,>(input: unknown) => {
+      if (!ownClock) closed.current = { item: itemKey, epoch: controller.epoch };
+      const result = await controller.answer<F>(input);
+      if (result?.late) saidLate.current = itemKey;
+      return result;
+    },
+    next: () => { closed.current = { item: itemKey, epoch: controller.epoch }; return controller.next(); },
   };
   const shownVerdict = play.resolved && verdict?.item === itemKey ? verdict : null;
 

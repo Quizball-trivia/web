@@ -66,9 +66,9 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<True
 
   return (
     <div className="flex min-h-0 flex-1 flex-col justify-center gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,430px)_minmax(0,1fr)] lg:items-center lg:gap-8">
-      <div className="relative mx-auto min-h-[190px] w-full max-w-[400px] flex-1 [perspective:1200px] max-lg:max-h-[440px] lg:order-2 lg:h-full lg:max-h-[440px] lg:max-w-none">
+      <div className="relative mx-auto min-h-min w-full max-w-[400px] flex-1 [perspective:1200px] max-lg:max-h-[440px] lg:order-2 lg:h-full lg:max-h-[440px] lg:max-w-none">
         {/* The faces lie on top of each other; this copy gives the card the height of its text. */}
-        <p aria-hidden data-text={item.prompt} className={cn("invisible px-7 py-6 text-center after:content-[attr(data-text)]", text)} />
+        <p aria-hidden data-text={item.prompt} className={cn("invisible min-h-[190px] px-7 py-6 text-center after:content-[attr(data-text)]", text)} />
         {Array.from({ length: Math.min(3, play.itemCount - play.index - 1) }, (_, i) => (
           <span key={i} aria-hidden className={cn("absolute inset-0 rounded-[28px]", i % 2 ? "bg-[var(--cream-shade)]" : "bg-[var(--coral)]")} style={{ transform: `rotate(${i % 2 ? 4.5 + i : -4 - i}deg) scale(0.96)`, zIndex: -i }} />
         ))}

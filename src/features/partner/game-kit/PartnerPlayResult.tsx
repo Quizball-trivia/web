@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, Play } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { PartnerGameArt } from "../components/PartnerGameArt";
-import { playSfx } from "@/lib/sounds/gameSounds";
+import { playSfx, stopSfx } from "@/lib/sounds/gameSounds";
 import { cn } from "@/lib/utils";
 import type { PartnerGameId, PartnerGameTile } from "../api/partnerApi.types";
 import { formatPartnerPoints, partnerTileState } from "../components/PartnerGameCard";
@@ -39,7 +39,11 @@ export function PartnerPlayResult({ gameId, play, games, listedAt }: { gameId: P
   const unlisted = listedAt <= openedAt;
   const done = solos.filter((g) => (unlisted && g.gameId === gameId) || g.lastResult !== null || partnerTileState(g) === "done").length;
 
-  useEffect(() => { playSfx(mood === "zero" ? "gameZero" : mood === "great" ? "gameWin" : "gameBank"); }, [mood]);
+  useEffect(() => {
+    const sound = mood === "zero" ? "gameZero" : mood === "great" ? "gameWin" : "gameBank";
+    playSfx(sound);
+    return () => stopSfx(sound);
+  }, [mood]);
 
   return (
     <div style={PAPER} className="mx-auto mt-5 flex w-full max-w-md flex-col gap-3 font-poppins lg:mt-8 lg:max-w-4xl lg:flex-row lg:items-stretch lg:gap-5" data-testid="partner-result" data-mood={mood}>
