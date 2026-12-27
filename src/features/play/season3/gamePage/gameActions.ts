@@ -69,7 +69,8 @@ export function gameActions(card: Season3Card, { openOnline, roomGames = ROOM_GA
   const duel = DUEL_ID[kit?.id ?? card.slug];
   if (duel && isDuelGameEnabled(duel, duelGames)) add("friends", `/friend/room/new?duel=${duel}`);
 
-  if (card.href) add("play", card.href);
+  // A table game (Football Treble) is online or with friends only: its page is no third way to play.
+  if (card.href && !kit?.table) add("play", card.href);
   if (card.mode) add(card.slug === "sky-shot" ? "daily" : "play", hrefFor(card.mode), card.dailyDone);
   return actions;
 }

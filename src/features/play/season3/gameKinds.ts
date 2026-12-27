@@ -82,8 +82,8 @@ const SOLO = new Set([
   "mini-guess-the-goal", "tenable", "conexiones-futboleras", "mini-football-grid", "buscaminas", "name-chain",
   "football-codenames", "football-darts-501", "daily-statSniper", "minuto", "football-horserace", "football-draft",
   "daily-trueFalse", "dato-falso-futbolero", "daily-countdown", "daily-moneyDrop", "mini-final-third", "mini-squad-spin",
-  // Against the computer: Treble's bots now, Football Chess's practice match when it ships.
-  "football-treble", "football-chess",
+  // Against the computer: Football Chess's practice match when it ships.
+  "football-chess",
 ]);
 
 /** Games you can play in a room or match with friends. */
