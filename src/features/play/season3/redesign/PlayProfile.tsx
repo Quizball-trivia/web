@@ -34,7 +34,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import type { AvatarCustomization } from "@/types/game";
 import { ranked } from "./art";
 import { useModeRank } from "./useModeRank";
-import { HeroAccountMenu, HeroName } from "./PlayProfileAccount";
+import { HeroName } from "./PlayProfileAccount";
 import s from "./PlayProfile.module.css";
 
 /** The Play screen's own flat illustrations for the ranked games. */
@@ -169,7 +169,7 @@ function GuestPitch() {
 
 /**
  * The player's own hero at the top of Play (owner 12-21, design "A2 home ground, blue"): the avatar juggling on their
- * home stadium, then name (with a quick rename), favourite club crest, the account menu, level, ranked places, Customise
+ * home stadium, then name (with a quick rename), favourite club crest, level, ranked places, Customise
  * (the avatar picker) and Store. Guests see the default player with an account prompt in place of the ranks.
  */
 export function PlayProfile() {
@@ -306,7 +306,6 @@ function AccountHero() {
             {!guest && (
               <span className={s.headEnd}>
                 <ClubCrest club={club} />
-                <HeroAccountMenu name={name} level={level} />
               </span>
             )}
           </div>

@@ -22,10 +22,11 @@ interface AccountMenuContentProps {
   /** Unseen unlocks: Profile carries the red dot and opens the Collection. */
   showNew?: boolean;
   onRequestLogout: () => void;
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
 /** The account dropdown (Profile, Settings, Log out): the navbar's profile menu and the Play hero share it. */
-export function AccountMenuContent({ username, level, rankPoints, align, showSettings = true, showNew = false, onRequestLogout }: AccountMenuContentProps) {
+export function AccountMenuContent({ username, level, rankPoints, align, showSettings = true, showNew = false, onRequestLogout, onCloseAutoFocus }: AccountMenuContentProps) {
   const router = useRouter();
   const { t } = useLocale();
   return (
@@ -33,6 +34,7 @@ export function AccountMenuContent({ username, level, rankPoints, align, showSet
       className="w-64 rounded-[20px] border-0 p-3 text-white font-poppins shadow-[0_18px_48px_rgba(0,0,0,0.45)]"
       style={{ backgroundColor: '#1645FF' }}
       align={align}
+      onCloseAutoFocus={onCloseAutoFocus}
       forceMount
     >
       <DropdownMenuLabel className="font-normal px-2 pb-3">

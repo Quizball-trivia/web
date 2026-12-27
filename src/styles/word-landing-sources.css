@@ -122,8 +122,10 @@
 @source "../components/auth/AppAuthGate.tsx";
 @source "../components/auth/AuthSessionBridge.tsx";
 @source "../components/brand/BrandIcon.tsx";
+@source "../components/i18n/LanguageFlag.tsx";
 @source "../components/i18n/LanguageSwitcher.tsx";
 @source "../components/i18n/PublicLanguageLink.tsx";
+@source "../components/i18n/languageHref.ts";
 @source "../components/layout/AppShell.tsx";
 @source "../components/layout/AppShellFrame.tsx";
 @source "../components/layout/ChallengeInvitePrompt.tsx";
@@ -143,6 +145,7 @@
 @source "../components/layout/app-shell/AppShellProfileMenu.tsx";
 @source "../components/layout/app-shell/DeferredShellChrome.tsx";
 @source "../components/layout/app-shell/DeferredShellRealtime.tsx";
+@source "../components/layout/app-shell/NavbarAccountMenu.tsx";
 @source "../components/layout/app-shell/ShellRealtime.tsx";
 @source "../components/layout/app-shell/appShell.helpers.ts";
 @source "../components/layout/app-shell/shellChromeLoader.ts";
