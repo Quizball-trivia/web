@@ -13,7 +13,7 @@ import { useSocialFriends, type SocialPlayer } from "@/lib/queries/social.querie
 import { friendPresets, type FriendPreset, type FriendActivity } from "@/lib/realtime/friend-chat.types";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useLiveFriends, useInviteFriend } from "./useLiveFriends";
-import { FRIEND_CHAT_EVENT, presenceText, presenceTone, takePendingFriendChat } from "./friendPresence";
+import { FRIEND_CHAT_EVENT, presenceKind, presenceText, presenceTone, takePendingFriendChat } from "./friendPresence";
 import "@/features/play-redesign/v2/SocialHub.css";
 import "./LiveFriends.css";
 
@@ -138,6 +138,8 @@ export function LiveFriendsLauncher({
   }, [roster.data, list.data]);
   const active = people.find((p) => p.player.id === peer);
   const ready = !!active;
+  // The friend's row gains a Challenge or Join button, so the lift below has to measure it again.
+  const hasMainButton = ["online", "idle", "join"].includes(presenceKind(active?.activity));
   useEffect(() => {
     if (!chatOnly || !shown || !selected) return;
     // Where the panel sits over the list: lift that friend's buttons above it, so Message can close the chat and
@@ -151,7 +153,7 @@ export function LiveFriendsLauncher({
       if (overlap > 0) scrollerOf(button).scrollBy({ top: overlap, behavior: "smooth" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [chatOnly, shown, selected, ready]);
+  }, [chatOnly, shown, selected, ready, hasMainButton]);
   const online = people.filter((p) => p.activity.status !== "offline");
   const away = people.filter((p) => p.activity.status === "offline");
   const unseen = people.reduce((sum, p) => sum + (p.activity.unread?.count ?? 0), 0);
