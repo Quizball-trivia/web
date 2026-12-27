@@ -41,6 +41,20 @@ describe('useEventToday', () => {
     expect(await eventAt('2026-12-29T06:00:00', '2027-01-04', ['2026-12-28'])).toBe(false);
   });
 
+  it('comes and goes on a page that is left open', async () => {
+    mocks.locale = 'ka';
+    vi.setSystemTime(new Date('2026-12-28T05:58:00+04:00'));
+    mocks.history.mockResolvedValue({ next: { episode: 2, event_date: '2026-12-28' }, editions: [] });
+    const { result } = renderHook(() => useEventToday(), { wrapper: ({ children }: { children: ReactNode }) => <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider> });
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(result.current).toBe(false);
+    await act(async () => { await vi.advanceTimersByTimeAsync(3 * 60_000); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+    expect(result.current).toBe(true);
+    await act(async () => { vi.setSystemTime(new Date('2026-12-29T05:59:30+04:00')); await vi.advanceTimersByTimeAsync(2 * 60_000); });
+    expect(result.current).toBe(false);
+  });
+
   it('is off on a Monday whose show was called off', async () => {
     expect(await eventAt('2026-12-28T12:00:00', '2027-01-04', ['2026-12-21'])).toBe(false);
   });
