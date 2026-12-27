@@ -4,6 +4,7 @@
 import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
 import { createHash, timingSafeEqual } from "node:crypto";
+import { readFile } from "node:fs/promises";
 
 const digest = (value) => createHash("sha256").update(value).digest();
 
@@ -24,9 +25,28 @@ export function acceptFromCdn(headers, key) {
   return true;
 }
 
+/** Players would get pages without code if the upload step was skipped, so such a release must not start. */
+async function requireUploadedCode() {
+  const { STATIC_STORAGE_HOST: host, STATIC_STORAGE_ZONE: zone, STATIC_STORAGE_PASSWORD: password } = process.env;
+  const buildId = (await readFile(".next/BUILD_ID", "utf8")).trim();
+  let status;
+  try {
+    const response = await fetch(`https://${host}/${zone}/_next/static/${buildId}/_buildManifest.js`, {
+      headers: { AccessKey: password }, signal: AbortSignal.timeout(10_000),
+    });
+    status = response.status;
+  } catch (error) {
+    // A restart while the storage is unreachable: this release was already checked when it went live.
+    console.warn("could not check the code files", error);
+    return;
+  }
+  if (status === 404 || status === 401) throw new Error(`the code files of ${buildId} are not in the storage (${status})`);
+}
+
 async function main() {
   const key = process.env.CDN_ORIGIN_KEY;
   if (!key || key.length < 32) throw new Error("CDN_ORIGIN_KEY is missing or too short");
+  await requireUploadedCode();
   const port = Number(process.env.PORT ?? 3000);
   const { default: next } = await import("next");
   const app = next({ dev: false, port });

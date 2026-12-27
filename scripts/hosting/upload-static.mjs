@@ -56,8 +56,8 @@ async function missing() {
   return list;
 }
 
-const todo = await missing();
-await inParallel(todo, async ({ file, checksum }) => {
+const buildId = (await readFile(".next/BUILD_ID", "utf8")).trim();
+const upload = (list) => inParallel(list, async ({ file, checksum }) => {
   const response = await send(url(file), {
     method: "PUT",
     body: await readFile(path.join(root, file)),
@@ -65,6 +65,11 @@ await inParallel(todo, async ({ file, checksum }) => {
   });
   if (response.status !== 201) throw new Error(`${file}: storage answered ${response.status}`);
 });
+// The build's own folder goes last: serve.mjs takes it as proof that everything else is there.
+const isProof = ({ file }) => file.startsWith(`${buildId}/`);
+const todo = await missing();
+await upload(todo.filter((item) => !isProof(item)));
+await upload(todo.filter(isProof));
 const left = await missing();
 if (left.length > 0) throw new Error(`${left.length} files did not arrive, first: ${left[0].file}`);
 console.log(`code files: ${files.length} in this release, ${todo.length} new`);
