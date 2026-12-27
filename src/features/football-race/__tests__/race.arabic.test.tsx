@@ -39,3 +39,11 @@ describe("Horserace in Arabic", () => {
     expect(runner().left).toBe("");
   });
 });
+
+describe("the steps left in a lane", () => {
+  it("fit beside the nation on a phone, in every language", () => {
+    for (const locale of ["en", "es", "ka", "tr", "ru", "pt", "de", "fr", "it", "el", "id", "ar"]) {
+      for (const n of [0, 1, 5]) expect(raceCopy(locale).toGo(n).length, locale).toBeLessThanOrEqual(12);
+    }
+  });
+});
