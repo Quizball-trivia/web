@@ -174,6 +174,7 @@ vi.mock('@/components/layout/ChallengeInvitePrompt', () => ({
 
 vi.mock('@/components/AvatarDisplay', () => ({
   AvatarDisplay: () => <div data-testid="avatar" />,
+  AvatarFlag: () => null,
 }));
 
 // shadcn dropdown / dialog — render the children directly so the menu items are

@@ -33,6 +33,9 @@ function useChoice() {
   return useSyncExternalStore(subscribeToGoogleAnalyticsChoice, googleAnalyticsChoice, () => undefined);
 }
 
+/** Searching for a match and playing one: the notice would cover their buttons on a phone, so it waits for the next page. */
+const PLAYING = /^\/(online|sala)\//;
+
 export function GoogleAnalyticsConsent() {
   const pathname = usePathname() ?? '/';
   const choice = useChoice();
@@ -44,7 +47,7 @@ export function GoogleAnalyticsConsent() {
     trackGooglePageView();
   }, [pathname, choice]);
 
-  if (choice !== null || !isGoogleAnalyticsPath(pathname) || /^\/[a-z]{2}\/privacy\/?$/.test(pathname)) return null;
+  if (choice !== null || PLAYING.test(pathname) || !isGoogleAnalyticsPath(pathname) || /^\/[a-z]{2}\/privacy\/?$/.test(pathname)) return null;
 
   return (
     <section className={styles.notice} aria-labelledby={headingId}>
