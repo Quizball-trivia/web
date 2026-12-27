@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ROOM_GALLERY_HEIGHT, ROOM_SPOTS, plateGap, roomSeating, squadBeside, type RoomShape } from '../roomLayout';
+import { ROOM_GALLERY_HEIGHT, ROOM_SPOTS, plateGap, roomSeating, squadBeside, squadStripFits, type RoomShape } from '../roomLayout';
 
 const SHAPES: RoomShape[] = ['wide', 'short', 'tall'];
 
@@ -120,5 +120,17 @@ describe('squadBeside', () => {
     expect(squadBeside(1024, 1100)).toBeNull();
     // Tall enough for the wall: beside the room it would turn the room upright and never go back.
     expect(squadBeside(1024, 720)).toBeNull();
+  });
+});
+
+describe('squadStripFits', () => {
+  it('shows the strip on a usual phone, also with the tall controls of a silent auction', () => {
+    expect(squadStripFits(553 - 297)).toBe(true);
+    expect(squadStripFits(640 - 297)).toBe(true);
+  });
+
+  it('leaves the button to a phone where the strip would push the lot off the screen', () => {
+    expect(squadStripFits(500 - 271)).toBe(false);
+    expect(squadStripFits(0)).toBe(false);
   });
 });

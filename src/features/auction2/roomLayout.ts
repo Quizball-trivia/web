@@ -146,3 +146,11 @@ export function squadBeside(width: number, above: number): { height: number; ins
   // What is left must still be a wide room: were it upright, the board could never go back on the wall.
   return width - inset < above * WIDE_ROOM ? null : { height, inset };
 }
+
+/**
+ * Whether the squad strip fits over the controls of an upright screen. Under this much space above the controls (the strip
+ * not counted) it would push the lot up behind the clock: such a phone keeps the button in the header.
+ */
+export function squadStripFits(above: number): boolean {
+  return above >= 250;
+}
