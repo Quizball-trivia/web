@@ -86,7 +86,10 @@ export function useAppShellViewModel() {
   const [socketConnected, setSocketConnected] = useState(false);
   // Read after mount (see the sync effect): the cached hint lives in browser storage, which the server render cannot see.
   const [rankedGeoHintDebug, setRankedGeoHintDebug] = useState<RankedGeoHint | null>(null);
-  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  // Asked for one account only: the question goes away if another tab signs in someone else meanwhile.
+  const [logoutAskedFor, setLogoutAskedFor] = useState<string | null>(null);
+  const showLogoutConfirm = logoutAskedFor !== null && logoutAskedFor === authUser?.id;
+  const setShowLogoutConfirm = (open: boolean) => setLogoutAskedFor(open ? authUser?.id ?? null : null);
   const lobbyCommands = useLobbyCommandMachine();
   // One connection owner for members AND resolved guests (friend rooms).
   const principal = useRealtimePrincipal();

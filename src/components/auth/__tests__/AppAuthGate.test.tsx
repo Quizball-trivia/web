@@ -31,7 +31,7 @@ describe('guest sign-in navigation through the shared app gate', () => {
   beforeEach(() => {
     state.pathname = '/auction'; state.status = 'anonymous'; state.user = null; flags.season3 = false;
     vi.clearAllMocks(); localStorage.removeItem(STORAGE_KEYS.POST_AUTH_REDIRECT);
-    useAuthPromptStore.setState({ isOpen: false, earlyTap: null });
+    useAuthPromptStore.setState({ isOpen: false, earlyTap: null, loggingOut: false });
   });
   it.each(['/auction'])('opens the results sign-in dialog on fullscreen %s', async pathname => {
     state.pathname = pathname;
@@ -175,6 +175,23 @@ describe('guest sign-in navigation through the shared app gate', () => {
     state.status = 'authenticated'; state.user = { onboarding_complete: true } as User;
     view.rerender(<AppAuthGate><div>Store</div></AppAuthGate>);
     expect(state.replace).toHaveBeenLastCalledWith('/store');
+  });
+  it('Season 3: logging out on /store goes to Play without asking to sign in again', () => {
+    flags.season3 = true;
+    state.pathname = '/store'; state.status = 'authenticated'; state.user = { onboarding_complete: true } as User;
+    const view = render(<AppAuthGate><div>Store</div></AppAuthGate>);
+    useAuthPromptStore.getState().setLoggingOut(true);
+    state.status = 'anonymous'; state.user = null;
+    view.rerender(<AppAuthGate><div>Store</div></AppAuthGate>);
+    expect(state.replace).toHaveBeenCalledWith('/play');
+    expect(useAuthPromptStore.getState().isOpen).toBe(false);
+    expect(peekPostAuthRedirect()).toBeNull();
+    // Over once they are on Play: opening the store after that asks as usual.
+    state.pathname = '/play';
+    view.rerender(<AppAuthGate><div>Play</div></AppAuthGate>);
+    state.pathname = '/store';
+    view.rerender(<AppAuthGate><div>Store</div></AppAuthGate>);
+    expect(useAuthPromptStore.getState().isOpen).toBe(true);
   });
   it('flag off: a guest opening /store is sent to Play as before (no prompt, nothing remembered)', () => {
     state.pathname = '/store';
