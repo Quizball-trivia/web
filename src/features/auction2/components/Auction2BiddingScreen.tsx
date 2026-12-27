@@ -130,17 +130,20 @@ function BiddingRoom({
   // How much of the room the controls cover, so the room can frame itself in the rest.
   const dockRef = useRef<HTMLDivElement>(null);
   const roomRef = useRef<HTMLDivElement>(null);
-  const [insets, setInsets] = useState({ bottom: 0, width: 0, height: 0 });
+  const [insets, setInsets] = useState({ controls: 0, strip: 0, width: 0, height: 0 });
   useEffect(() => {
     if (!webgl) return;
     const measure = () => {
       const width = roomRef.current?.clientWidth ?? 0;
-      const height = dockRef.current?.offsetHeight ?? 0;
+      // The squad strip is counted apart: whether the squad fits beside the room must not depend on the strip it would replace.
+      const stripEl = dockRef.current?.querySelector<HTMLElement>('[data-squad-strip]');
+      const stripHeight = stripEl ? stripEl.offsetHeight + SQUAD_STRIP_GAP : 0;
+      const height = (dockRef.current?.offsetHeight ?? 0) - stripHeight;
       const roomHeight = roomRef.current?.clientHeight ?? 0;
       // The controls come and go with the manager's turn; the room is framed for the tallest they get, so it never moves.
       setInsets((old) => {
-        const bottom = old.width === width ? Math.max(old.bottom, height) : height;
-        return old.bottom === bottom && old.width === width && old.height === roomHeight ? old : { bottom, width, height: roomHeight };
+        const controls = old.width === width ? Math.max(old.controls, height) : height;
+        return old.controls === controls && old.strip === stripHeight && old.width === width && old.height === roomHeight ? old : { controls, strip: stripHeight, width, height: roomHeight };
       });
     };
     const observer = new ResizeObserver(measure);
@@ -151,7 +154,7 @@ function BiddingRoom({
   }, [webgl]);
   const low = insets.height < 480;
   // A laptop: too low for the squad on the wall, wide enough to keep it beside the room. Only a phone has to open it.
-  const beside = wallSquadShown ? null : squadBeside(insets.width, insets.height - insets.bottom);
+  const beside = wallSquadShown ? null : squadBeside(insets.width, insets.height - insets.controls);
   const categoryTitle = state.category ? state.category.title[locale] ?? state.category.title.en ?? null : null;
 
   const flightLayer = flying && flight && lot && (
@@ -181,6 +184,8 @@ function BiddingRoom({
   // On a phone his squad is always there as a strip over the controls. (Held on its side there is no height for it: the button in the header.)
   const strip = !squadShown && !low && insets.height > 0;
   const showSquad = () => { if (!squadShown) setSquadOpen(true); };
+  // The window grew until the squad stands beside the room: the sheet is closed for good, not only while it does.
+  if (beside && squadOpen) setSquadOpen(false);
   const sheetOpen = squadOpen && !squadShown;
   const sheet = useRef<HTMLDivElement>(null);
   const sheetClose = useRef<HTMLButtonElement>(null);
@@ -262,7 +267,8 @@ function BiddingRoom({
             viewSeatId={viewedSeat?.seatId ?? null}
             onView={(seatId) => { onView(seatId); showSquad(); }}
             insetRight={beside?.inset ?? 0}
-            insetBottom={insets.bottom}
+            insetBottom={insets.controls + insets.strip}
+            insetStrip={insets.strip}
             // On a narrow screen the header and the clock; on a wider one the clock is in the controls and the boards may reach the top.
             insetTop={insets.width >= 576 ? (low ? 44 : 16) : 100}
             compact={low}
@@ -979,6 +985,8 @@ function FlyingPhoto({ footballer }: { footballer: Auction2Lot['footballer'] }) 
   return <img src={footballer.imageUrl} alt="" className="size-full bg-surface-page-alt object-cover object-top" />;
 }
 
+const SQUAD_STRIP_GAP = 6;
+
 /** The manager's whole squad in one line, for a phone: a place per player, filled with his rating. A tap or a swipe up opens it. */
 export function SquadStrip({ slim = false, seat, required, isSelf, pendingId, target, onOpen }: {
   /** A short phone: the places only, in one line. */
@@ -1006,8 +1014,8 @@ export function SquadStrip({ slim = false, seat, required, isSelf, pendingId, ta
       onPanEnd={(_, info) => { if (info.offset.y < -24) onOpen(); }}
       aria-haspopup="dialog"
       aria-label={`${name} ${signed.length - arriving}/${total}`}
-      className="mx-auto mb-1.5 flex w-full max-w-3xl touch-none flex-col items-center gap-1 rounded-2xl border-2 border-white/10 bg-surface-page-alt/95 px-2.5 pb-1.5 pt-1 text-white"
-      style={poppins}
+      style={{ ...poppins, marginBottom: SQUAD_STRIP_GAP }}
+      className="mx-auto flex w-full max-w-3xl touch-none flex-col items-center gap-1 rounded-2xl border-2 border-white/10 bg-surface-page-alt/95 px-2.5 pb-1.5 pt-1 text-white"
     >
       <span className="h-1 w-8 rounded-full bg-white/25" aria-hidden="true" />
       {!slim && <span className="flex w-full items-center justify-between gap-2 text-[11px] leading-tight">
