@@ -125,3 +125,24 @@ export function plateGap(spots: readonly RoomSpot[], feetX: readonly number[]): 
   }
   return gap;
 }
+
+/** A room at least this much wider than it is tall seats its managers in one line across; under it, it is an upright one. */
+export const WIDE_ROOM = 1.05;
+
+/** The squad board as it is laid out, before it is scaled: its width, and its height without a manager on the bench. */
+export const WALL_SQUAD_W = 380;
+export const SQUAD_BOARD_H = 374;
+/** The space around the squad when it stands beside the room. */
+export const SQUAD_BESIDE_GAP = 12;
+
+/**
+ * The squad beside the room, for a screen too low to hang it on the wall: how tall it may be and how much of the
+ * room's right side it takes. Null where it would crowd the managers or be too small to read (a phone).
+ */
+export function squadBeside(width: number, above: number): { height: number; inset: number } | null {
+  const height = above - SQUAD_BESIDE_GAP * 2;
+  if (width < 1024 || height < 240) return null;
+  const inset = Math.round(WALL_SQUAD_W * Math.min(1, height / SQUAD_BOARD_H)) + SQUAD_BESIDE_GAP * 2;
+  // What is left must still be a wide room: were it upright, the board could never go back on the wall.
+  return width - inset < above * WIDE_ROOM ? null : { height, inset };
+}

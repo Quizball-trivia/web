@@ -29,7 +29,7 @@ import { SALE_LANDS_S, beatenSlump, confettiBurst, hashSeed, runnerUpSeatId } fr
 import { styleEffect, styleName } from '../managers';
 import type { Auction2Lot, Auction2ReactionPayload, Auction2State } from '../types';
 import { FootballerPhoto, RatingChip, VersionTag } from './Auction2Bits';
-import { ROOM_MAX_SEATS, plateGap, type RoomLayout, type RoomSpot, type WallRect } from '../roomLayout';
+import { ROOM_MAX_SEATS, WALL_SQUAD_W, plateGap, type RoomLayout, type RoomSpot, type WallRect } from '../roomLayout';
 import { ROOM_AVATAR_HEIGHT, ROOM_WALL_Z, type Project, type RoomStage } from './AuctionRoomScene';
 import { MOMENT_TIMING, hasMoment, pickMoment } from '@/features/zone-match/dark-arts/moments';
 import { useSceneKit } from '@/features/zone-match/dark-arts/host/useSceneKit';
@@ -44,8 +44,6 @@ const DISPLAY_W = 480;
 const DISPLAY_H = 300;
 /** The tail of a speech bubble hangs this far under it. */
 const BUBBLE_TAIL = 16;
-/** The squad board on the wall is laid out at this width. */
-export const WALL_SQUAD_W = 380;
 
 // Arms as directions in degrees: 0 hangs straight down, 180 points straight up, 90 is towards the viewer's right.
 export const ARMS_DOWN: ArmPose = {
