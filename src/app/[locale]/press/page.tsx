@@ -169,7 +169,7 @@ export default async function PressResourcesPage({
                 [campaignHubPath(locale), copy.quizzesLink],
                 [`/${locale}/download`, copy.downloadLink],
               ].map(([href, label]) => (
-                <Link key={href} href={href} className="inline-flex items-center gap-2 font-semibold text-brand-cyan hover:underline">
+                <Link key={href} href={href} prefetch={false} className="inline-flex items-center gap-2 font-semibold text-brand-cyan hover:underline">
                   {label}<ArrowRight className="size-4" aria-hidden />
                 </Link>
               ))}

@@ -704,6 +704,7 @@ export function CampaignQuizLanding({ content, quiz, locale = 'en', previewToken
                 {isOpen(guide.practiceSlug) ? (
                   <Link
                     href={campaignQuizPath(guide.practiceSlug, locale)}
+                    prefetch={false}
                     className="mt-6 inline-flex items-center gap-2 font-semibold text-brand-yellow transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow"
                   >
                     {guide.practiceLabel}
