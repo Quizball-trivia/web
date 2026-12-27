@@ -22,9 +22,9 @@ interface AppShellCurrencyPillsProps {
 const COINS_HREF = SEASON_3_ENABLED ? '/store#coins' : '/store';
 
 /** Our flat "+" (Season 3 only). */
-function PlusMark({ size }: { size: number }) {
+function PlusMark({ size, className = "" }: { size: number; className?: string }) {
   return (
-    <span className="flex shrink-0 items-center justify-center rounded-full bg-black/85" style={{ width: size, height: size }} aria-hidden data-coins-plus>
+    <span className={`flex shrink-0 items-center justify-center rounded-full bg-black/85 ${className}`} style={{ width: size, height: size }} aria-hidden data-coins-plus>
       <svg viewBox="0 0 12 12" width={size * 0.6} height={size * 0.6}><path d="M6 2v8M2 6h8" stroke="#FFE500" strokeWidth="2.2" strokeLinecap="round" /></svg>
     </span>
   );
@@ -60,7 +60,8 @@ export function AppShellCurrencyPills({ variant, coins }: AppShellCurrencyPillsP
           <img src="/assets/coin-1.png?v=2" alt="Coins" className="size-6 object-contain" />
         </span>
         <span className="text-sm font-black text-black tabular-nums whitespace-nowrap">{coins.toLocaleString()}</span>
-        {SEASON_3_ENABLED && <PlusMark size={18} />}
+        {/* The smallest phones need its room for the account menu; the pill still opens the coin shop. */}
+        {SEASON_3_ENABLED && <PlusMark size={18} className="max-[360px]:hidden" />}
       </Link>
     </>
   );

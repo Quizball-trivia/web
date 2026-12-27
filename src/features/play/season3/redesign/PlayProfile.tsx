@@ -35,7 +35,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import type { AvatarCustomization } from "@/types/game";
 import { ranked } from "./art";
 import { useModeRank } from "./useModeRank";
-import { HeroAccountMenu, HeroName } from "./PlayProfileAccount";
+import { HeroName } from "./PlayProfileAccount";
 import s from "./PlayProfile.module.css";
 
 // The profile's own avatar picker, loaded only once a player opens it from Play.
@@ -145,7 +145,7 @@ function useOpenAuth() {
 
 /**
  * The player's own hero on Play (owner 12-21, design "A2 home ground, blue"): the avatar juggling on their home stadium,
- * then name (with a quick rename), favourite club crest, the account menu, level, ranked places, Customise (the avatar
+ * then name (with a quick rename), favourite club crest, level, ranked places, Customise (the avatar
  * picker) and Store. On a phone it is a strip one row of games tall, so the ranked games start on the first screen
  * (12-25: a visitor's first screen was this card and its Customise button). Visitors get the default player and the
  * account prompt instead, placed under the games they have just been shown.
@@ -285,7 +285,6 @@ function AccountHero() {
                 <HeroName name={name} sub={sub} flag={country ? <CountryFlag code={country} className={s.flag} /> : null} />
                 <span className={s.headEnd}>
                   <ClubCrest club={club} />
-                  <HeroAccountMenu name={name} level={level} />
                 </span>
               </div>
 

@@ -39,6 +39,10 @@ const StreakSheetHost = dynamic(() => import("@/features/streaks/StreakSheet").t
 const ChallengeInvitePrompt = dynamic(() => import("@/components/layout/ChallengeInvitePrompt").then((module) => module.ChallengeInvitePrompt), { ssr: false });
 const LetterPrompt = dynamic(() => import("@/components/layout/LetterPrompt").then((module) => module.LetterPrompt), { ssr: false });
 const NotificationsDropdown = dynamic(() => import("@/components/layout/NotificationsDropdown").then((module) => module.NotificationsDropdown), { ssr: false });
+const NavbarAccountMenu = dynamic(() => import("./app-shell/NavbarAccountMenu").then((module) => module.NavbarAccountMenu), {
+  ssr: false,
+  loading: () => <div aria-hidden="true" className="size-9 shrink-0" />,
+});
 const EventAwardCeremony = dynamic(() => import("@/components/shared/EventAwardCeremony").then((module) => module.EventAwardCeremony), { ssr: false });
 const SeasonRecapHost = dynamic(() => import("@/features/awards/season2/SeasonRecapHost").then((module) => module.SeasonRecapHost), { ssr: false });
 const WlRewardCeremonyHost = dynamic(() => import("@/features/weekend-league/rewards/WlRewardCeremonyHost").then((module) => module.WlRewardCeremonyHost), { ssr: false });
@@ -46,7 +50,7 @@ const WlRewardCeremonyHost = dynamic(() => import("@/features/weekend-league/rew
 /** One unchanged frame/controller, shared by the two client entry bundles. */
 export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: ShellChromeComponents }) {
   const { LanguageSwitcher, InPlaceLanguageSwitcher, AppShellProfileMenu, AppShellLogoutDialog } = chrome;
-  // Season 3: the account menu lives on the Play hero (owner 12-21); the header keeps coins and the bell.
+  // Season 3: the header has coins, the bell and the account menu (owner 12-27: Log out within reach on every page).
   const vm = useAppShellViewModel();
   const friendsPanel = process.env.NEXT_PUBLIC_NATIVE_APP !== "1" && !!vm.friendsViewer;
   const friendsLauncher = FRIENDS_LAUNCHER_RELEASED && friendsPanel;
@@ -173,7 +177,14 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
 
                   <NotificationsDropdown badgeCount={bellBadgeCount} />
 
-                  {!SEASON_3_ENABLED && (
+                  {SEASON_3_ENABLED ? (
+                    <NavbarAccountMenu
+                      variant="desktop"
+                      username={playerStats.username}
+                      level={playerStats.level}
+                      onRequestLogout={() => setShowLogoutConfirm(true)}
+                    />
+                  ) : (
                     <AppShellProfileMenu
                       variant="desktop"
                       playerStats={playerStats}
@@ -237,6 +248,14 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
                         )}
                         <AppShellCurrencyPills variant="mobile" coins={navbarCoins} />
                         <NotificationsDropdown badgeCount={bellBadgeCount} />
+                        {SEASON_3_ENABLED && (
+                          <NavbarAccountMenu
+                            variant="mobile"
+                            username={playerStats.username}
+                            level={playerStats.level}
+                            onRequestLogout={() => setShowLogoutConfirm(true)}
+                          />
+                        )}
                       </>
                     )}
                   </div>
@@ -290,6 +309,11 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
         open={showLogoutConfirm}
         onOpenChange={setShowLogoutConfirm}
         onConfirm={handleLogout}
+        // Opened from a menu item, not a trigger of its own: a cancelled log-out hands focus back to the menu button.
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          [...document.querySelectorAll<HTMLElement>("[data-qb-profile-trigger]")].find((button) => button.getClientRects().length > 0)?.focus();
+        }}
       />
     </div>
   );

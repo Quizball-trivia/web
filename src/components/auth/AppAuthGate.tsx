@@ -59,7 +59,14 @@ export default function AppAuthGate({ children }: AppAuthGateProps) {
 
   useEffect(() => {
     if (isDevelopmentDevRoute) return;
-    if (status === "anonymous" && !isGuestAllowedPath(pathname)) {
+    if (status !== "anonymous") return;
+    const { loggingOut, setLoggingOut } = useAuthPromptStore.getState();
+    if (isGuestAllowedPath(pathname)) {
+      if (loggingOut) setLoggingOut(false);
+    } else if (loggingOut) {
+      stopLoadedBgm(0);
+      router.replace("/play");
+    } else {
       stopLoadedBgm(0);
       rememberPostAuthRedirect(pathname);
       // The landing is retired — signed-out visitors land on the guest Play

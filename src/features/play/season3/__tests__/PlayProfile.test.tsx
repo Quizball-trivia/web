@@ -1,11 +1,11 @@
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PlayProfile } from "../redesign/PlayProfile";
 import { CARD_ANIMATION_FREE_DEFAULT } from "@/features/card-animations/catalog";
 
 type SessionUser = { id: string; country?: string; favorite_club?: string; nickname_changes_remaining?: number; nickname_changes_total?: number; nickname_next_change_at?: string | null };
 const session = vi.hoisted(() => ({ user: null as SessionUser | null }));
-const account = vi.hoisted(() => ({ rename: vi.fn(), logOut: vi.fn() }));
+const account = vi.hoisted(() => ({ rename: vi.fn() }));
 const auth = vi.hoisted(() => ({ open: vi.fn() }));
 const picker = vi.hoisted(() => ({ save: vi.fn(), props: [] as { open: boolean; card?: unknown; initialTab?: string; onSelect: (url: string) => Promise<void> }[] }));
 const rankMock = vi.hoisted(() => ({ layer: false }));
@@ -59,45 +59,13 @@ vi.mock("../redesign/useModeRank", () => ({
     : { rank: null, points: null, tier: "Not-a-tier", layer: rankMock.layer }),
 }));
 vi.mock("@/features/profile/useSaveNickname", () => ({ useSaveNickname: () => account.rename }));
-const unlocks = vi.hoisted(() => ({ hasNew: false, openCollection: vi.fn() }));
-const routerPush = vi.hoisted(() => vi.fn());
-const bestRank = vi.hoisted(() => ({ best: null as { rp: number; tier: string } | null }));
-vi.mock("@/features/profile/season3/useOwnBestRank", () => ({ useOwnBestRankState: () => ({ best: bestRank.best, known: true }) }));
-vi.mock("@/features/unlock/newUnlocks", () => ({ useHasNewUnlocks: () => unlocks.hasNew, openOwnCollection: unlocks.openCollection }));
-vi.mock("@/lib/auth/useLogOut", () => ({ useLogOut: () => account.logOut }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: routerPush, replace: vi.fn() }) }));
-// The dropdown renders its items inline, so the menu's entries are reachable without a pointer.
-vi.mock("@/components/ui/dropdown-menu", () => {
-  const Frag = ({ children }: { children?: React.ReactNode }) => <>{children}</>;
-  return {
-    DropdownMenu: Frag,
-    DropdownMenuContent: ({ children }: { children?: React.ReactNode }) => <div data-account-menu>{children}</div>,
-    DropdownMenuItem: ({ children, onClick }: { children: React.ReactNode; onClick?: () => void }) => <button type="button" onClick={onClick}>{children}</button>,
-    DropdownMenuLabel: Frag,
-    DropdownMenuTrigger: Frag,
-  };
-});
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock("@/lib/auth/postAuthRedirect", () => ({ rememberPostAuthRedirect: (path: string) => redirect.remembered.push(path) }));
 
-// A phone-width screen unless a test says otherwise.
-const screenWidth = vi.hoisted(() => ({ desktop: false }));
-
 beforeEach(() => {
-  screenWidth.desktop = false;
-  unlocks.hasNew = false;
-  bestRank.best = null;
-  unlocks.openCollection.mockReset();
-  routerPush.mockReset();
-  window.matchMedia = ((query: string) => ({
-    matches: screenWidth.desktop && query === "(min-width: 80rem)",
-    media: query,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  })) as unknown as typeof window.matchMedia;
   localStorage.clear();
   auth.open.mockReset();
   account.rename.mockReset();
-  account.logOut.mockReset();
   picker.save.mockReset();
   picker.props = [];
   rankMock.layer = false;
@@ -293,29 +261,9 @@ it("with the Season Road off, shows the player's own level and XP and links to n
   expect(level.querySelector("span > span[style]")).toHaveStyle({ width: "25%" });
 });
 
-// Owner 12-21: the navbar's avatar menu moved onto the hero, and the name can be changed from here as on the profile.
-it("offers Profile, Settings and a confirmed Log out from the hero's account menu on a phone", async () => {
-  session.user = { id: "member" };
-  const { container } = render(<PlayProfile />);
-  expect(screen.getByRole("button", { name: "accountMenu.open" })).toBeInTheDocument();
-  const menu = container.querySelector("[data-account-menu]")!;
-  expect(menu).toHaveTextContent("navigation.profile");
-  // Owner 12-21: Settings on phones; desktop leaves it to the sidebar (test below).
-  expect(menu).toHaveTextContent("navigation.settings");
-  // Not placed yet: the level alone, never a placeholder RP.
-  expect(menu).toHaveTextContent("playProfile.level 26");
-  expect(menu).not.toHaveTextContent("accountMenu.levelAndRp");
-  fireEvent.click(screen.getByRole("button", { name: "accountMenu.logOut" }));
-  const dialog = await screen.findByRole("alertdialog");
-  expect(account.logOut).not.toHaveBeenCalled();
-  fireEvent.click(within(dialog).getByRole("button", { name: "accountMenu.logOut" }));
-  await waitFor(() => expect(account.logOut).toHaveBeenCalledTimes(1));
-});
-
-it("gives guests no account menu and no rename", () => {
+it("gives guests no rename", () => {
   session.user = null;
   render(<PlayProfile />);
-  expect(screen.queryByRole("button", { name: "accountMenu.open" })).toBeNull();
   expect(screen.queryByRole("button", { name: "profileScreen.editNickname" })).toBeNull();
 });
 
@@ -378,16 +326,6 @@ it("closes the editor and moves focus to the lock when the last change is spent"
   await waitFor(() => expect(screen.getByRole("button", { name: "profileScreen.nicknameNoChangesLeft" })).toHaveFocus());
 });
 
-it("leaves Settings out of the hero's menu on desktop, where the sidebar has it", () => {
-  session.user = { id: "member" };
-  screenWidth.desktop = true;
-  const { container } = render(<PlayProfile />);
-  const menu = container.querySelector("[data-account-menu]")!;
-  expect(menu).toHaveTextContent("navigation.profile");
-  expect(menu).not.toHaveTextContent("navigation.settings");
-  expect(menu).toHaveTextContent("accountMenu.logOut");
-});
-
 it("saves nothing for an untouched draft after another tab renamed the player", async () => {
   session.user = { id: "member", nickname_changes_remaining: 2 };
   const { rerender } = render(<PlayProfile />);
@@ -399,24 +337,3 @@ it("saves nothing for an untouched draft after another tab renamed the player", 
   expect(account.rename).not.toHaveBeenCalled();
 });
 
-it("carries the new-unlocks dot on phones, and its Profile entry opens the Collection", () => {
-  session.user = { id: "member" };
-  unlocks.hasNew = true;
-  const { container, unmount } = render(<PlayProfile />);
-  expect(container.querySelector("[data-profile-menu] [data-new-dot]")).toBeInTheDocument();
-  expect(container.querySelector("[data-profile-menu]")).toHaveAccessibleName("accountMenu.open, profileCollection.collection.newItems");
-  fireEvent.click(screen.getByRole("button", { name: /navigation\.profile/ }));
-  expect(routerPush).toHaveBeenCalledWith("/profile?tab=collection");
-  expect(unlocks.openCollection).toHaveBeenCalledTimes(1);
-  unmount();
-  // On desktop the sidebar's Profile link has the dot.
-  screenWidth.desktop = true;
-  expect(render(<PlayProfile />).container.querySelector("[data-new-dot]")).toBeNull();
-});
-
-it("shows the best Elo of any ranked game in the menu once there is one", () => {
-  session.user = { id: "member" };
-  bestRank.best = { rp: 1240, tier: "Captain" };
-  const { container } = render(<PlayProfile />);
-  expect(container.querySelector("[data-account-menu]")).toHaveTextContent('accountMenu.levelAndRp {"level":26,"rp":1240}');
-});

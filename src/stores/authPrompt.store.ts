@@ -14,16 +14,21 @@ interface AuthPromptState {
   intent: AuthIntent;
   /** A menu tap let through on a saved sign-in before the account was read: where it goes, and what to ask there if that sign-in is over. */
   earlyTap: { path: string; intent: AuthIntent } | null;
+  /** The member chose Log out: leaving a member-only page now is no request to sign in. */
+  loggingOut: boolean;
   open: (intent?: AuthIntent) => void;
   close: () => void;
   setEarlyTap: (tap: AuthPromptState["earlyTap"]) => void;
+  setLoggingOut: (loggingOut: boolean) => void;
 }
 
 export const useAuthPromptStore = create<AuthPromptState>((set) => ({
   isOpen: false,
   intent: "signin",
   earlyTap: null,
+  loggingOut: false,
   open: (intent = "signin") => set({ isOpen: true, intent }),
   close: () => set({ isOpen: false }),
   setEarlyTap: (earlyTap) => set({ earlyTap }),
+  setLoggingOut: (loggingOut) => set({ loggingOut }),
 }));
