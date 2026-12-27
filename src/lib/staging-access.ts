@@ -8,6 +8,8 @@ export const SESSION_SECONDS = 24 * 60 * 60;
 export function requiresStagingAccess(req: NextRequest): boolean {
   const host = (req.headers.get("host") ?? req.nextUrl.host).toLowerCase().replace(/:\d+$/, "");
   if (host === "staging.quizball.io") return true;
+  // Hosting trial: always behind the password.
+  if (host === "railway-test.quizball.io" || host.endsWith(".up.railway.app")) return true;
   // Include the branch alias and immutable deployment URL. The separate partner
   // host serves only Freecroco routes and has its own launch-token flow.
   return host.endsWith(".vercel.app") && process.env.VERCEL_ENV !== "production" &&
@@ -36,7 +38,7 @@ async function hasSession(req: NextRequest, secret: string) {
   const match = /^(\d{10})\.([A-Za-z0-9+/]{43}=)$/.exec(token);
   if (!match || Number(match[1]) * 1000 <= Date.now()) return false;
   const signature = Uint8Array.from(atob(match[2]), (c) => c.charCodeAt(0));
-  return crypto.subtle.verify("HMAC", await signingKey(secret), signature, encoder.encode(req.nextUrl.host + ":" + match[1]));
+  return crypto.subtle.verify("HMAC", await signingKey(secret), signature, encoder.encode((req.headers.get("host") ?? req.nextUrl.host) + ":" + match[1]));
 }
 
 const privateHeaders = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
