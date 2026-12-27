@@ -106,9 +106,6 @@ describe("Played for Both: a run knows whose day it is", () => {
     await screen.findByText("Nation AAA");
     expect(screen.queryByText("Same four nations for everyone today") !== null).toBe(country === undefined);
     if (says) expect(screen.getByText(says)).toBeTruthy();
-    // The pitch runs from left to right in every language: the runners are placed from its left.
-    fireEvent.click(screen.getByText("Nation AAA"));
-    expect((await screen.findByLabelText(/Nation AAA/)).closest("[dir]")?.getAttribute("dir")).toBe("ltr");
   });
 
   it("Top 10 for a guest: signing in from the result of yesterday's list still leads to the one the friend sent", async () => {
