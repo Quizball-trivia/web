@@ -15,7 +15,7 @@ import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop
 import { AuctionScreen } from '@/features/auction/components/shared/AuctionScreen';
 import { myLotStatus, seatOf, squadAverage, squadCount } from '../logic';
 import { playedRating } from '../positions';
-import { SQUAD_BESIDE_GAP, SQUAD_BOARD_H, WALL_SQUAD_W, squadBeside } from '../roomLayout';
+import { SQUAD_BESIDE_GAP, SQUAD_BOARD_H, WALL_SQUAD_W, squadBeside, squadStripFits } from '../roomLayout';
 import { WAIT_GAME_LOTS, clockTotalMs, foldCost, lotsToSitOut, paceServer, type RatingBand } from '../pace';
 import { FirstHint, MarketStrip, RatingGame, ReactionBar, RoomNotices, useSeatNotices } from './Auction2RoomExtras';
 import { styleEffect, styleName } from '../managers';
@@ -181,8 +181,8 @@ function BiddingRoom({
   // Where the squad is not on the wall (a phone), it slides up over the room.
   const [squadOpen, setSquadOpen] = useState(false);
   const squadShown = wallSquadShown || beside !== null;
-  // On a phone his squad is always there as a strip over the controls. (Held on its side there is no height for it: the button in the header.)
-  const strip = !squadShown && !low && insets.height > 0;
+  // On a phone his squad is always there as a strip over the controls. (Held on its side, or very small, it has no height for it: the button in the header.)
+  const strip = !squadShown && !low && squadStripFits(insets.height - insets.controls);
   const showSquad = () => { if (!squadShown) setSquadOpen(true); };
   // The window grew until the squad stands beside the room: the sheet is closed for good, not only while it does.
   if (beside && squadOpen) setSquadOpen(false);
@@ -357,7 +357,7 @@ function BiddingRoom({
           )}
           {strip && (
             <SquadStrip
-              slim={insets.height < 700}
+              slim={insets.height < 700 || state.seats.length > 5}
               seat={selfSeat ?? viewedSeat ?? state.seats[0]}
               required={(selfSeat ?? viewedSeat)?.required ?? state.required}
               isSelf={selfSeat !== null}
@@ -989,7 +989,7 @@ const SQUAD_STRIP_GAP = 6;
 
 /** The manager's whole squad in one line, for a phone: a place per player, filled with his rating. A tap or a swipe up opens it. */
 export function SquadStrip({ slim = false, seat, required, isSelf, pendingId, target, onOpen }: {
-  /** A short phone: the places only, in one line. */
+  /** A short phone or a crowded table: the places only, in one line. */
   slim?: boolean;
   seat: Auction2Seat;
   required: Auction2State['required'];
