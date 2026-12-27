@@ -15,12 +15,9 @@ import { PaperCheck, PaperCross } from "../../game-kit/play/shapes";
 import { toPartnerLocale } from "../../partnerCopy";
 import { DefenderShirt, MinesBoard } from "./MinesBoard";
 
-let onScreen = false;
 let spottedTimer = 0;
 
 export function playMinesEvent(event: TriviaMinesEvent) {
-  // An answer may still arrive after the player has left.
-  if (!onScreen) return;
   // Every safe patch in a row sounds a little higher.
   if (event.type === "safe") playSfx("minesSafe", { rate: Math.min(1.8, 1 + (event.opened - 1) * 0.06) });
   else if (event.type === "tackled") playSfx("minesTackle");
@@ -41,10 +38,7 @@ export function PartnerMinesView({ view, labels, onFinished, onExit, onLeave }: 
   const { state, busy, error, secondsLeft, selected, answerResult } = view;
   const settled = state.status !== "active";
 
-  useEffect(() => {
-    onScreen = true;
-    return () => { onScreen = false; window.clearTimeout(spottedTimer); };
-  }, []);
+  useEffect(() => () => window.clearTimeout(spottedTimer), []);
   const returned = state.status === "expired";
   const number = (value: number) => value.toLocaleString(lang === "ru" ? "ru-RU" : lang === "ka" ? "ka-GE" : "en-GB");
   const points = state.status === "lost" ? 0 : state.status === "cashed" ? state.payout_coins ?? state.pot_coins : state.pot_coins;

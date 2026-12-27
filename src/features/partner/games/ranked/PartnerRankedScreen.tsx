@@ -183,7 +183,7 @@ export function PartnerRankedScreen({ api, onFinished, onExit }: PartnerGameScre
 
   // The match screens are full-screen: they cover the partner header while a game is on.
   return (
-    <div className="fixed inset-0 z-40 overflow-y-auto bg-surface-page" data-testid="partner-ranked">
+    <div data-play-frame className="fixed inset-0 z-40 overflow-y-auto bg-surface-page" data-testid="partner-ranked">
       <HideRankProvider>
         <PlayerProvider namedByHost>
           <PartnerPlayerName />

@@ -35,7 +35,6 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Care
   const still = useReducedMotion() ?? false;
   const [answer, setAnswer] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const given = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { inputRef.current?.focus(); }, []);
@@ -51,7 +50,7 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Care
   useEffect(() => {
     if (!reveal) return;
     playSfx("openingCardFlip");
-    const id = window.setTimeout(() => settle({ right: reveal.correct, late: !given.current }), still ? 0 : 240);
+    const id = window.setTimeout(() => settle({ right: reveal.correct, unclear: true }), still ? 0 : 240);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reveal !== null]);
@@ -78,7 +77,6 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Care
             onSubmit={() => {
               if (submitted || play.resolved || !answer.trim()) return;
               setSubmitted(true);
-              given.current = true;
               playSfx("playSwipe");
               void controller.answer({ guess: answer.trim() });
             }}
@@ -110,7 +108,7 @@ function Route({ clubs, matchNames, outcome }: { clubs: string[]; matchNames: st
 
   const route = box && box.w > 0 ? careerRoute(clubs.length + 1, box.w, box.h) : null;
   const travel = 0.2 + clubs.length * (STOP_MS / 1000);
-  const small = (route?.rowHeight ?? 120) < 132;
+  const small = (route?.rowHeight ?? 120) < 150;
   return (
     <div ref={measure} style={{ "--route": `${Math.ceil((clubs.length + 1) / (clubs.length < 9 ? 3 : 4)) * 124}px` } as CSSProperties} className="relative min-h-[190px] max-lg:min-h-[max(190px,var(--route))] w-full flex-1 overflow-hidden rounded-[28px] bg-[var(--navy-soft)] max-lg:max-h-[460px]">
       {route && (

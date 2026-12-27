@@ -24,7 +24,14 @@ export interface PartnerDailyBoardContext<Item> {
   item: Item;
   controller: PartnerDailyController;
   /** The board has shown the outcome: sounds it, marks the step and sticks the points on. */
-  settle: (outcome: { right: boolean; late?: boolean; text?: string }) => void;
+  settle: (outcome: {
+    right: boolean;
+    /** Nothing was answered in time: the server said so. */
+    late?: boolean;
+    /** The server does not say why nothing counted: a timeout if the clock ran out here with nothing sent. */
+    unclear?: boolean;
+    text?: string;
+  }) => void;
 }
 
 interface PartnerDailyShellProps<Item> extends PartnerGameScreenProps {
@@ -46,9 +53,10 @@ export function PartnerDailyShell<Item>({ gameId, api, onFinished, onExit, revea
   const [marks, setMarks] = useState<Record<string, StepMark>>({});
   const [verdict, setVerdict] = useState<(Verdict & { item: string }) | null>(null);
   const streak = useRef(0);
-  /** What the clock said before the item closed: with time left, a lost answer read back later is not a timeout. */
+  /** What the clock said before the item closed, and the item the player closed: a lost answer read back later is no timeout. */
   const lastLeft = useRef<number | null>(null);
   useEffect(() => { if (play && !play.resolved) lastLeft.current = timeLeft; }, [play, timeLeft]);
+  const closed = useRef<string | null>(null);
   const [quitOpen, setQuitOpen] = useState(false);
   const reported = useRef(false);
 
@@ -135,14 +143,20 @@ export function PartnerDailyShell<Item>({ gameId, api, onFinished, onExit, revea
   }
 
   const itemKey = `${play.playId}:${play.index}`;
-  const settle: PartnerDailyBoardContext<Item>["settle"] = ({ right, late: unanswered = false, text }) => {
-    const late = unanswered && !lastLeft.current;
+  const settle: PartnerDailyBoardContext<Item>["settle"] = ({ right, late: missed = false, unclear = false, text }) => {
+    const late = !right && (missed || (unclear && lastLeft.current === 0 && closed.current !== itemKey));
     streak.current = right ? streak.current + 1 : 0;
     // Every right answer in a row sounds a little higher.
     if (right) playSfx("playRight", { rate: 1 + Math.min(4, streak.current - 1) * 0.07 });
     else playSfx(late ? "playTimeup" : "playWrong");
     setMarks((prev) => ({ ...prev, [itemKey]: right ? "right" : "wrong" }));
-    setVerdict({ item: itemKey, right, text: text ?? (right ? (play.itemPoints ? `+${play.itemPoints}` : texts.right) : late ? texts.timeUp : texts.wrong) });
+    setVerdict({ item: itemKey, right, text: late ? texts.timeUp : text ?? (right ? (play.itemPoints ? `+${play.itemPoints}` : texts.right) : texts.wrong) });
+  };
+  const boardController: PartnerDailyController = {
+    ...controller,
+    // In Countdown an answer does not close the round, the button does.
+    answer: (input) => { if (!ownClock) closed.current = itemKey; return controller.answer(input); },
+    next: () => { closed.current = itemKey; return controller.next(); },
   };
   const shownVerdict = play.resolved && verdict?.item === itemKey ? verdict : null;
 
@@ -162,7 +176,7 @@ export function PartnerDailyShell<Item>({ gameId, api, onFinished, onExit, revea
         clock={ownClock ? null : { left: timeLeft, total: play.secondsPerItem, stopped: play.resolved, key: itemKey }}
       >
         <div className="relative flex min-h-0 flex-1 flex-col">
-          {renderBoard({ play, item: play.item as Item, controller, settle })}
+          {renderBoard({ play, item: play.item as Item, controller: boardController, settle })}
           <VerdictSticker rays={itemKey} verdict={shownVerdict} />
         </div>
       </PlayFrame>

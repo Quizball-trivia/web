@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { TriviaMinesLive, type TriviaMinesPartnerMode } from "@/features/trivia-mines/TriviaMinesLive";
 import { useLocale } from "@/contexts/LocaleContext";
 import { partnerCopy, toPartnerLocale, type PartnerLocale } from "../../partnerCopy";
@@ -57,6 +57,10 @@ export function TriviaMinesPartner({ api, onFinished, onExit }: PartnerGameScree
   // A play cancelled by a block has no result: leave for the home, which shows the account state.
   useEffect(() => client.onCancelled(onExit), [client, onExit]);
 
+  // An answer may still arrive after the player has left, even when the game is open again.
+  const gone = useRef(false);
+  useEffect(() => { gone.current = false; return () => { gone.current = true; }; }, []);
+
   const finish = () => {
     const run = client.last();
     // Only a scored run has a score event; a returned or cancelled one is never reported as points.
@@ -96,7 +100,7 @@ export function TriviaMinesPartner({ api, onFinished, onExit }: PartnerGameScree
           />
         ),
         renderBoard: (view) => <PartnerMinesView view={view} labels={labels} onFinished={finish} onExit={onExit} onLeave={leave} />,
-        onEvent: playMinesEvent,
+        onEvent: (event) => { if (!gone.current) playMinesEvent(event); },
         onFinished: finish,
         onExit: leave,
       }}

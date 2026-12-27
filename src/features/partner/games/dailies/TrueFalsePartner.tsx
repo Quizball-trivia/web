@@ -62,10 +62,13 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<True
   };
   const locked = picked !== null || play.resolved;
   const truth = reveal?.correctAnswer ?? true;
+  const text = cn("text-balance font-bold leading-snug [overflow-wrap:anywhere]", item.prompt.length > 100 ? "text-lg" : "text-2xl");
 
   return (
     <div className="flex min-h-0 flex-1 flex-col justify-center gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,430px)_minmax(0,1fr)] lg:items-center lg:gap-8">
       <div className="relative mx-auto min-h-[190px] w-full max-w-[400px] flex-1 [perspective:1200px] max-lg:max-h-[440px] lg:order-2 lg:h-full lg:max-h-[440px] lg:max-w-none">
+        {/* The faces lie on top of each other; this copy gives the card the height of its text. */}
+        <p aria-hidden data-text={item.prompt} className={cn("invisible px-7 py-6 text-center after:content-[attr(data-text)]", text)} />
         {Array.from({ length: Math.min(3, play.itemCount - play.index - 1) }, (_, i) => (
           <span key={i} aria-hidden className={cn("absolute inset-0 rounded-[28px]", i % 2 ? "bg-[var(--cream-shade)]" : "bg-[var(--coral)]")} style={{ transform: `rotate(${i % 2 ? 4.5 + i : -4 - i}deg) scale(0.96)`, zIndex: -i }} />
         ))}
@@ -84,7 +87,7 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<True
             <div className={cn(FACE, "bg-[var(--cream)] px-7 py-6 text-center text-[var(--navy)]")}>
               <motion.span aria-hidden style={{ opacity: leftGlow }} className="absolute right-5 top-5 text-[var(--leaf-ink)]"><PaperCheck className="size-14" /></motion.span>
               <motion.span aria-hidden style={{ opacity: rightGlow }} className="absolute left-5 top-5 text-[var(--coral)]"><PaperCross className="size-14" /></motion.span>
-              <p className={cn("text-balance font-bold leading-snug [overflow-wrap:anywhere]", item.prompt.length > 130 ? "text-lg" : "text-2xl")}>{footballText(item.prompt)}</p>
+              <p className={text}>{footballText(item.prompt)}</p>
             </div>
             <div className={cn(FACE, "gap-1 [transform:rotateY(180deg)]", truth ? "bg-[var(--cream)] text-[var(--leaf-ink)]" : "bg-[var(--coral)] text-[var(--cream)]")}>
               {reveal && (

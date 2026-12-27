@@ -44,7 +44,7 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Pick
 
   useEffect(() => {
     if (!reveal) return;
-    const done = () => settle({ right: reveal.correct, late: reveal.picked.length === 0 && !submitted });
+    const done = () => settle({ right: reveal.correct, unclear: reveal.picked.length === 0 });
     const step = still ? 0 : TURN_MS;
     const timers = order.map((id, i) => window.setTimeout(() => {
       setTurned(i + 1);

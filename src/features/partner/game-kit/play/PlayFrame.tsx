@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { SoundButton } from "@/features/auction/components/shared/AuctionAudioControl";
@@ -41,7 +41,6 @@ export function PlayFrame({ onBack, backLabel, steps, score, scoreTestId, scoreL
   children: ReactNode;
   className?: string;
 } & { [key: `data-${string}`]: string | number | boolean | undefined }) {
-  const { ref, inner, tall } = useTallGame();
   return (
     <div data-play-frame style={PAPER} className="fixed inset-0 z-40 flex flex-col overflow-hidden bg-[var(--navy)] font-poppins text-white" {...rest}>
       <div className={cn("mx-auto flex min-h-0 w-full max-w-[560px] flex-1 flex-col px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] lg:max-w-[1040px] lg:px-8 lg:pb-6", className)}>
@@ -58,36 +57,13 @@ export function PlayFrame({ onBack, backLabel, steps, score, scoreTestId, scoreL
           <ScorePill score={score} testId={scoreTestId} label={scoreLabel} locale={locale} />
         </header>
         {clock && <ClockBar key={clock.key} left={clock.left} total={clock.total} stopped={clock.stopped} />}
-        <main ref={ref} data-tall={tall || undefined} className={cn("-mx-4 -mb-2 flex min-h-0 flex-1 flex-col px-4 pb-2 pt-4 lg:-mx-8 lg:px-8", tall && "overflow-y-auto overflow-x-hidden [scrollbar-width:thin]")}>
-          {/* The game keeps the height it needs; a phone on its side gets a playable one. */}
-          <div ref={inner} className="flex flex-[1_0_auto] flex-col [@media(max-height:480px)]:min-h-[560px]">{children}</div>
+        {/* The game keeps the height it needs and scrolls on a screen too low for it; a phone on its side gets a playable one. */}
+        <main className="-mx-4 -mb-2 flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-4 pb-2 pt-4 [scrollbar-width:thin] lg:-mx-8 lg:px-8">
+          <div className="flex flex-[1_0_auto] flex-col [@media(max-height:480px)]:min-h-[560px]">{children}</div>
         </main>
       </div>
     </div>
   );
-}
-
-/** A game higher than its screen scrolls. Only then, as a scrolling box also cuts the wedges thrown past its edge. */
-function useTallGame() {
-  const [tall, setTall] = useState(false);
-  const box = useRef<HTMLElement | null>(null);
-  const game = useRef<HTMLDivElement | null>(null);
-  const observer = useRef<ResizeObserver | null>(null);
-  const watch = useCallback(() => {
-    observer.current?.disconnect();
-    observer.current = null;
-    if (!box.current || !game.current || typeof ResizeObserver === "undefined") return;
-    observer.current = new ResizeObserver(() => {
-      if (!box.current || !game.current) return;
-      const pad = getComputedStyle(box.current);
-      setTall(game.current.offsetHeight > box.current.clientHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom) + 1);
-    });
-    observer.current.observe(box.current);
-    observer.current.observe(game.current);
-  }, []);
-  const ref = useCallback((el: HTMLElement | null) => { box.current = el; watch(); }, [watch]);
-  const inner = useCallback((el: HTMLDivElement | null) => { game.current = el; watch(); }, [watch]);
-  return { ref, inner, tall };
 }
 
 function ScorePill({ score, testId, label, locale }: { score: number; testId?: string; label?: string; locale: PartnerLocale }) {

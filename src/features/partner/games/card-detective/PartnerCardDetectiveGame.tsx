@@ -85,7 +85,11 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
     [],
   );
 
-  useEffect(() => () => { if (advanceRef.current) window.clearTimeout(advanceRef.current); }, []);
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => { gone.current = true; if (advanceRef.current) window.clearTimeout(advanceRef.current); };
+  }, []);
 
   const adopt = useCallback(
     (state: CdPlayState, dealNext: boolean) => {
@@ -194,7 +198,8 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
     setBusy(true);
     setError(null);
     try {
-      then(await api.post<T>(`plays/${play.playId}/${path}`, { ref: play.current.ref, version: play.version, ...body }));
+      const result = await api.post<T>(`plays/${play.playId}/${path}`, { ref: play.current.ref, version: play.version, ...body });
+      if (!gone.current) then(result);
     } catch (err) {
       await fail(err, play);
     } finally {

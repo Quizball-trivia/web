@@ -5,6 +5,7 @@ import { animate, AnimatePresence, motion, useReducedMotion } from "motion/react
 import { footballText } from "@/components/game/FootballText";
 import { playSfx } from "@/lib/sounds/gameSounds";
 import { cn } from "@/lib/utils";
+import { playCopy } from "../../game-kit/play/playCopy";
 import { PaperBall, PaperCheck, PaperCross } from "../../game-kit/play/shapes";
 import type { PartnerGameScreenProps } from "../../game-kit/types";
 import { PartnerDailyShell, type PartnerDailyBoardContext } from "./PartnerDailyShell";
@@ -84,7 +85,7 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<High
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="shrink-0 text-center">
-        {item.statLabel && item.statLabel !== item.prompt && <p className="mb-1 text-sm font-bold text-[var(--sun)] lg:text-base">{item.statLabel}</p>}
+        <p className="mb-1 text-sm font-bold text-[var(--sun)] lg:text-base">{item.statLabel && item.statLabel !== item.prompt ? item.statLabel : playCopy(controller.lang).whoHasMore}</p>
         <p className={cn("text-balance font-black leading-tight", item.prompt.length > 90 ? "text-lg" : "text-xl lg:text-3xl")}>{footballText(item.prompt)}</p>
         <Stairs total={item.matchupCount} passed={passed} current={play.resolved ? -1 : step} failed={reveal !== null && !reveal.cleared ? passed : -1} />
       </div>

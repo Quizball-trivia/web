@@ -36,7 +36,6 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Coun
   const [missed, setMissed] = useState<{ n: number; word: string } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const combo = useRef(0);
-  const skipped = useRef(false);
   const left = play.resolved ? 0 : controller.timeLeft;
   const open = !play.resolved && controller.timeLeft > 0;
   const found = item.found;
@@ -48,7 +47,7 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Coun
     return () => window.clearTimeout(id);
   }, [missed]);
   useEffect(() => {
-    if (play.resolved) settle({ right: found.length > 0, late: !skipped.current, text: found.length > 0 || skipped.current ? texts.found(found.length) : undefined });
+    if (play.resolved) settle({ right: found.length > 0, unclear: true, text: texts.found(found.length) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [play.resolved]);
 
@@ -85,7 +84,7 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Coun
         </div>
       </div>
 
-      <ul className="-mx-1 flex min-h-0 flex-[1_1_100px] flex-wrap content-start gap-2 overflow-y-auto px-1 py-0.5 lg:row-span-2">
+      <ul data-own-scroll className="-mx-1 flex min-h-0 flex-[1_1_100px] flex-wrap content-start gap-2 overflow-y-auto px-1 py-0.5 lg:row-span-2">
         <AnimatePresence initial={false}>
           {[...found].reverse().map((name, i) => (
             <motion.li key={name} layout initial={{ scale: 0, rotate: -12 }} animate={{ scale: 1, rotate: ((found.length - i) % 3) - 1 }} transition={{ type: "spring", stiffness: 420, damping: 20 }} className={cn("rounded-[14px] px-3.5 py-2.5 text-base font-extrabold leading-tight text-[var(--navy)]", TILES[(found.length - 1 - i) % TILES.length])}>
@@ -98,7 +97,7 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Coun
         ))}
       </ul>
 
-      <button type="button" onClick={() => { skipped.current = true; void controller.next(); }} data-testid="daily-countdown-skip" className="flex h-14 w-full shrink-0 items-center justify-center gap-2 rounded-[20px] bg-white/10 text-base font-bold text-white transition-colors hover:bg-white/20 lg:self-end">
+      <button type="button" onClick={() => void controller.next()} data-testid="daily-countdown-skip" className="flex h-14 w-full shrink-0 items-center justify-center gap-2 rounded-[20px] bg-white/10 text-base font-bold text-white transition-colors hover:bg-white/20 lg:self-end">
         {play.index >= play.itemCount - 1 ? texts.finishRound : texts.nextRound}
         <ArrowRight className="size-5" aria-hidden />
       </button>
