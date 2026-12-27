@@ -14,7 +14,7 @@ const heavy = { ...poppins, fontWeight: 900 } as const;
 import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop';
 import { AuctionScreen } from '@/features/auction/components/shared/AuctionScreen';
 import { myLotStatus, seatOf, squadAverage, squadCount } from '../logic';
-import { playedRating } from '../positions';
+import { lineBySlot, playedRating } from '../positions';
 import { SQUAD_BESIDE_GAP, SQUAD_BOARD_H, WALL_SQUAD_W, squadBeside, squadStripFits } from '../roomLayout';
 import { WAIT_GAME_LOTS, clockTotalMs, foldCost, lotsToSitOut, paceServer, type RatingBand } from '../pace';
 import { FirstHint, MarketStrip, RatingGame, ReactionBar, RoomNotices, useSeatNotices } from './Auction2RoomExtras';
@@ -1029,8 +1029,7 @@ export function SquadStrip({ slim = false, seat, required, isSelf, pendingId, ta
       <span className="flex w-full items-center justify-between" aria-hidden="true">
         {POSITIONS.map((position) => (
           <span key={position} className="flex gap-0.5">
-            {Array.from({ length: Math.max(required[position], seat.squad[position].length) }, (_, index) => {
-              const footballer = seat.squad[position][index];
+            {lineBySlot(seat, position, Math.max(required[position], seat.squad[position].length)).map((footballer, index) => {
               const here = footballer && footballer.id !== pendingId;
               const rating = here ? playedRating(footballer) : null;
               return (
