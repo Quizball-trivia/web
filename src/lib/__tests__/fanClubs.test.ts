@@ -104,6 +104,19 @@ describe('club shields', () => {
     expect(new Set(drawn).size).toBe(rows.length);
   });
 
+  it('do not bring back letters that read as something rude in one of the languages', () => {
+    const rude: Record<string, string> = {
+      'kashima-antlers': 'KSM', sirius: 'SIR', 'persik-kediri': 'PSK', 'cod-meknes': 'MEK', portimonense: 'PTM',
+      'persita-tangerang': 'PTA', 'al-tai': 'TAI', 'fatih-karagumruk': 'FKG', 'ifk-goteborg': 'GOT', huachipato: 'HUA',
+      'sport-huancayo': 'HUA', 'niki-volos': 'NIK', 'pohang-steelers': 'POH', hercules: 'HER', 'heracles-almelo': 'HER',
+      'cruz-azul': 'CAZ', 'java-united': 'JAV', 'javor-ivanjica': 'JAV', joinville: 'JOI', 'kac-kenitra': 'KEN', sriwijaya: 'SRI',
+    };
+    for (const [id, letters] of Object.entries(rude)) {
+      expect(getClub(id)?.id, id).toBe(id);
+      expect(clubLetters(id), id).not.toBe(letters);
+    }
+  });
+
   it('write the letters in a colour that can be read on the shield', () => {
     for (const [id, , , first, second] of rows) expect(contrast(first, letterColour(first, second)), id).toBeGreaterThanOrEqual(3);
   });

@@ -3,6 +3,7 @@ import crestFileList from '@/data/club-crest-files.json';
 import crestIndex from '@/data/club-crest-index.json';
 import registryLetters from '@/data/club-letters.json';
 import fanClubsData from '@/data/fan-clubs.json';
+import { clubLogoVersion } from '@/lib/clubLogoVersion';
 import { clubShield, lettersFromName, type ShieldLook, type ShieldPattern } from '@/lib/clubShield';
 
 export interface Club {
@@ -47,7 +48,7 @@ export function clubLogoUrl(file: string): string {
     if (crestFileList.includes(local)) return '/clubs/' + local;
   }
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, '');
-  return base ? `${base}/${LOGO_BUCKET_PATH}/${file}` : `/${file}`;
+  return base ? `${base}/${LOGO_BUCKET_PATH}/${file}${clubLogoVersion(file)}` : `/${file}`;
 }
 
 export const clubs: Club[] = (clubsData as ClubRow[]).map((c) => ({
