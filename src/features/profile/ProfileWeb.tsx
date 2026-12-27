@@ -181,7 +181,7 @@ export function ProfileWeb({
   const [isAvatarPickerOpen, setIsAvatarPickerOpen] = useState(false);
   const [isSavingAvatar, setIsSavingAvatar] = useState(false);
   const [isEditingClub, setIsEditingClub] = useState(false);
-  const nameOf = useClubNames(!!favoriteClub);
+  const nameOf = useClubNames(favoriteClub);
   const changeClub = async (club: string | null) => {
     if (club === (favoriteClub || null)) return;
     try {

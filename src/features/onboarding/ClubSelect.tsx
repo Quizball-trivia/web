@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { ChevronDown, Loader2 } from "lucide-react";
 
 import { CrestDisc } from "@/components/shared/CrestDisc";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { useLocale } from "@/contexts/LocaleContext";
-import { getClub, selectableClubs, type Club } from "@/lib/clubs";
+import type { Club } from "@/lib/clubs";
+import { useBoardClub, useClub } from "@/hooks/useClub";
 import { useClubNames } from "@/hooks/useClubNames";
 import { cn } from "@/lib/utils";
 
@@ -30,13 +31,14 @@ const loadList = () => import("./ClubPickerList").then((module) => (loaded = mod
 
 export default function ClubSelect({ value, onChange, onClear, startOpen = false, onClose }: ClubSelectProps) {
   const { t } = useLocale();
-  const nameOf = useClubNames(value !== "");
+  const nameOf = useClubNames(value);
   const [open, setOpen] = useState(startOpen);
   const [list, setList] = useState<ListModule | null>(loaded);
   const [failed, setFailed] = useState(false);
   const field = useRef<HTMLButtonElement>(null);
-  // The picker's own row first: a hidden twin ("wl-galatasaray") can hold the same saved name.
-  const selected = useMemo(() => (value ? selectableClubs(null).find((club) => club.value === value) ?? getClub(value) : null), [value]);
+  const known = useBoardClub(value);
+  const restricted = useClub(value);
+  const selected = known ?? restricted;
 
   useEffect(() => {
     if (!open || list || failed) return;

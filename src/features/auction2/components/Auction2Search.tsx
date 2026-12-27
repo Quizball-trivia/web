@@ -27,7 +27,7 @@ import type { RankStakesPayload } from '@/lib/realtime/socket.types';
 import { formatMoney } from '@/features/auction/data';
 import { TIERS } from '@/features/flair/catalog';
 import { EMBLEM } from '@/features/showdown/emblems';
-import { getClub } from '@/lib/clubs';
+import { useClub } from '@/hooks/useClub';
 import { BASE_H, BASE_W, Paddle } from './AuctionRoom';
 import { ROOM_AVATAR_HEIGHT, ROOM_SPOTS, ROOM_WALL_Z, type Project, type WallRect } from './AuctionRoomScene';
 import { GATHER_MS, TALL_ASPECT, type SearchStage } from './AuctionSearchScene';
@@ -90,7 +90,7 @@ const STARTING_BUDGET = 300_000_000;
 
 function SeatCard({ number, info, color, ranked }: { number: number; info: SearchSlot; color: string; ranked: boolean }) {
   const { t, locale } = useLocale();
-  const club = info.favoriteClub ? getClub(info.favoriteClub) : null;
+  const club = useClub(info.favoriteClub);
   const tier = ranked ? TIERS.find((value) => value === info.tier) : undefined;
   const copy = onlineCopy(locale).result;
   const { placement } = info;

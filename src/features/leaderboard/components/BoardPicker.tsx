@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Check, Search } from "lucide-react";
 
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -29,6 +29,7 @@ interface BoardPickerProps {
 export function BoardPicker({ kind, standings, selected, mine, catalogue, pointsUnit, onSelect, onClose }: BoardPickerProps) {
   const { t, locale } = useLocale();
   const [query, setQuery] = useState("");
+  const needle = foldName(useDeferredValue(query));
   const [names, setNames] = useState<ClubNames | null>(null);
 
   useEffect(() => {
@@ -39,30 +40,34 @@ export function BoardPicker({ kind, standings, selected, mine, catalogue, points
     return () => { gone = true; };
   }, [kind, names]);
 
-  const rows = useMemo(() => {
+  // Named, folded and sorted once for a language and a table; a letter in the search only filters it.
+  const all = useMemo(() => {
     if (!kind) return [];
     const named = (key: string) => {
       const club = kind === "club" ? clubOf(key) : null;
       const name = club ? clubName(club, names, locale) : kind === "country" ? countryLabel(key, locale) : key;
       return { name, country: club?.countryCode ?? null, words: [name, ...(club ? [club.value, ...(names?.[club.id] ?? [])] : [])].map(foldName) };
     };
-    const needle = foldName(query);
     const ranked = new Set(standings.map((row) => row.key));
     const unranked = catalogue
       .filter((key) => !ranked.has(key))
       .map((key) => ({ key, rank: null as number | null, score: null as number | null, players: null as number | null, ...named(key) }))
       .sort((a, b) => a.name.localeCompare(b.name, locale));
-    const all = [
+    const listed = [
       ...standings.map((row) => ({ key: row.key, rank: row.rank as number | null, score: row.score as number | null, players: row.players as number | null, ...named(row.key) })),
       ...unranked,
     ];
     const times = new Map<string, number>();
-    for (const row of all) times.set(row.name, (times.get(row.name) ?? 0) + 1);
+    for (const row of listed) times.set(row.name, (times.get(row.name) ?? 0) + 1);
     // Two clubs of one name (Nacional, Racing Club) are told apart by their country.
-    return all.map((row) => ({ ...row, country: times.get(row.name)! > 1 ? row.country : null })).filter((row) => !needle || row.words.some((words) => words.includes(needle)) || row.key.toLowerCase() === needle);
-  }, [kind, standings, catalogue, query, locale, names]);
-  const mineRow = rows.find((row) => row.key === mine);
-  const { count, more, scroller, end } = useGrowingList(rows.length, `${kind} ${query}`);
+    return listed.map((row) => ({ ...row, country: times.get(row.name)! > 1 ? row.country : null }));
+  }, [kind, standings, catalogue, locale, names]);
+  const rows = useMemo(
+    () => (needle ? all.filter((row) => row.words.some((words) => words.includes(needle)) || row.key.toLowerCase() === needle) : all),
+    [all, needle],
+  );
+  const mineRow = useMemo(() => all.find((row) => row.key === mine), [all, mine]);
+  const { count, more, scroller, end } = useGrowingList(rows.length, `${kind} ${needle}`);
 
   const renderRow = (row: (typeof rows)[number]) => {
     const isSelected = row.key === selected;

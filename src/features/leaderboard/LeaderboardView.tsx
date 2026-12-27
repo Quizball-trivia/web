@@ -24,7 +24,7 @@ import { LeaderboardSelect, type LeaderboardSelectOption } from "./components/Le
 import { LeaderboardTable } from "./components/LeaderboardTable";
 import { StandingsBoard } from "./components/StandingsBoard";
 import { BOARD_COUNTRY_CODES } from "./countryCodes";
-import { BOARD_CLUB_IDS } from "./boards";
+import { BOARD_CLUB_IDS } from "@/lib/fanClubs";
 import { TopBadge } from "./components/TopBadge";
 import { useBoardName } from "./components/BoardBadge";
 import { UserRankStrip } from "./components/UserRankStrip";

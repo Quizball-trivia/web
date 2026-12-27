@@ -7,6 +7,7 @@ vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: place.l
 
 import { StandingsBoard } from "@/features/leaderboard/components/StandingsBoard";
 import ClubSelect from "@/features/onboarding/ClubSelect";
+import "@/lib/fanClubs";
 import type { LeaderboardStanding } from "@/lib/domain/leaderboard";
 import { useClubNames } from "../useClubNames";
 

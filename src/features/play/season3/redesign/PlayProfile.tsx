@@ -23,7 +23,7 @@ import { useMatchTimeOfDay } from "@/features/stadium/timeOfDay";
 import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
 import { useSaveAvatar } from "@/features/profile/useSaveAvatar";
 import { useClubNames } from "@/hooks/useClubNames";
-import { getClub } from "@/lib/clubs";
+import { useClub } from "@/hooks/useClub";
 import { useTierLabel } from "@/hooks/useTierLabel";
 import { useRankedProfile } from "@/lib/queries/ranked.queries";
 import { usePublicProfile } from "@/lib/queries/users.queries";
@@ -130,8 +130,8 @@ function RankTile({ slug, userId, games }: { slug: keyof typeof GAME_TITLE_KEY; 
 
 /** The player's favourite club as its crest; nothing when they have none or it has no crest. */
 function ClubCrest({ club }: { club: string | null | undefined }) {
-  const c = club ? getClub(club) : undefined;
-  const nameOf = useClubNames(!!c);
+  const c = useClub(club);
+  const nameOf = useClubNames(club);
   const [failed, setFailed] = useState<string>();
   if (!club || !c?.logo || failed === c.logo) return null;
   return (

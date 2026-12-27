@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 
@@ -34,7 +34,14 @@ export function PreferencesCard({
 }) {
   const { t, locale } = useLocale();
   const [editingClub, setEditingClub] = useState(false);
-  const nameOf = useClubNames(!!favoriteClub);
+  const pencil = useRef<HTMLButtonElement>(null);
+  const wasEditing = useRef(false);
+  // The picker's own field leaves the page with it: the keyboard goes back to the pencil that opened it.
+  useEffect(() => {
+    if (wasEditing.current && !editingClub) pencil.current?.focus({ preventScroll: true });
+    wasEditing.current = editingClub;
+  }, [editingClub]);
+  const nameOf = useClubNames(favoriteClub);
   const changeClub = async (club: string | null) => {
     if (club === (favoriteClub || null)) return;
     try {
@@ -72,13 +79,15 @@ export function PreferencesCard({
               <>
                 <span className="max-w-[150px] truncate font-poppins text-[12px] font-semibold uppercase text-white">{favoriteClub ? nameOf(favoriteClub) : t("profile.notSet")}</span>
                 <button
+                  ref={pencil}
                   type="button"
-                  onClick={() => setEditingClub(true)}
-                  disabled={isUpdating}
+                  onClick={() => { if (!isUpdating) setEditingClub(true); }}
+                  // Not `disabled`: while the new club is saved it would lose the focus again.
+                  aria-disabled={isUpdating}
                   aria-label={t("profileScreen.editFavoriteClub")}
-                  className="-m-2 flex size-8 items-center justify-center text-white/40 transition-colors hover:text-white disabled:opacity-50"
+                  className="group -m-2 flex size-8 items-center justify-center text-white/40 transition-colors hover:text-white focus-visible:outline-none aria-disabled:opacity-50"
                 >
-                  <Pencil className="size-3.5" />
+                  <Pencil className="size-3.5 rounded-[2px] outline-offset-2 outline-white group-focus-visible:outline-2" />
                 </button>
               </>
             )}

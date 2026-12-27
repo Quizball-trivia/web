@@ -17,7 +17,7 @@ import { toast } from "sonner";
 
 import { CountryFlag } from "@/components/CountryFlag";
 import { useClubNames } from "@/hooks/useClubNames";
-import { getClub } from "@/lib/clubs";
+import { useClub } from "@/hooks/useClub";
 import { BoardTrophyCard, parseBoardTrophySlug } from "@/components/shared/BoardTrophy";
 import { WlChampionAchievementCard, isWlAwardSlug, wlAwardWeekLabel } from "@/components/shared/WlChampionAchievementCard";
 import { WorldCupAchievementCard } from "@/components/shared/WorldCupAchievementCard";
@@ -107,8 +107,8 @@ export interface ProfileSeason3Props {
 
 /** The favourite club as its crest (the name for screen readers and as a tooltip); the name alone when it has no crest. */
 function ClubMark({ club }: { club: string }) {
-  const c = getClub(club);
-  const name = useClubNames()(club);
+  const c = useClub(club);
+  const name = useClubNames(club)(club);
   const [failed, setFailed] = useState<string>();
   if (!c?.logo || failed === c.logo) return <span className="max-w-full [overflow-wrap:anywhere]">{name}</span>;
   return (

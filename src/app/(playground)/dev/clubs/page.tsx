@@ -9,7 +9,7 @@ import ClubSelect from "@/features/onboarding/ClubSelect";
 import { OnboardingFlow } from "@/features/onboarding/OnboardingFlow";
 import { StandingsBoard } from "@/features/leaderboard/components/StandingsBoard";
 import { PreferencesCard } from "@/features/profile/season3/PreferencesCard";
-import { selectableClubs } from "@/lib/clubs";
+import { selectableClubs } from "@/lib/fanClubs";
 import { LOCALES, type Locale } from "@/lib/i18n/locale-config";
 import { clubCountryName } from "@/features/onboarding/clubSearch";
 

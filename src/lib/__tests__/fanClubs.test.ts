@@ -7,7 +7,8 @@ import names from '@/data/club-names/all';
 import { foldName } from '@/features/onboarding/clubSearch';
 import { clubShield, contrast, letterColour, lettersFromName } from '../clubShield';
 import { SHIELD_LETTERS } from '../clubShieldLetters';
-import { clubLetters, findClubByName, getClub, getRegistryClub, selectableClubs } from '../clubs';
+import { findClubByName, getClub, getRegistryClub } from '../clubs';
+import { clubLetters, selectableClubs } from '../fanClubs';
 
 const rows = fanClubs as string[][];
 const SCRIPT: Record<number, RegExp> = { 1: /[\u10d0-\u10ff]/, 4: /[а-яё]/i, 8: /[α-ωά-ώ]/i, 11: /[\u0600-\u06ff]/ };
@@ -34,6 +35,23 @@ describe('fan clubs', () => {
       const before = getRegistryClub(value);
       expect(before === null || before.id === id, `${value} was ${before?.id}`).toBe(true);
     }
+  });
+
+  it('have one board: no older entry is another spelling of a club in the picker', () => {
+    const general = /^(al|el|fc|cf|sc|ac|afc|cd|ca|sk|fk|nk|rc|us|as|ss|sv|vfb|vfl|tsv|club|de|the|b|ii)$/;
+    const core = (name: string) => foldName(name).split(' ').filter((word) => !general.test(word)).join(' ');
+    const spelled = new Map<string, Set<string>>();
+    for (const club of selectableClubs(null)) {
+      for (const name of [club.value, names[club.id][0], ...names[club.id][12].split('|')]) {
+        spelled.set(core(name), (spelled.get(core(name)) ?? new Set()).add(club.id));
+      }
+    }
+    const doubles = clubsData.filter((club) => club.hidden && !club.restrictedToUserId).flatMap((row) => {
+      const same = spelled.get(core(row.value));
+      return !same || same.has(clubOf(row.id)!.id) ? [] : [`${row.id} ${[...same].join(' ')}`];
+    });
+    expect(doubles).toEqual([]);
+    expect([clubOf('El Mokawloon')?.id, clubOf('Al Mokawloon')?.id, clubOf('Al Mokawloon Al Arab')?.id]).toEqual(Array(3).fill('wl-al-mokawloon'));
   });
 
   it('never give a game a drawn shield for a crest', () => {

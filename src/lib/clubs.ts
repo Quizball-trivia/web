@@ -1,10 +1,8 @@
 import clubsData from '@/data/clubs.json';
 import crestFileList from '@/data/club-crest-files.json';
 import crestIndex from '@/data/club-crest-index.json';
-import registryLetters from '@/data/club-letters.json';
-import fanClubsData from '@/data/fan-clubs.json';
 import { clubLogoVersion } from '@/lib/clubLogoVersion';
-import { clubShield, lettersFromName, type ShieldLook, type ShieldPattern } from '@/lib/clubShield';
+import type { ShieldLook } from '@/lib/clubShield';
 
 export interface Club {
   id: string;
@@ -65,51 +63,47 @@ const COUNTRY_CODES: Record<string, string> = {
 };
 for (const club of clubs) club.countryCode = COUNTRY_CODES[club.country];
 
-/**
- * Clubs a fan can pick that have no crest of their own here: [id, stored value, country code, colour, colour, pattern, letters].
- * Kept apart from `clubs`, so the games' lookup of a crest by club name (findClubByName) never lands on a drawn shield.
- * An id that starts with "wl-" is the one its club board already has.
- */
-const fanClubs: Club[] = (fanClubsData as [string, string, string, string, string, ShieldPattern, string][]).map(
-  ([id, value, countryCode, first, second, pattern, letters]) => ({
-    id, label: value, value, country: countryCode, countryCode, primaryColor: first,
-    shield: { first, second, pattern, letters },
-    // Drawn when shown: over a thousand shields would slow the start of every page that knows clubs.
-    get logo() { return clubShield({ first, second, pattern, letters }); },
-  }),
-);
-const fanById = new Map<string, Club>(fanClubs.map((c) => [c.id, c]));
-const fanByValue = new Map<string, Club>(fanClubs.map((c) => [c.value.toLowerCase(), c]));
+export interface FanClubs {
+  byId: ReadonlyMap<string, Club>;
+  byValue: ReadonlyMap<string, Club>;
+}
 
 /**
- * Clubs selectable by a given user in the picker. Public clubs are always
- * included; a hidden club is included only when it is restricted to exactly this
- * user (e.g. the owms-only "Zlatan F.C."). Pass null for an anonymous/other user.
+ * The clubs without a crest (lib/fanClubs), once that file is here. Kept apart from `clubs`, so the games' lookup of a
+ * crest by club name (findClubByName) never lands on a drawn shield.
  */
-export function selectableClubs(userId: string | null | undefined): Club[] {
-  const registry = clubs.filter((c) => {
-    if (!c.hidden) return true;
-    return Boolean(c.restrictedToUserId && c.restrictedToUserId === userId);
-  });
-  return [...registry, ...fanClubs];
+let fans: FanClubs | null = null;
+const fanListeners = new Set<() => void>();
+export const fanClubsNow = (): FanClubs | null => fans;
+export function onFanClubs(listener: () => void): () => void {
+  fanListeners.add(listener);
+  return () => { fanListeners.delete(listener); };
 }
+export function addFanClubs(list: readonly Club[]): void {
+  fans = { byId: new Map(list.map((c) => [c.id, c])), byValue: new Map(list.map((c) => [c.value.toLowerCase(), c])) };
+  for (const listener of [...fanListeners]) listener();
+}
+
+const ownCrest = new Set(clubs.filter((c) => !c.hidden).flatMap((c) => [c.id, c.value.toLowerCase()]));
+/** Whether a stored name or id may be a club without a crest; the public clubs of the registry never are. */
+export const needsFanClubs = (idOrValue: string | null | undefined): boolean =>
+  !!idOrValue && !ownCrest.has(idOrValue) && !ownCrest.has(idOrValue.toLowerCase());
 
 /**
  * Resolve a club by its stored `value` (the display name persisted on the
  * user profile, e.g. "Manchester United") or by id (slug). Falls back to a
  * fuzzy match on label so legacy values that don't exactly match a current
  * entry still resolve when possible. Hidden clubs ARE resolvable here (so a
- * restricted club still renders for its owner everywhere it's displayed).
+ * restricted club still renders for its owner everywhere it's displayed). A club
+ * without a crest is found once its list is here: components use useClub().
  */
 export function getClub(idOrValue: string | null | undefined): Club | null {
   if (!idOrValue) return null;
-  return fanById.get(idOrValue) ?? fanByValue.get(idOrValue.toLowerCase()) ?? getRegistryClub(idOrValue);
-}
-
-/** One to three letters for a club's shield, by id or name; different for every club of a country in our list. */
-export function clubLetters(idOrName: string): string {
-  const club = getClub(idOrName);
-  return club?.shield?.letters ?? (registryLetters as Record<string, string>)[club?.id ?? ''] ?? lettersFromName(club?.value ?? idOrName);
+  const fan = fans?.byId.get(idOrValue) ?? fans?.byValue.get(idOrValue.toLowerCase());
+  if (fan) return fan;
+  const club = getRegistryClub(idOrValue);
+  // An older spelling ("Brescia") is the club of the picker.
+  return (club && fans?.byId.get(club.id)) ?? club;
 }
 
 /** getClub without the drawn shields: only clubs of the crest registry. */
@@ -323,7 +317,7 @@ export function resolveClubCrestByName(name: string | null | undefined): Resolve
   const slug = slugifyClubName(name);
   const fileSlug = CREST_SLUG_ALIASES[slug] ?? slug;
   if (CREST_FILES.has(`${fileSlug}.webp`)) {
-    return { label: name, logo: `/clubs/${fileSlug}.webp` };
+    return { label: name, logo: `/clubs/${fileSlug}.webp${process.env.NEXT_PUBLIC_NATIVE_APP === '1' ? '' : clubLogoVersion(`${fileSlug}.webp`)}` };
   }
   const indexed = indexedClubCrest(name);
   if (indexed) return { label: name, logo: indexed };

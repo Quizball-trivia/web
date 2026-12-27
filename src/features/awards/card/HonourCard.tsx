@@ -37,7 +37,7 @@ import { CARD_PATH } from '@/features/flair/cardShape';
 import { frameWindow } from '@/features/flair/FrameWindowFigure';
 import { CountryFlag } from '@/components/CountryFlag';
 import { BoardBadge } from '@/features/leaderboard/components/BoardBadge';
-import { clubOf } from '@/features/leaderboard/boards';
+import { useBoardClub } from '@/hooks/useClub';
 import { FULL_H, FULL_W } from '@/features/zone-match/zoneMatch.fullBody';
 import { normalizeCountryCode } from '@/lib/geo/countryCode';
 import { cn } from '@/lib/utils';
@@ -221,7 +221,7 @@ export function HonourCard({ frame, frameOverride, look, tierLabel, rpLabel, cou
     badge: { cy: 241, d: 20 },
   };
   const w = (L.h * FULL_W) / FULL_H;
-  const crest = clubOf(club);
+  const crest = useBoardClub(club);
   const flag = normalizeCountryCode(country);
   // Completion frames (frameOverride) carry their own woven S3 tag; never add the metal medallion to them.
   const ownMedal = frame.kind === 'award' || frame.kind === 'season' || frame.kind === 'wl' || frameOverride != null;
