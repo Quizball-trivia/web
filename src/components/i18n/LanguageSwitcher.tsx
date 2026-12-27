@@ -167,7 +167,7 @@ export function LanguageSwitcher({ locale, className, locales = LOCALE_CODES, on
     if (initialOpen) void loadLanguageHref().then(() => setReady(true)).catch(() => {});
   }, [initialOpen]);
   // Leaving the page drops a pick that is still waiting.
-  useEffect(() => () => { earlyPick.current = null; }, [page]);
+  useEffect(() => () => { earlyPick.current = null; setWaiting(null); }, [page]);
 
   // An explicit choice: persisted so leaving the localized pages (creating a room, opening a game)
   // keeps this language instead of falling back to an earlier inferred one.
@@ -182,7 +182,7 @@ export function LanguageSwitcher({ locale, className, locales = LOCALE_CODES, on
     setWaiting(`${code} ${page}`);
     void loadLanguageHref().catch(() => undefined).then((toHref) => {
       if (earlyPick.current !== pick) return;
-      earlyPick.current = null;
+      cancelEarlyPick();
       choose(code);
       if (!toHref) { window.location.assign(`/${code}`); return; }
       // Inside the app, not a reload: a reload could cut off saving the choice to the account.

@@ -60,6 +60,15 @@ describe("a pick made before the page addresses have loaded", () => {
     expect(navigation.push).toHaveBeenCalledExactlyOnceWith("/de/about");
   });
 
+  it("leaves no loading mark behind after picking the current language", async () => {
+    render(<LanguageSwitcher locale="en" />);
+    await openMenu();
+    fireEvent.click(screen.getByRole("menuitem", { name: /english/i }));
+    await settle.arrive();
+    await openMenu();
+    expect(screen.getByRole("menuitem", { name: /english/i })).not.toHaveAttribute("aria-busy");
+  });
+
   it("is dropped when the menu is closed", async () => {
     render(<LanguageSwitcher locale="en" />);
     fireEvent.click(await openMenu());
