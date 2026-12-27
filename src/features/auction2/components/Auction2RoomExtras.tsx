@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Drama, Lightbulb, WifiOff, X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
-import type { MessageKey } from '@/lib/i18n/messages';
 import { EmoteBubble } from '@/features/emotes/EmoteBubble';
 import type { EmotePlace } from '@/features/emotes/places';
 import { LanguageNote } from '@/features/emotes/LanguageNote';
@@ -13,7 +12,7 @@ import { EmoteTray } from '@/features/emotes/EmoteTray';
 import { noteToxicInterest } from '@/features/store/toxic/interest';
 import { useToxicOnSale } from '@/features/store/toxic/onSale';
 import { EMOTE_FACE, isEmote, isEmoteLine, isEmoteFace } from '@/features/emotes/emotes';
-import { POS_COLORS, poppins } from '@/features/auction/constants/auction.constants';
+import { poppins } from '@/features/auction/constants/auction.constants';
 import {
   REACTION_EVERY_MS,
   REACTION_FACE,
@@ -25,7 +24,7 @@ import {
   type HintId,
   type RatingBand,
 } from '../pace';
-import { FACE_REACTIONS, ROW_REACTIONS, POSITIONS, type Auction2Lot, type Auction2Market, type Auction2ReactionKind, type Auction2State } from '../types';
+import { FACE_REACTIONS, ROW_REACTIONS, type Auction2Lot, type Auction2ReactionKind, type Auction2State } from '../types';
 
 const heavy = { ...poppins, fontWeight: 900 } as const;
 
@@ -179,29 +178,6 @@ export function ReactionChip({ kind, large = false, mine = false }: { kind: Auct
     >
       {t(REACTION_LABEL[kind])}
     </span>
-  );
-}
-
-/** What is left of the pack, line by line. The lots to come are not shown. */
-export function MarketStrip({ market, lot, className = '' }: { market: Auction2Market; lot: Auction2Lot | null; className?: string }) {
-  const { t } = useLocale();
-  return (
-    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 text-white ${className}`} style={poppins}>
-      <div className="flex items-center gap-1.5" role="group" aria-label={t('auction2.marketLeft')}>
-        <span className="hidden text-[10px] uppercase tracking-wide text-white/50 @2xl:inline">{t('auction2.marketLeft')}</span>
-        {POSITIONS.map((line) => (
-          <span
-            key={line}
-            className={`flex h-6 items-center gap-1 rounded-md px-1.5 text-[11px] tabular-nums ${lot?.positionGroup === line ? 'bg-white/15 ring-1 ring-white/30' : 'bg-black/40'}`}
-            title={`${t(`auction2.line${line}` as MessageKey)}: ${market.left[line]}`}
-          >
-            <span className="size-2 rounded-full" style={{ backgroundColor: POS_COLORS[line] }} aria-hidden="true" />
-            <span className="text-white/60">{line}</span>
-            <span style={heavy}>{market.left[line]}</span>
-          </span>
-        ))}
-      </div>
-    </div>
   );
 }
 

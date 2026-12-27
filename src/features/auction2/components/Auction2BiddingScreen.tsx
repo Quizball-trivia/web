@@ -18,7 +18,7 @@ import { myLotStatus, seatOf, squadAverage, squadCount } from '../logic';
 import { playedRating } from '../positions';
 import { SQUAD_BESIDE_GAP, SQUAD_BOARD_H, WALL_SQUAD_W, squadBeside } from '../roomLayout';
 import { WAIT_GAME_LOTS, clockTotalMs, foldCost, lotsToSitOut, paceServer, type RatingBand } from '../pace';
-import { FirstHint, MarketStrip, RatingGame, ReactionBar, RoomNotices, useSeatNotices } from './Auction2RoomExtras';
+import { FirstHint, RatingGame, ReactionBar, RoomNotices, useSeatNotices } from './Auction2RoomExtras';
 import { styleEffect, styleName } from '../managers';
 import { POSITIONS, type Auction2Lot, type Auction2ReactionKind, type Auction2ReactionPayload, type Auction2Seat, type Auction2State } from '../types';
 import { useServerNow } from '../useAuction2Match';
@@ -326,38 +326,33 @@ function BiddingRoom({
           <div className="pointer-events-none absolute inset-x-2 bottom-full mb-2 flex justify-center @2xl:inset-x-4">
             <div className="pointer-events-auto w-full max-w-xl">{hint}</div>
           </div>
-          {(state.market || reacting) && (
-            <div className="mx-auto mb-1.5 flex w-full max-w-3xl items-center justify-between gap-2">
-              {state.market
-                ? <MarketStrip market={state.market} lot={lot} className="min-w-0 flex-1 rounded-2xl bg-surface-page-alt/90 px-2 py-1.5" />
-                : <span className="flex-1" />}
-              {reacting && (
-                <div className="relative shrink-0">
-                  {/* Wide: the whole row. Narrow: one button that opens it over the room. */}
-                  <ReactionBar onReact={reacting} owned={emotes} place="auctionBid" matchId={state.matchId} className="hidden @3xl:flex" />
-                  <button
-                    type="button"
-                    onClick={() => setReactOpen((open) => !open)}
-                    aria-expanded={reactOpen}
-                    aria-label={t('auction2.reactions')}
-                    className="grid size-9 place-items-center rounded-full border-2 border-white/10 bg-surface-page-alt/90 text-white @3xl:hidden"
-                  >
-                    <SmilePlus className="size-4" aria-hidden="true" />
-                  </button>
-                  <AnimatePresence>
-                    {reactOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 6, scale: 0.96 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 4 }}
-                        className="absolute bottom-full right-0 mb-2 w-max max-w-[calc(100vw-1.5rem)] rounded-3xl border-2 border-white/10 bg-surface-page-alt/95 p-1 shadow-lg @3xl:hidden"
-                      >
-                        <ReactionBar onReact={(kind) => { const sent = reacting(kind); setReactOpen(false); return sent; }} owned={emotes} place="auctionBid" matchId={state.matchId} className="flex-wrap justify-end" />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              )}
+          {reacting && (
+            <div className="mx-auto mb-1.5 flex w-full max-w-3xl justify-end">
+              <div className="relative shrink-0">
+                {/* Wide: the whole row. Narrow: one button that opens it over the room. */}
+                <ReactionBar onReact={reacting} owned={emotes} place="auctionBid" matchId={state.matchId} className="hidden @3xl:flex" />
+                <button
+                  type="button"
+                  onClick={() => setReactOpen((open) => !open)}
+                  aria-expanded={reactOpen}
+                  aria-label={t('auction2.reactions')}
+                  className="grid size-9 place-items-center rounded-full border-2 border-white/10 bg-surface-page-alt/90 text-white @3xl:hidden"
+                >
+                  <SmilePlus className="size-4" aria-hidden="true" />
+                </button>
+                <AnimatePresence>
+                  {reactOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 6, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 4 }}
+                      className="absolute bottom-full right-0 mb-2 w-max max-w-[calc(100vw-1.5rem)] rounded-3xl border-2 border-white/10 bg-surface-page-alt/95 p-1 shadow-lg @3xl:hidden"
+                    >
+                      <ReactionBar onReact={(kind) => { const sent = reacting(kind); setReactOpen(false); return sent; }} owned={emotes} place="auctionBid" matchId={state.matchId} className="flex-wrap justify-end" />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
           )}
           {strip && (
@@ -457,7 +452,6 @@ function BiddingRoom({
         </header>
 
         <RoomNotices notices={notices} />
-        {state.market && <MarketStrip market={state.market} lot={lot} className="rounded-2xl bg-black/30 px-2 py-1.5" />}
         {hint}
         {webgl === false && (
           <SeatStrip
