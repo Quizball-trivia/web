@@ -34,6 +34,9 @@ export function LanesTrack({ view, locale, rivalTarget }: { view: RaceView; loca
   const copy = raceCopy(locale);
   const cols = view.target + 1;
   const headStart = view.target - rivalTarget;
+  // In Arabic the names stand on the right, so the race runs from there to the left.
+  const rtl = locale === "ar";
+  const at = (space: number) => `${((space + 0.5) / cols) * 100}%`;
   return (
     <section aria-label={copy.theme} className="rounded-3xl bg-fut-pitch p-2">
       <p className="px-2 pb-1.5 pt-0.5 text-center text-xs font-black text-white" style={poppins}>{copy.laneGoals(view.target, rivalTarget)}</p>
@@ -47,7 +50,7 @@ export function LanesTrack({ view, locale, rivalTarget }: { view: RaceView; loca
             return (
               <li key={s.seat} aria-label={`${l10n(s.nation.name, locale)}: ${copy.toGo(left)}`}
                 className={cn("flex items-stretch border-b border-line last:border-b-0", me && "bg-brand-green/30")}>
-                <div className="flex w-[5.75rem] shrink-0 items-center gap-1.5 border-r-2 border-white/70 px-1.5 py-1 lg:w-40">
+                <div className="flex w-[5.75rem] shrink-0 items-center gap-1.5 border-e-2 border-white/70 px-1.5 py-1 lg:w-40">
                   {s.avatar && <DuelAvatar size="xs" customization={s.avatar} />}
                   <span className="min-w-0">
                     <span className="block text-xs font-black leading-tight lg:hidden" style={poppins}>{s.nation.code ?? s.nation.id}</span>
@@ -59,15 +62,15 @@ export function LanesTrack({ view, locale, rivalTarget }: { view: RaceView; loca
                   <div aria-hidden className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
                     {Array.from({ length: cols }, (_, i) => (
                       <span key={i}
-                        className={cn("border-r border-line last:border-r-0", i === goal && "border-l-2 border-l-white/70", i > goal && "border-r-0 bg-black/45")}
+                        className={cn("border-e border-line last:border-e-0", i === goal && "border-s-2 border-s-white/70", i > goal && "border-e-0 bg-black/45")}
                         style={i === goal ? GOAL_NET : undefined} />
                     ))}
                   </div>
-                  <motion.span className="absolute top-1/2 z-10 flex" initial={false} style={{ x: "-50%", y: "-50%" }}
-                    animate={{ left: `${((Math.min(moved, goal) + 0.5) / cols) * 100}%` }} transition={{ type: "spring", stiffness: 240, damping: 22 }}>
+                  <motion.span className="absolute top-1/2 z-10 flex" initial={false} style={{ x: rtl ? "50%" : "-50%", y: "-50%" }}
+                    animate={rtl ? { right: at(Math.min(moved, goal)) } : { left: at(Math.min(moved, goal)) }} transition={{ type: "spring", stiffness: 240, damping: 22 }}>
                     <NationFlag nation={s.nation} round className={cn("size-8 ring-2", me ? "ring-brand-yellow" : "ring-white")} />
                   </motion.span>
-                  <Flag aria-hidden className="absolute top-1 size-3 -translate-x-1/2 text-white" style={{ left: `${((goal + 0.5) / cols) * 100}%` }} />
+                  <Flag aria-hidden className={cn("absolute top-1 size-3 text-white", rtl ? "translate-x-1/2 -scale-x-100" : "-translate-x-1/2")} style={{ insetInlineStart: at(goal) }} />
                 </div>
               </li>
             );
