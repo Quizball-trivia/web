@@ -357,7 +357,7 @@ function BiddingRoom({
           )}
           {strip && (
             <SquadStrip
-              slim={insets.height < 700 || state.seats.length > 4}
+              slim={insets.height - insets.controls < 520 || state.seats.length > 4}
               seat={selfSeat ?? viewedSeat ?? state.seats[0]}
               required={(selfSeat ?? viewedSeat)?.required ?? state.required}
               isSelf={selfSeat !== null}
@@ -988,7 +988,7 @@ const SQUAD_STRIP_GAP = 6;
 
 /** The manager's whole squad in one line, for a phone: a place per player, filled with his rating. A tap or a swipe up opens it. */
 export function SquadStrip({ slim = false, seat, required, isSelf, pendingId, target, onOpen }: {
-  /** A short phone or a crowded table: the places only, in one line. */
+  /** Little room above the controls, or a crowded table: the places only, in one line. */
   slim?: boolean;
   seat: Auction2Seat;
   required: Auction2State['required'];
