@@ -140,10 +140,11 @@ export function LiveFriendsLauncher({
   const ready = !!active;
   useEffect(() => {
     if (!chatOnly || !shown || !selected) return;
-    // Where the panel sits over the list: lift that friend's Message button above it so it can close the chat.
+    // Where the panel sits over the list: lift that friend's buttons above it, so Message can close the chat and
+    // Challenge stays in reach (on phones it sits under Message).
     const frame = requestAnimationFrame(() => {
       const button = document.querySelector(`[data-friend-chat="${CSS.escape(selected)}"]`);
-      const bubble = button?.getBoundingClientRect();
+      const bubble = (button?.closest("[data-friend-actions]") ?? button)?.getBoundingClientRect();
       const panel = sheet.current?.getBoundingClientRect();
       if (!button || !bubble || !panel || bubble.right < panel.left || bubble.left > panel.right) return;
       const overlap = bubble.bottom + 12 - panel.top;
