@@ -125,7 +125,7 @@ export interface BoardCopy {
     noCoins: { guest: string; limit: string; alone: string };
   };
   online: {
-    play: string; friends: string; practice: string; coins: string; guestCoins: string; cancelled: string; searching: string; players: (n: number, of: number) => string;
+    play: string; friends: string; coins: string; guestCoins: string; cancelled: string; searching: string; players: (n: number, of: number) => string;
     startsIn: (s: number) => string; starting: string; found: string; cancel: string; you: string;
     errors: Record<string, string>;
   };
@@ -303,7 +303,7 @@ const en: BoardCopy = {
   playAgain: "Play again",
   rulesTitle: "How to play",
   online: {
-    play: "Play online", friends: "Play with friends", practice: "Practice vs computer", coins: "Top 2 win coins: 1st 500 · 2nd 300", guestCoins: "Sign in to win coins", cancelled: "Search cancelled", searching: "Finding players",
+    play: "Play online", friends: "Play with friends", coins: "Top 2 win coins: 1st 500 · 2nd 300", guestCoins: "Sign in to win coins", cancelled: "Search cancelled", searching: "Finding players",
     players: (n, of) => `${n} of ${of} players`, startsIn: (s) => `Kick-off in ${s}s`, starting: "Kick-off…", found: "Table ready!", cancel: "Cancel", you: "You",
     errors: { expired: "No table yet. Try again.", unavailable: "The table could not start. Try again.", room_already_playing: "You are already in a game.", room_queue_unavailable: "Online play is not available right now.", default: "Something went wrong. Try again." },
   },
@@ -514,7 +514,7 @@ const es: BoardCopy = {
   playAgain: "Jugar de nuevo",
   rulesTitle: "Cómo se juega",
   online: {
-    play: "Jugar online", friends: "Jugar con amigos", practice: "Practicar contra la compu", coins: "Los 2 primeros ganan monedas: 1.º 500 · 2.º 300", guestCoins: "Inicia sesión para ganar monedas", cancelled: "Búsqueda cancelada", searching: "Buscando jugadores",
+    play: "Jugar online", friends: "Jugar con amigos", coins: "Los 2 primeros ganan monedas: 1.º 500 · 2.º 300", guestCoins: "Inicia sesión para ganar monedas", cancelled: "Búsqueda cancelada", searching: "Buscando jugadores",
     players: (n, of) => `${n} de ${of} jugadores`, startsIn: (s) => `Arranca en ${s} s`, starting: "Arrancando…", found: "¡Mesa lista!", cancel: "Cancelar", you: "Tú",
     errors: { expired: "Todavía no hay mesa. Prueba de nuevo.", unavailable: "La mesa no pudo arrancar. Prueba de nuevo.", room_already_playing: "Ya estás en una partida.", room_queue_unavailable: "El juego online no está disponible ahora.", default: "Algo salió mal. Prueba de nuevo." },
   },
@@ -728,7 +728,7 @@ const ka: BoardCopy = {
   playAgain: "ხელახლა თამაში",
   rulesTitle: "როგორ ვითამაშოთ",
   online: {
-    play: "ონლაინ თამაში", friends: "მეგობრებთან თამაში", practice: "ვარჯიში კომპიუტერთან", coins: "პირველი ორი იგებს მონეტებს: 1-ლი 500 · მე-2 300", guestCoins: "შედი ანგარიშზე, რომ მონეტები მოიგო", cancelled: "ძებნა გაუქმდა", searching: "მოთამაშეების ძებნა",
+    play: "ონლაინ თამაში", friends: "მეგობრებთან თამაში", coins: "პირველი ორი იგებს მონეტებს: 1-ლი 500 · მე-2 300", guestCoins: "შედი ანგარიშზე, რომ მონეტები მოიგო", cancelled: "ძებნა გაუქმდა", searching: "მოთამაშეების ძებნა",
     players: (n, of) => `${n} / ${of} მოთამაშე`, startsIn: (s) => `დაწყებამდე ${s} წმ`, starting: "იწყება…", found: "მაგიდა მზადაა!", cancel: "გაუქმება", you: "შენ",
     errors: { expired: "მაგიდა ჯერ არ არის. სცადე თავიდან.", unavailable: "მაგიდა ვერ დაიწყო. სცადე თავიდან.", room_already_playing: "უკვე თამაშობ.", room_queue_unavailable: "ონლაინ თამაში ახლა მიუწვდომელია.", default: "რაღაც შეცდომაა. სცადე თავიდან." },
   },
@@ -944,7 +944,7 @@ const tr: BoardCopy = {
   playAgain: "Tekrar oyna",
   rulesTitle: "Nasıl oynanır",
   online: {
-    play: "Online oyna", friends: "Arkadaşlarla oyna", practice: "Bilgisayara karşı antrenman", coins: "İlk 2 coin kazanır: 1. 500 · 2. 300", guestCoins: "Coin kazanmak için giriş yap", cancelled: "Arama iptal edildi", searching: "Oyuncular aranıyor",
+    play: "Online oyna", friends: "Arkadaşlarla oyna", coins: "İlk 2 coin kazanır: 1. 500 · 2. 300", guestCoins: "Coin kazanmak için giriş yap", cancelled: "Arama iptal edildi", searching: "Oyuncular aranıyor",
     players: (n, of) => `${n}/${of} oyuncu`, startsIn: (s) => `Başlamasına ${s} sn`, starting: "Başlıyor…", found: "Masa hazır!", cancel: "İptal", you: "Sen",
     errors: { expired: "Henüz masa yok. Tekrar dene.", unavailable: "Masa başlatılamadı. Tekrar dene.", room_already_playing: "Zaten bir oyundasın.", room_queue_unavailable: "Online oyun şu an kullanılamıyor.", default: "Bir şeyler ters gitti. Tekrar dene." },
   },
@@ -1164,7 +1164,7 @@ const ru: BoardCopy = {
   playAgain: "Играть снова",
   rulesTitle: "Как играть",
   online: {
-    play: "Играть онлайн", friends: "Играть с друзьями", practice: "Тренировка с компьютером", coins: "Топ-2 получают монеты: 1-й 500 · 2-й 300", guestCoins: "Войди, чтобы выигрывать монеты", cancelled: "Поиск отменён", searching: "Ищем игроков",
+    play: "Играть онлайн", friends: "Играть с друзьями", coins: "Топ-2 получают монеты: 1-й 500 · 2-й 300", guestCoins: "Войди, чтобы выигрывать монеты", cancelled: "Поиск отменён", searching: "Ищем игроков",
     players: (n, of) => `${n} из ${of} игроков`, startsIn: (s) => `Начало через ${s} с`, starting: "Начинаем…", found: "Стол готов!", cancel: "Отмена", you: "Ты",
     errors: { expired: "Стола пока нет. Попробуй ещё раз.", unavailable: "Не удалось запустить стол. Попробуй ещё раз.", room_already_playing: "Ты уже в игре.", room_queue_unavailable: "Онлайн-игра сейчас недоступна.", default: "Что-то пошло не так. Попробуй ещё раз." },
   },
@@ -1378,7 +1378,7 @@ const pt: BoardCopy = {
   playAgain: "Jogar de novo",
   rulesTitle: "Como jogar",
   online: {
-    play: "Jogar online", friends: "Jogar com amigos", practice: "Treinar contra o computador", coins: "Os 2 primeiros ganham moedas: 1º 500 · 2º 300", guestCoins: "Entre para ganhar moedas", cancelled: "Busca cancelada", searching: "Procurando jogadores",
+    play: "Jogar online", friends: "Jogar com amigos", coins: "Os 2 primeiros ganham moedas: 1º 500 · 2º 300", guestCoins: "Entre para ganhar moedas", cancelled: "Busca cancelada", searching: "Procurando jogadores",
     players: (n, of) => `${n} de ${of} jogadores`, startsIn: (s) => `Começa em ${s}s`, starting: "Começando…", found: "Mesa pronta!", cancel: "Cancelar", you: "Você",
     errors: { expired: "Ainda sem mesa. Tente de novo.", unavailable: "A mesa não pôde começar. Tente de novo.", room_already_playing: "Você já está em uma partida.", room_queue_unavailable: "O jogo online não está disponível agora.", default: "Algo deu errado. Tente de novo." },
   },
@@ -1592,7 +1592,7 @@ const de: BoardCopy = {
   playAgain: "Nochmal spielen",
   rulesTitle: "So geht's",
   online: {
-    play: "Online spielen", friends: "Mit Freunden spielen", practice: "Training gegen den Computer", coins: "Die Top 2 gewinnen Coins: 1. 500 · 2. 300", guestCoins: "Melde dich an, um Coins zu gewinnen", cancelled: "Suche abgebrochen", searching: "Spieler werden gesucht",
+    play: "Online spielen", friends: "Mit Freunden spielen", coins: "Die Top 2 gewinnen Coins: 1. 500 · 2. 300", guestCoins: "Melde dich an, um Coins zu gewinnen", cancelled: "Suche abgebrochen", searching: "Spieler werden gesucht",
     players: (n, of) => `${n} von ${of} Spielern`, startsIn: (s) => `Anpfiff in ${s} s`, starting: "Anpfiff…", found: "Tisch bereit!", cancel: "Abbrechen", you: "Du",
     errors: { expired: "Noch kein Tisch. Versuch es nochmal.", unavailable: "Der Tisch konnte nicht starten. Versuch es nochmal.", room_already_playing: "Du bist schon in einem Spiel.", room_queue_unavailable: "Online-Spiel ist gerade nicht verfügbar.", default: "Etwas ist schiefgelaufen. Versuch es nochmal." },
   },
@@ -1806,7 +1806,7 @@ const id: BoardCopy = {
   playAgain: "Main lagi",
   rulesTitle: "Cara bermain",
   online: {
-    play: "Main online", friends: "Main bersama teman", practice: "Latihan lawan komputer", coins: "2 pemain teratas mendapat koin: juara 1: 500 · juara 2: 300", guestCoins: "Masuk untuk memenangkan koin", cancelled: "Pencarian dibatalkan", searching: "Mencari pemain",
+    play: "Main online", friends: "Main bersama teman", coins: "2 pemain teratas mendapat koin: juara 1: 500 · juara 2: 300", guestCoins: "Masuk untuk memenangkan koin", cancelled: "Pencarian dibatalkan", searching: "Mencari pemain",
     players: (n, of) => `${n} dari ${of} pemain`, startsIn: (s) => `Kick-off dalam ${s} detik`, starting: "Kick-off…", found: "Meja permainan siap!", cancel: "Batal", you: "Kamu",
     errors: { expired: "Meja belum tersedia. Coba lagi.", unavailable: "Meja permainan gagal dimulai. Coba lagi.", room_already_playing: "Kamu sudah berada dalam permainan.", room_queue_unavailable: "Mode online sedang tidak tersedia.", default: "Terjadi kesalahan. Coba lagi." },
   },
@@ -2020,7 +2020,7 @@ const ar: BoardCopy = {
   playAgain: "العب مجددًا",
   rulesTitle: "طريقة اللعب",
   online: {
-    play: "العب عبر الإنترنت", friends: "العب مع الأصدقاء", practice: "تدرّب ضد الكمبيوتر", coins: "يفوز أول لاعبين بالعملات: الأول 500 · الثاني 300", guestCoins: "سجّل الدخول لتربح العملات", cancelled: "أُلغي البحث", searching: "جارٍ البحث عن لاعبين",
+    play: "العب عبر الإنترنت", friends: "العب مع الأصدقاء", coins: "يفوز أول لاعبين بالعملات: الأول 500 · الثاني 300", guestCoins: "سجّل الدخول لتربح العملات", cancelled: "أُلغي البحث", searching: "جارٍ البحث عن لاعبين",
     players: (n, of) => `${n} من ${of} لاعبين`, startsIn: (s) => `ركلة البداية بعد ${s} ثانية`, starting: "ركلة البداية…", found: "اللوحة جاهزة!", cancel: "إلغاء", you: "أنت",
     errors: { expired: "لا توجد لوحة بعد. حاول مجددًا.", unavailable: "تعذر بدء المباراة. حاول مجددًا.", room_already_playing: "أنت تلعب مباراة بالفعل.", room_queue_unavailable: "اللعب عبر الإنترنت غير متاح حاليًا.", default: "حدث خطأ ما. حاول مرة أخرى." },
   },
@@ -2234,7 +2234,7 @@ const it: BoardCopy = {
   playAgain: "Gioca ancora",
   rulesTitle: "Come si gioca",
   online: {
-    play: "Gioca online", friends: "Gioca con gli amici", practice: "Allenamento contro il computer", coins: "I primi 2 vincono monete: 1° 500 · 2° 300", guestCoins: "Accedi per vincere monete", cancelled: "Ricerca annullata", searching: "Ricerca giocatori",
+    play: "Gioca online", friends: "Gioca con gli amici", coins: "I primi 2 vincono monete: 1° 500 · 2° 300", guestCoins: "Accedi per vincere monete", cancelled: "Ricerca annullata", searching: "Ricerca giocatori",
     players: (n, of) => `${n} di ${of} giocatori`, startsIn: (s) => `Calcio d’inizio tra ${s}s`, starting: "Calcio d’inizio…", found: "Partita pronta!", cancel: "Annulla", you: "Tu",
     errors: { expired: "Nessun tavolo trovato. Riprova.", unavailable: "Impossibile avviare la partita. Riprova.", room_already_playing: "Sei già in una partita.", room_queue_unavailable: "Il gioco online non è al momento disponibile.", default: "Qualcosa è andato storto. Riprova." },
   },
@@ -2448,7 +2448,7 @@ const fr: BoardCopy = {
   playAgain: "Rejouer",
   rulesTitle: "Comment jouer",
   online: {
-    play: "Jouer en ligne", friends: "Jouer entre amis", practice: "Entraînement contre l'ordinateur", coins: "Les 2 premiers gagnent des pièces : 1er 500 · 2e 300", guestCoins: "Connecte-toi pour gagner des pièces", cancelled: "Recherche annulée", searching: "Recherche de joueurs",
+    play: "Jouer en ligne", friends: "Jouer entre amis", coins: "Les 2 premiers gagnent des pièces : 1er 500 · 2e 300", guestCoins: "Connecte-toi pour gagner des pièces", cancelled: "Recherche annulée", searching: "Recherche de joueurs",
     players: (n, of) => `${n} sur ${of} joueurs`, startsIn: (s) => `Coup d'envoi dans ${s} s`, starting: "Coup d'envoi…", found: "Table prête !", cancel: "Annuler", you: "Toi",
     errors: { expired: "Pas encore de table. Réessaie.", unavailable: "La table n'a pas pu démarrer. Réessaie.", room_already_playing: "Tu es déjà dans une partie.", room_queue_unavailable: "Le jeu en ligne n'est pas disponible pour le moment.", default: "Un problème est survenu. Réessaie." },
   },
@@ -2662,7 +2662,7 @@ const el: BoardCopy = {
   playAgain: "Παίξε ξανά",
   rulesTitle: "Πώς παίζεται",
   online: {
-    play: "Παίξε online", friends: "Παίξε με φίλους", practice: "Προπόνηση με τον υπολογιστή", coins: "Οι 2 πρώτοι κερδίζουν νομίσματα: 1ος 500 · 2ος 300", guestCoins: "Συνδέσου για να κερδίζεις νομίσματα", cancelled: "Η αναζήτηση ακυρώθηκε", searching: "Αναζήτηση παικτών",
+    play: "Παίξε online", friends: "Παίξε με φίλους", coins: "Οι 2 πρώτοι κερδίζουν νομίσματα: 1ος 500 · 2ος 300", guestCoins: "Συνδέσου για να κερδίζεις νομίσματα", cancelled: "Η αναζήτηση ακυρώθηκε", searching: "Αναζήτηση παικτών",
     players: (n, of) => `${n} από ${of} παίκτες`, startsIn: (s) => `Σέντρα σε ${s}δ`, starting: "Σέντρα…", found: "Το τραπέζι είναι έτοιμο!", cancel: "Ακύρωση", you: "Εσύ",
     errors: { expired: "Δεν υπάρχει τραπέζι ακόμα. Δοκίμασε ξανά.", unavailable: "Το τραπέζι δεν μπόρεσε να ξεκινήσει. Δοκίμασε ξανά.", room_already_playing: "Είσαι ήδη σε παιχνίδι.", room_queue_unavailable: "Το online παιχνίδι δεν είναι διαθέσιμο αυτή τη στιγμή.", default: "Κάτι πήγε στραβά. Δοκίμασε ξανά." },
   },

@@ -43,7 +43,7 @@ export const recordModes = (actions: ReadonlyArray<{ kind: GameActionKind }>): H
  */
 export function GameRecord({ slug, modes: offered, preview }: { slug: string; modes: readonly HistoryMode[]; preview?: GameHistory }) {
   const { t } = useLocale();
-  const localOnly = !preview && (slug === "football-chess" || slug === "football-treble");
+  const localOnly = !preview && slug === "football-chess";
   const owner = useAuthStore((state) => state.user?.id ?? null);
   const query = useQuery({
     queryKey: gameHistoryQueryKey(owner ?? "", slug),
