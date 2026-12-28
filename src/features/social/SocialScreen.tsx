@@ -143,6 +143,10 @@ const PILL_BASE =
 
 const PILL_LABEL = "sr-only sm:not-sr-only";
 
+/** The one action a friend row is about: always with its name, on phones too. */
+const MAIN_PILL =
+  "flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 max-[359px]:px-2.5 font-poppins text-[11px] font-semibold uppercase transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:px-5 sm:text-xs";
+
 function CardShell({
   variant = "default",
   accent,
@@ -408,16 +412,16 @@ function FriendRow({
     >
       <CardPersonLink player={player} presence={presence} />
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div data-friend-actions className="flex shrink-0 flex-col-reverse items-end gap-0.5 sm:flex-row sm:items-center sm:gap-2">
         {joinable ? (
           <button
             type="button"
             onClick={() => onJoin(activity!.inviteCode!)}
             disabled={joinDisabled}
-            className={`${PILL_BASE} bg-brand-yellow text-black!`}
+            className={cn(MAIN_PILL, "bg-brand-yellow text-black")}
           >
-            <UserPlus className="size-3.5" />
-            <span className={PILL_LABEL}>{t("friendPlay.join")}</span>
+            <UserPlus className="hidden size-4 sm:block" />
+            <span>{t("friendPlay.join")}</span>
           </button>
         ) : (
           (!presenceKnown || kind === "online" || kind === "idle") && (
@@ -425,51 +429,53 @@ function FriendRow({
               type="button"
               onClick={() => onChallenge(player.id)}
               disabled={isPendingDeletion || isChallenging || challengeDisabled}
-              className={`${PILL_BASE} bg-brand-cyan`}
+              className={cn(MAIN_PILL, "bg-brand-cyan text-black")}
             >
-              {isChallenging ? <Loader2 className="size-3.5 animate-spin" /> : <Swords className="size-3.5" />}
-              <span className={PILL_LABEL}>{t("socialScreen.challenge")}</span>
+              {isChallenging ? <Loader2 className="size-4 animate-spin" /> : <Swords className="size-4 max-[359px]:hidden" />}
+              <span>{t("socialScreen.challenge")}</span>
             </button>
           )
         )}
 
-        {CHAT_AVAILABLE && (
-          <button
-            type="button"
-            data-friend-chat={player.id}
-            onClick={() => openFriendChat(player.id)}
-            aria-label={t("friendsPanel.chat", { name }) + (unread ? " · " + unread : "")}
-            title={t("socialScreen.message")}
-            className="relative grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
-          >
-            <MessageCircle className="size-4" />
-            {unread > 0 && (
-              <span
-                data-testid="friend-chat-unread"
-                className="absolute -right-1 -top-1 min-w-4 rounded-full bg-red-500 px-1 py-0.5 text-center text-[9px] font-black leading-none text-white"
-              >
-                {unread > 9 ? "9+" : unread}
-              </span>
-            )}
-          </button>
-        )}
+        <div className="flex items-center gap-1">
+          {CHAT_AVAILABLE && (
+            <button
+              type="button"
+              data-friend-chat={player.id}
+              onClick={() => openFriendChat(player.id)}
+              aria-label={t("friendsPanel.chat", { name }) + (unread ? " · " + unread : "")}
+              title={t("socialScreen.message")}
+              className="relative grid size-9 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <MessageCircle className="size-4" />
+              {unread > 0 && (
+                <span
+                  data-testid="friend-chat-unread"
+                  className="absolute end-0 top-0 min-w-4 rounded-full bg-red-500 px-1 py-0.5 text-center text-[9px] font-black leading-none text-white"
+                >
+                  {unread > 9 ? "9+" : unread}
+                </span>
+              )}
+            </button>
+          )}
 
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            data-friend-more={player.id}
-            aria-label={t("socialScreen.moreActions", { name })}
-            disabled={removalBusy}
-            className="grid size-9 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40"
-          >
-            {isRemoving ? <Loader2 className="size-4 animate-spin" /> : <MoreHorizontal className="size-5" />}
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-44">
-            <DropdownMenuItem variant="destructive" onSelect={() => onRemove(player.id)}>
-              <UserMinus className="size-4" />
-              {t("socialScreen.removeFriend")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              data-friend-more={player.id}
+              aria-label={t("socialScreen.moreActions", { name })}
+              disabled={removalBusy}
+              className="grid size-9 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40"
+            >
+              {isRemoving ? <Loader2 className="size-4 animate-spin" /> : <MoreHorizontal className="size-5" />}
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-44">
+              <DropdownMenuItem variant="destructive" onSelect={() => onRemove(player.id)}>
+                <UserMinus className="size-4" />
+                {t("socialScreen.removeFriend")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
     </CardShell>
   );
