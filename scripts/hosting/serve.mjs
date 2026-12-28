@@ -89,6 +89,8 @@ async function main() {
   await app.prepare();
   const handle = app.getRequestHandler();
   const server = createServer((req, res) => {
+    // Arrived while this server was closing the connection: nobody could read the answer, so nothing may run for it.
+    if (!req.socket.writable) return void req.socket.destroy();
     if (req.url === "/healthz") {
       res.writeHead(200, { "Cache-Control": "no-store" }).end("ok");
       return;
@@ -108,7 +110,11 @@ async function main() {
   server.keepAliveTimeout = 75_000;
   server.headersTimeout = 80_000;
   server.listen(port, () => console.log(`ready on ${port}`));
-  process.once("SIGTERM", async () => {
+  let stopping = false;
+  // Stays registered: without a listener a second signal would end the process at once.
+  process.on("SIGTERM", async () => {
+    if (stopping) return;
+    stopping = true;
     const atMost = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     await Promise.race([drain(), atMost(DRAIN_MS)]);
     await Promise.race([app.close(), atMost(CLEANUP_MS)]);
