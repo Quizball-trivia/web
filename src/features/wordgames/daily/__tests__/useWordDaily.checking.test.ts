@@ -32,4 +32,34 @@ describe("useWordDaily: a reload in the middle of an answer check", () => {
     await waitFor(() => expect(hook.result.current.run?.run.version).toBe(4), { timeout: 5_000 });
     expect(hook.result.current.state?.checkingUntil).toBeNull();
   });
+
+  it("a quiet read takes points that came later, opens no screen, and never gets in the way of a move", async () => {
+    const at = (version: number, over: Partial<WordRunStateBase>) => ({ ...run(version, false), state: { ...run(version, false).state, ranked: true, ...over } });
+    const current = vi.fn(async (): Promise<unknown> => ({ run: null }));
+    const start = vi.fn(async () => at(3, {}));
+    let reply: (value: unknown) => void = () => undefined;
+    const answer = vi.fn(() => new Promise((resolve) => { reply = resolve; }));
+    const api = { boards: vi.fn(async () => ({ days: { [DAY]: 1 } })), current, start, answer } as unknown as WordDailyApi<WordRunStateBase, "right">;
+    const hook = renderHook(() => useWordDaily<WordRunStateBase, "right">({ api, calendar: CALENDAR, locale: "en", initialDay: DAY }));
+    await waitFor(() => expect(hook.result.current.day).toBe(DAY));
+    await act(async () => { await hook.result.current.play(); });
+    act(() => hook.result.current.setView("intro"));
+    current.mockResolvedValue(at(3, { score: 60 }));
+    await act(async () => { await hook.result.current.refresh(); });
+    expect(hook.result.current).toMatchObject({ view: "intro", pending: null, state: { score: 60 } });
+    // A move is on its way: its own reply is the newer copy.
+    const reads = current.mock.calls.length;
+    act(() => { void hook.result.current.answer("x"); });
+    await act(async () => { await hook.result.current.refresh(); });
+    expect(current).toHaveBeenCalledTimes(reads);
+    await act(async () => { reply({ ...at(4, { open: false, done: true, score: 60 }), result: "right" }); });
+    const board = hook.result.current.boardRefresh;
+    current.mockResolvedValue(at(4, { open: false, done: true, score: 145 }));
+    await act(async () => { await hook.result.current.refresh(); });
+    expect(hook.result.current.state?.score).toBe(145);
+    expect(hook.result.current.boardRefresh).toBe(board + 1);
+    current.mockRejectedValue(new TypeError("Failed to fetch"));
+    await act(async () => { await hook.result.current.refresh(); });
+    expect(hook.result.current.notice).toBeNull();
+  });
 });

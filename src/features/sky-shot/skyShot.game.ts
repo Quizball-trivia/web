@@ -17,12 +17,15 @@ export interface SkyShotState extends WordRunStateBase {
   last: { n: number; kind: "ok" | "wrong" | "used" | "unsure"; text: string } | null;
   settled: (SkyShotKickResult & { reason: "found" | "time" }) | null;
   results: SkyShotKickResult[];
+  /** Answers looked up while the player plays on; `points`: what a right one brought. Absent on an older server. */
+  checks?: SkyShotCheck[];
 }
+export interface SkyShotCheck { kick: number; text: string; status: "waiting" | "yes" | "no" | "unsure"; points: number }
 export type SkyShotResult = "ok" | "wrong" | "used" | "unsure" | "locked" | "late";
 export interface SkyShotStreak { current: number; best: number; playedToday: boolean }
 
 const BASE = "/api/v1/sky-shot";
-/** An answer the stored list does not know is read by a model before the server replies (up to ~8 s on the server). */
+/** An answer the stored list does not know is read by a model before the server replies (up to ~6 s on the server; a web search runs in the background). */
 const ANSWER_TIMEOUT_MS = 12_000;
 export const skyShotApi = createWordDailyApi<SkyShotState, SkyShotResult, { day: string; kicks: SkyShotKickResult[] }>(BASE, { answerTimeoutMs: ANSWER_TIMEOUT_MS, guestPracticeToday: true });
 const call = createDailyGameCall(BASE);
