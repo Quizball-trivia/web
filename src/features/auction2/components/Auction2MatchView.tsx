@@ -194,10 +194,12 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
   const beatenSeat = scorerSeat === home ? away : home;
   const after = coming ? scoreAt(script, fixture, goalAt) : score;
   const goalScore: [number, number] = scorerSeat === home ? [after.home, after.away] : [after.away, after.home];
-  const goalKey = coming ? `${fixture.fixtureId}:${coming.event.minute}:${coming.event.extra ?? 0}:${coming.event.seatId}` : '';
+  // (By its place in the match: one side can score twice in the same added minute.)
+  const goalKey = coming ? `${fixture.fixtureId}:${script.highlights.indexOf(coming)}:${coming.event.seatId}` : '';
   const goalArt = kit && coming && coming.event.type === 'goal' && !coming.event.ownGoal && !underReview(coming.event) && !shootout
     && (coming.afterMs - GOAL_SCENE_AFTER_MS) / speed >= 1200 ? pickMoment(scorerSeat?.moments, 'auctionGoal', goalKey) : null;
   const [celebrated, setCelebrated] = useState('');
+  const celebrating = goalArt !== null && celebrated !== goalKey && elapsed >= goalAt;
   const manager = (seat: Auction2Seat | null) => ({
     name: seat?.displayName ?? '', color: colors[seat === home ? 0 : 1],
     look: (seat?.avatarCustomization as AvatarCustomization | null) ?? (seat && seat.seatId === selfSeatId ? selfCustomization : null) ?? randomBotAvatar(seat?.seatId ?? ''),
@@ -392,7 +394,8 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
               animate={{ opacity: 1, scale: 1, rotate: -2 }}
               exit={{ opacity: 0, scale: 0.9 }}
               transition={{ type: 'spring', stiffness: 280, damping: 18 }}
-              className="pointer-events-none absolute inset-x-0 top-4 flex justify-center"
+              // (A small pitch has the two names of the celebration there meanwhile.)
+              className={`pointer-events-none absolute inset-x-0 top-4 flex justify-center ${celebrating ? 'max-sm:invisible' : ''}`}
             >
               <span className="rounded-xl border-2 border-black bg-brand-yellow px-4 py-1.5 text-lg uppercase text-black shadow-2xl sm:text-2xl" style={poppins}>{headline}</span>
             </motion.div>

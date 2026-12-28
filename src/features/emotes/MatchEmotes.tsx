@@ -118,15 +118,18 @@ const TAIL = 15;
 function stageSpot(side: 'me' | 'rival'): { x: number; y: number } | null {
   if (typeof window === 'undefined' || window.innerWidth >= PHONE_MAX) return null;
   const within = (x: number) => Math.min(Math.max(x, PHONE_WIDE / 2 + 8), window.innerWidth - PHONE_WIDE / 2 - 8);
-  const player = document.querySelector<HTMLElement>(`[data-stage-seat="${side === 'me' ? 0 : 1}"]`);
+  const seat = side === 'me' ? 0 : 1;
+  const player = document.querySelector<HTMLElement>(`[data-stage-seat="${seat}"]`);
+  const { left = 0, width = 0, top = 0 } = player?.getBoundingClientRect() ?? {};
+  const plate = document.querySelector(`[data-stage-plate="${seat}"]`)?.getBoundingClientRect();
+  // Over his name, which is over his head.
+  const over = Math.min(top - 10, plate && plate.height > 0 && Math.abs(plate.bottom - top) < 60 ? plate.top - TAIL - 2 : Infinity);
+  const his = width > 0 && over > 190 && top < window.innerHeight ? { x: within(left + width / 2), y: over } : null;
   // (A celebration hides the two in their places while it has them somewhere else.)
-  if (player && player.style.opacity !== '0' && getComputedStyle(player).visibility !== 'hidden') {
-    const { left, width, top } = player.getBoundingClientRect();
-    if (width > 0 && top > 200 && top < window.innerHeight) return { x: within(left + width / 2), y: top - 10 };
-  }
+  if (his && player && player.style.opacity !== '0' && getComputedStyle(player).visibility !== 'hidden') return his;
   const board = document.querySelector('[data-stage-body]')?.getBoundingClientRect();
-  // (With less over the board than the header and a line of three rows take, it stays at the top.)
-  return board && board.top > 235 ? { x: within(window.innerWidth * (side === 'me' ? 0.27 : 0.73)), y: board.top - TAIL - 8 } : null;
+  // (With less over the board than the header and a line of three rows take, it comes from where he stood: never over the score.)
+  return board && board.top > 235 ? { x: within(window.innerWidth * (side === 'me' ? 0.27 : 0.73)), y: board.top - TAIL - 8 } : his;
 }
 
 /** One of them. On a phone's stage it goes with its player. */
@@ -136,12 +139,14 @@ function Said({ entry, side, left, onStage, covered, onMute }: { entry: ShownEmo
   const [spot, setSpot] = useState(() => (onStage ? stageSpot(side) : null));
   const at = covered ? null : spot;
   const box = useRef<HTMLDivElement>(null);
-  const follows = at !== null;
+  const follows = onStage && !covered;
+  const placed = at !== null;
   useEffect(() => {
     if (!follows) return;
     let frame = 0;
     const follow = () => {
       const now = stageSpot(side);
+      if (now && !placed) setSpot(now);
       // (Off the picture for a moment, under a celebration: it waits where it was.)
       if (now && box.current) { box.current.style.left = `${now.x.toFixed(1)}px`; box.current.style.top = `${now.y.toFixed(1)}px`; }
       frame = requestAnimationFrame(follow);
@@ -150,7 +155,7 @@ function Said({ entry, side, left, onStage, covered, onMute }: { entry: ShownEmo
     const turned = () => setSpot(stageSpot(side));
     window.addEventListener('resize', turned);
     return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', turned); };
-  }, [follows, side]);
+  }, [follows, placed, side]);
   return (
     <div
       ref={box}

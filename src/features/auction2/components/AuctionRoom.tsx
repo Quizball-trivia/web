@@ -377,7 +377,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         // (A long line at the end of the row stays on the screen.)
         const half = react.offsetWidth / 2 + 6;
         // (In the celebration he stands at the front, under the name it gives him.)
-        const tag = stage.current.cut && (won || live.current.runnerUp === index) ? live.current.tags?.[won === (live.current.winner < live.current.runnerUp) ? 'player' : 'opponent'] : null;
+        const tag = said && stage.current.cut && (won || live.current.runnerUp === index) ? live.current.tags?.[won === (live.current.winner < live.current.runnerUp) ? 'player' : 'opponent'] : null;
         const plateBox = tag?.getBoundingClientRect();
         const roomBox = plateBox && root.current?.getBoundingClientRect();
         const over = plateBox && roomBox ? { x: plateBox.left - roomBox.left + plateBox.width / 2, y: plateBox.top - roomBox.top - 6 } : null;
@@ -695,8 +695,8 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             animate={{ opacity: 1, scale: 1, rotate: -8 }}
             exit={{ opacity: 0 }}
             transition={{ delay: lot.resolution === 'unsold' ? 0 : 0.7, type: 'spring', stiffness: 520, damping: 22 }}
-            className="pointer-events-none absolute inset-x-0 top-[44%] z-40 flex justify-center [@media(max-height:700px)]:in-data-cut:invisible"
-            // (Over the celebration, not on it. A short screen has no room for both: there it is back once the two are done.)
+            className="pointer-events-none absolute inset-x-0 top-[44%] z-40 flex justify-center [@media(max-height:700px)]:in-data-cut:top-[56%]! [@media(max-height:500px)]:in-data-cut:invisible"
+            // (Over the celebration, not on it. A short screen has its room on the floor under the two.)
             style={{ paddingRight: insetRight, ...(celebration ? { top: insetTop + 6 } : {}) }}
           >
             <span
@@ -717,7 +717,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             animate={{ opacity: 1, scale: 1, rotate: 4 }}
             exit={{ opacity: 0 }}
             transition={{ delay: 1.05, type: 'spring', stiffness: 520, damping: 20 }}
-            className="pointer-events-none absolute inset-x-0 top-[calc(44%_+_3.5rem)] z-40 flex justify-center @2xl:top-[calc(44%_+_5rem)] [@media(max-height:700px)]:in-data-cut:invisible"
+            className="pointer-events-none absolute inset-x-0 top-[calc(44%_+_3.5rem)] z-40 flex justify-center @2xl:top-[calc(44%_+_5rem)] [@media(max-height:700px)]:in-data-cut:top-[calc(56%_+_3.25rem)]! [@media(max-height:500px)]:in-data-cut:invisible"
             style={{ paddingRight: insetRight, ...(celebration ? { top: `calc(${insetTop + 6}px + 3.5rem)` } : {}) }}
             data-auction-verdict={verdict}
           >
