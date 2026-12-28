@@ -697,7 +697,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             animate={{ opacity: 1, scale: 1, rotate: -8 }}
             exit={{ opacity: 0 }}
             transition={{ delay: lot.resolution === 'unsold' ? 0 : 0.7, type: 'spring', stiffness: 520, damping: 22 }}
-            className="pointer-events-none absolute inset-x-0 top-[var(--stamp-top,44%)] z-40 flex justify-center [@media(max-height:700px)]:in-data-cut:top-[56%]! [@media(max-height:700px)]:@2xl:in-data-cut:top-2.5! [@media(max-height:500px)]:in-data-cut:invisible"
+            className="pointer-events-none absolute inset-x-0 top-[var(--stamp-top,44%)] z-40 flex justify-center [@media(max-height:700px)]:in-data-cut:top-[56%]! [@media(max-height:700px)]:@2xl:in-data-cut:top-2.5!"
             // (A short phone has its room on the floor under the two of the celebration; a low laptop only over their names.)
             style={{ right: insetRight, ...stampTop }}
           >
@@ -719,7 +719,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             animate={{ opacity: 1, scale: 1, rotate: 4 }}
             exit={{ opacity: 0 }}
             transition={{ delay: 1.05, type: 'spring', stiffness: 520, damping: 20 }}
-            className="pointer-events-none absolute inset-x-0 top-[calc(var(--stamp-top,44%)_+_3.5rem)] z-40 flex justify-center @2xl:top-[calc(var(--stamp-top,44%)_+_5rem)] [@media(max-height:700px)]:in-data-cut:top-[calc(56%_+_3.25rem)]! [@media(max-height:700px)]:@2xl:in-data-cut:top-[4.5rem]! [@media(max-height:500px)]:in-data-cut:invisible"
+            className="pointer-events-none absolute inset-x-0 top-[calc(var(--stamp-top,44%)_+_3.5rem)] z-40 flex justify-center @2xl:top-[calc(var(--stamp-top,44%)_+_5rem)] [@media(max-height:700px)]:in-data-cut:top-[calc(56%_+_3.25rem)]! [@media(max-height:700px)]:@2xl:in-data-cut:top-[4.5rem]!"
             style={{ right: insetRight, ...stampTop }}
             data-auction-verdict={verdict}
           >
