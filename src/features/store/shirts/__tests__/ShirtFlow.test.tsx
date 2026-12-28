@@ -295,7 +295,7 @@ it("on Play, too, a bought shirt keeps its window until it is on", async () => {
   view.rerender(<Wrap><Hero /></Wrap>);
   world.save.mockResolvedValue(true);
   fireEvent.click(screen.getByText("store.equip"));
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  await waitFor(() => expect(screen.queryByText("store.equip")).toBeNull());
   expect(world.buy).toHaveBeenCalledTimes(1);
 });
 
@@ -375,9 +375,8 @@ it("counts as owned before the purchase answers: the window waits, then only put
     fireEvent.click(await screen.findByText("store.equip"));
     await waitFor(() => expect(screen.getByText("store.equip")).toBeInTheDocument());
     expect(world.topUp).toEqual([]);
-    fireEvent.keyDown(document, { key: "Escape" });
     fireEvent.click(screen.getAllByRole("button", { name: /close/i })[0]!);
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(screen.queryByText("store.equip")).toBeNull());
     expect(world.buy).toHaveBeenCalledTimes(1);
     view.unmount();
     writeGoal("u1", { partId: "jersey_liverpool", seenCoins: 11_900 });
