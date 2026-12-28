@@ -113,8 +113,10 @@ const PHONE_MAX = 640;
 /** The widest a line gets on a phone (EmoteBubble), and its tail. */
 const PHONE_WIDE = 136;
 const TAIL = 15;
-/** The room a line of three rows needs. */
-const UNDER = 90;
+/** How far the mute button hangs under the rival's bubble. */
+const MUTE = 24;
+/** What a tap may never miss for a bubble or its mute button: they are measured against these. */
+const CONTROLS = '[data-prove-it], [data-grid-anchor="hud-actions"], [data-draw-offer]';
 
 /** A middle for something this wide that keeps all of it on the screen. */
 const within = (x: number, wide: number) => Math.min(Math.max(x, wide / 2 + 8), window.innerWidth - wide / 2 - 8);
@@ -125,31 +127,50 @@ const SHEETS = '[data-grid-verdict], [role="dialog"][aria-modal="true"]';
 /** Where a player's words are on a phone's stage now, and which way they point. */
 interface Spot { x: number; y: number; tail: 'up' | 'down' | 'none' }
 
+interface Size { wide: number; high: number }
+/** Before the first one is measured. */
+const USUAL: Size = { wide: PHONE_WIDE, high: 66 };
+
+/** On the screen, clear of the bar at the top and of every control. */
+function free(spot: Spot, side: 'me' | 'rival', { wide, high }: Size): boolean {
+  const x = within(spot.x, wide);
+  const top = spot.tail === 'down' ? spot.y - high : spot.y;
+  const bottom = top + high + (side === 'rival' ? MUTE : 0);
+  if (top < 60 || bottom > window.innerHeight) return false;
+  return ![...document.querySelectorAll(CONTROLS)].some((control) => {
+    const box = control.getBoundingClientRect();
+    return box.width > 0 && box.top < bottom + 4 && box.bottom > top - 4 && box.left < x + wide / 2 + 8 && box.right > x - wide / 2 - 8;
+  });
+}
+
 /**
  * On the grass under his feet: over his head they would lie on the board's clues or on his name (also while a celebration
- * has him somewhere else). Over his head all the same while "Prove it" stands there: a tap on that must not land on them.
- * On a flat stage: over the board, or under it where the score is close above and there is room.
+ * has him somewhere else). Over his head all the same where a control is under him.
+ * On a flat stage: over the board, or under it where the score is close above. No free place: the top corner.
  */
-function stageSpot(side: 'me' | 'rival'): Spot | null {
+function stageSpot(side: 'me' | 'rival', size: Size): Spot | null {
   if (typeof window === 'undefined' || window.innerWidth >= PHONE_MAX || document.querySelector(SHEETS)) return null;
   const { left = 0, width = 0, top = 0, bottom = 0 } = document.querySelector(`[data-stage-seat="${side === 'me' ? 0 : 1}"]`)?.getBoundingClientRect() ?? {};
+  let places: Spot[];
   if (width > 0 && top > 190 && bottom < window.innerHeight - 40) {
-    const proveIt = document.querySelector('[data-prove-it]')?.getBoundingClientRect();
-    return proveIt && proveIt.top < bottom + UNDER && proveIt.bottom > bottom
-      ? { x: left + width / 2, y: top - 10, tail: 'down' }
-      : { x: left + width / 2, y: bottom + TAIL + 3, tail: 'up' };
+    const x = left + width / 2;
+    places = [{ x, y: bottom + TAIL + 3, tail: 'up' }, { x, y: top - 10, tail: 'down' }];
+  } else {
+    const board = document.querySelector('[data-grid-anchor="board"]')?.getBoundingClientRect();
+    if (!board) return null;
+    const x = window.innerWidth * (side === 'me' ? 0.27 : 0.73);
+    const over: Spot = { x, y: board.top - TAIL - 8, tail: 'down' };
+    const under: Spot = { x, y: board.bottom + 8, tail: 'none' };
+    places = board.top > 235 ? [over, under] : [under, over];
   }
-  const board = document.querySelector('[data-grid-anchor="board"]')?.getBoundingClientRect();
-  if (!board) return null;
-  const x = window.innerWidth * (side === 'me' ? 0.27 : 0.73);
-  return board.top > 235 || board.bottom + UNDER > window.innerHeight ? { x, y: board.top - TAIL - 8, tail: 'down' } : { x, y: board.bottom + 8, tail: 'none' };
+  return places.find((spot) => free(spot, side, size)) ?? null;
 }
 
 /** One of them. On a phone's stage it goes with its player. */
 function Said({ entry, side, left, onStage, covered, onMute }: { entry: ShownEmote; side: 'me' | 'rival'; left: boolean; onStage: boolean; covered: boolean; onMute: () => void }) {
   const { t } = useLocale();
   const [px] = useState(() => (typeof window === 'undefined' ? 150 : Math.round(Math.min(window.innerWidth * 0.3, 190))));
-  const [spot, setSpot] = useState(() => (onStage ? stageSpot(side) : null));
+  const [spot, setSpot] = useState(() => (onStage ? stageSpot(side, USUAL) : null));
   const at = covered ? null : spot;
   const box = useRef<HTMLDivElement>(null);
   const follows = onStage && !covered;
@@ -158,7 +179,8 @@ function Said({ entry, side, left, onStage, covered, onMute }: { entry: ShownEmo
     if (!follows) return;
     let frame = 0;
     const follow = () => {
-      const now = stageSpot(side);
+      const bubble = box.current?.firstElementChild as HTMLElement | null | undefined;
+      const now = stageSpot(side, bubble ? { wide: bubble.offsetWidth, high: bubble.offsetHeight } : USUAL);
       if ((now?.tail ?? null) !== tail) setSpot(now);
       else if (now && box.current) { box.current.style.left = `${within(now.x, box.current.offsetWidth).toFixed(1)}px`; box.current.style.top = `${now.y.toFixed(1)}px`; }
       frame = requestAnimationFrame(follow);
@@ -188,7 +210,8 @@ function Said({ entry, side, left, onStage, covered, onMute }: { entry: ShownEmo
         {side === 'me' && isEmoteLine(entry.kind) && <span className={at ? 'absolute left-0 top-full' : 'block'}><LanguageNote className={at && at.tail !== 'down' ? 'mt-1.5' : 'mt-5'} /></span>}
         {side === 'rival' && (
           <button type="button" onClick={onMute} aria-label={t('emotes.mute')} title={t('emotes.mute')}
-            className="pointer-events-auto absolute -bottom-6 -right-1 grid size-9 place-items-center rounded-full border-2 border-white/20 bg-black/80 text-white">
+            // In a phone's corner on its upper edge: the skip and the draw are right below.
+            className={cn('pointer-events-auto absolute -bottom-6 -right-1 grid size-9 place-items-center rounded-full border-2 border-white/20 bg-black/80 text-white', onStage && !at && 'max-sm:-left-3 max-sm:-top-1.5 max-sm:bottom-auto max-sm:right-auto')}>
             <MessageSquareOff className="size-4" aria-hidden />
           </button>
         )}

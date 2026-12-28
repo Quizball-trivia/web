@@ -1511,6 +1511,7 @@ export function DrawOfferPrompt({ copy, pending, onRespond }: { copy: FootballGr
       exit={{ opacity: 0, y: 12 }}
       role="dialog"
       aria-live="assertive"
+      data-draw-offer
       className="mt-3 rounded-2xl border-2 border-brand-orange bg-brand-orange/10 p-3 text-center"
     >
       <p className="font-poppins text-sm font-black uppercase tracking-wide text-brand-orange">{copy.drawOfferTitle}</p>
