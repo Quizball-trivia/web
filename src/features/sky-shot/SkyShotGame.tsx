@@ -11,7 +11,7 @@ import "@/styles/application-utilities.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUp, CalendarDays, Flame, Pause, Trophy, X } from "lucide-react";
+import { ArrowUp, CalendarDays, Flame, Loader2, Pause, Trophy, X } from "lucide-react";
 import { SignInLink } from "@/features/marketing/public/PublicLinks";
 import { SIGN_UP_PATH } from "@/lib/seo/public-game-runtime";
 import { ACCOUNT_MISMATCH, fetchRewards, type StreakPay } from "@/features/rewards/rewards.api";
@@ -35,7 +35,7 @@ import { SkyShotBoard } from "./SkyShotBoard";
 import { skyShotBoardScores } from "./skyShot.board";
 import { ExitButton, SkyShotEnd, useWideScreen } from "./SkyShotEnd";
 import { skyShotCopy } from "./skyShot.copy";
-import { loadSkyShotStreak, skyShotApi, type SkyShotPrompt, type SkyShotResult, type SkyShotState, type SkyShotStreak } from "./skyShot.game";
+import { loadSkyShotStreak, skyShotApi, type SkyShotCheck, type SkyShotPrompt, type SkyShotResult, type SkyShotState, type SkyShotStreak } from "./skyShot.game";
 import { formatAltitude, heightOfScore, metresAt, shareRow, SKY_SHOT_CALENDAR, TIER_EMOJI, TOP_Y } from "./skyShot.logic";
 import type { SkyShotKick } from "./SkyShotScene";
 
@@ -90,6 +90,10 @@ function useNextDayCountdown(active: boolean) {
   return active ? left : null;
 }
 
+/** While an answer is looked up in the background the run is read this often. */
+const CHECK_POLL_MS = 2_500;
+const LATE_POINTS_MS = 4_500;
+
 const GLASS = "border border-white/15 bg-skyshot-night/70 backdrop-blur-md";
 const CTA = "flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-yellow text-base font-bold uppercase text-black transition-colors hover:brightness-105 active:brightness-95 disabled:opacity-50";
 
@@ -136,6 +140,13 @@ function Sheet({ children, onClose, closeLabel, tall = false }: { children: Reac
   );
 }
 
+/** A kick without points whose answers are still being looked up: the points may yet come. */
+function StillChecking({ checks, kick, label }: { checks: readonly SkyShotCheck[]; kick: number; label: (text: string) => string }) {
+  return checks.filter((check) => check.kick === kick && check.status === "waiting").map((check) => (
+    <p key={check.text} className="mt-2 flex items-center gap-2 text-sm font-bold text-brand-yellow" data-sky-shot-later><Loader2 className="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />{label(check.text)}</p>
+  ));
+}
+
 export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   locale: string; onExit: () => void; onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void; initialDay?: string | null; onDay?: (day: string, newest: boolean) => void;
 }) {
@@ -155,6 +166,30 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const member = daily.owner !== "guest";
   const now = useServerNow(Boolean(state?.open), daily.clock);
   const busy = daily.pending !== null;
+  // Answers looked up while the player plays on: the run is read quietly until each of them has its verdict.
+  const checks = useMemo(() => state?.checks ?? [], [state?.checks]);
+  const awaiting = checks.some((check) => check.status === "waiting");
+  const refresh = useRef(daily.refresh);
+  useEffect(() => { refresh.current = daily.refresh; });
+  useEffect(() => {
+    if (!awaiting) return;
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void refresh.current(); }, CHECK_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [awaiting]);
+  // Points that came for a kick already behind the player are announced; on the kick itself the ball flies.
+  const checksSeen = useRef<{ run: string; checks: readonly SkyShotCheck[] } | null>(null);
+  const [lateQueue, setLateQueue] = useState<ReadonlyArray<{ run: string; key: string; text: string; points: number }>>([]);
+  const checksRun = run?.run.id;
+  const latePoints = lateQueue.find((late) => late.run === checksRun) ?? null;
+  const kickOnScreen = view === "play" ? state?.kick : null;
+  useEffect(() => {
+    if (!checksRun) return;
+    const before = checksSeen.current;
+    checksSeen.current = { run: checksRun, checks };
+    if (before?.run !== checksRun) return;
+    const came = checks.filter((check) => check.points > 0 && check.kick !== kickOnScreen && before.checks.some((old) => old.status === "waiting" && old.kick === check.kick && old.text === check.text));
+    if (came.length > 0) setLateQueue((queue) => [...queue, ...came.map((check) => ({ run: checksRun, key: `${check.kick}:${check.text}`, text: check.text, points: check.points }))]);
+  }, [checksRun, checks, kickOnScreen]);
   const number = day ? puzzleNumber(SKY_SHOT_CALENDAR, day) : null;
 
   // The scene's code and the footballer model start loading at once, so the first prompt's clock is not spent on them.
@@ -210,6 +245,11 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   }, [justFinished, runId, owner]);
   const readyMoment = streakMoment && streakMoment.run === runId ? streakMoment.data : null;
   const momentOpen = momentRun !== null && momentRun === runId && readyMoment !== null;
+  useEffect(() => {
+    if (!latePoints || momentOpen) return;
+    const timer = window.setTimeout(() => setLateQueue((queue) => queue.filter((late) => late !== latePoints)), LATE_POINTS_MS);
+    return () => window.clearTimeout(timer);
+  }, [latePoints, momentOpen]);
   const closeMoment = () => {
     if (runId) markSeen(`finish:sky_shot:${runId}`);
     setMomentRun(null);
@@ -244,10 +284,13 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const status = state?.done ? "done" : state && (state.kick > 0 || state.open || state.settled) ? "started" : "new";
 
   // What the scene plays. The climb is one journey: while playing, the ball waits where the run's score has taken it and
-  // the settled kick climbs on from there; on the end screen the whole climb is flown once more, from the grass.
+  // the settled kick climbs on from there; on the end screen the whole climb is flown once more, from the grass (and
+  // again, higher, when points come late).
   const settled = state?.settled ?? null;
   const playing = view === "play" && state !== null && (!state.done || settled !== null);
-  const kickKey = !run || !state ? null : playing ? (settled ? `${run.run.id}:${state.kick}` : null) : view === "end" && state.done ? `${run.run.id}:end` : null;
+  // A kick lost to the clock that a late verdict brings back is flown after all: it is another kick for the scene.
+  const cameLate = checks.some((check) => check.kick === state?.kick && check.points > 0);
+  const kickKey = !run || !state ? null : playing ? (settled ? `${run.run.id}:${state.kick}${cameLate ? ":late" : ""}` : null) : view === "end" && state.done ? `${run.run.id}:end:${state.score}` : null;
   const banked = playing && state ? state.score - (settled?.points ?? 0) : 0;
   const kickPoints = playing ? settled?.points ?? 0 : state?.score ?? 0;
   const kick = useMemo<SkyShotKick | null>(() => (kickKey ? { key: kickKey, points: kickPoints } : null), [kickKey, kickPoints]);
@@ -302,6 +345,15 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const note = lockLeft > 0 ? g.locked(Math.ceil(lockLeft / 1000)) : busy || resumedCheck ? g.sending : daily.notice === "connection" ? d.notices.connection : null;
   const canType = Boolean(state?.open) && note === null;
   useEffect(() => { if (canType) input.current?.focus({ preventScroll: true }); }, [canType, state?.kick]);
+  // What the last answer came to: one that was looked up meanwhile has its verdict in `checks`.
+  const last = state?.last ?? null;
+  const lastCheck = last?.kind === "unsure" ? checks.find((check) => check.kick === state?.kick && check.text === last.text) : undefined;
+  const lastNote = !last || last.kind === "ok" ? null
+    : lastCheck?.status === "waiting" ? { tone: "checking" as const, text: g.checkingOn(last.text) }
+    : last.kind === "used" ? { tone: "bad" as const, text: g.used(last.text) }
+    : last.kind === "wrong" || lastCheck?.status === "no" ? { tone: "bad" as const, text: g.wrong(last.text) }
+    : { tone: "open" as const, text: g.unsure(last.text) };
+  const alsoWaiting = checks.filter((check) => check !== lastCheck && check.kick === state?.kick && check.status === "waiting");
   const submit = () => {
     if (!draft.trim() || !canType) return;
     const sent = { key: promptKey, text: draft };
@@ -416,13 +468,18 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
               <AnimatePresence mode="wait">
                 {(busy && sentAt) || resumedCheck ? (
                   <AnswerCheck key="checking" text={busy && sentAt > 0 ? sentText : ""} copy={g} immediate={resumedCheck} notice={offline ? d.notices.connection : null} />
-                ) : state.last && state.last.kind !== "ok" && (
-                  <motion.p key={state.last.n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, x: [0, -8, 8, -4, 0] }} exit={{ opacity: 0 }}
-                    className={cn("mx-auto w-fit rounded-full px-4 py-1 text-sm font-black shadow-lg", state.last.kind === "unsure" ? "bg-brand-yellow text-black" : "bg-brand-red-soft text-white")}>
-                    {state.last.kind === "used" ? g.used(state.last.text) : state.last.kind === "unsure" ? g.unsure(state.last.text) : g.wrong(state.last.text)}
+                ) : last && lastNote && (
+                  <motion.p key={`${last.n}:${lastNote.tone}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, x: lastNote.tone === "checking" ? 0 : [0, -8, 8, -4, 0] }} exit={{ opacity: 0 }} data-sky-shot-note={lastNote.tone}
+                    className={cn("mx-auto flex w-fit items-center gap-2 rounded-3xl px-4 py-1 text-sm font-black shadow-lg", lastNote.tone === "bad" ? "bg-brand-red-soft text-white" : lastNote.tone === "checking" ? "bg-white text-black" : "bg-brand-yellow text-black")}>
+                    {lastNote.tone === "checking" && <Loader2 className="size-4 shrink-0 animate-spin text-brand-blue motion-reduce:animate-none" aria-hidden />}{lastNote.text}
                   </motion.p>
                 )}
               </AnimatePresence>
+              {alsoWaiting.length > 0 && (
+                <p className="mt-1.5 flex flex-wrap justify-center gap-1.5" data-sky-shot-waiting>
+                  {alsoWaiting.map((check) => <span key={check.text} className="flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-0.5 text-xs font-bold"><Loader2 className="size-3 animate-spin motion-reduce:animate-none" aria-hidden /><bdi>{check.text}</bdi></span>)}
+                </p>
+              )}
             </div>
             <form onSubmit={(e) => { e.preventDefault(); submit(); }} className={cn(GLASS, "flex items-center gap-2 rounded-full p-2 shadow-2xl shadow-black/50")}>
               <input ref={input} value={draft} disabled={!canType} onChange={(e) => setDraft(e.target.value.slice(0, 60))} autoComplete="off" autoCapitalize="words" autoCorrect="off" spellCheck={false} enterKeyHint="send"
@@ -444,6 +501,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
                 <p className="text-xs font-bold text-white/55">{promptText(settled.prompt)}</p>
                 <p className="mt-1 text-xl font-black leading-tight" style={poppins}>{settled.found ?? g.missLine}</p>
                 {tier !== null && <p className="mt-1 text-sm text-white/70">{g.tierLines[tier]}</p>}
+                {tier === null && <StillChecking checks={checks} kick={state.kick} label={g.checkingLater} />}
                 {settled.obvious && (
                   <>
                     <p className="mt-4 text-[11px] font-black uppercase tracking-[0.18em] text-white/55">{TIER_EMOJI[0]} {g.obvious}</p>
@@ -563,6 +621,14 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
       <div className="pointer-events-none absolute inset-0">
         <div className="relative mx-auto flex h-full max-w-lg flex-col px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-[max(env(safe-area-inset-top),12px)]">{momentOpen ? null : hud}</div>
       </div>
+      <AnimatePresence mode="wait">
+        {latePoints && !momentOpen && (
+          <motion.p key={latePoints.key} role="status" initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} data-sky-shot-late={latePoints.points}
+            className="pointer-events-none absolute inset-x-4 top-[max(env(safe-area-inset-top),12px)] z-50 mx-auto mt-14 flex w-fit max-w-full items-center gap-2 rounded-3xl bg-brand-green px-4 py-2 text-sm font-black text-white shadow-2xl shadow-black/40" style={poppins}>
+            <span className="min-w-0 [overflow-wrap:anywhere]">{g.wasRight(latePoints.text)}</span><span className="shrink-0 rounded-full bg-brand-yellow px-2.5 py-0.5 tabular-nums text-black">+{latePoints.points}</span>
+          </motion.p>
+        )}
+      </AnimatePresence>
       {/* Longshot done: the streak ticks up over the sky, before the result and the ranking. */}
       <AnimatePresence>
         {momentOpen && readyMoment && <StreakMoment key="streak" data={readyMoment} over="scene" onClose={closeMoment} />}

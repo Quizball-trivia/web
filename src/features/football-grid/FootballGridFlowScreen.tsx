@@ -1982,6 +1982,7 @@ export function GridResultHero({
   myScore,
   theirScore,
   scoreLabel,
+  children,
 }: {
   copy: FootballGridCopy;
   title: string;
@@ -1996,6 +1997,8 @@ export function GridResultHero({
   theirScore: number;
   /** What the score counts, when it is not the squares of one board. */
   scoreLabel?: string | null;
+  /** What to do next, right under the score and before Add friend. */
+  children?: ReactNode;
 }) {
   return (
     <>
@@ -2022,6 +2025,7 @@ export function GridResultHero({
       >
         {scoreLabel && <p className="mt-1.5 text-center text-xs font-bold text-white/70">{scoreLabel}</p>}
       </ResultSeats>
+      {children}
       {friendTargetId && (
         <div className="mt-2 flex justify-end">
           <AddOpponentFriendButton opponentId={friendTargetId} opponentUsername={opponentName} />
@@ -3583,7 +3587,7 @@ export function FootballGridFlowScreen() {
     const rematchPending = grid.rematch?.status === 'pending';
     const accepted = Boolean(grid.rematch?.acceptedUserIds.includes(selfUserId));
     return (
-      <FriendlyStage players={stagePlayers} winner={grid.state.winnerUserId ?? null}>
+      <>
       {emotesFor(grid.completed.matchId, (seriesDone ? seriesDone.winnerUserId === selfUserId : won) ? 'won' : 'lost')}
       <main className="min-h-dvh overflow-y-auto bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 py-10 text-white" style={GRID_BACKGROUND_STYLE}>
         <div className="mx-auto max-w-3xl text-center font-poppins">
@@ -3606,18 +3610,19 @@ export function FootballGridFlowScreen() {
                 && ((source === 'matchmaking' && !rejoining) || grid.capabilities.guestsChecked === true))}
             myScore={myClaims}
             theirScore={theirClaims}
-          />
-          {/* First thing under the score: the offer runs out while the players read what the match paid and the boards. */}
-          {rematchPending && (
-            <GridRematchOffer
-              accepted={accepted}
-              clock={{ deadlineAt: grid.rematch?.expiresAt ?? null, serverTimeOffsetMs: grid.serverTimeOffsetMs }}
-              copy={copy}
-              locale={locale}
-              onAccept={grid.actions.acceptRematch}
-              onDecline={grid.actions.declineRematch}
-            />
-          )}
+          >
+            {/* First thing under the score: the offer runs out while the players read what the match paid and the boards. */}
+            {rematchPending && (
+              <GridRematchOffer
+                accepted={accepted}
+                clock={{ deadlineAt: grid.rematch?.expiresAt ?? null, serverTimeOffsetMs: grid.serverTimeOffsetMs }}
+                copy={copy}
+                locale={locale}
+                onAccept={grid.actions.acceptRematch}
+                onDecline={grid.actions.declineRematch}
+              />
+            )}
+          </GridResultHero>
           {gridRank && <RankResultPanel className="mx-auto my-4 max-w-md" result={gridRank} locale={locale} returnTo="/tic-tac-toe" />}
           {grid.completed.rewards && (
             <GridRewards
@@ -3655,7 +3660,7 @@ export function FootballGridFlowScreen() {
           </div>
         </div>
       </main>
-      </FriendlyStage>
+      </>
     );
   }
 

@@ -96,6 +96,16 @@ describe('matchmade grid results', () => {
     expect(screen.getByRole('button', { name: /request sent/i })).toBeDisabled();
   });
 
+  it('puts what comes next before Add friend', () => {
+    render(<QueryClientProvider client={new QueryClient()}>
+      <GridResultHero copy={copy} title="Win" tone="win" selfName="Me" selfCustomization={{ base: 'a' }}
+        opponentName="Rival" opponentCustomization={{ base: 'b' }} myScore={3} theirScore={2} friendTargetId="opp">
+        <button type="button">Again</button>
+      </GridResultHero>
+    </QueryClientProvider>);
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['Again', expect.stringMatching(/add friend/i)]);
+  });
+
   it('requires permission, a played match and a matching opponent', () => {
     expect(gridFriendTarget(completed, opponent, 'me', false)).toBeUndefined();
     expect(gridFriendTarget(completed, null, 'me', true)).toBeUndefined();
