@@ -79,7 +79,7 @@ export function EmoteLayer({ matchId, contest, place, selfUserId, owned, shown, 
       {one('me')}
       {one('rival')}
       {(owned.length > 0 || muted) && (
-        <div ref={root} className={cn('fixed z-[77]', buttonOnTop ? 'left-14 top-3 md:left-4 md:top-[calc(env(safe-area-inset-top,0px)+64px)]' : ['left-3 sm:left-4 sm:top-[calc(env(safe-area-inset-top,0px)+64px)]', onStage ? 'top-[calc(env(safe-area-inset-top,0px)+50px)]' : 'top-[calc(env(safe-area-inset-top,0px)+60px)]'])}>
+        <div ref={root} className={cn('fixed z-[77]', buttonOnTop ? 'left-14 top-3 tall:md:left-4 tall:md:top-[calc(env(safe-area-inset-top,0px)+64px)]' : ['left-3 sm:left-4 sm:top-[calc(env(safe-area-inset-top,0px)+64px)]', onStage ? 'top-[calc(env(safe-area-inset-top,0px)+50px)]' : 'top-[calc(env(safe-area-inset-top,0px)+60px)]'])}>
           <button
             type="button"
             onClick={() => (owned.length > 0 ? setOpen((value) => !value) : setMuted(false))}
@@ -94,7 +94,7 @@ export function EmoteLayer({ matchId, contest, place, selfUserId, owned, shown, 
           <AnimatePresence>
             {open && owned.length > 0 && (
               <motion.div
-                className={cn('absolute top-full mt-2 w-[min(320px,calc(100vw-24px))] origin-top-left', buttonOnTop ? '-left-11 md:left-0' : 'left-0')}
+                className={cn('absolute top-full mt-2 w-[min(320px,calc(100vw-24px))] origin-top-left', buttonOnTop ? '-left-11 tall:md:left-0' : 'left-0')}
                 initial={{ opacity: 0, scale: 0.9, y: -6 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.12 } }}
               >
                 <EmoteTray owned={owned} place={place} matchId={contest ?? matchId} onSend={(kind) => { const sent = onSend(kind); if (sent !== false) setOpen(false); return sent; }}

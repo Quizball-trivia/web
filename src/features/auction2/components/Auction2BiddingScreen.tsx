@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject, type Reac
 import { AnimatePresence, motion } from 'motion/react';
 import { Bot, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardList, SmilePlus, Users, X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
+import { useSideways } from '@/hooks/useSideways';
 import { useMutedEmotes } from '@/features/emotes/mute';
 import type { AvatarCustomization } from '@/types/game';
 import { formatMoney } from '@/features/auction/data';
@@ -135,7 +136,9 @@ function BiddingRoom({
   // How much of the room the controls cover, so the room can frame itself in the rest.
   const dockRef = useRef<HTMLDivElement>(null);
   const roomRef = useRef<HTMLDivElement>(null);
-  const [insets, setInsets] = useState({ controls: 0, strip: 0, width: 0, height: 0 });
+  const [insets, setInsets] = useState({ controls: 0, strip: 0, width: 0, height: 0, side: 0 });
+  // A phone held sideways: the controls stand beside the room, which gets the whole height.
+  const sideways = useSideways();
   useEffect(() => {
     if (!webgl) return;
     const measure = () => {
@@ -143,12 +146,13 @@ function BiddingRoom({
       // The squad strip is counted apart: whether the squad fits beside the room must not depend on the strip it would replace.
       const stripEl = dockRef.current?.querySelector<HTMLElement>('[data-squad-strip]');
       const stripHeight = stripEl ? stripEl.offsetHeight + SQUAD_STRIP_GAP : 0;
-      const height = (dockRef.current?.offsetHeight ?? 0) - stripHeight;
+      const height = sideways ? 0 : (dockRef.current?.offsetHeight ?? 0) - stripHeight;
+      const side = sideways ? dockRef.current?.offsetWidth ?? 0 : 0;
       const roomHeight = roomRef.current?.clientHeight ?? 0;
       // The controls come and go with the manager's turn; the room is framed for the tallest they get, so it never moves.
       setInsets((old) => {
         const controls = old.width === width ? Math.max(old.controls, height) : height;
-        return old.controls === controls && old.strip === stripHeight && old.width === width && old.height === roomHeight ? old : { controls, strip: stripHeight, width, height: roomHeight };
+        return old.controls === controls && old.strip === stripHeight && old.width === width && old.height === roomHeight && old.side === side ? old : { controls, strip: stripHeight, width, height: roomHeight, side };
       });
     };
     const observer = new ResizeObserver(measure);
@@ -156,7 +160,7 @@ function BiddingRoom({
     if (roomRef.current) observer.observe(roomRef.current);
     window.addEventListener('resize', measure);
     return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
-  }, [webgl]);
+  }, [webgl, sideways]);
   const low = insets.height < 480;
   // A laptop: too low for the squad on the wall, wide enough to keep it beside the room. Only a phone has to open it.
   const beside = wallSquadShown ? null : squadBeside(insets.width, insets.height - insets.controls, state.seats.length);
@@ -271,7 +275,7 @@ function BiddingRoom({
             selfCustomization={selfCustomization}
             viewSeatId={viewedSeat?.seatId ?? null}
             onView={(seatId) => { onView(seatId); showSquad(); }}
-            insetRight={beside?.inset ?? 0}
+            insetRight={beside?.inset ?? insets.side}
             insetBottom={insets.controls + insets.strip}
             insetStrip={insets.strip}
             // On a narrow screen the header and the clock; on a wider one the clock is in the controls and the boards may reach the top.
@@ -284,7 +288,7 @@ function BiddingRoom({
           />
         </div>
 
-        <div inert={sheetOpen} style={beside ? { right: beside.inset } : undefined} className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/70 to-transparent px-14 pb-10 @3xl:pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/80">
+        <div inert={sheetOpen} style={beside || insets.side ? { right: beside?.inset ?? insets.side } : undefined} className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/70 to-transparent px-14 pb-10 @3xl:pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/80">
           <div className="flex items-center justify-between gap-2">
             <div className="hidden min-w-0 @xl:block">
               <p className="truncate text-xs uppercase tracking-wide @2xl:text-sm" style={poppins}>{categoryTitle ?? t('auction2.title')}</p>
@@ -321,9 +325,11 @@ function BiddingRoom({
         {/* A manager dropped, came back or left: said once, under the header, where it covers nobody. */}
         <RoomNotices notices={notices} className="absolute inset-x-3 top-[calc(env(safe-area-inset-top)+6.75rem)] z-30 @xl:top-[calc(env(safe-area-inset-top)+4.25rem)]" />
 
-        <div ref={dockRef} inert={sheetOpen} className="absolute inset-x-0 bottom-0 z-20 px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] @2xl:px-4 @2xl:pb-4">
+        <div ref={dockRef} inert={sheetOpen} className={sideways
+          ? '@container pointer-events-none absolute inset-y-0 right-0 z-20 flex w-[min(24rem,48%)] flex-col justify-end py-2 pl-1 pr-[calc(env(safe-area-inset-right)+0.5rem)] *:pointer-events-auto'
+          : 'absolute inset-x-0 bottom-0 z-20 px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] @2xl:px-4 @2xl:pb-4'}>
           {/* Floats over the floor in front of the controls: it is not part of their height, so the room does not move for it. */}
-          <div className="pointer-events-none absolute inset-x-2 bottom-full mb-2 flex justify-center @2xl:inset-x-4">
+          <div className={sideways ? 'mb-2' : 'pointer-events-none absolute inset-x-2 bottom-full mb-2 flex justify-center @2xl:inset-x-4'}>
             <div className="pointer-events-auto w-full max-w-xl">{hint}</div>
           </div>
           {reacting && (
@@ -368,7 +374,7 @@ function BiddingRoom({
           )}
           <div className="mx-auto w-full max-w-3xl rounded-[20px] border-2 border-white/10 bg-surface-page-alt/95 p-3 shadow-[0_-8px_40px_rgba(0,0,0,0.45)] @2xl:p-4">
             {/* On a wider screen the clock runs along the top of the controls, where the manager is already looking. */}
-            <div className="mb-2 hidden h-6 @xl:block">
+            <div className={`mb-2 h-6 ${sideways ? '' : 'hidden @xl:block'}`}>
               {lot && lot.resolution === null && <LotClock wide lot={lot} totalMs={clockTotalMs(state.rules, lot)} serverOffsetMs={serverOffsetMs} />}
             </div>
             {dock}
