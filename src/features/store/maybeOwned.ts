@@ -37,9 +37,9 @@ const ownedList = ([scope, name]: readonly unknown[]) =>
   (scope === "store" && name === "inventory") || (scope === "zone-match" && name === "locker") || (scope === "profile-items" && name !== "quote");
 
 const listsBehind = (client: QueryClient | undefined) => Boolean(client?.getQueryCache().getAll()
-  .some((query) => ownedList(query.queryKey) && query.isActive() && query.state.isInvalidated));
+  .some((query) => ownedList(query.queryKey) && query.isActive() && (query.state.data === undefined || query.state.isInvalidated)));
 
-/** A list of what they own is waiting to load again, as after every purchase: until it has, an item in it may be theirs (a bundle's, too). */
+/** A list of what they own has not loaded yet, or waits to load again, as after every purchase: until it has, an item in it may be theirs (a bundle's, too). */
 export function useOwnedListsBehind(): boolean {
   const client = useContext(QueryClientContext);
   return useSyncExternalStore(

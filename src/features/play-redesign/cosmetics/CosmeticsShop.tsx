@@ -341,7 +341,9 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
     [host, webgl],
   );
 
-  const price = !pending ? 0 : "bundle" in pending ? pending.price : items.itemPrice(pending.kind, pending.item) ?? 0;
+  // The quote of now: it falls with each of its items bought.
+  const quote = useBundleQuote(pending && "bundle" in pending && items.server ? items.bundleSlug(pending.bundle) : null, items.signedIn);
+  const price = !pending ? 0 : "bundle" in pending ? quote.data?.price || pending.price : items.itemPrice(pending.kind, pending.item) ?? 0;
   const slugOf = (of: Pending) => ("bundle" in of ? items.bundleSlug(of.bundle) ?? of.bundle.id : items.itemSlug(of.kind, of.item) ?? of.item.id);
   const openItem = (next: Pending) => {
     trackCoinItemOpened(slugOf(next), "bundle" in next ? next.price : items.itemPrice(next.kind, next.item), coins);
@@ -357,7 +359,7 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
     const buying = pending;
     setPending(null);
     onError?.(null);
-    const result = "bundle" in buying ? await items.buyBundle(buying.bundle, buying.price) : await items.buyItem(buying.kind, buying.item.id, price);
+    const result = "bundle" in buying ? await items.buyBundle(buying.bundle, price) : await items.buyItem(buying.kind, buying.item.id, price);
     if (!result.ok) onError?.(BUY_ERROR[result.reason]);
     else trackItemPurchased(slugOf(buying), slugOf(buying), result.spent ?? price);
   };
