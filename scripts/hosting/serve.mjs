@@ -5,10 +5,11 @@ import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { isIP } from "node:net";
+import { isIP, Server as NetServer } from "node:net";
 
-// Shorter than the time the host leaves an old server before it kills it (30 s).
-const SHUTDOWN_MS = 20_000;
+// Together shorter than the time the host leaves an old server before it kills it (30 s).
+const DRAIN_MS = 20_000;
+const CLEANUP_MS = 5_000;
 
 const digest = (value) => createHash("sha256").update(value).digest();
 
@@ -27,6 +28,33 @@ export function acceptFromCdn(headers, key, hosts) {
   if (isIP(ip ?? "")) headers["x-forwarded-for"] = headers["x-real-ip"] = ip;
   if (/^[a-z]{2}$/i.test(country ?? "")) headers["x-vercel-ip-country"] = country.toUpperCase();
   return true;
+}
+
+/**
+ * Returns a function that stops the server and resolves once every running answer has left. Node's own
+ * closeIdleConnections() counts an answer as done while part of it still waits for a slow reader, and cuts it off.
+ */
+export function drainable(server) {
+  const running = new Map();
+  let draining = false;
+  server.on("connection", (socket) => {
+    running.set(socket, 0);
+    socket.once("close", () => running.delete(socket));
+  });
+  server.prependListener("request", ({ socket }, res) => {
+    running.set(socket, (running.get(socket) ?? 0) + 1);
+    res.once("close", () => {
+      if (!running.has(socket)) return;
+      const left = running.get(socket) - 1;
+      running.set(socket, left);
+      if (draining && left === 0) socket.end();
+    });
+  });
+  return () => new Promise((resolve) => {
+    draining = true;
+    NetServer.prototype.close.call(server, resolve);
+    for (const [socket, count] of running) if (count === 0) socket.end();
+  });
 }
 
 /** Players would get pages without code if the upload step was skipped, so such a release must not start. */
@@ -75,19 +103,16 @@ async function main() {
       res.end();
     });
   });
+  const drain = drainable(server);
   // The CDN keeps connections open; closing them first would turn a reused one into a 502.
   server.keepAliveTimeout = 75_000;
   server.headersTimeout = 80_000;
   server.listen(port, () => console.log(`ready on ${port}`));
-  process.once("SIGTERM", () => {
-    const stop = async () => {
-      await Promise.race([app.close(), new Promise((resolve) => setTimeout(resolve, 5_000))]);
-      process.exit(0);
-    };
-    server.close(stop);
-    // Connections become idle one by one as their last answer goes out; without this each would stay for keepAliveTimeout.
-    setInterval(() => server.closeIdleConnections(), 250);
-    setTimeout(stop, SHUTDOWN_MS);
+  process.once("SIGTERM", async () => {
+    const atMost = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    await Promise.race([drain(), atMost(DRAIN_MS)]);
+    await Promise.race([app.close(), atMost(CLEANUP_MS)]);
+    process.exit(0);
   });
 }
 
