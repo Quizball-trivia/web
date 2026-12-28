@@ -39,9 +39,6 @@ export function ShirtBuy({ shirt, coins, place, onClose, onPaid, onBought }: {
   const look: AvatarCustomization = { ...resolveAvatarCustomization(player.avatarCustomization ?? ({ base: player.avatar } as AvatarCustomization)), [shirt.part.slot]: shirt.part.id };
   const name = translatePartName(shirt.part.name, t);
   const [paid, setPaid] = useState(false);
-  const short = !paid && coins !== undefined && coins < shirt.price;
-  // Here, too, both halves of the other test meet the difference: with and without "Save for it".
-  const canSave = useStoreTest("save_shirt", short && place === "play" ? userId : undefined) === "test";
 
   useEffect(() => {
     trackCoinItemOpened(shirt.slug, shirt.price, coins, place);
@@ -85,6 +82,11 @@ export function ShirtBuy({ shirt, coins, place, onClose, onPaid, onBought }: {
       toast.error(t(code === "price_changed" ? "store.priceChanged" : error instanceof ApiError && error.status === 400 ? "profile.notEnoughCoins" : "profile.purchaseFailedRetry"));
     },
   });
+
+  // While the purchase is on its way the balance may already be the one after it.
+  const short = !paid && !buy.isPending && coins !== undefined && coins < shirt.price;
+  // Here, too, both halves of the other test meet the difference: with and without "Save for it".
+  const canSave = useStoreTest("save_shirt", short && place === "play" ? userId : undefined) === "test";
 
   // Out of the page's own boxes: a sized container would hold the window inside itself.
   return createPortal(
