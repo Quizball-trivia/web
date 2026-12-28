@@ -5,8 +5,13 @@ export const ACCESS_PATH = "/api/staging-access";
 export const ACCESS_COOKIE = "__Host-qb-staging";
 export const SESSION_SECONDS = 24 * 60 * 60;
 
+/** The address in the visitor's browser; behind our own CDN Next's own URL carries the server's name instead. */
+export function visitorHost(req: NextRequest): string {
+  return (req.headers.get("host") ?? req.nextUrl.host).toLowerCase();
+}
+
 export function requiresStagingAccess(req: NextRequest): boolean {
-  const host = (req.headers.get("host") ?? req.nextUrl.host).toLowerCase().replace(/:\d+$/, "");
+  const host = visitorHost(req).replace(/:\d+$/, "");
   if (host === "staging.quizball.io") return true;
   // Include the branch alias and immutable deployment URL. The separate partner
   // host serves only Freecroco routes and has its own launch-token flow.
@@ -36,7 +41,7 @@ async function hasSession(req: NextRequest, secret: string) {
   const match = /^(\d{10})\.([A-Za-z0-9+/]{43}=)$/.exec(token);
   if (!match || Number(match[1]) * 1000 <= Date.now()) return false;
   const signature = Uint8Array.from(atob(match[2]), (c) => c.charCodeAt(0));
-  return crypto.subtle.verify("HMAC", await signingKey(secret), signature, encoder.encode(req.nextUrl.host + ":" + match[1]));
+  return crypto.subtle.verify("HMAC", await signingKey(secret), signature, encoder.encode(visitorHost(req) + ":" + match[1]));
 }
 
 const privateHeaders = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
