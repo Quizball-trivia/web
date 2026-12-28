@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { CalendarDays, Flame, Loader2, Share2, X } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { StreakPay } from "@/features/rewards/rewards.api";
+import { PlayNext } from "@/features/play/season3/PlayNext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { wordDailyCopy } from "@/features/wordgames/copy";
 import type { WordBoard } from "@/features/wordgames/daily/wordDaily.api";
@@ -142,7 +143,7 @@ export function SkyShotEnd(props: SkyShotEndProps) {
       {!member && (
         <div className="mt-4 flex items-center gap-3 rounded-2xl bg-black/20 p-3 text-left" data-sky-shot-save>
           <Flame className="size-6 shrink-0 text-brand-yellow" aria-hidden />
-          <p className="min-w-0 flex-1 text-sm font-semibold leading-snug text-white/85">{g.guestPrompt}</p>
+          <p className="min-w-0 flex-1 text-sm font-semibold leading-snug text-white/85">{countdown ? g.guestPromptToday : g.guestPrompt}</p>
           {signIn("end", "inline-flex min-h-10 shrink-0 items-center rounded-full bg-brand-green px-4 py-1 text-center text-xs font-black uppercase tracking-wide text-white hover:bg-brand-green-deep", d.board.joinButton)}
         </div>
       )}
@@ -179,6 +180,7 @@ export function SkyShotEnd(props: SkyShotEndProps) {
           <CalendarDays className="size-4" aria-hidden /><span className={cn(!wide && "sr-only")}>{d.archive}</span>
         </button>
       </div>
+      <PlayNext className="mt-5" />
     </div>
   );
 

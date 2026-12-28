@@ -94,6 +94,7 @@ import { criterionPresentation } from './criterionPresentation';
 import { BOTH_CLUES_EXPLANATION, ONCE_PER_BOARD_EXPLANATION, criterionExplanation } from './criterionExplanation';
 import { challengeOpen, useRealtimeFootballGrid } from './realtime/useRealtimeFootballGrid';
 import type { Locale } from '@/lib/i18n/messages';
+import { secondsShort } from '@/lib/i18n/secondsShort';
 import { criterionLabel as localizedCriterionLabel } from './criterionLabel';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { claimedPlayerName, localizedPlayerName } from '@/lib/football-grid/playerName';
@@ -2029,6 +2030,38 @@ export function GridResultHero({
   );
 }
 
+/** How long the server keeps a rematch offer open (football-grid.repo.ts). */
+const REMATCH_OFFER_MS = 30_000;
+
+/** Play the same rival again, with the seconds left to say so. */
+export function GridRematchOffer({ accepted, clock, copy, locale, onAccept, onDecline }: {
+  accepted: boolean;
+  clock: GridClock;
+  copy: FootballGridCopy;
+  locale: Locale;
+  onAccept: () => void;
+  onDecline: () => void;
+}) {
+  return (
+    <div className="mx-auto my-5 max-w-md" data-grid-anchor="rematch">
+      <Ticking clock={clock}>{(left) => (
+        <>
+          <button type="button" disabled={accepted || (clock.deadlineAt !== null && left <= 0)} onClick={onAccept} className="flex w-full items-center justify-center gap-3 rounded-2xl bg-brand-green px-6 py-4 font-black uppercase text-white transition-colors hover:bg-brand-green-deep disabled:opacity-60">
+            <span>{accepted ? copy.waitingRematch : copy.rematch}</span>
+            {clock.deadlineAt && <span className="tabular-nums text-white/80">{secondsShort(Math.ceil(left / 1_000), locale)}</span>}
+          </button>
+          {clock.deadlineAt && (
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+              <div className="h-full rounded-full bg-brand-yellow transition-[width] duration-100" style={{ width: `${Math.min(100, (left / REMATCH_OFFER_MS) * 100)}%` }} />
+            </div>
+          )}
+        </>
+      )}</Ticking>
+      {!accepted && <button type="button" onClick={onDecline} className="mt-1 min-h-10 px-4 text-sm font-bold text-white/60 underline-offset-4 hover:text-white hover:underline">{copy.declineRematch}</button>}
+    </div>
+  );
+}
+
 /** Ranked-style animated reward chips (spring-in, rolling counter, shine). */
 export function GridRewardChips({ xp, tp, coins }: { xp: number; tp: number; coins: number }) {
   if (xp <= 0 && tp <= 0 && coins <= 0) return null;
@@ -3568,10 +3601,22 @@ export function FootballGridFlowScreen() {
             opponentName={grid.opponent?.username ?? copy.opponent}
             opponentCustomization={grid.opponent?.avatarCustomization ?? { base: grid.opponent?.avatarUrl ?? undefined }}
             friendTargetId={gridFriendTarget(grid.state, grid.opponent, selfUserId,
-              principal.kind === 'member' && source === 'matchmaking' && grid.capabilities?.canAddFriend === true)}
+              principal.kind === 'member' && !practiceBot && grid.capabilities?.canAddFriend === true
+                && ((source === 'matchmaking' && !rejoining) || grid.capabilities.guestsChecked === true))}
             myScore={myClaims}
             theirScore={theirClaims}
           />
+          {/* First thing under the score: the offer runs out while the players read what the match paid and the boards. */}
+          {rematchPending && (
+            <GridRematchOffer
+              accepted={accepted}
+              clock={{ deadlineAt: grid.rematch?.expiresAt ?? null, serverTimeOffsetMs: grid.serverTimeOffsetMs }}
+              copy={copy}
+              locale={locale}
+              onAccept={grid.actions.acceptRematch}
+              onDecline={grid.actions.declineRematch}
+            />
+          )}
           {gridRank && <RankResultPanel className="mx-auto my-4 max-w-md" result={gridRank} locale={locale} returnTo="/tic-tac-toe" />}
           {grid.completed.rewards && (
             <GridRewards
@@ -3595,18 +3640,12 @@ export function FootballGridFlowScreen() {
           />
 
           <div className="mx-auto mt-7 max-w-xl space-y-3">
-            {rematchPending && (
-              <button type="button" disabled={accepted} onClick={grid.actions.acceptRematch} className="w-full rounded-2xl bg-brand-green px-6 py-4 font-black uppercase text-white transition-colors hover:bg-brand-green-deep disabled:opacity-60">
-                {accepted ? copy.waitingRematch : copy.rematch}
-              </button>
-            )}
             {/* Hide "find new" while a rematch window is live or the series
                 has already started its next match, so a public search cannot
                 race the pending rematch handoff. */}
             {(source === 'matchmaking' || practiceBot) && (!grid.rematch || grid.rematch.status === 'declined' || grid.rematch.status === 'expired') && (
               <button type="button" onClick={handleFindNew} className="w-full rounded-2xl bg-brand-green px-6 py-4 font-black uppercase text-white transition-colors hover:bg-brand-green-deep">{copy.newOpponent}</button>
             )}
-            {rematchPending && !accepted && <button type="button" onClick={grid.actions.declineRematch} className="w-full rounded-2xl border border-white/15 px-6 py-4 font-bold text-white/70">{copy.declineRematch}</button>}
             {source === 'friend_lobby' && !rematchPending && (
               <button type="button" onClick={() => { grid.actions.clear(); router.push('/play/friend'); }} className="w-full rounded-2xl bg-brand-blue px-6 py-4 font-bold text-white">{t('friendHub.title')}</button>
             )}
