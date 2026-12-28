@@ -120,14 +120,14 @@ export function SoundButton({ className }: { className?: string }) {
 /**
  * Compact in-match audio controls. Mobile uses a split HUD (leave on the left,
  * audio on the right) so the controls never crowd the auction ribbon. Desktop
- * (and a phone held sideways, whose right side has the bidding controls) keeps the familiar side-by-side controls on the left.
+ * (and a phone held sideways while its right side has the bidding controls) keeps the familiar side-by-side controls on the left.
  * Hidden on a versus screen, where the corners hold the players' flags and clubs.
  */
 export function AuctionAudioControl() {
   return (
     <div
       data-testid="auction-audio-control"
-      className="fixed [body:has([data-auction-versus],[data-showdown-v2])_&]:hidden right-[calc(env(safe-area-inset-right)+0.75rem)] top-[calc(env(safe-area-inset-top)+0.25rem)] z-[60] sm:left-[calc(env(safe-area-inset-left)+3.75rem)] sm:right-auto sm:top-[calc(env(safe-area-inset-top)+0.75rem)] sideways:left-[calc(env(safe-area-inset-left)+3.75rem)] sideways:right-auto sideways:top-[calc(env(safe-area-inset-top)+0.25rem)] sideways:sm:top-[calc(env(safe-area-inset-top)+0.75rem)]"
+      className="fixed [body:has([data-auction-versus],[data-showdown-v2])_&]:hidden right-[calc(env(safe-area-inset-right)+0.75rem)] top-[calc(env(safe-area-inset-top)+0.25rem)] z-[60] sm:left-[calc(env(safe-area-inset-left)+3.75rem)] sm:right-auto sm:top-[calc(env(safe-area-inset-top)+0.75rem)] max-sm:[body:has([data-side-controls])_&]:left-[calc(env(safe-area-inset-left)+3.75rem)] max-sm:[body:has([data-side-controls])_&]:right-auto"
     >
       <SoundButton className="group flex size-10 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white/80 shadow-[0_8px_24px_rgba(0,0,0,0.28)] backdrop-blur-md transition hover:border-brand-yellow/60 hover:bg-black/65 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow data-[state=open]:border-brand-yellow data-[state=open]:bg-brand-yellow data-[state=open]:text-surface-page" />
     </div>

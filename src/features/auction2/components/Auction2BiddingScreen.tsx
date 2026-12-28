@@ -325,7 +325,7 @@ function BiddingRoom({
         {/* A manager dropped, came back or left: said once, under the header, where it covers nobody. */}
         <RoomNotices notices={notices} className="absolute inset-x-3 top-[calc(env(safe-area-inset-top)+6.75rem)] z-30 @xl:top-[calc(env(safe-area-inset-top)+4.25rem)]" />
 
-        <div ref={dockRef} inert={sheetOpen} className={sideways
+        <div ref={dockRef} inert={sheetOpen} data-side-controls={sideways || undefined} className={sideways
           ? '@container pointer-events-none absolute inset-y-0 right-0 z-20 flex w-[min(24rem,48%)] flex-col justify-end py-2 pl-1 pr-[calc(env(safe-area-inset-right)+0.5rem)] *:pointer-events-auto *:shrink-0'
           : 'absolute inset-x-0 bottom-0 z-20 px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] @2xl:px-4 @2xl:pb-4'}>
           {/* Floats over the floor in front of the controls: it is not part of their height, so the room does not move for it. */}
