@@ -14,8 +14,9 @@ interface PatchSocket {
 /** Two servers can send one table's changes in the wrong order: the missing one gets this long before the whole table is asked for. */
 const GAP_WAIT_MS = 400;
 const ASK_AGAIN_MS = 2_000;
-/** Unanswered this often, a match is let go of; its next change starts over. */
+/** Unanswered this often, it asks more slowly: the change it misses can be the last one, so it never stops. */
 const ASKS = 15;
+const ASK_SLOWLY_MS = 10_000;
 const MATCHES_HELD = 3;
 const PATCHES_HELD = 40;
 
@@ -81,14 +82,10 @@ export function relayAuction2Patches(socket: PatchSocket): (payload: Pick<Auctio
   const ask = (matchId: string) => {
     if (timers.has(matchId)) return;
     const last = asked.get(matchId);
-    const again = (last?.at ?? -Infinity) + ASK_AGAIN_MS - Date.now();
+    const again = (last?.at ?? -Infinity) + (last && last.times >= ASKS ? ASK_SLOWLY_MS : ASK_AGAIN_MS) - Date.now();
     timers.set(matchId, setTimeout(() => {
       timers.delete(matchId);
       if (!isBehind(matchId)) return;
-      if (last && last.times >= ASKS) {
-        forget(matchId);
-        return;
-      }
       asked.set(matchId, { at: Date.now(), times: (last?.times ?? 0) + 1 });
       socket.emit('auction2:sync', { matchId, patches: true });
       // Asked until answered: a lost answer must not leave the table behind.
@@ -107,7 +104,7 @@ export function relayAuction2Patches(socket: PatchSocket): (payload: Pick<Auctio
       try {
         state = applyStatePatch(current.state, patch.ops);
       } catch {
-        held.delete(matchId);
+        // What is held stays: it tells an older state that comes late. The change waits for the whole table.
         patches.set(patch.fromVersion, patch);
         break;
       }
