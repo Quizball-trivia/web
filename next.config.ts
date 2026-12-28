@@ -88,9 +88,8 @@ const nextConfig: NextConfig = {
     // Local CMS previews read artwork from the local Supabase Storage service.
     // Keep private-IP image fetching disabled everywhere except development.
     dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
-    // Serve AVIF where the browser supports it (smaller than webp at the
-    // same visual quality), webp otherwise.
-    formats: ["image/avif", "image/webp"],
+    // The CDN keeps one copy per picture, so every browser must be able to read it.
+    formats: ["image/webp"],
     // Local assets may carry a cache-busting query (e.g. /assets/coin-1.png?v=2
     // after an in-place asset regeneration). Omitting `search` allows any query.
     localPatterns: [{ pathname: "/**" }],
