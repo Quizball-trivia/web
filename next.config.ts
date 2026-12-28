@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { partnerHostPattern } from "./src/features/partner/partnerHosts";
+import { OWN_PICTURE_HOSTS } from "./src/lib/images/pictureHosts";
 import { limitClientInitialRequests, startupRequestLimitEnabled } from "./scripts/lib/initial-request-limit";
 import { deferredShellChromeEnabled, optimizeWordShellStartup } from "./scripts/lib/deferred-shell-chrome";
 import { buildAvatarAssetCache } from "./scripts/lib/avatar-asset-cache";
@@ -87,9 +88,8 @@ const nextConfig: NextConfig = {
     // Local CMS previews read artwork from the local Supabase Storage service.
     // Keep private-IP image fetching disabled everywhere except development.
     dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
-    // Serve AVIF where the browser supports it (smaller than webp at the
-    // same visual quality), webp otherwise.
-    formats: ["image/avif", "image/webp"],
+    // The CDN keeps one copy per picture, so every browser must be able to read it.
+    formats: ["image/webp"],
     // Local assets may carry a cache-busting query (e.g. /assets/coin-1.png?v=2
     // after an in-place asset regeneration). Omitting `search` allows any query.
     localPatterns: [{ pathname: "/**" }],
@@ -118,25 +118,28 @@ const nextConfig: NextConfig = {
             },
           ]
         : []),
-      {
-        // Own Supabase storage (question/category images) — lets the
-        // optimizer resize the stored 1440×1080 PNGs down to card size.
-        // Still needed: oversized sources bypass the transform endpoint and
-        // are fetched raw (see lib/images/remoteImage.ts).
-        protocol: "https",
-        hostname: "*.supabase.co",
-        pathname: "/storage/v1/object/public/**",
-      },
-      {
-        // Supabase's image-transform endpoint, which lib/images/remoteImage.ts
-        // rewrites public object URLs to: the optimizer fetches a resized WebP
-        // (6.9 MB original -> 53 KB, measured 2026-09-04) instead of the full
-        // stored PNG, and the response carries the object's real cache-control
-        // rather than the `no-cache` /object/public/ always returns.
-        protocol: "https",
-        hostname: "*.supabase.co",
-        pathname: "/storage/v1/render/image/public/**",
-      },
+      // Named projects, not *.supabase.co: anyone can open a project there and feed the optimizer their own files.
+      ...OWN_PICTURE_HOSTS.flatMap((hostname) => [
+        {
+          // Own Supabase storage (question/category images) — lets the
+          // optimizer resize the stored 1440×1080 PNGs down to card size.
+          // Still needed: oversized sources bypass the transform endpoint and
+          // are fetched raw (see lib/images/remoteImage.ts).
+          protocol: "https" as const,
+          hostname,
+          pathname: "/storage/v1/object/public/**",
+        },
+        {
+          // Supabase's image-transform endpoint, which lib/images/remoteImage.ts
+          // rewrites public object URLs to: the optimizer fetches a resized WebP
+          // (6.9 MB original -> 53 KB, measured 2026-09-04) instead of the full
+          // stored PNG, and the response carries the object's real cache-control
+          // rather than the `no-cache` /object/public/ always returns.
+          protocol: "https" as const,
+          hostname,
+          pathname: "/storage/v1/render/image/public/**",
+        },
+      ]),
       {
         protocol: "https",
         hostname: "api.dicebear.com",
