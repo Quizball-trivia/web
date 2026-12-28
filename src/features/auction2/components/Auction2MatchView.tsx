@@ -394,8 +394,8 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
               animate={{ opacity: 1, scale: 1, rotate: -2 }}
               exit={{ opacity: 0, scale: 0.9 }}
               transition={{ type: 'spring', stiffness: 280, damping: 18 }}
-              // (A small pitch has the two names of the celebration there meanwhile.)
-              className={`pointer-events-none absolute inset-x-0 top-4 flex justify-center ${celebrating ? 'max-sm:invisible' : ''}`}
+              // (A small pitch has the two names of the celebration there meanwhile: it takes the line's place under them.)
+              className={`pointer-events-none absolute inset-x-0 top-4 flex justify-center ${celebrating ? 'max-sm:bottom-2 max-sm:top-auto' : ''}`}
             >
               <span className="rounded-xl border-2 border-black bg-brand-yellow px-4 py-1.5 text-lg uppercase text-black shadow-2xl sm:text-2xl" style={poppins}>{headline}</span>
             </motion.div>
@@ -410,7 +410,7 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
               initial={{ opacity: 0, y: 14, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, transition: { duration: 0.1 } }}
-              className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center"
+              className={`pointer-events-none absolute inset-x-3 bottom-3 flex justify-center ${celebrating && headline ? 'max-sm:invisible' : ''}`}
             >
               <span
                 className={`max-w-full truncate rounded-xl px-3 py-1.5 text-center text-white shadow-lg ${fresh.event.type === 'goal' ? 'text-base sm:text-lg' : 'bg-black/70 text-xs sm:text-sm'}`}

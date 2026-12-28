@@ -114,22 +114,24 @@ const PHONE_MAX = 640;
 const PHONE_WIDE = 136;
 const TAIL = 15;
 
-/** Where a player's words come from on a phone's stage now: his own head there, or the strip over the board where the stage is a flat one. */
-function stageSpot(side: 'me' | 'rival'): { x: number; y: number } | null {
+const plateOf = (side: 'me' | 'rival') => document.querySelector<HTMLElement>(`[data-stage-plate="${side === 'me' ? 0 : 1}"]`);
+
+/** A middle for something this wide that keeps all of it on the screen. */
+const within = (x: number, wide: number) => Math.min(Math.max(x, wide / 2 + 8), window.innerWidth - wide / 2 - 8);
+
+/** Where a player's words come from on a phone's stage now: his own head there, or the strip over the board where the stage is a flat one. `under`: the free place below him. */
+function stageSpot(side: 'me' | 'rival'): { x: number; y: number; under: number } | null {
   if (typeof window === 'undefined' || window.innerWidth >= PHONE_MAX) return null;
-  const within = (x: number) => Math.min(Math.max(x, PHONE_WIDE / 2 + 8), window.innerWidth - PHONE_WIDE / 2 - 8);
   const seat = side === 'me' ? 0 : 1;
   const player = document.querySelector<HTMLElement>(`[data-stage-seat="${seat}"]`);
-  const { left = 0, width = 0, top = 0 } = player?.getBoundingClientRect() ?? {};
-  const plate = document.querySelector(`[data-stage-plate="${seat}"]`)?.getBoundingClientRect();
-  // Over his name, which is over his head.
-  const over = Math.min(top - 10, plate && plate.height > 0 && Math.abs(plate.bottom - top) < 60 ? plate.top - TAIL - 2 : Infinity);
-  const his = width > 0 && over > 190 && top < window.innerHeight ? { x: within(left + width / 2), y: over } : null;
+  const { left = 0, width = 0, top = 0, bottom = 0 } = player?.getBoundingClientRect() ?? {};
+  const over = top - 10;
+  const his = width > 0 && over > 190 && top < window.innerHeight ? { x: left + width / 2, y: over, under: bottom + 4 } : null;
   // (A celebration hides the two in their places while it has them somewhere else.)
   if (his && player && player.style.opacity !== '0' && getComputedStyle(player).visibility !== 'hidden') return his;
   const board = document.querySelector('[data-stage-body]')?.getBoundingClientRect();
   // (With less over the board than the header and a line of three rows take, it comes from where he stood: never over the score.)
-  return board && board.top > 235 ? { x: within(window.innerWidth * (side === 'me' ? 0.27 : 0.73)), y: board.top - TAIL - 8 } : his;
+  return board && board.top > 235 ? { x: window.innerWidth * (side === 'me' ? 0.27 : 0.73), y: board.top - TAIL - 8, under: board.top - 3 } : his;
 }
 
 /** One of them. On a phone's stage it goes with its player. */
@@ -139,6 +141,7 @@ function Said({ entry, side, left, onStage, covered, onMute }: { entry: ShownEmo
   const [spot, setSpot] = useState(() => (onStage ? stageSpot(side) : null));
   const at = covered ? null : spot;
   const box = useRef<HTMLDivElement>(null);
+  const note = useRef<HTMLDivElement>(null);
   const follows = onStage && !covered;
   const placed = at !== null;
   useEffect(() => {
@@ -147,22 +150,30 @@ function Said({ entry, side, left, onStage, covered, onMute }: { entry: ShownEmo
     const follow = () => {
       const now = stageSpot(side);
       if (now && !placed) setSpot(now);
+      // What he says takes the place of his name over his head: over the name it would lie on the board's clues.
+      if (now) plateOf(side)?.style.setProperty('visibility', 'hidden');
       // (Off the picture for a moment, under a celebration: it waits where it was.)
-      if (now && box.current) { box.current.style.left = `${now.x.toFixed(1)}px`; box.current.style.top = `${now.y.toFixed(1)}px`; }
+      if (now) for (const [el, y] of [[box.current, now.y], [note.current, now.under]] as const) {
+        if (!el) continue;
+        el.style.left = `${within(now.x, el.offsetWidth).toFixed(1)}px`;
+        el.style.top = `${y.toFixed(1)}px`;
+      }
       frame = requestAnimationFrame(follow);
     };
     frame = requestAnimationFrame(follow);
     const turned = () => setSpot(stageSpot(side));
     window.addEventListener('resize', turned);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', turned); };
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', turned); plateOf(side)?.style.removeProperty('visibility'); };
   }, [follows, placed, side]);
+  const noted = side === 'me' && isEmoteLine(entry.kind);
   return (
+    <>
     <div
       ref={box}
       className={cn('pointer-events-none fixed z-[76] flex', at ? '-translate-x-1/2 -translate-y-full' : [
         'w-[min(30vw,190px)] sm:top-[calc(env(safe-area-inset-top,0px)+104px)]', onStage ? 'top-[calc(env(safe-area-inset-top,0px)+12px)]' : 'top-[calc(env(safe-area-inset-top,0px)+104px)]',
         left ? ['justify-start sm:left-6', onStage ? 'left-14' : 'left-3'] : ['justify-end sm:right-6', onStage ? 'right-14' : 'right-3']])}
-      style={at ? { left: at.x, top: at.y } : undefined}
+      style={at ? { left: within(at.x, PHONE_WIDE), top: at.y } : undefined}
     >
       <motion.div
         className="relative"
@@ -175,7 +186,7 @@ function Said({ entry, side, left, onStage, covered, onMute }: { entry: ShownEmo
         data-emote-side={side}
       >
         <EmoteBubble kind={entry.kind} size={px} />
-        {side === 'me' && isEmoteLine(entry.kind) && (at ? <span className="absolute left-1/2 top-full -translate-x-1/2"><LanguageNote /></span> : <LanguageNote />)}
+        {noted && !at && <LanguageNote />}
         {side === 'rival' && (
           <button type="button" onClick={onMute} aria-label={t('emotes.mute')} title={t('emotes.mute')}
             className="pointer-events-auto absolute -bottom-6 -right-1 grid size-9 place-items-center rounded-full border-2 border-white/20 bg-black/80 text-white">
@@ -184,5 +195,8 @@ function Said({ entry, side, left, onStage, covered, onMute }: { entry: ShownEmo
         )}
       </motion.div>
     </div>
+    {/* (Under his feet: over his head it would hide his face, or a clue of the board.) */}
+    {noted && at && <div ref={note} className="pointer-events-none fixed z-[76] -translate-x-1/2" style={{ left: within(at.x, 210), top: at.under }}><LanguageNote className="" /></div>}
+    </>
   );
 }
