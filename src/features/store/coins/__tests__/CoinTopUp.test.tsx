@@ -115,3 +115,40 @@ it("no offer for an item that may already be bought", async () => {
     shortfall={{ coins: 4_500, price: 10_000, slug: "avatar_jersey" }} />);
   expect(screen.queryByRole("link")).toBeNull();
 });
+
+it("no offer on an old balance, owned list or bundle price: each is read again first, and a read that fails offers nothing", async () => {
+  for (const queryKey of [["store", "wallet"], ["store", "inventory"], ["zone-match", "quote", "b"], ["profile-items", "quote", "b"]]) {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+    client.setQueryData(queryKey, [], { updatedAt: Date.now() - 90_000 });
+    let answer: { resolve: (value: unknown) => void; reject: (error: Error) => void } | undefined;
+    const read = vi.fn(() => new Promise((resolve, reject) => { answer = { resolve, reject }; }));
+    const Fact = () => (useQuery({ queryKey, queryFn: read }), null);
+    const view = render(<QueryClientProvider client={client}><Fact />{modal(4_500)}</QueryClientProvider>);
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("link")).toBeNull();
+    await act(async () => { answer!.reject(new Error("down")); });
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(read).toHaveBeenCalledTimes(1);
+
+    await act(async () => { void client.refetchQueries({ queryKey }); });
+    await act(async () => { answer!.resolve([]); });
+    expect(await screen.findByRole("link")).toBeInTheDocument();
+    view.unmount();
+  }
+});
+
+it("back in the tab later, everything is read again before the offer returns", async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+  let answer: ((value: unknown) => void) | undefined;
+  let waits = false;
+  const Wallet = () => (useQuery({ queryKey: ["store", "wallet"], queryFn: () => (waits ? new Promise((resolve) => { answer = resolve; }) : Promise.resolve([])) }), null);
+  render(<QueryClientProvider client={client}><Wallet />{modal(4_500)}</QueryClientProvider>);
+  expect(await screen.findByRole("link")).toBeInTheDocument();
+  const now = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 60_000);
+  waits = true;
+  await act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
+  expect(screen.queryByRole("link")).toBeNull();
+  await act(async () => { answer!([]); });
+  expect(await screen.findByRole("link")).toBeInTheDocument();
+  now.mockRestore();
+});

@@ -1,5 +1,3 @@
-import { useCallback, useContext, useSyncExternalStore } from "react";
-import { QueryClientContext, type QueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api/api";
 import { useAuthStore } from "@/stores/auth.store";
 
@@ -31,22 +29,6 @@ export async function noted<T>(slug: string, request: Promise<T>): Promise<T> {
 /** Theirs, or perhaps theirs, whatever the lists say (they may have failed to load): never offer coins for it, let the server answer. */
 export function maybeOwned(slug: string | undefined): boolean {
   return slug !== undefined && items.has(key(slug));
-}
-
-const ownedList = ([scope, name]: readonly unknown[]) =>
-  (scope === "store" && name === "inventory") || (scope === "zone-match" && name === "locker") || (scope === "profile-items" && name !== "quote");
-
-const listsBehind = (client: QueryClient | undefined) => Boolean(client?.getQueryCache().getAll()
-  .some((query) => ownedList(query.queryKey) && query.isActive() && (query.state.data === undefined || query.state.isInvalidated)));
-
-/** A list of what they own has not loaded yet, or waits to load again, as after every purchase: until it has, an item in it may be theirs (a bundle's, too). */
-export function useOwnedListsBehind(): boolean {
-  const client = useContext(QueryClientContext);
-  return useSyncExternalStore(
-    useCallback((changed) => client?.getQueryCache().subscribe(changed) ?? (() => undefined), [client]),
-    () => listsBehind(client),
-    () => false,
-  );
 }
 
 /** For tests: as after a reload. */
