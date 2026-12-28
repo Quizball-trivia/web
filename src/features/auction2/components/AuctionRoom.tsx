@@ -256,7 +256,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       }
       tight = !counts.current.fit;
     }
-    const saying: { el: HTMLDivElement; key: string; left: number; top: number; boxes: SaidBox[] }[] = [];
+    const saying: { el: HTMLDivElement; key: string; x: number; bottom: number; before: number; boxes: SaidBox[] }[] = [];
     spots.forEach(([x, z, y = 0], index) => {
       const figure = figures.current[index];
       if (!figure) return;
@@ -325,12 +325,15 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         // (The last: one he sent before it may still be fading out.)
         const said = react.lastElementChild as HTMLElement | null;
         if (!said) return;
-        const width = said.offsetWidth;
         const height = said.offsetHeight;
-        const left = layout.squad ? head.x + (feet.y - head.y) * 0.2 : head.x - width / 2;
-        const top = layout.squad ? head.y - (feet.y - head.y) * 0.02 - height / 2 : head.y - (feet.y - head.y) * 0.16 - height;
-        react.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
-        saying.push({ el: react, key: said.dataset.reactionKey ?? '', left, top, boxes: [{ left, right: left + width, top: top - CALL_ROOM, bottom: top + height + CALL_ROOM }] });
+        const x = layout.squad ? head.x + (feet.y - head.y) * 0.2 : head.x;
+        const bottom = layout.squad ? head.y - (feet.y - head.y) * 0.02 + height / 2 : head.y - (feet.y - head.y) * 0.16;
+        // Each by its own width, so the one that fades out stays where it was.
+        for (const child of react.children) (child as HTMLElement).style.marginLeft = layout.squad ? '0' : `${-(child as HTMLElement).offsetWidth / 2}px`;
+        const left = layout.squad ? x : x - said.offsetWidth / 2;
+        const last = said.previousElementSibling as HTMLElement | null;
+        react.style.transform = `translate3d(${x.toFixed(1)}px, ${bottom.toFixed(1)}px, 0)`;
+        saying.push({ el: react, key: said.dataset.reactionKey ?? '', x, bottom, before: lifts.current.get(last?.dataset.reactionKey ?? '')?.lift ?? 0, boxes: [{ left, right: left + said.offsetWidth, top: bottom - height - CALL_ROOM, bottom: bottom + CALL_ROOM }] });
       }
     });
     // Neighbours stand closer together than a call is wide: whoever speaks second is put above the first.
@@ -338,21 +341,25 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     const order = [...lifts.current.keys()];
     const age = (key: string) => (lifts.current.has(key) ? order.indexOf(key) : order.length + spoken.current.indexOf(key));
     let said: Said[] = [];
-    for (const { el, key, left, top, boxes } of saying.sort((a, b) => age(a.key) - age(b.key))) {
+    for (const { el, key, x, bottom, before, boxes } of saying.sort((a, b) => age(a.key) - age(b.key))) {
       // (Settled once: it does not drop when the one under it goes. Unless the room moves and they meet after all: a turned phone.)
       let at = lifts.current.get(key);
       if (!at || (!at.gone && said.some((entry) => covers(boxes, at!.lift, entry)))) {
-        const { lift, gone } = placeSaid(boxes, said);
+        // (A manager's next one stays as far up as his last, which is still fading out beside it.)
+        const { lift, gone } = !at && before && !said.some((entry) => covers(boxes, before, entry)) ? { lift: before, gone: [] } : placeSaid(boxes, said);
         at = { lift, gone: false };
         lifts.current.set(key, at);
         said = said.filter((entry) => !gone.includes(entry.key));
-        for (const old of gone) lifts.current.get(old)!.gone = true;
+        for (const old of gone) {
+          lifts.current.get(old)!.gone = true;
+          saying.find((entry) => entry.key === old)!.el.style.zIndex = '39';
+        }
         if (gone.length) setMadeWay((keys) => [...keys, ...gone].slice(-20));
       }
       // (On its way out it is under the one it makes way for.)
       el.style.zIndex = at.gone ? '39' : '';
       if (!at.gone) said.push({ key, lift: at.lift, boxes });
-      if (at.lift) el.style.transform = `translate3d(${left.toFixed(1)}px, ${(top - at.lift).toFixed(1)}px, 0)`;
+      if (at.lift) el.style.transform = `translate3d(${x.toFixed(1)}px, ${(bottom - at.lift).toFixed(1)}px, 0)`;
     }
     const hang = (el: HTMLDivElement | null, rect: WallRect | null, width: number) => {
       if (!el) return;
@@ -558,10 +565,11 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         const shown = shownReactions.find((entry) => entry.seatId === seat.seatId);
         return (
           <div key={seat.seatId} ref={(el) => { reacts.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-40">
-            <AnimatePresence mode="popLayout">
+            <AnimatePresence>
               {shown && (
                 <motion.div
                   key={shown.key}
+                  className="absolute bottom-0 left-0 w-max"
                   initial={{ opacity: 0, y: 18, scale: 0.4 }}
                   animate={{ opacity: 1, y: [18, -6, 0], scale: [0.4, 1.15, 1] }}
                   exit={{ opacity: 0, y: -8, scale: 0.9 }}
