@@ -108,6 +108,24 @@ describe('relayAuction2Patches', () => {
     expect(last(seen)).toEqual({ version: 3, bids: [10, 20] });
   });
 
+  it('keeps what it holds when a change does not fit, so an older state that comes late is still told', async () => {
+    const { seen, state, patch, isOld, socket } = page();
+    state(whole(1));
+    patch(bid(1, 0, 10));
+    patch({ ...bid(2, 1, 20), ops: [{ path: ['nowhere', 'at', 'all'], value: 1 }] });
+    expect(isOld(whole(1))).toBe(true);
+    // Read before that change: it still does not fit, so it goes on asking.
+    state(whole(2, [10]));
+    await Promise.resolve();
+    vi.advanceTimersByTime(400);
+    expect(socket.emit).toHaveBeenCalledTimes(1);
+    state(whole(3, [10, 20]));
+    await Promise.resolve();
+    expect(last(seen)).toEqual({ version: 3, bids: [10, 20] });
+    vi.advanceTimersByTime(60_000);
+    expect(socket.emit).toHaveBeenCalledTimes(1);
+  });
+
   it('stops asking about a match he is no longer in', () => {
     const { patch, socket, fire } = page();
     patch(bid(1, 0, 10));
@@ -133,15 +151,38 @@ describe('relayAuction2Patches', () => {
     expect(last(seen)).toEqual({ version: 2, bids: [10] });
   });
 
-  it('gives up on a match nobody answers for, and holds few of them', () => {
-    const { patch, socket } = page();
-    patch(bid(1, 0, 10));
-    vi.advanceTimersByTime(600_000);
-    expect(socket.emit).toHaveBeenCalledTimes(15);
+  it('asks more slowly when nobody answers, and does not stop before the answer comes', async () => {
+    const { seen, state, patch, socket } = page();
+    state(whole(1));
     patch(bid(2, 1, 20));
-    vi.advanceTimersByTime(400);
-    expect(socket.emit).toHaveBeenCalledTimes(16);
-    socket.emit.mockClear();
+    vi.advanceTimersByTime(400 + 14 * 2_000);
+    expect(socket.emit).toHaveBeenCalledTimes(15);
+    vi.advanceTimersByTime(9_999);
+    expect(socket.emit).toHaveBeenCalledTimes(15);
+    vi.advanceTimersByTime(1 + 9 * 10_000);
+    expect(socket.emit).toHaveBeenCalledTimes(25);
+    state(whole(3, [10, 20]));
+    await Promise.resolve();
+    expect(last(seen)).toEqual({ version: 3, bids: [10, 20] });
+    vi.advanceTimersByTime(600_000);
+    expect(socket.emit).toHaveBeenCalledTimes(25);
+  });
+
+  it('stops asking slowly too when he is no longer in the match, or the connection ends', () => {
+    for (const [event, payload] of [['auction2:error', { code: 'auction2_match_not_found', meta: { matchId: 'm1' } }], ['disconnect', 'transport close']] as const) {
+      const { patch, socket, fire } = page();
+      patch(bid(1, 0, 10));
+      vi.advanceTimersByTime(60_000);
+      const asked = socket.emit.mock.calls.length;
+      expect(asked).toBeGreaterThan(15);
+      fire(event, payload);
+      vi.advanceTimersByTime(600_000);
+      expect(socket.emit).toHaveBeenCalledTimes(asked);
+    }
+  });
+
+  it('holds few matches', () => {
+    const { patch, socket } = page();
     for (const matchId of ['m2', 'm3', 'm4', 'm5']) patch(bid(1, 0, 10, matchId));
     vi.advanceTimersByTime(400);
     expect(socket.emit.mock.calls.map(([, asked]) => (asked as { matchId: string }).matchId)).toEqual(['m3', 'm4', 'm5']);
