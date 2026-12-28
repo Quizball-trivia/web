@@ -15,6 +15,11 @@ describe("topUpFor", () => {
     expect(topUpFor(10_000, [M, S, KIT])?.slug).toBe("kit");
     expect(topUpFor(10_001, [M, S, KIT])?.slug).toBe("m");
   });
+  it("counts on the pick that pays least: an owned ball is paid as coins, another one is not", () => {
+    const kit = { ...offer("kit", 299, 12_250, { kind: "chest" }), choices: [{ slug: "a", quote: { totalCoins: 12_250 } }, { slug: "b", quote: { totalCoins: 10_000 } }] } as unknown as RealMoneyOffer;
+    expect(topUpFor(12_000, [kit, M])?.slug).toBe("m");
+    expect(topUpFor(10_000, [kit, M])?.slug).toBe("kit");
+  });
   it("skips a bundle already bought", () => {
     expect(topUpFor(5_500, [offer("kit", 299, 10_000, { claimed: true }), S, M])?.slug).toBe("s");
   });

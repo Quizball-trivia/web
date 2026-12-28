@@ -13,7 +13,7 @@ const Card = dynamic(() => import("./SaveForShirtCard").then((m) => m.SaveForShi
 
 /** On a result screen: the shirt the member saves for. The other half of the test, guests and matches that pay nothing get `otherwise`. */
 export function SaveForShirt({ ranked, paying, className, otherwise = null }: {
-  /** A match that pays coins: only these are in the test. Undefined until the server has said so. */
+  /** A rated match: only these are in the test. Undefined until the server has said so. */
   ranked: boolean | undefined;
   /** Its coins are still on their way. */
   paying: boolean;
