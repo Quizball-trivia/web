@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import clubsData from '@/data/clubs.json';
 import fanClubs from '@/data/fan-clubs.json';
+import registryOnly from '@/data/club-registry-only.json';
 import registryLetters from '@/data/club-letters.json';
 import { clubOf } from '@/features/leaderboard/boards';
 import names from '@/data/club-names/all';
@@ -35,6 +36,11 @@ describe('fan clubs', () => {
       const before = getRegistryClub(value);
       expect(before === null || before.id === id, `${value} was ${before?.id}`).toBe(true);
     }
+  });
+
+  it('leave the other hidden clubs of the registry to it: they are listed and need no fetch', () => {
+    const drawn = new Set(rows.map(([id]) => id));
+    expect([...registryOnly].sort()).toEqual(clubsData.filter((club) => club.hidden && !drawn.has(club.id)).map((club) => club.id).sort());
   });
 
   it('have one board: no older entry is another spelling of a club in the picker', () => {

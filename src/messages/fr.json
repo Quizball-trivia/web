@@ -1199,7 +1199,7 @@
     "contextTop": "Tu es en tête de ce classement",
     "visitorBrowsing": "Classement : {name}",
     "boardEmpty": "Aucun joueur dans ce classement pour l’instant",
-    "boardNeedsFans": "Ce classement a besoin de plus de supporters. Invite les tiens et grimpez ensemble !",
+    "boardNeedsFans": "Ce classement a besoin de plus de supporters. Invite les tiens et grimpez ensemble !",
     "selectorMeta": "n°{rank} · {players} joueurs · {score} {unit}",
     "selectorChangeCountry": "Changer",
     "selectorChangeClub": "Changer",

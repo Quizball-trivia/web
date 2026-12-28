@@ -64,6 +64,7 @@ export const WORD_DYNAMIC_BOUNDARIES = Object.fromEntries([
   boundary("src/features/onboarding/ClubSelect.tsx", "./ClubPickerList", "pre-play", "A restored member can open the club list from the profile."),
   ...["en", "ka", "es", "tr", "ru", "pt", "de", "fr", "el", "it", "id", "ar"].map((locale) =>
     boundary("src/lib/clubNames.ts", `@/data/club-names/${locale}.json`, "data", "Club names in one language carry no Tailwind classes.")),
+  boundary("src/hooks/useClub.ts", "@/lib/fanClubs", "pre-play", "The clubs without a crest; no rendered component styles."),
   boundary("src/features/profile/season3/ProfileSeason3.tsx", "./collection/CollectionTab", "pre-play", "The member profile renders the collection."),
   boundary("src/app/route-providers.tsx", "./providers", "pre-play", "Hub word routes render FullProviders immediately, including toast UI."),
   ...["es", "tr", "ka", "ru", "pt", "de", "fr", "el", "it", "id", "ar"].map((locale) => boundary("src/app/route-providers.tsx", `./locale-asset-providers.${locale}`, "pre-play", "Staging opt-in entry renders the same complete Providers tree; preserve all shell/auth/toast styles.")),

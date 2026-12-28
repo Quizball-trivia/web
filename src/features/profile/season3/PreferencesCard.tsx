@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 
@@ -10,6 +10,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { CardAnimationControl } from "@/features/card-animations/CardAnimationControl";
 import ClubSelect from "@/features/onboarding/ClubSelect";
 import { countryLabel } from "@/features/leaderboard/boards";
+import { useFocusBack } from "@/features/profile/useFocusBack";
 import { useClubNames } from "@/hooks/useClubNames";
 import { isSupportedLocale } from "@/lib/i18n/locale-config";
 import { cn } from "@/lib/utils";
@@ -34,13 +35,7 @@ export function PreferencesCard({
 }) {
   const { t, locale } = useLocale();
   const [editingClub, setEditingClub] = useState(false);
-  const pencil = useRef<HTMLButtonElement>(null);
-  const wasEditing = useRef(false);
-  // The picker's own field leaves the page with it: the keyboard goes back to the pencil that opened it.
-  useEffect(() => {
-    if (wasEditing.current && !editingClub) pencil.current?.focus({ preventScroll: true });
-    wasEditing.current = editingClub;
-  }, [editingClub]);
+  const pencil = useFocusBack(editingClub);
   const nameOf = useClubNames(favoriteClub);
   const changeClub = async (club: string | null) => {
     if (club === (favoriteClub || null)) return;

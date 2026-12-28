@@ -57,6 +57,7 @@ function resolveI18n(field: Record<string, string> | string | undefined, locale:
 }
 
 import ClubSelect from '@/features/onboarding/ClubSelect';
+import { useFocusBack } from './useFocusBack';
 
 export interface ProfileRecentMatch {
   id: string | number;
@@ -181,6 +182,7 @@ export function ProfileWeb({
   const [isAvatarPickerOpen, setIsAvatarPickerOpen] = useState(false);
   const [isSavingAvatar, setIsSavingAvatar] = useState(false);
   const [isEditingClub, setIsEditingClub] = useState(false);
+  const clubPencil = useFocusBack(isEditingClub);
   const nameOf = useClubNames(favoriteClub);
   const changeClub = async (club: string | null) => {
     if (club === (favoriteClub || null)) return;
@@ -833,12 +835,15 @@ export function ProfileWeb({
                             {favoriteClub ? nameOf(favoriteClub) : t('profile.notSet')}
                           </span>
                           <button
-                            onClick={() => setIsEditingClub(true)}
-                            className="text-white/40 hover:text-white disabled:opacity-50 transition-colors"
+                            ref={clubPencil}
+                            type="button"
+                            onClick={() => { if (!isUpdating) setIsEditingClub(true); }}
+                            className="group text-white/40 hover:text-white focus-visible:outline-none aria-disabled:opacity-50 transition-colors"
                             aria-label={t("profileScreen.editFavoriteClub")}
-                            disabled={isUpdating}
+                            // Not `disabled`: while the new club is saved it would lose the focus again.
+                            aria-disabled={isUpdating}
                           >
-                            <Pencil className="size-3" />
+                            <Pencil className="size-3 rounded-[2px] outline-offset-2 outline-white group-focus-visible:outline-2" />
                           </button>
                         </>
                       )}

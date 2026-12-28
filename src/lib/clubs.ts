@@ -1,6 +1,7 @@
 import clubsData from '@/data/clubs.json';
 import crestFileList from '@/data/club-crest-files.json';
 import crestIndex from '@/data/club-crest-index.json';
+import registryOnly from '@/data/club-registry-only.json';
 import { clubLogoVersion } from '@/lib/clubLogoVersion';
 import type { ShieldLook } from '@/lib/clubShield';
 
@@ -84,8 +85,9 @@ export function addFanClubs(list: readonly Club[]): void {
   for (const listener of [...fanListeners]) listener();
 }
 
-const ownCrest = new Set(clubs.filter((c) => !c.hidden).flatMap((c) => [c.id, c.value.toLowerCase()]));
-/** Whether a stored name or id may be a club without a crest; the public clubs of the registry never are. */
+/** The public clubs, and the hidden ones that lib/fanClubs does not draw anew (club-registry-only.json, held to it by a test). */
+const ownCrest = new Set(clubs.filter((c) => !c.hidden || registryOnly.includes(c.id)).flatMap((c) => [c.id, c.value.toLowerCase()]));
+/** Whether a stored name or id may be a club of lib/fanClubs. */
 export const needsFanClubs = (idOrValue: string | null | undefined): boolean =>
   !!idOrValue && !ownCrest.has(idOrValue) && !ownCrest.has(idOrValue.toLowerCase());
 

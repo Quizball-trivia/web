@@ -64,6 +64,8 @@ export default function OnboardingPage() {
         hair: DEFAULT_HAIR_ID,
       };
 
+      // Before the request: it may be saved although its answer is lost.
+      if (data.favoriteClub) savedClub.current = true;
       // Save profile data to backend
       await updateMe({
         nickname: data.username?.trim() || undefined,
@@ -73,7 +75,6 @@ export default function OnboardingPage() {
         favorite_club: data.favoriteClub || (user?.favorite_club || savedClub.current ? null : undefined),
         preferred_language: data.preferredLanguage === undefined ? undefined : data.preferredLanguage,
       });
-      if (data.favoriteClub) savedClub.current = true;
 
       const eligibleForMobileVerification = Boolean(
         user &&
