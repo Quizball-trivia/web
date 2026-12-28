@@ -5,8 +5,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const offers = vi.hoisted(() => ({ list: [] as unknown[] }));
 const query = vi.hoisted(() => ({ isStale: false, isFetchedAfterMount: true, isRefetchError: false }));
 const wallet = vi.hoisted(() => ({ coinDebt: 0 as number | undefined }));
+const products = vi.hoisted(() => ({ list: [] as unknown[] }));
 const track = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({ data: wallet }) }));
+vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({ data: wallet }), useStoreProducts: () => ({ data: { items: products.list } }) }));
 vi.mock("@/lib/config", async (original) => ({ ...(await original<object>()), SEASON_3_ENABLED: true }));
 vi.mock("@/lib/analytics/game-events", () => ({ trackCoinOffer: track }));
 vi.mock("@/features/store/nativeBilling", () => ({ nativeStore: false }));
@@ -36,6 +37,7 @@ beforeEach(() => {
   offers.list = [kit];
   Object.assign(query, { isStale: false, isFetchedAfterMount: true, isRefetchError: false });
   wallet.coinDebt = 0;
+  products.list = ["jersey", "avatar_jersey"].map((slug) => ({ slug, type: "cosmetic", priceCents: 10_000 }));
   track.mockClear();
 });
 
@@ -71,6 +73,8 @@ describe("an item the player can't afford", () => {
     ["the offers are an old copy", () => Object.assign(query, { isStale: true, isFetchedAfterMount: false })],
     ["the offers could not be refreshed", () => Object.assign(query, { isStale: true, isRefetchError: true })],
     ["the debt is not known yet", () => { wallet.coinDebt = undefined; }],
+    ["the item costs something else by now", () => { products.list = [{ slug: "jersey", type: "cosmetic", priceCents: 20_000 }]; }],
+    ["the store does not sell the item", () => { products.list = []; }],
   ])("shows no offer while %s", (_name, set) => {
     set();
     show(4_500);
@@ -117,9 +121,9 @@ it("no offer for an item that may already be bought", async () => {
 });
 
 it("no offer on an old balance, owned list or bundle price: each is read again first, and a read that fails offers nothing", async () => {
-  for (const queryKey of [["store", "wallet"], ["store", "inventory"], ["zone-match", "quote", "b"], ["profile-items", "quote", "b"]]) {
+  for (const queryKey of [["store", "wallet"], ["store", "inventory"], ["store", "products"], ["zone-match", "quote", "jersey"], ["profile-items", "quote", "u1", "jersey"]]) {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
-    client.setQueryData(queryKey, [], { updatedAt: Date.now() - 90_000 });
+    client.setQueryData(queryKey, [], { updatedAt: Date.now() - 1_000 });
     let answer: { resolve: (value: unknown) => void; reject: (error: Error) => void } | undefined;
     const read = vi.fn(() => new Promise((resolve, reject) => { answer = { resolve, reject }; }));
     const Fact = () => (useQuery({ queryKey, queryFn: read }), null);
@@ -151,4 +155,17 @@ it("back in the tab later, everything is read again before the offer returns", a
   await act(async () => { answer!([]); });
   expect(await screen.findByRole("link")).toBeInTheDocument();
   now.mockRestore();
+});
+
+it("another bundle's price that could not be read holds nothing back", async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const Other = () => (useQuery({ queryKey: ["zone-match", "quote", "other"], queryFn: () => Promise.reject(new Error("down")) }), null);
+  render(<QueryClientProvider client={client}><Other />{modal(4_500)}</QueryClientProvider>);
+  expect(await screen.findByRole("link")).toBeInTheDocument();
+});
+
+it("a bundle is offered at its own quote", () => {
+  products.list = [{ slug: "jersey", type: "cosmetic_bundle", priceCents: 15_000 }];
+  show(4_500);
+  expect(screen.getByRole("link")).toBeInTheDocument();
 });

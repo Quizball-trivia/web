@@ -13,7 +13,7 @@ import { maybeOwned } from "../maybeOwned";
 import { useFreshFacts } from "./freshFacts";
 import { readStandard } from "./standardPrices";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { useStoreWallet } from "@/lib/queries/store.queries";
+import { useStoreProducts, useStoreWallet } from "@/lib/queries/store.queries";
 import { formatUsd, useRealMoneyOffers } from "./realMoney";
 import { coinsOf, topUpFor } from "./topUp";
 
@@ -40,8 +40,12 @@ export function CoinTopUp({ short: gap, coins, itemSlug, place, onLeave, offerOn
   const known = (!isStale || (isFetchedAfterMount && !isRefetchError)) && (wallet?.coinDebt !== undefined || (walletAsked && !walletFailed));
   const [trusted, setTrusted] = useState(known);
   if (known && !trusted) setTrusted(true);
-  const fresh = useFreshFacts();
-  const offer = nativeStore || !fresh || maybeOwned(itemSlug) || !(known || trusted) ? null : topUpFor(short, data?.offers ?? []);
+  const fresh = useFreshFacts(itemSlug);
+  // The price the player was shown must still be the store's; a bundle's is its own quote.
+  const { data: products } = useStoreProducts();
+  const product = products?.items.find((item) => item.slug === itemSlug);
+  const priceHolds = product !== undefined && (product.type === "cosmetic_bundle" || product.priceCents === gap + coins);
+  const offer = nativeStore || !fresh || !priceHolds || isRefetchError || maybeOwned(itemSlug) || !(known || trusted) ? null : topUpFor(short, data?.offers ?? []);
   const n = (value: number) => value.toLocaleString(locale);
   const slug = offer?.slug;
   const priceCents = offer?.quote.priceCents ?? 0;
