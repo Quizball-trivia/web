@@ -10,6 +10,7 @@ beforeEach(forgetMaybeOwned);
 it("no answer, a failing server and already_owned count as perhaps owned; a plain refusal does not", async () => {
   for (const [request, expected] of [
     [Promise.reject(new Error("network")), true], [refused(400, "insufficient"), false], [refused(502, "bad"), true],
+    [refused(400, "insufficient"), false], [refused(429, "slow down"), true],
     [refused(409, "price_changed"), false], [refused(409, "already_owned"), true],
   ] as const) {
     await ask(request);

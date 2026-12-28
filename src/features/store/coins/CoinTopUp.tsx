@@ -9,7 +9,7 @@ import { markStoreSource } from "@/lib/analytics/storeSource";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { nativeStore } from "@/features/store/nativeBilling";
-import { maybeOwned } from "../maybeOwned";
+import { maybeOwned, useOwnedListsBehind } from "../maybeOwned";
 import { readStandard } from "./standardPrices";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useStoreWallet } from "@/lib/queries/store.queries";
@@ -39,7 +39,8 @@ export function CoinTopUp({ short: gap, coins, itemSlug, place, onLeave, offerOn
   const known = (!isStale || (isFetchedAfterMount && !isRefetchError)) && (wallet?.coinDebt !== undefined || (walletAsked && !walletFailed));
   const [trusted, setTrusted] = useState(known);
   if (known && !trusted) setTrusted(true);
-  const offer = nativeStore || maybeOwned(itemSlug) || !(known || trusted) ? null : topUpFor(short, data?.offers ?? []);
+  const behind = useOwnedListsBehind();
+  const offer = nativeStore || behind || maybeOwned(itemSlug) || !(known || trusted) ? null : topUpFor(short, data?.offers ?? []);
   const n = (value: number) => value.toLocaleString(locale);
   const slug = offer?.slug;
   const priceCents = offer?.quote.priceCents ?? 0;

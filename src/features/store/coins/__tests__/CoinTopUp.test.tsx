@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const offers = vi.hoisted(() => ({ list: [] as unknown[] }));
@@ -17,6 +18,7 @@ vi.mock("@/contexts/LocaleContext", () => ({
   useLocale: () => ({ locale: "en", t: (key: string, vars?: Record<string, string>) => [key, ...Object.values(vars ?? {})].join(" ") }),
 }));
 
+import { forgetMaybeOwned, noted } from "../../maybeOwned";
 import { PurchaseConfirmModal } from "../../components/PurchaseConfirmModal";
 
 const kit = { slug: "s3_starter_kit", claimed: false, choices: null, quote: { kind: "chest", priceCents: 299, totalCoins: 10_000, choice: null, items: [{}, {}, {}, {}] } };
@@ -30,6 +32,7 @@ const show = (coins: number, onClose = vi.fn()) => {
 };
 
 beforeEach(() => {
+  forgetMaybeOwned();
   offers.list = [kit];
   Object.assign(query, { isStale: false, isFetchedAfterMount: true, isRefetchError: false });
   wallet.coinDebt = 0;
@@ -87,4 +90,24 @@ describe("an item the player can't afford", () => {
     expect(screen.queryByText(/store.topUp/)).toBeNull();
     expect(screen.getByText("profile.purchase.confirm")).toBeInTheDocument();
   });
+});
+
+it("after a purchase, a bundle's or a ball's too: no offer until what they own has loaded again", async () => {
+  for (const queryKey of [["store", "inventory"], ["zone-match", "locker", "u1"], ["profile-items", "card-animations", "u1"]]) {
+    forgetMaybeOwned();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+    let fails = false;
+    const List = () => (useQuery({ queryKey, queryFn: async () => { if (fails) throw new Error("down"); return []; } }), null);
+    const view = render(<QueryClientProvider client={client}><List />{modal(4_500)}</QueryClientProvider>);
+    expect(await screen.findByRole("link")).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    fails = true;
+    await act(async () => { await noted("bundle", Promise.resolve({}), false); await client.invalidateQueries(); });
+    expect(screen.queryByRole("link")).toBeNull();
+    fails = false;
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await act(async () => { await client.invalidateQueries(); });
+    expect(await screen.findByRole("link")).toBeInTheDocument();
+    view.unmount();
+  }
 });
