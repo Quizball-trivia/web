@@ -1,10 +1,12 @@
-import type { Auction2PatchPayload, Auction2State, Auction2StatePayload } from '@/features/auction2/types';
+import type { Auction2FinishedPayload, Auction2PatchPayload, Auction2State, Auction2StatePayload } from '@/features/auction2/types';
 
 type Listener = (payload: Auction2StatePayload) => void;
 interface PatchSocket {
-  connected: boolean;
   on(event: 'auction2:state', listener: Listener): unknown;
   on(event: 'auction2:patch', listener: (patch: Auction2PatchPayload) => void): unknown;
+  on(event: 'auction2:finished', listener: (result: Auction2FinishedPayload) => void): unknown;
+  on(event: 'auction2:error', listener: (error: { code: string; meta?: Record<string, unknown> }) => void): unknown;
+  on(event: 'disconnect', listener: () => void): unknown;
   emit(event: 'auction2:sync', payload: { matchId: string; patches: true }): unknown;
   listeners(event: 'auction2:state'): Listener[];
 }
@@ -12,6 +14,8 @@ interface PatchSocket {
 /** Two servers can send one table's changes in the wrong order: the missing one gets this long before the whole table is asked for. */
 const GAP_WAIT_MS = 400;
 const ASK_AGAIN_MS = 2_000;
+/** Unanswered this often, a match is let go of; its next change starts over. */
+const ASKS = 15;
 const MATCHES_HELD = 3;
 const PATCHES_HELD = 40;
 
@@ -51,12 +55,15 @@ export function relayAuction2Patches(socket: PatchSocket): void {
   const held = new Map<string, Auction2StatePayload>();
   const waiting = new Map<string, Map<number, Auction2PatchPayload>>();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
-  const askedAt = new Map<string, number>();
+  const asked = new Map<string, { at: number; times: number }>();
+  /** Its result came: the state that shows it must follow. */
+  const over = new Set<string>();
 
   const forget = (matchId: string) => {
     held.delete(matchId);
     waiting.delete(matchId);
-    askedAt.delete(matchId);
+    asked.delete(matchId);
+    over.delete(matchId);
     clearTimeout(timers.get(matchId));
     timers.delete(matchId);
   };
@@ -66,15 +73,22 @@ export function relayAuction2Patches(socket: PatchSocket): void {
     for (const matchId of held.keys()) if (held.size > MATCHES_HELD) forget(matchId);
   };
 
+  const isBehind = (matchId: string) => Boolean(waiting.get(matchId)?.size)
+    || (over.has(matchId) && held.has(matchId) && held.get(matchId)!.state.phase !== 'finished');
+
   const ask = (matchId: string) => {
     if (timers.has(matchId)) return;
-    const again = (askedAt.get(matchId) ?? -Infinity) + ASK_AGAIN_MS - Date.now();
+    const last = asked.get(matchId);
+    const again = (last?.at ?? -Infinity) + ASK_AGAIN_MS - Date.now();
     timers.set(matchId, setTimeout(() => {
       timers.delete(matchId);
-      if (!waiting.get(matchId)?.size) return;
-      askedAt.set(matchId, Date.now());
-      // (Offline, the reconnect asks.)
-      if (socket.connected) socket.emit('auction2:sync', { matchId, patches: true });
+      if (!isBehind(matchId)) return;
+      if (last && last.times >= ASKS) {
+        forget(matchId);
+        return;
+      }
+      asked.set(matchId, { at: Date.now(), times: (last?.times ?? 0) + 1 });
+      socket.emit('auction2:sync', { matchId, patches: true });
       // Asked until answered: a lost answer must not leave the table behind.
       ask(matchId);
     }, Math.max(GAP_WAIT_MS, again)));
@@ -99,11 +113,12 @@ export function relayAuction2Patches(socket: PatchSocket): void {
       hold(payload);
       for (const listener of socket.listeners('auction2:state')) listener(payload);
     }
-    if (patches?.size) {
+    if (isBehind(matchId)) {
       ask(matchId);
       return;
     }
     waiting.delete(matchId);
+    asked.delete(matchId);
     clearTimeout(timers.get(matchId));
     timers.delete(matchId);
   };
@@ -113,7 +128,7 @@ export function relayAuction2Patches(socket: PatchSocket): void {
     if (current === payload || (current && payload.stateVersion < current.stateVersion)) return;
     hold(payload);
     // After the other listeners have seen this one.
-    if (waiting.has(payload.matchId)) queueMicrotask(() => drain(payload.matchId));
+    if (waiting.has(payload.matchId) || over.has(payload.matchId)) queueMicrotask(() => drain(payload.matchId));
   });
   socket.on('auction2:patch', (patch) => {
     const current = held.get(patch.matchId);
@@ -122,6 +137,19 @@ export function relayAuction2Patches(socket: PatchSocket): void {
     patches.set(patch.fromVersion, patch);
     if (patches.size > PATCHES_HELD) patches.delete(patches.keys().next().value!);
     waiting.set(patch.matchId, patches);
+    for (const matchId of waiting.keys()) if (waiting.size > MATCHES_HELD && matchId !== patch.matchId) forget(matchId);
     drain(patch.matchId);
+  });
+  socket.on('auction2:finished', ({ matchId }) => {
+    if (!held.has(matchId)) return;
+    over.add(matchId);
+    drain(matchId);
+  });
+  socket.on('auction2:error', ({ code, meta }) => {
+    if ((code === 'auction2_match_not_found' || code === 'auction2_not_in_match') && typeof meta?.matchId === 'string') forget(meta.matchId);
+  });
+  // The next connection may be another user's, and is sent the whole state anyway.
+  socket.on('disconnect', () => {
+    for (const matchId of new Set([...held.keys(), ...waiting.keys(), ...timers.keys()])) forget(matchId);
   });
 }

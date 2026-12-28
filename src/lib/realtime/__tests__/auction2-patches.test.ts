@@ -6,7 +6,6 @@ type Any = (payload: never) => void;
 function page() {
   const handlers = new Map<string, Any[]>();
   const socket = {
-    connected: true,
     on: (event: string, handler: Any) => { handlers.set(event, [...(handlers.get(event) ?? []), handler]); },
     listeners: (event: string) => [...(handlers.get(event) ?? [])] as Array<(payload: Auction2StatePayload) => void>,
     emit: vi.fn(),
@@ -15,7 +14,7 @@ function page() {
   relayAuction2Patches(socket);
   const seen: Auction2StatePayload[] = [];
   socket.on('auction2:state', ((payload: Auction2StatePayload) => { seen.push(payload); }) as Any);
-  return { socket, seen, state: (payload: Auction2StatePayload) => fire('auction2:state', payload), patch: (payload: Auction2PatchPayload) => fire('auction2:patch', payload) };
+  return { socket, seen, state: (payload: Auction2StatePayload) => fire('auction2:state', payload), patch: (payload: Auction2PatchPayload) => fire('auction2:patch', payload), fire };
 }
 const whole = (version: number, bids: number[] = [], matchId = 'm1'): Auction2StatePayload => ({
   matchId, stateVersion: version, serverNow: `at-${version}`, event: { type: 'sync' },
@@ -107,6 +106,69 @@ describe('relayAuction2Patches', () => {
     state(whole(2, [10]));
     patch(bid(2, 1, 20));
     expect(last(seen)).toEqual({ version: 3, bids: [10, 20] });
+  });
+
+  it('stops asking about a match he is no longer in', () => {
+    const { patch, socket, fire } = page();
+    patch(bid(1, 0, 10));
+    vi.advanceTimersByTime(400);
+    expect(socket.emit).toHaveBeenCalledTimes(1);
+    fire('auction2:error', { code: 'auction2_bid_failed', meta: { matchId: 'm1' } });
+    vi.advanceTimersByTime(2_000);
+    expect(socket.emit).toHaveBeenCalledTimes(2);
+    fire('auction2:error', { code: 'auction2_match_not_found', meta: { matchId: 'm1', reason: 'left' } });
+    vi.advanceTimersByTime(60_000);
+    expect(socket.emit).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps nothing of one connection for the next, which may be another user', () => {
+    const { seen, state, patch, socket, fire } = page();
+    state(whole(1));
+    patch(bid(2, 1, 20));
+    fire('disconnect', 'io client disconnect');
+    vi.advanceTimersByTime(60_000);
+    expect(socket.emit).not.toHaveBeenCalled();
+    state(whole(1));
+    patch(bid(1, 0, 10));
+    expect(last(seen)).toEqual({ version: 2, bids: [10] });
+  });
+
+  it('gives up on a match nobody answers for, and holds few of them', () => {
+    const { patch, socket } = page();
+    patch(bid(1, 0, 10));
+    vi.advanceTimersByTime(600_000);
+    expect(socket.emit).toHaveBeenCalledTimes(15);
+    patch(bid(2, 1, 20));
+    vi.advanceTimersByTime(400);
+    expect(socket.emit).toHaveBeenCalledTimes(16);
+    socket.emit.mockClear();
+    for (const matchId of ['m2', 'm3', 'm4', 'm5']) patch(bid(1, 0, 10, matchId));
+    vi.advanceTimersByTime(400);
+    expect(socket.emit.mock.calls.map(([, asked]) => (asked as { matchId: string }).matchId)).toEqual(['m3', 'm4', 'm5']);
+  });
+
+  it('asks for the last state when only the result came', async () => {
+    const { seen, state, socket, fire } = page();
+    state(whole(1));
+    fire('auction2:finished', { matchId: 'm1' });
+    vi.advanceTimersByTime(400);
+    expect(socket.emit.mock.calls).toEqual([['auction2:sync', { matchId: 'm1', patches: true }]]);
+    const podium = whole(2);
+    state({ ...podium, state: { ...podium.state, phase: 'finished' } });
+    fire('auction2:finished', { matchId: 'm1' });
+    await Promise.resolve();
+    vi.advanceTimersByTime(60_000);
+    expect(socket.emit).toHaveBeenCalledTimes(1);
+    expect(seen).toHaveLength(2);
+  });
+
+  it('the result just ahead of the last change is no reason to ask', () => {
+    const { state, patch, socket, fire } = page();
+    state(whole(1));
+    fire('auction2:finished', { matchId: 'm1' });
+    patch({ ...bid(1, 0, 10), ops: [{ path: ['version'], value: 2 }, { path: ['phase'], value: 'finished' }] });
+    vi.advanceTimersByTime(60_000);
+    expect(socket.emit).not.toHaveBeenCalled();
   });
 
   it('an old server that sends both is followed by either', () => {
