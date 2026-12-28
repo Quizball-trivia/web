@@ -47,6 +47,13 @@ describe("useWordDaily: a reload in the middle of an answer check", () => {
     current.mockResolvedValue(at(3, { score: 60 }));
     await act(async () => { await hook.result.current.refresh(); });
     expect(hook.result.current).toMatchObject({ view: "intro", pending: null, state: { score: 60 } });
+    // A slow connection: the next read waits for the one under way.
+    let slow: (value: unknown) => void = () => undefined;
+    current.mockImplementationOnce(() => new Promise((resolve) => { slow = resolve; }));
+    const before = current.mock.calls.length;
+    act(() => { void hook.result.current.refresh(); void hook.result.current.refresh(); });
+    expect(current).toHaveBeenCalledTimes(before + 1);
+    await act(async () => { slow(at(3, { score: 60 })); });
     // A move is on its way: its own reply is the newer copy.
     const reads = current.mock.calls.length;
     act(() => { void hook.result.current.answer("x"); });
