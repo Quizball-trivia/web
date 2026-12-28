@@ -236,7 +236,7 @@ export function CardAnimationsStoreSection() {
       </FigurePlayBudgetProvider>
 
       <PurchaseConfirmModal
-        open={!!pending}
+        open={!!pending && !(pending.kind === "item" ? owned.has(pending.def.id) : bundleOwnedAll)}
         onClose={() => {
           if (!busy) setPending(null);
         }}

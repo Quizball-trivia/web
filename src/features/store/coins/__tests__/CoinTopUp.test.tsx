@@ -92,22 +92,26 @@ describe("an item the player can't afford", () => {
   });
 });
 
-it("after a purchase, a bundle's or a ball's too: no offer until what they own has loaded again", async () => {
+it("no offer while a list of what they own waits to load again; a list nobody touched does not hold it back", async () => {
   for (const queryKey of [["store", "inventory"], ["zone-match", "locker", "u1"], ["profile-items", "card-animations", "u1"]]) {
-    forgetMaybeOwned();
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
     let fails = false;
-    const List = () => (useQuery({ queryKey, queryFn: async () => { if (fails) throw new Error("down"); return []; } }), null);
-    const view = render(<QueryClientProvider client={client}><List />{modal(4_500)}</QueryClientProvider>);
+    const List = ({ of }: { of: string[] }) => (useQuery({ queryKey: of, queryFn: async () => { if (fails) throw new Error("down"); return []; } }), null);
+    const view = render(<QueryClientProvider client={client}><List of={queryKey} /><List of={["profile-items", "loadout", "u1"]} />{modal(4_500)}</QueryClientProvider>);
     expect(await screen.findByRole("link")).toBeInTheDocument();
-    await new Promise((resolve) => setTimeout(resolve, 5));
     fails = true;
-    await act(async () => { await noted("bundle", Promise.resolve({}), false); await client.invalidateQueries(); });
+    await act(async () => { await client.invalidateQueries({ queryKey }); });
     expect(screen.queryByRole("link")).toBeNull();
     fails = false;
-    await new Promise((resolve) => setTimeout(resolve, 5));
-    await act(async () => { await client.invalidateQueries(); });
+    await act(async () => { await client.invalidateQueries({ queryKey }); });
     expect(await screen.findByRole("link")).toBeInTheDocument();
     view.unmount();
   }
+});
+
+it("no offer for an item that may already be bought", async () => {
+  await noted("avatar_jersey", Promise.reject(new Error("no answer"))).catch(() => undefined);
+  render(<PurchaseConfirmModal open onClose={vi.fn()} onConfirm={vi.fn()} name="Jersey" price="10,000" priceInCoins affordable={false}
+    shortfall={{ coins: 4_500, price: 10_000, slug: "avatar_jersey" }} />);
+  expect(screen.queryByRole("link")).toBeNull();
 });
