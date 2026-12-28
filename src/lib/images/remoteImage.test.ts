@@ -33,6 +33,8 @@ describe("optimizedRemoteImageProps — origin fetch URL", () => {
     // not covered by remotePatterns and would 400 in the optimizer.
     const external = "https://upload.wikimedia.org/wikipedia/commons/x.jpg";
     expect(optimizedRemoteImageProps(external, 320)).toEqual({ src: external });
+    const otherProject = "https://abcdefghijklmnopqrst.supabase.co/storage/v1/object/public/a/b.png";
+    expect(optimizedRemoteImageProps(otherProject, 320)).toEqual({ src: otherProject });
   });
 
   it("leaves relative and invalid URLs untouched", () => {
