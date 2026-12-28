@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "@/stores/auth.store";
+import { DailyGameApiError } from "@/lib/repositories/dailyGameApi";
 import { useWordDaily } from "../useWordDaily";
 import type { WordDailyApi, WordRun, WordRunStateBase } from "../wordDaily.api";
 
@@ -84,5 +85,22 @@ describe("useWordDaily: a reload in the middle of an answer check", () => {
     current.mockRejectedValue(new TypeError("Failed to fetch"));
     await act(async () => { await hook.result.current.refresh(); });
     expect(hook.result.current.notice).toBeNull();
+  });
+
+  it("a quiet read never brings back a run that a refused move took off the screen", async () => {
+    const at = (version: number) => ({ ...run(version, false), state: { ...run(version, false).state, ranked: true } });
+    const current = vi.fn(async (): Promise<unknown> => ({ run: null }));
+    const answer = vi.fn(async () => { throw new DailyGameApiError("content_changed", 409); });
+    const api = { boards: vi.fn(async () => ({ days: { [DAY]: 1 } })), current, start: vi.fn(async () => at(3)), answer } as unknown as WordDailyApi<WordRunStateBase, "right">;
+    const hook = renderHook(() => useWordDaily<WordRunStateBase, "right">({ api, calendar: CALENDAR, locale: "en", initialDay: DAY }));
+    await waitFor(() => expect(hook.result.current.day).toBe(DAY));
+    await act(async () => { await hook.result.current.play(); });
+    let slow: (value: unknown) => void = () => undefined;
+    current.mockImplementationOnce(() => new Promise((resolve) => { slow = resolve; }));
+    act(() => { void hook.result.current.refresh(); });
+    await act(async () => { await hook.result.current.answer("x"); });
+    expect(hook.result.current.state).toBeNull();
+    await act(async () => { slow(at(3)); });
+    expect(hook.result.current.state).toBeNull();
   });
 });
