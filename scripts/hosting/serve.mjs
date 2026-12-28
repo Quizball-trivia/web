@@ -7,15 +7,14 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { isIP } from "node:net";
 
-const HOSTS = new Set(["quizball.io", "freecroco.quizball.io"]);
 const digest = (value) => createHash("sha256").update(value).digest();
 
 /** Rewrites the request in place; false when it did not come through the CDN. */
-export function acceptFromCdn(headers, key) {
+export function acceptFromCdn(headers, key, hosts) {
   const given = headers["x-qb-origin-key"];
   if (typeof given !== "string" || !timingSafeEqual(digest(given), digest(key))) return false;
   const host = headers["x-qb-host"];
-  if (typeof host !== "string" || !HOSTS.has(host.toLowerCase())) return false;
+  if (typeof host !== "string" || !hosts.has(host.toLowerCase())) return false;
   const ip = headers["x-qb-ip"];
   const country = headers["x-qb-country"];
   for (const name of ["x-qb-origin-key", "x-qb-host", "x-qb-ip", "x-qb-country", "x-forwarded-for", "x-real-ip", "x-vercel-ip-country"]) delete headers[name];
@@ -48,6 +47,8 @@ async function requireUploadedCode() {
 async function main() {
   const key = process.env.CDN_ORIGIN_KEY;
   if (!key || key.length < 32) throw new Error("CDN_ORIGIN_KEY is missing or too short");
+  const hosts = new Set((process.env.SITE_HOSTS ?? "").split(",").map((host) => host.trim()).filter(Boolean));
+  if (hosts.size === 0) throw new Error("SITE_HOSTS is missing: the addresses this site answers to");
   await requireUploadedCode();
   const port = Number(process.env.PORT ?? 3000);
   const { default: next } = await import("next");
@@ -59,7 +60,7 @@ async function main() {
       res.writeHead(200, { "Cache-Control": "no-store" }).end("ok");
       return;
     }
-    if (!acceptFromCdn(req.headers, key)) {
+    if (!acceptFromCdn(req.headers, key, hosts)) {
       res.writeHead(403, { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }).end();
       return;
     }
