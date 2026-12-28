@@ -351,6 +351,24 @@
     "equipped": "{name} equipped.",
     "equip": "Equip",
     "needMoreCoins": "Need more",
+    "topUp": {
+      "need": "You need {n} more coins",
+      "have": "You have {n}",
+      "items": "+ {n} items",
+      "get": "Get coins"
+    },
+    "shirt": {
+      "try": "Try a shirt",
+      "tryClub": "Try your club's shirt",
+      "club": "Your club's shirt",
+      "get": "Get it",
+      "prev": "Previous shirt",
+      "next": "Next shirt",
+      "saveFor": "Save for it",
+      "savingFor": "Saving for",
+      "pick": "Which shirt are you saving for?",
+      "more": "More in the Store"
+    },
     "collection_jersey_chelsea": "London Blue",
     "collection_jersey_tottenham": "London White",
     "collection_jersey_benfica": "Lisbon Red",

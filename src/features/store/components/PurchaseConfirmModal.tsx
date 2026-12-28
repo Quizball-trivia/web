@@ -8,7 +8,9 @@ import { SEASON_3_ENABLED } from "@/lib/config";
 import { useModalFocus } from "@/features/awards/ceremony/modal";
 import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
 import { CoinIcon } from "./CoinIcon";
+import { CoinTopUp } from "@/features/store/coins/CoinTopUp";
 import { useLocale } from "@/contexts/LocaleContext";
+import type { StorePlace } from "@/lib/analytics/game-events";
 import type { AvatarCustomization } from "@/types/game";
 
 const poppins = {
@@ -46,6 +48,12 @@ export interface PurchaseConfirmModalProps {
    * by a single disabled "Need more" button (modal stays preview-only).
    */
   affordable?: boolean;
+  /** The balance and price behind an unaffordable item: says how many coins are missing and offers them, in place of the dead button. */
+  shortfall?: { coins: number; price: number; slug?: string };
+  /** Where the window stands, for the records. */
+  place?: StorePlace;
+  /** Another way on, under the buttons. */
+  after?: ReactNode;
 }
 
 export function PurchaseConfirmModal({
@@ -62,6 +70,9 @@ export function PurchaseConfirmModal({
   wide = false,
   confirmLabel,
   affordable = true,
+  shortfall,
+  place = "store",
+  after,
 }: PurchaseConfirmModalProps) {
   const { t } = useLocale();
   const hidePrice = !price.trim();
@@ -150,7 +161,11 @@ export function PurchaseConfirmModal({
             )}
 
             {/* Buttons */}
-            {!affordable ? (
+            {!affordable && SEASON_3_ENABLED && shortfall && shortfall.price > shortfall.coins ? (
+              <div className="mt-5">
+                <CoinTopUp short={shortfall.price - shortfall.coins} coins={shortfall.coins} itemSlug={shortfall.slug} place={place} onLeave={onClose} />
+              </div>
+            ) : !affordable ? (
               <div className="mt-6">
                 <button
                   type="button"
@@ -175,6 +190,7 @@ export function PurchaseConfirmModal({
               </button>
             </div>
             )}
+            {after}
           </motion.div>
         </motion.div>
       )}

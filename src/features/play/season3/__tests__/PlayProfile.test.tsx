@@ -29,6 +29,7 @@ vi.mock("@/features/zone-match/api/zoneItems", () => ({ useOwnedBall: () => null
 vi.mock("@/features/season-road/useRoad", () => ({
   useRoad: () => (roadFlag.on ? { road: { level: 26 }, progress: { nextLevel: { fraction: 0.5, xpLeft: 120 } } } : { road: null, progress: null }),
 }));
+vi.mock("@/features/store/shirts/DressUp", () => ({ useDressUp: () => null, DressArrows: () => null, DressPanel: () => null }));
 vi.mock("@/features/profile/useSaveAvatar", () => ({ useSaveAvatar: () => picker.save }));
 vi.mock("@/features/profile/components/AvatarPicker", () => ({
   AvatarPicker: (props: { open: boolean; card?: unknown; onSelect: (url: string) => Promise<void> }) => {

@@ -351,6 +351,24 @@
     "equipped": "تم تجهيز {name}.",
     "equip": "تجهيز",
     "needMoreCoins": "تحتاج إلى المزيد",
+    "topUp": {
+      "need": "تنقصك {n} عملة",
+      "have": "لديك {n}",
+      "items": "عناصر إضافية: {n}",
+      "get": "احصل على عملات"
+    },
+    "shirt": {
+      "try": "جرّب قميصًا",
+      "tryClub": "جرّب قميص ناديك",
+      "club": "قميص ناديك",
+      "get": "احصل عليه",
+      "prev": "القميص السابق",
+      "next": "القميص التالي",
+      "saveFor": "ادّخر له",
+      "savingFor": "تدّخر لـ",
+      "pick": "لأي قميص تدّخر؟",
+      "more": "المزيد في المتجر"
+    },
     "collection_jersey_chelsea": "أزرق لندن",
     "collection_jersey_tottenham": "أبيض لندن",
     "collection_jersey_benfica": "أحمر لشبونة",

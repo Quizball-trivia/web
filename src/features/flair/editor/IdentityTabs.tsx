@@ -6,6 +6,7 @@
  * (pin up to 3, in order; pin 1 shows on match cards).
  */
 
+import { markStoreSource } from "@/lib/analytics/storeSource";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Lock, Pin, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
@@ -140,7 +141,7 @@ export function IdentityFramesTab({ customization, ballId, previewing, onPreview
               </button>
             ))}
             {forSale.map((f) => (
-              <Link key={f.id} href="/store#frames" className={cn(tile, "border-white/10 bg-white/[0.02] hover:bg-white/[0.06]")} onMouseEnter={() => onPreview(f.id)} onFocus={() => onPreview(f.id)} data-frame-tile={f.id} data-frame-locked>
+              <Link key={f.id} href="/store#frames" onClick={() => markStoreSource("customise")} className={cn(tile, "border-white/10 bg-white/[0.02] hover:bg-white/[0.06]")} onMouseEnter={() => onPreview(f.id)} onFocus={() => onPreview(f.id)} data-frame-tile={f.id} data-frame-locked>
                 <div className="opacity-70">{preview(f.id)}</div>
                 <span className="line-clamp-2 text-[10px] font-black uppercase tracking-wider text-white/60">{f.name}</span>
                 <span className={cn("inline-flex items-center gap-1 text-[9px] font-black uppercase", RARITY_TEXT[f.rarity])}>
@@ -150,7 +151,7 @@ export function IdentityFramesTab({ customization, ballId, previewing, onPreview
             ))}
           </div>
           {forSale.length > 0 && (
-            <Link href="/store#frames" className="mt-3 inline-flex items-center gap-1.5 font-poppins text-[12px] font-bold uppercase tracking-wide text-brand-yellow hover:underline">
+            <Link href="/store#frames" onClick={() => markStoreSource("customise")} className="mt-3 inline-flex items-center gap-1.5 font-poppins text-[12px] font-bold uppercase tracking-wide text-brand-yellow hover:underline">
               <ShoppingBag className="size-3.5" aria-hidden /> {copy.ui.getInStore}
             </Link>
           )}

@@ -229,10 +229,10 @@ export function useBuyZoneItem() {
     onSettled: sync,
   });
   const buy = useCallback(
-    async (slug: string, maxPrice?: number): Promise<{ ok: true; granted: Record<string, number> } | { ok: false; reason: PurchaseFailure }> => {
+    async (slug: string, maxPrice?: number): Promise<{ ok: true; granted: Record<string, number>; spent?: number } | { ok: false; reason: PurchaseFailure }> => {
       try {
         const result = await mutation.mutateAsync({ slug, maxPrice });
-        return { ok: true, granted: result.receipt?.granted ?? {} };
+        return { ok: true, granted: result.receipt?.granted ?? {}, spent: result.receipt?.coinsSpent };
       } catch (error) {
         return { ok: false, reason: failureOf(error) };
       }
