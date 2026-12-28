@@ -50,8 +50,9 @@ export function applyStatePatch<T>(state: T, ops: Auction2PatchPayload['ops']): 
 /**
  * After a change the server sends only what changed (`auction2:patch`) to a page that asked for it in its sync.
  * This turns each back into the `auction2:state` everything else here listens to.
+ * The answer tells a state older than one already seen: a sync can be answered late.
  */
-export function relayAuction2Patches(socket: PatchSocket): void {
+export function relayAuction2Patches(socket: PatchSocket): (payload: Pick<Auction2StatePayload, 'matchId' | 'stateVersion'>) => boolean {
   const held = new Map<string, Auction2StatePayload>();
   const waiting = new Map<string, Map<number, Auction2PatchPayload>>();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -73,6 +74,7 @@ export function relayAuction2Patches(socket: PatchSocket): void {
     for (const matchId of held.keys()) if (held.size > MATCHES_HELD) forget(matchId);
   };
 
+  const isOld = (payload: Pick<Auction2StatePayload, 'matchId' | 'stateVersion'>) => payload.stateVersion < (held.get(payload.matchId)?.stateVersion ?? -Infinity);
   const isBehind = (matchId: string) => Boolean(waiting.get(matchId)?.size)
     || (over.has(matchId) && held.has(matchId) && held.get(matchId)!.state.phase !== 'finished');
 
@@ -124,8 +126,7 @@ export function relayAuction2Patches(socket: PatchSocket): void {
   };
 
   socket.on('auction2:state', (payload) => {
-    const current = held.get(payload.matchId);
-    if (current === payload || (current && payload.stateVersion < current.stateVersion)) return;
+    if (held.get(payload.matchId) === payload || isOld(payload)) return;
     hold(payload);
     // After the other listeners have seen this one.
     if (waiting.has(payload.matchId) || over.has(payload.matchId)) queueMicrotask(() => drain(payload.matchId));
@@ -141,8 +142,10 @@ export function relayAuction2Patches(socket: PatchSocket): void {
     drain(patch.matchId);
   });
   socket.on('auction2:finished', ({ matchId }) => {
-    if (!held.has(matchId)) return;
+    // Kept also when nothing is held: after a reconnect the state from before the end can still be on its way.
+    over.delete(matchId);
     over.add(matchId);
+    for (const old of over) if (over.size > MATCHES_HELD) over.delete(old);
     drain(matchId);
   });
   socket.on('auction2:error', ({ code, meta }) => {
@@ -150,6 +153,7 @@ export function relayAuction2Patches(socket: PatchSocket): void {
   });
   // The next connection may be another user's, and is sent the whole state anyway.
   socket.on('disconnect', () => {
-    for (const matchId of new Set([...held.keys(), ...waiting.keys(), ...timers.keys()])) forget(matchId);
+    for (const matchId of new Set([...held.keys(), ...waiting.keys(), ...timers.keys(), ...over])) forget(matchId);
   });
+  return isOld;
 }

@@ -11,10 +11,10 @@ function page() {
     emit: vi.fn(),
   };
   const fire = (event: string, payload: unknown) => handlers.get(event)?.forEach((handler) => handler(payload as never));
-  relayAuction2Patches(socket);
+  const isOld = relayAuction2Patches(socket);
   const seen: Auction2StatePayload[] = [];
   socket.on('auction2:state', ((payload: Auction2StatePayload) => { seen.push(payload); }) as Any);
-  return { socket, seen, state: (payload: Auction2StatePayload) => fire('auction2:state', payload), patch: (payload: Auction2PatchPayload) => fire('auction2:patch', payload), fire };
+  return { socket, seen, state: (payload: Auction2StatePayload) => fire('auction2:state', payload), patch: (payload: Auction2PatchPayload) => fire('auction2:patch', payload), fire, isOld };
 }
 const whole = (version: number, bids: number[] = [], matchId = 'm1'): Auction2StatePayload => ({
   matchId, stateVersion: version, serverNow: `at-${version}`, event: { type: 'sync' },
@@ -160,6 +160,29 @@ describe('relayAuction2Patches', () => {
     vi.advanceTimersByTime(60_000);
     expect(socket.emit).toHaveBeenCalledTimes(1);
     expect(seen).toHaveLength(2);
+  });
+
+  it('asks also when the result came first on a new connection, before a state from before the end', async () => {
+    const { state, socket, fire } = page();
+    state(whole(1));
+    fire('disconnect', 'transport close');
+    fire('auction2:finished', { matchId: 'm1' });
+    vi.advanceTimersByTime(10_000);
+    expect(socket.emit).not.toHaveBeenCalled();
+    state(whole(1));
+    await Promise.resolve();
+    vi.advanceTimersByTime(400);
+    expect(socket.emit.mock.calls).toEqual([['auction2:sync', { matchId: 'm1', patches: true }]]);
+  });
+
+  it('tells a late answer from the newest state', () => {
+    const { state, patch, isOld } = page();
+    state(whole(1));
+    patch(bid(1, 0, 10));
+    state(whole(1));
+    expect(isOld(whole(1))).toBe(true);
+    expect(isOld(whole(2))).toBe(false);
+    expect(isOld(whole(1, [], 'm2'))).toBe(false);
   });
 
   it('the result just ahead of the last change is no reason to ask', () => {
