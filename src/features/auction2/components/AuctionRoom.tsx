@@ -328,12 +328,15 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         const height = said.offsetHeight;
         const x = layout.squad ? head.x + (feet.y - head.y) * 0.2 : head.x;
         const bottom = layout.squad ? head.y - (feet.y - head.y) * 0.02 + height / 2 : head.y - (feet.y - head.y) * 0.16;
-        // Each by its own width, so the one that fades out stays where it was.
-        for (const child of react.children) (child as HTMLElement).style.marginLeft = layout.squad ? '0' : `${-(child as HTMLElement).offsetWidth / 2}px`;
-        const left = layout.squad ? x : x - said.offsetWidth / 2;
+        // Each by its own width, so the one that fades out stays where it was, and keeps its room until it is gone.
+        const boxes = ([...react.children] as HTMLElement[]).map((child): SaidBox => {
+          const half = layout.squad ? 0 : child.offsetWidth / 2;
+          child.style.marginLeft = `${-half}px`;
+          return { left: x - half, right: x - half + child.offsetWidth, top: bottom - child.offsetHeight - CALL_ROOM, bottom: bottom + CALL_ROOM };
+        });
         const last = said.previousElementSibling as HTMLElement | null;
         react.style.transform = `translate3d(${x.toFixed(1)}px, ${bottom.toFixed(1)}px, 0)`;
-        saying.push({ el: react, key: said.dataset.reactionKey ?? '', x, bottom, before: lifts.current.get(last?.dataset.reactionKey ?? '')?.lift ?? 0, boxes: [{ left, right: left + said.offsetWidth, top: bottom - height - CALL_ROOM, bottom: bottom + CALL_ROOM }] });
+        saying.push({ el: react, key: said.dataset.reactionKey ?? '', x, bottom, before: lifts.current.get(last?.dataset.reactionKey ?? '')?.lift ?? 0, boxes });
       }
     });
     // Neighbours stand closer together than a call is wide: whoever speaks second is put above the first.
