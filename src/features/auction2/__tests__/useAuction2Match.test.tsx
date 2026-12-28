@@ -60,7 +60,7 @@ describe('useAuction2Match', () => {
       act(() => net.fire('auction2:finished', { matchId: 'm1', rank: 1, coins: 0, auctionPoints: null, payoutPending: true }));
       net.socket.emit.mockClear();
       act(() => { vi.advanceTimersByTime(20_000); });
-      expect(net.socket.emit.mock.calls).toEqual([['auction2:sync', { matchId: 'm1' }]]);
+      expect(net.socket.emit.mock.calls).toEqual([['auction2:sync', { matchId: 'm1', patches: true }]]);
       act(() => net.fire('auction2:finished', { matchId: 'm1', rank: 1, coins: 300, auctionPoints: 20 }));
       act(() => { vi.advanceTimersByTime(60_000); });
       expect(net.socket.emit).toHaveBeenCalledTimes(1);
@@ -162,7 +162,7 @@ describe('useAuction2Match', () => {
     show('hidden');
     expect(net.socket.emit).not.toHaveBeenCalled();
     show('visible');
-    expect(net.socket.emit).toHaveBeenCalledWith('auction2:sync', { matchId: 'm1' });
+    expect(net.socket.emit).toHaveBeenCalledWith('auction2:sync', { matchId: 'm1', patches: true });
     net.socket.connected = false;
     show('visible');
     expect(net.reconnect).toHaveBeenCalledTimes(1);

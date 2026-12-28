@@ -407,6 +407,16 @@ export type Auction2StateEvent =
   | { type: 'tournament_started' }
   | { type: 'finished' };
 
+/** What changed since `fromVersion`, for a page that synced with `patches` (`lib/realtime/auction2-patches`). An op without a `value` removes the key. */
+export interface Auction2PatchPayload {
+  matchId: string;
+  fromVersion: number;
+  stateVersion: number;
+  serverNow: string;
+  event: Auction2StateEvent;
+  ops: Array<{ path: Array<string | number>; value?: unknown }>;
+}
+
 export interface Auction2StatePayload {
   matchId: string;
   state: Auction2State;
