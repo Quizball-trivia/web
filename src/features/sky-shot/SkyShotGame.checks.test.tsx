@@ -91,6 +91,25 @@ describe("Longshot: an answer looked up while the player plays on", () => {
     expect(document.querySelector("[data-sky-shot-late]")).toBeNull();
   });
 
+  it("says that an earlier answer may count instead of an easier one, and flies the kick again when it does", async () => {
+    const easy = { ...lost, tier: 0, points: 10, found: "Tarnwick" };
+    const over = (kick: typeof easy) => ({ open: false, deadline: null, score: kick.points, results: [lost, kick], settled: { ...kick, reason: "found" } });
+    await show(hook([waiting()], over(easy)));
+    await flush(7_000);
+    expect(document.querySelector("[data-sky-shot-later]")).toHaveTextContent("If it’s worth more, it counts instead");
+    const first = scene.kick?.key;
+    await show(hook([waiting({ status: "yes", points: 75 })], over({ ...lost, tier: 3, points: 85, found: "Brenmoor" })));
+    expect(scene.kick).toMatchObject({ points: 85 });
+    expect(scene.kick?.key).not.toBe(first);
+    await flush(7_000);
+    expect(document.querySelector("[data-sky-shot-climb]")).toHaveTextContent("+85");
+    expect(document.querySelector("[data-sky-shot-later]")).toBeNull();
+    // Nothing is worth more than the rarest tier.
+    await show(hook([waiting()], over({ ...lost, tier: 4, points: 100, found: "Sollen" })));
+    await flush(7_000);
+    expect(document.querySelector("[data-sky-shot-later]")).toBeNull();
+  });
+
   it("announces points of an earlier kick, once", async () => {
     await show(hook([waiting({ kick: 0 })]));
     await show(hook([waiting({ kick: 0, status: "yes", points: 85 })], { score: 85 }));
