@@ -14,6 +14,7 @@ import { encodeAvatarCustomization, resolveAvatarCustomization } from "@/lib/ava
 import { translatePartName } from "@/lib/avatars/partNames";
 import { useStoreTest } from "@/lib/experiments/storeTests";
 import { queryKeys } from "@/lib/queries/queryKeys";
+import { useStoreInventory } from "@/lib/queries/store.queries";
 import { purchaseStoreWithCoins } from "@/lib/repositories/store.repo";
 import { useAuthStore } from "@/stores/auth.store";
 import type { AvatarCustomization } from "@/types/game";
@@ -38,7 +39,10 @@ export function ShirtBuy({ shirt, coins, place, onClose, onPaid, onBought }: {
   const client = useQueryClient();
   const look: AvatarCustomization = { ...resolveAvatarCustomization(player.avatarCustomization ?? ({ base: player.avatar } as AvatarCustomization)), [shirt.part.slot]: shirt.part.id };
   const name = translatePartName(shirt.part.name, t);
-  const [paid, setPaid] = useState(false);
+  const [bought, setBought] = useState(false);
+  const { data: inventory } = useStoreInventory(Boolean(userId));
+  // Also when the answer to the purchase was lost on the way: what is owned is only put on.
+  const paid = bought || Boolean(inventory?.items.some((item) => item.slug === shirt.slug));
 
   useEffect(() => {
     trackCoinItemOpened(shirt.slug, shirt.price, coins, place);
@@ -54,7 +58,7 @@ export function ShirtBuy({ shirt, coins, place, onClose, onPaid, onBought }: {
   // The window stays until the shirt is on: Customise, opened in between, would save the old look over it.
   const wear = useMutation({ mutationFn: () => saveAvatar(encodeAvatarCustomization(look), userId), onSuccess: (on) => { if (on) finish(); } });
   const own = () => {
-    setPaid(true);
+    setBought(true);
     onPaid?.();
     if (userId && readGoal(userId)?.partId === shirt.part.id) writeGoal(userId, null);
     void client.invalidateQueries({ queryKey: queryKeys.store.wallet() });

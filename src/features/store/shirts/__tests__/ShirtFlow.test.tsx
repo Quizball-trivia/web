@@ -382,3 +382,36 @@ it("counts as owned before the purchase answers: the window waits, then only put
     writeGoal("u1", { partId: "jersey_liverpool", seenCoins: 11_900 });
   }
 });
+
+it("bought, its answer lost, balance and shirts read again: never asked to pay or top up for it", async () => {
+  world.coins = 12_000;
+  world.buy.mockRejectedValue(new Error("network"));
+  const view = render(<Wrap><Hero /></Wrap>);
+  swipe(-60);
+  fireEvent.click(query("[data-dress-get]")!);
+  fireEvent.click(await screen.findByText("profile.purchase.confirm"));
+  await waitFor(() => expect(world.buy).toHaveBeenCalled());
+  Object.assign(world, { coins: 2_000, owned: ["avatar_jersey_liverpool"] });
+  view.rerender(<Wrap><Hero /></Wrap>);
+  fireEvent.click(await screen.findByText("store.equip"));
+  await waitFor(() => expect(screen.queryByText("store.equip")).toBeNull());
+  expect(world.save).toHaveBeenCalledTimes(1);
+  expect(world.buy).toHaveBeenCalledTimes(1);
+  expect(screen.queryByTestId("top-up")).toBeNull();
+});
+
+it("the last shirt there was: its window, too, stays until it is on", async () => {
+  Object.assign(world, { coins: 12_000, owned: ["avatar_jersey_barcelona", "avatar_jersey_real"] });
+  world.save.mockResolvedValueOnce(false);
+  const view = render(<Wrap><Hero /></Wrap>);
+  swipe(-60);
+  fireEvent.click(query("[data-dress-get]")!);
+  fireEvent.click(await screen.findByText("profile.purchase.confirm"));
+  await screen.findByText("store.equip");
+  world.owned = [...world.owned, "avatar_jersey_liverpool"];
+  view.rerender(<Wrap><Hero /></Wrap>);
+  fireEvent.click(await screen.findByText("store.equip"));
+  await waitFor(() => expect(world.save).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(screen.queryByText("store.equip")).toBeNull());
+  expect(query("[data-dress-step]")).toBeNull();
+});

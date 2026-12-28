@@ -39,7 +39,10 @@ export function useDressUp(userId: string | undefined): DressUp | null {
   const [slug, setSlug] = useState<string | null>(null);
   const from = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
-  if (!shirts?.length) return null;
+  // The last one bought: its window may still be open.
+  const [had, setHad] = useState(false);
+  if (shirts?.length && !had) setHad(true);
+  if (!shirts || (!shirts.length && !had)) return null;
   const at = shirts.findIndex((shirt) => shirt.slug === slug);
   const wear = (shirt: Shirt | null) => {
     setSlug(shirt?.slug ?? null);
@@ -80,6 +83,7 @@ export function useDressUp(userId: string | undefined): DressUp | null {
 
 export function DressArrows({ dress }: { dress: DressUp }) {
   const { t } = useLocale();
+  if (!dress.shirts.length) return null;
   return (
     <>
       <button type="button" className={`${s.arrow} ${s.prev}`} onClick={() => dress.step(-1)} aria-label={t("store.shirt.prev")} data-dress-step="prev"><ChevronLeft aria-hidden data-physical-direction /></button>
@@ -96,7 +100,7 @@ export function DressPanel({ dress }: { dress: DressUp }) {
   const buying = opened && (shirts.find((shirt) => shirt.slug === opened.slug) ?? opened);
   return (
     <div className={s.panel} data-dress-up={on?.slug ?? ""}>
-      <div className={s.rail} role="group" aria-label={t("store.shirt.try")}>
+      {shirts.length > 0 && <><div className={s.rail} role="group" aria-label={t("store.shirt.try")}>
         {shirts.map((shirt) => (
           <button key={shirt.slug} type="button" className={s.tile} aria-pressed={on === shirt} aria-label={translatePartName(shirt.part.name, t)}
             onClick={() => dress.wear(on === shirt ? null : shirt)} data-dress-shirt={shirt.slug}>
@@ -117,7 +121,7 @@ export function DressPanel({ dress }: { dress: DressUp }) {
         ) : (
           <Link href="/store" prefetch={false} className={s.all} onClick={() => markStoreSource("dress_up")}><ShoppingBag size={15} aria-hidden />{t("playProfile.store")}</Link>
         )}
-      </div>
+      </div></>}
       {buying && (
         <ShirtBuy shirt={buying} coins={coins} place="play" onClose={() => setOpened(null)} onBought={() => setOpened(null)} />
       )}
