@@ -11,10 +11,12 @@ import { SeatAvatar } from "./SeatAvatar";
 
 /** Who is on turn and what they are doing: yellow when you must act (your turn, or a card you answer on theirs),
  *  otherwise dark with the seat's colour as a stripe, so white text stays readable on every seat colour. */
-export function TurnBanner({ state, mySeat, avatars, copy, now, hideClock, rolling }: {
+export function TurnBanner({ state, mySeat, avatars, copy, now, hideClock, rolling, tight }: {
   state: BoardState; mySeat: number; avatars: AvatarCustomization[]; copy: BoardCopy; now: number; hideClock?: boolean;
   /** The die and the walk are still playing: the banner does not give away where they end, and no clock runs yet. */
   rolling?: boolean;
+  /** A question on a low screen: one small line. */
+  tight?: boolean;
 }) {
   if (state.phase.k === "over") return null;
   const t = state.turn;
@@ -31,12 +33,12 @@ export function TurnBanner({ state, mySeat, avatars, copy, now, hideClock, rolli
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div key={`${t}-${answerOnTheirs}`} initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.3 }}
-        className={cn("mb-2 flex items-center gap-3 overflow-hidden rounded-2xl px-3 py-2", mine ? "bg-brand-yellow text-black" : "bg-brand-blue text-white")}>
+        className={cn("flex items-center gap-3 overflow-hidden rounded-2xl px-3", tight ? "mb-1.5 py-1" : "mb-2 py-2", mine ? "bg-brand-yellow text-black" : "bg-brand-blue text-white")}>
         {!mine && <span aria-hidden className={cn("-my-2 -ml-3 w-1.5 self-stretch", seatTone(t))} />}
-        <SeatAvatar seat={t} name={state.seats[t].name} avatar={avatars[t]} plain className={cn("size-10 ring-2", mine ? "ring-black/70" : "ring-white")} />
+        <SeatAvatar seat={t} name={state.seats[t].name} avatar={avatars[t]} plain className={cn("ring-2", tight ? "size-7" : "size-10", mine ? "ring-black/70" : "ring-white")} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-base font-black uppercase leading-tight lg:text-lg" style={poppins}>{head}</span>
-          {sub && <span className="line-clamp-2 block text-xs font-bold leading-tight opacity-80">{sub}</span>}
+          {sub && !tight && <span className="line-clamp-2 block text-xs font-bold leading-tight opacity-80">{sub}</span>}
         </span>
         {!hideClock && !rolling && <Countdown state={state} now={now} />}
       </motion.div>
