@@ -116,7 +116,7 @@ const TAIL = 15;
 /** How far the mute button hangs under the rival's bubble. */
 const MUTE = 24;
 /** What a tap may never miss for a bubble or its mute button: they are measured against these. */
-const CONTROLS = '[data-prove-it], [data-grid-anchor="hud-actions"], [data-draw-offer]';
+const CONTROLS = '[data-prove-it], [data-grid-anchor="hud-actions"], [data-draw-offer], [data-grid-anchor="refused-answers"]';
 
 /** A middle for something this wide that keeps all of it on the screen. */
 const within = (x: number, wide: number) => Math.min(Math.max(x, wide / 2 + 8), window.innerWidth - wide / 2 - 8);
