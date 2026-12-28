@@ -332,7 +332,7 @@ export function ZoneMatchStage({
           opponent={opponent}
           insets={insets}
           moment={moment}
-          fallback={<ZoneMatchFlatPitch pitch={pitch} top={hudHeight} bottom={insets.bottom} beside={desktop} />}
+          fallback={<ZoneMatchFlatPitch pitch={pitch} top={hudHeight} bottom={insets.bottom} beside={desktop || sideways} />}
         />
       </div>
 

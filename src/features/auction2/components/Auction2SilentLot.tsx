@@ -150,7 +150,7 @@ export function SilentControls({ state, lot, seat, held, onBid, onPass }: {
       data-silent-controls
     >
       <div className="flex flex-wrap items-stretch gap-2">
-        <label className="flex h-14 min-w-[9rem] flex-1 items-center gap-1.5 rounded-2xl border-2 border-brand-yellow bg-black/40 px-4 focus-within:ring-2 focus-within:ring-brand-yellow">
+        <label className="flex h-14 sideways:h-11 min-w-[9rem] flex-1 items-center gap-1.5 rounded-2xl border-2 border-brand-yellow bg-black/40 px-4 focus-within:ring-2 focus-within:ring-brand-yellow">
           <span className="text-2xl text-white/60" style={heavy}>€</span>
           <input
             type="text"
@@ -165,15 +165,15 @@ export function SilentControls({ state, lot, seat, held, onBid, onPass }: {
           />
           <span className="text-2xl text-white/60" style={heavy}>M</span>
         </label>
-        <div className="flex gap-1.5">
+        <div className="flex gap-1.5 sideways:order-last">
           {[1, 5, 20].map((millions) => (
-            <button key={millions} type="button" onClick={() => add(millions)} className="h-14 w-12 rounded-2xl bg-white/10 text-base text-white transition hover:bg-white/15" style={heavy}>+{millions}</button>
+            <button key={millions} type="button" onClick={() => add(millions)} className="h-14 sideways:h-11 w-12 rounded-2xl bg-white/10 text-base text-white transition hover:bg-white/15" style={heavy}>+{millions}</button>
           ))}
         </div>
-        <button type="submit" disabled={!valid} className="h-14 flex-1 whitespace-nowrap rounded-2xl bg-brand-yellow px-4 text-base uppercase text-black transition hover:bg-brand-yellow/90 disabled:opacity-35" style={heavy}>
+        <button type="submit" disabled={!valid} className="h-14 sideways:h-11 flex-1 whitespace-nowrap rounded-2xl bg-brand-yellow px-4 text-base uppercase text-black transition hover:bg-brand-yellow/90 disabled:opacity-35" style={heavy}>
           {t('auction2.silentSend')}
         </button>
-        <button type="button" onClick={() => { setSent(0); onPass(); }} className="h-14 rounded-2xl bg-white/10 px-4 text-sm text-white/85 transition hover:bg-white/15" style={poppins}
+        <button type="button" onClick={() => { setSent(0); onPass(); }} className="h-14 sideways:h-11 rounded-2xl bg-white/10 px-4 text-sm text-white/85 transition hover:bg-white/15" style={poppins}
           title={cost && 'pay' in cost ? t('auction2.foldCost', { amount: formatMoney(cost.pay) }) : undefined}>
           {t('auction2.silentPass')}
         </button>

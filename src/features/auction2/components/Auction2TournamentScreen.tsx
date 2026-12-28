@@ -213,7 +213,8 @@ export function Auction2TournamentScreen({
   const settledPlace = watchingFinal && self ? table.find((row) => row.seatId === self)?.position ?? null : null;
 
   return (
-    <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col">
+    // (Clipped, not hidden, on a phone held sideways: the pitch of a matchday sticks while the page scrolls.)
+    <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col sideways:overflow-clip">
       <div className={`relative z-10 mx-auto flex w-full flex-1 flex-col gap-4 px-3 pt-14 sideways:gap-2 sideways:pt-3 sm:px-6 tall:sm:pt-8 ${controls && onReact ? LEAGUE_BAR_ROOM : 'pb-8'} ${stage.kind === 'matchday' || stage.kind === 'semis' || stage.kind === 'semiShootout' || (stage.kind === 'intro' && bigTable && !marketShown) ? 'max-w-6xl' : stage.kind === 'awards' || stage.kind === 'done' ? (rankResult ? 'max-w-6xl' : 'max-w-5xl') : marketShown ? 'max-w-5xl' : 'max-w-3xl'}`}>
         <h1 className="text-center text-xl uppercase tracking-wide text-white sideways:text-base tall:sm:text-2xl" style={poppins}>
           {stage.kind === 'intro' && t(marketShown ? 'auction2.marketReport' : 'auction2.squadsReady')}
