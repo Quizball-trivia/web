@@ -89,7 +89,7 @@ export function ReactionBar({ onReact, owned, matchId, place, opens = 'up', clas
   matchId: string;
   /** Where the match is. The words about a price are only for the bidding. */
   place: Extract<EmotePlace, `auction${string}`>;
-  /** Which way there is room for the emotes. `page`: up from the bottom of a phone, down in a wider page. */
+  /** Which way there is room for the emotes. `page`: up from the bottom of a phone (held sideways too), down in a wider page. */
   opens?: 'up' | 'page';
   className?: string;
 }) {
@@ -144,8 +144,8 @@ export function ReactionBar({ onReact, owned, matchId, place, opens = 'up', clas
       <AnimatePresence>
         {trayOpen && hasTray && (
           <motion.div initial={{ opacity: 0, y: 8, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
-            className={`absolute z-30 w-[min(320px,calc(100vw-24px))] ${opens === 'up' ? 'bottom-full right-0 mb-2 origin-bottom-right' : 'bottom-full left-1/2 -ml-[min(160px,calc(50vw-12px))] mb-2 origin-bottom sm:bottom-auto sm:top-full sm:mb-0 sm:mt-2 sm:origin-top'}`}>
-            <EmoteTray owned={emotes} place={place} matchId={matchId} className={opens === 'up' ? 'max-h-[max(200px,min(400px,calc(100dvh-380px)))]' : 'max-h-[min(400px,56vh)]'}
+            className={`absolute z-30 w-[min(320px,calc(100vw-24px))] ${opens === 'up' ? 'bottom-full right-0 mb-2 origin-bottom-right sideways:bottom-auto sideways:top-full sideways:mb-0 sideways:mt-2 sideways:w-[min(320px,46vw)] sideways:origin-top-right' : 'bottom-full left-1/2 -ml-[min(160px,calc(50vw-12px))] mb-2 origin-bottom sideways:left-auto sideways:right-0 sideways:ml-0 tall:sm:bottom-auto tall:sm:top-full tall:sm:mb-0 tall:sm:mt-2 tall:sm:origin-top'}`}>
+            <EmoteTray owned={emotes} place={place} matchId={matchId} className={opens === 'up' ? 'max-h-[max(200px,min(400px,calc(100dvh-380px)))] sideways:max-h-[calc(100dvh-150px)]' : 'max-h-[min(400px,56vh)]'}
               onSend={(kind) => {
                 if (!isEmote(kind) || onReact(kind) === false) return false;
                 setSentAt(Date.now()); setCooling(true); setTrayOpen(false);
