@@ -1,3 +1,4 @@
+import { relayAuction2Patches } from './auction2-patches';
 import { getSocket, getSocketDebugSnapshot, isTokenSourceRealtime, logSocketDebug } from './socket-client';
 import { noteServerTime } from './serverClock';
 import { useRealtimeMatchStore } from '@/stores/realtimeMatch.store';
@@ -877,6 +878,7 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     const selfUserId = useRealtimeMatchStore.getState().selfUserId;
     auctionStore.setFromState(data, selfUserId);
   });
+  relayAuction2Patches(socket);
   socket.on('auction2:state', (data) => {
     auctionStore.setFromAuction2State(data, useRealtimeMatchStore.getState().selfUserId);
   });
@@ -895,7 +897,7 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
   });
   socket.on('connect', () => {
     const active = useAuctionActiveMatchStore.getState().activeAuctionMatch;
-    if (active?.v2) socket.emit('auction2:sync', { matchId: active.matchId });
+    if (active?.v2) socket.emit('auction2:sync', { matchId: active.matchId, patches: true });
     // Its answer may have been lost with the connection; until one comes the next search waits for it.
     const grid = useFootballGridStore.getState();
     if (grid.searchCancellationPending && grid.searchCancellationId && !grid.state) {

@@ -2119,7 +2119,7 @@ export interface ClientToServerEvents {
   'auction2:tactic': (data: { matchId: string; tactic: 'balanced' | 'counter' | 'aggressive' | 'manager'; ready: boolean }) => void;
   'auction2:transfer': (data: { matchId: string; choice: { inId: string; outId: string } | null }) => void;
   'auction2:lineup': (data: { matchId: string; formation: string; order: string[] }) => void;
-  'auction2:sync': (data: { matchId?: string }) => void;
+  'auction2:sync': (data: { matchId?: string; patches?: true }) => void;
   'auction2:forfeit': (data: { matchId: string }) => void;
   'auction2:react': (data: { matchId: string; kind: import('@/features/auction2/types').Auction2ReactionKind }) => void;
   'auction2:speed': (data: { matchId: string; speed: number }) => void;
@@ -2471,6 +2471,7 @@ export interface ServerToClientEvents {
   'ranked:queue_left': () => void;
   'auction:error': (data: AuctionErrorPayload) => void;
   'auction2:state': (data: import('@/features/auction2/types').Auction2StatePayload) => void;
+  'auction2:patch': (data: import('@/features/auction2/types').Auction2PatchPayload) => void;
   'auction2:finished': (data: import('@/features/auction2/types').Auction2FinishedPayload) => void;
   'auction2:reaction': (data: import('@/features/auction2/types').Auction2ReactionPayload) => void;
   /** A Toxic Cards emote at the table, under a name pages from before them do not listen to. */
