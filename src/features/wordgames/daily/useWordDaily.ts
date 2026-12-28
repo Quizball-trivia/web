@@ -42,6 +42,10 @@ const settlesAt = (s: WordRunStateBase): number =>
 
 const disclosed = (r: WordRun<WordRunStateBase>) => (r.state as { disclosed?: boolean }).disclosed === true;
 
+/** A finished ranked run whose points changed after the finish (an answer checked in the background): its board is read again. */
+const raisedAfterFinish = (before: WordRunStateBase | null, next: WordRunStateBase): boolean =>
+  before?.done === true && next.done && next.ranked && before.score !== next.score;
+
 /** Whether a response may replace the run on screen: another run, or a newer version of this one. A same-version reply
  * never takes back a day-close disclosure (a last guess answered after the midnight read would hide the answers again). */
 export function replacesShown<State extends WordRunStateBase>(current: WordRun<State> | null, next: WordRun<State>): boolean {
@@ -218,7 +222,9 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     api.current(day, locale)
       .then((data) => {
         if (!cancelled) closeReadPendingRef.current = false;
+        const before = runRef.current?.state ?? null;
         if (cancelled || !stillCurrent(owner, day) || !("state" in data) || !accept(data, seen)) return;
+        if (raisedAfterFinish(before, data.state)) setBoardRefresh((n) => n + 1);
         setEntry({ owner, day, run: data });
         if (data.state.done) {
           setView((v) => (v === "intro" ? "end" : v));
@@ -277,8 +283,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     if (next.state.done && before && !before.done) {
       handlers.current.onEvent?.("complete", { score: next.state.score });
       if (next.state.ranked) setBoardRefresh((n) => n + 1);
-    } else if (next.state.done && next.state.ranked && before && before.score !== next.state.score) {
-      // Points that came after the finish (an answer checked in the background).
+    } else if (raisedAfterFinish(before, next.state)) {
       setBoardRefresh((n) => n + 1);
     }
   };
@@ -292,8 +297,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     const read = api.current(day, locale).catch(() => null);
     const data = await Promise.race([read, new Promise<null>((resolve) => window.setTimeout(() => resolve(null), QUIET_READ_MS))]);
     refreshingRef.current = false;
-    // A move sent meanwhile brings a newer copy itself.
-    if (data && "state" in data && !inFlightRef.current && stillCurrent(owner, day)) apply(data, owner, day, undefined, undefined, { seen });
+    // A move sent meanwhile brings a newer copy itself; a run taken off the screen meanwhile stays off.
+    if (data && "state" in data && runRef.current?.run.id === data.run.id && !inFlightRef.current && stillCurrent(owner, day)) apply(data, owner, day, undefined, undefined, { seen });
   };
 
   /** What a refused move means for the screen (every move and every re-sync ends up here). */
