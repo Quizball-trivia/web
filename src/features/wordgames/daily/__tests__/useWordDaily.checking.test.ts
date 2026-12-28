@@ -54,6 +54,22 @@ describe("useWordDaily: a reload in the middle of an answer check", () => {
     act(() => { void hook.result.current.refresh(); void hook.result.current.refresh(); });
     expect(current).toHaveBeenCalledTimes(before + 1);
     await act(async () => { slow(at(3, { score: 60 })); });
+    // Overtaken by another copy of the same version (a re-sync), it is dropped.
+    current.mockImplementationOnce(() => new Promise((resolve) => { slow = resolve; }));
+    act(() => { void hook.result.current.refresh(); });
+    start.mockResolvedValueOnce(at(3, { score: 85 }));
+    await act(async () => { await hook.result.current.play(); });
+    await act(async () => { slow(at(3, { score: 60 })); });
+    expect(hook.result.current.state?.score).toBe(85);
+    current.mockResolvedValue(at(3, { score: 60 }));
+    // One that hangs does not end the reading.
+    vi.useFakeTimers();
+    current.mockImplementationOnce(() => new Promise(() => {}));
+    act(() => { void hook.result.current.refresh(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    vi.useRealTimers();
+    await act(async () => { await hook.result.current.refresh(); });
+    expect(hook.result.current.state?.score).toBe(60);
     // A move is on its way: its own reply is the newer copy.
     const reads = current.mock.calls.length;
     act(() => { void hook.result.current.answer("x"); });

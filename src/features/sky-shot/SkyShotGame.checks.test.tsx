@@ -114,6 +114,15 @@ describe("Longshot: an answer looked up while the player plays on", () => {
     expect(document.querySelector("[data-sky-shot-late]")).toBeNull();
   });
 
+  it("leaves them with the board they belong to", async () => {
+    await show(hook([waiting({ kick: 0 })]));
+    await show(hook([waiting({ kick: 0, status: "yes", points: 85 })], { score: 85 }));
+    expect(document.querySelector("[data-sky-shot-late]")).not.toBeNull();
+    await show({ ...hook([]), run: { run: { id: "run-2", version: 1 } } });
+    await flush(1_000);
+    expect(document.querySelector("[data-sky-shot-late]")).toBeNull();
+  });
+
   it("flies the whole climb again when points come on the result screen", async () => {
     const over = { done: true, open: false, deadline: null, kick: 6, results: Array.from({ length: 7 }, () => lost), settled: { ...lost, reason: "time" } };
     await show(hook([waiting({ kick: 6 })], over, "end"));
