@@ -4,7 +4,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 /** Longshot: an answer looked up in the background while the player plays on. The run is the daily hook's (mocked). */
 const daily = vi.hoisted(() => ({ current: null as unknown as Record<string, unknown> }));
 
-vi.mock("next/dynamic", () => ({ default: () => () => null }));
+const scene = vi.hoisted(() => ({ kick: null as { key: string; points: number } | null }));
+vi.mock("next/dynamic", () => ({ default: () => (props: { kick?: typeof scene.kick }) => { if ("kick" in props) scene.kick = props.kick ?? null; return null; } }));
 // The game preloads its 3D scene; that import could outlive the test and fail the run.
 vi.mock("./SkyShotScene", () => ({ SkyShotScene: () => null }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
@@ -98,6 +99,29 @@ describe("Longshot: an answer looked up while the player plays on", () => {
     await show(hook([waiting({ kick: 0, status: "yes", points: 85 })], { score: 85 }));
     await flush(1_000);
     expect(document.querySelector("[data-sky-shot-late]")).toBeNull();
+  });
+
+  it("announces two of them one after the other", async () => {
+    const both = (status: "waiting" | "yes", points: number) => [waiting({ kick: 0, status, points }), waiting({ kick: 1, text: "Tarnwick", status, points: points && 60 })];
+    await show(hook(both("waiting", 0), { kick: 2 }));
+    await show(hook(both("yes", 85), { kick: 2, score: 145 }));
+    expect(document.querySelector("[data-sky-shot-late]")).toHaveTextContent("Brenmoor");
+    await flush(4_500);
+    await flush(1_000);
+    expect(document.querySelector("[data-sky-shot-late]")).toHaveTextContent("“Tarnwick” was right!+60");
+    await flush(4_500);
+    await flush(1_000);
+    expect(document.querySelector("[data-sky-shot-late]")).toBeNull();
+  });
+
+  it("flies the whole climb again when points come on the result screen", async () => {
+    const over = { done: true, open: false, deadline: null, kick: 6, results: Array.from({ length: 7 }, () => lost), settled: { ...lost, reason: "time" } };
+    await show(hook([waiting({ kick: 6 })], over, "end"));
+    const first = scene.kick?.key;
+    expect(first).toBeTruthy();
+    await show(hook([waiting({ kick: 6, status: "yes", points: 85 })], { ...over, score: 85 }, "end"));
+    expect(scene.kick).toMatchObject({ points: 85 });
+    expect(scene.kick?.key).not.toBe(first);
   });
 
   it("the result shows which kick may still get its points", async () => {

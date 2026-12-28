@@ -39,12 +39,14 @@ const settlesAt = (s: WordRunStateBase): number =>
   (!s.open ? Infinity : s.checkingUntil ? Date.parse(s.checkingUntil) : s.deadline ? Date.parse(s.deadline) + GRACE_MS : Infinity);
 
 /** Whether a response may replace the run on screen: another run, or a newer version of this one. A same-version reply
- * never takes back a day-close disclosure (a last guess answered after the midnight read would hide the answers again). */
+ * never takes back a day-close disclosure (a last guess answered after the midnight read would hide the answers again),
+ * nor what a later read of that version brought (points that came after the move). */
 export function replacesShown<State extends WordRunStateBase>(current: WordRun<State> | null, next: WordRun<State>): boolean {
   if (!current || current.run.id !== next.run.id) return true;
   if (next.run.version !== current.run.version) return next.run.version > current.run.version;
   const disclosed = (r: WordRun<State>) => (r.state as { disclosed?: boolean }).disclosed === true;
-  return !disclosed(current) || disclosed(next);
+  if (disclosed(current) !== disclosed(next)) return disclosed(next);
+  return !(Date.parse(next.state.serverNow) < Date.parse(current.state.serverNow));
 }
 
 /**
@@ -275,9 +277,11 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   };
 
   /** Reads the run beside whatever the player is doing: nothing is blocked, no screen changes, a failed read says nothing. */
+  const refreshingRef = useRef(false);
   const refresh = async () => {
-    if (!day || !runRef.current || inFlightRef.current) return;
-    const data = await api.current(day, locale).catch(() => null);
+    if (!day || !runRef.current || inFlightRef.current || refreshingRef.current) return;
+    refreshingRef.current = true;
+    const data = await api.current(day, locale).catch(() => null).finally(() => { refreshingRef.current = false; });
     // A move sent meanwhile brings a newer copy itself.
     if (data && "state" in data && !inFlightRef.current && stillCurrent(owner, day)) apply(data, owner, day, undefined, undefined, true);
   };

@@ -179,7 +179,8 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   }, [awaiting]);
   // Points that came for a kick already behind the player are announced; on the kick itself the ball flies.
   const checksSeen = useRef<{ run: string; checks: readonly SkyShotCheck[] } | null>(null);
-  const [latePoints, setLatePoints] = useState<{ key: string; text: string; points: number } | null>(null);
+  const [lateQueue, setLateQueue] = useState<ReadonlyArray<{ key: string; text: string; points: number }>>([]);
+  const latePoints = lateQueue[0] ?? null;
   const checksRun = run?.run.id;
   const kickOnScreen = view === "play" ? state?.kick : null;
   useEffect(() => {
@@ -187,12 +188,12 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
     const before = checksSeen.current;
     checksSeen.current = { run: checksRun, checks };
     if (before?.run !== checksRun) return;
-    const came = checks.find((check) => check.points > 0 && check.kick !== kickOnScreen && before.checks.some((old) => old.status === "waiting" && old.kick === check.kick && old.text === check.text));
-    if (came) setLatePoints({ key: `${came.kick}:${came.text}`, text: came.text, points: came.points });
+    const came = checks.filter((check) => check.points > 0 && check.kick !== kickOnScreen && before.checks.some((old) => old.status === "waiting" && old.kick === check.kick && old.text === check.text));
+    if (came.length > 0) setLateQueue((queue) => [...queue, ...came.map((check) => ({ key: `${check.kick}:${check.text}`, text: check.text, points: check.points }))]);
   }, [checksRun, checks, kickOnScreen]);
   useEffect(() => {
     if (!latePoints) return;
-    const timer = window.setTimeout(() => setLatePoints(null), LATE_POINTS_MS);
+    const timer = window.setTimeout(() => setLateQueue((queue) => queue.slice(1)), LATE_POINTS_MS);
     return () => window.clearTimeout(timer);
   }, [latePoints]);
   const number = day ? puzzleNumber(SKY_SHOT_CALENDAR, day) : null;
@@ -284,12 +285,13 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const status = state?.done ? "done" : state && (state.kick > 0 || state.open || state.settled) ? "started" : "new";
 
   // What the scene plays. The climb is one journey: while playing, the ball waits where the run's score has taken it and
-  // the settled kick climbs on from there; on the end screen the whole climb is flown once more, from the grass.
+  // the settled kick climbs on from there; on the end screen the whole climb is flown once more, from the grass (and
+  // again, higher, when points come late).
   const settled = state?.settled ?? null;
   const playing = view === "play" && state !== null && (!state.done || settled !== null);
   // A kick lost to the clock that a late verdict brings back is flown after all: it is another kick for the scene.
   const cameLate = checks.some((check) => check.kick === state?.kick && check.points > 0);
-  const kickKey = !run || !state ? null : playing ? (settled ? `${run.run.id}:${state.kick}${cameLate ? ":late" : ""}` : null) : view === "end" && state.done ? `${run.run.id}:end` : null;
+  const kickKey = !run || !state ? null : playing ? (settled ? `${run.run.id}:${state.kick}${cameLate ? ":late" : ""}` : null) : view === "end" && state.done ? `${run.run.id}:end:${state.score}` : null;
   const banked = playing && state ? state.score - (settled?.points ?? 0) : 0;
   const kickPoints = playing ? settled?.points ?? 0 : state?.score ?? 0;
   const kick = useMemo<SkyShotKick | null>(() => (kickKey ? { key: kickKey, points: kickPoints } : null), [kickKey, kickPoints]);
@@ -622,7 +624,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
       <div className="pointer-events-none absolute inset-0">
         <div className="relative mx-auto flex h-full max-w-lg flex-col px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-[max(env(safe-area-inset-top),12px)]">{momentOpen ? null : hud}</div>
       </div>
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {latePoints && !momentOpen && (
           <motion.p key={latePoints.key} role="status" initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} data-sky-shot-late={latePoints.points}
             className="pointer-events-none absolute inset-x-4 top-[max(env(safe-area-inset-top),12px)] z-50 mx-auto mt-14 flex w-fit max-w-full items-center gap-2 rounded-3xl bg-brand-green px-4 py-2 text-sm font-black text-white shadow-2xl shadow-black/40" style={poppins}>
