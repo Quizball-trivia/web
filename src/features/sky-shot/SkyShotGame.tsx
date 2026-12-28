@@ -13,6 +13,7 @@ import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUp, CalendarDays, Flame, Pause, Trophy, X } from "lucide-react";
 import { SignInLink } from "@/features/marketing/public/PublicLinks";
+import { SIGN_UP_PATH } from "@/lib/seo/public-game-runtime";
 import { ACCOUNT_MISMATCH, fetchRewards, type StreakPay } from "@/features/rewards/rewards.api";
 import { StreakMoment, type StreakMomentData } from "@/features/streaks/StreakMoment";
 import { markSeen, momentForFinish, seen } from "@/features/streaks/streakMoments";
@@ -329,7 +330,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   };
 
   const signIn = (placement: string, className: string, label: string) => (
-    <SignInLink placement={`skyShot_${placement}`} modeId="skyShot" returnTo={ROUTE} className={className}>{label}</SignInLink>
+    <SignInLink href={SIGN_UP_PATH} placement={`skyShot_${placement}`} modeId="skyShot" returnTo={ROUTE} className={className}>{label}</SignInLink>
   );
   const streakChip = shownStreak && shownStreak.current > 0 ? (
     <span className="flex h-11 items-center gap-1 rounded-full border border-brand-yellow/60 bg-black/45 px-3 text-sm font-black tabular-nums text-brand-yellow backdrop-blur-md" data-sky-shot-streak><Flame className="size-4" aria-hidden />{shownStreak.current}</span>

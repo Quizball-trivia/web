@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { AddOpponentFriendButton } from '@/features/game/results/AddOpponentFriendButton';
+import { SeatFriendButton } from '@/features/online-kit/SeatFriendButton';
 import { Crown, Trophy } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { AvatarCustomization } from '@/types/game';
@@ -73,6 +73,7 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
   const els = useRef<(FullBodyEls | null)[]>([]);
   const onPodium = podiumPlaces(seats.length);
   const forfeitedOf = (seatId: string) => state.rankings?.find((ranking) => ranking.seatId === seatId)?.forfeited ?? false;
+  const canAdd = (seat: Auction2Seat) => state.phase === 'finished' && Boolean(selfSeatId) && seat.seatId !== selfSeatId && seat.canAddFriend === true;
   const change = (seatId: string) => {
     const delta = eloDeltas[seatId];
     return delta === undefined ? null : (
@@ -172,9 +173,7 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
                 </span>
                 {forfeited && <span className="text-[9px] uppercase text-white/50">{t('auction2.left')}</span>}
                 {mine && rewards}
-                {state.phase === 'finished' && !state.friendly && selfSeatId && !mine && seat.canAddFriend && seat.userId && (
-                  <AddOpponentFriendButton compact opponentId={seat.userId} opponentUsername={seat.displayName} />
-                )}
+                {canAdd(seat) && <SeatFriendButton friendId={seat.userId} name={seat.displayName} />}
               </div>
             </motion.li>
           );
@@ -205,6 +204,7 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
                 <span className={`min-w-0 flex-1 truncate text-xs sm:text-sm ${mine ? 'text-brand-yellow' : 'text-white'}`}>{seat.displayName}</span>
                 {forfeited && <span className="shrink-0 text-[9px] uppercase text-white/50">{t('auction2.left')}</span>}
                 {mine && rewards}
+                {canAdd(seat) && <SeatFriendButton friendId={seat.userId} name={seat.displayName} className="w-24 shrink-0" />}
                 {team && <RatingChip rating={Math.round(team.overall)} size="sm" />}
               </motion.li>
             );

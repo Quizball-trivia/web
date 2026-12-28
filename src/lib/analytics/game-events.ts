@@ -959,6 +959,6 @@ export function trackMatchLoadError(matchId: string | undefined, errorCode: stri
 // match_started / match_completed events instead of introducing new ones.
 
 /** A game card on the hub was selected. */
-export function trackPlayCardClicked(props: { slug: string; group: "daily" | "coins" | "other"; destination: "route" | "demo" | "modal" | "auth" | "public_page" }) {
+export function trackPlayCardClicked(props: { slug: string; group: "daily" | "coins" | "other"; destination: "route" | "demo" | "modal" | "auth" | "public_page" | "quick_play" }) {
   trackEvent("play_card_clicked", props);
 }

@@ -30,9 +30,8 @@ import { useAuthStore } from "@/stores/auth.store";
 import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { DEFAULT_AVATAR_PRIMARY } from "@/lib/avatars";
-import type { MessageKey } from "@/lib/i18n/messages";
 import type { AvatarCustomization } from "@/types/game";
-import { ranked } from "./art";
+import { GAME_TITLE_KEY, ranked } from "./art";
 import { useModeRank } from "./useModeRank";
 import { HeroName } from "./PlayProfileAccount";
 import s from "./PlayProfile.module.css";
@@ -89,13 +88,6 @@ function useHeroMotion(): [boolean, (on: boolean) => void] {
   };
   return [on, set];
 }
-
-/** The ranked games' names in the viewer's language. */
-const GAME_TITLE_KEY = {
-  match: "playSeason3.quizMatch",
-  "mini-football-grid": "leaderboard.tabTicTacToe",
-  auction: "auction2.title",
-} as const satisfies Record<string, MessageKey>;
 
 function RankTile({ slug, userId, games }: { slug: keyof typeof GAME_TITLE_KEY; userId: string; games: readonly string[] | null }) {
   const { t, locale } = useLocale();

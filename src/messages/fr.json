@@ -3541,6 +3541,9 @@
     }
   },
   "playSeason3": {
+    "playNext": "À suivre",
+    "noLiveEvent": "Aucun événement en direct pour l’instant",
+    "onToday": "Mais aujourd’hui, il y a ça",
     "seeRanked": "Voir les jeux classés",
     "auctionFormat": "4 joueurs",
     "memberPerks": "Séries et pièces pour les membres",
