@@ -172,8 +172,10 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const bidTimes = useRef<number[]>([]);
   /** How far forward the front row stands. */
   const front = useRef(1.8);
-  /** The widest gap between two managers at which the counts did not fit on a name plate. */
-  const crowded = useRef(0);
+  /** Whether the counts fit on every name plate, and the gap between two managers it was measured at. */
+  const counts = useRef({ gap: -1, fit: true });
+  // New budgets or counts: measured again.
+  useLayoutEffect(() => { counts.current.gap = -1; });
   const stage = useRef<RoomStage>({ colors: [...TEAM_COLORS], insetRight, insetBottom, leader: -1, out: [], bidIndex: -1, bidAt: 0, soldAt: 0, onFrame: () => {} });
   const live = useRef({ leader: -1, out: [] as boolean[], winner: -1, runnerUp: -1, forfeited: [] as boolean[] });
   const burst = useRef<HTMLDivElement | null>(null);
@@ -288,8 +290,18 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     const gap = Math.min(plateGap(spots, feetX), 10_000);
     // A large table in a wide room stands in two staggered rows on one floor: their plates hang one under the other.
     const staggered = spots.length > 5 && spots.every(([, , y = 0]) => y === 0);
-    // Under this gap a plate has room for the budget only: where the counts beside a long budget did not fit once, too.
-    const tight = gap < (staggered ? 68 : 56) || (!staggered && gap <= crowded.current);
+    // On the very smallest screens there is room for the budget only.
+    let tight = gap < (staggered ? 68 : 56);
+    // Shrunk to fit when the managers stand closer together than a plate is wide. Closer still, a long name is cut, and then the plate shrinks on.
+    const plateMax = staggered ? '100vw' : `${Math.max(0, (gap - 4) / PLATE_MIN_SCALE).toFixed(0)}px`;
+    if (!tight && !staggered) {
+      if (Math.abs(counts.current.gap - gap) > 0.25) {
+        const plates = labels.current.filter((label) => label !== null && label !== undefined);
+        for (const label of plates) { label.dataset.tight = '0'; label.style.setProperty('--plate-max', plateMax); }
+        counts.current = { gap, fit: plates.every((label) => label.offsetWidth * PLATE_LAST_SCALE <= gap - 4) };
+      }
+      tight = !counts.current.fit;
+    }
     spots.forEach(([x, z, y = 0], index) => {
       const figure = figures.current[index];
       if (!figure) return;
@@ -340,12 +352,9 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       }
 
       const label = labels.current[index];
-      // On the very smallest screens there is room for the budget only.
       if (label) label.dataset.tight = tight ? '1' : '0';
-      // Shrunk to fit when the managers stand closer together than a plate is wide. Closer still, a long name is cut, and then the plate shrinks on.
-      if (label) label.style.setProperty('--plate-max', staggered ? '100vw' : `${Math.max(0, (gap - 4) / PLATE_MIN_SCALE).toFixed(0)}px`);
+      if (label) label.style.setProperty('--plate-max', plateMax);
       const plate = label ? Math.max(staggered ? PLATE_MIN_SCALE : PLATE_LAST_SCALE, Math.min(1, (gap - 4) / Math.max(1, label.offsetWidth))) : 1;
-      if (label && !tight && !staggered && label.offsetWidth * PLATE_LAST_SCALE > gap - 4) crowded.current = Math.max(crowded.current, gap);
       if (label) label.style.transform = `translate3d(${feet.x.toFixed(1)}px, ${(feet.y + 4).toFixed(1)}px, 0) translateX(-50%) scale(${plate.toFixed(3)})`;
       const bubble = bubbles.current[index];
       // Beside the bidder's head, clear of the boards on the wall.
