@@ -1,5 +1,8 @@
+// @vitest-environment node
+import { Agent, createServer, get, type IncomingMessage } from "node:http";
+import type { AddressInfo } from "node:net";
 import { describe, expect, it } from "vitest";
-import { acceptFromCdn } from "../../../scripts/hosting/serve.mjs";
+import { acceptFromCdn, drainable } from "../../../scripts/hosting/serve.mjs";
 
 const KEY = "k".repeat(64);
 const HOSTS = new Set(["quizball.io"]);
@@ -38,5 +41,36 @@ describe("requests behind the CDN", () => {
     expect(acceptFromCdn(headers, KEY, HOSTS)).toBe(true);
     expect(headers["x-vercel-ip-country"]).toBeUndefined();
     expect(headers["x-real-ip"]).toBeUndefined();
+  });
+});
+
+describe("a server that is being replaced", () => {
+  it("sends a slow reader the whole answer, then closes without waiting for idle connections", async () => {
+    const size = 30_000_000;
+    const server = createServer((req, res) => { res.end(req.url === "/big" ? Buffer.alloc(size) : "ok"); });
+    server.keepAliveTimeout = 75_000;
+    const drain = drainable(server);
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const { port } = server.address() as AddressInfo;
+    const agent = new Agent({ keepAlive: true });
+    const open = (path: string) => new Promise<IncomingMessage>((resolve, reject) => {
+      get({ host: "127.0.0.1", port, path, agent }, resolve).on("error", reject);
+    });
+    const idle = await open("/small");
+    await new Promise((resolve) => idle.resume().on("end", resolve));
+    const slow = await open("/big");
+    const small = await open("/small");
+    await new Promise((resolve) => small.resume().on("end", resolve));
+
+    let closed = false;
+    const drained = drain().then(() => { closed = true; });
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(closed).toBe(false);
+
+    let received = 0;
+    await new Promise((resolve, reject) => slow.on("data", (part: Buffer) => { received += part.length; }).on("end", resolve).on("error", reject));
+    await drained;
+    expect(received).toBe(size);
+    agent.destroy();
   });
 });
