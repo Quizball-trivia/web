@@ -31,7 +31,8 @@ import type { Auction2Lot, Auction2ReactionPayload, Auction2State } from '../typ
 import { FootballerPhoto, RatingChip, VersionTag } from './Auction2Bits';
 import { ROOM_MAX_SEATS, WALL_SQUAD_W, plateGap, type RoomLayout, type RoomSpot, type WallRect } from '../roomLayout';
 import { ROOM_AVATAR_HEIGHT, ROOM_WALL_Z, type Project, type RoomStage } from './AuctionRoomScene';
-import { MOMENT_TIMING, hasMoment, pickMoment } from '@/features/zone-match/dark-arts/moments';
+import { MOMENT_TIMING, hasMoment, pickMoment, saleSceneShown } from '@/features/zone-match/dark-arts/moments';
+import type { SceneHost } from '@/features/zone-match/dark-arts/host/sceneHost';
 import { useSceneKit } from '@/features/zone-match/dark-arts/host/useSceneKit';
 import { TEAM_COLORS } from './MatchPitch';
 
@@ -169,7 +170,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   /** How far forward the front row stands. */
   const front = useRef(1.8);
   const stage = useRef<RoomStage>({ colors: [...TEAM_COLORS], insetRight, insetBottom, leader: -1, out: [], bidIndex: -1, bidAt: 0, soldAt: 0, onFrame: () => {} });
-  const live = useRef({ leader: -1, out: [] as boolean[], winner: -1, runnerUp: -1, forfeited: [] as boolean[] });
+  const live = useRef({ leader: -1, out: [] as boolean[], winner: -1, runnerUp: -1, forfeited: [] as boolean[], tags: null as SceneHost['tags'] | null });
   const burst = useRef<HTMLDivElement | null>(null);
   const still = useReducedMotion();
 
@@ -184,12 +185,13 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const runnerUp = lot && winner >= 0 && lot.resolution === 'sold' ? indexOf(runnerUpSeatId(lot.bids, lot.winnerSeatId)) : -1;
   // The winner's celebration at the expense of the manager he outbid. Nobody outbid: nobody to do it to.
   const kit = useSceneKit(!still && hasMoment(seats.map((seat) => seat.moments), 'auctionWon'));
-  const celebration = kit && winner >= 0 && runnerUp >= 0 && !seats[runnerUp].forfeited && lotId ? pickMoment(seats[winner].moments, 'auctionWon', lotId) : null;
+  const celebration = kit && winner >= 0 && runnerUp >= 0 && !seats[runnerUp].forfeited && lotId
+    && saleSceneShown(lotId, seats[winner].seatId === selfSeatId || seats[runnerUp].seatId === selfSeatId) ? pickMoment(seats[winner].moments, 'auctionWon', lotId) : null;
   const confetti = useMemo(() => (lotId ? confettiBurst(hashSeed(lotId)) : []), [lotId]);
 
   useEffect(() => {
     const out = seats.map((seat) => Boolean(lot && lot.resolution === null && (lot.outSeatIds.includes(seat.seatId) || !lot.eligibleSeatIds.includes(seat.seatId))));
-    live.current = { leader, out, winner, runnerUp, forfeited: seats.map((seat) => seat.forfeited && !seat.botTakeover) };
+    live.current = { leader, out, winner, runnerUp, forfeited: seats.map((seat) => seat.forfeited && !seat.botTakeover), tags: kit?.host.tags ?? null };
     stage.current.leader = winner >= 0 ? winner : leader;
     stage.current.winner = winner;
     stage.current.out = out.map((value, index) => value || (seats[index].forfeited && !seats[index].botTakeover));
@@ -265,6 +267,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   }, []);
 
   const onFrame = useCallback((project: Project, places: RoomSpot[], now: number, layout: RoomLayout) => {
+    root.current?.removeAttribute('data-unplaced');
     // During a celebration the others have stepped aside to watch, so nobody stands right behind the two in it.
     let aside = 0;
     const spots = !stage.current.cut ? places : places.map((spot, index): RoomSpot => {
@@ -352,13 +355,18 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         const said = react.lastElementChild as HTMLElement | null;
         // (A long line at the end of the row stays on the screen.)
         const half = react.offsetWidth / 2 + 6;
-        const overHead = Math.min(Math.max(head.x, half), Math.max(half, (root.current?.clientWidth ?? 1e4) - half));
+        // (In the celebration he stands at the front, under the name it gives him.)
+        const tag = stage.current.cut && (won || live.current.runnerUp === index) ? live.current.tags?.[won === (live.current.winner < live.current.runnerUp) ? 'player' : 'opponent'] : null;
+        const plateBox = tag?.getBoundingClientRect();
+        const roomBox = plateBox && root.current?.getBoundingClientRect();
+        const over = plateBox && roomBox ? { x: plateBox.left - roomBox.left + plateBox.width / 2, y: plateBox.top - roomBox.top - 6 } : null;
+        const overHead = Math.min(Math.max(over?.x ?? head.x, half), Math.max(half, (root.current?.clientWidth ?? 1e4) - half));
         // Beside his head where the board leaves no room above it; a line is too wide for that, and goes over the board.
         const line = isEmoteLine(said?.dataset.auctionReaction ?? '');
-        const beside = layout.squad !== null && !line;
+        const beside = layout.squad !== null && !line && !over;
         const height = said?.offsetHeight ?? 0;
         const x = beside ? head.x + (feet.y - head.y) * 0.2 : overHead;
-        const bottom = beside ? head.y - (feet.y - head.y) * 0.02 + height / 2 : head.y - (feet.y - head.y) * 0.16;
+        const bottom = beside ? head.y - (feet.y - head.y) * 0.02 + height / 2 : over ? over.y - (line ? BUBBLE_TAIL : 0) : head.y - (feet.y - head.y) * 0.16;
         const left = beside ? x : x - react.offsetWidth / 2;
         react.style.transform = `translate3d(${x.toFixed(1)}px, ${bottom.toFixed(1)}px, 0) translate(${beside ? '0' : '-50%'}, -100%)`;
         if (said) {
@@ -411,7 +419,8 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const footballer = lot?.footballer ?? null;
   const verdict = lot ? saleVerdict(state, lot) : null;
   return (
-    <div ref={root} className={fill ? 'absolute inset-0 isolate overflow-hidden bg-surface-page-alt' : 'relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-white/10 bg-surface-page-alt sm:aspect-[16/7]'}>
+    // (Until the room's first frame nobody has a place in it: only the lot shows, in the middle.)
+    <div ref={root} data-unplaced="" className={fill ? 'absolute inset-0 isolate overflow-hidden bg-surface-page-alt' : 'relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-white/10 bg-surface-page-alt sm:aspect-[16/7]'}>
       <AuctionRoomScene stage={stage} count={seats.length}>
         {kit && (
           <kit.SceneDriver
@@ -430,7 +439,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       {kit && <kit.SceneLayer host={kit.host} className="z-[36]" />}
 
       {/* The lot, hanging in its frame on the back wall. */}
-      <div ref={display} className="pointer-events-none absolute left-0 top-0 origin-top-left" style={{ width: DISPLAY_W, height: DISPLAY_H }}>
+      <div ref={display} className="pointer-events-none absolute left-0 top-0 origin-top-left in-data-unplaced:left-1/2 in-data-unplaced:top-16 in-data-unplaced:origin-top in-data-unplaced:-translate-x-1/2 in-data-unplaced:scale-70 sm:in-data-unplaced:scale-100 [@media(max-height:500px)]:in-data-unplaced:invisible" style={{ width: DISPLAY_W, height: DISPLAY_H }}>
         {footballer && (
           <motion.div key={lot?.lotId} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex size-full items-center gap-5 px-6">
             <div className="relative shrink-0">
@@ -494,7 +503,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         <div
           key={seat.seatId}
           ref={(el) => { figures.current[index] = el; }}
-          className="pointer-events-none absolute left-0 top-0 origin-top-left transition-opacity duration-300 will-change-transform"
+          className="pointer-events-none absolute left-0 top-0 origin-top-left transition-opacity duration-300 will-change-transform in-data-unplaced:invisible"
           style={{ width: BASE_W }}
         >
           <AvatarFullBody
@@ -511,7 +520,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         const mine = seat.seatId === selfSeatId;
         const leading = leader === index || winner === index;
         return (
-          <div key={seat.seatId} ref={(el) => { labels.current[index] = el; }} className="group absolute left-0 top-0 z-30 origin-top in-data-cut:invisible">
+          <div key={seat.seatId} ref={(el) => { labels.current[index] = el; }} className="group absolute left-0 top-0 z-30 origin-top in-data-cut:invisible in-data-unplaced:invisible">
             <button
               type="button"
               onClick={() => onView(seat.seatId)}
@@ -549,7 +558,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
 
       {/* The bid, called out over the bidder's head. */}
       {seats.map((seat, index) => (
-        <div key={seat.seatId} ref={(el) => { bubbles.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-40 in-data-cut:invisible">
+        <div key={seat.seatId} ref={(el) => { bubbles.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-40 in-data-cut:invisible in-data-unplaced:invisible">
           <AnimatePresence>
             {lastBid && lot?.resolution === null && lastBid.seatId === seat.seatId && (
               <motion.div
@@ -584,7 +593,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
 
       {/* Nobody bid: what the pass cost him, dropped on his own head. */}
       {seats.map((seat, index) => (
-        <div key={seat.seatId} ref={(el) => { charges.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-[45]">
+        <div key={seat.seatId} ref={(el) => { charges.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-[45] in-data-unplaced:invisible">
           <AnimatePresence>
             {lot?.resolution === 'unsold' && lot.penalties.filter((penalty) => penalty.seatId === seat.seatId && penalty.amount > 0).map((penalty) => (
               <motion.div
@@ -608,7 +617,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       {seats.map((seat, index) => {
         const shown = shownReactions.find((entry) => entry.seatId === seat.seatId);
         return (
-          <div key={seat.seatId} ref={(el) => { reacts.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-[46]">
+          <div key={seat.seatId} ref={(el) => { reacts.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-[46] in-data-unplaced:invisible">
             <AnimatePresence>
               {shown && (
                 <motion.div
@@ -665,8 +674,8 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             animate={{ opacity: 1, scale: 1, rotate: -8 }}
             exit={{ opacity: 0 }}
             transition={{ delay: lot.resolution === 'unsold' ? 0 : 0.7, type: 'spring', stiffness: 520, damping: 22 }}
-            className="pointer-events-none absolute inset-x-0 top-[44%] z-40 flex justify-center"
-            // (Over the celebration, not on it.)
+            className="pointer-events-none absolute inset-x-0 top-[44%] z-40 flex justify-center [@media(max-height:700px)]:in-data-cut:invisible"
+            // (Over the celebration, not on it. A short screen has no room for both: there it is back once the two are done.)
             style={{ paddingRight: insetRight, ...(celebration ? { top: insetTop + 6 } : {}) }}
           >
             <span
@@ -687,7 +696,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             animate={{ opacity: 1, scale: 1, rotate: 4 }}
             exit={{ opacity: 0 }}
             transition={{ delay: 1.05, type: 'spring', stiffness: 520, damping: 20 }}
-            className="pointer-events-none absolute inset-x-0 top-[calc(44%_+_3.5rem)] z-40 flex justify-center @2xl:top-[calc(44%_+_5rem)]"
+            className="pointer-events-none absolute inset-x-0 top-[calc(44%_+_3.5rem)] z-40 flex justify-center @2xl:top-[calc(44%_+_5rem)] [@media(max-height:700px)]:in-data-cut:invisible"
             style={{ paddingRight: insetRight, ...(celebration ? { top: `calc(${insetTop + 6}px + 3.5rem)` } : {}) }}
             data-auction-verdict={verdict}
           >

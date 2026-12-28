@@ -25,7 +25,7 @@ export function Auction2MarketReport({ state, selfSeatId }: { state: Auction2Sta
   ];
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {picks.map(({ key, pick, tone, note }, index) => pick && (
           <motion.div
             key={key}
@@ -47,7 +47,7 @@ export function Auction2MarketReport({ state, selfSeatId }: { state: Auction2Sta
           </motion.div>
         ))}
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {report.spender && (
           <MoneyLine state={state} seatId={report.spender.seatId} label={t('auction2.marketSpender')} amount={formatMoney(report.spender.spent)} />
         )}

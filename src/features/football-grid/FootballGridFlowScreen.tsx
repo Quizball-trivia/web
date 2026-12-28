@@ -3161,7 +3161,7 @@ export function FootballGridFlowScreen() {
   const [quitMatchId, setQuitMatchId] = useState<string | null>(null);
   const karma = useMatchKarma('grid', liveState?.matchId ?? grid.state?.matchId, source === 'matchmaking');
   const emotesFor = (matchId: string, place: EmotePlace) => selfUserId && (
-    <MatchEmotes source="grid" matchId={matchId} contest={grid.completed?.series?.seriesId ?? grid.series?.seriesId} place={place} selfUserId={selfUserId} enabled={source === 'matchmaking'} />
+    <MatchEmotes source="grid" matchId={matchId} contest={grid.completed?.series?.seriesId ?? grid.series?.seriesId} place={place} selfUserId={selfUserId} enabled={source === 'matchmaking'} covered={selectedCell !== null || (!!liveState?.challenge && liveState.challenge.status !== 'resolved')} />
   );
   const showQuit = quitMatchId !== null && quitMatchId === liveState?.matchId && liveState.phase !== 'terminal';
   // The match this player has already seen the showdown intro for.

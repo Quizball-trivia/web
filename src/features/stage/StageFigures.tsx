@@ -41,11 +41,12 @@ export interface FigureEls {
 export const emptyFigure = (): FigureEls => ({ root: null, art: null, plate: null, confetti: [], body: null });
 
 /** One seat's figure (memoised: posed through refs only). `plate`: its nameplate, kept above the head. */
-export const StageFigure = memo(function StageFigure({ customization, seed, els, plate, plateColor, compactPlate }: { customization: AvatarCustomization; seed: number; els: FigureEls; plate?: string; plateColor?: string; compactPlate?: boolean }) {
+export const StageFigure = memo(function StageFigure({ customization, seed, els, plate, plateColor, compactPlate, seat }: { /** Which seat of the match it is (`data-stage-seat`). */ seat?: number; customization: AvatarCustomization; seed: number; els: FigureEls; plate?: string; plateColor?: string; compactPlate?: boolean }) {
   return (
     <>
       <div
         ref={(el) => keep(els, 'root', el)}
+        data-stage-seat={seat}
         className="absolute left-0 top-0"
         style={{ width: BASE_W, height: BASE_H, opacity: 0, transformOrigin: `50% ${CUTOUT_BASE * 100}%`, willChange: 'transform' }}
       >

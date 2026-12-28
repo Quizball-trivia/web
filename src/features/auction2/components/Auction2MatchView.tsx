@@ -192,6 +192,8 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
   const goalAt = coming ? coming.startMs + coming.buildMs + coming.shotMs + GOAL_SCENE_AFTER_MS : 0;
   const scorerSeat = coming?.event.seatId === fixture.homeSeatId ? home : away;
   const beatenSeat = scorerSeat === home ? away : home;
+  const after = coming ? scoreAt(script, fixture, goalAt) : score;
+  const goalScore: [number, number] = scorerSeat === home ? [after.home, after.away] : [after.away, after.home];
   const goalKey = coming ? `${fixture.fixtureId}:${coming.event.minute}:${coming.event.extra ?? 0}:${coming.event.seatId}` : '';
   const goalArt = kit && coming && coming.event.type === 'goal' && !coming.event.ownGoal && !underReview(coming.event) && !shootout
     && (coming.afterMs - GOAL_SCENE_AFTER_MS) / speed >= 1200 ? pickMoment(scorerSeat?.moments, 'auctionGoal', goalKey) : null;
@@ -269,6 +271,7 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
             go={elapsed >= goalAt}
             play={{
               key: goalKey, art: goalArt, scorer: manager(scorerSeat), victim: manager(beatenSeat), dir: scorerSeat === home ? 1 : -1,
+              score: goalScore,
               ...MOMENT_TIMING.auctionGoal, length: Math.min(MOMENT_TIMING.auctionGoal.length, (coming.afterMs - GOAL_SCENE_AFTER_MS) / speed / 1000),
             }}
             onDone={() => setCelebrated(goalKey)}
