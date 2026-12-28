@@ -3648,6 +3648,9 @@
     }
   },
   "playSeason3": {
+    "playNext": "Play next",
+    "noLiveEvent": "No live event right now",
+    "onToday": "But this is on today",
     "seeRanked": "See ranked games",
     "auctionFormat": "4 players",
     "memberPerks": "Streaks and coins for members",
