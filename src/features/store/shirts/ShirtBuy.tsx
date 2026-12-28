@@ -7,8 +7,9 @@ import { toast } from "sonner";
 import { useLocale } from "@/contexts/LocaleContext";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { useSaveAvatar } from "@/features/profile/useSaveAvatar";
+import { maybeOwned } from "@/features/store/maybeOwned";
 import { PurchaseConfirmModal } from "@/features/store/components/PurchaseConfirmModal";
-import { ApiError, unanswered } from "@/lib/api/api";
+import { ApiError } from "@/lib/api/api";
 import { trackCoinItemOpened, trackItemPurchased, trackPurchaseCancelled, trackShirtGoalSet } from "@/lib/analytics/game-events";
 import { encodeAvatarCustomization, resolveAvatarCustomization } from "@/lib/avatars";
 import { translatePartName } from "@/lib/avatars/partNames";
@@ -88,7 +89,7 @@ export function ShirtBuy({ shirt, coins, place, onClose, onPaid, onBought }: {
   });
 
   // While the purchase is on its way, or may have gone through unheard, the balance may already be the one after it: the server says.
-  const short = !paid && !buy.isPending && !unanswered(buy.error) && coins !== undefined && coins < shirt.price;
+  const short = !paid && !buy.isPending && !maybeOwned(shirt.slug) && coins !== undefined && coins < shirt.price;
   // Here, too, both halves of the other test meet the difference: with and without "Save for it".
   const canSave = useStoreTest("save_shirt", short && place === "play" ? userId : undefined) === "test";
 

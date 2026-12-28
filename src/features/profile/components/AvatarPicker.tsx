@@ -45,9 +45,10 @@ import { FigureItemIcon } from "@/components/AvatarFigure";
 import { useAvatarKit } from "@/lib/avatars/kitContext";
 import { DEFAULT_KIT, KIT_SLOTS, isKitSlot, kitColors } from "@/lib/avatars/kit";
 import { Check, Loader2, Lock, X } from "lucide-react";
+import { maybeOwned } from "@/features/store/maybeOwned";
 import { purchaseStoreWithCoins } from "@/lib/repositories/store.repo";
 import { queryKeys } from "@/lib/queries/queryKeys";
-import { ApiError, unanswered } from "@/lib/api/api";
+import { ApiError } from "@/lib/api/api";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { translatePartName } from "@/lib/avatars/partNames";
@@ -267,7 +268,7 @@ export function AvatarPicker({
     },
     onError: (error, { slug, item: p }) => {
       const code = error instanceof ApiError ? (error.data as { code?: unknown } | null)?.code : null;
-      if (!localPreview && (code === "already_owned" || unanswered(error))) {
+      if (!localPreview && (code === "already_owned" || maybeOwned(slug))) {
         void queryClient.invalidateQueries({ queryKey: queryKeys.store.inventory() });
         void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
       }
@@ -296,7 +297,7 @@ export function AvatarPicker({
   const short = coins !== null && pendingPrice ? Math.max(0, pendingPrice - coins) : 0;
 
   // On its way, or gone through unheard: the balance may already be the one after it, and the server says.
-  const unsure = purchaseMutation.isPending || (purchaseMutation.variables?.slug === pendingItem?.productSlug && unanswered(purchaseMutation.error))
+  const unsure = purchaseMutation.isPending || maybeOwned(pendingItem?.productSlug)
     || Boolean(pendingItem && ownedPartIds.has(pendingItem.id));
 
   const openBuy = (next: NonNullable<typeof pendingPurchase>) => {

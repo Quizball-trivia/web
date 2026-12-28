@@ -9,6 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useLocale } from "@/contexts/LocaleContext";
 import { usePrefersReducedMotion } from "@/features/card-animations/CardFigure";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
+import { maybeOwned } from "@/features/store/maybeOwned";
 import { CoinTopUp } from "@/features/store/coins/CoinTopUp";
 import { trackShirtGoalSet, trackShirtGoalShown } from "@/lib/analytics/game-events";
 import { markStoreSource } from "@/lib/analytics/storeSource";
@@ -140,7 +141,7 @@ export function SaveForShirtCard({ userId, paying, className }: { userId: string
   }
 
   const share = (value: number) => `${Math.min(100, Math.max(0, (value / price) * 100))}%`;
-  const enough = paid || coins >= price;
+  const enough = paid || coins >= price || maybeOwned(shirt.slug);
   const name = translatePartName(shirt.part.name, t);
   return (
     <section ref={root} tabIndex={-1} className={cn("w-full font-poppins text-white outline-none", className)} data-shirt-goal={shirt.slug}>
