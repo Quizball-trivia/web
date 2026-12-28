@@ -32,6 +32,8 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: routerPushMock, replace: routerReplaceMock }),
 }));
 
+vi.mock('@/features/live-event/useEventToday', () => ({ useEventToday: () => true }));
+
 // next/link
 vi.mock('next/link', () => ({
   default: ({ children, href, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; children: React.ReactNode }) => (

@@ -3546,6 +3546,9 @@
     }
   },
   "playSeason3": {
+    "playNext": "Als Nächstes spielen",
+    "noLiveEvent": "Gerade kein Live-Event",
+    "onToday": "Aber das läuft heute",
     "seeRanked": "Ranglistenspiele",
     "auctionFormat": "4 Spieler",
     "memberPerks": "Serien und Münzen für Mitglieder",
@@ -3634,7 +3637,7 @@
     "vsComputer": "gegen den Computer",
     "treble": {
       "title": "Fußball-Triple",
-      "description": "Würfle, verpflichte Fußballer, beantworte Fragen und hol dir das Triple vor drei Bots."
+      "description": "Würfle, verpflichte Fußballer, beantworte Fragen und gewinne als Erster drei Trophäen."
     },
     "chess": {
       "title": "Fußball-Schach",

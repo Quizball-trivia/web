@@ -19,6 +19,13 @@ export interface GameAction {
 /** Where Quiz Match starts for a member: the queue under the Ranked 2.0 flags (as /ranked2), else the Play page's ranked flow. */
 const QUIZ_MATCH_HREF = RANKED_V2_ENABLED && ZONE_BOT_ENABLED ? "/ranked2" : "/play?mode=ranked";
 
+/** Where a member's search starts for each ranked game. */
+export const ONLINE_HREF: Readonly<Record<string, string>> = {
+  match: QUIZ_MATCH_HREF,
+  "mini-football-grid": "/tic-tac-toe?source=matchmaking&pack=european",
+  auction: "/auction",
+};
+
 /** The duel id of a daily mini-game whose friend duel is on (buscaminas, pistas, ultimo, minuto). */
 const DUEL_ID: Record<string, string> = { buscaminas: "buscaminas", pistas: "pistas", ultimo: "ultimo", minuto: "minuto" };
 
@@ -42,17 +49,17 @@ export function gameActions(card: Season3Card, { openOnline, roomGames = ROOM_GA
 
   switch (card.online) {
     case "ranked":
-      add("online", QUIZ_MATCH_HREF);
+      add("online", ONLINE_HREF.match);
       if (ZONE_BOT_ENABLED && process.env.NEXT_PUBLIC_NATIVE_ZONE_QUEUE === "1") add("zone", "/ranked2");
       add("friends", isRoomGameEnabled("zone_match", roomGames) ? "/friend/room/new?room=zone_match" : "/play/friend");
       break;
     case "grid":
-      add("online", "/tic-tac-toe?source=matchmaking&pack=european");
+      add("online", ONLINE_HREF["mini-football-grid"]);
       add("friends", "/friend/room/new?game=football_grid");
       add("play", "/daily-grid");
       break;
     case "auction":
-      add("online", "/auction");
+      add("online", ONLINE_HREF.auction);
       add("friends", "/friend/room/new?game=auction");
       break;
     case "codenames":
@@ -69,7 +76,8 @@ export function gameActions(card: Season3Card, { openOnline, roomGames = ROOM_GA
   const duel = DUEL_ID[kit?.id ?? card.slug];
   if (duel && isDuelGameEnabled(duel, duelGames)) add("friends", `/friend/room/new?duel=${duel}`);
 
-  if (card.href) add("play", card.href);
+  // A table game (Football Treble) is online or with friends only: its page is no third way to play.
+  if (card.href && !kit?.table) add("play", card.href);
   if (card.mode) add(card.slug === "sky-shot" ? "daily" : "play", hrefFor(card.mode), card.dailyDone);
   return actions;
 }

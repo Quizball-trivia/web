@@ -3546,6 +3546,9 @@
     }
   },
   "playSeason3": {
+    "playNext": "Jogue a seguir",
+    "noLiveEvent": "Nenhum evento ao vivo agora",
+    "onToday": "Mas hoje tem isto",
     "seeRanked": "Ver jogos ranqueados",
     "auctionFormat": "4 jogadores",
     "memberPerks": "Sequências e moedas para membros",
@@ -3634,7 +3637,7 @@
     "vsComputer": "contra o computador",
     "treble": {
       "title": "Tríplice do Futebol",
-      "description": "Role o dado, contrate jogadores, responda perguntas e vença três bots na corrida pela tríplice coroa."
+      "description": "Role o dado, contrate jogadores, responda perguntas e seja o primeiro a ganhar três troféus."
     },
     "chess": {
       "title": "Xadrez do Futebol",

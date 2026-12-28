@@ -1,9 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AppShellMobileBottomNav } from "@/components/layout/app-shell/AppShellMobileBottomNav";
 import { isPathActive, navPathOf } from "@/components/layout/app-shell/appShell.helpers";
 import { FixedLocaleProvider } from "@/contexts/LocaleContext";
 import { SocialNavigation } from "../SocialNavigation";
+
+vi.mock("@/features/live-event/useEventToday", () => ({ useEventToday: () => true }));
 
 describe("Social navigation", () => {
   it("keeps friends and rooms under Friends while leaving game links under Play", () => {

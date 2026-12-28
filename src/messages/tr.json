@@ -3546,6 +3546,9 @@
     }
   },
   "playSeason3": {
+    "playNext": "Sıradaki oyun",
+    "noLiveEvent": "Şu anda canlı etkinlik yok",
+    "onToday": "Ama bugün bunlar var",
     "seeRanked": "Dereceli oyunlara bak",
     "auctionFormat": "4 oyuncu",
     "memberPerks": "Üyelere seriler ve jetonlar",
@@ -3634,7 +3637,7 @@
     "vsComputer": "bilgisayara karşı",
     "treble": {
       "title": "Futbol Treble",
-      "description": "Zarı at, futbolcu transfer et, soruları yanıtla ve üç bota karşı treble yarışını kazan."
+      "description": "Zarı at, futbolcu transfer et, soruları yanıtla ve üç kupayı ilk kazanan ol."
     },
     "chess": {
       "title": "Futbol Satrancı",

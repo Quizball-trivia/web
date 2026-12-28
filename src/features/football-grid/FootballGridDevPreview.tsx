@@ -38,6 +38,7 @@ import {
   FootballGridNoticeScreen,
   FootballGridTurnPanel,
   GridRewardChips,
+  GridRematchOffer,
   GridRewards,
   MatchBoard,
   PhaseOverlay,
@@ -313,6 +314,7 @@ function ResultScenario({ outcome, rewards }: { outcome: 'win' | 'loss' | 'draw'
   const { player } = usePlayer();
   const won = outcome === 'win';
   const draw = outcome === 'draw';
+  const [rematchClock] = useState(() => ({ deadlineAt: new Date(Date.now() + 30_000).toISOString(), serverTimeOffsetMs: 0 }));
   const title = won ? copy.resultWin : draw ? copy.resultDraw : copy.resultLoss;
   const myScore = won ? 3 : 2;
   const opponentScore = won ? 1 : draw ? 2 : 3;
@@ -350,6 +352,7 @@ function ResultScenario({ outcome, rewards }: { outcome: 'win' | 'loss' | 'draw'
             <span className="w-full truncate text-sm font-semibold uppercase text-white">{PREVIEW_OPPONENT.username}</span>
           </div>
         </div>
+        {won && <GridRematchOffer accepted={false} clock={rematchClock} copy={copy} locale={locale} onAccept={() => {}} onDecline={() => {}} />}
         {/* Fixture amounts mirror the settlement values (ranked-parity coins,
             AP-style TP: win 50 / draw 30 / loss 10). */}
         {rewards ? (
@@ -375,7 +378,6 @@ function ResultScenario({ outcome, rewards }: { outcome: 'win' | 'loss' | 'draw'
           body={copy.sampleAnswersBody}
         />
         <div className="mx-auto mt-7 max-w-xl space-y-3">
-          {won && <button type="button" className="w-full rounded-2xl bg-brand-green px-6 py-4 font-black uppercase text-white">{copy.rematch}</button>}
           {!won && <button type="button" className="w-full rounded-2xl bg-brand-green px-6 py-4 font-black uppercase text-white transition-colors hover:bg-brand-green-deep">{copy.newOpponent}</button>}
           <button type="button" className="w-full rounded-2xl border border-white/15 px-6 py-4 font-bold text-white/70">{copy.backToPlay}</button>
         </div>

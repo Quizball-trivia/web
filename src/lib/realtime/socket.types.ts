@@ -1355,6 +1355,8 @@ export interface FootballGridMatchFoundPayload {
   opponent: OpponentInfo;
   capabilities: {
     canAddFriend: boolean;
+    /** The server left guests out of canAddFriend (absent: an older server, which offers a guest too). */
+    guestsChecked?: boolean;
     canChallenge: boolean;
   };
   serverNow: string;
