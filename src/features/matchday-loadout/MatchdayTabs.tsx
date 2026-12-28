@@ -2,6 +2,7 @@
 
 /** The avatar editor's Ball, Celebrations and Tifos tabs (owner 12-16): tap one item you own and it plays in every game. */
 
+import { markStoreSource } from "@/lib/analytics/storeSource";
 import Link from "next/link";
 import { Check } from "lucide-react";
 
@@ -168,7 +169,7 @@ export function MatchdayTabContent({ kind, customization, onPicked }: { kind: Ma
       )}
       {saveFailed && <p className="font-poppins text-[12px] font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.equipFailed")}</p>}
 
-      <Link href="/store" className="inline-block font-poppins text-[12px] font-semibold text-white/65 underline decoration-white/30 underline-offset-2 hover:text-white">
+      <Link href="/store" onClick={() => markStoreSource("customise")} className="inline-block font-poppins text-[12px] font-semibold text-white/65 underline decoration-white/30 underline-offset-2 hover:text-white">
         {t("profile.avatarPicker.getMore")}
       </Link>
     </div>

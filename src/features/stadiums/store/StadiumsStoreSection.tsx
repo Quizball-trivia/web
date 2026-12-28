@@ -8,6 +8,7 @@
  * seeded inactive until a release).
  */
 
+import { trackCoinItemOpened, trackItemPurchased } from "@/lib/analytics/game-events";
 import { useStadiumPreview } from "../useStadiumPreview";
 import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
@@ -104,6 +105,7 @@ export function StadiumsStoreSection() {
       if (result.reason !== "insufficient_coins") setPending(null);
       return;
     }
+    trackItemPurchased(pending.slug, pending.slug, result.spent ?? pending.price);
     toast.success(t("store.purchaseCompleted"));
     setPending(null);
   };
@@ -145,7 +147,7 @@ export function StadiumsStoreSection() {
                       {t("cosmetics.equip")}
                     </button>
                   ) : product ? (
-                    <BuyButton price={product.price} coins={wallet?.coins} disabled={busy || !signedIn} onClick={() => { setNight(false); setPending({ id: def.id, slug: product.slug, price: product.price }); }}
+                    <BuyButton price={product.price} coins={wallet?.coins} disabled={busy || !signedIn} onClick={() => { trackCoinItemOpened(product.slug, product.price, wallet?.coins); setNight(false); setPending({ id: def.id, slug: product.slug, price: product.price }); }}
                       style={{ ...HEADER, ...BUY }} data-store-stadium-buy={def.id} label={name} />
                   ) : null}
                 </div>
@@ -166,6 +168,7 @@ export function StadiumsStoreSection() {
         priceInCoins
         preview={pending ? <StadiumPreview id={pending.id} night={night} onNight={setNight} /> : undefined}
         affordable={affordable}
+        shortfall={pending && wallet ? { coins: wallet.coins, price: pending.price, slug: pending.slug } : undefined}
       />
     </section>
   );

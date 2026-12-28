@@ -10,6 +10,7 @@ vi.mock("@/components/AvatarPreview", () => ({ AvatarPreview: () => null }));
 vi.mock("next/image", () => ({ default: ({ src, alt }: { src: unknown; alt?: string }) => <img src={typeof src === "string" ? src : ""} alt={alt ?? ""} /> }));
 vi.mock("@/lib/queries/store.queries", () => ({
   useStoreProducts: () => ({ data: undefined }),
+  useStoreWallet: () => ({ data: undefined }),
   useStoreInventory: () => ({ data: undefined }),
 }));
 

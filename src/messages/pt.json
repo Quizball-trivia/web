@@ -319,6 +319,24 @@
     "equipped": "Equipado: {name}.",
     "equip": "Equipar",
     "needMoreCoins": "Moedas insuficientes",
+    "topUp": {
+      "need": "Faltam {n} moedas",
+      "have": "Você tem {n}",
+      "items": "+ {n} itens",
+      "get": "Obter moedas"
+    },
+    "shirt": {
+      "try": "Experimente uma camisa",
+      "tryClub": "Experimente a camisa do seu clube",
+      "club": "A camisa do seu clube",
+      "get": "Obter",
+      "prev": "Camisa anterior",
+      "next": "Próxima camisa",
+      "saveFor": "Juntar para esta",
+      "savingFor": "Juntando para",
+      "pick": "Para qual camisa você está juntando?",
+      "more": "Mais na loja"
+    },
     "collection_jersey_chelsea": "Azul de Londres",
     "collection_jersey_tottenham": "Branco de Londres",
     "collection_jersey_benfica": "Vermelho de Lisboa",

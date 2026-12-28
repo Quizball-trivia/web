@@ -1,5 +1,6 @@
 'use client';
 
+import { markStoreSource } from "@/lib/analytics/storeSource";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -72,7 +73,10 @@ export function useTabNavigation(isMember: boolean, tabCount: number) {
     linkProps: (path: string, href: string, index: number) => ({
       // Members: the route alone first, then the whole tab once its turn comes.
       prefetch: isMember ? (index < quietSteps ? true : undefined) : reached === href && isGuestAllowedPath(href),
-      onNavigate: () => onNavigate(path),
+      onNavigate: () => {
+        if (path === "/store") markStoreSource("menu");
+        onNavigate(path);
+      },
       onPointerEnter: onIntent && (() => onIntent(href)),
       onTouchStart: onIntent && (() => onIntent(href)),
     }),

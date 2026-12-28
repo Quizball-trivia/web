@@ -35,6 +35,7 @@ import { KarmaVoteNotice } from '@/features/karma/KarmaParts';
 import { useMatchKarma } from '@/features/karma/useMatchKarma';
 import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
 import { isZoneQueuedMatch } from './queuedMatch';
+import { SaveForShirt } from '@/features/store/shirts/SaveForShirt';
 import { FullTime, ScreenFrame, showdownFullBody } from './ZoneMatchPrototype';
 import { ZoneMatchShootout } from './ZoneMatchShootout';
 import { ZoneMatchStage, type ZoneMatchSeat } from './ZoneMatchStage';
@@ -635,6 +636,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
         ) : null}
         <ReportFlag target={{ game: 'zone-match', place: 'room', context: snapshot.matchId }} locale={locale} items={asked} className="mx-auto" />
       </>}
+      offer={<SaveForShirt ranked={!queued || rank?.state === 'unrated' ? false : rank ? true : undefined} paying={!rank || rank.state === 'pending'} />}
       state={view.match}
       player={seats.player}
       opponent={{ ...seats.opponent, friendId }}

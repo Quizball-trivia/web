@@ -564,6 +564,7 @@ function isPlayableMcq(question: GameQuestion): boolean {
 /** The live results hero + match stats, as the training match uses them. */
 export function FullTime({
   rankResult,
+  offer,
   state,
   player,
   opponent,
@@ -577,6 +578,7 @@ export function FullTime({
   opponent: ZoneMatchSeat;
   onPlayAgain: () => void;
   rankResult?: React.ReactNode;
+  offer?: React.ReactNode;
   /** What "Play again" does: a new search, or back to the friends room for a rematch. */
   playAgainLabel?: 'findNew' | 'rematch';
   onExit?: () => void;
@@ -652,6 +654,7 @@ export function FullTime({
           </div>
         )}
         {rankResult}
+        {offer && <div className="mx-auto w-full max-w-[498px]">{offer}</div>}
         <div className="mx-auto flex w-full max-w-[498px] flex-col items-center gap-1 text-center" data-zm-ft-summary>
           <div className="text-sm font-semibold text-white/70">
             {c.fullTime.answersRight} <span className="text-white">{c.common.you} {correct('player')}</span>

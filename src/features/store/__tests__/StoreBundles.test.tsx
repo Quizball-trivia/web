@@ -6,7 +6,7 @@ import type { StoreProductDTO } from "@/lib/queries/store.queries";
 
 // The bundles on top of the Store (owner 12-21, where the Season Pass ticket was): the Starter Kit and Season Set from
 // the same shop as the Coins section, one sheet, sold once. Invented catalogue rows only.
-const mocks = vi.hoisted(() => ({ claimed: false, search: "", params: "", purchase: null as unknown, broken: false, loading: false, checkout: vi.fn(), refetch: vi.fn(), replace: vi.fn(), toastSuccess: vi.fn() }));
+const mocks = vi.hoisted(() => ({ claimed: false, search: "", params: "", purchase: null as unknown, broken: false, loading: false, old: false, refetchProducts: vi.fn(), checkout: vi.fn(), refetch: vi.fn(), replace: vi.fn(), toastSuccess: vi.fn() }));
 
 const product = (slug: string, type: string, priceCents: number, metadata: unknown): StoreProductDTO => ({
   id: `${slug}-id`, slug, type: type as StoreProductDTO["type"], name: { en: slug }, description: {}, priceCents,
@@ -53,7 +53,7 @@ vi.mock("motion/react", () => ({
     },
   }),
 }));
-vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({}), useStoreProducts: () => (mocks.broken ? { data: undefined, isLoading: false, isError: true } : { data: { items: CATALOGUE }, isLoading: false }) }));
+vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({}), useStoreProducts: () => (mocks.broken ? { data: undefined, isLoading: false, isError: true } : { data: { items: mocks.old ? CATALOGUE.filter((p) => p.type !== "coin_pack") : CATALOGUE }, isLoading: false, refetch: mocks.refetchProducts }) }));
 vi.mock("@/stores/auth.store", () => {
   const state = { status: "authenticated", user: { id: "u1" } };
   return { useAuthStore: Object.assign((selector?: (s: typeof state) => unknown) => (selector ? selector(state) : state), { getState: () => state }) };
@@ -86,6 +86,7 @@ beforeEach(() => {
   mocks.claimed = false;
   mocks.search = "";
   mocks.params = "";
+  mocks.old = false;
   mocks.purchase = null;
 });
 
@@ -141,6 +142,30 @@ it("a coin pack opens the same sheet with its price", () => {
   expect(within(sheets[0]!).getByRole("button", { name: /store\.rm\.continue · \$4\.99/ })).toBeEnabled();
 });
 
+it("a link to one bundle opens its buy window once, and drops its word from the address", async () => {
+  mocks.params = "offer=s3_season_set&x=1";
+  renderStore();
+  await waitFor(() => expect(document.querySelectorAll('[data-rm-confirm="s3_season_set"]')).toHaveLength(1));
+  expect(mocks.replace).toHaveBeenCalledTimes(1);
+  expect(mocks.replace).toHaveBeenCalledWith("/store?x=1", { scroll: false });
+});
+
+it("a link to a pack put on sale after this page's catalogue was loaded still opens it", async () => {
+  mocks.params = "offer=s3_coins_8500";
+  mocks.old = true;
+  mocks.refetchProducts.mockResolvedValue({ data: { items: CATALOGUE } });
+  renderStore();
+  await waitFor(() => expect(document.querySelectorAll('[data-rm-confirm="s3_coins_8500"]')).toHaveLength(1));
+  expect(mocks.refetchProducts).toHaveBeenCalledTimes(1);
+});
+
+it("a link to a bundle already bought, or no longer sold, opens nothing", async () => {
+  mocks.params = "offer=s3_starter_kit";
+  mocks.claimed = true;
+  renderStore();
+  await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/store", { scroll: false }));
+  expect(document.querySelector("[data-rm-confirm]")).toBeNull();
+});
 it("steps aside while searching", () => {
   mocks.search = "ball";
   const { container } = renderStore();

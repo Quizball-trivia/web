@@ -18,6 +18,7 @@ import { useStoreProducts, useStoreWallet, useStoreInventory } from "@/lib/queri
 import {
   trackItemPurchased,
   trackStoreViewed,
+  trackCheckoutReturned,
   trackPurchaseModalOpened,
   trackPurchaseCancelled,
   trackAvatarPartEquipped,
@@ -383,7 +384,9 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
     const modalMode: BuyModalState["mode"] = isOwned ? "equip" : part.productSlug ? "coins" : "none";
     if (part.productSlug && !localPreview) {
       trackPurchaseModalOpened(part.productSlug, modalMode, {
-        affordable: isOwned || canAffordPart(part),
+        affordable: isOwned || isUnlimited || !partPriceCoins(part) ? true : wallet ? canAffordPart(part) : null,
+        price: isOwned ? null : partPriceCoins(part),
+        shortBy: isOwned || canAffordPart(part) || !wallet ? null : (partPriceCoins(part) ?? 0) - wallet.coins,
       });
     }
     const livePrice = partPriceCoins(part);
@@ -728,6 +731,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
             fullBody={showKit && Boolean(buyModal?.avatarPart && (isKitSlot(buyModal.avatarPart.slot) || buyModal.avatarPart.slot === "jersey"))}
             confirmLabel={buyModal?.mode === "equip" ? t("store.equip") : undefined}
             affordable={modalCanConfirm}
+            shortfall={s3Coins !== null && modalPriceCoins ? { coins: s3Coins, price: modalPriceCoins, slug: buyModal?.productSlug } : undefined}
           />
 
         </div>
@@ -759,6 +763,7 @@ function PurchaseReturn() {
     }
     if (purchaseStatus === "cancelled") {
       toast.message(t("store.purchaseCancelled"));
+      trackCheckoutReturned("cancelled");
     }
     const params = new URLSearchParams(searchParams.toString());
     params.delete("purchase");

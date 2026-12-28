@@ -1,5 +1,8 @@
 "use client";
 
+import { trackCustomiseOpened } from "@/lib/analytics/game-events";
+import { markStoreSource } from "@/lib/analytics/storeSource";
+import { DressArrows, DressPanel, useDressUp } from "@/features/store/shirts/DressUp";
 import { useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -29,7 +32,7 @@ import { usePublicProfile } from "@/lib/queries/users.queries";
 import { useAuthStore } from "@/stores/auth.store";
 import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
-import { DEFAULT_AVATAR_PRIMARY } from "@/lib/avatars";
+import { DEFAULT_AVATAR_PRIMARY, resolveAvatarCustomization } from "@/lib/avatars";
 import type { AvatarCustomization } from "@/types/game";
 import { GAME_TITLE_KEY, ranked } from "./art";
 import { useModeRank } from "./useModeRank";
@@ -201,6 +204,7 @@ function AccountHero() {
     setPickerOpen(open);
   };
   const openPicker = () => {
+    trackCustomiseOpened("play");
     setPickerFor(userId ?? null);
     showPicker(true);
   };
@@ -217,6 +221,13 @@ function AccountHero() {
   const customization = useMemo<AvatarCustomization>(
     () => (guest ? ({ base: DEFAULT_AVATAR_PRIMARY } as AvatarCustomization) : avatar || ({ base } as AvatarCustomization)),
     [guest, avatar, base],
+  );
+
+  const dress = useDressUp(userId);
+  const tried = dress?.on?.part.id;
+  const shown = useMemo<AvatarCustomization>(
+    () => (tried ? { ...resolveAvatarCustomization(customization), jersey: tried } : customization),
+    [tried, customization],
   );
 
   const tier = (!guest && rankedProfile?.tier) || "Academy";
@@ -255,12 +266,12 @@ function AccountHero() {
   const figure = (
     <>
       <span className={s.shadow} aria-hidden />
-      <CardFigure customization={customization} ballId={guest ? null : ballId} animation={motion ? move : null} gap={[3.5, 5.5]} style={{ width: "100%" }} />
+      <CardFigure customization={shown} ballId={guest ? null : ballId} animation={motion ? move : null} gap={[3.5, 5.5]} style={{ width: "100%" }} />
     </>
   );
 
   return (
-    <section className={s.hero} aria-label={t("playProfile.label")} data-play-profile={guest ? "guest" : "member"}>
+    <section className={s.hero} aria-label={t("playProfile.label")} data-play-profile={guest ? "guest" : "member"} data-dress={dress ? "" : undefined}>
       <div className={s.card}>
         <div className={s.scene}>
           <span className={s.stadium}>
@@ -272,10 +283,11 @@ function AccountHero() {
               {figure}
             </button>
           ) : (
-            <Link href="/profile" prefetch={false} className={s.figure} aria-label={t("playProfile.openProfile", { name })}>
+            <Link href="/profile" prefetch={false} className={s.figure} {...dress?.swipe} aria-label={t("playProfile.openProfile", { name })}>
               {figure}
             </Link>
           )}
+          {dress && <DressArrows dress={dress} />}
           {!reduce && (
             <button type="button" className={s.motionBtn} onClick={() => setMotion(!motion)} aria-label={motionLabel} title={motionLabel}>
               {motion ? <Pause size={14} fill="currentColor" aria-hidden /> : <Play size={14} fill="currentColor" aria-hidden />}
@@ -316,6 +328,8 @@ function AccountHero() {
             </div>
           )}
 
+          {dress && <DressPanel dress={dress} />}
+
           <div className={s.actions}>
             {guest ? (
               <>
@@ -335,7 +349,7 @@ function AccountHero() {
                   <Shirt size={16} aria-hidden />
                   <span>{t("playProfile.customise")}</span>
                 </button>
-                <Link href="/store" prefetch={false} className={s.btnYellow}>
+                <Link href="/store" prefetch={false} className={s.btnYellow} onClick={() => markStoreSource("play_profile")}>
                   <ShoppingBag size={16} aria-hidden />
                   <span>{t("playProfile.store")}</span>
                 </Link>
