@@ -42,7 +42,7 @@ function signTexture(text: string, bg: string, ink: string) {
 function Tunnel({ flare }: { flare: React.RefObject<number> }) {
   const group = useRef<THREE.Group>(null);
   const exit = useRef<THREE.MeshBasicMaterial>(null);
-  const signs = useMemo(() => [signTexture('QUIZBALL', '#1645FF', '#FFE500'), signTexture('ZONE MATCH', '#58CC02', '#ffffff'), signTexture('RANKED', '#FF4B4B', '#ffffff')], []);
+  const signs = useMemo(() => [signTexture('QUIZBALL', '#1645FF', '#FFE500'), signTexture('KICK OFF', '#58CC02', '#ffffff'), signTexture('RANKED', '#FF4B4B', '#ffffff')], []);
   useEffect(() => () => signs.forEach((s) => s.dispose()), [signs]);
   useFrame(({ clock }) => {
     if (group.current) group.current.position.z = (clock.elapsedTime * SPEED) % SEG;
