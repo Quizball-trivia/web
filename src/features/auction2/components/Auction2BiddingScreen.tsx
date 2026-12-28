@@ -288,7 +288,7 @@ function BiddingRoom({
           />
         </div>
 
-        <div inert={sheetOpen} style={beside || insets.side ? { right: beside?.inset ?? insets.side } : undefined} className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/70 to-transparent px-14 pb-10 @3xl:pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/80">
+        <div inert={sheetOpen} style={beside || insets.side ? { right: beside?.inset ?? insets.side } : undefined} className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/70 to-transparent px-14 pb-10 sideways:pl-28 sideways:pr-3 @3xl:pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/80">
           <div className="flex items-center justify-between gap-2">
             <div className="hidden min-w-0 @xl:block">
               <p className="truncate text-xs uppercase tracking-wide @2xl:text-sm" style={poppins}>{categoryTitle ?? t('auction2.title')}</p>
@@ -335,7 +335,7 @@ function BiddingRoom({
           {reacting && (
             <div className="mx-auto mb-1.5 flex w-full max-w-3xl justify-end">
               <div className={sideways ? 'shrink-0' : 'relative shrink-0'}>
-                {/* Wide: the whole row. Narrow: one button that opens it over the room (held sideways: beside the controls, from the top of the screen, clear of the way out). */}
+                {/* Wide: the whole row. Narrow: one button that opens it over the room (held sideways: beside the controls, from the top of the screen, clear of the way out and the sound). */}
                 <ReactionBar onReact={reacting} owned={emotes} place="auctionBid" matchId={state.matchId} className="hidden @3xl:flex" />
                 <button
                   type="button"
@@ -352,7 +352,7 @@ function BiddingRoom({
                       initial={{ opacity: 0, y: 6, scale: 0.96 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4 }}
-                      className={`absolute w-max rounded-3xl border-2 border-white/10 bg-surface-page-alt/95 p-1 shadow-lg @3xl:hidden ${sideways ? 'right-full top-2 max-w-[calc(52vw-4rem)]' : 'bottom-full right-0 mb-2 max-w-[calc(100vw-1.5rem)]'}`}
+                      className={`absolute w-max rounded-3xl border-2 border-white/10 bg-surface-page-alt/95 p-1 shadow-lg @3xl:hidden ${sideways ? 'right-full top-2 max-w-[calc(52vw-7.25rem)]' : 'bottom-full right-0 mb-2 max-w-[calc(100vw-1.5rem)]'}`}
                     >
                       <ReactionBar onReact={(kind) => { const sent = reacting(kind); setReactOpen(false); return sent; }} owned={emotes} place="auctionBid" matchId={state.matchId} className="flex-wrap justify-end" />
                     </motion.div>
