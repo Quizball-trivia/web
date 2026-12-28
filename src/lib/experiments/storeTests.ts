@@ -29,7 +29,7 @@ export function useStoreTest(test: StoreTest, userId: string | null | undefined)
   const forced = useContext(StoreTestContext)[test];
   const group = SEASON_3_ENABLED && !nativeStore && RUNNING[test] && userId ? forced ?? storeTestGroup(test, userId) : null;
   useEffect(() => {
-    // Once a day: a page left open since yesterday counts as coming back.
+    // Once a day per open tab: the next visit to the page on another day counts as coming back.
     const key = `${test}:${userId}:${new Date().toDateString()}`;
     if (!group || seen.has(key)) return;
     seen.add(key);

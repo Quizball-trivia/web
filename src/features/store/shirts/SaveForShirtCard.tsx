@@ -36,13 +36,14 @@ export function SaveForShirtCard({ userId, paying, className }: { userId: string
   // The balance the bar starts from: the last one it showed, before this match paid.
   const [from, setFrom] = useState(goal?.seenCoins ?? 0);
   const [picking, setPicking] = useState(false);
-  // By shirt: neither carries over to the next one chosen.
   const [buyingSlug, setBuyingSlug] = useState<string | null>(null);
-  const [paidSlug, setPaidSlug] = useState<string | null>(null);
+  // Held until its window closes: once owned, a shirt leaves the lists, and the window must stay to put it on.
+  const [paidShirt, setPaidShirt] = useState<Shirt | null>(null);
+  const [paidOther, setPaidOther] = useState<Shirt | null>(null);
   const [bought, setBought] = useState(false);
   const [otherSlug, setOther] = useState<string | null>(null);
   // Read from the list: a price that changed meanwhile is the one shown.
-  const other = others.find((item) => item.slug === otherSlug);
+  const other = paidOther ?? others.find((item) => item.slug === otherSlug);
 
   // Asked when the card opens, and once more when the match has paid.
   useEffect(() => {
@@ -57,9 +58,9 @@ export function SaveForShirtCard({ userId, paying, className }: { userId: string
   }, [client, paying]);
 
   // A shirt bought elsewhere, or no longer sold, is no goal.
-  const shirt = goal ? shirtOf(goal.partId) : null;
+  const shirt = paidShirt ?? (goal ? shirtOf(goal.partId) : null);
   const slug = shirt?.slug;
-  const paid = !!slug && paidSlug === slug;
+  const paid = paidShirt !== null;
   const price = shirt?.price ?? 0;
   const partId = shirt?.part.id;
   const shown = useRef<string | null>(null);
@@ -111,7 +112,7 @@ export function SaveForShirtCard({ userId, paying, className }: { userId: string
         </div>
       )}
       {/* Before the match has paid, the server says whether the coins are enough. */}
-      {other && <ShirtBuy shirt={other} coins={settled ? coins : undefined} place="result" onClose={() => setOther(null)} onBought={() => setOther(null)} />}
+      {other && <ShirtBuy shirt={other} coins={settled ? coins : undefined} place="result" onClose={() => setOther(null)} onPaid={() => setPaidOther(other)} onBought={() => { setPaidOther(null); setOther(null); }} />}
     </div>
   );
 
@@ -170,12 +171,12 @@ export function SaveForShirtCard({ userId, paying, className }: { userId: string
           <button type="button" onClick={() => setBuyingSlug(shirt.slug)} data-shirt-get className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[16px] bg-brand-yellow px-4 text-[17px] font-bold text-black">
             {t("store.shirt.get")}<CoinIcon size={20} /><span className="tabular-nums">{n(price)}</span>
           </button>
-        ) : settled && (
+        ) : settled && buyingSlug !== shirt.slug && (
           <CoinTopUp offerOnly short={price - coins} coins={coins} itemSlug={shirt.slug} place="result" />
         )}
       </div>
       {more}
-      {buyingSlug === shirt.slug && <ShirtBuy shirt={shirt} coins={coins} place="result" onClose={() => setBuyingSlug(null)} onPaid={() => setPaidSlug(shirt.slug)} onBought={() => { setBuyingSlug(null); setBought(true); }} />}
+      {buyingSlug === shirt.slug && <ShirtBuy shirt={shirt} coins={settled ? coins : undefined} place="result" onClose={() => setBuyingSlug(null)} onPaid={() => setPaidShirt(shirt)} onBought={() => { setBuyingSlug(null); setBought(true); }} />}
     </section>
   );
 }

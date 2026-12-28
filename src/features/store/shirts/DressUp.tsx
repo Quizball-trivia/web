@@ -93,7 +93,9 @@ export function DressPanel({ dress }: { dress: DressUp }) {
   const { shirts, on, coins } = dress;
   const [buyingSlug, setBuying] = useState<string | null>(null);
   // Read from the list: a price that changed meanwhile is the one shown.
-  const buying = shirts.find((shirt) => shirt.slug === buyingSlug);
+  const [paid, setPaid] = useState<Shirt | null>(null);
+  // Once owned it leaves the list; its window stays until it is on.
+  const buying = paid ?? shirts.find((shirt) => shirt.slug === buyingSlug);
   return (
     <div className={s.panel} data-dress-up={on?.slug ?? ""}>
       <div className={s.rail} role="group" aria-label={t("store.shirt.try")}>
@@ -119,7 +121,7 @@ export function DressPanel({ dress }: { dress: DressUp }) {
         )}
       </div>
       {buying && (
-        <ShirtBuy shirt={buying} coins={coins} place="play" onClose={() => setBuying(null)} onBought={() => setBuying(null)} />
+        <ShirtBuy shirt={buying} coins={coins} place="play" onClose={() => setBuying(null)} onPaid={() => setPaid(buying)} onBought={() => { setPaid(null); setBuying(null); }} />
       )}
     </div>
   );
