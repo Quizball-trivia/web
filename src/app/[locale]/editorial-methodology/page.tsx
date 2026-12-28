@@ -127,7 +127,7 @@ export default async function EditorialMethodologyPage({
                 [campaignQuizPath("club-badges", quizLocale), copy.clubBadgesLink],
                 [campaignHubPath(quizLocale), copy.hubLink],
               ].map(([href, label]) => (
-                <Link key={href} href={href} className="inline-flex items-center gap-2 font-semibold text-brand-yellow hover:underline">
+                <Link key={href} href={href} prefetch={false} className="inline-flex items-center gap-2 font-semibold text-brand-yellow hover:underline">
                   {label}
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>

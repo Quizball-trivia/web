@@ -49,7 +49,7 @@ export function GoogleAnalyticsConsent() {
   return (
     <section className={styles.notice} aria-labelledby={headingId}>
       <h2 id={headingId}>{heading}</h2>
-      <p>{body} <Link href={`/${locale}/privacy`}>{privacy}</Link></p>
+      <p>{body} <Link href={`/${locale}/privacy`} prefetch={false}>{privacy}</Link></p>
       <div className={styles.choices}>
         <button type="button" onClick={() => setGoogleAnalyticsChoice('denied')}>{decline}</button>
         <button type="button" onClick={() => setGoogleAnalyticsChoice('granted')}>{accept}</button>
