@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ROOM_GALLERY_HEIGHT, ROOM_SPOTS, plateGap, roomSeating, type RoomShape } from '../roomLayout';
+import { ROOM_GALLERY_HEIGHT, ROOM_SPOTS, plateGap, roomSeating, squadBeside, squadStripFits, type RoomShape } from '../roomLayout';
 
 const SHAPES: RoomShape[] = ['wide', 'short', 'tall'];
 
@@ -99,5 +99,49 @@ describe('plateGap', () => {
     // The two rows of a gallery do not limit each other.
     expect(plateGap([[-1, 2], [1, 2], [0, 0, ROOM_GALLERY_HEIGHT], [2, 0, ROOM_GALLERY_HEIGHT]], [100, 200, 150, 260])).toBe(100);
     expect(plateGap([[0, 2]], [100])).toBe(Infinity);
+  });
+});
+
+describe('squadBeside', () => {
+  it('keeps the squad beside the room on every laptop too low for the board on the wall', () => {
+    for (const width of [1100, 1280, 1366, 1536, 1920]) {
+      for (let above = 270; above <= 480; above += 5) {
+        const beside = squadBeside(width, above, 4);
+        expect(beside, `${width} wide, ${above} above the controls`).not.toBeNull();
+        // The managers keep more than half of the screen.
+        expect(beside!.inset).toBeLessThan(width / 2);
+      }
+    }
+  });
+
+  it('leaves a table of more than four the whole width of a laptop', () => {
+    expect(squadBeside(1280, 410, 5)).toBeNull();
+    expect(squadBeside(1536, 430, 10)).toBeNull();
+  });
+
+  it('leaves it to the strip on a phone and an upright tablet', () => {
+    expect(squadBeside(390, 560, 4)).toBeNull();
+    expect(squadBeside(844, 180, 4)).toBeNull();
+    expect(squadBeside(1024, 1100, 4)).toBeNull();
+    // Tall enough for the wall: beside the room it would turn the room upright and never go back.
+    expect(squadBeside(1100, 720, 4)).toBeNull();
+  });
+});
+
+describe('squadStripFits', () => {
+  it('shows the strip on a usual phone, also with the tall controls of a silent auction', () => {
+    expect(squadStripFits(553 - 297, 4)).toBe(true);
+    expect(squadStripFits(640 - 297, 4)).toBe(true);
+  });
+
+  it('leaves the button to a phone where the strip would push the lot off the screen', () => {
+    expect(squadStripFits(500 - 271, 4)).toBe(false);
+    expect(squadStripFits(0, 4)).toBe(false);
+  });
+
+  it('gives a crowded table the strip only where the names still have room', () => {
+    expect(squadStripFits(664 - 271, 10)).toBe(false);
+    expect(squadStripFits(720 - 297, 5)).toBe(false);
+    expect(squadStripFits(844 - 297, 10)).toBe(true);
   });
 });
