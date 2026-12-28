@@ -25,8 +25,8 @@ describe("requests behind the CDN", () => {
   });
 
   it("refuses a request without the key, with a wrong one, or with a broken address", () => {
-    for (const change of [{ "x-qb-origin-key": undefined }, { "x-qb-origin-key": "wrong" }, { "x-qb-host": undefined }, { "x-qb-host": "a b/c" }]) {
-      expect(acceptFromCdn({ ...fromCdn(), ...change } as Record<string, string>, KEY)).toBe(false);
+    for (const change of [{ "x-qb-origin-key": undefined }, { "x-qb-origin-key": "wrong" }, { "x-qb-host": undefined }, { "x-qb-host": "a b/c" }, { "x-qb-host": "elsewhere.example" }]) {
+      expect(acceptFromCdn({ ...fromCdn(), ...change } as unknown as Record<string, string>, KEY)).toBe(false);
     }
   });
 

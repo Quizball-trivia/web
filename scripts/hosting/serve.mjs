@@ -5,7 +5,9 @@ import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { isIP } from "node:net";
 
+const HOSTS = new Set(["quizball.io", "freecroco.quizball.io"]);
 const digest = (value) => createHash("sha256").update(value).digest();
 
 /** Rewrites the request in place; false when it did not come through the CDN. */
@@ -13,14 +15,14 @@ export function acceptFromCdn(headers, key) {
   const given = headers["x-qb-origin-key"];
   if (typeof given !== "string" || !timingSafeEqual(digest(given), digest(key))) return false;
   const host = headers["x-qb-host"];
-  if (typeof host !== "string" || !/^[a-z0-9.-]+$/i.test(host)) return false;
+  if (typeof host !== "string" || !HOSTS.has(host.toLowerCase())) return false;
   const ip = headers["x-qb-ip"];
   const country = headers["x-qb-country"];
   for (const name of ["x-qb-origin-key", "x-qb-host", "x-qb-ip", "x-qb-country", "x-forwarded-for", "x-real-ip", "x-vercel-ip-country"]) delete headers[name];
   headers.host = host.toLowerCase();
   headers["x-forwarded-host"] = headers.host;
   headers["x-forwarded-proto"] = "https";
-  if (ip) headers["x-forwarded-for"] = headers["x-real-ip"] = ip;
+  if (isIP(ip ?? "")) headers["x-forwarded-for"] = headers["x-real-ip"] = ip;
   if (/^[a-z]{2}$/i.test(country ?? "")) headers["x-vercel-ip-country"] = country.toUpperCase();
   return true;
 }
