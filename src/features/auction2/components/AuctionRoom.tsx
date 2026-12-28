@@ -697,12 +697,12 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             animate={{ opacity: 1, scale: 1, rotate: -8 }}
             exit={{ opacity: 0 }}
             transition={{ delay: lot.resolution === 'unsold' ? 0 : 0.7, type: 'spring', stiffness: 520, damping: 22 }}
-            className="pointer-events-none absolute inset-x-0 top-[var(--stamp-top,44%)] z-40 flex justify-center [@media(max-height:700px)]:in-data-cut:top-[56%]! [@media(max-height:500px)]:in-data-cut:invisible"
-            // (A short screen has its room on the floor under the two of the celebration.)
+            className="pointer-events-none absolute inset-x-0 top-[var(--stamp-top,44%)] z-40 flex justify-center [@media(max-height:700px)]:in-data-cut:top-[56%]! [@media(max-height:700px)]:@2xl:in-data-cut:top-2.5! [@media(max-height:500px)]:in-data-cut:invisible"
+            // (A short phone has its room on the floor under the two of the celebration; a low laptop only over their names.)
             style={{ right: insetRight, ...stampTop }}
           >
             <span
-              className={`rounded-2xl border-4 px-5 py-1 text-3xl uppercase tracking-widest @2xl:text-5xl ${lot.resolution === 'unsold' ? 'border-white/60 text-white/70' : 'border-brand-yellow text-brand-yellow'}`}
+              className={`rounded-2xl border-4 px-5 py-1 text-3xl uppercase tracking-widest @2xl:text-5xl [@media(max-height:700px)]:@2xl:in-data-cut:text-2xl! ${lot.resolution === 'unsold' ? 'border-white/60 text-white/70' : 'border-brand-yellow text-brand-yellow'}`}
               style={{ ...poppins, backgroundColor: 'rgba(0,0,0,0.55)' }}
             >
               {lot.resolution === 'unsold' ? t('auction2.unsold') : lot.resolution === 'sold' ? t('auction2.sold') : t('auction2.assigned')}
@@ -719,12 +719,12 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             animate={{ opacity: 1, scale: 1, rotate: 4 }}
             exit={{ opacity: 0 }}
             transition={{ delay: 1.05, type: 'spring', stiffness: 520, damping: 20 }}
-            className="pointer-events-none absolute inset-x-0 top-[calc(var(--stamp-top,44%)_+_3.5rem)] z-40 flex justify-center @2xl:top-[calc(var(--stamp-top,44%)_+_5rem)] [@media(max-height:700px)]:in-data-cut:top-[calc(56%_+_3.25rem)]! [@media(max-height:500px)]:in-data-cut:invisible"
+            className="pointer-events-none absolute inset-x-0 top-[calc(var(--stamp-top,44%)_+_3.5rem)] z-40 flex justify-center @2xl:top-[calc(var(--stamp-top,44%)_+_5rem)] [@media(max-height:700px)]:in-data-cut:top-[calc(56%_+_3.25rem)]! [@media(max-height:700px)]:@2xl:in-data-cut:top-[4.5rem]! [@media(max-height:500px)]:in-data-cut:invisible"
             style={{ right: insetRight, ...stampTop }}
             data-auction-verdict={verdict}
           >
             <span
-              className={`rounded-xl border-[3px] px-3 py-0.5 text-base uppercase tracking-wider @2xl:text-2xl ${verdict === 'steal' ? 'border-brand-green text-brand-green' : verdict === 'overpaid' ? 'border-brand-red text-brand-red' : 'border-white/50 text-white/80'}`}
+              className={`rounded-xl border-[3px] px-3 py-0.5 text-base uppercase tracking-wider @2xl:text-2xl [@media(max-height:700px)]:@2xl:in-data-cut:text-base! ${verdict === 'steal' ? 'border-brand-green text-brand-green' : verdict === 'overpaid' ? 'border-brand-red text-brand-red' : 'border-white/50 text-white/80'}`}
               style={{ ...poppins, backgroundColor: 'rgba(0,0,0,0.6)' }}
             >
               {t(verdict === 'steal' ? 'auction2.verdictSteal' : verdict === 'overpaid' ? 'auction2.verdictOverpaid' : 'auction2.verdictFair')}

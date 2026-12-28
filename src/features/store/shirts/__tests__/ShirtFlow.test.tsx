@@ -298,3 +298,38 @@ it("shows other looks under the bar: bought and put on there, the goal stays", a
   expect(readGoal("u1")?.partId).toBe("jersey_liverpool");
   expect(screen.getByRole("progressbar")).toBeInTheDocument();
 });
+
+it("another look before the match has paid: no coin offer, the server decides", async () => {
+  world.coins = 2_950;
+  render(<Wrap><SaveForShirt ranked paying /></Wrap>);
+  await waitFor(() => expect(query("[data-shirt-other]")).toBeInTheDocument());
+  fireEvent.click(query('[data-shirt-other="avatar_glasses_wayfarer"]')!);
+  expect(await screen.findByText("profile.purchase.confirm")).toBeInTheDocument();
+  expect(screen.queryByTestId("top-up")).toBeNull();
+});
+
+it("saves the look for the account that bought it", async () => {
+  world.coins = 12_000;
+  render(<Wrap><Hero /></Wrap>);
+  swipe(-60);
+  fireEvent.click(query("[data-dress-get]")!);
+  fireEvent.click(await screen.findByText("profile.purchase.confirm"));
+  await waitFor(() => expect(world.save).toHaveBeenCalledWith(expect.any(String), "u1"));
+});
+
+it("a balance that drops while the purchase is on its way brings no coin offer", async () => {
+  world.coins = 12_000;
+  let done: (value: unknown) => void = () => {};
+  world.buy.mockReturnValue(new Promise((resolve) => { done = resolve; }));
+  const view = render(<Wrap><Hero /></Wrap>);
+  swipe(-60);
+  fireEvent.click(query("[data-dress-get]")!);
+  fireEvent.click(await screen.findByText("profile.purchase.confirm"));
+  await waitFor(() => expect(world.buy).toHaveBeenCalled());
+  world.coins = 2_000;
+  view.rerender(<Wrap><Hero /></Wrap>);
+  expect(screen.getByText("profile.purchase.processing")).toBeInTheDocument();
+  expect(screen.queryByTestId("top-up")).toBeNull();
+  done({});
+  await waitFor(() => expect(world.save).toHaveBeenCalledTimes(1));
+});

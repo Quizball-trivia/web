@@ -113,25 +113,36 @@ const PHONE_MAX = 640;
 /** The widest a line gets on a phone (EmoteBubble), and its tail. */
 const PHONE_WIDE = 136;
 const TAIL = 15;
-
-const plateOf = (side: 'me' | 'rival') => document.querySelector<HTMLElement>(`[data-stage-plate="${side === 'me' ? 0 : 1}"]`);
+/** The room a line of three rows needs. */
+const UNDER = 90;
 
 /** A middle for something this wide that keeps all of it on the screen. */
 const within = (x: number, wide: number) => Math.min(Math.max(x, wide / 2 + 8), window.innerWidth - wide / 2 - 8);
 
-/** Where a player's words come from on a phone's stage now: his own head there, or the strip over the board where the stage is a flat one. `under`: the free place below him. */
-function stageSpot(side: 'me' | 'rival'): { x: number; y: number; under: number } | null {
-  if (typeof window === 'undefined' || window.innerWidth >= PHONE_MAX) return null;
-  const seat = side === 'me' ? 0 : 1;
-  const player = document.querySelector<HTMLElement>(`[data-stage-seat="${seat}"]`);
-  const { left = 0, width = 0, top = 0, bottom = 0 } = player?.getBoundingClientRect() ?? {};
-  const over = top - 10;
-  const his = width > 0 && over > 190 && top < window.innerHeight ? { x: left + width / 2, y: over, under: bottom + 4 } : null;
-  // (A celebration hides the two in their places while it has them somewhere else.)
-  if (his && player && player.style.opacity !== '0' && getComputedStyle(player).visibility !== 'hidden') return his;
-  const board = document.querySelector('[data-stage-body]')?.getBoundingClientRect();
-  // (With less over the board than the header and a line of three rows take, it comes from where he stood: never over the score.)
-  return board && board.top > 235 ? { x: window.innerWidth * (side === 'me' ? 0.27 : 0.73), y: board.top - TAIL - 8, under: board.top - 3 } : his;
+/** What opens over the board: an answer's refusal, a challenge's quiz. */
+const SHEETS = '[data-grid-verdict], [role="dialog"][aria-modal="true"]';
+
+/** Where a player's words are on a phone's stage now, and which way they point. */
+interface Spot { x: number; y: number; tail: 'up' | 'down' | 'none' }
+
+/**
+ * On the grass under his feet: over his head they would lie on the board's clues or on his name (also while a celebration
+ * has him somewhere else). Over his head all the same while "Prove it" stands there: a tap on that must not land on them.
+ * On a flat stage: over the board, or under it where the score is close above and there is room.
+ */
+function stageSpot(side: 'me' | 'rival'): Spot | null {
+  if (typeof window === 'undefined' || window.innerWidth >= PHONE_MAX || document.querySelector(SHEETS)) return null;
+  const { left = 0, width = 0, top = 0, bottom = 0 } = document.querySelector(`[data-stage-seat="${side === 'me' ? 0 : 1}"]`)?.getBoundingClientRect() ?? {};
+  if (width > 0 && top > 190 && bottom < window.innerHeight - 40) {
+    const proveIt = document.querySelector('[data-prove-it]')?.getBoundingClientRect();
+    return proveIt && proveIt.top < bottom + UNDER && proveIt.bottom > bottom
+      ? { x: left + width / 2, y: top - 10, tail: 'down' }
+      : { x: left + width / 2, y: bottom + TAIL + 3, tail: 'up' };
+  }
+  const board = document.querySelector('[data-grid-anchor="board"]')?.getBoundingClientRect();
+  if (!board) return null;
+  const x = window.innerWidth * (side === 'me' ? 0.27 : 0.73);
+  return board.top > 235 || board.bottom + UNDER > window.innerHeight ? { x, y: board.top - TAIL - 8, tail: 'down' } : { x, y: board.bottom + 8, tail: 'none' };
 }
 
 /** One of them. On a phone's stage it goes with its player. */
@@ -141,52 +152,40 @@ function Said({ entry, side, left, onStage, covered, onMute }: { entry: ShownEmo
   const [spot, setSpot] = useState(() => (onStage ? stageSpot(side) : null));
   const at = covered ? null : spot;
   const box = useRef<HTMLDivElement>(null);
-  const note = useRef<HTMLDivElement>(null);
   const follows = onStage && !covered;
-  const placed = at !== null;
+  const tail = at?.tail ?? null;
   useEffect(() => {
     if (!follows) return;
     let frame = 0;
     const follow = () => {
       const now = stageSpot(side);
-      if (now && !placed) setSpot(now);
-      // What he says takes the place of his name over his head: over the name it would lie on the board's clues.
-      if (now) plateOf(side)?.style.setProperty('visibility', 'hidden');
-      // (Off the picture for a moment, under a celebration: it waits where it was.)
-      if (now) for (const [el, y] of [[box.current, now.y], [note.current, now.under]] as const) {
-        if (!el) continue;
-        el.style.left = `${within(now.x, el.offsetWidth).toFixed(1)}px`;
-        el.style.top = `${y.toFixed(1)}px`;
-      }
+      if ((now?.tail ?? null) !== tail) setSpot(now);
+      else if (now && box.current) { box.current.style.left = `${within(now.x, box.current.offsetWidth).toFixed(1)}px`; box.current.style.top = `${now.y.toFixed(1)}px`; }
       frame = requestAnimationFrame(follow);
     };
     frame = requestAnimationFrame(follow);
-    const turned = () => setSpot(stageSpot(side));
-    window.addEventListener('resize', turned);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', turned); plateOf(side)?.style.removeProperty('visibility'); };
-  }, [follows, placed, side]);
-  const noted = side === 'me' && isEmoteLine(entry.kind);
+    return () => cancelAnimationFrame(frame);
+  }, [follows, tail, side]);
   return (
-    <>
     <div
       ref={box}
-      className={cn('pointer-events-none fixed z-[76] flex', at ? '-translate-x-1/2 -translate-y-full' : [
+      className={cn('pointer-events-none fixed z-[76] flex', at ? ['-translate-x-1/2', at.tail === 'down' && '-translate-y-full'] : [
         'w-[min(30vw,190px)] sm:top-[calc(env(safe-area-inset-top,0px)+104px)]', onStage ? 'top-[calc(env(safe-area-inset-top,0px)+12px)]' : 'top-[calc(env(safe-area-inset-top,0px)+104px)]',
         left ? ['justify-start sm:left-6', onStage ? 'left-14' : 'left-3'] : ['justify-end sm:right-6', onStage ? 'right-14' : 'right-3']])}
       style={at ? { left: within(at.x, PHONE_WIDE), top: at.y } : undefined}
     >
       <motion.div
         className="relative"
-        style={{ transformOrigin: at ? '50% 100%' : left ? '0% 0%' : '100% 0%' }}
-        initial={{ opacity: 0, scale: 0.3, y: at ? 20 : -30 }}
+        style={{ transformOrigin: at ? (at.tail === 'down' ? '50% 100%' : '50% 0%') : left ? '0% 0%' : '100% 0%' }}
+        initial={{ opacity: 0, scale: 0.3, y: at?.tail === 'down' ? 20 : at ? -20 : -30 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.6, y: at ? 10 : -16, transition: { duration: 0.18 } }}
+        exit={{ opacity: 0, scale: 0.6, y: at?.tail === 'down' ? 10 : -10, transition: { duration: 0.18 } }}
         transition={{ type: 'spring', stiffness: 420, damping: 20 }}
         data-emote-shown={entry.kind}
         data-emote-side={side}
       >
-        <EmoteBubble kind={entry.kind} size={px} />
-        {noted && !at && <LanguageNote />}
+        <EmoteBubble kind={entry.kind} size={px} tail={at?.tail} />
+        {side === 'me' && isEmoteLine(entry.kind) && <span className={at ? 'absolute left-0 top-full' : 'block'}><LanguageNote className={at && at.tail !== 'down' ? 'mt-1.5' : 'mt-5'} /></span>}
         {side === 'rival' && (
           <button type="button" onClick={onMute} aria-label={t('emotes.mute')} title={t('emotes.mute')}
             className="pointer-events-auto absolute -bottom-6 -right-1 grid size-9 place-items-center rounded-full border-2 border-white/20 bg-black/80 text-white">
@@ -195,8 +194,5 @@ function Said({ entry, side, left, onStage, covered, onMute }: { entry: ShownEmo
         )}
       </motion.div>
     </div>
-    {/* (Under his feet: over his head it would hide his face, or a clue of the board.) */}
-    {noted && at && <div ref={note} className="pointer-events-none fixed z-[76] -translate-x-1/2" style={{ left: within(at.x, 210), top: at.under }}><LanguageNote className="" /></div>}
-    </>
   );
 }

@@ -750,6 +750,7 @@
     left: calc(28% - 128px);
   }
   .hero[data-dress] .scene > button[data-dress-step="next"] {
-    right: calc(72% - 128px);
+    /* Never over the panel, which is at least 380px wide. */
+    right: max(calc(72% - 128px), 376px);
   }
 }
