@@ -301,8 +301,9 @@ export function AvatarPicker({
   const short = coins !== null && pendingPrice ? Math.max(0, pendingPrice - coins) : 0;
 
   // On its way, or gone through unheard: the balance may already be the one after it, and the server says.
-  const unsure = purchaseMutation.isPending || maybeOwned(pendingItem?.productSlug)
-    || Boolean(pendingItem && ownedPartIds.has(pendingItem.id));
+  const unsure = purchaseMutation.isPending || maybeOwned(pendingItem?.productSlug);
+  // Opened before the owned list had loaded: theirs already, nothing to buy.
+  const alreadyTheirs = !purchaseMutation.isPending && Boolean(pendingItem && ownedPartIds.has(pendingItem.id));
 
   const openBuy = (next: NonNullable<typeof pendingPurchase>) => {
     const item = next.type === "skin" ? next.skin : next.part;
@@ -674,7 +675,7 @@ export function AvatarPicker({
 
       {/* In-picker buy confirmation for locked items — brand-styled like the
           mode-confirm modal: red square close, green confirm, red-outline cancel. */}
-      {pendingPurchase && (
+      {pendingPurchase && !alreadyTheirs && (
         <Dialog open onOpenChange={() => setPendingPurchase(null)}>
           <DialogContent className="sm:max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[24px] border-[3px] border-store-accent bg-store-card [&>button:last-child]:hidden">
             <ModalCloseButton onClose={() => setPendingPurchase(null)} />
