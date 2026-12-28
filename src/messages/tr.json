@@ -351,6 +351,24 @@
     "equipped": "{name} kuşanıldı.",
     "equip": "Kuşan",
     "needMoreCoins": "Daha fazla gerekli",
+    "topUp": {
+      "need": "{n} jetonun eksik",
+      "have": "{n} jetonun var",
+      "items": "+ {n} eşya",
+      "get": "Jeton al"
+    },
+    "shirt": {
+      "try": "Bir forma dene",
+      "tryClub": "Kulübünün formasını dene",
+      "club": "Kulübünün forması",
+      "get": "Al",
+      "prev": "Önceki forma",
+      "next": "Sonraki forma",
+      "saveFor": "Bunun için biriktir",
+      "savingFor": "Biriktirdiğin forma",
+      "pick": "Hangi forma için biriktiriyorsun?",
+      "more": "Mağazada daha fazlası"
+    },
     "collection_jersey_chelsea": "Londra Mavi",
     "collection_jersey_tottenham": "Londra Beyaz",
     "collection_jersey_benfica": "Lizbon Kırmızı",

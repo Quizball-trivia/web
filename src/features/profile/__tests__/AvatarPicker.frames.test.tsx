@@ -15,6 +15,7 @@ vi.mock('next/image', () => ({ default: ({ src, alt }: { src: unknown; alt?: str
 const inventory = vi.hoisted(() => ({ items: [] as Array<{ slug: string }>, loading: false }));
 vi.mock('@/lib/queries/store.queries', () => ({
   useStoreProducts: () => ({ data: undefined }),
+  useStoreWallet: () => ({ data: undefined }),
   useStoreInventory: () => ({ data: inventory.loading ? undefined : { items: inventory.items } }),
 }));
 

@@ -1,0 +1,90 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const offers = vi.hoisted(() => ({ list: [] as unknown[] }));
+const query = vi.hoisted(() => ({ isStale: false, isFetchedAfterMount: true, isRefetchError: false }));
+const wallet = vi.hoisted(() => ({ coinDebt: 0 as number | undefined }));
+const track = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({ data: wallet }) }));
+vi.mock("@/lib/config", async (original) => ({ ...(await original<object>()), SEASON_3_ENABLED: true }));
+vi.mock("@/lib/analytics/game-events", () => ({ trackCoinOffer: track }));
+vi.mock("@/features/store/nativeBilling", () => ({ nativeStore: false }));
+vi.mock("../realMoney", () => ({
+  useRealMoneyOffers: () => ({ data: { offers: offers.list }, ...query }),
+  formatUsd: (cents: number) => `$${(cents / 100).toFixed(2)}`,
+}));
+vi.mock("@/contexts/LocaleContext", () => ({
+  useLocale: () => ({ locale: "en", t: (key: string, vars?: Record<string, string>) => [key, ...Object.values(vars ?? {})].join(" ") }),
+}));
+
+import { PurchaseConfirmModal } from "../../components/PurchaseConfirmModal";
+
+const kit = { slug: "s3_starter_kit", claimed: false, choices: null, quote: { kind: "chest", priceCents: 299, totalCoins: 10_000, choice: null, items: [{}, {}, {}, {}] } };
+const modal = (coins: number, onClose = vi.fn()) => (
+  <PurchaseConfirmModal open onClose={onClose} onConfirm={vi.fn()} name="Jersey" price="10,000" priceInCoins affordable={coins >= 10_000}
+    shortfall={{ coins, price: 10_000, slug: "jersey" }} />
+);
+const show = (coins: number, onClose = vi.fn()) => {
+  render(modal(coins, onClose));
+  return onClose;
+};
+
+beforeEach(() => {
+  offers.list = [kit];
+  Object.assign(query, { isStale: false, isFetchedAfterMount: true, isRefetchError: false });
+  wallet.coinDebt = 0;
+  track.mockClear();
+});
+
+describe("an item the player can't afford", () => {
+  it("says how many coins are missing and leads to the offer that covers them", () => {
+    const onClose = show(4_500);
+    expect(screen.getByText("store.topUp.need 5,500")).toBeInTheDocument();
+    expect(screen.getByText("store.topUp.have 4,500")).toBeInTheDocument();
+    expect(track).toHaveBeenCalledWith("shown", { offerSlug: "s3_starter_kit", priceCents: 299, shortBy: 5_500, itemSlug: "jersey", place: "store" });
+    const offer = screen.getByRole("link");
+    expect(offer).toHaveAttribute("href", "/store?offer=s3_starter_kit");
+    fireEvent.click(offer);
+    expect(track).toHaveBeenLastCalledWith("clicked", expect.objectContaining({ offerSlug: "s3_starter_kit" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("records the offer once while the balance refreshes under it", () => {
+    const { rerender } = render(modal(4_500));
+    rerender(modal(4_600));
+    expect(screen.getByText("store.topUp.need 5,400")).toBeInTheDocument();
+    expect(track).toHaveBeenCalledTimes(1);
+  });
+
+  it("counts coins owed after a refund, which come off a purchase first", () => {
+    offers.list = [kit, { ...kit, slug: "big", quote: { ...kit.quote, kind: "coin_pack", priceCents: 999, totalCoins: 22_000 } }];
+    wallet.coinDebt = 5_000;
+    show(4_500);
+    expect(screen.getByText("store.topUp.need 10,500")).toBeInTheDocument();
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/store?offer=big");
+  });
+
+  it.each([
+    ["the offers are an old copy", () => Object.assign(query, { isStale: true, isFetchedAfterMount: false })],
+    ["the offers could not be refreshed", () => Object.assign(query, { isStale: true, isRefetchError: true })],
+    ["the debt is not known yet", () => { wallet.coinDebt = undefined; }],
+  ])("shows no offer while %s", (_name, set) => {
+    set();
+    show(4_500);
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(track).not.toHaveBeenCalled();
+  });
+
+  it("still says what is missing when nothing is on sale", () => {
+    offers.list = [];
+    show(4_500);
+    expect(screen.getByText("store.topUp.need 5,500")).toBeInTheDocument();
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("keeps the normal buy button for an item within reach", () => {
+    show(12_000);
+    expect(screen.queryByText(/store.topUp/)).toBeNull();
+    expect(screen.getByText("profile.purchase.confirm")).toBeInTheDocument();
+  });
+});

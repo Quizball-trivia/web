@@ -8,6 +8,7 @@
  * seeded inactive until a release).
  */
 
+import { trackCoinItemOpened, trackItemPurchased } from "@/lib/analytics/game-events";
 import { useStadiumPreview } from "../useStadiumPreview";
 import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
@@ -102,6 +103,7 @@ export function StadiumsStoreSection() {
 
   const look = (id: HomeStadiumId) => {
     const product = catalogue[id];
+    if (product && !owned.has(id)) trackCoinItemOpened(product.slug, product.price, wallet?.coins);
     setOpen({ id, sale: product ? { slug: product.slug, price: product.price } : null });
   };
   const onSale = open?.sale;
@@ -122,6 +124,7 @@ export function StadiumsStoreSection() {
       if (result.reason !== "insufficient_coins") setOpen(null);
       return;
     }
+    trackItemPurchased(onSale.slug, onSale.slug, result.spent ?? onSale.price);
     toast.success(t("store.purchaseCompleted"));
     setBought((now) => ({ by: userId, ids: [...(now.by === userId ? now.ids : []), open.id] }));
     // The window stays: the crowd celebrates in your new ground, and it is one tap to play in it.
@@ -188,6 +191,7 @@ export function StadiumsStoreSection() {
         priceInCoins
         preview={open ? <StadiumTour key={open.id} id={open.id} name={stadiumName(open.id, locale, catalogue[open.id])} partyAt={open.boughtAt} /> : undefined}
         affordable={affordable}
+        shortfall={onSale && !yours && wallet ? { coins: wallet.coins, price: onSale.price, slug: onSale.slug } : undefined}
       />
     </section>
   );

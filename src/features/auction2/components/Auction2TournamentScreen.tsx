@@ -31,6 +31,7 @@ import { paceServer } from '../pace';
 import { ResultOffer } from '@/features/store/coins/ResultOffer';
 import { preloadSceneKit } from '@/features/zone-match/dark-arts/host/useSceneKit';
 import { hasMoment } from '@/features/zone-match/dark-arts/moments';
+import { SaveForShirt } from '@/features/store/shirts/SaveForShirt';
 import { CoinsNote, LEAGUE_BAR_ROOM, LeagueControls, StartsIn } from './Auction2LeagueControls';
 import type {
   Auction2ReactionKind,
@@ -474,7 +475,7 @@ export function Auction2TournamentScreen({
               {rankResult && <div className="flex min-w-0 flex-col gap-4 [&>*:first-child]:flex-1">{rankResult}</div>}
             </div>
             <CoinsNote finished={finished} friendly={Boolean(state.friendly)} />
-            <ResultOffer className="mx-auto w-full max-w-xl" />
+            <SaveForShirt ranked={!state.friendly} paying={!finished || Boolean(finished.payoutPending)} className="mx-auto w-full max-w-xl" otherwise={<ResultOffer className="mx-auto w-full max-w-xl" />} />
             <FixtureCard state={state} fixture={tournament.final} minute={90} showPenalties selfSeatId={self} />
             {hasSemis && (
               <div className="grid gap-2 sm:grid-cols-2">

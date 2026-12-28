@@ -35,6 +35,9 @@ import { FanKitPicks } from "./FanKitPicks";
 import { useFanKitLook } from "./fanKitLook";
 import { PackLookContext } from "./packLook";
 import { CoinRollUp } from "./Reveal";
+import { firstReturn } from "@/lib/analytics/storeSource";
+import { markStandard, readStandard } from "./standardPrices";
+import { trackCheckout, trackCheckoutReturned } from "@/lib/analytics/game-events";
 import {
   REAL_MONEY_OFFERS_KEY,
   checkoutSessionFromParams,
@@ -63,8 +66,6 @@ const SLOW_AFTER_MS = 20_000;
 /** A paid bundle opens after this even if the catalogue or the offers never answer. */
 const DRAW_AFTER_MS = 8_000;
 const GIVE_UP_AFTER_MS = 5 * 60_000;
-/** Set after a card from a standard-price country was refused at the lower price: show standard prices this session. */
-const STANDARD_KEY = "qb.store.rm.standard";
 
 export type Pending =
   | { kind: "pack"; pack: CoinPackView; offer: RealMoneyOffer }
@@ -76,13 +77,7 @@ export function errorCode(error: unknown): string | null {
   return typeof code === "string" ? code : null;
 }
 
-export function readStandard(): boolean {
-  try {
-    return window.sessionStorage.getItem(STANDARD_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
+export { readStandard };
 
 /** A bundle's pick of one item (the Starter Kit's ball, while it was sold): the options side by side. */
 function PickRow({ chest, selected, owned, disabled, onPick }: { chest: ChestView; selected?: string | null; owned?: Map<string, number>; disabled?: boolean; onPick?: (slug: string) => void }) {
@@ -379,11 +374,7 @@ function useShop() {
     (signedIn ? nativeStore ? device.price(slug) ?? "—" : formatUsd(offerBySlug.get(slug)?.quote.priceCents ?? fallbackCents) : t("store.rm.signInToBuy"));
 
   const showStandard = useCallback(() => {
-    try {
-      window.sessionStorage.setItem(STANDARD_KEY, "1");
-    } catch {
-      // Private mode: standard prices for this page view only.
-    }
+    markStandard();
     setStandard(true);
   }, []);
 
@@ -397,24 +388,44 @@ function useShop() {
     setRefreshing(false);
     setPendingOwner(useAuthStore.getState().user?.id ?? null);
     setPending(next);
+    trackCheckout("opened", next.offer.slug, next.offer.quote.priceCents);
   };
 
-  // A link to one bundle (`/store?offer=…`, from a result screen) opens on it. Once: then the link's word is dropped.
+  // A link to one bundle or coin pack (`/store?offer=…`, from a result screen or an item too dear) opens on it. Once: then the link's word is dropped.
   const params = useSearchParams();
   const pathname = usePathname();
   const wanted = params.get("offer");
   const wantedChest = wanted && signedIn && offersQuery.isSuccess ? chests.find((chest) => chest.slug === wanted) : undefined;
-  const settled = Boolean(wanted) && signedIn && Boolean(products) && offersQuery.isSuccess;
-  const openWanted = useEffectEvent(() => {
-    const offer = wantedChest && offerBySlug.get(wantedChest.slug);
-    if (wantedChest && offer && !offer.claimed) open({ kind: "chest", chest: wantedChest, offer });
+  const wantedPack = wanted && signedIn && offersQuery.isSuccess ? packs.find((pack) => pack.slug === wanted) : undefined;
+  const settled = Boolean(wanted) && signedIn && Boolean(products) && offersQuery.isSuccess
+    && (offerBySlug.has(wanted!) || !offersQuery.isFetching);
+  const openWanted = useEffectEvent(async (here: () => boolean) => {
+    const offer = wanted ? offerBySlug.get(wanted) : undefined;
+    let chest = wantedChest;
+    let pack = wantedPack;
+    if (offer && !offer.claimed && !chest && !pack && !nativeStore) {
+      // On sale since this page's catalogue was loaded.
+      const items = (await productsQuery.refetch()).data?.items ?? [];
+      if (!here() || useAuthStore.getState().user?.id !== userId) return;
+      chest = chestsFrom(items, offerBySlug).find((c) => c.slug === wanted);
+      pack = coinPacksFrom(items).find((p) => p.slug === wanted);
+    }
+    // Something else opened while the catalogue loaded: that one stays.
+    if (openNow.current) chest = pack = undefined;
+    if (chest && offer && !offer.claimed) open({ kind: "chest", chest, offer });
+    else if (pack && offer) open({ kind: "pack", pack, offer });
     const rest = new URLSearchParams(params.toString());
     rest.delete("offer");
     const query = rest.toString();
     router.replace(`${pathname}${query ? `?${query}` : ""}${offer?.claimed && wantedChest?.tier === "toxic_cards" ? "#toxic" : ""}`, { scroll: false });
   });
   useEffect(() => {
-    if (settled) openWanted();
+    if (!settled) return;
+    let here = true;
+    void openWanted(() => here);
+    return () => {
+      here = false;
+    };
   }, [settled]);
 
   const confirm = async (choice: string | null) => {
@@ -449,6 +460,7 @@ function useShop() {
         setPending(null);
         return;
       }
+      trackCheckout("started", pending.offer.slug, picked.quote.priceCents);
       window.location.assign(url);
     } catch (error) {
       setStarting(false);
@@ -500,6 +512,11 @@ function useShop() {
     : purchase?.voided ? "voided"
       : purchase?.status === "refunded" ? "refunded"
         : gaveUp && purchase?.status !== "completed" ? "slow" : null;
+  const returned = outcome === "freezes" || (!outcome && purchase?.status === "completed") ? "paid" : outcome;
+  const returnedSlug = purchase?.productSlug;
+  useEffect(() => {
+    if (returnSession && returned && firstReturn(returnSession, returned)) trackCheckoutReturned(returned, returnedSlug);
+  }, [returnSession, returned, returnedSlug]);
   useEffect(() => {
     if (!outcome) return;
     if (outcome === "freezes") toast.success("+ " + t("streak.freezePack"));
@@ -551,7 +568,10 @@ function useShop() {
 
   const overlays = (
     <>
-      <ConfirmSheet pending={pending} onClose={() => setPending(null)} onConfirm={(picked) => void confirm(picked)} busy={starting || refreshing} locked={starting}
+      <ConfirmSheet pending={pending} onClose={() => {
+        if (pending) trackCheckout("closed", pending.offer.slug, pending.offer.quote.priceCents);
+        setPending(null);
+      }} onConfirm={(picked) => void confirm(picked)} busy={starting || refreshing} locked={starting}
         choice={choice} setChoice={setChoice} />
 
       {back.sessionId && !result && !purchase?.voided && typeof document !== "undefined" && createPortal(

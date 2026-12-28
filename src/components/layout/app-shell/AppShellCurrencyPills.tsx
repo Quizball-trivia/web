@@ -8,6 +8,7 @@
  * duplicating the markup in two layout files.
  */
 
+import { markStoreSource } from '@/lib/analytics/storeSource';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -38,6 +39,7 @@ export function AppShellCurrencyPills({ variant, coins }: AppShellCurrencyPillsP
       <div className="flex items-center gap-3">
         <Link
           href={COINS_HREF}
+        onClick={() => markStoreSource("coin_pill")}
           aria-label={coinsLabel}
           className="flex w-max items-center gap-1 pl-1.5 pr-3.5 py-1 rounded-full bg-brand-yellow hover:bg-brand-yellow-deep transition-all active:scale-95"
         >
@@ -53,6 +55,7 @@ export function AppShellCurrencyPills({ variant, coins }: AppShellCurrencyPillsP
     <>
       <Link
         href={COINS_HREF}
+        onClick={() => markStoreSource("coin_pill")}
         aria-label={coinsLabel}
         className="flex h-8 w-max min-w-[72px] shrink-0 items-center gap-1.5 rounded-full bg-brand-yellow pl-1 pr-3 transition-colors hover:bg-brand-yellow-deep active:scale-95"
       >

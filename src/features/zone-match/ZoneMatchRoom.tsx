@@ -39,6 +39,7 @@ import { emotePlaceOf, shootoutMirrored } from './emotePlace';
 import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
 import { isZoneQueuedMatch } from './queuedMatch';
 import { ResultOffer } from '@/features/store/coins/ResultOffer';
+import { SaveForShirt } from '@/features/store/shirts/SaveForShirt';
 import { isToxicGoal } from '@/features/store/toxic/catalog';
 import { FullTime, ScreenFrame, fullTimeWinner, showdownFullBody } from './ZoneMatchPrototype';
 import { ZoneMatchShootout } from './ZoneMatchShootout';
@@ -649,7 +650,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
           <RankResultPanel animateRank className="w-full max-w-md" result={rank} locale={locale} returnTo="/ranked2" />
         </div>
       ) : null}
-      offer={<ResultOffer rivalToxic={view.match.score.opponent > 0 && isToxicGoal(view.loadouts?.them?.celebration ?? '')} />}
+      offer={<SaveForShirt ranked={!queued || rank?.state === 'unrated' ? false : rank ? true : undefined} paying={!rank || rank.state === 'pending'} otherwise={<ResultOffer rivalToxic={view.match.score.opponent > 0 && isToxicGoal(view.loadouts?.them?.celebration ?? '')} />} />}
       state={view.match}
       player={seats.player}
       opponent={{ ...seats.opponent, friendId }}
