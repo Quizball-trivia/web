@@ -206,7 +206,7 @@ function BoardRow({ row, mine, unit, points, locale }: { row: WordBoardRow; mine
   const tierLabelOf = useTierLabel();
   return (
     <li className={cn(mine && "py-1.5")}>
-      <Link href={`/profile/${profileHandle(row.userId, row.username)}`}
+      <Link href={`/profile/${profileHandle(row.userId, row.username)}`} prefetch={false}
         className={cn("flex items-center gap-3 px-3 py-2.5 font-poppins text-white transition-colors", mine ? "rounded-[14px] bg-brand-blue" : "hover:bg-white/[0.04]")}
         data-sky-shot-board-row={mine ? "me" : undefined}>
         <span className={cn("w-11 shrink-0 text-center text-[14px] font-black tabular-nums", top3 && !mine && "text-brand-yellow")}>{row.rank.toLocaleString(locale)}</span>
