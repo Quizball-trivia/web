@@ -230,7 +230,10 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     const feetX = spots.map(([x, z, y = 0]) => project(x, y, z).x);
     const gap = Math.min(plateGap(spots, feetX), 10_000);
     // A large table in a wide room stands in two staggered rows on one floor: their plates hang one under the other.
-    const staggered = spots.length > 5 && spots.every(([, , y = 0]) => y === 0);
+    const oneFloor = spots.every(([, , y = 0]) => y === 0);
+    const staggered = oneFloor && spots.length > 5;
+    // Under this gap a plate has room for the budget only. (Five in one row reach it on a low window: a long budget beside the counts is 173 px wide.)
+    const tightGap = staggered ? 68 : oneFloor && spots.length === 5 ? 74 : 56;
     spots.forEach(([x, z, y = 0], index) => {
       const figure = figures.current[index];
       if (!figure) return;
@@ -280,7 +283,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
 
       const label = labels.current[index];
       // On the very smallest screens there is room for the budget only.
-      if (label) label.dataset.tight = gap < (staggered ? 68 : 56) ? '1' : '0';
+      if (label) label.dataset.tight = gap < tightGap ? '1' : '0';
       // Shrunk to fit when the managers stand closer together than a plate is wide. Closer still, a long name is cut, and then the plate shrinks on.
       if (label) label.style.setProperty('--plate-max', staggered ? '100vw' : `${Math.max(0, (gap - 4) / PLATE_MIN_SCALE).toFixed(0)}px`);
       const plate = label ? Math.max(staggered ? PLATE_MIN_SCALE : PLATE_LAST_SCALE, Math.min(1, (gap - 4) / Math.max(1, label.offsetWidth))) : 1;
