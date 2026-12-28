@@ -415,3 +415,18 @@ it("the last shirt there was: its window, too, stays until it is on", async () =
   await waitFor(() => expect(screen.queryByText("store.equip")).toBeNull());
   expect(query("[data-dress-step]")).toBeNull();
 });
+
+it("bought, its answer lost, only the balance read again: the server is asked, no coins are offered", async () => {
+  world.coins = 12_000;
+  world.buy.mockRejectedValueOnce(new Error("network")).mockRejectedValueOnce(new ApiError("owned", 409, { code: "already_owned" }));
+  const view = render(<Wrap><Hero /></Wrap>);
+  swipe(-60);
+  fireEvent.click(query("[data-dress-get]")!);
+  fireEvent.click(await screen.findByText("profile.purchase.confirm"));
+  await waitFor(() => expect(world.buy).toHaveBeenCalledTimes(1));
+  world.coins = 2_000;
+  view.rerender(<Wrap><Hero /></Wrap>);
+  fireEvent.click(await screen.findByText("profile.purchase.confirm"));
+  await waitFor(() => expect(world.save).toHaveBeenCalledTimes(1));
+  expect(screen.queryByTestId("top-up")).toBeNull();
+});

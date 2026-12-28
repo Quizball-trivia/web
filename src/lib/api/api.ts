@@ -67,6 +67,11 @@ export type ApiResponse<
   P extends PathsWithMethod<M>,
 > = ResponseFrom<Operation<M, P>>;
 
+/** The request may have gone through all the same: no answer came, or the server failed on the way. */
+export function unanswered(error: unknown): boolean {
+  return error != null && !(error instanceof ApiError && error.status >= 400 && error.status < 500);
+}
+
 export class ApiError extends Error {
   status: number;
   data: unknown;

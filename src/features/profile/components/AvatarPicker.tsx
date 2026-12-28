@@ -47,7 +47,7 @@ import { DEFAULT_KIT, KIT_SLOTS, isKitSlot, kitColors } from "@/lib/avatars/kit"
 import { Check, Loader2, Lock, X } from "lucide-react";
 import { purchaseStoreWithCoins } from "@/lib/repositories/store.repo";
 import { queryKeys } from "@/lib/queries/queryKeys";
-import { ApiError } from "@/lib/api/api";
+import { ApiError, unanswered } from "@/lib/api/api";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { translatePartName } from "@/lib/avatars/partNames";
@@ -237,6 +237,24 @@ export function AvatarPicker({
     onSelect(encodeAvatarCustomization(draft));
   };
 
+  const wearBought = (slug: string, p: NonNullable<typeof pendingPurchase>) => {
+    // Its window was left meanwhile: bought, but the look chosen since stays.
+    if (pendingItem?.productSlug !== slug) {
+      toast.success(t('store.purchaseCompleted'));
+      return;
+    }
+    // Apply the freshly-bought item to the DRAFT (preview). It's saved when the
+    // user taps Save, like any other selection.
+    if (p.type === "skin" && p.skin) {
+      setDraft((d) => ({ ...d, skin: p.skin!.id }));
+      toast.success(t('profile.skinEquipped', { name: translatePartName(p.skin.name, t) }));
+    } else if (p.type === "part" && p.part) {
+      setDraft((d) => ({ ...d, [p.part!.slot]: p.part!.id }));
+      toast.success(t('profile.partEquipped', { name: translatePartName(p.part.name, t) }));
+    }
+    setPendingPurchase(null);
+  };
+
   const purchaseMutation = useMutation({
     mutationFn: async ({ slug: productSlug, price, owner }: { slug: string; price: number; owner?: string; item: NonNullable<typeof pendingPurchase> }) => {
       if (localPreview) { localPreview.onPurchase(productSlug); return; }
@@ -249,24 +267,20 @@ export function AvatarPicker({
         void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
       }
       if (!localPreview) trackItemPurchased(slug, slug, result?.receipt?.coinsSpent ?? price);
-      // Its window was left meanwhile: bought, but the look chosen since stays.
-      if (pendingItem?.productSlug !== slug) {
-        toast.success(t('store.purchaseCompleted'));
+      wearBought(slug, p);
+    },
+    onError: (error, { slug, item: p }) => {
+      const code = error instanceof ApiError ? (error.data as { code?: unknown } | null)?.code : null;
+      if (!localPreview && (code === "already_owned" || unanswered(error))) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.store.inventory() });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
+      }
+      // An earlier try went through after all, its answer lost on the way.
+      if (code === "already_owned") {
+        wearBought(slug, p);
         return;
       }
-      // Apply the freshly-bought item to the DRAFT (preview). It's saved when the
-      // user taps Save, like any other selection.
-      if (p.type === "skin" && p.skin) {
-        setDraft((d) => ({ ...d, skin: p.skin!.id }));
-        toast.success(t('profile.skinEquipped', { name: translatePartName(p.skin.name, t) }));
-      } else if (p.type === "part" && p.part) {
-        setDraft((d) => ({ ...d, [p.part!.slot]: p.part!.id }));
-        toast.success(t('profile.partEquipped', { name: translatePartName(p.part.name, t) }));
-      }
-      setPendingPurchase(null);
-    },
-    onError: (error) => {
-      if (error instanceof ApiError && (error.data as { code?: unknown } | null)?.code === "price_changed") {
+      if (code === "price_changed") {
         void queryClient.invalidateQueries({ queryKey: queryKeys.store.products() });
         toast.error(t('store.priceChanged'));
         return;
@@ -284,6 +298,10 @@ export function AvatarPicker({
   // Unknown while the balance loads: the server has the last word then.
   const coins = wallet?.coins ?? null;
   const short = coins !== null && pendingPrice ? Math.max(0, pendingPrice - coins) : 0;
+
+  // On its way, or gone through unheard: the balance may already be the one after it, and the server says.
+  const unsure = purchaseMutation.isPending || (purchaseMutation.variables?.slug === pendingItem?.productSlug && unanswered(purchaseMutation.error))
+    || Boolean(pendingItem && ownedPartIds.has(pendingItem.id));
 
   const openBuy = (next: NonNullable<typeof pendingPurchase>) => {
     const item = next.type === "skin" ? next.skin : next.part;
@@ -688,7 +706,7 @@ export function AvatarPicker({
                 </span>
                 <span className="text-[10px] uppercase tracking-[0.04em] text-white/50">{t('profile.purchase.coinsLabel')}</span>
               </div>
-              {SEASON_3_ENABLED && short > 0 && coins !== null && !purchaseMutation.isPending ? (
+              {SEASON_3_ENABLED && short > 0 && coins !== null && !unsure ? (
                 <CoinTopUp short={short} coins={coins} itemSlug={pendingItem?.productSlug} place="customise"
                   onLeave={() => { setPendingPurchase(null); onOpenChange(false); }} />
               ) : (
