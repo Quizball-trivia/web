@@ -139,10 +139,20 @@ export const SQUAD_BESIDE_GAP = 12;
  * The squad beside the room, for a screen too low to hang it on the wall: how tall it may be and how much of the
  * room's right side it takes. Null where it would crowd the managers or be too small to read (a phone).
  */
-export function squadBeside(width: number, above: number): { height: number; inset: number } | null {
+export function squadBeside(width: number, above: number, seats: number): { height: number; inset: number } | null {
   const height = above - SQUAD_BESIDE_GAP * 2;
-  if (width < 1024 || height < 240) return null;
+  // More than four managers need the whole width for their name plates.
+  if (seats > 4 || width < 1100 || height < 240) return null;
   const inset = Math.round(WALL_SQUAD_W * Math.min(1, height / SQUAD_BOARD_H)) + SQUAD_BESIDE_GAP * 2;
   // What is left must still be a wide room: were it upright, the board could never go back on the wall.
   return width - inset < above * WIDE_ROOM ? null : { height, inset };
+}
+
+/**
+ * Whether the squad strip fits over the controls of an upright screen. Under this much space above the controls (the strip
+ * not counted) it would push the lot up behind the clock, and at a table of more than four the managers would stand too
+ * close for their names: such a screen keeps the button in the header.
+ */
+export function squadStripFits(above: number, seats: number): boolean {
+  return above >= (seats > 4 ? 472 : 256);
 }

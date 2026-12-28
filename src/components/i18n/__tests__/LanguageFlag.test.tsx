@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { renderToStaticMarkup } from "react-dom/server";
-import sharp from "sharp";
+import sharp, { type Sharp } from "sharp";
 import { expect, it } from "vitest";
 import { LOCALES } from "@/lib/i18n/locale-config";
 import { LanguageFlag } from "../LanguageFlag";
 
-const pixels = (image: sharp.Sharp) => image.resize(12, 9, { fit: "fill" }).removeAlpha().raw().toBuffer();
+const pixels = (image: Sharp) => image.resize(12, 9, { fit: "fill" }).removeAlpha().raw().toBuffer();
 
 it.each(LOCALES.map((locale) => [locale.name, locale.countryCode]))("shows the right flag for %s", async (_name, code) => {
   const html = renderToStaticMarkup(<LanguageFlag code={code} />);
