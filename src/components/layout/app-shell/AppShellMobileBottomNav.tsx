@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useLocale } from '@/contexts/LocaleContext';
 import { cn } from '@/lib/utils';
-import { MOBILE_NAV_ITEMS } from './appShell.helpers';
+import { useEventToday } from '@/features/live-event/useEventToday';
+import { MOBILE_NAV_ITEMS, navItemsToday } from './appShell.helpers';
 import { TabSettled, useTabNavigation } from './tabNavigation';
 import type { MessageKey } from '@/lib/i18n/messages';
 
@@ -17,14 +18,15 @@ interface AppShellMobileBottomNavProps {
 
 export function AppShellMobileBottomNav({ isPathActive, homeHref = '/play', prefetchRoutes = true, socialBadgeCount }: AppShellMobileBottomNavProps) {
   const { t } = useLocale();
-  const tabs = useTabNavigation(prefetchRoutes, MOBILE_NAV_ITEMS.length);
+  const items = navItemsToday(MOBILE_NAV_ITEMS, useEventToday());
+  const tabs = useTabNavigation(prefetchRoutes, items.length);
   return (
     <div
       className="fixed inset-x-0 bottom-0 z-20 border-t border-border/50 bg-background"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      <nav className="grid grid-cols-5 items-stretch px-1 py-1.5">
-        {MOBILE_NAV_ITEMS.map((item, index) => {
+      <nav className={cn('grid items-stretch px-1 py-1.5', items.length === 5 ? 'grid-cols-5' : 'grid-cols-4')}>
+        {items.map((item, index) => {
           const isActive = tabs.tapped ? tabs.tapped === item.path : isPathActive(item.path, undefined);
           const href = item.path === '/play' ? homeHref : item.path;
           const showSocialBadge = item.path === '/social' && socialBadgeCount > 0;

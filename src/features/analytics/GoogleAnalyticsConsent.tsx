@@ -34,7 +34,13 @@ function useChoice() {
 }
 
 /** Searching for a match and playing one: the notice would cover their buttons on a phone, so it waits for the next page. */
-const PLAYING = /^\/(online|sala)\//;
+const PLAYING = new RegExp(`^/(${[
+  'online/', 'ranked2', 'orshabatoba', 'sala/', 'friend/room/', 'daily/challenges/', 'game', 'duelo',
+  'sky-shot', 'auction', 'tic-tac-toe', 'football-grid', 'football-chess',
+  'buscaminas', 'codenames', 'conexiones-futboleras', 'daily-grid', 'dato-falso-futbolero', 'football-darts-501',
+  'football-draft', 'football-tenable', 'guess-the-goal', 'horserace', 'minuto', 'missing-xi', 'ortak-futbolcu',
+  'pistas', 'son-harfle', 'ultimo', 'free-kicks', 'road-to-goal', 'squad-spin', 'trivia-mines',
+].map((path) => (path.endsWith('/') ? `${path}.+` : `${path}(/.*)?`)).join('|')})$`);
 
 export function GoogleAnalyticsConsent() {
   const pathname = usePathname() ?? '/';

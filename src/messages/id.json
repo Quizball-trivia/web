@@ -3650,6 +3650,9 @@
     }
   },
   "playSeason3": {
+    "playNext": "Main berikutnya",
+    "noLiveEvent": "Belum ada acara langsung saat ini",
+    "onToday": "Tapi hari ini ada ini",
     "seeRanked": "Lihat game peringkat",
     "auctionFormat": "4 pemain",
     "memberPerks": "Rentetan dan koin untuk anggota",

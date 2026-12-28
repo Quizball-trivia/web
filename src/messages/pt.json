@@ -3648,6 +3648,9 @@
     }
   },
   "playSeason3": {
+    "playNext": "Jogue a seguir",
+    "noLiveEvent": "Nenhum evento ao vivo agora",
+    "onToday": "Mas hoje tem isto",
     "seeRanked": "Ver jogos ranqueados",
     "auctionFormat": "4 jogadores",
     "memberPerks": "Sequências e moedas para membros",

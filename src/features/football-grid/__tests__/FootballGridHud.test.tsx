@@ -2,10 +2,10 @@ import type { Locale } from '@/lib/i18n/messages';
 import { claimedPlayerName } from '@/lib/football-grid/playerName';
 import { ALREADY_USED_NAME } from '../stage/gridStage.copy';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { FootballGridState } from '@/lib/realtime/socket.types';
-import { FOOTBALL_GRID_COPY, FootballGridTurnPanel, GridHud, GridResultHero, gridFriendTarget, rivalWins, usedCellOf } from '../FootballGridFlowScreen';
+import { FOOTBALL_GRID_COPY, FootballGridTurnPanel, GridHud, GridRematchOffer, GridResultHero, gridFriendTarget, rivalWins, usedCellOf } from '../FootballGridFlowScreen';
 
 vi.mock('@/components/AvatarDisplay', () => ({ AvatarDisplay: () => <div data-testid="avatar" /> }));
 vi.mock('@/features/possession/components/MatchHudPrimitives', () => ({ MatchHudAvatar: () => <div data-testid="avatar" /> }));
@@ -181,4 +181,45 @@ it('the rival\'s series score needs no opponent card (a tab that missed the hand
   const wins = { me: 1, someone: 2 };
   expect(rivalWins({ wins }, 'me')).toBe(2);
   expect(rivalWins({ wins: { me: 1 } }, 'me')).toBe(0);
+});
+
+describe('the rematch offer', () => {
+  const copy = FOOTBALL_GRID_COPY.en;
+  const offer = (accepted: boolean, left = 24_500) => {
+    const onAccept = vi.fn();
+    const onDecline = vi.fn();
+    render(<GridRematchOffer accepted={accepted} copy={copy} locale="en" onAccept={onAccept} onDecline={onDecline}
+      clock={{ deadlineAt: new Date(Date.now() + left).toISOString(), serverTimeOffsetMs: 0 }} />);
+    return { onAccept, onDecline };
+  };
+
+  it('says how long is left and takes either answer', () => {
+    const { onAccept, onDecline } = offer(false);
+    const rematch = screen.getByRole('button', { name: new RegExp(`^${copy.rematch}`) });
+    expect(rematch).toHaveAccessibleName(/2[45] s$/);
+    fireEvent.click(rematch);
+    fireEvent.click(screen.getByRole('button', { name: copy.declineRematch }));
+    expect(onAccept).toHaveBeenCalledOnce();
+    expect(onDecline).toHaveBeenCalledOnce();
+  });
+
+  it('cannot be accepted once the time is up', () => {
+    vi.useFakeTimers();
+    try {
+      const { onAccept } = offer(false, 1_000);
+      act(() => { vi.advanceTimersByTime(1_200); });
+      const rematch = screen.getByRole('button', { name: new RegExp(`^${copy.rematch}`) });
+      expect(rematch).toBeDisabled();
+      fireEvent.click(rematch);
+      expect(onAccept).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('waits for the rival once accepted', () => {
+    offer(true);
+    expect(screen.getByRole('button', { name: new RegExp(copy.waitingRematch) })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: copy.declineRematch })).toBeNull();
+  });
 });

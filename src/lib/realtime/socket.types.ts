@@ -1357,6 +1357,8 @@ export interface FootballGridMatchFoundPayload {
   opponent: OpponentInfo;
   capabilities: {
     canAddFriend: boolean;
+    /** The server left guests out of canAddFriend (absent: an older server, which offers a guest too). */
+    guestsChecked?: boolean;
     canChallenge: boolean;
   };
   /** What the player himself plays when he takes a square, his rival misses or he wins the board (absent: none). */
