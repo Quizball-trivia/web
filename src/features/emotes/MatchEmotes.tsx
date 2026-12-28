@@ -126,18 +126,20 @@ const SHEETS = '[data-grid-verdict], [role="dialog"][aria-modal="true"]';
 interface Spot { x: number; y: number; tail: 'up' | 'down' | 'none' }
 
 /**
- * On the grass under his feet: over his head they would lie on the board's clues or on his name. While he is not in his
- * place (a celebration has him, or the stage is a flat one): over the board, or under it where the score is close above
- * and there is room.
+ * On the grass under his feet: over his head they would lie on the board's clues or on his name (also while a celebration
+ * has him somewhere else). Over his head all the same while "Prove it" stands there: a tap on that must not land on them.
+ * On a flat stage: over the board, or under it where the score is close above and there is room.
  */
 function stageSpot(side: 'me' | 'rival'): Spot | null {
   if (typeof window === 'undefined' || window.innerWidth >= PHONE_MAX || document.querySelector(SHEETS)) return null;
-  const player = document.querySelector<HTMLElement>(`[data-stage-seat="${side === 'me' ? 0 : 1}"]`);
-  const { left = 0, width = 0, bottom = 0 } = player?.getBoundingClientRect() ?? {};
-  if (player && width > 0 && bottom > 0 && bottom < window.innerHeight - 40 && player.style.opacity !== '0' && getComputedStyle(player).visibility !== 'hidden') {
-    return { x: left + width / 2, y: bottom + TAIL + 3, tail: 'up' };
+  const { left = 0, width = 0, top = 0, bottom = 0 } = document.querySelector(`[data-stage-seat="${side === 'me' ? 0 : 1}"]`)?.getBoundingClientRect() ?? {};
+  if (width > 0 && top > 190 && bottom < window.innerHeight - 40) {
+    const proveIt = document.querySelector('[data-prove-it]')?.getBoundingClientRect();
+    return proveIt && proveIt.top < bottom + UNDER && proveIt.bottom > bottom
+      ? { x: left + width / 2, y: top - 10, tail: 'down' }
+      : { x: left + width / 2, y: bottom + TAIL + 3, tail: 'up' };
   }
-  const board = document.querySelector('[data-stage-body]')?.getBoundingClientRect();
+  const board = document.querySelector('[data-grid-anchor="board"]')?.getBoundingClientRect();
   if (!board) return null;
   const x = window.innerWidth * (side === 'me' ? 0.27 : 0.73);
   return board.top > 235 || board.bottom + UNDER > window.innerHeight ? { x, y: board.top - TAIL - 8, tail: 'down' } : { x, y: board.bottom + 8, tail: 'none' };
@@ -183,7 +185,7 @@ function Said({ entry, side, left, onStage, covered, onMute }: { entry: ShownEmo
         data-emote-side={side}
       >
         <EmoteBubble kind={entry.kind} size={px} tail={at?.tail} />
-        {side === 'me' && isEmoteLine(entry.kind) && <span className={at ? 'absolute left-1/2 top-full -translate-x-1/2' : 'block'}><LanguageNote className={at && at.tail !== 'down' ? 'mt-1.5' : 'mt-5'} /></span>}
+        {side === 'me' && isEmoteLine(entry.kind) && <span className={at ? 'absolute left-0 top-full' : 'block'}><LanguageNote className={at && at.tail !== 'down' ? 'mt-1.5' : 'mt-5'} /></span>}
         {side === 'rival' && (
           <button type="button" onClick={onMute} aria-label={t('emotes.mute')} title={t('emotes.mute')}
             className="pointer-events-auto absolute -bottom-6 -right-1 grid size-9 place-items-center rounded-full border-2 border-white/20 bg-black/80 text-white">
