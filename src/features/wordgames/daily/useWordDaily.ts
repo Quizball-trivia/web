@@ -258,17 +258,28 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   useEffect(() => { if (day) handlers.current.onDay?.(day, day === newestOpenable); }, [day, newestOpenable]);
 
   /** `o`/`d`: the player and board the call was made for (a closure from an older render must not re-label it). */
-  const apply = (next: WordRun<State>, o: string, d: string, result?: Result, typed?: string) => {
+  const apply = (next: WordRun<State>, o: string, d: string, result?: Result, typed?: string, quiet = false) => {
     const before = runRef.current?.state ?? null;
     if (!accept(next)) return;
     setEntry({ owner: o, day: d, run: next });
     // A running clock is never left behind another screen, whichever move or re-sync opened it.
-    if (next.state.open) setView("play");
+    if (next.state.open && !quiet) setView("play");
     if (result) handlers.current.onResult?.(result, next.state, typed ?? "");
     if (next.state.done && before && !before.done) {
       handlers.current.onEvent?.("complete", { score: next.state.score });
       if (next.state.ranked) setBoardRefresh((n) => n + 1);
+    } else if (next.state.done && next.state.ranked && before && before.score !== next.state.score) {
+      // Points that came after the finish (an answer checked in the background).
+      setBoardRefresh((n) => n + 1);
     }
+  };
+
+  /** Reads the run beside whatever the player is doing: nothing is blocked, no screen changes, a failed read says nothing. */
+  const refresh = async () => {
+    if (!day || !runRef.current || inFlightRef.current) return;
+    const data = await api.current(day, locale).catch(() => null);
+    // A move sent meanwhile brings a newer copy itself.
+    if (data && "state" in data && !inFlightRef.current && stillCurrent(owner, day)) apply(data, owner, day, undefined, undefined, true);
   };
 
   /** What a refused move means for the screen (every move and every re-sync ends up here). */
@@ -521,6 +532,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     next: () => act("next", (r) => api.next(r, locale)),
     answer: (text: string, extra?: Record<string, unknown>) => act("answer", (r) => api.answer(r, text, locale, extra), text, true, resendStaleAnswers, resendLostAnswers,
       handlers.current.onAnswerNotSaved && ((sentOn, fresh, lost) => handlers.current.onAnswerNotSaved?.({ sentOn, fresh, text, extra, lost }))),
+    refresh,
     pass: () => act("pass", (r) => api.pass(r, locale)),
     reload: () => { setVersions(undefined); setBoardsAttempt((n) => n + 1); },
   };
