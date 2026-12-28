@@ -7,6 +7,9 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { isIP } from "node:net";
 
+// Shorter than the time the host leaves an old server before it kills it (30 s).
+const SHUTDOWN_MS = 20_000;
+
 const digest = (value) => createHash("sha256").update(value).digest();
 
 /** Rewrites the request in place; false when it did not come through the CDN. */
@@ -52,7 +55,9 @@ async function main() {
   await requireUploadedCode();
   const port = Number(process.env.PORT ?? 3000);
   const { default: next } = await import("next");
-  const app = next({ dev: false, port });
+  // Next listens for upgrade requests on the server it is given. This one never opens, so on the real server they are
+  // ordinary requests and pass the check below like all others.
+  const app = next({ dev: false, port, httpServer: createServer() });
   await app.prepare();
   const handle = app.getRequestHandler();
   const server = createServer((req, res) => {
@@ -75,8 +80,14 @@ async function main() {
   server.headersTimeout = 80_000;
   server.listen(port, () => console.log(`ready on ${port}`));
   process.once("SIGTERM", () => {
-    server.close(() => process.exit(0));
-    server.closeIdleConnections();
+    const stop = async () => {
+      await Promise.race([app.close(), new Promise((resolve) => setTimeout(resolve, 5_000))]);
+      process.exit(0);
+    };
+    server.close(stop);
+    // Connections become idle one by one as their last answer goes out; without this each would stay for keepAliveTimeout.
+    setInterval(() => server.closeIdleConnections(), 250);
+    setTimeout(stop, SHUTDOWN_MS);
   });
 }
 
