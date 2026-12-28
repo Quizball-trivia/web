@@ -73,10 +73,11 @@ export function BoardScreen(props: BoardScreenProps) {
   const tight = useLowPhone() && asking;
   const hideFrom = fromId;
   const top = useRef<HTMLElement>(null);
+  // A question to answer brings the page back up. (The room scrolls inside its own frame, not the window.)
+  const toAnswer = !held && (state.phase.k === "challenge" || state.phase.k === "scout") && canAct(state, mySeat);
   useEffect(() => {
-    // (The room scrolls inside its own frame, not the window.)
-    if (focus && window.matchMedia("(max-width: 1023px)").matches && (top.current?.getBoundingClientRect().top ?? 0) < -60) top.current?.scrollIntoView({ block: "start", behavior: "smooth" });
-  }, [focus, state.phase.k]);
+    if (toAnswer && window.matchMedia("(max-width: 1023px)").matches && (top.current?.getBoundingClientRect().top ?? 0) < -60) top.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [toAnswer]);
   const party = state.config.everyoneAnswers;
   const extras = state.config.releaseClause || state.config.doubleOrNothing || state.config.seasonWindow || state.config.rivalCards;
 

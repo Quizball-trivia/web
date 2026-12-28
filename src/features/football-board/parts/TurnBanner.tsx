@@ -31,9 +31,11 @@ export function TurnBanner({ state, mySeat, avatars, copy, now, hideClock, rolli
   // What someone is doing is said in the third person; on your own turn the panel says what to do.
   const sub = answerOnTheirs ? (p.rival === mySeat ? copy.challengedSub(state.seats[t].name) : copy.answerNowSub(state.seats[t].name)) : t !== mySeat ? doing : !rolling && k === "roll" ? doing : null;
   return (
+    // The height is the wrapper's, so the question under it does not move when the old banner is gone.
+    <div className={cn(tight ? "mb-1.5 h-9 overflow-hidden" : "mb-2")}>
     <AnimatePresence mode="wait" initial={false}>
       <motion.div key={`${t}-${answerOnTheirs}`} initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.3 }}
-        className={cn("flex items-center gap-3 overflow-hidden rounded-2xl px-3", tight ? "mb-1.5 py-1" : "mb-2 py-2", mine ? "bg-brand-yellow text-black" : "bg-brand-blue text-white")}>
+        className={cn("flex items-center gap-3 overflow-hidden rounded-2xl px-3", tight ? "h-9" : "py-2", mine ? "bg-brand-yellow text-black" : "bg-brand-blue text-white")}>
         {!mine && <span aria-hidden className={cn("-my-2 -ml-3 w-1.5 self-stretch", seatTone(t))} />}
         <SeatAvatar seat={t} name={state.seats[t].name} avatar={avatars[t]} plain className={cn("ring-2", tight ? "size-7" : "size-10", mine ? "ring-black/70" : "ring-white")} />
         <span className="min-w-0 flex-1">
@@ -43,5 +45,6 @@ export function TurnBanner({ state, mySeat, avatars, copy, now, hideClock, rolli
         {!hideClock && !rolling && <Countdown state={state} now={now} />}
       </motion.div>
     </AnimatePresence>
+    </div>
   );
 }
