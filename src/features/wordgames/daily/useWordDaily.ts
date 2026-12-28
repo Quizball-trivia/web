@@ -40,12 +40,13 @@ const QUIET_READ_MS = 10_000;
 const settlesAt = (s: WordRunStateBase): number =>
   (!s.open ? Infinity : s.checkingUntil ? Date.parse(s.checkingUntil) : s.deadline ? Date.parse(s.deadline) + GRACE_MS : Infinity);
 
+const disclosed = (r: WordRun<WordRunStateBase>) => (r.state as { disclosed?: boolean }).disclosed === true;
+
 /** Whether a response may replace the run on screen: another run, or a newer version of this one. A same-version reply
  * never takes back a day-close disclosure (a last guess answered after the midnight read would hide the answers again). */
 export function replacesShown<State extends WordRunStateBase>(current: WordRun<State> | null, next: WordRun<State>): boolean {
   if (!current || current.run.id !== next.run.id) return true;
   if (next.run.version !== current.run.version) return next.run.version > current.run.version;
-  const disclosed = (r: WordRun<State>) => (r.state as { disclosed?: boolean }).disclosed === true;
   return !disclosed(current) || disclosed(next);
 }
 
@@ -173,11 +174,13 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     return () => { cancelled = true; };
   }, [api, boardsAttempt, today]);
 
-  /** Copies taken so far: a quiet read that another copy overtook is dropped (it may be the older one of the same version). */
+  /** Copies taken so far: a background read (`seen`: the count when it was sent) that another copy of the same version overtook may be the older one, and is dropped. */
   const acceptedRef = useRef(0);
   /** The one gate every response passes: only a newer version of this run (or another run) replaces what is shown. */
-  const accept = (next: WordRun<State>): boolean => {
-    if (!replacesShown(runRef.current, next)) return false;
+  const accept = (next: WordRun<State>, seen = acceptedRef.current): boolean => {
+    const shown = runRef.current;
+    if (!replacesShown(shown, next)) return false;
+    if (seen !== acceptedRef.current && shown?.run.id === next.run.id && shown.run.version === next.run.version && !disclosed(next)) return false;
     // Every response is late by its trip, so the one that puts the server furthest ahead is the best sample.
     const sample = { serverMs: Date.parse(next.state.serverNow), perfMs: performance.now() };
     if (!clockSyncedRef.current || sample.serverMs > serverNow()) {
@@ -211,10 +214,11 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
       queueMicrotask(read);
       return () => { cancelled = true; };
     }
+    const seen = acceptedRef.current;
     api.current(day, locale)
       .then((data) => {
         if (!cancelled) closeReadPendingRef.current = false;
-        if (cancelled || !stillCurrent(owner, day) || !("state" in data) || !accept(data)) return;
+        if (cancelled || !stillCurrent(owner, day) || !("state" in data) || !accept(data, seen)) return;
         setEntry({ owner, day, run: data });
         if (data.state.done) {
           setView((v) => (v === "intro" ? "end" : v));
@@ -263,9 +267,9 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   useEffect(() => { if (day) handlers.current.onDay?.(day, day === newestOpenable); }, [day, newestOpenable]);
 
   /** `o`/`d`: the player and board the call was made for (a closure from an older render must not re-label it). */
-  const apply = (next: WordRun<State>, o: string, d: string, result?: Result, typed?: string, quiet = false) => {
+  const apply = (next: WordRun<State>, o: string, d: string, result?: Result, typed?: string, quiet?: { seen: number }) => {
     const before = runRef.current?.state ?? null;
-    if (!accept(next)) return;
+    if (!accept(next, quiet?.seen)) return;
     setEntry({ owner: o, day: d, run: next });
     // A running clock is never left behind another screen, whichever move or re-sync opened it.
     if (next.state.open && !quiet) setView("play");
@@ -289,7 +293,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     const data = await Promise.race([read, new Promise<null>((resolve) => window.setTimeout(() => resolve(null), QUIET_READ_MS))]);
     refreshingRef.current = false;
     // A move sent meanwhile brings a newer copy itself.
-    if (data && "state" in data && !inFlightRef.current && acceptedRef.current === seen && stillCurrent(owner, day)) apply(data, owner, day, undefined, undefined, true);
+    if (data && "state" in data && !inFlightRef.current && stillCurrent(owner, day)) apply(data, owner, day, undefined, undefined, { seen });
   };
 
   /** What a refused move means for the screen (every move and every re-sync ends up here). */
