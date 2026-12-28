@@ -349,3 +349,37 @@ it("a balance that drops while the purchase is on its way brings no coin offer",
   done({});
   await waitFor(() => expect(world.save).toHaveBeenCalledTimes(1));
 });
+
+it("counts as owned before the purchase answers: the window waits, then only putting it on is tried again", async () => {
+  world.coins = 12_000;
+  writeGoal("u1", { partId: "jersey_liverpool", seenCoins: 11_900 });
+  for (const [screenOf, open] of [
+    [() => <Wrap><Hero /></Wrap>, "[data-dress-get]"],
+    [() => <Wrap><SaveForShirt ranked paying={false} /></Wrap>, "[data-shirt-get]"],
+  ] as const) {
+    Object.assign(world, { coins: 12_000, owned: [] });
+    world.buy.mockClear();
+    let done: (value: unknown) => void = () => {};
+    world.buy.mockReturnValue(new Promise((resolve) => { done = resolve; }));
+    world.save.mockResolvedValue(false);
+    const view = render(screenOf());
+    if (open === "[data-dress-get]") swipe(-60);
+    await waitFor(() => expect(query(open)).toBeInTheDocument());
+    fireEvent.click(query(open)!);
+    fireEvent.click(await screen.findByText("profile.purchase.confirm"));
+    await waitFor(() => expect(world.buy).toHaveBeenCalled());
+    Object.assign(world, { coins: 2_000, owned: ["avatar_jersey_liverpool"] });
+    view.rerender(screenOf());
+    expect(screen.getByText("profile.purchase.processing")).toBeInTheDocument();
+    done({});
+    fireEvent.click(await screen.findByText("store.equip"));
+    await waitFor(() => expect(screen.getByText("store.equip")).toBeInTheDocument());
+    expect(world.topUp).toEqual([]);
+    fireEvent.keyDown(document, { key: "Escape" });
+    fireEvent.click(screen.getAllByRole("button", { name: /close/i })[0]!);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(world.buy).toHaveBeenCalledTimes(1);
+    view.unmount();
+    writeGoal("u1", { partId: "jersey_liverpool", seenCoins: 11_900 });
+  }
+});

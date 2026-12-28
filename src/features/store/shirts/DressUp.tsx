@@ -91,11 +91,9 @@ export function DressArrows({ dress }: { dress: DressUp }) {
 export function DressPanel({ dress }: { dress: DressUp }) {
   const { t, locale } = useLocale();
   const { shirts, on, coins } = dress;
-  const [buyingSlug, setBuying] = useState<string | null>(null);
-  // Read from the list: a price that changed meanwhile is the one shown.
-  const [paid, setPaid] = useState<Shirt | null>(null);
-  // Once owned it leaves the list; its window stays until it is on.
-  const buying = paid ?? shirts.find((shirt) => shirt.slug === buyingSlug);
+  const [opened, setOpened] = useState<Shirt | null>(null);
+  // From the list while it is there, for a price that changed meanwhile; once owned it leaves the list, and its window stays.
+  const buying = opened && (shirts.find((shirt) => shirt.slug === opened.slug) ?? opened);
   return (
     <div className={s.panel} data-dress-up={on?.slug ?? ""}>
       <div className={s.rail} role="group" aria-label={t("store.shirt.try")}>
@@ -113,7 +111,7 @@ export function DressPanel({ dress }: { dress: DressUp }) {
           <b>{on ? translatePartName(on.part.name, t) : t(shirts[0]?.of === "club" ? "store.shirt.tryClub" : "store.shirt.try")}</b>
         </span>
         {on ? (
-          <button type="button" className={s.get} onClick={() => setBuying(on.slug)} data-dress-get>
+          <button type="button" className={s.get} onClick={() => setOpened(on)} data-dress-get>
             {t("store.shirt.get")}<CoinIcon size={18} /><span className="tabular-nums">{on.price.toLocaleString(locale)}</span>
           </button>
         ) : (
@@ -121,7 +119,7 @@ export function DressPanel({ dress }: { dress: DressUp }) {
         )}
       </div>
       {buying && (
-        <ShirtBuy shirt={buying} coins={coins} place="play" onClose={() => setBuying(null)} onPaid={() => setPaid(buying)} onBought={() => { setPaid(null); setBuying(null); }} />
+        <ShirtBuy shirt={buying} coins={coins} place="play" onClose={() => setOpened(null)} onBought={() => setOpened(null)} />
       )}
     </div>
   );
