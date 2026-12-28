@@ -13,7 +13,7 @@ import { readStandard } from "./standardPrices";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useStoreWallet } from "@/lib/queries/store.queries";
 import { formatUsd, useRealMoneyOffers } from "./realMoney";
-import { topUpFor } from "./topUp";
+import { coinsOf, topUpFor } from "./topUp";
 
 const BUNDLE_NAME: Record<string, MessageKey> = { s3_starter_kit: "store.rm.starterKit", s3_season_set: "store.rm.seasonSet", s3_fan_kit: "store.rm.fanKit" };
 
@@ -67,7 +67,7 @@ export function CoinTopUp({ short: gap, coins, itemSlug, place, onLeave, offerOn
           className={`${offerOnly ? "" : "mt-4 "}flex min-h-[64px] w-full items-center gap-3 rounded-[16px] bg-brand-yellow px-4 py-2.5 text-start text-black transition-transform active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white`}>
           <CoinIcon size={36} />
           <span className="min-w-0 flex-1">
-            <span className="block text-[17px] font-bold leading-tight">{t("store.rm.coins", { count: n(offer.quote.totalCoins) })}</span>
+            <span className="block text-[17px] font-bold leading-tight">{t("store.rm.coins", { count: n(coinsOf(offer)) })}</span>
             <span className="mt-0.5 block text-[12px] font-semibold leading-tight text-black/75">
               {t(bundle ?? "store.topUp.get")}{items > 0 ? ` ${t("store.topUp.items", { n: n(items) })}` : ""}
             </span>
