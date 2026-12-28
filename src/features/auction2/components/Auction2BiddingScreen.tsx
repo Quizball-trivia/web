@@ -334,8 +334,8 @@ function BiddingRoom({
           </div>
           {reacting && (
             <div className="mx-auto mb-1.5 flex w-full max-w-3xl justify-end">
-              <div className="relative shrink-0">
-                {/* Wide: the whole row. Narrow: one button that opens it over the room. */}
+              <div className={sideways ? 'shrink-0' : 'relative shrink-0'}>
+                {/* Wide: the whole row. Narrow: one button that opens it over the room (held sideways: beside the controls, from the top of the screen). */}
                 <ReactionBar onReact={reacting} owned={emotes} place="auctionBid" matchId={state.matchId} className="hidden @3xl:flex" />
                 <button
                   type="button"
@@ -352,7 +352,7 @@ function BiddingRoom({
                       initial={{ opacity: 0, y: 6, scale: 0.96 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4 }}
-                      className="absolute bottom-full right-0 mb-2 w-max max-w-[calc(100vw-1.5rem)] rounded-3xl border-2 border-white/10 bg-surface-page-alt/95 p-1 shadow-lg @3xl:hidden"
+                      className={`absolute w-max rounded-3xl border-2 border-white/10 bg-surface-page-alt/95 p-1 shadow-lg @3xl:hidden ${sideways ? 'right-full top-2 max-w-[calc(50vw-1rem)]' : 'bottom-full right-0 mb-2 max-w-[calc(100vw-1.5rem)]'}`}
                     >
                       <ReactionBar onReact={(kind) => { const sent = reacting(kind); setReactOpen(false); return sent; }} owned={emotes} place="auctionBid" matchId={state.matchId} className="flex-wrap justify-end" />
                     </motion.div>
@@ -372,12 +372,13 @@ function BiddingRoom({
               onOpen={() => { onView((selfSeat ?? viewedSeat ?? state.seats[0]).seatId); showSquad(); }}
             />
           )}
-          <div className={`mx-auto w-full max-w-3xl rounded-[20px] border-2 border-white/10 bg-surface-page-alt/95 p-3 shadow-[0_-8px_40px_rgba(0,0,0,0.45)] @2xl:p-4 ${sideways ? 'min-h-24 shrink! overflow-y-auto overscroll-contain' : ''}`}>
+          <div className={`mx-auto w-full max-w-3xl rounded-[20px] border-2 border-white/10 bg-surface-page-alt/95 p-3 shadow-[0_-8px_40px_rgba(0,0,0,0.45)] @2xl:p-4 ${sideways ? 'flex min-h-24 shrink! flex-col' : ''}`}>
             {/* On a wider screen the clock runs along the top of the controls, where the manager is already looking. */}
-            <div className={`mb-2 h-6 ${sideways ? '' : 'hidden @xl:block'}`}>
+            <div className={`mb-2 h-6 ${sideways ? 'shrink-0' : 'hidden @xl:block'}`}>
               {lot && lot.resolution === null && <LotClock wide lot={lot} totalMs={clockTotalMs(state.rules, lot)} serverOffsetMs={serverOffsetMs} />}
             </div>
-            {dock}
+            {/* (Too low for all of it: it scrolls under the clock.) */}
+            <div className={sideways ? '-m-1 min-h-0 overflow-y-auto overscroll-contain p-1' : 'contents'}>{dock}</div>
           </div>
         </div>
 
@@ -566,7 +567,7 @@ function RoomDock({
         <div className="shrink-0 text-right" role="status" aria-live="polite">
           {bidding ? (
             <>
-              {lot.silent ? <p className="text-base uppercase leading-none text-brand-yellow @2xl:text-xl" style={heavy}>{t('auction2.silentTitle')}</p> : <>
+              {lot.silent ? <p className="text-base uppercase leading-none text-brand-yellow sideways:@max-[22rem]:max-w-24 sideways:@max-[22rem]:text-[10px] sideways:@max-[22rem]:leading-tight @2xl:text-xl" style={heavy}>{t('auction2.silentTitle')}</p> : <>
               <p className="text-xl leading-none tabular-nums text-brand-yellow @2xl:text-2xl" style={heavy}>{leader ? formatMoney(lot.highestBid) : '—'}</p>
               <p className="mt-0.5 text-[11px] text-white/65 @2xl:text-xs" style={poppins}>{leader ? leader.displayName : t('auction2.noBids')}</p>
               </>}

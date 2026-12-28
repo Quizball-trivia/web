@@ -525,7 +525,7 @@ function MatchSummary({ fixture, shown, minute, fullTime }: { fixture: Auction2F
         : <span className="block h-3.5 w-2.5 shrink-0 rounded-[2px] bg-[#FFD84D]" aria-hidden="true" />);
   const hot = new Set(fixture.inForm ?? []);
   const side = (row: (typeof rows)[number], mine: boolean, align: 'left' | 'right') => (
-    <div className={`flex min-w-0 flex-1 items-center gap-2 ${align === 'right' ? 'flex-row-reverse text-right' : ''}`}>
+    <div className={`flex min-w-0 flex-1 items-center gap-2 ${mine ? '' : 'sideways:hidden'} ${align === 'right' ? 'flex-row-reverse text-right' : ''}`}>
       {mine && (
         <>
           {icon(row.event)}
