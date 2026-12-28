@@ -2,27 +2,33 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { getPartsBySlot } from "@/lib/avatars/parts";
+import { ApiError } from "@/lib/api/api";
 import { AvatarPicker } from "../components/AvatarPicker";
 
-const mocks = vi.hoisted(() => ({ buy: vi.fn(), opened: vi.fn(), purchased: vi.fn() }));
+const mocks = vi.hoisted(() => ({ buy: vi.fn(), opened: vi.fn(), purchased: vi.fn(), coins: 1_000_000 }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", setLocale: vi.fn(), t: (key: string) => key }) }));
+vi.mock("@/lib/config", async (original) => ({ ...(await original<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true }));
 vi.mock("@/hooks/useMobile", () => ({ useIsMobile: () => false }));
 vi.mock("@/components/AvatarPreview", () => ({ AvatarPreview: () => null }));
 // eslint-disable-next-line @next/next/no-img-element -- test stub for next/image
 vi.mock("next/image", () => ({ default: ({ src, alt }: { src: unknown; alt?: string }) => <img src={typeof src === "string" ? src : ""} alt={alt ?? ""} /> }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/lib/analytics/game-events", async (original) => ({ ...(await original<object>()), trackCoinItemOpened: mocks.opened, trackItemPurchased: mocks.purchased }));
+vi.mock("@/features/store/coins/CoinTopUp", () => ({ CoinTopUp: () => <div data-testid="top-up" /> }));
 vi.mock("@/lib/repositories/store.repo", () => ({ purchaseStoreWithCoins: mocks.buy }));
 vi.mock("@/lib/queries/store.queries", () => ({
   useStoreProducts: () => ({ data: undefined }),
-  useStoreWallet: () => ({ data: { coins: 1_000_000 } }),
+  useStoreWallet: () => ({ data: { coins: mocks.coins } }),
   useStoreInventory: () => ({ data: { items: [] } }),
 }));
 
 const [first, second] = getPartsBySlot("jersey").filter((part) => part.productSlug && !part.free);
 const tile = (part: typeof first) => screen.getAllByRole("img").find((img) => img.getAttribute("src") === part!.asset)!.closest("button")!;
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.coins = 1_000_000;
+});
 
 it("records the item that was paid for and what it cost, not the one open when the server answers", async () => {
   let answer: (value: unknown) => void = () => {};
@@ -58,4 +64,21 @@ it("closes the window when the same item was reopened while its purchase was on 
   fireEvent.click(one);
   await act(async () => answer({}));
   await waitFor(() => expect(screen.queryByText("profile.purchase.price")).toBeNull());
+});
+
+it("bought, its answer lost: no coin offer over the lower balance, and the next try finds it owned", async () => {
+  mocks.buy.mockRejectedValueOnce(new Error("network")).mockRejectedValueOnce(new ApiError("owned", 409, { code: "already_owned" }));
+  const client = new QueryClient();
+  const picker = () => <QueryClientProvider client={client}><AvatarPicker open onOpenChange={vi.fn()} onSelect={vi.fn()} initialTab="jersey" /></QueryClientProvider>;
+  const view = render(picker());
+  fireEvent.click(tile(first));
+  fireEvent.click(await screen.findByText("profile.purchase.confirm"));
+  await waitFor(() => expect(mocks.buy).toHaveBeenCalledTimes(1));
+  mocks.coins = 10;
+  view.rerender(picker());
+  expect(screen.queryByTestId("top-up")).toBeNull();
+  fireEvent.click(await screen.findByText("profile.purchase.confirm"));
+  await waitFor(() => expect(screen.queryByText("profile.purchase.price")).toBeNull());
+  expect(mocks.buy).toHaveBeenCalledTimes(2);
+  expect(mocks.purchased).not.toHaveBeenCalled();
 });
