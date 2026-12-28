@@ -9,7 +9,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, Trophy, Users } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { getOrshabatobaHistory, getOrshabatobaLeaderboard, type OrshabatobaHistoryResponse } from '@/lib/api/endpoints';
+import { getOrshabatobaLeaderboard, type OrshabatobaHistoryResponse } from '@/lib/api/endpoints';
 import { useAuthStore } from '@/stores/auth.store';
 import { queryKeys } from '@/lib/queries/queryKeys';
 import { cn } from '@/lib/utils';
@@ -28,16 +28,6 @@ export function orshabatobaDate(date: string): string {
 /** Today's date in Georgia, as YYYY-MM-DD. */
 function todayInGeorgia(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tbilisi' }).format(new Date());
-}
-
-export function useOrshabatobaHistory() {
-  return useQuery({
-    queryKey: queryKeys.weekendLeague.orshabatobaHistory(),
-    queryFn: getOrshabatobaHistory,
-    staleTime: 60_000,
-    // The page can stay open across a show night: the finished episode must move into history on its own.
-    refetchInterval: 60_000,
-  });
 }
 
 /** One line for the card and the studio lobby: tonight's or the next episode, and when it airs (22:00 Georgian). */

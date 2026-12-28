@@ -3648,6 +3648,9 @@
     }
   },
   "playSeason3": {
+    "playNext": "Sıradaki oyun",
+    "noLiveEvent": "Şu anda canlı etkinlik yok",
+    "onToday": "Ama bugün bunlar var",
     "seeRanked": "Dereceli oyunlara bak",
     "auctionFormat": "4 oyuncu",
     "memberPerks": "Üyelere seriler ve jetonlar",

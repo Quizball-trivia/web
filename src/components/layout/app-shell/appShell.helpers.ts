@@ -9,7 +9,7 @@ import { CalendarDays, Home, Medal, Gem, Users } from 'lucide-react';
 import type { MessageKey } from '@/lib/i18n/messages';
 import { isHubPath, isPlaySurface } from '@/lib/routes/publicHub';
 
-const ALL_MOBILE_NAV_ITEMS = [
+export const MOBILE_NAV_ITEMS = [
   { path: '/play', labelKey: 'navigation.home', icon: Home },
   { path: '/social', labelKey: 'navigation.friends', icon: Users },
   // A fifth of a 390px phone: the full word broke mid-word in Spanish and Georgian.
@@ -18,9 +18,9 @@ const ALL_MOBILE_NAV_ITEMS = [
   { path: '/store', labelKey: 'navigation.store', icon: Gem },
 ] as const;
 
-// Events stays visible while the Weekend League is paused: it hosts live
-// events such as the Orshabatoba podcast night (2026-11-23).
-export const MOBILE_NAV_ITEMS = ALL_MOBILE_NAV_ITEMS;
+/** The Events tab is there only on a day with an event (owner 12-27); its page stays open to direct links. */
+export const navItemsToday = <T extends { path: string }>(items: readonly T[], eventToday: boolean): readonly T[] =>
+  eventToday ? items : items.filter((item) => item.path !== '/events');
 
 export const HIDE_NAV_PATHS = ['/game', '/onboarding', '/pistas', '/buscaminas', '/ultimo', '/minuto', '/ortak-futbolcu', '/son-harfle', '/daily-grid', '/football-tenable', '/horserace', '/codenames', '/dato-falso-futbolero', '/conexiones-futboleras', '/football-darts-501', '/football-draft'];
 export const HEADER_PATHS = ['/', '/play', '/events', '/leaderboard', '/social', '/profile', '/store', '/career', '/daily'];

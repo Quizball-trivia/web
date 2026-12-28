@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { useAuthStore } from '@/stores/auth.store';
 import type { Auction2Seat, Auction2State } from '../types';
 
 vi.mock('@/contexts/LocaleContext', () => ({
@@ -129,6 +130,7 @@ vi.mock('@/lib/repositories/social.repo', () => ({
 }));
 
 it('keeps podium requests independent and sends the account ID, skipping self and ineligible seats', async () => {
+  useAuthStore.setState({ status: 'authenticated' });
   const { state, tournament } = tableOf(4, 0, 'finished');
   state.seats.forEach((seat, index) => {
     seat.userId = 'user-' + index;
@@ -144,9 +146,25 @@ it('keeps podium requests independent and sends the account ID, skipping self an
   await waitFor(() => expect(sendFriend).toHaveBeenCalledWith({ targetUserId: 'user-2' }));
   expect(screen.getByRole('button', { name: /results.friendRequestSent/ })).toBeDisabled();
   expect(screen.getByRole('button', { name: 'results.addFriend ' + state.seats[1].displayName })).toBeEnabled();
+  // After a friend room too: the server says who has an account to add.
   state.friendly = true;
   rerender(podium());
+  expect(screen.getAllByRole('button')).toHaveLength(2);
+  // A guest has no friends list to add anyone to.
+  act(() => useAuthStore.setState({ status: 'anonymous' }));
   expect(screen.queryByRole('button')).toBeNull();
+});
+
+it('offers everyone below the podium of a bigger room too', () => {
+  useAuthStore.setState({ status: 'authenticated' });
+  const { state, tournament } = tableOf(6, 0, 'finished');
+  state.friendly = true;
+  state.seats.forEach((seat, index) => { seat.userId = 'user-' + index; seat.canAddFriend = true; });
+  render(<QueryClientProvider client={new QueryClient()}>
+    <Auction2Podium state={state} tournament={tournament} selfSeatId={state.seats[0].seatId} finished={null} />
+  </QueryClientProvider>);
+  for (const seat of state.seats.slice(1)) expect(screen.getByRole('button', { name: 'results.addFriend ' + seat.displayName })).toBeEnabled();
+  expect(screen.getAllByRole('button', { name: /results.addFriend/ })).toHaveLength(5);
 });
 
 it.each([[undefined, true], [true, false]])('the podium names the pay only once it is known (pending: %s)', (payoutPending, shown) => {
