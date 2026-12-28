@@ -40,7 +40,9 @@ export function SaveForShirtCard({ userId, paying, className }: { userId: string
   const [buyingSlug, setBuyingSlug] = useState<string | null>(null);
   const [paidSlug, setPaidSlug] = useState<string | null>(null);
   const [bought, setBought] = useState(false);
-  const [other, setOther] = useState<Shirt | null>(null);
+  const [otherSlug, setOther] = useState<string | null>(null);
+  // Read from the list: a price that changed meanwhile is the one shown.
+  const other = others.find((item) => item.slug === otherSlug);
 
   // Asked when the card opens, and once more when the match has paid.
   useEffect(() => {
@@ -99,7 +101,7 @@ export function SaveForShirtCard({ userId, paying, className }: { userId: string
       {others.length > 0 && (
         <div className="mt-2.5 grid grid-cols-4 gap-2">
           {others.map((item) => (
-            <button key={item.slug} type="button" onClick={() => setOther(item)} aria-label={`${translatePartName(item.part.name, t)}, ${n(item.price)}`} data-shirt-other={item.slug}
+            <button key={item.slug} type="button" onClick={() => setOther(item.slug)} aria-label={`${translatePartName(item.part.name, t)}, ${n(item.price)}`} data-shirt-other={item.slug}
               className="flex min-w-0 flex-col items-center gap-1.5 rounded-[14px] bg-white/90 px-1 py-2.5 text-black transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
               {/* eslint-disable-next-line @next/next/no-img-element -- small static art */}
               <img src={item.part.asset} alt="" className="h-11 w-full object-contain px-1.5" />
@@ -108,7 +110,8 @@ export function SaveForShirtCard({ userId, paying, className }: { userId: string
           ))}
         </div>
       )}
-      {other && <ShirtBuy shirt={other} coins={coins} place="result" onClose={() => setOther(null)} onBought={() => setOther(null)} />}
+      {/* Before the match has paid, the server says whether the coins are enough. */}
+      {other && <ShirtBuy shirt={other} coins={settled ? coins : undefined} place="result" onClose={() => setOther(null)} onBought={() => setOther(null)} />}
     </div>
   );
 

@@ -13,13 +13,13 @@ export function useSaveAvatar() {
   const { updateStats } = usePlayer();
   const setAuthenticated = useAuthStore((state) => state.setAuthenticated);
 
-  return async (avatarUrl: string): Promise<boolean> => {
-    const ownerId = useAuthStore.getState().user?.id;
+  return async (avatarUrl: string, owner?: string): Promise<boolean> => {
+    const ownerId = owner ?? useAuthStore.getState().user?.id;
     // A save that finishes after a switch to another account belongs to the old one: nothing is applied or announced.
     const switched = () => useAuthStore.getState().user?.id !== ownerId;
     try {
       const avatarCustomization = decodeAvatarCustomization(avatarUrl);
-      const updated = await updateMe({ avatar_url: null, avatar_customization: avatarCustomization ?? null });
+      const updated = await updateMe({ avatar_url: null, avatar_customization: avatarCustomization ?? null }, undefined, ownerId);
       if (switched() || (updated.id && updated.id !== ownerId)) return false;
       updateStats({ avatarCustomization: avatarCustomization ?? undefined });
       const authUser = useAuthStore.getState().user;

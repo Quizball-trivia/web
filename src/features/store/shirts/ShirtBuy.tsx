@@ -55,7 +55,7 @@ export function ShirtBuy({ shirt, coins, place, onClose, onPaid, onBought }: {
     onBought();
   };
   // The window stays until the shirt is on: Customise, opened in between, would save the old look over it.
-  const wear = useMutation({ mutationFn: () => saveAvatar(encodeAvatarCustomization(look)), onSuccess: (on) => { if (on) finish(); } });
+  const wear = useMutation({ mutationFn: () => saveAvatar(encodeAvatarCustomization(look), userId), onSuccess: (on) => { if (on) finish(); } });
   const own = () => {
     setPaid(true);
     onPaid?.();
