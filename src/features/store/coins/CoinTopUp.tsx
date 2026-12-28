@@ -32,6 +32,8 @@ export function CoinTopUp({ short: gap, coins, itemSlug, place, onLeave, offerOn
   offerOnly?: boolean;
 }) {
   const { t, locale } = useLocale();
+  // First: the queries below then join its requests instead of sending their own.
+  const fresh = useFreshFacts(itemSlug);
   const { data: wallet, isFetchedAfterMount: walletAsked, isRefetchError: walletFailed } = useStoreWallet();
   // Coins owed after a refund come off whatever is bought first.
   const short = gap + Math.ceil(wallet?.coinDebt ?? 0);
@@ -40,12 +42,13 @@ export function CoinTopUp({ short: gap, coins, itemSlug, place, onLeave, offerOn
   const known = (!isStale || (isFetchedAfterMount && !isRefetchError)) && (wallet?.coinDebt !== undefined || (walletAsked && !walletFailed));
   const [trusted, setTrusted] = useState(known);
   if (known && !trusted) setTrusted(true);
-  const fresh = useFreshFacts(itemSlug);
   // The price the player was shown must still be the store's; a bundle's is its own quote.
   const { data: products } = useStoreProducts();
   const product = products?.items.find((item) => item.slug === itemSlug);
   const priceHolds = product !== undefined && (product.type === "cosmetic_bundle" || product.priceCents === gap + coins);
-  const offer = nativeStore || !fresh || !priceHolds || isRefetchError || maybeOwned(itemSlug) || !(known || trusted) ? null : topUpFor(short, data?.offers ?? []);
+  // The screen around may still be a step behind the new balance.
+  const balanceHolds = wallet?.coins === undefined || wallet.coins === coins;
+  const offer = nativeStore || !fresh || !priceHolds || !balanceHolds || isRefetchError || maybeOwned(itemSlug) || !(known || trusted) ? null : topUpFor(short, data?.offers ?? []);
   const n = (value: number) => value.toLocaleString(locale);
   const slug = offer?.slug;
   const priceCents = offer?.quote.priceCents ?? 0;

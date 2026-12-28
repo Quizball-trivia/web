@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const offers = vi.hoisted(() => ({ list: [] as unknown[] }));
 const query = vi.hoisted(() => ({ isStale: false, isFetchedAfterMount: true, isRefetchError: false }));
-const wallet = vi.hoisted(() => ({ coinDebt: 0 as number | undefined }));
+const wallet = vi.hoisted(() => ({ coinDebt: 0 as number | undefined, coins: undefined as number | undefined }));
 const products = vi.hoisted(() => ({ list: [] as unknown[] }));
 const track = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({ data: wallet }), useStoreProducts: () => ({ data: { items: products.list } }) }));
@@ -37,6 +37,7 @@ beforeEach(() => {
   offers.list = [kit];
   Object.assign(query, { isStale: false, isFetchedAfterMount: true, isRefetchError: false });
   wallet.coinDebt = 0;
+  wallet.coins = undefined;
   products.list = ["jersey", "avatar_jersey"].map((slug) => ({ slug, type: "cosmetic", priceCents: 10_000 }));
   track.mockClear();
 });
@@ -73,6 +74,7 @@ describe("an item the player can't afford", () => {
     ["the offers are an old copy", () => Object.assign(query, { isStale: true, isFetchedAfterMount: false })],
     ["the offers could not be refreshed", () => Object.assign(query, { isStale: true, isRefetchError: true })],
     ["the debt is not known yet", () => { wallet.coinDebt = undefined; }],
+    ["the balance around it is a step behind", () => { wallet.coins = 1_000; }],
     ["the item costs something else by now", () => { products.list = [{ slug: "jersey", type: "cosmetic", priceCents: 20_000 }]; }],
     ["the store does not sell the item", () => { products.list = []; }],
   ])("shows no offer while %s", (_name, set) => {
@@ -168,4 +170,35 @@ it("a bundle is offered at its own quote", () => {
   products.list = [{ slug: "jersey", type: "cosmetic_bundle", priceCents: 15_000 }];
   show(4_500);
   expect(screen.getByRole("link")).toBeInTheDocument();
+});
+
+it.each([
+  ["with an old copy on screen", true],
+  ["still loading for the first time", false],
+])("a request sent before the player came back proves nothing, %s", async (_name, loaded) => {
+  for (const queryKey of [["store", "wallet"], ["store", "inventory"], ["store", "products"], ["zone-match", "quote", "jersey"]]) {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+    if (loaded) client.setQueryData(queryKey, ["old"], { updatedAt: Date.now() - 1_000 });
+    const answers: ((value: unknown) => void)[] = [];
+    const read = () => new Promise((resolve) => { answers.push(resolve); });
+    const Fact = () => (useQuery({ queryKey, queryFn: read }), null);
+    const screenOf = (open: boolean) => <QueryClientProvider client={client}><Fact />{open && modal(4_500)}</QueryClientProvider>;
+    const view = render(screenOf(false));
+    if (loaded) await act(async () => { void client.refetchQueries({ queryKey }); });
+    expect(answers).toHaveLength(1);
+
+    view.rerender(screenOf(true));
+    await act(async () => { answers[0](["old"]); });
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(answers).toHaveLength(2);
+    await act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
+    expect(answers).toHaveLength(3);
+    await act(async () => { answers[1](["old"]); });
+    expect(screen.queryByRole("link")).toBeNull();
+    await act(async () => { answers.at(-1)!(["new"]); });
+    expect(await screen.findByRole("link")).toBeInTheDocument();
+    expect(client.getQueryData(queryKey)).toEqual(["new"]);
+    expect(answers).toHaveLength(3);
+    view.unmount();
+  }
 });
