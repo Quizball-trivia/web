@@ -716,7 +716,8 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
           ) : LEGACY_ORDER.map((id) => <Fragment key={id}>{sections[id]}</Fragment>)}
 
           <PurchaseConfirmModal
-            open={!!buyModal}
+            // Opened before their items had loaded, and theirs after all: nothing to sell.
+            open={!!buyModal && !(buyModal.mode === "coins" && !purchasePending && buyModal.avatarPart && ownedPartIds.has(buyModal.avatarPart.id))}
             onClose={() => {
               if (purchasePending) return;
               // Dismissing an unaffordable preview isn't a purchase decision —

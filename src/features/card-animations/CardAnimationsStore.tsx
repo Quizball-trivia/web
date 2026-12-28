@@ -125,15 +125,18 @@ export function CardAnimationsStoreSection() {
     else toast.error(t("cardAnimations.saveFailed"));
   };
 
+  const bundlePrice = bundleQuote.data && !bundleQuote.data.owned && bundleQuote.data.price > 0 ? bundleQuote.data.price : null;
+  // The bundle's quote of now: it falls with each of its items bought.
+  const price = !pending ? 0 : pending.kind === "bundle" ? bundlePrice ?? pending.price : pending.price;
   const confirm = async () => {
     if (!pending || busy) return;
-    const result = await buy(pending.slug, pending.price);
+    const result = await buy(pending.slug, price);
     if (!result.ok) {
       toast.error(t(FAILURE_KEY[result.reason]));
       if (result.reason !== "insufficient_coins") setPending(null);
       return;
     }
-    trackItemPurchased(pending.slug, pending.slug, result.spent ?? pending.price);
+    trackItemPurchased(pending.slug, pending.slug, result.spent ?? price);
     toast.success(t("cardAnimations.bought", { name: pending.kind === "item" ? t(CARD_ANIMATION_NAME_KEY[pending.def.id]) : t("cardAnimations.bundleName") }));
     setPending(null);
   };
@@ -142,8 +145,7 @@ export function CardAnimationsStoreSection() {
   // The bundle's contents as the product lists them; its price is this account's quote (25 % off what isn't owned).
   const bundleItems = (bundle?.items ?? []).flatMap((slug) => CARD_ANIMATION_IDS.filter((id) => cardAnimationSlug(id) === slug));
   const bundleOwnedAll = bundleItems.length > 0 && bundleItems.every((id) => owned.has(id));
-  const bundlePrice = bundleQuote.data && !bundleQuote.data.owned && bundleQuote.data.price > 0 ? bundleQuote.data.price : null;
-  const affordable = !pending || wallet == null || wallet.coins >= pending.price;
+  const affordable = !pending || wallet == null || wallet.coins >= price;
   const showBundle = bundle && bundleItems.length > 0 && !bundleOwnedAll && bundlePrice !== null;
 
   return (
@@ -243,7 +245,7 @@ export function CardAnimationsStoreSection() {
         onConfirm={() => void confirm()}
         isPending={busy}
         name={pending ? (pending.kind === "item" ? t(CARD_ANIMATION_NAME_KEY[pending.def.id]) : t("cardAnimations.bundleName")) : ""}
-        price={pending ? coins(pending.price) : ""}
+        price={pending ? coins(price) : ""}
         priceInCoins
         preview={!pending ? undefined : pending.kind === "item" ? preview(pending.def.id, "w-[150px]") : (
           // The bundle: every card move in it, on your card.
@@ -252,7 +254,7 @@ export function CardAnimationsStoreSection() {
           </div>
         )}
         affordable={affordable}
-        shortfall={pending && wallet ? { coins: wallet.coins, price: pending.price, slug: pending.slug } : undefined}
+        shortfall={pending && wallet ? { coins: wallet.coins, price, slug: pending.slug } : undefined}
       />
     </section>
   );

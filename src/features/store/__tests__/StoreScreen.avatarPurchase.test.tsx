@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const mocks = vi.hoisted(() => ({
   wallet: { coins: 9_000, coinDebt: 0 } as { coins: number; coinDebt?: number },
   avatar: {} as Record<string, string>,
+  owned: undefined as undefined | { items: { slug: string }[] },
   updateMe: vi.fn(async (body: Record<string, unknown>) => ({ ...body })),
   purchaseStoreWithCoins: vi.fn(),
   createStoreCheckout: vi.fn(),
@@ -44,7 +45,7 @@ vi.mock("@/lib/analytics/game-events", () => ({ trackAvatarPartEquipped: vi.fn()
 vi.mock("@/lib/queries/store.queries", () => ({
   useStoreProducts: () => ({ data: { items: [product("avatar_jersey_barcelona", 5_000), { ...product("ticket_pack_1", 2000), type: "ticket_pack", metadata: { tickets: 1 } }] } }),
   useStoreWallet: () => ({ data: mocks.wallet }),
-  useStoreInventory: () => ({ data: { items: [] } }),
+  useStoreInventory: () => ({ data: mocks.owned }),
 }));
 vi.mock("@/stores/auth.store", () => {
   const state = { status: "anonymous", user: { id: "u1", email: "player@example.com", get avatar_customization() { return mocks.avatar; } }, setAuthenticated: vi.fn() };
@@ -71,6 +72,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.avatar = { skin: "skin_male_white", jersey: "jersey_green" };
   mocks.wallet = { coins: 9_000, coinDebt: 0 };
+  mocks.owned = { items: [] };
 });
 
 it("ignores retired ticket packs even if the catalogue is stale, and offers no Premium", () => {
@@ -165,4 +167,17 @@ describe("Season 3 store coin debt", () => {
     mocks.wallet = { coins: 10 };
     expect(renderStore().container.querySelector("[data-store-coin-debt]")).toBeNull();
   });
+});
+
+it("a shirt opened before the owned list had loaded, and theirs after all: its buy window goes", async () => {
+  mocks.owned = undefined;
+  mocks.wallet = { coins: 100, coinDebt: 0 };
+  const client = new QueryClient();
+  const page = () => <QueryClientProvider client={client}><StoreScreen /></QueryClientProvider>;
+  const view = render(page());
+  fireEvent.click(screen.getByRole("button", { name: /^Barcelona — 5,000/ }));
+  expect(await screen.findByText(/^store.topUp.need/)).toBeInTheDocument();
+  mocks.owned = { items: [{ slug: "avatar_jersey_barcelona" }] };
+  view.rerender(page());
+  await waitFor(() => expect(screen.queryByText(/^store.topUp.need/)).toBeNull());
 });
