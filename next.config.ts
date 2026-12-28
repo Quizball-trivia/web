@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { partnerHostPattern } from "./src/features/partner/partnerHosts";
+import { OWN_PICTURE_HOSTS } from "./src/lib/images/pictureHosts";
 import { limitClientInitialRequests, startupRequestLimitEnabled } from "./scripts/lib/initial-request-limit";
 import { deferredShellChromeEnabled, optimizeWordShellStartup } from "./scripts/lib/deferred-shell-chrome";
 import { buildAvatarAssetCache } from "./scripts/lib/avatar-asset-cache";
@@ -87,8 +88,6 @@ const nextConfig: NextConfig = {
     // Local CMS previews read artwork from the local Supabase Storage service.
     // Keep private-IP image fetching disabled everywhere except development.
     dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
-    // Serve AVIF where the browser supports it (smaller than webp at the
-    // same visual quality), webp otherwise.
     // The CDN keeps one copy per picture, so every browser must be able to read it.
     formats: ["image/webp"],
     // Local assets may carry a cache-busting query (e.g. /assets/coin-1.png?v=2
@@ -120,7 +119,7 @@ const nextConfig: NextConfig = {
           ]
         : []),
       // Named projects, not *.supabase.co: anyone can open a project there and feed the optimizer their own files.
-      ...["lfbwhxvwubzeqkztghok.supabase.co", "nsdfiprfmhdqhbfxfwpv.supabase.co"].flatMap((hostname) => [
+      ...OWN_PICTURE_HOSTS.flatMap((hostname) => [
         {
           // Own Supabase storage (question/category images) — lets the
           // optimizer resize the stored 1440×1080 PNGs down to card size.
