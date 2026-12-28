@@ -68,7 +68,17 @@ describe("Season3GameScreen", () => {
     expect(screen.queryByText(/Your guest rank is temporary/)).toBeNull();
   });
 
-  it.each([["treble", "Football Treble"], ["chess", "Football Chess"]])("%s: against the computer, no fake ranked numbers", (modeId, title) => {
+  it("treble: online with coins, nothing about the computer or a ranking", () => {
+    render(<Screen game={game("treble")} locale="en" />);
+    expect(screen.getByRole("heading", { level: 1, name: "Football Treble" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Play now/ })).toBeInTheDocument();
+    expect(screen.getByText("Top 2 win coins: 1st 500 · 2nd 300")).toBeInTheDocument();
+    expect(screen.queryByText(/against the computer/i)).toBeNull();
+    expect(screen.queryByText("Ranked starts with Season 3")).toBeNull();
+    expect(screen.queryByRole("heading", { name: /Top 10/ })).toBeNull();
+  });
+
+  it.each([["chess", "Football Chess"]])("%s: against the computer, no fake ranked numbers", (modeId, title) => {
     render(<Screen game={game(modeId)} locale="en" />);
     expect(screen.getByRole("heading", { level: 1, name: title })).toBeInTheDocument();
     expect(screen.getByText("Against the computer")).toBeInTheDocument();
