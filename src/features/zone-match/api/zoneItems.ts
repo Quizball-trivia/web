@@ -11,6 +11,7 @@ import { useCallback, useEffect, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { apiFetch } from "@/lib/api/client";
+import { noted } from "@/features/store/maybeOwned";
 import { ApiError } from "@/lib/api/api";
 import { expectedUserHeaders, isAccountMismatch } from "@/lib/auth/expectedUser";
 import { useStoreProducts, useStoreWallet } from "@/lib/queries/store.queries";
@@ -218,7 +219,7 @@ export function useBuyZoneItem() {
         intentStore.set(key, requestId);
       }
       try {
-        const result = await apiFetch("post", "/api/v1/store/purchase-coins", { body: { productSlug: slug, requestId, ...(maxPrice !== undefined ? { maxPrice } : {}) } });
+        const result = await noted(slug, apiFetch("post", "/api/v1/store/purchase-coins", { body: { productSlug: slug, requestId, ...(maxPrice !== undefined ? { maxPrice } : {}) } }), false);
         intentStore.clear(key);
         return result;
       } catch (error) {

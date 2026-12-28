@@ -2,6 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { getPartsBySlot } from "@/lib/avatars/parts";
+import { forgetMaybeOwned } from "@/features/store/maybeOwned";
 import { ApiError } from "@/lib/api/api";
 import { AvatarPicker } from "../components/AvatarPicker";
 
@@ -15,7 +16,10 @@ vi.mock("next/image", () => ({ default: ({ src, alt }: { src: unknown; alt?: str
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/lib/analytics/game-events", async (original) => ({ ...(await original<object>()), trackCoinItemOpened: mocks.opened, trackItemPurchased: mocks.purchased }));
 vi.mock("@/features/store/coins/CoinTopUp", () => ({ CoinTopUp: () => <div data-testid="top-up" /> }));
-vi.mock("@/lib/repositories/store.repo", () => ({ purchaseStoreWithCoins: mocks.buy }));
+vi.mock("@/lib/repositories/store.repo", async () => {
+  const { noted } = await import("@/features/store/maybeOwned");
+  return { purchaseStoreWithCoins: (body: { productSlug: string }, owner?: string) => noted(body.productSlug, mocks.buy(body, owner)) };
+});
 vi.mock("@/lib/queries/store.queries", () => ({
   useStoreProducts: () => ({ data: undefined }),
   useStoreWallet: () => ({ data: { coins: mocks.coins } }),
@@ -26,6 +30,7 @@ const [first, second] = getPartsBySlot("jersey").filter((part) => part.productSl
 const tile = (part: typeof first) => screen.getAllByRole("img").find((img) => img.getAttribute("src") === part!.asset)!.closest("button")!;
 
 beforeEach(() => {
+  forgetMaybeOwned();
   vi.clearAllMocks();
   mocks.coins = 1_000_000;
 });
@@ -81,4 +86,8 @@ it("bought, its answer lost: no coin offer over the lower balance, and the next 
   await waitFor(() => expect(screen.queryByText("profile.purchase.price")).toBeNull());
   expect(mocks.buy).toHaveBeenCalledTimes(2);
   expect(mocks.purchased).not.toHaveBeenCalled();
+  // The list of owned items still has not come: opened again, it is not sold a second time either.
+  fireEvent.click(tile(first));
+  expect(await screen.findByText("profile.purchase.confirm")).toBeInTheDocument();
+  expect(screen.queryByTestId("top-up")).toBeNull();
 });

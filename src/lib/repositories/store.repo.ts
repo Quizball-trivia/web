@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api/client";
+import { noted } from "@/features/store/maybeOwned";
 import { expectedUserHeaders } from "@/lib/auth/expectedUser";
 import type { paths } from "@/types/api.generated";
 
@@ -32,7 +33,7 @@ export async function createStoreCheckout(body: StoreCheckoutRequest) {
 
 /** `owner`: the account the buy window was opened for; the server refuses when another one is signed in by now. */
 export async function purchaseStoreWithCoins(body: StorePurchaseWithCoinsRequest, owner?: string) {
-  return apiFetch("post", "/api/v1/store/purchase-coins", { body, ...(owner ? { headers: expectedUserHeaders(owner) } : {}) });
+  return noted(body.productSlug, apiFetch("post", "/api/v1/store/purchase-coins", { body, ...(owner ? { headers: expectedUserHeaders(owner) } : {}) }), body.productSlug.startsWith("avatar_"));
 }
 
 export async function getStoreWallet() {

@@ -14,7 +14,10 @@ vi.mock("@/stores/auth.store", () => {
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
 vi.mock("@/contexts/PlayerContext", () => ({ usePlayer: () => ({ player: { avatarCustomization: { hair: "hair_boy_basic", jersey: "jersey_green" } } }) }));
 vi.mock("@/features/profile/useSaveAvatar", () => ({ useSaveAvatar: () => world.save }));
-vi.mock("@/lib/repositories/store.repo", () => ({ purchaseStoreWithCoins: world.buy }));
+vi.mock("@/lib/repositories/store.repo", async () => {
+  const { noted } = await import("@/features/store/maybeOwned");
+  return { purchaseStoreWithCoins: (body: { productSlug: string }, owner?: string) => noted(body.productSlug, world.buy(body, owner)) };
+});
 vi.mock("@/features/store/coins/CoinTopUp", () => ({ CoinTopUp: (props: Record<string, unknown>) => { world.topUp.push(props); return <div data-testid="top-up" />; } }));
 vi.mock("@/lib/queries/store.queries", () => ({
   useStoreProducts: (on: boolean) => ({ data: on ? { items: prices } : undefined }),
@@ -29,6 +32,7 @@ vi.mock("@/lib/analytics/game-events", () => {
 import { ApiError } from "@/lib/api/api";
 import { StoreTestContext, type StoreTestGroup } from "@/lib/experiments/storeTests";
 import { DressArrows, DressPanel, useDressUp } from "../DressUp";
+import { forgetMaybeOwned } from "../../maybeOwned";
 import { readGoal, writeGoal } from "../goal";
 import { SaveForShirt } from "../SaveForShirt";
 
@@ -53,6 +57,7 @@ const swipe = (dx: number, dy = 0) => {
 };
 
 beforeEach(() => {
+  forgetMaybeOwned();
   localStorage.clear();
   Object.assign(world, { coins: 7000, fresh: true, owned: [], events: [], topUp: [], user: { id: "u1", favorite_club: "Liverpool", country: "GE" } });
   world.buy.mockReset().mockResolvedValue({ receipt: { coinsSpent: 10_000 } });
@@ -426,6 +431,33 @@ it("bought, its answer lost, only the balance read again: the server is asked, n
   await waitFor(() => expect(world.buy).toHaveBeenCalledTimes(1));
   world.coins = 2_000;
   view.rerender(<Wrap><Hero /></Wrap>);
+  fireEvent.click(await screen.findByText("profile.purchase.confirm"));
+  await waitFor(() => expect(world.save).toHaveBeenCalledTimes(1));
+  expect(screen.queryByTestId("top-up")).toBeNull();
+});
+
+it("bought, its answer lost, the owned list too: closed and opened again, no coins are offered, on Play or after a match", async () => {
+  world.coins = 12_000;
+  writeGoal("u1", { partId: "jersey_liverpool", seenCoins: 11_900 });
+  world.buy.mockRejectedValueOnce(new Error("network"));
+  const card = () => <Wrap><SaveForShirt ranked paying={false} /></Wrap>;
+  const view = render(card());
+  await waitFor(() => expect(query("[data-shirt-get]")).toBeInTheDocument());
+  fireEvent.click(query("[data-shirt-get]")!);
+  fireEvent.click(await screen.findByText("profile.purchase.confirm"));
+  await waitFor(() => expect(world.buy).toHaveBeenCalledTimes(1));
+  await screen.findByText("profile.purchase.confirm");
+  world.coins = 2_000;
+  view.rerender(card());
+  fireEvent.click(screen.getAllByRole("button", { name: /close/i })[0]!);
+  await waitFor(() => expect(screen.queryByText("profile.purchase.confirm")).toBeNull());
+  expect(query("[data-shirt-get]")).toBeInTheDocument();
+  expect(screen.queryByTestId("top-up")).toBeNull();
+  view.unmount();
+  world.buy.mockRejectedValueOnce(new ApiError("owned", 409, { code: "already_owned" }));
+  render(<Wrap><Hero /></Wrap>);
+  swipe(-60);
+  fireEvent.click(query("[data-dress-get]")!);
   fireEvent.click(await screen.findByText("profile.purchase.confirm"));
   await waitFor(() => expect(world.save).toHaveBeenCalledTimes(1));
   expect(screen.queryByTestId("top-up")).toBeNull();
