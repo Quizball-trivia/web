@@ -15,8 +15,8 @@ const heavy = { ...poppins, fontWeight: 900 } as const;
 import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop';
 import { AuctionScreen } from '@/features/auction/components/shared/AuctionScreen';
 import { myLotStatus, seatOf, squadAverage, squadCount } from '../logic';
-import { playedRating } from '../positions';
-import { SQUAD_BESIDE_GAP, SQUAD_BOARD_H, WALL_SQUAD_W, squadBeside } from '../roomLayout';
+import { lineBySlot, playedRating } from '../positions';
+import { SQUAD_BESIDE_GAP, SQUAD_BOARD_H, WALL_SQUAD_W, squadBeside, squadStripFits } from '../roomLayout';
 import { WAIT_GAME_LOTS, clockTotalMs, foldCost, lotsToSitOut, paceServer, type RatingBand } from '../pace';
 import { FirstHint, RatingGame, ReactionBar, RoomNotices, useSeatNotices } from './Auction2RoomExtras';
 import { styleEffect, styleName } from '../managers';
@@ -159,7 +159,7 @@ function BiddingRoom({
   }, [webgl]);
   const low = insets.height < 480;
   // A laptop: too low for the squad on the wall, wide enough to keep it beside the room. Only a phone has to open it.
-  const beside = wallSquadShown ? null : squadBeside(insets.width, insets.height - insets.controls);
+  const beside = wallSquadShown ? null : squadBeside(insets.width, insets.height - insets.controls, state.seats.length);
   const categoryTitle = state.category ? state.category.title[locale] ?? state.category.title.en ?? null : null;
 
   const flightLayer = flying && flight && lot && (
@@ -186,8 +186,8 @@ function BiddingRoom({
   // Where the squad is not on the wall (a phone), it slides up over the room.
   const [squadOpen, setSquadOpen] = useState(false);
   const squadShown = wallSquadShown || beside !== null;
-  // On a phone his squad is always there as a strip over the controls. (Held on its side there is no height for it: the button in the header.)
-  const strip = !squadShown && !low && insets.height > 0;
+  // On a phone his squad is always there as a strip over the controls. (Without the height for it, the button in the header.)
+  const strip = !squadShown && !low && squadStripFits(insets.height - insets.controls, state.seats.length);
   const showSquad = () => { if (!squadShown) setSquadOpen(true); };
   // The window grew until the squad stands beside the room: the sheet is closed for good, not only while it does.
   if (beside && squadOpen) setSquadOpen(false);
@@ -284,7 +284,7 @@ function BiddingRoom({
           />
         </div>
 
-        <div inert={sheetOpen} className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/70 to-transparent px-14 pb-10 @3xl:pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/80">
+        <div inert={sheetOpen} style={beside ? { right: beside.inset } : undefined} className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/70 to-transparent px-14 pb-10 @3xl:pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/80">
           <div className="flex items-center justify-between gap-2">
             <div className="hidden min-w-0 @xl:block">
               <p className="truncate text-xs uppercase tracking-wide @2xl:text-sm" style={poppins}>{categoryTitle ?? t('auction2.title')}</p>
@@ -357,7 +357,7 @@ function BiddingRoom({
           )}
           {strip && (
             <SquadStrip
-              slim={insets.height < 700}
+              slim={insets.height - insets.controls < 520 || state.seats.length > 4}
               seat={selfSeat ?? viewedSeat ?? state.seats[0]}
               required={(selfSeat ?? viewedSeat)?.required ?? state.required}
               isSelf={selfSeat !== null}
@@ -988,7 +988,7 @@ const SQUAD_STRIP_GAP = 6;
 
 /** The manager's whole squad in one line, for a phone: a place per player, filled with his rating. A tap or a swipe up opens it. */
 export function SquadStrip({ slim = false, seat, required, isSelf, pendingId, target, onOpen }: {
-  /** A short phone: the places only, in one line. */
+  /** Little room above the controls, or a crowded table: the places only, in one line. */
   slim?: boolean;
   seat: Auction2Seat;
   required: Auction2State['required'];
@@ -1028,8 +1028,7 @@ export function SquadStrip({ slim = false, seat, required, isSelf, pendingId, ta
       <span className="flex w-full items-center justify-between" aria-hidden="true">
         {POSITIONS.map((position) => (
           <span key={position} className="flex gap-0.5">
-            {Array.from({ length: Math.max(required[position], seat.squad[position].length) }, (_, index) => {
-              const footballer = seat.squad[position][index];
+            {lineBySlot(seat, position, Math.max(required[position], seat.squad[position].length)).map((footballer, index) => {
               const here = footballer && footballer.id !== pendingId;
               const rating = here ? playedRating(footballer) : null;
               return (
