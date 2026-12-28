@@ -1,6 +1,7 @@
 import { getImageProps } from "next/image";
 
 import { optimizeSupabaseImage } from "./optimizeSupabaseImage";
+import { OWN_PICTURE_HOSTS } from "./pictureHosts";
 
 /**
  * Routes remote images through the Next.js image optimizer when (and only
@@ -26,12 +27,10 @@ function isOwnSupabaseUrl(src: string): boolean {
   } catch {
     return false; // relative/invalid URLs — leave to the caller as-is
   }
-  // Must mirror the `*.supabase.co` + `/storage/v1/object/public/**`
-  // remotePattern in next.config.ts exactly: hostname keeps this working
-  // across staging/prod projects, and the pathname check keeps signed or
-  // private storage URLs (which the optimizer would reject) out of it.
+  // Mirrors the remotePatterns in next.config.ts: the pathname check keeps
+  // signed or private storage URLs (which the optimizer would reject) out.
   return (
-    url.hostname.endsWith(".supabase.co") &&
+    OWN_PICTURE_HOSTS.includes(url.hostname) &&
     url.pathname.startsWith("/storage/v1/object/public/")
   );
 }
