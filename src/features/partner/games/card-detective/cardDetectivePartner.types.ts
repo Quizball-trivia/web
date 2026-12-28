@@ -9,6 +9,9 @@ export interface CdClues {
   nation?: { name: string; code: string };
   league?: string;
   club?: string;
+  /** Sent by the daily's server only: league and club in the player's language. */
+  leagueName?: string;
+  clubName?: string;
   pac?: number;
   sho?: number;
   pas?: number;

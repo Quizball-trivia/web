@@ -39,7 +39,7 @@ function verifiedCard(view: VerifiedCardView, reveal: VerifiedCardReveal | null)
   return {
     id: view.id, edition: view.edition, editionLabel: view.editionLabel, difficulty: view.difficulty, acceptedAnswers: [],
     name: "", overall: c.rating ?? 0, position: c.position ?? "", nation: c.nation?.name ?? "", nationCode: c.nation?.code ?? "",
-    league: c.league ?? "", club: c.club ?? "", stats: { pac: c.pac ?? 0, sho: c.sho ?? 0, pas: c.pas ?? 0, dri: c.dri ?? 0, def: c.def ?? 0, phy: c.phy ?? 0 },
+    league: c.league ?? "", club: c.club ?? "", leagueName: c.leagueName, clubName: c.clubName, stats: { pac: c.pac ?? 0, sho: c.sho ?? 0, pas: c.pas ?? 0, dri: c.dri ?? 0, def: c.def ?? 0, phy: c.phy ?? 0 },
     faceUrl: null,
   };
 }
