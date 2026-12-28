@@ -11,28 +11,16 @@ import nextConfig from "../../../next.config";
 describe("next.config images.remotePatterns", () => {
   const patterns = nextConfig.images?.remotePatterns ?? [];
 
-  it("allows the Supabase transform endpoint that remoteImage.ts rewrites to", () => {
-    expect(
-      patterns.some(
-        (p) =>
-          typeof p === "object" &&
-          p.protocol === "https" &&
-          p.hostname === "*.supabase.co" &&
-          p.pathname === "/storage/v1/render/image/public/**",
-      ),
-    ).toBe(true);
+  const allows = (hostname: string, pathname: string) =>
+    patterns.some((p) => typeof p === "object" && p.protocol === "https" && p.hostname === hostname && p.pathname === pathname);
+
+  it.each(["lfbwhxvwubzeqkztghok.supabase.co", "nsdfiprfmhdqhbfxfwpv.supabase.co"])("allows resized and raw pictures of %s", (hostname) => {
+    expect(allows(hostname, "/storage/v1/render/image/public/**")).toBe(true);
+    expect(allows(hostname, "/storage/v1/object/public/**")).toBe(true);
   });
 
-  it("still allows raw public objects for oversized-source fallback", () => {
-    expect(
-      patterns.some(
-        (p) =>
-          typeof p === "object" &&
-          p.protocol === "https" &&
-          p.hostname === "*.supabase.co" &&
-          p.pathname === "/storage/v1/object/public/**",
-      ),
-    ).toBe(true);
+  it("does not open the optimizer to other Supabase projects", () => {
+    expect(patterns.some((p) => typeof p === "object" && p.hostname.includes("*") && p.hostname.includes("supabase"))).toBe(false);
   });
 
   it("whitelists the quality remoteImage.ts requests", () => {

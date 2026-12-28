@@ -27,7 +27,7 @@ import { SALE_LANDS_S, beatenSlump, confettiBurst, hashSeed, runnerUpSeatId } fr
 import { styleEffect, styleName } from '../managers';
 import type { Auction2Lot, Auction2ReactionPayload, Auction2State } from '../types';
 import { FootballerPhoto, RatingChip, VersionTag } from './Auction2Bits';
-import { ROOM_MAX_SEATS, plateGap, type RoomLayout, type RoomSpot, type WallRect } from '../roomLayout';
+import { ROOM_MAX_SEATS, WALL_SQUAD_W, plateGap, type RoomLayout, type RoomSpot, type WallRect } from '../roomLayout';
 import { ROOM_AVATAR_HEIGHT, ROOM_WALL_Z, type Project, type RoomStage } from './AuctionRoomScene';
 import { TEAM_COLORS } from './MatchPitch';
 
@@ -38,8 +38,10 @@ export const BASE_W = 200;
 export const BASE_H = (BASE_W * FULL_H) / FULL_W;
 const DISPLAY_W = 480;
 const DISPLAY_H = 300;
-/** The squad board on the wall is laid out at this width. */
-export const WALL_SQUAD_W = 380;
+/** The smallest a name plate is drawn with its whole name; closer together, the name is cut first. */
+const PLATE_MIN_SCALE = 0.55;
+/** With the name cut, the budget alone may still need this. */
+const PLATE_LAST_SCALE = 0.4;
 
 // Arms as directions in degrees: 0 hangs straight down, 180 points straight up, 90 is towards the viewer's right.
 export const ARMS_DOWN: ArmPose = {
@@ -107,6 +109,8 @@ interface AuctionRoomProps {
   insetRight?: number;
   insetBottom?: number;
   insetTop?: number;
+  /** The part of insetBottom that is the squad strip. */
+  insetStrip?: number;
   /** A low screen: the name plates keep their phone size however wide it is. */
   compact?: boolean;
   /** The lot's picture in its frame: where the signed player's flight to the squad starts. */
@@ -121,7 +125,7 @@ interface AuctionRoomProps {
 }
 
 /** The auction house: the managers in the room (four at a ranked table, two to ten at a friendly one), bidding with their paddles; the hammer falls on a sale. */
-export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSeatId, onView, fill = false, insetRight = 0, insetBottom = 0, insetTop = 0, compact = false, photoRef, photoGone = false, wallSquad, onWallSquadShown, reactions }: AuctionRoomProps) {
+export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSeatId, onView, fill = false, insetRight = 0, insetBottom = 0, insetTop = 0, insetStrip = 0, compact = false, photoRef, photoGone = false, wallSquad, onWallSquadShown, reactions }: AuctionRoomProps) {
   const wallShown = useRef<boolean | null>(null);
   const tellWall = useRef(onWallSquadShown);
   useEffect(() => { tellWall.current = onWallSquadShown; }, [onWallSquadShown]);
@@ -175,6 +179,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     stage.current.insetRight = insetRight;
     stage.current.insetBottom = insetBottom;
     stage.current.insetTop = insetTop;
+    stage.current.insetStrip = insetStrip;
     // The name plates hang under the managers' feet: the room is framed to keep them above the controls.
     stage.current.labelReserve = Math.max(0, ...labels.current.map((label) => label?.offsetHeight ?? 0)) + 14;
   });
@@ -223,7 +228,9 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     const seconds = now / 1000;
     // A name plate is never wider than the gap to the next manager, so two plates cannot cover each other.
     const feetX = spots.map(([x, z, y = 0]) => project(x, y, z).x);
-    const gap = plateGap(spots, feetX);
+    const gap = Math.min(plateGap(spots, feetX), 10_000);
+    // A large table in a wide room stands in two staggered rows on one floor: their plates hang one under the other.
+    const staggered = spots.length > 5 && spots.every(([, , y = 0]) => y === 0);
     spots.forEach(([x, z, y = 0], index) => {
       const figure = figures.current[index];
       if (!figure) return;
@@ -273,9 +280,10 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
 
       const label = labels.current[index];
       // On the very smallest screens there is room for the budget only.
-      if (label) label.dataset.tight = gap < 68 ? '1' : '0';
-      // Shrunk to fit when the managers stand closer together than a plate is wide.
-      const plate = label ? Math.max(0.55, Math.min(1, (gap - 4) / Math.max(1, label.offsetWidth))) : 1;
+      if (label) label.dataset.tight = gap < (staggered ? 68 : 56) ? '1' : '0';
+      // Shrunk to fit when the managers stand closer together than a plate is wide. Closer still, a long name is cut, and then the plate shrinks on.
+      if (label) label.style.setProperty('--plate-max', staggered ? '100vw' : `${Math.max(0, (gap - 4) / PLATE_MIN_SCALE).toFixed(0)}px`);
+      const plate = label ? Math.max(staggered ? PLATE_MIN_SCALE : PLATE_LAST_SCALE, Math.min(1, (gap - 4) / Math.max(1, label.offsetWidth))) : 1;
       if (label) label.style.transform = `translate3d(${feet.x.toFixed(1)}px, ${(feet.y + 4).toFixed(1)}px, 0) translateX(-50%) scale(${plate.toFixed(3)})`;
       const bubble = bubbles.current[index];
       // Beside the bidder's head, clear of the boards on the wall.
@@ -408,7 +416,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
               aria-pressed={viewSeatId === seat.seatId}
               className={`flex flex-col items-center rounded-[12px] border-2 px-1 py-0.5 text-center shadow-lg ${compact ? '' : '@2xl:rounded-2xl @2xl:px-2 @2xl:py-1.5 @4xl:px-3'} ${leading ? 'border-brand-yellow bg-surface-page-alt/95' : viewSeatId === seat.seatId ? 'border-white/60 bg-surface-page-alt/95' : 'border-white/15 bg-surface-page-alt/90'}`}
             >
-              <span className={`flex items-center gap-1 text-[10px] leading-tight ${compact ? 'max-w-[11cqw]' : 'max-w-[18cqw] @2xl:max-w-[min(10rem,15cqw)] @2xl:text-sm'} ${mine ? 'text-brand-yellow' : 'text-white'} @2xl:uppercase`} style={heavy}>
+              <span className={`flex items-center gap-1 text-[10px] leading-tight ${compact ? 'max-w-[min(11cqw,calc(var(--plate-max,100vw)-12px))]' : 'max-w-[min(18cqw,calc(var(--plate-max,100vw)-12px))] @2xl:max-w-[min(10rem,15cqw,calc(var(--plate-max,100vw)-28px))] @2xl:text-sm'} ${mine ? 'text-brand-yellow' : 'text-white'} @2xl:uppercase`} style={heavy}>
                 {leading && <Crown className={`size-3 shrink-0 text-brand-yellow ${compact ? '' : '@2xl:size-4'}`} aria-hidden="true" />}
                 {seat.botTakeover && <Bot className="size-3 shrink-0 text-brand-yellow @2xl:size-4" aria-label={t('auction2.botPlays')} />}
                 <span dir="auto" className="truncate">{seat.displayName}</span>

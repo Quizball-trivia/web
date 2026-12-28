@@ -168,7 +168,11 @@
 .qbHub.friendsColumn.liveFriends.chatOnly .friendsList {
   bottom: var(--foot);
   /* Leaves room above for the friend's row, even on a short landscape screen. */
-  max-height: calc(100dvh - var(--foot) - 64px - env(safe-area-inset-top));
+  max-height: calc(100dvh - var(--foot) - var(--row-room, 64px) - env(safe-area-inset-top));
+  /* On phones the row's buttons stand in two lines. */
+  @media (max-width: 39.99rem) {
+    --row-room: 92px;
+  }
 }
 
 /* Phones and short screens: a shorter chat. */

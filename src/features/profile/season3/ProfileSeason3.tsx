@@ -286,6 +286,7 @@ export function ProfileSeason3({
   const bestChip = ranksHidden || rankedProfileLoading ? null : best ? (
     <Link
       href={`/leaderboard?game=${best.slug}`}
+      prefetch={false}
       title={`${t("profileS3.bestRank")} · ${gameName(best.slug)}${best.rank == null ? "" : " #" + best.rank.toLocaleString(locale)}`}
       className="mt-2 flex w-full flex-col items-center rounded-xl py-1 text-center hover:bg-white/10"
       data-profile-best

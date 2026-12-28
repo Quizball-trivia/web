@@ -107,7 +107,7 @@ function RankTile({ slug, userId, games }: { slug: keyof typeof GAME_TITLE_KEY; 
   const unit = layer ? t("leaderboard.colRP") : slug === "auction" ? t("leaderboard.colAP") : slug === "mini-football-grid" ? t("leaderboard.colTP") : t("leaderboard.colRP");
   const rankText = rank ? "#" + (rank >= 10_000 ? new Intl.NumberFormat(locale, { notation: "compact" }).format(rank) : rank.toLocaleString(locale)) : "–";
   return (
-    <Link href={`/leaderboard?game=${slug}`} className={s.rank} data-profile-rank={slug}>
+    <Link href={`/leaderboard?game=${slug}`} prefetch={false} className={s.rank} data-profile-rank={slug}>
       {/* The game's rank badge (owner 12-21); no rank yet: the first badge, faded. */}
       <Image
         unoptimized
@@ -282,7 +282,7 @@ function AccountHero() {
               {figure}
             </button>
           ) : (
-            <Link href="/profile" className={s.figure} aria-label={t("playProfile.openProfile", { name })}>
+            <Link href="/profile" prefetch={false} className={s.figure} aria-label={t("playProfile.openProfile", { name })}>
               {figure}
             </Link>
           )}
@@ -314,7 +314,7 @@ function AccountHero() {
 
           {guest || !SEASON_ROAD_ENABLED
             ? <div className={levelClass} data-profile-level={level}>{levelBar}</div>
-            : <Link href={SEASON_ROAD_ROUTE} className={levelClass} data-profile-level={level}>{levelBar}</Link>}
+            : <Link href={SEASON_ROAD_ROUTE} prefetch={false} className={levelClass} data-profile-level={level}>{levelBar}</Link>}
 
           {guest ? (
             <GuestPitch />
@@ -345,7 +345,7 @@ function AccountHero() {
                   <Shirt size={16} aria-hidden />
                   <span>{t("playProfile.customise")}</span>
                 </button>
-                <Link href="/store" className={s.btnYellow}>
+                <Link href="/store" prefetch={false} className={s.btnYellow}>
                   <ShoppingBag size={16} aria-hidden />
                   <span>{t("playProfile.store")}</span>
                 </Link>
