@@ -9,6 +9,8 @@ import { PlayerTitle } from "@/features/flair/PlayerTitle";
 import type { FrameRef } from "@/features/flair/FlairFrame";
 import { STORE_FRAME_BY_ID } from "@/features/flair/catalog";
 import Image from "next/image";
+import dynamic from "next/dynamic";
+import { trackCoinItemOpened, trackItemPurchased } from "@/lib/analytics/game-events";
 import { useCallback, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -17,6 +19,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useMobile";
+import { useAuthStore } from "@/stores/auth.store";
 import {
   customizationFromAvatarValue,
   encodeAvatarCustomization,
@@ -36,7 +39,7 @@ import {
   type AvatarPart,
   type SkinPart,
 } from "@/lib/avatars/parts";
-import { useStoreInventory, useStoreProducts } from "@/lib/queries/store.queries";
+import { useStoreInventory, useStoreProducts, useStoreWallet } from "@/lib/queries/store.queries";
 import { AvatarPreview } from "@/components/AvatarPreview";
 import { FigureItemIcon } from "@/components/AvatarFigure";
 import { useAvatarKit } from "@/lib/avatars/kitContext";
@@ -60,6 +63,9 @@ import { RankFrameCard } from "./RankFrameCard";
 import { AnimationTab, FramePreviewStatus, FrameTiles } from "./AvatarPickerCardTabs";
 import type { MomentTap } from "@/features/matchday-loadout/MomentPicker";
 import { MATCHDAY_TAB_LABEL_KEY, MatchdayPreview, MatchdayTabContent, isMatchdayTab, type MatchdayTab } from "@/features/matchday-loadout/MatchdayTabs";
+
+// Its offers are only needed by a player short of coins.
+const CoinTopUp = dynamic(() => import("@/features/store/coins/CoinTopUp").then((m) => m.CoinTopUp), { ssr: false });
 
 export type AvatarPickerTab = "skin" | AvatarSlot | "frame" | "title" | "badges" | "animation" | MatchdayTab;
 type SlotTab = AvatarPickerTab;
@@ -112,6 +118,7 @@ export function AvatarPicker({
   // Until the inventory answers, nothing is claimed locked (a winner would see "Locked" on their own frame).
   const ownershipKnown = Boolean(localPreview) || inventoryData !== undefined;
   const { data: productsData } = useStoreProducts(!localPreview);
+  const { data: wallet } = useStoreWallet({ enabled: open && !localPreview });
   const [activeTab, setActiveTab] = useState<SlotTab>(initialTab ?? "skin");
   const [framePreview, setFramePreview] = useState<string | null>(null);
   const [matchdayReplay, setMatchdayReplay] = useState(0);
@@ -174,6 +181,8 @@ export function AvatarPicker({
     type: "skin" | "part";
     skin?: SkinPart;
     part?: AvatarPart;
+    /** The account the window was opened on: its coins, nobody else's. */
+    owner?: string;
   } | null>(null);
 
   /** The committed customization (from props). Missing → default avatar. Resolved, so adding a key (a frame) to an
@@ -229,28 +238,39 @@ export function AvatarPicker({
   };
 
   const purchaseMutation = useMutation({
-    mutationFn: async (productSlug: string) => {
+    mutationFn: async ({ slug: productSlug, price, owner }: { slug: string; price: number; owner?: string; item: NonNullable<typeof pendingPurchase> }) => {
       if (localPreview) { localPreview.onPurchase(productSlug); return; }
-      return purchaseStoreWithCoins({ productSlug });
+      // Never more than the price on screen, and never from another account's coins.
+      return purchaseStoreWithCoins({ productSlug, maxPrice: price }, owner);
     },
-    onSuccess: () => {
+    onSuccess: (result, { slug, price, item: p }) => {
       if (!localPreview) {
         void queryClient.invalidateQueries({ queryKey: queryKeys.store.inventory() });
         void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
       }
-      const p = pendingPurchase;
+      if (!localPreview) trackItemPurchased(slug, slug, result?.receipt?.coinsSpent ?? price);
+      // Its window was left meanwhile: bought, but the look chosen since stays.
+      if (pendingItem?.productSlug !== slug) {
+        toast.success(t('store.purchaseCompleted'));
+        return;
+      }
       // Apply the freshly-bought item to the DRAFT (preview). It's saved when the
       // user taps Save, like any other selection.
-      if (p?.type === "skin" && p.skin) {
+      if (p.type === "skin" && p.skin) {
         setDraft((d) => ({ ...d, skin: p.skin!.id }));
         toast.success(t('profile.skinEquipped', { name: translatePartName(p.skin.name, t) }));
-      } else if (p?.type === "part" && p.part) {
+      } else if (p.type === "part" && p.part) {
         setDraft((d) => ({ ...d, [p.part!.slot]: p.part!.id }));
         toast.success(t('profile.partEquipped', { name: translatePartName(p.part.name, t) }));
       }
       setPendingPurchase(null);
     },
     onError: (error) => {
+      if (error instanceof ApiError && (error.data as { code?: unknown } | null)?.code === "price_changed") {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.store.products() });
+        toast.error(t('store.priceChanged'));
+        return;
+      }
       if (error instanceof ApiError && error.status === 400) {
         toast.error(t('profile.notEnoughCoins'));
         return;
@@ -259,6 +279,18 @@ export function AvatarPicker({
     },
   });
 
+  const pendingItem = pendingPurchase?.type === "skin" ? pendingPurchase.skin : pendingPurchase?.part;
+  const pendingPrice = partPriceCoins(pendingItem);
+  // Unknown while the balance loads: the server has the last word then.
+  const coins = wallet?.coins ?? null;
+  const short = coins !== null && pendingPrice ? Math.max(0, pendingPrice - coins) : 0;
+
+  const openBuy = (next: NonNullable<typeof pendingPurchase>) => {
+    const item = next.type === "skin" ? next.skin : next.part;
+    if (!localPreview && item?.productSlug) trackCoinItemOpened(item.productSlug, partPriceCoins(item), coins, "customise");
+    setPendingPurchase({ ...next, owner: useAuthStore.getState().user?.id });
+  };
+
   const handleSelectSkin = (skin: SkinPart) => {
     // Owned/free → preview in the draft (saved on Save). Locked → buy first.
     if (skin.free || ownedPartIds.has(skin.id)) {
@@ -266,7 +298,7 @@ export function AvatarPicker({
       return;
     }
     if (skin.productSlug) {
-      setPendingPurchase({ type: "skin", skin });
+      openBuy({ type: "skin", skin });
     }
   };
 
@@ -287,7 +319,7 @@ export function AvatarPicker({
       return;
     }
     if (part.productSlug) {
-      setPendingPurchase({ type: "part", part });
+      openBuy({ type: "part", part });
     }
   };
 
@@ -625,7 +657,7 @@ export function AvatarPicker({
           mode-confirm modal: red square close, green confirm, red-outline cancel. */}
       {pendingPurchase && (
         <Dialog open onOpenChange={() => setPendingPurchase(null)}>
-          <DialogContent className="sm:max-w-md rounded-[24px] border-[3px] border-store-accent bg-store-card [&>button:last-child]:hidden">
+          <DialogContent className="sm:max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[24px] border-[3px] border-store-accent bg-store-card [&>button:last-child]:hidden">
             <ModalCloseButton onClose={() => setPendingPurchase(null)} />
             <DialogHeader>
               <DialogTitle className="pr-12 text-lg font-black uppercase tracking-wide text-white">
@@ -656,6 +688,10 @@ export function AvatarPicker({
                 </span>
                 <span className="text-[10px] uppercase tracking-[0.04em] text-white/50">{t('profile.purchase.coinsLabel')}</span>
               </div>
+              {SEASON_3_ENABLED && short > 0 && coins !== null ? (
+                <CoinTopUp short={short} coins={coins} itemSlug={pendingItem?.productSlug} place="customise"
+                  onLeave={() => { setPendingPurchase(null); onOpenChange(false); }} />
+              ) : (
               <div className="flex w-full gap-3">
                 <button
                   type="button"
@@ -667,13 +703,13 @@ export function AvatarPicker({
                 </button>
                 <button
                   type="button"
-                  disabled={purchaseMutation.isPending}
+                  disabled={purchaseMutation.isPending || (!localPreview && !pendingPrice)}
                   onClick={() => {
                     const slug =
                       pendingPurchase.type === "skin"
                         ? pendingPurchase.skin?.productSlug
                         : pendingPurchase.part?.productSlug;
-                    if (slug) purchaseMutation.mutate(slug);
+                    if (slug) purchaseMutation.mutate({ slug, price: pendingPrice ?? 0, owner: pendingPurchase.owner, item: pendingPurchase });
                   }}
                   className="h-12 flex-1 rounded-[28px] bg-brand-green font-poppins text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >
@@ -687,6 +723,7 @@ export function AvatarPicker({
                   )}
                 </button>
               </div>
+              )}
             </div>
           </DialogContent>
         </Dialog>

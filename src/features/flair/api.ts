@@ -258,10 +258,10 @@ export function useBuyProfileItem() {
     onSettled: sync,
   });
   const buy = useCallback(
-    async (slug: string, maxPrice?: number): Promise<{ ok: true } | { ok: false; reason: ProfileItemBuyFailure }> => {
+    async (slug: string, maxPrice?: number): Promise<{ ok: true; spent?: number } | { ok: false; reason: ProfileItemBuyFailure }> => {
       try {
-        await mutation.mutateAsync({ slug, maxPrice });
-        return { ok: true };
+        const result = await mutation.mutateAsync({ slug, maxPrice });
+        return { ok: true, spent: result?.receipt?.coinsSpent };
       } catch (error) {
         const reason = buyFailure(error);
         if (reason === "price_changed" || reason === "unavailable") void queryClient.invalidateQueries({ queryKey: queryKeys.store.products() });

@@ -12,6 +12,9 @@ const SENSITIVE_PARAM_KEYS = new Set([
   'provider_token',
   'refresh_token',
   'reset_token',
+  // A Stripe checkout's id, in the address a payment returns to.
+  'session',
+  'session_id',
   'state',
   'token',
 ]);

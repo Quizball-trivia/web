@@ -26,7 +26,7 @@ import { BALL_ITEMS, CELEBRATION_ITEMS, TIFO_ITEMS, findItem, itemPrice as listP
  * purchases with request ids, equipping). Off: the browser prototype (prototypeWallet / locker) the dev pages still use.
  */
 
-export type BuyResult = { ok: true; granted?: Record<string, number> } | { ok: false; reason: PurchaseFailure };
+export type BuyResult = { ok: true; granted?: Record<string, number>; spent?: number } | { ok: false; reason: PurchaseFailure };
 
 export interface QuizMatchItems {
   /** Server-backed (Season 3). */
@@ -40,6 +40,8 @@ export interface QuizMatchItems {
   coins: number | null;
   my: Locker;
   itemPrice: (kind: CosmeticKind, item: CosmeticItem) => number | null;
+  /** The item's product slug (null: not on sale, or no server). */
+  itemSlug: (kind: CosmeticKind, item: CosmeticItem) => string | null;
   /** The bundle's product slug (server: the card asks the server for its exact quote). */
   bundleSlug: (bundle: CosmeticBundle) => string | null;
   /** The bundle's price with nothing owned (shown signed out, where there is no quote). */
@@ -142,7 +144,7 @@ export function useQuizMatchItems(): QuizMatchItems {
       const ok = (done: boolean): BuyResult => (done ? { ok: true } : { ok: false, reason: "insufficient_coins" });
       return {
         server: false, signedIn, ready: true, failed: false, coins: proto.coins, my: protoLocker,
-        itemPrice: (_kind, item) => listPrice(item), bundleSlug: () => null,
+        itemPrice: (_kind, item) => listPrice(item), itemSlug: () => null, bundleSlug: () => null,
         bundleListPrice: () => null, offers: (_kind, item) => !item.earned, offersBundle: () => true,
         buyItem: async (kind, id) => ok(locker.buy(kind, id)), buyBundle: async (bundle) => ok(locker.buyBundle(bundle)),
         equip: async (kind, id) => locker.equip(kind, id), busy: false,
@@ -157,6 +159,7 @@ export function useQuizMatchItems(): QuizMatchItems {
       coins,
       my: serverMy,
       itemPrice: (kind, item) => cosmeticPrice(catalogue, kind, item.id)?.price ?? null,
+      itemSlug: (kind, item) => cosmeticPrice(catalogue, kind, item.id)?.slug ?? null,
       bundleSlug: (bundle) => catalogue.bundle[bundle.id]?.slug ?? null,
       bundleListPrice: (bundle) => catalogue.bundle[bundle.id]?.price ?? null,
       // Earned items show here once owned; until then the slot's Earn row lists them.

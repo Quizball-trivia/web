@@ -74,6 +74,7 @@ import { KickoffCountdownOverlay } from '@/features/possession/components/Kickof
 import { MatchHudAvatar } from '@/features/possession/components/MatchHudPrimitives';
 import { ShowdownScreen } from '@/components/ShowdownScreen';
 import { ResultOffer } from '@/features/store/coins/ResultOffer';
+import { SaveForShirt } from '@/features/store/shirts/SaveForShirt';
 import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
 import { useRankResult } from '@/features/online-kit/useRankResult';
 import { HideRankProvider } from '@/contexts/HideRankContext';
@@ -3627,7 +3628,7 @@ export function FootballGridFlowScreen() {
               showCoins={!(gridRank?.state === 'settled' && gridRank.coins)}
             />
           )}
-          <ResultOffer className="mt-4" />
+          <SaveForShirt ranked={source !== 'matchmaking' || finishedSeries?.finished === false || gridRank?.state === 'unrated' ? false : gridRank ? true : undefined} paying={!gridRank || gridRank.state === 'pending'} className="mt-4" otherwise={<ResultOffer className="mt-4" />} />
           </div>
 
           <GridSeriesReview

@@ -351,6 +351,24 @@
     "equipped": "{name} angelegt.",
     "equip": "Anlegen",
     "needMoreCoins": "Mehr benötigt",
+    "topUp": {
+      "need": "Dir fehlen noch {n} Münzen",
+      "have": "Du hast {n}",
+      "items": "+ {n} Items",
+      "get": "Münzen holen"
+    },
+    "shirt": {
+      "try": "Trikot anprobieren",
+      "tryClub": "Probier das Trikot deines Vereins an",
+      "club": "Das Trikot deines Vereins",
+      "get": "Holen",
+      "prev": "Vorheriges Trikot",
+      "next": "Nächstes Trikot",
+      "saveFor": "Darauf sparen",
+      "savingFor": "Du sparst auf",
+      "pick": "Auf welches Trikot sparst du?",
+      "more": "Mehr im Shop"
+    },
     "collection_jersey_chelsea": "London-Blau",
     "collection_jersey_tottenham": "London-Weiß",
     "collection_jersey_benfica": "Lissabon-Rot",

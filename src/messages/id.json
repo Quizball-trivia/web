@@ -351,6 +351,24 @@
     "equipped": "{name} dipakai.",
     "equip": "Pakai",
     "needMoreCoins": "Koin kurang",
+    "topUp": {
+      "need": "Kamu kurang {n} koin",
+      "have": "Kamu punya {n}",
+      "items": "+ {n} item",
+      "get": "Dapatkan koin"
+    },
+    "shirt": {
+      "try": "Coba jersey",
+      "tryClub": "Coba jersey klubmu",
+      "club": "Jersey klubmu",
+      "get": "Dapatkan",
+      "prev": "Jersey sebelumnya",
+      "next": "Jersey berikutnya",
+      "saveFor": "Menabung untuk ini",
+      "savingFor": "Menabung untuk",
+      "pick": "Kamu menabung untuk jersey mana?",
+      "more": "Lainnya di Toko"
+    },
     "collection_jersey_chelsea": "Biru London",
     "collection_jersey_tottenham": "Putih London",
     "collection_jersey_benfica": "Merah Lisbon",

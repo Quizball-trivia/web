@@ -14,6 +14,9 @@ const ALLOWED_EVENTS: ReadonlySet<string> = new Set([
   'purchase_modal_opened', 'quiz_complete', 'quiz_start', 'signup_click', 'signup_page_view', 'signup_started',
   'socket_connection_failed', 'socket_reconnected', 'store_viewed', 'wl_checkin_completed', 'wl_entry_completed',
   'lobby_invite_copied',
+  'customise_opened', 'coin_offer_shown', 'coin_offer_clicked',
+  'checkout_opened', 'checkout_closed', 'checkout_started', 'checkout_returned',
+  'store_test_seen', 'shirt_tried', 'shirt_goal_set', 'shirt_goal_shown',
   'season3_trailer_impression', 'season3_trailer_click', 'season3_trailer_started', 'season3_trailer_progress',
   'season3_trailer_completed', 'season3_trailer_skip', 'season3_trailer_close', 'season3_trailer_error',
 ]);

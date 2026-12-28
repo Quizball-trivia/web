@@ -1,0 +1,39 @@
+import { useEffect, createContext, useContext } from 'react';
+import { SEASON_3_ENABLED } from '@/lib/config';
+import { nativeStore } from '@/features/store/nativeBilling';
+import { trackStoreTestSeen } from '@/lib/analytics/game-events';
+
+export type StoreTest = 'dress_up' | 'save_shirt';
+export type StoreTestGroup = 'control' | 'test';
+
+/** Off: nobody is in the test, everybody gets the page without it. */
+const RUNNING: Record<StoreTest, boolean> = { dress_up: true, save_shirt: true };
+
+/** Half and half by account, the same on every device; being in one test says nothing about the other. */
+export function storeTestGroup(test: StoreTest, userId: string): StoreTestGroup {
+  let h = 0x811c9dc5;
+  for (const c of `${test}:${userId}`) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193);
+  // FNV's low bit is only the parity of its input: mixed first, or two tests would split the players the same way.
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return ((h ^ (h >>> 16)) >>> 0) % 2 === 0 ? 'control' : 'test';
+}
+
+/** Dev pages choose the group themselves. */
+export const StoreTestContext = createContext<Partial<Record<StoreTest, StoreTestGroup>>>({});
+
+const seen = new Set<string>();
+
+/** The member's group, or null outside the test. Mount it where both groups would meet the change: that is what gets recorded. */
+export function useStoreTest(test: StoreTest, userId: string | null | undefined): StoreTestGroup | null {
+  const forced = useContext(StoreTestContext)[test];
+  const group = SEASON_3_ENABLED && !nativeStore && RUNNING[test] && userId ? forced ?? storeTestGroup(test, userId) : null;
+  useEffect(() => {
+    // Once a day: a page left open since yesterday counts as coming back.
+    const key = `${test}:${userId}:${new Date().toDateString()}`;
+    if (!group || seen.has(key)) return;
+    seen.add(key);
+    trackStoreTestSeen(test, group);
+  }, [test, group, userId]);
+  return group;
+}

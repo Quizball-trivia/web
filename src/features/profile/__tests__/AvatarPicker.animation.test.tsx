@@ -12,6 +12,7 @@ vi.mock('next/image', () => ({ default: ({ src, alt }: { src: unknown; alt?: str
 vi.mock('@/lib/config', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/lib/config')>()), SEASON_3_ENABLED: true }));
 vi.mock('@/lib/queries/store.queries', () => ({
   useStoreProducts: () => ({ data: undefined }),
+  useStoreWallet: () => ({ data: undefined }),
   useStoreInventory: () => ({ data: { items: [] } }),
 }));
 vi.mock('@/features/card-animations/CardFigure', () => ({
