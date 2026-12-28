@@ -51,7 +51,8 @@ function KickList({ results, checks, copy, promptText }: { results: readonly Sky
       <ul className="mt-2 space-y-0.5">
         {results.map((r, i) => {
           const expanded = open === i;
-          const waits = r.found ? undefined : checks.find((check) => check.kick === i && check.status === "waiting");
+          // Nothing is worth more than an answer of the rarest tier.
+          const waits = r.tier === 4 ? undefined : checks.find((check) => check.kick === i && check.status === "waiting");
           return (
             <li key={i}>
               <div className="flex items-center gap-1 text-white">
@@ -60,7 +61,7 @@ function KickList({ results, checks, copy, promptText }: { results: readonly Sky
                 <span className="min-w-0 flex-1">
                   <span className={cn("block text-xs text-white/55", !expanded && "truncate")}>{r.prompt ? promptText(r.prompt) : `#${i + 1}`}</span>
                   <span className={cn("block text-base font-black", !expanded && "truncate", r.found ? "text-white" : "text-white/40")} style={poppins}>{r.found ?? copy.notFound}</span>
-                  {waits && <span className="flex items-center gap-1.5 text-xs font-bold text-brand-yellow" data-sky-shot-later><Loader2 className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />{copy.checkingLater(waits.text)}</span>}
+                  {waits && <span className="flex items-center gap-1.5 text-xs font-bold text-brand-yellow" data-sky-shot-later><Loader2 className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />{(r.found ? copy.checkingBetter : copy.checkingLater)(waits.text)}</span>}
                 </span>
                 <span className="shrink-0 text-lg font-black tabular-nums" style={{ ...poppins, color: r.points ? tierColour(r.tier) : "rgba(255,255,255,0.35)" }}>+{r.points}</span>
               </button>

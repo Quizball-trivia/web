@@ -141,7 +141,7 @@ function Sheet({ children, onClose, closeLabel, tall = false }: { children: Reac
   );
 }
 
-/** A kick without points whose answers are still being looked up: the points may yet come. */
+/** A settled kick whose earlier answers are still being looked up: points, or more of them, may yet come. */
 function StillChecking({ checks, kick, label }: { checks: readonly SkyShotCheck[]; kick: number; label: (text: string) => string }) {
   return checks.filter((check) => check.kick === kick && check.status === "waiting").map((check) => (
     <p key={check.text} className="mt-2 flex items-center gap-2 text-sm font-bold text-brand-yellow" data-sky-shot-later><Loader2 className="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />{label(check.text)}</p>
@@ -289,9 +289,8 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   // again, higher, when points come late).
   const settled = state?.settled ?? null;
   const playing = view === "play" && state !== null && (!state.done || settled !== null);
-  // A kick lost to the clock that a late verdict brings back is flown after all: it is another kick for the scene.
-  const cameLate = checks.some((check) => check.kick === state?.kick && check.points > 0);
-  const kickKey = !run || !state ? null : playing ? (settled ? `${run.run.id}:${state.kick}${cameLate ? ":late" : ""}` : null) : view === "end" && state.done ? `${run.run.id}:end:${state.score}` : null;
+  // A late verdict that brings a kick (more) points makes it another kick for the scene: it is flown again.
+  const kickKey = !run || !state ? null : playing ? (settled ? `${run.run.id}:${state.kick}:${settled.points}` : null) : view === "end" && state.done ? `${run.run.id}:end:${state.score}` : null;
   const banked = playing && state ? state.score - (settled?.points ?? 0) : 0;
   const kickPoints = playing ? settled?.points ?? 0 : state?.score ?? 0;
   const kick = useMemo<SkyShotKick | null>(() => (kickKey ? { key: kickKey, points: kickPoints } : null), [kickKey, kickPoints]);
@@ -502,7 +501,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
                 <p className="text-xs font-bold text-white/55">{promptText(settled.prompt)}</p>
                 <p className="mt-1 text-xl font-black leading-tight" style={poppins}>{settled.found ?? g.missLine}</p>
                 {tier !== null && <p className="mt-1 text-sm text-white/70">{g.tierLines[tier]}</p>}
-                {tier === null && <StillChecking checks={checks} kick={state.kick} label={g.checkingLater} />}
+                {tier !== 4 && <StillChecking checks={checks} kick={state.kick} label={tier === null ? g.checkingLater : g.checkingBetter} />}
                 {settled.obvious && (
                   <>
                     <p className="mt-4 text-[11px] font-black uppercase tracking-[0.18em] text-white/55">{TIER_EMOJI[0]} {g.obvious}</p>
