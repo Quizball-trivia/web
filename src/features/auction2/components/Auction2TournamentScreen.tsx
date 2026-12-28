@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { buildMatchScript, clockAt, scoreAt, type MatchScript } from '../matchSim';
 import { motion } from 'motion/react';
 import { Auction2TransferNews, Auction2TransferWindow } from './Auction2TransferWindow';
@@ -29,8 +29,10 @@ import {
 } from '../logic';
 import { paceServer } from '../pace';
 import { ResultOffer } from '@/features/store/coins/ResultOffer';
+import { preloadSceneKit } from '@/features/zone-match/dark-arts/host/useSceneKit';
+import { hasMoment } from '@/features/zone-match/dark-arts/moments';
 import { SaveForShirt } from '@/features/store/shirts/SaveForShirt';
-import { CoinsNote, LeagueControls, StartsIn } from './Auction2LeagueControls';
+import { CoinsNote, LEAGUE_BAR_ROOM, LeagueControls, StartsIn } from './Auction2LeagueControls';
 import type {
   Auction2ReactionKind,
   Auction2ReactionPayload,
@@ -204,12 +206,15 @@ export function Auction2TournamentScreen({
       : null;
   // Only for a manager with a seat he is still in, while the league is being shown, on a server that knows how.
   const controls = state.phase === 'tournament' && selfSeat && !selfSeat.forfeited && paceServer(state) && stage.kind !== 'awards' && stage.kind !== 'done';
+  // The podium's own celebration is fetched ahead: it opens the screen after the final.
+  const titled = hasMoment(state.seats.map((seat) => seat.moments), 'auctionTitle');
+  useEffect(() => { if (titled) preloadSceneKit(); }, [titled]);
   // His league place once the league is over: final for anyone who is not playing on.
   const settledPlace = watchingFinal && self ? table.find((row) => row.seatId === self)?.position ?? null : null;
 
   return (
     <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col">
-      <div className={`relative z-10 mx-auto flex w-full flex-1 flex-col gap-4 px-3 pb-8 pt-14 sm:px-6 sm:pt-8 ${stage.kind === 'matchday' || stage.kind === 'semis' || stage.kind === 'semiShootout' || (stage.kind === 'intro' && bigTable && !marketShown) ? 'max-w-6xl' : stage.kind === 'awards' || stage.kind === 'done' ? (rankResult ? 'max-w-6xl' : 'max-w-5xl') : marketShown ? 'max-w-5xl' : 'max-w-3xl'}`}>
+      <div className={`relative z-10 mx-auto flex w-full flex-1 flex-col gap-4 px-3 pt-14 sm:px-6 sm:pt-8 ${controls && onReact ? LEAGUE_BAR_ROOM : 'pb-8'} ${stage.kind === 'matchday' || stage.kind === 'semis' || stage.kind === 'semiShootout' || (stage.kind === 'intro' && bigTable && !marketShown) ? 'max-w-6xl' : stage.kind === 'awards' || stage.kind === 'done' ? (rankResult ? 'max-w-6xl' : 'max-w-5xl') : marketShown ? 'max-w-5xl' : 'max-w-3xl'}`}>
         <h1 className="text-center text-xl uppercase tracking-wide text-white sm:text-2xl" style={poppins}>
           {stage.kind === 'intro' && t(marketShown ? 'auction2.marketReport' : 'auction2.squadsReady')}
           {stage.kind === 'matchday' && t('auction2.matchday', { n: stage.matchday })}

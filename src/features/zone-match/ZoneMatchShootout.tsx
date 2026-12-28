@@ -21,6 +21,7 @@ import { hudSeatAvatars } from './ZoneMatchSeatBadge';
 import { FitHeight, McqPanel, penaltyRound, PHONE_PLAYER_BAND, SPLIT_GAP, STEP_CARD_BG, stepSecondsLeft, useBoxHeight, useBoxSize, type ZoneMatchSeat } from './ZoneMatchStage';
 import { SHOOTOUT_BATTLE_MS, type MatchState } from './zoneMatch.machine';
 import { isSuddenDeath, shootoutGoals } from './zoneMatch.shootout';
+import { shootoutMirrored } from './emotePlace';
 import { otherZoneSide, type BattleOutcome, type Possession, type ZoneSide as DuelSide } from './zoneMatch.rules';
 import { fill } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
@@ -29,8 +30,6 @@ import { useZoneTime, ZoneNow, ZoneTime } from './zoneMatch.clock';
 /** Between the HUD and the question's space: the "You shoot" line, over the stand behind the players. */
 const ROLE_BAND = 40;
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 800 } as const;
-/** The scene's side that attacks the shootout's goal: whoever shoots stands there. */
-const slotFor = (goal: 'left' | 'right'): DuelSide => (goal === 'right' ? 'player' : 'opponent');
 const swapSide = (side: DuelSide) => otherZoneSide(side);
 
 /** What the open question (four long answers stacked) takes below the 2D pitch, leaving a short screen a strip of it. */
@@ -50,7 +49,6 @@ export function sceneState(full: MatchState, swap: boolean): MatchState {
     !o ? null : o.kind === 'goal' ? { ...o, scorer: swapSide(o.scorer), next: pos(o.next) } : { ...o, next: pos(o.next) } as BattleOutcome;
   return { ...state, possession: pos(state.possession), outcomeFrom: state.outcomeFrom ? pos(state.outcomeFrom) : null, outcome: out(state.outcome) };
 }
-
 
 export function ZoneMatchShootout({
   state,
@@ -79,7 +77,7 @@ export function ZoneMatchShootout({
   const goals = shootoutGoals(so.kicks);
   const attempts = (side: DuelSide) => so.kicks.filter((k) => k.shooter === side).map((k) => (k.result === 'goal' ? ('goal' as const) : ('miss' as const)));
   const secondsLeft = (t: number) => stepSecondsLeft(state, t) ?? 0;
-  const swap = shooter !== slotFor(so.goal);
+  const swap = shootoutMirrored(state);
   const scene = useMemo(() => sceneState(state, swap), [state, swap]);
 
   const kickKey = mcq?.key ?? 0;

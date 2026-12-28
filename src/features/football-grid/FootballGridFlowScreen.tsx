@@ -1511,6 +1511,7 @@ export function DrawOfferPrompt({ copy, pending, onRespond }: { copy: FootballGr
       exit={{ opacity: 0, y: 12 }}
       role="dialog"
       aria-live="assertive"
+      data-draw-offer
       className="mt-3 rounded-2xl border-2 border-brand-orange bg-brand-orange/10 p-3 text-center"
     >
       <p className="font-poppins text-sm font-black uppercase tracking-wide text-brand-orange">{copy.drawOfferTitle}</p>
@@ -3166,7 +3167,7 @@ export function FootballGridFlowScreen() {
   const [quitMatchId, setQuitMatchId] = useState<string | null>(null);
   const karma = useMatchKarma('grid', liveState?.matchId ?? grid.state?.matchId, source === 'matchmaking');
   const emotesFor = (matchId: string, place: EmotePlace) => selfUserId && (
-    <MatchEmotes source="grid" matchId={matchId} contest={grid.completed?.series?.seriesId ?? grid.series?.seriesId} place={place} selfUserId={selfUserId} enabled={source === 'matchmaking'} />
+    <MatchEmotes source="grid" matchId={matchId} contest={grid.completed?.series?.seriesId ?? grid.series?.seriesId} place={place} selfUserId={selfUserId} enabled={source === 'matchmaking'} covered={selectedCell !== null || (!!liveState?.challenge && liveState.challenge.status !== 'resolved')} />
   );
   const showQuit = quitMatchId !== null && quitMatchId === liveState?.matchId && liveState.phase !== 'terminal';
   // The match this player has already seen the showdown intro for.

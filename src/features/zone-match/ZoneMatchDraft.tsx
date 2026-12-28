@@ -405,7 +405,8 @@ export function ZoneMatchDraft({ draft, deadline, now, categories, seats, onBan 
         {/* The steps, the instruction of the moment, then both hands in one slim band with the clock: sticky on a phone,
             so what to do and the hands stay in sight while the pool scrolls under them. */}
         <header className="sticky top-0 z-20 -mx-4 flex flex-col gap-1.5 bg-surface-page-alt/90 px-4 pb-2 pt-2 backdrop-blur md:static md:mx-0 md:gap-2.5 md:bg-transparent md:p-0 md:backdrop-blur-none" data-zm-draft-header>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {/* (On a phone the speaker and the emotes lie in the corner beside it.) */}
+          <div className="flex min-h-10 flex-wrap content-center items-center gap-x-3 gap-y-0.5 pl-[86px] md:min-h-0 md:gap-y-1 md:pl-0">
             <h1 className="text-[10px] uppercase tracking-[0.18em] text-brand-yellow md:text-[13px]" style={poppins}>{c.draft.title}</h1>
             <Steps at={dealing ? 1 : 0} />
           </div>

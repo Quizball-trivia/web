@@ -49,7 +49,7 @@ function ArtStage({ id, customization, onDone }: { id: ToxicArt | null; customiz
     if (!kit) return;
     const { length, rate } = timingOf(art);
     kit.host.play({
-      key: `store:${art}:${round}`, art, dir: 1, rate, at: kit.host.clock(), length: length + HOLD + 1,
+      key: `store:${art}:${round}`, art, dir: 1, rate, at: kit.host.clock(), length: length + HOLD + 1, score: [1, 0],
       scorer: { name: '', look: customization, color: COLORS.you[0] }, victim: { name: '', look: RIVAL, color: COLORS.them[0] },
     });
     setUp(true);

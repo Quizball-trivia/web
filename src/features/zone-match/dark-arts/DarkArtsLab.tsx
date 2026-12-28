@@ -49,14 +49,14 @@ export function DarkArtsLab() {
     if (frozen) {
       host.clock = () => frozen.u;
       const same = host.current?.art === frozen.art && host.current.dir === frozen.dir;
-      if (!same) host.play({ key: `${frozen.art}${frozen.dir}`, art: frozen.art, dir: frozen.dir, at: 0, length: 1e5, ...people });
+      if (!same) host.play({ key: `${frozen.art}${frozen.dir}`, art: frozen.art, dir: frozen.dir, at: 0, length: 1e5, score: [1, 0], ...people });
       return;
     }
     if (!on) return;
     host.clock = () => performance.now() / 1000;
     const timing = on.moment === 'goal' ? { length: 3, rate: 1 } : MOMENT_TIMING[on.moment];
     const k = slow ? 0.35 : 1;
-    const play: ScenePlay = { key: `${on.art}-${on.n}`, art: on.art, dir: flip ? -1 : 1, at: host.clock() + 0.12, length: timing.length / k, rate: timing.rate * k, ...people };
+    const play: ScenePlay = { key: `${on.art}-${on.n}`, art: on.art, dir: flip ? -1 : 1, at: host.clock() + 0.12, length: timing.length / k, rate: timing.rate * k, score: [1, 0], ...people };
     host.play(play);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a press plays it once, as set at that press
   }, [on, ready, frozen]);
