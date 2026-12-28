@@ -263,7 +263,7 @@ it("falls back to the usual offer when the server never says whether the match c
   }
 });
 
-it("a shirt paid for but not put on says nothing about the next one chosen", async () => {
+it("a shirt paid for but not put on keeps its window once it counts as owned", async () => {
   world.coins = 12_000;
   writeGoal("u1", { partId: "jersey_liverpool", seenCoins: 11_900 });
   world.buy.mockImplementation(async () => { world.coins = 2_000; return {}; });
@@ -276,11 +276,27 @@ it("a shirt paid for but not put on says nothing about the next one chosen", asy
   await screen.findByText("store.equip");
   world.owned = ["avatar_jersey_liverpool"];
   view.rerender(card());
-  await waitFor(() => expect(query("[data-shirt-pick]")).toBeInTheDocument());
-  fireEvent.click(query('[data-shirt-pick="avatar_jersey_real"]')!);
-  expect(screen.queryByRole("dialog")).toBeNull();
-  expect(screen.getByTestId("top-up")).toBeInTheDocument();
-  expect(readGoal("u1")?.partId).toBe("jersey_real");
+  world.save.mockResolvedValue(true);
+  fireEvent.click(screen.getByText("store.equip"));
+  await waitFor(() => expect(query("[data-shirt-goal]")).toBeNull());
+  expect(world.buy).toHaveBeenCalledTimes(1);
+  expect(world.topUp).toEqual([]);
+});
+
+it("on Play, too, a bought shirt keeps its window until it is on", async () => {
+  world.coins = 12_000;
+  world.save.mockResolvedValue(false);
+  const view = render(<Wrap><Hero /></Wrap>);
+  swipe(-60);
+  fireEvent.click(query("[data-dress-get]")!);
+  fireEvent.click(await screen.findByText("profile.purchase.confirm"));
+  await screen.findByText("store.equip");
+  world.owned = ["avatar_jersey_liverpool"];
+  view.rerender(<Wrap><Hero /></Wrap>);
+  world.save.mockResolvedValue(true);
+  fireEvent.click(screen.getByText("store.equip"));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(world.buy).toHaveBeenCalledTimes(1);
 });
 
 it("shows other looks under the bar: bought and put on there, the goal stays", async () => {

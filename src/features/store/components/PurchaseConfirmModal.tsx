@@ -72,6 +72,8 @@ export function PurchaseConfirmModal({
 }: PurchaseConfirmModalProps) {
   const { t } = useLocale();
   const hidePrice = !price.trim();
+  // While the purchase is on its way the balance may already be the one after it.
+  const tooDear = !affordable && !isPending;
   return (
     <AnimatePresence>
       {open && (
@@ -138,11 +140,11 @@ export function PurchaseConfirmModal({
             )}
 
             {/* Buttons */}
-            {!affordable && SEASON_3_ENABLED && shortfall && shortfall.price > shortfall.coins ? (
+            {tooDear && SEASON_3_ENABLED && shortfall && shortfall.price > shortfall.coins ? (
               <div className="mt-5">
                 <CoinTopUp short={shortfall.price - shortfall.coins} coins={shortfall.coins} itemSlug={shortfall.slug} place={place} onLeave={onClose} />
               </div>
-            ) : !affordable ? (
+            ) : tooDear ? (
               <div className="mt-6">
                 <button
                   type="button"

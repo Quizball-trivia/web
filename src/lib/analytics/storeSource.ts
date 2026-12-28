@@ -23,7 +23,8 @@ let returnedNow: string[] = [];
 export function firstReturn(sessionId: string, outcome: string): boolean {
   const mark = `${sessionId}:${outcome}`;
   try {
-    returnedNow = window.sessionStorage.getItem(RETURNED_KEY)?.split(' ') ?? returnedNow;
+    // Both: a full storage still reads, but keeps nothing new.
+    returnedNow = [...new Set([...(window.sessionStorage.getItem(RETURNED_KEY)?.split(' ') ?? []), ...returnedNow])];
   } catch {
     // Storage blocked: remembered for this page view only.
   }

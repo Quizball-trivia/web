@@ -683,7 +683,7 @@ export function AvatarPicker({
                 </span>
                 <span className="text-[10px] uppercase tracking-[0.04em] text-white/50">{t('profile.purchase.coinsLabel')}</span>
               </div>
-              {SEASON_3_ENABLED && short > 0 && coins !== null ? (
+              {SEASON_3_ENABLED && short > 0 && coins !== null && !purchaseMutation.isPending ? (
                 <CoinTopUp short={short} coins={coins} itemSlug={pendingItem?.productSlug} place="customise"
                   onLeave={() => { setPendingPurchase(null); onOpenChange(false); }} />
               ) : (

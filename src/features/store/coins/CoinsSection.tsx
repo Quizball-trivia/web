@@ -361,7 +361,7 @@ function useShop() {
     return () => {
       here = false;
     };
-  }, [settled]);
+  }, [settled, wanted]);
 
   const confirm = async (choice: string | null) => {
     if (!pending || starting || refreshing || openNow.current !== pending) return;
