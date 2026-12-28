@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { partnerHostPattern } from "./src/features/partner/partnerHosts";
+import { OWN_PICTURE_HOSTS } from "./src/lib/images/pictureHosts";
 import { ADS_SITE_PREFIX, adsHostPattern } from "./src/features/ads-site/adsHosts";
 import { limitClientInitialRequests, startupRequestLimitEnabled } from "./scripts/lib/initial-request-limit";
 import { deferredShellChromeEnabled, optimizeWordShellStartup } from "./scripts/lib/deferred-shell-chrome";
@@ -120,7 +121,7 @@ const nextConfig: NextConfig = {
           ]
         : []),
       // Named projects, not *.supabase.co: anyone can open a project there and feed the optimizer their own files.
-      ...["lfbwhxvwubzeqkztghok.supabase.co", "nsdfiprfmhdqhbfxfwpv.supabase.co"].flatMap((hostname) => [
+      ...OWN_PICTURE_HOSTS.flatMap((hostname) => [
         {
           // Own Supabase storage (question/category images) — lets the
           // optimizer resize the stored 1440×1080 PNGs down to card size.
