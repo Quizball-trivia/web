@@ -179,9 +179,9 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   }, [awaiting]);
   // Points that came for a kick already behind the player are announced; on the kick itself the ball flies.
   const checksSeen = useRef<{ run: string; checks: readonly SkyShotCheck[] } | null>(null);
-  const [lateQueue, setLateQueue] = useState<ReadonlyArray<{ key: string; text: string; points: number }>>([]);
-  const latePoints = lateQueue[0] ?? null;
+  const [lateQueue, setLateQueue] = useState<ReadonlyArray<{ run: string; key: string; text: string; points: number }>>([]);
   const checksRun = run?.run.id;
+  const latePoints = lateQueue.find((late) => late.run === checksRun) ?? null;
   const kickOnScreen = view === "play" ? state?.kick : null;
   useEffect(() => {
     if (!checksRun) return;
@@ -189,13 +189,8 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
     checksSeen.current = { run: checksRun, checks };
     if (before?.run !== checksRun) return;
     const came = checks.filter((check) => check.points > 0 && check.kick !== kickOnScreen && before.checks.some((old) => old.status === "waiting" && old.kick === check.kick && old.text === check.text));
-    if (came.length > 0) setLateQueue((queue) => [...queue, ...came.map((check) => ({ key: `${check.kick}:${check.text}`, text: check.text, points: check.points }))]);
+    if (came.length > 0) setLateQueue((queue) => [...queue, ...came.map((check) => ({ run: checksRun, key: `${check.kick}:${check.text}`, text: check.text, points: check.points }))]);
   }, [checksRun, checks, kickOnScreen]);
-  useEffect(() => {
-    if (!latePoints) return;
-    const timer = window.setTimeout(() => setLateQueue((queue) => queue.slice(1)), LATE_POINTS_MS);
-    return () => window.clearTimeout(timer);
-  }, [latePoints]);
   const number = day ? puzzleNumber(SKY_SHOT_CALENDAR, day) : null;
 
   // The scene's code and the footballer model start loading at once, so the first prompt's clock is not spent on them.
@@ -251,6 +246,11 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   }, [justFinished, runId, owner]);
   const readyMoment = streakMoment && streakMoment.run === runId ? streakMoment.data : null;
   const momentOpen = momentRun !== null && momentRun === runId && readyMoment !== null;
+  useEffect(() => {
+    if (!latePoints || momentOpen) return;
+    const timer = window.setTimeout(() => setLateQueue((queue) => queue.filter((late) => late !== latePoints)), LATE_POINTS_MS);
+    return () => window.clearTimeout(timer);
+  }, [latePoints, momentOpen]);
   const closeMoment = () => {
     if (runId) markSeen(`finish:sky_shot:${runId}`);
     setMomentRun(null);

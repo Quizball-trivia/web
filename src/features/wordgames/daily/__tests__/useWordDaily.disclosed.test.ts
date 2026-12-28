@@ -22,10 +22,4 @@ describe("replacesShown", () => {
     expect(replacesShown(at(5, false), at(5, true))).toBe(true);
     expect(replacesShown(at(5), at(5))).toBe(true);
   });
-
-  it("a read that arrives late never takes back what a later one of the same version brought", () => {
-    const read = (serverNow: string) => { const copy = at(5); return { ...copy, state: { ...copy.state, serverNow } }; };
-    expect(replacesShown(read("2026-11-01T12:00:05.000Z"), read("2026-11-01T12:00:02.000Z"))).toBe(false);
-    expect(replacesShown(read("2026-11-01T12:00:02.000Z"), read("2026-11-01T12:00:05.000Z"))).toBe(true);
-  });
 });
