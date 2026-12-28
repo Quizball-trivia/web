@@ -219,7 +219,7 @@ export function useBuyZoneItem() {
         intentStore.set(key, requestId);
       }
       try {
-        const result = await noted(slug, apiFetch("post", "/api/v1/store/purchase-coins", { body: { productSlug: slug, requestId, ...(maxPrice !== undefined ? { maxPrice } : {}) } }), false);
+        const result = await noted(slug, apiFetch("post", "/api/v1/store/purchase-coins", { body: { productSlug: slug, requestId, ...(maxPrice !== undefined ? { maxPrice } : {}) } }));
         intentStore.clear(key);
         return result;
       } catch (error) {

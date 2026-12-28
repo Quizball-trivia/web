@@ -33,7 +33,7 @@ export async function createStoreCheckout(body: StoreCheckoutRequest) {
 
 /** `owner`: the account the buy window was opened for; the server refuses when another one is signed in by now. */
 export async function purchaseStoreWithCoins(body: StorePurchaseWithCoinsRequest, owner?: string) {
-  return noted(body.productSlug, apiFetch("post", "/api/v1/store/purchase-coins", { body, ...(owner ? { headers: expectedUserHeaders(owner) } : {}) }), body.productSlug.startsWith("avatar_"));
+  return noted(body.productSlug, apiFetch("post", "/api/v1/store/purchase-coins", { body, ...(owner ? { headers: expectedUserHeaders(owner) } : {}) }));
 }
 
 export async function getStoreWallet() {

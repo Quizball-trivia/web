@@ -179,7 +179,7 @@ export function FramesStoreSection() {
         })}
       </div>
       <PurchaseConfirmModal
-        open={!!pending}
+        open={!!pending && !owned.has(pending.def.id)}
         onClose={() => {
           if (!busy) setPending(null);
         }}

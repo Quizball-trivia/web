@@ -361,6 +361,8 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
     if (!result.ok) onError?.(BUY_ERROR[result.reason]);
     else trackItemPurchased(slugOf(buying), slugOf(buying), result.spent ?? price);
   };
+  // Theirs by now (bought a moment ago, or in a bundle): nothing left to sell.
+  const theirs = !!pending && ("bundle" in pending ? pending.bundle.items.every((id) => my.owns(pending.bundle.kind, id)) : my.owns(pending.kind, pending.item.id));
   const preview: ReactNode = !pending ? null : "bundle" in pending ? <BundlePreview bundle={pending.bundle} /> : pending.kind === "ball" ? (
     // You, a foot on the ball.
     <BallStance id={pending.item.id as BallStyle} className="w-[190px]" />
@@ -437,7 +439,7 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
       </SearchGroup>}
       </div>
       </div>
-      <PurchaseConfirmModal open={!!pending} onClose={() => setPending(null)} onConfirm={confirm}
+      <PurchaseConfirmModal open={!!pending && !theirs} onClose={() => setPending(null)} onConfirm={confirm}
         name={!pending ? "" : "bundle" in pending ? bundleName(pending.bundle, locale) : itemName(pending.kind, pending.item, locale)}
         price={price.toLocaleString()} priceInCoins affordable={coins === null || coins >= price} preview={preview}
         shortfall={pending && items.server && coins !== null ? { coins, price, slug: slugOf(pending) } : undefined} />

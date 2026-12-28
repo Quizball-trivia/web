@@ -157,7 +157,7 @@ export function StadiumsStoreSection() {
         })}
       </div>
       <PurchaseConfirmModal
-        open={!!pending}
+        open={!!pending && !owned.has(pending.id)}
         onClose={() => {
           if (!busy) setPending(null);
         }}
