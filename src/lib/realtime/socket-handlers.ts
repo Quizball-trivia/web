@@ -878,8 +878,9 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     const selfUserId = useRealtimeMatchStore.getState().selfUserId;
     auctionStore.setFromState(data, selfUserId);
   });
-  relayAuction2Patches(socket);
+  const isOldAuction2State = relayAuction2Patches(socket);
   socket.on('auction2:state', (data) => {
+    if (isOldAuction2State(data)) return;
     auctionStore.setFromAuction2State(data, useRealtimeMatchStore.getState().selfUserId);
   });
   // The result always goes to its own player; a match that ended while this tab was offline is asked about on reconnect.
