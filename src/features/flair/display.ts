@@ -4,7 +4,8 @@
  */
 
 import { countryLabel } from "@/features/leaderboard/boards";
-import { getClub } from "@/lib/clubs";
+import { loadFanClubs } from "@/hooks/useClub";
+import { fanClubsNow, getClub, needsFanClubs } from "@/lib/clubs";
 import { wlFramePlace } from "@/lib/avatars/frames";
 import type { AvatarCustomization } from "@/types/game";
 import type { BadgeSummary, ServerFrame, ServerTitle } from "./api";
@@ -63,7 +64,10 @@ export const gameName = (copy: FlairCopy, game: string) => (copy.games as Record
 function boardName(kind: string | undefined, key: string | undefined, locale: string): string {
   if (!key) return "";
   if (kind === "country") return countryLabel(key, locale);
-  return getClub(key)?.label ?? key;
+  // No component here to wait for the clubs without a crest: they are fetched for the next draw, and until then the id
+  // is written out ("al-ahly" → "Al Ahly").
+  if (needsFanClubs(key) && !fanClubsNow()) void loadFanClubs();
+  return getClub(key)?.label ?? key.replace(/^wl-/, "").split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
 }
 
 /** Display params: category ids get their name, games their name, boards their country or club. */

@@ -8,7 +8,7 @@ import { CardRig } from "@/features/card-animations/CardFigure";
 import { PORTRAIT_POSE } from "@/features/card-animations/moves";
 import { AvatarPreview } from '@/components/AvatarPreview';
 import { CountryFlag } from '@/components/CountryFlag';
-import { getClub } from '@/lib/clubs';
+import { useClub } from '@/hooks/useClub';
 import { cn } from '@/lib/utils';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -41,7 +41,7 @@ function FramedAvatar({
   const frameW = width;
   const frameH = Math.round(frameW * 1.58);
   const chipW = Math.round(frameW * 0.22);
-  const club = getClub(clubId ?? null);
+  const club = useClub(clubId);
 
   return (
     <div className={cn('relative', className)} style={{ width: frameW, height: frameH }}>
