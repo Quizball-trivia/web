@@ -2,9 +2,11 @@
 
 import type { ReactNode } from "react";
 import { ManualAdSlot } from '@/features/ads/ManualAdSlot';
+import { SponsorCardSlot } from '@/features/ads/sponsors/SponsorCards';
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { useAuthStore } from "@/stores/auth.store";
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { RANKED_V2_ENABLED, SEASON_3_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
 import { PlayModeScreen } from "@/features/play/PlayModeScreen";
@@ -30,6 +32,8 @@ import { logSocketDebug } from "@/lib/realtime/socket-client";
 import { MobileVerificationReminderExperiment } from "@/features/play/MobileVerificationReminderExperiment";
 import { RecapPlayCard } from "@/features/awards/season2/RecapPlayCard";
 import { useTrainingCompletion } from "@/features/training/hooks/useTrainingCompletion";
+
+const StoreNews = dynamic(() => import("@/features/store/news/StoreNews").then((m) => m.StoreNews), { ssr: false });
 
 /** The Play screen body, shared by /play (members) and the locale hubs (guests). */
 export function PlayHome({ intro, beforeFooter }: { intro?: ReactNode; beforeFooter?: ReactNode } = {}) {
@@ -196,6 +200,7 @@ export function PlayHome({ intro, beforeFooter }: { intro?: ReactNode; beforeFoo
     <div className="relative min-h-full overflow-clip">
       <div className="relative z-10">
         {!introBelowGames && intro}
+        <StoreNews />
         <PlayModeScreen
           playHomeNotice={<><MobileVerificationReminderExperiment /><RecapPlayCard /></>}
           initialMode={initialMode}
@@ -220,7 +225,7 @@ export function PlayHome({ intro, beforeFooter }: { intro?: ReactNode; beforeFoo
           rankedProfile={rankedProfile ?? null}
           rankedProfileLoading={rankedProfileLoading}
           beforeFooter={introBelowGames && intro ? <>{intro}{beforeFooter}</> : beforeFooter}
-          adSlot={<ManualAdSlot placement="lobby" />}
+          adSlot={<SponsorCardSlot position="home" fallback={<ManualAdSlot placement="lobby" />} />}
           trainingOffer={{ shouldOffer: shouldOfferTraining, onPlayTraining: startTraining, onSkip: skipTraining }}
           auctionTraining={{ shouldOffer: shouldOfferAuctionTraining, onPlay: startAuctionTraining, onSkip: skipAuctionTraining }}
         />

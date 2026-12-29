@@ -20,7 +20,7 @@ interface Player {
 type Outcome = "win" | "loss" | "draw" | "cancelled";
 
 /** Presentation only. The game owns the verdict (including forfeits), score units, review and ranked settlement. */
-export function ResultSeats({ seats, me, rival, youLabel, outcome, scores, heading, children }: {
+export function ResultSeats({ seats, me, rival, youLabel, outcome, scores, heading, emotes, children }: {
   seats: readonly Player[];
   me: number;
   rival: number;
@@ -28,6 +28,8 @@ export function ResultSeats({ seats, me, rival, youLabel, outcome, scores, headi
   outcome?: Outcome;
   scores?: readonly [ReactNode, ReactNode];
   heading?: string;
+  /** Over each player's head: what he says. */
+  emotes?: (side: "me" | "rival") => ReactNode;
   children?: ReactNode;
 }) {
   const winner = outcome === "win" ? me : outcome === "loss" ? rival : null;
@@ -53,10 +55,11 @@ export function ResultSeats({ seats, me, rival, youLabel, outcome, scores, headi
         <SeatFlairTitle flair={seat.flair} className="mt-1 justify-center rounded-full bg-black/55 px-2 py-[3px]" />
       </div>
     );
-    if (!seats[rival]?.friendId) return figure;
-    // Outside the figure, so a beaten rival's dimming never greys the button; both columns stay level at the top.
+    if (!seats[rival]?.friendId && !emotes) return figure;
+    // Outside the figure, so a beaten player's dimming never greys them; both columns stay level at the top.
     return (
-      <div className="min-w-0 self-start">
+      <div className="relative min-w-0 self-start">
+        {emotes && <div className={cn("pointer-events-none absolute inset-x-0 top-4 z-30", won ? "[--say-x:68%] [--say-y:-2px]" : "[--say-x:68%] [--say-y:6px]")}>{emotes(index === me ? "me" : "rival")}</div>}
         {figure}
         {index === rival && <SeatFriendButton friendId={seat.friendId} name={seat.name} className="mt-2" />}
       </div>

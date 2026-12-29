@@ -1,6 +1,7 @@
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { Auction2Seat, Auction2State } from '../types';
+import { ReactionButton } from '../components/Auction2RoomExtras';
+import { AUCTION2_REACTIONS, type Auction2ReactionKind, type Auction2Seat, type Auction2State } from '../types';
 import type { UseAuction2MatchResult } from '../useAuction2Match';
 
 vi.mock('@/contexts/LocaleContext', () => ({
@@ -211,13 +212,41 @@ describe('the league', () => {
 });
 
 describe('emotes', () => {
-  it('gives everybody the three faces and both words, unlocked', () => {
-    const { result, view } = show(league(30_000));
-    const emotes = [...view.container.querySelectorAll('[data-emote]')];
-    expect(emotes.map((el) => el.getAttribute('data-emote'))).toEqual(['applause', 'laugh', 'shock', 'overpaid', 'steal']);
-    expect(emotes.some((el) => el.hasAttribute('data-locked'))).toBe(false);
-    fireEvent.click(view.container.querySelector('[data-emote="overpaid"]')!);
-    expect(result.react).toHaveBeenCalledWith('overpaid');
+  const open = (place: 'auctionBid' | 'auctionTable' | 'auctionMatch', owned?: readonly Auction2ReactionKind[]) => {
+    const onReact = vi.fn();
+    const view = render(<ReactionButton onReact={onReact} owned={owned} place={place} matchId="m1" />);
+    fireEvent.click(view.container.querySelector('[data-emote-button]')!);
+    const kinds = (part: string) => [...document.querySelectorAll(`[data-emote-tray] ${part} [data-emote]`)].map((el) => el.getAttribute('data-emote'));
+    return { view, onReact, kinds, emote: (kind: string) => document.querySelector(`[data-emote-tray] [data-emote="${kind}"]`) as HTMLButtonElement };
+  };
+
+  it('gives everybody the faces and both words, bought or not', () => {
+    const free = open('auctionBid');
+    expect(free.kinds('[data-emote-quick]')).toEqual(['applause', 'laugh', 'shock', 'overpaid', 'steal']);
+    expect(document.querySelectorAll('[data-locked]')).toHaveLength(0);
+    fireEvent.click(free.emote('overpaid'));
+    expect(free.onReact).toHaveBeenCalledWith('overpaid');
+  });
+
+  it('keeps the words about a price to the bidding, and gives each place its own Dark Arts', () => {
+    const all = (place: 'auctionBid' | 'auctionTable' | 'auctionMatch') => {
+      const one = open(place, AUCTION2_REACTIONS);
+      const found = { row: one.kinds('[data-emote-quick]'), tray: one.kinds('') };
+      one.view.unmount();
+      return found;
+    };
+    expect(all('auctionBid').tray).toContain('too_broke');
+    expect(all('auctionMatch').row).toEqual(['applause', 'laugh', 'shock']);
+    expect(all('auctionMatch').tray).toContain('wake_keeper');
+    expect(all('auctionMatch').tray).not.toContain('too_broke');
+    expect(all('auctionTable').tray).toContain('all_that_money');
+  });
+
+  it('the league tells a match from the time between matches', () => {
+    const { view } = show(league(30_000), match(league(30_000), { own: { formation: '4-3-3', tactic: null, tacticReady: false, emotes: [...AUCTION2_REACTIONS] } }));
+    fireEvent.click(view.container.querySelector('[data-emote-button]')!);
+    const playing = view.container.querySelector('[data-testid="pitch"]') !== null;
+    expect(document.querySelector('[data-emote-tray]')!.getAttribute('data-emote-place')).toBe(playing ? 'auctionMatch' : 'auctionTable');
   });
 });
 

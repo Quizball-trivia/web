@@ -56,7 +56,7 @@ export function RankResultPanel({ result, locale, returnTo, className, animateRa
   const tierLabel = useTierLabel();
   const reduced = useReducedMotion() ?? false;
   if (result?.state === "unrated") return null;
-  const shell = cn("rounded-3xl border border-white/10 bg-white/5 px-5 py-4 text-center", className);
+  const shell = cn("rounded-3xl bg-white/[0.06] px-5 py-4 text-center", className);
   if (!result || result.state === "pending") {
     return (
       <div className={shell} data-rank-result="pending" aria-live="polite">
@@ -90,7 +90,7 @@ export function RankResultPanel({ result, locale, returnTo, className, animateRa
     </div>
   );
   return (
-    <motion.div className={cn(shell, "relative overflow-hidden bg-gradient-to-b from-white/5 to-transparent", result.result === "win" ? "border-brand-green/40" : result.result === "loss" ? "border-brand-red-rust/40" : "border-brand-yellow/30")} data-rank-result="settled" aria-live="polite"
+    <motion.div className={cn(shell, "relative overflow-hidden bg-gradient-to-b from-white/[0.07] to-white/[0.02]")} data-rank-result="settled" aria-live="polite"
       initial={reduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
       {!result.placed && placement && (
         <>

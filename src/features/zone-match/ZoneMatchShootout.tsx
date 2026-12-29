@@ -11,6 +11,7 @@ import { useMemo } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { PenaltyHUD } from '@/features/possession/components/PenaltyHUD';
 import { cn } from '@/lib/utils';
+import { useSideways } from '@/hooks/useSideways';
 import { useDesktop } from './ZoneMatchCards';
 import { drawEveryFrame } from './zoneMatch.motion';
 import { FLAT_PITCH_SHARE, ZoneMatchFlatPitch } from './ZoneMatchFlatPitch';
@@ -18,9 +19,10 @@ import { useWebGL } from './zoneMatch3d.webgl';
 import { ZoneMatch3D } from './ZoneMatch3D';
 import { PointsFlight, useAnswerPoints } from './ZoneMatchPointsFlight';
 import { hudSeatAvatars } from './ZoneMatchSeatBadge';
-import { FitHeight, McqPanel, penaltyRound, PHONE_PLAYER_BAND, SPLIT_GAP, STEP_CARD_BG, stepSecondsLeft, useBoxHeight, useBoxSize, type ZoneMatchSeat } from './ZoneMatchStage';
+import { FitHeight, McqPanel, penaltyRound, PHONE_PLAYER_BAND, SIDEWAYS_CARD, SPLIT_GAP, STEP_CARD_BG, stepSecondsLeft, useBoxHeight, useBoxSize, type ZoneMatchSeat } from './ZoneMatchStage';
 import { SHOOTOUT_BATTLE_MS, type MatchState } from './zoneMatch.machine';
 import { isSuddenDeath, shootoutGoals } from './zoneMatch.shootout';
+import { shootoutMirrored } from './emotePlace';
 import { otherZoneSide, type BattleOutcome, type Possession, type ZoneSide as DuelSide } from './zoneMatch.rules';
 import { fill } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
@@ -29,8 +31,6 @@ import { useZoneTime, ZoneNow, ZoneTime } from './zoneMatch.clock';
 /** Between the HUD and the question's space: the "You shoot" line, over the stand behind the players. */
 const ROLE_BAND = 40;
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 800 } as const;
-/** The scene's side that attacks the shootout's goal: whoever shoots stands there. */
-const slotFor = (goal: 'left' | 'right'): DuelSide => (goal === 'right' ? 'player' : 'opponent');
 const swapSide = (side: DuelSide) => otherZoneSide(side);
 
 /** What the open question (four long answers stacked) takes below the 2D pitch, leaving a short screen a strip of it. */
@@ -50,7 +50,6 @@ export function sceneState(full: MatchState, swap: boolean): MatchState {
     !o ? null : o.kind === 'goal' ? { ...o, scorer: swapSide(o.scorer), next: pos(o.next) } : { ...o, next: pos(o.next) } as BattleOutcome;
   return { ...state, possession: pos(state.possession), outcomeFrom: state.outcomeFrom ? pos(state.outcomeFrom) : null, outcome: out(state.outcome) };
 }
-
 
 export function ZoneMatchShootout({
   state,
@@ -79,7 +78,7 @@ export function ZoneMatchShootout({
   const goals = shootoutGoals(so.kicks);
   const attempts = (side: DuelSide) => so.kicks.filter((k) => k.shooter === side).map((k) => (k.result === 'goal' ? ('goal' as const) : ('miss' as const)));
   const secondsLeft = (t: number) => stepSecondsLeft(state, t) ?? 0;
-  const swap = shooter !== slotFor(so.goal);
+  const swap = shootoutMirrored(state);
   const scene = useMemo(() => sceneState(state, swap), [state, swap]);
 
   const kickKey = mcq?.key ?? 0;
@@ -92,17 +91,19 @@ export function ZoneMatchShootout({
   const showQuestion = (so.step === 'mcq' || so.step === 'battle') && mcq;
   // As in the match: on a desktop the players stand either side of the question card, on a phone above it.
   const desktop = useDesktop();
+  const sideways = useSideways();
+  const [hudRef, hudHeight] = useBoxHeight<HTMLDivElement>();
   const [areaRef, areaHeight] = useBoxHeight<HTMLDivElement>();
   const [cardRef, cardHeight, cardWidth] = useBoxSize<HTMLDivElement>();
   const insets = useMemo(
     () => ({
-      top: 96,
-      bottom: showQuestion && !desktop ? (cardHeight ? cardHeight + 16 : 300) : 0,
+      top: sideways ? hudHeight : 96,
+      bottom: showQuestion && !desktop && !sideways ? (cardHeight ? cardHeight + 16 : 300) : 0,
       left: 0,
-      right: 0,
+      right: showQuestion && sideways ? cardWidth + 16 : 0,
       split: showQuestion && desktop && cardWidth ? cardWidth / 2 + SPLIT_GAP : 0,
     }),
-    [showQuestion, desktop, cardHeight, cardWidth],
+    [showQuestion, desktop, sideways, hudHeight, cardHeight, cardWidth],
   );
   const youShoot = shooter === 'player';
   // Devices without 3D take the kicks on the ranked quiz's 2D pitch (beside the question on a desktop, above it on a phone).
@@ -130,11 +131,11 @@ export function ZoneMatchShootout({
           insets={insets}
           moment={null}
           swapSides={swap}
-          fallback={<ZoneMatchFlatPitch pitch={flatPitch} top={insets.top} bottom={showQuestion && !desktop ? flatQuestionPx() : 0} beside={desktop} />}
+          fallback={<ZoneMatchFlatPitch pitch={flatPitch} top={insets.top} bottom={showQuestion && !desktop && !sideways ? flatQuestionPx() : 0} beside={desktop || sideways} />}
         />
       </div>
 
-      <div className="absolute inset-x-0 top-0 z-20 mx-auto max-w-3xl pt-2">
+      <div ref={hudRef} className="absolute inset-x-0 top-0 z-20 mx-auto max-w-3xl pt-2">
         <ZoneTime select={secondsLeft} now={now}>{(timeLeft) => (
           <PenaltyHUD
             penaltyPlayerScore={goals.player}
@@ -165,8 +166,8 @@ export function ZoneMatchShootout({
       {/* Who's shooting this kick. */}
       <AnimatePresence>
         {so.step === 'mcq' && (
-          <motion.div key={`role-${kickKey}`} className="absolute inset-x-0 top-[104px] z-20 flex justify-center" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            <span className={cn('rounded-full px-4 py-1.5 text-xs uppercase tracking-wider shadow-lg', youShoot ? 'bg-brand-blue' : 'bg-brand-red-soft')} style={poppins}>
+          <motion.div key={`role-${kickKey}`} className={cn('absolute z-20 flex', sideways ? 'left-16' : 'inset-x-0 top-[104px] justify-center')} style={sideways ? { top: hudHeight + 4 } : undefined} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+            <span className={cn('px-4 py-1.5 uppercase shadow-lg', sideways ? 'max-w-[calc(48vw-5.5rem)] rounded-2xl text-[10px] leading-tight' : 'rounded-full text-xs tracking-wider', youShoot ? 'bg-brand-blue' : 'bg-brand-red-soft')} style={poppins}>
               {youShoot ? c.shootout.youShoot : fill(c.shootout.themShoot, { name: opponent.name })}
             </span>
           </motion.div>
@@ -177,16 +178,16 @@ export function ZoneMatchShootout({
       {showQuestion && (
         <div
           ref={areaRef}
-          className={cn('pointer-events-none absolute inset-x-0 bottom-0 top-[136px] z-20 flex flex-col px-3 pb-4', desktop ? 'justify-center' : 'justify-end')}
-          style={flat && desktop ? { left: FLAT_PITCH_SHARE } : undefined}
+          className={cn('pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col', sideways ? 'px-2 pb-2 pt-1' : 'top-[136px] px-3 pb-4', desktop || sideways ? 'justify-center' : 'justify-end')}
+          style={{ ...(flat && desktop ? { left: FLAT_PITCH_SHARE } : {}), ...(sideways ? { top: hudHeight } : {}) }}
         >
           {/* The match's own question card, so the answers read the same over the grass. */}
           <motion.div
             key={kickKey}
             ref={cardRef}
             className={cn(
-              'pointer-events-auto mx-auto max-h-full w-full overflow-y-auto overscroll-contain rounded-[26px] border border-white/10 shadow-[0_18px_50px_rgba(0,0,0,0.5)] backdrop-blur-md',
-              desktop && !flat ? 'max-w-[min(576px,calc(100vw-480px))]' : 'max-w-xl',
+              'pointer-events-auto max-h-full w-full overflow-y-auto overscroll-contain rounded-[26px] border border-white/10 shadow-[0_18px_50px_rgba(0,0,0,0.5)] backdrop-blur-md',
+              sideways ? SIDEWAYS_CARD : desktop && !flat ? 'mx-auto max-w-[min(576px,calc(100vw-480px))]' : 'mx-auto max-w-xl',
             )}
             style={{ background: STEP_CARD_BG }}
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
@@ -194,7 +195,7 @@ export function ZoneMatchShootout({
             transition={{ duration: 0.25, ease: 'easeOut' }}
             data-zm-step-card
           >
-            <FitHeight max={Math.max(0, areaHeight - 16 - (desktop ? 0 : PHONE_PLAYER_BAND - ROLE_BAND))}>
+            <FitHeight max={Math.max(0, areaHeight - 16 - (desktop || sideways ? 0 : PHONE_PLAYER_BAND - ROLE_BAND))}>
               <div className="px-1 py-2 sm:px-4">
                 <ZoneNow now={now}>
                   {(t) => <McqPanel state={state} mcq={mcq} now={t} revealed={so.step !== 'mcq'} timeLeft={secondsLeft(t)} onAnswer={onAnswer} opponentName={opponent.name} opponentAnswered={opponentAnswered} />}

@@ -348,7 +348,7 @@
   .rankSlot:first-child .rate { margin-top: 0; }
   .rankSlot:first-child :is(.rate, em, .format) { max-width: 65%; }
   .rankSlot:first-child .rk > span:not(.rankClip) { gap: 6px; }
-  .rankSlot:not(:first-child) .rk { height: 174px; }
+  .rankSlot:not(:first-child) .rk { height: 158px; }
   .rankSlot:not(:first-child) .rk > span:not(.rankClip) {
     inset: 11px 8px 8px 11px;
     gap: 5px;
@@ -387,9 +387,50 @@
   display: grid;
   gap: 12px;
 }
-.fr > span {
-  position: static;
+.frMain {
+  color: inherit;
+  text-decoration: none;
+}
+/* The whole card opens the rooms page; the two buttons sit above that link. */
+.frMain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.frMain > span {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
   gap: 5px;
+}
+.frActions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.frActions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: 99px;
+  background: #fff4da;
+  color: #101d39;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-decoration: none;
+}
+.frActions a + a {
+  background: #0a2bb8;
+  color: #fff4da;
+  box-shadow: inset 0 0 0 1px #ffffff40;
+}
+.frActions svg {
+  flex: none;
 }
 .fr b {
   font-size: min(26px, 6.2cqw);
@@ -400,29 +441,183 @@
   line-height: 1.3;
   font-weight: 600;
 }
-a.fr {
-  min-height: 112px;
-  text-decoration: none;
-  cursor: pointer;
+.fr:has(.frMain:focus-visible) {
+  outline: 3px solid var(--yel);
+  outline-offset: 2px;
 }
+.frMain:focus-visible {
+  outline: none;
+}
+/* "Play" on a ranked card: the one yellow button of the row, straight into a match for members. */
+.playNow {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 14px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 17px;
+  border-radius: 99px;
+  background: var(--yel);
+  color: #10183a;
+  box-shadow: 0 3px 0 #0000004d;
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.frame button.playNow {
+  background: var(--yel);
+  color: #10183a;
+}
+.rankSlot .playNow svg {
+  flex: none;
+  color: inherit;
+}
+.playNow:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0000004d;
+}
+/* The gameplay preview covers the card; the button waits under it. */
+.rankSlot:has(.rankClip) .playNow {
+  opacity: 0;
+}
+/* A visitor's first card: the one game that starts without an account. */
+.lead {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 6px;
+  min-height: 188px;
+  margin-bottom: 12px;
+  padding: 13px 16px 12px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(105deg, #493222, #142038 58%);
+  box-shadow: inset 0 0 0 1px #92c1ff26;
+}
+.leadArt {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: min(58%, 330px);
+  background: url("/assets/play-redesign/matchday/flat/longshot.webp") 60% center / cover;
+  mask-image: linear-gradient(90deg, transparent, black 46%);
+}
+.lead:dir(rtl) .leadArt {
+  mask-image: linear-gradient(270deg, transparent, black 46%);
+}
+.leadTag {
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: #ffc140;
+  color: #10183a;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+.lead b {
+  max-width: 62%;
+  margin-top: 3px;
+  color: #fff4da;
+  font-size: clamp(24px, 7.2cqw, 40px);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: skewX(-8deg);
+  transform-origin: left bottom;
+}
+.lead p {
+  max-width: 58%;
+  color: #dbe4f7;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.frame button.leadPlay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 176px;
+  min-height: 48px;
+  margin-top: auto;
+  padding: 0 26px;
+  border-radius: 99px;
+  background: var(--yel);
+  color: #10183a;
+  box-shadow: 0 4px 0 #0000004d;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.frame button.leadPlay:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #0000004d;
+}
+.lead small {
+  color: #c5d4f4;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+/* The daily banner under the ranked games and the friendly card. */
+.dailyRow {
+  margin-top: 12px;
+}
+
 @container play (max-width:859px) {
-  /* Any favourite can lead the row. Place its illustration beside the title. */
+  /* Kick Off leads the row at full width. Place its illustration beside the title. */
   .rankSlot:first-child {
     grid-column: 1/-1;
   }
   .rankSlot:first-child .rk {
-    height: 138px;
+    height: 128px;
   }
   .rankSlot:first-child .rk > span:not(.rankClip) {
-    justify-content: center;
     inset-inline-start: 5%;
   }
+  .rankSlot:first-child .playNow {
+    inset-inline-start: 5%;
+  }
+  .rankSlot:not(:first-child) .playNow {
+    inset-inline-start: 11px;
+    bottom: 11px;
+    height: 34px;
+    padding: 0 15px;
+    font-size: 13px;
+  }
+  /* Win rates stay on the game's page: a phone card holds the name, the rank and Play. */
+  .rate {
+    display: none;
+  }
+  .body .rankedHeading {
+    margin: 2px 2px 8px;
+    font-size: 19px;
+  }
+  .fr {
+    gap: 9px;
+    padding: 12px 14px;
+  }
   .rankSlot:first-child .format { font-size: clamp(10px, 3.2cqw, 12px); max-width: 62%; }
+  /* The title stops growing at 34px: taller, it would push the format chip into the Play button on wide phones and tablets. */
   .rankSlot:first-child .rk b {
-    font-size: min(40px, 8.8cqw);
+    font-size: min(34px, 8.8cqw);
   }
   .rankSlot:first-child .rk[data-play-card="mini-football-grid"] b {
-    font-size: min(40px, 7.3cqw);
+    font-size: min(34px, 7.3cqw);
   }
   .rankSlot:first-child .rk::before {
     left: auto;
@@ -447,7 +642,7 @@ a.fr {
     background-position: center calc(50% - 12px);
     mask-image: linear-gradient(transparent, black 14%), linear-gradient(90deg, transparent, black 10%);
   }
-  .fr > span {
+  .frMain > span {
     width: 66%;
   }
   .fr:dir(rtl)::before {
@@ -546,14 +741,14 @@ a.fr {
 }
 @media (hover: hover) {
   button.rk:hover:not(:has(.rankClip)),
-  a.fr:hover,
+  .fr:hover,
   .gc:hover:not(:has(.clip)),
   button.skyc:hover {
     filter: brightness(1.07);
   }
 }
 
-@container play (min-width:525px) and (max-width:859px) {
+@container play (max-width:859px) {
   .lib {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -575,15 +770,30 @@ a.fr {
   .body .rk b {
     font-size: 3.26cqw;
   }
+  /* The copy stops above the Play button; the win rate sits just over it. */
   .body .rankSlot .rk > span:not(.rankClip) {
     inset-inline-start: 17px;
     top: 17px;
+    bottom: 66px;
+  }
+  .body .playNow {
+    inset-inline-start: 17px;
+    bottom: 16px;
+    height: 40px;
+    padding: 0 22px;
+    font-size: 15px;
+  }
+  .body .rankSlot:has(.strip) .playNow {
+    bottom: 78px;
+  }
+  .body .rankSlot:has(.strip) .rk > span:not(.rankClip) {
+    bottom: 128px;
   }
 
   .body .rk[data-play-card="match"]::before { background-size: 111%; }
   .body .fr {
     padding: 16px;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto 1fr auto;
     gap: 0;
   }
   .body .fr b {
@@ -602,6 +812,34 @@ a.fr {
     background-size: 78% auto;
     background-position: center 49%;
     mask-image: linear-gradient(transparent, black 12%, black 82%, transparent);
+  }
+  .body .frActions {
+    grid-row: 3;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .body .frActions a {
+    justify-content: center;
+    min-height: 40px;
+    font-size: 14px;
+  }
+  .lead {
+    min-height: 236px;
+    padding: 24px 28px 22px;
+    gap: 9px;
+  }
+  .lead p {
+    font-size: 16px;
+  }
+  .lead small {
+    font-size: 13px;
+  }
+  .frame button.leadPlay {
+    min-height: 54px;
+    font-size: 18px;
+  }
+  .dailyRow {
+    margin-top: 16px;
   }
   .body .lib {
     grid-template-columns: repeat(5, 1fr);
@@ -888,7 +1126,15 @@ a.fr {
 .bars i { flex: 1; height: 6px; border-radius: 9px; background: #ffffff38; }
 .bars i[data-on] { background: var(--yel); }
 .plainFormat { font-size: 12px; font-weight: 700; line-height: 1.3; }
+/* Wide phones and tablets: the first card is a little taller, so its chip and its Play button keep a gap. */
+@container play (min-width: 480px) and (max-width: 859px) {
+  .rankSlot:first-child .rk { height: 142px; }
+}
 @container play (max-width: 859px) {
+  .rankSlot:first-child .rk:has(.strip) { height: 164px; }
+  .rankSlot:first-child:has(.strip) .playNow { bottom: 58px; }
+  .rankSlot:not(:first-child) .rk:has(.strip) { height: 196px; }
+  .rankSlot:not(:first-child):has(.strip) .playNow { bottom: 74px; }
   .rankSlot:first-child .rk:has(.strip) > span:not(.rankClip) { bottom: 47px; }
   .rankSlot:first-child .strip { padding-inline: 5%; }
   .rankSlot:first-child .rk[data-play-card]:has(.strip)::before { bottom: 40px; width: 126px; }
@@ -911,4 +1157,49 @@ a.fr {
   .bars i { height: 8px; }
   .plainFormat { font-size: clamp(12px, 1.18cqw, 14px); }
   .body .rk[data-play-card]:has(.strip)::before { bottom: 26px; }
+}
+
+/* Phones: three small tiles a row (picture and name), so the whole list is two screens, not five. A tile says only
+   that today's round is done; "new today" on every tile said nothing. */
+@container play (max-width:524px) {
+  .lib {
+    gap: 8px;
+  }
+  .lib .gc {
+    border-radius: 12px;
+    padding-bottom: 9px;
+  }
+  .lib .pic {
+    aspect-ratio: 1.5;
+    margin-bottom: 7px;
+  }
+  .lib .pic img {
+    border-radius: 12px 12px 0 0;
+  }
+  .lib .gc b {
+    padding: 0 8px;
+    font-size: 11.5px;
+    line-height: 1.2;
+  }
+  .lib .desc,
+  .lib .gc small {
+    display: none;
+  }
+  .lib .dailyBadge:not([data-done]) {
+    display: none;
+  }
+  .lib .dailyBadge {
+    top: 5px;
+    inset-inline-start: 5px;
+    padding: 3px;
+    border-radius: 99px;
+  }
+  .lib .badgeText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }

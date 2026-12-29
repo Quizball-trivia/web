@@ -31,7 +31,7 @@ it("saves the look to the account and the live player", async () => {
   api.updateMe.mockResolvedValue({ id: "a", avatar_url: null, avatar_customization: { base: "look" } });
   const { result } = renderHook(() => useSaveAvatar());
   await expect(result.current("look")).resolves.toBe(true);
-  expect(api.updateMe).toHaveBeenCalledWith({ avatar_url: null, avatar_customization: { base: "look" } });
+  expect(api.updateMe).toHaveBeenCalledWith({ avatar_url: null, avatar_customization: { base: "look" } }, undefined, "a");
   expect(player.updateStats).toHaveBeenCalledWith({ avatarCustomization: { base: "look" } });
   expect(state.setAuthenticated).toHaveBeenCalledWith({ id: "a", avatar_url: null, avatar_customization: { base: "look" } });
   expect(toasts.success).toHaveBeenCalledWith("profile.avatarUpdated");

@@ -7,7 +7,7 @@
  */
 
 import { fitTitle } from '@/lib/fitTitle';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { SeatFriendButton } from '@/features/online-kit/SeatFriendButton';
 import { AnimatedCounter } from '@/features/game/results/AnimatedCounter';
@@ -16,6 +16,7 @@ import { useZoneLoadouts } from './zoneMatch.loadouts';
 import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import { FutCard, type FormResult, type FutReaction, type FutSeat } from './ZoneMatchFutCard';
 import { CELEBRATION_LIST, CLASSIC_CELEBRATION, type Celebration } from './zoneMatch.celebrations';
+import { cn } from '@/lib/utils';
 import { useZoneCopy } from './useZoneCopy';
 
 const HEADING_COLOR = { won: '#22C55E', draw: '#FACC15', lost: '#FB3101' } as const;
@@ -72,6 +73,7 @@ export function FullTimeCards({
   pens = null,
   countsForm,
   friendId,
+  emotes,
 }: {
   player: FutSeat;
   opponent: FutSeat;
@@ -88,6 +90,8 @@ export function FullTimeCards({
   countsForm: boolean;
   /** The rival's account, for "Add friend" under their card. */
   friendId?: string | null;
+  /** Over each player's head: what he says. */
+  emotes?: (side: 'me' | 'rival') => ReactNode;
 }) {
   const { c } = useZoneCopy();
   const [ref, width] = useWidth();
@@ -110,7 +114,13 @@ export function FullTimeCards({
     const won = winner === side;
     const lost = winner !== null && !won;
     return (
-      <div className="flex flex-col items-center self-start pt-8 md:pt-10" data-zm-ft-card={side} data-zm-ft-result={won ? 'won' : lost ? 'lost' : 'draw'}>
+      <div className="relative flex flex-col items-center self-start pt-8 md:pt-10" data-zm-ft-card={side} data-zm-ft-result={won ? 'won' : lost ? 'lost' : 'draw'}>
+        {/* Right beside the player's mouth/cheek: clear of the crown on top and close to the face. */}
+        {emotes && (
+          <div className={cn('pointer-events-none absolute inset-x-0 top-8 z-30 md:top-10', won ? (row ? '[--say-x:66%] [--say-y:-6px]' : '[--say-x:68%] [--say-y:-10px]') : (row ? '[--say-x:66%] [--say-y:10px]' : '[--say-x:68%] [--say-y:6px]'))}>
+            {emotes(side === 'player' ? 'me' : 'rival')}
+          </div>
+        )}
         <motion.div
           className="relative"
           initial={{ opacity: 0, x: side === 'player' ? -40 : 40 }}

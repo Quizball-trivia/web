@@ -45,6 +45,7 @@ import {
   type NumericDuel,
   unusedCategories,
 } from './zoneMatch.machine';
+import { useSideways } from '@/hooks/useSideways';
 import { CardClash, useDesktop } from './ZoneMatchCards';
 import { useWebGL } from './zoneMatch3d.webgl';
 import { drawEveryFrame } from './zoneMatch.motion';
@@ -97,6 +98,8 @@ export const STEP_CARD_BG = 'rgba(10,19,28,0.86)';
 export const SPLIT_GAP = 24;
 /** Phone: the band above the card kept for the players (the card's contents shrink rather than cover them). */
 export const PHONE_PLAYER_BAND = 150;
+/** A phone held sideways: the step's card on the right, the players in what is left of it. */
+export const SIDEWAYS_CARD = 'ml-auto mr-0 max-w-[min(430px,52vw)]';
 /** Sky shot: the share of the screen height kept above the players for the balls' flight. */
 const SKY_SHARE = 0.42;
 /** Between the sky shot's result box and the launch line: a ball on the line and the label under it. */
@@ -281,13 +284,14 @@ export function ZoneMatchStage({
   // Desktop (and tablet landscape): the card floats between the players, one each side. Phone: the players stand in the
   // band under the HUD and the card floats below them, over the hand.
   const desktop = useDesktop();
+  const sideways = useSideways();
   const flat = useWebGL() === false;
   const pitch = useMemo(() => hudModel(null).pitchProps, [hudModel]);
   const [hudRef, hudHeight] = useBoxHeight<HTMLDivElement>();
   // A notice moves only the result title down: the question card must not jump under a finger.
   const [noticeRef, noticeHeight] = useBoxHeight<HTMLDivElement>();
   const [titleRef, titleHeight] = useBoxHeight<HTMLDivElement>();
-  const [resultRef, resultHeight] = useBoxHeight<HTMLDivElement>();
+  const [resultRef, resultHeight, resultWidth] = useBoxSize<HTMLDivElement>();
   const [verdictRef, verdictHeight] = useBoxHeight<HTMLDivElement>();
   const [areaRef, areaHeight] = useBoxHeight<HTMLDivElement>();
   const [cardRef, cardHeight, cardWidth] = useBoxSize<HTMLDivElement>();
@@ -299,14 +303,16 @@ export function ZoneMatchStage({
         ? // The players just above the result box, as big as without it, the sky above them.
           { top: hudHeight + Math.max(0, Math.round(window.innerHeight * SKY_SHARE) - verdictHeight), bottom: verdictHeight, left: 0, right: 0 }
         : showResult || !overlayOpen
-        ? { top: hudHeight + (showResult ? titleHeight + RESULT_TITLE_GAP : 0), bottom: showResult ? resultHeight : 0, left: 0, right: 0 }
+        ? { top: hudHeight + (showResult ? titleHeight + RESULT_TITLE_GAP : 0), bottom: showResult && !sideways ? resultHeight : 0, left: 0, right: showResult && sideways ? resultWidth + 8 : 0 }
+        : sideways
+          ? { top: hudHeight, bottom: 0, left: 0, right: cardWidth ? cardWidth + 16 : 0, both: true }
         : desktop
           ? { top: hudHeight, bottom: 0, left: 0, right: 0, split: cardWidth ? cardWidth / 2 + SPLIT_GAP : 0 }
           : { top: hudHeight, bottom: cardHeight ? cardHeight + 16 : 0, left: 0, right: 0, both: true },
-    [skyShot, verdictHeight, showResult, overlayOpen, hudHeight, titleHeight, resultHeight, desktop, cardWidth, cardHeight],
+    [skyShot, verdictHeight, showResult, overlayOpen, hudHeight, titleHeight, resultHeight, resultWidth, desktop, sideways, cardWidth, cardHeight],
   );
   // The card's contents shrink to fit: on desktop the space between the HUD and the hand; on a phone that less the band.
-  const cardMax = Math.max(0, areaHeight - 16 - (desktop ? 0 : PHONE_PLAYER_BAND));
+  const cardMax = Math.max(0, areaHeight - 16 - (desktop || sideways ? 0 : PHONE_PLAYER_BAND));
 
   const clearStep = state.battleStep === 'cards' || state.battleStep === 'reveal';
   const overlayStyle: CSSProperties & { '--party-dock-height': string } = {
@@ -326,7 +332,7 @@ export function ZoneMatchStage({
           opponent={opponent}
           insets={insets}
           moment={moment}
-          fallback={<ZoneMatchFlatPitch pitch={pitch} top={hudHeight} bottom={insets.bottom} beside={desktop} />}
+          fallback={<ZoneMatchFlatPitch pitch={pitch} top={hudHeight} bottom={insets.bottom} beside={desktop || sideways} />}
         />
       </div>
 
@@ -363,15 +369,15 @@ export function ZoneMatchStage({
             data-zm-sheet={state.battleStep}
           >
             <div className="shrink-0" style={{ height: hudHeight }} aria-hidden />
-            <div ref={areaRef} className={cn('flex min-h-0 flex-1 flex-col px-4 py-2', desktop ? 'justify-center' : 'justify-end')}>
+            <div ref={areaRef} className={cn('flex min-h-0 flex-1 flex-col py-2', sideways ? 'px-2' : 'px-4', desktop || sideways ? 'justify-center' : 'justify-end')}>
               <motion.div
                 ref={cardRef}
                 className={cn(
-                  'pointer-events-auto mx-auto max-h-full w-full overflow-y-auto overscroll-contain rounded-[26px]',
+                  'pointer-events-auto max-h-full w-full overflow-y-auto overscroll-contain rounded-[26px]',
                   // The playstyle pick floats on the pitch (see-through); the other steps sit on a card.
                   clearStep ? '' : 'border border-white/10 shadow-[0_18px_50px_rgba(0,0,0,0.5)] backdrop-blur-md',
                   // Desktop: narrower on narrow screens, so the players beside it keep room (the camera fits the rest).
-                  desktop ? 'max-w-[min(600px,calc(100vw-480px))]' : 'max-w-[600px]',
+                  sideways ? SIDEWAYS_CARD : desktop ? 'mx-auto max-w-[min(600px,calc(100vw-480px))]' : 'mx-auto max-w-[600px]',
                 )}
                 style={{ background: clearStep ? 'transparent' : STEP_CARD_BG }}
                 initial={{ y: 24, scale: 0.97 }}
@@ -476,6 +482,7 @@ export function ZoneMatchStage({
             top={hudHeight + noticeHeight + RESULT_TITLE_GAP}
             titleRef={titleRef}
             panelRef={resultRef}
+            sideways={sideways ? resultWidth + 8 : null}
             attacks={state.outcome.roundOver ? { player: attacksLeft(state, 'player'), opponent: attacksLeft(state, 'opponent') } : null}
             tiebreak={Boolean(state.numeric?.result)}
           />
@@ -814,6 +821,7 @@ export function numericLightsOut(state: MatchState, now: number): boolean {
 export function NumericPanel({ numeric, dark, opponentName, opponentGuessed = false, onGuess }: { numeric: NumericDuel; dark: boolean; opponentName: string; opponentGuessed?: boolean; onGuess: (value: number) => void }) {
   const { locale } = useLocale();
   const { c } = useZoneCopy();
+  const sideways = useSideways();
   return (
     <div className="relative flex flex-col gap-2">
       <div className="flex flex-col gap-2">
@@ -834,6 +842,7 @@ export function NumericPanel({ numeric, dark, opponentName, opponentGuessed = fa
         locked={numeric.guesses.player.value !== null}
         disabled={dark}
         compact
+        low={sideways}
         onSubmit={onGuess}
       />
       {/* Short screens: the pad needs the room; the reveal says who locked in. */}
@@ -885,6 +894,7 @@ export function McqPanel({
   opponentAnswered?: boolean;
 }) {
   const { c } = useZoneCopy();
+  const sideways = useSideways();
   const opponentName = opponentNameProp ?? c.common.opponent;
   const sabotage = sabotageOn(state, 'player');
   const dark = !revealed && sabotage.includes('floodlight-failure') && now < mcq.startedAt + FLOODLIGHT_MS;
@@ -1016,6 +1026,7 @@ export function McqPanel({
           transition={{ duration: 0.28, ease: 'easeOut' }}
         >
           <PossessionQuestionPanel
+            compact={sideways}
             phase={revealed ? 'reveal' : 'playing'}
             isPenaltyPhase={false}
             isShotPhase={false}
@@ -1470,6 +1481,7 @@ function ResultOverlay({
   panelRef,
   attacks,
   tiebreak,
+  sideways,
 }: {
   outcome: BattleOutcome;
   from: Possession;
@@ -1487,6 +1499,8 @@ function ResultOverlay({
   attacks: { player: number; opponent: number } | null;
   /** Both were right and the number question settled it. */
   tiebreak: boolean;
+  /** A phone held sideways: the panel stands on the right, this wide; the title is over what is left of it. */
+  sideways: number | null;
 }) {
   const { c } = useZoneCopy();
   const last = !!attacks && attacks.player + attacks.opponent === 0;
@@ -1496,7 +1510,7 @@ function ResultOverlay({
       <motion.div
         ref={titleRef}
         className="pointer-events-none fixed inset-x-0 z-[35] flex justify-center px-4"
-        style={{ top }}
+        style={{ top, ...(sideways === null ? {} : { right: sideways }) }}
         initial={{ opacity: 0, scale: 0.6, y: -12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, y: -16, transition: { duration: 0.2 } }}
@@ -1511,7 +1525,9 @@ function ResultOverlay({
 
       <motion.div
         ref={panelRef}
-        className="fixed inset-x-0 bottom-0 z-[35] mx-auto max-w-[680px] rounded-t-[28px] border-x border-t border-white/10 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 text-center text-white shadow-[0_-12px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+        className={cn('fixed z-[35] border-white/10 pt-3 text-center text-white shadow-[0_-12px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl', sideways === null
+          ? 'inset-x-0 bottom-0 mx-auto max-w-[680px] rounded-t-[28px] border-x border-t px-4 pb-[calc(env(safe-area-inset-bottom)+12px)]'
+          : 'bottom-2 right-2 w-[min(17rem,34vw)] rounded-[22px] border px-3 pb-3')}
         style={{ background: SHEET_BG }}
         initial={{ y: '105%' }}
         animate={{ y: 0 }}

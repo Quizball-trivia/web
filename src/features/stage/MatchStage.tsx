@@ -20,6 +20,8 @@ import { PlayerTitle } from '@/features/flair/PlayerTitle';
 import type { PlayerTitleValue } from '@/features/flair/catalog';
 import type { StandTeams } from '@/features/stadium/Stadium3D';
 import type { StadiumTheme } from '@/features/stadium/theme';
+import type { SeatMoments } from '@/features/zone-match/dark-arts/moments';
+import { useGroundKit, useGroundSettled } from '@/features/stadium/ground/load';
 import type { StageShot } from './stageExtras';
 import { StageSetContext, createStageSetLink, type StageSetLayout } from './set/stageSet';
 import type { AvatarCustomization } from '@/types/game';
@@ -46,6 +48,8 @@ export interface StageSeat {
     tricks?: readonly StreetTrick[];
     frame?: FrameRef | null;
     title?: PlayerTitleValue | null;
+    /** What this seat plays at the moments of the game it wins (features/zone-match/dark-arts). */
+    moments?: SeatMoments;
   };
 }
 
@@ -114,6 +118,8 @@ export interface StageSet {
   layout: (tall: boolean) => StageSetLayout;
   dock: 'foot' | 'side';
   pins?: ReactNode;
+  /** Over the figures, under the header and the foot: players of its own the game puts on for a moment. While the stage's root has `data-scene`, the figures leave the picture to them. */
+  over?: ReactNode;
   /** Shown in the body while the set is not (no 3D, still loading): the game's flat board. */
   flat?: ReactNode;
 }
@@ -464,14 +470,17 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
     else setRevived(true);
   }, [revived]);
   const timed = useCadenceReady();
-  const live3d = timed && shownTier !== null && shownTier !== '2d' && root.w > 0;
+  // Your home stadium as the real ground it is modelled on (not on the weakest tier); the scene waits for its code.
+  const kit = useGroundKit((shownTier === 'high' || shownTier === 'medium') && arena !== 'futsal' && theme?.stadium ? theme.id : null);
+  const groundReady = useGroundSettled(kit);
+  const live3d = timed && shownTier !== null && shownTier !== '2d' && root.w > 0 && groundReady;
 
   return (
     <div ref={rootRef} className="relative h-dvh w-full overflow-hidden bg-surface-page font-poppins text-white" data-match-stage={mode} data-stage-painted={painted ? 'yes' : 'no'} data-stage-tier={shownTier ?? ''}>
       <div className="absolute inset-0" style={{ background: FLAT_BACKDROP }} aria-hidden />
       {live3d && (
         <div className="absolute inset-0" style={{ opacity: painted ? 1 : 0, transition: 'opacity 0.4s' }} aria-hidden>
-          <StageScene namesOnScores={plateless} key={`${shownTier}:${revived ? 1 : 0}`} input={input} seats={views} teams={teams} tier={shownTier} meter={meter} onSlow={choice === 'auto' ? onSlow : noop} onPainted={onPainted} onFailure={onFailure} tifos={tifos} ballStyles={balls} front={onGround || onSet ? front : null} pins={link} extra={onSet || !set ? scene : null} shot={shot} stadium={theme?.stadium ?? null} kicks={kicks} arena={arena} />
+          <StageScene namesOnScores={plateless} key={`${shownTier}:${revived ? 1 : 0}`} input={input} seats={views} teams={teams} tier={shownTier} meter={meter} onSlow={choice === 'auto' ? onSlow : noop} onPainted={onPainted} onFailure={onFailure} tifos={tifos} ballStyles={balls} front={onGround || onSet ? front : null} pins={link} extra={onSet || !set ? scene : null} shot={shot} stadium={theme?.stadium ?? null} kit={kit} kicks={kicks} arena={arena} />
         </div>
       )}
       <div ref={setSwellEl} className="pointer-events-none absolute inset-0 opacity-0" aria-hidden />
@@ -483,7 +492,8 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
             {header}
           </div>
           {onSet && <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" data-stage-pins>{set.pins}</div>}
-          {onSet && <div ref={setFront} className="pointer-events-none absolute inset-0 z-[14] overflow-hidden" aria-hidden />}
+          {onSet && <div ref={setFront} className="pointer-events-none absolute inset-0 z-[14] overflow-hidden in-data-scene:invisible" aria-hidden />}
+          {onSet && set.over && <div className="pointer-events-none absolute inset-0 z-[15]" aria-hidden>{set.over}</div>}
           {!onSet && !wings && <Scoreboard cue={cue} className="absolute left-1/2 z-20 max-w-[60%] -translate-x-1/2 truncate" top={head.h + bandH - 34} />}
           <div
             ref={footSet ? footRef : undefined}

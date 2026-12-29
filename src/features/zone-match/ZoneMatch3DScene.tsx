@@ -13,6 +13,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Stadium3D, type SideCues, type StandTeams } from '@/features/stadium/Stadium3D';
 import type { StadiumTheme, ThemeDetail } from '@/features/stadium/theme';
+import type { GroundKit } from '@/features/stadium/ground/kit';
 import { useCanvasDpr } from '@/features/stadium/canvasFrameBudget';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { findScene } from '@/features/stadium/crowd/scenes';
@@ -25,9 +26,12 @@ import type { CardFx } from './zoneMatch3d.fx';
 import { CardEffectsEngine } from './zoneMatch3d.effects';
 import { REAL_CLOCK, ZONE_3D_PAINTED, type SceneClock } from './zoneMatch3d.clock';
 import { makeMatchBallMaterial, useBallSkin } from './zoneMatch3d.balls';
+import { WheelieBin } from './ZoneMatch3DBin';
+import { DarkArtProps } from './dark-arts/DarkArtProps';
+import type { SceneWords } from './dark-arts/kit';
 import { ClothGoal } from './ZoneMatchGoal3D';
 import { useZoneCopy } from './useZoneCopy';
-import { CrowdDirector, type CrowdInput } from './zoneMatch.crowd';
+import { CROWD_TIMING, CrowdDirector, type CrowdInput } from './zoneMatch.crowd';
 
 /**
  * Screen px covered by overlays on each edge of the full-screen view: the HUD on top, the question sheet and the hand
@@ -55,6 +59,9 @@ export interface ZoneMatch3DSceneProps {
   fx: RefObject<CardFx>;
   /** DOM overlays the effects drive. */
   overlays: { speed: RefObject<HTMLDivElement | null> };
+  /** For a celebration that writes something down (the Dark Arts), and the players' kit colours. */
+  words?: SceneWords | null;
+  kits: Record<ZoneSide, string>;
   /** The players' cut-out DOM nodes (ZoneMatch3DCutouts). */
   cutouts: CutoutRegistry;
   plates: Record<ZoneSide, RefObject<HTMLDivElement | null>>;
@@ -71,7 +78,9 @@ export interface ZoneMatch3DSceneProps {
   teams?: StandTeams | null;
   crowd?: RefObject<CrowdInput | null>;
   /** Season 3: your home stadium (the profile's pick) and how much of it to draw; omitted: the default bowl. */
-  stadium?: { theme: StadiumTheme; detail: ThemeDetail } | null;
+  stadium?: { theme: StadiumTheme; detail: ThemeDetail; /** Drawn as the real ground it is modelled on. */ kit?: GroundKit | null } | null;
+  /** Yours and theirs, for the ground's screens. */
+  score?: [number, number];
 }
 
 /** WebGL / three failures fall back to the 2D ball strip instead of crashing the match screen. */
@@ -201,8 +210,26 @@ function Zones({ director }: { director: DuelDirector }) {
   );
 }
 
-function Pitch() {
+/** The plain bowl's grass (a home ground brings its own). */
+function PlainTurf() {
   const { map, bumpMap } = usePitchTurf(10, 6);
+  return (
+    <>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
+        <planeGeometry args={[84, 48]} />
+        <meshStandardMaterial map={map} bumpMap={bumpMap} bumpScale={0.006} roughness={0.94} metalness={0} />
+      </mesh>
+      {Array.from({ length: 12 }, (_, i) => (
+        <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-GOAL_X + 2.5 + i * (50 / 12), -0.015, 0]} receiveShadow>
+          <planeGeometry args={[50 / 12, PITCH_HALF_W * 2]} />
+          <meshStandardMaterial color={i % 2 ? '#bedb9f' : '#102c1b'} transparent opacity={0.05} depthWrite={false} roughness={1} />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
+function Pitch({ grass }: { grass?: ReactNode }) {
   const box = 8;
   const boxHalf = 10;
   const six = 2.8;
@@ -226,16 +253,7 @@ function Pitch() {
   }
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
-        <planeGeometry args={[84, 48]} />
-        <meshStandardMaterial map={map} bumpMap={bumpMap} bumpScale={0.006} roughness={0.94} metalness={0} />
-      </mesh>
-      {Array.from({ length: 12 }, (_, i) => (
-        <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-GOAL_X + 2.5 + i * (50 / 12), -0.015, 0]} receiveShadow>
-          <planeGeometry args={[50 / 12, PITCH_HALF_W * 2]} />
-          <meshStandardMaterial color={i % 2 ? '#bedb9f' : '#102c1b'} transparent opacity={0.05} depthWrite={false} roughness={1} />
-        </mesh>
-      ))}
+      {grass ?? <PlainTurf />}
       {lines.map(([x, z, w, d], i) => (
         <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.005, z]}>
           <planeGeometry args={[w, d]} />
@@ -266,8 +284,8 @@ const isDark = (fx: CardFx) => fx.dark !== null && Date.now() >= fx.dark.from &&
  * floodlights fail, a scarf wall for Home Advantage. The stand on the camera's side is left out (it would only block
  * the touchline shots). Home Advantage also tints the boards on the far side in the owner's colour.
  */
-function Stadium({ fx, input, clock, director, teams, crowd, stadium }: { fx: RefObject<CardFx>; input: RefObject<DirectorInput>; clock: SceneClock; director: DuelDirector; teams?: StandTeams | null; crowd?: RefObject<CrowdInput | null>; stadium?: ZoneMatch3DSceneProps['stadium'] }) {
-  if (teams && crowd) return <TeamStadium fx={fx} input={input} clock={clock} director={director} teams={teams} crowd={crowd} stadium={stadium ?? null} />;
+function Stadium({ fx, input, clock, director, teams, crowd, stadium, score }: { score?: [number, number]; fx: RefObject<CardFx>; input: RefObject<DirectorInput>; clock: SceneClock; director: DuelDirector; teams?: StandTeams | null; crowd?: RefObject<CrowdInput | null>; stadium?: ZoneMatch3DSceneProps['stadium'] }) {
+  if (teams && crowd) return <TeamStadium fx={fx} input={input} clock={clock} director={director} teams={teams} crowd={crowd} stadium={stadium ?? null} score={score} />;
   return <MixedStadium fx={fx} input={input} clock={clock} />;
 }
 
@@ -292,14 +310,25 @@ function HomeBoards({ fx }: { fx: RefObject<CardFx> }) {
  * CrowdDirector picks the scenes every frame; the fans themselves never touch React state). Your tifo can ask the
  * camera for a short wide shot of the stand.
  */
-function TeamStadium({ fx, input, clock, director, teams, crowd, stadium }: { fx: RefObject<CardFx>; input: RefObject<DirectorInput>; clock: SceneClock; director: DuelDirector; teams: StandTeams; crowd: RefObject<CrowdInput | null>; stadium: ZoneMatch3DSceneProps['stadium'] }) {
-  const [crowdDirector] = useState(() => new CrowdDirector(KICKOFF_TIFOS[Math.floor(Math.random() * KICKOFF_TIFOS.length)]));
+function TeamStadium({ fx, input, clock, director, teams, crowd, stadium, score }: { score?: [number, number]; fx: RefObject<CardFx>; input: RefObject<DirectorInput>; clock: SceneClock; director: DuelDirector; teams: StandTeams; crowd: RefObject<CrowdInput | null>; stadium: ZoneMatch3DSceneProps['stadium'] }) {
   const [base, setBase] = useState(() => findScene('idle'));
   const frame = useRef<{ sides: SideCues; dim: number }>({ sides: { you: null, them: null }, dim: 1 });
   const now = useMemo(() => () => clock.now(), [clock]);
   const [lit] = useState(() => () => (isDark(fx.current) ? 0.22 : frame.current.dim));
   const [lamps] = useState(() => () => (isDark(fx.current) ? 0.1 : 0.9));
   const [sides] = useState(() => () => frame.current.sides);
+  const kit = stadium?.kit ?? null;
+  const [crowdDirector] = useState(() => new CrowdDirector(kit?.ground.art?.some((a) => a.read && a.on.includes('far')) ? 'idle' : KICKOFF_TIFOS[Math.floor(Math.random() * KICKOFF_TIFOS.length)]));
+  // A ground opens with its city's name on the far stand (a tifo you own goes up over it), and shows it again on goals.
+  const [cards] = useState(() => {
+    let from = -1;
+    return () => {
+      const t = performance.now() / 1000;
+      if (from < 0) from = t;
+      return director.showsStadium() || t - from < CROWD_TIMING.kickoff ? 1 : 0;
+    };
+  });
+  useEffect(() => director.setGround(kit !== null), [director, kit]);
   // Before the stadium draws (lower priority runs first): the crowd's scenes for this frame.
   useFrame(() => {
     const c = crowd.current;
@@ -312,7 +341,7 @@ function TeamStadium({ fx, input, clock, director, teams, crowd, stadium }: { fx
   }, -2);
   return (
     <>
-      <Stadium3D scene={base} clock={now} brightness={lit} hideNear exterior exteriorOptions={MATCH_EXTERIOR} glow={lamps} teams={teams} sides={sides} theme={stadium?.theme ?? null} detail={stadium?.detail} />
+      <Stadium3D scene={base} clock={now} brightness={lit} hideNear exterior exteriorOptions={kit ? GROUND_EXTERIOR : MATCH_EXTERIOR} glow={lamps} teams={teams} sides={sides} kit={kit} score={score} cards={cards} theme={stadium?.theme ?? null} detail={stadium?.detail} sponsors="kickoff" />
       <HomeBoards fx={fx} />
     </>
   );
@@ -363,7 +392,7 @@ function MixedStadium({ fx, input, clock }: { fx: RefObject<CardFx>; input: RefO
     <>
       {/* Season 3: the night outside too (sky, roof, concourse, hanging floodlights) — tuned for the match's low,
           close cameras: a sky inside their far plane, the near side's roof always out, faint beams, a soft pool. */}
-      <Stadium3D scene={findScene(sceneId)} clock={now} brightness={lit} hideNear exterior={SEASON_3_ENABLED} exteriorOptions={MATCH_EXTERIOR} glow={lamps} />
+      <Stadium3D scene={findScene(sceneId)} clock={now} brightness={lit} hideNear exterior={SEASON_3_ENABLED} exteriorOptions={MATCH_EXTERIOR} glow={lamps} sponsors="kickoff" />
       <mesh position={[0, 0.62, -PITCH_HALF_W - 3.2 + 0.14]}>
         <planeGeometry args={[100, 0.92]} />
         <meshBasicMaterial ref={boards} transparent opacity={0} depthWrite={false} toneMapped={false} />
@@ -372,6 +401,7 @@ function MixedStadium({ fx, input, clock }: { fx: RefObject<CardFx>; input: RefO
   );
 }
 
+const GROUND_EXTERIOR = { skyRadius: 160, cull: 'near', beams: 0.5, pool: 0.25 } as const;
 const MATCH_EXTERIOR = { skyRadius: 125, cull: 'near', beams: 0.55, pool: 0.3 } as const;
 
 /** Kick-off tifos (one at random), and the crowd's goal celebrations (picked by the duel). */
@@ -457,11 +487,13 @@ interface PlatePlacement {
   w: number;
   h: number;
   on: boolean;
+  /** Smaller while it is a label on something. */
+  scale: number;
 }
 
 function placePlate(plate: HTMLDivElement, p: PlatePlacement) {
   plate.style.opacity = p.on ? '1' : '0';
-  plate.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+  plate.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, -100%) scale(${p.scale.toFixed(2)})`;
 }
 
 function placeAnchor(anchor: HTMLDivElement, x: number, y: number) {
@@ -472,7 +504,7 @@ function placeAnchor(anchor: HTMLDivElement, x: number, y: number) {
 function Markers({ director, plates, anchors, insets, swapColors = false }: { director: DuelDirector; plates: ZoneMatch3DSceneProps['plates']; anchors?: ZoneMatch3DSceneProps['anchors']; insets: ZoneMatch3DSceneProps['insets']; swapColors?: boolean }) {
   const rings = useRef<Partial<Record<ZoneSide, THREE.Mesh | null>>>({});
   const point = useMemo(() => new THREE.Vector3(), []);
-  const placedRef = useRef<Record<ZoneSide, PlatePlacement>>({ player: { x: 0, y: 0, w: 0, h: 0, on: false }, opponent: { x: 0, y: 0, w: 0, h: 0, on: false } });
+  const placedRef = useRef<Record<ZoneSide, PlatePlacement>>({ player: { x: 0, y: 0, w: 0, h: 0, on: false, scale: 1 }, opponent: { x: 0, y: 0, w: 0, h: 0, on: false, scale: 1 } });
   useFrame(({ camera, size }) => {
     const placed = placedRef.current;
     for (const side of SIDES) {
@@ -480,7 +512,8 @@ function Markers({ director, plates, anchors, insets, swapColors = false }: { di
       const ring = rings.current[side];
       const pose = director.poseOf(side);
       if (ring) {
-        ring.visible = true;
+        // (Not under a player who is off his feet, or in something.)
+        ring.visible = !pose.plate;
         ring.position.set(pose.x, 0.02, pose.z);
       }
       // The body marker: the middle of the player, on screen.
@@ -498,7 +531,10 @@ function Markers({ director, plates, anchors, insets, swapColors = false }: { di
         p.w = plate.offsetWidth;
         p.h = plate.offsetHeight;
       }
-      head.y += 0.95;
+      // (A label on what he is in, instead of over his head.)
+      p.scale = pose.plate ? 0.68 : 1;
+      if (pose.plate) head.copy(pose.plate);
+      else head.y += 0.95;
       head.project(camera);
       p.on = head.z < 1 && Math.abs(head.x) < 1.1 && head.y > -1;
       // Keep the plate inside the open band, also when the head is above it (tight shots): never under the HUD.
@@ -675,7 +711,10 @@ function PaintSignal() {
   return null;
 }
 
-function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapColors, overlays, visible, onFailure, clock = REAL_CLOCK, teams, crowd, stadium }: ZoneMatch3DSceneProps) {
+function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapColors, overlays, visible, onFailure, clock = REAL_CLOCK, teams, crowd, stadium: anyStadium, score, words = null, kits }: ZoneMatch3DSceneProps) {
+  const stadium = SEASON_3_ENABLED ? anyStadium : null;
+  const kit = stadium?.kit && teams ? stadium.kit : null;
+  const sky = kit?.light ?? null;
   const director = useMemo(() => new DuelDirector(), []);
   const { c } = useZoneCopy();
   const engine = useMemo(() => new CardEffectsEngine(director, c.fx), [director, c.fx]);
@@ -689,24 +728,26 @@ function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapCol
         frameloop={frameloop}
         dpr={dpr}
         shadows={{ type: THREE.PCFShadowMap }}
-        camera={{ position: [0, 6, 14], fov: 36, near: 0.1, far: 140 }}
+        camera={{ position: [0, 6, 14], fov: 36, near: 0.1, far: 300 }}
         gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
       >
-        <color attach="background" args={['#07111d']} />
-        <fog attach="fog" args={['#07111d', SEASON_3_ENABLED ? 55 : 45, SEASON_3_ENABLED ? 118 : 90]} />
+        <color attach="background" args={[sky?.sky ?? '#07111d']} />
+        <fog attach="fog" args={sky?.fog ?? ['#07111d', SEASON_3_ENABLED ? 55 : 45, SEASON_3_ENABLED ? 118 : 90]} />
         <PaintSignal />
         <Lights director={director} fx={fx} />
         <Suspense fallback={null}>
-          <Stadium fx={fx} input={input} clock={clock} director={director} teams={SEASON_3_ENABLED ? teams : null} crowd={crowd} stadium={SEASON_3_ENABLED ? stadium : null} />
+          <Stadium fx={fx} input={input} clock={clock} director={director} teams={SEASON_3_ENABLED ? teams : null} crowd={crowd} stadium={stadium} score={score} />
         </Suspense>
-        <Pitch />
+        <Pitch grass={kit ? <kit.MatchGrass key={kit.ground.id} ground={kit.ground} input={input} clock={clock} /> : undefined} />
         <Zones director={director} />
         {([-1, 1] as const).map((dir) => (
-          <ClothGoal key={dir} position={[dir * GOAL_X, 0, 0]} rotation={[0, -dir * (Math.PI / 2), 0]} ball={() => director.ballPosition()} rate={() => clock.rate()} />
+          <ClothGoal key={`${dir}${kit?.ground.id ?? ''}`} net={kit?.ground.side.net} position={[dir * GOAL_X, 0, 0]} rotation={[0, -dir * (Math.PI / 2), 0]} ball={() => director.ballPosition()} rate={() => clock.rate()} />
         ))}
         <Suspense fallback={null}>
           <Ball director={director} />
         </Suspense>
+        <WheelieBin frame={() => director.scriptFx.bin ?? null} />
+        <DarkArtProps frame={() => director.scriptFx.scene ?? null} words={words} colors={kits} />
         <CardEffects director={director} engine={engine} fx={fx} overlays={overlays} clock={clock} />
         <Markers director={director} plates={plates} anchors={anchors} insets={insets} swapColors={swapColors} />
         <CutoutDriver director={director} engine={engine} fx={fx} registry={cutouts} clock={clock} />

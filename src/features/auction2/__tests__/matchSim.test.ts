@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import sample from '../dev/sampleTournament.json';
-import { buildMatchScript, clockAt, formationSpots, frameAt, scoreAt, shootoutClock, shootoutFrameAt, type SimTeam } from '../matchSim';
+import { buildMatchScript, clockAt, formationSpots, frameAt, scoreAt, shootoutClock, shootoutFrameAt, shootoutRows, type SimTeam } from '../matchSim';
 import type { Auction2Fixture, Auction2Tournament, PositionGroup } from '../types';
 
 const ORDER: PositionGroup[] = ['GK', 'DEF', 'MID', 'FWD'];
@@ -74,6 +74,12 @@ describe('match simulation', () => {
       }
     }
     expect(compared).toBeGreaterThan(10);
+  });
+
+  it('never shows how many kicks are still to come', () => {
+    // Before the first kick, during the five each, at a shootout decided early, then sudden death round by round.
+    expect([-1, 0, 5, 9].map((index) => shootoutRows({ index }))).toEqual([5, 5, 5, 5]);
+    expect([10, 11, 12].map((index) => shootoutRows({ index }))).toEqual([6, 6, 7]);
   });
 
   it('plays a shootout kick by kick on the same pitch', () => {

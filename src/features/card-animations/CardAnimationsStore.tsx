@@ -1,5 +1,6 @@
 "use client";
 
+import { trackCoinItemOpened, trackItemPurchased } from "@/lib/analytics/game-events";
 import { useLocalCosmetic } from "@/features/store/useLocalCosmetic";
 import { useMemo, useState, type CSSProperties } from "react";
 import { toast } from "sonner";
@@ -124,14 +125,18 @@ export function CardAnimationsStoreSection() {
     else toast.error(t("cardAnimations.saveFailed"));
   };
 
+  const bundlePrice = bundleQuote.data && !bundleQuote.data.owned && bundleQuote.data.price > 0 ? bundleQuote.data.price : null;
+  // The bundle's quote of now: it falls with each of its items bought.
+  const price = !pending ? 0 : pending.kind === "bundle" ? bundlePrice ?? pending.price : pending.price;
   const confirm = async () => {
     if (!pending || busy) return;
-    const result = await buy(pending.slug, pending.price);
+    const result = await buy(pending.slug, price);
     if (!result.ok) {
       toast.error(t(FAILURE_KEY[result.reason]));
       if (result.reason !== "insufficient_coins") setPending(null);
       return;
     }
+    trackItemPurchased(pending.slug, pending.slug, result.spent ?? price);
     toast.success(t("cardAnimations.bought", { name: pending.kind === "item" ? t(CARD_ANIMATION_NAME_KEY[pending.def.id]) : t("cardAnimations.bundleName") }));
     setPending(null);
   };
@@ -140,8 +145,7 @@ export function CardAnimationsStoreSection() {
   // The bundle's contents as the product lists them; its price is this account's quote (25 % off what isn't owned).
   const bundleItems = (bundle?.items ?? []).flatMap((slug) => CARD_ANIMATION_IDS.filter((id) => cardAnimationSlug(id) === slug));
   const bundleOwnedAll = bundleItems.length > 0 && bundleItems.every((id) => owned.has(id));
-  const bundlePrice = bundleQuote.data && !bundleQuote.data.owned && bundleQuote.data.price > 0 ? bundleQuote.data.price : null;
-  const affordable = !pending || wallet == null || wallet.coins >= pending.price;
+  const affordable = !pending || wallet == null || wallet.coins >= price;
   const showBundle = bundle && bundleItems.length > 0 && !bundleOwnedAll && bundlePrice !== null;
 
   return (
@@ -174,7 +178,10 @@ export function CardAnimationsStoreSection() {
           <button
             type="button"
             disabled={busy || !signedIn}
-            onClick={() => setPending({ kind: "bundle", slug: bundle.slug, price: bundlePrice })}
+            onClick={() => {
+              trackCoinItemOpened(bundle.slug, bundlePrice, wallet?.coins);
+              setPending({ kind: "bundle", slug: bundle.slug, price: bundlePrice });
+            }}
             className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[12px] px-4 text-[14px] uppercase text-white disabled:opacity-50"
             style={{ ...HEADER, ...BUY }}
             data-card-anim-buy="bundle"
@@ -216,7 +223,10 @@ export function CardAnimationsStoreSection() {
                   </button>
                 ) : product ? (
                   <BuyButton price={product.price} coins={wallet?.coins} disabled={busy || !signedIn}
-                    onClick={() => setPending({ kind: "item", def, slug: product.slug, price: product.price })}
+                    onClick={() => {
+                      trackCoinItemOpened(product.slug, product.price, wallet?.coins);
+                      setPending({ kind: "item", def, slug: product.slug, price: product.price });
+                    }}
                     style={{ ...HEADER, ...BUY }} data-card-anim-buy={def.id} label={`${t("cardAnimations.buy")} ${t(CARD_ANIMATION_NAME_KEY[def.id])}`} />
                 ) : null}
               </div>
@@ -228,14 +238,14 @@ export function CardAnimationsStoreSection() {
       </FigurePlayBudgetProvider>
 
       <PurchaseConfirmModal
-        open={!!pending}
+        open={!!pending && !(pending.kind === "item" ? owned.has(pending.def.id) : bundleOwnedAll)}
         onClose={() => {
           if (!busy) setPending(null);
         }}
         onConfirm={() => void confirm()}
         isPending={busy}
         name={pending ? (pending.kind === "item" ? t(CARD_ANIMATION_NAME_KEY[pending.def.id]) : t("cardAnimations.bundleName")) : ""}
-        price={pending ? coins(pending.price) : ""}
+        price={pending ? coins(price) : ""}
         priceInCoins
         preview={!pending ? undefined : pending.kind === "item" ? preview(pending.def.id, "w-[150px]") : (
           // The bundle: every card move in it, on your card.
@@ -244,6 +254,7 @@ export function CardAnimationsStoreSection() {
           </div>
         )}
         affordable={affordable}
+        shortfall={pending && wallet ? { coins: wallet.coins, price, slug: pending.slug } : undefined}
       />
     </section>
   );

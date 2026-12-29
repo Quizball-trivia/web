@@ -26,6 +26,7 @@ import {
   type FullBodyPose,
   type HandShape,
 } from './zoneMatch.fullBody';
+import { DARK_ART_SOLOS } from './dark-arts/solo';
 import { ROAD_MATCH_CELEBRATIONS } from '@/features/season-road/art/roadCelebrations';
 
 export interface CelebrationFrame {
@@ -508,10 +509,29 @@ const cornerFlag: Celebration = {
   },
 };
 
+/* ── Bin Day (Dark Arts): the scorer's half of it, where there is no beaten player to put in a bin ── */
+
+/** Dusts his hands off, one over the other, then waves goodbye. The match plays the whole scene (zoneMatch3d.bin). */
+const binDay: Celebration = {
+  id: 'binday',
+  label: 'Bin Day (the rival goes in the bin)',
+  about: 'Dusts his hands off, then waves goodbye. In a match: the beaten player is scooped into a wheelie bin and wheeled off.',
+  length: 3,
+  frame(t) {
+    const L = this.length;
+    const rub = 40 * Math.sin(t * 19);
+    const dust: ArmPose = { L: reachArm('L', 262, 340 + rub, 150, 'flat'), R: reachArm('R', 318, 340 - rub, 165, 'flat') };
+    const wave = 24 * Math.sin(t * 11);
+    const bye: ArmPose = { L: { upper: -14, fore: -8, hand: -6, shape: 'relaxed' }, R: { upper: 132, fore: 172 + wave, hand: 178 + wave * 1.4, shape: 'open' } };
+    const arms = mixArms(dust, bye, smooth((t - 1.15) / 0.3));
+    return frame({ ...legs(t, L, { ...STAND, lean: 5 * bell(t, 0.1, 1.3) }), arms: withArms(t, L, arms) });
+  },
+};
+
 /** The match's own goal moves: a side without a celebration of its own (Season 3 off) gets the next of these. */
 export const CELEBRATION_CYCLE: Celebration[] = [siu, shaka, samba, sky, heart, folded, shush, zen, aeroplane, dab];
 /** Every celebration (the cycle + the store-only moves + the Season Road's earned ones), looked up by id. */
-export const CELEBRATION_LIST: Celebration[] = [...CELEBRATION_CYCLE, phone, robot, cradle, ear, archer, cornerFlag, ...ROAD_MATCH_CELEBRATIONS];
+export const CELEBRATION_LIST: Celebration[] = [...CELEBRATION_CYCLE, phone, robot, cradle, ear, archer, cornerFlag, binDay, ...DARK_ART_SOLOS, ...ROAD_MATCH_CELEBRATIONS];
 
 /* ── The free one everyone has: the match's own jump (the director's plain `celebrate` clip) ── */
 

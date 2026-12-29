@@ -37,6 +37,8 @@ export interface NumericPadProps {
   disabled?: boolean;
   /** Shorter readout, keys and button (opt-in: the zone match's question sheet over its 3D view). */
   compact?: boolean;
+  /** Little height (a phone held sideways): the keys in two rows of six. */
+  low?: boolean;
   onSubmit: (value: number) => void;
 }
 
@@ -45,7 +47,7 @@ export interface NumericPadProps {
  * keyboard work too (Enter locks in), so desktop players can type. Typing never shows a range, so the pad gives
  * nothing away about the answer's scale.
  */
-export function NumericPad({ precision, unit, locked, disabled = false, compact = false, onSubmit }: NumericPadProps) {
+export function NumericPad({ precision, unit, locked, disabled = false, compact = false, low = false, onSubmit }: NumericPadProps) {
   const { t, locale } = useLocale();
   const [text, setText] = useState('');
   const inactive = locked || disabled;
@@ -95,7 +97,7 @@ export function NumericPad({ precision, unit, locked, disabled = false, compact 
         aria-live="polite"
         className={cn(
           'flex flex-col items-center justify-center rounded-[20px] px-4 text-center transition-colors',
-          compact ? 'h-[58px]' : 'h-[76px]',
+          low ? 'h-[50px]' : compact ? 'h-[58px]' : 'h-[76px]',
           // Compact (the zone match): a locked guess stays neutral — green would read as "correct" before the reveal.
           locked ? (s3Compact ? 'bg-white/15 ring-1 ring-inset ring-white/45' : 'bg-brand-green') : 'bg-brand-blue',
         )}
@@ -120,14 +122,14 @@ export function NumericPad({ precision, unit, locked, disabled = false, compact 
         )}
       </div>
 
-      <div className={cn('grid grid-cols-3 transition-opacity', compact ? 'gap-1.5' : 'gap-2', inactive && 'opacity-40')}>
+      <div className={cn('grid transition-opacity', low ? 'grid-cols-6' : 'grid-cols-3', compact ? 'gap-1.5' : 'gap-2', inactive && 'opacity-40')}>
         {DIGIT_ROWS.flat().map((key) => (
           <PadKey key={key} label={key} compact={compact} disabled={inactive} onPress={() => press(key)} />
         ))}
         {precision > 0 ? (
           <PadKey label="." ariaLabel={t('numericDraft.padDecimal')} compact={compact} disabled={inactive} onPress={() => press('.')} />
         ) : (
-          <span aria-hidden />
+          !low && <span aria-hidden />
         )}
         <PadKey label="0" compact={compact} disabled={inactive} onPress={() => press('0')} />
         <PadKey
@@ -144,7 +146,7 @@ export function NumericPad({ precision, unit, locked, disabled = false, compact 
         onClick={submit}
         disabled={inactive || guess === null}
         className={cn(
-          compact ? 'h-12' : 'h-14',
+          low ? 'h-11' : compact ? 'h-12' : 'h-14',
           'w-full rounded-[20px] uppercase text-white outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/60',
           locked ? 'bg-brand-green/40' : 'bg-brand-green hover:bg-brand-green-deep disabled:opacity-45 disabled:hover:bg-brand-green',
         )}

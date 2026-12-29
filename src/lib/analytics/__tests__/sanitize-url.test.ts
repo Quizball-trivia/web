@@ -16,6 +16,10 @@ describe('analytics URL sanitization', () => {
     );
   });
 
+  it('drops the checkout id from the page a payment returns to', () => {
+    expect(sanitizeAnalyticsUrl('https://quizball.io/store?purchase=success&session=cs_live_1')).toBe('https://quizball.io/store?purchase=success');
+  });
+
   it('keeps the page of an invite but neither its room code nor token-like params', () => {
     expect(
       sanitizeAnalyticsUrl('/friend/room/ABC123?utm_source=messenger&reset_token=secret')

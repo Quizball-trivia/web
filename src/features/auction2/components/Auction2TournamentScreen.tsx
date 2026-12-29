@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { buildMatchScript, clockAt, scoreAt, type MatchScript } from '../matchSim';
 import { motion } from 'motion/react';
 import { Auction2TransferNews, Auction2TransferWindow } from './Auction2TransferWindow';
@@ -28,7 +28,11 @@ import {
   tournamentStats,
 } from '../logic';
 import { paceServer } from '../pace';
-import { CoinsNote, LeagueControls, StartsIn } from './Auction2LeagueControls';
+import { ResultOffer } from '@/features/store/coins/ResultOffer';
+import { preloadSceneKit } from '@/features/zone-match/dark-arts/host/useSceneKit';
+import { hasMoment } from '@/features/zone-match/dark-arts/moments';
+import { SaveForShirt, WithoutShirt } from '@/features/store/shirts/SaveForShirt';
+import { CoinsNote, LEAGUE_BAR_ROOM, LeagueControls, StartsIn } from './Auction2LeagueControls';
 import type {
   Auction2ReactionKind,
   Auction2ReactionPayload,
@@ -85,7 +89,7 @@ interface Auction2TournamentScreenProps {
   onSpeed?: (speed: number) => void;
   /** Every emote this manager has, once he has bought any. */
   emotes?: readonly Auction2ReactionKind[];
-  onReact?: (kind: Auction2ReactionKind) => void;
+  onReact?: (kind: Auction2ReactionKind) => boolean | void;
   reactions?: Auction2ReactionPayload[];
 }
 
@@ -203,13 +207,17 @@ export function Auction2TournamentScreen({
       : null;
   // Only for a manager with a seat he is still in, while the league is being shown, on a server that knows how.
   const controls = state.phase === 'tournament' && selfSeat && !selfSeat.forfeited && paceServer(state) && stage.kind !== 'awards' && stage.kind !== 'done';
+  // The podium's own celebration is fetched ahead: it opens the screen after the final.
+  const titled = hasMoment(state.seats.map((seat) => seat.moments), 'auctionTitle');
+  useEffect(() => { if (titled) preloadSceneKit(); }, [titled]);
   // His league place once the league is over: final for anyone who is not playing on.
   const settledPlace = watchingFinal && self ? table.find((row) => row.seatId === self)?.position ?? null : null;
 
   return (
-    <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col">
-      <div className={`relative z-10 mx-auto flex w-full flex-1 flex-col gap-4 px-3 pb-8 pt-14 sm:px-6 sm:pt-8 ${stage.kind === 'matchday' || stage.kind === 'semis' || stage.kind === 'semiShootout' || (stage.kind === 'intro' && bigTable && !marketShown) ? 'max-w-6xl' : stage.kind === 'awards' || stage.kind === 'done' ? (rankResult ? 'max-w-6xl' : 'max-w-5xl') : marketShown ? 'max-w-5xl' : 'max-w-3xl'}`}>
-        <h1 className="text-center text-xl uppercase tracking-wide text-white sm:text-2xl" style={poppins}>
+    // (Clipped, not hidden, on a phone held sideways: the pitch of a matchday sticks while the page scrolls.)
+    <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col sideways:overflow-clip">
+      <div className={`relative z-10 mx-auto flex w-full flex-1 flex-col gap-4 px-3 pt-14 sideways:gap-2 sideways:pt-3 sm:px-6 tall:sm:pt-8 ${controls && onReact ? LEAGUE_BAR_ROOM : 'pb-8'} ${stage.kind === 'matchday' || stage.kind === 'semis' || stage.kind === 'semiShootout' || (stage.kind === 'intro' && bigTable && !marketShown) ? 'max-w-6xl' : stage.kind === 'awards' || stage.kind === 'done' ? (rankResult ? 'max-w-6xl' : 'max-w-5xl') : marketShown ? 'max-w-5xl' : 'max-w-3xl'}`}>
+        <h1 className="text-center text-xl uppercase tracking-wide text-white sideways:text-base tall:sm:text-2xl" style={poppins}>
           {stage.kind === 'intro' && t(marketShown ? 'auction2.marketReport' : 'auction2.squadsReady')}
           {stage.kind === 'matchday' && t('auction2.matchday', { n: stage.matchday })}
           {stage.kind === 'table' && t('auction2.leagueTable')}
@@ -223,6 +231,7 @@ export function Auction2TournamentScreen({
           <LeagueControls
             key={state.matchId}
             state={state}
+            playing={stage.kind === 'matchday' || stage.kind === 'semis' || stage.kind === 'semiShootout' || stage.kind === 'final' || stage.kind === 'shootout'}
             selfSeatId={selfSeat.seatId}
             onSpeed={onSpeed}
             emotes={emotes}
@@ -318,6 +327,7 @@ export function Auction2TournamentScreen({
                   now={now}
                   serverOffsetMs={serverOffsetMs}
                   selfSeatId={self}
+                  selfCustomization={selfCustomization}
                   note={<MatchNote state={state} tournament={tournament} fixture={mine} quit={quit} />}
                   onScore={(home, away) => setLiveScore((old) => (old && old.fixtureId === mine.fixtureId && old.home === home && old.away === away ? old : { fixtureId: mine.fixtureId, home, away }))}
                 />
@@ -428,6 +438,7 @@ export function Auction2TournamentScreen({
                     now={now}
                     serverOffsetMs={serverOffsetMs}
                     selfSeatId={self}
+                    selfCustomization={selfCustomization}
                     // Only a semi-final that ended level has a shootout; the other sits at full time meanwhile.
                     shootout={stage.kind === 'semiShootout' && fixture.penalties ? { startedAt: leagueEndsAt + semiMs, durationMs: semiShootoutMs } : null}
                     onScore={index === 0 ? (home, away) => setLiveScore((old) => (old && old.fixtureId === fixture.fixtureId && old.home === home && old.away === away ? old : { fixtureId: fixture.fixtureId, home, away })) : undefined}
@@ -450,6 +461,7 @@ export function Auction2TournamentScreen({
             now={now}
             serverOffsetMs={serverOffsetMs}
             selfSeatId={self}
+            selfCustomization={selfCustomization}
             shootout={stage.kind === 'shootout' ? { startedAt: finalStartsAt + timeline.finalMs, durationMs: timeline.shootoutMs ?? 0 } : null}
             onScore={onFinalScore}
           />
@@ -459,12 +471,16 @@ export function Auction2TournamentScreen({
           // One closing screen: the podium, the final, the awards and the numbers. The buttons arrive when the match closes.
           <div className="flex flex-col gap-4">
             {/* A wide screen: his Elo and everybody's stand next to the podium, on screen at once. */}
-            <div className={rankResult ? 'grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]' : 'grid gap-4'}>
+            <div className={rankResult ? 'grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start' : 'grid gap-4'}>
+              <div className="min-w-0">
               <Auction2Podium state={state} tournament={tournament} selfSeatId={self} selfCustomization={selfCustomization} eloDeltas={eloDeltas}
                 finished={rankResult && finished ? { ...finished, auctionPoints: null } : finished} />
-              {rankResult && <div className="flex min-w-0 flex-col gap-4 [&>*:first-child]:flex-1">{rankResult}</div>}
+              <SaveForShirt ranked={!state.friendly} paying={!finished || Boolean(finished.payoutPending)} className="mt-4" />
+              </div>
+              {rankResult && <div className="flex min-w-0 flex-col gap-4">{rankResult}</div>}
             </div>
             <CoinsNote finished={finished} friendly={Boolean(state.friendly)} />
+            <WithoutShirt ranked={!state.friendly}><ResultOffer className="mx-auto w-full max-w-xl" /></WithoutShirt>
             <FixtureCard state={state} fixture={tournament.final} minute={90} showPenalties selfSeatId={self} />
             {hasSemis && (
               <div className="grid gap-2 sm:grid-cols-2">
