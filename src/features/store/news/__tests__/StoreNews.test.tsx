@@ -22,7 +22,7 @@ import { StoreNewTag } from "../StoreNewTag";
 import { StoreNews, inGeorgia } from "../StoreNews";
 
 const show = (group: StoreTestGroup) => render(<StoreTestContext.Provider value={{ store_news: group }}><StoreNews /><StoreNewTag /></StoreTestContext.Provider>);
-const wait = (ms = 1_500) => act(() => vi.advanceTimersByTimeAsync(ms));
+const wait = async (ms = 1_500) => { await act(async () => { await vi.dynamicImportSettled(); }); await act(async () => { await vi.advanceTimersByTimeAsync(ms); }); };
 const tag = () => document.querySelector("[data-new-tag]");
 const card = () => screen.queryByRole("button");
 let n = 0;
