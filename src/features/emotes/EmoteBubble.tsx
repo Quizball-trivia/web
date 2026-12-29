@@ -6,12 +6,14 @@ import { EMOTE_FACE, EMOTE_TEXT, isEmoteFace, isFreeWord, type MatchEmote } from
 const heavy = { fontFamily: "'Poppins', sans-serif", fontWeight: 900 } as const;
 
 /** What one emote looks like: a line in a speech bubble (a free word's is yellow), or a face. */
-export function EmoteBubble({ kind, size, compact = false }: {
+export function EmoteBubble({ kind, size, compact = false, tail = 'down' }: {
   kind: MatchEmote;
   /** About how wide it may be: the text and the face go with it. */
   size: number;
   /** On a small card: as small as `size` says, down to letters of 9 px. */
   compact?: boolean;
+  /** Where its speaker is. */
+  tail?: 'down' | 'up' | 'none';
 }) {
   const { t } = useLocale();
   if (isEmoteFace(kind)) {
@@ -30,13 +32,13 @@ export function EmoteBubble({ kind, size, compact = false }: {
       dir="auto"
     >
       {words}
-      <svg
+      {tail !== 'none' && <svg
         aria-hidden viewBox="0 0 24 16" width={24} height={16}
-        className="absolute -bottom-[15px] left-1/2 -translate-x-1/2 overflow-visible"
+        className={`absolute left-1/2 -translate-x-1/2 overflow-visible ${tail === 'up' ? '-top-[15px] rotate-180' : '-bottom-[15px]'}`}
       >
         <path d="M2 0 L12 14 L22 0" fill={paper} stroke="#000000" strokeWidth={3} strokeLinejoin="round" />
         <rect x={0} y={-4} width={24} height={4.5} fill={paper} />
-      </svg>
+      </svg>}
     </span>
   );
 }

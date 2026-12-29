@@ -192,10 +192,14 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
   const goalAt = coming ? coming.startMs + coming.buildMs + coming.shotMs + GOAL_SCENE_AFTER_MS : 0;
   const scorerSeat = coming?.event.seatId === fixture.homeSeatId ? home : away;
   const beatenSeat = scorerSeat === home ? away : home;
-  const goalKey = coming ? `${fixture.fixtureId}:${coming.event.minute}:${coming.event.extra ?? 0}:${coming.event.seatId}` : '';
+  const after = coming ? scoreAt(script, fixture, goalAt) : score;
+  const goalScore: [number, number] = scorerSeat === home ? [after.home, after.away] : [after.away, after.home];
+  // (By its place in the match: one side can score twice in the same added minute.)
+  const goalKey = coming ? `${fixture.fixtureId}:${script.highlights.indexOf(coming)}:${coming.event.seatId}` : '';
   const goalArt = kit && coming && coming.event.type === 'goal' && !coming.event.ownGoal && !underReview(coming.event) && !shootout
     && (coming.afterMs - GOAL_SCENE_AFTER_MS) / speed >= 1200 ? pickMoment(scorerSeat?.moments, 'auctionGoal', goalKey) : null;
   const [celebrated, setCelebrated] = useState('');
+  const celebrating = goalArt !== null && celebrated !== goalKey && elapsed >= goalAt;
   const manager = (seat: Auction2Seat | null) => ({
     name: seat?.displayName ?? '', color: colors[seat === home ? 0 : 1],
     look: (seat?.avatarCustomization as AvatarCustomization | null) ?? (seat && seat.seatId === selfSeatId ? selfCustomization : null) ?? randomBotAvatar(seat?.seatId ?? ''),
@@ -225,18 +229,19 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
   const name = (seat: Auction2Seat | null, seatId: string, color: string, align: 'left' | 'right') => (
     <span className={`flex min-w-0 flex-1 items-center gap-2 ${align === 'right' ? 'flex-row-reverse text-right' : ''}`}>
       <span className="size-3 shrink-0 rounded-full ring-2 ring-white/80" style={{ backgroundColor: color }} aria-hidden="true" />
-      <span className={`truncate text-sm sm:text-base ${seatId === selfSeatId ? 'text-brand-yellow' : 'text-white'}`} style={poppins}>
+      <span className={`truncate text-sm sideways:text-xs tall:sm:text-base ${seatId === selfSeatId ? 'text-brand-yellow' : 'text-white'}`} style={poppins}>
         {seat?.displayName ?? ''}
       </span>
     </span>
   );
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="rounded-2xl border border-white/10 bg-black/50 px-3 py-2">
-        <div className="flex items-center gap-3">
+    // On a phone held sideways the pitch stands beside everything about the match, and stays while that is scrolled.
+    <div className="flex flex-col gap-3 sideways:grid sideways:grid-cols-[min(60%,calc((100dvh-4.5rem)*1.5))_minmax(0,1fr)] sideways:grid-rows-[auto_1fr] sideways:gap-2">
+      <div className="rounded-2xl border border-white/10 bg-black/50 px-3 py-2 sideways:col-start-2 sideways:row-start-1">
+        <div className="flex items-center gap-3 sideways:flex-wrap sideways:justify-center sideways:gap-y-1">
           {name(home, fixture.homeSeatId, colors[0], 'right')}
-          <span className="scoreline shrink-0 rounded-xl bg-white/10 px-3 py-1 text-2xl tabular-nums text-white sm:text-3xl" style={poppins} aria-live="polite">
+          <span className="scoreline shrink-0 rounded-xl bg-white/10 px-3 py-1 text-2xl tabular-nums text-white sideways:-order-1 sideways:w-full sideways:py-0.5 sideways:text-center tall:sm:text-3xl" style={poppins} aria-live="polite">
             {score.home}{pens && <span className="text-base text-brand-yellow sm:text-lg"> ({pensScore(fixture.homeSeatId)})</span>}
             {' – '}
             {pens && <span className="text-base text-brand-yellow sm:text-lg">({pensScore(fixture.awaySeatId)}) </span>}{score.away}
@@ -255,7 +260,7 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
         )}
       </div>
 
-      <div className="relative">
+      <div className="relative sideways:sticky sideways:top-2 sideways:col-start-1 sideways:row-span-2 sideways:row-start-1 sideways:self-start">
         <MatchPitch script={script} colors={colors} getElapsedMs={getElapsedMs} shootout={pitchShootout} />
         {kit && goalArt && celebrated !== goalKey && coming && elapsed < goalAt + 900 * speed + coming.afterMs && (
           <MomentTheatre
@@ -269,6 +274,7 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
             go={elapsed >= goalAt}
             play={{
               key: goalKey, art: goalArt, scorer: manager(scorerSeat), victim: manager(beatenSeat), dir: scorerSeat === home ? 1 : -1,
+              score: goalScore,
               ...MOMENT_TIMING.auctionGoal, length: Math.min(MOMENT_TIMING.auctionGoal.length, (coming.afterMs - GOAL_SCENE_AFTER_MS) / speed / 1000),
             }}
             onDone={() => setCelebrated(goalKey)}
@@ -389,7 +395,8 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
               animate={{ opacity: 1, scale: 1, rotate: -2 }}
               exit={{ opacity: 0, scale: 0.9 }}
               transition={{ type: 'spring', stiffness: 280, damping: 18 }}
-              className="pointer-events-none absolute inset-x-0 top-4 flex justify-center"
+              // (A small pitch has the two names of the celebration there meanwhile: it takes the line's place under them.)
+              className={`pointer-events-none absolute inset-x-0 top-4 flex justify-center ${celebrating ? 'max-sm:bottom-2 max-sm:top-auto sideways:bottom-2 sideways:top-auto' : ''}`}
             >
               <span className="rounded-xl border-2 border-black bg-brand-yellow px-4 py-1.5 text-lg uppercase text-black shadow-2xl sm:text-2xl" style={poppins}>{headline}</span>
             </motion.div>
@@ -404,7 +411,7 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
               initial={{ opacity: 0, y: 14, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, transition: { duration: 0.1 } }}
-              className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center"
+              className={`pointer-events-none absolute inset-x-3 bottom-3 flex justify-center ${celebrating && headline ? 'max-sm:invisible sideways:invisible' : ''}`}
             >
               <span
                 className={`max-w-full truncate rounded-xl px-3 py-1.5 text-center text-white shadow-lg ${fresh.event.type === 'goal' ? 'text-base sm:text-lg' : 'bg-black/70 text-xs sm:text-sm'}`}
@@ -438,8 +445,9 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
         )}
       </div>
 
+      <div className="flex min-w-0 flex-col gap-3 sideways:col-start-2 sideways:row-start-2">
       {pens && (
-        <div className="grid gap-2 rounded-2xl border border-white/10 bg-black/30 p-3 sm:grid-cols-2">
+        <div className="grid gap-2 rounded-2xl border border-white/10 bg-black/30 p-3 tall:sm:grid-cols-2">
           {[fixture.homeSeatId, fixture.awaySeatId].map((seatId, sideIndex) => {
             const mine = kicks.map((kick, index) => ({ kick, index })).filter((entry) => entry.kick.seatId === seatId);
             const taking = pens.index >= 0 && !pens.over && kicks[pens.index]?.seatId === seatId && pens.decided === pens.index ? kicks[pens.index] : null;
@@ -485,6 +493,7 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
           </li>
         ))}
       </ul>
+      </div>
     </div>
   );
 }
@@ -516,7 +525,7 @@ function MatchSummary({ fixture, shown, minute, fullTime }: { fixture: Auction2F
         : <span className="block h-3.5 w-2.5 shrink-0 rounded-[2px] bg-[#FFD84D]" aria-hidden="true" />);
   const hot = new Set(fixture.inForm ?? []);
   const side = (row: (typeof rows)[number], mine: boolean, align: 'left' | 'right') => (
-    <div className={`flex min-w-0 flex-1 items-center gap-2 ${align === 'right' ? 'flex-row-reverse text-right' : ''}`}>
+    <div className={`flex min-w-0 flex-1 items-center gap-2 ${mine ? '' : 'sideways:hidden'} ${align === 'right' ? 'flex-row-reverse text-right' : ''}`}>
       {mine && (
         <>
           {icon(row.event)}
@@ -628,7 +637,7 @@ function StatsSheet({ home, away, minute, fullTime, colors, shown, fixture }: {
   const onTarget = (seatId: string) => seen(seatId, ['goal', 'save']);
   const shots = (seatId: string) => seen(seatId, ['goal', 'save', 'miss', 'block', 'woodwork']);
   return (
-    <ul className="grid gap-2 rounded-2xl border border-white/10 bg-black/30 p-3 sm:grid-cols-2">
+    <ul className="grid gap-2 rounded-2xl border border-white/10 bg-black/30 p-3 tall:sm:grid-cols-2">
       {row(t('auction2.statPossession'), home.possession, away.possession, '%')}
       {row(t('auction2.statShots'), live(home.shots, shots(h)), live(away.shots, shots(a)))}
       {row(t('auction2.statOnTarget'), live(home.shotsOnTarget, onTarget(h)), live(away.shotsOnTarget, onTarget(a)))}

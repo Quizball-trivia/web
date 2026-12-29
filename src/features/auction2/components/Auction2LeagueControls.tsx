@@ -15,6 +15,9 @@ import { ReactionBar, ReactionChip } from './Auction2RoomExtras';
 
 const heavy = { ...poppins, fontWeight: 900 } as const;
 
+/** What the page keeps free under itself on a phone for the bar at the bottom. */
+export const LEAGUE_BAR_ROOM = 'pb-24 tall:sm:pb-8';
+
 /** What a manager can do about the league besides watch it: react; and, for the host of a friendly table, set how fast it plays. */
 export function LeagueControls({ state, playing, selfSeatId, onSpeed, onReact, reactions, emotes }: {
   state: Auction2State;
@@ -49,8 +52,9 @@ export function LeagueControls({ state, playing, selfSeatId, onSpeed, onReact, r
         </div>
       )}
       {onReact && (
-        <div className="flex flex-col items-center gap-1.5">
-          <ReactionBar opens="down" onReact={onReact} owned={emotes} place={playing ? 'auctionMatch' : 'auctionTable'} matchId={state.matchId} />
+        // On a phone at the bottom of the screen, by the thumb, with what is said rising over it (the page leaves room: LEAGUE_BAR_ROOM).
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 sideways:left-auto sideways:items-end sideways:bg-none flex flex-col-reverse items-center gap-1.5 bg-gradient-to-t from-black/80 to-transparent px-3 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] pt-6 tall:sm:pointer-events-auto tall:sm:static tall:sm:z-auto tall:sm:flex-col tall:sm:bg-none tall:sm:p-0" data-league-bar>
+          <ReactionBar opens="page" className="pointer-events-auto" onReact={onReact} owned={emotes} place={playing ? 'auctionMatch' : 'auctionTable'} matchId={state.matchId} />
           {!muted && <LeagueReactions state={state} reactions={reactions} />}
         </div>
       )}
@@ -88,9 +92,9 @@ export function StartsIn({ label, remainingMs, big = false }: { label: string; r
 function LeagueReactions({ state, reactions }: { state: Auction2State; reactions?: Auction2ReactionPayload[]; }) {
   const shown = useShownReactions(reactions, REACTION_SHOWN_MS + 600).slice(-4);
   return (
-    // One row is kept free for them; more than that lie over the top of the match, which never moves for them.
-    <div className="relative h-11 w-full" aria-live="polite">
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-center justify-center gap-1.5">
+    // One row is kept free for them; more than that lie over the match, which never moves for them.
+    <div className="pointer-events-none relative w-full tall:sm:h-11" aria-live="polite">
+      <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col-reverse items-center gap-1.5 sideways:items-end tall:sm:bottom-auto tall:sm:top-0 tall:sm:flex-row tall:sm:flex-wrap tall:sm:justify-center">
       <AnimatePresence>
         {shown.map((entry) => {
           const seat = seatOf(state, entry.seatId);

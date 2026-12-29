@@ -76,6 +76,11 @@ export interface GridWallStageProps {
 const YOU = '#1CB0F6';
 const LAB_CELLS = ['Top left', 'Top', 'Top right', 'Left', 'Centre', 'Right', 'Bottom left', 'Bottom', 'Bottom right'].map((label, cell) => ({ label, cell }));
 const RIVAL = '#FF4B4B';
+/** A taken square's scene, beside the wall: large enough to read. On a phone nearer the middle, where both of them fit the picture. */
+const TALL_SCENE = { x: 0.45, z: 1.3, scale: 1.45 };
+const WIDE_SCENE = { x: 1.08, z: 0.4, scale: 1.45 };
+/** A short phone has the wide layout with little room beside the wall: on the grass in front of it, under the names. */
+const SHORT_PHONE_SCENE = { x: 0.28, z: 8.6, scale: 0.88 };
 /** From a shot leaving to the scorer starting on the other one (ms): the ball is in and the square has shown whose it is. */
 const SCENE_AFTER_MS = { gridSquare: KICK_LAND_MS + GRID_SCENE_GAP_MS, gridMiss: KICK_LAND_MS + GRID_SCENE_GAP_MS, gridWon: KICK_LAND_MS + 550 } as const;
 /** The win's scene ends with the time the finished board is held (GRID_WALL_WIN_HOLD_MS). */
@@ -196,7 +201,8 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
     const { rate, length } = MOMENT_TIMING[moment];
     later(SCENE_AFTER_MS[moment], () => {
       const home = wallLayout(tallRef.current, ratio).spots[1 - by];
-      scenePlace.current = cut ? { x: 0, y: 0, z: 2.5, scale: 1, cut } : { x: home.x, y: 0, z: home.z + 0.4, scale: 1, cut };
+      const beside = tallRef.current ? TALL_SCENE : window.innerWidth < 640 ? SHORT_PHONE_SCENE : WIDE_SCENE;
+      scenePlace.current = cut ? { x: 0, y: 0, z: 2.5, scale: 1, cut } : { x: home.x * beside.x, y: 0, z: home.z + beside.z, scale: beside.scale, cut };
       const seconds = cut ? WIN_SCENE_S : length;
       const who = (seat: number) => ({ name: seats[seat].name, look: seats[seat].look, color: seat === 0 ? YOU : RIVAL });
       kit.host.play({ key, art, scorer: who(by), victim: who(1 - by), dir: by === 0 ? 1 : -1, at: kit.host.clock() + 0.03, length: seconds, rate });

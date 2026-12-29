@@ -71,7 +71,7 @@ function Funeral({ frame, score }: { frame: Frame; score: string }) {
     ctx.font = `900 168px ${FONT}`;
     ctx.fillText('R.I.P.', 256, 176, 470);
     ctx.font = `900 124px ${FONT}`;
-    ctx.fillText(score, 256, 498, 440);
+    if (score) ctx.fillText(score, 256, 498, 440);
   }, score);
   useFrame(() => {
     const f = frame();
@@ -328,7 +328,7 @@ function Telly({ frame, colors }: { frame: Frame; colors: TvColors }) {
 }
 
 /** Whichever scene is on (put up while its goal is still flying in, so nothing loads at the cut). */
-export function DarkArtProps({ frame, words, colors }: { frame: Frame; words: SceneWords | null; colors: Record<ZoneSide, string> }) {
+export function DarkArtProps({ frame, words, colors }: { frame: Frame; words: Pick<SceneWords, 'score'> | null; colors: Record<ZoneSide, string> }) {
   const [id, setId] = useState<string | null>(null);
   const [scorer, setScorer] = useState<ZoneSide>('player');
   const root = useRef<THREE.Group>(null);
@@ -343,7 +343,7 @@ export function DarkArtProps({ frame, words, colors }: { frame: Frame; words: Sc
   }, -0.5);
   const Prop = id ? PROPS[id] : null;
   const victim = otherZoneSide(scorer);
-  const score = words?.score ? `${words.score[scorer]}–${words.score[victim]}` : '1–0';
+  const score = words?.score ? `${words.score[scorer]}–${words.score[victim]}` : '';
   const kits = useMemo(() => ({ scorer: colors[scorer], victim: colors[victim] }), [colors, scorer, victim]);
   return <group ref={root} visible={false}>{Prop && <Prop frame={frame} score={score} colors={kits} />}</group>;
 }

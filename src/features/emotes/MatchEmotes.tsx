@@ -1,12 +1,12 @@
 'use client';
 
 /**
- * The emotes of a two-player ranked match (Kickoff, Tic Tac Toe). While it is played they are over whatever screen it is
- * on, under the scoreboard's two players; on its result they come out of the players themselves (`useSeatEmotes`).
- * Everybody has the game's two free words, so the button is there in every ranked match.
+ * The emotes of a two-player ranked match (Kickoff, Tic Tac Toe). While it is played they sit beside each player's big
+ * avatar on the pitch (or under the scoreboard when no pitch avatar is on screen); on its result they come out of the
+ * players themselves (`useSeatEmotes`). Everybody has the game's two free words, so the button is there in every ranked match.
  */
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { EmotePop, type EmoteSide } from './EmotePop';
 import { EmoteSay } from './EmoteSay';
 import { isEmote, type MatchEmote } from './emotes';
@@ -15,7 +15,16 @@ import type { EmotePlace } from './places';
 import { emotesMuted } from './mute';
 import { useMatchEmotes, type EmoteSource, type ShownEmote } from './useEmotes';
 
-interface MatchProps {
+interface Placing {
+  /** Something is open over the board (an answer box, a challenge): hide the button until it closes. */
+  covered?: boolean;
+  /** This player stands on the right (a penalty at the left goal): swap the two sides. */
+  mirrored?: boolean;
+  /** On a phone the button sits beside the speaker, for a screen whose header starts under that. */
+  buttonOnTop?: boolean;
+}
+
+interface MatchProps extends Placing {
   source: EmoteSource;
   matchId: string;
   /** What a line is said once in, when that is more than the match: a Tic Tac Toe series of boards. */
@@ -26,12 +35,14 @@ interface MatchProps {
   enabled?: boolean;
 }
 
-interface LayerProps extends Pick<MatchProps, 'matchId' | 'contest' | 'place' | 'selfUserId'> {
+interface LayerProps extends Pick<MatchProps, 'matchId' | 'contest' | 'place' | 'selfUserId' | 'covered' | 'mirrored' | 'buttonOnTop'> {
   owned: readonly MatchEmote[];
   shown: readonly ShownEmote[];
   onSend: (kind: MatchEmote) => boolean | void;
   /** On a phone: over the scoreboard's own two players, for a game whose board starts right under it. */
   high?: boolean;
+  /** Legacy alias for `high` used by tests. */
+  onStage?: boolean;
 }
 
 const saidBy = (shown: readonly ShownEmote[], selfUserId: string, side: EmoteSide) => shown.find((entry) => (entry.userId === selfUserId) === (side === 'me'));
@@ -42,9 +53,9 @@ function useRivalInterest(shown: readonly ShownEmote[], owned: readonly MatchEmo
   useEffect(() => { if (hit && !emotesMuted()) noteToxicInterest('rival'); }, [hit]);
 }
 
-export function MatchEmotes({ source, matchId, contest, place, selfUserId, enabled = true }: MatchProps) {
+export function MatchEmotes({ source, matchId, contest, place, selfUserId, enabled = true, covered, mirrored, buttonOnTop }: MatchProps) {
   const { owned, shown, send } = useMatchEmotes(source, matchId, selfUserId, enabled);
-  return <EmoteLayer matchId={matchId} contest={contest} place={place} selfUserId={selfUserId} owned={owned} shown={shown} onSend={send} high={source === 'grid'} />;
+  return <EmoteLayer matchId={matchId} contest={contest} place={place} selfUserId={selfUserId} owned={owned} shown={shown} onSend={send} high={source === 'grid'} covered={covered} mirrored={mirrored} buttonOnTop={buttonOnTop} />;
 }
 
 interface PitchAnchor { x: number; y: number; side: 'left' | 'right'; fromBottom?: boolean; tail: 'mouth' | 'down' }
@@ -83,38 +94,43 @@ function useBigAvatarAnchors(enabled: boolean): Record<EmoteSide, PitchAnchor | 
   return enabled ? pos : { me: null, rival: null };
 }
 
-const anchorStyle = (a: PitchAnchor): React.CSSProperties => ({
+const anchorStyle = (a: PitchAnchor): CSSProperties => ({
   [a.side]: a.x,
   ...(a.fromBottom ? { bottom: a.y } : { top: a.y }),
 });
 
-export function EmoteLayer({ matchId, contest, place, selfUserId, owned, shown, onSend, high = false }: LayerProps) {
+export function EmoteLayer({ matchId, contest, place, selfUserId, owned, shown, onSend, high = false, onStage = false, covered = false, mirrored = false, buttonOnTop = false }: LayerProps) {
   useRivalInterest(shown, owned, selfUserId);
-  const anchors = useBigAvatarAnchors(!high);
+  const compact = high || onStage;
+  const anchors = useBigAvatarAnchors(!compact && !mirrored);
   // As wide as its place on the screen when it opens.
-  const [size] = useState(() => (typeof window === 'undefined' ? 150 : Math.round(Math.min(window.innerWidth * (high && window.innerWidth < 640 ? 0.24 : 0.3), 190))));
+  const [size] = useState(() => (typeof window === 'undefined' ? 150 : Math.round(Math.min(window.innerWidth * (compact && window.innerWidth < 640 ? 0.24 : 0.3), 190))));
   const one = (side: EmoteSide) => {
     const a = anchors[side];
+    const onLeft = (side === 'me') !== mirrored;
     return (
       <div
         aria-live="polite"
         className={a
           ? `pointer-events-none fixed z-[76] flex ${side === 'me' ? 'justify-start' : 'justify-end'}`
-          : `pointer-events-none fixed z-[76] flex sm:top-[calc(env(safe-area-inset-top,0px)+104px)] ${high ? 'top-[calc(env(safe-area-inset-top,0px)+12px)]' : 'top-[calc(env(safe-area-inset-top,0px)+104px)]'} ${side === 'me' ? `justify-start sm:left-6 ${high ? 'left-14' : 'left-3 lg:left-[max(1.5rem,calc(50%-384px+1.5rem))]'}` : `justify-end sm:right-6 ${high ? 'right-14' : 'right-3 lg:right-[max(1.5rem,calc(50%-384px+1.5rem))]'}`}`}
+          : `pointer-events-none fixed z-[76] flex sm:top-[calc(env(safe-area-inset-top,0px)+104px)] ${compact ? 'top-[calc(env(safe-area-inset-top,0px)+12px)]' : 'top-[calc(env(safe-area-inset-top,0px)+104px)]'} ${onLeft ? `justify-start sm:left-6 ${compact ? 'left-14' : 'left-3 lg:left-[max(1.5rem,calc(50%-384px+1.5rem))]'}` : `justify-end sm:right-6 ${compact ? 'right-14' : 'right-3 lg:right-[max(1.5rem,calc(50%-384px+1.5rem))]'}`}`}
         style={a ? { ...anchorStyle(a), ...(a.fromBottom ? { [a.side]: 8, maxWidth: 'calc(50vw - 12px)' } : { maxWidth: 'min(44vw, 190px)' }) } : { width: 'min(30vw, 190px)' }}
       >
-        <EmotePop entry={saidBy(shown, selfUserId, side)} side={side} size={a && a.fromBottom ? 104 : Math.min(size, 148)} origin={side === 'me' ? '0% 100%' : '100% 100%'} />
+        <EmotePop entry={saidBy(shown, selfUserId, side)} side={side} size={a && a.fromBottom ? 104 : Math.min(size, 148)} origin={onLeft ? '0% 100%' : '100% 100%'} />
       </div>
     );
   };
   const mine = saidBy(shown, selfUserId, 'me');
   const myAnchor = anchors.me;
+  const hidden = Boolean(mine || covered);
   return (
     <>
       {one('me')}
       {one('rival')}
       <div
-        className={myAnchor ? `fixed z-[77] transition-[left,top,bottom] duration-200 ${mine ? 'invisible' : ''}` : `fixed z-[77] ${mine ? 'invisible' : ''} ${high ? 'left-3 top-[calc(env(safe-area-inset-top,0px)+60px)] sm:left-4 sm:top-[calc(env(safe-area-inset-top,0px)+76px)]' : 'left-3 top-[calc(env(safe-area-inset-top,0px)+74px)] sm:left-4 sm:top-[calc(env(safe-area-inset-top,0px)+82px)] lg:left-[max(1rem,calc(50%-384px-2px))] lg:top-[calc(env(safe-area-inset-top,0px)+92px)]'}`}
+        className={myAnchor
+          ? `fixed z-[77] transition-[left,top,bottom] duration-200 ${hidden ? 'invisible pointer-events-none' : ''}`
+          : `fixed z-[77] ${hidden ? 'invisible pointer-events-none' : ''} ${buttonOnTop ? 'left-16 top-[calc(env(safe-area-inset-top,0px)+12px)] sm:left-4 sm:top-[calc(env(safe-area-inset-top,0px)+82px)]' : compact ? 'left-3 top-[calc(env(safe-area-inset-top,0px)+60px)] sm:left-4 sm:top-[calc(env(safe-area-inset-top,0px)+76px)]' : 'left-3 top-[calc(env(safe-area-inset-top,0px)+74px)] sm:left-4 sm:top-[calc(env(safe-area-inset-top,0px)+82px)] lg:left-[max(1rem,calc(50%-384px-2px))] lg:top-[calc(env(safe-area-inset-top,0px)+92px)]'}`}
         style={myAnchor ? anchorStyle(myAnchor) : undefined}
       >
         <EmoteSay owned={owned} place={place} matchId={contest ?? matchId} onSend={onSend} tail={myAnchor?.tail ?? 'up'} fold />

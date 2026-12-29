@@ -77,6 +77,9 @@ interface PossessionQuestionPanelProps {
 
   onAnswer: (index: number) => void;
 
+  /** Little height, whatever the width (a phone held sideways): the sizes of a small phone. */
+  compact?: boolean;
+
   /** Party quiz mobile: mute · question · timer · quit in one aligned row. */
   partyMatchHeader?: {
     muted: boolean;
@@ -165,6 +168,7 @@ export function PossessionQuestionPanel({
   onPlayerSplashComplete,
   onOpponentSplashComplete,
   onAnswer,
+  compact = false,
   partyMatchHeader,
 }: PossessionQuestionPanelProps) {
   const { t } = useLocale();
@@ -242,13 +246,13 @@ export function PossessionQuestionPanel({
 
   const questionPill = (
     <div
-      className={`${questionPillClass} min-h-[40px] py-1 text-center [overflow-wrap:anywhere] min-w-0 flex-1 px-3 sm:min-h-[52px] sm:px-5 md:min-h-[62px] lg:min-h-[72px] ${
+      className={`${questionPillClass} py-1 text-center [overflow-wrap:anywhere] min-w-0 flex-1 px-3 ${compact ? 'min-h-[36px]' : 'min-h-[40px] sm:min-h-[52px] sm:px-5 md:min-h-[62px] lg:min-h-[72px]'} ${
         partyMatchHeader ? '' : 'px-5'
       }`}
       style={{
         ...poppins,
         lineHeight: 1.4,
-        fontSize: partyMatchHeader ? 'clamp(12px, 3vw, 18px)' : 'clamp(14px, 2.2vw, 26px)',
+        fontSize: compact ? '14px' : partyMatchHeader ? 'clamp(12px, 3vw, 18px)' : 'clamp(14px, 2.2vw, 26px)',
       }}
     >
       {counterContent ?? questionCounterLabel}
@@ -259,8 +263,8 @@ export function PossessionQuestionPanel({
   // render no pill at all rather than a frozen 00.
   const timerPill = timeRemaining === null ? null : (
     <div
-      className={`${timerPillClass} h-[40px] w-[64px] sm:h-[52px] sm:w-[92px] md:h-[62px] md:w-[116px] lg:h-[72px] lg:w-[136px]`}
-      style={{ ...poppins, fontSize: 'clamp(14px, 2.2vw, 26px)' }}
+      className={`${timerPillClass} ${compact ? 'h-[36px] w-[64px]' : 'h-[40px] w-[64px] sm:h-[52px] sm:w-[92px] md:h-[62px] md:w-[116px] lg:h-[72px] lg:w-[136px]'}`}
+      style={{ ...poppins, fontSize: compact ? '14px' : 'clamp(14px, 2.2vw, 26px)' }}
     >
       {timerLabel}
     </div>
@@ -329,27 +333,29 @@ export function PossessionQuestionPanel({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
-          className="relative mt-3"
+          className={compact ? 'relative mt-2' : 'relative mt-3'}
         >
           {hasQuestionImage && (
-            <QuestionImageCard image={question.image!} />
+            <QuestionImageCard image={question.image!} compact={compact} />
           )}
           {/* Compact when an image is shown: the photo band already eats a lot
               of vertical space, so the prompt box tightens (smaller min-height,
               padding, font) to keep the options grid above the fold. */}
           <div
             className={
-              hasQuestionImage
+              compact
+                ? 'flex items-center rounded-[18px] bg-surface-page px-4 py-2.5 text-white'
+                : hasQuestionImage
                 ? 'flex items-center rounded-[24px] bg-surface-page px-5 py-3.5 text-white sm:px-6 sm:py-4 md:px-8 md:py-5'
                 : 'flex items-center rounded-[24px] bg-surface-page px-5 py-5 text-white sm:px-6 sm:py-6 md:px-8 md:py-7'
             }
             style={{
               fontFamily: "'Poppins', sans-serif",
               fontWeight: 700,
-              fontSize: hasQuestionImage
+              fontSize: compact ? '14px' : hasQuestionImage
                 ? 'clamp(14px, 1.6vw, 21px)'
                 : 'clamp(15px, 1.9vw, 26px)',
-              minHeight: hasQuestionImage
+              minHeight: compact ? 60 : hasQuestionImage
                 ? 'clamp(72px, 9vw, 112px)'
                 : 'clamp(108px, 15vw, 176px)',
             }}
@@ -401,7 +407,7 @@ export function PossessionQuestionPanel({
       <div
         ref={optionsRef}
         data-mcq-options-grid="true"
-        className={`mt-2.5 gap-2.5 ${
+        className={`${compact ? 'mt-2 gap-2' : 'mt-2.5 gap-2.5'} ${
           stackedAnswers ? 'flex flex-col' : 'grid grid-cols-2 items-stretch'
         } ${showOptions ? 'pointer-events-auto' : 'pointer-events-none'} scroll-mb-[calc(env(safe-area-inset-bottom)+var(--party-dock-height,1.5rem))]`}
         aria-hidden={!showOptions}
@@ -453,7 +459,9 @@ export function PossessionQuestionPanel({
                   : { type: 'spring' as const, stiffness: 320, damping: 24, mass: 0.75 }),
               }}
               className={`relative flex items-center justify-center overflow-hidden rounded-[16px] transition-shadow duration-150 ${
-                stackedAnswers
+                compact
+                  ? stackedAnswers ? 'min-h-[42px]' : 'min-h-[56px]'
+                  : stackedAnswers
                   ? 'min-h-[64px]'
                   : hasQuestionImage
                     ? 'min-h-[62px] sm:min-h-[72px] md:min-h-[82px] lg:min-h-[92px]'
@@ -525,7 +533,9 @@ export function PossessionQuestionPanel({
 
               <motion.span
                 className={`relative z-[1] flex min-w-0 w-full items-center justify-center ${
-                  stackedAnswers
+                  compact
+                    ? 'px-3 py-1.5'
+                    : stackedAnswers
                     ? 'px-5 py-4'
                     : 'px-3.5 py-2.5 sm:px-4 sm:py-3'
                 }`}
@@ -540,7 +550,7 @@ export function PossessionQuestionPanel({
                 <span
                   className="block w-full text-center leading-tight [overflow-wrap:anywhere]"
                   style={{
-                    fontSize: hasQuestionImage
+                    fontSize: compact ? '14px' : hasQuestionImage
                       ? 'clamp(13px, 3.4vw, 18px)'
                       : 'clamp(14px, 3.8vw, 20px)',
                   }}

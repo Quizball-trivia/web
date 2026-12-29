@@ -7,7 +7,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { darkArtName, momentCopy } from "@/features/zone-match/dark-arts/names";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
-import { TOXIC_SHELF, TOXIC_SHELF_IDS, clipOf, type ToxicItem, type ToxicShelfId } from "./catalog";
+import { TOXIC_SHELF, TOXIC_SHELF_IDS, clipOf, momentsOf, type ToxicItem, type ToxicShelfId } from "./catalog";
 import { EmoteSetIcon } from "./EmoteSetIcon";
 
 export const SHELF_TITLE: Record<ToxicShelfId, MessageKey> = { "toxic-celebrations": "cosmetics.celebrationsTitle", "toxic-emotes": "emotes.title" };
@@ -20,8 +20,8 @@ export function useToxicText() {
   const { t, locale } = useLocale();
   return (item: ToxicItem): { name: string; when: string } => (item.kind === "emotes"
     ? { name: t(`store.toxic.set.${item.id}` as MessageKey), when: "" }
-    : { name: darkArtName(item.id, locale) ?? item.id, // (A goal celebration plays for a won Tic Tac Toe board too.)
-      when: item.moment ? momentCopy(locale).moments[item.moment] : `${t("store.toxic.onGoal")} · ${momentCopy(locale).moments.gridWon}` });
+    : { name: darkArtName(item.id, locale) ?? item.id,
+      when: [...(item.moment ? [] : [t("store.toxic.onGoal")]), ...momentsOf(item.id).map((moment) => momentCopy(locale).moments[moment])].join(" · ") });
 }
 
 /** The picture of an item: a still of the game, or the set's bubble. Fills its box. */

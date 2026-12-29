@@ -540,7 +540,7 @@ function StageScene({ namesOnScores, input, seats, teams, tier, meter, onSlow, o
   const actors = (
       <div className="pointer-events-none absolute inset-0 overflow-hidden font-poppins">
           {seats.slice(0, count).map((seat, i) => (
-            <StageFigure key={`${i}-${seat.name}`} customization={seat.look} seed={i * 3} els={figures[i]} plate={!namesOnScores && seats.length <= 3 ? seat.name : undefined} compactPlate={seats.length === 3} plateColor={seat.color} />
+            <StageFigure key={`${i}-${seat.name}`} seat={i} customization={seat.look} seed={i * 3} els={figures[i]} plate={!namesOnScores && seats.length <= 3 ? seat.name : undefined} compactPlate={seats.length === 3} plateColor={seat.color} />
           ))}
           {seats.slice(0, count).map((seat, i) => (
             <div key={`p${i}`} ref={(el) => keepAt(props.paddle, i, el)} className="absolute left-0 top-0 opacity-0 transition-opacity duration-200" style={{ zIndex: 2000 }}>

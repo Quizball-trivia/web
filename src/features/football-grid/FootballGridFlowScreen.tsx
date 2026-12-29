@@ -1510,6 +1510,7 @@ export function DrawOfferPrompt({ copy, pending, onRespond }: { copy: FootballGr
       exit={{ opacity: 0, y: 12 }}
       role="dialog"
       aria-live="assertive"
+      data-draw-offer
       className="mt-3 rounded-2xl border-2 border-brand-orange bg-brand-orange/10 p-3 text-center"
     >
       <p className="font-poppins text-sm font-black uppercase tracking-wide text-brand-orange">{copy.drawOfferTitle}</p>
@@ -3812,7 +3813,7 @@ export function FootballGridFlowScreen() {
   );
   const chrome = (
     <>
-      <MatchEmotes source="grid" matchId={state.matchId} contest={emoteContest} place={state.phase === 'turn' && state.currentPlayerUserId !== selfUserId ? 'gridTheirTurn' : 'gridMyTurn'} selfUserId={selfUserId} enabled={source === 'matchmaking'} />
+      <MatchEmotes source="grid" matchId={state.matchId} contest={emoteContest} place={state.phase === 'turn' && state.currentPlayerUserId !== selfUserId ? 'gridTheirTurn' : 'gridMyTurn'} selfUserId={selfUserId} enabled={source === 'matchmaking'} covered={selectedCell !== null || (!!liveState?.challenge && liveState.challenge.status !== 'resolved')} />
       <AuctionLeaveControl ariaLabel={copy.quit} onClick={() => setQuitMatchId(liveState?.matchId ?? null)} />
       <AuctionAudioControl />
       <LeaveMatchModal open={showQuit} onStay={() => setQuitMatchId(null)} onForfeit={() => grid.actions.forfeit()} karma={karma} />

@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject, type Reac
 import { AnimatePresence, motion } from 'motion/react';
 import { Bot, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardList, SmilePlus, Users, X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
+import { useSideways } from '@/hooks/useSideways';
 import { useMutedEmotes } from '@/features/emotes/mute';
 import type { AvatarCustomization } from '@/types/game';
 import { formatMoney } from '@/features/auction/data';
@@ -135,20 +136,23 @@ function BiddingRoom({
   // How much of the room the controls cover, so the room can frame itself in the rest.
   const dockRef = useRef<HTMLDivElement>(null);
   const roomRef = useRef<HTMLDivElement>(null);
-  const [insets, setInsets] = useState({ controls: 0, strip: 0, width: 0, height: 0 });
+  const [insets, setInsets] = useState({ controls: 0, strip: 0, width: 0, height: 0, side: 0 });
+  // A phone held sideways: the controls stand beside the room, which gets the whole height.
+  const sideways = useSideways();
   useEffect(() => {
     if (!webgl) return;
     const measure = () => {
       const width = roomRef.current?.clientWidth ?? 0;
       // The squad strip is counted apart: whether the squad fits beside the room must not depend on the strip it would replace.
       const stripEl = dockRef.current?.querySelector<HTMLElement>('[data-squad-strip]');
-      const stripHeight = stripEl ? stripEl.offsetHeight + SQUAD_STRIP_GAP : 0;
-      const height = (dockRef.current?.offsetHeight ?? 0) - stripHeight;
+      const stripHeight = stripEl && !sideways ? stripEl.offsetHeight + SQUAD_STRIP_GAP : 0;
+      const height = sideways ? 0 : (dockRef.current?.offsetHeight ?? 0) - stripHeight;
+      const side = sideways ? dockRef.current?.offsetWidth ?? 0 : 0;
       const roomHeight = roomRef.current?.clientHeight ?? 0;
       // The controls come and go with the manager's turn; the room is framed for the tallest they get, so it never moves.
       setInsets((old) => {
-        const controls = old.width === width ? Math.max(old.controls, height) : height;
-        return old.controls === controls && old.strip === stripHeight && old.width === width && old.height === roomHeight ? old : { controls, strip: stripHeight, width, height: roomHeight };
+        const controls = old.width === width && !sideways && !old.side ? Math.max(old.controls, height) : height;
+        return old.controls === controls && old.strip === stripHeight && old.width === width && old.height === roomHeight && old.side === side ? old : { controls, strip: stripHeight, width, height: roomHeight, side };
       });
     };
     const observer = new ResizeObserver(measure);
@@ -156,7 +160,7 @@ function BiddingRoom({
     if (roomRef.current) observer.observe(roomRef.current);
     window.addEventListener('resize', measure);
     return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
-  }, [webgl]);
+  }, [webgl, sideways]);
   const low = insets.height < 480;
   // A laptop: too low for the squad on the wall, wide enough to keep it beside the room. Only a phone has to open it.
   const beside = wallSquadShown ? null : squadBeside(insets.width, insets.height - insets.controls, state.seats.length);
@@ -271,7 +275,7 @@ function BiddingRoom({
             selfCustomization={selfCustomization}
             viewSeatId={viewedSeat?.seatId ?? null}
             onView={(seatId) => { onView(seatId); showSquad(); }}
-            insetRight={beside?.inset ?? 0}
+            insetRight={beside?.inset ?? insets.side}
             insetBottom={insets.controls + insets.strip}
             insetStrip={insets.strip}
             // On a narrow screen the header and the clock; on a wider one the clock is in the controls and the boards may reach the top.
@@ -284,7 +288,7 @@ function BiddingRoom({
           />
         </div>
 
-        <div inert={sheetOpen} style={beside ? { right: beside.inset } : undefined} className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/70 to-transparent px-14 pb-10 @3xl:pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/80">
+        <div inert={sheetOpen} style={beside || insets.side ? { right: beside?.inset ?? insets.side } : undefined} className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/70 to-transparent px-14 pb-10 sideways:pl-28 sideways:pr-3 @3xl:pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/80">
           <div className="flex items-center justify-between gap-2">
             <div className="hidden min-w-0 @xl:block">
               <p className="truncate text-xs uppercase tracking-wide @2xl:text-sm" style={poppins}>{categoryTitle ?? t('auction2.title')}</p>
@@ -293,7 +297,7 @@ function BiddingRoom({
               </p>
             </div>
             {/* A narrow screen: the clock shares the top line with the squad button (a wider one has it in the controls). */}
-            {lot && lot.resolution === null ? (
+            {lot && lot.resolution === null && !sideways ? (
               <div className="flex h-9 min-w-0 flex-1 items-center rounded-full border-2 border-white/10 bg-surface-page-alt/90 px-3 @xl:hidden">
                 <div className="w-full">
                   <LotClock wide lot={lot} totalMs={clockTotalMs(state.rules, lot)} serverOffsetMs={serverOffsetMs} />
@@ -321,15 +325,17 @@ function BiddingRoom({
         {/* A manager dropped, came back or left: said once, under the header, where it covers nobody. */}
         <RoomNotices notices={notices} className="absolute inset-x-3 top-[calc(env(safe-area-inset-top)+6.75rem)] z-30 @xl:top-[calc(env(safe-area-inset-top)+4.25rem)]" />
 
-        <div ref={dockRef} inert={sheetOpen} className="absolute inset-x-0 bottom-0 z-20 px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] @2xl:px-4 @2xl:pb-4">
+        <div ref={dockRef} inert={sheetOpen} data-side-controls={sideways || undefined} className={sideways
+          ? '@container pointer-events-none absolute inset-y-0 right-0 z-20 flex w-[min(24rem,48%)] flex-col justify-end py-2 pl-1 pr-[calc(env(safe-area-inset-right)+0.5rem)] *:pointer-events-auto *:shrink-0'
+          : 'absolute inset-x-0 bottom-0 z-20 px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] @2xl:px-4 @2xl:pb-4'}>
           {/* Floats over the floor in front of the controls: it is not part of their height, so the room does not move for it. */}
-          <div className="pointer-events-none absolute inset-x-2 bottom-full mb-2 flex justify-center @2xl:inset-x-4">
+          <div className={sideways ? 'mb-2 [@media(max-height:360px)]:hidden' : 'pointer-events-none absolute inset-x-2 bottom-full mb-2 flex justify-center @2xl:inset-x-4'}>
             <div className="pointer-events-auto w-full max-w-xl">{hint}</div>
           </div>
           {reacting && (
             <div className="mx-auto mb-1.5 flex w-full max-w-3xl justify-end">
-              <div className="relative shrink-0">
-                {/* Wide: the whole row. Narrow: one button that opens it over the room. */}
+              <div className={sideways ? 'shrink-0' : 'relative shrink-0'}>
+                {/* Wide: the whole row. Narrow: one button that opens it over the room (held sideways: beside the controls, from the top of the screen, clear of the way out and the sound). */}
                 <ReactionBar onReact={reacting} owned={emotes} place="auctionBid" matchId={state.matchId} className="hidden @3xl:flex" />
                 <button
                   type="button"
@@ -346,7 +352,7 @@ function BiddingRoom({
                       initial={{ opacity: 0, y: 6, scale: 0.96 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4 }}
-                      className="absolute bottom-full right-0 mb-2 w-max max-w-[calc(100vw-1.5rem)] rounded-3xl border-2 border-white/10 bg-surface-page-alt/95 p-1 shadow-lg @3xl:hidden"
+                      className={`absolute w-max rounded-3xl border-2 border-white/10 bg-surface-page-alt/95 p-1 shadow-lg @3xl:hidden ${sideways ? 'right-full top-2 max-w-[calc(52vw-7.25rem)]' : 'bottom-full right-0 mb-2 max-w-[calc(100vw-1.5rem)]'}`}
                     >
                       <ReactionBar onReact={(kind) => { const sent = reacting(kind); setReactOpen(false); return sent; }} owned={emotes} place="auctionBid" matchId={state.matchId} className="flex-wrap justify-end" />
                     </motion.div>
@@ -366,12 +372,13 @@ function BiddingRoom({
               onOpen={() => { onView((selfSeat ?? viewedSeat ?? state.seats[0]).seatId); showSquad(); }}
             />
           )}
-          <div className="mx-auto w-full max-w-3xl rounded-[20px] border-2 border-white/10 bg-surface-page-alt/95 p-3 shadow-[0_-8px_40px_rgba(0,0,0,0.45)] @2xl:p-4">
+          <div className={`mx-auto w-full max-w-3xl rounded-[20px] border-2 border-white/10 bg-surface-page-alt/95 p-3 shadow-[0_-8px_40px_rgba(0,0,0,0.45)] @2xl:p-4 ${sideways ? 'flex min-h-24 shrink! flex-col' : ''}`}>
             {/* On a wider screen the clock runs along the top of the controls, where the manager is already looking. */}
-            <div className="mb-2 hidden h-6 @xl:block">
+            <div className={`mb-2 h-6 ${sideways ? 'shrink-0' : 'hidden @xl:block'}`}>
               {lot && lot.resolution === null && <LotClock wide lot={lot} totalMs={clockTotalMs(state.rules, lot)} serverOffsetMs={serverOffsetMs} />}
             </div>
-            {dock}
+            {/* (Too low for all of it: it scrolls under the clock.) */}
+            <div className={sideways ? '-m-1 min-h-0 overflow-y-auto overscroll-contain p-1' : 'contents'}>{dock}</div>
           </div>
         </div>
 
@@ -560,7 +567,7 @@ function RoomDock({
         <div className="shrink-0 text-right" role="status" aria-live="polite">
           {bidding ? (
             <>
-              {lot.silent ? <p className="text-base uppercase leading-none text-brand-yellow @2xl:text-xl" style={heavy}>{t('auction2.silentTitle')}</p> : <>
+              {lot.silent ? <p className="text-base uppercase leading-none text-brand-yellow sideways:@max-[22rem]:max-w-24 sideways:@max-[22rem]:text-[10px] sideways:@max-[22rem]:leading-tight @2xl:text-xl" style={heavy}>{t('auction2.silentTitle')}</p> : <>
               <p className="text-xl leading-none tabular-nums text-brand-yellow @2xl:text-2xl" style={heavy}>{leader ? formatMoney(lot.highestBid) : '—'}</p>
               <p className="mt-0.5 text-[11px] text-white/65 @2xl:text-xs" style={poppins}>{leader ? leader.displayName : t('auction2.noBids')}</p>
               </>}
@@ -889,6 +896,9 @@ function BidControls({
   const foldLine = !cost ? null : 'pay' in cost ? t('auction2.foldCost', { amount: formatMoney(cost.pay) }) : t('auction2.foldForced', { amount: formatMoney(cost.forced) });
   const raise = 'flex h-14 [@media(max-height:480px)]:h-11 flex-col items-center justify-center rounded-2xl px-3 uppercase text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-40';
 
+  // In the narrow controls of a small phone held sideways the amount to type needs a row of its own.
+  const half = 'col-span-2 sideways:@max-[22rem]:col-span-3';
+
   return (
     <div className="flex flex-col gap-1.5">
       <div className="grid grid-cols-6 gap-2 @xl:flex">
@@ -897,7 +907,7 @@ function BidControls({
           whileTap={{ scale: 0.95 }}
           onClick={() => onBid(plusOne)}
           aria-label={t('auction2.bidAmount', { amount: formatMoney(plusOne) })}
-          className={`${raise} col-span-2 bg-brand-green hover:bg-brand-green/90 @xl:order-2 @xl:flex-1`}
+          className={`${raise} ${half} bg-brand-green hover:bg-brand-green/90 @xl:order-2 @xl:flex-1`}
           style={poppins}
         >
           <span className="text-xl leading-none" style={heavy}>{stepLabel(1)}</span>
@@ -909,7 +919,7 @@ function BidControls({
           disabled={plusFive <= plusOne}
           onClick={() => onBid(plusFive)}
           aria-label={t('auction2.bidAmount', { amount: formatMoney(plusFive) })}
-          className={`${raise} col-span-2 bg-white/10 hover:bg-white/15 @xl:order-3 @xl:flex-1`}
+          className={`${raise} ${half} bg-white/10 hover:bg-white/15 @xl:order-3 @xl:flex-1`}
           style={poppins}
         >
           <span className="text-xl leading-none" style={heavy}>{stepLabel(5)}</span>
@@ -919,7 +929,7 @@ function BidControls({
           type="button"
           whileTap={{ scale: 0.95 }}
           onClick={() => { if (armed) { setArmed(false); onBid(seat.maxBid); } else setArmed(true); }}
-          className={`${raise} col-span-2 @xl:order-5 @xl:flex-1 ${armed ? 'bg-brand-red hover:bg-brand-red/90' : 'bg-brand-yellow !text-black hover:bg-brand-yellow/90'}`}
+          className={`${raise} ${half} @xl:order-5 @xl:flex-1 ${armed ? 'bg-brand-red hover:bg-brand-red/90' : 'bg-brand-yellow !text-black hover:bg-brand-yellow/90'}`}
           style={poppins}
         >
           <span style={heavy} className="whitespace-nowrap text-sm leading-none tabular-nums @sm:text-base @xl:text-sm @3xl:text-base">{armed ? formatMoney(seat.maxBid) : t('auction2.allIn')}</span>
@@ -932,7 +942,7 @@ function BidControls({
           onClick={onOut}
           aria-label={foldLine ?? t('auction2.fold')}
           title={foldLine ?? undefined}
-          className={`${raise} col-span-2 bg-brand-red hover:bg-brand-red/90 @xl:order-1 @xl:w-20 @3xl:w-24`}
+          className={`${raise} ${half} bg-brand-red hover:bg-brand-red/90 @xl:order-1 @xl:w-20 @3xl:w-24`}
           style={poppins}
         >
           <span className="text-base leading-none" style={heavy}>{t('auction2.fold')}</span>
@@ -940,7 +950,7 @@ function BidControls({
           {cost && 'pay' in cost && <span className="mt-1 text-[11px] leading-none tabular-nums text-white/85">−{formatMoney(cost.pay)}</span>}
         </button>
         <form
-          className="col-span-4 flex h-14 [@media(max-height:480px)]:h-11 items-center gap-1 rounded-2xl border-2 border-white/10 bg-white/5 pl-3 pr-1.5 focus-within:border-brand-green @xl:order-4 @xl:w-40 @3xl:w-56"
+          className="col-span-4 sideways:@max-[22rem]:col-span-6 flex h-14 [@media(max-height:480px)]:h-11 items-center gap-1 rounded-2xl border-2 border-white/10 bg-white/5 pl-3 pr-1.5 focus-within:border-brand-green @xl:order-4 @xl:w-40 @3xl:w-56"
           onSubmit={(event) => { event.preventDefault(); if (typedValid && typedAmount !== null) { onBid(typedAmount); setTyped(''); } }}
         >
           <span className="text-lg text-white/60" style={poppins}>€</span>
