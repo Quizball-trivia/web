@@ -25,7 +25,8 @@ import { localStadiumName, useStadiumCatalogue } from "@/features/stadiums/stadi
 import { useMatchTimeOfDay } from "@/features/stadium/timeOfDay";
 import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
 import { useSaveAvatar } from "@/features/profile/useSaveAvatar";
-import { getClub } from "@/lib/clubs";
+import { useClubNames } from "@/hooks/useClubNames";
+import { useClub } from "@/hooks/useClub";
 import { useTierLabel } from "@/hooks/useTierLabel";
 import { useRankedProfile } from "@/lib/queries/ranked.queries";
 import { usePublicProfile } from "@/lib/queries/users.queries";
@@ -124,13 +125,14 @@ function RankTile({ slug, userId, games }: { slug: keyof typeof GAME_TITLE_KEY; 
 
 /** The player's favourite club as its crest; nothing when they have none or it has no crest. */
 function ClubCrest({ club }: { club: string | null | undefined }) {
-  const c = club ? getClub(club) : undefined;
+  const c = useClub(club);
+  const nameOf = useClubNames(club);
   const [failed, setFailed] = useState<string>();
-  if (!c?.logo || failed === c.logo) return null;
+  if (!club || !c?.logo || failed === c.logo) return null;
   return (
-    <span className={s.crest} title={c.label} data-profile-club={c.label}>
+    <span className={s.crest} title={nameOf(club)} data-profile-club={c.label}>
       {/* eslint-disable-next-line @next/next/no-img-element -- remote club crest, small and fixed size */}
-      <img src={c.logo} onError={() => setFailed(c.logo)} alt={c.label} width={40} height={40} loading="lazy" />
+      <img src={c.logo} onError={() => setFailed(c.logo)} alt={nameOf(club)} width={40} height={40} loading="lazy" />
     </span>
   );
 }

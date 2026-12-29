@@ -28,7 +28,7 @@ describe('published clue artwork coverage', () => {
       const sources = criterionAssetSources(criterion);
       if (!sources.length) missing.push(`${criterion.key}: no image`);
       for (const source of sources.filter((value) => value.startsWith('/'))) {
-        if (!existsSync(resolve(process.cwd(), 'public', source.slice(1)))) missing.push(`${criterion.key}: ${source}`);
+        if (!existsSync(resolve(process.cwd(), 'public', source.slice(1).split('?')[0]))) missing.push(`${criterion.key}: ${source}`);
       }
     }
     expect(missing).toEqual([]);

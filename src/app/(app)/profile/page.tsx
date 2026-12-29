@@ -88,16 +88,16 @@ export default function ProfilePage() {
     }
   };
 
-  const handleClubChange = async (club: string) => {
+  const handleClubChange = async (club: string | null) => {
     if (isUpdating) return;
     setIsUpdating(true);
     try {
-      const updated = await updateMe({ favorite_club: club });
+      const updated = await updateMe({ favorite_club: club }, undefined, authUser?.id);
       if (authUser) {
         setAuthenticated({ ...authUser, favorite_club: updated.favorite_club });
       }
       try {
-        trackFavoriteClubChanged(club);
+        trackFavoriteClubChanged(club ?? "none");
       } catch (analyticsError) {
         console.error('Analytics tracking failed', analyticsError);
       }

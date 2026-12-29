@@ -24,9 +24,9 @@ import { LeaderboardSelect, type LeaderboardSelectOption } from "./components/Le
 import { LeaderboardTable } from "./components/LeaderboardTable";
 import { StandingsBoard } from "./components/StandingsBoard";
 import { BOARD_COUNTRY_CODES } from "./countryCodes";
-import { BOARD_CLUB_IDS } from "./boards";
+import { BOARD_CLUB_IDS } from "@/lib/fanClubs";
 import { TopBadge } from "./components/TopBadge";
-import { boardName } from "./components/BoardBadge";
+import { useBoardName } from "./components/BoardBadge";
 import { UserRankStrip } from "./components/UserRankStrip";
 
 const poppinsTitle = {
@@ -35,6 +35,9 @@ const poppinsTitle = {
   letterSpacing: "0",
   lineHeight: 1,
 } as const;
+
+/** Under this many players a club's table asks for more fans. */
+const CLUB_BOARD_FEW = 10;
 
 const MODE_TABS: { value: LeaderboardMode; labelKey: MessageKey }[] = [
   { value: "ranked", labelKey: "leaderboard.tabRanked" },
@@ -105,7 +108,7 @@ export function LeaderboardView(props: LeaderboardViewProps) {
     entries, isError, userEntry, viewerPending = false, boardStanding, groupStanding,
     currentPlayerId, onEntryClick, onSignIn, isEventMode, modeTabs, title: titleOverride, subtitle: subtitleOverride, noBoard = false, playCta,
   } = props;
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
 
   const isAuction = mode === "auction" && !rankLayer;
   const isTicTacToe = mode === "ticTacToe" && !rankLayer;
@@ -118,6 +121,7 @@ export function LeaderboardView(props: LeaderboardViewProps) {
   const accentHex = isEventMode ? "#FF6C0A" : undefined;
 
   const groupKind = scope.kind === "global" ? null : scope.kind;
+  const boardName = useBoardName(groupKind);
   const groupValue = scope.kind === "country" ? scope.country : scope.kind === "club" ? scope.club : null;
   const mine = groupKind === "country" ? myCountry : groupKind === "club" ? myClub : null;
   const isVisitor = !!groupKind && !!groupValue && groupValue !== mine;
@@ -144,9 +148,9 @@ export function LeaderboardView(props: LeaderboardViewProps) {
         // No past season (or the list failed): keep the row the skeleton held, so the board does not jump up. Beside the board card the card holds the row.
         : besideCard ? undefined : <div aria-hidden className="invisible"><SeasonSelectSkeleton /></div>;
   const boardHeading = groupKind === "club" && groupValue
-    ? t("leaderboard.fansHeading", { name: boardName("club", groupValue, locale) })
+    ? t("leaderboard.fansHeading", { name: boardName("club", groupValue) })
     : groupKind === "country" && groupValue
-      ? t("leaderboard.countryHeading", { name: boardName("country", groupValue, locale) })
+      ? t("leaderboard.countryHeading", { name: boardName("country", groupValue) })
       : t("leaderboard.rankings");
 
   return (
@@ -310,6 +314,9 @@ export function LeaderboardView(props: LeaderboardViewProps) {
                     </div>
                   ) : (
                     <LeaderboardTable entries={entries} currentUserId={currentPlayerId} onEntryClick={onEntryClick} pointsLabel={pointsUnit} />
+                  )}
+                  {groupKind === "club" && entries.length < CLUB_BOARD_FEW && (
+                    <p className="px-1 text-center font-poppins text-sm font-medium text-white/70" data-board-few-fans>{t("leaderboard.boardNeedsFans")}</p>
                   )}
                 </div>
               </div>

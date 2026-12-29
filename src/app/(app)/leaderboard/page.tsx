@@ -4,6 +4,8 @@ import { LeaderboardPageScreen } from "@/features/leaderboard/LeaderboardScreen"
 import { TeamOfSeasonLink } from "@/features/awards/season2/TeamOfSeasonLink";
 import { leaderboardGame, parseBoardParams, parseGameParam } from "@/features/leaderboard/boards";
 import { SEASON_3_ENABLED } from "@/lib/config";
+// parseBoardParams must know every club here on the server too.
+import "@/lib/fanClubs";
 import { LeaderboardPageSkeleton } from "@/features/leaderboard/components/BoardSkeleton";
 import { PlayOrderProvider } from "@/features/play/PlayOrderProvider";
 import { loadPlayOrder } from "@/features/play/playOrder.server";

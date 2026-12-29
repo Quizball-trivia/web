@@ -33,6 +33,7 @@ import { useEquippedCelebration, useEquippedTifo } from '@/features/play-redesig
 import { useZoneLoadouts, useZoneMatchSeed } from './zoneMatch.loadouts';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import type { StandTeams } from '@/features/stadium/Stadium3D';
+import { useClub } from '@/hooks/useClub';
 import { crowdInput, standTeams, type CrowdInput } from './zoneMatch.crowd';
 import { TifoOverride } from './zoneMatch.tifos';
 
@@ -56,9 +57,11 @@ export interface ZoneMatch3DSeat {
 
 /** Season 3: the two halves' colours, from the real seats (stable while the seats' looks don't change). */
 export function useStandTeams(player: ZoneMatch3DSeat, opponent: ZoneMatch3DSeat): StandTeams | null {
-  const { avatarCustomization: a, clubId: ac } = player;
-  const { avatarCustomization: b, clubId: bc } = opponent;
-  return useMemo(() => (SEASON_3_ENABLED ? standTeams({ avatarCustomization: a, clubId: ac }, { avatarCustomization: b, clubId: bc }) : null), [a, ac, b, bc]);
+  const { avatarCustomization: a } = player;
+  const { avatarCustomization: b } = opponent;
+  const ac = useClub(player.clubId)?.primaryColor;
+  const bc = useClub(opponent.clubId)?.primaryColor;
+  return useMemo(() => (SEASON_3_ENABLED ? standTeams({ avatarCustomization: a, clubColor: ac }, { avatarCustomization: b, clubColor: bc }) : null), [a, ac, b, bc]);
 }
 
 const FALLBACK_AVATAR: AvatarCustomization = { skin: 'skin_male_white', jersey: 'jersey_green', hair: 'hair_boy_basic' };
