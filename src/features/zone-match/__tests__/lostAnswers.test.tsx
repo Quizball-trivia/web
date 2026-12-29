@@ -114,7 +114,8 @@ describe("how a missed answer is reported", () => {
     ["press_without_click", { presses: 1, pressMs: 2_000, lastPressMs: 2_000 }],
     ["click_ignored", { presses: 1, pressMs: 2_000, lastPressMs: 2_000, clicks: 1, clickMs: 2_050 }],
     ["no_reply", { presses: 1, pressMs: 2_000, lastPressMs: 2_000, clicks: 1, clickMs: 2_050, sentMs: 2_051 }],
-    ["refused", { presses: 1, pressMs: 2_000, lastPressMs: 2_000, clicks: 1, clickMs: 2_050, sentMs: 2_051, error: "room_unavailable" }],
+    ["refused", { presses: 1, pressMs: 2_000, lastPressMs: 2_000, clicks: 1, clickMs: 2_050, sentMs: 2_051, error: "rejected" }],
+    ["server_error", { presses: 1, pressMs: 2_000, lastPressMs: 2_000, clicks: 1, clickMs: 2_050, sentMs: 2_051, error: "room_unavailable" }],
   ])("%s", (reason, patch) => expect(traceReason(trace(patch), false)).toBe(reason));
 
   it("every miss, an answer that had trouble, and only a few of the rest", () => {
