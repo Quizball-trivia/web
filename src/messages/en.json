@@ -244,7 +244,8 @@
       "choose": "Pick what plays after your goals"
     },
     "news": {
-      "title": "New in the Store"
+      "title": "New in the Store",
+      "all": "See the whole Store"
     },
     "offer": {
       "fan": "Play the next one in your colours.",

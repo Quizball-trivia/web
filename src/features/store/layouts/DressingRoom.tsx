@@ -62,7 +62,9 @@ function keepInView(row: HTMLElement | null) {
   show();
   const watch = new MutationObserver(show);
   watch.observe(row, { subtree: true, attributeFilter: ["aria-pressed", "aria-current"] });
-  return () => watch.disconnect();
+  const size = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(show);
+  size?.observe(row);
+  return () => { watch.disconnect(); size?.disconnect(); };
 }
 
 function toTop() {
@@ -89,8 +91,9 @@ export function DressingRoom({ sections, present, counts, header, customization 
   const choose = (id: string) => {
     writeStoreHash(id);
     // A tab is tapped where it stands: the page only moves when its section would start out of sight.
-    const room = document.querySelector<HTMLElement>("[data-dressing-room]");
-    if (room && room.getBoundingClientRect().top < 0) requestAnimationFrame(toStoreRoom);
+    const section = document.querySelector("[data-dressing-section]")?.getBoundingClientRect();
+    const menu = document.querySelector("[data-store-menu]")?.getBoundingClientRect();
+    if (section && menu && section.top < menu.bottom) requestAnimationFrame(toStoreRoom);
   };
   const allKey = all.join();
 
@@ -141,7 +144,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
         </aside>
         <div className="min-w-0">
           {!searching && (
-            <nav aria-label={t("store.dressingRoom.sections")} className="sticky top-12 z-20 -mx-4 bg-surface-page px-4 pt-2 md:top-[60px] md:mx-0 md:px-0">
+            <nav aria-label={t("store.dressingRoom.sections")} data-store-menu className="sticky top-12 z-20 -mx-4 bg-surface-page px-4 pt-2 md:top-[60px] md:mx-0 md:px-0">
               <div ref={keepInView} className={cn(css.strip, "flex gap-1.5 overflow-x-auto")} data-store-tabs>
                 {groups.map((g) => {
                   const Icon = STORE_ICON[g.icon];
@@ -150,7 +153,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
                   return (
                     <button key={g.id} type="button" aria-pressed={active} data-store-group={g.id} onClick={() => choose(g.ids[0]!)}
                       className={cn("flex h-11 shrink-0 grow items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] px-3 font-poppins text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white",
-                        active ? (toxic ? "text-black" : "bg-white text-black") : toxic ? "" : "bg-white/[0.08] text-white hover:bg-white/15")}
+                        active ? (toxic ? "text-black focus-visible:ring-black" : "bg-white text-black focus-visible:ring-brand-blue") : toxic ? "" : "bg-white/[0.08] text-white hover:bg-white/15")}
                       style={toxic ? (active ? { backgroundColor: TOXIC.main } : { backgroundColor: TOXIC.floor, color: TOXIC.main }) : undefined}>
                       {Icon && <Icon className="size-5 shrink-0" />}{t(g.title)}
                     </button>

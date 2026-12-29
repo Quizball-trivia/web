@@ -244,7 +244,8 @@
       "choose": "Elige qué sale tras tus goles"
     },
     "news": {
-      "title": "Novedades en la tienda"
+      "title": "Novedades en la tienda",
+      "all": "Ver toda la tienda"
     },
     "offer": {
       "fan": "Juega el próximo con tus colores.",

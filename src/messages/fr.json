@@ -244,7 +244,8 @@
       "choose": "Choisis ce qui se lance après tes buts"
     },
     "news": {
-      "title": "Nouveautés en boutique"
+      "title": "Nouveautés en boutique",
+      "all": "Voir toute la boutique"
     },
     "offer": {
       "fan": "Joue le prochain sous tes couleurs.",

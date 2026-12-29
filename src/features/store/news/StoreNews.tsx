@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { chestsFrom, useRealMoneyOffers } from "@/features/store/coins/realMoney";
 import { readStandard } from "@/features/store/coins/standardPrices";
@@ -12,8 +11,8 @@ import { useStoreProducts } from "@/lib/queries/store.queries";
 import { useAuthStore } from "@/stores/auth.store";
 import { newsBundles } from "./bundles";
 import { readNews, writeNews } from "./newsState";
+import type { StoreNewsCard } from "./StoreNewsCard";
 
-const Card = dynamic(() => import("./StoreNewsCard").then((m) => m.StoreNewsCard), { ssr: false });
 const LOOK_MS = 1_200;
 const AGAIN_MS = 3_000;
 
@@ -25,13 +24,13 @@ export function inGeorgia(country: string | null | undefined): boolean {
 
 /**
  * On Play: the Store's new bundles. Everybody gets "New" on the ways into the Store; half of the members outside Georgia
- * also get a card, once (the `store_news` test). `?store_news=card` shows the card to look at it and records nothing.
+ * also get a card, once a browser (the `store_news` test). `?store_news=card` shows the card to look at it and records nothing.
  */
 export function StoreNews() {
   const userId = useAuthStore((s) => (s.status === "authenticated" ? s.user?.id : undefined));
   const look = useSearchParams().get("store_news") === "card";
   if (!SEASON_3_ENABLED || nativeStore || !userId) return null;
-  return <News key={userId} userId={userId} look={look} />;
+  return <News key={`${userId}:${look}`} userId={userId} look={look} />;
 }
 
 function News({ userId, look }: { userId: string; look: boolean }) {
@@ -46,10 +45,19 @@ function News({ userId, look }: { userId: string; look: boolean }) {
   const ready = wanted && !!products && !!offers;
   const bundles = ready ? newsBundles(chestsFrom(products.items, new Map(offers.offers.map((offer) => [offer.slug, offer]))), offers.offers) : [];
   const some = bundles.length > 0;
+  // Fetched in both halves before anybody is told: nobody is counted for a card that has not come.
+  const [card, setCard] = useState<{ Card: typeof StoreNewsCard } | null>(null);
+  useEffect(() => {
+    if (!some) return;
+    let left = false;
+    import("./StoreNewsCard").then((m) => { if (!left) setCard({ Card: m.StoreNewsCard }); }, () => {});
+    return () => { left = true; };
+  }, [some]);
+  const set = some && card !== null;
 
   // Both halves are told at the same moment: the page is in view, with no other window over it.
   useEffect(() => {
-    if (!some || told) return;
+    if (!set || told) return;
     let timer = 0;
     const tell = () => {
       if (document.visibilityState !== "visible" || document.querySelector('[role="dialog"], [role="alertdialog"]')) { timer = window.setTimeout(tell, AGAIN_MS); return; }
@@ -60,9 +68,9 @@ function News({ userId, look }: { userId: string; look: boolean }) {
     };
     timer = window.setTimeout(tell, LOOK_MS);
     return () => window.clearTimeout(timer);
-  }, [some, told, look, userId]);
+  }, [set, told, look, userId]);
 
   const group = useStoreTest("store_news", told && !look && !inGeorgia(country) ? userId : undefined);
-  if (!told || closed || !some || !(look || group === "test")) return null;
-  return <Card bundles={bundles} onClose={() => setClosed(true)} />;
+  if (!told || closed || !some || !card || !(look || group === "test")) return null;
+  return <card.Card bundles={bundles} onClose={() => setClosed(true)} />;
 }

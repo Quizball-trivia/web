@@ -110,6 +110,28 @@ it("?store_news=card shows the card anywhere and records nothing", async () => {
   expect(localStorage.length).toBe(0);
 });
 
+it("leaving the preview counts nobody without a real telling", async () => {
+  world.query = "store_news=card";
+  const ui = () => <StoreTestContext.Provider value={{ store_news: "test" }}><StoreNews /></StoreTestContext.Provider>;
+  const view = render(ui());
+  await wait();
+  await waitFor(() => expect(card()).toBeInTheDocument());
+  expect(world.events).toEqual([]);
+  world.query = "";
+  view.rerender(ui());
+  expect(world.events).toEqual([]);
+  expect(card()).toBeNull();
+});
+
+it("opened elsewhere before the telling: not counted, no card", async () => {
+  show("test");
+  await act(async () => { await Promise.resolve(); });
+  act(() => writeNews(world.user.id, "opened"));
+  await wait(5_000);
+  expect(world.events).toEqual([]);
+  expect(card()).toBeNull();
+});
+
 it("knows Georgia by the profile, else by the clock", () => {
   expect(inGeorgia("GE")).toBe(true);
   expect(inGeorgia("ES")).toBe(false);
