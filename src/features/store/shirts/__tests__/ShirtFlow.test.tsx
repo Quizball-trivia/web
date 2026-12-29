@@ -34,7 +34,7 @@ import { StoreTestContext, type StoreTestGroup } from "@/lib/experiments/storeTe
 import { DressArrows, DressPanel, useDressUp } from "../DressUp";
 import { forgetMaybeOwned } from "../../maybeOwned";
 import { readGoal, writeGoal } from "../goal";
-import { SaveForShirt } from "../SaveForShirt";
+import { SaveForShirt, WithoutShirt } from "../SaveForShirt";
 
 // The buy window and the card load on their own; a busy machine takes its time.
 configure({ asyncUtilTimeout: 10_000 });
@@ -60,7 +60,18 @@ const swipe = (dx: number, dy = 0) => {
   return fireEvent.click(figure);
 };
 
+/** Every place is on screen, unless a test says otherwise. */
+const sight = { on: true, all: [] as (() => void)[] };
+class Observer {
+  constructor(private tell: (entries: { isIntersecting: boolean }[]) => void) {}
+  observe() { if (sight.on) this.tell([{ isIntersecting: true }]); else sight.all.push(() => this.tell([{ isIntersecting: true }])); }
+  disconnect() {}
+}
+const scrollTo = () => act(() => { sight.on = true; sight.all.splice(0).forEach((tell) => tell()); });
+
 beforeEach(() => {
+  Object.assign(sight, { on: true, all: [] });
+  vi.stubGlobal("IntersectionObserver", Observer);
   forgetMaybeOwned();
   localStorage.clear();
   Object.assign(world, { coins: 7000, fresh: true, owned: [], events: [], topUp: [], user: { id: "u1", favorite_club: "Liverpool", country: "GE" } });
@@ -480,4 +491,94 @@ it("bought, its answer lost, the owned list too: closed and opened again, no coi
   fireEvent.click(await screen.findByText("profile.purchase.confirm"));
   await waitFor(() => expect(world.save).toHaveBeenCalledTimes(1));
   expect(screen.queryByTestId("top-up")).toBeNull();
+});
+
+it.each(["test", "control"] as const)("counts a member only once the strip's place is on screen: %s", async (group) => {
+  sight.on = false;
+  const id = `seen-${group}`;
+  world.user = { id, favorite_club: "Liverpool", country: "GE" };
+  render(<Wrap group={group}><SaveForShirt ranked paying={false} otherwise={<p>offer</p>} /></Wrap>);
+  expect(query("[data-shirt-place]")).toBeNull();
+  await waitFor(() => expect(query("[data-shirt-place]")).toBeInTheDocument());
+  if (group === "test") expect(query("[data-shirt-strip]")).toBeInTheDocument();
+  expect(names()).toEqual([]);
+  expect(readGoal(id)).toBeNull();
+  scrollTo();
+  expect(names().filter((name) => name === "seen")).toHaveLength(1);
+  expect(names().filter((name) => name === "goalShown")).toHaveLength(group === "test" ? 1 : 0);
+});
+
+it.each(["test", "control"] as const)("a member without a balance yet, or with nothing to save for, is in neither half: %s", (group) => {
+  world.user = { id: `none-${group}`, favorite_club: "Liverpool", country: "GE" };
+  world.coins = undefined;
+  const view = render(<Wrap group={group}><SaveForShirt ranked paying={false} /></Wrap>);
+  expect(query("[data-shirt-place]")).toBeNull();
+  view.unmount();
+  Object.assign(world, { coins: 7000, owned: prices.map((product) => product.slug) });
+  render(<Wrap group={group}><SaveForShirt ranked paying={false} /></Wrap>);
+  expect(query("[data-shirt-place]")).toBeNull();
+  expect(names()).toEqual([]);
+});
+
+it("the next account on the same screen is counted by what it has seen itself", async () => {
+  world.user = { id: "first", favorite_club: "", country: "" };
+  const card = () => <Wrap group="control"><SaveForShirt ranked paying={false} /></Wrap>;
+  const view = render(card());
+  await waitFor(() => expect(names()).toEqual(["seen"]));
+  sight.on = false;
+  world.user = { id: "u3", favorite_club: "", country: "" };
+  view.rerender(card());
+  await waitFor(() => expect(query("[data-shirt-place]")).toBeInTheDocument());
+  expect(names()).toEqual(["seen"]);
+  scrollTo();
+  expect(names()).toEqual(["seen", "seen"]);
+});
+
+it("after a refused price, the starting shirt is tried again at the new one", async () => {
+  world.coins = 12_000;
+  world.buy.mockImplementationOnce(async () => { prices[0]!.priceCents = 11_000; throw new ApiError("price", 409, { code: "price_changed" }); });
+  try {
+    const card = () => <Wrap><SaveForShirt ranked paying={false} /></Wrap>;
+    const view = render(card());
+    await openStrip();
+    fireEvent.click(query("[data-shirt-get]")!);
+    fireEvent.click(await screen.findByText("profile.purchase.confirm"));
+    await waitFor(() => expect(world.buy).toHaveBeenCalledTimes(1));
+    // The list has been read again.
+    view.rerender(card());
+    fireEvent.click(await screen.findByText("profile.purchase.confirm"));
+    await waitFor(() => expect(world.buy).toHaveBeenCalledTimes(2));
+    expect(world.buy.mock.calls[1]![0]).toEqual({ productSlug: "avatar_jersey_liverpool", maxPrice: 11_000 });
+  } finally {
+    prices[0]!.priceCents = 10_000;
+  }
+});
+
+it("the usual offer goes only where a shirt takes its place, and waits alike in both halves", async () => {
+  const offer = (group: StoreTestGroup) => <Wrap group={group}><WithoutShirt ranked><p>offer</p></WithoutShirt></Wrap>;
+  /** What stands there at once, and when everything has come. */
+  const shown = async (group: StoreTestGroup) => {
+    const view = render(offer(group));
+    const first = screen.queryByText("offer") !== null;
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    const then = screen.queryByText("offer") !== null;
+    view.unmount();
+    return [first, then];
+  };
+  expect(await shown("test")).toEqual([false, false]);
+  expect(await shown("control")).toEqual([false, true]);
+  world.owned = prices.map((product) => product.slug);
+  expect(await shown("test")).toEqual([false, true]);
+  expect(await shown("control")).toEqual([false, true]);
+  Object.assign(world, { owned: [], coins: undefined });
+  expect(await shown("test")).toEqual([false, false]);
+  expect(await shown("control")).toEqual([false, false]);
+  vi.useFakeTimers();
+  try {
+    render(offer("test"));
+    act(() => void vi.advanceTimersByTime(8_000));
+    expect(screen.getByText("offer")).toBeInTheDocument();
+  } finally {
+    vi.useRealTimers();
+  }
 });

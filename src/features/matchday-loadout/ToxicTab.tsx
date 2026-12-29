@@ -65,7 +65,7 @@ export function ToxicTabContent({ onPicked, onMoment }: {
   const { locale, t } = useLocale();
   const { owned: allOwned, equipped, ready, failed, saveFailed, equip } = useMatchdaySlot("celebration");
   const { slots, equip: equipMoment, saveFailed: momentSaveFailed } = useMomentSlots();
-  const { data: inventory } = useStoreInventory(true);
+  const { data: inventory, isError: inventoryFailed } = useStoreInventory(true);
   const ownedSlugs = new Set((inventory?.items ?? []).map((item) => item.slug));
   const toxicGoals = allOwned.filter((item) => isToxicGoal(item.id));
   const ownedSets = SET_IDS.filter((id) => ownedSlugs.has(`toxic_emotes_${id}`));
@@ -198,12 +198,20 @@ export function ToxicTabContent({ onPicked, onMoment }: {
       <div className="space-y-2.5 border-t border-white/10 pt-4" data-toxic-emotes-picker>
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-[13px] font-black uppercase tracking-wide text-white">{t("emotes.title")}</h3>
-          <span className="text-[11px] font-semibold" style={{ color: TOXIC.main }}>{t("store.toxic.ready")}</span>
+          {ownedSets.length > 0 && <span className="text-[11px] font-semibold" style={{ color: TOXIC.main }}>{t("store.toxic.ready")}</span>}
         </div>
+        {/* Nothing is called locked before the server has said what the player owns. */}
+        {!inventory && inventoryFailed && <p className="text-[12px] font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.lockerError")}</p>}
+        {!inventory && !inventoryFailed && (
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" aria-busy>
+            {SET_IDS.map((id) => <div key={id} className="h-[72px] animate-pulse rounded-2xl bg-surface-card" />)}
+          </div>
+        )}
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {SET_IDS.map((setId) => {
+          {inventory && SET_IDS.map((setId) => {
             const unlocked = ownedSets.includes(setId);
             const items = EMOTE_SETS[setId];
+            const few = setId === "faces" ? 5 : 3;
             return (
               <div
                 key={setId}
@@ -226,13 +234,13 @@ export function ToxicTabContent({ onPicked, onMoment }: {
                   )}
                 </div>
                 <div className="flex flex-wrap gap-1">
-                  {items.slice(0, setId === "faces" ? 5 : 3).map((kind) => (
+                  {items.slice(0, few).map((kind) => (
                     <span key={kind} className={`rounded-lg px-2 py-0.5 text-[11px] font-bold ${unlocked ? "bg-white/10 text-white/90" : "bg-white/5 text-white/40"}`}>
                       {isEmoteFace(kind) ? EMOTE_FACE[kind] : t(EMOTE_TEXT[kind])}
                     </span>
                   ))}
-                  {items.length > (setId === "faces" ? 5 : 3) && (
-                    <span className="rounded-lg bg-white/5 px-1.5 py-0.5 text-[10px] font-bold text-white/45">+{items.length - 3}</span>
+                  {items.length > few && (
+                    <span className="rounded-lg bg-white/5 px-1.5 py-0.5 text-[10px] font-bold text-white/45">+{items.length - few}</span>
                   )}
                 </div>
               </div>

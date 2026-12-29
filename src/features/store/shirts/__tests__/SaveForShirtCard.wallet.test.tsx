@@ -38,7 +38,7 @@ afterEach(cleanup);
 
 it("shows the offer and leaves the server alone after", async () => {
   writeGoal("u1", { partId: "jersey_liverpool", seenCoins: 6_900 });
-  render(<QueryClientProvider client={new QueryClient()}><SaveForShirtCard userId="u1" paying={false} /></QueryClientProvider>);
+  render(<QueryClientProvider client={new QueryClient()}><SaveForShirtCard userId="u1" paying={false} seen /></QueryClientProvider>);
   await openStrip();
   await waitFor(() => expect(offer()).toBeInTheDocument(), { timeout: 10_000 });
   await new Promise((resolve) => setTimeout(resolve, 300));
@@ -49,7 +49,7 @@ it("shows the offer and leaves the server alone after", async () => {
 it("asks for the balance again when the match has paid", async () => {
   writeGoal("u1", { partId: "jersey_liverpool", seenCoins: 6_900 });
   const client = new QueryClient();
-  const card = (paying: boolean) => <QueryClientProvider client={client}><SaveForShirtCard userId="u1" paying={paying} /></QueryClientProvider>;
+  const card = (paying: boolean) => <QueryClientProvider client={client}><SaveForShirtCard userId="u1" paying={paying} seen /></QueryClientProvider>;
   const view = render(card(true));
   await openStrip();
   await waitFor(() => expect(screen.getAllByRole("progressbar").at(-1)).toHaveAttribute("aria-valuenow", "7000"), { timeout: 10_000 });

@@ -133,7 +133,7 @@ export function EmoteLayer({ matchId, contest, place, selfUserId, owned, shown, 
           : `fixed z-[77] ${hidden ? 'invisible pointer-events-none' : ''} ${buttonOnTop ? 'left-16 top-[calc(env(safe-area-inset-top,0px)+12px)] sm:left-4 sm:top-[calc(env(safe-area-inset-top,0px)+82px)]' : compact ? 'left-3 top-[calc(env(safe-area-inset-top,0px)+60px)] sm:left-4 sm:top-[calc(env(safe-area-inset-top,0px)+76px)]' : 'left-3 top-[calc(env(safe-area-inset-top,0px)+74px)] sm:left-4 sm:top-[calc(env(safe-area-inset-top,0px)+82px)] lg:left-[max(1rem,calc(50%-384px-2px))] lg:top-[calc(env(safe-area-inset-top,0px)+92px)]'}`}
         style={myAnchor ? anchorStyle(myAnchor) : undefined}
       >
-        <EmoteSay owned={owned} place={place} matchId={contest ?? matchId} onSend={onSend} tail={myAnchor?.tail ?? 'up'} fold />
+        <EmoteSay owned={owned} place={place} matchId={contest ?? matchId} onSend={onSend} tail={myAnchor?.tail ?? 'up'} hidden={hidden} fold />
       </div>
     </>
   );
@@ -146,11 +146,11 @@ export function useSeatEmotes({ source, matchId, contest, place, selfUserId, ena
   const mine = saidBy(shown, selfUserId, 'me');
   const seat = (side: EmoteSide) => (
     <>
-      <div aria-live="polite" className={`pointer-events-none absolute -top-9 z-30 flex max-w-[168px] ${side === 'me' ? 'left-0 justify-start' : 'right-0 justify-end'}`} data-seat-emotes={side}>
+      <div aria-live="polite" className={`pointer-events-none absolute -top-9 z-30 flex max-w-[168px] ${side === 'me' ? 'start-0 justify-start' : 'end-0 justify-end'}`} data-seat-emotes={side}>
         <EmotePop entry={saidBy(shown, selfUserId, side)} side={side} size={104} origin={side === 'me' ? '25% 100%' : '75% 100%'} />
       </div>
       {side === 'me' && !mine && (
-        <div className="pointer-events-none absolute top-0 left-[var(--say-x,66%)] z-30 flex w-max justify-start" style={{ transform: 'translateY(var(--say-y, 0px))' }}>
+        <div className="pointer-events-none absolute top-0 start-[var(--say-x,66%)] z-30 flex w-max justify-start" style={{ transform: 'translateY(var(--say-y, 0px))' }}>
           <EmoteSay owned={owned} place={place} matchId={contest ?? matchId} onSend={send} tail="mouth" className="pointer-events-auto relative" />
         </div>
       )}

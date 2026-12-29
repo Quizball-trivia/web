@@ -858,8 +858,8 @@ export function trackCustomiseOpened(place: 'play' | 'profile') {
 export type StorePlace = 'store' | 'customise' | 'play' | 'result';
 
 /** A member met one of the Store's tests, in this group. */
-export function trackStoreTestSeen(test: string, group: string) {
-  trackEvent('store_test_seen', { test, group });
+export function trackStoreTestSeen(test: string, group: string, place: string) {
+  trackEvent('store_test_seen', { test, group, place });
 }
 
 export function trackShirtTried(props: { itemSlug: string; price: number; of: string; position: number }) {

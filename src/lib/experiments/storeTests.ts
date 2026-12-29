@@ -19,21 +19,24 @@ export function storeTestGroup(test: StoreTest, userId: string): StoreTestGroup 
   return ((h ^ (h >>> 16)) >>> 0) % 2 === 0 ? 'control' : 'test';
 }
 
+/** Where the player met it: a test may show itself in two places, and each is counted. */
+export type StoreTestPlace = 'play' | 'result';
+
 /** Dev pages choose the group themselves. */
 export const StoreTestContext = createContext<Partial<Record<StoreTest, StoreTestGroup>>>({});
 
 const seen = new Set<string>();
 
 /** The member's group, or null outside the test. Mount it where both groups would meet the change: that is what gets recorded, once `onScreen`. */
-export function useStoreTest(test: StoreTest, userId: string | null | undefined, onScreen = true): StoreTestGroup | null {
+export function useStoreTest(test: StoreTest, userId: string | null | undefined, onScreen = true, place: StoreTestPlace = 'play'): StoreTestGroup | null {
   const forced = useContext(StoreTestContext)[test];
   const group = SEASON_3_ENABLED && !nativeStore && RUNNING[test] && userId ? forced ?? storeTestGroup(test, userId) : null;
   useEffect(() => {
     // Once a day per open tab: the next visit to the page on another day counts as coming back.
-    const key = `${test}:${userId}:${new Date().toDateString()}`;
+    const key = `${test}:${place}:${userId}:${new Date().toDateString()}`;
     if (!group || !onScreen || seen.has(key)) return;
     seen.add(key);
-    trackStoreTestSeen(test, group);
-  }, [test, group, userId, onScreen]);
+    trackStoreTestSeen(test, group, place);
+  }, [test, group, userId, onScreen, place]);
   return group;
 }
