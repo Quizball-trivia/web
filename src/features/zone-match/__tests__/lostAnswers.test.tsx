@@ -128,7 +128,7 @@ describe("how a missed answer is reported", () => {
   it("one report per question, when its outcome shows, with no question or answer text in it", () => {
     const now = { ms: 0 };
     const nowMs = () => now.ms;
-    const { result, rerender } = renderHook(({ match }) => useAnswerTrace({ matchId: "m1", match, nowMs, error: null }), { initialProps: { match: matchOf() } });
+    const { result, rerender } = renderHook(({ match }) => useAnswerTrace({ matchId: "m1", match, nowMs, error: null, refused: null }), { initialProps: { match: matchOf() } });
     now.ms = MCQ_READ_MS + 1_000;
     act(() => { result.current.sent(); result.current.resent(); });
     const done = matchOf({ battleStep: "mcqReveal", mcq: { ...base, answers: { player: null, opponent: 1 } } });
@@ -144,16 +144,33 @@ describe("how a missed answer is reported", () => {
     expect(buildMirroredEvent(routed.firstParty!)?.props).toMatchObject({ match_id: "m1", reason: "no_reply", sent_ms: 1_000, retries: 1 });
   });
 
+  it("blames the answer only for its own refusal, or a fault of the room", () => {
+    const reasonAfter = (error: string, refused: { type: string; key?: number } | null) => {
+      trackEvent.mockClear();
+      const start = { match: matchOf(), error: null as string | null, refused: null as { type: string; key?: number } | null };
+      const { result, rerender, unmount } = renderHook((p: typeof start) => useAnswerTrace({ matchId: "m1", nowMs: () => 0, ...p }), { initialProps: start });
+      act(() => result.current.sent());
+      rerender({ ...start, error, refused });
+      rerender({ match: matchOf({ battleStep: "mcqReveal" }), error, refused });
+      unmount();
+      return trackEvent.mock.calls[0][1].reason;
+    };
+    expect(reasonAfter("rejected", { type: "answer", key: base.key })).toBe("refused");
+    expect(reasonAfter("rejected", { type: "ban" })).toBe("no_reply");
+    expect(reasonAfter("rejected", { type: "answer", key: base.key - 1 })).toBe("no_reply");
+    expect(reasonAfter("room_unavailable", null)).toBe("server_error");
+  });
+
   it("a Second Ball's first miss counts as an answer that arrived", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.9);
-    const { rerender } = renderHook(({ match }) => useAnswerTrace({ matchId: "m1", match, nowMs: () => 0, error: null }), { initialProps: { match: matchOf() } });
+    const { rerender } = renderHook(({ match }) => useAnswerTrace({ matchId: "m1", match, nowMs: () => 0, error: null, refused: null }), { initialProps: { match: matchOf() } });
     rerender({ match: matchOf({ battleStep: "mcqReveal", mcq: { ...base, firstMiss: { player: 3, opponent: null } } }) });
     expect(trackEvent).not.toHaveBeenCalled();
     vi.restoreAllMocks();
   });
 
   it("says nothing about a question whose outcome was never seen", () => {
-    const { rerender } = renderHook(({ match }) => useAnswerTrace({ matchId: "m1", match, nowMs: () => 0, error: null }), { initialProps: { match: matchOf() } });
+    const { rerender } = renderHook(({ match }) => useAnswerTrace({ matchId: "m1", match, nowMs: () => 0, error: null, refused: null }), { initialProps: { match: matchOf() } });
     rerender({ match: matchOf({ mcq: { ...base, key: base.key + 1 } }) });
     expect(trackEvent).not.toHaveBeenCalled();
   });

@@ -9,7 +9,11 @@ import { LATE_ANSWER_MS, type MatchState } from './zoneMatch.machine';
 const GAP_CHECK_MS = 100;
 
 /** Watches the open question's answers (presses, clicks, sends) and reports how a missed one was missed. */
-export function useAnswerTrace({ matchId, match, nowMs, error }: { matchId: string; match: MatchState; nowMs: () => number; error: string | null }) {
+export function useAnswerTrace({ matchId, match, nowMs, error, refused }: {
+  matchId: string; match: MatchState; nowMs: () => number; error: string | null;
+  /** The command `error` is about, when the server refused one by name (null: a fault of the room itself). */
+  refused: { type: string; key?: number } | null;
+}) {
   const open = useRef<AnswerTrace | null>(null);
   const mcq = match.mcq;
   const key = match.battleStep === 'mcq' && mcq ? mcq.key : null;
@@ -42,8 +46,10 @@ export function useAnswerTrace({ matchId, match, nowMs, error }: { matchId: stri
   }, [key, shownKey, mine, openAt, closeAt, matchId, stage, duelNo, nowMs]);
 
   useEffect(() => {
-    if (error && open.current?.sentMs != null) open.current.error = error;
-  }, [error]);
+    const trace = open.current;
+    if (!error || !trace || trace.sentMs === null) return;
+    if (!refused || (refused.type === 'answer' && refused.key === trace.key)) trace.error = error;
+  }, [error, refused]);
 
   useEffect(() => {
     if (key === null) return;
