@@ -10,6 +10,8 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { CardAnimationControl } from "@/features/card-animations/CardAnimationControl";
 import ClubSelect from "@/features/onboarding/ClubSelect";
 import { countryLabel } from "@/features/leaderboard/boards";
+import { useFocusBack } from "@/features/profile/useFocusBack";
+import { useClubNames } from "@/hooks/useClubNames";
 import { isSupportedLocale } from "@/lib/i18n/locale-config";
 import { cn } from "@/lib/utils";
 import { card, FoldSection } from "./sections";
@@ -26,12 +28,23 @@ export function PreferencesCard({
   country: string | null;
   favoriteClub: string | null;
   preferredLanguage: string | null;
-  onClubChange?: (club: string) => Promise<void> | void;
+  /** Null: no club any more. */
+  onClubChange?: (club: string | null) => Promise<void> | void;
   onLanguageChange?: (language: string) => Promise<void> | void;
   isUpdating: boolean;
 }) {
   const { t, locale } = useLocale();
   const [editingClub, setEditingClub] = useState(false);
+  const pencil = useFocusBack(editingClub);
+  const nameOf = useClubNames(favoriteClub);
+  const changeClub = async (club: string | null) => {
+    if (club === (favoriteClub || null)) return;
+    try {
+      await onClubChange?.(club);
+    } catch {
+      toast.error(t("profile.failedToUpdateClub"));
+    }
+  };
   return (
     <FoldSection title={t("profileScreen.preferences")} data-profile-preferences>
       <div className={cn(card, "divide-y divide-white/10 px-4")}>
@@ -50,33 +63,26 @@ export function PreferencesCard({
             {editingClub ? (
               <div className="w-full min-w-0">
                 <ClubSelect
+                  startOpen
+                  onClose={() => setEditingClub(false)}
                   value={favoriteClub ?? ""}
-                  onChange={async (value) => {
-                    // Cleared or unchanged: keep the current club (the backend requires one).
-                    if (!value || value === (favoriteClub ?? "")) {
-                      setEditingClub(false);
-                      return;
-                    }
-                    try {
-                      await onClubChange?.(value);
-                      setEditingClub(false);
-                    } catch {
-                      toast.error(t("profile.failedToUpdateClub"));
-                    }
-                  }}
+                  onChange={changeClub}
+                  onClear={() => changeClub(null)}
                 />
               </div>
             ) : (
               <>
-                <span className="max-w-[150px] truncate font-poppins text-[12px] font-semibold uppercase text-white">{favoriteClub || t("profile.notSet")}</span>
+                <span className="max-w-[150px] truncate font-poppins text-[12px] font-semibold uppercase text-white">{favoriteClub ? nameOf(favoriteClub) : t("profile.notSet")}</span>
                 <button
+                  ref={pencil}
                   type="button"
-                  onClick={() => setEditingClub(true)}
-                  disabled={isUpdating}
+                  onClick={() => { if (!isUpdating) setEditingClub(true); }}
+                  // Not `disabled`: while the new club is saved it would lose the focus again.
+                  aria-disabled={isUpdating}
                   aria-label={t("profileScreen.editFavoriteClub")}
-                  className="-m-2 flex size-8 items-center justify-center text-white/40 transition-colors hover:text-white disabled:opacity-50"
+                  className="group -m-2 flex size-8 items-center justify-center text-white/40 transition-colors hover:text-white focus-visible:outline-none aria-disabled:opacity-50"
                 >
-                  <Pencil className="size-3.5" />
+                  <Pencil className="size-3.5 rounded-[2px] outline-offset-2 outline-white group-focus-visible:outline-2" />
                 </button>
               </>
             )}

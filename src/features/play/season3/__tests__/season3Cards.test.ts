@@ -80,7 +80,7 @@ describe("buildSeason3Cards", () => {
     expect(cards.map((card) => card.slug).slice(0, 4)).toEqual(["match", "football-codenames", "football-treble", "football-chess"]);
     expect(cards.find((card) => card.slug === "football-treble")).toMatchObject({ group: "page", href: "/football-treble", soon: false, isNew: true, kind: "board" });
     expect(cards.find((card) => card.slug === "football-chess")).toMatchObject({ group: "page", href: "/football-chess", soon: false, isNew: true, kind: "board" });
-    expect(playsWithFriends("football-treble") && isSolo("football-treble") && !isQuick("football-treble")).toBe(true);
+    expect(playsWithFriends("football-treble") && !isSolo("football-treble") && !isQuick("football-treble")).toBe(true);
     expect(isSolo("football-chess") && !playsWithFriends("football-chess") && !isQuick("football-chess")).toBe(true);
   });
 

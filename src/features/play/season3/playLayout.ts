@@ -1,3 +1,4 @@
+import { onlineGameBySlug } from "@/features/online-kit/onlineGames";
 import { playPopularityKey, type PlayOrder } from "../playCatalog";
 import { DAILY_RUN_SLUGS } from "@/features/play/playCards";
 import { isSolo, playsWithFriends } from "./gameKinds";
@@ -80,7 +81,8 @@ export type CardBadge = "online" | "friends" | "solo" | "daily";
 export function cardBadges(card: Season3Card, onlineSlugs?: ReadonlySet<string>): CardBadge[] {
   if (card.soon) return [];
   const badges: CardBadge[] = [];
-  if (card.group === "online" || onlineSlugs?.has(card.slug)) badges.push("online");
+  // A table game (Football Treble) is always open online: it has no ranked queue to wait for.
+  if (card.group === "online" || onlineSlugs?.has(card.slug) || onlineGameBySlug(card.slug)?.table) badges.push("online");
   if (playsWithFriends(card.slug)) badges.push("friends");
   if (isSolo(card.slug) || card.slug === "sky-shot") badges.push("solo");
   // A daily: a daily challenge type, or a game kept as one run per member and day.

@@ -2,16 +2,16 @@ import { createDailyGameCall } from "@/lib/repositories/dailyGameApi";
 import { LOCALES } from "@/lib/i18n/locale";
 
 /**
- * Real questions for the two games played against the computer, Football Chess and Football Treble. The device judges
+ * Real questions for Football Chess against the computer. The device judges
  * the answers (nothing is paid or ranked), so each question arrives with its answer; the backend only deals them from a
  * fixed part of the public bank.
  */
 export interface PracticeQuestion { id: string; difficulty: "easy" | "medium" | "hard"; prompt: string; options: string[]; answer: number }
 export interface PracticeSet { questions: PracticeQuestion[]; scouting: PracticeQuestion[] }
-export type PracticeGame = "chess" | "treble";
+export type PracticeGame = "chess";
 
 /** The fewest questions a match can start with: Chess asks one in each of its 20 rounds. */
-const NEEDED: Record<PracticeGame, { questions: number; scouting: number }> = { chess: { questions: 20, scouting: 0 }, treble: { questions: 24, scouting: 12 } };
+const NEEDED: Record<PracticeGame, { questions: number; scouting: number }> = { chess: { questions: 20, scouting: 0 } };
 
 const isQuestion = (x: unknown): x is PracticeQuestion => {
   const q = x as PracticeQuestion | null;

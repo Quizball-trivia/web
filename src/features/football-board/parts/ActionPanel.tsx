@@ -31,7 +31,7 @@ export function panelFocus(state: BoardState, mySeat: number): boolean {
 }
 
 /** Picks the panel for the current phase: your move, or what you are waiting for. */
-export function ActionPanel(props: BoardScreenProps & { copy: BoardCopy; held: boolean; heldText?: string }) {
+export function ActionPanel(props: BoardScreenProps & { copy: BoardCopy; held: boolean; heldText?: string; tight?: boolean }) {
   const { state, idx, mySeat, locale, onAction, copy, held, now } = props;
   const p = state.phase;
   // Same height as the roll button, so nothing below it moves while the die and the cards play.
@@ -57,13 +57,13 @@ export function ActionPanel(props: BoardScreenProps & { copy: BoardCopy; held: b
       const title = e.trial ? copy.trialTitle : copy.scoutTitle;
       const signed = e.trial && e.right ? state.events.find((x) => x.id > e.id && x.k === "buy" && x.seat === e.seat) : undefined;
       const note = signed && signed.k === "buy" ? copy.revealNote.signed(idx.players.get(signed.playerId)!.name) : undefined;
-      return <QuestionCard key={e.card + state.turn} card={card} title={title} copy={copy} locale={locale} onAnswer={() => {}} reveal={{ right: e.seat === mySeat ? e.right : null, gain: "", note }} />;
+      return <QuestionCard tight={props.tight} key={e.card + state.turn} card={card} title={title} copy={copy} locale={locale} onAnswer={() => {}} reveal={{ right: e.seat === mySeat ? e.right : null, gain: "", note }} />;
     }
     const mineResult = e.seat === mySeat ? { right: e.right, money: e.money, points: e.points ?? 0 }
       : e.rival?.seat === mySeat ? { ...e.rival, points: 0 }
       : e.others?.find((o) => o.seat === mySeat) ? { ...e.others.find((o) => o.seat === mySeat)!, points: 0 } : null;
     const title = e.comeback ? copy.comebackTitle : e.rival ? copy.duelTitle(state.seats[e.seat === mySeat ? e.rival.seat : e.seat].name) : copy.fx.everyone;
-    return <QuestionCard key={e.card + state.turn} card={card} title={title} copy={copy} locale={locale} onAnswer={() => {}}
+    return <QuestionCard tight={props.tight} key={e.card + state.turn} card={card} title={title} copy={copy} locale={locale} onAnswer={() => {}}
       reveal={{ right: mineResult ? mineResult.right : null, gain: mineResult ? (mineResult.money || mineResult.points ? copy.reveal.gain(mineResult.money, mineResult.points) : copy.noChange) : "", note: e.rival ? `${state.seats[e.seat].name} ${e.right ? "✓" : "✗"} · ${state.seats[e.rival.seat].name} ${e.rival.right ? "✓" : "✗"}` : e.comeback ? (e.right ? copy.revealNote.back : state.events.some((x) => x.id > e.id && x.k === "jail" && x.how === "served") ? copy.revealNote.served : copy.revealNote.stays) : undefined }} />;
   }
   if (p.k === "roll") {
@@ -79,9 +79,9 @@ export function ActionPanel(props: BoardScreenProps & { copy: BoardCopy; held: b
     const card = idx.cards.get(p.card)!;
     if (p.trial) {
       const youth = offersFor(state, idx, BOARD[p.square].league!).at(-1);
-      return <QuestionCard key={`${p.card}:${state.turn}:${props.refusals ?? 0}`} card={card} title={copy.trialTitle} help={copy.trialHelp(youth ? idx.players.get(youth.playerId)!.name : "")} copy={copy} locale={locale} secondsLeft={secondsLeft} onAnswer={onAnswer} {...list} />;
+      return <QuestionCard tight={props.tight} key={`${p.card}:${state.turn}:${props.refusals ?? 0}`} card={card} title={copy.trialTitle} help={copy.trialHelp(youth ? idx.players.get(youth.playerId)!.name : "")} copy={copy} locale={locale} secondsLeft={secondsLeft} onAnswer={onAnswer} {...list} />;
     }
-    return <QuestionCard key={`${p.card}:${state.turn}:${props.refusals ?? 0}`} card={card} title={copy.scoutTitle} help={copy.scoutHelp(c.scouting === "gate" ? "gate" : "discount")} copy={copy} locale={locale} secondsLeft={secondsLeft} onAnswer={onAnswer} {...list} />;
+    return <QuestionCard tight={props.tight} key={`${p.card}:${state.turn}:${props.refusals ?? 0}`} card={card} title={copy.scoutTitle} help={copy.scoutHelp(c.scouting === "gate" ? "gate" : "discount")} copy={copy} locale={locale} secondsLeft={secondsLeft} onAnswer={onAnswer} {...list} />;
   }
   if (p.k === "stake") {
     if (!mine) return <WaitPanel text={copy.answering(other)} />;
@@ -99,12 +99,12 @@ export function ActionPanel(props: BoardScreenProps & { copy: BoardCopy; held: b
     const help = duelWith ? copy.duelHelp(c.duelStake) : p.reason === "jail" ? undefined : `${p.double ? `${copy.doubled} ` : ""}${copy.stakes(c.challengeWin * mult, c.challengeLoss * mult)}`;
     const waiting = mine ? undefined : copy.waitingOthers(state.seats.filter((_, i) => canAct(state, i)).length);
     if (p.all && state.turn !== mySeat && !me.left) {
-      return <QuestionCard key={`${p.card}:${state.turn}:${props.refusals ?? 0}`} card={card} title={copy.fx.everyone} help={copy.everyoneHelp(c.othersWin)} copy={copy} locale={locale} secondsLeft={secondsLeft} onAnswer={onAnswer} locked={!mine} waiting={waiting} {...list} />;
+      return <QuestionCard tight={props.tight} key={`${p.card}:${state.turn}:${props.refusals ?? 0}`} card={card} title={copy.fx.everyone} help={copy.everyoneHelp(c.othersWin)} copy={copy} locale={locale} secondsLeft={secondsLeft} onAnswer={onAnswer} locked={!mine} waiting={waiting} {...list} />;
     }
     if (state.turn === mySeat || p.rival === mySeat) {
       const points = p.rival === null && p.reason !== "jail" && c.challengePoints ? c.challengePoints * mult * (state.finale && c.finaleOn === "points" ? c.finaleMult : 1) : 0;
       const pointsHelp = duelWith || p.reason === "jail" ? help : `${p.double ? `${copy.doubled} ` : ""}${copy.stakes(c.challengeWin * mult, c.challengeLoss * mult, points)}`;
-      return <QuestionCard key={`${p.card}:${state.turn}:${props.refusals ?? 0}`} card={card} title={p.all ? copy.fx.everyone : title} help={pointsHelp} copy={copy} locale={locale} secondsLeft={secondsLeft} onAnswer={onAnswer} locked={!mine} waiting={waiting} {...list} />;
+      return <QuestionCard tight={props.tight} key={`${p.card}:${state.turn}:${props.refusals ?? 0}`} card={card} title={p.all ? copy.fx.everyone : title} help={pointsHelp} copy={copy} locale={locale} secondsLeft={secondsLeft} onAnswer={onAnswer} locked={!mine} waiting={waiting} {...list} />;
     }
     return <WaitPanel text={copy.answering(p.rival !== null ? `${other} · ${state.seats[p.rival].name}` : other)} />;
   }

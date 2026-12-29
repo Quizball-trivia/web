@@ -36,8 +36,9 @@ vi.mock("@/features/profile/components/AvatarPicker", () => ({
     return props.open ? <div data-avatar-picker /> : null;
   },
 }));
-vi.mock("@/lib/clubs", () => ({
-  getClub: (id: string) => (id === "dinamo" ? { label: "Dinamo Tbilisi", logo: "https://example.test/dinamo.png" } : id === "plain" ? { label: "Plain FC", logo: "" } : undefined),
+vi.mock("@/hooks/useClubNames", () => ({ useClubNames: () => (club: string) => (club === "dinamo" ? "Dinamo Tbilisi" : club === "plain" ? "Plain FC" : club) }));
+vi.mock("@/hooks/useClub", () => ({
+  useClub: (id: string) => (id === "dinamo" ? { label: "Dinamo Tbilisi", logo: "https://example.test/dinamo.png" } : id === "plain" ? { label: "Plain FC", logo: "" } : undefined),
 }));
 vi.mock("@/features/leaderboard/rankLayerBoards", () => ({ useRankGames: () => [] }));
 vi.mock("@/hooks/useTierLabel", () => ({ useTierLabel: () => (tier: string) => `tier:${tier}` }));

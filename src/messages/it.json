@@ -637,6 +637,10 @@
     "chooseAvatar": "Scegli il tuo avatar",
     "selectAvatar": "Seleziona l’avatar {color}",
     "searchAndSelectClub": "Cerca e seleziona la tua squadra",
+    "bigEuropeanClubs": "Grandi club europei",
+    "noClub": "Non ho una squadra",
+    "clubsNotLoaded": "Le squadre non sono state caricate. Riprova.",
+    "clubOnceAMonth": "Puoi scegliere una nuova squadra una volta ogni 30 giorni.",
     "usernameTaken": "Questo nome utente è già in uso. Prova con un altro.",
     "toastWelcome": "Benvenuto su QuizBall!",
     "toastWelcomeDescription": "Il tuo viaggio nel mondo dei quiz sul calcio inizia ora!",
@@ -1158,6 +1162,7 @@
     "contextTop": "Sei in testa a questa classifica",
     "visitorBrowsing": "Stai guardando {name}",
     "boardEmpty": "Ancora nessun giocatore in questa classifica",
+    "boardNeedsFans": "A questa classifica servono altri tifosi. Invita i tuoi e salite insieme!",
     "selectorMeta": "#{rank} · {players} giocatori · {score} {unit}",
     "selectorChangeCountry": "Cambia",
     "selectorChangeClub": "Cambia",
@@ -3504,6 +3509,9 @@
     }
   },
   "playSeason3": {
+    "playNext": "Gioca ancora",
+    "noLiveEvent": "Nessun evento live in questo momento",
+    "onToday": "Ma oggi c’è questo",
     "seeRanked": "Vedi le classificate",
     "auctionFormat": "4 giocatori",
     "memberPerks": "Serie e monete per gli iscritti",
@@ -3578,7 +3586,7 @@
     "vsComputer": "contro il computer",
     "treble": {
       "title": "Triplete",
-      "description": "Lancia il dado, ingaggia calciatori, rispondi alle domande e sfida tre bot nella corsa al triplete."
+      "description": "Lancia il dado, ingaggia calciatori, rispondi alle domande e conquista per primo tre trofei."
     },
     "chess": {
       "title": "Scacchi di calcio",

@@ -674,6 +674,10 @@
     "chooseAvatar": "Choose your avatar",
     "selectAvatar": "Select {color} avatar",
     "searchAndSelectClub": "Search and select your club",
+    "bigEuropeanClubs": "Big European clubs",
+    "noClub": "I have no club",
+    "clubsNotLoaded": "The clubs did not load. Try again.",
+    "clubOnceAMonth": "You can choose a new club once every 30 days.",
     "usernameTaken": "This username is already taken. Try another one.",
     "toastWelcome": "Welcome to QuizBall!",
     "toastWelcomeDescription": "Your football trivia journey begins now!",
@@ -1195,6 +1199,7 @@
     "contextTop": "You lead this board",
     "visitorBrowsing": "Browsing {name}",
     "boardEmpty": "No players on this board yet",
+    "boardNeedsFans": "This table needs more fans. Invite yours and climb together!",
     "selectorMeta": "#{rank} · {players} players · {score} {unit}",
     "selectorChangeCountry": "Change",
     "selectorChangeClub": "Change",
@@ -3541,6 +3546,9 @@
     }
   },
   "playSeason3": {
+    "playNext": "Play next",
+    "noLiveEvent": "No live event right now",
+    "onToday": "But this is on today",
     "seeRanked": "See ranked games",
     "auctionFormat": "4 players",
     "memberPerks": "Streaks and coins for members",
@@ -3629,7 +3637,7 @@
     "vsComputer": "vs computer",
     "treble": {
       "title": "Football Treble",
-      "description": "Roll the die, sign footballers, answer questions and race three bots to the treble."
+      "description": "Roll the die, sign footballers, answer questions and win three trophies first."
     },
     "chess": {
       "title": "Football Chess",

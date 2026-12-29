@@ -674,6 +674,10 @@
     "chooseAvatar": "Escolha seu avatar",
     "selectAvatar": "Selecione o avatar {color}",
     "searchAndSelectClub": "Busque e selecione seu time",
+    "bigEuropeanClubs": "Gigantes da Europa",
+    "noClub": "Não tenho time",
+    "clubsNotLoaded": "Os clubes não carregaram. Tente de novo.",
+    "clubOnceAMonth": "Você pode escolher um novo time uma vez a cada 30 dias.",
     "usernameTaken": "Esse nome de usuário já está em uso. Tente outro.",
     "toastWelcome": "Boas-vindas ao QuizBall!",
     "toastWelcomeDescription": "Sua jornada pelo futebol começa agora!",
@@ -1195,6 +1199,7 @@
     "contextTop": "Você lidera este ranking",
     "visitorBrowsing": "Vendo o ranking de {name}",
     "boardEmpty": "Ainda não há jogadores neste ranking",
+    "boardNeedsFans": "Este ranking precisa de mais torcedores. Chame os seus e subam juntos!",
     "selectorMeta": "#{rank} · {players} jogadores · {score} {unit}",
     "selectorChangeCountry": "Alterar",
     "selectorChangeClub": "Alterar",
@@ -3541,6 +3546,9 @@
     }
   },
   "playSeason3": {
+    "playNext": "Jogue a seguir",
+    "noLiveEvent": "Nenhum evento ao vivo agora",
+    "onToday": "Mas hoje tem isto",
     "seeRanked": "Ver jogos ranqueados",
     "auctionFormat": "4 jogadores",
     "memberPerks": "Sequências e moedas para membros",
@@ -3629,7 +3637,7 @@
     "vsComputer": "contra o computador",
     "treble": {
       "title": "Tríplice do Futebol",
-      "description": "Role o dado, contrate jogadores, responda perguntas e vença três bots na corrida pela tríplice coroa."
+      "description": "Role o dado, contrate jogadores, responda perguntas e seja o primeiro a ganhar três troféus."
     },
     "chess": {
       "title": "Xadrez do Futebol",

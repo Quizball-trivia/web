@@ -8,7 +8,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { AppLogo } from "@/components/AppLogo";
 import { LogoSnow, TrophySnow, dropLogoSnow } from "./SidebarWinter";
 import type { ShellChromeComponents } from "./app-shell/shellChrome.types";
-import { isPathActive } from "./app-shell/appShell.helpers";
+import { isPathActive, navItemsToday } from "./app-shell/appShell.helpers";
+import { useEventToday } from "@/features/live-event/useEventToday";
 import { TabSettled, useTabNavigation } from "./app-shell/tabNavigation";
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -25,9 +26,6 @@ const NAV_ITEMS = [
   { path: "/profile", labelKey: "navigation.profile" },
   { path: "/settings", labelKey: "navigation.settings" },
 ] as const;
-// Events stays visible while the Weekend League is paused: it hosts live
-// events such as the Orshabatoba podcast night (2026-11-23).
-const VISIBLE_NAV_ITEMS = NAV_ITEMS;
 
 interface SidebarProps {
   footerChrome: Pick<ShellChromeComponents, "SocialLinks" | "ContactModal">;
@@ -46,7 +44,8 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
   const { t } = useLocale();
   const hasNew = useHasNewUnlocks();
   useRefreshNewUnlocksOnBrowse();
-  const tabs = useTabNavigation(prefetchRoutes, VISIBLE_NAV_ITEMS.length);
+  const items = navItemsToday(NAV_ITEMS, useEventToday());
+  const tabs = useTabNavigation(prefetchRoutes, items.length);
 
   return (
     <aside
@@ -71,7 +70,7 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
 
       <ScrollArea className="flex-1 py-2">
         <nav className="flex flex-col items-center space-y-3 px-5">
-          {VISIBLE_NAV_ITEMS.map((item, index) => {
+          {items.map((item, index) => {
             const isActive = tabs.tapped ? tabs.tapped === item.path : isPathActive(currentPath, item.path);
             const showSocialBadge = item.path === "/social" && socialBadgeCount > 0;
             const showNew = item.path === "/profile" && hasNew;

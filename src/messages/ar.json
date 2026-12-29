@@ -674,6 +674,10 @@
     "chooseAvatar": "اختر صورتك الرمزية",
     "selectAvatar": "اختر الصورة الرمزية {color}",
     "searchAndSelectClub": "ابحث عن ناديك واختره",
+    "bigEuropeanClubs": "أندية أوروبا الكبرى",
+    "noClub": "ليس لديّ نادٍ مفضل",
+    "clubsNotLoaded": "تعذّر تحميل الأندية. حاول مرة أخرى.",
+    "clubOnceAMonth": "يمكنك اختيار نادٍ جديد مرة كل 30 يومًا.",
     "usernameTaken": "اسم المستخدم هذا محجوز بالفعل. جرّب اسمًا آخر.",
     "toastWelcome": "مرحبًا بك في QuizBall!",
     "toastWelcomeDescription": "تبدأ الآن رحلتك في عالم أسئلة كرة القدم!",
@@ -1195,6 +1199,7 @@
     "contextTop": "أنت تتصدر هذه اللوحة",
     "visitorBrowsing": "تتصفح {name}",
     "boardEmpty": "لا يوجد لاعبون على هذه اللوحة بعد",
+    "boardNeedsFans": "تحتاج هذه اللوحة إلى مزيد من المشجعين. ادعُ أصدقاءك وتقدّموا معًا!",
     "selectorMeta": "#{rank} · {players} لاعبًا · {score} {unit}",
     "selectorChangeCountry": "تغيير",
     "selectorChangeClub": "تغيير",
@@ -3541,6 +3546,9 @@
     }
   },
   "playSeason3": {
+    "playNext": "العب التالي",
+    "noLiveEvent": "لا توجد فعالية مباشرة الآن",
+    "onToday": "لكن إليك ما يمكنك لعبه اليوم",
     "seeRanked": "عرض مباريات التصنيف",
     "auctionFormat": "4 لاعبين",
     "memberPerks": "سلاسل وعملات للأعضاء",
@@ -3629,7 +3637,7 @@
     "vsComputer": "ضد الكمبيوتر",
     "treble": {
       "title": "الثلاثية",
-      "description": "ارمِ النرد، وتعاقد مع لاعبي كرة القدم، وأجب عن الأسئلة، وتسابق مع 3 منافسين آليين للفوز بالثلاثية."
+      "description": "ارمِ النرد، وتعاقد مع لاعبي كرة القدم، وأجب عن الأسئلة، وكن أول من يفوز بثلاثة ألقاب."
     },
     "chess": {
       "title": "شطرنج كرة القدم",

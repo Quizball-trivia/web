@@ -22,7 +22,8 @@ import { localStadiumName, useStadiumCatalogue } from "@/features/stadiums/stadi
 import { useMatchTimeOfDay } from "@/features/stadium/timeOfDay";
 import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
 import { useSaveAvatar } from "@/features/profile/useSaveAvatar";
-import { getClub } from "@/lib/clubs";
+import { useClubNames } from "@/hooks/useClubNames";
+import { useClub } from "@/hooks/useClub";
 import { useTierLabel } from "@/hooks/useTierLabel";
 import { useRankedProfile } from "@/lib/queries/ranked.queries";
 import { usePublicProfile } from "@/lib/queries/users.queries";
@@ -30,9 +31,8 @@ import { useAuthStore } from "@/stores/auth.store";
 import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { DEFAULT_AVATAR_PRIMARY } from "@/lib/avatars";
-import type { MessageKey } from "@/lib/i18n/messages";
 import type { AvatarCustomization } from "@/types/game";
-import { ranked } from "./art";
+import { GAME_TITLE_KEY, ranked } from "./art";
 import { useModeRank } from "./useModeRank";
 import { HeroName } from "./PlayProfileAccount";
 import s from "./PlayProfile.module.css";
@@ -90,13 +90,6 @@ function useHeroMotion(): [boolean, (on: boolean) => void] {
   return [on, set];
 }
 
-/** The ranked games' names in the viewer's language. */
-const GAME_TITLE_KEY = {
-  match: "playSeason3.quizMatch",
-  "mini-football-grid": "leaderboard.tabTicTacToe",
-  auction: "auction2.title",
-} as const satisfies Record<string, MessageKey>;
-
 function RankTile({ slug, userId, games }: { slug: keyof typeof GAME_TITLE_KEY; userId: string; games: readonly string[] | null }) {
   const { t, locale } = useLocale();
   const tierLabel = useTierLabel();
@@ -129,13 +122,14 @@ function RankTile({ slug, userId, games }: { slug: keyof typeof GAME_TITLE_KEY; 
 
 /** The player's favourite club as its crest; nothing when they have none or it has no crest. */
 function ClubCrest({ club }: { club: string | null | undefined }) {
-  const c = club ? getClub(club) : undefined;
+  const c = useClub(club);
+  const nameOf = useClubNames(club);
   const [failed, setFailed] = useState<string>();
-  if (!c?.logo || failed === c.logo) return null;
+  if (!club || !c?.logo || failed === c.logo) return null;
   return (
-    <span className={s.crest} title={c.label} data-profile-club={c.label}>
+    <span className={s.crest} title={nameOf(club)} data-profile-club={c.label}>
       {/* eslint-disable-next-line @next/next/no-img-element -- remote club crest, small and fixed size */}
-      <img src={c.logo} onError={() => setFailed(c.logo)} alt={c.label} width={40} height={40} loading="lazy" />
+      <img src={c.logo} onError={() => setFailed(c.logo)} alt={nameOf(club)} width={40} height={40} loading="lazy" />
     </span>
   );
 }

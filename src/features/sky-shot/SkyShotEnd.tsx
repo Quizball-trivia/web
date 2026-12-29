@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { CalendarDays, Flame, Share2, X } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { StreakPay } from "@/features/rewards/rewards.api";
+import { PlayNext } from "@/features/play/season3/PlayNext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { wordDailyCopy } from "@/features/wordgames/copy";
 import type { WordBoard } from "@/features/wordgames/daily/wordDaily.api";
@@ -167,13 +168,14 @@ export function SkyShotEnd(props: SkyShotEndProps) {
           )}
         </div>
       )}
-      {!member && <div className="mt-3">{signIn("end", cn("block text-sm font-semibold text-brand-yellow hover:underline", !wide && "text-center"), g.guestPrompt)}</div>}
+      {!member && <div className="mt-3">{signIn("end", cn("block text-sm font-semibold text-brand-yellow hover:underline", !wide && "text-center"), countdown ? g.guestPromptToday : g.guestPrompt)}</div>}
       <div className="mt-4 flex items-center gap-3">
         <button type="button" onClick={onShare} className={cn(CTA, "flex-1")} style={poppins} aria-live="polite"><Share2 className="size-5" aria-hidden />{copied ? d.copied : d.share}</button>
         <button type="button" onClick={onArchive} aria-label={d.archive} title={d.archive} className="flex h-12 shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-sm font-bold text-white/85 hover:bg-white/[0.12]">
           <CalendarDays className="size-4" aria-hidden /><span className={cn(!wide && "sr-only")}>{d.archive}</span>
         </button>
       </div>
+      <PlayNext className="mt-5" />
     </div>
   );
 

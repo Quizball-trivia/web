@@ -11,7 +11,8 @@ import { CalendarDays, Check, Loader2, Play, Tv, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { orshabatobaDisplay } from '@/features/orshabatoba/fonts';
 import type { liveEventCopy } from './liveEvent.copy';
-import { OrshabatobaNextLine, OrshabatobaPastNights, useOrshabatobaHistory } from './OrshabatobaHistory';
+import { OrshabatobaNextLine, OrshabatobaPastNights } from './OrshabatobaHistory';
+import { useOrshabatobaHistory } from './useOrshabatobaHistory';
 
 type Copy = ReturnType<typeof liveEventCopy>;
 

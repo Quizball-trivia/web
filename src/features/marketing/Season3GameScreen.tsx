@@ -13,6 +13,7 @@ import { relatedPublishedGames, type PublicGame } from "@/lib/seo/public-games";
 import { PublicCardGrid, PublicPageFrame } from "./public/PublicCards";
 import { PlayNowLink } from "./public/PlayNowLink";
 import { SignInLink } from "./public/PublicLinks";
+import { boardCopy } from "@/features/football-board/board.copy";
 import { AccessText } from "./public/AccessText";
 import { PublicPageBoard } from "./public/PublicPageBoard";
 
@@ -171,8 +172,8 @@ const PILL = "mt-4 inline-flex h-11 items-center rounded-full bg-brand-yellow px
 
 /**
  * Public page of a Season 3 game, laid out like the Auction page: hero with Play now, the game's art, a Play ranked
- * card, the Top 10 (Quiz Match reads today's ranked board; Treble and Chess show "Ranked starts with Season 3"),
- * how to play, rules and related games. Quiz Match queues live; Treble and Chess play locally against the computer.
+ * card, the Top 10 (Quiz Match reads today's ranked board; Chess shows "Ranked starts with Season 3"; Treble is unranked and has neither),
+ * how to play, rules and related games. Quiz Match queues live; Treble opens its page (online, friends); Chess plays locally against the computer.
  */
 export function Season3GameScreen({ game, locale }: { game: PublicGame; locale: SeoPageLocale }) {
   const copy = game.copy[locale];
@@ -183,8 +184,9 @@ export function Season3GameScreen({ game, locale }: { game: PublicGame; locale: 
   const live = game.modeId === "quizMatch";
   const guestHref = live ? QUIZ_MATCH_GUEST_HREF : game.playPath;
   const memberHref = live ? QUIZ_MATCH_HREF : game.playPath;
-  const note = live ? (guestHref ? labels.quickNote : labels.quickNoteSignIn) : labels.cpuNote;
-  const memberNote = live ? labels.quickNoteMember : labels.cpuNoteMember;
+  const table = game.modeId === "treble" ? boardCopy(locale).online : null;
+  const note = table ? table.guestCoins : live ? (guestHref ? labels.quickNote : labels.quickNoteSignIn) : labels.cpuNote;
+  const memberNote = table ? null : live ? labels.quickNoteMember : labels.cpuNoteMember;
   const boardTitle = `${labels.top10} — ${copy.title}`;
   return (
     <PublicPageFrame>
@@ -200,7 +202,7 @@ export function Season3GameScreen({ game, locale }: { game: PublicGame; locale: 
         <div className="min-w-0 md:col-start-1 md:row-start-1">
           <h1 className="break-words text-3xl font-black uppercase leading-tight md:text-5xl">{copy.title}</h1>
           <p className="mt-4 text-base leading-relaxed text-white/80 md:text-lg">{copy.intro}</p>
-          <p className="mt-3 text-sm font-semibold text-brand-yellow">{live ? labels.quick : labels.cpu}</p>
+          <p className="mt-3 text-sm font-semibold text-brand-yellow">{table ? table.coins : live ? labels.quick : labels.cpu}</p>
           <section aria-label={labels.playNow} className="mt-6 flex flex-col items-start gap-3">
             <PlayNowLink modeId={game.modeId} locale={locale} guestHref={guestHref} memberHref={memberHref} guestSession={live} className={CTA}>
               {labels.playNow}
@@ -211,7 +213,7 @@ export function Season3GameScreen({ game, locale }: { game: PublicGame; locale: 
 
         <div className="min-w-0 md:col-start-2 md:row-span-2 md:row-start-1">
           <GameDetailPreview slug={game.artSlug} />
-          <section aria-label={labels.ranked} className="mt-6 rounded-2xl bg-brand-blue p-5" data-season3-ranked>
+          {!table && <section aria-label={labels.ranked} className="mt-6 rounded-2xl bg-brand-blue p-5" data-season3-ranked>
             <h2 className="text-lg font-bold uppercase">{labels.ranked}</h2>
             {live ? (
               <>
@@ -221,8 +223,8 @@ export function Season3GameScreen({ game, locale }: { game: PublicGame; locale: 
             ) : (
               <p className="mt-2 text-sm text-white/85">{labels.rankedSoon}</p>
             )}
-          </section>
-          {live ? (
+          </section>}
+          {table ? null : live ? (
             <div data-season3-board>
               <PublicPageBoard modeId="ranked" locale={locale} playPath={game.playPath} title={boardTitle} compact />
               <Link href="/leaderboard?game=match" prefetch={false} className="mt-3 inline-block text-sm font-bold uppercase tracking-wide text-brand-yellow hover:underline">{labels.fullBoard}</Link>

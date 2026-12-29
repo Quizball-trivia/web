@@ -54,7 +54,7 @@ import { FULL_H, FULL_W } from './zoneMatch.fullBody';
 import { DUET_MOVE_S, duetMoveFrame, type DuetMove } from './zoneMatch.duetMoves';
 import { fill } from './zoneMatch.copy';
 import { useLocale } from '@/contexts/LocaleContext';
-import { getClub } from '@/lib/clubs';
+import { useClub } from '@/hooks/useClub';
 import { useZoneCopy } from './useZoneCopy';
 import type { Celebration } from './zoneMatch.celebrations';
 
@@ -824,7 +824,7 @@ export const FutCard = memo(function FutCard({
   };
 
   const showStats = !mystery && hasCardStats(seat);
-  const club = getClub(seat.clubId);
+  const club = useClub(seat.clubId);
   const s = (fraction: number) => Math.round(width * fraction);
   // Bare figures are drawn much bigger than a card: their name and RP stay at a card's reading size.
   const label = (fraction: number) => Math.round(Math.min(width, bare ? 190 : width) * fraction);
@@ -864,8 +864,8 @@ export const FutCard = memo(function FutCard({
 
           {!bare && !mystery && club && (
             <div
-              className="absolute grid place-items-center rounded-full bg-white shadow-md"
-              style={{ right: width * CORNER_X, top: height * CORNER_Y, transform: 'translate(50%, -50%) translateZ(22px)', width: s(0.18), height: s(0.18), padding: s(0.015) }}
+              className={cn('absolute grid place-items-center rounded-full', !club.shield && 'bg-white shadow-md')}
+              style={{ right: width * CORNER_X, top: height * CORNER_Y, transform: 'translate(50%, -50%) translateZ(22px)', width: s(0.18), height: s(0.18), padding: club.shield ? 0 : s(0.015) }}
               data-fut-club={seat.clubId}
               title={club.label}
             >
