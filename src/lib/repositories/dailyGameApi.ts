@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "@/lib/config";
+import { API_BASE_URL, CLIENT_PLATFORM } from "@/lib/config";
 import { getSupabaseAccessToken } from "@/lib/auth/supabase";
 import { GUEST_TOKEN_HEADER, forgetGuestToken, getGuestToken, peekGuestToken } from "@/lib/guest/guestSession";
 import { useAuthStore } from "@/stores/auth.store";
@@ -27,7 +27,7 @@ export function createDailyGameCall(base: string, error: (message: string, statu
     opts: { identity?: Identity; timeoutMs?: number } = {}, retried = false,
   ): Promise<T> {
     const identity = opts.identity ?? "player";
-    const headers = new Headers({ "Content-Type": "application/json" });
+    const headers = new Headers({ "Content-Type": "application/json", "x-quizball-platform": CLIENT_PLATFORM });
     let guestToken: string | null = null;
     if (identity !== "none") {
       const member = useAuthStore.getState().status === "authenticated";
