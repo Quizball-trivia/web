@@ -882,11 +882,11 @@ function BidControls({
           whileTap={{ scale: 0.95 }}
           onClick={() => onBid(plusOne)}
           aria-label={t('auction2.bidAmount', { amount: formatMoney(plusOne) })}
-          className={`${raise} ${half} bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep @xl:order-2 @xl:flex-1`}
+          className={`${raise} ${half} bg-brand-yellow !text-play-ink hover:bg-brand-yellow-deep @xl:order-2 @xl:flex-1`}
           style={poppins}
         >
           <span className="text-xl leading-none" style={heavy}>{stepLabel(1)}</span>
-          <span className="mt-1 text-xs leading-none tabular-nums text-white">{formatMoney(plusOne)}</span>
+          <span className="mt-1 text-xs leading-none tabular-nums">{formatMoney(plusOne)}</span>
         </motion.button>
         <motion.button
           type="button"

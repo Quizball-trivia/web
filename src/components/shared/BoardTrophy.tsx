@@ -5,7 +5,7 @@ import { Trophy } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { cn } from "@/lib/utils";
-import { BoardBadge, boardName } from "@/features/leaderboard/components/BoardBadge";
+import { BoardBadge, useBoardName } from "@/features/leaderboard/components/BoardBadge";
 
 const MEDAL: Record<1 | 2 | 3, string> = { 1: "#FFD700", 2: "#C7CBD1", 3: "#CD7F32" };
 
@@ -24,8 +24,8 @@ export function parseBoardTrophySlug(eventSlug: string): BoardTrophySlug | null 
 }
 
 function useTrophyTitle(trophy: BoardTrophySlug, place: number) {
-  const { t, locale } = useLocale();
-  const name = boardName(trophy.kind, trophy.key, locale);
+  const { t } = useLocale();
+  const name = useBoardName(trophy.kind)(trophy.kind, trophy.key);
   return {
     title: trophy.kind === "club"
       ? t("leaderboard.trophyClubTitle", { rank: place, name })

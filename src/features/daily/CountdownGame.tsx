@@ -309,6 +309,7 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
     return (
       <div className="fixed inset-0 z-40 bg-surface-page-alt">
         <DailyChallengeCompleteModal
+        attempt={verified?.attempt}
         practice={practice}
         challengeType={session.challengeType}
           open

@@ -4,7 +4,7 @@ import { HonourCard } from '@/features/awards/card/HonourCard';
 import { completionFrame } from '@/features/awards/profile/completion';
 import { STORE_FRAME_BY_ID, TIERS, tierLabel } from '@/features/flair/catalog';
 import { YOU_PRESET } from '@/features/stage-games/fixtures';
-import { BOARD_CLUB_IDS } from '@/features/leaderboard/boards';
+import { BOARD_CLUB_IDS } from '@/lib/fanClubs';
 import type { AvatarCustomization } from '@/types/game';
 import { COMPLETION_FRAME_OPTIONS, EARNED_FRAMES, STORE_FRAMES_SHOWN, completionId, frameRef } from './loadout';
 

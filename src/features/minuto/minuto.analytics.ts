@@ -16,9 +16,6 @@ export const trackShare = (p: { puzzleId: string; method: "whatsapp" | "native" 
 export const trackArchiveOpen = (p: { puzzleId: string; daysBack: number }) =>
   trackEvent("minuto_archive_open", { puzzle_id: p.puzzleId, days_back: p.daysBack });
 
-export const trackReport = (p: { puzzleId: string; contentVersion: number; round: number; locale: string }) =>
-  trackEvent("minuto_report", { puzzle_id: p.puzzleId, content_version: p.contentVersion, round_number: p.round, locale: p.locale });
-
 export const trackLeaderboardView = (p: { puzzleId: string; placement: "page" | "end"; players: number; hasMe: boolean }) =>
   trackEvent("minuto_leaderboard_view", { puzzle_id: p.puzzleId, placement: p.placement, players: p.players, has_own_row: p.hasMe });
 

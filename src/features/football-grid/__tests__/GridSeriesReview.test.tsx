@@ -1,9 +1,12 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { FootballGridState } from '@/lib/realtime/socket.types';
 
 vi.mock('@/contexts/LocaleContext', () => ({ useLocale: () => ({ locale: 'en', t: (key: string) => key }) }));
 vi.mock('../components/FootballGridPortrait', () => ({ FootballGridPortrait: () => null }));
+
+const post = vi.hoisted(() => vi.fn(async () => null));
+vi.mock('@/lib/repositories/dailyGameApi', () => ({ createDailyGameCall: () => (_path: string, _method: string, body: unknown) => (post as (body: unknown) => Promise<null>)(body) }));
 
 const { GridSeriesReview } = await import('../GridSeriesReview');
 
@@ -49,6 +52,19 @@ it("a tapped square lists its accepted answers, asked for that square's own boar
   fireEvent.click(screen.getByRole('button', { name: 'Show all answers' }));
   expect(screen.getByText('Invented 13')).toBeInTheDocument();
   expect(screen.getByText('and 6 more')).toBeInTheDocument();
+});
+
+it('takes a report about a square of the board on screen', async () => {
+  render(<GridSeriesReview {...props} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Board 1' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Report a mistake' }));
+  const sheet = within(screen.getByRole('dialog'));
+  // A refused name has its own button during the match, so it is not asked for here.
+  expect(sheet.queryByRole('button', { name: 'My answer was right' })).toBeNull();
+  fireEvent.click(sheet.getByRole('button', { name: 'Row B × Col 3' }));
+  fireEvent.click(sheet.getByRole('button', { name: 'The question is wrong' }));
+  expect(post).toHaveBeenCalledExactlyOnceWith({ game: 'football-grid', place: 'match', context: 'm1', round: 5, kind: 'question_wrong', locale: 'en' });
+  expect(await sheet.findByRole('status')).toBeInTheDocument();
 });
 
 it('an unanswered request offers another try', () => {

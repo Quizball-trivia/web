@@ -31,6 +31,7 @@ import { GRID_WALL_WIN_HOLD_MS } from "@/features/football-grid/stage/gridWall";
 import type { StageTierChoice } from "@/features/stage/stageTier";
 import { KICK_LAND_MS } from "@/features/stage/stageTiming";
 import { DailyGridStage, HiddenBoard, hiddenState } from "./DailyGridStage";
+import { ReportFlag } from "@/features/report";
 
 const SELF = "daily-me";
 /** A run past the hour has no exact time on the board. */
@@ -500,6 +501,7 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
         {copied ? copy.copied : copy.share}
       </button>
       <p className="mt-2 text-xs text-white/50">{copy.comeBack}</p>
+      <ReportFlag target={{ game: "grid-daily", place: "daily", context: day }} locale={locale} className="mx-auto" />
     </section>
   ) : null;
   const boardOf = (shown: FootballGridState) => (

@@ -8,7 +8,6 @@
 
 import { findScene, recolorScene, type CrowdScene } from '@/features/stadium/crowd/scenes';
 import type { SideCue, SideCues, StandTeams } from '@/features/stadium/Stadium3D';
-import { getClub } from '@/lib/clubs';
 import { teamKit } from '@/lib/avatars/teamKits';
 import type { AvatarCustomization } from '@/types/game';
 import { roundOpening, type MatchState } from './zoneMatch.machine';
@@ -71,12 +70,13 @@ const isHex = (s: string | undefined | null): s is string => !!s && /^#[0-9a-f]{
 
 export interface CrowdSeat {
   avatarCustomization: AvatarCustomization | null;
-  clubId?: string | null;
+  /** The first colour of their favourite club. */
+  clubColor?: string | null;
 }
 
 /** A player's two colours: their favourite club's, else their jersey's (the kit table), and white (navy on light). */
 export function seatColors(seat: CrowdSeat): [string, string] {
-  const club = getClub(seat.clubId ?? null)?.primaryColor;
+  const club = seat.clubColor;
   const kit = teamKit(seat.avatarCustomization?.jersey);
   const fromKit = [kit.socks.main, kit.socks.trim, kit.shorts.trim, kit.shorts.main].find((c) => saturation(c) > 0.35);
   const primary = isHex(club) ? club : fromKit ?? '#3CB521';

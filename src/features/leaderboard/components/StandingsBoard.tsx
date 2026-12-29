@@ -6,7 +6,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import type { BoardStanding, LeaderboardStanding } from "@/lib/domain/leaderboard";
 import { cn } from "@/lib/utils";
 import { SHOW_PLAYER_COUNTS } from "../boards";
-import { BoardBadge, boardName } from "./BoardBadge";
+import { BoardBadge, useBoardName } from "./BoardBadge";
 
 interface StandingsBoardProps {
   kind: "country" | "club";
@@ -22,12 +22,13 @@ interface StandingsBoardProps {
 const poppins = { fontFamily: "'Poppins', sans-serif", lineHeight: 1 } as const;
 
 export function StandingsBoard({ kind, standings, mine, myStanding, myPoints, pointsUnit, onOpenGroup }: StandingsBoardProps) {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
+  const boardName = useBoardName(kind);
   const mineIndex = standings.findIndex((row) => row.key === mine);
   const mineRow = mineIndex >= 0 ? standings[mineIndex] : null;
   const above = mineIndex > 0 ? standings[mineIndex - 1] : null;
   const below = mineIndex >= 0 ? standings[mineIndex + 1] ?? null : null;
-  const name = (key: string) => boardName(kind, key, locale);
+  const name = (key: string) => boardName(kind, key);
 
   return (
     <div className="space-y-4">

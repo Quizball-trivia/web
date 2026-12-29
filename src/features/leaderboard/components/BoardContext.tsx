@@ -5,7 +5,7 @@ import { ArrowRight, Eye, Target, Trophy } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { BoardStanding } from "@/lib/domain/leaderboard";
 import { SHOW_PLAYER_COUNTS } from "../boards";
-import { BoardBadge, boardName } from "./BoardBadge";
+import { BoardBadge, useBoardName } from "./BoardBadge";
 
 interface BoardContextProps {
   kind: "global" | "country" | "club";
@@ -18,9 +18,10 @@ interface BoardContextProps {
 
 /** "#12 of 690 · FC Barcelona" and the next player to pass. */
 export function BoardContext({ kind, value, standing, pointsUnit, gapText }: BoardContextProps) {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
+  const boardName = useBoardName(kind);
   if (!standing) return null;
-  const where = kind === "global" || !value ? t("leaderboard.boardWorld") : boardName(kind, value, locale);
+  const where = kind === "global" || !value ? t("leaderboard.boardWorld") : boardName(kind, value);
   return (
     // One line: the viewer slot above the board is sized for it, so a long rival name truncates instead of wrapping.
     <div className="flex min-w-0 flex-nowrap items-center gap-x-4 px-1 text-xs font-black">
@@ -56,12 +57,13 @@ interface VisitorNoticeProps {
 
 /** Shown on a board the viewer is not part of, with a shortcut back to their own. */
 export function VisitorNotice({ kind, value, mine, onGoMine }: VisitorNoticeProps) {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
+  const boardName = useBoardName(kind);
   return (
     <div className="flex items-center gap-3 rounded-lg border-2 border-line bg-black/30 px-3 py-3 sm:px-4">
       <Eye className="size-5 shrink-0 text-white/70" aria-hidden />
       <p className="min-w-0 flex-1 text-xs font-black text-white/70">
-        {t("leaderboard.visitorBrowsing", { name: boardName(kind, value, locale) })}
+        {t("leaderboard.visitorBrowsing", { name: boardName(kind, value) })}
       </p>
       {mine && (
         <button
@@ -70,7 +72,7 @@ export function VisitorNotice({ kind, value, mine, onGoMine }: VisitorNoticeProp
           className="flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-2.5 py-2 text-xs font-black text-white transition-colors hover:bg-line/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
         >
           <BoardBadge kind={kind} value={mine} className={kind === "club" ? "size-5" : "text-sm"} />
-          <span className="max-w-[9rem] truncate">{boardName(kind, mine, locale)}</span>
+          <span className="max-w-[9rem] truncate">{boardName(kind, mine)}</span>
           <ArrowRight className="size-3.5" aria-hidden />
         </button>
       )}
@@ -86,11 +88,12 @@ interface GuestCtaProps {
 
 /** Signed-out visitors get a sign-in prompt where a member sees their own rank. */
 export function GuestCta({ kind, value, onSignIn }: GuestCtaProps) {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
+  const boardName = useBoardName(kind);
   const title = kind === "club" && value
-    ? t("leaderboard.guestTitleClub", { name: boardName("club", value, locale) })
+    ? t("leaderboard.guestTitleClub", { name: boardName("club", value) })
     : kind === "country" && value
-      ? t("leaderboard.guestTitleCountry", { name: boardName("country", value, locale) })
+      ? t("leaderboard.guestTitleCountry", { name: boardName("country", value) })
       : t("leaderboard.guestTitleWorld");
   return (
     <div className="flex items-center gap-3 rounded-lg border-2 border-line px-3 py-3 sm:gap-4 sm:px-4 sm:py-3.5">

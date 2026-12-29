@@ -21,6 +21,7 @@ import type { AproximadoRoomView, PublicQuestion, RoomSeatView } from "./aproxim
 import { scoreSourceAttr, toPartyStandings, useRoomScoreFlights } from "./AproximadoParty";
 import { PartyScoreFlights, PartyStandingsPill, PartyStandingsSidebar } from "@/features/party-kit";
 import { useLocale } from "@/contexts/LocaleContext";
+import { ReportFoot } from "@/features/report";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 
@@ -430,6 +431,7 @@ export function AproximadoPodium({ view, locale, onRoom, onExit, extra = null, r
       <div className="mt-auto flex flex-col gap-2">
         <button type="button" onClick={onRoom} className="h-12 rounded-full bg-brand-yellow text-sm font-black text-play-ink hover:bg-brand-yellow-deep" style={poppins}>{roomLabel ?? copy.backToRoom}</button>
         <button type="button" onClick={onExit} className="h-11 rounded-full bg-line/50 text-sm font-bold text-white hover:bg-line/80" style={poppins}>{copy.exit}</button>
+        <ReportFoot />
       </div>
     </div>
   );

@@ -15,7 +15,7 @@ import { useUserPreferences } from '@/lib/preferences/userPreferences';
 import { useRealtimeConnectionHealth } from '@/lib/realtime/connection-health';
 import type { AvatarCustomization } from '@/types/game';
 import { getTierAccent } from '@/utils/tierVisuals';
-import { getClub } from '@/lib/clubs';
+import { useClub } from '@/hooks/useClub';
 import { normalizeCountryCode } from '@/lib/geo/countryCode';
 import { useIsMobile } from '@/hooks/useMobile';
 import { cn } from '@/lib/utils';
@@ -40,7 +40,7 @@ function FramedAvatar({
   ballId?: string | null;
   customization: AvatarCustomization;
   countryCode?: string | null;
-  club?: ReturnType<typeof getClub>;
+  club?: ReturnType<typeof useClub>;
   width: number;
   mirror?: boolean;
   className?: string;
@@ -211,7 +211,7 @@ function PlayerSide({
 }) {
   const hideRank = useHideRank();
   const countryCode = normalizeCountryCode(info.countryCode ?? info.country);
-  const club = getClub(info.favoriteClub ?? null);
+  const club = useClub(info.favoriteClub);
   const tierAccent = info.tier ? getTierAccent(info.tier) : '#FFE500';
 
   // Opponent (right side) faces the player — flip horizontally per Figma.

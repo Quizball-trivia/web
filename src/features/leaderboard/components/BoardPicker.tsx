@@ -1,14 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Check, Search } from "lucide-react";
 
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { CountryFlag } from "@/components/CountryFlag";
 import { useLocale } from "@/contexts/LocaleContext";
+import { clubCountryName, clubName, foldName, type ClubNames } from "@/features/onboarding/clubSearch";
+import { useGrowingList } from "@/hooks/useGrowingList";
 import type { LeaderboardStanding } from "@/lib/domain/leaderboard";
 import { cn } from "@/lib/utils";
-import { SHOW_PLAYER_COUNTS } from "../boards";
-import { BoardBadge, boardName } from "./BoardBadge";
+import { SHOW_PLAYER_COUNTS, clubOf, countryLabel } from "../boards";
+import { BoardBadge } from "./BoardBadge";
 
 interface BoardPickerProps {
   kind: "country" | "club" | null;
@@ -23,26 +26,48 @@ interface BoardPickerProps {
   onClose: () => void;
 }
 
-const fold = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-
 export function BoardPicker({ kind, standings, selected, mine, catalogue, pointsUnit, onSelect, onClose }: BoardPickerProps) {
   const { t, locale } = useLocale();
   const [query, setQuery] = useState("");
+  const needle = foldName(useDeferredValue(query));
+  const [names, setNames] = useState<ClubNames | null>(null);
 
-  const rows = useMemo(() => {
+  useEffect(() => {
+    if (kind !== "club" || names) return;
+    let gone = false;
+    // Without them the list shows and finds the English names.
+    import("@/data/club-names/all").then((file) => { if (!gone) setNames(file.default); }, () => {});
+    return () => { gone = true; };
+  }, [kind, names]);
+
+  // Named, folded and sorted once for a language and a table; a letter in the search only filters it.
+  const all = useMemo(() => {
     if (!kind) return [];
-    const needle = fold(query.trim());
+    const named = (key: string) => {
+      const club = kind === "club" ? clubOf(key) : null;
+      const name = club ? clubName(club, names, locale) : kind === "country" ? countryLabel(key, locale) : key;
+      return { name, country: club?.countryCode ?? null, words: [name, ...(club ? [club.value, ...(names?.[club.id] ?? [])] : [])].map(foldName) };
+    };
     const ranked = new Set(standings.map((row) => row.key));
     const unranked = catalogue
       .filter((key) => !ranked.has(key))
-      .map((key) => ({ key, rank: null as number | null, score: null as number | null, players: null as number | null, name: boardName(kind, key, locale) }))
+      .map((key) => ({ key, rank: null as number | null, score: null as number | null, players: null as number | null, ...named(key) }))
       .sort((a, b) => a.name.localeCompare(b.name, locale));
-    return [
-      ...standings.map((row) => ({ key: row.key, rank: row.rank as number | null, score: row.score as number | null, players: row.players as number | null, name: boardName(kind, row.key, locale) })),
+    const listed = [
+      ...standings.map((row) => ({ key: row.key, rank: row.rank as number | null, score: row.score as number | null, players: row.players as number | null, ...named(row.key) })),
       ...unranked,
-    ].filter((row) => !needle || fold(row.name).includes(needle) || row.key.toLowerCase() === needle);
-  }, [kind, standings, catalogue, query, locale]);
-  const mineRow = rows.find((row) => row.key === mine);
+    ];
+    const times = new Map<string, number>();
+    for (const row of listed) times.set(row.name, (times.get(row.name) ?? 0) + 1);
+    // Two clubs of one name (Nacional, Racing Club) are told apart by their country.
+    return listed.map((row) => ({ ...row, country: times.get(row.name)! > 1 ? row.country : null }));
+  }, [kind, standings, catalogue, locale, names]);
+  const rows = useMemo(
+    () => (needle ? all.filter((row) => row.words.some((words) => words.includes(needle)) || row.key.toLowerCase() === needle) : all),
+    [all, needle],
+  );
+  const mineRow = useMemo(() => all.find((row) => row.key === mine), [all, mine]);
+  const { count, more, scroller, end } = useGrowingList(rows.length, `${kind} ${needle}`);
 
   const renderRow = (row: (typeof rows)[number]) => {
     const isSelected = row.key === selected;
@@ -62,7 +87,10 @@ export function BoardPicker({ kind, standings, selected, mine, catalogue, points
         <span className="text-center text-sm font-black tabular-nums text-white/70">{row.rank === null ? "–" : `#${row.rank}`}</span>
         <span className="flex items-center justify-center"><BoardBadge kind={kind ?? "country"} value={row.key} /></span>
         <span className="min-w-0">
-          <span className="block truncate text-sm font-black text-white">{row.name}</span>
+          <span className="flex items-center gap-1.5 text-sm font-black text-white">
+            <span className="truncate">{row.name}</span>
+            {row.country && <><CountryFlag code={row.country} className="h-3 w-4 shrink-0" /><span className="sr-only">{clubCountryName(row.country, locale)}</span></>}
+          </span>
           {SHOW_PLAYER_COUNTS && row.players !== null && (
             <span className="block text-xs font-bold text-white/50">
               {t("leaderboard.pickerPlayers", { n: row.players.toLocaleString() })}
@@ -106,7 +134,7 @@ export function BoardPicker({ kind, standings, selected, mine, catalogue, points
           </label>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-6">
+        <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-2 pb-6">
           {mineRow && !query && (
             <div className="mb-2">
               <p className="px-2 pb-1 text-xs font-black text-brand-green">
@@ -123,8 +151,9 @@ export function BoardPicker({ kind, standings, selected, mine, catalogue, points
               {t("leaderboard.pickerEmpty")}
             </p>
           ) : (
-            rows.map(renderRow)
+            rows.slice(0, count).map(renderRow)
           )}
+          {more && <div ref={end} className="h-px" />}
         </div>
       </SheetContent>
     </Sheet>
