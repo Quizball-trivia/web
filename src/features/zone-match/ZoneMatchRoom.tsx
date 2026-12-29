@@ -609,7 +609,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
         </div>
       )}
       {/* Only while the two players are on the pitch: not over the bans, the categories or the coin toss. */}
-      {(state.stage === 'play' || state.stage === 'shootout') && !tossLayer && <MatchEmotes source="room" matchId={snapshot.matchId} place={emotePlaceOf(state)} selfUserId={snapshot.me.userId} />}
+      {(state.stage === 'play' || state.stage === 'shootout') && !tossLayer && <MatchEmotes source="room" matchId={snapshot.matchId} place={emotePlaceOf(state)} selfUserId={snapshot.me.userId} covered={state.stage === 'shootout' && state.shootout?.step === 'intro'} />}
       <LeaveMatchModal open={leaving} onStay={() => setLeaveAsked(null)} onForfeit={room.leave} karma={karma} />
       {(state.stage === 'showdown' || state.stage === 'idle') && <KarmaVersus karma={karma} you={seats.player.name} rival={seats.opponent.name} />}
       {state.stage !== 'fulltime' && <KarmaVoteNotice karma={karma} />}
