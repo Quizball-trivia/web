@@ -4,6 +4,7 @@ import { seatFriendId } from "@/features/online-kit/SeatFriendButton";
 import { useEffect, useMemo, useState } from "react";
 import { seatAvatar } from "@/features/duel/DuelAvatar";
 import { onlineCopy } from "@/features/online-kit/copy";
+import { ReportFoot } from "@/features/report";
 import type { RoomClientRules } from "@/features/room/useRoomConnection";
 import type { RoomConnection, RoomGameScreens } from "@/features/wordgames/RoomGameShell";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
@@ -96,6 +97,7 @@ function TrebleResults({ view, snapshot, locale, onRoom, onExit }: { view: Board
         <BoardScreen bare state={shown.state} idx={shown.idx} mySeat={mySeat} locale={locale} now={now} avatars={avatars}
           onAction={() => undefined} onPlayAgain={onRoom} coins={coins} coinsNote={coinsNote} audio={false} friendIds={friendIds}
           exit={table ? { label: onlineCopy(locale).back, onExit } : undefined} />
+        <ReportFoot />
       </div>
     </div>
   );

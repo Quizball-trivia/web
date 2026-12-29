@@ -6,7 +6,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import type { BoardKind, BoardScope, BoardView, LeaderboardStanding } from "@/lib/domain/leaderboard";
 import { cn } from "@/lib/utils";
 import { SHOW_PLAYER_COUNTS } from "../boards";
-import { BoardBadge, boardName } from "./BoardBadge";
+import { BoardBadge, useBoardName } from "./BoardBadge";
 
 interface BoardScopeBarProps {
   scope: BoardScope;
@@ -41,7 +41,8 @@ export function BoardScopeBar({
   onOpenPicker,
   onViewChange,
 }: BoardScopeBarProps) {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
+  const boardName = useBoardName(scope.kind);
   const accent = accentHex ?? "var(--color-white)";
   const groupKind = scope.kind === "global" ? null : scope.kind;
   const groupValue = scope.kind === "country" ? scope.country : scope.kind === "club" ? scope.club : null;
@@ -106,7 +107,7 @@ export function BoardScopeBar({
           <BoardBadge kind={groupKind} value={groupValue} className={groupKind === "club" ? "size-9" : "text-3xl"} />
           <span className="min-w-0 flex-1">
             <span className="block text-sm [overflow-wrap:anywhere] font-black text-white sm:text-lg">
-              {boardName(groupKind, groupValue, locale)}
+              {boardName(groupKind, groupValue)}
             </span>
             {/* The line keeps its place until the standings arrive, so the card does not grow. */}
             {!hideViewToggle && <span className="block text-xs font-bold text-white/70">

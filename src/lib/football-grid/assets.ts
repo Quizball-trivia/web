@@ -1,3 +1,5 @@
+import { clubLogoVersion } from '@/lib/clubLogoVersion';
+
 const DEFAULT_SUPABASE_URL = 'https://nsdfiprfmhdqhbfxfwpv.supabase.co';
 const FOOTBALL_GRID_CDN_RELEASE = 'v1';
 const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? DEFAULT_SUPABASE_URL).replace(/\/+$/, '');
@@ -95,7 +97,7 @@ export function footballGridAssetUrl(value: string | null | undefined): string |
 export function footballGridClubLogoUrl(logoFile: string | null | undefined): string | null {
   const file = logoFile?.trim();
   if (!file || file.includes('/') || file.includes('..')) return null;
-  return `${supabaseUrl}/storage/v1/object/public/imgs/club-logos/${encodeURIComponent(file)}`;
+  return `${supabaseUrl}/storage/v1/object/public/imgs/club-logos/${encodeURIComponent(file)}${clubLogoVersion(file)}`;
 }
 
 /**

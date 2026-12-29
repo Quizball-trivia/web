@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { CrowdDriver } from "@/features/stadium/crowdDriver";
 import { PROP_FLAG, PROP_LINK, PROP_SCARF, PROP_TORCH, PROP_TWIRL, SHAPE_CARD } from "@/features/stadium/crowd/mechanics";
 import { findScene, type CrowdScene } from "@/features/stadium/crowd/scenes";
+import { useClub } from "@/hooks/useClub";
 import { seatColors } from "@/features/zone-match/zoneMatch.crowd";
 import { MATCHDAY_MIX, tifoScene } from "@/features/zone-match/zoneMatch.tifos";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,8 @@ export function useMyColors(): [string, string] {
   const user = useAuthStore((s) => s.user);
   const avatar = (user?.avatar_customization ?? null) as AvatarCustomization | null;
   const club = (user as { favorite_club?: string | null } | null)?.favorite_club ?? null;
-  return useMemo(() => seatColors({ avatarCustomization: avatar, clubId: club }), [avatar, club]);
+  const clubColor = useClub(club)?.primaryColor;
+  return useMemo(() => seatColors({ avatarCustomization: avatar, clubColor }), [avatar, clubColor]);
 }
 
 export function TifoPreview({ id, className, playing = true, colors: given }: { id: string; className?: string; playing?: boolean; colors?: [string, string] }) {

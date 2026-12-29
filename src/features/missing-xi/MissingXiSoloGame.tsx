@@ -415,6 +415,7 @@ export function MissingXiSoloGame({
 
       <QuitGameDialog open={showQuit} onOpenChange={setShowQuit} onQuit={onBack} />
       <DailyChallengeCompleteModal
+        attempt={verified?.attempt}
         practice={practice}
         challengeType={session.challengeType}
         open={done}

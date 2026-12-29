@@ -24,11 +24,13 @@ export interface Reveal { right: boolean | null; gain: string; note?: string }
  * (2×2 when short, stacked when long or odd), a year box or a list box. It stays up after you answer (`waiting`), and
  * once the card is settled it shows the right answer and your result (`reveal`).
  */
-export function QuestionCard({ card, title, help, copy, locale, onAnswer, secondsLeft, locked, waiting, reveal, progress, onGuess }: {
+export function QuestionCard({ card, title, help, copy, locale, onAnswer, secondsLeft, locked, waiting, reveal, progress, onGuess, tight }: {
   card: Challenge; title: string; help?: string; copy: BoardCopy; locale: string; onAnswer: (a: Answer) => void; secondsLeft?: number | null;
   locked?: boolean; waiting?: string; reveal?: Reveal;
   /** A list card: this seat's guesses as the server judged them, and how to send the next one. */
   progress?: Pick<ListProgress, "tried" | "right">; onGuess?: (text: string) => void;
+  /** A low screen: small gaps and no line about the stakes, so the question, the clock and four long answers fit. */
+  tight?: boolean;
 }) {
   const [year, setYear] = useState("");
   const [typed, setTyped] = useState("");
@@ -44,9 +46,9 @@ export function QuestionCard({ card, title, help, copy, locale, onAnswer, second
   const solution = card.kind === "year" ? String(card.answer) : card.kind === "list" ? card.accepted.map((a) => a[0]).join(", ") : null;
 
   return (
-    <motion.section aria-label={title} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: "easeOut" }} className="grid gap-2.5">
+    <motion.section aria-label={title} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: "easeOut" }} className={cn("grid", tight ? "gap-1.5" : "gap-2.5")}>
       <div className="flex items-stretch gap-2">
-        <div className={cn(ranked.pill, "min-h-[44px] min-w-0 flex-1 px-4 py-2 text-center text-xs font-black leading-tight sm:text-sm")} style={poppins}>{title}</div>
+        <div className={cn(ranked.pill, "min-w-0 flex-1 px-4 text-center font-black leading-tight", tight ? "min-h-[34px] py-1 text-sm" : "min-h-[44px] py-2 text-xs sm:text-sm")} style={poppins}>{title}</div>
         {!reveal && secondsLeft !== undefined && secondsLeft !== null && (
           <div className={cn(ranked.pill, "w-16 shrink-0 text-base font-black tabular-nums", secondsLeft <= 5 && "bg-tictactoe")} style={poppins}>{secondsLeft}</div>
         )}
@@ -60,17 +62,17 @@ export function QuestionCard({ card, title, help, copy, locale, onAnswer, second
         </motion.div>
       )}
       {reveal?.note && <p className="px-1 text-center text-xs font-bold text-white/70">{reveal.note}</p>}
-      {help && !reveal && <p className="px-1 text-xs font-semibold text-white/70">{help}</p>}
-      <div className={cn(ranked.prompt, "min-h-[108px]")} style={promptFont}><p dir="auto" className="min-w-0 leading-snug [overflow-wrap:anywhere]">{footballText(l10n(card.prompt, locale))}</p></div>
+      {help && !reveal && !tight && <p className="px-1 text-xs font-semibold text-white/70">{help}</p>}
+      <div className={cn(ranked.prompt, tight ? "rounded-xl px-3.5 py-2.5" : "min-h-[108px]")} style={promptFont}><p dir="auto" className="min-w-0 leading-snug [overflow-wrap:anywhere]">{footballText(l10n(card.prompt, locale))}</p></div>
       {card.kind === "false" && <p className="px-1 text-xs font-semibold text-white/70">{copy.pickFalse}</p>}
 
       {options.length > 0 && (
-        <div className={cn("gap-2.5", stacked ? "flex flex-col" : "grid grid-cols-2 items-stretch")}>
+        <div className={cn(tight ? "gap-1.5" : "gap-2.5", stacked ? "flex flex-col" : "grid grid-cols-2 items-stretch")}>
           {options.map((o, i) => (
             <motion.button key={i} type="button" data-answer-option disabled={sent}
               onClick={() => { setPicked(i); answer({ kind: "index", value: i }); }}
               initial={{ opacity: 0, y: 6 }} animate={{ opacity: reveal ? (i === correctIndex || i === picked ? 1 : 0.35) : picked !== null && picked !== i ? 0.4 : 1, y: 0 }} transition={{ duration: 0.25, delay: picked === null && !reveal ? i * ANSWER_STAGGER_S : 0 }}
-              className={cn(ranked.answer, picked === i && ranked.answerPicked, reveal && i === correctIndex && cn(ranked.answerRight, "text-black"), reveal && picked === i && i !== correctIndex && ranked.answerWrong)} style={answerFont}>
+              className={cn(ranked.answer, tight && "min-h-[48px] px-2.5 py-1", picked === i && ranked.answerPicked, reveal && i === correctIndex && cn(ranked.answerRight, "text-black"), reveal && picked === i && i !== correctIndex && ranked.answerWrong)} style={answerFont}>
               {picked === i && <motion.span aria-hidden initial={{ x: -14, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="absolute left-0 top-1/2 h-12 w-1.5 -translate-y-1/2 rounded-r-md bg-white" />}
               <span dir="auto" className="block w-full leading-tight [overflow-wrap:anywhere]">{footballText(o)}</span>
             </motion.button>

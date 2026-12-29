@@ -26,7 +26,7 @@ import type { FrameRef } from '@/features/flair/FlairFrame';
 import { PlayerTitle } from '@/features/flair/PlayerTitle';
 import { METAL as FRAME_METAL } from '@/features/flair/art/flatFrames';
 import { TIERS, seasonMetal, type Tier } from '@/features/flair/catalog';
-import { clubOf } from '@/features/leaderboard/boards';
+import { useBoardClub } from '@/hooks/useClub';
 import { onlineCopy } from '@/features/online-kit/copy';
 import { BoardBadge } from '@/features/leaderboard/components/BoardBadge';
 import { HZ } from '@/features/stadiums/art/kit';
@@ -112,7 +112,7 @@ export interface Side {
   /** The rating's unit ("Elo"). */
   unit: string;
   flag: string | null;
-  club: ReturnType<typeof clubOf>;
+  club: ReturnType<typeof useBoardClub>;
   clubId: string | null;
   award: AwardDef | null;
   badges: NonNullable<ShowdownLoadout['badges']>;
@@ -186,6 +186,7 @@ export function useSide(info: PlayerInfo, loadout: ShowdownLoadout, side: 'you' 
   // The game alone: "Quiz Match · Ranked" → "Quiz Match".
   const game = mode?.split(' · ')[0];
   const clubId = info.favoriteClub ?? null;
+  const club = useBoardClub(clubId);
   return {
     side,
     name: info.username,
@@ -198,7 +199,7 @@ export function useSide(info: PlayerInfo, loadout: ShowdownLoadout, side: 'you' 
     ...(info.karma ? { karma: info.karma } : {}),
     unit: onlineCopy(locale).result.rp,
     flag: normalizeCountryCode(info.countryCode ?? info.country),
-    club: clubOf(clubId),
+    club,
     clubId,
     award: specialAward(loadout.special),
     badges: (loadout.badges ?? []).slice(0, 3),

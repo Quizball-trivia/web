@@ -1,143 +1,109 @@
-import React, { useMemo } from 'react';
-import Select, { components, type OptionProps, type SingleValueProps, type GroupBase } from 'react-select';
-import { selectableClubs, type Club } from '@/lib/clubs';
-import { useLocale } from '@/contexts/LocaleContext';
-import { useAuthStore } from '@/stores/auth.store';
+"use client";
+
+import { useEffect, useRef, useState, type ComponentType } from "react";
+import { ChevronDown, Loader2 } from "lucide-react";
+
 import { CrestDisc } from "@/components/shared/CrestDisc";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { useLocale } from "@/contexts/LocaleContext";
+import type { Club } from "@/lib/clubs";
+import { useBoardClub, useClub } from "@/hooks/useClub";
+import { useClubNames } from "@/hooks/useClubNames";
+import { cn } from "@/lib/utils";
 
 interface ClubSelectProps {
   value: string;
   onChange: (value: string) => void;
+  /** Given: a player with a club can go back to having none, from the foot of the list. */
+  onClear?: () => void;
+  /** Opens the list at once (the profile's pencil already asked for it). */
+  startOpen?: boolean;
+  onClose?: () => void;
 }
 
-type ClubGroup = GroupBase<Club> & { flag?: string; country: string; countryKa?: string };
-
-/** Build country-grouped options (with flags). Hidden/restricted clubs are
- * included only for the user allowed to see them (e.g. owms → Zlatan F.C.). */
-function useGroupedClubs(): ClubGroup[] {
-  const userId = useAuthStore((s) => s.user?.id ?? null);
-  return useMemo(() => {
-    const list = selectableClubs(userId);
-    const byCountry = new Map<string, Club[]>();
-    for (const c of list) {
-      const arr = byCountry.get(c.country) ?? [];
-      arr.push(c);
-      byCountry.set(c.country, arr);
-    }
-    return [...byCountry.entries()].map(([country, options]) => ({
-      label: country,
-      country,
-      flag: options[0]?.flag,
-      countryKa: options[0]?.countryKa,
-      options,
-    }));
-  }, [userId]);
+interface ListModule {
+  default: ComponentType<{ value: string; onPick: (club: Club) => void }>;
 }
 
-function ClubOption(props: OptionProps<Club, false, ClubGroup>) {
-  const { data } = props;
+let loaded: ListModule | null = null;
+/** The names of 1,300 clubs in twelve languages: fetched when a player first opens the list. */
+const loadList = () => import("./ClubPickerList").then((module) => (loaded = module));
+
+export default function ClubSelect({ value, onChange, onClear, startOpen = false, onClose }: ClubSelectProps) {
+  const { t } = useLocale();
+  const nameOf = useClubNames(value);
+  const [open, setOpen] = useState(startOpen);
+  const [list, setList] = useState<ListModule | null>(loaded);
+  const [failed, setFailed] = useState(false);
+  const field = useRef<HTMLButtonElement>(null);
+  const known = useBoardClub(value);
+  const restricted = useClub(value);
+  const selected = known ?? restricted;
+
+  useEffect(() => {
+    if (!open || list || failed) return;
+    let gone = false;
+    loadList().then((module) => { if (!gone) setList(module); }, () => { if (!gone) setFailed(true); });
+    return () => { gone = true; };
+  }, [open, list, failed]);
+
+  const hide = () => {
+    setOpen(false);
+    onClose?.();
+  };
+
+  const List = list?.default;
   return (
-    <components.Option {...props}>
-      <span className="flex items-center gap-2">
-        <CrestDisc src={data.logo} className="size-6" />
-        <span>{data.label}</span>
-      </span>
-    </components.Option>
-  );
-}
-
-function ClubSingleValue(props: SingleValueProps<Club, false, ClubGroup>) {
-  const { data } = props;
-  return (
-    <components.SingleValue {...props}>
-      <span className="flex min-w-0 items-center justify-center gap-2">
-        <CrestDisc src={data.logo} className="size-6" />
-        <span className="truncate">{data.label}</span>
-      </span>
-    </components.SingleValue>
-  );
-}
-
-export default function ClubSelect({ value, onChange }: ClubSelectProps) {
-  const { t, locale } = useLocale();
-  const groups = useGroupedClubs();
-
-  const selected = useMemo(() => {
-    for (const g of groups) {
-      const hit = g.options.find((c) => c.value === value);
-      if (hit) return hit;
-    }
-    return null;
-  }, [groups, value]);
-
-  return (
-    <Select<Club, false, ClubGroup>
-      options={groups}
-      value={selected}
-      onChange={(option) => onChange(option ? option.value : '')}
-      placeholder={t('onboarding.searchAndSelectClub')}
-      isClearable
-      classNamePrefix="react-select"
-      components={{ Option: ClubOption, SingleValue: ClubSingleValue }}
-      // Group heading shows the flag + country name (localized).
-      formatGroupLabel={(group) => (
-        <span className="flex items-center gap-2 text-sm font-semibold text-white/70">
-          <span className="text-base">{(group as ClubGroup).flag}</span>
-          {locale === 'ka' && (group as ClubGroup).countryKa ? (group as ClubGroup).countryKa : group.label}
+    <>
+      <button
+        ref={field}
+        type="button"
+        onClick={() => { setFailed(false); setOpen(true); }}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        data-club-field
+        className="flex h-[56px] w-full min-w-0 items-center gap-3 rounded-xl bg-raised px-4 text-start font-poppins text-base font-bold text-white transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:h-[64px] md:text-base"
+      >
+        {selected && <CrestDisc src={selected.logo} className="size-8" />}
+        <span className={cn("min-w-0 flex-1 truncate", !selected && "text-white/70")}>
+          {selected ? <bdi>{nameOf(value)}</bdi> : t("onboarding.searchAndSelectClub")}
         </span>
-      )}
-      menuPortalTarget={typeof document !== 'undefined' ? document.body : undefined}
-      styles={{
-        menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-        control: (base, state) => ({
-          ...base,
-          minHeight: 64,
-          paddingInline: 12,
-          fontSize: 16,
-          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-          borderRadius: 16,
-          backgroundColor: 'hsl(var(--brand-blue))',
-          borderColor: 'transparent',
-          boxShadow: state.isFocused ? '0 0 0 2px #fff' : 'none',
-          color: '#fff',
-          textAlign: 'center',
-          flexWrap: 'nowrap',
-          ':hover': { borderColor: 'transparent' },
-        }),
-        menu: (base) => ({
-          ...base,
-          zIndex: 100,
-          borderRadius: 16,
-          overflow: 'hidden',
-          backgroundColor: 'hsl(var(--surface-card))',
-          color: '#fff',
-        }),
-        groupHeading: (base) => ({ ...base, paddingTop: 8, paddingBottom: 4 }),
-        option: (base, state) => ({
-          ...base,
-          backgroundColor: state.isSelected
-            ? 'hsl(var(--brand-blue))'
-            : state.isFocused
-            ? 'hsl(var(--brand-blue) / 0.2)'
-            : 'transparent',
-          color: '#fff',
-          fontWeight: state.isSelected ? 700 : 500,
-        }),
-        singleValue: (base) => ({
-          ...base,
-          color: '#fff',
-          textAlign: 'center',
-          margin: 0,
-          maxWidth: '100%',
-          overflow: 'hidden',
-        }),
-        placeholder: (base) => ({ ...base, color: 'rgba(255,255,255,0.7)', textAlign: 'center', width: '100%', fontSize: 16 }),
-        input: (base) => ({ ...base, color: '#fff' }),
-        indicatorSeparator: () => ({ display: 'none' }),
-        dropdownIndicator: (base) => ({ ...base, color: 'rgba(255,255,255,0.8)', padding: 4 }),
-        clearIndicator: (base) => ({ ...base, color: 'rgba(255,255,255,0.8)', padding: 4 }),
-        valueContainer: (base) => ({ ...base, justifyContent: 'center', overflow: 'hidden', flexWrap: 'nowrap', paddingInline: 4 }),
-      }}
-    />
+        <ChevronDown className="size-5 shrink-0 text-white/70" aria-hidden />
+      </button>
+      <Sheet open={open} onOpenChange={(next) => { if (!next) hide(); }}>
+        <SheetContent
+          side="bottom"
+          // A phone's keyboard would cover the list the player came to see.
+          onOpenAutoFocus={(event) => { if (!window.matchMedia("(pointer: fine)").matches) event.preventDefault(); }}
+          onCloseAutoFocus={(event) => { event.preventDefault(); field.current?.focus(); }}
+          className="mx-auto h-[85dvh] w-full max-w-lg gap-0 rounded-t-2xl border-0 bg-surface-card-deep text-white"
+        >
+          <SheetTitle className="pb-3 pe-12 ps-4 pt-3 rtl:pe-4 rtl:ps-12 font-poppins text-xl font-bold text-white">{t("onboarding.pickYourClub")}</SheetTitle>
+          <SheetDescription className="sr-only">{t("onboarding.searchAndSelectClub")}</SheetDescription>
+          {List ? (
+            <List value={value} onPick={(club) => { onChange(club.value); hide(); }} />
+          ) : failed ? (
+            <button type="button" onClick={() => setFailed(false)} className="m-auto px-6 py-3 text-center font-poppins text-sm font-medium text-white/70 underline underline-offset-4">
+              {t("onboarding.clubsNotLoaded")}
+            </button>
+          ) : (
+            <Loader2 className="m-auto size-7 animate-spin text-white/70 motion-reduce:animate-none" aria-hidden />
+          )}
+          {onClear && value && (
+            <div className="shrink-0 border-t border-line px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 text-center">
+              <button
+                type="button"
+                onClick={() => { onClear(); hide(); }}
+                data-club-clear
+                className="flex h-11 w-full items-center justify-center rounded-xl font-poppins text-base font-semibold text-white/70 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              >
+                {t("onboarding.noClub")}
+              </button>
+              <p className="font-poppins text-xs font-medium text-white/50">{t("onboarding.clubOnceAMonth")}</p>
+            </div>
+          )}
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }

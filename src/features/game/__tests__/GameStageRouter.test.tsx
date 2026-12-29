@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactElement } from 'react';
 
+import { ReportFoot } from '@/features/report';
 import { GameStageRouter } from '../GameStageRouter';
 
 // GameStageRouter's child hooks use TanStack Query, so renders need a QueryClientProvider.
@@ -254,6 +255,7 @@ vi.mock('@/features/party/PartyQuizResultsScreen', () => ({
   PartyQuizResultsScreen: (props: { onMainMenu: () => void }) => (
     <div>
       <div>Party Quiz Results</div>
+      <ReportFoot />
       <button type="button" onClick={props.onMainMenu}>Party Main Menu</button>
     </div>
   ),
@@ -287,6 +289,26 @@ describe('GameStageRouter', () => {
     render(<GameStageRouter />);
 
     expect(screen.getByText('Realtime Party Quiz')).toBeInTheDocument();
+  });
+
+  it('ends a party quiz with the report flag, for the questions that were asked', () => {
+    gameSessionState.stage = 'finalResults';
+    realtimeMatchState.match = {
+      ...realtimeMatchState.match,
+      variant: 'friendly_party_quiz',
+      finalResults: {
+        matchId: 'match-1', winnerId: null, players: {}, totalQuestions: 5, durationMs: 1, resultVersion: 1,
+        questionResults: { 'self-1': ['correct', null, null, null, null], 'opp-1': [null, 'wrong', null, null, null] },
+      },
+    } as never;
+
+    render(<GameStageRouter />);
+
+    expect(screen.getByText('Party Quiz Results')).toBeInTheDocument();
+    const flag = document.querySelector('[data-report-flag="party-quiz"]')!;
+    fireEvent.click(flag);
+    const rounds = [...document.querySelectorAll('[data-report-sheet] [aria-pressed]')].map((button) => button.textContent);
+    expect(rounds).toEqual(['1', '2']);
   });
 
   it('shows the cancelled terminal screen and requeues ranked Play Again with clean state', async () => {

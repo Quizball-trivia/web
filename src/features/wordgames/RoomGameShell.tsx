@@ -29,6 +29,10 @@ import { ROOM_STAGE_MAX_SEATS, RoomStage, type RoomStageSpec } from "./RoomStage
 import { useRoomShowdown } from "@/features/room/roomShowdown";
 import { RoomShowdown } from "@/features/showdown/RoomShowdown";
 import { Brand, Frame, poppins } from "./ui";
+import { ReportScope, reportGameOf, roundsPlayed } from "@/features/report";
+
+/** The room games a player answers in their own words: a right answer can be refused there. */
+const TYPED_ROOMS: ReadonlySet<string> = new Set(["pistas", "ultimo", "darts501", "tenable", "shared_player", "name_chain", "career_path", "countdown"]);
 
 export type RoomConnection<C> = ReturnType<typeof useRoomConnection<C>>;
 
@@ -254,7 +258,12 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null, music = tru
   } else if (snapshot.status === "completed" && view) {
     wide = screens.wide(view);
     onStage = snapshot.me.admitted;
-    results = <screens.Results view={view} snapshot={snapshot} locale={locale} onRoom={toRoom} onExit={exit} />;
+    const game = reportGameOf(snapshot.game);
+    results = (
+      <ReportScope target={game && { game, place: "room", context: snapshot.matchId }} locale={locale} typed={TYPED_ROOMS.has(snapshot.game)} rounds={roundsPlayed(view)}>
+        <screens.Results view={view} snapshot={snapshot} locale={locale} onRoom={toRoom} onExit={exit} />
+      </ReportScope>
+    );
   } else if (!snapshot.me.active) {
     body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} roomLabel={roomLabel} message={view && screens.removed ? screens.removed(view, locale, snapshot) : null} />;
   } else if (view) {

@@ -14,6 +14,7 @@ import { badgeView, frameRefOf, titleView } from "@/features/flair/display";
 import { CelebrationFigure } from "@/features/play-redesign/cosmetics/CosmeticsShop";
 import { TifoPreview } from "@/features/play-redesign/cosmetics/TifoPreview";
 import { usePrefersReducedMotion } from "@/features/card-animations/CardFigure";
+import { useClub } from "@/hooks/useClub";
 import { seatColors } from "@/features/zone-match/zoneMatch.crowd";
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { ROAD_BALL_LOOK_BY_ITEM_ID, roadBallImage } from "@/features/season-road/road";
@@ -48,7 +49,8 @@ export function ItemThumb({ entry, owner, still = true, playing = false, classNa
   const reduced = usePrefersReducedMotion();
   const moving = (!still || playing) && !reduced;
   const club = useContext(OwnerClubContext);
-  const tifoColors = useMemo(() => seatColors({ avatarCustomization: owner, clubId: club }), [owner, club]);
+  const clubColor = useClub(club)?.primaryColor;
+  const tifoColors = useMemo(() => seatColors({ avatarCustomization: owner, clubColor }), [owner, clubColor]);
   const box = cn("relative flex size-full items-center justify-center", className);
   const fallback = <BrandIcon name="ball" className="size-10 opacity-70" />;
 

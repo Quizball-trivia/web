@@ -8837,7 +8837,7 @@ export interface paths {
                             /** @enum {string} */
                             hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                         } | null;
-                        favorite_club?: string;
+                        favorite_club?: string | null;
                         preferred_language?: string;
                     };
                 };

@@ -46,6 +46,7 @@ import type { RankedProfileResponse } from '@/lib/repositories/ranked.repo';
 import { getTierVisual } from '@/utils/tierVisuals';
 import { RANKED_TIER_BANDS, getNextTierBand } from '@/utils/rankedTier';
 import { useLocale } from '@/contexts/LocaleContext';
+import { useClubNames } from '@/hooks/useClubNames';
 import { useTierLabel } from '@/hooks/useTierLabel';
 import { useActiveEventMode } from '@/lib/hooks/useActiveEventMode';
 
@@ -56,6 +57,7 @@ function resolveI18n(field: Record<string, string> | string | undefined, locale:
 }
 
 import ClubSelect from '@/features/onboarding/ClubSelect';
+import { useFocusBack } from './useFocusBack';
 
 export interface ProfileRecentMatch {
   id: string | number;
@@ -118,7 +120,8 @@ interface ProfileWebProps {
   nicknameNextChangeAt?: string | null;
   onNameChange?: (newName: string) => Promise<void> | void;
   onAvatarChange?: (avatarUrl: string) => Promise<void> | void;
-  onClubChange?: (club: string) => Promise<void> | void;
+  /** Null: no club any more. */
+  onClubChange?: (club: string | null) => Promise<void> | void;
   onLanguageChange?: (language: string) => Promise<void> | void;
   isUpdating?: boolean;
 }
@@ -179,6 +182,16 @@ export function ProfileWeb({
   const [isAvatarPickerOpen, setIsAvatarPickerOpen] = useState(false);
   const [isSavingAvatar, setIsSavingAvatar] = useState(false);
   const [isEditingClub, setIsEditingClub] = useState(false);
+  const clubPencil = useFocusBack(isEditingClub);
+  const nameOf = useClubNames(favoriteClub);
+  const changeClub = async (club: string | null) => {
+    if (club === (favoriteClub || null)) return;
+    try {
+      await onClubChange?.(club);
+    } catch {
+      toast.error(t('profile.failedToUpdateClub'));
+    }
+  };
   const [isMatchesExpanded, setIsMatchesExpanded] = useState(false);
 
   const { visibleMatches, hiddenCount, canExpand } = useMemo(() => {
@@ -807,36 +820,28 @@ export function ProfileWeb({
                       {isEditingClub ? (
                         <div className="w-full min-w-0">
                           <ClubSelect
+                            startOpen
+                            onClose={() => setIsEditingClub(false)}
                             value={favoriteClub ?? ''}
-                            onChange={async (val) => {
-                              // Close without saving when nothing changed OR when
-                              // cleared (×): the backend requires a non-empty club,
-                              // so an empty value just keeps the current pick.
-                              if (!val || val === (favoriteClub ?? '')) {
-                                setIsEditingClub(false);
-                                return;
-                              }
-                              try {
-                                await onClubChange?.(val);
-                                setIsEditingClub(false);
-                              } catch {
-                                toast.error(t('profile.failedToUpdateClub'));
-                              }
-                            }}
+                            onChange={changeClub}
+                            onClear={() => changeClub(null)}
                           />
                         </div>
                       ) : (
                         <>
                           <span className="font-poppins text-sm font-semibold text-white truncate max-w-[160px]">
-                            {favoriteClub || t('profile.notSet')}
+                            {favoriteClub ? nameOf(favoriteClub) : t('profile.notSet')}
                           </span>
                           <button
-                            onClick={() => setIsEditingClub(true)}
-                            className="text-white/50 hover:text-white disabled:opacity-50 transition-colors"
+                            ref={clubPencil}
+                            type="button"
+                            onClick={() => { if (!isUpdating) setIsEditingClub(true); }}
+                            className="group text-white/50 hover:text-white focus-visible:outline-none aria-disabled:opacity-50 transition-colors"
                             aria-label={t("profileScreen.editFavoriteClub")}
-                            disabled={isUpdating}
+                            // Not `disabled`: while the new club is saved it would lose the focus again.
+                            aria-disabled={isUpdating}
                           >
-                            <Pencil className="size-3" />
+                            <Pencil className="size-3 rounded-[2px] outline-offset-2 outline-white group-focus-visible:outline-2" />
                           </button>
                         </>
                       )}

@@ -20,8 +20,10 @@ const authState = vi.hoisted(() => ({
     onboarding_complete: false,
     phone_number: null,
     phone_verified_at: null,
+    favorite_club: null as string | null,
   },
 }));
+const picked = vi.hoisted(() => ({ club: 'Dinamo Tbilisi' }));
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: replaceMock }),
@@ -41,7 +43,7 @@ vi.mock('@/features/onboarding/OnboardingFlow', () => ({
     <button
       type="button"
       onClick={() => onComplete({
-        favoriteClub: 'Dinamo Tbilisi',
+        favoriteClub: picked.club,
         preferredLanguage: 'ka',
         avatar: 'green',
         username: 'NewPlayer',
@@ -87,11 +89,43 @@ describe('OnboardingPage mobile verification experiment gate', () => {
     availability.isAvailable = true;
     availability.isLoading = false;
     authState.user.phone_verified_at = null;
+    authState.user.favorite_club = null;
+    picked.club = 'Dinamo Tbilisi';
     vi.mocked(updateMe).mockResolvedValue(undefined as never);
     vi.mocked(apiFetch).mockResolvedValue({
       ...authState.user,
       onboarding_complete: true,
     } as never);
+  });
+
+  it.each([
+    ['Dinamo Tbilisi', null, 'Dinamo Tbilisi'],
+    // An API without the clear option must not refuse a plain new sign-up, so nothing is sent.
+    ['', null, undefined],
+    // Saved by a sign-up that was never finished.
+    ['', 'Northwick Rovers', null],
+  ])('saves the club picked (%s) over the one saved before (%s)', async (club, saved, sent) => {
+    picked.club = club;
+    authState.user.favorite_club = saved;
+    vi.mocked(loadMobileVerificationExperimentVariant).mockResolvedValue('control');
+    render(<OnboardingPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Finish profile' }));
+    await waitFor(() => expect(updateMe).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(updateMe).mock.calls[0][0].favorite_club).toBe(sent);
+  });
+
+  it('takes back a club that a first try saved before it failed to finish', async () => {
+    vi.mocked(loadMobileVerificationExperimentVariant).mockResolvedValue('control');
+    vi.mocked(apiFetch).mockRejectedValueOnce(new Error('offline'));
+    render(<OnboardingPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Finish profile' }));
+    await waitFor(() => expect(apiFetch).toHaveBeenCalledTimes(1));
+    picked.club = '';
+    await waitFor(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Finish profile' }));
+      expect(updateMe).toHaveBeenCalledTimes(2);
+    });
+    expect(vi.mocked(updateMe).mock.calls[1][0].favorite_club).toBeNull();
   });
 
   it('shows the prompt only to the test variant and completes after continue', async () => {

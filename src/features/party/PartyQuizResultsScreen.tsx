@@ -22,6 +22,7 @@ import type { PartyRewardsView } from './usePartyRewards';
 
 import { ResultSeats } from '@/features/online-kit/ResultSeats';
 import { SeatFriendButton } from '@/features/online-kit/SeatFriendButton';
+import { ReportFoot } from '@/features/report';
 
 interface PartyQuizResultsScreenProps {
   finalResults: MatchFinalResultsPayload;
@@ -615,6 +616,7 @@ export function PartyQuizResultsScreen({
           </button>
         </motion.div>
         {footer}
+        <ReportFoot className="pb-4" />
       </div>
       <AnimatePresence>
         {isReturningToLobby && (
