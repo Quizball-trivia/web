@@ -61,7 +61,7 @@ function Board({ view, snapshot, room, locale, error }: { view: FootballRaceServ
   return (
     <>
       {body}
-      {offline && <p role="status" className="mt-3 text-center text-xs font-semibold text-white/60">{c.offline}</p>}
+      {offline && <p role="status" className="mt-3 text-center text-xs font-semibold text-white/70">{c.offline}</p>}
       <LeaveMatchModal open={leaving} onStay={() => setLeaving(false)} onForfeit={() => room.leave()} />
     </>
   );
@@ -87,7 +87,7 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: FootballRac
     return (
       <div className="fixed inset-0 z-40 overflow-y-auto bg-surface-page-alt text-white">
         <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-3 px-4 pb-6 pt-4 lg:max-w-3xl">
-          <p className="text-center text-sm font-black uppercase tracking-[0.2em] text-brand-yellow" style={poppins}>{copy.finalTitle}</p>
+          <p className="text-center text-sm font-black text-brand-yellow" style={poppins}>{copy.finalTitle}</p>
           <RaceTrack view={shown} copy={copy} locale={locale} />
           <RevealCard view={shown} wording={wording} copy={copy} locale={locale} />
           <QuietButton className="mt-2" onClick={() => setFinale(false)}>{copy.next}</QuietButton>
@@ -105,7 +105,7 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: FootballRac
       <Frame lang={locale}>
         <div className="flex flex-1 flex-col px-4 pb-6 pt-4">
           <div className="mt-4 text-center">
-            <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{brand.brandA} {brand.brandB}</p>
+            <p className="text-xs font-black opacity-75">{brand.brandA} {brand.brandB}</p>
             <ResultSeats seats={people} me={race.mySeat} rival={1 - race.mySeat} youLabel={shared.you}
               heading={firsts.length > 1 ? shared.draw : won ? shared.won : shared.lost}
               outcome={firsts.length > 1 ? "draw" : won ? "win" : "loss"}

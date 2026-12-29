@@ -53,7 +53,7 @@ const PATTERN: Record<Exclude<Pattern, "pitch">, React.CSSProperties> = {
 
 function Pitch() {
   return (
-    <svg viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 size-full text-white/30" aria-hidden>
+    <svg viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 size-full text-white/50" aria-hidden>
       <g fill="none" stroke="currentColor" strokeWidth="2.5">
         <line x1="100" y1="0" x2="100" y2="125" /><circle cx="100" cy="62" r="24" />
         <rect x="-2" y="28" width="34" height="68" /><rect x="168" y="28" width="34" height="68" />
@@ -75,7 +75,7 @@ export function ArtPanel({ slug, className, artClassName, sizes, priority }: { s
       {/* light behind the art + soft shade at the bottom edge */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.28),transparent_55%)]" aria-hidden />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/20 to-transparent" aria-hidden />
-      <GameArt slug={slug} sizes={sizes} priority={priority} className={cn("absolute inset-0 m-auto drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)]", artClassName)} />
+      <GameArt slug={slug} sizes={sizes} priority={priority} className={cn("absolute inset-0 m-auto", artClassName)} />
     </div>
   );
 }

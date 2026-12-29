@@ -33,7 +33,7 @@ export function AuctionRulesModal({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
         className={cn(
-          'max-w-md w-[92vw] rounded-[24px] border-0',
+          'max-w-md w-[92vw] rounded-xl border-0',
           '!flex max-h-[85vh] flex-col !gap-0 px-6 pt-7 pb-6 sm:px-7',
           '[&>button]:hidden',
         )}
@@ -49,7 +49,7 @@ export function AuctionRulesModal({
         </div>
 
         <DialogTitle
-          className="pr-10 text-left text-2xl uppercase leading-[0.95] text-brand-yellow"
+          className="pr-10 text-left text-2xl leading-[0.95] text-brand-yellow"
           style={poppins}
         >
           {t('play.auctionRulesTitle')}
@@ -63,7 +63,7 @@ export function AuctionRulesModal({
               >
                 {i + 1}
               </span>
-              <p className="text-[13px] font-medium leading-snug text-white/90 sm:text-sm">
+              <p className="text-sm font-medium leading-snug text-white sm:text-sm">
                 {t(key)}
               </p>
             </li>

@@ -53,7 +53,7 @@ function Cup({ shell, cup, reduced }: { shell: Shell; cup: number; reduced: bool
       animate={{ left: `${(SLOT_X[slot]! - CUP_W / 2) * 100}%`, y: over ? '-30%' : under ? '6%' : '0%', scale: under ? 0.94 : 1 }}
       transition={{ left: { duration: 0.3, ease: 'easeInOut' }, y: { duration: 0.15 }, scale: { duration: 0.15 } }}
     >
-      <div className="absolute inset-x-[-8%] bottom-[-6%] h-[12%] rounded-[50%] bg-black/35 blur-[1px]" />
+      <div className="absolute inset-x-[-8%] bottom-[-6%] h-[12%] rounded-full bg-black/35 blur-[1px]" />
       {gold && (
         <motion.div
           className="absolute bottom-[1%] left-1/2 aspect-square w-[42%] -translate-x-1/2 rounded-full"
@@ -68,7 +68,7 @@ function Cup({ shell, cup, reduced }: { shell: Shell; cup: number; reduced: bool
       >
         <div className="absolute inset-0 [clip-path:polygon(18%_0,82%_0,100%_100%,0_100%)]" style={{ background: SILVER }}>
           <div className="absolute inset-x-0 top-[24%] h-[10%] bg-stage-panel/70" />
-          <div className="absolute inset-x-0 bottom-0 h-[13%] bg-white/30" />
+          <div className="absolute inset-x-0 bottom-0 h-[13%] bg-line/80" />
         </div>
       </motion.div>
       {/* Who picked this cup: a pointer in his colour (two, if both did). */}
@@ -98,8 +98,8 @@ function Cup({ shell, cup, reduced }: { shell: Shell; cup: number; reduced: bool
             className="absolute left-1/2 top-[-58%] grid size-[min(6cqw,1.8rem)] -translate-x-1/2 place-items-center rounded-full border-2 font-poppins text-[min(3.6cqw,1rem)] font-black leading-none text-white"
             style={
               gold
-                ? { background: SIDE_COLOR[pickers[0]!], borderColor: '#FFE500', boxShadow: '0 0 14px rgba(255,229,0,.6)' }
-                : { background: '#0A0F1C', borderColor: SIDE_COLOR[pickers[0]!] }
+                ? { background: SIDE_COLOR[pickers[0]!], borderColor: '#FFE500', }
+                : { background: '#03101F', borderColor: SIDE_COLOR[pickers[0]!] }
             }
             initial={reduced ? false : { scale: 0 }}
             animate={{ scale: 1 }}
@@ -210,10 +210,10 @@ function OddOneOutProp({ api, running, reduced }: SceneProps) {
   });
 
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[7%] border border-white/15 bg-[linear-gradient(180deg,#141B2E,#0A0F1C)]">
-      <div className="absolute inset-x-[-10%] bottom-[-26%] h-[62%] rounded-[50%] bg-[linear-gradient(180deg,#36A048,#2F8F3F)]">
-        <div className="absolute inset-0 rounded-[50%] opacity-25" style={{ background: 'repeating-linear-gradient(90deg, transparent 0 8%, rgba(255,255,255,0.22) 8% 16%)' }} />
-        <div className="absolute inset-x-[12%] top-[16%] h-[2px] rounded-full bg-white/40" />
+    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[7%] border border-line bg-[linear-gradient(180deg,#051A32,#03101F)]">
+      <div className="absolute inset-x-[-10%] bottom-[-26%] h-[62%] rounded-full bg-[linear-gradient(180deg,#36A048,#2F8F3F)]">
+        <div className="absolute inset-0 rounded-full opacity-25" style={{ background: 'repeating-linear-gradient(90deg, transparent 0 8%, rgba(255,255,255,0.22) 8% 16%)' }} />
+        <div className="absolute inset-x-[12%] top-[16%] h-[2px] rounded-full bg-line/80" />
       </div>
       {[0, 1, 2].map((cup) => (
         <Cup key={cup} shell={shell} cup={cup} reduced={reduced} />

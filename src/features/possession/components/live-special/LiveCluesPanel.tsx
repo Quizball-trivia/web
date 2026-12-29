@@ -252,7 +252,7 @@ export function LiveCluesPanel({
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, ease: 'easeOut' }}
-          className={`flex items-center justify-between gap-3 rounded-[8px] border px-3 py-2 ${
+          className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2 ${
             cluesPlayerCorrect
               ? 'border-brand-green/25 bg-brand-green/10'
               : 'border-brand-red-soft/25 bg-brand-red-soft/10'
@@ -265,24 +265,24 @@ export function LiveCluesPanel({
               <XCircle className="size-4 shrink-0 text-brand-red-soft" />
             )}
             <div className="min-w-0">
-              <p className={`text-[10px] font-fun font-black uppercase tracking-[0.18em] ${
+              <p className={`text-xs font-fun font-black ${
                 cluesPlayerCorrect ? 'text-brand-green' : 'text-brand-red-soft'
               }`}>
                 {cluesPlayerCorrect ? t('possession.correctAnswerLabel') : t('possession.theAnswerWas')}
               </p>
-              <p className="text-sm font-fun font-black uppercase tracking-wide text-white [overflow-wrap:anywhere]">
+              <p className="text-sm font-fun font-black text-white [overflow-wrap:anywhere]">
                 {displayAnswer}
               </p>
             </div>
           </div>
           <div className="shrink-0 text-right">
             {cluesPlayerCorrect && cluesPlayerPoints != null && (
-              <p className="text-[11px] font-fun font-black uppercase text-brand-green">
+              <p className="text-xs font-fun font-black text-brand-green">
                 +{cluesPlayerPoints} {t('possession.pointsLabel')}
               </p>
             )}
             {opponentRound && (
-              <p className="text-[9px] font-fun font-black uppercase tracking-[0.16em] text-white/50">
+              <p className="text-xs font-fun font-black text-white/70">
                 {opponentRound.isCorrect && typeof opponentRound.clueIndex === 'number'
                   ? t('possession.oppClue', { index: opponentRound.clueIndex + 1 })
                   : t('possession.oppMissed')}
@@ -307,33 +307,31 @@ export function LiveCluesPanel({
                 initial={index === 0 ? false : { opacity: 0, y: 8, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ type: 'spring', stiffness: 280, damping: 22 }}
-                className="flex items-center gap-3 rounded-[14px] bg-white/[0.04] px-5 py-4"
+                className="flex items-center gap-3 rounded-xl bg-line/30 px-5 py-4"
               >
                 <div className="min-w-0 flex-1 text-center">
                   {revealed ? (
                     clue.type === 'emoji' ? (
                       <span className="text-4xl">{footballText(clue.content)}</span>
                     ) : (
-                      <p className="text-base font-fun font-black uppercase tracking-wide text-white">
+                      <p className="text-base font-fun font-black text-white">
                         {footballText(clue.content)}
                       </p>
                     )
                   ) : (
-                    <p className="text-base font-fun font-black uppercase tracking-wide text-white/35">
+                    <p className="text-base font-fun font-black text-white/50">
                       ???
                     </p>
                   )}
                 </div>
                 <span
-                  className={`font-poppins inline-flex shrink-0 items-center justify-center rounded-[20px] border-[2px] border-brand-green tabular-nums ${
+                  className={`font-poppins inline-flex shrink-0 items-center justify-center rounded-xl border-[2px] border-brand-green tabular-nums ${
                     revealed
-                      ? 'bg-brand-green text-white shadow-[0_0_10px_rgba(56,182,14,0.35)]'
+                      ? 'bg-brand-green text-play-ink '
                       : 'bg-surface-page text-brand-green'
                   }`}
                   style={{
-                    fontWeight: 600,
-                    fontSize: 18,
-                    letterSpacing: '0.02em',
+                    fontSize: 20,
                     // Figma node 137 × 81 → ~68 × 40 at 1x design density.
                     width: 'clamp(72px, 18vw, 96px)',
                     height: 'clamp(40px, 10vw, 52px)',
@@ -359,7 +357,7 @@ export function LiveCluesPanel({
                 key={index}
                 className={`size-3 rounded-full transition-colors duration-300 ${
                   revealed
-                    ? 'bg-brand-yellow shadow-[0_0_10px_rgba(255,229,0,0.55)]'
+                    ? 'bg-brand-yellow '
                     : 'bg-surface-page'
                 }`}
               />
@@ -386,12 +384,8 @@ export function LiveCluesPanel({
               disabled={inputLocked}
               autoFocus
               aria-label={t('possession.typeYourAnswerAriaLabel')}
-              className="font-poppins h-14 w-full rounded-[20px] border-none bg-brand-blue px-5 text-center text-base text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none disabled:opacity-50"
-              style={{
-                fontWeight: 600,
-                letterSpacing: '0.08em',
-                boxShadow: '0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)',
-              }}
+              className="font-poppins h-14 w-full rounded-xl border-none bg-raised px-5 text-center text-base text-white outline-none placeholder:text-white/70 focus:outline-none disabled:opacity-50"
+             
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -400,13 +394,10 @@ export function LiveCluesPanel({
               onClick={() => emitGuess()}
               disabled={!guess.trim() || inputLocked}
               aria-label={t('possession.submitAnswer')}
-              className="font-poppins h-14 rounded-[20px] bg-brand-green text-white outline-none transition-colors hover:bg-brand-green-deep disabled:cursor-not-allowed disabled:opacity-40"
+              className="font-poppins h-14 rounded-xl bg-brand-yellow text-play-ink outline-none transition-colors hover:bg-brand-yellow-deep disabled:cursor-not-allowed disabled:opacity-40"
               style={{
-                fontWeight: 600,
                 fontSize: 16,
-                letterSpacing: '0.06em',
-                boxShadow: '0 1.76px 6.334px 1.32px rgba(56, 182, 14, 0.25)',
-              }}
+                }}
             >
               {t('possession.submit')}
             </button>
@@ -415,13 +406,10 @@ export function LiveCluesPanel({
               onClick={() => emitGuess({ giveUp: true })}
               disabled={inputLocked}
               aria-label={t('possession.giveUp')}
-              className="font-poppins h-14 rounded-[20px] bg-brand-red-soft text-white outline-none transition-colors hover:bg-brand-red-deep disabled:opacity-40"
+              className="font-poppins h-14 rounded-xl bg-brand-red-soft text-play-ink outline-none transition-colors hover:bg-brand-red-deep disabled:opacity-40"
               style={{
-                fontWeight: 600,
                 fontSize: 16,
-                letterSpacing: '0.06em',
-                boxShadow: '0 1.76px 6.334px 1.32px rgba(255, 75, 75, 0.25)',
-              }}
+                }}
             >
               {t('possession.giveUp')}
             </button>

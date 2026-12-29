@@ -79,7 +79,7 @@ export function BallStance({ id, look = "toon", className, style }: { id: BallSt
         <CardRig customization={customization} onRig={setRig} withBall={false} style={{ width: "100%" }} />
         <div ref={ball} className="pointer-events-none absolute left-0 top-0 z-[3]" style={{ width: `${BOX_W * 100}%`, aspectRatio: "1", transform: ballBox(X0) }}>
           {/* Its shadow on the grass (the ground line is at the outline's bottom, near the box's bottom edge). */}
-          <div className="absolute left-[8%] top-[91%] h-[12%] w-[84%] rounded-[50%] bg-black/35" />
+          <div className="absolute left-[8%] top-[91%] h-[12%] w-[84%] rounded-full bg-black/35" />
           <BallCanvas id={id} look={look} spin={false} roll={roll} className="relative size-full" />
         </div>
       </div>

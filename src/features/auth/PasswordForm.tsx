@@ -52,17 +52,17 @@ export function PasswordForm({
   return (
     <form className="space-y-3" onSubmit={handleSubmit} noValidate>
       <label className="block">
-        <span className="mb-1.5 block font-poppins text-xs font-semibold uppercase tracking-wide text-white/70">
+        <span className="mb-1.5 block font-poppins text-xs font-semibold text-white/70">
           {t('resetPassword.newPasswordLabel')}
         </span>
         <div className="relative">
-          <Lock className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/45" />
+          <Lock className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/50" />
           <Input
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             placeholder={t('resetPassword.newPasswordPlaceholder')}
-            className="h-12 rounded-2xl border-white/15 bg-white/10 pl-11 font-poppins text-white placeholder:text-white/40 focus-visible:ring-white/25"
+            className="h-12 rounded-2xl border-line bg-raised pl-11 font-poppins text-white placeholder:text-white/50 focus-visible:ring-line"
             disabled={submitting}
             autoComplete="new-password"
           />
@@ -75,7 +75,7 @@ export function PasswordForm({
       </label>
 
       <label className="block">
-        <span className="mb-1.5 block font-poppins text-xs font-semibold uppercase tracking-wide text-white/70">
+        <span className="mb-1.5 block font-poppins text-xs font-semibold text-white/70">
           {t('resetPassword.confirmPasswordLabel')}
         </span>
         <Input
@@ -83,7 +83,7 @@ export function PasswordForm({
           value={confirmPassword}
           onChange={(event) => setConfirmPassword(event.target.value)}
           placeholder={t('resetPassword.confirmPasswordPlaceholder')}
-          className="h-12 rounded-2xl border-white/15 bg-white/10 font-poppins text-white placeholder:text-white/40 focus-visible:ring-white/25"
+          className="h-12 rounded-2xl border-line bg-raised font-poppins text-white placeholder:text-white/50 focus-visible:ring-line"
           disabled={submitting}
           autoComplete="new-password"
         />
@@ -97,7 +97,7 @@ export function PasswordForm({
       <Button
         type="submit"
         disabled={submitting || missingRequiredFields}
-        className="h-12 w-full rounded-[28px] bg-brand-yellow font-poppins text-sm font-semibold uppercase tracking-wide text-black hover:bg-brand-yellow-deep disabled:opacity-60"
+        className="h-12 w-full rounded-xl bg-brand-yellow font-poppins text-sm font-bold text-black hover:bg-brand-yellow-deep disabled:opacity-60"
       >
         {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
         {submitting ? submittingLabel : submitLabel}

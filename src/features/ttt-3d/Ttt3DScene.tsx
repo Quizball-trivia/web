@@ -627,17 +627,17 @@ function Ttt3DScene({ input, board, names, looks, colors, teams, tier, meter, on
       <div className="pointer-events-none absolute inset-0 overflow-hidden font-poppins">
         <div ref={(el) => assign(overlay, 'layer', el)} className="absolute inset-0 transition-opacity duration-300">
           {board.cols.map((cat, i) => (
-            <div key={`c${i}`} ref={(el) => keepAt(overlay.cols, i, el)} className="absolute left-0 top-0 text-center [overflow-wrap:anywhere] font-extrabold uppercase leading-tight text-white" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.6)' }}>
+            <div key={`c${i}`} ref={(el) => keepAt(overlay.cols, i, el)} className="absolute left-0 top-0 text-center [overflow-wrap:anywhere] font-extrabold leading-tight text-white" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.6)' }}>
               {cat.label}
             </div>
           ))}
           {board.rows.map((cat, i) => (
-            <div key={`r${i}`} ref={(el) => keepAt(overlay.rows, i, el)} className="absolute left-0 top-0 text-center [overflow-wrap:anywhere] font-extrabold uppercase leading-tight text-white" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.6)' }}>
+            <div key={`r${i}`} ref={(el) => keepAt(overlay.rows, i, el)} className="absolute left-0 top-0 text-center [overflow-wrap:anywhere] font-extrabold leading-tight text-white" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.6)' }}>
               {cat.label}
             </div>
           ))}
           {Array.from({ length: 9 }, (_, i) => (
-            <div key={`l${i}`} ref={(el) => keepAt(overlay.labels, i, el)} className="absolute left-0 top-0 rounded-full px-2 py-[2px] font-bold leading-tight text-white opacity-0 shadow-[0_2px_8px_rgba(0,0,0,0.45)] transition-opacity duration-300">
+            <div key={`l${i}`} ref={(el) => keepAt(overlay.labels, i, el)} className="absolute left-0 top-0 rounded-full px-2 py-[2px] font-bold leading-tight text-white opacity-0 transition-opacity duration-300">
               <span dir="auto" className="block text-center [overflow-wrap:anywhere]" />
             </div>
           ))}
@@ -655,7 +655,7 @@ function Ttt3DScene({ input, board, names, looks, colors, teams, tier, meter, on
                 tabIndex={open ? 0 : -1}
                 onClick={() => onCell(i)}
                 data-ttt-cell={i}
-                className="absolute left-0 top-0 outline-none transition-colors hover:bg-white/15 focus-visible:bg-white/25"
+                className="absolute left-0 top-0 outline-none transition-colors hover:bg-line/80 focus-visible:bg-line/80"
                 style={{ pointerEvents: open ? 'auto' : 'none' }}
               />
             );

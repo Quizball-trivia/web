@@ -26,13 +26,13 @@ import { WL_FRAME_PARTS, wlFramePlace, type WlFramePart } from "@/lib/avatars/fr
 import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
 
-const PURPLE = "#BA02E8";
+const SELECTED = "var(--color-white)";
 const IDLE_BORDER = "rgba(255,255,255,0.1)";
 
 function Tick() {
   return (
-    <div className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full" style={{ backgroundColor: PURPLE }}>
-      <Check className="size-3 text-white" strokeWidth={3} />
+    <div className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full" style={{ backgroundColor: SELECTED }}>
+      <Check className="size-3 text-black" strokeWidth={3} />
     </div>
   );
 }
@@ -77,12 +77,12 @@ export function FrameTiles({
         aria-label={noFrame ? `${t("profile.avatarPicker.none")} · ${t("wlRewards.equipped")}` : t("profile.avatarPicker.none")}
         onClick={onNone}
         className="group relative flex flex-col items-center justify-center gap-2 rounded-2xl bg-surface-card py-3 outline-none transition-all focus-visible:ring-2 focus-visible:ring-white/70 active:translate-y-[1px]"
-        style={{ border: `2px solid ${noFrame ? PURPLE : IDLE_BORDER}` }}
+        style={{ border: `2px solid ${noFrame ? SELECTED : IDLE_BORDER}` }}
       >
-        <div className="flex h-[134px] w-[84px] items-center justify-center rounded-xl border-2 border-dashed border-white/20">
-          <X className="size-7 text-white/40" strokeWidth={2.5} />
+        <div className="flex h-[134px] w-[84px] items-center justify-center rounded-xl border-2 border-dashed border-line">
+          <X className="size-7 text-white/50" strokeWidth={2.5} />
         </div>
-        <span className="text-[10px] font-black uppercase tracking-wider text-white/70">{t("profile.avatarPicker.none")}</span>
+        <span className="text-xs font-black text-white/70">{t("profile.avatarPicker.none")}</span>
         {noFrame && <Tick />}
       </button>
       {WL_FRAME_PARTS.map((frame) => {
@@ -102,10 +102,10 @@ export function FrameTiles({
             data-locked={locked ? "" : undefined}
             onClick={() => onPreview(frame.id)}
             className="group relative flex flex-col items-center gap-2 rounded-2xl bg-surface-card px-1 py-3 outline-none transition-all focus-visible:ring-2 focus-visible:ring-white/70 active:translate-y-[1px]"
-            style={{ border: `2px solid ${selected ? PURPLE : shown ? "rgba(255,255,255,0.7)" : has ? "rgba(255,215,0,0.55)" : IDLE_BORDER}` }}
+            style={{ border: `2px solid ${selected ? SELECTED : shown ? "rgba(255,255,255,0.7)" : has ? "rgba(255,215,0,0.55)" : IDLE_BORDER}` }}
           >
             {has && (
-              <span className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand-gold px-2 py-0.5 text-[8px] font-black uppercase tracking-wider text-black">
+              <span className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand-gold px-2 py-0.5 text-xs font-black text-black">
                 {t("wlRewards.eyebrow")}
               </span>
             )}
@@ -114,14 +114,14 @@ export function FrameTiles({
             </div>
             {locked && (
               <span className="absolute right-2 top-2 flex size-6 items-center justify-center rounded-full bg-black/70" aria-hidden>
-                <Lock className="size-3.5 text-white/85" />
+                <Lock className="size-3.5 text-white" />
               </span>
             )}
             {selected && <Tick />}
-            <span className={cn("text-center text-[10px] font-black uppercase leading-tight tracking-wider", has ? "text-brand-gold" : "text-white/60")}>
+            <span className={cn("text-center text-xs font-black leading-tight", has ? "text-brand-gold" : "text-white/70")}>
               {t(frame.nameKey)}
             </span>
-            {locked && <span className="text-center text-[9px] leading-tight text-white/45">{t(frame.unlockKey)}</span>}
+            {locked && <span className="text-center text-xs leading-tight text-white/50">{t(frame.unlockKey)}</span>}
           </button>
         );
       })}
@@ -146,9 +146,9 @@ export function FramePreviewStatus({
   const { t } = useLocale();
   return (
     <div className="flex min-h-[64px] flex-col items-center justify-center gap-2 text-center" data-avatar-frame-status={owned ? (equipped ? "equipped" : "owned") : "locked"} aria-live="polite">
-      <span className={cn("font-poppins text-[12px] font-black uppercase tracking-wider", owned ? "text-brand-gold" : "text-white")}>{t(frame.nameKey)}</span>
+      <span className={cn("font-poppins text-xs font-black", owned ? "text-brand-gold" : "text-white")}>{t(frame.nameKey)}</span>
       {!owned ? (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1.5 font-poppins text-[12px] font-semibold text-white/80" data-avatar-frame-locked>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-line/50 px-3 py-1.5 font-poppins text-xs font-semibold text-white/70" data-avatar-frame-locked>
           <Lock className="size-3.5 shrink-0" aria-hidden />
           {t("profile.avatarPicker.frameLocked", { how: t(frame.howKey) })}
         </span>
@@ -161,10 +161,9 @@ export function FramePreviewStatus({
             if (!equipped) onEquip();
           }}
           className={cn(
-            "inline-flex h-10 items-center gap-1.5 rounded-full px-6 font-poppins text-[12px] font-bold uppercase tracking-wide outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-white/80 disabled:opacity-50",
-            equipped ? "cursor-default bg-brand-green/15 text-brand-green-light" : "text-white",
+            "inline-flex h-10 items-center gap-1.5 rounded-full px-6 font-poppins text-xs font-bold outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-white/80 disabled:opacity-50",
+            equipped ? "cursor-default bg-raised text-white/70" : "bg-brand-yellow text-play-ink",
           )}
-          style={equipped ? undefined : { backgroundColor: PURPLE }}
           data-avatar-frame-equip={equipped ? "equipped" : "equip"}
         >
           {equipped && <Check className="size-3.5" aria-hidden />}
@@ -194,11 +193,11 @@ export function AnimationTab({
   const catalogue = useCardAnimationCatalogue();
   const switchId = useId();
 
-  if (failed) return <p className="py-6 text-center font-poppins text-[13px] font-semibold text-white/55">{t("cardAnimations.loadFailed")}</p>;
+  if (failed) return <p className="py-6 text-center font-poppins text-sm font-semibold text-white/70">{t("cardAnimations.loadFailed")}</p>;
   if (!locker) {
     return (
       <div className="flex justify-center py-8" role="status" aria-label={t("common.loading")}>
-        <Loader2 className="size-5 animate-spin text-white/50" aria-hidden />
+        <Loader2 className="size-5 animate-spin text-white/70" aria-hidden />
       </div>
     );
   }
@@ -222,12 +221,12 @@ export function AnimationTab({
     <div className="space-y-4" data-avatar-animation-tab>
       <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface-card px-4 py-3">
         <div className="min-w-0">
-          <label htmlFor={switchId} className="font-poppins text-[13px] font-bold uppercase text-white">{t("cardAnimations.animateMyCard")}</label>
-          {!locker.on && <p className="mt-0.5 font-poppins text-[11px] font-medium text-white/50">{t("cardAnimations.offHint")}</p>}
+          <label htmlFor={switchId} className="font-poppins text-sm font-bold text-white">{t("cardAnimations.animateMyCard")}</label>
+          {!locker.on && <p className="mt-0.5 font-poppins text-xs font-medium text-white/70">{t("cardAnimations.offHint")}</p>}
         </div>
         <Switch
           id={switchId}
-          className="data-[state=unchecked]:bg-white/25"
+          className="data-[state=unchecked]:bg-line/80"
           checked={locker.on}
           disabled={busy}
           data-card-anim-toggle
@@ -236,7 +235,7 @@ export function AnimationTab({
       </div>
 
       <div>
-        <div className="mb-2 font-poppins text-[10px] font-black uppercase tracking-[0.18em] text-white/45">{t("cardAnimations.pick")}</div>
+        <div className="mb-2 font-poppins text-xs font-black text-white/50">{t("cardAnimations.pick")}</div>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
           {moves.map((def) => {
             const inUse = locker.on && locker.equipped === def.id;
@@ -252,11 +251,11 @@ export function AnimationTab({
                   void save({ animation: def.id, on: true }, (name) => t("cardAnimations.nowOnCard", { name }));
                 }}
                 className="relative flex flex-col items-center gap-1 rounded-2xl bg-surface-card px-1 pb-3 pt-2 outline-none transition-all focus-visible:ring-2 focus-visible:ring-white/70 active:translate-y-[1px] aria-disabled:cursor-progress"
-                style={{ border: `2px solid ${inUse ? PURPLE : IDLE_BORDER}` }}
+                style={{ border: `2px solid ${inUse ? SELECTED : IDLE_BORDER}` }}
               >
                 <CardFigure customization={customization} animation={def.id} gap={PREVIEW_PLAY_GAP_S} className="w-[60px] sm:w-[68px]" />
-                <span className="mt-1 max-w-full px-1 text-center text-[10px] font-black uppercase leading-tight tracking-wider text-white/80">{nameOf(def.id)}</span>
-                <span className={cn("text-[9px] font-bold uppercase tracking-wide", RARITY_TEXT[def.rarity])}>{t(CARD_ANIMATION_RARITY_KEY[def.rarity])}</span>
+                <span className="mt-1 max-w-full px-1 text-center text-xs font-black leading-tight text-white/70">{nameOf(def.id)}</span>
+                <span className={cn("text-xs font-bold", RARITY_TEXT[def.rarity])}>{t(CARD_ANIMATION_RARITY_KEY[def.rarity])}</span>
                 {inUse && <Tick />}
               </button>
             );
@@ -268,7 +267,7 @@ export function AnimationTab({
         <Link
           href="/store#card-animations"
           onClick={() => markStoreSource("customise")}
-          className="inline-block font-poppins text-[12px] font-semibold text-white/65 underline decoration-white/30 underline-offset-2 transition-colors hover:text-white hover:decoration-white focus-visible:text-white focus-visible:decoration-white focus-visible:outline-none"
+          className="inline-block font-poppins text-xs font-semibold text-white/70 underline decoration-white/30 underline-offset-2 transition-colors hover:text-white hover:decoration-white focus-visible:text-white focus-visible:decoration-white focus-visible:outline-none"
           data-card-anim-store
         >
           {t("cardAnimations.getMore")}

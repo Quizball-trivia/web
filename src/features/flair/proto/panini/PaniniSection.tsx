@@ -27,7 +27,7 @@ function Chip({ on, onClick, children, label }: { on: boolean; onClick: () => vo
       aria-pressed={on}
       aria-label={label}
       onClick={onClick}
-      className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 font-poppins text-[11px] font-bold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow", on ? "bg-white text-surface-page" : "bg-white/[0.06] text-white/70 hover:text-white")}
+      className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 font-poppins text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow", on ? "bg-white text-surface-page" : "bg-line/30 text-white/70 hover:text-white")}
     >
       {children}
     </button>
@@ -36,7 +36,7 @@ function Chip({ on, onClick, children, label }: { on: boolean; onClick: () => vo
 
 function Meter({ value, of, className }: { value: number; of: number; className?: string }) {
   return (
-    <div className={cn("h-2 overflow-hidden rounded-full bg-white/10", className)} role="meter" aria-valuemin={0} aria-valuemax={of} aria-valuenow={value} aria-label={`${value} of ${of}`}>
+    <div className={cn("h-2 overflow-hidden rounded-full bg-line/50", className)} role="meter" aria-valuemin={0} aria-valuemax={of} aria-valuenow={value} aria-label={`${value} of ${of}`}>
       <div className={cn("h-full w-full rounded-full bg-gradient-to-r from-brand-green-bright to-[#c8ff4d]", s.meterFill)} style={{ transform: `scaleX(${value / of})` }} />
     </div>
   );
@@ -68,15 +68,15 @@ const AnatomyBlock = memo(function AnatomyBlock({ data, all, animate }: { data: 
   return (
     <div data-section="panini-anatomy">
       <SubHead>Sticker anatomy · move the pointer over it</SubHead>
-      <div className="flex flex-col items-center gap-6 rounded-[20px] bg-surface-play-card p-4 sm:flex-row sm:items-start sm:p-6">
+      <div className="flex flex-col items-center gap-6 rounded-xl bg-surface-play-card p-4 sm:flex-row sm:items-start sm:p-6">
         <Sticker sticker={hero.sticker} detail="full" accent={hero.page.accent} place={hero.page.name} interactive animate={animate} className="w-[270px] sm:w-[320px]" />
         <ol className="grid w-full gap-2 sm:grid-cols-2 sm:gap-x-5">
           {PARTS.map(([name, text], i) => (
-            <li key={name} className="flex gap-2.5 rounded-[12px] bg-white/[0.03] px-3 py-2.5">
-              <span className="mt-px flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-yellow font-poppins text-[10px] font-extrabold text-surface-page">{i + 1}</span>
+            <li key={name} className="flex gap-2.5 rounded-xl bg-line/30 px-3 py-2.5">
+              <span className="mt-px flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-yellow font-poppins text-xs font-extrabold text-surface-page">{i + 1}</span>
               <div>
-                <div className="font-poppins text-[12px] font-bold uppercase text-white">{name}</div>
-                <div className="mt-0.5 font-poppins text-[11.5px] leading-snug text-white/55">{text}</div>
+                <div className="font-poppins text-xs font-bold text-white">{name}</div>
+                <div className="mt-0.5 font-poppins text-xs leading-snug text-white/70">{text}</div>
               </div>
             </li>
           ))}
@@ -86,16 +86,16 @@ const AnatomyBlock = memo(function AnatomyBlock({ data, all, animate }: { data: 
       <SubHead>Finishes · same art, three looks</SubHead>
       <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0" data-finishes>
         {finishes.map(([e, finish, name, note]) => (
-          <div key={finish} className="flex w-[190px] shrink-0 snap-start flex-col items-center gap-3 rounded-[18px] bg-surface-play-card px-3 pb-4 pt-5 sm:w-auto" data-finish-card={finish}>
+          <div key={finish} className="flex w-[190px] shrink-0 snap-start flex-col items-center gap-3 rounded-xl bg-surface-play-card px-3 pb-4 pt-5 sm:w-auto" data-finish-card={finish}>
             <Sticker sticker={e.sticker} finish={finish} detail="card" accent={e.page.accent} interactive animate={animate} hiRes className={wide ? "w-[210px]" : "w-[160px]"} />
             <div className="text-center">
-              <div className={cn("font-poppins text-[13px] font-extrabold uppercase", finish === "extra" ? "text-[#f5d77a]" : "text-white")}>{name}</div>
-              <div className="mt-1 font-poppins text-[11px] leading-snug text-white/55">{note}</div>
+              <div className={cn("font-poppins text-sm font-extrabold", finish === "extra" ? "text-[#f5d77a]" : "text-white")}>{name}</div>
+              <div className="mt-1 font-poppins text-xs leading-snug text-white/70">{note}</div>
             </div>
           </div>
         ))}
       </div>
-      <p className="mt-2 font-poppins text-[11px] text-white/40">Sheen and tilt are transform and opacity layers only. Motion off or reduced motion: the foil stays, still, and nothing tilts.</p>
+      <p className="mt-2 font-poppins text-xs text-white/50">Sheen and tilt are transform and opacity layers only. Motion off or reduced motion: the foil stays, still, and nothing tilts.</p>
     </div>
   );
 });
@@ -109,7 +109,7 @@ const StylesBlock = memo(function StylesBlock({ data, animate, local }: { data: 
   const one = (st: PaniniSticker, k: StyleKey, w: string) => (
     <div className="flex flex-col items-center gap-2">
       <Sticker sticker={st} detail="card" artStyle={k} interactive animate={animate} hiRes className={w} />
-      <span className="font-poppins text-[10px] font-bold uppercase tracking-wide text-white/55"><b className="mr-1 rounded bg-white px-1.5 text-surface-page">{k.toUpperCase()}</b>{name(k)}</span>
+      <span className="font-poppins text-xs font-bold text-white/70"><b className="mr-1 rounded bg-white px-1.5 text-surface-page">{k.toUpperCase()}</b>{name(k)}</span>
     </div>
   );
   return (
@@ -122,8 +122,8 @@ const StylesBlock = memo(function StylesBlock({ data, animate, local }: { data: 
       {mode === "both" ? (
         <div className="grid gap-3 lg:grid-cols-2">
           {data.compare.map((st) => (
-            <div key={st.num} className="rounded-[18px] bg-surface-play-card p-3 sm:p-4" data-compare={st.num}>
-              <div className="mb-3 truncate font-poppins text-[12px] font-bold uppercase text-white/80">{st.num} · {st.title}</div>
+            <div key={st.num} className="rounded-xl bg-surface-play-card p-3 sm:p-4" data-compare={st.num}>
+              <div className="mb-3 truncate font-poppins text-xs font-bold text-white/70">{st.num} · {st.title}</div>
               <div className="grid grid-cols-2 gap-2 sm:gap-4">
                 {one(st, "a", "w-full max-w-[220px]")}
                 {one(st, "d", "w-full max-w-[220px]")}
@@ -136,7 +136,7 @@ const StylesBlock = memo(function StylesBlock({ data, animate, local }: { data: 
           {data.compare.map((st) => <div key={st.num} data-compare={st.num}>{one(st, mode, "w-full")}</div>)}
         </div>
       )}
-      <p className="mt-3 max-w-[760px] font-poppins text-[11px] leading-relaxed text-white/45">
+      <p className="mt-3 max-w-[760px] font-poppins text-xs leading-relaxed text-white/50">
         A: strongest light and contrast, reads best at grid size, but looks like a real photo, so every sticker says “Illustration”. D: clearly art, softer at thumbnail size. {local && data.compareNote ? data.compareNote : ""}
       </p>
     </div>
@@ -169,26 +169,26 @@ const AlbumBlock = memo(function AlbumBlock({ data, album, animate, onOpen }: { 
         ))}
       </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="rounded-[18px] bg-[#f3efe6] px-3 pb-4 pt-4 text-[#15171a] shadow-[inset_0_0_0_1px_#d9d2c3] sm:px-7 sm:pb-7 sm:pt-6" data-album-page={page.code}>
+        <div className="rounded-xl bg-[#f3efe6] px-3 pb-4 pt-4 text-[#15171a] shadow-[inset_0_0_0_1px_#d9d2c3] sm:px-7 sm:pb-7 sm:pt-6" data-album-page={page.code}>
           <div className="flex items-end justify-between gap-3 pb-2.5" style={{ borderBottom: `2px solid ${page.accent}` }}>
             <div className="min-w-0">
-              <div className="font-poppins text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8a8273] sm:text-[11px]">
+              <div className="font-poppins text-xs font-semibold text-[#8a8273] sm:text-xs">
                 Season 3 · {isHome ? "Your home page" : `Page ${pages.indexOf(page) + 1} of ${pages.length}`}
               </div>
-              <h4 className="mt-1 font-poppins text-[18px] font-extrabold leading-tight sm:text-[26px]">{page.title}</h4>
+              <h4 className="mt-1 font-poppins text-xl font-extrabold leading-tight sm:text-3xl">{page.title}</h4>
             </div>
-            <span className="shrink-0 rounded-full bg-[#15171a] px-3 py-1 font-poppins text-[12px] font-extrabold tabular-nums text-white" data-page-count>{count(page.code)} / 9</span>
+            <span className="shrink-0 rounded-full bg-[#15171a] px-3 py-1 font-poppins text-xs font-extrabold tabular-nums text-white" data-page-count>{count(page.code)} / 9</span>
           </div>
-          {page.intro && <p className="mt-2.5 max-w-[640px] font-poppins text-[12px] leading-relaxed text-[#4a4740]">{page.intro}</p>}
+          {page.intro && <p className="mt-2.5 max-w-[640px] font-poppins text-xs leading-relaxed text-[#4a4740]">{page.intro}</p>}
           <div className="mx-auto mt-4 grid max-w-[700px] grid-cols-3 gap-2 sm:gap-5">
             {page.stickers.map((st) =>
               owned.has(st.num) ? (
                 <div key={st.num} className="relative" data-slot={st.num} data-filled>
                   <Sticker sticker={st} detail={wide ? "card" : "thumb"} accent={page.accent} animate={animate} className="w-full" onOpen={() => onOpen(st.num)} />
-                  {extras.has(st.num) && <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full bg-[#f5d77a] px-2 py-0.5 font-poppins text-[9px] font-extrabold uppercase text-[#2a1d00] shadow">+ Extra</span>}
+                  {extras.has(st.num) && <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full bg-[#f5d77a] px-2 py-0.5 font-poppins text-[9px] font-extrabold text-[#2a1d00] shadow">+ Extra</span>}
                 </div>
               ) : (
-                <button key={st.num} type="button" onClick={() => onOpen(st.num)} className="rounded-[8px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue" aria-label={`${st.num}, ${st.title}, missing: how to get it`}>
+                <button key={st.num} type="button" onClick={() => onOpen(st.num)} className="rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue" aria-label={`${st.num}, ${st.title}, missing: how to get it`}>
                   <AlbumSlot sticker={st} compact={!wide} />
                 </button>
               ),
@@ -197,22 +197,22 @@ const AlbumBlock = memo(function AlbumBlock({ data, album, animate, onOpen }: { 
         </div>
 
         <div className="flex flex-col gap-3">
-          <div className="rounded-[16px] bg-surface-play-card p-4" data-album-meter>
+          <div className="rounded-xl bg-surface-play-card p-4" data-album-meter>
             <div className="flex items-baseline justify-between">
-              <span className="font-poppins text-[13px] font-extrabold uppercase text-white">{data.album.name}</span>
-              <span className="font-poppins text-[13px] font-extrabold tabular-nums text-white">{total} / {data.album.total}</span>
+              <span className="font-poppins text-sm font-extrabold text-white">{data.album.name}</span>
+              <span className="font-poppins text-sm font-extrabold tabular-nums text-white">{total} / {data.album.total}</span>
             </div>
             <Meter value={total} of={data.album.total} className="mt-2.5" />
-            <div className="mt-2 font-poppins text-[11px] text-white/55">
+            <div className="mt-2 font-poppins text-xs text-white/70">
               {pct(total, data.album.total)} % · {homePage.name} {count(homePage.code)}/9 · {album.extras.length} Extra{album.extras.length === 1 ? "" : "s"} (outside the count)
             </div>
           </div>
-          <div className="flex items-center gap-3 rounded-[16px] bg-surface-play-card p-4">
+          <div className="flex items-center gap-3 rounded-xl bg-surface-play-card p-4">
             <Sticker sticker={data.crest} detail="thumb" animate={animate} className="w-[64px]" onOpen={() => onOpen(data.crest.num)} />
-            <div className="font-poppins text-[11px] leading-snug text-white/60"><b className="text-white">{data.crest.num} · {data.crest.title}</b><br />Cover sticker, shiny. Everyone gets it on first open; it isn&apos;t in the {data.album.total}.</div>
+            <div className="font-poppins text-xs leading-snug text-white/70"><b className="text-white">{data.crest.num} · {data.crest.title}</b><br />Cover sticker, shiny. Everyone gets it on first open; it isn&apos;t in the {data.album.total}.</div>
           </div>
-          <div className="rounded-[16px] bg-surface-play-card p-4 font-poppins text-[11px] leading-relaxed text-white/55">
-            <b className="text-[12px] uppercase text-white">How to get these</b><br />
+          <div className="rounded-xl bg-surface-play-card p-4 font-poppins text-xs leading-relaxed text-white/70">
+            <b className="text-xs text-white">How to get these</b><br />
             Every sticker on every page comes from free packs with the same odds. Your 2 welcome packs come from your home page. Empty slots show what you&apos;re looking for.
           </div>
         </div>
@@ -248,7 +248,7 @@ function DetailSheet({ entry, crest, owned, open, onClose, onFeature, featured, 
         {owned ? (
           <Sticker sticker={st} finish={finish} detail="full" accent={entry.page.accent} place={crest ? undefined : entry.page.name} interactive animate={animate} className="w-[280px] sm:w-[300px]" />
         ) : (
-          <div className="w-[240px] rounded-[14px] bg-[#f3efe6] p-3 sm:w-[260px]"><AlbumSlot sticker={st} /></div>
+          <div className="w-[240px] rounded-xl bg-[#f3efe6] p-3 sm:w-[260px]"><AlbumSlot sticker={st} /></div>
         )}
         {extra && owned && (
           <div className="flex gap-1.5">
@@ -256,13 +256,13 @@ function DetailSheet({ entry, crest, owned, open, onClose, onFeature, featured, 
             <Chip on={showExtra} onClick={() => setShowExtra(true)}>Extra · Gold</Chip>
           </div>
         )}
-        <div className="w-full rounded-[14px] bg-white/[0.04] p-3 font-poppins text-[12px] leading-relaxed text-white/60">
+        <div className="w-full rounded-xl bg-line/30 p-3 font-poppins text-xs leading-relaxed text-white/70">
           {!owned && <><b className="text-white">Missing.</b> {st.caption} </>}
           <b className="text-white">How to get it:</b> {how} <b className="text-white">Comes back:</b> {crest ? "every season's album opens with its own crest." : "Season 3 album, then the archive (earnable)."}
           {st.art && owned && <> <b className="text-white">Art:</b> illustration, style {(st.style ?? "a").toUpperCase()}. <b className="text-white">Sources:</b> two per fact, listed here from the database.</>}
         </div>
         {owned && (
-          <button type="button" onClick={() => onFeature(finish)} disabled={isFeatured} className="w-full rounded-[12px] bg-brand-yellow py-2.5 font-poppins text-[12px] font-extrabold uppercase text-surface-page disabled:bg-white/10 disabled:text-white/50" data-feature>
+          <button type="button" onClick={() => onFeature(finish)} disabled={isFeatured} className="w-full rounded-xl bg-brand-yellow py-2.5 font-poppins text-xs font-extrabold text-surface-page disabled:bg-line/50 disabled:text-white/70" data-feature>
             {isFeatured ? "Featured on your profile" : "Feature on my profile"}
           </button>
         )}
@@ -292,22 +292,22 @@ const ProfileBlock = memo(function ProfileBlock({ data, album, all, animate }: {
       <ProfileHeaderMock
         aside={
           <div className="flex shrink-0 flex-col items-center gap-2" data-featured-sticker={feat.sticker.num}>
-            <span className="font-poppins text-[9px] font-bold uppercase tracking-wide text-white/40">Featured sticker</span>
+            <span className="font-poppins text-[9px] font-bold text-white/50">Featured sticker</span>
             <Sticker sticker={feat.sticker} finish={finishOf(feat)} detail="card" accent={feat.page.accent} interactive animate={animate} className="w-[150px] sm:w-[164px]" />
           </div>
         }
         footer={
-          <div className="mt-5 flex flex-col gap-3 border-t border-white/[0.06] pt-4 sm:flex-row sm:items-center sm:gap-6" data-profile-album>
+          <div className="mt-5 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:gap-6" data-profile-album>
             <div className="min-w-0 flex-1">
-              <div className="flex items-baseline justify-between gap-2 font-poppins text-[12px] font-bold text-white">
-                <span className="uppercase">{data.album.name}</span>
+              <div className="flex items-baseline justify-between gap-2 font-poppins text-xs font-bold text-white">
+                <span className="">{data.album.name}</span>
                 <span className="tabular-nums">{total}/{data.album.total} · {pct(total, data.album.total)} %</span>
               </div>
               <Meter value={total} of={data.album.total} className="mt-2" />
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1 font-poppins text-[11px] font-bold text-white/80" title="Others see your home page only if you turn it on"><House className="size-3" />{home.name} {homeCount}/9 <span className="font-semibold text-white/40">· only you see this</span></span>
-              <a href="#panini-album" className="rounded-full border border-white/15 px-2.5 py-1 font-poppins text-[11px] font-bold uppercase text-white/70 hover:text-white">Open album</a>
+              <span className="inline-flex items-center gap-1 rounded-full bg-line/30 px-2.5 py-1 font-poppins text-xs font-bold text-white/70" title="Others see your home page only if you turn it on"><House className="size-3" />{home.name} {homeCount}/9 <span className="font-semibold text-white/50">· only you see this</span></span>
+              <a href="#panini-album" className="rounded-full border border-line px-2.5 py-1 font-poppins text-xs font-bold text-white/70 hover:text-white">Open album</a>
             </div>
           </div>
         }
@@ -339,17 +339,17 @@ const ShareBlock = memo(function ShareBlock({ data, album, all }: { data: Panini
       <SubHead>Share image · 4:5 · handle off by default</SubHead>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
         <div
-          className="relative aspect-[4/5] w-full max-w-[360px] shrink-0 overflow-hidden rounded-[20px] self-center sm:self-start"
+          className="relative aspect-[4/5] w-full max-w-[360px] shrink-0 overflow-hidden rounded-xl self-center sm:self-start"
           style={{ background: `radial-gradient(120% 80% at 50% 38%, ${shiny.page.accent}55 0%, #0F1420 58%, #071013 100%)` }}
           data-share={kind}
         >
-          <div className="absolute inset-x-0 top-0 flex items-center justify-between px-[5%] pt-[5%] font-poppins text-[11px] font-extrabold uppercase tracking-[0.14em] text-white/80">
+          <div className="absolute inset-x-0 top-0 flex items-center justify-between px-[5%] pt-[5%] font-poppins text-xs font-extrabold text-white/70">
             <span>Quizball</span>
-            <span className="text-white/50">Season 3</span>
+            <span className="text-white/70">Season 3</span>
           </div>
-          <div className={cn("absolute inset-x-0 top-[12%] text-center font-poppins text-[22px] font-extrabold uppercase sm:text-[24px]", kind === "extra" || kind === "album" ? "text-[#f5d77a]" : "text-brand-yellow")} style={{ textShadow: "0 2px 12px rgba(0,0,0,.5)" }}>{kicker}</div>
+          <div className={cn("absolute inset-x-0 top-[12%] text-center font-poppins text-xl font-extrabold sm:text-3xl", kind === "extra" || kind === "album" ? "text-[#f5d77a]" : "text-brand-yellow")} style={{ textShadow: "0 2px 12px rgba(0,0,0,.5)" }}>{kicker}</div>
           {kind === "page" ? (
-            <div className="absolute left-1/2 top-[25%] grid w-[62%] -translate-x-1/2 grid-cols-3 gap-1.5 rounded-[10px] bg-[#f3efe6] p-2">
+            <div className="absolute left-1/2 top-[25%] grid w-[62%] -translate-x-1/2 grid-cols-3 gap-1.5 rounded-lg bg-[#f3efe6] p-2">
               {home.stickers.map((st) => <Sticker key={st.num} sticker={st} detail="mini" accent={home.accent} animate={false} className="w-full" />)}
             </div>
           ) : (
@@ -358,10 +358,10 @@ const ShareBlock = memo(function ShareBlock({ data, album, all }: { data: Panini
             </div>
           )}
           <div className="absolute inset-x-0 bottom-0 px-[6%] pb-[5%] text-center font-poppins">
-            <div className="truncate text-[13px] font-bold text-white">{line}</div>
-            <div className="mt-1 text-[11px] font-semibold text-white/60">{data.album.name} · {total} / {data.album.total}</div>
-            {handle && <div className="mt-1 text-[11px] font-bold text-white/85" data-share-handle>{PLAYERS.kai.name}</div>}
-            <div className="mt-1.5 text-[12px] font-extrabold tracking-wide text-brand-green-bright">quizball.io</div>
+            <div className="truncate text-sm font-bold text-white">{line}</div>
+            <div className="mt-1 text-xs font-semibold text-white/70">{data.album.name} · {total} / {data.album.total}</div>
+            {handle && <div className="mt-1 text-xs font-bold text-white" data-share-handle>{PLAYERS.kai.name}</div>}
+            <div className="mt-1.5 text-xs font-extrabold text-brand-green-bright">quizball.io</div>
           </div>
         </div>
         <div className="flex min-w-0 flex-col gap-3">
@@ -371,13 +371,13 @@ const ShareBlock = memo(function ShareBlock({ data, album, all }: { data: Panini
             <Chip on={kind === "page"} onClick={() => setKind("page")}>Page complete</Chip>
             <Chip on={kind === "album"} onClick={() => setKind("album")}>Album complete</Chip>
           </div>
-          <label className="inline-flex cursor-pointer items-center gap-2.5 font-poppins text-[12px] font-semibold text-white/80">
-            <button type="button" role="switch" aria-checked={handle} onClick={() => setHandle((v) => !v)} className={cn("relative h-6 w-11 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow", handle ? "bg-brand-green" : "bg-white/15")} data-handle-toggle>
+          <label className="inline-flex cursor-pointer items-center gap-2.5 font-poppins text-xs font-semibold text-white/70">
+            <button type="button" role="switch" aria-checked={handle} onClick={() => setHandle((v) => !v)} className={cn("relative h-6 w-11 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow", handle ? "bg-brand-green" : "bg-line/80")} data-handle-toggle>
               <span className={cn("absolute left-0 top-0.5 size-5 rounded-full bg-white transition-transform", handle ? "translate-x-[22px]" : "translate-x-0.5")} />
             </button>
             Show my name on the image
           </label>
-          <p className="max-w-[420px] font-poppins text-[11.5px] leading-relaxed text-white/50">
+          <p className="max-w-[420px] font-poppins text-xs leading-relaxed text-white/70">
             Made for new shinies, Extras, a finished page and the finished album (the last two are previews of that moment, so they show finished counts). The image shows the sticker, the album count and quizball.io. The name only if the player turns it on; never dates of play or opponents. 1080×1350 when exported.
           </p>
         </div>
@@ -426,7 +426,7 @@ function PaniniBody({ data, local }: { data: PaniniData; local: boolean }) {
       <div data-section="panini-points">
         <SubHead>Doubles and points · {PICK_COST} points pick a missing sticker</SubHead>
         <PointsPanel album={pending.length ? pending.reduce(applyCard, album) : album} all={all} busy={busy} onPick={() => setPicking(true)} />
-        {toast && <div className="mt-2 font-poppins text-[12px] font-semibold text-brand-green-light" role="status">{toast}</div>}
+        {toast && <div className="mt-2 font-poppins text-xs font-semibold text-brand-green-light" role="status">{toast}</div>}
       </div>
       <ProfileBlock data={data} album={album} all={all} animate={animate} />
       <ShareBlock data={data} album={album} all={all} />
@@ -467,12 +467,12 @@ export function PaniniSection() {
       note="Season 3 album: 12 region pages × 9 = 108 stickers of famous moments, plus the QB 00 crest. Packs of 5 come free from play; doubles become points; 5 points pick a missing sticker. Shiny is a finish, Extra · Gold a bonus outside the count. Everything below is fake local state."
     >
       {source === "loading" ? (
-        <p className="font-poppins text-[12px] text-white/45" data-panini-loading>Loading local stickers…</p>
+        <p className="font-poppins text-xs text-white/50" data-panini-loading>Loading local stickers…</p>
       ) : (
         <>
           {source === "fallback" && (
-            <div className="mb-6 rounded-[14px] border border-brand-orange/40 bg-brand-orange/10 px-4 py-3 font-poppins text-[12px] leading-relaxed text-white/80" data-panini-fallback>
-              <b className="text-brand-orange">Local art not present.</b> Showing invented pages and placeholder art. The real stickers load from <code className="text-white/90">{PANINI_URL}</code> (gitignored, built from the private store).
+            <div className="mb-6 rounded-xl border border-brand-orange/40 bg-brand-orange/10 px-4 py-3 font-poppins text-xs leading-relaxed text-white/70" data-panini-fallback>
+              <b className="text-brand-orange">Local art not present.</b> Showing invented pages and placeholder art. The real stickers load from <code className="text-white">{PANINI_URL}</code> (gitignored, built from the private store).
             </div>
           )}
           <PaniniBody key={source} data={data} local={source === "local"} />

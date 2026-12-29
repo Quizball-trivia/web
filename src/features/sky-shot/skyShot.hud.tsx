@@ -28,13 +28,13 @@ export function useVisibleViewport() {
   return box;
 }
 
-export const GLASS = "border border-white/15 bg-skyshot-night/70 backdrop-blur-md";
-export const CTA = "flex h-16 w-full items-center justify-center gap-2 rounded-full bg-brand-yellow text-lg font-black uppercase italic tracking-wide text-black shadow-[0_6px_0_#b98a00,0_14px_34px_rgba(255,210,74,0.45)] transition-transform active:translate-y-1 active:shadow-[0_2px_0_#b98a00] disabled:opacity-50";
-export const ROUND = "flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur-md hover:bg-black/60";
+export const GLASS = "border border-line bg-skyshot-night/70 backdrop-blur-md";
+export const CTA = "flex h-16 w-full items-center justify-center gap-2 rounded-full bg-brand-yellow text-lg font-black italic text-black transition-transform active:translate-y-1 disabled:opacity-50";
+export const ROUND = "flex size-11 shrink-0 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md hover:bg-black/60";
 
 export function Logo({ words, className }: { words: readonly [string, string]; className?: string }) {
   return (
-    <h1 className={cn("-skew-x-6 font-black uppercase italic leading-[0.82] tracking-tight drop-shadow-[0_6px_0_rgba(0,0,0,0.35)]", className)} style={poppins}>
+    <h1 className={cn("-skew-x-6 font-black italic leading-[0.82] drop-shadow-[0_6px_0_rgba(0,0,0,0.35)]", className)} style={poppins}>
       <span className="block leading-[0.95] text-white">{words[0]}</span>
       <span className="block leading-[0.95] text-brand-yellow">{words[1]}</span>
     </h1>
@@ -62,7 +62,7 @@ export function Pips({ results, current, total }: { results: ReadonlyArray<{ tie
       {Array.from({ length: total }, (_, i) => {
         const done = results[i];
         return (
-          <li key={i} className={cn("flex aspect-square min-w-0 w-8 shrink items-center justify-center rounded-full border text-[clamp(10px,3.3vw,14px)]", done ? "border-white/25 bg-black/55" : i === current ? "animate-pulse border-brand-yellow bg-brand-yellow/25" : "border-white/20 bg-black/30")}>
+          <li key={i} className={cn("flex aspect-square min-w-0 w-8 shrink items-center justify-center rounded-full border text-[clamp(10px,3.3vw,14px)]", done ? "border-line bg-black/55" : i === current ? "animate-pulse border-white bg-raised" : "border-line bg-black/30")}>
             {done ? (done.tier === null ? <X className="size-4 max-w-full text-brand-red-soft" strokeWidth={3} aria-hidden /> : TIER_EMOJI[done.tier]) : <span className="size-1.5 rounded-full bg-white/50" />}
           </li>
         );
@@ -76,15 +76,15 @@ export function AltitudeGauge({ marker, score, labels = false }: { marker?: RefO
   const height = heightOfScore(score);
   return (
     <div className="pointer-events-none absolute bottom-[30%] right-2 top-[24%] w-9" dir="ltr" aria-hidden data-sky-shot-gauge>
-      <div className="absolute inset-y-0 right-3 w-1 rounded-full bg-white/20" />
+      <div className="absolute inset-y-0 right-3 w-1 rounded-full bg-line/80" />
       {ALTITUDE_MARKS.map((mark, i) => (
         <div key={i} className="absolute right-0 flex translate-y-1/2 flex-row items-center justify-end gap-1" style={{ bottom: `${(mark.y / TOP_Y) * 100}%` }}>
-          {labels && <span className="whitespace-nowrap rounded-full bg-black/80 px-2 py-0.5 text-[11px] font-black tabular-nums backdrop-blur-sm" style={{ ...poppins, color: TIER_GLOW[Math.min(i, TIER_GLOW.length - 1)] }}>{formatAltitude(mark.metres)}</span>}
+          {labels && <span className="whitespace-nowrap rounded-full bg-black/80 px-2 py-0.5 text-xs font-black tabular-nums backdrop-blur-sm" style={{ ...poppins, color: TIER_GLOW[Math.min(i, TIER_GLOW.length - 1)] }}>{formatAltitude(mark.metres)}</span>}
           <span className={cn("text-base drop-shadow", labels || height >= mark.y ? "opacity-100" : "opacity-55")}>{mark.emoji}</span>
           <span className="h-0.5 w-3 rounded-full bg-white/70" />
         </div>
       ))}
-      {marker && <div ref={marker} className="absolute right-[7px] size-3.5 translate-y-1/2 rounded-full border-2 border-black bg-brand-yellow shadow-[0_0_12px_#ffd24a]" style={{ bottom: `${(height / TOP_Y) * 100}%` }} />}
+      {marker && <div ref={marker} className="absolute right-[7px] size-3.5 translate-y-1/2 rounded-full border-2 border-black bg-brand-yellow" style={{ bottom: `${(height / TOP_Y) * 100}%` }} />}
     </div>
   );
 }
@@ -103,18 +103,18 @@ export function Burst({ colour }: { colour: string }) {
 }
 
 export function Chips({ names }: { names: readonly string[] }) {
-  return <div className="mt-1.5 flex flex-wrap gap-1.5">{names.map((name) => <span key={name} className="rounded-full bg-white/12 px-3 py-1 text-sm font-semibold">{name}</span>)}</div>;
+  return <div className="mt-1.5 flex flex-wrap gap-1.5">{names.map((name) => <span key={name} className="rounded-full bg-line/50 px-3 py-1 text-sm font-semibold">{name}</span>)}</div>;
 }
 
 /** A panel that rises from the bottom edge over the scene. */
 export function Sheet({ children, onClose, closeLabel, tall = false }: { children: ReactNode; onClose?: () => void; closeLabel?: string; tall?: boolean }) {
   return (
     <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 260, damping: 30 }}
-      className={cn("pointer-events-auto absolute inset-x-0 bottom-0 overflow-y-auto rounded-t-[32px] border-t border-white/15 bg-skyshot-night/90 px-5 pb-(--sheet-pad) pt-3 backdrop-blur-xl", tall ? "max-h-[60%]" : "max-h-[50%]")}
+      className={cn("pointer-events-auto absolute inset-x-0 bottom-0 overflow-y-auto rounded-t-xl border-t border-line bg-skyshot-night/90 px-5 pb-(--sheet-pad) pt-3 backdrop-blur-xl", tall ? "max-h-[60%]" : "max-h-[50%]")}
       // Exposed so a row pinned to the sheet's bottom can cover the padding (and sit above the home indicator).
       style={{ "--sheet-pad": "max(env(safe-area-inset-bottom), 20px)" } as CSSProperties}>
-      <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25" />
-      {onClose && <button type="button" onClick={onClose} aria-label={closeLabel} className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-4" /></button>}
+      <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line/80" />
+      {onClose && <button type="button" onClick={onClose} aria-label={closeLabel} className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><X className="size-4" /></button>}
       {children}
     </motion.div>
   );

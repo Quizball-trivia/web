@@ -122,5 +122,5 @@ export function StagedAuction({ cue, setSeats }: StageGameProps) {
   if (['formation', 'clue-reveal', 'bidding', 'reveal', 'solo-pick'].includes(state.phase)) {
     return <AuctionGameScreen state={state} actions={actions} humanPlayerId={humanPlayerId} />;
   }
-  return <p className="m-auto p-8 text-center text-sm font-bold text-white/60">Finding two managers…</p>;
+  return <p className="m-auto p-8 text-center text-sm font-bold text-white/70">Finding two managers…</p>;
 }

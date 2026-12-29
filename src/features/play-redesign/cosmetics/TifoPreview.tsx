@@ -139,5 +139,5 @@ export function TifoPreview({ id, className, playing = true, colors: given }: { 
     };
   }, [scenes, playing]);
 
-  return <canvas ref={canvas} className={cn("block w-full rounded-[8px] [image-rendering:pixelated]", className)} aria-hidden data-tifo-preview={id} />;
+  return <canvas ref={canvas} className={cn("block w-full rounded-lg [image-rendering:pixelated]", className)} aria-hidden data-tifo-preview={id} />;
 }

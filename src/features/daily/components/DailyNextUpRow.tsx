@@ -107,7 +107,7 @@ function NextUpSuggestions({
 
   return (
     <div className="w-full">
-      <h3 className="mb-2 font-poppins text-[11px] font-bold uppercase tracking-[0.16em] text-white/55">
+      <h3 className="mb-2 font-poppins text-xs font-bold text-white/70">
         {t("dailyGames.nextUpTitle")}
       </h3>
       <div className="grid grid-cols-3 gap-3">
@@ -116,7 +116,7 @@ function NextUpSuggestions({
             key={mode.slug}
             href={hrefFor(mode)}
             onClick={(event) => { if (onSelect) { event.preventDefault(); onSelect(hrefFor(mode)); } }}
-            className="group flex flex-col overflow-hidden rounded-xl bg-brand-blue transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="group flex flex-col overflow-hidden rounded-xl bg-raised transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           >
             <div className="relative aspect-video w-full overflow-hidden">
               {SEASON_3_ENABLED && PLAY_ART.has(mode.slug) ? (
@@ -138,7 +138,7 @@ function NextUpSuggestions({
                 <Play className="size-3.5" />
               </span>
             </div>
-            <p className="truncate p-2.5 font-poppins text-[13px] font-semibold uppercase text-white md:text-sm">
+            <p className="truncate p-2.5 font-poppins text-sm font-semibold text-white md:text-sm">
               {modeText(mode, texts).title}
             </p>
           </Link>

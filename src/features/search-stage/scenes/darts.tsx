@@ -46,7 +46,7 @@ const SEGMENTS = ORDER.map((_, i) => {
     single: [wedge(RING.outer, RING.trebleIn, a0, a1), wedge(RING.trebleOut, RING.doubleIn, a0, a1)],
     treble: wedge(RING.trebleIn, RING.trebleOut, a0, a1),
     double: wedge(RING.doubleIn, RING.doubleOut, a0, a1),
-    fill: dark ? '#141B2E' : '#E9E2CC',
+    fill: dark ? '#051A32' : '#E9E2CC',
     ring: dark ? '#E0413F' : '#2E9E4F',
   };
 });
@@ -98,7 +98,7 @@ function DartsProp({ api, running }: SceneProps) {
   return (
     <div className="relative aspect-square w-full">
       <motion.svg viewBox="-110 -110 220 220" className="absolute inset-0 size-full overflow-visible" animate={{ rotate: spin }} transition={{ duration: 1.1, ease: [0.3, 0.8, 0.3, 1] }}>
-        <circle r={108} fill="#0A0F1C" stroke="rgba(255,255,255,0.15)" strokeWidth={2} />
+        <circle r={108} fill="#03101F" stroke="rgba(255,255,255,0.15)" strokeWidth={2} />
         {SEGMENTS.map((s) => (
           <g key={s.i}>
             {s.single.map((d) => <path key={d} d={d} fill={s.fill} />)}

@@ -57,7 +57,7 @@ export default function PublicProfilePage({
     }
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="size-8 animate-spin text-white/40" />
+        <Loader2 className="size-8 animate-spin text-white/50" />
       </div>
     );
   }

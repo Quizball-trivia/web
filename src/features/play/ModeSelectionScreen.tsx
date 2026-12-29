@@ -50,11 +50,11 @@ function RpProgressBar({ current, target }: { current: number; target: number })
   const pct = target > 0 ? Math.min(100, Math.round((current / target) * 100)) : 0;
   return (
     <div
-      className="h-3.5 md:h-[18px] w-full overflow-hidden rounded-[5px]"
+      className="h-3.5 md:h-[18px] w-full overflow-hidden rounded-lg"
       style={{ backgroundColor: '#195006' }}
     >
       <div
-        className="h-full rounded-[5px] bg-brand-yellow transition-all duration-500"
+        className="h-full rounded-lg bg-brand-yellow transition-all duration-500"
         style={{ width: `${pct}%` }}
       />
     </div>
@@ -92,10 +92,10 @@ function MiniModeCard({
   /** Modal opener — used when there is no href. */
   onClick?: () => void;
 }) {
-  const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
+  const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
   const text = dark ? 'text-black' : 'text-white';
   const cardClassName = cn(
-    '@container relative block h-full min-h-[250px] lg:min-h-[300px] cursor-pointer overflow-hidden rounded-[10px] p-3.5 md:p-6 text-left active:translate-y-[2px] transition-all focus-visible:outline-none focus-visible:ring-2',
+    '@container relative block h-full min-h-[250px] lg:min-h-[300px] cursor-pointer overflow-hidden rounded-lg p-3.5 md:p-6 text-left active:translate-y-[2px] transition-all focus-visible:outline-none focus-visible:ring-2',
     className,
   );
   // Phones: pills sit in flow above the title (Georgian titles are too wide to
@@ -106,7 +106,7 @@ function MiniModeCard({
         <div className="z-20 mb-1.5 flex items-center gap-1.5 md:absolute md:top-4 md:right-4 md:mb-0">
           {badge && (
             <div
-              className="rounded-full bg-brand-yellow px-2.5 py-1 text-[8px] uppercase tracking-wide text-black md:text-[11px]"
+              className="rounded-full bg-brand-yellow px-2.5 py-1 text-xs text-black md:text-xs"
               style={poppins}
             >
               {badge}
@@ -114,7 +114,7 @@ function MiniModeCard({
           )}
           {badge2 && (
             <div
-              className={`rounded-full px-2.5 py-1 text-[8px] md:text-[11px] uppercase tracking-wide ${dark ? 'bg-black text-white' : 'bg-white/20 text-white'}`}
+              className={`rounded-full px-2.5 py-1 text-xs md:text-xs ${dark ? 'bg-black text-white' : 'bg-line/80 text-white'}`}
               style={poppins}
             >
               {badge2}
@@ -127,12 +127,12 @@ function MiniModeCard({
             mid-syllable with no visible hyphen ("გამოწვევ/ა"). The 11cqi cap
             shrinks a word too long for a narrow card ("Товарищеский" at 360). */}
         <h3
-          className={`${badge || badge2 ? 'md:pr-12' : 'pr-1'} text-[min(1rem,11cqi)] md:text-[min(clamp(1.4rem,2.2vw,2rem),11cqi)] leading-[1.12] uppercase [overflow-wrap:normal] [word-break:keep-all] [hyphens:none] ${text}`}
+          className={`${badge || badge2 ? 'md:pr-12' : 'pr-1'} text-[min(1rem,11cqi)] md:text-[min(clamp(1.4rem,2.2vw,2rem),11cqi)] leading-[1.12] [overflow-wrap:normal] [word-break:keep-all] [hyphens:none] ${text}`}
           style={poppins}
         >
           {title}
         </h3>
-        <p className={`mt-1.5 text-[10px] uppercase md:text-[14px] ${dark ? 'text-black/70' : 'text-white/80'}`} style={poppins}>
+        <p className={`mt-1.5 text-xs md:text-sm ${dark ? 'text-black/70' : 'text-white/70'}`} style={poppins}>
           {subtitle}
         </p>
         <div className="mt-2 flex flex-1 items-center justify-center lg:hidden">
@@ -145,7 +145,7 @@ function MiniModeCard({
           />
         </div>
         <div
-          className="mt-2 flex h-9 w-full items-center justify-center rounded-[8px] bg-black text-[12px] uppercase tracking-wide text-white lg:hidden"
+          className="mt-2 flex h-9 w-full items-center justify-center rounded-lg bg-black text-xs text-white lg:hidden"
           style={poppins}
         >
           {ctaLabel}
@@ -153,7 +153,7 @@ function MiniModeCard({
 
         <div className="mt-auto hidden items-end gap-3 pt-6 lg:flex">
           <div
-            className="flex h-11 w-[136px] shrink-0 items-center justify-center rounded-[8px] bg-black text-base uppercase tracking-wide text-white"
+            className="flex h-11 w-[136px] shrink-0 items-center justify-center rounded-lg bg-black text-base text-white"
             style={poppins}
           >
             {ctaLabel}
@@ -218,17 +218,17 @@ function CompactModeCard({
   href?: string;
   onClick?: () => void;
 }) {
-  const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
+  const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
   const className = cn(
     CARD_WIDTH,
-    'relative block cursor-pointer overflow-hidden rounded-[10px] p-3 md:p-6 text-left active:translate-y-[2px] transition-all focus-visible:outline-none focus-visible:ring-2',
+    'relative block cursor-pointer overflow-hidden rounded-lg p-3 md:p-6 text-left active:translate-y-[2px] transition-all focus-visible:outline-none focus-visible:ring-2',
   );
   const inner = (
     <>
       {/* Phones centre the title, so there the badge sits on the picture instead (below). */}
       {badge && (
         <span
-          className="absolute right-4 top-4 z-20 hidden rotate-[8deg] rounded-md bg-brand-yellow px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-black shadow-[0_3px_10px_rgba(0,0,0,0.35)] md:block"
+          className="absolute right-4 top-4 z-20 hidden rotate-[8deg] rounded-md bg-brand-yellow px-2.5 py-1 text-xs font-black text-black md:block"
           style={poppins}
         >
           {badge}
@@ -243,7 +243,7 @@ function CompactModeCard({
       />
       <div className="relative z-10 flex h-full flex-col items-center text-center md:items-start md:text-left">
         <h3
-          className="text-[0.95rem] leading-[1.05] uppercase text-white [overflow-wrap:normal] [word-break:keep-all] [hyphens:none] md:text-[clamp(1.5rem,2.4vw,2.25rem)]"
+          className="text-base leading-[1.05] text-white [overflow-wrap:normal] [word-break:keep-all] [hyphens:none] md:text-[clamp(1.5rem,2.4vw,2.25rem)]"
           style={poppins}
         >
           {/* An invisible copy of the badge, floated: the title stays level with the
@@ -252,14 +252,14 @@ function CompactModeCard({
           {badge && (
             <span
               aria-hidden
-              className="invisible float-right -mr-2 mb-2 ml-2 hidden rounded-md px-2.5 py-1 text-[11px] font-black leading-normal tracking-wide md:block"
+              className="invisible float-right -mr-2 mb-2 ml-2 hidden rounded-md px-2.5 py-1 text-xs font-black leading-normal md:block"
             >
               {badge}
             </span>
           )}
           {title}
         </h3>
-        <p className="mt-1 text-[10px] md:mt-1.5 md:text-base uppercase text-white" style={poppins}>{subtitle}</p>
+        <p className="mt-1 text-xs md:mt-1.5 md:text-base text-white" style={poppins}>{subtitle}</p>
         <div className="mt-1.5 flex flex-1 items-center justify-center lg:hidden">
           <div className="relative">
             <Image
@@ -271,7 +271,7 @@ function CompactModeCard({
             />
             {badge && (
               <span
-                className="absolute -right-1 -top-1 z-20 rotate-[8deg] rounded-md bg-brand-yellow px-2 py-0.5 text-[9px] font-black uppercase tracking-wide text-black shadow-[0_3px_10px_rgba(0,0,0,0.35)] md:hidden"
+                className="absolute -right-1 -top-1 z-20 rotate-[8deg] rounded-md bg-brand-yellow px-2 py-0.5 text-xs font-black text-black md:hidden"
                 style={poppins}
               >
                 {badge}
@@ -279,11 +279,11 @@ function CompactModeCard({
             )}
           </div>
         </div>
-        <div className="mt-1.5 flex h-[36px] w-full items-center justify-center rounded-[8px] bg-black text-[12px] uppercase tracking-wide text-white lg:hidden" style={poppins}>
+        <div className="mt-1.5 flex h-[36px] w-full items-center justify-center rounded-lg bg-black text-xs text-white lg:hidden" style={poppins}>
           {ctaLabel}
         </div>
         <div className="mt-auto hidden pt-8 lg:block">
-          <div className="flex h-11 w-[136px] shrink-0 items-center justify-center rounded-[8px] bg-black text-base uppercase tracking-wide text-white" style={poppins}>
+          <div className="flex h-11 w-[136px] shrink-0 items-center justify-center rounded-lg bg-black text-base text-white" style={poppins}>
             {ctaLabel}
           </div>
         </div>
@@ -386,13 +386,11 @@ export function ModeSelectionScreen({
   const { data: objectivesData, isLoading: objectivesLoading } = useObjectives({ enabled: objectivesEnabled });
   const rankedTitleStyle = {
     fontFamily: "'Poppins', sans-serif",
-    fontWeight: 600,
-    letterSpacing: "0",
     lineHeight: 1,
   } as const;
   // Shared Poppins style for body/label/button text (replaces the old
   // font-black/font-bold Duolingo weights). Only Poppins 600 is loaded.
-  const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
+  const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 
   useEffect(() => {
     if (!playEntranceAnimation) return;
@@ -444,7 +442,7 @@ export function ModeSelectionScreen({
         }}
         role="button"
         tabIndex={0}
-        className="relative overflow-hidden rounded-[10px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 active:translate-y-[2px] transition-all"
+        className="relative overflow-hidden rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 active:translate-y-[2px] transition-all"
         style={{ backgroundColor: colors.green.base }}
       >
         {/* Ranked trophy — centred horizontally at ~52.6%, anchored from the top
@@ -467,12 +465,12 @@ export function ModeSelectionScreen({
                 second line instead of running under the absolute trophy. */}
             <div className="flex flex-1 min-w-0 flex-col">
               <h2
-                className="max-w-[20rem] text-[clamp(1.75rem,3vw,2.75rem)] uppercase text-white [overflow-wrap:normal] [word-break:keep-all] [hyphens:none]"
+                className="max-w-[20rem] text-[clamp(1.75rem,3vw,2.75rem)] text-white [overflow-wrap:normal] [word-break:keep-all] [hyphens:none]"
                 style={{ ...rankedTitleStyle, lineHeight: 1.15 }}
               >
                 {isEventMode ? t('play.rankedMatchEvent') : t('play.rankedMatch')}
               </h2>
-              <div className="mt-1.5 text-lg uppercase tracking-wide text-white/90" style={poppins}>
+              <div className="mt-1.5 text-lg text-white" style={poppins}>
                 {rankedProfileLoading
                   ? t('play.rankedSubtitle')
                   : isPlacementInProgress
@@ -483,7 +481,7 @@ export function ModeSelectionScreen({
               {/* Play sits flush with the card's bottom padding, matching the
                   secondary mode cards. */}
               <div className="mt-auto pt-5">
-                <div className="flex h-[56px] w-[180px] items-center justify-center rounded-[8px] bg-surface-page text-xl uppercase tracking-wide text-white" style={poppins}>
+                <div className="flex h-[56px] w-[180px] items-center justify-center rounded-lg bg-surface-page text-xl text-white" style={poppins}>
                   {t('common.play')}
                 </div>
               </div>
@@ -492,7 +490,7 @@ export function ModeSelectionScreen({
             {/* Right: RP stats */}
             <div className="text-right shrink-0 w-[280px]">
               <div className="inline-flex flex-col items-stretch">
-                <div className="text-4xl text-brand-yellow drop-shadow-[0_2px_12px_rgba(255,229,0,0.25)] whitespace-nowrap" style={poppins}>
+                <div className="text-4xl text-brand-yellow whitespace-nowrap" style={poppins}>
                   {displayRp}/{nextTierTargetRp ?? 600} RP
                 </div>
                 <div className="mt-2">
@@ -502,11 +500,11 @@ export function ModeSelectionScreen({
               {!rankedProfileLoading && (
                 <WinRateStat
                   text={t('play.winRateLine', { rate: rankedWinRate, games: rankedGamesPlayed })}
-                  className="mt-2 block text-[13px] uppercase leading-snug tracking-wide text-white"
+                  className="mt-2 block text-sm leading-snug text-white"
                   style={poppins}
                 />
               )}
-              <div className="mt-1 text-[17px] uppercase tracking-wide text-white" style={poppins}>
+              <div className="mt-1 text-base text-white" style={poppins}>
                 {isPlacementInProgress
                   ? t(
                       placementMatchesLeft === 1
@@ -525,7 +523,7 @@ export function ModeSelectionScreen({
                   className="mt-2 inline-flex flex-col items-start rounded-lg px-3 py-1.5"
                   style={{ backgroundColor: '#1a1a1a', border: '1px solid rgba(255,255,255,0.15)' }}
                 >
-                  <span className="text-[8px] font-bold uppercase tracking-wider text-white/60 leading-none">Powered by</span>
+                  <span className="text-xs font-bold text-white/70 leading-none">Powered by</span>
                   <Image src="/assets/betsson/3.png" alt="Betsson Sport" width={96} height={18} className="h-4 w-auto object-contain mt-0.5" />
                 </div>
               )}
@@ -538,12 +536,12 @@ export function ModeSelectionScreen({
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <h2
-                  className="text-[1.55rem] leading-[1.05] uppercase text-white [overflow-wrap:normal] [word-break:keep-all] [hyphens:none]"
+                  className="text-3xl leading-[1.05] text-white [overflow-wrap:normal] [word-break:keep-all] [hyphens:none]"
                   style={rankedTitleStyle}
                 >
                   {t('play.rankedMatch')}
                 </h2>
-                <div className="mt-1.5 text-[11px] uppercase tracking-wide text-white/90" style={poppins}>
+                <div className="mt-1.5 text-xs text-white" style={poppins}>
                   {rankedProfileLoading
                     ? t('play.rankedSubtitle')
                     : isPlacementInProgress
@@ -553,13 +551,13 @@ export function ModeSelectionScreen({
                 {/* World Cup event info — mobile, event only */}
               </div>
               <div className="shrink-0 text-right w-[125px]">
-                <div className="text-[1.4rem] leading-none text-brand-yellow drop-shadow-[0_2px_12px_rgba(255,229,0,0.25)]" style={poppins}>
+                <div className="text-xl leading-none text-brand-yellow" style={poppins}>
                   {displayRp}/{nextTierTargetRp ?? 600} RP
                 </div>
                 <div className="mt-2">
                   <RpProgressBar current={displayRp} target={nextTierTargetRp ?? 600} />
                 </div>
-                <div className="mt-1.5 text-[12px] uppercase leading-snug tracking-wide text-white" style={poppins}>
+                <div className="mt-1.5 text-xs leading-snug text-white" style={poppins}>
                   {isPlacementInProgress
                     ? t(
                         placementMatchesLeft === 1
@@ -577,7 +575,7 @@ export function ModeSelectionScreen({
                     className="-mt-0.5 inline-flex flex-col items-end rounded-md px-2 py-1 lg:hidden"
                     style={{ backgroundColor: '#1a1a1a', border: '1px solid rgba(255,255,255,0.15)' }}
                   >
-                    <span className="text-[5px] font-bold uppercase tracking-wider text-white/60 leading-none">Powered by</span>
+                    <span className="text-xs font-bold text-white/70 leading-none">Powered by</span>
                     <Image src="/assets/betsson/3.png" alt="Betsson Sport" width={72} height={14} className="h-2.5 w-auto object-contain mt-0.5" />
                   </div>
                 )}
@@ -597,13 +595,13 @@ export function ModeSelectionScreen({
                 {!rankedProfileLoading && (
                   <WinRateStat
                     text={t('play.winRateLine', { rate: rankedWinRate, games: rankedGamesPlayed })}
-                    className="block text-[13px] uppercase leading-snug tracking-wide text-white"
+                    className="block text-sm leading-snug text-white"
                     style={poppins}
                   />
                 )}
               </div>
               <div className="flex flex-col items-end gap-2">
-                <div className="mb-1 flex h-[44px] w-[120px] items-center justify-center rounded-[8px] bg-surface-page text-[15px] uppercase tracking-wide text-white" style={poppins}>
+                <div className="mb-1 flex h-[44px] w-[120px] items-center justify-center rounded-lg bg-surface-page text-base text-white" style={poppins}>
                   {t('common.play')}
                 </div>
               </div>
@@ -659,13 +657,13 @@ export function ModeSelectionScreen({
       {objectivesEnabled && (
       <div>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-base text-white uppercase" style={poppins}>
+          <h2 className="text-base text-white" style={poppins}>
             {t('play.objectivesTitle')}
           </h2>
           <Link
             href="/objectives"
             style={poppins}
-            className="flex items-center justify-center w-[120px] h-[40px] rounded-xl border-2 border-brand-green-light text-xs text-white uppercase tracking-wide hover:bg-brand-green-light/10 transition-colors"
+            className="flex items-center justify-center w-[120px] h-[40px] rounded-xl border-2 border-brand-green-light text-xs text-white hover:bg-brand-green-light/10 transition-colors"
           >
             {t('common.viewAll')}
           </Link>
@@ -677,29 +675,29 @@ export function ModeSelectionScreen({
               className="rounded-xl bg-brand-green-deep/70 p-3"
             >
               <div className="mb-2 flex items-center justify-center">
-                <div className="size-12 animate-pulse rounded-[10px] bg-white/10" />
+                <div className="size-12 animate-pulse rounded-lg bg-line/50" />
               </div>
-              <div className="h-3 w-3/4 animate-pulse rounded-full bg-white/12" />
-              <div className="mt-2 h-2 w-full animate-pulse rounded-full bg-white/8" />
+              <div className="h-3 w-3/4 animate-pulse rounded-full bg-line/50" />
+              <div className="mt-2 h-2 w-full animate-pulse rounded-full bg-line/50" />
               <div className="mt-4 h-3 overflow-hidden rounded-full bg-surface-mode-trough">
                 <div className="h-full w-1/4 animate-pulse rounded-full bg-brand-green-light/55" />
               </div>
               <div className="mt-2 flex items-center justify-between">
-                <div className="h-2 w-8 animate-pulse rounded-full bg-white/12" />
-                <div className="h-2 w-14 animate-pulse rounded-full bg-white/12" />
+                <div className="h-2 w-8 animate-pulse rounded-full bg-line/50" />
+                <div className="h-2 w-14 animate-pulse rounded-full bg-line/50" />
               </div>
             </div>
           ))}
           {!objectivesLoading && !hasPreviewObjectives && (
             <Link
               href="/objectives"
-              className="col-span-2 rounded-xl bg-brand-green-deep p-4 transition-all hover:bg-brand-green"
+              className="col-span-2 rounded-xl bg-raised p-4 transition-colors hover:bg-line"
             >
               <div className="mb-2 flex items-center justify-center">
                 <Image src="/assets/obj_icon.png" alt="" width={45} height={44} className="size-12 object-contain opacity-90" />
               </div>
-              <h4 className="text-center text-[11px] leading-tight text-white uppercase" style={poppins}>{t('play.objectivesUnavailable')}</h4>
-              <p className="mt-1 text-center text-[10px] leading-tight text-white/75">{t('play.objectivesUnavailableHint')}</p>
+              <h4 className="text-center text-xs leading-tight text-white" style={poppins}>{t('play.objectivesUnavailable')}</h4>
+              <p className="mt-1 text-center text-xs leading-tight text-white/70">{t('play.objectivesUnavailableHint')}</p>
             </Link>
           )}
           {previewObjectives.map((objective) => {
@@ -711,19 +709,19 @@ export function ModeSelectionScreen({
               <Link
                 key={objective.id}
                 href="/objectives"
-                className="rounded-xl bg-brand-green-deep p-3 transition-all hover:bg-brand-green"
+                className="rounded-xl bg-raised p-3 transition-colors hover:bg-line"
               >
                 <div className="mb-2 flex items-center justify-center">
                   <Image src="/assets/obj_icon.png" alt="" width={45} height={44} className="size-12 object-contain opacity-90" />
                 </div>
-                <h4 className="text-[10px] leading-tight text-white uppercase truncate" style={poppins}>{getI18nText(objective.title, locale)}</h4>
-                <p className="mt-0.5 line-clamp-2 min-h-[22px] text-[9px] leading-tight text-white/80">{getI18nText(objective.description, locale)}</p>
+                <h4 className="text-xs leading-tight text-white truncate" style={poppins}>{getI18nText(objective.title, locale)}</h4>
+                <p className="mt-0.5 line-clamp-2 min-h-[22px] text-xs leading-tight text-white/70">{getI18nText(objective.description, locale)}</p>
                 <div className="mt-4 h-3 overflow-hidden rounded-full bg-surface-mode-trough">
                   <div className="h-full rounded-full bg-brand-green-light" style={{ width: `${progressPercent}%` }} />
                 </div>
-                <div className="mt-2 flex items-center justify-between text-[9px] uppercase" style={poppins}>
+                <div className="mt-2 flex items-center justify-between text-xs" style={poppins}>
                   <span className="text-white">{objective.progress}/{objective.target}</span>
-                  <span className="text-white/65">{t('play.objectiveRewardCoins', { count: objective.rewardCoins })}</span>
+                  <span className="text-white/70">{t('play.objectiveRewardCoins', { count: objective.rewardCoins })}</span>
                 </div>
               </Link>
             );
@@ -733,34 +731,34 @@ export function ModeSelectionScreen({
           {objectivesLoading && [0, 1, 2].map((item) => (
             <div
               key={item}
-              className="shrink-0 w-[260px] rounded-[10px] bg-surface-mode-card/80 p-4 md:w-[300px]"
+              className="shrink-0 w-[260px] rounded-lg bg-surface-mode-card/80 p-4 md:w-[300px]"
             >
               <div className="mb-3 flex items-center gap-3">
-                <div className="size-12 shrink-0 animate-pulse rounded-[10px] bg-white/10" />
+                <div className="size-12 shrink-0 animate-pulse rounded-lg bg-line/50" />
                 <div className="min-w-0 flex-1">
-                  <div className="h-3 w-3/4 animate-pulse rounded-full bg-white/12" />
-                  <div className="mt-2 h-2 w-full animate-pulse rounded-full bg-white/8" />
+                  <div className="h-3 w-3/4 animate-pulse rounded-full bg-line/50" />
+                  <div className="mt-2 h-2 w-full animate-pulse rounded-full bg-line/50" />
                 </div>
               </div>
               <div className="mb-2.5 h-3 overflow-hidden rounded-full bg-surface-mode-trough-deep">
                 <div className="h-full w-1/4 animate-pulse rounded-full bg-brand-green-light/55" />
               </div>
               <div className="flex items-center justify-between">
-                <div className="h-3 w-10 animate-pulse rounded-full bg-white/12" />
-                <div className="h-3 w-20 animate-pulse rounded-full bg-white/12" />
+                <div className="h-3 w-10 animate-pulse rounded-full bg-line/50" />
+                <div className="h-3 w-20 animate-pulse rounded-full bg-line/50" />
               </div>
             </div>
           ))}
           {!objectivesLoading && !hasPreviewObjectives && (
             <Link
               href="/objectives"
-              className="shrink-0 w-[260px] rounded-[10px] bg-surface-mode-card p-4 transition-all hover:bg-surface-mode-card-hover md:w-[300px]"
+              className="shrink-0 w-[260px] rounded-lg bg-surface-mode-card p-4 transition-all hover:bg-surface-mode-card-hover md:w-[300px]"
             >
               <div className="mb-3 flex items-center gap-3">
                 <Image src="/assets/obj_icon.png" alt="" width={45} height={44} className="size-12 object-contain" />
                 <div className="min-w-0 flex-1">
-                  <h4 className="truncate text-sm uppercase text-white" style={poppins}>{t('play.objectivesUnavailable')}</h4>
-                  <p className="truncate text-[11px] uppercase text-white/60" style={poppins}>{t('play.objectivesUnavailableHint')}</p>
+                  <h4 className="truncate text-sm text-white" style={poppins}>{t('play.objectivesUnavailable')}</h4>
+                  <p className="truncate text-xs text-white/70" style={poppins}>{t('play.objectivesUnavailableHint')}</p>
                 </div>
               </div>
               <div className="mb-2.5 h-3 overflow-hidden rounded-full bg-surface-mode-trough-deep">
@@ -768,7 +766,7 @@ export function ModeSelectionScreen({
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-xs text-white" style={poppins}>0/1</span>
-                <span className="text-xs uppercase text-white" style={poppins}>{t('play.objectiveRewardCoinsAndXp')}</span>
+                <span className="text-xs text-white" style={poppins}>{t('play.objectiveRewardCoinsAndXp')}</span>
               </div>
             </Link>
           )}
@@ -782,15 +780,15 @@ export function ModeSelectionScreen({
                 key={objective.id}
                 href="/objectives"
                 className={cn(
-                  "shrink-0 w-[260px] rounded-[10px] bg-surface-mode-card p-4 transition-all hover:bg-surface-mode-card-hover md:w-[300px]",
+                  "shrink-0 w-[260px] rounded-lg bg-surface-mode-card p-4 transition-all hover:bg-surface-mode-card-hover md:w-[300px]",
                   objective.completed && "ring-1 ring-brand-green-light/30"
                 )}
               >
                 <div className="mb-3 flex items-center gap-3">
                   <Image src="/assets/obj_icon.png" alt="" width={45} height={44} className="size-12 object-contain" />
                   <div className="min-w-0 flex-1">
-                    <h4 className="truncate text-sm uppercase text-white" style={poppins}>{getI18nText(objective.title, locale)}</h4>
-                    <p className="truncate text-[11px] uppercase text-white/60" style={poppins}>{getI18nText(objective.description, locale)}</p>
+                    <h4 className="truncate text-sm text-white" style={poppins}>{getI18nText(objective.title, locale)}</h4>
+                    <p className="truncate text-xs text-white/70" style={poppins}>{getI18nText(objective.description, locale)}</p>
                   </div>
                 </div>
                 <div className="mb-2.5 h-3 overflow-hidden rounded-full bg-surface-mode-trough-deep">
@@ -798,7 +796,7 @@ export function ModeSelectionScreen({
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-white" style={poppins}>{objective.progress}/{objective.target}</span>
-                  <span className="text-xs uppercase text-white" style={poppins}>{t('play.objectiveRewardCoins', { count: objective.rewardCoins })}</span>
+                  <span className="text-xs text-white" style={poppins}>{t('play.objectiveRewardCoins', { count: objective.rewardCoins })}</span>
                 </div>
               </Link>
             );

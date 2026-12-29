@@ -16,10 +16,10 @@ export function ItemState({ item, className }: { item: BrowseItem; className?: s
   const { c, locale } = useBrowseCopy();
   if (item.equipped) return <span className={cn("flex items-center gap-1 text-brand-green-light", className)}><Check className="size-3.5" strokeWidth={3} />{c.equipped}</span>;
   if (item.quantity !== undefined && item.quantity > 0 && item.price !== null)
-    return <span className={cn("flex items-center gap-1 text-white", className)}><CoinIcon size={14} />{item.price.toLocaleString(locale)}<span className="text-white/50">· ×{item.quantity}</span></span>;
+    return <span className={cn("flex items-center gap-1 text-white", className)}><CoinIcon size={14} />{item.price.toLocaleString(locale)}<span className="text-white/70">· ×{item.quantity}</span></span>;
   if (item.owned || item.acquire === "free") return <span className={cn("flex items-center gap-1 text-white/70", className)}><Check className="size-3.5" />{c.owned}</span>;
   if (item.acquire === "earn") return <span className={cn("flex items-center gap-1 text-brand-yellow-soft", className)}><Lock className="size-3" />{c.earnOnly}</span>;
-  if (item.acquire === "cash") return <span className={cn("text-white/60", className)}>{item.cashCents ? formatUsd(item.cashCents) : ""} · {c.coinsSoon}</span>;
+  if (item.acquire === "cash") return <span className={cn("text-white/70", className)}>{item.cashCents ? formatUsd(item.cashCents) : ""} · {c.coinsSoon}</span>;
   return <span className={cn("flex items-center gap-1 text-white", className)}><CoinIcon size={14} />{item.price?.toLocaleString(locale) ?? "—"}</span>;
 }
 
@@ -66,8 +66,8 @@ export const ItemTile = memo(function ItemTile({
       data-browse-item={item.key}
       aria-pressed={selected}
       className={cn(
-        "group relative flex w-full min-w-0 flex-col overflow-hidden rounded-[12px] border bg-store-card text-left transition-colors [contain-intrinsic-size:auto_170px] [content-visibility:auto] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan",
-        selected ? "border-white/70" : "border-white/10 hover:border-white/30",
+        "group relative flex w-full min-w-0 flex-col overflow-hidden rounded-xl border bg-store-card text-left transition-colors [contain-intrinsic-size:auto_170px] [content-visibility:auto] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan",
+        selected ? "border-white/70" : "border-line hover:border-line",
         className,
       )}
     >
@@ -78,12 +78,12 @@ export const ItemTile = memo(function ItemTile({
       >
         <ItemThumb item={item} customization={customization} ghost={ghostEarn && lacking && item.acquire === "earn"} eager={eager} />
         {item.bundle && (
-          <span className="absolute bottom-1 left-1 flex items-center gap-1 rounded-full bg-black/70 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+          <span className="absolute bottom-1 left-1 flex items-center gap-1 rounded-full bg-black/70 px-1.5 py-0.5 text-xs font-bold text-white">
             <Package className="size-3" />
             {item.bundle.items.length}
           </span>
         )}
-        {unseen && <span className="absolute left-1.5 top-2 rounded-full bg-brand-yellow px-1.5 text-[9px] font-extrabold uppercase leading-[14px] text-black">{c.isNew}</span>}
+        {unseen && <span className="absolute left-1.5 top-2 rounded-full bg-brand-yellow px-1.5 text-xs font-extrabold leading-[14px] text-black">{c.isNew}</span>}
         {item.equipped && (
           <span className="absolute right-1.5 top-2 flex size-5 items-center justify-center rounded-full bg-brand-green-light text-black">
             <Check className="size-3.5" strokeWidth={3} />
@@ -91,9 +91,9 @@ export const ItemTile = memo(function ItemTile({
         )}
       </span>
       <span className={cn("flex min-w-0 flex-col gap-0.5 px-2 pb-2 pt-1.5", compact && "px-1.5 pb-1.5 pt-1")}>
-        <span className={cn("truncate font-poppins font-semibold text-white", compact ? "text-[11px]" : "text-[12px] sm:text-[13px]")}>{item.name}</span>
-        <ItemState item={item} className={cn("font-poppins font-semibold", compact ? "text-[10px]" : "text-[11px] sm:text-[12px]")} />
-        {item.bundle && !compact && <span className="truncate text-[10px] text-white/45">{fill(c.items, { n: item.bundle.items.length })}</span>}
+        <span className={cn("truncate font-poppins font-semibold text-white", compact ? "text-xs" : "text-xs sm:text-sm")}>{item.name}</span>
+        <ItemState item={item} className={cn("font-poppins font-semibold", compact ? "text-xs" : "text-xs sm:text-xs")} />
+        {item.bundle && !compact && <span className="truncate text-xs text-white/50">{fill(c.items, { n: item.bundle.items.length })}</span>}
       </span>
     </button>
   );

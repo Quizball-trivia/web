@@ -108,13 +108,13 @@ function Home({ b, open }: { b: Browse; open: (slot: SlotId, tryKey?: string) =>
         return (
           <Shelf key={s} title={slotName(s)} icon={SLOT_ICON[s]} count={s === "coins" ? String(items.length) : `${items.length} · ${fill(c.ownedCount, p)}`} onSeeAll={() => open(s)}>
             {shelf.map((i) => <ItemTile key={i.key} item={i} customization={b.look.customization} onSelect={select} onHover={onHover} selected={shownKey === i.key} unseen={i.isNew && b.seen.isUnseen(i.key)} eager compact className="w-[114px] shrink-0 snap-start sm:w-[140px]" />)}
-            <button type="button" onClick={() => open(s)} className="flex w-[90px] shrink-0 flex-col items-center justify-center gap-1 rounded-[12px] border border-dashed border-white/20 text-[12px] font-semibold text-white/70 hover:border-white/40">
+            <button type="button" onClick={() => open(s)} className="flex w-[90px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line text-xs font-semibold text-white/70 hover:border-line">
               <ChevronRight className="size-5" />{c.seeAll}
             </button>
           </Shelf>
         );
       })}
-      <p className="text-center text-[11px] text-white/35">Prototype note: same price for everyone, no timers; every item stays in the catalogue.</p>
+      <p className="text-center text-xs text-white/50">Prototype note: same price for everyone, no timers; every item stays in the catalogue.</p>
     </div>
   );
 
@@ -126,10 +126,10 @@ function Home({ b, open }: { b: Browse; open: (slot: SlotId, tryKey?: string) =>
             const Icon = SLOT_ICON[s];
             const unseen = b.unseenIn(b.bySlot.get(s) ?? []).length;
             return (
-              <button key={s} type="button" onClick={() => open(s)} className="flex h-11 w-full items-center gap-2.5 rounded-[12px] px-3 text-left text-white/75 hover:bg-white/[0.06] hover:text-white">
+              <button key={s} type="button" onClick={() => open(s)} className="flex h-11 w-full items-center gap-2.5 rounded-xl px-3 text-left text-white/70 hover:bg-line/30 hover:text-white">
                 <Icon className="size-4" />
-                <span className="flex-1 truncate font-poppins text-[14px] font-semibold">{slotName(s)}</span>
-                {unseen > 0 && <span className="rounded-full bg-brand-yellow px-1.5 text-[10px] font-extrabold text-black">{newBadge(unseen)}</span>}
+                <span className="flex-1 truncate font-poppins text-sm font-semibold">{slotName(s)}</span>
+                {unseen > 0 && <span className="rounded-full bg-brand-yellow px-1.5 text-xs font-extrabold text-black">{newBadge(unseen)}</span>}
               </button>
             );
           })}
@@ -161,11 +161,11 @@ function Shelf({ title, count, icon: Icon, onSeeAll, onMarkSeen, accent, childre
     <section>
       <div className="mb-2.5 flex items-center gap-2">
         {Icon && <Icon className="size-4 text-white/70" />}
-        <h3 className={cn("font-poppins text-[17px] font-bold text-white sm:text-[19px]", accent && "text-brand-yellow")}>{title}</h3>
-        {count && <span className="truncate text-[12px] text-white/45">{count}</span>}
-        {onMarkSeen && <button type="button" onClick={onMarkSeen} className="ml-auto shrink-0 text-[12px] font-semibold text-white/55 hover:text-white">{c.markSeen}</button>}
+        <h3 className={cn("font-poppins text-base font-bold text-white sm:text-xl", accent && "text-brand-yellow")}>{title}</h3>
+        {count && <span className="truncate text-xs text-white/50">{count}</span>}
+        {onMarkSeen && <button type="button" onClick={onMarkSeen} className="ml-auto shrink-0 text-xs font-semibold text-white/70 hover:text-white">{c.markSeen}</button>}
         {onSeeAll && (
-          <button type="button" onClick={onSeeAll} className="ml-auto flex shrink-0 items-center gap-0.5 font-poppins text-[13px] font-semibold text-brand-cyan">
+          <button type="button" onClick={onSeeAll} className="ml-auto flex shrink-0 items-center gap-0.5 font-poppins text-sm font-semibold text-white/70">
             {c.seeAll}<ChevronRight className="size-4" />
           </button>
         )}
@@ -182,24 +182,24 @@ function SetCard({ bundle, b, onSelect }: { bundle: BrowseItem; b: Browse; onSel
   const owned = children.filter((i) => i.owned).length;
   const top = [...children].sort((a, z) => RARITY_RANK[z.rarity ?? "free"] - RARITY_RANK[a.rarity ?? "free"]);
   return (
-    <button type="button" onClick={() => onSelect(bundle)} className="flex w-[230px] shrink-0 snap-start flex-col gap-2 rounded-[14px] border border-white/10 bg-store-card p-2.5 text-left hover:border-white/30">
+    <button type="button" onClick={() => onSelect(bundle)} className="flex w-[230px] shrink-0 snap-start flex-col gap-2 rounded-xl bg-store-card p-2.5 text-left hover:border-line">
       <span className="grid grid-cols-4 gap-1">
         {top.slice(0, 4).map((i) => (
-          <span key={i.key} className={cn("relative aspect-square overflow-hidden rounded-[8px] bg-white/[0.04]", !i.owned && "opacity-90")}>
+          <span key={i.key} className={cn("relative aspect-square overflow-hidden rounded-lg bg-line/30", !i.owned && "opacity-90")}>
             <ItemThumb item={i} customization={b.look.customization} />
           </span>
         ))}
       </span>
       <span className="flex items-center justify-between gap-2">
         <span className="min-w-0">
-          <span className="block truncate font-poppins text-[14px] font-bold text-white">{bundle.name}</span>
-          <span className="block text-[11px] text-white/55">{owned}/{children.length} · {c.owned.toLowerCase()}</span>
+          <span className="block truncate font-poppins text-sm font-bold text-white">{bundle.name}</span>
+          <span className="block text-xs text-white/70">{owned}/{children.length} · {c.owned.toLowerCase()}</span>
         </span>
         {bundle.price !== null && owned < children.length && (
-          <span className="flex shrink-0 items-center gap-1 font-poppins text-[13px] font-bold text-white"><CoinIcon size={14} />{bundle.price.toLocaleString(locale)}</span>
+          <span className="flex shrink-0 items-center gap-1 font-poppins text-sm font-bold text-white"><CoinIcon size={14} />{bundle.price.toLocaleString(locale)}</span>
         )}
       </span>
-      <span className="h-1 overflow-hidden rounded-full bg-white/10"><span className="block h-full bg-brand-green-light" style={{ width: `${children.length ? (owned / children.length) * 100 : 0}%` }} /></span>
+      <span className="h-1 overflow-hidden rounded-full bg-line/50"><span className="block h-full bg-brand-green-light" style={{ width: `${children.length ? (owned / children.length) * 100 : 0}%` }} /></span>
     </button>
   );
 }
@@ -217,9 +217,9 @@ export function PlainSlotPage({ b, slot, onBack }: { b: Browse; slot: SlotId; on
   return (
     <div className="flex gap-5">
       <div className="min-w-0 flex-1 space-y-3">
-        <button type="button" onClick={onBack} className="pt-2 text-[13px] font-semibold text-white/60 hover:text-white">← {c.back}</button>
-        <h2 className="font-poppins text-[22px] font-bold text-white">{slotName(slot)}</h2>
-        <p className="text-[13px] text-white/60">{c.coinsCashOff}</p>
+        <button type="button" onClick={onBack} className="pt-2 text-sm font-semibold text-white/70 hover:text-white">← {c.back}</button>
+        <h2 className="font-poppins text-xl font-bold text-white">{slotName(slot)}</h2>
+        <p className="text-sm text-white/70">{c.coinsCashOff}</p>
         <SubChips slot={slot} items={all} api={api} />
         <Grid items={list} customization={b.look.customization} selectedKey={selected} onSelect={(i) => setSelected(i.key)} isUnseen={b.seen.isUnseen} />
       </div>

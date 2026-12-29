@@ -120,7 +120,7 @@ export function WelcomeGoogleButton({
         onClick={handleVisibleClick}
         disabled={submitting}
         aria-busy={submitting}
-        className="flex h-[52px] w-full items-center justify-center rounded-[28px] bg-brand-yellow px-6 font-poppins text-sm font-semibold uppercase tracking-wide text-black shadow-none transition-colors hover:bg-brand-yellow-deep hover:shadow-none sm:h-14 sm:px-8 sm:text-base focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 disabled:opacity-70"
+        className="flex h-[52px] w-full items-center justify-center rounded-xl bg-brand-yellow px-6 font-poppins text-sm font-bold text-black shadow-none transition-colors hover:bg-brand-yellow-deep hover:shadow-none sm:h-14 sm:px-8 sm:text-base focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 disabled:opacity-70"
       >
         {submitting ? (
           <Loader2 className="size-5 animate-spin" />

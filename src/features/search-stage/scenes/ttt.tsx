@@ -259,7 +259,7 @@ function TttProp({ api, running, found, reduced, countdown }: SceneProps) {
           initial={{ scale: 0, rotate: -25 }}
           animate={{ scale: 1, rotate: 0 }}
           transition={{ type: 'spring', stiffness: 380, damping: 14, delay: 0.25 }}
-          className="grid size-[78%] place-items-center rounded-full bg-white font-poppins text-[min(6cqw,1.75rem)] font-black text-surface-page shadow-[0_10px_30px_rgba(0,0,0,.45)]"
+          className="grid size-[78%] place-items-center rounded-full bg-white font-poppins text-[min(6cqw,1.75rem)] font-black text-surface-page"
         >
           VS
         </motion.span>

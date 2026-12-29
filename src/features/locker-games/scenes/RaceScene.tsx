@@ -97,15 +97,15 @@ export function RaceScene({ items, mode, replay, onReplay }: SceneProps & { onRe
     <SceneCard game="Horserace" tagline="A race card: silks, a ball in the net, the lap of honour" translation={RACE_TRANSLATION} onReplay={onReplay} testId="race">
       <div ref={setBox} className="absolute inset-0 flex flex-col gap-3 px-3 pt-3">
         <header className="flex items-center gap-3">
-          <Brand words={["Football", "Horserace"]} className="flex-1 text-[13px] [&>span]:!text-brand-yellow" />
-          <span className="rounded-full bg-black/40 px-2.5 py-1 text-[11px] font-black text-white">ROUND 6</span>
+          <Brand words={["Football", "Horserace"]} className="flex-1 text-sm [&>span]:!text-brand-yellow" />
+          <span className="rounded-full bg-black/40 px-2.5 py-1 text-xs font-black text-white">ROUND 6</span>
         </header>
         <svg width="0" height="0" className="absolute" aria-hidden>
           <defs><SilksDef id={`${pid}s`} sig={sig} /></defs>
         </svg>
-        <section className="relative rounded-3xl bg-fut-pitch p-2 shadow-[inset_0_0_40px_rgba(0,0,0,0.35)]">
+        <section className="relative rounded-3xl bg-fut-pitch p-2">
           <div className="overflow-hidden rounded-2xl border-2 border-white/70" style={PITCH_STRIPES}>
-            <div aria-hidden className="flex border-b-2 border-white/70 text-[10px] font-black uppercase text-white/75">
+            <div aria-hidden className="flex border-b-2 border-white/70 text-xs font-black text-white/70">
               <span className="w-[5.25rem] shrink-0 border-r-2 border-white/70" />
               <span className="grid flex-1" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
                 {Array.from({ length: cols }, (_, i) => (
@@ -115,7 +115,7 @@ export function RaceScene({ items, mode, replay, onReplay }: SceneProps & { onRe
             </div>
             <ol>
               {LANES.map((lane, i) => (
-                <li key={lane.nation.id} className={cn("relative flex items-stretch border-b border-white/30 last:border-b-0", lane.mine && "bg-brand-green/30")}>
+                <li key={lane.nation.id} className={cn("relative flex items-stretch border-b border-line last:border-b-0", lane.mine && "bg-brand-green/30")}>
                   <div className="relative flex w-[5.25rem] shrink-0 items-center gap-1.5 overflow-hidden border-r-2 border-white/70 px-1.5 py-1">
                     {lane.mine && (
                       <div ref={cloth} className="absolute inset-0 origin-left" style={{ transform: "scaleX(0)" }} aria-hidden>
@@ -124,14 +124,14 @@ export function RaceScene({ items, mode, replay, onReplay }: SceneProps & { onRe
                     )}
                     <span className="relative shrink-0"><DuelAvatar size="xs" customization={lane.look} /></span>
                     <span className={cn("relative min-w-0", lane.mine && "rounded-md bg-black/70 px-1 py-0.5")}>
-                      <span className="block text-xs font-black uppercase leading-tight">{lane.nation.code}</span>
-                      {lane.mine && <span className="block text-[10px] font-bold leading-tight text-brand-yellow">You</span>}
+                      <span className="block text-xs font-black leading-tight">{lane.nation.code}</span>
+                      {lane.mine && <span className="block text-xs font-bold leading-tight text-brand-yellow">You</span>}
                     </span>
                   </div>
                   <div className="relative h-12 flex-1">
                     <div aria-hidden className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
                       {Array.from({ length: cols }, (_, k) => (
-                        <span key={k} ref={k === TARGET && lane.mine ? net : undefined} className={cn("origin-left border-r border-white/20 last:border-r-0", k === TARGET && "border-l-2 border-l-white/70")} style={k === TARGET ? GOAL_NET : undefined} />
+                        <span key={k} ref={k === TARGET && lane.mine ? net : undefined} className={cn("origin-left border-r border-line last:border-r-0", k === TARGET && "border-l-2 border-l-white/70")} style={k === TARGET ? GOAL_NET : undefined} />
                       ))}
                     </div>
                     {lane.mine && [0, 1].map((r) => (
@@ -169,11 +169,11 @@ export function RaceScene({ items, mode, replay, onReplay }: SceneProps & { onRe
         </section>
         <div className="relative h-[64px]">
           <div ref={ribbon} className="absolute inset-x-2 top-0 rounded-2xl bg-black/80 px-3 py-2 text-center" style={{ opacity: 0 }}>
-            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-white/60">Under starter&apos;s orders</p>
-            <p className="mt-0.5 text-[15px] font-black uppercase" style={{ color: c1 === "#FFFFFF" ? "#FFE500" : c1 }}>{sig.name} silks</p>
+            <p className="text-xs font-black text-white/70">Under starter&apos;s orders</p>
+            <p className="mt-0.5 text-base font-black" style={{ color: c1 === "#FFFFFF" ? "#FFE500" : c1 }}>{sig.name} silks</p>
           </div>
           <div ref={caption} className="absolute inset-x-2 top-0 rounded-2xl bg-white px-3 py-2 text-black" style={{ opacity: 0 }}>
-            <p className="text-[10px] font-black uppercase tracking-wide text-black/50">Final pick · Invented Cup</p>
+            <p className="text-xs font-black text-black/50">Final pick · Invented Cup</p>
             <p className="text-sm font-black">Most clean sheets · AUR moves</p>
           </div>
         </div>

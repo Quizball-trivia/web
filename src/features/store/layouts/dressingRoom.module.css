@@ -13,7 +13,7 @@
   flex: none;
   width: 100%;
   height: clamp(220px, 46dvh, 420px);
-  border-radius: 12px;
+  border-radius: 16px;
   background: #12264a;
 }
 

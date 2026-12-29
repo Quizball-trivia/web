@@ -18,7 +18,7 @@ import {
 import type { GameDef, RoundDef, RoundQuestion, RoundResult } from './gauntlet.types';
 
 // Fully transparent lobby card — content sits directly on the backdrop.
-const card = 'rounded-[24px]';
+const card = 'rounded-xl';
 
 function Cta({
   children,
@@ -34,10 +34,10 @@ function Cta({
       type="button"
       whileTap={{ scale: 0.97 }}
       onClick={onClick}
-      className={`flex h-13 w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 font-poppins text-base font-black uppercase tracking-wide transition-colors ${
+      className={`flex h-13 w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 font-poppins text-base font-black transition-colors ${
         secondary
-          ? 'border-2 border-white/15 text-white/80 hover:bg-white/5'
-          : 'bg-brand-green text-white hover:bg-brand-green/90'
+          ? 'border-2 border-line text-white/70 hover:bg-line/30'
+          : 'bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep'
       }`}
     >
       {children}
@@ -77,23 +77,23 @@ export function GauntletLobby({
     <div className="mx-auto flex min-h-[80vh] w-full max-w-md flex-col items-center justify-center px-4 py-14 text-center">
       {/* Single solid card — the lobby sits over the patterned page background,
           so one surface keeps the hierarchy readable instead of loose text. */}
-      <div className={`w-full overflow-hidden ${card} bg-brand-blue shadow-[0_18px_60px_rgba(22,69,255,0.35)]`}>
+      <div className={`w-full overflow-hidden ${card} bg-surface `}>
         <div className="px-5 pt-6">
-          <div className="font-poppins text-[11px] font-black uppercase tracking-[0.28em] text-brand-gold">
+          <div className="font-poppins text-xs font-black text-brand-gold">
             {t('weekendLeague.gLobbyKicker')}
           </div>
-          <h1 className="mt-2 font-poppins text-4xl font-black uppercase leading-none text-white" style={poppins}>
+          <h1 className="mt-2 font-poppins text-4xl font-black leading-none text-white" style={poppins}>
             {t('weekendLeague.title')}
           </h1>
           {registered > 0 && (
-            <div className="mt-3 flex items-center justify-center gap-1.5 font-poppins text-[13px] font-semibold text-white/70">
+            <div className="mt-3 flex items-center justify-center gap-1.5 font-poppins text-sm font-semibold text-white/70">
               <Users className="size-4" /> {t('weekendLeague.gPlayersCount', { count: registered })}
             </div>
           )}
         </div>
 
         <div className="mt-5 px-5">
-          <div className="font-poppins text-[13px] font-black uppercase tracking-wide text-white">
+          <div className="font-poppins text-sm font-black text-white">
             {t('weekendLeague.gFormatDynamic', { finalists: games[2].advance })}
           </div>
           {/* Cut wording is field-size independent (÷3, ÷2, top-N final — see
@@ -101,8 +101,8 @@ export function GauntletLobby({
           <div className="mt-3 grid grid-cols-3 gap-2">
             {games.map((g) => (
               <div key={g.index} className="rounded-xl bg-black/20 px-2 py-2.5">
-                <div className="font-poppins text-[10px] font-black uppercase text-white/60">{t('weekendLeague.gGameN', { n: g.index + 1 })}</div>
-                <div className="mt-0.5 font-poppins text-[13px] font-black text-white" style={poppins}>
+                <div className="font-poppins text-xs font-black text-white/70">{t('weekendLeague.gGameN', { n: g.index + 1 })}</div>
+                <div className="mt-0.5 font-poppins text-sm font-black text-white" style={poppins}>
                   {g.index === 0 && t('weekendLeague.gCutGame1')}
                   {g.index === 1 && t('weekendLeague.gCutGame2')}
                   {g.index === 2 && t('weekendLeague.gCutGame3', { n: g.advance })}
@@ -110,15 +110,15 @@ export function GauntletLobby({
               </div>
             ))}
           </div>
-          <div className="mt-3 font-poppins text-[12px] font-semibold text-brand-gold">
+          <div className="mt-3 font-poppins text-xs font-semibold text-brand-gold">
             <Trophy className="mr-1 inline size-4 align-[-2px]" strokeWidth={2.5} />
             {t('weekendLeague.championWinsLabel')} {t(prizes.championRewardKey)}
           </div>
         </div>
 
         {kickoffMs != null && (
-          <div className="mt-5 border-t border-white/10 px-5 pt-4">
-            <div className="mb-2 font-poppins text-[13px] font-black uppercase tracking-widest text-white/80">
+          <div className="mt-5 border-t border-line px-5 pt-4">
+            <div className="mb-2 font-poppins text-sm font-black text-white/70">
               {t('weekendLeague.gGameStartsIn', { n: 1 })}
             </div>
             {/* LeagueCountdown's root is a plain flex row (no justify), so it
@@ -169,13 +169,13 @@ export function GameIntro({
         transition={{ type: 'spring', stiffness: 200, damping: 18 }}
         // Solid card: the intro sits over the live question screen, so it needs
         // its own surface to stay readable.
-        className="w-full max-w-sm overflow-hidden rounded-[28px] bg-brand-blue shadow-[0_18px_60px_rgba(22,69,255,0.35)]"
+        className="w-full max-w-sm overflow-hidden rounded-xl bg-surface"
       >
         <div className="px-6 pb-4 pt-6 text-center">
-          <div className="font-poppins text-[11px] font-black uppercase tracking-[0.3em] text-white/60">
+          <div className="font-poppins text-xs font-black text-white/70">
             {t('weekendLeague.gLobbyKicker')}
           </div>
-          <div className="mt-1 font-poppins text-5xl font-black uppercase italic leading-none text-white" style={poppins}>
+          <div className="mt-1 font-poppins text-5xl font-black italic leading-none text-white" style={poppins}>
             {t('weekendLeague.gGameN', { n: game.index + 1 })}
           </div>
         </div>
@@ -203,7 +203,7 @@ export function GameIntro({
       <button
         type="button"
         onClick={onDone}
-        className="mt-8 font-poppins text-[12px] font-bold uppercase tracking-widest text-white/40 hover:text-white"
+        className="mt-8 font-poppins text-xs font-bold text-white/50 hover:text-white"
       >
         {t('weekendLeague.gSkip')}
       </button>
@@ -215,7 +215,7 @@ export function GameIntro({
 function Stat({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="flex items-center justify-between py-2">
-      <span className="font-poppins text-[12px] font-black uppercase tracking-wide text-white/70">
+      <span className="font-poppins text-xs font-black text-white/70">
         {label}
       </span>
       <span
@@ -275,7 +275,7 @@ export function AnswerReveal({
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 16 }}
         className={`flex size-20 items-center justify-center rounded-full ${
-          result.correct ? 'bg-brand-green text-white' : 'bg-brand-red-soft text-white'
+          result.correct ? 'bg-brand-green text-play-ink' : 'bg-brand-red-soft text-play-ink'
         }`}
       >
         {result.correct ? <Check className="size-11" strokeWidth={3} /> : <span className="font-poppins text-4xl font-black">✕</span>}
@@ -293,11 +293,11 @@ export function AnswerReveal({
         </motion.div>
       ) : (
         <>
-          <div className="mt-5 font-poppins text-3xl font-black uppercase text-brand-red-soft" style={poppins}>
+          <div className="mt-5 font-poppins text-3xl font-black text-brand-red-soft" style={poppins}>
             {t('weekendLeague.gWrong')}
           </div>
           {answerText && (
-            <div className="mt-2 font-poppins text-xl font-black uppercase text-brand-green-light" style={poppins}>
+            <div className="mt-2 font-poppins text-xl font-black text-brand-green-light" style={poppins}>
               {answerText}
             </div>
           )}
@@ -305,7 +305,7 @@ export function AnswerReveal({
       )}
 
       {dist.correctPct != null && (
-        <div className="mt-4 font-poppins text-[12px] font-bold uppercase tracking-wide text-white/40">
+        <div className="mt-4 font-poppins text-xs font-bold text-white/50">
           {t('weekendLeague.gAnsweredCorrectly', { pct: dist.correctPct })}
         </div>
       )}
@@ -353,20 +353,20 @@ export function EliminationReveal({
         initial={{ opacity: 0, scale: 0.9, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 200, damping: 18 }}
-        className="w-full max-w-sm rounded-[28px] bg-brand-yellow px-6 py-8 text-black shadow-[0_18px_60px_rgba(255,229,0,0.28)]"
+        className="w-full max-w-sm rounded-xl bg-brand-yellow px-6 py-8 text-black"
       >
         {phase === 'calc' ? (
           <motion.div
             animate={{ opacity: [0.45, 1, 0.45] }}
             transition={{ duration: 1.1, repeat: Infinity }}
-            className="font-poppins text-2xl font-black uppercase tracking-[0.2em]"
+            className="font-poppins text-2xl font-black"
             style={poppins}
           >
             {t('weekendLeague.gCalculating')}
           </motion.div>
         ) : (
           <>
-            <div className="font-poppins text-[12px] font-black uppercase tracking-widest text-black/55">
+            <div className="font-poppins text-xs font-black text-black/55">
               {t('weekendLeague.gGameComplete', { n: game.index + 1 })}
             </div>
             <motion.div
@@ -378,14 +378,14 @@ export function EliminationReveal({
             >
               {steps[stepIndex]}
             </motion.div>
-            <div className="mt-2 font-poppins text-[13px] font-black uppercase tracking-wide text-black/60">
+            <div className="mt-2 font-poppins text-sm font-black text-black/60">
               {t('weekendLeague.gPlayersWord')}
             </div>
             {stepIndex === steps.length - 1 && (
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-4 font-poppins text-lg font-black uppercase leading-snug"
+                className="mt-4 font-poppins text-lg font-black leading-snug"
               >
                 {noCut
                   ? t('weekendLeague.gNoEliminations')
@@ -442,7 +442,7 @@ export function GameResult({
         >
           <Trophy className="size-10" />
         </motion.div>
-        <div className="mt-4 font-poppins text-4xl font-black uppercase text-brand-gold" style={poppins}>
+        <div className="mt-4 font-poppins text-4xl font-black text-brand-gold" style={poppins}>
           {t('weekendLeague.gInFinal')}
         </div>
         {finalRank != null && (
@@ -450,7 +450,7 @@ export function GameResult({
             {t('weekendLeague.gOfCount', { r: finalRank, n: game.players })}
           </div>
         )}
-        <div className="mt-4 space-y-1 font-poppins text-[13px] font-black uppercase tracking-wide text-white/60">
+        <div className="mt-4 space-y-1 font-poppins text-sm font-black text-white/70">
           <div>{t('weekendLeague.gSunday', { when: formatStageWhen(kickoff.finalMs, locale, timeZone) })}</div>
           <div>{t('weekendLeague.gFinalists', { n: game.advance })}</div>
           <div className="flex items-center justify-center gap-1.5 text-brand-gold">
@@ -473,11 +473,11 @@ export function GameResult({
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 240, damping: 14 }}
-          className="flex size-18 items-center justify-center rounded-full bg-brand-green text-white"
+          className="flex size-18 items-center justify-center rounded-full bg-brand-green text-play-ink"
         >
           <Check className="size-10" strokeWidth={3} />
         </motion.div>
-        <div className="mt-4 font-poppins text-4xl font-black uppercase text-brand-green-light" style={poppins}>
+        <div className="mt-4 font-poppins text-4xl font-black text-brand-green-light" style={poppins}>
           {t('weekendLeague.gSurvived')}
         </div>
         {finalRank != null && (
@@ -486,7 +486,7 @@ export function GameResult({
           </div>
         )}
         {game.advance > 0 && (
-          <div className="mt-3 font-poppins text-[13px] font-black uppercase tracking-wide text-white/55">
+          <div className="mt-3 font-poppins text-sm font-black text-white/70">
             {t('weekendLeague.gAdvanceCount', { n: game.advance })}
           </div>
         )}
@@ -504,7 +504,7 @@ export function GameResult({
       : t('weekendLeague.gTopAdvanced', { n: game.advance });
   return (
     <div className="mx-auto flex min-h-[80vh] w-full max-w-xl flex-col items-center justify-center px-4 text-center">
-      <div className="font-poppins text-4xl font-black uppercase text-white" style={poppins}>
+      <div className="font-poppins text-4xl font-black text-white" style={poppins}>
         {isLastGame ? t('weekendLeague.gSoClose') : t('weekendLeague.gEliminated')}
       </div>
 
@@ -513,11 +513,11 @@ export function GameResult({
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 220, damping: 20, delay: 0.1 }}
-        className="mt-5 w-full max-w-sm rounded-[24px] bg-brand-blue px-5 py-4 shadow-[0_18px_60px_rgba(22,69,255,0.3)]"
+        className="mt-5 w-full max-w-sm rounded-xl bg-raised px-5 py-4"
       >
         {finalRank != null && (
           <div className="flex items-baseline justify-between">
-            <span className="font-poppins text-[12px] font-black uppercase tracking-wide text-white/60">
+            <span className="font-poppins text-xs font-black text-white/70">
               {t('weekendLeague.gPlaceLabel')}
             </span>
             <span className="font-poppins text-3xl font-black tabular-nums text-white" style={poppins}>
@@ -526,7 +526,7 @@ export function GameResult({
           </div>
         )}
         <div className="mt-2 flex items-baseline justify-between">
-          <span className="font-poppins text-[12px] font-black uppercase tracking-wide text-white/60">
+          <span className="font-poppins text-xs font-black text-white/70">
             {t('weekendLeague.gTotalScore')}
           </span>
           <span className="font-poppins text-xl font-black tabular-nums text-brand-yellow" style={poppins}>
@@ -535,17 +535,17 @@ export function GameResult({
         </div>
         {bestRound && (
           <div className="mt-2 flex items-baseline justify-between gap-3">
-            <span className="font-poppins text-[12px] font-black uppercase tracking-wide text-white/60">
+            <span className="font-poppins text-xs font-black text-white/70">
               {t('weekendLeague.gBestRoundLabel')}
             </span>
-            <span className="truncate font-poppins text-[13px] font-black uppercase text-white">
+            <span className="truncate font-poppins text-sm font-black text-white">
               {t(ROUND_LABEL_KEYS[ROUNDS[bestRound.round].type])}
               <span className="ml-1.5 text-brand-yellow">+{bestRound.points}</span>
             </span>
           </div>
         )}
         {missedBy && (
-          <div className="mt-3 border-t border-white/20 pt-3 font-poppins text-[12px] font-bold uppercase tracking-wide text-white/60">
+          <div className="mt-3 border-t border-line pt-3 font-poppins text-xs font-bold text-white/70">
             {missedBy}
           </div>
         )}
@@ -589,11 +589,11 @@ export function ChampionScreen({
         initial={{ scale: 0, rotate: -15 }}
         animate={{ scale: 1, rotate: 0 }}
         transition={{ type: 'spring', stiffness: 200, damping: 12 }}
-        className={champion ? 'text-brand-gold' : 'text-white/35'}
+        className={champion ? 'text-brand-gold' : 'text-white/50'}
       >
         <Crown className="size-16" strokeWidth={2} fill="currentColor" />
       </motion.div>
-      <div className="mt-4 font-poppins text-4xl font-black uppercase text-brand-gold" style={poppins}>
+      <div className="mt-4 font-poppins text-4xl font-black text-brand-gold" style={poppins}>
         {champion ? t('weekendLeague.gChampionTitle') : t('weekendLeague.gFinalDoneTitle')}
       </div>
       {!champion && finalRank != null && (
@@ -601,7 +601,7 @@ export function ChampionScreen({
           {t('weekendLeague.gYouFinished', { r: finalRank })}
         </div>
       )}
-      <div className="mt-2 font-poppins text-[13px] font-black uppercase tracking-wide text-white/55">
+      <div className="mt-2 font-poppins text-sm font-black text-white/70">
         {t('weekendLeague.gTotalScore')} <span className="tabular-nums text-white">{score}</span>
       </div>
       {rewards}
@@ -609,7 +609,7 @@ export function ChampionScreen({
       <button
         type="button"
         onClick={onExit}
-        className="mx-auto mt-6 flex h-12 items-center justify-center rounded-2xl bg-white/10 px-8 font-poppins text-sm font-black uppercase text-white hover:bg-white/15"
+        className="mx-auto mt-6 flex h-12 items-center justify-center rounded-2xl bg-line/50 px-8 font-poppins text-sm font-black text-white hover:bg-line/80"
       >
         {t('weekendLeague.gContinue')}
       </button>
@@ -673,7 +673,7 @@ export function BreakScreen({
 
   return (
     <div className="mx-auto flex min-h-[80vh] w-full max-w-xl flex-col items-center justify-center px-4 text-center">
-      <div className="font-poppins text-[12px] font-black uppercase tracking-widest text-white/70">
+      <div className="font-poppins text-xs font-black text-white/70">
         {t('weekendLeague.gGameComplete', { n: game.index + 1 })}
       </div>
       {/* Rank as a number to spot, then the two stats as separate chips — the
@@ -682,7 +682,7 @@ export function BreakScreen({
         // Stacked, not inline: a small Georgian label never sits cleanly on the
         // baseline of a 5xl numeral.
         <div className="mt-2 flex flex-col items-center">
-          <span className="font-poppins text-[12px] font-black uppercase tracking-widest text-white/70">
+          <span className="font-poppins text-xs font-black text-white/70">
             {t('weekendLeague.gPlaceLabel')}
           </span>
           <span className="mt-0.5 font-poppins text-6xl font-black leading-none tabular-nums text-brand-yellow" style={poppins}>
@@ -691,21 +691,21 @@ export function BreakScreen({
         </div>
       )}
       <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-        <span className="rounded-xl bg-white/[0.07] px-3 py-1.5 font-poppins text-[13px] font-black uppercase tracking-wide text-white">
+        <span className="rounded-xl bg-line/50 px-3 py-1.5 font-poppins text-sm font-black text-white">
           {t('weekendLeague.gTotalScore')}{' '}
           <span className="tabular-nums text-brand-yellow">{score}</span>
         </span>
         {bestRound != null && (
-          <span className="rounded-xl bg-white/[0.07] px-3 py-1.5 font-poppins text-[13px] font-black uppercase tracking-wide text-white">
+          <span className="rounded-xl bg-line/50 px-3 py-1.5 font-poppins text-sm font-black text-white">
             {t(ROUND_LABEL_KEYS[ROUNDS[bestRound.round].type])}{' '}
             <span className="text-brand-green-light">+{bestRound.points}</span>
           </span>
         )}
       </div>
 
-      <div className="mt-5 w-full rounded-[24px] border-2 border-white/10 p-5">
+      <div className="mt-5 w-full rounded-xl border-2 border-line p-5">
         {next != null && next.players > 0 && (
-          <div className="mx-auto max-w-md font-poppins text-[15px] font-black uppercase leading-snug tracking-wide text-white/70">
+          <div className="mx-auto max-w-md font-poppins text-base font-black leading-snug text-white/70">
             {t('weekendLeague.gPlayersRemain', {
               count: next.players,
               advance: next.advance,
@@ -713,7 +713,7 @@ export function BreakScreen({
             })}
           </div>
         )}
-        <div className="mt-4 font-poppins text-[13px] font-black uppercase tracking-widest text-white">
+        <div className="mt-4 font-poppins text-sm font-black text-white">
           {game.index + 1 < games.length
             ? t('weekendLeague.gGameStartsIn', { n: game.index + 2 })
             : t('weekendLeague.gFinalWord')}
@@ -723,7 +723,7 @@ export function BreakScreen({
             {mm}:{ss}
           </div>
         ) : (
-          <div className="mt-1 animate-pulse font-poppins text-xl font-black uppercase tracking-widest text-brand-yellow" style={poppins}>
+          <div className="mt-1 animate-pulse font-poppins text-xl font-black text-brand-yellow" style={poppins}>
             {t('weekendLeague.startingNow')}
           </div>
         )}
@@ -737,8 +737,8 @@ export function BreakScreen({
           return (
             <div
               key={g.index}
-              className={`flex items-center justify-between rounded-xl px-4 py-2 font-poppins text-[12px] font-black uppercase ${
-                done ? 'bg-brand-green/12 text-brand-green-light' : isNext ? 'bg-brand-yellow/10 text-brand-yellow' : 'bg-white/5 text-white/35'
+              className={`flex items-center justify-between rounded-xl px-4 py-2 font-poppins text-xs font-black ${
+                done ? 'bg-brand-green/12 text-brand-green-light' : isNext ? 'bg-brand-yellow/10 text-brand-yellow' : 'bg-line/30 text-white/50'
               }`}
             >
               <span>{t('weekendLeague.gGameN', { n: g.index + 1 })}</span>
@@ -746,7 +746,7 @@ export function BreakScreen({
             </div>
           );
         })}
-        <div className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-2 font-poppins text-[12px] font-black uppercase text-white/35">
+        <div className="flex items-center justify-between rounded-xl bg-line/30 px-4 py-2 font-poppins text-xs font-black text-white/50">
           <span>{t('weekendLeague.gFinalWord')}</span>
           <span>{t('weekendLeague.gLocked')}</span>
         </div>
@@ -758,7 +758,7 @@ export function BreakScreen({
         <button
           type="button"
           onClick={onDone}
-          className="mt-6 font-poppins text-[12px] font-bold uppercase tracking-widest text-white/40 hover:text-white"
+          className="mt-6 font-poppins text-xs font-bold text-white/50 hover:text-white"
         >
           {t('weekendLeague.gSkipBreak')}
         </button>

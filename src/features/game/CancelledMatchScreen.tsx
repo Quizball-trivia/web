@@ -20,7 +20,7 @@ export function CancelledMatchScreen({
         <div className="mx-auto mb-8 flex size-20 items-center justify-center rounded-full bg-brand-yellow text-surface-page">
           <Ban className="size-10" aria-hidden="true" strokeWidth={2.25} />
         </div>
-        <p className="mb-3 text-sm font-bold uppercase tracking-[0.2em] text-brand-yellow">
+        <p className="mb-3 text-sm font-bold text-brand-yellow">
           {t("matchCancelled.eyebrow")}
         </p>
         <h1 id="cancelled-match-title" className="text-3xl font-extrabold text-white sm:text-4xl">
@@ -33,7 +33,7 @@ export function CancelledMatchScreen({
           <button
             type="button"
             onClick={onPlayAgain}
-            className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-green px-6 text-base font-extrabold text-white transition-colors hover:bg-brand-green-deep focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-green/35"
+            className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-yellow px-6 text-base font-extrabold text-play-ink transition-colors hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-green/35"
           >
             <RotateCcw className="size-5" aria-hidden="true" />
             {t("matchCancelled.playAgain")}
@@ -41,7 +41,7 @@ export function CancelledMatchScreen({
           <button
             type="button"
             onClick={onReturnToPlay}
-            className="min-h-12 w-full rounded-xl px-6 text-sm font-bold text-brand-slate-light transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/15"
+            className="min-h-12 w-full rounded-xl px-6 text-sm font-bold text-brand-slate-light transition-colors hover:bg-line/30 hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-line"
           >
             {t("matchCancelled.returnToPlay")}
           </button>

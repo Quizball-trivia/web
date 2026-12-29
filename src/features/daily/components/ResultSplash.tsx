@@ -43,7 +43,7 @@ export function ResultSplash({
   const { t } = useLocale();
   const correct = verdict === "correct";
   const isLeft = from === "left";
-  const color = correct ? (tone === "ranked" ? "#FFE500" : "#58CC02") : "#FB3101";
+  const color = correct ? (tone === "ranked" ? "#FFE500" : "#4BC81E") : "#FF6660";
   const label = forcePoints && points != null
     ? `+${points}`
     : correct
@@ -77,9 +77,8 @@ export function ResultSplash({
             style={{
               color,
               fontFamily: "'Poppins', sans-serif",
-              fontWeight: 900,
+              fontWeight: 700,
               fontSize: "clamp(36px, 5vw, 64px)",
-              textTransform: "uppercase",
               WebkitTextStroke: "2px #000000",
               paintOrder: "stroke fill",
               whiteSpace: "nowrap",

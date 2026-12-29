@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 /** Every engine lives in one client chunk that is fetched only when a visitor presses Play. */
-const DemoModeView = dynamic(() => import("@/features/demos/DemoModeView").then((m) => m.DemoModeView), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
+const DemoModeView = dynamic(() => import("@/features/demos/DemoModeView").then((m) => m.DemoModeView), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
 
 /** Engines that render their own way out ("Skip training"); the layer hides its exit control for them. */
 export const SELF_EXITING_ENGINES = new Set(["match", "auction", "mini-football-grid"]);
@@ -77,7 +77,7 @@ export function PracticeLayer({ title, exitLabel, onExit, exitControl = true, ex
           ref={exitRef}
           type="button"
           onClick={onExit}
-          className="fixed right-3 top-3 z-[120] inline-flex h-9 items-center gap-1 rounded-full bg-black/60 px-3 text-xs font-bold uppercase tracking-wide text-white backdrop-blur-sm hover:bg-black/80"
+          className="fixed right-3 top-3 z-[120] inline-flex h-9 items-center gap-1 rounded-full bg-black/60 px-3 text-xs font-bold text-white backdrop-blur-sm hover:bg-black/80"
         >
           <X className="size-4" /> {exitLabel}
         </button>

@@ -102,14 +102,14 @@ export function PassChain({ backHref }: { backHref?: string } = {}) {
       backHref={backHref}
       title={t('Pass Chain')}
       subtitle={t('Link the two players through shared clubs')}
-      accent="#1CB0F6"
-      headerRight={<StatPill label={t('Points')} value={points.toLocaleString()} color="#1CB0F6" />}
+      accent="#7FA4FF"
+      headerRight={<StatPill label={t('Points')} value={points.toLocaleString()} color="#7FA4FF" />}
     >
-      <div className="mt-2 flex items-center justify-between rounded-2xl border border-white/[0.08] bg-surface-card/50 px-4 py-2.5">
-        <span className="font-poppins text-xs font-semibold text-white/50">
+      <div className="mt-2 flex items-center justify-between rounded-2xl bg-surface-card/50 px-4 py-2.5">
+        <span className="font-poppins text-xs font-semibold text-white/70">
           {t('Fewer links score higher')}
         </span>
-        <span className="font-poppins text-xs font-black uppercase tracking-wide text-brand-cyan">
+        <span className="font-poppins text-xs font-black text-white/70">
           {par === Infinity ? t('Par —') : t('Par {par} links', { par })}
         </span>
       </div>
@@ -151,27 +151,27 @@ export function PassChain({ backHref }: { backHref?: string } = {}) {
                 placeholder={t('Who links to {name}?', { name: (chain.length ? chain[chain.length - 1].player : start).name.split(' ').slice(-1)[0] })}
                 autoComplete="off"
                 spellCheck={false}
-                className="h-14 w-full rounded-2xl border-2 border-white/10 bg-surface-input px-4 font-poppins text-base font-bold text-white outline-none placeholder:text-white/30 focus:border-brand-cyan/60"
+                className="h-14 w-full rounded-2xl border-2 border-line bg-raised px-4 font-poppins text-base font-bold text-white outline-none placeholder:text-white/50 focus:border-brand-cyan/60"
               />
-              <button type="button" onClick={submit} className="flex h-14 shrink-0 items-center rounded-2xl bg-brand-cyan px-5 font-poppins text-base font-black uppercase text-white">
+              <button type="button" onClick={submit} className="flex h-14 shrink-0 items-center rounded-2xl bg-raised px-5 font-poppins text-base font-black text-white">
                 {t('Add')}
               </button>
             </div>
             <div className="flex min-h-[20px] items-center justify-between">
               <span className="font-poppins text-xs font-bold text-brand-red">{error ?? ''}</span>
-              <button type="button" onClick={resetPuzzle} className="flex items-center gap-1 font-poppins text-[11px] font-black uppercase text-white/40 hover:text-white/70">
+              <button type="button" onClick={resetPuzzle} className="flex items-center gap-1 font-poppins text-xs font-black text-white/50 hover:text-white/70">
                 <RefreshCw className="size-3" /> {t('Reset')}
               </button>
             </div>
           </div>
         ) : (
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
-            <div className="rounded-2xl border-2 border-brand-green/40 bg-brand-green/10 p-4 text-center">
-              <div className="flex items-center justify-center gap-2 font-poppins text-lg font-black uppercase text-brand-green">
+            <div className="rounded-2xl bg-raised p-4 text-center">
+              <div className="flex items-center justify-center gap-2 font-poppins text-lg font-black text-brand-green">
                 <Check className="size-5" /> {t('Linked!')}
               </div>
               {lastScore && (
-                <div className="mt-2 flex items-center justify-center gap-3 font-poppins text-xs font-bold text-white/60">
+                <div className="mt-2 flex items-center justify-center gap-3 font-poppins text-xs font-bold text-white/70">
                   <span>{t('{n} links', { n: lastScore.links })}</span>
                   {lastScore.links === lastScore.par ? (
                     <span className="rounded-full bg-brand-yellow/15 px-2 py-1 text-brand-yellow">{t('Par — perfect!')}</span>
@@ -182,7 +182,7 @@ export function PassChain({ backHref }: { backHref?: string } = {}) {
                 </div>
               )}
             </div>
-            <button type="button" onClick={nextPuzzle} className="h-14 w-full rounded-2xl bg-brand-cyan font-poppins text-lg font-black uppercase tracking-wide text-white">
+            <button type="button" onClick={nextPuzzle} className="h-14 w-full rounded-2xl bg-raised font-poppins text-lg font-black text-white">
               {t('Next chain')}
             </button>
           </motion.div>
@@ -195,9 +195,9 @@ export function PassChain({ backHref }: { backHref?: string } = {}) {
 function ChainNode({ player, tone }: { player: ChainPlayer; tone: 'start' | 'mid' | 'end' | 'end-done' }) {
   const t = useMiniT();
   const styles: Record<string, string> = {
-    start: 'border-brand-yellow bg-brand-yellow/10 text-brand-yellow',
+    start: 'border-white bg-raised text-white',
     mid: 'border-brand-cyan bg-brand-cyan/10 text-brand-cyan',
-    end: 'border-white/15 bg-white/[0.03] text-white/35',
+    end: 'border-line bg-line/30 text-white/50',
     'end-done': 'border-brand-green bg-brand-green/10 text-brand-green',
   };
   return (
@@ -207,7 +207,7 @@ function ChainNode({ player, tone }: { player: ChainPlayer; tone: 'start' | 'mid
       </span>
       <div className="min-w-0">
         <div className="whitespace-normal [overflow-wrap:anywhere] font-poppins text-sm font-black text-white">{player.name}</div>
-        <div className="whitespace-normal [overflow-wrap:anywhere] font-poppins text-[10px] font-semibold text-white/40">
+        <div className="whitespace-normal [overflow-wrap:anywhere] font-poppins text-xs font-semibold text-white/50">
           {tone === 'start' ? t('START') : tone === 'end' || tone === 'end-done' ? t('TARGET') : player.clubs.slice(0, 3).join(' · ')}
         </div>
       </div>
@@ -218,17 +218,17 @@ function ChainNode({ player, tone }: { player: ChainPlayer; tone: 'start' | 'mid
 function Connector({ club, pending }: { club: string | null; pending?: boolean }) {
   return (
     <div className="flex flex-col items-center py-1">
-      <div className="h-3 w-0.5 bg-white/15" />
+      <div className="h-3 w-0.5 bg-line/80" />
       {club ? (
-        <span className="rounded-full bg-white/[0.08] px-2.5 py-1 font-poppins text-[10px] font-black uppercase tracking-wide text-white/70">
+        <span className="rounded-full bg-line/50 px-2.5 py-1 font-poppins text-xs font-black text-white/70">
           {club}
         </span>
       ) : (
-        <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-poppins text-[10px] font-black uppercase ${pending ? 'bg-white/[0.04] text-white/30' : 'bg-white/[0.08] text-white/70'}`}>
+        <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-poppins text-xs font-black ${pending ? 'bg-line/30 text-white/50' : 'bg-line/50 text-white/70'}`}>
           <ArrowDown className="size-3" /> ?
         </span>
       )}
-      <div className="h-3 w-0.5 bg-white/15" />
+      <div className="h-3 w-0.5 bg-line/80" />
     </div>
   );
 }

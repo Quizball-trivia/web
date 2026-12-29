@@ -42,11 +42,11 @@ export function OddsBoard({ backHref }: { backHref?: string } = {}) {
       backHref={backHref}
       title={t('Odds Board')}
       subtitle={t('Every answer is a market — back your call')}
-      accent="#1CB0F6"
-      headerRight={<StatPill label={t('Points')} value={points.toLocaleString()} color="#1CB0F6" />}
+      accent="#7FA4FF"
+      headerRight={<StatPill label={t('Points')} value={points.toLocaleString()} color="#7FA4FF" />}
     >
-      <div className="mt-2 rounded-2xl border border-white/[0.08] bg-surface-card/60 p-4">
-        <div className="mb-1 font-poppins text-[10px] font-black uppercase tracking-wider text-brand-cyan">{t('Market {n}', { n: qi % oddsQuestions.length + 1 })}</div>
+      <div className="mt-2 rounded-2xl bg-surface-card/60 p-4">
+        <div className="mb-1 font-poppins text-xs font-black text-white/70">{t('Market {n}', { n: qi % oddsQuestions.length + 1 })}</div>
         <p className="[overflow-wrap:anywhere] font-poppins text-base font-bold leading-snug text-white">{q.q}</p>
       </div>
 
@@ -64,25 +64,25 @@ export function OddsBoard({ backHref }: { backHref?: string } = {}) {
               onClick={() => setPick(i)}
               className={`flex w-full items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left transition-colors ${
                 state === 'idle'
-                  ? 'border-white/10 bg-white/[0.03] hover:border-brand-cyan/50'
+                  ? 'border-line bg-line/30 hover:border-brand-cyan/50'
                   : state === 'picked'
                     ? 'border-brand-cyan bg-brand-cyan/10'
                     : state === 'correct'
                       ? 'border-brand-green bg-brand-green/15'
                       : state === 'wrong'
                         ? 'border-brand-red bg-brand-red/15'
-                        : 'border-white/5 bg-white/[0.02] opacity-45'
+                        : 'border-line bg-line/30 opacity-45'
               }`}
             >
               <div className="min-w-0 flex-1">
                 <div className="whitespace-normal [overflow-wrap:anywhere] leading-snug font-poppins text-sm font-black text-white">{o.text}</div>
-                <div className="font-poppins text-[10px] font-semibold text-white/40">{t('{pct}% implied', { pct: impliedPct(o.odds) })}</div>
+                <div className="font-poppins text-xs font-semibold text-white/50">{t('{pct}% implied', { pct: impliedPct(o.odds) })}</div>
               </div>
               {state === 'correct' && <Check className="size-4 shrink-0 text-brand-green" />}
               {state === 'wrong' && <X className="size-4 shrink-0 text-brand-red" />}
               <span
                 className={`shrink-0 rounded-lg px-2.5 py-1.5 font-poppins text-base font-black tabular-nums ${
-                  o.odds >= 5 ? 'bg-brand-orange/15 text-brand-orange' : o.odds >= 2.5 ? 'bg-brand-cyan/15 text-brand-cyan' : 'bg-white/[0.06] text-white/70'
+                  o.odds >= 5 ? 'bg-brand-orange/15 text-brand-orange' : o.odds >= 2.5 ? 'bg-brand-cyan/15 text-brand-cyan' : 'bg-line/30 text-white/70'
                 }`}
               >
                 {formatOdds(o.odds)}
@@ -98,10 +98,10 @@ export function OddsBoard({ backHref }: { backHref?: string } = {}) {
           {!revealed ? (
             <motion.div key="stake" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="font-poppins text-xs font-black uppercase tracking-wide text-white/50">{t('Your stake')}</span>
+                <span className="font-poppins text-xs font-black text-white/70">{t('Your stake')}</span>
                 {pick !== null && (
-                  <span className="font-poppins text-xs font-bold text-white/50">
-                    {t('returns')} <span className="font-black text-brand-cyan">{money(payout)}</span>
+                  <span className="font-poppins text-xs font-bold text-white/70">
+                    {t('returns')} <span className="font-black text-white/70">{money(payout)}</span>
                   </span>
                 )}
               </div>
@@ -113,7 +113,7 @@ export function OddsBoard({ backHref }: { backHref?: string } = {}) {
                     onClick={() => setStake(s)}
                     disabled={s > points}
                     className={`rounded-2xl border-2 py-3 font-poppins text-lg font-black tabular-nums transition-colors disabled:opacity-30 ${
-                      stake === s ? 'border-brand-cyan bg-brand-cyan/10 text-brand-cyan' : 'border-white/10 bg-white/[0.03] text-white'
+                      stake === s ? 'border-brand-cyan bg-brand-cyan/10 text-brand-cyan' : 'border-line bg-line/30 text-white'
                     }`}
                   >
                     {s}
@@ -124,7 +124,7 @@ export function OddsBoard({ backHref }: { backHref?: string } = {}) {
                 type="button"
                 onClick={place}
                 disabled={pick === null || stake > points}
-                className="h-14 w-full rounded-2xl bg-brand-cyan font-poppins text-lg font-black uppercase tracking-wide text-white transition-opacity disabled:opacity-35"
+                className="h-14 w-full rounded-2xl bg-raised font-poppins text-lg font-black text-white transition-opacity disabled:opacity-35"
               >
                 {pick === null ? t('Pick an answer to back') : t('Place {stake} on {answer}', { stake: money(stake), answer: q.options[pick].text })}
               </button>
@@ -132,20 +132,20 @@ export function OddsBoard({ backHref }: { backHref?: string } = {}) {
           ) : (
             <motion.div key="result" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-2 py-2 text-center">
               <div className="text-4xl">{won ? '💰' : '❌'}</div>
-              <div className="font-poppins text-xl font-black uppercase" style={{ color: won ? '#58CC02' : '#FB3101' }}>
+              <div className="font-poppins text-xl font-black" style={{ color: won ? '#4BC81E' : '#FF6660' }}>
                 {won ? t('Won {amount}!', { amount: money(payout) }) : t('Lost {amount}', { amount: money(stake) })}
               </div>
               {won && pick !== null && q.options[pick].odds >= 4 && (
-                <div className="flex items-center gap-1 font-poppins text-xs font-black uppercase text-brand-orange">
+                <div className="flex items-center gap-1 font-poppins text-xs font-black text-white/70">
                   <TrendingUp className="size-3.5" /> {t('Big-odds call!')}
                 </div>
               )}
               {!won && (
-                <p className="font-poppins text-xs font-semibold text-white/50">
+                <p className="font-poppins text-xs font-semibold text-white/70">
                   {t('Right answer:')} <span className="font-black text-white">{q.options[q.answer].text}</span> @ {formatOdds(q.options[q.answer].odds)}
                 </p>
               )}
-              <button type="button" onClick={next} className="mt-2 h-14 w-full rounded-2xl bg-brand-cyan font-poppins text-lg font-black uppercase tracking-wide text-white">
+              <button type="button" onClick={next} className="mt-2 h-14 w-full rounded-2xl bg-raised font-poppins text-lg font-black text-white">
                 {t('Next market')}
               </button>
             </motion.div>

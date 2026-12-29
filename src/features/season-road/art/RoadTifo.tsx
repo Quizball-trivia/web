@@ -96,5 +96,5 @@ export function RoadTifo({ id, playing = true, className }: { id: RoadTifoId; pl
     };
   }, [scene, playing]);
 
-  return <canvas ref={canvas} className={cn("block w-full rounded-[8px] object-contain [image-rendering:pixelated]", className)} aria-hidden data-road-tifo={id} />;
+  return <canvas ref={canvas} className={cn("block w-full rounded-lg object-contain [image-rendering:pixelated]", className)} aria-hidden data-road-tifo={id} />;
 }

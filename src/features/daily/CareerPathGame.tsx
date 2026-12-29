@@ -29,8 +29,6 @@ type CareerPathQuestion = CareerPathSession["questions"][number];
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: '0',
   lineHeight: 1,
 } as const;
 
@@ -188,7 +186,7 @@ export function CareerPathGame({
   }
 
   const game = (
-    <div className={staged ? "flex w-full flex-1 flex-col text-white" : "fixed inset-0 z-40 flex flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat text-white"}>
+    <div className={staged ? "flex w-full flex-1 flex-col text-white" : "fixed inset-0 z-40 flex flex-col bg-surface-page-alt text-white"}>
       {/* Header + gameplay as one centred composition (shared daily stage). */}
       <DailyGameStage
         header={
@@ -216,8 +214,8 @@ export function CareerPathGame({
             type="button"
             autoFocus
             onClick={advance}
-            className="font-poppins mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-[20px] bg-brand-blue uppercase text-white outline-none transition-colors hover:bg-brand-blue/90 focus-visible:ring-2 focus-visible:ring-white/70"
-            style={{ fontWeight: 600, fontSize: 16, letterSpacing: "0.06em", boxShadow: "0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)" }}
+            className="font-poppins mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-raised text-white outline-none transition-colors hover:bg-line focus-visible:ring-2 focus-visible:ring-white/70"
+            style={{ fontSize: 16, }}
           >
             {currentQuestionIndex >= questionTotal - 1 ? t("dailyGames.viewResults") : t("careerPath.next")}
             <ArrowRight className="size-4" aria-hidden />
@@ -259,18 +257,18 @@ export function CareerPathReview({ items }: { items: CareerPathReviewItem[] }) {
   const { t } = useLocale();
   return (
     <div>
-      <p className="font-poppins text-xs font-semibold uppercase tracking-wide text-white/60">{t("careerPath.reviewTitle")}</p>
+      <p className="font-poppins text-xs font-semibold text-white/70">{t("careerPath.reviewTitle")}</p>
       <ol className="mt-2 max-h-[40vh] space-y-2 overflow-y-auto pr-1">
         {items.map((item) => (
-          <li key={item.id} className="flex items-start gap-2.5 rounded-[14px] bg-black/18 px-3 py-2.5">
+          <li key={item.id} className="flex items-start gap-2.5 rounded-xl bg-black/18 px-3 py-2.5">
             {item.correct
               ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-brand-green-light" aria-label={t("dailyChallenge.correct")} />
               : <XCircle className="mt-0.5 size-4 shrink-0 text-brand-red-soft" aria-hidden />}
             <div className="min-w-0">
               <p className="font-poppins text-sm font-bold text-white">{item.displayAnswer}</p>
-              <p className="font-poppins text-[11px] font-medium leading-snug text-white/60">{item.clubs.join(" → ")}</p>
+              <p className="font-poppins text-xs font-medium leading-snug text-white/70">{item.clubs.join(" → ")}</p>
               {!item.correct && (
-                <p className="mt-0.5 font-poppins text-[11px] font-medium text-brand-red-soft/90">
+                <p className="mt-0.5 font-poppins text-xs font-medium text-brand-red-soft/90">
                   {t("careerPath.youAnswered", { answer: item.given || t("careerPath.noAnswer") })}
                 </p>
               )}
@@ -335,14 +333,14 @@ export function CareerPathBoard({
 
     {/* Reveal the answer on a wrong/timeout result (correct uses the splash). */}
     {revealedAnswer !== null && (
-      <p className="mt-3 text-center text-white/55" style={{ ...poppins, fontSize: 'clamp(12px, 1.4vw, 16px)' }}>
+      <p className="mt-3 text-center text-white/70" style={{ ...poppins, fontSize: 'clamp(12px, 1.4vw, 16px)' }}>
         {`${copy.answerPrefix}${labelColon(locale)} ${revealedAnswer}`}
       </p>
     )}
 
     {/* Score */}
     <div className="mt-4 flex items-center justify-between text-sm" style={poppins}>
-      <span className="text-white/55">{copy.score}</span>
+      <span className="text-white/70">{copy.score}</span>
       <span className="text-white">{score}</span>
     </div>
     </div>

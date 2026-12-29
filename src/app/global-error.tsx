@@ -133,7 +133,7 @@ function readLanguage(documentLanguage: string): Language {
   return isLanguage(documentLanguage) ? documentLanguage : "en";
 }
 
-const PRIMARY = { minHeight: 48, padding: "0 28px", border: 0, borderRadius: 14, background: "#38B60E", color: "#fff", fontSize: 15, fontWeight: 800, textTransform: "uppercase", cursor: "pointer" } as const;
+const PRIMARY = { minHeight: 48, padding: "0 28px", border: 0, borderRadius: 16, background: "#4BC81E", color: "#fff", fontSize: 16, fontWeight: 700, cursor: "pointer" } as const;
 const QUIET = { display: "block", margin: "16px auto 0", padding: 8, border: 0, background: "none", color: "rgba(255,255,255,0.75)", fontSize: 14, textDecoration: "underline", cursor: "pointer" } as const;
 
 /**
@@ -156,11 +156,11 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
   const copy = COPY[view?.language ?? "en"];
   return (
     <html dir={(view?.language ?? pageLanguage) === "ar" ? "rtl" : "ltr"} lang={documentLang(view?.language ?? (isLanguage(pageLanguage) ? pageLanguage : "en"))}>
-      <body style={{ margin: 0, minHeight: "100dvh", display: "grid", placeItems: "center", background: "#071013", color: "#fff", fontFamily: "Poppins, system-ui, sans-serif" }}>
+      <body style={{ margin: 0, minHeight: "100dvh", display: "grid", placeItems: "center", background: "#03101F", color: "#fff", fontFamily: "Poppins, system-ui, sans-serif" }}>
         {view && (
           <main style={{ maxWidth: 360, padding: 24, textAlign: "center" }} data-recovery={loadFailed ? "load" : "crash"}>
-            <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>{copy.title}</h1>
-            <p style={{ margin: "12px 0 24px", fontSize: 15, lineHeight: 1.5, color: "rgba(255,255,255,0.75)" }}>
+            <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>{copy.title}</h1>
+            <p style={{ margin: "12px 0 24px", fontSize: 16, lineHeight: 1.5, color: "rgba(255,255,255,0.75)" }}>
               {view.way === "home" ? copy.home : view.way === "relaunch" ? copy.relaunch : loadFailed ? copy.loadFailed : copy.crashed}
             </p>
             {view.way !== "home" && (

@@ -31,8 +31,6 @@ import { UserRankStrip } from "./components/UserRankStrip";
 
 const poppinsTitle = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: "0",
   lineHeight: 1,
 } as const;
 
@@ -154,14 +152,14 @@ export function LeaderboardView(props: LeaderboardViewProps) {
       <div className="flex-1 container max-w-3xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-6 space-y-5 sm:space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
           <div className="min-w-0">
-            <h1 className="text-[clamp(28px,8.6vw,36px)] sm:text-5xl md:text-6xl uppercase text-white" style={poppinsTitle}>
+            <h1 className="text-[clamp(28px,8.6vw,36px)] sm:text-5xl md:text-6xl text-white" style={poppinsTitle}>
               {titleOverride ?? t("leaderboard.title")}
             </h1>
-            {subtitle && <p className="mt-2 text-[11px] sm:text-[13px] font-black uppercase tracking-[0.08em] text-white/70">{subtitle}</p>}
+            {subtitle && <p className="mt-2 text-xs sm:text-sm font-black text-white/70">{subtitle}</p>}
           </div>
           {userEntry && (
             <div
-              className="ml-auto shrink-0 text-right text-[clamp(18px,5.6vw,24px)] sm:text-3xl md:text-4xl tabular-nums text-brand-yellow drop-shadow-[0_2px_12px_rgba(255,229,0,0.25)]"
+              className="ml-auto shrink-0 text-right text-[clamp(18px,5.6vw,24px)] sm:text-3xl md:text-4xl tabular-nums text-brand-yellow"
               style={poppinsTitle}
             >
               {userEntry.rankPoints.toLocaleString()} {pointsUnit}
@@ -171,7 +169,7 @@ export function LeaderboardView(props: LeaderboardViewProps) {
 
         {/* Mode tabs + season, then the board picker. */}
         <div className="space-y-4">
-          {modeTabs ?? <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-white/10">
+          {modeTabs ?? <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-line">
             <div className="flex items-center gap-4 sm:gap-7" role="tablist" aria-label={t("leaderboard.modeTablistAriaLabel")}>
               {MODE_TABS.map((tab) => {
                 const isActive = mode === tab.value;
@@ -183,8 +181,8 @@ export function LeaderboardView(props: LeaderboardViewProps) {
                     aria-selected={isActive}
                     onClick={() => onModeChange(tab.value)}
                     className={cn(
-                      "relative -mb-px px-1 pb-2 pt-1 text-[11px] sm:text-xs font-fun font-black uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
-                      isActive ? "text-white" : "text-white/40 hover:text-white/70",
+                      "relative -mb-px px-1 pb-2 pt-1 text-xs sm:text-xs font-fun font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+                      isActive ? "text-white" : "text-white/50 hover:text-white/70",
                     )}
                   >
                     {t(tab.labelKey)}
@@ -193,7 +191,7 @@ export function LeaderboardView(props: LeaderboardViewProps) {
                       className={cn(
                         "absolute inset-x-0 bottom-0 h-[3px] rounded-full transition-opacity",
                         isActive ? "opacity-100" : "opacity-0",
-                        isEventMode ? "bg-[#FF6C0A]" : "bg-brand-orange",
+                        isEventMode ? "bg-[#FF6C0A]" : "bg-white",
                       )}
                     />
                   </button>
@@ -218,7 +216,7 @@ export function LeaderboardView(props: LeaderboardViewProps) {
           />
 
           {!noBoard && isArchivedView && !showStandings && (
-            <p className="text-right text-[10px] font-bold uppercase tracking-[0.18em] text-brand-yellow/80">
+            <p className="text-right text-xs font-bold text-brand-yellow/80">
               {t("leaderboard.finalStandings")}
             </p>
           )}
@@ -241,9 +239,9 @@ export function LeaderboardView(props: LeaderboardViewProps) {
                 {isEventMode && (
                   <div
                     className="absolute -top-1 -right-2 z-20 flex flex-col items-start rounded-md px-2 py-1"
-                    style={{ backgroundColor: "#FF6C0A", width: 120, height: 34, rotate: "-5.8deg", border: "2px solid #000", boxShadow: "0 4px 12px rgba(0,0,0,0.4)" }}
+                    style={{ backgroundColor: "#FF6C0A", width: 120, height: 34, rotate: "-5.8deg", border: "2px solid #000", }}
                   >
-                    <span className="text-[6px] font-bold uppercase tracking-wider text-white/80 leading-none">{t("welcome.poweredBy")}</span>
+                    <span className="text-xs font-bold text-white/70 leading-none">{t("welcome.poweredBy")}</span>
                     <Image src="/assets/betsson/3.png" alt="Betsson Sport" width={96} height={18} className="h-4 w-auto object-contain mt-0.5" />
                   </div>
                 )}
@@ -262,9 +260,9 @@ export function LeaderboardView(props: LeaderboardViewProps) {
 
         {noBoard ? (
           <div className="space-y-3" data-lb-no-board>
-            <h2 className="text-2xl sm:text-3xl uppercase text-white" style={poppinsTitle}>{boardHeading}</h2>
-            <div className="rounded-[10px] border-2 border-white/10 px-4 py-8 text-center">
-              <p className="text-sm font-fun font-black uppercase tracking-wide text-white/60">{t("leaderboard.noRanksYet")}</p>
+            <h2 className="text-2xl sm:text-3xl text-white" style={poppinsTitle}>{boardHeading}</h2>
+            <div className="rounded-lg border-2 border-line px-4 py-8 text-center">
+              <p className="text-sm font-fun font-black text-white/70">{t("leaderboard.noRanksYet")}</p>
             </div>
           </div>
         ) : showStandings && groupKind ? (
@@ -285,8 +283,8 @@ export function LeaderboardView(props: LeaderboardViewProps) {
           <>
             {!entries && !isError && <BoardSkeleton withBadges={!!groupKind} />}
             {isError && (
-              <div className="rounded-[10px] border-2 border-brand-red-soft/40 bg-brand-red-soft/10 px-4 py-6 text-center">
-                <p className="text-sm font-fun font-black uppercase tracking-wide text-brand-red-soft">{t("leaderboard.loadFailed")}</p>
+              <div className="rounded-lg border-2 border-brand-red-soft/40 bg-brand-red-soft/10 px-4 py-6 text-center">
+                <p className="text-sm font-fun font-black text-brand-red-soft">{t("leaderboard.loadFailed")}</p>
               </div>
             )}
             {!isError && entries && (
@@ -301,10 +299,10 @@ export function LeaderboardView(props: LeaderboardViewProps) {
                   </div>
                 )}
                 <div className="space-y-3">
-                  <h2 className="text-2xl sm:text-3xl uppercase text-white" style={poppinsTitle}>{boardHeading}</h2>
+                  <h2 className="text-2xl sm:text-3xl text-white" style={poppinsTitle}>{boardHeading}</h2>
                   {entries.length === 0 ? (
-                    <div className="rounded-[10px] border-2 border-white/10 px-4 py-8 text-center">
-                      <p className="text-sm font-fun font-black uppercase tracking-wide text-white/60">
+                    <div className="rounded-lg border-2 border-line px-4 py-8 text-center">
+                      <p className="text-sm font-fun font-black text-white/70">
                         {groupKind || isGame ? t("leaderboard.boardEmpty") : isAuction ? t("leaderboard.auctionEmpty") : t("leaderboard.ticTacToeEmpty")}
                       </p>
                     </div>

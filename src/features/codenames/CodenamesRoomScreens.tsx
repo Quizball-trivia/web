@@ -41,7 +41,7 @@ function Board({ view, snapshot, room, locale, error }: { view: CodenamesServerV
       {view.phase === "teams"
         ? <CodenamesTeams view={shown} locale={locale} error={error} onSend={send} onExit={() => setLeaving(true)} />
         : <CodenamesGame view={shown} locale={locale} busy={busy} sending={sending} error={error} onSend={send} onExit={() => setLeaving(true)} secondsLeft={secondsLeft} />}
-      {offline && <p role="status" className="mt-3 text-center text-xs font-semibold text-white/60">{c.offline}</p>}
+      {offline && <p role="status" className="mt-3 text-center text-xs font-semibold text-white/70">{c.offline}</p>}
       <LeaveMatchModal open={leaving} onStay={() => setLeaving(false)} onForfeit={() => room.leave()} />
     </>
   );

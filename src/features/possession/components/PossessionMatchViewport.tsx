@@ -141,18 +141,17 @@ function PenaltySplash({
         />
       ) : (
         <div
-          className="text-5xl font-black uppercase tracking-wider text-brand-red-soft"
+          className="text-5xl font-black text-brand-red-soft"
           // family-only to preserve font-black / tracking
           style={{
             fontFamily: "'Poppins', sans-serif",
-            textShadow: '0 0 30px rgba(255,75,75,0.5), 0 4px 0 rgba(200,40,40,0.8)',
-          }}
+            }}
         >
           {t('possession.savedExclaim')}
         </div>
       )}
       <div
-        className="mt-1 text-sm font-bold uppercase tracking-widest text-white/60"
+        className="mt-1 text-sm font-bold text-white/70"
         // family-only to preserve font-bold / tracking
         style={{ fontFamily: "'Poppins', sans-serif" }}
       >
@@ -272,7 +271,7 @@ export function PossessionMatchViewport({ model, children, onPenaltySplashComple
             {hud.kind === 'penalty' && (
               <div className="flex justify-center py-1.5">
                 <div
-                  className="rounded-full bg-brand-orange/15 px-4 py-1 text-xs font-black uppercase tracking-[0.18em] text-brand-orange"
+                  className="rounded-full bg-raised px-4 py-1 text-xs font-black text-white/70"
                   style={{ fontFamily: "'Poppins', sans-serif" }}
                 >
                   {hud.props.isPlayerShooter ? t('possession.youShoot') : t('possession.youSave')}

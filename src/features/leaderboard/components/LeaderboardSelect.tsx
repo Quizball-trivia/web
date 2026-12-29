@@ -43,7 +43,7 @@ export function LeaderboardSelect<T extends string>({
   const [open, setOpen] = useState(false);
   const selected = options.find((option) => option.value === value) ?? options[0];
 
-  const accent = accentHex ?? "hsl(var(--brand-orange))";
+  const accent = accentHex ?? "var(--color-white)";
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -54,17 +54,16 @@ export function LeaderboardSelect<T extends string>({
           aria-haspopup="listbox"
           aria-expanded={open}
           className={cn(
-            "flex min-w-0 items-center gap-2 rounded-lg border bg-black/40 px-2.5 text-left transition-colors hover:bg-black/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
-            fill ? "size-full rounded-xl border-2 max-sm:gap-1 max-sm:px-1.5" : "h-11",
+            "flex min-w-0 items-center gap-2 rounded-lg bg-surface px-2.5 text-left transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+            fill ? "size-full rounded-xl max-sm:gap-1 max-sm:px-1.5" : "h-11",
           )}
-          style={{ borderColor: accent }}
         >
           <Icon className={cn("size-3.5 shrink-0", fill && "max-sm:hidden")} aria-hidden style={{ color: accent }} />
           <span className={cn("min-w-0 leading-none", fill && "flex-1")}>
-            <span className="block text-[9px] leading-tight [overflow-wrap:anywhere] font-black uppercase sm:tracking-[0.16em] text-white/50">
+            <span className="block text-xs leading-tight [overflow-wrap:anywhere] font-black text-white/70">
               {eyebrow}
             </span>
-            <span className="mt-0.5 block truncate text-[11px] font-black uppercase tracking-wide text-white">
+            <span className="mt-0.5 block truncate text-xs font-black text-white">
               {fill && selected?.shortLabel ? (
                 <>
                   <span className="sm:hidden">{selected.shortLabel}</span>
@@ -75,7 +74,7 @@ export function LeaderboardSelect<T extends string>({
           </span>
           <ChevronDown
             className={cn(
-              "size-3.5 shrink-0 text-white/50 transition-transform",
+              "size-3.5 shrink-0 text-white/70 transition-transform",
               open && "rotate-180",
             )}
             aria-hidden
@@ -88,7 +87,7 @@ export function LeaderboardSelect<T extends string>({
         sideOffset={6}
         role="listbox"
         aria-label={ariaLabel}
-        className="w-[190px] overflow-hidden rounded-xl border border-white/10 bg-popover p-1 font-fun shadow-[0_18px_48px_rgba(0,0,0,0.5)]"
+        className="w-[190px] overflow-hidden rounded-xl border border-line bg-popover p-1 font-fun"
       >
         {options.map((option) => {
           const isActive = option.value === value;
@@ -104,8 +103,8 @@ export function LeaderboardSelect<T extends string>({
                 setOpen(false);
               }}
               className={cn(
-                "relative flex w-full items-center gap-2 rounded-lg py-2 pl-3 pr-2 text-left text-[11px] font-black uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
-                isActive ? "text-white" : "text-white/60 hover:bg-white/5 hover:text-white",
+                "relative flex w-full items-center gap-2 rounded-lg py-2 pl-3 pr-2 text-left text-xs font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+                isActive ? "text-white" : "text-white/70 hover:bg-line/30 hover:text-white",
               )}
               style={isActive ? { backgroundColor: `color-mix(in srgb, ${accent} 18%, transparent)` } : undefined}
             >
@@ -116,7 +115,7 @@ export function LeaderboardSelect<T extends string>({
                   style={{ backgroundColor: accent }}
                 />
               )}
-              {RowIcon && <RowIcon className="size-3 shrink-0 text-white/50" aria-hidden />}
+              {RowIcon && <RowIcon className="size-3 shrink-0 text-white/70" aria-hidden />}
               <span className="min-w-0 flex-1 truncate">{option.label}</span>
               {isActive && <Check className="size-3.5 shrink-0" aria-hidden style={{ color: accent }} />}
             </button>

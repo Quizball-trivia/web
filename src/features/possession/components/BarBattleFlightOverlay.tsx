@@ -192,7 +192,7 @@ function Badge2xFlight({
 function Badge2xToken() {
   return (
     <div
-      className="inline-flex w-max items-center gap-1 whitespace-nowrap rounded-xl bg-brand-yellow px-2.5 py-1 shadow-[0_3px_10px_rgba(0,0,0,0.35)] sm:gap-1.5 sm:px-3 sm:py-1.5"
+      className="inline-flex w-max items-center gap-1 whitespace-nowrap rounded-xl bg-brand-yellow px-2.5 py-1 sm:gap-1.5 sm:px-3 sm:py-1.5"
       style={{ fontFamily: "'Poppins', system-ui, sans-serif" }}
     >
       <Zap className="size-4 fill-black text-black sm:size-5" />
@@ -578,10 +578,9 @@ function PlusNText({
       transition={{ duration: 0 }}
       style={{
         fontFamily: "'Poppins', system-ui, sans-serif",
-        fontWeight: 900,
+        fontWeight: 700,
         fontSize: 'clamp(40px, 7vw, 64px)',
         lineHeight: 1,
-        letterSpacing: 0,
         color: ghost ? 'rgba(214, 184, 0, 0.9)' : dim ? 'rgba(255, 229, 0, 0.85)' : '#FFE500',
         ...(ghost
           ? {}

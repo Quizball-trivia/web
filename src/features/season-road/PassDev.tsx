@@ -51,7 +51,7 @@ export function PassDevControls() {
   const dev = useRoadFixture();
   const reached = useReachedItemLevels();
   if (!dev) return null;
-  const btn = "rounded-full bg-white/[0.08] px-2.5 py-1 hover:bg-white/[0.16]";
+  const btn = "rounded-full bg-line/50 px-2.5 py-1 hover:bg-line/80";
   return (
     <div className="mt-3 flex flex-wrap items-center gap-1.5" data-pass-dev>
       <span className="mr-1 font-semibold text-white">Season Pass: {forced ?? "server"}</span>

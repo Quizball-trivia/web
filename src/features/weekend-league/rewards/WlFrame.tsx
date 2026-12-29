@@ -134,8 +134,8 @@ export function WlFrameAvatar({ place, customization, ballId, size = 'lg', fullB
       )}
       {s.title && (
         <span
-          className="absolute inset-x-0 overflow-hidden whitespace-nowrap text-center font-poppins font-black uppercase"
-          style={{ top: Math.round(height * 0.775), fontSize: Math.max(7, Math.round(s.width * 0.058)), letterSpacing: '0.04em', color: METAL[place].ink, lineHeight: `${Math.round(height * 0.087)}px` }}
+          className="absolute inset-x-0 overflow-hidden whitespace-nowrap text-center font-poppins font-black"
+          style={{ top: Math.round(height * 0.775), fontSize: Math.max(7, Math.round(s.width * 0.058)), color: METAL[place].ink, lineHeight: `${Math.round(height * 0.087)}px` }}
         >
           {t(TITLE_KEY[place])}
         </span>

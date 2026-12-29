@@ -371,7 +371,7 @@ export function DailyChallengeCompleteModalContent({
     : 0;
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat px-4 py-6">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-surface-page-alt px-4 py-6">
       {/* Same backdrop as the app shell (AppShellPageChrome): the stadium
           pattern plus its radial tint, no extra scrim. */}
       <div
@@ -390,19 +390,19 @@ export function DailyChallengeCompleteModalContent({
         initial={{ opacity: 0, scale: 0.9, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: "spring", stiffness: 280, damping: 22 }}
-        className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[24px] bg-brand-blue p-7 text-center sm:p-8"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-xl bg-surface p-7 text-center sm:p-8"
       >
         <div className="mx-auto mb-4 flex size-20 items-center justify-center">
-          <BrandIcon name="trophy" className="size-20 drop-shadow-[0_6px_16px_rgba(0,0,0,0.35)]" />
+          <BrandIcon name="trophy" className="size-20" />
         </div>
 
-        <h2 id="daily-challenge-complete-title" className="font-poppins text-[22px] font-semibold uppercase text-white sm:text-[26px]">
+        <h2 id="daily-challenge-complete-title" className="font-poppins text-xl font-bold text-white sm:text-3xl">
           {t("dailyGames.challengeComplete")}
         </h2>
-        <p className="mt-1 font-poppins text-sm font-medium text-white/80">{title}</p>
+        <p className="mt-1 font-poppins text-sm font-medium text-white/70">{title}</p>
 
-        <div className="mt-5 rounded-[18px] bg-black/18 px-5 py-4">
-          <p className="font-poppins text-xs font-semibold uppercase tracking-wide text-white/60">
+        <div className="mt-5 rounded-xl bg-black/18 px-5 py-4">
+          <p className="font-poppins text-xs font-semibold text-white/70">
             {scoreLabel ?? t("dailyGames.correctAnswers")}
           </p>
           {scoreValue !== undefined ? (
@@ -410,7 +410,7 @@ export function DailyChallengeCompleteModalContent({
           ) : (
             <p className="mt-1 font-poppins text-4xl font-black leading-none text-brand-yellow">
               {correct}
-              <span className="text-white/55"> / {total}</span>
+              <span className="text-white/70"> / {total}</span>
             </p>
           )}
         </div>
@@ -428,7 +428,7 @@ export function DailyChallengeCompleteModalContent({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15, duration: 0.28 }}
-            className="mt-5 border-y border-white/15 py-4 text-left"
+            className="mt-5 border-y border-line py-4 text-left"
           >
             <div className="flex items-center gap-2 text-brand-yellow">
               <Flame className="size-5 fill-current" aria-hidden />
@@ -447,7 +447,7 @@ export function DailyChallengeCompleteModalContent({
                     className={`flex size-8 items-center justify-center rounded-full border font-poppins text-xs font-semibold ${
                       complete
                         ? "border-brand-yellow bg-brand-yellow text-black"
-                        : "border-white/25 text-white/45"
+                        : "border-line text-white/50"
                     }`}
                   >
                     {complete ? <Check className="size-4" aria-hidden /> : day}
@@ -456,8 +456,8 @@ export function DailyChallengeCompleteModalContent({
               })}
             </div>
 
-            <div className="mt-3 rounded-[16px] bg-black/18 px-4 py-3">
-              <p className="font-poppins text-[10px] font-semibold uppercase tracking-[0.12em] text-white/55">
+            <div className="mt-3 rounded-xl bg-black/18 px-4 py-3">
+              <p className="font-poppins text-xs font-semibold text-white/70">
                 {t("dailyGames.tomorrowsStreakReward")}
               </p>
               <p className="mt-1 font-poppins text-sm font-semibold leading-snug text-white">
@@ -478,7 +478,7 @@ export function DailyChallengeCompleteModalContent({
                     .catch(() => setReminderFailed(true))
                     .finally(() => setReminderPending(false));
                 }}
-                className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-[22px] bg-brand-yellow font-poppins text-xs font-semibold uppercase tracking-wide text-black transition-colors hover:bg-brand-yellow-deep disabled:cursor-default disabled:opacity-80"
+                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-yellow font-poppins text-xs font-bold text-black transition-colors hover:bg-brand-yellow-deep disabled:cursor-default disabled:opacity-80"
               >
                 {comebackCta.reminderScheduled ? (
                   <Check className="size-4" aria-hidden />
@@ -505,7 +505,7 @@ export function DailyChallengeCompleteModalContent({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.18, duration: 0.28 }}
-            className="mt-5 border-y border-white/15 py-4 text-left"
+            className="mt-5 border-y border-line py-4 text-left"
           >
             <div className="flex items-center gap-3">
               <div className="flex size-9 shrink-0 items-center justify-center text-brand-yellow">
@@ -517,10 +517,10 @@ export function DailyChallengeCompleteModalContent({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-poppins text-[11px] font-semibold uppercase tracking-[0.12em] text-white/60">
+                  <p className="font-poppins text-xs font-semibold text-white/70">
                     {t("weekendLeague.title")}
                   </p>
-                  <span className="shrink-0 font-poppins text-[10px] font-semibold uppercase tracking-wide text-brand-green-light">
+                  <span className="shrink-0 font-poppins text-xs font-semibold text-brand-green-light">
                     {isWeekendLeagueEntered
                       ? t("weekendLeague.joinedCta")
                       : isWeekendLeagueQualified
@@ -554,7 +554,7 @@ export function DailyChallengeCompleteModalContent({
               />
             </div>
 
-            <p className="mt-2 font-poppins text-[11px] font-semibold text-white/65">
+            <p className="mt-2 font-poppins text-xs font-semibold text-white/70">
               {remainingQp > 0
                 ? t("weekendLeague.qpNeeded", { count: remainingQp })
                 : isWeekendLeagueEntered
@@ -565,7 +565,7 @@ export function DailyChallengeCompleteModalContent({
             <button
               type="button"
               onClick={weekendLeagueCta.onClick}
-              className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-[22px] bg-brand-yellow font-poppins text-xs font-semibold uppercase tracking-wide text-black transition-colors hover:bg-brand-yellow-deep"
+              className="mt-3 flex h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-yellow font-poppins text-xs font-bold text-black transition-colors hover:bg-brand-yellow-deep"
             >
               {weekendLeagueCta.action === "play_ranked"
                 ? t("weekendLeague.playRanked")
@@ -580,7 +580,7 @@ export function DailyChallengeCompleteModalContent({
         <button
           type="button"
           onClick={() => onDone()}
-          className={`h-12 w-full rounded-[28px] font-poppins text-sm font-semibold uppercase tracking-wide transition-colors ${
+          className={`h-12 w-full rounded-xl font-poppins text-sm font-semibold transition-colors ${
             weekendLeagueCta || comebackCta
               ? "mt-2 text-white/70 hover:text-white"
               : "mt-6 bg-brand-yellow text-black hover:bg-brand-yellow-deep"

@@ -26,7 +26,7 @@ export function MiniGameShell({
   hideBack = false,
   hideHeader = false,
   headerClassName = '',
-  backgroundImageUrl = '/assets/bg-pattern.webp',
+  backgroundImageUrl,
 }: {
   title: string;
   subtitle?: string;
@@ -56,7 +56,7 @@ export function MiniGameShell({
       className={`relative flex min-h-[100dvh] flex-col bg-surface-page-alt bg-cover bg-center bg-no-repeat text-white ${
         scrollable ? 'overflow-x-hidden' : 'overflow-hidden'
       }`}
-      style={{ backgroundImage: `url(${backgroundImageUrl})` }}
+      style={backgroundImageUrl ? { backgroundImage: `url(${backgroundImageUrl})` } : undefined}
     >
       {/* Ambient glow */}
       <div
@@ -77,7 +77,7 @@ export function MiniGameShell({
             type="button"
             onClick={onBack}
             aria-label={SHELL_BACK[locale]}
-            className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-white/70 transition-colors hover:bg-white/10 hover:text-white sm:mt-0"
+            className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-line/30 text-white/70 transition-colors hover:bg-line/50 hover:text-white sm:mt-0"
           >
             <ArrowLeft className="size-5" />
           </button>
@@ -85,20 +85,20 @@ export function MiniGameShell({
           <Link
             href={backHref}
             aria-label={SHELL_BACK[locale]}
-            className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-white/70 transition-colors hover:bg-white/10 hover:text-white sm:mt-0"
+            className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-line/30 text-white/70 transition-colors hover:bg-line/50 hover:text-white sm:mt-0"
           >
             <ArrowLeft className="size-5" />
           </Link>
         )}
         <div className="min-w-0 flex-1">
           <h1
-            className="font-poppins text-[15px] font-black uppercase leading-tight tracking-tight sm:text-xl sm:tracking-wide"
+            className="font-poppins text-base font-black leading-tight sm:text-xl"
             style={{ color: accent }}
           >
             {title}
           </h1>
           {subtitle && (
-            <p className="mt-0.5 font-poppins text-[11px] font-semibold leading-snug text-white/45 sm:text-xs">
+            <p className="mt-0.5 font-poppins text-xs font-semibold leading-snug text-white/50 sm:text-xs">
               {subtitle}
             </p>
           )}
@@ -119,7 +119,7 @@ export function MiniGameShell({
         {children}
       </motion.main>
       {disclaimer && (
-        <p className="relative z-10 pb-3 pt-1 text-center font-poppins text-[10px] font-semibold uppercase tracking-wider text-white/30">
+        <p className="relative z-10 pb-3 pt-1 text-center font-poppins text-xs font-semibold text-white/50">
           {SHELL_PROTOTYPE[locale]}
         </p>
       )}
@@ -130,8 +130,8 @@ export function MiniGameShell({
 /** A rounded stat pill for the header (e.g. points / round). */
 export function StatPill({ label, value, color = '#FFE500' }: { label: string; value: React.ReactNode; color?: string }) {
   return (
-    <div className="flex flex-col items-end rounded-2xl bg-white/[0.06] px-3 py-1.5 text-right">
-      <span className="font-poppins text-[9px] font-black uppercase tracking-wider text-white/45">{label}</span>
+    <div className="flex flex-col items-end rounded-2xl bg-line/30 px-3 py-1.5 text-right">
+      <span className="font-poppins text-xs font-black text-white/50">{label}</span>
       <span className="font-poppins text-base font-black tabular-nums leading-none" style={{ color }}>
         {value}
       </span>

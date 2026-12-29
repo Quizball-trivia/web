@@ -97,15 +97,15 @@ function Board({ view, snapshot, room, locale, error }: { view: NameChainView; s
   const lostReason = (reason: "time" | "pass" | "left") => (reason === "time" ? g.time : reason === "pass" ? g.passed : g.leftTurn);
 
   const nameCard = view.phase !== "intro" && current && (
-    <div className="mt-3 rounded-2xl border border-white/10 px-4 py-4 text-center">
-      <p className="text-[11px] font-black uppercase tracking-wide text-white/55">{who(current.by)}</p>
+    <div className="mt-3 rounded-2xl border border-line px-4 py-4 text-center">
+      <p className="text-xs font-black text-white/70">{who(current.by)}</p>
       <AnimatePresence mode="wait">
         <motion.div key={`${view.chain.length}-${current.name}`} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }}>
-          <Lettered name={current.game} className="mt-1 block break-words text-4xl font-black uppercase leading-tight" />
-          {current.name !== current.game && <p className="mt-1 text-sm text-white/60">{current.name}</p>}
+          <Lettered name={current.game} className="mt-1 block break-words text-4xl font-black leading-tight" />
+          {current.name !== current.game && <p className="mt-1 text-sm text-white/70">{current.name}</p>}
         </motion.div>
       </AnimatePresence>
-      <div className="mt-3 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wide text-white/60">
+      <div className="mt-3 flex items-center justify-center gap-2 text-xs font-bold text-white/70">
         {g.nextLetter}<ArrowRight className="size-3.5" aria-hidden />
         <span data-chain-letter className="flex size-9 items-center justify-center rounded-xl bg-brand-yellow text-xl font-black text-black" style={poppins}>{view.letter}</span>
       </div>
@@ -113,8 +113,8 @@ function Board({ view, snapshot, room, locale, error }: { view: NameChainView; s
   );
   const turnSeat = view.turn !== null ? seatOf(view.turn) : null;
   const turnCard = view.phase === "turn" && view.turn !== null && (
-    <div className={cn("mt-3 rounded-2xl px-4 py-3 text-white shadow-lg shadow-black/20", myTurn ? "bg-brand-green" : "bg-brand-blue")}>
-      <div className="flex min-w-0 items-center gap-2 text-sm font-black uppercase leading-snug tracking-wide" style={poppins}>
+    <div className={cn("mt-3 rounded-2xl px-4 py-3 text-white shadow-lg shadow-black/20", myTurn ? "bg-friends" : "bg-tictactoe")}>
+      <div className="flex min-w-0 items-center gap-2 text-sm font-black leading-snug" style={poppins}>
         {!myTurn && turnSeat && <DuelAvatar customization={turnSeat.avatar} size="xs" />}
         <span>{myTurn ? g.yourTurn(view.letter) : g.seatTurn(nameOf(view.turn), view.letter)}</span>
       </div>
@@ -127,7 +127,7 @@ function Board({ view, snapshot, room, locale, error }: { view: NameChainView; s
         {feedback && f && (
           <motion.p key={`${f.epoch}-${f.attempt}`} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0, x: feedback.tone === "ok" ? 0 : [0, -6, 6, -3, 0] }} exit={{ opacity: 0 }}
             className={cn("flex items-center gap-1.5 text-sm font-bold", feedback.tone === "ok" ? "text-white" : "text-brand-red-light")}>
-            {feedback.tone === "ok" && <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-green"><Check className="size-3.5" strokeWidth={3} /></span>}
+            {feedback.tone === "ok" && <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-green"><Check className="size-3.5 text-play-ink" strokeWidth={3} /></span>}
             {feedback.text}
           </motion.p>
         )}
@@ -140,7 +140,7 @@ function Board({ view, snapshot, room, locale, error }: { view: NameChainView; s
   const chips = view.phase === "turn" && (
     <ul className="mt-2 flex flex-wrap items-center gap-1.5" aria-label={g.chainTitle}>
       {view.chain.slice(-10, -1).map((link, i) => (
-        <li key={`${i}-${link.name}`} className={cn("rounded-full border px-2.5 py-1 text-xs font-semibold text-white", link.by === null ? "border-white/25 bg-white/10" : link.by === me ? "border-brand-green/60 bg-brand-green/20" : "border-brand-blue bg-brand-blue/30")}>
+        <li key={`${i}-${link.name}`} className={cn("rounded-full border px-2.5 py-1 text-xs font-semibold text-white", link.by === null ? "border-line bg-line/50" : link.by === me ? "border-brand-green/60 bg-brand-green/20" : "border-brand-blue bg-brand-blue/30")}>
           {link.game}
         </li>
       ))}
@@ -148,7 +148,7 @@ function Board({ view, snapshot, room, locale, error }: { view: NameChainView; s
   );
   const top = (
     <TopBar brand={g.brand} seconds={view.phase === "turn" ? secs : null} exitLabel={c.leave} onExit={() => setLeaving(true)}
-      right={<span className="shrink-0 text-[11px] font-black uppercase tracking-wide text-white/55">{g.round(view.round + 1)}</span>} />
+      right={<span className="shrink-0 text-xs font-black text-white/70">{g.round(view.round + 1)}</span>} />
   );
   const waitingNote = !view.seats[me].alive ? g.youOut : view.turn !== null && view.turn !== me ? g.seatTurn(nameOf(view.turn), view.letter) : busy ? g.sending : !room.connected ? c.offline : null;
   const answerBox = view.phase === "turn" && (
@@ -157,7 +157,7 @@ function Board({ view, snapshot, room, locale, error }: { view: NameChainView; s
         onSubmit={(text) => room.send({ type: "answer", epoch: view.epoch, attempt: view.attempt, text })} />
       {myTurn && (
         <button type="button" disabled={busy} onClick={() => room.send({ type: "pass", epoch: view.epoch })}
-          className="mx-auto mt-1 min-h-9 px-3 text-xs font-bold uppercase tracking-wide text-white/55 underline-offset-4 hover:text-white hover:underline disabled:opacity-50">{g.giveUp}</button>
+          className="mx-auto mt-1 min-h-9 px-3 text-xs font-bold text-white/70 underline-offset-4 hover:text-white hover:underline disabled:opacity-50">{g.giveUp}</button>
       )}
     </>
   );
@@ -184,28 +184,28 @@ function Board({ view, snapshot, room, locale, error }: { view: NameChainView; s
           {answerBox && <div className="flex flex-col">{answerBox}</div>}
           {chips}
           {view.phase === "roundEnd" && (
-            <div className="mt-3 rounded-2xl bg-brand-blue px-4 py-4 text-white shadow-lg shadow-black/20">
-              <p className="text-xs font-bold uppercase tracking-wide text-white/75">{g.lastStanding}</p>
+            <div className="mt-3 rounded-2xl bg-raised px-4 py-4 text-white shadow-lg shadow-black/20">
+              <p className="text-xs font-bold text-white/70">{g.lastStanding}</p>
               <p className="mt-1 flex items-center gap-2 text-2xl font-black" style={poppins}>
                 <Crown className="size-6 text-brand-yellow" aria-hidden />{view.roundWinner === null ? g.time : view.roundWinner === me ? g.roundWon : g.roundTo(nameOf(view.roundWinner))}
               </p>
               <ul className="mt-3 space-y-1.5">
                 {seats.filter((s) => s.status !== "withdrawn").map((s) => ({ s, won: gain[s.seat] })).sort((a, b) => b.won - a.won || a.s.seat - b.s.seat).map(({ s, won }) => (
-                  <li key={s.seat} className={cn("flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm font-semibold", s.seat === me ? "bg-white/20" : "bg-white/10", won === 0 && "opacity-70")}>
+                  <li key={s.seat} className={cn("flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm font-semibold", s.seat === me ? "bg-line/80" : "bg-line/50", won === 0 && "opacity-70")}>
                     <DuelAvatar customization={s.avatar} size="xs" />
                     <span className="min-w-0 flex-1 truncate">{nameOf(s.seat)}</span>
-                    <span {...scoreSourceAttr(s.seat)} className={cn("rounded-full px-2.5 py-0.5 text-xs font-black tabular-nums", won > 0 ? "bg-brand-yellow text-black" : "bg-white/15 text-white/70")} style={poppins}>{won > 0 ? "+1" : g.out}</span>
+                    <span {...scoreSourceAttr(s.seat)} className={cn("rounded-full px-2.5 py-0.5 text-xs font-black tabular-nums", won > 0 ? "bg-brand-yellow text-black" : "bg-line/80 text-white/70")} style={poppins}>{won > 0 ? "+1" : g.out}</span>
                   </li>
                 ))}
               </ul>
               {view.could.length > 0 && (
                 <>
-                  <p className="mt-4 text-xs font-black uppercase tracking-wide text-white/75">{g.could(view.letter)}</p>
+                  <p className="mt-4 text-xs font-black text-white/70">{g.could(view.letter)}</p>
                   <Chips className="mt-2" names={view.could} />
                 </>
               )}
               {reports}
-              {!view.final && <p className="mt-3 text-sm text-white/75">{g.nextRound}</p>}
+              {!view.final && <p className="mt-3 text-sm text-white/70">{g.nextRound}</p>}
             </div>
           )}
         </PartyPage>
@@ -233,17 +233,17 @@ function Board({ view, snapshot, room, locale, error }: { view: NameChainView; s
       {answerBox}
       {view.phase === "roundEnd" && view.ended && (
         <Sheet label={lost ? g.roundLost : g.roundWon}>
-          <p className="text-xs font-bold uppercase tracking-wide text-white/75">{lostReason(view.ended.reason)}</p>
+          <p className="text-xs font-bold text-white/70">{lostReason(view.ended.reason)}</p>
           <p className="mt-2 text-2xl font-black" style={poppins}>{lost ? g.roundLost : g.roundWon}</p>
           <p className="mt-1 text-lg font-black tabular-nums" style={poppins}>{view.seats[me].score} – {view.seats[rival].score}</p>
           {view.could.length > 0 && (
             <>
-              <p className="mt-4 text-xs font-black uppercase tracking-wide text-white/75">{g.could(view.letter)}</p>
+              <p className="mt-4 text-xs font-black text-white/70">{g.could(view.letter)}</p>
               <Chips className="mt-2" names={view.could} />
             </>
           )}
           {reports}
-          {!view.final && <p className="mt-4 text-sm text-white/75">{g.nextRound}</p>}
+          {!view.final && <p className="mt-4 text-sm text-white/70">{g.nextRound}</p>}
         </Sheet>
       )}
       {leaveSheet}
@@ -273,7 +273,7 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: NameChainVi
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col">
         <div className="mt-4 text-center">
-          <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{g.brand.join(" ")}</p>
+          <p className="text-xs font-black opacity-75">{g.brand.join(" ")}</p>
           <ResultSeats seats={seats} me={me} rival={rival} youLabel={c.you}
             heading={firsts.length > 1 ? c.draw : own?.place === 1 ? c.won : c.lost}
             outcome={firsts.length > 1 ? "draw" : own?.place === 1 ? "win" : "loss"}
@@ -283,10 +283,10 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: NameChainVi
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2 text-center">
           {[me, rival].map((seat) => (
-            <div key={seat} className="rounded-2xl border border-white/10 px-3 py-3">
+            <div key={seat} className="rounded-2xl border border-line px-3 py-3">
               <p className="truncate text-xs font-bold text-white/70">{seat === me ? c.you : seats[seat]?.name}</p>
               <p className="mt-1 text-2xl font-black tabular-nums" style={poppins}>{view.seats[seat].answers}</p>
-              <p className="text-[11px] font-bold uppercase tracking-wide text-white/55">{g.answersStat}</p>
+              <p className="text-xs font-bold text-white/70">{g.answersStat}</p>
             </div>
           ))}
         </div>

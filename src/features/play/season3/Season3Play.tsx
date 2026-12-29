@@ -33,15 +33,15 @@ const FriendsCard = dynamic(() => keepLoading(() => import("./PriorityCards")).t
 const BigTypeIndex = dynamic(() => keepLoading(() => import("./BigTypeIndex")).then((m) => m.BigTypeIndex));
 const BandsPlay = dynamic(() => keepLoading(() => import("./BandsPlay")).then((m) => m.BandsPlay));
 
-const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
+const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 const GRID = "grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4";
 
 function Heading({ children, count, right }: { children: ReactNode; count?: number; right?: ReactNode }) {
   return (
     <div className="mb-2.5 flex items-baseline justify-between gap-3">
-      <h2 className="flex min-w-0 items-center gap-2 text-[15px] uppercase text-white md:text-lg" style={poppins}>
+      <h2 className="flex min-w-0 items-center gap-2 text-base text-white md:text-lg" style={poppins}>
         <span className="min-w-0">{children}</span>
-        {count !== undefined && <span className="font-poppins text-xs text-white/35">{count}</span>}
+        {count !== undefined && <span className="font-poppins text-xs text-white/50">{count}</span>}
       </h2>
       {right}
     </div>
@@ -177,7 +177,7 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
       {onlineDialog.dialog}
       {process.env.NODE_ENV !== "production" && !bands && !illustrated && (
         <button type="button" data-play-art-toggle onClick={() => setCardArt(art === "snapshot" ? "icon" : "snapshot")}
-          className="fixed bottom-20 right-3 z-40 rounded-full bg-black/75 px-3 py-1.5 font-poppins text-[10px] font-bold uppercase tracking-wide text-white ring-1 ring-white/20 backdrop-blur md:bottom-4">
+          className="fixed bottom-20 right-3 z-40 rounded-full bg-black/75 px-3 py-1.5 font-poppins text-xs font-bold text-white ring-1 ring-line backdrop-blur md:bottom-4">
           Cards: {art === "snapshot" ? "game snapshot" : "icon art"} ⇄
         </button>
       )}

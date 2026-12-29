@@ -38,7 +38,7 @@ function OptionRow({ index, option, color, textClass = 'text-white' }: {
 
 function DollarBill() {
   return (
-    <div className="flex h-5 w-8 items-center justify-center rounded-sm border border-brand-green-deep bg-gradient-to-br from-brand-green-light to-brand-green shadow-sm">
+    <div className="flex h-5 w-8 items-center justify-center rounded-sm bg-gradient-to-br from-brand-green-light to-brand-green shadow-sm">
       <span className="text-xs font-bold text-white">$</span>
     </div>
   );
@@ -213,12 +213,12 @@ export function MoneyDropBoard({
             return (
               <motion.div
                 key={option.id}
-                className="rounded-[20px] border-2 border-brand-green/40 bg-brand-green/15 px-3 py-3 md:px-4 md:py-4"
+                className="rounded-xl bg-raised px-3 py-3 md:px-4 md:py-4"
                 animate={{ boxShadow: ['0 0 0px rgba(88,204,2,0)', '0 0 20px rgba(88,204,2,0.35)', '0 0 0px rgba(88,204,2,0)'] }}
                 transition={{ duration: 2, repeat: Infinity }}
               >
                 <div className="flex items-center justify-between">
-                  <OptionRow index={index} option={option.label} color={{ ...color, light: 'bg-brand-green-light', text: 'text-white' }} textClass="text-brand-green-light" />
+                  <OptionRow index={index} option={option.label} color={{ ...color, light: 'bg-brand-green-light', text: 'text-play-ink' }} textClass="text-brand-green-light" />
                   {betAmount > 0 && (
                     <span className="ml-2 shrink-0 text-sm font-black text-brand-green-light">+{betAmount}</span>
                   )}
@@ -230,20 +230,20 @@ export function MoneyDropBoard({
             return (
               <motion.div
                 key={option.id}
-                className="relative overflow-visible rounded-[20px] border-2 border-brand-red-soft/30 bg-brand-red-soft/10 px-3 py-3 md:px-4 md:py-4"
+                className="relative overflow-visible rounded-xl border-2 border-brand-red-soft/30 bg-brand-red-soft/10 px-3 py-3 md:px-4 md:py-4"
                 animate={{ y: [0, 20, 300], opacity: [1, 0.8, 0], rotateX: [0, 5, 15], scale: [1, 0.95, 0.8] }}
                 transition={{ duration: 0.8, ease: 'easeIn' }}
               >
                 <FallingBills amount={betAmount} />
                 <div className="flex items-center justify-between">
-                  <OptionRow index={index} option={option.label} color={{ ...color, light: 'bg-brand-red-soft', text: 'text-white' }} />
+                  <OptionRow index={index} option={option.label} color={{ ...color, light: 'bg-tictactoe', text: 'text-white' }} />
                   <span className="ml-2 shrink-0 text-sm font-black text-brand-red-soft">-{betAmount}</span>
                 </div>
               </motion.div>
             );
           }
           return (
-            <div key={option.id} className={cn('rounded-[20px] bg-surface-card/40 px-3 py-3 backdrop-blur-sm md:px-4 md:py-4', (hasDropped || betAmount === 0) && 'opacity-30')}>
+            <div key={option.id} className={cn('rounded-xl bg-surface-card/40 px-3 py-3 backdrop-blur-sm md:px-4 md:py-4', (hasDropped || betAmount === 0) && 'opacity-30')}>
               <div className="flex items-center justify-between">
                 <OptionRow index={index} option={option.label} color={color} />
                 {betAmount > 0 && <span className="ml-2 shrink-0 text-sm font-black text-brand-slate">{betAmount}</span>}
@@ -258,7 +258,7 @@ export function MoneyDropBoard({
   return (
     <div className="mt-3 space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold uppercase tracking-wider text-brand-slate md:text-sm">
+        <span className="text-xs font-bold text-brand-slate md:text-sm">
           {t('dailyGames.placeYourBets')}
         </span>
         <span className={cn('text-xs font-black tabular-nums md:text-sm', remaining === 0 ? 'text-brand-green-light' : 'text-brand-orange')}>
@@ -271,11 +271,11 @@ export function MoneyDropBoard({
           const betAmount = bets[option.id] ?? 0;
           const color = OPTION_COLORS[index % OPTION_COLORS.length]!;
           return (
-            <div key={option.id} className={cn('relative overflow-visible rounded-[20px] bg-surface-card/40 px-3 py-3 backdrop-blur-sm md:px-4 md:py-4', (confirmed || locked) && 'opacity-60')}>
+            <div key={option.id} className={cn('relative overflow-visible rounded-xl bg-surface-card/40 px-3 py-3 backdrop-blur-sm md:px-4 md:py-4', (confirmed || locked) && 'opacity-60')}>
               <div className="mb-2 flex items-center justify-between md:mb-3">
                 <OptionRow index={index} option={option.label} color={color} />
                 {betAmount > 0 && (
-                  <span className="ml-2 shrink-0 text-sm font-black tabular-nums text-brand-orange">{betAmount}</span>
+                  <span className="ml-2 shrink-0 text-sm font-black tabular-nums text-white/70">{betAmount}</span>
                 )}
               </div>
               <Slider
@@ -290,7 +290,7 @@ export function MoneyDropBoard({
                 disabled={!betting}
                 className={cn(
                   'w-full',
-                  '[&_[data-slot=slider-track]]:h-2 [&_[data-slot=slider-track]]:rounded-full [&_[data-slot=slider-track]]:bg-white/10 md:[&_[data-slot=slider-track]]:h-2.5',
+                  '[&_[data-slot=slider-track]]:h-2 [&_[data-slot=slider-track]]:rounded-full [&_[data-slot=slider-track]]:bg-line/50 md:[&_[data-slot=slider-track]]:h-2.5',
                   color.sliderRange,
                   '[&_[data-slot=slider-thumb]]:size-6 sm:[&_[data-slot=slider-thumb]]:size-5 [&_[data-slot=slider-thumb]]:border-2 [&_[data-slot=slider-thumb]]:bg-white',
                   '[&_[data-slot=slider-track]]:min-h-3 py-1.5',
@@ -312,17 +312,17 @@ export function MoneyDropBoard({
           type="button"
           onClick={confirm}
           disabled={!isFullyAllocated}
-          style={isFullyAllocated ? { boxShadow: '0 1.76px 6.334px 1.32px rgba(56, 182, 14, 0.25)' } : undefined}
+          style={isFullyAllocated ? { } : undefined}
           className={cn(
-            'w-full rounded-[20px] py-3.5 font-poppins text-sm font-semibold uppercase tracking-wide text-white transition-colors md:py-4 md:text-base',
-            isFullyAllocated ? 'bg-brand-green hover:bg-brand-green-deep' : 'cursor-not-allowed bg-brand-green/30 opacity-40',
+            'w-full rounded-xl py-3.5 font-poppins text-sm font-bold transition-colors md:py-4 md:text-base',
+            isFullyAllocated ? 'bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep' : 'cursor-not-allowed bg-raised text-white/70',
           )}
         >
           {isFullyAllocated ? t('dailyGames.confirmBets') : t('weekendLeague.gMdAllocateAll', { amount: budget })}
         </button>
       )}
       {(confirmed || (locked && !spectator)) && (
-        <div className="text-center font-poppins text-[13px] font-bold uppercase text-white/50">
+        <div className="text-center font-poppins text-sm font-bold text-white/70">
           {t('dailyGames.revealingAnswer')}
         </div>
       )}

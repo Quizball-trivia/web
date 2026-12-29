@@ -84,17 +84,17 @@ export function DuelMatchView({ snapshot, locale, copy, secondsLeft, connected, 
     <DuelStage snapshot={snapshot} locale={locale} nowMs={nowMs}>
     <Shell wide={wide}>
       <header className="relative z-40 flex items-center gap-3">
-        <button type="button" onClick={onExit} aria-label={live ? copy.forfeit.button : copy.result.exit} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-4" /></button>
-        <p className="min-w-0 flex-1 truncate text-[13px] font-black uppercase tracking-wide" style={poppins}>{copy.games[snapshot.game]}</p>
-        <SoundButton className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" />
+        <button type="button" onClick={onExit} aria-label={live ? copy.forfeit.button : copy.result.exit} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><X className="size-4" /></button>
+        <p className="min-w-0 flex-1 truncate text-sm font-black" style={poppins}>{copy.games[snapshot.game]}</p>
+        <SoundButton className="flex size-9 shrink-0 items-center justify-center rounded-full bg-line/50 hover:bg-line/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" />
         {live && actionable && secondsLeft !== null && <Clock seconds={secondsLeft} copy={copy} />}
       </header>
 
-      {offline && live && <p role="status" className="mt-2 rounded-xl bg-brand-orange/15 px-3 py-2 text-center text-xs font-semibold text-brand-orange-light">{copy.offline}</p>}
+      {offline && live && <p role="status" className="mt-2 rounded-xl bg-raised px-3 py-2 text-center text-xs font-semibold text-brand-orange-light">{copy.offline}</p>}
 
       {!introPhase && <OffSet><div className={cn(wide && "lg:hidden")}><Scoreboard snapshot={snapshot} names={names} turnSeat={turnSeat} copy={copy} /></div></OffSet>}
 
-      {live && idle > 0 && <p className="mt-2 rounded-xl bg-brand-orange/15 px-3 py-2 text-center text-xs font-semibold text-brand-orange-light">{copy.idleWarning}</p>}
+      {live && idle > 0 && <p className="mt-2 rounded-xl bg-raised px-3 py-2 text-center text-xs font-semibold text-brand-orange-light">{copy.idleWarning}</p>}
 
       <div className="mt-3 flex flex-1 flex-col">
         {introPhase && <DuelIntro snapshot={snapshot} names={names} copy={copy} locale={locale} secondsLeft={snapshot.status === "countdown" ? secondsLeft : null} />}
@@ -179,7 +179,7 @@ function Scoreboard({ snapshot, names, turnSeat, copy }: { snapshot: DuelStatePa
         const me = seat === snapshot.mySeat;
         const side = me ? "me" : "rival";
         return (
-          <div key={seat} className={cn("flex items-center gap-2.5 rounded-2xl px-3 py-2 transition-colors", turnSeat === seat ? SEAT_BG[side] : "bg-white/[0.05]", !me && "flex-row-reverse text-right")}>
+          <div key={seat} className={cn("flex items-center gap-2.5 rounded-2xl px-3 py-2 transition-colors", turnSeat === seat ? SEAT_BG[side] : "bg-line/30", !me && "flex-row-reverse text-right")}>
             <DuelAvatar size="xs" flair={snapshot.seats.find(s => s.seat === seat)?.flair}
               customization={seatAvatar(snapshot.seats.find((s) => s.seat === seat) ?? { userId: `seat-${seat}`, avatarCustomization: null, avatarUrl: null, isGuest: true })} />
             <div className="min-w-0 flex-1">
@@ -197,7 +197,7 @@ function Scoreboard({ snapshot, names, turnSeat, copy }: { snapshot: DuelStatePa
 function Clock({ seconds, copy }: { seconds: number; copy: DuelCopy }) {
   const urgent = seconds <= 10;
   return (
-    <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-xs font-black tabular-nums transition-colors", urgent ? "bg-brand-red-soft/20 text-brand-red-light" : "bg-white/[0.06] text-white/50")} style={poppins}>
+    <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-xs font-black tabular-nums transition-colors", urgent ? "bg-brand-red-soft/20 text-brand-red-light" : "bg-line/30 text-white/70")} style={poppins}>
       {copy.secondsLeft(seconds)}
     </span>
   );
@@ -207,16 +207,16 @@ function Clock({ seconds, copy }: { seconds: number; copy: DuelCopy }) {
 function PauseOverlay({ mine, name, copy, secondsLeft }: { mine: boolean; name: string; copy: DuelCopy; secondsLeft: number | null }) {
   return (
     <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/60 p-6" role="status" aria-live="polite">
-      <div className="w-full max-w-sm rounded-3xl bg-brand-blue p-6 text-center text-white shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
+      <div className="w-full max-w-sm rounded-3xl bg-surface p-6 text-center text-white">
         <Loader2 className="mx-auto size-7 animate-spin text-white" />
         {mine ? (
           <p className="mt-3 text-base font-bold">{copy.pause.reconnecting}</p>
         ) : (
           <>
             <p className="mt-3 text-lg font-black" style={poppins}>{copy.pause.rivalGone(name)}</p>
-            <p className="mt-1 text-sm text-white/85">{copy.pause.waiting}</p>
+            <p className="mt-1 text-sm text-white">{copy.pause.waiting}</p>
             {secondsLeft !== null && <p className="mt-3 text-4xl font-black tabular-nums text-white" style={poppins}>{`0:${String(secondsLeft).padStart(2, "0")}`}</p>}
-            <p className="mt-2 text-xs text-white/85">{copy.pause.ifNotBack}</p>
+            <p className="mt-2 text-xs text-white">{copy.pause.ifNotBack}</p>
           </>
         )}
       </div>
@@ -253,7 +253,7 @@ function ResultCard({ snapshot, names, copy, locale, onRoom, onExit }: { snapsho
     <>
     <div aria-hidden className="fixed inset-0 z-50 bg-black/55" />
     <motion.div role="dialog" aria-modal="true" initial={{ y: 40 }} animate={{ y: 0 }}
-      className="fixed inset-x-0 bottom-0 z-[51] mx-auto max-h-[min(88dvh,100%)] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface-page px-5 pt-5 text-white shadow-[0_-12px_40px_rgba(0,0,0,0.5)]">
+      className="fixed inset-x-0 bottom-0 z-[51] mx-auto max-h-[min(88dvh,100%)] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface-page px-5 pt-5 text-white">
       <ResultSeats
         seats={names.map((name, index) => {
           const seat = snapshot.seats.find((entry) => entry.seat === index);
@@ -263,11 +263,11 @@ function ResultCard({ snapshot, names, copy, locale, onRoom, onExit }: { snapsho
         outcome={!result || result.reason === "cancelled" ? "cancelled" : result.winnerSeat === null ? "draw" : result.winnerSeat === me ? "win" : "loss"}
         scores={result && result.reason !== "cancelled" ? [result.scores[me], result.scores[1 - me]] : undefined}
       />
-      {reason && <p className="mt-3 text-center text-sm text-white/85">{reason}</p>}
+      {reason && <p className="mt-3 text-center text-sm text-white">{reason}</p>}
       <MatchReview rows={rows} locale={locale} rivalName={names[me === 0 ? 1 : 0]} early={left === null && endedEarly((snapshot.view ?? {}) as Parameters<typeof endedEarly>[0])} />
       <div className="sticky bottom-0 mt-5 bg-surface-page pt-2 pb-[max(env(safe-area-inset-bottom,0px),20px)]">
-        <button type="button" onClick={onRoom} className="h-14 w-full rounded-full bg-brand-green text-base font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>{copy.result.backToRoom}</button>
-        <button type="button" onClick={onExit} className="mt-2 h-11 w-full rounded-full bg-white/15 text-sm font-bold uppercase text-white hover:bg-black/15" style={poppins}>{copy.result.exit}</button>
+        <button type="button" onClick={onRoom} className="h-14 w-full rounded-xl bg-brand-yellow text-base font-black text-play-ink hover:bg-brand-yellow-deep" style={poppins}>{copy.result.backToRoom}</button>
+        <button type="button" onClick={onExit} className="mt-2 h-11 w-full rounded-full bg-line/80 text-sm font-bold text-white hover:bg-black/15" style={poppins}>{copy.result.exit}</button>
       </div>
     </motion.div>
     </>

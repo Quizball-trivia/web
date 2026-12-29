@@ -40,14 +40,14 @@ export const toBadge = (b: FixtureBadge): MatchBadge => ({ art: b.art, grade: b.
 
 export function Section({ id, title, note, children }: { id: string; title: string; note?: ReactNode; children: ReactNode }) {
   return (
-    <section id={id} data-section={id} className="scroll-mt-16 border-t border-white/[0.06] py-8 first:border-t-0">
-      <h2 className="text-[18px] uppercase text-white sm:text-[22px]" style={HEAD}>{title}</h2>
-      {note && <p className="mt-2 max-w-[720px] font-poppins text-[12px] leading-relaxed text-white/55 sm:text-[13px]">{note}</p>}
+    <section id={id} data-section={id} className="scroll-mt-16 border-t border-line py-8 first:border-t-0">
+      <h2 className="text-xl text-white sm:text-xl" style={HEAD}>{title}</h2>
+      {note && <p className="mt-2 max-w-[720px] font-poppins text-xs leading-relaxed text-white/70 sm:text-sm">{note}</p>}
       <div className="mt-5">{children}</div>
     </section>
   );
 }
 
 export function SubHead({ children }: { children: ReactNode }) {
-  return <h3 className="mb-3 mt-6 font-poppins text-[11px] font-bold uppercase tracking-[0.12em] text-white/45 first:mt-0">{children}</h3>;
+  return <h3 className="mb-3 mt-6 font-poppins text-xs font-bold text-white/50 first:mt-0">{children}</h3>;
 }

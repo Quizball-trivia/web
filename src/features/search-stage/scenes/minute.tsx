@@ -111,7 +111,7 @@ function MinuteProp({ api, running, reduced }: SceneProps) {
       <svg viewBox="0 0 400 300" className="absolute inset-0 size-full overflow-visible" aria-hidden>
         {/* The scorebug: GOAL, and the minute it went in. */}
         <g transform="translate(200 78)">
-          <rect x={-128} y={-36} width={256} height={72} rx={14} fill="#0A0F1C" stroke="rgba(255,255,255,0.18)" strokeWidth={2} />
+          <rect x={-128} y={-36} width={256} height={72} rx={14} fill="#03101F" stroke="rgba(255,255,255,0.18)" strokeWidth={2} />
           <motion.rect
             x={-126}
             y={-34}
@@ -130,7 +130,7 @@ function MinuteProp({ api, running, reduced }: SceneProps) {
             fontWeight={900}
             fontFamily="var(--font-poppins), sans-serif"
             initial={false}
-            animate={{ fill: scored ? '#0A0F1C' : '#FFFFFF' }}
+            animate={{ fill: scored ? '#03101F' : '#FFFFFF' }}
           >
             GOAL
           </motion.text>
@@ -140,7 +140,7 @@ function MinuteProp({ api, running, reduced }: SceneProps) {
         </g>
 
         {/* The match timeline: two halves split at HT. */}
-        <rect x={X0 - 10} y={LINE_Y - 16} width={X1 - X0 + 20} height={32} rx={16} fill="#0A0F1C" />
+        <rect x={X0 - 10} y={LINE_Y - 16} width={X1 - X0 + 20} height={32} rx={16} fill="#03101F" />
         <rect x={X0} y={LINE_Y - 7} width={X1 - X0} height={14} rx={7} fill="rgba(255,255,255,0.12)" />
         <motion.rect
           x={X0}
@@ -200,7 +200,7 @@ function MinuteProp({ api, running, reduced }: SceneProps) {
             >
               <motion.circle r={14} fill="none" stroke="#FFE500" strokeWidth={3} initial={{ scale: 0.4, opacity: 1 }} animate={{ scale: 2.4, opacity: 0 }} transition={{ duration: 0.6 }} />
               <motion.g initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 480, damping: 14 }}>
-                <circle r={17} fill="#FFE500" stroke="#0A0F1C" strokeWidth={3.5} />
+                <circle r={17} fill="#FFE500" stroke="#03101F" strokeWidth={3.5} />
                 <text y={7} textAnchor="middle" fontSize={19}>
                   ⚽
                 </text>

@@ -17,7 +17,7 @@ export function GuestResultsCta({ className = "" }: { className?: string }) {
   const guest = principal.kind === "guest";
   const keep = useGuestKeep(guest);
   if (!guest) return null;
-  const button = "w-full rounded-2xl bg-brand-yellow px-6 py-4 font-poppins text-sm font-black uppercase tracking-wide text-black transition-colors hover:bg-brand-yellow-deep";
+  const button = "w-full rounded-2xl bg-brand-yellow px-6 py-4 font-poppins text-sm font-black text-black transition-colors hover:bg-brand-yellow-deep";
   if (!keep) {
     return (
       <button type="button" onClick={() => openAuthPrompt("signup")} data-testid="guest-results-cta" className={`${button} ${className}`}>

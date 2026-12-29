@@ -21,7 +21,7 @@ export function ProgressDots({
       {Array.from({ length: total }).map((_, i) => (
         <div
           key={i}
-          className={`${dot} rounded-full transition-colors ${i < filled ? 'bg-brand-green' : 'bg-white/10'}`}
+          className={`${dot} rounded-full transition-colors ${i < filled ? 'bg-brand-green' : 'bg-line/50'}`}
         />
       ))}
     </div>

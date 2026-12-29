@@ -81,7 +81,7 @@ export function BundleLab() {
       <div className="mx-auto mt-10 flex max-w-3xl flex-wrap gap-3 font-poppins">
         {CHESTS.map((chest) => (
           <button key={chest.slug} type="button" onClick={() => setOpening({ chest, choice: OFFERS.get(chest.slug)?.quote.choice ?? null })} data-lab-play={chest.slug}
-            className="h-11 flex-1 rounded-[12px] bg-white/10 px-3 text-[14px] font-semibold text-white">Opening: {chest.slug.split(":")[1] ?? "guest"}</button>
+            className="h-11 flex-1 rounded-xl bg-line/50 px-3 text-sm font-semibold text-white">Opening: {chest.slug.split(":")[1] ?? "guest"}</button>
         ))}
       </div>
       {coins > 0 && <CoinRollUp coins={coins} onClose={() => setCoins(0)} />}

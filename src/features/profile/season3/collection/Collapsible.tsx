@@ -75,23 +75,23 @@ export function Collapsible({ id, title, counts, toGoLabel, completeLabel, previ
   return (
     <section id={`collection-${id.replace(":", "-")}`} data-collection-group={id} data-open={open || undefined} className={className}>
       <button type="button" onClick={() => toggle(id)} aria-expanded={open} aria-controls={`collection-body-${id}`}
-        className={cn("group flex w-full items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70", small ? "rounded-[8px] py-1" : "rounded-[12px] py-1.5")}>
+        className={cn("group flex w-full items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70", small ? "rounded-lg py-1" : "rounded-xl py-1.5")}>
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className={cn("font-poppins font-semibold uppercase text-white", small ? "text-[12px]" : "text-[14px] md:text-[15px]")}>{title}</span>
+            <span className={cn("font-poppins font-semibold text-white", small ? "text-xs" : "text-sm md:text-base")}>{title}</span>
             {counts && (
-              <span className="font-poppins text-[12px] font-semibold tabular-nums text-white/60" data-slot-progress>
+              <span className="font-poppins text-xs font-semibold tabular-nums text-white/70" data-slot-progress>
                 {counts.owned} / {counts.total}{!small && (left > 0 ? ` · ${toGoLabel(left)}` : ` · ${completeLabel}`)}
               </span>
             )}
           </span>
           {counts && !small && (
-            <span className="mt-1.5 block h-1 max-w-[320px] overflow-hidden rounded-full bg-white/[0.08]" aria-hidden>
+            <span className="mt-1.5 block h-1 max-w-[320px] overflow-hidden rounded-full bg-line/50" aria-hidden>
               <span className="block h-full rounded-full bg-brand-yellow" style={{ width: `${counts.total > 0 ? (100 * counts.owned) / counts.total : 0}%` }} />
             </span>
           )}
         </span>
-        <ChevronDown className={cn("size-4 shrink-0 text-white/50 transition-transform group-hover:text-white", open && "rotate-180")} aria-hidden />
+        <ChevronDown className={cn("size-4 shrink-0 text-white/70 transition-transform group-hover:text-white", open && "rotate-180")} aria-hidden />
       </button>
       {open ? <div id={`collection-body-${id}`} className={small ? "mt-1.5" : "mt-2.5"}>{children}</div> : <div className={small ? "mt-1" : "mt-2"}>{preview}</div>}
     </section>

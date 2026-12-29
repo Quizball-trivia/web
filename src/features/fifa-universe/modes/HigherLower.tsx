@@ -82,7 +82,7 @@ export function HigherLower({ backHref }: { backHref?: string }) {
             <HiLoBoard step={step} picked={picked} onCall={call} />
             <div className="mt-4 flex h-8 items-center justify-center">
               {picked !== null && (
-                <motion.span initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="inline-flex items-center gap-1.5 font-poppins text-sm font-black uppercase tracking-wider" style={{ color: judge(step, picked) ? GREEN : RED }}>
+                <motion.span initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="inline-flex items-center gap-1.5 font-poppins text-sm font-black" style={{ color: judge(step, picked) ? GREEN : RED }}>
                   {judge(step, picked) ? <><Flame className="size-4" /> {t('Correct — streak {n}', { n: streak })}</> : t('Wrong — run over')}
                 </motion.span>
               )}

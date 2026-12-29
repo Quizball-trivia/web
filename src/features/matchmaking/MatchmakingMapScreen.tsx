@@ -530,7 +530,7 @@ export function MatchmakingMapScreen({
       lat: resolved.lat,
       x: oppX,
       y: oppY,
-      color: "#FF4B4B",
+      color: "#FF6660",
       avatarUrl:
         rankedFoundOpponent.avatarUrl ?? getAvatarAsset("blue"),
       avatarCustomization: rankedFoundOpponent.avatarCustomization ?? null,
@@ -987,7 +987,7 @@ export function MatchmakingMapScreen({
         animate={{ opacity: 1 }}
         transition={{ delay: 0.5 }}
         onClick={handleToggleMusicMute}
-        className="absolute top-12 left-4 z-20 size-10 rounded-full bg-surface-map-panel/80 border border-white/10 flex items-center justify-center text-white/60 hover:text-white active:scale-95 transition-all backdrop-blur-sm"
+        className="absolute top-12 left-4 z-20 size-10 rounded-full bg-surface-map-panel/80 flex items-center justify-center text-white/70 hover:text-white active:scale-95 transition-all backdrop-blur-sm"
         title={musicMuted ? t("matchmaking.unmuteMusic") : t("matchmaking.muteMusic")}
       >
         {musicMuted ? (
@@ -1032,7 +1032,7 @@ export function MatchmakingMapScreen({
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
-                    className="mb-1 inline-flex max-w-[min(22rem,calc(100vw-2rem))] items-center gap-2 rounded-xl border border-white/10 bg-surface-map-panel/80 px-3 py-2 text-xs font-black uppercase tracking-wide text-white shadow-[0_10px_28px_rgba(0,0,0,0.24)] backdrop-blur-sm"
+                    className="mb-1 inline-flex max-w-[min(22rem,calc(100vw-2rem))] items-center gap-2 rounded-xl bg-surface-map-panel/80 px-3 py-2 text-xs font-black text-white backdrop-blur-sm"
                   >
                     <TriangleAlert className="size-4 shrink-0 text-brand-gold" />
                     <span>{notice.message}</span>
@@ -1047,14 +1047,14 @@ export function MatchmakingMapScreen({
                   alt=""
                   width={44}
                   height={44}
-                  className="size-9 drop-shadow-[0_0_12px_rgba(255,194,60,0.6)]"
+                  className="size-9"
                 />
                 <Image
                   src={WC_BALL_SRC}
                   alt=""
                   width={36}
                   height={36}
-                  className="size-8 animate-spin [animation-duration:2.2s] drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]"
+                  className="size-8 animate-spin [animation-duration:2.2s]"
                 />
               </div>
 
@@ -1076,7 +1076,7 @@ export function MatchmakingMapScreen({
                 ))}
               </div>
 
-              <h2 className="text-xl font-black text-white uppercase tracking-widest">
+              <h2 className="text-xl font-black text-white">
                 {t("matchmaking.searching")}
               </h2>
 
@@ -1088,7 +1088,7 @@ export function MatchmakingMapScreen({
 
               <button
                 onClick={onCancel}
-                className="mt-2 px-6 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-brand-slate uppercase tracking-wider hover:bg-brand-red-soft/20 hover:text-brand-red-soft hover:border-brand-red-soft/30 transition-all active:scale-95"
+                className="mt-2 px-6 py-2.5 rounded-xl bg-line/30 text-xs font-bold text-brand-slate hover:bg-brand-red-soft/20 hover:text-brand-red-soft hover:border-brand-red-soft/30 transition-all active:scale-95"
               >
                 {t("matchmaking.cancel")}
               </button>
@@ -1123,7 +1123,7 @@ export function MatchmakingMapScreen({
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ delay: 1.2, type: "spring", stiffness: 200 }}
-                    className="size-16 rounded-full bg-surface-card-tint border-[3px] border-brand-orange flex items-center justify-center overflow-hidden"
+                    className="size-16 rounded-full bg-surface-card-tint flex items-center justify-center overflow-hidden"
                   >
                     <AvatarDisplay
                       customization={rankedFoundOpponent?.avatarCustomization ?? { base: rankedFoundOpponent?.avatarUrl ?? undefined }}
@@ -1166,7 +1166,7 @@ export function MatchmakingMapScreen({
                   initial={{ scale: 0, rotate: -20 }}
                   animate={{ scale: 1, rotate: 0 }}
                   transition={{ delay: 1.5, type: "spring", stiffness: 300 }}
-                  className="px-5 py-1.5 rounded-full bg-brand-red-soft border-b-[3px] border-brand-red-deep text-sm font-black text-white uppercase tracking-wide"
+                  className="px-5 py-1.5 rounded-full bg-brand-red-soft border-b-[3px] border-brand-red-deep text-sm font-black text-play-ink"
                 >
                   {t("matchmaking.vs")}
                 </motion.div>
@@ -1176,7 +1176,7 @@ export function MatchmakingMapScreen({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 1.8 }}
-                className="text-xs font-bold text-brand-slate uppercase tracking-wider"
+                className="text-xs font-bold text-brand-slate"
               >
                 {t("matchmaking.preparingMatch")}
               </motion.p>
@@ -1186,12 +1186,12 @@ export function MatchmakingMapScreen({
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.15, duration: 0.25 }}
-                  className="w-full max-w-[24rem] rounded-2xl border border-brand-red-soft/25 bg-surface-map-panel-deep/92 p-4 text-center shadow-[0_16px_40px_rgba(0,0,0,0.32)]"
+                  className="w-full max-w-[24rem] rounded-2xl border border-brand-red-soft/25 bg-surface-map-panel-deep/92 p-4 text-center"
                 >
                   <div className="mx-auto mb-2 flex size-10 items-center justify-center rounded-full bg-brand-red-soft/16 text-brand-red-light">
                     <TriangleAlert className="size-5" />
                   </div>
-                  <p className="text-sm font-black uppercase tracking-wide text-white">
+                  <p className="text-sm font-black text-white">
                     {t("matchmaking.matchSetupStuck")}
                   </p>
                   <p className="mt-2 text-xs font-bold leading-5 text-brand-slate-light">
@@ -1200,14 +1200,14 @@ export function MatchmakingMapScreen({
                   <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
                     <button
                       onClick={onRestart ?? onCancel}
-                      className="inline-flex min-w-[10rem] items-center justify-center gap-2 rounded-xl bg-brand-red-soft px-4 py-2.5 text-xs font-black uppercase tracking-wide text-white transition-all hover:bg-brand-red-soft active:scale-95"
+                      className="inline-flex min-w-[10rem] items-center justify-center gap-2 rounded-xl bg-brand-red-soft px-4 py-2.5 text-xs font-black text-play-ink transition-all hover:bg-brand-red-soft active:scale-95"
                     >
                       <RotateCcw className="size-4" />
                       {t("matchmaking.restartSearch")}
                     </button>
                     <button
                       onClick={onCancel}
-                      className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-black uppercase tracking-wide text-brand-slate-light transition-all hover:border-white/20 hover:bg-white/8 hover:text-white active:scale-95"
+                      className="rounded-xl bg-line/30 px-4 py-2.5 text-xs font-black text-brand-slate-light transition-all hover:border-line hover:bg-line/50 hover:text-white active:scale-95"
                     >
                       {t("matchmaking.backToPlay")}
                     </button>
@@ -1221,8 +1221,8 @@ export function MatchmakingMapScreen({
 
       {/* ── Dev debug ── */}
       {process.env.NODE_ENV !== "production" && debugInfo ? (
-        <div className="absolute top-12 left-1/2 -translate-x-1/2 z-30 rounded-xl border border-white/10 bg-black/60 backdrop-blur-sm px-3 py-2 font-mono text-[9px] text-white/60 max-w-[280px]">
-          <div className="text-white/80 font-bold mb-0.5">Debug</div>
+        <div className="absolute top-12 left-1/2 -translate-x-1/2 z-30 rounded-xl bg-black/60 backdrop-blur-sm px-3 py-2 font-mono text-xs text-white/70 max-w-[280px]">
+          <div className="text-white/70 font-bold mb-0.5">Debug</div>
           <div>
             sock:{debugInfo.socketConnected ? "ok" : "dc"} | sess:
             {debugInfo.sessionState} | q:

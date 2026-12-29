@@ -35,8 +35,8 @@ export function PrivacyCard() {
   };
   const row = (field: "collectionVisibility" | "statsVisibility", label: MessageKey) => (
     <div className="py-3" data-privacy={field}>
-      <div className="mb-2 font-poppins text-[12px] font-semibold uppercase text-white/50" id={`privacy-${field}`}>{t(label)}</div>
-      <div className="grid grid-cols-3 gap-1 rounded-full bg-white/[0.06] p-1" role="radiogroup" aria-labelledby={`privacy-${field}`}>
+      <div className="mb-2 font-poppins text-xs font-semibold text-white/70" id={`privacy-${field}`}>{t(label)}</div>
+      <div className="grid grid-cols-3 gap-1 rounded-full bg-line/30 p-1" role="radiogroup" aria-labelledby={`privacy-${field}`}>
         {OPTIONS.map((o, i) => {
           const on = data?.[field] === o.value;
           const busy = !data || save.isPending;
@@ -52,7 +52,7 @@ export function PrivacyCard() {
                 (e.currentTarget.parentElement?.children[OPTIONS.indexOf(next)] as HTMLElement | undefined)?.focus();
               }}
               data-privacy-option={o.value}
-              className={cn("h-8 truncate rounded-full px-2 font-poppins text-[11px] font-bold uppercase transition-colors aria-disabled:cursor-default",
+              className={cn("h-8 truncate rounded-full px-2 font-poppins text-xs font-bold transition-colors aria-disabled:cursor-default",
                 on ? "bg-white text-surface-page" : "text-white/70 hover:text-white")}>
               {t(o.key)}
             </button>
@@ -63,10 +63,10 @@ export function PrivacyCard() {
   );
   return (
     <FoldSection title={t("profileCollection.privacy.title")} data-profile-privacy>
-      <div className={cn(card, "divide-y divide-white/10 px-4")}>
+      <div className={cn(card, "divide-y divide-line px-4")}>
         {row("collectionVisibility", "profileCollection.privacy.collection")}
         {row("statsVisibility", "profileCollection.privacy.stats")}
-        <p className="py-3 font-poppins text-[11px] leading-snug text-white/45">{t("profileCollection.privacy.note")}</p>
+        <p className="py-3 font-poppins text-xs leading-snug text-white/50">{t("profileCollection.privacy.note")}</p>
       </div>
     </FoldSection>
   );

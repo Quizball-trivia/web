@@ -103,8 +103,8 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
         onClick={signIn}
         // On the Play hub the yellow button is "Play": Sign in stays in view, in outline.
         className={playHub
-          ? "flex h-10 items-center justify-center rounded-xl border border-white/35 px-4 font-poppins text-sm font-bold uppercase tracking-wide text-white transition-colors hover:bg-white/10"
-          : "flex h-10 items-center justify-center rounded-xl bg-brand-yellow px-5 font-poppins text-sm font-black uppercase tracking-wide text-black transition-colors hover:bg-brand-yellow-deep"}
+          ? "flex h-10 items-center justify-center rounded-xl border border-line px-4 font-poppins text-sm font-bold text-white transition-colors hover:bg-line/50"
+          : "flex h-10 items-center justify-center rounded-xl bg-brand-yellow px-5 font-poppins text-sm font-black text-black transition-colors hover:bg-brand-yellow-deep"}
       >
         {t("welcome.signInTab")}
       </button>
@@ -240,9 +240,9 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
                             onClick={(event) => openStreakSheet("view", event.currentTarget)}
                             aria-label={t("rewards.streak", { count: vm.navbarStreak.days })}
                             data-header-streak={vm.navbarStreak.days}
-                            className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white/[0.08] ps-2 pe-2.5 text-sm font-black tabular-nums text-white transition-colors hover:bg-white/[0.14] md:hidden"
+                            className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-line/50 ps-2 pe-2.5 text-sm font-black tabular-nums text-white transition-colors hover:bg-line/80 md:hidden"
                           >
-                            <Flame className={vm.navbarStreak.days > 0 ? "size-4 fill-brand-yellow text-brand-yellow" : "size-4 text-white/45"} aria-hidden />
+                            <Flame className={vm.navbarStreak.days > 0 ? "size-4 fill-brand-yellow text-brand-yellow" : "size-4 text-white/50"} aria-hidden />
                             {vm.navbarStreak.days}
                           </button>
                         )}

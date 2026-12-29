@@ -5,7 +5,7 @@ import { TROPHY_ART } from "../board.art";
 export function TrophyStrip({ copy, targets }: { copy: BoardCopy; targets: readonly number[] }) {
   return (
     <div>
-      <div className="flex items-center justify-between rounded-2xl bg-brand-blue px-3 py-3 text-xs font-bold text-white">
+      <div className="flex items-center justify-between rounded-2xl bg-raised px-3 py-3 text-xs font-bold text-white">
         {copy.trophies.map((t, i) => (
           <span key={t} className="flex flex-col items-center gap-1">
             <img src={TROPHY_ART[i]} alt="" className="size-14 object-contain" />{t}

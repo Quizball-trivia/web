@@ -270,7 +270,7 @@ function GameSection({ section, locale }: { section: ShowcaseSection; locale: Lo
 function CtaBand({ locale }: { locale: Locale }) {
   return (
     <section className="px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-      <div className="relative mx-auto w-full max-w-5xl overflow-hidden rounded-xl bg-brand-blue px-6 py-12 text-center sm:px-12 sm:py-16">
+      <div className="relative mx-auto w-full max-w-5xl overflow-hidden rounded-xl bg-raised px-6 py-12 text-center sm:px-12 sm:py-16">
         <div className="relative flex flex-col items-center">
           <h2 className="max-w-2xl font-poppins text-2xl font-semibold leading-tight tracking-[-0.02em] text-white sm:text-4xl">
             {locale === "ka"

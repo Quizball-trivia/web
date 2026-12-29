@@ -18,7 +18,7 @@ export default async function NotFound() {
   const locale = localeFromPathname((await headers()).get("x-pathname") ?? "/");
   return (
     <div style={{ fontFamily: "system-ui, sans-serif", height: "100vh", textAlign: "center", display: "flex", alignItems: "center", justifyContent: "center", gap: 20 }}>
-      <h1 style={{ margin: 0, fontSize: 24, fontWeight: 500, lineHeight: "49px" }}>404</h1>
+      <h1 style={{ margin: 0, fontSize: 28, lineHeight: "49px" }}>404</h1>
       <p style={{ margin: 0, fontSize: 14 }}>{MESSAGE[locale] ?? "This page could not be found."}</p>
     </div>
   );

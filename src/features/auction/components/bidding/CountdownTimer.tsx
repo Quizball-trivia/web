@@ -45,7 +45,7 @@ export function CountdownTimer({
   // Traffic-light bar: green while comfortable, yellow past halfway, red when
   // urgent — brand-blue was invisible on the blue card.
   const fraction = Math.min(1, (secondsLeft * 1000) / totalMs);
-  const barColor = isUrgent ? 'bg-brand-red' : fraction <= 0.55 ? 'bg-brand-yellow' : 'bg-brand-green';
+  const barColor = isUrgent ? 'bg-tictactoe' : fraction <= 0.55 ? 'bg-brand-yellow' : 'bg-brand-green';
 
   return (
     <div className="flex w-12 flex-col items-center gap-1.5">
@@ -59,11 +59,11 @@ export function CountdownTimer({
         aria-label={urgentLabel ?? String(secondsLeft)}
         className={`flex size-11 items-center justify-center rounded-full border-4 ${
           isUrgent
-            ? 'border-brand-red bg-brand-red/90 shadow-[0_0_20px_rgba(233,60,60,0.65)]'
-            : 'border-brand-cyan bg-brand-blue shadow-[0_0_18px_rgba(28,176,246,0.5)]'
+            ? 'border-brand-red bg-brand-red/90 '
+            : 'border-brand-cyan bg-brand-blue '
         }`}
       >
-        <span className="font-poppins text-xl font-semibold leading-none tabular-nums text-white">
+        <span className="font-poppins text-xl font-bold leading-none tabular-nums text-white">
           {secondsLeft}
         </span>
       </motion.div>

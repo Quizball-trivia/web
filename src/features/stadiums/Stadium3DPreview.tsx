@@ -49,7 +49,7 @@ export function Stadium3DPreview({ id, time, detail, view, animate }: { id: Stad
   const clock = useCallback(() => performance.now() / 1000, []);
   const light = TIME_LIGHT[time];
   return (
-    <div ref={box} className="relative aspect-[4/3] w-full overflow-hidden rounded-[18px] bg-surface-page-alt sm:aspect-[16/9]" data-stadium-3d={id}>
+    <div ref={box} className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-surface-page-alt sm:aspect-[16/9]" data-stadium-3d={id}>
       {onScreen && (
         <Canvas camera={{ position: [0, 60, 140], fov: 40, near: 0.5, far: 420 }} dpr={[1, 1.5]} gl={{ antialias: true }}>
           <color attach="background" args={[light.background]} />

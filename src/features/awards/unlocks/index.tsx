@@ -126,32 +126,32 @@ export function UnlocksTab() {
     <FixedLocaleProvider locale="en">
       <div className="mx-auto max-w-[980px] px-4 pb-16 pt-5 md:px-6" data-unlocks-tab>
         <header>
-          <h1 className="text-[22px] font-extrabold uppercase leading-tight">Unlock coverage</h1>
-          <p className="mt-1 max-w-[640px] text-[13px] leading-snug text-white/60">Every kind of thing you can get, and the animation that plays when you get it.</p>
-          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] font-bold" data-unlock-counts>
+          <h1 className="text-xl font-extrabold leading-tight">Unlock coverage</h1>
+          <p className="mt-1 max-w-[640px] text-sm leading-snug text-white/70">Every kind of thing you can get, and the animation that plays when you get it.</p>
+          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold" data-unlock-counts>
             {(['exists', 'added', 'missing'] as const).map((s) => (
               <span key={s} className={MARK[s].cls} data-count={s}>{MARK[s].icon} {MARK[s].label} · {count(s)}</span>
             ))}
-            <span className="text-white/50">{all.length} rows</span>
+            <span className="text-white/70">{all.length} rows</span>
           </p>
         </header>
         {groups.map((g) => (
           <section key={g.id} className="mt-7" data-unlock-group={g.id}>
-            <h2 className="text-[13px] font-extrabold uppercase tracking-[0.14em]">{g.name}</h2>
-            <p className="mb-2 mt-0.5 text-[11px] text-white/50">{g.line}</p>
-            <ul className="divide-y divide-white/[0.06] overflow-hidden rounded-[14px] bg-white/[0.04]">
+            <h2 className="text-sm font-extrabold">{g.name}</h2>
+            <p className="mb-2 mt-0.5 text-xs text-white/70">{g.line}</p>
+            <ul className="divide-y divide-line overflow-hidden rounded-xl bg-line/30">
               {g.rows.map((r) => (
                 <li key={r.id} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-0.5 px-3 py-2.5 md:grid-cols-[minmax(0,220px)_minmax(0,1fr)_110px_auto]" data-unlock-row={r.id} data-status={r.status}>
-                  <span className="min-w-0 truncate text-[13px] font-bold">{r.item}</span>
-                  <span className={cn('text-[11px] font-bold md:order-3', MARK[r.status].cls)}>{MARK[r.status].icon} {MARK[r.status].label}</span>
-                  <span className="col-span-2 text-[11px] leading-snug text-white/55 md:order-2 md:col-span-1">{r.animation}</span>
+                  <span className="min-w-0 truncate text-sm font-bold">{r.item}</span>
+                  <span className={cn('text-xs font-bold md:order-3', MARK[r.status].cls)}>{MARK[r.status].icon} {MARK[r.status].label}</span>
+                  <span className="col-span-2 text-xs leading-snug text-white/70 md:order-2 md:col-span-1">{r.animation}</span>
                   <span className="col-span-2 md:order-4 md:col-span-1">
                     {r.play ? (
-                      <button type="button" onClick={() => setPlay({ n: Date.now(), play: r.play! })} className="mt-1 inline-flex h-8 items-center gap-1 rounded-full bg-white px-3 text-[10.5px] font-bold uppercase text-[#0E1B3D] md:mt-0" data-unlock-play={r.id}>
+                      <button type="button" onClick={() => setPlay({ n: Date.now(), play: r.play! })} className="mt-1 inline-flex h-8 items-center gap-1 rounded-full bg-white px-3 text-xs font-bold text-[#0E1B3D] md:mt-0" data-unlock-play={r.id}>
                         <PlayIcon className="size-3" strokeWidth={2.5} /> Play
                       </button>
                     ) : (
-                      <span className="text-[10px] font-bold uppercase text-white/35">On its own screen</span>
+                      <span className="text-xs font-bold text-white/50">On its own screen</span>
                     )}
                   </span>
                 </li>

@@ -18,10 +18,10 @@ const card = (g: ProtoGame) => <CleanCard key={g.slug} style="art" game={g} />;
 function Heading({ children, count, dot, right }: { children: React.ReactNode; count?: number; dot?: string; right?: React.ReactNode }) {
   return (
     <div className="mb-2.5 flex items-baseline justify-between gap-3">
-      <h2 className="flex items-center gap-2 text-[15px] uppercase text-white md:text-lg" style={poppins}>
+      <h2 className="flex items-center gap-2 text-base text-white md:text-lg" style={poppins}>
         {dot && <span className="size-2.5 rounded-full" style={{ backgroundColor: dot }} />}
         {children}
-        {count !== undefined && <span className="font-poppins text-xs text-white/35">{count}</span>}
+        {count !== undefined && <span className="font-poppins text-xs text-white/50">{count}</span>}
       </h2>
       {right}
     </div>
@@ -32,21 +32,21 @@ function Heading({ children, count, dot, right }: { children: React.ReactNode; c
 function TodayBar() {
   const pct = Math.round((DAILIES_DONE / GAMES.length) * 100);
   return (
-    <div className="flex items-center gap-3 rounded-[12px] bg-white/[0.05] px-3 py-2.5 lg:hidden">
-      <div className="flex shrink-0 items-center gap-1 border-r border-white/10 pr-3" title={`${STREAK.current}-day streak`}>
+    <div className="flex items-center gap-3 rounded-xl bg-line/30 px-3 py-2.5 lg:hidden">
+      <div className="flex shrink-0 items-center gap-1 border-r border-line pr-3" title={`${STREAK.current}-day streak`}>
         <Flame className="size-5 fill-brand-orange text-brand-orange" />
         <span className="text-lg leading-none text-white" style={poppins}>{STREAK.current}</span>
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between font-poppins text-[10px] font-bold uppercase tracking-wide">
-          <span className="text-white/80">Today&apos;s dailies <span className="text-white">{DAILIES_DONE}/{GAMES.length}</span></span>
-          <span className="inline-flex items-center gap-0.5 text-white/55"><CoinIcon size={11} />{(GAMES.length - DAILIES_DONE) * DAILY_COINS} left</span>
+        <div className="flex items-center justify-between font-poppins text-xs font-bold">
+          <span className="text-white/70">Today&apos;s dailies <span className="text-white">{DAILIES_DONE}/{GAMES.length}</span></span>
+          <span className="inline-flex items-center gap-0.5 text-white/70"><CoinIcon size={11} />{(GAMES.length - DAILIES_DONE) * DAILY_COINS} left</span>
         </div>
-        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-brand-green" style={{ width: `${pct}%` }} /></div>
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line/50"><div className="h-full rounded-full bg-brand-green" style={{ width: `${pct}%` }} /></div>
       </div>
       <div className="shrink-0 text-right">
         <div className="font-mono text-sm leading-none text-brand-yellow">07:12:40</div>
-        <div className="font-poppins text-[8px] font-bold uppercase tracking-wide text-white/45">new in</div>
+        <div className="font-poppins text-xs font-bold text-white/50">new in</div>
       </div>
     </div>
   );
@@ -82,7 +82,7 @@ export function PlayPage() {
         <div className="flex shrink-0 items-center">
           <button type="button" aria-label="Search games" aria-expanded={searchOpen}
             onClick={() => { if (searchOpen) closeSearch(); else { setSearchOpen(true); requestAnimationFrame(() => inputRef.current?.focus()); } }}
-            className={cn("relative z-10 flex size-9 items-center justify-center rounded-full transition-colors", searchOpen ? "bg-brand-yellow text-black" : "bg-white/[0.07] text-white/70 hover:bg-white/[0.12]")}>
+            className={cn("relative z-10 flex size-9 items-center justify-center rounded-full transition-colors", searchOpen ? "bg-white text-black" : "bg-line/50 text-white/70 hover:bg-line/50")}>
             {searchOpen ? <X className="size-4" /> : <Search className="size-4" />}
           </button>
           <AnimatePresence initial={false}>
@@ -90,8 +90,7 @@ export function PlayPage() {
               <motion.div key="field" initial={{ width: 0, opacity: 0 }} animate={{ width: "min(260px, 60vw)", opacity: 1 }} exit={{ width: 0, opacity: 0 }} transition={{ type: "spring", stiffness: 420, damping: 36 }} className="overflow-hidden">
                 <input ref={inputRef} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") closeSearch(); }}
                   placeholder="Search games" aria-label="Search games"
-                  className="ml-2 h-9 w-full rounded-full border-none bg-brand-blue px-4 font-poppins text-[13px] font-semibold uppercase tracking-[0.06em] text-white outline-none placeholder:text-white/55"
-                  style={{ boxShadow: "0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)" }} />
+                  className="ml-2 h-9 w-full rounded-full border-none bg-raised px-4 font-poppins text-sm font-semibold text-white outline-none placeholder:text-white/70" />
               </motion.div>
             )}
           </AnimatePresence>
@@ -102,10 +101,10 @@ export function PlayPage() {
             const count = c.id === "all" ? GAMES.length : c.id === "fav" ? favs.length : GAMES.filter((g) => g.kind === c.id).length;
             return (
               <button key={c.id} type="button" onClick={() => setKind(on && c.id !== "all" ? "all" : c.id)} aria-pressed={on}
-                className={cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 font-poppins text-[11px] font-bold uppercase tracking-wide transition-colors md:text-xs", on ? "bg-brand-yellow text-black" : "bg-white/[0.07] text-white/60 hover:bg-white/[0.12]")}>
+                className={cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 font-poppins text-xs font-bold transition-colors md:text-xs", on ? "bg-white text-black" : "bg-line/50 text-white/70 hover:bg-line/50")}>
                 {c.color && <span className="size-2 rounded-full" style={{ backgroundColor: c.color }} />}
                 {c.id === "fav" ? <><span style={{ color: on ? undefined : colors.yellow.base }}>★</span> Favourites</> : c.label}
-                <span className={on ? "text-black/50" : "text-white/35"}>{count}</span>
+                <span className={on ? "text-black/50" : "text-white/50"}>{count}</span>
               </button>
             );
           })}
@@ -117,7 +116,7 @@ export function PlayPage() {
           <section>
             <Heading count={results.length}>{q ? "Results" : kind === "fav" ? "Favourites" : KIND_LABEL[kind as GameKind]}</Heading>
             {results.length ? <div className={GRID}>{results.map(card)}</div> : (
-              <p className="rounded-[12px] bg-white/[0.04] py-10 text-center font-poppins text-sm text-white/55">
+              <p className="rounded-xl bg-line/30 py-10 text-center font-poppins text-sm text-white/70">
                 {kind === "fav" && !q ? "No favourites yet. Tap ☆ on any game." : `No game matches “${query}”.`}
               </p>
             )}
@@ -125,9 +124,9 @@ export function PlayPage() {
         ) : (
           <>
             <section>
-              <Heading right={<span className="font-poppins text-[10px] font-bold uppercase tracking-wide text-white/40">☆ to pin</span>}>★ Favourites</Heading>
+              <Heading right={<span className="font-poppins text-xs font-bold text-white/50">☆ to pin</span>}>★ Favourites</Heading>
               {favGames.length ? <div className={GRID}>{favGames.map(card)}</div> : (
-                <p className="rounded-[12px] border border-dashed border-white/15 py-5 text-center font-poppins text-xs text-white/50">Tap ☆ on any game to keep it here.</p>
+                <p className="rounded-xl border border-dashed border-line py-5 text-center font-poppins text-xs text-white/70">Tap ☆ on any game to keep it here.</p>
               )}
             </section>
             {kinds.map((k) => {

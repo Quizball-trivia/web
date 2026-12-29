@@ -56,21 +56,21 @@ export function MiniGameIntro({ config, backHref = "/play", resume, practice, ch
   if (started) return <>{children}</>;
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat text-white">
+    <div className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt text-white">
       <div className="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pb-28 pt-4 md:justify-center md:pb-8">
         <div className="mb-3">
-          <button type="button" onClick={() => router.push(backHref)} aria-label={t("common.back")} className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white"><ArrowLeft className="size-5" /></button>
+          <button type="button" onClick={() => router.push(backHref)} aria-label={t("common.back")} className="flex size-10 items-center justify-center rounded-full bg-line/50 text-white"><ArrowLeft className="size-5" /></button>
         </div>
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="rounded-3xl bg-brand-blue p-6 text-center text-white">
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="rounded-3xl bg-surface p-6 text-center text-white">
           <span className="mx-auto flex justify-center text-brand-yellow">
             {(() => { const Icon = (MINI_GAME_ICONS as Record<string, typeof MINI_GAME_ICONS["mini-final-third"]>)[config.slug]; return Icon ? <Icon className="size-16" /> : <DemoModeIcon slug={config.slug} className="size-14" />; })()}
           </span>
-          <h2 className="mt-4 text-2xl font-black uppercase tracking-wide text-white" style={poppins}>{config.title}</h2>
-          <p className="mt-1.5 text-sm font-semibold text-white/80" style={poppins}>{config.tagline}</p>
+          <h2 className="mt-4 text-2xl font-black text-white" style={poppins}>{config.title}</h2>
+          <p className="mt-1.5 text-sm font-semibold text-white/70" style={poppins}>{config.tagline}</p>
           {config.chips.length > 0 && (
             <div className="mt-4 flex flex-wrap justify-center gap-1.5">
               {config.chips.map((c) => (
-                <span key={c} className="rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-white" style={poppins}>{c}</span>
+                <span key={c} className="rounded-full bg-line/80 px-2.5 py-1 text-xs font-black text-white" style={poppins}>{c}</span>
               ))}
             </div>
           )}
@@ -78,7 +78,7 @@ export function MiniGameIntro({ config, backHref = "/play", resume, practice, ch
             {config.steps.map((s, i) => (
               <li key={i} className="flex gap-3">
                 <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-yellow text-xs font-black text-black" style={poppins}>{i + 1}</span>
-                <span className="pt-0.5 text-sm font-semibold leading-snug text-white/90" style={poppins}>{s}</span>
+                <span className="pt-0.5 text-sm font-semibold leading-snug text-white" style={poppins}>{s}</span>
               </li>
             ))}
           </ol>
@@ -88,11 +88,11 @@ export function MiniGameIntro({ config, backHref = "/play", resume, practice, ch
             type="button"
             onClick={() => { practice.onStart(); setStarted(true); }}
             disabled={checking}
-            className="mt-5 w-full rounded-[20px] bg-brand-yellow px-4 py-3 text-black transition-all hover:brightness-105 active:translate-y-[2px] disabled:opacity-60"
+            className="mt-5 w-full rounded-xl bg-brand-yellow px-4 py-3 text-black transition-all hover:brightness-105 active:translate-y-[2px] disabled:opacity-60"
             style={poppins}
           >
-            <span className="block text-lg font-black uppercase tracking-wide">{practice.label}</span>
-            <span className="block text-[11px] font-bold text-black/70">{practice.hint}</span>
+            <span className="block text-lg font-black">{practice.label}</span>
+            <span className="block text-xs font-bold text-black/70">{practice.hint}</span>
           </button>
         )}
         <button
@@ -100,8 +100,8 @@ export function MiniGameIntro({ config, backHref = "/play", resume, practice, ch
           onClick={() => { trackMiniGameIntroStarted(config.slug, false); setStarted(true); }}
           disabled={checking}
           className={practice?.primary
-            ? "mt-3 h-12 w-full rounded-[20px] border-2 border-white/30 bg-white/10 text-base font-black uppercase tracking-wide text-white transition-all hover:bg-white/15 active:translate-y-[2px] disabled:opacity-60"
-            : "mt-5 h-14 w-full rounded-[20px] bg-brand-yellow text-lg font-black uppercase tracking-wide text-black transition-all hover:brightness-105 active:translate-y-[2px] disabled:opacity-60"}
+            ? "mt-3 h-12 w-full rounded-xl border-2 border-line bg-line/50 text-base font-black text-white transition-all hover:bg-line/80 active:translate-y-[2px] disabled:opacity-60"
+            : "mt-5 h-14 w-full rounded-xl bg-brand-yellow text-lg font-black text-black transition-all hover:brightness-105 active:translate-y-[2px] disabled:opacity-60"}
           style={poppins}
         >
           {practice?.primary ? practice.startLabel ?? t("miniGames.start") : t("miniGames.start")}
@@ -111,11 +111,11 @@ export function MiniGameIntro({ config, backHref = "/play", resume, practice, ch
             type="button"
             onClick={() => { practice.onStart(); setStarted(true); }}
             disabled={checking}
-            className="mt-3 w-full rounded-[20px] border-2 border-white/30 bg-white/10 px-4 py-2.5 text-white transition-all hover:bg-white/15 active:translate-y-[2px] disabled:opacity-60"
+            className="mt-3 w-full rounded-xl border-2 border-line bg-line/50 px-4 py-2.5 text-white transition-all hover:bg-line/80 active:translate-y-[2px] disabled:opacity-60"
             style={poppins}
           >
-            <span className="block text-sm font-black uppercase tracking-wide">{practice.label}</span>
-            <span className="block text-[10px] font-bold text-white/70">{practice.hint}</span>
+            <span className="block text-sm font-black">{practice.label}</span>
+            <span className="block text-xs font-bold text-white/70">{practice.hint}</span>
           </button>
         )}
       </div>

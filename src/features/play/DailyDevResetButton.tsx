@@ -34,7 +34,7 @@ export function DailyDevResetButton({ challengeType, title }: { challengeType: D
       type="button"
       onClick={handleReset}
       disabled={resetMutation.isPending}
-      className="absolute right-1.5 top-1.5 z-10 inline-flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 font-poppins text-[8px] font-black uppercase tracking-wide text-white transition-colors hover:bg-black/80 disabled:opacity-50 md:right-2 md:top-2 md:rounded-lg md:px-2 md:py-1 md:text-[10px]"
+      className="absolute right-1.5 top-1.5 z-10 inline-flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 font-poppins text-xs font-black text-white transition-colors hover:bg-black/80 disabled:opacity-50 md:right-2 md:top-2 md:rounded-lg md:px-2 md:py-1 md:text-xs"
     >
       <RotateCcw className="size-2.5 md:size-3" />
       {resetMutation.isPending ? "…" : t("dailyGames.hubResetButton")}

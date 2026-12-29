@@ -33,7 +33,7 @@ export function VariantProgressStrip() {
   return (
     <Link
       href={LEAGUE_TAB_HREF}
-      className="group relative block overflow-hidden border-y border-white/8 bg-[#0A1428] transition-colors hover:bg-[#0C1830]"
+      className="group relative block overflow-hidden border-y border-line bg-[#0A1428] transition-colors hover:bg-[#0C1830]"
     >
       <div
         className="pointer-events-none absolute inset-0"
@@ -44,21 +44,21 @@ export function VariantProgressStrip() {
       <div className="relative z-10 mx-auto flex max-w-5xl flex-col gap-3 px-4 py-4 lg:flex-row lg:items-center lg:gap-8 lg:py-5">
         <div className="min-w-0 flex-1 space-y-2.5">
           <div className="flex items-baseline gap-3">
-            <h2 className="text-xl uppercase italic leading-none text-white lg:text-[1.75rem]" style={poppins}>
+            <h2 className="text-xl italic leading-none text-white lg:text-3xl" style={poppins}>
               Weekend League
             </h2>
-            <span className="text-[11px] uppercase tracking-wide text-brand-green-light" style={poppins}>
+            <span className="text-xs text-brand-green-light" style={poppins}>
               Qualifying
             </span>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-line/50">
               <div className="h-full rounded-full bg-brand-green-light" style={{ width: `${PCT}%` }} />
             </div>
-            <div className="whitespace-nowrap text-sm uppercase text-white lg:text-base" style={poppins}>
+            <div className="whitespace-nowrap text-sm text-white lg:text-base" style={poppins}>
               <span className="text-brand-green-light">{QP}</span>
-              <span className="text-white/60"> / {QP_TARGET.toLocaleString()} QP</span>
+              <span className="text-white/70"> / {QP_TARGET.toLocaleString()} QP</span>
             </div>
           </div>
         </div>
@@ -66,10 +66,10 @@ export function VariantProgressStrip() {
         <div className="flex shrink-0 items-center gap-4">
           <div className="flex items-center gap-1.5 text-white/70">
             <Clock className="size-4 text-brand-yellow" />
-            <span className="text-sm uppercase" style={poppins}>Sat</span>
+            <span className="text-sm" style={poppins}>Sat</span>
           </div>
           <span
-            className="flex h-10 items-center gap-2 rounded-[8px] bg-brand-green-light px-4 text-[13px] uppercase tracking-wide text-black"
+            className="flex h-10 items-center gap-2 rounded-lg bg-brand-yellow px-4 text-sm text-play-ink"
             style={poppins}
           >
             Enter
@@ -89,7 +89,7 @@ export function VariantTicketLedge() {
   return (
     <Link
       href={LEAGUE_TAB_HREF}
-      className="group relative block overflow-hidden border-y border-white/8 bg-[#080F1F] transition-colors hover:bg-[#0A1428]"
+      className="group relative block overflow-hidden border-y border-line bg-[#080F1F] transition-colors hover:bg-[#0A1428]"
     >
       <div className="absolute inset-y-0 left-0 w-1 bg-brand-green-light" />
       <Trophy className="pointer-events-none absolute right-8 top-1/2 hidden h-[170%] w-auto -translate-y-1/2 object-contain opacity-[0.07] lg:block" />
@@ -100,23 +100,23 @@ export function VariantTicketLedge() {
         </div>
 
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg uppercase italic leading-none text-white lg:text-2xl" style={poppins}>
+          <h2 className="text-lg italic leading-none text-white lg:text-2xl" style={poppins}>
             Weekend League
           </h2>
-          <p className="mt-1.5 text-[13px] uppercase tracking-wide text-white/60" style={poppins}>
+          <p className="mt-1.5 text-sm text-white/70" style={poppins}>
             <span className="text-brand-green-light">{REMAINING} QP</span> to your ticket
           </p>
-          <div className="mt-2.5 h-1.5 max-w-sm overflow-hidden rounded-full bg-white/10">
+          <div className="mt-2.5 h-1.5 max-w-sm overflow-hidden rounded-full bg-line/50">
             <div className="h-full rounded-full bg-brand-green-light" style={{ width: `${PCT}%` }} />
           </div>
         </div>
 
         <div className="shrink-0 text-right">
-          <div className="text-sm uppercase text-brand-yellow lg:text-base" style={poppins}>
+          <div className="text-sm text-brand-yellow lg:text-base" style={poppins}>
             Sat
           </div>
           <span
-            className="mt-2 flex h-10 items-center justify-center gap-1.5 rounded-[8px] bg-brand-green-light px-4 text-[13px] uppercase tracking-wide text-black"
+            className="mt-2 flex h-10 items-center justify-center gap-1.5 rounded-lg bg-brand-yellow px-4 text-sm text-play-ink"
             style={poppins}
           >
             Play ranked
@@ -136,7 +136,7 @@ export function VariantBigNumber() {
   return (
     <Link
       href={LEAGUE_TAB_HREF}
-      className="group relative block overflow-hidden border-y border-white/8 bg-[#0A1428] transition-colors hover:bg-[#0C1830]"
+      className="group relative block overflow-hidden border-y border-line bg-[#0A1428] transition-colors hover:bg-[#0C1830]"
     >
       <div
         className="pointer-events-none absolute inset-0"
@@ -146,30 +146,30 @@ export function VariantBigNumber() {
 
       <div className="relative z-10 mx-auto flex max-w-5xl items-center gap-6 px-4 py-5 lg:gap-10 lg:py-7">
         <div className="shrink-0">
-          <div className="text-[2.75rem] leading-none text-brand-green-light lg:text-[4rem]" style={poppins}>
+          <div className="text-4xl leading-none text-brand-green-light lg:text-6xl" style={poppins}>
             {REMAINING}
           </div>
-          <div className="mt-1 text-[11px] uppercase tracking-[0.2em] text-white/50" style={poppins}>
+          <div className="mt-1 text-xs text-white/70" style={poppins}>
             QP to qualify
           </div>
         </div>
 
-        <div className="h-14 w-px shrink-0 bg-white/10 lg:h-20" />
+        <div className="h-14 w-px shrink-0 bg-line/50 lg:h-20" />
 
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg uppercase italic leading-none text-white lg:text-[1.9rem]" style={poppins}>
+          <h2 className="text-lg italic leading-none text-white lg:text-3xl" style={poppins}>
             Weekend League
           </h2>
-          <p className="mt-1.5 text-[12px] uppercase tracking-wide text-white/55 lg:text-sm" style={poppins}>
+          <p className="mt-1.5 text-xs text-white/70 lg:text-sm" style={poppins}>
             Sat · Win ranked to earn QP
           </p>
-          <div className="mt-3 h-1.5 max-w-md overflow-hidden rounded-full bg-white/10">
+          <div className="mt-3 h-1.5 max-w-md overflow-hidden rounded-full bg-line/50">
             <div className="h-full rounded-full bg-brand-green-light" style={{ width: `${PCT}%` }} />
           </div>
         </div>
 
         <span
-          className="hidden h-11 shrink-0 items-center gap-2 rounded-[8px] bg-brand-green-light px-5 text-[13px] uppercase tracking-wide text-black lg:flex"
+          className="hidden h-11 shrink-0 items-center gap-2 rounded-lg bg-brand-yellow px-5 text-sm text-play-ink lg:flex"
           style={poppins}
         >
           Enter
@@ -189,13 +189,13 @@ export function VariantMinimalRail() {
   return (
     <Link
       href={LEAGUE_TAB_HREF}
-      className="group relative block overflow-hidden rounded-[10px] transition-[filter] hover:brightness-110"
+      className="group relative block overflow-hidden rounded-lg transition-[filter] hover:brightness-110"
       style={{ backgroundColor: colors.blue.brand }}
     >
       <Trophy className="pointer-events-none absolute right-6 top-1/2 hidden h-[240%] w-auto -translate-y-1/2 object-contain opacity-[0.14] lg:block" />
 
       <div className="relative z-10 flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3.5 md:px-6">
-        <h2 className="text-base uppercase italic leading-none text-white lg:text-lg" style={poppins}>
+        <h2 className="text-base italic leading-none text-white lg:text-lg" style={poppins}>
           Weekend League
         </h2>
 
@@ -203,12 +203,12 @@ export function VariantMinimalRail() {
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/25">
             <div className="h-full rounded-full bg-brand-green-light" style={{ width: `${PCT}%` }} />
           </div>
-          <span className="whitespace-nowrap text-[13px] uppercase text-white/75" style={poppins}>
+          <span className="whitespace-nowrap text-sm text-white/70" style={poppins}>
             <span className="text-brand-green-light">{QP}</span>/{QP_TARGET.toLocaleString()} QP
           </span>
         </div>
 
-        <span className="whitespace-nowrap text-[13px] uppercase text-brand-yellow" style={poppins}>
+        <span className="whitespace-nowrap text-sm text-brand-yellow" style={poppins}>
           Sat
         </span>
         <ArrowRight className="size-4 shrink-0 text-white/70 transition-transform group-hover:translate-x-0.5" />
@@ -226,7 +226,7 @@ export function VariantMinimalRailNavy() {
   return (
     <Link
       href={LEAGUE_TAB_HREF}
-      className="group relative block overflow-hidden rounded-[10px] bg-[#0A1428] transition-colors hover:bg-[#0D1B36]"
+      className="group relative block overflow-hidden rounded-lg bg-[#0A1428] transition-colors hover:bg-[#0D1B36]"
     >
       <div
         className="pointer-events-none absolute inset-0"
@@ -236,23 +236,23 @@ export function VariantMinimalRailNavy() {
       <Trophy className="pointer-events-none absolute right-6 top-1/2 hidden h-[240%] w-auto -translate-y-1/2 object-contain opacity-[0.10] lg:block" />
 
       <div className="relative z-10 flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3.5 md:px-6">
-        <h2 className="text-base uppercase italic leading-none text-white lg:text-lg" style={poppins}>
+        <h2 className="text-base italic leading-none text-white lg:text-lg" style={poppins}>
           Weekend League
         </h2>
 
         <div className="flex min-w-[120px] flex-1 items-center gap-2.5">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line/50">
             <div className="h-full rounded-full bg-brand-green-light" style={{ width: `${PCT}%` }} />
           </div>
-          <span className="whitespace-nowrap text-[13px] uppercase text-white/70" style={poppins}>
+          <span className="whitespace-nowrap text-sm text-white/70" style={poppins}>
             <span className="text-brand-green-light">{QP}</span>/{QP_TARGET.toLocaleString()} QP
           </span>
         </div>
 
-        <span className="whitespace-nowrap text-[13px] uppercase text-brand-yellow" style={poppins}>
+        <span className="whitespace-nowrap text-sm text-brand-yellow" style={poppins}>
           Sat
         </span>
-        <ArrowRight className="size-4 shrink-0 text-white/50 transition-transform group-hover:translate-x-0.5" />
+        <ArrowRight className="size-4 shrink-0 text-white/70 transition-transform group-hover:translate-x-0.5" />
       </div>
     </Link>
   );

@@ -33,7 +33,7 @@ export const shirtOf = (lines: readonly ChestLine[]) => lines.find((l) => l.kind
 
 /** Gold things vanish on gold: gold edges blue instead. */
 export function backdropOf(color: string): { fill: string; edge: string | null } {
-  return GOLDS.has(color.toUpperCase()) ? { fill: "#1645FF", edge: color } : { fill: color, edge: null };
+  return GOLDS.has(color.toUpperCase()) ? { fill: "#0643FB", edge: color } : { fill: color, edge: null };
 }
 
 const RANK: Record<Rarity, number> = { free: 0, starter: 1, common: 2, rare: 3, epic: 4, legendary: 5 };
@@ -120,4 +120,4 @@ export function Band({ color, edge: given, reduce = false, className }: { color:
   );
 }
 
-export const OwnedChip = ({ text }: { text: string }) => <span className="rounded-full bg-brand-yellow px-2.5 py-1 text-[12px] text-black" style={H}>{text}</span>;
+export const OwnedChip = ({ text }: { text: string }) => <span className="rounded-full bg-brand-yellow px-2.5 py-1 text-xs text-black" style={H}>{text}</span>;

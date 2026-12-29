@@ -176,7 +176,7 @@ export function TacticsBoard2D({
             fontSize={7}
             fontWeight={900}
             fill="#FFE500"
-            style={{ fontFamily: 'Poppins, sans-serif', letterSpacing: '0.08em' }}
+            style={{ fontFamily: 'Poppins, sans-serif', }}
           >
             {translate('GOAL!')}
           </text>

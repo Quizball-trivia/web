@@ -66,20 +66,20 @@ export function PistasLeaderboard({ locale, day, refreshKey = 0, limit = 10, pla
   return (
     <section aria-label={heading} className={cn("", className)}>
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold uppercase">{heading} <span className="text-white/60">#{puzzleNumber(board?.day ?? boardDay)}</span></h2>
-        {board && board.players > 0 && <span className="text-xs text-white/60">{c.players(board.players)}</span>}
+        <h2 className="text-lg font-bold">{heading} <span className="text-white/70">#{puzzleNumber(board?.day ?? boardDay)}</span></h2>
+        {board && board.players > 0 && <span className="text-xs text-white/70">{c.players(board.players)}</span>}
       </div>
       {board === undefined ? (
-        <div className="h-64 animate-pulse rounded-2xl bg-white/5" />
+        <div className="h-64 animate-pulse rounded-2xl bg-line/30" />
       ) : entries.length === 0 ? (
-        <p className="rounded-2xl bg-white/5 px-4 py-6 text-center text-sm text-white/75">{c.empty}</p>
+        <p className="rounded-2xl bg-line/30 px-4 py-6 text-center text-sm text-white/70">{c.empty}</p>
       ) : (
         <LeaderboardTable entries={meOutside ? [...entries, meOutside] : entries} currentUserId={myId} pointsLabel="PTS" compact />
       )}
       {authStatus !== "authenticated" && authStatus !== "loading" && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-blue px-4 py-3">
-          <p className="text-sm font-semibold text-white/90">{c.join}</p>
-          <SignInLink placement="pistas_leaderboard" modeId="pistas" returnTo="/pistas" className="inline-flex h-10 items-center rounded-full bg-brand-yellow px-5 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep">{c.joinButton}</SignInLink>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-raised px-4 py-3">
+          <p className="text-sm font-semibold text-white">{c.join}</p>
+          <SignInLink placement="pistas_leaderboard" modeId="pistas" returnTo="/pistas" className="inline-flex h-10 items-center rounded-xl bg-brand-yellow px-5 text-xs font-black text-black hover:bg-brand-yellow-deep">{c.joinButton}</SignInLink>
         </div>
       )}
     </section>

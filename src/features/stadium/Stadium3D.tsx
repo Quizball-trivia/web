@@ -537,7 +537,7 @@ export const Stadium3D = memo(function Stadium3D({
         .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWorldXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec2 vWorldXZ;\nuniform vec3 uCut;')
-        .replace('void main() {', 'void main() {\n  if (dot(normalize(vWorldXZ), uCut.xy) > uCut.z) discard;');
+        .replace('void main() {', 'void main() {\n if (dot(normalize(vWorldXZ), uCut.xy) > uCut.z) discard;');
     };
     return material;
   }, [cutaway, nearFade, cut]);

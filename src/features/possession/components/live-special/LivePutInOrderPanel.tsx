@@ -67,25 +67,25 @@ function SortableItem({
     >
       <div
         {...dragProps}
-        className={`flex items-center gap-2 rounded-[14px] px-3 py-3 transition-all sm:gap-3 sm:p-3 ${
+        className={`flex items-center gap-2 rounded-xl px-3 py-3 transition-all sm:gap-3 sm:p-3 ${
           !isRevealed
-            ? 'cursor-grab touch-none bg-white/[0.04] hover:bg-white/[0.07] active:cursor-grabbing'
+            ? 'cursor-grab touch-none bg-line/30 hover:bg-line/50 active:cursor-grabbing'
             : isCorrect
               ? 'bg-brand-green/12'
               : 'bg-brand-red-soft/12'
         } ${isDragging ? 'scale-[1.02] shadow-xl' : ''}`}
       >
         <div
-          className={`font-poppins flex h-14 w-20 shrink-0 items-center justify-center rounded-[30px] text-white sm:h-16 sm:w-24 ${
+          className={`font-poppins flex h-14 w-20 shrink-0 items-center justify-center rounded-xl sm:h-16 sm:w-24 ${
             isRevealed
               ? isCorrect
-                ? 'bg-brand-green shadow-[0_0_10px_rgba(56,182,14,0.35)]'
-                : 'bg-brand-red-soft shadow-[0_0_10px_rgba(255,75,75,0.35)]'
-              : 'bg-brand-green shadow-[0_0_10px_rgba(56,182,14,0.35)]'
+                ? 'bg-brand-green text-play-ink'
+                : 'bg-tictactoe text-white'
+              : 'bg-brand-green text-play-ink'
           }`}
           style={{
             fontWeight: 700,
-            fontSize: 24,
+            fontSize: 28,
           }}
         >
           {index + 1}
@@ -94,12 +94,12 @@ function SortableItem({
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2">
             {item.emoji && <span className="shrink-0 text-xl sm:text-2xl">{item.emoji}</span>}
-            <span className="text-sm font-fun font-black uppercase leading-tight tracking-wide text-white [overflow-wrap:anywhere] sm:text-lg">
+            <span className="text-sm font-fun font-black leading-tight text-white [overflow-wrap:anywhere] sm:text-lg">
               {item.label}
             </span>
           </div>
           {item.details && (
-            <p className="text-xs font-fun font-black uppercase leading-tight tracking-[0.16em] text-white/60 [overflow-wrap:anywhere] sm:text-sm">
+            <p className="text-xs font-fun font-black leading-tight text-white/70 [overflow-wrap:anywhere] sm:text-sm">
               {item.details}
             </p>
           )}
@@ -108,7 +108,7 @@ function SortableItem({
         {isRevealed && (
           <div className="flex shrink-0 items-center gap-2">
             {typeof revealSortValue === 'number' && (
-              <span className="rounded-[6px] bg-white/10 px-2 py-0.5 text-[10px] font-fun font-black tabular-nums text-white">
+              <span className="rounded-lg bg-line/50 px-2 py-0.5 text-xs font-fun font-black tabular-nums text-white">
                 {revealSortValue}
               </span>
             )}
@@ -179,17 +179,17 @@ function PutInOrderCompactColumn({
   return (
     <div className="grid min-w-0 grid-rows-[minmax(1.1rem,auto)_auto] gap-1.5">
       <div className="grid grid-cols-[minmax(0,1fr)_2.5rem] items-center gap-2">
-        <h3 className="min-w-0 [overflow-wrap:anywhere] text-[9px] font-fun font-black uppercase tracking-[0.18em] text-white/50 sm:text-[10px]">
+        <h3 className="min-w-0 [overflow-wrap:anywhere] text-xs font-fun font-black text-white/70 sm:text-xs">
           {title}
         </h3>
         {totalCount > 0 && (
-          <span className={`justify-self-end text-[10px] font-fun font-black uppercase ${accentClass}`}>
+          <span className={`justify-self-end text-xs font-fun font-black ${accentClass}`}>
             {matchedCount}/{totalCount}
           </span>
         )}
       </div>
       {itemIds.length === 0 ? (
-        <p className="rounded-[8px] border border-white/10 px-2 py-3 text-[10px] font-fun font-black uppercase tracking-[0.16em] text-white/35">
+        <p className="rounded-lg border border-line px-2 py-3 text-xs font-fun font-black text-white/50">
           {emptyText}
         </p>
       ) : (
@@ -201,32 +201,32 @@ function PutInOrderCompactColumn({
             return (
               <div
                 key={`${title}-${itemId}-${index}`}
-                className={`grid py-1 grid-cols-[1.45rem_minmax(0,1fr)] items-center gap-1.5 rounded-[8px] border px-1.5 sm:grid-cols-[2rem_minmax(0,1fr)_6rem] sm:gap-2 sm:px-2 ${
+                className={`grid py-1 grid-cols-[1.45rem_minmax(0,1fr)] items-center gap-1.5 rounded-lg border px-1.5 sm:grid-cols-[2rem_minmax(0,1fr)_6rem] sm:gap-2 sm:px-2 ${
                   isCorrectPosition
                     ? 'border-brand-green/25 bg-brand-green/10'
                     : 'border-brand-red-soft/20 bg-brand-red-soft/8'
                 }`}
               >
-                <span className={`flex size-6 items-center justify-center rounded-[6px] text-[10px] font-fun font-black sm:size-7 sm:text-xs ${
-                  isCorrectPosition ? 'bg-brand-green text-white' : 'bg-brand-red-soft/80 text-white'
+                <span className={`flex size-6 items-center justify-center rounded-lg text-xs font-fun font-black sm:size-7 sm:text-xs ${
+                  isCorrectPosition ? 'bg-brand-green text-play-ink' : 'bg-brand-red-soft/80 text-white'
                 }`}>
                   {index + 1}
                 </span>
                 <span className="min-w-0">
                   <span className="flex min-w-0 items-center gap-1.5">
                     {item?.emoji && <span className="shrink-0 text-sm sm:text-base">{item.emoji}</span>}
-                    <span className="min-w-0 [overflow-wrap:anywhere] text-[10px] font-fun font-black uppercase text-white sm:text-xs">
+                    <span className="min-w-0 [overflow-wrap:anywhere] text-xs font-fun font-black text-white sm:text-xs">
                       {item?.label ?? itemId}
                     </span>
                   </span>
                   {item?.details && (
-                    <span className="hidden min-w-0 [overflow-wrap:anywhere] text-[9px] font-fun font-black uppercase tracking-[0.16em] text-white/40 sm:block">
+                    <span className="hidden min-w-0 [overflow-wrap:anywhere] text-xs font-fun font-black text-white/50 sm:block">
                       {item.details}
                     </span>
                   )}
                 </span>
-                <span className={`justify-self-end text-right text-[10px] font-fun font-black uppercase ${
-                  isCorrectPosition ? 'text-brand-green' : 'text-white/35'
+                <span className={`justify-self-end text-right text-xs font-fun font-black ${
+                  isCorrectPosition ? 'text-brand-green' : 'text-white/50'
                 }`}>
                   <span className="hidden sm:inline">
                     {isCorrectPosition
@@ -271,7 +271,7 @@ function PutInOrderResultComparison({
       animate={{ opacity: 1, y: 0 }}
       className="space-y-2 px-1"
     >
-      <div className="text-[11px] font-fun font-black uppercase tracking-[0.22em] text-white/55">
+      <div className="text-xs font-fun font-black text-white/70">
         {t('possession.orderResults')}
       </div>
       <div className="grid grid-cols-2 gap-2 sm:gap-3">
@@ -563,11 +563,11 @@ export function LivePutInOrderPanel({
       {/* Instruction — single inline line, no card. Keep whole words intact
           (Georgian must not break mid-word) and don't letter-space the
           instruction text so it wraps cleanly. */}
-      <div className="flex items-start gap-2 px-1 text-[11px] font-fun font-black uppercase tracking-[0.18em] text-white/55">
+      <div className="flex items-start gap-2 px-1 text-xs font-fun font-black text-white/70">
         <ArrowUpDown className="size-3.5 shrink-0 translate-y-px text-brand-cyan" />
         <span className="[overflow-wrap:anywhere]">
           {t('possession.dragArrangeFrom')}{' '}
-          <span className="text-brand-cyan tracking-normal normal-case">{question.instruction}</span>
+          <span className="text-brand-cyan">{question.instruction}</span>
         </span>
       </div>
 
@@ -633,7 +633,7 @@ export function LivePutInOrderPanel({
           type="button"
           onClick={() => handleSubmit()}
           disabled={inputLocked}
-          className="w-full rounded-[10px] bg-brand-green py-3 text-sm font-fun font-black uppercase tracking-wide text-white transition-transform hover:bg-brand-green-deep active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-50"
+          className="w-full rounded-lg bg-brand-yellow py-3 text-sm font-fun font-black text-play-ink transition-transform hover:bg-brand-yellow-deep active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitted ? t('possession.submittedOrder') : t('possession.submitOrder')}
         </button>

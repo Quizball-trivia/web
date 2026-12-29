@@ -15,12 +15,10 @@ import type { AvatarCustomization } from "@/types/game";
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: "0",
   lineHeight: 1,
 } as const;
 
-const PURPLE = "#BA02E8";
+const GO = "var(--color-action)";
 
 export interface PurchaseConfirmModalProps {
   open: boolean;
@@ -115,7 +113,7 @@ export function PurchaseConfirmModal({
             exit={{ scale: 0.92, opacity: 0, y: 20 }}
             transition={{ type: "spring", stiffness: 320, damping: 26 }}
             // Season 3 previews can be tall (a bundle): the dialog scrolls inside a short screen. Flag off: as before.
-            className={`relative w-full outline-none ${wide ? "max-w-[680px]" : "max-w-[420px]"} rounded-[24px] border-[3px] border-store-accent bg-store-card p-6${SEASON_3_ENABLED ? " max-h-[calc(100dvh-2rem)] overflow-y-auto" : ""}`}
+            className={`relative w-full outline-none ${wide ? "max-w-[680px]" : "max-w-[420px]"} rounded-xl bg-store-card p-6${SEASON_3_ENABLED ? " max-h-[calc(100dvh-2rem)] overflow-y-auto" : ""}`}
             onClick={(e) => e.stopPropagation()}
           >
             <ModalCloseButton
@@ -137,7 +135,7 @@ export function PurchaseConfirmModal({
 
             {/* Item name */}
             <div
-              className="text-center text-[24px] uppercase text-white"
+              className="text-center text-3xl text-white"
               style={poppins}
             >
               {name}
@@ -147,13 +145,13 @@ export function PurchaseConfirmModal({
             {!hidePrice && (
               <div className="mt-4 flex items-center justify-center gap-2">
                 <span
-                  className="text-[10px] uppercase tracking-[0.04em] text-white/55"
+                  className="text-xs text-white/70"
                   style={poppins}
                 >
                   {t('profile.purchase.price')}
                 </span>
                 <span
-                  className="text-[28px] tabular-nums text-white"
+                  className="text-3xl tabular-nums text-white"
                   style={poppins}
                 >
                   {price}
@@ -172,8 +170,8 @@ export function PurchaseConfirmModal({
                 <button
                   type="button"
                   disabled
-                  className="flex h-[48px] w-full items-center justify-center rounded-[16px] text-[14px] uppercase opacity-50"
-                  style={{ ...poppins, backgroundColor: PURPLE, color: "#FFFFFF" }}
+                  className="flex h-[48px] w-full items-center justify-center rounded-xl text-sm opacity-50"
+                  style={{ ...poppins, backgroundColor: GO, color: "var(--color-play-ink)" }}
                 >
                   {t('store.needMoreCoins')}
                 </button>
@@ -184,8 +182,8 @@ export function PurchaseConfirmModal({
                 type="button"
                 disabled={isPending}
                 onClick={onConfirm}
-                className="flex h-[48px] w-full items-center justify-center gap-2 rounded-[16px] text-[14px] uppercase transition-transform active:translate-y-[1px] disabled:opacity-60"
-                style={{ ...poppins, backgroundColor: PURPLE, color: "#FFFFFF" }}
+                className="flex h-[48px] w-full items-center justify-center gap-2 rounded-xl text-sm transition-transform active:translate-y-[1px] disabled:opacity-60"
+                style={{ ...poppins, backgroundColor: GO, color: "var(--color-play-ink)" }}
               >
                 {isPending && <Loader2 className="size-4 animate-spin" />}
                 {isPending ? t('profile.purchase.processing') : (confirmLabel ?? t('profile.purchase.confirm'))}

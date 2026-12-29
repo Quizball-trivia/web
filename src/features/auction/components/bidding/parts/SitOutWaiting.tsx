@@ -31,7 +31,7 @@ export function SitOutWaiting({
   if (sitOutReason) {
     return (
       <div
-        className="flex items-center justify-center rounded-[14px] border-2 px-5 py-2.5 text-center font-poppins text-sm font-black uppercase"
+        className="flex items-center justify-center rounded-xl border-2 px-5 py-2.5 text-center font-poppins text-sm font-black"
         style={{ borderColor: `${posColor}55`, backgroundColor: `${posColor}14`, color: posColor }}
       >
         {sitOutReason === 'forfeited'
@@ -45,7 +45,7 @@ export function SitOutWaiting({
   return (
     <div
       aria-live="polite"
-      className="flex items-center justify-center gap-2 rounded-[14px] bg-black/25 px-5 py-2.5 text-center font-poppins text-sm font-semibold uppercase text-white/45"
+      className="flex items-center justify-center gap-2 rounded-xl bg-black/25 px-5 py-2.5 text-center font-poppins text-sm font-semibold text-white/50"
     >
       {humanFolded ? (
         t('auctionGame.youFolded')

@@ -118,8 +118,8 @@ function BarButton({ active, onClick, children, title }: { active?: boolean; onC
       title={title}
       onClick={onClick}
       className={cn(
-        'flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-poppins text-[11px] font-bold uppercase',
-        active ? 'bg-brand-yellow text-black' : 'bg-white/10 text-white hover:bg-white/20',
+        'flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-poppins text-xs font-bold ',
+        active ? 'bg-white text-black' : 'bg-line/50 text-white hover:bg-line/80',
       )}
     >
       {children}
@@ -169,34 +169,34 @@ function LiveShowSimInner({ pack, locale, setLocale, view, setView, real, useRea
   const jump = useRef(sim.jumpToStage);
   useEffect(() => { if (start !== null) jump.current(start); }, [start]);
   return (
-    <div className="min-h-screen bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-fixed font-fun">
-      <div className={cn('sticky top-0 z-[80] flex-wrap items-center gap-1.5 border-b border-white/10 bg-black/85 px-3 py-2 backdrop-blur', start === null ? 'flex' : 'hidden')}>
-        <span className="mr-1 font-poppins text-[11px] font-black uppercase tracking-widest text-brand-yellow">Live show · dev</span>
+    <div className="min-h-screen bg-surface-page-alt font-fun">
+      <div className={cn('sticky top-0 z-[80] flex-wrap items-center gap-1.5 border-b border-line bg-black/85 px-3 py-2 backdrop-blur', start === null ? 'flex' : 'hidden')}>
+        <span className="mr-1 font-poppins text-xs font-black text-brand-yellow">Live show · dev</span>
         <BarButton onClick={sim.restart} title="Restart"><RotateCcw className="size-3.5" /></BarButton>
         <BarButton onClick={() => sim.setPaused(!state.paused)}>{state.paused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}</BarButton>
         <BarButton onClick={sim.skip} title="Skip to the next step"><FastForward className="size-3.5" /> skip</BarButton>
         {[1, 2, 4].map((s) => (
           <BarButton key={s} active={state.speed === s} onClick={() => sim.setSpeed(s)}>{s}×</BarButton>
         ))}
-        <span className="mx-1 h-5 w-px bg-white/15" />
+        <span className="mx-1 h-5 w-px bg-line/80" />
         {state.pack.stages.map((st, i) => (
           <BarButton key={st.id} onClick={() => sim.jumpToStage(i)} title={`Jump to round ${i + 1}`}>R{i + 1}</BarButton>
         ))}
         <BarButton onClick={() => sim.jumpToStage(1, { asSpectator: true })} title="Knocked out after round 1"><Eye className="size-3.5" /> out</BarButton>
-        <span className="mx-1 h-5 w-px bg-white/15" />
+        <span className="mx-1 h-5 w-px bg-line/80" />
         {(['phone', 'host', 'both'] as const).map((v) => (
           <BarButton key={v} active={view === v} onClick={() => setView(v)}>{v}</BarButton>
         ))}
-        <span className="mx-1 h-5 w-px bg-white/15" />
+        <span className="mx-1 h-5 w-px bg-line/80" />
         {(['ka', 'en'] as const).map((l) => (
           <BarButton key={l} active={locale === l} onClick={() => setLocale(l)}>{l}</BarButton>
         ))}
-        <span className="mx-1 h-5 w-px bg-white/15" />
+        <span className="mx-1 h-5 w-px bg-line/80" />
         <BarButton active={!useReal} onClick={() => setUseReal(false)}>invented</BarButton>
         <BarButton active={useReal} onClick={() => real && setUseReal(true)} title={real ? 'Real questions from the private pack' : 'No public/dev-data/live-show.json'}>
           real{real ? '' : ' (none)'}
         </BarButton>
-        <span className="mx-1 h-5 w-px bg-white/15" />
+        <span className="mx-1 h-5 w-px bg-line/80" />
         <BarButton active={mood === null} onClick={() => setMood(null)} title="Hosts react to how the crowd really did">hosts: auto</BarButton>
         <BarButton active={mood === 'great'} onClick={() => setMood('great')}>cheer</BarButton>
         <BarButton active={mood === 'bad'} onClick={() => setMood('bad')}>angry</BarButton>
@@ -205,7 +205,7 @@ function LiveShowSimInner({ pack, locale, setLocale, view, setView, real, useRea
 
       <div className={cn('mx-auto flex w-full gap-6 px-4 py-6', view === 'both' ? 'max-w-[1600px] flex-col xl:flex-row xl:items-start' : 'max-w-5xl flex-col')}>
         {view !== 'host' && (
-          <div className={cn('mx-auto w-full shrink-0', view === 'both' ? 'max-w-[430px] overflow-hidden rounded-[32px] border-4 border-white/10 bg-black/30' : 'max-w-xl')}>
+          <div className={cn('mx-auto w-full shrink-0', view === 'both' ? 'max-w-[430px] overflow-hidden rounded-xl border-4 border-line bg-black/30' : 'max-w-xl')}>
             <div className={view === 'both' ? 'max-h-[86vh] min-h-[720px] overflow-y-auto' : ''}>
               <PlayerView state={state} locale={locale} sim={sim} />
             </div>
@@ -214,7 +214,7 @@ function LiveShowSimInner({ pack, locale, setLocale, view, setView, real, useRea
         {view !== 'phone' && (
           <div className="w-full min-w-0 flex-1">
             <HostScreen state={state} locale={locale} moodOverride={mood} />
-            <p className="mt-2 font-poppins text-xs font-bold text-white/40">Host screen (16:9 for OBS). Viewers see it on the stream a few seconds late; they answer on their phones.</p>
+            <p className="mt-2 font-poppins text-xs font-bold text-white/50">Host screen (16:9 for OBS). Viewers see it on the stream a few seconds late; they answer on their phones.</p>
           </div>
         )}
       </div>

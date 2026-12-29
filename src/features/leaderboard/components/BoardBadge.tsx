@@ -14,10 +14,10 @@ interface BoardBadgeProps {
 /** Flag or crest for a country/club board key. */
 export function BoardBadge({ kind, value, className }: BoardBadgeProps) {
   if (kind === "country") {
-    return <CountryFlag code={value} className={cn("rounded-[2px] text-[20px]", className)} />;
+    return <CountryFlag code={value} className={cn("rounded-[2px] text-xl", className)} />;
   }
   const club = clubOf(value);
-  if (!club) return <Shield className={cn("size-6 text-white/40", className)} aria-hidden />;
+  if (!club) return <Shield className={cn("size-6 text-white/50", className)} aria-hidden />;
   return <CrestDisc src={club.logo} className={cn("size-7", className)} />;
 }
 

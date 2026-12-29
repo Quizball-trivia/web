@@ -7,7 +7,7 @@ import { seatTone } from "../board.style";
 export function SeatAvatar({ seat, name, avatar, plain, className }: { seat: number; name: string; avatar?: AvatarCustomization; plain?: boolean; className?: string }) {
   return (
     <span className={cn("flex shrink-0 items-center justify-center overflow-hidden rounded-full", plain ? "bg-surface-page" : seatTone(seat), className)}>
-      {avatar ? <DuelAvatar size="xs" customization={avatar} /> : <span className="text-[10px] font-black text-white">{name.slice(0, 1)}</span>}
+      {avatar ? <DuelAvatar size="xs" customization={avatar} /> : <span className="text-xs font-black text-white">{name.slice(0, 1)}</span>}
     </span>
   );
 }

@@ -90,7 +90,7 @@ describe('"Prove it" one answer at a time: the screens', () => {
     expect(screen.getByText('Checking…')).toBeTruthy();
     view.rerender(overlay(state(challenge({ picks: [0], correct: [0] }), 11), 'me', onPick));
     expect(screen.queryByText('Checking…')).toBeNull();
-    expect((option(/Lumenia/) as HTMLElement).style.backgroundColor).toBe('rgb(56, 182, 14)');
+    expect((option(/Lumenia/) as HTMLElement).style.backgroundColor).toBe('rgb(75, 200, 30)');
     expect(screen.getByText('Prove it · 1/2')).toBeTruthy();
     act(() => { vi.advanceTimersByTime(800); });
     expect(screen.getByText('Prove it · 2/2')).toBeTruthy();
@@ -112,8 +112,8 @@ describe('"Prove it" one answer at a time: the screens', () => {
   it('a wrong answer stays up in red with the right one in green, then the result card says not proved', () => {
     const view = render(overlay(state(challenge()), 'me'));
     view.rerender(overlay(state(challenge({ status: 'resolved', outcome: 'failed', picks: [2, null], correct: [0, 1] }), 11), 'me'));
-    expect((option(/Vesperia/) as HTMLElement).style.color).toBe('rgb(251, 49, 1)');
-    expect((option(/Lumenia/) as HTMLElement).style.backgroundColor).toBe('rgb(56, 182, 14)');
+    expect((option(/Vesperia/) as HTMLElement).style.color).toBe('rgb(255, 102, 96)');
+    expect((option(/Lumenia/) as HTMLElement).style.backgroundColor).toBe('rgb(75, 200, 30)');
     expect(screen.queryByText('Not proved')).toBeNull();
     act(() => { vi.advanceTimersByTime(1_400); });
     expect(screen.getByText('Not proved')).toBeTruthy();
@@ -130,7 +130,7 @@ describe('"Prove it" one answer at a time: the screens', () => {
     fireEvent.click(option(/Lumenia/));
     expect(onPick).not.toHaveBeenCalled();
     view.rerender(overlay(state({ ...watching, picks: [0], correct: [0] }, 11), 'me', onPick));
-    expect((option(/Lumenia/) as HTMLElement).style.backgroundColor).toBe('rgb(56, 182, 14)');
+    expect((option(/Lumenia/) as HTMLElement).style.backgroundColor).toBe('rgb(75, 200, 30)');
     act(() => { vi.advanceTimersByTime(800); });
     expect(screen.getByText('Prove it · 2/2')).toBeTruthy();
     view.rerender(overlay(state({ ...watching, status: 'resolved', outcome: 'passed', picks: [0, 1], correct: [0, 1] }, 12), 'me', onPick));
@@ -146,7 +146,7 @@ describe('"Prove it" one answer at a time: the screens', () => {
     view.rerender(overlay(state(challenge()), 'me'));
     view.rerender(overlay(state(challenge({ status: 'resolved', outcome: 'failed', picks: [0, 2], correct: [0, 1] }), 12), 'me'));
     expect(screen.getByText('Prove it · 2/2')).toBeTruthy();
-    expect((option(/1970/) as HTMLElement).style.color).toBe('rgb(251, 49, 1)');
+    expect((option(/1970/) as HTMLElement).style.color).toBe('rgb(255, 102, 96)');
   });
 
   it.each([[60_000, 3_000, false], [-60_000, 30_000, true]] as const)(

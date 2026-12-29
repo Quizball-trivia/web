@@ -45,7 +45,7 @@ export function SiteFooter({ locale: forcedLocale }: { locale?: Locale } = {}) {
   // (Buscaminas, Pistas, Minuto…) live under the games folder for SEO reasons.
   const games = linkable.filter((page) => page.group !== 'daily');
   const dailies = linkable.filter((page) => page.group === 'daily');
-  const linkClass = 'block text-[13px] font-medium text-white/50 transition-colors hover:text-brand-cyan';
+  const linkClass = 'block text-sm font-medium text-white/70 transition-colors hover:text-brand-cyan';
 
   const groups: Array<{ title: string; items: Array<{ href: string; label: string }> }> = [
     { title: labels.games, items: games.map((page) => ({ href: cardHref(page, locale), label: page.title[locale] })) },
@@ -84,20 +84,20 @@ export function SiteFooter({ locale: forcedLocale }: { locale?: Locale } = {}) {
   );
 
   return (
-    <footer className="mt-10 border-t border-white/[0.06] py-6 font-poppins md:py-7">
+    <footer className="mt-10 border-t border-line py-6 font-poppins md:py-7">
       <div className="mx-auto max-w-5xl px-4 md:px-6">
         {/* Phones: socials first, then each group collapsed under its heading
             (native <details>, no JS), the way most mobile footers behave. */}
         <div className="md:hidden">
           <div className="flex items-center justify-between gap-3 pb-4">
-            <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-white/35">{t('welcome.followUs')}</p>
+            <p className="text-xs font-bold text-white/50">{t('welcome.followUs')}</p>
             {socials}
           </div>
           {groups.map((group) => (
-            <details key={group.title} className="group border-t border-white/[0.06]">
-              <summary className="flex cursor-pointer list-none items-center justify-between py-3.5 text-[12px] font-bold uppercase tracking-[0.2em] text-white/70 [&::-webkit-details-marker]:hidden">
+            <details key={group.title} className="group border-t border-line">
+              <summary className="flex cursor-pointer list-none items-center justify-between py-3.5 text-xs font-bold text-white/70 [&::-webkit-details-marker]:hidden">
                 {group.title}
-                <ChevronDown className="size-4 text-white/40 transition-transform group-open:rotate-180" />
+                <ChevronDown className="size-4 text-white/50 transition-transform group-open:rotate-180" />
               </summary>
               <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 pb-4">
                 {group.items.map((item) => (
@@ -112,7 +112,7 @@ export function SiteFooter({ locale: forcedLocale }: { locale?: Locale } = {}) {
         <nav className="hidden grid-cols-[1fr_1.6fr_1fr_auto] gap-8 md:grid" aria-label="Site">
           {groups.map((group) => (
             <div key={group.title}>
-              <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-white/35">{group.title}</p>
+              <p className="mb-2 text-xs font-bold text-white/50">{group.title}</p>
               <ul className={cn("space-y-1", group.items.length > 6 && "columns-2 gap-x-6 space-y-0 [&>li]:mb-1 [&>li]:break-inside-avoid")}>
                 {group.items.map((item) => (
                   <li key={item.href}><Link href={item.href} prefetch={false} className={linkClass}>{item.label}</Link></li>
@@ -121,12 +121,12 @@ export function SiteFooter({ locale: forcedLocale }: { locale?: Locale } = {}) {
             </div>
           ))}
           <div>
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-white/35">{t('welcome.followUs')}</p>
+            <p className="mb-2 text-xs font-bold text-white/50">{t('welcome.followUs')}</p>
             {socials}
           </div>
         </nav>
 
-        <p className="mt-5 border-t border-white/[0.06] pt-4 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-white/30 md:mt-6 md:pt-4 md:text-left">
+        <p className="mt-5 border-t border-line pt-4 text-center text-xs font-semibold text-white/50 md:mt-6 md:pt-4 md:text-left">
           {t('welcome.copyright')}
         </p>
       </div>

@@ -68,10 +68,10 @@ export function MissingRound({ level, used, onDone }: RoundProps) {
     <div className="flex flex-1 flex-col">
       <div className="mb-2 flex items-center justify-between">
         <span className="inline-flex items-center gap-2 font-poppins text-sm font-black text-white"><ClubCrest club={squad.club} size={22} /> {squad.club} · {editionLabel(squad.edition)}</span>
-        <span className="font-poppins text-[11px] font-black uppercase tracking-wider text-brand-yellow">{Math.ceil(Math.max(0, ROUND_MS - elapsed) / 1000)}s</span>
+        <span className="font-poppins text-xs font-black text-brand-yellow">{Math.ceil(Math.max(0, ROUND_MS - elapsed) / 1000)}s</span>
       </div>
       <TimerBar progress={Math.min(1, elapsed / ROUND_MS)} />
-      <div className="mt-3 space-y-2 rounded-2xl border border-white/[0.08] bg-gradient-to-b from-surface-mode-card to-surface-mode-trough-deep p-3">
+      <div className="mt-3 space-y-2 rounded-2xl bg-surface p-3">
         {rows.map((r) => (
           <div key={r.label} className="flex flex-wrap items-end justify-center gap-2">
             {r.cards.map((c) => {
@@ -90,7 +90,7 @@ export function MissingRound({ level, used, onDone }: RoundProps) {
         {!over ? (
           <>
             <NameInput onSubmit={guess} placeholder={t('Who is missing?')} />
-            <p className="text-center font-poppins text-[11px] font-black uppercase tracking-wider" style={{ color: wrong ? RED : GREEN }}>
+            <p className="text-center font-poppins text-xs font-black" style={{ color: wrong ? RED : GREEN }}>
               {wrong ? t('{name} is not one of them', { name: wrong }) : t('{n}/{total} found · +{pts} each', { n: found.size, total: HIDDEN, pts: POINTS_EACH })}
             </p>
           </>

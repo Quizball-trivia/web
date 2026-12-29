@@ -42,13 +42,13 @@ export function Ttt3DBoard2D({
       <div className="grid w-full max-w-[min(520px,calc((100dvh-260px)*1.05))] grid-cols-[0.8fr_1fr_1fr_1fr] gap-1.5">
         <div />
         {board.cols.map((c) => (
-          <div key={c.id} className="flex min-w-0 [overflow-wrap:anywhere] min-h-[44px] items-center justify-center rounded-lg bg-surface-page/80 px-1 text-center text-[11px] font-extrabold uppercase leading-tight text-white sm:text-xs" style={{ borderBottom: `3px solid ${c.color}` }}>
+          <div key={c.id} className="flex min-w-0 [overflow-wrap:anywhere] min-h-[44px] items-center justify-center rounded-lg bg-surface-page/80 px-1 text-center text-xs font-extrabold leading-tight text-white sm:text-xs" style={{ borderBottom: `3px solid ${c.color}` }}>
             {c.label}
           </div>
         ))}
         {board.rows.map((r, row) => (
           <div key={r.id} className="contents">
-            <div className="flex min-w-0 [overflow-wrap:anywhere] items-center justify-center rounded-lg bg-surface-page/80 px-1 text-center text-[11px] font-extrabold uppercase leading-tight text-white sm:text-xs" style={{ borderRight: `3px solid ${r.color}` }}>
+            <div className="flex min-w-0 [overflow-wrap:anywhere] items-center justify-center rounded-lg bg-surface-page/80 px-1 text-center text-xs font-extrabold leading-tight text-white sm:text-xs" style={{ borderRight: `3px solid ${r.color}` }}>
               {r.label}
             </div>
             {[0, 1, 2].map((col) => {
@@ -67,8 +67,8 @@ export function Ttt3DBoard2D({
                   data-ttt-cell2d={i}
                   className={cn(
                     'relative flex aspect-square flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 p-1 text-white transition-colors',
-                    claim ? 'border-white/60' : 'border-white/25 bg-white/5',
-                    open && 'hover:bg-white/15 focus-visible:bg-white/20',
+                    claim ? 'border-white/60' : 'border-line bg-line/30',
+                    open && 'hover:bg-line/80 focus-visible:bg-line/80',
                     selected === i && 'ring-4 ring-white',
                     inLine && 'ring-4 ring-brand-yellow',
                   )}
@@ -78,7 +78,7 @@ export function Ttt3DBoard2D({
                     <>
                       {/* eslint-disable-next-line @next/next/no-img-element -- tiny local art */}
                       <img src={ballImage(balls[claim.by])} alt="" className="size-[38%] drop-shadow-[0_3px_4px_rgba(0,0,0,0.4)]" />
-                      <StageLabel className="w-full flex-1 text-[10px] font-bold leading-tight sm:text-xs">{claim.name}</StageLabel>
+                      <StageLabel className="w-full flex-1 text-xs font-bold leading-tight sm:text-xs">{claim.name}</StageLabel>
                     </>
                   )}
                 </button>

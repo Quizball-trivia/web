@@ -62,7 +62,7 @@ export function MatchCountdown({ players, endsAtMs, onComplete }: MatchCountdown
 
       <div className="relative z-10 flex w-full max-w-md flex-col items-center px-6">
         <div
-          className="mb-6 font-poppins text-sm font-black uppercase tracking-[0.3em] text-brand-yellow"
+          className="mb-6 font-poppins text-sm font-black text-brand-yellow"
           style={poppins}
         >
           {count > 0 ? t('auctionGame.countdownReady') : t('auctionGame.countdownGo')}
@@ -93,7 +93,7 @@ export function MatchCountdown({ players, endsAtMs, onComplete }: MatchCountdown
                 )}
               </div>
               <span
-                className="mt-1.5 h-4 max-w-[84px] truncate font-poppins text-[11px] font-bold uppercase tracking-wide text-white/80"
+                className="mt-1.5 h-4 max-w-[84px] truncate font-poppins text-xs font-bold text-white/70"
                 style={poppins}
               >
                 {p?.username ?? ''}

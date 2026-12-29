@@ -33,7 +33,7 @@ export function PlayNext({ title, className }: { title?: string; className?: str
                 className={cn("block overflow-hidden rounded-2xl text-center transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-yellow")}
                 style={{ backgroundColor: poster.paper, color: poster.ink }}>
                 <Image unoptimized src={poster.src} width={192} height={128} alt="" className="aspect-[3/2] w-full object-cover" />
-                <span className="block px-1 pb-2 pt-1 text-xs font-black uppercase leading-tight">{t(GAME_TITLE_KEY[game.slug as keyof typeof GAME_TITLE_KEY])}</span>
+                <span className="block px-1 pb-2 pt-1 text-xs font-black leading-tight">{t(GAME_TITLE_KEY[game.slug as keyof typeof GAME_TITLE_KEY])}</span>
               </Link>
             </li>
           );

@@ -5,7 +5,7 @@
 export const SEAT_LABEL = { me: "text-white", rival: "text-white" } as const;
 export const SEAT_DOT = { me: "bg-brand-green", rival: "bg-brand-blue" } as const;
 export const SEAT_RING = {
-  me: "border-brand-green shadow-[0_0_12px_rgba(56,182,14,0.35)]",
-  rival: "border-brand-blue shadow-[0_0_12px_rgba(22,69,255,0.45)]",
+  me: "border-brand-green",
+  rival: "border-brand-blue",
 } as const;
 export const SEAT_BG = { me: "bg-brand-green/20", rival: "bg-brand-blue/25" } as const;
