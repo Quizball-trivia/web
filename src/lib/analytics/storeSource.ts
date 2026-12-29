@@ -1,4 +1,4 @@
-export type StoreSource = 'menu' | 'coin_pill' | 'play_profile' | 'customise' | 'dress_up' | 'shirt_goal';
+export type StoreSource = 'menu' | 'coin_pill' | 'play_profile' | 'customise' | 'dress_up' | 'shirt_goal' | 'news_card';
 
 /** A tap that never became a store view must not label a later one. */
 const FRESH_MS = 30_000;

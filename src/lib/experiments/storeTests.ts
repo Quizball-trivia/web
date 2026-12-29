@@ -3,11 +3,11 @@ import { SEASON_3_ENABLED } from '@/lib/config';
 import { nativeStore } from '@/features/store/nativeBilling';
 import { trackStoreTestSeen } from '@/lib/analytics/game-events';
 
-export type StoreTest = 'dress_up' | 'save_shirt';
+export type StoreTest = 'dress_up' | 'save_shirt' | 'store_news';
 export type StoreTestGroup = 'control' | 'test';
 
 /** Off: nobody is in the test, everybody gets the page without it. */
-const RUNNING: Record<StoreTest, boolean> = { dress_up: true, save_shirt: true };
+const RUNNING: Record<StoreTest, boolean> = { dress_up: true, save_shirt: true, store_news: true };
 
 /** Half and half by account, the same on every device; being in one test says nothing about the other. */
 export function storeTestGroup(test: StoreTest, userId: string): StoreTestGroup {

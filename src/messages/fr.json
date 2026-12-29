@@ -243,6 +243,9 @@
       "equippedNote": "{name} se lance après ton prochain but. Les autres attendent leur moment.",
       "choose": "Choisis ce qui se lance après tes buts"
     },
+    "news": {
+      "title": "Nouveautés en boutique"
+    },
     "offer": {
       "fan": "Joue le prochain sous tes couleurs.",
       "toxicRival": "On te l’a fait. Rends la pareille.",

@@ -1,9 +1,13 @@
 "use client";
 
+import { useEffect } from "react";
+
 import { useLocale } from "@/contexts/LocaleContext";
 import { nativeStore } from "@/features/store/nativeBilling";
 import { openStoreSection } from "@/features/store/layouts/storeHash";
 import { useStoreSearchQuery } from "@/features/store/search/StoreSearchProvider";
+import { writeNews } from "@/features/store/news/newsState";
+import { useAuthStore } from "@/stores/auth.store";
 import { cn } from "@/lib/utils";
 import { CoinsSection, useRealMoneyShop } from "./CoinsSection";
 import { OfferRows } from "./OfferCards";
@@ -17,6 +21,9 @@ import { OfferRows } from "./OfferCards";
 export function StoreOffers({ className }: { className?: string }) {
   const { t } = useLocale();
   const shop = useRealMoneyShop();
+  const userId = useAuthStore((s) => s.user?.id);
+  const news = shop?.chests.some((chest) => chest.tier === "fan_kit" || chest.tier === "toxic_cards") ?? false;
+  useEffect(() => { if (news && userId) writeNews(userId, "opened"); }, [news, userId]);
   const searching = Boolean(useStoreSearchQuery()?.applied);
   if (!shop || searching) return null;
   if (shop.chests.length === 0 && shop.packs.length === 0) {
