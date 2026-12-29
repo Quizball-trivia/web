@@ -221,7 +221,7 @@ export function ZoneMatchShootout({
             // Its own quick fade: on the entrance's timing it would hang over the next question.
             exit={{ opacity: 0, transition: { duration: 0.15 } }}
           >
-            <span className={cn('text-5xl italic drop-shadow-[0_4px_0_rgba(0,0,0,0.35)] sm:text-7xl', lastKick.result === 'goal' ? 'text-brand-yellow' : 'text-white')} style={poppins}>
+            <span data-under-score className={cn('text-5xl italic drop-shadow-[0_4px_0_rgba(0,0,0,0.35)] sm:text-7xl', lastKick.result === 'goal' ? 'text-brand-yellow' : 'text-white')} style={poppins}>
               {lastKick.result === 'goal' ? c.shootout.goal : lastKick.result === 'saved' ? c.shootout.saved : c.shootout.missed}
             </span>
           </motion.div>
