@@ -24,7 +24,7 @@ import { REACTION_SHOWN_MS, saleVerdict } from '../pace';
 import { useShownReactions } from '../useShownReactions';
 import { covers, placeSaid, type Said, type SaidBox } from '../bubbleStack';
 import { isEmoteLine } from '@/features/emotes/emotes';
-import { ReactionChip } from './Auction2RoomExtras';
+import { isCall, ReactionChip } from './Auction2RoomExtras';
 import { SALE_LANDS_S, beatenSlump, confettiBurst, hashSeed, runnerUpSeatId } from '../saleMoment';
 import { styleEffect, styleName } from '../managers';
 import type { Auction2Lot, Auction2ReactionPayload, Auction2State } from '../types';
@@ -383,7 +383,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         const over = plateBox && roomBox ? { x: plateBox.left - roomBox.left + plateBox.width / 2, y: plateBox.top - roomBox.top - 6 } : null;
         const overHead = Math.min(Math.max(over?.x ?? head.x, half), Math.max(half, (root.current?.clientWidth ?? 1e4) - half));
         // Beside his head where the board leaves no room above it; a line is too wide for that, and goes over the board.
-        const line = isEmoteLine(said?.dataset.auctionReaction ?? '');
+        const line = isEmoteLine(said?.dataset.auctionReaction ?? '') || isCall(said?.dataset.auctionReaction ?? '');
         const beside = layout.squad !== null && !line && !over;
         const height = said?.offsetHeight ?? 0;
         const x = beside ? head.x + (feet.y - head.y) * 0.2 : overHead;

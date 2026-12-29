@@ -30,7 +30,7 @@ function Said({ entry, side, speaker, other, screen }: { entry: ShownEmote; side
   useLayoutEffect(() => {
     const element = root.current;
     if (element) setSize({ width: element.offsetWidth, height: element.offsetHeight });
-  }, [entry.kind, screen.width, screen.height]);
+  }, [entry.kind, speaker.from, screen.width, screen.height]);
   const { left, top, tail, tailAt } = speechPlace(speaker, other, size, screen);
   return (
     <motion.div

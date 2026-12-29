@@ -54,6 +54,24 @@ describe('Dark Arts emotes in a match', () => {
     expect(shown('rival')).toBe('yawn');
   });
 
+  it('what is being said stays while its player is out of the picture, and the button waits for him', () => {
+    vi.useFakeTimers();
+    try {
+      const stand = document.body.appendChild(document.createElement('div'));
+      stand.dataset.stageSeat = '0';
+      stand.style.opacity = '1';
+      stand.getBoundingClientRect = () => ({ left: 300, right: 340, top: 400, bottom: 470, width: 40, height: 70 }) as DOMRect;
+      mount();
+      owned(['robbed']);
+      emote('me', 'robbed');
+      stand.style.opacity = '0';
+      act(() => { vi.advanceTimersByTime(400); });
+      expect(shown('me')).toBe('robbed');
+      act(() => { vi.advanceTimersByTime(4_000); });
+      expect(button()?.closest('.invisible') ?? null).not.toBeNull();
+    } finally { vi.useRealTimers(); }
+  });
+
   it('asks the server which emotes he owns, and not at all when the match is not ranked', () => {
     mount();
     expect(wire.emit).toHaveBeenCalledWith('match:emotes_get', { source: 'room', matchId: 'm1' });

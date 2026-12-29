@@ -53,3 +53,16 @@ it('makes way for a window that takes the focus', () => {
   fireEvent.focusIn(screen.getByText('Stay'));
   expect(screen.getByLabelText('emotes.say')).toHaveAttribute('aria-expanded', 'false');
 });
+
+it('keeps the keys pressed in its menu from the question behind it', () => {
+  const behind = vi.fn();
+  window.addEventListener('keydown', behind);
+  render(<EmoteSay owned={['gg' as never]} place={'won' as never} matchId="m" onSend={() => {}} tail="mouth" />);
+  fireEvent.click(screen.getByLabelText('emotes.say'));
+  fireEvent.keyDown(screen.getByText('tray'), { key: '7' });
+  fireEvent.keyDown(screen.getByText('tray'), { key: 'Enter' });
+  expect(behind).not.toHaveBeenCalled();
+  fireEvent.keyDown(screen.getByText('tray'), { key: 'Escape' });
+  expect(screen.getByLabelText('emotes.say')).toHaveAttribute('aria-expanded', 'false');
+  window.removeEventListener('keydown', behind);
+});

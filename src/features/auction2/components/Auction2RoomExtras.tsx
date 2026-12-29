@@ -92,6 +92,9 @@ export function ReactionButton({ onReact, owned, matchId, place, tail = 'up', cl
   return <EmoteSay owned={owned?.filter(isEmote) ?? []} quick={quick} onQuick={(kind) => onReact(kind as Auction2ReactionKind)} place={place} matchId={matchId} onSend={(kind) => (isEmote(kind) ? onReact(kind) : false)} tail={tail} fold="soon" className={className} />;
 }
 
+/** The two free words about a price. */
+export const isCall = (kind: string) => kind === 'overpaid' || kind === 'steal';
+
 /** One reaction as it shows at a seat (or in a league list): a face, or a called word on its own colour. */
 export function ReactionChip({ kind, large = false, mine = false }: { kind: Auction2ReactionKind; large?: boolean; /** Sent from this screen. */ mine?: boolean; }) {
   const { t } = useLocale();
@@ -105,14 +108,9 @@ export function ReactionChip({ kind, large = false, mine = false }: { kind: Auct
       : <span className="text-xs text-white" style={heavy}>{t(REACTION_LABEL[kind])}</span>;
   const face = REACTION_FACE[kind];
   if (face) return <span className={large ? 'text-4xl drop-shadow-lg @2xl:text-5xl' : 'text-xl'} role="img" aria-label={t(REACTION_LABEL[kind])}>{face}</span>;
-  return (
-    <span
-      className={`inline-block -rotate-3 whitespace-nowrap rounded-lg border-2 border-black px-2 py-0.5 uppercase text-black shadow-lg ${kind === 'steal' ? 'bg-brand-green' : 'bg-brand-red text-white'} ${large ? 'text-sm @2xl:text-lg' : 'text-[11px]'}`}
-      style={heavy}
-    >
-      {t(REACTION_LABEL[kind])}
-    </span>
-  );
+  // "Overpaid!" and "Steal!": free words like those of the other games, so they look like them.
+  if (large) return <EmoteBubble call={t(REACTION_LABEL[kind])} size={wide ? 108 : 82} compact={!wide} reach />;
+  return <span className="text-xs uppercase text-white" style={heavy}>{t(REACTION_LABEL[kind])}</span>;
 }
 
 export interface RoomNotice { id: number; text: string; tone: 'away' | 'back' | 'left' }

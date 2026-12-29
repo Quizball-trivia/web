@@ -52,14 +52,14 @@ export function MatchEmotes({ source, matchId, contest, place, selfUserId, enabl
   return <EmoteLayer matchId={matchId} contest={contest} place={place} selfUserId={selfUserId} owned={owned} shown={shown} onSend={send} covered={covered} />;
 }
 
-interface Stage { me: Speaker | null; rival: Speaker | null; button: { width: number; height: number }; screen: Screen }
-const NOBODY: Stage = { me: null, rival: null, button: { width: 0, height: 0 }, screen: { width: 0, height: 0 } };
+interface Stage { me: Speaker | null; rival: Speaker | null; /** This player is out of sight for a moment: `me` is where he was last. */ away: boolean; button: { width: number; height: number }; screen: Screen }
+const NOBODY: Stage = { me: null, rival: null, away: false, button: { width: 0, height: 0 }, screen: { width: 0, height: 0 } };
 
 /** Follows the two players: by their name plates on the pitch while they are on it, else by the small figures at the score. */
 function useStage(button: RefObject<HTMLDivElement | null>): Stage {
   const [stage, setStage] = useState(NOBODY);
   useEffect(() => {
-    const find = (side: 'player' | 'opponent'): Speaker | null => {
+    const find = (side: 'player' | 'opponent'): Speaker | null | 'away' => {
       const plate = document.querySelector<HTMLElement>(`[data-pitch-plate="${side}"]`);
       if (plate && Number(getComputedStyle(plate).opacity) >= 0.5) {
         const box = plate.getBoundingClientRect();
@@ -68,8 +68,8 @@ function useStage(button: RefObject<HTMLDivElement | null>): Stage {
       const stand = document.querySelector<HTMLElement>(`[data-stage-seat="${side === 'player' ? 0 : 1}"]`);
       if (stand) {
         const { left, right, top, bottom, width } = stand.getBoundingClientRect();
-        // Away for a moment (the camera is on something else): nobody speaks from another place meanwhile.
-        if (Number(stand.style.opacity) < 0.5 || width === 0 || (left + right) / 2 < 0 || (left + right) / 2 > window.innerWidth || top < 60 || bottom > window.innerHeight + 40) return null;
+        // The camera is on something else.
+        if (Number(stand.style.opacity) < 0.5 || width === 0 || (left + right) / 2 < 0 || (left + right) / 2 > window.innerWidth || top < 60 || bottom > window.innerHeight + 40) return 'away';
         const name = stand.nextElementSibling?.matches('[data-stage-plate]') ? stand.nextElementSibling.getBoundingClientRect() : null;
         return { box: name ? { left, right, top: name.top, bottom: name.bottom } : { left, right, top: top + 3, bottom: top + 3 }, from: 'stage' };
       }
@@ -79,9 +79,14 @@ function useStage(button: RefObject<HTMLDivElement | null>): Stage {
     const same = (a: Speaker['box'] | null, b: Speaker['box'] | null) => a === b || Boolean(a && b && (['left', 'right', 'top', 'bottom'] as const).every((edge) => Math.abs(a[edge] - b[edge]) < 3));
     const near = (a: Speaker | null, b: Speaker | null) => a?.from === b?.from && same(a?.box ?? null, b?.box ?? null);
     const update = () => {
-      const next: Stage = { me: find('player'), rival: find('opponent'), button: { width: button.current?.offsetWidth ?? 0, height: button.current?.offsetHeight ?? 0 }, screen: { width: window.innerWidth, height: window.innerHeight } };
-      setStage((old) => (near(old.me, next.me) && near(old.rival, next.rival) && old.button.width === next.button.width && old.button.height === next.button.height
-        && old.screen.width === next.screen.width && old.screen.height === next.screen.height ? old : next));
+      const me = find('player'), rival = find('opponent');
+      const size = { button: { width: button.current?.offsetWidth ?? 0, height: button.current?.offsetHeight ?? 0 }, screen: { width: window.innerWidth, height: window.innerHeight } };
+      setStage((old) => {
+        // What is being said stays where it was said until its player is back.
+        const next: Stage = { me: me === 'away' ? old.me : me, rival: rival === 'away' ? old.rival : rival, away: me === 'away', ...size };
+        return near(old.me, next.me) && old.away === next.away && near(old.rival, next.rival) && old.button.width === next.button.width && old.button.height === next.button.height
+        && old.screen.width === next.screen.width && old.screen.height === next.screen.height ? old : next;
+      });
     };
     const first = window.requestAnimationFrame(update);
     const id = window.setInterval(update, 150);
@@ -94,12 +99,12 @@ function useStage(button: RefObject<HTMLDivElement | null>): Stage {
 export function EmoteLayer({ matchId, contest, place, selfUserId, owned, shown, onSend, covered = false }: LayerProps) {
   useRivalInterest(shown, owned, selfUserId);
   const button = useRef<HTMLDivElement>(null);
-  const { me, rival, button: size, screen } = useStage(button);
+  const { me, rival, away, button: size, screen } = useStage(button);
   const mine = saidBy(shown, selfUserId, 'me');
   const at = me && size.width > 0 ? buttonPlace(me, rival, size, screen) : null;
   // Asked for the words' own width, whatever is on the button now: or each would change the other for ever.
   const room = me && buttonPlace(me, rival, { width: WORDS_WIDTH, height: 44 }, screen);
-  const hidden = Boolean(mine || covered);
+  const hidden = Boolean(mine || covered || away || !me);
   return (
     <>
       <SpeechBubble entry={mine} side="me" speaker={me} other={rival} screen={screen} />

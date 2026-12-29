@@ -99,7 +99,8 @@ function LeagueReactions({ state, reactions }: { state: Auction2State; reactions
     // They stand over the page, which never moves for them.
     <div className="pointer-events-none relative w-full" aria-live="polite">
       <div className="absolute inset-x-0 bottom-0 z-20 flex items-end justify-center gap-2 sideways:justify-end tall:sm:bottom-auto tall:sm:top-1">
-      <AnimatePresence>
+      {/* One on its way out gives up its place at once: never more than three side by side. */}
+      <AnimatePresence mode="popLayout">
         {latest.map((entry) => {
           const seat = seatOf(state, entry.seatId);
           if (!seat) return null;

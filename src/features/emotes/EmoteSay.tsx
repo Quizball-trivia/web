@@ -127,6 +127,8 @@ export function EmoteSay({ owned, place, matchId, onSend, tail, fold = false, sm
             <motion.div
               ref={trayRef}
               tabIndex={-1}
+              // A number typed here is not an answer to the question behind it.
+              onKeyDown={(event) => { if (event.key !== 'Escape') event.stopPropagation(); }}
               className={cn('fixed z-[80] flex flex-col outline-none', trayPos.top === undefined ? 'origin-bottom' : 'origin-top')}
               style={trayPos}
               initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.12 } }}

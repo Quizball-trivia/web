@@ -6,8 +6,10 @@ import { EMOTE_FACE, EMOTE_TEXT, isEmoteFace, isFreeWord, type MatchEmote } from
 const heavy = { fontFamily: "'Poppins', sans-serif", fontWeight: 900 } as const;
 
 /** What one emote looks like: a line in a speech bubble (a free word's is yellow), or a face. */
-export function EmoteBubble({ kind, size, compact = false, tail = 'down', tailAt, reach = false }: {
-  kind: MatchEmote;
+export function EmoteBubble({ kind, call, size, compact = false, tail = 'down', tailAt, reach = false }: {
+  kind?: MatchEmote;
+  /** Instead of an emote: a free word of the game's own, already in the reader's language. */
+  call?: string;
   /** About how wide it may be: the text and the face go with it. */
   size: number;
   /** On a small card: as small as `size` says, down to letters of 9 px. */
@@ -20,11 +22,11 @@ export function EmoteBubble({ kind, size, compact = false, tail = 'down', tailAt
   reach?: boolean;
 }) {
   const { t } = useLocale();
-  if (isEmoteFace(kind)) {
+  if (kind && isEmoteFace(kind)) {
     return <span role="img" aria-label={t(EMOTE_TEXT[kind])} className="block leading-none drop-shadow-[0_6px_14px_rgba(0,0,0,0.5)]" style={{ fontSize: Math.round(size * 0.5) }}>{EMOTE_FACE[kind]}</span>;
   }
-  const words = t(EMOTE_TEXT[kind]);
-  const paper = isFreeWord(kind) ? '#FFE500' : '#FFFFFF';
+  const words = kind ? t(EMOTE_TEXT[kind]) : call ?? '';
+  const paper = !kind || isFreeWord(kind) ? '#FFE500' : '#FFFFFF';
   const wide = Math.max(compact ? 92 : 136, size * 1.35);
   // As large as its longest word allows: a word is never cut in two (the frame and its padding take 32 px; a letter is about 0.72 of the size).
   const longest = Math.max(...words.split(/\s+/).map((word) => word.length));
