@@ -64,19 +64,21 @@ import { RankFrameCard } from "./RankFrameCard";
 import { AnimationTab, FramePreviewStatus, FrameTiles } from "./AvatarPickerCardTabs";
 import type { MomentTap } from "@/features/matchday-loadout/MomentPicker";
 import { MATCHDAY_TAB_LABEL_KEY, MatchdayPreview, MatchdayTabContent, isMatchdayTab, type MatchdayTab } from "@/features/matchday-loadout/MatchdayTabs";
+import { ToxicPreview, ToxicTabContent } from "@/features/matchday-loadout/ToxicTab";
+import { TOXIC } from "@/features/store/toxic/catalog";
 
 // Its offers are only needed by a player short of coins.
 const CoinTopUp = dynamic(() => import("@/features/store/coins/CoinTopUp").then((m) => m.CoinTopUp), { ssr: false });
 
-export type AvatarPickerTab = "skin" | AvatarSlot | "frame" | "title" | "badges" | "animation" | MatchdayTab;
+export type AvatarPickerTab = "skin" | AvatarSlot | "frame" | "title" | "badges" | "animation" | MatchdayTab | "toxic";
 type SlotTab = AvatarPickerTab;
 
-/** The editor's tabs in four groups: the player, the kit, the card, and what plays in a match. */
+/** The editor's tabs in four groups: the player, the kit, the card, and what plays in a match (including Toxic Cards). */
 const TAB_GROUPS: { label: MessageKey; tabs: SlotTab[] }[] = [
   { label: "profile.avatarPicker.groupPlayer", tabs: ["skin", "hair", "facialHair", "glasses", ...EXTRA_SLOTS] },
   { label: "profile.avatarPicker.groupKit", tabs: ["jersey", ...KIT_SLOTS] },
   { label: "profile.avatarPicker.groupCard", tabs: ["frame", "title", "badges", "animation"] },
-  { label: "profile.avatarPicker.groupMatchday", tabs: ["ball", "celebration", "tifo"] },
+  { label: "profile.avatarPicker.groupMatchday", tabs: ["ball", "celebration", "tifo", "toxic"] },
 ];
 
 /** The player's card as the profile draws it (tier art + labels), for the frame and animation previews. */
@@ -125,6 +127,7 @@ export function AvatarPicker({
   const [matchdayReplay, setMatchdayReplay] = useState(0);
   // The Dark Art being played in the preview (none: the equipped goal celebration).
   const [momentTap, setMomentTap] = useState<MomentTap | null>(null);
+  const [toxicPreviewGoal, setToxicPreviewGoal] = useState<string | null>(null);
   const endMoment = useCallback(() => setMomentTap(null), []);
   const showKit = useAvatarKit() || Boolean(localPreview);
   const tierLabelOf = useTierLabel();
@@ -146,7 +149,7 @@ export function AvatarPicker({
   const identityBadges = Boolean(identity?.badgesEnabled);
   const { copy: flairCopy, locale: flairLocale } = useFlairCopy();
   const tab: SlotTab =
-    ((activeTab === "animation" || isMatchdayTab(activeTab)) && !animationTab) || ((activeTab === "title" || activeTab === "badges") && !identityBadges) ? "skin" : activeTab;
+    ((activeTab === "animation" || activeTab === "toxic" || isMatchdayTab(activeTab)) && !animationTab) || ((activeTab === "title" || activeTab === "badges") && !identityBadges) ? "skin" : activeTab;
 
   /**
    * Live coin price for a part. The backend catalogue is the source of truth
@@ -177,6 +180,7 @@ export function AvatarPicker({
     ball: t(MATCHDAY_TAB_LABEL_KEY.ball),
     celebration: t(MATCHDAY_TAB_LABEL_KEY.celebration),
     tifo: t(MATCHDAY_TAB_LABEL_KEY.tifo),
+    toxic: t("store.rm.toxicCards"),
   };
   const [pendingPurchase, setPendingPurchase] = useState<{
     type: "skin" | "part";
@@ -346,20 +350,21 @@ export function AvatarPicker({
   const shownTab = (item: SlotTab) =>
     (!(EXTRA_SLOTS as readonly string[]).includes(item) || getPartsBySlot(item as AvatarSlot).length > 0)
     && (!isKitSlot(item) || showKit)
-    && ((item !== "animation" && !isMatchdayTab(item)) || animationTab)
+    && ((item !== "animation" && item !== "toxic" && !isMatchdayTab(item)) || animationTab)
     && ((item !== "title" && item !== "badges") || identityBadges);
 
   const TabBar = (
-    <div className="space-y-2.5 border-b border-white/10 pb-3" data-avatar-tab-groups>
+    <div className="space-y-1.5 border-b border-white/10 pb-2.5" data-avatar-tab-groups>
       {TAB_GROUPS.map((group) => {
         const tabs = group.tabs.filter(shownTab);
         if (tabs.length === 0) return null;
         return (
-          <div key={group.label} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3" data-avatar-tab-group={group.label}>
-            <span className="w-[84px] shrink-0 font-poppins text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">{t(group.label)}</span>
-            <div className="flex flex-wrap gap-2">
+          <div key={group.label} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2.5" data-avatar-tab-group={group.label}>
+            <span className="w-[76px] shrink-0 font-poppins text-[10px] font-bold uppercase tracking-[0.12em] text-white/40">{t(group.label)}</span>
+            <div className="flex flex-wrap gap-1.5">
               {tabs.map((item) => {
                 const isActive = tab === item;
+                const isToxic = item === "toxic";
                 return (
                   <button
                     key={item}
@@ -369,14 +374,16 @@ export function AvatarPicker({
                     onClick={() => {
                       setActiveTab(item);
                       setFramePreview(null);
+                      setMomentTap(null);
                     }}
                     className={cn(
-                      "rounded-full px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.04em] transition-colors",
-                      isActive ? "text-white" : "text-white/55 hover:text-white/80",
+                      "rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-[0.04em] transition-colors",
+                      isActive ? (isToxic ? "text-black" : "text-white") : isToxic ? "hover:brightness-110" : "text-white/55 hover:text-white/80",
                     )}
                     style={{
-                      backgroundColor: isActive ? PURPLE : "transparent",
-                      border: `1.5px solid ${isActive ? PURPLE : "rgba(255,255,255,0.1)"}`,
+                      backgroundColor: isActive ? (isToxic ? TOXIC.main : PURPLE) : isToxic ? `${TOXIC.main}18` : "transparent",
+                      border: `1.5px solid ${isActive ? (isToxic ? TOXIC.main : PURPLE) : isToxic ? `${TOXIC.main}80` : "rgba(255,255,255,0.1)"}`,
+                      color: !isActive && isToxic ? TOXIC.main : undefined,
                     }}
                   >
                     {TAB_LABELS[item]}
@@ -633,6 +640,8 @@ export function AvatarPicker({
               />
             )}
           </div>
+        ) : tab === "toxic" ? (
+          <ToxicPreview customization={draft} moment={momentTap} previewGoal={toxicPreviewGoal} onMomentDone={endMoment} />
         ) : isMatchdayTab(tab) ? (
           <MatchdayPreview kind={tab} customization={draft} replay={matchdayReplay} moment={momentTap} onMomentDone={endMoment} />
         ) : tab === "animation" ? (
@@ -665,6 +674,8 @@ export function AvatarPicker({
           : FramesTab)}
         {tab === "title" && <IdentityTitleTab />}
         {tab === "badges" && <IdentityBadgesTab />}
+        {tab === "toxic" && <ToxicTabContent onPicked={(id) => { setMomentTap(null); setToxicPreviewGoal(id); }}
+          onMoment={(moment, art) => setMomentTap((tap) => ({ moment, art, n: (tap?.n ?? 0) + 1 }))} />}
         {isMatchdayTab(tab) && <MatchdayTabContent kind={tab} customization={draft} onPicked={() => { setMomentTap(null); setMatchdayReplay((n) => n + 1); }}
           onMoment={(moment, art) => setMomentTap((tap) => ({ moment, art, n: (tap?.n ?? 0) + 1 }))} />}
         {tab === "animation" && <AnimationTab locker={locker} failed={lockerFailed} customization={draft} />}

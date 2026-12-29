@@ -24,16 +24,16 @@ export const StoreTestContext = createContext<Partial<Record<StoreTest, StoreTes
 
 const seen = new Set<string>();
 
-/** The member's group, or null outside the test. Mount it where both groups would meet the change: that is what gets recorded. */
-export function useStoreTest(test: StoreTest, userId: string | null | undefined): StoreTestGroup | null {
+/** The member's group, or null outside the test. Mount it where both groups would meet the change: that is what gets recorded, once `onScreen`. */
+export function useStoreTest(test: StoreTest, userId: string | null | undefined, onScreen = true): StoreTestGroup | null {
   const forced = useContext(StoreTestContext)[test];
   const group = SEASON_3_ENABLED && !nativeStore && RUNNING[test] && userId ? forced ?? storeTestGroup(test, userId) : null;
   useEffect(() => {
     // Once a day per open tab: the next visit to the page on another day counts as coming back.
     const key = `${test}:${userId}:${new Date().toDateString()}`;
-    if (!group || seen.has(key)) return;
+    if (!group || !onScreen || seen.has(key)) return;
     seen.add(key);
     trackStoreTestSeen(test, group);
-  }, [test, group, userId]);
+  }, [test, group, userId, onScreen]);
   return group;
 }

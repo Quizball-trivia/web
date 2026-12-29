@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
+import { ChevronRight, ShoppingBag } from "lucide-react";
 import { motion } from "motion/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocale } from "@/contexts/LocaleContext";
 import { usePrefersReducedMotion } from "@/features/card-animations/CardFigure";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { maybeOwned } from "@/features/store/maybeOwned";
 import { CoinTopUp } from "@/features/store/coins/CoinTopUp";
@@ -57,8 +58,9 @@ export function SaveForShirtCard({ userId, paying, className }: { userId: string
     return () => { left = true; };
   }, [client, paying]);
 
-  // A shirt bought elsewhere, or no longer sold, is no goal.
-  const shirt = (goal ? shirtOf(goal.partId) : null) ?? buying;
+  const [open, setOpen] = useState(false);
+  // A shirt bought elsewhere, or no longer sold, is no goal. Until one is chosen: their club's, or the best known.
+  const shirt = (goal ? shirtOf(goal.partId) : null) ?? buying ?? shirts?.[0] ?? null;
   const slug = shirt?.slug;
   const price = shirt?.price ?? 0;
   const partId = shirt?.part.id;
@@ -110,17 +112,54 @@ export function SaveForShirtCard({ userId, paying, className }: { userId: string
           ))}
         </div>
       )}
-      {/* Before the match has paid, the server says whether the coins are enough. */}
-      {other && <ShirtBuy shirt={other} coins={settled ? coins : undefined} place="result" onClose={() => setOther(null)} onBought={() => setOther(null)} />}
     </div>
   );
 
-  if (!shirt || picking) {
-    if (shirts.length === 0) return null;
+  if (!shirt) return null;
+  const share = (value: number) => `${Math.min(100, Math.max(0, (value / price) * 100))}%`;
+  const enough = paid || coins >= price || maybeOwned(shirt.slug);
+  const name = translatePartName(shirt.part.name, t);
+  const bar = (className: string) => (
+    <div className={cn("overflow-hidden rounded-full bg-black/30", className)} role="progressbar" aria-label={name} aria-valuemin={0} aria-valuemax={price} aria-valuenow={Math.min(coins, price)}>
+      <motion.div className="h-full rounded-full bg-brand-yellow" initial={{ width: share(reduce ? coins : Math.min(from, coins)) }} animate={{ width: share(coins) }} transition={{ duration: reduce ? 0 : 1.1, ease: "easeOut", delay: reduce ? 0 : 0.3 }} />
+    </div>
+  );
+  const strip = (
+    <button type="button" onClick={() => setOpen(true)} data-shirt-strip={shirt.slug}
+      className={cn("flex w-full items-center gap-3 rounded-[20px] bg-brand-blue py-2 pe-3 ps-2.5 text-start font-poppins text-white transition-colors hover:bg-brand-blue/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white", className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- small static art */}
+      <img src={shirt.part.asset} alt="" className="size-14 shrink-0 object-contain" />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[15px] font-bold leading-tight">{name}</span>
+        <span className="mt-1.5 flex items-center gap-2.5">
+          {!enough && bar("h-3 min-w-0 flex-1")}
+          <span className="flex shrink-0 items-center gap-1 text-[13px] font-semibold tabular-nums"><CoinIcon size={14} />{enough ? n(price) : `${n(coins)} / ${n(price)}`}</span>
+        </span>
+      </span>
+      {enough ? <span className="shrink-0 rounded-full bg-brand-yellow px-3.5 py-2 text-[14px] font-bold text-black" data-shirt-ready>{t("store.shirt.get")}</span> : <ChevronRight size={20} aria-hidden className="shrink-0 rtl:rotate-180" />}
+    </button>
+  );
+  const inWindow = (content: ReactNode) => (
+    <>
+      {strip}
+      {/* One window at a time: this one is back when the purchase closes. */}
+      <Dialog open={open && !buying && !other} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[24px] border-0 bg-surface-page-alt p-3 pt-12 text-white sm:max-w-md">
+          <DialogTitle className="sr-only">{t("store.shirt.savingFor")}</DialogTitle>
+          {content}
+        </DialogContent>
+      </Dialog>
+      {/* Before the match has paid, the server says whether the coins are enough. */}
+      {other && <ShirtBuy shirt={other} coins={settled ? coins : undefined} place="result" onClose={() => setOther(null)} onBought={() => setOther(null)} />}
+      {buying && <ShirtBuy shirt={shirt} coins={settled ? coins : undefined} place="result" onClose={() => setBuying(null)} onPaid={() => setPaid(true)} onBought={() => { setBuying(null); setBought(true); }} />}
+    </>
+  );
+
+  if (picking) {
     const near = shirts.slice(0, PICKS);
-    const options = shirt && !near.some((option) => option.slug === slug) ? [shirt, ...near.slice(0, PICKS - 1)] : near;
-    return (
-      <section ref={root} tabIndex={-1} className={cn("w-full font-poppins text-white outline-none", className)} data-shirt-goal="pick">
+    const options = !near.some((option) => option.slug === slug) ? [shirt, ...near.slice(0, PICKS - 1)] : near;
+    return inWindow(
+      <section ref={root} tabIndex={-1} className="w-full font-poppins text-white outline-none" data-shirt-goal="pick">
         <div className="rounded-[20px] bg-brand-blue p-4">
         <h3 className="text-center text-[17px] font-bold leading-tight">{t("store.shirt.pick")}</h3>
         <div className="mt-3 grid grid-cols-4 gap-2">
@@ -136,15 +175,12 @@ export function SaveForShirtCard({ userId, paying, className }: { userId: string
         </div>
         </div>
         {more}
-      </section>
+      </section>,
     );
   }
 
-  const share = (value: number) => `${Math.min(100, Math.max(0, (value / price) * 100))}%`;
-  const enough = paid || coins >= price || maybeOwned(shirt.slug);
-  const name = translatePartName(shirt.part.name, t);
-  return (
-    <section ref={root} tabIndex={-1} className={cn("w-full font-poppins text-white outline-none", className)} data-shirt-goal={shirt.slug}>
+  return inWindow(
+    <section ref={root} tabIndex={-1} className="w-full font-poppins text-white outline-none" data-shirt-goal={shirt.slug}>
       <div className="rounded-[20px] bg-brand-blue p-4">
         <div className="flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- small static art */}
@@ -157,9 +193,7 @@ export function SaveForShirtCard({ userId, paying, className }: { userId: string
             <div className="text-[18px] font-bold leading-tight [overflow-wrap:anywhere]">{name}</div>
           </div>
         </div>
-        <div className="mt-3 h-3.5 overflow-hidden rounded-full bg-black/30" role="progressbar" aria-label={name} aria-valuemin={0} aria-valuemax={price} aria-valuenow={Math.min(coins, price)}>
-          <motion.div className="h-full rounded-full bg-brand-yellow" initial={{ width: share(reduce ? coins : Math.min(from, coins)) }} animate={{ width: share(coins) }} transition={{ duration: reduce ? 0 : 1.1, ease: "easeOut", delay: reduce ? 0 : 0.3 }} />
-        </div>
+        {bar("mt-3 h-3.5")}
         <div className="mt-2 flex items-center justify-between text-[14px] font-semibold">
           <span className="flex items-center gap-1.5"><CoinIcon size={16} /><span className="tabular-nums">{n(coins)}</span></span>
           <span className="tabular-nums">{n(price)}</span>
@@ -175,7 +209,6 @@ export function SaveForShirtCard({ userId, paying, className }: { userId: string
         )}
       </div>
       {more}
-      {buying && <ShirtBuy shirt={shirt} coins={settled ? coins : undefined} place="result" onClose={() => setBuying(null)} onPaid={() => setPaid(true)} onBought={() => { setBuying(null); setBought(true); }} />}
-    </section>
+    </section>,
   );
 }

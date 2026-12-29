@@ -169,6 +169,7 @@ function Nameplate({ side, seat, plateRef, mark, markKey, booked }: { side: Zone
   return (
     <div
       ref={plateRef}
+      data-pitch-plate={side}
       className="pointer-events-none absolute left-0 top-0 z-10 flex items-center gap-1 rounded-full border-2 border-white/70 py-[2px] pl-[2px] pr-2 shadow-[0_3px_10px_rgba(0,0,0,0.45)] transition-opacity duration-200 will-change-transform"
       style={{ background: SIDE_COLOR[side], opacity: 0, transform: 'translate3d(-200px, -200px, 0)' }}
     >

@@ -5050,6 +5050,7 @@
     "earned": "{delta} karma"
   },
   "emotes": {
+    "say": "Say something",
     "greatSave": "Great save!",
     "tooSlow": "Too slow!",
     "mySquare": "My square!",

@@ -29,7 +29,7 @@ import {
 } from '../logic';
 import { paceServer } from '../pace';
 import { ResultOffer } from '@/features/store/coins/ResultOffer';
-import { SaveForShirt } from '@/features/store/shirts/SaveForShirt';
+import { SaveForShirt, WithoutShirt } from '@/features/store/shirts/SaveForShirt';
 import { CoinsNote, LeagueControls, StartsIn } from './Auction2LeagueControls';
 import type {
   Auction2ReactionKind,
@@ -464,13 +464,16 @@ export function Auction2TournamentScreen({
           // One closing screen: the podium, the final, the awards and the numbers. The buttons arrive when the match closes.
           <div className="flex flex-col gap-4">
             {/* A wide screen: his Elo and everybody's stand next to the podium, on screen at once. */}
-            <div className={rankResult ? 'grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]' : 'grid gap-4'}>
+            <div className={rankResult ? 'grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start' : 'grid gap-4'}>
+              <div className="flex min-w-0 flex-col gap-4">
               <Auction2Podium state={state} tournament={tournament} selfSeatId={self} selfCustomization={selfCustomization} eloDeltas={eloDeltas}
                 finished={rankResult && finished ? { ...finished, auctionPoints: null } : finished} />
-              {rankResult && <div className="flex min-w-0 flex-col gap-4 [&>*:first-child]:flex-1">{rankResult}</div>}
+              <SaveForShirt ranked={!state.friendly} paying={!finished || Boolean(finished.payoutPending)} />
+              </div>
+              {rankResult && <div className="flex min-w-0 flex-col gap-4">{rankResult}</div>}
             </div>
             <CoinsNote finished={finished} friendly={Boolean(state.friendly)} />
-            <SaveForShirt ranked={!state.friendly} paying={!finished || Boolean(finished.payoutPending)} className="mx-auto w-full max-w-xl" otherwise={<ResultOffer className="mx-auto w-full max-w-xl" />} />
+            <WithoutShirt ranked={!state.friendly}><ResultOffer className="mx-auto w-full max-w-xl" /></WithoutShirt>
             <FixtureCard state={state} fixture={tournament.final} minute={90} showPenalties selfSeatId={self} />
             {hasSemis && (
               <div className="grid gap-2 sm:grid-cols-2">

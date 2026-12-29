@@ -584,7 +584,9 @@ export function fullTimeWinner({ score, shootout }: Pick<MatchState, 'score' | '
 /** The live results hero + match stats, as the training match uses them. */
 export function FullTime({
   rankResult,
+  shirt,
   offer,
+  emotes,
   state,
   player,
   opponent,
@@ -598,8 +600,12 @@ export function FullTime({
   opponent: ZoneMatchSeat;
   onPlayAgain: () => void;
   rankResult?: React.ReactNode;
-  /** What the Store has for this player, over the buttons. */
+  /** The shirt this player saves for, right under the two players: on screen without scrolling. */
+  shirt?: React.ReactNode;
+  /** What the Store has for this player, under the buttons. */
   offer?: React.ReactNode;
+  /** Season 3: over each player's head, what he says. */
+  emotes?: (side: 'me' | 'rival') => React.ReactNode;
   /** What "Play again" does: a new search, or back to the friends room for a rematch. */
   playAgainLabel?: 'findNew' | 'rematch';
   onExit?: () => void;
@@ -643,6 +649,7 @@ export function FullTime({
             pens={left || idle ? null : pens}
             countsForm={playAgainLabel !== 'rematch'}
             friendId={opponent.friendId}
+            emotes={emotes}
           />
         ) : (
           <ResultsHero
@@ -674,6 +681,7 @@ export function FullTime({
             <span className="min-w-0 truncate text-right text-white/80">{opponent.name}</span>
           </div>
         )}
+        {shirt}
         {rankResult}
         <div className="mx-auto flex w-full max-w-[498px] flex-col items-center gap-1 text-center" data-zm-ft-summary>
           <div className="text-sm font-semibold text-white/70">

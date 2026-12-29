@@ -5050,6 +5050,7 @@
     "earned": "{delta} karma"
   },
   "emotes": {
+    "say": "Bir şey söyle",
     "greatSave": "Müthiş kurtarış!",
     "tooSlow": "Çok yavaş!",
     "mySquare": "Benim karem!",

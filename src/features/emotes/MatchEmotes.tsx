@@ -1,31 +1,32 @@
 'use client';
 
 /**
- * The emotes of a two-player ranked match (Kickoff, Tic Tac Toe), over whatever screen it is on: this player's come out
- * on the left, the rival's on the right, where the scoreboard has them. Everybody has the game's two free words, so the
- * button is there in every ranked match; a player who has muted emotes can have them back with it.
+ * The emotes of a two-player ranked match (Kickoff, Tic Tac Toe). While it is played they are over whatever screen it is
+ * on, under the scoreboard's two players; on its result they come out of the players themselves (`useSeatEmotes`).
+ * Everybody has the game's two free words, so the button is there in every ranked match.
  */
 
-import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { SmilePlus, MessageSquareOff } from 'lucide-react';
-import { useLocale } from '@/contexts/LocaleContext';
-import { EmoteBubble } from './EmoteBubble';
-import { EmoteTray } from './EmoteTray';
-import { LanguageNote } from './LanguageNote';
-import { isEmote, isEmoteLine, type MatchEmote } from './emotes';
+import { useEffect, useState, type ReactNode } from 'react';
+import { EmotePop, type EmoteSide } from './EmotePop';
+import { EmoteSay } from './EmoteSay';
+import { isEmote, type MatchEmote } from './emotes';
 import { noteToxicInterest } from '@/features/store/toxic/interest';
 import type { EmotePlace } from './places';
-import { useMutedEmotes } from './mute';
+import { emotesMuted } from './mute';
 import { useMatchEmotes, type EmoteSource, type ShownEmote } from './useEmotes';
 
-interface LayerProps {
+interface MatchProps {
+  source: EmoteSource;
   matchId: string;
   /** What a line is said once in, when that is more than the match: a Tic Tac Toe series of boards. */
   contest?: string | null;
   /** Where the match is: it decides which emotes are on offer. */
   place: EmotePlace;
   selfUserId: string;
+  enabled?: boolean;
+}
+
+interface LayerProps extends Pick<MatchProps, 'matchId' | 'contest' | 'place' | 'selfUserId'> {
   owned: readonly MatchEmote[];
   shown: readonly ShownEmote[];
   onSend: (kind: MatchEmote) => boolean | void;
@@ -33,95 +34,116 @@ interface LayerProps {
   high?: boolean;
 }
 
-export function MatchEmotes({ source, matchId, contest, place, selfUserId, enabled = true }: { source: EmoteSource; matchId: string; contest?: string | null; place: EmotePlace; selfUserId: string; enabled?: boolean }) {
+const saidBy = (shown: readonly ShownEmote[], selfUserId: string, side: EmoteSide) => shown.find((entry) => (entry.userId === selfUserId) === (side === 'me'));
+
+/** The rival has just used one on him that he does not have: the result screen can say where they come from. */
+function useRivalInterest(shown: readonly ShownEmote[], owned: readonly MatchEmote[], selfUserId: string) {
+  const hit = shown.some((entry) => entry.userId !== selfUserId && isEmote(entry.kind) && !owned.includes(entry.kind));
+  useEffect(() => { if (hit && !emotesMuted()) noteToxicInterest('rival'); }, [hit]);
+}
+
+export function MatchEmotes({ source, matchId, contest, place, selfUserId, enabled = true }: MatchProps) {
   const { owned, shown, send } = useMatchEmotes(source, matchId, selfUserId, enabled);
   return <EmoteLayer matchId={matchId} contest={contest} place={place} selfUserId={selfUserId} owned={owned} shown={shown} onSend={send} high={source === 'grid'} />;
 }
 
-export function EmoteLayer({ matchId, contest, place, selfUserId, owned, shown, onSend, high = false }: LayerProps) {
-  const { t } = useLocale();
-  const [muted, setMuted] = useMutedEmotes();
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  // The rival has just used one on him: the result screen can say where they come from.
-  const hit = shown.some((entry) => entry.userId !== selfUserId && isEmote(entry.kind) && !owned.includes(entry.kind)) && !muted;
-  useEffect(() => { if (hit) noteToxicInterest('rival'); }, [hit]);
+interface PitchAnchor { x: number; y: number; side: 'left' | 'right'; fromBottom?: boolean; tail: 'mouth' | 'down' }
+
+/** Tracks the big 3D player nameplates on screen so both the button and popped emotes sit right beside the big avatars. */
+function useBigAvatarAnchors(enabled: boolean): Record<EmoteSide, PitchAnchor | null> {
+  const [pos, setPos] = useState<Record<EmoteSide, PitchAnchor | null>>({ me: null, rival: null });
   useEffect(() => {
-    if (!open) return;
-    const away = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
-    const esc = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
-    document.addEventListener('pointerdown', away);
-    document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
-  }, [open]);
-  const size = 'min(30vw, 190px)';
-  const one = (side: 'me' | 'rival') => {
-    const entry = shown.find((e) => (e.userId === selfUserId) === (side === 'me'));
+    if (!enabled) return;
+    const read = (slot: 'player' | 'opponent'): PitchAnchor | null => {
+      const plate = document.querySelector<HTMLElement>(`[data-pitch-plate="${slot}"]`);
+      if (!plate || Number(getComputedStyle(plate).opacity) < 0.5) return null;
+      const r = plate.getBoundingClientRect();
+      if (r.width < 20 || r.top < 40 || r.left < -40 || r.right > window.innerWidth + 40) return null;
+      const wide = window.innerWidth >= 640;
+      if (slot === 'player') {
+        return wide
+          ? { side: 'left', x: Math.round(Math.max(12, Math.min(r.right - 28, window.innerWidth - 190))), y: Math.round(Math.max(84, r.bottom + 52)), tail: 'mouth' }
+          : { side: 'left', x: Math.round(Math.max(8, Math.min(r.left, window.innerWidth * 0.45))), y: Math.round(window.innerHeight - r.top + 14), fromBottom: true, tail: 'down' };
+      }
+      return wide
+        ? { side: 'right', x: Math.round(Math.max(12, Math.min(window.innerWidth - r.left - 28, window.innerWidth - 190))), y: Math.round(Math.max(84, r.bottom + 52)), tail: 'mouth' }
+        : { side: 'right', x: Math.round(Math.max(8, Math.min(window.innerWidth - r.right, window.innerWidth * 0.45))), y: Math.round(window.innerHeight - r.top + 14), fromBottom: true, tail: 'down' };
+    };
+    const same = (a: PitchAnchor | null, b: PitchAnchor | null) =>
+      a === b || (Boolean(a && b) && Math.abs(a!.x - b!.x) < 4 && Math.abs(a!.y - b!.y) < 4 && a!.tail === b!.tail && a!.fromBottom === b!.fromBottom);
+    const update = () => {
+      const next = { me: read('player'), rival: read('opponent') };
+      setPos((old) => (same(old.me, next.me) && same(old.rival, next.rival) ? old : next));
+    };
+    const first = window.requestAnimationFrame(update);
+    const id = window.setInterval(update, 180);
+    window.addEventListener('resize', update);
+    return () => { window.cancelAnimationFrame(first); window.clearInterval(id); window.removeEventListener('resize', update); };
+  }, [enabled]);
+  return enabled ? pos : { me: null, rival: null };
+}
+
+const anchorStyle = (a: PitchAnchor): React.CSSProperties => ({
+  [a.side]: a.x,
+  ...(a.fromBottom ? { bottom: a.y } : { top: a.y }),
+});
+
+export function EmoteLayer({ matchId, contest, place, selfUserId, owned, shown, onSend, high = false }: LayerProps) {
+  useRivalInterest(shown, owned, selfUserId);
+  const anchors = useBigAvatarAnchors(!high);
+  // As wide as its place on the screen when it opens.
+  const [size] = useState(() => (typeof window === 'undefined' ? 150 : Math.round(Math.min(window.innerWidth * (high && window.innerWidth < 640 ? 0.24 : 0.3), 190))));
+  const one = (side: EmoteSide) => {
+    const a = anchors[side];
     return (
-      <div aria-live="polite" className={`pointer-events-none fixed z-[76] flex sm:top-[calc(env(safe-area-inset-top,0px)+104px)] ${high ? 'top-[calc(env(safe-area-inset-top,0px)+12px)]' : 'top-[calc(env(safe-area-inset-top,0px)+104px)]'} ${side === 'me' ? `justify-start sm:left-6 ${high ? 'left-14' : 'left-3'}` : `justify-end sm:right-6 ${high ? 'right-14' : 'right-3'}`}`} style={{ width: size }}>
-        <AnimatePresence>
-          {entry && !(side === 'rival' && muted) && (
-            <motion.div
-              key={entry.key}
-              className="relative"
-              style={{ transformOrigin: side === 'me' ? '0% 0%' : '100% 0%' }}
-              initial={{ opacity: 0, scale: 0.3, y: -30 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.6, y: -16, transition: { duration: 0.18 } }}
-              transition={{ type: 'spring', stiffness: 420, damping: 20 }}
-              data-emote-shown={entry.kind}
-              data-emote-side={side}
-            >
-              <Sized high={high}>{(px) => <EmoteBubble kind={entry.kind} size={px} />}</Sized>
-              {side === 'me' && isEmoteLine(entry.kind) && <LanguageNote />}
-              {side === 'rival' && (
-                <button type="button" onClick={() => setMuted(true)} aria-label={t('emotes.mute')} title={t('emotes.mute')}
-                  className="pointer-events-auto absolute -bottom-6 -right-1 grid size-9 place-items-center rounded-full border-2 border-white/20 bg-black/80 text-white">
-                  <MessageSquareOff className="size-4" aria-hidden />
-                </button>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
+      <div
+        aria-live="polite"
+        className={a
+          ? `pointer-events-none fixed z-[76] flex ${side === 'me' ? 'justify-start' : 'justify-end'}`
+          : `pointer-events-none fixed z-[76] flex sm:top-[calc(env(safe-area-inset-top,0px)+104px)] ${high ? 'top-[calc(env(safe-area-inset-top,0px)+12px)]' : 'top-[calc(env(safe-area-inset-top,0px)+104px)]'} ${side === 'me' ? `justify-start sm:left-6 ${high ? 'left-14' : 'left-3 lg:left-[max(1.5rem,calc(50%-384px+1.5rem))]'}` : `justify-end sm:right-6 ${high ? 'right-14' : 'right-3 lg:right-[max(1.5rem,calc(50%-384px+1.5rem))]'}`}`}
+        style={a ? { ...anchorStyle(a), ...(a.fromBottom ? { [a.side]: 8, maxWidth: 'calc(50vw - 12px)' } : { maxWidth: 'min(44vw, 190px)' }) } : { width: 'min(30vw, 190px)' }}
+      >
+        <EmotePop entry={saidBy(shown, selfUserId, side)} side={side} size={a && a.fromBottom ? 104 : Math.min(size, 148)} origin={side === 'me' ? '0% 100%' : '100% 100%'} />
       </div>
     );
   };
+  const mine = saidBy(shown, selfUserId, 'me');
+  const myAnchor = anchors.me;
   return (
     <>
       {one('me')}
       {one('rival')}
-      {(owned.length > 0 || muted) && (
-        <div ref={root} className={`fixed left-3 z-[77] sm:left-4 sm:top-[calc(env(safe-area-inset-top,0px)+64px)] ${high ? 'top-[calc(env(safe-area-inset-top,0px)+50px)]' : 'top-[calc(env(safe-area-inset-top,0px)+60px)]'}`}>
-          <button
-            type="button"
-            onClick={() => (owned.length > 0 ? setOpen((value) => !value) : setMuted(false))}
-            aria-expanded={owned.length > 0 ? open : undefined}
-            aria-label={owned.length > 0 ? t('emotes.title') : t('emotes.unmute')}
-            title={owned.length > 0 ? t('emotes.title') : t('emotes.unmute')}
-            className="grid size-10 place-items-center rounded-full border-2 border-white/15 bg-surface-page-alt/90 text-white transition hover:bg-white/15"
-            data-emote-button
-          >
-            {owned.length > 0 ? <SmilePlus className="size-5" aria-hidden /> : <MessageSquareOff className="size-5" aria-hidden />}
-          </button>
-          <AnimatePresence>
-            {open && owned.length > 0 && (
-              <motion.div
-                className="absolute left-0 top-full mt-2 w-[min(320px,calc(100vw-24px))] origin-top-left"
-                initial={{ opacity: 0, scale: 0.9, y: -6 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.12 } }}
-              >
-                <EmoteTray owned={owned} place={place} matchId={contest ?? matchId} onSend={(kind) => { const sent = onSend(kind); if (sent !== false) setOpen(false); return sent; }}
-                  className="max-h-[min(400px,calc(100dvh-130px))]" />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      )}
+      <div
+        className={myAnchor ? `fixed z-[77] transition-[left,top,bottom] duration-200 ${mine ? 'invisible' : ''}` : `fixed z-[77] ${mine ? 'invisible' : ''} ${high ? 'left-3 top-[calc(env(safe-area-inset-top,0px)+60px)] sm:left-4 sm:top-[calc(env(safe-area-inset-top,0px)+76px)]' : 'left-3 top-[calc(env(safe-area-inset-top,0px)+74px)] sm:left-4 sm:top-[calc(env(safe-area-inset-top,0px)+82px)] lg:left-[max(1rem,calc(50%-384px-2px))] lg:top-[calc(env(safe-area-inset-top,0px)+92px)]'}`}
+        style={myAnchor ? anchorStyle(myAnchor) : undefined}
+      >
+        <EmoteSay owned={owned} place={place} matchId={contest ?? matchId} onSend={onSend} tail={myAnchor?.tail ?? 'up'} fold />
+      </div>
     </>
   );
 }
 
-/** Measured in pixels: as wide as its place on the screen when it opens. */
-function Sized({ high, children }: { high: boolean; children: (px: number) => React.ReactNode }) {
-  const [px] = useState(() => (typeof window === 'undefined' ? 150 : Math.round(Math.min(window.innerWidth * (high && window.innerWidth < 640 ? 0.24 : 0.3), 190))));
-  return <>{children(px)}</>;
+/** On a result: what each player's card gets beside his mouth/head, his words and, on this player's, the button for them. */
+export function useSeatEmotes({ source, matchId, contest, place, selfUserId, enabled = true }: MatchProps): (side: EmoteSide) => ReactNode {
+  const { owned, shown, send } = useMatchEmotes(source, matchId, selfUserId, enabled);
+  useRivalInterest(shown, owned, selfUserId);
+  const mine = saidBy(shown, selfUserId, 'me');
+  const seat = (side: EmoteSide) => (
+    <>
+      <div aria-live="polite" className={`pointer-events-none absolute -top-9 z-30 flex max-w-[168px] ${side === 'me' ? 'left-0 justify-start' : 'right-0 justify-end'}`} data-seat-emotes={side}>
+        <EmotePop entry={saidBy(shown, selfUserId, side)} side={side} size={104} origin={side === 'me' ? '25% 100%' : '75% 100%'} />
+      </div>
+      {side === 'me' && !mine && (
+        <div className="pointer-events-none absolute top-0 left-[var(--say-x,66%)] z-30 flex w-max justify-start" style={{ transform: 'translateY(var(--say-y, 0px))' }}>
+          <EmoteSay owned={owned} place={place} matchId={contest ?? matchId} onSend={send} tail="mouth" className="pointer-events-auto relative" />
+        </div>
+      )}
+    </>
+  );
+  return seat;
+}
+
+/** The same, for a screen that only becomes a result further down its own render. */
+export function SeatEmotes({ children, ...match }: MatchProps & { children: (seat: (side: EmoteSide) => ReactNode) => ReactNode }) {
+  return <>{children(useSeatEmotes(match))}</>;
 }

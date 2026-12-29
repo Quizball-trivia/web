@@ -49,6 +49,10 @@ function Hero() {
 }
 const names = () => world.events.map(([name]) => name);
 const query = (selector: string) => document.querySelector<HTMLElement>(selector);
+const openStrip = async () => {
+  await waitFor(() => expect(query("[data-shirt-strip]")).toBeInTheDocument());
+  fireEvent.click(query("[data-shirt-strip]")!);
+};
 const swipe = (dx: number, dy = 0) => {
   const figure = screen.getByTestId("figure");
   fireEvent.pointerDown(figure, { clientX: 100, clientY: 100 });
@@ -133,26 +137,33 @@ it("puts nothing on an account that signed in while the purchase was on its way"
   expect(names()).not.toContain("bought");
 });
 
-it("after a match: pick a shirt, then its bar and the coin offer", async () => {
+it("after a match: starts on the club's shirt, opens to the bar, coin offer, and change picker", async () => {
   render(<Wrap><SaveForShirt ranked paying={false} otherwise={<p>offer</p>} /></Wrap>);
-  await waitFor(() => expect(query('[data-shirt-goal="pick"]')).toBeInTheDocument());
-  fireEvent.click(query('[data-shirt-pick="avatar_jersey_liverpool"]')!);
-  expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "7000");
+  await openStrip();
+  await waitFor(() => expect(query('[data-shirt-goal="avatar_jersey_liverpool"]')).toBeInTheDocument());
+  expect(screen.getAllByRole("progressbar").at(-1)).toHaveAttribute("aria-valuenow", "7000");
   expect(world.topUp.at(-1)).toMatchObject({ short: 3000, offerOnly: true, place: "result" });
-  expect(names().filter((name) => name === "goalSet")).toHaveLength(1);
   expect(names().filter((name) => name === "goalShown")).toHaveLength(1);
   expect(readGoal("u1")).toEqual({ partId: "jersey_liverpool", seenCoins: 7000 });
+  fireEvent.click(query("[data-shirt-change]")!);
+  expect(query('[data-shirt-goal="pick"]')).toBeInTheDocument();
+  fireEvent.click(query('[data-shirt-pick="avatar_jersey_barcelona"]')!);
+  expect(names().filter((name) => name === "goalSet")).toHaveLength(1);
+  expect(readGoal("u1")).toEqual({ partId: "jersey_barcelona", seenCoins: 7000 });
 });
 
-it("enough coins: the shirt itself is offered; bought elsewhere: a new pick", async () => {
+it("enough coins: the shirt itself is offered; bought elsewhere: falls back to the next shirt", async () => {
   world.coins = 10_000;
   writeGoal("u1", { partId: "jersey_liverpool", seenCoins: 9_900 });
   const first = render(<Wrap><SaveForShirt ranked paying={false} /></Wrap>);
+  await openStrip();
   await waitFor(() => expect(query("[data-shirt-get]")).toBeInTheDocument());
   first.unmount();
   world.owned = ["avatar_jersey_liverpool"];
   render(<Wrap><SaveForShirt ranked paying={false} /></Wrap>);
-  await waitFor(() => expect(query('[data-shirt-goal="pick"]')).toBeInTheDocument());
+  await waitFor(() => expect(query('[data-shirt-strip="avatar_jersey_barcelona"]')).toBeInTheDocument());
+  fireEvent.click(query("[data-shirt-strip]")!);
+  fireEvent.click(query("[data-shirt-change]")!);
   expect(query('[data-shirt-pick="avatar_jersey_liverpool"]')).toBeNull();
 });
 
@@ -170,7 +181,8 @@ it("a friendly match is outside the test", () => {
 it("shows the bar but no offer, and records nothing, until the match has paid", async () => {
   writeGoal("u1", { partId: "jersey_liverpool", seenCoins: 6_900 });
   const view = render(<Wrap><SaveForShirt ranked paying /></Wrap>);
-  await waitFor(() => expect(screen.getByRole("progressbar")).toBeInTheDocument());
+  await openStrip();
+  await waitFor(() => expect(screen.getAllByRole("progressbar").length).toBeGreaterThan(0));
   expect(screen.queryByTestId("top-up")).toBeNull();
   expect(names()).not.toContain("goalShown");
   expect(readGoal("u1")?.seenCoins).toBe(6_900);
@@ -205,12 +217,13 @@ it("a price that went up is refused, and the window stays", async () => {
 it("Change keeps the current shirt in the choice, even one from further down the list", async () => {
   writeGoal("u1", { partId: "jersey_real", seenCoins: 0 });
   render(<Wrap><SaveForShirt ranked paying={false} /></Wrap>);
+  await openStrip();
   await waitFor(() => expect(query("[data-shirt-change]")).toBeInTheDocument());
   fireEvent.click(query("[data-shirt-change]")!);
   const now = query('[data-shirt-pick="avatar_jersey_real"]')!;
   expect(now).toHaveAttribute("aria-pressed", "true");
   fireEvent.click(now);
-  expect(screen.getByRole("progressbar")).toBeInTheDocument();
+  expect(screen.getAllByRole("progressbar").length).toBeGreaterThan(0);
   expect(names()).not.toContain("goalSet");
 });
 
@@ -236,6 +249,7 @@ it("after paying, the lower balance brings no offer and no goal back", async () 
   let on: (value: boolean) => void = () => {};
   world.save.mockReturnValue(new Promise((resolve) => { on = resolve; }));
   render(<Wrap><SaveForShirt ranked paying={false} /></Wrap>);
+  await openStrip();
   await waitFor(() => expect(query("[data-shirt-get]")).toBeInTheDocument());
   await waitFor(() => expect(names()).toContain("goalShown"));
   fireEvent.click(query("[data-shirt-get]")!);
@@ -275,6 +289,7 @@ it("a shirt paid for but not put on keeps its window once it counts as owned", a
   world.save.mockResolvedValue(false);
   const card = () => <Wrap><SaveForShirt ranked paying={false} /></Wrap>;
   const view = render(card());
+  await openStrip();
   await waitFor(() => expect(query("[data-shirt-get]")).toBeInTheDocument());
   fireEvent.click(query("[data-shirt-get]")!);
   fireEvent.click(await screen.findByText("profile.purchase.confirm"));
@@ -308,6 +323,7 @@ it("shows other looks under the bar: bought and put on there, the goal stays", a
   world.coins = 7_000;
   writeGoal("u1", { partId: "jersey_liverpool", seenCoins: 6_900 });
   render(<Wrap><SaveForShirt ranked paying={false} /></Wrap>);
+  await openStrip();
   await waitFor(() => expect(query("[data-shirt-other]")).toBeInTheDocument());
   expect(query("[data-shirt-store]")).toHaveAttribute("href", "/store");
   fireEvent.click(query('[data-shirt-other="avatar_glasses_wayfarer"]')!);
@@ -317,12 +333,13 @@ it("shows other looks under the bar: bought and put on there, the goal stays", a
   expect(world.save.mock.calls[0]![0]).toContain("glasses");
   expect(world.save.mock.calls[0]![0]).toContain("jersey_green");
   expect(readGoal("u1")?.partId).toBe("jersey_liverpool");
-  expect(screen.getByRole("progressbar")).toBeInTheDocument();
+  expect(screen.getAllByRole("progressbar").length).toBeGreaterThan(0);
 });
 
 it("another look before the match has paid: no coin offer, the server decides", async () => {
   world.coins = 2_950;
   render(<Wrap><SaveForShirt ranked paying /></Wrap>);
+  await openStrip();
   await waitFor(() => expect(query("[data-shirt-other]")).toBeInTheDocument());
   fireEvent.click(query('[data-shirt-other="avatar_glasses_wayfarer"]')!);
   expect(await screen.findByText("profile.purchase.confirm")).toBeInTheDocument();
@@ -369,6 +386,7 @@ it("counts as owned before the purchase answers: the window waits, then only put
     world.save.mockResolvedValue(false);
     const view = render(screenOf());
     if (open === "[data-dress-get]") swipe(-60);
+    else await openStrip();
     await waitFor(() => expect(query(open)).toBeInTheDocument());
     fireEvent.click(query(open)!);
     fireEvent.click(await screen.findByText("profile.purchase.confirm"));
@@ -442,6 +460,7 @@ it("bought, its answer lost, the owned list too: closed and opened again, no coi
   world.buy.mockRejectedValueOnce(new Error("network"));
   const card = () => <Wrap><SaveForShirt ranked paying={false} /></Wrap>;
   const view = render(card());
+  await openStrip();
   await waitFor(() => expect(query("[data-shirt-get]")).toBeInTheDocument());
   fireEvent.click(query("[data-shirt-get]")!);
   fireEvent.click(await screen.findByText("profile.purchase.confirm"));

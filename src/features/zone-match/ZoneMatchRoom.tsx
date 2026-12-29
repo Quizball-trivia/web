@@ -34,12 +34,12 @@ import { ZoneMatchDraft } from './ZoneMatchDraft';
 import { KarmaVersus } from '@/features/karma/KarmaVersus';
 import { KarmaVoteNotice } from '@/features/karma/KarmaParts';
 import { useMatchKarma } from '@/features/karma/useMatchKarma';
-import { MatchEmotes } from '@/features/emotes/MatchEmotes';
+import { MatchEmotes, useSeatEmotes } from '@/features/emotes/MatchEmotes';
 import { emotePlaceOf } from './emotePlace';
 import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
 import { isZoneQueuedMatch } from './queuedMatch';
 import { ResultOffer } from '@/features/store/coins/ResultOffer';
-import { SaveForShirt } from '@/features/store/shirts/SaveForShirt';
+import { SaveForShirt, WithoutShirt } from '@/features/store/shirts/SaveForShirt';
 import { isToxicGoal } from '@/features/store/toxic/catalog';
 import { FullTime, ScreenFrame, fullTimeWinner, showdownFullBody } from './ZoneMatchPrototype';
 import { ZoneMatchShootout } from './ZoneMatchShootout';
@@ -630,6 +630,9 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
   const rank = useRankResult(snapshot.matchId, SEASON_3_ENABLED);
   // A friends room has its lobby to go back to; a queue match has none (also when reopened in another tab, with no mark there).
   const queued = snapshot.lobbyId === null || marked || !!stakes || (!!rank && rank.state !== 'unrated');
+  // Undefined until the server has said so.
+  const rated = !queued || rank?.state === 'unrated' ? false : rank ? true : undefined;
+  const emotes = useSeatEmotes({ source: 'room', matchId: snapshot.matchId, place: (verdict ? verdict.winner === 'player' : view.match.score.player > view.match.score.opponent) ? 'won' : 'lost', selfUserId: snapshot.me.userId });
   // Full time opens on the winning goal, replayed (a match decided on the score, whose goal was seen here).
   const winner = verdict ? verdict.winner : fullTimeWinner(view.match);
   const replayGoal = useMemo(() => {
@@ -650,7 +653,9 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
           <RankResultPanel animateRank className="w-full max-w-md" result={rank} locale={locale} returnTo="/ranked2" />
         </div>
       ) : null}
-      offer={<SaveForShirt ranked={!queued || rank?.state === 'unrated' ? false : rank ? true : undefined} paying={!rank || rank.state === 'pending'} otherwise={<ResultOffer rivalToxic={view.match.score.opponent > 0 && isToxicGoal(view.loadouts?.them?.celebration ?? '')} />} />}
+      shirt={<SaveForShirt ranked={rated} paying={!rank || rank.state === 'pending'} className="mx-auto max-w-[498px]" />}
+      offer={<WithoutShirt ranked={rated}><ResultOffer rivalToxic={view.match.score.opponent > 0 && isToxicGoal(view.loadouts?.them?.celebration ?? '')} /></WithoutShirt>}
+      emotes={emotes}
       state={view.match}
       player={seats.player}
       opponent={{ ...seats.opponent, friendId }}
@@ -661,7 +666,6 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
     />
     </WinSceneGate>
     </GoalReplayGate>
-    <MatchEmotes source="room" matchId={snapshot.matchId} place={(verdict ? verdict.winner === 'player' : view.match.score.player > view.match.score.opponent) ? 'won' : 'lost'} selfUserId={snapshot.me.userId} />
     </ZoneMatchSeedContext.Provider>
     </ZoneLoadoutsContext.Provider>
   );

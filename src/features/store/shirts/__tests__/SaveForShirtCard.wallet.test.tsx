@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
@@ -24,6 +24,10 @@ import { writeGoal } from "../goal";
 import { SaveForShirtCard } from "../SaveForShirtCard";
 
 const offer = () => document.querySelector("[data-coin-top-up-offer]");
+const openStrip = async () => {
+  await waitFor(() => expect(document.querySelector("[data-shirt-strip]")).toBeInTheDocument(), { timeout: 10_000 });
+  fireEvent.click(document.querySelector("[data-shirt-strip]")!);
+};
 
 beforeEach(() => {
   localStorage.clear();
@@ -35,6 +39,7 @@ afterEach(cleanup);
 it("shows the offer and leaves the server alone after", async () => {
   writeGoal("u1", { partId: "jersey_liverpool", seenCoins: 6_900 });
   render(<QueryClientProvider client={new QueryClient()}><SaveForShirtCard userId="u1" paying={false} /></QueryClientProvider>);
+  await openStrip();
   await waitFor(() => expect(offer()).toBeInTheDocument(), { timeout: 10_000 });
   await new Promise((resolve) => setTimeout(resolve, 300));
   expect(offer()).toBeInTheDocument();
@@ -46,7 +51,8 @@ it("asks for the balance again when the match has paid", async () => {
   const client = new QueryClient();
   const card = (paying: boolean) => <QueryClientProvider client={client}><SaveForShirtCard userId="u1" paying={paying} /></QueryClientProvider>;
   const view = render(card(true));
-  await waitFor(() => expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "7000"), { timeout: 10_000 });
+  await openStrip();
+  await waitFor(() => expect(screen.getAllByRole("progressbar").at(-1)).toHaveAttribute("aria-valuenow", "7000"), { timeout: 10_000 });
   expect(offer()).toBeNull();
   server.coins = 10_200;
   view.rerender(card(false));
