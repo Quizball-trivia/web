@@ -82,7 +82,7 @@ export function DuetStage({
       <div className="absolute top-0" style={{ left: width + gap }}>
         <FutCard key={`o-${card}`} seat={seats.opponent} width={width} slots={slotsOf('opponent')} reaction={reactions.opponent} mirror />
       </div>
-      <div className="pointer-events-none absolute self-center text-3xl font-black italic text-white/25" style={{ left: width + gap / 2, top: height * 0.45, transform: 'translate(-50%, -50%)' }}>
+      <div className="pointer-events-none absolute self-center text-3xl font-black italic text-white/50" style={{ left: width + gap / 2, top: height * 0.45, transform: 'translate(-50%, -50%)' }}>
         VS
       </div>
 

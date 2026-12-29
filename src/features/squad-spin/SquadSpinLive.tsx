@@ -58,7 +58,7 @@ const DECOYS: Record<SquadSpinReel["family"], SquadSpinReel[]> = {
 /** A run the sweeper settled while the tab was away is still shown if it ended this recently. */
 const RECENT_SETTLED_MS = 90_000;
 const REEL_OPTIONS: Array<{ reels: 3 | 4 | 5; key: "reels3" | "reels4" | "reels5" }> = [{ reels: 3, key: "reels3" }, { reels: 4, key: "reels4" }, { reels: 5, key: "reels5" }];
-const POSITION_COLOR: Record<string, string> = { GK: "#FFE500", DEF: "#1CB0F6", MID: "#38B60E", FWD: "#FB3101" };
+const POSITION_COLOR: Record<string, string> = { GK: "#FFE500", DEF: "#7FA4FF", MID: "#4BC81E", FWD: "#FF6660" };
 
 type Locale = ReturnType<typeof useLocale>["locale"];
 const reelLabel = (reel: SquadSpinReel, locale: Locale) => (locale === "ka" ? reel.label_ka : locale === "ru" ? reel.label_ru : locale === "pt" ? reel.label_pt : locale === "de" ? reel.label_de : locale === "it" ? reel.label_it : locale === "ar" ? reel.label_ar : locale === "id" ? reel.label_id : locale === "fr" ? reel.label_fr : locale === "el" ? reel.label_el : locale === "es" ? reel.label_es : locale === "tr" ? reel.label_tr : reel.label_en) || reel.label_en;
@@ -244,20 +244,20 @@ export function SquadSpinLive({ backHref = "/play", client, sample, onPractice }
   const timerPct = Math.max(0, Math.min(100, (left / QUESTION_S) * 100));
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat text-white">
+    <div className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt text-white">
       <MoneyFlight flight={flight} />
       <div className={cn("mx-auto flex w-full flex-1 flex-col px-4 pb-28 pt-4 md:pb-8", state ? "max-w-md lg:max-w-4xl" : "max-w-md")}>
         <div className="mb-3 flex items-center justify-between">
-          <button type="button" onClick={() => { if (sample?.onExit) sample.onExit(); else router.push(backHref); }} aria-label={t("common.back")} className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white"><ArrowLeft className="size-5" /></button>
+          <button type="button" onClick={() => { if (sample?.onExit) sample.onExit(); else router.push(backHref); }} aria-label={t("common.back")} className="flex size-10 items-center justify-center rounded-full bg-line/50 text-white"><ArrowLeft className="size-5" /></button>
         </div>
 
         {/* Start card: stake + reel count, brand blue like the other coin games */}
         {!state && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-3 rounded-[20px] bg-brand-blue p-4 text-center text-white md:p-5">
-            <p className="text-[11px] font-black uppercase tracking-wide text-white/75" style={poppins}>{t("squadSpin.stake")}</p>
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-3 rounded-xl bg-surface p-4 text-center text-white md:p-5">
+            <p className="text-xs font-black text-white/70" style={poppins}>{t("squadSpin.stake")}</p>
             <div className="flex w-full items-center justify-center gap-2">
               {STAKES.map((s) => (
-                <button key={s} type="button" onClick={() => applyStake(s)} className={cn("h-11 flex-1 rounded-xl border-2 text-sm font-black tabular-nums transition-colors", stake === s ? "border-brand-yellow bg-brand-yellow text-black" : "border-white/30 bg-white/10 text-white")} style={poppins}>{s}</button>
+                <button key={s} type="button" onClick={() => applyStake(s)} className={cn("h-11 flex-1 rounded-xl border-2 text-sm font-black tabular-nums transition-colors", stake === s ? "border-white bg-white text-black" : "border-line bg-line/50 text-white")} style={poppins}>{s}</button>
               ))}
               <input
                 inputMode="numeric"
@@ -266,17 +266,17 @@ export function SquadSpinLive({ backHref = "/play", client, sample, onPractice }
                 onBlur={() => applyStake(Number(stakeText))}
                 aria-label={t("triviaMines.customStake")}
                 placeholder={t("triviaMines.customStake")}
-                className="h-11 w-24 rounded-xl border-2 border-white/40 bg-white/10 text-center text-sm font-black tabular-nums text-white outline-none placeholder:text-[10px] placeholder:font-bold placeholder:text-white/50 focus:border-white"
+                className="h-11 w-24 rounded-xl border-2 border-line bg-raised text-center text-sm font-black tabular-nums text-white outline-none placeholder:text-xs placeholder:font-bold placeholder:text-white/70 focus:border-white"
                 style={poppins}
               />
             </div>
-            <p className="text-[10px] font-bold uppercase tracking-wide text-white/60" style={poppins}>{t("triviaMines.stakeRange", { min: String(MIN_STAKE), max: String(MAX_STAKE) })}</p>
-            <p className="mt-1 text-[11px] font-black uppercase tracking-wide text-white/75" style={poppins}>{t("squadSpin.reelsLabel")}</p>
+            <p className="text-xs font-bold text-white/70" style={poppins}>{t("triviaMines.stakeRange", { min: String(MIN_STAKE), max: String(MAX_STAKE) })}</p>
+            <p className="mt-1 text-xs font-black text-white/70" style={poppins}>{t("squadSpin.reelsLabel")}</p>
             <div className="flex w-full gap-2">
               {(sample ? REEL_OPTIONS.filter((o) => o.reels === 3) : REEL_OPTIONS).map((o) => (
-                <button key={o.reels} type="button" onClick={() => setReels(o.reels)} className={cn("flex flex-1 flex-col items-center rounded-xl border-2 py-2 transition-colors", reels === o.reels ? "border-brand-yellow bg-brand-yellow text-black" : "border-white/30 bg-white/10 text-white")} style={poppins}>
+                <button key={o.reels} type="button" onClick={() => setReels(o.reels)} className={cn("flex flex-1 flex-col items-center rounded-xl border-2 py-2 transition-colors", reels === o.reels ? "border-white bg-white text-black" : "border-line bg-line/50 text-white")} style={poppins}>
                   <span className="text-base font-black">{o.reels}</span>
-                  <span className="text-[9px] font-black uppercase tracking-wide opacity-75">{t(`squadSpin.${o.key}`)}</span>
+                  <span className="text-xs font-black opacity-75">{t(`squadSpin.${o.key}`)}</span>
                 </button>
               ))}
             </div>
@@ -285,22 +285,22 @@ export function SquadSpinLive({ backHref = "/play", client, sample, onPractice }
               type="button"
               onClick={start}
               disabled={busy || !resumed || stake < MIN_STAKE || stake > balance}
-              className="font-poppins inline-flex h-[50px] w-full items-center justify-center gap-2 rounded-[20px] bg-brand-green text-[18px] uppercase tracking-wide text-white transition-all hover:brightness-110 active:translate-y-[2px] disabled:opacity-60"
+              className="font-poppins inline-flex h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-brand-yellow text-xl text-play-ink transition-all hover:brightness-110 active:translate-y-[2px] disabled:opacity-60"
             >
               {stake > balance ? t("triviaMines.notEnough") : t("triviaMines.stakeAndPlay", { stake: String(stake) })}
             </button>
             {onPractice && !sample && (
               // Locked while a paid start is in flight (or a live round may still resume): leaving now would hide that round.
-              <button type="button" onClick={() => { if (!busy && resumed) onPractice(); }} disabled={busy || !resumed} className="w-full rounded-[16px] border-2 border-white/30 bg-white/10 px-3 py-2 text-white transition-colors hover:bg-white/15 disabled:opacity-50" style={poppins}>
-                <span className="block text-sm font-black uppercase tracking-wide">{t("squadSpin.practiceCta")}</span>
-                <span className="block text-[10px] font-bold text-white/70">{t("squadSpin.practiceHint")}</span>
+              <button type="button" onClick={() => { if (!busy && resumed) onPractice(); }} disabled={busy || !resumed} className="w-full rounded-xl border-2 border-line bg-line/50 px-3 py-2 text-white transition-colors hover:bg-line/80 disabled:opacity-50" style={poppins}>
+                <span className="block text-sm font-black">{t("squadSpin.practiceCta")}</span>
+                <span className="block text-xs font-bold text-white/70">{t("squadSpin.practiceHint")}</span>
               </button>
             )}
           </motion.div>
         )}
 
         <div className="mb-1 flex items-center gap-3">
-          {sample ? <span className="min-w-0 flex-1 truncate text-[11px] font-black uppercase tracking-wide text-brand-yellow" style={poppins}>{relaxed ? t("squadSpin.practiceChip") : t("coinSample.practiceChip")}</span> : <LiveActivityStrip fetchStats={fetchStats} className="min-w-0 flex-1" />}
+          {sample ? <span className="min-w-0 flex-1 truncate text-xs font-black text-brand-yellow" style={poppins}>{relaxed ? t("squadSpin.practiceChip") : t("coinSample.practiceChip")}</span> : <LiveActivityStrip fetchStats={fetchStats} className="min-w-0 flex-1" />}
           <span data-money-stack className="flex shrink-0 items-center gap-1 text-sm font-black tabular-nums text-white" style={poppins}><CoinIcon size={14} />{balance.toLocaleString(locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "ar" ? "ar-SA-u-nu-latn" : locale === "id" ? "id-ID" : locale === "fr" ? "fr-FR" : locale === "el" ? "el-GR" : locale === "pt" ? "pt-BR" : undefined)}</span>
         </div>
 
@@ -311,19 +311,19 @@ export function SquadSpinLive({ backHref = "/play", client, sample, onPractice }
             <div>
               <div className="mb-3 grid grid-cols-3 text-center">
                 <div>
-                  <div className="text-[9px] font-black uppercase tracking-wide text-white/45" style={poppins}>{t("squadSpin.stake")}</div>
+                  <div className="text-xs font-black text-white/50" style={poppins}>{t("squadSpin.stake")}</div>
                   <div className="flex items-center justify-center gap-1 text-lg font-black tabular-nums text-white" style={poppins}><CoinIcon size={14} />{state.stake_coins.toLocaleString(locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "ar" ? "ar-SA-u-nu-latn" : locale === "id" ? "id-ID" : locale === "fr" ? "fr-FR" : locale === "el" ? "el-GR" : locale === "pt" ? "pt-BR" : undefined)}</div>
                 </div>
                 <div>
-                  <div className="text-[9px] font-black uppercase tracking-wide text-white/45" style={poppins}>{settled ? (state.status === "cashed" ? t("squadSpin.banked") : t("squadSpin.lost")) : t("squadSpin.pot")}</div>
+                  <div className="text-xs font-black text-white/50" style={poppins}>{settled ? (state.status === "cashed" ? t("squadSpin.banked") : t("squadSpin.lost")) : t("squadSpin.pot")}</div>
                   <div className={cn("flex items-center justify-center gap-1 text-lg font-black tabular-nums", state.status === "lost" ? "text-brand-red-soft" : "text-brand-green-light")} style={poppins}><CoinIcon size={14} />{(state.status === "lost" ? 0 : state.status === "cashed" ? state.payout_coins ?? state.pot_coins : state.pot_coins).toLocaleString(locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "ar" ? "ar-SA-u-nu-latn" : locale === "id" ? "id-ID" : locale === "fr" ? "fr-FR" : locale === "el" ? "el-GR" : locale === "pt" ? "pt-BR" : undefined)}</div>
                 </div>
                 <div>
-                  <div className="text-[9px] font-black uppercase tracking-wide text-white/45" style={poppins}>{t("squadSpin.multiplier")}</div>
+                  <div className="text-xs font-black text-white/50" style={poppins}>{t("squadSpin.multiplier")}</div>
                   {state.spin && !settled ? (
                     <div className="flex items-baseline justify-center gap-1 text-lg font-black tabular-nums" style={poppins}>
-                      <span className="text-white/60">{decimalText(state.mult_bp / 10000, 2, locale)}×</span>
-                      <span className="text-xs text-white/40">→</span>
+                      <span className="text-white/70">{decimalText(state.mult_bp / 10000, 2, locale)}×</span>
+                      <span className="text-xs text-white/50">→</span>
                       <span className="text-brand-yellow">{decimalText((state.spin.next_pot_coins * 10000) / state.stake_coins / 10000, 2, locale)}×</span>
                     </div>
                   ) : (
@@ -341,18 +341,18 @@ export function SquadSpinLive({ backHref = "/play", client, sample, onPractice }
                 </div>
               )}
               {state.spin && (
-                <p className="mt-2 text-center text-[10px] font-bold leading-snug text-white/60" style={poppins}>{t("squadSpin.clueScope")}</p>
+                <p className="mt-2 text-center text-xs font-bold leading-snug text-white/70" style={poppins}>{t("squadSpin.clueScope")}</p>
               )}
 
               {/* Timer + answer input */}
               {!settled && state.phase === "question" && state.spin && (
                 <div className="mt-3">
                   {!relaxed && (
-                    <div className="h-2 overflow-hidden rounded-full bg-white/[0.08]">
-                      <div className="h-full rounded-full transition-[width] duration-200 ease-linear" style={{ width: `${timerPct}%`, background: left <= 3 ? "#FB3101" : "#FFE500" }} />
+                    <div className="h-2 overflow-hidden rounded-full bg-line/50">
+                      <div className="h-full rounded-full transition-[width] duration-200 ease-linear" style={{ width: `${timerPct}%`, background: left <= 3 ? "#FF6660" : "#FFE500" }} />
                     </div>
                   )}
-                  <div className="mt-1 flex items-center justify-between text-[10px] font-black uppercase tracking-wide text-white/60" style={poppins}>
+                  <div className="mt-1 flex items-center justify-between text-xs font-black text-white/70" style={poppins}>
                     <span>{t("squadSpin.spinN", { n: String(state.spin.index) })} · ×{decimalText(state.spin.step_bp / 10000, 2, locale)}</span>
                     {relaxed ? <span>{t("squadSpin.noTimer")}</span> : <span className={cn("tabular-nums", left <= 3 && "text-brand-red-soft")}>{secondsShort(Math.ceil(left), locale)}</span>}
                   </div>
@@ -366,10 +366,10 @@ export function SquadSpinLive({ backHref = "/play", client, sample, onPractice }
                       autoComplete="off"
                       spellCheck={false}
                       disabled={rolling || busy}
-                      className="h-14 w-full rounded-[14px] border-none bg-brand-blue px-5 pr-14 text-center text-base text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] disabled:opacity-70"
-                      style={{ ...poppins, fontWeight: 600 }}
+                      className="h-14 w-full rounded-xl border-none bg-raised px-5 pr-14 text-center text-base text-white outline-none placeholder:text-white/70 disabled:opacity-70"
+                      style={{ ...poppins, }}
                     />
-                    <button type="button" onClick={submit} disabled={!input.trim() || rolling || busy} aria-label={t("squadSpin.submit")} className="absolute right-3 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/10 disabled:opacity-40">
+                    <button type="button" onClick={submit} disabled={!input.trim() || rolling || busy} aria-label={t("squadSpin.submit")} className="absolute right-3 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-white transition-colors hover:bg-line/50 disabled:opacity-40">
                       <Send className="size-4" />
                     </button>
                   </div>
@@ -380,24 +380,24 @@ export function SquadSpinLive({ backHref = "/play", client, sample, onPractice }
               {!settled && state.phase === "decision" && (
                 <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-3">
                   {lastHit && (
-                    <div className="mb-3 flex items-center justify-center gap-3 rounded-[16px] bg-brand-green/15 px-3 py-2">
+                    <div className="mb-3 flex items-center justify-center gap-3 rounded-xl bg-raised px-3 py-2">
                       <Face player={lastHit} size={40} />
                       <div className="text-left">
-                        <div className="text-[10px] font-black uppercase tracking-wide text-brand-green-light" style={poppins}>{t("squadSpin.correct")}</div>
+                        <div className="text-xs font-black text-brand-green-light" style={poppins}>{t("squadSpin.correct")}</div>
                         <div className="text-sm font-black text-white" style={poppins}>{playerName(lastHit, locale)}</div>
                       </div>
                       <Check className="size-5 text-brand-green-light" />
                     </div>
                   )}
                   <div className="flex gap-2">
-                    <button type="button" onClick={cashout} disabled={busy} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-[20px] bg-brand-green text-sm font-black uppercase tracking-wide text-white disabled:opacity-40" style={poppins}>
+                    <button type="button" onClick={cashout} disabled={busy} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-yellow text-sm font-black text-play-ink disabled:opacity-40" style={poppins}>
                       <CoinIcon size={16} /> {t("squadSpin.cashOut", { pot: state.pot_coins.toLocaleString(locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "ar" ? "ar-SA-u-nu-latn" : locale === "id" ? "id-ID" : locale === "fr" ? "fr-FR" : locale === "el" ? "el-GR" : locale === "pt" ? "pt-BR" : undefined) })}
                     </button>
-                    <button type="button" onClick={spinAgain} disabled={busy} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-[20px] bg-brand-blue text-sm font-black uppercase tracking-wide text-white disabled:opacity-40" style={poppins}>
+                    <button type="button" onClick={spinAgain} disabled={busy} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-xl bg-raised text-sm font-black text-white disabled:opacity-40" style={poppins}>
                       <RotateCw className="size-4" /> {t("squadSpin.spinAgain")}
                     </button>
                   </div>
-                  <p className="mt-2 text-center text-[10px] font-bold text-white/45" style={poppins}>{t("squadSpin.decisionHint")}</p>
+                  <p className="mt-2 text-center text-xs font-bold text-white/50" style={poppins}>{t("squadSpin.decisionHint")}</p>
                 </motion.div>
               )}
               {error && !settled && <p className="mt-3 text-center text-xs font-bold text-brand-red-soft" style={poppins}>{error}</p>}
@@ -406,21 +406,21 @@ export function SquadSpinLive({ backHref = "/play", client, sample, onPractice }
             <div className="lg:sticky lg:top-4">
               <AnimatePresence>
                 {settled && (
-                  <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn("mt-4 rounded-[20px] px-4 py-3 text-center text-white lg:mt-0", state.status === "cashed" ? "bg-brand-green" : "bg-brand-blue")}>
-                    <p className="text-[11px] font-black uppercase tracking-wide text-white/85" style={poppins}>{state.status === "cashed" ? t("squadSpin.banked") : lastMiss === "late" ? t("squadSpin.late") : t("squadSpin.lost")}</p>
+                  <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn("mt-4 rounded-xl px-4 py-3 text-center text-white lg:mt-0", state.status === "cashed" ? "bg-brand-green text-play-ink" : "bg-brand-blue")}>
+                    <p className="text-xs font-black" style={poppins}>{state.status === "cashed" ? t("squadSpin.banked") : lastMiss === "late" ? t("squadSpin.late") : t("squadSpin.lost")}</p>
                     <p className="mt-0.5 flex items-center justify-center gap-1.5 text-2xl font-black tabular-nums" style={poppins}><CoinIcon size={20} />{(state.status === "cashed" ? state.payout_coins ?? 0 : 0).toLocaleString(locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "ar" ? "ar-SA-u-nu-latn" : locale === "id" ? "id-ID" : locale === "fr" ? "fr-FR" : locale === "el" ? "el-GR" : locale === "pt" ? "pt-BR" : undefined)}</p>
                     {state.status === "lost" && state.reveal && state.reveal.answers.length > 0 && (
                       <div className="mt-3">
-                        <p className="text-[10px] font-black uppercase tracking-wide text-white/70" style={poppins}>{t("squadSpin.answersWere")}</p>
+                        <p className="text-xs font-black text-white/70" style={poppins}>{t("squadSpin.answersWere")}</p>
                         <div className="mt-1.5 flex flex-wrap justify-center gap-1.5">
                           {state.reveal.answers.slice(0, 6).map((p) => (
-                            <span key={p.id} className="flex items-center gap-1.5 rounded-full bg-white/15 py-1 pl-1 pr-2.5 text-xs font-bold text-white" style={poppins}><Face player={p} size={22} />{playerName(p, locale)}</span>
+                            <span key={p.id} className="flex items-center gap-1.5 rounded-full bg-line/80 py-1 pl-1 pr-2.5 text-xs font-bold text-white" style={poppins}><Face player={p} size={22} />{playerName(p, locale)}</span>
                           ))}
                         </div>
                       </div>
                     )}
                     {lastMiss && <X className="mx-auto mt-2 size-5 text-white/70" />}
-                    <button type="button" onClick={() => { applyState(null); setError(null); setLastHit(null); setLastMiss(null); }} className="font-poppins mt-3 h-12 w-full rounded-[20px] bg-brand-yellow text-[15px] font-black uppercase tracking-wide text-black transition-all active:translate-y-[2px]">
+                    <button type="button" onClick={() => { applyState(null); setError(null); setLastHit(null); setLastMiss(null); }} className="font-poppins mt-3 h-12 w-full rounded-xl bg-brand-yellow text-base font-black text-black transition-all active:translate-y-[2px]">
                       {t("squadSpin.playAgain")}
                     </button>
                   </motion.div>
@@ -437,7 +437,7 @@ export function SquadSpinLive({ backHref = "/play", client, sample, onPractice }
 
 function Face({ player, size }: { player: SquadSpinPlayer; size: number }) {
   const src = faceSrc(player);
-  if (!src) return <span className="rounded-full bg-white/15" style={{ width: size, height: size }} />;
+  if (!src) return <span className="rounded-full bg-line/80" style={{ width: size, height: size }} />;
   return <img src={src} alt="" width={size} height={size} className="rounded-full object-cover" style={{ width: size, height: size }} />;
 }
 
@@ -459,8 +459,8 @@ function ReelCard({ reel, rolling, stopAt, locale, family }: { reel: SquadSpinRe
   const item = landed ? reel : shown;
   const criterion = item.family === "position" ? null : { id: item.id, key: item.key, family: item.family, labelEn: item.label_en, labelKa: item.label_ka, assetKey: item.asset_key, difficulty: "normal" as const };
   return (
-    <div className={cn("flex flex-col items-center gap-1.5 rounded-2xl border-2 px-0.5 py-3 transition-colors duration-300", landed ? "border-brand-yellow/60 bg-brand-yellow/[0.06]" : "border-white/10 bg-white/[0.04]")}>
-      <span className="text-[9px] font-black uppercase tracking-wider text-white/40" style={poppins}>{family}</span>
+    <div className={cn("flex flex-col items-center gap-1.5 rounded-2xl border-2 px-0.5 py-3 transition-colors duration-300", landed ? "border-white bg-raised" : "border-line bg-line/30")}>
+      <span className="text-xs font-black text-white/50" style={poppins}>{family}</span>
       <motion.div
         key={landed ? "landed" : "rolling"}
         initial={landed ? { y: -22, scale: 0.9, opacity: 0.6 } : false}
@@ -477,7 +477,7 @@ function ReelCard({ reel, rolling, stopAt, locale, family }: { reel: SquadSpinRe
           )}
         </span>
         <span className="flex min-h-[26px] w-full items-center justify-center">
-          <span className="line-clamp-2 max-w-full text-center text-[9px] font-black uppercase leading-tight text-white sm:text-[10px]" style={poppins}>{landed ? reelLabel(reel, locale) : reelLabel(item, locale)}</span>
+          <span className="line-clamp-2 max-w-full text-center text-xs font-black leading-tight text-white sm:text-xs" style={poppins}>{landed ? reelLabel(reel, locale) : reelLabel(item, locale)}</span>
         </span>
       </motion.div>
     </div>

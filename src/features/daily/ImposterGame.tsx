@@ -25,8 +25,6 @@ const IMPOSTER_REVEAL_DELAY_MS = 2000;
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: '0',
   lineHeight: 1,
 } as const;
 
@@ -206,7 +204,7 @@ export function ImposterGame({
   }
 
   return (
-    <div className={embedded ? "flex flex-col text-white" : "fixed inset-0 z-40 flex flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat text-white"}>
+    <div className={embedded ? "flex flex-col text-white" : "fixed inset-0 z-40 flex flex-col bg-surface-page-alt text-white"}>
       {/* Header + gameplay as one centred composition (shared daily stage). */}
       <DailyGameStage
         header={
@@ -298,7 +296,7 @@ export function ImposterBoard({
     <div className="w-full">
     {/* Question card */}
     <div
-      className="flex flex-col rounded-[24px] border border-white/10 bg-white/5 px-5 py-5 text-white backdrop-blur-sm sm:px-6 sm:py-6"
+      className="flex flex-col rounded-xl bg-line/30 px-5 py-5 text-white backdrop-blur-sm sm:px-6 sm:py-6"
       style={{
         fontFamily: "'Poppins', sans-serif",
         fontWeight: 700,
@@ -307,7 +305,7 @@ export function ImposterBoard({
       }}
     >
       <p className="text-center leading-snug">{footballText(prompt)}</p>
-      <p className="mt-2 text-center text-white/50" style={{ fontSize: 'clamp(11px, 1.3vw, 16px)', fontWeight: 500 }}>
+      <p className="mt-2 text-center text-white/70" style={{ fontSize: 'clamp(11px, 1.3vw, 16px)', }}>
         {instruction}
       </p>
     </div>
@@ -327,21 +325,20 @@ export function ImposterBoard({
             type="button"
             disabled={locked}
             onClick={() => onToggle(option.id)}
-            className="relative flex h-[60px] appearance-none items-center justify-center overflow-hidden rounded-[16px] bg-transparent px-3 transition-shadow duration-150 sm:h-[78px] md:h-[94px]"
+            className="relative flex h-[60px] appearance-none items-center justify-center overflow-hidden rounded-xl bg-transparent px-3 transition-shadow duration-150 sm:h-[78px] md:h-[94px]"
             style={{
               ...poppins,
               fontSize: 'clamp(13px, 1.7vw, 22px)',
-              textTransform: 'uppercase',
-              color: isRevealWrong ? '#FB3101' : '#FFFFFF',
+              color: isRevealWrong ? '#FF6660' : '#FFFFFF',
               backgroundColor: isRevealCorrect
-                ? '#38B60E'
+                ? '#4BC81E'
                 : isSelected && !resolved
                   ? 'rgba(255,229,0,0.18)'
                   : 'transparent',
               border: isRevealCorrect
                 ? 'none'
                 : isRevealWrong
-                  ? '2px solid #FB3101'
+                  ? '2px solid #FF6660'
                   : isSelected
                     ? '3px solid #FFE500'
                     : '2px solid rgba(255,229,0,0.4)',
@@ -368,7 +365,7 @@ export function ImposterBoard({
 
     {/* Submit + score */}
     <div className="mt-4 flex items-center justify-between">
-      <p className="text-sm text-white/55" style={poppins}>
+      <p className="text-sm text-white/70" style={poppins}>
         {scoreSlot}
       </p>
       <button
@@ -376,14 +373,12 @@ export function ImposterBoard({
         disabled={locked}
         onClick={onSubmit}
         data-testid="daily-imposter-submit"
-        className="flex items-center justify-center rounded-[16px] px-6 h-[40px] sm:h-[48px] transition-shadow duration-150"
+        className="flex items-center justify-center rounded-xl px-6 h-[40px] sm:h-[48px] transition-shadow duration-150"
         style={{
           ...poppins,
           fontSize: 'clamp(13px, 1.7vw, 20px)',
-          textTransform: 'uppercase',
-          backgroundColor: '#38B60E',
+          backgroundColor: '#4BC81E',
           color: '#FFFFFF',
-          boxShadow: '0 1.76px 6.334px 1.32px rgba(56,182,14,0.25)',
           cursor: locked ? 'default' : 'pointer',
           opacity: locked ? 0.5 : 1,
         }}

@@ -70,7 +70,7 @@ export function PenaltyMatchEndOverlay({
   const { t } = useLocale();
   if (!visible) return null;
 
-  const accent = isDraw ? '#FFE500' : playerWon ? '#38B60E' : '#FB3101'; // brand-yellow / brand-green / brand-red
+  const accent = isDraw ? '#FFE500' : playerWon ? '#4BC81E' : '#FF6660'; // brand-yellow / brand-green / brand-red
 
   return (
     <motion.div
@@ -98,17 +98,17 @@ export function PenaltyMatchEndOverlay({
         transition={{ type: 'spring', stiffness: 260, damping: 22 }}
         className="relative z-10 w-full max-w-3xl flex flex-col items-center font-poppins px-4 sm:px-6"
       >
-        {/* WON / LOST title — sits where the "HALF TIME" label is on the ban screen. */}
+        {/* WON / LOST title — sits where the "Half time" label is on the ban screen. */}
         <div className="mb-4 sm:mb-5">
           <span
-            className="text-sm font-black uppercase tracking-[0.35em] sm:text-base"
-            style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: '0.35em', color: accent }}
+            className="text-sm font-black sm:text-base"
+            style={{ fontFamily: "'Poppins', sans-serif", color: accent }}
           >
             {isDraw ? t('possession.resultDraw') : playerWon ? t('possession.won') : t('possession.didNotWin')}
           </span>
           {isDraw ? (
             <div
-              className="mt-2 text-center text-xs font-semibold text-white/60 sm:text-sm"
+              className="mt-2 text-center text-xs font-semibold text-white/70 sm:text-sm"
               style={{ fontFamily: "'Poppins', sans-serif" }}
             >
               {t('possession.resultDrawSubtitle')}
@@ -122,7 +122,7 @@ export function PenaltyMatchEndOverlay({
           {/* Player — avatar in a colored circle, name + RP to the side. */}
           <div className="flex items-center gap-3 min-w-0 flex-1">
             {renderAvatar ? renderAvatar('player') : (
-              <div className="shrink-0 rounded-full p-3" style={{ backgroundColor: '#1645FF' }}>
+              <div className="shrink-0 rounded-full p-3" style={{ backgroundColor: 'var(--color-surface)' }}>
                 <AvatarDisplay
                   customization={playerAvatarCustomization ?? { base: playerAvatarUrl }}
                   size="md"
@@ -131,12 +131,12 @@ export function PenaltyMatchEndOverlay({
               </div>
             )}
             <div className="hidden min-w-0 sm:block">
-              <div className="max-w-[140px] truncate text-[13px] font-black uppercase text-white sm:text-sm">
+              <div className="max-w-[140px] truncate text-sm font-black text-white sm:text-sm">
                 {playerName}
               </div>
               {!hideRank && (
               <span
-                className="mt-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] tabular-nums"
+                className="mt-1.5 inline-block rounded-full px-2 py-0.5 text-xs font-bold tabular-nums"
                 style={{ backgroundColor: '#FFE500', color: '#1a1800' }}
               >
                 {playerRankPoints != null ? `${playerRankPoints} RP` : '— RP'}
@@ -150,7 +150,7 @@ export function PenaltyMatchEndOverlay({
             <span className="text-4xl sm:text-5xl font-black text-white tabular-nums leading-none">
               {myPenaltyGoals}
             </span>
-            <span className="text-2xl sm:text-3xl font-black text-white/30">:</span>
+            <span className="text-2xl sm:text-3xl font-black text-white/50">:</span>
             <span className="text-4xl sm:text-5xl font-black text-white tabular-nums leading-none">
               {oppPenaltyGoals}
             </span>
@@ -159,7 +159,7 @@ export function PenaltyMatchEndOverlay({
           {/* Opponent — mirrored. */}
           <div className="flex flex-row-reverse items-center gap-3 min-w-0 flex-1">
             {renderAvatar ? renderAvatar('opponent') : (
-              <div className="shrink-0 rounded-full p-3" style={{ backgroundColor: '#FF4B4B' }}>
+              <div className="shrink-0 rounded-full p-3" style={{ backgroundColor: '#FF6660' }}>
                 <AvatarDisplay
                   customization={opponentAvatarCustomization ?? { base: opponentAvatarUrl }}
                   size="md"
@@ -169,12 +169,12 @@ export function PenaltyMatchEndOverlay({
               </div>
             )}
             <div className="hidden min-w-0 text-right sm:block">
-              <div className="max-w-[140px] truncate text-[13px] font-black uppercase text-white sm:text-sm">
+              <div className="max-w-[140px] truncate text-sm font-black text-white sm:text-sm">
                 {opponentName}
               </div>
               {!hideRank && (
               <span
-                className="mt-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] tabular-nums"
+                className="mt-1.5 inline-block rounded-full px-2 py-0.5 text-xs font-bold tabular-nums"
                 style={{ backgroundColor: '#FFE500', color: '#1a1800' }}
               >
                 {opponentRankPoints != null ? `${opponentRankPoints} RP` : '— RP'}
@@ -185,7 +185,7 @@ export function PenaltyMatchEndOverlay({
         </div>
 
         {/* Penalties label under the score */}
-        <div className="mt-4 sm:mt-6 text-xs font-bold uppercase tracking-[0.25em] text-white/50">
+        <div className="mt-4 sm:mt-6 text-xs font-bold text-white/70">
           {note ?? t('possession.penaltyShootout')}
         </div>
       </motion.div>

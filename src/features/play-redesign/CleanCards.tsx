@@ -40,7 +40,7 @@ function Star2({ game, dark = false, className }: { game: ProtoGame; dark?: bool
   const on = favs.includes(game.slug);
   return (
     <button type="button" aria-pressed={on} aria-label={on ? `Unpin ${game.title}` : `Pin ${game.title}`} onClick={(e) => { e.stopPropagation(); toggle(game.slug); }}
-      className={cn("z-10 flex size-8 shrink-0 items-center justify-center rounded-full transition-colors", on ? "text-brand-yellow" : dark ? "text-black/25 hover:text-black/60" : "text-white/75 hover:text-white", className)}>
+      className={cn("z-10 flex size-8 shrink-0 items-center justify-center rounded-full transition-colors", on ? "text-brand-yellow" : dark ? "text-black/25 hover:text-black/60" : "text-white/70 hover:text-white", className)}>
       <Star className={cn("size-[18px]", on && "fill-current")} strokeWidth={2} />
     </button>
   );
@@ -78,21 +78,21 @@ function ArtCard({ game }: { game: ProtoGame }) {
   const leave = () => { window.clearTimeout(timer.current); setDx(null); };
   return (
     <div role="button" tabIndex={0} onClick={go} onKeyDown={(e) => e.key === "Enter" && go()} onPointerEnter={enter} onPointerLeave={leave}
-      className="group relative flex min-w-0 cursor-pointer flex-col rounded-[16px] bg-surface-play-card transition-colors hover:bg-surface-play-card-hover">
+      className="group relative flex min-w-0 cursor-pointer flex-col rounded-xl bg-surface-play-card transition-colors hover:bg-surface-play-card-hover">
       <div className="relative">
-        <ArtPanel slug={game.slug} className="aspect-[16/10] rounded-t-[16px]" artClassName="size-[70%] transition-transform duration-300 group-hover:scale-[1.06]" sizes="(min-width: 768px) 200px, 130px" />
+        <ArtPanel slug={game.slug} className="aspect-[16/10] rounded-t-xl" artClassName="size-[70%] transition-transform duration-300 group-hover:scale-[1.06]" sizes="(min-width: 768px) 200px, 130px" />
         <button type="button" aria-label={`Preview ${game.title}`} onClick={(e) => { e.stopPropagation(); setSheet(true); }}
-          className="absolute bottom-1.5 left-1.5 z-10 flex h-7 items-center gap-1 rounded-full bg-black/60 pl-2 pr-2.5 font-poppins text-[10px] font-bold uppercase tracking-wide text-white backdrop-blur-sm [@media(hover:hover)_and_(pointer:fine)]:hidden">
+          className="absolute bottom-1.5 left-1.5 z-10 flex h-7 items-center gap-1 rounded-full bg-black/60 pl-2 pr-2.5 font-poppins text-xs font-bold text-white backdrop-blur-sm [@media(hover:hover)_and_(pointer:fine)]:hidden">
           <Play className="size-3 fill-current" />Preview
         </button>
       </div>
       <Star2 game={game} className="absolute right-1.5 top-1.5 bg-black/30 backdrop-blur-sm" />
-      {game.isNew && <span className="absolute left-2.5 top-2.5 z-10 rounded bg-brand-red px-1.5 py-0.5 font-poppins text-[9px] font-black uppercase text-white">New</span>}
+      {game.isNew && <span className="absolute left-2.5 top-2.5 z-10 rounded bg-brand-red px-1.5 py-0.5 font-poppins text-xs font-black text-play-ink">New</span>}
       <div className="flex flex-1 flex-col px-3.5 pb-3.5 pt-2.5 md:px-4 md:pb-4">
-      <span className="font-poppins text-[9px] font-bold uppercase tracking-[0.14em] md:text-[10px]" style={{ color: KIND_COLOR[game.kind] }}>{KIND_LABEL[game.kind]}</span>
-      <h3 className="mt-0.5 line-clamp-2 min-h-[2.2em] text-[18px] uppercase leading-[1.08] text-white md:text-[22px]" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700 }}>{game.title}</h3>
-      <p className="mt-1 line-clamp-2 min-h-[2.6em] font-poppins text-[11px] leading-snug text-white/55 md:text-[12px]">{game.description}</p>
-      <div className="mt-auto flex items-center justify-between gap-1 pt-2 font-poppins text-[10px] font-bold uppercase tracking-wide md:text-[11px]">
+      <span className="font-poppins text-xs font-bold md:text-xs" style={{ color: KIND_COLOR[game.kind] }}>{KIND_LABEL[game.kind]}</span>
+      <h3 className="mt-0.5 line-clamp-2 min-h-[2.2em] text-xl leading-[1.08] text-white md:text-xl" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700 }}>{game.title}</h3>
+      <p className="mt-1 line-clamp-2 min-h-[2.6em] font-poppins text-xs leading-snug text-white/70 md:text-xs">{game.description}</p>
+      <div className="mt-auto flex items-center justify-between gap-1 pt-2 font-poppins text-xs font-bold md:text-xs">
         <Status game={game} />
         {game.tier && <Tier game={game} className="size-3.5" />}
       </div>
@@ -108,16 +108,16 @@ function PlainCard({ game }: { game: ProtoGame }) {
   const go = useOpen(game);
   return (
     <div role="button" tabIndex={0} onClick={go} onKeyDown={(e) => e.key === "Enter" && go()}
-      className="group relative flex min-h-[148px] cursor-pointer flex-col rounded-[14px] bg-surface-play-card p-4 transition-colors hover:bg-surface-play-card-hover md:min-h-[168px]">
+      className="group relative flex min-h-[148px] cursor-pointer flex-col rounded-xl bg-surface-play-card p-4 transition-colors hover:bg-surface-play-card-hover md:min-h-[168px]">
       <div className="flex items-start justify-between gap-2">
-        <span className="font-poppins text-[10px] font-bold uppercase tracking-[0.14em]" style={{ color: KIND_COLOR[game.kind] }}>{KIND_LABEL[game.kind]}</span>
+        <span className="font-poppins text-xs font-bold" style={{ color: KIND_COLOR[game.kind] }}>{KIND_LABEL[game.kind]}</span>
         <Star2 game={game} className="-mr-2 -mt-2" />
       </div>
-      <h3 className="mt-1 text-[17px] uppercase leading-[1.1] text-white md:text-xl" style={poppins}>{short(game)}</h3>
-      <p className="mt-1 line-clamp-2 font-poppins text-[11px] leading-snug text-white/50 md:text-xs">{game.description}</p>
-      <div className="mt-auto flex items-center justify-between pt-3 font-poppins text-[10px] font-bold uppercase tracking-wide md:text-[11px]">
+      <h3 className="mt-1 text-base leading-[1.1] text-white md:text-xl" style={poppins}>{short(game)}</h3>
+      <p className="mt-1 line-clamp-2 font-poppins text-xs leading-snug text-white/70 md:text-xs">{game.description}</p>
+      <div className="mt-auto flex items-center justify-between pt-3 font-poppins text-xs font-bold md:text-xs">
         <Status game={game} />
-        {game.tier ? <span className="inline-flex items-center gap-1 text-white/55"><Tier game={game} /><span className="hidden sm:inline">{tierName(game)}</span></span> : game.isNew ? <span className="text-brand-yellow">New</span> : null}
+        {game.tier ? <span className="inline-flex items-center gap-1 text-white/70"><Tier game={game} /><span className="hidden sm:inline">{tierName(game)}</span></span> : game.isNew ? <span className="text-brand-yellow">New</span> : null}
       </div>
     </div>
   );
@@ -128,15 +128,15 @@ function ThumbRow({ game }: { game: ProtoGame }) {
   const go = useOpen(game);
   return (
     <div role="button" tabIndex={0} onClick={go} onKeyDown={(e) => e.key === "Enter" && go()}
-      className="flex min-w-0 cursor-pointer items-center gap-3 rounded-[12px] bg-surface-play-card p-2 pr-1 transition-colors hover:bg-surface-play-card-hover">
-      <span className="relative size-14 shrink-0 overflow-hidden rounded-[10px] md:size-16"><DemoModeArt slug={game.slug} className="size-full" sizes="64px" /></span>
+      className="flex min-w-0 cursor-pointer items-center gap-3 rounded-xl bg-surface-play-card p-2 pr-1 transition-colors hover:bg-surface-play-card-hover">
+      <span className="relative size-14 shrink-0 overflow-hidden rounded-lg md:size-16"><DemoModeArt slug={game.slug} className="size-full" sizes="64px" /></span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
-          <span className="truncate text-[14px] uppercase text-white md:text-[15px]" style={poppins}>{short(game)}</span>
-          {game.isNew && <span className="rounded bg-brand-yellow px-1 font-poppins text-[8px] font-black uppercase text-black">New</span>}
+          <span className="truncate text-sm text-white md:text-base" style={poppins}>{short(game)}</span>
+          {game.isNew && <span className="rounded bg-brand-yellow px-1 font-poppins text-xs font-black text-black">New</span>}
         </span>
-        <span className="block truncate font-poppins text-[11px] text-white/50">{game.description}</span>
-        <span className="mt-0.5 flex items-center gap-2 font-poppins text-[10px] font-bold uppercase tracking-wide"><Status game={game} />{game.tier && <span className="inline-flex items-center gap-1 text-white/50"><Tier game={game} />{tierName(game)}</span>}</span>
+        <span className="block truncate font-poppins text-xs text-white/70">{game.description}</span>
+        <span className="mt-0.5 flex items-center gap-2 font-poppins text-xs font-bold"><Status game={game} />{game.tier && <span className="inline-flex items-center gap-1 text-white/70"><Tier game={game} />{tierName(game)}</span>}</span>
       </span>
       <Star2 game={game} />
     </div>
@@ -159,15 +159,15 @@ function TypeCard({ game }: { game: ProtoGame }) {
   const go = useOpen(game);
   return (
     <div role="button" tabIndex={0} onClick={go} onKeyDown={(e) => e.key === "Enter" && go()}
-      className="relative flex aspect-[4/3] cursor-pointer flex-col overflow-hidden rounded-[14px] p-3.5 transition-[filter] hover:brightness-110 md:p-4" style={{ backgroundColor: KIND_COLOR[game.kind] }}>
+      className="relative flex aspect-[4/3] cursor-pointer flex-col overflow-hidden rounded-xl p-3.5 transition-[filter] hover:brightness-110 md:p-4" style={{ backgroundColor: KIND_COLOR[game.kind] }}>
       <PitchLines className="text-white/[0.12]" />
       <div className="relative flex items-start justify-between">
-        <span className="font-poppins text-[9px] font-black uppercase tracking-[0.16em] text-black/55 md:text-[10px]">{KIND_LABEL[game.kind]}</span>
+        <span className="font-poppins text-xs font-black text-black/55 md:text-xs">{KIND_LABEL[game.kind]}</span>
         <Star2 game={game} dark className="-mr-2 -mt-2" />
       </div>
-      <h3 className="relative mt-auto text-[22px] uppercase leading-[0.95] tracking-tight text-white md:text-[28px]" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 800 }}>{short(game)}</h3>
-      <div className="relative mt-2 flex items-center justify-between font-poppins text-[10px] font-bold uppercase tracking-wide">
-        {game.dailyDone ? <span className="inline-flex items-center gap-1 text-white/85"><Check className="size-3.5" strokeWidth={3} />Daily done</span> : <span className="inline-flex items-center gap-1 rounded-full bg-black px-2 py-0.5 text-white"><CoinIcon size={12} />+{DAILY_COINS}</span>}
+      <h3 className="relative mt-auto text-xl leading-[0.95] text-white md:text-3xl" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700 }}>{short(game)}</h3>
+      <div className="relative mt-2 flex items-center justify-between font-poppins text-xs font-bold">
+        {game.dailyDone ? <span className="inline-flex items-center gap-1 text-white"><Check className="size-3.5" strokeWidth={3} />Daily done</span> : <span className="inline-flex items-center gap-1 rounded-full bg-black px-2 py-0.5 text-white"><CoinIcon size={12} />+{DAILY_COINS}</span>}
         {game.tier && <span className="inline-flex items-center gap-1 text-black/70"><Tier game={game} className="text-black/70" /><span className="hidden sm:inline">{tierName(game)}</span></span>}
       </div>
     </div>
@@ -180,14 +180,14 @@ function DuotoneCard({ game }: { game: ProtoGame }) {
   const color = KIND_COLOR[game.kind];
   return (
     <div role="button" tabIndex={0} onClick={go} onKeyDown={(e) => e.key === "Enter" && go()}
-      className="group relative flex aspect-[4/5] cursor-pointer flex-col justify-end overflow-hidden rounded-[14px] p-3.5 md:aspect-[4/3] md:p-4">
+      className="group relative flex aspect-[4/5] cursor-pointer flex-col justify-end overflow-hidden rounded-xl p-3.5 md:aspect-[4/3] md:p-4">
       <span className="absolute inset-0 [filter:grayscale(1)_contrast(1.1)]"><DemoModeArt slug={game.slug} className="size-full transition-transform duration-500 group-hover:" /></span>
       <span className="absolute inset-0 mix-blend-multiply" style={{ backgroundColor: color }} />
       <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10" />
       <Star2 game={game} className="absolute right-1.5 top-1.5" />
-      <span className="relative font-poppins text-[9px] font-black uppercase tracking-[0.16em] text-white/65">{KIND_LABEL[game.kind]}</span>
-      <h3 className="relative mt-0.5 text-[17px] uppercase leading-[1.05] text-white md:text-xl" style={poppins}>{short(game)}</h3>
-      <div className="relative mt-1.5 flex items-center justify-between font-poppins text-[10px] font-bold uppercase tracking-wide"><Status game={game} />{game.tier && <Tier game={game} />}</div>
+      <span className="relative font-poppins text-xs font-black text-white/70">{KIND_LABEL[game.kind]}</span>
+      <h3 className="relative mt-0.5 text-base leading-[1.05] text-white md:text-xl" style={poppins}>{short(game)}</h3>
+      <div className="relative mt-1.5 flex items-center justify-between font-poppins text-xs font-bold"><Status game={game} />{game.tier && <Tier game={game} />}</div>
     </div>
   );
 }
@@ -197,16 +197,16 @@ function WhiteCard({ game }: { game: ProtoGame }) {
   const go = useOpen(game);
   return (
     <div role="button" tabIndex={0} onClick={go} onKeyDown={(e) => e.key === "Enter" && go()}
-      className="relative flex min-h-[140px] cursor-pointer flex-col overflow-hidden rounded-[12px] bg-white p-4 pt-5 transition-transform hover:-translate-y-0.5 md:min-h-[160px]">
+      className="relative flex min-h-[140px] cursor-pointer flex-col overflow-hidden rounded-xl bg-white p-4 pt-5 transition-transform hover:-translate-y-0.5 md:min-h-[160px]">
       <span className="absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: KIND_COLOR[game.kind] }} />
       <div className="flex items-start justify-between gap-2">
-        <h3 className="text-[16px] uppercase leading-[1.1] text-black md:text-lg" style={poppins}>{short(game)}</h3>
+        <h3 className="text-base leading-[1.1] text-black md:text-lg" style={poppins}>{short(game)}</h3>
         <Star2 game={game} dark className="-mr-2 -mt-2" />
       </div>
-      <p className="mt-1 line-clamp-2 font-poppins text-[11px] leading-snug text-black/55">{game.description}</p>
-      <div className="mt-auto flex items-center justify-between pt-3 font-poppins text-[10px] font-bold uppercase tracking-wide">
+      <p className="mt-1 line-clamp-2 font-poppins text-xs leading-snug text-black/55">{game.description}</p>
+      <div className="mt-auto flex items-center justify-between pt-3 font-poppins text-xs font-bold">
         <Status game={game} dark />
-        {game.tier ? <span className="inline-flex items-center gap-1 text-black/55"><Tier game={game} /><span className="hidden sm:inline">{tierName(game)}</span></span> : game.isNew ? <span className="rounded bg-black px-1.5 py-0.5 text-[9px] text-white">New</span> : null}
+        {game.tier ? <span className="inline-flex items-center gap-1 text-black/55"><Tier game={game} /><span className="hidden sm:inline">{tierName(game)}</span></span> : game.isNew ? <span className="rounded bg-black px-1.5 py-0.5 text-xs text-white">New</span> : null}
       </div>
     </div>
   );
@@ -217,17 +217,17 @@ function FixtureRow({ game }: { game: ProtoGame }) {
   const go = useOpen(game);
   return (
     <div role="button" tabIndex={0} onClick={go} onKeyDown={(e) => e.key === "Enter" && go()}
-      className="flex min-w-0 cursor-pointer items-center gap-3 border-b border-white/[0.07] py-2.5 pr-1 transition-colors hover:bg-white/[0.03]">
+      className="flex min-w-0 cursor-pointer items-center gap-3 border-b border-line py-2.5 pr-1 transition-colors hover:bg-line/30">
       <span className="h-9 w-1 shrink-0 rounded-full" style={{ backgroundColor: KIND_COLOR[game.kind] }} />
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2"><span className="truncate font-poppins text-[14px] font-semibold text-white">{game.title}</span>{game.isNew && <span className="font-poppins text-[9px] font-black uppercase text-brand-yellow">New</span>}</span>
-        <span className="flex items-center gap-1.5 font-poppins text-[10px] font-semibold uppercase tracking-wide text-white/40">{KIND_LABEL[game.kind]}{game.tier && <><span>·</span><Tier game={game} />{tierName(game)}</>}</span>
+        <span className="flex items-center gap-2"><span className="truncate font-poppins text-sm font-semibold text-white">{game.title}</span>{game.isNew && <span className="font-poppins text-xs font-black text-brand-yellow">New</span>}</span>
+        <span className="flex items-center gap-1.5 font-poppins text-xs font-semibold text-white/50">{KIND_LABEL[game.kind]}{game.tier && <><span>·</span><Tier game={game} />{tierName(game)}</>}</span>
       </span>
-      <span className={cn("min-w-[52px] rounded-md px-2 py-1 text-center font-poppins text-[11px] font-bold tabular-nums", game.dailyDone ? "bg-white/[0.06] text-brand-green-light" : "bg-white/[0.06] text-white")}>
+      <span className={cn("min-w-[52px] rounded-md px-2 py-1 text-center font-poppins text-xs font-bold tabular-nums", game.dailyDone ? "bg-line/30 text-brand-green-light" : "bg-line/30 text-white")}>
         {game.dailyDone ? "Done" : <span className="inline-flex items-center gap-0.5"><CoinIcon size={12} />{DAILY_COINS}</span>}
       </span>
       <Star2 game={game} />
-      <ChevronRight className="size-4 shrink-0 text-white/25" />
+      <ChevronRight className="size-4 shrink-0 text-white/50" />
     </div>
   );
 }
@@ -257,14 +257,14 @@ export function CleanCardLab() {
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-4 font-fun md:py-8">
       <div>
-        <h1 className="text-2xl uppercase text-white md:text-4xl" style={poppins}>Clean card options</h1>
-        <p className="mt-1 max-w-3xl font-poppins text-[12px] text-white/60 md:text-sm">No arcade icons, no busy art. Same 8 games in each. Every card: name first, one status (daily), rank only if you have one, ☆ to pin as favourite. Colour = type of game, used small.</p>
+        <h1 className="text-2xl text-white md:text-4xl" style={poppins}>Clean card options</h1>
+        <p className="mt-1 max-w-3xl font-poppins text-xs text-white/70 md:text-sm">No arcade icons, no busy art. Same 8 games in each. Every card: name first, one status (daily), rank only if you have one, ☆ to pin as favourite. Colour = type of game, used small.</p>
       </div>
       {CLEAN_STYLES.map((s) => (
         <section key={s.id}>
           <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 className="text-lg uppercase text-white md:text-2xl" style={poppins}>{s.label}</h2>
-            <p className="font-poppins text-[11px] text-white/55 md:text-xs">{s.why}</p>
+            <h2 className="text-lg text-white md:text-2xl" style={poppins}>{s.label}</h2>
+            <p className="font-poppins text-xs text-white/70 md:text-xs">{s.why}</p>
           </div>
           <div className={cleanGridClass(s.id)}>{games.map((g) => <CleanCard key={g.slug} style={s.id} game={g} />)}</div>
         </section>

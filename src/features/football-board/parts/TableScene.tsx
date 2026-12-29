@@ -160,11 +160,11 @@ export function TableScene({ seats, searching, found, throwHint }: { seats: Tabl
       ))}
 
       {/* The table: its foot, the rim's thickness, the rim, the felt, then our board. */}
-      <div className="absolute rounded-[50%] bg-black/50 blur-md" style={{ left: "18%", width: "64%", top: `${CY + 32}cqw`, height: "9cqw" }} />
+      <div className="absolute rounded-full bg-black/50 blur-md" style={{ left: "18%", width: "64%", top: `${CY + 32}cqw`, height: "9cqw" }} />
       <div className="absolute z-20 bg-brand-gold-deep brightness-50" style={{ left: "43%", width: "14%", top: `${CY + 25}cqw`, height: "13cqw", clipPath: "polygon(18% 0, 82% 0, 70% 72%, 100% 100%, 0 100%, 30% 72%)" }} />
       <div className="absolute z-20 rounded-full bg-brand-gold-deep brightness-[0.6]" style={{ ...plane, top: `${CY}cqw`, width: `${TABLE_D}cqw`, height: `${TABLE_D}cqw`, transform: tilted(2.4) }} />
       <div className="absolute z-20 rounded-full bg-brand-gold-deep p-[2.2cqw]" style={{ ...plane, top: `${CY}cqw`, width: `${TABLE_D}cqw`, height: `${TABLE_D}cqw`, transform: tilted() }}>
-        <div className="size-full rounded-full bg-brand-green-deep shadow-[inset_0_1cqw_3cqw_rgba(0,0,0,0.45)] saturate-[0.6] brightness-75" />
+        <div className="size-full rounded-full bg-brand-green-deep saturate-[0.6] brightness-75" />
       </div>
       <div className="absolute z-20" style={{ ...plane, top: `${CY}cqw`, width: `${BOARD_SIDE}cqw`, height: `${BOARD_SIDE}cqw`, transform: tilted() }}>
         <MiniBoard />
@@ -193,7 +193,7 @@ export function TableScene({ seats, searching, found, throwHint }: { seats: Tabl
       </div>
       {/* The player's turn: a finger shows the throw until they have done it once. */}
       {stage === "mine" && canThrow && !knowsHow && (
-        <motion.div className="pointer-events-none absolute z-[56] text-white drop-shadow-[0_2px_3px_rgba(0,0,0,0.8)]" style={{ left: `${myDie.x}cqw`, top: `${myDie.y}cqw`, width: "8cqw" }}
+        <motion.div className="pointer-events-none absolute z-[56] text-white" style={{ left: `${myDie.x}cqw`, top: `${myDie.y}cqw`, width: "8cqw" }}
           initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 1, 0], x: ["0cqw", "0cqw", "14cqw", "17cqw"], y: ["0cqw", "0cqw", "-3cqw", "-4cqw"], scale: [1.2, 0.95, 0.95, 1.1] }}
           transition={{ duration: 1.5, times: [0, 0.3, 0.75, 1], repeat: Infinity, delay: 0.3 }}>
           <Pointer className="size-full fill-white stroke-black" strokeWidth={1.5} />
@@ -203,12 +203,12 @@ export function TableScene({ seats, searching, found, throwHint }: { seats: Tabl
       {/* Name plates over the heads, in each seat's colour; names only once the table is found. */}
       {seats.map((seat, i) => (
         <div key={`plate-${i}`} className="absolute z-50 flex justify-center" style={{ left: `${seat.joined ? Math.min(100 - 24, Math.max(0, SEATS[i].x - 12)) : SEATS[i].backrestX - 12}cqw`, width: "24cqw", top: `${SEATS[i].plateTop}cqw` }}>
-          <span className={cn("max-w-full truncate rounded-full px-2 py-0.5 text-[11px] font-black leading-tight text-white sm:text-xs", seat.joined ? seatTone(i) : "bg-white/10")} style={poppins} dir="auto">
-            {seat.joined ? (seat.hidden ? "…" : seat.name ?? "…") : <Loader2 className="my-px size-3 animate-spin text-white/60 motion-reduce:animate-none" />}
+          <span className={cn("max-w-full truncate rounded-full px-2 py-0.5 text-xs font-black leading-tight text-white sm:text-xs", seat.joined ? seatTone(i) : "bg-line/50")} style={poppins} dir="auto">
+            {seat.joined ? (seat.hidden ? "…" : seat.name ?? "…") : <Loader2 className="my-px size-3 animate-spin text-white/70 motion-reduce:animate-none" />}
           </span>
         </div>
       ))}
-      {searching && !still && <p className="absolute inset-x-0 bottom-0 z-20 text-center text-[11px] font-bold text-white/55 sm:text-xs" style={poppins}>{throwHint}</p>}
+      {searching && !still && <p className="absolute inset-x-0 bottom-0 z-20 text-center text-xs font-bold text-white/70 sm:text-xs" style={poppins}>{throwHint}</p>}
     </div>
   );
 }

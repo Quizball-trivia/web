@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 
 function BoardPlaceholder() {
-  return <div className="h-64 animate-pulse rounded-2xl bg-white/5" aria-hidden="true" />;
+  return <div className="h-64 animate-pulse rounded-2xl bg-line/30" aria-hidden="true" />;
 }
 
 // Load standalone ranking code only when visible, never the game engine.

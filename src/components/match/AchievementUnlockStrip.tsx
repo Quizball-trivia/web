@@ -29,8 +29,6 @@ interface AchievementUnlockStripProps {
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: '0',
   lineHeight: 1,
 } as const;
 
@@ -69,17 +67,17 @@ export function AchievementUnlockStrip({
       <div className="flex items-center justify-between gap-3 px-1">
         <div className="flex items-baseline gap-2">
           <h3
-            className="text-lg uppercase text-white sm:text-xl"
+            className="text-lg text-white sm:text-xl"
             style={poppins}
           >
             {achievements.length > 1 ? t("achievements.newBadges") : t("achievements.newBadge")}
           </h3>
-          <span className="text-[10px] font-fun font-black uppercase tracking-[0.22em] text-white/40">
+          <span className="text-xs font-fun font-black text-white/50">
             {t("achievements.unlocked")}
           </span>
         </div>
         <span
-          className="text-[10px] font-fun font-black uppercase tracking-[0.22em]"
+          className="text-xs font-fun font-black"
           style={{ color: YELLOW }}
         >
           {t("achievements.countNew", { count: achievements.length })}
@@ -97,12 +95,12 @@ export function AchievementUnlockStrip({
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.12 + index * 0.07, duration: 0.35, ease: 'easeOut' }}
-              className="flex items-center gap-3 rounded-[10px] p-3"
+              className="flex items-center gap-3 rounded-lg p-3"
               style={{ backgroundColor: 'rgba(255,229,0,0.06)' }}
             >
               {/* Icon — single flat tile */}
               <div
-                className="flex size-11 shrink-0 items-center justify-center rounded-[8px]"
+                className="flex size-11 shrink-0 items-center justify-center rounded-lg"
                 style={{ backgroundColor: YELLOW, color: '#000' }}
               >
                 <Icon className="size-5" strokeWidth={2.5} />
@@ -110,10 +108,10 @@ export function AchievementUnlockStrip({
 
               {/* Text */}
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-fun font-black uppercase tracking-wide text-white">
+                <div className="truncate text-sm font-fun font-black text-white">
                   {resolveI18n(achievement.title, locale)}
                 </div>
-                <div className="mt-0.5 truncate text-[11px] font-fun font-black uppercase tracking-wide text-white/50">
+                <div className="mt-0.5 truncate text-xs font-fun font-black text-white/70">
                   {resolveI18n(achievement.description, locale)}
                 </div>
               </div>

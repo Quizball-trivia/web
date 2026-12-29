@@ -373,17 +373,17 @@ export function PlacardPortrait({ look, name, delay = 0.9, className }: { look: 
   const rows = 7;
   const crowd = ['#2E3B66', '#F1E6CF', '#7A1E2A', '#1B2B55', '#D9C9A6', '#3A4C80'];
   return (
-    <div className={cn('relative overflow-hidden rounded-[6px] bg-[#7A1E2A]', className)} style={{ aspectRatio: `${cols} / ${rows}`, containerType: 'inline-size' }} data-placard-portrait>
+    <div className={cn('relative overflow-hidden rounded-lg bg-[#7A1E2A]', className)} style={{ aspectRatio: `${cols} / ${rows}`, containerType: 'inline-size' }} data-placard-portrait>
       <div className="absolute inset-0 flex items-center gap-[4%] px-[5%]">
         <div className="relative aspect-square h-[88%] shrink-0 overflow-hidden rounded-[8%] bg-[#F1E6CF]">
           <div className="absolute inset-x-[4%] top-[6%]">
             <AvatarPreview customization={look} width="100%" />
           </div>
         </div>
-        <div className="min-w-0 flex-1 text-left font-poppins uppercase leading-none text-[#F1E6CF]">
-          <p className="truncate text-[11cqw] font-black tracking-[-0.02em]">{name}</p>
-          <p className="mt-[0.5em] text-[4.6cqw] font-extrabold tracking-[0.06em]">Perfect Season</p>
-          <p className="mt-[0.3em] text-[4.6cqw] font-extrabold tracking-[0.06em] text-[#E4B43C]">· S3 ·</p>
+        <div className="min-w-0 flex-1 text-left font-poppins leading-none text-[#F1E6CF]">
+          <p className="truncate text-[11cqw] font-black">{name}</p>
+          <p className="mt-[0.5em] text-[4.6cqw] font-extrabold">Perfect Season</p>
+          <p className="mt-[0.3em] text-[4.6cqw] font-extrabold text-[#E4B43C]">· S3 ·</p>
         </div>
       </div>
       <div className="pointer-events-none absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, 1fr)` }}>
@@ -408,7 +408,7 @@ export function NoZeroZeroMove({ look, name, delay = 0.6, className }: { look: A
   return (
     <div className={cn('relative w-40', className)} style={{ containerType: 'inline-size' }} data-no-00-move>
       <HoloSticker look={look} name={name} tilt={-0.25} className="!w-full" />
-      <span className="pointer-events-none absolute bottom-[19%] right-[4%] font-poppins text-[34cqw] font-black leading-none tracking-[-0.04em] text-white" style={{ WebkitTextStroke: '1.6cqw #111' }} aria-hidden>
+      <span className="pointer-events-none absolute bottom-[19%] right-[4%] font-poppins text-[34cqw] font-black leading-none text-white" style={{ WebkitTextStroke: '1.6cqw #111' }} aria-hidden>
         00
       </span>
       {/* Reduced motion: both end where they start (hidden), so the still is the plain sticker. */}
@@ -472,7 +472,7 @@ export function SplitFlapTitle({ titles, final, step = 0.16, delay = 0.4, classN
   }, [list, reduce, step, delay]);
   const text = list[Math.min(i, list.length - 1)]!;
   return (
-    <span className={cn('relative inline-flex items-center overflow-hidden rounded-[0.25em] bg-[#13234F] px-[0.6em] py-[0.25em] font-poppins font-extrabold uppercase leading-none tracking-[0.06em] text-[#F1E6CF] [perspective:300px]', className)} data-split-flap={text}>
+    <span className={cn('relative inline-flex items-center overflow-hidden rounded-[0.25em] bg-[#13234F] px-[0.6em] py-[0.25em] font-poppins font-extrabold leading-none text-[#F1E6CF] [perspective:300px]', className)} data-split-flap={text}>
       <motion.span key={text} className="block whitespace-nowrap" initial={reduce || i === 0 ? false : { rotateX: -90, opacity: 0.4 }} animate={{ rotateX: 0, opacity: 1 }} transition={{ duration: Math.min(0.14, step * 0.85) }} style={{ transformOrigin: '50% 0%' }}>
         {text}
       </motion.span>

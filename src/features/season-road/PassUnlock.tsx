@@ -172,7 +172,7 @@ function UnlockStage({ at, reduce, onDone }: { at: number; reduce: boolean; onDo
       <button
         type="button"
         onClick={onDone}
-        className="absolute right-2 top-2 flex h-11 min-w-11 items-center justify-center rounded-full px-4 font-poppins text-[12px] font-semibold uppercase tracking-[0.08em] text-white/55 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-6 sm:top-6"
+        className="absolute right-2 top-2 flex h-11 min-w-11 items-center justify-center rounded-full px-4 font-poppins text-xs font-semibold text-white/70 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-6 sm:top-6"
         data-pass-skip
       >
         {copy.skip}
@@ -201,7 +201,7 @@ function UnlockStage({ at, reduce, onDone }: { at: number; reduce: boolean; onDo
                 </ItemBeat>
               </motion.div>
               <motion.span
-                className="font-poppins text-[12px] font-semibold tabular-nums text-white/50"
+                className="font-poppins text-xs font-semibold tabular-nums text-white/70"
                 initial={reduce ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: delayOf(i) + T.flight, duration: 0.2 }}
@@ -220,13 +220,13 @@ function UnlockStage({ at, reduce, onDone }: { at: number; reduce: boolean; onDo
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: reduce ? 0 : T.words, duration: 0.3, ease: OUT }}
       >
-        <p className="font-poppins text-[11px] font-bold uppercase tracking-[0.2em] text-brand-yellow">{copy.name}</p>
-        <h2 className="mt-3 text-[28px] uppercase text-white sm:text-[40px]" style={HEAD}>{copy.unlocked}</h2>
-        <p className="mt-2 font-poppins text-[13px] font-medium text-white/55">{fill(copy.rewardsUnlocked, { n: passItems.length })}</p>
+        <p className="font-poppins text-xs font-bold text-brand-yellow">{copy.name}</p>
+        <h2 className="mt-3 text-3xl text-white sm:text-4xl" style={HEAD}>{copy.unlocked}</h2>
+        <p className="mt-2 font-poppins text-sm font-medium text-white/70">{fill(copy.rewardsUnlocked, { n: passItems.length })}</p>
         <button
           type="button"
           onClick={onDone}
-          className="mt-6 h-11 rounded-full bg-brand-yellow px-8 font-poppins text-[13px] font-bold uppercase tracking-[0.08em] text-road-ink transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-road-deep"
+          className="mt-6 h-12 rounded-xl bg-brand-yellow px-8 font-poppins text-sm font-bold text-road-ink transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-road-deep"
           data-pass-go
         >
           {copy.go}

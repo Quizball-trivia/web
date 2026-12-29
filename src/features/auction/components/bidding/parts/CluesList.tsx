@@ -28,7 +28,7 @@ export function CluesList({
 }) {
   const isCard = variant === 'card';
   const chars = clues.reduce((s, c) => s + c.length, 0);
-  const textSize = chars > 320 ? 'text-sm' : 'text-[15px] sm:text-base';
+  const textSize = chars > 320 ? 'text-sm' : 'text-base sm:text-base';
 
   // Each newly revealed clue scrolls itself into view — on small screens the
   // text hints sit below the fold of the scrollable card, and a reveal nobody
@@ -73,8 +73,8 @@ export function CluesList({
             ) : (
               // Skeleton for a locked clue — keeps the row height stable.
               <span className="flex flex-1 flex-col gap-1.5 py-1" aria-hidden>
-                <span className={cn('h-2 w-11/12 rounded-full', 'bg-white/25')} />
-                <span className={cn('h-2 w-2/3 rounded-full', 'bg-white/25')} />
+                <span className={cn('h-2 w-11/12 rounded-full', 'bg-line/80')} />
+                <span className={cn('h-2 w-2/3 rounded-full', 'bg-line/80')} />
               </span>
             )}
           </div>

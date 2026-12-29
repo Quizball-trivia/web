@@ -33,7 +33,7 @@ function useCollections(b: Browse): Collection[] {
       { id: "country", name: c.setCountry, tint: "#2FD27A", items: items.filter((i) => i.slot === "frames" && i.set === c.setCountry) },
       { id: "starter", name: c.collStarter, tint: "#5CC8FF", items: items.filter((i) => i.rarity === "starter") },
       { id: "gold", name: c.collGold, tint: "#FFC93C", items: items.filter((i) => /gold/i.test(i.name)) },
-      { id: "world", name: world?.name ?? "World Classics", tint: "#1645FF", items: items.filter((i) => i.set === world?.name) },
+      { id: "world", name: world?.name ?? "World Classics", tint: "#0643FB", items: items.filter((i) => i.set === world?.name) },
       { id: "moves", name: c.collMoves, tint: "#C084FC", items: items.filter((i) => i.slot === "celebrations" || i.slot === "cardAnimations") },
     ];
     return list.filter((x) => x.items.length >= 3).map((x) => ({ ...x, items: sortItems(x.items, "rarity") }));
@@ -73,14 +73,14 @@ export function OptionCollections({ b }: { b: Browse }) {
   const rowFit = (n: number) => (n === 4 ? "hidden sm:flex lg:hidden xl:flex" : n === 5 ? "hidden sm:flex lg:hidden" : undefined);
 
   const searchButton = (
-    <button type="button" onClick={() => setSearching(true)} aria-label={c.search} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/[0.07] text-white hover:bg-white/[0.12]" data-g-search>
+    <button type="button" onClick={() => setSearching(true)} aria-label={c.search} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-line/50 text-white hover:bg-line/50" data-g-search>
       <Search className="size-[18px]" />
     </button>
   );
   // Home: the search looks like a field (it opens the full search).
   const searchBar = (
-    <button type="button" onClick={() => setSearching(true)} className="flex h-12 w-full items-center gap-3 rounded-full bg-white/[0.07] px-4 text-left text-[15px] text-white/40 hover:bg-white/[0.1]" data-g-search>
-      <Search className="size-[18px] text-white/50" />
+    <button type="button" onClick={() => setSearching(true)} className="flex h-12 w-full items-center gap-3 rounded-full bg-line/50 px-4 text-left text-base text-white/50 hover:bg-line/50" data-g-search>
+      <Search className="size-[18px] text-white/70" />
       {c.search}
     </button>
   );
@@ -102,17 +102,17 @@ export function OptionCollections({ b }: { b: Browse }) {
       <div className="space-y-12">
         {searchBar}
         {today && (
-          <button type="button" onClick={() => nav.open({ kind: "collection", id: today.id })} className="group relative block w-full overflow-hidden rounded-[24px] text-left" style={{ background: `linear-gradient(135deg, ${today.tint}40, ${today.tint}10 60%, transparent)` }} data-g-today>
+          <button type="button" onClick={() => nav.open({ kind: "collection", id: today.id })} className="group relative block w-full overflow-hidden rounded-xl text-left" style={{ background: `linear-gradient(135deg, ${today.tint}40, ${today.tint}10 60%, transparent)` }} data-g-today>
             <div className="grid gap-4 p-5 lg:grid-cols-[1fr_1.3fr] lg:items-center lg:p-10">
               <div className="space-y-2">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-white/55">{c.featured}</p>
-                <h2 className="font-poppins text-[30px] font-semibold leading-tight text-white lg:text-[40px]">{today.name}</h2>
-                <p className="text-[14px] text-white/55">{fill(c.items, { n: today.items.length })} · {fill(c.ofOwned, progress(today.items))}</p>
-                <span className="inline-flex items-center gap-1 pt-2 font-poppins text-[14px] font-medium text-white">{c.seeAll}<ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" /></span>
+                <p className="text-xs font-semibold text-white/70">{c.featured}</p>
+                <h2 className="font-poppins text-3xl font-bold leading-tight text-white lg:text-4xl">{today.name}</h2>
+                <p className="text-sm text-white/70">{fill(c.items, { n: today.items.length })} · {fill(c.ofOwned, progress(today.items))}</p>
+                <span className="inline-flex items-center gap-1 pt-2 font-poppins text-sm font-medium text-white">{c.seeAll}<ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" /></span>
               </div>
               <div className="grid grid-cols-3 gap-3">
                 {cover(today.items, 3).map((i) => (
-                  <span key={i.key} className="relative aspect-square overflow-hidden rounded-[18px] bg-black/20">
+                  <span key={i.key} className="relative aspect-square overflow-hidden rounded-xl bg-black/20">
                     <ItemThumb item={i} customization={b.look.customization} eager />
                   </span>
                 ))}
@@ -124,17 +124,17 @@ export function OptionCollections({ b }: { b: Browse }) {
           <section key={col.id}>
             <div className="mb-4 flex items-start gap-3">
               <div className="min-w-0">
-                <h3 className="font-poppins text-[20px] font-semibold leading-tight text-white">{col.name}</h3>
-                <p className="mt-0.5 text-[13px] text-white/40">{fill(c.ofOwned, progress(col.items))}</p>
+                <h3 className="font-poppins text-xl font-bold leading-tight text-white">{col.name}</h3>
+                <p className="mt-0.5 text-sm text-white/50">{fill(c.ofOwned, progress(col.items))}</p>
               </div>
-              <button type="button" onClick={() => nav.open({ kind: "collection", id: col.id })} className="ml-auto shrink-0 pt-1 font-poppins text-[14px] font-medium text-brand-cyan">{c.seeAll}</button>
+              <button type="button" onClick={() => nav.open({ kind: "collection", id: col.id })} className="ml-auto shrink-0 pt-1 font-poppins text-sm font-medium text-white/70">{c.seeAll}</button>
             </div>
             <MinGrid items={cover(col.items, 6)} customization={b.look.customization} onSelect={detail.open} isUnseen={b.seen.isUnseen} itemClass={rowFit} />
           </section>
         ))}
         <section>
-          <h3 className="mb-2 font-poppins text-[20px] font-semibold text-white">{c.allItems}</h3>
-          <div className="-mx-3 divide-y divide-white/[0.06] lg:mx-0">
+          <h3 className="mb-2 font-poppins text-xl font-bold text-white">{c.allItems}</h3>
+          <div className="-mx-3 divide-y divide-line lg:mx-0">
             {slots.map((s) => <CategoryRow key={s} b={b} slot={s} onOpen={(slot) => nav.open({ kind: "slot", slot })} />)}
           </div>
         </section>

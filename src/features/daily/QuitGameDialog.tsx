@@ -30,26 +30,25 @@ export function QuitGameDialog({
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent
-        className="w-[min(92vw,440px)] max-w-[440px] p-8 sm:p-10 text-center rounded-[20px] border-[3px] font-poppins shadow-none"
+        className="w-[min(92vw,440px)] max-w-[440px] p-8 sm:p-10 text-center rounded-xl border-[3px] font-poppins shadow-none"
         style={{
-          background: 'linear-gradient(to bottom, #1645FF 35%, #1A35A1)',
-          borderColor: '#1A35A1',
+          background: "var(--color-surface)",
+          borderColor: "transparent",
         }}
       >
-        <AlertDialogTitle className="text-white font-semibold uppercase text-2xl sm:text-3xl">
+        <AlertDialogTitle className="text-white font-bold text-2xl sm:text-3xl">
           {resolvedTitle}
         </AlertDialogTitle>
-        <AlertDialogDescription className="mt-3 text-white/60 text-sm sm:text-base font-medium">
+        <AlertDialogDescription className="mt-3 text-white/70 text-sm sm:text-base font-medium">
           {resolvedDescription}
         </AlertDialogDescription>
         <div className="mt-6 flex flex-col gap-3">
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            style={{ boxShadow: '0 1.76px 6.334px 1.32px rgba(56, 182, 14, 0.25)' }}
             className={cn(
-              "w-full h-14 rounded-[20px] uppercase font-poppins font-semibold text-white text-base transition-colors",
-              "bg-brand-green hover:bg-brand-green-deep",
+              "w-full h-14 rounded-xl font-poppins font-bold text-play-ink text-base transition-colors",
+              "bg-brand-yellow hover:bg-brand-yellow-deep",
             )}
           >
             {t("dailyQuit.keepPlaying")}
@@ -58,8 +57,8 @@ export function QuitGameDialog({
             type="button"
             onClick={onQuit}
             className={cn(
-              "w-full h-14 rounded-[20px] uppercase font-poppins font-semibold text-white text-base transition-colors",
-              "border-[3px] border-brand-red bg-transparent hover:bg-brand-red/10",
+              "w-full h-14 rounded-xl font-poppins font-bold text-brand-red text-base transition-colors",
+              "bg-raised hover:bg-line",
             )}
           >
             {t("dailyQuit.quitGame")}

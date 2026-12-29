@@ -44,11 +44,11 @@ export function BuscaminasBanner({ locale, href, target = "buscaminas" }: { loca
     <Link
       href={href}
       onClick={() => trackEvent("buscaminas_banner_click", { source_mode_id: target === "triviaMines" ? "buscaminas" : "triviaMines", target_mode_id: target, locale })}
-      className="mt-5 flex items-center gap-3 rounded-2xl border-2 border-brand-yellow bg-brand-yellow/10 px-4 py-3 transition-colors hover:bg-brand-yellow/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+      className="mt-5 flex items-center gap-3 rounded-2xl border-2 border-white bg-raised px-4 py-3 transition-colors hover:bg-brand-yellow/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
     >
       <span className="min-w-0 flex-1">
         <span className="block text-base font-black leading-snug text-brand-yellow">{copy.title}</span>
-        <span className="mt-0.5 block text-sm text-white/80">{copy.text}</span>
+        <span className="mt-0.5 block text-sm text-white/70">{copy.text}</span>
       </span>
       <ChevronRight className="size-6 shrink-0 text-brand-yellow" />
     </Link>

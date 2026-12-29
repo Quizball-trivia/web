@@ -72,7 +72,7 @@ export function CancelButton({ onCancel, className = '' }: { onCancel: () => voi
     <button
       type="button"
       onClick={onCancel}
-      className={`inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-white backdrop-blur hover:bg-white/20 ${className}`}
+      className={`inline-flex items-center gap-2 rounded-full bg-line/50 px-5 py-2.5 text-sm font-bold text-white backdrop-blur hover:bg-line/80 ${className}`}
     >
       <X className="size-4" /> {c.common.cancel}
     </button>

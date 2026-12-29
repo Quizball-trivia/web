@@ -8,7 +8,7 @@ import { CollectButton } from "@/features/store/coins/Reveal";
 import { useBuyer } from "@/features/store/coins/LinePreview";
 import { FREE_DEFAULTS } from "@/features/zone-match/api/zoneItems";
 import { playSfx } from "@/lib/sounds/gameSounds";
-import { TOXIC, TOXIC_ITEMS, TOXIC_REEL, type ToxicItem } from "./catalog";
+import { TOXIC_ART, TOXIC_ITEMS, TOXIC_REEL, type ToxicItem } from "./catalog";
 import { ToxicContents, useToxicText } from "./ToxicContents";
 import { ToxicStage } from "./ToxicStage";
 
@@ -42,15 +42,15 @@ export function ToxicFinale({ name, slugs, onClose }: { name: string; slugs: Rea
   const on = given.find((item) => item.kind === "goal" && item.id === (worn ?? my.celebration));
   return (
     <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col gap-4 px-4 pb-28 pt-5" data-reveal-finale>
-      <h2 className="text-center text-[26px] font-extrabold uppercase leading-tight md:text-[34px]" style={{ color: TOXIC.main }}>{name}</h2>
+      <h2 className="text-center text-3xl font-extrabold leading-tight md:text-4xl" style={{ color: TOXIC_ART.main }}>{name}</h2>
       {shown && (
-        <div className="overflow-hidden rounded-[20px] border-[3px]" style={{ borderColor: TOXIC.main }}>
+        <div className="overflow-hidden rounded-xl border-[3px]" style={{ borderColor: TOXIC_ART.main }}>
           <div className="h-[min(38dvh,360px)] w-full"><ToxicStage show={shown.kind === "emotes" ? { kind: "emotes", id: shown.id } : { kind: "art", id: shown.id }} customization={buyer} /></div>
-          <p className="flex flex-wrap items-baseline gap-x-2 px-4 py-2.5 text-[16px] font-bold leading-tight">{text(shown).name}<span className="text-[13px] font-medium text-white/70">{text(shown).when}</span></p>
+          <p className="flex flex-wrap items-baseline gap-x-2 px-4 py-2.5 text-base font-bold leading-tight">{text(shown).name}<span className="text-sm font-medium text-white/70">{text(shown).when}</span></p>
         </div>
       )}
       {firstGoal && (
-        <p className="text-center text-[14px] font-semibold leading-snug text-white/90" role="status" data-toxic-equipped={on?.id ?? ""}>
+        <p className="text-center text-sm font-semibold leading-snug text-white" role="status" data-toxic-equipped={on?.id ?? ""}>
           {on ? t("store.toxic.equippedNote", { name: text(on).name }) : t("store.toxic.choose")}
         </p>
       )}

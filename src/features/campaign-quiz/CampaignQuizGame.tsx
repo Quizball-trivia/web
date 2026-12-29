@@ -271,15 +271,15 @@ function answerClasses(input: {
   const isCorrect = input.optionId === input.correctOptionId;
 
   if (isCorrect) {
-    return 'border-transparent bg-brand-green text-white shadow-[0_1.76px_6.334px_1.32px_rgba(56,182,14,0.25)]';
+    return 'border-transparent bg-brand-green text-play-ink ';
   }
   if (isSelected && input.correctOptionId === undefined) {
-    return 'border-brand-yellow bg-transparent text-white shadow-[0_0_6.334px_1.32px_rgba(255,229,0,0.25)]';
+    return 'border-brand-yellow bg-transparent text-white ';
   }
   if (isSelected) {
-    return 'border-brand-red bg-transparent text-brand-red-light shadow-[0_1.76px_6.334px_1.32px_rgba(251,49,1,0.25)]';
+    return 'border-brand-red bg-transparent text-brand-red-light ';
   }
-  return 'border-brand-yellow bg-transparent text-white shadow-[0_0_6.334px_1.32px_rgba(255,229,0,0.25)] hover:bg-white/[0.025]';
+  return 'border-brand-yellow bg-transparent text-white hover:bg-line/30';
 }
 
 export function CampaignQuizGame({
@@ -393,16 +393,16 @@ export function CampaignQuizGame({
             height={64}
             className="mx-auto size-14 object-contain"
           />
-          <p className="mt-4 text-xs font-bold uppercase tracking-[0.22em] text-white/70">
+          <p className="mt-4 text-xs font-bold text-white/70">
             {copy.fullTime}
           </p>
           <h2 className="mt-1 text-3xl font-black text-white sm:text-4xl">
-            {copy.youScored} <span className="text-brand-yellow">{score}/{questions.length}</span>
+            {copy.youScored} <span>{score}/{questions.length}</span>
           </h2>
         </div>
 
         <div className="px-5 py-7 text-center sm:px-10 sm:py-9">
-          <p className="mx-auto max-w-xl text-base font-semibold leading-relaxed text-white/85 sm:text-lg">
+          <p className="mx-auto max-w-xl text-base font-semibold leading-relaxed text-white sm:text-lg">
             {guestScoreCopy}
           </p>
           <Link
@@ -421,7 +421,7 @@ export function CampaignQuizGame({
           <button
             type="button"
             onClick={restart}
-            className="mx-auto mt-5 flex items-center gap-2 text-sm font-bold text-white/75 transition-colors hover:text-white"
+            className="mx-auto mt-5 flex items-center gap-2 text-sm font-bold text-white/70 transition-colors hover:text-white"
           >
             <RotateCcw className="size-4" aria-hidden />
             {copy.playAgain}
@@ -441,10 +441,10 @@ export function CampaignQuizGame({
       </noscript>
 
       <div className="flex items-stretch gap-2.5">
-        <div className="flex h-12 min-w-0 flex-1 items-center justify-center rounded-2xl bg-brand-blue px-4 font-semibold text-white sm:h-14 sm:text-lg">
+        <div className="flex h-12 min-w-0 flex-1 items-center justify-center rounded-2xl bg-raised px-4 font-semibold text-white sm:h-14 sm:text-lg">
           {copy.question} {currentIndex + 1} {copy.of} {questions.length}
         </div>
-        <div className="flex h-12 min-w-28 shrink-0 items-center justify-center rounded-2xl bg-brand-blue px-4 font-semibold text-white sm:h-14 sm:text-lg">
+        <div className="flex h-12 min-w-28 shrink-0 items-center justify-center rounded-2xl bg-raised px-4 font-semibold text-white sm:h-14 sm:text-lg">
           {score} {locale === 'ar' ? 'إجابة صحيحة' : locale === 'id' ? 'jawaban benar' : locale === 'it' ? (score === 1 ? 'risposta corretta' : 'risposte corrette') : locale === 'fr' && score > 1 ? 'bonnes réponses' : locale === 'el' && score === 1 ? 'σωστή απάντηση' : copy.correctCount}
         </div>
       </div>
@@ -476,17 +476,17 @@ export function CampaignQuizGame({
                       <ol className="mt-4 flex flex-wrap items-center gap-2">
                         {question.details.map((club, clubIndex) => (
                           <li key={`${club}-${clubIndex}`} className="flex items-center gap-2">
-                            <span className="rounded-xl border-2 border-brand-yellow px-3 py-2 text-sm font-bold text-white shadow-[0_0_6.334px_1.32px_rgba(255,229,0,0.15)] sm:text-base">
+                            <span className="rounded-xl border-2 border-brand-yellow px-3 py-2 text-sm font-bold text-white sm:text-base">
                               {club}
                             </span>
                             {clubIndex < question.details.length - 1 ? (
-                              <span className="text-xl text-white/35" aria-hidden>→</span>
+                              <span className="text-xl text-white/50" aria-hidden>→</span>
                             ) : null}
                           </li>
                         ))}
                       </ol>
                     ) : (
-                      <ul className="mt-4 grid gap-2.5 text-[15px] font-semibold leading-relaxed text-white/90 sm:text-lg">
+                      <ul className="mt-4 grid gap-2.5 text-base font-semibold leading-relaxed text-white sm:text-lg">
                         {question.details.map((detail) => (
                           <li key={detail} className="flex gap-2.5">
                             <span className="text-brand-cyan" aria-hidden>•</span>
@@ -532,7 +532,7 @@ export function CampaignQuizGame({
                       disabled={submitting || Boolean(result)}
                       aria-pressed={effectiveSelected === option.id}
                       onClick={() => void submitAnswer(question, option.id)}
-                      className={`relative flex min-h-[68px] items-center justify-center overflow-hidden rounded-2xl border-2 px-4 py-3 text-center font-semibold uppercase transition-colors disabled:cursor-default sm:min-h-[86px] sm:px-5 ${stateClasses}`}
+                      className={`relative flex min-h-[68px] items-center justify-center overflow-hidden rounded-2xl border-2 px-4 py-3 text-center font-semibold transition-colors disabled:cursor-default sm:min-h-[86px] sm:px-5 ${stateClasses}`}
                     >
                       <span className="min-w-0 leading-tight [overflow-wrap:anywhere]">{footballText(option.text)}</span>
                       {result && option.id === result.correctOptionId ? (
@@ -547,7 +547,7 @@ export function CampaignQuizGame({
               </div>
 
               {submitting ? (
-                <div className="mt-4 flex items-center justify-center gap-2 text-sm font-bold text-white/55">
+                <div className="mt-4 flex items-center justify-center gap-2 text-sm font-bold text-white/70">
                   <span className="size-2 animate-pulse rounded-full bg-brand-yellow" />
                   {copy.checking}
                 </div>
@@ -565,14 +565,14 @@ export function CampaignQuizGame({
                     {result.correct ? copy.correctFeedback : copy.incorrectFeedback}
                   </p>
                   {result.explanation ? (
-                    <p className="mt-1 text-sm font-medium leading-relaxed text-white/65">
+                    <p className="mt-1 text-sm font-medium leading-relaxed text-white/70">
                       {footballText(result.explanation)}
                     </p>
                   ) : null}
                   <button
                     type="button"
                     onClick={goNext}
-                    className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-blue px-5 font-bold text-white transition-colors hover:bg-brand-blue/90 sm:w-auto"
+                    className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-raised px-5 font-bold text-white transition-colors hover:bg-line sm:w-auto"
                   >
                     {currentIndex === questions.length - 1 ? copy.score : copy.next}
                     <ArrowRight className="size-4" aria-hidden />

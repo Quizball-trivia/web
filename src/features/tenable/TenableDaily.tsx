@@ -27,10 +27,10 @@ function PracticeTower({ locale, busy, onOpen, className }: { locale: string; bu
   return (
     <div className={className} data-tenable-practice>
       <button type="button" onClick={onOpen} disabled={busy}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.06] text-sm font-black uppercase tracking-wide text-white hover:bg-white/10 disabled:opacity-50" style={poppins}>
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-line/30 text-sm font-black text-white hover:bg-line/50 disabled:opacity-50" style={poppins}>
         <Dumbbell className="size-4" aria-hidden />{c.practiceCta}
       </button>
-      <p className="mt-1.5 text-center text-xs text-white/60">{c.practiceHint}</p>
+      <p className="mt-1.5 text-center text-xs text-white/70">{c.practiceHint}</p>
     </div>
   );
 }

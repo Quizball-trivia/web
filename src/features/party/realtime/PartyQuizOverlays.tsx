@@ -108,12 +108,12 @@ export function PartyQuizOverlays({
               animate={{ y: 0, scale: 1, opacity: 1 }}
               exit={{ y: -12, scale: 0.96, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-              className="w-full max-w-sm rounded-[20px] bg-brand-blue px-6 py-6 text-center shadow-2xl"
+              className="w-full max-w-sm rounded-xl bg-raised px-6 py-6 text-center shadow-2xl"
             >
-              <div className="font-poppins text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-yellow">
+              <div className="font-poppins text-xs font-semibold text-brand-yellow">
                 {t('possession.finalizingMatch')}
               </div>
-              <div className="mt-2 font-poppins text-xl font-semibold uppercase text-white">{forfeitPendingTitle}</div>
+              <div className="mt-2 font-poppins text-xl font-bold text-white">{forfeitPendingTitle}</div>
               <div className="mt-1 font-poppins text-sm font-semibold text-white/70">{forfeitPendingSubtitle}</div>
             </motion.div>
           </motion.div>
@@ -127,11 +127,11 @@ export function PartyQuizOverlays({
             initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
-            className="absolute left-1/2 top-4 z-30 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-[20px] bg-brand-blue px-5 py-3 shadow-2xl"
+            className="absolute left-1/2 top-4 z-30 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-xl bg-raised px-5 py-3 shadow-2xl"
           >
               <div className="text-center font-poppins">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/60">{t('partyResults.matchPaused')}</div>
-                <div className="mt-1 text-base font-semibold uppercase text-white">{t('partyResults.waitingForReconnect')}</div>
+                <div className="text-xs font-semibold text-white/70">{t('partyResults.matchPaused')}</div>
+                <div className="mt-1 text-base font-semibold text-white">{t('partyResults.waitingForReconnect')}</div>
               <div className="mt-1 text-xs font-semibold text-brand-yellow">{t('partyResults.opponentDisconnectedContinueIfNotReturn', { seconds: pauseSeconds })}</div>
             </div>
           </motion.div>

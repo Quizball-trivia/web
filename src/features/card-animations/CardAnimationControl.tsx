@@ -35,13 +35,13 @@ export function CardAnimationControl({ className }: { className?: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   if (!locker?.enabled && !failed) return null;
 
-  const label = <label htmlFor={switchId} className="shrink-0 font-poppins text-[12px] font-semibold uppercase text-white/50">{t("cardAnimations.settings")}</label>;
+  const label = <label htmlFor={switchId} className="shrink-0 font-poppins text-xs font-semibold text-white/70">{t("cardAnimations.settings")}</label>;
 
   if (failed || !locker) {
     return (
       <div className={cn("flex items-center justify-between gap-3 py-3", className)} data-card-anim-control>
         {label}
-        <span className="min-w-0 text-right font-poppins text-[11px] font-semibold text-white/45">{t("cardAnimations.loadFailed")}</span>
+        <span className="min-w-0 text-right font-poppins text-xs font-semibold text-white/50">{t("cardAnimations.loadFailed")}</span>
       </div>
     );
   }
@@ -75,21 +75,21 @@ export function CardAnimationControl({ className }: { className?: string }) {
                 aria-label={`${t("cardAnimations.pick")}: ${nameOf(locker.equipped)}`}
                 data-card-anim-picker
                 className={cn(
-                  "inline-flex h-8 min-w-0 items-center gap-1.5 rounded-[10px] bg-white/[0.06] pl-2.5 pr-2 font-poppins text-[12px] font-semibold text-white outline-none transition-colors hover:bg-white/[0.1] focus-visible:ring-2 focus-visible:ring-brand-yellow/60 aria-disabled:opacity-50 data-[state=open]:bg-white/[0.1]",
-                  !locker.on && "text-white/55",
+                  "inline-flex h-8 min-w-0 items-center gap-1.5 rounded-lg bg-line/30 pl-2.5 pr-2 font-poppins text-xs font-semibold text-white outline-none transition-colors hover:bg-line/50 focus-visible:ring-2 focus-visible:ring-brand-yellow/60 aria-disabled:opacity-50 data-[state=open]:bg-line/50",
+                  !locker.on && "text-white/70",
                 )}
               >
                 <span className="truncate">{nameOf(locker.equipped)}</span>
-                <ChevronDown className="size-3.5 shrink-0 text-white/50" aria-hidden />
+                <ChevronDown className="size-3.5 shrink-0 text-white/70" aria-hidden />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
               sideOffset={8}
-              className="w-64 rounded-[18px] border-0 bg-black/70 p-2 font-poppins text-white shadow-[0_12px_40px_rgba(0,0,0,0.35)] backdrop-blur-md"
+              className="w-64 rounded-xl border-0 bg-black/70 p-2 font-poppins text-white backdrop-blur-md"
               data-card-anim-panel
             >
-              <DropdownMenuLabel className="px-3 pb-2 pt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/45">{t("cardAnimations.pick")}</DropdownMenuLabel>
+              <DropdownMenuLabel className="px-3 pb-2 pt-1 text-xs font-black text-white/50">{t("cardAnimations.pick")}</DropdownMenuLabel>
               {moves.map((def) => {
                 const picked = locker.equipped === def.id;
                 return (
@@ -102,11 +102,11 @@ export function CardAnimationControl({ className }: { className?: string }) {
                       if (picked && locker.on) return;
                       void save({ animation: def.id, on: true }, (name) => t("cardAnimations.nowOnCard", { name }));
                     }}
-                    className={cn("flex min-h-11 items-center gap-2.5 rounded-[12px] px-3 text-white focus:bg-white/10 focus:text-white focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80", picked && "bg-white/[0.08]")}
+                    className={cn("flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-white focus:bg-line/50 focus:text-white focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80", picked && "bg-line/50")}
                   >
                     <RarityDot rarity={def.rarity} />
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-bold">{nameOf(def.id)}</span>
-                    <span className="shrink-0 text-[9px] font-bold uppercase tracking-wide text-white/40">{t(CARD_ANIMATION_RARITY_KEY[def.rarity])}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-bold">{nameOf(def.id)}</span>
+                    <span className="shrink-0 text-[9px] font-bold text-white/50">{t(CARD_ANIMATION_RARITY_KEY[def.rarity])}</span>
                     {picked && <Check className="size-4 shrink-0 text-brand-yellow" aria-hidden />}
                   </DropdownMenuItem>
                 );
@@ -115,7 +115,7 @@ export function CardAnimationControl({ className }: { className?: string }) {
           </DropdownMenu>
           <Switch
             id={switchId}
-            className="data-[state=unchecked]:bg-white/25"
+            className="data-[state=unchecked]:bg-line/80"
             checked={locker.on}
             disabled={busy}
             aria-label={t("cardAnimations.animateMyCard")}
@@ -127,7 +127,7 @@ export function CardAnimationControl({ className }: { className?: string }) {
       {anyForSale && (
         <Link
           href="/store#card-animations"
-          className="mt-1.5 inline-block font-poppins text-[11px] font-semibold text-white/60 underline decoration-white/30 underline-offset-2 transition-colors hover:text-white hover:decoration-white focus-visible:text-white focus-visible:decoration-white focus-visible:outline-none"
+          className="mt-1.5 inline-block font-poppins text-xs font-semibold text-white/70 underline decoration-white/30 underline-offset-2 transition-colors hover:text-white hover:decoration-white focus-visible:text-white focus-visible:decoration-white focus-visible:outline-none"
           data-card-anim-store
         >
           {t("cardAnimations.getMore")}

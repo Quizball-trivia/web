@@ -35,7 +35,7 @@ export function TurnBanner({ state, mySeat, avatars, copy, now, hideClock, rolli
         {!mine && <span aria-hidden className={cn("-my-2 -ml-3 w-1.5 self-stretch", seatTone(t))} />}
         <SeatAvatar seat={t} name={state.seats[t].name} avatar={avatars[t]} plain className={cn("size-10 ring-2", mine ? "ring-black/70" : "ring-white")} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-base font-black uppercase leading-tight lg:text-lg" style={poppins}>{head}</span>
+          <span className="block truncate text-base font-black leading-tight lg:text-lg" style={poppins}>{head}</span>
           {sub && <span className="line-clamp-2 block text-xs font-bold leading-tight opacity-80">{sub}</span>}
         </span>
         {!hideClock && !rolling && <Countdown state={state} now={now} />}

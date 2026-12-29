@@ -389,8 +389,8 @@ export function DraftGame({ locale, onExit, onEvent, initialDay, onDay, initialC
   }, [disagree]);
   useStartWhenSeen(startsItself && !pending && authStatus !== "loading" && today?.guest === (authStatus !== "authenticated"), auto.chosen ? null : todayReadOn, () => { auto.spend(); void playDaily(); });
 
-  if (screen === "gone") return <Frame lang={locale}><div className="m-auto text-center"><p className="text-white/80">{c.challengeGone}</p><GreenButton className="mt-4" onClick={() => { setScreen("intro"); void playDaily(); }}>{c.playDaily}</GreenButton></div></Frame>;
-  if (screen === "intro" && (!today || startsItself || (pending && !problem))) return <Frame lang={locale}><div className="m-auto text-center">{problem ? <p role="alert" className="text-white/80">{problem}</p> : <p className="text-sm text-white/60">{c.loading}</p>}<QuietButton className="mt-4" onClick={exit}>{c.exit}</QuietButton></div></Frame>;
+  if (screen === "gone") return <Frame lang={locale}><div className="m-auto text-center"><p className="text-white/70">{c.challengeGone}</p><GreenButton className="mt-4" onClick={() => { setScreen("intro"); void playDaily(); }}>{c.playDaily}</GreenButton></div></Frame>;
+  if (screen === "intro" && (!today || startsItself || (pending && !problem))) return <Frame lang={locale}><div className="m-auto text-center">{problem ? <p role="alert" className="text-white/70">{problem}</p> : <p className="text-sm text-white/70">{c.loading}</p>}<QuietButton className="mt-4" onClick={exit}>{c.exit}</QuietButton></div></Frame>;
 
   return (
     <Frame lang={locale} wide>
@@ -401,7 +401,7 @@ export function DraftGame({ locale, onExit, onEvent, initialDay, onDay, initialC
       ) : screen === "setup" && today ? (
         <DraftSetup locale={locale} leagues={today.leagues as League[]} values={setup} friends={false} onChange={setSetup} onStart={() => void startSetup()} onExit={() => (state?.result ? setScreen("result") : exit())} />
       ) : screen === "challenge" ? (
-        target ? <ChallengeIntro locale={locale} target={target} league={{ id: "", name: challenge!.league, short: "", teams: 0, games: 0 }} onStart={() => void acceptChallenge()} onExit={exit} /> : <div className="m-auto text-center"><p className="text-sm text-white/60">{c.loading}</p><QuietButton className="mt-4" onClick={exit}>{c.exit}</QuietButton></div>
+        target ? <ChallengeIntro locale={locale} target={target} league={{ id: "", name: challenge!.league, short: "", teams: 0, games: 0 }} onStart={() => void acceptChallenge()} onExit={exit} /> : <div className="m-auto text-center"><p className="text-sm text-white/70">{c.loading}</p><QuietButton className="mt-4" onClick={exit}>{c.exit}</QuietButton></div>
       ) : screen === "draft" && state?.phase === "ready" ? (
         <XiReady locale={locale} slots={slots} picks={myPicks} variant={state.variant} budget={state.budget ?? undefined} prediction={state.prediction} notice={state.notice === "academy" ? c.academyNotice : null} undoName={state.canUndo ? state.undoName || c.academyKid : null} onUndo={() => void move("undo")} onPlay={() => void finishDraft()} onExit={exit} />
       ) : screen === "draft" && state && league ? (
@@ -418,15 +418,15 @@ export function DraftGame({ locale, onExit, onEvent, initialDay, onDay, initialC
           onFinish={(won) => { if (!seenTies.includes(tie.id)) { sfx(won ? "matchWin" : "defeat"); setSeenTies((x) => [...x, tie.id]); } }} onGoal={(mine) => sfx(mine ? "goal" : "conceded")} onBack={() => setScreen("result")} onExit={exit} />
       ) : season && state?.result && league ? (
         <>
-          {authStatus !== "authenticated" && boardDay && <button type="button" onClick={signedInPrompt} className="mb-3 w-full rounded-2xl border border-brand-yellow/60 bg-brand-yellow/10 px-4 py-3 text-center text-sm font-semibold text-white/90 hover:bg-brand-yellow/20">{c.guestSignIn}</button>}
+          {authStatus !== "authenticated" && boardDay && <button type="button" onClick={signedInPrompt} className="mb-3 w-full rounded-2xl border border-raised bg-raised px-4 py-3 text-center text-sm font-bold text-white hover:bg-brand-yellow/20">{c.guestSignIn}</button>}
           <SeasonResultView locale={locale} number={state.number ?? today?.number ?? 0} seed={state.result.goalSeed} prediction={state.prediction} budget={state.budget ?? undefined} season={season} slots={slots} picks={myPicks} league={league} variant={state.variant} coinsEarned={state.result.coinsEarned} ranked={!!state.ranked}
             shareLink={typeof window === "undefined" ? "" : `${window.location.origin}/football-draft`} challenge={challengeCode && target ? target : null} nextDaily={boardDay ? nextDaily : null} onChallenge={() => void challengeFriend()} onPlayTarget={challengeCode ? () => void playChallengeTie() : undefined}
             leaderboard={boardDay ? <DraftLeaderboard locale={locale} rows={board} variant={boardVariant} onVariant={(v) => { setVariant(v); setScreen("intro"); }} onOpen={(row) => void openTeam(row)} /> : undefined}
             onShare={() => undefined} onAgain={() => { setSetup((x) => ({ ...x, variant: "budget" })); setScreen("setup"); }} onFriends={() => router.push("/friend/room/new?room=draft")} onExit={exit} />
           {shownLink && (
             <div className="mt-2 flex items-center gap-2 rounded-xl bg-surface-card p-2">
-              <input readOnly value={shownLink} aria-label={c.challengeFriend} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 bg-transparent px-1 text-xs text-white/90 outline-none" />
-              <button type="button" onClick={() => void copyChallengeLink()} className="shrink-0 rounded-lg bg-brand-blue px-3 py-1.5 text-xs font-black uppercase text-white">{copiedUrl === shownLink ? c.shareCopied : c.shareCopy}</button>
+              <input readOnly value={shownLink} aria-label={c.challengeFriend} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 bg-transparent px-1 text-xs text-white outline-none" />
+              <button type="button" onClick={() => void copyChallengeLink()} className="shrink-0 rounded-lg bg-raised px-3 py-1.5 text-xs font-black text-white">{copiedUrl === shownLink ? c.shareCopied : c.shareCopy}</button>
             </div>
           )}
           <p role="status" aria-live="polite" className="sr-only">{shownLink && copiedUrl === shownLink ? c.shareCopied : ""}</p>

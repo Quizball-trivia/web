@@ -65,7 +65,7 @@ function CircularTimer({ timeLeft, totalDuration, isUrgent }: { timeLeft: number
           cy="34"
           r={radius}
           fill="none"
-          stroke={isUrgent ? '#FF4B4B' : '#58CC02'}
+          stroke={isUrgent ? '#FF6660' : '#4BC81E'}
           strokeWidth="5"
           strokeLinecap="round"
           strokeDasharray={circumference}
@@ -241,8 +241,8 @@ export function HalftimeScreen({
         {/* Half Time label — flat, no 3D border */}
         <div className="mb-4 sm:mb-5">
           <span
-            className="text-xs sm:text-sm font-black uppercase tracking-[0.35em] text-brand-orange"
-            style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: '0.35em' }}
+            className="text-xs sm:text-sm font-black text-white/70"
+            style={{ fontFamily: "'Poppins', sans-serif", }}
           >
             {isPenaltyBan ? t('possession.penaltiesBanTitle') : t('possession.halfTime')}
           </span>
@@ -265,12 +265,12 @@ export function HalftimeScreen({
                 size="md"
               />
               <div className="hidden min-w-0 sm:block">
-                <div className="max-w-[140px] truncate text-[13px] font-black uppercase text-white sm:text-sm">
+                <div className="max-w-[140px] truncate text-sm font-black text-white sm:text-sm">
                   {playerName}
                 </div>
                 {!hideRank && (
                 <span
-                  className="mt-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] tabular-nums"
+                  className="mt-1.5 inline-block rounded-full px-2 py-0.5 text-xs font-bold tabular-nums"
                   style={{ backgroundColor: '#FFE500', color: '#1a1800' }}
                 >
                   {playerRankPoints != null ? `${playerRankPoints} RP` : '— RP'}
@@ -284,7 +284,7 @@ export function HalftimeScreen({
               <span className="text-4xl sm:text-5xl font-black text-white tabular-nums leading-none">
                 {playerGoals}
               </span>
-              <span className="text-2xl sm:text-3xl font-black text-white/30">:</span>
+              <span className="text-2xl sm:text-3xl font-black text-white/50">:</span>
               <span className="text-4xl sm:text-5xl font-black text-white tabular-nums leading-none">
                 {opponentGoals}
               </span>
@@ -303,12 +303,12 @@ export function HalftimeScreen({
                 mirrorAvatar
               />
               <div className="hidden min-w-0 text-right sm:block">
-                <div className="max-w-[140px] truncate text-[13px] font-black uppercase text-white sm:text-sm">
+                <div className="max-w-[140px] truncate text-sm font-black text-white sm:text-sm">
                   {opponentName}
                 </div>
                 {!hideRank && (
                 <span
-                  className="mt-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] tabular-nums"
+                  className="mt-1.5 inline-block rounded-full px-2 py-0.5 text-xs font-bold tabular-nums"
                   style={{ backgroundColor: '#FFE500', color: '#1a1800' }}
                 >
                   {opponentRankPoints != null ? `${opponentRankPoints} RP` : '— RP'}
@@ -333,7 +333,7 @@ export function HalftimeScreen({
             className="w-full flex flex-col items-center"
           >
             {/* Section title */}
-            <div className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em] text-brand-slate mb-1.5 sm:mb-2">
+            <div className="text-xs sm:text-xs font-bold text-brand-slate mb-1.5 sm:mb-2">
               {t('possession.halftime.banTitle')}
             </div>
 
@@ -341,8 +341,8 @@ export function HalftimeScreen({
             {!bothBansSubmitted && (
               <div
                 className={cn(
-                  'mb-3 sm:mb-4 text-sm sm:text-base font-black uppercase tracking-[0.12em]',
-                  canBan ? 'text-brand-yellow' : 'text-white/55',
+                  'mb-3 sm:mb-4 text-sm sm:text-base font-black ',
+                  canBan ? 'text-brand-yellow' : 'text-white/70',
                 )}
               >
                 {canBan
@@ -379,7 +379,7 @@ export function HalftimeScreen({
 
             {/* Status text */}
             <div
-              className="mt-4 sm:mt-6 text-xs sm:text-sm font-bold uppercase tracking-widest text-white/50 text-center"
+              className="mt-4 sm:mt-6 text-xs sm:text-sm font-bold text-white/70 text-center"
             >
               {bothBansSubmitted
                 ? t('possession.halftime.secondHalfCategory', { name: remainingCategory ? getI18nText(remainingCategory.name, locale) : t('possession.halftime.deciding') })

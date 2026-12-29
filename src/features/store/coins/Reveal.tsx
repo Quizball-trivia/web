@@ -28,7 +28,7 @@ export function CollectButton({ onClose, delay }: { onClose: () => void; delay: 
   const { t } = useLocale();
   return (
     <motion.button type="button" autoFocus onClick={onClose} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay }}
-      className="flex h-12 items-center gap-2 rounded-[14px] bg-brand-yellow px-8 text-[15px] uppercase text-black" style={H} data-reveal-collect>
+      className="flex h-12 items-center gap-2 rounded-xl bg-brand-yellow px-8 text-base text-black" style={H} data-reveal-collect>
       <Check className="size-5" strokeWidth={3} />{t("store.rm.collect")}
     </motion.button>
   );
@@ -104,7 +104,7 @@ export function CoinRollUp({ coins, onClose }: { coins: number; onClose: () => v
   return (
     <Overlay data="coins" label={t("store.rm.coins", { count: coins.toLocaleString() })}>
       <div className="relative h-[min(46dvh,400px)] w-full max-w-[520px]"><CoinRain still={reduce} /></div>
-      <div className="text-[52px] font-extrabold leading-none tabular-nums text-white sm:text-[72px]" style={{ fontFamily: H.fontFamily }} data-rollup-value={shown} aria-hidden>+{shown.toLocaleString(locale)}</div>
+      <div className="text-6xl font-extrabold leading-none tabular-nums text-white sm:text-7xl" style={{ fontFamily: H.fontFamily }} data-rollup-value={shown} aria-hidden>+{shown.toLocaleString(locale)}</div>
       <div className="mt-9"><CollectButton onClose={onClose} delay={reduce ? 0 : 1.6} /></div>
     </Overlay>
   );

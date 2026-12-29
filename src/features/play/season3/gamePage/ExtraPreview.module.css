@@ -5,9 +5,9 @@
   place-items: center;
   align-content: center;
   gap: 5%;
-  background: radial-gradient(ellipse at top, #1841a2, #0b1020);
-  font-weight: 800;
-  color: white;
+  background: radial-gradient(ellipse at top, #1841a2, #051A32);
+  font-weight: 700;
+  color: var(--color-white);
 }
 .stage b { font-size: 9cqw; }
 .stage > span {
@@ -29,16 +29,16 @@
   border-radius: 2cqw;
   aspect-ratio: 1;
   font-size: 5cqw;
-  background: #1645ff;
+  background: #0643FB;
 }
 .stage div span[data-step], .stage .reveal {
-  background: #ffe500;
-  color: #0b1020;
+  background: #FFE500;
+  color: #051A32;
 }
 @media (prefers-reduced-motion: no-preference) {
   .stage div span[data-step], .stage .reveal { animation: answer 5s infinite both; }
 }
 @keyframes answer {
   0%, 18% { background: #ffffff21; color: transparent; }
-  23%, 90% { background: #ffe500; color: #0b1020; }
+  23%, 90% { background: #FFE500; color: #051A32; }
 }

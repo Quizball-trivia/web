@@ -69,10 +69,10 @@ export function DailyJackpot({ backHref }: { backHref?: string } = {}) {
   };
 
   return (
-    <MiniGameShell backHref={backHref} title={t('Daily Jackpot')} subtitle={t('One hard question. Winner takes the pot.')} accent="#FFD700">
+    <MiniGameShell backHref={backHref} title={t('Daily Jackpot')} subtitle={t('One hard question. Winner takes the pot.')} accent="#FDB301">
       {/* Pot */}
       <div className="mt-2 rounded-3xl border-2 border-brand-yellow bg-brand-yellow p-5 text-center">
-        <div className="font-poppins text-[11px] font-black uppercase tracking-[0.2em] text-black/55">{t("Today's pot")}</div>
+        <div className="font-poppins text-xs font-black text-black/55">{t("Today's pot")}</div>
         <div ref={potRef} className="relative mt-1 flex items-center justify-center">
           <AnimatePresence mode="popLayout">
             <motion.div
@@ -89,24 +89,24 @@ export function DailyJackpot({ backHref }: { backHref?: string } = {}) {
           <span className="ml-2 font-poppins text-lg font-black text-black/50">🪙</span>
         </div>
         {phase === 'open' && (
-          <div className="mt-1 font-poppins text-[11px] font-semibold text-black/45">{t('climbing with every miss…')}</div>
+          <div className="mt-1 font-poppins text-xs font-semibold text-black/45">{t('climbing with every miss…')}</div>
         )}
       </div>
 
       {/* Stat row */}
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <div className="flex items-center gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.03] px-3 py-2.5">
+        <div className="flex items-center gap-2 rounded-2xl bg-line/30 px-3 py-2.5">
           <Users className="size-4 shrink-0 text-brand-red-soft" />
           <div>
             <div className="font-poppins text-base font-black tabular-nums leading-none text-white">{fails.toLocaleString()}</div>
-            <div className="font-poppins text-[9px] font-black uppercase tracking-wider text-white/40">{t('failed today')}</div>
+            <div className="font-poppins text-xs font-black text-white/50">{t('failed today')}</div>
           </div>
         </div>
-        <div className="flex items-center gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.03] px-3 py-2.5">
+        <div className="flex items-center gap-2 rounded-2xl bg-line/30 px-3 py-2.5">
           <Clock className="size-4 shrink-0 text-brand-cyan" />
           <div>
             <div className="font-poppins text-base font-black tabular-nums leading-none text-white">{formatHMS(msToNext)}</div>
-            <div className="font-poppins text-[9px] font-black uppercase tracking-wider text-white/40">{t('next question')}</div>
+            <div className="font-poppins text-xs font-black text-white/50">{t('next question')}</div>
           </div>
         </div>
       </div>
@@ -116,7 +116,7 @@ export function DailyJackpot({ backHref }: { backHref?: string } = {}) {
         <AnimatePresence mode="wait">
           {phase === 'open' && (
             <motion.div key="q" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-              <div className="mb-2 flex items-center justify-center gap-1.5 font-poppins text-[11px] font-black uppercase tracking-wider text-brand-red">
+              <div className="mb-2 flex items-center justify-center gap-1.5 font-poppins text-xs font-black text-brand-red">
                 <Flame className="size-3.5" /> {t('Hard · one attempt')}
               </div>
               <p className="px-1 font-poppins text-lg font-bold leading-snug text-white">{question.q}</p>
@@ -131,15 +131,15 @@ export function DailyJackpot({ backHref }: { backHref?: string } = {}) {
                       type="button"
                       disabled={selected !== null}
                       onClick={() => answer(i)}
-                      className="relative flex min-h-[60px] appearance-none items-center justify-center overflow-hidden rounded-[16px] bg-transparent px-3.5 py-3 text-center font-poppins text-sm font-bold leading-tight sm:min-h-[72px]"
+                      className="relative flex min-h-[60px] appearance-none items-center justify-center overflow-hidden rounded-xl bg-transparent px-3.5 py-3 text-center font-poppins text-sm font-bold leading-tight sm:min-h-[72px]"
                       style={{
-                        color: state === 'wrong' ? '#FB3101' : state === 'dim' ? 'rgba(255,255,255,0.35)' : '#FFFFFF',
-                        backgroundColor: state === 'correct' ? '#38B60E' : 'transparent',
+                        color: state === 'wrong' ? '#FF6660' : state === 'dim' ? 'rgba(255,255,255,0.35)' : '#FFFFFF',
+                        backgroundColor: state === 'correct' ? '#4BC81E' : 'transparent',
                         border:
                           state === 'correct'
                             ? 'none'
                             : state === 'wrong'
-                              ? '2px solid #FB3101'
+                              ? '2px solid #FF6660'
                               : state === 'dim'
                                 ? '2px solid rgba(255,255,255,0.12)'
                                 : '2px solid rgba(255,229,0,0.4)',
@@ -170,11 +170,11 @@ export function DailyJackpot({ backHref }: { backHref?: string } = {}) {
           {phase === 'lost' && (
             <motion.div key="lost" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-3 py-4 text-center">
               <div className="text-4xl">💸</div>
-              <div className="font-poppins text-xl font-black uppercase text-brand-red">{t('Rolled over')}</div>
-              <p className="max-w-xs font-poppins text-sm font-semibold text-white/55">
+              <div className="font-poppins text-xl font-black text-brand-red">{t('Rolled over')}</div>
+              <p className="max-w-xs font-poppins text-sm font-semibold text-white/70">
                 {t('Not this time — your entry fed the pot. It now sits at {pot}. Come back for the next question in {time}.', { pot: pot.toLocaleString(), time: formatHMS(msToNext) })}
               </p>
-              <button type="button" onClick={replay} className="mt-2 rounded-xl bg-brand-blue px-8 py-3 font-poppins text-sm font-black uppercase text-white hover:brightness-110">
+              <button type="button" onClick={replay} className="mt-2 rounded-xl bg-raised px-8 py-3 font-poppins text-sm font-black text-white hover:brightness-110">
                 {t('Replay')}
               </button>
             </motion.div>
@@ -207,12 +207,12 @@ function WinBurst({ pot, onReplay }: { pot: number; onReplay: () => void }) {
         })}
       </div>
       <div className="text-5xl">🏆</div>
-      <div className="font-poppins text-2xl font-black uppercase text-brand-gold" style={{ textShadow: '0 2px 20px rgba(255,215,0,0.4)' }}>
+      <div className="font-poppins text-2xl font-black text-brand-gold">
         {t('Jackpot won!')}
       </div>
       <div className="font-poppins text-4xl font-black tabular-nums text-white">+{pot.toLocaleString()} 🪙</div>
-      <p className="font-poppins text-xs font-semibold text-white/45">{t("The pot resets for tomorrow's question.")}</p>
-      <button type="button" onClick={onReplay} className="mt-2 rounded-xl bg-brand-blue px-8 py-3 font-poppins text-sm font-black uppercase text-white hover:brightness-110">
+      <p className="font-poppins text-xs font-semibold text-white/50">{t("The pot resets for tomorrow's question.")}</p>
+      <button type="button" onClick={onReplay} className="mt-2 rounded-xl bg-raised px-8 py-3 font-poppins text-sm font-black text-white hover:brightness-110">
         {t('Replay')}
       </button>
     </motion.div>

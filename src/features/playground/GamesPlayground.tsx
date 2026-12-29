@@ -240,7 +240,7 @@ export function GamesPlayground() {
             <ul className="grid grid-cols-2 gap-1">
               {Object.keys(SOUND_FILES).map((name) => (
                 <li key={name}>
-                  <button type="button" onClick={() => void audition(name)} className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs", playing === name ? "bg-brand-blue" : "bg-white/5 hover:bg-white/10")}>
+                  <button type="button" onClick={() => void audition(name)} className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs", playing === name ? "bg-raised" : "bg-white/5 hover:bg-white/10")}>
                     <Volume2 className="size-3.5 shrink-0" /><span className="truncate">{name}</span>
                   </button>
                 </li>

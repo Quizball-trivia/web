@@ -53,10 +53,10 @@ type Icon = typeof Zap;
 
 /** The artifact's QuizBall palette per card type; `ink` is the readable text colour on `color`. */
 export const CARD_TYPE_THEME: Record<CardType, { color: string; ink: string; deep: string; grad: [string, string]; Icon: Icon }> = {
-  boost: { color: '#58CC02', ink: '#071013', deep: '#1F6B06', grad: ['#85E000', '#2D950B'], Icon: Rocket },
-  sabotage: { color: '#FF4B4B', ink: '#FFFFFF', deep: '#8A1F1F', grad: ['#FF6B6B', '#B8401D'], Icon: Bomb },
-  defense: { color: '#1CB0F6', ink: '#FFFFFF', deep: '#0B2FA8', grad: ['#1CB0F6', '#1645FF'], Icon: ShieldCheck },
-  tactical: { color: '#FFC800', ink: '#071013', deep: '#A35A00', grad: ['#FFE500', '#FF9600'], Icon: Brain },
+  boost: { color: '#4BC81E', ink: '#03101F', deep: '#1F6B06', grad: ['#4BC81E', '#37B409'], Icon: Rocket },
+  sabotage: { color: '#FF6660', ink: '#FFFFFF', deep: '#8A1F1F', grad: ['#FF6660', '#FF6660'], Icon: Bomb },
+  defense: { color: '#7FA4FF', ink: '#FFFFFF', deep: '#0B2FA8', grad: ['#7FA4FF', '#0643FB'], Icon: ShieldCheck },
+  tactical: { color: '#FFC800', ink: '#03101F', deep: '#A35A00', grad: ['#FFE500', '#FDB301'], Icon: Brain },
 };
 
 /** When a card is played: its icon (zoneMatch.copy has the words). */
@@ -115,7 +115,7 @@ const GLYPH: Record<CardId, Glyph> = {
   // A gold boot, studs and all.
   'golden-boot': {
     draw: (
-      <g stroke="#071013" strokeWidth={1.5}>
+      <g stroke="#03101F" strokeWidth={1.5}>
         <path d="M5 4.5h5l1.5 5.5c4.6.6 8.6 2.5 9.5 5.6v1.9H3V7.7C3 5.9 3.8 4.5 5 4.5z" fill="#FFE500" />
         <path d="M7.5 12.2c2.8.2 5.4 1.4 7 3.4" />
         <path d="M5.5 18v2.4M10.5 18v2.4M17 18v2.4" strokeWidth={2.2} />
@@ -145,7 +145,7 @@ const GLYPH: Record<CardId, Glyph> = {
   'muddy-pitch': { Icon: Shuffle },
   fog: { Icon: CloudFog },
   'yellow-card': {
-    draw: <rect x="6.5" y="3" width="11" height="17" rx="1.8" transform="rotate(12 12 11.5)" fill="#FFE500" stroke="#071013" strokeWidth={1.6} />,
+    draw: <rect x="6.5" y="3" width="11" height="17" rx="1.8" transform="rotate(12 12 11.5)" fill="#FFE500" stroke="#03101F" strokeWidth={1.6} />,
   },
   'offside-trap': { Icon: Flag, fill: true },
   'var-review': { Icon: MonitorPlay },
@@ -318,7 +318,7 @@ export function CardFace({
               <Chip Icon={phase.Icon} label={c.phases[card.phase].label} color={card.phase === 'blind' ? '#9CB6C2' : '#FFE500'} />
               <Chip Icon={role.Icon} label={c.roles[card.role].label} color={theme.color} />
             </div>
-            <p className="mt-[0.35em] text-center text-[0.56em] font-medium leading-[1.28] text-white/85">{text.effect}</p>
+            <p className="mt-[0.35em] text-center text-[0.56em] font-medium leading-[1.28] text-white">{text.effect}</p>
           </div>
         )}
         {size === 'compact' && (
@@ -334,8 +334,8 @@ export function CardFace({
         {size === 'hand' && (
           <div className="absolute inset-x-[0.4em] bottom-[1.05em] top-[58%] flex items-center justify-center rounded-[0.65em] px-[0.25em]" style={{ background: PANEL }}>
             <span
-              className="line-clamp-2 text-center font-black uppercase leading-[1.02] tracking-[0.01em]"
-              style={{ color: theme.color === '#1CB0F6' ? '#7FD6FF' : theme.color === '#FF4B4B' ? '#FF8A8A' : theme.color, fontSize: text.short.length > 13 ? '1.42em' : '1.62em' }}
+              className="line-clamp-2 text-center font-black leading-[1.02]"
+              style={{ color: theme.color === '#7FA4FF' ? '#7FD6FF' : theme.color === '#FF6660' ? '#FF6660' : theme.color, fontSize: text.short.length > 13 ? '1.42em' : '1.62em' }}
             >
               {text.short}
             </span>
@@ -356,8 +356,8 @@ export function CardFace({
       {/* Energy cost, top left — the artifact's yellow gem. */}
       {showCost && (
         <div
-          className="absolute left-[6%] top-[8%] flex items-center justify-center gap-[0.04em] rounded-full pl-[0.28em] pr-[0.42em] shadow-[0_0.1em_0.25em_rgba(0,0,0,0.45)]"
-          style={{ height: `${2.1 * badge}em`, minWidth: `${2.1 * badge}em`, background: used ? '#9CB6C2' : unaffordable ? '#FF4B4B' : '#FFE500', color: unaffordable && !used ? '#FFFFFF' : '#071013', fontSize: `${badge}em` }}
+          className="absolute left-[6%] top-[8%] flex items-center justify-center gap-[0.04em] rounded-full pl-[0.28em] pr-[0.42em]"
+          style={{ height: `${2.1 * badge}em`, minWidth: `${2.1 * badge}em`, background: used ? '#9CB6C2' : unaffordable ? '#FF6660' : '#FFE500', color: unaffordable && !used ? '#FFFFFF' : '#03101F', fontSize: `${badge}em` }}
         >
           <Zap className="h-[0.85em] w-[0.85em] fill-current" strokeWidth={0} />
           <span className="text-[1.2em] font-black leading-none">{card.energy}</span>
@@ -366,13 +366,13 @@ export function CardFace({
 
       {/* Type: an emblem on every size, with the word on the bigger cards. */}
       <div
-        className="absolute right-[6%] top-[8.5%] flex items-center gap-[0.3em] rounded-full shadow-[0_0.1em_0.25em_rgba(0,0,0,0.45)]"
+        className="absolute right-[6%] top-[8.5%] flex items-center gap-[0.3em] rounded-full"
         style={{ background: theme.deep, boxShadow: 'inset 0 0 0 0.1em rgba(255,255,255,0.55)', fontSize: size === 'full' ? '1em' : `${badge}em` }}
       >
         <span className="grid size-[1.9em] place-items-center">
           <theme.Icon className="size-[1.05em] text-white" strokeWidth={2.6} />
         </span>
-        {size === 'full' && <span className="-ml-[0.2em] pr-[0.55em] text-[0.55em] font-extrabold uppercase tracking-[0.06em] text-white">{c.cardTypes[card.type]}</span>}
+        {size === 'full' && <span className="-ml-[0.2em] pr-[0.55em] text-[0.55em] font-extrabold text-white">{c.cardTypes[card.type]}</span>}
       </div>
 
       {selected && (
@@ -382,7 +382,7 @@ export function CardFace({
       )}
       {used && (
         <div className="absolute inset-0 grid place-items-center">
-          <span className="-rotate-12 rounded-[0.4em] bg-surface-page/90 px-[0.6em] py-[0.2em] text-[0.9em] font-black uppercase text-white/80" style={{ fontSize: `${badge}em` }}>
+          <span className="-rotate-12 rounded-[0.4em] bg-surface-page/90 px-[0.6em] py-[0.2em] text-[0.9em] font-black text-white/70" style={{ fontSize: `${badge}em` }}>
             {c.common.used}
           </span>
         </div>
@@ -402,7 +402,7 @@ export function CardBack({ width, waiting = false, className }: { width: number;
       transition={waiting ? { duration: 1.6, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
     >
       <div className="absolute inset-0" style={{ ...SHAPE, background: 'rgba(255,255,255,0.55)' }} />
-      <div className="absolute inset-[0.24em] overflow-hidden" style={{ ...SHAPE, background: 'linear-gradient(160deg, #1645FF 0%, #0B1F4D 55%, #071013 100%)' }}>
+      <div className="absolute inset-[0.24em] overflow-hidden" style={{ ...SHAPE, background: 'linear-gradient(160deg, #0643FB 0%, #0B1F4D 55%, #03101F 100%)' }}>
         <div className="absolute inset-0 opacity-70" style={{ background: RINGS }} />
         <div className="absolute inset-0" style={{ background: 'radial-gradient(45% 35% at 50% 45%, rgba(255,229,0,0.28), transparent 70%)' }} />
         <img src="/assets/brand/ball.webp" alt="" draggable={false} className="absolute left-1/2 top-[45%] w-[46%] -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_0.3em_0.5em_rgba(0,0,0,0.5)]" />
@@ -427,7 +427,7 @@ function Headline({ card, fontSize }: { card: CardDef; fontSize: string }) {
   const theme = CARD_TYPE_THEME[card.type];
   return (
     <div
-      className="mt-[0.3em] rounded-full px-[0.6em] py-[0.12em] text-center font-black uppercase leading-[1.15] tracking-[0.03em]"
+      className="mt-[0.3em] rounded-full px-[0.6em] py-[0.12em] text-center font-black leading-[1.15]"
       style={{ background: theme.color, color: theme.ink, fontSize }}
     >
       {c.cards[card.id].short}
@@ -438,7 +438,7 @@ function Headline({ card, fontSize }: { card: CardDef; fontSize: string }) {
 function Chip({ Icon, label, color }: { Icon: Icon; label: string; color: string }) {
   return (
     <span
-      className="flex items-center gap-[0.25em] rounded-full px-[0.5em] py-[0.18em] text-[0.5em] font-semibold leading-tight text-white/90"
+      className="flex items-center gap-[0.25em] rounded-full px-[0.5em] py-[0.18em] text-[0.5em] font-semibold leading-tight text-white"
       style={{ background: `${color}22`, boxShadow: `inset 0 0 0 0.11em ${color}cc` }}
     >
       <Icon className="h-[1.15em] w-[1.15em] shrink-0" style={{ color }} />
@@ -599,8 +599,8 @@ export function PlaystyleBadge({
             className="absolute -right-[6%] -top-[4%] flex items-center gap-[1px] rounded-full px-[0.38em] py-[0.08em] font-black leading-[1.15]"
             style={{
               fontSize: gem,
-              background: used ? '#9CB6C2' : unaffordable ? 'linear-gradient(180deg, #FF8A8A, #FF4B4B 50%, #C42B2B)' : 'linear-gradient(180deg, #FFF59A, #FFE500 50%, #F2AE00)',
-              color: unaffordable && !used ? '#FFFFFF' : '#071013',
+              background: used ? '#9CB6C2' : unaffordable ? 'linear-gradient(180deg, #FF6660, #FF6660 50%, #C42B2B)' : 'linear-gradient(180deg, #FFF59A, #FFE500 50%, #F2AE00)',
+              color: unaffordable && !used ? '#FFFFFF' : '#03101F',
               boxShadow: `inset 0 0 0 1px rgba(7,16,19,0.55), inset 0 ${gem * 0.1}px 0 rgba(255,255,255,0.65), 0 ${gem * 0.1}px ${gem * 0.3}px rgba(0,0,0,0.5)`,
             }}
           >
@@ -610,7 +610,7 @@ export function PlaystyleBadge({
         )}
         {used && (
           <span className="absolute inset-x-0 bottom-[8%] flex justify-center">
-            <span className="flex items-center gap-0.5 rounded-full bg-surface-page/90 px-1.5 py-px text-[9px] font-black uppercase text-white/80">
+            <span className="flex items-center gap-0.5 rounded-full bg-surface-page/90 px-1.5 py-px text-xs font-black text-white/70">
               <Check className="size-2.5" strokeWidth={4} /> {c.common.used}
             </span>
           </span>
@@ -618,10 +618,10 @@ export function PlaystyleBadge({
       </div>
       {showName && (
         <>
-          <div className="mt-1 max-w-full text-center font-extrabold uppercase leading-tight text-white [overflow-wrap:anywhere]" style={{ fontSize: Math.max(10, size * 0.14), marginTop: emblem ? size * 0.06 : undefined }}>
+          <div className="mt-1 max-w-full text-center font-extrabold leading-tight text-white [overflow-wrap:anywhere]" style={{ fontSize: Math.max(10, size * 0.14), marginTop: emblem ? size * 0.06 : undefined }}>
             {text.name}
           </div>
-          <div className="mt-0.5 max-w-full text-center font-black uppercase leading-tight" style={{ color: theme.color, fontSize: Math.max(9, size * 0.115) }}>
+          <div className="mt-0.5 max-w-full text-center font-black leading-tight" style={{ color: theme.color, fontSize: Math.max(9, size * 0.115) }}>
             {text.short}
           </div>
         </>

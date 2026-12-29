@@ -62,13 +62,13 @@ export function ChoiceButton({
       animate={state === 'wrong' ? { x: [0, -7, 7, -4, 4, 0] } : state === 'correct' ? { scale: [1, 1.04, 1] } : { x: 0, scale: 1 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
       className={cn(
-        '@container relative flex min-w-0 w-full items-center overflow-hidden rounded-2xl border-2 px-4 py-2 text-start font-poppins font-bold uppercase text-white transition-colors',
-        compact ? 'min-h-[54px] text-[13px]' : 'min-h-[62px] text-[15px] sm:text-[17px]',
-        state === 'idle' && 'border-brand-yellow/90 shadow-[0_0_8px_rgba(255,229,0,0.2)] active:scale-[0.99] disabled:border-white/25 disabled:opacity-50 disabled:shadow-none',
-        state === 'picked' && 'border-brand-yellow bg-brand-yellow/20',
+        '@container relative flex min-w-0 w-full items-center overflow-hidden rounded-2xl border-2 px-4 py-2 text-start font-poppins font-bold text-white transition-colors',
+        compact ? 'min-h-[54px] text-sm' : 'min-h-[62px] text-base sm:text-base',
+        state === 'idle' && 'border-line active:scale-[0.99] disabled:border-line disabled:opacity-50 disabled:shadow-none',
+        state === 'picked' && 'border-white bg-raised',
         state === 'correct' && 'border-brand-green bg-brand-green/25',
         state === 'wrong' && 'border-brand-red bg-brand-red/15 text-brand-red',
-        state === 'dim' && 'border-white/15 opacity-60',
+        state === 'dim' && 'border-line opacity-60',
       )}
     >
       {pct != null && (
@@ -76,7 +76,7 @@ export function ChoiceButton({
           initial={{ width: 0 }}
           animate={{ width: `${pct}%` }}
           transition={{ duration: 0.8, ease: 'easeOut' }}
-          className={cn('absolute inset-y-0 left-0', state === 'correct' ? 'bg-brand-green/45' : 'bg-white/10')}
+          className={cn('absolute inset-y-0 left-0', state === 'correct' ? 'bg-brand-green/45' : 'bg-line/50')}
         />
       )}
       <span className="relative flex min-w-0 flex-1 items-center gap-3 @max-[210px]:flex-col @max-[210px]:gap-1 @max-[210px]:text-center">
@@ -108,9 +108,9 @@ function optionState(
 
 function PromptCard({ children, sub }: { children: React.ReactNode; sub?: React.ReactNode }) {
   return (
-    <div className="min-w-0 [overflow-wrap:anywhere] rounded-3xl border border-white/10 bg-white/5 px-5 py-5 text-center text-white backdrop-blur-sm">
-      {sub && <div className="mb-1.5 font-poppins text-[11px] font-black uppercase tracking-[0.2em] text-brand-yellow">{sub}</div>}
-      <div className="font-poppins text-[17px] font-bold leading-snug sm:text-[21px]">{children}</div>
+    <div className="min-w-0 [overflow-wrap:anywhere] rounded-3xl bg-line/30 px-5 py-5 text-center text-white backdrop-blur-sm">
+      {sub && <div className="mb-1.5 font-poppins text-xs font-black text-brand-yellow">{sub}</div>}
+      <div className="font-poppins text-base font-bold leading-snug sm:text-xl">{children}</div>
     </div>
   );
 }
@@ -131,7 +131,7 @@ export function ChoiceView({ q, locale, now, startsAt, answer, onAnswer, reveal,
         <ShowArtView
           art={q.subject.art}
           className={cn(
-            'mx-auto overflow-hidden rounded-3xl border-2 border-white/10',
+            'mx-auto overflow-hidden rounded-3xl border-2 border-line',
             !L(q.subject.name, locale)
               ? 'aspect-[16/10] max-h-[38dvh] w-full max-w-xl bg-black/30'
               : variant === 'host' ? 'size-28' : 'size-36',
@@ -163,8 +163,8 @@ function WorthLadder({ step, locale, frozen }: { step: number; locale: ShowLocal
         <span
           key={p}
           className={cn(
-            'rounded-full px-2.5 py-1 font-poppins text-[11px] font-black tabular-nums transition-colors',
-            i === step ? 'bg-brand-yellow text-black' : i < step ? 'bg-white/5 text-white/25 line-through' : 'bg-white/10 text-white/60',
+            'rounded-full px-2.5 py-1 font-poppins text-xs font-black tabular-nums transition-colors',
+            i === step ? 'bg-brand-yellow text-black' : i < step ? 'bg-line/30 text-white/50 line-through' : 'bg-line/50 text-white/70',
           )}
         >
           {p}
@@ -188,7 +188,7 @@ export function ZoomOutView({ q, locale, now, startsAt, answer, onAnswer, reveal
   return (
     <div className="flex flex-col gap-3">
       <PromptCard>{footballText(L(q.prompt, locale))}</PromptCard>
-      <div className={cn('relative mx-auto aspect-square w-full overflow-hidden rounded-3xl border-2 border-white/15 bg-white', variant === 'host' ? 'max-w-[200px]' : 'max-w-[300px]')}>
+      <div className={cn('relative mx-auto aspect-square w-full overflow-hidden rounded-3xl border-2 border-line bg-white', variant === 'host' ? 'max-w-[200px]' : 'max-w-[300px]')}>
         <div
           className="absolute inset-0 transition-transform duration-200 ease-linear"
           style={{ transform: `scale(${scale})`, transformOrigin: `${q.focus.x * 100}% ${q.focus.y * 100}%` }}
@@ -228,7 +228,7 @@ export function EvolutionView({ q, locale, now, startsAt, answer, onAnswer, reve
   return (
     <div className="flex flex-col gap-3">
       <PromptCard>{footballText(L(q.prompt, locale))}</PromptCard>
-      <div className="mx-auto flex w-full max-w-[340px] flex-col items-center gap-3 rounded-3xl border border-white/10 bg-white/5 p-4">
+      <div className="mx-auto flex w-full max-w-[340px] flex-col items-center gap-3 rounded-3xl bg-line/30 p-4">
         <motion.div
           key={current.year}
           initial={{ opacity: 0, scale: 0.8, rotate: -4 }}
@@ -242,8 +242,8 @@ export function EvolutionView({ q, locale, now, startsAt, answer, onAnswer, reve
         <div className="flex items-end gap-2">
           {q.eras.map((e, i) => (
             <div key={e.year} className={cn('flex flex-col items-center transition-opacity', i <= step ? 'opacity-100' : 'opacity-25')}>
-              {i <= step ? <ShowArtView art={e.art} className="size-10" /> : <div className="size-10 rounded-lg bg-white/10" />}
-              <span className="font-poppins text-[10px] font-bold tabular-nums text-white/60">{i <= step ? e.year : '????'}</span>
+              {i <= step ? <ShowArtView art={e.art} className="size-10" /> : <div className="size-10 rounded-lg bg-line/50" />}
+              <span className="font-poppins text-xs font-bold tabular-nums text-white/70">{i <= step ? e.year : '????'}</span>
             </div>
           ))}
         </div>
@@ -296,7 +296,7 @@ export function MinesView({ q, locale, now, startsAt, deadline, answer, onAnswer
   return (
     <div className="flex flex-col gap-3">
       <PromptCard>{footballText(L(q.prompt, locale))}</PromptCard>
-      <div className="flex items-center justify-between px-1 font-poppins text-xs font-black uppercase tracking-wider text-white/70">
+      <div className="flex items-center justify-between px-1 font-poppins text-xs font-black text-white/70">
         <span>{copy.minesRule(q.fits.length, q.cards.length - q.fits.length)}</span>
         <span className="tabular-nums text-brand-yellow">{copy.picked(picks.length)}</span>
       </div>
@@ -314,13 +314,13 @@ export function MinesView({ q, locale, now, startsAt, deadline, answer, onAnswer
               animate={reveal ? { rotateY: [90, 0] } : undefined}
               transition={reveal ? { duration: 0.35, delay: (q.cards.indexOf(c) % 9) * 0.06 } : undefined}
               className={cn(
-                'relative flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-1.5 py-2 text-center font-poppins text-[11px] font-bold uppercase leading-tight text-white',
-                !reveal && (isPicked ? 'border-brand-yellow bg-brand-yellow/20' : 'border-white/20 bg-white/5'),
+                'relative flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-1.5 py-2 text-center font-poppins text-xs font-bold leading-tight text-white',
+                !reveal && (isPicked ? 'border-white bg-raised' : 'border-line bg-line/30'),
                 reveal && isFit && (isPicked ? 'border-brand-green bg-brand-green/35' : 'border-brand-green/40 bg-brand-green/10'),
                 reveal && !isFit && (isPicked ? 'border-brand-red bg-brand-red/35' : 'border-brand-red/30 bg-brand-red/10'),
               )}
             >
-              {c.art && <ShowArtView art={c.art} className="size-11 overflow-hidden rounded-full bg-white/10" />}
+              {c.art && <ShowArtView art={c.art} className="size-11 overflow-hidden rounded-full bg-line/50" />}
               {reveal && (isFit ? <Check className="absolute right-1.5 top-1.5 size-4 text-brand-green-light" /> : <Bomb className="absolute right-1.5 top-1.5 size-4 text-brand-red" />)}
               {!reveal && isPicked && <Check className="absolute right-1.5 top-1.5 size-4 text-brand-yellow" />}
               <span>{L(c.label, locale)}</span>
@@ -334,8 +334,8 @@ export function MinesView({ q, locale, now, startsAt, deadline, answer, onAnswer
           disabled={!open || selected.length === 0}
           onClick={() => submit(selected)}
           className={cn(
-            'mx-auto flex items-center gap-2 rounded-full px-8 py-3 font-poppins text-sm font-black uppercase',
-            locked ? 'bg-white/10 text-white/60' : selected.length === 0 ? 'bg-white/10 text-white/40' : 'bg-brand-yellow text-black',
+            'mx-auto flex items-center gap-2 rounded-full px-8 py-3 font-poppins text-sm font-black ',
+            locked ? 'bg-line/50 text-white/70' : selected.length === 0 ? 'bg-line/50 text-white/50' : 'bg-brand-yellow text-black',
           )}
         >
           <Lock className="size-4" /> {locked ? copy.locked : copy.lockIn}
@@ -370,19 +370,19 @@ export function SliderView({ q, locale, now, startsAt, answer, onAnswer, reveal,
   return (
     <div className="flex flex-col gap-4">
       {q.art && (
-        <ShowArtView art={q.art} className={cn('mx-auto w-full overflow-hidden rounded-3xl border-2 border-white/10', variant === 'host' ? 'aspect-[16/7] max-w-md' : 'aspect-video')} />
+        <ShowArtView art={q.art} className={cn('mx-auto w-full overflow-hidden rounded-3xl border-2 border-line', variant === 'host' ? 'aspect-[16/7] max-w-md' : 'aspect-video')} />
       )}
       <PromptCard sub={q.context ? L(q.context, locale) : undefined}>{footballText(L(q.prompt, locale))}</PromptCard>
-      <div className="rounded-3xl border border-white/10 bg-white/5 px-5 pb-6 pt-5">
+      <div className="rounded-3xl bg-line/30 px-5 pb-6 pt-5">
         <div className={cn('text-center font-poppins font-black tabular-nums', variant === 'host' ? 'text-4xl' : 'text-5xl', reveal ? 'text-brand-green-light' : 'text-white')}>
           {q.kind === 'what_minute' ? `${headline}'` : formatNumber(headline)}
-          {unit && q.kind !== 'what_minute' && <span className="ml-2 text-base font-bold text-white/50">{unit}</span>}
+          {unit && q.kind !== 'what_minute' && <span className="ml-2 text-base font-bold text-white/70">{unit}</span>}
         </div>
         <div className="relative mt-6 h-12">
           {reveal && (
             <div className="pointer-events-none absolute inset-x-0 top-1 h-4">
               {reveal.values.slice(0, 300).map((v, i) => (
-                <span key={i} className="absolute top-0 size-1.5 -translate-x-1/2 rounded-full bg-white/30" style={{ left: `${pct(v)}%`, top: `${(i % 4) * 4}px` }} />
+                <span key={i} className="absolute top-0 size-1.5 -translate-x-1/2 rounded-full bg-line/80" style={{ left: `${pct(v)}%`, top: `${(i % 4) * 4}px` }} />
               ))}
             </div>
           )}
@@ -401,14 +401,14 @@ export function SliderView({ q, locale, now, startsAt, answer, onAnswer, reveal,
             <motion.div
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
-              className="absolute top-0 -translate-x-1/2 rounded-full bg-brand-green px-2 py-0.5 font-poppins text-xs font-black text-white"
+              className="absolute top-0 -translate-x-1/2 rounded-full bg-brand-green px-2 py-0.5 font-poppins text-xs font-black text-play-ink"
               style={{ left: `${pct(q.answer)}%` }}
             >
               {q.kind === 'what_minute' ? `${q.answer}'` : formatNumber(q.answer)}
             </motion.div>
           )}
         </div>
-        <div className="mt-1 flex justify-between font-poppins text-[11px] font-bold tabular-nums text-white/40">
+        <div className="mt-1 flex justify-between font-poppins text-xs font-bold tabular-nums text-white/50">
           <span>{formatNumber(q.min)}</span>
           <span>{formatNumber(q.max)}</span>
         </div>
@@ -419,15 +419,15 @@ export function SliderView({ q, locale, now, startsAt, answer, onAnswer, reveal,
           disabled={!open}
           onClick={() => onAnswer({ kind: 'slider', value, elapsedMs: Math.max(0, now - startsAt) })}
           className={cn(
-            'mx-auto flex items-center gap-2 rounded-full px-8 py-3 font-poppins text-sm font-black uppercase',
-            locked ? 'bg-white/10 text-white/60' : 'bg-brand-yellow text-black',
+            'mx-auto flex items-center gap-2 rounded-full px-8 py-3 font-poppins text-sm font-black ',
+            locked ? 'bg-line/50 text-white/70' : 'bg-brand-yellow text-black',
           )}
         >
           <Lock className="size-4" /> {locked ? copy.locked : copy.lockIn}
         </button>
       )}
       {reveal && onAnswer && (
-        <div className="text-center font-poppins text-sm font-bold text-white/80">
+        <div className="text-center font-poppins text-sm font-bold text-white/70">
           {locked
             ? answer.value === q.answer
               ? copy.exact

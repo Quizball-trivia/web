@@ -47,12 +47,12 @@ function GameRankStrip({ game }: { game: OnlineGameEntry }) {
     void fetchStanding(game.id).then((value) => { if (alive) setStanding(value); }, () => { if (alive) setStanding(null); });
     return () => { alive = false; };
   }, [game.id, isGuest]);
-  const box = "rounded-[12px] bg-white/[0.06] px-3 py-2.5";
-  if (isGuest) return <div className={cn(box, "font-poppins text-[12px] font-semibold text-white/70")}>{t("playSeason3.dialog.guest")}</div>;
+  const box = "rounded-xl bg-line/30 px-3 py-2.5";
+  if (isGuest) return <div className={cn(box, "font-poppins text-xs font-semibold text-white/70")}>{t("playSeason3.dialog.guest")}</div>;
   if (standing === undefined) return <div className={cn(box, "h-[62px] animate-pulse")} aria-hidden />;
   if (!standing || !standing.placed || standing.rp === undefined || !standing.tier) {
     const left = Math.max(1, (standing?.placement.needed ?? 3) - (standing?.placement.played ?? 0));
-    return <div className={cn(box, "font-poppins text-[12px] font-semibold text-white/70")} data-game-dialog-rank="placement">{t("playSeason3.dialog.placement", { n: String(left) })}</div>;
+    return <div className={cn(box, "font-poppins text-xs font-semibold text-white/70")} data-game-dialog-rank="placement">{t("playSeason3.dialog.placement", { n: String(left) })}</div>;
   }
   const index = standing.bands.reduce((at, band, i) => (standing.rp! >= band.minRp ? i : at), 0);
   const from = standing.bands[index]?.minRp ?? 0;
@@ -62,13 +62,13 @@ function GameRankStrip({ game }: { game: OnlineGameEntry }) {
   return (
     <div className={box} data-game-dialog-rank="placed">
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 font-poppins text-[12px] font-bold uppercase text-white">
+        <span className="inline-flex items-center gap-1.5 font-poppins text-xs font-bold text-white">
           <Icon weight="fill" className={cn("size-4", color)} />{tierLabel(standing.tier)}
         </span>
-        {standing.rank != null && <span className="font-poppins text-[11px] font-black tabular-nums text-white/80">{t("playSeason3.dialog.world", { rank: standing.rank.toLocaleString() })}</span>}
+        {standing.rank != null && <span className="font-poppins text-xs font-black tabular-nums text-white/70">{t("playSeason3.dialog.world", { rank: standing.rank.toLocaleString() })}</span>}
       </div>
-      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-brand-yellow" style={{ width: `${progress}%` }} /></div>
-      <div className="mt-1 flex justify-between gap-2 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/55">
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line/50"><div className="h-full rounded-full bg-brand-yellow" style={{ width: `${progress}%` }} /></div>
+      <div className="mt-1 flex justify-between gap-2 font-poppins text-xs font-bold text-white/70">
         <span className="tabular-nums">{standing.rp.toLocaleString()} {t("leaderboard.colRP")}</span>
         <span>{next ? t("playSeason3.dialog.rpToNext", { rp: (next.minRp - standing.rp).toLocaleString(), tier: tierLabel(next.tier) }) : t("playSeason3.dialog.topTier")}</span>
       </div>

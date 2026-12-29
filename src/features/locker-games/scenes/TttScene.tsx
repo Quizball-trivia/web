@@ -33,9 +33,9 @@ function TttCard({ i }: { i: number }) {
   const who = i === 8 ? "you" : START[i];
   const name = PLAYERS[(i * 5 + 2) % 16];
   return (
-    <div className={cn("relative flex size-full flex-col items-center justify-center gap-1 rounded-2xl border-2 px-1 text-center", who === "you" ? "border-[#1CB0F6] bg-[#1CB0F6]/15" : "border-[#FF4B4B] bg-[#FF4B4B]/15")}>
-      <span className="flex size-11 items-center justify-center rounded-full bg-white/15 text-[13px] font-black text-white/80 ring-2 ring-white/20">{name.split(" ").map((w) => w[0]).join("")}</span>
-      <span className="line-clamp-2 text-[10px] font-bold leading-tight text-white">{name}</span>
+    <div className={cn("relative flex size-full flex-col items-center justify-center gap-1 rounded-2xl border-2 px-1 text-center", who === "you" ? "border-[#7FA4FF] bg-[#7FA4FF]/15" : "border-[#FF6660] bg-[#FF6660]/15")}>
+      <span className="flex size-11 items-center justify-center rounded-full bg-line/80 text-sm font-black text-white/70 ring-2 ring-line">{name.split(" ").map((w) => w[0]).join("")}</span>
+      <span className="line-clamp-2 text-xs font-bold leading-tight text-white">{name}</span>
     </div>
   );
 }
@@ -128,25 +128,25 @@ export function TttScene({ items, mode, replay, onReplay }: SceneProps & { onRep
     <SceneCard game="Tic Tac Toe" tagline="A grid of cards: captains' pennants, the line, the card that turns" translation={TTT_TRANSLATION} onReplay={onReplay} testId="ttt">
       <div ref={setBox} className="absolute inset-0 flex flex-col gap-3 px-3 pt-3">
         <div className="flex items-center gap-2">
-          <div className="flex flex-1 items-center gap-2 rounded-2xl bg-[#1CB0F6]/15 px-2 py-1.5 ring-2 ring-[#1CB0F6]">
+          <div className="flex flex-1 items-center gap-2 rounded-2xl bg-[#7FA4FF]/15 px-2 py-1.5 ring-2 ring-[#7FA4FF]">
             <DuelAvatar customization={YOU.look} size="xs" />
             <span className="text-xs font-black">You</span>
           </div>
           <span className="rounded-full bg-brand-blue px-3 py-1 text-sm font-black">{result ? "1 – 0" : "0 – 0"}</span>
-          <div className="flex flex-1 items-center justify-end gap-2 rounded-2xl bg-white/[0.05] px-2 py-1.5">
-            <span className="truncate text-xs font-black text-white/80">{RIVAL.name}</span>
+          <div className="flex flex-1 items-center justify-end gap-2 rounded-2xl bg-line/30 px-2 py-1.5">
+            <span className="truncate text-xs font-black text-white/70">{RIVAL.name}</span>
             <DuelAvatar customization={RIVAL.look} size="xs" />
           </div>
         </div>
         {result ? (
           <div className="flex flex-1 flex-col items-center pt-4">
-            <p className="text-3xl font-black uppercase text-brand-yellow" style={{ fontFamily: "'Poppins', sans-serif" }}>You win!</p>
-            <p className="text-[12px] font-bold text-white/60">Three in a row · Atl. Aurora diagonal</p>
+            <p className="text-3xl font-black text-brand-yellow" style={{ fontFamily: "'Poppins', sans-serif" }}>You win!</p>
+            <p className="text-xs font-bold text-white/70">Three in a row · Atl. Aurora diagonal</p>
             <div className="mt-6 flex items-center gap-4">
               <div className="relative size-[136px]" style={{ perspective: 700 }}>
                 <div ref={flipper} className="relative size-full" style={{ transformStyle: "preserve-3d" }}>
                   <div className="absolute inset-0" style={{ backfaceVisibility: "hidden" }}><TttCard i={4} /></div>
-                  <div className="absolute inset-0 overflow-hidden rounded-2xl border-2 border-[#1CB0F6] bg-[radial-gradient(circle_at_50%_30%,#1d5a8a,#0a1a2e)]" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
+                  <div className="absolute inset-0 overflow-hidden rounded-2xl border-2 border-[#7FA4FF] bg-[radial-gradient(circle_at_50%_30%,#1d5a8a,#0a1a2e)]" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
                     <div className="absolute inset-x-0 -bottom-1 mx-auto w-[64%]">
                       <LockerRig customization={YOU.look} ball={items.ball} onRig={onRig} rest={rest} />
                     </div>
@@ -154,7 +154,7 @@ export function TttScene({ items, mode, replay, onReplay }: SceneProps & { onRep
                 </div>
               </div>
               <span className="rounded-full bg-brand-blue px-3 py-1 text-lg font-black">1 – 0</span>
-              <div className="flex size-[96px] items-center justify-center rounded-2xl border-2 border-white/15 bg-white/[0.05]">
+              <div className="flex size-[96px] items-center justify-center rounded-2xl border-2 border-line bg-line/30">
                 <DuelAvatar customization={RIVAL.look} size="md" />
               </div>
             </div>
@@ -162,18 +162,18 @@ export function TttScene({ items, mode, replay, onReplay }: SceneProps & { onRep
           </div>
         ) : (
           <>
-            <p ref={count} className="text-center text-[12px] font-black uppercase tracking-wide text-brand-yellow">Starts in 3</p>
+            <p ref={count} className="text-center text-xs font-black text-brand-yellow">Starts in 3</p>
             <div ref={gridRef} className="relative grid grid-cols-[62px_repeat(3,minmax(0,1fr))] gap-1.5">
-              <div className="relative flex h-[62px] items-end justify-center overflow-hidden rounded-2xl bg-white/[0.03]" aria-label="Captains' pennants">
+              <div className="relative flex h-[62px] items-end justify-center overflow-hidden rounded-2xl bg-line/30" aria-label="Captains' pennants">
                 <div ref={mine} className="absolute bottom-1 left-2 origin-bottom" style={{ opacity: 0 }}><Pennant sig={sig} size={26} /></div>
                 <div ref={theirs} className="absolute bottom-1 right-2 origin-bottom" style={{ opacity: 0 }}><Pennant sig={rivalSig} size={26} /></div>
               </div>
               {COLS.map((c) => (
-                <div key={c} className="flex h-[62px] items-center justify-center rounded-2xl bg-gradient-to-b from-[#FFE500] to-[#F5B800] px-1 text-center text-[10px] font-black leading-tight text-black">{c}</div>
+                <div key={c} className="flex h-[62px] items-center justify-center rounded-2xl bg-gradient-to-b from-[#FFE500] to-[#F5B800] px-1 text-center text-xs font-black leading-tight text-black">{c}</div>
               ))}
               {ROWS.map((r, row) => (
                 <div key={r} className="contents">
-                  <div className="flex h-[104px] items-center justify-center rounded-2xl bg-gradient-to-b from-[#1645FF] to-[#0E2FB8] px-1 text-center text-[10px] font-black leading-tight">{r}</div>
+                  <div className="flex h-[104px] items-center justify-center rounded-2xl bg-gradient-to-b from-[#0643FB] to-[#0E2FB8] px-1 text-center text-xs font-black leading-tight">{r}</div>
                   {[0, 1, 2].map((col) => {
                     const i = row * 3 + col;
                     return (
@@ -183,7 +183,7 @@ export function TttScene({ items, mode, replay, onReplay }: SceneProps & { onRep
                         ) : START[i] ? (
                           <TttCard i={i} />
                         ) : (
-                          <div className="flex size-full items-center justify-center rounded-2xl border-2 border-white/15 bg-white/[0.03] text-white/30">·</div>
+                          <div className="flex size-full items-center justify-center rounded-2xl border-2 border-line bg-line/30 text-white/50">·</div>
                         )}
                       </div>
                     );
@@ -192,8 +192,8 @@ export function TttScene({ items, mode, replay, onReplay }: SceneProps & { onRep
               ))}
               {line && (
                 <>
-                  <div ref={lineEl} className="pointer-events-none absolute z-10 h-[12px] origin-left rounded-full bg-[#1CB0F6]"
-                    style={{ left: line.x, top: line.y - 6, width: line.len, opacity: 0, transform: "scaleX(0)", boxShadow: "0 0 10px rgba(28,176,246,0.8)" }} aria-hidden />
+                  <div ref={lineEl} className="pointer-events-none absolute z-10 h-[12px] origin-left rounded-full bg-[#7FA4FF]"
+                    style={{ left: line.x, top: line.y - 6, width: line.len, opacity: 0, transform: "scaleX(0)", }} aria-hidden />
                   <div ref={markEl} className="pointer-events-none absolute z-20 flex size-9 items-center justify-center rounded-full border-[3px] border-black/70 shadow-lg"
                     style={{ left: line.x + Math.cos((line.deg * Math.PI) / 180) * (line.len + 34) - 18, top: line.y + Math.sin((line.deg * Math.PI) / 180) * (line.len + 34) - 18, background: beatSig.accent, opacity: 0 }} aria-hidden>
                     <Icon className="size-5 text-black" strokeWidth={3} />

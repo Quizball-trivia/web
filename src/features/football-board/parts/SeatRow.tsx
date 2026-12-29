@@ -30,16 +30,16 @@ export function SeatRow({ state, idx, seat: i, rank, mySeat, avatar, copy, float
     <li className={cn("relative rounded-xl bg-surface-page-alt", me && "ring-2 ring-brand-yellow", !me && state.turn === i && state.phase.k !== "over" && "ring-2 ring-brand-blue", seat.left && "opacity-50")}>
       <span aria-hidden className={cn("absolute inset-y-3 left-0 w-1 rounded-r-full", seatTone(i))} />
       <button type="button" onClick={onToggle} className="flex w-full items-center gap-2 px-2.5 py-2 text-left" aria-expanded={open}>
-        {rank !== undefined && <span className="w-3 shrink-0 text-center text-xs font-black tabular-nums text-white/50" style={poppins}>{rank}</span>}
+        {rank !== undefined && <span className="w-3 shrink-0 text-center text-xs font-black tabular-nums text-white/70" style={poppins}>{rank}</span>}
         <SeatAvatar seat={i} name={seat.name} avatar={avatar} className={cn("relative size-8 ring-2", me ? "ring-brand-yellow" : "ring-white/60")} />
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
             <span dir="auto" className="truncate text-sm font-black">{me ? copy.you : seat.name}</span>
             {seat.jail > 0 && <RectangleVertical aria-label={copy.squares.jail} className="size-3 shrink-0 fill-brand-red text-brand-red" />}
-            {seat.left && <span className="text-[10px] font-bold text-brand-red-light">{copy.left}</span>}
+            {seat.left && <span className="text-xs font-bold text-brand-red-light">{copy.left}</span>}
           </span>
           <PointsBar points={seat.points} targets={targets} />
-          {hint && <span className={cn("mt-0.5 block text-[10px]", claimable ? "font-bold text-brand-yellow" : "text-white/55")}>{hint}</span>}
+          {hint && <span className={cn("mt-0.5 block text-xs", claimable ? "font-bold text-brand-yellow" : "text-white/70")}>{hint}</span>}
           <SquadChips state={state} idx={idx} seat={i} copy={copy} />
         </span>
         <span className="shrink-0 text-right">
@@ -47,17 +47,17 @@ export function SeatRow({ state, idx, seat: i, rank, mySeat, avatar, copy, float
           <span className={cn("block text-xs font-bold tabular-nums", seat.money < 0 ? "text-brand-red-light" : "text-brand-yellow")}>{copy.money(seat.money)}</span>
           <span className="mt-0.5 flex items-center justify-end gap-1">
             <TrophyRow count={Math.max(seat.trophies, 0)} />
-            <span className="text-[10px] font-black tabular-nums text-white/60" style={poppins}>{copy.trophyCount(seat.trophies)}</span>
+            <span className="text-xs font-black tabular-nums text-white/70" style={poppins}>{copy.trophyCount(seat.trophies)}</span>
           </span>
         </span>
       </button>
       <Floats floats={floats} />
       {open && (
-        <ul className="flex flex-wrap gap-1 border-t border-white/10 px-2.5 py-2">
-          {seat.owned.length === 0 && <li className="text-xs text-white/50">{copy.emptySquad}</li>}
+        <ul className="flex flex-wrap gap-1 border-t border-line px-2.5 py-2">
+          {seat.owned.length === 0 && <li className="text-xs text-white/70">{copy.emptySquad}</li>}
           {seat.owned.map((id) => {
             const p = idx.players.get(id)!;
-            return <li key={id} className="flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-bold"><span className="size-2 rounded-full bg-brand-green" />{p.name} <span className="text-white/50">{p.points}</span></li>;
+            return <li key={id} className="flex items-center gap-1 rounded-full bg-line/50 px-2 py-0.5 text-xs font-bold"><span className="size-2 rounded-full bg-brand-green" />{p.name} <span className="text-white/70">{p.points}</span></li>;
           })}
         </ul>
       )}

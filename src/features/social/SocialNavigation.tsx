@@ -28,7 +28,7 @@ export function SocialNavigation({ active, incomingCount }: Props) {
             key={id}
             href={href}
             aria-current={active === id ? "page" : undefined}
-            className="relative flex min-h-14 min-w-0 items-center justify-center gap-2 px-1 py-3 text-sm font-bold uppercase text-white/60 transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-1 after:rounded-t-full hover:text-white focus-visible:outline-brand-yellow aria-[current=page]:text-white aria-[current=page]:after:bg-brand-yellow sm:text-base md:min-h-20"
+            className="relative flex min-h-14 min-w-0 items-center justify-center gap-2 px-1 py-3 text-sm font-bold text-white/70 transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-1 after:rounded-t-full hover:text-white focus-visible:outline-brand-yellow aria-[current=page]:text-white aria-[current=page]:after:bg-white sm:text-base md:min-h-20"
           >
             <Icon
               aria-hidden
@@ -36,7 +36,7 @@ export function SocialNavigation({ active, incomingCount }: Props) {
             />
             <span className="min-w-0 [overflow-wrap:anywhere]">{t(label)}</span>
             {id === "friends" && incomingCount > 0 && (
-              <span className="shrink-0 rounded-full bg-brand-red px-1.5 text-[11px] leading-5 text-white">
+              <span className="shrink-0 rounded-full bg-brand-red px-1.5 text-xs leading-5 text-play-ink">
                 {incomingCount > 99 ? "99+" : incomingCount}
               </span>
             )}

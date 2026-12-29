@@ -59,11 +59,11 @@ export function writeAuctionRoomOptions(value: AuctionRoomOptionsValue): Record<
 
 const chip = (selected: boolean, canEdit: boolean) => cn(
   "min-h-9 rounded-full px-3 text-xs font-bold transition-colors",
-  selected ? "bg-brand-blue text-white" : "bg-white/[0.07] text-white/75",
-  canEdit && !selected && "hover:bg-white/[0.12]",
+  selected ? "bg-white text-black" : "bg-line/50 text-white/70",
+  canEdit && !selected && "hover:bg-line/50",
   !canEdit && !selected && "opacity-45",
 );
-const LEGEND = "mb-1.5 text-[11px] font-bold uppercase tracking-wide text-white/55";
+const LEGEND = "mb-1.5 text-xs font-bold text-white/70";
 
 /** Read in event handlers and effects only (never while rendering). */
 const wallClock = () => Date.now();
@@ -153,7 +153,7 @@ export function AuctionRoomOptions({ lobbyId = null, hostUserId = null, options,
         />
       )}
       {chosen && played?.slug !== chosen.slug && (
-        <p role="alert" className="rounded-lg bg-brand-yellow/15 px-2.5 py-1.5 text-[11px] font-semibold leading-snug text-brand-yellow">
+        <p role="alert" className="rounded-lg bg-brand-yellow/15 px-2.5 py-1.5 text-xs font-semibold leading-snug text-brand-yellow">
           {!played
             ? t("friend.auctionNoPackWarning", { count: memberCount })
             : chosenLocked
@@ -162,7 +162,7 @@ export function AuctionRoomOptions({ lobbyId = null, hostUserId = null, options,
         </p>
       )}
       {catalog.packs.length > 0 && !chosen && !played && (
-        <p role="alert" className="rounded-lg bg-brand-yellow/15 px-2.5 py-1.5 text-[11px] font-semibold leading-snug text-brand-yellow">
+        <p role="alert" className="rounded-lg bg-brand-yellow/15 px-2.5 py-1.5 text-xs font-semibold leading-snug text-brand-yellow">
           {t("friend.auctionNoPackWarning", { count: memberCount })}
         </p>
       )}
@@ -172,7 +172,7 @@ export function AuctionRoomOptions({ lobbyId = null, hostUserId = null, options,
       {/* Only on a server that knows it: an older one would refuse the whole choice. */}
       {catalog.defaults.silent !== undefined && chips("friend.auctionOptionSilent", "silent", [false, true] as const, (value) => t(value ? "friend.auctionSilentOn" : "friend.auctionSilentOff"))}
       <FormatChips current={current} memberCount={memberCount} canEdit={canEdit} onPick={set} />
-      {!canEdit && <p className="text-[11px] text-white/50">{t("friend.roomOptionsHostOnly")}</p>}
+      {!canEdit && <p className="text-xs text-white/70">{t("friend.roomOptionsHostOnly")}</p>}
     </div>
   );
 }

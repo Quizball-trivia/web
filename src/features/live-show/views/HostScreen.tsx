@@ -114,7 +114,7 @@ const BUBBLE_TONE: Record<StudioLine['tone'], string> = {
   happy: 'bg-amber-300 text-black',
 };
 
-const PANEL = 'rounded-3xl border border-white/10 bg-black/65 backdrop-blur-md';
+const PANEL = 'rounded-3xl bg-black/65 backdrop-blur-md';
 
 /** The overlay is laid out for a 1280×720 frame and zoomed to whatever size the screen is shown at. */
 const DESIGN_WIDTH = 1280;
@@ -140,12 +140,12 @@ function LeaderStrip({ state, locale }: { state: ShowState; locale: ShowLocale }
     <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-black/90 to-transparent px-5 pb-3 pt-8">
       {state.board.slice(0, 5).map((r) => (
         <motion.div layout key={r.id} className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-black/60 px-3 py-1.5 backdrop-blur-sm">
-          <span className={cn('font-poppins text-base font-black tabular-nums', r.rank <= 3 ? 'text-brand-yellow' : 'text-white/60')}>{r.rank}</span>
-          <span className="min-w-0 flex-1 truncate font-poppins text-sm font-black uppercase text-white">{r.name}</span>
+          <span className={cn('font-poppins text-base font-black tabular-nums', r.rank <= 3 ? 'text-brand-yellow' : 'text-white/70')}>{r.rank}</span>
+          <span className="min-w-0 flex-1 truncate font-poppins text-sm font-black text-white">{r.name}</span>
           <span className="font-poppins text-sm font-black tabular-nums text-white">{r.points}</span>
         </motion.div>
       ))}
-      <span className="flex shrink-0 items-center gap-1.5 rounded-xl bg-brand-yellow px-3 py-1.5 font-poppins text-sm font-black uppercase text-black">
+      <span className="flex shrink-0 items-center gap-1.5 rounded-xl bg-brand-yellow px-3 py-1.5 font-poppins text-sm font-black text-black">
         <Users className="size-4" /> {state.aliveCount} {copy.host.left}
       </span>
     </div>
@@ -156,9 +156,9 @@ function TopTen({ state }: { state: ShowState }) {
   return (
     <div className="grid grid-flow-col grid-cols-2 grid-rows-5 gap-x-3 gap-y-1.5">
       {state.board.slice(0, 10).map((r) => (
-        <motion.div layout key={r.id} className="flex items-center gap-2 rounded-xl bg-white/5 px-3 py-1.5">
-          <span className={cn('w-6 font-poppins text-base font-black tabular-nums', r.rank <= 3 ? 'text-brand-yellow' : 'text-white/60')}>{r.rank}</span>
-          <span className="min-w-0 flex-1 truncate font-poppins text-base font-black uppercase text-white">{r.name}</span>
+        <motion.div layout key={r.id} className="flex items-center gap-2 rounded-xl bg-line/30 px-3 py-1.5">
+          <span className={cn('w-6 font-poppins text-base font-black tabular-nums', r.rank <= 3 ? 'text-brand-yellow' : 'text-white/70')}>{r.rank}</span>
+          <span className="min-w-0 flex-1 truncate font-poppins text-base font-black text-white">{r.name}</span>
           <span className="font-poppins text-base font-black tabular-nums text-white">{r.points}</span>
         </motion.div>
       ))}
@@ -248,9 +248,9 @@ export function HostScreen({ state, locale, moodOverride, live }: { state: ShowS
 
       <div className="absolute inset-0" style={{ zoom }}>
         <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/85 to-transparent px-8 pb-8 pt-5">
-          <span className="font-poppins text-2xl font-black uppercase tracking-wide">{state.settings.title}</span>
+          <span className="font-poppins text-2xl font-black">{state.settings.title}</span>
           {state.stage && (
-            <span className="rounded-full bg-brand-blue px-4 py-1.5 font-poppins text-sm font-black uppercase">
+            <span className="rounded-full bg-raised px-4 py-1.5 font-poppins text-sm font-black">
               {state.stage.final ? copy.finalStage : copy.host.roundOf((('stage' in screen ? screen.stage : 0) ?? 0) + 1, stageCount)} · {L(state.stage.title, locale)}
             </span>
           )}
@@ -261,11 +261,11 @@ export function HostScreen({ state, locale, moodOverride, live }: { state: ShowS
             <div className={cn(PANEL, 'flex flex-col items-center gap-3 px-10 py-7 text-center')}>
               {live.countdownTo != null ? (
                 <>
-                  <div className="font-poppins text-sm font-black uppercase tracking-[0.3em] text-brand-yellow">{copy.startsIn}</div>
-                  <div className="font-poppins text-[96px] font-black leading-none tabular-nums">{mmss(live.countdownTo - state.now)}</div>
+                  <div className="font-poppins text-sm font-black text-brand-yellow">{copy.startsIn}</div>
+                  <div className="font-poppins text-7xl font-black leading-none tabular-nums">{mmss(live.countdownTo - state.now)}</div>
                 </>
               ) : (
-                <div className="max-w-[30rem] font-poppins text-3xl font-black uppercase leading-tight">{live.lobbyLine}</div>
+                <div className="max-w-[30rem] font-poppins text-3xl font-black leading-tight">{live.lobbyLine}</div>
               )}
               {live.joined != null && (
                 <div className="mt-1 flex items-center justify-center gap-2 font-poppins text-2xl font-black">
@@ -282,12 +282,12 @@ export function HostScreen({ state, locale, moodOverride, live }: { state: ShowS
             <div className={cn(PANEL, 'flex items-center gap-8 px-8 py-6')}>
               <div className="flex flex-col items-center gap-2">
                 <FakeQr seed={state.settings.title} />
-                <span className="font-poppins text-sm font-black uppercase">{copy.host.scanToJoin}</span>
+                <span className="font-poppins text-sm font-black">{copy.host.scanToJoin}</span>
                 <span className="font-poppins text-xs font-bold text-white/70">{copy.joinWith}</span>
               </div>
               <div className="text-center">
-                <div className="font-poppins text-sm font-black uppercase tracking-[0.3em] text-brand-yellow">{copy.startsIn}</div>
-                <div className="font-poppins text-[88px] font-black leading-none tabular-nums">
+                <div className="font-poppins text-sm font-black text-brand-yellow">{copy.startsIn}</div>
+                <div className="font-poppins text-7xl font-black leading-none tabular-nums">
                   {screen.kind === 'lobby' ? mmss(screen.closesAt - state.now) : mmss(state.settings.joinMinutes * 60_000)}
                 </div>
                 <div className="mt-3 flex items-center justify-center gap-2 font-poppins text-2xl font-black">
@@ -301,12 +301,12 @@ export function HostScreen({ state, locale, moodOverride, live }: { state: ShowS
 
         {screen.kind === 'stage_intro' && state.stage && (
           <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 bg-gradient-to-t from-black/95 via-black/70 to-transparent px-8 pb-8 pt-24">
-            <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="text-center font-poppins text-[72px] font-black uppercase leading-none">
+            <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="text-center font-poppins text-7xl font-black leading-none">
               {L(state.stage.title, locale)}
             </motion.div>
             <div className="flex flex-wrap justify-center gap-2">
               {[...new Set(state.stage.questions.map((q) => q.kind))].map((k) => (
-                <span key={k} className="rounded-full bg-white/15 px-4 py-1.5 font-poppins text-base font-bold uppercase backdrop-blur-sm">{L(KIND_LABEL[k], locale)}</span>
+                <span key={k} className="rounded-full bg-line/80 px-4 py-1.5 font-poppins text-base font-bold backdrop-blur-sm">{L(KIND_LABEL[k], locale)}</span>
               ))}
             </div>
           </div>
@@ -320,7 +320,7 @@ export function HostScreen({ state, locale, moodOverride, live }: { state: ShowS
               transition={{ type: 'spring', stiffness: 170, damping: 24 }}
               className={cn(PANEL, 'absolute top-[10%] flex max-h-[81%] flex-col overflow-y-auto px-5 py-4')}
             >
-              <div className="flex shrink-0 flex-wrap items-center justify-between gap-1 font-poppins text-sm font-black uppercase tracking-widest text-brand-yellow [overflow-wrap:anywhere]">
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-1 font-poppins text-sm font-black text-brand-yellow [overflow-wrap:anywhere]">
                 <span>{L(KIND_LABEL[state.question.kind], locale)}</span>
                 {screen.kind === 'question' && (
                   <span className="flex items-center gap-4 tabular-nums text-white">
@@ -350,11 +350,11 @@ export function HostScreen({ state, locale, moodOverride, live }: { state: ShowS
         {screen.kind === 'stage_result' && (
           <div className={cn(PANEL, 'absolute inset-x-[22%] bottom-[9%] top-[14%] flex flex-col justify-center gap-4 px-6 py-5')}>
             <div className="flex items-end justify-center gap-4 text-center">
-              <motion.span initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="font-poppins text-[84px] font-black leading-none tabular-nums text-brand-green-light">
+              <motion.span initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="font-poppins text-7xl font-black leading-none tabular-nums text-brand-green-light">
                 {screen.keep}
               </motion.span>
               <span className="pb-2 text-left">
-                <span className="block font-poppins text-lg font-black uppercase leading-tight">{copy.throughSub(screen.keep)}</span>
+                <span className="block font-poppins text-lg font-black leading-tight">{copy.throughSub(screen.keep)}</span>
                 <span className="block font-poppins text-base font-bold text-brand-red">−{screen.board.length - screen.keep} {copy.host.out}</span>
               </span>
             </div>
@@ -366,11 +366,11 @@ export function HostScreen({ state, locale, moodOverride, live }: { state: ShowS
           <div className="absolute inset-0 flex items-center justify-center">
             <div className={cn(PANEL, 'flex flex-col items-center gap-3 px-16 py-8')}>
               <motion.div initial={{ y: -40, opacity: 0, rotate: -10 }} animate={{ y: 0, opacity: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 180, damping: 12 }}>
-                <Crown className="size-24 text-brand-yellow drop-shadow-[0_0_30px_rgba(255,229,0,0.6)]" />
+                <Crown className="size-24 text-brand-yellow" />
               </motion.div>
-              <div className="font-poppins text-xl font-black uppercase tracking-[0.3em] text-brand-yellow">{copy.champion}</div>
-              <div className="font-poppins text-[84px] font-black uppercase leading-none">{screen.board[0]?.name}</div>
-              <div className="font-poppins text-2xl font-bold tabular-nums text-white/80">{copy.points(screen.board[0]?.points ?? 0)}</div>
+              <div className="font-poppins text-xl font-black text-brand-yellow">{copy.champion}</div>
+              <div className="font-poppins text-7xl font-black leading-none">{screen.board[0]?.name}</div>
+              <div className="font-poppins text-2xl font-bold tabular-nums text-white/70">{copy.points(screen.board[0]?.points ?? 0)}</div>
             </div>
           </div>
         )}

@@ -38,7 +38,7 @@ const STEP = [
 ];
 /** Left to right on the stage: second, champion, third, fourth. */
 const STAGE_ORDER = [1, 0, 2, 3];
-const CONFETTI = ['#FFD84D', '#38B60E', '#ffffff', '#4DA3FF', '#FF5A5A'];
+const CONFETTI = ['#FFD84D', '#4BC81E', '#ffffff', '#4DA3FF', '#FF6660'];
 
 /** How many stand on the podium: all of a table of up to four (the ranked game), the first three of a bigger one. */
 export function podiumPlaces(finishers: number): number {
@@ -86,13 +86,13 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
     const delta = eloDeltas[seatId];
     return delta === undefined ? null : (
       <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 16 }}
-        className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm tabular-nums sm:text-lg ${delta > 0 ? 'bg-brand-green text-black' : delta < 0 ? 'bg-brand-red-rust text-white' : 'bg-white/15 text-white'}`} style={{ ...poppins, fontWeight: 900 }} data-podium-elo={delta}>
+        className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm tabular-nums sm:text-lg ${delta > 0 ? 'bg-brand-green text-black' : delta < 0 ? 'bg-brand-red-rust text-white' : 'bg-line/80 text-white'}`} style={{ ...poppins, fontWeight: 700 }} data-podium-elo={delta}>
         {delta > 0 ? `+${delta}` : delta < 0 ? `−${Math.abs(delta)}` : '0'}
       </motion.span>
     );
   };
   const rewards = finished && !finished.payoutPending && (
-    <span className="text-center text-[10px] tabular-nums text-brand-green sm:text-xs">
+    <span className="text-center text-xs tabular-nums text-brand-green sm:text-xs">
       {/* A match that paid nothing says why under the podium, instead of a bare "+0" here. */}
       {(finished.coins > 0 || !(finished.coinsReason || state.friendly)) && t('auction2.coins', { count: finished.coins })}
       {finished.auctionPoints !== null && <>{(finished.coins > 0 || !(finished.coinsReason || state.friendly)) && <br />}{t('auction2.auctionPoints', { count: finished.auctionPoints })}</>}
@@ -118,7 +118,7 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
   }, [still]);
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-brand-yellow/40 bg-gradient-to-b from-[#3a2f08] via-[#16190f] to-black/60 px-2 pt-6 sideways:pt-2 sm:px-6" style={poppins}>
+    <section className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-b from-[#3a2f08] via-[#16190f] to-black/60 px-2 pt-6 sideways:pt-2 sm:px-6" style={poppins}>
       {kit && art && !celebrated && (
         <MomentTheatre
           kit={kit}
@@ -146,7 +146,7 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
 
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="relative flex flex-col items-center gap-0.5 text-center">
         <Trophy className="size-9 text-brand-yellow sideways:hidden tall:sm:size-11" aria-hidden="true" />
-        <p className="text-[11px] uppercase tracking-[0.25em] text-brand-yellow">{t('auction2.champion')}</p>
+        <p className="text-xs text-brand-yellow">{t('auction2.champion')}</p>
         <p className="max-w-full truncate text-3xl text-white sideways:text-xl tall:sm:text-4xl">{seats[0]?.displayName}</p>
       </motion.div>
 
@@ -176,7 +176,7 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
                   onEls={(parts) => { els.current[rank] = parts; }}
                 />
               </div>
-              <div className={`flex w-full flex-col items-center justify-start rounded-t-xl bg-gradient-to-b pt-1.5 shadow-[inset_0_2px_0_rgba(255,255,255,0.35)] ${step.height} ${step.face}`}>
+              <div className={`flex w-full flex-col items-center justify-start rounded-t-xl bg-gradient-to-b pt-1.5 ${step.height} ${step.face}`}>
                 <span className={`text-2xl leading-none tabular-nums sideways:text-lg tall:sm:text-4xl ${step.text}`}>{rank + 1}</span>
               </div>
               <div className="@container flex w-full flex-col items-center gap-1 pb-4 pt-2 sideways:pb-2 sideways:pt-1">
@@ -188,7 +188,7 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
                   {team && <RatingChip rating={Math.round(team.overall)} size="sm" />}
                   {change(seat.seatId)}
                 </span>
-                {forfeited && <span className="text-[9px] uppercase text-white/50">{t('auction2.left')}</span>}
+                {forfeited && <span className="text-xs text-white/70">{t('auction2.left')}</span>}
                 {mine && rewards}
                 {canAdd(seat) && <SeatFriendButton friendId={seat.userId} name={seat.displayName} />}
               </div>
@@ -211,15 +211,15 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 1 + index * 0.08 }}
-                className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 ${mine ? 'border-brand-yellow/60 bg-brand-yellow/10' : 'border-white/10 bg-black/35'}`}
+                className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 ${mine ? 'border-white bg-raised' : 'border-line bg-black/35'}`}
                 aria-label={`${rank + 1}. ${seat.displayName}`}
               >
-                <span className="w-5 shrink-0 text-center text-sm tabular-nums text-white/60">{rank + 1}</span>
+                <span className="w-5 shrink-0 text-center text-sm tabular-nums text-white/70">{rank + 1}</span>
                 <span className={`shrink-0 rounded-full ${forfeited ? 'opacity-40 grayscale' : ''}`} style={{ boxShadow: `0 0 0 2px ${colorOfSeat(state, seat.seatId)}` }}>
                   <SeatAvatar seat={seat} size={26} selfCustomization={mine ? selfCustomization : null} />
                 </span>
                 <span className={`min-w-0 flex-1 truncate text-xs sm:text-sm ${mine ? 'text-brand-yellow' : 'text-white'}`}>{seat.displayName}</span>
-                {forfeited && <span className="shrink-0 text-[9px] uppercase text-white/50">{t('auction2.left')}</span>}
+                {forfeited && <span className="shrink-0 text-xs text-white/70">{t('auction2.left')}</span>}
                 {mine && rewards}
                 {canAdd(seat) && <SeatFriendButton friendId={seat.userId} name={seat.displayName} className="w-24 shrink-0" />}
                 {team && <RatingChip rating={Math.round(team.overall)} size="sm" />}

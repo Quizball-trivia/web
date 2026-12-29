@@ -30,7 +30,7 @@ export function DuelBoard({ a, b, stat, picked, onPick }: { a: FifaCard; b: Fifa
     return (
       <button key={c.id} type="button" disabled={picked !== null} onClick={() => onPick(c.id)} className="flex flex-col items-center gap-2">
         <MiniFutCard card={c} size="md" hideOverall={picked === null} highlight={won ? 'correct' : lost ? 'wrong' : null} />
-        <span className="max-w-[124px] truncate font-poppins text-[11px] font-black uppercase tracking-wide text-white/70">{c.name}</span>
+        <span className="max-w-[124px] truncate font-poppins text-xs font-black text-white/70">{c.name}</span>
         <motion.span key={picked ?? 'q'} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="font-poppins text-3xl font-black tabular-nums" style={{ color: picked === null ? 'rgba(255,255,255,0.3)' : won ? GREEN : lost ? RED : GOLD }}>
           {picked === null ? '?' : v}
         </motion.span>
@@ -40,7 +40,7 @@ export function DuelBoard({ a, b, stat, picked, onPick }: { a: FifaCard; b: Fifa
   return (
     <div>
       <Callout k={stat}>{STAT_LABEL[stat]}</Callout>
-      <p className="mb-3 mt-1 text-center font-poppins text-[11px] font-black uppercase tracking-wider text-white/45">{editionLabel(a.edition)} · {'who has more?'}</p>
+      <p className="mb-3 mt-1 text-center font-poppins text-xs font-black text-white/50">{editionLabel(a.edition)} · {'who has more?'}</p>
       <div className="flex items-start justify-center gap-6">
         {side(a, va)}
         {side(b, vb)}

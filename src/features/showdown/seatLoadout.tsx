@@ -30,7 +30,7 @@ const shownTifo = (id: string | null | undefined) => (id && id !== MATCHDAY_MIX 
 
 /** The stand starts empty: two seconds in, the tifo goes up as a card stunt and comes down again. Reduced motion: none. */
 function StandTifo({ id }: { id: string }) {
-  const sig = useMemo(() => tifoSignature(id, ['#1645FF', '#FFE500']), [id]);
+  const sig = useMemo(() => tifoSignature(id, ['#0643FB', '#FFE500']), [id]);
   if (useReducedMotion()) return null;
   return (
     <div className="absolute left-1/2 top-[46%] h-[21%] w-[40%] -translate-x-1/2">

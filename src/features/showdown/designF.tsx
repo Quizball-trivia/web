@@ -27,7 +27,7 @@ export const loadStadium = (load: () => Promise<{ ShowdownStadium3D: ComponentTy
 const ShowdownStadium3D = dynamic<{ phone: boolean }>(() => loadStadium(() => import('./ShowdownStadium3D')), { ssr: false, loading: Sky });
 
 const T = { split: 0.2, fig: 0.3, vs: 0.75 };
-const LINE = { you: '#1CB0F6', opponent: '#E8443C' } as const;
+const LINE = { you: '#7FA4FF', opponent: '#E8443C' } as const;
 const EASE = [0.2, 0.8, 0.2, 1] as const;
 
 /** The country and club rows are this many text lines tall, so the flag and crest read at a glance. */
@@ -83,13 +83,13 @@ export function BigInfo({ s, z, align, w, stack = false, style, stakes }: { stak
         {s.flag && (
           <span className="flex min-w-0 items-center" style={{ height: z.line * ROW, gap: z.line * 0.5 }} data-showdown-country={s.flag}>
             <CountryFlag code={s.flag} className="shrink-0 overflow-hidden rounded-[4px]" style={{ fontSize: z.line * 1.6 }} />
-            <span className="truncate font-poppins font-semibold leading-none text-white/90" style={{ fontSize: z.line }}>{country}</span>
+            <span className="truncate font-poppins font-semibold leading-none text-white" style={{ fontSize: z.line }}>{country}</span>
           </span>
         )}
         {s.club && (
           <span className="flex min-w-0 items-center" style={{ height: z.line * ROW, gap: z.line * 0.5 }} data-showdown-club={s.club.id}>
             <span className="flex shrink-0 items-center justify-center" style={{ width: z.line * ROW, height: z.line * ROW }}><BoardBadge kind="club" value={s.club.id} className="size-full" /></span>
-            <span className="truncate font-poppins font-semibold leading-none text-white/90" style={{ fontSize: z.line }}>{s.club.label}</span>
+            <span className="truncate font-poppins font-semibold leading-none text-white" style={{ fontSize: z.line }}>{s.club.label}</span>
           </span>
         )}
       </div>
@@ -98,10 +98,10 @@ export function BigInfo({ s, z, align, w, stack = false, style, stakes }: { stak
           {!placing && <img src={`/dev-emblems/patch/${EMBLEM[s.tier]}.webp`} alt="" className="shrink-0 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]" style={{ width: z.emblem, height: z.emblem }} data-showdown-emblem={s.tier} />}
           <span className={cn('flex min-w-0 flex-col', items, text)} style={{ gap: z.tier * 0.18 }}>
             <span className="flex max-w-full items-center" style={{ gap: z.gap * 0.5 }}>
-              <span className="min-w-0 truncate font-poppins font-extrabold uppercase leading-none text-white" style={{ fontSize: tierSize }} data-showdown-tier>{s.tierLabel}</span>
+              <span className="min-w-0 truncate font-poppins font-extrabold leading-none text-white" style={{ fontSize: tierSize }} data-showdown-tier>{s.tierLabel}</span>
               {s.karma && !s.rpText && <KarmaBadge band={s.karma} size={tierSize} />}
             </span>
-            {s.rpText && <span className="flex items-center" style={{ gap: z.gap * 0.5 }}><span className="font-poppins font-extrabold uppercase leading-none tabular-nums text-brand-yellow" style={{ fontSize: z.elo }} data-showdown-elo>{s.rpText}</span>{s.karma && <KarmaBadge band={s.karma} size={z.elo} />}</span>}
+            {s.rpText && <span className="flex items-center" style={{ gap: z.gap * 0.5 }}><span className="font-poppins font-extrabold leading-none tabular-nums text-brand-yellow" style={{ fontSize: z.elo }} data-showdown-elo>{s.rpText}</span>{s.karma && <KarmaBadge band={s.karma} size={z.elo} />}</span>}
           </span>
           {!stack && stakes}
         </div>
@@ -110,7 +110,7 @@ export function BigInfo({ s, z, align, w, stack = false, style, stakes }: { stak
       {achievements.length > 0 && (
         <div className={cn('flex w-full flex-wrap items-center', justify)} style={{ gap: z.gap * 0.7 }}>
           {s.award && <SpecialChip award={s.award} h={z.chip} text={z.chipText} />}
-          {s.loadout.title && <span className="flex items-center rounded-full bg-white/[0.07] px-3" style={{ height: z.chip }}><TitleSlot s={s} size={z.chipText} /></span>}
+          {s.loadout.title && <span className="flex items-center rounded-full bg-line/50 px-3" style={{ height: z.chip }}><TitleSlot s={s} size={z.chipText} /></span>}
         </div>
       )}
     </div>
@@ -122,7 +122,7 @@ function Figure({ s, h, x, feet }: { s: Side; h: number; x: string; feet: number
   return (
     <div className="absolute" style={{ left: x, top: feet - h, height: h, transform: 'translateX(-50%)' }}>
       <motion.div initial={reduce ? { opacity: 0 } : { y: '8%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: T.fig, duration: 0.5, ease: EASE }} className="relative h-full">
-        <div className="absolute inset-x-[14%] -bottom-[1.5%] h-[3.5%] rounded-[50%] bg-black/45 blur-[2px]" aria-hidden />
+        <div className="absolute inset-x-[14%] -bottom-[1.5%] h-[3.5%] rounded-full bg-black/45 blur-[2px]" aria-hidden />
         <Fig s={s} mirror={s.side === 'opponent'} className="h-full" />
       </motion.div>
     </div>
@@ -167,8 +167,8 @@ export function DesignF({ you, them, layout, gameMode, ranked, w, h, stakes, bac
 
   const bug = (
     <div className="absolute inset-x-0 flex justify-center" style={{ top: px(u, phone ? 12 : 16), padding: `0 ${px(u, 24)}px` }}>
-      <span className="max-w-full truncate rounded-[8px] bg-surface-page/90 px-3 py-1.5 font-poppins font-semibold uppercase leading-none text-white" style={{ fontSize: bugSize, boxShadow: '0 0 0 2px rgba(255,255,255,0.12)' }} data-showdown-bug>
-        {gameMode && <span>{gameMode} · </span>}<span className={ranked ? "text-brand-yellow" : "text-white/65"}>{plain ? <bdi className="text-brand-blue-light">1v1</bdi> : kind}</span>
+      <span className="max-w-full truncate rounded-lg bg-surface-page/90 px-3 py-1.5 font-poppins font-semibold leading-none text-white" style={{ fontSize: bugSize, boxShadow: '0 0 0 2px rgba(255,255,255,0.12)' }} data-showdown-bug>
+        {gameMode && <span>{gameMode} · </span>}<span className={ranked ? "text-brand-yellow" : "text-white/70"}>{plain ? <bdi className="text-brand-blue-light">1v1</bdi> : kind}</span>
       </span>
     </div>
   );

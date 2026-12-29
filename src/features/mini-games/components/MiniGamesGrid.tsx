@@ -39,13 +39,13 @@ export function MiniGameCard({ game, index }: { game: MiniGameEntry; index: numb
       <Link
         href={game.href}
         onClick={() => trackEvent("mini_game_card_clicked", { game: game.key })}
-        className="relative flex min-h-[184px] w-full flex-col overflow-hidden rounded-[8px] p-3.5 text-center text-black transition-all hover:brightness-105 active:translate-y-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:min-h-[268px] md:rounded-[20px] md:p-6"
-        style={{ backgroundColor: "#FF9600" }}
+        className="relative flex min-h-[184px] w-full flex-col overflow-hidden rounded-lg p-3.5 text-center text-black transition-all hover:brightness-105 active:translate-y-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:min-h-[268px] md:rounded-xl md:p-6"
+        style={{ backgroundColor: "#FDB301" }}
       >
-        <h3 className="font-poppins mt-6 flex min-h-[2.1rem] items-start justify-center px-2 text-center text-[16px] uppercase leading-[1.1] md:mt-8 md:min-h-[3.5rem] md:text-[28px] md:leading-[0.95]">
+        <h3 className="font-poppins mt-6 flex min-h-[2.1rem] items-start justify-center px-2 text-center text-base leading-[1.1] md:mt-8 md:min-h-[3.5rem] md:text-3xl md:leading-[0.95]">
           {t(game.titleKey)}
         </h3>
-        <p className="mt-2 mb-3 text-center text-[10px] font-bold leading-snug text-black/80 md:mt-3 md:mb-5 md:text-[17px] md:font-semibold md:px-4">
+        <p className="mt-2 mb-3 text-center text-xs font-bold leading-snug text-black/80 md:mt-3 md:mb-5 md:text-base md:font-semibold md:px-4">
           {t(game.descKey)}
         </p>
         <div className="flex flex-1 items-center justify-center">
@@ -58,7 +58,7 @@ export function MiniGameCard({ game, index }: { game: MiniGameEntry; index: numb
           />
         </div>
         <div className="mt-3 flex justify-center">
-          <span className="font-poppins inline-flex h-[34px] min-w-[120px] items-center justify-center rounded-[14px] bg-black px-5 text-[15px] uppercase tracking-wide text-white md:h-[50px] md:min-w-[200px] md:rounded-[20px] md:px-8 md:text-[24px]">
+          <span className="font-poppins inline-flex h-[34px] min-w-[120px] items-center justify-center rounded-xl bg-black px-5 text-base text-white md:h-[50px] md:min-w-[200px] md:rounded-xl md:px-8 md:text-3xl">
             {t("miniGames.hubPlay")}
           </span>
         </div>

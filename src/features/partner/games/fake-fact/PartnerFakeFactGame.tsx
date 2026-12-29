@@ -227,12 +227,12 @@ export function PartnerFakeFactGame({ api, onFinished, onExit }: PartnerGameScre
         exitLabel={copy.back}
         onExit={onExit}
         right={
-          <span className="shrink-0 rounded-full bg-white/10 px-2.5 py-1 text-xs font-black tabular-nums text-white" style={poppins} data-testid="ff-score">
+          <span className="shrink-0 rounded-full bg-line/50 px-2.5 py-1 text-xs font-black tabular-nums text-white" style={poppins} data-testid="ff-score">
             {copy.pointsTotal(play.score)}
           </span>
         }
       />
-      <p className="mt-3 text-xs font-black uppercase tracking-wide text-brand-yellow" style={poppins}>
+      <p className="mt-3 text-xs font-black text-brand-yellow" style={poppins}>
         {cardIndex === 0 ? copy.mainCard : copy.bonusCard}
       </p>
       {card && (
@@ -259,7 +259,7 @@ export function PartnerFakeFactGame({ api, onFinished, onExit }: PartnerGameScre
               <button
                 type="button"
                 onClick={() => setExpiryMisses({ deadline: deadline ?? null, n: 0 })}
-                className="mb-2 h-10 w-full rounded-full bg-white/10 font-poppins text-sm font-semibold text-white hover:bg-white/20"
+                className="mb-2 h-10 w-full rounded-full bg-line/50 font-poppins text-sm font-semibold text-white hover:bg-line/80"
               >
                 {copy.tryAgain}
               </button>
@@ -279,7 +279,7 @@ export function PartnerFakeFactGame({ api, onFinished, onExit }: PartnerGameScre
               <GreenButton className="mt-3 h-12 text-sm" disabled={busy} onClick={() => void send("next")}>
                 {copy.openBonus} · +40
               </GreenButton>
-              {seconds !== null && <p className="mt-2 text-center text-xs text-white/55">{copy.bonusWaits(seconds)}</p>}
+              {seconds !== null && <p className="mt-2 text-center text-xs text-white/70">{copy.bonusWaits(seconds)}</p>}
             </>
           ) : (
             <GreenButton className="mt-3 h-12 text-sm" onClick={report}>

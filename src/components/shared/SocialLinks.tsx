@@ -29,7 +29,7 @@ const FACEBOOK_BG = '#1877F2';
 
 const tileClass = (box: string) =>
   cn(
-    'flex items-center justify-center rounded-[14px] text-white shadow-[0_4px_0_rgba(0,0,0,0.25)]',
+    'flex items-center justify-center rounded-xl text-white ',
     'transition-transform hover:-translate-y-0.5 active:translate-y-0',
     box,
   );
@@ -69,7 +69,7 @@ export function SocialLinks({ className, size = 'md', initialFacebookOpen }: Soc
             className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-poppins font-semibold text-popover-foreground transition-colors hover:bg-accent"
           >
             <span
-              className="flex size-7 shrink-0 items-center justify-center rounded-[10px] text-white"
+              className="flex size-7 shrink-0 items-center justify-center rounded-lg text-white"
               style={{ background: FACEBOOK_BG }}
             >
               <FaFacebookF className="size-3.5" />
@@ -84,7 +84,7 @@ export function SocialLinks({ className, size = 'md', initialFacebookOpen }: Soc
             className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-poppins font-semibold text-popover-foreground transition-colors hover:bg-accent"
           >
             <span
-              className="flex size-7 shrink-0 items-center justify-center rounded-[10px] text-white"
+              className="flex size-7 shrink-0 items-center justify-center rounded-lg text-white"
               style={{ background: FACEBOOK_BG }}
             >
               <Users className="size-3.5" />

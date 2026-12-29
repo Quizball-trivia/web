@@ -52,7 +52,7 @@ export function PartnerGameHost({ gameId, registry }: { gameId: PartnerGameId; r
   if (!opened) {
     return (
       <div className="mt-16 flex justify-center" aria-busy="true">
-        <span className="size-8 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+        <span className="size-8 animate-spin rounded-full border-2 border-line border-t-white" />
       </div>
     );
   }
@@ -81,7 +81,7 @@ function PartnerPlayResult({ gameId, play }: { gameId: PartnerGameId; play: Part
 
   return (
     <div className="mt-6 flex flex-col items-center gap-5 text-center">
-      <p className="font-poppins text-sm font-semibold uppercase tracking-wide text-white/60">{partnerGameTitle(gameId, partnerLocale)}</p>
+      <p className="font-poppins text-sm font-semibold text-white/70">{partnerGameTitle(gameId, partnerLocale)}</p>
       <PartnerPointsCount score={play.score} locale={partnerLocale} delayMs={200} className="text-5xl" />
       <p className="font-poppins text-sm text-white/70">{copy.pointsLabel}</p>
       <Link

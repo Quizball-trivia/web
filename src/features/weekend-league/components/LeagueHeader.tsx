@@ -102,7 +102,7 @@ export function LeagueHeader({
   const isQualified = qpQualified ?? clamped >= qpTarget;
 
   const ctaClass =
-    'flex h-11 w-full items-center justify-center gap-2 rounded-[10px] font-poppins text-[13px] font-black uppercase tracking-wide text-black transition-opacity hover:opacity-90';
+    'flex h-11 w-full items-center justify-center gap-2 rounded-lg font-poppins text-sm font-black text-black transition-opacity hover:opacity-90';
 
   // Once the qualifier is decided the card reports the outcome instead of QP
   // progress: brand-yellow when you're through, dark when you missed out.
@@ -110,7 +110,7 @@ export function LeagueHeader({
     const dark = !result.qualified;
     return (
       <header
-        className="relative overflow-visible rounded-[24px] border-2"
+        className="relative overflow-visible rounded-xl border-2"
         style={{
           backgroundColor: dark ? 'transparent' : colors.blue.brand,
           borderColor: dark ? 'rgba(255,255,255,0.12)' : 'transparent',
@@ -122,25 +122,25 @@ export function LeagueHeader({
             from={-160}
             landingRotate={-5}
             style={{ backgroundColor: '#FF6C0A' }}
-            className="whitespace-nowrap rounded-lg px-3 py-1.5 font-poppins text-sm font-black uppercase tracking-wide text-white shadow-[0_4px_14px_rgba(0,0,0,0.5)]"
+            className="whitespace-nowrap rounded-lg px-3 py-1.5 font-poppins text-sm font-black text-white"
           >
             {t(result.qualified ? 'weekendLeague.qBadge' : 'weekendLeague.missedBadge')}
           </DropInBadge>
         </div>
 
         <div className="px-5 pb-5 pt-7 text-center">
-          <div className="font-poppins text-[11px] font-black uppercase tracking-[0.28em] text-brand-gold">
+          <div className="font-poppins text-xs font-black text-brand-gold">
             {t('weekendLeague.kicker')}
           </div>
           <h1
-            className="mt-1.5 font-poppins text-[1.6rem] font-black uppercase leading-none text-white sm:text-3xl"
+            className="mt-1.5 font-poppins text-3xl font-black leading-none text-white sm:text-3xl"
             style={poppins}
           >
             {t('weekendLeague.promoTitle')}
           </h1>
 
           <div
-            className="mt-4 font-poppins text-2xl font-black uppercase text-white sm:text-3xl"
+            className="mt-4 font-poppins text-2xl font-black text-white sm:text-3xl"
             style={poppins}
           >
             {result.rank > 0
@@ -149,7 +149,7 @@ export function LeagueHeader({
                 })
               : t(result.qualified ? 'weekendLeague.qHeadlineNoRank' : 'weekendLeague.missedHeadlineNoRank')}
           </div>
-          <p className="mx-auto mt-2 max-w-sm font-poppins text-[14px] font-semibold leading-snug text-white/75">
+          <p className="mx-auto mt-2 max-w-sm font-poppins text-sm font-semibold leading-snug text-white/70">
             {t(result.qualified ? 'weekendLeague.qBody' : 'weekendLeague.missedBody', {
               cutoff: result.cutoff,
               when: formatStageWhen(milestones?.playoffs.targetMs ?? kickoff.finalMs, locale, timeZone),
@@ -159,7 +159,7 @@ export function LeagueHeader({
           {/* Countdown to Sunday — only meaningful if you're still in it. */}
           {result.qualified && milestones && (
             <div className="mt-4">
-              <div className="font-poppins text-[12px] font-black uppercase tracking-[0.16em] text-white/70">
+              <div className="font-poppins text-xs font-black text-white/70">
                 {t('weekendLeague.startsIn')}
               </div>
               <div className="mt-1.5 flex justify-center">
@@ -184,7 +184,7 @@ export function LeagueHeader({
 
   return (
     <motion.header
-      className="relative overflow-hidden rounded-[24px] border-2 border-brand-gold/25"
+      className="relative overflow-hidden rounded-xl border-2 border-brand-gold/25"
       initial={false}
       animate={{ backgroundColor: gold ? colors.gold.warm : colors.blue.brand }}
       transition={{ duration: 0.8, ease: 'easeInOut', delay: gold && vanishing ? 0.45 : 0 }}
@@ -216,14 +216,14 @@ export function LeagueHeader({
       <div className="relative flex flex-col items-center gap-5 p-5 text-center lg:p-6">
         {/* Identity */}
         <div className="min-w-0">
-          <div className={`font-poppins text-[11px] font-black uppercase tracking-[0.28em] transition-colors duration-700 ${gold ? 'text-black/55' : 'text-brand-gold'}`}>
+          <div className={`font-poppins text-xs font-black transition-colors duration-700 ${gold ? 'text-black/55' : 'text-brand-gold'}`}>
             {t('weekendLeague.kicker')}
           </div>
           <motion.h1
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className={`mt-2 font-poppins text-[1.75rem] font-black uppercase leading-none transition-colors duration-700 sm:text-4xl ${gold ? 'text-black/90' : 'text-white'}`}
+            className={`mt-2 font-poppins text-3xl font-black leading-none transition-colors duration-700 sm:text-4xl ${gold ? 'text-black/90' : 'text-white'}`}
             style={poppins}
           >
             {t('weekendLeague.promoTitle')}
@@ -239,10 +239,10 @@ export function LeagueHeader({
               transition={{ delay: vanishing ? 0.75 : 0, type: 'spring', stiffness: 260, damping: 15 }}
               className="flex flex-col items-center gap-2.5"
             >
-              <span className="flex size-16 items-center justify-center rounded-full bg-brand-green text-white shadow-[0_6px_18px_rgba(0,0,0,0.18)]">
+              <span className="flex size-16 items-center justify-center rounded-full bg-brand-green text-play-ink">
                 <Check className="size-9" strokeWidth={3.5} />
               </span>
-              <div className="font-poppins text-[22px] font-black uppercase tracking-[0.04em] text-black" style={poppins}>
+              <div className="font-poppins text-xl font-black text-black" style={poppins}>
                 {t('weekendLeague.joinedCta')}
               </div>
             </motion.div>
@@ -252,7 +252,7 @@ export function LeagueHeader({
                 <Ticket className="size-4" />
               </div>
               <div
-                className={`font-poppins text-[11px] font-black uppercase tracking-[0.16em] ${
+                className={`font-poppins text-xs font-black ${
                   isQualified ? 'text-brand-green-light' : 'text-brand-gold'
                 }`}
               >
@@ -272,7 +272,7 @@ export function LeagueHeader({
               >
                 <div className="mt-3 text-center font-poppins text-xl font-black text-white" style={poppins}>
                   <QpDrainNumber value={clamped} draining={vanishing} />
-                  <span className="text-sm font-bold text-white/60"> / {qpTarget.toLocaleString()} QP</span>
+                  <span className="text-sm font-bold text-white/70"> / {qpTarget.toLocaleString()} QP</span>
                 </div>
 
                 <div className="mt-2 flex items-center gap-2">
@@ -282,18 +282,18 @@ export function LeagueHeader({
                       initial={false}
                       animate={{
                         width: vanishing ? '0%' : `${pct}%`,
-                        backgroundColor: vanishing ? colors.gold.base : '#85E000',
+                        backgroundColor: vanishing ? colors.gold.base : '#4BC81E',
                       }}
                       transition={{ duration: vanishing ? 0.8 : 0.5, ease: 'easeInOut' }}
                     />
                   </div>
-                  <span className={`font-poppins text-[11px] font-black ${vanishing ? 'text-brand-gold' : 'text-brand-green-light'}`}>
+                  <span className={`font-poppins text-xs font-black ${vanishing ? 'text-brand-gold' : 'text-brand-green-light'}`}>
                     {vanishing ? '' : `${pct}%`}
                   </span>
                 </div>
 
                 {!isQualified && (
-                  <div className="mt-1.5 text-center font-poppins text-[11px] font-bold uppercase tracking-wide text-white/60">
+                  <div className="mt-1.5 text-center font-poppins text-xs font-bold text-white/70">
                     {/* Once entry closes, "N QP needed" is a lie for THIS week —
                         the target is no longer reachable. Say where the QP
                         actually goes instead (play-ranked stays: still the
@@ -321,7 +321,7 @@ export function LeagueHeader({
                 entry deadline passes the clock must move on to the qualifier —
                 otherwise it sits frozen on "starting now" for the ~26h between
                 entry close and kickoff (seen on prod 2026-08-14). */}
-            <div className={`text-center font-poppins text-[10px] font-black uppercase tracking-[0.16em] transition-colors duration-700 ${gold ? 'text-black/55' : 'text-white/60'}`}>
+            <div className={`text-center font-poppins text-xs font-black transition-colors duration-700 ${gold ? 'text-black/55' : 'text-white/70'}`}>
               {countingToEntry
                 ? t('weekendLeague.checkinOpensIn')
                 : t('weekendLeague.startsIn')}
@@ -352,7 +352,7 @@ export function LeagueHeader({
                 <button
                   type="button"
                   disabled
-                  className="flex h-11 w-full cursor-not-allowed items-center justify-center rounded-[10px] bg-white/10 font-poppins text-[13px] font-black uppercase tracking-wide text-white/40"
+                  className="flex h-11 w-full cursor-not-allowed items-center justify-center rounded-lg bg-line/50 font-poppins text-sm font-black text-white/50"
                 >
                   {t('weekendLeague.entryClosedTitle')}
                 </button>
@@ -372,7 +372,7 @@ export function LeagueHeader({
             </AnimatePresence>
 
             {registered != null && (
-              <div className={`mt-2.5 flex items-center justify-center gap-1.5 font-poppins text-[11px] font-semibold transition-colors duration-700 ${gold ? 'text-black/60' : 'text-white/60'}`}>
+              <div className={`mt-2.5 flex items-center justify-center gap-1.5 font-poppins text-xs font-semibold transition-colors duration-700 ${gold ? 'text-black/60' : 'text-white/70'}`}>
                 <Users className="size-3.5" />
                 {t('weekendLeague.playersEntered', { count: registered.toLocaleString() })}
               </div>

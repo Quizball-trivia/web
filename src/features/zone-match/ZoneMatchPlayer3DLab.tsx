@@ -130,14 +130,14 @@ export function ZoneMatchPlayer3DLab() {
 
   return (
     <div className="flex h-dvh bg-[#07111d] font-poppins text-white">
-      <aside className="flex w-[300px] shrink-0 flex-col gap-4 overflow-y-auto border-r border-white/10 p-4 text-sm">
+      <aside className="flex w-[300px] shrink-0 flex-col gap-4 overflow-y-auto border-r border-line p-4 text-sm">
         <div>
-          <h1 className="text-base font-bold uppercase">3D players · concept</h1>
-          <p className="mt-1 text-xs text-white/60">The avatar as a real 3D footballer. Drag to orbit, scroll to zoom.</p>
+          <h1 className="text-base font-bold">3D players · concept</h1>
+          <p className="mt-1 text-xs text-white/70">The avatar as a real 3D footballer. Drag to orbit, scroll to zoom.</p>
         </div>
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] uppercase text-white/50">Your jersey</span>
-          <select value={jersey} onChange={(e) => setJersey(e.target.value)} className="rounded-lg bg-white/10 px-2 py-1.5">
+          <span className="text-xs text-white/70">Your jersey</span>
+          <select value={jersey} onChange={(e) => setJersey(e.target.value)} className="rounded-lg bg-line/50 px-2 py-1.5">
             {JERSEY_PARTS.map((p) => (
               <option key={p.id} value={p.id} className="bg-neutral-900">
                 {p.name}
@@ -146,24 +146,24 @@ export function ZoneMatchPlayer3DLab() {
           </select>
         </label>
         <div className="flex flex-col gap-1">
-          <span className="text-[11px] uppercase text-white/50">Skin</span>
+          <span className="text-xs text-white/70">Skin</span>
           <div className="flex gap-1">
             {SKIN_PARTS.map((p) => (
-              <button key={p.id} type="button" onClick={() => setSkin(p.id)} className={cn('rounded-full px-2 py-1 text-xs', skin === p.id ? 'bg-white text-black' : 'bg-white/10')}>
+              <button key={p.id} type="button" onClick={() => setSkin(p.id)} className={cn('rounded-full px-2 py-1 text-xs', skin === p.id ? 'bg-white text-black' : 'bg-line/50')}>
                 {p.name}
               </button>
             ))}
           </div>
         </div>
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] uppercase text-white/50">Your hair (colour from the 2D art)</span>
+          <span className="text-xs text-white/70">Your hair (colour from the 2D art)</span>
           <select
             value={hairId}
             onChange={(e) => {
               setHairId(e.target.value);
               setHairStyle(undefined);
             }}
-            className="rounded-lg bg-white/10 px-2 py-1.5"
+            className="rounded-lg bg-line/50 px-2 py-1.5"
           >
             {HAIR_PARTS.map((p) => (
               <option key={p.id} value={p.id} className="bg-neutral-900">
@@ -177,7 +177,7 @@ export function ZoneMatchPlayer3DLab() {
                 key={h}
                 type="button"
                 onClick={() => setHairStyle(h)}
-                className={cn('rounded-full px-2 py-1 text-xs capitalize', (hairStyle ?? toonHairFor(hairId)) === h ? 'bg-white text-black' : 'bg-white/10')}
+                className={cn('rounded-full px-2 py-1 text-xs capitalize', (hairStyle ?? toonHairFor(hairId)) === h ? 'bg-white text-black' : 'bg-line/50')}
               >
                 {h}
               </button>
@@ -193,10 +193,10 @@ export function ZoneMatchPlayer3DLab() {
           if (!names.length) return null;
           return (
             <div key={g.label} className="flex flex-col gap-1">
-              <span className="text-[11px] uppercase text-white/50">{g.label}</span>
+              <span className="text-xs text-white/70">{g.label}</span>
               <div className="flex flex-wrap gap-1">
                 {names.map((n) => (
-                  <button key={n} type="button" onClick={() => setClip(n)} className={cn('rounded-full px-2 py-1 text-xs', clip === n ? 'bg-brand-yellow text-black' : 'bg-white/10 hover:bg-white/15')}>
+                  <button key={n} type="button" onClick={() => setClip(n)} className={cn('rounded-full px-2 py-1 text-xs', clip === n ? 'bg-white text-black' : 'bg-line/50 hover:bg-line/80')}>
                     {n.replace(/^(stance|strike|keeper|celebrate)_?/, '') || n}
                   </button>
                 ))}
@@ -220,22 +220,22 @@ export function ZoneMatchPlayer3DLab() {
           </Suspense>
           <Orbit />
         </Canvas>
-        <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center gap-[92px] text-xs font-bold uppercase text-white/70">
+        <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center gap-[92px] text-xs font-bold text-white/70">
           {seats.map((s) => (
             <span key={s.id}>{s.label}</span>
           ))}
         </div>
         <div className="absolute bottom-4 left-4 flex items-center gap-2">
-          <span className="text-xs uppercase text-white/50">Speed</span>
+          <span className="text-xs text-white/70">Speed</span>
           {SPEEDS.map((s) => (
-            <button key={s} type="button" onClick={() => setSpeed(s)} className={cn('rounded-full px-2 py-1 font-mono text-xs', speed === s ? 'bg-white text-black' : 'bg-white/10')}>
+            <button key={s} type="button" onClick={() => setSpeed(s)} className={cn('rounded-full px-2 py-1 font-mono text-xs', speed === s ? 'bg-white text-black' : 'bg-line/50')}>
               {s}×
             </button>
           ))}
-          <span className="ml-3 font-mono text-xs text-white/60">{clip}</span>
+          <span className="ml-3 font-mono text-xs text-white/70">{clip}</span>
         </div>
         <div className="absolute bottom-4 right-4 w-[150px] rounded-2xl bg-black/40 p-2">
-          <p className="mb-1 text-center text-[10px] uppercase text-white/50">2D avatar today</p>
+          <p className="mb-1 text-center text-xs text-white/70">2D avatar today</p>
           <AvatarFullBody customization={you} className="w-full" />
         </div>
       </main>

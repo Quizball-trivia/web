@@ -71,7 +71,7 @@ export const DAILY_CHALLENGE_VISUALS: Record<DailyChallengeType, ChallengeVisual
   missingXi: {
     icon: "\u{1F455}",
     iconToken: "users",
-    iconColorClass: "text-brand-blue",
+    iconColorClass: "text-info",
     iconBgColor: "bg-brand-blue/20",
   },
   passChain: {
@@ -83,7 +83,7 @@ export const DAILY_CHALLENGE_VISUALS: Record<DailyChallengeType, ChallengeVisual
   statSniper: {
     icon: "\u{1F3AF}",
     iconToken: "trendingUp",
-    iconColorClass: "text-brand-blue",
+    iconColorClass: "text-info",
     iconBgColor: "bg-brand-blue/20",
   },
   footballLogic: {

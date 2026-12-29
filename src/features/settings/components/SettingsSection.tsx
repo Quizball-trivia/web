@@ -18,11 +18,11 @@ export function SettingsSection({ title, icon, children, className }: SettingsSe
     >
       <div className="flex items-center gap-3">
         {icon && <div className="text-brand-cyan">{icon}</div>}
-        <h2 className="font-fun text-base font-black uppercase tracking-wide text-white">
+        <h2 className="font-fun text-base font-black text-white">
           {title}
         </h2>
       </div>
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-surface-page/72 shadow-[0_18px_48px_rgba(0,0,0,0.26)] backdrop-blur-xl divide-y divide-white/10">
+      <div className="overflow-hidden rounded-2xl bg-surface-page/72 backdrop-blur-xl divide-y divide-line">
         {children}
       </div>
     </div>

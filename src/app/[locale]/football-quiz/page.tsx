@@ -132,7 +132,7 @@ function QuizCard({
       </div>
       <div className="flex flex-1 items-center justify-between gap-4 bg-brand-blue p-5">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-yellow">{playFree}</p>
+          <p className="text-xs font-semibold text-brand-yellow">{playFree}</p>
           <h3 className="mt-1 text-lg font-semibold text-white">{page.breadcrumb_label || fallback?.breadcrumbLabel}</h3>
         </div>
         <ArrowRight className="size-5 shrink-0 text-brand-yellow transition-transform group-hover:translate-x-1" aria-hidden />
@@ -246,15 +246,15 @@ export default async function FootballQuizHubPage({ params }: { params: Promise<
 
       <main className="relative z-10">
         <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-cyan">{copy.eyebrow}</p>
-          <h1 className="mt-3 max-w-4xl text-balance text-4xl font-semibold leading-tight tracking-[-0.035em] sm:text-5xl lg:text-6xl">{copy.h1}</h1>
-          <p className="mt-5 max-w-2xl text-base font-medium leading-relaxed text-white/65 sm:text-lg">{copy.lede}</p>
+          <p className="text-xs font-semibold text-white/70">{copy.eyebrow}</p>
+          <h1 className="mt-3 max-w-4xl text-balance text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">{copy.h1}</h1>
+          <p className="mt-5 max-w-2xl text-base font-medium leading-relaxed text-white/70 sm:text-lg">{copy.lede}</p>
         </section>
 
         {popularPages.length > 0 ? (
           <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
-            <h2 className="text-2xl font-semibold sm:text-3xl">{copy.popularHeading}</h2>
-            <p className="mt-3 max-w-2xl font-medium leading-7 text-white/65">{copy.popularBody}</p>
+            <h2 className="text-2xl font-bold sm:text-3xl">{copy.popularHeading}</h2>
+            <p className="mt-3 max-w-2xl font-medium leading-7 text-white/70">{copy.popularBody}</p>
             <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {popularPages.map((page, index) => (
                 <QuizCard
@@ -272,7 +272,7 @@ export default async function FootballQuizHubPage({ params }: { params: Promise<
         <section className="mx-auto max-w-7xl space-y-14 px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8">
           {groups.map((group) => (
             <div key={group.category}>
-              <h2 className="text-2xl font-semibold sm:text-3xl">{copy.groups[group.category]}</h2>
+              <h2 className="text-2xl font-bold sm:text-3xl">{copy.groups[group.category]}</h2>
               <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {group.pages.map((page) => (
                   <QuizCard key={page.slug} page={page} locale={locale} playFree={copy.playFree} />
@@ -284,14 +284,14 @@ export default async function FootballQuizHubPage({ params }: { params: Promise<
 
         <section className="mx-auto grid max-w-7xl gap-10 px-4 pb-20 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div>
-            <h2 className="text-2xl font-semibold">{copy.checkedHeading}</h2>
-            <p className="mt-4 font-medium leading-7 text-white/65">{copy.checkedBody}</p>
-            <Link href={`/${locale}/editorial-methodology`} className="mt-4 inline-flex items-center gap-2 font-semibold text-brand-cyan hover:underline">
+            <h2 className="text-2xl font-bold">{copy.checkedHeading}</h2>
+            <p className="mt-4 font-medium leading-7 text-white/70">{copy.checkedBody}</p>
+            <Link href={`/${locale}/editorial-methodology`} className="mt-4 inline-flex items-center gap-2 font-semibold text-white/70 hover:underline">
               {copy.methodologyLink}
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
-          <div><h2 className="flex items-center gap-3 text-2xl font-semibold"><Swords className="size-6 text-brand-yellow" aria-hidden />{copy.rankedHeading}</h2><p className="mt-4 font-medium leading-7 text-white/65">{copy.rankedBody}</p></div>
+          <div><h2 className="flex items-center gap-3 text-2xl font-bold"><Swords className="size-6 text-brand-yellow" aria-hidden />{copy.rankedHeading}</h2><p className="mt-4 font-medium leading-7 text-white/70">{copy.rankedBody}</p></div>
         </section>
       </main>
     </div>

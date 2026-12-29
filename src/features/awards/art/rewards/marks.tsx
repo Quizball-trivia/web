@@ -209,7 +209,7 @@ export function NoZeroZero({ look, name, className }: { look: AvatarCustomizatio
   return (
     <div className={cn('relative w-40', className)} style={{ containerType: 'inline-size' }} data-no-00>
       <HoloSticker look={look} name={name} tilt={-0.25} className="!w-full" />
-      <span className="pointer-events-none absolute bottom-[19%] right-[4%] font-poppins text-[34cqw] font-black leading-none tracking-[-0.04em] text-white" style={{ WebkitTextStroke: '1.6cqw #111' }} aria-hidden>
+      <span className="pointer-events-none absolute bottom-[19%] right-[4%] font-poppins text-[34cqw] font-black leading-none text-white" style={{ WebkitTextStroke: '1.6cqw #111' }} aria-hidden>
         00
       </span>
       <svg viewBox="0 0 40 40" className="pointer-events-none absolute right-0 top-0 w-[30%]" aria-hidden>

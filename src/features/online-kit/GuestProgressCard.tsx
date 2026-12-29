@@ -89,13 +89,13 @@ export function GuestProgressCard({ locale, className, onBlocked, requireConfirm
   }, []);
 
   if (state.kind === "none") return null;
-  const shell = "rounded-2xl border border-brand-yellow/60 bg-brand-yellow/10 px-4 py-3 text-center";
-  const link = "min-h-8 font-poppins text-[12px] font-bold text-white/70 underline-offset-4 hover:text-white hover:underline disabled:opacity-50";
+  const shell = "rounded-2xl border border-raised bg-raised px-4 py-3 text-center";
+  const link = "min-h-8 font-poppins text-xs font-bold text-white/70 underline-offset-4 hover:text-white hover:underline disabled:opacity-50";
   if (state.kind === "loading") {
     if (!slow) return null;
     return (
       <div className={className} data-guest-progress="loading">
-        <p className={`${shell} flex items-center justify-center gap-2 font-poppins text-[13px] font-semibold text-white/85`} aria-live="polite">
+        <p className={`${shell} flex items-center justify-center gap-2 font-poppins text-sm font-semibold text-white`} aria-live="polite">
           <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />{c.checking}
         </p>
       </div>
@@ -105,7 +105,7 @@ export function GuestProgressCard({ locale, className, onBlocked, requireConfirm
     return (
       <div className={className} data-guest-progress="failed">
         <div className={shell} role="alert">
-          <p className="font-poppins text-[13px] font-semibold text-white">{c.failed}</p>
+          <p className="font-poppins text-sm font-semibold text-white">{c.failed}</p>
           <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-5">
             <button type="button" disabled={busy} className={link} data-guest-progress-retry
               onClick={() => { setState({ kind: "loading", token: state.token }); setAttempt((n) => n + 1); }}>{c.retry}</button>
@@ -126,12 +126,12 @@ export function GuestProgressCard({ locale, className, onBlocked, requireConfirm
       <div className={shell}>
         {needsConfirmation ? (
           <>
-            {parts.length > 0 && <p className="font-poppins text-[13px] font-black text-brand-yellow">{parts.join(" · ")}</p>}
-            <button type="button" disabled={busy} className="mx-auto mt-2 block min-h-10 rounded-full bg-brand-yellow px-4 text-sm font-bold text-black disabled:opacity-50"
+            {parts.length > 0 && <p className="font-poppins text-sm font-black text-brand-yellow">{parts.join(" · ")}</p>}
+            <button type="button" disabled={busy} className="mx-auto mt-2 block min-h-10 rounded-xl bg-brand-yellow px-4 text-sm font-bold text-black disabled:opacity-50"
               onClick={() => setConfirmedToken(state.token)}>{c.title}</button>
           </>
         ) : (
-          <p className="font-poppins text-[13px] font-semibold text-white">{c.title}{parts.length > 0 && <>: <span className="font-black text-brand-yellow">{parts.join(" · ")}</span></>}</p>
+          <p className="font-poppins text-sm font-semibold text-white">{c.title}{parts.length > 0 && <>: <span className="font-black text-brand-yellow">{parts.join(" · ")}</span></>}</p>
         )}
         <button type="button" data-guest-progress-skip disabled={busy} className={`mt-1.5 ${link}`} onClick={() => decline(state.token, true)}>{c.skip}</button>
       </div>

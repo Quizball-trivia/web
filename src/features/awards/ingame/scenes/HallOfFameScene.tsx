@@ -35,18 +35,18 @@ function Trophy({ id, className }: { id: HonourId; className: string }) {
 }
 
 function Heading({ children }: { children: ReactNode }) {
-  return <p className="mb-2 mt-6 text-sm font-black uppercase tracking-[0.08em]">{children}</p>;
+  return <p className="mb-2 mt-6 text-sm font-black">{children}</p>;
 }
 
 /** One result: the trophy, what it is, who won it and why. */
 function ResultRow({ trophy, label, name, why, face }: { trophy: ReactNode; label: string; name: ReactNode; why: string; face?: ReactNode }) {
   return (
-    <li className="flex items-center gap-3 rounded-2xl bg-white/[0.05] px-3 py-2">
+    <li className="flex items-center gap-3 rounded-2xl bg-line/30 px-3 py-2">
       <span className="flex h-14 w-10 shrink-0 items-end justify-center">{trophy}</span>
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: GOLD.light }}>{label}</p>
+        <p className="text-xs font-black" style={{ color: GOLD.light }}>{label}</p>
         <div className="truncate text-sm font-extrabold">{name}</div>
-        <p className="text-[11px] text-white/55">{why}</p>
+        <p className="text-xs text-white/70">{why}</p>
       </div>
       {face}
     </li>
@@ -56,10 +56,10 @@ function ResultRow({ trophy, label, name, why, face }: { trophy: ReactNode; labe
 function Pitch() {
   return (
     <div className="relative overflow-hidden rounded-2xl bg-[#2c8a3e] px-2 py-3" data-hof-formation>
-      <div className="pointer-events-none absolute inset-2 rounded-lg border-2 border-white/35" />
-      <div className="pointer-events-none absolute inset-x-2 top-1/2 h-0.5 bg-white/35" />
-      <div className="pointer-events-none absolute left-1/2 top-1/2 size-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/35" />
-      <div className="pointer-events-none absolute bottom-2 left-1/2 h-8 w-28 -translate-x-1/2 border-2 border-b-0 border-white/35" />
+      <div className="pointer-events-none absolute inset-2 rounded-lg border-2 border-line" />
+      <div className="pointer-events-none absolute inset-x-2 top-1/2 h-0.5 bg-line/80" />
+      <div className="pointer-events-none absolute left-1/2 top-1/2 size-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-line" />
+      <div className="pointer-events-none absolute bottom-2 left-1/2 h-8 w-28 -translate-x-1/2 border-2 border-b-0 border-line" />
       <div className="relative flex flex-col gap-3">
         {LINES.map((line, i) => (
           <div key={i} className="flex justify-around">
@@ -82,7 +82,7 @@ export function HallOfFameScene({ on }: { on: boolean }) {
   if (!on) {
     return (
       <Phone height={300} className="grid place-items-center bg-surface-page-alt">
-        <p className="max-w-[260px] text-center text-sm text-white/60">Without honours there is no Hall of Fame: a season ends and its best players are only a line in the leaderboard archive.</p>
+        <p className="max-w-[260px] text-center text-sm text-white/70">Without honours there is no Hall of Fame: a season ends and its best players are only a line in the leaderboard archive.</p>
       </Phone>
     );
   }
@@ -94,12 +94,12 @@ export function HallOfFameScene({ on }: { on: boolean }) {
           <Landmark className="size-6" style={{ color: GOLD.base }} />
           <div>
             <p className="text-xl font-black leading-tight">Hall of Fame</p>
-            <p className="text-[11px] font-semibold text-white/55">Every season&rsquo;s results, engraved and kept for ever</p>
+            <p className="text-xs font-semibold text-white/70">Every season&rsquo;s results, engraved and kept for ever</p>
           </div>
         </header>
         <div className="mt-3 flex gap-1.5">
-          <span className="rounded-full bg-white px-3 py-1 text-xs font-extrabold uppercase text-surface-page">Season 3</span>
-          <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-extrabold uppercase text-white/55">Season 4 · in play</span>
+          <span className="rounded-full bg-white px-3 py-1 text-xs font-extrabold text-surface-page">Season 3</span>
+          <span className="rounded-full bg-line/50 px-3 py-1 text-xs font-extrabold text-white/70">Season 4 · in play</span>
         </div>
 
         <div className="mt-5 flex items-end justify-center gap-2" data-hof-podium>
@@ -109,8 +109,8 @@ export function HallOfFameScene({ on }: { on: boolean }) {
               <HoldingGoldenBall look={p.look} mode={id === 'golden-ball' ? 'lift' : 'chest'} metal={BALL_METAL[id]} className={id === 'golden-ball' ? 'w-[80px]' : 'w-[66px]'} />
               <div className="mt-1 flex w-full flex-col items-center rounded-t-lg pt-1.5" style={{ height: h + 34, background: color }}>
                 <span className="grid size-7 place-items-center rounded-full bg-[#14213D]"><HonourIcon honour={{ id }} size={20} /></span>
-                <span className="mt-0.5 max-w-[96%] truncate text-[11px] font-black text-[#14213D]">{p.name}</span>
-                <span className="text-[9px] font-bold uppercase text-[#14213D]/75">{label}</span>
+                <span className="mt-0.5 max-w-[96%] truncate text-xs font-black text-[#14213D]">{p.name}</span>
+                <span className="text-[9px] font-bold text-[#14213D]/75">{label}</span>
               </div>
             </div>
           ))}
@@ -121,8 +121,8 @@ export function HallOfFameScene({ on }: { on: boolean }) {
           {SEASON_CUPS.map(({ game, person }) => (
             <li key={game} className="flex min-w-0 flex-col items-center text-center">
               <SeasonCupTrophy metal="gold" plate={game} className="h-14 w-auto" title={`${game} Season Cup`} />
-              <span className="mt-1 line-clamp-2 text-[9px] font-bold uppercase leading-tight text-white/55">{game}</span>
-              <span className="max-w-full truncate text-[10px] font-extrabold">{person.name}</span>
+              <span className="mt-1 line-clamp-2 text-[9px] font-bold leading-tight text-white/70">{game}</span>
+              <span className="max-w-full truncate text-xs font-extrabold">{person.name}</span>
             </li>
           ))}
         </ul>
@@ -157,7 +157,7 @@ export function HallOfFameScene({ on }: { on: boolean }) {
 
         <div className="mb-2 mt-6 flex items-center gap-2">
           <Trophy id="team-of-season" className="h-10 w-auto" />
-          <p className="text-sm font-black uppercase tracking-[0.08em]">Team of the Season</p>
+          <p className="text-sm font-black">Team of the Season</p>
         </div>
         <Pitch />
 
@@ -166,11 +166,11 @@ export function HallOfFameScene({ on }: { on: boolean }) {
           <SuperGoldenBallTrophy metal="gold" plate="S3–S6" className="h-16 w-auto shrink-0 opacity-60" title="Ball of the Era" />
           <div className="min-w-0">
             <p className="text-sm font-extrabold">Ball of the Era · S3–S6</p>
-            <p className="text-[11px] text-white/60">Decided at the close of S6, for the best total over four seasons, and only if they won a Golden Ball in them.</p>
+            <p className="text-xs text-white/70">Decided at the close of S6, for the best total over four seasons, and only if they won a Golden Ball in them.</p>
           </div>
         </div>
 
-        <p className="mt-4 pb-5 text-center text-[11px] text-white/45">Results only. What players completed during S3 (GOATs, Treble, Grand Slam…) is on their profiles. A winner can leave this page.</p>
+        <p className="mt-4 pb-5 text-center text-xs text-white/50">Results only. What players completed during S3 (GOATs, Treble, Grand Slam…) is on their profiles. A winner can leave this page.</p>
       </div>
     </Phone>
   );

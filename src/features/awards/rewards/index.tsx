@@ -58,28 +58,28 @@ export function RewardsTab() {
     <FixedLocaleProvider locale="en">
       <div className="mx-auto max-w-[980px] px-4 pb-16 pt-5 md:px-6" data-rewards-tab>
         <header className="max-w-[640px]">
-          <h1 className="text-[22px] font-extrabold uppercase leading-tight">Season 3 rewards</h1>
-          <p className="mt-1 text-[13px] leading-snug text-white/60">
+          <h1 className="text-xl font-extrabold leading-tight">Season 3 rewards</h1>
+          <p className="mt-1 text-sm leading-snug text-white/70">
             What you can complete during the season, family by family, and exactly what each one gives you. Everything here unlocks the moment you finish it. Results come after, at the season close.
           </p>
         </header>
-        <div className="mt-4 inline-flex rounded-full bg-white/10 p-0.5" role="group" aria-label="Reward set" data-rewards-view>
+        <div className="mt-4 inline-flex rounded-full bg-line/50 p-0.5" role="group" aria-label="Reward set" data-rewards-view>
           {(['current', 'v3'] as const).map((v) => (
-            <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v} className={cn('rounded-full px-4 py-1.5 text-[11px] font-extrabold uppercase', view === v ? 'bg-white text-[#0E1B3D]' : 'text-white/70')} data-view={v}>
+            <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v} className={cn('rounded-full px-4 py-1.5 text-xs font-extrabold ', view === v ? 'bg-white text-[#0E1B3D]' : 'text-white/70')} data-view={v}>
               {v === 'current' ? 'Current' : PROPOSAL_NAME}
             </button>
           ))}
         </div>
         {v3 && (
-          <div className="mt-3 rounded-[14px] border-2 border-dashed border-[#FFB547]/70 bg-[#FFB547]/[0.08] px-3 py-2.5" data-v3-banner>
-            <p className="text-[12px] font-black uppercase tracking-[0.12em] text-[#FFB547]">Proposal, not decided</p>
-            <p className="mt-0.5 text-[12px] leading-snug text-white/75">One hero reward per award, each in a different slot, so a stacked player looks unmistakably different. One completion frame (The Last Space). The game still runs today’s set.</p>
+          <div className="mt-3 rounded-xl border-2 border-dashed border-[#FFB547]/70 bg-[#FFB547]/[0.08] px-3 py-2.5" data-v3-banner>
+            <p className="text-xs font-black text-[#FFB547]">Proposal, not decided</p>
+            <p className="mt-0.5 text-xs leading-snug text-white/70">One hero reward per award, each in a different slot, so a stacked player looks unmistakably different. One completion frame (The Last Space). The game still runs today’s set.</p>
           </div>
         )}
         {FAMILIES.map((f) => (
           <section key={f.id} className="mt-7" data-reward-family={f.id}>
-            <h2 className="text-[13px] font-extrabold uppercase tracking-[0.14em]">{f.name}</h2>
-            <p className="mb-2.5 mt-0.5 text-[11px] text-white/50">{f.line}</p>
+            <h2 className="text-sm font-extrabold">{f.name}</h2>
+            <p className="mb-2.5 mt-0.5 text-xs text-white/70">{f.line}</p>
             <div className="space-y-2">
               {f.ids.map((id, i) => (
                 <div key={id}>
@@ -89,7 +89,7 @@ export function RewardsTab() {
                       id,
                       id === 'goat' ? <Head award={awardById(`goat-${GOAT_GAMES[0]!.id}`)!} title="GOAT in a game · ×10" how="Reach GOAT rank in a game's ranked (each of the 10 games, on its own)" /> : <Head award={awardById(id)!} milestone={awardById(id)!.milestone} />,
                       you,
-                    ) ?? <p className="rounded-[12px] bg-white/[0.03] px-3 py-2 text-[11px] text-white/50">{awardById(id)!.name}: a milestone on the way to Full Cabinet, unchanged.</p>
+                    ) ?? <p className="rounded-xl bg-line/30 px-3 py-2 text-xs text-white/70">{awardById(id)!.name}: a milestone on the way to Full Cabinet, unchanged.</p>
                   ) : id === 'goat' ? (
                     <GoatRow you={you} page={page} onPlay={run} />
                   ) : (
@@ -112,7 +112,7 @@ export function RewardsTab() {
 
 function Then() {
   return (
-    <div className="flex items-center gap-1.5 py-0.5 pl-4 text-[10px] font-bold uppercase tracking-[0.16em] text-white/35" aria-hidden>
+    <div className="flex items-center gap-1.5 py-0.5 pl-4 text-xs font-bold text-white/50" aria-hidden>
       <ArrowRight className="size-3 rotate-90" /> then
     </div>
   );
@@ -120,7 +120,7 @@ function Then() {
 
 function Card({ children, data }: { children: ReactNode; data: string }) {
   return (
-    <article className="rounded-[16px] bg-white/[0.05] p-3 md:p-4" data-reward-award={data}>
+    <article className="rounded-xl bg-line/30 p-3 md:p-4" data-reward-award={data}>
       {children}
     </article>
   );
@@ -130,11 +130,11 @@ function Head({ award, title, how, milestone }: { award: AwardDef; title?: strin
   return (
     <div className="min-w-0">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="text-[16px] font-extrabold uppercase leading-tight">{title ?? award.name}</h3>
-        {milestone && <span className="rounded-full border border-white/25 px-2 py-px text-[9px] font-bold uppercase text-white/60" data-milestone>Milestone · not an award</span>}
+        <h3 className="text-base font-extrabold leading-tight">{title ?? award.name}</h3>
+        {milestone && <span className="rounded-full border border-line px-2 py-px text-[9px] font-bold text-white/70" data-milestone>Milestone · not an award</span>}
       </div>
-      <p className="mt-1 text-[13px] font-semibold leading-snug text-white/85" data-requirement>{how ?? award.how}</p>
-      <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-white/45">
+      <p className="mt-1 text-sm font-semibold leading-snug text-white" data-requirement>{how ?? award.how}</p>
+      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-white/50">
         <RarityDot rarity={award.rarity} inline />
         Usually {award.perSeason} {award.perSeason === '1' ? 'player' : 'players'} a season
       </p>
@@ -146,11 +146,11 @@ function Actions({ award, onPlay, label = 'Play unlock' }: { award: AwardDef; on
   const cloth = award.id in COMPLETION_ART;
   return (
     <div className="mt-3 flex flex-wrap gap-2">
-      <button type="button" onClick={() => onPlay({ kind: 'completion', award })} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand-yellow px-4 text-[11px] font-bold uppercase tracking-wide text-[#0E1B3D]" data-reward-play={award.id}>
+      <button type="button" onClick={() => onPlay({ kind: 'completion', award })} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-yellow px-4 text-xs font-bold text-[#0E1B3D]" data-reward-play={award.id}>
         <PlayIcon className="size-3.5" strokeWidth={2.5} /> {label}
       </button>
       {cloth && (
-        <a href={`?tab=everywhere&frame=completion:${award.id}`} className="inline-flex h-9 items-center rounded-full bg-white/10 px-4 text-[11px] font-bold uppercase tracking-wide hover:bg-white/15" data-reward-frame-link={award.id}>
+        <a href={`?tab=everywhere&frame=completion:${award.id}`} className="inline-flex h-9 items-center rounded-full bg-line/50 px-4 text-xs font-bold hover:bg-line/80" data-reward-frame-link={award.id}>
           See frame everywhere
         </a>
       )}
@@ -166,11 +166,11 @@ function AwardRow({ award, you, page, onPlay }: { award: AwardDef; you: You; pag
       <Head award={award} milestone={award.milestone} />
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {spec.rewards.map((r) => (
-          <li key={r.name} className="flex items-center gap-3 rounded-[12px] bg-black/20 py-2 pl-2 pr-3" data-reward-item={r.name}>
-            <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[10px] bg-white/[0.04] [&>*]:scale-[1.15]">{r.icon}</span>
+          <li key={r.name} className="flex items-center gap-3 rounded-xl bg-black/20 py-2 pl-2 pr-3" data-reward-item={r.name}>
+            <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-line/30 [&>*]:scale-[1.15]">{r.icon}</span>
             <span className="min-w-0">
-              <span className="block text-[12.5px] font-extrabold uppercase leading-tight">{r.name}</span>
-              <span className="mt-0.5 block text-[11px] leading-snug text-white/55">{r.where}</span>
+              <span className="block text-xs font-extrabold leading-tight">{r.name}</span>
+              <span className="mt-0.5 block text-xs leading-snug text-white/70">{r.where}</span>
             </span>
           </li>
         ))}
@@ -187,19 +187,19 @@ function GoatRow({ you, page, onPlay }: { you: You; page: AlbumPage | null; onPl
   return (
     <Card data="goat">
       <Head award={first} title="GOAT in a game · ×10" how="Reach GOAT rank in a game's ranked (each of the 10 games, on its own)" />
-      <p className="mt-2 text-[11px] leading-snug text-white/55">Each gives that game’s golden item · {where}</p>
+      <p className="mt-2 text-xs leading-snug text-white/70">Each gives that game’s golden item · {where}</p>
       <ul className="mt-2.5 grid grid-cols-5 gap-1.5 sm:grid-cols-10">
         {GOAT_GAMES.map((g) => (
           <li key={g.id}>
             <button type="button" onClick={() => onPlay({ kind: 'completion', award: awardById(`goat-${g.id}`)! })} title={`${g.name} · ${g.item}`}
-              className="flex w-full flex-col items-center gap-1 rounded-[10px] bg-black/20 p-1.5 hover:bg-white/[0.08]" data-goat-item={g.id}>
-              <span className="grid aspect-square w-full place-items-center rounded-[8px] bg-[#E4B43C] p-[14%]"><GameItem game={g.id} /></span>
-              <span className="w-full truncate text-center text-[8.5px] font-bold uppercase leading-tight text-white/70">{g.name}</span>
+              className="flex w-full flex-col items-center gap-1 rounded-lg bg-black/20 p-1.5 hover:bg-line/50" data-goat-item={g.id}>
+              <span className="grid aspect-square w-full place-items-center rounded-lg bg-[#E4B43C] p-[14%]"><GameItem game={g.id} /></span>
+              <span className="w-full truncate text-center text-[8.5px] font-bold leading-tight text-white/70">{g.name}</span>
             </button>
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-[10.5px] text-white/40">Tap an item to play that game’s unlock.</p>
+      <p className="mt-2 text-xs text-white/50">Tap an item to play that game’s unlock.</p>
     </Card>
   );
 }
@@ -207,20 +207,20 @@ function GoatRow({ you, page, onPlay }: { you: You; page: AlbumPage | null; onPl
 /** Results: given once at the season close (the era every 4th season), metal trophies, then the unlock card. */
 function Results({ onPlay }: { onPlay: (p: Play) => void }) {
   return (
-    <section className="mt-10 rounded-[18px] border border-[#D4AF37]/30 bg-[#D4AF37]/[0.04] p-3 md:p-4" data-reward-results>
-      <h2 className="text-[13px] font-extrabold uppercase tracking-[0.14em] text-[#E9C85B]">After the season: results</h2>
-      <p className="mb-3 mt-0.5 text-[11px] text-white/50">Decided once from the final standings and handed over at the Awards Night. Not completions: only the best get them.</p>
+    <section className="mt-10 rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/[0.04] p-3 md:p-4" data-reward-results>
+      <h2 className="text-sm font-extrabold text-[#E9C85B]">After the season: results</h2>
+      <p className="mb-3 mt-0.5 text-xs text-white/70">Decided once from the final standings and handed over at the Awards Night. Not completions: only the best get them.</p>
       <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {RESULTS.map((a) => (
           <li key={a.id}>
-            <button type="button" onClick={() => onPlay({ kind: 'result', award: a })} className="flex w-full items-center gap-3 rounded-[12px] bg-white/[0.05] p-2 text-left hover:bg-white/[0.09]" data-result={a.id}>
-              <span className={cn('grid size-14 shrink-0 place-items-center rounded-[10px] bg-[#0E1B3D] p-1.5')}><AwardIcon award={a} /></span>
+            <button type="button" onClick={() => onPlay({ kind: 'result', award: a })} className="flex w-full items-center gap-3 rounded-xl bg-line/30 p-2 text-left hover:bg-line/50" data-result={a.id}>
+              <span className={cn('grid size-14 shrink-0 place-items-center rounded-lg bg-[#0E1B3D] p-1.5')}><AwardIcon award={a} /></span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12.5px] font-extrabold uppercase">{a.name}</span>
-                <span className="line-clamp-2 block text-[11px] leading-snug text-white/60">{a.how}</span>
-                <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-wide text-white/40">{a.perSeason === '1' ? 'One player' : `${a.perSeason} players`}{a.when === 'era' ? ' · every 4 seasons' : ''}</span>
+                <span className="block truncate text-xs font-extrabold">{a.name}</span>
+                <span className="line-clamp-2 block text-xs leading-snug text-white/70">{a.how}</span>
+                <span className="mt-0.5 block text-xs font-bold text-white/50">{a.perSeason === '1' ? 'One player' : `${a.perSeason} players`}{a.when === 'era' ? ' · every 4 seasons' : ''}</span>
               </span>
-              <PlayIcon className="size-4 shrink-0 text-white/50" />
+              <PlayIcon className="size-4 shrink-0 text-white/70" />
             </button>
           </li>
         ))}

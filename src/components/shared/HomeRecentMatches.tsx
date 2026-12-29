@@ -15,7 +15,7 @@ const rowBorder = (result: string) => {
 };
 
 const rpPillTone = (result: string) => {
-  if (result === 'win') return 'bg-brand-green-deep text-white';
+  if (result === 'win') return 'bg-brand-green-deep text-play-ink';
   if (result === 'loss') return 'bg-brand-red-rust text-white';
   return 'bg-brand-slate-deep text-white';
 };
@@ -89,13 +89,13 @@ export function HomeRecentMatches({ collapsedOnly = false }: HomeRecentMatchesPr
     <div className="font-fun">
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
-        <h2 className="font-poppins text-base text-white uppercase">
+        <h2 className="font-poppins text-base text-white">
           {t('recentMatches.title')}
         </h2>
         <button
           type="button"
           onClick={() => router.push('/profile')}
-          className="font-poppins flex items-center justify-center w-[120px] h-[40px] rounded-xl border-2 border-brand-green-light text-xs text-white uppercase tracking-wide hover:bg-brand-green-light/10 transition-colors"
+          className="font-poppins flex items-center justify-center w-[120px] h-[40px] rounded-xl border-2 border-brand-green-light text-xs text-white hover:bg-brand-green-light/10 transition-colors"
         >
           {t('common.viewAll')}
         </button>
@@ -128,7 +128,7 @@ export function HomeRecentMatches({ collapsedOnly = false }: HomeRecentMatchesPr
           <div
             key={match.id}
             {...nav.handlers}
-            className={`flex items-center gap-3 rounded-[16px] min-h-[76px] md:min-h-[82px] px-4 md:px-5 border-2 bg-surface-row-deep ${rowBorder(match.result)} ${nav.className}`}
+            className={`flex items-center gap-3 rounded-xl min-h-[76px] md:min-h-[82px] px-4 md:px-5 border-2 bg-surface-row-deep ${rowBorder(match.result)} ${nav.className}`}
           >
             {/* Avatar — rank frame using the opponent's real tier; falls back to
                 a neutral frame until the backend supplies opponent.tier. */}
@@ -141,20 +141,20 @@ export function HomeRecentMatches({ collapsedOnly = false }: HomeRecentMatchesPr
 
             {/* Info */}
             <div className="min-w-0 flex-1">
-              <div className="font-poppins text-[12px] md:text-[14px] font-semibold leading-none text-white uppercase truncate">
+              <div className="font-poppins text-xs md:text-sm font-semibold leading-none text-white truncate">
                 {match.isAuction && match.opponents.length > 0
                   ? t('recentMatches.vs', { opponent: match.opponents.map((o) => o.username).join(', ') })
                   : t('recentMatches.vs', { opponent: match.opponent })}
               </div>
               {/* Mode label — larger, with a mode icon (trophy / gavel). */}
-              <div className="mt-1.5 flex items-center gap-1.5 font-poppins text-[11px] md:text-[12px] font-bold leading-none tracking-[0.06em] text-white/85 uppercase">
+              <div className="mt-1.5 flex items-center gap-1.5 font-poppins text-xs md:text-xs font-bold leading-none text-white">
                 {match.isAuction ? (
                   <Gavel className="size-3.5 text-brand-yellow" />
                 ) : match.competition !== 'friendly' ? (
                   <Trophy className="size-3.5 text-brand-yellow" />
                 ) : null}
                 <span>{match.modeLabel}</span>
-                <span className="text-white/40">· {match.time}</span>
+                <span className="text-white/50">· {match.time}</span>
               </div>
             </div>
 
@@ -163,7 +163,7 @@ export function HomeRecentMatches({ collapsedOnly = false }: HomeRecentMatchesPr
               {/* Auction has no score/RP — show finishing placement ("1st of 3"). */}
               {match.isAuction ? (
                 <span
-                  className={`rounded-[8px] px-3 py-2 font-poppins text-[12px] md:text-[13px] font-black uppercase leading-none tabular-nums ${rpPillTone(match.result)}`}
+                  className={`rounded-lg px-3 py-2 font-poppins text-xs md:text-sm font-black leading-none tabular-nums ${rpPillTone(match.result)}`}
                 >
                   {match.placement
                     ? t('recentMatches.placementOf', {
@@ -173,30 +173,30 @@ export function HomeRecentMatches({ collapsedOnly = false }: HomeRecentMatchesPr
                     : '—'}
                 </span>
               ) : match.competition === 'placement' ? (
-                <span className="rounded-[8px] bg-white/10 px-3 py-2 font-poppins text-[10px] md:text-[11px] font-semibold uppercase leading-none text-white/70">
+                <span className="rounded-lg bg-line/50 px-3 py-2 font-poppins text-xs md:text-xs font-semibold leading-none text-white/70">
                   {t('recentMatches.placementMatch')}
                 </span>
               ) : match.competition !== 'friendly' && match.rpDelta !== null ? (
-                <span className={`rounded-[8px] px-3 py-2 font-poppins text-[10px] md:text-[11px] font-semibold leading-none tabular-nums ${rpPillTone(match.result)}`}>
+                <span className={`rounded-lg px-3 py-2 font-poppins text-xs md:text-xs font-semibold leading-none tabular-nums ${rpPillTone(match.result)}`}>
                   {match.rpDelta >= 0 ? '+' : ''}{match.rpDelta} RP
                 </span>
               ) : null}
               {/* Score (goals / points) — not shown for auction, which uses placement. */}
               {!match.isAuction && (
                 <div className="flex items-center gap-1.5">
-                  <span className="font-poppins text-[20px] md:text-[22px] font-semibold leading-none text-white tabular-nums">
+                  <span className="font-poppins text-xl md:text-xl font-bold leading-none text-white tabular-nums">
                     {match.score}
                   </span>
                   {match.scoreSuffix && (
-                    <span className="font-poppins text-[10px] md:text-[11px] font-medium text-white/70">
+                    <span className="font-poppins text-xs md:text-xs font-medium text-white/70">
                       {match.scoreSuffix}
                     </span>
                   )}
                   {match.scoreBadge && (
-                    <span className={`rounded-[8px] px-2 py-1 font-poppins text-[9px] md:text-[10px] font-semibold uppercase ${
+                    <span className={`rounded-lg px-2 py-1 font-poppins text-xs md:text-xs font-semibold ${
                       match.scoreBadgeVariant === 'red'
                         ? 'bg-brand-red-rust-deep text-brand-red-light'
-                        : 'bg-white/10 text-white/70'
+                        : 'bg-line/50 text-white/70'
                     }`}>
                       {match.scoreBadge}
                     </span>
@@ -214,7 +214,7 @@ export function HomeRecentMatches({ collapsedOnly = false }: HomeRecentMatchesPr
             <button
               type="button"
               onClick={() => setIsExpanded((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-brand-slate transition-colors hover:bg-white/[0.06] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full bg-line/30 px-4 py-1.5 text-xs font-bold text-brand-slate transition-colors hover:bg-line/30 hover:text-white"
             >
               {isExpanded ? (
                 <>

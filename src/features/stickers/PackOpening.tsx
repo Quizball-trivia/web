@@ -105,17 +105,17 @@ export function PackOpening({ grant, queue = [], onClose }: { grant: StickerGran
       role="dialog" aria-modal="true" aria-label={headline} data-pack-opening={current.source} data-state={stage}>
       <div className="flex w-full max-w-[1040px] items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="truncate text-[16px] font-extrabold uppercase leading-tight tracking-[0.06em] sm:text-[18px]">{headline}</h2>
-          {rest.length > 0 && <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">{t("stickers.morePacks", { count: String(rest.length) })}</div>}
+          <h2 className="truncate text-base font-extrabold leading-tight sm:text-xl">{headline}</h2>
+          {rest.length > 0 && <div className="text-xs font-semibold text-white/50">{t("stickers.morePacks", { count: String(rest.length) })}</div>}
         </div>
         <button type="button" onClick={onClose} aria-label={t("common.close")} data-pack-close
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-line/50 hover:bg-line/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
           <X className="size-5" aria-hidden />
         </button>
       </div>
 
       <PackLabelsContext.Provider value={{ fresh: t("stickers.tagNew"), spare: t("stickers.tagSpare"), shiny: t("stickers.shiny"), extra: t("stickers.extraGold") }}>
-        <div ref={stageRef} className="relative min-h-0 w-full max-w-[1040px] flex-1 overflow-hidden rounded-[20px] sm:max-h-[560px]"
+        <div ref={stageRef} className="relative min-h-0 w-full max-w-[1040px] flex-1 overflow-hidden rounded-xl sm:max-h-[560px]"
           style={{ backgroundColor: "#070D1F", backgroundImage: TICKET_STRIPES }} data-stage>
           {stage === "failed" && <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-white/70">{t("stickers.openFailed")}</p>}
           {size && pack && slots.length > 0 && (stage === "play" ? (
@@ -133,25 +133,25 @@ export function PackOpening({ grant, queue = [], onClose }: { grant: StickerGran
       <div className="flex min-h-11 w-full max-w-[1040px] flex-wrap items-center justify-center gap-3 pb-[env(safe-area-inset-bottom)]">
         {stage === "play" ? (
           <button type="button" onClick={() => setStage("skipped")} data-pack-skip
-            className="h-10 rounded-full bg-white/10 px-6 text-[12px] font-bold uppercase tracking-wide text-white/80 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+            className="h-10 rounded-full bg-line/50 px-6 text-xs font-bold text-white/70 hover:bg-line/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
             {t("stickers.skip")}
           </button>
         ) : stage === "done" || stage === "skipped" ? (
           <>
-            <span className="text-[13px] font-bold sm:text-[14px]" data-pack-summary>
+            <span className="text-sm font-bold sm:text-sm" data-pack-summary>
               <span className="text-brand-yellow">{t("stickers.newCount", { count: String(fresh) })}</span>
-              <span className="text-white/35"> · </span>
+              <span className="text-white/50"> · </span>
               <span>{t("stickers.spareCount", { count: String(spares) })}</span>
-              {extra && <span className="ml-2 rounded-full bg-[#E2B53A] px-2.5 py-1 text-[11px] font-extrabold uppercase leading-none tracking-[0.08em] text-[#2A1D00]">{t("stickers.extraGold")}</span>}
+              {extra && <span className="ml-2 rounded-full bg-[#E2B53A] px-2.5 py-1 text-xs font-extrabold leading-none text-[#2A1D00]">{t("stickers.extraGold")}</span>}
             </span>
             {rest.length > 0 ? (
               <button type="button" onClick={openNext} data-pack-next
-                className="h-10 rounded-full bg-brand-yellow px-6 text-[12px] font-extrabold uppercase text-[#0B1220] hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+                className="h-10 rounded-xl bg-brand-yellow px-6 text-xs font-extrabold text-[#0B1220] hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
                 {t("stickers.openNext")}
               </button>
             ) : (
               <button type="button" onClick={onClose} data-pack-done
-                className="h-10 rounded-full bg-brand-yellow px-6 text-[12px] font-extrabold uppercase text-[#0B1220] hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+                className="h-10 rounded-xl bg-brand-yellow px-6 text-xs font-extrabold text-[#0B1220] hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
                 {t("stickers.done")}
               </button>
             )}

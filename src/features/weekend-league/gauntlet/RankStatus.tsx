@@ -41,13 +41,13 @@ function zoneOf({ rank, cut }: RankInfo): ZoneTone {
 
 const ZONE_STYLE: Record<ZoneTone, { wrap: string; chip: string }> = {
   safe: { wrap: 'border-brand-green bg-brand-green/15', chip: 'text-brand-green-light' },
-  bubble: { wrap: 'border-brand-yellow bg-brand-yellow/15', chip: 'text-brand-yellow' },
+  bubble: { wrap: 'border-white bg-raised', chip: 'text-brand-yellow' },
   out: { wrap: 'border-brand-red-soft bg-brand-red-soft/15', chip: 'text-brand-red-soft' },
 };
 
 function DeltaChip({ delta }: { delta?: number }) {
   if (!delta) {
-    return <Minus className="size-4 text-white/40" strokeWidth={3} />;
+    return <Minus className="size-4 text-white/50" strokeWidth={3} />;
   }
   const up = delta > 0;
   return (
@@ -56,7 +56,7 @@ function DeltaChip({ delta }: { delta?: number }) {
       initial={{ y: up ? 6 : -6, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       className={cn(
-        'flex items-center font-poppins text-[11px] font-black tabular-nums',
+        'flex items-center font-poppins text-xs font-black tabular-nums',
         up ? 'text-brand-green-light' : 'text-brand-red-soft',
       )}
     >
@@ -69,28 +69,28 @@ function DeltaChip({ delta }: { delta?: number }) {
 /** Minimal placement pill, fully filled like the kind badges: solid green
  *  inside the cut, solid yellow on the bubble, solid red outside. */
 const PILL_FILL: Record<ZoneTone, { bg: string; main: string; dim: string; delta: string }> = {
-  safe: { bg: 'bg-brand-green', main: 'text-white', dim: 'text-white/70', delta: 'text-white' },
+  safe: { bg: 'bg-brand-green', main: 'text-black', dim: 'text-black/80', delta: 'text-black' },
   bubble: { bg: 'bg-brand-yellow', main: 'text-black', dim: 'text-black/60', delta: 'text-black' },
-  out: { bg: 'bg-brand-red-soft', main: 'text-white', dim: 'text-white/70', delta: 'text-white' },
+  out: { bg: 'bg-tictactoe', main: 'text-white', dim: 'text-white/70', delta: 'text-white' },
 };
 
 export function RankPill(info: RankInfo) {
   const zone = zoneOf(info);
   const f = info.beyond
-    ? { bg: 'bg-white/15', main: 'text-white', dim: 'text-white/60', delta: 'text-white' }
+    ? { bg: 'bg-line/80', main: 'text-white', dim: 'text-white/70', delta: 'text-white' }
     : PILL_FILL[zone];
   return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 shadow-[0_1px_6px_rgba(0,0,0,0.35)]', f.bg)}>
-      <span className={cn('font-poppins text-[13px] font-black tabular-nums', f.main)} style={poppins}>
+    <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 ', f.bg)}>
+      <span className={cn('font-poppins text-sm font-black tabular-nums', f.main)} style={poppins}>
         #{info.rank}{info.beyond ? '+' : ''}
       </span>
-      <span className={cn('font-poppins text-[10px] font-bold tabular-nums', f.dim)}>/{info.field}</span>
+      <span className={cn('font-poppins text-xs font-bold tabular-nums', f.dim)}>/{info.field}</span>
       {info.delta != null && info.delta !== 0 ? (
         <motion.span
           key={info.delta}
           initial={{ y: info.delta > 0 ? 6 : -6, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className={cn('flex items-center font-poppins text-[11px] font-black tabular-nums', f.delta)}
+          className={cn('flex items-center font-poppins text-xs font-black tabular-nums', f.delta)}
         >
           {info.delta > 0
             ? <ArrowUp className="size-3" strokeWidth={3.5} />
@@ -124,15 +124,15 @@ export function RankDeltaMoment({
       initial={{ opacity: 0, y: 14, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-      className={cn('mx-auto mt-4 w-full max-w-sm rounded-[16px] border px-4 py-3 text-center', s.wrap)}
+      className={cn('mx-auto mt-4 w-full max-w-sm rounded-xl border px-4 py-3 text-center', s.wrap)}
     >
       <div className="flex items-center justify-center gap-2 font-poppins font-black text-white">
-        <span className="text-[20px] tabular-nums text-white/45" style={poppins}>#{fromRank}</span>
+        <span className="text-xl tabular-nums text-white/50" style={poppins}>#{fromRank}</span>
         <motion.span
           initial={{ x: -6, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           transition={{ delay: 0.25 }}
-          className={delta > 0 ? 'text-brand-green-light' : delta < 0 ? 'text-brand-red-soft' : 'text-white/40'}
+          className={delta > 0 ? 'text-brand-green-light' : delta < 0 ? 'text-brand-red-soft' : 'text-white/50'}
         >
           {delta > 0 ? <ArrowUp className="size-6" strokeWidth={3} /> : delta < 0 ? <ArrowDown className="size-6" strokeWidth={3} /> : <Minus className="size-6" />}
         </motion.span>
@@ -140,26 +140,26 @@ export function RankDeltaMoment({
           initial={{ scale: 0.7, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ delay: 0.35, type: 'spring', stiffness: 400, damping: 18 }}
-          className="text-[30px] tabular-nums"
+          className="text-3xl tabular-nums"
           style={poppins}
         >
           #{toRank}
         </motion.span>
       </div>
       {delta !== 0 && (
-        <div className="mt-0.5 font-poppins text-[12px] font-bold uppercase tracking-wide text-white/60">
+        <div className="mt-0.5 font-poppins text-xs font-bold text-white/70">
           {delta > 0 ? (
             <>+{delta} ადგილი{shown.length > 0 && (
-              <span className="text-white/45"> · გაუსწარი: {shown.join(', ')}{more > 0 ? ` +${more}` : ''}</span>
+              <span className="text-white/50"> · გაუსწარი: {shown.join(', ')}{more > 0 ? ` +${more}` : ''}</span>
             )}</>
           ) : (
             <>{delta} ადგილი{shown.length > 0 && (
-              <span className="text-white/45"> · გაგისწრო: {shown.join(', ')}{more > 0 ? ` +${more}` : ''}</span>
+              <span className="text-white/50"> · გაგისწრო: {shown.join(', ')}{more > 0 ? ` +${more}` : ''}</span>
             )}</>
           )}
         </div>
       )}
-      <div className={cn('mt-1 flex items-center justify-center gap-1 font-poppins text-[11px] font-black uppercase tracking-wide', s.chip)}>
+      <div className={cn('mt-1 flex items-center justify-center gap-1 font-poppins text-xs font-black ', s.chip)}>
         {zone === 'out'
           ? (<><TriangleAlert className="size-3.5" /> TOP {info.cut} · გჭირდება {toRank - info.cut}</>)
           : (<><Check className="size-3.5" strokeWidth={3.5} /> TOP {info.cut}</>)}
@@ -180,12 +180,12 @@ export function YourRankCard({
   info: RankInfo;
 }) {
   const zone = zoneOf(info);
-  const s = info.beyond ? { wrap: 'border-white/25 bg-white/5', chip: 'text-white/60' } : ZONE_STYLE[zone];
+  const s = info.beyond ? { wrap: 'border-line bg-line/30', chip: 'text-white/70' } : ZONE_STYLE[zone];
   return (
-    <div className={cn('flex items-center gap-3 rounded-[18px] border-2 px-4 py-3', s.wrap)}>
+    <div className={cn('flex items-center gap-3 rounded-xl border-2 px-4 py-3', s.wrap)}>
       <div className="min-w-0 flex-1">
-        <div className="truncate font-poppins text-[15px] font-black uppercase text-white">{nickname}</div>
-        <div className="font-poppins text-[12px] font-bold tabular-nums text-white/60">{points} ქულა</div>
+        <div className="truncate font-poppins text-base font-black text-white">{nickname}</div>
+        <div className="font-poppins text-xs font-bold tabular-nums text-white/70">{points} ქულა</div>
       </div>
       <DeltaChip delta={info.delta} />
       <motion.div
@@ -193,7 +193,7 @@ export function YourRankCard({
         initial={{ scale: 0.75, opacity: 0.4 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 420, damping: 20 }}
-        className="font-poppins text-[30px] font-black tabular-nums text-white"
+        className="font-poppins text-3xl font-black tabular-nums text-white"
         style={poppins}
       >
         #{info.rank}{info.beyond ? '+' : ''}
@@ -215,13 +215,13 @@ export function SideLeaderboard({
   className?: string;
 }) {
   return (
-    <div className={cn('overflow-y-auto overscroll-contain rounded-[10px] border-2 border-brand-green bg-black/30', className)}>
+    <div className={cn('overflow-y-auto overscroll-contain rounded-lg border-2 border-brand-green bg-black/30', className)}>
       {board.map((r) => (
         <motion.div layout key={r.user_id} transition={{ type: 'spring', stiffness: 420, damping: 32 }}>
           {r.rank === cut + 1 && (
             <div className="flex items-center gap-2 bg-brand-red-soft/15 px-3 py-1">
               <span className="h-px flex-1 bg-brand-red-soft/60" />
-              <span className="font-poppins text-[9px] font-black uppercase tracking-[0.18em] text-brand-red-soft">
+              <span className="font-poppins text-xs font-black text-brand-red-soft">
                 TOP {cut} გადადის
               </span>
               <span className="h-px flex-1 bg-brand-red-soft/60" />
@@ -243,19 +243,19 @@ export interface CutBoardRow {
   rank: number;
 }
 
-const MEDALS: Record<number, string> = { 1: '#FFD700', 2: '#C7CBD1', 3: '#CD7F32' };
+const MEDALS: Record<number, string> = { 1: '#FDB301', 2: '#C7CBD1', 3: '#CD7F32' };
 
 function CutRow({ row, isYou, out }: { row: CutBoardRow; isYou: boolean; out: boolean }) {
   const medal = MEDALS[row.rank] ?? null;
   return (
     <div className={cn(
       'flex items-center gap-3 px-3 py-2.5 transition-colors',
-      isYou ? 'bg-brand-green text-white' : 'text-white',
+      isYou ? 'bg-raised text-white' : 'text-white',
       !isYou && out && 'opacity-60',
     )}>
       {medal ? (
         <span
-          className="flex size-8 shrink-0 items-center justify-center rounded-full font-poppins text-sm font-black tabular-nums text-black shadow-[0_0_12px_rgba(0,0,0,0.35)]"
+          className="flex size-8 shrink-0 items-center justify-center rounded-full font-poppins text-sm font-black tabular-nums text-black"
           style={{ ...poppins, backgroundColor: medal }}
         >
           {row.rank}
@@ -265,7 +265,7 @@ function CutRow({ row, isYou, out }: { row: CutBoardRow; isYou: boolean; out: bo
           #{row.rank}
         </span>
       )}
-      <span className="min-w-0 flex-1 truncate font-fun text-sm font-black uppercase">
+      <span className="min-w-0 flex-1 truncate font-fun text-sm font-black">
         {row.nickname}
       </span>
       <span className="shrink-0 font-poppins text-base font-black tabular-nums" style={poppins}>
@@ -301,22 +301,22 @@ export function CutlineBoard({
       {r.rank === cut + 1 && (
         <div className="relative flex items-center gap-2 bg-brand-red-soft/15 px-3 py-1">
           <span className="h-px flex-1 bg-brand-red-soft/60" />
-          <span className="font-poppins text-[10px] font-black uppercase tracking-[0.18em] text-brand-red-soft">
+          <span className="font-poppins text-xs font-black text-brand-red-soft">
             TOP {cut} გადადის
           </span>
           <span className="h-px flex-1 bg-brand-red-soft/60" />
         </div>
       )}
-      <div className={i > 0 || r.rank === cut + 1 ? 'border-t border-white/5' : ''}>
+      <div className={i > 0 || r.rank === cut + 1 ? 'border-t border-line' : ''}>
         <CutRow row={r} isYou={r.user_id === selfUserId} out={r.rank > cut} />
       </div>
     </div>
   ));
 
   return (
-    <div className="mx-auto w-full max-w-sm overflow-hidden rounded-[12px] border-2 border-brand-green/70">
+    <div className="mx-auto w-full max-w-sm overflow-hidden rounded-xl border-2 border-brand-green/70">
       {renderRows(topRows)}
-      {gap && <div className="bg-black/40 py-0.5 text-center font-poppins text-[11px] font-bold text-white/30">⋯</div>}
+      {gap && <div className="bg-black/40 py-0.5 text-center font-poppins text-xs font-bold text-white/50">⋯</div>}
       {renderRows(windowRows)}
     </div>
   );

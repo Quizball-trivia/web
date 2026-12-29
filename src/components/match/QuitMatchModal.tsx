@@ -5,7 +5,7 @@
 //
 // Pinned to Figma node 1104-1107. Visual spec:
 //
-//   • Square-ish blue gradient card (from #1645FF → #1A35A1),
+//   • Square-ish blue gradient card (from #0643FB → #1A35A1),
 //     border-3 solid #1A35A1, 20px radius.
 //   • Centred Poppins-SemiBold title — three-line motivational hook.
 //     The middle line references a famous player from the user's
@@ -99,7 +99,7 @@ export function QuitMatchModal({
   // With karma there is more to read: the way out stays on the screen with it.
   const buttonSize = karma
     ? "min-h-12 px-3 py-1.5 text-base leading-tight sm:min-h-14 sm:text-lg"
-    : "h-14 sm:h-16 md:h-[78px] text-lg sm:text-xl md:text-[28px]";
+    : "h-14 sm:h-16 md:h-[78px] text-lg sm:text-xl md:text-3xl";
 
   // Opened by a plain button, not a Radix trigger: focus goes back to it by hand.
   const openedFrom = useRef<HTMLElement | null>(null);
@@ -117,7 +117,7 @@ export function QuitMatchModal({
         className={cn(
           "w-[min(92vw,560px)] max-w-[560px] max-h-[calc(100dvh-1.5rem)] overflow-y-auto text-center",
           karma ? "gap-2 p-5 sm:p-7" : "p-8 sm:p-10",
-          "rounded-[20px] border-[3px]",
+          "rounded-xl border-[3px]",
           "font-poppins",
         )}
         // Figma-pinned modal gradient + border (node 1109-2049). Inline
@@ -126,14 +126,14 @@ export function QuitMatchModal({
         // modal-specific hues — they're not used elsewhere and don't
         // warrant a global token.
         style={{
-          background: theme?.background ?? 'linear-gradient(to bottom, #1645FF 35%, #1A35A1)',
-          borderColor: theme?.borderColor ?? '#1A35A1',
+          background: theme?.background ?? 'var(--color-surface)',
+          borderColor: theme?.borderColor ?? 'transparent',
         }}
       >
         {/* Three-line hook — fixed first + last lines, player name in the middle. */}
         <AlertDialogTitle
           asChild
-          className="text-white font-semibold uppercase leading-[1.18]"
+          className="text-white font-semibold leading-[1.18]"
         >
           <h2 style={{ fontSize: karma ? "clamp(20px, 3.4vw, 30px)" : "clamp(26px, 5vw, 52px)" }}>
             <span className="block">{t("quitMatch.leaving")}</span>
@@ -148,7 +148,7 @@ export function QuitMatchModal({
           </AlertDialogDescription>
         )}
         {!karma && <AlertDialogDescription
-          className="mx-auto mt-4 max-w-[36rem] font-semibold leading-snug text-white/55"
+          className="mx-auto mt-4 max-w-[36rem] font-semibold leading-snug text-white/70"
           style={{ fontSize: "clamp(13px, 1.4vw, 18px)" }}
         >
           {resolvedDescription}
@@ -163,11 +163,10 @@ export function QuitMatchModal({
             type="button"
             onClick={() => onOpenChange(false)}
             className={cn(
-              "w-full rounded-[20px] uppercase font-semibold text-white transition-colors",
+              "w-full rounded-xl font-bold text-play-ink transition-colors",
               buttonSize,
-              "bg-brand-green hover:bg-brand-green/90",
+              "bg-brand-yellow hover:bg-brand-yellow-deep",
             )}
-            style={{ boxShadow: '0 1.76px 6.334px 1.32px rgba(56, 182, 14, 0.25)' }}
           >
             {t("quitMatch.keepPlaying")}
           </button>
@@ -177,12 +176,11 @@ export function QuitMatchModal({
               type="button"
               onClick={onSecondaryConfirm}
               className={cn(
-                "w-full rounded-[20px] uppercase font-semibold text-white transition-colors",
+                "w-full rounded-xl font-semibold text-white transition-colors",
                 buttonSize,
-                "border-[3px] border-brand-yellow bg-transparent",
-                "hover:bg-brand-yellow/10",
+                "bg-raised",
+                "hover:bg-line",
               )}
-              style={{ boxShadow: '0 0 6.334px 1.32px rgba(255, 229, 0, 0.25)' }}
             >
               {resolvedSecondary}
             </button>
@@ -192,12 +190,11 @@ export function QuitMatchModal({
             type="button"
             onClick={onConfirm}
             className={cn(
-              "w-full rounded-[20px] uppercase font-semibold text-white transition-colors",
+              "w-full rounded-xl font-bold text-brand-red transition-colors",
               buttonSize,
-              "border-[3px] border-brand-red bg-transparent",
-              "hover:bg-brand-red/10",
+              "bg-raised",
+              "hover:bg-line",
             )}
-            style={{ boxShadow: '0 1.76px 6.334px 1.32px rgba(251, 49, 1, 0.25)' }}
           >
             {resolvedConfirm}
           </button>

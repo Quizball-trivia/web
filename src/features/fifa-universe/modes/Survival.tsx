@@ -98,7 +98,7 @@ export function Survival({ backHref }: { backHref?: string }) {
       backHref={backHref}
       headerRight={phase !== 'intro' ? (
         <div className="flex items-center gap-2">
-          <div className="flex flex-col items-end rounded-2xl bg-white/[0.06] px-3 py-1.5"><span className="font-poppins text-[9px] font-black uppercase tracking-wider text-white/45">{t('Lives')}</span><Lives lives={lives} /></div>
+          <div className="flex flex-col items-end rounded-2xl bg-line/30 px-3 py-1.5"><span className="font-poppins text-[9px] font-black text-white/50">{t('Lives')}</span><Lives lives={lives} /></div>
           <StatPill label={t('Score')} value={fmtPoints(score)} color={GREEN} />
         </div>
       ) : undefined}
@@ -112,9 +112,9 @@ export function Survival({ backHref }: { backHref?: string }) {
             rows={results.map((r, i) => ({ key: String(i), label: `${r.kind} · ${r.label}`, tag: LEVEL_LABEL[levelForRound(i)], right: r.correct ? `+${fmtPoints(r.points)}` : '💔', ok: r.correct }))} />
         ) : (
           <motion.div key={`${run}-${index}`} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.22 }} className="flex flex-1 flex-col">
-            <div className="mb-3 flex items-center justify-between rounded-xl bg-white/[0.05] px-3 py-2">
-              <span className="font-poppins text-[11px] font-black uppercase tracking-wider text-white/60">{t('Round')} {index + 1} · {t(kind.name)}</span>
-              <span className="font-poppins text-[11px] font-black uppercase tracking-wider" style={{ color: GOLD }}>{t(LEVEL_LABEL[level])} · ×{(1 + level * 0.5).toFixed(1)}</span>
+            <div className="mb-3 flex items-center justify-between rounded-xl bg-line/30 px-3 py-2">
+              <span className="font-poppins text-xs font-black text-white/70">{t('Round')} {index + 1} · {t(kind.name)}</span>
+              <span className="font-poppins text-xs font-black" style={{ color: GOLD }}>{t(LEVEL_LABEL[level])} · ×{(1 + level * 0.5).toFixed(1)}</span>
             </div>
             <kind.Round level={level} used={used} onDone={done} />
           </motion.div>

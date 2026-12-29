@@ -73,7 +73,7 @@ function useCountdown(f: Formats) {
 
 function Crest({ name, className }: { name: string; className?: string }) {
   const crest = resolveClubCrestByName(name);
-  if (!crest) return <span className={cn("flex items-center justify-center rounded-full bg-white/10 text-[10px] font-black text-white/70", className)} style={poppins}>{name.slice(0, 2).toUpperCase()}</span>;
+  if (!crest) return <span className={cn("flex items-center justify-center rounded-full bg-line/50 text-xs font-black text-white/70", className)} style={poppins}>{name.slice(0, 2).toUpperCase()}</span>;
   return <CrestDisc src={crest.logo} loading="lazy" className={className} />;
 }
 
@@ -81,7 +81,7 @@ function FlagImg({ code, className }: { code: string; className?: string }) {
   const src = footballGridAssetUrl(`/assets/football-grid/flags/${code}.svg`);
   if (!src) return null;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="" loading="lazy" draggable={false} className={cn("rounded-[3px] object-cover shadow-[0_1px_3px_rgba(0,0,0,0.4)]", className)} />;
+  return <img src={src} alt="" loading="lazy" draggable={false} className={cn("rounded-[3px] object-cover", className)} />;
 }
 
 function BoardArt({ day, size = "md" }: { day: CalDay; size?: "sm" | "md" | "lg" }) {
@@ -90,7 +90,7 @@ function BoardArt({ day, size = "md" }: { day: CalDay; size?: "sm" | "md" | "lg"
   const flag = size === "lg" ? "h-8 w-11" : size === "sm" ? "h-4 w-6" : "h-5 w-7";
   const icon = size === "lg" ? "size-8" : "size-5";
   let art: ReactNode;
-  if (!day.closed) art = <span className={cn("font-black text-white/50", size === "lg" ? "text-2xl" : "text-base")} style={poppins}>?</span>;
+  if (!day.closed) art = <span className={cn("font-black text-white/70", size === "lg" ? "text-2xl" : "text-base")} style={poppins}>?</span>;
   else if (day.crests?.length) art = (
     <span className="relative flex items-center">
       {day.crests.map((c, i) => <span key={c} className={cn(i > 0 && "-ml-1")}><Crest name={c} className={size === "lg" ? "size-7" : "size-[18px]"} /></span>)}
@@ -99,32 +99,32 @@ function BoardArt({ day, size = "md" }: { day: CalDay; size?: "sm" | "md" | "lg"
   else if (day.flag) art = <FlagImg code={day.flag} className={flag} />;
   else if (day.crest) art = <Crest name={day.crest} className={img} />;
   else if (day.kind === "value") art = <Euro className={cn("text-brand-orange", icon)} />;
-  else if (day.kind === "cl") art = <Star className={cn("fill-brand-blue text-brand-blue", icon)} />;
-  else art = <Layers className={cn("text-white/60", icon)} />;
+  else if (day.kind === "cl") art = <Star className={cn("fill-brand-blue text-info", icon)} />;
+  else art = <Layers className={cn("text-white/70", icon)} />;
   return (
-    <span className={cn("relative flex shrink-0 items-center justify-center bg-white/[0.06]", box)}>
+    <span className={cn("relative flex shrink-0 items-center justify-center bg-line/30", box)}>
       {art}
-      {day.closed && day.kind === "cl" && day.crest && size !== "sm" && <span className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full bg-brand-blue text-[8px] font-black">★</span>}
+      {day.closed && day.kind === "cl" && day.crest && size !== "sm" && <span className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full bg-brand-blue text-xs font-black">★</span>}
     </span>
   );
 }
 
 function CellArt({ day }: { day: CalDay }) {
   const crest = "size-6 lg:size-8";
-  if (!day.closed) return <span className="text-base font-black text-white/60" style={poppins}>?</span>;
+  if (!day.closed) return <span className="text-base font-black text-white/70" style={poppins}>?</span>;
   if (day.crests?.length) return <Crest name={day.crests[0]} className={crest} />;
   if (day.flag) return <FlagImg code={day.flag} className="h-4 w-6 lg:h-5 lg:w-7" />;
   if (day.crest) return <Crest name={day.crest} className={crest} />;
   if (day.kind === "value") return <Euro className="size-5 text-brand-orange" />;
-  if (day.kind === "cl") return <Star className="size-5 fill-brand-blue text-brand-blue" />;
-  return <Layers className="size-5 text-white/50" />;
+  if (day.kind === "cl") return <Star className="size-5 fill-brand-blue text-info" />;
+  return <Layers className="size-5 text-white/70" />;
 }
 
 function TierBars({ tier, label }: { tier: CalDay["tier"]; label: string }) {
   const n = tier === "easy" ? 1 : tier === "medium" ? 2 : 3;
   return (
     <span className="inline-flex items-end gap-[2px]" aria-label={label} title={label}>
-      {[0, 1, 2].map((i) => <span key={i} className={cn("w-[3px] rounded-sm", i < n ? "bg-white/60" : "bg-white/15")} style={{ height: 5 + i * 2.5 }} />)}
+      {[0, 1, 2].map((i) => <span key={i} className={cn("w-[3px] rounded-sm", i < n ? "bg-white/60" : "bg-line/80")} style={{ height: 5 + i * 2.5 }} />)}
     </span>
   );
 }
@@ -135,26 +135,26 @@ function ResultPill({ mine, c, compact = false }: { mine: MyResult; c: D501DaysC
   if (mine.state === "out") return (
     <span className={cn(base, "bg-brand-green/15 text-brand-green-light")}>
       <span className={cn("flex items-center gap-1 font-black tabular-nums", big)} style={poppins}><Check className="size-3.5" strokeWidth={3.5} />{mine.darts}</span>
-      <span className="mt-0.5 text-[10px] font-bold text-brand-green-light/80">{c.pillDarts}</span>
+      <span className="mt-0.5 text-xs font-bold text-brand-green-light/80">{c.pillDarts}</span>
     </span>
   );
   if (mine.state === "left") return (
-    <span className={cn(base, "bg-white/[0.07] text-white")}>
+    <span className={cn(base, "bg-line/50 text-white")}>
       <span className={cn("font-black tabular-nums", big)} style={poppins}>{mine.left}</span>
-      <span className="mt-0.5 text-[10px] font-bold text-white/55">{c.pillLeft}</span>
+      <span className="mt-0.5 text-xs font-bold text-white/70">{c.pillLeft}</span>
     </span>
   );
-  if (mine.state === "gaveUp") return <span className={cn(base, "text-center text-[11px] font-bold text-white/40")}>{c.pillGaveUp}</span>;
-  if (mine.state === "unknown") return <span className={cn(base, "bg-white/[0.04] text-white/30")}>…</span>;
+  if (mine.state === "gaveUp") return <span className={cn(base, "text-center text-xs font-bold text-white/50")}>{c.pillGaveUp}</span>;
+  if (mine.state === "unknown") return <span className={cn(base, "bg-line/30 text-white/50")}>…</span>;
   if (mine.state === "started") return (
     <span className={cn(base, "bg-brand-yellow/15 text-brand-yellow")}>
-      <span className="text-[11px] font-black uppercase" style={poppins}>{c.pillResume}</span>
-      <span className="mt-1 text-[10px] font-bold tabular-nums text-brand-yellow/75">{mine.left} {c.pillLeft}</span>
+      <span className="text-xs font-black" style={poppins}>{c.pillResume}</span>
+      <span className="mt-1 text-xs font-bold tabular-nums text-brand-yellow/75">{mine.left} {c.pillLeft}</span>
     </span>
   );
   return (
-    <span className={cn(base, "border border-white/15 text-white/80 group-hover:border-brand-green group-hover:text-brand-green-light")}>
-      <Play className="size-4 fill-current" /><span className="mt-1 text-[10px] font-black uppercase" style={poppins}>{c.pillPlay}</span>
+    <span className={cn(base, "border border-line text-white/70 group-hover:border-brand-green group-hover:text-brand-green-light")}>
+      <Play className="size-4 fill-current" /><span className="mt-1 text-xs font-black" style={poppins}>{c.pillPlay}</span>
     </span>
   );
 }
@@ -168,34 +168,34 @@ function TodayRow({ model, c, f, guest, game, onSelect, onPlay, onRandom }: {
   const cd = useCountdown(f);
   const day = model.days[0];
   if (model.todayMissing || !day || day.day !== model.today) return (
-    <div className="flex items-center gap-3 rounded-2xl border border-dashed border-white/20 bg-white/[0.03] px-3 py-2">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.05]"><Sparkles className="size-4 text-brand-yellow" /></span>
+    <div className="flex items-center gap-3 rounded-2xl border border-dashed border-line bg-line/30 px-3 py-2">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-line/30"><Sparkles className="size-4 text-brand-yellow" /></span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-black" style={poppins}>{c.noBoardToday}</span>
-        <span className="block truncate text-[11px] text-white/55">{model.tomorrowSeeded && day ? c.nextAt(day.number + daysBetween(day.day, addDays(model.today, 1)), cd.at) : c.pastOpen}</span>
+        <span className="block truncate text-sm font-black" style={poppins}>{c.noBoardToday}</span>
+        <span className="block truncate text-xs text-white/70">{model.tomorrowSeeded && day ? c.nextAt(day.number + daysBetween(day.day, addDays(model.today, 1)), cd.at) : c.pastOpen}</span>
       </span>
-      {model.history === "ready" && model.days.some((d) => d.day !== model.today && d.mine.state === "none") && <button type="button" onClick={onRandom} className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-3 text-[11px] font-black uppercase hover:bg-white/15" style={poppins}><Shuffle className="size-3.5" />{c.random}</button>}
+      {model.history === "ready" && model.days.some((d) => d.day !== model.today && d.mine.state === "none") && <button type="button" onClick={onRandom} className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-line/50 px-3 text-xs font-black hover:bg-line/80" style={poppins}><Shuffle className="size-3.5" />{c.random}</button>}
     </div>
   );
   const done = isDone(day.mine);
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-brand-blue/70 bg-brand-blue/10 px-3 py-2">
+    <div className="flex items-center gap-3 rounded-2xl bg-raised px-3 py-2">
       <button type="button" onClick={() => onSelect(day)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
         <BoardArt day={day} size="sm" />
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wide" style={poppins}>
-            <span className="rounded bg-brand-blue px-1.5 py-0.5 text-white">{c.today}</span>
-            <span className="truncate text-white/80">#{day.number}</span>
+          <span className="flex items-center gap-1.5 text-xs font-black" style={poppins}>
+            <span className="rounded bg-raised px-1.5 py-0.5 text-white">{c.today}</span>
+            <span className="truncate text-white/70">#{day.number}</span>
           </span>
-          <span className="mt-0.5 block truncate text-[11px] text-white/55">
+          <span className="mt-0.5 block truncate text-xs text-white/70">
             {c.closesIn(cd.label)} · {model.tomorrowSeeded ? c.nextAt(day.number + 1, cd.at) : c.newOnWay}
           </span>
         </span>
       </button>
       {done ? <button type="button" onClick={() => onPlay(day)}><ResultPill mine={day.mine} c={c} compact /></button>
-        : guest ? <DailySignIn game={game} placement="days_today" className="shrink-0 rounded-full bg-brand-yellow px-3 py-2 text-[11px] font-black uppercase text-black">{c.signUp}</DailySignIn>
+        : guest ? <DailySignIn game={game} placement="days_today" className="shrink-0 rounded-full bg-brand-yellow px-3 py-2 text-xs font-black text-black">{c.signUp}</DailySignIn>
         : (
-          <button type="button" onClick={() => onPlay(day)} className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand-green px-4 text-xs font-black uppercase text-white hover:bg-brand-green-deep" style={poppins}>
+          <button type="button" onClick={() => onPlay(day)} className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-brand-yellow px-4 text-xs font-black text-play-ink hover:bg-brand-yellow-deep" style={poppins}>
             <Play className="size-3.5 fill-current" />{c.play(day.number)}
           </button>
         )}
@@ -204,9 +204,9 @@ function TodayRow({ model, c, f, guest, game, onSelect, onPlay, onRandom }: {
 }
 
 function StatsBar({ model, c, retryLabel, onRetry, open, onToggle }: { model: CalModel; c: D501DaysCopy; retryLabel: string; onRetry: () => void; open: boolean; onToggle: () => void }) {
-  if (model.history === "loading") return <div className="h-8 w-48 animate-pulse rounded-full bg-white/[0.07]" />;
+  if (model.history === "loading") return <div className="h-8 w-48 animate-pulse rounded-full bg-line/50" />;
   if (model.history === "failed") return (
-    <button type="button" onClick={onRetry} className="flex h-8 items-center gap-1.5 rounded-full bg-white/[0.07] px-3 text-[11px] font-bold text-white/75 hover:bg-white/[0.11]">
+    <button type="button" onClick={onRetry} className="flex h-8 items-center gap-1.5 rounded-full bg-line/50 px-3 text-xs font-bold text-white/70 hover:bg-line/50">
       {c.historyFailed} · <span className="underline">{retryLabel}</span>
     </button>
   );
@@ -217,7 +217,7 @@ function StatsBar({ model, c, retryLabel, onRetry, open, onToggle }: { model: Ca
   return (
     <div>
       <button type="button" onClick={onToggle} aria-expanded={open}
-        className="flex h-8 items-center gap-1.5 rounded-full bg-white/[0.07] px-3 text-[11px] font-bold text-white/75 hover:bg-white/[0.11] lg:hidden">
+        className="flex h-8 items-center gap-1.5 rounded-full bg-line/50 px-3 text-xs font-bold text-white/70 hover:bg-line/50 lg:hidden">
         <Trophy className="size-3.5 text-brand-yellow" />{c.statsChip(s.played, s.total, s.streak)}
         <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
       </button>
@@ -226,9 +226,9 @@ function StatsBar({ model, c, retryLabel, onRetry, open, onToggle }: { model: Ca
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden lg:hidden">
             <div className="grid grid-cols-4 gap-1.5 pt-2">
               {tiles.map(([v, l]) => (
-                <div key={l} className="rounded-xl bg-white/[0.05] py-1.5 text-center">
+                <div key={l} className="rounded-xl bg-line/30 py-1.5 text-center">
                   <p className="text-sm font-black tabular-nums leading-none" style={poppins}>{v}</p>
-                  <p className="mt-1 truncate px-1 text-[10px] font-semibold text-white/50">{l}</p>
+                  <p className="mt-1 truncate px-1 text-xs font-semibold text-white/70">{l}</p>
                 </div>
               ))}
             </div>
@@ -237,7 +237,7 @@ function StatsBar({ model, c, retryLabel, onRetry, open, onToggle }: { model: Ca
       </AnimatePresence>
       <div className="hidden gap-2 lg:flex">
         {tiles.map(([v, l]) => (
-          <span key={l} className="flex items-baseline gap-1.5 rounded-full bg-white/[0.06] px-3 py-1.5 text-xs text-white/55">
+          <span key={l} className="flex items-baseline gap-1.5 rounded-full bg-line/30 px-3 py-1.5 text-xs text-white/70">
             <b className="text-sm font-black tabular-nums text-white" style={poppins}>{v}</b>{l}
           </span>
         ))}
@@ -268,9 +268,9 @@ function MonthGrid({ month, model, selected, filter, c, f, onSelect, guard }: {
           const seededAhead = id > model.today && id <= model.lastSeeded;
           return (
             <span key={id} className={cn("relative flex aspect-square items-center justify-center rounded-xl lg:aspect-[5/4]",
-              seededAhead && "border border-dashed border-white/15", isToday && "ring-2 ring-brand-blue/60")}>
-              <span className={cn("absolute left-1 top-0.5 text-[9px] font-bold tabular-nums lg:left-1.5 lg:top-1 lg:text-[11px]", seededAhead ? "text-white/30" : "text-white/15")}>{i + 1}</span>
-              {seededAhead && id === tomorrow && <Lock className="size-4 text-white/45" />}
+              seededAhead && "border border-dashed border-line", isToday && "ring-2 ring-brand-blue/60")}>
+              <span className={cn("absolute left-1 top-0.5 text-xs font-bold tabular-nums lg:left-1.5 lg:top-1 lg:text-xs", seededAhead ? "text-white/50" : "text-white/15")}>{i + 1}</span>
+              {seededAhead && id === tomorrow && <Lock className="size-4 text-white/50" />}
               {isToday && model.todayMissing && <Sparkles className="size-4 text-brand-yellow/70" />}
             </span>
           );
@@ -280,14 +280,14 @@ function MonthGrid({ month, model, selected, filter, c, f, onSelect, guard }: {
           <button key={id} type="button" data-day={id} aria-label={`#${d.number} · ${f.long(id)}`}
             onClick={() => { if (!guard.current) onSelect(d); }}
             className={cn("relative flex aspect-square flex-col items-center justify-center rounded-xl transition-[opacity,background-color] lg:aspect-[5/4]",
-              d.mine.state === "out" ? "bg-brand-green/20 hover:bg-brand-green/30" : isDone(d.mine) ? "bg-white/[0.08] hover:bg-white/[0.12]" : d.mine.state === "started" ? "bg-brand-yellow/10" : d.mine.state === "unknown" ? "bg-white/[0.04] hover:bg-white/[0.08]" : "border border-white/12 hover:bg-white/[0.06]",
+              d.mine.state === "out" ? "bg-brand-green/20 hover:bg-brand-green/30" : isDone(d.mine) ? "bg-line/50 hover:bg-line/50" : d.mine.state === "started" ? "bg-brand-yellow/10" : d.mine.state === "unknown" ? "bg-line/30 hover:bg-line/50" : "border border-line hover:bg-line/30",
               isToday ? "ring-2 ring-brand-blue" : selected === id && "ring-2 ring-white",
               dim && "opacity-20 grayscale")}>
-            <span className={cn("absolute left-1 top-0.5 text-[9px] font-bold tabular-nums lg:left-1.5 lg:top-1 lg:text-[11px]", isToday ? "text-white" : "text-white/45")}>{i + 1}</span>
+            <span className={cn("absolute left-1 top-0.5 text-xs font-bold tabular-nums lg:left-1.5 lg:top-1 lg:text-xs", isToday ? "text-white" : "text-white/50")}>{i + 1}</span>
             <span className={cn("mt-1.5 flex items-center justify-center", d.mine.state === "gaveUp" && "opacity-40")}><CellArt day={d} /></span>
-            {d.mine.state === "out" && <span className="absolute bottom-0.5 right-1 text-[10px] font-black tabular-nums text-brand-green-light lg:bottom-1 lg:right-1.5 lg:text-xs">{d.mine.darts}</span>}
-            {d.mine.state === "left" && <span className="absolute bottom-0.5 right-1 text-[9px] font-bold tabular-nums text-white/60 lg:bottom-1 lg:right-1.5 lg:text-[11px]">{d.mine.left}</span>}
-            {d.mine.state === "gaveUp" && <X className="absolute bottom-0.5 right-0.5 size-3 text-white/45 lg:bottom-1 lg:right-1" strokeWidth={3} />}
+            {d.mine.state === "out" && <span className="absolute bottom-0.5 right-1 text-xs font-black tabular-nums text-brand-green-light lg:bottom-1 lg:right-1.5 lg:text-xs">{d.mine.darts}</span>}
+            {d.mine.state === "left" && <span className="absolute bottom-0.5 right-1 text-xs font-bold tabular-nums text-white/70 lg:bottom-1 lg:right-1.5 lg:text-xs">{d.mine.left}</span>}
+            {d.mine.state === "gaveUp" && <X className="absolute bottom-0.5 right-0.5 size-3 text-white/50 lg:bottom-1 lg:right-1" strokeWidth={3} />}
             {d.mine.state === "started" && <span className="absolute right-1 top-1 size-1.5 rounded-full bg-brand-yellow" />}
           </button>
         );
@@ -315,10 +315,10 @@ function MonthPicker({ model, month, firstMonth, lastMonth, c, f, onPick, onClos
   const current = monthOf(model.today);
   return (
     <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
-      className="absolute inset-x-0 top-full z-30 mt-2 max-h-[min(70dvh,560px)] overflow-y-auto rounded-3xl border border-white/10 bg-surface-page-alt/98 p-3 shadow-2xl shadow-black/60 backdrop-blur">
+      className="absolute inset-x-0 top-full z-30 mt-2 max-h-[min(70dvh,560px)] overflow-y-auto rounded-3xl bg-surface-page-alt/98 p-3 shadow-2xl shadow-black/60 backdrop-blur">
       <div className="mb-1 flex items-center justify-between px-1">
-        <span className="text-[11px] font-black uppercase tracking-[0.14em] text-white/55" style={poppins}>{c.jumpToMonth}</span>
-        <button type="button" onClick={onClose} aria-label={c.close} className="flex size-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-4" /></button>
+        <span className="text-xs font-black text-white/70" style={poppins}>{c.jumpToMonth}</span>
+        <button type="button" onClick={onClose} aria-label={c.close} className="flex size-8 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><X className="size-4" /></button>
       </div>
       {years.map((y) => (
         <div key={y} className="mt-2">
@@ -331,10 +331,10 @@ function MonthPicker({ model, month, firstMonth, lastMonth, c, f, onPick, onClos
               return (
                 <button key={key} type="button" disabled={!inRange} onClick={() => onPick(key)}
                   className={cn("flex h-14 flex-col items-center justify-center rounded-xl text-xs font-bold transition-colors",
-                    key === month ? "bg-white text-black" : inRange ? "bg-white/[0.06] hover:bg-white/[0.12]" : "text-white/15",
+                    key === month ? "bg-white text-black" : inRange ? "bg-line/30 hover:bg-line/50" : "text-white/15",
                     key === current && key !== month && "ring-2 ring-brand-blue")}>
                   <span style={poppins} className="font-black capitalize">{f.monthShort(key)}</span>
-                  {inRange && <span className={cn("mt-0.5 text-[10px] tabular-nums", key === month ? "text-black/60" : "text-white/45")}>{s ? (model.history === "ready" ? `${s.played}/${s.total}` : s.total) : c.soon}</span>}
+                  {inRange && <span className={cn("mt-0.5 text-xs tabular-nums", key === month ? "text-black/60" : "text-white/50")}>{s ? (model.history === "ready" ? `${s.played}/${s.total}` : s.total) : c.soon}</span>}
                 </button>
               );
             })}
@@ -379,13 +379,13 @@ function CalendarPane({ model, month, dir, navigate, firstMonth, lastMonth, sele
     <div>
       <div className="relative flex items-center gap-2">
         <button type="button" onClick={() => go(-1)} disabled={!canPrev} aria-label={c.prevMonth}
-          className="flex size-9 items-center justify-center rounded-full bg-white/[0.07] hover:bg-white/[0.13] disabled:opacity-25 disabled:hover:bg-white/[0.07]"><ChevronLeft className="size-5" /></button>
+          className="flex size-9 items-center justify-center rounded-full bg-line/50 hover:bg-line/50 disabled:opacity-25 disabled:hover:bg-line/50"><ChevronLeft className="size-5" /></button>
         <button type="button" onClick={() => setPickerOpen(!pickerOpen)} aria-expanded={pickerOpen}
-          className="flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-[15px] font-black uppercase tracking-wide hover:bg-white/[0.06]" style={poppins}>
-          <span className="truncate">{f.month(month)}</span><ChevronDown className={cn("size-4 shrink-0 text-white/55 transition-transform", pickerOpen && "rotate-180")} />
+          className="flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-base font-black hover:bg-line/30" style={poppins}>
+          <span className="truncate">{f.month(month)}</span><ChevronDown className={cn("size-4 shrink-0 text-white/70 transition-transform", pickerOpen && "rotate-180")} />
         </button>
         <button type="button" onClick={() => go(1)} disabled={!canNext} aria-label={c.nextMonth}
-          className="flex size-9 items-center justify-center rounded-full bg-white/[0.07] hover:bg-white/[0.13] disabled:opacity-25 disabled:hover:bg-white/[0.07]"><ChevronRight className="size-5" /></button>
+          className="flex size-9 items-center justify-center rounded-full bg-line/50 hover:bg-line/50 disabled:opacity-25 disabled:hover:bg-line/50"><ChevronRight className="size-5" /></button>
         <AnimatePresence>
           {pickerOpen && <MonthPicker model={model} month={month} firstMonth={firstMonth} lastMonth={lastMonth} c={c} f={f} onPick={(m) => { navigate(m, m > month ? 1 : -1); setPickerOpen(false); }} onClose={() => setPickerOpen(false)} />}
         </AnimatePresence>
@@ -394,18 +394,18 @@ function CalendarPane({ model, month, dir, navigate, firstMonth, lastMonth, sele
       <div className="mt-1.5 flex h-7 items-center justify-center gap-2">
         {month !== currentMonth && (
           <button type="button" onClick={() => navigate(currentMonth, month < currentMonth ? 1 : -1)}
-            className="flex h-7 items-center gap-1 rounded-full bg-brand-blue px-3 text-[11px] font-black uppercase text-white" style={poppins}>
+            className="flex h-7 items-center gap-1 rounded-xl bg-raised px-3 text-xs font-black text-white" style={poppins}>
             {month < currentMonth ? <ChevronRight className="size-3.5" /> : <ChevronLeft className="size-3.5" />}{c.today}
           </button>
         )}
         {filtering && (
-          <button type="button" onClick={onClearFilter} className="flex h-7 max-w-full items-center gap-1 rounded-full bg-white px-3 text-[11px] font-bold text-black">
+          <button type="button" onClick={onClearFilter} className="flex h-7 max-w-full items-center gap-1 rounded-full bg-white px-3 text-xs font-bold text-black">
             <SlidersHorizontal className="size-3 shrink-0" /><span className="truncate">{filterSummary(filter, c)}</span><X className="size-3.5 shrink-0" />
           </button>
         )}
       </div>
 
-      <div className="mt-1 grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase text-white/35 lg:gap-1.5 lg:text-[11px]">
+      <div className="mt-1 grid grid-cols-7 gap-1 text-center text-xs font-bold text-white/50 lg:gap-1.5 lg:text-xs">
         {f.weekdays.map((w, i) => <span key={i} className="pb-1">{w}</span>)}
       </div>
       <div className="relative overflow-hidden"
@@ -436,16 +436,16 @@ function CalendarPane({ model, month, dir, navigate, firstMonth, lastMonth, sele
       </div>
 
       <p className="mt-3 text-center text-xs font-bold text-white/70">
-        {filtering ? <>{c.matching(matching, days.length)}<span className="text-white/40"> · {c.othersDimmed}</span></>
+        {filtering ? <>{c.matching(matching, days.length)}<span className="text-white/50"> · {c.othersDimmed}</span></>
           : days.length === 0 ? (month > currentMonth ? c.aheadMonth : c.noBoardsMonth)
           : !known ? c.boardsN(days.length)
           : <>{c.monthSummary(played, days.length)} · <span className="text-brand-green-light">{c.checkoutsN(outs.length)}</span>{best != null && <> · {c.bestN(best)}</>}</>}
       </p>
-      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] font-semibold text-white/45">
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-semibold text-white/50">
         <Legend className="bg-brand-green/40">{c.legendCheckout}</Legend>
-        <Legend className="bg-white/20">{c.legendLeft}</Legend>
+        <Legend className="bg-line/80">{c.legendLeft}</Legend>
         <span className="inline-flex items-center gap-1"><X className="size-3" strokeWidth={3} />{c.legendGaveUp}</span>
-        <Legend className="border border-white/25">{c.legendToPlay}</Legend>
+        <Legend className="border border-line">{c.legendToPlay}</Legend>
         <span className="inline-flex items-center gap-1"><Lock className="size-3" />{c.legendNext}</span>
       </div>
     </div>
@@ -460,12 +460,12 @@ function DayRow({ day, c, f, locale, selected, onSelect }: { day: CalDay; c: D50
   return (
     <button type="button" onClick={() => onSelect(day)} data-day={day.day}
       className={cn("group flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors [content-visibility:auto] [contain-intrinsic-size:auto_68px]",
-        selected ? "bg-white/[0.12] ring-1 ring-white/30" : "bg-white/[0.05] hover:bg-white/[0.09]")}>
+        selected ? "bg-line/50 ring-1 ring-line" : "bg-line/30 hover:bg-line/50")}>
       <BoardArt day={day} />
       <span className="min-w-0 flex-1">
-        <span className="block text-[11px] font-bold tabular-nums text-white/45">#{day.number} · {f.short(day.day)}</span>
-        <span className="block truncate text-[15px] font-black leading-tight" style={poppins}>{day.closed ? day.subject ?? day.title : c.todayBoard}</span>
-        <span className="mt-0.5 flex items-center gap-1.5 text-[11px] font-semibold text-white/55">
+        <span className="block text-xs font-bold tabular-nums text-white/50">#{day.number} · {f.short(day.day)}</span>
+        <span className="block truncate text-base font-black leading-tight" style={poppins}>{day.closed ? day.subject ?? day.title : c.todayBoard}</span>
+        <span className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-white/70">
           {day.kind && <span className={cn("size-1.5 shrink-0 rounded-full", KIND_DOT[day.kind])} />}
           <span className="truncate">{[competition, unit].filter(Boolean).join(" · ")}</span>
           <TierBars tier={day.tier} label={c.tiers[day.tier]} />
@@ -481,7 +481,7 @@ function MonthStrip({ days }: { days: CalDay[] }) {
     <span className="mt-2 flex flex-wrap gap-[3px]" aria-hidden>
       {[...days].reverse().map((d) => (
         <span key={d.day} className={cn("size-2 rounded-[2px]",
-          d.mine.state === "out" ? "bg-brand-green-light" : isDone(d.mine) ? "bg-white/45" : d.mine.state === "started" ? "bg-brand-yellow" : "bg-white/10")} />
+          d.mine.state === "out" ? "bg-brand-green-light" : isDone(d.mine) ? "bg-white/45" : d.mine.state === "started" ? "bg-brand-yellow" : "bg-line/50")} />
       ))}
     </span>
   );
@@ -497,7 +497,7 @@ function ListPane({ model, c, f, locale, filter, selected, onSelect, onClearFilt
   const months = useMemo(() => groupByMonth(filtered), [filtered]);
   return (
     <div>
-      {filtering && <p className="px-1 pb-1 text-[11px] font-bold text-white/50">{c.boardsN(filtered.length)} · <button type="button" className="underline" onClick={onClearFilter}>{c.clearFilter}</button></p>}
+      {filtering && <p className="px-1 pb-1 text-xs font-bold text-white/70">{c.boardsN(filtered.length)} · <button type="button" className="underline" onClick={onClearFilter}>{c.clearFilter}</button></p>}
       {months.map((m, i) => {
         const isOpen = filtering || (openMonths[m.key] ?? i < 2);
         const played = m.days.filter((d) => isDone(d.mine)).length;
@@ -507,11 +507,11 @@ function ListPane({ model, c, f, locale, filter, selected, onSelect, onClearFilt
             <button type="button" onClick={() => setOpenMonths((o) => ({ ...o, [m.key]: !isOpen }))} aria-expanded={isOpen}
               className={cn("flex w-full flex-col px-1 py-2.5 text-left", isOpen && "sticky top-0 z-20 -mx-4 w-[calc(100%+2rem)] bg-surface-page-alt/95 px-5 backdrop-blur lg:-mx-2 lg:w-[calc(100%+1rem)] lg:px-3")}>
               <span className="flex w-full items-center gap-2">
-                <span className="text-xs font-black uppercase tracking-[0.14em] text-white/85" style={poppins}>{f.month(m.key)}</span>
-                <span className="hidden text-[11px] font-semibold text-white/45 sm:inline">{c.boardsN(m.days.length)}</span>
+                <span className="text-xs font-black text-white" style={poppins}>{f.month(m.key)}</span>
+                <span className="hidden text-xs font-semibold text-white/50 sm:inline">{c.boardsN(m.days.length)}</span>
                 <span className="flex-1" />
-                {model.history === "ready" && <span className="whitespace-nowrap text-[11px] font-bold tabular-nums text-white/60">{played}/{m.days.length}<span className="hidden sm:inline"> {c.playedWord}</span>{outs > 0 && <span className="text-brand-green-light"> · {outs}<Check className="ml-0.5 inline size-3" strokeWidth={3.5} /></span>}</span>}
-                <ChevronDown className={cn("size-4 text-white/50 transition-transform", isOpen && "rotate-180")} />
+                {model.history === "ready" && <span className="whitespace-nowrap text-xs font-bold tabular-nums text-white/70">{played}/{m.days.length}<span className="hidden sm:inline"> {c.playedWord}</span>{outs > 0 && <span className="text-brand-green-light"> · {outs}<Check className="ml-0.5 inline size-3" strokeWidth={3.5} /></span>}</span>}
+                <ChevronDown className={cn("size-4 text-white/70 transition-transform", isOpen && "rotate-180")} />
               </span>
               {!isOpen && <MonthStrip days={m.days} />}
             </button>
@@ -525,9 +525,9 @@ function ListPane({ model, c, f, locale, filter, selected, onSelect, onClearFilt
           </section>
         );
       })}
-      {filtered.length === 0 && <p className="py-10 text-center text-sm text-white/55">{c.noMatch} <button type="button" className="font-bold underline" onClick={onClearFilter}>{c.clearFilters}</button></p>}
+      {filtered.length === 0 && <p className="py-10 text-center text-sm text-white/70">{c.noMatch} <button type="button" className="font-bold underline" onClick={onClearFilter}>{c.clearFilters}</button></p>}
       {!filtering && past.length > 0 && (
-        <p className="mt-4 flex items-center justify-center gap-2 py-4 text-[11px] font-bold text-white/40"><Flag className="size-3.5" />{c.firstBoard(f.long(past[past.length - 1].day))}</p>
+        <p className="mt-4 flex items-center justify-center gap-2 py-4 text-xs font-bold text-white/50"><Flag className="size-3.5" />{c.firstBoard(f.long(past[past.length - 1].day))}</p>
       )}
     </div>
   );
@@ -568,8 +568,8 @@ function Sheet({ open, onClose, children, title, closeLabel, desktop = false }: 
         <motion.div className={cn("fixed inset-0 z-[90] text-white", !desktop && "lg:hidden")} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <button type="button" aria-label={closeLabel} tabIndex={-1} className="absolute inset-0 bg-black/60" onClick={onClose} />
           <motion.div ref={panel} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 32, stiffness: 320 }}
-            className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-3xl border-t border-white/10 bg-surface-page-alt px-4 pb-8 pt-3 outline-none lg:inset-x-auto lg:bottom-auto lg:left-1/2 lg:top-24 lg:w-[480px] lg:-translate-x-1/2 lg:rounded-3xl lg:border lg:pb-5">
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 lg:hidden" />
+            className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-3xl border-t border-line bg-surface-page-alt px-4 pb-8 pt-3 outline-none lg:inset-x-auto lg:bottom-auto lg:left-1/2 lg:top-24 lg:w-[480px] lg:-translate-x-1/2 lg:rounded-3xl lg:border lg:pb-5">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line/80 lg:hidden" />
             {children}
           </motion.div>
         </motion.div>
@@ -581,10 +581,10 @@ function Sheet({ open, onClose, children, title, closeLabel, desktop = false }: 
 
 function Segmented<T extends string>({ value, options, onChange, disabled = [] }: { value: T; options: Array<[T, ReactNode, string]>; onChange: (v: T) => void; disabled?: readonly T[] }) {
   return (
-    <div className="flex w-fit shrink-0 rounded-full bg-white/[0.07] p-0.5">
+    <div className="flex w-fit shrink-0 rounded-full bg-line/50 p-0.5">
       {options.map(([v, label, aria]) => (
         <button key={v} type="button" onClick={() => onChange(v)} aria-label={aria} aria-pressed={value === v} disabled={disabled.includes(v)}
-          className={cn("flex h-8 items-center gap-1.5 rounded-full px-3 text-[11px] font-black uppercase tracking-wide transition-colors disabled:opacity-30", value === v ? "bg-white text-black" : "text-white/65 hover:text-white")} style={poppins}>
+          className={cn("flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-black transition-colors disabled:opacity-30", value === v ? "bg-white text-black" : "text-white/70 hover:text-white")} style={poppins}>
           {label}
         </button>
       ))}
@@ -595,7 +595,7 @@ function Segmented<T extends string>({ value, options, onChange, disabled = [] }
 function FilterChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={active}
-      className={cn("flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-colors", active ? "bg-white text-black" : "bg-white/[0.07] text-white/75 hover:bg-white/[0.12]")}>
+      className={cn("flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-colors", active ? "bg-white text-black" : "bg-line/50 text-white/70 hover:bg-line/50")}>
       {children}
     </button>
   );
@@ -605,22 +605,22 @@ function FilterPanel({ filter, setFilter, kinds, count, statusReady, c, onDone }
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-black uppercase" style={poppins}>{c.findBoard}</h2>
-        <button type="button" onClick={onDone} aria-label={c.close} className="flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-4" /></button>
+        <h2 className="text-lg font-black" style={poppins}>{c.findBoard}</h2>
+        <button type="button" onClick={onDone} aria-label={c.close} className="flex size-9 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><X className="size-4" /></button>
       </div>
-      <label className="flex h-11 items-center gap-2 rounded-full bg-white/[0.07] px-4 focus-within:ring-2 focus-within:ring-white/30">
-        <Search className="size-4 shrink-0 text-white/45" />
+      <label className="flex h-11 items-center gap-2 rounded-full bg-line/50 px-4 focus-within:ring-2 focus-within:ring-line">
+        <Search className="size-4 shrink-0 text-white/50" />
         <input value={filter.query} onChange={(e) => setFilter({ ...filter, query: e.target.value })} placeholder={c.searchPlaceholder} maxLength={60}
-          className="min-w-0 flex-1 bg-transparent text-sm font-semibold placeholder:text-white/35 focus:outline-none" />
-        {filter.query && <button type="button" onClick={() => setFilter({ ...filter, query: "" })} aria-label={c.clearSearch}><X className="size-4 text-white/50" /></button>}
+          className="min-w-0 flex-1 bg-transparent text-sm font-semibold placeholder:text-white/50 focus:outline-none" />
+        {filter.query && <button type="button" onClick={() => setFilter({ ...filter, query: "" })} aria-label={c.clearSearch}><X className="size-4 text-white/70" /></button>}
       </label>
       <div>
-        <p className="mb-2 text-[11px] font-black uppercase tracking-[0.14em] text-white/50" style={poppins}>{c.show}</p>
+        <p className="mb-2 text-xs font-black text-white/70" style={poppins}>{c.show}</p>
         <Segmented value={statusReady ? filter.status : "all"} disabled={statusReady ? [] : ["todo", "done"]} onChange={(status) => setFilter({ ...filter, status })} options={[["all", c.statusAll, c.statusAllAria], ["todo", c.statusTodo, c.statusTodoAria], ["done", c.statusDone, c.statusDone]]} />
       </div>
       {kinds.length > 1 && (
         <div>
-          <p className="mb-2 text-[11px] font-black uppercase tracking-[0.14em] text-white/50" style={poppins}>{c.boardType}</p>
+          <p className="mb-2 text-xs font-black text-white/70" style={poppins}>{c.boardType}</p>
           <div className="flex flex-wrap gap-1.5">
             <FilterChip active={filter.kind === "all"} onClick={() => setFilter({ ...filter, kind: "all" })}>{c.allTypes}</FilterChip>
             {kinds.map((k) => (
@@ -630,8 +630,8 @@ function FilterPanel({ filter, setFilter, kinds, count, statusReady, c, onDone }
         </div>
       )}
       <div className="flex gap-2 pt-1">
-        <button type="button" onClick={() => setFilter(NO_FILTER)} className="h-12 flex-1 rounded-full bg-white/10 text-sm font-bold uppercase hover:bg-white/15" style={poppins}>{c.clear}</button>
-        <button type="button" onClick={onDone} className="h-12 flex-[2] rounded-full bg-brand-green text-sm font-black uppercase text-white hover:bg-brand-green-deep" style={poppins}>{c.showN(count)}</button>
+        <button type="button" onClick={() => setFilter(NO_FILTER)} className="h-12 flex-1 rounded-full bg-line/50 text-sm font-bold hover:bg-line/80" style={poppins}>{c.clear}</button>
+        <button type="button" onClick={onDone} className="h-12 flex-[2] rounded-full bg-brand-yellow text-sm font-black text-play-ink hover:bg-brand-yellow-deep" style={poppins}>{c.showN(count)}</button>
       </div>
     </div>
   );
@@ -639,9 +639,9 @@ function FilterPanel({ filter, setFilter, kinds, count, statusReady, c, onDone }
 
 function Tile({ icon, value, label }: { icon: ReactNode; value: string; label: string }) {
   return (
-    <div className="rounded-xl bg-white/[0.05] px-2 py-2">
-      <p className="flex items-center justify-center gap-1 text-base font-black tabular-nums" style={poppins}><span className="text-white/50">{icon}</span>{value}</p>
-      <p className="truncate text-[10px] font-semibold text-white/50">{label}</p>
+    <div className="rounded-xl bg-line/30 px-2 py-2">
+      <p className="flex items-center justify-center gap-1 text-base font-black tabular-nums" style={poppins}><span className="text-white/70">{icon}</span>{value}</p>
+      <p className="truncate text-xs font-semibold text-white/70">{label}</p>
     </div>
   );
 }
@@ -663,32 +663,32 @@ function DayDetail({ day, model, c, f, locale, guest, game, onPlay, onClose }: {
       <div className="flex items-start gap-3">
         <BoardArt day={day} size="lg" />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold text-white/50">#{day.number} · {f.long(day.day)}</p>
+          <p className="text-xs font-bold text-white/70">#{day.number} · {f.long(day.day)}</p>
           <h2 className="mt-0.5 text-2xl font-black leading-tight" style={poppins}>{day.closed ? day.subject ?? day.title : c.todayBoard}</h2>
         </div>
-        {onClose && <button type="button" onClick={onClose} aria-label={c.close} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-4" /></button>}
+        {onClose && <button type="button" onClick={onClose} aria-label={c.close} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><X className="size-4" /></button>}
       </div>
-      {day.closed ? (day.subject && <p className="mt-3 text-sm text-white/75">{day.title}</p>) : <p className="mt-3 text-sm text-white/60">{c.hiddenNote}</p>}
+      {day.closed ? (day.subject && <p className="mt-3 text-sm text-white/70">{day.title}</p>) : <p className="mt-3 text-sm text-white/70">{c.hiddenNote}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         {day.kind && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-2.5 py-1 text-[11px] font-bold text-white/80">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-line/50 px-2.5 py-1 text-xs font-bold text-white/70">
             <span className={cn("size-1.5 rounded-full", KIND_DOT[day.kind])} />{c.kinds[day.kind]}
           </span>
         )}
-        {unit && <span className="rounded-full bg-white/[0.07] px-2.5 py-1 text-[11px] font-bold text-white/70">{unit}</span>}
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-2.5 py-1 text-[11px] font-bold text-white/70"><TierBars tier={day.tier} label={c.tiers[day.tier]} />{c.tiers[day.tier]}</span>
-        {isToday && <span className="rounded-full bg-brand-blue px-2.5 py-1 text-[11px] font-black text-white">{c.rankedToday}</span>}
+        {unit && <span className="rounded-full bg-line/50 px-2.5 py-1 text-xs font-bold text-white/70">{unit}</span>}
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-line/50 px-2.5 py-1 text-xs font-bold text-white/70"><TierBars tier={day.tier} label={c.tiers[day.tier]} />{c.tiers[day.tier]}</span>
+        {isToday && <span className="rounded-full bg-raised px-2.5 py-1 text-xs font-black text-white">{c.rankedToday}</span>}
       </div>
 
-      <div className={cn("mt-4 rounded-2xl px-4 py-3", m.state === "out" ? "bg-brand-green text-black" : m.state === "left" || m.state === "gaveUp" ? "bg-brand-blue" : "bg-white/[0.05]")}>
-        <p className={cn("text-[10px] font-black uppercase tracking-[0.18em]", m.state === "out" ? "text-black/65" : "text-white/60")} style={poppins}>{c.yourResult}</p>
+      <div className={cn("mt-4 rounded-2xl px-4 py-3", m.state === "out" ? "bg-brand-green text-black" : m.state === "left" || m.state === "gaveUp" ? "bg-brand-blue" : "bg-line/30")}>
+        <p className={cn("text-xs font-black", m.state === "out" ? "text-black/65" : "text-white/70")} style={poppins}>{c.yourResult}</p>
         {m.state === "out" && <p className="mt-1 text-2xl font-black tabular-nums" style={poppins}>{c.resultOut(m.darts)}</p>}
         {m.state === "left" && <p className="mt-1 text-2xl font-black tabular-nums" style={poppins}>{c.resultLeft(m.left)}</p>}
         {m.state === "gaveUp" && <p className="mt-1 text-xl font-black" style={poppins}>{c.resultGaveUp(m.left)}</p>}
         {m.state === "started" && <p className="mt-1 text-lg font-black text-brand-yellow" style={poppins}>{c.resultStarted(m.left, m.darts)}</p>}
-        {m.state === "unknown" && <p className="mt-1 text-base font-bold text-white/80">{model.history === "failed" ? c.historyFailed : "…"}</p>}
-        {m.state === "none" && <p className="mt-1 text-base font-bold text-white/80">{isToday ? c.notThrownToday : c.notPlayed}</p>}
-        {day.stale && <p className={cn("mt-1 text-[11px]", m.state === "out" ? "text-black/65" : "text-white/60")}>{c.staleNote}</p>}
+        {m.state === "unknown" && <p className="mt-1 text-base font-bold text-white/70">{model.history === "failed" ? c.historyFailed : "…"}</p>}
+        {m.state === "none" && <p className="mt-1 text-base font-bold text-white/70">{isToday ? c.notThrownToday : c.notPlayed}</p>}
+        {day.stale && <p className={cn("mt-1 text-xs", m.state === "out" ? "text-black/65" : "text-white/70")}>{c.staleNote}</p>}
       </div>
 
       {day.stats && (
@@ -701,11 +701,11 @@ function DayDetail({ day, model, c, f, locale, guest, game, onPlay, onClose }: {
 
       <div className="mt-5 space-y-2">
         {isToday && guest && !isDone(m)
-          ? <DailySignIn game={game} placement="days_detail" className="flex h-12 w-full items-center justify-center rounded-full bg-brand-yellow text-sm font-black uppercase text-black hover:bg-brand-yellow-deep">{c.signUpToday}</DailySignIn>
+          ? <DailySignIn game={game} placement="days_detail" className="flex h-12 w-full items-center justify-center rounded-full bg-brand-yellow text-sm font-black text-black hover:bg-brand-yellow-deep">{c.signUpToday}</DailySignIn>
           : <GreenButton className="h-12 text-sm" onClick={() => onPlay(day)}>{m.state === "started" ? c.continueRun : isDone(m) ? c.seeResult : m.state === "unknown" ? c.pillPlay : c.play(day.number)}</GreenButton>}
-        {!isToday && <p className="text-center text-[11px] text-white/45">{c.practiceNote}</p>}
+        {!isToday && <p className="text-center text-xs text-white/50">{c.practiceNote}</p>}
       </div>
-      <button type="button" onClick={() => { void copyLink(); }} className="mt-4 flex items-center gap-1.5 truncate rounded-xl bg-white/[0.04] px-3 py-2 text-left text-[11px] text-white/45 hover:bg-white/[0.08]" aria-label={c.copyLink}>
+      <button type="button" onClick={() => { void copyLink(); }} className="mt-4 flex items-center gap-1.5 truncate rounded-xl bg-line/30 px-3 py-2 text-left text-xs text-white/50 hover:bg-line/50" aria-label={c.copyLink}>
         {copied ? <Check className="size-3 shrink-0 text-brand-green-light" /> : <Copy className="size-3 shrink-0" />}<span className="truncate">{copied ? c.copied : link.replace(/^https?:\/\//, "")}</span>
       </button>
     </div>
@@ -828,15 +828,15 @@ export function D501Days({ game, locale, today, owner, onBack, onOpenDay }: {
   const header = (
     <header className="shrink-0 bg-surface-page-alt/90 backdrop-blur">
       <div className="mx-auto flex h-14 w-full max-w-md items-center gap-2 px-4 lg:max-w-6xl lg:px-8">
-        <button type="button" onClick={onBack} aria-label={c.back} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
+        <button type="button" onClick={onBack} aria-label={c.back} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><ArrowLeft className="size-5" /></button>
         <div className="min-w-0 flex-1">
-          <Brand words={game.brand} className="truncate text-[13px] leading-none" />
-          {model && <p className="mt-1 truncate text-[11px] font-bold text-white/50">{c.allDays(model.days.length)}</p>}
+          <Brand words={game.brand} className="truncate text-sm leading-none" />
+          {model && <p className="mt-1 truncate text-xs font-bold text-white/70">{c.allDays(model.days.length)}</p>}
         </div>
         {model && (
           <>
             <button type="button" onClick={() => setFilterOpen(true)} aria-label={c.searchFilter}
-              className={cn("relative flex size-9 shrink-0 items-center justify-center rounded-full", filtering ? "bg-white text-black" : "bg-white/10 hover:bg-white/20")}>
+              className={cn("relative flex size-9 shrink-0 items-center justify-center rounded-full", filtering ? "bg-white text-black" : "bg-line/50 hover:bg-line/80")}>
               <SlidersHorizontal className="size-4" />
               {filtering && <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-brand-green-light ring-2 ring-surface-page-alt" />}
             </button>
@@ -848,14 +848,14 @@ export function D501Days({ game, locale, today, owner, onBack, onOpenDay }: {
   );
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center text-white" lang={locale}>
+    <div className="fixed inset-0 z-40 flex flex-col bg-surface-page-alt text-white" lang={locale}>
       {header}
       {model === undefined ? (
         <div className="flex flex-1 items-center justify-center"><p className="animate-pulse text-sm text-white/70">{w.loading}</p></div>
       ) : model === null ? (
         <div className="flex flex-1 flex-col items-center justify-center px-6">
-          <p className="text-center text-sm text-white/80">{w.loadError}</p>
-          <button type="button" onClick={retry} className="mt-4 h-11 rounded-full bg-brand-yellow px-6 text-sm font-black uppercase text-black" style={poppins}>{w.retry}</button>
+          <p className="text-center text-sm text-white/70">{w.loadError}</p>
+          <button type="button" onClick={retry} className="mt-4 h-12 rounded-xl bg-brand-yellow px-6 text-sm font-black text-black" style={poppins}>{w.retry}</button>
         </div>
       ) : (
         <>
@@ -874,7 +874,7 @@ export function D501Days({ game, locale, today, owner, onBack, onOpenDay }: {
                 </div>
               </main>
               <aside className="hidden lg:block">
-                <div className="sticky top-2 mt-2 rounded-3xl border border-white/10 bg-white/[0.04] p-5">
+                <div className="sticky top-2 mt-2 rounded-3xl bg-line/30 p-5">
                   {selectedDay && <DayDetail day={selectedDay} model={model} c={c} f={f} locale={locale} guest={guest} game={game} onPlay={play} />}
                 </div>
               </aside>
@@ -885,7 +885,7 @@ export function D501Days({ game, locale, today, owner, onBack, onOpenDay }: {
             {scrolled && view === "list" && (
               <motion.button type="button" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
                 onClick={() => scroller.current?.scrollTo({ top: 0, behavior: "smooth" })}
-                className="fixed bottom-5 left-1/2 z-40 flex h-10 -translate-x-1/2 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-black uppercase text-black shadow-lg shadow-black/40" style={poppins}>
+                className="fixed bottom-5 left-1/2 z-40 flex h-10 -translate-x-1/2 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-black text-black shadow-lg shadow-black/40" style={poppins}>
                 <ArrowUp className="size-4" />{c.today}
               </motion.button>
             )}

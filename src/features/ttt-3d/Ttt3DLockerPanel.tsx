@@ -59,11 +59,11 @@ function OwnChip({ label, on, onToggle, note, dot }: { label: string; on: boolea
       type="button"
       onClick={onToggle}
       aria-pressed={on}
-      className={cn('flex min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-xs font-semibold transition-colors', on ? 'border-brand-yellow bg-brand-yellow/15 text-white' : 'border-white/10 bg-white/5 text-white/70 hover:bg-white/10')}
+      className={cn('flex min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-xs font-semibold transition-colors', on ? 'border-brand-yellow bg-brand-yellow/15 text-white' : 'border-line bg-line/30 text-white/70 hover:bg-line/50')}
     >
       {dot && <span className="block size-2 shrink-0 rounded-full" style={{ background: dot }} />}
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      {note && <span className="shrink-0 text-[9px] font-bold uppercase text-white/45">{note}</span>}
+      {note && <span className="shrink-0 text-xs font-bold text-white/50">{note}</span>}
     </button>
   );
 }
@@ -79,9 +79,9 @@ const PICK_SOURCE: Record<PickSource, string> = {
 
 function PickLine({ text, source }: { text: string; source: PickSource }) {
   return (
-    <p className="text-[11px] font-semibold text-white/75">
+    <p className="text-xs font-semibold text-white/70">
       This game: <span className="font-extrabold text-white">{text}</span>
-      <span className="text-white/50">{PICK_SOURCE[source]}</span>
+      <span className="text-white/70">{PICK_SOURCE[source]}</span>
     </p>
   );
 }
@@ -91,7 +91,7 @@ function Section({ title, action, children }: { title: string; action?: ReactNod
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-[11px] font-extrabold uppercase tracking-wide text-brand-slate-light">{title}</h3>
+        <h3 className="text-xs font-extrabold text-brand-slate-light">{title}</h3>
         {action}
       </div>
       {children}
@@ -105,11 +105,11 @@ function ItemButton({ item, active, owned, onPick, art }: { item: CosmeticItem; 
       type="button"
       onClick={onPick}
       aria-pressed={active}
-      className={cn('flex min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-xs font-semibold text-white transition-colors', active ? 'border-white bg-white/15' : 'border-white/10 bg-white/5 hover:bg-white/10')}
+      className={cn('flex min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-xs font-semibold text-white transition-colors', active ? 'border-white bg-line/80' : 'border-line bg-line/30 hover:bg-line/50')}
     >
       {art ?? <span className="block size-2 shrink-0 rounded-full" style={{ background: RARITY_COLOR[item.rarity] }} />}
       <span className="min-w-0 flex-1 truncate">{item.name}</span>
-      {owned && <span className="shrink-0 rounded bg-brand-green/80 px-1 text-[9px] font-black uppercase">own</span>}
+      {owned && <span className="shrink-0 rounded bg-raised px-1 text-xs font-black">own</span>}
     </button>
   );
 }
@@ -167,15 +167,15 @@ export function Ttt3DLockerPanel({
   return (
     <aside
       className={cn(
-        'absolute z-30 flex flex-col gap-4 overflow-y-auto border-white/10 bg-surface-page/92 p-4 font-poppins shadow-[0_0_40px_rgba(0,0,0,0.5)] backdrop-blur-md',
+        'absolute z-30 flex flex-col gap-4 overflow-y-auto border-line bg-surface-page/92 p-4 font-poppins backdrop-blur-md',
         phone ? 'inset-x-0 bottom-0 max-h-[62dvh] rounded-t-3xl border-t' : 'bottom-0 right-0 top-0 w-[320px] border-l',
       )}
       aria-label="Your items and quality"
       data-ttt-panel
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-black uppercase text-white">Your locker in 3D</h2>
-        <button type="button" onClick={onClose} className="grid size-8 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Close">
+        <h2 className="text-sm font-black text-white">Your locker in 3D</h2>
+        <button type="button" onClick={onClose} className="grid size-8 place-items-center rounded-full bg-line/50 text-white hover:bg-line/80" aria-label="Close">
           <X className="size-4" />
         </button>
       </div>
@@ -183,12 +183,12 @@ export function Ttt3DLockerPanel({
       <Section title="Quality">
         <div className="grid grid-cols-5 gap-1" role="radiogroup" aria-label="Quality tier">
           {CHOICES.map((c) => (
-            <button key={c} type="button" role="radio" aria-checked={choice === c} onClick={() => onChoice(c)} className={cn('rounded-lg py-1.5 text-[11px] font-extrabold uppercase', choice === c ? 'bg-brand-blue text-white' : 'bg-white/10 text-white/80 hover:bg-white/15')}>
+            <button key={c} type="button" role="radio" aria-checked={choice === c} onClick={() => onChoice(c)} className={cn('rounded-lg py-1.5 text-xs font-extrabold ', choice === c ? 'bg-white text-black' : 'bg-line/50 text-white/70 hover:bg-line/80')}>
               {c}
             </button>
           ))}
         </div>
-        <p className="flex items-center gap-1.5 text-[11px] font-semibold text-white/80">
+        <p className="flex items-center gap-1.5 text-xs font-semibold text-white/70">
           <Gauge className="size-3.5 shrink-0" />
           <QualityReadout tier={tier} choice={choice} meter={meter} stepped={stepped} dpr={dpr} />
         </p>
@@ -199,7 +199,7 @@ export function Ttt3DLockerPanel({
       <Section
         title="Celebration"
         action={
-          <button type="button" onClick={onPlayCelebration} className="flex items-center gap-1 rounded-full bg-brand-green px-2.5 py-1 text-[11px] font-extrabold uppercase text-white">
+          <button type="button" onClick={onPlayCelebration} className="flex items-center gap-1 rounded-xl bg-brand-yellow px-2.5 py-1 text-xs font-extrabold text-play-ink">
             <Play className="size-3" /> Play it
           </button>
         }
@@ -219,7 +219,7 @@ export function Ttt3DLockerPanel({
           <Section
             title="Your celebration (equipped: Profile → Match day)"
             action={
-              <button type="button" onClick={onPlayCelebration} className="flex items-center gap-1 rounded-full bg-brand-green px-2.5 py-1 text-[11px] font-extrabold uppercase text-white">
+              <button type="button" onClick={onPlayCelebration} className="flex items-center gap-1 rounded-xl bg-brand-yellow px-2.5 py-1 text-xs font-extrabold text-play-ink">
                 <Play className="size-3" /> Play it
               </button>
             }
@@ -237,7 +237,7 @@ export function Ttt3DLockerPanel({
           <Section
             title="Your tifo (equipped: Profile → Match day)"
             action={
-              <button type="button" onClick={onReplayEntrance} className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-extrabold uppercase text-white">
+              <button type="button" onClick={onReplayEntrance} className="flex items-center gap-1 rounded-full bg-line/80 px-2.5 py-1 text-xs font-extrabold text-white">
                 <RotateCcw className="size-3" /> Walk-on
               </button>
             }
@@ -277,7 +277,7 @@ export function Ttt3DLockerPanel({
       <Section
         title="Tifo (walk-on and your win)"
         action={
-          <button type="button" onClick={onReplayEntrance} className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-extrabold uppercase text-white">
+          <button type="button" onClick={onReplayEntrance} className="flex items-center gap-1 rounded-full bg-line/80 px-2.5 py-1 text-xs font-extrabold text-white">
             <RotateCcw className="size-3" /> Walk-on
           </button>
         }
@@ -295,7 +295,7 @@ export function Ttt3DLockerPanel({
       <Section title="Kit (your figure and your stands)">
         <div className="grid grid-cols-3 gap-1.5">
           {TTT_LOOKS.map((l) => (
-            <button key={l.id} type="button" aria-pressed={items.look === l.id} onClick={() => onItems({ ...items, look: l.id })} className={cn('flex flex-col items-center gap-1 rounded-lg border p-1.5 text-[10px] font-semibold text-white', items.look === l.id ? 'border-white bg-white/15' : 'border-white/10 bg-white/5 hover:bg-white/10')}>
+            <button key={l.id} type="button" aria-pressed={items.look === l.id} onClick={() => onItems({ ...items, look: l.id })} className={cn('flex flex-col items-center gap-1 rounded-lg border p-1.5 text-xs font-semibold text-white', items.look === l.id ? 'border-white bg-line/80' : 'border-line bg-line/30 hover:bg-line/50')}>
               <AvatarDisplay customization={l.look} size="sm" className="size-10" />
               <span className="truncate">{l.name}</span>
             </button>

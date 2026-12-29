@@ -31,7 +31,7 @@ export { ZONE_QUEUED_MATCH_KEY };
 
 
 
-const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
+const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 /** Found, but still here after this long: the room route is stuck; offer it directly. */
 const FOUND_STALL_MS = 8000;
 
@@ -335,7 +335,7 @@ export function ZoneMatchQueueScreen() {
         <SearchStadium3D self={self} deck={[]} startedAt={found?.startedAt ?? attempt?.startedAt ?? openedAt} opponent={null}
           mystery={mystery} onCancel={cancel} reveal={!!found} />
         {found && stalled && (
-          <a href={`/sala/${found.matchId}`} className="fixed bottom-[max(20px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 rounded-full bg-brand-yellow px-5 py-2.5 text-sm uppercase text-black" style={poppins} data-zm-open-match>
+          <a href={`/sala/${found.matchId}`} className="fixed bottom-[max(20px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 rounded-xl bg-brand-yellow px-5 py-2.5 text-sm text-black" style={poppins} data-zm-open-match>
             {aproximadoCopy(locale).backToRoom}
           </a>
         )}
@@ -345,11 +345,11 @@ export function ZoneMatchQueueScreen() {
   return (
     <ScreenFrame wide>
       <div className="mx-auto flex min-h-[calc(100dvh-1.5rem)] w-full max-w-xl flex-col gap-4" data-zm-queue>
-        <div className="rounded-xl border border-brand-yellow/30 bg-brand-yellow/10 px-3 py-2 text-center text-xs text-white/85" style={{ fontFamily: "'Poppins', sans-serif" }}>
+        <div className="rounded-xl border border-raised bg-raised px-3 py-2 text-center text-xs text-white" style={{ fontFamily: "'Poppins', sans-serif" }}>
           {c.room.queueNotice}
         </div>
         <div className="flex flex-1 flex-col justify-center gap-4">
-          <h1 className="text-center text-3xl uppercase text-white md:text-4xl" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 800 }}>
+          <h1 className="text-center text-3xl text-white md:text-4xl" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700 }}>
             {t('playSeason3.quizMatch')}
           </h1>
         </div>
@@ -357,7 +357,7 @@ export function ZoneMatchQueueScreen() {
           type="button"
           onClick={() => findMatch()}
           disabled={loading}
-          className="mb-2 flex h-14 w-full items-center justify-center gap-2 rounded-[14px] bg-brand-green uppercase text-white hover:bg-brand-green-deep disabled:bg-white/10 disabled:text-white/40"
+          className="mb-2 flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep disabled:bg-line/50 disabled:text-white/50"
           style={poppins}
           data-zm-find-match
         >

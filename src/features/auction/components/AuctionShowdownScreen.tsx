@@ -62,7 +62,7 @@ function FramedAvatar({
       {/* Flag — top-left, plain rectangular chip */}
       {countryCode && (
         <div
-          className="absolute left-[11%] top-[12%] z-20 overflow-hidden rounded-[3px] shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
+          className="absolute left-[11%] top-[12%] z-20 overflow-hidden rounded-[3px]"
           style={{ width: chipW, height: Math.round(chipW * 0.67) }}
         >
           <CountryFlag
@@ -79,7 +79,7 @@ function FramedAvatar({
           className="absolute right-[10%] top-[8%] z-20 flex items-center justify-center"
           style={{ width: Math.round(chipW * 1.25), height: Math.round(chipW * 1.25) }}
         >
-          <CrestDisc src={club.logo} alt={club.label} className="size-full shadow-[0_1px_3px_rgba(0,0,0,0.5)]" />
+          <CrestDisc src={club.logo} alt={club.label} className="size-full" />
         </div>
       )}
     </div>
@@ -126,9 +126,9 @@ function PlayerSide({
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 360, damping: 18 }}
           className={cn(
-            'absolute -top-2 left-1/2 z-30 flex size-7 -translate-x-1/2 items-center justify-center rounded-full border-2 border-surface-page shadow-[0_8px_24px_rgba(0,0,0,0.36)] sm:size-9',
+            'absolute -top-2 left-1/2 z-30 flex size-7 -translate-x-1/2 items-center justify-center rounded-full border-2 border-surface-page sm:size-9',
             ready
-              ? 'bg-brand-green text-white shadow-[0_6px_18px_rgba(88,204,2,0.45)]'
+              ? 'bg-brand-green text-play-ink '
               : 'bg-black/62 text-brand-cyan backdrop-blur-md',
           )}
         >
@@ -177,7 +177,7 @@ function PlayerSide({
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.7 + index * 0.12 }}
-        className="mt-2 sm:mt-3 flex h-6 w-[80px] items-center justify-center rounded-[8px] bg-brand-yellow text-[10px] uppercase text-surface-page sm:h-10 sm:w-[160px] sm:rounded-[12px] sm:text-[17px] md:w-[180px]"
+        className="mt-2 sm:mt-3 flex h-6 w-[80px] items-center justify-center rounded-lg bg-brand-yellow text-xs text-surface-page sm:h-10 sm:w-[160px] sm:rounded-xl sm:text-base md:w-[180px]"
         style={poppins}
       >
         {formatMoney(player.startingBudget ?? STARTING_BUDGET)}
@@ -188,7 +188,7 @@ function PlayerSide({
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.8 + index * 0.12 }}
-        className="mt-1.5 sm:mt-3 max-w-[84px] truncate text-center text-[11px] uppercase text-white sm:max-w-[200px] sm:text-2xl"
+        className="mt-1.5 sm:mt-3 max-w-[84px] truncate text-center text-xs text-white sm:max-w-[200px] sm:text-2xl"
         style={poppins}
       >
         {player.username}
@@ -201,7 +201,7 @@ function PlayerSide({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.95 + index * 0.12 }}
-          className="mt-0.5 text-[10px] uppercase sm:mt-1 sm:text-sm"
+          className="mt-0.5 text-xs sm:mt-1 sm:text-sm"
           style={{ ...poppins, color: '#FFE500' }}
         >
           {t('auctionGame.youLabel')}
@@ -277,7 +277,7 @@ export function AuctionShowdownScreen({
                 className="flex flex-col items-center self-center text-center"
               >
                 <span
-                  className="text-2xl uppercase text-white sm:text-5xl md:text-6xl"
+                  className="text-2xl text-white sm:text-5xl md:text-6xl"
                   style={poppins}
                 >
                   {t('auctionGame.vs')}
@@ -301,7 +301,7 @@ export function AuctionShowdownScreen({
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 1.0 }}
-        className="relative z-10 mt-6 text-[10px] uppercase text-white sm:mt-8 sm:text-xl md:text-2xl"
+        className="relative z-10 mt-6 text-xs text-white sm:mt-8 sm:text-xl md:text-2xl"
         style={poppins}
       >
         <span className="text-brand-green">{t('auctionGame.auctionPlayerCount', { count: players.length })}</span>
@@ -311,8 +311,8 @@ export function AuctionShowdownScreen({
         animate={allReady ? { opacity: 1 } : { opacity: [0.45, 1, 0.45] }}
         transition={allReady ? { duration: 0.3 } : { delay: 1.2, duration: 2, repeat: Infinity }}
         className={cn(
-          'relative z-10 mt-1 text-[9px] uppercase tracking-[0.12em] sm:mt-2 sm:text-xs sm:tracking-[0.16em]',
-          allReady ? 'font-black text-brand-green' : 'text-white/55',
+          'relative z-10 mt-1 text-xs sm:mt-2 sm:text-xs ',
+          allReady ? 'font-black text-brand-green' : 'text-white/70',
         )}
         style={poppins}
       >

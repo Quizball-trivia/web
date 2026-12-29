@@ -94,17 +94,17 @@ export function LobbyGamePicker({ mobile, tabs, selectedKey, description, member
     trigger.current?.focus();
   }
   const panel = (
-        <div id={id} data-catalog="" className="space-y-2 rounded-[14px] border border-white/10 bg-white/[0.03] p-2.5 backdrop-blur-sm">
+        <div id={id} data-catalog="" className="space-y-2 rounded-xl bg-line/30 p-2.5 backdrop-blur-sm">
           <div className="relative">
             <Search aria-hidden className="pointer-events-none absolute top-3 start-3 size-4 text-white/70" />
             <input type="search" aria-label={search} placeholder={search} value={query}
               onChange={event => setQuery(event.target.value)}
-              className="h-10 w-full rounded-[10px] border-2 border-brand-blue bg-black/40 pe-3 ps-9 text-base text-white placeholder:text-white/65 focus:ring-2 focus:ring-brand-blue focus:outline-none sm:text-sm" />
+              className="h-10 w-full rounded-lg bg-raised pe-3 ps-9 text-base text-white placeholder:text-white/70 focus:ring-2 focus:ring-brand-blue focus:outline-none sm:text-sm" />
           </div>
           <div className="flex flex-wrap gap-1">
             {filters.filter(f => f === "filterAll" || games.some(game => game.group === f)).map(f => (
               <button type="button" key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}
-                className={cn("min-h-8 rounded-full px-2.5 text-xs font-semibold", filter === f ? "bg-brand-yellow text-black" : "bg-white/10 text-white/85 hover:bg-white/15")}>
+                className={cn("min-h-8 rounded-full px-2.5 text-xs font-semibold", filter === f ? "bg-white text-black" : "bg-line/50 text-white hover:bg-line/80")}>
                 {t(`friend.${f}`)}
               </button>
             ))}
@@ -128,8 +128,8 @@ export function LobbyGamePicker({ mobile, tabs, selectedKey, description, member
                     // show. The phone grid is its own step and always hands over to the game's setup.
                     if (mobile || choice.gameMode === "auction") close();
                   }}
-                  className={cn("flex min-h-12 scroll-mt-44 items-center gap-2 rounded-[10px] px-2 py-1.5 text-start text-xs font-semibold text-white disabled:cursor-not-allowed sm:text-[13px]",
-                    selectedKey === key ? "bg-brand-blue" : "bg-white/5 enabled:hover:bg-white/10", overCapacity && "opacity-40")}>
+                  className={cn("flex min-h-12 scroll-mt-44 items-center gap-2 rounded-lg px-2 py-1.5 text-start text-xs font-semibold text-white disabled:cursor-not-allowed sm:text-sm",
+                    selectedKey === key ? "bg-white text-black" : "bg-line/30 enabled:hover:bg-line/50", overCapacity && "opacity-40")}>
                   <span aria-hidden className="size-7 shrink-0 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(${src})` }} />
                   <span className="min-w-0 [overflow-wrap:anywhere]">{label.replace(/(\d+)[–‑-](\d+)/g, (_, low, high) => {
                     const range = low + (mobile ? "‑" : "–") + high;
@@ -139,10 +139,10 @@ export function LobbyGamePicker({ mobile, tabs, selectedKey, description, member
                 </button>
               );
             })}
-            {!matches.length && <p role="status" className="col-span-2 p-3 text-sm text-white/75">{t("friend.noGamesFound")}</p>}
+            {!matches.length && <p role="status" className="col-span-2 p-3 text-sm text-white/70">{t("friend.noGamesFound")}</p>}
           </div>
           {hasGuest && matches.some(({ choice }) => !LOBBY_MODES[choice.gameMode].guestAllowed) && (
-            <p data-guest-lock-note className="flex items-start gap-1.5 px-1 text-xs leading-snug text-white/75">
+            <p data-guest-lock-note className="flex items-start gap-1.5 px-1 text-xs leading-snug text-white/70">
               <Lock aria-hidden className="mt-0.5 size-3 shrink-0" />{t("friend.errorModeRequiresAccount")}
             </p>
           )}
@@ -155,15 +155,15 @@ export function LobbyGamePicker({ mobile, tabs, selectedKey, description, member
         close();
       }
     }}>
-      <div data-current="" className="flex flex-wrap items-center gap-3 rounded-[14px] border border-white/15 bg-white/[0.04] p-3 backdrop-blur-sm">
+      <div data-current="" className="flex flex-wrap items-center gap-3 rounded-xl bg-line/30 p-3 backdrop-blur-sm">
         {current && <span aria-hidden className="size-11 shrink-0 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(${current.src})` }} />}
         <div className="min-w-36 flex-1">
           <h3 className="text-sm font-semibold text-white">{current?.label ?? t("friend.roomGameUnknown")}</h3>
-          <p className="mt-1 line-clamp-2 text-xs text-white/75" title={description}>{description}</p>
+          <p className="mt-1 line-clamp-2 text-xs text-white/70" title={description}>{description}</p>
         </div>
         <button ref={trigger} type="button" aria-expanded={open} aria-controls={open ? id : undefined}
           onClick={() => open ? close() : setOpen(true)}
-          className="ms-auto flex min-h-10 items-center gap-1 rounded-[10px] bg-brand-blue px-3 text-xs font-semibold text-white">
+          className="ms-auto flex min-h-10 items-center gap-1 rounded-lg bg-raised px-3 text-xs font-bold text-white">
           {t(open ? "friend.closePicker" : "friend.changeGame")}
           <ChevronDown aria-hidden className={cn("size-4", open && "rotate-180")} />
         </button>

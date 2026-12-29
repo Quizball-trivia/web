@@ -74,9 +74,9 @@ function SortableItem({
     >
       <div
         className={`bg-surface-card rounded-xl border-b-4 p-4 lg:p-5 transition-all ${
-          !isRevealed ? "cursor-grab active:cursor-grabbing hover:bg-surface-card-tint border-b-[#0F1F26]" : ""
+          !isRevealed ? "cursor-grab active:cursor-grabbing hover:bg-surface-card-tint border-b-[#051A32]" : ""
         } ${
-          isRevealed && isCorrectPosition ? "border-b-[#46A302] bg-brand-green-light/10" : ""
+          isRevealed && isCorrectPosition ? "border-b-[#4BC81E] bg-brand-green-light/10" : ""
         } ${
           isRevealed && !isCorrectPosition ? "border-b-[#CC3C3C] bg-brand-red-soft/10" : ""
         } ${isDragging ? "shadow-lg scale-105" : ""}`}
@@ -276,7 +276,7 @@ export function PutInOrderGame({ session, onBack, onComplete, practice = false }
               </button>
               <div className="flex items-center gap-2">
                 <Calendar className="size-6 lg:size-7 text-brand-cyan" />
-                <h1 className="text-lg md:text-xl lg:text-2xl font-black uppercase text-white">{t('dailyGames.challengeComplete')}</h1>
+                <h1 className="text-lg md:text-xl lg:text-2xl font-black text-white">{t('dailyGames.challengeComplete')}</h1>
               </div>
             </div>
           </div>
@@ -302,7 +302,7 @@ export function PutInOrderGame({ session, onBack, onComplete, practice = false }
                 <span className="text-sm lg:text-base text-brand-slate">{t("dailyGames.accuracy")}</span>
                 <span className="text-lg lg:text-xl font-black text-white">{Math.round((correctCount / session.roundCount) * 100)}%</span>
               </div>
-              <div className="flex items-center justify-between p-3 lg:p-4 rounded-xl bg-brand-cyan/10">
+              <div className="flex items-center justify-between p-3 lg:p-4 rounded-xl bg-raised">
                 <span className="text-sm lg:text-base font-bold text-white">{t("dailyGames.roundScore")}</span>
                 <div className="flex items-center gap-1.5">
                   <Coins className="size-4 lg:size-5 text-brand-gold" />
@@ -311,7 +311,7 @@ export function PutInOrderGame({ session, onBack, onComplete, practice = false }
               </div>
             </div>
 
-            <button onClick={handleComplete} className="w-full py-3 lg:py-4 rounded-xl font-black text-white lg:text-lg bg-brand-green-light border-b-4 border-b-[#46A302] active:border-b-2 active:translate-y-[2px] transition-all">
+            <button onClick={handleComplete} className="w-full py-3 lg:py-4 rounded-xl font-black text-play-ink lg:text-lg bg-brand-yellow border-b-4 border-b-[#4BC81E] active:border-b-2 active:translate-y-[2px] transition-all">
               {t("dailyGames.collectRewards")}
             </button>
           </div>
@@ -322,7 +322,7 @@ export function PutInOrderGame({ session, onBack, onComplete, practice = false }
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat font-poppins text-white">
+    <div className="fixed inset-0 z-40 flex flex-col bg-surface-page-alt font-poppins text-white">
       <DailyChallengeHeader
         onQuit={() => setShowQuitDialog(true)}
         currentIndex={currentRound}
@@ -336,7 +336,7 @@ export function PutInOrderGame({ session, onBack, onComplete, practice = false }
           <div className="max-w-2xl lg:max-w-3xl mx-auto w-full">
             <div className="bg-surface-card rounded-xl border-b-4 border-surface-card-deeper p-4 lg:p-5 mb-4 lg:mb-5">
               <div className="flex items-start justify-center gap-2.5 lg:gap-3">
-                <div className="p-2 lg:p-2.5 rounded-lg lg:rounded-xl bg-brand-cyan/15 shrink-0">
+                <div className="p-2 lg:p-2.5 rounded-lg lg:rounded-xl bg-raised shrink-0">
                   <ArrowUpDown className="size-4 lg:size-5 text-brand-cyan" />
                 </div>
                 <div className="text-sm lg:text-base">
@@ -365,14 +365,14 @@ export function PutInOrderGame({ session, onBack, onComplete, practice = false }
             </div>
 
             {!isRevealed ? (
-              <button onClick={checkOrder} className="w-full py-3 lg:py-4 rounded-xl font-black text-white lg:text-lg bg-brand-green-light border-b-4 border-b-[#46A302] active:border-b-2 active:translate-y-[2px] transition-all">
+              <button onClick={checkOrder} className="w-full py-3 lg:py-4 rounded-xl font-black text-play-ink lg:text-lg bg-brand-yellow border-b-4 border-b-[#4BC81E] active:border-b-2 active:translate-y-[2px] transition-all">
                 {t("dailyGames.submitOrder")}
               </button>
             ) : (
               <div className="space-y-3 lg:space-y-4">
                 <div className={`rounded-xl border-b-4 p-4 lg:p-5 text-center ${
                   userOrder.every((item, idx) => isCurrentOrderCorrect(item.id, idx))
-                    ? "border-b-[#46A302] bg-brand-green-light/10"
+                    ? "border-b-[#4BC81E] bg-brand-green-light/10"
                     : "border-b-[#CC3C3C] bg-brand-red-soft/10"
                 }`}>
                   {userOrder.every((item, idx) => isCurrentOrderCorrect(item.id, idx)) ? (
@@ -390,7 +390,7 @@ export function PutInOrderGame({ session, onBack, onComplete, practice = false }
                   )}
                 </div>
 
-                <button onClick={handleNextRound} className="w-full py-3 lg:py-4 rounded-xl font-black text-white lg:text-lg bg-brand-green-light border-b-4 border-b-[#46A302] active:border-b-2 active:translate-y-[2px] transition-all">
+                <button onClick={handleNextRound} className="w-full py-3 lg:py-4 rounded-xl font-black text-play-ink lg:text-lg bg-brand-yellow border-b-4 border-b-[#4BC81E] active:border-b-2 active:translate-y-[2px] transition-all">
                   {currentRound + 1 >= session.roundCount ? t('dailyGames.viewResults') : t('dailyGames.nextRound')}
                 </button>
               </div>

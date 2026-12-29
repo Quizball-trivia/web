@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import type { KeyboardEvent } from 'react';
 
 const INTERACTIVE_CLASS =
-  'cursor-pointer transition-colors hover:bg-white/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30';
+  'cursor-pointer transition-colors hover:bg-line/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-line';
 
 export interface ProfileNavTarget {
   /** True when the element should be interactive (real user, not AI/bot). */

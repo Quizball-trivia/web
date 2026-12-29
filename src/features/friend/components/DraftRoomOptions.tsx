@@ -23,7 +23,7 @@ export function readDraftOptions(raw: Record<string, unknown> | null | undefined
 
 const sameChoice = (a: DraftRoomChoice, b: DraftRoomChoice) => a.leagueId === b.leagueId && a.era === b.era && a.formation === b.formation && a.variant === b.variant;
 
-const chip = (selected: boolean, canEdit: boolean) => cn("min-h-9 rounded-full px-3 text-xs font-bold transition-colors", selected ? "bg-brand-blue text-white" : "bg-white/[0.07] text-white/75", canEdit && !selected && "hover:bg-white/[0.12]", !canEdit && !selected && "opacity-45");
+const chip = (selected: boolean, canEdit: boolean) => cn("min-h-9 rounded-full px-3 text-xs font-bold transition-colors", selected ? "bg-white text-black" : "bg-line/50 text-white/70", canEdit && !selected && "hover:bg-line/50", !canEdit && !selected && "opacity-45");
 
 export function DraftRoomOptions({ options, canEdit, onChange, hostOnly, onPendingChange, onAbandoned, refusedVersion = 0 }: { options: Record<string, unknown> | null; canEdit: boolean; onChange: (options: Record<string, unknown>) => void; hostOnly: string; onPendingChange?: (pending: boolean) => void; onAbandoned?: () => void; refusedVersion?: number }) {
   const { locale } = useLocale();
@@ -63,7 +63,7 @@ export function DraftRoomOptions({ options, canEdit, onChange, hostOnly, onPendi
   };
   const row = <T extends string>(label: string, items: ReadonlyArray<readonly [T, string]>, current: T, pick: (v: T) => void) => (
     <div>
-      <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-white/55">{label}</p>
+      <p className="mb-1.5 text-xs font-bold text-white/70">{label}</p>
       <div className="flex flex-wrap gap-1.5">
         {items.map(([id, name]) => <button key={id} type="button" aria-pressed={current === id} disabled={!canEdit} onClick={() => pick(id)} className={chip(current === id, canEdit)}>{name}</button>)}
       </div>
@@ -74,7 +74,7 @@ export function DraftRoomOptions({ options, canEdit, onChange, hostOnly, onPendi
       {row(c.setLeague, LEAGUES, value.leagueId, (leagueId) => set({ leagueId }))}
       {row(c.setEra, ERAS.map((e) => [e, e === "all" ? c.allTime : e === "modern" ? c.modern : c.legends] as const), value.era, (era) => set({ era }))}
       {row(c.setFormation, (Object.keys(FORMATIONS) as FormationId[]).map((f) => [f, f] as const), value.formation, (formation) => set({ formation }))}
-      {!canEdit && <p className="text-[11px] text-white/50">{hostOnly}</p>}
+      {!canEdit && <p className="text-xs text-white/70">{hostOnly}</p>}
     </div>
   );
 }

@@ -67,7 +67,7 @@ function seededRandom(seed: number): number {
   return x - Math.floor(x);
 }
 
-const CONFETTI_COLORS = ['#FFE500', '#38B60E', '#1645FF', '#CE82FF', '#FF9600', '#FF4B4B'];
+const CONFETTI_COLORS = ['#FFE500', '#4BC81E', '#0643FB', '#B98AE6', '#FDB301', '#FF6660'];
 
 function CelebrationBurst() {
   // Decorative only: none for a player who asked for reduced motion (read like AproximadoParty's score flights).
@@ -121,12 +121,12 @@ function CelebrationBurst() {
 // ─── Per-rank style — shared with the in-match standings sidebar ───────────
 
 const RANK_HEX: Record<number, string> = {
-  1: '#38B60E', // green podium
+  1: '#4BC81E', // green podium
   2: '#FFE500', // yellow podium
-  3: '#1645FF', // blue podium
-  4: '#FF9600',
-  5: '#FF4B4B',
-  6: '#CE82FF',
+  3: '#0643FB', // blue podium
+  4: '#FDB301',
+  5: '#FF6660',
+  6: '#B98AE6',
 };
 
 function getRankHex(rank: number, palette: RankPalette = 'medals'): string {
@@ -138,21 +138,21 @@ function getRankClasses(rank: number, palette: RankPalette = 'medals'): { border
   if (palette === 'medals') {
     if (rank === 1) return { border: 'border-brand-gold', pillBg: 'bg-brand-gold', pillText: 'text-surface-page', tint: 'bg-brand-gold/[0.08]' };
     if (rank === 2) return { border: 'border-brand-silver', pillBg: 'bg-brand-silver', pillText: 'text-surface-page', tint: 'bg-brand-silver/[0.08]' };
-    if (rank === 3) return { border: 'border-brand-bronze', pillBg: 'bg-brand-bronze', pillText: 'text-white', tint: 'bg-brand-bronze/[0.08]' };
+    if (rank === 3) return { border: 'border-brand-bronze', pillBg: 'bg-brand-bronze', pillText: 'text-surface-page', tint: 'bg-brand-bronze/[0.08]' };
   }
   switch (rank) {
     case 1:
       return { border: 'border-brand-yellow', pillBg: 'bg-brand-yellow', pillText: 'text-surface-page', tint: 'bg-brand-yellow/[0.08]' };
     case 2:
-      return { border: 'border-brand-green', pillBg: 'bg-brand-green', pillText: 'text-white', tint: 'bg-brand-green/[0.08]' };
+      return { border: 'border-brand-green', pillBg: 'bg-brand-green', pillText: 'text-surface-page', tint: 'bg-brand-green/[0.08]' };
     case 3:
       return { border: 'border-brand-blue', pillBg: 'bg-brand-blue', pillText: 'text-white', tint: 'bg-brand-blue/[0.08]' };
     case 4:
-      return { border: 'border-brand-orange', pillBg: 'bg-brand-orange', pillText: 'text-white', tint: 'bg-brand-orange/[0.08]' };
+      return { border: 'border-brand-orange', pillBg: 'bg-brand-orange', pillText: 'text-surface-page', tint: 'bg-brand-orange/[0.08]' };
     case 5:
-      return { border: 'border-brand-red-soft', pillBg: 'bg-brand-red-soft', pillText: 'text-white', tint: 'bg-brand-red-soft/[0.08]' };
+      return { border: 'border-brand-red-soft', pillBg: 'bg-tictactoe', pillText: 'text-white', tint: 'bg-brand-red-soft/[0.08]' };
     default:
-      return { border: 'border-brand-purple', pillBg: 'bg-brand-purple', pillText: 'text-white', tint: 'bg-brand-purple/[0.08]' };
+      return { border: 'border-brand-purple', pillBg: 'bg-brand-purple', pillText: 'text-surface-page', tint: 'bg-brand-purple/[0.08]' };
   }
 }
 
@@ -239,7 +239,7 @@ function PodiumBlock({ standing, displayIndex, count, palette = 'medals', detail
       >
         <span
           className={cn(
-            'flex h-9 min-w-11 shrink-0 items-center justify-center rounded-[12px] bg-surface-page px-2.5 font-poppins text-base font-extrabold tabular-nums text-white sm:h-11 sm:min-w-14 sm:rounded-[14px] sm:text-xl',
+            'flex h-9 min-w-11 shrink-0 items-center justify-center rounded-xl bg-surface-page px-2.5 font-poppins text-base font-extrabold tabular-nums text-white sm:h-11 sm:min-w-14 sm:rounded-xl sm:text-xl',
             'ring-2',
           )}
           style={{
@@ -252,7 +252,7 @@ function PodiumBlock({ standing, displayIndex, count, palette = 'medals', detail
         </span>
 
         <div
-          className={cn('w-full min-w-0 truncate text-center font-poppins text-sm font-bold uppercase leading-tight tracking-wide sm:text-lg', nameTextOnBlock)}
+          className={cn('w-full min-w-0 truncate text-center font-poppins text-sm font-bold leading-tight sm:text-lg', nameTextOnBlock)}
         >
           {standing.username}
         </div>
@@ -261,12 +261,12 @@ function PodiumBlock({ standing, displayIndex, count, palette = 'medals', detail
           {standing.totalPoints}
         </div>
         {detail && (
-          <div className={cn('w-full text-center font-poppins text-[10px] font-semibold leading-tight opacity-75 [overflow-wrap:anywhere] sm:px-1 sm:text-xs', scoreTextOnBlock)}>
+          <div className={cn('w-full text-center font-poppins text-xs font-semibold leading-tight opacity-75 [overflow-wrap:anywhere] sm:px-1 sm:text-xs', scoreTextOnBlock)}>
             <DetailLine text={detail} />
           </div>
         )}
         {standing.isSelf && (
-          <span className="rounded-full bg-brand-orange px-3 py-[3px] font-poppins text-[11px] font-semibold uppercase leading-none tracking-wider text-white sm:text-xs">
+          <span className="rounded-full bg-brand-orange px-3 py-[3px] font-poppins text-xs font-semibold leading-none text-play-ink sm:text-xs">
             {t('common.you')}
           </span>
         )}
@@ -304,7 +304,7 @@ function RankRow({ standing, displayIndex, palette = 'medals', detail, friendId 
         {/* Rank pill */}
         <span
           className={cn(
-            'flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] font-poppins text-base font-extrabold tabular-nums',
+            'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-poppins text-base font-extrabold tabular-nums',
             rs.pillBg,
             rs.pillText,
           )}
@@ -325,7 +325,7 @@ function RankRow({ standing, displayIndex, palette = 'medals', detail, friendId 
             {standing.username}
           </span>
           <SeatFlairTitle flair={standing.flair} />
-          {detail && <span className="block font-poppins text-xs font-medium leading-tight text-white/60">{detail}</span>}
+          {detail && <span className="block font-poppins text-xs font-medium leading-tight text-white/70">{detail}</span>}
         </div>
 
         <SeatFriendButton friendId={friendId} name={standing.username} className="w-9 shrink-0 sm:w-24 sm:justify-end" />
@@ -338,8 +338,7 @@ function RankRow({ standing, displayIndex, palette = 'medals', detail, friendId 
             corner, matching the in-game standings sidebar. */}
         {standing.isSelf && (
           <span
-            className="pointer-events-none absolute -right-2 -top-2 -rotate-[8deg] rounded-lg bg-brand-orange px-2 py-0.5 font-poppins text-[11px] font-extrabold uppercase tracking-wider text-white"
-            style={{ boxShadow: '0 1.76px 6.334px 1.32px rgba(255,150,0,0.4)' }}
+            className="pointer-events-none absolute -right-2 -top-2 -rotate-[8deg] rounded-lg bg-brand-orange px-2 py-0.5 font-poppins text-xs font-extrabold text-play-ink"
           >
             {t('common.you')}
           </span>
@@ -483,10 +482,10 @@ export function PartyQuizResultsScreen({
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2, duration: 0.4 }}
             className={cn(
-              'font-poppins text-2xl sm:text-3xl font-extrabold tracking-tight',
+              'font-poppins text-2xl sm:text-3xl font-extrabold ',
               selfWon ? 'text-brand-yellow' : 'text-white',
             )}
-            style={selfWon ? { textShadow: '0 0 30px rgba(255,229,0,0.3)' } : undefined}
+            style={selfWon ? { } : undefined}
           >
             {resultLabel}
           </motion.h1>
@@ -502,7 +501,7 @@ export function PartyQuizResultsScreen({
             outcome={selfWon ? 'win' : finalResults.winnerId ? 'loss' : 'draw'}
             scores={[selfStanding.totalPoints, opponent.totalPoints]}
           >
-            <div className="mt-2 grid grid-cols-2 gap-3 text-xs text-white/75">
+            <div className="mt-2 grid grid-cols-2 gap-3 text-xs text-white/70">
               {[selfStanding, opponent].map(row => (
                 <div key={row.userId}>
                   {row.isSelf && <span className="block text-brand-orange">{t('common.you')}</span>}
@@ -543,10 +542,10 @@ export function PartyQuizResultsScreen({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.55 }}
-            className="mt-6 overflow-hidden rounded-2xl border border-white/10"
+            className="mt-6 overflow-hidden rounded-2xl border border-line"
           >
             {selfStanding && (
-              <div className="grid grid-cols-3 divide-x divide-white/10">
+              <div className="grid grid-cols-3 divide-x divide-line">
                 <PartyStatCell
                   label={t('partyResults.statRank')}
                   value={`#${selfStanding.rank}`}
@@ -561,17 +560,17 @@ export function PartyQuizResultsScreen({
                 />
               </div>
             )}
-            {showRewards && <div className="flex min-h-12 flex-wrap items-center justify-center gap-x-2 border-t border-white/10 px-4 py-2.5 text-center" data-testid="party-rewards">
+            {showRewards && <div className="flex min-h-12 flex-wrap items-center justify-center gap-x-2 border-t border-line px-4 py-2.5 text-center" data-testid="party-rewards">
               {xpEarned > 0 ? (
                 <>
-                  <span className="text-xs font-bold uppercase tracking-wider text-white/55">
+                  <span className="text-xs font-bold text-white/70">
                     {t('results.xp')}
                   </span>
                   <span className="text-xl font-extrabold tabular-nums text-brand-green">
                     +{xpEarned}
                   </span>
                   {projectedProgression && (
-                    <span className="text-[11px] font-semibold uppercase tracking-wide text-brand-cyan">
+                    <span className="text-xs font-semibold text-white/70">
                       {leveledUp
                         ? t('results.levelUp', { level: projectedProgression.level })
                         : t('results.levelAndXpToNext', {
@@ -582,7 +581,7 @@ export function PartyQuizResultsScreen({
                   )}
                 </>
               ) : xpConfirmed ? (
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-white/40">
+                <span className="text-xs font-semibold text-white/50">
                   {t('results.noXpEarned')}
                 </span>
               ) : null}
@@ -602,7 +601,7 @@ export function PartyQuizResultsScreen({
             type="button"
             onClick={handlePlayAgain}
             disabled={isReturningToLobby}
-            className="flex-1 rounded-2xl bg-brand-green px-5 py-3.5 font-poppins text-base font-semibold uppercase tracking-wider text-white transition-colors hover:bg-brand-green-deep disabled:opacity-60"
+            className="flex-1 rounded-2xl bg-brand-yellow px-5 py-3.5 font-poppins text-base font-bold text-play-ink transition-colors hover:bg-brand-yellow-deep disabled:opacity-60"
           >
             {t('partyResults.playAgain')}
           </button>
@@ -610,7 +609,7 @@ export function PartyQuizResultsScreen({
             type="button"
             onClick={onMainMenu}
             disabled={isReturningToLobby}
-            className="flex-1 rounded-2xl border-2 border-white/15 bg-transparent px-5 py-3.5 font-poppins text-base font-semibold uppercase tracking-wider text-white/80 transition-colors hover:bg-white/5 disabled:opacity-60"
+            className="flex-1 rounded-2xl border-2 border-line bg-transparent px-5 py-3.5 font-poppins text-base font-semibold text-white/70 transition-colors hover:bg-line/30 disabled:opacity-60"
           >
             {t('partyResults.mainMenu')}
           </button>
@@ -651,10 +650,10 @@ function podiumByPlaces<T extends { userId: string; rank: number }>(standings: T
 function PartyStatCell({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col items-center justify-center px-2 py-2.5">
-      <div className="font-poppins text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">
+      <div className="font-poppins text-xs font-bold text-white/70">
         {label}
       </div>
-      <div className="mt-0.5 font-poppins text-[1.65rem] font-extrabold tabular-nums leading-tight text-white">
+      <div className="mt-0.5 font-poppins text-3xl font-extrabold tabular-nums leading-tight text-white">
         {value}
       </div>
     </div>

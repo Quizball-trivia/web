@@ -261,7 +261,7 @@ export function ClueGame({ session, onBack, onComplete, practice = false }: Clue
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat font-poppins text-white">
+    <div className="fixed inset-0 z-40 flex flex-col bg-surface-page-alt font-poppins text-white">
       {/* Header + gameplay as one centred composition (shared daily stage). */}
       <DailyGameStage
         header={
@@ -293,8 +293,8 @@ export function ClueGame({ session, onBack, onComplete, practice = false }: Clue
                 currentQuestionIndex < questions.length - 1 ? (
                   <button
                     onClick={handleNext}
-                    className="font-poppins flex h-14 w-full items-center justify-center gap-2 rounded-[20px] bg-brand-green text-white transition-colors hover:bg-brand-green-deep"
-                    style={{ fontWeight: 600, fontSize: 16, letterSpacing: '0.06em' }}
+                    className="font-poppins flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-yellow text-play-ink transition-colors hover:bg-brand-yellow-deep"
+                    style={{ fontSize: 16, }}
                   >
                     {t("dailyGames.nextQuestion")}
                     <ArrowRight className="size-4" />

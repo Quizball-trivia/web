@@ -41,7 +41,7 @@ export function CountdownSetPins({ view, state }: { view: CountdownSetView; orde
     <>
       <SetPin width={2} at={(now, out) => { out.x = CLOCK.x + wobble(now); out.y = CLOCK.y; out.z = SHOW.z + 0.4; return true; }}>
         <motion.div key={hurry ? view.seconds : "calm"} data-countdown-clock initial={hurry ? { scale: 1.35 } : false} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 380, damping: 16 }}
-          className={cn("flex size-[190px] items-center justify-center font-poppins text-[104px] font-black leading-none tabular-nums", hurry ? "text-brand-red-light" : "text-white")}>{view.seconds}</motion.div>
+          className={cn("flex size-[190px] items-center justify-center font-poppins text-7xl font-black leading-none tabular-nums", hurry ? "text-brand-red-light" : "text-white")}>{view.seconds}</motion.div>
       </SetPin>
       {Array.from({ length: Math.min(TILES, count) }, (_, i) => count - 1 - i).map((index) => {
         const tile = tileOf(index);
@@ -51,7 +51,7 @@ export function CountdownSetPins({ view, state }: { view: CountdownSetView; orde
         return (
           <SetPin key={`${view.round}-${index}`} width={2.62} at={(now, out) => { out.x = at.x + wobble(now); out.y = at.y; out.z = SHOW.z + 0.45; return true; }}>
             <motion.div data-countdown-tile initial={{ rotateX: -90, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 320, damping: 16 }} data-countdown-by={rival ? "rival" : "you"} className="flex h-[62px] w-[262px] items-center justify-center px-3">
-              <StageLabel className={cn("h-full w-full font-poppins font-black uppercase leading-tight text-white", name.length > 16 ? "text-[19px]" : name.length > 11 ? "text-[24px]" : "text-[30px]")}>{name}</StageLabel>
+              <StageLabel className={cn("h-full w-full font-poppins font-black leading-tight text-white", name.length > 16 ? "text-xl" : name.length > 11 ? "text-3xl" : "text-3xl")}>{name}</StageLabel>
             </motion.div>
           </SetPin>
         );

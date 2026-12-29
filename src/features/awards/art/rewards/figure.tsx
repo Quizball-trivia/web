@@ -216,11 +216,11 @@ export function RewardFigure({ look, threeEnds, allTen = false, stitchAllTen = f
 
 function Compartment({ label, fill, children }: { label: string; fill?: number; children: ReactNode }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-[3%] rounded-[6%] bg-[#0A1430] py-[6%] ring-1 ring-inset ring-white/10">
+    <div className="flex flex-1 flex-col items-center justify-center gap-[3%] rounded-[6%] bg-[#0A1430] py-[6%] ring-1 ring-inset ring-line">
       <motion.div className="grid h-[52%] w-[70%] place-items-center" initial={fill === undefined ? false : { scale: 0, opacity: 0, y: '-40%' }} animate={{ scale: 1, opacity: 1, y: 0 }} transition={{ delay: fill ?? 0, type: 'spring', stiffness: 320, damping: 17 }}>
         {children}
       </motion.div>
-      <span className="text-[0.62em] font-extrabold uppercase tracking-[0.1em] text-white/70">{label}</span>
+      <span className="text-[0.62em] font-extrabold text-white/70">{label}</span>
     </div>
   );
 }
@@ -229,7 +229,7 @@ function Compartment({ label, fill, children }: { label: string; fill?: number; 
 function Drawer({ fill }: { fill?: number }) {
   const at = (i: number) => (fill === undefined ? undefined : fill + i * 0.28);
   return (
-    <div className="flex size-full gap-[3%] rounded-b-[10px] bg-[#6B3E22] p-[3%] pt-[4%]" data-kit-drawer>
+    <div className="flex size-full gap-[3%] rounded-b-lg bg-[#6B3E22] p-[3%] pt-[4%]" data-kit-drawer>
       <Compartment label="Kit" fill={at(0)}>
         <svg viewBox="0 0 40 36" className="h-full" aria-hidden><path d="M12 2 L4 7 L1 15 L8 17 V34 H32 V17 L39 15 L36 7 L28 2 Q20 8 12 2 Z" fill="#D7262E" /><path d="M14 3 Q20 7 26 3" stroke={CREAM} strokeWidth="2" fill="none" /></svg>
       </Compartment>
@@ -247,7 +247,7 @@ function Drawer({ fill }: { fill?: number }) {
 export function KitCheckDrawer({ className }: { className?: string }) {
   const reduce = useReducedMotion();
   return (
-    <div className={cn('relative size-full overflow-hidden font-poppins text-[11px]', className)} data-kit-check-drawer>
+    <div className={cn('relative size-full overflow-hidden font-poppins text-xs', className)} data-kit-check-drawer>
       <motion.div className="absolute inset-0" initial={{ y: reduce ? '0%' : '-100%' }} animate={{ y: '0%' }} transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 170, damping: 20, delay: 1.3 }}>
         <Drawer />
       </motion.div>
@@ -264,10 +264,10 @@ export function KitCheck({ name = 'YOU', animate = false, fill = false, classNam
   const [run, setRun] = useState(0);
   const moving = animate && !reduce;
   return (
-    <div className={cn('relative w-56 font-poppins text-[12px]', className)} style={{ containerType: 'inline-size' }} data-kit-check>
-      <div className="relative z-[2] rounded-[10px] bg-[#13234F] px-[6%] py-[5%] ring-1 ring-white/15">
-        <p className="truncate text-[1.25em] font-extrabold uppercase leading-none text-white">{name}</p>
-        <p className="mt-[0.4em] text-[0.75em] font-bold uppercase tracking-[0.12em] text-white/55">Legend · 2840 RP</p>
+    <div className={cn('relative w-56 font-poppins text-xs', className)} style={{ containerType: 'inline-size' }} data-kit-check>
+      <div className="relative z-[2] rounded-lg bg-[#13234F] px-[6%] py-[5%] ring-1 ring-line">
+        <p className="truncate text-[1.25em] font-extrabold leading-none text-white">{name}</p>
+        <p className="mt-[0.4em] text-[0.75em] font-bold text-white/70">Legend · 2840 RP</p>
         <span className="absolute bottom-0 left-1/2 h-[6px] w-[22%] -translate-x-1/2 translate-y-1/2 rounded-full bg-[#3B2010]" aria-hidden />
       </div>
       <div className="relative z-[1] mx-[4%] h-[38cqw] overflow-hidden">

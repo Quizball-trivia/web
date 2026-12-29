@@ -119,23 +119,23 @@ export function Survivor({ backHref }: { backHref?: string } = {}) {
       backHref={backHref}
       title={t('Survivor')}
       subtitle={t('One wrong answer and you are out — how long can you last?')}
-      accent="#FB3101"
-      headerRight={<StatPill label={t('Streak')} value={<span className="flex items-center gap-1"><Flame className="size-4" />{streak}</span>} color="#FB3101" />}
+      accent="#FF6660"
+      headerRight={<StatPill label={t('Streak')} value={<span className="flex items-center gap-1"><Flame className="size-4" />{streak}</span>} color="#FF6660" />}
     >
       <AnimatePresence mode="wait">
         {phase === 'idle' && (
           <motion.div key="idle" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
             <div className="text-5xl">🔥</div>
-            <div className="font-poppins text-xl font-black uppercase text-brand-red">{t('Sudden death')}</div>
-            <p className="max-w-xs font-poppins text-sm font-semibold leading-snug text-white/60">
+            <div className="font-poppins text-xl font-black text-brand-red">{t('Sudden death')}</div>
+            <p className="max-w-xs font-poppins text-sm font-semibold leading-snug text-white/70">
               {t('Questions get harder as you go. {n} virtual players start with you — outlast them all.', { n: FIELD_START.toLocaleString() })}
             </p>
             {best > 0 && (
-              <div className="rounded-xl bg-white/[0.06] px-4 py-2 font-poppins text-xs font-black uppercase text-brand-yellow">
+              <div className="rounded-xl bg-line/30 px-4 py-2 font-poppins text-xs font-black text-brand-yellow">
                 {t('Best streak: {n}', { n: best })}
               </div>
             )}
-            <button type="button" onClick={start} className="h-14 w-full max-w-xs rounded-2xl bg-brand-red font-poppins text-lg font-black uppercase tracking-wide text-white">
+            <button type="button" onClick={start} className="h-14 w-full max-w-xs rounded-2xl bg-brand-red font-poppins text-lg font-black text-play-ink">
               {t('Enter the arena')}
             </button>
           </motion.div>
@@ -144,24 +144,24 @@ export function Survivor({ backHref }: { backHref?: string } = {}) {
         {(phase === 'playing' || phase === 'reveal') && question && (
           <motion.div key={`q-${index}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-2 flex flex-1 flex-col">
             {/* Field remaining */}
-            <div className="mb-3 rounded-2xl border-2 border-white/10 bg-white/[0.03] p-3">
+            <div className="mb-3 rounded-2xl border-2 border-line bg-line/30 p-3">
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="font-poppins text-[10px] font-black uppercase tracking-wider text-white/45">{t('Still standing')}</span>
+                <span className="font-poppins text-xs font-black text-white/50">{t('Still standing')}</span>
                 <span className="font-poppins text-sm font-black tabular-nums text-brand-yellow">{field.toLocaleString()}</span>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
-                <motion.div className="h-full rounded-full bg-gradient-to-r from-brand-red to-brand-yellow" animate={{ width: `${(field / FIELD_START) * 100}%` }} transition={{ duration: 0.6 }} />
+              <div className="h-1.5 overflow-hidden rounded-full bg-line/50">
+                <motion.div className="h-full rounded-full bg-win" animate={{ width: `${(field / FIELD_START) * 100}%` }} transition={{ duration: 0.6 }} />
               </div>
             </div>
 
             {/* Timer */}
-            <div className="mb-2 h-1 overflow-hidden rounded-full bg-white/10">
-              <div className={`h-full rounded-full transition-[width] duration-100 ${pctBar < 0.25 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${pctBar * 100}%` }} />
+            <div className="mb-2 h-1 overflow-hidden rounded-full bg-line/50">
+              <div className={`h-full rounded-full transition-[width] duration-100 ${pctBar < 0.25 ? 'bg-tictactoe' : 'bg-brand-yellow'}`} style={{ width: `${pctBar * 100}%` }} />
             </div>
 
             <div className="mb-1 flex items-center justify-between">
-              <span className="font-poppins text-[10px] font-black uppercase tracking-wider text-white/40">{t('Question {n}', { n: index + 1 })}</span>
-              <span className={`rounded-full px-2 py-0.5 font-poppins text-[9px] font-black uppercase ${question.difficulty === 'hard' ? 'bg-brand-red/20 text-brand-red' : question.difficulty === 'medium' ? 'bg-brand-orange/20 text-brand-orange' : 'bg-brand-green-light/20 text-brand-green-light'}`}>
+              <span className="font-poppins text-xs font-black text-white/50">{t('Question {n}', { n: index + 1 })}</span>
+              <span className={`rounded-full px-2 py-0.5 font-poppins text-xs font-black ${question.difficulty === 'hard' ? 'bg-brand-red/20 text-brand-red' : question.difficulty === 'medium' ? 'bg-brand-orange/20 text-brand-orange' : 'bg-brand-green-light/20 text-brand-green-light'}`}>
                 {t(question.difficulty)}
               </span>
             </div>
@@ -177,14 +177,14 @@ export function Survivor({ backHref }: { backHref?: string } = {}) {
                     type="button"
                     disabled={selected !== null}
                     onClick={() => answer(i)}
-                    className={`flex items-center justify-between gap-2 rounded-lg border-2 px-3 py-2.5 text-start font-poppins text-[13px] font-bold transition-colors ${
+                    className={`flex items-center justify-between gap-2 rounded-lg border-2 px-3 py-2.5 text-start font-poppins text-sm font-bold transition-colors ${
                       state === 'idle'
-                        ? 'border-white/10 bg-white/[0.03] text-white hover:border-brand-red/50'
+                        ? 'border-line bg-line/30 text-white hover:border-brand-red/50'
                         : state === 'correct'
                           ? 'border-brand-green bg-brand-green/15 text-white'
                           : state === 'wrong'
                             ? 'border-brand-red bg-brand-red/15 text-white'
-                            : 'border-white/5 bg-white/[0.02] text-white/35'
+                            : 'border-line bg-line/30 text-white/50'
                     }`}
                   >
                     <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug">{opt}</span>
@@ -200,17 +200,17 @@ export function Survivor({ backHref }: { backHref?: string } = {}) {
         {phase === 'out' && (
           <motion.div key="out" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
             <Skull className="size-10 text-brand-red" />
-            <div className="font-poppins text-2xl font-black uppercase text-brand-red">{t('Eliminated')}</div>
+            <div className="font-poppins text-2xl font-black text-brand-red">{t('Eliminated')}</div>
             <div className="font-poppins text-sm font-bold text-white">
               {t('Streak of {n}', { n: streak })}
             </div>
-            <p className="max-w-xs font-poppins text-xs font-semibold text-white/55">
+            <p className="max-w-xs font-poppins text-xs font-semibold text-white/70">
               {t('You outlasted {pct}% of the field — {left} were still standing.', { pct: outlasted, left: field.toLocaleString() })}
             </p>
             {streak >= best && streak > 0 && (
-              <div className="rounded-xl bg-brand-yellow/15 px-4 py-1.5 font-poppins text-xs font-black uppercase text-brand-yellow">{t('New best!')}</div>
+              <div className="rounded-xl bg-brand-yellow/15 px-4 py-1.5 font-poppins text-xs font-black text-brand-yellow">{t('New best!')}</div>
             )}
-            <button type="button" onClick={start} className="mt-2 w-full max-w-xs rounded-2xl bg-brand-red py-3.5 font-poppins text-base font-black uppercase text-white">
+            <button type="button" onClick={start} className="mt-2 w-full max-w-xs rounded-2xl bg-brand-red py-3.5 font-poppins text-base font-black text-play-ink">
               {t('Run it back')}
             </button>
           </motion.div>
@@ -219,11 +219,11 @@ export function Survivor({ backHref }: { backHref?: string } = {}) {
         {phase === 'champion' && (
           <motion.div key="champion" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
             <div className="text-5xl">🏆</div>
-            <div className="font-poppins text-2xl font-black uppercase text-brand-yellow">{t('Last one standing!')}</div>
-            <p className="max-w-xs font-poppins text-xs font-semibold text-white/55">
+            <div className="font-poppins text-2xl font-black text-brand-yellow">{t('Last one standing!')}</div>
+            <p className="max-w-xs font-poppins text-xs font-semibold text-white/70">
               {t('You cleared every question in the bank — a perfect {n}-answer run.', { n: streak })}
             </p>
-            <button type="button" onClick={start} className="mt-2 w-full max-w-xs rounded-2xl bg-brand-yellow py-3.5 font-poppins text-base font-black uppercase text-black">
+            <button type="button" onClick={start} className="mt-2 w-full max-w-xs rounded-2xl bg-brand-yellow py-3.5 font-poppins text-base font-black text-black">
               {t('Play again')}
             </button>
           </motion.div>

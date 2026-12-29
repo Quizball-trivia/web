@@ -83,7 +83,7 @@ function CountdownProp({ api, running, reduced }: SceneProps) {
 
   const score = (side: Side) => claims.filter((s) => s === side).length;
   return (
-    <div className="relative aspect-square w-full overflow-hidden rounded-[7%] border border-white/15 bg-stage-ink">
+    <div className="relative aspect-square w-full overflow-hidden rounded-[7%] border border-line bg-stage-ink">
       {/* Score: yours, a stopwatch, theirs. */}
       <div className="absolute inset-x-[5%] top-[3.5%] flex h-[12%] items-center justify-between">
         {(['me', 'rival'] as const).map((side) => (
@@ -118,7 +118,7 @@ function CountdownProp({ api, running, reduced }: SceneProps) {
         return (
           <motion.div
             key={row}
-            className="absolute inset-x-[5%] flex items-center gap-[4%] overflow-hidden rounded-[0.6rem] border-2 bg-stage-panel px-[4%]"
+            className="absolute inset-x-[5%] flex items-center gap-[4%] overflow-hidden rounded-lg border-2 bg-stage-panel px-[4%]"
             style={{ top: `${(rowY(row) - ROW_H / 2) * 100}%`, height: `${ROW_H * 100}%` }}
             initial={false}
             animate={{ borderColor: lit ? '#FFE500' : owner ? SIDE_COLOR[owner] : 'rgba(255,255,255,0.12)' }}
@@ -147,7 +147,7 @@ function CountdownProp({ api, running, reduced }: SceneProps) {
             )}
             <span className="relative font-poppins text-[min(3.2cqw,0.95rem)] font-black tabular-nums text-white/70">{row + 1}</span>
             {BLANKS[row]!.map((w, i) => (
-              <span key={i} className={`relative h-[22%] rounded-full ${owner ? 'bg-white/85' : 'bg-white/15'}`} style={{ width: `${w}%` }} />
+              <span key={i} className={`relative h-[22%] rounded-full ${owner ? 'bg-white/85' : 'bg-line/80'}`} style={{ width: `${w}%` }} />
             ))}
             <AnimatePresence>
               {owner && (
@@ -186,13 +186,13 @@ function CountdownProp({ api, running, reduced }: SceneProps) {
         </AnimatePresence>
         <motion.div
           key={press?.id ?? 0}
-          className="absolute inset-x-[14%] bottom-[34%] top-0 rounded-t-full border-2 border-white/25"
+          className="absolute inset-x-[14%] bottom-[34%] top-0 rounded-t-full border-2 border-line"
           style={{ originY: 1, background: press?.side ? SIDE_COLOR[press.side] : '#E9ECF3', boxShadow: press?.side ? `0 0 18px ${SIDE_COLOR[press.side]}` : undefined }}
           initial={press ? { scaleY: 0.55 } : false}
           animate={{ scaleY: 1 }}
           transition={{ type: 'spring', stiffness: 520, damping: 14 }}
         />
-        <div className="absolute inset-x-0 bottom-0 h-[40%] rounded-[40%] border border-white/15 bg-stage-panel shadow-[0_6px_14px_rgba(0,0,0,.5)]" />
+        <div className="absolute inset-x-0 bottom-0 h-[40%] rounded-[40%] border border-line bg-stage-panel" />
       </div>
     </div>
   );

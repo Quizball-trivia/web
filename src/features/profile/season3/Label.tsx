@@ -5,7 +5,7 @@ export const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, l
 export function Label({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
     <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
-      <h2 className="text-[15px] uppercase text-white md:text-base" style={poppins}>{children}</h2>
+      <h2 className="text-base text-white md:text-base" style={poppins}>{children}</h2>
       {right}
     </div>
   );

@@ -516,7 +516,7 @@ const HAND_ON_CARD = { x: 35 + (YELLOW.x / 496) * 50, y: 15.3 + (YELLOW.y / FULL
 export function YellowCardShape() {
   return (
     <>
-      <rect x={-YELLOW.w / 2} y={-YELLOW.h / 2} width={YELLOW.w} height={YELLOW.h} rx={7} fill="#FFD60A" stroke="#14213D" strokeWidth={3.5} />
+      <rect x={-YELLOW.w / 2} y={-YELLOW.h / 2} width={YELLOW.w} height={YELLOW.h} rx={7} fill="#FFD60A" stroke="#0D2A4A" strokeWidth={3.5} />
       <path d={`M${-YELLOW.w / 2 + 8} ${-YELLOW.h / 2 + 8} L${-YELLOW.w / 2 + 22} ${-YELLOW.h / 2 + 8} L${-YELLOW.w / 2 + 8} ${YELLOW.h / 2 - 30} Z`} fill="#FFF3A0" opacity={0.9} />
     </>
   );
@@ -543,13 +543,13 @@ export function FlagShape() {
   const h = 52;
   return (
     <>
-      <path d={`M-3 22 L2 ${top - 6}`} stroke="#14213D" strokeWidth={11} strokeLinecap="round" />
+      <path d={`M-3 22 L2 ${top - 6}`} stroke="#0D2A4A" strokeWidth={11} strokeLinecap="round" />
       <path d={`M-3 22 L2 ${top - 6}`} stroke="#3A3F47" strokeWidth={6} strokeLinecap="round" />
       <g transform={`translate(2 ${top})`}>
-        <rect x={0} y={0} width={w} height={h} rx={3} fill="#FFD60A" stroke="#14213D" strokeWidth={3.5} />
-        <rect x={0} y={0} width={w / 2} height={h / 2} fill="#FF4B4B" />
-        <rect x={w / 2} y={h / 2} width={w / 2} height={h / 2} fill="#FF4B4B" />
-        <rect x={0} y={0} width={w} height={h} rx={3} fill="none" stroke="#14213D" strokeWidth={3.5} />
+        <rect x={0} y={0} width={w} height={h} rx={3} fill="#FFD60A" stroke="#0D2A4A" strokeWidth={3.5} />
+        <rect x={0} y={0} width={w / 2} height={h / 2} fill="#FF6660" />
+        <rect x={w / 2} y={h / 2} width={w / 2} height={h / 2} fill="#FF6660" />
+        <rect x={0} y={0} width={w} height={h} rx={3} fill="none" stroke="#0D2A4A" strokeWidth={3.5} />
       </g>
     </>
   );
@@ -1020,21 +1020,21 @@ export function seatedPose(now: number): FullBodyPose {
 export function BusArt({ wheelTurn = 0 }: { wheelTurn?: number }) {
   const wheel = (cx: number) => (
     <g transform={`translate(${cx} 204) rotate(${wheelTurn})`}>
-      <circle r={30} fill="#1B1D22" stroke="#14213D" strokeWidth={4} />
+      <circle r={30} fill="#1B1D22" stroke="#0D2A4A" strokeWidth={4} />
       <circle r={13} fill="#C9D1DA" />
       <path d="M-13 0 H13 M0 -13 V13" stroke="#8A96A3" strokeWidth={4} />
     </g>
   );
   return (
     <svg viewBox="-6 -6 472 248" className="size-full overflow-visible" aria-hidden>
-      <rect x={0} y={0} width={460} height={196} rx={26} fill="#1645FF" stroke="#14213D" strokeWidth={5} />
+      <rect x={0} y={0} width={460} height={196} rx={26} fill="#0643FB" stroke="#0D2A4A" strokeWidth={5} />
       <rect x={6} y={6} width={448} height={30} rx={16} fill="#3B74FF" />
       {[24, 112, 200, 288].map((x) => (
-        <rect key={x} x={x} y={40} width={72} height={64} rx={10} fill="#5FD3FF" stroke="#14213D" strokeWidth={4} />
+        <rect key={x} x={x} y={40} width={72} height={64} rx={10} fill="#5FD3FF" stroke="#0D2A4A" strokeWidth={4} />
       ))}
-      <rect x={376} y={40} width={66} height={118} rx={10} fill="#5FD3FF" stroke="#14213D" strokeWidth={4} />
+      <rect x={376} y={40} width={66} height={118} rx={10} fill="#5FD3FF" stroke="#0D2A4A" strokeWidth={4} />
       <rect x={0} y={122} width={366} height={14} fill="#F4F6F8" />
-      <path d="M190 146 h40 v16 q0 16 -20 22 q-20 -6 -20 -22 Z" fill="#FFE500" stroke="#14213D" strokeWidth={3} />
+      <path d="M190 146 h40 v16 q0 16 -20 22 q-20 -6 -20 -22 Z" fill="#FFE500" stroke="#0D2A4A" strokeWidth={3} />
       <rect x={446} y={150} width={14} height={22} rx={4} fill="#FFE500" />
       {wheel(92)}
       {wheel(360)}
@@ -1052,9 +1052,9 @@ const SHIN_ON_CARD = { L: { x: 35 + (195 / 496) * 50, y: 15.3 + (705 / FULL_H) *
 export function ShinPadShape() {
   return (
     <>
-      <path d="M-20 -48 Q0 -56 20 -48 L22 30 Q0 52 -22 30 Z" fill="#F4F6F8" stroke="#1645FF" strokeWidth={4.5} strokeLinejoin="round" />
+      <path d="M-20 -48 Q0 -56 20 -48 L22 30 Q0 52 -22 30 Z" fill="#F4F6F8" stroke="#0643FB" strokeWidth={4.5} strokeLinejoin="round" />
       <path d="M-14 -40 Q0 -46 14 -40 L15 -32 Q0 -38 -15 -32 Z" fill="#C9D6FF" />
-      <path d="M-9 -12 h18 v12 q0 12 -9 16 q-9 -4 -9 -16 Z" fill="#58CC02" stroke="#14213D" strokeWidth={2} />
+      <path d="M-9 -12 h18 v12 q0 12 -9 16 q-9 -4 -9 -16 Z" fill="#4BC81E" stroke="#0D2A4A" strokeWidth={2} />
     </>
   );
 }
@@ -1069,12 +1069,12 @@ export function ScarfArt() {
   const stripes = (id: string) => (
     <pattern id={id} width={16} height={16} patternUnits="userSpaceOnUse" patternTransform="rotate(90)">
       <rect width={8} height={16} fill="#FFE500" />
-      <rect x={8} width={8} height={16} fill="#1645FF" />
+      <rect x={8} width={8} height={16} fill="#0643FB" />
     </pattern>
   );
   const end = (d: string, fringeX: number, fringeY: number, id: string) => (
     <>
-      <path d={d} fill={`url(#${id})`} stroke="#14213D" strokeWidth={3} strokeLinejoin="round" />
+      <path d={d} fill={`url(#${id})`} stroke="#0D2A4A" strokeWidth={3} strokeLinejoin="round" />
       {[-12, -4, 4, 12].map((dx) => (
         <path key={dx} d={`M${fringeX + dx} ${fringeY} v10`} stroke="#FFE500" strokeWidth={3} strokeLinecap="round" />
       ))}
@@ -1092,7 +1092,7 @@ export function ScarfArt() {
       <path
         d="M186 238 Q235 226 286 238 L284 260 Q235 250 188 262 Z"
         fill="url(#scarf-band)"
-        stroke="#14213D"
+        stroke="#0D2A4A"
         strokeWidth={3}
         strokeLinejoin="round"
       />
@@ -1167,10 +1167,10 @@ export function ArmbandArt() {
   return (
     <g transform={`translate(${ARMBAND.x} ${ARMBAND.y}) rotate(${ARMBAND.angle})`}>
       {/* A band wrapped round the arm: rounded ends, a darker rim top and bottom, the white C. */}
-      <rect x={-26} y={-8.5} width={52} height={17} rx={4} fill="#FFE500" stroke="#14213D" strokeWidth={2.2} />
+      <rect x={-26} y={-8.5} width={52} height={17} rx={4} fill="#FFE500" stroke="#0D2A4A" strokeWidth={2.2} />
       <rect x={-24} y={-6.5} width={48} height={3} rx={1.5} fill="#FFF59A" />
       <rect x={-24} y={3.5} width={48} height={3} rx={1.5} fill="#D9A900" />
-      <text x={0} y={5} textAnchor="middle" fontFamily="Poppins, sans-serif" fontWeight={900} fontSize={14} fill="#FFFFFF" stroke="#14213D" strokeWidth={1.2} paintOrder="stroke">
+      <text x={0} y={5} textAnchor="middle" fontFamily="Poppins, sans-serif" fontWeight={900} fontSize={14} fill="#FFFFFF" stroke="#0D2A4A" strokeWidth={1.2} paintOrder="stroke">
         C
       </text>
     </g>
@@ -1250,14 +1250,14 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
                   <motion.div
                     key={i}
                     className="relative aspect-[1.6] rounded-[20%] border-2 border-white/80"
-                    style={{ background: i % 3 === 0 ? '#58CC02' : '#F4F6F8' }}
+                    style={{ background: i % 3 === 0 ? '#4BC81E' : '#F4F6F8' }}
                     initial={{ scale: 0, opacity: 0 }}
                     animate={cut ? { scale: [0, 1, 1, 0.8], opacity: [0, 1, 1, 0], y: [0, 0, 0, 20] } : { scale: [0, 1, 1.12, 1, 0], opacity: [0, 1, 1, 1, 0] }}
                     transition={{ duration: len - 0.1, delay: i * 0.05, times: cut ? [0, 0.2, 0.55, 0.85] : [0, 0.2, 0.6, 0.8, 1] }}
                   >
                     {cut && (
                       <motion.span
-                        className="absolute left-[-10%] top-1/2 block h-[16%] w-[120%] rounded-full bg-[#FF4B4B]"
+                        className="absolute left-[-10%] top-1/2 block h-[16%] w-[120%] rounded-full bg-tictactoe"
                         style={{ rotate: -20, transformOrigin: 'left center' }}
                         initial={{ scaleX: 0 }}
                         animate={{ scaleX: [0, 0, 1] }}
@@ -1307,7 +1307,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
               return (
                 <motion.span
                   key={i}
-                  className="absolute block size-[3%] rotate-45 rounded-[2px] bg-[#FFE500] shadow-[0_0_6px_#FFC107]"
+                  className="absolute block size-[3%] rotate-45 rounded-[2px] bg-[#FFE500]"
                   style={{ left: '72%', top: '64%' }}
                   initial={{ opacity: 0 }}
                   animate={{ x: [0, Math.cos(a) * 55], y: [0, Math.sin(a) * 55 - 15], opacity: [0, 1, 0], scale: [0.4, 1.2, 0.4] }}
@@ -1339,7 +1339,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
             </motion.div>
             {/* …where it goes on with a flash. */}
             <motion.span
-              className="absolute block rounded-full border-2 border-[#FFE500] shadow-[0_0_12px_#FFE500]"
+              className="absolute block rounded-full border-2 border-[#FFE500]"
               style={{ left: `${ARMBAND_ON_CARD.x}%`, top: `${ARMBAND_ON_CARD.y}%`, width: '14%', aspectRatio: '1', marginLeft: '-7%', marginTop: '-7%' }}
               initial={{ opacity: 0, scale: 0.3 }}
               animate={{ opacity: [0, 1, 0], scale: [0.3, 1.4, 2] }}
@@ -1417,7 +1417,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
               </>,
             )}
             <motion.span
-              className="absolute grid size-[12%] place-items-center rounded-full bg-white font-black text-[#14213D] shadow-md"
+              className="absolute grid size-[12%] place-items-center rounded-full bg-white font-black text-[#0D2A4A] shadow-md"
               style={{ left: '66%', top: '6%', fontSize: '1.2em' }}
               initial={{ opacity: 0, scale: 0 }}
               animate={{ opacity: [0, 1, 1, 0], scale: [0, 1.2, 1, 0.6], rotate: [0, -10, 10, 0] }}
@@ -1482,14 +1482,14 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
         return (
           <>
             <motion.div
-              className="absolute rounded-[6%] border-[3px] border-[#1CB0F6] shadow-[0_0_14px_#1CB0F6]"
+              className="absolute rounded-[6%] border-[3px] border-[#7FA4FF]"
               style={{ left: '34%', top: '10%', width: '56%', height: '60%' }}
               initial={{ opacity: 0, scale: 1.2 }}
               animate={{ opacity: [0, 1, 0.6, 1, 0], scale: [1.2, 1, 1, 1, 1] }}
               transition={{ duration: len, times: [0, 0.15, 0.5, 0.8, 1] }}
             />
             <motion.div
-              className="absolute h-[1%] bg-[#1CB0F6] shadow-[0_0_10px_#1CB0F6]"
+              className="absolute h-[1%] bg-[#7FA4FF]"
               style={{ left: '34%', width: '56%' }}
               initial={{ top: '10%', opacity: 0 }}
               animate={{ top: ['10%', '70%', '10%', '70%'], opacity: [0, 1, 1, 0] }}
@@ -1526,7 +1526,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
             {(['L', 'R'] as const).map((leg) => (
               <motion.span
                 key={leg}
-                className="absolute block rounded-[45%] border-[3px] border-[#1CB0F6] shadow-[0_0_10px_#1CB0F6]"
+                className="absolute block rounded-[45%] border-[3px] border-[#7FA4FF]"
                 style={{ left: `${SHIN_ON_CARD[leg].x}%`, top: `${SHIN_ON_CARD[leg].y}%`, width: '10%', aspectRatio: '0.6', marginLeft: '-5%', marginTop: '-8%' }}
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={{ opacity: [0, 1, 0], scale: [0.6, 1.3, 1.7] }}
@@ -1537,8 +1537,8 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
             {[0.3, 0.7].map((d) => (
               <motion.span
                 key={d}
-                className="absolute block text-[#1CB0F6]"
-                style={{ left: '58%', top: '50%', fontSize: '0.9em', fontWeight: 900 }}
+                className="absolute block text-[#7FA4FF]"
+                style={{ left: '58%', top: '50%', fontSize: '0.9em', fontWeight: 700 }}
                 initial={{ opacity: 0, scale: 0.4 }}
                 animate={{ opacity: [0, 1, 0], scale: [0.4, 1.3, 1] }}
                 transition={{ duration: 0.35, delay: PADS.on + d }}
@@ -1597,9 +1597,9 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
                     transition={{ duration: 0.42, repeat: Math.ceil(len / 0.42), delay: (i % 3) * 0.12, ease: 'easeInOut' }}
                   >
                     {/* A fan: head, shoulders in the club colours, a scarf held up above. */}
-                    <span className="absolute bottom-0 left-[10%] block h-[46%] w-[80%] rounded-t-[50%]" style={{ background: i % 2 ? '#1645FF' : '#FFE500', boxShadow: 'inset 0 -6px 0 rgba(0,0,0,0.2)' }} />
+                    <span className="absolute bottom-0 left-[10%] block h-[46%] w-[80%] rounded-t-full" style={{ background: i % 2 ? '#0643FB' : '#FFE500', }} />
                     <span className="absolute bottom-[40%] left-[28%] block aspect-square w-[44%] rounded-full" style={{ background: ['#FCB37C', '#BC6022', '#D88851', '#623313'][i % 4] }} />
-                    <span className="absolute left-0 top-0 block h-[16%] w-full rounded-sm" style={{ background: 'repeating-linear-gradient(90deg, #FFE500 0 6px, #1645FF 6px 12px)', rotate: `${(i % 2 ? 1 : -1) * 8}deg` }} />
+                    <span className="absolute left-0 top-0 block h-[16%] w-full rounded-sm" style={{ background: 'repeating-linear-gradient(90deg, #FFE500 0 6px, #0643FB 6px 12px)', rotate: `${(i % 2 ? 1 : -1) * 8}deg` }} />
                   </motion.span>
                 ))}
               </motion.div>,
@@ -1617,7 +1617,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
             {[0, 1, 2, 3].map((i) => (
               <motion.span
                 key={i}
-                className="absolute text-[#FF4B4B]"
+                className="absolute text-[#FF6660]"
                 style={{ left: `${44 + i * 11}%`, top: '50%', fontSize: '1.1em' }}
                 initial={{ opacity: 0, y: 0 }}
                 animate={{ opacity: [0, 1, 0], y: [0, -70 - i * 10] }}
@@ -1634,7 +1634,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
             {/* The afterimage: a see-through copy keeps going the way he feinted, and fades. */}
             <motion.div
               className="absolute"
-              style={{ top: '8%', width: '66%', height: '60%', left: '27%', filter: 'drop-shadow(0 0 4px #1CB0F6) saturate(0.4) brightness(1.4)' }}
+              style={{ top: '8%', width: '66%', height: '60%', left: '27%', filter: 'drop-shadow(0 0 4px #7FA4FF) saturate(0.4) brightness(1.4)' }}
               initial={{ opacity: 0, x: '0%' }}
               animate={{ opacity: [0, 0, 0.55, 0], x: ['0%', '-8%', '-40%', '-80%'] }}
               transition={{ duration: 1.2, times: [0, 0.3, 0.55, 1], delay: 0.2, ease: 'easeIn' }}
@@ -1655,7 +1655,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
                 <div className="absolute inset-0 grid place-items-center rounded-[14%] border-2 border-white/70 text-[1.4em] font-black text-white" style={{ background: 'linear-gradient(160deg, #1D2C45, #0B1424)', backfaceVisibility: 'hidden' }}>
                   ?
                 </div>
-                <div className="absolute inset-0 rounded-[14%] border-2 border-[#FF4B4B] p-[10%]" style={{ background: 'linear-gradient(160deg, #6B1A1A, #2A0B0B)', transform: 'rotateY(180deg)', backfaceVisibility: 'hidden' }}>
+                <div className="absolute inset-0 rounded-[14%] border-2 border-[#FF6660] p-[10%]" style={{ background: 'linear-gradient(160deg, #6B1A1A, #2A0B0B)', transform: 'rotateY(180deg)', backfaceVisibility: 'hidden' }}>
                   <FxArt id="floodlight-failure" />
                 </div>
               </motion.div>
@@ -1676,7 +1676,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
             })}
             <motion.span
               className="absolute font-black text-white"
-              style={{ left: '70%', top: '6%', fontSize: '0.8em', textShadow: '0 1px 3px rgba(0,0,0,0.6)' }}
+              style={{ left: '70%', top: '6%', fontSize: '0.8em', }}
               initial={{ opacity: 0 }}
               animate={{ opacity: [0, 1, 0], y: [0, -8] }}
               transition={{ duration: 0.7, delay: 1.25 }}
@@ -1689,7 +1689,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
         // A stopwatch over his head, its hand crawling; it pops away as he gets up.
         return (
           <motion.div
-            className="absolute flex items-center justify-center rounded-full border-[3px] border-white bg-[#FF4B4B] font-black text-white shadow-[0_3px_0_rgba(0,0,0,0.25)]"
+            className="absolute flex items-center justify-center rounded-full border-[3px] border-white bg-tictactoe font-black text-white"
             style={{ left: '62%', top: '4%', width: '17%', aspectRatio: '1', fontSize: '0.75em' }}
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: [0, 1.2, 1, 1, 0], opacity: [0, 1, 1, 1, 0], rotate: [0, -8, 8, -8, 0] }}
@@ -1704,14 +1704,14 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
         return (
           <>
             <motion.div
-              className="absolute rounded-[10%] border-2 border-white/80 bg-[#101820] px-[3%] py-[2%] text-center font-black leading-none shadow-[0_3px_0_rgba(0,0,0,0.3)]"
+              className="absolute rounded-[10%] border-2 border-white/80 bg-[#03101F] px-[3%] py-[2%] text-center font-black leading-none"
               style={{ left: '56%', top: '7%', width: '24%', fontSize: '0.7em' }}
               initial={{ y: 30, opacity: 0 }}
               animate={{ y: [30, 0, 0, -10], opacity: [0, 1, 1, 0] }}
               transition={{ duration: 1.4, times: [0, 0.2, 0.75, 1] }}
             >
-              <span className="block text-[#58CC02]">▲ {c.fx.subIn}</span>
-              <span className="block text-[#FF4B4B]">▼ {c.fx.subOut}</span>
+              <span className="block text-[#4BC81E]">▲ {c.fx.subIn}</span>
+              <span className="block text-[#FF6660]">▼ {c.fx.subOut}</span>
             </motion.div>
             {Array.from({ length: 6 }, (_, i) => {
               const a = (i / 6) * Math.PI * 2;
@@ -1719,7 +1719,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
                 <motion.span
                   key={i}
                   className="absolute block text-[#FFE500]"
-                  style={{ left: '60%', top: '64%', fontSize: '1.1em', textShadow: '0 1px 2px rgba(0,0,0,0.4)' }}
+                  style={{ left: '60%', top: '64%', fontSize: '1.1em', }}
                   initial={{ opacity: 0, scale: 0 }}
                   animate={{ opacity: [0, 1, 0], scale: [0, 1.2, 0.6], x: [0, Math.cos(a) * 70], y: [0, Math.abs(Math.sin(a)) * 24 - 6] }}
                   transition={{ duration: 0.7, delay: SUPER.jump[0] }}
@@ -1735,7 +1735,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
         return (
           <motion.span
             className="absolute font-black italic text-[#FFE500]"
-            style={{ left: '60%', top: '8%', fontSize: '1.05em', textShadow: '0 2px 0 rgba(0,0,0,0.35)' }}
+            style={{ left: '60%', top: '8%', fontSize: '1.05em', }}
             initial={{ opacity: 0, scale: 0.4 }}
             animate={{ opacity: [0, 1, 1, 0], scale: [0.4, 1.25, 1, 1] }}
             transition={{ duration: 1.0, times: [0, 0.2, 0.7, 1], delay: duet ? 1.75 : 1.5 }}

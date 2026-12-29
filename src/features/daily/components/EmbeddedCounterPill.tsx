@@ -12,8 +12,8 @@ export function EmbeddedCounterPill({ current, total }: { current: number; total
   return (
     <div className="mx-auto mt-1.5 w-full max-w-3xl px-3 sm:px-4">
       <div
-        className="font-poppins flex items-center justify-center rounded-[16px] bg-brand-blue px-5 text-white h-[40px] sm:h-[52px] md:h-[62px] lg:h-[72px]"
-        style={{ fontWeight: 600, fontSize: "clamp(14px, 2.2vw, 26px)" }}
+        className="font-poppins flex items-center justify-center rounded-xl bg-raised px-5 text-white h-[40px] sm:h-[52px] md:h-[62px] lg:h-[72px]"
+        style={{ fontSize: "clamp(14px, 2.2vw, 26px)" }}
       >
         {t("possession.questionCounter", { current, total })}
       </div>

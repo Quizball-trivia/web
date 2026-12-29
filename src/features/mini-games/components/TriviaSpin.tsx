@@ -9,14 +9,14 @@ import { getTrivia } from '../data/trivia';
 import { useMiniLocale, useMiniT } from '../lib/i18n';
 
 const SEGMENTS: WheelSegment[] = [
-  { label: '25', value: 25, color: '#1CB0F6' },
-  { label: '50', value: 50, color: '#58CC02' },
-  { label: '10', value: 10, color: '#1645FF', text: '#ffffff' },
-  { label: '100', value: 100, color: '#FF9600' },
-  { label: '25', value: 25, color: '#FF4B4B', text: '#ffffff' },
-  { label: '250', value: 250, color: '#CE82FF' },
-  { label: '50', value: 50, color: '#58CC02' },
-  { label: 'JACKPOT', value: 1000, color: '#FFD700' },
+  { label: '25', value: 25, color: '#7FA4FF' },
+  { label: '50', value: 50, color: '#4BC81E' },
+  { label: '10', value: 10, color: '#0643FB', text: '#ffffff' },
+  { label: '100', value: 100, color: '#FDB301' },
+  { label: '25', value: 25, color: '#FF6660', text: '#ffffff' },
+  { label: '250', value: 250, color: '#B98AE6' },
+  { label: '50', value: 50, color: '#4BC81E' },
+  { label: 'JACKPOT', value: 1000, color: '#FDB301' },
 ];
 // Bigger weight = more likely. Jackpot is deliberately rare.
 const WEIGHTS = [22, 18, 20, 12, 22, 6, 18, 1];
@@ -70,17 +70,17 @@ export function TriviaSpin({ backHref }: { backHref?: string } = {}) {
       backHref={backHref}
       title={t('Trivia Spin')}
       subtitle={t('Answer to earn spins — the wheel pays out')}
-      accent="#1CB0F6"
-      headerRight={<StatPill label={t('Coins')} value={coins.toLocaleString()} color="#FFD700" />}
+      accent="#7FA4FF"
+      headerRight={<StatPill label={t('Coins')} value={coins.toLocaleString()} color="#FDB301" />}
     >
       {/* Trivia block */}
-      <div className="mt-2 rounded-2xl border border-white/15 bg-brand-blue p-4">
+      <div className="mt-2 rounded-2xl bg-surface p-4">
         <div className="mb-3 flex items-center justify-between">
-          <span className="font-poppins text-[10px] font-black uppercase tracking-wider text-white/80">
+          <span className="font-poppins text-xs font-black text-white/70">
             {t('Question {n}', { n: qIndex + 1 })}
           </span>
           <span
-            className={`rounded-full px-2 py-0.5 font-poppins text-[9px] font-black uppercase ${
+            className={`rounded-full px-2 py-0.5 font-poppins text-xs font-black ${
               question.difficulty === 'hard'
                 ? 'bg-brand-red/25 text-white'
                 : question.difficulty === 'medium'
@@ -105,12 +105,12 @@ export function TriviaSpin({ backHref }: { backHref?: string } = {}) {
                 onClick={() => answer(i)}
                 className={`flex items-center justify-between rounded-xl border-2 px-3.5 py-3 text-left font-poppins text-sm font-bold transition-colors ${
                   state === 'idle'
-                    ? 'border-white/25 bg-transparent text-white hover:border-white/60'
+                    ? 'border-line bg-transparent text-white hover:border-white/60'
                     : state === 'correct'
                       ? 'border-brand-green bg-brand-green/20 text-white'
                       : state === 'wrong'
                         ? 'border-brand-red bg-brand-red/20 text-white'
-                        : 'border-white/10 bg-transparent text-white/40'
+                        : 'border-line bg-transparent text-white/50'
                 }`}
               >
                 {opt}
@@ -131,7 +131,7 @@ export function TriviaSpin({ backHref }: { backHref?: string } = {}) {
             >
               <div className="mt-3 flex items-center justify-between gap-2">
                 <span
-                  className={`flex items-center gap-1.5 font-poppins text-sm font-black uppercase ${
+                  className={`flex items-center gap-1.5 font-poppins text-sm font-black ${
                     selected === question.answer ? 'text-brand-green' : 'text-brand-red'
                   }`}
                 >
@@ -146,7 +146,7 @@ export function TriviaSpin({ backHref }: { backHref?: string } = {}) {
                 <button
                   type="button"
                   onClick={nextQuestion}
-                  className="rounded-xl bg-brand-yellow px-4 py-2 font-poppins text-sm font-black uppercase text-black"
+                  className="rounded-xl bg-brand-yellow px-4 py-2 font-poppins text-sm font-black text-black"
                 >
                   {t('Next')}
                 </button>
@@ -158,9 +158,9 @@ export function TriviaSpin({ backHref }: { backHref?: string } = {}) {
 
       {/* Wheel block — the reward moment */}
       <div className="mt-5 flex flex-col items-center">
-        <div className="mb-3 flex items-center gap-2 rounded-full bg-white/[0.06] px-4 py-2">
+        <div className="mb-3 flex items-center gap-2 rounded-full bg-line/30 px-4 py-2">
           <Ticket className="size-4 text-brand-yellow" />
-          <span className="font-poppins text-sm font-black uppercase text-white">
+          <span className="font-poppins text-sm font-black text-white">
             {t('{n} spins available', { n: spins })}
           </span>
         </div>
@@ -189,7 +189,7 @@ export function TriviaSpin({ backHref }: { backHref?: string } = {}) {
           type="button"
           onClick={spinWheel}
           disabled={spins <= 0 || wheelSpinning}
-          className="mt-2 h-14 w-full rounded-2xl bg-brand-yellow font-poppins text-lg font-black uppercase tracking-wide text-black shadow-[0_8px_24px_rgba(255,229,0,0.25)] transition-transform enabled:active:scale-[0.98] disabled:opacity-35"
+          className="mt-2 h-14 w-full rounded-2xl bg-brand-yellow font-poppins text-lg font-black text-black transition-transform enabled:active:scale-[0.98] disabled:opacity-35"
         >
           {wheelSpinning ? t('Spinning…') : spins > 0 ? t('Spin the wheel') : t('Answer to earn a spin')}
         </button>

@@ -491,7 +491,7 @@ function Paddle({ tifo, colors }: { tifo: string | null; colors: [string, string
   }, [tifo, colors]);
   return (
     <span className="flex flex-col items-center">
-      <span className="block size-11 overflow-hidden rounded-full border-[3px] border-white shadow-[0_4px_12px_rgba(0,0,0,0.45)]" style={{ background: src ? `center / cover url(${src})` : colors[0] }} />
+      <span className="block size-11 overflow-hidden rounded-full border-[3px] border-white" style={{ background: src ? `center / cover url(${src})` : colors[0] }} />
       <span className="block h-5 w-1.5 rounded-b bg-[#8a5a2b]" />
     </span>
   );

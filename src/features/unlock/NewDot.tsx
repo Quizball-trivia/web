@@ -17,7 +17,7 @@ export function NewDot({ className }: { className?: string }) {
 export function NewTag({ className, "aria-hidden": hidden }: { className?: string; "aria-hidden"?: boolean }) {
   const { t } = useLocale();
   return (
-    <span aria-hidden={hidden || undefined} className={cn("pointer-events-none rounded-full bg-red-500 px-1.5 py-0.5 font-poppins text-[9px] font-black uppercase leading-none tracking-wide text-white", className)} data-new-tag>
+    <span aria-hidden={hidden || undefined} className={cn("pointer-events-none rounded-full bg-red-500 px-1.5 py-0.5 font-poppins text-xs font-black leading-none text-white", className)} data-new-tag>
       {t("profileCollection.collection.isNew")}
     </span>
   );

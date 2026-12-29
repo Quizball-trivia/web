@@ -31,15 +31,15 @@ export function AccountMenuContent({ username, level, rankPoints, align, showSet
   const { t } = useLocale();
   return (
     <DropdownMenuContent
-      className="w-64 rounded-[20px] border-0 p-3 text-white font-poppins shadow-[0_18px_48px_rgba(0,0,0,0.45)]"
-      style={{ backgroundColor: '#1645FF' }}
+      className="w-64 rounded-xl border-0 p-3 text-white font-poppins"
+      style={{ backgroundColor: 'var(--color-surface)' }}
       align={align}
       onCloseAutoFocus={onCloseAutoFocus}
       forceMount
     >
       <DropdownMenuLabel className="font-normal px-2 pb-3">
         <div className="flex flex-col space-y-1">
-          <p className="font-poppins text-base font-semibold uppercase tracking-[0.03em] leading-none text-white">
+          <p className="font-poppins text-base font-semibold leading-none text-white">
             {username}
           </p>
           <p className="font-poppins text-xs font-medium leading-none text-white/70">
@@ -48,7 +48,7 @@ export function AccountMenuContent({ username, level, rankPoints, align, showSet
         </div>
       </DropdownMenuLabel>
       <DropdownMenuItem
-        className="rounded-[12px] px-3 py-2.5 font-poppins text-sm font-semibold text-white focus:bg-white/15 focus:text-white"
+        className="rounded-xl px-3 py-2.5 font-poppins text-sm font-semibold text-white focus:bg-line/80 focus:text-white"
         onClick={() => {
           if (!showNew) return router.push('/profile');
           router.push('/profile?tab=collection');
@@ -60,14 +60,14 @@ export function AccountMenuContent({ username, level, rankPoints, align, showSet
         {showNew && <NewDot className="ms-auto" />}
       </DropdownMenuItem>
       {showSettings && <DropdownMenuItem
-        className="rounded-[12px] px-3 py-2.5 font-poppins text-sm font-semibold text-white focus:bg-white/15 focus:text-white"
+        className="rounded-xl px-3 py-2.5 font-poppins text-sm font-semibold text-white focus:bg-line/80 focus:text-white"
         onClick={() => router.push('/settings')}
       >
         <Settings className="me-2 h-4 w-4 text-brand-yellow" />
         <span>{t('navigation.settings')}</span>
       </DropdownMenuItem>}
       {process.env.NEXT_PUBLIC_NATIVE_APP === "1" && <DropdownMenuItem
-        className="rounded-[12px] px-3 py-2.5 font-poppins text-sm font-semibold text-white focus:bg-white/15 focus:text-white"
+        className="rounded-xl px-3 py-2.5 font-poppins text-sm font-semibold text-white focus:bg-line/80 focus:text-white"
         onClick={() => router.push('/social')}
       >
         <Users className="me-2 size-4 text-brand-yellow" />
@@ -75,7 +75,7 @@ export function AccountMenuContent({ username, level, rankPoints, align, showSet
       </DropdownMenuItem>}
       <DropdownMenuItem
         onClick={onRequestLogout}
-        className="mt-2 justify-center rounded-[16px] bg-brand-red-soft px-3 py-3 font-poppins text-sm font-semibold uppercase text-white transition-colors focus:bg-brand-red-deep focus:text-white hover:bg-brand-red-deep"
+        className="mt-2 justify-center rounded-xl bg-brand-red-soft px-3 py-3 font-poppins text-sm font-semibold text-play-ink transition-colors focus:bg-brand-red-deep focus:text-white hover:bg-brand-red-deep"
       >
         <LogOut className="me-2 h-4 w-4 text-white" />
         <span>{t('accountMenu.logOut')}</span>

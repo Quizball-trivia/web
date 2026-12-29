@@ -60,23 +60,23 @@ export function CollectionLayoutsLab() {
   return (
     <LabContext.Provider value={lab}>
       <div className="min-h-dvh bg-surface-page font-poppins text-white" data-collection-layout={v}>
-        <div className="sticky top-0 z-30 border-b border-white/[0.06] bg-surface-page/90 backdrop-blur">
+        <div className="sticky top-0 z-30 border-b border-line bg-surface-page/90 backdrop-blur">
           <div className="mx-auto flex max-w-[1280px] items-center gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] md:px-8">
             {OPTIONS.map((o) => (
               <button key={o.id} type="button" onClick={() => go({ v: o.id })} aria-pressed={v === o.id}
-                className={cn("flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-bold transition-colors", v === o.id ? "bg-white text-surface-page" : "bg-white/[0.06] text-white/65 hover:text-white")}>
-                <span className="uppercase opacity-60">{o.id}</span>{o.name}
+                className={cn("flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-colors", v === o.id ? "bg-white text-surface-page" : "bg-line/30 text-white/70 hover:text-white")}>
+                <span className="opacity-60">{o.id}</span>{o.name}
               </button>
             ))}
-            <span className="mx-1 h-5 w-px shrink-0 bg-white/10" />
+            <span className="mx-1 h-5 w-px shrink-0 bg-line/50" />
             <button type="button" onClick={() => go({ data: want === "fixture" ? "" : "fixture" })}
-              className="h-8 shrink-0 rounded-full bg-white/[0.04] px-3 text-[11px] font-bold text-white/50 hover:text-white">
+              className="h-8 shrink-0 rounded-full bg-line/30 px-3 text-xs font-bold text-white/70 hover:text-white">
               {data.source === "live" ? `Live · ${data.ownerName}` : "Fixture catalogue"}
             </button>
           </div>
         </div>
         {data.loading ? (
-          <div className="mx-auto max-w-[1240px] px-4 pt-10 md:px-8"><div className="h-40 animate-pulse rounded-[18px] bg-white/[0.04]" /></div>
+          <div className="mx-auto max-w-[1240px] px-4 pt-10 md:px-8"><div className="h-40 animate-pulse rounded-xl bg-line/30" /></div>
         ) : (
           <View />
         )}

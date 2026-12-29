@@ -42,9 +42,9 @@ function potentialFor(revealed: number, mainCount: number, looped: boolean): num
 /** Ranked-match answer card look (PossessionQuestionPanel). */
 function optionStyle(state: OptionState): CSSProperties {
   return {
-    backgroundColor: state === 'correct' ? '#38B60E' : 'transparent',
-    border: state === 'correct' ? '2px solid transparent' : state === 'wrong' ? '2px solid #FB3101' : '2px solid #FFE500',
-    color: state === 'wrong' ? '#FB3101' : '#FFFFFF',
+    backgroundColor: state === 'correct' ? '#4BC81E' : 'transparent',
+    border: state === 'correct' ? '2px solid transparent' : state === 'wrong' ? '2px solid #FF6660' : '2px solid #FFE500',
+    color: state === 'wrong' ? '#FF6660' : '#FFFFFF',
     boxShadow:
       state === 'correct'
         ? '0 1.76px 6.334px 1.32px rgba(56,182,14,0.25)'
@@ -56,7 +56,7 @@ function optionStyle(state: OptionState): CSSProperties {
 }
 
 const OPTION_CLASS =
-  'flex min-h-[52px] items-center justify-center rounded-[16px] px-4 py-2.5 text-center font-poppins text-[13px] font-bold uppercase leading-[1.15] transition-shadow duration-150 sm:min-h-[56px] sm:text-sm';
+  'flex min-h-[52px] items-center justify-center rounded-xl px-4 py-2.5 text-center font-poppins text-sm font-bold leading-[1.15] transition-shadow duration-150 sm:min-h-[56px] sm:text-sm';
 
 const ACTION_META: Record<TacticsStepKind, { label: string; color: string }> = {
   carry: { label: 'Dribble', color: '#1c2b21' },
@@ -211,20 +211,20 @@ export function GuessTheGoal({ backHref }: { backHref?: string } = {}) {
     <div className="flex flex-col gap-1.5 lg:flex-[3]">
       <div className="flex items-baseline justify-between px-1">
         <div className="flex items-baseline gap-3">
-          <span className="font-poppins text-[11px] font-black uppercase tracking-wider text-white/45">
+          <span className="font-poppins text-xs font-black text-white/50">
             Goal {round + 1}/{order.length}
           </span>
-          <span className="font-poppins text-[11px] font-black uppercase tracking-wider text-white/45">
+          <span className="font-poppins text-xs font-black text-white/50">
             Score <span className="text-brand-green-bright">{score}</span>
           </span>
         </div>
         {phase === 'watch' ? (
-          <span className="font-poppins text-[11px] font-black uppercase tracking-wider text-brand-yellow">
+          <span className="font-poppins text-xs font-black text-brand-yellow">
             Answer now · +{potential}
           </span>
         ) : (
           <span
-            className={`font-poppins text-[11px] font-black uppercase tracking-wider ${correct ? 'text-brand-green-bright' : 'text-brand-red'}`}
+            className={`font-poppins text-xs font-black ${correct ? 'text-brand-green-bright' : 'text-brand-red'}`}
           >
             {correct ? `+${gained} points` : 'Missed'}
           </span>
@@ -238,12 +238,12 @@ export function GuessTheGoal({ backHref }: { backHref?: string } = {}) {
         <TacticsBoard2D goal={goal} timeline={timeline} t={time} goalFlash={goalFlash} />
         {phase === 'watch' && (
           <div className="absolute left-2 top-2 flex items-center gap-1.5">
-            <div className="rounded-full bg-black/50 px-3 py-1.5 font-poppins text-[11px] font-black uppercase tracking-wide text-white/80 backdrop-blur">
+            <div className="rounded-full bg-black/50 px-3 py-1.5 font-poppins text-xs font-black text-white/70 backdrop-blur">
               Move {Math.min(maxReveal, timeline.mainCount)}/{timeline.mainCount}
             </div>
             {activeKind && !goalFlash && (
               <div
-                className="flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1.5 font-poppins text-[11px] font-black uppercase tracking-wide backdrop-blur"
+                className="flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1.5 font-poppins text-xs font-black backdrop-blur"
                 style={{ color: activeKind === 'shot' ? '#FFE500' : '#ffffff' }}
               >
                 <ActionGlyph kind={activeKind} color={activeKind === 'shot' ? '#FFE500' : '#ffffff'} />
@@ -254,7 +254,7 @@ export function GuessTheGoal({ backHref }: { backHref?: string } = {}) {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-1.5 font-poppins text-[9px] font-bold uppercase tracking-wider">
+      <div className="flex flex-wrap items-center justify-center gap-1.5 font-poppins text-xs font-bold">
         {(['carry', 'run', 'pass', 'shot'] as const).map((kind) => (
           <span
             key={kind}
@@ -273,7 +273,7 @@ export function GuessTheGoal({ backHref }: { backHref?: string } = {}) {
     <MiniGameShell
       title="Guess the Goal"
       subtitle="Read the tactics board, name the iconic goal"
-      accent="#58CC02"
+      accent="#4BC81E"
       backHref={backHref}
       wide
     >
@@ -285,23 +285,23 @@ export function GuessTheGoal({ backHref }: { backHref?: string } = {}) {
         >
           <div className="text-6xl">📋</div>
           <div>
-            <h2 className="font-poppins text-2xl font-black uppercase text-white">Guess the Goal</h2>
-            <p className="mx-auto mt-2 max-w-xs text-sm font-semibold leading-relaxed text-white/60">
+            <h2 className="font-poppins text-2xl font-black text-white">Guess the Goal</h2>
+            <p className="mx-auto mt-2 max-w-xs text-sm font-semibold leading-relaxed text-white/70">
               A legendary goal replays on the coaching board, move by move. The earlier you name it, the more you
               score — then answer a bonus question about the goal.
             </p>
           </div>
-          <div className="flex items-center gap-3 rounded-2xl bg-white/[0.05] px-4 py-2.5 font-poppins text-[11px] font-black uppercase tracking-wide text-white/55">
+          <div className="flex items-center gap-3 rounded-2xl bg-line/30 px-4 py-2.5 font-poppins text-xs font-black text-white/70">
             <span>Instant guess · {MAX_POINTS}</span>
-            <span className="text-white/25">→</span>
+            <span className="text-white/50">→</span>
             <span>Full replay · {MIN_POINTS}</span>
-            <span className="text-white/25">·</span>
+            <span className="text-white/50">·</span>
             <span className="text-brand-yellow">Bonus +{BONUS_POINTS}</span>
           </div>
           <button
             type="button"
             onClick={start}
-            className="flex h-14 w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-brand-green-bright font-poppins text-lg font-black uppercase tracking-wide text-black"
+            className="flex h-14 w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-brand-yellow font-poppins text-lg font-black text-play-ink"
           >
             <Play className="size-5 fill-current" /> Kick off
           </button>
@@ -322,7 +322,7 @@ export function GuessTheGoal({ backHref }: { backHref?: string } = {}) {
                   exit={{ opacity: 0, y: -8 }}
                   className="flex flex-col gap-1.5"
                 >
-                  <p className="flex items-baseline px-1 font-poppins text-[11px] font-black uppercase tracking-wider text-white/45">
+                  <p className="flex items-baseline px-1 font-poppins text-xs font-black text-white/50">
                     Which goal is this?
                   </p>
                   <div className="flex flex-col gap-2.5">
@@ -347,13 +347,13 @@ export function GuessTheGoal({ backHref }: { backHref?: string } = {}) {
                   </div>
                   {phase === 'reveal' && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-1 flex flex-col gap-2">
-                      <p className="rounded-xl bg-white/[0.05] px-3.5 py-2.5 text-xs font-semibold leading-relaxed text-white/65">
+                      <p className="rounded-xl bg-line/30 px-3.5 py-2.5 text-xs font-semibold leading-relaxed text-white/70">
                         {goal.funFact}
                       </p>
                       <button
                         type="button"
                         onClick={() => (correct ? setPhase('bonus') : next())}
-                        className="flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-brand-green-bright font-poppins text-sm font-black uppercase tracking-wide text-black"
+                        className="flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-brand-yellow font-poppins text-sm font-black text-play-ink"
                       >
                         {correct ? `Bonus question · +${BONUS_POINTS}` : round + 1 >= order.length ? 'See result' : 'Next goal'}
                         <ChevronRight className="size-4" />
@@ -371,10 +371,10 @@ export function GuessTheGoal({ backHref }: { backHref?: string } = {}) {
                   exit={{ opacity: 0, y: -8 }}
                   className="flex flex-col gap-1.5"
                 >
-                  <p className="flex items-baseline px-1 font-poppins text-[11px] font-black uppercase tracking-wider text-brand-yellow">
+                  <p className="flex items-baseline px-1 font-poppins text-xs font-black text-brand-yellow">
                     Bonus question · +{BONUS_POINTS}
                   </p>
-                  <p className="px-1 pb-1 font-poppins text-sm font-black uppercase leading-snug text-white">
+                  <p className="px-1 pb-1 font-poppins text-sm font-black leading-snug text-white">
                     {goal.bonus.question}
                   </p>
                   <div className="flex flex-col gap-2.5">
@@ -403,7 +403,7 @@ export function GuessTheGoal({ backHref }: { backHref?: string } = {}) {
                       animate={{ opacity: 1 }}
                       type="button"
                       onClick={next}
-                      className="mt-1 flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-brand-green-bright font-poppins text-sm font-black uppercase tracking-wide text-black"
+                      className="mt-1 flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-brand-yellow font-poppins text-sm font-black text-play-ink"
                     >
                       {round + 1 >= order.length ? 'See result' : 'Next goal'}
                       <ChevronRight className="size-4" />
@@ -424,16 +424,16 @@ export function GuessTheGoal({ backHref }: { backHref?: string } = {}) {
         >
           <div className="text-6xl">🏆</div>
           <div>
-            <div className="font-poppins text-[11px] font-black uppercase tracking-wider text-white/45">Final score</div>
+            <div className="font-poppins text-xs font-black text-white/50">Final score</div>
             <div className="font-poppins text-5xl font-black tabular-nums text-brand-green-bright">{score}</div>
-            <div className="mt-1 font-poppins text-[11px] font-black uppercase tracking-wider text-white/45">
+            <div className="mt-1 font-poppins text-xs font-black text-white/50">
               of {order.length * (MAX_POINTS + BONUS_POINTS)} possible
             </div>
           </div>
           <button
             type="button"
             onClick={start}
-            className="flex h-14 w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-brand-green-bright font-poppins text-lg font-black uppercase tracking-wide text-black"
+            className="flex h-14 w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-brand-yellow font-poppins text-lg font-black text-play-ink"
           >
             <RotateCcw className="size-5" /> Play again
           </button>

@@ -27,7 +27,7 @@ export function LeagueLogo({
     // dark chips — a white backing keeps every league legible on any surface.
     return (
       <span
-        className={`inline-flex shrink-0 items-center justify-center rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.4)] ${className}`}
+        className={`inline-flex shrink-0 items-center justify-center rounded-full bg-white ${className}`}
         style={{ width: size, height: size, padding: Math.max(2, Math.round(size * 0.12)) }}
       >
         <Image
@@ -45,7 +45,7 @@ export function LeagueLogo({
   return (
     <span
       title={l.name}
-      className={`inline-flex shrink-0 items-center justify-center rounded-[5px] font-black leading-none shadow-[0_1px_2px_rgba(0,0,0,0.4)] ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-lg font-black leading-none ${className}`}
       style={{
         width: size,
         height: size,

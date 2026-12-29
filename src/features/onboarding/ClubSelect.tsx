@@ -81,7 +81,7 @@ export default function ClubSelect({ value, onChange }: ClubSelectProps) {
       components={{ Option: ClubOption, SingleValue: ClubSingleValue }}
       // Group heading shows the flag + country name (localized).
       formatGroupLabel={(group) => (
-        <span className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-wide text-white/80">
+        <span className="flex items-center gap-2 text-sm font-semibold text-white/70">
           <span className="text-base">{(group as ClubGroup).flag}</span>
           {locale === 'ka' && (group as ClubGroup).countryKa ? (group as ClubGroup).countryKa : group.label}
         </span>
@@ -94,10 +94,8 @@ export default function ClubSelect({ value, onChange }: ClubSelectProps) {
           minHeight: 64,
           paddingInline: 12,
           fontSize: 16,
-          fontWeight: 600,
-          textTransform: 'uppercase',
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-          borderRadius: 18,
+          borderRadius: 16,
           backgroundColor: 'hsl(var(--brand-blue))',
           borderColor: 'transparent',
           boxShadow: state.isFocused ? '0 0 0 2px #fff' : 'none',
@@ -133,7 +131,7 @@ export default function ClubSelect({ value, onChange }: ClubSelectProps) {
           maxWidth: '100%',
           overflow: 'hidden',
         }),
-        placeholder: (base) => ({ ...base, color: 'rgba(255,255,255,0.7)', textAlign: 'center', width: '100%', fontSize: 15 }),
+        placeholder: (base) => ({ ...base, color: 'rgba(255,255,255,0.7)', textAlign: 'center', width: '100%', fontSize: 16 }),
         input: (base) => ({ ...base, color: '#fff' }),
         indicatorSeparator: () => ({ display: 'none' }),
         dropdownIndicator: (base) => ({ ...base, color: 'rgba(255,255,255,0.8)', padding: 4 }),

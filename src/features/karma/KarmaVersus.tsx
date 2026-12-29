@@ -14,7 +14,7 @@ export function KarmaVersus({ karma, you, rival }: { karma: MatchKarma | null; y
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+1rem)] z-[75] flex justify-center px-4" data-karma-versus>
       <div className="flex max-w-full items-center gap-3 rounded-full bg-surface-page/85 px-4 py-2 font-poppins text-sm font-semibold text-white shadow-lg">
         {side(you, karma.state.me.band)}
-        <span className="shrink-0 text-xs text-white/60">{t("karma.title")}</span>
+        <span className="shrink-0 text-xs text-white/70">{t("karma.title")}</span>
         {side(rival, them.band)}
       </div>
     </div>

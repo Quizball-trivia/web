@@ -101,12 +101,12 @@ function DuelRoom({ matchId }: { matchId: string }) {
     return (
       <Shell>
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          {stuck ? <p className="text-white/80">{copy.errors[stuck] ?? copy.errors.default}</p> : <Loader2 className="size-8 animate-spin text-white/60" />}
-          {!stuck && <p className="text-sm text-white/60">{copy.connecting}</p>}
+          {stuck ? <p className="text-white/70">{copy.errors[stuck] ?? copy.errors.default}</p> : <Loader2 className="size-8 animate-spin text-white/70" />}
+          {!stuck && <p className="text-sm text-white/70">{copy.connecting}</p>}
           {stuck && (
             <div className="flex gap-2">
-              <button type="button" onClick={retry} className="h-11 rounded-full bg-white/10 px-6 text-sm font-bold uppercase" style={poppins}>{copy.retry}</button>
-              <button type="button" onClick={() => router.push("/play")} className="h-11 rounded-full bg-white/10 px-6 text-sm font-bold uppercase" style={poppins}>{copy.result.exit}</button>
+              <button type="button" onClick={retry} className="h-11 rounded-full bg-line/50 px-6 text-sm font-bold" style={poppins}>{copy.retry}</button>
+              <button type="button" onClick={() => router.push("/play")} className="h-11 rounded-full bg-line/50 px-6 text-sm font-bold " style={poppins}>{copy.result.exit}</button>
             </div>
           )}
         </div>

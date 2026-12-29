@@ -104,12 +104,12 @@ export function StatSniperPublicPlay({ locale, modeId, pagePath, playPath, onExi
           {failed ? (
             <>
               <p role="alert" className="text-base font-semibold">{c.loadError}</p>
-              <button type="button" onClick={() => { setFailed(false); setAttempt((n) => n + 1); }} className="inline-flex h-11 items-center rounded-full bg-brand-yellow px-6 text-sm font-bold uppercase tracking-wide text-black hover:bg-brand-yellow-deep">
+              <button type="button" onClick={() => { setFailed(false); setAttempt((n) => n + 1); }} className="inline-flex h-12 items-center rounded-xl bg-brand-yellow px-6 text-sm font-bold text-black hover:bg-brand-yellow-deep">
                 {c.retry}
               </button>
             </>
           ) : (
-            <div className="h-40 w-full max-w-md animate-pulse rounded-2xl bg-white/5" />
+            <div className="h-40 w-full max-w-md animate-pulse rounded-2xl bg-line/30" />
           )}
         </div>
       </>

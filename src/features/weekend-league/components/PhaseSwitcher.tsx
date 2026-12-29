@@ -32,8 +32,8 @@ export function PhaseSwitcher({
   onQualified: (v: boolean) => void;
 }) {
   return (
-    <div className="rounded-2xl border-2 border-dashed border-brand-purple/40 bg-brand-purple/[0.06] p-3">
-      <div className="mb-2 flex items-center gap-1.5 font-poppins text-[10px] font-black uppercase tracking-widest text-brand-purple">
+    <div className="rounded-2xl border-dashed bg-raised p-3">
+      <div className="mb-2 flex items-center gap-1.5 font-poppins text-xs font-black text-white/70">
         <FlaskConical className="size-3.5" />
         Preview control · demo only
       </div>
@@ -43,8 +43,8 @@ export function PhaseSwitcher({
             key={p.key}
             type="button"
             onClick={() => onPhase(p.key)}
-            className={`rounded-full px-3 py-1.5 font-poppins text-[11px] font-black uppercase tracking-wide transition-colors ${
-              phase === p.key ? 'bg-brand-purple text-white' : 'bg-white/8 text-white/60 hover:bg-white/15'
+            className={`rounded-full px-3 py-1.5 font-poppins text-xs font-black transition-colors ${
+              phase === p.key ? 'bg-white text-black' : 'bg-line/50 text-white/70 hover:bg-line/80'
             }`}
           >
             {p.label}
@@ -64,11 +64,11 @@ function Toggle({ label, value, onChange }: { label: string; value: boolean; onC
     <button
       type="button"
       onClick={() => onChange(!value)}
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-poppins text-[11px] font-black uppercase tracking-wide transition-colors ${
-        value ? 'bg-brand-green text-white' : 'bg-white/8 text-white/50 hover:bg-white/15'
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-poppins text-xs font-black transition-colors ${
+        value ? 'bg-white text-black' : 'bg-line/50 text-white/70 hover:bg-line/80'
       }`}
     >
-      <span className={`size-2 rounded-full ${value ? 'bg-white' : 'bg-white/30'}`} />
+      <span className={`size-2 rounded-full ${value ? 'bg-white' : 'bg-line/80'}`} />
       {label}
     </button>
   );

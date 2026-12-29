@@ -58,7 +58,7 @@ function TimerPicker({ locale, value, onChange }: { locale: string; value: TurnT
         const on = value === t;
         return (
           <button key={t ?? "off"} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} disabled={!onChange} onClick={() => onChange?.(t)} data-timer={t ?? "off"}
-            className={cn("h-10 min-w-0 truncate rounded-full px-1 text-xs font-black uppercase transition-colors", on ? "bg-brand-blue text-white" : "bg-white/[0.07] text-white enabled:hover:bg-white/[0.12]", !onChange && !on && "opacity-50")}
+            className={cn("h-10 min-w-0 truncate rounded-full px-1 text-xs font-black transition-colors", on ? "bg-white text-black" : "bg-line/50 text-white enabled:hover:bg-line/50", !onChange && !on && "opacity-50")}
             style={poppins}>
             {t === null ? c.off : c.option(t)}
           </button>
@@ -139,10 +139,10 @@ export function CodenamesRoomOptions({ options, canEdit, isHost, membersKey, onC
   return (
     <div data-codenames-room-options className="mt-2 w-full text-left">
       {current.board === "words" && current.lang && <p className="mt-2 text-center text-xs font-semibold text-white/70">{c.boardName} · {LANGUAGE[current.lang] ?? current.lang}</p>}
-      <p className="mb-1.5 mt-3 flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wide text-white/60"><Timer className="size-3.5" aria-hidden />{c.timer.label}</p>
+      <p className="mb-1.5 mt-3 flex items-center gap-1.5 text-xs font-black text-white/70"><Timer className="size-3.5" aria-hidden />{c.timer.label}</p>
       <TimerPicker locale={locale} value={current.timer} onChange={canEdit ? change : undefined} />
-      {current.timer && <p className="mt-1.5 text-center text-xs text-white/55">{c.timer.note}</p>}
-      {!canEdit && <p className="mt-1 text-center text-xs text-white/55">{c.timer.hostPicks}</p>}
+      {current.timer && <p className="mt-1.5 text-center text-xs text-white/70">{c.timer.note}</p>}
+      {!canEdit && <p className="mt-1 text-center text-xs text-white/70">{c.timer.hostPicks}</p>}
     </div>
   );
 }

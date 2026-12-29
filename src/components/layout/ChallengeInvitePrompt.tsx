@@ -122,8 +122,8 @@ export function ChallengeInvitePrompt() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.98 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="fixed inset-x-3 bottom-20 z-[80] mx-auto max-w-md rounded-[20px] border-0 p-4 font-poppins shadow-[0_18px_48px_rgba(0,0,0,0.45)] md:bottom-5 md:right-5 md:left-auto md:mx-0"
-            style={{ backgroundColor: '#1645FF' }}
+            className="fixed inset-x-3 bottom-20 z-[80] mx-auto max-w-md rounded-xl border-0 p-4 font-poppins md:bottom-5 md:right-5 md:left-auto md:mx-0"
+            style={{ backgroundColor: 'var(--color-surface)' }}
           >
             <div className="flex items-center gap-3">
               <div className="size-12 shrink-0 overflow-hidden rounded-xl">
@@ -133,14 +133,14 @@ export function ChallengeInvitePrompt() {
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 font-poppins text-[10px] font-semibold uppercase tracking-[0.16em] text-brand-yellow">
+                <div className="flex items-center gap-1.5 font-poppins text-xs font-semibold text-brand-yellow">
                   <Swords className="size-3" />
                   {t("notifications.challengeInviteTitle")}
                 </div>
-                <p className="mt-1 truncate font-poppins text-sm font-semibold uppercase text-white">
+                <p className="mt-1 truncate font-poppins text-sm font-semibold text-white">
                   {t("notifications.challengeFrom", { name: fromName })}
                 </p>
-                <p className="mt-0.5 font-poppins text-[11px] font-medium uppercase text-white/70">{expiresLabel}</p>
+                <p className="mt-0.5 font-poppins text-xs font-medium text-white/70">{expiresLabel}</p>
               </div>
             </div>
 
@@ -149,7 +149,7 @@ export function ChallengeInvitePrompt() {
                 type="button"
                 onClick={handleDismiss}
                 disabled={pendingAction !== null}
-                className="h-11 rounded-[16px] border-0 bg-brand-yellow font-poppins text-xs font-semibold uppercase tracking-wide text-black shadow-none hover:bg-brand-yellow/90 hover:shadow-none focus-visible:ring-0"
+                className="h-11 rounded-xl border-0 bg-brand-yellow font-poppins text-xs font-semibold text-black shadow-none hover:bg-brand-yellow/90 hover:shadow-none focus-visible:ring-0"
               >
                 <X className="mr-1.5 size-4" />
                 {t("notifications.challengeDismissAction")}
@@ -158,7 +158,7 @@ export function ChallengeInvitePrompt() {
                 type="button"
                 onClick={handleAccept}
                 disabled={pendingAction !== null}
-                className="h-11 rounded-[16px] border-0 bg-brand-green from-brand-green to-brand-green font-poppins text-xs font-semibold uppercase tracking-wide text-white shadow-none hover:bg-brand-green-deep hover:from-brand-green-deep hover:to-brand-green-deep hover:shadow-none focus-visible:ring-0"
+                className="h-11 rounded-xl border-0 bg-brand-yellow from-brand-green to-brand-green font-poppins text-xs font-semibold text-play-ink shadow-none hover:bg-brand-yellow-deep hover:from-brand-green-deep hover:to-brand-green-deep hover:shadow-none focus-visible:ring-0"
               >
                 {pendingAction === "accept" ? <Loader2 className="size-4 animate-spin" /> : <Check className="mr-1.5 size-4" />}
                 {t("notifications.challengeAcceptAction")}

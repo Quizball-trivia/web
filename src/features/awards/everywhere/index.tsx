@@ -91,7 +91,7 @@ export function EverywhereTab() {
           </Surface>
           <div className="grid gap-6 lg:grid-cols-[auto_minmax(0,1fr)]">
             <Surface title="Showdown · phone" where="The same VS intro on a phone, 390 × 844">
-              <Scaled w={390} h={844} maxH={600} className="rounded-[28px] border border-white/15">
+              <Scaled w={390} h={844} maxH={600} className="rounded-xl border border-line">
                 <ShowdownFor c={c} you={you} vertical />
               </Scaled>
             </Surface>
@@ -130,14 +130,14 @@ function Picker({ value, onPick, you, variant }: { value: string; onPick: (id: s
     <div className="space-y-2" data-frame-picker>
       {GROUPS.map((g) => (
         <div key={g}>
-          <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">{GROUP_NAME[g]}</p>
+          <p className="mb-1 text-xs font-bold text-white/50">{GROUP_NAME[g]}</p>
           <div className="-mx-1 flex gap-0.5 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
             {FRAME_CHOICES.filter((c) => c.group === g).map((c) => (
               <button key={c.id} type="button" onClick={() => onPick(c.id)} aria-pressed={c.id === value} title={c.name}
-                className={cn('flex shrink-0 flex-col items-center gap-1 rounded-[10px] p-1 transition-colors', c.id === value ? 'bg-white/[0.14]' : 'hover:bg-white/[0.06]')}
+                className={cn('flex shrink-0 flex-col items-center gap-1 rounded-lg p-1 transition-colors', c.id === value ? 'bg-line/80' : 'hover:bg-line/30')}
                 style={c.id === value ? { boxShadow: 'inset 0 0 0 1.5px #FFE500' } : undefined} data-frame-choice={c.id}>
                 <span className="relative block aspect-[200/320] w-[36px]"><FrameArt c={c.group === 'cloth' ? { ...c, variant } : c} nick={you.nick} /></span>
-                <span className="w-[56px] truncate text-center text-[8.5px] font-bold uppercase leading-none text-white/60">{c.name}</span>
+                <span className="w-[56px] truncate text-center text-[8.5px] font-bold leading-none text-white/70">{c.name}</span>
               </button>
             ))}
           </div>
@@ -150,21 +150,21 @@ function Picker({ value, onPick, you, variant }: { value: string; onPick: (id: s
 /** The six cloth frames, A (current) next to B (bolder), to pick per frame. */
 function ClothPairs({ value, onPick, you }: { value: FrameChoice; onPick: (id: string, v: 'a' | 'b') => void; you: You }) {
   return (
-    <section className="mt-3 rounded-[16px] bg-white/[0.035] p-3" data-cloth-pairs>
-      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/45">Cloth frames · A current vs B bolder (pick per frame)</p>
+    <section className="mt-3 rounded-xl bg-line/30 p-3" data-cloth-pairs>
+      <p className="text-xs font-bold text-white/50">Cloth frames · A current vs B bolder (pick per frame)</p>
       <div className="-mx-1 mt-2 flex gap-3 overflow-x-auto px-1 pb-1">
         {FRAME_CHOICES.filter((f) => f.group === 'cloth').map((f) => (
           <div key={f.id} className="shrink-0">
-            <p className="mb-1 text-center text-[9.5px] font-extrabold uppercase text-white/70">{f.name}</p>
+            <p className="mb-1 text-center text-[9.5px] font-extrabold text-white/70">{f.name}</p>
             <div className="flex gap-1">
               {(['a', 'b'] as const).map((v) => {
                 const on = value.id === f.id && (value.variant ?? 'a') === v;
                 return (
                   <button key={v} type="button" onClick={() => onPick(f.id, v)} aria-pressed={on} aria-label={`${f.name} ${v.toUpperCase()}`}
-                    className={cn('flex flex-col items-center gap-0.5 rounded-[8px] p-1', on ? 'bg-white/[0.14]' : 'hover:bg-white/[0.06]')}
+                    className={cn('flex flex-col items-center gap-0.5 rounded-lg p-1', on ? 'bg-line/80' : 'hover:bg-line/30')}
                     style={on ? { boxShadow: 'inset 0 0 0 1.5px #FFE500' } : undefined} data-cloth-pair={`${f.id}:${v}`}>
                     <FramedYou c={{ ...f, variant: v }} look={you.look} nick={you.nick} width={44} />
-                    <span className="text-[9px] font-black text-white/60">{v.toUpperCase()}</span>
+                    <span className="text-[9px] font-black text-white/70">{v.toUpperCase()}</span>
                   </button>
                 );
               })}
@@ -180,32 +180,32 @@ function Header({ c, you, onPlay, variant, onVariant }: { c: FrameChoice; you: Y
   const src = sourceOf(c);
   const award = awardOf(c);
   return (
-    <section className="mt-4 flex items-center gap-4 rounded-[16px] bg-white/[0.05] p-4" data-frame-header={c.group}>
+    <section className="mt-4 flex items-center gap-4 rounded-xl bg-line/30 p-4" data-frame-header={c.group}>
       <FramedYou c={c} look={you.look} nick={you.nick} width={84} />
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/45">{GROUP_NAME[c.group]}</p>
+        <p className="text-xs font-bold text-white/50">{GROUP_NAME[c.group]}</p>
         <div className="mt-0.5 flex flex-wrap items-center gap-2">
-          <h1 className="text-[20px] font-extrabold uppercase leading-tight">{c.name} frame</h1>
+          <h1 className="text-xl font-extrabold leading-tight">{c.name} frame</h1>
           {c.group === 'cloth' && (
-            <span className="inline-flex rounded-full bg-white/10 p-0.5" role="group" aria-label="Variant" data-variant-toggle>
+            <span className="inline-flex rounded-full bg-line/50 p-0.5" role="group" aria-label="Variant" data-variant-toggle>
               {(['a', 'b'] as const).map((v) => (
-                <button key={v} type="button" onClick={() => onVariant(v)} aria-pressed={variant === v} className={cn('rounded-full px-3 py-1 text-[10.5px] font-extrabold uppercase', variant === v ? 'bg-white text-[#0E1B3D]' : 'text-white/70')} data-variant={v}>
+                <button key={v} type="button" onClick={() => onVariant(v)} aria-pressed={variant === v} className={cn('rounded-full px-3 py-1 text-xs font-extrabold ', variant === v ? 'bg-white text-[#0E1B3D]' : 'text-white/70')} data-variant={v}>
                   {v === 'a' ? 'A · current' : 'B · bolder'}
                 </button>
               ))}
             </span>
           )}
         </div>
-        <p className="mt-1.5 flex items-center gap-1.5 text-[13px] font-bold text-[#F1CB70]">
+        <p className="mt-1.5 flex items-center gap-1.5 text-sm font-bold text-[#F1CB70]">
           <RarityDot rarity={rarityOf(c)} inline />
           {src.how}
         </p>
-        {src.lines.map((l) => <p key={l} className="mt-0.5 text-[12px] leading-snug text-white/60">{l}</p>)}
+        {src.lines.map((l) => <p key={l} className="mt-0.5 text-xs leading-snug text-white/70">{l}</p>)}
         <div className="mt-2.5 flex flex-wrap gap-2">
-          <button type="button" onClick={onPlay} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand-yellow px-4 text-[11px] font-bold uppercase tracking-wide text-[#0E1B3D]" data-play-frame-unlock>
+          <button type="button" onClick={onPlay} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-yellow px-4 text-xs font-bold text-[#0E1B3D]" data-play-frame-unlock>
             <PlayIcon className="size-3.5" strokeWidth={2.5} /> Play unlock
           </button>
-          {award?.when === 'season' && <a href="?tab=rewards" className="inline-flex h-9 items-center rounded-full bg-white/10 px-4 text-[11px] font-bold uppercase tracking-wide hover:bg-white/15">All season rewards</a>}
+          {award?.when === 'season' && <a href="?tab=rewards" className="inline-flex h-9 items-center rounded-full bg-line/50 px-4 text-xs font-bold hover:bg-line/80">All season rewards</a>}
         </div>
       </div>
     </section>
@@ -215,8 +215,8 @@ function Header({ c, you, onPlay, variant, onVariant }: { c: FrameChoice; you: Y
 function Surface({ title, where, children }: { title: string; where: string; children: ReactNode }) {
   return (
     <section className="min-w-0" data-surface={title}>
-      <h2 className="text-[12px] font-extrabold uppercase tracking-[0.12em]">{title}</h2>
-      <p className="mb-2 mt-0.5 text-[11px] leading-snug text-white/50">{where}</p>
+      <h2 className="text-xs font-extrabold">{title}</h2>
+      <p className="mb-2 mt-0.5 text-xs leading-snug text-white/70">{where}</p>
       {children}
     </section>
   );
@@ -253,11 +253,11 @@ function ShowdownFor({ c, you, vertical }: { c: FrameChoice; you: You; vertical:
 function ProfileCard({ c, you }: { c: FrameChoice; you: You }) {
   const cloth = clothOf(c);
   return (
-    <div className="flex items-center gap-4 rounded-[16px] bg-white/[0.035] p-3">
+    <div className="flex items-center gap-4 rounded-xl bg-line/30 p-3">
       <HonourCard frame={refOf(c, you.nick)} frameOverride={cloth ? clothArt(c) : undefined} look={you.look} tierLabel={tierLabel(c.group === 'tier' ? c.tier : 'Legend')} rpLabel={`${RP}RP`} country="AR" className="w-[120px] md:w-[140px]" />
       <div className="min-w-0">
-        <p className="truncate text-[22px] font-extrabold uppercase leading-none">{you.nick}</p>
-        <p className="mt-1.5 text-[11px] font-semibold text-white/55">Argentina · Atlético Aurora</p>
+        <p className="truncate text-xl font-extrabold leading-none">{you.nick}</p>
+        <p className="mt-1.5 text-xs font-semibold text-white/70">Argentina · Atlético Aurora</p>
       </div>
     </div>
   );
@@ -270,13 +270,13 @@ function Leaderboard({ c, you }: { c: FrameChoice; you: You }) {
     { rank: 3, nick: OTHERS[1]!.nick, look: OTHERS[1]!.look, choice: choiceById(OTHERS[1]!.frame)!, rp: 2790, me: false },
   ];
   return (
-    <ol className="overflow-hidden rounded-[14px] bg-white/[0.035]">
+    <ol className="overflow-hidden rounded-xl bg-line/30">
       {rows.map((r) => (
-        <li key={r.rank} className={cn('flex items-center gap-3 px-3 py-2', r.me && 'bg-white/[0.07]')} data-leader-row={r.me ? 'you' : r.rank}>
-          <span className="w-5 text-center text-[13px] font-extrabold tabular-nums text-white/70">{r.rank}</span>
+        <li key={r.rank} className={cn('flex items-center gap-3 px-3 py-2', r.me && 'bg-line/50')} data-leader-row={r.me ? 'you' : r.rank}>
+          <span className="w-5 text-center text-sm font-extrabold tabular-nums text-white/70">{r.rank}</span>
           <FramedYou c={r.choice} look={r.look} nick={r.nick} width={40} />
-          <span className="min-w-0 flex-1 truncate text-[13px] font-bold">{r.nick}</span>
-          <span className="text-[12px] font-extrabold tabular-nums text-brand-yellow">{r.rp.toLocaleString('en')} RP</span>
+          <span className="min-w-0 flex-1 truncate text-sm font-bold">{r.nick}</span>
+          <span className="text-xs font-extrabold tabular-nums text-brand-yellow">{r.rp.toLocaleString('en')} RP</span>
         </li>
       ))}
     </ol>
@@ -286,24 +286,24 @@ function Leaderboard({ c, you }: { c: FrameChoice; you: You }) {
 function Seat({ c, you }: { c: FrameChoice; you: You }) {
   const opp = choiceById(OTHERS[0]!.frame)!;
   return (
-    <div className="rounded-[14px] bg-[#0B1530] p-2.5">
+    <div className="rounded-xl bg-[#0B1530] p-2.5">
       <div className="flex items-center gap-2">
         <FramedYou c={c} look={you.look} nick={you.nick} width={44} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[12px] font-extrabold uppercase">{you.nick}</p>
-          <p className="text-[10px] font-bold uppercase text-white/45">Legend</p>
+          <p className="truncate text-xs font-extrabold">{you.nick}</p>
+          <p className="text-xs font-bold text-white/50">Legend</p>
         </div>
         <div className="text-center">
-          <p className="text-[20px] font-extrabold tabular-nums leading-none">3 – 1</p>
-          <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-white/45">Q 5 / 10</p>
+          <p className="text-xl font-extrabold tabular-nums leading-none">3 – 1</p>
+          <p className="mt-0.5 text-[9px] font-bold text-white/50">Q 5 / 10</p>
         </div>
         <div className="min-w-0 flex-1 text-right">
-          <p className="truncate text-[12px] font-extrabold uppercase">{OTHERS[0]!.nick}</p>
-          <p className="text-[10px] font-bold uppercase text-white/45">GOAT</p>
+          <p className="truncate text-xs font-extrabold">{OTHERS[0]!.nick}</p>
+          <p className="text-xs font-bold text-white/50">GOAT</p>
         </div>
         <span className="-scale-x-100"><FramedYou c={opp} look={OPP_LOOK} nick={OTHERS[0]!.nick} width={44} /></span>
       </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full w-[62%] rounded-full bg-brand-yellow" /></div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line/50"><div className="h-full w-[62%] rounded-full bg-brand-yellow" /></div>
     </div>
   );
 }
@@ -315,15 +315,15 @@ function FriendRow({ c, you }: { c: FrameChoice; you: You }) {
     { nick: OTHERS[1]!.nick, look: OTHERS[1]!.look, choice: other, status: 'Last seen 2 h ago', me: false },
   ];
   return (
-    <ul className="divide-y divide-white/[0.06] rounded-[14px] bg-white/[0.035]">
+    <ul className="divide-y divide-line rounded-xl bg-line/30">
       {rows.map((r) => (
         <li key={r.nick} className="flex items-center gap-3 px-3 py-2">
           <FramedYou c={r.choice} look={r.look} nick={r.nick} width={36} />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13px] font-bold">{r.nick}</span>
-            <span className={cn('block truncate text-[11px] font-semibold', r.me ? 'text-[#7BE08F]' : 'text-white/45')}>{r.status}</span>
+            <span className="block truncate text-sm font-bold">{r.nick}</span>
+            <span className={cn('block truncate text-xs font-semibold', r.me ? 'text-[#7BE08F]' : 'text-white/50')}>{r.status}</span>
           </span>
-          <span className="rounded-full bg-white/10 px-3 py-1.5 text-[10.5px] font-bold uppercase">{r.me ? 'Challenge' : 'Add'}</span>
+          <span className="rounded-full bg-line/50 px-3 py-1.5 text-xs font-bold">{r.me ? 'Challenge' : 'Add'}</span>
         </li>
       ))}
     </ul>
@@ -334,17 +334,17 @@ function LockerTiles({ c, you }: { c: FrameChoice; you: You }) {
   const src = sourceOf(c);
   return (
     <div className="grid grid-cols-2 gap-2">
-      <div className="flex flex-col items-center gap-1.5 rounded-[14px] bg-white/[0.06] p-2.5" data-locker-tile="owned">
+      <div className="flex flex-col items-center gap-1.5 rounded-xl bg-line/30 p-2.5" data-locker-tile="owned">
         <FramedYou c={c} look={you.look} nick={you.nick} width={72} />
-        <p className="w-full truncate text-center text-[11px] font-bold">{c.name}</p>
-        <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold uppercase text-[#0E1B3D]"><Check className="size-3" />Equipped</span>
+        <p className="w-full truncate text-center text-xs font-bold">{c.name}</p>
+        <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-[#0E1B3D]"><Check className="size-3" />Equipped</span>
       </div>
-      <div className="flex flex-col items-center gap-1.5 rounded-[14px] bg-white/[0.025] p-2.5" data-locker-tile="locked">
+      <div className="flex flex-col items-center gap-1.5 rounded-xl bg-line/30 p-2.5" data-locker-tile="locked">
         <span className="relative" style={{ filter: 'grayscale(1)', opacity: 0.5 }}>
           <FramedYou c={c} look={you.look} nick={you.nick} width={72} />
         </span>
-        <p className="w-full truncate text-center text-[11px] font-bold text-white/60">{c.name}</p>
-        <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-white/70"><Lock className="size-3 shrink-0" /><span className="truncate">{src.how}</span></span>
+        <p className="w-full truncate text-center text-xs font-bold text-white/70">{c.name}</p>
+        <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-line/50 px-2.5 py-1 text-xs font-bold text-white/70"><Lock className="size-3 shrink-0" /><span className="truncate">{src.how}</span></span>
       </div>
     </div>
   );
@@ -373,14 +373,14 @@ function UnlockFace({ c, you }: { c: FrameChoice; you: You }) {
 /** A still of the unlock card, face up (the shared moment's card: navy, ringed in the rarity colour). */
 function UnlockPreview({ c, you, onPlay }: { c: FrameChoice; you: You; onPlay: () => void }) {
   return (
-    <div className="flex items-center gap-4 rounded-[16px] bg-white/[0.035] p-3">
-      <div className="relative aspect-[3/4] w-[120px] shrink-0 overflow-hidden rounded-[14px] bg-white/[0.04] ring-2 ring-white/25">
+    <div className="flex items-center gap-4 rounded-xl bg-line/30 p-3">
+      <div className="relative aspect-[3/4] w-[120px] shrink-0 overflow-hidden rounded-xl bg-line/30 ring-2 ring-line">
         <div className="absolute inset-[9%]"><UnlockFace c={c} you={you} /></div>
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/45">New frame</p>
-        <p className="text-[15px] font-extrabold uppercase leading-tight">{c.name}</p>
-        <button type="button" onClick={onPlay} className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3 text-[10.5px] font-bold uppercase text-[#0E1B3D]"><PlayIcon className="size-3" strokeWidth={2.5} />Play</button>
+        <p className="text-xs font-bold text-white/50">New frame</p>
+        <p className="text-base font-extrabold leading-tight">{c.name}</p>
+        <button type="button" onClick={onPlay} className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3 text-xs font-bold text-[#0E1B3D]"><PlayIcon className="size-3" strokeWidth={2.5} />Play</button>
       </div>
     </div>
   );

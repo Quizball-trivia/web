@@ -41,7 +41,7 @@ export function DuelSeats({ snapshot, seats: rows, me, locale, outLabel }: { sna
       {ordered.map((s) => (
         <SeatCard key={s.seat} name={s.seat === me ? c.you : s.name} avatar={s.avatar} flair={s.flair} tone={s.seat === me ? "you" : "rival"} active={false} score={s.score}
           marks={s.status === "away" ? <span role="img" aria-label={c.away} className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-red-soft/80"><WifiOff className="size-3.5" aria-hidden /></span>
-            : outLabel && s.seat !== me && rows.find((r) => r.seat === s.seat)?.out ? <span role="img" aria-label={outLabel} className="grid size-6 shrink-0 place-items-center rounded-full bg-white/15"><Check className="size-3.5" aria-hidden /></span> : undefined} />
+            : outLabel && s.seat !== me && rows.find((r) => r.seat === s.seat)?.out ? <span role="img" aria-label={outLabel} className="grid size-6 shrink-0 place-items-center rounded-full bg-line/80"><Check className="size-3.5" aria-hidden /></span> : undefined} />
       ))}
     </div>
   );
@@ -72,12 +72,12 @@ export function ClaimResults({ view, snapshot, locale, onRoom, onExit, game, bra
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col" data-claim-result={game}>
         <div className="mt-4 text-center">
-          <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{brand.join(" ")}</p>
+          <p className="text-xs font-black opacity-75">{brand.join(" ")}</p>
           <ResultSeats seats={wordSeats(snapshot, view.seats)} me={me} rival={rival} youLabel={c.you}
             heading={firsts.length > 1 ? c.draw : firsts[0]?.seat === me ? c.won : c.lost}
             outcome={firsts.length > 1 ? "draw" : firsts[0]?.seat === me ? "win" : "loss"}
             scores={[score(me), score(rival)]} />
-          <p className="mt-1 text-[11px] font-bold uppercase tracking-wide opacity-65">{stat}</p>
+          <p className="mt-1 text-xs font-bold opacity-65">{stat}</p>
           {view.seats.find((s) => s.seat === rival)?.status === "withdrawn" && <p className="mt-2 text-sm opacity-80">{c.rivalLeft}</p>}
           {forfeitLine(rank, locale) && <p className="mt-2 text-sm opacity-80">{forfeitLine(rank, locale)}</p>}
         </div>

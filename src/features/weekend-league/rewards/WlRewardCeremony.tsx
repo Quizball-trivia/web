@@ -46,11 +46,11 @@ interface WlRewardCeremonyProps {
 }
 
 const OPENING_MS = 1150;
-const CONFETTI_COLORS = ["#FFE500", "#38B60E", "#1CB0F6", "#FF6C0A", "#FFD700", "#FFFFFF"];
+const CONFETTI_COLORS = ["#FFE500", "#4BC81E", "#7FA4FF", "#FF6C0A", "#FDB301", "#FFFFFF"];
 const PRIMARY_BUTTON =
-  "h-12 min-w-[200px] rounded-[14px] bg-brand-green px-8 font-poppins text-sm font-bold uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep disabled:opacity-60";
+  "h-12 min-w-[200px] rounded-xl bg-brand-yellow px-8 font-poppins text-sm font-bold text-play-ink transition-colors hover:bg-brand-yellow-deep disabled:opacity-60";
 const SECONDARY_BUTTON =
-  "h-12 min-w-[200px] rounded-[14px] bg-white/10 px-8 font-poppins text-sm font-bold uppercase tracking-wide text-white transition-colors hover:bg-white/15";
+  "h-12 min-w-[200px] rounded-xl bg-line/50 px-8 font-poppins text-sm font-bold text-white transition-colors hover:bg-line/80";
 
 function rand(seed: number): number {
   const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
@@ -126,7 +126,7 @@ export function WlRewardCeremony({
   const reduced = forceReducedMotion ?? Boolean(osReducedMotion);
 
   const place = wlPackPlace(receipt);
-  const accent = place ? WL_PLACE_ACCENT[place].main : "#FFD700";
+  const accent = place ? WL_PLACE_ACCENT[place].main : "#FDB301";
   const steps = useMemo<Step[]>(() => {
     if (!place) return [{ kind: "coins" }];
     return [
@@ -296,7 +296,7 @@ export function WlRewardCeremony({
             <button
               type="button"
               onClick={skip}
-              className="absolute right-4 z-10 rounded-full bg-white/10 px-4 py-2 font-poppins text-[11px] font-bold uppercase tracking-widest text-white/70 hover:bg-white/15"
+              className="absolute right-4 z-10 rounded-full bg-line/50 px-4 py-2 font-poppins text-xs font-bold text-white/70 hover:bg-line/80"
               style={{ top: "calc(env(safe-area-inset-top) + 16px)" }}
             >
               {t("wlRewards.skip")}
@@ -309,10 +309,10 @@ export function WlRewardCeremony({
             <AnimatePresence mode="wait">
               {(step.kind === "intro" || step.kind === "opening") && place && (
                 <motion.div key="pack" className="flex flex-col items-center" {...fade} transition={{ duration: 0.3 }}>
-                  <div className="font-poppins text-[11px] font-bold uppercase tracking-[0.34em] text-white/55">
+                  <div className="font-poppins text-xs font-bold text-white/70">
                     {t("wlRewards.eyebrow")}{weekLabel ? ` · ${weekLabel}` : ""}
                   </div>
-                  <h2 className="mt-2 font-poppins text-3xl font-black uppercase leading-tight" style={{ color: accent }}>
+                  <h2 className="mt-2 font-poppins text-3xl font-black leading-tight" style={{ color: accent }}>
                     {t(wlBandTitleKey(receipt))}
                   </h2>
                   <button
@@ -326,7 +326,7 @@ export function WlRewardCeremony({
                       place={place}
                       state={step.kind === "opening" ? "opening" : "idle"}
                       reducedMotion={reduced}
-                      className="w-44 drop-shadow-[0_18px_40px_rgba(0,0,0,0.55)]"
+                      className="w-44"
                     />
                     {step.kind === "opening" && !reduced && (
                       <motion.span
@@ -337,10 +337,10 @@ export function WlRewardCeremony({
                       />
                     )}
                   </button>
-                  <div className="mt-6 font-poppins text-sm font-bold uppercase tracking-wide text-white">
+                  <div className="mt-6 font-poppins text-sm font-bold text-white">
                     {t(WL_PACK_NAME_KEY[place])}
                   </div>
-                  <p className={`mt-1 text-sm font-semibold text-white/55 ${step.kind === "opening" ? "invisible" : ""}`}>
+                  <p className={`mt-1 text-sm font-semibold text-white/70 ${step.kind === "opening" ? "invisible" : ""}`}>
                     {t("wlRewards.tapToOpen")}
                   </p>
                   <button
@@ -359,7 +359,7 @@ export function WlRewardCeremony({
                 <motion.div key={`item-${step.index}`} className="relative flex flex-col items-center" {...fade} transition={{ duration: 0.35 }}>
                   {!reduced && <Burst seed={step.index + 1} accent={accent} />}
                   <motion.div
-                    className="relative rounded-[24px] border-2 bg-store-card px-6 pb-2 pt-6"
+                    className="relative rounded-xl border-2 bg-store-card px-6 pb-2 pt-6"
                     style={{ borderColor: accent }}
                     initial={reduced ? false : { scale: 0.6, rotate: -6 }}
                     animate={{ scale: 1, rotate: 0 }}
@@ -371,13 +371,13 @@ export function WlRewardCeremony({
                       <AvatarPreview customization={{ ...customization, [step.item.slot]: step.item.avatarPartId }} width={210} />
                     )}
                   </motion.div>
-                  <div className="mt-6 font-poppins text-[11px] font-bold uppercase tracking-[0.3em]" style={{ color: accent }}>
+                  <div className="mt-6 font-poppins text-xs font-bold" style={{ color: accent }}>
                     {t(step.item.slot === "frame" ? "wlRewards.exclusiveFrame" : "wlRewards.exclusiveJersey")}
                   </div>
-                  <h3 className="mt-1 font-poppins text-2xl font-black uppercase leading-tight text-white">
+                  <h3 className="mt-1 font-poppins text-2xl font-black leading-tight text-white">
                     {itemName(step.item)}
                   </h3>
-                  <p className="mt-2 text-sm font-semibold text-white/60">{t("wlRewards.addedToCollection")}</p>
+                  <p className="mt-2 text-sm font-semibold text-white/70">{t("wlRewards.addedToCollection")}</p>
                   <button type="button" ref={focusOnMount} onClick={advance} className={`mt-7 ${PRIMARY_BUTTON}`}>
                     {t("wlRewards.next")}
                   </button>
@@ -386,17 +386,17 @@ export function WlRewardCeremony({
 
               {step.kind === "coins" && (
                 <motion.div key="coins" className="relative flex flex-col items-center" {...fade} transition={{ duration: 0.35 }}>
-                  {!reduced && <Burst seed={91} accent="#FFD700" />}
+                  {!reduced && <Burst seed={91} accent="#FDB301" />}
                   {!place && (
                     <>
-                      <div className="font-poppins text-[11px] font-bold uppercase tracking-[0.34em] text-white/55">
+                      <div className="font-poppins text-xs font-bold text-white/70">
                         {t("wlRewards.eyebrow")}{weekLabel ? ` · ${weekLabel}` : ""}
                       </div>
-                      <h2 className="mt-2 font-poppins text-3xl font-black uppercase leading-tight text-brand-gold">
+                      <h2 className="mt-2 font-poppins text-3xl font-black leading-tight text-brand-gold">
                         {t(wlBandTitleKey(receipt))}
                       </h2>
                       {receipt.finalRank != null && receipt.band !== "participant" && (
-                        <div className="mt-1 font-poppins text-sm font-bold uppercase text-white/70">
+                        <div className="mt-1 font-poppins text-sm font-bold text-white/70">
                           {t("wlRewards.youFinished", { r: receipt.finalRank })}
                         </div>
                       )}
@@ -413,10 +413,10 @@ export function WlRewardCeremony({
                   <div className="mt-4 flex items-baseline gap-2 font-poppins text-5xl font-black text-brand-gold">
                     <CoinCount coins={receipt.coins} instant={reduced} />
                   </div>
-                  <div className="mt-1 font-poppins text-sm font-bold uppercase tracking-widest text-white/70">
+                  <div className="mt-1 font-poppins text-sm font-bold text-white/70">
                     {t("wlRewards.coins")}
                   </div>
-                  <p className="mt-2 text-sm font-semibold text-white/60">{t("wlRewards.addedToWallet")}</p>
+                  <p className="mt-2 text-sm font-semibold text-white/70">{t("wlRewards.addedToWallet")}</p>
                   <button type="button" ref={focusOnMount} onClick={place ? advance : onClose} className={`mt-7 ${PRIMARY_BUTTON}`}>
                     {place ? t("wlRewards.next") : t("wlRewards.collect")}
                   </button>
@@ -425,7 +425,7 @@ export function WlRewardCeremony({
 
               {step.kind === "summary" && place && (
                 <motion.div key="summary" className="relative flex w-full flex-col items-center" {...fade} transition={{ duration: 0.35 }}>
-                  <h2 className="font-poppins text-2xl font-black uppercase" style={{ color: accent }}>
+                  <h2 className="font-poppins text-2xl font-black" style={{ color: accent }}>
                     {t("wlRewards.summaryTitle")}
                   </h2>
                   <div className="mt-4">
@@ -437,13 +437,13 @@ export function WlRewardCeremony({
                   </div>
                   <ul className="mt-4 w-full space-y-2 text-left">
                     {receipt.items.map((item) => (
-                      <li key={item.slug} className="flex items-center gap-3 rounded-2xl bg-white/[0.07] px-4 py-3">
-                        <span className="flex-1 font-poppins text-sm font-bold uppercase text-white">{itemName(item)}</span>
+                      <li key={item.slug} className="flex items-center gap-3 rounded-2xl bg-line/50 px-4 py-3">
+                        <span className="flex-1 font-poppins text-sm font-bold text-white">{itemName(item)}</span>
                         <Check className="size-5 text-brand-green-light" strokeWidth={3} />
                       </li>
                     ))}
                     {receipt.coins > 0 && (
-                      <li className="flex items-center gap-3 rounded-2xl bg-white/[0.07] px-4 py-3">
+                      <li className="flex items-center gap-3 rounded-2xl bg-line/50 px-4 py-3">
                         <CoinIcon size={22} />
                         <span className="flex-1 font-poppins text-sm font-bold tabular-nums text-brand-gold">
                           +{receipt.coins.toLocaleString()}
@@ -457,7 +457,7 @@ export function WlRewardCeremony({
                   )}
                   <div className="mt-6 flex w-full flex-col items-center gap-2.5">
                     {hasItems && (equip === "done" || alreadyWearing) && (
-                      <div className="flex h-12 min-w-[200px] items-center justify-center gap-2 rounded-[14px] border-2 border-brand-green-light/60 px-8 font-poppins text-sm font-bold uppercase tracking-wide text-brand-green-light">
+                      <div className="flex h-12 min-w-[200px] items-center justify-center gap-2 rounded-xl border-2 border-line px-8 font-poppins text-sm font-bold text-brand-green-light">
                         <Check className="size-4" strokeWidth={3} /> {t("wlRewards.equipped")}
                       </div>
                     )}
