@@ -14,7 +14,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Crown, LogOut, Users, X } from 'lucide-react';
 import { LayoutGroup, motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import type { WlAnswerAck, WlBoardRow } from '@/lib/realtime/socket.types';
+import type { WlAnswerAck, WlBoardRow, WlSkyLatePayload } from '@/lib/realtime/socket.types';
 import type { WlLiveScreen } from '@/features/weekend-league/live/useWlLive';
 import { SHOW_COPY } from '../show.copy';
 import type { SimPlayer } from '../show.sim';
@@ -54,6 +54,8 @@ export interface LiveShowStageProps {
   lastAck?: WlAnswerAck | null;
   /** The attempt whose typed answer is being asked about again after a disconnect. */
   recovering?: string | null;
+  /** Your Sky Shot answers that were settled in the background. */
+  late?: WlSkyLatePayload[];
   rounds?: ShowRound[] | null;
   /** Before kickoff: the registration / host Start panel. */
   pregamePanel: ReactNode;
@@ -398,6 +400,7 @@ export function LiveShowStage(props: LiveShowStageProps) {
         ack={serverAck}
         lastAck={props.lastAck ?? null}
         recovering={props.recovering != null && props.recovering === attempt.attempt_id}
+        late={props.late}
         retryNonce={retryNonce}
         onAnswer={onAnswer}
         score={score}
