@@ -11,7 +11,7 @@ import { useCampaign, useCatalogue, useReport } from "../hooks";
 import { spendShare } from "../lib/budget";
 import { DEVICE_LABEL, GAME_LABEL, PACE, can, labelFor, placementCopy } from "../lib/copy";
 import { draftFromCampaign } from "../lib/draft";
-import { addDays, dayLabel, dayRangeYear, hours, money, num, percent, rangeText, sig, usd } from "../lib/format";
+import { addDays, dayLabel, dayRangeYear, hours, money, num, percent, rangeText, sig, aboutUsd, usd } from "../lib/format";
 import { useAdsSession } from "../session";
 import { marketNames } from "../components/CampaignTable";
 import { StageBox } from "../components/Stage";
@@ -374,7 +374,7 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
               </div>
               <p className="small muted">
                 {campaign.blendedCpmCents ? <>Blended price: {usd(campaign.blendedCpmCents)} per 1,000 viewable impressions. </> : null}
-                {estimate.limited && estimate.expectedSpendCents !== null && !cancelled && campaign.status !== "rejected" ? <>The audience in these countries and dates is expected to use about {usd(estimate.expectedSpendCents)} of the budget (an estimate). </> : null}
+                {estimate.limited && estimate.expectedSpendCents !== null && !cancelled && campaign.status !== "rejected" ? <>The audience in these countries and dates is expected to use {aboutUsd(estimate.expectedSpendCents)} of the budget (an estimate). </> : null}
                 You are charged only for impressions that were counted. Unspent budget is returned to your balance when the campaign ends.
               </p>
             </div>

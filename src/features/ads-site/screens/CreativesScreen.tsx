@@ -47,9 +47,9 @@ function UploadDialog({ aid, onClose }: { aid: string; onClose: () => void }) {
           <label className="f">Name in your library<input className="in" maxLength={80} placeholder={creative.text || "Winter offer"} value={name} onChange={(event) => setName(event.target.value)} /></label>
           <label className="f">Brand name on the board<input className="in" maxLength={18} value={creative.text} onChange={(event) => setCreative({ ...creative, text: event.target.value })} /></label>
           <label className="f">Second panel, alternating (optional)<input className="in" maxLength={26} value={creative.line} onChange={(event) => setCreative({ ...creative, line: event.target.value })} /></label>
-          <div><span className="eyebrow">Board colour</span><div style={{ marginTop: 6 }}><Swatches light value={creative.bg} onPick={(bg) => setCreative(withColor(creative, bg))} /></div></div>
+          <div><span className="flabel">Board colour</span><div style={{ marginTop: 6 }}><Swatches light value={creative.bg} onPick={(bg) => setCreative(withColor(creative, bg))} /></div></div>
           <ImagePicker creative={creative} onChange={setCreative} addLabel="Upload a finished board or logo" changeLabel="Change the image" />
-          <p className="small muted">Best size 1392 × 240 px, PNG, JPG or WebP, up to 2 MB. No club crests, player photos or league marks unless you hold the licence.</p>
+          <p className="small muted">Recommended size 1392 × 240 px, PNG, JPG or WebP, up to 2 MB. No club crests, player photos or league marks unless you hold the licence.</p>
         </div>
         <StageBox compact placements={["boards"]} creative={creative} />
       </div>

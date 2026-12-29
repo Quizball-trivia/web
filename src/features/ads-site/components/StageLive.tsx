@@ -14,6 +14,7 @@ import { TIME_LIGHT } from "@/features/stadium/timeOfDay";
 import { detailForTier } from "@/features/stadiums/themes";
 import { useInitialTier } from "@/features/stage/stageQuality";
 import type { CreativeDraft } from "../api/adsTypes";
+import { OptionalPart } from "./OptionalPart";
 import { STILL_AT, playAt } from "./stagePlay";
 
 const StagePlayers = lazy(() => import("./StagePlayers"));
@@ -166,8 +167,8 @@ export default function StageLive({ creative, view, still = false, onReady, onFa
         <directionalLight position={[-25, 30, -20]} intensity={light.fill} />
         <StadiumPitch />
         <Stadium3D scene={scene} text={tifo ? name : ""} replay={tifo ? name.length : 0} clock={clockNow} exterior time="night" detail={detail} sponsorPreview={preview} />
-        {/* The footballers are a second download: the stadium does not wait for them, and weaker phones do without. */}
-        {detail === "full" && !tifo ? <Suspense fallback={null}><StagePlayers still={still} /></Suspense> : null}
+        {/* The footballers are a second download: the stadium does not wait for them and stands without them if they do not arrive; weaker phones do without. */}
+        {detail === "full" && !tifo ? <OptionalPart><Suspense fallback={null}><StagePlayers still={still} /></Suspense></OptionalPart> : null}
         <Rig view={view} still={still} />
       </Canvas>
     </div>

@@ -20,6 +20,9 @@ export function usd(cents: number | null | undefined): string {
   })}`;
 }
 
+/** An estimated amount: whole dollars from $10 up, since cents would claim an accuracy an estimate does not have. */
+export const aboutUsd = (cents: number): string => `about ${usd(cents >= 1000 ? Math.round(cents / 100) * 100 : cents)}`;
+
 /** Cents → "$1,250.00": an amount that was charged, paid or is left, so a column of them lines up. */
 export function money(cents: number | null | undefined): string {
   if (cents === null || cents === undefined || !Number.isFinite(cents)) return "–";

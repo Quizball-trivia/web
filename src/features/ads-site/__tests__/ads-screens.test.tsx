@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { AdsApiError, adsApi } from "../api/adsApi";
 import type { AdvertiserAccount, Billing, Campaign, CampaignDetail, Catalogue, Proposal, Quote, Report } from "../api/adsTypes";
+import { GameMock } from "../components/GameMock";
+import { OptionalPart } from "../components/OptionalPart";
 import { AppShell } from "../components/Shell";
 import { AdsSiteProvider, useAdsMemory } from "../context";
 import { BillingScreen } from "../screens/BillingScreen";
@@ -353,6 +355,27 @@ describe("the campaign builder", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
+  it("starts from the budget and country estimated on the home page, in place of an older draft", async () => {
+    window.localStorage.clear();
+    const home = renderWith(signedOut, <HomeScreen catalogue={catalogue} />);
+    fireEvent.change(screen.getByLabelText("Budget, in US dollars"), { target: { value: "750" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Country" }), { target: { value: "br" } });
+    const plan = screen.getByRole("link", { name: "Plan this campaign" });
+    // Opening the account comes back to the builder, not to the overview.
+    expect(plan).toHaveAttribute("href", "/ads-site/signin?mode=signup&next=%2Fapp%2Fcampaigns%2Fnew");
+    fireEvent.click(plan);
+    home.unmount();
+    const quote = vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents));
+    renderWith(withStatus("active", 100000), <BuilderScreen />);
+    expect(await screen.findByRole("heading", { name: "Countries" })).toBeInTheDocument();
+    await waitFor(() => expect(quote).toHaveBeenCalled(), SLOW);
+    expect(quote.mock.calls.at(-1)![1]).toMatchObject({ lines: [{ placementId: "boards" }], markets: ["br"], budgetCents: 75000 });
+    // As long as the estimate said it takes, up to the 56 days a campaign may run.
+    expect(quote.mock.calls.at(-1)![1]).toMatchObject({ startsOn: addDays(TODAY, 2), endsOn: addDays(TODAY, 57) });
+    // Used once: the draft holds it from here.
+    expect(window.localStorage.getItem("qb-ads-plan")).toBeNull();
+  });
+
   it("drops a placement the catalogue no longer sells from a kept draft", async () => {
     store({ ...draft, lines: [...draft.lines, { placementId: "daily" }] });
     const quote = vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents));
@@ -431,12 +454,12 @@ describe("the campaign builder", () => {
       store({ ...draft, step: 3, budgetCents: 100000 });
       renderWith(withStatus("active", 0, 200000), <BuilderScreen />);
       const note = (await screen.findByText("This budget exceeds the available audience.", undefined, SLOW)).closest(".note")!;
-      expect(note.textContent).toContain("the audience can use about $382.53 of your $1,000 (an estimate)");
-      expect(note.textContent).toContain("about $617.47 is returned to your balance when the campaign ends");
+      expect(note.textContent).toContain("the audience can use about $383 of your $1,000 (an estimate)");
+      expect(note.textContent).toContain("about $617 is returned to your balance when the campaign ends");
       // It is advice, not an error: the campaign can go on as it is.
       expect(note.getAttribute("role")).toBe("status");
       expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
-      expect(screen.getByText(/audience limit: about \$382\.53 of it can be used/)).toBeInTheDocument();
+      expect(screen.getByText(/audience limit: about \$383 of it can be used/)).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Add Brazil" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: /^Run until / })).toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "Set the budget to $383" }));
@@ -599,5 +622,23 @@ describe("a campaign and its report", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cancel campaign" }));
     expect((await screen.findByRole("dialog", { name: "Cancel this campaign?" })).textContent).toContain("the full $500 is returned to your balance");
     expect(reportCall).not.toHaveBeenCalled();
+  });
+});
+
+describe("creative previews", () => {
+  it("shows a booked daily game as a daily game, not as the home billboard", () => {
+    render(<GameMock placementId="daily" creative={{ text: "LUMO", line: "", bg: "#FFFFFF", fg: "#0B1430", imageUrl: null }} card={{ headline: "An offer" }} brand="Lumo Mobile" />);
+    expect(screen.getByRole("img", { name: "Daily game presented with Lumo Mobile" })).toBeInTheDocument();
+    expect(screen.getByText("With Lumo Mobile · Sponsored")).toBeInTheDocument();
+    expect(screen.queryByText("An offer")).toBeNull();
+  });
+
+  it("loses only the part that breaks, never the page", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const onFail = vi.fn();
+    const Broken = (): ReactNode => { throw new Error("chunk"); };
+    render(<div>The form<OptionalPart onFail={onFail}><Broken /></OptionalPart></div>);
+    expect(screen.getByText("The form")).toBeInTheDocument();
+    expect(onFail).toHaveBeenCalled();
   });
 });

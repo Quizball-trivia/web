@@ -166,7 +166,7 @@ export function CustomDealsScreen({ catalogue: initial }: { catalogue: Catalogue
             <label className="f grow">Work email<input className="in" type="email" required maxLength={200} value={emailValue} onChange={(event) => setEmail(event.target.value)} /></label>
           </div>
           <fieldset className="stack plainset" style={{ gap: 6 }}>
-            <legend className="eyebrow">Interested in</legend>
+            <legend className="flabel">Interested in</legend>
             {LEAD_WANTS.map((want) => (
               <label className="check" key={want.id}>
                 <input type="checkbox" checked={wants.includes(want.id)} onChange={(event) => setWants(event.target.checked ? [...wants, want.id] : wants.filter((id) => id !== want.id))} />

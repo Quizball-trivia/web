@@ -1,6 +1,6 @@
 import type { AdvertiserAccount, Campaign, CampaignLine, CardSpec, Catalogue, Creative, CreativeDraft, Goal } from "../api/adsTypes";
-import type { Draft } from "../context";
-import { budgetPresets } from "./budget";
+import type { Draft, Plan } from "../context";
+import { budgetPresets, dateLimits, defaultFlight, endFor } from "./budget";
 import { marketForCountry } from "./countries";
 import { addDays, isDay } from "./format";
 
@@ -47,6 +47,19 @@ export function newDraft(options: {
     agree: false,
     step: options.step ?? STEP.goal,
   };
+}
+
+/** A fresh campaign from what was worked out on a public page; anything the catalogue no longer offers is left at its default. */
+export function draftFromPlan(plan: Plan, options: { account: AdvertiserAccount; catalogue: Catalogue | null | undefined; brand: CreativeDraft; today: Date }): Draft {
+  const { catalogue } = options;
+  // As long as the estimate said the budget needs, when that is longer than a new campaign's two weeks.
+  const limits = dateLimits(catalogue?.pricing, options.today);
+  const flight = defaultFlight(limits);
+  const endsOn = plan.days ? endFor(flight.startsOn, plan.days, limits) : flight.endsOn;
+  const onSale = !catalogue || catalogue.placements.some((placement) => placement.id === plan.placementId);
+  const draft = newDraft({ ...options, lines: onSale ? [{ placementId: plan.placementId }] : [], step: onSale && plan.market ? STEP.where : STEP.placements });
+  const market = plan.market && (!catalogue || catalogue.markets.some((item) => item.code === plan.market)) ? plan.market : null;
+  return { ...draft, startsOn: flight.startsOn, endsOn: endsOn > flight.endsOn ? endsOn : flight.endsOn, ...(market ? { markets: [market] } : {}), ...(plan.budgetCents ? { budgetCents: plan.budgetCents } : {}) };
 }
 
 /** "Run it again", "fix and resubmit" and "continue this draft": the same placements, countries, budget and creative. */

@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { Catalogue, CataloguePlacement, CreativeDraft } from "../api/adsTypes";
 import { A, useAdsMemory, useHref } from "../context";
 import { fromCpm, priceGroups, weeklyViewable } from "../lib/budget";
-import { CUSTOM_DEALS, placementCopy, type CustomDeal } from "../lib/copy";
+import { CUSTOM_DEALS, PLAN_SIGNUP, placementCopy, type CustomDeal } from "../lib/copy";
 import { STEP, newDraft } from "../lib/draft";
 import { num, sig, usd } from "../lib/format";
 import { useAdsSession } from "../session";
@@ -80,7 +80,7 @@ const SAMPLE_CARD = { headline: "Double data all winter", line: "Switch before 1
 
 export function OfferDialog({ offer, catalogue, creative, onClose }: { offer: Offer; catalogue: Catalogue | null; creative: CreativeDraft; onClose: () => void }) {
   const session = useAdsSession();
-  const { brand, setDraft } = useAdsMemory();
+  const { brand, setDraft, rememberPlan } = useAdsMemory();
   const router = useRouter();
   const href = useHref();
 
@@ -111,7 +111,7 @@ export function OfferDialog({ offer, catalogue, creative, onClose }: { offer: Of
   const onPhone = MOCK_PLACEMENTS.includes(placement.id);
 
   const start = () => {
-    if (session.status !== "ready" || !session.account) { router.push(`${href("/signin")}?mode=signup`); return; }
+    if (session.status !== "ready" || !session.account) { rememberPlan({ placementId: placement.id, market: null, budgetCents: null, days: null }); router.push(href(PLAN_SIGNUP)); return; }
     setDraft(newDraft({ account: session.account, catalogue, brand, lines: [{ placementId: placement.id }], step: STEP.placements }));
     onClose();
     router.push(href("/app/campaigns/new"));

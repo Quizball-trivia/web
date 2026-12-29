@@ -13,9 +13,9 @@ import {
   suggestedEnd, type ProblemField,
 } from "../lib/budget";
 import { GOALS, can, placementCopy } from "../lib/copy";
-import { LAST_STEP, STEP, needsCard, newDraft } from "../lib/draft";
+import { LAST_STEP, STEP, draftFromPlan, needsCard, newDraft } from "../lib/draft";
 import { normaliseLink, parseDollars } from "../lib/inputs";
-import { addDays, dayLabel, dayRangeYear, dayYearLabel, daysInclusive, isDay, money, num, percent, plural, rangeText, usd } from "../lib/format";
+import { addDays, dayLabel, dayRangeYear, dayYearLabel, daysInclusive, isDay, money, num, percent, plural, rangeText, aboutUsd, usd } from "../lib/format";
 import { useAdsSession } from "../session";
 import { ImagePicker, Swatches, withColor } from "../components/BrandFields";
 import { PlacementArt } from "../components/PlacementArt";
@@ -89,7 +89,7 @@ function BudgetBreakdown({ quote, catalogue, names }: { quote: Quote; catalogue:
               <td className="r" data-label="Est. viewable impressions">
                 <span>
                   {estimate(row.plannedImpressions)}
-                  {capped ? <span className="small warnink cellnote">{row.plannedImpressions > 0 ? `audience limit: about ${usd(usable)} of it can be used` : "no audience free in these dates"}</span> : null}
+                  {capped ? <span className="small warnink cellnote">{row.plannedImpressions > 0 ? `audience limit: ${aboutUsd(usable)} of it can be used` : "no audience free in these dates"}</span> : null}
                 </span>
               </td>
             </tr>
@@ -131,7 +131,7 @@ function EstimatePanel({ draft, quote, current, loading, blocked, wallet }: { dr
       <hr />
       <dl>
         <dt>Budget</dt><dd>{draft.budgetCents > 0 ? usd(draft.budgetCents) : "–"}</dd>
-        {ready && current && quote.limited ? <><dt>Expected to be used</dt><dd>about {usd(quote.expectedSpendCents)}</dd></> : null}
+        {ready && current && quote.limited ? <><dt>Expected to be used</dt><dd>{aboutUsd(quote.expectedSpendCents)}</dd></> : null}
         {credit && draft.budgetCents > 0 ? <><dt>From ad credit</dt><dd>{usd(credit)}</dd><dt>From cash</dt><dd>{usd(draft.budgetCents - credit)}</dd></> : null}
       </dl>
       <p className="fine">
@@ -150,7 +150,7 @@ export function BuilderScreen() {
   const aid = account?.advertiser.id ?? null;
   const catalogueQuery = useCatalogue();
   const catalogue = catalogueQuery.data ?? null;
-  const { brand, setBrand, draft, setDraft } = useAdsMemory();
+  const { brand, setBrand, draft, setDraft, plan } = useAdsMemory();
   const creatives = useCreatives(aid);
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -163,10 +163,10 @@ export function BuilderScreen() {
   const [budgetText, setBudgetText] = useState<string | null>(null);
   const [today] = useState(() => new Date());
 
-  // A campaign started from this page: the advertiser's country, the brand typed on the home page.
+  // A campaign started from this page: what was estimated on the public pages if anything, otherwise the advertiser's country; the brand typed on the home page.
   useEffect(() => {
-    if (!draft && account && (catalogue || catalogueQuery.isError)) setDraft(newDraft({ account, catalogue, brand }));
-  }, [draft, account, catalogue, catalogueQuery.isError, brand, setDraft]);
+    if (!draft && account && (catalogue || catalogueQuery.isError)) setDraft(plan ? draftFromPlan(plan, { account, catalogue, brand, today }) : newDraft({ account, catalogue, brand }));
+  }, [draft, plan, account, catalogue, catalogueQuery.isError, brand, today, setDraft]);
 
   // Dates are filled in once the rules for them are known: the earliest start, two weeks long.
   useEffect(() => {
@@ -521,7 +521,7 @@ export function BuilderScreen() {
             <p>
               <b>This budget exceeds the available audience.</b>{" "}
               {data.expectedSpendCents > 0
-                ? <>In these countries and dates the audience can use about <b>{usd(data.expectedSpendCents)}</b> of your {usd(data.budgetCents)} (an estimate). You are not charged for the rest: about {usd(data.budgetCents - data.expectedSpendCents)} is returned to your balance when the campaign ends.</>
+                ? <>In these countries and dates the audience can use <b>{aboutUsd(data.expectedSpendCents)}</b> of your {usd(data.budgetCents)} (an estimate). You are not charged for the rest: {aboutUsd(data.budgetCents - data.expectedSpendCents)} is returned to your balance when the campaign ends.</>
                 : <>In these countries and dates almost no audience is available (an estimate). You are not charged for what is not shown: the budget is returned to your balance when the campaign ends.</>}
             </p>
             {useful || longer || more.length ? (
@@ -582,7 +582,7 @@ export function BuilderScreen() {
             <label className="f">Second panel, alternating (optional)
               <input className="in" maxLength={26} value={creative.line} onChange={(event) => patchCreative({ ...creative, line: event.target.value })} />
             </label>
-            <div><span className="eyebrow">Board colour</span><div style={{ marginTop: 6 }}><Swatches light value={creative.bg} onPick={(bg) => patchCreative(withColor(creative, bg))} /></div></div>
+            <div><span className="flabel">Board colour</span><div style={{ marginTop: 6 }}><Swatches light value={creative.bg} onPick={(bg) => patchCreative(withColor(creative, bg))} /></div></div>
             <ImagePicker creative={creative} onChange={patchCreative} addLabel="Upload a finished board or logo" changeLabel="Change the image" />
             <p className="small muted">Recommended size 1392 × 240 px, PNG, JPG or WebP, up to 2 MB. Use large lettering: on a phone the board is about 40 pixels tall. No club crests, player photos or league marks unless you hold the licence.</p>
           </div>
@@ -665,7 +665,7 @@ export function BuilderScreen() {
             <p className="small muted">Estimates for the whole campaign: {rangeText(data.impressions)} viewable impressions, {rangeText(data.people)} people reached.</p>
             {data.limited && !issues.length ? (
               <div className="note limited">
-                <b>The audience can use about {usd(data.expectedSpendCents)} of this budget</b> (an estimate). The rest is not charged and is returned to your balance when the campaign ends.{" "}
+                <b>The audience can use {aboutUsd(data.expectedSpendCents)} of this budget</b> (an estimate). The rest is not charged and is returned to your balance when the campaign ends.{" "}
                 <button type="button" className="linkbtn dark" onClick={() => goTo(STEP.budget)}>Change the budget</button>
               </div>
             ) : null}

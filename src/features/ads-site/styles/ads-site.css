@@ -129,7 +129,7 @@ html:has(.qba) { background: #ffffff; color-scheme: light; }
 .qba .note .list li { font-size: 14px; }
 .qba .note.limited { display: flex; flex-direction: column; gap: 10px; }
 .qba .fgroup { display: flex; flex-direction: column; gap: 6px; }
-.qba .fgroup > label { font-size: 13px; font-weight: 500; }
+.qba .fgroup > label, .qba .flabel { font-size: 13px; font-weight: 500; }
 .qba .fieldnote { font-size: 13px; color: var(--muted); }
 .qba .fieldnote.bad { color: var(--bad); font-weight: 500; }
 .qba .problems { display: flex; flex-direction: column; gap: 8px; }

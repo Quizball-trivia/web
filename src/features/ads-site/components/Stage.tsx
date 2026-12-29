@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CardSpec, CreativeDraft } from "../api/adsTypes";
 import { DEFAULT_BRAND } from "../context";
 import { fitImage } from "../lib/inputs";
+import { OptionalPart } from "./OptionalPart";
 import { GameMock, MOCK_PLACEMENTS } from "./GameMock";
 import type { LiveView } from "./StageLive";
 import { Segmented } from "./ui";
@@ -202,6 +203,7 @@ function LiveStage({ creative, view, label }: { creative: CreativeDraft | null; 
   const [armed, setArmed] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const fail = () => { setReady(false); setFailed(true); };
   const calm = useSyncExternalStore(noSubscribe, () => window.matchMedia("(prefers-reduced-motion: reduce)").matches, () => false);
   useEffect(() => {
     const node = ref.current;
@@ -225,17 +227,17 @@ function LiveStage({ creative, view, label }: { creative: CreativeDraft | null; 
   return (
     <div className={`stage live${ready ? " on" : ""}`} ref={ref} role="img" aria-label={label}>
       <div className="stage-poster" aria-hidden="true">
-        {unbranded && !failed && view !== "tifo" ? (
+        {unbranded && (failed ? view === "touchline" : view !== "tifo") ? (
           // eslint-disable-next-line @next/next/no-img-element -- a small local still, replaced by the live stadium
           <img src={STADIUM_STILL} alt="" fetchPriority="high" />
         ) : (
           <>
             <BoardStrip creative={creative} />
-            <span>{failed ? "This browser cannot show the 3D stadium. These are your boards, flat." : "Opening the stadium…"}</span>
+            <span>{failed ? "The 3D stadium could not be opened. This is the creative as the boards show it." : "Opening the stadium…"}</span>
           </>
         )}
       </div>
-      {armed && !failed ? <StageLive creative={shown} view={view} still={calm} onReady={() => setReady(true)} onFail={() => setFailed(true)} /> : null}
+      {armed && !failed ? <OptionalPart onFail={fail}><StageLive creative={shown} view={view} still={calm} onReady={() => setReady(true)} onFail={fail} /></OptionalPart> : null}
     </div>
   );
 }

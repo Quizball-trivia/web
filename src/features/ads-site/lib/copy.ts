@@ -204,3 +204,6 @@ export function labelFor(key: string, known: Record<string, string>): string {
   const text = key.replace(/[_-]+/g, " ").trim();
   return text ? text[0].toUpperCase() + text.slice(1) : "Other";
 }
+
+/** Opening an account to run a plan made on a public page: it comes back to the campaign builder. */
+export const PLAN_SIGNUP = "/signin?mode=signup&next=%2Fapp%2Fcampaigns%2Fnew";

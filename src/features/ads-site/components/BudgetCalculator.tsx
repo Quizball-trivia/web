@@ -2,10 +2,11 @@
 
 import { useId, useState } from "react";
 import type { Catalogue } from "../api/adsTypes";
-import { A } from "../context";
+import { A, useAdsMemory } from "../context";
 import { budgetEstimate, budgetPresets, budgetProblem } from "../lib/budget";
 import { num, plural, sig, usd } from "../lib/format";
 import { parseDollars } from "../lib/inputs";
+import { PLAN_SIGNUP } from "../lib/copy";
 import { FieldNote } from "./ui";
 
 /**
@@ -22,6 +23,7 @@ export function BudgetCalculator({ catalogue, market: preferred, signedIn }: { c
   const [typed, setTyped] = useState(String(start / 100));
   const [code, setCode] = useState<string>(() => (preferred && markets.some((market) => market.code === preferred) ? preferred : markets[0]?.code ?? ""));
   const noteId = useId();
+  const { rememberPlan } = useAdsMemory();
   if (!boards || !markets.length) return null;
 
   const market = markets.find((item) => item.code === code) ?? markets[0];
@@ -61,7 +63,10 @@ export function BudgetCalculator({ catalogue, market: preferred, signedIn }: { c
             : rule === "BUDGET_TOO_HIGH" ? <FieldNote>Online budgets go up to {usd(catalogue.pricing.maxBudgetCents)}. For a larger budget, contact us.</FieldNote>
             : <FieldNote tone="mute">Budgets from {usd(catalogue.pricing.minBudgetCents)} to {usd(catalogue.pricing.maxBudgetCents)}. Based on the public price list.</FieldNote>}
         </div>
-        <A className="btn primary lg" to={signedIn ? "/app/campaigns/new" : "/signin?mode=signup"}>Plan this campaign</A>
+        <A
+          className="btn primary lg" to={signedIn ? "/app/campaigns/new" : PLAN_SIGNUP}
+          onClick={() => rememberPlan({ placementId: boards.id, market: market.code, budgetCents: rule ? null : budgetCents, days: estimate?.days ?? null })}
+        >Plan this campaign</A>
       </div>
       <div className="answer" aria-live="polite">
         <span className="eyebrow">Estimate · {boards.name} · {market.name}</span>
