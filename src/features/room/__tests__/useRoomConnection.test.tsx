@@ -94,6 +94,20 @@ describe("useRoomConnection", () => {
     expect(result.current.isSlotBusy("0")).toBe(true);
   });
 
+  it("a game may let its own command go out again sooner", () => {
+    const quick = (game: string) => { const rules = rulesFor(game); return rules && ({ ...rules, giveUpMs: () => 1_200 } as unknown as RoomClientRules<never>); };
+    const { result } = renderHook(() => useRoomConnection("m1", GAMES, quick));
+    act(() => socket.fire("room:state", snapshot(1, "word_game", { attempt: 0 })));
+    act(() => result.current.send({ type: "word", attempt: 0, text: "one" } as never));
+    act(() => { vi.advanceTimersByTime(1_100); });
+    expect(result.current.isSlotBusy("0")).toBe(true);
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(result.current.isSlotBusy("0")).toBe(false);
+    act(() => result.current.resendRetained());
+    const commands = sent("room:command");
+    expect(commands.map((c) => c.commandId)).toEqual([commands[0].commandId, commands[0].commandId]);
+  });
+
   it("several commands at once: each is settled, refused or retried by its own answer", () => {
     const names: RoomClientRules<Word> = { slot: (c) => c.text, settled: () => false, acceptSettles: true };
     const { result } = renderHook(() => useRoomConnection("m1", GAMES, () => names as RoomClientRules<never>));

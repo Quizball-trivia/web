@@ -26,6 +26,8 @@ export interface RoomClientRules<C> {
   settled: (view: unknown, command: C) => boolean;
   /** Several commands may be out at once and the state cannot tell them apart: the server's yes settles each by itself. */
   acceptSettles?: boolean;
+  /** How long a command waits for the server's word before it may be sent again (default GIVE_UP_MS). */
+  giveUpMs?: (command: C) => number | undefined;
 }
 
 /**
@@ -93,14 +95,16 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
   }, [socket, matchId, locale]);
 
   const giveUpLater = useCallback((commandId: string) => {
-    const attempt = pending.current.get(commandId)?.attempt;
+    const sent = pending.current.get(commandId);
+    const attempt = sent?.attempt;
+    const rules = shown.current ? rulesRef.current(shown.current.game) : null;
     later(() => {
       const entry = pending.current.get(commandId);
       if (!entry?.live || entry.attempt !== attempt) return;
       pending.current.set(commandId, { ...entry, live: false });
       recount();
       if (socket?.connected) socket.emit("room:resync", { matchId, locale, games: gamesRef.current });
-    }, GIVE_UP_MS);
+    }, (sent && rules?.giveUpMs?.(sent.command)) ?? GIVE_UP_MS);
   }, [socket, matchId, locale, recount, later]);
 
   useEffect(() => {
