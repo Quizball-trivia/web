@@ -114,6 +114,10 @@ describe("public prices", () => {
     expect(result.textContent).toContain("about 21,000");
     expect(result.textContent).toContain("Price per 1,000 in Türkiye$24");
     expect(result.textContent).toContain("about 16 days");
+    // The headline carries the brand as it is typed, and the sample report says it is an example.
+    fireEvent.change(screen.getByLabelText("Brand name"), { target: { value: "Lumo" } });
+    expect(screen.getByRole("heading", { level: 1, name: "Put Lumo pitchside." })).toBeInTheDocument();
+    expect(screen.getByText("Example data")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Country"), { target: { value: "br" } });
     fireEvent.change(screen.getByLabelText("Budget, in US dollars"), { target: { value: "100" } });
     expect(result.textContent).toContain("about 7,100");
@@ -516,14 +520,21 @@ describe("a campaign and its report", () => {
     expect(spend.textContent).toContain("On track");
     expect(spend.textContent).toContain("At this rate the budget is used by the last day");
     expect(spend.textContent).toContain("Counted so far: 6,032; an even spread would be at about 6,000 by now");
-    expect(spend.textContent).toContain("Effective price per 1,000$20.47");
-    expect(spend.textContent).toContain("6,032 of about 21,000");
+    const results = screen.getByText("People reached").closest(".card")!;
+    expect(results.textContent).toContain("Price per 1,000$20.47");
+    expect(results.textContent).toContain("Viewable impressions6,032of about 21,000 estimated");
     expect(screen.getByRole("img", { name: "24.7% of the budget spent: $123.45 of $500" })).toBeInTheDocument();
     const byCountry = screen.getByRole("heading", { name: "By country" }).closest(".card")!;
-    expect(Array.from(byCountry.querySelectorAll("tbody tr")).map((row) => row.textContent)).toEqual(["Türkiye3,900$93.60$24", "Brazil2,132$29.85$14"]);
+    expect(Array.from(byCountry.querySelectorAll("tbody tr")).map((row) => row.textContent)).toEqual(["Türkiye3,90064.7%$93.60$24", "Brazil2,13235.3%$29.85$14"]);
+    // One breakdown at a time, picked in its card.
+    fireEvent.click(screen.getByRole("button", { name: "Placement" }));
+    expect(screen.queryByRole("heading", { name: "By country" })).toBeNull();
     // The last column is what was paid (spend over counted impressions), not the budget-weighted list price the API sends.
     const byPlacement = screen.getByRole("heading", { name: "By placement" }).closest(".card")!;
-    expect(Array.from(byPlacement.querySelectorAll("tbody tr")).map((row) => row.textContent)).toEqual(["Stadium boards6,032$123.45$20.47"]);
+    expect(Array.from(byPlacement.querySelectorAll("tbody tr")).map((row) => row.textContent)).toEqual(["Stadium boards6,032100%$123.45$20.47"]);
+    fireEvent.click(screen.getByRole("button", { name: "Placement and country" }));
+    const cells = screen.getByRole("heading", { name: "Placement by country" }).closest(".card")!;
+    expect(cells.querySelector("tbody tr")!.textContent).toBe("Stadium boardsTürkiye$24$350$93.603,900 of about 15,000");
     expect(document.body.textContent).not.toMatch(/promise|shortfall|slot/i);
   });
 
@@ -537,6 +548,21 @@ describe("a campaign and its report", () => {
     expect(spent.textContent).toContain("Viewable impressions9,979");
     // (12345 + 11119) × 1000 / (5144 + 4835)
     expect(spent.textContent).toContain("Price per 1,000$23.51");
+  });
+
+  it("adds the campaigns' days together on the overview, with a quiet day between them as zero", async () => {
+    const day = (value: string, impressions: number, spendCents: number) => ({ day: value, impressions, shows: 0, secondsInView: 0, clicks: 0, spendCents });
+    const second: Campaign = { ...campaign, id: "c2", name: "Second" };
+    vi.spyOn(adsApi, "campaigns").mockResolvedValue([campaign, second]);
+    vi.spyOn(adsApi, "report").mockImplementation(async (id) => ({ ...report, daily: id === "c1" ? [day("2027-01-04", 1000, 2400), day("2027-01-06", 500, 1200)] : [day("2027-01-06", 300, 720)] }));
+    renderWith(active, <OverviewScreen />);
+    const chart = await screen.findByRole("img", { name: "Viewable impressions by day, all campaigns. Latest: 800 viewable impressions on 6 Jan." });
+    fireEvent.focus(chart);
+    fireEvent.keyDown(chart, { key: "ArrowLeft" });
+    fireEvent.keyDown(chart, { key: "ArrowLeft" });
+    expect(chart.parentElement!.querySelector(".tip")!.textContent).toBe("5 Jan0 viewable impressions");
+    fireEvent.click(screen.getByRole("button", { name: "Cost" }));
+    expect(screen.getByRole("img", { name: /^Cost of counted impressions by day, all campaigns\. Latest: \$19\.20 / })).toBeInTheDocument();
   });
 
   it("lets a running campaign be stopped, saying what is charged and what comes back", async () => {

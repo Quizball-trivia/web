@@ -18,12 +18,13 @@ import { addDays, dayLabel, dayRangeYear, dayYearLabel, daysInclusive, isDay, nu
 import { useAdsSession } from "../session";
 import { ImagePicker, Swatches, withColor } from "../components/BrandFields";
 import { GameMock, MOCK_PLACEMENTS, STAGE_PLACEMENTS } from "../components/GameMock";
+import { PlacementArt } from "../components/PlacementArt";
 import { StageBox } from "../components/Stage";
 import { useTopUp } from "../components/TopUp";
 import { ErrorNote, FieldNote, Loading, Pill } from "../components/ui";
 import type { SceneId } from "../lib/copy";
 
-const STEPS = ["Goal", "Placements", "Countries and dates", "Budget", "Creative", "Review and pay"];
+const STEPS = ["Goal", "Placements", "Audience", "Budget", "Creative", "Review"];
 const LENGTHS: [number, string][] = [[7, "1 week"], [14, "2 weeks"], [28, "4 weeks"], [56, "8 weeks"]];
 /** How long typing may pause before the estimate is asked for again. */
 const QUOTE_DELAY_MS = 350;
@@ -108,7 +109,7 @@ function BudgetBreakdown({ quote, catalogue, names }: { quote: Quote; catalogue:
 
 function EstimatePanel({ draft, quote, current, loading, blocked, wallet }: { draft: Draft; quote: Quote | undefined; current: boolean; loading: boolean; blocked: boolean; wallet: Wallet }) {
   if (!draft.lines.length) {
-    return <div className="est"><span className="eyebrow">Estimate</span><p>Choose a placement and the estimate appears here: viewable impressions, people reached and the price per 1,000 for your budget.</p></div>;
+    return <div className="est"><h3>Forecast</h3><p>Choose a placement to see the viewable impressions, people reached and price per 1,000 your budget is expected to buy.</p></div>;
   }
   const days = daysInclusive(draft.startsOn, draft.endsOn);
   const countries = draft.markets.length;
@@ -117,12 +118,12 @@ function EstimatePanel({ draft, quote, current, loading, blocked, wallet }: { dr
   const credit = Math.min(wallet.creditCents, draft.budgetCents);
   return (
     <div className="est" aria-live="polite" aria-busy={loading}>
-      <span className="eyebrow">
+      <div><h3>Forecast</h3><span className="eyebrow">
         Estimate{days ? ` · ${days} ${plural(days, "day", "days")}` : ""}{countries ? ` · ${countries} ${plural(countries, "country", "countries")}` : ""}
-      </span>
+      </span></div>
       <div className={current ? undefined : "stale"}>
         <div className="big">{ready ? rangeText(quote.impressions) : "–"}</div>
-        <div className="small" style={{ color: "#c9d2ee" }}>viewable impressions</div>
+        <div className="small muted">viewable impressions</div>
       </div>
       <dl className={current ? undefined : "stale"}>
         <dt>People reached</dt><dd>{ready ? rangeText(quote.people) : "–"}</dd>
@@ -363,11 +364,11 @@ export function BuilderScreen() {
     body = (
       <>
         <h3>What should this campaign do?</h3>
-        <div className="stack">
+        <div className="opts">
           {GOALS.map((goal) => (
             <button type="button" className="opt radio" key={goal.id} aria-pressed={draft.goal === goal.id} onClick={() => patch({ goal: goal.id })}>
               <span className="tick" /><span className="grow"><b>{goal.name}</b><span>{goal.line}</span></span>
-              <span className="small muted optside">You will be shown: {goal.metric.toLowerCase()}</span>
+              <span className="optside">{goal.metric}</span>
             </button>
           ))}
         </div>
@@ -380,23 +381,24 @@ export function BuilderScreen() {
     body = (
       <>
         <h3>Choose placements</h3>
-        <p className="muted">Pick one or several. Your budget is shared between them by the size of their audience, and each is charged at its own price per 1,000 viewable impressions.</p>
+        <p className="muted">Pick one or several. They share one budget, by the size of their audience and at their own price.</p>
         {catalogueQuery.isPending ? <Loading label="Loading placements…" /> : null}
         {catalogueQuery.isError && !catalogue ? <ErrorNote onRetry={() => void catalogueQuery.refetch()}>The placements could not be loaded.</ErrorNote> : null}
-        <div className="stack">
+        <div className="opts">
           {order.map((placement) => {
             const copy = placementCopy(placement.id, placement.name);
             const line = has(placement.id);
             const price = fromCpm(placement);
             return (
-              <div className="stack" style={{ gap: 8 }} key={placement.id}>
+              <div key={placement.id}>
                 <button
                   type="button" className="opt" aria-pressed={!!line}
                   onClick={() => patch({ lines: line ? draft.lines.filter((item) => item.placementId !== placement.id) : [...draft.lines, { placementId: placement.id }] })}
                 >
                   <span className="tick" />
+                  <span className="thumb"><PlacementArt id={placement.id} /></span>
                   <span className="grow"><b>{placement.name} {copy.goals.includes(draft.goal) ? <Pill tone="info" plain>Fits your goal</Pill> : null}</b><span>{copy.line}</span></span>
-                  <span className="small muted optside">{price !== null ? <>from {usd(price)}<br />per 1,000</> : null}</span>
+                  <span className="optside">{price !== null ? <><b>From {usd(price)}</b>per 1,000</> : null}</span>
                 </button>
                 {line && placement.mode === "assist" ? <div className="note subcard">We build this one for you. Submit as usual and we send the preview within one working day; nothing runs until you say yes.</div> : null}
               </div>
@@ -422,19 +424,21 @@ export function BuilderScreen() {
     body = (
       <>
         <h3>Where</h3>
-        <div className="chips" role="group" aria-label="Countries">
+        <div className="opts markets" role="group" aria-label="Countries">
           {(catalogue?.markets ?? []).map((market) => (
             <button
-              type="button" className="chip" key={market.code} aria-pressed={draft.markets.includes(market.code)}
+              type="button" className="opt" key={market.code} aria-pressed={draft.markets.includes(market.code)}
               onClick={() => patch({ markets: draft.markets.includes(market.code) ? draft.markets.filter((code) => code !== market.code) : [...draft.markets, market.code] })}
             >
-              <b>{market.name}</b><span>{num(market.weekVisitors)} visitors a week</span>{priceIn(market.code) ? <span>{priceIn(market.code)}</span> : null}
+              <span className="tick" /><span className="grow"><b>{market.name}</b></span>
+              <span className="vis">{num(market.weekVisitors)} visitors a week</span><span className="cpm">{priceIn(market.code) || "–"}</span>
             </button>
           ))}
         </div>
         {problemList(at("inventory"))}
         <p className="small muted">Targeting is by country only. We do not profile people or sell interests, ages or retargeting.</p>
-        <h3 style={{ marginTop: 8 }}>When</h3>
+        <hr className="rule" />
+        <h3>When</h3>
         <div className="row dates">
           <label className="f grow">First day
             <input
@@ -449,7 +453,7 @@ export function BuilderScreen() {
             />
           </label>
         </div>
-        <div className="chips tight" role="group" aria-label="Length of the campaign">
+        <div className="chips" role="group" aria-label="Length of the campaign">
           {lengths.map(([length, label]) => (
             <button type="button" className="chip" key={length} aria-pressed={days === length} disabled={!isDay(draft.startsOn)} onClick={() => patch({ endsOn: endFor(draft.startsOn, length, limits) })}><b>{label}</b></button>
           ))}
@@ -481,7 +485,7 @@ export function BuilderScreen() {
     body = (
       <>
         <h3>Budget</h3>
-        <p className="muted">One total for the whole campaign. It is held when you submit, spent only as viewable impressions are counted, and whatever is left goes back to your balance when the campaign ends.</p>
+        <p className="muted">The most the whole campaign can cost. It is held when you submit and spent only as viewable impressions are counted; the rest goes back to your balance.</p>
         <div className="fgroup budgetfield">
           <label htmlFor={`${fieldId}-budget`}>Campaign budget, in US dollars</label>
           <span className="money lg">
@@ -499,7 +503,7 @@ export function BuilderScreen() {
             />
           </span>
         </div>
-        <div className="chips tight" role="group" aria-label="Budget presets">
+        <div className="chips" role="group" aria-label="Budget presets">
           {presets.map((preset) => (
             <button type="button" className="chip" key={preset} aria-pressed={draft.budgetCents === preset && !budgetUnreadable} onClick={() => setBudget(preset)}><b>{usd(preset)}</b></button>
           ))}
@@ -540,7 +544,7 @@ export function BuilderScreen() {
     );
     extra = data && data.rows.length ? (
       <div className="card flush bextra">
-        <div className="cardhead"><h3>Where the budget goes</h3><p className="muted">The budget is shared by the size of each audience. Every row is an estimate; you are charged per counted impression at the price in its row.</p></div>
+        <div className="cardhead"><h3>Where the budget goes</h3><p className="muted">Shared by the size of each audience. The impressions are estimates; the prices are what you are charged.</p></div>
         <BudgetBreakdown quote={data} catalogue={catalogue} names={names} />
       </div>
     ) : waitingForQuote && draft.budgetCents > 0 && !budgetUnreadable ? <div className="bextra"><Loading label="Working out the estimate…" lines={3} /></div> : null;
@@ -555,7 +559,7 @@ export function BuilderScreen() {
     body = (
       <>
         <h3>Your creative</h3>
-        <div className="grid g2">
+        <div className="grid g2 top">
           <div className="stack">
             {library.length ? (
               <label className="f">Start from one in your library (optional)
@@ -650,7 +654,7 @@ export function BuilderScreen() {
         {problemList(issues)}
         {data ? (
           <>
-            <BudgetBreakdown quote={data} catalogue={catalogue} names={names} />
+            <div className="plaintbl"><BudgetBreakdown quote={data} catalogue={catalogue} names={names} /></div>
             <p className="small muted">Estimates for the whole campaign: {rangeText(data.impressions)} viewable impressions, {rangeText(data.people)} people reached.</p>
             {data.limited && !issues.length ? (
               <div className="note limited">
@@ -660,7 +664,7 @@ export function BuilderScreen() {
             ) : null}
           </>
         ) : null}
-        <div className="note good">
+        <div className="note">
           <b>How you are charged</b>
           <ul className="list" style={{ marginTop: 8 }}>
             <li><span><b>{usd(budget)} is held {waitingForCheck ? "when you submit" : "now"}</b>{credit ? <>: {usd(credit)} from ad credit{cash ? <> and {usd(cash)} from cash</> : null}</> : null}. It is returned in full if a person at QuizBall does not approve the campaign, or if you cancel before the first day.</span></li>
@@ -727,8 +731,8 @@ export function BuilderScreen() {
       </ol>
       {notice && step !== STEP.review ? <div className="note warn" role="alert">{notice}</div> : null}
       <div className="build">
-        <div className="card stack bbody" style={{ gap: 16 }}>{body}</div>
-        <aside className="rail" aria-label="Estimate">
+        <div className="card stack bbody">{body}</div>
+        <aside className="rail" aria-label="Forecast">
           <EstimatePanel draft={draft} quote={quote.data} current={quoteIsCurrent} loading={quote.isFetching || waitingForQuote} blocked={issues.length > 0} wallet={account.wallet} />
         </aside>
         {extra}

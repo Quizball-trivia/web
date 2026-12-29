@@ -90,10 +90,10 @@ export function TeamScreen() {
         </form>
       ) : <div className="note">Only the account owner can invite or remove people.</div>}
 
-      <div className="card">
-        <h3>Roles</h3>
+      <div className="card flush">
+        <div className="cardhead"><h3>Roles</h3></div>
         <div className="tblwrap"><table><tbody>
-          {ALL_ROLES.map((item) => <tr key={item}><td><b>{ROLE_LABEL[item]}</b></td><td>{ROLE_HELP[item]}</td></tr>)}
+          {ALL_ROLES.map((item) => <tr key={item}><td className="nw"><b>{ROLE_LABEL[item]}</b></td><td>{ROLE_HELP[item]}</td></tr>)}
         </tbody></table></div>
       </div>
 

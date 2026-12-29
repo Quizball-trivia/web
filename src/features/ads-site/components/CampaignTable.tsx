@@ -21,14 +21,18 @@ export function marketNames(codes: string[], catalogue: Catalogue | null | undef
 }
 
 export function CampaignTable({ campaigns, catalogue }: { campaigns: Campaign[]; catalogue: Catalogue | null | undefined }) {
-  if (!campaigns.length) return <p className="muted" style={{ padding: 18 }}>No campaigns yet.</p>;
+  const marketList = (codes: string[]) => {
+    const names = codes.map((code) => catalogue?.markets.find((market) => market.code === code)?.name ?? code.toUpperCase());
+    return names.length > 2 ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more` : names.join(", ");
+  };
+  if (!campaigns.length) return <div className="empty"><h3>No campaigns yet</h3><p>A campaign holds its placements, countries, dates, budget and creative.</p></div>;
   return (
-    <div className="tblwrap"><table className="stackrows">
+    <div className="tblwrap"><table className="stackrows campaigns">
       <thead><tr><th>Campaign</th><th>Status</th><th>Dates</th><th className="r">Viewable impressions</th><th className="r">Budget</th><th>Spent</th></tr></thead>
       <tbody>
         {campaigns.map((campaign) => {
           const placements = placementNames(campaign, catalogue);
-          const markets = campaign.markets.map((code) => (code === "row" ? "+" : code.toUpperCase())).join(" ");
+          const markets = marketList(campaign.markets);
           return (
             <tr key={campaign.id} className="click">
               <td className="wide">
@@ -36,7 +40,7 @@ export function CampaignTable({ campaigns, catalogue }: { campaigns: Campaign[];
                 <div className="small muted">{[placements, markets].filter(Boolean).join(" · ")}</div>
               </td>
               <td><StatusPill status={campaign.status} /></td>
-              <td className="num">{dayRange(campaign.startsOn, campaign.endsOn)}</td>
+              <td className="num nw">{dayRange(campaign.startsOn, campaign.endsOn)}</td>
               <td className="r" data-label="Viewable impressions">
                 {campaign.impressions ? <span>{num(campaign.impressions)}</span>
                   : campaign.estimate.impressions ? <span className="muted">est. {rangeText(campaign.estimate.impressions)}</span>
@@ -46,7 +50,7 @@ export function CampaignTable({ campaigns, catalogue }: { campaigns: Campaign[];
               <td className="spentcell" data-label="Spent">
                 {SPENDING.includes(campaign.status) || campaign.spentCents > 0 ? (
                   <span className="spent">
-                    <span className="num">{usd(campaign.spentCents)}</span>
+                    <span className="delivery num"><span>{usd(campaign.spentCents)}</span><span className="muted">{percent(spendShare(campaign.spentCents, campaign.budgetCents))}</span></span>
                     <Meter share={spendShare(campaign.spentCents, campaign.budgetCents)} tone={campaign.status === "done" ? "good" : undefined} label={`${percent(spendShare(campaign.spentCents, campaign.budgetCents))} of the budget spent`} />
                   </span>
                 ) : <span className="muted">–</span>}

@@ -1,23 +1,45 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { adsApi } from "../api/adsApi";
-import type { Campaign } from "../api/adsTypes";
+import type { Report } from "../api/adsTypes";
 import { A, useAdsMemory, useHref } from "../context";
 import { useCampaigns, useCatalogue } from "../hooks";
 import { can } from "../lib/copy";
 import { marketForCountry } from "../lib/countries";
-import { budgetEstimate, spendShare } from "../lib/budget";
+import { budgetEstimate } from "../lib/budget";
 import { STEP, defaultBudgetCents, newDraft } from "../lib/draft";
-import { dayRange, num, percent, sig, usd } from "../lib/format";
+import { addDays, dayRangeYear, num, sig, usd } from "../lib/format";
 import { useAdsSession } from "../session";
-import { CampaignTable, marketNames } from "../components/CampaignTable";
+import { CampaignTable } from "../components/CampaignTable";
 import { StageBox } from "../components/Stage";
-import { AreaChart, ErrorNote, Kpi, Loading, Meter, Pill, StatusPill } from "../components/ui";
+import { AreaChart, ErrorNote, Kpi, Loading, Pill, Segmented } from "../components/ui";
 
 const DELIVERING = ["running", "paused", "done"];
 const MAX_REPORTS = 20;
+/** The chart covers the latest weeks of delivery, not a company's whole history. */
+const MAX_DAYS = 60;
+
+type Metric = "impressions" | "spend";
+
+/** Every campaign's days added together, with the days nothing ran on as zero so the line does not jump over them. */
+function addUpDays(reports: (Report | undefined)[]): { date: string; impressions: number; spend: number }[] {
+  const days = new Map<string, { impressions: number; spend: number }>();
+  for (const report of reports) {
+    for (const day of report?.daily ?? []) {
+      const sum = days.get(day.day) ?? { impressions: 0, spend: 0 };
+      days.set(day.day, { impressions: sum.impressions + day.impressions, spend: sum.spend + day.spendCents });
+    }
+  }
+  const last = [...days.keys()].sort().pop();
+  const first = [...days.keys()].sort()[0];
+  if (!first || !last) return [];
+  const out: { date: string; impressions: number; spend: number }[] = [];
+  for (let day = last; day >= first && out.length < MAX_DAYS; day = addDays(day, -1)) out.push({ date: day, ...(days.get(day) ?? { impressions: 0, spend: 0 }) });
+  return out.reverse();
+}
 
 export function OverviewScreen() {
   const session = useAdsSession();
@@ -28,6 +50,7 @@ export function OverviewScreen() {
   const { brand, setDraft } = useAdsMemory();
   const router = useRouter();
   const href = useHref();
+  const [metric, setMetric] = useState<Metric>("impressions");
 
   const list = campaigns.data ?? [];
   // A campaign stopped while it ran was shown and charged too: it has a report like the ones that ran to the end.
@@ -43,10 +66,10 @@ export function OverviewScreen() {
   const verified = account.advertiser.status === "active";
   const submitted = list.filter((campaign) => campaign.status !== "draft");
   const first = submitted.length === 0;
-  const live = list.filter((campaign) => campaign.status === "running");
+  const live = list.filter((campaign) => campaign.status === "running").length;
   const attention = list.filter((campaign) => campaign.status === "rejected");
   const drafts = list.filter((campaign) => campaign.status === "draft");
-  const reportOf = (campaign: Campaign) => reports[delivering.findIndex((item) => item.id === campaign.id)]?.data;
+  const days = addUpDays(reports.map((report) => report.data));
 
   const totals = reports.reduce((sum, report) => report.data ? {
     people: sum.people + report.data.totals.people,
@@ -94,25 +117,28 @@ export function OverviewScreen() {
         <div>
           <h2>{account.advertiser.name}</h2>
           <p>{first ? (waiting
-            ? "We are checking your business, usually the same working day. Meanwhile, build your first campaign: the estimate and the in-game preview update as you choose."
-            : "Your account is ready. Build a first campaign: the estimate and the in-game preview update as you choose.")
-            : "Everything running in the stadium right now, what it has delivered and what it has spent."}</p>
+            ? "We are checking your business, usually the same working day. You can plan your first campaign meanwhile."
+            : "Your account is ready. Plan a first campaign and see its forecast before you submit.")
+            : live ? `${live} ${live === 1 ? "campaign is" : "campaigns are"} running now.` : "Nothing is running now."}</p>
         </div>
         {can.campaigns(role) ? <A className="btn primary" to="/app/campaigns/new">New campaign</A> : null}
       </header>
 
       {campaigns.isError ? <ErrorNote onRetry={() => void campaigns.refetch()}>Your campaigns could not be loaded.</ErrorNote> : null}
-      {attention.map((campaign) => (
-        <div className="note bad" key={campaign.id}>
-          <b>{campaign.name}</b> needs a change before it can run{campaign.reviewNote ? `: ${campaign.reviewNote}` : "."} <A to={`/app/campaigns/${campaign.id}`}>Open it</A>
-        </div>
-      ))}
-
-      {drafts.length ? (
-        <div className="note">
-          {drafts.length === 1 ? <>Your draft <b>{drafts[0].name}</b> is saved.</> : <>You have {drafts.length} saved drafts.</>}{" "}
-          {waiting ? "You can submit as soon as the business check is done. " : "Nothing is held until you submit. "}
-          <A to={drafts.length === 1 ? `/app/campaigns/${drafts[0].id}` : "/app/campaigns"}>{drafts.length === 1 ? "Open it" : "See them"}</A>
+      {attention.length || drafts.length ? (
+        <div className="card flush">
+          {attention.map((campaign) => (
+            <div className="todo" key={campaign.id}>
+              <span><Pill tone="bad">Changes needed</Pill>&ensp;<b>{campaign.name}</b>{campaign.reviewNote ? <span className="muted">: {campaign.reviewNote}</span> : null}</span>
+              <A className="btn sm" to={`/app/campaigns/${campaign.id}`}>Fix it</A>
+            </div>
+          ))}
+          {drafts.length ? (
+            <div className="todo">
+              <span><Pill>Draft</Pill>&ensp;<b>{drafts.length === 1 ? drafts[0].name || "Untitled campaign" : `${drafts.length} saved drafts`}</b><span className="muted">: {waiting ? "you can submit as soon as the business check is done." : "nothing is held until you submit."}</span></span>
+              <A className="btn sm" to={drafts.length === 1 ? `/app/campaigns/${drafts[0].id}` : "/app/campaigns"}>{drafts.length === 1 ? "Open draft" : "See drafts"}</A>
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -127,9 +153,9 @@ export function OverviewScreen() {
             ))}
           </ul>
           {verified ? null : (
-            <p className="small muted" style={{ marginTop: 10 }}>
+            <p className="small muted" style={{ marginTop: 14 }}>
               {waiting
-                ? <>You can build a campaign, see its estimate and save it as a draft now. Submitting opens when the business check is done{arriving ? <>, and your <b>{usd(arriving)} pilot credit</b> arrives at the same moment</> : null}.</>
+                ? <>You can build a campaign, see its forecast and save it as a draft now. Submitting opens when the business check is done{arriving ? <>, and your <b>{usd(arriving)} pilot credit</b> arrives at the same moment</> : null}.</>
                 : "This account cannot book right now. Write to nika@quizball.io."}
             </p>
           )}
@@ -138,9 +164,9 @@ export function OverviewScreen() {
 
       {!campaigns.isPending && first ? (
         <div className="grid g2">
-          <div className="card"><h3>Try it on the pitch first</h3><StageBox scenes={["k-goal", "sky", "k-q", "m-goal"]} creative={{ ...brand, text: brand.text || account.advertiser.name.slice(0, 18) }} /></div>
+          <div className="card"><h3>Your brand in the stadium</h3><StageBox scenes={["k-goal", "sky", "k-q", "m-goal"]} creative={{ ...brand, text: brand.text || account.advertiser.name.slice(0, 18) }} /></div>
           <div className="card stack">
-            <h3>A good first campaign</h3>
+            <h3>A sensible first campaign</h3>
             <p className="muted">
               The stadium boards{homeMarket ? ` in ${homeMarket.name}` : ""} for two weeks, with a budget of {usd(pilotBudget)}.
               {pilotCredit >= pilotBudget ? (verified ? " Your ad credit covers it." : ` Your ${usd(pilotCredit)} pilot credit will cover it.`) : ""}
@@ -159,40 +185,32 @@ export function OverviewScreen() {
 
       {!campaigns.isPending && !first ? (
         <>
-          <div className="card">
-            <div className="grid g4">
-              <Kpi label="Spent" value={usd(money.spent)} hint={held ? `${usd(held)} more is held for campaigns still to run` : "on counted impressions"} />
+          <div className="card stack" style={{ gap: 26 }}>
+            <div className="kpis">
               <Kpi label="Viewable impressions" value={num(counted)} hint="the only thing you are charged for" />
+              <Kpi label="Spent" value={usd(money.spent)} hint={held ? `${usd(held)} more is held for campaigns still to run` : "on counted impressions"} />
               <Kpi label="People reached" value={reportsPending ? "…" : num(totals.people)} hint={list.length > MAX_REPORTS ? `latest ${MAX_REPORTS} campaigns, added up` : "added up across campaigns"} />
               <Kpi label="Price per 1,000" value={counted >= 1000 && money.spent ? usd(Math.round((money.spent * 1000) / counted)) : "–"} hint={totals.clicks ? `${num(totals.clicks)} taps on cards` : "what you spent, per 1,000 counted"} />
             </div>
-            {reportsFailed ? <p className="small" style={{ color: "var(--bad)", marginTop: 10 }}>Some results could not be loaded, so the people reached here is incomplete.</p> : null}
-          </div>
-          <div className="grid g2">
-            {live.length ? live.map((campaign) => {
-              const report = reportOf(campaign);
-              return (
-                <div className="card stack" key={campaign.id}>
-                  <div className="row between"><h3>{campaign.name}</h3><StatusPill status={campaign.status} /></div>
-                  <p className="muted small">{dayRange(campaign.startsOn, campaign.endsOn)} · {marketNames(campaign.markets, data)}</p>
-                  {report ? (
-                    report.daily.length
-                      ? <AreaChart rows={report.daily.map((day) => ({ date: day.day, value: day.impressions }))} label={`Viewable impressions by day, ${campaign.name}`} unit="impressions" />
-                      : <p className="muted small">The first day of results appears here tomorrow.</p>
-                  ) : <p className="muted small">Loading results…</p>}
-                  <div>
-                    <div className="row between small"><span><b className="num">{usd(report?.spentCents ?? campaign.spentCents)}</b> spent of {usd(campaign.budgetCents)}</span><span className="muted">{report ? `Day ${report.daysElapsed} of ${report.daysTotal}` : ""}</span></div>
-                    <div style={{ marginTop: 6 }}><Meter share={spendShare(report?.spentCents ?? campaign.spentCents, campaign.budgetCents)} label={`${percent(spendShare(report?.spentCents ?? campaign.spentCents, campaign.budgetCents))} of the budget spent`} /></div>
-                  </div>
-                  <div className="row between">
-                    <span className="small muted">{report ? `${num(report.totals.impressions)} viewable impressions so far` : ""}</span>
-                    <A className="btn sm" to={`/app/campaigns/${campaign.id}`}>Open report</A>
-                  </div>
+            {days.length ? (
+              <div className="stack">
+                <div className="row between">
+                  <h3>All campaigns by day <span className="muted small" style={{ fontWeight: 450 }}>&ensp;{dayRangeYear(days[0].date, days[days.length - 1].date)}</span></h3>
+                  <Segmented<Metric> label="What the chart shows" value={metric} options={[{ id: "impressions", label: "Impressions" }, { id: "spend", label: "Cost" }]} onPick={setMetric} />
                 </div>
-              );
-            }) : <div className="card"><h3>Nothing is running</h3><p className="muted">Start a campaign to see live delivery here.</p></div>}
+                <AreaChart
+                  rows={days.map((day) => ({ date: day.date, value: metric === "spend" ? day.spend : day.impressions }))}
+                  label={metric === "spend" ? "Cost of counted impressions by day, all campaigns" : "Viewable impressions by day, all campaigns"}
+                  unit={metric === "spend" ? "" : "viewable impressions"} format={metric === "spend" ? usd : undefined}
+                />
+              </div>
+            ) : reportsPending ? <p className="muted small">Loading results…</p> : <p className="muted small">The first day of results appears here the day after a campaign starts.</p>}
+            {reportsFailed ? <p className="small" style={{ color: "var(--bad)" }}>Some results could not be loaded, so the people reached and the chart are incomplete.</p> : null}
           </div>
-          <div className="card flush"><div style={{ padding: "18px 18px 6px" }}><h3>Recent campaigns</h3></div><CampaignTable campaigns={list.slice(0, 5)} catalogue={data} /></div>
+          <div className="card flush">
+            <div className="cardhead split"><h3>Campaigns</h3>{list.length > 5 ? <A className="more small" to="/app/campaigns">See all {list.length}</A> : null}</div>
+            <CampaignTable campaigns={list.slice(0, 5)} catalogue={data} />
+          </div>
         </>
       ) : null}
     </>

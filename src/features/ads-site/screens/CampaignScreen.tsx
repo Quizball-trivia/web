@@ -15,7 +15,7 @@ import { useAdsSession } from "../session";
 import { marketNames } from "../components/CampaignTable";
 import { GameMock, MOCK_PLACEMENTS } from "../components/GameMock";
 import { StageBox } from "../components/Stage";
-import { AreaChart, Bars, ErrorNote, Kpi, Loading, Meter, Modal, Pill, StatusPill } from "../components/ui";
+import { AreaChart, ErrorNote, Kpi, Loading, Meter, Modal, Pill, Segmented, Share, StatusPill } from "../components/ui";
 
 const REPORTED = ["running", "paused", "done"];
 /** A campaign that was shown at all has a report, a cancelled one included. */
@@ -50,7 +50,7 @@ function Preview({ detail }: { detail: CampaignDetail }) {
   const scenes: SceneId[] | null = has("boards") ? ["k-q", "k-goal", "sky", "m-q"] : has("queue") ? ["k-search"] : has("tifo") ? ["k-attack"] : null;
   return (
     <div className="card">
-      <h3>The creative</h3>
+      <h3>Creative</h3>
       {scenes ? <StageBox scenes={scenes} creative={shown} queueLineOn={has("queue") && !has("boards") ? ["k-search"] : undefined} /> : null}
       {campaign.lines.filter((line) => MOCK_PLACEMENTS.includes(line.placementId)).map((line) => (
         <div style={{ marginTop: 12 }} key={line.placementId}><GameMock placementId={line.placementId} creative={shown} card={campaign.card} brand={brand} /></div>
@@ -101,100 +101,64 @@ function CellsTable({ cells, delivered, names }: { cells: CampaignCell[]; delive
   );
 }
 
-function SpendTable({ title, first, rows, name }: { title: string; first: string; rows: ReportSpendSplit[]; name: (key: string) => string }) {
+const shareOf = (value: number, rows: { impressions: number }[]) => {
+  const whole = rows.reduce((sum, row) => sum + row.impressions, 0);
+  return whole ? value / whole : 0;
+};
+
+/** Impressions by one dimension, with each row's part of the whole and, where the API splits money too, what it cost. */
+function SplitTable({ first, rows, name }: { first: string; rows: (Report["byGame"][number] & Partial<ReportSpendSplit>)[]; name: (key: string) => string }) {
+  if (!rows.length) return <p className="muted cardfoot">Nothing counted yet.</p>;
+  const money = rows.some((row) => row.spentCents !== undefined);
+  const top = Math.max(...rows.map((row) => shareOf(row.impressions, rows)));
   return (
-    <div className="card flush">
-      <div className="cardhead"><h3>{title}</h3></div>
-      {rows.length ? (
-        <div className="tblwrap"><table className="fit">
-          <thead><tr><th scope="col">{first}</th><th scope="col" className="r">Viewable impressions</th><th scope="col" className="r">Spent</th><th scope="col" className="r">Paid per 1,000</th></tr></thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.key}><td><b>{name(row.key)}</b></td><td className="r">{num(row.impressions)}</td><td className="r">{usd(row.spentCents)}</td><td className="r">{paidPer1000(row) ? usd(paidPer1000(row)) : "–"}</td></tr>
-            ))}
-          </tbody>
-        </table></div>
-      ) : <p className="muted" style={{ padding: "0 18px 18px" }}>Nothing counted yet.</p>}
-    </div>
+    <div className="tblwrap"><table className="fit">
+      <thead><tr><th scope="col">{first}</th><th scope="col" className="r">Viewable impressions</th><th scope="col">Share</th>{money ? <><th scope="col" className="r">Spent</th><th scope="col" className="r">Paid per 1,000</th></> : null}</tr></thead>
+      <tbody>
+        {rows.map((row) => {
+          const paid = money ? paidPer1000({ key: row.key, impressions: row.impressions, spentCents: row.spentCents ?? 0, cpmCents: row.cpmCents ?? 0 }) : 0;
+          return (
+            <tr key={row.key}>
+              <td><b>{name(row.key)}</b></td><td className="r">{num(row.impressions)}</td>
+              <td className="sharecell"><Share share={shareOf(row.impressions, rows)} max={top} /></td>
+              {money ? <><td className="r">{usd(row.spentCents)}</td><td className="r">{paid ? usd(paid) : "–"}</td></> : null}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table></div>
   );
 }
 
-function ReportView({ detail, report }: { detail: CampaignDetail; report: Report }) {
-  const names = useNames();
-  const { campaign } = detail;
-  const { totals } = report;
-  const has = (id: string) => campaign.lines.some((line) => line.placementId === id);
-  const clicky = has("result") || has("home") || totals.clicks > 0;
-  const boards = totals.secondsInView > 0 || totals.shows > 0;
-  const ended = campaign.status === "done" || campaign.status === "cancelled";
-  const budget = report.budgetCents || campaign.budgetCents;
-  const share = spendShare(report.spentCents, budget);
-  const pace = PACE[ended ? "finished" : report.pace.state];
-  const planned = report.plannedImpressions;
-  const split = (rows: Report["byGame"], name: (key: string) => string) => rows.map((row) => ({ key: name(row.key), value: row.impressions }));
+type Cut = "country" | "placement" | "cells" | "game" | "device" | "day";
+const CUT_TITLE: Record<Cut, string> = { country: "By country", placement: "By placement", cells: "Placement by country", game: "By game", device: "By device", day: "Day by day" };
 
+/** The results cut one way at a time. */
+function Breakdown({ detail, report, names, boards, clicky }: { detail: CampaignDetail; report: Report; names: Names; boards: boolean; clicky: boolean }) {
+  const [cut, setCut] = useState<Cut>("country");
+  const cuts: { id: Cut; label: string }[] = [
+    { id: "country", label: "Country" }, { id: "placement", label: "Placement" },
+    ...(detail.cells.length > 1 ? [{ id: "cells" as const, label: "Placement and country" }] : []),
+    { id: "game", label: "Game" }, { id: "device", label: "Device" }, { id: "day", label: "Day" },
+  ];
   return (
-    <>
-      <div className="card stack spend">
-        <div className="row between">
-          <h3>Budget</h3>
-          <Pill tone={pace.tone}>{pace.label}</Pill>
-        </div>
-        <div className="row between spendline">
-          <div><b className="num">{usd(report.spentCents)}</b> <span className="muted">spent of {usd(budget)}</span></div>
-          <div className="num"><b>{usd(report.remainingCents)}</b> <span className="muted">{ended ? "went back to your balance" : "remaining"}</span></div>
-        </div>
-        <Meter share={share} tone={ended ? "good" : undefined} label={`${percent(share)} of the budget spent: ${usd(report.spentCents)} of ${usd(budget)}`} />
-        <p className="small muted">
-          {campaign.status === "paused" ? "Paused: nothing is showing and nothing is spent. " : ""}{pace.line}
-          {!ended && report.pace.expectedByNow > 0 ? ` Counted so far: ${num(report.pace.delivered)}; an even spread would be at about ${num(sig(report.pace.expectedByNow))} by now.` : ""}
-        </p>
-        <hr className="rule" />
-        <div className="grid g4">
-          <Kpi label="Viewable impressions" value={num(totals.impressions)} hint={planned ? `of about ${num(sig(planned))} estimated` : "the only thing you are charged for"} />
-          <Kpi label="Effective price per 1,000" value={totals.impressions >= MIN_FOR_CPM && report.effectiveCpmCents ? usd(report.effectiveCpmCents) : "–"} hint={totals.impressions >= MIN_FOR_CPM ? "spend divided by counted impressions" : `shown after ${num(MIN_FOR_CPM)} impressions`} />
-          <Kpi label="People reached" value={num(totals.people)} hint="unique people who saw it" />
-          {boards ? <Kpi label="Time on screen" value={hours(totals.secondsInView / 3600)} hint={`shown ${num(totals.shows)} times in view`} />
-            : clicky ? <Kpi label="Taps" value={num(totals.clicks)} hint={campaign.card.code ? `${num(totals.codeCopies)} code copies` : "on the card"} /> : null}
-        </div>
-        {planned ? (
-          <div>
-            <div className="row between small"><span><b>Impressions against the estimate</b></span><span className="num">{num(totals.impressions)} of about {num(sig(planned))}</span></div>
-            <div style={{ marginTop: 6 }}><Meter share={totals.impressions / planned} tone={totals.impressions >= planned ? "good" : undefined} label={`${percent(Math.min(1, totals.impressions / planned))} of the estimated impressions counted`} /></div>
-          </div>
-        ) : null}
-        {boards && clicky ? <p className="small muted">Taps on the card: {num(totals.clicks)}{campaign.card.code ? `, code copies: ${num(totals.codeCopies)}` : ""}.</p> : null}
+    <div className="card flush">
+      <div className="cardhead split">
+        <h3>{CUT_TITLE[cut]}</h3>
+        <Segmented<Cut> label="Break the results down by" value={cut} options={cuts} onPick={setCut} />
       </div>
-      <div className="grid g2 top">
-        <div className="stack" style={{ gap: 16 }}>
-        <div className="card stack">
-          <div className="row between"><h3>Viewable impressions by day</h3><span className="small muted">Day {report.daysElapsed} of {report.daysTotal}</span></div>
-          {report.daily.length ? (
-            <AreaChart
-              rows={report.daily.map((day) => ({ date: day.day, value: day.impressions }))}
-              label="Viewable impressions by day" unit="impressions"
-              guide={planned && report.daysTotal ? { value: planned / report.daysTotal, label: "even daily pace for the estimate" } : undefined}
-            />
-          ) : <p className="muted">The first day of results appears here tomorrow.</p>}
-        </div>
-        <SpendTable title="By country" first="Country" rows={report.byMarket} name={names.market} />
-        <SpendTable title="By placement" first="Placement" rows={report.byPlacement} name={names.placement} />
-        </div>
-        <Preview detail={detail} />
-      </div>
-      {detail.cells.length > 1 ? (
-        <div className="card flush">
-          <div className="cardhead"><h3>Placement by country</h3><p className="muted">The prices were fixed when the campaign was submitted. Each row is charged for its own counted impressions, up to its part of the budget.</p></div>
+      {cut === "country" ? <SplitTable first="Country" rows={report.byMarket} name={names.market} /> : null}
+      {cut === "placement" ? <SplitTable first="Placement" rows={report.byPlacement} name={names.placement} /> : null}
+      {cut === "game" ? <SplitTable first="Game" rows={report.byGame} name={(key) => labelFor(key, GAME_LABEL)} /> : null}
+      {cut === "device" ? <SplitTable first="Device" rows={report.byDevice} name={(key) => labelFor(key, DEVICE_LABEL)} /> : null}
+      {cut === "cells" ? (
+        <>
           <CellsTable cells={detail.cells} delivered names={names} />
-        </div>
+          <p className="small muted cardfoot">The prices were fixed when the campaign was submitted. Each row is charged for its own counted impressions, up to its part of the budget.</p>
+        </>
       ) : null}
-      <div className="grid g2">
-        <div className="card"><h3>By game</h3><Bars rows={split(report.byGame, (key) => labelFor(key, GAME_LABEL))} /></div>
-        <div className="card"><h3>By device</h3><Bars rows={split(report.byDevice, (key) => labelFor(key, DEVICE_LABEL))} /></div>
-      </div>
-      <div className="card flush">
-        <div className="cardhead"><h3>Day by day</h3></div>
-        {report.daily.length ? (
+      {cut === "day" ? (report.daily.length ? (
+        <>
           <div className="tblwrap"><table className="fit">
             <thead><tr><th scope="col">Day</th><th scope="col" className="r">Viewable impressions</th><th scope="col" className="r">Cost</th>{boards ? <><th scope="col" className="r">Times shown</th><th scope="col" className="r">Time on screen</th></> : null}{clicky ? <th scope="col" className="r">Taps</th> : null}</tr></thead>
             <tbody>
@@ -207,10 +171,76 @@ function ReportView({ detail, report }: { detail: CampaignDetail; report: Report
               ))}
             </tbody>
           </table></div>
-        ) : <p className="muted" style={{ padding: "0 18px 18px" }}>No days yet.</p>}
-        {report.daily.length ? <p className="small muted" style={{ padding: "10px 18px 16px" }}>Cost is each day&apos;s counted impressions at their prices per 1,000. The total charged never goes above the budget.</p> : null}
+          <p className="small muted cardfoot">Cost is each day&apos;s counted impressions at their prices per 1,000. The total charged never goes above the budget.</p>
+        </>
+      ) : <p className="muted cardfoot">No days yet.</p>) : null}
+    </div>
+  );
+}
+
+type Metric = "impressions" | "spend";
+
+function ReportView({ detail, report }: { detail: CampaignDetail; report: Report }) {
+  const names = useNames();
+  const [metric, setMetric] = useState<Metric>("impressions");
+  const { campaign } = detail;
+  const { totals } = report;
+  const has = (id: string) => campaign.lines.some((line) => line.placementId === id);
+  const clicky = has("result") || has("home") || totals.clicks > 0;
+  const boards = totals.secondsInView > 0 || totals.shows > 0;
+  const ended = campaign.status === "done" || campaign.status === "cancelled";
+  const budget = report.budgetCents || campaign.budgetCents;
+  const share = spendShare(report.spentCents, budget);
+  const pace = PACE[ended ? "finished" : report.pace.state];
+  const planned = report.plannedImpressions;
+  const spend = metric === "spend";
+  const even = report.daysTotal ? (spend ? budget : planned) / report.daysTotal : 0;
+
+  return (
+    <div className="report">
+      <div>
+        <div className="card stack" style={{ gap: 26 }}>
+          <div className="kpis">
+            <Kpi label="Viewable impressions" value={num(totals.impressions)} hint={planned ? `of about ${num(sig(planned))} estimated` : "the only thing you are charged for"} />
+            <Kpi label="People reached" value={num(totals.people)} hint="unique people" />
+            <Kpi label="Price per 1,000" value={totals.impressions >= MIN_FOR_CPM && report.effectiveCpmCents ? usd(report.effectiveCpmCents) : "–"} hint={totals.impressions >= MIN_FOR_CPM ? "what you paid on average" : `shown after ${num(MIN_FOR_CPM)} impressions`} />
+            {boards ? <Kpi label="Time on screen" value={hours(totals.secondsInView / 3600)} hint={`in view ${num(totals.shows)} times`} />
+              : clicky ? <Kpi label="Taps" value={num(totals.clicks)} hint={campaign.card.code ? `${num(totals.codeCopies)} code copies` : "on the card"} /> : null}
+          </div>
+          <div className="stack">
+            <div className="row between">
+              <h3>By day <span className="muted small" style={{ fontWeight: 450 }}>&ensp;Day {report.daysElapsed} of {report.daysTotal}</span></h3>
+              {report.daily.length ? <Segmented<Metric> label="What the chart shows" value={metric} options={[{ id: "impressions", label: "Impressions" }, { id: "spend", label: "Cost" }]} onPick={setMetric} /> : null}
+            </div>
+            {report.daily.length ? (
+              <AreaChart
+                rows={report.daily.map((day) => ({ date: day.day, value: spend ? day.spendCents : day.impressions }))}
+                label={spend ? "Cost of counted impressions by day" : "Viewable impressions by day"} unit={spend ? "" : "viewable impressions"} format={spend ? usd : undefined}
+                guide={even > 0 ? { value: even, label: spend ? "even daily budget" : "even daily pace for the estimate" } : undefined}
+              />
+            ) : <p className="muted">The first day of results appears here tomorrow.</p>}
+          </div>
+          {boards && clicky ? <p className="small muted">Taps on the card: {num(totals.clicks)}{campaign.card.code ? `, code copies: ${num(totals.codeCopies)}` : ""}.</p> : null}
+        </div>
+        <Breakdown detail={detail} report={report} names={names} boards={boards} clicky={clicky} />
       </div>
-    </>
+      <div>
+        <div className="card stack spend">
+          <div className="row between"><h3>Budget</h3><Pill tone={pace.tone}>{pace.label}</Pill></div>
+          <div className="stack" style={{ gap: 10 }}>
+            <div className="spendline"><div><b>{usd(report.spentCents)}</b> <span className="muted">spent of {usd(budget)}</span></div></div>
+            <Meter large share={share} tone={ended ? "good" : undefined} label={`${percent(share)} of the budget spent: ${usd(report.spentCents)} of ${usd(budget)}`} />
+            <div className="row between small"><span>{usd(report.remainingCents)} <span className="muted">{ended ? "went back to your balance" : "remaining"}</span></span><span className="muted num">{percent(share)}</span></div>
+          </div>
+          <hr className="rule" />
+          <p className="small muted">
+            {campaign.status === "paused" ? "Paused: nothing is showing and nothing is spent. " : ""}{pace.line}
+            {!ended && report.pace.expectedByNow > 0 ? ` Counted so far: ${num(report.pace.delivered)}; an even spread would be at about ${num(sig(report.pace.expectedByNow))} by now.` : ""}
+          </p>
+        </div>
+        <Preview detail={detail} />
+      </div>
+    </div>
   );
 }
 
@@ -250,7 +280,7 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
       if (!text.trim()) { toast("There are no days to download yet."); return; }
       downloadCsv(detail?.campaign.name ?? "campaign", text);
     },
-    onError: () => toast("The CSV could not be downloaded. The same numbers are in the table below."),
+    onError: () => toast("The CSV could not be downloaded. The same numbers are on this page."),
   });
 
   const crumbs = <div className="crumbs"><A to="/app/campaigns">Campaigns</A> / Campaign</div>;
@@ -296,7 +326,7 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
         <div>
           {crumbs}
           <h2>{campaign.name || "Untitled campaign"}</h2>
-          <p><StatusPill status={campaign.status} /> &nbsp;{dayRangeYear(campaign.startsOn, campaign.endsOn)} · {marketNames(campaign.markets, catalogue.data)}{lineText ? ` · ${lineText}` : ""}</p>
+          <p className="metaline"><StatusPill status={campaign.status} /><span>{dayRangeYear(campaign.startsOn, campaign.endsOn)}</span><span>{marketNames(campaign.markets, catalogue.data)}</span>{lineText ? <span>{lineText}</span> : null}</p>
         </div>
         <div className="row">
           {manage && campaign.status === "draft" ? <button type="button" className="btn primary" onClick={() => again(true)}>Continue the draft</button> : null}
@@ -332,7 +362,7 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
           : <ReportView detail={detail} report={report} />
       ) : (
         <>
-          <div className="grid g2">
+          <div className="grid g2 top">
             <div className="card stack">
               <h3>Where it stands</h3>
               <ul className="list checks">
@@ -340,8 +370,9 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
                   <li key={label} style={{ alignItems: "center" }}><Pill tone={done ? "good" : "mute"} plain>{done ? "Done" : "Next"}</Pill><span className="grow">{label}</span><span className="small muted">{sub}</span></li>
                 ))}
               </ul>
-              <h3 style={{ marginTop: 8 }}>Budget and estimate</h3>
-              <div className="grid g3">
+              <hr className="rule" />
+              <h3>Budget and forecast</h3>
+              <div className="kpis">
                 <Kpi small label="Budget" value={usd(campaign.budgetCents)} hint={campaign.status === "draft" ? "held when you submit" : cancelled || campaign.status === "rejected" ? "returned to your balance" : campaign.creditCents ? `${usd(campaign.creditCents)} of it from ad credit` : "held from your balance"} />
                 {estimate.impressions ? <Kpi small label="Viewable impressions" value={rangeText(estimate.impressions)} hint="an estimate" /> : null}
                 {estimate.people ? <Kpi small label="People reached" value={rangeText(estimate.people)} hint="an estimate" /> : null}

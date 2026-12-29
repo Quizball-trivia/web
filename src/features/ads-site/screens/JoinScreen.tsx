@@ -6,7 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import { adsApi, errorText } from "../api/adsApi";
 import { A, useHref, useToast } from "../context";
 import { useAdsSession } from "../session";
-import { PublicNav } from "../components/Shell";
+import { Gate } from "../components/Shell";
 import { Loading } from "../components/ui";
 
 /** /join?token=…: a colleague accepts an invite to an ad account. Needs a sign-in first. */
@@ -38,10 +38,8 @@ export function JoinScreen() {
   const signInTo = `/signin?next=${encodeURIComponent(`/join?token=${encodeURIComponent(token)}`)}`;
 
   return (
-    <div className="gate">
-      <PublicNav />
-      <main className="gatebody" id="main">
-        <div className="card stack account">
+    <Gate>
+        <div className="stack account">
           <h1 className="h2">Join an ad account</h1>
           {!token ? (
             <div className="note bad" role="alert">This link is missing its invite code. Open the link from the invite email again.</div>
@@ -58,13 +56,12 @@ export function JoinScreen() {
             <>
               <div className="note bad" role="alert">{errorText(accept.error, "This invite could not be accepted. It may have been used already or have run out; ask for a new one.")}</div>
               <p className="small muted">Signed in as {session.user?.email}. The invite works only for the email it was sent to.</p>
-              <div className="row"><button type="button" className="btn" onClick={() => accept.mutate()}>Try again</button><A className="btn ghost" to="/app">Open the ads manager</A></div>
+              <div className="row"><button type="button" className="btn" onClick={() => accept.mutate()}>Try again</button><A className="btn ghost" to="/app">Open Ads Manager</A></div>
             </>
           ) : (
             <Loading label="Accepting the invite…" lines={2} />
           )}
         </div>
-      </main>
-    </div>
+      </Gate>
   );
 }

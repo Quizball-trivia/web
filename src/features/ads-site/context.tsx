@@ -57,7 +57,7 @@ export type Draft = {
   step: number;
 };
 
-export const DEFAULT_BRAND: CreativeDraft = { text: "", line: "", bg: "#E4002B", fg: "#FFFFFF", imageUrl: null };
+export const DEFAULT_BRAND: CreativeDraft = { text: "", line: "", bg: "#FFFFFF", fg: "#0B1430", imageUrl: null };
 
 type Memory = {
   brand: CreativeDraft;

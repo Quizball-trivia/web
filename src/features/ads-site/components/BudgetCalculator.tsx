@@ -33,11 +33,10 @@ export function BudgetCalculator({ catalogue, market: preferred }: { catalogue: 
 
   return (
     <div className="calc">
-      <div className="card stack">
-        <h3>What a budget buys</h3>
+      <div className="ask">
         <div className="fgroup">
           <label htmlFor={`${noteId}-budget`}>Budget, in US dollars</label>
-          <span className="money">
+          <span className="money lg">
             <span aria-hidden="true">$</span>
             <input
               id={`${noteId}-budget`} className="in" inputMode="decimal" autoComplete="off" value={typed} aria-invalid={budgetCents === null || !!rule || undefined} aria-describedby={noteId}
@@ -45,7 +44,7 @@ export function BudgetCalculator({ catalogue, market: preferred }: { catalogue: 
             />
           </span>
         </div>
-        <div className="chips tight" role="group" aria-label="Budget presets">
+        <div className="chips" role="group" aria-label="Budget presets">
           {presets.map((preset) => (
             <button type="button" className="chip" key={preset} aria-pressed={budgetCents === preset} onClick={() => setTyped(String(preset / 100))}><b>{usd(preset)}</b></button>
           ))}
@@ -59,26 +58,25 @@ export function BudgetCalculator({ catalogue, market: preferred }: { catalogue: 
           {budgetCents === null ? <FieldNote>Type the budget as dollars, like 500 or 500.00, without a thousands separator.</FieldNote>
             : rule === "BUDGET_TOO_LOW" ? <FieldNote>Campaign budgets start at {usd(catalogue.pricing.minBudgetCents)}.</FieldNote>
             : rule === "BUDGET_TOO_HIGH" ? <FieldNote>Online budgets go up to {usd(catalogue.pricing.maxBudgetCents)}. For more, talk to us about a custom deal.</FieldNote>
-            : <FieldNote tone="mute">Worked out from the public price list. Nothing is sent anywhere.</FieldNote>}
+            : <FieldNote tone="mute">Worked out from the public price list.</FieldNote>}
         </div>
       </div>
-      <div className="est" aria-live="polite">
+      <div className="answer" aria-live="polite">
         <span className="eyebrow">Estimate · {boards.name} · {market.name}</span>
         <div>
           <div className="big">{estimate ? `about ${num(sig(estimate.impressions))}` : "–"}</div>
-          <div className="small" style={{ color: "#c9d2ee" }}>viewable impressions</div>
+          <div className="unit">viewable impressions</div>
         </div>
         <dl>
           <dt>Price per 1,000 in {market.name}</dt><dd>{usd(boards.cpmCents[market.code])}</dd>
           <dt>The {name} there, last week</dt><dd>{estimate?.weekly ? `about ${num(sig(estimate.weekly))}` : "–"}</dd>
           <dt>Time this budget needs</dt><dd>{estimate?.days ? `about ${num(estimate.days)} ${plural(estimate.days, "day", "days")}` : "–"}</dd>
         </dl>
-        <hr />
         <p className="fine">
           {tooMuch
             ? <>That is more than {market.name} alone can show in {maxDays} days, the longest a campaign runs. Add countries or placements, or set a smaller budget: whatever is not spent goes back to your balance. </>
             : null}
-          An estimate from last week&apos;s traffic, as if the campaign had the {name} to itself. The campaign builder gives the estimate for your exact countries and dates. You pay only for impressions that were counted.
+          An estimate from last week&apos;s traffic, as if the campaign had the {name} to itself. The campaign builder forecasts your exact countries and dates.
         </p>
       </div>
     </div>

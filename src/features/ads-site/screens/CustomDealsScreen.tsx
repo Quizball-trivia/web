@@ -41,11 +41,11 @@ function ProposalCard({ proposal }: { proposal: Proposal }) {
   });
   const tone = proposal.state === "sent" ? "warn" : proposal.state === "accepted" ? "good" : "mute";
   return (
-    <div className="card stack" style={{ borderColor: "var(--blue)" }}>
+    <div className="card stack">
       <div className="row between"><h3>Proposal: {proposal.title}</h3><Pill tone={tone}>{proposal.state === "sent" ? "Waiting for you" : proposal.state === "accepted" ? "Accepted" : "Declined"}</Pill></div>
       <ul className="list">{proposal.items.map((item, index) => <li key={index}>{item}</li>)}</ul>
       <div className="row between">
-        <b style={{ font: "700 28px var(--display)" }}>{usd(proposal.priceCents)}</b>
+        <b className="num" style={{ fontSize: 26, letterSpacing: "-0.025em" }}>{usd(proposal.priceCents)}</b>
         {proposal.state === "sent" && can.campaigns(role) ? (
           <button type="button" className="btn primary" disabled={accept.isPending} onClick={() => { accept.reset(); setConfirming(true); }}>Accept and pay from balance</button>
         ) : null}
@@ -59,7 +59,7 @@ function ProposalCard({ proposal }: { proposal: Proposal }) {
           {shortBy ? (
             <div className="note warn" role="alert">Your balance is {usd(balance)}: {usd(shortBy)} short. Add funds first; nothing is charged until you accept.</div>
           ) : (
-            <div className="tblwrap"><table><tbody>
+            <div className="tblwrap plaintbl"><table className="fit"><tbody>
               <tr><td>Balance now</td><td className="r">{usd(balance)}</td></tr>
               {creditUsed ? <tr><td>Paid from ad credit</td><td className="r">−{usd(creditUsed)}</td></tr> : null}
               {proposal.priceCents - creditUsed ? <tr><td>Paid from cash</td><td className="r">−{usd(proposal.priceCents - creditUsed)}</td></tr> : null}
@@ -105,7 +105,7 @@ function Requests() {
   return (
     <div className="card">
       <h3>Your requests</h3>
-      <ul className="list">
+      <ul className="list checks">
         {leads.data.map((lead) => {
           const wants = lead.wants.map((id) => LEAD_WANTS.find((want) => want.id === id)?.label ?? id).join(", ");
           return (
@@ -153,12 +153,12 @@ export function CustomDealsScreen({ catalogue: initial }: { catalogue: Catalogue
     <SiteFrame>
       <header><div>
         <h2>Custom deals</h2>
-        <p>Some things are built, not booked: a cup in your name, a question pack about your world, a kit people wear. They are not sold per 1,000 impressions: tell us what you have in mind and you get a proposal here with one fixed price, usually within two working days.</p>
+        <p>A cup in your name, a question pack about your world, a kit people wear. Tell us what you have in mind and you get a proposal with one fixed price, usually within two working days.</p>
       </div></header>
       <Proposals />
       <Requests />
-      <OfferGrid catalogue={data ?? null} offers={customOffers(data ?? null)} columns="g4" />
-      <div className="grid g2">
+      <OfferGrid catalogue={data ?? null} flat offers={customOffers(data ?? null)} />
+      <div className="grid g2 top">
         <form className="card stack" onSubmit={(event) => { event.preventDefault(); if (!send.isPending) send.mutate(); }}>
           <h3>Tell us what you want</h3>
           <div className="row">
@@ -186,14 +186,15 @@ export function CustomDealsScreen({ catalogue: initial }: { catalogue: Catalogue
           <p className="small muted">Or write to <a href="mailto:nika@quizball.io">nika@quizball.io</a>.</p>
         </form>
         <div className="card stack">
-          <h3>What a cup looks like</h3>
-          <p className="muted">“The {(brand.text || session.account?.advertiser.name || "Brand").toUpperCase()} Cup”: a weekend knockout on the events page, your boards and tifo in every tie, your prize for the winner, and a results page with every agreed item ticked off.</p>
-          <h3 style={{ marginTop: 10 }}>How a custom deal goes</h3>
+          <h3>How a custom deal goes</h3>
           <ul className="list">
             <li>You send the request on this page.</li>
             <li>We agree the scope with you and send a proposal with one fixed price.</li>
             <li>You accept it here, signed in, and pay that price from your balance. Nothing else is charged.</li>
           </ul>
+          <hr className="rule" />
+          <h3>For example, a sponsored cup</h3>
+          <p className="muted">The {brand.text || session.account?.advertiser.name || "Brand"} Cup: a weekend knockout on the events page, with your boards and tifo in every tie, your prize for the winner, and a results page that lists every agreed item.</p>
         </div>
       </div>
     </SiteFrame>

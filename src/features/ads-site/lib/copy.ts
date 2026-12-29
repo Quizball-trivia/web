@@ -186,7 +186,7 @@ export function ledgerText(row: Pick<LedgerRow, "kind" | "note">): { label: stri
   return { label, note: row.note };
 }
 
-export const BOARD_COLORS = ["#E4002B", "#1645FF", "#0A7D4F", "#101828", "#FF6C0A", "#7A2BF5", "#FFE500", "#FFFFFF"];
+export const BOARD_COLORS = ["#FFFFFF", "#101828", "#1645FF", "#0A7D4F", "#E4002B", "#FF6C0A", "#7A2BF5", "#FFE500"];
 /** Dark lettering on the two light boards, white on the rest. */
 export const inkFor = (bg: string) => (["#FFE500", "#FFFFFF"].includes(bg.toUpperCase()) ? "#0B1430" : "#FFFFFF");
 

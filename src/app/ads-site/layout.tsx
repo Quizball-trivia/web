@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, Instrument_Sans } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
 import { AdsProviders } from "@/features/ads-site/AdsProviders";
 import { ADS_DESCRIPTION, ADS_SITE_NAME, adsRequest } from "@/features/ads-site/metadata";
 import "@/features/ads-site/styles/ads-site.css";
 
-// The site's own type: Barlow Condensed for display, Instrument Sans for text. The wordmark and the game mock-ups use
-// the Poppins the app already serves (src/styles/poppins.css).
-const display = Barlow_Condensed({ subsets: ["latin", "latin-ext"], weight: ["600", "700"], variable: "--qba-font-display", display: "swap" });
-const body = Instrument_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--qba-font-body", display: "swap" });
+// One typeface for the whole site, as a variable font. The wordmark, the boards and the game screens use the Poppins the
+// app already serves (src/styles/poppins.css).
+const sans = Instrument_Sans({ subsets: ["latin", "latin-ext"], variable: "--qba-font-body", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const request = await adsRequest();
@@ -25,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#0b1430", colorScheme: "light", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#071b33", colorScheme: "light", width: "device-width", initialScale: 1 };
 
 /**
  * QuizBall Ads (adsmanager.quizball.io): the site companies use to book sponsor placements. The app has one root layout,
@@ -35,7 +34,7 @@ export const viewport: Viewport = { themeColor: "#0b1430", colorScheme: "light",
 export default async function AdsSiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const request = await adsRequest();
   return (
-    <div className={`qba ${display.variable} ${body.variable}`}>
+    <div className={`qba ${sans.variable}`}>
       <a className="skip" href="#main">Skip to the content</a>
       <AdsProviders base={request.base} staging={request.staging}>{children}</AdsProviders>
     </div>

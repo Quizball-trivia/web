@@ -42,7 +42,7 @@ function UploadDialog({ aid, onClose }: { aid: string; onClose: () => void }) {
 
   return (
     <Modal title="New creative" wide onClose={onClose} as="form" onSubmit={() => { if (ready && !save.isPending) save.mutate(); }}>
-      <div className="grid g2">
+      <div className="grid g2 top">
         <div className="stack">
           <label className="f">Name in your library<input className="in" maxLength={80} placeholder={creative.text || "Winter offer"} value={name} onChange={(event) => setName(event.target.value)} /></label>
           <label className="f">Brand name on the board<input className="in" maxLength={18} value={creative.text} onChange={(event) => setCreative({ ...creative, text: event.target.value })} /></label>
@@ -76,7 +76,7 @@ export function CreativesScreen() {
   return (
     <>
       <header>
-        <div><h2>Creatives</h2><p>Every board and card you have sent, with its review status. A person looks at each one within one working day.</p></div>
+        <div><h2>Creatives</h2><p>A person reviews each one within one working day of the campaign that uses it.</p></div>
         <div className="row">
           {can.creatives(role) && aid ? <button type="button" className="btn" onClick={() => setUploading(true)}>Upload a creative</button> : null}
           {can.campaigns(role) ? <A className="btn primary" to="/app/campaigns/new">New campaign</A> : null}
@@ -90,23 +90,26 @@ export function CreativesScreen() {
               const used = (campaigns.data ?? []).filter((campaign) => campaign.creativeId === creative.id).map((campaign) => campaign.name);
               const status = STATUS[creative.status];
               return (
-                <div className="card stack" key={creative.id}>
-                  <BoardStrip creative={{ ...creative.spec, imageUrl: creative.imageUrl }} still label={`${creative.name} on the stadium boards`} />
-                  <div className="row between"><h4>{creative.name}</h4><Pill tone={status.tone}>{status.label}</Pill></div>
-                  {creative.reviewNote ? <p className="small" style={{ color: "var(--bad)" }}>{creative.reviewNote}</p> : null}
-                  <p className="small muted">Used in {used.length ? used.join(", ") : "no campaign yet"}</p>
+                <div className="card creative" key={creative.id}>
+                  <div className="face"><BoardStrip creative={{ ...creative.spec, imageUrl: creative.imageUrl }} still label={`${creative.name} on the stadium boards`} /></div>
+                  <div className="body">
+                    <div className="row between"><h4>{creative.name}</h4><Pill tone={status.tone}>{status.label}</Pill></div>
+                    {creative.reviewNote ? <p className="small" style={{ color: "var(--bad)" }}>{creative.reviewNote}</p> : null}
+                    <p className="small muted">Used in {used.length ? used.join(", ") : "no campaign yet"}</p>
+                  </div>
                 </div>
               );
             })}
           </div>
         ) : <Empty title="No creatives yet">You make the first one inside a campaign, or upload one here: type your name or add an image and see it on the pitch.</Empty>}
-      <div className="card">
-        <h3>Sizes</h3>
-        {ids.length ? null : <p className="muted">{catalogue.isPending ? "Loading the placements…" : "The placements are unavailable right now."}</p>}
-        <div className="tblwrap"><table>
-          <thead><tr><th>Placement</th><th>What we need</th></tr></thead>
-          <tbody>{ids.map((id) => { const copy = placementCopy(id); return copy.spec ? <tr key={id}><td><b>{copy.name}</b></td><td>{copy.spec}</td></tr> : null; })}</tbody>
-        </table></div>
+      <div className="card flush">
+        <div className="cardhead"><h3>Sizes</h3></div>
+        {ids.length ? (
+          <div className="tblwrap"><table className="fit">
+            <thead><tr><th scope="col">Placement</th><th scope="col">What we need</th></tr></thead>
+            <tbody>{ids.map((id) => { const copy = placementCopy(id); return copy.spec ? <tr key={id}><td className="nw"><b>{copy.name}</b></td><td>{copy.spec}</td></tr> : null; })}</tbody>
+          </table></div>
+        ) : <p className="muted cardfoot">{catalogue.isPending ? "Loading the placements…" : "The placements are unavailable right now."}</p>}
       </div>
       {uploading && aid ? <UploadDialog aid={aid} onClose={() => setUploading(false)} /> : null}
     </>

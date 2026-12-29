@@ -1,16 +1,18 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
+import { ChevronsUpDown, CircleCheck, Handshake, Image as ImageIcon, LayoutDashboard, Megaphone, Menu, Tag, Users, Wallet, X, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { adsApi, errorText, isAdsError } from "../api/adsApi";
 import { A, useAdsMemory, useAdsSite, useHref, useToast } from "../context";
 import { useCampaigns, useCatalogue, useProposals } from "../hooks";
-import { INDUSTRIES, can } from "../lib/copy";
+import { INDUSTRIES, ROLE_LABEL, can } from "../lib/copy";
 import { countries } from "../lib/countries";
 import { usd } from "../lib/format";
 import { normaliseLink } from "../lib/inputs";
 import { useAdsSession } from "../session";
+import { STADIUM_STILL } from "./Stage";
 import { TopUpProvider, useTopUp } from "./TopUp";
 import { ErrorNote, Loading } from "./ui";
 
@@ -26,14 +28,14 @@ function Wordmark({ to }: { to: string }) {
   const { staging } = useAdsSite();
   return (
     <A className="wordmark" to={to} aria-label="QuizBall Ads, home">
-      quizball <em>Ads</em>{staging ? <span className="tag o" style={{ marginLeft: 4 }}>Staging</span> : null}
+      quizball<em>Ads</em>{staging ? <span className="tag">Staging</span> : null}
     </A>
   );
 }
 
 const EXPLORE = [
   { to: "/placements", label: "Placements and prices" },
-  { to: "/how-we-count", label: "How we count" },
+  { to: "/how-we-count", label: "Measurement" },
   { to: "/custom", label: "Custom deals" },
 ];
 
@@ -43,16 +45,20 @@ export function PublicNav() {
   const signedIn = session.status !== "signed-out" && session.status !== "loading";
   return (
     <header className="wnav">
-      <Wordmark to="/" />
-      <span className="sp" style={{ flex: 1 }} />
-      <nav aria-label="QuizBall Ads">
-        <A to="/" aria-current={path === "/" ? "page" : undefined}>Overview</A>
-        {EXPLORE.map((item) => <A key={item.to} to={item.to} aria-current={path === item.to ? "page" : undefined}>{item.label}</A>)}
-        {signedIn ? null : <A to="/signin" aria-current={path === "/signin" ? "page" : undefined}>Sign in</A>}
-      </nav>
-      {signedIn
-        ? <A className="btn yellow sm" to="/app">Open the ads manager</A>
-        : <A className="btn yellow sm" to="/signin?mode=signup">Open your ad account</A>}
+      <div className="wrap">
+        <Wordmark to="/" />
+        <nav aria-label="QuizBall Ads">
+          {EXPLORE.map((item) => <A key={item.to} to={item.to} aria-current={path === item.to ? "page" : undefined}>{item.label}</A>)}
+        </nav>
+        <div className="acts">
+          {signedIn ? <A className="btn yellow" to="/app">Open Ads Manager</A> : (
+            <>
+              <A className="btn ghost" to="/signin">Sign in</A>
+              <A className="btn yellow" to="/signin?mode=signup">Open an account</A>
+            </>
+          )}
+        </div>
+      </div>
     </header>
   );
 }
@@ -60,8 +66,29 @@ export function PublicNav() {
 export function PublicFooter() {
   return (
     <footer className="foot">
-      <span>QuizBall Ads · sponsor placements in QuizBall, the football trivia game.</span>
-      <span><a href="mailto:nika@quizball.io">nika@quizball.io</a> · <a href="https://quizball.io" rel="noopener">quizball.io</a></span>
+      <div className="wrap">
+        <div className="cols">
+          <div>
+            <Wordmark to="/" />
+            <span style={{ maxWidth: "34ch" }}>Sponsor placements inside QuizBall, the football trivia game played in a 3D stadium.</span>
+          </div>
+          <div>
+            <b>Product</b>
+            {EXPLORE.map((item) => <A key={item.to} to={item.to}>{item.label}</A>)}
+          </div>
+          <div>
+            <b>Your account</b>
+            <A to="/signin?mode=signup">Open an account</A>
+            <A to="/signin">Sign in</A>
+          </div>
+          <div>
+            <b>Contact</b>
+            <a href="mailto:nika@quizball.io">nika@quizball.io</a>
+            <a href="https://quizball.io" rel="noopener">Play the game</a>
+          </div>
+        </div>
+        <div className="legal"><span>QuizBall Ads</span><span>Prices in US dollars. Traffic from QuizBall&apos;s own web analytics, bots removed.</span></div>
+      </div>
     </footer>
   );
 }
@@ -71,10 +98,38 @@ export function PublicShell({ children }: { children: ReactNode }) {
   return <><PublicNav /><main id="main">{children}</main><PublicFooter /></>;
 }
 
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase() || "Q";
+
+/** Which ad account is open, and, for somebody with several, the way to another one. */
+function AccountCard() {
+  const session = useAdsSession();
+  const role = session.account?.role ?? "viewer";
+  const advertiser = session.account?.advertiser;
+  if (!advertiser) return null;
+  const several = session.advertisers.length > 1;
+  return (
+    <div className="acct">
+      <span className="mono" aria-hidden="true">{initials(advertiser.name)}</span>
+      <div><b>{advertiser.name}</b><span>{ROLE_LABEL[role]}</span></div>
+      {several ? (
+        <>
+          <ChevronsUpDown size={16} aria-hidden="true" />
+          <select aria-label="Ad account" value={advertiser.id} onChange={(event) => session.selectAdvertiser(event.target.value)}>
+            {session.advertisers.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 function SideNav() {
   const session = useAdsSession();
   const path = useSitePath();
   const openTopUp = useTopUp();
+  // The path the menu was opened on: going anywhere else closes it (phones and tablets only).
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === path;
   const aid = session.account?.advertiser.id;
   const campaigns = useCampaigns(aid);
   const proposals = useProposals(aid);
@@ -83,58 +138,59 @@ function SideNav() {
   const wallet = session.account?.wallet;
   const role = session.account?.role ?? "viewer";
 
-  const item = (to: string, label: string, badge = 0, match?: (current: string) => boolean) => {
+  const item = (to: string, label: string, Icon: LucideIcon, badge = 0, match?: (current: string) => boolean) => {
     const current = match ? match(path) : path === to;
     return (
       <A className="nav" to={to} aria-current={current ? "page" : undefined}>
-        {label}{badge ? <span className="n" aria-label={`${badge} waiting`}>{badge}</span> : null}
+        <Icon aria-hidden="true" />{label}{badge ? <span className="n" aria-label={`${badge} waiting`}>{badge}</span> : null}
       </A>
     );
   };
 
   return (
-    <aside className="side">
-      <Wordmark to="/app" />
-      <nav className="sidenav" aria-label="Ads manager">
-        {item("/app", "Overview")}
-        {item("/app/campaigns", "Campaigns", rejected, (current) => current.startsWith("/app/campaigns"))}
-        {item("/app/creatives", "Creatives")}
-        <div className="sep">Explore</div>
-        {item("/placements", "Placements and prices")}
-        {item("/how-we-count", "How we count")}
-        {item("/custom", "Custom deals", waiting)}
-        <div className="sep">Account</div>
-        {item("/app/billing", "Billing and credits")}
-        {item("/app/team", "Team")}
-      </nav>
-      <div className="who">
-        {session.advertisers.length > 1 ? (
-          <label className="f">Ad account
-            <select className="in" value={session.account?.advertiser.id ?? ""} onChange={(event) => session.selectAdvertiser(event.target.value)}>
-              {session.advertisers.map((advertiser) => <option key={advertiser.id} value={advertiser.id}>{advertiser.name}</option>)}
-            </select>
-          </label>
-        ) : null}
-        <span className="email" title={session.user?.email}>{session.user?.email}</span>
-        <button type="button" className="linkbtn" onClick={() => void session.signOut()}>Sign out</button>
+    <aside className={`side${open ? " open" : ""}`}>
+      <div className="sidetop">
+        <Wordmark to="/app" />
+        <button type="button" className="btn sm menubtn" aria-expanded={open} aria-controls="ads-menu" onClick={() => setOpenOn(open ? null : path)}>
+          {open ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}Menu
+        </button>
       </div>
-      {wallet ? (
-        <div className="wallet">
-          <span>Balance</span>
-          <b className="num">{usd(wallet.cashCents + wallet.creditCents)}</b>
-          <div className="small">
-            {wallet.creditCents ? `${usd(wallet.creditCents)} of it is ad credit`
-              : session.account?.pendingPilotCreditCents ? `${usd(session.account.pendingPilotCreditCents)} pilot credit arriving after the business check`
-              : "No ad credit"}
+      <div className="sidebody" id="ads-menu">
+        <AccountCard />
+        <nav className="sidenav" aria-label="Ads manager">
+          {item("/app", "Overview", LayoutDashboard)}
+          {item("/app/campaigns", "Campaigns", Megaphone, rejected, (current) => current.startsWith("/app/campaigns"))}
+          {item("/app/creatives", "Creatives", ImageIcon)}
+          {item("/app/billing", "Billing", Wallet)}
+          {item("/app/team", "Team", Users)}
+          <div className="sep">Plan</div>
+          {item("/placements", "Placements and prices", Tag)}
+          {item("/custom", "Custom deals", Handshake, waiting)}
+          {item("/how-we-count", "Measurement", CircleCheck)}
+        </nav>
+        {wallet ? (
+          <div className="wallet">
+            <div className="line">
+              <div><span>Balance</span><b className="num">{usd(wallet.cashCents + wallet.creditCents)}</b></div>
+              {can.billing(role) ? <button type="button" className="btn sm" onClick={() => openTopUp()}>Add funds</button> : null}
+            </div>
+            <div className="small">
+              {wallet.creditCents ? `${usd(wallet.creditCents)} of it is ad credit`
+                : session.account?.pendingPilotCreditCents ? `${usd(session.account.pendingPilotCreditCents)} pilot credit arriving after the business check`
+                : "No ad credit"}
+            </div>
           </div>
-          {can.billing(role) ? <button type="button" className="btn sm yellow" style={{ marginTop: 8, width: "100%" }} onClick={() => openTopUp()}>Add funds</button> : null}
+        ) : null}
+        <div className="who">
+          <span className="email" title={session.user?.email}>{session.user?.email}</span>
+          <button type="button" className="linkbtn" onClick={() => void session.signOut()}>Sign out</button>
         </div>
-      ) : null}
+      </div>
     </aside>
   );
 }
 
-/** The signed-in frame: navy side bar, light working surface. */
+/** The signed-in frame: white side bar, light working surface. */
 export function AppShell({ children }: { children: ReactNode }) {
   const session = useAdsSession();
   return (
@@ -156,13 +212,26 @@ export function AppShell({ children }: { children: ReactNode }) {
 export function SiteFrame({ children }: { children: ReactNode }) {
   const session = useAdsSession();
   if (session.status === "ready") return <AppShell>{children}</AppShell>;
-  return <PublicShell><section className="band page">{children}</section></PublicShell>;
+  return <PublicShell><div className="wrap page">{children}</div></PublicShell>;
 }
 
-function Centered({ children }: { children: ReactNode }) {
+/** Signing in, joining and opening an account: the form on one side, the stadium on the other. */
+export function Gate({ children }: { children: ReactNode }) {
   return (
     <div className="gate">
-      <header className="wnav"><Wordmark to="/" /></header>
+      <header className="gateside">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small local still behind the sign-in form */}
+        <img src={STADIUM_STILL} alt="" />
+        <Wordmark to="/" />
+        <div className="pitchline">
+          <p className="say">Put your brand pitchside.</p>
+          <ul>
+            <li>Public prices per 1,000 viewable impressions</li>
+            <li>Pay only for impressions that were counted</li>
+            <li>Every creative checked by a person</li>
+          </ul>
+        </div>
+      </header>
       <main className="gatebody" id="main">{children}</main>
     </div>
   );
@@ -180,19 +249,19 @@ export function AppGate({ children }: { children: ReactNode }) {
   }, [session.status, router, href, path]);
 
   if (session.status === "ready") return <AppShell>{children}</AppShell>;
-  if (session.status === "needs-account") return <Centered><OpenAccountForm /></Centered>;
+  if (session.status === "needs-account") return <Gate><OpenAccountForm /></Gate>;
   if (session.status === "error") {
     return (
-      <Centered>
-        <div className="card stack" style={{ maxWidth: 520 }}>
+      <Gate>
+        <div className="stack account">
           <h2>We cannot load your account</h2>
           <ErrorNote onRetry={session.retry}>{errorText(session.error, "QuizBall Ads is not answering right now. Your campaigns keep running; try again in a moment.")}</ErrorNote>
           <div><button type="button" className="btn ghost" onClick={() => void session.signOut()}>Sign out</button></div>
         </div>
-      </Centered>
+      </Gate>
     );
   }
-  return <Centered><div style={{ width: "min(520px, 100%)" }}><Loading label="Opening your ad account…" /></div></Centered>;
+  return <Gate><div className="account"><Loading label="Opening your ad account…" /></div></Gate>;
 }
 
 /** "Open your ad account": the one form between signing in and the tool. */
@@ -236,9 +305,9 @@ export function OpenAccountForm() {
   const validDays = catalogue.data?.credits.validDays;
 
   return (
-    <form className="card stack account" onSubmit={(event) => { event.preventDefault(); if (!blocked && !link.error && !create.isPending) create.mutate(); }}>
+    <form className="stack account" onSubmit={(event) => { event.preventDefault(); if (!blocked && !link.error && !create.isPending) create.mutate(); }}>
       <h2>Open your ad account</h2>
-      <p className="muted">Two minutes. No card needed to look round, build a campaign and see its estimate. Later you pay from a prepaid balance, only for viewable impressions that were counted.</p>
+      <p className="muted">It takes about two minutes and needs no card. You can plan a campaign and see its forecast before you add funds.</p>
       <label className="f">Company
         <input className="in" required maxLength={120} autoComplete="organization" value={companyValue} onChange={(event) => { setTouched(true); setName(event.target.value); }} />
       </label>
@@ -249,7 +318,7 @@ export function OpenAccountForm() {
             {allCountries.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
           </select>
         </label>
-        <label className="f grow">What you sell
+        <label className="f grow">Industry
           <select className="in" value={industry} onChange={(event) => { setIndustry(event.target.value); create.reset(); }}>
             {INDUSTRIES.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
@@ -268,7 +337,7 @@ export function OpenAccountForm() {
       </div>
       {create.error && !blockedByServer ? <div className="note bad" role="alert">{errorText(create.error, "The account could not be created. Try again.")}</div> : null}
       <div className="row">
-        <button className="btn primary" disabled={!!blocked || !!link.error || create.isPending}>{create.isPending ? "Creating…" : "Create account"}</button>
+        <button className="btn primary lg" disabled={!!blocked || !!link.error || create.isPending}>{create.isPending ? "Creating…" : "Create account"}</button>
         {blocked ? <A className="btn" to="/custom">Talk to us</A> : null}
       </div>
       <p className="small muted">Signed in as {session.user?.email}. <button type="button" className="linkbtn dark" onClick={() => void session.signOut()}>Use another account</button></p>

@@ -1,18 +1,19 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import { useEffect } from "react";
-import type { Catalogue } from "../api/adsTypes";
+import type { Catalogue, Traffic } from "../api/adsTypes";
 import { A, useAdsMemory, type InviteMemo } from "../context";
 import { useCatalogue } from "../hooks";
-import { fromCpm, impressionsFor, lowestCpm } from "../lib/budget";
-import { compactMillions, dayLabel, dayYearLabel, num, sig, usd } from "../lib/format";
+import { impressionsFor, lowestCpm } from "../lib/budget";
+import { compactMillions, dayYearLabel, num, sig, usd } from "../lib/format";
 import { useAdsSession } from "../session";
 import { ImagePicker, Swatches, withColor } from "../components/BrandFields";
 import { BudgetCalculator } from "../components/BudgetCalculator";
 import { OfferGrid, allOffers } from "../components/Placements";
 import { PublicShell } from "../components/Shell";
 import { StageBox } from "../components/Stage";
-import { AreaChart, Bars, NumbersUnavailable } from "../components/ui";
+import { AreaChart, Kpi, Meter, NumbersUnavailable, Pill, Share } from "../components/ui";
 
 type Props = {
   catalogue: Catalogue | null;
@@ -22,12 +23,94 @@ type Props = {
   inviteProblem?: "unknown" | "unavailable" | null;
 };
 
-const HOW = [
-  ["Plan", "Choose placements, countries and dates, and set one budget. The estimate updates as you go."],
-  ["Create", "Type your name or upload a logo and see it in a real match before you pay."],
-  ["We check it", "A person reviews every creative within one working day. A refusal returns the whole budget."],
-  ["Watch it run", "Budget spent, people reached and viewable impressions, by day, country, game and device. What is not spent comes back."],
+const SAFETY = [
+  ["A person checks every creative", "Within one working day, with a reason if the answer is no. A refusal returns the whole budget."],
+  ["Categories we refuse", "No betting, alcohol, tobacco, vaping, crypto or political advertising beside your brand."],
+  ["Nothing interrupts the game", "No pop-ups and no video breaks. Your brand is part of the stadium people came to play in."],
+  ["No personal profiles", "Targeting is by country and dates. No interests, no retargeting, no profiles of the people who play."],
 ];
+
+/** An example campaign, so a visitor can see the report before running one. Every figure adds up; the page says it is an example. */
+const EXAMPLE = {
+  daily: [1310, 1390, 1280, 1420, 1510, 1580, 1490, 1350, 1410, 1380, 1460, 1540, 1530, 1450],
+  countries: [
+    { name: "Türkiye", impressions: 9_400, spentCents: 22_560 },
+    { name: "Brazil", impressions: 6_500, spentCents: 9_100 },
+    { name: "Germany", impressions: 4_200, spentCents: 13_440 },
+  ],
+  budgetCents: 50_000,
+  people: 6_380,
+};
+const EXAMPLE_IMPRESSIONS = EXAMPLE.countries.reduce((sum, row) => sum + row.impressions, 0);
+const EXAMPLE_SPENT = EXAMPLE.countries.reduce((sum, row) => sum + row.spentCents, 0);
+
+function ReportSample() {
+  return (
+    <div className="sample">
+      <header>
+        <div className="row" style={{ gap: 16 }}><h3>Spring launch</h3><Pill tone="good">Running</Pill></div>
+        <span className="tag">Example data</span>
+      </header>
+      <div className="sbody">
+        <div className="kpis">
+          <Kpi label="Budget spent" value={usd(EXAMPLE_SPENT)} hint={`of ${usd(EXAMPLE.budgetCents)}`} />
+          <Kpi label="Viewable impressions" value={num(EXAMPLE_IMPRESSIONS)} hint="the only thing charged" />
+          <Kpi label="People reached" value={num(EXAMPLE.people)} hint={`seen ${(EXAMPLE_IMPRESSIONS / EXAMPLE.people).toFixed(1)} times each`} />
+          <Kpi label="Price per 1,000" value={usd((EXAMPLE_SPENT * 1000) / EXAMPLE_IMPRESSIONS)} hint="average, all countries" />
+        </div>
+        <Meter share={EXAMPLE_SPENT / EXAMPLE.budgetCents} label="Example: share of the budget spent" />
+        <AreaChart rows={EXAMPLE.daily.map((value, index) => ({ date: `2026-03-${String(index + 2).padStart(2, "0")}`, value }))} label="Example: viewable impressions a day" unit="viewable impressions" height={200} />
+      </div>
+      <div className="tblwrap"><table className="fit">
+        <thead><tr><th scope="col">Country</th><th scope="col" className="r">Viewable impressions</th><th scope="col" className="r">Spent</th><th scope="col">Share</th></tr></thead>
+        <tbody>
+          {EXAMPLE.countries.map((row) => (
+            <tr key={row.name}>
+              <th scope="row">{row.name}</th><td className="r">{num(row.impressions)}</td><td className="r">{usd(row.spentCents)}</td>
+              <td className="sharecell"><Share share={row.impressions / EXAMPLE_IMPRESSIONS} max={EXAMPLE.countries[0].impressions / EXAMPLE_IMPRESSIONS} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table></div>
+    </div>
+  );
+}
+
+function Audience({ traffic }: { traffic: Traffic }) {
+  const countries = traffic.countries.filter((country) => country.market !== "row").sort((a, b) => b.visitors30 - a.visitors30).slice(0, 8);
+  const others = traffic.countries.find((country) => country.market === "row");
+  const whole = traffic.visitors30;
+  const top = countries[0]?.visitors30 ?? 0;
+  return (
+    <div className="audience">
+      <div className="card chartcard">
+        <div className="kpis">
+          <Kpi label="Unique visitors a day" value={num(traffic.perDay)} hint="last week, on average" />
+          <Kpi label="Unique visitors" value={num(traffic.visitors7)} hint="last week" />
+          <Kpi label="Pages per visitor" value={traffic.visitors7 ? (traffic.views7 / traffic.visitors7).toFixed(1) : "–"} hint="last week" />
+        </div>
+        {traffic.daily.length ? <AreaChart rows={traffic.daily.map((day) => ({ date: day.date, value: day.visitors }))} label="Unique visitors a day" unit="visitors" height={270} /> : null}
+      </div>
+      {countries.length ? (
+        <div className="card flush">
+          <div className="tblwrap"><table className="fit">
+            <caption className="sr-only">Unique visitors by country, last 30 days</caption>
+            <thead><tr><th scope="col">Country</th><th scope="col" className="r">Visitors, 30 days</th><th scope="col">Share of all</th></tr></thead>
+            <tbody>
+              {countries.map((country) => (
+                <tr key={country.name}>
+                  <th scope="row">{country.name}</th><td className="r">{num(country.visitors30)}</td>
+                  <td className="sharecell"><Share share={whole ? country.visitors30 / whole : 0} max={whole ? top / whole : 0} /></td>
+                </tr>
+              ))}
+              {others ? <tr><th scope="row" className="muted">Other countries</th><td className="r">{num(others.visitors30)}</td><td className="muted r">{whole ? `${Math.round((others.visitors30 / whole) * 100)}%` : ""}</td></tr> : null}
+            </tbody>
+          </table></div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 export function HomeScreen({ catalogue: initial, invite = null, inviteProblem = null }: Props) {
   const { data } = useCatalogue(initial);
@@ -46,142 +129,155 @@ export function HomeScreen({ catalogue: initial, invite = null, inviteProblem = 
 
   const traffic = catalogue?.traffic ?? null;
   const boards = catalogue?.placements.find((placement) => placement.kind === "board") ?? null;
-  const boardFrom = boards ? fromCpm(boards) : null;
   const anyFrom = lowestCpm(catalogue);
   const stadiumMatches = boards ? Object.values(boards.weeklyImpressions).reduce((sum, value) => sum + value, 0) : 0;
   const market = catalogue?.markets.find((item) => item.code === invite?.market) ?? null;
   const credit = invite?.creditCents ?? catalogue?.credits.pilotDefaultCents ?? 0;
   const marketCpm = market && boards ? boards.cpmCents[market.code] : undefined;
   const creditBuys = marketCpm && credit ? impressionsFor(credit, marketCpm) : 0;
-  const countries = (traffic?.countries ?? []).filter((country) => country.market !== "row").sort((a, b) => b.visitors30 - a.visitors30).slice(0, 9);
-  const others = traffic?.countries.find((country) => country.market === "row");
   const pricing = catalogue?.pricing;
   const cta = signedIn ? "/app" : "/signin?mode=signup";
+  const ctaLabel = signedIn ? "Open Ads Manager" : "Open an account";
+  const process = [
+    ["Day one", "Plan and submit", "Choose placements, countries and dates, set one budget and see the forecast. Your creative is a name or a logo."],
+    ["Within one working day", "We check it", "A person reviews the creative. If something has to change, you hear what and why."],
+    [pricing?.leadDays ? `From ${pricing.leadDays} days after you submit` : "On your first day", "It runs", "The budget is spread evenly over your dates. Pause or stop whenever you need to."],
+    ["The day after it ends", "It settles", "You keep the full report, and whatever was not spent is back in your balance."],
+  ];
 
   return (
     <PublicShell>
-      <section className="hero">
-        <div className="stack" style={{ gap: 16 }}>
-          {invite ? <span className="tag y" style={{ alignSelf: "flex-start" }}>Prepared for {invite.company}</span> : null}
-          <h1>
-            Put <b>{(shownBrand.text || "your brand").toUpperCase()}</b> on the boards of a football game
-            {traffic ? <> with {num(traffic.visitors30)} visitors in the last 30 days.</> : <> played in a 3D stadium.</>}
-          </h1>
-          <p className="lead">
-            QuizBall is a football trivia game played in a 3D stadium. Set a budget, choose countries and dates, and pay only for viewable impressions
-            {anyFrom !== null ? <>, from {usd(anyFrom)} per 1,000</> : null}. Type your name and look right.
-          </p>
-          <div className="try">
-            <div className="row">
-              <label className="f grow">Brand name
-                <input className="in" maxLength={18} value={shownBrand.text} onChange={(event) => setBrand({ ...shownBrand, text: event.target.value })} />
-              </label>
-              <label className="f grow">Second panel (optional)
-                <input className="in" maxLength={26} value={shownBrand.line} onChange={(event) => setBrand({ ...shownBrand, line: event.target.value })} />
-              </label>
+      <section className="hero onnavy">
+        <div className="wrap">
+          <div className="herohead">
+            <div>
+              {invite ? <span className="tag">Prepared for {invite.company}</span> : null}
+              <h1>Put {shownBrand.text.trim() || "your brand"} pitchside.</h1>
             </div>
-            <div className="row between">
-              <Swatches value={shownBrand.bg} onPick={(bg) => setBrand(withColor(shownBrand, bg))} />
-              <ImagePicker creative={shownBrand} onChange={setBrand} addLabel="Upload a logo" changeLabel="Change logo" dark />
+            <div>
+              <p className="lead">
+                QuizBall is a football trivia game played in a live 3D stadium. Book the boards by country and date, and pay only for viewable impressions
+                {anyFrom !== null ? <>, from {usd(anyFrom)} per 1,000</> : null}.
+              </p>
+              <div className="row">
+                <A className="btn yellow lg" to={cta}>{ctaLabel}</A>
+                <A className="btn onink lg" to="/custom">Talk to us</A>
+              </div>
+              {market && marketCpm ? (
+                <p className="fine">
+                  {market.name}: the stadium boards are {usd(marketCpm)} per 1,000 viewable impressions.
+                  {creditBuys ? ` Your ${usd(credit)} credit buys about ${num(sig(creditBuys))} of them (an estimate).` : ""}
+                </p>
+              ) : !signedIn && credit ? <p className="fine">New accounts get {usd(credit)} of ad credit after a business check.</p> : null}
+              {inviteProblem === "unknown" ? <p className="fine alert" role="status">This invite link is not in use any more. You can still open an account.</p> : null}
+              {inviteProblem === "unavailable" ? <p className="fine alert" role="status">We could not read your invite just now. Reload this page before you open your account, so the credit that comes with the invite is attached to it.</p> : null}
             </div>
           </div>
-          <div className="row">
-            <A className="btn yellow lg" to={cta}>
-              {signedIn ? "Open the ads manager" : <>Open your ad account{credit ? ` · ${usd(credit)} credit inside` : ""}</>}
-            </A>
-            <A className="btn ghost onink" to="/custom">Talk to us about a custom deal</A>
+          <StageBox hero scenes={["k-goal", "sky", "k-q", "ttt", "m-goal", "m-q"]} creative={shownBrand} />
+          <div className="dock">
+            <label className="f">Brand name
+              <input className="in" maxLength={18} placeholder="Type it and look up" value={shownBrand.text} onChange={(event) => setBrand({ ...shownBrand, text: event.target.value })} />
+            </label>
+            <label className="f">Second panel (optional)
+              <input className="in" maxLength={26} placeholder="A slogan or an address" value={shownBrand.line} onChange={(event) => setBrand({ ...shownBrand, line: event.target.value })} />
+            </label>
+            <div className="colour"><span className="f">Board colour</span><Swatches value={shownBrand.bg} onPick={(bg) => setBrand(withColor(shownBrand, bg))} /></div>
+            <ImagePicker creative={shownBrand} onChange={setBrand} addLabel="Upload a logo" changeLabel="Change logo" dark />
           </div>
-          {market && marketCpm ? (
-            <p className="small" style={{ color: "#9aa6cc" }}>
-              {market.name}: the stadium boards are {usd(marketCpm)} per 1,000 viewable impressions.
-              {creditBuys ? ` Your ${usd(credit)} credit buys about ${num(sig(creditBuys))} of them (an estimate).` : ""}
+          {traffic ? (
+            <dl className="figures">
+              <div><dt>unique visitors in the last 30 days</dt><dd>{num(traffic.visitors30)}</dd></div>
+              <div><dt>page views in the last 30 days</dt><dd>{compactMillions(traffic.views30)}</dd></div>
+              {stadiumMatches ? <div><dt>matches in the stadium last week</dt><dd>{num(stadiumMatches)}</dd></div> : null}
+              <div><dt>languages</dt><dd>12</dd></div>
+            </dl>
+          ) : <div style={{ height: 56 }} />}
+        </div>
+      </section>
+
+      <section className="sect">
+        <div className="wrap">
+          <div className="secthead">
+            <h2 className="display">Who sees your brand</h2>
+            <p>
+              Traffic on quizball.io from our own web analytics, with bots removed.
+              {traffic?.asOf ? <> 30 days to {dayYearLabel(traffic.asOf)}.</> : null}
             </p>
-          ) : null}
-          {inviteProblem === "unknown" ? <p className="small" style={{ color: "#ffd9a8" }} role="status">This invite link is not in use any more. You can still open an account below.</p> : null}
-          {inviteProblem === "unavailable" ? <p className="small" style={{ color: "#ffd9a8" }} role="status">We could not read your invite just now. Reload this page before you open your account, so the credit that comes with the invite is attached to it.</p> : null}
+          </div>
+          {traffic ? <Audience traffic={traffic} /> : <NumbersUnavailable />}
         </div>
-        <StageBox scenes={["k-goal", "sky", "k-q", "ttt", "m-goal", "m-q"]} creative={shownBrand} dark />
       </section>
 
-      <div className="ticker" aria-hidden="true"><div>
-        {[0, 1].map((copy) => (
-          <span key={copy} style={{ marginRight: 0 }}>
-            {traffic ? <><span><b>{num(traffic.visitors30)}</b> unique visitors in 30 days</span><span><b>{num(traffic.views30)}</b> page views</span></> : null}
-            {stadiumMatches ? <span><b>{num(stadiumMatches)}</b> stadium matches last week</span> : null}
-            <span><b>12</b> languages</span>
-            <span>No pop-ups <b>·</b> no video breaks <b>·</b> no ranked questions for sale</span>
-            <span>Counted in line with the <b>IAB in-game guidelines</b></span>
-          </span>
-        ))}
-      </div></div>
+      <section className="sect alt">
+        <div className="wrap">
+          <div className="secthead">
+            <h2 className="display">Where your brand appears</h2>
+            <p>Book one placement or several under one budget. Prices are per 1,000 viewable impressions and depend on the country. <A className="more" to="/placements">Full price list</A></p>
+          </div>
+          <OfferGrid lead catalogue={catalogue} offers={allOffers(catalogue)} />
+        </div>
+      </section>
 
-      <section className="band">
-        <h2>Traffic</h2>
-        <p className="sub">
-          Unique visitors and page views on quizball.io, from QuizBall&apos;s own web analytics with bots removed. Registered accounts play no part in these numbers.
-          {traffic?.asOf ? <> 30 days to {dayYearLabel(traffic.asOf)}.</> : null}
-        </p>
-        {traffic ? (
-          <div className="grid g2">
-            <div className="stack" style={{ gap: 16 }}>
-              <div className="facts" style={{ alignSelf: "stretch" }}>
-                <div className="kpi"><b>{num(traffic.visitors30)}</b><span>unique visitors, 30 days</span></div>
-                <div className="kpi"><b>{num(traffic.visitors7)}</b><span>unique visitors, 7 days</span></div>
-                <div className="kpi"><b>{num(traffic.perDay)}</b><span>visitors a day, last week</span></div>
-                <div className="kpi"><b>{compactMillions(traffic.views30)}</b><span>page views, 30 days</span></div>
-                <div className="kpi"><b>{num(traffic.views7)}</b><span>page views, 7 days</span></div>
-                <div className="kpi"><b>{traffic.visitors7 ? (traffic.views7 / traffic.visitors7).toFixed(1) : "–"}</b><span>page views per visitor, 7 days</span></div>
-              </div>
-              <div className="card">
-                <h3>Unique visitors a day{traffic.daily.length ? `, ${dayLabel(traffic.daily[0].date)} to ${dayLabel(traffic.daily[traffic.daily.length - 1].date)}` : ""}</h3>
-                <AreaChart rows={traffic.daily.map((day) => ({ date: day.date, value: day.visitors }))} label="Unique visitors a day" unit="visitors" />
-                {stadiumMatches ? <p className="small muted" style={{ marginTop: 8 }}>{num(stadiumMatches)} matches were played on a stadium stage with boards last week.</p> : null}
-              </div>
-            </div>
-            <div className="card">
-              <h3>Unique visitors by country, 30 days</h3>
-              <Bars rows={countries.map((country) => ({ key: country.name, value: country.visitors30 }))} />
-              {others ? <p className="small muted" style={{ marginTop: 10 }}>{num(others.visitors30)} more visitors came from other countries.</p> : null}
+      <section className="sect">
+        <div className="wrap proof">
+          <div>
+            <h2 className="display">Numbers that hold up in a meeting</h2>
+            <div className="points">
+              <div className="point"><b>A strict definition of “seen”</b><p>At least half of your creative on screen for one continuous second, in line with the IAB and MRC in-game guidelines.</p></div>
+              <div className="point"><b>Broken down the way you plan</b><p>By day, country, placement, game and device, with the spend next to every line and a CSV to download.</p></div>
+              <div className="point"><b>What we cannot measure yet, we say</b><p>The full rule is public, known gaps included. <A to="/how-we-count">Read how we measure</A></p></div>
             </div>
           </div>
-        ) : <NumbersUnavailable />}
-      </section>
-
-      <section className="band alt">
-        <h2>Prices</h2>
-        <p className="sub">
-          One public price per 1,000 viewable impressions for each placement and country
-          {anyFrom !== null ? <>, from {usd(anyFrom)}</> : null}{boardFrom !== null ? <>; the stadium boards from {usd(boardFrom)}</> : null}. No weekly fees, no minimum per country.
-        </p>
-        {catalogue ? (
-          <div className="grid g2 top">
-            <ul className="list pricepoints">
-              <li><span><b>You set one budget.</b> {pricing?.minBudgetCents ? <>From {usd(pricing.minBudgetCents)}. </> : null}It is held when you submit and spread evenly over your dates{pricing?.minDays && pricing?.maxDays ? <>, {pricing.minDays} to {pricing.maxDays} days</> : null}.</span></li>
-              <li><span><b>You pay only for impressions that were counted.</b> A viewable impression is at least half of your creative on screen for one continuous second. <A to="/how-we-count">The full rule</A></span></li>
-              <li><span><b>Unspent budget goes back to your balance</b> when the campaign ends. If a country has less audience than your budget could use, the builder tells you before you pay.</span></li>
-              <li><span><b>The price is fixed when you submit.</b> A later change to the price list never touches a submitted campaign. <A to="/placements">See every price</A></span></li>
-            </ul>
-            <BudgetCalculator catalogue={catalogue} market={market?.code} />
-          </div>
-        ) : <NumbersUnavailable />}
-      </section>
-
-      <section className="band">
-        <h2>What you can book</h2>
-        <p className="sub">Placements you can book yourself in a few minutes, and some we build with you. Every price is public and every placement says how it is counted.</p>
-        <OfferGrid catalogue={catalogue} offers={allOffers(catalogue)} />
-      </section>
-
-      <section className="band alt">
-        <h2>How it works</h2>
-        <div className="grid g4" style={{ marginTop: 14 }}>
-          {HOW.map(([title, text], index) => (
-            <div className="card" key={title}><span className="eyebrow">Step {index + 1}</span><h3 style={{ margin: "6px 0" }}>{title}</h3><p className="muted">{text}</p></div>
-          ))}
+          <ReportSample />
         </div>
-        <div className="row" style={{ marginTop: 22 }}>
-          <A className="btn primary lg" to={cta}>{signedIn ? "Open the ads manager" : "Open your ad account"}</A>
-          <A className="btn" to="/how-we-count">Read how we count</A>
+      </section>
+
+      <section className="sect alt">
+        <div className="wrap">
+          <div className="secthead">
+            <h2 className="display">What a budget buys</h2>
+            <p>One public price per 1,000 viewable impressions for each placement and country. No weekly fees and no minimum per country.</p>
+          </div>
+          {catalogue ? (
+            <>
+              <BudgetCalculator catalogue={catalogue} market={market?.code} />
+              <div className="terms3">
+                <div className="point"><b>You set the most it can cost</b><p>{pricing?.minBudgetCents ? <>Budgets start at {usd(pricing.minBudgetCents)}. </> : null}The budget is held when you submit and never exceeded.</p></div>
+                <div className="point"><b>Unspent budget comes back</b><p>If the audience is smaller than your budget could use, the rest returns to your balance when the campaign ends.</p></div>
+                <div className="point"><b>The price is fixed when you submit</b><p>A later change to the price list never touches a campaign you have already submitted.</p></div>
+              </div>
+            </>
+          ) : <NumbersUnavailable />}
+        </div>
+      </section>
+
+      <section className="sect">
+        <div className="wrap">
+          <div className="secthead">
+            <h2 className="display">Brand safety, in writing</h2>
+            <p>The same rules for every advertiser, written down before you pay. <A className="more" to="/how-we-count">All the rules</A></p>
+          </div>
+          <div className="safety">{SAFETY.map(([title, text]) => <div key={title}><h3>{title}</h3><p>{text}</p></div>)}</div>
+        </div>
+      </section>
+
+      <section className="sect tight">
+        <div className="wrap">
+          <div className="secthead"><h2 className="display">From plan to report</h2></div>
+          <ol className="process">{process.map(([when, title, text]) => <li key={title}><span>{when}</span><h3>{title}</h3><p>{text}</p></li>)}</ol>
+        </div>
+      </section>
+
+      <section className="closing onnavy">
+        <div className="wrap">
+          <h2 className="display">Plan a campaign and see its forecast before you pay.</h2>
+          <div>
+            <p>Opening an account takes about two minutes and needs no card. For a cup, a season or anything bigger, talk to us directly.</p>
+            <div className="row">
+              <A className="btn yellow lg" to={cta}>{ctaLabel} <ArrowRight size={17} aria-hidden="true" /></A>
+              <A className="btn onink lg" to="/custom">Talk to us</A>
+            </div>
+          </div>
         </div>
       </section>
     </PublicShell>

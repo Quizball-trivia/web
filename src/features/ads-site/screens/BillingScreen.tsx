@@ -11,7 +11,7 @@ import { can, ledgerText } from "../lib/copy";
 import { dayLabel, dayYearLabel, signedUsd, usd } from "../lib/format";
 import { useAdsSession } from "../session";
 import { useTopUp } from "../components/TopUp";
-import { ErrorNote, Loading, Pill } from "../components/ui";
+import { ErrorNote, Kpi, Loading, Pill } from "../components/ui";
 
 function InvoiceDetails() {
   const session = useAdsSession();
@@ -125,7 +125,7 @@ export function BillingScreen() {
   return (
     <>
       <header>
-        <div><h2>Billing and credits</h2><p>You pay from a balance. A campaign&apos;s budget is held when you submit. It is spent only on viewable impressions that were counted, and what is not spent returns here when the campaign ends. A campaign we do not approve gets its whole budget back.</p></div>
+        <div><h2>Billing</h2><p>A campaign&apos;s budget is held from your balance when you submit. What is not spent on counted impressions comes back here.</p></div>
         {can.billing(role) ? <button type="button" className="btn primary" onClick={() => openTopUp()}>Add funds</button> : null}
       </header>
 
@@ -134,34 +134,28 @@ export function BillingScreen() {
       {cardReturn?.state === "slow" ? <div className="note warn" role="status">Your payment went through, but it has not reached your balance yet. This can take a few minutes: reload this page shortly. If it is still missing after ten minutes, write to <a href="mailto:nika@quizball.io">nika@quizball.io</a>.</div> : null}
       {cardReturn?.state === "cancelled" ? <div className="note" role="status">The card payment was not completed. Nothing was charged.</div> : null}
 
-      <div className="grid g3">
-        <div className="card kpi"><span>Cash balance</span><b>{usd(wallet.cashCents)}</b><small>Refundable on request</small></div>
-        <div className="card kpi">
-          <span>Ad credit</span><b>{usd(wallet.creditCents)}</b>
-          <small>
-            {wallet.creditCents ? `${wallet.creditExpiresOn ? `Use it by ${dayYearLabel(wallet.creditExpiresOn)}. ` : ""}Spent before cash.`
+      <div className="card">
+        <div className="kpis">
+          <Kpi label="Cash balance" value={usd(wallet.cashCents)} hint="Refundable on request" />
+          <Kpi
+            label="Ad credit" value={usd(wallet.creditCents)}
+            hint={wallet.creditCents ? `${wallet.creditExpiresOn ? `Use it by ${dayYearLabel(wallet.creditExpiresOn)}. ` : ""}Spent before cash.`
               : arriving ? <><b>{usd(arriving)} pilot credit</b> arriving after the business check, usually the same working day</>
               : verified ? "None right now" : "We are checking your business, usually the same working day"}
-          </small>
-        </div>
-        <div className="card stack" style={{ gap: 8 }}>
-          <span className="eyebrow">First top-up offer</span>
-          {wallet.matchUsedCents > 0 ? (
-            <><p>Used: we matched <b>{usd(wallet.matchUsedCents)}</b> on your first top-up.</p><div className="meter good" role="img" aria-label="First top-up offer used"><i style={{ width: "100%" }} /></div></>
-          ) : matchCap > 0 ? (
-            <>
-              <p>We match your first top-up, dollar for dollar, up to <b>{usd(matchCap)}</b>.</p>
-              <div className="meter" role="img" aria-label="First top-up offer not used yet"><i style={{ width: "0%" }} /></div>
-              <span className="small muted">{usd(0)} matched · {usd(matchCap)} still open · one per company</span>
-            </>
-          ) : <p className="muted">No offer is open right now.</p>}
+          />
+          <div className="kpi">
+            <span>First top-up offer</span>
+            {wallet.matchUsedCents > 0 ? <><b>Used</b><small>We matched {usd(wallet.matchUsedCents)} on your first top-up.</small></>
+              : matchCap > 0 ? <><b>+{usd(matchCap)}</b><small>We match your first top-up, dollar for dollar, up to {usd(matchCap)}. One per company.</small></>
+              : <><b>–</b><small>No offer is open right now.</small></>}
+          </div>
         </div>
       </div>
 
       {pending.length ? (
         <div className="card">
           <h3>Bank transfers we are waiting for</h3>
-          <ul className="list">
+          <ul className="list checks">
             {pending.map((topup) => (
               <li key={topup.id} style={{ alignItems: "center" }}>
                 <span className="grow"><b>{usd(topup.amountCents)}</b> · reference <b className="num">{topup.reference}</b>{topup.createdAt ? ` · asked on ${dayLabel(topup.createdAt)}` : ""}</span>
@@ -180,9 +174,9 @@ export function BillingScreen() {
       ) : null}
 
       <div className="card flush">
-        <div style={{ padding: "18px 18px 6px" }}><h3>Activity</h3></div>
-        {billing.isPending ? <div style={{ padding: 18 }}><Loading label="Loading your activity…" lines={3} /></div>
-          : billing.isError ? <div style={{ padding: 18 }}><ErrorNote onRetry={() => void billing.refetch()}>Your activity could not be loaded.</ErrorNote></div>
+        <div className="cardhead"><h3>Activity</h3></div>
+        {billing.isPending ? <div className="cardfoot"><Loading label="Loading your activity…" lines={3} /></div>
+          : billing.isError ? <div className="cardfoot"><ErrorNote onRetry={() => void billing.refetch()}>Your activity could not be loaded.</ErrorNote></div>
           : billing.data.ledger.length ? (
             <div className="tblwrap"><table className="stackrows">
               <thead><tr><th>Date</th><th>What</th><th className="r">Cash</th><th className="r">Credit</th></tr></thead>
@@ -200,11 +194,11 @@ export function BillingScreen() {
                 })}
               </tbody>
             </table></div>
-          ) : <p className="muted" style={{ padding: 18 }}>Nothing yet.</p>}
-        <p className="small muted" style={{ padding: "0 18px 16px" }}>A minus is money held for a campaign&apos;s budget. A plus is a top-up, a credit, or budget coming back: all of it when a campaign is not approved or is cancelled before its first day, the unspent part when it ends or is stopped.</p>
+          ) : <p className="muted cardfoot">Nothing yet.</p>}
+        <p className="small muted cardfoot">A minus is money held for a campaign&apos;s budget. A plus is a top-up, a credit, or budget coming back: all of it when a campaign is not approved or is cancelled before its first day, the unspent part when it ends or is stopped.</p>
       </div>
 
-      <div className="grid g2">
+      <div className="grid g2 top">
         <InvoiceDetails />
         <div className="card">
           <h3>How credit works</h3>

@@ -93,7 +93,7 @@ function TopUpDialog({ needCents, onClose }: { needCents: number; onClose: () =>
       {needCents ? <p className="muted">This campaign needs {usd(needCents)} more than your balance holds.</p> : null}
       <div className="chips" role="group" aria-label="Amount">
         {PRESETS.map((preset) => (
-          <button type="button" className="chip" style={{ minWidth: 84 }} key={preset} aria-pressed={amount === preset && !custom} onClick={() => { setAmount(preset); setCustom(""); }}>
+          <button type="button" className="chip" key={preset} aria-pressed={amount === preset && !custom} onClick={() => { setAmount(preset); setCustom(""); }}>
             <b>{usd(preset)}</b>
           </button>
         ))}
@@ -108,7 +108,7 @@ function TopUpDialog({ needCents, onClose }: { needCents: number; onClose: () =>
       {unreadable ? <p className="small" role="alert" style={{ color: "var(--bad)" }}>Type the amount as dollars, like 50 or 50.00, without a thousands separator.</p>
         : !valid ? <p className="small" role="alert" style={{ color: "var(--bad)" }}>Choose an amount between {usd(MIN_CENTS)} and {usd(MAX_CENTS)}.</p>
         : custom.trim() ? <p className="small muted">You are adding {usd(amount)}.</p> : null}
-      <div className="stack" style={{ gap: 8 }} role="group" aria-label="How to pay">
+      <div className="opts" role="group" aria-label="How to pay">
         <button type="button" className="opt radio" aria-pressed={method === "card"} disabled={cardOff} onClick={() => setMethod("card")}>
           <span className="tick" /><span><b>Card</b><span>{cardOff ? "Not available right now." : "You pay on a secure payment page and the money is in your balance at once."}</span></span>
         </button>

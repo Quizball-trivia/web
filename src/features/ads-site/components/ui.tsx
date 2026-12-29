@@ -1,9 +1,10 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { CampaignStatus } from "../api/adsTypes";
 import { CAMPAIGN_STATUS, type Tone } from "../lib/copy";
-import { dayLabel, num } from "../lib/format";
+import { dayLabel, num, percent } from "../lib/format";
 
 export function Pill({ tone = "mute", plain, children }: { tone?: Tone | "plain"; plain?: boolean; children: ReactNode }) {
   return <span className={`pill ${tone === "mute" ? "" : tone}${plain ? " plain" : ""}`}>{children}</span>;
@@ -16,34 +17,35 @@ export function StatusPill({ status }: { status: CampaignStatus }) {
 
 export function Kpi({ label, value, hint, small }: { label: string; value: ReactNode; hint?: ReactNode; small?: boolean }) {
   return (
-    <div className="kpi">
+    <div className={`kpi${small ? " sm" : ""}`}>
       <span>{label}</span>
-      <b style={small ? { fontSize: 26 } : undefined}>{value}</b>
+      <b>{value}</b>
       {hint ? <small>{hint}</small> : null}
     </div>
   );
 }
 
-export function Bars({ rows, format = num }: { rows: { key: string; value: number }[]; format?: (value: number) => string }) {
-  if (!rows.length) return <p className="muted small">Nothing to show yet.</p>;
-  const max = Math.max(...rows.map((row) => row.value), 1);
+/** One choice out of a few that changes what is shown next to it (a view, a metric, a breakdown). */
+export function Segmented<T extends string>({ label, value, options, onPick }: { label: string; value: T; options: { id: T; label: string }[]; onPick: (id: T) => void }) {
   return (
-    <div className="bars">
-      {rows.map((row) => (
-        <div className="bar" key={row.key}>
-          <span>{row.key}</span>
-          <div className="track"><div className="fill" style={{ width: `${(row.value / max) * 100}%` }} /></div>
-          <b>{format(row.value)}</b>
-        </div>
+    <div className="seg" role="group" aria-label={label}>
+      {options.map((option) => (
+        <button type="button" key={option.id} aria-pressed={option.id === value} onClick={() => onPick(option.id)}>{option.label}</button>
       ))}
     </div>
   );
 }
 
+/** A part of a whole inside a table cell: a thin bar and its percentage. */
+export function Share({ share, max = share }: { share: number; /** The biggest share in the column, which fills the cell. */ max?: number }) {
+  const width = max > 0 ? Math.max(0, Math.min(1, share / max)) * 100 : 0;
+  return <div className="share"><i style={{ width: `${width}%` }} aria-hidden="true" /><span>{percent(share)}</span></div>;
+}
+
 /** A filled bar for a part of a whole (budget spent, impressions against the estimate). `label` is read out in full. */
-export function Meter({ share, tone, label }: { share: number; tone?: "good" | "warn"; label: string }) {
+export function Meter({ share, tone, label, large }: { share: number; tone?: "good" | "warn"; label: string; large?: boolean }) {
   const pct = Math.max(0, Math.min(1, Number.isFinite(share) ? share : 0)) * 100;
-  return <div className={`meter${tone ? ` ${tone}` : ""}`} role="img" aria-label={label}><i style={{ width: `${pct}%` }} /></div>;
+  return <div className={`meter${tone ? ` ${tone}` : ""}${large ? " lg" : ""}`} role="img" aria-label={label}><i style={{ width: `${pct}%` }} /></div>;
 }
 
 /** A message under a field, tied to it with `aria-describedby`. */
@@ -52,70 +54,101 @@ export function FieldNote({ id, tone = "bad", children }: { id?: string; tone?: 
 }
 
 type ChartRow = { date: string; value: number };
-type ChartProps = { rows: ChartRow[]; label: string; unit: string; guide?: { value: number; label: string } };
+type ChartProps = {
+  rows: ChartRow[];
+  label: string;
+  unit: string;
+  height?: number;
+  /** How a value is written on the axis and in the read-out; plain numbers when omitted. */
+  format?: (value: number) => string;
+  guide?: { value: number; label: string };
+};
 
-const W = 720, H = 220, L = 46, R = 12, T = 12, B = 26;
+const T = 14, B = 28, R = 8;
+const axisText = (value: number) => (value >= 1000 ? `${Math.round(value / 100) / 10}k` : String(Math.round(value * 100) / 100));
 
-/** One series by day, with a hover read-out and an optional dashed guide line (an even daily pace). */
-export function AreaChart({ rows, label, unit, guide }: ChartProps) {
+/** The width the chart is drawn at, so its lettering keeps one size on every screen. */
+function useWidth(): [React.RefObject<HTMLDivElement | null>, number] {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [width, setWidth] = useState(720);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => { if (node.clientWidth) setWidth(node.clientWidth); });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, width];
+}
+
+/** One series by day, with a read-out under the pointer or the arrow keys, and an optional dashed guide (an even daily pace). */
+export function AreaChart({ rows, label, unit, height = 240, format, guide }: ChartProps) {
   const [hover, setHover] = useState<number | null>(null);
+  const [host, width] = useWidth();
   if (!rows.length) return <p className="muted small">No days to chart yet.</p>;
-  const max = Math.max(...rows.map((row) => row.value), guide?.value ?? 0, 1) * 1.12;
-  const step = Math.pow(10, Math.floor(Math.log10(max / 3)));
-  const tick = [1, 2, 5, 10].map((mult) => mult * step).find((size) => max / size <= 4) ?? step * 10;
-  const last = rows.length - 1;
-  const x = (index: number) => L + (rows.length === 1 ? (W - L - R) / 2 : (index * (W - L - R)) / last);
-  const y = (value: number) => H - B - (value / max) * (H - T - B);
-  const points = rows.map((row, index) => `${x(index).toFixed(1)},${y(row.value).toFixed(1)}`).join(" ");
+  const write = format ?? num;
+  const top = Math.max(...rows.map((row) => row.value), guide?.value ?? 0, 1) * 1.08;
+  const step = Math.pow(10, Math.floor(Math.log10(top / 3)));
+  const tick = [1, 2, 2.5, 5, 10].map((mult) => mult * step).find((size) => top / size <= 4) ?? step * 10;
+  const max = Math.ceil(top / tick) * tick;
   const ticks: number[] = [];
-  for (let value = 0; value <= max; value += tick) ticks.push(value);
-  const labelled = [0, Math.floor(last / 2), last].filter((value, index, all) => all.indexOf(value) === index);
-  const shown = hover === null ? null : rows[hover];
+  for (let value = 0; value <= max + tick / 2; value += tick) ticks.push(value);
+  const axis = (value: number) => (format ? format(value) : axisText(value));
+  const L = Math.max(...ticks.map((value) => axis(value).length)) * 7 + 12;
+  const last = rows.length - 1;
+  const x = (index: number) => L + (rows.length === 1 ? (width - L - R) / 2 : (index * (width - L - R)) / last);
+  const y = (value: number) => height - B - (value / max) * (height - T - B);
+  const points = rows.map((row, index) => `${x(index).toFixed(1)},${y(row.value).toFixed(1)}`).join(" ");
+  const every = Math.max(1, Math.ceil(rows.length / Math.max(2, Math.floor((width - L) / 90))));
+  const labelled = rows.map((_, index) => index).filter((index) => index === last || (index % every === 0 && last - index >= every * 0.7));
+  const shown = hover === null ? null : rows[Math.min(hover, last)];
+  const at = hover === null ? last : Math.min(hover, last);
 
   return (
-    <div className="chart">
+    <div className="chart" ref={host}>
       <svg
-        viewBox={`0 0 ${W} ${H}`}
+        height={height}
+        viewBox={`0 0 ${width} ${height}`}
         role="img"
-        aria-label={`${label}. Latest: ${num(rows[last].value)} ${unit} on ${dayLabel(rows[last].date)}.`}
+        tabIndex={0}
+        aria-label={`${label}. Latest: ${write(rows[last].value)} ${unit} on ${dayLabel(rows[last].date)}.`}
         onPointerMove={(event) => {
-          const box = event.currentTarget.getBoundingClientRect();
-          const px = ((event.clientX - box.left) / box.width) * W;
-          setHover(Math.max(0, Math.min(last, Math.round(((px - L) / (W - L - R)) * last))));
+          const px = event.clientX - event.currentTarget.getBoundingClientRect().left;
+          setHover(Math.max(0, Math.min(last, Math.round(((px - L) / (width - L - R)) * last))));
         }}
         onPointerLeave={() => setHover(null)}
+        onBlur={() => setHover(null)}
+        onKeyDown={(event) => {
+          const way = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+          if (!way) return;
+          event.preventDefault();
+          setHover((current) => Math.max(0, Math.min(last, (current ?? last) + (current === null ? 0 : way))));
+        }}
       >
         {ticks.map((value) => (
           <g key={value}>
-            <line x1={L} x2={W - R} y1={y(value)} y2={y(value)} stroke="#e6eaf3" />
-            <text x={L - 8} y={y(value) + 4} textAnchor="end" fontSize="11" fill="#56617f">{value >= 1000 ? `${value / 1000}k` : value}</text>
+            <line x1={L} x2={width - R} y1={y(value)} y2={y(value)} stroke={value === 0 ? "#c6ced9" : "#eceff3"} />
+            <text x={L - 10} y={y(value) + 4} textAnchor="end">{axis(value)}</text>
           </g>
         ))}
+        <polygon points={`${x(0)},${height - B} ${points} ${x(last)},${height - B}`} fill="var(--series-1)" opacity="0.08" />
         {guide ? (
           <g>
-            <line x1={L} x2={W - R} y1={y(guide.value)} y2={y(guide.value)} stroke="#0b1430" strokeDasharray="4 4" />
-            <text x={W - R} y={y(guide.value) - 6} textAnchor="end" fontSize="11" fill="#0b1430">{guide.label}</text>
+            <line x1={L} x2={width - R} y1={y(guide.value)} y2={y(guide.value)} stroke="#57657a" strokeDasharray="3 4" />
           </g>
         ) : null}
-        <polygon points={`${L},${H - B} ${points} ${x(last)},${H - B}`} fill="var(--series-1)" opacity="0.12" />
-        <polyline points={points} fill="none" stroke="var(--series-1)" strokeWidth="2" strokeLinejoin="round" />
-        <circle cx={x(last)} cy={y(rows[last].value)} r="4.5" fill="var(--series-1)" stroke="#fff" strokeWidth="2" />
-        {hover !== null ? (
-          <g>
-            <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} stroke="#0b1430" strokeWidth="1" opacity="0.35" />
-            <circle cx={x(hover)} cy={y(rows[hover].value)} r="4.5" fill="var(--series-1)" stroke="#fff" strokeWidth="2" />
-          </g>
-        ) : null}
+        <polyline points={points} fill="none" stroke="var(--series-1)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        {guide ? <text x={L + 6} y={y(guide.value) - 7} stroke="#fff" strokeWidth="5" paintOrder="stroke">{guide.label}</text> : null}
+        {hover !== null ? <line x1={x(at)} x2={x(at)} y1={T} y2={height - B} stroke="#8b98a9" /> : null}
+        <circle cx={x(at)} cy={y(rows[at].value)} r="4.5" fill="var(--series-1)" stroke="#fff" strokeWidth="2" />
         {labelled.map((index) => (
-          <text key={index} x={x(index)} y={H - 6} textAnchor={index === 0 ? "start" : index === last ? "end" : "middle"} fontSize="11" fill="#56617f">
-            {dayLabel(rows[index].date)}
-          </text>
+          <text key={index} x={x(index)} y={height - 6} textAnchor={rows.length === 1 ? "middle" : index === 0 ? "start" : index === last ? "end" : "middle"}>{dayLabel(rows[index].date)}</text>
         ))}
-        <rect x={L} y={T} width={W - L - R} height={H - T - B} fill="transparent" />
+        <rect x={L} y={0} width={Math.max(0, width - L - R)} height={height - B} fill="transparent" />
       </svg>
-      {shown && hover !== null ? (
-        <div className="tip" style={{ left: `${(x(hover) / W) * 100}%`, top: `${(y(shown.value) / H) * 100}%`, opacity: 1 }}>
-          <b>{num(shown.value)}</b> {unit} · {dayLabel(shown.date)}
+      {shown ? (
+        <div className="tip" style={{ left: Math.max(70, Math.min(width - 70, x(at))), top: Math.max(58, y(shown.value)) }}>
+          <span>{dayLabel(shown.date)}</span><b>{write(shown.value)}</b> {unit}
         </div>
       ) : null}
     </div>
@@ -160,7 +193,7 @@ export function Modal({ title, wide, onClose, children, as = "div", onSubmit }: 
   const head = (
     <div className="row between">
       <h2 id={titleId}>{title}</h2>
-      <button type="button" className="btn sm" onClick={onClose}>Close</button>
+      <button type="button" className="iconbtn" aria-label="Close" onClick={onClose}><X size={18} aria-hidden="true" /></button>
     </div>
   );
   return (
@@ -197,10 +230,10 @@ export function ErrorNote({ children, onRetry }: { children: ReactNode; onRetry?
 }
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
-  return <div className="card"><h3>{title}</h3>{children ? <div className="muted">{children}</div> : null}</div>;
+  return <div className="card empty"><h3>{title}</h3>{children ? <div>{children}</div> : null}</div>;
 }
 
 /** Shown on public pages when the API cannot be reached: the page keeps its words, the figures wait. */
 export function NumbersUnavailable() {
-  return <div className="note warn" role="status">Numbers are unavailable right now. The rest of this page is up to date; prices and traffic figures will be back shortly.</div>;
+  return <div className="note warn" role="status">Numbers are unavailable right now. Prices and traffic figures will be back shortly; the rest of this page is up to date.</div>;
 }

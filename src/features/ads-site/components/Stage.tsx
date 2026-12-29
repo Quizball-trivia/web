@@ -8,9 +8,11 @@ import dynamic from "next/dynamic";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import sceneData from "../../../../public/assets/ads-site/stage/scenes.json";
 import type { CreativeDraft } from "../api/adsTypes";
+import { DEFAULT_BRAND } from "../context";
 import type { SceneId } from "../lib/copy";
 import { fitImage } from "../lib/inputs";
 import type { LiveView } from "./StageLive";
+import { Segmented } from "./ui";
 
 type Point = [number, number];
 type Quad = { len: number; u0: number; tl: Point; tr: Point; br: Point; bl: Point };
@@ -101,10 +103,9 @@ function textPanel(text: string, bg: string, fg: string, scale: number, family: 
     draw: (ctx, w, h) => {
       const label = text.toUpperCase();
       let size = h * scale;
-      const font = () => `700 ${size}px ${family}`;
+      const font = () => `800 ${size}px ${family}`;
       ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = fg;
       ctx.font = font();
-      try { (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "4px"; } catch { /* older browsers */ }
       const wide = ctx.measureText(label).width;
       if (wide > w - 60) { size *= (w - 60) / wide; ctx.font = font(); }
       ctx.fillText(label, w / 2, h / 2 + size * 0.04);
@@ -132,20 +133,18 @@ const textureCache = new Map<string, string[]>();
 
 /** Two panels shown in turn along the board: the name (or the uploaded picture), then the second line. */
 function buildTextures(creative: CreativeDraft, family: string, image: HTMLImageElement | null): string[] {
-  const nameText = textPanel(creative.text || "YOUR BRAND", creative.bg, creative.fg, 0.66, family);
+  const nameText = textPanel(creative.text || "YOUR BRAND", creative.bg, creative.fg, 0.6, family);
   const first = (image ? panelTexture({ bg: creative.bg, image }) : null) ?? panelTexture(nameText);
   if (!first) return [];
-  const second = creative.line ? panelTexture(textPanel(creative.line, creative.fg, creative.bg, 0.5, family)) ?? first : first;
+  const second = creative.line ? panelTexture(textPanel(creative.line, creative.fg, creative.bg, 0.46, family)) ?? first : first;
   return [first, second];
 }
 
-function displayFamily(node: Element | null): string {
-  const named = node ? getComputedStyle(node).getPropertyValue("--qba-font-display").trim() : "";
-  return `${named ? `${named}, ` : ""}"Arial Narrow", Arial, sans-serif`;
-}
+/** The lettering of the game's own boards (`features/ads/sponsors/boardPanels`). */
+const BOARD_FONT = "Poppins, Arial, sans-serif";
 
 /** Board textures for a creative, redrawn when its words, colours or picture change and once the display font is in. */
-export function useBoardTextures(creative: CreativeDraft | null, host: React.RefObject<Element | null>): string[] {
+export function useBoardTextures(creative: CreativeDraft | null): string[] {
   const shown = creative && (creative.text || creative.imageUrl) ? creative : creative ? { ...creative, text: creative.text || "YOUR BRAND" } : HOUSE;
   const { text, line, bg, fg } = shown;
   const imageUrl = shown.imageUrl ?? null;
@@ -153,7 +152,7 @@ export function useBoardTextures(creative: CreativeDraft | null, host: React.Ref
 
   useEffect(() => {
     let active = true;
-    const family = displayFamily(host.current);
+    const family = BOARD_FONT;
     const key = [text, line, bg, fg, imageUrl ? `${imageUrl.length}:${imageUrl.slice(-32)}` : "", family].join("|");
     const draw = (image: HTMLImageElement | null, final: boolean) => {
       if (!active) return;
@@ -168,11 +167,11 @@ export function useBoardTextures(creative: CreativeDraft | null, host: React.Ref
       setTextures(cached);
       return;
     }
-    const fonts = typeof document !== "undefined" && document.fonts ? document.fonts.load(`700 48px ${family}`).catch(() => []) : Promise.resolve([]);
+    const fonts = typeof document !== "undefined" && document.fonts ? document.fonts.load(`800 48px ${family}`).catch(() => []) : Promise.resolve([]);
     if (!imageUrl) draw(null, false);
     void Promise.all([fonts, imageUrl ? loadImage(imageUrl) : Promise.resolve(null)]).then(([, image]) => draw(image, true));
     return () => { active = false; };
-  }, [text, line, bg, fg, imageUrl, host]);
+  }, [text, line, bg, fg, imageUrl]);
 
   return textures;
 }
@@ -192,7 +191,7 @@ type StageProps = {
 export function Stage({ scene, creative, still, alt, overlay }: StageProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [scale, setScale] = useState(0);
-  const textures = useBoardTextures(creative, ref);
+  const textures = useBoardTextures(creative);
 
   useIsoLayoutEffect(() => {
     const node = ref.current;
@@ -239,9 +238,9 @@ export function Stage({ scene, creative, still, alt, overlay }: StageProps) {
 export function QueueOverlay({ creative }: { creative: CreativeDraft | null }) {
   return (
     <div className="stage-over" style={{ left: 800, top: 206, transform: "translateX(-50%)" }}>
-      <div style={{ background: "#0b1430", border: "2px solid #ffe500", borderRadius: 999, padding: "7px 20px", font: "800 20px Poppins, sans-serif", color: "#fff", whiteSpace: "nowrap" }}>
-        with <span style={{ color: "#ffe500" }}>{(creative?.text || "YOUR BRAND").toUpperCase()}</span>{" "}
-        <span style={{ fontSize: 11, fontWeight: 700, opacity: 0.7, letterSpacing: "0.1em", marginLeft: 6 }}>SPONSORED</span>
+      <div style={{ background: "#0b1430", border: "2px solid #ffdf1b", borderRadius: 999, padding: "7px 20px", font: "800 20px Poppins, sans-serif", color: "#fff", whiteSpace: "nowrap" }}>
+        with <span style={{ color: "#ffdf1b" }}>{(creative?.text || "YOUR BRAND").toUpperCase()}</span>{" "}
+        <span style={{ fontSize: 13, fontWeight: 600, opacity: 0.75, marginLeft: 6 }}>Sponsored</span>
       </div>
     </div>
   );
@@ -249,10 +248,9 @@ export function QueueOverlay({ creative }: { creative: CreativeDraft | null }) {
 
 /** The creative as a flat run of board panels: thumbnails, and the stand-in while (or if) the 3D stadium cannot show. */
 export function BoardStrip({ creative, still, label }: { creative: CreativeDraft | null; still?: boolean; label: string }) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const textures = useBoardTextures(creative, ref);
+  const textures = useBoardTextures(creative);
   return (
-    <div className="boardstrip" ref={ref} role="img" aria-label={label}>
+    <div className="boardstrip" role="img" aria-label={label}>
       <div className={`boardstrip-run${still ? " still" : ""}`}>
         {textures.length ? Array.from({ length: 8 }, (_, panel) => (
           <i key={panel} style={{ backgroundImage: `url(${textures[panel % textures.length]})` }} />
@@ -262,16 +260,19 @@ export function BoardStrip({ creative, still, label }: { creative: CreativeDraft
   );
 }
 
+/** The stadium with "YOUR BRAND" on the boards, captured from the live preview itself: what shows until it is drawn. */
+export const STADIUM_STILL = "/assets/ads-site/placements/boards.webp";
+
 const StageLive = dynamic(() => import("./StageLive"), { ssr: false });
 
 type Tab = { id: string; label: string; live?: LiveView; still?: SceneId; phone?: boolean };
 
 const BOARD_TABS: Tab[] = [
-  { id: "touchline", label: "Along the boards", live: "touchline" },
+  { id: "touchline", label: "Pitchside", live: "touchline" },
   { id: "match", label: "Match camera", live: "match" },
   { id: "goal", label: "Behind the goal", live: "goal" },
   { id: "corner", label: "Corner", live: "corner" },
-  { id: "above", label: "From above", live: "above" },
+  { id: "above", label: "Aerial", live: "above" },
   { id: "phone", label: "On a phone", live: "phone", phone: true },
 ];
 
@@ -324,12 +325,20 @@ function LiveStage({ creative, view, label }: { creative: CreativeDraft | null; 
     observer.observe(node);
     return () => { observer.disconnect(); if (timer) clearTimeout(timer); };
   }, []);
+  const unbranded = !!creative && !creative.text && !creative.imageUrl && !creative.line && creative.bg.toUpperCase() === DEFAULT_BRAND.bg;
   const shown: CreativeDraft = creative && (creative.text || creative.imageUrl) ? creative : creative ? { ...creative, text: "YOUR BRAND" } : HOUSE;
   return (
     <div className={`stage live${ready ? " on" : ""}`} ref={ref} role="img" aria-label={label}>
       <div className="stage-poster" aria-hidden="true">
-        <BoardStrip creative={creative} label="" />
-        {failed ? <span>This browser cannot show the 3D stadium. These are your boards, flat.</span> : <span>Opening the stadium…</span>}
+        {unbranded && !failed && view !== "tifo" ? (
+          // eslint-disable-next-line @next/next/no-img-element -- a small local still, replaced by the live stadium
+          <img src={STADIUM_STILL} alt="" fetchPriority="high" />
+        ) : (
+          <>
+            <BoardStrip creative={creative} label="" />
+            <span>{failed ? "This browser cannot show the 3D stadium. These are your boards, flat." : "Opening the stadium…"}</span>
+          </>
+        )}
       </div>
       {armed && !failed ? <StageLive creative={shown} view={view} still={calm} onReady={() => setReady(true)} onFail={() => setFailed(true)} /> : null}
     </div>
@@ -339,14 +348,15 @@ function LiveStage({ creative, view, label }: { creative: CreativeDraft | null; 
 type StageBoxProps = {
   scenes: SceneId[];
   creative: CreativeDraft | null;
-  dark?: boolean;
   caption?: string | false;
   /** Scenes that carry the matchmaking sponsor line. */
   queueLineOn?: SceneId[];
+  /** The home page's large frame: the stadium fills a wide box and the views sit on the picture. */
+  hero?: boolean;
 };
 
 /** A stage with tabs for the views a placement shows in. */
-export function StageBox({ scenes, creative, dark, caption, queueLineOn }: StageBoxProps) {
+export function StageBox({ scenes, creative, caption, queueLineOn, hero }: StageBoxProps) {
   const tabs = tabsFor(scenes);
   const [picked, setPicked] = useState<string | null>(null);
   const tab = tabs.find((item) => item.id === picked) ?? tabs[0];
@@ -363,18 +373,13 @@ export function StageBox({ scenes, creative, dark, caption, queueLineOn }: Stage
     />
   ) : null;
   const live = !!tab.live;
+  // One box for every live view: the stadium stays loaded while the camera moves between them.
+  const view = live ? <div className={tab.phone ? "phone tall" : "wide"}>{stage}</div> : stage;
   return (
-    <div className={`stagebox${dark ? " dark" : ""}`}>
-      {tabs.length > 1 ? (
-        <div className="tabs" role="group" aria-label="Where it shows">
-          {tabs.map((item) => (
-            <button type="button" key={item.id} aria-pressed={item.id === tab.id} onClick={() => setPicked(item.id)}>{item.label}</button>
-          ))}
-        </div>
-      ) : null}
-      {/* One box for every live view: the stadium stays loaded while the camera moves between them. */}
-      {live ? <div className={tab.phone ? "phone tall" : "wide"}>{stage}</div> : stage}
-      {caption === false ? null : <div className="cap">{caption || (live ? "The game's own 3D stadium, running live with your creative on the boards. Drag to look around." : "A real frame from the game.")}</div>}
+    <div className={`stagebox${hero ? " hero-stage" : ""}`}>
+      {tabs.length > 1 ? <Segmented label="Where it shows" value={tab.id} options={tabs} onPick={setPicked} /> : null}
+      {hero ? <div className="viewport">{view}</div> : view}
+      {caption === false || hero ? null : <div className="cap">{caption || (live ? "The game's own stadium, live. Drag to look around." : "A real frame from the game.")}</div>}
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { A, useAdsMemory, useHref } from "../context";
 import { usd } from "../lib/format";
 import { safeNext } from "../lib/inputs";
 import { useAdsSession } from "../session";
-import { PublicNav } from "../components/Shell";
+import { Gate } from "../components/Shell";
 
 type Mode = "signin" | "signup" | "forgot" | "recovery";
 
@@ -108,14 +108,12 @@ export function SignInScreen() {
   const waitingForLink = mode === "recovery" && session.status === "signed-out";
 
   return (
-    <div className="gate">
-      <PublicNav />
-      <main className="gatebody" id="main">
-        <form className="card stack account" onSubmit={(event) => { event.preventDefault(); if (!busy) void submit(); }}>
+    <Gate>
+        <form className="stack account" onSubmit={(event) => { event.preventDefault(); if (!busy) void submit(); }}>
           <h1 className="h2">{title}</h1>
           {mode === "signup" ? (
             <p className="muted">
-              First a sign-in for you, then two minutes for the company details. No card needed to look round, build a campaign and see its estimate.
+              First a sign-in for you, then the company details. It takes about two minutes and needs no card.
               {invite ? ` Prepared for ${invite.company}${credit ? `: ${usd(credit)} pilot credit after the business check` : ""}.` : ""}
             </p>
           ) : mode === "signin" ? <p className="muted">For companies that advertise in QuizBall. Use your work account.</p> : null}
@@ -137,7 +135,7 @@ export function SignInScreen() {
           {mode !== "forgot" ? (
             <label className="f">{mode === "recovery" ? "New password" : "Password"}
               <input className="in" type="password" required minLength={8} autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} />
-              {mode !== "signin" ? <span className="small" style={{ fontWeight: 500 }}>At least 8 characters.</span> : null}
+              {mode !== "signin" ? <span className="small muted">At least 8 characters.</span> : null}
             </label>
           ) : null}
 
@@ -160,7 +158,6 @@ export function SignInScreen() {
           </div>
           <p className="small muted">This is the sign-in for advertisers. To play QuizBall, go to <a href="https://quizball.io" rel="noopener">quizball.io</a>. Questions: <A to="/custom">talk to us</A>.</p>
         </form>
-      </main>
-    </div>
+      </Gate>
   );
 }

@@ -34,9 +34,9 @@ export function ImagePicker({ creative, onChange, addLabel, changeLabel, dark }:
             readImageFile(file).then((imageUrl) => { setError(null); onChange({ ...creative, imageUrl }); }, (reason: Error) => setError(reason.message));
           }}
         />
-        <button type="button" className="btn sm" onClick={() => input.current?.click()}>{creative.imageUrl ? changeLabel : addLabel}</button>
+        <button type="button" className={dark ? "btn onink" : "btn sm"} onClick={() => input.current?.click()}>{creative.imageUrl ? changeLabel : addLabel}</button>
         {creative.imageUrl ? (
-          <button type="button" className="btn sm ghost" style={dark ? { color: "#c9d2ee" } : undefined} onClick={() => onChange({ ...creative, imageUrl: null })}>Remove</button>
+          <button type="button" className={dark ? "btn ghost" : "btn sm ghost"} style={dark ? { color: "#fff" } : undefined} onClick={() => onChange({ ...creative, imageUrl: null })}>Remove</button>
         ) : null}
       </div>
       {error ? <span className="small" role="alert" style={{ color: dark ? "#ffb4ab" : "var(--bad)" }}>{error}</span> : null}
