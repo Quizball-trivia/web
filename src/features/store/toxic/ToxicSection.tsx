@@ -9,11 +9,12 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { usePrefersReducedMotion } from "@/features/card-animations/CardFigure";
 import { EmoteBubble } from "@/features/emotes/EmoteBubble";
 import { EMOTE_SETS, type EmoteSetId } from "@/features/emotes/emotes";
-import { GRID, PricePill, SectionHeader } from "@/features/play-redesign/cosmetics/CosmeticControls";
+import { GRID, SectionHeader } from "@/features/play-redesign/cosmetics/CosmeticControls";
 import { SearchItem } from "@/features/store/search/StoreSearchProvider";
 import { TOXIC, TOXIC_SHELF, type ToxicItem, type ToxicShelfId } from "./catalog";
 import { ToxicClip, useSeen } from "./ToxicClip";
 import { SHELF_NOTE, SHELF_TITLE, useToxicText } from "./ToxicContents";
+import { ToxicPackButton } from "./ToxicPackButton";
 import { ToxicSheet } from "./ToxicSheet";
 import { shownItems, useToxicItems, type ToxicItemsState } from "./useToxicItems";
 
@@ -63,7 +64,7 @@ function ToxicCard({ item, state, onOpen }: { item: ToxicItem; state: ToxicItems
           <p className="text-sm leading-[1.15] text-white sm:text-base" style={heavy}>{name}</p>
           <p className="mt-1 text-xs font-semibold leading-tight text-white/70 sm:text-sm">{item.kind === "emotes" ? t("store.toxic.lines", { count: EMOTE_SETS[item.id].length }) : when}</p>
         </div>
-        {is === "sale" ? <PricePill price={state.price.get(item.slug) ?? 0} coins={state.signedIn ? state.coins : null} onBuy={onOpen} />
+        {is === "sale" ? <ToxicPackButton className="min-h-10 bg-raised text-xs text-white sm:min-h-12 sm:text-base" />
           : is === "owned" && item.kind === "goal" ? (
             <button type="button" disabled={working} onClick={() => void wear()} data-toxic-wear className="h-9 w-full rounded-xl text-xs text-black transition-opacity disabled:opacity-60 sm:h-[44px] sm:rounded-xl sm:text-base" style={{ ...heavy, backgroundColor: TOXIC.main }}>{t("store.equip")}</button>
           ) : (

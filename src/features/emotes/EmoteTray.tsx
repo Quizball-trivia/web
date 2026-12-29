@@ -39,7 +39,7 @@ export function EmoteTray({ owned: kinds, place, matchId, onSend, quick = [], on
   const [said, say] = useSaidLines(matchId);
   const [cooling, setCooling] = useState(false);
   const [look, setLook] = useState<{ kind: Emote; at: number } | null>(null);
-  const { singles, pack } = useToxicOnSale();
+  const onSale = useToxicOnSale();
   // Where he was when he opened it: nothing changes under his finger if the game moves on meanwhile.
   const [here] = useState(place);
   useEffect(() => {
@@ -58,7 +58,7 @@ export function EmoteTray({ owned: kinds, place, matchId, onSend, quick = [], on
   const { top, more } = emotesAt(here, owned, said);
   const faces = more.filter(isEmoteFace);
   const lines = more.filter(isEmoteLine);
-  const wanted = emotesAt(here, singles || pack ? EMOTES.filter((kind) => !owned.includes(kind)) : []);
+  const wanted = emotesAt(here, onSale ? EMOTES.filter((kind) => !owned.includes(kind)) : []);
   const locked = [...wanted.top, ...wanted.more];
   const ask = (kind: Emote) => { setLook((last) => ({ kind, at: (last?.at ?? 0) + 1 })); noteToxicInterest('locked'); };
   return (

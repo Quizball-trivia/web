@@ -10,7 +10,7 @@ import { Check, Lock, Sparkles } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { EMOTE_FACE, EMOTE_SETS, EMOTE_TEXT, isEmoteFace, type EmoteSetId } from "@/features/emotes/emotes";
-import { useToxicOnSale } from "@/features/store/toxic/onSale";
+import { TOXIC_PACK_HREF, useToxicOnSale } from "@/features/store/toxic/onSale";
 import { markStoreSource } from "@/lib/analytics/storeSource";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useStoreInventory } from "@/lib/queries/store.queries";
@@ -123,7 +123,7 @@ export function ToxicTabContent({ onPicked, onMoment }: {
         ) : (
           <div className="rounded-2xl border border-dashed p-3.5 text-center" style={{ borderColor: `${TOXIC.main}55`, backgroundColor: `${TOXIC.floor}cc` }}>
             <p className="text-xs font-semibold text-white/70">{t("store.toxic.celebrationsSub")}</p>
-            {sold.pack && <Link href="/store?offer=s3_toxic_cards" onClick={() => markStoreSource("customise")}
+            {sold && <Link href={TOXIC_PACK_HREF} onClick={() => markStoreSource("customise")}
               className="mt-2.5 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-black text-black" style={{ backgroundColor: TOXIC.main }}>
               <Sparkles className="size-3.5" aria-hidden />{t("store.rm.toxicCards")}
             </Link>}
@@ -229,8 +229,8 @@ export function ToxicTabContent({ onPicked, onMoment }: {
                     <span className="inline-flex items-center gap-1 text-xs font-black" style={{ color: TOXIC.main }}>
                       <Check className="size-3" strokeWidth={3} aria-hidden />{t("store.toxic.lines", { count: items.length })}
                     </span>
-                  ) : sold.singles && (
-                    <Link href="/store#toxic-emotes" onClick={() => markStoreSource("customise")} className="inline-flex items-center gap-1 text-xs font-bold text-white/70 hover:text-white">
+                  ) : sold && (
+                    <Link href={TOXIC_PACK_HREF} onClick={() => markStoreSource("customise")} className="inline-flex items-center gap-1 text-xs font-bold text-white/70 hover:text-white">
                       <Lock className="size-3" aria-hidden />{t("playProfile.store")}
                     </Link>
                   )}
@@ -251,8 +251,8 @@ export function ToxicTabContent({ onPicked, onMoment }: {
         </div>
       </div>
 
-      {hasAnything && sold.pack && (
-        <Link href="/store?offer=s3_toxic_cards" onClick={() => markStoreSource("customise")} className="inline-block text-xs font-semibold text-white/70 underline decoration-white/30 underline-offset-2 hover:text-white">
+      {hasAnything && sold && (
+        <Link href={TOXIC_PACK_HREF} onClick={() => markStoreSource("customise")} className="inline-block text-xs font-semibold text-white/70 underline decoration-white/30 underline-offset-2 hover:text-white">
           {t("profile.avatarPicker.getMore")}
         </Link>
       )}
