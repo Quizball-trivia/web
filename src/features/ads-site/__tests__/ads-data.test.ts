@@ -4,6 +4,7 @@ import { listUnder, toAccount, toCampaignDetail, toCatalogue, toLeads, toMembers
 import { dayRangeYear, daysInclusive, isDay, rangeText, signedUsd, usd } from "../lib/format";
 import { MAX_IMAGE_DATA_URL, fitImage, normaliseLink, parseDollars, safeNext } from "../lib/inputs";
 import { redirectErrorText } from "../screens/SignInScreen";
+import { companyFor } from "../metadata";
 
 describe("money and dates", () => {
   it("formats cents as dollars", () => {
@@ -16,7 +17,7 @@ describe("money and dates", () => {
   });
 
   it("rounds API ranges for display without changing them", () => {
-    expect(rangeText({ low: 7551.2, high: 10854.9 })).toBe("7,600 – 11,000");
+    expect(rangeText({ low: 7551.2, high: 10854.9 })).toBe("7,600–11,000");
     expect(rangeText(null)).toBe("–");
   });
 
@@ -147,7 +148,7 @@ describe("reading API errors", () => {
   });
 
   it("explains the business check instead of a bare refusal", () => {
-    expect(errorText(error("ADVERTISER_NOT_VERIFIED", null), "fallback")).toMatch(/still checking your business/);
+    expect(errorText(error("ADVERTISER_NOT_VERIFIED", null), "fallback")).toMatch(/still being verified/);
   });
 });
 
@@ -234,5 +235,14 @@ describe("a sign-in error in the address", () => {
     expect(redirectErrorText(params("error=access_denied&error_code=otp_expired&error_description=x"))).toMatch(/email link has run out/);
     expect(redirectErrorText(params("error=access_denied"))).toMatch(/not completed/);
     expect(redirectErrorText(params("next=/app"))).toBeNull();
+  });
+});
+
+describe("the company named in the footer", () => {
+  it("is Quizball LLC in Georgia and Quizball Inc. everywhere else", () => {
+    expect(companyFor("GE")).toBe("Quizball LLC");
+    expect(companyFor("ge")).toBe("Quizball LLC");
+    expect(companyFor("US")).toBe("Quizball Inc.");
+    expect(companyFor(null)).toBe("Quizball Inc.");
   });
 });

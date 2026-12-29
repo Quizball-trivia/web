@@ -3,11 +3,11 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { forgotPassword, login, register, resetPassword, socialLogin } from "@/lib/auth/auth.service";
-import { A, useAdsMemory, useHref } from "../context";
+import { useAdsMemory, useHref } from "../context";
 import { usd } from "../lib/format";
 import { safeNext } from "../lib/inputs";
 import { useAdsSession } from "../session";
-import { PublicNav } from "../components/Shell";
+import { Gate } from "../components/Shell";
 
 type Mode = "signin" | "signup" | "forgot" | "recovery";
 
@@ -21,8 +21,8 @@ export function redirectErrorText(params: { get: (key: string) => string | null 
   if (code === "otp_expired" || code === "flow_state_expired" || code === "flow_state_not_found") return "That email link has run out or was already used. Ask for a new one.";
   if (error === "access_denied" || code === "user_cancelled") return "The sign-in was not completed. Try again when you are ready.";
   if (code === "email_not_confirmed" || code === "provider_email_needs_verification") return "Confirm your email first: open the link we sent you, then sign in.";
-  if (code === "user_banned") return "This sign-in is blocked. Write to nika@quizball.io.";
-  if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit") return "Too many tries in a short time. Wait a minute and try again.";
+  if (code === "user_banned") return "This sign-in is blocked. Contact nika@quizball.io.";
+  if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit") return "Too many attempts. Wait a minute and try again.";
   if (code === "signup_disabled" || code === "email_provider_disabled" || code === "provider_disabled") return "This way of signing in is not available right now. Use another one.";
   return "The sign-in did not go through. Try again.";
 }
@@ -33,7 +33,7 @@ function authMessage(error: unknown, fallback: string): string {
   if (/email not confirmed/i.test(message)) return "Confirm your email first: open the link we sent you, then sign in.";
   if (/already registered/i.test(message)) return "There is already an account with this email. Sign in instead.";
   if (/password/i.test(message) && message.length < 160) return message;
-  if (/rate limit|too many/i.test(message)) return "Too many tries in a short time. Wait a minute and try again.";
+  if (/rate limit|too many/i.test(message)) return "Too many attempts. Wait a minute and try again.";
   return fallback;
 }
 
@@ -108,17 +108,15 @@ export function SignInScreen() {
   const waitingForLink = mode === "recovery" && session.status === "signed-out";
 
   return (
-    <div className="gate">
-      <PublicNav />
-      <main className="gatebody" id="main">
-        <form className="card stack account" onSubmit={(event) => { event.preventDefault(); if (!busy) void submit(); }}>
+    <Gate>
+        <form className="stack account" onSubmit={(event) => { event.preventDefault(); if (!busy) void submit(); }}>
           <h1 className="h2">{title}</h1>
           {mode === "signup" ? (
             <p className="muted">
-              First a sign-in for you, then two minutes for the company details. No card needed to look round, build a campaign and see its estimate.
-              {invite ? ` Prepared for ${invite.company}${credit ? `: ${usd(credit)} pilot credit after the business check` : ""}.` : ""}
+              Create your sign-in, then add the company details. It takes about two minutes and no card is needed.
+              {invite ? ` Prepared for ${invite.company}${credit ? `: ${usd(credit)} pilot credit once the business is verified` : ""}.` : ""}
             </p>
-          ) : mode === "signin" ? <p className="muted">For companies that advertise in QuizBall. Use your work account.</p> : null}
+          ) : mode === "signin" ? <p className="muted">For advertisers and their agencies.</p> : null}
 
           {mode === "signin" || mode === "signup" ? (
             <>
@@ -137,7 +135,7 @@ export function SignInScreen() {
           {mode !== "forgot" ? (
             <label className="f">{mode === "recovery" ? "New password" : "Password"}
               <input className="in" type="password" required minLength={8} autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} />
-              {mode !== "signin" ? <span className="small" style={{ fontWeight: 500 }}>At least 8 characters.</span> : null}
+              {mode !== "signin" ? <span className="small muted">At least 8 characters.</span> : null}
             </label>
           ) : null}
 
@@ -145,22 +143,21 @@ export function SignInScreen() {
           {notice ? <div className="note good" role="status">{notice}</div> : null}
 
           <button className="btn primary lg" disabled={busy || waitingForLink}>
-            {busy ? "One moment…" : mode === "signup" ? "Create sign-in" : mode === "forgot" ? "Send the reset link" : mode === "recovery" ? "Save the new password" : "Sign in"}
+            {busy ? "One moment…" : mode === "signup" ? "Continue" : mode === "forgot" ? "Send the reset link" : mode === "recovery" ? "Save the new password" : "Sign in"}
           </button>
 
           <div className="row between small">
             {mode === "signin" ? (
               <>
-                <button type="button" className="linkbtn dark" onClick={() => { setMode("forgot"); setError(null); setNotice(null); }}>Forgot the password?</button>
-                <button type="button" className="linkbtn dark" onClick={() => { setMode("signup"); setError(null); setNotice(null); }}>New here? Open an account</button>
+                <button type="button" className="linkbtn dark" onClick={() => { setMode("forgot"); setError(null); setNotice(null); }}>Forgot your password?</button>
+                <button type="button" className="linkbtn dark" onClick={() => { setMode("signup"); setError(null); setNotice(null); }}>Open an account</button>
               </>
             ) : (
-              <button type="button" className="linkbtn dark" onClick={() => { setMode("signin"); setError(null); setNotice(null); }}>Have a sign-in already? Sign in</button>
+              <button type="button" className="linkbtn dark" onClick={() => { setMode("signin"); setError(null); setNotice(null); }}>Already have an account? Sign in</button>
             )}
           </div>
-          <p className="small muted">This is the sign-in for advertisers. To play QuizBall, go to <a href="https://quizball.io" rel="noopener">quizball.io</a>. Questions: <A to="/custom">talk to us</A>.</p>
+          <p className="small muted">Looking for the game? Go to <a href="https://quizball.io" rel="noopener">quizball.io</a>. For help, write to <a href="mailto:nika@quizball.io">nika@quizball.io</a>.</p>
         </form>
-      </main>
-    </div>
+      </Gate>
   );
 }

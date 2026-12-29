@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CataloguePlacement, Market, QuoteDates } from "../api/adsTypes";
 import {
   budgetEstimate, budgetPresets, budgetProblem, costOf, dateLimits, defaultFlight, earliestEnd, endFor, flightProblems, fromCpm, impressionsFor,
-  latestEnd, lowestCpm, priceGroups, problemField, spendShare, suggestedEnd, weeklyViewable,
+  latestEnd, priceGroups, problemField, spendShare, suggestedEnd, weeklyViewable,
 } from "../lib/budget";
 import { ledgerText } from "../lib/copy";
 import { STEP, defaultBudgetCents, migrateDraft } from "../lib/draft";
@@ -12,7 +12,6 @@ const boards: CataloguePlacement = {
   cpmCents: { gb: 3200, us: 3200, tr: 2400, ge: 2400, br: 1400, row: 1400, xx: 0 },
   weeklyImpressions: { gb: 5033, us: 3473, tr: 10082, ge: 2923, br: 7006, row: 20000 },
 };
-const home: CataloguePlacement = { id: "home", name: "Home billboard", kind: "card", mode: "self", cpmCents: { gb: 1000, tr: 700, br: 400 }, weeklyImpressions: { gb: 2500, tr: 5000, br: 3500 } };
 const market = (code: string, weekVisitors: number): Market => ({ code, name: code.toUpperCase(), tier: 0, weekVisitors });
 const LIMITS: QuoteDates = { minStart: "2026-12-28", maxEnd: "2027-03-26", minDays: 3, maxDays: 56 };
 const PRICING = { minBudgetCents: 5000, maxBudgetCents: 5_000_000, minDays: 3, maxDays: 56, leadDays: 2, horizonDays: 90 };
@@ -31,8 +30,6 @@ describe("a budget and a price per 1,000", () => {
   it("finds the lowest real price, ignoring a country with none", () => {
     expect(fromCpm(boards)).toBe(1400);
     expect(fromCpm({ ...boards, cpmCents: {} })).toBeNull();
-    expect(lowestCpm({ placements: [boards, home] } as never)).toBe(400);
-    expect(lowestCpm(null)).toBeNull();
   });
 
   it("turns last week's times shown into viewable impressions", () => {
