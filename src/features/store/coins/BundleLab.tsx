@@ -31,7 +31,7 @@ const kitProduct = (slug: string) =>
 const TOXIC_PRODUCTS = TOXIC_ITEMS.map(({ slug, kind, id }) =>
   product(slug, "cosmetic", kind === "goal" ? { game: "zone_match", slot: "celebration", itemId: id, rarity: "legendary" } : { game: "profile", slot: kind === "moment" ? "moment" : "emote_set", itemId: id, rarity: "epic" }, 5000));
 const TOXIC_CHEST = product("s3_toxic_cards", "chest", { season: 3, chestId: "toxic_cards", limit: "account", coins: 0, contents: TOXIC_ITEMS.map(({ slug }) => ({ slug, quantity: 1 })) }, 599);
-const TOXIC_OFFER = { slug: "s3_toxic_cards", quoteHash: "toxic", limit: "account", claimed: false, choices: null, quote: { productSlug: "s3_toxic_cards", priceCents: 599, coins: 0, totalCoins: 0, converted: [], kind: "chest", choice: null } } as unknown as RealMoneyOffer;
+const TOXIC_OFFER = { slug: "s3_toxic_cards", quoteHash: "toxic", limit: "account", claimed: false, choices: null, quote: { productSlug: "s3_toxic_cards", priceCents: 599, coins: 0, totalCoins: 0, converted: [], items: TOXIC_ITEMS.map(({ slug }) => ({ slug, productId: slug, type: "cosmetic", quantity: 1, from: slug, value: 0 })), kind: "chest", choice: null } } as unknown as RealMoneyOffer;
 const CATALOGUE = [
   ...TOXIC_PRODUCTS, TOXIC_CHEST,
   ...EXAMPLE,

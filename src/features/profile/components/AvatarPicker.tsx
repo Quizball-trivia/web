@@ -765,7 +765,7 @@ export function AvatarPicker({
 
       {/* Save — commits the whole previewed look at once. Sticks to the bottom so
           it's reachable after trying several parts. Disabled until something changed. */}
-      <div className="sticky bottom-0 -mx-5 mt-2 border-t border-white/10 bg-store-card px-5 py-3 sm:-mx-8 sm:px-8">
+      <div className="sticky bottom-0 -mx-5 mt-2 border-t border-white/10 bg-store-card px-5 py-3 after:absolute after:inset-x-0 after:top-full after:h-5 after:bg-store-card sm:-mx-8 sm:px-8 md:after:h-8">
         <button
           type="button"
           onClick={handleSave}
