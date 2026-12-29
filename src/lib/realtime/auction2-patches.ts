@@ -55,21 +55,25 @@ export function applyStatePatch<T>(state: T, ops: Auction2PatchPayload['ops']): 
  */
 export function relayAuction2Patches(socket: PatchSocket): (payload: Pick<Auction2StatePayload, 'matchId' | 'stateVersion'>) => boolean {
   const held = new Map<string, Auction2StatePayload>();
-  const waiting = new Map<string, Map<number, Auction2PatchPayload>>();
+  const waiting = new Map<string, Map<number, Auction2PatchPayload & { receivedAt: number }>>();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
   const asked = new Map<string, { at: number; times: number }>();
   /** Its result came: the state that shows it must follow. */
   const over = new Set<string>();
+  /** Being played when the connection dropped, and not seen since: the screen still shows it. */
+  const dropped = new Set<string>();
 
   const forget = (matchId: string) => {
     held.delete(matchId);
     waiting.delete(matchId);
     asked.delete(matchId);
     over.delete(matchId);
+    dropped.delete(matchId);
     clearTimeout(timers.get(matchId));
     timers.delete(matchId);
   };
   const hold = (payload: Auction2StatePayload) => {
+    dropped.delete(payload.matchId);
     held.delete(payload.matchId);
     held.set(payload.matchId, payload);
     for (const matchId of held.keys()) if (held.size > MATCHES_HELD) forget(matchId);
@@ -77,7 +81,7 @@ export function relayAuction2Patches(socket: PatchSocket): (payload: Pick<Auctio
 
   const isOld = (payload: Pick<Auction2StatePayload, 'matchId' | 'stateVersion'>) => payload.stateVersion < (held.get(payload.matchId)?.stateVersion ?? -Infinity);
   const isBehind = (matchId: string) => Boolean(waiting.get(matchId)?.size)
-    || (over.has(matchId) && held.has(matchId) && held.get(matchId)!.state.phase !== 'finished');
+    || (over.has(matchId) && (held.has(matchId) ? held.get(matchId)!.state.phase !== 'finished' : dropped.has(matchId)));
 
   const ask = (matchId: string) => {
     if (timers.has(matchId)) return;
@@ -108,7 +112,11 @@ export function relayAuction2Patches(socket: PatchSocket): (payload: Pick<Auctio
         patches.set(patch.fromVersion, patch);
         break;
       }
-      const payload: Auction2StatePayload = { matchId, state, stateVersion: patch.stateVersion, serverNow: patch.serverNow, event: patch.event };
+      // The clocks on screen are set by when this is handed on, not by when it came.
+      const waited = Date.now() - patch.receivedAt;
+      const now = Date.parse(patch.serverNow) + waited;
+      const serverNow = waited > 0 && Number.isFinite(now) ? new Date(now).toISOString() : patch.serverNow;
+      const payload: Auction2StatePayload = { matchId, state, stateVersion: patch.stateVersion, serverNow, event: patch.event };
       hold(payload);
       for (const listener of socket.listeners('auction2:state')) listener(payload);
     }
@@ -131,8 +139,8 @@ export function relayAuction2Patches(socket: PatchSocket): (payload: Pick<Auctio
   socket.on('auction2:patch', (patch) => {
     const current = held.get(patch.matchId);
     if (current && patch.fromVersion < current.stateVersion) return;
-    const patches = waiting.get(patch.matchId) ?? new Map<number, Auction2PatchPayload>();
-    patches.set(patch.fromVersion, patch);
+    const patches = waiting.get(patch.matchId) ?? new Map<number, Auction2PatchPayload & { receivedAt: number }>();
+    patches.set(patch.fromVersion, { ...patch, receivedAt: Date.now() });
     if (patches.size > PATCHES_HELD) patches.delete(patches.keys().next().value!);
     waiting.set(patch.matchId, patches);
     for (const matchId of waiting.keys()) if (waiting.size > MATCHES_HELD && matchId !== patch.matchId) forget(matchId);
@@ -150,7 +158,10 @@ export function relayAuction2Patches(socket: PatchSocket): (payload: Pick<Auctio
   });
   // The next connection may be another user's, and is sent the whole state anyway.
   socket.on('disconnect', () => {
+    const playing = [...dropped, ...[...held.values()].filter(({ state }) => state.phase !== 'finished').map(({ matchId }) => matchId)].slice(-MATCHES_HELD);
     for (const matchId of new Set([...held.keys(), ...waiting.keys(), ...timers.keys(), ...over])) forget(matchId);
+    dropped.clear();
+    for (const matchId of playing) dropped.add(matchId);
   });
   return isOld;
 }

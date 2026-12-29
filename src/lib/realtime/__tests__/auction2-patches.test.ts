@@ -67,6 +67,15 @@ describe('relayAuction2Patches', () => {
     expect(socket.emit).not.toHaveBeenCalled();
   });
 
+  it('a change that had to wait keeps the server clock right', () => {
+    const { seen, state, patch } = page();
+    state(whole(1));
+    patch({ ...bid(2, 1, 20), serverNow: '2026-12-28T10:00:00.000Z' });
+    vi.advanceTimersByTime(300);
+    patch({ ...bid(1, 0, 10), serverNow: '2026-12-28T09:59:59.900Z' });
+    expect(seen.slice(1).map(({ serverNow }) => serverNow)).toEqual(['2026-12-28T09:59:59.900Z', '2026-12-28T10:00:00.300Z']);
+  });
+
   it('asks for the whole state when one is missing, until it comes, and goes on from it', async () => {
     const { seen, state, patch, socket } = page();
     state(whole(1));
@@ -208,12 +217,38 @@ describe('relayAuction2Patches', () => {
     state(whole(1));
     fire('disconnect', 'transport close');
     fire('auction2:finished', { matchId: 'm1' });
-    vi.advanceTimersByTime(10_000);
     expect(socket.emit).not.toHaveBeenCalled();
     state(whole(1));
     await Promise.resolve();
     vi.advanceTimersByTime(400);
     expect(socket.emit.mock.calls).toEqual([['auction2:sync', { matchId: 'm1', patches: true }]]);
+  });
+
+  it('keeps asking when the answer after a reconnect was lost and only the result came', async () => {
+    const { state, socket, fire } = page();
+    state(whole(1));
+    fire('disconnect', 'transport close');
+    fire('disconnect', 'transport close');
+    fire('auction2:finished', { matchId: 'm1' });
+    vi.advanceTimersByTime(5_000);
+    expect(socket.emit.mock.calls.length).toBeGreaterThan(1);
+    const podium = whole(2);
+    state({ ...podium, state: { ...podium.state, phase: 'finished' } });
+    await Promise.resolve();
+    const asked = socket.emit.mock.calls.length;
+    vi.advanceTimersByTime(60_000);
+    expect(socket.emit).toHaveBeenCalledTimes(asked);
+  });
+
+  it('does not ask about a match this page was not playing', () => {
+    const { state, socket, fire } = page();
+    fire('auction2:finished', { matchId: 'm9' });
+    const podium = whole(2);
+    state({ ...podium, state: { ...podium.state, phase: 'finished' } });
+    fire('disconnect', 'transport close');
+    fire('auction2:finished', { matchId: 'm1' });
+    vi.advanceTimersByTime(60_000);
+    expect(socket.emit).not.toHaveBeenCalled();
   });
 
   it('tells a late answer from the newest state', () => {
