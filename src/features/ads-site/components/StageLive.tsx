@@ -38,7 +38,7 @@ const SHOTS: Record<LiveView, Shot> = {
   above: { target: [0, 0, -2], az: 0.45, el: 0.72, dist: 74, fov: 38, sway: 0.2, slide: 0 },
   // A phone held upright: close to the far boards, so the name still reads on a narrow picture.
   phone: { target: [0, 3.2, -15], az: 0.3, el: 0.12, dist: 17, fov: 58, sway: 0.06, slide: 6 },
-  tifo: { target: [0, 8, -22], az: 0, el: 0.1, dist: 34, fov: 38, sway: 0.07, slide: 0 },
+  tifo: { target: [0, 7.4, -22], az: 0, el: 0.1, dist: 56, fov: 24, sway: 0.03, slide: 0 },
 };
 
 /** Eases to the picked shot, drifts slowly, and lets the visitor drag to look round. */

@@ -9,10 +9,9 @@ import { A, useAdsMemory, useAdsSite, useHref, useToast } from "../context";
 import { useCampaigns, useCatalogue, useProposals } from "../hooks";
 import { INDUSTRIES, ROLE_LABEL, can } from "../lib/copy";
 import { countries } from "../lib/countries";
-import { usd } from "../lib/format";
+import { money, usd } from "../lib/format";
 import { normaliseLink } from "../lib/inputs";
 import { useAdsSession } from "../session";
-import { STADIUM_STILL } from "./Stage";
 import { TopUpProvider, useTopUp } from "./TopUp";
 import { ErrorNote, Loading } from "./ui";
 
@@ -36,7 +35,7 @@ function Wordmark({ to }: { to: string }) {
 const EXPLORE = [
   { to: "/placements", label: "Placements and prices" },
   { to: "/how-we-count", label: "Measurement" },
-  { to: "/custom", label: "Custom deals" },
+  { to: "/custom", label: "Partnerships" },
 ];
 
 export function PublicNav() {
@@ -70,7 +69,7 @@ export function PublicFooter() {
         <div className="cols">
           <div>
             <Wordmark to="/" />
-            <span style={{ maxWidth: "34ch" }}>Sponsor placements inside QuizBall, the football trivia game played in a 3D stadium.</span>
+            <span style={{ maxWidth: "34ch" }}>Advertising inside QuizBall, the football trivia game played in a live 3D stadium.</span>
           </div>
           <div>
             <b>Product</b>
@@ -82,12 +81,18 @@ export function PublicFooter() {
             <A to="/signin">Sign in</A>
           </div>
           <div>
+            <b>Legal</b>
+            <A to="/how-we-count">Advertising rules</A>
+            <a href="https://quizball.io/terms" rel="noopener">Terms of service</a>
+            <a href="https://quizball.io/privacy" rel="noopener">Privacy policy</a>
+          </div>
+          <div>
             <b>Contact</b>
             <a href="mailto:nika@quizball.io">nika@quizball.io</a>
-            <a href="https://quizball.io" rel="noopener">Play the game</a>
+            <a href="https://quizball.io" rel="noopener">quizball.io</a>
           </div>
         </div>
-        <div className="legal"><span>QuizBall Ads</span><span>Prices in US dollars. Traffic from QuizBall&apos;s own web analytics, bots removed.</span></div>
+        <div className="legal"><span>© {new Date().getFullYear()} QuizBall. All rights reserved.</span><span>All prices in US dollars. Traffic figures from QuizBall&apos;s own web analytics, with bots removed.</span></div>
       </div>
     </footer>
   );
@@ -165,18 +170,18 @@ function SideNav() {
           {item("/app/team", "Team", Users)}
           <div className="sep">Plan</div>
           {item("/placements", "Placements and prices", Tag)}
-          {item("/custom", "Custom deals", Handshake, waiting)}
+          {item("/custom", "Partnerships", Handshake, waiting)}
           {item("/how-we-count", "Measurement", CircleCheck)}
         </nav>
         {wallet ? (
           <div className="wallet">
             <div className="line">
-              <div><span>Balance</span><b className="num">{usd(wallet.cashCents + wallet.creditCents)}</b></div>
+              <div><span>Balance</span><b className="num">{money(wallet.cashCents + wallet.creditCents)}</b></div>
               {can.billing(role) ? <button type="button" className="btn sm" onClick={() => openTopUp()}>Add funds</button> : null}
             </div>
             <div className="small">
-              {wallet.creditCents ? `${usd(wallet.creditCents)} of it is ad credit`
-                : session.account?.pendingPilotCreditCents ? `${usd(session.account.pendingPilotCreditCents)} pilot credit arriving after the business check`
+              {wallet.creditCents ? `Includes ${usd(wallet.creditCents)} of ad credit`
+                : session.account?.pendingPilotCreditCents ? `${usd(session.account.pendingPilotCreditCents)} pilot credit once your business is verified`
                 : "No ad credit"}
             </div>
           </div>
@@ -199,7 +204,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <SideNav />
         <main className="main" id="main">
           {session.account?.advertiser.status === "blocked" ? (
-            <div className="note bad" role="alert">This ad account is on hold. Write to <a href="mailto:nika@quizball.io">nika@quizball.io</a> and we will sort it out.</div>
+            <div className="note bad" role="alert">This ad account is on hold. Contact <a href="mailto:nika@quizball.io">nika@quizball.io</a> to resolve it.</div>
           ) : null}
           {children}
         </main>
@@ -208,7 +213,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-/** Pages that are public and also part of the tool (placements, counting rules, custom deals). */
+/** Pages that are public and also part of the tool (placements, measurement, partnerships). */
 export function SiteFrame({ children }: { children: ReactNode }) {
   const session = useAdsSession();
   if (session.status === "ready") return <AppShell>{children}</AppShell>;
@@ -220,15 +225,15 @@ export function Gate({ children }: { children: ReactNode }) {
   return (
     <div className="gate">
       <header className="gateside">
-        {/* eslint-disable-next-line @next/next/no-img-element -- a small local still behind the sign-in form */}
-        <img src={STADIUM_STILL} alt="" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- a local still behind the sign-in form */}
+        <img src="/assets/ads-site/placements/gate.webp" alt="" />
         <Wordmark to="/" />
         <div className="pitchline">
-          <p className="say">Put your brand pitchside.</p>
+          <p className="say">Advertising inside the game.</p>
           <ul>
             <li>Public prices per 1,000 viewable impressions</li>
-            <li>Pay only for impressions that were counted</li>
-            <li>Every creative checked by a person</li>
+            <li>Charged only for impressions that were counted</li>
+            <li>Every creative reviewed before it runs</li>
           </ul>
         </div>
       </header>
@@ -300,14 +305,14 @@ export function OpenAccountForm() {
   });
 
   const blockedByServer = isAdsError(create.error, "INDUSTRY_BLOCKED");
-  const blocked = chosen?.blocked ?? (blockedByServer ? "We cannot run this kind of advertising in the self-serve tool. Talk to us and we will tell you what is possible in your country." : null);
+  const blocked = chosen?.blocked ?? (blockedByServer ? "We cannot run this kind of advertising in the self-serve tool. Contact us and we will tell you what is possible in your country." : null);
   const credit = invite?.creditCents ?? catalogue.data?.credits.pilotDefaultCents ?? null;
   const validDays = catalogue.data?.credits.validDays;
 
   return (
     <form className="stack account" onSubmit={(event) => { event.preventDefault(); if (!blocked && !link.error && !create.isPending) create.mutate(); }}>
       <h2>Open your ad account</h2>
-      <p className="muted">It takes about two minutes and needs no card. You can plan a campaign and see its forecast before you add funds.</p>
+      <p className="muted">It takes about two minutes and no card is needed. You can plan a campaign and see its forecast before you add funds.</p>
       <label className="f">Company
         <input className="in" required maxLength={120} autoComplete="organization" value={companyValue} onChange={(event) => { setTouched(true); setName(event.target.value); }} />
       </label>
@@ -332,13 +337,13 @@ export function OpenAccountForm() {
           : link.url && link.url !== website.trim() ? <span className="small" style={{ fontWeight: 500 }}>Saved as {link.url}</span> : null}
       </label>
       <div className="note">
-        {credit ? <>Your {usd(credit)} pilot credit is added once we have checked the business, usually the same working day.</> : <>Your pilot credit is added once we have checked the business, usually the same working day.</>}
+        {credit ? <>Your {usd(credit)} pilot credit is added once we have verified the business, usually the same working day.</> : <>Your pilot credit is added once we have verified the business, usually the same working day.</>}
         {" "}One per company{validDays ? `, valid ${validDays} days` : ""}.
       </div>
       {create.error && !blockedByServer ? <div className="note bad" role="alert">{errorText(create.error, "The account could not be created. Try again.")}</div> : null}
       <div className="row">
         <button className="btn primary lg" disabled={!!blocked || !!link.error || create.isPending}>{create.isPending ? "Creating…" : "Create account"}</button>
-        {blocked ? <A className="btn" to="/custom">Talk to us</A> : null}
+        {blocked ? <A className="btn" to="/custom">Contact us</A> : null}
       </div>
       <p className="small muted">Signed in as {session.user?.email}. <button type="button" className="linkbtn dark" onClick={() => void session.signOut()}>Use another account</button></p>
     </form>

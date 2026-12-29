@@ -81,7 +81,7 @@ function TopUpDialog({ needCents, onClose }: { needCents: number; onClose: () =>
         <ul className="list">
           <li>Our team emails the invoice with our bank details to {user?.email || "your email"} within one working day.</li>
           <li>You send {usd(bank.amountCents)} with the reference above.</li>
-          <li>The balance is added when the transfer arrives. Until then the request shows as waiting under Billing.</li>
+          <li>The balance is added when the transfer arrives. Until then the request is listed under Billing as awaiting payment.</li>
         </ul>
         <div className="row"><button type="button" className="btn primary" onClick={onClose}>Done</button></div>
       </Modal>
@@ -90,7 +90,7 @@ function TopUpDialog({ needCents, onClose }: { needCents: number; onClose: () =>
 
   return (
     <Modal title="Add funds" onClose={onClose} as="form" onSubmit={() => { if (valid && aid && !pay.isPending) pay.mutate(); }}>
-      {needCents ? <p className="muted">This campaign needs {usd(needCents)} more than your balance holds.</p> : null}
+      {needCents ? <p className="muted">Your balance is {usd(needCents)} short of this campaign&apos;s budget.</p> : null}
       <div className="chips" role="group" aria-label="Amount">
         {PRESETS.map((preset) => (
           <button type="button" className="chip" key={preset} aria-pressed={amount === preset && !custom} onClick={() => { setAmount(preset); setCustom(""); }}>
@@ -110,10 +110,10 @@ function TopUpDialog({ needCents, onClose }: { needCents: number; onClose: () =>
         : custom.trim() ? <p className="small muted">You are adding {usd(amount)}.</p> : null}
       <div className="opts" role="group" aria-label="How to pay">
         <button type="button" className="opt radio" aria-pressed={method === "card"} disabled={cardOff} onClick={() => setMethod("card")}>
-          <span className="tick" /><span><b>Card</b><span>{cardOff ? "Not available right now." : "You pay on a secure payment page and the money is in your balance at once."}</span></span>
+          <span className="tick" /><span><b>Card</b><span>{cardOff ? "Not available right now." : "Pay on a secure payment page. The funds are available immediately."}</span></span>
         </button>
         <button type="button" className="opt radio" aria-pressed={method === "bank"} onClick={() => setMethod("bank")}>
-          <span className="tick" /><span><b>Bank transfer on invoice</b><span>You get a reference now and our team emails the invoice with bank details within one working day. The balance is added when the transfer arrives.</span></span>
+          <span className="tick" /><span><b>Bank transfer on invoice</b><span>You receive a reference now and the invoice with our bank details by email within one working day. The funds are added when the transfer arrives.</span></span>
         </button>
       </div>
       {cardOff ? <div className="note warn" role="status">Card payments are not available right now. You can pay by bank transfer instead.</div> : null}

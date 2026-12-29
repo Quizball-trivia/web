@@ -9,7 +9,7 @@ export function num(value: number | null | undefined): string {
   return Math.round(value).toLocaleString("en-US");
 }
 
-/** Cents → "$1,250" or "$12.50". */
+/** Cents → "$1,250" or "$12.50": budgets and list prices. */
 export function usd(cents: number | null | undefined): string {
   if (cents === null || cents === undefined || !Number.isFinite(cents)) return "–";
   const rounded = Math.round(cents);
@@ -20,10 +20,17 @@ export function usd(cents: number | null | undefined): string {
   })}`;
 }
 
-/** Signed cents for a ledger column: "+$50", "−$12.50", empty for zero. */
+/** Cents → "$1,250.00": an amount that was charged, paid or is left, so a column of them lines up. */
+export function money(cents: number | null | undefined): string {
+  if (cents === null || cents === undefined || !Number.isFinite(cents)) return "–";
+  const rounded = Math.round(cents);
+  return `${rounded < 0 ? "−" : ""}$${(Math.abs(rounded) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+/** Signed cents for a ledger column: "+$50.00", "−$12.50", empty for zero. */
 export function signedUsd(cents: number | null | undefined): string {
   if (!cents) return "";
-  return `${cents > 0 ? "+" : "−"}${usd(Math.abs(cents))}`;
+  return `${cents > 0 ? "+" : "−"}${money(Math.abs(cents))}`;
 }
 
 /** Two significant figures, for estimates that should not look more exact than they are. */
@@ -39,7 +46,7 @@ export type Range = { low: number; high: number };
 /** "12,000 – 17,000" from a range the API already worked out. */
 export function rangeText(range: Range | null | undefined): string {
   if (!range) return "–";
-  return `${num(sig(range.low))} – ${num(sig(range.high))}`;
+  return `${num(sig(range.low))}–${num(sig(range.high))}`;
 }
 
 export function hours(value: number | null | undefined): string {
@@ -117,7 +124,8 @@ export function plural(count: number, one: string, many: string): string {
   return count === 1 ? one : many;
 }
 
+/** One decimal, always, so a column of shares lines up; nothing and everything are written plainly. */
 export function percent(share: number): string {
   const value = share * 100;
-  return `${Number.isInteger(Math.round(value * 10) / 10) ? Math.round(value) : (Math.round(value * 10) / 10).toFixed(1)}%`;
+  return value === 0 || value === 100 ? `${value}%` : `${value.toFixed(1)}%`;
 }

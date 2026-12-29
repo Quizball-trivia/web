@@ -11,11 +11,11 @@ import { can } from "../lib/copy";
 import { marketForCountry } from "../lib/countries";
 import { budgetEstimate } from "../lib/budget";
 import { STEP, defaultBudgetCents, newDraft } from "../lib/draft";
-import { addDays, dayRangeYear, num, sig, usd } from "../lib/format";
+import { addDays, dayRangeYear, money, num, sig, usd } from "../lib/format";
 import { useAdsSession } from "../session";
 import { CampaignTable } from "../components/CampaignTable";
 import { StageBox } from "../components/Stage";
-import { AreaChart, ErrorNote, Kpi, Loading, Pill, Segmented } from "../components/ui";
+import { AreaChart, ErrorNote, Kpi, Loading, Pill, Segmented, StepMark } from "../components/ui";
 
 const DELIVERING = ["running", "paused", "done"];
 const MAX_REPORTS = 20;
@@ -80,7 +80,7 @@ export function OverviewScreen() {
   } : sum, { people: 0, clicks: 0 });
   // Money and impressions come from the campaigns themselves, so they cover the same campaigns (the price per 1,000
   // divides one by the other) and are right even before the reports have loaded.
-  const money = { spent: list.reduce((sum, campaign) => sum + campaign.spentCents, 0) };
+  const spent = list.reduce((sum, campaign) => sum + campaign.spentCents, 0);
   const counted = list.reduce((sum, campaign) => sum + campaign.impressions, 0);
   const held = list.filter((campaign) => ["review", "scheduled", "running", "paused"].includes(campaign.status)).reduce((sum, campaign) => sum + Math.max(0, campaign.budgetCents - campaign.spentCents), 0);
   const reportsPending = reports.some((report) => report.isPending);
@@ -109,9 +109,9 @@ export function OverviewScreen() {
 
   const steps: [string, boolean, React.ReactNode][] = [
     ["Account created", true, null],
-    ["Business checked", verified, verified ? null : <span className="small muted">We do this, usually the same working day</span>],
-    ["First campaign submitted", !first, first && can.campaigns(role) ? <button type="button" className="btn sm primary" onClick={() => start(false)}>Build it</button> : null],
-    ["First results in", list.some((campaign) => DELIVERING.includes(campaign.status)), null],
+    ["Business verified", verified, verified ? null : <span className="small muted">Done by our team, usually the same working day</span>],
+    ["First campaign submitted", !first, first && can.campaigns(role) ? <button type="button" className="btn sm primary" onClick={() => start(false)}>Create campaign</button> : null],
+    ["First results", list.some((campaign) => DELIVERING.includes(campaign.status)), null],
   ];
 
   return (
@@ -120,9 +120,9 @@ export function OverviewScreen() {
         <div>
           <h2>{account.advertiser.name}</h2>
           <p>{first ? (waiting
-            ? "We are checking your business, usually the same working day. You can plan your first campaign meanwhile."
+            ? "We are verifying your business, usually the same working day. You can plan your first campaign in the meantime."
             : "Your account is ready. Plan a first campaign and see its forecast before you submit.")
-            : live ? `${live} ${live === 1 ? "campaign is" : "campaigns are"} running now.` : "Nothing is running now."}</p>
+            : live ? `${live} ${live === 1 ? "campaign" : "campaigns"} running` : "No campaigns running"}</p>
         </div>
         {can.campaigns(role) ? <A className="btn primary" to="/app/campaigns/new">New campaign</A> : null}
       </header>
@@ -133,13 +133,13 @@ export function OverviewScreen() {
           {attention.map((campaign) => (
             <div className="todo" key={campaign.id}>
               <span><Pill tone="bad">Changes needed</Pill>&ensp;<b>{campaign.name}</b>{campaign.reviewNote ? <span className="muted">: {campaign.reviewNote}</span> : null}</span>
-              <A className="btn sm" to={`/app/campaigns/${campaign.id}`}>Fix it</A>
+              <A className="btn sm" to={`/app/campaigns/${campaign.id}`}>Review</A>
             </div>
           ))}
           {drafts.length ? (
             <div className="todo">
-              <span><Pill>Draft</Pill>&ensp;<b>{drafts.length === 1 ? drafts[0].name || "Untitled campaign" : `${drafts.length} saved drafts`}</b><span className="muted">: {waiting ? "you can submit as soon as the business check is done." : "nothing is held until you submit."}</span></span>
-              <A className="btn sm" to={drafts.length === 1 ? `/app/campaigns/${drafts[0].id}` : "/app/campaigns"}>{drafts.length === 1 ? "Open draft" : "See drafts"}</A>
+              <span><Pill>Draft</Pill>&ensp;<b>{drafts.length === 1 ? drafts[0].name || "Untitled campaign" : `${drafts.length} saved drafts`}</b><span className="muted">: {waiting ? "ready to submit once the business is verified." : "no budget is held until you submit."}</span></span>
+              <A className="btn sm" to={drafts.length === 1 ? `/app/campaigns/${drafts[0].id}` : "/app/campaigns"}>{drafts.length === 1 ? "Open draft" : "View drafts"}</A>
             </div>
           ) : null}
         </div>
@@ -152,14 +152,14 @@ export function OverviewScreen() {
           <h3>Getting started</h3>
           <ul className="list checks">
             {steps.map(([label, done, extra]) => (
-              <li key={label} style={{ alignItems: "center" }}><Pill tone={done ? "good" : "mute"} plain>{done ? "Done" : "To do"}</Pill><span className="grow">{label}</span>{extra}</li>
+              <li key={label} style={{ alignItems: "center" }}><StepMark done={done} /><span className="grow">{label}</span>{extra}</li>
             ))}
           </ul>
           {verified ? null : (
             <p className="small muted" style={{ marginTop: 14 }}>
               {waiting
-                ? <>You can build a campaign, see its forecast and save it as a draft now. Submitting opens when the business check is done{arriving ? <>, and your <b>{usd(arriving)} pilot credit</b> arrives at the same moment</> : null}.</>
-                : "This account cannot book right now. Write to nika@quizball.io."}
+                ? <>You can build a campaign, see its forecast and save it as a draft now. You can submit once the business is verified{arriving ? <>, when your <b>{usd(arriving)} pilot credit</b> is also added</> : null}.</>
+                : "This account cannot book campaigns at the moment. Contact nika@quizball.io."}
             </p>
           )}
         </div>
@@ -167,9 +167,9 @@ export function OverviewScreen() {
 
       {!campaigns.isPending && first ? (
         <div className="grid g2">
-          <div className="card"><h3>Your brand in the stadium</h3><StageBox scenes={["k-goal", "sky", "k-q", "m-goal"]} creative={{ ...brand, text: brand.text || account.advertiser.name.slice(0, 18) }} /></div>
+          <div className="card"><h3>Your brand in the stadium</h3><StageBox compact placements={["boards"]} creative={{ ...brand, text: brand.text || account.advertiser.name.slice(0, 18) }} /></div>
           <div className="card stack">
-            <h3>A sensible first campaign</h3>
+            <h3>Suggested first campaign</h3>
             <p className="muted">
               The stadium boards{homeMarket ? ` in ${homeMarket.name}` : ""} for two weeks, with a budget of {usd(pilotBudget)}.
               {pilotCredit >= pilotBudget ? (verified ? " Your ad credit covers it." : ` Your ${usd(pilotCredit)} pilot credit will cover it.`) : ""}
@@ -180,7 +180,7 @@ export function OverviewScreen() {
                 <div><dt>What {usd(pilotBudget)} buys</dt><dd>about {num(sig(pilot.impressions))} viewable impressions (an estimate)</dd></div>
               </dl>
             ) : null}
-            <p className="small muted">You pay only for impressions that were counted. Whatever the budget does not use goes back to your balance, and you get a report by day, country, game and device.</p>
+            <p className="small muted">You are charged only for impressions that were counted. Unspent budget returns to your balance, and the report shows results by day, country, game and device.</p>
             {can.campaigns(role) ? <div><button type="button" className="btn primary" onClick={() => start(true)}>Build this campaign</button></div> : null}
           </div>
         </div>
@@ -191,9 +191,9 @@ export function OverviewScreen() {
           <div className="card stack" style={{ gap: 26 }}>
             <div className="kpis">
               <Kpi label="Viewable impressions" value={num(counted)} hint="the only thing you are charged for" />
-              <Kpi label="Spent" value={usd(money.spent)} hint={held ? `${usd(held)} more is held for campaigns still to run` : "on counted impressions"} />
-              <Kpi label="People reached" value={reportsPending ? "…" : num(totals.people)} hint={capped ? `${covers}, added up` : "added up across campaigns"} />
-              <Kpi label="Price per 1,000" value={counted >= 1000 && money.spent ? usd(Math.round((money.spent * 1000) / counted)) : "–"} hint={totals.clicks ? `${num(totals.clicks)} taps on cards` : "what you spent, per 1,000 counted"} />
+              <Kpi label="Spent" value={money(spent)} hint={held ? `${money(held)} held for active campaigns` : "on counted impressions"} />
+              <Kpi label="People reached" value={reportsPending ? "…" : num(totals.people)} hint={capped ? `sum of the ${covers}` : "sum of all campaigns"} />
+              <Kpi label="Price per 1,000" value={counted >= 1000 && spent ? money(Math.round((spent * 1000) / counted)) : "–"} hint={totals.clicks ? `${num(totals.clicks)} taps on cards` : "average paid"} />
             </div>
             {!reportsPending && days.length ? (
               <div className="stack">
@@ -211,7 +211,7 @@ export function OverviewScreen() {
             {reportsFailed ? <p className="small" style={{ color: "var(--bad)" }}>Some results could not be loaded, so the people reached and the chart are incomplete.</p> : null}
           </div>
           <div className="card flush">
-            <div className="cardhead split"><h3>Campaigns</h3>{list.length > 5 ? <A className="more small" to="/app/campaigns">See all {list.length}</A> : null}</div>
+            <div className="cardhead split"><h3>Campaigns</h3>{list.length > 5 ? <A className="more small" to="/app/campaigns">View all {list.length}</A> : null}</div>
             <CampaignTable campaigns={list.slice(0, 5)} catalogue={data} />
           </div>
         </>

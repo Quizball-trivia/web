@@ -16,7 +16,7 @@ describe("money and dates", () => {
   });
 
   it("rounds API ranges for display without changing them", () => {
-    expect(rangeText({ low: 7551.2, high: 10854.9 })).toBe("7,600 – 11,000");
+    expect(rangeText({ low: 7551.2, high: 10854.9 })).toBe("7,600–11,000");
     expect(rangeText(null)).toBe("–");
   });
 
@@ -147,7 +147,7 @@ describe("reading API errors", () => {
   });
 
   it("explains the business check instead of a bare refusal", () => {
-    expect(errorText(error("ADVERTISER_NOT_VERIFIED", null), "fallback")).toMatch(/still checking your business/);
+    expect(errorText(error("ADVERTISER_NOT_VERIFIED", null), "fallback")).toMatch(/still being verified/);
   });
 });
 

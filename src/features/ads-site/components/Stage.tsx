@@ -1,75 +1,27 @@
 "use client";
 
 /**
- * Stage preview. The boards and the tifo: the game's own 3D stadium, live (StageLive), with the creative on it.
- * Matchmaking: a real game frame (public/assets/ads-site/stage) with the sponsor line drawn over it.
+ * Creative previews. The boards and the tifo: the game's own 3D stadium, live (StageLive), with the creative on it.
+ * The cards and the matchmaking line: the game's own screens (GameMock) with the sponsor's part drawn on them.
  */
 import dynamic from "next/dynamic";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
-import sceneData from "../../../../public/assets/ads-site/stage/scenes.json";
-import type { CreativeDraft } from "../api/adsTypes";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { CardSpec, CreativeDraft } from "../api/adsTypes";
 import { DEFAULT_BRAND } from "../context";
-import type { SceneId } from "../lib/copy";
 import { fitImage } from "../lib/inputs";
+import { GameMock, MOCK_PLACEMENTS } from "./GameMock";
 import type { LiveView } from "./StageLive";
 import { Segmented } from "./ui";
 
-type Point = [number, number];
-type Quad = { len: number; u0: number; tl: Point; tr: Point; br: Point; bl: Point };
-export type Scene = { w: number; h: number; quads: Quad[]; src: string; label: string; device: "desk" | "phone" };
-
-/** Only matchmaking is still a frame; the boards and the tifo are the live stadium. */
-export const SCENES = sceneData as unknown as Partial<Record<SceneId, Scene>>;
-
-const PX = 48; // creative pixels per pitch unit
-const PANEL = 5.5; // one board panel, in pitch units
-const BOARD_H = 0.95;
-const PANEL_W = PANEL * PX;
-const PANEL_H = BOARD_H * PX;
+/** One board panel, in pixels: the game's own proportions (`features/ads/sponsors/boardPanels`). */
+const PANEL_W = 264;
+const PANEL_H = 45.6;
 
 const HOUSE: CreativeDraft = { text: "quizball", line: "PLAY ONLINE", bg: "#FB6A00", fg: "#FFFFFF", imageUrl: null };
 
-/** Gaussian elimination, 8 × 8. */
-function solve(matrix: number[][], vector: number[]): number[] {
-  const size = 8;
-  for (let i = 0; i < size; i++) {
-    let pivot = i;
-    for (let row = i + 1; row < size; row++) if (Math.abs(matrix[row][i]) > Math.abs(matrix[pivot][i])) pivot = row;
-    [matrix[i], matrix[pivot]] = [matrix[pivot], matrix[i]];
-    [vector[i], vector[pivot]] = [vector[pivot], vector[i]];
-    for (let row = i + 1; row < size; row++) {
-      const factor = matrix[row][i] / matrix[i][i];
-      for (let col = i; col < size; col++) matrix[row][col] -= factor * matrix[i][col];
-      vector[row] -= factor * vector[i];
-    }
-  }
-  const out = new Array<number>(size);
-  for (let i = size - 1; i >= 0; i--) {
-    let sum = vector[i];
-    for (let col = i + 1; col < size; col++) sum -= matrix[i][col] * out[col];
-    out[i] = sum / matrix[i][i];
-  }
-  return out;
-}
-
-/** CSS transform that maps the rectangle (0,0,w,h) onto the quad [tl, tr, br, bl]. */
-export function quadMatrix(w: number, h: number, quad: [Point, Point, Point, Point]): string {
-  const source: Point[] = [[0, 0], [w, 0], [w, h], [0, h]];
-  const matrix: number[][] = [];
-  const vector: number[] = [];
-  for (let i = 0; i < 4; i++) {
-    const [x, y] = source[i];
-    const [u, v] = quad[i];
-    matrix.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); vector.push(u);
-    matrix.push([0, 0, 0, x, y, 1, -v * x, -v * y]); vector.push(v);
-  }
-  const m = solve(matrix, vector);
-  return `matrix3d(${m[0]},${m[3]},0,${m[6]},${m[1]},${m[4]},0,${m[7]},0,0,1,0,${m[2]},${m[5]},0,1)`;
-}
-
 type PanelSource = { bg: string; image?: HTMLImageElement; draw?: (ctx: CanvasRenderingContext2D, w: number, h: number) => void };
 
-/** Draws one board panel (the creative fitted in, LED seams, gloss) and returns a data URL. */
+/** Draws one board panel (the creative fitted in, a light LED texture) and returns a data URL. */
 function panelTexture(panel: PanelSource): string | null {
   const w = Math.round(PANEL_W * 2), h = Math.round(PANEL_H * 2);
   const canvas = document.createElement("canvas");
@@ -85,10 +37,9 @@ function panelTexture(panel: PanelSource): string | null {
     ctx.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
   } else if (panel.draw) panel.draw(ctx, w, h);
   const gloss = ctx.createLinearGradient(0, 0, 0, h);
-  gloss.addColorStop(0, "rgba(255,255,255,0.16)"); gloss.addColorStop(0.45, "rgba(255,255,255,0)"); gloss.addColorStop(1, "rgba(0,0,0,0.22)");
+  gloss.addColorStop(0, "rgba(255,255,255,0.1)"); gloss.addColorStop(0.45, "rgba(255,255,255,0)"); gloss.addColorStop(1, "rgba(0,0,0,0.12)");
   ctx.fillStyle = gloss; ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = "rgba(0,0,0,0.12)"; for (let y = 0; y < h; y += 6) ctx.fillRect(0, y, w, 2);
-  ctx.fillStyle = "rgba(0,0,0,0.35)"; for (let seam = 0; seam < w; seam += w / 4) ctx.fillRect(seam, 0, 3, h);
+  ctx.fillStyle = "rgba(0,0,0,0.05)"; for (let y = 0; y < h; y += 6) ctx.fillRect(0, y, w, 2);
   try {
     return canvas.toDataURL("image/png");
   } catch {
@@ -176,82 +127,24 @@ export function useBoardTextures(creative: CreativeDraft | null): string[] {
   return textures;
 }
 
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
-type StageProps = {
-  scene: Scene;
-  creative: CreativeDraft | null;
-  /** No scrolling: for thumbnails. */
-  still?: boolean;
-  alt: string;
-  /** Extra artwork drawn in the frame's own pixel space (the sponsor line on the matchmaking screen). */
-  overlay?: ReactNode;
-};
-
-export function Stage({ scene, creative, still, alt, overlay }: StageProps) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const [scale, setScale] = useState(0);
+/** The creative's board panels, flat and whole: the name (or the picture), and the second panel under it when there is one. */
+export function BoardPanels({ creative, label }: { creative: CreativeDraft | null; label: string }) {
   const textures = useBoardTextures(creative);
-
-  useIsoLayoutEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    const fit = () => setScale(node.clientWidth / scene.w);
-    fit();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(fit);
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [scene.w]);
-
-  const loop = PANEL_W * Math.max(1, textures.length);
-  const layer: CSSProperties = { width: scene.w, height: scene.h, transform: `scale(${scale})`, visibility: scale ? "visible" : "hidden" };
-
+  const panels = textures.filter((texture, index) => textures.indexOf(texture) === index);
   return (
-    <div className="stage" ref={ref} style={{ aspectRatio: `${scene.w} / ${scene.h}` }}>
-      <div className="stage-inner" style={layer} aria-hidden="true">
-        {textures.length ? scene.quads.map((quad, index) => {
-          const width = quad.len * PX;
-          const count = Math.ceil((width + loop * 2) / PANEL_W) + 1;
-          return (
-            <div className="stage-board" key={index} style={{ width, height: PANEL_H, transform: quadMatrix(width, PANEL_H, [quad.tl, quad.tr, quad.br, quad.bl]) }}>
-              <div
-                className={`stage-strip${still ? " still" : ""}`}
-                style={{ ["--loop" as string]: `${loop}px`, width: width + loop * 2, left: -((quad.u0 * PX) % loop) - loop }}
-              >
-                {Array.from({ length: count }, (_, panel) => (
-                  <i key={panel} style={{ backgroundImage: `url(${textures[panel % textures.length]})`, width: PANEL_W, height: PANEL_H }} />
-                ))}
-              </div>
-            </div>
-          );
-        }) : null}
-      </div>
-      {/* eslint-disable-next-line @next/next/no-img-element -- a fixed-size game frame with transparent boards; it must sit exactly over the warped layer */}
-      <img className="stage-frame" src={scene.src} alt={alt} draggable={false} width={scene.w} height={scene.h} />
-      {overlay ? <div className="stage-inner" style={layer}>{overlay}</div> : null}
+    <div className="boardpanels" role="img" aria-label={label}>
+      {/* The first panel holds its place while the lettering loads. */}
+      {(panels.length ? panels : [""]).map((texture, index) => <i key={index} style={texture ? { backgroundImage: `url(${texture})` } : undefined} />)}
     </div>
   );
 }
 
-/** "with BRAND · SPONSORED" as it sits on the matchmaking screen. */
-export function QueueOverlay({ creative }: { creative: CreativeDraft | null }) {
-  return (
-    <div className="stage-over" style={{ left: 800, top: 206, transform: "translateX(-50%)" }}>
-      <div style={{ background: "#0b1430", border: "2px solid #ffdf1b", borderRadius: 999, padding: "7px 20px", font: "800 20px Poppins, sans-serif", color: "#fff", whiteSpace: "nowrap" }}>
-        with <span style={{ color: "#ffdf1b" }}>{(creative?.text || "YOUR BRAND").toUpperCase()}</span>{" "}
-        <span style={{ fontSize: 13, fontWeight: 600, opacity: 0.75, marginLeft: 6 }}>Sponsored</span>
-      </div>
-    </div>
-  );
-}
-
-/** The creative as a flat run of board panels: thumbnails, and the stand-in while (or if) the 3D stadium cannot show. */
-export function BoardStrip({ creative, still, label }: { creative: CreativeDraft | null; still?: boolean; label: string }) {
+/** The creative as a flat run of board panels: the stand-in while (or if) the 3D stadium cannot show. */
+function BoardStrip({ creative }: { creative: CreativeDraft | null }) {
   const textures = useBoardTextures(creative);
   return (
-    <div className="boardstrip" role="img" aria-label={label}>
-      <div className={`boardstrip-run${still ? " still" : ""}`}>
+    <div className="boardstrip">
+      <div className="boardstrip-run">
         {textures.length ? Array.from({ length: 8 }, (_, panel) => (
           <i key={panel} style={{ backgroundImage: `url(${textures[panel % textures.length]})` }} />
         )) : null}
@@ -265,24 +158,26 @@ export const STADIUM_STILL = "/assets/ads-site/placements/boards.webp";
 
 const StageLive = dynamic(() => import("./StageLive"), { ssr: false });
 
-type Tab = { id: string; label: string; live?: LiveView; still?: SceneId; phone?: boolean };
+type View = { id: string; label: string; group: string; live?: LiveView; screen?: string; phone?: boolean };
 
-const BOARD_TABS: Tab[] = [
-  { id: "touchline", label: "Pitchside", live: "touchline" },
-  { id: "match", label: "Match camera", live: "match" },
-  { id: "goal", label: "Behind the goal", live: "goal" },
-  { id: "corner", label: "Corner", live: "corner" },
-  { id: "above", label: "Aerial", live: "above" },
-  { id: "phone", label: "On a phone", live: "phone", phone: true },
+const BOARD_VIEWS: View[] = [
+  { id: "touchline", label: "Pitchside", group: "Stadium boards", live: "touchline" },
+  { id: "match", label: "Match camera", group: "Stadium boards", live: "match" },
+  { id: "goal", label: "Behind the goal", group: "Stadium boards", live: "goal" },
+  { id: "corner", label: "Corner", group: "Stadium boards", live: "corner" },
+  { id: "above", label: "Aerial", group: "Stadium boards", live: "above" },
+  { id: "phone", label: "On a phone", group: "Stadium boards", live: "phone", phone: true },
 ];
+const TIFO_VIEW: View = { id: "tifo", label: "Kick-off tifo", group: "In the crowd", live: "tifo" };
+const SCREEN_LABEL: Record<string, string> = { result: "Full-time card", home: "Home billboard", queue: "Matchmaking screen", daily: "Daily game" };
 
-/** The views a set of placement screens turns into: the live stadium for the boards and the tifo, a frame for matchmaking. */
-function tabsFor(scenes: SceneId[]): Tab[] {
-  const tabs: Tab[] = [];
-  if (scenes.some((id) => id !== "k-search" && id !== "k-attack")) tabs.push(...BOARD_TABS);
-  if (scenes.includes("k-attack")) tabs.push({ id: "tifo", label: "Crowd tifo", live: "tifo" });
-  if (scenes.includes("k-search")) tabs.push({ id: "k-search", label: "Matchmaking", still: "k-search" });
-  return tabs;
+/** What there is to look at for a set of placements, in the order a player meets them. */
+function viewsFor(placements: string[]): View[] {
+  return [
+    ...(placements.includes("boards") ? BOARD_VIEWS : []),
+    ...(placements.includes("tifo") ? [TIFO_VIEW] : []),
+    ...MOCK_PLACEMENTS.filter((id) => placements.includes(id)).map((id) => ({ id, label: SCREEN_LABEL[id] ?? id, group: "Game screens", screen: id })),
+  ];
 }
 
 const noSubscribe = () => () => {};
@@ -335,7 +230,7 @@ function LiveStage({ creative, view, label }: { creative: CreativeDraft | null; 
           <img src={STADIUM_STILL} alt="" fetchPriority="high" />
         ) : (
           <>
-            <BoardStrip creative={creative} label="" />
+            <BoardStrip creative={creative} />
             <span>{failed ? "This browser cannot show the 3D stadium. These are your boards, flat." : "Opening the stadium…"}</span>
           </>
         )}
@@ -346,40 +241,43 @@ function LiveStage({ creative, view, label }: { creative: CreativeDraft | null; 
 }
 
 type StageBoxProps = {
-  scenes: SceneId[];
+  /** The placements to show the creative in. */
+  placements: string[];
   creative: CreativeDraft | null;
+  /** What the cards say, and the company name the game writes on them. */
+  card?: Partial<CardSpec>;
+  brand?: string;
   caption?: string | false;
-  /** Scenes that carry the matchmaking sponsor line. */
-  queueLineOn?: SceneId[];
   /** The home page's large frame: the stadium fills a wide box and the views sit on the picture. */
   hero?: boolean;
+  /** A narrow column: the views become one menu instead of a row of buttons. */
+  compact?: boolean;
 };
 
-/** A stage with tabs for the views a placement shows in. */
-export function StageBox({ scenes, creative, caption, queueLineOn, hero }: StageBoxProps) {
-  const tabs = tabsFor(scenes);
+/** The creative in every place it was booked for, one view at a time. */
+export function StageBox({ placements, creative, card = {}, brand, caption, hero, compact }: StageBoxProps) {
+  const views = viewsFor(placements);
   const [picked, setPicked] = useState<string | null>(null);
-  const tab = tabs.find((item) => item.id === picked) ?? tabs[0];
-  if (!tab) return null;
-  const still = tab.still ? SCENES[tab.still] : null;
-  const stage = tab.live ? (
-    <LiveStage creative={creative} view={tab.live} label={`${tab.label}: the stadium with the creative on its boards`} />
-  ) : still ? (
-    <Stage
-      scene={still}
-      creative={creative}
-      alt={`${tab.label}: a game frame showing the creative`}
-      overlay={tab.still && queueLineOn?.includes(tab.still) ? <QueueOverlay creative={creative} /> : undefined}
-    />
-  ) : null;
-  const live = !!tab.live;
+  const view = views.find((item) => item.id === picked) ?? views[0];
+  if (!view) return null;
+  const groups = views.map((item) => item.group).filter((group, index, all) => all.indexOf(group) === index);
   // One box for every live view: the stadium stays loaded while the camera moves between them.
-  const view = live ? <div className={tab.phone ? "phone tall" : "wide"}>{stage}</div> : stage;
+  const picture = view.live
+    ? <div className={view.phone ? "phone tall" : "wide"}><LiveStage creative={creative} view={view.live} label={`${view.label}: the stadium with the creative on its boards`} /></div>
+    : <GameMock placementId={view.screen ?? view.id} creative={creative ?? DEFAULT_BRAND} card={card} brand={brand} />;
   return (
     <div className={`stagebox${hero ? " hero-stage" : ""}`}>
-      {tabs.length > 1 ? <Segmented label="Where it shows" value={tab.id} options={tabs} onPick={setPicked} /> : null}
-      {hero ? <div className="viewport">{view}</div> : view}
-      {caption === false || hero ? null : <div className="cap">{caption || (live ? "The game's own stadium, live. Drag to look around." : "A real frame from the game.")}</div>}
+      {views.length < 2 ? null : compact || groups.length > 1 ? (
+        <select className="in" aria-label="Preview" value={view.id} onChange={(event) => setPicked(event.target.value)}>
+          {groups.map((group) => (
+            <optgroup key={group} label={group}>
+              {views.filter((item) => item.group === group).map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+            </optgroup>
+          ))}
+        </select>
+      ) : <Segmented label="Where it shows" value={view.id} options={views} onPick={setPicked} />}
+      {hero ? <div className="viewport">{picture}</div> : picture}
+      {caption === false || hero ? null : <div className="cap">{caption || (view.live ? "The game’s own stadium, live. Drag to look around." : "The game’s own screen, with your card as players see it.")}</div>}
     </div>
   );
 }

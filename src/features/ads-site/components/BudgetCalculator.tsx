@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import type { Catalogue } from "../api/adsTypes";
+import { A } from "../context";
 import { budgetEstimate, budgetPresets, budgetProblem } from "../lib/budget";
 import { num, plural, sig, usd } from "../lib/format";
 import { parseDollars } from "../lib/inputs";
@@ -11,7 +12,7 @@ import { FieldNote } from "./ui";
  * "What does a budget buy?" for one country on the stadium boards, worked out in the page from the public catalogue:
  * the budget divided by that country's price per 1,000. An estimate, and it says so; a real campaign is quoted by the API.
  */
-export function BudgetCalculator({ catalogue, market: preferred }: { catalogue: Catalogue; market?: string | null }) {
+export function BudgetCalculator({ catalogue, market: preferred, signedIn }: { catalogue: Catalogue; market?: string | null; signedIn?: boolean }) {
   const boards = catalogue.placements.find((placement) => placement.kind === "board") ?? catalogue.placements[0] ?? null;
   // Named countries by audience, biggest first; "every other country" closes the list.
   const markets = catalogue.markets.filter((market) => (boards?.cpmCents[market.code] ?? 0) > 0)
@@ -57,26 +58,27 @@ export function BudgetCalculator({ catalogue, market: preferred }: { catalogue: 
         <div id={noteId}>
           {budgetCents === null ? <FieldNote>Type the budget as dollars, like 500 or 500.00, without a thousands separator.</FieldNote>
             : rule === "BUDGET_TOO_LOW" ? <FieldNote>Campaign budgets start at {usd(catalogue.pricing.minBudgetCents)}.</FieldNote>
-            : rule === "BUDGET_TOO_HIGH" ? <FieldNote>Online budgets go up to {usd(catalogue.pricing.maxBudgetCents)}. For more, talk to us about a custom deal.</FieldNote>
-            : <FieldNote tone="mute">Worked out from the public price list.</FieldNote>}
+            : rule === "BUDGET_TOO_HIGH" ? <FieldNote>Online budgets go up to {usd(catalogue.pricing.maxBudgetCents)}. For a larger budget, contact us.</FieldNote>
+            : <FieldNote tone="mute">Budgets from {usd(catalogue.pricing.minBudgetCents)} to {usd(catalogue.pricing.maxBudgetCents)}. Based on the public price list.</FieldNote>}
         </div>
+        <A className="btn primary lg" to={signedIn ? "/app/campaigns/new" : "/signin?mode=signup"}>Plan this campaign</A>
       </div>
       <div className="answer" aria-live="polite">
         <span className="eyebrow">Estimate · {boards.name} · {market.name}</span>
         <div>
-          <div className="big">{estimate ? `about ${num(sig(estimate.impressions))}` : "–"}</div>
+          <div className="big">{estimate ? <><small>about </small>{num(sig(estimate.impressions))}</> : "–"}</div>
           <div className="unit">viewable impressions</div>
         </div>
         <dl>
           <dt>Price per 1,000 in {market.name}</dt><dd>{usd(boards.cpmCents[market.code])}</dd>
-          <dt>The {name} there, last week</dt><dd>{estimate?.weekly ? `about ${num(sig(estimate.weekly))}` : "–"}</dd>
-          <dt>Time this budget needs</dt><dd>{estimate?.days ? `about ${num(estimate.days)} ${plural(estimate.days, "day", "days")}` : "–"}</dd>
+          <dt>Available on the {name}, last week</dt><dd>{estimate?.weekly ? `about ${num(sig(estimate.weekly))}` : "–"}</dd>
+          <dt>Time needed to deliver it</dt><dd>{estimate?.days ? `about ${num(estimate.days)} ${plural(estimate.days, "day", "days")}` : "–"}</dd>
         </dl>
         <p className="fine">
           {tooMuch
-            ? <>That is more than {market.name} alone can show in {maxDays} days, the longest a campaign runs. Add countries or placements, or set a smaller budget: whatever is not spent goes back to your balance. </>
+            ? <>This is more than {market.name} alone can deliver in {maxDays} days, the longest a campaign runs. Add countries or placements, or set a smaller budget. </>
             : null}
-          An estimate from last week&apos;s traffic, as if the campaign had the {name} to itself. The campaign builder forecasts your exact countries and dates.
+          Estimated from last week&apos;s traffic, assuming no other campaign shares the {name}. The campaign builder forecasts your exact countries and dates.
         </p>
       </div>
     </div>

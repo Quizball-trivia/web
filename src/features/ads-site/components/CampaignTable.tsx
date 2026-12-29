@@ -4,7 +4,7 @@ import type { Campaign, Catalogue } from "../api/adsTypes";
 import { A } from "../context";
 import { placementCopy } from "../lib/copy";
 import { spendShare } from "../lib/budget";
-import { dayRange, num, percent, rangeText, usd } from "../lib/format";
+import { dayRange, money, num, percent, rangeText, usd } from "../lib/format";
 import { Meter, StatusPill } from "./ui";
 
 /** Statuses in which money has been spent or is being spent. */
@@ -43,14 +43,14 @@ export function CampaignTable({ campaigns, catalogue }: { campaigns: Campaign[];
               <td className="num nw">{dayRange(campaign.startsOn, campaign.endsOn)}</td>
               <td className="r" data-label="Viewable impressions">
                 {campaign.impressions ? <span>{num(campaign.impressions)}</span>
-                  : campaign.estimate.impressions ? <span className="muted">est. {rangeText(campaign.estimate.impressions)}</span>
+                  : campaign.estimate.impressions ? <span className="muted">est. <span className="nw">{rangeText(campaign.estimate.impressions)}</span></span>
                   : <span className="muted">–</span>}
               </td>
               <td className="r" data-label="Budget"><span>{usd(campaign.budgetCents)}</span></td>
               <td className="spentcell" data-label="Spent">
                 {SPENDING.includes(campaign.status) || campaign.spentCents > 0 ? (
                   <span className="spent">
-                    <span className="delivery num"><span>{usd(campaign.spentCents)}</span><span className="muted">{percent(spendShare(campaign.spentCents, campaign.budgetCents))}</span></span>
+                    <span className="delivery num"><span>{money(campaign.spentCents)}</span><span className="muted pct">{percent(spendShare(campaign.spentCents, campaign.budgetCents))}</span></span>
                     <Meter share={spendShare(campaign.spentCents, campaign.budgetCents)} tone={campaign.status === "done" ? "good" : undefined} label={`${percent(spendShare(campaign.spentCents, campaign.budgetCents))} of the budget spent`} />
                   </span>
                 ) : <span className="muted">–</span>}

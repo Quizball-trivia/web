@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft, Download } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -8,14 +9,13 @@ import type { Campaign, CampaignCell, CampaignDetail, CreativeDraft, Report, Rep
 import { A, useAdsMemory, useHref, useToast } from "../context";
 import { useCampaign, useCatalogue, useReport } from "../hooks";
 import { spendShare } from "../lib/budget";
-import { DEVICE_LABEL, GAME_LABEL, PACE, can, labelFor, placementCopy, type SceneId } from "../lib/copy";
+import { DEVICE_LABEL, GAME_LABEL, PACE, can, labelFor, placementCopy } from "../lib/copy";
 import { draftFromCampaign } from "../lib/draft";
-import { addDays, dayLabel, dayRangeYear, hours, num, percent, rangeText, sig, usd } from "../lib/format";
+import { addDays, dayLabel, dayRangeYear, hours, money, num, percent, rangeText, sig, usd } from "../lib/format";
 import { useAdsSession } from "../session";
 import { marketNames } from "../components/CampaignTable";
-import { GameMock, MOCK_PLACEMENTS } from "../components/GameMock";
 import { StageBox } from "../components/Stage";
-import { AreaChart, ErrorNote, Kpi, Loading, Meter, Modal, Pill, Segmented, Share, StatusPill } from "../components/ui";
+import { AreaChart, ErrorNote, Kpi, Loading, Meter, Modal, Pill, Segmented, Share, StatusPill, StepMark } from "../components/ui";
 
 const REPORTED = ["running", "paused", "done"];
 /** A campaign that was shown at all has a report, a cancelled one included. */
@@ -46,15 +46,10 @@ function Preview({ detail }: { detail: CampaignDetail }) {
   const brand = useAdsSession().account?.advertiser.name;
   const { campaign, creative } = detail;
   const shown: CreativeDraft = creative ? { ...creative.spec, imageUrl: creative.imageUrl } : { text: "", line: "", bg: "#0B1430", fg: "#FFFFFF", imageUrl: null };
-  const has = (id: string) => campaign.lines.some((line) => line.placementId === id);
-  const scenes: SceneId[] | null = has("boards") ? ["k-q", "k-goal", "sky", "m-q"] : has("queue") ? ["k-search"] : has("tifo") ? ["k-attack"] : null;
   return (
     <div className="card">
       <h3>Creative</h3>
-      {scenes ? <StageBox scenes={scenes} creative={shown} queueLineOn={has("queue") && !has("boards") ? ["k-search"] : undefined} /> : null}
-      {campaign.lines.filter((line) => MOCK_PLACEMENTS.includes(line.placementId)).map((line) => (
-        <div style={{ marginTop: 12 }} key={line.placementId}><GameMock placementId={line.placementId} creative={shown} card={campaign.card} brand={brand} /></div>
-      ))}
+      <StageBox compact placements={campaign.lines.map((line) => line.placementId)} creative={shown} card={campaign.card} brand={brand} />
       {creative?.status === "rejected" && creative.reviewNote ? <p className="small" style={{ color: "var(--bad)", marginTop: 10 }}>{creative.reviewNote}</p> : null}
     </div>
   );
@@ -87,10 +82,10 @@ function CellsTable({ cells, delivered, names }: { cells: CampaignCell[]; delive
             <td className="nw"><b>{names.placement(cell.placementId)}</b></td>
             <td>{names.market(cell.market)}</td>
             <td className="r" data-label="Price per 1,000"><span>{usd(cell.cpmCents)}</span></td>
-            <td className="r" data-label="Budget share"><span>{usd(cell.budgetCents)}</span></td>
+            <td className="r" data-label="Budget share"><span>{money(cell.budgetCents)}</span></td>
             {delivered ? (
               <>
-                <td className="r" data-label="Spent"><span>{usd(cell.spentCents)}</span></td>
+                <td className="r" data-label="Spent"><span>{money(cell.spentCents)}</span></td>
                 <td className="r" data-label="Viewable impressions"><span>{num(cell.impressions)}{cell.plannedImpressions ? <span className="muted"> of about {num(sig(cell.plannedImpressions))}</span> : null}</span></td>
               </>
             ) : <td className="r" data-label="Est. viewable impressions"><span>{cell.plannedImpressions ? `up to ${num(cell.plannedImpressions)}` : "0"}</span></td>}
@@ -109,19 +104,19 @@ const shareOf = (value: number, rows: { impressions: number }[]) => {
 /** Impressions by one dimension, with each row's part of the whole and, where the API splits money too, what it cost. */
 function SplitTable({ first, rows, name }: { first: string; rows: (Report["byGame"][number] & Partial<ReportSpendSplit>)[]; name: (key: string) => string }) {
   if (!rows.length) return <p className="muted cardfoot">Nothing counted yet.</p>;
-  const money = rows.some((row) => row.spentCents !== undefined);
+  const priced = rows.some((row) => row.spentCents !== undefined);
   const top = Math.max(...rows.map((row) => shareOf(row.impressions, rows)));
   return (
     <div className="tblwrap"><table className="fit">
-      <thead><tr><th scope="col">{first}</th><th scope="col" className="r">Viewable impressions</th><th scope="col">Share</th>{money ? <><th scope="col" className="r">Spent</th><th scope="col" className="r">Paid per 1,000</th></> : null}</tr></thead>
+      <thead><tr><th scope="col">{first}</th><th scope="col" className="r">Viewable impressions</th><th scope="col">Share</th>{priced ? <><th scope="col" className="r">Spent</th><th scope="col" className="r">Paid per 1,000</th></> : null}</tr></thead>
       <tbody>
         {rows.map((row) => {
-          const paid = money ? paidPer1000({ key: row.key, impressions: row.impressions, spentCents: row.spentCents ?? 0, cpmCents: row.cpmCents ?? 0 }) : 0;
+          const paid = priced ? paidPer1000({ key: row.key, impressions: row.impressions, spentCents: row.spentCents ?? 0, cpmCents: row.cpmCents ?? 0 }) : 0;
           return (
             <tr key={row.key}>
               <td><b>{name(row.key)}</b></td><td className="r">{num(row.impressions)}</td>
               <td className="sharecell"><Share share={shareOf(row.impressions, rows)} max={top} /></td>
-              {money ? <><td className="r">{usd(row.spentCents)}</td><td className="r">{paid ? usd(paid) : "–"}</td></> : null}
+              {priced ? <><td className="r">{money(row.spentCents)}</td><td className="r">{paid ? money(paid) : "–"}</td></> : null}
             </tr>
           );
         })}
@@ -164,14 +159,14 @@ function Breakdown({ detail, report, names, boards, clicky }: { detail: Campaign
             <tbody>
               {report.daily.map((day) => (
                 <tr key={day.day}>
-                  <td className="nw">{dayLabel(day.day)}</td><td className="r">{num(day.impressions)}</td><td className="r">{usd(day.spendCents)}</td>
+                  <td className="nw">{dayLabel(day.day)}</td><td className="r">{num(day.impressions)}</td><td className="r">{money(day.spendCents)}</td>
                   {boards ? <><td className="r">{num(day.shows)}</td><td className="r">{hours(day.secondsInView / 3600)}</td></> : null}
                   {clicky ? <td className="r">{num(day.clicks)}</td> : null}
                 </tr>
               ))}
             </tbody>
           </table></div>
-          <p className="small muted cardfoot">Cost is each day&apos;s counted impressions at their prices per 1,000. The total charged never goes above the budget.</p>
+          <p className="small muted cardfoot">Cost is each day&apos;s counted impressions at their price per 1,000. The total charged never exceeds the budget.</p>
         </>
       ) : <p className="muted cardfoot">No days yet.</p>) : null}
     </div>
@@ -203,8 +198,8 @@ function ReportView({ detail, report }: { detail: CampaignDetail; report: Report
           <div className="kpis">
             <Kpi label="Viewable impressions" value={num(totals.impressions)} hint={planned ? `of about ${num(sig(planned))} estimated` : "the only thing you are charged for"} />
             <Kpi label="People reached" value={num(totals.people)} hint="unique people" />
-            <Kpi label="Price per 1,000" value={totals.impressions >= MIN_FOR_CPM && report.effectiveCpmCents ? usd(report.effectiveCpmCents) : "–"} hint={totals.impressions >= MIN_FOR_CPM ? "what you paid on average" : `shown after ${num(MIN_FOR_CPM)} impressions`} />
-            {boards ? <Kpi label="Time on screen" value={hours(totals.secondsInView / 3600)} hint={`in view ${num(totals.shows)} times`} />
+            <Kpi label="Price per 1,000" value={totals.impressions >= MIN_FOR_CPM && report.effectiveCpmCents ? money(report.effectiveCpmCents) : "–"} hint={totals.impressions >= MIN_FOR_CPM ? "average paid" : `shown after ${num(MIN_FOR_CPM)} impressions`} />
+            {boards ? <Kpi label="Time on screen" value={hours(totals.secondsInView / 3600)} hint={`shown ${num(totals.shows)} times`} />
               : clicky ? <Kpi label="Taps" value={num(totals.clicks)} hint={campaign.card.code ? `${num(totals.codeCopies)} code copies` : "on the card"} /> : null}
           </div>
           <div className="stack">
@@ -215,10 +210,10 @@ function ReportView({ detail, report }: { detail: CampaignDetail; report: Report
             {report.daily.length ? (
               <AreaChart
                 rows={report.daily.map((day) => ({ date: day.day, value: spend ? day.spendCents : day.impressions }))}
-                label={spend ? "Cost of counted impressions by day" : "Viewable impressions by day"} unit={spend ? "" : "viewable impressions"} format={spend ? usd : undefined}
-                guide={even > 0 ? { value: even, label: spend ? "even daily budget" : "even daily pace for the estimate" } : undefined}
+                label={spend ? "Cost of counted impressions by day" : "Viewable impressions by day"} unit={spend ? "" : "viewable impressions"} format={spend ? usd : undefined} series={spend ? "Cost by day" : "Viewable impressions by day"}
+                guide={even > 0 ? { value: even, label: spend ? "Even daily budget" : "Even daily pace" } : undefined}
               />
-            ) : <p className="muted">The first day of results appears here tomorrow.</p>}
+            ) : <p className="muted">Results appear here after the first full day.</p>}
           </div>
           {boards && clicky ? <p className="small muted">Taps on the card: {num(totals.clicks)}{campaign.card.code ? `, code copies: ${num(totals.codeCopies)}` : ""}.</p> : null}
         </div>
@@ -228,14 +223,14 @@ function ReportView({ detail, report }: { detail: CampaignDetail; report: Report
         <div className="card stack spend">
           <div className="row between"><h3>Budget</h3><Pill tone={pace.tone}>{pace.label}</Pill></div>
           <div className="stack" style={{ gap: 10 }}>
-            <div className="spendline"><div><b>{usd(report.spentCents)}</b> <span className="muted">spent of {usd(budget)}</span></div></div>
-            <Meter large share={share} tone={ended ? "good" : undefined} label={`${percent(share)} of the budget spent: ${usd(report.spentCents)} of ${usd(budget)}`} />
-            <div className="row between small"><span>{usd(report.remainingCents)} <span className="muted">{ended ? "went back to your balance" : "remaining"}</span></span><span className="muted num">{percent(share)}</span></div>
+            <div className="spendline"><div><b>{money(report.spentCents)}</b> <span className="muted">spent of {usd(budget)}</span></div></div>
+            <Meter large share={share} tone={ended ? "good" : undefined} label={`${percent(share)} of the budget spent: ${money(report.spentCents)} of ${usd(budget)}`} />
+            <div className="row between small"><span>{money(report.remainingCents)} <span className="muted">{ended ? "returned to your balance" : "remaining"}</span></span><span className="muted">{percent(share)}</span></div>
           </div>
           <hr className="rule" />
           <p className="small muted">
-            {campaign.status === "paused" ? "Paused: nothing is showing and nothing is spent. " : ""}{pace.line}
-            {!ended && report.pace.expectedByNow > 0 ? ` Counted so far: ${num(report.pace.delivered)}; an even spread would be at about ${num(sig(report.pace.expectedByNow))} by now.` : ""}
+            {campaign.status === "paused" ? "Paused: the creative is not shown and nothing is spent. " : ""}{pace.line}
+            {!ended && report.pace.expectedByNow > 0 ? ` Delivered so far: ${num(report.pace.delivered)} impressions, against about ${num(sig(report.pace.expectedByNow))} at an even pace.` : ""}
           </p>
         </div>
         <Preview detail={detail} />
@@ -271,7 +266,7 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
         queryClient.invalidateQueries({ queryKey: ["ads", "billing"] }),
         session.refresh(),
       ]);
-      toast(action === "pause" ? "Paused." : action === "resume" ? "Running again." : "Cancelled. The unspent budget is back in your balance.");
+      toast(action === "pause" ? "Campaign paused." : action === "resume" ? "Campaign resumed." : "Campaign stopped. The unspent budget was returned to your balance.");
     },
   });
   const csv = useMutation({
@@ -283,7 +278,7 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
     onError: () => toast("The CSV could not be downloaded. The same numbers are on this page."),
   });
 
-  const crumbs = <div className="crumbs"><A to="/app/campaigns">Campaigns</A> / Campaign</div>;
+  const crumbs = <div className="crumbs"><A to="/app/campaigns"><ArrowLeft size={14} aria-hidden="true" />All campaigns</A></div>;
   if (detailQuery.isPending) return <><header><div>{crumbs}<h2>Campaign</h2></div></header><Loading label="Loading the campaign…" lines={4} /></>;
   if (detailQuery.isError || !detail) {
     const missing = isAdsError(detailQuery.error) && (detailQuery.error.status === 404 || detailQuery.error.status === 403);
@@ -332,29 +327,29 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
           {manage && campaign.status === "draft" ? <button type="button" className="btn primary" onClick={() => again(true)}>Continue the draft</button> : null}
           {manage && campaign.status === "running" ? <button type="button" className="btn" disabled={act.isPending} onClick={() => act.mutate("pause")}>Pause</button> : null}
           {manage && campaign.status === "paused" ? <button type="button" className="btn" disabled={act.isPending} onClick={() => act.mutate("resume")}>Resume</button> : null}
-          {manage && (beforeStart || live) ? <button type="button" className="btn danger" disabled={act.isPending} onClick={() => setConfirmCancel(true)}>{live ? "Stop and cancel" : "Cancel campaign"}</button> : null}
-          {manage && campaign.status === "rejected" ? <button type="button" className="btn primary" onClick={() => again(true)}>Fix and resubmit</button> : null}
-          {manage && campaign.status !== "draft" && campaign.status !== "rejected" ? <button type="button" className="btn" onClick={() => again(false)}>Run it again</button> : null}
-          {report?.daily.length ? <button type="button" className="btn" disabled={csv.isPending} onClick={() => csv.mutate()}>{csv.isPending ? "Preparing…" : "Download CSV"}</button> : null}
+          {manage && campaign.status !== "draft" && campaign.status !== "rejected" ? <button type="button" className="btn" onClick={() => again(false)}>Duplicate</button> : null}
+          {report?.daily.length ? <button type="button" className="btn" disabled={csv.isPending} onClick={() => csv.mutate()}><Download size={15} aria-hidden="true" />{csv.isPending ? "Preparing…" : "Export CSV"}</button> : null}
+          {manage && (beforeStart || live) ? <button type="button" className="btn ghost" disabled={act.isPending} onClick={() => setConfirmCancel(true)}>{live ? "Stop campaign" : "Cancel campaign"}</button> : null}
+          {manage && campaign.status === "rejected" ? <button type="button" className="btn primary" onClick={() => again(true)}>Edit and resubmit</button> : null}
         </div>
       </header>
 
-      {act.error ? <div className="note bad" role="alert">{errorText(act.error, "That did not work. Nothing was changed. Try again.")}</div> : null}
+      {act.error ? <div className="note bad" role="alert">{errorText(act.error, "The change could not be made. Nothing was changed. Try again.")}</div> : null}
       {campaign.status === "rejected" ? (
         <div className="note bad">
-          <b>Changes needed.</b> {campaign.reviewNote} The {usd(campaign.budgetCents)} held for it is back in your balance.{" "}
-          {manage ? <button type="button" className="linkbtn dark" onClick={() => again(true)}>Fix and resubmit</button> : null}
+          <b>Changes needed.</b> {campaign.reviewNote} The {usd(campaign.budgetCents)} held for it has been returned to your balance.{" "}
+          {manage ? <button type="button" className="linkbtn dark" onClick={() => again(true)}>Edit and resubmit</button> : null}
         </div>
       ) : null}
       {cancelled ? (
         /not reviewed/i.test(campaign.reviewNote ?? "")
-          ? <div className="note warn"><b>We did not review this campaign before its first day,</b> so it was cancelled and the whole budget went back to your balance. We are sorry. You can run it again with later dates.</div>
+          ? <div className="note warn"><b>We did not review this campaign before its first day,</b> so it was cancelled and the full budget was returned to your balance. We apologise. You can duplicate it with later dates.</div>
           : reported
-            ? <div className="note">This campaign was stopped while it ran. It was charged for the impressions counted until then{campaign.spentCents ? <>, {usd(campaign.spentCents)}</> : null}; the rest of the budget went back to your balance.</div>
-            : <div className="note">This campaign was cancelled before it started. The whole budget went back to your balance.</div>
+            ? <div className="note">This campaign was stopped early. It was charged for the impressions counted until then{campaign.spentCents ? <>, {money(campaign.spentCents)}</> : null}; the rest of the budget was returned to your balance.</div>
+            : <div className="note">This campaign was cancelled before it started. The full budget was returned to your balance.</div>
       ) : null}
-      {campaign.status === "draft" ? <div className="note">This is a draft. Nothing is held until you submit it.</div> : null}
-      {campaign.status === "paused" ? <div className="note warn">Paused: the creative is not showing and nothing is spent. The last day does not move, so budget that cannot be used before it goes back to your balance. Resume to carry on.</div> : null}
+      {campaign.status === "draft" ? <div className="note">This is a draft. No budget is held until you submit it.</div> : null}
+      {campaign.status === "paused" ? <div className="note warn">Paused: the creative is not shown and nothing is spent. The last day does not change, so any budget not used by then is returned to your balance.</div> : null}
 
       {reported ? (
         reportQuery.isPending ? <Loading label="Loading the report…" lines={4} />
@@ -364,10 +359,10 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
         <>
           <div className="grid g2 top">
             <div className="card stack">
-              <h3>Where it stands</h3>
+              <h3>Status</h3>
               <ul className="list checks">
                 {stages.map(([label, done, sub]) => (
-                  <li key={label} style={{ alignItems: "center" }}><Pill tone={done ? "good" : "mute"} plain>{done ? "Done" : "Next"}</Pill><span className="grow">{label}</span><span className="small muted">{sub}</span></li>
+                  <li key={label} style={{ alignItems: "center" }}><StepMark done={done} todo="Next" /><span className="grow">{label}</span><span className="small muted">{sub}</span></li>
                 ))}
               </ul>
               <hr className="rule" />
@@ -380,14 +375,14 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
               <p className="small muted">
                 {campaign.blendedCpmCents ? <>Blended price: {usd(campaign.blendedCpmCents)} per 1,000 viewable impressions. </> : null}
                 {estimate.limited && estimate.expectedSpendCents !== null && !cancelled && campaign.status !== "rejected" ? <>The audience in these countries and dates is expected to use about {usd(estimate.expectedSpendCents)} of the budget (an estimate). </> : null}
-                You are charged only for impressions that were counted. Unspent budget goes back to your balance when the campaign ends.
+                You are charged only for impressions that were counted. Unspent budget is returned to your balance when the campaign ends.
               </p>
             </div>
             <Preview detail={detail} />
           </div>
           {detail.cells.length ? (
             <div className="card flush">
-              <div className="cardhead"><h3>Where the budget goes</h3><p className="muted">Prices per 1,000 viewable impressions, fixed for this campaign when it was submitted.</p></div>
+              <div className="cardhead"><h3>Budget allocation</h3><p className="muted">Prices per 1,000 viewable impressions, fixed for this campaign when it was submitted.</p></div>
               <CellsTable cells={detail.cells} delivered={false} names={names} />
             </div>
           ) : null}
@@ -396,35 +391,35 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
 
       {campaign.status === "done" && report && report.totals.impressions ? (
         <div className="card stack">
-          <h3>What the campaign showed</h3>
+          <h3>Summary</h3>
           <p>
             {num(report.totals.people)} people in {marketNames(campaign.markets, catalogue.data)} saw your creative
             {report.totals.secondsInView ? <> for a total of {hours(report.totals.secondsInView / 3600)}</> : null}.
-            It spent {usd(report.spentCents)} of its {usd(report.budgetCents || campaign.budgetCents)} budget on {num(report.totals.impressions)} viewable impressions
-            {report.totals.impressions >= MIN_FOR_CPM && report.effectiveCpmCents ? <>, {usd(report.effectiveCpmCents)} per 1,000</> : null}.
-            {report.remainingCents > 0 ? <> The unspent {usd(report.remainingCents)} went back to your balance.</> : null}
+            It spent {money(report.spentCents)} of its {usd(report.budgetCents || campaign.budgetCents)} budget on {num(report.totals.impressions)} viewable impressions
+            {report.totals.impressions >= MIN_FOR_CPM && report.effectiveCpmCents ? <>, {money(report.effectiveCpmCents)} per 1,000</> : null}.
+            {report.remainingCents > 0 ? <> The unspent {money(report.remainingCents)} was returned to your balance.</> : null}
           </p>
-          {manage ? <div><button type="button" className="btn primary" onClick={() => again(false)}>Run it again</button></div> : null}
+          {manage ? <div><button type="button" className="btn primary" onClick={() => again(false)}>Duplicate campaign</button></div> : null}
         </div>
       ) : null}
 
       {confirmCancel ? (
-        <Modal title={live ? "Stop and cancel this campaign?" : "Cancel this campaign?"} onClose={() => setConfirmCancel(false)}>
+        <Modal title={live ? "Stop this campaign?" : "Cancel this campaign?"} onClose={() => setConfirmCancel(false)}>
           {live ? (
             <>
-              <p>The campaign stops now and cannot be started again.</p>
+              <p>The campaign ends now and cannot be restarted.</p>
               <ul className="list">
-                <li><span>You are charged for the impressions counted so far: <b>{usd(spentNow)}</b> of the {usd(campaign.budgetCents)} budget at this moment.</span></li>
-                <li><span>The unspent budget, about <b>{usd(unspentNow)}</b>, goes back to your balance at once.</span></li>
-                <li><span>The report stays here. To only stop it for a while, use Pause instead.</span></li>
+                <li><span>You are charged for the impressions counted so far: <b>{money(spentNow)}</b> of the {usd(campaign.budgetCents)} budget at this moment.</span></li>
+                <li><span>The unspent budget, about <b>{money(unspentNow)}</b>, is returned to your balance immediately.</span></li>
+                <li><span>The report stays available. To stop it temporarily, use Pause instead.</span></li>
               </ul>
             </>
           ) : (
-            <p>Nothing has been shown yet, so nothing is charged: the whole {usd(campaign.budgetCents)} held for it goes back to your balance. This cannot be undone; you can run it again later.</p>
+            <p>Nothing has been shown yet, so nothing is charged: the full {usd(campaign.budgetCents)} is returned to your balance. This cannot be undone, but you can duplicate the campaign later.</p>
           )}
           <div className="row">
-            <button type="button" className="btn primary" disabled={act.isPending} onClick={() => act.mutate("cancel")}>{act.isPending ? "Cancelling…" : live ? "Stop and cancel" : "Cancel the campaign"}</button>
-            <button type="button" className="btn ghost" onClick={() => setConfirmCancel(false)}>Keep it</button>
+            <button type="button" className="btn primary" disabled={act.isPending} onClick={() => act.mutate("cancel")}>{act.isPending ? "Cancelling…" : live ? "Stop campaign" : "Cancel the campaign"}</button>
+            <button type="button" className="btn ghost" onClick={() => setConfirmCancel(false)}>{live ? "Keep running" : "Keep campaign"}</button>
           </div>
         </Modal>
       ) : null}

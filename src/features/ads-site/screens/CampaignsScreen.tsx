@@ -15,7 +15,7 @@ export function CampaignsScreen() {
   return (
     <>
       <header>
-        <div><h2>Campaigns</h2><p>Open a campaign for its report.</p></div>
+        <div><h2>Campaigns</h2><p>Status, delivery and spend of every campaign in this account.</p></div>
         {can.campaigns(role) ? <A className="btn primary" to="/app/campaigns/new">New campaign</A> : null}
       </header>
       {campaigns.isPending ? <Loading label="Loading your campaigns…" />

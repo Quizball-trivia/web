@@ -80,18 +80,18 @@ export function isCampaignRuleError(error: unknown): error is AdsApiError {
 
 const KNOWN_MESSAGES: Record<string, string> = {
   NETWORK: "We cannot reach QuizBall Ads right now. Check your connection and try again.",
-  INDUSTRY_BLOCKED: "We cannot open a self-serve account for this kind of business. Tell us about it under Custom deals.",
+  INDUSTRY_BLOCKED: "We cannot open a self-serve account for this kind of business. Contact us at nika@quizball.io.",
   INSUFFICIENT_FUNDS: "There is not enough in your balance for this. Add funds and try again.",
   PRICE_CHANGED: "The saved budget is not the one shown here. Check the budget and submit again. Nothing was held.",
-  BUDGET_TOO_LOW: "The budget is below the smallest we accept. Raise it and submit again. Nothing was held.",
-  BUDGET_TOO_HIGH: "The budget is above the largest we accept online. Lower it, or talk to us about a custom deal. Nothing was held.",
-  START_TOO_SOON: "The start date is now too close: we need time to review the creative. Pick a later start date. Nothing was held.",
-  END_TOO_FAR: "The end date is too far ahead. Pick an earlier end date. Nothing was held.",
-  TOO_SHORT: "The campaign is shorter than the shortest we run. Move the end date. Nothing was held.",
-  TOO_LONG: "The campaign is longer than the longest we run. Move the end date. Nothing was held.",
+  BUDGET_TOO_LOW: "The budget is below the minimum. Raise it and submit again. Nothing was held.",
+  BUDGET_TOO_HIGH: "The budget is above the online maximum. Lower it, or contact us about a larger one. Nothing was held.",
+  START_TOO_SOON: "The start date is now too close: we need time to review the creative. Choose a later start date. Nothing was held.",
+  END_TOO_FAR: "The end date is too far ahead. Choose an earlier end date. Nothing was held.",
+  TOO_SHORT: "The campaign is shorter than the minimum length. Move the end date. Nothing was held.",
+  TOO_LONG: "The campaign is longer than the maximum length. Move the end date. Nothing was held.",
   NO_INVENTORY: "One of the placements has no audience in one of the countries you chose. Remove that country or placement. Nothing was held.",
-  ADVERTISER_NOT_VERIFIED: "We are still checking your business, usually the same working day. This opens as soon as that is done.",
-  ADVERTISER_BLOCKED: "This account is blocked. Write to nika@quizball.io.",
+  ADVERTISER_NOT_VERIFIED: "Your business is still being verified, usually the same working day. This becomes available once that is done.",
+  ADVERTISER_BLOCKED: "This account is blocked. Contact nika@quizball.io.",
   CARD_UNAVAILABLE: "Card payments are not available right now. You can pay by bank transfer instead.",
 };
 
@@ -99,9 +99,9 @@ const KNOWN_MESSAGES: Record<string, string> = {
 export function errorText(error: unknown, fallback: string): string {
   if (!(error instanceof AdsApiError)) return fallback;
   if (error.code && KNOWN_MESSAGES[error.code]) return KNOWN_MESSAGES[error.code];
-  if (error.status === 401) return "Your sign-in has run out. Sign in again.";
+  if (error.status === 401) return "Your session has expired. Sign in again.";
   if (error.status === 403) return "Your role in this account does not allow that.";
-  if (error.status === 429) return "Too many tries in a short time. Wait a minute and try again.";
+  if (error.status === 429) return "Too many attempts. Wait a minute and try again.";
   if (error.status >= 400 && error.status < 500 && error.message && error.message !== "Request failed") return error.message;
   return fallback;
 }

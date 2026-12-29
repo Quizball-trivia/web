@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Circle, CircleCheck, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { CampaignStatus } from "../api/adsTypes";
 import { CAMPAIGN_STATUS, type Tone } from "../lib/copy";
@@ -62,6 +62,8 @@ type ChartProps = {
   /** How a value is written on the axis and in the read-out; plain numbers when omitted. */
   format?: (value: number) => string;
   guide?: { value: number; label: string };
+  /** What the line is called beside the guide; the unit when omitted. */
+  series?: string;
 };
 
 const T = 14, B = 28, R = 8;
@@ -82,7 +84,7 @@ function useWidth(): [React.RefObject<HTMLDivElement | null>, number] {
 }
 
 /** One series by day, with a read-out under the pointer or the arrow keys, and an optional dashed guide (an even daily pace). */
-export function AreaChart({ rows, label, unit, height = 240, format, guide }: ChartProps) {
+export function AreaChart({ rows, label, unit, height = 240, format, guide, series }: ChartProps) {
   const [hover, setHover] = useState<number | null>(null);
   const [host, width] = useWidth();
   if (!rows.length) return <p className="muted small">No days to chart yet.</p>;
@@ -106,6 +108,7 @@ export function AreaChart({ rows, label, unit, height = 240, format, guide }: Ch
 
   return (
     <div className="chart" ref={host}>
+      {guide ? <div className="legend" aria-hidden="true"><span><i />{series ?? unit}</span><span><i className="dash" />{guide.label}</span></div> : null}
       <svg
         height={height}
         viewBox={`0 0 ${width} ${height}`}
@@ -138,7 +141,6 @@ export function AreaChart({ rows, label, unit, height = 240, format, guide }: Ch
           </g>
         ) : null}
         <polyline points={points} fill="none" stroke="var(--series-1)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-        {guide ? <text x={L + 6} y={y(guide.value) - 7} stroke="#fff" strokeWidth="5" paintOrder="stroke">{guide.label}</text> : null}
         {hover !== null ? <line x1={x(at)} x2={x(at)} y1={T} y2={height - B} stroke="#8b98a9" /> : null}
         <circle cx={x(at)} cy={y(rows[at].value)} r="4.5" fill="var(--series-1)" stroke="#fff" strokeWidth="2" />
         {labelled.map((index) => (
@@ -156,6 +158,11 @@ export function AreaChart({ rows, label, unit, height = 240, format, guide }: Ch
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** The mark in front of a step: a green tick once it is done, an empty ring until then. */
+export function StepMark({ done, todo = "To do" }: { done: boolean; todo?: string }) {
+  return done ? <CircleCheck size={18} className="stagedone" aria-label="Done" role="img" /> : <Circle size={18} className="stagenext" aria-label={todo} role="img" />;
+}
 
 /** A dialog: Escape and a click outside close it, focus stays inside and goes back where it was. */
 export function Modal({ title, wide, onClose, children, as = "div", onSubmit }: {
@@ -207,6 +214,11 @@ export function Modal({ title, wide, onClose, children, as = "div", onSubmit }: 
   );
 }
 
+/** Questions that open one at a time or together; the answers are in the page either way. */
+export function Faq({ items }: { items: [string, ReactNode][] }) {
+  return <div className="faq">{items.map(([question, answer]) => <details className="fold" key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>;
+}
+
 /* ── loading, empty, error ── */
 
 export function Loading({ label = "Loading…", lines = 3 }: { label?: string; lines?: number }) {
@@ -235,5 +247,5 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 
 /** Shown on public pages when the API cannot be reached: the page keeps its words, the figures wait. */
 export function NumbersUnavailable() {
-  return <div className="note warn" role="status">Numbers are unavailable right now. Prices and traffic figures will be back shortly; the rest of this page is up to date.</div>;
+  return <div className="note warn" role="status">Numbers are unavailable right now. Prices and traffic figures will be back shortly. The rest of this page is up to date.</div>;
 }
