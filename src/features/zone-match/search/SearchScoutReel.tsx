@@ -70,7 +70,7 @@ export function SearchScoutReel({ self, deck, startedAt, opponent, opponentDeck,
         {!versus ? (
           <motion.div key="search" exit={{ opacity: 0, scale: 0.96 }} className="relative flex flex-col items-center gap-6">
             <div className="text-center">
-              <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-yellow">Ranked · Zone match</p>
+              <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-yellow">Ranked · Kick Off</p>
               <h1 className="mt-1 text-3xl font-black uppercase">{landed ? 'Opponent found!' : 'Scouting opponents'}</h1>
               <p className="mt-1 font-mono text-lg text-white/70">{clockText(seconds)}</p>
             </div>
