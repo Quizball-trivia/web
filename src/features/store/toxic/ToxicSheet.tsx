@@ -70,7 +70,9 @@ export function ToxicSheet({ item, state, onClose }: { item: ToxicItem; state: T
             ) : (
               <>
                 <p className="text-sm font-medium leading-snug text-white/70">{t("store.toxic.tagline", { celebrations: TOXIC_CELEBRATIONS, emotes: TOXIC_EMOTES })}</p>
-                <ToxicPackButton className="min-h-12 bg-brand-yellow text-base text-play-ink" onOpen={onClose} />
+                <div className="sticky bottom-0 -mx-5 -mb-[max(1.25rem,env(safe-area-inset-bottom))] px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2" style={{ backgroundColor: TOXIC.floor }}>
+                  <ToxicPackButton className="min-h-12 bg-brand-yellow text-base text-play-ink" onOpen={onClose} />
+                </div>
               </>
             )}
           </div>
