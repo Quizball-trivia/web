@@ -4,7 +4,7 @@ export interface Screen { width: number; height: number }
  * A player as he stands on the screen: under his name `plate` on the pitch (Kick Off), as the figure beside the board
  * (`stage`: the box is what is free over his head, from its top to the head itself), or as the small `figure` by the score.
  */
-export interface Speaker { box: Box; from: 'plate' | 'stage' | 'figure'; /** The small figure has the score right beside it (Kick Off). */ scoreBeside?: boolean }
+export interface Speaker { box: Box; from: 'plate' | 'stage' | 'figure'; /** The small figure has the score right beside it (Kick Off): where that whole header ends. */ clearFrom?: number }
 export type Tail = 'up' | 'down' | 'left' | 'right';
 /** Down to a mouth beside the bubble: on its left, or on its right. */
 export type Mouth = 'mouth' | 'mouth-right';
@@ -53,7 +53,7 @@ export function buttonPlace(mine: Speaker, other: Speaker | null, size: { width:
   if (from === 'stage' || (from === 'plate' && over >= HEADER)) return { left: within(EDGE / 2, (box.left + box.right - size.width) / 2, screen.width - EDGE / 2 - size.width), top: Math.max(EDGE, over), tail: 'down' };
   // On his inner side, away from the corners (the figure is drawn a few pixels inside its box).
   if (from === 'figure') {
-    if (mine.scoreBeside) return { left: within(EDGE, (box.left + box.right - size.width) / 2, screen.width - EDGE - size.width), top: Math.round(box.bottom + TAIL), tail: 'up' };
+    if (mine.clearFrom !== undefined) return { left: within(EDGE, (box.left + box.right - size.width) / 2, screen.width - EDGE - size.width), top: Math.round(mine.clearFrom + TAIL), tail: 'up' };
     const inner = (box.left + box.right) / 2 < screen.width / 2;
     return { left: Math.round(inner ? box.right - 6 : box.left + 6 - size.width), top: Math.round(Math.max(2, box.top - 4)), tail: inner ? 'mouth' : 'mouth-right' };
   }
