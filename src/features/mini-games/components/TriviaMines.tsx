@@ -137,12 +137,12 @@ export function TriviaMines({ backHref }: { backHref?: string } = {}) {
       backHref={backHref}
       title={t('Trivia Mines')}
       subtitle={t('Dribble past hidden defenders — scout them with your knowledge')}
-      accent="#85E000"
+      accent="#4BC81E"
     >
       {phase === 'idle' ? (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-1 flex-col items-center justify-center gap-4">
           <div className="text-5xl">🛡️</div>
-          <p className="max-w-xs text-center font-poppins text-sm font-semibold leading-snug text-white/60">
+          <p className="max-w-xs text-center font-poppins text-sm font-semibold leading-snug text-white/70">
             {t('{d} defenders hide in {n} tiles. Every clean dribble grows the pot — hit a defender and lose it all. Answer questions to scout defenders out.', { d: DEFENDERS, n: SIZE })}
           </p>
           <div className="flex gap-2">
@@ -152,14 +152,14 @@ export function TriviaMines({ backHref }: { backHref?: string } = {}) {
                 type="button"
                 onClick={() => setStake(s)}
                 className={`rounded-xl border-2 px-5 py-2.5 font-poppins text-sm font-black tabular-nums transition-colors ${
-                  stake === s ? 'border-brand-green bg-brand-green/15 text-brand-green-light' : 'border-white/10 bg-white/[0.03] text-white/60'
+                  stake === s ? 'border-brand-green bg-brand-green/15 text-brand-green-light' : 'border-line bg-line/30 text-white/70'
                 }`}
               >
                 {s}
               </button>
             ))}
           </div>
-          <button type="button" onClick={start} className="h-14 w-full max-w-xs rounded-2xl bg-brand-green font-poppins text-lg font-black uppercase tracking-wide text-white">
+          <button type="button" onClick={start} className="h-14 w-full max-w-xs rounded-2xl bg-brand-yellow font-poppins text-lg font-black text-play-ink">
             {t('Stake {stake} & dribble', { stake: money(stake) })}
           </button>
         </motion.div>
@@ -167,12 +167,12 @@ export function TriviaMines({ backHref }: { backHref?: string } = {}) {
         <div className="mt-2 flex flex-1 flex-col">
           {/* Balance sits right above the board so the coins read as the stake source */}
           <div className="mb-2 flex justify-end">
-            <span className="flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1.5 font-poppins text-sm font-black tabular-nums text-white"><CoinIcon size={16} />{points.toLocaleString()}</span>
+            <span className="flex items-center gap-1.5 rounded-full bg-line/30 px-3 py-1.5 font-poppins text-sm font-black tabular-nums text-white"><CoinIcon size={16} />{points.toLocaleString()}</span>
           </div>
           {/* Pot strip — brand green */}
-          <div className="mb-3 flex items-center justify-between rounded-2xl border-2 border-brand-green bg-brand-green/15 px-4 py-2.5">
+          <div className="mb-3 flex items-center justify-between rounded-2xl bg-raised px-4 py-2.5">
             <div>
-              <div className="font-poppins text-[10px] font-black uppercase tracking-wider text-white/45">
+              <div className="font-poppins text-xs font-black text-white/50">
                 {phase === 'busted' ? t('Tackled') : phase === 'cashed' ? t('Banked') : t('Pot')}
               </div>
               <div className={`font-poppins text-xl font-black tabular-nums ${phase === 'busted' ? 'text-brand-red' : 'text-brand-green-light'}`}>
@@ -180,8 +180,8 @@ export function TriviaMines({ backHref }: { backHref?: string } = {}) {
               </div>
             </div>
             <div className="text-right">
-              <div className="font-poppins text-[10px] font-black uppercase tracking-wider text-white/45">{t('Now · next tile')}</div>
-              <div className="font-poppins text-sm font-black tabular-nums text-white/80">
+              <div className="font-poppins text-xs font-black text-white/50">{t('Now · next tile')}</div>
+              <div className="font-poppins text-sm font-black tabular-nums text-white/70">
                 {formatOdds(mult)}x <span className="text-brand-yellow">→ {formatOdds(nextMult)}x</span>
               </div>
             </div>
@@ -210,8 +210,8 @@ export function TriviaMines({ backHref }: { backHref?: string } = {}) {
                         : isOpen
                           ? 'border-brand-green/70 bg-brand-green/20'
                           : phase === 'playing'
-                            ? 'border-white/10 bg-white/[0.04] hover:border-brand-blue/60'
-                            : 'border-white/10 bg-white/[0.02] opacity-70'
+                            ? 'border-line bg-line/30 hover:border-brand-blue/60'
+                            : 'border-line bg-line/30 opacity-70'
                   }`}
                 >
                   {isBust ? '🟥' : showDefender ? '🛡️' : isOpen ? '⚽' : ''}
@@ -230,8 +230,8 @@ export function TriviaMines({ backHref }: { backHref?: string } = {}) {
                       type="button"
                       onClick={openScout}
                       disabled={scoutsLeft <= 0}
-                      className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl border-2 font-poppins text-sm font-black uppercase transition-colors ${
-                        scoutsLeft > 0 ? 'border-brand-blue bg-brand-blue text-white' : 'border-white/10 bg-white/[0.02] text-white/25'
+                      className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl border-2 font-poppins text-sm font-black transition-colors ${
+                        scoutsLeft > 0 ? 'border-brand-blue bg-brand-blue text-white' : 'border-line bg-line/30 text-white/50'
                       }`}
                     >
                       <Eye className="size-4" /> {t('Scout ({n} left)', { n: scoutsLeft })}
@@ -240,31 +240,31 @@ export function TriviaMines({ backHref }: { backHref?: string } = {}) {
                       type="button"
                       onClick={cashOut}
                       disabled={safePicks === 0}
-                      className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl font-poppins text-sm font-black uppercase transition-colors ${
-                        safePicks > 0 ? 'bg-brand-green text-white' : 'bg-white/[0.04] text-white/25'
+                      className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl font-poppins text-sm font-black transition-colors ${
+                        safePicks > 0 ? 'bg-brand-green text-play-ink' : 'bg-line/30 text-white/50'
                       }`}
                     >
                       <Lock className="size-4" /> {t('Cash out {pot}', { pot: money(pot) })}
                     </button>
                   </div>
-                  <p className="text-center font-poppins text-[10px] font-semibold text-white/35">
+                  <p className="text-center font-poppins text-xs font-semibold text-white/50">
                     {t('{n} safe tiles opened · {d} defenders in play', { n: safePicks, d: DEFENDERS - flagged.size })}
                   </p>
                 </motion.div>
               )}
 
               {phase === 'question' && (
-                <motion.div key={`scout-${qIndex}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-2xl border-2 border-brand-blue/50 bg-white/[0.04] p-3">
+                <motion.div key={`scout-${qIndex}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-2xl bg-line/30 p-3">
                   {scoutMsg ? (
-                    <div className={`py-3 text-center font-poppins text-sm font-black uppercase ${scoutMsg === 'hit' ? 'text-brand-blue' : 'text-brand-red'}`}>
+                    <div className={`py-3 text-center font-poppins text-sm font-black ${scoutMsg === 'hit' ? 'text-info' : 'text-brand-red'}`}>
                       {scoutMsg === 'hit' ? t('Scout report — a defender is marked!') : t('Scout failed — no intel')}
                     </div>
                   ) : (
                     <>
-                      <div className="mb-1.5 flex items-center gap-1.5 font-poppins text-[10px] font-black uppercase tracking-wider text-brand-blue">
+                      <div className="mb-1.5 flex items-center gap-1.5 font-poppins text-xs font-black text-white/70">
                         <Eye className="size-3.5" /> {t('Answer to scout a defender')}
                       </div>
-                      <p className="[overflow-wrap:anywhere] mb-2 font-poppins text-[13px] font-bold leading-snug text-white">{question.q}</p>
+                      <p className="[overflow-wrap:anywhere] mb-2 font-poppins text-sm font-bold leading-snug text-white">{question.q}</p>
                       <div className="grid grid-cols-1 gap-1.5">
                         {question.options.map((opt, i) => {
                           const isAnswer = i === question.answer;
@@ -278,12 +278,12 @@ export function TriviaMines({ backHref }: { backHref?: string } = {}) {
                               onClick={() => answerScout(i)}
                               className={`flex items-center justify-between gap-2 rounded-lg border-2 px-3 py-2 text-start font-poppins text-xs font-bold transition-colors ${
                                 state === 'idle'
-                                  ? 'border-white/10 bg-white/[0.03] text-white hover:border-brand-blue/60'
+                                  ? 'border-line bg-line/30 text-white hover:border-brand-blue/60'
                                   : state === 'correct'
                                     ? 'border-brand-green bg-brand-green/15 text-white'
                                     : state === 'wrong'
                                       ? 'border-brand-red bg-brand-red/15 text-white'
-                                      : 'border-white/5 bg-white/[0.02] text-white/35'
+                                      : 'border-line bg-line/30 text-white/50'
                               }`}
                             >
                               <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug">{opt}</span>
@@ -300,11 +300,11 @@ export function TriviaMines({ backHref }: { backHref?: string } = {}) {
 
               {phase === 'busted' && (
                 <motion.div key="busted" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-2 text-center">
-                  <div className="font-poppins text-lg font-black uppercase text-brand-red">{t('Tackled!')}</div>
-                  <p className="font-poppins text-xs font-semibold text-white/50">
+                  <div className="font-poppins text-lg font-black text-brand-red">{t('Tackled!')}</div>
+                  <p className="font-poppins text-xs font-semibold text-white/70">
                     {t('A defender got you after {n} clean tiles — the pot is gone.', { n: safePicks })}
                   </p>
-                  <button type="button" onClick={() => setPhase('idle')} className="mt-1 w-full rounded-2xl bg-brand-green py-3.5 font-poppins text-base font-black uppercase text-white">
+                  <button type="button" onClick={() => setPhase('idle')} className="mt-1 w-full rounded-2xl bg-brand-yellow py-3.5 font-poppins text-base font-black text-play-ink">
                     {t('New run')}
                   </button>
                 </motion.div>
@@ -312,11 +312,11 @@ export function TriviaMines({ backHref }: { backHref?: string } = {}) {
 
               {phase === 'cashed' && (
                 <motion.div key="cashed" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-center gap-2 text-center">
-                  <div className="font-poppins text-lg font-black uppercase text-brand-green-light">{t('Cashed {amount}!', { amount: money(payout) })}</div>
-                  <p className="font-poppins text-xs font-semibold text-white/50">
+                  <div className="font-poppins text-lg font-black text-brand-green-light">{t('Cashed {amount}!', { amount: money(payout) })}</div>
+                  <p className="font-poppins text-xs font-semibold text-white/70">
                     {t('{n} clean dribbles at {mult}x.', { n: safePicks, mult: formatOdds(mult) })}
                   </p>
-                  <button type="button" onClick={() => setPhase('idle')} className="mt-1 w-full rounded-2xl bg-brand-green py-3.5 font-poppins text-base font-black uppercase text-white">
+                  <button type="button" onClick={() => setPhase('idle')} className="mt-1 w-full rounded-2xl bg-brand-yellow py-3.5 font-poppins text-base font-black text-play-ink">
                     {t('New run')}
                   </button>
                 </motion.div>

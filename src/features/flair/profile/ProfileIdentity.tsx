@@ -44,12 +44,12 @@ export function ProfilePins({ flair, isSelf, userId, onPinBadges, className }: {
         <button
           type="button"
           onClick={onPinBadges}
-          className="inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full border border-dashed border-white/25 px-3.5 font-poppins text-[12px] font-bold uppercase tracking-wide text-white/75 transition-colors hover:bg-white/[0.06]"
+          className="inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full border border-dashed border-line px-3.5 font-poppins text-xs font-bold text-white/70 transition-colors hover:bg-line/30"
         >
           <Pin className="size-3.5" aria-hidden />
           {copy.ui.pinBadges}
         </button>
-        <Link href={cabinetHref} className="font-poppins text-[12px] font-bold uppercase tracking-wide text-brand-yellow hover:underline">{copy.ui.seeAll}</Link>
+        <Link href={cabinetHref} className="font-poppins text-xs font-bold text-brand-yellow hover:underline">{copy.ui.seeAll}</Link>
       </div>
     );
   }
@@ -64,7 +64,7 @@ export function ProfilePins({ flair, isSelf, userId, onPinBadges, className }: {
       </ul>
       <Link
         href={cabinetHref}
-        className="inline-flex max-w-full items-center gap-0.5 [overflow-wrap:anywhere] font-poppins text-[12px] font-bold uppercase tracking-wide text-brand-yellow hover:underline"
+        className="inline-flex max-w-full items-center gap-0.5 [overflow-wrap:anywhere] font-poppins text-xs font-bold text-brand-yellow hover:underline"
         data-profile-cabinet-link
       >
         {copy.ui.seeAll}

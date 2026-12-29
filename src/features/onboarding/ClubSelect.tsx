@@ -62,13 +62,13 @@ export default function ClubSelect({ value, onChange, onClear, startOpen = false
         aria-haspopup="dialog"
         aria-expanded={open}
         data-club-field
-        className="flex h-[56px] w-full min-w-0 items-center gap-3 rounded-[18px] bg-brand-blue px-4 text-start font-poppins text-[15px] font-semibold text-white transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:h-[64px] md:text-[17px]"
+        className="flex h-[56px] w-full min-w-0 items-center gap-3 rounded-xl bg-raised px-4 text-start font-poppins text-base font-bold text-white transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:h-[64px] md:text-base"
       >
         {selected && <CrestDisc src={selected.logo} className="size-8" />}
-        <span className={cn("min-w-0 flex-1 truncate", !selected && "text-white/75")}>
+        <span className={cn("min-w-0 flex-1 truncate", !selected && "text-white/70")}>
           {selected ? <bdi>{nameOf(value)}</bdi> : t("onboarding.searchAndSelectClub")}
         </span>
-        <ChevronDown className="size-5 shrink-0 text-white/80" aria-hidden />
+        <ChevronDown className="size-5 shrink-0 text-white/70" aria-hidden />
       </button>
       <Sheet open={open} onOpenChange={(next) => { if (!next) hide(); }}>
         <SheetContent
@@ -78,7 +78,7 @@ export default function ClubSelect({ value, onChange, onClear, startOpen = false
           onCloseAutoFocus={(event) => { event.preventDefault(); field.current?.focus(); }}
           className="mx-auto h-[85dvh] w-full max-w-lg gap-0 rounded-t-2xl border-0 bg-surface-card-deep text-white"
         >
-          <SheetTitle className="pb-3 pe-12 ps-4 pt-3 rtl:pe-4 rtl:ps-12 font-poppins text-xl font-semibold text-white">{t("onboarding.pickYourClub")}</SheetTitle>
+          <SheetTitle className="pb-3 pe-12 ps-4 pt-3 rtl:pe-4 rtl:ps-12 font-poppins text-xl font-bold text-white">{t("onboarding.pickYourClub")}</SheetTitle>
           <SheetDescription className="sr-only">{t("onboarding.searchAndSelectClub")}</SheetDescription>
           {List ? (
             <List value={value} onPick={(club) => { onChange(club.value); hide(); }} />
@@ -87,19 +87,19 @@ export default function ClubSelect({ value, onChange, onClear, startOpen = false
               {t("onboarding.clubsNotLoaded")}
             </button>
           ) : (
-            <Loader2 className="m-auto size-7 animate-spin text-white/60 motion-reduce:animate-none" aria-hidden />
+            <Loader2 className="m-auto size-7 animate-spin text-white/70 motion-reduce:animate-none" aria-hidden />
           )}
           {onClear && value && (
-            <div className="shrink-0 border-t border-white/10 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 text-center">
+            <div className="shrink-0 border-t border-line px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 text-center">
               <button
                 type="button"
                 onClick={() => { onClear(); hide(); }}
                 data-club-clear
-                className="flex h-11 w-full items-center justify-center rounded-xl font-poppins text-[15px] font-semibold text-white/75 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                className="flex h-11 w-full items-center justify-center rounded-xl font-poppins text-base font-semibold text-white/70 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
               >
                 {t("onboarding.noClub")}
               </button>
-              <p className="font-poppins text-[12px] font-medium text-white/50">{t("onboarding.clubOnceAMonth")}</p>
+              <p className="font-poppins text-xs font-medium text-white/50">{t("onboarding.clubOnceAMonth")}</p>
             </div>
           )}
         </SheetContent>

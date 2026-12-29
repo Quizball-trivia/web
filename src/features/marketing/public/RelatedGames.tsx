@@ -27,7 +27,7 @@ export function RelatedGames({ game, locale, title }: { game: PublicGameLink | n
   if (!game || !wanted || !CardGrid) return null;
   return (
     <section className="mt-6">
-      <h2 className="mb-3 text-lg font-bold uppercase" style={{ fontFamily: "'Poppins', sans-serif" }}>{title}</h2>
+      <h2 className="mb-3 text-lg font-bold" style={{ fontFamily: "'Poppins', sans-serif" }}>{title}</h2>
       <CardGrid game={game} locale={locale} />
     </section>
   );

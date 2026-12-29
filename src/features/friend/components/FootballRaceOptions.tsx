@@ -26,8 +26,8 @@ export function readFootballRaceTournament(raw: Record<string, unknown> | null |
 
 const chip = (selected: boolean, enabled: boolean) => cn(
   "min-h-9 rounded-full px-3 text-xs font-bold transition-colors disabled:cursor-not-allowed",
-  selected ? "bg-brand-blue text-white" : "bg-white/[0.07] text-white/75",
-  enabled && !selected && "hover:bg-white/[0.12]",
+  selected ? "bg-white text-black" : "bg-line/50 text-white/70",
+  enabled && !selected && "hover:bg-line/50",
   !enabled && !selected && "opacity-45",
 );
 
@@ -45,7 +45,7 @@ export function FootballRaceOptions({ options, memberCount, canEdit, onChange }:
   return (
     <div className="mt-1 flex w-full flex-col gap-2 text-left">
       <fieldset disabled={!canEdit} className="min-w-0">
-        <legend className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-white/55">{t("friend.roomOptionTournament")}</legend>
+        <legend className="mb-1.5 text-xs font-bold text-white/70">{t("friend.roomOptionTournament")}</legend>
         <div className="flex flex-wrap gap-1.5">
           {choices.map((choice) => {
             const selected = current === choice.id;
@@ -61,9 +61,9 @@ export function FootballRaceOptions({ options, memberCount, canEdit, onChange }:
         </div>
       </fieldset>
       {TOURNAMENTS.some((x) => x.id === current && memberCount > x.seats) && (
-        <p role="status" className="text-[11px] font-semibold text-brand-yellow">{t("friend.roomTournamentTooSmall")}</p>
+        <p role="status" className="text-xs font-semibold text-brand-yellow">{t("friend.roomTournamentTooSmall")}</p>
       )}
-      {!canEdit && <p className="text-[11px] text-white/50">{t("friend.roomOptionsHostOnly")}</p>}
+      {!canEdit && <p className="text-xs text-white/70">{t("friend.roomOptionsHostOnly")}</p>}
     </div>
   );
 }

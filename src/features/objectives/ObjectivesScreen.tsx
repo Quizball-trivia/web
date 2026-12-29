@@ -14,7 +14,7 @@ const TABS: Array<{ value: ObjectiveCategory; labelKey: MessageKey }> = [
   { value: "weekly", labelKey: "objectives.tabWeekly" },
 ];
 
-const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
+const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 
 function formatResetTime(periodEnd: string | undefined, nowMs: number): string {
   if (!periodEnd) return "--";
@@ -70,7 +70,7 @@ export function ObjectivesScreen({ onBack }: ObjectivesScreenProps) {
         <button
           aria-label={t("objectives.back")}
           onClick={handleBack}
-          className="-ml-1 flex size-8 items-center justify-center rounded-[8px] text-white transition-colors hover:bg-white/10"
+          className="-ml-1 flex size-8 items-center justify-center rounded-lg text-white transition-colors hover:bg-line/50"
         >
           <ArrowLeft className="size-4" />
         </button>
@@ -78,21 +78,21 @@ export function ObjectivesScreen({ onBack }: ObjectivesScreenProps) {
         <div className="mt-2 flex items-start justify-between gap-3">
           <div>
             <h1
-              className="uppercase text-white"
+              className="text-white"
               style={{ ...poppins, fontSize: "clamp(22px, 4vw, 36px)", lineHeight: 1 }}
             >
               {t("objectives.title")}
             </h1>
             <p
-              className="mt-1 uppercase text-white/50"
-              style={{ ...poppins, fontSize: "clamp(10px, 1.1vw, 12px)", fontWeight: 500 }}
+              className="mt-1 text-white/70"
+              style={{ ...poppins, fontSize: "clamp(10px, 1.1vw, 12px)", }}
             >
               {t("objectives.subtitle")}
             </p>
           </div>
 
           <span
-            className="inline-flex items-center rounded-[14px] bg-brand-green px-3 py-1 uppercase text-white tabular-nums"
+            className="inline-flex items-center rounded-xl bg-brand-green px-3 py-1 text-play-ink tabular-nums"
             style={{ ...poppins, fontSize: "clamp(11px, 1.1vw, 13px)" }}
           >
             {totalCompleted}/{totalObjectives}
@@ -101,7 +101,7 @@ export function ObjectivesScreen({ onBack }: ObjectivesScreenProps) {
 
         <div className="mt-4 flex flex-col gap-3 md:mt-5 md:flex-row md:items-center md:gap-4">
           <div className="flex-1">
-            <div className="rounded-[18px] border-2 border-brand-green p-1.5">
+            <div className="rounded-xl border-2 border-line p-1.5">
               <div className="grid grid-cols-2 gap-1.5">
                 {TABS.map((tab) => {
                   const isActive = selectedTab === tab.value;
@@ -111,8 +111,8 @@ export function ObjectivesScreen({ onBack }: ObjectivesScreenProps) {
                       onClick={() => setSelectedTab(tab.value)}
                       className={
                         isActive
-                          ? "rounded-[12px] bg-brand-green py-2 uppercase text-white transition-colors md:py-2.5"
-                          : "rounded-[12px] py-2 uppercase text-white transition-colors hover:bg-brand-green/10 md:py-2.5"
+                          ? "rounded-xl bg-brand-green py-2 text-play-ink transition-colors md:py-2.5"
+                          : "rounded-xl py-2 text-white transition-colors hover:bg-brand-green/10 md:py-2.5"
                       }
                       style={{ ...poppins, fontSize: "clamp(13px, 1.6vw, 16px)" }}
                     >
@@ -132,7 +132,7 @@ export function ObjectivesScreen({ onBack }: ObjectivesScreenProps) {
               {currentPeriod?.completedCount ?? 0}/{currentPeriod?.totalCount ?? 0}
             </span>
             <span
-              className="inline-flex items-center rounded-[14px] bg-brand-green px-3 py-1.5 uppercase text-white whitespace-nowrap"
+              className="inline-flex items-center rounded-xl bg-brand-green px-3 py-1.5 text-play-ink whitespace-nowrap"
               style={{ ...poppins, fontSize: "clamp(11px, 1.1vw, 13px)" }}
             >
               Rests in {formatResetTime(currentPeriod?.periodEnd, nowMs)}
@@ -142,17 +142,17 @@ export function ObjectivesScreen({ onBack }: ObjectivesScreenProps) {
 
         <section className="mt-4 space-y-2 pb-8 md:mt-5 md:space-y-2.5">
           {isLoading && (
-            <div className="rounded-[14px] border-2 border-brand-green p-4 uppercase text-white/60" style={{ ...poppins, fontSize: 12 }}>
+            <div className="rounded-xl border-2 border-line p-4 text-white/70" style={{ ...poppins, fontSize: 12 }}>
               {t("objectives.loading")}
             </div>
           )}
           {isError && (
-            <div className="rounded-[14px] border-2 border-brand-red-soft p-4 uppercase text-brand-red-soft" style={{ ...poppins, fontSize: 12 }}>
+            <div className="rounded-xl border-2 border-brand-red-soft p-4 text-brand-red-soft" style={{ ...poppins, fontSize: 12 }}>
               {t("objectives.error")}
             </div>
           )}
           {!isLoading && !isError && objectives.length === 0 && (
-            <div className="rounded-[14px] border-2 border-brand-green p-4 uppercase text-white/60" style={{ ...poppins, fontSize: 12 }}>
+            <div className="rounded-xl border-2 border-line p-4 text-white/70" style={{ ...poppins, fontSize: 12 }}>
               {t("objectives.empty")}
             </div>
           )}

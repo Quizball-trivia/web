@@ -25,8 +25,6 @@ type FootballLogicQuestion = FootballLogicSession["questions"][number];
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: '0',
   lineHeight: 1,
 } as const;
 
@@ -159,7 +157,7 @@ export function FootballLogicGame({
   }
 
   return (
-    <div className={embedded ? "flex flex-col text-white" : "fixed inset-0 z-40 flex flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat text-white"}>
+    <div className={embedded ? "flex flex-col text-white" : "fixed inset-0 z-40 flex flex-col bg-surface-page-alt text-white"}>
       {/* Header + gameplay as one centred composition (shared daily stage). */}
       <DailyGameStage
         header={
@@ -181,7 +179,7 @@ export function FootballLogicGame({
         {/* Question card */}
         {currentQuestion.prompt && (
           <div
-            className="rounded-[24px] border border-white/10 bg-white/5 px-5 py-5 text-center text-white backdrop-blur-sm sm:px-6 sm:py-6"
+            className="rounded-xl bg-line/30 px-5 py-5 text-center text-white backdrop-blur-sm sm:px-6 sm:py-6"
             style={{
               fontFamily: "'Poppins', sans-serif",
               fontWeight: 700,
@@ -195,29 +193,27 @@ export function FootballLogicGame({
         {/* Image clues — yellow bordered cards */}
         <div className="mt-3 grid gap-2.5 md:grid-cols-2">
           <div
-            className="overflow-hidden rounded-[16px] p-2"
+            className="overflow-hidden rounded-xl p-2"
             style={{
               border: '2px solid rgba(255,229,0,0.3)',
-              boxShadow: '0 0 6.334px 1.32px rgba(255,229,0,0.1)',
-            }}
+              }}
           >
             <img
               {...optimizedRemoteImageProps(currentQuestion.imageAUrl, 448)}
               alt={locale === "it" ? "Indizio A del rebus" : locale === "ar" ? "التلميح الأول للغز" : locale === "id" ? "Petunjuk A untuk teka-teki" : "Football logic clue A"}
-              className="h-48 w-full rounded-[12px] bg-white/[0.06] object-contain p-4"
+              className="h-48 w-full rounded-xl bg-line/30 object-contain p-4"
             />
           </div>
           <div
-            className="overflow-hidden rounded-[16px] p-2"
+            className="overflow-hidden rounded-xl p-2"
             style={{
               border: '2px solid rgba(255,229,0,0.3)',
-              boxShadow: '0 0 6.334px 1.32px rgba(255,229,0,0.1)',
-            }}
+              }}
           >
             <img
               {...optimizedRemoteImageProps(currentQuestion.imageBUrl, 448)}
               alt={locale === "it" ? "Indizio B del rebus" : locale === "ar" ? "التلميح الثاني للغز" : locale === "id" ? "Petunjuk B untuk teka-teki" : "Football logic clue B"}
-              className="h-48 w-full rounded-[12px] bg-white/[0.06] object-contain p-4"
+              className="h-48 w-full rounded-xl bg-line/30 object-contain p-4"
             />
           </div>
         </div>
@@ -232,27 +228,27 @@ export function FootballLogicGame({
         />
 
         {/* OpenMoji icons are CC BY-SA 4.0 — attribution is a licence condition. */}
-        <p className="mt-3 text-center text-[10px] text-white/30">
+        <p className="mt-3 text-center text-xs text-white/50">
           {locale === "it" ? "Icone" : locale === "ar" ? "الأيقونات" : locale === "id" ? "Ikon" : "Icons"}: <a href="https://openmoji.org" target="_blank" rel="noreferrer" className="underline">OpenMoji</a> (CC BY-SA 4.0)
         </p>
 
         {/* Result feedback */}
         {resolved && (
           <div
-            className="mt-3 rounded-[16px] px-4 py-3"
+            className="mt-3 rounded-xl px-4 py-3"
             style={{
               backgroundColor: lastWasCorrect ? 'rgba(56,182,14,0.15)' : 'rgba(251,49,1,0.15)',
               border: lastWasCorrect ? '2px solid rgba(56,182,14,0.5)' : '2px solid rgba(251,49,1,0.5)',
             }}
           >
-            <div className="flex items-center justify-center gap-2" style={{ ...poppins, fontSize: 'clamp(13px, 1.7vw, 20px)', color: lastWasCorrect ? '#58CC02' : '#FB3101' }}>
+            <div className="flex items-center justify-center gap-2" style={{ ...poppins, fontSize: 'clamp(13px, 1.7vw, 20px)', color: lastWasCorrect ? '#4BC81E' : '#FF6660' }}>
               {lastWasCorrect ? <CheckCircle2 className="size-5" /> : <XCircle className="size-5" />}
               <span>
                 {lastWasCorrect ? copy.correct : `${copy.answerPrefix}${labelColon(locale)} ${currentQuestion.displayAnswer}`}
               </span>
             </div>
             {currentQuestion.explanation && (
-              <p className="mt-1 text-center text-sm text-white/55" style={{ fontFamily: "'Poppins', sans-serif" }}>
+              <p className="mt-1 text-center text-sm text-white/70" style={{ fontFamily: "'Poppins', sans-serif" }}>
                 {footballText(currentQuestion.explanation)}
               </p>
             )}
@@ -262,7 +258,7 @@ export function FootballLogicGame({
         {/* Score (hidden in embedded flows — the shell owns the score) */}
         {!embedded && (
           <div className="mt-4 flex items-center justify-between text-sm" style={poppins}>
-            <span className="text-white/55">{copy.score}</span>
+            <span className="text-white/70">{copy.score}</span>
             <span className="text-white">{correctCount}</span>
           </div>
         )}

@@ -61,8 +61,8 @@ const FORMAT_LABEL: Record<PlayFormat, Record<string, string>> = {
 };
 const FORMAT_STYLE: Record<PlayFormat, string> = {
   solo: "bg-brand-yellow text-black",
-  multiplayer: "bg-brand-green text-white",
-  online: "bg-brand-orange text-white",
+  multiplayer: "bg-brand-green text-play-ink",
+  online: "bg-brand-orange text-play-ink",
 };
 function formatOf(slug: string): PlayFormat {
   if (LIVE_ONLINE_SLUGS.has(slug)) return "online";
@@ -96,7 +96,7 @@ function DailyResetTimer() {
   const text = useDailyResetCountdown();
   if (!text) return null;
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-2.5 py-1 font-poppins text-[10px] font-bold uppercase leading-none tracking-wide tabular-nums text-white/80 md:text-xs">
+    <span className="inline-flex items-center gap-1 rounded-full bg-line/50 px-2.5 py-1 font-poppins text-xs font-bold leading-none tabular-nums text-white/70 md:text-xs">
       <Clock3 className="size-3 text-brand-yellow" />
       {text}
     </span>
@@ -108,7 +108,7 @@ function NewRibbon({ label, beside }: { label: string; beside: "left" | "right" 
   return (
     <span
       data-play-new
-      className={`pointer-events-none absolute z-[6] w-32 bg-brand-green py-1 text-center font-poppins text-[9px] font-black uppercase tracking-[0.2em] text-white shadow-md shadow-black/40 md:text-[11px] ${
+      className={`pointer-events-none absolute z-[6] w-32 bg-brand-green py-1 text-center font-poppins text-xs font-black text-white shadow-md shadow-black/40 md:text-xs ${
         beside === "left" ? "-left-10 top-12 -rotate-45 md:-left-9 md:top-14" : "-right-10 top-3 rotate-45 md:-right-9 md:top-4"
       }`}
     >
@@ -149,7 +149,7 @@ function GameCard({
   if (completed) {
     return (
       <div
-        className={`relative flex ${CARD_WIDTH} flex-col overflow-hidden rounded-xl bg-brand-blue/50`}
+        className={`relative flex ${CARD_WIDTH} flex-col overflow-hidden rounded-xl bg-surface/50`}
         aria-label={`${title} — ${t("play.completed")}`}
       >
         {devReset}
@@ -158,17 +158,17 @@ function GameCard({
           {isNew && <NewRibbon label={t("play.newBadge")} beside="right" />}
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/45 text-center">
             <CheckCircle2 className="size-6 text-brand-green-light md:size-7" />
-            <span className="font-poppins text-[9px] font-bold uppercase tracking-wide text-white md:text-[11px]">
+            <span className="font-poppins text-xs font-bold text-white md:text-xs">
               {t("play.completed")}
             </span>
           </div>
         </div>
         <div className="flex flex-1 flex-col p-2.5 md:p-3">
-          <h3 className="line-clamp-2 font-poppins text-[12px] font-semibold uppercase text-white/70 md:text-[15px]">
+          <h3 className="line-clamp-2 font-poppins text-xs font-semibold text-white/70 md:text-base">
             {title}
           </h3>
           {unlockLabel && (
-            <p className="mt-2 flex items-center gap-1 font-poppins text-[9px] uppercase tracking-wide text-brand-yellow md:text-[10px]">
+            <p className="mt-2 flex items-center gap-1 font-poppins text-xs text-brand-yellow md:text-xs">
               <Clock3 className="size-2.5" /> {t("play.unlocksIn", { time: unlockLabel })}
             </p>
           )}
@@ -189,7 +189,7 @@ function GameCard({
       // Signed-out visitors go to the public page (or owning quiz) for the mode.
       href={playCardHref(mode, isGuest, locale)}
       onClick={(event) => onCardClick(event, mode, onOpenMode)}
-      className={`group relative flex w-full animate-in fade-in slide-in-from-bottom-2 flex-col overflow-hidden rounded-xl bg-brand-blue duration-300 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60`}
+      className={`group relative flex w-full animate-in fade-in slide-in-from-bottom-2 flex-col overflow-hidden rounded-xl bg-surface duration-300 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60`}
       style={{ animationDelay: `${Math.min(index * 30, 420)}ms`, animationFillMode: "backwards" }}
     >
       <div className="relative aspect-video w-full overflow-hidden">
@@ -204,7 +204,7 @@ function GameCard({
         {PLAY_WITH_COINS_SLUGS.includes(mode.slug) && (
           <span className="absolute right-2 top-2 inline-flex size-7 items-center justify-center rounded-full bg-brand-yellow shadow-md shadow-black/30 md:size-auto md:gap-1 md:px-2.5 md:py-1" title={t("play.coinsBadge")} aria-label={t("play.coinsBadge")}>
             <CoinIcon size={16} />
-            <span className="hidden font-poppins text-[11px] font-bold uppercase leading-none tracking-wide text-black md:inline">{t("play.coinsBadge")}</span>
+            <span className="hidden font-poppins text-xs font-bold leading-none text-black md:inline">{t("play.coinsBadge")}</span>
           </span>
         )}
         <span className="absolute left-2 top-2 flex items-center gap-1">
@@ -213,7 +213,7 @@ function GameCard({
               key={entry}
               title={FORMAT_LABEL[entry][locale] ?? FORMAT_LABEL[entry].en}
               aria-label={FORMAT_LABEL[entry][locale] ?? FORMAT_LABEL[entry].en}
-              className={`inline-flex items-center justify-center gap-1 rounded-full font-poppins text-[11px] font-bold uppercase leading-none tracking-wide shadow-md shadow-black/30 size-7 md:size-auto md:px-2.5 md:py-1 ${FORMAT_STYLE[entry]}`}
+              className={`inline-flex items-center justify-center gap-1 rounded-full font-poppins text-xs font-bold leading-none shadow-md shadow-black/30 size-7 md:size-auto md:px-2.5 md:py-1 ${FORMAT_STYLE[entry]}`}
             >
               {entry === "online" ? <Wifi className="size-3.5 md:size-3" /> : entry === "multiplayer" ? <Users className="size-3.5 md:size-3" /> : <User className="size-3.5 md:size-3" />}
               {/* Phones: icon only — the text pill swamped the small cards. */}
@@ -225,7 +225,7 @@ function GameCard({
         {isNew && <NewRibbon label={t("play.newBadge")} beside={PLAY_WITH_COINS_SLUGS.includes(mode.slug) ? "left" : "right"} />}
 
         <div className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity group-hover:opacity-100">
-          <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-1.5 font-poppins text-[11px] font-bold uppercase text-black md:text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-1.5 font-poppins text-xs font-bold text-black md:text-xs">
             <Play className="size-3 fill-current" />
             {locale === "ka" ? "თამაში" : locale === "es" ? "Jugar" : locale === "tr" ? "Oyna" : locale === "ru" ? "Играть" : locale === "pt" ? "Jogue" : locale === "de" ? "Spielen" : locale === "it" ? "Gioca" : locale === "ar" ? "العب" : locale === "id" ? "Main" : locale === "fr" ? "Jouer" : locale === "el" ? "ΠΑΙΞΕ" : "Play"}
           </span>
@@ -233,13 +233,13 @@ function GameCard({
       </div>
 
       <div className="flex flex-1 flex-col p-2.5 md:p-3">
-        <h3 className="line-clamp-2 font-poppins text-[12px] font-semibold uppercase text-white md:text-[15px]">
+        <h3 className="line-clamp-2 font-poppins text-xs font-semibold text-white md:text-base">
           {title}
         </h3>
-        <p className="mt-1 line-clamp-2 font-poppins text-[10px] leading-snug text-white/70 md:text-[12px]">
+        <p className="mt-1 line-clamp-2 font-poppins text-xs leading-snug text-white/70 md:text-xs">
           {description}
         </p>
-        <p className="mt-2 flex items-center gap-1 font-poppins text-[9px] text-white/55 md:text-[10px]">
+        <p className="mt-2 flex items-center gap-1 font-poppins text-xs text-white/70 md:text-xs">
           <Clock3 className="size-2.5" /> {locale === "ka" ? "1–2 წთ" : locale === "tr" ? "1–2 dk" : locale === "ru" ? "1–2 мин" : locale === "pt" ? "1–2 min" : locale === "de" ? "1–2 Min." : locale === "it" ? "1–2 min" : locale === "ar" ? "1–2 د" : locale === "id" ? "1–2 mnt" : locale === "fr" ? "1–2 min" : locale === "el" ? "1–2 λεπ." : "1–2 min"}
         </p>
       </div>
@@ -275,11 +275,11 @@ function GameSection({
     <div>
       <div className="mb-3 flex items-center justify-between gap-3 md:mb-4">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5">
-          <h2 className="font-poppins text-[16px] font-semibold uppercase leading-tight text-white md:text-[24px]">
+          <h2 className="font-poppins text-base font-semibold leading-tight text-white md:text-3xl">
             {title}
           </h2>
           {hint && (
-            <span className="inline-flex items-center gap-1 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/50 md:text-xs">
+            <span className="inline-flex items-center gap-1 font-poppins text-xs font-bold text-white/70 md:text-xs">
               <Image
                 src="/assets/coin-1.png?v=2"
                 alt=""
@@ -369,7 +369,7 @@ function GamesFinder({
           aria-label={label}
           aria-expanded={open}
           className={`relative z-10 flex size-9 items-center justify-center rounded-full transition-colors ${
-            open ? "bg-brand-yellow text-black" : "bg-white/[0.07] text-white/70 hover:bg-white/[0.12]"
+            open ? "bg-white text-black" : "bg-line/50 text-white/70 hover:bg-line/50"
           }`}
         >
           {open ? <X className="size-4" /> : <Search className="size-4" />}
@@ -394,8 +394,7 @@ function GamesFinder({
                 }}
                 placeholder={label}
                 aria-label={label}
-                className="font-poppins ml-2 h-9 w-full rounded-full border-none bg-brand-blue px-4 text-[13px] font-semibold uppercase tracking-[0.06em] text-white outline-none placeholder:text-white/55 focus:outline-none"
-                style={{ boxShadow: "0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)" }}
+                className="font-poppins ml-2 h-9 w-full rounded-full border-none bg-raised px-4 text-sm font-semibold text-white outline-none placeholder:text-white/70 focus:outline-none"
               />
             </motion.div>
           )}
@@ -409,12 +408,12 @@ function GamesFinder({
           onClick={() => onFilter(entry.id)}
           aria-pressed={filter === entry.id}
           data-play-filter={entry.id}
-          className={`font-poppins inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide transition-colors md:text-xs ${
-            filter === entry.id ? "bg-brand-yellow text-black" : "bg-white/[0.07] text-white/60 hover:bg-white/[0.12]"
+          className={`font-poppins inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors md:text-xs ${
+            filter === entry.id ? "bg-white text-black" : "bg-line/50 text-white/70 hover:bg-line/50"
           }`}
         >
           {entry[locale] ?? entry.en}
-          <span className={filter === entry.id ? "text-black/50" : "text-white/35"}>{counts[entry.id]}</span>
+          <span className={filter === entry.id ? "text-black/50" : "text-white/50"}>{counts[entry.id]}</span>
         </button>
       ))}
     </div>
@@ -465,7 +464,7 @@ export function AllGamesGrid() {
         hasNewGames={DAILY_CHALLENGE_MODES.some(isNew) || PLAY_WITH_COINS_MODES.some(isNew)} />
       {modals}
       {nothing && (
-        <p className="font-poppins text-sm text-white/55">{t("play.finderNoMatches")}</p>
+        <p className="font-poppins text-sm text-white/70">{t("play.finderNoMatches")}</p>
       )}
       {visibleDaily.length > 0 && (
       <GameSection
@@ -482,7 +481,7 @@ export function AllGamesGrid() {
             <DailyResetTimer />
             {/* Completion is an account concept — guests just see the timer. */}
             {!isGuest && dailyTotal > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-2.5 py-1 font-poppins text-[10px] font-bold uppercase leading-none tracking-wide tabular-nums text-white/80 md:text-xs">
+              <span className="inline-flex items-center gap-1 rounded-full bg-line/50 px-2.5 py-1 font-poppins text-xs font-bold leading-none tabular-nums text-white/70 md:text-xs">
                 <CheckCircle2 className="size-3 text-brand-green-light" />
                 {dailyDone}/{dailyTotal}
               </span>

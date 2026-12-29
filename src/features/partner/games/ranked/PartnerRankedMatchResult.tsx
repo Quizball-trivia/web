@@ -74,7 +74,7 @@ export function PartnerRankedMatchResult({
         className="mx-auto flex w-full max-w-[720px] flex-col items-center pt-6 text-center md:pt-8"
         data-testid="partner-ranked-result"
       >
-        <div className="font-poppins text-[11px] font-semibold uppercase text-white/60 sm:text-[13px] md:text-[14px]">
+        <div className="font-poppins text-xs font-semibold text-white/70 sm:text-sm md:text-sm">
           {partnerCopy(partnerLocale).pointsLabel}
         </div>
         {points.status === "settled" ? (
@@ -82,7 +82,7 @@ export function PartnerRankedMatchResult({
             score={points.score}
             locale={partnerLocale}
             delayMs={600}
-            className="mt-1 text-[44px] leading-none sm:text-[56px] md:text-[64px]"
+            className="mt-1 text-4xl leading-none sm:text-6xl md:text-6xl"
           />
         ) : points.status === "settling" ? (
           <div className="mt-3 flex items-center gap-2" data-testid="partner-ranked-settling">
@@ -113,7 +113,7 @@ export function PartnerRankedMatchResult({
             event.preventDefault();
             onExit();
           }}
-          className="flex h-[64px] w-full items-center justify-center rounded-[20px] bg-brand-green px-4 font-poppins text-[1.5rem] font-semibold uppercase text-white transition-colors hover:bg-brand-green/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 md:h-[80px] md:text-[28px]"
+          className="flex h-[64px] w-full items-center justify-center rounded-xl bg-brand-yellow px-4 font-poppins text-3xl font-bold text-play-ink transition-colors hover:bg-brand-yellow-deep/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 md:h-[80px] md:text-3xl"
         >
           {copy.back}
         </Link>

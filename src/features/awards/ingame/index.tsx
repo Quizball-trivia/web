@@ -93,10 +93,10 @@ export function InGameTab() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="px-3 pb-16 sm:px-6" data-awards-ingame={mode}>
-        <div data-awards-toolbar className="sticky top-[45px] z-40 -mx-3 border-b border-white/10 bg-surface-page px-3 py-2 sm:-mx-6 sm:px-6">
+        <div data-awards-toolbar className="sticky top-[45px] z-40 -mx-3 border-b border-line bg-surface-page px-3 py-2 sm:-mx-6 sm:px-6">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2">
-            <p className="mr-auto text-xs font-semibold text-white/60">What other players see</p>
-            <div className="flex rounded-full bg-white/10 p-0.5" role="radiogroup" aria-label="Show honours">
+            <p className="mr-auto text-xs font-semibold text-white/70">What other players see</p>
+            <div className="flex rounded-full bg-line/50 p-0.5" role="radiogroup" aria-label="Show honours">
               {MODES.map((m) => (
                 <button
                   key={m.id}
@@ -104,7 +104,7 @@ export function InGameTab() {
                   role="radio"
                   aria-checked={mode === m.id}
                   onClick={() => setMode(m.id)}
-                  className={cn('rounded-full px-3 py-1 text-[11px] font-extrabold uppercase', mode === m.id ? (m.id === 'with' ? 'bg-[#D4AF37] text-[#14213D]' : 'bg-white text-surface-page') : 'text-white/70 hover:text-white')}
+                  className={cn('rounded-full px-3 py-1 text-xs font-extrabold ', mode === m.id ? (m.id === 'with' ? 'bg-[#D4AF37] text-[#14213D]' : 'bg-white text-surface-page') : 'text-white/70 hover:text-white')}
                   data-honours-mode={m.id}
                 >
                   {m.label}
@@ -113,7 +113,7 @@ export function InGameTab() {
             </div>
           </div>
         </div>
-        <p className="mx-auto mt-4 max-w-5xl text-sm text-white/65">
+        <p className="mx-auto mt-4 max-w-5xl text-sm text-white/70">
           Invented players and clubs. Honours are earned only, members only, and bots never hold one. The honour always sits behind the game&rsquo;s own seat colours and never on an answer.
         </p>
         {SCENES.map((s, i) => (

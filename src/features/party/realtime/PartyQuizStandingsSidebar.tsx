@@ -40,7 +40,7 @@ export function PartyQuizStandingsSidebar({
 
   return (
     <div className="hidden lg:block">
-      <div className="text-[10px] font-fun font-black uppercase tracking-[0.26em] text-white/45 px-1 mb-2">
+      <div className="text-xs font-fun font-black text-white/50 px-1 mb-2">
         {t('partyResults.standings')}
       </div>
       <div className="space-y-1.5">
@@ -74,7 +74,7 @@ export function PartyQuizStandingsSidebar({
                 {/* Rank pill */}
                 <span
                   className={cn(
-                    'flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] text-base font-black tabular-nums text-white',
+                    'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base font-black tabular-nums text-white',
                     rankStyle.pillBg,
                   )}
                   style={{ boxShadow: rankStyle.glow }}
@@ -109,7 +109,7 @@ export function PartyQuizStandingsSidebar({
                     <span className="truncate text-base font-bold text-white">{player.username}</span>
                     {player.isLeader && <Crown className="size-4 shrink-0 text-brand-yellow-deep" />}
                     {isDropped && (
-                      <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.08em] text-white/70">
+                      <span className="rounded-full bg-line/50 px-1.5 py-0.5 text-xs font-black text-white/70">
                         {player.statusLabel ?? t('partyResults.dropped')}
                       </span>
                     )}
@@ -145,7 +145,7 @@ export function PartyQuizStandingsSidebar({
                     dotStatus === 'correct' && 'bg-brand-green-light',
                     dotStatus === 'answering' && 'bg-brand-cyan animate-pulse',
                     dotStatus === 'resolved' && 'bg-brand-purple animate-pulse',
-                    dotStatus === 'idle' && 'bg-white/20',
+                    dotStatus === 'idle' && 'bg-line/80',
                   )}
                 />
 
@@ -154,8 +154,7 @@ export function PartyQuizStandingsSidebar({
                     possession game instead of a separate floating pill. */}
                 {player.isSelf && (
                   <span
-                    className="pointer-events-none absolute -right-2 -top-2 -rotate-[8deg] rounded-lg bg-brand-orange px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-white"
-                    style={{ boxShadow: '0 1.76px 6.334px 1.32px rgba(255,150,0,0.4)' }}
+                    className="pointer-events-none absolute -right-2 -top-2 -rotate-[8deg] rounded-lg bg-brand-orange px-2 py-0.5 text-xs font-black text-play-ink"
                   >
                     {t('common.you')}
                   </span>

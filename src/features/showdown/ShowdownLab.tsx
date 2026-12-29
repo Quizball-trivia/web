@@ -282,23 +282,23 @@ export function infoOf(s: SideSetup, who: 'you' | 'opp', ranked: boolean, game: 
 
 /* ── panel primitives ────────────────────────────────────────────────── */
 
-const label = 'mb-1 block font-poppins text-[10px] font-bold uppercase tracking-[0.12em] text-white/50';
-const field = 'h-9 w-full rounded-[10px] bg-white/[0.07] px-2.5 font-poppins text-[12px] font-semibold text-white outline-none focus:bg-white/[0.11]';
+const label = 'mb-1 block font-poppins text-xs font-bold text-white/70';
+const field = 'h-9 w-full rounded-lg bg-line/50 px-2.5 font-poppins text-xs font-semibold text-white outline-none focus:bg-line/50';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border-t border-white/10 py-3.5 first:border-t-0 first:pt-0">
-      <h3 className="mb-2.5 font-poppins text-[11px] font-extrabold uppercase tracking-[0.14em] text-white/80">{title}</h3>
+    <section className="border-t border-line py-3.5 first:border-t-0 first:pt-0">
+      <h3 className="mb-2.5 font-poppins text-xs font-extrabold text-white/70">{title}</h3>
       <div className="flex flex-col gap-2.5">{children}</div>
     </section>
   );
 }
 function Seg<T extends string>({ value, options, onChange, labels }: { value: T; options: readonly T[]; onChange: (v: T) => void; labels?: Partial<Record<T, string>> }) {
   return (
-    <div className="flex rounded-[10px] bg-white/[0.07] p-0.5">
+    <div className="flex rounded-lg bg-line/50 p-0.5">
       {options.map((o) => (
         <button key={o} type="button" onClick={() => onChange(o)}
-          className={cn('h-8 flex-1 rounded-[8px] px-1.5 font-poppins text-[10.5px] font-extrabold uppercase tracking-wide transition-colors', value === o ? 'bg-white text-surface-page' : 'text-white/55 hover:text-white')}>
+          className={cn('h-8 flex-1 rounded-lg px-1.5 font-poppins text-xs font-extrabold transition-colors', value === o ? 'bg-white text-surface-page' : 'text-white/70 hover:text-white')}>
           {labels?.[o] ?? o}
         </button>
       ))}
@@ -316,7 +316,7 @@ function Sel({ value, onChange, children, title }: { value: string; onChange: (v
 function Toggle({ on, onChange, children }: { on: boolean; onChange: (v: boolean) => void; children: ReactNode }) {
   return (
     <button type="button" onClick={() => onChange(!on)} aria-pressed={on}
-      className={cn('h-8 rounded-full px-3 font-poppins text-[11px] font-bold uppercase tracking-wide transition-colors', on ? 'bg-[#D4AF37] text-[#2A2108]' : 'bg-white/[0.07] text-white/60 hover:text-white')}>
+      className={cn('h-8 rounded-full px-3 font-poppins text-xs font-bold transition-colors', on ? 'bg-[#D4AF37] text-[#2A2108]' : 'bg-line/50 text-white/70 hover:text-white')}>
       {children}
     </button>
   );
@@ -326,9 +326,9 @@ function Toggle({ on, onChange, children }: { on: boolean; onChange: (v: boolean
 function FrameSwatch({ choice, tier, nick, on, onClick, name }: { choice: string; tier: Tier; nick: string; on: boolean; onClick: () => void; name: string }) {
   return (
     <button type="button" onClick={onClick} title={name} aria-pressed={on}
-      className={cn('flex flex-col items-center gap-1 rounded-[10px] p-1 transition-colors', on ? 'bg-white/[0.14]' : 'hover:bg-white/[0.06]')} style={on ? { boxShadow: 'inset 0 0 0 1.5px #FFE500' } : undefined} data-frame-choice={choice}>
+      className={cn('flex flex-col items-center gap-1 rounded-lg p-1 transition-colors', on ? 'bg-line/80' : 'hover:bg-line/30')} style={on ? { boxShadow: 'inset 0 0 0 1.5px #FFE500' } : undefined} data-frame-choice={choice}>
       <span className="relative block aspect-[200/320] w-[38px]">{completionId(choice) ? completionFrame(completionId(choice)!, { date: '14 FEB 2027' }) : <FlairFrame frame={frameRef(choice, tier, nick)} size="row" />}</span>
-      <span className="w-[52px] truncate text-center font-poppins text-[8.5px] font-bold uppercase leading-none text-white/60">{name}</span>
+      <span className="w-[52px] truncate text-center font-poppins text-xs font-bold leading-none text-white/70">{name}</span>
     </button>
   );
 }
@@ -352,7 +352,7 @@ function BadgePicker({ value, onChange }: { value: string; onChange: (v: string)
           const shown = badgeOf(pin ?? `${b.key}.3`);
           return (
             <button key={b.key} type="button" onClick={() => click(b.key)} title={b.name} aria-pressed={!!pin}
-              className={cn('flex aspect-square items-center justify-center rounded-[8px]', pin ? 'bg-white/[0.16]' : 'opacity-45 hover:opacity-80')} style={pin ? { boxShadow: 'inset 0 0 0 1.5px #FFE500' } : undefined}>
+              className={cn('flex aspect-square items-center justify-center rounded-lg', pin ? 'bg-line/80' : 'opacity-45 hover:opacity-80')} style={pin ? { boxShadow: 'inset 0 0 0 1.5px #FFE500' } : undefined}>
               {shown && <BadgeMedal art={shown.art} grade={shown.grade} size={26} />}
             </button>
           );
@@ -457,7 +457,7 @@ function SidePanel({ s, set, game }: { s: SideSetup; set: (patch: Partial<SideSe
           <div className="grid grid-cols-8 gap-1">
             {BALL_ITEMS.map((b) => (
               <button key={b.id} type="button" onClick={() => set({ ball: b.id as BallStyle })} title={b.name} aria-pressed={s.ball === b.id}
-                className={cn('flex aspect-square items-center justify-center rounded-[8px] p-0.5', s.ball === b.id ? 'bg-white/[0.16]' : 'hover:bg-white/[0.06]')} style={s.ball === b.id ? { boxShadow: 'inset 0 0 0 1.5px #FFE500' } : undefined}>
+                className={cn('flex aspect-square items-center justify-center rounded-lg p-0.5', s.ball === b.id ? 'bg-line/80' : 'hover:bg-line/30')} style={s.ball === b.id ? { boxShadow: 'inset 0 0 0 1.5px #FFE500' } : undefined}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- ball skin thumbnails */}
                 <img src={ballImage(b.id as BallStyle)} alt="" loading="lazy" className="size-full" />
               </button>
@@ -490,8 +490,8 @@ function PhonePreview({ s, replay, reserve, you, opp }: { s: Setup; replay: numb
   }, [reserve]);
   return (
     <div className="flex justify-center py-4" style={{ height: `calc(100dvh - ${reserve}px)` }} data-phone-preview>
-      <div className="origin-top rounded-[44px] border-[12px] border-black bg-black shadow-[0_0_0_2px_rgba(255,255,255,0.12)]" style={{ width: PHONE.w + 24, height: PHONE.h + 24, transform: `scale(${scale})` }}>
-        <div className="overflow-hidden rounded-[32px]" style={{ width: PHONE.w, height: PHONE.h }}>
+      <div className="origin-top rounded-xl border-[12px] border-black bg-black" style={{ width: PHONE.w + 24, height: PHONE.h + 24, transform: `scale(${scale})` }}>
+        <div className="overflow-hidden rounded-xl" style={{ width: PHONE.w, height: PHONE.h }}>
           <ShowdownV2
             key={replay}
             wrapperClassName="h-full"
@@ -570,37 +570,37 @@ function Lab() {
 
       {!panel && (
         // The lab's own strip under the screen, so its buttons never cover the showdown.
-        <div className="flex h-12 items-center justify-end gap-2 border-t border-white/10 bg-surface-play-card px-3" data-lab-strip>
-          <span className="mr-auto truncate text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">Showdown v2 lab</span>
+        <div className="flex h-12 items-center justify-end gap-2 border-t border-line bg-surface-play-card px-3" data-lab-strip>
+          <span className="mr-auto truncate text-xs font-bold text-white/50">Showdown v2 lab</span>
           <DesignPick label="Desktop design" value={s.design} onChange={(design) => { setS((c) => ({ ...c, design })); again(); }} data="design" />
           <DesignPick label="Mobile design" value={s.mdesign} onChange={(mdesign) => { setS((c) => ({ ...c, mdesign })); again(); }} data="mdesign" />
           <div className="w-[190px]">
             <Seg value={device} options={['screen', 'phone'] as const} onChange={setDevice} labels={{ screen: 'This screen', phone: 'Phone' }} />
           </div>
-          <button type="button" onClick={again} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/[0.1] px-3 text-[11px] font-extrabold uppercase text-white" data-lab-replay-strip>
+          <button type="button" onClick={again} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-line/50 px-3 text-xs font-extrabold text-white" data-lab-replay-strip>
             <RotateCcw className="size-3.5" /> Replay
           </button>
-          <button type="button" onClick={() => setPanel(true)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[11px] font-extrabold uppercase text-surface-page" data-lab-open>
+          <button type="button" onClick={() => setPanel(true)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-xs font-extrabold text-surface-page" data-lab-open>
             <SlidersHorizontal className="size-3.5" /> Edit
           </button>
         </div>
       )}
 
       {panel && (
-        <aside className="fixed inset-x-0 bottom-0 z-[70] flex max-h-[78dvh] flex-col rounded-t-[20px] border-t border-white/10 bg-surface-play-card lg:inset-x-auto lg:inset-y-0 lg:right-0 lg:max-h-none lg:w-[360px] lg:rounded-none lg:border-l lg:border-t-0" data-lab-panel>
-          <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
-            <h2 className="flex-1 text-[13px] font-extrabold uppercase tracking-[0.14em] text-brand-yellow">Showdown v2</h2>
-            <button type="button" onClick={again} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3 text-[11px] font-extrabold uppercase text-surface-page" data-lab-replay>
+        <aside className="fixed inset-x-0 bottom-0 z-[70] flex max-h-[78dvh] flex-col rounded-t-xl border-t border-line bg-surface-play-card lg:inset-x-auto lg:inset-y-0 lg:right-0 lg:max-h-none lg:w-[360px] lg:rounded-none lg:border-l lg:border-t-0" data-lab-panel>
+          <div className="flex items-center gap-2 border-b border-line px-4 py-3">
+            <h2 className="flex-1 text-sm font-extrabold text-brand-yellow">Showdown v2</h2>
+            <button type="button" onClick={again} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3 text-xs font-extrabold text-surface-page" data-lab-replay>
               <RotateCcw className="size-3.5" /> Replay intro
             </button>
-            <button type="button" onClick={() => void navigator.clipboard?.writeText(window.location.href)} title="Copy link" className="flex size-8 items-center justify-center rounded-full bg-white/[0.08] text-white/70 hover:text-white"><Link2 className="size-4" /></button>
-            <button type="button" onClick={() => setPanel(false)} title="Hide panel" className="flex size-8 items-center justify-center rounded-full bg-white/[0.08] text-white/70 hover:text-white" data-lab-close><X className="size-4" /></button>
+            <button type="button" onClick={() => void navigator.clipboard?.writeText(window.location.href)} title="Copy link" className="flex size-8 items-center justify-center rounded-full bg-line/50 text-white/70 hover:text-white"><Link2 className="size-4" /></button>
+            <button type="button" onClick={() => setPanel(false)} title="Hide panel" className="flex size-8 items-center justify-center rounded-full bg-line/50 text-white/70 hover:text-white" data-lab-close><X className="size-4" /></button>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
             <Section title="Presets">
               <div className="grid grid-cols-2 gap-1.5">
                 {PRESETS.map((p) => (
-                  <button key={p.id} type="button" onClick={() => { setS((c) => ({ ...p.setup, design: c.design, mdesign: c.mdesign, mpanel: c.mpanel, layout: c.layout })); again(); }} className="min-h-9 rounded-[10px] bg-white/[0.07] px-2 py-1.5 text-[10.5px] font-extrabold uppercase leading-tight text-white/80 hover:bg-white/[0.12]" data-preset={p.id}>
+                  <button key={p.id} type="button" onClick={() => { setS((c) => ({ ...p.setup, design: c.design, mdesign: c.mdesign, mpanel: c.mpanel, layout: c.layout })); again(); }} className="min-h-9 rounded-lg bg-line/50 px-2 py-1.5 text-xs font-extrabold leading-tight text-white/70 hover:bg-line/50" data-preset={p.id}>
                     {p.name}
                   </button>
                 ))}
@@ -624,7 +624,7 @@ function Lab() {
               </div>
               <Seg value={s.layout} options={['auto', 'horizontal', 'vertical'] as const} onChange={(layout) => setS((c) => ({ ...c, layout }))} />
             </Section>
-            <div className="sticky top-[-16px] z-10 -mx-4 border-y border-white/10 bg-surface-play-card px-4 py-2.5">
+            <div className="sticky top-[-16px] z-10 -mx-4 border-y border-line bg-surface-play-card px-4 py-2.5">
               <Seg value={editing} options={['you', 'opp'] as const} onChange={setEditing} labels={{ you: `You · ${s.you.name}`, opp: `Opponent · ${s.opp.name}` }} />
             </div>
             <div className="pt-3.5">
@@ -640,9 +640,9 @@ function Lab() {
 /** A compact design picker for the lab strip. */
 function DesignPick({ label, value, onChange, data }: { label: string; value: Design; onChange: (d: Design) => void; data: string }) {
   return (
-    <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-white/50">
+    <label className="flex items-center gap-1.5 text-xs font-bold text-white/70">
       <span className="hidden xl:inline">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value as Design)} aria-label={label} className="h-9 rounded-full bg-white/[0.1] px-3 text-[11px] font-extrabold uppercase text-white" data-lab-pick={data}>
+      <select value={value} onChange={(e) => onChange(e.target.value as Design)} aria-label={label} className="h-9 rounded-full bg-line/50 px-3 text-xs font-extrabold text-white" data-lab-pick={data}>
         {DESIGNS.map((d) => <option key={d.id} value={d.id} className="text-black">{d.name}</option>)}
       </select>
     </label>
@@ -666,10 +666,10 @@ function SkinRow({ f, base }: { f: (typeof SKIN_FRAMES)[number]; base: SideSetup
   const game = 'Kick Off';
   const side = useSide(infoOf(setup, 'you', true, game), loadoutOf(setup, game), 'you', true, 'Kick Off · Ranked');
   return (
-    <div className="flex items-end gap-6 border-b border-white/[0.06] py-5" data-skin-row={f.choice + ':' + f.tier}>
+    <div className="flex items-end gap-6 border-b border-line py-5" data-skin-row={f.choice + ':' + f.tier}>
       <div className="flex w-[110px] shrink-0 flex-col items-center gap-2">
         <span className="relative block aspect-[200/320] w-[84px]">{completionId(f.choice) ? completionFrame(completionId(f.choice)!, { date: '14 FEB 2027' }) : <FlairFrame frame={frameRef(f.choice, f.tier, setup.name)} size="card" />}</span>
-        <span className="w-full text-center text-[11px] font-bold uppercase text-white/70">{f.name}</span>
+        <span className="w-full text-center text-xs font-bold text-white/70">{f.name}</span>
       </div>
       <div className="shrink-0"><FramePanel s={side} w={600} size="lg" orient="wide" pingLabel="ms" end={false} delay={0} reduce /></div>
       <div className="shrink-0"><FramePanel s={side} w={370} size="sm" orient="strip" pingLabel="ms" end={false} delay={0} reduce /></div>

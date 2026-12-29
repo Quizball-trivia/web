@@ -1399,14 +1399,14 @@ export function GridHud({
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 max-sm:px-9">
         <div className="flex min-w-0 items-center gap-2 max-sm:flex-col max-sm:gap-0">
           <MatchHudAvatar customization={selfCustomization ?? null} side="player" rankPoints={selfRankPoints} />
-          <span dir="auto" className="max-w-full truncate font-poppins text-xs font-black uppercase text-white">{selfName}</span>
+          <span dir="auto" className="max-w-full truncate font-poppins text-xs font-black text-white">{selfName}</span>
         </div>
         <div className="flex flex-col items-center">
           <div className="scoreline flex h-9 min-w-[88px] items-center justify-center rounded-xl bg-brand-blue px-3 font-poppins text-xl font-black tabular-nums text-white">
-            {myWins}<span className="mx-1.5 text-white/60">–</span>{theirWins}
+            {myWins}<span className="mx-1.5 text-white/70">–</span>{theirWins}
           </div>
           {series && series.format !== 'single' && (
-            <span className="mt-0.5 flex items-center gap-1.5 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/50">
+            <span className="mt-0.5 flex items-center gap-1.5 font-poppins text-xs font-bold text-white/70">
               {fill(copy.gameOf, { n: series.gameIndex, m: footballGridSeriesGames(series.format) })}
               {/* A drawn board moves neither number: without this a series can read 1 – 0 after three boards. */}
               {series.draws > 0 && <span data-grid-anchor="draws" className="rounded-full bg-brand-yellow/15 px-1.5 py-px text-brand-yellow">{fillFeedback(fb.draws, { n: series.draws })}</span>}
@@ -1414,7 +1414,7 @@ export function GridHud({
           )}
         </div>
         <div className="flex min-w-0 items-center justify-end gap-2 max-sm:flex-col-reverse max-sm:gap-0">
-          <span dir="auto" className="max-w-full truncate font-poppins text-xs font-black uppercase text-white">{opponent?.username ?? copy.opponent}</span>
+          <span dir="auto" className="max-w-full truncate font-poppins text-xs font-black text-white">{opponent?.username ?? copy.opponent}</span>
           <MatchHudAvatar
             customization={opponent?.avatarCustomization ?? { base: opponent?.avatarUrl ?? undefined }}
             side="opponent"
@@ -1425,9 +1425,9 @@ export function GridHud({
       </div>
       {result ? (
         <div className="mt-2 text-center" role="status" aria-live="polite" data-grid-anchor="board-result">
-          <p className={cn('font-poppins text-base font-black uppercase leading-tight', result.tone === 'win' ? 'text-brand-green-light' : result.tone === 'draw' ? 'text-brand-yellow' : 'text-brand-red-soft')}>{result.title}</p>
+          <p className={cn('font-poppins text-base font-black leading-tight', result.tone === 'win' ? 'text-brand-green-light' : result.tone === 'draw' ? 'text-brand-yellow' : 'text-brand-red-soft')}>{result.title}</p>
           {(result.note || result.next) && (
-            <p className="mt-0.5 font-poppins text-[11px] font-bold text-white/65">{[result.note, result.next].filter(Boolean).join(' · ')}</p>
+            <p className="mt-0.5 font-poppins text-xs font-bold text-white/70">{[result.note, result.next].filter(Boolean).join(' · ')}</p>
           )}
         </div>
       ) : (
@@ -1435,8 +1435,8 @@ export function GridHud({
           <div className="mt-2 flex items-center gap-3">
             <span
               className={cn(
-                'max-w-[55%] shrink-0 truncate rounded-full px-3 py-1 font-poppins text-[11px] font-black uppercase tracking-wide',
-                pill.mine ? 'bg-brand-yellow text-black' : 'bg-white/10 text-white/70',
+                'max-w-[55%] shrink-0 truncate rounded-full px-3 py-1 font-poppins text-xs font-black ',
+                pill.mine ? 'bg-brand-yellow text-black' : 'bg-line/50 text-white/70',
               )}
               aria-live="polite"
               data-grid-anchor="turn-pill"
@@ -1444,9 +1444,9 @@ export function GridHud({
               {pill.text}
             </span>
             <div className="flex min-w-0 flex-1 items-center gap-2" data-grid-anchor="turn-timer">
-              <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-line/50">
                 <div
-                  className={cn('h-full rounded-full transition-[width] duration-100', ratio < 0.25 ? 'bg-brand-red' : 'bg-brand-yellow')}
+                  className={cn('h-full rounded-full transition-[width] duration-100', ratio < 0.25 ? 'bg-tictactoe' : 'bg-brand-yellow')}
                   style={{ width: `${ratio * 100}%` }}
                 />
               </div>
@@ -1464,19 +1464,19 @@ export function GridHud({
                   onClick={(event) => { event.preventDefault(); skip(); }}
                   disabled={!canSkip}
                   data-grid-anchor="skip"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 font-poppins text-[11px] font-bold text-white/60 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-35"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 font-poppins text-xs font-bold text-white/70 transition-colors hover:bg-line/50 hover:text-white disabled:opacity-35"
                 >
                   <SkipForward className="size-3.5" aria-hidden="true" />
                   {fb.skipTurn}
                 </button>
               </PopoverTrigger>
               <PopoverContent side="bottom" align="start" collisionPadding={12} role="alertdialog" aria-label={fb.skipConfirmTitle}
-                className="w-72 max-w-[calc(100vw-1.5rem)] border-white/20 bg-surface-card p-4 text-start text-white shadow-xl">
+                className="w-72 max-w-[calc(100vw-1.5rem)] border-line bg-surface-card p-4 text-start text-white shadow-xl">
                 <p className="font-poppins text-sm font-black">{fb.skipConfirmTitle}</p>
-                <p className="mt-1 font-poppins text-xs font-semibold leading-relaxed text-white/65">{fb.skipConfirmBody}</p>
+                <p className="mt-1 font-poppins text-xs font-semibold leading-relaxed text-white/70">{fb.skipConfirmBody}</p>
                 <div className="mt-3 flex gap-2">
-                  <button type="button" onClick={() => setAsking(false)} className="h-10 flex-1 rounded-xl bg-brand-green font-poppins text-xs font-black uppercase text-white hover:bg-brand-green-deep">{fb.skipConfirmNo}</button>
-                  <button type="button" onClick={confirmSkip} className="h-10 flex-1 rounded-xl border-2 border-white/15 font-poppins text-xs font-black uppercase text-white/80 hover:bg-white/5">{fb.skipConfirmYes}</button>
+                  <button type="button" onClick={() => setAsking(false)} className="h-10 flex-1 rounded-xl bg-brand-yellow font-poppins text-xs font-black text-play-ink hover:bg-brand-yellow-deep">{fb.skipConfirmNo}</button>
+                  <button type="button" onClick={confirmSkip} className="h-10 flex-1 rounded-xl border-2 border-line font-poppins text-xs font-black text-white/70 hover:bg-line/30">{fb.skipConfirmYes}</button>
                 </div>
               </PopoverContent>
             </Popover>
@@ -1486,14 +1486,14 @@ export function GridHud({
               disabled={!canOffer || offerByOpponent}
               title={offerLocked ? copy.drawLocked : undefined}
               data-grid-anchor="draw"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-brand-orange/50 px-2.5 font-poppins text-[11px] font-bold text-brand-orange transition-colors hover:bg-brand-orange/10 disabled:opacity-35"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-brand-orange/50 px-2.5 font-poppins text-xs font-bold text-brand-orange transition-colors hover:bg-brand-orange/10 disabled:opacity-35"
             >
               <Flag className="size-3.5" aria-hidden="true" />
               {myOfferPending ? copy.drawRequested : copy.requestDraw}
             </button>
           </div>
           {offerLocked && !state.drawOffer && (
-            <p className="mt-1.5 text-center font-poppins text-[10px] font-bold text-white/45">{copy.drawLocked}</p>
+            <p className="mt-1.5 text-center font-poppins text-xs font-bold text-white/50">{copy.drawLocked}</p>
           )}
         </>
       )}
@@ -1513,11 +1513,11 @@ export function DrawOfferPrompt({ copy, pending, onRespond }: { copy: FootballGr
       data-draw-offer
       className="mt-3 rounded-2xl border-2 border-brand-orange bg-brand-orange/10 p-3 text-center"
     >
-      <p className="font-poppins text-sm font-black uppercase tracking-wide text-brand-orange">{copy.drawOfferTitle}</p>
-      <p className="mt-1 font-poppins text-[12px] font-semibold text-white/70">{copy.drawOfferBody}</p>
+      <p className="font-poppins text-sm font-black text-brand-orange">{copy.drawOfferTitle}</p>
+      <p className="mt-1 font-poppins text-xs font-semibold text-white/70">{copy.drawOfferBody}</p>
       <div className="mt-2.5 flex gap-2">
-        <button type="button" disabled={pending} onClick={() => onRespond(true)} className="h-10 flex-1 rounded-xl bg-brand-green font-poppins text-xs font-black uppercase text-white hover:bg-brand-green-deep disabled:opacity-50">{copy.acceptDraw}</button>
-        <button type="button" disabled={pending} onClick={() => onRespond(false)} className="h-10 flex-1 rounded-xl border-2 border-white/15 font-poppins text-xs font-black uppercase text-white/80 hover:bg-white/5 disabled:opacity-50">{copy.declineDraw}</button>
+        <button type="button" disabled={pending} onClick={() => onRespond(true)} className="h-10 flex-1 rounded-xl bg-brand-yellow font-poppins text-xs font-black text-play-ink hover:bg-brand-yellow-deep disabled:opacity-50">{copy.acceptDraw}</button>
+        <button type="button" disabled={pending} onClick={() => onRespond(false)} className="h-10 flex-1 rounded-xl border-2 border-line font-poppins text-xs font-black text-white/70 hover:bg-line/30 disabled:opacity-50">{copy.declineDraw}</button>
       </div>
     </motion.div>
   );
@@ -1555,37 +1555,37 @@ export function SeriesSplash({
       : fill(copy.gameLost, { n: series.gameIndex });
   const lead = myWins === theirWins ? copy.seriesLevel : myWins > theirWins ? copy.seriesLead : copy.seriesTrail;
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 py-10 text-center font-poppins text-white" style={GRID_BACKGROUND_STYLE}>
-      <p className="text-xs font-black uppercase tracking-[0.22em] text-white/40">{fill(copy.gameOf, { n: series.gameIndex + 1, m: footballGridSeriesGames(series.format) })}</p>
-      <h1 className={cn('mt-2 text-[2.2rem] font-black uppercase leading-[1.2] sm:text-[2.8rem]', !result.winnerUserId ? 'text-brand-yellow' : result.winnerUserId === selfUserId ? 'text-brand-green' : 'text-brand-red')}>
+    <main className="flex min-h-dvh flex-col items-center justify-center bg-surface-page-alt px-5 py-10 text-center font-poppins text-white">
+      <p className="text-xs font-black text-white/50">{fill(copy.gameOf, { n: series.gameIndex + 1, m: footballGridSeriesGames(series.format) })}</p>
+      <h1 className={cn('mt-2 text-4xl font-black leading-[1.2] sm:text-4xl', !result.winnerUserId ? 'text-brand-yellow' : result.winnerUserId === selfUserId ? 'text-brand-green' : 'text-brand-red')}>
         {gameTitle}
       </h1>
       {completionNote(result.completionReason, result.winnerUserId === selfUserId, !result.winnerUserId, copy) && (
-        <p className="mt-1 text-sm font-semibold text-white/60">{completionNote(result.completionReason, result.winnerUserId === selfUserId, !result.winnerUserId, copy)}</p>
+        <p className="mt-1 text-sm font-semibold text-white/70">{completionNote(result.completionReason, result.winnerUserId === selfUserId, !result.winnerUserId, copy)}</p>
       )}
       <div className="mt-7 grid w-full max-w-md grid-cols-[1fr_auto_1fr] items-center gap-3">
         <div className="flex min-w-0 flex-col items-center gap-2">
           <AvatarDisplay customization={selfCustomization} size="lg" shape="square" assetResolver={resolveGridAvatarAsset} />
-          <span dir="auto" className="w-full truncate text-center text-sm font-semibold uppercase">{selfName}</span>
+          <span dir="auto" className="w-full truncate text-center text-sm font-semibold">{selfName}</span>
         </div>
-        <div className="scoreline flex h-[51px] min-w-[120px] items-center justify-center rounded-[20px] bg-brand-blue px-6 text-[32px] font-semibold tabular-nums">
-          {myWins}<span className="mx-1.5 text-white/60">–</span>{theirWins}
+        <div className="scoreline flex h-[51px] min-w-[120px] items-center justify-center rounded-xl bg-brand-blue px-6 text-3xl font-bold tabular-nums">
+          {myWins}<span className="mx-1.5 text-white/70">–</span>{theirWins}
         </div>
         <div className="flex min-w-0 flex-col items-center gap-2">
           <AvatarDisplay customization={opponent?.avatarCustomization ?? { base: opponent?.avatarUrl ?? undefined }} size="lg" shape="square" className="-scale-x-100" assetResolver={resolveGridAvatarAsset} />
-          <span dir="auto" className="w-full truncate text-center text-sm font-semibold uppercase">{opponent?.username ?? copy.opponent}</span>
+          <span dir="auto" className="w-full truncate text-center text-sm font-semibold">{opponent?.username ?? copy.opponent}</span>
         </div>
       </div>
-      <p className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-black uppercase tracking-wide text-brand-yellow">
+      <p className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-black text-brand-yellow">
         <span>{lead}</span>
         {series.draws > 0 && <span data-grid-anchor="draws" className="rounded-full bg-brand-yellow/15 px-2 py-0.5">{fillFeedback(fb.draws, { n: series.draws })}</span>}
       </p>
       {nextOpenerUserId && (
-        <p data-grid-anchor="starts" dir="auto" className="mt-3 text-sm font-black uppercase tracking-wide text-white/80">
+        <p data-grid-anchor="starts" dir="auto" className="mt-3 text-sm font-black text-white/70">
           {nextOpenerUserId === selfUserId ? fb.youStart : fillFeedback(fb.rivalStarts, { name: opponent?.username ?? copy.opponent })}
         </p>
       )}
-      <div className="mt-8 flex items-center gap-2 text-white/60">
+      <div className="mt-8 flex items-center gap-2 text-white/70">
         {countdownSeconds !== null ? (
           <span className="font-poppins text-3xl font-black tabular-nums text-brand-yellow">{countdownSeconds}</span>
         ) : (
@@ -1710,10 +1710,8 @@ const GRID_EVENT_SHOWN_MS = 4_000;
 const GRID_BOARD_HOLD_MAX_MS = 17_000;
 
 const GRID_AVATAR_FALLBACK = footballGridAssetUrl('/assets/store/avatars/avatar_male_white.webp')!;
-const GRID_BACKGROUND = footballGridAssetUrl('/assets/bg-pattern.webp')!;
-export const GRID_BACKGROUND_STYLE = { backgroundImage: `url(${GRID_BACKGROUND})` };
 /** Mode accent — matches the Tic Tac Toe card on /play (colors.red.mid). */
-const GRID_ACCENT = '#E04242';
+const GRID_ACCENT = '#FF6660';
 const FOOTBALL_GRID_BOARD_REVEAL_MS = 3_000;
 
 const resolveGridAvatarAsset = (asset: string) => footballGridAssetUrl(asset) ?? GRID_AVATAR_FALLBACK;
@@ -1748,23 +1746,23 @@ export function CriterionHeader({
       <PopoverTrigger asChild>
         <button type="button" aria-label={label} className={cn(
           'relative grid h-full w-full min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] justify-items-center gap-1 overflow-hidden rounded-2xl border px-2 pb-2 pt-2.5 text-center [container-type:inline-size] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
-          axis === 'row' ? 'border-white/10 bg-gradient-to-b from-brand-blue to-brand-blue/75 text-white' : 'border-yellow-200/40 bg-gradient-to-b from-brand-yellow-soft to-brand-yellow text-black/80',
+          axis === 'row' ? 'border-line bg-gradient-to-b from-brand-blue to-brand-blue/75 text-white' : 'border-yellow-200/40 bg-gradient-to-b from-brand-yellow-soft to-brand-yellow text-black/80',
         )}>
-          <span aria-hidden="true" className="absolute right-1.5 top-1 text-[9px] font-bold opacity-45">ⓘ</span>
+          <span aria-hidden="true" className="absolute right-1.5 top-1 text-xs font-bold opacity-45">ⓘ</span>
           <span className={cn('relative block h-[clamp(32px,46cqw,44px)] min-h-0 min-w-0 overflow-hidden', portrait ? 'w-[clamp(32px,46cqw,44px)] rounded-full' : 'w-full max-w-[72px]', criterion.family === 'league' && 'rounded-md bg-white px-1 py-0.5')}>
             <CriterionAsset criterion={criterion} className="absolute inset-0 size-full" />
           </span>
           <span lang={locale} className="flex h-full w-full min-h-0 min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden font-poppins">
-            {presentation.eyebrow && <span className="line-clamp-2 w-full min-w-0 text-[8px] font-medium leading-[1.15] opacity-75 [overflow-wrap:anywhere]">{presentation.eyebrow}</span>}
+            {presentation.eyebrow && <span className="line-clamp-2 w-full min-w-0 text-xs font-medium leading-[1.15] opacity-75 [overflow-wrap:anywhere]">{presentation.eyebrow}</span>}
             <span className={cn('w-full min-w-0 text-[clamp(9px,12cqw,11px)] font-extrabold leading-[1.15] [overflow-wrap:anywhere]', presentation.eyebrow ? 'line-clamp-2' : 'line-clamp-3')}>{presentation.title}</span>
           </span>
         </button>
       </PopoverTrigger>
       <PopoverContent side="top" collisionPadding={12} aria-label={label} lang={locale}
-        className="max-h-[var(--radix-popover-content-available-height)] w-80 max-w-[calc(100vw-1.5rem)] overflow-y-auto border-white/20 bg-surface-card p-4 text-start text-sm text-white shadow-xl">
+        className="max-h-[var(--radix-popover-content-available-height)] w-80 max-w-[calc(100vw-1.5rem)] overflow-y-auto border-line bg-surface-card p-4 text-start text-sm text-white shadow-xl">
         <h3 className="break-words font-bold leading-snug">{label}</h3>
-        {explanation && <p className="mt-2 break-words font-normal leading-relaxed text-white/90">{explanation}</p>}
-        <p className="mt-3 border-t border-white/15 pt-3 text-xs font-normal leading-relaxed text-white/65">{BOTH_CLUES_EXPLANATION[locale]}</p>
+        {explanation && <p className="mt-2 break-words font-normal leading-relaxed text-white">{explanation}</p>}
+        <p className="mt-3 border-t border-line pt-3 text-xs font-normal leading-relaxed text-white/70">{BOTH_CLUES_EXPLANATION[locale]}</p>
       </PopoverContent>
     </Popover>
   );
@@ -1782,15 +1780,15 @@ function ClaimedCell({ claim, isMine, claimedLabel, displayName, portrait }: { c
         <FootballGridPortrait
           source={claim.imageUrl}
           playerId={claim.footballPlayerId}
-          className="size-11 shadow-[0_5px_15px_rgba(0,0,0,.35)] sm:size-12"
+          className="size-11 sm:size-12"
         />
       )}
-      <StageLabel className={cn('w-full flex-1 font-poppins text-[9px] font-black leading-tight sm:text-[10px]', isMine ? 'text-brand-cyan' : 'text-brand-red-soft')}>
+      <StageLabel className={cn('w-full flex-1 font-poppins text-xs font-black leading-tight sm:text-xs', isMine ? 'text-brand-cyan' : 'text-brand-red-soft')}>
         {displayName ?? claim.displayName ?? claimedLabel}
       </StageLabel>
       <motion.span
         className="pointer-events-none absolute inset-0 rounded-xl border-2"
-        style={{ borderColor: isMine ? '#1CB0F6' : '#FF4B4B' }}
+        style={{ borderColor: isMine ? '#7FA4FF' : '#FF6660' }}
         initial={{ opacity: 0.9, scale: 1 }}
         animate={{ opacity: 0, scale: 1.22 }}
         transition={{ duration: 0.65, ease: 'easeOut' }}
@@ -1827,7 +1825,7 @@ function RecapCell({ players, locale, delayMs, index }: { players: ReadonlyArray
             transition={{ delay: delayMs / 1_000 + index * 0.05 + row * 0.12, duration: 0.25 }}
           >
             <FootballGridPortrait source={player.imageUrl ?? player.imageAssetKey} playerId={player.playerId} className="size-[18px] shrink-0 !ring-1" />
-            <span dir="auto" className="min-w-0 line-clamp-2 break-words font-poppins text-[9.5px] font-bold leading-[1.08] text-white/90">{name}</span>
+            <span dir="auto" className="min-w-0 line-clamp-2 break-words font-poppins text-xs font-bold leading-[1.08] text-white">{name}</span>
           </motion.span>
         );
       })}
@@ -1919,13 +1917,13 @@ export function MatchBoard({
               title={name}
               data-grid-anchor={`cell-${cellIndex}`}
               className={cn(
-                'relative aspect-square min-h-[96px] w-full overflow-hidden rounded-[18px] border-2 p-1 text-center transition-colors sm:min-h-[104px] sm:rounded-[20px]',
+                'relative aspect-square min-h-[96px] w-full overflow-hidden rounded-xl border-2 p-1 text-center transition-colors sm:min-h-[104px] sm:rounded-xl',
                 guided && selectable && 'animate-pulse ring-4 ring-brand-yellow ring-offset-2 ring-offset-surface-page-alt',
-                highlightCells?.includes(cellIndex) && 'ring-4 ring-brand-green shadow-[0_0_24px_rgba(56,182,14,0.6)]',
+                highlightCells?.includes(cellIndex) && 'ring-4 ring-brand-green ',
                 claim && (claim.claimantUserId === selfUserId
                   ? 'border-brand-cyan bg-brand-cyan/20'
                   : 'border-brand-red-soft bg-brand-red-soft/15'),
-                !claim && 'border-white/10 bg-white/[0.03]',
+                !claim && 'border-line bg-line/30',
                 selectable && !claim && 'cursor-pointer hover:border-brand-cyan/50 hover:bg-brand-cyan/[0.06]',
                 selectable && takeable && 'cursor-pointer border-dashed',
                 selectedCell === cellIndex && 'border-brand-cyan bg-brand-cyan/15',
@@ -2004,10 +2002,10 @@ export function GridResultHero({
 }) {
   return (
     <>
-      <p className="text-xs font-black uppercase tracking-[0.22em] text-white/40">{copy.title}</p>
+      <p className="text-xs font-black text-white/50">{copy.title}</p>
       <h1
         className={cn(
-          'mt-2 font-poppins text-[length:min(2.5rem,var(--fit))] font-black uppercase leading-[1.3] tracking-[0] sm:text-[3rem]',
+          'mt-2 font-poppins text-[length:min(2.5rem,var(--fit))] font-black leading-[1.3] sm:text-4xl',
           tone === 'win' ? 'text-brand-green' : tone === 'draw' ? 'text-brand-yellow' : 'text-brand-red',
         )}
         style={fitTitle(title, '5rem')}
@@ -2015,7 +2013,7 @@ export function GridResultHero({
         {title}
       </h1>
       {note && (
-        <p className="mt-1 font-poppins text-sm font-semibold text-white/60">
+        <p className="mt-1 font-poppins text-sm font-semibold text-white/70">
           {note}
         </p>
       )}
@@ -2053,18 +2051,18 @@ export function GridRematchOffer({ accepted, clock, copy, locale, onAccept, onDe
     <div className="mx-auto my-5 max-w-md" data-grid-anchor="rematch">
       <Ticking clock={clock}>{(left) => (
         <>
-          <button type="button" disabled={accepted || (clock.deadlineAt !== null && left <= 0)} onClick={onAccept} className="flex w-full items-center justify-center gap-3 rounded-2xl bg-brand-green px-6 py-4 font-black uppercase text-white transition-colors hover:bg-brand-green-deep disabled:opacity-60">
+          <button type="button" disabled={accepted || (clock.deadlineAt !== null && left <= 0)} onClick={onAccept} className="flex w-full items-center justify-center gap-3 rounded-2xl bg-brand-yellow px-6 py-4 font-black text-play-ink transition-colors hover:bg-brand-yellow-deep disabled:opacity-60">
             <span>{accepted ? copy.waitingRematch : copy.rematch}</span>
-            {clock.deadlineAt && <span className="tabular-nums text-white/80">{secondsShort(Math.ceil(left / 1_000), locale)}</span>}
+            {clock.deadlineAt && <span className="tabular-nums text-white/70">{secondsShort(Math.ceil(left / 1_000), locale)}</span>}
           </button>
           {clock.deadlineAt && (
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line/50" aria-hidden="true">
               <div className="h-full rounded-full bg-brand-yellow transition-[width] duration-100" style={{ width: `${Math.min(100, (left / REMATCH_OFFER_MS) * 100)}%` }} />
             </div>
           )}
         </>
       )}</Ticking>
-      {!accepted && <button type="button" onClick={onDecline} className="mt-1 min-h-10 px-4 text-sm font-bold text-white/60 underline-offset-4 hover:text-white hover:underline">{copy.declineRematch}</button>}
+      {!accepted && <button type="button" onClick={onDecline} className="mt-1 min-h-10 px-4 text-sm font-bold text-white/70 underline-offset-4 hover:text-white hover:underline">{copy.declineRematch}</button>}
     </div>
   );
 }
@@ -2074,8 +2072,8 @@ export function GridRewardChips({ xp, tp, coins }: { xp: number; tp: number; coi
   if (xp <= 0 && tp <= 0 && coins <= 0) return null;
   return (
     <div className="flex flex-wrap items-center justify-center gap-2">
-      {xp > 0 && <RewardChip amount={xp} delay={0.7} bg="#1CB0F6" suffix="XP" />}
-      {tp > 0 && <RewardChip amount={tp} delay={0.9} bg="#58CC02" suffix="TP" />}
+      {xp > 0 && <RewardChip amount={xp} delay={0.7} bg="#7FA4FF" suffix="XP" />}
+      {tp > 0 && <RewardChip amount={tp} delay={0.9} bg="#4BC81E" suffix="TP" />}
       {coins > 0 && <CoinRewardChip amount={coins} delay={1.1} />}
     </div>
   );
@@ -2095,8 +2093,8 @@ export function GridRewards({ rewards, locale, showTp = true, showCoins = true }
   const fb = GRID_FEEDBACK_COPY[locale];
   const reasonOf = (value: number, reason: string | undefined) => (value > 0 ? null : rewardReasonText(reason, fb));
   const entries = [
-    { key: 'xp', label: fb.rewardXp, value: rewards.xp, why: reasonOf(rewards.xp, rewards.eligibilityReason), chip: <RewardChip amount={rewards.xp} delay={0.7} bg="#1CB0F6" suffix="XP" />, on: true },
-    { key: 'tp', label: fb.rewardTp, value: rewards.tp ?? 0, why: reasonOf(rewards.tp ?? 0, rewards.tpEligibilityReason ?? rewards.eligibilityReason), chip: <RewardChip amount={rewards.tp ?? 0} delay={0.9} bg="#58CC02" suffix="TP" />, on: showTp },
+    { key: 'xp', label: fb.rewardXp, value: rewards.xp, why: reasonOf(rewards.xp, rewards.eligibilityReason), chip: <RewardChip amount={rewards.xp} delay={0.7} bg="#7FA4FF" suffix="XP" />, on: true },
+    { key: 'tp', label: fb.rewardTp, value: rewards.tp ?? 0, why: reasonOf(rewards.tp ?? 0, rewards.tpEligibilityReason ?? rewards.eligibilityReason), chip: <RewardChip amount={rewards.tp ?? 0} delay={0.9} bg="#4BC81E" suffix="TP" />, on: showTp },
     { key: 'coins', label: fb.rewardCoins, value: rewards.coins, why: reasonOf(rewards.coins, rewards.coinEligibilityReason), chip: <CoinRewardChip amount={rewards.coins} delay={1.1} />, on: showCoins },
   ].filter((entry) => entry.on && (entry.value > 0 || entry.why));
   if (entries.length === 0) return null;
@@ -2109,17 +2107,17 @@ export function GridRewards({ rewards, locale, showTp = true, showCoins = true }
         {entries.map((entry) => (
           <div key={entry.key} className="flex flex-col items-center">
             {entry.value > 0 ? entry.chip : (
-              <span className="mt-4 inline-flex items-center rounded-full bg-white/10 px-4 py-1.5 font-poppins text-[17px] font-semibold tabular-nums leading-none text-white/55 sm:py-2 sm:text-[21px]">+0</span>
+              <span className="mt-4 inline-flex items-center rounded-full bg-line/50 px-4 py-1.5 font-poppins text-base font-semibold tabular-nums leading-none text-white/70 sm:py-2 sm:text-xl">+0</span>
             )}
-            <span className="mt-1.5 max-w-[9.5rem] text-center font-poppins text-[10px] font-bold uppercase leading-tight tracking-wide text-white/55">{entry.label}</span>
+            <span className="mt-1.5 max-w-[9.5rem] text-center font-poppins text-xs font-bold leading-tight text-white/70">{entry.label}</span>
           </div>
         ))}
       </div>
       {reasons.length > 0 && (
         <ul className="mx-auto mt-3 max-w-sm space-y-1 text-center">
           {reasons.map((reason) => (
-            <li key={reason.why} className="font-poppins text-xs font-semibold leading-snug text-white/60">
-              <span className="font-black text-white/80">{reason.labels.join(', ')}{labelColon(locale)} </span>{reason.why}
+            <li key={reason.why} className="font-poppins text-xs font-semibold leading-snug text-white/70">
+              <span className="font-black text-white/70">{reason.labels.join(', ')}{labelColon(locale)} </span>{reason.why}
             </li>
           ))}
         </ul>
@@ -2154,25 +2152,25 @@ export function ResultSampleGallery({
     return (
       <article
         key={sample.cellIndex}
-        className="relative overflow-hidden rounded-[22px] border border-white/10 bg-gradient-to-b from-brand-blue to-brand-blue/75 p-3 shadow-[0_10px_28px_rgba(11,51,190,.3)]"
+        className="relative overflow-hidden rounded-xl border border-line bg-gradient-to-b from-brand-blue to-brand-blue/75 p-3"
       >
         <div className="flex items-start gap-2.5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-yellow font-poppins text-xs font-black text-black shadow-[0_6px_18px_rgba(255,229,0,.3)] sm:size-10">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-yellow font-poppins text-xs font-black text-black sm:size-10">
             {sample.cellIndex + 1}
           </span>
-          <p className="min-w-0 [overflow-wrap:anywhere] pt-0.5 font-poppins text-[11px] font-black uppercase leading-tight text-white/80 sm:text-xs">
+          <p className="min-w-0 [overflow-wrap:anywhere] pt-0.5 font-poppins text-xs font-black leading-tight text-white/70 sm:text-xs">
             {row && column ? `${labelFor(row)} × ${labelFor(column)}` : `#${sample.cellIndex + 1}`}
           </p>
         </div>
         <div className="mt-3 space-y-2">
           {sample.players.slice(0, 3).map((answerItem) => (
-            <div key={answerItem.playerId} className="flex min-w-0 items-center gap-2.5 rounded-[18px] bg-black/25 p-1.5 pr-2.5">
+            <div key={answerItem.playerId} className="flex min-w-0 items-center gap-2.5 rounded-xl bg-black/25 p-1.5 pr-2.5">
               <FootballGridPortrait
                 source={answerItem.imageUrl ?? answerItem.imageAssetKey}
                 playerId={answerItem.playerId}
-                className="size-12 shrink-0 bg-surface-input shadow-[0_5px_16px_rgba(0,0,0,.3)] sm:size-14"
+                className="size-12 shrink-0 bg-surface-input sm:size-14"
               />
-              <span className="min-w-0 [overflow-wrap:anywhere] font-poppins text-[11px] font-bold leading-snug text-white/90 sm:text-xs">
+              <span className="min-w-0 [overflow-wrap:anywhere] font-poppins text-xs font-bold leading-snug text-white sm:text-xs">
                 {answerItem.name}
               </span>
             </div>
@@ -2185,14 +2183,14 @@ export function ResultSampleGallery({
   return (
     <section className="mt-7 text-left">
       <div className="px-1">
-        <h2 className="font-poppins text-sm font-black uppercase tracking-wide text-white/75">{title}</h2>
-        <p className="mt-1 text-xs font-semibold text-white/35">{body}</p>
+        <h2 className="font-poppins text-sm font-black text-white/70">{title}</h2>
+        <p className="mt-1 text-xs font-semibold text-white/50">{body}</p>
       </div>
       {/* Mobile: one card + segmented switcher (same pattern as the auction
           squad-pitch tabs) instead of three stacked cards. */}
       <div className="mt-4 sm:hidden">
         {shown.length > 1 && (
-          <div className="mx-auto mb-3 flex max-w-[240px] rounded-full bg-white/[0.06] p-1">
+          <div className="mx-auto mb-3 flex max-w-[240px] rounded-full bg-line/30 p-1">
             {shown.map((sample, index) => (
               <button
                 key={sample.cellIndex}
@@ -2200,8 +2198,8 @@ export function ResultSampleGallery({
                 onClick={() => setActiveIndex(index)}
                 aria-pressed={index === activeIndex}
                 className={cn(
-                  'min-w-0 flex-1 rounded-full px-2 py-1.5 font-poppins text-[11px] font-black uppercase transition-colors',
-                  index === activeIndex ? 'bg-brand-yellow text-black' : 'text-white/60',
+                  'min-w-0 flex-1 rounded-full px-2 py-1.5 font-poppins text-xs font-black transition-colors',
+                  index === activeIndex ? 'bg-brand-yellow text-black' : 'text-white/70',
                 )}
               >
                 {sample.cellIndex + 1}
@@ -2490,21 +2488,21 @@ export function FootballGridTurnPanel({
               transition={{ type: 'spring', stiffness: 380, damping: 32 }}
               className={cn(
                 'relative max-h-full overflow-y-auto w-full max-w-md rounded-t-3xl border-t-2 bg-surface-card px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4 shadow-2xl shadow-black/50 sm:rounded-3xl sm:border-2 sm:pb-4',
-                verdictShown ? (verdictShown.kind === 'timeout' ? 'border-brand-yellow/70' : 'border-brand-red/70') : ambiguous ? 'border-brand-yellow/60' : 'border-white/15',
+                verdictShown ? (verdictShown.kind === 'timeout' ? 'border-line' : 'border-brand-red/70') : ambiguous ? 'border-line' : 'border-line',
               )}
             >
               {checkMessage && !verdictShown && <CheckStatus message={checkMessage} />}
-              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line/80 sm:hidden" />
               {/* Both criteria in full: logo on a light chip, label wrapping to two lines. */}
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                 {[selectedRow, selectedColumn].map((criterion, index) => (
                   <Fragment key={`${index === 0 ? 'row' : 'col'}-${criterion.id}`}>
-                    {index === 1 && <span className="font-poppins text-lg font-black text-white/40">×</span>}
+                    {index === 1 && <span className="font-poppins text-lg font-black text-white/50">×</span>}
                     <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
                       <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-white/90 p-1.5">
                         <CriterionAsset criterion={criterion} className="size-full text-surface-card ring-0" />
                       </div>
-                      <span className="break-words font-poppins text-[11px] font-black uppercase leading-tight text-white [overflow-wrap:anywhere]">
+                      <span className="break-words font-poppins text-xs font-black leading-tight text-white [overflow-wrap:anywhere]">
                         {criterionLabel(criterion)}
                       </span>
                     </div>
@@ -2515,13 +2513,13 @@ export function FootballGridTurnPanel({
                 <div role="alert" data-grid-anchor="sheet-verdict">
                   {/* The field as it was left, where the eye already is: what was typed, and what became of it. */}
                   <div className={cn('mt-3 flex min-h-12 items-center gap-2.5 rounded-xl px-3 py-2', verdictShown.kind === 'timeout' ? 'bg-brand-yellow/15' : 'bg-brand-red/15')}>
-                    <span className={cn('grid size-7 shrink-0 place-items-center rounded-full', verdictShown.kind === 'timeout' ? 'bg-brand-yellow text-black' : 'bg-brand-red text-white')}>
+                    <span className={cn('grid size-7 shrink-0 place-items-center rounded-full', verdictShown.kind === 'timeout' ? 'bg-brand-yellow text-black' : 'bg-brand-red text-play-ink')}>
                       {verdictShown.kind === 'timeout' ? <Clock3 className="size-4" aria-hidden="true" /> : <X className="size-4" strokeWidth={3} aria-hidden="true" />}
                     </span>
                     <span dir="auto" className={cn(
                       'min-w-0 flex-1 text-base font-bold [overflow-wrap:anywhere]',
-                      verdictShown.kind === 'timeout' ? 'text-white' : 'text-white/75 line-through decoration-brand-red-soft decoration-2',
-                      !verdictShown.text && 'font-poppins text-sm font-black uppercase tracking-wide no-underline',
+                      verdictShown.kind === 'timeout' ? 'text-white' : 'text-white/70 line-through decoration-brand-red-soft decoration-2',
+                      !verdictShown.text && 'font-poppins text-sm font-black no-underline',
                     )}>
                       {verdictShown.text || (verdictShown.kind === 'timeout' ? fb.timesUp : '—')}
                     </span>
@@ -2530,7 +2528,7 @@ export function FootballGridTurnPanel({
                     {gridVerdictText(verdictShown, state.board, locale)}
                   </p>
                   {verdictShown.kind === 'timeout' && verdictShown.text && (
-                    <p className="mt-1 text-center font-poppins text-[11px] font-semibold text-white/55">{fb.timesUpKept}</p>
+                    <p className="mt-1 text-center font-poppins text-xs font-semibold text-white/70">{fb.timesUpKept}</p>
                   )}
                   <div className="mt-3 flex gap-2">
                     {verdictReportable && onReport && (
@@ -2539,13 +2537,13 @@ export function FootballGridTurnPanel({
                         disabled={verdictReported}
                         onClick={() => onReport(verdictReportable)}
                         data-grid-anchor="sheet-report"
-                        className="h-12 flex-[1.4] rounded-xl border-2 border-white/15 px-2 font-poppins text-[11px] font-black uppercase leading-tight tracking-wide text-white/80 hover:bg-white/5 disabled:border-transparent disabled:text-brand-green-light"
+                        className="h-12 flex-[1.4] rounded-xl border-2 border-line px-2 font-poppins text-xs font-black leading-tight text-white/70 hover:bg-line/30 disabled:border-transparent disabled:text-brand-green-light"
                       >
                         {verdictReported ? copy.reported : copy.report}
                       </button>
                     )}
                     <button type="button" autoFocus onClick={onVerdictClose}
-                      className="h-12 flex-1 rounded-xl bg-brand-blue font-poppins text-xs font-black uppercase tracking-wide text-white hover:brightness-110">
+                      className="h-12 flex-1 rounded-xl bg-raised font-poppins text-xs font-black text-white hover:brightness-110">
                       {fb.gotIt}
                     </button>
                   </div>
@@ -2566,12 +2564,12 @@ export function FootballGridTurnPanel({
                     aria-expanded={suggestions.length > 0}
                     aria-controls="grid-typeahead-listbox"
                     aria-describedby={fieldNote ? 'grid-answer-note' : undefined}
-                    className={cn('mt-3 h-12 w-full rounded-xl border-none bg-brand-blue px-3 text-base font-bold text-white outline-none placeholder:text-white/60', ambiguous && 'ring-2 ring-brand-yellow')}
+                    className={cn('mt-3 h-12 w-full rounded-xl border-none bg-raised px-3 text-base font-bold text-white outline-none placeholder:text-white/70', ambiguous && 'ring-2 ring-brand-yellow')}
                     style={locale === 'ar' ? { textAlign: 'right' } : undefined}
                   />
                   {fieldNote && (
                     <p id="grid-answer-note" role={fieldNote.tone === 'warn' ? 'alert' : undefined} data-grid-anchor="sheet-notice"
-                      className={cn('mt-2 flex items-start justify-center gap-1.5 text-center font-poppins text-xs leading-snug', fieldNote.tone === 'warn' ? 'font-bold text-brand-yellow' : 'font-semibold text-white/45')}>
+                      className={cn('mt-2 flex items-start justify-center gap-1.5 text-center font-poppins text-xs leading-snug', fieldNote.tone === 'warn' ? 'font-bold text-brand-yellow' : 'font-semibold text-white/50')}>
                       {fieldNote.tone === 'warn' && <AlertTriangle className="mt-px size-3.5 shrink-0" aria-hidden="true" />}
                       <span>{fieldNote.text}</span>
                     </p>
@@ -2579,10 +2577,10 @@ export function FootballGridTurnPanel({
                   <ul
                     id="grid-typeahead-listbox"
                     role="listbox"
-                    className={cn('mt-2 max-h-[min(19rem,34dvh)] overflow-y-auto rounded-xl bg-white/[0.04]', suggestions.length === 0 && 'hidden')}
+                    className={cn('mt-2 max-h-[min(19rem,34dvh)] overflow-y-auto rounded-xl bg-line/30', suggestions.length === 0 && 'hidden')}
                   >
                     {suggestions.map((suggestion, index) => (
-                      <li key={suggestion.id} role="option" aria-selected={index === highlightIndex} className="border-b border-white/5 last:border-b-0">
+                      <li key={suggestion.id} role="option" aria-selected={index === highlightIndex} className="border-b border-line last:border-b-0">
                         <button
                           type="button"
                           onMouseDown={(event) => event.preventDefault()}
@@ -2602,7 +2600,7 @@ export function FootballGridTurnPanel({
                     <button
                       type="button"
                       onClick={onCancel}
-                      className="h-12 flex-1 rounded-xl border-2 border-white/15 font-poppins text-xs font-black uppercase tracking-wide text-white/80 hover:bg-white/5"
+                      className="h-12 flex-1 rounded-xl border-2 border-line font-poppins text-xs font-black text-white/70 hover:bg-line/30"
                     >
                       {copy.cancelPick}
                     </button>
@@ -2610,7 +2608,7 @@ export function FootballGridTurnPanel({
                         type="submit"
                         data-grid-anchor="submit"
                         disabled={!answer.trim() || pending}
-                        className="h-12 flex-[1.4] rounded-xl bg-brand-green font-poppins text-xs font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep disabled:opacity-50"
+                        className="h-12 flex-[1.4] rounded-xl bg-brand-yellow font-poppins text-xs font-black text-play-ink transition-colors hover:bg-brand-yellow-deep disabled:opacity-50"
                       >
                         {pending ? <LoaderCircle className="mx-auto size-5 animate-spin" /> : copy.submit}
                       </button>
@@ -2641,7 +2639,7 @@ export function FootballGridTurnPanel({
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className={cn('mb-2 rounded-full px-4 py-1.5 text-center font-poppins text-xs font-black', event.tone === 'bad' ? 'bg-brand-red-soft/15 text-brand-red-soft' : 'bg-white/10 text-white/80')}
+            className={cn('mb-2 rounded-full px-4 py-1.5 text-center font-poppins text-xs font-black', event.tone === 'bad' ? 'bg-brand-red-soft/15 text-brand-red-soft' : 'bg-line/50 text-white/70')}
           >
             <span dir="auto">{event.text}</span>
           </motion.p>
@@ -2655,12 +2653,12 @@ export function FootballGridTurnPanel({
             animate={{ opacity: 1 }}
             // Gone at once when the turn comes back: a fade here kept "Opponent is thinking" up under "Your turn".
             exit={{ opacity: 0, transition: { duration: 0 } }}
-            className={cn('rounded-2xl border-2 p-3 text-center', waiting ? (waiting.mine ? 'border-brand-yellow/40 bg-brand-yellow/[0.08]' : 'border-white/15 bg-white/[0.04]') : 'border-brand-red-soft/30 bg-brand-red-soft/[0.06]')}
+            className={cn('rounded-2xl border-2 p-3 text-center', waiting ? (waiting.mine ? 'border-white bg-raised' : 'border-line bg-line/30') : 'border-brand-red-soft/30 bg-brand-red-soft/[0.06]')}
           >
             {waiting ? (
-              <span data-grid-anchor="turn-status" className={cn('font-poppins text-sm font-black uppercase tracking-wide', waiting.mine ? 'text-brand-yellow' : 'text-white/75')}>{waiting.text}</span>
+              <span data-grid-anchor="turn-status" className={cn('font-poppins text-sm font-black ', waiting.mine ? 'text-brand-yellow' : 'text-white/70')}>{waiting.text}</span>
             ) : (
-              <span data-grid-anchor="turn-status" className="inline-flex items-baseline font-poppins text-sm font-black uppercase tracking-wide text-brand-red-soft">
+              <span data-grid-anchor="turn-status" className="inline-flex items-baseline font-poppins text-sm font-black text-brand-red-soft">
                 <span aria-hidden>{copy.opponentThinking.replace(/[….]+$/, '')}</span>
                 <ThinkingDots />
                 <span className="sr-only">{copy.opponentThinking}</span>
@@ -2668,12 +2666,12 @@ export function FootballGridTurnPanel({
             )}
             {/* Why the player's own answer was refused: the turn has already passed, so it is said here too. */}
             {refusal && !verdict && (
-              <p role="status" data-grid-refusal={refusal} className={cn('mt-1.5 font-poppins text-xs font-bold normal-case', refusal === 'already_used' ? 'text-brand-yellow' : 'text-white/70')}>
+              <p role="status" data-grid-refusal={refusal} className={cn('mt-1.5 font-poppins text-xs font-bold ', refusal === 'already_used' ? 'text-brand-yellow' : 'text-white/70')}>
                 {refusal === 'already_used' ? alreadyUsed : copy.wrong}
               </p>
             )}
             {verdictLine && (
-              <p role="status" data-grid-refusal={verdict?.kind} className={cn('mt-1.5 font-poppins text-xs font-bold normal-case', verdict?.kind === 'timeout' || verdict?.kind === 'already_used' ? 'text-brand-yellow' : 'text-white/70')}>
+              <p role="status" data-grid-refusal={verdict?.kind} className={cn('mt-1.5 font-poppins text-xs font-bold ', verdict?.kind === 'timeout' || verdict?.kind === 'already_used' ? 'text-brand-yellow' : 'text-white/70')}>
                 {verdictLine}
               </p>
             )}
@@ -2681,9 +2679,9 @@ export function FootballGridTurnPanel({
         ) : (
           <motion.div key="my-turn" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-center">
             {!cellPicked && (
-              <p className="font-poppins text-[11px] font-bold uppercase tracking-wide text-white/60">{copy.tapCellHint}</p>
+              <p className="font-poppins text-xs font-bold text-white/70">{copy.tapCellHint}</p>
             )}
-            <div className="mt-2 min-h-4 font-poppins text-[11px] font-bold">
+            <div className="mt-2 min-h-4 font-poppins text-xs font-bold">
               {feedback === 'correct' && <span className="text-brand-green-light"><Check className="mr-1 inline size-3.5" />{copy.correct}</span>}
               {feedback === 'wrong' && <span className="text-brand-red-soft">{copy.wrong}</span>}
               {/* With the sheet open the same thing is said inside it, next to the field. */}
@@ -2695,7 +2693,7 @@ export function FootballGridTurnPanel({
                 type="button"
                 disabled={alreadyReported}
                 onClick={() => onReport(reportableAttempt)}
-                className="mt-1 w-full text-center font-poppins text-[10px] font-bold text-white/40 underline decoration-white/20 underline-offset-4 disabled:no-underline"
+                className="mt-1 w-full text-center font-poppins text-xs font-bold text-white/50 underline decoration-white/20 underline-offset-4 disabled:no-underline"
               >
                 {alreadyReported ? copy.reported : copy.report}
               </button>
@@ -2727,10 +2725,10 @@ export function GridRefusedAnswers({ refused, reportedAttemptIds, locale, onRepo
       {refused.slice(-3).reverse().map((entry) => {
         const reported = reportedAttemptIds.includes(entry.attemptId);
         return (
-          <li key={entry.attemptId} className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.04] px-3 py-1.5">
-            <span dir="auto" className="min-w-0 truncate font-poppins text-[11px] font-bold text-white/55 line-through decoration-white/30">{entry.text}</span>
+          <li key={entry.attemptId} className="flex items-center justify-between gap-3 rounded-xl bg-line/30 px-3 py-1.5">
+            <span dir="auto" className="min-w-0 truncate font-poppins text-xs font-bold text-white/70 line-through decoration-white/30">{entry.text}</span>
             <button type="button" disabled={reported} onClick={() => onReport(entry.attemptId)}
-              className="shrink-0 font-poppins text-[11px] font-bold text-brand-blue-light underline decoration-brand-blue-light/40 underline-offset-4 disabled:text-brand-green-light disabled:no-underline">
+              className="shrink-0 font-poppins text-xs font-bold text-brand-blue-light underline decoration-brand-blue-light/40 underline-offset-4 disabled:text-brand-green-light disabled:no-underline">
               {reported ? copy.reported : copy.report}
             </button>
           </li>
@@ -2759,19 +2757,19 @@ export function GridRulesPanel({ board, locale }: { board: FootballGridState['bo
   }, [board, copy, locale]);
   if (rules.length === 0) return null;
   return (
-    <details className="group mt-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left" data-grid-anchor="rules">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-poppins text-xs font-black uppercase tracking-wide text-white/70 [&::-webkit-details-marker]:hidden">
+    <details className="group mt-4 rounded-2xl bg-line/30 px-4 py-3 text-left" data-grid-anchor="rules">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-poppins text-xs font-black text-white/70 [&::-webkit-details-marker]:hidden">
         {copy.rulesTitle}
-        <span aria-hidden="true" className="text-base leading-none text-white/40 transition-transform group-open:rotate-45">+</span>
+        <span aria-hidden="true" className="text-base leading-none text-white/50 transition-transform group-open:rotate-45">+</span>
       </summary>
       <ul className="mt-3 space-y-2.5" lang={locale}>
         {rules.map((rule) => (
-          <li key={rule.id} className="border-l-2 border-white/15 pl-3 text-[13px] leading-relaxed text-white/75">
+          <li key={rule.id} className="border-l-2 border-line pl-3 text-sm leading-relaxed text-white/70">
             <span className="font-bold text-white">{rule.family}{labelColon(locale)} </span>{rule.text}
           </li>
         ))}
-        <li className="border-l-2 border-white/15 pl-3 text-[13px] leading-relaxed text-white/60">{BOTH_CLUES_EXPLANATION[locale]}</li>
-        <li className="border-l-2 border-white/15 pl-3 text-[13px] leading-relaxed text-white/60">{ONCE_PER_BOARD_EXPLANATION[locale]}</li>
+        <li className="border-l-2 border-line pl-3 text-sm leading-relaxed text-white/70">{BOTH_CLUES_EXPLANATION[locale]}</li>
+        <li className="border-l-2 border-line pl-3 text-sm leading-relaxed text-white/70">{ONCE_PER_BOARD_EXPLANATION[locale]}</li>
       </ul>
     </details>
   );
@@ -2817,11 +2815,11 @@ export function SearchScreen({
   }, [opponent, paired, queuedAt]);
   const elapsedLabel = `${Math.floor(elapsedSeconds / 60)}:${String(elapsedSeconds % 60).padStart(2, '0')}`;
   return (
-    <main className="relative isolate flex min-h-dvh items-center justify-center overflow-hidden bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 py-10 text-white" style={GRID_BACKGROUND_STYLE}>
+    <main className="relative isolate flex min-h-dvh items-center justify-center overflow-hidden bg-surface-page-alt px-5 py-10 text-white">
       <HomeStadiumBackdrop />
       <div className="relative z-10 w-full max-w-4xl text-center">
-        <h1 className="text-3xl font-black uppercase tracking-tight sm:text-5xl">{opponent || status === 'pairing' ? copy.ready : copy.searching}</h1>
-        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-white/55 sm:text-base">{opponent ? copy.getReady : status === 'pairing' ? copy.matching : copy.searchingBody}</p>
+        <h1 className="text-3xl font-black sm:text-5xl">{opponent || status === 'pairing' ? copy.ready : copy.searching}</h1>
+        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-white/70 sm:text-base">{opponent ? copy.getReady : status === 'pairing' ? copy.matching : copy.searchingBody}</p>
         {!opponent && !paired && (
           <p className="mt-2 font-poppins text-lg font-black tabular-nums text-white/70">{elapsedLabel}</p>
         )}
@@ -2838,7 +2836,7 @@ export function SearchScreen({
         </div>
 
         {!opponent && (
-          <button type="button" onClick={onCancel} className="rounded-2xl border border-white/15 px-6 py-3 text-sm font-bold text-white/70 transition hover:bg-white/5 hover:text-white">
+          <button type="button" onClick={onCancel} className="rounded-2xl border border-line px-6 py-3 text-sm font-bold text-white/70 transition hover:bg-line/30 hover:text-white">
             {copy.cancel}
           </button>
         )}
@@ -2866,18 +2864,18 @@ export function FootballGridNoticeScreen({
 }) {
   const Icon = kind === 'auth' ? UserRoundSearch : kind === 'loading' ? LoaderCircle : AlertTriangle;
   return (
-    <main className="grid min-h-dvh place-items-center bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 text-center text-white" style={GRID_BACKGROUND_STYLE}>
-      <div className="w-full max-w-md rounded-[32px] border border-white/10 bg-white/5 p-8 shadow-[0_24px_90px_rgba(0,0,0,.28)]">
+    <main className="grid min-h-dvh place-items-center bg-surface-page-alt px-5 text-center text-white">
+      <div className="w-full max-w-md rounded-xl bg-line/30 p-8">
         <Icon className={cn('mx-auto mb-4 size-14', kind === 'loading' ? 'animate-spin text-brand-blue-light' : 'text-brand-yellow')} />
-        <h1 className="text-2xl font-black uppercase leading-tight">{title}</h1>
-        {body && <p className="mt-3 text-sm leading-relaxed text-white/55">{body}</p>}
+        <h1 className="text-2xl font-black leading-tight">{title}</h1>
+        {body && <p className="mt-3 text-sm leading-relaxed text-white/70">{body}</p>}
         {actionLabel && onAction && (
-          <button type="button" onClick={onAction} className="mt-6 w-full rounded-2xl bg-brand-blue px-5 py-4 font-black uppercase text-white">
+          <button type="button" onClick={onAction} className="mt-6 w-full rounded-2xl bg-raised px-5 py-4 font-black text-white">
             {actionLabel}
           </button>
         )}
         {secondaryLabel && onSecondary && (
-          <button type="button" onClick={onSecondary} className="mt-3 w-full rounded-2xl border border-white/15 px-5 py-3.5 font-bold text-white/70">
+          <button type="button" onClick={onSecondary} className="mt-3 w-full rounded-2xl border border-line px-5 py-3.5 font-bold text-white/70">
             {secondaryLabel}
           </button>
         )}
@@ -2943,16 +2941,16 @@ export function PhaseOverlay({ state, remaining, copy, selfDisconnected = false,
           initial={{ y: 12, scale: 0.98, opacity: 0 }}
           animate={{ y: 0, scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 280, damping: 25 }}
-          className="relative flex w-full max-w-sm flex-col items-center overflow-hidden rounded-[20px] px-6 py-7 shadow-2xl sm:px-7"
+          className="relative flex w-full max-w-sm flex-col items-center overflow-hidden rounded-xl px-6 py-7 shadow-2xl sm:px-7"
           style={{ backgroundColor: GRID_ACCENT }}
         >
-          <div className="font-poppins text-[11px] font-black uppercase leading-tight tracking-[0.2em] text-white/70">
+          <div className="font-poppins text-xs font-black leading-tight text-white/70">
             {copy.title}
           </div>
-          <div className="mt-2 max-w-[18rem] text-balance font-poppins text-2xl font-black uppercase leading-tight text-white">
+          <div className="mt-2 max-w-[18rem] text-balance font-poppins text-2xl font-black leading-tight text-white">
             {title}
           </div>
-          <div className="mt-5 flex size-20 items-center justify-center rounded-full border border-white/20 bg-black/15">
+          <div className="mt-5 flex size-20 items-center justify-center rounded-full bg-black/15">
             {isInterrupted ? (
               <AlertTriangle className="size-9 text-white" />
             ) : (
@@ -2960,12 +2958,12 @@ export function PhaseOverlay({ state, remaining, copy, selfDisconnected = false,
             )}
           </div>
           {!isInterrupted && (
-            <div className="mt-3 font-poppins text-[10px] font-black uppercase tracking-[0.18em] text-white/70">
+            <div className="mt-3 font-poppins text-xs font-black text-white/70">
               {copy.reconnectWindow}
             </div>
           )}
           {body && (
-            <div className="mt-4 max-w-[17rem] text-balance font-poppins text-sm font-semibold leading-snug text-white/85">
+            <div className="mt-4 max-w-[17rem] text-balance font-poppins text-sm font-semibold leading-snug text-white">
               {body}
             </div>
           )}
@@ -2987,8 +2985,8 @@ export function PhaseOverlay({ state, remaining, copy, selfDisconnected = false,
           className="flex items-center gap-3 rounded-2xl bg-black/60 px-5 py-2.5 shadow-xl shadow-black/30 backdrop-blur-sm"
         >
           <span className="flex flex-col text-start">
-            <span className={cn('font-poppins font-black uppercase tracking-wide', starts ? 'text-[10px] text-white/60' : 'text-sm text-white')}>{title}</span>
-            {starts && <span data-grid-anchor="starts" dir="auto" className={cn('font-poppins text-base font-black uppercase leading-tight', starts.mine ? 'text-brand-yellow' : 'text-white')}>{starts.text}</span>}
+            <span className={cn('font-poppins font-black ', starts ? 'text-xs text-white/70' : 'text-sm text-white')}>{title}</span>
+            {starts && <span data-grid-anchor="starts" dir="auto" className={cn('font-poppins text-base font-black leading-tight', starts.mine ? 'text-brand-yellow' : 'text-white')}>{starts.text}</span>}
           </span>
           <span className="font-poppins text-2xl font-black tabular-nums text-brand-yellow">{Math.max(1, Math.ceil(remaining / 1_000))}</span>
         </motion.div>
@@ -3000,7 +2998,7 @@ export function PhaseOverlay({ state, remaining, copy, selfDisconnected = false,
     <div className="absolute inset-0 z-30 grid place-items-center bg-surface-page-alt/85 px-6 text-center backdrop-blur-md">
       <div>
         <LoaderCircle className="mx-auto mb-4 size-12 animate-spin text-brand-blue-light" />
-        <h2 className="text-2xl font-black uppercase text-white">{title}</h2>
+        <h2 className="text-2xl font-black text-white">{title}</h2>
       </div>
     </div>
   );
@@ -3526,7 +3524,7 @@ export function FootballGridFlowScreen() {
           <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center">
             <div role="status" aria-live="polite" className="flex items-center gap-2 rounded-full bg-black/70 px-4 py-1.5 shadow-lg backdrop-blur-sm">
               <LoaderCircle className="size-3.5 animate-spin text-brand-yellow" aria-hidden="true" />
-              <span className="font-poppins text-[11px] font-black uppercase tracking-wide text-white">{copy.reconnectingStrip}</span>
+              <span className="font-poppins text-xs font-black text-white">{copy.reconnectingStrip}</span>
             </div>
           </div>
         )}
@@ -3551,7 +3549,7 @@ export function FootballGridFlowScreen() {
           playerReady={grid.state.phase === 'countdown' || Boolean(grid.state.players.find((p) => p.userId === selfUserId)?.ready)}
           opponentReady={grid.state.phase === 'countdown' || Boolean(grid.state.players.find((p) => p.userId !== selfUserId)?.ready)}
           className={cn(
-            "w-full bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat",
+            "w-full bg-surface-page-alt",
             SEASON_3_ENABLED && stagePlayers.length === 2 ? "h-full min-h-0" : "h-dvh min-h-dvh",
           )}
         />
@@ -3590,7 +3588,7 @@ export function FootballGridFlowScreen() {
     // Undefined until the server has said so.
     const counts = source !== 'matchmaking' || finishedSeries?.finished === false || gridRank?.state === 'unrated' ? false : gridRank ? true : undefined;
     return (
-      <main className="min-h-dvh overflow-y-auto bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 py-10 text-white" style={GRID_BACKGROUND_STYLE}>
+      <main className="min-h-dvh overflow-y-auto bg-surface-page-alt px-5 py-10 text-white">
         <div className="mx-auto max-w-3xl text-center font-poppins">
           <div className="mx-auto max-w-xl">
           <SeatEmotes source="grid" matchId={grid.completed.matchId} contest={emoteContest} place={(seriesDone ? seriesDone.winnerUserId === selfUserId : won) ? 'won' : 'lost'} selfUserId={selfUserId} enabled={source === 'matchmaking'}>{(emotes) => (
@@ -3655,13 +3653,13 @@ export function FootballGridFlowScreen() {
                 has already started its next match, so a public search cannot
                 race the pending rematch handoff. */}
             {(source === 'matchmaking' || practiceBot) && (!grid.rematch || grid.rematch.status === 'declined' || grid.rematch.status === 'expired') && (
-              <button type="button" onClick={handleFindNew} className="w-full rounded-2xl bg-brand-green px-6 py-4 font-black uppercase text-white transition-colors hover:bg-brand-green-deep">{copy.newOpponent}</button>
+              <button type="button" onClick={handleFindNew} className="w-full rounded-2xl bg-brand-yellow px-6 py-4 font-black text-play-ink transition-colors hover:bg-brand-yellow-deep">{copy.newOpponent}</button>
             )}
             {source === 'friend_lobby' && !rematchPending && (
-              <button type="button" onClick={() => { grid.actions.clear(); router.push('/play/friend'); }} className="w-full rounded-2xl bg-brand-blue px-6 py-4 font-bold text-white">{t('friendHub.title')}</button>
+              <button type="button" onClick={() => { grid.actions.clear(); router.push('/play/friend'); }} className="w-full rounded-2xl bg-raised px-6 py-4 font-bold text-white">{t('friendHub.title')}</button>
             )}
             <GuestResultsCta />
-            <button type="button" onClick={() => { grid.actions.clear(); router.push('/play'); }} className="w-full rounded-2xl border border-white/15 px-6 py-4 font-bold text-white/70">{copy.backToPlay}</button>
+            <button type="button" onClick={() => { grid.actions.clear(); router.push('/play'); }} className="w-full rounded-2xl border border-line px-6 py-4 font-bold text-white/70">{copy.backToPlay}</button>
           </div>
         </div>
       </main>
@@ -3766,7 +3764,7 @@ export function FootballGridFlowScreen() {
             warning={idleWarning}
           />}
           {holding && openAnswers && openAnswers.byCell.size > 0 && (
-            <p data-grid-anchor="recap-caption" className="mt-3 text-center font-poppins text-[11px] font-bold uppercase tracking-wide text-white/60">{fb.wouldHaveCounted}</p>
+            <p data-grid-anchor="recap-caption" className="mt-3 text-center font-poppins text-xs font-bold text-white/70">{fb.wouldHaveCounted}</p>
           )}
           {state.phase !== 'terminal' && <GridRefusedAnswers refused={boardRefused} reportedAttemptIds={grid.reportedAttemptIds} locale={locale} onReport={(attemptId) => { grid.actions.reportMissingAnswer(attemptId); }} />}
           <ProveItButton state={state} selfUserId={selfUserId} locale={locale} pending={commandBusy} onCall={() => { grid.actions.callChallenge(); }} />
@@ -3783,7 +3781,7 @@ export function FootballGridFlowScreen() {
             <div className="pointer-events-none absolute inset-x-0 top-2 z-40 flex justify-center">
               <div role="status" aria-live="polite" className="flex items-center gap-2 rounded-full bg-black/70 px-4 py-1.5 shadow-lg backdrop-blur-sm">
                 <LoaderCircle className="size-3.5 animate-spin text-brand-yellow" aria-hidden="true" />
-                <span className="font-poppins text-[11px] font-black uppercase tracking-wide text-white">{copy.reconnectingStrip}</span>
+                <span className="font-poppins text-xs font-black text-white">{copy.reconnectingStrip}</span>
               </div>
             </div>
           )}
@@ -3853,10 +3851,9 @@ export function FootballGridFlowScreen() {
     <>
       <MiniGameShell
         title={copy.title}
-        accent="#1CB0F6"
+        accent="#7FA4FF"
         hideHeader
         disclaimer={false}
-        backgroundImageUrl={GRID_BACKGROUND}
         wide
         scrollable
       >

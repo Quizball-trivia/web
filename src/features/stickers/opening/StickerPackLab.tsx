@@ -64,20 +64,20 @@ export function StickerPackLab() {
     <div className="flex min-h-dvh flex-col items-center gap-3 bg-surface-page px-3 py-4 font-poppins text-white sm:gap-4 sm:px-6 sm:py-6">
       <div className="flex w-full max-w-[1040px] items-center justify-between gap-3">
         <div>
-          <h1 className="text-[16px] font-extrabold uppercase leading-tight tracking-[0.06em] sm:text-[18px]">Sticker pack</h1>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">Opening prototype · 4 options</div>
+          <h1 className="text-base font-extrabold leading-tight sm:text-xl">Sticker pack</h1>
+          <div className="text-xs font-semibold text-white/50">Opening prototype · 4 options</div>
         </div>
-        <button type="button" onClick={restart} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand-yellow px-4 text-[12px] font-extrabold uppercase text-[#0B1220] hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" data-play-again>
+        <button type="button" onClick={restart} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-yellow px-4 text-xs font-extrabold text-[#0B1220] hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" data-play-again>
           <RotateCcw className="size-3.5" aria-hidden />
           Play again
         </button>
       </div>
 
-      <div className="grid w-full max-w-[1040px] grid-cols-4 gap-1 rounded-full bg-white/[0.06] p-1 sm:max-w-[560px]" role="tablist" aria-label="Opening style">
+      <div className="grid w-full max-w-[1040px] grid-cols-4 gap-1 rounded-full bg-line/30 p-1 sm:max-w-[560px]" role="tablist" aria-label="Opening style">
         {KEYS.map((k) => (
           <button key={k} type="button" role="tab" aria-selected={style === k} onClick={() => { setStyle(k); restart(); }} data-style-tab={k}
-            className={cn("h-8 rounded-full text-[11px] font-bold uppercase tracking-[0.04em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 sm:text-[12px]", style === k ? "bg-white text-[#0B1220]" : "text-white/70 hover:text-white")}>
-            <span className={style === k ? "text-[#0B1220]/50" : "text-white/35"}>{STYLES[k].letter}</span> {STYLES[k].label}
+            className={cn("h-8 rounded-full text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 sm:text-xs", style === k ? "bg-white text-[#0B1220]" : "text-white/70 hover:text-white")}>
+            <span className={style === k ? "text-[#0B1220]/50" : "text-white/50"}>{STYLES[k].letter}</span> {STYLES[k].label}
           </button>
         ))}
       </div>
@@ -87,7 +87,7 @@ export function StickerPackLab() {
         <Toggle on={allSpares} onClick={() => { setAllSpares((v) => !v); restart(); }} label="All spares" id="spares" />
       </div>
 
-      <div ref={stageRef} className="relative h-[clamp(440px,calc(100dvh-270px),560px)] w-full max-w-[1040px] overflow-hidden rounded-[20px]"
+      <div ref={stageRef} className="relative h-[clamp(440px,calc(100dvh-270px),560px)] w-full max-w-[1040px] overflow-hidden rounded-xl"
         style={{ backgroundColor: "#070D1F", backgroundImage: TICKET_STRIPES }} data-stage={style} data-state={stage}>
         {size && slots.length > 0 && (stage === "play" ? (
           <Play key={`${style}-${run}`} pack={pack} size={size} slots={slots} onDone={onDone} />
@@ -102,7 +102,7 @@ export function StickerPackLab() {
 
       <div className="flex min-h-11 w-full max-w-[1040px] items-center justify-center">
         {stage === "play" ? (
-          <button type="button" onClick={() => setStage("skipped")} className="h-10 rounded-full bg-white/10 px-6 text-[12px] font-bold uppercase tracking-wide text-white/80 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" data-skip>
+          <button type="button" onClick={() => setStage("skipped")} className="h-10 rounded-full bg-line/50 px-6 text-xs font-bold text-white/70 hover:bg-line/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" data-skip>
             Skip
           </button>
         ) : (
@@ -116,8 +116,8 @@ export function StickerPackLab() {
 function Toggle({ on, onClick, label, id }: { on: boolean; onClick: () => void; label: string; id: string }) {
   return (
     <button type="button" role="switch" aria-checked={on} onClick={onClick} data-toggle={id}
-      className={cn("inline-flex h-8 items-center gap-2 rounded-full border px-3 text-[11px] font-bold uppercase tracking-[0.04em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60", on ? "border-white/40 bg-white/10 text-white" : "border-white/15 text-white/60 hover:text-white")}>
-      <span className={cn("flex size-4 items-center justify-center rounded-[4px] border", on ? "border-brand-yellow bg-brand-yellow text-[#0B1220]" : "border-white/30")}>
+      className={cn("inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60", on ? "border-line bg-line/50 text-white" : "border-line text-white/70 hover:text-white")}>
+      <span className={cn("flex size-4 items-center justify-center rounded-[4px] border", on ? "border-white bg-white text-[#0B1220] text-black" : "border-line")}>
         {on && <Check className="size-3" strokeWidth={3} aria-hidden />}
       </span>
       {label}
@@ -128,14 +128,14 @@ function Toggle({ on, onClick, label, id }: { on: boolean; onClick: () => void; 
 function Summary({ pack }: { pack: PackSticker[] }) {
   const { fresh, spares, extra } = summarize(pack);
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[13px] font-bold sm:text-[14px]" data-summary>
+    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-sm font-bold sm:text-sm" data-summary>
       <span>
         <span className="text-brand-yellow">{fresh} new</span>
-        <span className="text-white/35"> · </span>
+        <span className="text-white/50"> · </span>
         <span>{spares} {spares === 1 ? "spare" : "spares"}</span>
       </span>
-      {spares > 0 && <span className="text-[12px] font-semibold text-white/50">Spares → +{spares} {spares === 1 ? "point" : "points"}</span>}
-      {extra > 0 && <span className="rounded-full bg-[#E2B53A] px-2.5 py-1 text-[11px] font-extrabold uppercase leading-none tracking-[0.08em] text-[#2A1D00]">+ Extra · Gold</span>}
+      {spares > 0 && <span className="text-xs font-semibold text-white/70">Spares → +{spares} {spares === 1 ? "point" : "points"}</span>}
+      {extra > 0 && <span className="rounded-full bg-[#E2B53A] px-2.5 py-1 text-xs font-extrabold leading-none text-[#2A1D00]">+ Extra · Gold</span>}
     </div>
   );
 }

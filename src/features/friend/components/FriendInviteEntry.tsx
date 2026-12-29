@@ -88,29 +88,29 @@ export function FriendInviteEntry() {
   const primary = 'flex min-h-14 w-full items-center justify-center rounded-2xl bg-brand-yellow px-5 py-4 text-center font-bold text-black focus-visible:outline-2 focus-visible:outline-offset-4';
 
   return <main className="min-h-dvh flex items-center justify-center bg-surface-deep px-5 py-12">
-    <section className="w-full max-w-lg rounded-[32px] bg-brand-blue p-7 sm:p-10 text-white shadow-2xl">
+    <section className="w-full max-w-lg rounded-xl bg-surface p-7 sm:p-10 text-white shadow-2xl">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-black tracking-[0.18em] text-brand-yellow">QUIZBALL</p>
+        <p className="text-sm font-black text-brand-yellow">QUIZBALL</p>
         <InPlaceLanguageSwitcher locale={locale} onSelect={setLocale} />
       </div>
       <h1 className="mt-8 text-4xl sm:text-5xl font-black leading-tight [overflow-wrap:anywhere]">{title}</h1>
-      <p className="mt-4 text-lg text-white/80">{subtitle}</p>
+      <p className="mt-4 text-lg text-white/70">{subtitle}</p>
       {ended ? <Link href={newRoomPathFor(room)} className={`mt-8 ${primary}`}>{t('friend.inviteNewRoom')}</Link> : <>
-        <div className="my-8 rounded-2xl border border-white/25 p-5">
-          <p className="text-xs font-bold tracking-widest text-white/70">{copy.code}</p>
-          <p className="mt-2 break-all text-4xl font-black tracking-[0.12em] select-all">{code}</p>
+        <div className="my-8 rounded-2xl border border-line p-5">
+          <p className="text-xs font-bold text-white/70">{copy.code}</p>
+          <p className="mt-2 break-all text-4xl font-black select-all">{code}</p>
         </div>
         <button type="button" onClick={() => setPlayOnWeb(true)} className={primary}>{copy.web}</button>
-        {device !== 'computer' && <a href={mobileInviteUrl(code)!} className="mt-3 flex min-h-12 items-center justify-center rounded-2xl border border-white/40 px-5 py-3 text-center font-semibold focus-visible:outline-2 focus-visible:outline-offset-4">{copy.open}</a>}
+        {device !== 'computer' && <a href={mobileInviteUrl(code)!} className="mt-3 flex min-h-12 items-center justify-center rounded-2xl border border-line px-5 py-3 text-center font-semibold focus-visible:outline-2 focus-visible:outline-offset-4">{copy.open}</a>}
         {device === 'apple' && inviteEnvironment() === 'production' && (
           <a href={QUIZBALL_APP_STORE_URL} className="mt-4 inline-block text-sm underline underline-offset-4">{copy.store}</a>
         )}
-        {device !== 'computer' && inviteEnvironment() !== 'production' && <p className="mt-4 text-sm text-white/80">{copy.staging}</p>}
+        {device !== 'computer' && inviteEnvironment() !== 'production' && <p className="mt-4 text-sm text-white/70">{copy.staging}</p>}
         {device === 'apple' && <>
-          <p className="mt-6 text-sm leading-relaxed text-white/80">{copy.hint}</p>
-          <p className="mt-3 text-xs leading-relaxed text-white/65">{copy.embedded}</p>
+          <p className="mt-6 text-sm leading-relaxed text-white/70">{copy.hint}</p>
+          <p className="mt-3 text-xs leading-relaxed text-white/70">{copy.embedded}</p>
         </>}
-        {playing && <Link href={newRoomPathFor(room)} className="mt-3 flex min-h-12 items-center justify-center rounded-2xl border border-white/40 px-5 py-3 text-center font-semibold">{t('friend.inviteOwnRoom')}</Link>}
+        {playing && <Link href={newRoomPathFor(room)} className="mt-3 flex min-h-12 items-center justify-center rounded-2xl border border-line px-5 py-3 text-center font-semibold">{t('friend.inviteOwnRoom')}</Link>}
       </>}
       <Link href="/" className="mt-6 block w-fit text-sm underline underline-offset-4">Quizball</Link>
     </section>

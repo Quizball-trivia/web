@@ -16,7 +16,6 @@ import { cn } from '@/lib/utils';
 import {
   FOOTBALL_GRID_COPY,
   FootballGridTurnPanel,
-  GRID_BACKGROUND_STYLE,
   GridResultHero,
   GridRulesPanel,
   MatchBoard,
@@ -52,7 +51,6 @@ import {
 
 const SEAT_ID: Record<LocalSeat, string> = { 1: 'local-1', 2: 'local-2' };
 const SETTINGS_KEY = 'qb-grid-local-settings-v1';
-const GRID_BACKGROUND = footballGridAssetUrl('/assets/bg-pattern.webp')!;
 const SEAT_AVATARS: Record<LocalSeat, AvatarCustomization> = {
   1: { skin: 'skin_male_white', hair: 'hair_wave', jersey: 'jersey_barcelona' },
   2: { skin: 'skin_male_dark', hair: 'hair_buzz', jersey: 'jersey_milan' },
@@ -137,7 +135,7 @@ function ChipRow<T extends string | number | boolean>({ legend, help, values, va
 }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1.5 font-poppins text-[11px] font-bold uppercase tracking-wide text-white/55">{legend}</legend>
+      <legend className="mb-1.5 font-poppins text-xs font-bold text-white/70">{legend}</legend>
       <div className="flex flex-wrap gap-1.5">
         {values.map((entry) => (
           <button
@@ -148,14 +146,14 @@ function ChipRow<T extends string | number | boolean>({ legend, help, values, va
             onClick={() => onChange(entry)}
             className={cn(
               'min-h-10 rounded-full px-3.5 font-poppins text-xs font-bold transition-colors',
-              entry === value ? 'bg-brand-blue text-white' : 'bg-white/[0.07] text-white/75 hover:bg-white/[0.12]',
+              entry === value ? 'bg-white text-black' : 'bg-line/50 text-white/70 hover:bg-line/50',
             )}
           >
             {label(entry)}
           </button>
         ))}
       </div>
-      {help && <p className="mt-1.5 text-[11px] leading-snug text-white/45">{help}</p>}
+      {help && <p className="mt-1.5 text-xs leading-snug text-white/50">{help}</p>}
     </fieldset>
   );
 }
@@ -402,18 +400,18 @@ export function GridLocalScreen() {
 
   if (stage === 'setup') {
     return (
-      <main className="min-h-dvh bg-surface-page-alt bg-cover bg-center bg-no-repeat px-4 py-8 text-white" style={GRID_BACKGROUND_STYLE}>
+      <main className="min-h-dvh bg-surface-page-alt px-4 py-8 text-white">
         <AuctionLeaveControl ariaLabel={copy.back} onClick={leave} />
         <div className="mx-auto flex w-full max-w-md flex-col gap-5 pt-10" data-local-stage="setup">
           <header className="text-center font-poppins">
-            <p className="text-xs font-black uppercase tracking-[0.22em] text-white/40">{gridCopy.title}</p>
-            <h1 className="mt-1 text-3xl font-black uppercase leading-tight">{copy.title}</h1>
-            <p className="mx-auto mt-2 max-w-xs text-sm text-white/60">{copy.subtitle}</p>
+            <p className="text-xs font-black text-white/50">{gridCopy.title}</p>
+            <h1 className="mt-1 text-3xl font-black leading-tight">{copy.title}</h1>
+            <p className="mx-auto mt-2 max-w-xs text-sm text-white/70">{copy.subtitle}</p>
           </header>
           <div className="grid grid-cols-2 gap-2">
             {([1, 2] as const).map((seat) => (
               <label key={seat} className="flex min-w-0 flex-col gap-1">
-                <span className={cn('font-poppins text-[11px] font-bold uppercase tracking-wide', seat === 1 ? 'text-brand-cyan' : 'text-brand-red-soft')}>
+                <span className={cn('font-poppins text-xs font-bold ', seat === 1 ? 'text-brand-cyan' : 'text-brand-red-soft')}>
                   {seat === 1 ? copy.playerOne : copy.playerTwo}
                 </span>
                 <input
@@ -423,12 +421,12 @@ export function GridLocalScreen() {
                   maxLength={14}
                   autoComplete="off"
                   data-local-name={seat}
-                  className="h-11 w-full min-w-0 rounded-xl border-none bg-surface-input px-3 text-base font-bold text-white outline-none placeholder:text-white/35"
+                  className="h-11 w-full min-w-0 rounded-xl border-none bg-raised px-3 text-base font-bold text-white outline-none placeholder:text-white/50"
                 />
               </label>
             ))}
           </div>
-          <section className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-surface-card/80 p-4">
+          <section className="flex flex-col gap-4 rounded-2xl bg-surface-card/80 p-4">
             <ChipRow name="difficulty" legend={copy.difficulty} values={LOCAL_DIFFICULTIES} value={settings.difficulty}
               label={(value) => copy[value]} onChange={(difficulty) => updateSettings({ difficulty })} />
             <ChipRow name="rounds" legend={copy.rounds} values={LOCAL_ROUNDS} value={settings.rounds}
@@ -444,7 +442,7 @@ export function GridLocalScreen() {
               label={(value) => (value ? copy.suspensionsOn : copy.stealsOff)} onChange={(suspensions) => updateSettings({ suspensions })} />
           </section>
           <button type="button" onClick={startSeries} data-local-action="start"
-            className="h-14 w-full rounded-2xl bg-brand-green font-poppins text-base font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep">
+            className="h-14 w-full rounded-2xl bg-brand-yellow font-poppins text-base font-black text-play-ink transition-colors hover:bg-brand-yellow-deep">
             {copy.start}
           </button>
         </div>
@@ -456,15 +454,15 @@ export function GridLocalScreen() {
     const chooser = suspendSeat;
     const target = otherSeat(chooser);
     return (
-      <main className="min-h-dvh bg-surface-page-alt bg-cover bg-center bg-no-repeat px-4 py-8 text-white" style={GRID_BACKGROUND_STYLE}>
+      <main className="min-h-dvh bg-surface-page-alt px-4 py-8 text-white">
         <AuctionLeaveControl ariaLabel={copy.back} onClick={backToSetup} />
         <div className="mx-auto flex w-full max-w-md flex-col gap-4 pt-12 font-poppins" data-local-stage={stage}>
           {stage === 'handoff' ? (
             <div className="flex flex-col items-center gap-3 pt-16 text-center">
-              <h1 className="text-2xl font-black uppercase leading-tight">{fillLocal(copy.passPhone, { name: nameOf(chooser) })}</h1>
-              <p className="text-sm text-white/60">{fillLocal(copy.passPhoneBody, { name: nameOf(chooser) })}</p>
+              <h1 className="text-2xl font-black leading-tight">{fillLocal(copy.passPhone, { name: nameOf(chooser) })}</h1>
+              <p className="text-sm text-white/70">{fillLocal(copy.passPhoneBody, { name: nameOf(chooser) })}</p>
               <button type="button" onClick={() => setStage('suspend')} data-local-action="have-phone"
-                className="mt-4 h-14 w-full rounded-2xl bg-brand-blue text-base font-black uppercase tracking-wide text-white">
+                className="mt-4 h-14 w-full rounded-2xl bg-raised text-base font-black text-white">
                 {copy.ready}
               </button>
             </div>
@@ -493,17 +491,17 @@ export function GridLocalScreen() {
 
   if (stage === 'loading' || stage === 'failed' || !deal || !game) {
     return (
-      <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-surface-page-alt bg-cover bg-center bg-no-repeat px-6 text-center font-poppins text-white" style={GRID_BACKGROUND_STYLE}>
+      <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-surface-page-alt px-6 text-center font-poppins text-white">
         {stage === 'failed' ? (
           <>
-            <p className="max-w-xs text-sm font-semibold text-white/75">{copy.boardFailed}</p>
-            <button type="button" onClick={() => void dealBoard(dealMover.current)} className="h-12 rounded-2xl bg-brand-green px-8 text-sm font-black uppercase text-white">{copy.retry}</button>
-            <button type="button" onClick={backToSetup} className="text-sm font-bold text-white/60 underline underline-offset-4">{copy.changeSettings}</button>
+            <p className="max-w-xs text-sm font-semibold text-white/70">{copy.boardFailed}</p>
+            <button type="button" onClick={() => void dealBoard(dealMover.current)} className="h-12 rounded-2xl bg-brand-yellow px-8 text-sm font-black text-play-ink">{copy.retry}</button>
+            <button type="button" onClick={backToSetup} className="text-sm font-bold text-white/70 underline underline-offset-4">{copy.changeSettings}</button>
           </>
         ) : (
           <>
             <LoaderCircle className="size-8 animate-spin text-brand-yellow" aria-hidden="true" />
-            <p className="text-sm font-bold uppercase tracking-wide text-white/70">{copy.loadingBoard}</p>
+            <p className="text-sm font-bold text-white/70">{copy.loadingBoard}</p>
           </>
         )}
       </main>
@@ -522,7 +520,7 @@ export function GridLocalScreen() {
     const single = maxGames === 1;
     const score = (seat: LocalSeat) => (single ? game.claims.filter((claim) => claim.seat === seat).length : series.wins[seat]);
     return (
-      <main className="min-h-dvh overflow-y-auto bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 py-10 text-white" style={GRID_BACKGROUND_STYLE}>
+      <main className="min-h-dvh overflow-y-auto bg-surface-page-alt px-5 py-10 text-white">
         <div className="mx-auto max-w-3xl text-center font-poppins" data-local-stage={stage}>
           <div className="mx-auto max-w-xl">
             <GridResultHero
@@ -545,9 +543,9 @@ export function GridLocalScreen() {
           <div className="mx-auto mt-7 max-w-xl space-y-3">
             {seriesOver ? (
               <>
-                <button type="button" onClick={startSeries} data-local-action="again" className="w-full rounded-2xl bg-brand-green px-6 py-4 font-black uppercase text-white transition-colors hover:bg-brand-green-deep">{copy.playAgain}</button>
-                <button type="button" onClick={backToSetup} className="w-full rounded-2xl border border-white/15 px-6 py-4 font-bold text-white/70">{copy.changeSettings}</button>
-                <button type="button" onClick={leave} className="w-full rounded-2xl border border-white/15 px-6 py-4 font-bold text-white/70">{copy.back}</button>
+                <button type="button" onClick={startSeries} data-local-action="again" className="w-full rounded-2xl bg-brand-yellow px-6 py-4 font-black text-play-ink transition-colors hover:bg-brand-yellow-deep">{copy.playAgain}</button>
+                <button type="button" onClick={backToSetup} className="w-full rounded-2xl border border-line px-6 py-4 font-bold text-white/70">{copy.changeSettings}</button>
+                <button type="button" onClick={leave} className="w-full rounded-2xl border border-line px-6 py-4 font-bold text-white/70">{copy.back}</button>
               </>
             ) : (
               <button
@@ -559,7 +557,7 @@ export function GridLocalScreen() {
                   setSeries((current) => ({ ...current, gameIndex: current.gameIndex + 1 }));
                   void dealBoard(next);
                 }}
-                className="w-full rounded-2xl bg-brand-green px-6 py-4 font-black uppercase text-white transition-colors hover:bg-brand-green-deep"
+                className="w-full rounded-2xl bg-brand-yellow px-6 py-4 font-black text-play-ink transition-colors hover:bg-brand-yellow-deep"
               >
                 {copy.nextBoard}
               </button>
@@ -580,35 +578,35 @@ export function GridLocalScreen() {
   const wonLine = game.endReason === 'line' ? localWinningLine(game.claims) : null;
   return (
     <>
-      <MiniGameShell title={gridCopy.title} accent="#1CB0F6" hideHeader disclaimer={false} backgroundImageUrl={GRID_BACKGROUND} wide scrollable>
+      <MiniGameShell title={gridCopy.title} accent="#7FA4FF" hideHeader disclaimer={false} wide scrollable>
         <div className="mx-auto mt-14 flex w-full max-w-[26rem] flex-1 flex-col sm:mt-16 sm:max-w-[28rem]" data-local-stage="play">
           <div className="px-1 py-2 font-poppins">
             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-              <span className={cn('truncate text-sm font-black uppercase', mover === 1 ? 'text-brand-cyan' : 'text-brand-cyan/55')}>{nameOf(1)}</span>
+              <span className={cn('truncate text-sm font-black ', mover === 1 ? 'text-brand-cyan' : 'text-brand-cyan/55')}>{nameOf(1)}</span>
               <div className="flex flex-col items-center">
-                <div className="flex h-9 min-w-[88px] items-center justify-center rounded-xl bg-brand-blue px-3 text-xl font-black tabular-nums text-white">
-                  {series.wins[1]}<span className="mx-1.5 text-white/60">–</span>{series.wins[2]}
+                <div className="flex h-9 min-w-[88px] items-center justify-center rounded-xl bg-raised px-3 text-xl font-black tabular-nums text-white">
+                  {series.wins[1]}<span className="mx-1.5 text-white/70">–</span>{series.wins[2]}
                 </div>
                 {maxGames > 1 && (
-                  <span className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-white/50">
+                  <span className="mt-0.5 text-xs font-bold text-white/70">
                     {fillLocal(gridCopy.gameOf, { n: series.gameIndex, m: maxGames })}
                   </span>
                 )}
               </div>
-              <span className={cn('truncate text-right text-sm font-black uppercase', mover === 2 ? 'text-brand-red-soft' : 'text-brand-red-soft/55')}>{nameOf(2)}</span>
+              <span className={cn('truncate text-right text-sm font-black ', mover === 2 ? 'text-brand-red-soft' : 'text-brand-red-soft/55')}>{nameOf(2)}</span>
             </div>
             <div className="mt-3 flex items-center gap-3">
               <span
                 aria-live="polite"
                 data-local-turn={mover}
-                className={cn('max-w-[60%] shrink-0 truncate rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wide text-black', mover === 1 ? 'bg-brand-cyan' : 'bg-brand-red-soft')}
+                className={cn('max-w-[60%] shrink-0 truncate rounded-full px-3 py-1 text-xs font-black text-black', mover === 1 ? 'bg-brand-cyan' : 'bg-brand-red-soft')}
               >
                 {fillLocal(copy.turnOf, { name: nameOf(mover) })}
               </span>
               {seconds !== null && (
                 <div className="flex min-w-0 flex-1 items-center gap-2" data-grid-anchor="turn-timer">
-                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
-                    <div className={cn('h-full rounded-full transition-[width] duration-200', ratio < 0.25 ? 'bg-brand-red' : 'bg-brand-yellow')} style={{ width: `${ratio * 100}%` }} />
+                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-line/50">
+                    <div className={cn('h-full rounded-full transition-[width] duration-200', ratio < 0.25 ? 'bg-tictactoe' : 'bg-brand-yellow')} style={{ width: `${ratio * 100}%` }} />
                   </div>
                   <span className={cn('w-8 text-right text-lg font-black tabular-nums', ratio < 0.25 ? 'text-brand-red' : 'text-brand-yellow')}>{seconds}</span>
                 </div>
@@ -617,27 +615,27 @@ export function GridLocalScreen() {
             <div className="mt-2.5 flex gap-2">
               <button type="button" disabled={pending || Boolean(game.endReason)} data-local-action="skip"
                 onClick={() => { setFeedback(undefined); setNotice(null); applyGame(missLocalTurn(game)); }}
-                className="h-10 flex-1 rounded-xl border-2 border-brand-red-soft/60 text-xs font-black uppercase tracking-wide text-brand-red-soft transition-colors hover:bg-brand-red-soft/10 disabled:opacity-35">
+                className="h-10 flex-1 rounded-xl border-2 border-brand-red-soft/60 text-xs font-black text-brand-red-soft transition-colors hover:bg-brand-red-soft/10 disabled:opacity-35">
                 {copy.skip}
               </button>
               <button type="button" disabled={pending || Boolean(game.endReason)} data-local-action="draw" onClick={() => setConfirmDraw(true)}
-                className="h-10 flex-1 rounded-xl border-2 border-brand-orange/70 text-xs font-black uppercase tracking-wide text-brand-orange transition-colors hover:bg-brand-orange/10 disabled:opacity-35">
+                className="h-10 flex-1 rounded-xl border-2 border-line text-xs font-black text-white/70 transition-colors hover:bg-brand-orange/10 disabled:opacity-35">
                 {copy.endDraw}
               </button>
             </div>
             {settings.steals > 0 && (
-              <p className="mt-2 text-center text-[11px] font-bold text-white/55" data-local-steals={game.stealsLeft[mover]}>
+              <p className="mt-2 text-center text-xs font-bold text-white/70" data-local-steals={game.stealsLeft[mover]}>
                 {fillLocal(copy.stealsLeft, { n: game.stealsLeft[mover] })}
-                {takeableCells && takeableCells.length > 0 && <span className="text-white/40"> · {fillLocal(copy.stealHint, { name: nameOf(otherSeat(mover)) })}</span>}
+                {takeableCells && takeableCells.length > 0 && <span className="text-white/50"> · {fillLocal(copy.stealHint, { name: nameOf(otherSeat(mover)) })}</span>}
               </p>
             )}
           </div>
           {confirmDraw && (
-            <div role="dialog" aria-label={copy.drawConfirm} className="mt-1 rounded-2xl border-2 border-brand-orange bg-brand-orange/10 p-3 text-center font-poppins">
-              <p className="text-sm font-black uppercase tracking-wide text-brand-orange">{copy.drawConfirm}</p>
+            <div role="dialog" aria-label={copy.drawConfirm} className="mt-1 rounded-2xl bg-raised p-3 text-center font-poppins">
+              <p className="text-sm font-black text-white/70">{copy.drawConfirm}</p>
               <div className="mt-2.5 flex gap-2">
-                <button type="button" data-local-action="draw-yes" disabled={pending} onClick={() => applyGame(agreeLocalDraw(game))} className="h-10 flex-1 rounded-xl bg-brand-green text-xs font-black uppercase text-white disabled:opacity-40">{copy.yes}</button>
-                <button type="button" onClick={() => setConfirmDraw(false)} className="h-10 flex-1 rounded-xl border-2 border-white/15 text-xs font-black uppercase text-white/80">{copy.no}</button>
+                <button type="button" data-local-action="draw-yes" disabled={pending} onClick={() => applyGame(agreeLocalDraw(game))} className="h-10 flex-1 rounded-xl bg-brand-yellow text-xs font-black text-play-ink disabled:opacity-40">{copy.yes}</button>
+                <button type="button" onClick={() => setConfirmDraw(false)} className="h-10 flex-1 rounded-xl border-2 border-line text-xs font-black text-white/70">{copy.no}</button>
               </div>
             </div>
           )}
@@ -692,15 +690,15 @@ function SuspensionPicker({ copy, locale, title, body, onDone }: {
   return (
     <>
       <header className="text-center">
-        <h1 className="text-2xl font-black uppercase leading-tight">{title}</h1>
-        <p className="mt-2 text-sm text-white/60">{body}</p>
+        <h1 className="text-2xl font-black leading-tight">{title}</h1>
+        <p className="mt-2 text-sm text-white/70">{body}</p>
       </header>
       <ul className="flex min-h-11 flex-wrap justify-center gap-1.5" data-local-suspended={picked.length}>
         {picked.map((player) => (
           <li key={player.playerId}>
             <button type="button" onClick={() => setPicked((current) => current.filter((entry) => entry.playerId !== player.playerId))}
               className="flex min-h-10 items-center gap-1.5 rounded-full bg-brand-red-soft/20 px-3 text-xs font-bold text-white">
-              {shown(player)}<X className="size-3.5 text-white/60" aria-hidden="true" />
+              {shown(player)}<X className="size-3.5 text-white/70" aria-hidden="true" />
             </button>
           </li>
         ))}
@@ -712,15 +710,15 @@ function SuspensionPicker({ copy, locale, title, body, onDone }: {
         placeholder={copy.suspendSearch}
         autoComplete="off"
         data-local-suspend-search
-        className="h-12 w-full rounded-xl border-none bg-brand-blue px-3 text-base font-bold text-white outline-none placeholder:text-white/60 disabled:opacity-40"
+        className="h-12 w-full rounded-xl border-none bg-raised px-3 text-base font-bold text-white outline-none placeholder:text-white/70 disabled:opacity-40"
       />
       {!full && results.length > 0 && (
-        <ul className="overflow-hidden rounded-xl bg-white/[0.04]">
+        <ul className="overflow-hidden rounded-xl bg-line/30">
           {results.map((player) => (
             <li key={player.id}>
               <button type="button"
                 onClick={() => { setPicked((current) => [...current, { playerId: player.id, name: player.nameEn, nameKa: player.nameKa, nameRu: player.nameRu ?? null, nameEl: player.nameEl ?? null, nameAr: player.nameAr ?? null, imageUrl: null }]); setQuery(''); }}
-                className="flex w-full border-b border-white/5 px-3 py-3 text-left text-sm font-bold text-white last:border-b-0 hover:bg-white/5">
+                className="flex w-full border-b border-line px-3 py-3 text-left text-sm font-bold text-white last:border-b-0 hover:bg-line/30">
                 {localizedPlayerName(locale, player.nameEn, player)}
               </button>
             </li>
@@ -728,7 +726,7 @@ function SuspensionPicker({ copy, locale, title, body, onDone }: {
         </ul>
       )}
       <button type="button" onClick={() => onDone(picked)} data-local-action="suspend-done"
-        className="mt-2 h-14 w-full rounded-2xl bg-brand-green text-base font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep">
+        className="mt-2 h-14 w-full rounded-2xl bg-brand-yellow text-base font-black text-play-ink transition-colors hover:bg-brand-yellow-deep">
         {picked.length === 0 ? copy.suspendSkip : copy.suspendDone}
       </button>
     </>

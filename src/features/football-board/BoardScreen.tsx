@@ -91,13 +91,13 @@ export function BoardScreen(props: BoardScreenProps) {
   return (
     <Wrap>
       <header ref={top} className={cn("flex scroll-mt-3 items-center justify-between gap-2", tight ? "mb-1.5" : "mb-3")}>
-        <Brand copy={copy} className="min-w-0 break-words text-[13px] leading-[1.05] min-[380px]:text-sm sm:text-base lg:hidden" />
-        <span className="hidden text-sm font-bold text-white/60 lg:block">{copy.tagline}</span>
+        <Brand copy={copy} className="min-w-0 break-words text-sm leading-[1.05] min-[380px]:text-sm sm:text-base lg:hidden" />
+        <span className="hidden text-sm font-bold text-white/70 lg:block">{copy.tagline}</span>
         <span className="flex shrink-0 items-center gap-1">
-          {audio && <SoundButton className="flex size-8 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/15" />}
-          <button type="button" aria-label={copy.rulesTitle} disabled={held} onClick={() => setRules(true)} className="flex size-8 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/15 disabled:opacity-40"><CircleHelp className="size-4" /></button>
-          <span className="whitespace-nowrap rounded-full bg-white/10 px-2 py-1 text-[11px] font-black sm:px-2.5 sm:text-xs" style={poppins}>{copy.round(Math.min(shown.round, shown.config.maxRounds), shown.config.maxRounds)}</span>
-          {props.onLeave && !over && <button type="button" aria-label={copy.leave.button} onClick={() => setLeaving(true)} className="flex size-8 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/15"><LogOut className="size-4" /></button>}
+          {audio && <SoundButton className="flex size-8 items-center justify-center rounded-full bg-line/50 transition hover:bg-line/80" />}
+          <button type="button" aria-label={copy.rulesTitle} disabled={held} onClick={() => setRules(true)} className="flex size-8 items-center justify-center rounded-full bg-line/50 transition hover:bg-line/80 disabled:opacity-40"><CircleHelp className="size-4" /></button>
+          <span className="whitespace-nowrap rounded-full bg-line/50 px-2 py-1 text-xs font-black sm:px-2.5 sm:text-xs" style={poppins}>{copy.round(Math.min(shown.round, shown.config.maxRounds), shown.config.maxRounds)}</span>
+          {props.onLeave && !over && <button type="button" aria-label={copy.leave.button} onClick={() => setLeaving(true)} className="flex size-8 items-center justify-center rounded-full bg-line/50 transition hover:bg-line/80"><LogOut className="size-4" /></button>}
         </span>
       </header>
       {(shown.lastRound || shown.finale) && !over && (

@@ -190,10 +190,10 @@ function OrbitRig({ orbit }: { orbit: React.RefObject<Orbit> }) {
 
 /** "Label: Auto · A · B · C": Auto (null) shows what it resolved to. */
 function ChipRow<T extends string>({ label, value, options, onPick, auto }: { label: string; value: T | null; options: [T, string][]; onPick: (v: T | null) => void; auto: string }) {
-  const chip = (on: boolean) => cn('rounded-full px-2 py-1 text-[10px] font-bold uppercase md:px-3 md:py-1.5 md:text-xs', on ? 'bg-white text-black' : 'bg-black/60 text-white');
+  const chip = (on: boolean) => cn('rounded-full px-2 py-1 text-xs font-bold md:px-3 md:py-1.5 md:text-xs', on ? 'bg-white text-black' : 'bg-black/60 text-white');
   return (
     <div className="flex flex-wrap items-center justify-end gap-1.5" role="radiogroup" aria-label={label}>
-      <span className="text-[11px] font-bold uppercase text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]">{label}</span>
+      <span className="text-xs font-bold text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]">{label}</span>
       <button type="button" role="radio" aria-checked={value === null} onClick={() => onPick(null)} className={chip(value === null)}>
         Auto{value === null ? ` (${auto})` : ''}
       </button>
@@ -265,18 +265,18 @@ export function StadiumLab() {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-surface-page font-poppins text-white md:flex-row">
-      <aside className="order-2 flex min-h-0 flex-1 flex-col border-white/10 md:order-1 md:w-[320px] md:flex-none md:border-r">
-        <div className="flex flex-wrap items-center gap-2 border-b border-white/10 p-3">
-          <span className="text-xs font-bold uppercase text-white/60">Crowd scene</span>
-          <span ref={fps} className="ml-auto font-mono text-[11px] text-white/50" />
-          <span ref={info} className="font-mono text-[11px] text-white/50" data-render-info />
+      <aside className="order-2 flex min-h-0 flex-1 flex-col border-line md:order-1 md:w-[320px] md:flex-none md:border-r">
+        <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
+          <span className="text-xs font-bold text-white/70">Crowd scene</span>
+          <span ref={fps} className="ml-auto font-mono text-xs text-white/70" />
+          <span ref={info} className="font-mono text-xs text-white/70" data-render-info />
         </div>
         {scene.usesText && (
-          <div className="border-b border-white/10 p-3">
+          <div className="border-b border-line p-3">
             <input
               value={text}
               onChange={(e) => setText(e.target.value.toUpperCase().slice(0, 18))}
-              className="w-full rounded-lg bg-white/10 px-3 py-2 text-sm font-bold"
+              className="w-full rounded-lg bg-line/50 px-3 py-2 text-sm font-bold"
               aria-label="Mosaic text"
             />
           </div>
@@ -284,16 +284,16 @@ export function StadiumLab() {
         <div className="min-h-0 flex-1 overflow-y-auto p-2">
           {SCENE_GROUPS.map((group) => (
             <div key={group.id} className="mb-3">
-              <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white/45">{group.label}</div>
+              <div className="px-2 py-1 text-xs font-bold text-white/50">{group.label}</div>
               {group.scenes.map((s) => (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => pick(s.id)}
-                  className={cn('block w-full rounded-lg px-3 py-1.5 text-left text-sm', s.id === sceneId ? 'bg-white/15 font-bold' : 'hover:bg-white/5')}
+                  className={cn('block w-full rounded-lg px-3 py-1.5 text-left text-sm', s.id === sceneId ? 'bg-line/80 font-bold' : 'hover:bg-line/30')}
                 >
                   {s.label}
-                  <span className="block text-[10px] font-normal text-white/45">{s.team}</span>
+                  <span className="block text-xs font-normal text-white/50">{s.team}</span>
                 </button>
               ))}
             </div>
@@ -320,7 +320,7 @@ export function StadiumLab() {
             value={ground}
             onChange={(e) => setGround(e.target.value as StadiumId | 'default')}
             aria-label="Ground"
-            className="rounded-full bg-black/60 px-2 py-1 text-[10px] font-bold uppercase text-white md:px-3 md:py-1.5 md:text-xs"
+            className="rounded-full bg-black/60 px-2 py-1 text-xs font-bold text-white md:px-3 md:py-1.5 md:text-xs"
           >
             <option value="default">Default bowl</option>
             {STADIUMS.map((g) => (
@@ -331,13 +331,13 @@ export function StadiumLab() {
           </select>
           <ChipRow label="Time" value={timePick} options={[['day', 'Day'], ['dusk', 'Dusk'], ['night', 'Night']]} onPick={setTimePick} auto={autoTime} />
           <ChipRow label="Graphics" value={detailPick} options={[['colors', 'Low'], ['shape', 'Medium'], ['full', 'High']]} onPick={setDetail} auto={autoDetail === 'colors' ? 'Low' : autoDetail === 'shape' ? 'Medium' : 'High'} />
-          <p className="hidden w-full text-right text-[10px] font-semibold md:block text-white/70 [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]">Players always get Auto: their own clock, and graphics picked for their device.</p>
+          <p className="hidden w-full text-right text-xs font-semibold md:block text-white/70 [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]">Players always get Auto: their own clock, and graphics picked for their device.</p>
         </div>
         <div className="absolute bottom-3 left-3 right-3 flex flex-wrap gap-2">
-          <button type="button" onClick={() => setRun((n) => n + 1)} className="rounded-full bg-white px-4 py-1.5 text-xs font-bold uppercase text-black">
+          <button type="button" onClick={() => setRun((n) => n + 1)} className="rounded-full bg-white px-4 py-1.5 text-xs font-bold text-black">
             Replay
           </button>
-          <span className="self-center text-[11px] font-bold uppercase text-white/80">Camera</span>
+          <span className="self-center text-xs font-bold text-white/70">Camera</span>
           {PRESETS.map((p) => (
             <button
               key={p.id}
@@ -345,7 +345,7 @@ export function StadiumLab() {
               onClick={() => {
                 orbit.current = { ...p.orbit, target: [...p.orbit.target] };
               }}
-              className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold uppercase"
+              className="rounded-full bg-line/80 px-3 py-1.5 text-xs font-bold"
             >
               {p.label}
             </button>

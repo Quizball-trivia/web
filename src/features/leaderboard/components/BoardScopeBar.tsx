@@ -43,7 +43,7 @@ export function BoardScopeBar({
 }: BoardScopeBarProps) {
   const { t } = useLocale();
   const boardName = useBoardName(scope.kind);
-  const accent = accentHex ?? "hsl(var(--brand-orange))";
+  const accent = accentHex ?? "var(--color-white)";
   const groupKind = scope.kind === "global" ? null : scope.kind;
   const groupValue = scope.kind === "country" ? scope.country : scope.kind === "club" ? scope.club : null;
   const group = groupValue ? standings.find((row) => row.key === groupValue) : undefined;
@@ -53,7 +53,7 @@ export function BoardScopeBar({
     {
       kind: "country",
       label: t("leaderboard.boardEyebrowCountry"),
-      icon: countryChoice ? <BoardBadge kind="country" value={countryChoice} className="text-[15px]" /> : <Globe className="size-4" aria-hidden />,
+      icon: countryChoice ? <BoardBadge kind="country" value={countryChoice} className="text-base" /> : <Globe className="size-4" aria-hidden />,
     },
     {
       kind: "club",
@@ -68,7 +68,7 @@ export function BoardScopeBar({
       <div
         role="tablist"
         aria-label={t("leaderboard.boardTablistAriaLabel")}
-        className="grid grid-cols-3 gap-1 rounded-xl border border-white/10 bg-black/40 p-1"
+        className="grid grid-cols-3 gap-1 rounded-xl bg-surface p-1"
       >
         {tabs.map((tab) => {
           const active = scope.kind === tab.kind;
@@ -84,8 +84,8 @@ export function BoardScopeBar({
                 else onOpenPicker(tab.kind as "country" | "club");
               }}
               className={cn(
-                "flex min-h-10 min-w-0 items-center justify-center gap-1 px-1 py-1 max-sm:text-[10px] max-sm:tracking-normal sm:gap-2 rounded-lg text-[11px] font-black uppercase tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
-                active ? "text-black" : "text-white/55 hover:text-white",
+                "flex min-h-10 min-w-0 items-center justify-center gap-1 px-1 py-1 max-sm:text-xs sm:gap-2 rounded-lg text-xs font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+                active ? "text-black" : "text-white/70 hover:text-white",
               )}
               style={active ? { backgroundColor: accent } : undefined}
             >
@@ -102,16 +102,15 @@ export function BoardScopeBar({
           type="button"
           aria-haspopup="dialog"
           onClick={() => onOpenPicker(groupKind)}
-          className="flex w-full min-w-0 flex-[3] items-center gap-2 rounded-xl border-2 px-2 sm:gap-3 py-2.5 text-left transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:px-4"
-          style={{ borderColor: accent }}
+          className="flex w-full min-w-0 flex-[3] items-center gap-2 rounded-xl bg-surface px-2 sm:gap-3 py-2.5 text-left transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:px-4"
         >
-          <BoardBadge kind={groupKind} value={groupValue} className={groupKind === "club" ? "size-9" : "text-[28px]"} />
+          <BoardBadge kind={groupKind} value={groupValue} className={groupKind === "club" ? "size-9" : "text-3xl"} />
           <span className="min-w-0 flex-1">
-            <span className="block text-sm [overflow-wrap:anywhere] font-black uppercase tracking-wide text-white sm:text-lg">
+            <span className="block text-sm [overflow-wrap:anywhere] font-black text-white sm:text-lg">
               {boardName(groupKind, groupValue)}
             </span>
             {/* The line keeps its place until the standings arrive, so the card does not grow. */}
-            {!hideViewToggle && <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-white/50">
+            {!hideViewToggle && <span className="block text-xs font-bold text-white/70">
               {!group
                 ? "\u00a0"
                 : SHOW_PLAYER_COUNTS
@@ -119,7 +118,7 @@ export function BoardScopeBar({
                   : t("leaderboard.selectorMetaShort", { rank: group.rank, score: group.score.toLocaleString(), unit: pointsUnit })}
             </span>}
           </span>
-          <span className="flex shrink-0 items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wide text-white">
+          <span className="flex shrink-0 items-center gap-1 rounded-lg bg-line/50 px-2.5 py-1.5 text-xs font-black text-white">
             <span className={cn(trailing && "max-sm:sr-only")}>{groupKind === "club" ? t("leaderboard.selectorChangeClub") : t("leaderboard.selectorChangeCountry")}</span>
             <ChevronDown className="size-3.5" aria-hidden />
           </span>
@@ -132,7 +131,7 @@ export function BoardScopeBar({
       {((groupKind && !hideViewToggle) || (trailing && !besideCard)) && (
         <div className="flex min-h-11 items-center justify-between gap-3">
           {groupKind && !hideViewToggle ? (
-            <div role="tablist" aria-label={t("leaderboard.viewTablistAriaLabel")} className="inline-flex rounded-lg border border-white/10 bg-black/40 p-1">
+            <div role="tablist" aria-label={t("leaderboard.viewTablistAriaLabel")} className="inline-flex rounded-lg bg-black/40 p-1">
               {(["players", "standings"] as const).map((value) => {
                 const active = view === value;
                 const label = value === "players"
@@ -146,8 +145,8 @@ export function BoardScopeBar({
                     aria-selected={active}
                     onClick={() => onViewChange(value)}
                     className={cn(
-                      "rounded-md px-3.5 py-1.5 text-[10px] font-black uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
-                      active ? "bg-white text-black" : "text-white/55 hover:text-white",
+                      "rounded-md px-3.5 py-1.5 text-xs font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+                      active ? "bg-white text-black" : "text-white/70 hover:text-white",
                     )}
                   >
                     {label}

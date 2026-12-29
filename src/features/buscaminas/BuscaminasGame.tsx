@@ -404,7 +404,7 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
 
   const onStage = useMemo(() => (view === "play" && content && round && state ? soloMinesView(state, round, content.rounds.length) : null), [view, content, round, state]);
   const screen = (
-    <div ref={scrollRef} className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center text-white">
+    <div ref={scrollRef} className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt text-white">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3">
         {noBoard ? (
           <Centered>
@@ -413,8 +413,8 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
           </Centered>
         ) : loadFailed ? (
           <Centered>
-            <p className="text-center text-sm text-white/80">{c.loadError}</p>
-            <button type="button" onClick={() => setAttempt((n) => n + 1)} className="mt-4 h-11 rounded-full bg-brand-yellow px-6 text-sm font-black uppercase text-black" style={poppins}>{c.retry}</button>
+            <p className="text-center text-sm text-white/70">{c.loadError}</p>
+            <button type="button" onClick={() => setAttempt((n) => n + 1)} className="mt-4 h-12 rounded-xl bg-brand-yellow px-6 text-sm font-black text-black" style={poppins}>{c.retry}</button>
             {onExit && <ExitLink label={c.exit} onExit={onExit} />}
           </Centered>
         ) : !content ? (
@@ -441,14 +441,14 @@ function Centered({ children }: { children: React.ReactNode }) {
 }
 
 function ExitLink({ label, onExit }: { label: string; onExit: () => void }) {
-  return <button type="button" onClick={onExit} className="mt-4 text-sm font-bold text-white/60 underline-offset-4 hover:text-white hover:underline">{label}</button>;
+  return <button type="button" onClick={onExit} className="mt-4 text-sm font-bold text-white/70 underline-offset-4 hover:text-white hover:underline">{label}</button>;
 }
 
 function Brand({ locale, className }: { locale: Locale; className?: string }) {
   const c = buscaminasCopy(locale);
   return (
-    <p className={cn("font-black uppercase tracking-tight", className)} style={poppins}>
-      {c.brandA} <span className="text-brand-yellow">{c.brandB}</span>
+    <p className={cn("font-black", className)} style={poppins}>
+      {c.brandA} {c.brandB}
     </p>
   );
 }
@@ -459,31 +459,31 @@ function Intro({ locale, number, shortRun, state, busy, notice, guestOnPastBoard
   return (
     <div className="flex flex-1 flex-col">
       {onExit && (
-        <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
+        <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-10 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><ArrowLeft className="size-5" /></button>
       )}
       <div className="flex flex-1 flex-col justify-center">
         <Brand locale={locale} className="text-3xl leading-none" />
-        <p className="mt-2 text-sm font-bold text-white/60" style={poppins}>#{number}</p>
+        <p className="mt-2 text-sm font-bold text-white/70" style={poppins}>#{number}</p>
         {todayMissingDay && <TodayMissingNote locale={locale} day={todayMissingDay} className="mt-4" />}
         {guestOnPastBoard && notice !== buscaminasCopy(locale).guestYesterday && (
-          <div className="mt-4 rounded-2xl border border-brand-yellow/60 bg-brand-yellow/10 px-4 py-3">
-            <p className="text-sm text-white/90">{guestOnYesterday ? c.guestYesterday : c.board.guestPlay}</p>
-            <SignInLink placement="buscaminas_intro" modeId="buscaminas" returnTo="/buscaminas" className="mt-2 inline-flex h-9 items-center rounded-full bg-brand-yellow px-4 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep">{c.playToday}</SignInLink>
+          <div className="mt-4 rounded-2xl border border-raised bg-raised px-4 py-3">
+            <p className="text-sm text-white">{guestOnYesterday ? c.guestYesterday : c.board.guestPlay}</p>
+            <SignInLink placement="buscaminas_intro" modeId="buscaminas" returnTo="/buscaminas" className="mt-2 inline-flex h-9 items-center rounded-xl bg-brand-yellow px-4 text-xs font-black text-black hover:bg-brand-yellow-deep">{c.playToday}</SignInLink>
           </div>
         )}
         <GameStartArt slug="buscaminas" className="mt-5" />
         <ul className="mt-6 space-y-2.5">
           {(shortRun ? c.intro.lines : [c.intro.longRun, ...c.intro.lines.slice(1)]).map((line) => (
-            <li key={line} className="flex gap-2.5 text-[15px] leading-snug text-white/85"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-brand-yellow" />{line}</li>
+            <li key={line} className="flex gap-2.5 text-base leading-snug text-white"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-brand-yellow" />{line}</li>
           ))}
         </ul>
         {notice && <p role="alert" className="mt-6 rounded-xl bg-brand-red-soft/20 px-3 py-2 text-sm font-semibold text-white">{notice}</p>}
-        <button type="button" onClick={onStart} disabled={busy} className="mt-8 h-14 rounded-full bg-brand-green text-base font-black uppercase tracking-wide text-white hover:bg-brand-green-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-60" style={poppins}>
+        <button type="button" onClick={onStart} disabled={busy} className="mt-8 h-14 rounded-full bg-brand-yellow text-base font-black text-play-ink hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-60" style={poppins}>
           {busy ? c.loading : inProgress && state ? c.intro.resume(state.round + 1) : c.intro.start}
         </button>
         <PlayWithFriendButton game="buscaminas" locale={locale} className="mt-3" />
-        <button type="button" onClick={onArchive} disabled={busy} className="mt-3 h-11 rounded-full bg-white/10 text-sm font-bold uppercase tracking-wide text-white/85 hover:bg-white/15 disabled:opacity-50" style={poppins}>{c.intro.past}</button>
-        <p className="mt-4 text-center text-xs text-white/50">{c.intro.newBoard}</p>
+        <button type="button" onClick={onArchive} disabled={busy} className="mt-3 h-11 rounded-full bg-line/50 text-sm font-bold text-white hover:bg-line/80 disabled:opacity-50" style={poppins}>{c.intro.past}</button>
+        <p className="mt-4 text-center text-xs text-white/70">{c.intro.newBoard}</p>
       </div>
     </div>
   );
@@ -518,34 +518,34 @@ function Board({ locale, content, round, state, pending, notice, onPick, onBank,
     <div className="flex flex-1 flex-col">
       <header className="flex items-center gap-3">
         {onExit && (
-          <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-4" /></button>
+          <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><X className="size-4" /></button>
         )}
-        <Brand locale={locale} className="min-w-0 flex-1 truncate text-[13px]" />
-        <span className={cn("shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-black uppercase", chip)} style={poppins}>{c.difficulty[round.difficulty]}</span>
+        <Brand locale={locale} className="min-w-0 flex-1 truncate text-sm" />
+        <span className={cn("shrink-0 rounded-full border px-2 py-0.5 text-xs font-black", chip)} style={poppins}>{c.difficulty[round.difficulty]}</span>
       </header>
 
       <div className="mt-3 flex items-center gap-3">
-      <p className="shrink-0 text-xs font-black uppercase tabular-nums text-white/80" style={poppins}>{extended ? c.extendedRound(state.round + 1, total) : c.round(state.round + 1, dailyTotal)}</p>
+      <p className="shrink-0 text-xs font-black tabular-nums text-white/70" style={poppins}>{extended ? c.extendedRound(state.round + 1, total) : c.round(state.round + 1, dailyTotal)}</p>
       <ol className="flex flex-1 gap-1" aria-hidden>
         {content.rounds.slice(phaseStart, phaseEnd).map((r, j) => {
           const i = phaseStart + j;
           const result: RoundResult | null | undefined = i < state.results.length ? state.results[i] : i === state.round ? settled : undefined;
           return (
-            <li key={r.id} className={cn("h-1.5 flex-1 rounded-full", result?.outcome === "perfect" ? "bg-brand-green-light" : result?.outcome === "banked" ? "bg-brand-yellow" : result?.outcome === "mine" ? "bg-brand-red-soft" : i === state.round ? "bg-white/60" : "bg-white/15")} />
+            <li key={r.id} className={cn("h-1.5 flex-1 rounded-full", result?.outcome === "perfect" ? "bg-brand-green-light" : result?.outcome === "banked" ? "bg-brand-yellow" : result?.outcome === "mine" ? "bg-tictactoe" : i === state.round ? "bg-white/60" : "bg-line/80")} />
           );
         })}
       </ol>
       </div>
 
-      <motion.div key={round.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-2 rounded-2xl border border-white/10 bg-white/[0.07] px-3 py-2 sm:px-4 sm:py-3">
-        <h2 className="text-balance text-center text-[17px] font-black leading-snug" style={poppins}>{promptFor(round.prompt, locale)}</h2>
+      <motion.div key={round.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-2 rounded-2xl bg-line/50 px-3 py-2 sm:px-4 sm:py-3">
+        <h2 className="text-balance text-center text-base font-black leading-snug" style={poppins}>{promptFor(round.prompt, locale)}</h2>
       </motion.div>
 
       <div className="mt-3 flex items-center gap-3">
-        <p className="shrink-0 text-xs font-black uppercase tracking-wide text-white/70" style={poppins}>
+        <p className="shrink-0 text-xs font-black text-white/70" style={poppins}>
           {c.found}{labelColon(locale)} <span className="text-brand-green-light">{found}</span> / {targets}
         </p>
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line/50">
           <div className="h-full rounded-full bg-brand-green-light transition-[width] duration-300" style={{ width: `${(found / targets) * 100}%` }} />
         </div>
       </div>
@@ -573,23 +573,23 @@ function Board({ locale, content, round, state, pending, notice, onPick, onBank,
         {notice && <p role="alert" className="mb-2 rounded-xl bg-brand-red-soft/20 px-3 py-2 text-center text-sm font-semibold">{notice}</p>}
         {settled ? (
           <div className="flex flex-col gap-2">
-            {!reveal && <p className="text-center text-[11px] text-white/55">{c.revealLater}</p>}
+            {!reveal && <p className="text-center text-xs text-white/70">{c.revealLater}</p>}
             <p className={cn("text-center text-sm font-black", settled.outcome === "mine" ? "text-brand-red-soft" : settled.outcome === "perfect" ? "text-brand-green-light" : "text-brand-yellow")} style={poppins} role="status">
               {settled.outcome === "mine" ? c.mine(settled.found) : settled.outcome === "perfect" ? c.perfect(settled.points) : c.banked(settled.points)}
             </p>
-            <button ref={nextRef} type="button" onClick={onNext} disabled={pending !== null} className="disabled:opacity-60 h-14 rounded-full bg-brand-green text-base font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>
+            <button ref={nextRef} type="button" onClick={onNext} disabled={pending !== null} className="disabled:opacity-60 h-14 rounded-full bg-brand-yellow text-base font-black text-play-ink hover:bg-brand-yellow-deep" style={poppins}>
               {state.results.length + 1 >= phaseEnd ? c.finish : c.next}
             </button>
           </div>
         ) : (
           <div className="flex flex-col gap-1.5">
-            <button type="button" onClick={onBank} disabled={found < 1 || pending !== null} className="min-h-12 py-2 sm:min-h-14 rounded-full bg-brand-yellow text-base font-black uppercase tracking-wide text-black transition-opacity hover:bg-brand-yellow-deep disabled:opacity-40" style={poppins}>
+            <button type="button" onClick={onBank} disabled={found < 1 || pending !== null} className="min-h-12 py-2 sm:min-h-14 rounded-full bg-brand-yellow text-base font-black text-black transition-opacity hover:bg-brand-yellow-deep disabled:opacity-40" style={poppins}>
               {c.bank(found)}
             </button>
-            {found < 1 && <p className={cn("text-center text-xs text-white/50", onSet && "max-[899px]:hidden")}>{c.bankHint}</p>}
+            {found < 1 && <p className={cn("text-center text-xs text-white/70", onSet && "max-[899px]:hidden")}>{c.bankHint}</p>}
           </div>
         )}
-        <button type="button" onClick={report} disabled={reported === round.id} className="mx-auto mt-2.5 flex items-center gap-1.5 text-[11px] font-semibold text-white/45 hover:text-white/75 disabled:text-white/60">
+        <button type="button" onClick={report} disabled={reported === round.id} className="mx-auto mt-2.5 flex items-center gap-1.5 text-xs font-semibold text-white/50 hover:text-white/70 disabled:text-white/70">
           <Flag className="size-3" /> {reported === round.id ? c.reported : c.report}
         </button>
       </div>
@@ -621,28 +621,28 @@ function PlayerCard({ card, index, picked, mine, revealOk, revealMine, revealed,
       whileTap={picked || revealed || locked ? undefined : { scale: 0.95 }}
       className={cn(
         "relative flex flex-col overflow-hidden rounded-xl border-2 bg-surface-page-deep text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
-        hit ? "border-brand-green-light shadow-[0_0_14px_rgba(88,204,2,0.35)]"
-          : mine ? "border-brand-red-soft shadow-[0_0_14px_rgba(255,75,75,0.45)]"
+        hit ? "border-brand-green-light "
+          : mine ? "border-brand-red-soft "
           : missedTarget ? "border-dashed border-brand-green-light/60 opacity-70"
           : hiddenMine ? "border-brand-red-soft/60 opacity-80"
           : checking ? "animate-pulse border-white/70"
-          : "border-white/10 hover:border-white/35",
+          : "border-line hover:border-line",
       )}
     >
-      <div className={cn("relative w-full bg-white/[0.04]", onSet ? "aspect-[4/5] [@media(max-height:940px)]:aspect-[6/5] max-[899px]:absolute max-[899px]:inset-0 max-[899px]:aspect-auto max-[899px]:[&>img]:hidden" : "aspect-[4/5]")}>
+      <div className={cn("relative w-full bg-line/30", onSet ? "aspect-[4/5] [@media(max-height:940px)]:aspect-[6/5] max-[899px]:absolute max-[899px]:inset-0 max-[899px]:aspect-auto max-[899px]:[&>img]:hidden" : "aspect-[4/5]")}>
         {failed ? (
-          <div className={cn("flex size-full items-center justify-center text-lg font-black text-white/40", onSet && "max-[899px]:hidden")} style={poppins}>{initials}</div>
+          <div className={cn("flex size-full items-center justify-center text-lg font-black text-white/50", onSet && "max-[899px]:hidden")} style={poppins}>{initials}</div>
         ) : (
           <Image src={card.img} alt="" fill unoptimized sizes="96px" draggable={false} onError={() => setFailed(true)} className={cn("object-cover", mine && "saturate-50")} />
         )}
         {mine && <div className="absolute inset-0 bg-brand-red-soft/35" />}
         {(hit || mine || hiddenMine) && (
-          <span className={cn("absolute right-1 top-1 flex size-5 items-center justify-center rounded-full", onSet && "max-[899px]:right-0.5 max-[899px]:top-0.5 max-[899px]:size-3.5", hit ? "bg-brand-green-light text-black" : "bg-brand-red-soft text-white")}>
+          <span className={cn("absolute right-1 top-1 flex size-5 items-center justify-center rounded-full", onSet && "max-[899px]:right-0.5 max-[899px]:top-0.5 max-[899px]:size-3.5", hit ? "bg-brand-green-light text-black" : "bg-brand-red-soft text-play-ink")}>
             {hit ? <Check className="size-3.5" strokeWidth={3.5} /> : <Bomb className="size-3" strokeWidth={2.5} />}
           </span>
         )}
       </div>
-      <span className={cn(onSet && "max-[899px]:relative max-[899px]:min-h-[42px] max-[899px]:w-full", onSet && (hit || mine || hiddenMine) && "max-[899px]:pt-4", "flex min-h-[26px] items-center justify-center px-1 py-0.5 text-center font-black uppercase leading-[1.1] [overflow-wrap:anywhere]", card.name.length > 11 || (onSet && card.name.length > 9) ? "text-[9px]" : "text-[10px]", hit ? "text-brand-green-light" : mine ? "text-brand-red-soft" : "text-white")} style={poppins}>{card.name}</span>
+      <span className={cn(onSet && "max-[899px]:relative max-[899px]:min-h-[42px] max-[899px]:w-full", onSet && (hit || mine || hiddenMine) && "max-[899px]:pt-4", "flex min-h-[26px] items-center justify-center px-1 py-0.5 text-center font-black leading-[1.1] [overflow-wrap:anywhere]", card.name.length > 11 || (onSet && card.name.length > 9) ? "text-xs" : "text-xs", hit ? "text-brand-green-light" : mine ? "text-brand-red-soft" : "text-white")} style={poppins}>{card.name}</span>
     </motion.button>
   );
 }
@@ -704,55 +704,55 @@ function EndScreen({ locale, day, liveDay, todayMissing, guestOnYesterday, state
   return (
     <div className="flex flex-1 flex-col">
       {onExit && (
-        <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
+        <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-10 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><ArrowLeft className="size-5" /></button>
       )}
       {todayMissing && <TodayMissingNote locale={locale} day={day} className="mt-3" />}
-      <div className="mt-2 rounded-3xl bg-brand-blue p-5 text-center">
+      <div className="mt-2 rounded-3xl bg-surface p-5 text-center">
         <Brand locale={locale} className="text-lg" />
         <p className="text-xs font-bold text-white/70" style={poppins}>#{number}{dailyTotal < totalRounds ? ` · ${c.end.daily}` : ""}</p>
         <p className="mt-4 text-6xl font-black tabular-nums" style={poppins}>{score}</p>
-        <p className="text-xs font-bold uppercase tracking-wide text-white/70">{c.end.score} · {c.end.of(dailyMaxScore(dailyTotal))}</p>
+        <p className="text-xs font-bold text-white/70">{c.end.score} · {c.end.of(dailyMaxScore(dailyTotal))}</p>
         {state.ranked && state.rank ? (
           <p className="mx-auto mt-3 w-fit rounded-full bg-brand-yellow px-4 py-1 text-sm font-black text-black" style={poppins}>{c.board.rank(state.rank)}</p>
         ) : (
           <p className="mt-3 text-xs text-white/70">{guest && !todayMissing ? (guestOnYesterday ? c.guestYesterday : c.board.guestPlay) : rankedDay ? null : c.board.unranked}</p>
         )}
-        <p aria-hidden className="mt-4 whitespace-pre text-xl leading-snug tracking-[0.12em]">{grid}</p>
+        <p aria-hidden className="mt-4 whitespace-pre text-xl leading-snug">{grid}</p>
         <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
           <Stat label={c.end.perfects} value={String(perfects)} />
           <Stat label={c.end.mines} value={String(mines)} />
           <Stat label={c.end.streak} value={c.end.days(streak)} />
         </dl>
-        {extendedSummary && <p className="mt-3 text-xs font-bold text-white/75">{extendedSummary}</p>}
+        {extendedSummary && <p className="mt-3 text-xs font-bold text-white/70">{extendedSummary}</p>}
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <button type="button" onClick={whatsapp} className="col-span-2 flex h-14 items-center justify-center gap-2 rounded-full bg-brand-green text-base font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>
+        <button type="button" onClick={whatsapp} className="col-span-2 flex h-14 items-center justify-center gap-2 rounded-full bg-brand-yellow text-base font-black text-play-ink hover:bg-brand-yellow-deep" style={poppins}>
           <Share2 className="size-5" /> {c.end.whatsapp}
         </button>
         {canNativeShare && (
-          <button type="button" onClick={native} className="flex h-11 items-center justify-center gap-2 rounded-full bg-white/10 text-sm font-bold uppercase text-white hover:bg-white/15" style={poppins}>
+          <button type="button" onClick={native} className="flex h-11 items-center justify-center gap-2 rounded-full bg-line/50 text-sm font-bold text-white hover:bg-line/80" style={poppins}>
             <Share2 className="size-4" /> {c.end.share}
           </button>
         )}
-        <button type="button" onClick={copy} className={cn("flex h-11 items-center justify-center gap-2 rounded-full bg-white/10 text-sm font-bold uppercase text-white hover:bg-white/15", !canNativeShare && "col-span-2")} style={poppins}>
+        <button type="button" onClick={copy} className={cn("flex h-11 items-center justify-center gap-2 rounded-full bg-line/50 text-sm font-bold text-white hover:bg-line/80", !canNativeShare && "col-span-2")} style={poppins}>
           <Copy className="size-4" /> {copied ? c.end.copied : c.end.copy}
         </button>
       </div>
 
       {extendedLeft && (
-        <div className="mt-4 rounded-2xl border border-brand-yellow/50 bg-brand-yellow/10 px-4 py-3">
-          <p className="text-sm font-black uppercase" style={poppins}>{c.end.extendedTitle}</p>
-          <p className="mt-1 text-sm text-white/80">{c.end.extendedHint(extendedRemaining)}</p>
-          <button type="button" onClick={onExtended} className="mt-3 h-11 w-full rounded-full bg-brand-yellow text-sm font-black uppercase tracking-wide text-black hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" style={poppins}>
+        <div className="mt-4 rounded-2xl border border-raised bg-raised px-4 py-3">
+          <p className="text-sm font-black" style={poppins}>{c.end.extendedTitle}</p>
+          <p className="mt-1 text-sm text-white/70">{c.end.extendedHint(extendedRemaining)}</p>
+          <button type="button" onClick={onExtended} className="mt-3 h-12 w-full rounded-xl bg-brand-yellow text-sm font-black text-black hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" style={poppins}>
             {extendedStarted ? c.end.extendedResume(state.round + 1) : c.end.extendedStart}
           </button>
         </div>
       )}
 
-      {isToday && <p className="mt-3 text-center text-sm text-white/60">{c.end.comeBack}</p>}
+      {isToday && <p className="mt-3 text-center text-sm text-white/70">{c.end.comeBack}</p>}
       <PlayWithFriendButton game="buscaminas" locale={locale} className="mt-3" />
-      <button type="button" onClick={onArchive} className="mt-3 h-11 rounded-full border border-white/15 text-sm font-bold uppercase tracking-wide text-white/85 hover:bg-white/10" style={poppins}>{c.end.past}</button>
+      <button type="button" onClick={onArchive} className="mt-3 h-11 rounded-full border border-line text-sm font-bold text-white hover:bg-line/50" style={poppins}>{c.end.past}</button>
       <ReportFlag target={{ game: "buscaminas", place: "daily", context: day }} locale={locale} items={numbered(state.results.length)} className="mx-auto mt-2" />
 
       {liveDay && <BuscaminasLeaderboard locale={locale} day={liveDay} refreshKey={boardRefresh} placement="end" className="mt-4" />}
@@ -765,7 +765,7 @@ function EndScreen({ locale, day, liveDay, todayMissing, guestOnYesterday, state
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl bg-black/20 px-2 py-2">
-      <dt className="text-[10px] font-bold uppercase leading-tight text-white/60">{label}</dt>
+      <dt className="text-xs font-bold leading-tight text-white/70">{label}</dt>
       <dd className="mt-0.5 text-lg font-black tabular-nums" style={poppins}>{value}</dd>
     </div>
   );
@@ -779,12 +779,12 @@ function Archive({ locale, days, lockedLiveDay, versions, today, current, curren
   const todayPuzzle = puzzleDayFor(today);
   return (
     <div className="flex flex-1 flex-col">
-      <button type="button" onClick={onBack} aria-label={c.archive.back} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
-      <h2 className="mt-3 text-2xl font-black uppercase" style={poppins}>{c.archive.title}</h2>
+      <button type="button" onClick={onBack} aria-label={c.archive.back} className="flex size-10 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><ArrowLeft className="size-5" /></button>
+      <h2 className="mt-3 text-2xl font-black" style={poppins}>{c.archive.title}</h2>
       {lockedLiveDay && (
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-brand-yellow/60 bg-brand-yellow/10 px-4 py-3">
-          <span className="font-black" style={poppins}>#{puzzleNumber(lockedLiveDay)} <span className="ml-2 text-xs font-bold text-white/55">{c.archive.today}</span></span>
-          <SignInLink placement="buscaminas_archive" modeId="buscaminas" returnTo="/buscaminas" className="inline-flex h-9 items-center rounded-full bg-brand-yellow px-4 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep">{c.playToday}</SignInLink>
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-raised bg-raised px-4 py-3">
+          <span className="font-black" style={poppins}>#{puzzleNumber(lockedLiveDay)} <span className="ml-2 text-xs font-bold text-white/70">{c.archive.today}</span></span>
+          <SignInLink placement="buscaminas_archive" modeId="buscaminas" returnTo="/buscaminas" className="inline-flex h-9 items-center rounded-xl bg-brand-yellow px-4 text-xs font-black text-black hover:bg-brand-yellow-deep">{c.playToday}</SignInLink>
         </div>
       )}
       <ul className="mt-4 flex flex-col gap-2">
@@ -793,9 +793,9 @@ function Archive({ locale, days, lockedLiveDay, versions, today, current, curren
           const started = (d === current && currentState && !isDailyDone(currentState)) || unfinished.has(d);
           return (
             <li key={d}>
-              <button type="button" onClick={() => onOpen(d)} className={cn("flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-left hover:bg-white/10", d === current ? "border-brand-yellow bg-white/[0.08]" : "border-white/10 bg-white/[0.05]")}>
-                <span className="font-black" style={poppins}>#{puzzleNumber(d)} <span className="ml-2 text-xs font-bold text-white/55">{d === todayPuzzle ? c.archive.today : d}</span></span>
-                <span className={cn("text-sm font-bold", score !== undefined ? "text-brand-green-light" : "text-white/45")}>{score !== undefined ? c.archive.played(score) : started ? c.archive.inProgress : c.archive.notPlayed}</span>
+              <button type="button" onClick={() => onOpen(d)} className={cn("flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-left hover:bg-line/50", d === current ? "border-brand-yellow bg-line/50" : "border-line bg-line/30")}>
+                <span className="font-black" style={poppins}>#{puzzleNumber(d)} <span className="ml-2 text-xs font-bold text-white/70">{d === todayPuzzle ? c.archive.today : d}</span></span>
+                <span className={cn("text-sm font-bold", score !== undefined ? "text-brand-green-light" : "text-white/50")}>{score !== undefined ? c.archive.played(score) : started ? c.archive.inProgress : c.archive.notPlayed}</span>
               </button>
             </li>
           );

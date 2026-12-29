@@ -22,7 +22,7 @@ export function SceneLayer({ host, className = '' }: { host: SceneHost; classNam
         <svg viewBox="-100 -100 200 200" className="size-full"><path d={BURST} fill="#FFE500" /><path d={BURST} fill="#FFFFFF" transform="scale(.62)" /></svg>
       </div>
       {SIDES.filter((side) => who(side).name).map((side) => (
-        <div key={side} ref={(el) => host.hold(side, el)} className="absolute left-0 top-0 z-[5] max-w-[40%] rounded-full bg-black/70 px-2.5 py-0.5 text-center text-[11px] font-black uppercase leading-tight text-white opacity-0 sm:text-sm" style={{ borderBottom: `3px solid ${who(side).color}` }}>
+        <div key={side} ref={(el) => host.hold(side, el)} className="absolute left-0 top-0 z-[5] max-w-[40%] rounded-full bg-black/70 px-2.5 py-0.5 text-center text-xs font-black leading-tight text-white opacity-0 sm:text-sm" style={{ borderBottom: `3px solid ${who(side).color}` }}>
           <span dir="auto" className="block truncate">{who(side).name}</span>
         </div>
       ))}

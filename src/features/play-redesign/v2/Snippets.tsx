@@ -120,7 +120,7 @@ export function SnippetStage({ slug, className, glow, frame, at: atOverride }: {
   if (still) body = <MotionConfig isStatic><PresenceContext.Provider value={STILL_PRESENCE}>{body}</PresenceContext.Provider></MotionConfig>;
   else if (value) body = <FromFrame>{body}</FromFrame>;
   return (
-    <div ref={ref} className={cn("relative w-full overflow-hidden", still && "[&_*]:!animate-none", className)} style={{ aspectRatio: `${STAGE_W} / ${STAGE_H}`, background: `radial-gradient(circle at 50% 0%, ${glow ?? "#38B60E"}38, transparent 70%), #0B171D` }}>
+    <div ref={ref} className={cn("relative w-full overflow-hidden", still && "[&_*]:!animate-none", className)} style={{ aspectRatio: `${STAGE_W} / ${STAGE_H}`, background: `radial-gradient(circle at 50% 0%, ${glow ?? "#4BC81E"}38, transparent 70%), #0B171D` }}>
       {scale > 0 && (
         <div data-snippet-stage={slug} className="absolute left-0 top-0 origin-top-left font-poppins" style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}>
           <SnippetFrameContext.Provider value={value}>{body}</SnippetFrameContext.Provider>

@@ -229,7 +229,7 @@ export function ShareSheet({ c, data, text, defaultNames, onDone, onClose }: { c
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 sm:items-center" role="dialog" aria-modal aria-label={c.shareTitle} onClick={onClose}>
       <div className="max-h-full w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface-card p-4 sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
-        <h2 className="text-center text-sm font-black uppercase" style={poppins}>{c.shareTitle}</h2>
+        <h2 className="text-center text-sm font-black" style={poppins}>{c.shareTitle}</h2>
         <canvas ref={canvas} width={W} height={H} role="img" aria-label={text} className="mx-auto mt-3 h-auto max-h-[52vh] w-auto max-w-full rounded-2xl" />
         <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-black/20 px-3 py-2.5 text-sm font-semibold">
           <span className="min-w-0">{c.shareNames}<span className="block text-xs font-medium text-white/70">{names ? c.shareNamesOn : c.shareNamesOff}</span></span>

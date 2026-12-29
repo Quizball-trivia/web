@@ -39,9 +39,9 @@ export function PublicTopTen({ board, locale, title, compact }: { board: Board; 
   const heading = title ?? TITLE[locale]?.[board] ?? TITLE.en[board];
   return (
     <section aria-label={heading} className="mt-6">
-      <h2 className="mb-3 text-lg font-bold uppercase">{heading}</h2>
+      <h2 className="mb-3 text-lg font-bold">{heading}</h2>
       {/* Ranked keeps its board as-is; the Tic Tac Toe / Auction pages use the compact rows (narrow column, nothing clipped). */}
-      {entries === undefined ? <div className="h-64 animate-pulse rounded-2xl bg-white/5" /> : <LeaderboardTable entries={entries} pointsLabel={board === "auction" ? t("leaderboard.colAP") : undefined} compact={compact ?? board !== "ranked"} />}
+      {entries === undefined ? <div className="h-64 animate-pulse rounded-2xl bg-line/30" /> : <LeaderboardTable entries={entries} pointsLabel={board === "auction" ? t("leaderboard.colAP") : undefined} compact={compact ?? board !== "ranked"} />}
     </section>
   );
 }

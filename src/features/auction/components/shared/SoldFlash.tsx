@@ -22,12 +22,11 @@ export function SoldFlash({ visible }: { visible: boolean }) {
               initial={{ scale: 0 }}
               animate={{ scale: [0, 1.3, 1] }}
               transition={{ duration: 0.6 }}
-              className="text-6xl sm:text-8xl font-black uppercase"
+              className="text-6xl sm:text-8xl font-black"
               style={{
                 ...poppins,
                 color: '#FFE500',
-                textShadow: '0 4px 40px rgba(255,229,0,0.5), 0 0 80px rgba(255,229,0,0.2)',
-              }}
+                }}
             >
               {t('auctionGame.sold')}
             </motion.div>

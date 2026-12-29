@@ -124,8 +124,8 @@ const stampCase = (text: string, locale: string) => (locale === "ka" ? text : te
 /** A reward this build has no art for (a newer server): a plain tile. */
 function UnknownArt({ className }: { className?: string }) {
   return (
-    <span className={cn("flex aspect-square items-center justify-center rounded-[18%] bg-white/[0.07] ring-1 ring-inset ring-white/15", className)} data-road-unknown-art>
-      <StarIcon filled={false} className="size-1/2 text-white/45" />
+    <span className={cn("flex aspect-square items-center justify-center rounded-[18%] bg-line/50 ring-1 ring-inset ring-line", className)} data-road-unknown-art>
+      <StarIcon filled={false} className="size-1/2 text-white/50" />
     </span>
   );
 }
@@ -233,7 +233,7 @@ function CardMove({ id, playing, hold = false, className }: { id: "rainbow-heade
     observer.current.observe(el);
   }, []);
   return (
-    <div className={cn("relative aspect-[200/320]", gold && !hold && "drop-shadow-[0_0_10px_rgba(255,210,63,0.9)] drop-shadow-[0_0_28px_rgba(255,210,63,0.6)]", className)} data-road-card-move={id}>
+    <div className={cn("relative aspect-[200/320]", gold && !hold && "", className)} data-road-card-move={id}>
       {/* The card lays itself out at its own size: a small box (the pass sheet's grid) gets it scaled down whole. `sm:w-full` beats the card's own desktop width, which would shrink the frame under a full-height figure. */}
       <span ref={measure} className="absolute inset-0 block">
         <span className="absolute left-0 top-0 block h-[320px] w-[200px] origin-top-left" style={{ transform: `scale(${k})` }}>
@@ -377,7 +377,7 @@ export function RoadRewardArt({ reward, hero = false, moving = hero, className }
       const gold = item.id === "road-finisher";
       if (!hero) return <TitleGlyph gold={gold} className={className} />;
       return (
-        <span className={cn("flex items-center justify-center rounded-2xl bg-[#0A1433]/80 px-6 py-5 ring-1 ring-white/10", className)}>
+        <span className={cn("flex items-center justify-center rounded-2xl bg-[#0A1433]/80 px-6 py-5 ring-1 ring-line", className)}>
           <PlayerTitle title={{ text: itemName(item.id, roadCopy, copy), seal: gold ? "animated" : item.id === "halfway-hero" ? "silver" : "bronze" }} size="lg" fontSize={22} />
         </span>
       );

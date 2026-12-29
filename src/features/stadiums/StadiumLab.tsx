@@ -39,8 +39,8 @@ function Toggle({ on, onChange, children, label }: { on: boolean; onChange: (v: 
       aria-label={label}
       onClick={() => onChange(!on)}
       className={cn(
-        "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 font-poppins text-[12px] font-bold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow",
-        on ? "border-brand-yellow bg-brand-yellow/10 text-brand-yellow" : "border-white/15 text-white/60",
+        "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 font-poppins text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow",
+        on ? "border-brand-yellow bg-brand-yellow/10 text-brand-yellow" : "border-line text-white/70",
       )}
     >
       {children}
@@ -52,7 +52,7 @@ function Rarity({ s }: { s: StadiumDef }) {
   return (
     <span className="inline-flex items-center gap-1.5">
       <RarityDot rarity={s.rarity} inline />
-      <span className="font-poppins text-[10px] font-bold uppercase tracking-wide" style={{ color: s.rarity === "starter" ? undefined : RARITY_DOT[s.rarity] }}>{s.rarity}</span>
+      <span className="font-poppins text-xs font-bold" style={{ color: s.rarity === "starter" ? undefined : RARITY_DOT[s.rarity] }}>{s.rarity}</span>
     </span>
   );
 }
@@ -68,8 +68,8 @@ function Chooser({ value, onChange }: { value: StadiumId; onChange: (id: Stadium
           aria-checked={s.id === value}
           onClick={() => onChange(s.id)}
           className={cn(
-            "shrink-0 rounded-full border px-3 py-1.5 font-poppins text-[11px] font-bold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow",
-            s.id === value ? "border-white bg-white text-surface-page" : "border-white/15 text-white/60 hover:text-white",
+            "shrink-0 rounded-full border px-3 py-1.5 font-poppins text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow",
+            s.id === value ? "border-white bg-white text-surface-page" : "border-line text-white/70 hover:text-white",
           )}
         >
           {s.name}
@@ -83,7 +83,7 @@ function Chooser({ value, onChange }: { value: StadiumId; onChange: (id: Stadium
 function ChipLine<T extends string>({ label, value, options, onPick, auto }: { label: string; value: T | null; options: [T, string][]; onPick: (v: T | null) => void; auto?: string }) {
   return (
     <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={label}>
-      <span className="w-[72px] font-poppins text-[11px] font-bold uppercase tracking-wide text-white/55">{label}</span>
+      <span className="w-[72px] font-poppins text-xs font-bold text-white/70">{label}</span>
       {auto !== undefined && (
         <Toggle on={value === null} onChange={() => onPick(null)} label={`${label} auto`}>
           Auto{value === null ? ` · ${auto}` : ""}
@@ -103,26 +103,26 @@ function ChipLine<T extends string>({ label, value, options, onPick, auto }: { l
 function StadiumCard({ s, night }: { s: StadiumDef; night: boolean }) {
   const animate = useAnimate();
   return (
-    <div className="flex flex-col overflow-hidden rounded-[18px] bg-surface-play-card" data-stadium-card={s.id}>
+    <div className="flex flex-col overflow-hidden rounded-xl bg-surface-play-card" data-stadium-card={s.id}>
       <div className="relative aspect-[400/240] overflow-hidden">
         <StadiumPicture id={s.id} night={night} animate={animate} title={`${s.name} illustration`} />
       </div>
       <div className="flex flex-1 flex-col p-3 sm:p-4">
-        <div className="flex items-center gap-2 text-[15px] uppercase text-white" style={HEAD}>
+        <div className="flex items-center gap-2 text-base text-white" style={HEAD}>
           {s.country && <CountryFlag code={s.country} className="h-3 w-[18px] shrink-0 rounded-[2px]" />}
           <span className="truncate">{s.name}</span>
         </div>
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
           <Rarity s={s} />
-          {s.showpiece && <span className="rounded-full bg-brand-yellow/15 px-2 py-0.5 font-poppins text-[9px] font-bold uppercase text-brand-yellow">Season showpiece</span>}
-          {s.extra && <span className="rounded-full bg-white/[0.08] px-2 py-0.5 font-poppins text-[9px] font-bold uppercase text-white/55">Extra · not in the rarity list</span>}
+          {s.showpiece && <span className="rounded-full bg-brand-yellow/15 px-2 py-0.5 font-poppins text-[9px] font-bold text-brand-yellow">Season showpiece</span>}
+          {s.extra && <span className="rounded-full bg-line/50 px-2 py-0.5 font-poppins text-[9px] font-bold text-white/70">Extra · not in the rarity list</span>}
         </div>
-        <p className="mt-1.5 font-poppins text-[11px] leading-snug text-white/55">{s.story}</p>
+        <p className="mt-1.5 font-poppins text-xs leading-snug text-white/70">{s.story}</p>
         <div className="mt-auto pt-3">
           {s.price === null ? (
-            <div className="flex min-h-10 items-center justify-center rounded-[12px] bg-white/[0.06] px-3 text-center font-poppins text-[11px] font-bold uppercase leading-tight text-brand-yellow">{s.earn}</div>
+            <div className="flex min-h-10 items-center justify-center rounded-xl bg-line/30 px-3 text-center font-poppins text-xs font-bold leading-tight text-brand-yellow">{s.earn}</div>
           ) : (
-            <button type="button" className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-[12px] text-[14px] uppercase text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow" style={{ ...HEAD, ...BUY }} aria-label={`Buy ${s.name} for ${coins(s.price)} coins`}>
+            <button type="button" className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow" style={{ ...HEAD, ...BUY }} aria-label={`Buy ${s.name} for ${coins(s.price)} coins`}>
               {coins(s.price)} <CoinIcon size={18} />
             </button>
           )}
@@ -142,23 +142,23 @@ function VsBackdrop({ id, night }: { id: StadiumId; night: boolean }) {
   const a = PLAYERS.orla;
   const b = PLAYERS.kai;
   return (
-    <div className="relative overflow-hidden rounded-[20px] bg-surface-page-alt" data-mock="vs-stadium">
+    <div className="relative overflow-hidden rounded-xl bg-surface-page-alt" data-mock="vs-stadium">
       {/* The ground sits high so its roofline shows above the cards; the cards stand on its forecourt. */}
       <StadiumArt id={id} night={night} animate={animate} align="xMidYMin" className={wide ? "h-[78%]" : "h-[46%]"} />
       <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(7,16,19,0.35) 0%, rgba(7,16,19,0) 22%, rgba(7,16,19,0.1) 55%, rgba(7,16,19,0.88) 100%)" }} />
       <div className={cn("relative px-2 pb-5 pt-4 sm:pb-8 sm:pt-6", wide ? "min-h-[560px]" : "min-h-[440px]", "flex flex-col")}>
         <div className="mb-3 flex justify-center sm:mb-5">
-          <span className="inline-flex items-center gap-2 rounded-full bg-black/55 px-3 py-1.5 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/85 sm:text-[11px]">
+          <span className="inline-flex items-center gap-2 rounded-full bg-black/55 px-3 py-1.5 font-poppins text-xs font-bold text-white sm:text-xs">
             {s.country && <CountryFlag code={s.country} className="h-2.5 w-[15px] rounded-[2px]" />}
             Home stadium · {s.name}
           </span>
         </div>
         <div className="mt-auto flex items-center justify-center gap-1 sm:gap-8">
           <MatchFlairCard frame={a.frame} tier={a.tier} rp={a.rp} name={a.name} title={a.title} customization={a.look} animate={animate} width={w} />
-          <span className="shrink-0 text-[22px] italic text-brand-yellow sm:text-[40px]" style={{ ...HEAD, fontWeight: 900, textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>VS</span>
+          <span className="shrink-0 text-xl italic text-brand-yellow sm:text-4xl" style={{ ...HEAD, fontWeight: 900, textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>VS</span>
           <MatchFlairCard frame={b.frame} tier={b.tier} rp={b.rp} name={b.name} title={b.title} customization={b.look} mirror animate={animate} width={w} />
         </div>
-        <p className="mt-4 text-center font-poppins text-[11px] text-white/70">ORLA_VANCE is at home: her stadium fills the screen behind both cards.</p>
+        <p className="mt-4 text-center font-poppins text-xs text-white/70">ORLA_VANCE is at home: her stadium fills the screen behind both cards.</p>
       </div>
     </div>
   );
@@ -172,15 +172,15 @@ function ProfileBackdrop({ id, night }: { id: StadiumId; night: boolean }) {
   const p = PLAYERS.orla;
   const s = STADIUM_BY_ID[id];
   return (
-    <div className="relative overflow-hidden rounded-[20px] bg-surface-play-card" data-mock="profile-stadium">
+    <div className="relative overflow-hidden rounded-xl bg-surface-play-card" data-mock="profile-stadium">
       <StadiumArt id={id} night={night} animate={animate} align={wide ? "xMidYMax" : "xMidYMin"} className={wide ? "left-[30%] w-[70%]" : ""} />
       <div className="absolute inset-0" style={{ background: wide ? "linear-gradient(90deg, rgba(19,35,43,0.96) 0%, rgba(19,35,43,0.85) 32%, rgba(19,35,43,0.1) 62%, rgba(19,35,43,0.2) 100%)" : "linear-gradient(180deg, rgba(19,35,43,0.1) 0%, rgba(19,35,43,0.35) 32%, rgba(19,35,43,0.97) 56%)" }} />
       <div className={cn("relative flex gap-5 p-4 sm:p-6", wide ? "items-center" : "flex-col items-center pt-20 text-center")}>
         <ProfileFlairCard frame={p.frame} tier={p.tier} rpLabel={`${p.rp}RP`} customization={p.look} animate={animate} className="w-[150px] sm:w-[200px]" />
         <div className="min-w-0">
-          <h3 className="truncate text-[26px] uppercase leading-none text-white sm:text-[40px]" style={HEAD}>{p.name}</h3>
+          <h3 className="truncate text-3xl leading-none text-white sm:text-4xl" style={HEAD}>{p.name}</h3>
           {p.title && <PlayerTitle title={p.title} size="lg" className="mt-2.5" />}
-          <div className={cn("mt-3 inline-flex items-center gap-2 rounded-full bg-black/45 px-3 py-1.5 font-poppins text-[11px] font-bold uppercase text-white/85", !wide && "mx-auto")}>
+          <div className={cn("mt-3 inline-flex items-center gap-2 rounded-full bg-black/45 px-3 py-1.5 font-poppins text-xs font-bold text-white", !wide && "mx-auto")}>
             {s.country && <CountryFlag code={s.country} className="h-2.5 w-[15px] rounded-[2px]" />}
             Home · {s.name}
           </div>
@@ -196,15 +196,15 @@ function HomeCard({ id, night, width }: { id: StadiumId; night: boolean; width: 
   const p = PLAYERS.kai;
   const s = STADIUM_BY_ID[id];
   return (
-    <div className="relative shrink-0 overflow-hidden rounded-[18px] bg-surface-page-alt" style={{ width, height: Math.round(width * 1.45) }} data-mock="home-card">
+    <div className="relative shrink-0 overflow-hidden rounded-xl bg-surface-page-alt" style={{ width, height: Math.round(width * 1.45) }} data-mock="home-card">
       <StadiumArt id={id} night={night} animate={animate} align="xMidYMax" className="-left-[45%] h-[62%] w-[190%]" />
       <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(7,16,19,0) 45%, rgba(7,16,19,0.9) 86%)" }} />
       <div className="absolute left-1/2 top-[25%] w-[42%] -translate-x-1/2">
         <AvatarPreview customization={p.look} width="100%" fullBody />
       </div>
       <div className="absolute inset-x-0 bottom-[4%] flex flex-col items-center text-center">
-        <span className="font-poppins text-[13px] font-black uppercase text-white" style={{ textShadow: "0 1px 3px rgba(0,0,0,0.7)" }}>{p.name}</span>
-        <span className="mt-1 font-poppins text-[9px] font-bold uppercase tracking-wide text-white/65">Home · {s.name}</span>
+        <span className="font-poppins text-sm font-black text-white" style={{ textShadow: "0 1px 3px rgba(0,0,0,0.7)" }}>{p.name}</span>
+        <span className="mt-1 font-poppins text-[9px] font-bold text-white/70">Home · {s.name}</span>
       </div>
     </div>
   );
@@ -230,8 +230,8 @@ export function StadiumLab() {
         <div className="mx-auto max-w-[1280px]">
           <header className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-3 bg-surface-page/90 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8">
             <div>
-              <h1 className="text-[20px] uppercase sm:text-[26px]" style={HEAD}>Stadiums</h1>
-              <p className="mt-1 font-poppins text-[11px] text-white/50">Home stadium prototype · flat vector · fixtures only</p>
+              <h1 className="text-xl sm:text-3xl" style={HEAD}>Stadiums</h1>
+              <p className="mt-1 font-poppins text-xs text-white/70">Home stadium prototype · flat vector · fixtures only</p>
             </div>
             <div className="flex gap-2">
               <Toggle on={night} onChange={setNight} label="Night">{night ? <Moon className="size-3.5" /> : <Sun className="size-3.5" />}{night ? "Night" : "Day"}</Toggle>
@@ -266,10 +266,10 @@ export function StadiumLab() {
               <ChipLine label="Time" value={timePick} auto={autoTime} options={[["day", "Day"], ["dusk", "Dusk"], ["night", "Night"]]} onPick={setTimePick} />
               <ChipLine label="Graphics" value={detailPick} auto={autoDetail === "colors" ? "Low" : autoDetail === "shape" ? "Medium" : "High"} options={[["colors", "Low"], ["shape", "Medium"], ["full", "High"]]} onPick={setDetailPick} />
               <ChipLine label="Camera" value={view} options={[["outside", "Outside"], ["match", "Touchline"]]} onPick={(v) => setView(v ?? "outside")} />
-              <p className="font-poppins text-[11px] text-white/50">Players always get Auto: the time from their own clock, the graphics level picked for their device.</p>
+              <p className="font-poppins text-xs text-white/70">Players always get Auto: the time from their own clock, the graphics level picked for their device.</p>
             </div>
             <Stadium3DPreview id={stageId} time={timePick ?? autoTime} detail={detailPick ?? autoDetail} view={view} animate={motion && !reduced} />
-            <p className="mt-3 font-poppins text-[11px] leading-relaxed text-white/50">Same view at <code className="text-white/80">/dev/stadium-3d?ground={stageId}</code> (drag to orbit; presets for the match&apos;s shots).</p>
+            <p className="mt-3 font-poppins text-xs leading-relaxed text-white/70">Same view at <code className="text-white/70">/dev/stadium-3d?ground={stageId}</code> (drag to orbit; presets for the match&apos;s shots).</p>
           </Section>
         </div>
       </main>

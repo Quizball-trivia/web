@@ -88,7 +88,7 @@ function Sticker({ color, children }: { color: string; children: ReactNode }) {
 const CLASSICS: Record<ClassicId, { color: string; draw: (detail: boolean) => ReactNode }> = {
   /* A boot stepping out, still shiny, a "1" on the heel. */
   debut_match: {
-    color: "#38B60E",
+    color: "#4BC81E",
     draw: (d) => (
       <>
         <path d="M14 40 C14 33 18 30 23 30 L29 22 L37 22 C38 27 41 30 47 32 C51 33 52 36 52 40 L52 43 H14Z" fill="#fff" stroke={INK} strokeWidth={2.6} strokeLinejoin="round" />
@@ -106,7 +106,7 @@ const CLASSICS: Record<ClassicId, { color: string; draw: (detail: boolean) => Re
     draw: () => (
       <>
         <path d="M20 40 V20 C20 17 44 17 44 20 V40Z" fill={INK} />
-        <path d="M20 33 H44 V37 H20Z" fill="#FF4B4B" />
+        <path d="M20 33 H44 V37 H20Z" fill="#FF6660" />
         <path d="M11 41 C11 37 53 37 53 41 C53 45 11 45 11 41Z" fill={INK} />
         <Ball cx={18} cy={49} r={6.2} sw={2} />
         <Ball cx={32} cy={51} r={6.2} sw={2} />
@@ -116,7 +116,7 @@ const CLASSICS: Record<ClassicId, { color: string; draw: (detail: boolean) => Re
   },
   /* A stopwatch whose face is a ball, struck by lightning. */
   lightning_counter: {
-    color: "#1645FF",
+    color: "#0643FB",
     draw: () => (
       <>
         <rect x="28.5" y="9" width="7" height="6" rx="1.5" fill="#fff" stroke={INK} strokeWidth={2.2} />
@@ -128,7 +128,7 @@ const CLASSICS: Record<ClassicId, { color: string; draw: (detail: boolean) => Re
   },
   /* A keeper's glove, spotless, with a sparkle. */
   clean_sheet: {
-    color: "#1CB0F6",
+    color: "#7FA4FF",
     draw: (d) => (
       <>
         <path
@@ -147,7 +147,7 @@ const CLASSICS: Record<ClassicId, { color: string; draw: (detail: boolean) => Re
   },
   /* A ball on a run: speed lines and a trail. */
   winning_streak: {
-    color: "#FF9600",
+    color: "#FDB301",
     draw: () => (
       <>
         <path d="M9 27 H24 M7 34 H22 M11 41 H24" stroke={INK} strokeWidth={3.4} strokeLinecap="round" />
@@ -158,7 +158,7 @@ const CLASSICS: Record<ClassicId, { color: string; draw: (detail: boolean) => Re
   },
   /* Two shirts side by side: the online crowd. */
   multiplayer_master: {
-    color: "#FF4B4B",
+    color: "#FF6660",
     draw: () => {
       const shirt = (x: number, c: string, n: string) => (
         <g transform={`translate(${x} 0)`}>
@@ -217,14 +217,14 @@ interface GlyphDef {
 const GLYPHS: Record<GlyphId, GlyphDef> = {
   /* Rosette with ribbon tails and a cup. */
   wl: {
-    field: "#1645FF",
+    field: "#0643FB",
     draw: (g, d) => {
       const m = BADGE_METAL[g];
       return (
         <>
           <path d="M20 44 L13 62 L20 58 L25 63 L30 48Z M44 44 L51 62 L44 58 L39 63 L34 48Z" fill="#0F2FB5" stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
           <path d={ROSETTE} transform="translate(0 -3) translate(32 32) scale(0.92) translate(-32 -32)" fill={m.face} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-          <circle cx="32" cy="29" r="17.5" fill="#1645FF" stroke={m.shade} strokeWidth={2} />
+          <circle cx="32" cy="29" r="17.5" fill="#0643FB" stroke={m.shade} strokeWidth={2} />
           <g transform={d ? "translate(32 26) scale(0.86) translate(-32 -28)" : undefined}>
             <path d="M24 17 H40 C40 26 37 30 33.5 31.5 V35 H37 V39 H27 V35 H30.5 V31.5 C27 30 24 26 24 17Z" fill="#fff" stroke={INK} strokeWidth={2.2} strokeLinejoin="round" />
             <path d="M24 19.5 C19 19.5 19 26 25 27 M40 19.5 C45 19.5 45 26 39 27" fill="none" stroke={INK} strokeWidth={2.2} strokeLinecap="round" />
@@ -270,13 +270,13 @@ const GLYPHS: Record<GlyphId, GlyphDef> = {
   },
   /* A burst with a big tick. */
   perfect: {
-    field: "#1CB0F6",
+    field: "#7FA4FF",
     draw: (g, d) => {
       const m = BADGE_METAL[g];
       return (
         <>
           <path d={BURST} fill={m.face} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-          <path d={BURST_IN} fill="#1CB0F6" stroke={m.shade} strokeWidth={1.8} strokeLinejoin="round" />
+          <path d={BURST_IN} fill="#7FA4FF" stroke={m.shade} strokeWidth={1.8} strokeLinejoin="round" />
           <path d="M20 31 L28.5 39.5 L44 22" fill="none" stroke={INK} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
           <path d="M20 31 L28.5 39.5 L44 22" fill="none" stroke="#fff" strokeWidth={4.6} strokeLinecap="round" strokeLinejoin="round" />
           {d && <Pips grade={g} y={47} gap={6.6} />}
@@ -286,13 +286,13 @@ const GLYPHS: Record<GlyphId, GlyphDef> = {
   },
   /* A diamond with a U-turn: down, round, and back up. */
   comeback: {
-    field: "#FF4B4B",
+    field: "#FF6660",
     draw: (g, d) => {
       const m = BADGE_METAL[g];
       return (
         <>
           <path d={DIAMOND} fill={m.face} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-          <path d={DIAMOND_IN} fill="#FF4B4B" stroke={m.shade} strokeWidth={2} strokeLinejoin="round" />
+          <path d={DIAMOND_IN} fill="#FF6660" stroke={m.shade} strokeWidth={2} strokeLinejoin="round" />
           <g transform={d ? "translate(0 -3)" : undefined}>
             <path d="M24 20 V31 A8 8 0 0 0 40 31 V24" fill="none" stroke={INK} strokeWidth={7.4} strokeLinecap="round" />
             <path d="M24 20 V31 A8 8 0 0 0 40 31 V24" fill="none" stroke="#fff" strokeWidth={3.4} strokeLinecap="round" />
@@ -313,7 +313,7 @@ const GLYPHS: Record<GlyphId, GlyphDef> = {
           <path d={HEX} fill={m.face} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
           <path d={HEX_IN} fill="#0FA596" stroke={m.shade} strokeWidth={2} strokeLinejoin="round" />
           <circle cx="32" cy="29" r="13" fill="#fff" stroke={INK} strokeWidth={2.4} />
-          <circle cx="32" cy="29" r="8.6" fill="#FF4B4B" stroke={INK} strokeWidth={1.6} />
+          <circle cx="32" cy="29" r="8.6" fill="#FF6660" stroke={INK} strokeWidth={1.6} />
           <Ball cx={32} cy={29} r={5} sw={1.4} />
           {d && <Pips grade={g} y={48} gap={6.6} />}
         </>
@@ -322,14 +322,14 @@ const GLYPHS: Record<GlyphId, GlyphDef> = {
   },
   /* A rounded square calendar page, every day ticked. */
   everpresent: {
-    field: "#FF9600",
+    field: "#FDB301",
     draw: (g, d) => {
       const m = BADGE_METAL[g];
       return (
         <>
           <rect x="7" y="9" width="50" height="50" rx="10" fill={m.face} stroke={INK} strokeWidth={3} />
           <rect x="13" y="20" width="38" height="33" rx="4" fill="#fff" stroke={m.shade} strokeWidth={2} />
-          <path d="M13 24 V20 C13 17.8 14.8 16 17 16 H47 C49.2 16 51 17.8 51 20 V24Z" fill="#FF9600" stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+          <path d="M13 24 V20 C13 17.8 14.8 16 17 16 H47 C49.2 16 51 17.8 51 20 V24Z" fill="#FDB301" stroke={INK} strokeWidth={2} strokeLinejoin="round" />
           <path d="M22 12 V19 M42 12 V19" stroke={INK} strokeWidth={3.4} strokeLinecap="round" />
           {[0, 1, 2].flatMap((r) => [0, 1, 2, 3].map((c) => (
             <path key={`${r}${c}`} d={`M${18 + c * 8.4} ${31 + r * 7.4} l2 2 l3.6 -4`} fill="none" stroke={INK} strokeWidth={d ? 1.8 : 2.6} strokeLinecap="round" strokeLinejoin="round" />
@@ -358,13 +358,13 @@ const GLYPHS: Record<GlyphId, GlyphDef> = {
   },
   /* Four small balls round a compass point: many different games. */
   allrounder: {
-    field: "#58CC02",
+    field: "#4BC81E",
     draw: (g, d) => {
       const m = BADGE_METAL[g];
       return (
         <>
           <path d={polar(8, (i) => (i % 2 ? 21 : 29), -90)} fill={m.face} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-          <circle cx="32" cy="32" r="19" fill="#58CC02" stroke={m.shade} strokeWidth={2} />
+          <circle cx="32" cy="32" r="19" fill="#4BC81E" stroke={m.shade} strokeWidth={2} />
           <Ball cx={32} cy={21} r={5.4} sw={1.5} />
           <Ball cx={43} cy={32} r={5.4} sw={1.5} />
           <Ball cx={32} cy={43} r={5.4} sw={1.5} />
@@ -392,7 +392,7 @@ const GLYPHS: Record<GlyphId, GlyphDef> = {
   },
   /* A crowned shield: in the title race. */
   contender: {
-    field: "#B8860B",
+    field: "#C98A00",
     draw: (g) => {
       const m = BADGE_METAL[g];
       return (

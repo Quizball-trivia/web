@@ -118,20 +118,18 @@ interface BuyModalState {
 
 const POPPINS_HEADER = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: "0",
   lineHeight: 1,
 } as const;
 
 function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div className="mb-6">
-      <h3 className="text-[28px] sm:text-[32px] uppercase text-white" style={POPPINS_HEADER}>
+      <h3 className="text-3xl sm:text-3xl text-white" style={POPPINS_HEADER}>
         {title}
       </h3>
       {subtitle && (
         <p
-          className="mt-1.5 text-[13px] sm:text-[15px] uppercase tracking-[0.04em] text-white/70"
+          className="mt-1.5 text-sm sm:text-base text-white/70"
           style={POPPINS_HEADER}
         >
           {subtitle}
@@ -528,7 +526,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                 <ItemCard
                   name={translatePartName(part.name)}
                   asset={part.asset}
-                  art={kit && "kit" in part && part.kit ? <FigureItemIcon garment={part.slot as KitSlot} colors={part.kit} art={part.art} className="max-h-full w-full drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)]" /> : undefined}
+                  art={kit && "kit" in part && part.kit ? <FigureItemIcon garment={part.slot as KitSlot} colors={part.kit} art={part.art} className="max-h-full w-full" /> : undefined}
                   mannequinPart={kit ? undefined : part}
                   price={(partPriceCoins(part) ?? 0).toLocaleString()}
                   owned={ownedPartIds.has(part.id)} rarity={kit ? partRarity(part) : undefined} coins={s3Coins}
@@ -603,7 +601,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                 <ItemCard
                   name={translatePartName(part.name)}
                   asset={part.asset}
-                  art={<FigureItemIcon garment={part.slot} colors={part.kit} art={part.art} className="max-h-full w-full drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)]" />}
+                  art={<FigureItemIcon garment={part.slot} colors={part.kit} art={part.art} className="max-h-full w-full" />}
                   price={partPriceCoins(part) ? partPriceCoins(part)!.toLocaleString() : "—"}
                   owned={ownedPartIds.has(part.id)} rarity={partRarity(part)} coins={s3Coins}
                   onBuy={() => openAvatarPartModal(part)}

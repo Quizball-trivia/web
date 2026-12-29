@@ -29,7 +29,7 @@ export function YearRound({ level, used, onDone }: RoundProps) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <p className="mb-3 text-center font-poppins text-[11px] font-black uppercase tracking-[0.2em] text-brand-yellow">{t('Which FIFA is this card from?')}</p>
+      <p className="mb-3 text-center font-poppins text-xs font-black text-brand-yellow">{t('Which FIFA is this card from?')}</p>
       <div className="flex justify-center">
         <MiniFutCard card={card} size="lg" showEdition={picked !== null} highlight={picked === null ? null : correct ? 'correct' : 'wrong'} />
       </div>

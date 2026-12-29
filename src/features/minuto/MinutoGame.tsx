@@ -40,12 +40,12 @@ type View = "intro" | "play" | "end" | "archive";
 const RECOVERY_DELAY_MS = 800;
 
 export const TONE_CHIP: Record<ResultTone, string> = {
-  exact: "bg-brand-green text-white",
+  exact: "bg-brand-green text-play-ink",
   close: "bg-brand-yellow text-black",
-  near: "bg-brand-orange text-white",
+  near: "bg-brand-orange text-play-ink",
   far: "bg-brand-red-soft/80 text-white",
 };
-const TONE_BAR: Record<ResultTone, string> = { exact: "bg-brand-green", close: "bg-brand-yellow", near: "bg-brand-orange", far: "bg-brand-red-soft" };
+const TONE_BAR: Record<ResultTone, string> = { exact: "bg-brand-green", close: "bg-brand-yellow", near: "bg-brand-orange", far: "bg-tictactoe" };
 
 const startedOn = (state: MinutoRunState): boolean => state.round > 0 || state.results.length > 0;
 
@@ -379,12 +379,12 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
 
   const onStage = useMemo(() => (view === "play" && state ? soloMinuteView(state) : null), [view, state]);
   const screen = (
-    <div ref={scrollRef} className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center text-white">
+    <div ref={scrollRef} className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt text-white">
       <div className={cn("mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3 [@media(max-height:600px)]:py-1", view === "play" && "lg:max-w-4xl lg:px-8", view === "end" && "md:max-w-3xl md:px-6")}>
         {versions === null ? (
           <Centered>
-            <p className="text-center text-sm text-white/80">{c.loadError}</p>
-            <button type="button" onClick={() => { setVersions(undefined); setBoardsAttempt((n) => n + 1); }} className="mt-4 h-11 rounded-full bg-brand-yellow px-6 text-sm font-black uppercase text-black" style={poppins}>{c.retry}</button>
+            <p className="text-center text-sm text-white/70">{c.loadError}</p>
+            <button type="button" onClick={() => { setVersions(undefined); setBoardsAttempt((n) => n + 1); }} className="mt-4 h-12 rounded-xl bg-brand-yellow px-6 text-sm font-black text-black" style={poppins}>{c.retry}</button>
             {onExit && <ExitLink label={c.exit} onExit={onExit} />}
           </Centered>
         ) : versions === undefined || !authReady ? (
@@ -393,8 +393,8 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
           <Centered>
             {todayMissing && <TodayMissingNote locale={locale} day={null} className="mb-5" />}
             <Brand locale={locale} className="text-3xl" />
-            <p className="mt-3 text-center text-sm text-white/75">{guestLockedOut ? c.guestYesterday : c.intro.soon}</p>
-            {guestLockedOut && <SignInLink placement="minuto_intro" modeId="minuto" returnTo="/minuto" className="mt-4 inline-flex h-10 items-center rounded-full bg-brand-yellow px-5 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep">{c.playToday}</SignInLink>}
+            <p className="mt-3 text-center text-sm text-white/70">{guestLockedOut ? c.guestYesterday : c.intro.soon}</p>
+            {guestLockedOut && <SignInLink placement="minuto_intro" modeId="minuto" returnTo="/minuto" className="mt-4 inline-flex h-10 items-center rounded-xl bg-brand-yellow px-5 text-xs font-black text-black hover:bg-brand-yellow-deep">{c.playToday}</SignInLink>}
             {onExit && <ExitLink label={c.exit} onExit={onExit} />}
           </Centered>
         ) : view === "archive" ? (
@@ -419,14 +419,14 @@ function Centered({ children }: { children: React.ReactNode }) {
 }
 
 function ExitLink({ label, onExit }: { label: string; onExit: () => void }) {
-  return <button type="button" onClick={onExit} className="mt-4 text-sm font-bold text-white/60 underline-offset-4 hover:text-white hover:underline">{label}</button>;
+  return <button type="button" onClick={onExit} className="mt-4 text-sm font-bold text-white/70 underline-offset-4 hover:text-white hover:underline">{label}</button>;
 }
 
 export function Brand({ locale, className }: { locale: Locale; className?: string }) {
   const c = minutoCopy(locale);
   return (
-    <p className={cn("font-black uppercase tracking-tight", className)} style={poppins}>
-      {c.brandA} <span className="text-brand-orange">{c.brandB}</span>
+    <p className={cn("font-black", className)} style={poppins}>
+      {c.brandA} {c.brandB}
     </p>
   );
 }
@@ -445,35 +445,35 @@ export function Intro({ locale, number, state, busy, notice, guestOnPastBoard, g
     <div className="flex flex-1 flex-col">
       {onExit && (
         <header className="mb-6 flex h-10 items-center">
-          <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
+          <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-10 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><ArrowLeft className="size-5" /></button>
         </header>
       )}
       <div className="flex flex-1 flex-col justify-center">
         <Brand locale={locale} className="text-4xl leading-none" />
-        <p className="mt-2 text-sm font-bold text-white/60" style={poppins}>{c.pageName} · #{number}</p>
+        <p className="mt-2 text-sm font-bold text-white/70" style={poppins}>{c.pageName} · #{number}</p>
         {guestLockedOut && (guestOnPastBoard || refusedToday) && (
-          <div role={refusedToday ? "alert" : undefined} className="mt-4 rounded-2xl border border-brand-yellow/60 bg-brand-yellow/10 px-4 py-3">
-            <p className="text-sm text-white/90">{c.guestYesterday}</p>
-            <SignInLink placement="minuto_intro" modeId="minuto" returnTo="/minuto" className="mt-2 inline-flex h-9 items-center rounded-full bg-brand-yellow px-4 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep">{c.playToday}</SignInLink>
+          <div role={refusedToday ? "alert" : undefined} className="mt-4 rounded-2xl border border-raised bg-raised px-4 py-3">
+            <p className="text-sm text-white">{c.guestYesterday}</p>
+            <SignInLink placement="minuto_intro" modeId="minuto" returnTo="/minuto" className="mt-2 inline-flex h-9 items-center rounded-xl bg-brand-yellow px-4 text-xs font-black text-black hover:bg-brand-yellow-deep">{c.playToday}</SignInLink>
           </div>
         )}
         {todayMissingDay && <TodayMissingNote locale={locale} day={todayMissingDay} className="mt-4" />}
         <div aria-hidden className="relative mt-5 flex aspect-video w-full items-center justify-center overflow-hidden rounded-2xl bg-game-art-night bg-[url('/assets/stadium-green.webp')] bg-cover bg-center">
           <div className="absolute inset-0 bg-black/35" />
-          <span className="relative rounded-2xl border-4 border-dashed border-brand-orange bg-black/40 px-6 py-3 text-6xl font-black text-brand-orange" style={poppins}>??&apos;</span>
+          <span className="relative rounded-2xl border-dashed bg-black/40 px-6 py-3 text-6xl font-black text-white/70" style={poppins}>??&apos;</span>
         </div>
         <ul className="mt-6 space-y-2.5">
           {c.intro.lines.map((line) => (
-            <li key={line} className="flex gap-2.5 text-[15px] leading-snug text-white/85"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-brand-orange" />{line}</li>
+            <li key={line} className="flex gap-2.5 text-base leading-snug text-white"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-brand-orange" />{line}</li>
           ))}
         </ul>
         {notice && !refusedToday && <p role="alert" className="mt-6 rounded-xl bg-brand-red-soft/20 px-3 py-2 text-sm font-semibold text-white">{notice}</p>}
-        <button type="button" onClick={onStart} disabled={busy} className="mt-8 h-14 rounded-full bg-brand-green text-base font-black uppercase tracking-wide text-white hover:bg-brand-green-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-60" style={poppins}>
+        <button type="button" onClick={onStart} disabled={busy} className="mt-8 h-14 rounded-full bg-brand-yellow text-base font-black text-play-ink hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-60" style={poppins}>
           {busy ? c.loading : finished ? c.finish : inProgress && state ? c.intro.resume(state.round + 1) : c.intro.start}
         </button>
         <PlayWithFriendButton game="minuto" locale={locale} className="mt-3" />
-        <button type="button" onClick={onArchive} disabled={busy} className="mt-3 h-11 rounded-full bg-white/10 text-sm font-bold uppercase tracking-wide text-white/85 hover:bg-white/15 disabled:opacity-50" style={poppins}>{c.intro.past}</button>
-        <p className="mt-4 text-center text-xs text-white/50">{c.intro.newBoard}</p>
+        <button type="button" onClick={onArchive} disabled={busy} className="mt-3 h-11 rounded-full bg-line/50 text-sm font-bold text-white hover:bg-line/80 disabled:opacity-50" style={poppins}>{c.intro.past}</button>
+        <p className="mt-4 text-center text-xs text-white/70">{c.intro.newBoard}</p>
       </div>
     </div>
   );
@@ -488,8 +488,8 @@ function ResultBanner({ locale, result }: { locale: Locale; result: GoalResult }
       <p className={cn("text-base font-black", tone === "exact" ? "text-brand-green-light" : tone === "far" ? "text-brand-red-soft" : "text-brand-yellow")} style={poppins}>
         {result.diff === 0 ? c.exact : c.off(result.diff, result.points)}
       </p>
-      <p className="mt-0.5 text-lg font-black uppercase" style={poppins}>{c.was(formatMinute(result.answer))}</p>
-      <p className="text-[12px] text-white/65">{c.yourGuess(`${result.guess}'`)}</p>
+      <p className="mt-0.5 text-lg font-black" style={poppins}>{c.was(formatMinute(result.answer))}</p>
+      <p className="text-xs text-white/70">{c.yourGuess(`${result.guess}'`)}</p>
     </motion.div>
   );
 }
@@ -510,24 +510,24 @@ export function Play({ locale, day, state, pending, notice, onGuess, onNext, onE
     <div className="flex flex-1 flex-col">
       <header className="flex items-center gap-3 [@media(max-height:600px)]:sticky [@media(max-height:600px)]:top-0 [@media(max-height:600px)]:z-20 [@media(max-height:600px)]:bg-surface-page-alt">
         {onExit && (
-          <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-4" /></button>
+          <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><X className="size-4" /></button>
         )}
-        <Brand locale={locale} className="min-w-0 flex-1 truncate text-[13px]" />
-        <span className="shrink-0 rounded-full bg-surface-page px-2.5 py-1 text-[11px] font-black uppercase tabular-nums text-white" style={poppins}>{c.round(state.round + 1, state.totalRounds)}</span>
-        <span className="hidden shrink-0 rounded-full border border-white/30 px-2.5 py-1 text-[10px] font-black uppercase text-white/80 min-[400px]:inline" style={poppins}>{c.withData}</span>
+        <Brand locale={locale} className="min-w-0 flex-1 truncate text-sm" />
+        <span className="shrink-0 rounded-full bg-surface-page px-2.5 py-1 text-xs font-black tabular-nums text-white" style={poppins}>{c.round(state.round + 1, state.totalRounds)}</span>
+        <span className="hidden shrink-0 rounded-full border border-line px-2.5 py-1 text-xs font-black text-white/70 min-[400px]:inline" style={poppins}>{c.withData}</span>
       </header>
 
       <ol className="mt-3 flex gap-1" aria-hidden>
         {Array.from({ length: state.totalRounds }, (_, i) => {
           const result = state.results[i];
-          return <li key={i} className={cn("h-1.5 flex-1 rounded-full", result ? TONE_BAR[resultTone(result)] : i === state.round ? "bg-white/60" : "bg-white/15")} />;
+          return <li key={i} className={cn("h-1.5 flex-1 rounded-full", result ? TONE_BAR[resultTone(result)] : i === state.round ? "bg-white/60" : "bg-line/80")} />;
         })}
       </ol>
 
       <OffSet>
       <div className="mt-3 flex items-center justify-between text-sm">
-        <span className="font-bold text-white/60">{c.score}</span>
-        <span className="text-xl font-black tabular-nums" style={poppins}>{state.score}<span className="text-sm text-white/45"> / {MAX_SCORE}</span></span>
+        <span className="font-bold text-white/70">{c.score}</span>
+        <span className="text-xl font-black tabular-nums" style={poppins}>{state.score}<span className="text-sm text-white/50"> / {MAX_SCORE}</span></span>
       </div>
       </OffSet>
 
@@ -537,7 +537,7 @@ export function Play({ locale, day, state, pending, notice, onGuess, onNext, onE
           <OffSet><GoalPicture goal={goal} locale={locale} minute={settled ? settled.answer : null} className="lg:aspect-[21/9]" /></OffSet>
         </div>
       ) : (
-        <p className="mt-6 text-center text-sm text-white/60">{c.loading}</p>
+        <p className="mt-6 text-center text-sm text-white/70">{c.loading}</p>
       )}
 
       <div className="mt-auto pb-1 pt-4">
@@ -545,7 +545,7 @@ export function Play({ locale, day, state, pending, notice, onGuess, onNext, onE
         {settled ? (
           <div className="flex flex-col gap-2">
             <ResultBanner locale={locale} result={settled} />
-            <button ref={nextRef} type="button" onClick={onNext} disabled={pending !== null} className="h-14 rounded-full bg-brand-green text-base font-black uppercase tracking-wide text-white hover:bg-brand-green-deep disabled:opacity-60" style={poppins}>
+            <button ref={nextRef} type="button" onClick={onNext} disabled={pending !== null} className="h-14 rounded-full bg-brand-yellow text-base font-black text-play-ink hover:bg-brand-yellow-deep disabled:opacity-60" style={poppins}>
               {state.done ? c.finish : c.next}
             </button>
           </div>
@@ -611,22 +611,22 @@ export function EndScreen({ locale, day, today, state, days, versions, boardRefr
     <div className="flex flex-1 flex-col">
       {onExit && (
         <header className="mb-5 flex h-10 items-center">
-          <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
+          <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-10 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><ArrowLeft className="size-5" /></button>
         </header>
       )}
       {todayMissing && <TodayMissingNote locale={locale} day={day} className="mb-4" />}
-      <div className="rounded-3xl bg-brand-blue p-5 text-center">
+      <div className="rounded-3xl bg-surface p-5 text-center">
         <Brand locale={locale} className="text-lg" />
         <p className="text-xs font-bold text-white/70" style={poppins}>#{number}</p>
         <p className="mt-4 text-6xl font-black tabular-nums" style={poppins}>{score}</p>
-        <p className="text-xs font-bold uppercase tracking-wide text-white/70">{c.end.score} · {c.end.of(MAX_SCORE)}</p>
+        <p className="text-xs font-bold text-white/70">{c.end.score} · {c.end.of(MAX_SCORE)}</p>
         {state.ranked && state.rank ? (
           <p className="mx-auto mt-3 w-fit rounded-full bg-brand-yellow px-4 py-1 text-sm font-black text-black" style={poppins}>{c.board.rank(state.rank)}</p>
         ) : (
           <p className="mt-3 text-xs text-white/70">{guest && !todayMissing ? (guestOnPastBoard ? c.guestYesterday : c.board.guestPlay) : live ? null : c.board.unranked}</p>
         )}
         <ol aria-hidden className="mx-auto mt-4 grid max-w-[18rem] grid-cols-10 gap-1">
-          {results.map((r, i) => <li key={i} className={cn("flex h-7 items-center justify-center rounded-lg text-[11px] font-black tabular-nums", TONE_CHIP[resultTone(r)])} style={poppins}>{r.points}</li>)}
+          {results.map((r, i) => <li key={i} className={cn("flex h-7 items-center justify-center rounded-lg text-xs font-black tabular-nums", TONE_CHIP[resultTone(r)])} style={poppins}>{r.points}</li>)}
         </ol>
         <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
           <Stat label={c.end.exact} value={`${state.exact}/10`} />
@@ -636,22 +636,22 @@ export function EndScreen({ locale, day, today, state, days, versions, boardRefr
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <button type="button" onClick={whatsapp} className="col-span-2 flex h-14 items-center justify-center gap-2 rounded-full bg-brand-green text-base font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>
+        <button type="button" onClick={whatsapp} className="col-span-2 flex h-14 items-center justify-center gap-2 rounded-full bg-brand-yellow text-base font-black text-play-ink hover:bg-brand-yellow-deep" style={poppins}>
           <Share2 className="size-5" /> {c.end.whatsapp}
         </button>
         {canNativeShare && (
-          <button type="button" onClick={native} className="flex h-11 items-center justify-center gap-2 rounded-full bg-white/10 text-sm font-bold uppercase text-white hover:bg-white/15" style={poppins}>
+          <button type="button" onClick={native} className="flex h-11 items-center justify-center gap-2 rounded-full bg-line/50 text-sm font-bold text-white hover:bg-line/80" style={poppins}>
             <Share2 className="size-4" /> {c.end.share}
           </button>
         )}
-        <button type="button" onClick={copy} className={cn("flex h-11 items-center justify-center gap-2 rounded-full bg-white/10 text-sm font-bold uppercase text-white hover:bg-white/15", !canNativeShare && "col-span-2")} style={poppins}>
+        <button type="button" onClick={copy} className={cn("flex h-11 items-center justify-center gap-2 rounded-full bg-line/50 text-sm font-bold text-white hover:bg-line/80", !canNativeShare && "col-span-2")} style={poppins}>
           <Copy className="size-4" /> {copied ? c.end.copied : c.end.copy}
         </button>
       </div>
 
-      {day === days[0] && !closed && <p className="mt-3 text-center text-sm text-white/60">{c.end.comeBack}</p>}
+      {day === days[0] && !closed && <p className="mt-3 text-center text-sm text-white/70">{c.end.comeBack}</p>}
       <PlayWithFriendButton game="minuto" locale={locale} className="mt-3" />
-      <button type="button" onClick={onArchive} className="mt-3 h-11 rounded-full border border-white/15 text-sm font-bold uppercase tracking-wide text-white/85 hover:bg-white/10" style={poppins}>{c.end.past}</button>
+      <button type="button" onClick={onArchive} className="mt-3 h-11 rounded-full border border-line text-sm font-bold text-white hover:bg-line/50" style={poppins}>{c.end.past}</button>
 
       <Goals locale={locale} day={day} closed={closed} results={results} />
 
@@ -677,20 +677,20 @@ function Goals({ locale, day, closed, results }: { locale: Locale; day: string; 
   const cardOf = (id: string) => cards[id] ?? review?.goals.find((g) => g.goal.id === id)?.goal ?? null;
   return (
     <section className="mt-5">
-      <h2 className="mb-2 text-lg font-bold uppercase" style={poppins}>{c.end.answers}</h2>
+      <h2 className="mb-2 text-lg font-bold" style={poppins}>{c.end.answers}</h2>
       <ol className="flex flex-col gap-1.5">
         {results.map((r, i) => {
           const card = cardOf(r.goal);
           return (
-            <li key={r.goal} className="flex items-center gap-3 rounded-xl bg-white/[0.04] px-2.5 py-2">
+            <li key={r.goal} className="flex items-center gap-3 rounded-xl bg-line/30 px-2.5 py-2">
               <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg text-xs font-black tabular-nums", TONE_CHIP[resultTone(r)])} style={poppins}>{r.points}</span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold">{card ? nameFor(card.scorer.name, locale) : `#${i + 1}`}</p>
-                {card && <p className="truncate text-[11px] text-white/50">{nameFor(card.home.name, locale)} {card.score[0]}-{card.score[1]} {nameFor(card.away.name, locale)} · {card.year}</p>}
+                {card && <p className="truncate text-xs text-white/70">{nameFor(card.home.name, locale)} {card.score[0]}-{card.score[1]} {nameFor(card.away.name, locale)} · {card.year}</p>}
               </div>
               <div className="shrink-0 text-right">
                 <p className="text-sm font-black tabular-nums text-brand-green-light" style={poppins}>{formatMinute(r.answer)}</p>
-                <p className="text-[10px] text-white/45">{c.end.you}{labelColon(locale)} {r.guess}&apos;</p>
+                <p className="text-xs text-white/50">{c.end.you}{labelColon(locale)} {r.guess}&apos;</p>
               </div>
               <ReportFlag target={{ game: "minuto", place: "daily", context: day }} locale={locale} items={[{ round: i, label: String(i + 1) }]} bare className="-mx-1.5" />
             </li>
@@ -704,7 +704,7 @@ function Goals({ locale, day, closed, results }: { locale: Locale; day: string; 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl bg-black/20 px-2 py-2">
-      <dt className="text-[10px] font-bold uppercase leading-tight text-white/60">{label}</dt>
+      <dt className="text-xs font-bold leading-tight text-white/70">{label}</dt>
       <dd className="mt-0.5 text-lg font-black tabular-nums" style={poppins}>{value}</dd>
     </div>
   );
@@ -721,13 +721,13 @@ function Archive({ locale, days, lockedLiveDay, versions, today, current, curren
   return (
     <div className="flex flex-1 flex-col">
       <header className="flex items-center gap-3 [@media(max-height:600px)]:sticky [@media(max-height:600px)]:top-0 [@media(max-height:600px)]:z-20 [@media(max-height:600px)]:bg-surface-page-alt">
-        <button type="button" onClick={onBack} aria-label={c.archive.back} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
-        <h2 className="text-2xl font-black uppercase" style={poppins}>{c.archive.title}</h2>
+        <button type="button" onClick={onBack} aria-label={c.archive.back} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><ArrowLeft className="size-5" /></button>
+        <h2 className="text-2xl font-black" style={poppins}>{c.archive.title}</h2>
       </header>
       {lockedLiveDay && (
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-brand-yellow/60 bg-brand-yellow/10 px-4 py-3">
-          <span className="font-black" style={poppins}>#{puzzleNumber(lockedLiveDay)} <span className="ml-2 text-xs font-bold text-white/55">{c.archive.today}</span></span>
-          <SignInLink placement="minuto_archive" modeId="minuto" returnTo="/minuto" className="inline-flex h-9 items-center rounded-full bg-brand-yellow px-4 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep">{c.playToday}</SignInLink>
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-raised bg-raised px-4 py-3">
+          <span className="font-black" style={poppins}>#{puzzleNumber(lockedLiveDay)} <span className="ml-2 text-xs font-bold text-white/70">{c.archive.today}</span></span>
+          <SignInLink placement="minuto_archive" modeId="minuto" returnTo="/minuto" className="inline-flex h-9 items-center rounded-xl bg-brand-yellow px-4 text-xs font-black text-black hover:bg-brand-yellow-deep">{c.playToday}</SignInLink>
         </div>
       )}
       <ul className="mt-4 flex flex-col gap-2">
@@ -736,9 +736,9 @@ function Archive({ locale, days, lockedLiveDay, versions, today, current, curren
           const started = (d === current && currentState && !currentState.done) || unfinished.has(d);
           return (
             <li key={d}>
-              <button type="button" onClick={() => onOpen(d)} className={cn("flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-left hover:bg-white/10", d === current ? "border-brand-green-light bg-white/[0.08]" : "border-white/10 bg-white/[0.05]")}>
-                <span className="font-black" style={poppins}>#{puzzleNumber(d)} <span className="ml-2 text-xs font-bold text-white/55">{d === today ? c.archive.today : d}</span></span>
-                <span className={cn("text-sm font-bold", score !== undefined ? "text-brand-green-light" : "text-white/45")}>{score !== undefined ? c.archive.played(score) : started ? c.archive.inProgress : c.archive.notPlayed}</span>
+              <button type="button" onClick={() => onOpen(d)} className={cn("flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-left hover:bg-line/50", d === current ? "border-brand-green-light bg-line/50" : "border-line bg-line/30")}>
+                <span className="font-black" style={poppins}>#{puzzleNumber(d)} <span className="ml-2 text-xs font-bold text-white/70">{d === today ? c.archive.today : d}</span></span>
+                <span className={cn("text-sm font-bold", score !== undefined ? "text-brand-green-light" : "text-white/50")}>{score !== undefined ? c.archive.played(score) : started ? c.archive.inProgress : c.archive.notPlayed}</span>
               </button>
             </li>
           );

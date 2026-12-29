@@ -20,8 +20,6 @@ type TrueFalseQuestion = TrueFalseSession["questions"][number];
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: '0',
   lineHeight: 1,
 } as const;
 
@@ -209,7 +207,7 @@ export function TrueFalseGame({
   }
 
   return (
-    <div className={embedded ? "flex flex-col text-white" : "fixed inset-0 z-40 flex flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat text-white"}>
+    <div className={embedded ? "flex flex-col text-white" : "fixed inset-0 z-40 flex flex-col bg-surface-page-alt text-white"}>
       {/* Header + question + answers are ONE centred composition (the shared
           daily stage) so the counter/timer never floats away from the game. */}
       <DailyGameStage
@@ -240,7 +238,7 @@ export function TrueFalseGame({
           footer={
             !embedded && (
               <div className="mt-4 flex items-center justify-between text-sm" style={poppins}>
-                <span className="text-white/55">{copy.correctAnswers}</span>
+                <span className="text-white/70">{copy.correctAnswers}</span>
                 <span className="text-white">{correctCount}</span>
               </div>
             )
@@ -302,7 +300,7 @@ export function TrueFalseBoard({
     <div className="w-full">
     {/* Question card */}
     <div
-      className="flex items-center justify-center rounded-[24px] border border-white/10 bg-white/5 px-5 py-5 text-center text-white backdrop-blur-sm sm:px-6 sm:py-6"
+      className="flex items-center justify-center rounded-xl bg-line/30 px-5 py-5 text-center text-white backdrop-blur-sm sm:px-6 sm:py-6"
       style={{
         fontFamily: "'Poppins', sans-serif",
         fontWeight: 700,
@@ -316,13 +314,13 @@ export function TrueFalseBoard({
     {/* Timeout-only inline note (correct/wrong use the fly-in splash). */}
     {showResult && timedOut && (
       <div
-        className="mt-3 flex items-center justify-between gap-4 rounded-[16px] px-4 py-3"
+        className="mt-3 flex items-center justify-between gap-4 rounded-xl px-4 py-3"
         style={{
           ...poppins,
           fontSize: 'clamp(13px, 1.7vw, 20px)',
           backgroundColor: 'rgba(255,150,0,0.15)',
           border: '2px solid rgba(255,150,0,0.5)',
-          color: '#FF9600',
+          color: '#FDB301',
         }}
       >
         <span>{t('dailyGames.timesUp')}</span>
@@ -346,17 +344,16 @@ export function TrueFalseBoard({
             type="button"
             disabled={showResult || disabled}
             onClick={() => onAnswer(option.value)}
-            className="relative flex items-center justify-center overflow-hidden rounded-[16px] px-3 py-2 transition-shadow duration-150 min-h-[60px] sm:min-h-[78px] md:min-h-[94px]"
+            className="relative flex items-center justify-center overflow-hidden rounded-xl px-3 py-2 transition-shadow duration-150 min-h-[60px] sm:min-h-[78px] md:min-h-[94px]"
             style={{
               ...poppins,
               fontSize: 'clamp(14px, 2vw, 28px)',
-              textTransform: 'uppercase',
-              color: shouldShowWrong ? '#FB3101' : '#FFFFFF',
-              backgroundColor: shouldShowCorrect ? '#38B60E' : 'transparent',
+              color: shouldShowWrong ? '#FF6660' : '#FFFFFF',
+              backgroundColor: shouldShowCorrect ? '#4BC81E' : 'transparent',
               border: shouldShowCorrect
                 ? 'none'
                 : shouldShowWrong
-                  ? '2px solid #FB3101'
+                  ? '2px solid #FF6660'
                   : '2px solid #FFE500',
               boxShadow: shouldShowCorrect
                 ? '0 1.76px 6.334px 1.32px rgba(56,182,14,0.25)'

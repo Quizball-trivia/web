@@ -57,7 +57,7 @@ export function PackScene({ tier, name, entries: bought, started, still = false,
 
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ backgroundColor: ROOM }} data-reveal-step={step >= 0 ? slugOf(entries[step]!.line) : undefined}>
-      {Array.from({ length: 9 }, (_, i) => <span key={i} className="absolute inset-y-[-20%] w-[9%] -skew-x-12 bg-white/[0.025]" style={{ left: `${i * 14 - 8}%` }} aria-hidden />)}
+      {Array.from({ length: 9 }, (_, i) => <span key={i} className="absolute inset-y-[-20%] w-[9%] -skew-x-12 bg-line/30" style={{ left: `${i * 14 - 8}%` }} aria-hidden />)}
       {lit && (
         <motion.div key={step} className="absolute inset-x-[-10%] top-[24%] h-[34%]" style={{ backgroundColor: fill, borderBlock: edge ? `10px solid ${edge}` : undefined, skewY: -5, originX: step % 2 }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.3, delay: best ? 0 : 0.2, ease: SETTLE }} aria-hidden />
       )}
@@ -103,7 +103,7 @@ function CardFront({ entry, live }: { entry: RevealEntry; live: boolean }) {
   return (
     <div className="absolute inset-0 flex flex-col overflow-hidden rounded-[7%] border-[6px] [backface-visibility:hidden]" style={{ backgroundColor: "#101B3A", borderColor: edge ?? "#FFFFFF" }}>
       <div className="relative min-h-0 flex-1 overflow-hidden" style={{ backgroundColor: fill }}>
-        <span className="absolute inset-y-[-10%] left-[58%] w-[22%] -skew-x-12 bg-white/15" />
+        <span className="absolute inset-y-[-10%] left-[58%] w-[22%] -skew-x-12 bg-line/80" />
         <div className="absolute inset-2 grid place-items-center">{live && entry.line.kind !== "coins" && !isToxicLine(entry.line) ? <LinePreview line={entry.line} /> : <LineIcon line={entry.line} size={150} />}</div>
         {/* (A canvas of its own for a card that is up for a second would come too late: the recorded clip.) */}
         {isToxicLine(entry.line) && entry.line.kind !== "emoteSet" && entry.line.kind !== "coins" && <ToxicClip id={entry.line.itemId} play={live} className="absolute inset-0" />}
@@ -118,8 +118,8 @@ function CardFront({ entry, live }: { entry: RevealEntry; live: boolean }) {
         )}
       </div>
       <div className="flex min-h-[27%] flex-col items-center justify-center gap-1.5 px-2 py-2 text-center">
-        <span className="line-clamp-2 text-[19px] font-extrabold leading-tight">{name}</span>
-        {entry.line.kind !== "coins" && <span className="flex flex-wrap items-center justify-center gap-1.5 text-[12px] font-medium text-white/75">{kind}{!entry.line.unrated && <RarityChip rarity={entry.line.rarity} />}</span>}
+        <span className="line-clamp-2 text-xl font-extrabold leading-tight">{name}</span>
+        {entry.line.kind !== "coins" && <span className="flex flex-wrap items-center justify-center gap-1.5 text-xs font-medium text-white/70">{kind}{!entry.line.unrated && <RarityChip rarity={entry.line.rarity} />}</span>}
         {entry.convertedTo !== undefined && <OwnedChip text={t("store.rm.owned", { count: entry.convertedTo.toLocaleString() })} />}
       </div>
     </div>

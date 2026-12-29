@@ -31,7 +31,7 @@ export function JerseyShelf({ cards, className }: { cards: readonly { id: string
         <div className="-mt-2 mb-4 flex flex-wrap gap-1.5" role="group" aria-label={t("store.filter.label")}>
           {FILTERS.map(({ id, label }) => (
             <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)} data-jersey-filter={id}
-              className={cn("min-h-9 rounded-full px-3.5 font-poppins text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white", filter === id ? "bg-white text-black" : "bg-white/10 text-white hover:bg-white/20")}>
+              className={cn("min-h-9 rounded-full px-3.5 font-poppins text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white", filter === id ? "bg-white text-black" : "bg-line/50 text-white hover:bg-line/80")}>
               {t(label)}
             </button>
           ))}

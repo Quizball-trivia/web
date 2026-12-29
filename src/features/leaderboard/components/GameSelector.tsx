@@ -98,8 +98,8 @@ function GameStrip({ value, onChange, games }: GameSelectorProps & { games: read
               onClick={() => onChange(slug)}
               aria-label={name}
               className={cn(
-                "relative min-w-0 overflow-hidden rounded-[13px] font-poppins text-[11px] font-black uppercase leading-tight transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-[13px]",
-                on ? "ring-[3px] ring-brand-yellow ring-offset-[3px] ring-offset-black" : "hover:ring-2 hover:ring-white/60",
+                "relative min-w-0 overflow-hidden rounded-xl font-poppins text-xs font-black leading-tight transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-sm",
+                on ? "ring-[3px] ring-white ring-offset-[3px] ring-offset-black" : "hover:ring-2 hover:ring-white/60",
               )}
               style={{ backgroundColor: poster?.paper, color: poster?.ink }}
             >
@@ -136,13 +136,13 @@ export function GamePlayCta({ slug, soon = false }: { slug: string; soon?: boole
   return (
     <div
       // On phones it stays within the viewer slot's height (VIEWER_SLOT_CLASS), so the board below does not move.
-      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border-2 border-brand-green px-3 py-2.5 sm:flex-nowrap sm:gap-4 sm:px-4 sm:py-3.5"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border-2 border-line px-3 py-2.5 sm:flex-nowrap sm:gap-4 sm:px-4 sm:py-3.5"
       data-lb-play-cta={slug}
     >
-      <GameTile slug={slug} className="w-20 shrink-0 rounded-[10px] sm:w-28" />
+      <GameTile slug={slug} className="w-20 shrink-0 rounded-lg sm:w-28" />
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-black uppercase leading-tight text-white sm:text-base sm:tracking-wide">{title}</p>
-        <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white/55 max-sm:sr-only">
+        <p className="text-sm font-black leading-tight text-white sm:text-base">{title}</p>
+        <p className="mt-1 text-xs font-bold text-white/70 max-sm:sr-only">
           {soon ? t("leaderboard.soonTitle") : t("leaderboard.playToRankBody")}
         </p>
       </div>
@@ -151,7 +151,7 @@ export function GamePlayCta({ slug, soon = false }: { slug: string; soon?: boole
           href={href}
           aria-label={`${t("common.play")} ${gameName(slug)}`}
           data-lb-play
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg max-sm:w-full bg-brand-yellow px-3.5 py-2.5 text-[11px] font-black uppercase tracking-wide text-black transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg max-sm:w-full bg-brand-yellow px-3.5 py-2.5 text-xs font-black text-black transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
         >
           <Swords className="size-3.5" aria-hidden />
           {t("common.play")}

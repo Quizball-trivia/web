@@ -124,8 +124,8 @@ export function TenableScene({ items, mode, replay, onReplay }: SceneProps & { o
     <SceneCard game="Tenable" tagline="A list board: the tower is the stand, the list-end card is the stage" translation={TENABLE_TRANSLATION} onReplay={onReplay} testId="tenable">
       <div ref={setBox} className="absolute inset-0 flex flex-col gap-2 px-3 pb-3 pt-3">
         <header className="flex items-center gap-3">
-          <Brand words={["Football", "Tenable"]} className="flex-1 text-[13px]" />
-          <span className="text-[11px] font-black text-white/70">LIST 2/3</span>
+          <Brand words={["Football", "Tenable"]} className="flex-1 text-sm" />
+          <span className="text-xs font-black text-white/70">LIST 2/3</span>
         </header>
         <div className="flex gap-2">
           <SeatCard name={YOU.name} avatar={YOU.look} tone="you" active={!ended} score={ended ? 34 : 17} marks={<Lives lives={2} max={2} label="2 lives" small />} />
@@ -135,10 +135,10 @@ export function TenableScene({ items, mode, replay, onReplay }: SceneProps & { o
           <div key="list-end" className="h-[150px] shrink-0 rounded-3xl bg-brand-blue px-3 pb-2 pt-2" data-tenable-list-end>
             <div className="flex items-center">
               <p className="flex-1 text-lg font-black" style={{ fontFamily: "'Poppins', sans-serif" }}>List complete</p>
-              <span className="text-[11px] font-black text-white/70">LIST 2/3</span>
+              <span className="text-xs font-black text-white/70">LIST 2/3</span>
             </div>
             <div className="mt-1.5 grid grid-cols-[1.35fr_1fr] gap-2">
-              <div className="relative h-[80px] overflow-hidden rounded-2xl bg-white/15">
+              <div className="relative h-[80px] overflow-hidden rounded-2xl bg-line/80">
                 <div ref={tile} className="absolute inset-0" style={{ opacity: 0 }} aria-hidden>
                   <TifoPatch sig={sig} cols={COLS} rows={13} gap={false} className="size-full" />
                   <div className="absolute inset-0 bg-gradient-to-r from-black/10 via-black/30 to-black/70" />
@@ -147,23 +147,23 @@ export function TenableScene({ items, mode, replay, onReplay }: SceneProps & { o
                   <LockerRig customization={YOU.look} ball={items.ball} onRig={onRig} rest={rest} shadow={false} />
                 </div>
                 <div className="absolute inset-y-0 right-2 flex flex-col items-end justify-center text-right">
-                  <p className="text-xs font-bold text-white/85">You</p>
+                  <p className="text-xs font-bold text-white">You</p>
                   <p className="text-2xl font-black" style={{ fontFamily: "'Poppins', sans-serif" }}>+17</p>
                 </div>
                 <div ref={chip} className="pointer-events-none absolute left-1.5 top-1.5" style={{ opacity: 0 }}><MoveChip id={items.celebration} /></div>
               </div>
-              <div className="flex flex-col items-center justify-center rounded-2xl bg-white/15">
-                <p className="truncate text-xs font-bold text-white/85">{RIVAL.name}</p>
+              <div className="flex flex-col items-center justify-center rounded-2xl bg-line/80">
+                <p className="truncate text-xs font-bold text-white">{RIVAL.name}</p>
                 <p className="text-2xl font-black" style={{ fontFamily: "'Poppins', sans-serif" }}>+4</p>
               </div>
             </div>
-            <p className="mt-1.5 text-[12px] font-semibold text-white/80">34 – 16 · Next list coming…</p>
+            <p className="mt-1.5 text-xs font-semibold text-white/70">34 – 16 · Next list coming…</p>
           </div>
         ) : (
           <div key="count-in" className="flex h-[150px] shrink-0 flex-col justify-center rounded-3xl bg-brand-green px-4 text-black">
-            <p className="text-[11px] font-black uppercase tracking-wide">List 2 · you start</p>
+            <p className="text-xs font-black">List 2 · you start</p>
             <p className="text-4xl font-black" style={{ fontFamily: "'Poppins', sans-serif" }}><span ref={countIn}>3</span></p>
-            <p className="text-[11px] font-bold text-black/70">Get ready…</p>
+            <p className="text-xs font-bold text-black/70">Get ready…</p>
           </div>
         )}
         <div ref={towerRef} className="relative">

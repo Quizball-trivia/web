@@ -5,13 +5,13 @@ import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballS
 import { TIER_COLOR } from "./ChestContents";
 import { CountryFlag } from "@/components/CountryFlag";
 import { EmoteBubble } from "@/features/emotes/EmoteBubble";
-import { TOXIC, clipOf } from "@/features/store/toxic/catalog";
+import { TOXIC_ART, clipOf } from "@/features/store/toxic/catalog";
 import { ROOM, ballOf, shirtOf } from "./openings/shared";
 import { usePackLook } from "./packLook";
 import type { ChestLine, ChestTier } from "./realMoney";
 
 /** Gold on brown reads cheap in foil: the Season Set's is gold on navy. */
-export const FOIL: Record<ChestTier, { main: string; deep: string }> = { starter_kit: TIER_COLOR.starter_kit, season_set: { main: TIER_COLOR.season_set.main, deep: "#16214A" }, fan_kit: TIER_COLOR.fan_kit, toxic_cards: { main: TOXIC.main, deep: TOXIC.deep } };
+export const FOIL: Record<ChestTier, { main: string; deep: string }> = { starter_kit: TIER_COLOR.starter_kit, season_set: { main: TIER_COLOR.season_set.main, deep: "#16214A" }, fan_kit: TIER_COLOR.fan_kit, toxic_cards: { main: TOXIC_ART.main, deep: TOXIC_ART.deep } };
 
 /** The ripped edge under the top seal: x, y in percent of the pack. */
 const TORN = [0, 10.6, 6, 9.2, 13, 11.4, 21, 9, 29, 11, 37, 9.4, 45, 11.6, 53, 9.1, 61, 11.2, 69, 9.3, 77, 11.5, 85, 9.4, 93, 11.1, 100, 9.6];
@@ -47,7 +47,7 @@ export function PackFront({ tier, name, lines, style, children }: { tier: ChestT
       {look?.flag && <CountryFlag code={look.flag} className="absolute left-[8%] top-[56%] -rotate-6 rounded-[1.5cqw] text-[21cqw] shadow-md" style={{ position: "absolute", backgroundSize: "cover" }} />}
       {/* eslint-disable-next-line @next/next/no-img-element -- a small static crest. */}
       {look?.crest && <img src={look.crest} alt="" draggable={false} className="absolute right-[7%] top-[49%] h-[23%] rotate-6 object-contain" />}
-      <span className="absolute inset-x-0 bottom-[6%] grid h-[20%] place-items-center px-[5%] text-center text-[10.5cqw] font-extrabold uppercase leading-[1.1] text-white" style={{ backgroundColor: ROOM }}>{name}</span>
+      <span className="absolute inset-x-0 bottom-[6%] grid h-[20%] place-items-center px-[5%] text-center text-[10.5cqw] font-extrabold leading-[1.1] text-white" style={{ backgroundColor: ROOM }}>{name}</span>
       {children}
     </span>
   );

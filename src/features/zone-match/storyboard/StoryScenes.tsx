@@ -124,7 +124,7 @@ function FixtureNote({ show }: { show: boolean }) {
   // Game Studio always runs on invented categories.
   const inStudio = useInStudio();
   if (!show || inStudio) return null;
-  return <div className="pointer-events-none fixed left-2 top-2 z-[200] rounded-full bg-brand-red px-2 py-0.5 font-poppins text-[10px] font-bold uppercase text-white">Pool unavailable · invented categories</div>;
+  return <div className="pointer-events-none fixed left-2 top-2 z-[200] rounded-full bg-brand-red px-2 py-0.5 font-poppins text-xs font-bold text-play-ink">Pool unavailable · invented categories</div>;
 }
 
 /** A room scene played from the pool's categories (the reveals), once they are read. */

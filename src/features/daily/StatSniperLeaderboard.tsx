@@ -46,30 +46,30 @@ export function StatSniperLeaderboard({ refreshKey = 0, fetcher = getStatSniperL
 
   return (
     <aside className={cn("w-full", className)}>
-      <h3 className="mb-2 text-center font-fun text-[13px] font-black uppercase tracking-[0.12em] text-white md:text-left" style={poppins}>
+      <h3 className="mb-2 text-center font-fun text-sm font-black text-white md:text-left" style={poppins}>
         {board?.challengeDay === "sample" ? t("statSniper.sampleBoard") : t("statSniper.leaderboard")}
       </h3>
-      <div className="grid grid-cols-12 gap-2 px-3 pb-2 text-[10px] font-fun font-black uppercase tracking-[0.18em] text-white/45">
+      <div className="grid grid-cols-12 gap-2 px-3 pb-2 text-xs font-fun font-black text-white/50">
         <div className="col-span-3 text-center">{t("leaderboard.colRank")}</div>
         <div className="col-span-6 text-left">{t("leaderboard.colPlayer")}</div>
         <div className="col-span-3 text-center">{t("statSniper.accuracy")}</div>
       </div>
-      <div className="overflow-hidden rounded-[10px] border-2" style={{ borderColor: "#38B60E" }}>
+      <div className="overflow-hidden rounded-lg border-2" style={{ borderColor: "#4BC81E" }}>
         {board && board.entries.length === 0 && (
-          <p className="px-3 py-4 text-center text-xs text-white/55" style={poppins}>{t("statSniper.empty")}</p>
+          <p className="px-3 py-4 text-center text-xs text-white/70" style={poppins}>{t("statSniper.empty")}</p>
         )}
         {!board && failed && (
-          <p role="status" className="px-3 py-4 text-center text-xs text-white/55" style={poppins}>{t("statSniper.unavailable")}</p>
+          <p role="status" className="px-3 py-4 text-center text-xs text-white/70" style={poppins}>{t("statSniper.unavailable")}</p>
         )}
         <div className="divide-y divide-brand-green/25">
           {board?.entries.map((entry) => {
             const mine = entry.userId === player?.id;
             return (
-              <div key={entry.userId} className={cn("grid grid-cols-12 items-center gap-2 px-3 py-2.5", mine ? "bg-brand-green" : "hover:bg-white/[0.03]")}>
+              <div key={entry.userId} className={cn("grid grid-cols-12 items-center gap-2 px-3 py-2.5", mine ? "bg-raised" : "hover:bg-line/30")}>
                 <div className="col-span-3 text-center text-lg font-black tabular-nums text-white" style={poppins}>#{entry.rank}</div>
                 <div className="col-span-6 flex min-w-0 items-center gap-2">
                   {SEASON_3_ENABLED ? <TierFrameAvatar leaderboard tier="Academy" avatarCustomization={(entry.avatarCustomization ?? {}) as AvatarCustomization} countryCode={entry.country} ballId={entry.ballId} size="sm" /> : <AvatarDisplay customization={(entry.avatarCustomization ?? {}) as AvatarCustomization} size="xs" countryCode={entry.country} />}
-                  <span className="truncate font-fun text-sm font-black uppercase text-white">{mine ? t("statSniper.you") : entry.username}</span>
+                  <span className="truncate font-fun text-sm font-black text-white">{mine ? t("statSniper.you") : entry.username}</span>
                 </div>
                 <div className="col-span-3 text-center text-sm font-black tabular-nums text-white" style={poppins}>{entry.score}%</div>
               </div>
@@ -78,7 +78,7 @@ export function StatSniperLeaderboard({ refreshKey = 0, fetcher = getStatSniperL
         </div>
       </div>
       {board?.me && (
-        <p className="mt-2 text-center text-[11px] font-semibold text-white/55 md:text-left" style={poppins}>
+        <p className="mt-2 text-center text-xs font-semibold text-white/70 md:text-left" style={poppins}>
           {t("statSniper.yourRank", { rank: String(board.me.rank), total: String(board.me.total) })}
         </p>
       )}

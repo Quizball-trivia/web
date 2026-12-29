@@ -98,7 +98,7 @@ export function PaniniMoment({ onClose, forcePreview = false }: { onClose: () =>
           )}
         </AnimatePresence>
         {steps.length > 1 && (
-          <div className="mt-4 text-center font-poppins text-[12px] font-bold tabular-nums text-white/45" data-panini-step>{index + 1} / {steps.length}</div>
+          <div className="mt-4 text-center font-poppins text-xs font-bold tabular-nums text-white/50" data-panini-step>{index + 1} / {steps.length}</div>
         )}
       </MomentShell>
       {opening && <PackOpening key={opening.id} grant={opening} onClose={() => { setOpening(null); next(); }} />}
@@ -134,9 +134,9 @@ function CardStep({ grant, views, preview, onNext, spares, swapCost }: { grant: 
   const d = reduce ? 0 : 1;
   return (
     <motion.div className="flex w-full max-w-[360px] flex-col items-center text-center" exit={reduce ? undefined : { opacity: 0, y: -20 }} data-panini-card={view.id}>
-      <motion.div className="text-[12px] font-extrabold uppercase tracking-[0.18em] text-brand-yellow"
+      <motion.div className="text-xs font-extrabold text-brand-yellow"
         initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 * d }}>
-        {grant.detail.firstWin ? t("stickers.firstWinTitle") : t("stickers.dropTitle")}{preview && <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 text-[10px] tracking-[0.1em] text-white/70">Preview</span>}
+        {grant.detail.firstWin ? t("stickers.firstWinTitle") : t("stickers.dropTitle")}{preview && <span className="ml-2 rounded-full bg-line/50 px-2 py-0.5 text-xs text-white/70">Preview</span>}
       </motion.div>
       <motion.div className="relative mt-5 aspect-[3/4] w-[min(64vw,250px)]" style={{ perspective: 900 }}
         initial={reduce ? false : { y: "-80vh", rotate: -24, scale: 1.15 }} animate={{ y: 0, rotate: 0, scale: 1 }}
@@ -147,17 +147,17 @@ function CardStep({ grant, views, preview, onNext, spares, swapCost }: { grant: 
           <div className="absolute inset-0" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}><StickerBack /></div>
         </motion.div>
         <motion.span className={c.isNew
-          ? "absolute -right-3 -top-3 rounded-full bg-brand-yellow px-3 py-1 text-[13px] font-extrabold uppercase text-black"
-          : "absolute -right-3 -top-3 rounded-full bg-white px-3 py-1 text-[13px] font-extrabold uppercase text-[#0B1220]"}
+          ? "absolute -right-3 -top-3 rounded-full bg-brand-yellow px-3 py-1 text-sm font-extrabold text-black"
+          : "absolute -right-3 -top-3 rounded-full bg-white px-3 py-1 text-sm font-extrabold text-[#0B1220]"}
           initial={reduce ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1.75 * d, type: "spring", stiffness: 420, damping: 14 }} data-panini-tag={c.isNew ? "new" : "spare"}>
           {c.isNew ? t("stickers.tagNew") : t("stickers.tagSpare")}
         </motion.span>
       </motion.div>
       <motion.div className="mt-5" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 * d }}>
-        <div className="text-[20px] font-extrabold leading-tight">{localName(view.name, locale)}</div>
-        <div className="mt-1 text-[12px] font-bold uppercase tracking-[0.12em] text-white/55">{view.code} · {localName(view.pageName, locale)}</div>
+        <div className="text-xl font-extrabold leading-tight">{localName(view.name, locale)}</div>
+        <div className="mt-1 text-xs font-bold text-white/70">{view.code} · {localName(view.pageName, locale)}</div>
         {!c.isNew && spares !== null && swapCost !== null && (
-          <p className="mx-auto mt-3 max-w-[300px] rounded-[12px] bg-white/[0.06] px-3 py-2 text-[13px] font-semibold leading-snug text-white/80" data-spare-line>
+          <p className="mx-auto mt-3 max-w-[300px] rounded-xl bg-line/30 px-3 py-2 text-sm font-semibold leading-snug text-white/70" data-spare-line>
             {spares >= swapCost
               ? t("stickers.spareReady", { count: String(spares), cost: String(swapCost) })
               : t("stickers.spareProgress", { count: String(spares), cost: String(swapCost) })}
@@ -166,10 +166,10 @@ function CardStep({ grant, views, preview, onNext, spares, swapCost }: { grant: 
       </motion.div>
       <motion.div className="mt-6 flex w-full flex-col items-center gap-3" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.9 * d }}>
         <button ref={button} type="button" onClick={onNext} data-panini-next
-          className="h-12 w-full max-w-[280px] rounded-[14px] bg-brand-yellow text-[15px] font-extrabold uppercase text-black hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+          className="h-12 w-full max-w-[280px] rounded-xl bg-brand-yellow text-base font-extrabold text-black hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
           {t("stickers.continue")}
         </button>
-        <Link href="/stickers" className="text-[13px] font-semibold text-white/65 underline-offset-4 hover:text-white hover:underline">{t("stickers.openAlbum")}</Link>
+        <Link href="/stickers" className="text-sm font-semibold text-white/70 underline-offset-4 hover:text-white hover:underline">{t("stickers.openAlbum")}</Link>
       </motion.div>
     </motion.div>
   );
@@ -186,8 +186,8 @@ function PackStep({ grant, onOpen, onLater }: { grant: StickerGrant; onOpen: () 
   const d = reduce ? 0 : 1;
   return (
     <motion.div className="flex w-full max-w-[360px] flex-col items-center text-center" exit={reduce ? undefined : { opacity: 0, y: -20 }} data-panini-pack={grant.source}>
-      <div className="text-[12px] font-extrabold uppercase tracking-[0.18em] text-brand-yellow">{t("stickers.packEarned")}</div>
-      <div className="mt-1 text-[20px] font-extrabold">{why}</div>
+      <div className="text-xs font-extrabold text-brand-yellow">{t("stickers.packEarned")}</div>
+      <div className="mt-1 text-xl font-extrabold">{why}</div>
       <motion.div className="mt-6 w-[min(44vw,170px)]"
         initial={reduce ? false : { y: "-80vh", rotate: 18 }} animate={{ y: 0, rotate: [18, 18, -6, 4, 0] }}
         transition={{ delay: 0.2 * d, duration: 1.1 * d || 0.01, times: [0, 0.55, 0.72, 0.86, 1], y: { delay: 0.2 * d, type: "spring", stiffness: 140, damping: 15 } }}>
@@ -195,10 +195,10 @@ function PackStep({ grant, onOpen, onLater }: { grant: StickerGrant; onOpen: () 
       </motion.div>
       <motion.div className="mt-7 flex w-full flex-col items-center gap-3" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 * d }}>
         <button ref={button} type="button" onClick={onOpen} data-panini-open
-          className="h-12 w-full max-w-[280px] rounded-[14px] bg-brand-yellow text-[15px] font-extrabold uppercase text-black hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+          className="h-12 w-full max-w-[280px] rounded-xl bg-brand-yellow text-base font-extrabold text-black hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
           {t("stickers.openNow")}
         </button>
-        <button type="button" onClick={onLater} data-panini-later className="text-[13px] font-semibold text-white/65 underline-offset-4 hover:text-white hover:underline">
+        <button type="button" onClick={onLater} data-panini-later className="text-sm font-semibold text-white/70 underline-offset-4 hover:text-white hover:underline">
           {t("stickers.later")}
         </button>
       </motion.div>

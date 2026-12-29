@@ -15,19 +15,19 @@ export function DealBadge({ paid, value }: { paid: number; value: number }) {
   let bg: string;
   if (ratio < 0.7) {
     label = t('auctionGame.steal');
-    bg = '#1645FF'; // brand blue
+    bg = '#0643FB'; // brand blue
   } else if (ratio < 0.95) {
     label = t('auctionGame.bargain');
-    bg = '#58CC02';
+    bg = '#4BC81E';
   } else if (ratio <= 1.15) {
     label = t('auctionGame.fairDeal');
-    bg = '#FF9600'; // orange
+    bg = '#FDB301'; // orange
   } else if (ratio <= 1.4) {
     label = t('auctionGame.overpaid');
     bg = '#FF6C0A';
   } else {
     label = t('auctionGame.robbery');
-    bg = '#FF4B4B'; // red
+    bg = '#FF6660'; // red
   }
 
   return (
@@ -36,7 +36,7 @@ export function DealBadge({ paid, value }: { paid: number; value: number }) {
         from={-220}
         landingRotate={5}
         style={{ backgroundColor: bg }}
-        className="whitespace-nowrap rounded-lg px-3 py-1 font-poppins text-xs font-black uppercase tracking-wide text-white shadow-[0_4px_14px_rgba(0,0,0,0.5)]"
+        className="whitespace-nowrap rounded-lg px-3 py-1 font-poppins text-xs font-black text-white"
       >
         {label}
       </DropInBadge>

@@ -449,13 +449,13 @@ function MatchBall({ progress, phase, finish, saveStyle, actionStyle, tackleCloc
 function ZoneCardRail({ progress, labels }: { progress: number; labels: RoadPitchState['labels'] }) {
   const t = useMiniT();
   const start = Math.max(0, Math.min(progress - 1, MULTIPLIERS.length - 4));
-  return <ol aria-label={t('Zone multipliers')} className="relative z-10 mx-3 my-3 flex gap-1.5 rounded-2xl border border-white/20 bg-brand-blue p-1.5 backdrop-blur-md sm:absolute sm:bottom-3 sm:inset-x-auto sm:mx-0 sm:my-0 sm:left-1/2 sm:w-[min(620px,85%)] sm:-translate-x-1/2 sm:gap-2 sm:p-2">
+  return <ol aria-label={t('Zone multipliers')} className="relative z-10 mx-3 my-3 flex gap-1.5 rounded-2xl bg-raised p-1.5 backdrop-blur-md sm:absolute sm:bottom-3 sm:inset-x-auto sm:mx-0 sm:my-0 sm:left-1/2 sm:w-[min(620px,85%)] sm:-translate-x-1/2 sm:gap-2 sm:p-2">
     {MULTIPLIERS.slice(start, start + 4).map((multiplier, offset) => {
       const index = start + offset, cleared = index < progress, active = index === progress;
-      return <li key={index} aria-current={active ? 'step' : undefined} className={`min-w-0 flex-1 rounded-xl px-2 py-2 sm:px-4 ${active ? 'bg-brand-yellow text-black' : 'text-white'}`}>
-        <div className={`mb-1 flex items-center justify-between text-[8px] font-semibold uppercase tracking-wider sm:text-[10px] ${active ? 'text-black/70' : 'text-white/80'}`}><span>{t('Zone')} {String(index + 1).padStart(2, '0')}</span>{cleared && <span aria-label={labels.safe}>✓</span>}</div>
+      return <li key={index} aria-current={active ? 'step' : undefined} className={`min-w-0 flex-1 rounded-xl px-2 py-2 sm:px-4 ${active ? 'bg-white text-black' : 'text-white'}`}>
+        <div className={`mb-1 flex items-center justify-between text-xs font-semibold sm:text-xs ${active ? 'text-black/70' : 'text-white/70'}`}><span>{t('Zone')} {String(index + 1).padStart(2, '0')}</span>{cleared && <span aria-label={labels.safe}>✓</span>}</div>
         <div className="font-poppins text-base font-bold leading-none tabular-nums sm:text-xl">{multiplier.toFixed(2)}<span className="ml-0.5 text-xs opacity-60">×</span></div>
-        {active && <div className="mt-1 hidden truncate text-[8px] font-semibold uppercase tracking-wider sm:block">{index === FINAL_ZONE ? t('Goalkeeper') : labels.target}</div>}
+        {active && <div className="mt-1 hidden truncate text-xs font-semibold sm:block">{index === FINAL_ZONE ? t('Goalkeeper') : labels.target}</div>}
       </li>;
     })}
   </ol>;
@@ -561,7 +561,7 @@ function RoadScene({ progress, phase, actionStyle }: Omit<RoadPitchState, 'label
 export function RoadToGoalPitch({ progress, phase, labels, onFailure, actionStyle = 'power', zoomSafe = false }: RoadToGoalPitchProps) {
   const { t: tGame } = useLocale();
   return (
-    <div className="relative w-full overflow-hidden rounded-[16px] border border-white/10 bg-game-pitch-edge shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_36px_rgba(0,0,0,0.3)] sm:rounded-[20px] lg:rounded-[26px] lg:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_60px_rgba(0,0,0,0.32)]">
+    <div className="relative w-full overflow-hidden rounded-xl border border-line bg-game-pitch-edge sm:rounded-xl lg:rounded-xl">
       <div className="relative aspect-[4/3] sm:aspect-[16/9]">
       <CanvasFailureBoundary onFailure={onFailure}>
         <Canvas resize={zoomSafe ? { offsetSize: true } : undefined} dpr={[1, 1.6]} shadows={{ type: THREE.PCFShadowMap }} camera={{ position: [-0.6, 4.9, 12.2], fov: 40, near: 0.1, far: 80 }} gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }} onCreated={({ camera }) => camera.lookAt(0, 2.05, 0)}>
@@ -569,8 +569,8 @@ export function RoadToGoalPitch({ progress, phase, labels, onFailure, actionStyl
         </Canvas>
       </CanvasFailureBoundary>
       <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-center justify-between sm:inset-x-5 sm:top-4">
-        <div className="flex items-center gap-3"><Image src="/assets/brand/quizball-logo.webp" alt="Quizball" width={179} height={148} className="h-8 w-auto" /><span className="hidden h-7 w-px bg-white/20 sm:block" /><span className="font-poppins text-xs font-semibold text-white sm:text-sm">{tGame("play.roadToGoalTitle")}</span></div>
-        <span className="rounded-full border border-white/15 bg-game-pitch-sky/75 px-3 py-1.5 text-[10px] font-semibold tabular-nums text-slate-200">{Math.min(progress + 1, MULTIPLIERS.length)} / {MULTIPLIERS.length}</span>
+        <div className="flex items-center gap-3"><Image src="/assets/brand/quizball-logo.webp" alt="Quizball" width={179} height={148} className="h-8 w-auto" /><span className="hidden h-7 w-px bg-line/80 sm:block" /><span className="font-poppins text-xs font-semibold text-white sm:text-sm">{tGame("play.roadToGoalTitle")}</span></div>
+        <span className="rounded-full border border-line bg-game-pitch-sky/75 px-3 py-1.5 text-xs font-semibold tabular-nums text-slate-200">{Math.min(progress + 1, MULTIPLIERS.length)} / {MULTIPLIERS.length}</span>
       </div>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-game-pitch-shade/65 to-transparent sm:h-12 lg:h-16" />
       </div>

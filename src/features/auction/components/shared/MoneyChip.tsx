@@ -16,7 +16,7 @@ export function MoneyChip({
     <div
       className={cn(
         'shrink-0 bg-black/85 font-poppins font-black tabular-nums text-brand-yellow',
-        size === 'lg' ? 'rounded-[10px] px-4 py-1.5 text-2xl' : 'rounded-lg px-3 py-1.5 text-xl',
+        size === 'lg' ? 'rounded-lg px-4 py-1.5 text-2xl' : 'rounded-lg px-3 py-1.5 text-xl',
         className,
       )}
     >

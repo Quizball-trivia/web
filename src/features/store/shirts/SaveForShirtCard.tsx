@@ -93,11 +93,11 @@ export function SaveForShirtCard({ userId, paying, seen, className }: { userId: 
   };
 
   const more = (
-    <div className="mt-2.5 rounded-[20px] bg-white/[0.07] p-3" data-shirt-more>
+    <div className="mt-2.5 rounded-xl bg-line/50 p-3" data-shirt-more>
       <div className="flex items-center justify-between gap-3 ps-1">
-        <h3 className="min-w-0 text-[15px] font-semibold leading-tight">{t("store.shirt.more")}</h3>
+        <h3 className="min-w-0 text-base font-semibold leading-tight">{t("store.shirt.more")}</h3>
         <Link href="/store" prefetch={false} onClick={() => markStoreSource("shirt_goal")} data-shirt-store
-          className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-brand-blue px-4 text-[14px] font-semibold text-white transition-colors hover:bg-brand-blue/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+          className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl bg-raised px-4 text-sm font-bold text-white transition-colors hover:bg-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
           <ShoppingBag size={16} aria-hidden />{t("playProfile.store")}
         </Link>
       </div>
@@ -105,10 +105,10 @@ export function SaveForShirtCard({ userId, paying, seen, className }: { userId: 
         <div className="mt-2.5 grid grid-cols-4 gap-2">
           {others.map((item) => (
             <button key={item.slug} type="button" onClick={() => setOther(item)} aria-label={`${translatePartName(item.part.name, t)}, ${n(item.price)}`} data-shirt-other={item.slug}
-              className="flex min-w-0 flex-col items-center gap-1.5 rounded-[14px] bg-white/90 px-1 py-2.5 text-black transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl bg-white/90 px-1 py-2.5 text-black transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
               {/* eslint-disable-next-line @next/next/no-img-element -- small static art */}
               <img src={item.part.asset} alt="" className="h-11 w-full object-contain px-1.5" />
-              <span className="flex items-center gap-1 text-[12px] font-semibold tabular-nums"><CoinIcon size={14} />{n(item.price)}</span>
+              <span className="flex items-center gap-1 text-xs font-semibold tabular-nums"><CoinIcon size={14} />{n(item.price)}</span>
             </button>
           ))}
         </div>
@@ -127,17 +127,17 @@ export function SaveForShirtCard({ userId, paying, seen, className }: { userId: 
   );
   const strip = (
     <button type="button" onClick={() => setOpen(true)} data-shirt-strip={shirt.slug}
-      className={cn("flex w-full items-center gap-3 rounded-[20px] bg-brand-blue py-2 pe-3 ps-2.5 text-start font-poppins text-white transition-colors hover:bg-brand-blue/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white", className)}>
+      className={cn("flex w-full items-center gap-3 rounded-xl bg-raised py-2 pe-3 ps-2.5 text-start font-poppins text-white transition-colors hover:bg-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- small static art */}
       <img src={shirt.part.asset} alt="" className="size-14 shrink-0 object-contain" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-bold leading-tight">{name}</span>
+        <span className="block truncate text-base font-bold leading-tight">{name}</span>
         <span className="mt-1.5 flex items-center gap-2.5">
           {!enough && bar("h-3 min-w-0 flex-1")}
-          <span className="flex shrink-0 items-center gap-1 text-[13px] font-semibold tabular-nums"><CoinIcon size={14} />{enough ? n(price) : `${n(coins)} / ${n(price)}`}</span>
+          <span className="flex shrink-0 items-center gap-1 text-sm font-semibold tabular-nums"><CoinIcon size={14} />{enough ? n(price) : `${n(coins)} / ${n(price)}`}</span>
         </span>
       </span>
-      {enough ? <span className="shrink-0 rounded-full bg-brand-yellow px-3.5 py-2 text-[14px] font-bold text-black" data-shirt-ready>{t("store.shirt.get")}</span> : <ChevronRight size={20} aria-hidden className="shrink-0 rtl:rotate-180" />}
+      {enough ? <span className="shrink-0 rounded-full bg-brand-yellow px-3.5 py-2 text-sm font-bold text-black" data-shirt-ready>{t("store.shirt.get")}</span> : <ChevronRight size={20} aria-hidden className="shrink-0 rtl:rotate-180" />}
     </button>
   );
   const inWindow = (content: ReactNode) => (
@@ -145,7 +145,7 @@ export function SaveForShirtCard({ userId, paying, seen, className }: { userId: 
       {strip}
       {/* One window at a time: this one is back when the purchase closes. */}
       <Dialog open={open && !buying && !other} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[24px] border-0 bg-surface-page-alt p-3 pt-12 text-white sm:max-w-md">
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border-0 bg-surface-page-alt p-3 pt-12 text-white sm:max-w-md">
           <DialogTitle className="sr-only">{t("store.shirt.savingFor")}</DialogTitle>
           {content}
         </DialogContent>
@@ -161,16 +161,16 @@ export function SaveForShirtCard({ userId, paying, seen, className }: { userId: 
     const options = !near.some((option) => option.slug === slug) ? [shirt, ...near.slice(0, PICKS - 1)] : near;
     return inWindow(
       <section ref={root} tabIndex={-1} className="w-full font-poppins text-white outline-none" data-shirt-goal="pick">
-        <div className="rounded-[20px] bg-brand-blue p-4">
-        <h3 className="text-center text-[17px] font-bold leading-tight">{t("store.shirt.pick")}</h3>
+        <div className="rounded-xl bg-surface p-4">
+        <h3 className="text-center text-base font-bold leading-tight">{t("store.shirt.pick")}</h3>
         <div className="mt-3 grid grid-cols-4 gap-2">
           {options.map((option) => (
             <button key={option.slug} type="button" onClick={() => pick(option)} aria-label={`${translatePartName(option.part.name, t)}, ${n(option.price)}`} data-shirt-pick={option.slug}
               aria-pressed={option.slug === slug}
-              className="flex min-w-0 flex-col items-center gap-1.5 rounded-[14px] bg-black/20 px-1 aria-pressed:ring-2 aria-pressed:ring-brand-yellow py-2.5 transition-colors hover:bg-black/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl bg-black/20 px-1 aria-pressed:ring-2 aria-pressed:ring-brand-yellow py-2.5 transition-colors hover:bg-black/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
               {/* eslint-disable-next-line @next/next/no-img-element -- small static art */}
               <img src={option.part.asset} alt="" className="h-14 w-full object-contain sm:h-16" />
-              <span className="flex items-center gap-1 text-[12px] font-semibold tabular-nums"><CoinIcon size={14} />{n(option.price)}</span>
+              <span className="flex items-center gap-1 text-xs font-semibold tabular-nums"><CoinIcon size={14} />{n(option.price)}</span>
             </button>
           ))}
         </div>
@@ -182,27 +182,27 @@ export function SaveForShirtCard({ userId, paying, seen, className }: { userId: 
 
   return inWindow(
     <section ref={root} tabIndex={-1} className="w-full font-poppins text-white outline-none" data-shirt-goal={shirt.slug}>
-      <div className="rounded-[20px] bg-brand-blue p-4">
+      <div className="rounded-xl bg-surface p-4">
         <div className="flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- small static art */}
           <img src={shirt.part.asset} alt="" className="size-20 shrink-0 object-contain" />
           <div className="min-w-0 flex-1 text-start">
-            <div className="flex items-center justify-between gap-2 text-[13px]">
-              <span className="font-medium text-white/85">{t("store.shirt.savingFor")}</span>
-              <button type="button" onClick={() => show(true)} className="-my-2 min-h-11 shrink-0 px-1 font-semibold text-white/85 underline-offset-4 hover:underline" data-shirt-change>{t("common.change")}</button>
+            <div className="flex items-center justify-between gap-2 text-sm">
+              <span className="font-medium text-white">{t("store.shirt.savingFor")}</span>
+              <button type="button" onClick={() => show(true)} className="-my-2 min-h-11 shrink-0 px-1 font-semibold text-white underline-offset-4 hover:underline" data-shirt-change>{t("common.change")}</button>
             </div>
-            <div className="text-[18px] font-bold leading-tight [overflow-wrap:anywhere]">{name}</div>
+            <div className="text-xl font-bold leading-tight [overflow-wrap:anywhere]">{name}</div>
           </div>
         </div>
         {bar("mt-3 h-3.5")}
-        <div className="mt-2 flex items-center justify-between text-[14px] font-semibold">
+        <div className="mt-2 flex items-center justify-between text-sm font-semibold">
           <span className="flex items-center gap-1.5"><CoinIcon size={16} /><span className="tabular-nums">{n(coins)}</span></span>
           <span className="tabular-nums">{n(price)}</span>
         </div>
       </div>
       <div className="mt-2.5">
         {enough ? (
-          <button type="button" onClick={() => setBuying(shirt)} data-shirt-get className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[16px] bg-brand-yellow px-4 text-[17px] font-bold text-black">
+          <button type="button" onClick={() => setBuying(shirt)} data-shirt-get className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-brand-yellow px-4 text-base font-bold text-black">
             {t("store.shirt.get")}<CoinIcon size={20} /><span className="tabular-nums">{n(price)}</span>
           </button>
         ) : settled && !buying && (

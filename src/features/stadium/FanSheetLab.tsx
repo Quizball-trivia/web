@@ -23,7 +23,7 @@ export function FanSheetLab() {
         <figure key={f.name}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <a href={f.url} download={`${f.name}.webp`} data-sheet={f.name}><img src={f.url} alt="" className="max-w-full bg-black/40" /></a>
-          <figcaption className="mt-1 text-[14px]">{f.name}, {f.kb} KB</figcaption>
+          <figcaption className="mt-1 text-sm">{f.name}, {f.kb} KB</figcaption>
         </figure>
       ))}
     </main>

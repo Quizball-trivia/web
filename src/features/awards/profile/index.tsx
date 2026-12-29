@@ -29,10 +29,10 @@ const VIEWS: { id: View; label: string }[] = [
 
 function Seg<T extends string>({ value, options, onChange, name }: { value: T; options: { id: T; label: string }[]; onChange: (v: T) => void; name: string }) {
   return (
-    <div role="radiogroup" aria-label={name} className="inline-flex rounded-full bg-white/[0.06] p-0.5">
+    <div role="radiogroup" aria-label={name} className="inline-flex rounded-full bg-line/30 p-0.5">
       {options.map((o) => (
         <button key={o.id} type="button" role="radio" aria-checked={value === o.id} onClick={() => onChange(o.id)}
-          className={cn('h-8 rounded-full px-3 font-poppins text-[11px] font-bold uppercase tracking-wide transition-colors', value === o.id ? 'bg-white text-[#0E1B3D]' : 'text-white/60 hover:text-white')}
+          className={cn('h-8 rounded-full px-3 font-poppins text-xs font-bold transition-colors', value === o.id ? 'bg-white text-[#0E1B3D]' : 'text-white/70 hover:text-white')}
           data-control={o.id}>
           {o.label}
         </button>

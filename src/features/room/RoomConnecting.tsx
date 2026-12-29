@@ -8,7 +8,7 @@ import { ensureGuestPrincipal, type RealtimePrincipal } from "@/lib/realtime/rea
 import { useAuthStore } from "@/stores/auth.store";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
-const quiet = "h-11 rounded-full bg-white/10 px-6 text-sm font-bold uppercase";
+const quiet = "h-11 rounded-full bg-line/50 px-6 text-sm font-bold ";
 
 /** How long an identified player's room may take to send its first state before Retry/Exit is offered. */
 export const ROOM_LOADING_LIMIT_MS = 8_000;
@@ -74,7 +74,7 @@ export function RoomConnecting({ error, fatal, connected, resync, principal, gue
   if (overlay && !stuck) {
     return (
       <div className="pointer-events-none fixed inset-x-0 bottom-[max(20px,env(safe-area-inset-bottom))] flex justify-center" data-room-connecting>
-        <p className="flex items-center gap-2 rounded-full bg-black/55 px-4 py-2 text-xs font-bold uppercase tracking-wide text-white/80 backdrop-blur" style={poppins}>
+        <p className="flex items-center gap-2 rounded-full bg-black/55 px-4 py-2 text-xs font-bold text-white/70 backdrop-blur" style={poppins}>
           <Loader2 className="size-3.5 animate-spin" aria-hidden />{copy.connecting}
         </p>
       </div>
@@ -82,8 +82,8 @@ export function RoomConnecting({ error, fatal, connected, resync, principal, gue
   }
   return (
     <div className={overlay ? "m-auto flex flex-col items-center gap-4 rounded-2xl bg-black/65 p-6 text-center backdrop-blur" : "flex flex-1 flex-col items-center justify-center gap-4 text-center"} data-room-connecting>
-      {stuck ? <p className="text-white/80">{stuck === "default" ? copy.connectFailed : copy.errors[stuck] ?? copy.connectFailed}</p> : <Loader2 className="size-8 animate-spin text-white/60" />}
-      {!stuck && <p className="text-sm text-white/60">{copy.connecting}</p>}
+      {stuck ? <p className="text-white/70">{stuck === "default" ? copy.connectFailed : copy.errors[stuck] ?? copy.connectFailed}</p> : <Loader2 className="size-8 animate-spin text-white/70" />}
+      {!stuck && <p className="text-sm text-white/70">{copy.connecting}</p>}
       {stuck && (
         <div className="flex gap-2">
           <button type="button" onClick={retry} className={quiet} style={poppins}>{copy.retry}</button>

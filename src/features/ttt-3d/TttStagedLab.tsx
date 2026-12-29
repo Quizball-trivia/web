@@ -31,7 +31,7 @@ import type { FootballGridClaimState } from '@/lib/realtime/socket.types';
 
 /** Invented players have no photos: their face is one of our avatars (the same one every time). */
 const facePortrait = (claim: FootballGridClaimState) => (
-  <AvatarDisplay customization={footballerFace(claim.displayName ?? claim.footballPlayerId)} size="sm" className="size-11 bg-white/10 ring-2 ring-white/25 shadow-[0_5px_15px_rgba(0,0,0,.35)] sm:size-12" />
+  <AvatarDisplay customization={footballerFace(claim.displayName ?? claim.footballPlayerId)} size="sm" className="size-11 bg-line/50 ring-2 ring-line sm:size-12" />
 );
 import type { Seat, SceneEvent, TttState, TttTiming } from './ttt3d.game';
 import { useTttGame, type TttDemo } from './useTttGame';
@@ -129,7 +129,7 @@ function TurnUpright({ locale }: { locale: Locale }) {
     <div className="fixed inset-0 z-[80] flex flex-col items-center justify-center gap-3 bg-surface-page px-6 text-center font-poppins text-white" role="alert" data-ttt-turn-upright>
       <Smartphone className="size-10 text-brand-yellow" aria-hidden />
       <p className="text-base font-black">{locale === 'ka' ? 'შეაბრუნე ტელეფონი ვერტიკალურად' : 'Turn your phone upright'}</p>
-      <p className="max-w-xs text-sm text-white/60">{locale === 'ka' ? 'დაფა და სტადიონი ერთად მხოლოდ ასე ეტევა.' : 'The board and the stadium only fit together that way.'}</p>
+      <p className="max-w-xs text-sm text-white/70">{locale === 'ka' ? 'დაფა და სტადიონი ერთად მხოლოდ ასე ეტევა.' : 'The board and the stadium only fit together that way.'}</p>
     </div>
   );
 }
@@ -168,7 +168,7 @@ const HUD_ON_STAGE_CSS = [
   // A finished game has no one to move: no turn pill over the result.
   '[data-ttt-hud][data-ttt-over] [data-grid-anchor="turn-pill"] { visibility: hidden; }',
   // "Declined — try again in a few turns" under the buttons: faint grey text vanished into the crowd.
-  '[data-ttt-hud] p[class*="text-white/45"] { display: table; margin: 6px auto 0; padding: 3px 10px; border-radius: 9999px; background: rgba(7,18,43,0.92); color: rgba(255,255,255,0.85); font-size: 11px; }',
+  '[data-ttt-hud] p[class*="text-white/50"] { display: table; margin: 6px auto 0; padding: 3px 10px; border-radius: 9999px; background: rgba(7,18,43,0.92); color: rgba(255,255,255,0.85); font-size: 11px; }',
 ].join('\n');
 
 /** The HUD ticks on its own (the turn clock), so the board and the stage never re-render with it. */
@@ -378,7 +378,7 @@ export function useTttStaged({ cue, you, rivalCelebration, demo = false, reduced
   const focusLine =
     focus === null ? null : (
       <p className="mt-2 text-center font-poppins text-sm font-black text-white" data-ttt-focus>
-        {criterionText(shownGrid.board.rows[Math.floor(focus / 3)], locale)} <span className="text-white/50">×</span> {criterionText(shownGrid.board.columns[focus % 3], locale)}
+        {criterionText(shownGrid.board.rows[Math.floor(focus / 3)], locale)} <span className="text-white/70">×</span> {criterionText(shownGrid.board.columns[focus % 3], locale)}
         {focusClaim && <span className={focusClaim.claimantUserId === SELF_ID ? 'text-brand-cyan' : 'text-brand-red-soft'}> · {focusClaim.displayName}</span>}
       </p>
     );
@@ -410,7 +410,7 @@ export function useTttStaged({ cue, you, rivalCelebration, demo = false, reduced
           myScore={state.series.over ? state.series.you : myClaims}
           theirScore={state.series.over ? state.series.rival : theirClaims}
         />
-        <button type="button" onClick={() => act({ type: 'next' })} className="mt-4 h-12 w-full rounded-2xl bg-brand-green text-sm font-black uppercase tracking-wide text-white" data-ttt-next>
+        <button type="button" onClick={() => act({ type: 'next' })} className="mt-4 h-12 w-full rounded-2xl bg-brand-yellow text-sm font-black text-play-ink" data-ttt-next>
           {state.series.over ? copy.rematch ?? 'Play again' : labWord(locale, 'nextGame', 'Next game')}
         </button>
       </div>,
@@ -452,7 +452,7 @@ export function useTttStaged({ cue, you, rivalCelebration, demo = false, reduced
  */
 function GroundFelt({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-[26px] p-2" style={{ background: 'rgba(7,18,43,0.74)', boxShadow: '0 0 0 3px rgba(255,255,255,0.6), 0 10px 30px rgba(0,0,0,0.35)' }} data-ttt-felt>
+    <div className="rounded-xl p-2" style={{ background: 'rgba(7,18,43,0.74)', boxShadow: '0 0 0 3px rgba(255,255,255,0.6), 0 10px 30px rgba(0,0,0,0.35)' }} data-ttt-felt>
       <style>{GROUND_CELLS_CSS}</style>
       {children}
     </div>
@@ -605,19 +605,19 @@ export function TttStagedLab({ tier: tierPreset = 'auto', demo = false, reduced 
 
   const controls = (
     <>
-      <span className="hidden rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-bold text-white/85 sm:inline">
+      <span className="hidden rounded-full bg-black/55 px-2.5 py-1 text-xs font-bold text-white sm:inline">
         <StageReadout tier={shownTier} meter={shownTier && shownTier !== '2d' ? meter : null} />
       </span>
-      <button type="button" onClick={() => setArena((a) => (a === 'futsal' ? 'stadium' : 'futsal'))} aria-pressed={arena === 'futsal'} className={`rounded-full px-3 py-1 text-[11px] font-extrabold uppercase ${arena === 'futsal' ? 'bg-brand-yellow text-black' : 'bg-black/55 text-white'}`} data-ttt-arena>
+      <button type="button" onClick={() => setArena((a) => (a === 'futsal' ? 'stadium' : 'futsal'))} aria-pressed={arena === 'futsal'} className={`rounded-full px-3 py-1 text-xs font-extrabold ${arena === 'futsal' ? 'bg-white text-black' : 'bg-black/55 text-white'}`} data-ttt-arena>
         Futsal
       </button>
-      <button type="button" onClick={() => setStreet((v) => !v)} aria-pressed={street} className={`rounded-full px-3 py-1 text-[11px] font-extrabold uppercase ${street ? 'bg-brand-yellow text-black' : 'bg-black/55 text-white'}`} data-ttt-street>
+      <button type="button" onClick={() => setStreet((v) => !v)} aria-pressed={street} className={`rounded-full px-3 py-1 text-xs font-extrabold ${street ? 'bg-brand-yellow text-black' : 'bg-black/55 text-white'}`} data-ttt-street>
         Street
       </button>
-      <button type="button" onClick={() => setPlayground((p) => !p)} aria-pressed={playground} className={`rounded-full px-3 py-1 text-[11px] font-extrabold uppercase ${playground ? 'bg-brand-yellow text-black' : 'bg-black/55 text-white'}`} data-ttt-playground-toggle>
+      <button type="button" onClick={() => setPlayground((p) => !p)} aria-pressed={playground} className={`rounded-full px-3 py-1 text-xs font-extrabold ${playground ? 'bg-brand-yellow text-black' : 'bg-black/55 text-white'}`} data-ttt-playground-toggle>
         Playground
       </button>
-      <button type="button" onClick={() => setPanelOpen((o) => !o)} className="flex items-center gap-1 rounded-full bg-brand-blue p-2 text-[11px] font-extrabold uppercase text-white sm:px-3 sm:py-1" aria-label="Locker" aria-expanded={panelOpen} data-ttt-locker>
+      <button type="button" onClick={() => setPanelOpen((o) => !o)} className="flex items-center gap-1 rounded-full bg-raised p-2 text-xs font-extrabold text-white sm:px-3 sm:py-1" aria-label="Locker" aria-expanded={panelOpen} data-ttt-locker>
         <Shirt className="size-3.5" /><span className="hidden sm:inline">Locker</span>
       </button>
     </>

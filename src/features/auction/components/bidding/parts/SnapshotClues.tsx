@@ -76,9 +76,9 @@ export function SnapshotClues({
   // full-white text so labels and numbers stay readable on blue.
   void isCard;
   const rowBg = 'bg-black/25';
-  const labelColor = 'text-white/90';
+  const labelColor = 'text-white';
   const valueColor = 'text-white';
-  const skeleton = 'bg-white/25';
+  const skeleton = 'bg-line/80';
 
   return (
     <div className="space-y-1.5">
@@ -89,24 +89,24 @@ export function SnapshotClues({
       <div className="flex flex-nowrap items-center justify-center gap-x-1.5 px-1 pb-0.5">
         <div className="flex min-w-0 items-center gap-1">
           <CalendarDays className="size-3.5 shrink-0" style={{ color: accent }} />
-          <span className="shrink-0 font-poppins text-[13px] font-black uppercase tracking-wide" style={{ color: accent }}>
+          <span className="shrink-0 font-poppins text-sm font-black" style={{ color: accent }}>
             {s.season}
           </span>
           {/* Full word on desktop, abbreviation on phones (where it truncated). */}
-          <span className={cn('truncate font-poppins text-[10px] font-bold uppercase tracking-wide', labelColor)}>
+          <span className={cn('truncate font-poppins text-xs font-bold ', labelColor)}>
             <span className="sm:hidden">{t('auctionGame.snapCluesLabelShort')}</span>
             <span className="hidden sm:inline">{t('auctionGame.snapCluesLabel')}</span>
           </span>
         </div>
         {showValueSeason && (
           <>
-            <ArrowRight className={cn('size-3 shrink-0', 'text-white/60')} />
+            <ArrowRight className={cn('size-3 shrink-0', 'text-white/70')} />
             <div className="flex min-w-0 items-center gap-1">
               <TrendingUp className={cn('size-3.5 shrink-0', 'text-white/70')} />
-              <span className={cn('shrink-0 font-poppins text-[13px] font-black uppercase tracking-wide', valueColor)}>
+              <span className={cn('shrink-0 font-poppins text-sm font-black ', valueColor)}>
                 {valueSeason}
               </span>
-              <span className={cn('truncate font-poppins text-[10px] font-bold uppercase tracking-wide', labelColor)}>
+              <span className={cn('truncate font-poppins text-xs font-bold ', labelColor)}>
                 <span className="sm:hidden">{t('auctionGame.snapValueLabelShort')}</span>
                 <span className="hidden sm:inline">{t('auctionGame.snapValueLabel')}</span>
               </span>
@@ -120,7 +120,7 @@ export function SnapshotClues({
         const Icon = f.icon;
         return (
           <div key={f.labelKey} className={cn('flex items-center gap-3 rounded-xl px-3 py-1.5', rowBg)}>
-            <Icon className={cn('size-4 shrink-0', 'text-white/75')} />
+            <Icon className={cn('size-4 shrink-0', 'text-white/70')} />
             {/* The money row names its season: this value is the SCOUT season's,
                 not the value-season figure the lot is scored on. */}
             <span className={cn('min-w-0 flex-1 font-poppins text-sm font-bold leading-tight', labelColor)}>

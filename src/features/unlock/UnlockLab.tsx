@@ -36,12 +36,12 @@ export function UnlockLab() {
 
   return (
     <div className="min-h-dvh bg-surface-page p-6 font-poppins text-white">
-      <h1 className="text-[22px] font-extrabold uppercase">Unlock moment</h1>
-      <p className="mt-1 text-[13px] text-white/55">One moment for every collectible. Pick one, or play them all in a row.</p>
+      <h1 className="text-xl font-extrabold">Unlock moment</h1>
+      <p className="mt-1 text-sm text-white/70">One moment for every collectible. Pick one, or play them all in a row.</p>
       <div className="mt-5 flex flex-wrap gap-2">
-        <button type="button" onClick={() => start(picks)} className="h-10 rounded-full bg-brand-yellow px-5 text-[12px] font-bold uppercase tracking-wide text-[#0E1B3D]" data-unlock-play-all>Play all ({picks.length})</button>
+        <button type="button" onClick={() => start(picks)} className="h-10 rounded-xl bg-brand-yellow px-5 text-xs font-bold text-[#0E1B3D]" data-unlock-play-all>Play all ({picks.length})</button>
         {picks.map((c) => (
-          <button key={c.key} type="button" onClick={() => start([c])} className="h-10 rounded-full bg-white/10 px-4 text-[12px] font-bold uppercase tracking-wide hover:bg-white/15" data-unlock-try={c.slot}>
+          <button key={c.key} type="button" onClick={() => start([c])} className="h-10 rounded-full bg-line/50 px-4 text-xs font-bold hover:bg-line/80" data-unlock-try={c.slot}>
             {c.slot.replace("_", " ")} · {c.entry.rarity ?? "common"}
           </button>
         ))}

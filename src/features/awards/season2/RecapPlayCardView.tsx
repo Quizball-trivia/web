@@ -34,8 +34,8 @@ export default function RecapPlayCardView({ recap, viewer }: { recap: SeasonReca
           {season}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-poppins text-base font-extrabold uppercase leading-tight md:text-xl">{title}</span>
-          <span className="mt-0.5 block text-sm leading-snug text-white/85">
+          <span className="block font-poppins text-base font-extrabold leading-tight md:text-xl">{title}</span>
+          <span className="mt-0.5 block text-sm leading-snug text-white">
             {story ? C.watchLine : C.claimLine}
           </span>
           <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-brand-yellow px-3 py-1.5 text-sm font-bold text-black">

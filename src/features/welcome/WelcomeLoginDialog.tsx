@@ -129,13 +129,13 @@ export function WelcomeLoginDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92vh] max-w-md w-[92vw] overflow-y-auto overflow-x-hidden rounded-[24px] border-0 bg-brand-blue p-5 sm:p-8 md:p-10 [&>button:last-child]:hidden focus:outline-none focus-visible:outline-none focus-visible:ring-0 ring-0">
+      <DialogContent className="max-h-[92vh] max-w-md w-[92vw] overflow-y-auto overflow-x-hidden rounded-xl border-0 bg-raised p-5 sm:p-8 md:p-10 [&>button:last-child]:hidden focus:outline-none focus-visible:outline-none focus-visible:ring-0 ring-0">
         <ModalCloseButton onClose={onClose} />
 
         {showForgot ? (
           <>
             <DialogHeader className="text-center">
-              <DialogTitle className="text-center font-poppins text-[22px] font-semibold text-white sm:text-[26px]">
+              <DialogTitle className="text-center font-poppins text-xl font-bold text-white sm:text-3xl">
                 {t('forgotPassword.title')}
               </DialogTitle>
             </DialogHeader>
@@ -152,14 +152,14 @@ export function WelcomeLoginDialog({
         ) : (
           <>
             <DialogHeader className="text-center">
-              <DialogTitle className="text-center font-poppins text-[22px] font-semibold text-white sm:text-[26px]">
+              <DialogTitle className="text-center font-poppins text-xl font-bold text-white sm:text-3xl">
                 {t(
                   effectiveAuthMode === 'signup'
                     ? 'welcome.signupTitle'
                     : 'welcome.loginTitle',
                 )}
               </DialogTitle>
-              <DialogDescription className="mt-3 text-center font-poppins text-[13px] font-medium leading-snug text-white/80 sm:text-[14px]">
+              <DialogDescription className="mt-3 text-center font-poppins text-sm font-medium leading-snug text-white/70 sm:text-sm">
                 {t(
                   effectiveAuthMode === 'signup'
                     ? 'welcome.signupDescription'
@@ -189,13 +189,13 @@ export function WelcomeLoginDialog({
                 </div>
 
                 <div className="my-5 flex items-center gap-3" inert={guestBlocked}>
-                  <div className="h-px flex-1 bg-white/20" />
+                  <div className="h-px flex-1 bg-line/80" />
                   <button
                     type="button"
                     aria-expanded={showAdvancedAuth}
                     aria-controls="welcome-auth-options"
                     onClick={onToggleAdvancedAuth}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 font-poppins text-xs font-semibold uppercase tracking-wide text-white/75 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 font-poppins text-xs font-semibold text-white/70 transition-colors hover:bg-line/50 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line"
                   >
                     <span>
                       {showAdvancedAuth ? t('welcome.hideSignInOptions') : t('welcome.moreSignInOptions')}
@@ -205,7 +205,7 @@ export function WelcomeLoginDialog({
                       aria-hidden="true"
                     />
                   </button>
-                  <div className="h-px flex-1 bg-white/20" />
+                  <div className="h-px flex-1 bg-line/80" />
                 </div>
               </>
             ) : null}
@@ -219,10 +219,10 @@ export function WelcomeLoginDialog({
                         key={mode}
                         type="button"
                         onClick={() => onAuthModeChange(mode)}
-                        className={`h-10 rounded-full font-poppins text-xs font-bold uppercase tracking-wide transition-colors ${
+                        className={`h-10 rounded-full font-poppins text-xs font-bold transition-colors ${
                           effectiveAuthMode === mode
                             ? 'bg-white text-brand-blue'
-                            : 'text-white/75 hover:bg-white/10 hover:text-white'
+                            : 'text-white/70 hover:bg-line/50 hover:text-white'
                         }`}
                       >
                         {mode === 'signin' ? t('welcome.signInTab') : t('welcome.signUpTab')}
@@ -244,10 +244,10 @@ export function WelcomeLoginDialog({
                           type="button"
                           onClick={() => setSigninMethod(method)}
                           aria-pressed={activeSigninMethod === method}
-                          className={`h-6 rounded-full px-3 font-poppins text-[10px] font-semibold uppercase tracking-wide transition-colors ${
+                          className={`h-6 rounded-full px-3 font-poppins text-xs font-semibold transition-colors ${
                             activeSigninMethod === method
                               ? 'bg-white/90 text-brand-blue'
-                              : 'text-white/60 hover:bg-white/10 hover:text-white'
+                              : 'text-white/70 hover:bg-line/50 hover:text-white'
                           }`}
                         >
                           {method === 'email' ? t('welcome.emailMethod') : t('welcome.phoneMethod')}
@@ -289,7 +289,7 @@ export function WelcomeLoginDialog({
             {/* During the phone OTP step the form shows its own "code sent" hint,
                 so suppress the generic notice banner to avoid duplicate messaging. */}
             {authNotice && !inOtpStep ? (
-              <p className="mt-3 rounded-2xl bg-white/10 px-4 py-3 text-center font-poppins text-xs font-semibold leading-relaxed text-white">
+              <p className="mt-3 rounded-2xl bg-line/50 px-4 py-3 text-center font-poppins text-xs font-semibold leading-relaxed text-white">
                 {authNotice}
               </p>
             ) : null}

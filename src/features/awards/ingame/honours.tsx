@@ -160,7 +160,7 @@ export function HonourIcons({ honours, max = 3, size = 16, className }: { honour
     <span className={cn('inline-flex shrink-0 items-center gap-1', className)} data-honour-icons={sorted.length}>
       {shown.map((h) => <HonourIcon key={h.id} honour={h} size={size} />)}
       {more > 0 && (
-        <span className="rounded-full bg-white/12 px-1 font-poppins font-extrabold leading-none text-white/75" style={{ fontSize: Math.max(9, size * 0.6), paddingBlock: 2 }} title={sorted.slice(max).map(honourName).join(', ')}>
+        <span className="rounded-full bg-line/50 px-1 font-poppins font-extrabold leading-none text-white/70" style={{ fontSize: Math.max(9, size * 0.6), paddingBlock: 2 }} title={sorted.slice(max).map(honourName).join(', ')}>
           +{more}
         </span>
       )}
@@ -177,7 +177,7 @@ export function GoatStamp({ game, size = 'md', tone = 'gold', className }: { gam
   const sm = size === 'sm';
   return (
     <span
-      className={cn('inline-flex -rotate-6 items-center gap-1 rounded-md border-2 font-poppins uppercase leading-none', sm ? 'px-1 py-0.5' : 'px-1.5 py-1', className)}
+      className={cn('inline-flex -rotate-6 items-center gap-1 rounded-md border-2 font-poppins leading-none', sm ? 'px-1 py-0.5' : 'px-1.5 py-1', className)}
       style={{ borderColor: ink, color: ink, outline: `1px solid ${ink}`, outlineOffset: 1.5 }}
       role="img"
       aria-label={`GOAT · ${game}`}
@@ -187,8 +187,8 @@ export function GoatStamp({ game, size = 'md', tone = 'gold', className }: { gam
         <GoatGlyph fill={ink} ink={tone === 'dark' ? GOLD.base : '#14213D'} />
       </svg>
       <span className="flex flex-col">
-        <span className={cn('font-black tracking-[0.08em]', sm ? 'text-[10px]' : 'text-[13px]')}>GOAT</span>
-        <span className={cn('font-bold tracking-[0.04em] opacity-90', sm ? 'text-[6.5px]' : 'text-[8px]')}>{game}</span>
+        <span className={cn('font-black ', sm ? 'text-xs' : 'text-sm')}>GOAT</span>
+        <span className={cn('font-bold opacity-90', sm ? 'text-[6.5px]' : 'text-[8px]')}>{game}</span>
       </span>
     </span>
   );

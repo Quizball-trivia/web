@@ -109,7 +109,7 @@ export function EmoteSay({ owned, place, matchId, onSend, tail, fold = false, sm
         onClick={() => (can ? setOpen((value) => !value) : setMuted(false))}
         aria-expanded={can ? open : undefined}
         aria-label={can ? t('emotes.say') : t('emotes.unmute')}
-        className={cn('relative flex items-center justify-center border-black text-center text-[13px] leading-[1.1] text-black shadow-[0_6px_18px_rgba(0,0,0,0.45)] transition hover:brightness-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
+        className={cn('relative flex items-center justify-center border-black text-center text-sm leading-[1.1] text-black transition hover:brightness-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
           small ? 'h-7 w-[38px] rounded-xl border-2 before:absolute before:-inset-2' : 'min-h-11 min-w-11 rounded-2xl border-[3px] px-2.5 py-1')}
         style={{ backgroundColor: PAPER, fontFamily: "'Poppins', sans-serif", fontWeight: 900 }}
         initial={still ? false : { scale: 0 }}

@@ -4,7 +4,7 @@ import { adsMetadata } from "@/features/ads-site/metadata";
 import { HomeScreen } from "@/features/ads-site/screens/HomeScreen";
 
 // A page prepared for one company: never indexed, and the invite itself is read at render time.
-export const generateMetadata = (): Promise<Metadata> => adsMetadata({ title: "Your brand on the boards of a football game", path: "/", index: false });
+export const generateMetadata = (): Promise<Metadata> => adsMetadata({ title: "Put your brand pitchside", path: "/", index: false });
 
 export default async function AdsInvitePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

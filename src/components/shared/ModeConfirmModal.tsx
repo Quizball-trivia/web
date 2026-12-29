@@ -5,7 +5,7 @@
 //
 // Visual spec (ranked):
 //
-//   • Vivid green card (#38B60E), 24px radius, 32px padding.
+//   • Vivid green card (#4BC81E), 24px radius, 32px padding.
 //   • Red X close button at top-right (shared <ModalCloseButton />).
 //   • Centered title: "1V1 RANKED MATCH" — "1V1" yellow, rest white.
 //     Naturally wraps after "RANKED".
@@ -46,7 +46,7 @@ interface ModeConfirmModalProps {
 // part of the config; copy is resolved via t() at render time.
 const CONFIG = {
   ranked: {
-    bg: "#38B60E", // vivid green
+    bg: "#4BC81E", // vivid green
     titlePrefixKey: "modeConfirm.rankedTitlePrefix",
     titleRestKey: "modeConfirm.rankedTitleRest",
     descriptionKey: "modeConfirm.rankedDescription",
@@ -55,7 +55,7 @@ const CONFIG = {
     statRightKey: "modeConfirm.rankedStatRight",
   },
   friendly: {
-    bg: "#1645FF",
+    bg: "#0643FB",
     titlePrefixKey: "modeConfirm.friendlyTitlePrefix",
     titleRestKey: "modeConfirm.friendlyTitleRest",
     descriptionKey: "modeConfirm.friendlyDescription",
@@ -138,15 +138,15 @@ export function ModeConfirmModal({
           88% was not enough). Symmetric so the text stays visually centered;
           the natural break still produces the Figma's two-line composition. */}
       <h2
-        className="font-poppins mx-auto max-w-[calc(100%-112px)] text-center uppercase text-white leading-[0.95]"
+        className="font-poppins mx-auto max-w-[calc(100%-112px)] text-center text-white leading-[0.95]"
         style={{ fontSize: "clamp(26px, 6.2vw, 46px)" }}
       >
-        <span className="text-brand-yellow">{t(config.titlePrefixKey)}</span>{" "}
+        <span>{t(config.titlePrefixKey)}</span>{" "}
         {titleRest}
       </h2>
 
       {/* Description */}
-      <p className="mx-auto mt-3 max-w-[30rem] text-center text-[13px] leading-snug font-bold text-white/85 sm:mt-4 sm:text-sm md:text-base">
+      <p className="mx-auto mt-3 max-w-[30rem] text-center text-sm leading-snug font-bold text-white sm:mt-4 sm:text-sm md:text-base">
         {description}
       </p>
 
@@ -176,7 +176,7 @@ export function ModeConfirmModal({
           <>
             <div
               className={cn(
-                "absolute right-0 rounded-full px-4 py-2 text-xs font-black uppercase whitespace-nowrap",
+                "absolute right-0 rounded-full px-4 py-2 text-xs font-black whitespace-nowrap",
                 "z-10 bg-brand-yellow text-black shadow-sm md:text-sm",
                 isMobile ? "top-[42%]" : "top-[28%]",
               )}
@@ -185,7 +185,7 @@ export function ModeConfirmModal({
             </div>
             <div
               className={cn(
-                "absolute left-0 rounded-full px-4 py-2 text-xs font-black uppercase whitespace-nowrap",
+                "absolute left-0 rounded-full px-4 py-2 text-xs font-black whitespace-nowrap",
                 "z-10 bg-brand-yellow text-black shadow-sm md:text-sm",
                 isMobile ? "bottom-[10%]" : "top-1/2 -translate-y-1/2",
               )}
@@ -203,10 +203,10 @@ export function ModeConfirmModal({
           onClick={handlePrimaryClick}
           disabled={starting}
           className={cn(
-            "w-full h-14 rounded-2xl text-base font-black uppercase tracking-wide transition-all sm:h-16 sm:text-lg md:h-[72px] md:text-xl",
+            "w-full h-14 rounded-2xl text-base font-black transition-all sm:h-16 sm:text-lg md:h-[72px] md:text-xl",
             "relative z-20",
             "bg-black text-white hover:bg-black/90 active:translate-y-[2px]",
-            isEventMode && "border-2 border-brand-yellow/30",
+            isEventMode && "border-2 border-line",
             starting && "opacity-80 cursor-wait",
           )}
         >
@@ -214,7 +214,7 @@ export function ModeConfirmModal({
             <span className="inline-flex items-center justify-center gap-2.5">
               <span
                 aria-hidden
-                className="size-5 animate-spin rounded-full border-[3px] border-white/30 border-t-white"
+                className="size-5 animate-spin rounded-full border-[3px] border-line border-t-white"
               />
               {t("common.play")}
             </span>
@@ -227,9 +227,9 @@ export function ModeConfirmModal({
         {isEventMode && isRanked && (
           <div
             className="absolute -bottom-3 -right-3 z-30 flex flex-col items-start rounded-md px-2 py-1"
-            style={{ backgroundColor: '#FF6C0A', border: '2px solid #000', boxShadow: '0 4px 12px rgba(0,0,0,0.4)' }}
+            style={{ backgroundColor: '#FF6C0A', border: '2px solid #000', }}
           >
-            <span className="text-[6px] font-bold uppercase tracking-wider text-white/80 leading-none">{t('welcome.poweredBy')}</span>
+            <span className="text-xs font-bold text-white/70 leading-none">{t('welcome.poweredBy')}</span>
             <Image src="/assets/betsson/3.png" alt="Betsson Sport" width={80} height={16} className="h-3.5 w-auto object-contain mt-0.5" />
           </div>
         )}

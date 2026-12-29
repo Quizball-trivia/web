@@ -77,26 +77,26 @@ function PodiumColumn({
       </div>
       {/* Name */}
       <div className="mb-1 flex max-w-full items-center gap-1">
-        <span className="max-w-[100px] truncate text-center text-[11px] font-black uppercase text-white" style={poppins}>
+        <span className="max-w-[100px] truncate text-center text-xs font-black text-white" style={poppins}>
           {player.username}
         </span>
       </div>
       {/* Podium bar — medal gradient */}
       <div
-        className={cn('relative flex w-full max-w-[120px] flex-col items-center justify-center rounded-t-[14px] px-2 pt-2 pb-3', s.height)}
+        className={cn('relative flex w-full max-w-[120px] flex-col items-center justify-center rounded-t-xl px-2 pt-2 pb-3', s.height)}
         style={{ background: `linear-gradient(180deg, ${s.gradientFrom} 0%, ${s.gradientTo} 100%)` }}
       >
         {isHuman && (
           <span
-            className="absolute -right-2.5 -top-2.5 z-10 rotate-6 rounded-lg bg-brand-orange px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-white shadow-[0_3px_10px_rgba(0,0,0,0.45)]"
+            className="absolute -right-2.5 -top-2.5 z-10 rotate-6 rounded-lg bg-brand-orange px-2.5 py-1 text-xs font-black text-play-ink"
             style={poppins}
           >
             {t('auctionGame.youBadge')}
           </span>
         )}
-        <span className="font-poppins text-lg font-black text-white" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>{rank}</span>
-        <span className="font-poppins text-sm font-black tabular-nums text-white" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>{formatProfit(score)}</span>
-        <span className="mt-0.5 font-poppins text-[9px] font-black tabular-nums text-white/90" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.6)' }}>
+        <span className="font-poppins text-lg font-black text-white">{rank}</span>
+        <span className="font-poppins text-sm font-black tabular-nums text-white">{formatProfit(score)}</span>
+        <span className="mt-0.5 font-poppins text-xs font-black tabular-nums text-white">
           ⚡{chemistry}
           {/* The multiplier never touches a non-positive score — printing it
               next to a loss claims math that didn't happen. */}
@@ -230,7 +230,7 @@ export function AuctionResultsScreen({
                 alt=""
                 width={72}
                 height={72}
-                className="h-16 w-auto object-contain drop-shadow-[0_4px_16px_rgba(255,215,0,0.35)]"
+                className="h-16 w-auto object-contain"
               />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
@@ -247,7 +247,7 @@ export function AuctionResultsScreen({
           </motion.div>
           <h1
             className={cn(
-              'font-poppins text-[length:min(2.5rem,var(--fit))] font-black uppercase tracking-[0] sm:text-[3rem]',
+              'font-poppins text-[length:min(2.5rem,var(--fit))] font-black sm:text-4xl',
               forfeited ? 'text-brand-red' : humanWon ? 'text-brand-green' : 'text-brand-yellow',
             )}
             style={{ ...fitTitle(heading), lineHeight: '1.3' }}
@@ -256,18 +256,18 @@ export function AuctionResultsScreen({
           </h1>
           {forfeited ? (
             <>
-              <p className="mt-1 font-poppins text-lg font-black uppercase text-white">
+              <p className="mt-1 font-poppins text-lg font-black text-white">
                 {t('auctionGame.forfeitYouFinishThird')}
               </p>
-              <p className="mt-1 font-poppins text-sm font-semibold text-white/50 uppercase">
+              <p className="mt-1 font-poppins text-sm font-semibold text-white/70">
                 {removed ? t('auctionGame.removedFromMatchSubtitle') : t('auctionGame.lostByForfeitSubtitle')}
               </p>
-              <p className="mt-1 font-poppins text-xs font-semibold text-white/40">
+              <p className="mt-1 font-poppins text-xs font-semibold text-white/50">
                 {t('auctionGame.forfeitMatchStillRunning')}
               </p>
             </>
           ) : (
-            <p className="mt-1 font-poppins text-sm font-semibold text-white/50 uppercase">
+            <p className="mt-1 font-poppins text-sm font-semibold text-white/70">
               {humanWon
                 ? t('auctionGame.highestTeamValueSubtitle')
                 : t('auctionGame.youFinishedRank', { rank: ordinal(humanRank + 1) })}
@@ -328,12 +328,12 @@ export function AuctionResultsScreen({
             from the match still in progress. */}
         <div className="space-y-3">
           {forfeited && (
-            <h2 className="font-poppins text-xs font-black uppercase tracking-wide text-white/50">
+            <h2 className="font-poppins text-xs font-black text-white/70">
               {t('auctionGame.forfeitYourSquad')}
             </h2>
           )}
           {!forfeited && rankedPlayers.length > 1 && (
-            <div className="mx-auto flex w-full max-w-[420px] rounded-full bg-white/[0.06] p-1">
+            <div className="mx-auto flex w-full max-w-[420px] rounded-full bg-line/30 p-1">
               {rankedPlayers.map((p, i) => {
                 const sel = p.id === detailShownId;
                 return (
@@ -342,8 +342,8 @@ export function AuctionResultsScreen({
                     type="button"
                     onClick={() => setDetailId(p.id)}
                     className={cn(
-                      'min-w-0 flex-1 truncate rounded-full px-2 py-1.5 text-[11px] font-black uppercase transition-colors',
-                      sel ? 'bg-brand-yellow text-black' : 'text-white/60',
+                      'min-w-0 flex-1 truncate rounded-full px-2 py-1.5 text-xs font-black transition-colors',
+                      sel ? 'bg-white text-black' : 'text-white/70',
                     )}
                     style={poppins}
                   >
@@ -368,7 +368,7 @@ export function AuctionResultsScreen({
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.15 }}
-                className={`relative rounded-[18px] border-2 bg-white/[0.02] p-4 ${player.isEliminated ? 'opacity-50' : ''}`}
+                className={`relative rounded-xl border-2 bg-line/30 p-4 ${player.isEliminated ? 'opacity-50' : ''}`}
                 style={{ borderColor: medal }}
               >
                 {/* YOU ribbon — larger, tilted, top-right corner */}
@@ -377,7 +377,7 @@ export function AuctionResultsScreen({
                     initial={{ scale: 0, rotate: 0 }}
                     animate={{ scale: 1, rotate: 8 }}
                     transition={{ type: 'spring', stiffness: 420, damping: 13, delay: 0.25 }}
-                    className="absolute -right-2 -top-3 z-20 rounded-lg bg-brand-yellow px-3 py-1 text-sm font-black uppercase text-surface-page shadow-[0_3px_10px_rgba(0,0,0,0.45)]"
+                    className="absolute -right-2 -top-3 z-20 rounded-lg bg-brand-yellow px-3 py-1 text-sm font-black text-surface-page"
                     style={poppins}
                   >
                     {t('auctionGame.youBadge')}
@@ -393,7 +393,7 @@ export function AuctionResultsScreen({
                     >
                       {player.isEliminated ? '✕' : rank + 1}
                     </span>
-                    <span className="truncate text-sm font-black uppercase text-white" style={poppins}>
+                    <span className="truncate text-sm font-black text-white" style={poppins}>
                       {player.username}
                     </span>
                     {isWinner && <Crown className="size-4 shrink-0" style={{ color: medal }} fill="currentColor" />}
@@ -409,7 +409,7 @@ export function AuctionResultsScreen({
                         score IS the raw profit, so a "× 2.1" here would claim a
                         multiplication that never happened. */}
                     {player.profit > 0 && player.multiplier > 1 && (
-                      <span className="mt-1 font-poppins text-[10px] font-bold tabular-nums text-white/45">
+                      <span className="mt-1 font-poppins text-xs font-bold tabular-nums text-white/50">
                         {formatProfit(player.profit)} × {player.multiplier.toFixed(1)}
                       </span>
                     )}
@@ -422,7 +422,7 @@ export function AuctionResultsScreen({
                     player.team.slots[pos].map((f) => (
                       <span
                         key={f.id}
-                        className="rounded-[8px] px-1.5 py-0.5 text-[10px] font-bold"
+                        className="rounded-lg px-1.5 py-0.5 text-xs font-bold"
                         style={{ backgroundColor: POS_COLORS[pos], color: '#0b1418' }}
                       >
                         {lastName(f.name)}
@@ -434,20 +434,20 @@ export function AuctionResultsScreen({
                 {/* Stat pills */}
                 <div className="mt-3 flex flex-wrap gap-2">
                   <ChemistryBadge total={player.chemistry} multiplier={player.multiplier} profit={player.profit} />
-                  <span className="rounded-md bg-white/8 px-2 py-1 text-[10px] font-bold text-white/70" style={poppins}>
+                  <span className="rounded-md bg-line/50 px-2 py-1 text-xs font-bold text-white/70" style={poppins}>
                     {t('auctionGame.playersFilled', { filled: player.filledCount, total: player.squadSize })}
                   </span>
-                  <span className="rounded-md bg-white/8 px-2 py-1 text-[10px] font-bold text-white/70" style={poppins}>
+                  <span className="rounded-md bg-line/50 px-2 py-1 text-xs font-bold text-white/70" style={poppins}>
                     {t('auctionGame.budgetAmount', { amount: formatMoney(player.budget) })}
                   </span>
                   {player.isEliminated && (
-                    <span className="rounded-md bg-brand-red/20 px-2 py-1 text-[10px] font-bold uppercase text-brand-red" style={poppins}>
+                    <span className="rounded-md bg-brand-red/20 px-2 py-1 text-xs font-bold text-brand-red" style={poppins}>
                       {t('auctionGame.eliminated')}
                     </span>
                   )}
                   {isHuman && showAp && (
                     <span
-                      className="rounded-md bg-brand-green/20 px-2 py-1 text-[10px] font-black uppercase tabular-nums text-brand-green"
+                      className="rounded-md bg-raised px-2 py-1 text-xs font-black tabular-nums text-brand-green"
                       style={poppins}
                     >
                       {t('auctionGame.apEarned', { ap: apEarned ?? 0 })}

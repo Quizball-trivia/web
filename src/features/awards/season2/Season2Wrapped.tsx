@@ -165,14 +165,14 @@ interface Slide {
 }
 
 function Kicker({ children, ink }: { children: ReactNode; ink?: string }) {
-  return <div className="text-[12px] font-black uppercase tracking-[0.28em]" style={{ color: ink ?? GOLD_LIGHT }}>{children}</div>;
+  return <div className="text-xs font-black" style={{ color: ink ?? GOLD_LIGHT }}>{children}</div>;
 }
 function Big({ children }: { children: ReactNode }) {
   // Long words (other languages) wrap anywhere rather than run off the screen.
-  return <div className="mt-2 max-w-full font-poppins text-[clamp(40px,14vw,64px)] font-black leading-[0.95] tracking-tight [overflow-wrap:anywhere] [hyphens:auto] sm:text-[88px]">{children}</div>;
+  return <div className="mt-2 max-w-full font-poppins text-[clamp(40px,14vw,64px)] font-black leading-[0.95] [overflow-wrap:anywhere] [hyphens:auto] sm:text-7xl">{children}</div>;
 }
 function Line({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={`mt-3 max-w-sm text-[17px] font-semibold leading-snug sm:text-[19px] ${className ?? ''}`}>{children}</p>;
+  return <p className={`mt-3 max-w-sm text-base font-semibold leading-snug sm:text-xl ${className ?? ''}`}>{children}</p>;
 }
 const rise = (delay = 0) => ({ initial: { opacity: 0, y: 26 }, animate: { opacity: 1, y: 0 }, transition: { delay, type: 'spring' as const, stiffness: 240, damping: 24 } });
 
@@ -231,7 +231,7 @@ function slidesFor(p: S2Player, w: S2Wrapped, pack: S2Pack, T: SeasonText): Slid
       body: () => (
         <>
           <motion.div {...rise()}><Kicker ink="#FFFFFF">{W.showedUp}</Kicker></motion.div>
-          <motion.div {...rise(0.15)}><Big><CountUp to={w.days.length} /> <span className="text-[34px] sm:text-[44px]">{T.f(W.ofDays, { total: T.num(total) })}</span></Big></motion.div>
+          <motion.div {...rise(0.15)}><Big><CountUp to={w.days.length} /> <span className="text-4xl sm:text-4xl">{T.f(W.ofDays, { total: T.num(total) })}</span></Big></motion.div>
           <Heatmap days={w.days} total={total} />
           {perWeek(T, w.days.length, total) && <motion.div {...rise(1.8)}><Line>{perWeek(T, w.days.length, total)}{w.days.length >= BEAT_MIN_DAYS && beats(T, w.topDaysPct) ? <> {T.f(W.moreDays, { pct: beats(T, w.topDaysPct), season })}</> : null}</Line></motion.div>}
         </>
@@ -255,14 +255,14 @@ function slidesFor(p: S2Player, w: S2Wrapped, pack: S2Pack, T: SeasonText): Slid
       body: () => (
         <>
           <motion.div {...rise()}><Kicker ink="#FFFFFF">{W.topGames}</Kicker></motion.div>
-          <motion.div {...rise(0.15)}><Big><span className="text-[44px] sm:text-[60px]">{w.top[0].key ? T.game(w.top[0].key) : w.top[0].game}</span></Big></motion.div>
+          <motion.div {...rise(0.15)}><Big><span className="text-4xl sm:text-6xl">{w.top[0].key ? T.game(w.top[0].key) : w.top[0].game}</span></Big></motion.div>
           <div className="mt-6 w-full max-w-sm space-y-2.5">
             {w.top.map((g, k) => (
               <motion.div key={g.game} className="flex items-center gap-2.5" {...rise(0.4 + k * 0.15)}>
                 <span className="w-5 text-right text-lg font-black">{k + 1}</span>
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ background: NAVY }}><Emblem id={emblemOf(g.key ?? g.game)} className="size-[80%]" /></span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1 text-left">
-                  <span className="flex items-baseline justify-between gap-2 text-[13px] font-black">
+                  <span className="flex items-baseline justify-between gap-2 text-sm font-black">
                     <span className="truncate">{g.key ? T.game(g.key) : g.game}</span>
                     <span className="shrink-0 tabular-nums">{T.num(g.plays)}</span>
                   </span>
@@ -283,7 +283,7 @@ function slidesFor(p: S2Player, w: S2Wrapped, pack: S2Pack, T: SeasonText): Slid
       body: () => (
         <>
           <motion.div {...rise()}><Kicker ink="#FFFFFF">{W.longestStreak}</Kicker></motion.div>
-          <motion.div {...rise(0.15)}><Big><CountUp to={w.streak.len} ms={1200} /> <span className="text-[34px] sm:text-[44px]">{W.daysInRow}</span></Big></motion.div>
+          <motion.div {...rise(0.15)}><Big><CountUp to={w.streak.len} ms={1200} /> <span className="text-4xl sm:text-4xl">{W.daysInRow}</span></Big></motion.div>
           <motion.div className="mt-5 flex gap-1" {...rise(0.9)}>
             {Array.from({ length: Math.min(14, w.streak.len) }, (_, k) => (
               <motion.span key={k} className="h-7 w-3 rounded-sm" style={{ background: GOLD_LIGHT }} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: 1 + k * 0.05 }} />
@@ -301,11 +301,11 @@ function slidesFor(p: S2Player, w: S2Wrapped, pack: S2Pack, T: SeasonText): Slid
       body: () => (
         <>
           <motion.div {...rise()}><Kicker ink="#FFFFFF">{W.timeOnPitch}</Kicker></motion.div>
-          <motion.div {...rise(0.15)}><Big><CountUp to={Math.round(w.hours ?? 0)} /> <span className="text-[34px] sm:text-[44px]">{W.hoursInMatches}</span></Big></motion.div>
+          <motion.div {...rise(0.15)}><Big><CountUp to={Math.round(w.hours ?? 0)} /> <span className="text-4xl sm:text-4xl">{W.hoursInMatches}</span></Big></motion.div>
           {matches90 >= 2 && <motion.div {...rise(1)}><Line>{T.f(W.fullMatches, { n: T.num(matches90) })}</Line></motion.div>}
           {w.favHour != null && (
             <motion.div {...rise(1.5)}>
-              <Line className="text-white/85">{w.favDow ? T.f(W.kickoffTime, { hour: T.hour(w.favHour), day: T.weekday(w.favDow) }) : T.f(W.kickoffTimeOnly, { hour: T.hour(w.favHour) })}</Line>
+              <Line className="text-white">{w.favDow ? T.f(W.kickoffTime, { hour: T.hour(w.favHour), day: T.weekday(w.favDow) }) : T.f(W.kickoffTimeOnly, { hour: T.hour(w.favHour) })}</Line>
             </motion.div>
           )}
         </>
@@ -319,7 +319,7 @@ function slidesFor(p: S2Player, w: S2Wrapped, pack: S2Pack, T: SeasonText): Slid
       body: () => (
         <>
           <motion.div {...rise()}><Kicker ink="#FFFFFF">{T.game('quiz_match')}</Kicker></motion.div>
-          <motion.div {...rise(0.15)}><Big><CountUp to={q.correct ?? 0} ms={1600} /> <span className="text-[34px] sm:text-[44px]">{W.rightAnswers}</span></Big></motion.div>
+          <motion.div {...rise(0.15)}><Big><CountUp to={q.correct ?? 0} ms={1600} /> <span className="text-4xl sm:text-4xl">{W.rightAnswers}</span></Big></motion.div>
           <div className="mt-5 grid w-full max-w-sm grid-cols-3 gap-2">
             {[
               [W.goals, T.num(q.goals)],
@@ -327,7 +327,7 @@ function slidesFor(p: S2Player, w: S2Wrapped, pack: S2Pack, T: SeasonText): Slid
               [W.perAnswer, q.ms ? `${(q.ms / 1000).toLocaleString(T.locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} s` : '–'],
             ].map(([l, v], k) => (
               <motion.div key={l} className="rounded-2xl p-3" style={{ background: 'rgba(0,0,0,0.2)' }} {...rise(0.9 + k * 0.15)}>
-                <div className="text-[11px] font-bold uppercase tracking-wide text-white/70">{l}</div>
+                <div className="text-xs font-bold text-white/70">{l}</div>
                 <div className="mt-1 text-xl font-black tabular-nums">{v}</div>
               </motion.div>
             ))}
@@ -351,14 +351,14 @@ function slidesFor(p: S2Player, w: S2Wrapped, pack: S2Pack, T: SeasonText): Slid
               <span className="max-w-[110px] truncate text-sm font-black">{p.nick}</span>
               <span className="text-4xl font-black tabular-nums" style={{ color: GOLD_LIGHT }}>{r.w}</span>
             </motion.div>
-            <motion.span className="text-2xl font-black text-white/50" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.6, type: 'spring' }}>VS</motion.span>
+            <motion.span className="text-2xl font-black text-white/70" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.6, type: 'spring' }}>VS</motion.span>
             <motion.div className="flex flex-col items-center gap-2" initial={{ x: 120, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 20, delay: 0.2 }}>
               <Avatar look={them?.look} size={84} />
               <span className="flex max-w-[120px] items-center gap-1 truncate text-sm font-black">
                 {r.country && <span className="inline-block size-3.5 overflow-hidden rounded-full"><CountryFlag code={r.country.toLowerCase()} shape="1x1" className="!block !size-full" style={{ backgroundSize: 'cover' }} /></span>}
                 {r.nick}
               </span>
-              <span className="text-4xl font-black tabular-nums text-white/80">{r.l}</span>
+              <span className="text-4xl font-black tabular-nums text-white/70">{r.l}</span>
             </motion.div>
           </div>
           <motion.div {...rise(1)}><Line>{T.f(W.rivalLine, { n: T.num(r.n) })} {verdict}</Line></motion.div>
@@ -384,7 +384,7 @@ function slidesFor(p: S2Player, w: S2Wrapped, pack: S2Pack, T: SeasonText): Slid
         <motion.span className="mt-6 flex size-32 items-center justify-center rounded-full" style={{ background: NAVY, border: `5px solid ${GOLD}` }} initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.3, type: 'spring', stiffness: 180, damping: 13 }}>
           <Emblem id={persona.emblem} className="size-[78%]" />
         </motion.span>
-        <motion.div {...rise(0.7)}><Big><span className="text-[46px] sm:text-[64px]">{personaWords.name}</span></Big></motion.div>
+        <motion.div {...rise(0.7)}><Big><span className="text-4xl sm:text-6xl">{personaWords.name}</span></Big></motion.div>
         <motion.div {...rise(1)}><Line>{personaWords.line}</Line></motion.div>
       </>
     ),
@@ -484,7 +484,7 @@ export function Season2Wrapped({ pack, nick, onDone, rewards, replay = false }: 
         ))}
       </div>
       <div className="relative z-10 flex items-center justify-between px-3 pt-2">
-        <div className="flex min-w-0 items-center gap-2 text-[12px] font-black uppercase tracking-wide opacity-80">
+        <div className="flex min-w-0 items-center gap-2 text-xs font-black opacity-80">
           <Season2Badge size={20} /> <span className="truncate">{T.f(T.c.wrapped.brand, { season })}</span>
         </div>
         <div className="flex gap-2">
@@ -496,7 +496,7 @@ export function Season2Wrapped({ pack, nick, onDone, rewards, replay = false }: 
           <button type="button" onClick={sound.toggle} className="flex size-9 items-center justify-center rounded-full" style={{ background: 'rgba(0,0,0,0.2)' }} aria-label={sound.muted ? T.c.wrapped.unmute : T.c.wrapped.mute} data-wrapped-mute>
             {sound.muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
           </button>
-          <button type="button" onClick={() => setPhase('rewards')} className="flex h-9 items-center gap-1 rounded-full px-3 text-[12px] font-black uppercase" style={{ background: 'rgba(0,0,0,0.2)' }} data-wrapped-skip>
+          <button type="button" onClick={() => setPhase('rewards')} className="flex h-9 items-center gap-1 rounded-full px-3 text-xs font-black" style={{ background: 'rgba(0,0,0,0.2)' }} data-wrapped-skip>
             {T.c.wrapped.rewards} <X className="size-3.5" />
           </button>
         </div>
@@ -516,7 +516,7 @@ export function Season2Wrapped({ pack, nick, onDone, rewards, replay = false }: 
         ) : (
           <motion.div className="pointer-events-auto flex flex-col items-center lg:origin-center lg:scale-[1.25]" {...rise()}>
             <Season2Badge size={110} />
-            <Big><span className="text-[52px] sm:text-[72px]">{T.f(T.c.wrapped.overTitle, { season })}</span></Big>
+            <Big><span className="text-6xl sm:text-7xl">{T.f(T.c.wrapped.overTitle, { season })}</span></Big>
             <Line className="text-white/70">{T.c.wrapped.overLine}</Line>
             <button
               type="button"
@@ -524,20 +524,20 @@ export function Season2Wrapped({ pack, nick, onDone, rewards, replay = false }: 
                 setStarted(true);
                 sound.startBed();
               }}
-              className="mt-8 h-14 w-64 rounded-2xl text-base font-black uppercase tracking-wide"
+              className="mt-8 h-14 w-64 rounded-2xl text-base font-black"
               style={{ background: GOLD, color: NAVY }}
               data-wrapped-start
             >
               {T.c.wrapped.letsGo}
             </button>
-            <span className="mt-3 text-[12px] text-white/50">{T.c.wrapped.soundHint}</span>
+            <span className="mt-3 text-xs text-white/70">{T.c.wrapped.soundHint}</span>
           </motion.div>
         )}
       </div>
-      <div className="pointer-events-none relative z-[1] pb-4 text-center text-[11px] font-bold opacity-50">{started ? T.c.wrapped.tap : null}</div>
+      <div className="pointer-events-none relative z-[1] pb-4 text-center text-xs font-bold opacity-50">{started ? T.c.wrapped.tap : null}</div>
       {/* The player's rank chip, small, bottom-left. */}
       {p.tier && started && (
-        <div className="pointer-events-none absolute bottom-4 left-4 z-[1] rounded-full px-3 py-1 text-[11px] font-black uppercase" style={{ background: NAVY_2, color: GOLD_LIGHT }}>
+        <div className="pointer-events-none absolute bottom-4 left-4 z-[1] rounded-full px-3 py-1 text-xs font-black" style={{ background: NAVY_2, color: GOLD_LIGHT }}>
           {tierLabel(p.tier)}
         </div>
       )}

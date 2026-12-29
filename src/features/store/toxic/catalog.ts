@@ -55,4 +55,7 @@ export const TOXIC_REEL: readonly { art: ToxicArt; emote: Emote }[] = [
   { art: 'stamp', emote: 'under_your_nose' },
 ];
 
-export const TOXIC = { main: '#B6FF3C', deep: '#1D3B0A', floor: '#11200A' } as const;
+/** The pack's own lime, for its wrapper and emote art only. */
+export const TOXIC_ART = { main: '#B6FF3C', deep: '#1D3B0A', floor: '#11200A' } as const;
+/** Its cards, sheets and buttons use the system's colours. */
+export const TOXIC = { main: '#FFE500', deep: '#0D2A4A', floor: '#051A32' } as const;

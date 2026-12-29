@@ -104,7 +104,7 @@ export function ShirtBuy({ shirt, coins, place, onClose, onPaid, onBought }: {
         onClose();
       }}
       after={canSave ? (
-        <button type="button" data-shirt-save className="mt-2 flex min-h-[48px] w-full items-center justify-center rounded-[16px] bg-white/10 px-4 font-poppins text-[15px] font-semibold text-white transition-colors hover:bg-white/15"
+        <button type="button" data-shirt-save className="mt-2 flex min-h-[48px] w-full items-center justify-center rounded-xl bg-line/50 px-4 font-poppins text-base font-semibold text-white transition-colors hover:bg-line/80"
           onClick={() => {
             if (!userId || coins === undefined) return;
             writeGoal(userId, { partId: shirt.part.id, seenCoins: coins });

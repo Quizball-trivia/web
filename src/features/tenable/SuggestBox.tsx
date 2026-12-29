@@ -121,9 +121,9 @@ export function SuggestBox({ kind, release, locale, placeholder, say, disabled, 
               // The input keeps the focus (the phone keyboard stays up); the pick itself is a click, so a drag that
               // scrolls the list never picks anything.
               onPointerDown={(e) => e.preventDefault()} onClick={() => choose(s)}
-              className={cn("flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm", i === current ? "bg-brand-blue text-white" : "text-white/90 hover:bg-white/10")}>
+              className={cn("flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm", i === current ? "bg-white text-black" : "text-white hover:bg-line/50")}>
               <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] font-semibold">{s.label}</span>
-              {s.qualifier && <span className="max-w-[45%] whitespace-normal [overflow-wrap:anywhere] text-end text-xs text-white/60">{s.qualifier}</span>}
+              {s.qualifier && <span className="max-w-[45%] whitespace-normal [overflow-wrap:anywhere] text-end text-xs text-white/70">{s.qualifier}</span>}
             </li>
           ))}
         </ul>
@@ -158,14 +158,14 @@ export function SuggestBox({ kind, release, locale, placeholder, say, disabled, 
         aria-activedescendant={current >= 0 && shown[current] ? optionId(current) : undefined}
         autoComplete="off" autoCapitalize="words" autoCorrect="off" spellCheck={false} enterKeyHint="send"
         placeholder={disabled && note ? note : placeholder} aria-label={placeholder}
-        className={cn("font-poppins h-14 w-full rounded-[20px] border-none bg-brand-blue px-5 text-center text-base text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50", disabled && note && "text-ellipsis placeholder:text-sm placeholder:normal-case placeholder:tracking-normal", compact && "max-[899px]:text-ellipsis max-[899px]:w-auto max-[899px]:min-w-0 max-[899px]:flex-1 max-[899px]:px-3 max-[899px]:placeholder:text-[13px] max-[899px]:placeholder:tracking-normal")}
-        style={{ fontWeight: 600, letterSpacing: "0.08em", boxShadow: "0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)" }} />
+        className={cn("font-poppins h-14 w-full rounded-xl border-none bg-raised px-5 text-center text-base text-white outline-none placeholder:text-white/70 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50", disabled && note && "text-ellipsis placeholder:text-sm", compact && "max-[899px]:text-ellipsis max-[899px]:w-auto max-[899px]:min-w-0 max-[899px]:flex-1 max-[899px]:px-3 max-[899px]:placeholder:text-sm")}
+        />
       {floorHint && <p id={`${listId}-hint`} role="status" className={cn("text-center text-xs font-semibold text-white/70", !hint && "sr-only", compact && hint && "max-[899px]:order-last max-[899px]:w-full")}>{hint ? floorHint : ""}</p>}
       <button type="submit" disabled={disabled || !(picked || typedOk(draft))}
         // Keeps the input focused (and the highlighted suggestion with it), so the button sends what Enter would.
         onPointerDown={(e) => e.preventDefault()}
-        className={cn("font-poppins h-14 w-full rounded-[20px] bg-brand-green uppercase text-white outline-none transition-colors hover:bg-brand-green-deep focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40", compact && "max-[899px]:flex max-[899px]:w-14 max-[899px]:shrink-0 max-[899px]:items-center max-[899px]:justify-center")}
-        style={{ fontWeight: 600, fontSize: 16, letterSpacing: "0.06em", boxShadow: "0 1.76px 6.334px 1.32px rgba(56, 182, 14, 0.25)" }}>
+        className={cn("font-poppins h-14 w-full rounded-xl bg-brand-yellow text-play-ink outline-none transition-colors hover:bg-brand-yellow-deep focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40", compact && "max-[899px]:flex max-[899px]:w-14 max-[899px]:shrink-0 max-[899px]:items-center max-[899px]:justify-center")}
+        style={{ fontSize: 16, }}>
         {compact ? <><SendHorizontal className="size-6 min-[900px]:hidden rtl:-scale-x-100" aria-hidden /><span className="max-[899px]:sr-only">{say}</span></> : say}
       </button>
       </div>

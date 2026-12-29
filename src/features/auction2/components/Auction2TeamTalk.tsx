@@ -8,7 +8,7 @@ import type { Auction2Fixture, Auction2State, Auction2Tournament } from '../type
 import { SeatAvatar } from './Auction2Bits';
 import { tacticLabel } from './Auction2SetupScreens';
 
-const heavy = { ...poppins, fontWeight: 900 } as const;
+const heavy = { ...poppins, fontWeight: 700 } as const;
 
 /**
  * Where the league is: "Round 1 · Matchday 2 of 6" and how many matchdays are left before the final.
@@ -19,7 +19,7 @@ export function RoundLine({ tournament, matchday, upcoming = false }: { tourname
   const total = leagueMatchdays(tournament);
   const { rounds, perRound } = leagueRounds(tournament);
   if (upcoming && matchday > total) {
-    return <p className="text-center text-xs uppercase tracking-wide text-brand-yellow" style={poppins}>{t('auction2.nextFinal')}</p>;
+    return <p className="text-center text-xs text-brand-yellow" style={poppins}>{t('auction2.nextFinal')}</p>;
   }
   const where = rounds === 2
     ? t('auction2.roundMatchday', { round: roundOfMatchday(matchday, perRound), n: matchday, total })
@@ -27,10 +27,10 @@ export function RoundLine({ tournament, matchday, upcoming = false }: { tourname
   // Left after the one on screen (a talk counts the coming one as still to play).
   const left = total - matchday + (upcoming ? 1 : 0);
   return (
-    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center text-xs uppercase tracking-wide text-white/70" style={poppins}>
+    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center text-xs text-white/70" style={poppins}>
       {upcoming && <span className="text-brand-yellow">{t('auction2.nextUp')}</span>}
       <span>{where}</span>
-      <span className="text-white/45">·</span>
+      <span className="text-white/50">·</span>
       <span>{left > 0 ? t('auction2.matchdaysLeft', { count: left }) : t('auction2.leagueOverFinalNext')}</span>
     </p>
   );
@@ -42,7 +42,7 @@ export function RoundOverBanner({ tournament, matchday }: { tournament: Auction2
   const { rounds, perRound } = leagueRounds(tournament);
   if (rounds !== 2 || matchday !== perRound) return null;
   return (
-    <p className="mx-auto rounded-full border-2 border-brand-yellow/50 bg-brand-yellow/10 px-4 py-1.5 text-center text-sm uppercase text-brand-yellow" style={heavy} role="status">
+    <p className="mx-auto rounded-full border-2 border-raised bg-raised px-4 py-1.5 text-center text-sm text-white" style={heavy} role="status">
       {t('auction2.roundOver', { round: 1 })}
     </p>
   );
@@ -55,7 +55,7 @@ function FormDots({ results }: { results: FormResult[] }) {
   return (
     <span className="flex h-[18px] w-fit items-center gap-1 rounded-full bg-black/75 px-1.5" role={results.length ? 'img' : undefined} aria-label={label || undefined}>
       {results.map((result, index) => (
-        <span key={index} className={`size-2.5 shrink-0 rounded-full ${result === 'W' ? 'bg-brand-green' : result === 'D' ? 'bg-white/45' : 'bg-brand-red'}`} />
+        <span key={index} className={`size-2.5 shrink-0 rounded-full ${result === 'W' ? 'bg-brand-green' : result === 'D' ? 'bg-white/45' : 'bg-tictactoe'}`} />
       ))}
     </span>
   );
@@ -86,34 +86,34 @@ export function OpponentScout({ state, tournament, fixture, selfSeatId, complete
   const line = (match: Auction2Fixture) => `${name(match.homeSeatId)} ${match.homeGoals}–${match.awayGoals} ${name(match.awaySeatId)}`;
   const resultFor = (match: Auction2Fixture, seatId: string): FormResult => (match.winnerSeatId === null ? 'D' : match.winnerSeatId === seatId ? 'W' : 'L');
   const chip = (result: FormResult) => (
-    <span className={`grid size-5 shrink-0 place-items-center rounded-md text-[10px] text-white ${result === 'W' ? 'bg-brand-green' : result === 'D' ? 'bg-white/25' : 'bg-brand-red'}`} style={heavy}>
+    <span className={`grid size-5 shrink-0 place-items-center rounded-md text-xs text-white ${result === 'W' ? 'bg-brand-green' : result === 'D' ? 'bg-line/80' : 'bg-tictactoe'}`} style={heavy}>
       {t(result === 'W' ? 'auction2.formWin' : result === 'D' ? 'auction2.formDraw' : 'auction2.formLoss')}
     </span>
   );
   return (
-    <section className="flex flex-col gap-2.5 rounded-[20px] border-2 border-white/10 bg-surface-page-alt/95 p-3" aria-label={t('auction2.scoutTitle')}>
-      <p className="text-[10px] uppercase tracking-wide text-brand-yellow" style={poppins}>{t('auction2.scoutTitle')}</p>
+    <section className="flex flex-col gap-2.5 rounded-xl border-2 border-line bg-surface-page-alt/95 p-3" aria-label={t('auction2.scoutTitle')}>
+      <p className="text-xs text-brand-yellow" style={poppins}>{t('auction2.scoutTitle')}</p>
       <div className="flex items-center gap-3">
         <SeatAvatar seat={opponent} size={44} selfCustomization={opponent.seatId === selfSeatId ? selfCustomization : null} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="truncate text-base uppercase text-white" style={heavy}>{opponent.displayName}</span>
+          <span className="truncate text-base text-white" style={heavy}>{opponent.displayName}</span>
           {form.length > 0 && <FormDots results={form} />}
         </div>
       </div>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 text-xs text-white" style={poppins}>
         {opponent.tactic && (
           <>
-            <dt className="text-white/55">{t('auction2.scoutLastTactic')}</dt>
+            <dt className="text-white/70">{t('auction2.scoutLastTactic')}</dt>
             <dd className="truncate text-brand-yellow">{tacticLabel(t, opponent.tactic, opponent.manager)}</dd>
           </>
         )}
         {last && (
           <>
-            <dt className="text-white/55">{t('auction2.scoutLastResult')}</dt>
+            <dt className="text-white/70">{t('auction2.scoutLastResult')}</dt>
             <dd className="flex min-w-0 items-center gap-1.5">{chip(resultFor(last, opponentId))}<span className="truncate tabular-nums">{line(last)}</span></dd>
           </>
         )}
-        <dt className="self-start text-white/55">{t('auction2.scoutHeadToHead')}</dt>
+        <dt className="self-start text-white/70">{t('auction2.scoutHeadToHead')}</dt>
         <dd className="flex min-w-0 flex-col gap-1">
           {meetings.length === 0
             ? <span className="text-white/70">{t('auction2.scoutNotMetYet')}</span>
@@ -133,7 +133,7 @@ export function WatchSemisNote({ state, semis }: { state: Auction2State; semis: 
   const name = (seatId: string) => seatOf(state, seatId)?.displayName ?? '';
   const tie = (fixture: Auction2Fixture) => `${name(fixture.homeSeatId)} v ${name(fixture.awaySeatId)}`;
   return (
-    <p className="rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-center text-sm text-white/80" style={poppins} role="status">
+    <p className="rounded-2xl bg-black/30 px-4 py-3 text-center text-sm text-white/70" style={poppins} role="status">
       {t('auction2.watchSemisHint', { a: semis[0] ? tie(semis[0]) : '', b: semis[1] ? tie(semis[1]) : '' })}
     </p>
   );
@@ -143,7 +143,7 @@ export function WatchFinalNote({ state, tournament }: { state: Auction2State; to
   const { t } = useLocale();
   const name = (seatId: string) => seatOf(state, seatId)?.displayName ?? '';
   return (
-    <p className="rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-center text-sm text-white/80" style={poppins} role="status">
+    <p className="rounded-2xl bg-black/30 px-4 py-3 text-center text-sm text-white/70" style={poppins} role="status">
       {t('auction2.watchFinalHint', { home: name(tournament.final.homeSeatId), away: name(tournament.final.awaySeatId) })}
     </p>
   );

@@ -14,16 +14,16 @@ import { CARD_BY_ID, type CardDef, type CardId, type CardType } from './zoneMatc
 import { CARD_TYPE_THEME, PHASE_INFO, PlaystyleBadge, ROLE_INFO } from './ZoneMatchCardFace';
 import { useZoneCopy } from './useZoneCopy';
 
-const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
+const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 
 /** Each type's colour lifted for small text on the dark surfaces (the blue and red are too deep as they are). */
-export const TYPE_INK: Record<CardType, string> = { boost: '#58CC02', sabotage: '#FF8A8A', defense: '#7FD6FF', tactical: '#FFC800' };
+export const TYPE_INK: Record<CardType, string> = { boost: '#4BC81E', sabotage: '#FF6660', defense: '#7FD6FF', tactical: '#FFC800' };
 /** The phase chip's icon colour: blind picks stay muted, the in-question and reaction ones stand out. */
 const phaseColor = (card: CardDef) => (card.phase === 'blind' ? '#9CB6C2' : '#FFE500');
 
 export function Cost({ value, className }: { value: number; className?: string }) {
   return (
-    <span className={cn('inline-flex shrink-0 items-center gap-0.5 rounded-full bg-brand-yellow px-1.5 py-0.5 text-[11px] font-black leading-none text-surface-page', className)}>
+    <span className={cn('inline-flex shrink-0 items-center gap-0.5 rounded-full bg-brand-yellow px-1.5 py-0.5 text-xs font-black leading-none text-surface-page', className)}>
       <Zap className="size-2.5 fill-current" />
       {value}
     </span>
@@ -32,7 +32,7 @@ export function Cost({ value, className }: { value: number; className?: string }
 
 export function TileChip({ Icon, label, color }: { Icon: LucideIcon; label: string; color: string }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.07] px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wide text-white/75">
+    <span className="inline-flex items-center gap-1 rounded-full bg-line/50 px-1.5 py-0.5 text-xs font-semibold leading-none text-white/70">
       <Icon className="size-3 shrink-0" style={{ color }} />
       {label}
     </span>
@@ -51,7 +51,7 @@ export function PlaystyleText({ card, tags, dense = false }: { card: CardDef; ta
   const text = c.cards[card.id];
   const split = text.name.lastIndexOf(' ') + 1;
   const short = (
-    <span className={cn('font-black uppercase leading-tight tracking-wide', dense ? 'text-[10px] sm:text-xs' : 'text-xs')} style={{ color: TYPE_INK[card.type] }}>
+    <span className={cn('font-black leading-tight ', dense ? 'text-xs sm:text-xs' : 'text-xs')} style={{ color: TYPE_INK[card.type] }}>
       {text.short}
     </span>
   );
@@ -63,7 +63,7 @@ export function PlaystyleText({ card, tags, dense = false }: { card: CardDef; ta
   );
   return (
     <span className={cn('flex min-w-0 flex-1 flex-col', dense ? 'gap-0.5 sm:gap-1' : 'gap-1')}>
-      <span className={cn('uppercase leading-tight text-white', dense ? 'text-xs sm:text-[15px]' : 'text-[15px]')} style={poppins}>
+      <span className={cn('leading-tight text-white', dense ? 'text-xs sm:text-base' : 'text-base')} style={poppins}>
         {text.name.slice(0, split)}
         {/* The cost stays with the last word, so a wrapped name never leaves it alone on a line (dense phones show no cost
             chip, and a long hyphenated word must be free to break there). */}
@@ -98,8 +98,8 @@ export function PlaystyleRules({ card, className }: { card: CardDef; className?:
   const role = ROLE_INFO[card.role];
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
-      <p className="text-[13px] leading-snug text-white/90">{c.cards[card.id].effect}</p>
-      <div className="flex flex-col gap-1 text-[11px] leading-snug text-white/60">
+      <p className="text-sm leading-snug text-white">{c.cards[card.id].effect}</p>
+      <div className="flex flex-col gap-1 text-xs leading-snug text-white/70">
         <span className="flex items-center gap-1.5">
           <phase.Icon className="size-3.5 shrink-0" style={{ color: phaseColor(card) }} /> {c.phases[card.phase].long}
         </span>
@@ -114,7 +114,7 @@ export function PlaystyleRules({ card, className }: { card: CardDef; className?:
 /** The ⓘ / ✕ mark of a row whose rules can open. */
 export function InfoMark({ open, className }: { open: boolean; className?: string }) {
   return (
-    <span className={cn('grid size-7 shrink-0 place-items-center rounded-full transition', open ? 'bg-white text-surface-page' : 'text-white/45', className)}>
+    <span className={cn('grid size-7 shrink-0 place-items-center rounded-full transition', open ? 'bg-white text-surface-page' : 'text-white/50', className)}>
       {open ? <X className="size-3.5" strokeWidth={3} /> : <Info className="size-4" />}
     </span>
   );
@@ -150,7 +150,7 @@ export function PlaystyleRow({
   const card = CARD_BY_ID[id];
   return (
     <motion.div
-      className={cn('relative overflow-hidden rounded-2xl bg-white/[0.04]', fill && 'h-full', className)}
+      className={cn('relative overflow-hidden rounded-2xl bg-line/30', fill && 'h-full', className)}
       style={{ backgroundImage: `linear-gradient(90deg, ${CARD_TYPE_THEME[card.type].color}22, transparent 45%)` }}
       initial={reveal ? { opacity: 0, x: reveal.from, scale: 0.96 } : false}
       animate={{ opacity: 1, x: 0, scale: 1 }}
@@ -170,7 +170,7 @@ export function PlaystyleRow({
             dense={dense}
             tags={
               used ? (
-                <span className="inline-flex items-center gap-0.5 rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-black uppercase leading-none text-white/70">
+                <span className="inline-flex items-center gap-0.5 rounded-full bg-line/50 px-1.5 py-0.5 text-xs font-black leading-none text-white/70">
                   <Check className="size-2.5" strokeWidth={4} /> {c.common.used}
                 </span>
               ) : undefined
@@ -179,7 +179,7 @@ export function PlaystyleRow({
         </span>
         <InfoMark open={open} className={cn('self-start', dense && 'max-sm:hidden')} />
       </button>
-      {open && <PlaystyleRules card={card} className={cn('border-t border-white/10 pb-3 pt-2.5', dense ? 'px-2 sm:px-3' : 'px-3')} />}
+      {open && <PlaystyleRules card={card} className={cn('border-t border-line pb-3 pt-2.5', dense ? 'px-2 sm:px-3' : 'px-3')} />}
     </motion.div>
   );
 }

@@ -75,8 +75,8 @@ export function BadgeMedal({ art, grade, size = 56, locked = false, tiny = false
           {"classic" in art ? <ClassicIcon id={art.classic} detail={detail} /> : "glyph" in art ? <GlyphIcon id={art.glyph} grade={shown} detail={detail} /> : null}
         </svg>
       ) : (
-        <span className={cn("flex size-full items-center justify-center rounded-full bg-white/10 ring-1 ring-white/15", locked && "opacity-50")} aria-hidden>
-          <Award className="text-white/60" style={{ width: size * 0.55, height: size * 0.55 }} strokeWidth={2} />
+        <span className={cn("flex size-full items-center justify-center rounded-full bg-line/50 ring-1 ring-line", locked && "opacity-50")} aria-hidden>
+          <Award className="text-white/70" style={{ width: size * 0.55, height: size * 0.55 }} strokeWidth={2} />
         </span>
       )}
       {locked && !tiny && (
@@ -86,7 +86,7 @@ export function BadgeMedal({ art, grade, size = 56, locked = false, tiny = false
       )}
       {pip && !locked && !tiny && (
         <span
-          className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-surface-page px-1.5 font-poppins font-black leading-[1.35] text-white ring-1 ring-white/25"
+          className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-surface-page px-1.5 font-poppins font-black leading-[1.35] text-white ring-1 ring-line"
           style={{ fontSize: Math.max(9, Math.round(size * 0.19)) }}
         >
           {pip}

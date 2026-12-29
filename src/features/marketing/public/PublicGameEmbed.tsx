@@ -14,25 +14,25 @@ import { isFullGameDemo } from "@/lib/seo/public-game-runtime";
 import { PlayRoomWithFriendsButton } from "@/features/aproximado/PlayRoomWithFriendsButton";
 import { putDayInAddress } from "@/features/wordgames/daily/dayAddress";
 /** Daily engines are a separate on-demand chunk too; nothing game-related loads before Play. */
-const GuestDailyPlay = dynamic(() => import("./GuestDailyPlay").then((m) => m.GuestDailyPlay), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
+const GuestDailyPlay = dynamic(() => import("./GuestDailyPlay").then((m) => m.GuestDailyPlay), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
 
 /** Every engine lives in one client chunk that is fetched only when a visitor presses Play. */
-const GuessTheGoalGuest = dynamic(() => import("@/features/mini-games/components/GuessTheGoalGuest").then((m) => m.GuessTheGoalGuest), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
-const BuscaminasGame = dynamic(() => import("@/features/buscaminas/BuscaminasGame").then((m) => m.BuscaminasGame), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
-const PistasGame = dynamic(() => import("@/features/pistas/PistasGame").then((m) => m.PistasGame), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
-const MinutoGame = dynamic(() => import("@/features/minuto/MinutoGame").then((m) => m.MinutoGame), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
-const UltimoGame = dynamic(() => import("@/features/ultimo/UltimoGame").then((m) => m.UltimoGame), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
-const SharedPlayerDaily = dynamic(() => import("@/features/shared-player/SharedPlayerDaily").then((m) => m.SharedPlayerDaily), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
-const TenableDaily = dynamic(() => import("@/features/tenable/TenableDaily").then((m) => m.TenableDaily), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
-const NameChainDaily = dynamic(() => import("@/features/name-chain/NameChainDaily").then((m) => m.NameChainDaily), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
-const FootballRaceDaily = dynamic(() => import("@/features/football-race/FootballRaceDaily").then((m) => m.FootballRaceDaily), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
-const CodenamesDaily = dynamic(() => import("@/features/codenames/CodenamesDaily").then((m) => m.CodenamesDaily), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
-const DatoFalsoDaily = dynamic(() => import("@/features/dato-falso/DatoFalsoDaily").then((m) => m.DatoFalsoDaily), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
-const ConexionesDaily = dynamic(() => import("@/features/conexiones/ConexionesDaily").then((m) => m.ConexionesDaily), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
-const D501Daily = dynamic(() => import("@/features/darts501/D501Daily").then((m) => m.D501Daily), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
-const DraftGame = dynamic(() => import("@/features/draft/DraftGame").then((m) => m.DraftGame), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
-const StatSniperPublicPlay = dynamic(() => import("./StatSniperPublicPlay").then((m) => m.StatSniperPublicPlay), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
-const DemoModeView = dynamic(() => import("@/features/demos/DemoModeView").then((m) => m.DemoModeView), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-white/5" /> });
+const GuessTheGoalGuest = dynamic(() => import("@/features/mini-games/components/GuessTheGoalGuest").then((m) => m.GuessTheGoalGuest), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
+const BuscaminasGame = dynamic(() => import("@/features/buscaminas/BuscaminasGame").then((m) => m.BuscaminasGame), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
+const PistasGame = dynamic(() => import("@/features/pistas/PistasGame").then((m) => m.PistasGame), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
+const MinutoGame = dynamic(() => import("@/features/minuto/MinutoGame").then((m) => m.MinutoGame), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
+const UltimoGame = dynamic(() => import("@/features/ultimo/UltimoGame").then((m) => m.UltimoGame), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
+const SharedPlayerDaily = dynamic(() => import("@/features/shared-player/SharedPlayerDaily").then((m) => m.SharedPlayerDaily), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
+const TenableDaily = dynamic(() => import("@/features/tenable/TenableDaily").then((m) => m.TenableDaily), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
+const NameChainDaily = dynamic(() => import("@/features/name-chain/NameChainDaily").then((m) => m.NameChainDaily), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
+const FootballRaceDaily = dynamic(() => import("@/features/football-race/FootballRaceDaily").then((m) => m.FootballRaceDaily), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
+const CodenamesDaily = dynamic(() => import("@/features/codenames/CodenamesDaily").then((m) => m.CodenamesDaily), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
+const DatoFalsoDaily = dynamic(() => import("@/features/dato-falso/DatoFalsoDaily").then((m) => m.DatoFalsoDaily), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
+const ConexionesDaily = dynamic(() => import("@/features/conexiones/ConexionesDaily").then((m) => m.ConexionesDaily), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
+const D501Daily = dynamic(() => import("@/features/darts501/D501Daily").then((m) => m.D501Daily), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
+const DraftGame = dynamic(() => import("@/features/draft/DraftGame").then((m) => m.DraftGame), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
+const StatSniperPublicPlay = dynamic(() => import("./StatSniperPublicPlay").then((m) => m.StatSniperPublicPlay), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
+const DemoModeView = dynamic(() => import("@/features/demos/DemoModeView").then((m) => m.DemoModeView), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
 
 const newSessionId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
@@ -137,19 +137,19 @@ export function PublicGameEmbed({ modeId, demoSlug, locale, pagePath, playPath, 
 
   return (
     <section id="play" aria-label={copy.title} className={variant === "inline" ? "mt-4 scroll-mt-24" : "mt-6 scroll-mt-24"}>
-      <div className={variant === "inline" ? "flex flex-col items-start gap-3" : "flex flex-col items-start gap-3 rounded-2xl bg-brand-blue p-5"}>
+      <div className={variant === "inline" ? "flex flex-col items-start gap-3" : "flex flex-col items-start gap-3 rounded-2xl bg-surface p-5"}>
         <button
           ref={launchRef}
           type="button"
           onClick={start}
-          className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-brand-green text-black hover:bg-brand-green-deep px-8 text-base font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          className="inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep px-8 text-base font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
         >
           <Play className="size-5" /> {copy.start}
         </button>
         {dailyType === "statSniper" && (
           <PlayRoomWithFriendsButton locale={locale as Locale} tone={variant === "inline" ? "blue" : "white"} className="w-auto max-w-sm" />
         )}
-        <p className="text-sm text-white/85">{copy.note}</p>
+        <p className="text-sm text-white">{copy.note}</p>
         {!practiceLocalised && <p className="text-sm font-semibold text-brand-yellow">{copy.english}</p>}
       </div>
       {playing && (

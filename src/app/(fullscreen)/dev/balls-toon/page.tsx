@@ -14,7 +14,7 @@ import { useSearchParams } from "next/navigation";
 import { BallCanvas, type BallLook } from "@/features/balls/BallCanvas";
 import { BallStance } from "@/features/balls/BallStance";
 import { BALL_ITEMS, RARITY_PRICE } from "@/features/play-redesign/cosmetics/locker";
-import { H, PURPLE, StoreCard } from "@/features/play-redesign/cosmetics/CosmeticControls";
+import { H, StoreCard } from "@/features/play-redesign/cosmetics/CosmeticControls";
 import { PurchaseConfirmModal } from "@/features/store/components/PurchaseConfirmModal";
 import { QuizMatchShopSheet } from "@/features/play-redesign/cosmetics/GameShops";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
@@ -119,7 +119,7 @@ function StanceModal({ id, onConfirm }: { id: BallStyle; onConfirm: () => void }
         <span className="text-[28px] tabular-nums" style={H}>{RARITY_PRICE[item.rarity].toLocaleString()}</span>
         <CoinIcon size={28} />
       </div>
-      <button type="button" onClick={onConfirm} className="mt-5 flex h-[48px] w-full items-center justify-center rounded-[16px] text-[14px] uppercase" style={{ ...H, backgroundColor: PURPLE }}>
+      <button type="button" onClick={onConfirm} className="mt-5 flex h-[48px] w-full items-center justify-center rounded-[16px] text-[14px] uppercase" style={{ ...H, backgroundColor: "var(--color-action)", color: "var(--color-play-ink)" }}>
         Confirm
       </button>
     </div>

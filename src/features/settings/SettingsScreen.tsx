@@ -359,8 +359,8 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
                     disabled={isLanguageSaving}
                     className={`flex min-h-20 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-3 text-center transition-all disabled:opacity-50 ${
                       selected
-                        ? "border-brand-green bg-brand-green/15 text-white shadow-[0_0_0_1px_rgba(39,174,96,0.2)]"
-                        : "border-white/10 bg-white/[0.025] text-white/60 hover:border-white/25 hover:bg-white/[0.05] hover:text-white"
+                        ? "border-white bg-white text-black"
+                        : "border-line bg-line/30 text-white/70 hover:border-line hover:bg-line/30 hover:text-white"
                     }`}
                   >
                     <span className="text-2xl leading-none" aria-hidden>{language.flag}</span>
@@ -569,7 +569,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
           setPhoneDialogOpen(open);
         }}
       >
-        <DialogContent className="max-w-md rounded-[24px] border-0 bg-brand-blue p-8 sm:p-10 [&>button:last-child]:hidden">
+        <DialogContent className="max-w-md rounded-xl border-0 bg-surface p-8 sm:p-10 [&>button:last-child]:hidden">
           {/* Standardized red close button — matches every other modal. */}
           <ModalCloseButton
             onClose={() => {
@@ -578,10 +578,10 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
             }}
           />
           <DialogHeader>
-            <DialogTitle className="px-10 text-center font-poppins text-[22px] font-semibold text-white sm:text-[26px]">
+            <DialogTitle className="px-10 text-center font-poppins text-xl font-bold text-white sm:text-3xl">
               {t("settings.changePhoneTitle")}
             </DialogTitle>
-            <DialogDescription className="mt-3 text-center font-poppins text-[13px] font-medium leading-snug text-white/80 sm:text-[14px]">
+            <DialogDescription className="mt-3 text-center font-poppins text-sm font-medium leading-snug text-white/70 sm:text-sm">
               {phoneStep === "otp"
                 ? t("settings.changePhoneOtpDescription", { phone: normalizeGeorgianPhone(phoneInput) })
                 : t("settings.changePhoneModalDescription")}
@@ -590,11 +590,11 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
 
           <form className="mt-6 space-y-4" onSubmit={handlePhoneSubmit}>
             <label className="block">
-              <span className="mb-1.5 block font-poppins text-xs font-semibold uppercase tracking-wide text-white/70">
+              <span className="mb-1.5 block font-poppins text-xs font-semibold text-white/70">
                 {t("welcome.phoneLabel")}
               </span>
               <div className="relative">
-                <Phone className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/45" />
+                <Phone className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/50" />
                 <Input
                   type="tel"
                   value={phoneInput}
@@ -604,7 +604,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
                     setPhoneNotice(null);
                   }}
                   placeholder={t("welcome.phonePlaceholder")}
-                  className="h-[54px] rounded-[18px] border-2 border-white/15 bg-white/10 pl-11 font-poppins text-base font-semibold text-white placeholder:text-white/40 focus-visible:border-white/40 focus-visible:ring-0 focus-visible:ring-offset-0"
+                  className="h-[54px] rounded-xl border-2 border-line bg-raised pl-11 font-poppins text-base font-semibold text-white placeholder:text-white/50 focus-visible:border-line focus-visible:ring-0 focus-visible:ring-offset-0"
                   disabled={isUpdatingPhone || phoneStep === "otp"}
                 />
               </div>
@@ -612,7 +612,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
 
             {phoneStep === "otp" ? (
               <label className="block">
-                <span className="mb-1.5 block font-poppins text-xs font-semibold uppercase tracking-wide text-white/70">
+                <span className="mb-1.5 block font-poppins text-xs font-semibold text-white/70">
                   {t("welcome.otpLabel")}
                 </span>
                 <Input
@@ -624,7 +624,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
                     setPhoneError(null);
                   }}
                   placeholder={t("welcome.otpPlaceholder")}
-                  className="h-[54px] rounded-[18px] border-2 border-white/15 bg-white/10 text-center font-poppins text-lg font-bold tracking-[0.5em] text-white placeholder:tracking-normal placeholder:text-white/40 focus-visible:border-white/40 focus-visible:ring-0 focus-visible:ring-offset-0"
+                  className="h-[54px] rounded-xl border-2 border-line bg-raised text-center font-poppins text-lg font-bold text-white placeholder:text-white/50 focus-visible:border-line focus-visible:ring-0 focus-visible:ring-offset-0"
                   disabled={isUpdatingPhone}
                 />
               </label>
@@ -636,7 +636,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
               </p>
             ) : null}
             {phoneNotice ? (
-              <p className="rounded-[16px] bg-white/10 px-4 py-3 text-center font-poppins text-xs font-semibold leading-snug text-white/85">
+              <p className="rounded-xl bg-line/50 px-4 py-3 text-center font-poppins text-xs font-semibold leading-snug text-white">
                 {phoneNotice}
               </p>
             ) : null}
@@ -644,7 +644,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
             <Button
               type="submit"
               disabled={isUpdatingPhone || !phoneInput || (phoneStep === "otp" && phoneOtp.length === 0)}
-              className="h-[54px] w-full rounded-[28px] bg-brand-yellow font-poppins text-sm font-semibold uppercase tracking-wide text-black hover:bg-brand-yellow-deep disabled:opacity-60"
+              className="h-[54px] w-full rounded-xl bg-brand-yellow font-poppins text-sm font-bold text-black hover:bg-brand-yellow-deep disabled:opacity-60"
             >
               {isUpdatingPhone
                 ? t("resetPassword.submitting")
@@ -663,7 +663,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
           setPasswordDialogOpen(open);
         }}
       >
-        <DialogContent className="max-w-md rounded-[24px] border-0 bg-brand-blue p-8 sm:p-10 [&>button:last-child]:hidden">
+        <DialogContent className="max-w-md rounded-xl border-0 bg-surface p-8 sm:p-10 [&>button:last-child]:hidden">
           {/* Standardized red close button — matches every other modal. */}
           <ModalCloseButton
             onClose={() => {
@@ -672,10 +672,10 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
             }}
           />
           <DialogHeader>
-            <DialogTitle className="px-10 text-center font-poppins text-[22px] font-semibold text-white sm:text-[26px]">
+            <DialogTitle className="px-10 text-center font-poppins text-xl font-bold text-white sm:text-3xl">
               {t("settings.changePasswordTitle")}
             </DialogTitle>
-            <DialogDescription className="mt-3 text-center font-poppins text-[13px] font-medium leading-snug text-white/80 sm:text-[14px]">
+            <DialogDescription className="mt-3 text-center font-poppins text-sm font-medium leading-snug text-white/70 sm:text-sm">
               {t("settings.changePasswordModalDescription")}
             </DialogDescription>
           </DialogHeader>
@@ -701,19 +701,19 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
         }}
       >
         <AlertDialogContent
-          className="max-w-md w-[92vw] rounded-[24px] border-0 bg-brand-blue p-8 font-poppins shadow-none sm:p-10"
+          className="max-w-md w-[92vw] rounded-xl border-0 bg-surface p-8 font-poppins shadow-none sm:p-10"
         >
           <ModalCloseButton onClose={closeDeleteDialog} />
           <AlertDialogHeader>
-            <AlertDialogTitle className="px-10 text-center font-poppins text-[22px] font-semibold text-white sm:text-[26px]">
+            <AlertDialogTitle className="px-10 text-center font-poppins text-xl font-bold text-white sm:text-3xl">
               {t("settings.deleteAccountTitle")}
             </AlertDialogTitle>
-            <AlertDialogDescription className="mt-3 text-center font-poppins text-[13px] font-medium leading-snug text-white/80 sm:text-[14px]">
+            <AlertDialogDescription className="mt-3 text-center font-poppins text-sm font-medium leading-snug text-white/70 sm:text-sm">
               {t("settings.deleteAccountModalDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="mt-5 space-y-2">
-            <label htmlFor="delete-account-confirmation" className="block font-poppins text-xs font-semibold text-white/85">
+            <label htmlFor="delete-account-confirmation" className="block font-poppins text-xs font-semibold text-white">
               {t("settings.deleteAccountConfirmLabel", { confirmWord: deletionConfirmWord })}
             </label>
             <Input
@@ -725,7 +725,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
               autoCapitalize="characters"
               spellCheck={false}
               placeholder={deletionConfirmWord}
-              className="h-[58px] w-full rounded-[20px] border-2 border-white/20 bg-transparent px-4 text-center font-poppins text-base font-semibold uppercase tracking-wide text-white placeholder:text-white/50 focus-visible:border-white/40 focus-visible:ring-0 focus-visible:ring-offset-0"
+              className="h-[58px] w-full rounded-xl border-2 border-line bg-transparent px-4 text-center font-poppins text-base font-semibold text-white placeholder:text-white/70 focus-visible:border-line focus-visible:ring-0 focus-visible:ring-offset-0"
             />
           </div>
           <AlertDialogFooter className="mt-6 flex-col gap-2 sm:flex-col sm:space-x-0">
@@ -735,7 +735,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
                 event.preventDefault();
                 void handleDeleteAccount();
               }}
-              className="w-full rounded-[16px] border-0 bg-brand-red-soft from-brand-red-soft to-brand-red-soft px-3 py-3 font-poppins text-sm font-semibold uppercase tracking-wide text-white shadow-none hover:bg-brand-red-soft/90 hover:from-brand-red-soft/90 hover:to-brand-red-soft/90 hover:shadow-none focus-visible:ring-0 disabled:pointer-events-none disabled:opacity-50"
+              className="w-full rounded-xl border-0 bg-brand-red-soft from-brand-red-soft to-brand-red-soft px-3 py-3 font-poppins text-sm font-semibold text-play-ink shadow-none hover:bg-brand-red-soft/90 hover:from-brand-red-soft/90 hover:to-brand-red-soft/90 hover:shadow-none focus-visible:ring-0 disabled:pointer-events-none disabled:opacity-50"
             >
               {isDeletingAccount ? t("settings.deleteAccountDeleting") : t("settings.deleteAccount")}
             </AlertDialogAction>

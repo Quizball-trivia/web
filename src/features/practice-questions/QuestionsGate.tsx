@@ -26,15 +26,15 @@ export function QuestionsGate({ failed, onRetry }: { failed: boolean; onRetry: (
   const c = COPY[locale as Locale] ?? COPY.en;
   if (!failed) return (
     <div role="status" className="m-auto flex flex-col items-center gap-3 px-4 py-20 text-sm font-semibold text-white/70" data-questions-loading>
-      <span aria-hidden className="size-7 animate-spin rounded-full border-2 border-white/20 border-t-brand-yellow motion-reduce:animate-none" />
+      <span aria-hidden className="size-7 animate-spin rounded-full border-2 border-line border-t-brand-yellow motion-reduce:animate-none" />
       {c.loading}
     </div>
   );
   return (
     <div role="alert" className="m-auto w-full max-w-sm px-4 py-20 text-center font-poppins" data-questions-error>
       <p className="text-lg font-black text-white">{c.title}</p>
-      <p className="mt-1.5 text-sm text-white/65">{c.text}</p>
-      <button type="button" onClick={onRetry} className="mt-5 w-full rounded-xl bg-brand-green px-4 py-3 text-sm font-black uppercase text-black">{c.retry}</button>
+      <p className="mt-1.5 text-sm text-white/70">{c.text}</p>
+      <button type="button" onClick={onRetry} className="mt-5 w-full rounded-xl bg-brand-yellow px-4 py-3 text-sm font-black text-play-ink">{c.retry}</button>
       <Link href="/play" className="mt-3 inline-block px-4 py-2 text-sm font-bold text-white/70 hover:text-white">{c.back}</Link>
     </div>
   );

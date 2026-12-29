@@ -90,19 +90,19 @@ export function ZoneMatchSearchLab() {
               setDirection(d.id);
               restart();
             }}
-            className={cn('rounded-full px-3 py-1.5 font-bold', direction === d.id ? 'bg-brand-yellow text-black' : 'bg-white/10 hover:bg-white/20')}
+            className={cn('rounded-full px-3 py-1.5 font-bold', direction === d.id ? 'bg-white text-black' : 'bg-line/50 hover:bg-line/80')}
           >
             {d.label}
           </button>
         ))}
-        <span className="ml-2 text-white/50">Found after</span>
+        <span className="ml-2 text-white/70">Found after</span>
         {FOUND_AFTER.map((s) => (
-          <button key={String(s)} type="button" onClick={() => { setAfter(s); restart(); }} className={cn('rounded-full px-2 py-1', after === s ? 'bg-white text-black' : 'bg-white/10')}>
+          <button key={String(s)} type="button" onClick={() => { setAfter(s); restart(); }} className={cn('rounded-full px-2 py-1', after === s ? 'bg-white text-black' : 'bg-line/50')}>
             {s === null ? 'never' : `${s}s`}
           </button>
         ))}
         <button type="button" onClick={() => setFound(true)} className="rounded-full bg-[#58CC02] px-3 py-1 font-bold">Find now</button>
-        <button type="button" onClick={restart} className="rounded-full bg-white/10 px-3 py-1">Replay</button>
+        <button type="button" onClick={restart} className="rounded-full bg-line/50 px-3 py-1">Replay</button>
       </div>
     </div>
   );

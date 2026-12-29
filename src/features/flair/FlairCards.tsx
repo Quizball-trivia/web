@@ -82,10 +82,10 @@ export function MatchFlairCard({ frame, tier, rp, name, title, badge, ballId, cu
         <CardRig frame={PORTRAIT_POSE} ballId={ballId ?? null} customization={customization} style={{ width: s(figureW) }} className={cn(mirror && "-scale-x-100")} />
       </div>
       <div className="absolute flex flex-col items-center font-poppins leading-none text-white" style={{ left: s(custom ? 0.15 : 0.11), top: s(0.24), textShadow: TEXT_SHADOW }}>
-        <span className="font-black tracking-tight tabular-nums" style={{ fontSize: s(rp >= 1000 ? 0.095 : 0.12) }}>{rp}</span>
+        <span className="font-black tabular-nums" style={{ fontSize: s(rp >= 1000 ? 0.095 : 0.12) }}>{rp}</span>
         <span className="font-extrabold opacity-90" style={{ fontSize: s(0.055) }}>{t("leaderboard.colRP")}</span>
         <span className="mt-1 h-0.5 w-full rounded-full" style={{ background: accent }} />
-        <span className="mt-1 max-w-[5.5em] rounded-md bg-black/35 px-1 py-px text-center font-extrabold uppercase" style={{ fontSize: s(0.042) }}>{tierLabel(tier)}</span>
+        <span className="mt-1 max-w-[5.5em] rounded-md bg-black/35 px-1 py-px text-center font-extrabold" style={{ fontSize: s(0.042) }}>{tierLabel(tier)}</span>
         {badge && (
           <span className="mt-1.5 rounded-full bg-black/40 p-[2px]" data-match-badge>
             <BadgeMedal art={badge.art} grade={badge.grade} size={Math.max(16, Math.min(22, s(0.12)))} tiny label={badge.name} />
@@ -93,13 +93,13 @@ export function MatchFlairCard({ frame, tier, rp, name, title, badge, ballId, cu
         )}
       </div>
       <div className="absolute inset-x-0 flex flex-col items-center font-poppins text-white" style={{ top: Math.round(height * MATCH_FOOTER), textShadow: TEXT_SHADOW }}>
-        <span className="max-w-[80%] truncate text-center font-black uppercase leading-[1.05]" style={{ fontSize: s(Math.max(0.06, Math.min(0.085, 0.85 / Math.max(10, name.length)))) }}>
+        <span className="max-w-[80%] truncate text-center font-black leading-[1.05]" style={{ fontSize: s(Math.max(0.06, Math.min(0.085, 0.85 / Math.max(10, name.length)))) }}>
           {name}
         </span>
         <span className="my-px h-px w-[56%] rounded-full" style={{ background: accent }} />
         {title && (
-          <span className={cn("flex items-center justify-center rounded-full bg-black/55 px-2 py-px", custom ? "max-w-[78%]" : "max-w-[94%]")} style={{ textShadow: "none" }}>
-            <PlayerTitle title={title} fontSize={Math.max(9, s(0.054))} className="tracking-[0.02em]" />
+          <span className={cn("flex items-center justify-center rounded-full bg-black/55 px-2 py-px", custom ? "max-w-[78%]" : "max-w-[94%]")}>
+            <PlayerTitle title={title} fontSize={Math.max(9, s(0.054))} className="" />
           </span>
         )}
       </div>

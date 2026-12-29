@@ -213,7 +213,7 @@ function IdleWarning({ at, text }: { at: number | null | undefined; text: string
   });
   if (left === null) return null;
   return (
-    <div className="rounded-full bg-brand-orange px-4 py-2 text-center text-sm font-black uppercase text-white shadow-lg" style={{ fontFamily: "'Poppins', sans-serif" }} data-zm-idle-warning data-under-score>
+    <div className="rounded-full bg-brand-orange px-4 py-2 text-center text-sm font-black text-play-ink shadow-lg" style={{ fontFamily: "'Poppins', sans-serif" }} data-zm-idle-warning data-under-score>
       {fill(text, { s: left })}
     </div>
   );
@@ -442,7 +442,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     return (
       <ScreenFrame wide>
         <div className="flex min-h-[calc(100dvh-1.5rem)] flex-col items-center justify-center gap-2 text-center" data-zm-room="loadout">
-          <div className="text-2xl uppercase text-white" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 800 }}>
+          <div className="text-2xl text-white" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700 }}>
             {view.loadoutIn.them ? c.room.kickOff : fill(c.room.waitingFor, { name: seats.opponent.name })}
           </div>
         </div>

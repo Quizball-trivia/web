@@ -667,7 +667,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
           className="flex min-h-screen items-center justify-center bg-surface-page"
         >
           <div className="flex flex-col items-center gap-6">
-            <div className="size-9 animate-spin rounded-full border-[4px] border-white/15 border-t-brand-yellow" />
+            <div className="size-9 animate-spin rounded-full border-[4px] border-line border-t-brand-yellow" />
             {/* Getting back into a match can hang on a dropped connection: the way out always stays. */}
             {reattaching && (
               <AuctionPrimaryButton onClick={handleExit} size="wide" variant="outline">
@@ -824,7 +824,7 @@ export function MockSearchingScreen({ error, actions }: { error?: string | null;
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-surface-page">
       <div className="relative z-10 flex flex-col items-center gap-5">
         <div className="relative">
-          <div className={`size-20 rounded-full border-[5px] border-white/10 ${error ? '' : 'animate-spin border-t-brand-yellow'}`} />
+          <div className={`size-20 rounded-full border-[5px] border-line ${error ? '' : 'animate-spin border-t-brand-yellow'}`} />
           <div className="absolute inset-0 flex items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -840,13 +840,13 @@ export function MockSearchingScreen({ error, actions }: { error?: string | null;
         </div>
         <div className="text-center">
           <h2
-            className="font-poppins text-xl font-black uppercase text-white"
+            className="font-poppins text-xl font-black text-white"
             style={poppins}
           >
             {error ? t('auctionGame.auctionUnavailable') : t('auctionGame.findingPlayers')}
           </h2>
           <p
-            className="mt-1.5 font-poppins text-xs font-semibold text-white/40 uppercase"
+            className="mt-1.5 font-poppins text-xs font-semibold text-white/50"
             style={poppins}
           >
             {detail}
@@ -862,7 +862,7 @@ function LiveAuctionWarning({ message }: { message: string }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-4">
       <div
-        className="max-w-sm rounded-[12px] border border-brand-yellow/40 bg-surface-deep/90 px-4 py-2 text-center font-poppins text-xs font-bold uppercase text-brand-yellow shadow-2xl backdrop-blur"
+        className="max-w-sm rounded-xl bg-surface-deep/90 px-4 py-2 text-center font-poppins text-xs font-bold text-brand-yellow shadow-2xl backdrop-blur"
         style={poppins}
       >
         {message}
@@ -909,7 +909,7 @@ function LiveAuctionNotice({
       ? 'border-brand-green/40 bg-brand-green/15 text-brand-green'
       : notice.kind === 'opponent-forfeited'
         ? 'border-brand-red/40 bg-brand-red/15 text-brand-red'
-        : 'border-brand-yellow/40 bg-brand-yellow/15 text-brand-yellow';
+        : 'border-white bg-raised text-white';
 
   return (
     <AnimatePresence>
@@ -923,7 +923,7 @@ function LiveAuctionNotice({
           className="pointer-events-none fixed inset-x-0 top-14 z-[70] flex justify-center px-4"
         >
           <div
-            className={`rounded-full border-2 px-4 py-2 text-center font-poppins text-xs font-black uppercase tracking-wide backdrop-blur ${tone}`}
+            className={`rounded-full border-2 px-4 py-2 text-center font-poppins text-xs font-black backdrop-blur ${tone}`}
           >
             {copy}
           </div>
@@ -959,15 +959,15 @@ function LiveAuctionPauseOverlay({
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-surface-page-alt/75 px-4 backdrop-blur-[2px]">
-      <div className="w-full max-w-sm rounded-[20px] bg-brand-blue px-6 py-6 text-center shadow-2xl">
+      <div className="w-full max-w-sm rounded-xl bg-raised px-6 py-6 text-center shadow-2xl">
         <div
-          className="font-poppins text-[11px] font-semibold uppercase tracking-[0.28em] text-white/60"
+          className="font-poppins text-xs font-semibold text-white/70"
           style={poppins}
         >
           {t('auctionGame.auctionPaused')}
         </div>
         <div
-          className="mt-2 font-poppins text-xl font-semibold uppercase text-white"
+          className="mt-2 font-poppins text-xl font-bold text-white"
           style={poppins}
         >
           {playerName
@@ -981,13 +981,13 @@ function LiveAuctionPauseOverlay({
           {t('auctionGame.playerDisconnectedContinueIfNotReturn', { seconds })}
         </div>
         <div
-          className="mt-4 inline-flex items-center justify-center rounded-full bg-black/30 px-6 py-2 font-poppins text-3xl font-semibold tabular-nums text-white"
+          className="mt-4 inline-flex items-center justify-center rounded-full bg-black/30 px-6 py-2 font-poppins text-3xl font-bold tabular-nums text-white"
           style={poppins}
         >
           {seconds}
         </div>
         <div
-          className="mt-3 font-poppins text-xs font-semibold uppercase tracking-wide text-brand-yellow"
+          className="mt-3 font-poppins text-xs font-semibold text-brand-yellow"
           style={poppins}
         >
           {reconnectCopy}
@@ -1024,13 +1024,13 @@ function AuctionRejoinPrompt({
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-surface-page-alt px-4">
       <div
-        className="relative z-10 w-full max-w-sm rounded-[20px] px-6 py-7 text-center shadow-2xl"
+        className="relative z-10 w-full max-w-sm rounded-xl px-6 py-7 text-center shadow-2xl"
         style={{ background: AUCTION_PURPLE }}
       >
-        <div className="font-poppins text-xl font-black uppercase text-white" style={poppins}>
+        <div className="font-poppins text-xl font-black text-white" style={poppins}>
           {t('auctionGame.rejoinTitle')}
         </div>
-        <div className="mt-1.5 font-poppins text-sm font-semibold text-white/75" style={poppins}>
+        <div className="mt-1.5 font-poppins text-sm font-semibold text-white/70" style={poppins}>
           {t('auctionGame.rejoinSubtitle')}
         </div>
         <div

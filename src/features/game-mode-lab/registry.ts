@@ -119,7 +119,7 @@ export const LAB_MODES: LabModeMeta[] = [
     ],
     icon: Layers,
     accent: {
-      text: "text-brand-blue",
+      text: "text-info",
       bg: "bg-brand-blue",
       softBg: "bg-brand-blue/15",
       border: "border-brand-blue/40",
@@ -137,7 +137,7 @@ export const LAB_MODES: LabModeMeta[] = [
     icon: Puzzle,
     accent: {
       text: "text-brand-red-soft",
-      bg: "bg-brand-red-soft",
+      bg: "bg-tictactoe",
       softBg: "bg-brand-red-soft/15",
       border: "border-brand-red-soft/40",
     },
@@ -171,7 +171,7 @@ export const LAB_MODES: LabModeMeta[] = [
     icon: Skull,
     accent: {
       text: "text-brand-red",
-      bg: "bg-brand-red",
+      bg: "bg-tictactoe",
       softBg: "bg-brand-red/15",
       border: "border-brand-red/40",
     },
@@ -190,7 +190,7 @@ export const LAB_MODES: LabModeMeta[] = [
       text: "text-brand-yellow",
       bg: "bg-brand-yellow-deep",
       softBg: "bg-brand-yellow/15",
-      border: "border-brand-yellow/40",
+      border: "border-line",
     },
   },
 ];

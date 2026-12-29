@@ -54,12 +54,12 @@ export function PlayRoomWithFriendsButton({ locale, tone = "blue", showHint = fa
             onNavigate(ROOM_HREF);
           }
         }}
-        className={cn("flex h-12 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-black uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
-          tone === "white" ? "bg-white text-brand-blue hover:bg-white/90" : "bg-brand-blue text-white hover:bg-brand-blue/85")}
+        className={cn("flex h-12 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+          tone === "white" ? "bg-white text-brand-blue hover:bg-white/90" : "bg-raised text-white hover:bg-line")}
         style={{ fontFamily: "'Poppins', sans-serif" }}>
         <Users className="size-4" aria-hidden />{c.label}
       </Link>
-      <span id={hintId} className={showHint ? "text-center text-xs font-medium text-white/75" : "sr-only"}>{c.hint}</span>
+      <span id={hintId} className={showHint ? "text-center text-xs font-medium text-white/70" : "sr-only"}>{c.hint}</span>
     </div>
   );
 }

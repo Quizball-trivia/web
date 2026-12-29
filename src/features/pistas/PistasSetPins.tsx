@@ -58,8 +58,8 @@ export function PistasSetPins({ view, order, state }: { view: PistasDuelView; or
   return (
     <>
       <SetPin at={place("front")} width={CARD_W}>
-        <div data-mystery-card="front" className="relative flex h-[378px] w-[260px] flex-col items-center overflow-hidden rounded-[26px] border-[6px] border-brand-yellow bg-gradient-to-b from-blue-900 to-slate-950 text-white">
-          <motion.span key={view.pointsInPlay} initial={{ scale: 1.8, rotate: -12 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 420, damping: 15 }} className="absolute left-3 top-3 z-10 flex size-[76px] items-center justify-center rounded-full bg-brand-yellow font-poppins text-[40px] font-black tabular-nums text-black shadow-lg">{view.pointsInPlay}</motion.span>
+        <div data-mystery-card="front" className="relative flex h-[378px] w-[260px] flex-col items-center overflow-hidden rounded-xl border-[6px] border-brand-yellow bg-gradient-to-b from-blue-900 to-slate-950 text-white">
+          <motion.span key={view.pointsInPlay} initial={{ scale: 1.8, rotate: -12 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 420, damping: 15 }} className="absolute left-3 top-3 z-10 flex size-[76px] items-center justify-center rounded-full bg-brand-yellow font-poppins text-4xl font-black tabular-nums text-black shadow-lg">{view.pointsInPlay}</motion.span>
           <svg viewBox="0 0 200 220" className="mt-6 h-[252px]" aria-hidden>
             <path d="M100 18c-25 0-40 19-40 44 0 17 7 33 19 41v13c0 5-4 8-9 10l-33 13c-14 6-22 19-22 35v46h170v-46c0-16-8-29-22-35l-33-13c-5-2-9-5-9-10v-13c12-8 19-24 19-41 0-25-15-44-40-44z" fill="#060c1e" />
             <text x="100" y="98" textAnchor="middle" fontSize="72" fontWeight="900" fill="#FFE500" fontFamily="Poppins, sans-serif">?</text>
@@ -67,17 +67,17 @@ export function PistasSetPins({ view, order, state }: { view: PistasDuelView; or
           <span className="absolute inset-x-3 bottom-3 flex flex-wrap justify-center gap-1.5">
             {view.clues.map((clue: PistasDuelClue, i) => {
               const Icon = ICONS[clue.kind] ?? Lightbulb;
-              return <motion.span key={`${view.round}-${i}`} initial={{ scale: 0, y: -30 }} animate={{ scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 420, damping: 17 }} className={cn("flex size-9 items-center justify-center rounded-xl", i === view.clues.length - 1 ? "bg-brand-yellow text-black" : "bg-white/20")}><Icon className="size-5" /></motion.span>;
+              return <motion.span key={`${view.round}-${i}`} initial={{ scale: 0, y: -30 }} animate={{ scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 420, damping: 17 }} className={cn("flex size-9 items-center justify-center rounded-xl", i === view.clues.length - 1 ? "bg-brand-yellow text-black" : "bg-line/80")}><Icon className="size-5" /></motion.span>;
             })}
           </span>
         </div>
       </SetPin>
       <SetPin at={place("back")} width={CARD_W}>
-        <div data-mystery-card="back" className={cn("flex h-[378px] w-[260px] flex-col items-center justify-center gap-4 overflow-hidden rounded-[26px] border-[6px] border-brand-yellow bg-gradient-to-b px-3 text-center text-white", tone)}>
+        <div data-mystery-card="back" className={cn("flex h-[378px] w-[260px] flex-col items-center justify-center gap-4 overflow-hidden rounded-xl border-[6px] border-brand-yellow bg-gradient-to-b px-3 text-center text-white", tone)}>
           {view.settled && (
             <>
               <svg viewBox="0 0 200 220" className="h-[170px]" aria-hidden><path d="M100 18c-25 0-40 19-40 44 0 17 7 33 19 41v13c0 5-4 8-9 10l-33 13c-14 6-22 19-22 35v46h170v-46c0-16-8-29-22-35l-33-13c-5-2-9-5-9-10v-13c12-8 19-24 19-41 0-25-15-44-40-44z" fill="rgba(255,255,255,0.92)" /></svg>
-              <span className={cn("w-full break-words font-poppins font-black uppercase leading-[1.05]", view.settled.answer.length > 16 ? "text-[25px]" : "text-[33px]")}>{view.settled.answer}</span>
+              <span className={cn("w-full break-words font-poppins font-black leading-[1.05]", view.settled.answer.length > 16 ? "text-3xl" : "text-4xl")}>{view.settled.answer}</span>
             </>
           )}
         </div>

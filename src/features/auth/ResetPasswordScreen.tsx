@@ -116,18 +116,18 @@ export function ResetPasswordScreen() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="w-full max-w-md rounded-[24px] bg-brand-blue p-8 sm:p-10"
+          className="w-full max-w-md rounded-xl bg-surface p-8 sm:p-10"
         >
           <div className="flex flex-col items-center gap-4 text-center">
-            <div className="flex size-14 items-center justify-center rounded-full bg-white/12">
+            <div className="flex size-14 items-center justify-center rounded-full bg-line/50">
               <AlertCircle className="size-7 text-white" />
             </div>
-            <p className="font-poppins text-sm font-medium leading-relaxed text-white/85">
+            <p className="font-poppins text-sm font-medium leading-relaxed text-white">
               {t('resetPassword.invalidLink')}
             </p>
             <Button
               onClick={() => router.replace('/')}
-              className="h-12 w-full gap-2 rounded-[28px] bg-brand-yellow font-poppins text-sm font-semibold uppercase tracking-wide text-black hover:bg-brand-yellow-deep"
+              className="h-12 w-full gap-2 rounded-xl bg-brand-yellow font-poppins text-sm font-bold text-black hover:bg-brand-yellow-deep"
             >
               <ArrowLeft className="size-4" />
               {t('resetPassword.requestNewLink')}
@@ -144,14 +144,14 @@ export function ResetPasswordScreen() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="w-full max-w-md rounded-[24px] bg-brand-blue p-8 sm:p-10"
+        className="w-full max-w-md rounded-xl bg-surface p-8 sm:p-10"
       >
         <div className="flex flex-col items-center text-center">
           <AppLogo size="md" />
-          <h1 className="mt-4 font-poppins text-[22px] font-semibold text-white sm:text-[26px]">
+          <h1 className="mt-4 font-poppins text-xl font-bold text-white sm:text-3xl">
             {t('resetPassword.title')}
           </h1>
-          <p className="mt-2 font-poppins text-[13px] font-medium leading-snug text-white/80">
+          <p className="mt-2 font-poppins text-sm font-medium leading-snug text-white/70">
             {t('resetPassword.description')}
           </p>
         </div>

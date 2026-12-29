@@ -9,11 +9,11 @@ export type ChessPosition = "keeper" | "defender" | "playmaker" | "winger" | "st
 type Spot = [row: number, col: number, pos: ChessPosition];
 
 export const POSITION_COLOR: Record<ChessPosition, string> = {
-  keeper: "#FF9600",
-  defender: "#1CB0F6",
-  playmaker: "#CE82FF",
-  winger: "#58CC02",
-  striker: "#FF4B4B",
+  keeper: "#FDB301",
+  defender: "#7FA4FF",
+  playmaker: "#B98AE6",
+  winger: "#4BC81E",
+  striker: "#FF6660",
 };
 
 export type FormationId = "balanced" | "fortress" | "counter" | "control" | "strikePair" | "allOut";
@@ -38,8 +38,8 @@ const TOP = 14;
 const W = 9 * CELL;
 const H = 11 * CELL;
 const LINE = "rgba(255,255,255,0.6)";
-const YOU = "#1645FF";
-const RIVAL = "#FF4B4B";
+const YOU = "#0643FB";
+const RIVAL = "#FF6660";
 
 const x = (col: number) => (col - 0.5) * CELL;
 /** `row` from the bottom team's goal line; the top team's rows are mirrored. */
@@ -58,7 +58,7 @@ function Goal({ bottom }: { bottom: boolean }) {
 function Token({ cx, cy, fill, text, n }: { cx: number; cy: number; fill: string; text: string; n: number }) {
   return (
     <g>
-      <circle cx={cx} cy={cy} r={11.5} fill={fill} stroke="#071013" strokeWidth={2} />
+      <circle cx={cx} cy={cy} r={11.5} fill={fill} stroke="#03101F" strokeWidth={2} />
       <text x={cx} y={cy + 4} textAnchor="middle" fontSize={11} fontWeight={700} fill={text} fontFamily="Poppins, sans-serif">{n}</text>
     </g>
   );
@@ -75,7 +75,7 @@ export function ChessPitch({ className, label }: { className?: string; label: st
   return (
     <svg viewBox={`0 0 ${W} ${H + TOP * 2}`} role="img" aria-label={label} className={cn("block h-auto w-full", className)}>
       {Array.from({ length: 11 }, (_, i) => (
-        <rect key={i} x={0} y={TOP + i * CELL} width={W} height={CELL} fill={i % 2 ? "#2D950B" : "#33A40D"} />
+        <rect key={i} x={0} y={TOP + i * CELL} width={W} height={CELL} fill={i % 2 ? "#37B409" : "#33A40D"} />
       ))}
       <g fill="none" stroke={LINE} strokeWidth={2}>
         <rect x={1} y={TOP + 1} width={W - 2} height={H - 2} rx={3} />
@@ -107,14 +107,14 @@ export function FormationPitch({ id, className }: { id: FormationId; className?:
   const cell = 10;
   return (
     <svg viewBox="0 0 90 58" className={cn("block h-auto w-full", className)} aria-hidden>
-      <rect x={0} y={0} width={90} height={50} rx={3} fill="#2D950B" />
+      <rect x={0} y={0} width={90} height={50} rx={3} fill="#37B409" />
       <g fill="none" stroke={LINE} strokeWidth={1}>
         <line x1={0} y1={0.5} x2={90} y2={0.5} strokeDasharray="3 2" />
         <rect x={20} y={30} width={50} height={20} />
         <rect x={30} y={50} width={30} height={6} rx={1} />
       </g>
       {FORMATIONS[id].spots.map(([row, col, pos], i) => (
-        <circle key={i} cx={(col - 0.5) * cell} cy={(5 - row + 0.5) * cell} r={3.8} fill={POSITION_COLOR[pos]} stroke="#071013" strokeWidth={1} />
+        <circle key={i} cx={(col - 0.5) * cell} cy={(5 - row + 0.5) * cell} r={3.8} fill={POSITION_COLOR[pos]} stroke="#03101F" strokeWidth={1} />
       ))}
     </svg>
   );

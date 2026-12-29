@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import type { BoardParams } from "../boards";
 
-const block = "rounded-md bg-white/[0.07]";
+const block = "rounded-md bg-line/50";
 
 /** The Season 3 game strip's height, shared with GameSelector so nothing moves when it streams in. */
 export const GAME_SELECTOR_HEIGHT_CLASS = "h-[112px] md:h-[84px]";
@@ -15,7 +15,7 @@ export function GameStripSkeleton({ className }: { className?: string }) {
   return (
     <div aria-hidden className={cn("grid grid-cols-3 gap-3 sm:gap-4", GAME_SELECTOR_HEIGHT_CLASS, className)} data-lb-games-skeleton>
       {Array.from({ length: 3 }, (_, tile) => (
-        <div key={tile} className="rounded-[13px] bg-white/[0.07]" />
+        <div key={tile} className="rounded-xl bg-line/50" />
       ))}
     </div>
   );
@@ -59,15 +59,15 @@ function BoardSkeletonShape({ withBadges = false, withPodium = true }: BoardSkel
                   <>
                     {withBadges && <div className={cn(block, "mb-1 h-[17px] w-12")} />}
                     {/* LeaderboardPodium's standing figure: 44/64 px wide, feet sunk 3% into the bar. */}
-                    <div className="h-[87px] w-11 rounded-md bg-white/[0.07] sm:h-[127px] sm:w-16" />
+                    <div className="h-[87px] w-11 rounded-md bg-line/50 sm:h-[127px] sm:w-16" />
                   </>
                 ) : (
                   <>
-                    <div className="mb-3 size-10 rounded-full bg-white/[0.07] sm:mb-4 sm:size-16" />
+                    <div className="mb-3 size-10 rounded-full bg-line/50 sm:mb-4 sm:size-16" />
                     {withBadges && <div className={cn(block, "mb-2 h-[17px] w-12")} />}
                   </>
                 )}
-                <div className={cn("w-full rounded-[10px] bg-white/[0.07]", bar)} />
+                <div className={cn("w-full rounded-lg bg-line/50", bar)} />
               </div>
             ))}
           </div>
@@ -77,7 +77,7 @@ function BoardSkeletonShape({ withBadges = false, withPodium = true }: BoardSkel
         <div className={cn(block, "h-6 w-1/2 sm:h-[30px]")} />
         <div>
           <div className="h-[27px] sm:h-7" />
-          <div className="divide-y divide-brand-green/25 overflow-hidden rounded-[10px] border-2 border-brand-green/40">
+          <div className="divide-y divide-brand-green/25 overflow-hidden rounded-lg border-2 border-brand-green/40">
             {Array.from({ length: ROWS }, (_, index) => (
               <div
                 key={index}
@@ -88,7 +88,7 @@ function BoardSkeletonShape({ withBadges = false, withPodium = true }: BoardSkel
                   <div className={cn(block, "h-6 w-8 sm:h-7 sm:w-10")} />
                 </div>
                 <div className="col-span-4 flex min-w-0 items-center gap-2 sm:gap-3">
-                  <div className="h-[62px] w-[44px] shrink-0 rounded-md bg-white/[0.07] sm:h-[81px] sm:w-[58px]" />
+                  <div className="h-[62px] w-[44px] shrink-0 rounded-md bg-line/50 sm:h-[81px] sm:w-[58px]" />
                   <div className={cn(block, "h-3.5 min-w-0 flex-1")} />
                 </div>
                 <div className="col-span-2 flex justify-center sm:col-span-3">
@@ -117,8 +117,8 @@ export const VIEWER_SLOT_CLASS = "min-h-[134px] sm:min-h-[138px]";
 export function ViewerSkeleton() {
   return (
     <div aria-hidden className="animate-pulse space-y-2" data-lb-viewer-skeleton>
-      <div className="flex items-center gap-3 rounded-[10px] border-2 border-brand-green/40 px-3 py-3 sm:gap-4 sm:px-4 sm:py-3.5">
-        <div className="h-[81px] w-[58px] shrink-0 rounded-md bg-white/[0.07]" />
+      <div className="flex items-center gap-3 rounded-lg border-2 border-line px-3 py-3 sm:gap-4 sm:px-4 sm:py-3.5">
+        <div className="h-[81px] w-[58px] shrink-0 rounded-md bg-line/50" />
         <div className="min-w-0 flex-1 space-y-2">
           <div className={cn(block, "h-4 w-2/5 sm:h-5")} />
           <div className={cn(block, "h-3 w-1/4")} />
@@ -132,7 +132,7 @@ export function ViewerSkeleton() {
 
 /** Same reserved space as the season picker, so the row does not appear late. */
 export function SeasonSelectSkeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cn("h-11 w-[124px] animate-pulse rounded-lg border border-white/10 bg-black/40", className)} />;
+  return <div aria-hidden className={cn("h-11 w-[124px] animate-pulse rounded-lg bg-black/40", className)} />;
 }
 
 /**
@@ -156,18 +156,18 @@ export function LeaderboardPageSkeleton({ params, soon = false }: { params: Boar
           {SEASON_3_ENABLED ? (
             <GameStripSkeleton />
           ) : (
-            <div className="flex h-[29px] gap-4 border-b border-white/10 sm:h-7 sm:gap-7">
+            <div className="flex h-[29px] gap-4 border-b border-line sm:h-7 sm:gap-7">
               {[0, 1, 2].map((tab) => (
                 <div key={tab} className={cn(block, "h-[18px] w-16")} />
               ))}
             </div>
           )}
           <div className="space-y-3">
-            <div className="h-[50px] rounded-xl border border-white/10 bg-black/40" />
-            {group && <div className="h-[63px] rounded-xl border-2 border-white/10 sm:h-[67px]" />}
+            <div className="h-[50px] rounded-xl bg-black/40" />
+            {group && <div className="h-[63px] rounded-xl border-2 border-line sm:h-[67px]" />}
             {controlsRow && (
               <div className="flex h-11 items-center justify-between">
-                {group ? <div className="h-[38px] w-40 rounded-lg border border-white/10 bg-black/40" /> : <span />}
+                {group ? <div className="h-[38px] w-40 rounded-lg bg-black/40" /> : <span />}
                 {params.mode === "ranked" && !standings && <SeasonSelectSkeleton />}
               </div>
             )}
@@ -176,10 +176,10 @@ export function LeaderboardPageSkeleton({ params, soon = false }: { params: Boar
         {/* Season 3 game without a table: the play prompt, then the empty board under its heading. */}
         {soon && (
           <div className="animate-pulse space-y-5 sm:space-y-6">
-            <div className="h-[129px] rounded-[10px] border-2 border-brand-green/40 sm:h-28" />
+            <div className="h-[129px] rounded-lg border-2 border-brand-green/40 sm:h-28" />
             <div className="space-y-3">
               <div className={cn(block, "h-6 w-1/2 sm:h-[30px]")} />
-              <div className="h-[88px] rounded-[10px] border-2 border-white/10" />
+              <div className="h-[88px] rounded-lg border-2 border-line" />
             </div>
           </div>
         )}

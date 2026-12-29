@@ -34,13 +34,13 @@ function Pin({ at, opened }: { at: number; opened: Opened | undefined }) {
         style={
           opened
             ? { background: SIDE_COLOR[opened.side], borderColor: '#fff', boxShadow: `0 0 12px ${SIDE_COLOR[opened.side]}aa` }
-            : { background: '#141B2E', borderColor: 'rgba(255,255,255,0.2)' }
+            : { background: '#051A32', borderColor: 'rgba(255,255,255,0.2)' }
         }
         initial={opened ? { scale: 0.3, rotateY: 90 } : { scale: 0.85 }}
         animate={{ scale: 1, rotateY: 0 }}
         transition={{ type: 'spring', stiffness: 460, damping: 15 }}
       >
-        {opened ? opened.n : <span className="size-[26%] rounded-full bg-white/30" />}
+        {opened ? opened.n : <span className="size-[26%] rounded-full bg-line/80" />}
       </motion.div>
       {opened && (
         <motion.span
@@ -68,10 +68,10 @@ function Pin({ at, opened }: { at: number; opened: Opened | undefined }) {
 /** The answer side: a generic silhouette under a big question mark, glowing. */
 function Face() {
   return (
-    <div className="absolute inset-0 overflow-hidden rounded-[12%/9%] border-2 border-brand-yellow bg-[radial-gradient(circle_at_50%_38%,#3B3410,#141B2E_70%)] shadow-[0_0_22px_rgba(255,229,0,.55)] [backface-visibility:hidden] [transform:rotateY(180deg)]">
+    <div className="absolute inset-0 overflow-hidden rounded-[12%/9%] border-2 border-brand-yellow bg-[radial-gradient(circle_at_50%_38%,#3B3410,#051A32_70%)] [backface-visibility:hidden] [transform:rotateY(180deg)]">
       <svg viewBox="0 0 60 80" className="absolute inset-x-0 bottom-0 w-full" aria-hidden>
-        <circle cx={30} cy={40} r={11} fill="#0A0F1C" />
-        <path d="M6 80 C6 62 16 55 30 55 C44 55 54 62 54 80 Z" fill="#0A0F1C" />
+        <circle cx={30} cy={40} r={11} fill="#03101F" />
+        <path d="M6 80 C6 62 16 55 30 55 C44 55 54 62 54 80 Z" fill="#03101F" />
       </svg>
       <span className="absolute inset-x-0 top-[6%] text-center font-poppins text-[min(13cqw,4rem)] font-black leading-none text-brand-yellow drop-shadow-[0_0_10px_rgba(255,229,0,.7)]">
         ?
@@ -83,12 +83,12 @@ function Face() {
 function Back() {
   return (
     <div
-      className="absolute inset-0 overflow-hidden rounded-[12%/9%] border-2 border-white/20 [backface-visibility:hidden]"
-      style={{ background: 'repeating-linear-gradient(45deg, #1A2238 0 8%, #141B2E 8% 16%)' }}
+      className="absolute inset-0 overflow-hidden rounded-[12%/9%] border-2 border-line [backface-visibility:hidden]"
+      style={{ background: 'repeating-linear-gradient(45deg, #1A2238 0 8%, #051A32 8% 16%)' }}
     >
-      <div className="absolute inset-[9%] rounded-[10%/7%] border border-white/15" />
+      <div className="absolute inset-[9%] rounded-[10%/7%] border border-line" />
       <svg viewBox="-20 -24 40 48" className="absolute left-1/2 top-1/2 w-[46%] -translate-x-1/2 -translate-y-1/2" aria-hidden>
-        <path d="M0 -20 L16 -14 V2 C16 12 8 18 0 22 C-8 18 -16 12 -16 2 V-14 Z" fill="#0A0F1C" stroke="rgba(255,255,255,0.35)" strokeWidth={2.5} />
+        <path d="M0 -20 L16 -14 V2 C16 12 8 18 0 22 C-8 18 -16 12 -16 2 V-14 Z" fill="#03101F" stroke="rgba(255,255,255,0.35)" strokeWidth={2.5} />
         <path d="M0 -12 L0 14" stroke="rgba(255,255,255,0.2)" strokeWidth={2} />
       </svg>
     </div>

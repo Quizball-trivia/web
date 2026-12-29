@@ -55,7 +55,7 @@ function WideHalf({ s, pair, pingLabel, w, h }: { s: Side; pair: Side; pingLabel
         </motion.div>
         <div className="absolute" style={{ height: figH, bottom: grass * 0.3, left: you ? '58%' : '42%', transform: 'translateX(-50%)' }}>
           <motion.div initial={reduce ? { opacity: 0 } : { y: '14%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: T.fig, duration: 0.55, ease: EASE }} className="relative h-full">
-            <div className="absolute inset-x-[16%] -bottom-[1%] h-[3%] rounded-[50%] bg-black/30" aria-hidden />
+            <div className="absolute inset-x-[16%] -bottom-[1%] h-[3%] rounded-full bg-black/30" aria-hidden />
             <Fig s={s} mirror={!you} className="h-full" />
           </motion.div>
         </div>
@@ -116,7 +116,7 @@ function Band({ s, pingLabel, w, h, place }: { s: Side; pingLabel: string; w: nu
         </motion.div>
         <div className="absolute" style={{ height: figH, bottom: floor + grass * 0.3, left: figLeft, transform: 'translateX(-50%)' }}>
           <motion.div initial={reduce ? { opacity: 0 } : { y: '14%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: T.fig, duration: 0.55, ease: EASE }} className="relative h-full">
-            <div className="absolute inset-x-[16%] -bottom-[1%] h-[3%] rounded-[50%] bg-black/30" aria-hidden />
+            <div className="absolute inset-x-[16%] -bottom-[1%] h-[3%] rounded-full bg-black/30" aria-hidden />
             <Fig s={s} mirror={!you} className="h-full" />
           </motion.div>
         </div>
@@ -128,7 +128,7 @@ function Band({ s, pingLabel, w, h, place }: { s: Side; pingLabel: string; w: nu
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: T.lower + 0.25, duration: 0.3 }}
             className="absolute flex flex-col items-end" style={{ bottom: floor + inset, gap: inset, ...(you ? { right: inset } : { left: inset }), width: (w - 2 * b) * 0.36 }} data-showdown-band-extras>
             {s.loadout.featuredSticker && <div className={you ? 'rotate-[6deg]' : '-rotate-[6deg]'} style={{ height: sceneH * 0.42, aspectRatio: '3 / 4' }} data-showdown-featured-sticker>{s.loadout.featuredSticker}</div>}
-            {s.loadout.cardAnimation && <div className="w-full overflow-hidden rounded-[8px]" style={{ height: sceneH * 0.24 }} data-showdown-card-animation>{s.loadout.cardAnimation}</div>}
+            {s.loadout.cardAnimation && <div className="w-full overflow-hidden rounded-lg" style={{ height: sceneH * 0.24 }} data-showdown-card-animation>{s.loadout.cardAnimation}</div>}
           </motion.div>
         )}
       </div>
@@ -154,9 +154,9 @@ export function DesignA({ you, them, layout, gameMode, ranked, pingLabel, w, h, 
         <Band s={them} pingLabel={pingLabel} w={w} h={band} place={mobilePanel} />
         <motion.div {...vs} className="relative z-10 flex shrink-0 items-center justify-center gap-2.5 px-3" style={{ height: strip }} data-showdown-vs>
           {/* (A narrow phone gives the stakes the room: the tier pills name the game already.) */}
-          {!(stakes && w < 380) && <span className="min-w-0 truncate text-right text-[12px] font-semibold uppercase leading-none text-white" data-showdown-mode>{gameMode}</span>}
+          {!(stakes && w < 380) && <span className="min-w-0 truncate text-right text-xs font-semibold leading-none text-white" data-showdown-mode>{gameMode}</span>}
           <VsDisc size={px(u, 42)} />
-          {stakes ?? <span dir="auto" className="min-w-0 truncate text-left text-[11px] font-semibold uppercase leading-none tracking-[0.04em] text-white/60" data-showdown-kind>{kind}</span>}
+          {stakes ?? <span dir="auto" className="min-w-0 truncate text-left text-xs font-semibold leading-none text-white/70" data-showdown-kind>{kind}</span>}
         </motion.div>
         <Band s={you} pingLabel={pingLabel} w={w} h={band} place={mobilePanel} />
       </div>
@@ -171,9 +171,9 @@ export function DesignA({ you, them, layout, gameMode, ranked, pingLabel, w, h, 
       {/* The score bug over the seam, VS on the seam at the figures' chest height. */}
       <div className="absolute inset-x-0 z-10 flex justify-center" style={{ top: b + px(u, 18) }}>
         <motion.div initial={reduce ? { opacity: 0 } : { y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: T.vs - 0.2, duration: 0.35 }}
-          className="flex items-stretch overflow-hidden rounded-[10px] bg-surface-page text-white" style={{ height: px(u, 40), boxShadow: '0 0 0 2px rgba(255,255,255,0.12)' }} data-showdown-bug>
-          {gameMode && <span className="flex items-center whitespace-nowrap px-4 font-semibold uppercase leading-none" style={{ fontSize: px(u, 15) }} data-showdown-mode>{gameMode}</span>}
-          <span className="flex items-center whitespace-nowrap bg-white/[0.08] px-4 font-semibold uppercase leading-none tracking-[0.12em] text-white/75" style={{ fontSize: px(u, 11.5) }} data-showdown-kind><span dir="auto" className="min-w-0 truncate">{kind}</span></span>
+          className="flex items-stretch overflow-hidden rounded-lg bg-surface-page text-white" style={{ height: px(u, 40), boxShadow: '0 0 0 2px rgba(255,255,255,0.12)' }} data-showdown-bug>
+          {gameMode && <span className="flex items-center whitespace-nowrap px-4 font-semibold leading-none" style={{ fontSize: px(u, 15) }} data-showdown-mode>{gameMode}</span>}
+          <span className="flex items-center whitespace-nowrap bg-line/50 px-4 font-semibold leading-none text-white/70" style={{ fontSize: px(u, 11.5) }} data-showdown-kind><span dir="auto" className="min-w-0 truncate">{kind}</span></span>
         </motion.div>
       </div>
       <div className="absolute inset-x-0 z-10 flex justify-center" style={{ top: b + sceneH * 0.5 - px(u, 52) }}>

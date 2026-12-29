@@ -40,7 +40,7 @@ describe('PenaltyHUD sudden-death pip hold', () => {
       const playerPips = screen.getAllByTestId('penalty-player-pip');
       expect(playerPips).toHaveLength(5);
       for (const pip of playerPips) {
-        expect(pip).toHaveClass('bg-brand-red-soft');
+        expect(pip).toHaveClass('bg-tictactoe');
       }
     } finally {
       vi.useRealTimers();

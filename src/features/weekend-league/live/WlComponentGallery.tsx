@@ -129,7 +129,7 @@ function SimQuestion({ sim, pillTopLeft }: { sim: ReturnType<typeof useRankSim>;
         />
         <div className="mt-4 flex justify-center">
           <button type="button" onClick={sim.reset}
-            className="flex items-center gap-1.5 rounded-lg bg-brand-purple px-3 py-2 font-poppins text-[11px] font-black uppercase tracking-wide text-white hover:opacity-90">
+            className="flex items-center gap-1.5 rounded-lg bg-raised px-3 py-2 font-poppins text-xs font-black text-white hover:opacity-90">
             <RotateCcw className="size-3.5" /> Replay
           </button>
         </div>
@@ -158,7 +158,7 @@ function RankSimWeb() {
 function RankSimMobile() {
   const sim = useRankSim();
   return (
-    <div className="mx-auto w-[375px] rounded-[28px] border border-white/15 py-3">
+    <div className="mx-auto w-[375px] rounded-xl border border-line py-3">
       <SimQuestion sim={sim} pillTopLeft />
     </div>
   );
@@ -202,14 +202,14 @@ function PutInOrderRevealDemo() {
           <button
             type="button"
             onClick={() => setRevealed(true)}
-            className="rounded-lg bg-brand-green px-3 py-2 font-poppins text-[11px] font-black uppercase tracking-wide text-white hover:opacity-90"
+            className="rounded-lg bg-brand-yellow px-3 py-2 font-poppins text-xs font-black text-play-ink hover:opacity-90"
           >
             Reveal now
           </button>
           <button
             type="button"
             onClick={() => { if (timerRef.current) clearTimeout(timerRef.current); setRun((n) => n + 1); setRevealed(false); }}
-            className="flex items-center gap-1.5 rounded-lg bg-brand-purple px-3 py-2 font-poppins text-[11px] font-black uppercase tracking-wide text-white hover:opacity-90"
+            className="flex items-center gap-1.5 rounded-lg bg-raised px-3 py-2 font-poppins text-xs font-black text-white hover:opacity-90"
           >
             <RotateCcw className="size-3.5" /> Replay
           </button>
@@ -260,7 +260,7 @@ function GameIntroSequence() {
       <button
         type="button"
         onClick={() => { setRun((n) => n + 1); setShowIntro(true); }}
-        className="fixed right-3 top-3 z-[70] flex items-center gap-1.5 rounded-lg bg-brand-purple px-3 py-2 font-poppins text-[11px] font-black uppercase tracking-wide text-white hover:opacity-90"
+        className="fixed right-3 top-3 z-[70] flex items-center gap-1.5 rounded-lg bg-raised px-3 py-2 font-poppins text-xs font-black text-white hover:opacity-90"
       >
         <RotateCcw className="size-3.5" /> Replay
       </button>
@@ -288,7 +288,7 @@ function SequencedDemo({
       <button
         type="button"
         onClick={() => { setRun((n) => n + 1); setShowOverlay(true); }}
-        className="fixed right-3 top-3 z-[70] flex items-center gap-1.5 rounded-lg bg-brand-purple px-3 py-2 font-poppins text-[11px] font-black uppercase tracking-wide text-white hover:opacity-90"
+        className="fixed right-3 top-3 z-[70] flex items-center gap-1.5 rounded-lg bg-raised px-3 py-2 font-poppins text-xs font-black text-white hover:opacity-90"
       >
         <RotateCcw className="size-3.5" /> Replay
       </button>
@@ -380,11 +380,11 @@ export function WlComponentGallery({
         <Frame>
           <div className="space-y-8 text-center">
             <div>
-              <div className="mb-2 font-poppins text-[11px] font-black uppercase tracking-widest text-white/45">size md</div>
+              <div className="mb-2 font-poppins text-xs font-black text-white/50">size md</div>
               <div className="flex justify-center"><LeagueCountdown targetMs={mountedAt + 86_400_000 + 3_723_000} /></div>
             </div>
             <div>
-              <div className="mb-2 font-poppins text-[11px] font-black uppercase tracking-widest text-white/45">size sm</div>
+              <div className="mb-2 font-poppins text-xs font-black text-white/50">size sm</div>
               <div className="flex justify-center"><LeagueCountdown targetMs={mountedAt + 125_000} size="sm" /></div>
             </div>
           </div>
@@ -590,9 +590,9 @@ export function WlComponentGallery({
       render: () => (
         <Frame>
           <div className="flex flex-wrap items-start justify-center gap-6">
-            <div><p className="mb-2 text-center font-poppins text-[11px] font-black uppercase text-white/50">ზონაში (#57)</p>
+            <div><p className="mb-2 text-center font-poppins text-xs font-black text-white/70">ზონაში (#57)</p>
               <CutlineBoard board={boardWithYou(57)} selfUserId="sim-you" cut={60} /></div>
-            <div><p className="mb-2 text-center font-poppins text-[11px] font-black uppercase text-white/50">ზონის მიღმა (#63)</p>
+            <div><p className="mb-2 text-center font-poppins text-xs font-black text-white/70">ზონის მიღმა (#63)</p>
               <CutlineBoard board={boardWithYou(63)} selfUserId="sim-you" cut={60} /></div>
           </div>
         </Frame>
@@ -672,12 +672,12 @@ export function WlComponentGallery({
       render: () => (
         <Frame pad={false}>
           <div className="mx-auto flex min-h-[70vh] w-full max-w-2xl flex-col items-center justify-center px-4 py-6 text-center">
-            <div className="font-poppins text-3xl font-black uppercase text-brand-green-light">
+            <div className="font-poppins text-3xl font-black text-brand-green-light">
               თამაში 1 დასრულდა
             </div>
-            <p className="mt-1 font-poppins text-[13px] font-black uppercase tracking-wide text-white/70">112 გადადის</p>
+            <p className="mt-1 font-poppins text-sm font-black text-white/70">112 გადადის</p>
             <div className="mt-3">
-              <div className="mb-1 font-poppins text-[11px] font-black uppercase tracking-widest text-white/60">თამაში 2 დაიწყება</div>
+              <div className="mb-1 font-poppins text-xs font-black text-white/70">თამაში 2 დაიწყება</div>
               <div className="font-poppins text-4xl font-black tabular-nums text-brand-yellow">01:47</div>
             </div>
             <div className="mt-2 max-h-[58vh] w-full overflow-y-auto overscroll-contain">
@@ -764,7 +764,7 @@ export function WlComponentGallery({
         type="button"
         onClick={onExit}
         aria-label="Exit gallery"
-        className="fixed left-3 top-3 z-[70] flex size-10 items-center justify-center rounded-full bg-black/50 text-white/80 backdrop-blur hover:bg-black/70"
+        className="fixed left-3 top-3 z-[70] flex size-10 items-center justify-center rounded-full bg-black/50 text-white/70 backdrop-blur hover:bg-black/70"
       >
         <X className="size-5" />
       </button>
@@ -775,7 +775,7 @@ export function WlComponentGallery({
         <button
           type="button"
           onClick={() => setRailOpen((v) => !v)}
-          className="mx-auto flex w-full items-center justify-center gap-2 py-1.5 font-poppins text-[10px] font-black uppercase tracking-widest text-brand-purple hover:text-white"
+          className="mx-auto flex w-full items-center justify-center gap-2 py-1.5 font-poppins text-xs font-black text-white/70 hover:text-white"
         >
           {railOpen ? '▾ hide components' : '▴ show components'}
         </button>
@@ -784,7 +784,7 @@ export function WlComponentGallery({
         <div className="mx-auto max-w-4xl space-y-2">
           {groups.map((group) => (
             <div key={group} className="flex flex-wrap items-center gap-1.5">
-              <span className="min-w-[7rem] font-poppins text-[10px] font-black uppercase tracking-widest text-brand-purple">
+              <span className="min-w-[7rem] font-poppins text-xs font-black text-white/70">
                 {group}
               </span>
               {ENTRIES.filter((e) => e.group === group).map((e) => (
@@ -792,8 +792,8 @@ export function WlComponentGallery({
                   key={e.id}
                   type="button"
                   onClick={() => setActiveId(e.id)}
-                  className={`rounded-lg px-2.5 py-1.5 font-poppins text-[11px] font-black uppercase tracking-wide transition-colors ${
-                    e.id === activeId ? 'bg-brand-purple text-white' : 'bg-white/8 text-white/55 hover:bg-white/15'
+                  className={`rounded-lg px-2.5 py-1.5 font-poppins text-xs font-black transition-colors ${
+                    e.id === activeId ? 'bg-white text-black' : 'bg-line/50 text-white/70 hover:bg-line/80'
                   }`}
                 >
                   {e.label}
@@ -801,7 +801,7 @@ export function WlComponentGallery({
               ))}
             </div>
           ))}
-          <div className="pt-1 font-poppins text-[10px] font-semibold text-white/35" style={poppins}>
+          <div className="pt-1 font-poppins text-xs font-semibold text-white/50" style={poppins}>
             Same components live play renders — edit the file, this and the real game both change.
           </div>
         </div>

@@ -39,9 +39,9 @@ export function DuelIntro({ snapshot, names, copy, locale, secondsLeft }: {
         <Player flair={seat(rival)?.flair} name={names[rival]} avatar={avatarOf(rival)} side="rival" ready={seat(rival)?.ready ?? false} showReady={!counting} />
       </div>
 
-      <ul className="mt-8 w-full space-y-2 rounded-2xl border border-white/10 bg-transparent px-4 py-3 text-left">
+      <ul className="mt-8 w-full space-y-2 rounded-2xl border border-line bg-transparent px-4 py-3 text-left">
         {gameBrief(snapshot.game, locale).map((line) => (
-          <li key={line} className="flex gap-2.5 text-sm leading-snug text-white/85"><span aria-hidden className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand-green" />{line}</li>
+          <li key={line} className="flex gap-2.5 text-sm leading-snug text-white"><span aria-hidden className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand-green" />{line}</li>
         ))}
       </ul>
 
@@ -49,7 +49,7 @@ export function DuelIntro({ snapshot, names, copy, locale, secondsLeft }: {
         {counting ? (
           <AnimatePresence mode="popLayout">
             <motion.span key={number ?? "starts"} initial={{ scale: 1.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }}
-              className={cn("font-black tabular-nums", number === null ? "text-lg uppercase text-white/70" : "text-7xl text-white")} style={poppins}>
+              className={cn("font-black tabular-nums", number === null ? "text-lg text-white/70" : "text-7xl text-white")} style={poppins}>
               {number === null ? copy.intro.startsIn : number === 0 ? copy.intro.go : number}
             </motion.span>
           </AnimatePresence>

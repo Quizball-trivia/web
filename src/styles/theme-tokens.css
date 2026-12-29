@@ -11,8 +11,8 @@
   /* Auction 2.0: the gold frame the lot hangs in on the back wall. */
   --color-auction-frame: #d7a53a;
   /* Sky Shot: its night-sky panels. */
-  --color-skyshot-night: #070b24;
-  --color-skyshot-deep: #0a0f3a;
+  --color-skyshot-night: #03101F;
+  --color-skyshot-deep: #051A32;
 
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
@@ -59,19 +59,19 @@
   --color-store-card: hsl(var(--store-card));
   --color-store-accent: hsl(var(--store-accent));
   /* Season Road night palette (the Road set and the Season Pass) */
-  --color-lobby-deep: #1a35a1;
-  --color-rank-panel: #1a2337;
-  --color-rank-panel-hover: #263552;
-  --color-road-stub: #f2ead3;
-  --color-road-stub-hover: #fff7df;
-  --color-road-night: #0E1B3D;
-  --color-road-ink: #0A1433;
-  --color-road-deep: #050B1F;
+  --color-lobby-deep: #0433C4;
+  --color-rank-panel: #051A32;
+  --color-rank-panel-hover: #0D2A4A;
+  --color-road-stub: #FDEEC2;
+  --color-road-stub-hover: #FDEEC2;
+  --color-road-night: #051A32;
+  --color-road-ink: #051A32;
+  --color-road-deep: #03101F;
   /* 3D game overlays */
-  --color-stage-ink: #0a0f1c;
-  --color-stage-panel: #141b2e;
+  --color-stage-ink: #03101F;
+  --color-stage-panel: #051A32;
   --color-stage-pitch: #0b2414;
-  --color-stage-muted: #5b6170;
+  --color-stage-muted: #A3B6D0;
   --color-surface-page: hsl(var(--surface-page));
   --color-surface-page-alt: hsl(var(--surface-page-alt));
   --color-surface-page-deep: hsl(var(--surface-page-deep));
@@ -122,10 +122,6 @@
   --color-brand-slate-deep: hsl(var(--brand-slate-deep));
   --color-brand-slate-light: hsl(var(--brand-slate-light));
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
 }
 
 @theme {
@@ -134,11 +130,11 @@
   --color-game-wheel-rim: #2b2417;
   --color-game-pitch-loading: #061712;
   --color-game-stadium-night: #0a1730;
-  --color-game-ink: #07111d;
-  --color-game-stadium-frame: #29385f;
+  --color-game-ink: #051A32;
+  --color-game-stadium-frame: #1D3D62;
   --color-game-stadium-tunnel: #050b19;
   --color-game-stadium-overlay: #071d5b;
-  --color-game-stadium-panel: #06142e;
+  --color-game-stadium-panel: #051A32;
   --color-game-pitch-edge: #040b09;
   --color-game-pitch-sky: #081724;
   --color-game-pitch-shade: #020805;
@@ -149,13 +145,138 @@
 
 /* Shared by the Play shell, list controls and preview panels. */
 @theme static {
-  --color-play-ink: #0b1020;
-  --color-play-nav: #080d1b;
-  --color-play-panel: #141b33;
-  --color-play-panel-hover: #1c2547;
-  --color-play-muted: #a9b4d6;
-  --color-play-ordinal: #7c89b5;
-  --color-play-invite: #c9d2ff;
-  --color-play-room: #1a2fb8;
-  --color-play-divider: #232c4f;
+  --color-play-ink: #051A32;
+  --color-play-nav: #051A32;
+  --color-play-panel: #051A32;
+  --color-play-panel-hover: #0D2A4A;
+  --color-play-muted: #A3B6D0;
+  --color-play-ordinal: #A3B6D0;
+  --color-play-invite: #FDEEC2;
+  --color-play-room: #0433C4;
+  --color-play-divider: #1D3D62;
+}
+
+/* ------------------------------------------------------------------------------------------------
+   THE QUIZBALL SYSTEM. One palette, one type scale, three corners, no shadows.
+   Older token names above and Tailwind's own colours resolve to these, so nothing can drift.
+   Rules and the migration script: docs/design-system.md, scripts/design-system.mjs
+   ------------------------------------------------------------------------------------------------ */
+@theme static {
+  /* Panels, lines, text */
+  --color-ground: #03101F;
+  --color-surface: #051A32;
+  --color-raised: #0D2A4A;
+  --color-line: #1D3D62;
+  --color-cream: #FDEEC2;
+  --color-mist: #A3B6D0;
+  --color-action: #FFE500;
+  --color-action-press: #E6CF00;
+  --color-win: #4BC81E;
+  --color-loss: #FF6660;
+  --color-friends: #0643FB;
+  --color-info: #7FA4FF;
+  --color-longshot: #FDB301;
+  --color-auction: #6927AF;
+  --color-tictactoe: #DC3E41;
+  --color-kickoff: #37B409;
+
+  /* "White" is cream and "black" is ink, everywhere. */
+  --color-white: #FDEEC2;
+  --color-black: #03101F;
+
+  /* Tailwind's colours, folded into the palette */
+  --color-red-50: #FF6660; --color-red-100: #FF6660; --color-red-200: #FF6660; --color-red-300: #FF6660;
+  --color-red-400: #FF6660; --color-red-500: #FF6660; --color-red-600: #FF6660;
+  --color-red-700: #4A1C2E; --color-red-800: #4A1C2E; --color-red-900: #4A1C2E; --color-red-950: #4A1C2E;
+  --color-rose-50: #FF6660; --color-rose-100: #FF6660; --color-rose-200: #FF6660; --color-rose-300: #FF6660;
+  --color-rose-400: #FF6660; --color-rose-500: #FF6660; --color-rose-600: #FF6660;
+  --color-rose-700: #4A1C2E; --color-rose-800: #4A1C2E; --color-rose-900: #4A1C2E; --color-rose-950: #4A1C2E;
+  --color-pink-50: #FF6660; --color-pink-100: #FF6660; --color-pink-200: #FF6660; --color-pink-300: #FF6660;
+  --color-pink-400: #FF6660; --color-pink-500: #FF6660; --color-pink-600: #FF6660;
+  --color-pink-700: #4A1C2E; --color-pink-800: #4A1C2E; --color-pink-900: #4A1C2E; --color-pink-950: #4A1C2E;
+  --color-green-50: #4BC81E; --color-green-100: #4BC81E; --color-green-200: #4BC81E; --color-green-300: #4BC81E;
+  --color-green-400: #4BC81E; --color-green-500: #4BC81E; --color-green-600: #4BC81E;
+  --color-green-700: #0F3A24; --color-green-800: #0F3A24; --color-green-900: #0F3A24; --color-green-950: #0F3A24;
+  --color-emerald-50: #4BC81E; --color-emerald-100: #4BC81E; --color-emerald-200: #4BC81E; --color-emerald-300: #4BC81E;
+  --color-emerald-400: #4BC81E; --color-emerald-500: #4BC81E; --color-emerald-600: #4BC81E;
+  --color-emerald-700: #0F3A24; --color-emerald-800: #0F3A24; --color-emerald-900: #0F3A24; --color-emerald-950: #0F3A24;
+  --color-lime-50: #4BC81E; --color-lime-100: #4BC81E; --color-lime-200: #4BC81E; --color-lime-300: #4BC81E;
+  --color-lime-400: #4BC81E; --color-lime-500: #4BC81E; --color-lime-600: #4BC81E;
+  --color-lime-700: #0F3A24; --color-lime-800: #0F3A24; --color-lime-900: #0F3A24; --color-lime-950: #0F3A24;
+  --color-teal-50: #4BC81E; --color-teal-100: #4BC81E; --color-teal-200: #4BC81E; --color-teal-300: #4BC81E;
+  --color-teal-400: #4BC81E; --color-teal-500: #4BC81E; --color-teal-600: #4BC81E;
+  --color-teal-700: #0F3A24; --color-teal-800: #0F3A24; --color-teal-900: #0F3A24; --color-teal-950: #0F3A24;
+  --color-yellow-50: #FFE500; --color-yellow-100: #FFE500; --color-yellow-200: #FFE500; --color-yellow-300: #FFE500;
+  --color-yellow-400: #FFE500; --color-yellow-500: #FFE500; --color-yellow-600: #FFE500;
+  --color-yellow-700: #7A5600; --color-yellow-800: #7A5600; --color-yellow-900: #7A5600; --color-yellow-950: #7A5600;
+  --color-amber-50: #FDB301; --color-amber-100: #FDB301; --color-amber-200: #FDB301; --color-amber-300: #FDB301;
+  --color-amber-400: #FDB301; --color-amber-500: #FDB301; --color-amber-600: #FDB301;
+  --color-amber-700: #7A5600; --color-amber-800: #7A5600; --color-amber-900: #7A5600; --color-amber-950: #7A5600;
+  --color-orange-50: #FDB301; --color-orange-100: #FDB301; --color-orange-200: #FDB301; --color-orange-300: #FDB301;
+  --color-orange-400: #FDB301; --color-orange-500: #FDB301; --color-orange-600: #FDB301;
+  --color-orange-700: #7A5600; --color-orange-800: #7A5600; --color-orange-900: #7A5600; --color-orange-950: #7A5600;
+  --color-blue-50: #7FA4FF; --color-blue-100: #7FA4FF; --color-blue-200: #7FA4FF; --color-blue-300: #7FA4FF;
+  --color-blue-400: #0643FB; --color-blue-500: #0643FB; --color-blue-600: #0643FB;
+  --color-blue-700: #0433C4; --color-blue-800: #0433C4; --color-blue-900: #0433C4; --color-blue-950: #0433C4;
+  --color-sky-50: #7FA4FF; --color-sky-100: #7FA4FF; --color-sky-200: #7FA4FF; --color-sky-300: #7FA4FF;
+  --color-sky-400: #7FA4FF; --color-sky-500: #7FA4FF; --color-sky-600: #7FA4FF;
+  --color-sky-700: #0433C4; --color-sky-800: #0433C4; --color-sky-900: #0433C4; --color-sky-950: #0433C4;
+  --color-cyan-50: #7FA4FF; --color-cyan-100: #7FA4FF; --color-cyan-200: #7FA4FF; --color-cyan-300: #7FA4FF;
+  --color-cyan-400: #7FA4FF; --color-cyan-500: #7FA4FF; --color-cyan-600: #7FA4FF;
+  --color-cyan-700: #0433C4; --color-cyan-800: #0433C4; --color-cyan-900: #0433C4; --color-cyan-950: #0433C4;
+  --color-indigo-50: #7FA4FF; --color-indigo-100: #7FA4FF; --color-indigo-200: #7FA4FF; --color-indigo-300: #7FA4FF;
+  --color-indigo-400: #0643FB; --color-indigo-500: #0643FB; --color-indigo-600: #0643FB;
+  --color-indigo-700: #0433C4; --color-indigo-800: #0433C4; --color-indigo-900: #0433C4; --color-indigo-950: #0433C4;
+  --color-violet-50: #B98AE6; --color-violet-100: #B98AE6; --color-violet-200: #B98AE6; --color-violet-300: #B98AE6;
+  --color-violet-400: #6927AF; --color-violet-500: #6927AF; --color-violet-600: #6927AF;
+  --color-violet-700: #6927AF; --color-violet-800: #6927AF; --color-violet-900: #6927AF; --color-violet-950: #6927AF;
+  --color-purple-50: #B98AE6; --color-purple-100: #B98AE6; --color-purple-200: #B98AE6; --color-purple-300: #B98AE6;
+  --color-purple-400: #6927AF; --color-purple-500: #6927AF; --color-purple-600: #6927AF;
+  --color-purple-700: #6927AF; --color-purple-800: #6927AF; --color-purple-900: #6927AF; --color-purple-950: #6927AF;
+  --color-fuchsia-50: #B98AE6; --color-fuchsia-100: #B98AE6; --color-fuchsia-200: #B98AE6; --color-fuchsia-300: #B98AE6;
+  --color-fuchsia-400: #6927AF; --color-fuchsia-500: #6927AF; --color-fuchsia-600: #6927AF;
+  --color-fuchsia-700: #6927AF; --color-fuchsia-800: #6927AF; --color-fuchsia-900: #6927AF; --color-fuchsia-950: #6927AF;
+  --color-slate-50: #A3B6D0; --color-slate-100: #A3B6D0; --color-slate-200: #A3B6D0; --color-slate-300: #A3B6D0;
+  --color-slate-400: #A3B6D0; --color-slate-500: #A3B6D0; --color-slate-600: #A3B6D0;
+  --color-slate-700: #051A32; --color-slate-800: #051A32; --color-slate-900: #051A32; --color-slate-950: #051A32;
+  --color-gray-50: #A3B6D0; --color-gray-100: #A3B6D0; --color-gray-200: #A3B6D0; --color-gray-300: #A3B6D0;
+  --color-gray-400: #A3B6D0; --color-gray-500: #A3B6D0; --color-gray-600: #A3B6D0;
+  --color-gray-700: #051A32; --color-gray-800: #051A32; --color-gray-900: #051A32; --color-gray-950: #051A32;
+  --color-zinc-50: #A3B6D0; --color-zinc-100: #A3B6D0; --color-zinc-200: #A3B6D0; --color-zinc-300: #A3B6D0;
+  --color-zinc-400: #A3B6D0; --color-zinc-500: #A3B6D0; --color-zinc-600: #A3B6D0;
+  --color-zinc-700: #051A32; --color-zinc-800: #051A32; --color-zinc-900: #051A32; --color-zinc-950: #051A32;
+  --color-neutral-50: #A3B6D0; --color-neutral-100: #A3B6D0; --color-neutral-200: #A3B6D0; --color-neutral-300: #A3B6D0;
+  --color-neutral-400: #A3B6D0; --color-neutral-500: #A3B6D0; --color-neutral-600: #A3B6D0;
+  --color-neutral-700: #051A32; --color-neutral-800: #051A32; --color-neutral-900: #051A32; --color-neutral-950: #051A32;
+  --color-stone-50: #A3B6D0; --color-stone-100: #A3B6D0; --color-stone-200: #A3B6D0; --color-stone-300: #A3B6D0;
+  --color-stone-400: #A3B6D0; --color-stone-500: #A3B6D0; --color-stone-600: #A3B6D0;
+  --color-stone-700: #051A32; --color-stone-800: #051A32; --color-stone-900: #051A32; --color-stone-950: #051A32;
+
+  /* Type: 12, 14, 16, 20, 28, 40, 56, 72. Nothing smaller than 12. */
+  --font-sans: 'Poppins', 'Noto Sans Georgian', ui-sans-serif, system-ui, sans-serif;
+  --text-xs: 0.75rem; --text-xs--line-height: 1.35;
+  --text-sm: 0.875rem; --text-sm--line-height: 1.4;
+  --text-base: 1rem; --text-base--line-height: 1.45;
+  --text-lg: 1.25rem; --text-lg--line-height: 1.3; --text-lg--font-weight: 700;
+  --text-xl: 1.25rem; --text-xl--line-height: 1.3; --text-xl--font-weight: 700;
+  --text-2xl: 1.75rem; --text-2xl--line-height: 1.2; --text-2xl--font-weight: 700;
+  --text-3xl: 1.75rem; --text-3xl--line-height: 1.2; --text-3xl--font-weight: 700;
+  --text-4xl: 2.5rem; --text-4xl--line-height: 1.1; --text-4xl--font-weight: 700;
+  --text-5xl: 2.5rem; --text-5xl--line-height: 1.1; --text-5xl--font-weight: 700;
+  --text-6xl: 3.5rem; --text-6xl--line-height: 1.05; --text-6xl--font-weight: 700;
+  --text-7xl: 4.5rem; --text-7xl--line-height: 1; --text-7xl--font-weight: 700;
+  --text-8xl: 4.5rem; --text-8xl--line-height: 1; --text-8xl--font-weight: 700;
+  --text-9xl: 4.5rem; --text-9xl--line-height: 1; --text-9xl--font-weight: 700;
+  /* Weights: 500 reads, 700 names and buttons, 900 only for game names and scores (.game-title). */
+  --font-weight-thin: 500; --font-weight-light: 500; --font-weight-normal: 500; --font-weight-medium: 500; --font-weight-semibold: 500;
+  --font-weight-bold: 700; --font-weight-extrabold: 700; --font-weight-black: 700;
+  --tracking-tighter: 0em; --tracking-tight: 0em; --tracking-normal: 0em; --tracking-wide: 0em; --tracking-wider: 0em; --tracking-widest: 0em;
+
+  /* Corners: 8 for small parts, 16 for panels and buttons, round for faces and chips. */
+  --radius-xs: 0.25rem; --radius-sm: 0.5rem; --radius-md: 0.5rem; --radius-lg: 0.5rem;
+  --radius-xl: 1rem; --radius-2xl: 1rem; --radius-3xl: 1rem; --radius-4xl: 1rem;
+
+  /* Flat: depth comes from the three navies. */
+  --shadow-2xs: 0 0 #0000; --shadow-xs: 0 0 #0000; --shadow-sm: 0 0 #0000; --shadow-md: 0 0 #0000; --shadow-lg: 0 0 #0000; --shadow-xl: 0 0 #0000; --shadow-2xl: 0 0 #0000;
+  --drop-shadow-xs: 0 0 #0000; --drop-shadow-sm: 0 0 #0000; --drop-shadow-md: 0 0 #0000; --drop-shadow-lg: 0 0 #0000; --drop-shadow-xl: 0 0 #0000; --drop-shadow-2xl: 0 0 #0000;
 }

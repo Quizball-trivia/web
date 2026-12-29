@@ -165,7 +165,7 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null, music = tru
   const toRoom = () => router.push(roomPath);
   const roomLabel = online ? onlineCopy(locale).result[online.table ? "findTable" : "findNew"] : fallbackPath === "/ranked2" ? onlineCopy(locale).result.findNew : undefined;
   const exit = () => router.push("/play");
-  const quiet = "h-11 rounded-full bg-white/10 px-6 text-sm font-bold uppercase";
+  const quiet = "h-11 rounded-full bg-line/50 px-6 text-sm font-bold ";
 
   // Season 3: a 1v1 opens on the showdown while the gate is open (the seat says ready after it: see roomShowdown).
   const showdownOn = useRoomShowdown(snapshot, Boolean(fatal || error || screens.ReadyGate));
@@ -185,7 +185,7 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null, music = tru
   if (fatal && snapshot) {
     body = (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-        <p role="alert" className="text-white/80">{copy.errors[fatal] ?? copy.errors.default}</p>
+        <p role="alert" className="text-white/70">{copy.errors[fatal] ?? copy.errors.default}</p>
         <button type="button" onClick={toRoom} className={quiet} style={poppins}>{roomLabel ?? copy.backToRoom}</button>
       </div>
     );
@@ -193,8 +193,8 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null, music = tru
     const stuck = fatal ?? (error || stalled || room.guestStatus === "refused" ? error ?? "default" : null);
     body = (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-        {stuck ? <p className="text-white/80">{copy.errors[stuck] ?? copy.errors.default}</p> : <Loader2 className="size-8 animate-spin text-white/60" />}
-        {!stuck && <p className="text-sm text-white/60">{copy.connecting}</p>}
+        {stuck ? <p className="text-white/70">{copy.errors[stuck] ?? copy.errors.default}</p> : <Loader2 className="size-8 animate-spin text-white/70" />}
+        {!stuck && <p className="text-sm text-white/70">{copy.connecting}</p>}
         {stuck && (
           <div className="flex gap-2">
             <button type="button" onClick={() => (room.connected ? room.resync() : reloadGame())} className={quiet} style={poppins}>{copy.retry}</button>
@@ -225,7 +225,7 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null, music = tru
       <div className="flex flex-1 flex-col justify-center gap-6">
         <div className="text-center">
           <Brand words={screens.brand(locale)} fit className="leading-none" />
-          <p className="mt-3 text-sm font-black uppercase tracking-[0.2em] text-white/60" style={poppins} aria-live="polite">{copy.gateTitle}</p>
+          <p className="mt-3 text-sm font-black text-white/70" style={poppins} aria-live="polite">{copy.gateTitle}</p>
         </div>
         <ul className={cn("mx-auto grid w-full max-w-sm gap-3", seats.length === 2 || seats.length === 4 ? "grid-cols-2" : "grid-cols-3")}>
           {seats.map((s) => (
@@ -237,7 +237,7 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null, music = tru
                 {s.userId === snapshot.me.userId ? copy.you : s.username}
               </span>
               {SEASON_3_ENABLED && <SeatFlairTitle flair={s.flair} className="justify-center" />}
-              <span className={cn("flex items-center gap-1 text-[11px] font-bold", s.ready ? "text-brand-green-light" : "text-white/60")}>
+              <span className={cn("flex items-center gap-1 text-xs font-bold", s.ready ? "text-brand-green-light" : "text-white/70")}>
                 {s.ready ? <><Check className="size-3" aria-hidden />{copy.gateReady}</> : copy.gateWaiting}
               </span>
             </li>
@@ -246,7 +246,7 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null, music = tru
         {gateSeconds !== null && !screens.clockless && <p className="text-center text-lg font-black tabular-nums text-brand-yellow" style={poppins}>{copy.seconds(gateSeconds)}</p>}
         {error && <p role="alert" className="text-center text-sm font-semibold text-brand-red-light">{copy.errors[error] ?? copy.errors.default}</p>}
         <button type="button" onClick={() => { clearError(); setLeavingGate(true); room.leave(); }} disabled={leavingGate} aria-busy={leavingGate}
-          className="mx-auto h-11 w-full max-w-xs rounded-full bg-white/10 text-sm font-bold uppercase tracking-wide text-white/85 hover:bg-white/15 disabled:opacity-60" style={poppins}>
+          className="mx-auto h-11 w-full max-w-xs rounded-full bg-line/50 text-sm font-bold text-white hover:bg-line/80 disabled:opacity-60" style={poppins}>
           {leavingGate ? <Loader2 className="mx-auto size-4 animate-spin" aria-label={copy.sending} /> : copy.leaveYes}
         </button>
       </div>
@@ -272,7 +272,7 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null, music = tru
     onStage = true;
     body = <screens.Board view={view} snapshot={snapshot} room={room} locale={locale} error={error} />;
   } else {
-    body = <div className="flex flex-1 items-center justify-center"><Loader2 className="size-8 animate-spin text-white/60" /></div>;
+    body = <div className="flex flex-1 items-center justify-center"><Loader2 className="size-8 animate-spin text-white/70" /></div>;
   }
   const staged = SEASON_3_ENABLED && !backdrop && onStage && snapshot && snapshot.seats.filter((s) => s.seat !== null).length <= ROOM_STAGE_MAX_SEATS ? screens.stage ?? null : null;
   return (

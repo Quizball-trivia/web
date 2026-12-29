@@ -47,12 +47,12 @@ export function PassPanel({ className }: { className?: string }) {
   const n = road.passItems.length;
   if (pass.state === "owned" || pass.allHeld) {
     return (
-      <div className={cn("flex items-end gap-4 overflow-hidden rounded-[14px] bg-[#0E1B3D] pl-2 pr-4 pt-2", className)} style={{ backgroundImage: TICKET_STRIPES }} data-pass-panel="owned">
+      <div className={cn("flex items-end gap-4 overflow-hidden rounded-xl bg-[#0E1B3D] pl-2 pr-4 pt-2", className)} style={{ backgroundImage: TICKET_STRIPES }} data-pass-panel="owned">
         <PassShowcase layout="compact" className="w-[84px] shrink-0 sm:w-[96px]" />
         <div className="min-w-0 flex-1 self-center pb-2">
-          <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.16em] text-white/70">{copy.name}</p>
-          <p className="mt-1.5 text-[16px] uppercase text-brand-yellow sm:text-[18px]" style={HEAD}>{pass.state === "owned" ? copy.active : copy.owned}</p>
-          <p className="mt-1 font-poppins text-[12px] font-medium text-white/80">{fill(copy.activeLine, { n })}</p>
+          <p className="font-poppins text-xs font-bold text-white/70">{copy.name}</p>
+          <p className="mt-1.5 text-base text-brand-yellow sm:text-xl" style={HEAD}>{pass.state === "owned" ? copy.active : copy.owned}</p>
+          <p className="mt-1 font-poppins text-xs font-medium text-white/70">{fill(copy.activeLine, { n })}</p>
         </div>
       </div>
     );
@@ -77,10 +77,10 @@ function PriceStub({ price }: { price: string }) {
     >
       <span className="absolute inset-x-3 top-0 border-t-2 border-dashed border-[#0E1B3D]/30 sm:inset-x-auto sm:inset-y-3 sm:left-0 sm:border-l-2 sm:border-t-0" aria-hidden />
       <span className="flex flex-col items-start sm:items-center">
-        <span className="font-poppins text-[9px] font-bold uppercase tracking-[0.2em] text-[#0E1B3D]/55">{copy.name}</span>
-        <span className="inline-flex items-center gap-1 text-[20px] leading-none sm:mt-1 sm:text-[23px]" style={HEAD}><CoinIcon size={22} />{price}</span>
+        <span className="font-poppins text-[9px] font-bold text-[#0E1B3D]/55">{copy.name}</span>
+        <span className="inline-flex items-center gap-1 text-xl leading-none sm:mt-1 sm:text-3xl" style={HEAD}><CoinIcon size={22} />{price}</span>
       </span>
-      <span className="inline-flex h-10 items-center justify-center gap-1 rounded-full bg-[#0E1B3D] px-2 text-center sm:px-3 font-poppins text-[12px] font-bold uppercase tracking-[0.08em] text-[#F2EAD3] transition-colors group-hover/stub:bg-brand-blue">
+      <span className="inline-flex h-10 items-center justify-center gap-1 rounded-full bg-[#0E1B3D] px-2 text-center sm:px-3 font-poppins text-xs font-bold text-[#F2EAD3] transition-colors group-hover/stub:bg-brand-blue">
         {copy.unlock}
         <ChevronIcon dir="right" className="size-3.5 transition-transform group-hover/stub:translate-x-0.5" />
       </span>
@@ -93,31 +93,31 @@ function LockedBand({ road, price, className }: { road: RoadModel; price: string
   const n = road.passItems.length;
   const strip = STRIP.flatMap((id) => road.passItems.filter((r) => r.entry.server.key === id).map((r) => ({ id, reward: r.entry.reward })));
   return (
-    <div className={cn("relative flex flex-col overflow-hidden rounded-[14px] [--stub:68px] sm:flex-row sm:[--stub:210px]", TICKET_NOTCHES, className)} data-pass-panel="locked">
+    <div className={cn("relative flex flex-col overflow-hidden rounded-xl [--stub:68px] sm:flex-row sm:[--stub:210px]", TICKET_NOTCHES, className)} data-pass-panel="locked">
       <div className="relative grid min-w-0 flex-1 grid-cols-[min(40%,132px)_minmax(0,1fr)] items-end gap-x-3 bg-[#0E1B3D] px-3 pt-3 sm:grid-cols-[minmax(115px,40%)_minmax(0,1fr)] sm:gap-x-6 sm:px-5 sm:py-3" style={{ backgroundImage: TICKET_STRIPES }}>
         <PassShowcase layout="trio" className="w-full sm:hidden" />
         <PassShowcase layout="lineup" className="hidden w-full sm:block" />
         <div className="self-center pb-3 sm:pb-2">
-          <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.16em] text-white/55">
+          <p className="font-poppins text-xs font-bold text-white/70">
             <span className="text-brand-yellow">{copy.name}</span>
           </p>
-          <p className="mt-2 text-[19px] uppercase leading-[1.05] text-white sm:text-[24px]" style={HEAD}>
+          <p className="mt-2 text-xl leading-[1.05] text-white sm:text-3xl" style={HEAD}>
             <span className="sm:hidden">{fill(copy.headlineShort, { n })}</span>
             <span className="hidden sm:inline">{fill(copy.headline, { n })}</span>
           </p>
-          <p className="mt-2 font-poppins text-[12px] font-medium text-white/65 sm:text-[13px]">
+          <p className="mt-2 font-poppins text-xs font-medium text-white/70 sm:text-sm">
             <span className="sm:hidden">{copy.orFreeShort}</span>
             <span className="hidden sm:inline">{copy.orFree}</span>
           </p>
           <ul className="mt-3 flex items-center gap-1.5 sm:gap-2" aria-hidden>
             {strip.map(({ id, reward }, i) => (
-              <li key={id} className={cn("size-8 shrink-0 rounded-[10px] bg-white/[0.07] p-1 ring-1 ring-inset ring-white/10 sm:size-10", i >= 4 && "hidden sm:block")}>
+              <li key={id} className={cn("size-8 shrink-0 rounded-lg bg-line/50 p-1 ring-1 ring-inset ring-line sm:size-10", i >= 4 && "hidden sm:block")}>
                 <RewardFit reward={reward} className="size-full" />
               </li>
             ))}
             {/* The rest beyond the strip and the three cards in the picture. */}
             {n - Math.min(4, strip.length) - 3 > 0 && (
-              <li className="pl-1 font-poppins text-[12px] font-semibold text-white/70">
+              <li className="pl-1 font-poppins text-xs font-semibold text-white/70">
                 <span className="sm:hidden">+{n - Math.min(4, strip.length) - 3}</span>
                 <span className="hidden sm:inline">+{Math.max(0, n - strip.length - 3)}</span>
               </li>
@@ -251,9 +251,9 @@ export function PassCheckout() {
     <>
       {offer && road && <PassSheet open={open} road={road} price={offer.price.toLocaleString(locale)} busy={busy} onClose={close} onConfirm={() => void confirm()} />}
       {back.sessionId && !(purchase?.status === "completed") && typeof document !== "undefined" && createPortal(
-        <div className="fixed inset-x-4 bottom-24 z-[80] mx-auto flex max-w-md items-center gap-3 rounded-[16px] bg-road-night px-4 py-3 ring-1 ring-white/15 md:bottom-8" role="status" data-pass-processing>
+        <div className="fixed inset-x-4 bottom-24 z-[80] mx-auto flex max-w-md items-center gap-3 rounded-xl bg-road-night px-4 py-3 ring-1 ring-line md:bottom-8" role="status" data-pass-processing>
           <span className="size-2 shrink-0 animate-pulse rounded-full bg-brand-yellow" aria-hidden />
-          <span className="font-poppins text-[13px] font-medium text-white/85">{back.slow ? t("store.rm.processingSlow") : copy.processing}</span>
+          <span className="font-poppins text-sm font-medium text-white">{back.slow ? t("store.rm.processingSlow") : copy.processing}</span>
         </div>,
         document.body,
       )}

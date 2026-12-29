@@ -188,21 +188,21 @@ export function SayItWithMemesGame({ backHref }: LabProps) {
         youValue={`${youTotal} pts`}
         oppValue={`${rivalTotal} pts`}
         centerLabel={
-          <span className="text-[11px] font-bold text-brand-slate-light">
+          <span className="text-xs font-bold text-brand-slate-light">
             {Math.min(round + 1, TOTAL_ROUNDS)}/{TOTAL_ROUNDS}
           </span>
         }
       />
 
       {/* Phase banner */}
-      <div className="mb-3 rounded-2xl border border-brand-yellow/40 bg-brand-yellow/10 px-4 py-3 text-center">
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-brand-yellow">
+      <div className="mb-3 rounded-2xl border border-raised bg-raised px-4 py-3 text-center">
+        <div className="text-xs font-semibold text-brand-yellow">
           {isGuessPhase ? "You guess — Nika signals with cards" : "You signal — Nika guesses"}
         </div>
         <div className="text-base font-extrabold text-white">
           {isGuessPhase ? "Who is Nika saying?" : `Say “${target.name}” with memes`}
         </div>
-        <div className="text-[11px] font-semibold text-brand-slate-light">
+        <div className="text-xs font-semibold text-brand-slate-light">
           {isGuessPhase
             ? `${pointsOnOffer} pts on offer at ${revealed} card${revealed === 1 ? "" : "s"}`
             : `Fewer cards = more points (${pointsOnOffer} pts as selected)`}
@@ -274,7 +274,7 @@ export function SayItWithMemesGame({ backHref }: LabProps) {
                   "overflow-hidden rounded-lg border text-center transition-all",
                   !isGuessPhase && "active:scale-95",
                   isLit
-                    ? "z-10 border-brand-yellow ring-2 ring-brand-yellow/60"
+                    ? "z-10 border-white ring-2 ring-brand-yellow/60"
                     : "border-border",
                   isGuessPhase && !isLit && "opacity-45",
                 )}
@@ -361,7 +361,7 @@ function SignalTile({
   onBroken: () => void;
 }) {
   return (
-    <div className={cn(large && "w-24 overflow-hidden rounded-xl border border-brand-yellow/50")}>
+    <div className={cn(large && "w-24 overflow-hidden rounded-xl border border-line")}>
       <div className={cn("relative bg-surface-card-deeper", large ? "aspect-square w-full" : "aspect-square w-full")}>
         {broken ? (
           <span className={cn("flex h-full items-center justify-center", large ? "text-3xl" : "text-xl")}>
@@ -378,7 +378,7 @@ function SignalTile({
           />
         )}
       </div>
-      <div className={cn("bg-surface-card px-0.5 py-0.5 font-bold leading-tight text-white", large ? "text-[10px]" : "text-[8px]")}>
+      <div className={cn("bg-surface-card px-0.5 py-0.5 font-bold leading-tight text-white", large ? "text-xs" : "text-xs")}>
         {card.label}
       </div>
     </div>

@@ -25,7 +25,7 @@ export function ClubCrest({
     <CrestDisc
       src={resolved.logo}
       alt={resolved.label}
-      className={`shadow-[0_1px_2px_rgba(0,0,0,0.5)] ${className}`}
+      className={`${className}`}
       style={{ width: size, height: size }}
     />
   );

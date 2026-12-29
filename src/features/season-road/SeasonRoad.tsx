@@ -92,7 +92,7 @@ function Tile({ level, rewards, state, by, passLocked, current, selected, onSele
       data-road-by={by ?? undefined}
       data-road-pass-locked={passLocked ? "" : undefined}
       className={cn(
-        "group relative flex h-[112px] w-[100px] shrink-0 snap-center flex-col overflow-hidden rounded-[12px] bg-transparent text-left ring-1 ring-white/10 transition-colors [perspective:600px] hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-[132px] sm:w-[148px]",
+        "group relative flex h-[112px] w-[100px] shrink-0 snap-center flex-col overflow-hidden rounded-xl bg-transparent text-left ring-1 ring-line transition-colors [perspective:600px] hover:bg-line/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-[132px] sm:w-[148px]",
         state === "next" && "ring-brand-yellow/70",
         by === "pass" && "ring-brand-yellow/30",
         selected && "ring-2 ring-white",
@@ -100,7 +100,7 @@ function Tile({ level, rewards, state, by, passLocked, current, selected, onSele
     >
       <span className="flex min-h-0 flex-1 flex-col">
         <span className="flex h-4 items-center justify-between gap-1 px-2 pt-1.5 sm:h-5 sm:px-2.5 sm:pt-2">
-          <span className="min-w-0 truncate font-poppins text-[10px] font-semibold leading-none text-white/55 sm:text-[11px]" dir="auto" data-road-tile-type>
+          <span className="min-w-0 truncate font-poppins text-xs font-semibold leading-none text-white/70 sm:text-xs" dir="auto" data-road-tile-type>
             {type}
           </span>
           {(passLocked || by === "pass") && (
@@ -116,14 +116,14 @@ function Tile({ level, rewards, state, by, passLocked, current, selected, onSele
               />
             </ItemBeat>
           ) : (
-            <KickOffIcon className="size-[34px] text-white/45" />
+            <KickOffIcon className="size-[34px] text-white/50" />
           )}
         </span>
         <span className="flex items-center justify-between gap-1 px-2.5 pb-2 pt-1">
-          <span className={cn("inline-flex min-w-0 items-center gap-1.5 font-poppins text-[12px] font-semibold tabular-nums", state === "next" ? "text-brand-yellow" : "text-white/60")}>
+          <span className={cn("inline-flex min-w-0 items-center gap-1.5 font-poppins text-xs font-semibold tabular-nums", state === "next" ? "text-brand-yellow" : "text-white/70")}>
             {current && <span className="size-1.5 shrink-0 rounded-full bg-brand-yellow" aria-hidden />}
             {passLocked ? (
-              <span className="truncate text-[10.5px] text-brand-yellow/85 sm:text-[12px]">{fill(pass.orLevel, { n: level })}</span>
+              <span className="truncate text-xs text-brand-yellow/85 sm:text-xs">{fill(pass.orLevel, { n: level })}</span>
             ) : (
               level
             )}
@@ -137,10 +137,10 @@ function Tile({ level, rewards, state, by, passLocked, current, selected, onSele
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: flip ? flip.delay + 0.7 : 0, duration: 0.18 }}
             >
-              <TickIcon className={cn("size-3.5", by === "pass" ? "text-brand-yellow" : "text-white/55")} />
+              <TickIcon className={cn("size-3.5", by === "pass" ? "text-brand-yellow" : "text-white/70")} />
             </motion.span>
           ) : state === "locked" && !passLocked ? (
-            <LockIcon className="size-3 shrink-0 text-white/35" />
+            <LockIcon className="size-3 shrink-0 text-white/50" />
           ) : null}
         </span>
       </span>
@@ -155,7 +155,7 @@ function Pager({ chapter, last, lastLevel, progress, onChapter, copy }: { chapte
   const levels = range(chapter);
   const label = fill(copy.levels, { from: levels[0]!, to: levels[levels.length - 1]! });
   const markers = Array.from({ length: last }, (_, i) => i + 1);
-  const arrow = "flex size-9 items-center justify-center rounded-full bg-white/[0.06] text-white transition-colors hover:bg-white/[0.12] disabled:opacity-30 disabled:hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
+  const arrow = "flex size-9 items-center justify-center rounded-full bg-line/30 text-white transition-colors hover:bg-line/50 disabled:opacity-30 disabled:hover:bg-line/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
   return (
     <div className="mt-6 flex flex-col items-center gap-2" data-road-pager>
       <div dir="ltr" className="flex items-center gap-2">
@@ -179,12 +179,12 @@ function Pager({ chapter, last, lastLevel, progress, onChapter, copy }: { chapte
               >
                 {current ? (
                   <span className="flex size-[18px] rotate-45 items-center justify-center rounded-[4px] bg-white">
-                    <span className="-rotate-45 font-poppins text-[10px] font-extrabold text-black">{c}</span>
+                    <span className="-rotate-45 font-poppins text-xs font-extrabold text-black">{c}</span>
                   </span>
                 ) : c === last ? (
-                  <StarIcon filled={done} className={cn("size-4", done ? "text-brand-yellow" : "text-white/55")} />
+                  <StarIcon filled={done} className={cn("size-4", done ? "text-brand-yellow" : "text-white/70")} />
                 ) : (
-                  <span className={cn("size-[8px] rotate-45 rounded-[1.5px]", done ? "bg-brand-yellow" : "border border-white/45")} />
+                  <span className={cn("size-[8px] rotate-45 rounded-[1.5px]", done ? "bg-brand-yellow" : "border border-line")} />
                 )}
               </button>
             );
@@ -194,7 +194,7 @@ function Pager({ chapter, last, lastLevel, progress, onChapter, copy }: { chapte
           <ChevronIcon dir="right" className="size-4" />
         </button>
       </div>
-      <p className="font-poppins text-[11px] font-semibold uppercase tracking-[0.06em] text-white/50">
+      <p className="font-poppins text-xs font-semibold text-white/70">
         {label}
       </p>
     </div>
@@ -225,7 +225,7 @@ function HeldReward({ entry, byPass, arrived }: { entry: RoadEntry; byPass: bool
   return (
     <div className="flex flex-col items-center gap-3" data-road-held={entry.server.key}>
       {note && (
-        <p className={cn("inline-flex items-center gap-1.5 font-poppins text-[12px] font-semibold", owed ? "text-white/60" : "text-brand-yellow")} data-road-note={owed ? "arriving" : "pass"}>
+        <p className={cn("inline-flex items-center gap-1.5 font-poppins text-xs font-semibold", owed ? "text-white/70" : "text-brand-yellow")} data-road-note={owed ? "arriving" : "pass"}>
           {!owed && <PassGlyph className="size-3.5" />}
           {note}
         </p>
@@ -241,7 +241,7 @@ function HeldReward({ entry, byPass, arrived }: { entry: RoadEntry; byPass: bool
           onClick={() => void onEquip()}
           disabled={busy || equipped}
           aria-busy={busy || undefined}
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-white font-poppins text-[13px] font-semibold uppercase tracking-[0.08em] text-black transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow disabled:cursor-default disabled:bg-white/80"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-white font-poppins text-sm font-semibold text-black transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow disabled:cursor-default disabled:bg-white/80"
           data-road-equip={equipped ? "done" : busy ? "busy" : "ready"}
         >
           {busy && <Loader2 className="size-4 animate-spin" />}
@@ -304,11 +304,11 @@ function Hero({ road, level, index, onIndex, progress, xpPerGame, member, passOn
       <div className="relative h-[240px] sm:h-[320px]">
         {arrived !== null && byLevel && (
           <motion.div key={arrived} className="absolute inset-x-0 top-2 z-10 mx-auto flex w-full max-w-[260px] flex-col items-center gap-2.5" data-level-unlock={level}>
-            <span className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+            <span className="h-1.5 w-full overflow-hidden rounded-full bg-line/50">
               <motion.span className="block h-full rounded-full bg-brand-yellow" initial={{ width: "55%" }} animate={{ width: "100%" }} transition={{ duration: 0.4, ease: [0.3, 0, 0.2, 1] }} />
             </span>
             <motion.span
-              className="font-poppins text-[18px] font-extrabold uppercase leading-none tracking-[0.04em] text-brand-yellow sm:text-[20px]"
+              className="font-poppins text-xl font-extrabold leading-none text-brand-yellow sm:text-xl"
               initial={{ opacity: 0, scale: 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.4, duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
@@ -325,14 +325,14 @@ function Hero({ road, level, index, onIndex, progress, xpPerGame, member, passOn
               <RewardFit reward={reward} hero scale={heroScale(reward)} className="size-full" />
             </ItemBeat>
           ) : (
-            <span className="font-poppins text-[40px] font-semibold uppercase tracking-[0.04em] text-white/70">{copy.start}</span>
+            <span className="font-poppins text-4xl font-bold text-white/70">{copy.start}</span>
           )}
         </div>
       </div>
 
       <div className="relative mx-auto flex min-h-[160px] max-w-[520px] flex-col items-center px-6 pb-8 pt-2 text-center">
-        <h3 className="text-[22px] uppercase text-white sm:text-[26px]" style={HEAD}>{name}</h3>
-        <p className="mt-2.5 flex flex-wrap items-center justify-center gap-x-2 font-poppins text-[12px] font-medium text-white/50">
+        <h3 className="text-xl text-white sm:text-3xl" style={HEAD}>{name}</h3>
+        <p className="mt-2.5 flex flex-wrap items-center justify-center gap-x-2 font-poppins text-xs font-medium text-white/70">
           <span className="inline-flex items-center gap-1.5">
             {state !== "owned" && <LockIcon className="size-3" />}
             {byPass ? <PassGlyph className="size-3.5 text-brand-yellow" /> : null}
@@ -359,7 +359,7 @@ function Hero({ road, level, index, onIndex, progress, xpPerGame, member, passOn
               role="img"
               title={info}
               aria-label={info}
-              className="inline-flex size-4 items-center justify-center rounded-full text-white/40 outline-none hover:text-white/80 focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex size-4 items-center justify-center rounded-full text-white/50 outline-none hover:text-white/70 focus-visible:ring-2 focus-visible:ring-white"
             >
               <InfoIcon className="size-3.5" />
             </span>
@@ -375,8 +375,8 @@ function Hero({ road, level, index, onIndex, progress, xpPerGame, member, passOn
                 onClick={() => onIndex(i)}
                 aria-pressed={i === index}
                 className={cn(
-                  "border-b-2 pb-1 font-poppins text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
-                  i === index ? "border-white text-white" : "border-transparent text-white/45 hover:text-white/80",
+                  "border-b-2 pb-1 font-poppins text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
+                  i === index ? "border-white text-white" : "border-transparent text-white/50 hover:text-white/70",
                 )}
               >
                 {typeLabel(r, copy, flair, locale)}
@@ -390,12 +390,12 @@ function Hero({ road, level, index, onIndex, progress, xpPerGame, member, passOn
             entry ? <HeldReward key={`${level}-${index}`} entry={entry} byPass={byPass} arrived={arrived} /> : null
           ) : (
             <>
-              <div className="flex items-baseline justify-between font-poppins text-[12px] font-medium text-white/60 tabular-nums">
+              <div className="flex items-baseline justify-between font-poppins text-xs font-medium text-white/70 tabular-nums">
                 <span>{fill(copy.xpOf, { xp: n(progress.xp), need: n(need) })}</span>
-                {member && <span className="text-white/50">{fill(copy.xpLeft, { n: n(xpLeft) })}{games ? ` · ${games}` : ""}</span>}
+                {member && <span className="text-white/70">{fill(copy.xpLeft, { n: n(xpLeft) })}{games ? ` · ${games}` : ""}</span>}
               </div>
               <div
-                className="mt-2 h-1 overflow-hidden rounded-full bg-white/10"
+                className="mt-2 h-1 overflow-hidden rounded-full bg-line/50"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={100}
@@ -408,7 +408,7 @@ function Hero({ road, level, index, onIndex, progress, xpPerGame, member, passOn
                 <button
                   type="button"
                   onClick={openPassSheet}
-                  className="mt-4 inline-flex items-center gap-2 rounded-full px-1 font-poppins text-[12px] font-semibold text-brand-yellow underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow"
+                  className="mt-4 inline-flex items-center gap-2 rounded-full px-1 font-poppins text-xs font-semibold text-brand-yellow underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow"
                   data-pass-hero-cta
                 >
                   <PassGlyph lock className="size-4" />
@@ -448,10 +448,10 @@ export function SeasonRoad({ className }: { className?: string }) {
   const text = useRoadText();
   const { road, progress, xpPerGame, member, loading, failed, retry, viewer } = useRoad();
 
-  if (loading) return <div className={cn("h-[640px] animate-pulse rounded-[20px] bg-white/[0.04]", className)} aria-busy data-season-road-loading />;
+  if (loading) return <div className={cn("h-[640px] animate-pulse rounded-xl bg-line/30", className)} aria-busy data-season-road-loading />;
 
   const header = (
-    <p className="font-poppins text-[11px] font-semibold uppercase tracking-[0.18em] text-white/45">
+    <p className="font-poppins text-xs font-semibold text-white/50">
       <span className="text-brand-yellow">{copy.season}</span> · {flair.badges.season_road}
     </p>
   );
@@ -460,8 +460,8 @@ export function SeasonRoad({ className }: { className?: string }) {
       <div className={cn("text-white", className)} data-season-road="guest">
         {header}
         <div className="mb-8 mt-4 flex flex-wrap items-center gap-3">
-          <p className="font-poppins text-[14px] font-semibold text-white/85">{copy.guestPitch}</p>
-          <SignInLink placement="season_road" className="rounded-full bg-brand-green px-4 py-2 font-poppins text-[13px] font-bold uppercase tracking-wide text-white hover:bg-brand-green-deep">
+          <p className="font-poppins text-sm font-semibold text-white">{copy.guestPitch}</p>
+          <SignInLink placement="season_road" className="rounded-xl bg-brand-yellow px-4 py-2 font-poppins text-sm font-bold text-play-ink hover:bg-brand-yellow-deep">
             {copy.signUp}
           </SignInLink>
         </div>
@@ -472,9 +472,9 @@ export function SeasonRoad({ className }: { className?: string }) {
     return (
       <div className={cn("text-white", className)} data-season-road={failed ? "failed" : "off"}>
         {header}
-        <p className="mt-4 font-poppins text-[14px] font-semibold text-white/70">{text(failed ? "seasonRoad.loadFailed" : "seasonRoad.unavailable")}</p>
+        <p className="mt-4 font-poppins text-sm font-semibold text-white/70">{text(failed ? "seasonRoad.loadFailed" : "seasonRoad.unavailable")}</p>
         {failed && (
-          <button type="button" onClick={retry} className="mt-3 rounded-full bg-white/[0.08] px-4 py-2 font-poppins text-[12px] font-semibold text-white hover:bg-white/[0.14]">
+          <button type="button" onClick={retry} className="mt-3 rounded-full bg-line/50 px-4 py-2 font-poppins text-xs font-semibold text-white hover:bg-line/80">
             {text("seasonRoad.retry")}
           </button>
         )}
@@ -603,10 +603,10 @@ function RoadTrack({ road, progress, xpPerGame, viewer, className }: { road: Roa
   return (
     <div className={cn("text-white", className)} data-season-road data-road-level={progress.level}>
       <div className="mb-3">
-        <p className="font-poppins text-[11px] font-semibold uppercase tracking-[0.18em] text-white/45">
+        <p className="font-poppins text-xs font-semibold text-white/50">
           <span className="text-brand-yellow">{copy.season}</span> · {flair.badges.season_road}
         </p>
-        <h2 className="mt-2 text-[26px] uppercase text-white sm:text-[30px]" style={HEAD}>
+        <h2 className="mt-2 text-3xl text-white sm:text-3xl" style={HEAD}>
           {fill(copy.roadLevel, { n: heldLevel ?? progress.level })}
         </h2>
       </div>

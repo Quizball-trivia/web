@@ -3,7 +3,7 @@
 import { useLocale } from "@/contexts/LocaleContext";
 import { BoardBadge } from "./BoardBadge";
 
-const MEDAL = { 1: "#FFD700", 2: "#C7CBD1", 3: "#CD7F32" } as const;
+const MEDAL = { 1: "#FDB301", 2: "#C7CBD1", 3: "#CD7F32" } as const;
 
 interface TopBadgeProps {
   kind: "country" | "club";
@@ -16,7 +16,7 @@ export function TopBadge({ kind, value, rank }: TopBadgeProps) {
   const { t } = useLocale();
   return (
     <span
-      className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]"
+      className="inline-flex items-center gap-1.5 text-xs font-black"
       style={{ color: MEDAL[rank] }}
     >
       {/* Country boards skip the flag: every avatar already wears it. */}

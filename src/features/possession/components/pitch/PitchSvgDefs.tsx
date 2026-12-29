@@ -24,13 +24,13 @@ export function PitchSvgDefs({ uid }: PitchSvgDefsProps) {
       </clipPath>
       <filter id={uid('blueGlow')} x="-50%" y="-50%" width="200%" height="200%">
         <feGaussianBlur stdDeviation="4" result="blur" />
-        <feFlood floodColor="#1CB0F6" floodOpacity="0.5" result="color" />
+        <feFlood floodColor="#7FA4FF" floodOpacity="0.5" result="color" />
         <feComposite in="color" in2="blur" operator="in" result="glow" />
         <feMerge><feMergeNode in="glow" /><feMergeNode in="SourceGraphic" /></feMerge>
       </filter>
       <filter id={uid('redGlow')} x="-50%" y="-50%" width="200%" height="200%">
         <feGaussianBlur stdDeviation="4" result="blur" />
-        <feFlood floodColor="#FF4B4B" floodOpacity="0.5" result="color" />
+        <feFlood floodColor="#FF6660" floodOpacity="0.5" result="color" />
         <feComposite in="color" in2="blur" operator="in" result="glow" />
         <feMerge><feMergeNode in="glow" /><feMergeNode in="SourceGraphic" /></feMerge>
       </filter>

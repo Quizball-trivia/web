@@ -50,7 +50,7 @@ export function EnvelopeSheet({ pack, size, slots, onDone }: PlayProps) {
         );
       })}
       <Announcer size={size}>
-        {read >= 0 ? <Call key={read} no={read + 1} s={pack[read]!} /> : <span key="wait" className="text-white/45">Match official · Team sheet</span>}
+        {read >= 0 ? <Call key={read} no={read + 1} s={pack[read]!} /> : <span key="wait" className="text-white/50">Match official · Team sheet</span>}
       </Announcer>
     </>
   );
@@ -62,7 +62,7 @@ export function EnvelopeScene({ size, pack }: { size: Size; pack: PackSticker[] 
     <>
       <EnvelopeParts size={size} live={false} now={Infinity} />
       <Announcer size={size}>
-        <span key="read" className="text-white/55">Sheet read · {pack.length} stickers</span>
+        <span key="read" className="text-white/70">Sheet read · {pack.length} stickers</span>
       </Announcer>
     </>
   );
@@ -71,18 +71,18 @@ export function EnvelopeScene({ size, pack }: { size: Size; pack: PackSticker[] 
 function Call({ no, s }: { no: number; s: PackSticker }) {
   return (
     <motion.span className="inline-flex items-center gap-2" initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }} transition={{ duration: 0.22 }}>
-      <span className="text-white/45">No. {no}</span>
+      <span className="text-white/50">No. {no}</span>
       <span className="font-extrabold text-white">{s.code}</span>
-      <span className="truncate text-white/80">{s.finish === "extra" ? "Extra · Gold" : s.name}</span>
-      <span className={s.isNew ? "text-brand-yellow" : "text-white/45"}>{s.isNew ? "New" : "Spare"}</span>
+      <span className="truncate text-white/70">{s.finish === "extra" ? "Extra · Gold" : s.name}</span>
+      <span className={s.isNew ? "text-brand-yellow" : "text-white/50"}>{s.isNew ? "New" : "Spare"}</span>
     </motion.span>
   );
 }
 
 function Announcer({ size, children }: { size: Size; children: ReactNode }) {
   return (
-    <div className="absolute inset-x-0 flex items-center justify-center gap-2 font-poppins text-[12px] font-semibold uppercase tracking-[0.08em]" style={{ top: size.h - (isWide(size) ? 36 : 30), height: 22, zIndex: 40 }}>
-      <Megaphone className="size-3.5 shrink-0 text-white/45" aria-hidden />
+    <div className="absolute inset-x-0 flex items-center justify-center gap-2 font-poppins text-xs font-semibold" style={{ top: size.h - (isWide(size) ? 36 : 30), height: 22, zIndex: 40 }}>
+      <Megaphone className="size-3.5 shrink-0 text-white/50" aria-hidden />
       <span className="relative flex h-full items-center overflow-hidden whitespace-nowrap" aria-live="polite">
         <AnimatePresence mode="popLayout" initial={false}>{children}</AnimatePresence>
       </span>
@@ -112,8 +112,8 @@ function EnvelopeParts({ size, live, now }: { size: Size; live: boolean; now: nu
         <div className="absolute inset-0" style={{ background: "#D6B47B", clipPath: "polygon(100% 0, 50% 58%, 100% 100%)" }} />
         <div className="absolute inset-0" style={{ background: "#E8CB98", clipPath: "polygon(0 100%, 50% 46%, 100% 100%)" }} />
         <div className="absolute inset-x-0 bottom-[12%] flex flex-col items-center gap-1">
-          <span className="-rotate-3 rounded-[4px] border-2 border-[#C8312E] px-2 py-0.5 font-poppins text-[12px] font-extrabold uppercase leading-none tracking-[0.14em] text-[#C8312E]">Team sheet</span>
-          <span className="font-poppins text-[8px] font-bold uppercase tracking-[0.18em] text-[#6B4F25]">Match official · Season 3</span>
+          <span className="-rotate-3 rounded-[4px] border-2 border-[#C8312E] px-2 py-0.5 font-poppins text-xs font-extrabold leading-none text-[#C8312E]">Team sheet</span>
+          <span className="font-poppins text-[8px] font-bold text-[#6B4F25]">Match official · Season 3</span>
         </div>
       </motion.div>
       {!opening && (
@@ -121,7 +121,7 @@ function EnvelopeParts({ size, live, now }: { size: Size; live: boolean; now: nu
           <motion.div className="relative size-full" style={{ originY: 0, transformPerspective: 700 }} initial={false}
             animate={now >= T.shut ? { rotateX: -90 } : { rotateX: 0 }} transition={{ duration: 0.2, ease: [0.4, 0, 1, 1] }}>
             <div className="absolute inset-0" style={{ background: "#D2AC72", clipPath: "polygon(0 0, 100% 0, 50% 100%)" }} />
-            <div className="absolute bottom-[2px] left-1/2 flex size-9 -translate-x-1/2 items-center justify-center rounded-full bg-[#C8312E] font-poppins text-[11px] font-extrabold text-white">S3</div>
+            <div className="absolute bottom-[2px] left-1/2 flex size-9 -translate-x-1/2 items-center justify-center rounded-full bg-[#C8312E] font-poppins text-xs font-extrabold text-white">S3</div>
           </motion.div>
         </motion.div>
       )}

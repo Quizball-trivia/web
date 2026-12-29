@@ -18,8 +18,6 @@ type HighLowRound = HighLowSession["rounds"][number];
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: '0',
   lineHeight: 1,
 } as const;
 
@@ -211,7 +209,7 @@ export function HighLowGame({
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat text-white">
+    <div className="fixed inset-0 z-40 flex flex-col bg-surface-page-alt text-white">
       {/* Header + gameplay as one centred composition (shared daily stage). */}
       <DailyGameStage
         header={
@@ -293,21 +291,21 @@ export function HighLowBoard({
     <div className="w-full">
     {/* Question card */}
     <div
-      className="rounded-[24px] border border-white/10 bg-white/5 px-5 py-5 text-center text-white backdrop-blur-sm sm:px-6 sm:py-6"
+      className="rounded-xl bg-line/30 px-5 py-5 text-center text-white backdrop-blur-sm sm:px-6 sm:py-6"
       style={{
         fontFamily: "'Poppins', sans-serif",
         fontWeight: 700,
         fontSize: 'clamp(15px, 1.9vw, 26px)',
       }}
     >
-      <p className="text-white/50 uppercase tracking-wider mb-1" style={{ fontSize: 'clamp(10px, 1.2vw, 14px)', fontWeight: 600 }}>
+      <p className="text-white/70 mb-1" style={{ fontSize: 'clamp(10px, 1.2vw, 14px)', }}>
         {statLabel}
       </p>
       <p className="leading-snug">{footballText(prompt)}</p>
     </div>
 
     {/* Matchup counter */}
-    <div className="mt-3 text-center text-sm text-white/50" style={poppins}>
+    <div className="mt-3 text-center text-sm text-white/70" style={poppins}>
       {copy.matchup} {matchupIndex + 1}/{matchupCount}
     </div>
 
@@ -318,15 +316,14 @@ export function HighLowBoard({
         disabled={disabled}
         onClick={() => onPick("left")}
         data-testid="daily-highlow-pick" data-side="left"
-        className="flex flex-col items-center justify-center rounded-[16px] px-4 py-6 transition-shadow duration-150 sm:py-8"
+        className="flex flex-col items-center justify-center rounded-xl px-4 py-6 transition-shadow duration-150 sm:py-8"
         style={{
           border: '2px solid #FFE500',
-          boxShadow: '0 0 6.334px 1.32px rgba(255,229,0,0.25)',
           cursor: disabled ? 'default' : 'pointer',
           opacity: disabled ? 0.6 : 1,
         }}
       >
-        <span className="text-white/45 uppercase tracking-wider mb-2" style={{ ...poppins, fontSize: 'clamp(9px, 1vw, 12px)' }}>
+        <span className="text-white/50 mb-2" style={{ ...poppins, fontSize: 'clamp(9px, 1vw, 12px)' }}>
           {copy.pick}
         </span>
         <span style={{ ...poppins, fontSize: 'clamp(18px, 2.5vw, 32px)', fontWeight: 700 }}>
@@ -339,22 +336,21 @@ export function HighLowBoard({
         )}
       </button>
 
-      <span className="text-white/35" style={{ ...poppins, fontSize: 'clamp(14px, 1.6vw, 20px)' }}>VS</span>
+      <span className="text-white/50" style={{ ...poppins, fontSize: 'clamp(14px, 1.6vw, 20px)' }}>VS</span>
 
       <button
         type="button"
         disabled={disabled}
         onClick={() => onPick("right")}
         data-testid="daily-highlow-pick" data-side="right"
-        className="flex flex-col items-center justify-center rounded-[16px] px-4 py-6 transition-shadow duration-150 sm:py-8"
+        className="flex flex-col items-center justify-center rounded-xl px-4 py-6 transition-shadow duration-150 sm:py-8"
         style={{
           border: '2px solid #FFE500',
-          boxShadow: '0 0 6.334px 1.32px rgba(255,229,0,0.25)',
           cursor: disabled ? 'default' : 'pointer',
           opacity: disabled ? 0.6 : 1,
         }}
       >
-        <span className="text-white/45 uppercase tracking-wider mb-2" style={{ ...poppins, fontSize: 'clamp(9px, 1vw, 12px)' }}>
+        <span className="text-white/50 mb-2" style={{ ...poppins, fontSize: 'clamp(9px, 1vw, 12px)' }}>
           {copy.pick}
         </span>
         <span style={{ ...poppins, fontSize: 'clamp(18px, 2.5vw, 32px)', fontWeight: 700 }}>
@@ -370,14 +366,14 @@ export function HighLowBoard({
 
     {/* Instruction (result is shown via the fly-in splash). */}
     {!disabled && (
-      <p className="mt-3 text-center text-sm text-white/50" style={poppins}>
+      <p className="mt-3 text-center text-sm text-white/70" style={poppins}>
         {copy.higherValueInstruction}
       </p>
     )}
 
     {/* Score */}
     <div className="mt-4 flex items-center justify-between text-sm" style={poppins}>
-      <span className="text-white/55">{copy.score}</span>
+      <span className="text-white/70">{copy.score}</span>
       <span className="text-white">{score}</span>
     </div>
     </div>

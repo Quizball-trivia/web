@@ -52,13 +52,13 @@ export function SkyShotStreakCard() {
   return (
     <button type="button" disabled={!interactive} aria-haspopup={interactive ? "dialog" : undefined}
       onClick={(event) => openStreakSheet("view", event.currentTarget)}
-      className="block w-full rounded-[20px] bg-brand-orange p-4 text-left text-black transition-[filter] enabled:hover:brightness-105 disabled:cursor-default"
+      className="block w-full rounded-xl bg-raised p-4 text-left text-white transition-[filter] enabled:hover:brightness-105 disabled:cursor-default"
       data-sky-shot-streak-card>
       <span className="flex items-center gap-3">
         <Flame aria-hidden className="size-9 shrink-0 fill-current" />
         <span className="min-w-0">
-          <span className="block font-fun text-[26px] font-black leading-none">{t("playSeason3.streak", { count: current })}</span>
-          <span className="mt-1 block font-poppins text-[14px] font-semibold leading-tight">{line}</span>
+          <span className="block font-fun text-3xl font-black leading-none">{t("playSeason3.streak", { count: current })}</span>
+          <span className="mt-1 block font-poppins text-sm font-semibold leading-tight">{line}</span>
         </span>
       </span>
       <span className="mt-3.5 grid grid-cols-7 gap-2" aria-hidden>
@@ -158,40 +158,40 @@ function MiniBoard({ title, data, loading, error, onRetry, unit, points, gap }: 
   return (
     <section aria-label={title} data-sky-shot-mini-board>
       <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pl-1">
-        <h2 className="font-fun text-[22px] font-black uppercase leading-none text-white">{title}</h2>
-        {data && data.players > 0 && <span className="shrink-0 font-poppins text-xs text-white/55">{copy.board.players(data.players).replace(String(data.players), data.players.toLocaleString(locale))}</span>}
+        <h2 className="font-fun text-xl font-black leading-none text-white">{title}</h2>
+        {data && data.players > 0 && <span className="shrink-0 font-poppins text-xs text-white/70">{copy.board.players(data.players).replace(String(data.players), data.players.toLocaleString(locale))}</span>}
       </div>
       {loading ? (
-        <div aria-hidden className="h-[260px] animate-pulse rounded-[18px] bg-white/[0.05]" />
+        <div aria-hidden className="h-[260px] animate-pulse rounded-xl bg-line/30" />
       ) : error ? (
         <button type="button" onClick={onRetry} className="font-poppins text-sm font-bold text-brand-yellow">
           {copy.notices.actionError} {copy.retry}
         </button>
       ) : (
-        <div className="overflow-hidden rounded-[18px] bg-white/[0.05] ring-1 ring-inset ring-white/[0.08]">
+        <div className="overflow-hidden rounded-xl bg-line/30 ring-1 ring-inset ring-line">
           {userId && !meShown && (
-            <div className="border-b border-white/[0.07]">
+            <div className="border-b border-line">
               {me ? <ol><BoardRow row={me} mine unit={unit} points={points} locale={locale} /></ol> : (
                 <div className="py-1.5">
-                  <div className="flex items-center gap-3 rounded-[14px] bg-brand-blue px-3 py-2.5 font-poppins text-white" data-sky-shot-board-me>
-                    <span className="w-11 shrink-0 text-center text-[14px] font-black">–</span>
+                  <div className="flex items-center gap-3 rounded-xl bg-raised px-3 py-2.5 font-poppins text-white" data-sky-shot-board-me>
+                    <span className="w-11 shrink-0 text-center text-sm font-black">–</span>
                     <span className="h-[44px] w-[31px] shrink-0" dir="ltr">
                       <TierFrameAvatar leaderboard tier="" avatarCustomization={viewer?.avatar_customization} avatarFallback={viewer?.avatar_url || userId} countryCode={viewer?.country} size="sm" className="origin-top-left scale-[0.7]" />
                     </span>
-                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere] font-fun text-[15px] font-black uppercase">{t("playSeason3.gamePage.skyShot.you")}</span>
-                    <span className="max-w-[40%] text-end text-[13px] font-bold [overflow-wrap:anywhere]">{t("playSeason3.gamePage.skyShot.notPlayed")}</span>
+                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere] font-fun text-base font-black">{t("playSeason3.gamePage.skyShot.you")}</span>
+                    <span className="max-w-[40%] text-end text-sm font-bold [overflow-wrap:anywhere]">{t("playSeason3.gamePage.skyShot.notPlayed")}</span>
                   </div>
                 </div>
               )}
             </div>
           )}
-          {rows.length === 0 && <p className="px-4 py-6 text-center font-poppins text-sm text-white/65">{copy.board.empty}</p>}
-          <ol className="divide-y divide-white/[0.07]">
+          {rows.length === 0 && <p className="px-4 py-6 text-center font-poppins text-sm text-white/70">{copy.board.empty}</p>}
+          <ol className="divide-y divide-line">
             {rows.map((row) => <BoardRow key={row.userId} row={row} mine={row.userId === me?.userId} unit={unit} points={points} locale={locale} />)}
           </ol>
           {(data?.top.length ?? 0) > TOP && (
             <button type="button" onClick={() => setAll((open) => !open)}
-              className="block w-full border-t border-white/[0.07] py-2.5 text-center font-poppins text-[12px] font-bold uppercase tracking-wide text-white/60 hover:text-white">
+              className="block w-full border-t border-line py-2.5 text-center font-poppins text-xs font-bold text-white/70 hover:text-white">
               {all ? t("playSeason3.gamePage.record.less") : t("playSeason3.gamePage.skyShot.fullTable")}
             </button>
           )}
@@ -207,17 +207,17 @@ function BoardRow({ row, mine, unit, points, locale }: { row: WordBoardRow; mine
   return (
     <li className={cn(mine && "py-1.5")}>
       <Link href={`/profile/${profileHandle(row.userId, row.username)}`} prefetch={false}
-        className={cn("flex items-center gap-3 px-3 py-2.5 font-poppins text-white transition-colors", mine ? "rounded-[14px] bg-brand-blue" : "hover:bg-white/[0.04]")}
+        className={cn("flex items-center gap-3 px-3 py-2.5 font-poppins text-white transition-colors", mine ? "rounded-xl bg-raised" : "hover:bg-line/30")}
         data-sky-shot-board-row={mine ? "me" : undefined}>
-        <span className={cn("w-11 shrink-0 text-center text-[14px] font-black tabular-nums", top3 && !mine && "text-brand-yellow")}>{row.rank.toLocaleString(locale)}</span>
+        <span className={cn("w-11 shrink-0 text-center text-sm font-black tabular-nums", top3 && !mine && "text-brand-yellow")}>{row.rank.toLocaleString(locale)}</span>
         {/* The small tier card shrunk to row height (44 × 62 at its smallest). */}
         <span className="h-[44px] w-[31px] shrink-0" dir="ltr">
           <TierFrameAvatar leaderboard tier={row.tier ?? ""} avatarCustomization={row.avatarCustomization} avatarFallback={row.avatarUrl || row.userId} countryCode={row.country} size="sm" className="origin-top-left scale-[0.7]" />
         </span>
-        <span className="min-w-0 flex-1 [overflow-wrap:anywhere] font-fun text-[15px] font-black uppercase">{row.username}</span>
+        <span className="min-w-0 flex-1 [overflow-wrap:anywhere] font-fun text-base font-black">{row.username}</span>
         <RankEmblem tier={row.tier} label={row.tier ? tierLabelOf(row.tier) : ""} className="size-7 max-[419px]:hidden" />
-        <span className="shrink-0 text-[14px] font-bold tabular-nums">
-          {points ? points(row) : <>{row.score.toLocaleString(locale)} <span className={mine ? "text-white/75" : "text-white/50"}>{unit}</span></>}
+        <span className="shrink-0 text-sm font-bold tabular-nums">
+          {points ? points(row) : <>{row.score.toLocaleString(locale)} <span className={mine ? "text-white/70" : "text-white/70"}>{unit}</span></>}
         </span>
       </Link>
     </li>

@@ -68,14 +68,14 @@ export function PartyStandingsPill({ standings, palette = "medals", flyingTo = [
     <div className="fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-surface-page-alt via-surface-page-alt/95 to-transparent px-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] pt-6 lg:hidden">
       <StandingsSheet standings={standings} palette={palette} open={open} onOpenChange={setOpen} returnFocusTo={barRef} />
       <button ref={barRef} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open} aria-label={t("partyResults.seeAllStandings")}
-        className="flex w-full items-center gap-2 rounded-2xl border-2 border-white/15 bg-surface-page px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+        className="flex w-full items-center gap-2 rounded-2xl border-2 border-line bg-surface-page px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
         <RankPill rank={me.rank} palette={palette} className="h-8 min-w-8 px-1 text-sm" />
         <span data-party-score-anchor={me.userId} data-party-score-anchor-placement="mobile-bottom">
           <SeatFlairAvatar customization={avatarOf(me)} flair={me.flair} width={23} fallback={<AvatarDisplay customization={avatarOf(me)} size="xs" className="size-8" />} />
         </span>
         <span className="flex min-w-0 flex-col leading-tight">
           <span className="text-base font-black tabular-nums text-white" style={poppins}>{me.totalPoints} <Delta p={me} className="text-xs" /></span>
-          <span className="text-[11px] font-bold text-white/60">{leading ? t("partyResults.leading") : t("partyResults.behindLeader", { gap: String(gap) })}</span>
+          <span className="text-xs font-bold text-white/70">{leading ? t("partyResults.leading") : t("partyResults.behindLeader", { gap: String(gap) })}</span>
         </span>
         {showLeader && (
           <span className="ml-auto flex shrink-0 items-center gap-1.5">
@@ -86,7 +86,7 @@ export function PartyStandingsPill({ standings, palette = "medals", flyingTo = [
             <span className="text-sm font-black tabular-nums text-white" style={poppins}>{leader.totalPoints}</span>
           </span>
         )}
-        <ChevronUp className={cn("size-4 shrink-0 text-white/50", !showLeader && "ml-auto")} aria-hidden />
+        <ChevronUp className={cn("size-4 shrink-0 text-white/70", !showLeader && "ml-auto")} aria-hidden />
       </button>
     </div>
   );
@@ -107,21 +107,21 @@ function StandingsSheet({ standings, palette, open, onOpenChange, returnFocusTo 
           className="fixed inset-x-0 bottom-0 z-50 max-h-[70dvh] overflow-y-auto rounded-t-3xl bg-surface-page px-3 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] pt-2 text-white focus:outline-none lg:hidden">
           {/* A full-width 44 px touch target; the thin handle is only drawn inside it. */}
           <DialogPrimitive.Close className="-mt-1 mb-1 flex h-11 w-full items-center justify-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" aria-label={t("partyResults.hideStandings")}>
-            <span aria-hidden className="block h-1.5 w-12 rounded-full bg-white/25" />
+            <span aria-hidden className="block h-1.5 w-12 rounded-full bg-line/80" />
           </DialogPrimitive.Close>
-          <DialogPrimitive.Title className="mb-1 px-2 text-[11px] font-black uppercase tracking-[0.14em] text-white/60" style={poppins}>{t("partyResults.standings")}</DialogPrimitive.Title>
+          <DialogPrimitive.Title className="mb-1 px-2 text-xs font-black text-white/70" style={poppins}>{t("partyResults.standings")}</DialogPrimitive.Title>
           <div className="space-y-1">
             {standings.map((p) => {
               const style = getRankStyle(p.rank, palette);
               return (
                 <motion.div layout key={p.userId}
-                  className={cn("flex items-center gap-2 rounded-xl px-2 py-2", p.isSelf && style.tint, p.isSelf && "ring-1 ring-white/15", p.status === "dropped" && "opacity-50 grayscale")}>
+                  className={cn("flex items-center gap-2 rounded-xl px-2 py-2", p.isSelf && style.tint, p.isSelf && "ring-1 ring-line", p.status === "dropped" && "opacity-50 grayscale")}>
                   <RankPill rank={p.rank} palette={palette} className="h-7 min-w-7 text-xs" />
                   <SeatFlairAvatar customization={avatarOf(p)} flair={p.flair} width={23} fallback={<AvatarDisplay customization={avatarOf(p)} size="xs" className="size-8" />} />
                   <span className="min-w-0 flex-1 break-words text-sm font-bold leading-tight text-white [overflow-wrap:anywhere]">
                     {p.username}
                     {p.status === "dropped" && (
-                      <span className="ml-1.5 inline-block rounded-full bg-white/10 px-1.5 py-0.5 align-middle text-[9px] font-black uppercase tracking-[0.08em] text-white/70">
+                      <span className="ml-1.5 inline-block rounded-full bg-line/50 px-1.5 py-0.5 align-middle text-xs font-black text-white/70">
                         {p.statusLabel ?? t("partyResults.dropped")}
                       </span>
                     )}

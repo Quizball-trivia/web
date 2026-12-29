@@ -71,8 +71,8 @@ export function TurnControls({
 
   if (pendingTurnAction) {
     return (
-      <div className="flex items-center justify-center gap-2 rounded-[14px] bg-black/25 px-5 py-2.5 text-center font-poppins text-sm font-semibold uppercase text-white/45">
-        <span className="size-3 shrink-0 animate-spin rounded-full border-2 border-white/15 border-t-brand-yellow" />
+      <div className="flex items-center justify-center gap-2 rounded-xl bg-black/25 px-5 py-2.5 text-center font-poppins text-sm font-semibold text-white/50">
+        <span className="size-3 shrink-0 animate-spin rounded-full border-2 border-line border-t-brand-yellow" />
         {pendingTurnAction.kind === 'bid' ? t('auctionGame.bidPlacedWaiting') : t('auctionGame.foldPlacedWaiting')}
       </div>
     );
@@ -105,7 +105,7 @@ export function TurnControls({
   return (
     <div className="space-y-2" data-auction-anchor="turn-controls">
       {showTurnLabel && (
-        <div className="text-center font-poppins text-xs font-black uppercase tracking-wide text-brand-yellow">
+        <div className="text-center font-poppins text-xs font-black text-brand-yellow">
           {t('auctionGame.yourTurn')}
         </div>
       )}
@@ -115,8 +115,8 @@ export function TurnControls({
           onClick={() => foldEnabled && onFold()}
           disabled={!foldEnabled}
           data-auction-anchor="fold-button"
-          className={`flex h-11 shrink-0 items-center justify-center rounded-2xl px-6 font-poppins text-sm font-black uppercase transition-colors ${
-            foldEnabled ? 'bg-brand-red text-white hover:bg-brand-red/90' : 'cursor-not-allowed bg-white/10 text-white/30'
+          className={`flex h-11 shrink-0 items-center justify-center rounded-2xl px-6 font-poppins text-sm font-black transition-colors ${
+            foldEnabled ? 'bg-brand-red text-play-ink hover:bg-brand-red/90' : 'cursor-not-allowed bg-line/50 text-white/50'
           } ${guided && foldEnabled ? guidedRing : ''}`}
         >
           {mustOpen ? t('auctionGame.pass') : t('auctionGame.fold')}
@@ -128,13 +128,13 @@ export function TurnControls({
           onClick={() => bidEnabled && onBid(minBid)}
           data-auction-anchor="bid-button"
           className={`flex h-11 flex-1 flex-col items-center justify-center rounded-2xl font-poppins leading-none transition-colors ${
-            bidEnabled ? 'bg-brand-green text-white hover:bg-brand-green/90' : 'cursor-not-allowed bg-white/10 text-white/30'
+            bidEnabled ? 'bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep' : 'cursor-not-allowed bg-line/50 text-white/50'
           } ${guided && bidEnabled ? guidedRing : ''}`}
         >
-          <span className="text-lg font-black uppercase">
+          <span className="text-lg font-black">
             {t('auctionGame.bidAmount', { amount: formatMoney(minBid) })}
           </span>
-          <span className="mt-0.5 text-[11px] font-semibold text-white/85">
+          <span className="mt-0.5 text-xs font-semibold text-white">
             {!canAfford
               ? t('auctionGame.cannotAffordRaise')
               : mustOpen
@@ -150,9 +150,9 @@ export function TurnControls({
       {/* Custom amount — bid anything from the minimum up to the budget cap. */}
       {canRaiseAboveMin && (
         <div>
-          <div className="flex items-stretch gap-1.5 rounded-2xl border-2 border-white/10 bg-white/5 p-1.5">
+          <div className="flex items-stretch gap-1.5 rounded-2xl border-2 border-line bg-line/30 p-1.5">
             <div className="relative flex-1">
-              <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 font-poppins text-sm font-bold text-white/40">
+              <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 font-poppins text-sm font-bold text-white/50">
                 {CURRENCY_SYMBOL}
               </span>
               <input
@@ -169,13 +169,13 @@ export function TurnControls({
                 aria-label={t('auctionGame.customBidLabel')}
                 aria-invalid={showCustomHint || undefined}
                 aria-describedby={customRangeHintId}
-                className="h-9 w-full rounded-xl bg-transparent pl-6 pr-6 font-poppins text-sm font-semibold tabular-nums text-white outline-none placeholder:text-white/30"
+                className="h-9 w-full rounded-xl bg-transparent pl-6 pr-6 font-poppins text-sm font-semibold tabular-nums text-white outline-none placeholder:text-white/50"
                 // Exact, never rounded: a placeholder that rounds down suggests
                 // an amount its own Bid button rejects, and one that rounds up
                 // overstates the minimum (51.060001M → "51.07M", €9,999 high).
                 placeholder={inMillions(minBid)}
               />
-              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 font-poppins text-[11px] font-bold text-white/40">
+              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 font-poppins text-xs font-bold text-white/50">
                 M
               </span>
             </div>
@@ -183,10 +183,10 @@ export function TurnControls({
               type="button"
               onClick={handleCustomBid}
               disabled={!isCustomValid}
-              className={`shrink-0 rounded-xl px-4 font-poppins text-xs font-black uppercase transition-colors ${
+              className={`shrink-0 rounded-xl px-4 font-poppins text-xs font-black transition-colors ${
                 isCustomValid
-                  ? 'bg-brand-green text-white hover:bg-brand-green/90'
-                  : 'cursor-not-allowed bg-white/10 text-white/30'
+                  ? 'bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep'
+                  : 'cursor-not-allowed bg-line/50 text-white/50'
               }`}
             >
               {t('auctionGame.bid')}
@@ -197,8 +197,8 @@ export function TurnControls({
             // Polite live region so the range is announced when an out-of-range
             // amount turns it into an error message, not just recoloured.
             aria-live="polite"
-            className={`px-1 pt-1 font-poppins text-[11px] font-semibold leading-tight ${
-              showCustomHint ? 'text-brand-red' : 'text-white/45'
+            className={`px-1 pt-1 font-poppins text-xs font-semibold leading-tight ${
+              showCustomHint ? 'text-brand-red' : 'text-white/50'
             }`}
           >
             {showCustomHint

@@ -23,11 +23,11 @@ import { FutMini } from './ZoneMatchSeatBadge';
 import { fill } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
 
-const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
+const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 // Raw colours live in style objects (the brand-colour audit forbids hex Tailwind classes).
 const SIDE_GRADIENT: Record<DuelSide, string> = {
-  player: 'linear-gradient(160deg, #1CB0F6 0%, #1645FF 100%)',
-  opponent: 'linear-gradient(160deg, #FF4B4B 0%, #B8401D 100%)',
+  player: '#0643FB',
+  opponent: '#DC3E41',
 };
 const CARD_BACK = 'repeating-linear-gradient(45deg, rgba(255,255,255,0.08) 0 6px, transparent 6px 12px)';
 
@@ -55,8 +55,8 @@ export function CategoryTile({
     <motion.div
       layoutId={layoutId}
       className={cn(
-        'relative flex aspect-[3/4] flex-col items-center justify-between overflow-hidden rounded-2xl p-1 text-white sm:p-1.5 shadow-[0_6px_16px_rgba(0,0,0,0.35)] ring-2',
-        selected ? 'ring-brand-yellow' : 'ring-white/15',
+        'relative flex aspect-[3/4] flex-col items-center justify-between overflow-hidden rounded-2xl p-1 text-white sm:p-1.5 ring-2',
+        selected ? 'ring-brand-yellow' : 'ring-line',
         (used || muted) && 'opacity-45 grayscale',
         className,
       )}
@@ -69,12 +69,12 @@ export function CategoryTile({
           <span className="text-[min(9vw,40px)] leading-none">{category.icon ?? '❓'}</span>
         )}
       </div>
-      <div className="mt-1 line-clamp-2 min-h-[2.2em] w-full text-center text-[7.5px] uppercase leading-tight tracking-[-0.02em] min-[400px]:text-[8.5px] sm:text-[11px] sm:tracking-normal" style={poppins}>
+      <div className="mt-1 line-clamp-2 min-h-[2.2em] w-full text-center text-xs leading-tight min-[400px]:text-xs sm:text-xs" style={poppins}>
         {category.name}
       </div>
       {used && (
         <span className="absolute inset-x-0 top-[38%] flex justify-center">
-          <span className="-rotate-12 rounded-md bg-surface-page/90 px-2 py-0.5 text-[10px] font-black uppercase text-white ring-1 ring-white/40">
+          <span className="-rotate-12 rounded-md bg-surface-page/90 px-2 py-0.5 text-xs font-black text-white ring-1 ring-line">
             <Check className="mr-0.5 inline size-3" strokeWidth={4} />
             {c.common.used}
           </span>
@@ -87,7 +87,7 @@ export function CategoryTile({
 /** A category's art or icon at a small fixed size, for the banner above each question and card step. */
 function CategoryMark({ category, size }: { category: Category | null; size: number }) {
   return (
-    <span className={cn('grid shrink-0 place-items-center leading-none', !category?.imageUrl && 'overflow-hidden rounded-[10px] bg-black/25')} style={{ width: size, height: size, fontSize: size * 0.62 }}>
+    <span className={cn('grid shrink-0 place-items-center leading-none', !category?.imageUrl && 'overflow-hidden rounded-lg bg-black/25')} style={{ width: size, height: size, fontSize: size * 0.62 }}>
       {/* The whole logo, as big as the box (owner 2026-12-21: it read too small, cropped). */}
       {category?.imageUrl ? <img src={category.imageUrl} alt="" className="size-full object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]" draggable={false} /> : category?.icon ?? '⚽'}
     </span>
@@ -101,8 +101,8 @@ export function CategoryBanner({ category, name, label, compact = false }: { cat
     <span className="flex min-w-0 items-center justify-center gap-2.5" data-zm-category-banner>
       <CategoryMark category={category} size={compact ? 34 : 44} />
       <span className="min-w-0 text-left leading-none">
-        <span className="block truncate text-[9px] uppercase tracking-[0.1em] text-white/75" style={poppins}>{label ?? c.banner.category}</span>
-        <span className="mt-0.5 block truncate text-[15px] uppercase text-white sm:text-lg" style={poppins}>{name}</span>
+        <span className="block truncate text-xs text-white/70" style={poppins}>{label ?? c.banner.category}</span>
+        <span className="mt-0.5 block truncate text-base text-white sm:text-lg" style={poppins}>{name}</span>
       </span>
     </span>
   );
@@ -124,7 +124,7 @@ function FlipCard({ category, side, delay }: { category: Category; side: DuelSid
         </div>
         {/* The back, seen until the flip passes 90°. */}
         <div
-          className="absolute inset-0 grid place-items-center rounded-2xl ring-2 ring-white/20"
+          className="absolute inset-0 grid place-items-center rounded-2xl ring-2 ring-line"
           style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)', background: `${CARD_BACK}, ${SIDE_GRADIENT[side]}` }}
         >
           <img src="/assets/brand/ball.webp" alt="" className="size-8 opacity-80" draggable={false} />
@@ -148,7 +148,7 @@ type HeadSeat = RevealSeat & { form?: FormResult[] };
 function SeatHead({ seat, side }: { seat: HeadSeat; side: DuelSide }) {
   const { c } = useZoneCopy();
   const name = (
-    <span className={cn('truncate text-lg uppercase', side === 'player' ? 'text-brand-blue' : 'text-brand-red-soft')} style={poppins}>
+    <span className={cn('truncate text-lg ', side === 'player' ? 'text-info' : 'text-brand-red-soft')} style={poppins}>
       {side === 'player' ? c.common.you : seat.name}
     </span>
   );
@@ -190,15 +190,15 @@ export function CategoriesReveal({
   return (
     <div className="flex flex-col gap-4 pb-6" data-zm-categories>
       <div className="text-center">
-        <div className="text-xs font-black uppercase tracking-[0.2em] text-brand-yellow">{c.common.yourCategories}</div>
-        <div className="text-3xl uppercase text-white" style={poppins}>{chosen ? c.categories.chosenTitle : c.categories.fiveEach}</div>
-        <div className="mt-1 text-xs font-black uppercase tracking-wide text-white/50">
+        <div className="text-xs font-black text-brand-yellow">{c.common.yourCategories}</div>
+        <div className="text-3xl text-white" style={poppins}>{chosen ? c.categories.chosenTitle : c.categories.fiveEach}</div>
+        <div className="mt-1 text-xs font-black text-white/70">
           {fill(c.categories.hint, { rounds: MATCH_ROUNDS, attacks: MATCH_ROUNDS / 2 })}
         </div>
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_auto_1fr] md:items-start">
         {(['player', 'opponent'] as const).map((side) => (
-          <section key={side} className={cn('rounded-[28px] bg-surface-page/90 p-3 ring-1 sm:p-4', side === 'player' ? 'ring-brand-blue/40 md:order-1' : 'ring-brand-red-soft/40 md:order-3')}>
+          <section key={side} className={cn('rounded-xl bg-surface-page/90 p-3 ring-1 sm:p-4', side === 'player' ? 'ring-brand-blue/40 md:order-1' : 'ring-brand-red-soft/40 md:order-3')}>
             <div className="mb-3">
               <SeatHead seat={seats[side]} side={side} />
             </div>
@@ -209,10 +209,10 @@ export function CategoriesReveal({
             </div>
           </section>
         ))}
-        <div className="hidden self-center text-3xl font-black italic text-white/25 md:order-2 md:block" style={poppins}>VS</div>
+        <div className="hidden self-center text-3xl font-black italic text-white/50 md:order-2 md:block" style={poppins}>VS</div>
       </div>
       <div className="flex justify-center">
-        <div className="rounded-full bg-white/[0.06] px-4 py-2 text-xs font-black uppercase tracking-wide text-white/75" style={poppins}>
+        <div className="rounded-full bg-line/30 px-4 py-2 text-xs font-black text-white/70" style={poppins}>
           {timeLeft !== null && timeLeft <= 3 ? fill(c.categories.coinTossIn, { s: timeLeft }) : chosen ? c.categories.drafted : c.categories.dealing}
         </div>
       </div>

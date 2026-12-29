@@ -15,8 +15,6 @@ import { useLocale } from '@/contexts/LocaleContext';
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: '0',
   lineHeight: 1,
 } as const;
 
@@ -110,7 +108,6 @@ function renderPartyPickChip(
       animate={{ x: 0, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 380, damping: 24 }}
       className={`flex h-5 w-[8px] items-center bg-white ${wrapperRadius} ${justify}`}
-      style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.35)' }}
       aria-label={t('possession.partyPickSelected', { username: pick.username })}
       title={pick.username}
     >
@@ -226,9 +223,9 @@ export function PossessionQuestionPanel({
   const stackedAnswers = isLongAnswerSet(question.options);
 
   const questionPillClass =
-    'flex items-center justify-center rounded-[16px] bg-brand-blue text-white';
+    'flex items-center justify-center rounded-xl bg-brand-blue text-white';
   const timerPillClass =
-    'flex shrink-0 items-center justify-center rounded-[16px] bg-brand-blue text-white tabular-nums';
+    'flex shrink-0 items-center justify-center rounded-xl bg-brand-blue text-white tabular-nums';
 
   const questionCounterLabel = counterLabel ?? (isPenaltyPhase
     ? isPenaltySuddenDeath
@@ -344,10 +341,10 @@ export function PossessionQuestionPanel({
           <div
             className={
               compact
-                ? 'flex items-center rounded-[18px] bg-surface-page px-4 py-2.5 text-white'
+                ? 'flex items-center rounded-xl bg-surface-page px-4 py-2.5 text-white'
                 : hasQuestionImage
-                ? 'flex items-center rounded-[24px] bg-surface-page px-5 py-3.5 text-white sm:px-6 sm:py-4 md:px-8 md:py-5'
-                : 'flex items-center rounded-[24px] bg-surface-page px-5 py-5 text-white sm:px-6 sm:py-6 md:px-8 md:py-7'
+                ? 'flex items-center rounded-xl bg-surface-page px-5 py-3.5 text-white sm:px-6 sm:py-4 md:px-8 md:py-5'
+                : 'flex items-center rounded-xl bg-surface-page px-5 py-5 text-white sm:px-6 sm:py-6 md:px-8 md:py-7'
             }
             style={{
               fontFamily: "'Poppins', sans-serif",
@@ -458,7 +455,7 @@ export function PossessionQuestionPanel({
                   ? { duration: 1.25, repeat: Infinity, ease: 'easeInOut' as const }
                   : { type: 'spring' as const, stiffness: 320, damping: 24, mass: 0.75 }),
               }}
-              className={`relative flex items-center justify-center overflow-hidden rounded-[16px] transition-shadow duration-150 ${
+              className={`relative flex items-center justify-center overflow-hidden rounded-xl transition-shadow duration-150 ${
                 compact
                   ? stackedAnswers ? 'min-h-[42px]' : 'min-h-[56px]'
                   : stackedAnswers
@@ -469,13 +466,12 @@ export function PossessionQuestionPanel({
               }`}
               style={{
                 ...poppins,
-                textTransform: 'uppercase',
-                color: isWrongPick ? '#FB3101' : '#FFFFFF',
-                backgroundColor: isWinningAnswer ? '#38B60E' : 'transparent',
+                color: isWrongPick ? '#FF6660' : '#FFFFFF',
+                backgroundColor: isWinningAnswer ? '#4BC81E' : 'transparent',
                 border: isWinningAnswer
                   ? 'none'
                   : isWrongPick
-                    ? '2px solid #FB3101'
+                    ? '2px solid #FF6660'
                     : '2px solid #FFE500',
                 boxShadow: isWinningAnswer
                   ? '0 1.76px 6.334px 1.32px rgba(56,182,14,0.25)'
@@ -508,7 +504,7 @@ export function PossessionQuestionPanel({
                 >
                   <span
                     className="h-9 w-[4px] rounded-l-sm"
-                    style={{ backgroundColor: opponentPickCorrect ? '#38B60E' : '#FB3101' }}
+                    style={{ backgroundColor: opponentPickCorrect ? '#4BC81E' : '#FF6660' }}
                   />
                 </motion.div>
               )}

@@ -18,7 +18,7 @@ import { deriveOpponentFriendState, type OpponentFriendRelationship } from './fr
 type OptimisticStatus = Extract<OpponentFriendRelationship['status'], 'sent' | 'friends'>;
 
 const BASE_CLASS =
-  'inline-flex h-8 items-center justify-center gap-1.5 rounded-full px-3 font-poppins text-[11px] font-semibold uppercase text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-default sm:h-9 sm:px-3.5 sm:text-xs';
+  'inline-flex h-8 items-center justify-center gap-1.5 rounded-full px-3 font-poppins text-xs font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-default sm:h-9 sm:px-3.5 sm:text-xs';
 
 function isConflictError(error: unknown) {
   return error instanceof ApiError && error.status === 409;
@@ -109,7 +109,7 @@ export function AddOpponentFriendButton({
 
   // Four podium columns can be narrower than a translated label. Keep the accessible name.
   const layout = compact
-    ? 'h-9 min-w-9 max-w-full gap-1 px-1.5 text-[10px] leading-tight sm:px-2 sm:text-[10px] [&_svg]:shrink-0'
+    ? 'h-9 min-w-9 max-w-full gap-1 px-1.5 text-xs leading-tight sm:px-2 sm:text-xs [&_svg]:shrink-0'
     : '';
   const label = (text: string, short: string) => compact ? (
     <span className="hidden min-w-0 [overflow-wrap:anywhere] @[76px]:inline">
@@ -168,7 +168,7 @@ export function AddOpponentFriendButton({
           aria-label={addAriaLabel}
           title={addAriaLabel}
           onClick={handleSendRequest}
-          className={cn(BASE_CLASS, layout, 'bg-brand-green hover:bg-brand-green-deep')}
+          className={cn(BASE_CLASS, layout, 'bg-raised hover:bg-line')}
           {...motionProps}
         >
           <UserPlus className="size-3.5 sm:size-4" />
@@ -183,7 +183,7 @@ export function AddOpponentFriendButton({
           aria-label={compact ? t('results.friendRequestSent') + ' ' + opponentLabel : undefined}
           type="button"
           disabled
-          className={cn(BASE_CLASS, layout, 'bg-white/10 text-white/70 ring-1 ring-white/15')}
+          className={cn(BASE_CLASS, layout, 'bg-line/50 text-white/70 ring-1 ring-line')}
           {...motionProps}
         >
           <Check className="size-3.5 text-brand-green-light sm:size-4" />
@@ -199,7 +199,7 @@ export function AddOpponentFriendButton({
           type="button"
           onClick={handleAcceptRequest}
           disabled={acceptRequestMutation.isPending}
-          className={cn(BASE_CLASS, layout, 'bg-brand-orange hover:bg-brand-orange-deep disabled:opacity-70')}
+          className={cn(BASE_CLASS, layout, 'bg-raised hover:bg-line disabled:opacity-70')}
           {...motionProps}
         >
           {acceptRequestMutation.isPending ? (
@@ -216,7 +216,7 @@ export function AddOpponentFriendButton({
           key="friends"
           title={t('results.friends')}
           aria-label={compact ? t('results.friends') + ' ' + opponentLabel : undefined}
-          className={cn(BASE_CLASS, layout, 'bg-brand-blue text-white')}
+          className={cn(BASE_CLASS, layout, 'bg-raised text-white')}
           {...motionProps}
         >
           <Users className="size-3.5 sm:size-4" />

@@ -9,14 +9,14 @@ import type { StreakDayState } from "@/features/rewards/rewards.api";
 const KEPT: ReadonlySet<StreakDayState> = new Set(["win", "freeze", "repair"]);
 
 const dot: Record<StreakDayState, string> = {
-  win: "bg-brand-yellow text-[#0E1B3D]",
+  win: "bg-brand-yellow text-[#051A32]",
   freeze: "bg-white text-brand-blue",
-  repair: "bg-brand-green-light text-[#0E1B3D]",
-  missed: "bg-white/15",
-  today: "bg-white/15",
-  pending: "bg-white/20",
-  future: "bg-white/15",
-  before: "bg-white/15",
+  repair: "bg-brand-green-light text-[#051A32]",
+  missed: "bg-line/80",
+  today: "bg-line/80",
+  pending: "bg-line/80",
+  future: "bg-line/80",
+  before: "bg-line/80",
 };
 
 /**
@@ -38,7 +38,7 @@ export function WeekTrack({ week, today: todayDay, onBlue = true }: { week: Arra
         const tone = state === "freeze" || week[i + 1]?.state === "freeze" ? "bg-white/45" : state === "repair" || week[i + 1]?.state === "repair" ? "bg-brand-green-light/35" : "bg-brand-yellow/35";
         return (
           <li key={day} className="relative flex flex-col items-center gap-2" data-day={day} data-state={state}>
-            <span className={cn("font-poppins text-[11px] font-bold uppercase", isToday ? "text-brand-yellow" : "text-white/70")} aria-hidden>
+            <span className={cn("font-poppins text-xs font-bold", isToday ? "text-brand-yellow" : "text-white/70")} aria-hidden>
               {short.format(date).replace(/\.$/, "").slice(0, 3)}
             </span>
             <span className="relative flex w-full justify-center">

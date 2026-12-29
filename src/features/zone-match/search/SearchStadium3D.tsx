@@ -361,9 +361,9 @@ export function SearchStadium3D({
         style={{ background: 'linear-gradient(180deg, rgba(5,9,22,0.72) 0%, rgba(5,9,22,0.25) 14%, transparent 26%), radial-gradient(130% 100% at 50% 50%, transparent 65%, rgba(3,6,16,0.28) 100%)' }}
       />
       <div className={cn('pointer-events-none absolute inset-x-0 text-center', phone ? 'top-[max(14px,env(safe-area-inset-top))] px-4' : 'top-6')}>
-        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-brand-yellow sm:text-xs">{c.search.eyebrow}</p>
-        <h1 className={cn('mt-1 font-black uppercase drop-shadow-lg', phone ? 'text-xl' : 'text-3xl')}>{opponent || reveal ? c.search.found : c.search.finding}</h1>
-        {phone && !kit && !opponent && !reveal && <p className="mt-0.5 font-mono text-sm text-white/80">{clockText(seconds)}</p>}
+        <p className="text-xs font-bold text-brand-yellow sm:text-xs">{c.search.eyebrow}</p>
+        <h1 className={cn('mt-1 font-black drop-shadow-lg', phone ? 'text-xl' : 'text-3xl')}>{opponent || reveal ? c.search.found : c.search.finding}</h1>
+        {phone && !kit && !opponent && !reveal && <p className="mt-0.5 font-mono text-sm text-white/70">{clockText(seconds)}</p>}
         {!opponent && !reveal && <SponsorQueueLine className={phone ? undefined : 'absolute left-6 top-0 mt-0'} />}
       </div>
       {/* The found moment's light burst, behind the cards. */}

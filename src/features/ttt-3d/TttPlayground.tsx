@@ -71,32 +71,32 @@ export function TttPlayground({ state, live, act, onClose }: { state: TttState; 
   };
 
   return (
-    <aside className="fixed left-3 top-16 z-[80] w-[300px] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl bg-[#0B1430]/95 p-4 font-poppins text-white shadow-xl ring-1 ring-white/10 backdrop-blur" data-ttt-playground>
+    <aside className="fixed left-3 top-16 z-[80] w-[300px] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl bg-[#0B1430]/95 p-4 font-poppins text-white shadow-xl ring-1 ring-line backdrop-blur" data-ttt-playground>
       <div className="flex items-center justify-between">
-        <div className="text-[13px] font-black uppercase tracking-wide">Playground</div>
-        <button type="button" onClick={onClose} className="text-[11px] font-bold uppercase text-white/50 hover:text-white">Close</button>
+        <div className="text-sm font-black">Playground</div>
+        <button type="button" onClick={onClose} className="text-xs font-bold text-white/70 hover:text-white">Close</button>
       </div>
-      <div className="mt-1 text-[12px] font-semibold text-white/60" data-ttt-pg-status>
+      <div className="mt-1 text-xs font-semibold text-white/70" data-ttt-pg-status>
         Board {state.series.game} · {status} · You {state.series.you}–{state.series.rival}
       </div>
 
       <section className="mt-4">
         <div className="flex items-center justify-between">
-          <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/50">Tour · {Math.min(at + 1, TOUR.length)}/{TOUR.length}</div>
-          <button type="button" onClick={() => setAt(0)} className="flex items-center gap-1 text-[11px] font-bold text-white/50 hover:text-white"><RotateCcw className="size-3" />Restart</button>
+          <div className="text-xs font-bold text-white/70">Tour · {Math.min(at + 1, TOUR.length)}/{TOUR.length}</div>
+          <button type="button" onClick={() => setAt(0)} className="flex items-center gap-1 text-xs font-bold text-white/70 hover:text-white"><RotateCcw className="size-3" />Restart</button>
         </div>
-        <div className="mt-2 rounded-xl bg-white/[0.05] p-3">
-          <div className="text-[13px] font-bold">{step ? step.label : 'Tour done'}</div>
-          {step && !stepReady && <div className="mt-1 text-[11px] text-white/45">{busy ? 'Waiting for the animation…' : 'Not ready: the board is in another state (Restart, or use the buttons below).'}</div>}
+        <div className="mt-2 rounded-xl bg-line/30 p-3">
+          <div className="text-sm font-bold">{step ? step.label : 'Tour done'}</div>
+          {step && !stepReady && <div className="mt-1 text-xs text-white/50">{busy ? 'Waiting for the animation…' : 'Not ready: the board is in another state (Restart, or use the buttons below).'}</div>}
           <button type="button" disabled={!stepReady} onClick={() => { run(step!.act(state)); setAt((n) => n + 1); }}
-            className="mt-2.5 flex h-10 w-full items-center justify-center gap-1 rounded-[10px] bg-brand-yellow text-[13px] font-black uppercase text-black disabled:opacity-35" data-ttt-pg-next>
+            className="mt-2.5 flex h-10 w-full items-center justify-center gap-1 rounded-lg bg-brand-yellow text-sm font-black text-black disabled:opacity-35" data-ttt-pg-next>
             Play this step <ChevronRight className="size-4" />
           </button>
         </div>
-        <ol className="mt-2 space-y-0.5 text-[11px]">
+        <ol className="mt-2 space-y-0.5 text-xs">
           {TOUR.map((s, i) => (
             <li key={i}>
-              <button type="button" onClick={() => setAt(i)} className={cn('w-full truncate rounded px-1.5 py-0.5 text-left', i === at ? 'bg-white/10 font-bold text-white' : i < at ? 'text-white/35' : 'text-white/60 hover:text-white')}>
+              <button type="button" onClick={() => setAt(i)} className={cn('w-full truncate rounded px-1.5 py-0.5 text-left', i === at ? 'bg-line/50 font-bold text-white' : i < at ? 'text-white/50' : 'text-white/70 hover:text-white')}>
                 {i + 1}. {s.label}
               </button>
             </li>
@@ -105,11 +105,11 @@ export function TttPlayground({ state, live, act, onClose }: { state: TttState; 
       </section>
 
       <section className="mt-4">
-        <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/50">Free play · {state.turn === 'you' ? 'your' : 'rival’s'} move</div>
+        <div className="text-xs font-bold text-white/70">Free play · {state.turn === 'you' ? 'your' : 'rival’s'} move</div>
         <div className="mt-2 grid w-[120px] grid-cols-3 gap-1">
           {state.cells.map((c, i) => (
             <button key={i} type="button" disabled={!!c} onClick={() => setCell(i)} aria-label={`Square ${i + 1}`}
-              className={cn('h-9 rounded-md text-[10px] font-black', c ? (c.by === 'you' ? 'bg-brand-cyan/70 text-black' : 'bg-brand-red-soft/70 text-black') : target === i ? 'bg-brand-yellow text-black' : 'bg-white/10 hover:bg-white/20')}>
+              className={cn('h-9 rounded-md text-xs font-black', c ? (c.by === 'you' ? 'bg-brand-cyan/70 text-black' : 'bg-brand-red-soft/70 text-black') : target === i ? 'bg-white text-black' : 'bg-line/50 hover:bg-line/80')}>
               {c ? (c.by === 'you' ? 'YOU' : 'RIV') : ''}
             </button>
           ))}
@@ -127,7 +127,7 @@ export function TttPlayground({ state, live, act, onClose }: { state: TttState; 
       </section>
 
       <section className="mt-4">
-        <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/50">Moments</div>
+        <div className="text-xs font-bold text-white/70">Moments</div>
         <div className="mt-2 grid grid-cols-2 gap-1.5">
           <PgButton onClick={() => run({ type: 'preview', what: 'intro' })}>Walk-on again</PgButton>
           <PgButton onClick={() => run({ type: 'start' })}>New match</PgButton>
@@ -141,7 +141,7 @@ export function TttPlayground({ state, live, act, onClose }: { state: TttState; 
 
 function PgButton({ disabled, onClick, children }: { disabled?: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" disabled={disabled} onClick={onClick} className="h-8 rounded-lg bg-white/[0.08] px-2 text-[11px] font-bold text-white/85 hover:bg-white/[0.14] disabled:opacity-30">
+    <button type="button" disabled={disabled} onClick={onClick} className="h-8 rounded-lg bg-line/50 px-2 text-xs font-bold text-white hover:bg-line/80 disabled:opacity-30">
       {children}
     </button>
   );

@@ -75,7 +75,7 @@ export function Season3GamePage({ slug }: { slug: string }) {
             <section className="pt-1" data-game-page-hero>
               <motion.div {...rise(0)}><GameHeading card={card} titleOnly /></motion.div>
               <motion.div {...rise(0.04)} className="mt-2.5"><GameDetailPreview slug={slug} /></motion.div>
-              {card.description && <motion.p {...rise(0.08)} className="mt-2.5 font-poppins text-[15px] leading-[22px] text-white/70">{card.description}</motion.p>}
+              {card.description && <motion.p {...rise(0.08)} className="mt-2.5 font-poppins text-base leading-[22px] text-white/70">{card.description}</motion.p>}
               <motion.div {...rise(0.1)} className="mt-4"><SkyShotStreakCard /></motion.div>
               <motion.div {...rise(0.12)} className="mt-3"><GameActions actions={actions} /></motion.div>
               {boardSpec && <motion.div {...rise(0.14)} className="mt-7"><DailyMiniBoard spec={boardSpec} /></motion.div>}
@@ -126,14 +126,14 @@ function BackLink({ iconOnly = false }: { iconOnly?: boolean }) {
   if (iconOnly) {
     return (
       <Link href="/play" data-game-page-back aria-label={t("playSeason3.gamePage.back")}
-        className="-ml-2 -mt-[3px] inline-flex size-10 shrink-0 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 md:mt-px md:size-11">
+        className="-ml-2 -mt-[3px] inline-flex size-10 shrink-0 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-line/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line md:mt-px md:size-11">
         <ArrowLeft className="size-6 md:size-7" strokeWidth={2.25} />
       </Link>
     );
   }
   return (
     <Link href="/play" data-game-page-back
-      className="-ml-1 inline-flex h-9 items-center gap-1.5 rounded-full pl-1 pr-3 font-poppins text-[13px] font-semibold text-white/60 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50">
+      className="-ml-1 inline-flex h-9 items-center gap-1.5 rounded-full pl-1 pr-3 font-poppins text-sm font-semibold text-white/70 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line">
       <ArrowLeft className="size-4" />{t("playSeason3.gamePage.back")}
     </Link>
   );
@@ -143,10 +143,10 @@ function GameRules({ game }: { game: "auction" | "grid" }) {
   const { t } = useLocale();
   return (
     <section className="mt-8">
-      <h2 className="text-xl font-bold uppercase">{t(`play.${game}RulesTitle` as const)}</h2>
+      <h2 className="text-xl font-bold">{t(`play.${game}RulesTitle` as const)}</h2>
       <ol className="mt-4 space-y-3">
         {([1, 2, 3, 4, 5, 6, 7] as const).map(n => (
-          <li key={n} className="flex items-start gap-3 text-white/85">
+          <li key={n} className="flex items-start gap-3 text-white">
             <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-yellow font-bold text-black">{n}</span>
             <span>{t(`play.${game}Rule${n}` as const)}</span>
           </li>
@@ -161,10 +161,10 @@ function GameHeading({ card, titleOnly = false }: { card: Season3Card; titleOnly
     <header>
       <div className="flex items-start gap-1.5">
         <BackLink iconOnly />
-        <h1 className="min-w-0 flex-1 font-poppins text-[32px] font-bold leading-[1.05] tracking-[-0.02em] text-white [overflow-wrap:anywhere] md:text-[44px]">{card.title}</h1>
+        <h1 className="min-w-0 flex-1 font-poppins text-3xl font-bold leading-[1.05] text-white [overflow-wrap:anywhere] md:text-4xl">{card.title}</h1>
       </div>
       {!titleOnly && card.slug === "sky-shot" && <SkyShotStreakSummary />}
-      {!titleOnly && card.description && <p className="mt-2 max-w-[44ch] font-poppins text-[15px] leading-[22px] text-white/70 md:mt-3 md:text-[16px] md:leading-[25px]">{card.description}</p>}
+      {!titleOnly && card.description && <p className="mt-2 max-w-[44ch] font-poppins text-base leading-[22px] text-white/70 md:mt-3 md:text-base md:leading-[25px]">{card.description}</p>}
     </header>
   );
 }
@@ -189,10 +189,10 @@ function ActionButton({ action, primary }: { action: GameAction; primary: boolea
   const { t, locale } = useLocale();
   const Icon = action.done ? Check : ICON[action.kind];
   const label = action.kind === "zone" ? (process.env.NEXT_PUBLIC_NATIVE_ZONE_RATED === "1" ? "3D · " + t("playSeason3.ranked") : "3D") : action.done ? t("playSeason3.gamePage.doneToday") : t(`playSeason3.gamePage.${action.kind}` as const);
-  const base = "flex w-full items-center justify-center gap-2 rounded-[14px] px-4 font-poppins font-semibold transition-[background-color,filter,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page";
+  const base = "flex w-full items-center justify-center gap-2 rounded-xl px-4 font-poppins font-semibold transition-[background-color,filter,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page";
   if (action.done) {
     return (
-      <span className={cn(base, "min-h-12 cursor-default py-2 text-[14px] text-brand-green-light ring-1 ring-inset ring-brand-green-light/25")} data-game-action={action.kind} data-done>
+      <span className={cn(base, "min-h-12 cursor-default py-2 text-sm text-brand-green-light ring-1 ring-inset ring-brand-green-light/25")} data-game-action={action.kind} data-done>
         <Icon className="size-4" strokeWidth={3} />{label}
       </span>
     );
@@ -201,10 +201,10 @@ function ActionButton({ action, primary }: { action: GameAction; primary: boolea
     // App routes read the stored language: the game opens in the language the player is reading.
     <Link href={action.href} onClick={() => storage.set(STORAGE_KEYS.LOCALE, locale)} data-game-action={action.kind}
       className={cn(base, "active:scale-[0.99]", primary
-        ? "min-h-[52px] py-2 text-center bg-brand-yellow text-[16px] text-black hover:brightness-105 md:h-14"
+        ? "min-h-[52px] py-2 text-center bg-brand-yellow text-base text-black hover:brightness-105 md:h-14"
         : action.kind === "friends"
-          ? "min-h-12 bg-brand-blue py-2 text-center text-[14px] leading-tight text-white hover:brightness-110"
-          : "min-h-12 bg-transparent py-2 text-center text-[14px] leading-tight text-white ring-1 ring-inset ring-white/25 hover:bg-white/[0.06]")}>
+          ? "min-h-12 bg-raised py-2 text-center text-sm leading-tight text-white hover:bg-line"
+          : "min-h-12 bg-transparent py-2 text-center text-sm leading-tight text-white ring-1 ring-inset ring-line hover:bg-line/30")}>
       <Icon className={cn("shrink-0", primary ? "size-5" : "size-4")} strokeWidth={2.25} />{label}
     </Link>
   );
@@ -215,7 +215,7 @@ function GameNotFound() {
   return (
     <div className="mx-auto max-w-[1040px] px-4 md:px-6 md:pt-6 xl:px-0" data-game-page-missing>
       <BackLink />
-      <p className="mt-10 text-center font-poppins text-[16px] text-white/70">{t("playSeason3.gamePage.notFound")}</p>
+      <p className="mt-10 text-center font-poppins text-base text-white/70">{t("playSeason3.gamePage.notFound")}</p>
     </div>
   );
 }
@@ -225,12 +225,12 @@ function GamePageSkeleton() {
     <div className="mx-auto max-w-[1040px] px-4 md:px-6 md:pt-6 xl:px-0">
       <BackLink />
       <div aria-hidden className="mt-4 grid items-center gap-6 md:mt-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] md:gap-10 lg:gap-12">
-        <div className="aspect-[16/10] animate-pulse rounded-[20px] bg-white/[0.04]" />
+        <div className="aspect-[16/10] animate-pulse rounded-xl bg-line/30" />
         <div className="space-y-3">
-          <div className="h-3 w-32 animate-pulse rounded bg-white/[0.06]" />
-          <div className="h-10 w-3/4 animate-pulse rounded bg-white/[0.06]" />
-          <div className="h-4 w-full animate-pulse rounded bg-white/[0.04]" />
-          <div className="mt-6 h-14 animate-pulse rounded-[14px] bg-white/[0.06]" />
+          <div className="h-3 w-32 animate-pulse rounded bg-line/30" />
+          <div className="h-10 w-3/4 animate-pulse rounded bg-line/30" />
+          <div className="h-4 w-full animate-pulse rounded bg-line/30" />
+          <div className="mt-6 h-14 animate-pulse rounded-xl bg-line/30" />
         </div>
       </div>
     </div>

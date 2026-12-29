@@ -7,7 +7,7 @@ import { migrateDraft } from "./lib/draft";
 
 /* ── addresses: no prefix on adsmanager.quizball.io, /ads-site on a player host (local development, staging) ── */
 
-const BaseContext = createContext<{ base: string; staging: boolean }>({ base: "", staging: false });
+const BaseContext = createContext<{ base: string; staging: boolean; company: string }>({ base: "", staging: false, company: "QuizBall" });
 
 export function useAdsSite() {
   return useContext(BaseContext);
@@ -57,7 +57,10 @@ export type Draft = {
   step: number;
 };
 
-export const DEFAULT_BRAND: CreativeDraft = { text: "", line: "", bg: "#E4002B", fg: "#FFFFFF", imageUrl: null };
+/** What a visitor worked out on a public page (placement, country, budget, how many days it takes), waiting for the campaign builder. */
+export type Plan = { placementId: string; market: string | null; budgetCents: number | null; days: number | null; at: number };
+
+export const DEFAULT_BRAND: CreativeDraft = { text: "", line: "", bg: "#FFFFFF", fg: "#0B1430", imageUrl: null };
 
 type Memory = {
   brand: CreativeDraft;
@@ -67,18 +70,24 @@ type Memory = {
   forgetInvite: () => void;
   draft: Draft | null;
   setDraft: (next: Draft | null) => void;
-  /** Drops what the previous person left in this browser: their draft, and an invite seen before `since` (all of it when omitted). */
+  plan: Plan | null;
+  /** Starts over from a plan: it replaces the draft, and the next draft replaces it. It survives opening an account. */
+  rememberPlan: (plan: Omit<Plan, "at">) => void;
+  /** Drops what the previous person left in this browser: their draft, and an invite or a plan from before `since` (all of it when omitted). */
   forgetPerson: (since?: number) => void;
 };
 
 const MemoryContext = createContext<Memory>({
-  brand: DEFAULT_BRAND, setBrand: () => {}, invite: null, rememberInvite: () => {}, forgetInvite: () => {}, draft: null, setDraft: () => {}, forgetPerson: () => {},
+  brand: DEFAULT_BRAND, setBrand: () => {}, invite: null, rememberInvite: () => {}, forgetInvite: () => {}, draft: null, setDraft: () => {}, plan: null, rememberPlan: () => {}, forgetPerson: () => {},
 });
 export const useAdsMemory = () => useContext(MemoryContext);
 
 const BRAND_KEY = "qb-ads-brand";
 const INVITE_KEY = "qb-ads-invite";
 const DRAFT_KEY = "qb-ads-draft";
+const PLAN_KEY = "qb-ads-plan";
+/** An older plan is not what the visitor has in mind any more. */
+const PLAN_DAYS = 7;
 
 function load<T>(storage: () => Storage, key: string): T | null {
   try {
@@ -101,7 +110,7 @@ function save(storage: () => Storage, key: string, value: unknown) {
 const local = () => window.localStorage;
 const session = () => window.sessionStorage;
 
-export function AdsSiteProvider({ base, staging, initialInvite, children }: { base: string; staging: boolean; initialInvite?: InviteMemo | null; children: ReactNode }) {
+export function AdsSiteProvider({ base, staging, company = "QuizBall", initialInvite, children }: { base: string; staging: boolean; company?: string; initialInvite?: InviteMemo | null; children: ReactNode }) {
   const [toast, setToast] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showToast = useCallback((message: string) => {
@@ -114,6 +123,7 @@ export function AdsSiteProvider({ base, staging, initialInvite, children }: { ba
   const [brand, setBrandState] = useState<CreativeDraft>(DEFAULT_BRAND);
   const [invite, setInvite] = useState<InviteMemo | null>(initialInvite ?? null);
   const [draft, setDraftState] = useState<Draft | null>(null);
+  const [plan, setPlan] = useState<Plan | null>(null);
 
   // Read after hydration, so the server and the first client render agree.
   useEffect(() => {
@@ -126,6 +136,8 @@ export function AdsSiteProvider({ base, staging, initialInvite, children }: { ba
     const storedDraft = migrateDraft(load<unknown>(session, DRAFT_KEY));
     if (storedDraft) setDraftState(storedDraft);
     else save(session, DRAFT_KEY, null);
+    const storedPlan = load<Plan>(local, PLAN_KEY);
+    if (typeof storedPlan?.placementId === "string" && storedPlan.at > Date.now() - PLAN_DAYS * 86_400_000) setPlan(storedPlan);
   }, []);
 
   const memory = useMemo<Memory>(() => ({
@@ -140,15 +152,32 @@ export function AdsSiteProvider({ base, staging, initialInvite, children }: { ba
     rememberInvite: (next) => { const stamped = { ...next, at: Date.now() }; setInvite(stamped); save(local, INVITE_KEY, stamped); },
     forgetInvite: () => { setInvite(null); save(local, INVITE_KEY, null); },
     draft,
-    setDraft: (next) => { setDraftState(next); save(session, DRAFT_KEY, next); },
+    setDraft: (next) => {
+      setDraftState(next); save(session, DRAFT_KEY, next);
+      if (next && plan) {
+        setPlan(null);
+        // Another tab may have stored a newer plan since: only the one this draft replaces goes.
+        if (load<Plan>(local, PLAN_KEY)?.at === plan.at) save(local, PLAN_KEY, null);
+      }
+    },
+    plan,
+    rememberPlan: (next) => {
+      const stamped = { ...next, at: Date.now() };
+      setPlan(stamped); save(local, PLAN_KEY, stamped);
+      setDraftState(null); save(session, DRAFT_KEY, null);
+    },
     forgetPerson: (since) => {
       setDraftState(null); save(session, DRAFT_KEY, null);
       const stored = load<InviteMemo>(local, INVITE_KEY);
       if (since === undefined || !stored?.at || stored.at < since) { setInvite(null); save(local, INVITE_KEY, null); }
+      // Decided on the plan in use, which may never have reached storage.
+      const mine = (item: Plan | null) => since !== undefined && !!item?.at && item.at >= since;
+      setPlan((current) => (mine(current) ? current : null));
+      if (!mine(load<Plan>(local, PLAN_KEY))) save(local, PLAN_KEY, null);
     },
-  }), [brand, invite, draft]);
+  }), [brand, invite, draft, plan]);
 
-  const site = useMemo(() => ({ base, staging }), [base, staging]);
+  const site = useMemo(() => ({ base, staging, company }), [base, staging, company]);
 
   return (
     <BaseContext.Provider value={site}>

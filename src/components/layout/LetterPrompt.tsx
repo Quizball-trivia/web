@@ -43,23 +43,23 @@ export function LetterPrompt({ paused }: { paused: boolean }) {
       <DialogContent
         // A stray click beside the letter must not lose it: only Close, the X or Escape dismiss.
         onInteractOutside={(event) => event.preventDefault()}
-        className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden rounded-3xl border border-white/10 border-b-[6px] border-b-surface-card-deep bg-surface-card p-0 sm:max-w-[660px]"
+        className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden rounded-3xl border-b-[6px] border-b-surface-card-deep bg-surface-card p-0 sm:max-w-[660px]"
       >
         <div className="flex shrink-0 items-center gap-4 bg-brand-blue px-6 py-5 pr-12 sm:px-9">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-surface-page/35">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-surface-page/35">
             <Mail className="size-6 text-brand-yellow" aria-hidden="true" />
           </div>
           <div className="min-w-0">
             {eyebrow && (
-              <p className="font-poppins text-xs font-bold uppercase tracking-[0.12em] text-brand-yellow">{eyebrow}</p>
+              <p className="font-poppins text-xs font-bold text-brand-yellow">{eyebrow}</p>
             )}
-            <DialogTitle className="font-poppins text-xl font-extrabold uppercase leading-tight text-white sm:text-2xl">
+            <DialogTitle className="font-poppins text-xl font-extrabold leading-tight text-white sm:text-2xl">
               {getI18nText(letter.title, locale)}
             </DialogTitle>
           </div>
         </div>
         <DialogDescription asChild>
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 pt-7 pb-2 font-poppins text-[15px] leading-relaxed text-white/90 sm:px-9">
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 pt-7 pb-2 font-poppins text-base leading-relaxed text-white sm:px-9">
             {paragraphs.map((paragraph, index) => {
               if (paragraph.kind === "highlight") {
                 return (
@@ -70,7 +70,7 @@ export function LetterPrompt({ paused }: { paused: boolean }) {
               }
               if (paragraph.kind === "postscript") {
                 return (
-                  <p key={index} className="whitespace-pre-line border-t border-white/10 pt-4 text-white/80">
+                  <p key={index} className="whitespace-pre-line border-t border-line pt-4 text-white/70">
                     <span className="font-bold text-brand-yellow">P.S.</span> {paragraph.text}
                   </p>
                 );
@@ -87,7 +87,7 @@ export function LetterPrompt({ paused }: { paused: boolean }) {
           <button
             type="button"
             onClick={close}
-            className="w-full rounded-2xl bg-brand-green px-7 py-3.5 font-poppins text-[15px] font-bold uppercase tracking-wide text-white shadow-[0_5px_0_hsl(var(--brand-green-deep))] transition-colors hover:bg-brand-green-deep"
+            className="w-full rounded-2xl bg-brand-yellow px-7 py-3.5 font-poppins text-base font-bold text-play-ink transition-colors hover:bg-brand-yellow-deep"
           >
             {t("common.close")}
           </button>

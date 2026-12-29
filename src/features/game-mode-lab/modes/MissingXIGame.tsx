@@ -54,7 +54,7 @@ function MatchPicker({ onPick }: { onPick: (m: XiMatch) => void }) {
         >
           <div className="text-sm font-bold text-white">{match.teamName}</div>
           <div className="mt-0.5 text-xs text-brand-slate-light">{match.matchLabel}</div>
-          <div className="mt-1 text-[11px] font-semibold text-brand-green-light">{match.formation}</div>
+          <div className="mt-1 text-xs font-semibold text-brand-green-light">{match.formation}</div>
         </button>
       ))}
     </div>
@@ -173,7 +173,7 @@ function Round({
         youValue={`${yourClaims} shirts`}
         oppValue={`${oppClaims} shirts`}
         centerLabel={
-          <span className="text-[11px] font-bold text-brand-slate-light">
+          <span className="text-xs font-bold text-brand-slate-light">
             {Object.keys(claims).length}/11
           </span>
         }
@@ -187,13 +187,13 @@ function Round({
       </div>
 
       {/* The pitch */}
-      <div className="relative mx-auto mb-3 aspect-[3/4] w-full max-w-sm overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-surface-mode-card-hover to-surface-mode-trough-deep">
+      <div className="relative mx-auto mb-3 aspect-[3/4] w-full max-w-sm overflow-hidden rounded-2xl bg-surface">
         {/* Markings */}
-        <div className="pointer-events-none absolute inset-3 rounded-lg border-2 border-white/20" />
-        <div className="pointer-events-none absolute left-1/2 top-1/2 size-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/20" />
-        <div className="pointer-events-none absolute left-1/2 top-1/2 h-0.5 w-full -translate-x-1/2 bg-white/20" />
-        <div className="pointer-events-none absolute bottom-3 left-1/2 h-16 w-40 -translate-x-1/2 border-2 border-b-0 border-white/20" />
-        <div className="pointer-events-none absolute left-1/2 top-3 h-16 w-40 -translate-x-1/2 border-2 border-t-0 border-white/20" />
+        <div className="pointer-events-none absolute inset-3 rounded-lg border-2 border-line" />
+        <div className="pointer-events-none absolute left-1/2 top-1/2 size-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-line" />
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-0.5 w-full -translate-x-1/2 bg-line/80" />
+        <div className="pointer-events-none absolute bottom-3 left-1/2 h-16 w-40 -translate-x-1/2 border-2 border-b-0 border-line" />
+        <div className="pointer-events-none absolute left-1/2 top-3 h-16 w-40 -translate-x-1/2 border-2 border-t-0 border-line" />
 
         {match.slots.map((slot) => {
           const claimedBy = claims[slot.id];
@@ -215,13 +215,13 @@ function Round({
                 transition={isSelected ? { repeat: Infinity, duration: 1.1 } : undefined}
                 className={cn(
                   "flex size-11 flex-col items-center justify-center rounded-full border-2 text-white shadow-lg",
-                  !claimedBy && !isSelected && "border-white/40 bg-surface-deep/90",
+                  !claimedBy && !isSelected && "border-line bg-surface-deep/90",
                   isSelected && "border-brand-green-light bg-surface-deep",
                   claimedBy === "you" && "border-brand-blue bg-brand-blue/85",
                   claimedBy === "opp" && "border-brand-red-soft bg-brand-red-soft/85",
                 )}
               >
-                <span className="text-[9px] font-bold leading-none opacity-80">{slot.position}</span>
+                <span className="text-xs font-bold leading-none opacity-80">{slot.position}</span>
                 <span className="text-xs font-extrabold leading-tight">{slot.shirtNumber}</span>
               </motion.div>
               <div className="mt-0.5 flex h-4 items-center justify-center">
@@ -229,7 +229,7 @@ function Round({
                   <motion.span
                     initial={{ opacity: 0, y: 3 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="whitespace-nowrap rounded bg-black/50 px-1 text-[9px] font-bold text-white"
+                    className="whitespace-nowrap rounded bg-black/50 px-1 text-xs font-bold text-white"
                   >
                     {shortName(slot.name)}
                   </motion.span>

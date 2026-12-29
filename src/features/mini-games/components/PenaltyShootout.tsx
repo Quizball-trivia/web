@@ -153,9 +153,9 @@ export function PenaltyShootout({ backHref }: { backHref?: string } = {}) {
       backHref={backHref}
       title={t('Penalty Shootout')}
       subtitle={t('Round {n} / {total}', { n: Math.min(round, ROUNDS), total: ROUNDS })}
-      accent="#58CC02"
+      accent="#4BC81E"
       headerRight={
-        <StatPill label={t('You · AI')} value={`${you} – ${ai}`} color="#58CC02" />
+        <StatPill label={t('You · AI')} value={`${you} – ${ai}`} color="#4BC81E" />
       }
     >
       {/* Round dots */}
@@ -163,7 +163,7 @@ export function PenaltyShootout({ backHref }: { backHref?: string } = {}) {
         {Array.from({ length: ROUNDS }).map((_, i) => (
           <div
             key={i}
-            className={`h-1.5 w-6 rounded-full ${i + 1 < round ? 'bg-brand-green' : i + 1 === round && beat !== 'game-over' ? 'bg-brand-yellow' : 'bg-white/10'}`}
+            className={`h-1.5 w-6 rounded-full ${i + 1 < round ? 'bg-brand-green' : i + 1 === round && beat !== 'game-over' ? 'bg-brand-yellow' : 'bg-line/50'}`}
           />
         ))}
       </div>
@@ -192,8 +192,8 @@ export function PenaltyShootout({ backHref }: { backHref?: string } = {}) {
               {beat === 'your-question' ? (
                 <QuestionCard question={question} selected={selected} onAnswer={answerYours} />
               ) : (
-                <div className="mt-3 flex items-center justify-center gap-2 py-4 font-poppins text-sm font-black uppercase text-white/50">
-                  <span className="size-3 animate-spin rounded-full border-2 border-white/20 border-t-brand-red-soft" />
+                <div className="mt-3 flex items-center justify-center gap-2 py-4 font-poppins text-sm font-black text-white/70">
+                  <span className="size-3 animate-spin rounded-full border-2 border-line border-t-brand-red-soft" />
                   {aiOnTarget ? t('AI is on target — get ready to dive!') : t('AI answering…')}
                 </div>
               )}
@@ -262,7 +262,7 @@ function Goal({
   const diveAngle = !keeperZone ? 0 : keeperZone.x < 40 ? -58 : keeperZone.x > 60 ? 58 : keeperZone.y < 40 ? -16 : 22;
 
   return (
-    <div className="relative mx-auto aspect-[16/9] w-full overflow-hidden rounded-[24px] border border-white/10 bg-white/5 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-md">
+    <div className="relative mx-auto aspect-[16/9] w-full overflow-hidden rounded-xl bg-line/30 backdrop-blur-md">
       {/* Pitch wash — tinted glass, not a solid green box */}
       <div
         aria-hidden
@@ -350,10 +350,10 @@ function Goal({
             initial={{ opacity: 0, scale: 0.7 }}
             animate={{ opacity: 1, scale: [1, 1.08, 1] }}
             transition={{ scale: { duration: 1.6, repeat: Infinity, ease: 'easeInOut' } }}
-            className="group absolute z-20 size-10 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/40 bg-white/10 transition-colors hover:border-brand-yellow hover:bg-brand-yellow/25 sm:size-11"
+            className="group absolute z-20 size-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-line/50 transition-colors hover:border-brand-yellow hover:bg-brand-yellow/25 sm:size-11"
             style={{ left: `${z.x}%`, top: `${z.y}%` }}
           >
-            <span className="pointer-events-none absolute inset-[6px] rounded-full border border-white/45 group-hover:border-brand-yellow" />
+            <span className="pointer-events-none absolute inset-[6px] rounded-full border border-line group-hover:border-brand-yellow" />
             <span className="pointer-events-none absolute left-1/2 top-2 bottom-2 w-px -translate-x-1/2 bg-white/50 group-hover:bg-brand-yellow" />
             <span className="pointer-events-none absolute top-1/2 left-2 right-2 h-px -translate-y-1/2 bg-white/50 group-hover:bg-brand-yellow" />
           </motion.button>
@@ -416,7 +416,7 @@ function Goal({
           alt=""
           width={40}
           height={40}
-          className="size-9 drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)] sm:size-10"
+          className="size-9 sm:size-10"
           animate={!inFlight ? { y: [0, -4, 0] } : { y: 0 }}
           transition={!inFlight ? { duration: 1.6, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
           draggable={false}
@@ -430,10 +430,10 @@ export function KeeperGlove() {
   return (
     <svg
       viewBox="0 0 64 72"
-      className="h-12 w-11 drop-shadow-[0_8px_12px_rgba(0,0,0,0.5)] sm:h-14 sm:w-12"
+      className="h-12 w-11 sm:h-14 sm:w-12"
       aria-hidden
     >
-      <g fill="#58CC02" stroke="#16380a" strokeWidth="1.7" strokeLinejoin="round">
+      <g fill="#4BC81E" stroke="#16380a" strokeWidth="1.7" strokeLinejoin="round">
         <rect x="12" y="6" width="8" height="26" rx="4" />
         <rect x="22" y="2" width="9" height="30" rx="4.5" />
         <rect x="33" y="4" width="8.5" height="28" rx="4.2" />
@@ -442,7 +442,7 @@ export function KeeperGlove() {
         <ellipse cx="11" cy="38" rx="8" ry="12" transform="rotate(-28 11 38)" />
       </g>
       <rect x="16" y="54" width="32" height="15" rx="5" fill="#f3f3f3" stroke="#16380a" strokeWidth="1.7" />
-      <rect x="16" y="54" width="32" height="5" fill="#58CC02" stroke="#16380a" strokeWidth="1.2" />
+      <rect x="16" y="54" width="32" height="5" fill="#4BC81E" stroke="#16380a" strokeWidth="1.2" />
       <path d="M22 40h20M22 46h16" stroke="#d4ff9a" strokeWidth="1.4" strokeLinecap="round" opacity=".85" />
     </svg>
   );
@@ -472,15 +472,15 @@ function QuestionCard({
               type="button"
               disabled={answered}
               onClick={() => onAnswer(i)}
-              className="relative flex h-[60px] appearance-none items-center justify-center overflow-hidden rounded-[16px] bg-transparent px-3 font-poppins text-sm font-bold leading-tight sm:h-[78px] sm:text-base"
+              className="relative flex h-[60px] appearance-none items-center justify-center overflow-hidden rounded-xl bg-transparent px-3 font-poppins text-sm font-bold leading-tight sm:h-[78px] sm:text-base"
               style={{
-                color: state === 'wrong' ? '#FB3101' : state === 'dim' ? 'rgba(255,255,255,0.35)' : '#FFFFFF',
-                backgroundColor: state === 'correct' ? '#38B60E' : 'transparent',
+                color: state === 'wrong' ? '#FF6660' : state === 'dim' ? 'rgba(255,255,255,0.35)' : '#FFFFFF',
+                backgroundColor: state === 'correct' ? '#4BC81E' : 'transparent',
                 border:
                   state === 'correct'
                     ? 'none'
                     : state === 'wrong'
-                      ? '2px solid #FB3101'
+                      ? '2px solid #FF6660'
                       : state === 'dim'
                         ? '2px solid rgba(255,255,255,0.12)'
                         : '2px solid rgba(255,229,0,0.4)',
@@ -510,8 +510,8 @@ function QuestionCard({
 function Banner({ tone, children }: { tone: 'you' | 'ai'; children: React.ReactNode }) {
   return (
     <div
-      className="px-1 py-1 text-center font-poppins text-sm font-black uppercase tracking-wide"
-      style={{ color: tone === 'you' ? '#58CC02' : '#FF4B4B' }}
+      className="px-1 py-1 text-center font-poppins text-sm font-black"
+      style={{ color: tone === 'you' ? '#4BC81E' : '#FF6660' }}
     >
       {children}
     </div>
@@ -548,15 +548,15 @@ function ResultBeat({
       className="flex flex-col items-center gap-3 py-2"
     >
       <div
-        className="font-poppins text-4xl font-black uppercase"
-        style={{ color: good ? '#58CC02' : '#FB3101', textShadow: '0 4px 20px rgba(0,0,0,0.4)' }}
+        className="font-poppins text-4xl font-black"
+        style={{ color: good ? '#4BC81E' : '#FF6660', }}
       >
         {headline}
       </div>
       <button
         type="button"
         onClick={onContinue}
-        className="h-13 rounded-2xl border border-white/20 bg-transparent px-8 py-3 font-poppins text-base font-black uppercase text-white transition-colors hover:border-white/40"
+        className="h-13 rounded-2xl border border-line bg-transparent px-8 py-3 font-poppins text-base font-black text-white transition-colors hover:border-line"
       >
         {mine ? t("Opponent's turn") : lastRound ? t('See result') : t('Next round')}
       </button>
@@ -575,16 +575,16 @@ function GameOver({ you, ai, onRestart }: { you: number; ai: number; onRestart: 
       className="flex flex-col items-center gap-4 py-4 text-center"
     >
       <div className="text-5xl">{win ? '🏆' : draw ? '🤝' : '😞'}</div>
-      <div className="font-poppins text-2xl font-black uppercase" style={{ color: win ? '#FFD700' : draw ? '#FFE500' : '#FF4B4B' }}>
+      <div className="font-poppins text-2xl font-black" style={{ color: win ? '#FDB301' : draw ? '#FFE500' : '#FF6660' }}>
         {win ? t('You win!') : draw ? t('Draw') : t('You lose')}
       </div>
       <div className="font-poppins text-4xl font-black tabular-nums text-white">
-        {you} <span className="text-white/30">–</span> {ai}
+        {you} <span className="text-white/50">–</span> {ai}
       </div>
       <button
         type="button"
         onClick={onRestart}
-        className="mt-2 h-14 w-full rounded-2xl bg-brand-green font-poppins text-lg font-black uppercase tracking-wide text-white"
+        className="mt-2 h-14 w-full rounded-2xl bg-brand-yellow font-poppins text-lg font-black text-play-ink"
       >
         {t('Play again')}
       </button>

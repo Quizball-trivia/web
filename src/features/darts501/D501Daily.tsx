@@ -59,9 +59,9 @@ export function D501Daily({ locale, onExit, onEvent, initialDay, onDay }: {
 
   const dc = d501DaysCopy(locale);
   const gapNote = todayMissing && day !== daily.today ? (
-    <div className="rounded-2xl border border-dashed border-white/25 bg-white/[0.04] px-4 py-3">
-      <p className="text-sm font-bold text-white/90">{dc.noBoardToday}</p>
-      <p className="mt-0.5 text-xs text-white/60">{dc.pastOpen}</p>
+    <div className="rounded-2xl border border-dashed border-line bg-line/30 px-4 py-3">
+      <p className="text-sm font-bold text-white">{dc.noBoardToday}</p>
+      <p className="mt-0.5 text-xs text-white/70">{dc.pastOpen}</p>
     </div>
   ) : null;
   // A day the calendar shows but this screen's index does not have yet (seeded since it loaded): the index is fetched

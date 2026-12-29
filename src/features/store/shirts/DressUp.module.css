@@ -11,7 +11,7 @@
   border: 0;
   border-radius: 999px;
   background: rgba(7, 16, 19, 0.55);
-  color: #fff;
+  color: var(--color-white);
   cursor: pointer;
 }
 .arrow:hover {
@@ -47,7 +47,7 @@
   height: 50px;
   padding: 4px;
   border: 2px solid transparent;
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--tile);
   cursor: pointer;
 }
@@ -55,7 +55,7 @@
   background: var(--tile-hover);
 }
 .tile[aria-pressed="true"] {
-  border-color: #ffe500;
+  border-color: #FFE500;
 }
 .tile img {
   width: 100%;
@@ -76,12 +76,12 @@
   line-height: 1.2;
 }
 .name small {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: rgba(255, 255, 255, 0.85);
 }
 .name b {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -95,13 +95,13 @@
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
 }
 .panel .get {
-  background: #ffe500;
+  background: #FFE500;
   color: #10183a;
 }
 .panel .get:hover {
@@ -111,7 +111,7 @@
 .panel .all {
   display: none;
   background: var(--tile);
-  color: #ffe500;
+  color: #FFE500;
 }
 
 @container (max-width: 639.98px) {
@@ -135,12 +135,12 @@
   .tile {
     height: 40px;
     padding: 2px;
-    border-radius: 10px;
+    border-radius: 8px;
   }
   .panel .get,
   .panel .all {
     min-height: 34px;
-    font-size: 13px;
+    font-size: 0.875rem;
   }
   /* A name has the whole width, its button under it. */
   .line {
@@ -164,7 +164,7 @@
   }
   .name b {
     overflow: hidden;
-    font-size: 13px;
+    font-size: 0.875rem;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

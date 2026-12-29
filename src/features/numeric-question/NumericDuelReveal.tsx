@@ -7,9 +7,9 @@ import { useLocale } from '@/contexts/LocaleContext';
 import { formatValue } from '@/features/aproximado/aproximado.copy';
 import type { DuelReason, DuelSide } from './numericDuel';
 
-const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
+const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 
-const SIDE_DOT: Record<DuelSide, string> = { player: 'bg-brand-blue', opponent: 'bg-brand-red-soft' };
+const SIDE_DOT: Record<DuelSide, string> = { player: 'bg-brand-blue', opponent: 'bg-tictactoe' };
 
 const REASON_KEY = {
   closer: 'numericDraft.reasonCloser',
@@ -43,7 +43,7 @@ export function NumericDuelReveal({ answer, unit, precision, names, guesses, dif
   return (
     <div className="flex w-full flex-col items-center gap-4">
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="text-center">
-        <div className="text-[11px] uppercase tracking-[0.2em] text-white/55" style={poppins}>
+        <div className="text-xs text-white/70" style={poppins}>
           {t('numericDraft.answerLabel')}
         </div>
         <div className="mt-1 text-4xl tabular-nums text-brand-yellow" style={poppins}>
@@ -66,11 +66,11 @@ export function NumericDuelReveal({ answer, unit, precision, names, guesses, dif
               transition={{ delay: 0.5 + i * 0.25 }}
               className={cn(
                 'flex items-center gap-3 rounded-2xl px-4 py-3',
-                won ? 'bg-brand-green/15 ring-2 ring-brand-green' : 'bg-white/[0.05]',
+                won ? 'bg-brand-green/15 ring-2 ring-brand-green' : 'bg-line/30',
               )}
             >
               <span className={cn('size-2.5 shrink-0 rounded-full', SIDE_DOT[side])} />
-              <span className="min-w-0 flex-1 truncate text-sm uppercase text-white" style={poppins}>
+              <span className="min-w-0 flex-1 truncate text-sm text-white" style={poppins}>
                 {names[side]}
               </span>
               <span className="text-right text-sm tabular-nums text-white" style={poppins}>
@@ -79,8 +79,8 @@ export function NumericDuelReveal({ answer, unit, precision, names, guesses, dif
               {diff !== null && (
                 <span
                   className={cn(
-                    'shrink-0 rounded-full px-2 py-0.5 text-[10px] uppercase tabular-nums',
-                    diff === 0 ? 'bg-brand-yellow text-surface-page' : 'bg-white/10 text-white/70',
+                    'shrink-0 rounded-full px-2 py-0.5 text-xs tabular-nums',
+                    diff === 0 ? 'bg-brand-yellow text-surface-page' : 'bg-line/50 text-white/70',
                   )}
                   style={poppins}
                 >
@@ -104,12 +104,12 @@ export function NumericDuelReveal({ answer, unit, precision, names, guesses, dif
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 1.1, type: 'spring', stiffness: 260, damping: 18 }}
-        className={cn('w-full rounded-[20px] px-5 py-4 text-center', winner === 'player' ? 'bg-brand-green' : 'bg-white/10')}
+        className={cn('w-full rounded-xl px-5 py-4 text-center', winner === 'player' ? 'bg-brand-green text-play-ink' : 'bg-line/50 text-white')}
       >
-        <div className="text-xl uppercase text-white" style={poppins}>
+        <div className="text-xl" style={poppins}>
           {winnerLabels[winner]}
         </div>
-        <div className="mt-1 text-xs uppercase tracking-[0.1em] text-white/75" style={poppins}>
+        <div className="mt-1 text-xs opacity-90" style={poppins}>
           {t(REASON_KEY[reason])}
         </div>
       </motion.div>
@@ -144,7 +144,7 @@ function DuelNumberLine({
 
   return (
     <div aria-hidden className="relative h-24 w-full">
-      <div className="absolute inset-x-0 top-[46px] h-1 rounded-full bg-white/20" />
+      <div className="absolute inset-x-0 top-[46px] h-1 rounded-full bg-line/80" />
       <motion.div
         initial={{ scaleY: 0 }}
         animate={{ scaleY: 1 }}
@@ -174,7 +174,7 @@ function DuelNumberLine({
             />
             <span
               className={cn(
-                'absolute left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] uppercase tabular-nums text-white',
+                'absolute left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs tabular-nums text-white',
                 SIDE_DOT[side],
                 above ? 'top-[8px]' : 'top-[64px]',
                 left < 20 && 'translate-x-[-20%]',
@@ -184,7 +184,7 @@ function DuelNumberLine({
             >
               {outside === '←' && <span>←</span>}
               <span className="max-w-[72px] truncate">{names[side]}</span>
-              <span className="text-white/80">{format(guess)}</span>
+              <span className="text-white/70">{format(guess)}</span>
               {outside === '→' && <span>→</span>}
             </span>
           </motion.div>

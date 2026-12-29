@@ -64,11 +64,11 @@ export function ChestOpening({ tier, name, entries, onClose }: { tier: ChestTier
             <button type="button" autoFocus onClick={() => (reduce ? setPhase("done") : setTapped(true))} className="absolute inset-0 z-[400] focus-visible:outline-none" data-chest-seal>
               <span className="sr-only">{name}</span>
               <span className="absolute inset-x-0 bottom-[6dvh] flex justify-center">
-                <motion.span className="rounded-[14px] bg-brand-yellow px-7 py-3.5 text-[16px] font-bold text-black" animate={reduce ? {} : tapped ? { opacity: 0 } : { scale: [1, 1.05, 1] }} transition={tapped ? { duration: 0.15 } : { duration: 1.2, repeat: Infinity }}>{t("store.rm.tapToOpen")}</motion.span>
+                <motion.span className="rounded-xl bg-brand-yellow px-7 py-3.5 text-base font-bold text-black" animate={reduce ? {} : tapped ? { opacity: 0 } : { scale: [1, 1.05, 1] }} transition={tapped ? { duration: 0.15 } : { duration: 1.2, repeat: Infinity }}>{t("store.rm.tapToOpen")}</motion.span>
               </span>
             </button>
           ) : (
-            <button type="button" autoFocus onClick={finish} className="absolute end-3 top-3 z-[400] h-11 rounded-[14px] bg-black/45 px-4 text-[14px] font-semibold hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" data-reveal-skip>{t("crates.skip")}</button>
+            <button type="button" autoFocus onClick={finish} className="absolute end-3 top-3 z-[400] h-11 rounded-xl bg-black/45 px-4 text-sm font-semibold hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" data-reveal-skip>{t("crates.skip")}</button>
           )}
         </>
       )}
@@ -105,7 +105,7 @@ function Finale({ tier, name, entries, reduce, onClose }: { tier: ChestTier; nam
   useEffect(() => playSfx("openingFinale"), []);
   return (
     <div className="relative flex min-h-full flex-col items-center justify-center gap-5 overflow-hidden px-4 py-6" data-reveal-finale>
-      <h2 className="relative text-center text-[26px] font-extrabold uppercase leading-tight md:text-[36px]">{name}</h2>
+      <h2 className="relative text-center text-3xl font-extrabold leading-tight md:text-4xl">{name}</h2>
       <div className="relative h-[min(40dvh,360px)] w-full">
         {/* A club's shirt would vanish on its own colour. */}
         <Band color={pack ? pack.deep : main} edge={pack?.main} reduce={reduce} className="bottom-[8%] top-[26%]" />
@@ -122,9 +122,9 @@ function Finale({ tier, name, entries, reduce, onClose }: { tier: ChestTier; nam
       <ul className="relative flex max-w-3xl flex-wrap justify-center gap-2 sm:gap-3">
         {entries.map(({ line, convertedTo }, i) => (
           <motion.li key={slugOf(line)} initial={reduce ? false : { y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.45 + i * 0.07, type: "spring", stiffness: 300, damping: 20 }}
-            className="flex w-[106px] flex-col items-center gap-1.5 rounded-[14px] bg-white/[0.07] px-1 py-2 sm:w-[128px] sm:p-3" data-reveal-item={slugOf(line)}>
+            className="flex w-[106px] flex-col items-center gap-1.5 rounded-xl bg-line/50 px-1 py-2 sm:w-[128px] sm:p-3" data-reveal-item={slugOf(line)}>
             <LineIcon line={line} size={56} />
-            <span className="line-clamp-2 text-center text-[11px] font-semibold leading-tight sm:text-[12px]">{text(line).name}</span>
+            <span className="line-clamp-2 text-center text-xs font-semibold leading-tight sm:text-xs">{text(line).name}</span>
             {convertedTo !== undefined && <OwnedChip text={t("store.rm.owned", { count: convertedTo.toLocaleString() })} />}
           </motion.li>
         ))}

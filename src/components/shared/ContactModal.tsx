@@ -41,10 +41,10 @@ function readAsDataUrl(file: File): Promise<string> {
 
 // Shared field styling so the inputs read on the blue brand surface.
 const FIELD =
-  'w-full rounded-xl border border-white/15 bg-black/20 text-white placeholder:text-white/60 ' +
-  'focus-visible:border-white/40 focus-visible:ring-0';
+  'w-full rounded-xl border border-line bg-raised text-white placeholder:text-white/70 ' +
+  'focus-visible:border-line focus-visible:ring-0';
 
-const LABEL = 'text-xs font-bold uppercase tracking-wide text-white/90';
+const LABEL = 'text-xs font-bold text-white';
 
 export function ContactModal({ trigger, initialOpen = false }: ContactModalProps) {
   const { t } = useLocale();
@@ -182,7 +182,7 @@ export function ContactModal({ trigger, initialOpen = false }: ContactModalProps
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent
         className={cn(
-          'flex max-h-[88vh] w-[95vw] max-w-md flex-col gap-0 overflow-hidden rounded-[24px]',
+          'flex max-h-[88vh] w-[95vw] max-w-md flex-col gap-0 overflow-hidden rounded-xl',
           'border-0 bg-brand-blue p-0 font-fun',
           '[&>button]:hidden',
         )}
@@ -198,7 +198,7 @@ export function ContactModal({ trigger, initialOpen = false }: ContactModalProps
             <DialogTitle className="text-xl font-black text-white">
               {t('feedback.successTitle')}
             </DialogTitle>
-            <DialogDescription className="text-sm text-white/75">
+            <DialogDescription className="text-sm text-white/70">
               {t('feedback.successBody')}
             </DialogDescription>
           </div>
@@ -210,7 +210,7 @@ export function ContactModal({ trigger, initialOpen = false }: ContactModalProps
               <DialogTitle className="text-xl font-black text-white">
                 {t('feedback.title')}
               </DialogTitle>
-              <DialogDescription className="mt-1 text-sm text-white/90">
+              <DialogDescription className="mt-1 text-sm text-white">
                 {t('feedback.subtitle')}
               </DialogDescription>
             </div>
@@ -229,10 +229,10 @@ export function ContactModal({ trigger, initialOpen = false }: ContactModalProps
                         onClick={() => setCategory(c)}
                         className={cn(
                           'flex min-h-[40px] items-center justify-center rounded-xl border px-1.5 py-1.5',
-                          'text-center text-[11px] font-bold leading-tight transition-colors',
+                          'text-center text-xs font-bold leading-tight transition-colors',
                           active
                             ? 'border-white bg-white text-brand-blue'
-                            : 'border-white/15 bg-black/20 text-white/70 hover:border-white/40 hover:text-white',
+                            : 'border-line bg-black/20 text-white/70 hover:border-line hover:text-white',
                         )}
                       >
                         {categoryLabel(c)}
@@ -310,15 +310,15 @@ export function ContactModal({ trigger, initialOpen = false }: ContactModalProps
                     {files.map((f, i) => (
                       <li
                         key={`${f.name}-${i}`}
-                        className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5"
+                        className="flex items-center gap-2 rounded-lg bg-black/20 px-2.5 py-1.5"
                       >
-                        <Paperclip className="size-3.5 shrink-0 text-white/50" />
-                        <span className="min-w-0 flex-1 truncate text-xs text-white/80">{f.name}</span>
+                        <Paperclip className="size-3.5 shrink-0 text-white/70" />
+                        <span className="min-w-0 flex-1 truncate text-xs text-white/70">{f.name}</span>
                         <button
                           type="button"
                           onClick={() => removeFile(i)}
                           aria-label={t('feedback.removeFile')}
-                          className="shrink-0 text-white/50 hover:text-white"
+                          className="shrink-0 text-white/70 hover:text-white"
                         >
                           <X className="size-4" />
                         </button>
@@ -330,13 +330,13 @@ export function ContactModal({ trigger, initialOpen = false }: ContactModalProps
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex items-center gap-1.5 rounded-lg border border-dashed border-white/25 px-3 py-2 text-xs font-bold text-white/70 transition-colors hover:border-white/50 hover:text-white"
+                    className="flex items-center gap-1.5 rounded-lg border border-dashed border-line px-3 py-2 text-xs font-bold text-white/70 transition-colors hover:border-line hover:text-white"
                   >
                     <Paperclip className="size-3.5" />
                     {t('feedback.addFile')}
                   </button>
                 )}
-                <p className="text-[11px] text-white/65">{t('feedback.attachmentsHint')}</p>
+                <p className="text-xs text-white/70">{t('feedback.attachmentsHint')}</p>
                 {fileError && <p className="text-xs font-bold text-brand-yellow">{fileError}</p>}
               </div>
 
@@ -348,14 +348,14 @@ export function ContactModal({ trigger, initialOpen = false }: ContactModalProps
             </div>
 
             {/* Footer (pinned) — Send is always visible */}
-            <div className="border-t border-white/10 px-6 py-4 sm:px-7">
+            <div className="border-t border-line px-6 py-4 sm:px-7">
               <button
                 type="button"
                 onClick={handleSubmit}
                 disabled={status === 'sending'}
                 className={cn(
                   'flex h-12 w-full items-center justify-center rounded-2xl bg-brand-yellow',
-                  'font-poppins text-sm font-black uppercase tracking-wide text-black',
+                  'font-poppins text-sm font-black text-black',
                   'transition-colors hover:bg-brand-yellow-deep active:translate-y-[1px]',
                   'disabled:opacity-60',
                 )}

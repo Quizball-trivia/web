@@ -10,7 +10,7 @@ import { Check, Lock, Sparkles } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { EMOTE_FACE, EMOTE_SETS, EMOTE_TEXT, isEmoteFace, type EmoteSetId } from "@/features/emotes/emotes";
-import { useToxicOnSale } from "@/features/store/toxic/onSale";
+import { TOXIC_PACK_HREF, useToxicOnSale } from "@/features/store/toxic/onSale";
 import { markStoreSource } from "@/lib/analytics/storeSource";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useStoreInventory } from "@/lib/queries/store.queries";
@@ -79,11 +79,11 @@ export function ToxicTabContent({ onPicked, onMoment }: {
       {/* 1. Goal & Win Celebrations */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[13px] font-black uppercase tracking-wide text-white">{t("store.toxic.onGoal")}</h3>
-          <span className="text-[11px] font-semibold text-white/55">{t("store.toxic.choose")}</span>
+          <h3 className="text-sm font-black text-white">{t("store.toxic.onGoal")}</h3>
+          <span className="text-xs font-semibold text-white/70">{t("store.toxic.choose")}</span>
         </div>
         {failed ? (
-          <p className="text-[12px] font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.lockerError")}</p>
+          <p className="text-xs font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.lockerError")}</p>
         ) : !ready ? (
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3" aria-busy>
             {Array.from({ length: 3 }, (_, i) => <div key={i} className="h-[118px] animate-pulse rounded-2xl bg-surface-card" />)}
@@ -109,7 +109,7 @@ export function ToxicTabContent({ onPicked, onMoment }: {
                   {/* eslint-disable-next-line @next/next/no-img-element -- static recorded still */}
                   <img src={clipOf(item.id).still} alt="" className="aspect-[16/10] w-full object-cover" />
                   <div className="flex items-center justify-between gap-1.5 px-2.5 py-2">
-                    <span className="truncate text-[11px] font-black uppercase leading-tight text-white">{name}</span>
+                    <span className="truncate text-xs font-black leading-tight text-white">{name}</span>
                     {inUse && (
                       <span className="flex size-5 shrink-0 items-center justify-center rounded-full text-black" style={{ backgroundColor: TOXIC.main }}>
                         <Check className="size-3" strokeWidth={3} aria-hidden />
@@ -122,32 +122,32 @@ export function ToxicTabContent({ onPicked, onMoment }: {
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed p-3.5 text-center" style={{ borderColor: `${TOXIC.main}55`, backgroundColor: `${TOXIC.floor}cc` }}>
-            <p className="text-[12px] font-semibold text-white/75">{t("store.toxic.celebrationsSub")}</p>
-            {sold.pack && <Link href="/store?offer=s3_toxic_cards" onClick={() => markStoreSource("customise")}
-              className="mt-2.5 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[12px] font-black uppercase text-black" style={{ backgroundColor: TOXIC.main }}>
+            <p className="text-xs font-semibold text-white/70">{t("store.toxic.celebrationsSub")}</p>
+            {sold && <Link href={TOXIC_PACK_HREF} onClick={() => markStoreSource("customise")}
+              className="mt-2.5 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-black text-black" style={{ backgroundColor: TOXIC.main }}>
               <Sparkles className="size-3.5" aria-hidden />{t("store.rm.toxicCards")}
             </Link>}
           </div>
         )}
-        {saveFailed && <p className="text-[12px] font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.equipFailed")}</p>}
+        {saveFailed && <p className="text-xs font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.equipFailed")}</p>}
       </div>
 
       {/* 2. Match Moments — visual cards instead of text pills */}
       {slots.length > 0 && (
-        <div className="space-y-4 border-t border-white/10 pt-4" data-moment-picker>
-          <p className="text-[12px] font-semibold text-white/55">{copy.hint}</p>
+        <div className="space-y-4 border-t border-line pt-4" data-moment-picker>
+          <p className="text-xs font-semibold text-white/70">{copy.hint}</p>
           {slots.map(({ moment, owned, pick }) => {
             const allActive = owned.length > 1 && pick === null;
             return (
               <fieldset key={moment} className="space-y-2" data-moment={moment}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <legend className="text-[13px] font-black uppercase tracking-wide text-white">{copy.moments[moment]}</legend>
+                  <legend className="text-sm font-black text-white">{copy.moments[moment]}</legend>
                   {owned.length > 1 && (
                     <button
                       type="button"
                       aria-pressed={allActive}
                       onClick={() => { if (!allActive) equipMoment(moment, null); }}
-                      className="inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11px] font-bold transition-colors"
+                      className="inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-bold transition-colors"
                       style={{
                         backgroundColor: allActive ? TOXIC.main : "rgba(255,255,255,0.08)",
                         color: allActive ? "#000000" : "rgba(255,255,255,0.8)",
@@ -178,7 +178,7 @@ export function ToxicTabContent({ onPicked, onMoment }: {
                         {/* eslint-disable-next-line @next/next/no-img-element -- static recorded still */}
                         <img src={clipOf(art).still} alt="" className="aspect-[16/10] w-full object-cover" />
                         <div className="flex items-center justify-between gap-1.5 px-2.5 py-2">
-                          <span className="truncate text-[11px] font-black uppercase leading-tight text-white">{darkArtName(art, locale) ?? art}</span>
+                          <span className="truncate text-xs font-black leading-tight text-white">{darkArtName(art, locale) ?? art}</span>
                           {inUse && (
                             <span className="flex size-5 shrink-0 items-center justify-center rounded-full text-black" style={{ backgroundColor: TOXIC.main }}>
                               <Check className="size-3" strokeWidth={3} aria-hidden />
@@ -192,18 +192,18 @@ export function ToxicTabContent({ onPicked, onMoment }: {
               </fieldset>
             );
           })}
-          {momentSaveFailed && <p className="text-[12px] font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.equipFailed")}</p>}
+          {momentSaveFailed && <p className="text-xs font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.equipFailed")}</p>}
         </div>
       )}
 
       {/* 3. Emotes */}
-      <div className="space-y-2.5 border-t border-white/10 pt-4" data-toxic-emotes-picker>
+      <div className="space-y-2.5 border-t border-line pt-4" data-toxic-emotes-picker>
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[13px] font-black uppercase tracking-wide text-white">{t("emotes.title")}</h3>
-          {ownedSets.length > 0 && <span className="text-[11px] font-semibold" style={{ color: TOXIC.main }}>{t("store.toxic.ready")}</span>}
+          <h3 className="text-sm font-black text-white">{t("emotes.title")}</h3>
+          {ownedSets.length > 0 && <span className="text-xs font-semibold" style={{ color: TOXIC.main }}>{t("store.toxic.ready")}</span>}
         </div>
         {/* Nothing is called locked before the server has said what the player owns. */}
-        {!inventory && inventoryFailed && <p className="text-[12px] font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.lockerError")}</p>}
+        {!inventory && inventoryFailed && <p className="text-xs font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.lockerError")}</p>}
         {!inventory && !inventoryFailed && (
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" aria-busy>
             {SET_IDS.map((id) => <div key={id} className="h-[72px] animate-pulse rounded-2xl bg-surface-card" />)}
@@ -224,25 +224,25 @@ export function ToxicTabContent({ onPicked, onMoment }: {
                 }}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[12px] font-black uppercase text-white">{t(SET_LABEL[setId])}</span>
+                  <span className="text-xs font-black text-white">{t(SET_LABEL[setId])}</span>
                   {unlocked ? (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase" style={{ color: TOXIC.main }}>
+                    <span className="inline-flex items-center gap-1 text-xs font-black" style={{ color: TOXIC.main }}>
                       <Check className="size-3" strokeWidth={3} aria-hidden />{t("store.toxic.lines", { count: items.length })}
                     </span>
-                  ) : sold.singles && (
-                    <Link href="/store#toxic-emotes" onClick={() => markStoreSource("customise")} className="inline-flex items-center gap-1 text-[10px] font-bold uppercase text-white/55 hover:text-white">
+                  ) : sold && (
+                    <Link href={TOXIC_PACK_HREF} onClick={() => markStoreSource("customise")} className="inline-flex items-center gap-1 text-xs font-bold text-white/70 hover:text-white">
                       <Lock className="size-3" aria-hidden />{t("playProfile.store")}
                     </Link>
                   )}
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {items.slice(0, few).map((kind) => (
-                    <span key={kind} className={`rounded-lg px-2 py-0.5 text-[11px] font-bold ${unlocked ? "bg-white/10 text-white/90" : "bg-white/5 text-white/40"}`}>
+                    <span key={kind} className={`rounded-lg px-2 py-0.5 text-xs font-bold ${unlocked ? "bg-line/50 text-white" : "bg-line/30 text-white/50"}`}>
                       {isEmoteFace(kind) ? EMOTE_FACE[kind] : t(EMOTE_TEXT[kind])}
                     </span>
                   ))}
                   {items.length > few && (
-                    <span className="rounded-lg bg-white/5 px-1.5 py-0.5 text-[10px] font-bold text-white/45">+{items.length - few}</span>
+                    <span className="rounded-lg bg-line/30 px-1.5 py-0.5 text-xs font-bold text-white/50">+{items.length - few}</span>
                   )}
                 </div>
               </div>
@@ -251,8 +251,8 @@ export function ToxicTabContent({ onPicked, onMoment }: {
         </div>
       </div>
 
-      {hasAnything && sold.pack && (
-        <Link href="/store?offer=s3_toxic_cards" onClick={() => markStoreSource("customise")} className="inline-block text-[12px] font-semibold text-white/65 underline decoration-white/30 underline-offset-2 hover:text-white">
+      {hasAnything && sold && (
+        <Link href={TOXIC_PACK_HREF} onClick={() => markStoreSource("customise")} className="inline-block text-xs font-semibold text-white/70 underline decoration-white/30 underline-offset-2 hover:text-white">
           {t("profile.avatarPicker.getMore")}
         </Link>
       )}

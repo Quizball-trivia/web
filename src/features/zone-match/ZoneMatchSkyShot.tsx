@@ -26,7 +26,7 @@ const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as cons
 const SIDES = ['player', 'opponent'] as const;
 const GOLD = '#FFE500';
 const INK = '#0E1E27';
-const WIN_GREEN = '#58CC02';
+const WIN_GREEN = '#4BC81E';
 /** Room kept at the screen edge for a value pill. */
 const PILL_ROOM = 104;
 /** The pill's own padding and border, both sides together. */
@@ -236,9 +236,9 @@ export function SkyShot({
         <div className="absolute" style={{ left: mid, top: ceiling - 8, height: floor - ceiling + 8, width: 2, background: 'rgba(255,255,255,0.12)' }} />
         {ticks.map((value) => (
           <div key={value} className="absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5" style={{ left: mid, top: yOf(value) }}>
-            <span className="h-px w-3 bg-white/30" />
-            <span className="text-[11px] tabular-nums text-white/45" style={poppins}>{fmt(value)}</span>
-            <span className="h-px w-3 bg-white/30" />
+            <span className="h-px w-3 bg-line/80" />
+            <span className="text-xs tabular-nums text-white/50" style={poppins}>{fmt(value)}</span>
+            <span className="h-px w-3 bg-line/80" />
           </div>
         ))}
 
@@ -257,11 +257,11 @@ export function SkyShot({
         />
         {/* A compact flag between the two flights, so a ball landing on the line stays clear of it. */}
         <div
-          className="absolute flex flex-col items-center rounded-xl px-2 py-0.5 text-center tabular-nums shadow-[0_4px_16px_rgba(0,0,0,0.5)]"
+          className="absolute flex flex-col items-center rounded-xl px-2 py-0.5 text-center tabular-nums"
           style={{ ...poppins, left: mid, top: answerY, background: GOLD, color: INK, opacity: clamp01(t / 0.4), transform: `translate(-50%, -50%) scale(${flare ? 1.12 : 1})`, maxWidth: Math.max(64, right - left - 56) }}
           data-zm-sky-answer
         >
-          <span className="text-[8px] uppercase leading-none tracking-[0.12em] opacity-75">{c.sky.answer}</span>
+          <span className="text-xs leading-none opacity-75">{c.sky.answer}</span>
           <span className="text-sm leading-tight">{fmt(result.answer)}</span>
         </div>
 
@@ -324,7 +324,7 @@ export function SkyShot({
               )}
               {showGaps && f.guess !== null && diff !== null && (
                 <span
-                  className="absolute -translate-y-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] uppercase tabular-nums"
+                  className="absolute -translate-y-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-xs tabular-nums"
                   style={{
                     ...poppins,
                     ...pillStyle,
@@ -370,7 +370,7 @@ export function SkyShot({
               {/* Who, and the number running up as it flies (nothing before the kick: no spoilers). */}
               {(launched || f.guess === null) && (
                 <div
-                  className="absolute -translate-y-1/2 whitespace-nowrap rounded-full border-2 px-2.5 py-0.5 text-center tabular-nums shadow-[0_4px_14px_rgba(0,0,0,0.45)]"
+                  className="absolute -translate-y-1/2 whitespace-nowrap rounded-full border-2 px-2.5 py-0.5 text-center tabular-nums"
                   style={{
                     ...poppins,
                     ...pillStyle,
@@ -381,13 +381,13 @@ export function SkyShot({
                     opacity: lost ? 0.6 : 1,
                   }}
                 >
-                  <div className="mx-auto truncate text-[9px] uppercase leading-tight opacity-80" style={{ maxWidth: nameRoom }} dir="auto" data-zm-sky-name>{side === 'player' ? c.common.you : opponentName}</div>
+                  <div className="mx-auto truncate text-xs leading-tight opacity-80" style={{ maxWidth: nameRoom }} dir="auto" data-zm-sky-name>{side === 'player' ? c.common.you : opponentName}</div>
                   <div className="text-base leading-tight sm:text-lg">{f.guess === null ? c.sky.noAnswer : fmt(f.value)}</div>
                 </div>
               )}
               {won && (
                 <span
-                  className="absolute whitespace-nowrap rounded-lg px-2.5 py-1 text-sm uppercase text-white shadow-[0_6px_18px_rgba(0,0,0,0.5)]"
+                  className="absolute whitespace-nowrap rounded-lg px-2.5 py-1 text-sm text-white"
                   style={{
                     ...poppins,
                     left: x,
@@ -407,7 +407,7 @@ export function SkyShot({
         {/* The verdict, under the sky. */}
         {showVerdict && (
           <div
-            className="absolute w-max max-w-[calc(100vw-24px)] rounded-[18px] border-2 border-white/70 px-5 py-1.5 text-center shadow-[0_8px_30px_rgba(0,0,0,0.45)]"
+            className="absolute w-max max-w-[calc(100vw-24px)] rounded-xl border-2 border-white/70 px-5 py-1.5 text-center"
             style={{
               left: '50%',
               top: top + 6,
@@ -416,8 +416,8 @@ export function SkyShot({
             }}
             data-zm-sky-verdict={winner}
           >
-            <div className={cn('text-balance uppercase [overflow-wrap:anywhere] leading-tight text-white sm:text-xl', winnerName.length > LONG_LINE ? 'text-sm' : 'text-lg')} style={poppins}>{winnerName}</div>
-            <div className="text-[10px] uppercase tracking-[0.1em] text-white/85" style={poppins}>
+            <div className={cn('text-balance [overflow-wrap:anywhere] leading-tight text-white sm:text-xl', winnerName.length > LONG_LINE ? 'text-sm' : 'text-lg')} style={poppins}>{winnerName}</div>
+            <div className="text-xs text-white" style={poppins}>
               {translate(REASON_KEY[result.reason])} · {fill(c.sky.answerInline, { value: fmt(result.answer, true) })}
             </div>
           </div>

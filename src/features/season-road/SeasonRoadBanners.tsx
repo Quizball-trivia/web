@@ -96,23 +96,23 @@ export function PassStrip({ className }: { className?: string }) {
     <Link
       href={owned ? seasonRoadHref() : `${seasonRoadHref()}?pass=buy`}
       className={cn(
-        "group flex items-center gap-3 overflow-hidden rounded-[12px] bg-road-night max-[420px]:grid max-[420px]:grid-cols-[auto_minmax(0,1fr)] max-[420px]:gap-y-1 pl-2 pr-3 pt-1.5 transition-colors hover:bg-road-night/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow sm:pr-4",
+        "group flex items-center gap-3 overflow-hidden rounded-xl bg-road-night max-[420px]:grid max-[420px]:grid-cols-[auto_minmax(0,1fr)] max-[420px]:gap-y-1 pl-2 pr-3 pt-1.5 transition-colors hover:bg-road-night/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow sm:pr-4",
         className,
       )}
       data-pass-strip={pass.state}
     >
       <PassShowcase layout="compact" className="w-[64px] shrink-0 max-[420px]:row-span-2 sm:w-[72px]" />
       <span className="min-w-0 flex-1 self-center pb-1.5">
-        <span className="block font-poppins text-[10px] font-bold uppercase tracking-[0.14em] text-white/50">
+        <span className="block font-poppins text-xs font-bold text-white/70">
           <span className="text-brand-yellow">{copy.name}</span>
         </span>
-        <span className="mt-1 block [overflow-wrap:anywhere] font-poppins text-[13px] font-semibold text-white sm:text-[14px]">
+        <span className="mt-1 block [overflow-wrap:anywhere] font-poppins text-sm font-semibold text-white sm:text-sm">
           {owned ? copy.active : fill(copy.storeLine, { n })}
         </span>
       </span>
       <span
         className={cn(
-          "mb-2.5 inline-flex shrink-0 items-center gap-1 self-center justify-self-start rounded-full px-3 py-1.5 font-poppins text-[12px] font-bold tabular-nums transition-[filter] group-hover:brightness-110",
+          "mb-2.5 inline-flex shrink-0 items-center gap-1 self-center justify-self-start rounded-full px-3 py-1.5 font-poppins text-xs font-bold tabular-nums transition-[filter] group-hover:brightness-110",
           owned ? "text-white/70" : "bg-brand-yellow text-road-ink",
         )}
       >
@@ -129,7 +129,7 @@ function BannerLink({ href, label, className, style, children }: { href: string;
       href={href}
       aria-label={label}
       style={style}
-      className={cn("group relative block rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page", className)}
+      className={cn("group relative block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page", className)}
       data-season-road-entry
     >
       {children}
@@ -154,7 +154,7 @@ export function TicketBanner({ previewGuest = false, className, compact = false 
   return (
     <BannerLink href={seasonRoadHref(d.road ? d.target : undefined)} label={d.aria} className={className}>
       <div
-        className={cn("flex overflow-hidden", compact ? "min-h-[76px] [--stub:0px] sm:[--stub:184px]" : "min-h-[98px] rounded-[14px] [--stub:112px] sm:h-[88px] sm:[--stub:204px]")}
+        className={cn("flex overflow-hidden", compact ? "min-h-[76px] [--stub:0px] sm:[--stub:184px]" : "min-h-[98px] rounded-xl [--stub:112px] sm:h-[88px] sm:[--stub:204px]")}
         style={compact ? undefined : { WebkitMask: notch, mask: notch }}
         data-banner="a"
       >
@@ -162,26 +162,26 @@ export function TicketBanner({ previewGuest = false, className, compact = false 
           className="relative flex min-w-0 flex-1 flex-col justify-between bg-[#0E1B3D] py-2 pl-4 pr-5 sm:py-2.5 sm:pl-5 sm:pr-5"
           style={{ backgroundImage: TICKET_STRIPES }}
         >
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-poppins text-[10px] font-bold uppercase tracking-wide sm:tracking-[0.18em]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-poppins text-xs font-bold">
             <span className="max-w-full shrink-0 truncate text-brand-yellow">{copy.season}{compact && d.road && ` · ${fill(copy.lv, { n: d.level })}`}{demo && !compact && " · Preview"}</span>
             <span className="[overflow-wrap:anywhere] text-white/70">{d.road && !d.done ? fill(copy.nextItem, { item: d.name, level: d.target }) : d.title}</span>
           </div>
-          <p className="line-clamp-2 font-poppins text-[16px] font-bold leading-tight text-white sm:line-clamp-1 sm:text-[20px]">{d.member ? (d.done ? copy.roadComplete : copy.stamp) : copy.guestPitch}</p>
+          <p className="line-clamp-2 font-poppins text-base font-bold leading-tight text-white sm:line-clamp-1 sm:text-xl">{d.member ? (d.done ? copy.roadComplete : copy.stamp) : copy.guestPitch}</p>
           <div className="flex items-center gap-3">
-            <div className="relative h-[2px] flex-1 rounded-full bg-white/15">
+            <div className="relative h-[2px] flex-1 rounded-full bg-line/80">
               <span className="absolute inset-y-0 left-0 rounded-full bg-brand-yellow" style={{ width: `${Math.max(2, d.fraction * 100)}%` }} />
             </div>
-            {d.road && !d.done && <span className="shrink-0 font-poppins text-[11px] font-semibold tabular-nums text-white/75">{d.xpText}{d.games && <span className="hidden text-white/45 sm:inline"> · {d.games}</span>}</span>}
+            {d.road && !d.done && <span className="shrink-0 font-poppins text-xs font-semibold tabular-nums text-white/70">{d.xpText}{d.games && <span className="hidden text-white/50 sm:inline"> · {d.games}</span>}</span>}
           </div>
         </div>
         <div className={cn("relative w-[var(--stub)] shrink-0 bg-[#F2EAD3] text-[#0E1B3D]", compact && "hidden sm:block")}>
           <span className="absolute inset-y-3 left-0 border-l-2 border-dashed border-[#0E1B3D]/30" aria-hidden />
           <div className="flex h-full items-center gap-3 pl-3 pr-3 sm:pl-5 sm:pr-4">
-            <Thumb reward={d.reward} className={cn("hidden shrink-0 rounded-[10px] bg-[#0E1B3D] sm:flex", compact ? "size-12" : "size-[76px]")} />
+            <Thumb reward={d.reward} className={cn("hidden shrink-0 rounded-lg bg-[#0E1B3D] sm:flex", compact ? "size-12" : "size-[76px]")} />
             <div className="flex min-w-0 flex-1 flex-col items-center gap-1 sm:items-start">
-              <Thumb reward={d.reward} className="size-[52px] rounded-[8px] bg-[#0E1B3D] sm:hidden" />
-              <span className="font-poppins text-[9px] font-bold uppercase tracking-[0.2em] text-[#0E1B3D]/55">{d.done ? copy.complete : copy.admitOne}</span>
-              <span className="whitespace-nowrap font-poppins text-[14px] font-extrabold tabular-nums leading-none sm:text-[15px]">
+              <Thumb reward={d.reward} className="size-[52px] rounded-lg bg-[#0E1B3D] sm:hidden" />
+              <span className="font-poppins text-[9px] font-bold text-[#0E1B3D]/55">{d.done ? copy.complete : copy.admitOne}</span>
+              <span className="whitespace-nowrap font-poppins text-sm font-extrabold tabular-nums leading-none sm:text-base">
                 {!d.road ? copy.free : d.done ? fill(copy.lv, { n: d.level }) : <>{fill(copy.lv, { n: d.level })} <span className="text-[#C99A2E]">→</span> {fill(copy.lv, { n: d.target })}</>}
               </span>
               {d.road && <Barcode road={d.road} className="mt-1 hidden h-[14px] w-full sm:block" />}
@@ -209,5 +209,5 @@ function Barcode({ road, className }: { road: RoadModel; className?: string }) {
 }
 
 function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("h-[108px] animate-pulse rounded-[14px] bg-white/[0.04]", className)} aria-busy />;
+  return <div className={cn("h-[108px] animate-pulse rounded-xl bg-line/30", className)} aria-busy />;
 }

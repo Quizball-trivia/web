@@ -15,15 +15,15 @@ export default function MiniGamesPage() {
             <Link
               href="/play"
               aria-label={t("common.back")}
-              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 md:size-11"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-line/50 text-white transition-colors hover:bg-line/80 md:size-11"
             >
               <ArrowLeft className="size-5 md:size-6" />
             </Link>
-            <h1 className="font-poppins text-[20px] uppercase leading-[1.1] text-white md:text-[40px]">
+            <h1 className="font-poppins text-xl leading-[1.1] text-white md:text-4xl">
               {t("miniGames.hubTitle")}
             </h1>
           </div>
-          <p className="mt-1.5 pl-12 text-[11px] font-black uppercase tracking-[0.04em] text-white/55 md:mt-2 md:pl-[60px] md:text-sm md:tracking-[0.08em]">
+          <p className="mt-1.5 pl-12 text-xs font-black text-white/70 md:mt-2 md:pl-[60px] md:text-sm">
             {t("miniGames.hubSubtitle")}
           </p>
         </div>

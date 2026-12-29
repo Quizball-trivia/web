@@ -66,7 +66,7 @@ export function TrainingResultsStage() {
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-surface-page-alt p-3 md:p-6">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat"
+        className="pointer-events-none absolute inset-0 bg-surface-page-alt"
       />
       <div
         aria-hidden
@@ -104,7 +104,7 @@ export function TrainingResultsStage() {
         />
 
         {resultsCopy?.message && (
-          <p className="mx-auto max-w-[498px] text-center text-sm font-medium text-white/80">
+          <p className="mx-auto max-w-[498px] text-center text-sm font-medium text-white/70">
             {resultsCopy.message}
           </p>
         )}
@@ -127,7 +127,7 @@ export function TrainingResultsStage() {
 
           <button
             onClick={onSkip}
-            className="flex h-[64px] w-full items-center justify-center rounded-[20px] border-[3px] border-brand-green bg-transparent font-poppins font-semibold uppercase text-white text-[1.5rem] transition-colors hover:bg-brand-green/10 md:h-[80px] md:text-[28px]"
+            className="flex h-[64px] w-full items-center justify-center rounded-xl border-[3px] border-brand-green bg-transparent font-poppins font-bold text-white text-3xl transition-colors hover:bg-brand-green/10 md:h-[80px] md:text-3xl"
           >
             {resultsCopy?.cta ?? t("results.mainMenu")}
           </button>
