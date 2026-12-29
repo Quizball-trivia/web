@@ -565,6 +565,16 @@ describe("a campaign and its report", () => {
     expect(screen.getByRole("img", { name: /^Cost of counted impressions by day, all campaigns\. Latest: \$19\.20 / })).toBeInTheDocument();
   });
 
+  it("says when the overview chart covers only the latest campaigns", async () => {
+    vi.spyOn(adsApi, "campaigns").mockResolvedValue(Array.from({ length: 21 }, (_, index) => ({ ...campaign, id: `c${index}`, name: `Campaign ${index}` })));
+    const load = vi.spyOn(adsApi, "report").mockResolvedValue({ ...report, daily: [{ day: "2027-01-04", impressions: 100, shows: 0, secondsInView: 0, clicks: 0, spendCents: 240 }] });
+    renderWith(active, <OverviewScreen />);
+    expect(await screen.findByRole("heading", { name: /^Latest 20 campaigns by day/ })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /^Viewable impressions by day, latest 20 campaigns\./ })).toBeInTheDocument();
+    expect(screen.getByText("latest 20 campaigns, added up")).toBeInTheDocument();
+    expect(load).toHaveBeenCalledTimes(20);
+  });
+
   it("lets a running campaign be stopped, saying what is charged and what comes back", async () => {
     const act = vi.spyOn(adsApi, "campaignAction").mockResolvedValue(undefined);
     renderWith(active, <CampaignScreen campaignId="c1" />);

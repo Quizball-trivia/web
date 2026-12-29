@@ -541,8 +541,8 @@ html:has(.qba) { background: #ffffff; color-scheme: light; }
 .qba .optside b { color: var(--ink); }
 .qba .subcard { margin: 0 16px 14px 48px; }
 .qba .markets .opt { padding-block: 11px; }
-.qba .markets .opt .vis { width: 150px; text-align: right; flex: none; font-variant-numeric: tabular-nums; }
-.qba .markets .opt .cpm { width: 160px; text-align: right; flex: none; color: var(--ink); font-variant-numeric: tabular-nums; }
+.qba .markets .opt .vis { width: 136px; text-align: right; flex: none; font-variant-numeric: tabular-nums; }
+.qba .markets .opt .cpm { width: 144px; text-align: right; flex: none; color: var(--ink); font-variant-numeric: tabular-nums; }
 .qba .chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .qba .chip { border: 1px solid var(--line-2); background: #fff; border-radius: var(--r-s); padding: 7px 14px; text-align: center; cursor: pointer; font-variant-numeric: tabular-nums; }
 .qba .chip:hover { background: var(--paper); }
@@ -574,6 +574,9 @@ html:has(.qba) { background: #ffffff; color-scheme: light; }
 
 /* ── smaller screens ── */
 @media (max-width: 1180px) {
+  /* beside the side bar there is no room for a form and the forecast in two columns */
+  .qba .build { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .qba .build > .rail { grid-column: 1; grid-row: auto; position: static; }
   .qba .report { grid-template-columns: minmax(0, 1fr); }
   .qba .dock { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .qba table.campaigns { font-size: 13.5px; }
@@ -595,8 +598,6 @@ html:has(.qba) { background: #ffffff; color-scheme: light; }
   .qba .gateside { padding-block: 20px; }
   .qba .gateside > img, .qba .gateside .pitchline { display: none; }
   .qba .gatebody { align-items: flex-start; }
-  .qba .build { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-  .qba .build > .rail { grid-column: 1; grid-row: auto; position: static; }
   .qba .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .qba .side { position: sticky; z-index: 20; height: auto; max-height: 100dvh; padding: 12px 14px; gap: 14px; border-right: 0; border-bottom: 1px solid var(--line); }
   .qba .side .menubtn { display: inline-flex; }

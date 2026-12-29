@@ -54,9 +54,12 @@ export function OverviewScreen() {
 
   const list = campaigns.data ?? [];
   // A campaign stopped while it ran was shown and charged too: it has a report like the ones that ran to the end.
-  const delivering = list
-    .filter((campaign) => DELIVERING.includes(campaign.status) || (campaign.status === "cancelled" && (campaign.impressions > 0 || campaign.spentCents > 0)))
-    .slice(0, MAX_REPORTS);
+  const reporting = list
+    .filter((campaign) => DELIVERING.includes(campaign.status) || (campaign.status === "cancelled" && (campaign.impressions > 0 || campaign.spentCents > 0)));
+  const delivering = reporting.slice(0, MAX_REPORTS);
+  // People and the daily chart are added up from the reports, so past the limit they cover the latest campaigns only.
+  const capped = reporting.length > MAX_REPORTS;
+  const covers = capped ? `latest ${MAX_REPORTS} campaigns` : "all campaigns";
   const reports = useQueries({
     queries: delivering.map((campaign) => ({ queryKey: ["ads", "report", campaign.id], queryFn: () => adsApi.report(campaign.id) })),
   });
@@ -189,18 +192,18 @@ export function OverviewScreen() {
             <div className="kpis">
               <Kpi label="Viewable impressions" value={num(counted)} hint="the only thing you are charged for" />
               <Kpi label="Spent" value={usd(money.spent)} hint={held ? `${usd(held)} more is held for campaigns still to run` : "on counted impressions"} />
-              <Kpi label="People reached" value={reportsPending ? "…" : num(totals.people)} hint={list.length > MAX_REPORTS ? `latest ${MAX_REPORTS} campaigns, added up` : "added up across campaigns"} />
+              <Kpi label="People reached" value={reportsPending ? "…" : num(totals.people)} hint={capped ? `${covers}, added up` : "added up across campaigns"} />
               <Kpi label="Price per 1,000" value={counted >= 1000 && money.spent ? usd(Math.round((money.spent * 1000) / counted)) : "–"} hint={totals.clicks ? `${num(totals.clicks)} taps on cards` : "what you spent, per 1,000 counted"} />
             </div>
-            {days.length ? (
+            {!reportsPending && days.length ? (
               <div className="stack">
                 <div className="row between">
-                  <h3>All campaigns by day <span className="muted small" style={{ fontWeight: 450 }}>&ensp;{dayRangeYear(days[0].date, days[days.length - 1].date)}</span></h3>
+                  <h3>{capped ? `Latest ${MAX_REPORTS} campaigns` : "All campaigns"} by day <span className="muted small" style={{ fontWeight: 450 }}>&ensp;{dayRangeYear(days[0].date, days[days.length - 1].date)}</span></h3>
                   <Segmented<Metric> label="What the chart shows" value={metric} options={[{ id: "impressions", label: "Impressions" }, { id: "spend", label: "Cost" }]} onPick={setMetric} />
                 </div>
                 <AreaChart
                   rows={days.map((day) => ({ date: day.date, value: metric === "spend" ? day.spend : day.impressions }))}
-                  label={metric === "spend" ? "Cost of counted impressions by day, all campaigns" : "Viewable impressions by day, all campaigns"}
+                  label={metric === "spend" ? `Cost of counted impressions by day, ${covers}` : `Viewable impressions by day, ${covers}`}
                   unit={metric === "spend" ? "" : "viewable impressions"} format={metric === "spend" ? usd : undefined}
                 />
               </div>
