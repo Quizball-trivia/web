@@ -28,6 +28,7 @@ import {
   stadiumEntries,
   quizMatchEntries,
   sectionTerms,
+  toxicEntries,
   type StoreHits,
   type StoreSectionId,
 } from "./storeSearch";
@@ -148,6 +149,7 @@ export function StoreSearchProvider({ enabled, parts, kitIds, rarities, children
     return engine.buildStoreSearchIndex(
       [
         ...quizMatchEntries(tr, locale),
+        ...toxicEntries(tr, locale),
         ...frameEntries(tr, locale, flair),
         ...stadiumEntries(tr),
         ...cardAnimationEntries(tr),

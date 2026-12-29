@@ -29,6 +29,7 @@ vi.mock("@/features/zone-match/api/zoneItems", () => ({ useOwnedBall: () => null
 vi.mock("@/features/season-road/useRoad", () => ({
   useRoad: () => (roadFlag.on ? { road: { level: 26 }, progress: { nextLevel: { fraction: 0.5, xpLeft: 120 } } } : { road: null, progress: null }),
 }));
+vi.mock("@/features/store/shirts/DressUp", () => ({ useDressUp: () => null, DressArrows: () => null, DressPanel: () => null }));
 vi.mock("@/features/profile/useSaveAvatar", () => ({ useSaveAvatar: () => picker.save }));
 vi.mock("@/features/profile/components/AvatarPicker", () => ({
   AvatarPicker: (props: { open: boolean; card?: unknown; onSelect: (url: string) => Promise<void> }) => {
@@ -184,15 +185,16 @@ it("shows Tic Tac Toe in RP once its rank layer table is in use", () => {
   expect(container.querySelector('[data-profile-rank="mini-football-grid"]')).toHaveTextContent("40 leaderboard.colRP");
 });
 
-it("shows guests the default player and account buttons instead of ranks, crest and Customise", () => {
+it("shows guests the default player, one line on why an account matters and the account buttons, with no profile of their own", () => {
   session.user = null;
   player.avatarCustomization = { base: "saved-guest-look", shirt: "red" };
   const { container } = render(<PlayProfile />);
   expect(container.querySelector('[data-play-profile="guest"]')).toBeInTheDocument();
-  expect(screen.getByText("settings.guest")).toBeInTheDocument();
+  // No "Guest · Academy · Level 1": a visitor has no profile to read yet.
+  expect(screen.queryByText("settings.guest")).toBeNull();
   expect(container.querySelector("[data-stadium]")).toHaveAttribute("data-stadium", "local");
-  expect(screen.getByText("tier:Academy")).toBeInTheDocument();
-  expect(container.querySelector('[data-profile-level="1"]')).toBeInTheDocument();
+  expect(screen.queryByText("tier:Academy")).toBeNull();
+  expect(container.querySelector("[data-profile-level]")).toBeNull();
   expect(container.querySelector("[data-profile-club]")).toBeNull();
   expect(container.querySelector("[data-profile-rank]")).toBeNull();
   expect(screen.queryByRole("button", { name: "playProfile.customise" })).toBeNull();
@@ -201,8 +203,7 @@ it("shows guests the default player and account buttons instead of ranks, crest 
   fireEvent.click(screen.getByRole("button", { name: "welcome.signInTab" }));
   expect(auth.open).toHaveBeenLastCalledWith("signin");
   expect(redirect.remembered).toEqual(["/play"]);
-  fireEvent.click(screen.getByText("welcome.loginDescription"));
-  expect(auth.open).toHaveBeenLastCalledWith("signup");
+  expect(screen.getByText("welcome.loginDescription")).toBeInTheDocument();
   const createButtons = screen.getAllByRole("button", { name: "welcome.createAccount" });
   expect(createButtons).toHaveLength(2);
   for (const button of createButtons) {

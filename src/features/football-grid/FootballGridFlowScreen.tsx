@@ -11,12 +11,13 @@ import { StageLabel } from '@/features/stage/StageLabel';
 import { GuestResultsCta } from '@/features/friend/components/GuestResultsCta';
 import { GUEST_LOBBIES_ENABLED, SEASON_3_ENABLED } from '@/lib/config';
 import { useEnsureGuestPrincipal, useRealtimePrincipal } from '@/lib/realtime/realtime-principal';
-import { FormEvent, Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { FormEvent, Fragment, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, Check, Clock3, Flag, LoaderCircle, SkipForward, UserRoundSearch, X } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
+import { MatchEmotes, SeatEmotes } from '@/features/emotes/MatchEmotes';
 import { KarmaVoteNotice } from '@/features/karma/KarmaParts';
 import { useMatchKarma } from '@/features/karma/useMatchKarma';
 import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
@@ -28,11 +29,13 @@ import { GridSeriesReview } from './GridSeriesReview';
 import { GRID_REVIEW_COPY } from './gridReview.copy';
 import { GridWinLine } from './components/GridWinLine';
 import { CHALLENGE_REVEAL_MS, GridChallengeOverlay, GridChallengeResult, ProveItButton } from './components/GridChallenge';
+import { HomeStadiumBackdrop } from '@/features/stadiums/HomeStadiumBackdrop';
 import { SearchStage } from '@/features/search-stage/SearchStage';
 import { tttScene } from '@/features/search-stage/scenes/ttt';
 import { GRID_WIN_LINE_HOLD_MS, gridWinLine } from './winLine';
 import { GRID_WALL_WIN_HOLD_MS } from './stage/gridWall';
 import { KICK_LAND_MS } from '@/features/stage/stageTiming';
+import { gridMissSceneMs } from '@/features/zone-match/dark-arts/moments';
 import { LiveGridStage } from './stage/LiveGridStage';
 import type { GridMiss } from './stage/GridWallStage';
 import {
@@ -69,6 +72,8 @@ import { AuctionLeaveControl } from '@/features/auction/components/shared/Auctio
 import { KickoffCountdownOverlay } from '@/features/possession/components/KickoffCountdownOverlay';
 import { MatchHudAvatar } from '@/features/possession/components/MatchHudPrimitives';
 import { ShowdownScreen } from '@/components/ShowdownScreen';
+import { ResultOffer } from '@/features/store/coins/ResultOffer';
+import { SaveForShirt, WithoutShirt } from '@/features/store/shirts/SaveForShirt';
 import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
 import { useRankResult } from '@/features/online-kit/useRankResult';
 import { HideRankProvider } from '@/contexts/HideRankContext';
@@ -1505,6 +1510,7 @@ export function DrawOfferPrompt({ copy, pending, onRespond }: { copy: FootballGr
       exit={{ opacity: 0, y: 12 }}
       role="dialog"
       aria-live="assertive"
+      data-draw-offer
       className="mt-3 rounded-2xl border-2 border-brand-orange bg-brand-orange/10 p-3 text-center"
     >
       <p className="font-poppins text-sm font-black uppercase tracking-wide text-brand-orange">{copy.drawOfferTitle}</p>
@@ -1880,6 +1886,8 @@ export function MatchBoard({
   const isMyTurn = state.phase === 'turn' && state.currentPlayerUserId === (activeUserId ?? selfUserId) && !challengeOpen(state);
   return (
     <motion.div
+      // Every board of a series builds in on its own: squares added to a board that already stands never leave "hidden" (half size).
+      key={`${state.matchId}:${state.board.boardId}`}
       variants={BOARD_BUILD_CONTAINER}
       initial="hidden"
       // Held hidden while the loading overlay covers the screen; the switch to
@@ -1974,6 +1982,7 @@ export function GridResultHero({
   myScore,
   theirScore,
   scoreLabel,
+  emotes,
   children,
 }: {
   copy: FootballGridCopy;
@@ -1989,7 +1998,8 @@ export function GridResultHero({
   theirScore: number;
   /** What the score counts, when it is not the squares of one board. */
   scoreLabel?: string | null;
-  /** What to do next, right under the score and before Add friend. */
+  emotes?: ComponentProps<typeof ResultSeats>['emotes'];
+  /** What to do next, right under the players and before Add friend: on the first screen of a phone. */
   children?: ReactNode;
 }) {
   return (
@@ -2012,7 +2022,7 @@ export function GridResultHero({
 
       <ResultSeats
         seats={[{ name: selfName, avatar: selfCustomization }, { name: opponentName, avatar: opponentCustomization }]}
-        me={0} rival={1} youLabel={selfName} outcome={tone}
+        me={0} rival={1} youLabel={selfName} outcome={tone} emotes={emotes}
         scores={[<AnimatedCounter key="self" from={0} to={myScore} delay={0.25} />, <AnimatedCounter key="other" from={0} to={theirScore} delay={0.25} />]}
       >
         {scoreLabel && <p className="mt-1.5 text-center text-xs font-bold text-white/70">{scoreLabel}</p>}
@@ -2807,7 +2817,8 @@ export function SearchScreen({
   }, [opponent, paired, queuedAt]);
   const elapsedLabel = `${Math.floor(elapsedSeconds / 60)}:${String(elapsedSeconds % 60).padStart(2, '0')}`;
   return (
-    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 py-10 text-white" style={GRID_BACKGROUND_STYLE}>
+    <main className="relative isolate flex min-h-dvh items-center justify-center overflow-hidden bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 py-10 text-white" style={GRID_BACKGROUND_STYLE}>
+      <HomeStadiumBackdrop />
       <div className="relative z-10 w-full max-w-4xl text-center">
         <h1 className="text-3xl font-black uppercase tracking-tight sm:text-5xl">{opponent || status === 'pairing' ? copy.ready : copy.searching}</h1>
         <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-white/55 sm:text-base">{opponent ? copy.getReady : status === 'pairing' ? copy.matching : copy.searchingBody}</p>
@@ -3156,6 +3167,7 @@ export function FootballGridFlowScreen() {
   // Asked about one running board: it closes when that board ends, and never carries over to the next one of the series.
   const [quitMatchId, setQuitMatchId] = useState<string | null>(null);
   const karma = useMatchKarma('grid', liveState?.matchId ?? grid.state?.matchId, source === 'matchmaking');
+  const emoteContest = grid.completed?.series?.seriesId ?? grid.series?.seriesId;
   const showQuit = quitMatchId !== null && quitMatchId === liveState?.matchId && liveState.phase !== 'terminal';
   // The match this player has already seen the showdown intro for.
   // Grid settles once per series, under its series id, even for a one-board series.
@@ -3237,7 +3249,9 @@ export function FootballGridFlowScreen() {
     usedName: claimedPlayerName(grid.state.claims, usedCell, locale),
     attemptId: lastResult?.outcome === 'wrong' ? lastResult.attemptId : null,
   } : null;
-  const verdictOn = useShownFor(verdict?.key ?? null, verdict && verdict.kind !== 'timeout' ? landMs : 0, verdict?.kind === 'timeout' ? GRID_TIMEOUT_SHOWN_MS : GRID_VERDICT_SHOWN_MS);
+  // The rival's celebration over a wrong answer is for the one who missed: the refusal's sheet would cover it on a phone, so it comes after.
+  const jeerMs = shooting && ownMiss?.outcome === 'wrong' ? gridMissSceneMs(grid.opponent?.items?.moments) : 0;
+  const verdictOn = useShownFor(verdict?.key ?? null, verdict && verdict.kind !== 'timeout' ? landMs + jeerMs : 0, verdict?.kind === 'timeout' ? GRID_TIMEOUT_SHOWN_MS : GRID_VERDICT_SHOWN_MS);
   const shownVerdict = verdict && verdictOn && verdict.key !== closedVerdictKey ? verdict : null;
   // What the rival just did, said in a line: a skip and a turn that ran out move no ball, so nothing else shows them.
   const rivalName = grid.opponent?.username ?? copy.opponent;
@@ -3572,25 +3586,29 @@ export function FootballGridFlowScreen() {
       : grid.state.claims.length - myClaims;
     const rematchPending = grid.rematch?.status === 'pending';
     const accepted = Boolean(grid.rematch?.acceptedUserIds.includes(selfUserId));
+    const ended = grid.state;
+    // Undefined until the server has said so.
+    const counts = source !== 'matchmaking' || finishedSeries?.finished === false || gridRank?.state === 'unrated' ? false : gridRank ? true : undefined;
     return (
-      <>
       <main className="min-h-dvh overflow-y-auto bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 py-10 text-white" style={GRID_BACKGROUND_STYLE}>
         <div className="mx-auto max-w-3xl text-center font-poppins">
           <div className="mx-auto max-w-xl">
+          <SeatEmotes source="grid" matchId={grid.completed.matchId} contest={emoteContest} place={(seriesDone ? seriesDone.winnerUserId === selfUserId : won) ? 'won' : 'lost'} selfUserId={selfUserId} enabled={source === 'matchmaking'}>{(emotes) => (
           <GridResultHero
+            emotes={source === 'matchmaking' ? emotes : undefined}
             copy={copy}
-            title={completionTitle(grid.state.completionReason, won, draw, copy, grid.completed.series, selfUserId)}
+            title={completionTitle(ended.completionReason, won, draw, copy, finishedSeries, selfUserId)}
             tone={seriesDone
               ? (!seriesDone.winnerUserId ? 'draw' : seriesDone.winnerUserId === selfUserId ? 'win' : 'loss')
               : won ? 'win' : draw ? 'draw' : 'loss'}
-            note={resultNote(grid.state, won, draw, copy, locale, Boolean(seriesDone))}
+            note={resultNote(ended, won, draw, copy, locale, Boolean(seriesDone))}
             // Drawn boards move neither number: the label says how many there were.
             scoreLabel={seriesDone ? [GRID_REVIEW_COPY[locale].boardsWon, ...(seriesDone.draws > 0 ? [fillFeedback(fb.draws, { n: seriesDone.draws })] : [])].join(' · ') : null}
             selfName={player.username}
             selfCustomization={player.avatarCustomization ?? { base: player.avatar }}
             opponentName={grid.opponent?.username ?? copy.opponent}
             opponentCustomization={grid.opponent?.avatarCustomization ?? { base: grid.opponent?.avatarUrl ?? undefined }}
-            friendTargetId={gridFriendTarget(grid.state, grid.opponent, selfUserId,
+            friendTargetId={gridFriendTarget(ended, grid.opponent, selfUserId,
               principal.kind === 'member' && !practiceBot && grid.capabilities?.canAddFriend === true
                 && ((source === 'matchmaking' && !rejoining) || grid.capabilities.guestsChecked === true))}
             myScore={myClaims}
@@ -3607,7 +3625,9 @@ export function FootballGridFlowScreen() {
                 onDecline={grid.actions.declineRematch}
               />
             )}
+            <SaveForShirt ranked={counts} paying={!gridRank || gridRank.state === 'pending'} className="mt-3" />
           </GridResultHero>
+          )}</SeatEmotes>
           {gridRank && <RankResultPanel className="mx-auto my-4 max-w-md" result={gridRank} locale={locale} returnTo="/tic-tac-toe" />}
           {grid.completed.rewards && (
             <GridRewards
@@ -3618,6 +3638,7 @@ export function FootballGridFlowScreen() {
               showCoins={!(gridRank?.state === 'settled' && gridRank.coins)}
             />
           )}
+          <WithoutShirt ranked={counts}><ResultOffer className="mt-4" /></WithoutShirt>
           </div>
 
           <GridSeriesReview
@@ -3644,7 +3665,6 @@ export function FootballGridFlowScreen() {
           </div>
         </div>
       </main>
-      </>
     );
   }
 
@@ -3793,6 +3813,7 @@ export function FootballGridFlowScreen() {
   );
   const chrome = (
     <>
+      <MatchEmotes source="grid" matchId={state.matchId} contest={emoteContest} place={state.phase === 'turn' && state.currentPlayerUserId !== selfUserId ? 'gridTheirTurn' : 'gridMyTurn'} selfUserId={selfUserId} enabled={source === 'matchmaking'} covered={selectedCell !== null || (!!liveState?.challenge && liveState.challenge.status !== 'resolved')} />
       <AuctionLeaveControl ariaLabel={copy.quit} onClick={() => setQuitMatchId(liveState?.matchId ?? null)} />
       <AuctionAudioControl />
       <LeaveMatchModal open={showQuit} onStay={() => setQuitMatchId(null)} onForfeit={() => grid.actions.forfeit()} karma={karma} />
@@ -3811,7 +3832,7 @@ export function FootballGridFlowScreen() {
       : null;
     return (
       <LiveGridStage
-        me={{ name: player.username, look: player.avatarCustomization ?? { base: player.avatar } }}
+        me={{ name: player.username, look: player.avatarCustomization ?? { base: player.avatar }, moments: grid.myMoments }}
         rival={{ name: grid.opponent?.username ?? copy.opponent, look: grid.opponent?.avatarCustomization ?? { base: grid.opponent?.avatarUrl ?? undefined }, items: grid.opponent?.items }}
         state={state}
         selfUserId={selfUserId}

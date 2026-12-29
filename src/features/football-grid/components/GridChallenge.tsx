@@ -841,7 +841,7 @@ export function ProveItButton({ state, selfUserId, locale, pending, onCall }: {
   }
   if (!target || state.challenge?.status === 'window' || refusedKey === targetKey) return null;
   return (
-    <div className="mt-3 flex items-center gap-3 rounded-2xl border-2 border-brand-orange/60 bg-brand-orange/10 px-3 py-2">
+    <div data-prove-it className="mt-3 flex items-center gap-3 rounded-2xl border-2 border-brand-orange/60 bg-brand-orange/10 px-3 py-2">
       <p className="flex-1 text-left font-poppins text-[12px] font-semibold text-white/80">{fill(copy.callHint, { name: target.playerName })}</p>
       <button type="button" disabled={pending} onClick={onCall} className="h-10 shrink-0 rounded-xl bg-brand-orange px-4 font-poppins text-xs font-black uppercase text-white hover:brightness-110 disabled:opacity-50">{copy.call}</button>
     </div>

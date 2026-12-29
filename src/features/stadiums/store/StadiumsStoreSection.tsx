@@ -2,14 +2,16 @@
 
 /**
  * Season 3 store: home stadiums (a profile cosmetic, one equipped at a time, shown behind the profile header). Each card
- * is the stadium's flat drawing; the confirm window previews it by day and by night. Owned → Equip (the identity
+ * is a picture of the ground as you play in it; its window lets you look round it in 3D before buying. Owned → Equip (the identity
  * loadout) → Equipped. Earn-only stadiums are never on sale and show no card until owned (the profile's Collection
  * lists them; an owned one is equipped from this grid). Hidden while there is nothing to sell or own (the rows are
  * seeded inactive until a release).
  */
 
+import { trackCoinItemOpened, trackItemPurchased } from "@/lib/analytics/game-events";
 import { useStadiumPreview } from "../useStadiumPreview";
 import { useState, type CSSProperties } from "react";
+import { Rotate3d } from "lucide-react";
 import { toast } from "sonner";
 
 import { useLocale } from "@/contexts/LocaleContext";
@@ -30,6 +32,7 @@ import { isStadiumId, stadiumName, useStadiumCatalogue } from "../stadiumNames";
 
 export { stadiumName, useStadiumCatalogue, type StadiumProduct } from "../stadiumNames";
 import { StadiumPicture } from "../StadiumPicture";
+import { StadiumTour } from "../StadiumTour";
 
 const HEADER = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1 } as const;
 const BUY = { backgroundColor: "#BA02E8" } as const;
@@ -61,12 +64,15 @@ export function StadiumsStoreSection() {
   const { buy, busy } = useBuyProfileItem();
   const { set, busy: saving } = useSetIdentityLoadout();
   const { data: wallet } = useStoreWallet({ enabled: signedIn });
-  const [pending, setPending] = useState<{ id: HomeStadiumId; slug: string; price: number } | null>(null);
-  const [night, setNight] = useState(false);
+  const userId = useAuthStore((s) => s.user?.id);
+  /** The stadium whose window is open, at the price it was opened with; `boughtAt`: bought in it just now (performance.now()). */
+  const [open, setOpen] = useState<{ id: HomeStadiumId; sale: { slug: string; price: number } | null; boughtAt?: number } | null>(null);
+  /** Bought here by this account: yours at once, before the loadout has been read again. */
+  const [bought, setBought] = useState<{ by?: string; ids: HomeStadiumId[] }>({ ids: [] });
 
   const local = useStadiumPreview(loadout?.enabled === false);
   const mine = local ?? stadiumLoadout(loadout);
-  const owned = new Set(mine.owned);
+  const owned = new Set([...mine.owned, ...(bought.by === userId ? bought.ids : [])]);
   // Sold ones (and any owned ones), in the catalogue's order: cheapest tier first.
   const stadiums = STADIUMS.filter((s) => owned.has(s.id) || catalogue[s.id]);
   const { isLoading } = useStoreProducts();
@@ -96,22 +102,39 @@ export function StadiumsStoreSection() {
     toast.success(t("store.equipped", { name: stadiumName(id, locale, catalogue[id]) }));
   };
 
+  const look = (id: HomeStadiumId) => {
+    const product = catalogue[id];
+    if (product && !owned.has(id)) trackCoinItemOpened(product.slug, product.price, wallet?.coins);
+    setOpen({ id, sale: product ? { slug: product.slug, price: product.price } : null });
+  };
+  const onSale = open?.sale;
+  const yours = !!open && owned.has(open.id);
+  const affordable = yours || !onSale || wallet == null || wallet.coins >= onSale.price;
+
   const confirm = async () => {
-    if (!pending || busy) return;
-    const result = await buy(pending.slug, pending.price);
-    if (!result.ok) {
-      toast.error(t(FAILURE_KEY[result.reason]));
-      if (result.reason !== "insufficient_coins") setPending(null);
+    if (!open || busy || saving) return;
+    if (yours) {
+      if (mine.equipped !== open.id) await equip(open.id);
+      setOpen(null);
       return;
     }
+    if (!onSale) return;
+    const result = await buy(onSale.slug, onSale.price);
+    if (!result.ok) {
+      toast.error(t(FAILURE_KEY[result.reason]));
+      if (result.reason !== "insufficient_coins") setOpen(null);
+      return;
+    }
+    trackItemPurchased(onSale.slug, onSale.slug, result.spent ?? onSale.price);
     toast.success(t("store.purchaseCompleted"));
-    setPending(null);
+    setBought((now) => ({ by: userId, ids: [...(now.by === userId ? now.ids : []), open.id] }));
+    // The window stays: the crowd celebrates in your new ground, and it is one tap to play in it.
+    setOpen((now) => (now?.id === open.id ? { ...now, boughtAt: performance.now() } : now));
   };
-  const affordable = !pending || wallet == null || wallet.coins >= pending.price;
 
   return (
     <section id="stadiums" data-store-slot="stadiums" data-store-stadiums>
-      <div className="mb-6">
+      <div className="mb-4">
         <h3 className="text-[28px] uppercase text-white sm:text-[32px]" style={HEADER}>{t("store.stadiumsTitle")}</h3>
         <p className="mt-1.5 text-[13px] uppercase tracking-[0.04em] text-white/70 sm:text-[15px]" style={HEADER}>{t("store.stadiumsSubtitle")}</p>
       </div>
@@ -125,16 +148,18 @@ export function StadiumsStoreSection() {
           return (
             <SearchItem key={def.id} section="stadiums" itemKey={`stadium:${def.id}`}>
               <div
-                className={cn("relative flex flex-col overflow-hidden rounded-[20px] bg-store-card pb-3 [contain-intrinsic-size:auto_300px] [content-visibility:auto]", !has && product && afford.card)}
+                className={cn("relative flex flex-col overflow-hidden rounded-[20px] bg-store-card pb-2.5 [contain-intrinsic-size:auto_300px] [content-visibility:auto]", !has && product && afford.card)}
                 style={!has && product ? ({ ["--price" as string]: product.price } as CSSProperties) : undefined}
                 data-store-stadium={def.id}
               >
                 <RarityDot rarity={rarity} label={t(`store.rarity.${rarity}` as MessageKey)} className="ring-1 ring-black/30" />
-                <div className={cn("relative aspect-[400/240] w-full overflow-hidden", afford.art)}>
-                  <StadiumPicture id={def.id} title={name} />
-                </div>
-                <TileName name={name} country={def.country} className="mt-3 px-3 text-[13px] sm:text-[14px]" />
-                <div className={cn("mt-auto w-full px-3 pt-3", afford.price)}>
+                <button type="button" onClick={() => look(def.id)} aria-label={name} data-store-stadium-look={def.id}
+                  className={cn("group relative block aspect-[400/240] w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white", afford.art)}>
+                  <StadiumPicture id={def.id} />
+                  <span aria-hidden className="absolute bottom-2 end-2 flex items-center gap-1 rounded-full bg-black/70 px-2 py-1 font-poppins text-[11px] font-bold text-white"><Rotate3d className="size-3.5" />3D</span>
+                </button>
+                <TileName name={name} country={def.country} className="mt-2 px-2.5 text-[12px] sm:text-[13px]" />
+                <div className={cn("mt-auto w-full px-2.5 pt-2", afford.price)}>
                   {inUse ? (
                     <div className="flex h-10 items-center justify-center gap-1.5 rounded-[12px] bg-brand-green/15 text-[12px] font-bold uppercase text-brand-green-light">
                       <TickIcon />{t("cosmetics.equipped")}
@@ -145,7 +170,7 @@ export function StadiumsStoreSection() {
                       {t("cosmetics.equip")}
                     </button>
                   ) : product ? (
-                    <BuyButton price={product.price} coins={wallet?.coins} disabled={busy || !signedIn} onClick={() => { setNight(false); setPending({ id: def.id, slug: product.slug, price: product.price }); }}
+                    <BuyButton price={product.price} coins={wallet?.coins} disabled={busy || !signedIn} onClick={() => look(def.id)}
                       style={{ ...HEADER, ...BUY }} data-store-stadium-buy={def.id} label={name} />
                   ) : null}
                 </div>
@@ -155,38 +180,21 @@ export function StadiumsStoreSection() {
         })}
       </div>
       <PurchaseConfirmModal
-        open={!!pending}
+        open={!!open}
+        wide
         onClose={() => {
-          if (!busy) setPending(null);
+          if (!busy) setOpen(null);
         }}
         onConfirm={() => void confirm()}
-        isPending={busy}
-        name={pending ? stadiumName(pending.id, locale, catalogue[pending.id]) : ""}
-        price={pending ? pending.price.toLocaleString(locale) : ""}
+        isPending={busy || saving}
+        name={open ? stadiumName(open.id, locale, catalogue[open.id]) : ""}
+        price={onSale && !yours ? onSale.price.toLocaleString(locale) : ""}
+        confirmLabel={yours ? t(mine.equipped === open?.id ? "cosmetics.equipped" : "cosmetics.equip") : undefined}
         priceInCoins
-        preview={pending ? <StadiumPreview id={pending.id} night={night} onNight={setNight} /> : undefined}
+        preview={open ? <StadiumTour key={open.id} id={open.id} name={stadiumName(open.id, locale, catalogue[open.id])} partyAt={open.boughtAt} /> : undefined}
         affordable={affordable}
+        shortfall={onSale && !yours && wallet ? { coins: wallet.coins, price: onSale.price, slug: onSale.slug } : undefined}
       />
     </section>
-  );
-}
-
-/** The confirm window's preview: the stadium by day or by night (a small switch under it). */
-function StadiumPreview({ id, night, onNight }: { id: HomeStadiumId; night: boolean; onNight: (night: boolean) => void }) {
-  const { t } = useLocale();
-  return (
-    <div className="flex w-full flex-col items-center gap-2" data-stadium-preview={id}>
-      <div className="relative aspect-[400/240] w-full max-w-[320px] overflow-hidden rounded-[14px]">
-        <StadiumPicture id={id} night={night} animate={night} />
-      </div>
-      <div className="inline-flex rounded-full bg-white/[0.08] p-0.5" role="radiogroup" aria-label={t("store.stadiumsTitle")}>
-        {([false, true] as const).map((n) => (
-          <button key={String(n)} type="button" role="radio" aria-checked={night === n} onClick={() => onNight(n)} data-stadium-preview-time={n ? "night" : "day"}
-            className={cn("rounded-full px-3 py-1 text-[11px] font-bold uppercase transition-colors", night === n ? "bg-white text-surface-page" : "text-white/70 hover:text-white")}>
-            {t(n ? "store.stadiumNight" : "store.stadiumDay")}
-          </button>
-        ))}
-      </div>
-    </div>
   );
 }

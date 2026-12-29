@@ -1,5 +1,6 @@
 "use client";
 
+import { trackCustomiseOpened } from "@/lib/analytics/game-events";
 import { SEASON_3_ENABLED } from "@/lib/config";
 
 import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
@@ -308,7 +309,7 @@ export function ProfileSeason3({
       <div className="flex items-center gap-3 md:gap-7">
         <div className="relative flex w-[112px] shrink-0 flex-col items-center md:w-[150px]" data-profile-card>
           {isSelf ? (
-            <button type="button" onClick={() => setPickerOpen(true)} aria-label={t("profileScreen.changeAvatar")} className="group block rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+            <button type="button" onClick={() => { trackCustomiseOpened("profile"); setPickerOpen(true); }} aria-label={t("profileScreen.changeAvatar")} className="group block rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
               {rankCard}
             </button>
           ) : rankCard}
@@ -337,7 +338,7 @@ export function ProfileSeason3({
             {!isSelf && <PlayerKarma userId={player.id} />}
           </div>
           {isSelf && <RoadLevelLine className="mt-2.5" />}
-          <ProfilePins flair={flair} isSelf={isSelf} userId={player.id} onPinBadges={() => { setPickerTab("badges"); setPickerOpen(true); }} />
+          <ProfilePins flair={flair} isSelf={isSelf} userId={player.id} onPinBadges={() => { trackCustomiseOpened("profile"); setPickerTab("badges"); setPickerOpen(true); }} />
         </div>
       </div>
       </ProfileStadiumBackdrop>

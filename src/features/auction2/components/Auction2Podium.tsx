@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { SeatFriendButton } from '@/features/online-kit/SeatFriendButton';
 import { Crown, Trophy } from 'lucide-react';
@@ -10,6 +10,9 @@ import { poppins } from '@/features/auction/constants/auction.constants';
 import { randomBotAvatar } from '@/features/auction/data/botAvatars';
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from '@/features/zone-match/AvatarFullBody';
 import { celebratePose, idlePose, type ArmPose } from '@/features/zone-match/zoneMatch.fullBody';
+import { MOMENT_TIMING, hasMoment, pickMoment } from '@/features/zone-match/dark-arts/moments';
+import { MomentTheatre } from '@/features/zone-match/dark-arts/host/MomentTheatre';
+import { useSceneKit } from '@/features/zone-match/dark-arts/host/useSceneKit';
 import { seatOf } from '../logic';
 import type { Auction2FinishedPayload, Auction2Seat, Auction2State, Auction2Tournament } from '../types';
 import { ARMS_DOWN } from './AuctionRoom';
@@ -28,10 +31,10 @@ export function finalOrder(tournament: Auction2Tournament): string[] {
 }
 
 const STEP = [
-  { height: 'h-28 sm:h-36', face: 'from-[#f6d24a] to-[#a8780c]', text: 'text-[#4a3300]' },
-  { height: 'h-20 sm:h-24', face: 'from-[#e3e8ee] to-[#8792a0]', text: 'text-[#2c333c]' },
-  { height: 'h-14 sm:h-16', face: 'from-[#e0a070] to-[#8a4f24]', text: 'text-[#3d1f08]' },
-  { height: 'h-9 sm:h-10', face: 'from-[#4b5563] to-[#252b33]', text: 'text-white/70' },
+  { height: 'h-28 sideways:h-14 tall:sm:h-36', face: 'from-[#f6d24a] to-[#a8780c]', text: 'text-[#4a3300]' },
+  { height: 'h-20 sideways:h-10 tall:sm:h-24', face: 'from-[#e3e8ee] to-[#8792a0]', text: 'text-[#2c333c]' },
+  { height: 'h-14 sideways:h-8 tall:sm:h-16', face: 'from-[#e0a070] to-[#8a4f24]', text: 'text-[#3d1f08]' },
+  { height: 'h-9 sideways:h-6 tall:sm:h-10', face: 'from-[#4b5563] to-[#252b33]', text: 'text-white/70' },
 ];
 /** Left to right on the stage: second, champion, third, fourth. */
 const STAGE_ORDER = [1, 0, 2, 3];
@@ -70,6 +73,11 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
       ?? (seat.seatId === selfSeatId ? selfCustomization ?? null : null)
       ?? randomBotAvatar(seat.seatId)
   ));
+  // The champion's celebration comes first, at the expense of whoever finished second; then the podium stands as it always did.
+  const kit = useSceneKit(!still && hasMoment([seats[0]?.moments], 'auctionTitle'));
+  const art = kit && seats[1] ? pickMoment(seats[0].moments, 'auctionTitle', state.matchId) : null;
+  const [celebrated, setCelebrated] = useState(false);
+  const manager = (rank: number) => ({ name: seats[rank].displayName, look: looks[rank], color: colorOfSeat(state, seats[rank].seatId) });
   const els = useRef<(FullBodyEls | null)[]>([]);
   const onPodium = podiumPlaces(seats.length);
   const forfeitedOf = (seatId: string) => state.rankings?.find((ranking) => ranking.seatId === seatId)?.forfeited ?? false;
@@ -110,7 +118,16 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
   }, [still]);
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-brand-yellow/40 bg-gradient-to-b from-[#3a2f08] via-[#16190f] to-black/60 px-2 pt-6 sm:px-6" style={poppins}>
+    <section className="relative overflow-hidden rounded-3xl border border-brand-yellow/40 bg-gradient-to-b from-[#3a2f08] via-[#16190f] to-black/60 px-2 pt-6 sideways:pt-2 sm:px-6" style={poppins}>
+      {kit && art && !celebrated && (
+        <MomentTheatre
+          kit={kit}
+          className="absolute inset-0 z-20"
+          colors={{ you: [manager(0).color, '#FFD84D'], them: [manager(1).color, '#FFFFFF'] }}
+          play={{ key: state.matchId, art, scorer: manager(0), victim: manager(1), dir: 1, ...MOMENT_TIMING.auctionTitle }}
+          onDone={() => setCelebrated(true)}
+        />
+      )}
       {/* The lights on the champion. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-full bg-[radial-gradient(ellipse_55%_70%_at_50%_30%,rgba(255,216,77,0.35),transparent_70%)]" aria-hidden="true" />
       {!still && (
@@ -128,12 +145,12 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
       )}
 
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="relative flex flex-col items-center gap-0.5 text-center">
-        <Trophy className="size-9 text-brand-yellow sm:size-11" aria-hidden="true" />
+        <Trophy className="size-9 text-brand-yellow sideways:hidden tall:sm:size-11" aria-hidden="true" />
         <p className="text-[11px] uppercase tracking-[0.25em] text-brand-yellow">{t('auction2.champion')}</p>
-        <p className="max-w-full truncate text-3xl text-white sm:text-4xl">{seats[0]?.displayName}</p>
+        <p className="max-w-full truncate text-3xl text-white sideways:text-xl tall:sm:text-4xl">{seats[0]?.displayName}</p>
       </motion.div>
 
-      <ol className="relative mx-auto mt-3 flex max-w-2xl items-end justify-center gap-1 sm:gap-3">
+      <ol className="relative mx-auto mt-3 flex max-w-2xl items-end sideways:mt-0 justify-center gap-1 sm:gap-3">
         {STAGE_ORDER.filter((rank) => rank < onPodium).map((rank) => {
           const seat = seats[rank];
           const step = STEP[rank];
@@ -150,8 +167,8 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
               style={{ order: STAGE_ORDER.indexOf(rank) }}
               aria-label={`${rank + 1}. ${seat.displayName}`}
             >
-              {rank === 0 && <Crown className="mb-[-6px] size-7 text-brand-yellow drop-shadow-[0_0_10px_rgba(255,216,77,0.9)] sm:size-9" aria-hidden="true" />}
-              <div className={`${rank === 0 ? 'w-[88%] sm:w-40' : 'w-[72%] sm:w-28'} ${forfeited ? 'opacity-40 grayscale' : ''}`}>
+              {rank === 0 && <Crown className="mb-[-6px] size-7 text-brand-yellow drop-shadow-[0_0_10px_rgba(255,216,77,0.9)] sideways:size-5 tall:sm:size-9" aria-hidden="true" />}
+              <div className={`${rank === 0 ? 'w-[88%] sideways:w-20 tall:sm:w-40' : 'w-[72%] sideways:w-14 tall:sm:w-28'} ${forfeited ? 'opacity-40 grayscale' : ''}`}>
                 <AvatarFullBody
                   customization={looks[rank]}
                   seed={rank}
@@ -160,9 +177,9 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
                 />
               </div>
               <div className={`flex w-full flex-col items-center justify-start rounded-t-xl bg-gradient-to-b pt-1.5 shadow-[inset_0_2px_0_rgba(255,255,255,0.35)] ${step.height} ${step.face}`}>
-                <span className={`text-2xl leading-none tabular-nums sm:text-4xl ${step.text}`}>{rank + 1}</span>
+                <span className={`text-2xl leading-none tabular-nums sideways:text-lg tall:sm:text-4xl ${step.text}`}>{rank + 1}</span>
               </div>
-              <div className="@container flex w-full flex-col items-center gap-1 pb-4 pt-2">
+              <div className="@container flex w-full flex-col items-center gap-1 pb-4 pt-2 sideways:pb-2 sideways:pt-1">
                 <p className={`flex max-w-full items-center gap-1.5 text-xs sm:text-sm ${mine ? 'text-brand-yellow' : 'text-white'}`}>
                   <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: colorOfSeat(state, seat.seatId) }} aria-hidden="true" />
                   <span className="truncate">{seat.displayName}</span>

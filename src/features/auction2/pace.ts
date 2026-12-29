@@ -1,3 +1,4 @@
+import { EMOTE_TEXT } from '@/features/emotes/emotes';
 import type { MessageKey } from '@/lib/i18n/messages';
 import type { Auction2Footballer, Auction2Lot, Auction2ReactionKind, Auction2Seat, Auction2State } from './types';
 
@@ -144,9 +145,9 @@ export function refusalLine(error: { code: string; meta?: Record<string, unknown
 // ── Reactions ────────────────────────────────────────────────────────────────
 
 /** The faces are pictures the whole world reads; the calls are words, in the manager's own language. */
-export const REACTION_FACE: Record<Auction2ReactionKind, string | null> = { applause: '👏', laugh: '😂', shock: '😱', overpaid: null, steal: null };
+export const REACTION_FACE: Partial<Record<Auction2ReactionKind, string>> = { applause: '👏', laugh: '😂', shock: '😱' };
 export const REACTION_LABEL: Record<Auction2ReactionKind, MessageKey> = {
-  applause: 'auction2.reactApplause', laugh: 'auction2.reactLaugh', shock: 'auction2.reactShock', overpaid: 'auction2.reactOverpaid', steal: 'auction2.reactSteal',
+  applause: 'auction2.reactApplause', laugh: 'auction2.reactLaugh', shock: 'auction2.reactShock', overpaid: 'auction2.reactOverpaid', steal: 'auction2.reactSteal', ...EMOTE_TEXT,
 };
 
 // ── First-time one-liners ────────────────────────────────────────────────────

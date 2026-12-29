@@ -549,7 +549,7 @@ function Stands({ tier, teams, base, sides }: { tier: Exclude<StageTier, '2d'>; 
   const [lamps] = useState(() => () => 0.9);
   if (!spec.crowd) return <LiteStands teams={teams} tifo={tifoFn} />;
   if (!base) return null;
-  return <Stadium3D scene={base} clock={clock} teams={teams} sides={sideFn} hideNear exterior={spec.exterior} exteriorOptions={EXTERIOR} glow={lamps} />;
+  return <Stadium3D scene={base} clock={clock} teams={teams} sides={sideFn} hideNear exterior={spec.exterior} exteriorOptions={EXTERIOR} glow={lamps} sponsors="tic-tac-toe" />;
 }
 
 const EXTERIOR = { skyRadius: 150, cull: 'near', beams: 0.45, pool: 0.25 } as const;

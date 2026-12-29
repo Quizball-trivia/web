@@ -26,6 +26,9 @@ import { useWebGL } from '../zoneMatch3d.webgl';
 import { useCanvasDpr } from '@/features/stadium/canvasFrameBudget';
 import { fill } from '../zoneMatch.copy';
 import { useZoneCopy } from '../useZoneCopy';
+import { SponsorQueueLine } from '@/features/ads/sponsors/SponsorCards';
+import { useHomeGround } from '../useHomeGround';
+import type { GroundKit } from '@/features/stadium/ground/kit';
 
 /** In the room's showdown (SHOWDOWN_MS) the VS pops with the flip (≈0.1 s in), so both cards and the VS hold ≥ 2.5 s. */
 const VS_AFTER_FLIP_MS = 100;
@@ -137,8 +140,14 @@ function drawScreen(ctx: CanvasRenderingContext2D, show: ScreenShow) {
   for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 1);
 }
 
+/** The board's size at your own ground, whose stands should show. */
+const HUNG = 0.74;
+const BOARD_H = 7.9;
+const boardTop = (at: GroundKit['screen']) => at.y + (at.hangs ? 0 : HUNG * BOARD_H);
+/** How far down the screen its top edge sits. */
+const BOARD_TOP = 0.17;
 /** The video board over the far stand: a dark housing with depth, its LED face, a light strip underneath. */
-function BigScreen({ show }: { show: ScreenShow }) {
+function BigScreen({ show, at }: { show: ScreenShow; /** Your own ground hangs it from its roof, smaller. */ at?: GroundKit['screen'] }) {
   const key = JSON.stringify(show);
   const texture = useMemo(() => {
     const c = document.createElement('canvas');
@@ -152,7 +161,7 @@ function BigScreen({ show }: { show: ScreenShow }) {
   }, [key]);
   useEffect(() => () => texture.dispose(), [texture]);
   return (
-    <group position={[0, 13, -27]}>
+    <group position={at ? [0, boardTop(at) - (HUNG * BOARD_H) / 2, at.z] : [0, 13, -27]} scale={at ? HUNG : 1}>
       <mesh position={[0, 0, -0.5]}>
         <boxGeometry args={[27.4, 7.9, 0.9]} />
         <meshStandardMaterial color="#141a2a" metalness={0.55} roughness={0.45} />
@@ -176,8 +185,10 @@ const crowdFill = (s: number) => 0.06 + 0.94 * (1 - Math.exp(-Math.max(0, s) / 7
 const LIGHT = { search: { sky: 0.95, sun: 0.95, crowd: 0.95 }, found: { sky: 1.2, sun: 1.8, crowd: 1 } };
 const FLARE = 0.6;
 
-function Lights({ live }: { live: React.RefObject<Live> }) {
-  const search = LIGHT.search;
+function Lights({ live, kit }: { live: React.RefObject<Live>; kit: GroundKit | null }) {
+  // Your own ground is lit as in its matches; it flares up all the same.
+  const search = kit ? { sky: kit.light.hemi[2] * 0.9, sun: kit.light.sun[1] * 0.85 } : LIGHT.search;
+  const lit = kit ? { sky: kit.light.hemi[2], sun: kit.light.sun[1] } : LIGHT.found;
   const sky = useRef<THREE.HemisphereLight>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
   useFrame(({ clock }) => {
@@ -185,24 +196,40 @@ function Lights({ live }: { live: React.RefObject<Live> }) {
     const d = found === null ? -1 : clock.elapsedTime - found;
     const up = THREE.MathUtils.smoothstep(d, 0, 0.35);
     const flare = d < 0 ? 0 : Math.sin(Math.PI * Math.min(1, d / 0.9)) ** 2 * FLARE;
-    if (sky.current) sky.current.intensity = THREE.MathUtils.lerp(search.sky, LIGHT.found.sky, up) * (1 + flare * 0.5);
-    if (sun.current) sun.current.intensity = THREE.MathUtils.lerp(search.sun, LIGHT.found.sun, up) * (1 + flare);
+    if (sky.current) sky.current.intensity = THREE.MathUtils.lerp(search.sky, lit.sky, up) * (1 + flare * 0.5);
+    if (sun.current) sun.current.intensity = THREE.MathUtils.lerp(search.sun, lit.sun, up) * (1 + flare);
   });
   return (
     <>
       {/* Cool night sky over warm floodlights. */}
-      <hemisphereLight ref={sky} args={['#a9bcff', '#123a1c', search.sky]} />
-      <directionalLight ref={sun} position={[20, 40, 25]} color="#fff0d8" intensity={search.sun} />
+      <hemisphereLight ref={sky} args={kit ? [kit.light.hemi[0], kit.light.hemi[1], search.sky] : ['#a9bcff', '#123a1c', search.sky]} />
+      <directionalLight ref={sun} position={kit ? kit.light.sun[2] : [20, 40, 25]} color={kit ? kit.light.sun[0] : '#fff0d8'} intensity={search.sun} />
+      {kit && <directionalLight intensity={kit.light.fill} position={[-20, 24, -18]} />}
     </>
   );
 }
 
 /** The stadium stands still (owner 2026-12-21, look A): the camera faces the big screen; found, it swoops in. */
-function Camera({ live, phone }: { live: React.RefObject<Live>; phone: boolean }) {
+function Camera({ live, phone, board }: { live: React.RefObject<Live>; phone: boolean; /** Your own ground's big screen: the camera tilts until its top edge sits under the header, stands and pitch below. */ board?: { top: number; z: number } }) {
   useFrame(({ camera, clock }) => {
     const t = clock.elapsedTime;
     const found = live.current.found;
     const swoop = found === null ? 0 : THREE.MathUtils.smootherstep(Math.min(1, (t - found) / 1.6), 0, 1);
+    const lens = camera as THREE.PerspectiveCamera;
+    const fov = board ? (phone ? 62 : 52) : 42;
+    if (lens.fov !== fov) {
+      lens.fov = fov;
+      lens.updateProjectionMatrix();
+    }
+    if (board) {
+      const from = [phone ? 11 : 9.5, 36];
+      const to = [6.5, phone ? 25 : 22];
+      camera.position.set(0, THREE.MathUtils.lerp(from[0], to[0], swoop), THREE.MathUtils.lerp(from[1], to[1], swoop));
+      const up = Math.atan2(board.top - camera.position.y, camera.position.z - board.z) - Math.atan((1 - 2 * BOARD_TOP) * Math.tan(THREE.MathUtils.degToRad(fov / 2)));
+      // A phone has room to keep the screen in sight; on a laptop it leaves behind the header.
+      camera.rotation.set(THREE.MathUtils.lerp(THREE.MathUtils.clamp(up, -0.16, 0.12), phone ? THREE.MathUtils.clamp(up, -0.16, 0.14) : 0.02, swoop), 0, 0);
+      return;
+    }
     // Phones (portrait) stand further back so the big screen and the stands fit across.
     const r = THREE.MathUtils.lerp(phone ? 58 : 38, phone ? 26 : 18, swoop);
     camera.position.set(0, THREE.MathUtils.lerp(phone ? 16 : 13, 6, swoop), r);
@@ -239,6 +266,9 @@ export function SearchStadium3D({
   const seconds = useSearchSeconds(startedAt, !hidden);
   // Without WebGL the gradient stands in for the stadium (the cards and controls stay).
   const webgl = useWebGL();
+  // The stadium you play in at home (undefined: on its way, the night sky shows).
+  const kit = useHomeGround();
+  const board = useMemo(() => (kit ? { top: boardTop(kit.screen), z: kit.screen.z } : undefined), [kit]);
   const dpr = useCanvasDpr();
   const live = useRef<Live>({ found: null });
   const [clock] = useState(() => () => performance.now() / 1000);
@@ -287,7 +317,8 @@ export function SearchStadium3D({
   }, [lit]);
   const [brightness] = useState(() => () => litRef.current);
   // One crowd scene throughout: the card-mosaic "VS <name>" read as noise at this size (owner), so the fans stay fans.
-  const scene = findScene('scarf-twirl');
+  // At your own ground no scarves: its stands spell their words.
+  const scene = findScene(kit ? 'idle' : 'scarf-twirl');
   // The stands fill up while you wait (most of it in the first 15 s); found, everyone's in.
   // Read through refs: the canvas (and this callback) outlive a change of search (the warm stadium becomes the search).
   const timing = useRef({ startedAt, hidden });
@@ -306,18 +337,19 @@ export function SearchStadium3D({
   return (
     <div ref={boxRef} className={cn('overflow-hidden bg-[#0b1430] font-poppins text-white', hidden ? 'pointer-events-none invisible fixed inset-0 -z-10' : 'relative h-dvh')}
       style={{ background: SCENE_BACKDROP }} aria-hidden={hidden || undefined} data-zm-scene={hidden ? undefined : opponent ? 'reveal' : reveal ? 'gate' : 'search'}>
-      {webgl !== false && (
-      <Canvas camera={{ position: [0, 16, 44], fov: 42, near: 0.1, far: 400 }} gl={{ antialias: true }} dpr={dpr} frameloop={hidden ? 'demand' : 'always'}>
+      {webgl !== false && kit !== undefined && (
+      <Canvas key={kit?.ground.id ?? 'plain'} camera={{ position: [0, 16, 44], fov: 42, near: 0.1, far: 400 }} gl={{ antialias: true }} dpr={dpr} frameloop={hidden ? 'demand' : 'always'}>
         <ClockTap elapsedRef={elapsed} />
         {still !== undefined ? <FirstFrame onPainted={() => setPainted(true)} /> : reveal ? <StillTap /> : null}
-        <color attach="background" args={['#0b1430']} />
+        <color attach="background" args={[kit ? kit.light.sky : '#0b1430']} />
         {/* A night haze: the far stand a touch softer than the near pitch. */}
-        <fog attach="fog" args={['#1a2442', 55, 190]} />
-        <Lights live={live} />
-        <StadiumPitch />
-        <Stadium3D scene={scene} text="" clock={clock} brightness={brightness} fill={crowd} exterior glow={glow} cutaway />
-        <BigScreen show={opponent || reveal ? { kind: 'pair', left: self.name, right: opponent?.name ?? '???' } : { kind: 'search', label: fill(c.search.screenSearching, { clock: '' }).trim(), clock: clockText(seconds), seconds }} />
-        <Camera live={live} phone={phone} />
+        <fog attach="fog" args={kit ? kit.light.fog : ['#1a2442', 55, 190]} />
+        <Lights live={live} kit={kit} />
+        {kit ? <kit.Field ground={kit.ground} tone={1} /> : <StadiumPitch />}
+        <Stadium3D scene={scene} text="" clock={clock} brightness={brightness} fill={crowd} exterior glow={glow} cutaway={!kit} hideNear={!!kit} kit={kit} exteriorOptions={kit ? HOME_EXTERIOR : undefined} score={false} sponsors="search" />
+        {/* Found, the swoop takes your ground's screen up behind the header; the names stand under the players. */}
+        {!(kit && versus && !phone) && <BigScreen at={kit?.screen} show={opponent || reveal ? { kind: 'pair', left: self.name, right: opponent?.name ?? '???' } : { kind: 'search', label: fill(c.search.screenSearching, { clock: '' }).trim(), clock: clockText(seconds), seconds }} />}
+        <Camera live={live} phone={phone} board={board} />
       </Canvas>
       )}
       {!hidden && (
@@ -331,7 +363,8 @@ export function SearchStadium3D({
       <div className={cn('pointer-events-none absolute inset-x-0 text-center', phone ? 'top-[max(14px,env(safe-area-inset-top))] px-4' : 'top-6')}>
         <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-brand-yellow sm:text-xs">{c.search.eyebrow}</p>
         <h1 className={cn('mt-1 font-black uppercase drop-shadow-lg', phone ? 'text-xl' : 'text-3xl')}>{opponent || reveal ? c.search.found : c.search.finding}</h1>
-        {phone && !opponent && !reveal && <p className="mt-0.5 font-mono text-sm text-white/80">{clockText(seconds)}</p>}
+        {phone && !kit && !opponent && !reveal && <p className="mt-0.5 font-mono text-sm text-white/80">{clockText(seconds)}</p>}
+        {!opponent && !reveal && <SponsorQueueLine className={phone ? undefined : 'absolute left-6 top-0 mt-0'} />}
       </div>
       {/* The found moment's light burst, behind the cards. */}
       <AnimatePresence>
@@ -420,6 +453,7 @@ export function StadiumVersus({ self, opponent }: { self: FutSeat; opponent: Fut
   return <SearchStadium3D self={self} deck={[]} startedAt={startedAt} opponent={shown} onCancel={NOOP} reveal />;
 }
 
+const HOME_EXTERIOR = { skyRadius: 160, beams: 0.5, pool: 0.25 } as const;
 const NOOP = () => {};
 const NO_SLOTS: null[] = [null, null, null];
 /** The cards' flight to the VS. */

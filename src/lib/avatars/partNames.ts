@@ -1,10 +1,12 @@
 import type { MessageKey } from "@/lib/i18n/messages";
+import { FAN_JERSEY_NAME_KEYS } from "./fanJerseys";
 
 // Maps an avatar part's English `name` to its i18n key. Only descriptive parts
 // (skin tones, colours, basics, accessory types) are translated; player/team
 // jerseys are proper nouns and intentionally absent so they fall through to the
 // raw name. Shared by the store and the avatar picker so both translate alike.
 const PART_NAME_KEY_MAP: Record<string, MessageKey> = {
+  ...FAN_JERSEY_NAME_KEYS,
   "Retro Playmaker Home": "wlRewards.jerseyHome",
   "Retro Playmaker Away": "wlRewards.jerseyAway",
   "Retro Playmaker Training": "wlRewards.jerseyTraining",

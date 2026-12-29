@@ -153,7 +153,7 @@ export function PenaltyHUD({
 
       <div className="flex items-center justify-between gap-1 px-12 sm:gap-3 sm:px-3">
         <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-3">
-          {renderAvatar ? renderAvatar('player') : <MatchHudAvatar customization={playerAvatarCustomization} side="player" rankPoints={playerRankPoints} />}
+          {renderAvatar ? <div className="shrink-0" data-hud-figure="player" data-score-beside>{renderAvatar('player')}</div> : <MatchHudAvatar customization={playerAvatarCustomization} side="player" rankPoints={playerRankPoints} />}
           <div className="min-w-0">
             <div className="hidden truncate text-xs font-bold text-white/85 sm:block">{playerName}</div>
             <div className="text-2xl font-black leading-6 tabular-nums text-white sm:text-3xl sm:leading-7">{penaltyPlayerScore}</div>
@@ -198,7 +198,7 @@ export function PenaltyHUD({
               {opponentPoints} {t('possession.pointsLabel')}
             </div>
           </div>
-          {renderAvatar ? renderAvatar('opponent') : <MatchHudAvatar customization={opponentAvatarCustomization} side="opponent" rankPoints={opponentRankPoints} />}
+          {renderAvatar ? <div className="shrink-0" data-hud-figure="opponent" data-score-beside>{renderAvatar('opponent')}</div> : <MatchHudAvatar customization={opponentAvatarCustomization} side="opponent" rankPoints={opponentRankPoints} />}
         </div>
       </div>
       {/* Penalty score pips */}

@@ -1,5 +1,6 @@
 "use client";
 
+import { markStoreSource } from "@/lib/analytics/storeSource";
 import { useId } from "react";
 import Link from "next/link";
 import { Check, Loader2, Lock, X } from "lucide-react";
@@ -266,6 +267,7 @@ export function AnimationTab({
       {anyForSale && (
         <Link
           href="/store#card-animations"
+          onClick={() => markStoreSource("customise")}
           className="inline-block font-poppins text-[12px] font-semibold text-white/65 underline decoration-white/30 underline-offset-2 transition-colors hover:text-white hover:decoration-white focus-visible:text-white focus-visible:decoration-white focus-visible:outline-none"
           data-card-anim-store
         >

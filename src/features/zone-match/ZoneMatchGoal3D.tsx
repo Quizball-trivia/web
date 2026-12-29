@@ -18,10 +18,16 @@ type Props = {
   ball: () => THREE.Vector3;
   /** Time scale (the lab's slow motion and pause). */
   rate?: () => number;
+  /** The home ground's net colours (white without). */
+  net?: string[];
 };
 
-export function ClothGoal({ position, rotation, ball, rate }: Props) {
-  const [net] = useState(() => new GoalNet());
+export function ClothGoal({ position, rotation, ball, rate, net: colors }: Props) {
+  const [net] = useState(() => {
+    const made = new GoalNet();
+    if (colors) made.paint(colors);
+    return made;
+  });
   const [texture] = useState(() => makeNetTexture());
   const frame = useRef<THREE.Group>(null);
   const local = useMemo(() => new THREE.Vector3(), []);
@@ -68,7 +74,7 @@ export function ClothGoal({ position, rotation, ball, rate }: Props) {
         <meshStandardMaterial color="#83999d" roughness={0.5} />
       </mesh>
       <mesh geometry={net.geometry} renderOrder={2}>
-        <meshStandardMaterial map={texture} color="#eef5f3" transparent alphaTest={0.08} side={THREE.DoubleSide} roughness={0.9} depthWrite={false} />
+        <meshStandardMaterial map={texture} color={colors ? '#ffffff' : '#eef5f3'} vertexColors={!!colors} transparent alphaTest={0.08} side={THREE.DoubleSide} roughness={0.9} depthWrite={false} />
       </mesh>
     </group>
   );

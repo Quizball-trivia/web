@@ -155,6 +155,8 @@ export interface StageItemsPayload {
   ball?: string;
   celebration?: string;
   tifo?: string;
+  /** What they play at each moment (features/zone-match/dark-arts/moments). */
+  moments?: Record<string, string[]>;
 }
 
 export interface OpponentInfo {
@@ -1359,6 +1361,8 @@ export interface FootballGridMatchFoundPayload {
     guestsChecked?: boolean;
     canChallenge: boolean;
   };
+  /** What the player himself plays when he takes a square, his rival misses or he wins the board (absent: none). */
+  moments?: Record<string, string[]>;
   serverNow: string;
 }
 
@@ -2142,6 +2146,9 @@ export interface ClientToServerEvents {
   'room:search_sync': () => void;
   'rank:preview_get': (data: { source: 'room' | 'grid'; matchId: string }) => void;
   'rank:result_get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
+  /** The emotes the player may send in this ranked match: answered with match:emotes. */
+  'match:emotes_get': (data: { source: 'room' | 'grid'; matchId: string }) => void;
+  'match:emote_send': (data: { source: 'room' | 'grid'; matchId: string; kind: import('@/features/emotes/emotes').MatchEmote }) => void;
   'karma:get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
   'karma:vote_start': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
   'karma:vote': (data: { source: 'room' | 'grid' | 'auction'; matchId: string; yes: boolean }) => void;
@@ -2274,6 +2281,22 @@ export interface WlPhaseEventPayload extends WlEventBase {
   to?: string;
   game_index?: number;
   evicted_user_ids?: string[];
+  /** The standings again, after points that came once their question was over (Sky Shot's background check). */
+  board?: WlBoardRow[];
+}
+
+/** To one player: what became of a show answer that was checked in the background. */
+export interface WlSkyLatePayload {
+  tournamentId: string;
+  attempt_id: string;
+  typed: string;
+  result: 'right' | 'wrong' | 'unsure';
+  /** What the answer is worth, and how much of it is new (a better answer may have been counted already). */
+  points: number;
+  added: number;
+  elapsedMs: number;
+  answer_id?: string;
+  sky?: { name: Record<string, string>; tier: number };
 }
 
 export interface WlDispatchEventPayload extends WlEventBase {
@@ -2390,8 +2413,8 @@ export type WlAnswerAck =
   /** carry: money-drop only — the amount that survived this question. */
   /** answer_id: the option the server accepted (one-tap kinds), which a retry or second tab may not have tapped. */
   | { accepted: true; correct: boolean; points: number; elapsedMs: number; carry?: number; answer_id?: string; correct_id?: string; sky?: { name: Record<string, string>; tier: number } }
-  /** wrong / unsure (the live check could not confirm it) / locked: Sky Shot only — type again once lock_ms has passed. */
-  | { accepted: false; reason: 'closed' | 'not_participant' | 'duplicate' | 'unknown_attempt' | 'invalid' | 'wrong' | 'unsure' | 'locked'; lock_ms?: number };
+  /** wrong / unsure (the live check could not confirm it) / later (still being checked: `wl:sky_late` follows) / locked: Sky Shot only — type again once lock_ms has passed. */
+  | { accepted: false; reason: 'closed' | 'not_participant' | 'duplicate' | 'unknown_attempt' | 'invalid' | 'wrong' | 'unsure' | 'later' | 'locked'; lock_ms?: number };
 
 /** A typed Tic Tac Toe answer is being live-checked. `typed` is null for a rival who may not see wrong answers. */
 export interface GridCheckingPayload {
@@ -2418,6 +2441,7 @@ export interface ServerToClientEvents {
   'wl:game_result': (data: WlGameResultEventPayload) => void;
   'wl:final_result': (data: WlFinalResultEventPayload) => void;
   'wl:cancellation': (data: WlCancellationEventPayload) => void;
+  'wl:sky_late': (data: WlSkyLatePayload) => void;
   'presence:online_count': (data: PresenceOnlineCountPayload) => void;
   'notification:new': (data: NotificationPayload) => void;
   'notification:unread_count': (data: NotificationUnreadCountPayload) => void;
@@ -2467,6 +2491,8 @@ export interface ServerToClientEvents {
   'auction2:patch': (data: import('@/features/auction2/types').Auction2PatchPayload) => void;
   'auction2:finished': (data: import('@/features/auction2/types').Auction2FinishedPayload) => void;
   'auction2:reaction': (data: import('@/features/auction2/types').Auction2ReactionPayload) => void;
+  /** A Toxic Cards emote at the table, under a name pages from before them do not listen to. */
+  'auction2:emote': (data: import('@/features/auction2/types').Auction2ReactionPayload) => void;
   'auction2:error': (data: AuctionErrorPayload) => void;
   'auction:search_start': (data: AuctionSearchStartedPayload) => void;
   'auction:search_status': (data: AuctionSearchStatusPayload) => void;
@@ -2512,6 +2538,9 @@ export interface ServerToClientEvents {
   'room:search_state': (data: RoomSearchStatePayload) => void;
   'rank:preview': (data: RankPreviewPayload) => void;
   'rank:result': (data: RankResultPayload) => void;
+  'match:emotes': (data: { source: 'room' | 'grid'; matchId: string; owned: string[] }) => void;
+  /** One player's emote, sent to both (the sender included). */
+  'match:emote': (data: { source: 'room' | 'grid'; matchId: string; userId: string; kind: string; at: string }) => void;
   'karma:state': (data: KarmaStatePayload) => void;
   /** A vote moved: ask again. */
   'karma:changed': () => void;

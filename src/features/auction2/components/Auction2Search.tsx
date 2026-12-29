@@ -272,7 +272,7 @@ export function Auction2Search({
     if (!el) return;
     const observer = new ResizeObserver(([entry]) => {
       frame.current = { width: entry.contentRect.width, height: entry.contentRect.height };
-      setPhone(entry.contentRect.width <= 640);
+      setPhone(entry.contentRect.width < 640);
     });
     observer.observe(el);
     return () => observer.disconnect();

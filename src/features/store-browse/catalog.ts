@@ -363,7 +363,7 @@ export function buildCatalog({ products, owned, t, flair, c, partName }: BuildIn
     push({
       slot: "coins",
       id: chest.slug,
-      name: t(chest.tier === "starter_kit" ? "store.rm.starterKit" : "store.rm.seasonSet"),
+      name: t(chest.tier === "starter_kit" ? "store.rm.starterKit" : chest.tier === "season_set" ? "store.rm.seasonSet" : "store.rm.fanKit"),
       rarity: null,
       acquire: "cash",
       price: null,

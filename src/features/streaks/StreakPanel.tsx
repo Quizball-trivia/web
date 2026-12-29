@@ -4,6 +4,7 @@ import { nativeStore, useDeviceStore, buyNative } from "@/features/store/nativeB
 import { useEffect, useState } from "react";
 import { Snowflake } from "lucide-react";
 import { toast } from "sonner";
+import { trackCheckout } from "@/lib/analytics/game-events";
 import { useLocale } from "@/contexts/LocaleContext";
 import { formatUsd, startRealMoneyCheckout, useRealMoneyOffers } from "@/features/store/coins/realMoney";
 import { useAuthStore } from "@/stores/auth.store";
@@ -53,7 +54,9 @@ export function StreakPanel({ streak, coins, openFreeze = false, demo = false }:
         return;
       }
       const { url } = await startRealMoneyCheckout({ productSlug: pack.slug, quoteHash: pack.quoteHash, standard: true, locale, expectedUser: viewer });
-      if (useAuthStore.getState().user?.id === viewer) window.location.assign(url);
+      if (useAuthStore.getState().user?.id !== viewer) return;
+      trackCheckout("started", pack.slug, pack.quote.priceCents);
+      window.location.assign(url);
     } catch {
       toast.error(tr("store.rm.startFailed"));
     } finally {

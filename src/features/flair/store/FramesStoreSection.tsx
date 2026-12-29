@@ -6,6 +6,7 @@
  * Hidden while the server says items are off. The store search shows and hides each card (`SearchItem`).
  */
 
+import { trackCoinItemOpened, trackItemPurchased } from "@/lib/analytics/game-events";
 import { useLocalCosmetic } from "@/features/store/useLocalCosmetic";
 import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
@@ -115,6 +116,7 @@ export function FramesStoreSection() {
       if (result.reason !== "insufficient_coins") setPending(null);
       return;
     }
+    trackItemPurchased(pending.slug, pending.slug, result.spent ?? pending.price);
     toast.success(t("store.purchaseCompleted"));
     setPending(null);
   };
@@ -164,7 +166,10 @@ export function FramesStoreSection() {
                     {copy.ui.equip}
                   </button>
                 ) : product ? (
-                  <BuyButton price={product.price} coins={wallet?.coins} disabled={busy || !signedIn} onClick={() => setPending({ def, slug: product.slug, price: product.price })}
+                  <BuyButton price={product.price} coins={wallet?.coins} disabled={busy || !signedIn} onClick={() => {
+                      trackCoinItemOpened(product.slug, product.price, wallet?.coins);
+                      setPending({ def, slug: product.slug, price: product.price });
+                    }}
                     style={{ ...HEADER, ...BUY }} data-store-frame-buy={def.id} label={words.name} />
                 ) : null}
               </div>
@@ -174,7 +179,7 @@ export function FramesStoreSection() {
         })}
       </div>
       <PurchaseConfirmModal
-        open={!!pending}
+        open={!!pending && !owned.has(pending.def.id)}
         onClose={() => {
           if (!busy) setPending(null);
         }}
@@ -185,6 +190,7 @@ export function FramesStoreSection() {
         priceInCoins
         preview={pending ? preview(pending.def, "w-[150px]") : undefined}
         affordable={affordable}
+        shortfall={pending && wallet ? { coins: wallet.coins, price: pending.price, slug: pending.slug } : undefined}
       />
     </section>
   );

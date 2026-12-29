@@ -11,6 +11,8 @@ import { buildSeason3Cards } from "../season3Cards";
 
 const session = vi.hoisted(() => ({ user: null as { id: string } | null, get status() { return this.user ? "authenticated" : "anonymous"; } }));
 vi.mock("@/stores/auth.store", () => ({ useAuthStore: (select: (s: typeof session) => unknown) => select(session) }));
+const router = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("@/lib/config", async (original) => ({ ...(await original<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string, values?: { title?: string; count?: number }) => key === "playSeason3.longshotTitle" ? `The Daily ${values?.title}` : key === "playSeason3.streak" ? `${key}:${values?.count}` : key }) }));
 vi.mock("../BandsPlay", () => ({ useRoomEntry: () => ({ code: "" }) }));
@@ -126,7 +128,7 @@ it("shows placement progress on the ranked cards until the rank is there", () =>
   expect(card("auction")).toHaveTextContent("profileCollection.playStats.minutes");
 });
 
-it("sorts ranked cards and the library by weekly players only, whatever was pinned", () => {
+it("keeps the ranked cards in their fixed places and sorts the library by weekly players, whatever was pinned", () => {
   session.user = null;
   const cards = buildSeason3Cards({
     online: [
@@ -153,7 +155,8 @@ it("sorts ranked cards and the library by weekly players only, whatever was pinn
   }
   expect(container.querySelector("[aria-pressed]")).toBeNull();
   const slugs = () => Array.from(container.querySelectorAll<HTMLElement>('[data-play-card]:not([data-play-card="friendly"])'), el => el.dataset.playCard);
-  expect(slugs()).toEqual(["auction", "match", "mini-football-grid", "football-horserace", "football-treble"]);
+  // Auction has the most players this week and still comes third: a ranked card does not move.
+  expect(slugs()).toEqual(["match", "mini-football-grid", "auction", "football-horserace", "football-treble"]);
   for (const slug of ["match", "mini-football-grid"]) {
     expect(container.querySelector(`[data-play-card="${slug}"]`)).toHaveTextContent("1v1");
   }
@@ -170,7 +173,7 @@ it("sorts ranked cards and the library by weekly players only, whatever was pinn
   fireEvent.pointerLeave(kickOff);
   expect(container.querySelector("video")).toBeNull();
   rerender(page(["mini-football-grid", "football-treble"]));
-  expect(slugs()).toEqual(["auction", "match", "mini-football-grid", "football-horserace", "football-treble"]);
+  expect(slugs()).toEqual(["match", "mini-football-grid", "auction", "football-horserace", "football-treble"]);
 });
 
 it("lists every game by weekly players with its line and count, board games in their own section, no search or filters", () => {
@@ -204,7 +207,7 @@ it("lists every game by weekly players with its line and count, board games in t
   expect(container.querySelector('[data-play-card="football-treble"]')).not.toHaveTextContent("playSeason3.weekly");
 });
 
-it("moves from the daily challenge to ranked games only after Longshot is complete", () => {
+it("shows the daily challenge under the ranked games with its streak, pay and result", () => {
   session.user = null;
   const cards = buildSeason3Cards({
     online: [{ id: "ranked", title: "Kick Off", description: "" }],
@@ -218,7 +221,7 @@ it("moves from the daily challenge to ranked games only after Longshot is comple
       <IllustratedPlay cards={cards} env={env} preview={preview} />
     </QueryClientProvider>
   );
-  const { container, rerender, getByRole, queryByRole } = render(page("new"));
+  const { container, rerender, queryByRole } = render(page("new"));
   const sky = () => container.querySelector('[data-play-card="sky-shot"]');
   const match = () => container.querySelector('[data-play-card="match"]');
   expect(sky()).toHaveAccessibleName(/The Daily Longshot/);
@@ -242,8 +245,10 @@ it("moves from the daily challenge to ranked games only after Longshot is comple
   expect(match()).toHaveTextContent("1,840 leaderboard.colRP");
   expect(queryByRole("link", { name: "playSeason3.seeRanked" })).toBeNull();
   rerender(page("done"));
-  expect(getByRole("link", { name: "playSeason3.seeRanked" })).toHaveAttribute("href", "#ranked-games");
-  expect(container.querySelector("h2#ranked-games")).toBeInTheDocument();
+  // The banner sits under the ranked games here: nothing to send the player down to.
+  expect(queryByRole("link", { name: "playSeason3.seeRanked" })).toBeNull();
+  const heading = container.querySelector("h2#ranked-games")!;
+  expect(heading.compareDocumentPosition(sky()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(sky()).toHaveTextContent("playSeason3.table");
   expect(container).toHaveTextContent("400 km · 500/700 pts");
   // Played: the streak stays on the card with what tomorrow pays.
@@ -311,8 +316,14 @@ it("uses the account's own streak pay and today's own altitude only in the regul
     return <QueryClientProvider client={client}><IllustratedPlay cards={cards} env={env} preview={false} /></QueryClientProvider>;
   };
   const { container, rerender } = render(page(null));
+  // A visitor: Longshot leads the page as the one game that starts without an account, and Play starts it.
+  const lead = container.querySelector("[data-play-lead]")!;
+  expect(lead.compareDocumentPosition(container.querySelector("h2#ranked-games")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(container.querySelector('[data-play-card="sky-shot"]')).toHaveAccessibleName(/The Daily Longshot/);
-  expect(container).toHaveTextContent("playSeason3.memberPerks");
+  expect(lead).toHaveTextContent("weekendLeague.playNow");
+  expect(lead).toHaveTextContent("playSeason3.gamePage.freePlay");
+  fireEvent.click(container.querySelector('[data-play-card="sky-shot"]')!);
+  expect(router.push).toHaveBeenCalledWith("/sky-shot");
   expect(container).not.toHaveTextContent("rewards.calendarToday");
   expect(container).not.toHaveTextContent(/playSeason3\.(startS|s)treak/);
   const tiers = [{ from: 1, coins: 300 }, { from: 3, coins: 400 }, { from: 7, coins: 500 }];
@@ -354,10 +365,10 @@ it("uses the account's own streak pay and today's own altitude only in the regul
   }
 });
 
-it("opens the rooms page from the whole Friendly card, with no buttons on it, and lists no Football Chess", () => {
+it("opens the rooms page from the Friendly card, with links to create a room or join by code, and lists no Football Chess", () => {
   session.user = { id: "member" };
   const cards = buildSeason3Cards({
-    online: [{ id: "ranked", title: "Kick Off", description: "" }],
+    online: [{ id: "ranked", title: "Kick Off", description: "" }, { id: "auction", title: "Auction", description: "" }],
     pages: [{ slug: "football-chess", title: "Football Chess", description: "", href: "/chess" }],
     dailyModes: [], coinModes: [], newSlugs: [],
     isDailyCompleted: () => false, coinRewardFor: () => undefined,
@@ -368,6 +379,11 @@ it("opens the rooms page from the whole Friendly card, with no buttons on it, an
   expect(friendly.tagName).toBe("A");
   expect(friendly).toHaveAttribute("href", "/play/friend");
   expect(friendly.querySelector("button")).toBeNull();
+  expect(container.querySelector('[data-friendly-action="create"]')).toHaveAttribute("href", "/play/friend?tab=create");
+  expect(container.querySelector('[data-friendly-action="join"]')).toHaveAttribute("href", "/play/friend?tab=join");
+  // A member's Play on a ranked card goes straight to the queue; the card itself still opens the game's page.
+  expect(container.querySelector('a[data-play-now="auction"]')).toHaveAttribute("href", "/auction");
+  expect(container.querySelector('[data-play-card="auction"]')!.tagName).toBe("BUTTON");
   expect(container.querySelector("dialog")).toBeNull();
   expect(container.querySelector('[data-play-card="football-chess"]')).toBeNull();
 });

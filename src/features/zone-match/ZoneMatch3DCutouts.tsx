@@ -9,15 +9,17 @@
  * Touch boots, a Yellow Card's tint and lock, the card activation hop, and the celebration confetti.
  */
 
-import { memo, useMemo, useRef, type RefObject } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { SceneClock } from './zoneMatch3d.clock';
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from './AvatarFullBody';
 import type { AvatarCustomization } from '@/types/game';
-import type { ZoneSide } from './zoneMatch.rules';
+import { otherZoneSide, type ZoneSide } from './zoneMatch.rules';
 import { CUTOUT_ASPECT, CUTOUT_BASE, CUTOUT_H, GLOVED_ARMS, blankPose, clipPose, type CutoutPose, type DuelDirector, type GhostFx } from './zoneMatch3d.director';
 import { ARMS_REST, mixArms } from './zoneMatch.fullBody';
+import { SpriteLayer, layoutSprites, type SpriteEls } from './dark-arts/DarkArtSprites';
+import { WearLayer, applyWear, type WearEls } from './dark-arts/DarkArtWear';
 import type { CardEffectsEngine } from './zoneMatch3d.effects';
 import type { CardFx } from './zoneMatch3d.fx';
 
@@ -49,20 +51,50 @@ export interface CutoutEls {
   bluff: HTMLDivElement | null;
   /** A caught ball held to the chest (drawn here: the 3D ball would be behind the figure). */
   heldBall: HTMLDivElement | null;
+  /** What the Dark Arts have put on him. */
+  wear: WearEls;
   confetti: (HTMLSpanElement | null)[];
   /** The legs and upper body, posed every frame. */
   body: FullBodyEls | null;
 }
 
-export type CutoutRegistry = Record<ZoneSide, { main: CutoutEls; ghosts: CutoutEls[] }>;
+/** Which Dark Art is on, told to the DOM layer by the driver: its drawn props, and what it puts on the players. */
+export interface SceneStore {
+  id: string | null;
+  scorer: ZoneSide;
+  sprites: SpriteEls;
+  subscribe(listener: () => void): () => void;
+  set(id: string | null, scorer?: ZoneSide): void;
+}
+function createSceneStore(): SceneStore {
+  const listeners = new Set<() => void>();
+  return {
+    id: null,
+    scorer: 'player',
+    sprites: new Map(),
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+    set(id, scorer = 'player') {
+      if (id === this.id && (id === null || scorer === this.scorer)) return;
+      this.id = id;
+      this.scorer = scorer;
+      listeners.forEach((l) => l());
+    },
+  };
+}
 
-const emptyEls = (): CutoutEls => ({ root: null, art: null, armband: null, boots: null, lock: null, bluff: null, heldBall: null, confetti: [], body: null });
+export type CutoutRegistry = Record<ZoneSide, { main: CutoutEls; ghosts: CutoutEls[] }> & { scene: SceneStore };
+
+const emptyEls = (): CutoutEls => ({ root: null, art: null, armband: null, boots: null, lock: null, bluff: null, heldBall: null, wear: {}, confetti: [], body: null });
 
 /** The DOM nodes of every cut-out, filled in by the layer's refs and read by the driver each frame. */
 export function createCutoutRegistry(): CutoutRegistry {
   return {
     player: { main: emptyEls(), ghosts: Array.from({ length: GHOSTS_PER_SIDE }, emptyEls) },
     opponent: { main: emptyEls(), ghosts: Array.from({ length: GHOSTS_PER_SIDE }, emptyEls) },
+    scene: createSceneStore(),
   };
 }
 
@@ -79,9 +111,13 @@ function keepBody(els: CutoutEls, body: FullBodyEls) {
 }
 
 /** The card glows that ride on the upper body: the armband on the arm, a caught ball at the chest. */
-function UpperBadges({ els }: { els: CutoutEls }) {
+function UpperBadges({ els, scene }: { els: CutoutEls; scene: SceneStore }) {
+  // (The first Dark Art of the match brings the dressing-up box; it stays, for what is left on a player afterwards.)
+  const [dressed, setDressed] = useState(false);
+  useEffect(() => scene.subscribe(() => { if (scene.id) setDressed(true); }), [scene]);
   return (
     <>
+      {dressed && <WearLayer els={els.wear} />}
       {/* Captain's Armband: a gold band with a C on the upper arm. */}
       <div
         ref={(el) => keep(els, 'armband', el)}
@@ -104,7 +140,7 @@ function UpperBadges({ els }: { els: CutoutEls }) {
 
 /** One cut-out: the full-body avatar, with the card badges and confetti on the main figures. */
 // Memoised: the match room re-renders 10× a second (its clock); the cut-outs are posed through refs.
-const Figure = memo(function Figure({ customization, seed, els, main, side }: { customization: AvatarCustomization | null; seed: number; els: CutoutEls; main: boolean; side: ZoneSide }) {
+const Figure = memo(function Figure({ customization, seed, els, main, side, scene }: { customization: AvatarCustomization | null; seed: number; els: CutoutEls; main: boolean; side: ZoneSide; scene: SceneStore }) {
   return (
     <div
       ref={(el) => keep(els, 'root', el)}
@@ -119,7 +155,7 @@ const Figure = memo(function Figure({ customization, seed, els, main, side }: { 
           seed={seed}
           onEls={(body) => keepBody(els, body)}
           style={{ width: '100%' }}
-          upperOverlay={main ? <UpperBadges els={els} /> : undefined}
+          upperOverlay={main ? <UpperBadges els={els} scene={scene} /> : undefined}
           movingArms={main ? 'auto' : false}
         />
       </div>
@@ -165,26 +201,30 @@ const Figure = memo(function Figure({ customization, seed, els, main, side }: { 
 });
 
 /** The DOM layer over the canvas: both players and their ghost copies. */
-export function CutoutLayer({ registry: reg, customizations }: { registry: CutoutRegistry; customizations: Record<ZoneSide, AvatarCustomization | null> }) {
+export function CutoutLayer({ registry: reg, customizations, names }: { registry: CutoutRegistry; customizations: Record<ZoneSide, AvatarCustomization | null>; names: Record<ZoneSide, string> }) {
+  const scene = useSyncExternalStore(reg.scene.subscribe, () => reg.scene.id, () => null);
+  const victim = useSyncExternalStore(reg.scene.subscribe, () => names[otherZoneSide(reg.scene.scorer)], () => '');
   return (
     <div className="pointer-events-none absolute inset-0 z-[3] overflow-hidden">
       {SIDES.map((side) => (
         <div key={side}>
           {reg[side].ghosts.map((els, i) => (
-            <Figure key={i} customization={customizations[side]} seed={SEED[side]} els={els} main={false} side={side} />
+            <Figure key={i} customization={customizations[side]} seed={SEED[side]} els={els} main={false} side={side} scene={reg.scene} />
           ))}
-          <Figure customization={customizations[side]} seed={SEED[side]} els={reg[side].main} main side={side} />
+          <Figure customization={customizations[side]} seed={SEED[side]} els={reg[side].main} main side={side} scene={reg.scene} />
         </div>
       ))}
+      {scene && <SpriteLayer key={scene} scene={scene} els={reg.scene.sprites} victim={victim} />}
     </div>
   );
 }
 
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
+const _c = new THREE.Vector3();
 const _right = new THREE.Vector3();
 
-interface Look {
+export interface Look {
   opacity: number;
   /** CSS filter: blur, darkness, fog. */
   filter: string;
@@ -197,10 +237,46 @@ interface Look {
   bluff: boolean;
 }
 
-const NO_GLOVES: Look['gloves'] = { on: 0, off: 1, card: false, flash: 0, beaten: false, inGoal: false };
+export const NO_GLOVES: Look['gloves'] = { on: 0, off: 1, card: false, flash: 0, beaten: false, inGoal: false };
+
+/**
+ * The clip that hides what is inside a bin: everything under the near edge of its mouth. The figure is drawn over the
+ * canvas, so the bin itself can't cover it. In the figure's own box, whose transform (`at`) is undone.
+ */
+function belowMouth(corners: THREE.Vector3[], camera: THREE.Camera, size: { width: number; height: number }, at: { x: number; y: number; angle: number; sx: number; sy: number }): string {
+  const on = corners
+    .map((c) => {
+      _c.copy(c).project(camera);
+      return { x: ((_c.x + 1) / 2) * size.width, y: ((1 - _c.y) / 2) * size.height };
+    })
+    .sort((a, b) => a.x - b.x);
+  // The mouth's lower edge on screen, left to right (the lower hull of its corners).
+  const edge: { x: number; y: number }[] = [];
+  for (const p of on) {
+    while (edge.length > 1) {
+      const a = edge[edge.length - 2];
+      const b = edge[edge.length - 1];
+      if ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) < 0) break;
+      edge.pop();
+    }
+    edge.push(p);
+  }
+  const first = edge[0];
+  const last = edge[edge.length - 1];
+  const FAR = 4000;
+  const outline = [{ x: first.x - FAR, y: first.y - FAR }, { x: last.x + FAR, y: last.y - FAR }, { x: last.x + FAR, y: last.y }, ...edge.reverse(), { x: first.x - FAR, y: first.y }];
+  const cos = Math.cos(at.angle);
+  const sin = Math.sin(at.angle);
+  const local = outline.map((p) => {
+    const dx = p.x - at.x;
+    const dy = p.y - at.y;
+    return `${(BASE_W / 2 + (dx * cos + dy * sin) / at.sx).toFixed(1)}px ${(BASE_H * CUTOUT_BASE + (dy * cos - dx * sin) / at.sy).toFixed(1)}px`;
+  });
+  return `polygon(${local.join(', ')})`;
+}
 
 /** Project a cut-out pose and write its CSS (module scope: the elements are DOM, not React state). */
-function layoutFigure(els: CutoutEls, pose: CutoutPose, look: Look, camera: THREE.Camera, size: { width: number; height: number }, now: number) {
+export function layoutFigure(els: CutoutEls, pose: CutoutPose, look: Look, camera: THREE.Camera, size: { width: number; height: number }, now: number) {
   const root = els.root;
   if (!root) return;
   const foot = _a.set(pose.x, pose.y, pose.z).project(camera);
@@ -211,7 +287,7 @@ function layoutFigure(els: CutoutEls, pose: CutoutPose, look: Look, camera: THRE
   const fx = ((foot.x + 1) / 2) * size.width;
   const fy = ((1 - foot.y) / 2) * size.height;
   // Pixels per world unit at the figure's depth, across the view.
-  _right.setFromMatrixColumn(camera.matrixWorld, 0);
+  _right.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
   const side = _b.set(pose.x, pose.y, pose.z).add(_right).project(camera);
   const pxPerUnit = Math.hypot(((side.x - foot.x) / 2) * size.width, ((side.y - foot.y) / 2) * size.height);
   // The figure's lean, as the screen sees it (a dive or a fall towards / away from the camera shortens it).
@@ -255,6 +331,9 @@ function layoutFigure(els: CutoutEls, pose: CutoutPose, look: Look, camera: THRE
   }
   if (els.armband) els.armband.style.opacity = look.armband ? String(0.85 + 0.15 * Math.sin(now * 6)) : '0';
   if (els.heldBall) els.heldBall.style.opacity = body.arms?.L.shape === 'grip' ? '1' : '0';
+  applyWear(els.wear, pose.wear, pose.face < 0);
+  const hide = pose.inside ? belowMouth(pose.inside, camera, size, { x: fx, y: fy, angle, sx, sy }) : '';
+  if (root.style.clipPath !== hide) root.style.clipPath = hide;
   if (els.boots) {
     els.boots.style.opacity = look.boots.toFixed(2);
     els.boots.style.background = BOOT_GLOW[look.bootsTone];
@@ -294,6 +373,8 @@ export function CutoutDriver({ director, engine, fx, registry: reg, clock }: { d
     fogLevel.current = THREE.MathUtils.damp(fogLevel.current, f.fog ? 1 : 0, 1.8, Math.min(delta * clock.rate(), 0.1));
     const dark = isDark(f);
     const reduced = engine.extras.reduced;
+    reg.scene.set(sfx.scene?.id ?? null, sfx.scene?.scorer);
+    if (sfx.scene) layoutSprites(reg.scene.sprites, sfx.scene.sprites, camera, size);
     for (const side of SIDES) {
       const lit = !dark || f.dark?.victim === side;
       // A card firing: a quick fist-pump hop.

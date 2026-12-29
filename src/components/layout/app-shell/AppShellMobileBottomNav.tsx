@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useLocale } from '@/contexts/LocaleContext';
+import { StoreNewTag } from '@/features/store/news/StoreNewTag';
 import { cn } from '@/lib/utils';
 import { useEventToday } from '@/features/live-event/useEventToday';
 import { MOBILE_NAV_ITEMS, navItemsToday } from './appShell.helpers';
@@ -44,6 +45,7 @@ export function AppShellMobileBottomNav({ isPathActive, homeHref = '/play', pref
               <TabSettled path={item.path} onSettled={tabs.settled} />
               <item.icon className="size-5 shrink-0" />
               <span className="block max-w-full truncate px-0.5 text-center text-[clamp(9px,2.6vw,11px)] leading-tight">{t(item.labelKey as MessageKey)}</span>
+              {item.path === '/store' && <StoreNewTag className="absolute end-1 top-0.5" />}
               {showSocialBadge && (
                 <span className="absolute right-1 top-1 min-w-4 rounded-full bg-red-500 px-1 py-0.5 text-center text-[9px] font-black text-white">
                   {socialBadgeCount > 99 ? '99+' : socialBadgeCount}

@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Bot, Crown, MailCheck, WifiOff } from 'lucide-react';
 import type { MessageKey } from '@/lib/i18n/messages';
@@ -23,13 +23,17 @@ import { squadCount } from '../logic';
 import { REACTION_SHOWN_MS, saleVerdict } from '../pace';
 import { useShownReactions } from '../useShownReactions';
 import { covers, placeSaid, type Said, type SaidBox } from '../bubbleStack';
-import { ReactionChip } from './Auction2RoomExtras';
+import { isEmoteLine } from '@/features/emotes/emotes';
+import { isCall, ReactionChip } from './Auction2RoomExtras';
 import { SALE_LANDS_S, beatenSlump, confettiBurst, hashSeed, runnerUpSeatId } from '../saleMoment';
 import { styleEffect, styleName } from '../managers';
 import type { Auction2Lot, Auction2ReactionPayload, Auction2State } from '../types';
 import { FootballerPhoto, RatingChip, VersionTag } from './Auction2Bits';
 import { ROOM_MAX_SEATS, WALL_SQUAD_W, plateGap, type RoomLayout, type RoomSpot, type WallRect } from '../roomLayout';
 import { ROOM_AVATAR_HEIGHT, ROOM_WALL_Z, type Project, type RoomStage } from './AuctionRoomScene';
+import { MOMENT_TIMING, hasMoment, pickMoment, saleSceneShown } from '@/features/zone-match/dark-arts/moments';
+import type { SceneHost } from '@/features/zone-match/dark-arts/host/sceneHost';
+import { useSceneKit } from '@/features/zone-match/dark-arts/host/useSceneKit';
 import { TEAM_COLORS } from './MatchPitch';
 
 const AuctionRoomScene = dynamic(() => import('./AuctionRoomScene'), { ssr: false, loading: () => null });
@@ -39,8 +43,8 @@ export const BASE_W = 200;
 export const BASE_H = (BASE_W * FULL_H) / FULL_W;
 const DISPLAY_W = 480;
 const DISPLAY_H = 300;
-/** Room kept above and under a call for its tilt and for the little way it moves as it comes and goes, in px. */
-const CALL_ROOM = 5;
+/** The tail of a speech bubble hangs this far under it. */
+const BUBBLE_TAIL = 16;
 /** The smallest a name plate is drawn with its whole name; closer together, the name is cut first. */
 const PLATE_MIN_SCALE = 0.55;
 /** With the name cut, the budget alone may still need this. */
@@ -65,6 +69,10 @@ const ARMS_BEATEN: ArmPose = {
   L: { upper: -30, fore: -64, hand: -72, shape: 'open' },
   R: { upper: 4, fore: 8, hand: 14, shape: 'fist' },
 };
+/** A sale's celebration starts as the hammer comes down (s), and is over before the next lot. */
+const CELEBRATE_AT_S = 0.28;
+/** Kickoff's players are this tall; the scene is brought down to the managers' height. */
+const SCENE_SCALE = ROOM_AVATAR_HEIGHT / 3.35;
 /** The confetti over the winner: his colour, gold and white. */
 const CONFETTI_GOLD = '#F5C542';
 const CONFETTI_WHITE = '#FFFFFF';
@@ -148,6 +156,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const figures = useRef<(HTMLDivElement | null)[]>([]);
   const labels = useRef<(HTMLDivElement | null)[]>([]);
   const bubbles = useRef<(HTMLDivElement | null)[]>([]);
+  const root = useRef<HTMLDivElement | null>(null);
   const reacts = useRef<(HTMLDivElement | null)[]>([]);
   /** What is being said, the oldest first, and how far up each is, and whether it has made way for a newer one. */
   const lifts = useRef(new Map<string, { lift: number; gone: boolean }>());
@@ -162,12 +171,14 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const els = useRef<(FullBodyEls | null)[]>([]);
   const paddles = useRef<({ group: SVGGElement | null; text: SVGGElement | null } | null)[]>([]);
   const bidTimes = useRef<number[]>([]);
+  /** How far forward the front row stands. */
+  const front = useRef(1.8);
   /** Whether the counts fit on every name plate, and the gap between two managers it was measured at. */
   const counts = useRef({ gap: -1, fit: true });
   // New budgets or counts: measured again.
   useLayoutEffect(() => { counts.current.gap = -1; });
   const stage = useRef<RoomStage>({ colors: [...TEAM_COLORS], insetRight, insetBottom, leader: -1, out: [], bidIndex: -1, bidAt: 0, soldAt: 0, onFrame: () => {} });
-  const live = useRef({ leader: -1, out: [] as boolean[], winner: -1, runnerUp: -1, forfeited: [] as boolean[] });
+  const live = useRef({ leader: -1, out: [] as boolean[], winner: -1, runnerUp: -1, forfeited: [] as boolean[], tags: null as SceneHost['tags'] | null });
   const burst = useRef<HTMLDivElement | null>(null);
   const still = useReducedMotion();
 
@@ -180,11 +191,15 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const resolution = lot?.resolution ?? null;
   // The manager outbid last drops his shoulders when the hammer falls.
   const runnerUp = lot && winner >= 0 && lot.resolution === 'sold' ? indexOf(runnerUpSeatId(lot.bids, lot.winnerSeatId)) : -1;
+  // The winner's celebration at the expense of the manager he outbid. Nobody outbid: nobody to do it to.
+  const kit = useSceneKit(!still && hasMoment(seats.map((seat) => seat.moments), 'auctionWon'));
+  const celebration = kit && winner >= 0 && runnerUp >= 0 && !seats[runnerUp].forfeited && lotId
+    && saleSceneShown(lotId, seats[winner].seatId === selfSeatId || seats[runnerUp].seatId === selfSeatId) ? pickMoment(seats[winner].moments, 'auctionWon', lotId) : null;
   const confetti = useMemo(() => (lotId ? confettiBurst(hashSeed(lotId)) : []), [lotId]);
 
   useEffect(() => {
     const out = seats.map((seat) => Boolean(lot && lot.resolution === null && (lot.outSeatIds.includes(seat.seatId) || !lot.eligibleSeatIds.includes(seat.seatId))));
-    live.current = { leader, out, winner, runnerUp, forfeited: seats.map((seat) => seat.forfeited && !seat.botTakeover) };
+    live.current = { leader, out, winner, runnerUp, forfeited: seats.map((seat) => seat.forfeited && !seat.botTakeover), tags: kit?.host.tags ?? null };
     stage.current.leader = winner >= 0 ? winner : leader;
     stage.current.winner = winner;
     stage.current.out = out.map((value, index) => value || (seats[index].forfeited && !seats[index].botTakeover));
@@ -237,10 +252,44 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     return () => knocks.forEach((id) => window.clearTimeout(id));
   }, [lotId, playSfx, resolution]);
 
-  const onFrame = useCallback((project: Project, spots: RoomSpot[], now: number, layout: RoomLayout) => {
+  // It plays in front of the others, who stand and watch. A lot that was already sold when the room opened is not replayed.
+  const opened = useRef<string | null>(null);
+  useEffect(() => { if (lotId && resolution === null) opened.current = lotId; }, [lotId, resolution]);
+  useEffect(() => {
+    if (!kit || !celebration || !lotId || opened.current !== lotId) return;
+    const who = (index: number) => ({ name: seats[index].displayName, look: customizations[index], color: colors[index] });
+    const { host } = kit;
+    host.play({
+      key: lotId, art: celebration, scorer: who(winner), victim: who(runnerUp), dir: winner < runnerUp ? 1 : -1,
+      at: host.clock() + CELEBRATE_AT_S, ...MOMENT_TIMING.auctionWon,
+    });
+    return () => host.stop();
+    // Once a sale: what else changes in the room meanwhile does not start it again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kit, celebration, lotId]);
+  const cut = useCallback((on: boolean) => {
+    if (stage.current.cut === on) return;
+    stage.current.cut = on;
+    // The room's own names, bids and winner make way (globals of this element's children: see data-cut below).
+    root.current?.toggleAttribute('data-cut', on);
+  }, []);
+
+  const onFrame = useCallback((project: Project, places: RoomSpot[], now: number, layout: RoomLayout) => {
+    root.current?.removeAttribute('data-unplaced');
+    // During a celebration the others have stepped aside to watch, so nobody stands right behind the two in it.
+    let aside = 0;
+    const spots = !stage.current.cut ? places : places.map((spot, index): RoomSpot => {
+      if (index === live.current.winner || index === live.current.runnerUp) return spot;
+      const side = aside % 2 ? 1 : -1;
+      const out = 2.15 + 1.1 * Math.floor(aside / 2);
+      aside += 1;
+      return [side * out, front.current - 0.4];
+    });
     const seconds = now / 1000;
     // A name plate is never wider than the gap to the next manager, so two plates cannot cover each other.
     const feetX = spots.map(([x, z, y = 0]) => project(x, y, z).x);
+    front.current = Math.max(...spots.map((spot) => spot[1]));
+    const saying: { el: HTMLDivElement; key: string; x: number; bottom: number; beside: boolean; before: number; boxes: SaidBox[] }[] = [];
     const gap = Math.min(plateGap(spots, feetX), 10_000);
     // A large table in a wide room stands in two staggered rows on one floor: their plates hang one under the other.
     const staggered = spots.length > 5 && spots.every(([, , y = 0]) => y === 0);
@@ -256,7 +305,6 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       }
       tight = !counts.current.fit;
     }
-    const saying: { el: HTMLDivElement; key: string; x: number; bottom: number; before: number; boxes: SaidBox[] }[] = [];
     spots.forEach(([x, z, y = 0], index) => {
       const figure = figures.current[index];
       if (!figure) return;
@@ -268,6 +316,8 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       figure.style.transform = `translate3d(${(feet.x - (BASE_W * scale) / 2).toFixed(1)}px, ${(feet.y - BASE_H * FULL_GROUND * scale - hop).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
       figure.style.opacity = live.current.forfeited[index] ? '0.25' : live.current.out[index] ? '0.55' : '1';
       figure.style.zIndex = String(10 + Math.round(z * 10));
+      // The two in the celebration are down at the front: their places in the row are empty meanwhile.
+      figure.style.visibility = stage.current.cut && (won || live.current.runnerUp === index) ? 'hidden' : '';
 
       const since = bidTimes.current[index] ? (now - bidTimes.current[index]) / 1000 : -1;
       const raise = paddleRaise(since, live.current.leader === index);
@@ -324,28 +374,38 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       if (react) {
         // (The last: one he sent before it may still be fading out.)
         const said = react.lastElementChild as HTMLElement | null;
-        if (!said) return;
-        const height = said.offsetHeight;
-        const x = layout.squad ? head.x + (feet.y - head.y) * 0.2 : head.x;
-        const bottom = layout.squad ? head.y - (feet.y - head.y) * 0.02 + height / 2 : head.y - (feet.y - head.y) * 0.16;
-        // Each by its own width, so the one that fades out stays where it was, and keeps its room until it is gone.
-        const boxes = ([...react.children] as HTMLElement[]).map((child): SaidBox => {
-          const half = layout.squad ? 0 : child.offsetWidth / 2;
-          child.style.marginLeft = `${-half}px`;
-          return { left: x - half, right: x - half + child.offsetWidth, top: bottom - child.offsetHeight - CALL_ROOM, bottom: bottom + CALL_ROOM };
-        });
-        const last = said.previousElementSibling as HTMLElement | null;
-        react.style.transform = `translate3d(${x.toFixed(1)}px, ${bottom.toFixed(1)}px, 0)`;
-        saying.push({ el: react, key: said.dataset.reactionKey ?? '', x, bottom, before: lifts.current.get(last?.dataset.reactionKey ?? '')?.lift ?? 0, boxes });
+        // (A long line at the end of the row stays on the screen.)
+        const half = react.offsetWidth / 2 + 6;
+        // (In the celebration he stands at the front, under the name it gives him.)
+        const tag = said && stage.current.cut && (won || live.current.runnerUp === index) ? live.current.tags?.[won === (live.current.winner < live.current.runnerUp) ? 'player' : 'opponent'] : null;
+        const plateBox = tag?.getBoundingClientRect();
+        const roomBox = plateBox && root.current?.getBoundingClientRect();
+        const over = plateBox && roomBox ? { x: plateBox.left - roomBox.left + plateBox.width / 2, y: plateBox.top - roomBox.top - 6 } : null;
+        const overHead = Math.min(Math.max(over?.x ?? head.x, half), Math.max(half, (root.current?.clientWidth ?? 1e4) - half));
+        // Beside his head where the board leaves no room above it; a line is too wide for that, and goes over the board.
+        const line = isEmoteLine(said?.dataset.auctionReaction ?? '') || isCall(said?.dataset.auctionReaction ?? '');
+        const beside = layout.squad !== null && !line && !over;
+        const height = said?.offsetHeight ?? 0;
+        const x = beside ? head.x + (feet.y - head.y) * 0.2 : overHead;
+        const bottom = beside ? head.y - (feet.y - head.y) * 0.02 + height / 2 : over ? over.y - (line ? BUBBLE_TAIL : 0) : head.y - (feet.y - head.y) * 0.16;
+        const left = beside ? x : x - react.offsetWidth / 2;
+        react.style.transform = `translate3d(${x.toFixed(1)}px, ${bottom.toFixed(1)}px, 0) translate(${beside ? '0' : '-50%'}, -100%)`;
+        if (said) {
+          // (With the one before it, which stands on top of it while it fades out: its room is taken until it is gone.)
+          const last = said.previousElementSibling as HTMLElement | null;
+          const boxes: SaidBox[] = [{ left, right: left + said.offsetWidth, top: bottom - (last ? react.offsetHeight : height), bottom, tail: line ? BUBBLE_TAIL : 0 }];
+          if (line) boxes.push({ left: x - 8, right: x + 8, top: bottom, bottom: bottom + BUBBLE_TAIL });
+          saying.push({ el: react, key: said.dataset.reactionKey ?? '', x, bottom, beside, before: lifts.current.get(last?.dataset.reactionKey ?? '')?.lift ?? 0, boxes });
+        }
       }
     });
-    // Neighbours stand closer together than a call is wide: whoever speaks second is put above the first.
+    // Neighbours stand closer together than a line is wide: whoever speaks second is put above the first.
     for (const key of [...lifts.current.keys()]) if (!saying.some((entry) => entry.key === key)) lifts.current.delete(key);
     const order = [...lifts.current.keys()];
     const age = (key: string) => (lifts.current.has(key) ? order.indexOf(key) : order.length + spoken.current.indexOf(key));
     let said: Said[] = [];
-    for (const { el, key, x, bottom, before, boxes } of saying.sort((a, b) => age(a.key) - age(b.key))) {
-      // (Settled once: it does not drop when the one under it goes. Unless the room moves and they meet after all: a turned phone.)
+    for (const { el, key, x, bottom, beside, before, boxes } of saying.sort((a, b) => age(a.key) - age(b.key))) {
+      // (Settled once: it does not drop when the line under it goes. Unless the room moves and they meet after all: a turned phone.)
       let at = lifts.current.get(key);
       if (!at || (!at.gone && said.some((entry) => covers(boxes, at!.lift, entry)))) {
         // (A manager's next one stays as far up as his last, which is still fading out beside it.)
@@ -355,14 +415,15 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         said = said.filter((entry) => !gone.includes(entry.key));
         for (const old of gone) {
           lifts.current.get(old)!.gone = true;
-          saying.find((entry) => entry.key === old)!.el.style.zIndex = '39';
+          saying.find((entry) => entry.key === old)!.el.style.zIndex = '44';
         }
         if (gone.length) setMadeWay((keys) => [...keys, ...gone].slice(-20));
       }
-      // (On its way out it is under the one it makes way for.)
-      el.style.zIndex = at.gone ? '39' : '';
+      // A raised one's tail comes down behind the words under it; one on its way out is under the one it makes way for.
+      el.style.zIndex = at.gone ? '44' : at.lift ? '45' : '';
+      el.style.setProperty('--lift', `${at.lift.toFixed(1)}px`);
       if (!at.gone) said.push({ key, lift: at.lift, boxes });
-      if (at.lift) el.style.transform = `translate3d(${x.toFixed(1)}px, ${(bottom - at.lift).toFixed(1)}px, 0)`;
+      if (at.lift) el.style.transform = `translate3d(${x.toFixed(1)}px, ${(bottom - at.lift).toFixed(1)}px, 0) translate(${beside ? '0' : '-50%'}, -100%)`;
     }
     const hang = (el: HTMLDivElement | null, rect: WallRect | null, width: number) => {
       if (!el) return;
@@ -384,12 +445,30 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
 
   const footballer = lot?.footballer ?? null;
   const verdict = lot ? saleVerdict(state, lot) : null;
+  // Over a celebration, not on it.
+  const stampTop = celebration ? ({ '--stamp-top': `${insetTop + 6}px` } as CSSProperties) : {};
   return (
-    <div className={fill ? 'absolute inset-0 isolate overflow-hidden bg-surface-page-alt' : 'relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-white/10 bg-surface-page-alt sm:aspect-[16/7]'}>
-      <AuctionRoomScene stage={stage} count={seats.length} />
+    // (Until the room's first frame nobody has a place in it: only the lot shows, in the middle.)
+    <div ref={root} data-unplaced="" className={fill ? 'absolute inset-0 isolate overflow-hidden bg-surface-page-alt' : 'relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-white/10 bg-surface-page-alt sm:aspect-[16/7]'}>
+      <AuctionRoomScene stage={stage} count={seats.length}>
+        {kit && (
+          <kit.SceneDriver
+            host={kit.host}
+            // (Before the room's own rig, which then places the others by the celebration's camera.)
+            priority={-1}
+            place={() => ({
+              x: 0, y: 0, z: front.current + 1.1, scale: SCENE_SCALE, cut: true,
+              open: { left: 0, right: stage.current.insetRight, top: (stage.current.insetTop ?? 0) + 40, bottom: stage.current.insetBottom },
+            })}
+            onFrame={() => cut(true)}
+            onEnd={() => cut(false)}
+          />
+        )}
+      </AuctionRoomScene>
+      {kit && <kit.SceneLayer host={kit.host} className="z-[36]" />}
 
       {/* The lot, hanging in its frame on the back wall. */}
-      <div ref={display} className="pointer-events-none absolute left-0 top-0 origin-top-left" style={{ width: DISPLAY_W, height: DISPLAY_H }}>
+      <div ref={display} className="pointer-events-none absolute left-0 top-0 origin-top-left in-data-unplaced:left-1/2 in-data-unplaced:top-16 in-data-unplaced:origin-top in-data-unplaced:-translate-x-1/2 in-data-unplaced:scale-70 sm:in-data-unplaced:scale-100 [@media(max-height:500px)]:in-data-unplaced:invisible" style={{ width: DISPLAY_W, height: DISPLAY_H }}>
         {footballer && (
           <motion.div key={lot?.lotId} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex size-full items-center gap-5 px-6">
             <div className="relative shrink-0">
@@ -453,7 +532,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         <div
           key={seat.seatId}
           ref={(el) => { figures.current[index] = el; }}
-          className="pointer-events-none absolute left-0 top-0 origin-top-left transition-opacity duration-300 will-change-transform"
+          className="pointer-events-none absolute left-0 top-0 origin-top-left transition-opacity duration-300 will-change-transform in-data-unplaced:invisible"
           style={{ width: BASE_W }}
         >
           <AvatarFullBody
@@ -470,7 +549,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         const mine = seat.seatId === selfSeatId;
         const leading = leader === index || winner === index;
         return (
-          <div key={seat.seatId} ref={(el) => { labels.current[index] = el; }} className="group absolute left-0 top-0 z-30 origin-top">
+          <div key={seat.seatId} ref={(el) => { labels.current[index] = el; }} className="group absolute left-0 top-0 z-30 origin-top in-data-cut:invisible in-data-unplaced:invisible">
             <button
               type="button"
               onClick={() => onView(seat.seatId)}
@@ -508,7 +587,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
 
       {/* The bid, called out over the bidder's head: always over what the others say. */}
       {seats.map((seat, index) => (
-        <div key={seat.seatId} ref={(el) => { bubbles.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-[41]">
+        <div key={seat.seatId} ref={(el) => { bubbles.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-[47] in-data-cut:invisible in-data-unplaced:invisible">
           <AnimatePresence>
             {lastBid && lot?.resolution === null && lastBid.seatId === seat.seatId && (
               <motion.div
@@ -543,7 +622,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
 
       {/* Nobody bid: what the pass cost him, dropped on his own head. */}
       {seats.map((seat, index) => (
-        <div key={seat.seatId} ref={(el) => { charges.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-[45]">
+        <div key={seat.seatId} ref={(el) => { charges.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-[45] in-data-unplaced:invisible">
           <AnimatePresence>
             {lot?.resolution === 'unsold' && lot.penalties.filter((penalty) => penalty.seatId === seat.seatId && penalty.amount > 0).map((penalty) => (
               <motion.div
@@ -567,20 +646,19 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       {seats.map((seat, index) => {
         const shown = shownReactions.find((entry) => entry.seatId === seat.seatId);
         return (
-          <div key={seat.seatId} ref={(el) => { reacts.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-40">
+          <div key={seat.seatId} ref={(el) => { reacts.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-[46] in-data-unplaced:invisible">
             <AnimatePresence>
               {shown && (
                 <motion.div
                   key={shown.key}
-                  className="absolute bottom-0 left-0 w-max"
                   initial={{ opacity: 0, y: 18, scale: 0.4 }}
                   animate={{ opacity: 1, y: [18, -6, 0], scale: [0.4, 1.15, 1] }}
-                  exit={{ opacity: 0, y: -8, scale: 0.9 }}
+                  exit={{ opacity: 0, y: -22, scale: 0.9 }}
                   transition={{ duration: 0.45, ease: 'easeOut' }}
                   data-auction-reaction={shown.kind}
                   data-reaction-key={shown.key}
                 >
-                  <ReactionChip kind={shown.kind} large />
+                  <ReactionChip kind={shown.kind} large mine={seat.seatId === selfSeatId} />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -590,7 +668,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
 
       {/* Sold: confetti in the winner's colour over his head as the hammer lands. */}
       {/* Hidden until the scene has placed it over the winner: a room that is still loading must not throw it from the corner. */}
-      {winner >= 0 && !still && (
+      {winner >= 0 && !still && !celebration && (
         <div key={`${lotId}-confetti`} ref={burst} className="pointer-events-none absolute left-0 top-0 z-[35]" style={{ fontSize: 120, visibility: 'hidden' }} aria-hidden="true" data-auction-confetti>
           {confetti.map((piece, index) => (
             <motion.span
@@ -625,11 +703,12 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             animate={{ opacity: 1, scale: 1, rotate: -8 }}
             exit={{ opacity: 0 }}
             transition={{ delay: lot.resolution === 'unsold' ? 0 : 0.7, type: 'spring', stiffness: 520, damping: 22 }}
-            className="pointer-events-none absolute inset-x-0 top-[44%] z-40 flex justify-center"
-            style={{ paddingRight: insetRight }}
+            className="pointer-events-none absolute inset-x-0 top-[var(--stamp-top,44%)] z-40 flex justify-center [@media(min-height:501px)_and_(max-height:700px)]:in-data-cut:top-[56%]! [@media(min-height:501px)_and_(max-height:700px)]:@2xl:in-data-cut:top-2.5! sideways:in-data-cut:top-14!"
+            // (A short phone has its room on the floor under the two of the celebration; a low laptop only over their names.)
+            style={{ right: insetRight, ...stampTop }}
           >
             <span
-              className={`rounded-2xl border-4 px-5 py-1 text-3xl uppercase tracking-widest @2xl:text-5xl ${lot.resolution === 'unsold' ? 'border-white/60 text-white/70' : 'border-brand-yellow text-brand-yellow'}`}
+              className={`rounded-2xl border-4 px-5 py-1 text-3xl uppercase tracking-widest @2xl:text-5xl [@media(max-height:700px)]:@2xl:in-data-cut:text-2xl! sideways:in-data-cut:text-xl! ${lot.resolution === 'unsold' ? 'border-white/60 text-white/70' : 'border-brand-yellow text-brand-yellow'}`}
               style={{ ...poppins, backgroundColor: 'rgba(0,0,0,0.55)' }}
             >
               {lot.resolution === 'unsold' ? t('auction2.unsold') : lot.resolution === 'sold' ? t('auction2.sold') : t('auction2.assigned')}
@@ -646,12 +725,12 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             animate={{ opacity: 1, scale: 1, rotate: 4 }}
             exit={{ opacity: 0 }}
             transition={{ delay: 1.05, type: 'spring', stiffness: 520, damping: 20 }}
-            className="pointer-events-none absolute inset-x-0 top-[calc(44%_+_3.5rem)] z-40 flex justify-center @2xl:top-[calc(44%_+_5rem)]"
-            style={{ paddingRight: insetRight }}
+            className="pointer-events-none absolute inset-x-0 top-[calc(var(--stamp-top,44%)_+_3.5rem)] z-40 flex justify-center @2xl:top-[calc(var(--stamp-top,44%)_+_5rem)] [@media(min-height:501px)_and_(max-height:700px)]:in-data-cut:top-[calc(56%_+_3.25rem)]! [@media(min-height:501px)_and_(max-height:700px)]:@2xl:in-data-cut:top-[4.5rem]! sideways:in-data-cut:top-[6.5rem]!"
+            style={{ right: insetRight, ...stampTop }}
             data-auction-verdict={verdict}
           >
             <span
-              className={`rounded-xl border-[3px] px-3 py-0.5 text-base uppercase tracking-wider @2xl:text-2xl ${verdict === 'steal' ? 'border-brand-green text-brand-green' : verdict === 'overpaid' ? 'border-brand-red text-brand-red' : 'border-white/50 text-white/80'}`}
+              className={`rounded-xl border-[3px] px-3 py-0.5 text-base uppercase tracking-wider @2xl:text-2xl [@media(max-height:700px)]:@2xl:in-data-cut:text-base! sideways:in-data-cut:text-sm! ${verdict === 'steal' ? 'border-brand-green text-brand-green' : verdict === 'overpaid' ? 'border-brand-red text-brand-red' : 'border-white/50 text-white/80'}`}
               style={{ ...poppins, backgroundColor: 'rgba(0,0,0,0.6)' }}
             >
               {t(verdict === 'steal' ? 'auction2.verdictSteal' : verdict === 'overpaid' ? 'auction2.verdictOverpaid' : 'auction2.verdictFair')}

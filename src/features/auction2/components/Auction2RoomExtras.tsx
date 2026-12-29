@@ -2,12 +2,15 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Lightbulb, Lock, WifiOff, X } from 'lucide-react';
+import { Check, Lightbulb, WifiOff, X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
-import type { MessageKey } from '@/lib/i18n/messages';
-import { POS_COLORS, poppins } from '@/features/auction/constants/auction.constants';
+import { EmoteBubble } from '@/features/emotes/EmoteBubble';
+import type { EmotePlace } from '@/features/emotes/places';
+import { EmoteSay } from '@/features/emotes/EmoteSay';
+import { noteToxicInterest } from '@/features/store/toxic/interest';
+import { EMOTE_FACE, isEmote, isEmoteFace } from '@/features/emotes/emotes';
+import { poppins } from '@/features/auction/constants/auction.constants';
 import {
-  REACTION_EVERY_MS,
   REACTION_FACE,
   REACTION_LABEL,
   RATING_BANDS,
@@ -17,7 +20,7 @@ import {
   type HintId,
   type RatingBand,
 } from '../pace';
-import { AUCTION2_REACTIONS, FREE_REACTIONS, POSITIONS, type Auction2Lot, type Auction2Market, type Auction2ReactionKind, type Auction2State } from '../types';
+import { FACE_REACTIONS, ROW_REACTIONS, type Auction2Lot, type Auction2ReactionKind, type Auction2State } from '../types';
 
 const heavy = { ...poppins, fontWeight: 900 } as const;
 
@@ -70,105 +73,44 @@ export function RatingGame({ lot, picked, onPick }: { lot: Auction2Lot; picked: 
 }
 
 /**
- * The faces and the words everybody has (an emote he has not got would show locked). A sent reaction
- * locks the row for two seconds: the server takes one in that long.
+ * The same yellow button as in every ranked game: the faces everybody has, the two calls while a player is under the
+ * hammer, and the emotes (the Toxic Cards he has bought, and the ones he has not, locked).
  */
-export function ReactionBar({ onReact, owned, className = '' }: {
-  onReact: (kind: Auction2ReactionKind) => void;
+export function ReactionButton({ onReact, owned, matchId, place, tail = 'up', className }: {
+  /** False: not sent (too soon after the last one). */
+  onReact: (kind: Auction2ReactionKind) => boolean | void;
   /** Everything this manager may send, once he has bought any. */
   owned?: readonly Auction2ReactionKind[];
+  matchId: string;
+  /** Where the match is. The words about a price are only for the bidding. */
+  place: Extract<EmotePlace, `auction${string}`>;
+  tail?: 'up' | 'down';
   className?: string;
 }) {
   const { t } = useLocale();
-  const [sentAt, setSentAt] = useState(0);
-  const [cooling, setCooling] = useState(false);
-  const [askedLocked, setAskedLocked] = useState(0);
-  useEffect(() => {
-    if (!sentAt) return;
-    const id = window.setTimeout(() => setCooling(false), REACTION_EVERY_MS);
-    return () => window.clearTimeout(id);
-  }, [sentAt]);
-  useEffect(() => {
-    if (!askedLocked) return;
-    const id = window.setTimeout(() => setAskedLocked(0), 3_000);
-    return () => window.clearTimeout(id);
-  }, [askedLocked]);
-  return (
-    <div className={`relative flex items-center gap-1 ${className}`} role="group" aria-label={t('auction2.reactions')}>
-      {AUCTION2_REACTIONS.map((kind) => {
-        const locked = !(FREE_REACTIONS as readonly string[]).includes(kind) && !owned?.includes(kind);
-        const name = t(REACTION_LABEL[kind]);
-        return (
-          <motion.button
-            key={kind}
-            type="button"
-            whileTap={{ scale: 0.88 }}
-            disabled={cooling && !locked}
-            aria-disabled={locked}
-            onClick={() => {
-              if (locked) { setAskedLocked(Date.now()); return; }
-              setSentAt(Date.now()); setCooling(true); onReact(kind);
-            }}
-            aria-label={locked ? t('auction2.emoteLockedLabel', { name }) : name}
-            title={locked ? t('auction2.emotesLocked') : name}
-            data-emote={kind}
-            data-locked={locked || undefined}
-            className={`flex h-8 shrink-0 items-center justify-center gap-1 rounded-full border bg-surface-page-alt/90 transition ${locked ? 'border-dashed border-white/25 text-white/45 hover:text-white/70' : 'border-white/10 text-white hover:bg-white/15 disabled:opacity-40'} ${REACTION_FACE[kind] ? 'w-8 text-base' : `px-2.5 text-[11px] uppercase ${locked ? '' : kind === 'steal' ? '!text-brand-green' : '!text-brand-red'}`}`}
-            style={REACTION_FACE[kind] ? undefined : heavy}
-          >
-            {locked && <Lock className="size-3 shrink-0" aria-hidden="true" />}
-            {REACTION_FACE[kind] ?? name}
-          </motion.button>
-        );
-      })}
-      <AnimatePresence>
-        {askedLocked > 0 && (
-          <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} role="status"
-            className="absolute bottom-full right-0 z-10 mb-2 flex w-60 items-center gap-2 rounded-2xl border-2 border-brand-yellow/50 bg-surface-page-alt px-3 py-2 text-left text-xs leading-snug text-white shadow-xl" style={poppins}>
-            <Lock className="size-4 shrink-0 text-brand-yellow" aria-hidden="true" />{t('auction2.emotesLocked')}
-          </motion.p>
-        )}
-      </AnimatePresence>
-    </div>
-  );
+  const quick = (place === 'auctionBid' ? ROW_REACTIONS : FACE_REACTIONS).map((kind) => ({ id: kind, label: t(REACTION_LABEL[kind]), face: REACTION_FACE[kind] }));
+  return <EmoteSay owned={owned?.filter(isEmote) ?? []} quick={quick} onQuick={(kind) => onReact(kind as Auction2ReactionKind)} place={place} matchId={matchId} onSend={(kind) => (isEmote(kind) ? onReact(kind) : false)} tail={tail} fold="soon" className={className} />;
 }
+
+/** The two free words about a price. */
+export const isCall = (kind: string) => kind === 'overpaid' || kind === 'steal';
 
 /** One reaction as it shows at a seat (or in a league list): a face, or a called word on its own colour. */
-export function ReactionChip({ kind, large = false }: { kind: Auction2ReactionKind; large?: boolean }) {
+export function ReactionChip({ kind, large = false, mine = false }: { kind: Auction2ReactionKind; large?: boolean; /** Sent from this screen. */ mine?: boolean; }) {
   const { t } = useLocale();
+  const [wide] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 720);
+  // A rival has just used a toxic one at the table: the result screen can say where they come from.
+  const hit = large && !mine && isEmote(kind);
+  useEffect(() => { if (hit) noteToxicInterest('rival'); }, [hit]);
+  if (isEmote(kind)) return large
+    ? <EmoteBubble kind={kind} size={wide ? 108 : 82} compact={!wide} reach />
+    : isEmoteFace(kind) ? <span className="text-xl" role="img" aria-label={t(REACTION_LABEL[kind])}>{EMOTE_FACE[kind]}</span>
+      : <span className="text-xs text-white" style={heavy}>{t(REACTION_LABEL[kind])}</span>;
   const face = REACTION_FACE[kind];
   if (face) return <span className={large ? 'text-4xl drop-shadow-lg @2xl:text-5xl' : 'text-xl'} role="img" aria-label={t(REACTION_LABEL[kind])}>{face}</span>;
-  return (
-    <span
-      className={`inline-block -rotate-3 whitespace-nowrap rounded-lg border-2 border-black px-2 py-0.5 uppercase text-black shadow-lg ${kind === 'steal' ? 'bg-brand-green' : 'bg-brand-red text-white'} ${large ? 'text-sm @2xl:text-lg' : 'text-[11px]'}`}
-      style={heavy}
-    >
-      {t(REACTION_LABEL[kind])}
-    </span>
-  );
-}
-
-/** What is left of the pack, line by line. The lots to come are not shown. */
-export function MarketStrip({ market, lot, className = '' }: { market: Auction2Market; lot: Auction2Lot | null; className?: string }) {
-  const { t } = useLocale();
-  return (
-    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 text-white ${className}`} style={poppins}>
-      <div className="flex items-center gap-1.5" role="group" aria-label={t('auction2.marketLeft')}>
-        <span className="hidden text-[10px] uppercase tracking-wide text-white/50 @2xl:inline">{t('auction2.marketLeft')}</span>
-        {POSITIONS.map((line) => (
-          <span
-            key={line}
-            className={`flex h-6 items-center gap-1 rounded-md px-1.5 text-[11px] tabular-nums ${lot?.positionGroup === line ? 'bg-white/15 ring-1 ring-white/30' : 'bg-black/40'}`}
-            title={`${t(`auction2.line${line}` as MessageKey)}: ${market.left[line]}`}
-          >
-            <span className="size-2 rounded-full" style={{ backgroundColor: POS_COLORS[line] }} aria-hidden="true" />
-            <span className="text-white/60">{line}</span>
-            <span style={heavy}>{market.left[line]}</span>
-          </span>
-        ))}
-      </div>
-    </div>
-  );
+  // "Overpaid!" and "Steal!": free words like those of the other games, so they look like them.
+  if (large) return <EmoteBubble call={t(REACTION_LABEL[kind])} size={wide ? 108 : 82} compact={!wide} reach />;
+  return <span className="text-xs uppercase text-white" style={heavy}>{t(REACTION_LABEL[kind])}</span>;
 }
 
 export interface RoomNotice { id: number; text: string; tone: 'away' | 'back' | 'left' }

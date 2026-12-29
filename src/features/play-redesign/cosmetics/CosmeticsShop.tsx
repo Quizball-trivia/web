@@ -1,5 +1,6 @@
 "use client";
 
+import { trackCoinItemOpened, trackItemPurchased } from "@/lib/analytics/game-events";
 import { FIGURE_RATIO } from "@/components/AvatarFigure";
 import { withLocalRewards } from "@/features/store/localMatchCatalogue";
 import dynamic from "next/dynamic";
@@ -340,7 +341,14 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
     [host, webgl],
   );
 
-  const price = !pending ? 0 : "bundle" in pending ? pending.price : items.itemPrice(pending.kind, pending.item) ?? 0;
+  // The quote of now: it falls with each of its items bought.
+  const quote = useBundleQuote(pending && "bundle" in pending && items.server ? items.bundleSlug(pending.bundle) : null, items.signedIn);
+  const price = !pending ? 0 : "bundle" in pending ? quote.data?.price || pending.price : items.itemPrice(pending.kind, pending.item) ?? 0;
+  const slugOf = (of: Pending) => ("bundle" in of ? items.bundleSlug(of.bundle) ?? of.bundle.id : items.itemSlug(of.kind, of.item) ?? of.item.id);
+  const openItem = (next: Pending) => {
+    trackCoinItemOpened(slugOf(next), "bundle" in next ? next.price : items.itemPrice(next.kind, next.item), coins);
+    setPending(next);
+  };
   const confirm = async () => {
     if (!pending || items.busy) return;
     if (!("bundle" in pending) && items.itemPrice(pending.kind, pending.item) === null) {
@@ -351,9 +359,12 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
     const buying = pending;
     setPending(null);
     onError?.(null);
-    const result = "bundle" in buying ? await items.buyBundle(buying.bundle, buying.price) : await items.buyItem(buying.kind, buying.item.id, price);
+    const result = "bundle" in buying ? await items.buyBundle(buying.bundle, price) : await items.buyItem(buying.kind, buying.item.id, price);
     if (!result.ok) onError?.(BUY_ERROR[result.reason]);
+    else trackItemPurchased(slugOf(buying), slugOf(buying), result.spent ?? price);
   };
+  // Theirs by now (bought a moment ago, or in a bundle): nothing left to sell.
+  const theirs = !!pending && ("bundle" in pending ? pending.bundle.items.every((id) => my.owns(pending.bundle.kind, id)) : my.owns(pending.kind, pending.item.id));
   const preview: ReactNode = !pending ? null : "bundle" in pending ? <BundlePreview bundle={pending.bundle} /> : pending.kind === "ball" ? (
     // You, a foot on the ball.
     <BallStance id={pending.item.id as BallStyle} className="w-[190px]" />
@@ -387,7 +398,7 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
         <div className={GRID}>
           {celebrations.map((item) => (
             <SearchItem key={item.id} section="celebrations" itemKey={`celebration:${item.id}`}>
-              <CelebrationCard item={item} my={my} onBuy={() => setPending({ kind: "celebration", item })} items={items} />
+              <CelebrationCard item={item} my={my} onBuy={() => openItem({ kind: "celebration", item })} items={items} />
             </SearchItem>
           ))}
         </div>
@@ -399,7 +410,7 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
         <div className={GRID}>
           {tifos.map((item) => (
             <SearchItem key={item.id} section="tifos" itemKey={`tifo:${item.id}`}>
-              <TifoCard item={item} my={my} onBuy={() => setPending({ kind: "tifo", item })} items={items} />
+              <TifoCard item={item} my={my} onBuy={() => openItem({ kind: "tifo", item })} items={items} />
             </SearchItem>
           ))}
         </div>
@@ -412,7 +423,7 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
         <div className={GRID}>
           {balls.map((item) => (
             <SearchItem key={item.id} section="balls" itemKey={`ball:${item.id}`}>
-              <BallCard item={item} my={my} onBuy={() => setPending({ kind: "ball", item })} items={items} />
+              <BallCard item={item} my={my} onBuy={() => openItem({ kind: "ball", item })} items={items} />
             </SearchItem>
           ))}
         </div>
@@ -423,16 +434,17 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
         <SectionHeader title={t("cosmetics.bundlesTitle")} subtitle={t("cosmetics.bundlesSub")} />
         <div className={GRID}>
           {bundles.map((bundle) => (
-            <BundleCell key={bundle.id} bundle={bundle} my={my} items={items} onBuy={(cost) => setPending({ bundle, price: cost })} />
+            <BundleCell key={bundle.id} bundle={bundle} my={my} items={items} onBuy={(cost) => openItem({ bundle, price: cost })} />
           ))}
         </div>
       </section>
       </SearchGroup>}
       </div>
       </div>
-      <PurchaseConfirmModal open={!!pending} onClose={() => setPending(null)} onConfirm={confirm}
+      <PurchaseConfirmModal open={!!pending && !theirs} onClose={() => setPending(null)} onConfirm={confirm}
         name={!pending ? "" : "bundle" in pending ? bundleName(pending.bundle, locale) : itemName(pending.kind, pending.item, locale)}
-        price={price.toLocaleString()} priceInCoins affordable={coins === null || coins >= price} preview={preview} />
+        price={price.toLocaleString()} priceInCoins affordable={coins === null || coins >= price} preview={preview}
+        shortfall={pending && items.server && coins !== null ? { coins, price, slug: slugOf(pending) } : undefined} />
     </SlotsContext.Provider>
   );
 }

@@ -61,7 +61,7 @@ export function Auction2EloBoard({ state, result, selfSeat }: { state: Auction2S
       initial={{ opacity: 0, y: 24, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: 'spring', stiffness: 200, damping: 22 }}
-      className={`grid gap-5 rounded-3xl border-2 p-4 sm:p-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-cols-1 lg:content-center ${delta > 0 ? 'border-brand-green/60 bg-gradient-to-br from-brand-green/20 to-black/50' : delta < 0 ? 'border-brand-red-rust/60 bg-gradient-to-br from-brand-red-rust/20 to-black/50' : 'border-white/15 bg-black/40'}`}
+      className="grid gap-5 rounded-3xl bg-white/[0.06] p-4 sm:p-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-cols-1 lg:content-center"
       style={poppins}
       data-elo-board
     >
