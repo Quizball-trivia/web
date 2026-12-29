@@ -13,6 +13,7 @@ import { canAccessDemos, gamePreviewFrameAncestors, isConceptPath, isGamePreview
 import { isPartnerNamespacePath, partnerBasePath, partnerFromHost, type PartnerSlug } from "@/features/partner/partnerHosts";
 import { partnerFrameAncestors } from "@/features/partner/partnerOrigins";
 import { PARTNER_LAUNCH_TOKEN_PARAM } from "@/features/partner/partnerLaunchToken";
+import { adsFlagOn } from "@/features/ads/sponsors/flag";
 import { ADS_SITE_PREFIX, adsPrefixIsPublic, isAdsHost, isAdsSitePath, isAdsStagingHost } from "@/features/ads-site/adsHosts";
 import type { CampaignQuizRoute } from "@/features/campaign-quiz/campaignQuiz.types";
 import { CONFIRMED_QUIZ_HEADER } from "@/features/campaign-quiz/campaignQuiz.confirmed";
@@ -312,7 +313,11 @@ export async function middleware(req: NextRequest) {
 
   if (partner) return partnerHostResponse(req, partner, nonce, csp);
 
-  if (isAdsHost(req.headers.get("host"))) return adsHostResponse(req, nonce, csp);
+  if (isAdsHost(req.headers.get("host"))) {
+    // The advertiser site opens together with the ads themselves; until then its server part is not there either.
+    if (!adsPrefixIsPublic() && !adsFlagOn()) return new NextResponse("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Content-Security-Policy": csp, "X-Robots-Tag": "noindex, nofollow" } });
+    return adsHostResponse(req, nonce, csp);
+  }
 
   // On a player host the advertiser site answers only outside production (local development, previews, staging).
   if (!adsPrefixIsPublic() && (isAdsSitePath(pathname) || isAdsSitePath(decodedPath(pathname)))) {

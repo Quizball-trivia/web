@@ -96,7 +96,8 @@ export function LiveEventScreen({ fallback, studio, studioEmpty }: {
   useEffect(() => {
     if (!pinnedId) return;
     const socket = getSocket();
-    const onPhase = () => { void queryClient.invalidateQueries({ queryKey: queryKeys.weekendLeague.current() }); };
+    // A phase event that only brings a new board changes nothing here.
+    const onPhase = (event?: { board?: unknown }) => { if (!event?.board) void queryClient.invalidateQueries({ queryKey: queryKeys.weekendLeague.current() }); };
     socket.on('wl:phase', onPhase);
     return () => { socket.off('wl:phase', onPhase); };
   }, [pinnedId, queryClient]);

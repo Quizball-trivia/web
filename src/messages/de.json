@@ -243,6 +243,10 @@
       "equippedNote": "{name} läuft nach deinem nächsten Tor. Der Rest wartet auf seinen Moment.",
       "choose": "Wähl, was nach deinen Toren läuft"
     },
+    "news": {
+      "title": "Neu im Shop",
+      "all": "Zum ganzen Shop"
+    },
     "offer": {
       "fan": "Spiel das nächste in deinen Farben.",
       "toxicRival": "Das haben sie mit dir gemacht. Zahl es heim.",

@@ -243,6 +243,10 @@
       "equippedNote": "{name} parte dopo il tuo prossimo gol. Le altre aspettano il loro momento.",
       "choose": "Scegli cosa parte dopo i tuoi gol"
     },
+    "news": {
+      "title": "Novità nel negozio",
+      "all": "Vedi tutto il negozio"
+    },
     "offer": {
       "fan": "Gioca la prossima con i tuoi colori.",
       "toxicRival": "Te l’hanno fatto. Ricambia.",

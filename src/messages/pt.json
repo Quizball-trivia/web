@@ -243,6 +243,10 @@
       "equippedNote": "{name} aparece depois do seu próximo gol. As outras esperam a vez delas.",
       "choose": "Escolha o que aparece depois dos seus gols"
     },
+    "news": {
+      "title": "Novidades na loja",
+      "all": "Ver a loja toda"
+    },
     "offer": {
       "fan": "Jogue a próxima com as suas cores.",
       "toxicRival": "Fizeram com você. Dê o troco.",

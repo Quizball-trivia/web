@@ -4,17 +4,18 @@
  * The Monday show's Sky Shot round, in Sky Shot's own screen: the 3D pitch, your footballer kicking, the ball climbing
  * by how rare each answer is. The show's clock, live leaderboard and reveal run it; type until an answer fits (a wrong
  * one locks the box for a second). An answer the list does not hold is checked live, as in the daily game; the clock is
- * everybody's, so it keeps running, but the answer counts from the moment it was sent.
+ * everybody's, so it keeps running, but the answer counts from the moment it was sent. One that needs a web search does
+ * not hold the box: the player goes on, and its points come when it is settled, also during a later question.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUp, Eye, X } from 'lucide-react';
+import { ArrowUp, Eye, Loader2, X } from 'lucide-react';
 import { poppins } from '@/features/wordgames/ui';
 import { usePlayerAvatar } from '@/hooks/usePlayerAvatar';
 import { cn } from '@/lib/utils';
-import type { WlAnswerAck, WlDispatchEventPayload } from '@/lib/realtime/socket.types';
+import type { WlAnswerAck, WlDispatchEventPayload, WlSkyLatePayload } from '@/lib/realtime/socket.types';
 import { AnswerCheck } from '@/features/sky-shot/AnswerCheck';
 import { skyShotCopy } from '@/features/sky-shot/skyShot.copy';
 import { formatAltitude, heightOfScore, MAX_SCORE, metresAt, TIER_EMOJI, TOP_Y } from '@/features/sky-shot/skyShot.logic';
@@ -28,6 +29,12 @@ const APEX_FALLBACK_MS = 6_500;
 const PENDING_MAX_MS = 20_000;
 /** How long the question may stay open past its deadline while answers are still being checked. */
 const CHECKS_END_MS = 6_000;
+/** The server lets go of an unsettled answer 20 s after its question. */
+const LATE_END_MS = 25_000;
+/** Longer than a reveal takes: the show is waiting for the last checks before the result. */
+const LAST_CHECKS_MS = 14_000;
+const LATE_NOTE_MS = 4_400;
+const NO_LATE: WlSkyLatePayload[] = [];
 const TIER_POINTS = [10, 30, 60, 85, 100];
 const CLOCK_LINE = 'დრო ითვლება გაგზავნის მომენტიდან';
 
@@ -55,9 +62,12 @@ interface RevealRow { id: string; name: unknown; tier: number; points: number; c
 const rowsOf = (v: unknown): RevealRow[] => (Array.isArray(v) ? (v as RevealRow[]) : []);
 const seedOf = (text: string) => [...text].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) >>> 0, 7);
 
+type Note = 'wrong' | 'unsure' | 'later';
+const noteText = (note: { text: string; tone: Note }): string => (note.tone === 'later' ? g.checkingLater(note.text) : note.tone === 'unsure' ? g.unsure(note.text) : g.wrong(note.text));
+
 interface Kicked { tier: number | null; points: number; name: string | null }
 
-export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnswer, eliminated, ack, lastAck, recovering = false, retryNonce, onAnswer, score, rank, alive, selfUserId, board, onExit }: {
+export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnswer, eliminated, ack, lastAck, recovering = false, late = NO_LATE, retryNonce, onAnswer, score, rank, alive, selfUserId, board, onExit }: {
   attempt: WlDispatchEventPayload;
   /** Questions in the round. */
   total: number;
@@ -72,6 +82,8 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
   lastAck: WlAnswerAck | null;
   /** Your answer's reply was lost to a disconnect and is being asked for again: still being checked, not a miss. */
   recovering?: boolean;
+  /** Your answers that were settled in the background, oldest first. */
+  late?: WlSkyLatePayload[];
   retryNonce: number;
   onAnswer: (answer: unknown) => void;
   score: number;
@@ -96,15 +108,20 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
   const pending = recovering || (pendingRaw !== null && pendingRaw.id === id && now - pendingRaw.at < PENDING_MAX_MS);
   const setPending = (on: boolean) => setPendingRaw(on ? { id, at: now } : null);
 
+  // Your answers that are still being checked in the background.
+  const [waitingRaw, setWaiting] = useState<Array<{ id: string; q: number; text: string; until: number }>>([]);
+  const waiting = waitingRaw.filter((w) => now < w.until);
+  const waitingHere = waiting.filter((w) => w.id === id);
+
   // Your kicks so far, by question.
   const [kicks, setKicks] = useState<Map<number, Kicked & { id: string }>>(() => new Map());
   const got = ack?.accepted && ack.correct ? ack : null;
   const mine = kicks.get(q);
   // A reveal can beat the correct answer's ack: the hit then replaces the miss.
-  if (canAnswer && got && (mine?.id !== id || mine.tier === null)) {
+  if (canAnswer && got && (mine?.id !== id || mine.tier === null || mine.points < got.points)) {
     const tier = got.sky?.tier ?? Math.max(0, TIER_POINTS.indexOf(got.points));
     setKicks(new Map(kicks).set(q, { id, tier, points: got.points, name: pick(got.sky?.name) || null }));
-  } else if (canAnswer && revealed && !got && !pending && mine?.id !== id) {
+  } else if (canAnswer && revealed && !got && !pending && waitingHere.length === 0 && mine?.id !== id) {
     setKicks(new Map(kicks).set(q, { id, tier: null, points: 0, name: null }));
   }
   const current = mine?.id === id ? mine : null;
@@ -116,7 +133,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
   const pips: Kicked[] = [];
   for (const [i, k] of kicks) pips[i] = k;
 
-  const kickKey = current ? `${id}:${current.tier === null ? 'miss' : 'hit'}` : null;
+  const kickKey = current ? `${id}:${current.tier === null ? 'miss' : current.points}` : null;
   const kick = useMemo<SkyShotKick | null>(() => (kickKey ? { key: kickKey, points: (current?.points ?? 0) * scale } : null), [kickKey, current?.points, scale]);
   const [apexKey, setApexKey] = useState<string | null>(null);
   const onApex = useCallback((key: string) => setApexKey(key), []);
@@ -140,16 +157,17 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
   const setDraft = (text: string) => setTyped({ id, text });
   const [sentRaw, setSent] = useState<{ id: string; text: string } | null>(null);
   const sent = sentRaw?.id === id ? sentRaw : null;
-  const [wrongRaw, setWrong] = useState<{ n: number; id: string; text: string; unsure: boolean } | null>(null);
+  const [wrongRaw, setWrong] = useState<{ n: number; id: string; text: string; tone: Note } | null>(null);
   const wrong = wrongRaw?.id === id ? wrongRaw : null;
   const [lockedUntil, setLockedUntil] = useState(0);
   const [ackSeen, setAckSeen] = useState<WlAnswerAck | null>(lastAck);
   if (lastAck && lastAck !== ackSeen) {
     setAckSeen(lastAck);
     setPending(false);
-    if (!lastAck.accepted && (lastAck.reason === 'wrong' || lastAck.reason === 'unsure')) {
-      const unsure = lastAck.reason === 'unsure';
-      setWrong((w) => ({ n: (w?.n ?? 0) + 1, id, text: sent?.text ?? '', unsure }));
+    if (!lastAck.accepted && (lastAck.reason === 'wrong' || lastAck.reason === 'unsure' || lastAck.reason === 'later')) {
+      const tone = lastAck.reason;
+      setWrong((w) => ({ n: (w?.n ?? 0) + 1, id, text: sent?.text ?? '', tone }));
+      if (tone === 'later' && sent) setWaiting([...waiting.filter((w) => w.id !== id || w.text !== sent.text), { id, q, text: sent.text, until: attempt.deadlineAt + LATE_END_MS }]);
       setDraft('');
       if ((lastAck.lock_ms ?? 0) > 0) setLockedUntil(now + lastAck.lock_ms!);
     } else if (!lastAck.accepted && lastAck.reason === 'locked') {
@@ -157,6 +175,32 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
       setLockedUntil(now + (lastAck.lock_ms ?? 300));
     }
   }
+  // What the background checks brought.
+  const [lateSeen, setLateSeen] = useState(late.length);
+  const [lateNote, setLateNote] = useState<{ n: number; text: string; points: number; at: number } | null>(null);
+  if (late.length !== lateSeen) {
+    setLateSeen(late.length);
+    const next = new Map(kicks);
+    let left = waitingRaw;
+    for (const [i, said] of late.slice(lateSeen).entries()) {
+      const asked = left.find((w) => w.id === said.attempt_id && w.text === said.typed);
+      left = left.filter((w) => w !== asked);
+      const right = said.result === 'right';
+      // The question on screen gets it as its answer (`ack`): the ball flies.
+      if (said.attempt_id === id) {
+        if (!right && wrong?.tone === 'later' && wrong.text === said.typed) setWrong({ n: wrong.n + 1, id, text: said.typed, tone: said.result === 'wrong' ? 'wrong' : 'unsure' });
+        continue;
+      }
+      if (right && said.added > 0) setLateNote({ n: lateSeen + i, text: said.typed, points: said.added, at: now });
+      if (!asked) continue;
+      const held = next.get(asked.q);
+      if (right && (held?.id !== asked.id || held.points < said.points)) next.set(asked.q, { id: asked.id, tier: said.sky?.tier ?? Math.max(0, TIER_POINTS.indexOf(said.points)), points: said.points, name: pick(said.sky?.name) || said.typed });
+      else if (!held) next.set(asked.q, { id: asked.id, tier: null, points: 0, name: null });
+    }
+    setKicks(next);
+    setWaiting(left);
+  }
+  const lateShown = lateNote && now - lateNote.at < LATE_NOTE_MS ? lateNote : null;
   // The hook gave up on an answer (no ack): the box opens again.
   const [nonceSeen, setNonceSeen] = useState(retryNonce);
   if (nonceSeen !== retryNonce) {
@@ -228,6 +272,16 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
           )}
         </AnimatePresence>
 
+        {/* Points of an earlier question: in the page's flow, so that it never covers the question being played. */}
+        <AnimatePresence>
+          {lateShown && (
+            <motion.p key={lateShown.n} role="status" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} data-sky-shot-late={lateShown.points}
+              className={cn('mx-auto flex w-fit max-w-full items-center gap-2 rounded-3xl bg-brand-green px-4 py-1.5 text-sm font-black text-play-ink shadow-lg', compact ? 'mt-1' : 'mt-2')} style={poppins}>
+              <span className="truncate">{g.wasRight(lateShown.text)}</span><span className="shrink-0 rounded-full bg-brand-yellow px-2.5 py-0.5 tabular-nums text-black">+{lateShown.points}</span>
+            </motion.p>
+          )}
+        </AnimatePresence>
+
         {/* The climb, as in the daily game: the number everyone watches, and the tier it earned once the ball is up there.
             A phone keyboard leaves little room: the answer box wins. */}
         {canAnswer && current && (
@@ -259,9 +313,9 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
                 {pending ? (
                   <AnswerCheck key="checking" text={sent?.text ?? ''} copy={g} clockLine={CLOCK_LINE} />
                 ) : wrong && (
-                  <motion.p key={wrong.n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, x: [0, -8, 8, -4, 0] }} exit={{ opacity: 0 }}
-                    className={cn('mx-auto w-fit max-w-full rounded-2xl px-4 py-1 text-sm font-black leading-snug shadow-lg', wrong.unsure ? 'line-clamp-2 bg-brand-yellow text-black' : 'truncate bg-brand-red-soft text-play-ink')}>
-                    {wrong.unsure ? g.unsure(wrong.text) : g.wrong(wrong.text)}
+                  <motion.p key={wrong.n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, x: wrong.tone === 'later' ? 0 : [0, -8, 8, -4, 0] }} exit={{ opacity: 0 }} data-sky-shot-note={wrong.tone}
+                    className={cn('mx-auto w-fit max-w-full rounded-2xl px-4 py-1 text-sm font-black leading-snug shadow-lg', wrong.tone === 'wrong' ? 'truncate bg-tictactoe text-white' : wrong.tone === 'later' ? 'line-clamp-2 bg-white text-black' : 'line-clamp-2 bg-brand-yellow text-black')}>
+                    {noteText(wrong)}
                   </motion.p>
                 )}
               </AnimatePresence>
@@ -277,7 +331,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
           </div>
         )}
         {canAnswer && !revealed && !closed && !pending && now >= attempt.deadlineAt && now < attempt.deadlineAt + CHECKS_END_MS && (
-          <p className={cn(GLASS, 'pointer-events-auto mx-auto w-fit rounded-full px-4 py-2 text-sm font-bold text-white')} role="status">{wrong ? (wrong.unsure ? `„${wrong.text}“ ვერ დადასტურდა` : g.wrong(wrong.text)) : 'დრო ამოიწურა · პასუხები მოწმდება…'}</p>
+          <p className={cn(GLASS, 'pointer-events-auto mx-auto w-fit rounded-full px-4 py-2 text-sm font-bold text-white')} role="status">{waitingHere.length > 0 ? g.checkingLater(waitingHere[waitingHere.length - 1].text) : wrong ? (wrong.tone === 'unsure' ? `„${wrong.text}“ ვერ დადასტურდა` : noteText(wrong)) : 'დრო ამოიწურა · პასუხები მოწმდება…'}</p>
         )}
         {!canAnswer && !revealed && (
           <p className={cn(GLASS, 'pointer-events-auto mx-auto flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-bold text-white')}><Eye className="size-4" aria-hidden />{eliminated ? 'გავარდი · უყურებ' : 'უყურებ'}</p>
@@ -294,7 +348,11 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
                     {tier !== null ? <p className="mt-1 text-sm text-white/70">{g.tierLines[tier]}</p> : <p className="mt-1 text-sm text-white/70">{g.missLine}</p>}
                   </>
                 )}
-                {!revealed && <p className="mt-3 text-xs font-bold text-white/70">{now < attempt.deadlineAt ? <>დაელოდე, სანამ დრო ამოიწურება · <span className="tabular-nums text-brand-yellow">{Math.ceil(msLeft / 1000)}</span></> : 'დრო ამოიწურა · პასუხები მოწმდება…'}</p>}
+                {!revealed && <p className="mt-3 text-xs font-bold text-white/50">{now < attempt.deadlineAt ? <>დაელოდე, სანამ დრო ამოიწურება · <span className="tabular-nums text-brand-yellow">{Math.ceil(msLeft / 1000)}</span></> : 'დრო ამოიწურა · პასუხები მოწმდება…'}</p>}
+                {canAnswer && waitingHere.map((w) => (
+                  <p key={w.text} className="mt-2 flex items-center gap-2 text-sm font-bold" data-sky-shot-waiting><Loader2 className="size-4 shrink-0 animate-spin text-brand-yellow motion-reduce:animate-none" aria-hidden />{g.checkingLater(w.text)}</p>
+                ))}
+                {revealed && q === total - 1 && waitingHere.length === 0 && now > attempt.deadlineAt + LAST_CHECKS_MS && <p className="mt-2 text-sm font-bold text-white/70">ბოლო პასუხები მოწმდება…</p>}
                 {revealed && found.length > 0 && (
                   <>
                     <p className="mt-4 text-xs font-black text-white/70">{TIER_EMOJI[0]} {g.obvious}</p>

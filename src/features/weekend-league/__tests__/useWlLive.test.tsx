@@ -469,6 +469,97 @@ describe('useWlLive', () => {
 
   describe('a typed answer that is checked live (sky_shot)', () => {
     const sky = (over: Partial<WlDispatchEventPayload> = {}) => dispatch(1, { kind: 'sky_shot', question: { prompt: { en: 'Q' } }, evaluation: {}, ...over });
+    const late = (over = {}) => ({ tournamentId: TID, attempt_id: 'attempt-1', typed: 'Naro Fintz', result: 'right', points: 85, added: 85, elapsedMs: 900, sky: { name: { en: 'Naro Fintz' }, tier: 3 }, ...over });
+
+    it('opens the box again for an answer that is checked later, and counts it when it was right', () => {
+      const { result } = renderHook(() => useWlLive(TID, 'player'));
+      act(() => fakeSocket.fire('wl:dispatch', sky()));
+      act(() => result.current.submitAnswer('Naro Fintz'));
+      act(() => fakeSocket.answerSends[0].cb(null, { accepted: false, reason: 'later', lock_ms: 0 }));
+      expect(result.current.lastAck).toMatchObject({ reason: 'later' });
+      act(() => result.current.submitAnswer('Zorvan Peltik'));
+      act(() => fakeSocket.answerSends[1].cb(null, { accepted: true, correct: true, points: 10, elapsedMs: 1_500 }));
+      expect(result.current.score).toBe(10);
+      act(() => fakeSocket.fire('wl:sky_late', late({ added: 75 })));
+      expect(result.current.score).toBe(85);
+      expect(result.current.screen).toMatchObject({ kind: 'question', answer: { accepted: true, points: 85 } });
+      expect(result.current.late).toHaveLength(1);
+    });
+
+    it('a better answer that was on its way when the late one came still counts, a lesser one does not', () => {
+      const { result } = renderHook(() => useWlLive(TID, 'player'));
+      act(() => fakeSocket.fire('wl:dispatch', sky()));
+      act(() => result.current.submitAnswer('Tibor Quennel'));
+      act(() => fakeSocket.fire('wl:sky_late', late()));
+      expect(result.current.score).toBe(85);
+      act(() => fakeSocket.answerSends[0].cb(null, { accepted: true, correct: true, points: 100, elapsedMs: 1_500 }));
+      expect(result.current.score).toBe(100);
+      act(() => fakeSocket.fire('wl:sky_late', late({ typed: 'Other One', points: 60, added: 0 })));
+      expect(result.current.score).toBe(100);
+      expect(result.current.screen).toMatchObject({ answer: { points: 100 } });
+    });
+
+    it('a snapshot read before the late answer came does not take it back', () => {
+      const { result } = renderHook(() => useWlLive(TID, 'player'));
+      const live = sky();
+      act(() => fakeSocket.fire('wl:dispatch', live));
+      act(() => result.current.submitAnswer('Zorvan Peltik'));
+      act(() => fakeSocket.answerSends[0].cb(null, { accepted: true, correct: true, points: 10, elapsedMs: 100 }));
+      fakeSocket.deferSubscribeAck = true;
+      act(() => fakeSocket.fire('connect', undefined));
+      act(() => fakeSocket.fire('wl:sky_late', late({ added: 75 })));
+      const { attempt_id, game_index, round_index, question_index, kind, question, evaluation, playableAt, deadlineAt } = live;
+      fakeSocket.subscribeAck = { ok: true, seq: 1, snapshot: {
+        status: 'game_live', server_now: Date.now(), game_index: 0, attempt: { attempt_id, game_index, round_index, question_index, kind, question, evaluation, playableAt, deadlineAt },
+        your_answer: { correct: true, points: 10, elapsedMs: 100 }, your_last_answer: null, score: 10, board: [],
+      } as unknown as WlSubscribeSnapshot };
+      act(() => fakeSocket.releaseSubscribeAck());
+      expect(result.current.score).toBe(85);
+      expect(result.current.screen).toMatchObject({ answer: { points: 85 } });
+    });
+
+    it('nor does it take back a better reply that beat it', () => {
+      const { result } = renderHook(() => useWlLive(TID, 'player'));
+      const live = sky();
+      act(() => fakeSocket.fire('wl:dispatch', live));
+      act(() => result.current.submitAnswer('Tibor Quennel'));
+      act(() => fakeSocket.fire('wl:sky_late', late()));
+      fakeSocket.deferSubscribeAck = true;
+      act(() => fakeSocket.fire('connect', undefined));
+      act(() => fakeSocket.answerSends[0].cb(null, { accepted: true, correct: true, points: 100, elapsedMs: 100 }));
+      const { attempt_id, game_index, round_index, question_index, kind, question, evaluation, playableAt, deadlineAt } = live;
+      fakeSocket.subscribeAck = { ok: true, seq: 1, snapshot: {
+        status: 'game_live', server_now: Date.now(), game_index: 0, attempt: { attempt_id, game_index, round_index, question_index, kind, question, evaluation, playableAt, deadlineAt },
+        your_answer: { correct: true, points: 85, elapsedMs: 900 }, your_last_answer: null, score: 85, board: [],
+      } as unknown as WlSubscribeSnapshot };
+      act(() => fakeSocket.releaseSubscribeAck());
+      expect(result.current.score).toBe(100);
+      expect(result.current.screen).toMatchObject({ answer: { points: 100 } });
+    });
+
+    it('points of an earlier question come with the board, once, beside those of the open one', () => {
+      const { result } = renderHook(() => useWlLive(TID, 'player'));
+      act(() => fakeSocket.fire('wl:dispatch', sky()));
+      act(() => fakeSocket.fire('wl:dispatch', { ...sky(), seq: 3, attempt_id: 'attempt-3', question_index: 1 }));
+      act(() => result.current.submitAnswer('Zorvan Peltik'));
+      act(() => fakeSocket.answerSends[0].cb(null, { accepted: true, correct: true, points: 10, elapsedMs: 100 }));
+      act(() => fakeSocket.fire('wl:sky_late', late()));
+      expect(result.current.score).toBe(10);
+      expect(result.current.screen).toMatchObject({ kind: 'question', answer: { points: 10 } });
+      act(() => fakeSocket.fire('wl:phase', { type: 'phase', tournamentId: TID, seq: 4, serverNowAtEmit: Date.now(), game_index: 0, board: [{ user_id: 'me', nickname: 'Me', points: 85, time_ms_total: 0, rank: 1 }] }));
+      expect(result.current.score).toBe(95);
+      expect(result.current.board).toHaveLength(1);
+    });
+
+    it('an answer that was not right, or another show, changes no score', () => {
+      const { result } = renderHook(() => useWlLive(TID, 'player'));
+      act(() => fakeSocket.fire('wl:dispatch', sky()));
+      act(() => fakeSocket.fire('wl:sky_late', late({ result: 'unsure', points: 0, added: 0 })));
+      act(() => fakeSocket.fire('wl:sky_late', late({ tournamentId: 'other' })));
+      expect(result.current.score).toBe(0);
+      expect(result.current.late.map((l) => l.result)).toEqual(['unsure']);
+    });
+
     const row = (points: number) => ({ user_id: 'me', nickname: 'Me', points, time_ms_total: 1_000, rank: 1 });
     const snapshot = (over: Partial<WlSubscribeSnapshot> = {}): WlSubscribeSnapshot => ({
       status: 'game_live', server_now: Date.now(), game_index: 0, attempt: null, your_answer: null, your_last_answer: null, score: 0, snapshot_seq: 1, board: [], ...over,

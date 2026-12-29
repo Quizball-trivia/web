@@ -184,7 +184,12 @@ export const StoreSearchBar = forwardRef<StoreSearchBarHandle, StoreSearchBarPro
   }, [getScroller, sectionEl]);
 
   /** How far to scroll to put the section just under the pinned bar. */
-  const deltaTo = useCallback((el: HTMLElement, box: HTMLElement) => el.getBoundingClientRect().top - viewTop(box) - (bar.current?.offsetHeight ?? 0) - 12, []);
+  const deltaTo = useCallback((el: HTMLElement, box: HTMLElement) => {
+    // The section menu is pinned below the bar, over everything that comes after it.
+    const menu = document.querySelector<HTMLElement>("[data-store-menu]");
+    const under = menu && menu.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING ? menu.offsetHeight : 0;
+    return el.getBoundingClientRect().top - viewTop(box) - (bar.current?.offsetHeight ?? 0) - under - 12;
+  }, []);
 
   // Cards off screen hold an estimated size until they first show (StoreScreen ITEM_GRID): those a smooth scroll passes
   // can move its target on the way. Once it stops, a jump puts the section exactly under the bar.

@@ -65,7 +65,7 @@ import { AnimationTab, FramePreviewStatus, FrameTiles } from "./AvatarPickerCard
 import type { MomentTap } from "@/features/matchday-loadout/MomentPicker";
 import { MATCHDAY_TAB_LABEL_KEY, MatchdayPreview, MatchdayTabContent, isMatchdayTab, type MatchdayTab } from "@/features/matchday-loadout/MatchdayTabs";
 import { ToxicPreview, ToxicTabContent } from "@/features/matchday-loadout/ToxicTab";
-import { TOXIC } from "@/features/store/toxic/catalog";
+import { TOXIC, TOXIC_ITEMS } from "@/features/store/toxic/catalog";
 
 // Its offers are only needed by a player short of coins.
 const CoinTopUp = dynamic(() => import("@/features/store/coins/CoinTopUp").then((m) => m.CoinTopUp), { ssr: false });
@@ -141,6 +141,8 @@ export function AvatarPicker({
   const { locker, failed: lockerFailed, signedIn } = useCardAnimationLocker(!localPreview);
   // Season 3, signed in, and not switched off on the server (shown while the locker loads).
   const animationTab = SEASON_3_ENABLED && !localPreview && signedIn && locker?.enabled !== false;
+  // The Toxic Cards while they are sold, and always for who has any of them.
+  const toxicTab = animationTab && [...(productsData?.items ?? []), ...(inventoryData?.items ?? [])].some((item) => TOXIC_ITEMS.some((toxic) => toxic.slug === item.slug));
   // Season 3 identity (server says so): frames through the loadout with stamps, earned titles, pinned badges.
   const { loadout: identity } = useIdentityLoadout(open && SEASON_3_ENABLED && !localPreview && signedIn);
   // Frames go through the loadout only while items are on (it refuses frame changes otherwise); else the WL tab as today.
@@ -149,7 +151,7 @@ export function AvatarPicker({
   const identityBadges = Boolean(identity?.badgesEnabled);
   const { copy: flairCopy, locale: flairLocale } = useFlairCopy();
   const tab: SlotTab =
-    ((activeTab === "animation" || activeTab === "toxic" || isMatchdayTab(activeTab)) && !animationTab) || ((activeTab === "title" || activeTab === "badges") && !identityBadges) ? "skin" : activeTab;
+    ((activeTab === "animation" || isMatchdayTab(activeTab)) && !animationTab) || (activeTab === "toxic" && !toxicTab) || ((activeTab === "title" || activeTab === "badges") && !identityBadges) ? "skin" : activeTab;
 
   /**
    * Live coin price for a part. The backend catalogue is the source of truth
@@ -350,7 +352,8 @@ export function AvatarPicker({
   const shownTab = (item: SlotTab) =>
     (!(EXTRA_SLOTS as readonly string[]).includes(item) || getPartsBySlot(item as AvatarSlot).length > 0)
     && (!isKitSlot(item) || showKit)
-    && ((item !== "animation" && item !== "toxic" && !isMatchdayTab(item)) || animationTab)
+    && ((item !== "animation" && !isMatchdayTab(item)) || animationTab)
+    && (item !== "toxic" || toxicTab)
     && ((item !== "title" && item !== "badges") || identityBadges);
 
   const TabBar = (

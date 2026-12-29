@@ -11,6 +11,7 @@
 import { trackCoinItemOpened, trackItemPurchased } from "@/lib/analytics/game-events";
 import { useStadiumPreview } from "../useStadiumPreview";
 import { useState, type CSSProperties } from "react";
+import { Rotate3d } from "lucide-react";
 import { toast } from "sonner";
 
 import { useLocale } from "@/contexts/LocaleContext";
@@ -30,7 +31,7 @@ import { STADIUMS, type HomeStadiumId } from "../catalog";
 import { isStadiumId, stadiumName, useStadiumCatalogue } from "../stadiumNames";
 
 export { stadiumName, useStadiumCatalogue, type StadiumProduct } from "../stadiumNames";
-import { StadiumPhoto } from "../StadiumPhoto";
+import { StadiumPicture } from "../StadiumPicture";
 import { StadiumTour } from "../StadiumTour";
 
 const HEADER = { fontFamily: "'Poppins', sans-serif", letterSpacing: "0", lineHeight: 1 } as const;
@@ -82,7 +83,7 @@ export function StadiumsStoreSection() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {STADIUMS.filter(def => def.price !== null).map(def => (
               <div key={def.id} className="overflow-hidden rounded-2xl bg-store-card">
-                <div className="relative aspect-[400/240] overflow-hidden"><StadiumPhoto id={def.id} /></div>
+                <div className="relative aspect-[400/240] overflow-hidden"><StadiumPicture id={def.id} /></div>
                 <TileName name={stadiumName(def.id, locale)} country={def.country} className="p-3 text-sm" />
               </div>
             ))}
@@ -133,7 +134,7 @@ export function StadiumsStoreSection() {
 
   return (
     <section id="stadiums" data-store-slot="stadiums" data-store-stadiums>
-      <div className="mb-6">
+      <div className="mb-4">
         <h3 className="text-3xl text-white sm:text-3xl" style={HEADER}>{t("store.stadiumsTitle")}</h3>
         <p className="mt-1.5 text-sm text-white/70 sm:text-base" style={HEADER}>{t("store.stadiumsSubtitle")}</p>
       </div>
@@ -147,17 +148,18 @@ export function StadiumsStoreSection() {
           return (
             <SearchItem key={def.id} section="stadiums" itemKey={`stadium:${def.id}`}>
               <div
-                className={cn("relative flex flex-col overflow-hidden rounded-xl bg-store-card pb-3 [contain-intrinsic-size:auto_300px] [content-visibility:auto]", !has && product && afford.card)}
+                className={cn("relative flex flex-col overflow-hidden rounded-xl bg-store-card pb-2.5 [contain-intrinsic-size:auto_300px] [content-visibility:auto]", !has && product && afford.card)}
                 style={!has && product ? ({ ["--price" as string]: product.price } as CSSProperties) : undefined}
                 data-store-stadium={def.id}
               >
                 <RarityDot rarity={rarity} label={t(`store.rarity.${rarity}` as MessageKey)} className="ring-1 ring-black/30" />
                 <button type="button" onClick={() => look(def.id)} aria-label={name} data-store-stadium-look={def.id}
                   className={cn("group relative block aspect-[400/240] w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white", afford.art)}>
-                  <StadiumPhoto id={def.id} className="transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:transition-none" />
+                  <StadiumPicture id={def.id} />
+                  <span aria-hidden className="absolute bottom-2 end-2 flex items-center gap-1 rounded-full bg-black/70 px-2 py-1 font-poppins text-xs font-bold text-white"><Rotate3d className="size-3.5" />3D</span>
                 </button>
-                <TileName name={name} country={def.country} className="mt-3 px-3 text-sm sm:text-sm" />
-                <div className={cn("mt-auto w-full px-3 pt-3", afford.price)}>
+                <TileName name={name} country={def.country} className="mt-2 px-2.5 text-xs sm:text-sm" />
+                <div className={cn("mt-auto w-full px-2.5 pt-2", afford.price)}>
                   {inUse ? (
                     <div className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-raised text-xs font-bold text-brand-green-light">
                       <TickIcon />{t("cosmetics.equipped")}

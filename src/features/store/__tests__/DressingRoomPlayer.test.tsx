@@ -65,11 +65,13 @@ it("a picked section goes to the items, never to the top of the page", () => {
   const { container } = render(<DressingRoom customization={{}} header={null} counts={{}} present={new Set(["hair", "crates"])} sections={{ hair: "hair", crates: "crates" }} />);
   const room = container.querySelector<HTMLElement>("[data-dressing-room]")!;
   room.scrollIntoView = vi.fn();
-  // Out of sight above: picking a tab brings its items back; in sight, the page stays where it is.
-  room.getBoundingClientRect = () => ({ top: 10 }) as DOMRect;
+  const items = container.querySelector<HTMLElement>("[data-dressing-section]")!;
+  container.querySelector<HTMLElement>("[data-store-menu]")!.getBoundingClientRect = () => ({ bottom: 145 }) as DOMRect;
+  // Behind the menu or above it: picking a tab brings its items back; in sight, the page stays where it is.
+  items.getBoundingClientRect = () => ({ top: 160 }) as DOMRect;
   fireEvent.click(container.querySelector('[data-store-group="crates"]')!);
   expect(room.scrollIntoView).not.toHaveBeenCalled();
-  room.getBoundingClientRect = () => ({ top: -200 }) as DOMRect;
+  items.getBoundingClientRect = () => ({ top: 100 }) as DOMRect;
   fireEvent.click(container.querySelector('[data-store-group="look"]')!);
   expect(room.scrollIntoView).toHaveBeenCalledWith({ block: "start" });
   expect(scrollTo).not.toHaveBeenCalled();

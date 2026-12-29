@@ -176,7 +176,7 @@ it.each([
   ["with an old copy on screen", true],
   ["still loading for the first time", false],
 ])("a request sent before the player came back proves nothing, %s", async (_name, loaded) => {
-  for (const queryKey of [["store", "wallet"], ["store", "inventory"], ["store", "products"], ["zone-match", "quote", "jersey"]]) {
+  for (const queryKey of [["store", "wallet"], ["store", "inventory"], ["store", "products"], ["zone-match", "quote", "jersey"], ["store", "real-money", "offers", "u1", "local"]]) {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
     if (loaded) client.setQueryData(queryKey, ["old"], { updatedAt: Date.now() - 1_000 });
     const answers: ((value: unknown) => void)[] = [];

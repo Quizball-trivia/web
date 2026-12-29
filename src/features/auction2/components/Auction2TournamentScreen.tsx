@@ -471,10 +471,10 @@ export function Auction2TournamentScreen({
           <div className="flex flex-col gap-4">
             {/* A wide screen: his Elo and everybody's stand next to the podium, on screen at once. */}
             <div className={rankResult ? 'grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start' : 'grid gap-4'}>
-              <div className="flex min-w-0 flex-col gap-4">
+              <div className="min-w-0">
               <Auction2Podium state={state} tournament={tournament} selfSeatId={self} selfCustomization={selfCustomization} eloDeltas={eloDeltas}
                 finished={rankResult && finished ? { ...finished, auctionPoints: null } : finished} />
-              <SaveForShirt ranked={!state.friendly} paying={!finished || Boolean(finished.payoutPending)} />
+              <SaveForShirt ranked={!state.friendly} paying={!finished || Boolean(finished.payoutPending)} className="mt-4" />
               </div>
               {rankResult && <div className="flex min-w-0 flex-col gap-4">{rankResult}</div>}
             </div>

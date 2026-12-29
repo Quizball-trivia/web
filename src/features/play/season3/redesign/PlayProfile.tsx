@@ -1,6 +1,7 @@
 "use client";
 
 import { trackCustomiseOpened } from "@/lib/analytics/game-events";
+import { StoreNewTag } from "@/features/store/news/StoreNewTag";
 import { markStoreSource } from "@/lib/analytics/storeSource";
 import { DressArrows, DressPanel, useDressUp } from "@/features/store/shirts/DressUp";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -325,9 +326,10 @@ function AccountHero() {
                   <Shirt size={16} aria-hidden />
                   <span>{t("playProfile.customise")}</span>
                 </button>
-                <Link href="/store" prefetch={false} className={s.btnYellow} onClick={() => markStoreSource("play_profile")}>
+                <Link href="/store" prefetch={false} className={`relative ${s.btnYellow}`} onClick={() => markStoreSource("play_profile")}>
                   <ShoppingBag size={16} aria-hidden />
                   <span>{t("playProfile.store")}</span>
+                  <StoreNewTag className="absolute -top-2.5 end-1" />
                 </Link>
               </>
             )}

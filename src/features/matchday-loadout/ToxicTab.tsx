@@ -10,6 +10,7 @@ import { Check, Lock, Sparkles } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { EMOTE_FACE, EMOTE_SETS, EMOTE_TEXT, isEmoteFace, type EmoteSetId } from "@/features/emotes/emotes";
+import { useToxicOnSale } from "@/features/store/toxic/onSale";
 import { markStoreSource } from "@/lib/analytics/storeSource";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useStoreInventory } from "@/lib/queries/store.queries";
@@ -65,10 +66,11 @@ export function ToxicTabContent({ onPicked, onMoment }: {
   const { locale, t } = useLocale();
   const { owned: allOwned, equipped, ready, failed, saveFailed, equip } = useMatchdaySlot("celebration");
   const { slots, equip: equipMoment, saveFailed: momentSaveFailed } = useMomentSlots();
-  const { data: inventory } = useStoreInventory(true);
+  const { data: inventory, isError: inventoryFailed } = useStoreInventory(true);
   const ownedSlugs = new Set((inventory?.items ?? []).map((item) => item.slug));
   const toxicGoals = allOwned.filter((item) => isToxicGoal(item.id));
   const ownedSets = SET_IDS.filter((id) => ownedSlugs.has(`toxic_emotes_${id}`));
+  const sold = useToxicOnSale();
   const copy = momentCopy(locale);
   const hasAnything = toxicGoals.length > 0 || slots.length > 0 || ownedSets.length > 0;
 
@@ -121,10 +123,10 @@ export function ToxicTabContent({ onPicked, onMoment }: {
         ) : (
           <div className="rounded-2xl border border-dashed p-3.5 text-center" style={{ borderColor: `${TOXIC.main}55`, backgroundColor: `${TOXIC.floor}cc` }}>
             <p className="text-xs font-semibold text-white/70">{t("store.toxic.celebrationsSub")}</p>
-            <Link href="/store?offer=s3_toxic_cards" onClick={() => markStoreSource("customise")}
+            {sold.pack && <Link href="/store?offer=s3_toxic_cards" onClick={() => markStoreSource("customise")}
               className="mt-2.5 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-black text-black" style={{ backgroundColor: TOXIC.main }}>
               <Sparkles className="size-3.5" aria-hidden />{t("store.rm.toxicCards")}
-            </Link>
+            </Link>}
           </div>
         )}
         {saveFailed && <p className="text-xs font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.equipFailed")}</p>}
@@ -198,12 +200,20 @@ export function ToxicTabContent({ onPicked, onMoment }: {
       <div className="space-y-2.5 border-t border-line pt-4" data-toxic-emotes-picker>
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-sm font-black text-white">{t("emotes.title")}</h3>
-          <span className="text-xs font-semibold" style={{ color: TOXIC.main }}>{t("store.toxic.ready")}</span>
+          {ownedSets.length > 0 && <span className="text-xs font-semibold" style={{ color: TOXIC.main }}>{t("store.toxic.ready")}</span>}
         </div>
+        {/* Nothing is called locked before the server has said what the player owns. */}
+        {!inventory && inventoryFailed && <p className="text-xs font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.lockerError")}</p>}
+        {!inventory && !inventoryFailed && (
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" aria-busy>
+            {SET_IDS.map((id) => <div key={id} className="h-[72px] animate-pulse rounded-2xl bg-surface-card" />)}
+          </div>
+        )}
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {SET_IDS.map((setId) => {
+          {inventory && SET_IDS.map((setId) => {
             const unlocked = ownedSets.includes(setId);
             const items = EMOTE_SETS[setId];
+            const few = setId === "faces" ? 5 : 3;
             return (
               <div
                 key={setId}
@@ -219,20 +229,20 @@ export function ToxicTabContent({ onPicked, onMoment }: {
                     <span className="inline-flex items-center gap-1 text-xs font-black" style={{ color: TOXIC.main }}>
                       <Check className="size-3" strokeWidth={3} aria-hidden />{t("store.toxic.lines", { count: items.length })}
                     </span>
-                  ) : (
+                  ) : sold.singles && (
                     <Link href="/store#toxic-emotes" onClick={() => markStoreSource("customise")} className="inline-flex items-center gap-1 text-xs font-bold text-white/70 hover:text-white">
                       <Lock className="size-3" aria-hidden />{t("playProfile.store")}
                     </Link>
                   )}
                 </div>
                 <div className="flex flex-wrap gap-1">
-                  {items.slice(0, setId === "faces" ? 5 : 3).map((kind) => (
+                  {items.slice(0, few).map((kind) => (
                     <span key={kind} className={`rounded-lg px-2 py-0.5 text-xs font-bold ${unlocked ? "bg-line/50 text-white" : "bg-line/30 text-white/50"}`}>
                       {isEmoteFace(kind) ? EMOTE_FACE[kind] : t(EMOTE_TEXT[kind])}
                     </span>
                   ))}
-                  {items.length > (setId === "faces" ? 5 : 3) && (
-                    <span className="rounded-lg bg-line/30 px-1.5 py-0.5 text-xs font-bold text-white/50">+{items.length - 3}</span>
+                  {items.length > few && (
+                    <span className="rounded-lg bg-line/30 px-1.5 py-0.5 text-xs font-bold text-white/50">+{items.length - few}</span>
                   )}
                 </div>
               </div>
@@ -241,7 +251,7 @@ export function ToxicTabContent({ onPicked, onMoment }: {
         </div>
       </div>
 
-      {hasAnything && (
+      {hasAnything && sold.pack && (
         <Link href="/store?offer=s3_toxic_cards" onClick={() => markStoreSource("customise")} className="inline-block text-xs font-semibold text-white/70 underline decoration-white/30 underline-offset-2 hover:text-white">
           {t("profile.avatarPicker.getMore")}
         </Link>

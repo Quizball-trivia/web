@@ -24,7 +24,7 @@ import { REACTION_SHOWN_MS, saleVerdict } from '../pace';
 import { useShownReactions } from '../useShownReactions';
 import { covers, placeSaid, type Said, type SaidBox } from '../bubbleStack';
 import { isEmoteLine } from '@/features/emotes/emotes';
-import { ReactionChip } from './Auction2RoomExtras';
+import { isCall, ReactionChip } from './Auction2RoomExtras';
 import { SALE_LANDS_S, beatenSlump, confettiBurst, hashSeed, runnerUpSeatId } from '../saleMoment';
 import { styleEffect, styleName } from '../managers';
 import type { Auction2Lot, Auction2ReactionPayload, Auction2State } from '../types';
@@ -289,7 +289,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     // A name plate is never wider than the gap to the next manager, so two plates cannot cover each other.
     const feetX = spots.map(([x, z, y = 0]) => project(x, y, z).x);
     front.current = Math.max(...spots.map((spot) => spot[1]));
-    const saying: { el: HTMLDivElement; key: string; x: number; bottom: number; beside: boolean; boxes: SaidBox[] }[] = [];
+    const saying: { el: HTMLDivElement; key: string; x: number; bottom: number; beside: boolean; before: number; boxes: SaidBox[] }[] = [];
     const gap = Math.min(plateGap(spots, feetX), 10_000);
     // A large table in a wide room stands in two staggered rows on one floor: their plates hang one under the other.
     const staggered = spots.length > 5 && spots.every(([, , y = 0]) => y === 0);
@@ -383,7 +383,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         const over = plateBox && roomBox ? { x: plateBox.left - roomBox.left + plateBox.width / 2, y: plateBox.top - roomBox.top - 6 } : null;
         const overHead = Math.min(Math.max(over?.x ?? head.x, half), Math.max(half, (root.current?.clientWidth ?? 1e4) - half));
         // Beside his head where the board leaves no room above it; a line is too wide for that, and goes over the board.
-        const line = isEmoteLine(said?.dataset.auctionReaction ?? '');
+        const line = isEmoteLine(said?.dataset.auctionReaction ?? '') || isCall(said?.dataset.auctionReaction ?? '');
         const beside = layout.squad !== null && !line && !over;
         const height = said?.offsetHeight ?? 0;
         const x = beside ? head.x + (feet.y - head.y) * 0.2 : overHead;
@@ -391,11 +391,11 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         const left = beside ? x : x - react.offsetWidth / 2;
         react.style.transform = `translate3d(${x.toFixed(1)}px, ${bottom.toFixed(1)}px, 0) translate(${beside ? '0' : '-50%'}, -100%)`;
         if (said) {
-          const boxes: SaidBox[] = [{ left, right: left + said.offsetWidth, top: bottom - height, bottom, tail: line ? BUBBLE_TAIL : 0 }];
+          // (With the one before it, which stands on top of it while it fades out: its room is taken until it is gone.)
+          const last = said.previousElementSibling as HTMLElement | null;
+          const boxes: SaidBox[] = [{ left, right: left + said.offsetWidth, top: bottom - (last ? react.offsetHeight : height), bottom, tail: line ? BUBBLE_TAIL : 0 }];
           if (line) boxes.push({ left: x - 8, right: x + 8, top: bottom, bottom: bottom + BUBBLE_TAIL });
-          const note = said.querySelector<HTMLElement>('[data-emote-language-note]');
-          if (note) boxes.push({ left, right: left + note.offsetWidth, top: bottom - height - note.offsetHeight - 4, bottom: bottom - height });
-          saying.push({ el: react, key: said.dataset.reactionKey ?? '', x, bottom, beside, boxes });
+          saying.push({ el: react, key: said.dataset.reactionKey ?? '', x, bottom, beside, before: lifts.current.get(last?.dataset.reactionKey ?? '')?.lift ?? 0, boxes });
         }
       }
     });
@@ -404,18 +404,24 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     const order = [...lifts.current.keys()];
     const age = (key: string) => (lifts.current.has(key) ? order.indexOf(key) : order.length + spoken.current.indexOf(key));
     let said: Said[] = [];
-    for (const { el, key, x, bottom, beside, boxes } of saying.sort((a, b) => age(a.key) - age(b.key))) {
+    for (const { el, key, x, bottom, beside, before, boxes } of saying.sort((a, b) => age(a.key) - age(b.key))) {
       // (Settled once: it does not drop when the line under it goes. Unless the room moves and they meet after all: a turned phone.)
       let at = lifts.current.get(key);
       if (!at || (!at.gone && said.some((entry) => covers(boxes, at!.lift, entry)))) {
-        const { lift, gone } = placeSaid(boxes, said);
+        // (A manager's next one stays as far up as his last, which is still fading out beside it.)
+        const { lift, gone } = !at && before && !said.some((entry) => covers(boxes, before, entry)) ? { lift: before, gone: [] } : placeSaid(boxes, said);
         at = { lift, gone: false };
         lifts.current.set(key, at);
         said = said.filter((entry) => !gone.includes(entry.key));
-        for (const old of gone) lifts.current.get(old)!.gone = true;
+        for (const old of gone) {
+          lifts.current.get(old)!.gone = true;
+          saying.find((entry) => entry.key === old)!.el.style.zIndex = '44';
+        }
         if (gone.length) setMadeWay((keys) => [...keys, ...gone].slice(-20));
       }
-      el.style.zIndex = at.gone ? '45' : '';
+      // A raised one's tail comes down behind the words under it; one on its way out is under the one it makes way for.
+      el.style.zIndex = at.gone ? '44' : at.lift ? '45' : '';
+      el.style.setProperty('--lift', `${at.lift.toFixed(1)}px`);
       if (!at.gone) said.push({ key, lift: at.lift, boxes });
       if (at.lift) el.style.transform = `translate3d(${x.toFixed(1)}px, ${(bottom - at.lift).toFixed(1)}px, 0) translate(${beside ? '0' : '-50%'}, -100%)`;
     }
@@ -579,9 +585,9 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         );
       })}
 
-      {/* The bid, called out over the bidder's head. */}
+      {/* The bid, called out over the bidder's head: always over what the others say. */}
       {seats.map((seat, index) => (
-        <div key={seat.seatId} ref={(el) => { bubbles.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-40 in-data-cut:invisible in-data-unplaced:invisible">
+        <div key={seat.seatId} ref={(el) => { bubbles.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-[47] in-data-cut:invisible in-data-unplaced:invisible">
           <AnimatePresence>
             {lastBid && lot?.resolution === null && lastBid.seatId === seat.seatId && (
               <motion.div

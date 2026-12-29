@@ -243,6 +243,10 @@
       "equippedNote": "{name} muncul setelah gol berikutmu. Sisanya menunggu momennya.",
       "choose": "Pilih yang muncul setelah golmu"
     },
+    "news": {
+      "title": "Baru di toko",
+      "all": "Lihat seluruh toko"
+    },
     "offer": {
       "fan": "Mainkan laga berikutnya dengan warnamu.",
       "toxicRival": "Dia melakukannya padamu. Balas.",

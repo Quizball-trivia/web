@@ -11,6 +11,7 @@ import type { ShellChromeComponents } from "./app-shell/shellChrome.types";
 import { isPathActive, navItemsToday } from "./app-shell/appShell.helpers";
 import { useEventToday } from "@/features/live-event/useEventToday";
 import { TabSettled, useTabNavigation } from "./app-shell/tabNavigation";
+import { StoreNewTag } from "@/features/store/news/StoreNewTag";
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -98,6 +99,7 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
                     {socialBadgeCount}
                   </span>
                 )}
+                {item.path === "/store" && <StoreNewTag className="ms-auto whitespace-nowrap" />}
                 {showNew && <NewDot className="ms-auto" />}
               </Link>
             );

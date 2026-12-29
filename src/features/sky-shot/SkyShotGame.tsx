@@ -387,6 +387,17 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   ) : null;
   const alert = daily.notice && daily.notice !== "connection" ? <p role="alert" className="rounded-2xl bg-brand-red-soft/20 px-4 py-2 text-center text-sm font-semibold text-brand-red-soft">{d.notices[daily.notice]}</p> : null;
 
+  const lateNote = (
+    <AnimatePresence mode="wait">
+      {latePoints && !momentOpen && (
+        <motion.p key={latePoints.key} role="status" initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} data-sky-shot-late={latePoints.points}
+          className="mx-auto mt-2 flex w-fit max-w-full items-center gap-2 rounded-3xl bg-brand-green px-4 py-2 text-sm font-black text-play-ink shadow-2xl shadow-black/40" style={poppins}>
+          <span className="min-w-0 [overflow-wrap:anywhere]">{g.wasRight(latePoints.text)}</span><span className="shrink-0 rounded-full bg-brand-yellow px-2.5 py-0.5 tabular-nums text-black">+{latePoints.points}</span>
+        </motion.p>
+      )}
+    </AnimatePresence>
+  );
+
   let hud: ReactNode;
   if (daily.versions === null) {
     hud = (
@@ -436,6 +447,9 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Below the question, in the flow: over it, it would hide what is being played. */}
+        {lateNote}
 
         {/* The climb: the number everyone watches, and the tier it earned once the ball is up there. */}
         {settled && (
@@ -620,14 +634,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
       <div className="pointer-events-none absolute inset-0">
         <div className="relative mx-auto flex h-full max-w-lg flex-col px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-[max(env(safe-area-inset-top),12px)]">{momentOpen ? null : hud}</div>
       </div>
-      <AnimatePresence mode="wait">
-        {latePoints && !momentOpen && (
-          <motion.p key={latePoints.key} role="status" initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} data-sky-shot-late={latePoints.points}
-            className="pointer-events-none absolute inset-x-4 top-[max(env(safe-area-inset-top),12px)] z-50 mx-auto mt-14 flex w-fit max-w-full items-center gap-2 rounded-3xl bg-brand-green px-4 py-2 text-sm font-black text-play-ink shadow-2xl shadow-black/40" style={poppins}>
-            <span className="min-w-0 [overflow-wrap:anywhere]">{g.wasRight(latePoints.text)}</span><span className="shrink-0 rounded-full bg-brand-yellow px-2.5 py-0.5 tabular-nums text-black">+{latePoints.points}</span>
-          </motion.p>
-        )}
-      </AnimatePresence>
+      {!playing && <div className="pointer-events-none absolute inset-x-4 top-[max(env(safe-area-inset-top),12px)] z-50 mt-14">{lateNote}</div>}
       {/* Longshot done: the streak ticks up over the sky, before the result and the ranking. */}
       <AnimatePresence>
         {momentOpen && readyMoment && <StreakMoment key="streak" data={readyMoment} over="scene" onClose={closeMoment} />}
