@@ -135,7 +135,7 @@ export function ZoneMatchShootout({
         />
       </div>
 
-      <div ref={hudRef} className="absolute inset-x-0 top-0 z-20 mx-auto max-w-3xl pt-2">
+      <div ref={hudRef} data-score-header className="absolute inset-x-0 top-0 z-20 mx-auto max-w-3xl pt-2">
         <ZoneTime select={secondsLeft} now={now}>{(timeLeft) => (
           <PenaltyHUD
             penaltyPlayerScore={goals.player}
@@ -167,7 +167,7 @@ export function ZoneMatchShootout({
       <AnimatePresence>
         {so.step === 'mcq' && (
           <motion.div key={`role-${kickKey}`} className={cn('absolute z-20 flex', sideways ? 'left-16' : 'inset-x-0 top-[104px] justify-center')} style={sideways ? { top: hudHeight + 4 } : undefined} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            <span className={cn('px-4 py-1.5 shadow-lg', sideways ? 'max-w-[calc(48vw-5.5rem)] rounded-2xl text-xs leading-tight' : 'rounded-full text-xs ', youShoot ? 'bg-brand-blue' : 'bg-tictactoe')} style={poppins}>
+            <span data-under-score className={cn('px-4 py-1.5 shadow-lg', sideways ? 'max-w-[calc(48vw-5.5rem)] rounded-2xl text-xs leading-tight' : 'rounded-full text-xs ', youShoot ? 'bg-brand-blue' : 'bg-tictactoe')} style={poppins}>
               {youShoot ? c.shootout.youShoot : fill(c.shootout.themShoot, { name: opponent.name })}
             </span>
           </motion.div>

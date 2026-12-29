@@ -342,7 +342,7 @@ export function ZoneMatchStage({
 
       {/* Top: the slim HUD and any effects in play, over a soft gradient. */}
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[45]" style={{ background: HUD_FADE }}>
-        <div ref={hudRef} className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col pb-1.5">
+        <div ref={hudRef} data-score-header className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col pb-1.5">
           <StageHud model={hudModel} state={state} now={now} running={clockRunning} />
           {/* Each side's playstyles, under its score (the hand lives in the step card now). */}
           <HudLoadouts state={state} opponentName={opponent.name} phase={handPhase} onPlay={playCard} />

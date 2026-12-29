@@ -75,10 +75,15 @@ function useStage(button: RefObject<HTMLDivElement | null>): Stage {
       }
       const small = document.querySelector<HTMLElement>(`[data-hud-figure="${side}"]`);
       const box = small?.getBoundingClientRect();
-      return small && box && box.width > 0 ? { box, from: 'figure', scoreBeside: small.hasAttribute('data-score-beside') } : null;
+      if (!small || !box || box.width === 0) return null;
+      if (!small.hasAttribute('data-score-beside')) return { box, from: 'figure' };
+      const header = small.closest('[data-score-header]')?.getBoundingClientRect().bottom ?? 0;
+      // The line that says who shoots, where it lies under him.
+      const line = document.querySelector('[data-under-score]')?.getBoundingClientRect();
+      return { box, from: 'figure', clearFrom: Math.max(box.bottom, header, line && line.left < box.right && line.right > box.left ? line.bottom : 0) };
     };
     const same = (a: Speaker['box'] | null, b: Speaker['box'] | null) => a === b || Boolean(a && b && (['left', 'right', 'top', 'bottom'] as const).every((edge) => Math.abs(a[edge] - b[edge]) < 3));
-    const near = (a: Speaker | null, b: Speaker | null) => a?.from === b?.from && same(a?.box ?? null, b?.box ?? null);
+    const near = (a: Speaker | null, b: Speaker | null) => a?.from === b?.from && Math.abs((a?.clearFrom ?? 0) - (b?.clearFrom ?? 0)) < 3 && same(a?.box ?? null, b?.box ?? null);
     const update = () => {
       const me = find('player'), rival = find('opponent');
       const size = { button: { width: button.current?.offsetWidth ?? 0, height: button.current?.offsetHeight ?? 0 }, screen: { width: window.innerWidth, height: window.innerHeight } };
