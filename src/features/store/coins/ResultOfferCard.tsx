@@ -16,6 +16,7 @@ import { readStandard } from "./CoinsSection";
 import { useFanKitLook } from "./fanKitLook";
 import { PlayerArt, StruckPrice, fullPrice, useLaunchNote } from "./OfferCards";
 import { PackLookContext } from "./packLook";
+import { useCurrentCatalogue } from "./useCurrentCatalogue";
 import { chestsFrom, formatUsd, useRealMoneyOffers, type ChestView, type RealMoneyOffer } from "./realMoney";
 
 type Why = ToxicInterest["why"] | null;
@@ -35,6 +36,7 @@ export function pickOffer(chests: readonly ChestView[], offers: ReadonlyMap<stri
 export default function Offer({ rivalToxic = false, className }: { rivalToxic?: boolean; className?: string }) {
   const { data: products } = useStoreProducts();
   const { data } = useRealMoneyOffers(true, readStandard());
+  useCurrentCatalogue(data?.offers, products?.items);
   const live = freshInterest(useToxicInterest())?.why ?? null;
   // Held for as long as this screen is up; the next match starts without it.
   const [held, setHeld] = useState<Why>(live);

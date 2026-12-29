@@ -37,6 +37,7 @@ import { PackLookContext } from "./packLook";
 import { CoinRollUp } from "./Reveal";
 import { firstReturn } from "@/lib/analytics/storeSource";
 import { markStandard, readStandard } from "./standardPrices";
+import { useCurrentCatalogue } from "./useCurrentCatalogue";
 import { trackCheckout, trackCheckoutReturned } from "@/lib/analytics/game-events";
 import {
   REAL_MONEY_OFFERS_KEY,
@@ -342,6 +343,7 @@ function useShop() {
   const [standard, setStandard] = useState(() => typeof window !== "undefined" && readStandard());
   const offersQuery = useRealMoneyOffers(true, standard);
   const offers = offersQuery.data;
+  useCurrentCatalogue(offers?.offers, products?.items);
   const offerBySlug = useMemo(() => new Map((offers?.offers ?? []).map((o) => [o.slug, o])), [offers]);
   const allPacks = useMemo(() => coinPacksFrom(products?.items ?? []), [products]);
   const allChests = useMemo(() => chestsFrom(products?.items ?? [], offerBySlug), [products, offerBySlug]);

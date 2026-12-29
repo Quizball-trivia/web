@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { chestsFrom, useRealMoneyOffers } from "@/features/store/coins/realMoney";
 import { readStandard } from "@/features/store/coins/standardPrices";
+import { useCurrentCatalogue } from "@/features/store/coins/useCurrentCatalogue";
 import { nativeStore } from "@/features/store/nativeBilling";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { useStoreTest } from "@/lib/experiments/storeTests";
@@ -43,6 +44,7 @@ function News({ userId, look }: { userId: string; look: boolean }) {
   // What was on offer when they were told: the card keeps it while it is open.
   const [told, setTold] = useState<NewsBundle[] | null>(null);
   const [closed, setClosed] = useState(false);
+  useCurrentCatalogue(offers?.offers, products?.items);
   // Never from an old answer: a bundle bought since would count somebody who is not offered it.
   const known = !isFetching && (!isStale || (isFetchedAfterMount && !isRefetchError));
   const ready = wanted && known && !!products && !!offers;
