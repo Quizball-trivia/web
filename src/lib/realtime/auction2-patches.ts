@@ -113,8 +113,9 @@ export function relayAuction2Patches(socket: PatchSocket): (payload: Pick<Auctio
         break;
       }
       // The clocks on screen are set by when this is handed on, not by when it came.
-      const now = Date.parse(patch.serverNow) + Date.now() - patch.receivedAt;
-      const serverNow = Number.isFinite(now) ? new Date(now).toISOString() : patch.serverNow;
+      const waited = Date.now() - patch.receivedAt;
+      const now = Date.parse(patch.serverNow) + waited;
+      const serverNow = waited > 0 && Number.isFinite(now) ? new Date(now).toISOString() : patch.serverNow;
       const payload: Auction2StatePayload = { matchId, state, stateVersion: patch.stateVersion, serverNow, event: patch.event };
       hold(payload);
       for (const listener of socket.listeners('auction2:state')) listener(payload);
