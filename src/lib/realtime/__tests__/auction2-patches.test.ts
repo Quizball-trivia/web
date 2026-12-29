@@ -67,6 +67,15 @@ describe('relayAuction2Patches', () => {
     expect(socket.emit).not.toHaveBeenCalled();
   });
 
+  it('a change that had to wait keeps the server clock right', () => {
+    const { seen, state, patch } = page();
+    state(whole(1));
+    patch({ ...bid(2, 1, 20), serverNow: '2026-12-28T10:00:00.000Z' });
+    vi.advanceTimersByTime(300);
+    patch({ ...bid(1, 0, 10), serverNow: '2026-12-28T09:59:59.900Z' });
+    expect(seen.slice(1).map(({ serverNow }) => serverNow)).toEqual(['2026-12-28T09:59:59.900Z', '2026-12-28T10:00:00.300Z']);
+  });
+
   it('asks for the whole state when one is missing, until it comes, and goes on from it', async () => {
     const { seen, state, patch, socket } = page();
     state(whole(1));
