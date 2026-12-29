@@ -61,7 +61,7 @@ function keepInView(row: HTMLElement | null) {
   };
   show();
   const watch = new MutationObserver(show);
-  watch.observe(row, { subtree: true, attributeFilter: ["aria-pressed", "aria-current"] });
+  watch.observe(row, { subtree: true, childList: true, attributeFilter: ["aria-pressed", "aria-current"] });
   const size = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(show);
   size?.observe(row);
   return () => { watch.disconnect(); size?.disconnect(); };
