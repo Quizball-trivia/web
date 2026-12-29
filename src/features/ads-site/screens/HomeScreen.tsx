@@ -144,7 +144,7 @@ export function HomeScreen({ catalogue: initial, invite = null, inviteProblem = 
   const pricing = catalogue?.pricing;
   const cta = signedIn ? "/app" : "/signin?mode=signup";
   const ctaLabel = signedIn ? "Open Ads Manager" : "Open an account";
-  const process = [
+  const steps = [
     ["Day one", "Plan and submit", "Choose placements, countries and dates, set one budget and see the forecast. The creative can be as simple as a name or a logo."],
     ["Within one working day", "Review", "Our team reviews the creative. If something has to change, we tell you what and why."],
     [pricing?.leadDays ? `From ${pricing.leadDays} days after you submit` : "On your first day", "Delivery", "The budget is spread evenly over your dates. You can pause or stop the campaign at any time."],
@@ -280,7 +280,7 @@ export function HomeScreen({ catalogue: initial, invite = null, inviteProblem = 
       <section className="sect tight">
         <div className="wrap">
           <div className="secthead"><h2 className="display">How a campaign runs</h2></div>
-          <ol className="process">{process.map(([when, title, text]) => <li key={title}><span>{when}</span><h3>{title}</h3><p>{text}</p></li>)}</ol>
+          <ol className="process">{steps.map(([when, title, text]) => <li key={title}><span>{when}</span><h3>{title}</h3><p>{text}</p></li>)}</ol>
         </div>
       </section>
 
