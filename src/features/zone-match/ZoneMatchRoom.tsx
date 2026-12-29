@@ -636,7 +636,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
         ) : null}
         <ReportFlag target={{ game: 'zone-match', place: 'room', context: snapshot.matchId }} locale={locale} items={asked} className="mx-auto" />
       </>}
-      offer={<SaveForShirt ranked={!queued || rank?.state === 'unrated' ? false : rank ? true : undefined} paying={!rank || rank.state === 'pending'} />}
+      shirt={<SaveForShirt ranked={!queued || rank?.state === 'unrated' ? false : rank ? true : undefined} paying={!rank || rank.state === 'pending'} className="mx-auto max-w-[498px]" />}
       state={view.match}
       player={seats.player}
       opponent={{ ...seats.opponent, friendId }}

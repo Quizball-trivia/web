@@ -27,9 +27,12 @@ it("records a member once per test, in the group they are given", () => {
   const first = renderHook(() => useStoreTest("dress_up", "once"));
   first.unmount();
   renderHook(() => useStoreTest("dress_up", "once"));
-  expect(seen.calls).toEqual([["dress_up", storeTestGroup("dress_up", "once")]]);
+  expect(seen.calls).toEqual([["dress_up", storeTestGroup("dress_up", "once"), "play"]]);
   renderHook(() => useStoreTest("save_shirt", "once"));
   expect(seen.calls).toHaveLength(2);
+  // On the result, too, however often it was met on Play.
+  renderHook(() => useStoreTest("save_shirt", "once", true, "result"));
+  expect(seen.calls.at(-1)).toEqual(["save_shirt", storeTestGroup("save_shirt", "once"), "result"]);
 });
 
 it("leaves out guests, the phone app and the old site", () => {

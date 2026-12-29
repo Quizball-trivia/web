@@ -3608,6 +3608,7 @@ export function FootballGridFlowScreen() {
                 onDecline={grid.actions.declineRematch}
               />
             )}
+            <SaveForShirt ranked={source !== 'matchmaking' || finishedSeries?.finished === false || gridRank?.state === 'unrated' ? false : gridRank ? true : undefined} paying={!gridRank || gridRank.state === 'pending'} className="mt-3" />
           </GridResultHero>
           {gridRank && <RankResultPanel className="mx-auto my-4 max-w-md" result={gridRank} locale={locale} returnTo="/tic-tac-toe" />}
           {grid.completed.rewards && (
@@ -3619,7 +3620,6 @@ export function FootballGridFlowScreen() {
               showCoins={!(gridRank?.state === 'settled' && gridRank.coins)}
             />
           )}
-          <SaveForShirt ranked={source !== 'matchmaking' || finishedSeries?.finished === false || gridRank?.state === 'unrated' ? false : gridRank ? true : undefined} paying={!gridRank || gridRank.state === 'pending'} className="mt-4" />
           </div>
 
           <GridSeriesReview
