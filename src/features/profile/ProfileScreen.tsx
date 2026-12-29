@@ -25,7 +25,8 @@ interface ProfileScreenProps {
   nicknameNextChangeAt?: string | null;
   onNameChange?: (newName: string) => Promise<void> | void;
   onAvatarChange?: (avatarUrl: string) => Promise<void> | void;
-  onClubChange?: (club: string) => Promise<void> | void;
+  /** Null: no club any more. */
+  onClubChange?: (club: string | null) => Promise<void> | void;
   onLanguageChange?: (language: string) => Promise<void> | void;
   /** Whether a profile update is in progress (disables inputs/buttons) */
   isUpdating?: boolean;
