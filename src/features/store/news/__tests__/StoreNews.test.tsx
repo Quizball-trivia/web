@@ -87,6 +87,16 @@ it("an old answer counts nobody", async () => {
   expect(tag()).toBeNull();
 });
 
+it("an open card stays while the offers grow old", async () => {
+  const ui = () => <StoreTestContext.Provider value={{ store_news: "test" }}><StoreNews /></StoreTestContext.Provider>;
+  const view = render(ui());
+  await wait();
+  await waitFor(() => expect(card()).toBeInTheDocument());
+  world.stale = true;
+  view.rerender(ui());
+  expect(card()).toHaveTextContent("card 2");
+});
+
 it("waits for another window to close, for both halves", async () => {
   const other = document.body.appendChild(document.createElement("div"));
   other.setAttribute("role", "dialog");

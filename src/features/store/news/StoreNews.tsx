@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { chestsFrom, useRealMoneyOffers } from "@/features/store/coins/realMoney";
 import { readStandard } from "@/features/store/coins/standardPrices";
@@ -9,7 +9,7 @@ import { SEASON_3_ENABLED } from "@/lib/config";
 import { useStoreTest } from "@/lib/experiments/storeTests";
 import { useStoreProducts } from "@/lib/queries/store.queries";
 import { useAuthStore } from "@/stores/auth.store";
-import { newsBundles } from "./bundles";
+import { newsBundles, type NewsBundle } from "./bundles";
 import { readNews, writeNews } from "./newsState";
 import type { StoreNewsCard } from "./StoreNewsCard";
 
@@ -39,11 +39,12 @@ function News({ userId, look }: { userId: string; look: boolean }) {
   const [untold] = useState(() => readNews(userId) === null);
   const wanted = untold || look;
   const { data: products } = useStoreProducts(wanted);
-  const { data: offers, isStale, isFetchedAfterMount, isRefetchError } = useRealMoneyOffers(wanted, readStandard());
-  const [told, setTold] = useState(false);
+  const { data: offers, isStale, isFetching, isFetchedAfterMount, isRefetchError } = useRealMoneyOffers(wanted, readStandard());
+  // What was on offer when they were told: the card keeps it while it is open.
+  const [told, setTold] = useState<NewsBundle[] | null>(null);
   const [closed, setClosed] = useState(false);
   // Never from an old answer: a bundle bought since would count somebody who is not offered it.
-  const known = !isStale || (isFetchedAfterMount && !isRefetchError);
+  const known = !isFetching && (!isStale || (isFetchedAfterMount && !isRefetchError));
   const ready = wanted && known && !!products && !!offers;
   const bundles = ready ? newsBundles(chestsFrom(products.items, new Map(offers.offers.map((offer) => [offer.slug, offer]))), offers.offers) : [];
   const some = bundles.length > 0;
@@ -56,6 +57,8 @@ function News({ userId, look }: { userId: string; look: boolean }) {
     return () => { left = true; };
   }, [some]);
   const set = some && card !== null;
+  const latest = useRef(bundles);
+  useEffect(() => { latest.current = bundles; });
 
   // Both halves are told at the same moment: the page is in view, with no other window over it.
   useEffect(() => {
@@ -66,13 +69,13 @@ function News({ userId, look }: { userId: string; look: boolean }) {
       // Another tab may have told them, or they have been in the Store, meanwhile.
       if (!look && readNews(userId) !== null) return;
       if (!look) writeNews(userId, "fresh");
-      setTold(true);
+      setTold(latest.current);
     };
     timer = window.setTimeout(tell, LOOK_MS);
     return () => window.clearTimeout(timer);
   }, [set, told, look, userId]);
 
-  const group = useStoreTest("store_news", told && !look && !inGeorgia(country) ? userId : undefined);
-  if (!told || closed || !some || !card || !(look || group === "test")) return null;
-  return <card.Card bundles={bundles} onClose={() => setClosed(true)} />;
+  const group = useStoreTest("store_news", told !== null && !look && !inGeorgia(country) ? userId : undefined);
+  if (!told || closed || !card || !(look || group === "test")) return null;
+  return <card.Card bundles={told} onClose={() => setClosed(true)} />;
 }
