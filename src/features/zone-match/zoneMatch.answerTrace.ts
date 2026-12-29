@@ -22,7 +22,7 @@ export interface AnswerTrace {
   hidden: boolean;
 }
 
-export type AnswerTraceReason = 'answered' | 'no_press' | 'pressed_early' | 'pressed_late' | 'press_without_click' | 'click_ignored' | 'refused' | 'no_reply';
+export type AnswerTraceReason = 'answered' | 'no_press' | 'pressed_early' | 'pressed_late' | 'press_without_click' | 'click_ignored' | 'refused' | 'server_error' | 'no_reply';
 
 export const newTrace = (key: number, openAt: number, closeAt: number, now: number): AnswerTrace => ({
   key, openAt, closeAt, seenMs: Math.round(now - openAt), presses: 0, pressMs: null, lastPressMs: null, clicks: 0, clickMs: null,
@@ -31,7 +31,7 @@ export const newTrace = (key: number, openAt: number, closeAt: number, now: numb
 
 export function traceReason(t: AnswerTrace, answered: boolean): AnswerTraceReason {
   if (answered) return 'answered';
-  if (t.sentMs !== null) return t.error ? 'refused' : 'no_reply';
+  if (t.sentMs !== null) return t.error === null ? 'no_reply' : /^(rejected$|stale)/.test(t.error) ? 'refused' : 'server_error';
   if (t.presses === 0) return 'no_press';
   if ((t.lastPressMs ?? 0) < 0) return 'pressed_early';
   if ((t.pressMs ?? 0) > t.closeAt - t.openAt) return 'pressed_late';
