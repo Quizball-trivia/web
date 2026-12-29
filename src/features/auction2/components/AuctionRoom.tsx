@@ -506,9 +506,9 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         );
       })}
 
-      {/* The bid, called out over the bidder's head. */}
+      {/* The bid, called out over the bidder's head: always over what the others say. */}
       {seats.map((seat, index) => (
-        <div key={seat.seatId} ref={(el) => { bubbles.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-40">
+        <div key={seat.seatId} ref={(el) => { bubbles.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-[41]">
           <AnimatePresence>
             {lastBid && lot?.resolution === null && lastBid.seatId === seat.seatId && (
               <motion.div
