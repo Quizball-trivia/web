@@ -60,16 +60,20 @@ export function relayAuction2Patches(socket: PatchSocket): (payload: Pick<Auctio
   const asked = new Map<string, { at: number; times: number }>();
   /** Its result came: the state that shows it must follow. */
   const over = new Set<string>();
+  /** Being played when the connection dropped, and not seen since: the screen still shows it. */
+  const dropped = new Set<string>();
 
   const forget = (matchId: string) => {
     held.delete(matchId);
     waiting.delete(matchId);
     asked.delete(matchId);
     over.delete(matchId);
+    dropped.delete(matchId);
     clearTimeout(timers.get(matchId));
     timers.delete(matchId);
   };
   const hold = (payload: Auction2StatePayload) => {
+    dropped.delete(payload.matchId);
     held.delete(payload.matchId);
     held.set(payload.matchId, payload);
     for (const matchId of held.keys()) if (held.size > MATCHES_HELD) forget(matchId);
@@ -77,7 +81,7 @@ export function relayAuction2Patches(socket: PatchSocket): (payload: Pick<Auctio
 
   const isOld = (payload: Pick<Auction2StatePayload, 'matchId' | 'stateVersion'>) => payload.stateVersion < (held.get(payload.matchId)?.stateVersion ?? -Infinity);
   const isBehind = (matchId: string) => Boolean(waiting.get(matchId)?.size)
-    || (over.has(matchId) && held.has(matchId) && held.get(matchId)!.state.phase !== 'finished');
+    || (over.has(matchId) && (held.has(matchId) ? held.get(matchId)!.state.phase !== 'finished' : dropped.has(matchId)));
 
   const ask = (matchId: string) => {
     if (timers.has(matchId)) return;
@@ -150,7 +154,9 @@ export function relayAuction2Patches(socket: PatchSocket): (payload: Pick<Auctio
   });
   // The next connection may be another user's, and is sent the whole state anyway.
   socket.on('disconnect', () => {
+    const playing = [...dropped, ...[...held.values()].filter(({ state }) => state.phase !== 'finished').map(({ matchId }) => matchId)].slice(-MATCHES_HELD);
     for (const matchId of new Set([...held.keys(), ...waiting.keys(), ...timers.keys(), ...over])) forget(matchId);
+    for (const matchId of playing) dropped.add(matchId);
   });
   return isOld;
 }
