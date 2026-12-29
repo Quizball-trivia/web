@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Bot, Crown, MailCheck, WifiOff } from 'lucide-react';
 import type { MessageKey } from '@/lib/i18n/messages';
@@ -22,6 +22,7 @@ import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { squadCount } from '../logic';
 import { REACTION_SHOWN_MS, saleVerdict } from '../pace';
 import { useShownReactions } from '../useShownReactions';
+import { covers, placeSaid, type Said, type SaidBox } from '../bubbleStack';
 import { ReactionChip } from './Auction2RoomExtras';
 import { SALE_LANDS_S, beatenSlump, confettiBurst, hashSeed, runnerUpSeatId } from '../saleMoment';
 import { styleEffect, styleName } from '../managers';
@@ -38,6 +39,8 @@ export const BASE_W = 200;
 export const BASE_H = (BASE_W * FULL_H) / FULL_W;
 const DISPLAY_W = 480;
 const DISPLAY_H = 300;
+/** Room kept above and under a call for its tilt and for the little way it moves as it comes and goes, in px. */
+const CALL_ROOM = 5;
 /** The smallest a name plate is drawn with its whole name; closer together, the name is cut first. */
 const PLATE_MIN_SCALE = 0.55;
 /** With the name cut, the budget alone may still need this. */
@@ -146,8 +149,14 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const labels = useRef<(HTMLDivElement | null)[]>([]);
   const bubbles = useRef<(HTMLDivElement | null)[]>([]);
   const reacts = useRef<(HTMLDivElement | null)[]>([]);
+  /** What is being said, the oldest first, and how far up each is, and whether it has made way for a newer one. */
+  const lifts = useRef(new Map<string, { lift: number; gone: boolean }>());
+  const [madeWay, setMadeWay] = useState<string[]>([]);
   const charges = useRef<(HTMLDivElement | null)[]>([]);
-  const shownReactions = useShownReactions(reactions, REACTION_SHOWN_MS);
+  const shownReactions = useShownReactions(reactions, REACTION_SHOWN_MS).filter((entry) => !madeWay.includes(entry.key));
+  const spoken = useRef<string[]>([]);
+  // (Before the next frame places them.)
+  useLayoutEffect(() => { spoken.current = shownReactions.map((entry) => entry.key); });
   const display = useRef<HTMLDivElement | null>(null);
   const squadBoard = useRef<HTMLDivElement | null>(null);
   const els = useRef<(FullBodyEls | null)[]>([]);
@@ -247,6 +256,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       }
       tight = !counts.current.fit;
     }
+    const saying: { el: HTMLDivElement; key: string; x: number; bottom: number; before: number; boxes: SaidBox[] }[] = [];
     spots.forEach(([x, z, y = 0], index) => {
       const figure = figures.current[index];
       if (!figure) return;
@@ -312,11 +322,48 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       // A reaction floats over the manager's head, on the side his bid is not called from.
       const react = reacts.current[index];
       if (react) {
-        react.style.transform = layout.squad
-          ? `translate3d(${(head.x + (feet.y - head.y) * 0.2).toFixed(1)}px, ${(head.y - (feet.y - head.y) * 0.02).toFixed(1)}px, 0) translate(0, -50%)`
-          : `translate3d(${head.x.toFixed(1)}px, ${(head.y - (feet.y - head.y) * 0.16).toFixed(1)}px, 0) translate(-50%, -100%)`;
+        // (The last: one he sent before it may still be fading out.)
+        const said = react.lastElementChild as HTMLElement | null;
+        if (!said) return;
+        const height = said.offsetHeight;
+        const x = layout.squad ? head.x + (feet.y - head.y) * 0.2 : head.x;
+        const bottom = layout.squad ? head.y - (feet.y - head.y) * 0.02 + height / 2 : head.y - (feet.y - head.y) * 0.16;
+        // Each by its own width, so the one that fades out stays where it was, and keeps its room until it is gone.
+        const boxes = ([...react.children] as HTMLElement[]).map((child): SaidBox => {
+          const half = layout.squad ? 0 : child.offsetWidth / 2;
+          child.style.marginLeft = `${-half}px`;
+          return { left: x - half, right: x - half + child.offsetWidth, top: bottom - child.offsetHeight - CALL_ROOM, bottom: bottom + CALL_ROOM };
+        });
+        const last = said.previousElementSibling as HTMLElement | null;
+        react.style.transform = `translate3d(${x.toFixed(1)}px, ${bottom.toFixed(1)}px, 0)`;
+        saying.push({ el: react, key: said.dataset.reactionKey ?? '', x, bottom, before: lifts.current.get(last?.dataset.reactionKey ?? '')?.lift ?? 0, boxes });
       }
     });
+    // Neighbours stand closer together than a call is wide: whoever speaks second is put above the first.
+    for (const key of [...lifts.current.keys()]) if (!saying.some((entry) => entry.key === key)) lifts.current.delete(key);
+    const order = [...lifts.current.keys()];
+    const age = (key: string) => (lifts.current.has(key) ? order.indexOf(key) : order.length + spoken.current.indexOf(key));
+    let said: Said[] = [];
+    for (const { el, key, x, bottom, before, boxes } of saying.sort((a, b) => age(a.key) - age(b.key))) {
+      // (Settled once: it does not drop when the one under it goes. Unless the room moves and they meet after all: a turned phone.)
+      let at = lifts.current.get(key);
+      if (!at || (!at.gone && said.some((entry) => covers(boxes, at!.lift, entry)))) {
+        // (A manager's next one stays as far up as his last, which is still fading out beside it.)
+        const { lift, gone } = !at && before && !said.some((entry) => covers(boxes, before, entry)) ? { lift: before, gone: [] } : placeSaid(boxes, said);
+        at = { lift, gone: false };
+        lifts.current.set(key, at);
+        said = said.filter((entry) => !gone.includes(entry.key));
+        for (const old of gone) {
+          lifts.current.get(old)!.gone = true;
+          saying.find((entry) => entry.key === old)!.el.style.zIndex = '39';
+        }
+        if (gone.length) setMadeWay((keys) => [...keys, ...gone].slice(-20));
+      }
+      // (On its way out it is under the one it makes way for.)
+      el.style.zIndex = at.gone ? '39' : '';
+      if (!at.gone) said.push({ key, lift: at.lift, boxes });
+      if (at.lift) el.style.transform = `translate3d(${x.toFixed(1)}px, ${(bottom - at.lift).toFixed(1)}px, 0)`;
+    }
     const hang = (el: HTMLDivElement | null, rect: WallRect | null, width: number) => {
       if (!el) return;
       el.style.display = rect ? '' : 'none';
@@ -459,9 +506,9 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         );
       })}
 
-      {/* The bid, called out over the bidder's head. */}
+      {/* The bid, called out over the bidder's head: always over what the others say. */}
       {seats.map((seat, index) => (
-        <div key={seat.seatId} ref={(el) => { bubbles.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-40">
+        <div key={seat.seatId} ref={(el) => { bubbles.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-[41]">
           <AnimatePresence>
             {lastBid && lot?.resolution === null && lastBid.seatId === seat.seatId && (
               <motion.div
@@ -525,11 +572,13 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
               {shown && (
                 <motion.div
                   key={shown.key}
+                  className="absolute bottom-0 left-0 w-max"
                   initial={{ opacity: 0, y: 18, scale: 0.4 }}
                   animate={{ opacity: 1, y: [18, -6, 0], scale: [0.4, 1.15, 1] }}
-                  exit={{ opacity: 0, y: -22, scale: 0.9 }}
+                  exit={{ opacity: 0, y: -8, scale: 0.9 }}
                   transition={{ duration: 0.45, ease: 'easeOut' }}
                   data-auction-reaction={shown.kind}
+                  data-reaction-key={shown.key}
                 >
                   <ReactionChip kind={shown.kind} large />
                 </motion.div>
