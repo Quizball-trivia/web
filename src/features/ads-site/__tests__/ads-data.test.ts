@@ -239,9 +239,9 @@ describe("a sign-in error in the address", () => {
 });
 
 describe("the company named in the footer", () => {
-  it("is Quizball LTD in Georgia and Quizball Inc. everywhere else", () => {
-    expect(companyFor("GE")).toBe("Quizball LTD");
-    expect(companyFor("ge")).toBe("Quizball LTD");
+  it("is Quizball LLC in Georgia and Quizball Inc. everywhere else", () => {
+    expect(companyFor("GE")).toBe("Quizball LLC");
+    expect(companyFor("ge")).toBe("Quizball LLC");
     expect(companyFor("US")).toBe("Quizball Inc.");
     expect(companyFor(null)).toBe("Quizball Inc.");
   });

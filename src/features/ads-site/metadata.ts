@@ -11,8 +11,8 @@ export const ADS_DESCRIPTION =
 
 export type AdsRequest = { base: string; staging: boolean; origin: string; indexable: boolean; company: string };
 
-/** The company behind the site: Quizball LTD for visitors in Georgia, Quizball Inc. everywhere else (and when the country is unknown). */
-export const companyFor = (country: string | null | undefined): string => (country?.trim().toUpperCase() === "GE" ? "Quizball LTD" : "Quizball Inc.");
+/** The company behind the site: Quizball LLC for visitors in Georgia, Quizball Inc. everywhere else (and when the country is unknown). */
+export const companyFor = (country: string | null | undefined): string => (country?.trim().toUpperCase() === "GE" ? "Quizball LLC" : "Quizball Inc.");
 
 /** What this request's host means for links, canonical addresses and indexing. */
 export async function adsRequest(): Promise<AdsRequest> {
