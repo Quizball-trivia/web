@@ -91,9 +91,9 @@ function forgetActiveAuctionMatch(): void {
 }
 
 /**
- * Live Auction 2.0 match for this user. The server sends the whole public
- * state with every change, so there is nothing to reconcile here: keep the
- * newest version, drop anything older.
+ * Live Auction 2.0 match for this user. Every change arrives here as the whole
+ * public state (`lib/realtime/auction2-patches` rebuilds it), so there is
+ * nothing to reconcile: keep the newest version, drop anything older.
  */
 export function useAuction2Match(params: {
   enabled: boolean;
@@ -196,7 +196,7 @@ export function useAuction2Match(params: {
     // this screen existed, and it reconnects on its own after a drop: ask.
     const sync = () => {
       const matchId = stateRef.current?.matchId;
-      socket.emit('auction2:sync', matchId ? { matchId } : {});
+      socket.emit('auction2:sync', matchId ? { matchId, patches: true } : { patches: true });
     };
 
     const onReaction = (payload: Auction2ReactionPayload) => {
@@ -231,7 +231,7 @@ export function useAuction2Match(params: {
   const payAwaited = enabled && finished?.payoutPending ? finished.matchId : null;
   useEffect(() => {
     if (!payAwaited) return;
-    const timer = window.setInterval(() => { if (socket.connected) socket.emit('auction2:sync', { matchId: payAwaited }); }, PAY_CHECK_MS);
+    const timer = window.setInterval(() => { if (socket.connected) socket.emit('auction2:sync', { matchId: payAwaited, patches: true }); }, PAY_CHECK_MS);
     return () => window.clearInterval(timer);
   }, [payAwaited, socket]);
 
