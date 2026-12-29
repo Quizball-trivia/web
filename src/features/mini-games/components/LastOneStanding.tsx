@@ -182,7 +182,7 @@ export function LastOneStanding({ backHref }: { backHref?: string } = {}) {
             ) : (
               <>
                 <div className="mb-2 h-1 overflow-hidden rounded-full bg-line/50">
-                  <div className={`h-full rounded-full transition-[width] duration-100 ${pctBar < 0.3 ? 'bg-brand-red' : 'bg-brand-orange'}`} style={{ width: `${pctBar * 100}%` }} />
+                  <div className={`h-full rounded-full transition-[width] duration-100 ${pctBar < 0.3 ? 'bg-tictactoe' : 'bg-brand-orange'}`} style={{ width: `${pctBar * 100}%` }} />
                 </div>
                 <p className="[overflow-wrap:anywhere] mb-2.5 font-poppins text-sm font-bold leading-snug text-white">{question.q}</p>
                 <div className="grid grid-cols-1 gap-1.5">

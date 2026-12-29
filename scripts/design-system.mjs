@@ -67,6 +67,8 @@ function loose(source, hits) {
     // Titles are bold.
     if (/(?:^|\s)text-(?:xl|2xl|3xl|4xl|5xl|6xl|7xl)(?=\s|$)/.test(next)) next = next.replace(/(^|\s)font-(?:medium|semibold)(?=\s|$)/, '$1font-bold');
     if (/(?:^|\s)placeholder:/.test(next)) next = next.replace(/(^|\s)bg-(?:brand-blue|line\/\d+|black\/\d+)(?=\s|$)/, '$1bg-raised');
+    // Cream text needs the deeper red behind it.
+    if (/(?:^|\s)text-white(?=\s|$)/.test(next)) next = next.replace(/(^|\s)bg-brand-red(?:-soft)?(?=\s|$)/, '$1bg-tictactoe');
     if (next !== cls) hits.push(['button, title or field', cls.slice(0, 90)]);
     return q + next + q;
   });

@@ -225,7 +225,7 @@ export function BanCategoryView({
           <div
             className={cn(
               'flex h-14 min-w-[72px] items-center justify-center rounded-full px-6 text-3xl tabular-nums text-white transition-colors',
-              timeLeft <= 5 ? 'bg-brand-red-soft animate-pulse' : 'bg-brand-blue'
+              timeLeft <= 5 ? 'bg-tictactoe animate-pulse' : 'bg-brand-blue'
             )}
             style={poppins}
           >

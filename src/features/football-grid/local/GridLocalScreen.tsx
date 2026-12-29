@@ -606,7 +606,7 @@ export function GridLocalScreen() {
               {seconds !== null && (
                 <div className="flex min-w-0 flex-1 items-center gap-2" data-grid-anchor="turn-timer">
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-line/50">
-                    <div className={cn('h-full rounded-full transition-[width] duration-200', ratio < 0.25 ? 'bg-brand-red' : 'bg-brand-yellow')} style={{ width: `${ratio * 100}%` }} />
+                    <div className={cn('h-full rounded-full transition-[width] duration-200', ratio < 0.25 ? 'bg-tictactoe' : 'bg-brand-yellow')} style={{ width: `${ratio * 100}%` }} />
                   </div>
                   <span className={cn('w-8 text-right text-lg font-black tabular-nums', ratio < 0.25 ? 'text-brand-red' : 'text-brand-yellow')}>{seconds}</span>
                 </div>

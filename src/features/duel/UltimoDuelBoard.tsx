@@ -64,7 +64,7 @@ export function UltimoDuelBoard({ view, mySeat, names, copy, finished, secondsLe
             <span className="flex items-center gap-1.5">
               <span className="text-xs font-bold text-white/70">{c.errors}</span>
               {Array.from({ length: 3 }, (_, i) => (
-                <span key={i} className={cn("size-2.5 rounded-full", i < view.misses ? "bg-brand-red-soft ring-2 ring-white/80" : "bg-line/80")} />
+                <span key={i} className={cn("size-2.5 rounded-full", i < view.misses ? "bg-tictactoe ring-2 ring-white/80" : "bg-line/80")} />
               ))}
             </span>
           </div>
@@ -106,7 +106,7 @@ export function UltimoDuelBoard({ view, mySeat, names, copy, finished, secondsLe
             {last.reason === "complete" ? c.complete : last.reason === "time" ? c.outTime(nameOf(last.winner === 0 ? 1 : 0), (last.winner === 0 ? 1 : 0) === mySeat) : c.outMisses(nameOf(last.winner === 0 ? 1 : 0), (last.winner === 0 ? 1 : 0) === mySeat)}
           </p>
           <p className="mt-1 flex items-center gap-2 text-xl font-black" style={poppins}>
-            <span className={cn("flex size-8 items-center justify-center rounded-full bg-white", last.winner === mySeat ? "text-brand-green" : "text-brand-blue")}><Crown className="size-4" strokeWidth={2.5} /></span>
+            <span className={cn("flex size-8 items-center justify-center rounded-full bg-white text-play-ink")}><Crown className="size-4" strokeWidth={2.5} /></span>
             {last.winner === null ? c.both : last.winner === mySeat ? c.youStand : c.rivalStands(names[last.winner])}
           </p>
           {view.missing && view.missing.length > 0 && (

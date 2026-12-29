@@ -55,7 +55,7 @@ function FormDots({ results }: { results: FormResult[] }) {
   return (
     <span className="flex h-[18px] w-fit items-center gap-1 rounded-full bg-black/75 px-1.5" role={results.length ? 'img' : undefined} aria-label={label || undefined}>
       {results.map((result, index) => (
-        <span key={index} className={`size-2.5 shrink-0 rounded-full ${result === 'W' ? 'bg-brand-green' : result === 'D' ? 'bg-white/45' : 'bg-brand-red'}`} />
+        <span key={index} className={`size-2.5 shrink-0 rounded-full ${result === 'W' ? 'bg-brand-green' : result === 'D' ? 'bg-white/45' : 'bg-tictactoe'}`} />
       ))}
     </span>
   );
@@ -86,7 +86,7 @@ export function OpponentScout({ state, tournament, fixture, selfSeatId, complete
   const line = (match: Auction2Fixture) => `${name(match.homeSeatId)} ${match.homeGoals}–${match.awayGoals} ${name(match.awaySeatId)}`;
   const resultFor = (match: Auction2Fixture, seatId: string): FormResult => (match.winnerSeatId === null ? 'D' : match.winnerSeatId === seatId ? 'W' : 'L');
   const chip = (result: FormResult) => (
-    <span className={`grid size-5 shrink-0 place-items-center rounded-md text-xs text-white ${result === 'W' ? 'bg-brand-green' : result === 'D' ? 'bg-line/80' : 'bg-brand-red'}`} style={heavy}>
+    <span className={`grid size-5 shrink-0 place-items-center rounded-md text-xs text-white ${result === 'W' ? 'bg-brand-green' : result === 'D' ? 'bg-line/80' : 'bg-tictactoe'}`} style={heavy}>
       {t(result === 'W' ? 'auction2.formWin' : result === 'D' ? 'auction2.formDraw' : 'auction2.formLoss')}
     </span>
   );

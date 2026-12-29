@@ -262,7 +262,7 @@ export function DraftBattleGame({ backHref }: LabProps) {
         </span>
         {phase === "draft" ? (
           <span className="text-brand-slate-light">
-            Re-spins: <span className="text-brand-blue">{respinsLeft}</span>
+            Re-spins: <span className="text-info">{respinsLeft}</span>
           </span>
         ) : manager ? (
           <span className="text-brand-cyan">{manager.name} · {manager.trait}</span>
@@ -499,7 +499,7 @@ export function DraftBattleGame({ backHref }: LabProps) {
                   <span className="ml-1 text-xs text-brand-slate">{picks[i].squadShort}</span>
                 </motion.span>
               ) : (
-                <span className={cn("", i === slotIdx && phase === "draft" ? "text-brand-blue" : "text-brand-slate/40")}>
+                <span className={cn("", i === slotIdx && phase === "draft" ? "text-info" : "text-brand-slate/40")}>
                   ———
                 </span>
               )}

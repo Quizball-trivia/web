@@ -71,7 +71,7 @@ function DeltaChip({ delta }: { delta?: number }) {
 const PILL_FILL: Record<ZoneTone, { bg: string; main: string; dim: string; delta: string }> = {
   safe: { bg: 'bg-brand-green', main: 'text-white', dim: 'text-white/70', delta: 'text-white' },
   bubble: { bg: 'bg-brand-yellow', main: 'text-black', dim: 'text-black/60', delta: 'text-black' },
-  out: { bg: 'bg-brand-red-soft', main: 'text-white', dim: 'text-white/70', delta: 'text-white' },
+  out: { bg: 'bg-tictactoe', main: 'text-white', dim: 'text-white/70', delta: 'text-white' },
 };
 
 export function RankPill(info: RankInfo) {

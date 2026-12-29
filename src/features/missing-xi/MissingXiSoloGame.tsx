@@ -266,7 +266,7 @@ export function MissingXiSoloGame({
             </span>
             <span className="flex items-center gap-1" aria-label={t("missingXi.misses")}>
               {Array.from({ length: MAX_MISSES }).map((_, i) => (
-                <span key={i} className={cn("size-2.5 rounded-full", i < misses ? "bg-brand-red-soft" : "bg-line/80")} />
+                <span key={i} className={cn("size-2.5 rounded-full", i < misses ? "bg-tictactoe" : "bg-line/80")} />
               ))}
             </span>
           </div>

@@ -66,7 +66,7 @@ export function LobbyCard({ lobby, onJoin, isJoining }: LobbyCardProps) {
                 {lobby.inviteCode}
               </span>
               <span className={cn("flex items-center gap-1 text-xs", isFull ? "text-brand-red-soft" : "text-brand-green")}>
-                <div className={cn("size-1.5 rounded-full", isFull ? "bg-brand-red-soft" : "bg-brand-green animate-pulse")} />
+                <div className={cn("size-1.5 rounded-full", isFull ? "bg-tictactoe" : "bg-brand-green animate-pulse")} />
                 {lobby.memberCount}/{lobby.maxMembers}
               </span>
            </div>

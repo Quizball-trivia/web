@@ -251,7 +251,7 @@ export function CareerRace({ backHref }: { backHref?: string } = {}) {
                 {phase === 'typing' && (
                   <motion.div key="type" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`rounded-2xl border-2 p-3 ${wrongFlash ? 'border-brand-red bg-brand-red/10' : 'border-line bg-line/30'}`}>
                     <div className="mb-2 h-1 overflow-hidden rounded-full bg-line/50">
-                      <div className={`h-full rounded-full transition-[width] duration-100 ${typeBar < 0.3 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${typeBar * 100}%` }} />
+                      <div className={`h-full rounded-full transition-[width] duration-100 ${typeBar < 0.3 ? 'bg-tictactoe' : 'bg-brand-yellow'}`} style={{ width: `${typeBar * 100}%` }} />
                     </div>
                     {wrongFlash ? (
                       <div className="py-1.5 text-center font-poppins text-sm font-black text-brand-red">{t('Wrong — locked out!')}</div>

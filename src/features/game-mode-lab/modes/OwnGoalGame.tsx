@@ -553,7 +553,7 @@ function TeamPanel({
               title={name}
               className={cn(
                 "flex size-6 items-center justify-center rounded-full border-2 border-surface-card text-xs font-bold text-white",
-                color === "blue" ? "bg-brand-blue" : "bg-brand-red-soft",
+                color === "blue" ? "bg-brand-blue" : "bg-tictactoe",
               )}
             >
               {name[0]}

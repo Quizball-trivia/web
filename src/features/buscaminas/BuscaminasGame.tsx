@@ -530,7 +530,7 @@ function Board({ locale, content, round, state, pending, notice, onPick, onBank,
           const i = phaseStart + j;
           const result: RoundResult | null | undefined = i < state.results.length ? state.results[i] : i === state.round ? settled : undefined;
           return (
-            <li key={r.id} className={cn("h-1.5 flex-1 rounded-full", result?.outcome === "perfect" ? "bg-brand-green-light" : result?.outcome === "banked" ? "bg-brand-yellow" : result?.outcome === "mine" ? "bg-brand-red-soft" : i === state.round ? "bg-white/60" : "bg-line/80")} />
+            <li key={r.id} className={cn("h-1.5 flex-1 rounded-full", result?.outcome === "perfect" ? "bg-brand-green-light" : result?.outcome === "banked" ? "bg-brand-yellow" : result?.outcome === "mine" ? "bg-tictactoe" : i === state.round ? "bg-white/60" : "bg-line/80")} />
           );
         })}
       </ol>

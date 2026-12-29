@@ -15,7 +15,7 @@ export function PickRivalPanel({ state, mySeat, avatars, copy, why, duelStake, o
   return (
     <div className={cn("rounded-2xl border-2 bg-surface-page-alt p-4", why === "redCard" ? "border-brand-red" : "border-brand-blue")}>
       <p className="flex items-center gap-2 text-sm font-black" style={poppins}>
-        {why === "redCard" ? <RectangleVertical className="size-4 fill-brand-red text-brand-red" /> : <Swords className="size-4 text-brand-blue" />}{copy.pickTitle[why]}
+        {why === "redCard" ? <RectangleVertical className="size-4 fill-brand-red text-brand-red" /> : <Swords className="size-4 text-info" />}{copy.pickTitle[why]}
       </p>
       <p className="mt-0.5 text-xs text-white/70">{why === "duel" ? copy.duelHelp(duelStake) : copy.pickHelp.redCard}</p>
       <ul className="mt-3 grid gap-2">

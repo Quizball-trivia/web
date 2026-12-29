@@ -236,7 +236,7 @@ export function MoneyDropBoard({
               >
                 <FallingBills amount={betAmount} />
                 <div className="flex items-center justify-between">
-                  <OptionRow index={index} option={option.label} color={{ ...color, light: 'bg-brand-red-soft', text: 'text-white' }} />
+                  <OptionRow index={index} option={option.label} color={{ ...color, light: 'bg-tictactoe', text: 'text-white' }} />
                   <span className="ml-2 shrink-0 text-sm font-black text-brand-red-soft">-{betAmount}</span>
                 </div>
               </motion.div>
@@ -314,8 +314,8 @@ export function MoneyDropBoard({
           disabled={!isFullyAllocated}
           style={isFullyAllocated ? { } : undefined}
           className={cn(
-            'w-full rounded-xl py-3.5 font-poppins text-sm font-semibold text-white transition-colors md:py-4 md:text-base',
-            isFullyAllocated ? 'bg-brand-yellow hover:bg-brand-yellow-deep' : 'cursor-not-allowed bg-brand-green/30 opacity-40',
+            'w-full rounded-xl py-3.5 font-poppins text-sm font-bold transition-colors md:py-4 md:text-base',
+            isFullyAllocated ? 'bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep' : 'cursor-not-allowed bg-raised text-white/70',
           )}
         >
           {isFullyAllocated ? t('dailyGames.confirmBets') : t('weekendLeague.gMdAllocateAll', { amount: budget })}

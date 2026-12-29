@@ -50,7 +50,7 @@ function BadgeTile({ b, pinIndex, onOpen }: { b: CabinetBadge; pinIndex: number;
   return (
     <button type="button" onClick={onOpen} className={cn(card, "relative flex flex-col items-center gap-1.5 p-3 text-center transition-colors hover:bg-line/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70")}
       data-cabinet-badge={b.badge} data-locked={b.locked || undefined} aria-label={`${name}${b.locked ? `, ${copy.ui.locked}` : ""}`}>
-      {b.unseen && <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-brand-red" data-unseen aria-hidden />}
+      {b.unseen && <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-tictactoe" data-unseen aria-hidden />}
       {pinIndex >= 0 && <span className="absolute left-2 top-2 flex size-5 items-center justify-center rounded-full bg-brand-green font-poppins text-xs font-black text-black">{pinIndex + 1}</span>}
       <Medal b={b} size={56} />
       <span className={cn("line-clamp-2 font-poppins text-xs font-bold leading-tight", b.locked ? "text-white/50" : "text-white")}>{name}</span>

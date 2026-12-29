@@ -222,7 +222,7 @@ function TurnCard({ label, errorsLabel, misses, share, urgent }: { label: string
         <span className="flex items-center gap-1.5">
           <span className="text-xs font-bold text-white/70">{errorsLabel}</span>
           {Array.from({ length: MAX_MISSES }, (_, i) => (
-            <span key={i} className={cn("size-2.5 rounded-full", i < misses ? "bg-brand-red-soft ring-2 ring-white/80" : "bg-line/80")} />
+            <span key={i} className={cn("size-2.5 rounded-full", i < misses ? "bg-tictactoe ring-2 ring-white/80" : "bg-line/80")} />
           ))}
         </span>
       </div>
@@ -304,7 +304,7 @@ export function UltimoCategorySheet({ locale, state, busy, onNext }: { locale: L
         className="w-full max-w-md rounded-t-3xl bg-raised px-5 pb-6 pt-5 text-white shadow-2xl shadow-black/40 sm:rounded-3xl">
         <p className="text-xs font-bold text-white/70">{s.reason === "time" ? c.catEnd.time : s.reason === "misses" ? c.catEnd.misses(MAX_MISSES) : c.catEnd.complete}</p>
         <p className="mt-2 flex items-center gap-2.5 text-2xl font-black" style={poppins}>
-          <span className={cn("flex size-9 items-center justify-center rounded-full bg-white", complete ? "text-brand-green" : "text-brand-blue")}><Icon className="size-5" strokeWidth={2.5} /></span>
+          <span className={cn("flex size-9 items-center justify-center rounded-full bg-white text-play-ink")}><Icon className="size-5" strokeWidth={2.5} /></span>
           {complete ? c.catEnd.titleComplete : c.catEnd.titleOut}
         </p>
         <p className="mt-1 text-sm text-white/70">{c.catEnd.named(s.named, state.total ?? s.named, s.points)}</p>
@@ -320,7 +320,7 @@ export function UltimoCategorySheet({ locale, state, busy, onNext }: { locale: L
             )}
           </>
         )}
-        <button ref={nextRef} type="button" onClick={onNext} disabled={busy} className="mt-5 h-12 w-full rounded-full bg-white text-sm font-black text-white/70 hover:bg-white/90 disabled:opacity-60" style={poppins}>
+        <button ref={nextRef} type="button" onClick={onNext} disabled={busy} className="mt-5 h-12 w-full rounded-xl bg-brand-yellow text-sm font-bold text-play-ink hover:bg-brand-yellow-deep disabled:opacity-60" style={poppins}>
           {state.done ? c.catEnd.result : c.catEnd.next}
         </button>
       </motion.div>

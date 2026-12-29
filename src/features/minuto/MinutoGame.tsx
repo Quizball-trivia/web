@@ -44,7 +44,7 @@ export const TONE_CHIP: Record<ResultTone, string> = {
   near: "bg-brand-orange text-play-ink",
   far: "bg-brand-red-soft/80 text-white",
 };
-const TONE_BAR: Record<ResultTone, string> = { exact: "bg-brand-green", close: "bg-brand-yellow", near: "bg-brand-orange", far: "bg-brand-red-soft" };
+const TONE_BAR: Record<ResultTone, string> = { exact: "bg-brand-green", close: "bg-brand-yellow", near: "bg-brand-orange", far: "bg-tictactoe" };
 
 const startedOn = (state: MinutoRunState): boolean => state.round > 0 || state.results.length > 0;
 

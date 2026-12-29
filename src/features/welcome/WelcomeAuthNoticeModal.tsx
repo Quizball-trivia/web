@@ -97,7 +97,7 @@ export function WelcomeAuthNoticeModal({
             <button
               type="button"
               onClick={isAlreadyRegistered ? onGoToSignIn : onClose}
-              className="h-12 w-full rounded-xl bg-white font-poppins text-sm font-semibold text-white/70 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+              className="h-12 w-full rounded-xl bg-brand-yellow font-poppins text-sm font-bold text-play-ink transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             >
               {isAlreadyRegistered ? t('welcome.goToSignIn') : t('welcome.gotIt')}
             </button>

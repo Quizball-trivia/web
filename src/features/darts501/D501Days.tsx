@@ -99,7 +99,7 @@ function BoardArt({ day, size = "md" }: { day: CalDay; size?: "sm" | "md" | "lg"
   else if (day.flag) art = <FlagImg code={day.flag} className={flag} />;
   else if (day.crest) art = <Crest name={day.crest} className={img} />;
   else if (day.kind === "value") art = <Euro className={cn("text-brand-orange", icon)} />;
-  else if (day.kind === "cl") art = <Star className={cn("fill-brand-blue text-brand-blue", icon)} />;
+  else if (day.kind === "cl") art = <Star className={cn("fill-brand-blue text-info", icon)} />;
   else art = <Layers className={cn("text-white/70", icon)} />;
   return (
     <span className={cn("relative flex shrink-0 items-center justify-center bg-line/30", box)}>
@@ -116,7 +116,7 @@ function CellArt({ day }: { day: CalDay }) {
   if (day.flag) return <FlagImg code={day.flag} className="h-4 w-6 lg:h-5 lg:w-7" />;
   if (day.crest) return <Crest name={day.crest} className={crest} />;
   if (day.kind === "value") return <Euro className="size-5 text-brand-orange" />;
-  if (day.kind === "cl") return <Star className="size-5 fill-brand-blue text-brand-blue" />;
+  if (day.kind === "cl") return <Star className="size-5 fill-brand-blue text-info" />;
   return <Layers className="size-5 text-white/70" />;
 }
 

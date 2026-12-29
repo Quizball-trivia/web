@@ -148,7 +148,7 @@ export function StreakPanel({ streak, coins, openFreeze = false, demo = false }:
         <button type="button" data-streak-buy-pack disabled={demo || starting || purchase.pending !== null}
           onClick={buyPack} aria-busy={starting}
           className="flex min-h-12 items-center gap-2 rounded-xl bg-brand-yellow px-4 py-2 font-poppins text-sm font-bold text-black hover:brightness-105 disabled:cursor-default">
-          <Snowflake aria-hidden className="size-5 shrink-0 text-brand-blue" />
+          <Snowflake aria-hidden className="size-5 shrink-0 text-info" />
           <span className="text-left">{tr("streak.freezePack")}</span>
           <span className="ml-auto whitespace-nowrap">{starting ? "…" : nativeStore ? device.price(pack?.slug) : formatUsd(pack?.quote.priceCents ?? 99, locale)}</span>
         </button>

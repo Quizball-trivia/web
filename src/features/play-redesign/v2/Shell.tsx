@@ -47,7 +47,7 @@ function BellButton() {
   return (
     <span className="relative flex size-9 items-center justify-center rounded-full bg-line/50 text-white/70">
       <Bell className="size-[18px]" />
-      <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-brand-red ring-2 ring-surface-page" />
+      <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-tictactoe ring-2 ring-surface-page" />
     </span>
   );
 }

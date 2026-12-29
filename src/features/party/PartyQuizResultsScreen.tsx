@@ -150,7 +150,7 @@ function getRankClasses(rank: number, palette: RankPalette = 'medals'): { border
     case 4:
       return { border: 'border-brand-orange', pillBg: 'bg-brand-orange', pillText: 'text-white', tint: 'bg-brand-orange/[0.08]' };
     case 5:
-      return { border: 'border-brand-red-soft', pillBg: 'bg-brand-red-soft', pillText: 'text-white', tint: 'bg-brand-red-soft/[0.08]' };
+      return { border: 'border-brand-red-soft', pillBg: 'bg-tictactoe', pillText: 'text-white', tint: 'bg-brand-red-soft/[0.08]' };
     default:
       return { border: 'border-brand-purple', pillBg: 'bg-brand-purple', pillText: 'text-white', tint: 'bg-brand-purple/[0.08]' };
   }

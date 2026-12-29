@@ -916,7 +916,7 @@ function CountUp({ to, className }: { to: number; className?: string }) {
   return <span className={className}>{reduce ? to : n}</span>;
 }
 
-const CONFETTI = ["bg-brand-yellow", "bg-brand-green-light", "bg-brand-blue", "bg-white", "bg-brand-red-soft"];
+const CONFETTI = ["bg-brand-yellow", "bg-brand-green-light", "bg-brand-blue", "bg-white", "bg-tictactoe"];
 export function Confetti() {
   const reduce = useReducedMotion();
   if (reduce) return null;

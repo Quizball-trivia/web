@@ -167,7 +167,7 @@ export function ZoneMatchShootout({
       <AnimatePresence>
         {so.step === 'mcq' && (
           <motion.div key={`role-${kickKey}`} className={cn('absolute z-20 flex', sideways ? 'left-16' : 'inset-x-0 top-[104px] justify-center')} style={sideways ? { top: hudHeight + 4 } : undefined} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            <span className={cn('px-4 py-1.5 shadow-lg', sideways ? 'max-w-[calc(48vw-5.5rem)] rounded-2xl text-xs leading-tight' : 'rounded-full text-xs ', youShoot ? 'bg-brand-blue' : 'bg-brand-red-soft')} style={poppins}>
+            <span className={cn('px-4 py-1.5 shadow-lg', sideways ? 'max-w-[calc(48vw-5.5rem)] rounded-2xl text-xs leading-tight' : 'rounded-full text-xs ', youShoot ? 'bg-brand-blue' : 'bg-tictactoe')} style={poppins}>
               {youShoot ? c.shootout.youShoot : fill(c.shootout.themShoot, { name: opponent.name })}
             </span>
           </motion.div>
@@ -257,7 +257,7 @@ function ShootoutIntro({ opponent, score, opener, secondsLeft, now }: { opponent
         <div className="mx-auto mt-2 h-1 w-20 rounded-full bg-brand-yellow" />
         <div className="mt-6 grid grid-cols-2 gap-3">
           {(['player', 'opponent'] as const).map((side) => (
-            <div key={side} className={cn('flex flex-col items-center gap-2 rounded-2xl px-3 py-3', side === 'player' ? 'bg-brand-blue' : 'bg-brand-red-soft')}>
+            <div key={side} className={cn('flex flex-col items-center gap-2 rounded-2xl px-3 py-3', side === 'player' ? 'bg-brand-blue' : 'bg-tictactoe')}>
               <span className="max-w-full truncate text-sm text-white" style={poppins}>
                 {side === 'player' ? c.common.you : opponent.name}
               </span>

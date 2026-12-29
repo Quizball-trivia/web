@@ -189,7 +189,7 @@ export function GoldenGoal({ backHref }: { backHref?: string } = {}) {
                   </motion.div>
                 )}
                 <div className="mb-2 h-1 overflow-hidden rounded-full bg-line/50">
-                  <div className={`h-full rounded-full transition-[width] duration-100 ${pctBar < 0.3 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${phase === 'question' ? pctBar * 100 : 0}%` }} />
+                  <div className={`h-full rounded-full transition-[width] duration-100 ${pctBar < 0.3 ? 'bg-tictactoe' : 'bg-brand-yellow'}`} style={{ width: `${phase === 'question' ? pctBar * 100 : 0}%` }} />
                 </div>
                 <p className="[overflow-wrap:anywhere] mb-2.5 font-poppins text-sm font-bold leading-snug text-white">{question.q}</p>
                 <div className="grid grid-cols-1 gap-1.5">

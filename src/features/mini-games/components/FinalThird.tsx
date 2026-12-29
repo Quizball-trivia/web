@@ -1321,7 +1321,7 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
               <div className="mb-2 h-1 overflow-hidden rounded-full bg-line/80">
                 <div
                   key={live && liveQuestion ? liveQuestion.id : qIndex}
-                  className={`h-full origin-left rounded-full ${!untimed && qLeft <= 1.5 && selected === null ? 'bg-brand-red' : 'bg-brand-yellow'}`}
+                  className={`h-full origin-left rounded-full ${!untimed && qLeft <= 1.5 && selected === null ? 'bg-tictactoe' : 'bg-brand-yellow'}`}
                   style={{
                     transform: 'scaleX(1)',
                     // Longhands only: mixing the `animation` shorthand with animationPlayState trips React's style reconciliation.

@@ -9,7 +9,7 @@ import type { DuelReason, DuelSide } from './numericDuel';
 
 const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 
-const SIDE_DOT: Record<DuelSide, string> = { player: 'bg-brand-blue', opponent: 'bg-brand-red-soft' };
+const SIDE_DOT: Record<DuelSide, string> = { player: 'bg-brand-blue', opponent: 'bg-tictactoe' };
 
 const REASON_KEY = {
   closer: 'numericDraft.reasonCloser',

@@ -740,7 +740,7 @@ export function Auction2Search({
         <button
           type="button"
           onClick={() => { if (leaveArmed) onLeave(); else setLeaveArmed(true); }}
-          className={`absolute z-50 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm text-white backdrop-blur ${leaveArmed ? 'bg-brand-red hover:bg-brand-red/90' : 'bg-line/50 hover:bg-line/80'} ${phone ? 'left-3 top-[max(14px,env(safe-area-inset-top))] px-3.5 py-2 text-xs' : 'right-6 top-6'}`}
+          className={`absolute z-50 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm text-white backdrop-blur ${leaveArmed ? 'bg-tictactoe hover:bg-brand-red/90' : 'bg-line/50 hover:bg-line/80'} ${phone ? 'left-3 top-[max(14px,env(safe-area-inset-top))] px-3.5 py-2 text-xs' : 'right-6 top-6'}`}
           style={poppins}
           data-table-leave
         >

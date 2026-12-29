@@ -94,7 +94,7 @@ export function HowItPlays({ game, className }: { game: ProtoGame; className?: s
   return (
     <div className={className}>
       <div className="mb-1.5 flex items-center gap-1.5 font-poppins text-xs font-black text-white/70">
-        <span className="size-1.5 animate-pulse rounded-full bg-brand-red" />How it plays
+        <span className="size-1.5 animate-pulse rounded-full bg-tictactoe" />How it plays
       </div>
       <div className="overflow-hidden rounded-xl ring-1 ring-line">
         <SnippetStage slug={game.slug} glow={KIND_COLOR[game.kind]} />

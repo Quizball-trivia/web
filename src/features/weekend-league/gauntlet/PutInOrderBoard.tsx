@@ -67,7 +67,7 @@ function Row({
           className={cn(
             'font-poppins flex h-14 w-20 shrink-0 items-center justify-center rounded-xl text-white sm:h-16 sm:w-24',
             verdict === false
-              ? 'bg-brand-red-soft '
+              ? 'bg-tictactoe '
               : 'bg-brand-green ',
           )}
           style={{ fontWeight: 700, fontSize: 28 }}

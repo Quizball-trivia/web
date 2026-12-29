@@ -20,7 +20,7 @@ import type { I18nField } from '@/lib/realtime/socket.types';
 
 const poppins = { fontFamily: "'Poppins', sans-serif", lineHeight: 1 } as const;
 
-const SIDE_BG: Record<DuelSide, string> = { player: 'bg-brand-blue', opponent: 'bg-brand-red-soft' };
+const SIDE_BG: Record<DuelSide, string> = { player: 'bg-brand-blue', opponent: 'bg-tictactoe' };
 
 /**
  * board    → the categories on offer, before anyone has answered
@@ -238,7 +238,7 @@ function CenterBadge({ timeLeft, scoreline }: { timeLeft: number | null; scoreli
       <div
         className={cn(
           'flex h-14 min-w-[72px] items-center justify-center rounded-full px-6 text-3xl tabular-nums text-white transition-colors',
-          timeLeft <= 5 ? 'animate-pulse bg-brand-red-soft' : 'bg-brand-blue',
+          timeLeft <= 5 ? 'animate-pulse bg-tictactoe' : 'bg-brand-blue',
         )}
         style={poppins}
       >
@@ -374,7 +374,7 @@ function LineupList({
             )}
             <span className="min-w-0 flex-1">
               <span className="block truncate text-base text-white" style={poppins}>{name}</span>
-              <span className={cn('mt-1 block truncate text-xs ', pick.by === 'player' ? 'text-brand-blue' : 'text-brand-red-soft')} style={poppins}>
+              <span className={cn('mt-1 block truncate text-xs ', pick.by === 'player' ? 'text-info' : 'text-brand-red-soft')} style={poppins}>
                 {names[pick.by]}
               </span>
             </span>

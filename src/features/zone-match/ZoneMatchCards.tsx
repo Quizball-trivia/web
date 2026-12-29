@@ -298,7 +298,7 @@ function PanelHeader({ side, seat, cards }: { side: DuelSide; seat: RevealSeat; 
 function SeatName({ seat, side }: { seat: RevealSeat; side: DuelSide }) {
   const { c } = useZoneCopy();
   return (
-    <span className={cn('min-w-0 truncate text-sm sm:text-lg', side === 'player' ? 'text-brand-blue' : 'text-brand-red-soft')} style={poppins}>
+    <span className={cn('min-w-0 truncate text-sm sm:text-lg', side === 'player' ? 'text-info' : 'text-brand-red-soft')} style={poppins}>
       {side === 'player' ? c.common.you : seat.name}
     </span>
   );
@@ -558,7 +558,7 @@ export function CardClash({
   if (cancelledBy.opponent && theirSeen) {
     headline = theirBluffHit
       ? { title: cl.justBluff, tone: 'text-brand-red-soft' }
-      : { title: fill(cancelledBy.opponent === 'shin-pads' ? cl.youBlocked : cl.youCancelled, { card: c.cards[theirSeen].name }), tone: 'text-brand-blue' };
+      : { title: fill(cancelledBy.opponent === 'shin-pads' ? cl.youBlocked : cl.youCancelled, { card: c.cards[theirSeen].name }), tone: 'text-info' };
     subtitle = theirBluffHit
       ? fill(cl.bluffWasted, { bluff: c.cards[state.choice.opponent!].name, card: c.cards[cancelledBy.opponent].name })
       : fill(cl.withCard, { card: c.cards[cancelledBy.opponent].name });
@@ -585,7 +585,7 @@ export function CardClash({
   // Once face up: what each card does to you, in words (a card's name alone told testers nothing).
   const effects = revealed
     ? [
-        mineFace.kind === 'card' && !cancelledBy.player ? { key: 'mine', who: c.common.you, tone: 'text-brand-blue', id: mineFace.id, text: c.impact[mineFace.id].mine } : null,
+        mineFace.kind === 'card' && !cancelledBy.player ? { key: 'mine', who: c.common.you, tone: 'text-info', id: mineFace.id, text: c.impact[mineFace.id].mine } : null,
         theirFace.kind === 'card' && !cancelledBy.opponent ? { key: 'theirs', who: opponentName, tone: 'text-brand-red-soft', id: theirFace.id, text: c.impact[theirFace.id].theirs } : null,
       ].filter((effect) => effect !== null)
     : [];
@@ -620,7 +620,7 @@ export function CardClash({
       <div className="mt-2.5 grid grid-cols-[1fr_auto_1fr] items-start gap-2">
         <ClashSlot
           label={c.common.you}
-          tone="text-brand-blue"
+          tone="text-info"
           face={mineFace}
           width={slotWidth}
           canceller={cancelledBy.player}

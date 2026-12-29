@@ -173,7 +173,7 @@ function History({ c, view, myTeam, recap = false, altOf }: { c: CodenamesCopy; 
               <span className="flex gap-1" aria-hidden>
                 {t.flips.map((k, j) => {
                   const kind = kindFor(k, myTeam);
-                  return <span key={j} className={cn("size-3 rounded-sm", kind === "mine" ? "bg-brand-green" : kind === "theirs" ? "bg-brand-blue" : kind === "neutral" ? "bg-brand-slate-light" : "bg-brand-red")} />;
+                  return <span key={j} className={cn("size-3 rounded-sm", kind === "mine" ? "bg-brand-green" : kind === "theirs" ? "bg-brand-blue" : kind === "neutral" ? "bg-brand-slate-light" : "bg-tictactoe")} />;
                 })}
               </span>
             </div>

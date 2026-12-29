@@ -42,7 +42,7 @@ export function DuelHud({
         value={oppValue}
         active={turn === "opp"}
         accent={accent}
-        avatarClass="bg-brand-red-soft"
+        avatarClass="bg-tictactoe"
         thinking={oppThinking}
         alignRight
       />

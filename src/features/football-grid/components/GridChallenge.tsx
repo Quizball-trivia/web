@@ -546,7 +546,7 @@ function ClockBar({ remaining, total }: { remaining: number; total: number }) {
   const ratio = Math.max(0, Math.min(1, remaining / total));
   return (
     <div className="h-1.5 w-full overflow-hidden rounded-full bg-line/50">
-      <div className={cn('h-full rounded-full transition-[width] duration-200 ease-linear', remaining <= 3_000 ? 'bg-brand-red' : 'bg-brand-yellow')} style={{ width: `${ratio * 100}%` }} />
+      <div className={cn('h-full rounded-full transition-[width] duration-200 ease-linear', remaining <= 3_000 ? 'bg-tictactoe' : 'bg-brand-yellow')} style={{ width: `${ratio * 100}%` }} />
     </div>
   );
 }
@@ -773,7 +773,7 @@ export function GridChallengeResult({ state, locale, serverTimeOffsetMs = 0 }: {
           className="absolute inset-0 z-40 grid place-items-center px-4"
         >
           <div className="w-full max-w-sm overflow-hidden rounded-xl bg-surface-page shadow-2xl">
-            <div className={cn('flex flex-col items-center px-4 pb-4 pt-5 text-white', passed ? 'bg-brand-green' : 'bg-brand-red')}>
+            <div className={cn('flex flex-col items-center px-4 pb-4 pt-5 text-white', passed ? 'bg-brand-green' : 'bg-tictactoe')}>
               <motion.span
                 initial={{ scale: 0.4, rotate: -20 }}
                 animate={{ scale: 1, rotate: 0 }}
@@ -795,7 +795,7 @@ export function GridChallengeResult({ state, locale, serverTimeOffsetMs = 0 }: {
                   const ok = picked !== null && picked === right;
                   return (
                     <div key={question.kind} className="flex items-center gap-3 py-3 text-left">
-                      <span className={cn('grid size-6 shrink-0 place-items-center rounded-full', ok ? 'bg-brand-green' : 'bg-brand-red')}>
+                      <span className={cn('grid size-6 shrink-0 place-items-center rounded-full', ok ? 'bg-brand-green' : 'bg-tictactoe')}>
                         {ok ? <Check className="size-3.5 text-white" strokeWidth={3.5} /> : <X className="size-3.5 text-white" strokeWidth={3.5} />}
                       </span>
                       <div className="min-w-0 flex-1">

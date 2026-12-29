@@ -79,8 +79,8 @@ const MUD_SPLASH_MS = 1200;
 /** When the mud hits: [earliest, spread] in ms from the question opening. */
 const MUD_FIRST_MS = [1800, 1000] as const;
 const MUD_SECOND_MS = [5500, 1500] as const;
-const BLUE = 'linear-gradient(100deg, #0643FB 0%, #7FA4FF 100%)';
-const RED = 'linear-gradient(100deg, #FF6660 0%, #FF6660 100%)';
+const BLUE = '#0643FB';
+const RED = '#DC3E41';
 const WHITE = '#FFFFFF';
 const GOAL_YELLOW = '#FFE500';
 const GOAL_INK = '#0E1E27';
@@ -1122,12 +1122,12 @@ function pickChipStyle(scope: string, mine: number | null, theirs: number | null
   const chip =
     'position:absolute;top:4px;z-index:12;padding:1px 6px;border-radius:999px;font-size:9px;line-height:14px;letter-spacing:.06em;font-weight:700;pointer-events:none;max-width:46%;overflow:hidden;white-space:nowrap;';
   const at = (i: number) => `[data-fifty-cut="${scope}"] [data-mcq-option-index="${i}"]`;
-  const look = result === 'correct' ? 'background:#fff;color:#1f7a08;' : result === 'wrong' ? 'background:#FF6660;color:#fff;' : 'background:#fff;color:#051A32;';
+  const look = result === 'correct' ? 'background:#fff;color:#1f7a08;' : result === 'wrong' ? 'background:#DC3E41;color:#fff;' : 'background:#fff;color:#051A32;';
   return [
     mine !== null ? `${at(mine)}::before{content:var(--zm-you);left:8px;${look}${chip}}` : '',
     theirs !== null ? `${at(theirs)}::after{content:var(--zm-opp);right:14px;background:rgba(8,12,28,.82);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);${chip}}` : '',
     // A Second Ball's first miss, when another answer followed it: never the option that carries the side's main tag.
-    myMiss !== null && myMiss !== mine ? `${at(myMiss)}::before{content:var(--zm-you-miss);left:8px;background:#FF6660;color:#fff;opacity:.85;${chip}}` : '',
+    myMiss !== null && myMiss !== mine ? `${at(myMiss)}::before{content:var(--zm-you-miss);left:8px;background:#DC3E41;color:#fff;opacity:.85;${chip}}` : '',
     theirMiss !== null && theirMiss !== theirs ? `${at(theirMiss)}::after{content:var(--zm-opp-miss);right:14px;background:rgba(8,12,28,.7);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);opacity:.85;${chip}}` : '',
   ].join('');
 }
@@ -1553,7 +1553,7 @@ function ResultOverlay({
                 {event.against && (
                   <span className="relative shrink-0 opacity-70 grayscale" title={fill(c.stage.cardBeaten, { card: c.cards[event.against.card].name })}>
                     <MiniGlyph id={event.against.card} />
-                    <span className="absolute inset-x-[-2px] top-1/2 h-0.5 -rotate-45 rounded bg-brand-red-soft" />
+                    <span className="absolute inset-x-[-2px] top-1/2 h-0.5 -rotate-45 rounded bg-tictactoe" />
                   </span>
                 )}
               </motion.div>

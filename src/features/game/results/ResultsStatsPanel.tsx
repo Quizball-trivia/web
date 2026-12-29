@@ -313,7 +313,7 @@ function DotGroup({ dots }: { dots: Array<'correct' | 'wrong' | null> }) {
           className={cn(
             'size-[14px] rounded-full sm:size-[18px]',
             d === 'correct' && 'bg-brand-green',
-            d === 'wrong' && 'bg-brand-red',
+            d === 'wrong' && 'bg-tictactoe',
             d === null && 'border border-brand-yellow'
           )}
         />

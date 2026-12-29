@@ -26,8 +26,8 @@ import { useZoneCopy } from './useZoneCopy';
 const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 // Raw colours live in style objects (the brand-colour audit forbids hex Tailwind classes).
 const SIDE_GRADIENT: Record<DuelSide, string> = {
-  player: 'linear-gradient(160deg, #7FA4FF 0%, #0643FB 100%)',
-  opponent: 'linear-gradient(160deg, #FF6660 0%, #FF6660 100%)',
+  player: '#0643FB',
+  opponent: '#DC3E41',
 };
 const CARD_BACK = 'repeating-linear-gradient(45deg, rgba(255,255,255,0.08) 0 6px, transparent 6px 12px)';
 
@@ -148,7 +148,7 @@ type HeadSeat = RevealSeat & { form?: FormResult[] };
 function SeatHead({ seat, side }: { seat: HeadSeat; side: DuelSide }) {
   const { c } = useZoneCopy();
   const name = (
-    <span className={cn('truncate text-lg ', side === 'player' ? 'text-brand-blue' : 'text-brand-red-soft')} style={poppins}>
+    <span className={cn('truncate text-lg ', side === 'player' ? 'text-info' : 'text-brand-red-soft')} style={poppins}>
       {side === 'player' ? c.common.you : seat.name}
     </span>
   );

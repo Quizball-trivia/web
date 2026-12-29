@@ -56,7 +56,7 @@ function Clock({ endsAtMs, serverOffsetMs, totalMs }: { endsAtMs: number | null;
         {t('auction2.startsIn', { seconds: Math.ceil(left / 1000) })}
       </p>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-line/50">
-        <div suppressHydrationWarning className={`h-full rounded-full transition-[width] duration-200 ${left < 5000 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${Math.min(100, (left / totalMs) * 100)}%` }} />
+        <div suppressHydrationWarning className={`h-full rounded-full transition-[width] duration-200 ${left < 5000 ? 'bg-tictactoe' : 'bg-brand-yellow'}`} style={{ width: `${Math.min(100, (left / totalMs) * 100)}%` }} />
       </div>
     </div>
   );
@@ -201,7 +201,7 @@ function PitchCard({ footballer, slot, delay, pending, fresh, price }: {
             )}
             {misplaced && (
               <span
-                className="absolute -right-2.5 -top-1.5 rounded-md bg-[#FF6660] px-1 text-xs leading-4 text-white shadow"
+                className="absolute -right-2.5 -top-1.5 rounded-md bg-tictactoe px-1 text-xs leading-4 text-white shadow"
                 style={poppins}
                 title={t('auction2.outOfPosition', { slot: shown.slot ?? slot ?? '', position: shown.position ?? '' })}
               >

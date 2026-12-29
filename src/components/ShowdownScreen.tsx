@@ -370,7 +370,7 @@ function PlayerSide({
                 result === 'W'
                   ? 'bg-brand-green'
                   : result === 'L'
-                    ? 'bg-brand-red'
+                    ? 'bg-tictactoe'
                     : 'bg-brand-slate'
               }`}
               style={poppins}

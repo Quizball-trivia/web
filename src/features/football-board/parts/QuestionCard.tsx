@@ -48,7 +48,7 @@ export function QuestionCard({ card, title, help, copy, locale, onAnswer, second
       <div className="flex items-stretch gap-2">
         <div className={cn(ranked.pill, "min-h-[44px] min-w-0 flex-1 px-4 py-2 text-center text-xs font-black leading-tight sm:text-sm")} style={poppins}>{title}</div>
         {!reveal && secondsLeft !== undefined && secondsLeft !== null && (
-          <div className={cn(ranked.pill, "w-16 shrink-0 text-base font-black tabular-nums", secondsLeft <= 5 && "bg-brand-red")} style={poppins}>{secondsLeft}</div>
+          <div className={cn(ranked.pill, "w-16 shrink-0 text-base font-black tabular-nums", secondsLeft <= 5 && "bg-tictactoe")} style={poppins}>{secondsLeft}</div>
         )}
       </div>
       {reveal && reveal.right !== null && (
@@ -101,7 +101,7 @@ export function QuestionCard({ card, title, help, copy, locale, onAnswer, second
             {tried.map((n, i) => {
               const ok = progress?.right[i] === true;
               return (
-                <li key={i} className={cn("flex min-w-0 max-w-full items-center gap-1 [overflow-wrap:anywhere] rounded-full px-2 py-1 text-xs font-bold text-white", ok ? "bg-brand-green text-black" : "bg-brand-red")}>
+                <li key={i} className={cn("flex min-w-0 max-w-full items-center gap-1 [overflow-wrap:anywhere] rounded-full px-2 py-1 text-xs font-bold text-white", ok ? "bg-brand-green text-black" : "bg-tictactoe")}>
                   {ok ? <Check className="size-3" /> : <X className="size-3" />}{n}
                 </li>
               );

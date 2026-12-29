@@ -256,7 +256,7 @@ export function TriviaMines({ backHref }: { backHref?: string } = {}) {
               {phase === 'question' && (
                 <motion.div key={`scout-${qIndex}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-2xl bg-line/30 p-3">
                   {scoutMsg ? (
-                    <div className={`py-3 text-center font-poppins text-sm font-black ${scoutMsg === 'hit' ? 'text-brand-blue' : 'text-brand-red'}`}>
+                    <div className={`py-3 text-center font-poppins text-sm font-black ${scoutMsg === 'hit' ? 'text-info' : 'text-brand-red'}`}>
                       {scoutMsg === 'hit' ? t('Scout report — a defender is marked!') : t('Scout failed — no intel')}
                     </div>
                   ) : (

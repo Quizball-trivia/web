@@ -60,7 +60,7 @@ export function ConnectionQualitySignal({ className, size = 'sm', healthOverride
         disconnected || health.tier === 'bad'
           ? 'border-red-300/70 bg-red-500/80'
           : health.tier === 'unstable'
-            ? 'border-white bg-raised text-brand-blue'
+            ? 'border-white bg-raised text-info'
             : health.tier === 'good'
               ? 'border-emerald-200/70 bg-emerald-500/75'
               : 'border-line bg-black/25 text-white/70',

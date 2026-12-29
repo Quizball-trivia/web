@@ -168,7 +168,7 @@ export function AddOpponentFriendButton({
           aria-label={addAriaLabel}
           title={addAriaLabel}
           onClick={handleSendRequest}
-          className={cn(BASE_CLASS, layout, 'bg-brand-yellow hover:bg-brand-yellow-deep')}
+          className={cn(BASE_CLASS, layout, 'bg-raised hover:bg-line')}
           {...motionProps}
         >
           <UserPlus className="size-3.5 sm:size-4" />

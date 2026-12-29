@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { poppins } from "@/features/wordgames/ui";
 import type { CardKind } from "./codenames.view";
 
-const DOT: Record<CardKind, string> = { mine: "bg-brand-green", theirs: "bg-brand-blue", neutral: "bg-brand-slate-light", owngoal: "bg-brand-red" };
+const DOT: Record<CardKind, string> = { mine: "bg-brand-green", theirs: "bg-brand-blue", neutral: "bg-brand-slate-light", owngoal: "bg-tictactoe" };
 
 /** Every word of a finished board with its football meaning and its everyday one. */
 export function CodenamesMeanings({ cards }: { cards: ReadonlyArray<{ id: string; word: string; kind: CardKind; football: string; other: string }> }) {

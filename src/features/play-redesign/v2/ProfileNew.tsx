@@ -53,7 +53,7 @@ const FORM = RECENT.map((m) => m.r);
 /* ───────────── shared pieces ───────────── */
 
 const card = "rounded-xl bg-surface-play-card";
-const RESULT_COLOR: Record<Result, string> = { W: "bg-brand-green", D: "bg-line/80", L: "bg-brand-red" };
+const RESULT_COLOR: Record<Result, string> = { W: "bg-brand-green", D: "bg-line/80", L: "bg-tictactoe" };
 
 function Label({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   return (
@@ -105,7 +105,7 @@ function WdlBar() {
       <div className="flex h-2 overflow-hidden rounded-full">
         <span className="bg-brand-green" style={{ width: `${(w / played) * 100}%` }} />
         <span className="bg-line/80" style={{ width: `${(d / played) * 100}%` }} />
-        <span className="bg-brand-red" style={{ width: `${(l / played) * 100}%` }} />
+        <span className="bg-tictactoe" style={{ width: `${(l / played) * 100}%` }} />
       </div>
       <div className="mt-1.5 flex justify-between font-poppins text-xs font-bold">
         <span className="text-brand-green-light">{w} W</span><span className="text-white/70">{d} D</span><span className="text-brand-red-light">{l} L</span>

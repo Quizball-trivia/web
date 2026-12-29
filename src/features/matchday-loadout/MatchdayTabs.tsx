@@ -169,7 +169,7 @@ export function MatchdayTabContent({ kind, customization, onPicked }: { kind: Ma
                 <span className="text-xs font-bold" style={{ color: RARITY_COLOR[item.rarity] }}>{t(`cosmetics.rarity.${item.rarity}` as MessageKey)}</span>
                 {inUse && (
                   <span className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full" style={{ backgroundColor: SELECTED }}>
-                    <Check className="size-3 text-white" strokeWidth={3} />
+                    <Check className="size-3 text-black" strokeWidth={3} />
                   </span>
                 )}
               </button>

@@ -142,7 +142,7 @@ function Board({ initialStep, initialDevice }: { initialStep: string | null; ini
                         className={cn('flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs leading-tight', i === index ? 'bg-line/80 font-bold' : 'text-white/70 hover:bg-line/30')}>
                         <span className="w-8 shrink-0 tabular-nums text-white/50">{stepNumber(s)}</span>
                         <span className="min-w-0 flex-1">{s.title}</span>
-                        {s.status !== 'live' && <span className={cn('size-2 shrink-0 rounded-full', s.status === 'prototype' ? 'bg-brand-yellow' : 'bg-brand-red')} />}
+                        {s.status !== 'live' && <span className={cn('size-2 shrink-0 rounded-full', s.status === 'prototype' ? 'bg-brand-yellow' : 'bg-tictactoe')} />}
                         {s.dual && <span className="shrink-0 text-xs text-white/50">2×</span>}
                       </button>
                     </li>
@@ -223,7 +223,7 @@ function Stage({ step, device, replay }: { step: StoryStep; device: Device; repl
           {seats.map((as) => (
             <div key={as} className="flex flex-col items-center">
               <div className="flex items-center gap-1.5 text-xs font-bold text-white/70" style={{ height: LABEL_H }}>
-                <span className={cn('size-2 rounded-full', as === 'you' ? 'bg-brand-blue' : 'bg-brand-red')} />
+                <span className={cn('size-2 rounded-full', as === 'you' ? 'bg-brand-blue' : 'bg-tictactoe')} />
                 {as === 'you' ? `You · ${SEATS.player.name}` : `Opponent · ${SEATS.opponent.name}`}
               </div>
               <div className="overflow-hidden rounded-xl ring-1 ring-line" style={{ width: w * scale, height: h * scale }}>

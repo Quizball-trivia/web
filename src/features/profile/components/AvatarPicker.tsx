@@ -601,7 +601,7 @@ export function AvatarPicker({
                     className="absolute top-2 right-2 size-5 rounded-full flex items-center justify-center"
                     style={{ backgroundColor: SELECTED }}
                   >
-                    <Check className="size-3 text-white" strokeWidth={3} />
+                    <Check className="size-3 text-black" strokeWidth={3} />
                   </div>
                 )}
               </button>

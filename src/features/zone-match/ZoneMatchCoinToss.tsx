@@ -735,7 +735,7 @@ export function CoinToss({
             {settled ? (
               <motion.div
                 key="banner"
-                className={cn('mt-2 max-w-full rounded-2xl px-5 py-2 text-2xl leading-tight text-white sm:text-4xl', youStart ? 'bg-brand-blue' : 'bg-brand-red-soft')}
+                className={cn('mt-2 max-w-full rounded-2xl px-5 py-2 text-2xl leading-tight text-white sm:text-4xl', youStart ? 'bg-brand-blue' : 'bg-tictactoe')}
                 style={poppins}
                 initial={reduce ? false : { scale: 0.6, opacity: 0, y: -10 }}
                 animate={{ scale: 1, opacity: 1, y: 0 }}

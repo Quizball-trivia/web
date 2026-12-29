@@ -147,8 +147,8 @@ export function NumericPad({ precision, unit, locked, disabled = false, compact 
         disabled={inactive || guess === null}
         className={cn(
           low ? 'h-11' : compact ? 'h-12' : 'h-14',
-          'w-full rounded-xl text-white outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/60',
-          locked ? 'bg-brand-green/40' : 'bg-brand-yellow hover:bg-brand-yellow-deep disabled:opacity-45 disabled:hover:bg-brand-yellow-deep',
+          'w-full rounded-xl font-bold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/60',
+          locked ? 'bg-brand-green/40 text-white' : 'bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep disabled:opacity-45 disabled:hover:bg-brand-yellow',
         )}
         style={{ ...poppins, fontSize: 16, }}
       >

@@ -28,7 +28,7 @@ function HotCard({ card, env, rank, trending }: { card: Season3Card; env: CardEn
   const fav = env.favs.includes(card.slug);
   const snapshot = showsSnapshot(card, env);
   const badgeKind = hotBadgeKind(card.isNew, rank, trending);
-  const badge = badgeKind ? { text: t(badgeKind === "new" ? "play.newBadge" : "playSeason3.trending"), tone: "bg-brand-red" } : null;
+  const badge = badgeKind ? { text: t(badgeKind === "new" ? "play.newBadge" : "playSeason3.trending"), tone: "bg-tictactoe" } : null;
   // Mouse: rest on the card and its picture turns into the game being played. Touch: ▶ Preview opens the sheet.
   const [playing, setPlaying] = useState(false);
   const [sheet, setSheet] = useState(false);

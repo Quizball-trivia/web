@@ -39,7 +39,7 @@ function Section({ title, intro, children, id }: { title: string; intro?: string
 
 function Mark({ right }: { right: boolean }) {
   return (
-    <span className={cn("flex size-5 items-center justify-center rounded-full", right ? "bg-brand-green" : "bg-brand-red")}>
+    <span className={cn("flex size-5 items-center justify-center rounded-full", right ? "bg-brand-green" : "bg-tictactoe")}>
       {right ? <Check className="size-3 text-white" strokeWidth={3.5} /> : <X className="size-3 text-white" strokeWidth={3.5} />}
     </span>
   );
@@ -89,7 +89,7 @@ export function FootballChessPreview({ embedded = false }: { embedded?: boolean 
           </div>
           <figcaption className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-poppins text-xs text-white/70">
             <span className="inline-flex items-center gap-1.5 font-bold text-white/70"><span className="size-2.5 rounded-full bg-brand-blue" />{t("footballChess.you")}</span>
-            <span className="inline-flex items-center gap-1.5 font-bold text-white/70"><span className="size-2.5 rounded-full bg-brand-red-soft" />{t("footballChess.rival")}</span>
+            <span className="inline-flex items-center gap-1.5 font-bold text-white/70"><span className="size-2.5 rounded-full bg-tictactoe" />{t("footballChess.rival")}</span>
             <span className="basis-full leading-snug">{t("footballChess.boardCaption")}</span>
           </figcaption>
         </figure>
@@ -113,7 +113,7 @@ export function FootballChessPreview({ embedded = false }: { embedded?: boolean 
             <div key={outcome.id} className="flex gap-3 rounded-xl bg-surface-deep p-4 ring-1 ring-line">
               <div className="flex shrink-0 flex-col gap-1.5 pt-0.5">
                 <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-brand-blue" /><Mark right={outcome.you} /></span>
-                <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-brand-red-soft" /><Mark right={outcome.rival} /></span>
+                <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-tictactoe" /><Mark right={outcome.rival} /></span>
               </div>
               <div className="min-w-0">
                 <h3 className="text-sm leading-tight text-white" style={poppins}>{t(`footballChess.outcomes.${outcome.id}.label` as const)}</h3>

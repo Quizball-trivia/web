@@ -15,7 +15,7 @@ function FormStrip({ season, played, live }: { season: SeasonResult; played: num
   return (
     <div aria-hidden className="grid gap-1" style={{ gridTemplateColumns: `repeat(${Math.ceil(season.games / 2)}, minmax(0, 1fr))` }}>
       {season.matches.map((m, i) => (
-        <span key={m.round} className={cn("h-1.5 rounded-sm transition-colors", i < played ? (m.gf > m.ga ? "bg-brand-green" : m.gf === m.ga ? "bg-white/55" : "bg-brand-red-soft") : i === live ? "animate-pulse bg-brand-yellow" : "bg-line/50")} />
+        <span key={m.round} className={cn("h-1.5 rounded-sm transition-colors", i < played ? (m.gf > m.ga ? "bg-brand-green" : m.gf === m.ga ? "bg-white/55" : "bg-tictactoe") : i === live ? "animate-pulse bg-brand-yellow" : "bg-line/50")} />
       ))}
     </div>
   );
@@ -159,7 +159,7 @@ export function SeasonTicker({ locale, seed, season, slots, picks, variant, upTo
               </p>
               <p className={cn("mt-1 inline-block rounded px-1.5 text-xs font-black tabular-nums", whistle ? "bg-line/80 text-white" : "bg-brand-green-light text-surface-page")} style={poppins}>{whistle ? c.ft : `${minute}'`}</p>
             </div>
-            <p className="flex min-w-0 items-center justify-end gap-2 text-right text-sm font-bold leading-tight text-white"><span className="line-clamp-2 min-w-0">{live.home ? c.vs : "@"} {live.opponent.name}</span><span aria-hidden className="size-2.5 shrink-0 rounded-full bg-brand-red-soft ring-1 ring-white" /></p>
+            <p className="flex min-w-0 items-center justify-end gap-2 text-right text-sm font-bold leading-tight text-white"><span className="line-clamp-2 min-w-0">{live.home ? c.vs : "@"} {live.opponent.name}</span><span aria-hidden className="size-2.5 shrink-0 rounded-full bg-tictactoe ring-1 ring-white" /></p>
           </div>
           <div className="relative">
             <DraftMatchCanvas seed={seed} round={live.round} goals={allGoals} slots={slots} ms={matchTime} final={final} big={big} className="h-36 lg:h-72 [@media(max-height:720px)_and_(max-width:1023px)]:h-28" />

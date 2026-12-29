@@ -14,8 +14,8 @@ One set of colours, sizes and parts for every screen of the web app. The values 
 | Text, and whatever is selected | `text-white`, `bg-white text-black` | #FDEEC2 (cream) |
 | Quiet text, disabled text | `text-white/70`, `text-white/50` | |
 | The one button that moves you on | `bg-brand-yellow text-play-ink` | #FFE500 |
-| Right / win, wrong / loss | `win`, `loss` | #4BC81E, #FF6660 |
-| You / your rival, in every game | `bg-friends` / `bg-tictactoe` | #0643FB / #DC3E41 |
+| Right / win, wrong / loss (as text, or a fill with `text-play-ink`) | `win`, `loss` | #4BC81E, #FF6660 |
+| You / your rival, in every game (as text: `text-info` / `text-loss`) | `bg-friends` / `bg-tictactoe` | #0643FB / #DC3E41 |
 | Kick Off, Tic Tac Toe, Auction, friends, Longshot | `kickoff`, `tictactoe`, `auction`, `friends`, `longshot` | their cards and art only |
 
 - Yellow means "go". Aim for one yellow button in view; the others are `bg-raised`.

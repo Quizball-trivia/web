@@ -55,7 +55,7 @@ export function Scorebug({ ctl, copy }: { ctl: ChessController; copy: Copy }) {
           <b className="text-base font-extrabold leading-none">{copy.cap1(g("feed.rival"))}</b>
           {rivalState && pill(rivalState === "ready", g(rivalState === "ready" ? "bug.ready" : "bug.planning"))}
         </div>
-        <i className="w-1.5 self-stretch rounded bg-brand-red-soft" />
+        <i className="w-1.5 self-stretch rounded bg-tictactoe" />
       </div>
       <div className="col-span-3 flex flex-wrap items-center justify-center gap-x-2.5 text-xs text-white/70">
         <span>{lobby ? g("bug.lobby") : g("bug.roundOf", { n: Math.min(ROUNDS, ply + 1), total: ROUNDS })}</span>

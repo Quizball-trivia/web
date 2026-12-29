@@ -65,7 +65,7 @@ export function WlQpToast({
           <span className="flex items-center gap-1.5 text-xs text-white" style={poppins}>
             {tail}
             <span className="flex size-5 items-center justify-center rounded-full bg-white">
-              <ArrowRight className="size-3.5 text-brand-blue" />
+              <ArrowRight className="size-3.5 text-play-ink" />
             </span>
           </span>
         </div>

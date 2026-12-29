@@ -108,7 +108,7 @@ export function ResultsActions({
             data-testid="ranked-loss-recovery-prompt"
             className="flex min-h-8 items-center justify-center gap-2 px-1 font-poppins text-xs font-semibold md:text-sm"
           >
-            <RotateCcw className="size-4 shrink-0 text-brand-blue" aria-hidden />
+            <RotateCcw className="size-4 shrink-0 text-info" aria-hidden />
             <span className="text-white">{t('results.oneWinEraseLoss')}</span>
             <span className="shrink-0 text-brand-yellow">
               {t('results.rpToRecover', { count: lossRecoveryCue.rpToRecover })}

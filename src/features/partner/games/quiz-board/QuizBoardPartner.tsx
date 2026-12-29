@@ -306,7 +306,7 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
                       <div className="mt-2.5 flex items-center gap-2" data-testid="quiz-board-timer">
                         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line/50">
                           <div
-                            className={`h-full rounded-full transition-[width] duration-200 ${secondsLeft <= 5 ? "bg-brand-red-soft" : "bg-brand-yellow"}`}
+                            className={`h-full rounded-full transition-[width] duration-200 ${secondsLeft <= 5 ? "bg-tictactoe" : "bg-brand-yellow"}`}
                             style={{ width: `${Math.min(100, (secondsLeft / 20) * 100)}%` }}
                           />
                         </div>

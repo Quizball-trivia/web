@@ -250,7 +250,7 @@ export function RanksSection({ rows, unranked, rankedCount, isSelf, seasonNumber
   );
 }
 
-const RESULT_BG = { Win: "bg-brand-green", Draw: "bg-line/80", Loss: "bg-brand-red" } as const;
+const RESULT_BG = { Win: "bg-brand-green", Draw: "bg-line/80", Loss: "bg-tictactoe" } as const;
 
 function useResultLetter() {
   const { t } = useLocale();
@@ -350,7 +350,7 @@ function WdlBar({ stats }: { stats: ModeMatchStatsSummary }) {
       <div className="flex h-2 overflow-hidden rounded-full bg-line/50">
         <span className="bg-brand-green" style={{ width: `${(stats.wins / total) * 100}%` }} />
         <span className="bg-line/80" style={{ width: `${(stats.draws / total) * 100}%` }} />
-        <span className="bg-brand-red" style={{ width: `${(stats.losses / total) * 100}%` }} />
+        <span className="bg-tictactoe" style={{ width: `${(stats.losses / total) * 100}%` }} />
       </div>
       <div className="mt-1.5 flex justify-between font-poppins text-xs font-bold">
         <span className="text-brand-green-light">{stats.wins} {t("profileS3.winShort")}</span>

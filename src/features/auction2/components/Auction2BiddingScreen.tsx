@@ -845,7 +845,7 @@ function Clock({ remainingMs, totalMs, wide = false }: { remainingMs: number; to
     <div className="flex items-center gap-2" role="timer" aria-label={`${seconds}`}>
       <div className={`overflow-hidden rounded-full bg-line/50 ${wide ? 'h-2.5 flex-1' : 'h-2 w-28 sm:w-40'}`}>
         <div
-          className={`h-full rounded-full ${urgent ? 'bg-brand-red' : 'bg-brand-yellow'}`}
+          className={`h-full rounded-full ${urgent ? 'bg-tictactoe' : 'bg-brand-yellow'}`}
           style={{ width: `${fraction * 100}%`, transition: 'width 100ms linear' }}
         />
       </div>
@@ -929,7 +929,7 @@ function BidControls({
           type="button"
           whileTap={{ scale: 0.95 }}
           onClick={() => { if (armed) { setArmed(false); onBid(seat.maxBid); } else setArmed(true); }}
-          className={`${raise} ${half} @xl:order-5 @xl:flex-1 ${armed ? 'bg-brand-red hover:bg-brand-red/90' : 'bg-brand-yellow !text-black hover:bg-brand-yellow/90'}`}
+          className={`${raise} ${half} @xl:order-5 @xl:flex-1 ${armed ? 'bg-tictactoe hover:bg-brand-red/90' : 'bg-brand-yellow !text-black hover:bg-brand-yellow/90'}`}
           style={poppins}
         >
           <span style={heavy} className="whitespace-nowrap text-sm leading-none tabular-nums @sm:text-base @xl:text-sm @3xl:text-base">{armed ? formatMoney(seat.maxBid) : t('auction2.allIn')}</span>

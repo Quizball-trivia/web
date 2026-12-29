@@ -80,7 +80,7 @@ function SortableItem({
             isRevealed
               ? isCorrect
                 ? 'bg-brand-green '
-                : 'bg-brand-red-soft '
+                : 'bg-tictactoe '
               : 'bg-brand-green '
           }`}
           style={{

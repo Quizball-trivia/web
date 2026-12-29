@@ -224,7 +224,7 @@ function BanCategoryCardComponent({
               initial={{ scale: 0, rotate: -20 }}
               animate={{ scale: 1, rotate: -8 }}
               transition={{ type: 'spring', stiffness: 400, damping: 14 }}
-              className="max-w-[94%] rounded-lg bg-brand-red-soft px-2.5 py-1.5 sm:rounded-xl sm:px-6 sm:py-2.5 md:px-7 md:py-3"
+              className="max-w-[94%] rounded-lg bg-tictactoe px-2.5 py-1.5 sm:rounded-xl sm:px-6 sm:py-2.5 md:px-7 md:py-3"
             >
               <span
                 className="block whitespace-nowrap text-center text-white"

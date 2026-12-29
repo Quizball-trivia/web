@@ -170,7 +170,7 @@ export function DfProgress({ marks, total, index, className }: { marks: readonly
     <div className={cn("flex gap-1", className)} aria-hidden>
       {Array.from({ length: total }, (_, i) => {
         const m = marks[i];
-        return <span key={i} className={cn("h-1.5 flex-1 rounded-full", m ? (m.right ? "bg-brand-green-light" : "bg-brand-red-soft") : i === index ? "bg-white" : "bg-line/80")} />;
+        return <span key={i} className={cn("h-1.5 flex-1 rounded-full", m ? (m.right ? "bg-brand-green-light" : "bg-tictactoe") : i === index ? "bg-white" : "bg-line/80")} />;
       })}
     </div>
   );

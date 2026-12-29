@@ -355,7 +355,7 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
                 style={poppins}
                 role="status"
               >
-                <div className={`flex items-center justify-center gap-2 py-1.5 text-black ${review.stage === 'check' ? 'bg-white' : review.stands ? 'bg-brand-green' : 'bg-[#FF6660]'}`}>
+                <div className={`flex items-center justify-center gap-2 py-1.5 text-black ${review.stage === 'check' ? 'bg-white' : review.stands ? 'bg-brand-green' : 'bg-brand-red-soft'}`}>
                   {review.stage === 'check' && <span className="size-2.5 animate-pulse rounded-full bg-[#FF3B3B]" aria-hidden="true" />}
                   <span className="text-2xl leading-none sm:text-3xl">VAR</span>
                 </div>
@@ -464,7 +464,7 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
                         key={`${round}-${done}`}
                         initial={done ? { scale: 0.2 } : false}
                         animate={{ scale: 1 }}
-                        className={`size-3.5 rounded-full ${!done ? 'border border-line' : entry.kick.scored ? 'bg-brand-green' : 'bg-brand-red'}`}
+                        className={`size-3.5 rounded-full ${!done ? 'border border-line' : entry.kick.scored ? 'bg-brand-green' : 'bg-tictactoe'}`}
                       />
                     );
                   })}

@@ -1257,7 +1257,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
                   >
                     {cut && (
                       <motion.span
-                        className="absolute left-[-10%] top-1/2 block h-[16%] w-[120%] rounded-full bg-[#FF6660]"
+                        className="absolute left-[-10%] top-1/2 block h-[16%] w-[120%] rounded-full bg-tictactoe"
                         style={{ rotate: -20, transformOrigin: 'left center' }}
                         initial={{ scaleX: 0 }}
                         animate={{ scaleX: [0, 0, 1] }}
@@ -1689,7 +1689,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
         // A stopwatch over his head, its hand crawling; it pops away as he gets up.
         return (
           <motion.div
-            className="absolute flex items-center justify-center rounded-full border-[3px] border-white bg-[#FF6660] font-black text-white"
+            className="absolute flex items-center justify-center rounded-full border-[3px] border-white bg-tictactoe font-black text-white"
             style={{ left: '62%', top: '4%', width: '17%', aspectRatio: '1', fontSize: '0.75em' }}
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: [0, 1.2, 1, 1, 0], opacity: [0, 1, 1, 1, 0], rotate: [0, -8, 8, -8, 0] }}

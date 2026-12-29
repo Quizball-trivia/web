@@ -27,9 +27,9 @@ import { useZoneCopy } from './useZoneCopy';
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as const;
 const FLY = { type: 'spring', stiffness: 240, damping: 26 } as const;
-const SIDE_TEXT: Record<DuelSide, string> = { player: 'text-brand-blue', opponent: 'text-brand-red-soft' };
+const SIDE_TEXT: Record<DuelSide, string> = { player: 'text-info', opponent: 'text-brand-red-soft' };
 const SIDE_RING: Record<DuelSide, string> = { player: 'ring-brand-blue', opponent: 'ring-brand-red-soft' };
-const SIDE_BG: Record<DuelSide, string> = { player: 'bg-brand-blue', opponent: 'bg-brand-red-soft' };
+const SIDE_BG: Record<DuelSide, string> = { player: 'bg-brand-blue', opponent: 'bg-tictactoe' };
 
 /** The deal, inside the engine's DRAFT_DEAL_MS: the cards gather into a deck, the deck is shuffled, then dealt out. */
 export const DEAL_GATHER_MS = 700;

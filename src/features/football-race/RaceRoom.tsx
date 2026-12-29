@@ -36,7 +36,7 @@ function Brand({ copy, className }: { copy: RaceCopy; className?: string }) {
   return <p className={cn("font-black", className)} style={poppins}>{copy.brandA} {copy.brandB}</p>;
 }
 
-const TONES = ["bg-brand-blue", "bg-brand-orange", "bg-brand-purple", "bg-brand-cyan", "bg-brand-red-soft", "bg-brand-green-light", "bg-brand-gold-deep", "bg-brand-slate"];
+const TONES = ["bg-brand-blue", "bg-brand-orange", "bg-brand-purple", "bg-brand-cyan", "bg-tictactoe", "bg-brand-green-light", "bg-brand-gold-deep", "bg-brand-slate"];
 
 /** The nation's flag; an invented nation (no flag) gets a coloured badge with its letters. */
 export function NationFlag({ nation, round = false, className }: { nation: RaceNation; round?: boolean; className?: string }) {

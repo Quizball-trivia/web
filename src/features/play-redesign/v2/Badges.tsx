@@ -85,7 +85,7 @@ export function BadgeIcon({ badge, size = 56, locked = false, className }: { bad
         <path d="M50 13 L82.5 31.5 V50 L17.5 50 V31.5 Z" fill="#fff" opacity="0.12" />
       </svg>
       <badge.Icon className="relative text-white" style={{ width: size * 0.36, height: size * 0.36 }} strokeWidth={2.4} />
-      {badge.metal === "live" && !locked && <span className="absolute -right-0.5 top-[8%] size-[22%] rounded-full bg-brand-red ring-2 ring-surface-play-card"><span className="absolute inset-0 animate-ping rounded-full bg-brand-red/60" /></span>}
+      {badge.metal === "live" && !locked && <span className="absolute -right-0.5 top-[8%] size-[22%] rounded-full bg-tictactoe ring-2 ring-surface-play-card"><span className="absolute inset-0 animate-ping rounded-full bg-brand-red/60" /></span>}
       {locked && <Lock className="absolute bottom-0 right-0 rounded-full bg-black p-0.5 text-white" style={{ width: size * 0.3, height: size * 0.3 }} />}
     </span>
   );

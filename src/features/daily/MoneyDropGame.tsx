@@ -812,10 +812,10 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
                       : undefined
                   }
                   className={cn(
-                    "w-full py-3.5 md:py-4 lg:py-5 rounded-xl font-poppins font-semibold text-white text-sm md:text-base lg:text-lg transition-colors",
+                    "w-full py-3.5 md:py-4 lg:py-5 rounded-xl font-poppins font-bold text-sm md:text-base lg:text-lg transition-colors",
                     isFullyAllocated
-                      ? "bg-brand-yellow hover:bg-brand-yellow-deep"
-                      : "bg-brand-green/30 opacity-40 cursor-not-allowed"
+                      ? "bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep"
+                      : "bg-raised text-white/70 cursor-not-allowed"
                   )}
                 >
                   {isFullyAllocated ? t('dailyGames.confirmBets') : t('dailyGames.allocateAllCoins', { amount: currentMoney.toLocaleString() })}
@@ -866,7 +866,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
                       >
                         <FallingBills amount={betAmount} />
                         <div className="flex items-center justify-between">
-                          <OptionRow index={index} option={option} color={{ ...color, light: "bg-brand-red-soft", text: "text-white" }} />
+                          <OptionRow index={index} option={option} color={{ ...color, light: "bg-tictactoe", text: "text-white" }} />
                           <span className="text-sm lg:text-base font-black text-brand-red-soft shrink-0 ml-2">-{formatMoney(betAmount)}</span>
                         </div>
                       </motion.div>
@@ -918,7 +918,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
                         <OptionRow
                           index={index}
                           option={option}
-                          color={isCorrect ? { ...color, light: "bg-brand-green-light", text: "text-white" } : betAmount > 0 ? { ...color, light: "bg-brand-red-soft", text: "text-white" } : color}
+                          color={isCorrect ? { ...color, light: "bg-brand-green-light", text: "text-white" } : betAmount > 0 ? { ...color, light: "bg-tictactoe", text: "text-white" } : color}
                           textClass={isCorrect ? "text-brand-green-light" : betAmount > 0 ? "text-brand-red-soft" : "text-brand-slate"}
                         />
                         {betAmount > 0 && (

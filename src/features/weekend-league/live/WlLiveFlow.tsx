@@ -611,7 +611,7 @@ function PlayerRankRail({
 function ConnectionDot({ connected }: { connected: boolean }) {
   if (connected) return null;
   return (
-    <span className="fixed right-3 top-3 z-50 size-2.5 animate-pulse rounded-full bg-brand-red-soft" />
+    <span className="fixed right-3 top-3 z-50 size-2.5 animate-pulse rounded-full bg-tictactoe" />
   );
 }
 
@@ -1661,7 +1661,7 @@ function RevealScreen({
     <div className="rounded-xl p-6 text-center">
       {verdict !== 'neutral' && (
         <div
-          className={`mx-auto flex size-14 items-center justify-center rounded-full ${verdict === 'correct' ? 'bg-brand-green' : 'bg-brand-red-soft'} text-white`}
+          className={`mx-auto flex size-14 items-center justify-center rounded-full ${verdict === 'correct' ? 'bg-brand-green' : 'bg-tictactoe'} text-white`}
         >
           {verdict === 'correct' ? <Check className="size-8" strokeWidth={3} /> : <span className="font-poppins text-2xl font-black">✕</span>}
         </div>

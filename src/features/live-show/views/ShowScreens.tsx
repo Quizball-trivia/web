@@ -85,7 +85,7 @@ export function Lobby({ locale, title, now, openedAt, closesAt, joined, isHost, 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-6 text-white">
       <div className="flex items-center justify-center gap-2">
-        <span className="flex items-center gap-1.5 rounded-full bg-brand-red px-3 py-1 font-poppins text-xs font-black">
+        <span className="flex items-center gap-1.5 rounded-full bg-tictactoe px-3 py-1 font-poppins text-xs font-black">
           <span className="size-2 animate-pulse rounded-full bg-white" /> {copy.lobbyLive}
         </span>
       </div>
@@ -236,9 +236,9 @@ export function CutBoard({ board, keep, youId, locale }: { board: BoardRow[]; ke
     if (r.rank === keep && keep < board.length) {
       rows.push(
         <div key="cut" className="flex items-center gap-2 px-3 py-1.5">
-          <span className="h-0.5 flex-1 bg-brand-red" />
+          <span className="h-0.5 flex-1 bg-tictactoe" />
           <span className="font-poppins text-xs font-black text-brand-red">{copy.cutLine}</span>
-          <span className="h-0.5 flex-1 bg-brand-red" />
+          <span className="h-0.5 flex-1 bg-tictactoe" />
         </div>,
       );
     }
@@ -262,7 +262,7 @@ export function StageResult({ locale, board, keep, youId, youThrough, wasPlaying
           initial={{ scale: 0.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 260, damping: 14 }}
-          className={cn('rounded-3xl px-5 py-6 text-center', youThrough ? 'bg-brand-green' : 'bg-brand-red')}
+          className={cn('rounded-3xl px-5 py-6 text-center', youThrough ? 'bg-brand-green' : 'bg-tictactoe')}
         >
           <div className="font-poppins text-3xl font-black">{youThrough ? copy.through : copy.out}</div>
           <div className="mt-1 font-poppins text-sm font-bold text-white">{youThrough ? copy.throughSub(keep) : copy.outSub}</div>

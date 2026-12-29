@@ -3,7 +3,7 @@
 export const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 
 /** One colour per seat, in seat order: tokens, avatars, owner dots, the turn banner. */
-export const SEAT_TONES = ["bg-brand-blue", "bg-brand-orange", "bg-brand-purple", "bg-brand-cyan", "bg-brand-red-soft", "bg-brand-gold-deep"];
+export const SEAT_TONES = ["bg-brand-blue", "bg-brand-orange", "bg-brand-purple", "bg-brand-cyan", "bg-tictactoe", "bg-brand-gold-deep"];
 export const seatTone = (seat: number) => SEAT_TONES[seat % SEAT_TONES.length];
 
 /** Each square kind wears a brand colour, like a board game's colour groups: a strip on top. */
@@ -14,9 +14,9 @@ export const SQUARE_TONE: Record<string, { strip: string }> = {
   challenge: { strip: "bg-brand-yellow" },
   luck: { strip: "bg-brand-green-light" },
   market: { strip: "bg-brand-orange" },
-  badLuck: { strip: "bg-brand-red-soft" },
-  jail: { strip: "bg-brand-red" },
-  toJail: { strip: "bg-brand-red" },
+  badLuck: { strip: "bg-tictactoe" },
+  jail: { strip: "bg-tictactoe" },
+  toJail: { strip: "bg-tictactoe" },
 };
 
 export const primaryButton = "rounded-xl bg-brand-yellow px-4 py-3 text-sm font-black text-play-ink transition active:scale-[0.98] disabled:opacity-40";

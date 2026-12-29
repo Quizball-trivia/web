@@ -45,7 +45,7 @@ export function CountdownTimer({
   // Traffic-light bar: green while comfortable, yellow past halfway, red when
   // urgent — brand-blue was invisible on the blue card.
   const fraction = Math.min(1, (secondsLeft * 1000) / totalMs);
-  const barColor = isUrgent ? 'bg-brand-red' : fraction <= 0.55 ? 'bg-brand-yellow' : 'bg-brand-green';
+  const barColor = isUrgent ? 'bg-tictactoe' : fraction <= 0.55 ? 'bg-brand-yellow' : 'bg-brand-green';
 
   return (
     <div className="flex w-12 flex-col items-center gap-1.5">

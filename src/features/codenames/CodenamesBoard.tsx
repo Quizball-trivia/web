@@ -38,7 +38,7 @@ const DOT: Record<CardKind, string> = {
   mine: "bg-brand-green",
   theirs: "bg-brand-blue",
   neutral: "bg-brand-slate-light",
-  owngoal: "bg-brand-red",
+  owngoal: "bg-tictactoe",
 };
 
 function CoverIcon({ kind }: { kind: CardKind }) {
@@ -50,7 +50,7 @@ function CoverIcon({ kind }: { kind: CardKind }) {
 const SPARKS = Array.from({ length: 18 }, (_, i) => {
   const angle = (i / 18) * Math.PI * 2 + (i % 3) * 0.2;
   const reach = 140 + (i % 4) * 45;
-  return { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach + 60, spin: (i % 2 ? 1 : -1) * (180 + i * 20), tone: ["bg-brand-red", "bg-brand-yellow", "bg-white"][i % 3] };
+  return { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach + 60, spin: (i % 2 ? 1 : -1) * (180 + i * 20), tone: ["bg-tictactoe", "bg-brand-yellow", "bg-white"][i % 3] };
 });
 
 /** The Own Goal going off: flash, shockwaves, debris and the skull. Plays once when it mounts. */
@@ -58,7 +58,7 @@ function OwnGoalBlast({ label }: { label: string }) {
   useOwnGoalSound();
   return (
     <div data-codenames-blast className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden" aria-hidden>
-      <motion.div className="absolute inset-0 bg-brand-red" initial={{ opacity: 0.6 }} animate={{ opacity: 0 }} transition={{ duration: 0.8, ease: "easeOut" }} />
+      <motion.div className="absolute inset-0 bg-tictactoe" initial={{ opacity: 0.6 }} animate={{ opacity: 0 }} transition={{ duration: 0.8, ease: "easeOut" }} />
       {[0, 0.12].map((delay) => (
         <motion.span key={delay} className={cn("absolute size-40 rounded-full border-[10px]", delay ? "border-white" : "border-brand-yellow")}
           initial={{ scale: 0.2, opacity: 1 }} animate={{ scale: 4.5, opacity: 0 }} transition={{ duration: 0.85, delay, ease: "easeOut" }} />
@@ -70,7 +70,7 @@ function OwnGoalBlast({ label }: { label: string }) {
       ))}
       <motion.div className="flex flex-col items-center gap-2"
         initial={{ scale: 0, opacity: 0 }} animate={{ scale: [0, 1.35, 1, 1], opacity: [0, 1, 1, 0] }} transition={{ duration: 2, times: [0, 0.15, 0.3, 1] }}>
-        <span className="flex size-28 items-center justify-center rounded-full bg-brand-red shadow-2xl shadow-black/50"><Skull className="size-16 text-white" strokeWidth={2.5} /></span>
+        <span className="flex size-28 items-center justify-center rounded-full bg-tictactoe shadow-2xl shadow-black/50"><Skull className="size-16 text-white" strokeWidth={2.5} /></span>
         <span className="font-poppins rounded-full bg-black/70 px-4 py-1 text-xl font-black text-white">{label}</span>
       </motion.div>
     </div>

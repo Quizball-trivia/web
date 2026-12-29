@@ -32,7 +32,7 @@ const IDLE_BORDER = "rgba(255,255,255,0.1)";
 function Tick() {
   return (
     <div className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full" style={{ backgroundColor: SELECTED }}>
-      <Check className="size-3 text-white" strokeWidth={3} />
+      <Check className="size-3 text-black" strokeWidth={3} />
     </div>
   );
 }

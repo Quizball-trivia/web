@@ -130,7 +130,7 @@ export function PenaltyHUD({
   ).slice(-MAX_PENALTY_ROUNDS);
   const pipClassName = (result: 'goal' | 'miss' | undefined) => {
     if (result === 'goal') return 'bg-brand-green-light border-brand-green-light';
-    if (result === 'miss') return 'bg-brand-red-soft border-brand-red-soft';
+    if (result === 'miss') return 'bg-tictactoe border-brand-red-soft';
     return 'bg-transparent border-line';
   };
 

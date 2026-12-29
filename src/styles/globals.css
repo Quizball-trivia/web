@@ -92,7 +92,7 @@
   --brand-yellow-deep: 54.0 100.0% 45.1%; /* actionp #E6CF00 */
   --brand-yellow-soft: 53.9 100.0% 50.0%; /* action #FFE500 */
   --brand-red-light: 2.3 100.0% 68.8%; /* loss #FF6660 */
-  --brand-red-deep: 2.3 100.0% 68.8%; /* loss #FF6660 */
+  --brand-red-deep: 358.9 69.3% 55.3%; /* red fill #DC3E41 */
   --brand-cyan-deep: 222.7 100.0% 74.9%; /* info #7FA4FF */
   --brand-red-pale: 2.3 100.0% 68.8%; /* loss #FF6660 */
   --brand-blue-soft: 222.7 100.0% 74.9%; /* info #7FA4FF */
@@ -105,9 +105,9 @@
   --brand-gold-press: 41.2 100.0% 39.4%; /* amberp #C98A00 */
   --brand-gold-ink: 42.3 100.0% 23.9%; /* goldink #7A5600 */
   --brand-gold-fill-deep: 42.3 100.0% 23.9%; /* goldink #7A5600 */
-  --brand-red-rust: 2.3 100.0% 68.8%; /* loss #FF6660 */
+  --brand-red-rust: 358.9 69.3% 55.3%; /* red fill #DC3E41 */
   --brand-red-rust-deep: 336.5 45.1% 20.0%; /* lossdeep #4A1C2E */
-  --brand-red-soft-deep: 2.3 100.0% 68.8%; /* loss #FF6660 */
+  --brand-red-soft-deep: 358.9 69.3% 55.3%; /* red fill #DC3E41 */
   --brand-slate-deep: 212.2 54.3% 24.9%; /* line #1D3D62 */
   --brand-slate-light: 214.7 32.4% 72.7%; /* mist #A3B6D0 */
 

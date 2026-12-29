@@ -691,7 +691,7 @@ export function ModeSelectionScreen({
           {!objectivesLoading && !hasPreviewObjectives && (
             <Link
               href="/objectives"
-              className="col-span-2 rounded-xl bg-brand-yellow p-4 transition-all hover:bg-brand-yellow-deep"
+              className="col-span-2 rounded-xl bg-raised p-4 transition-colors hover:bg-line"
             >
               <div className="mb-2 flex items-center justify-center">
                 <Image src="/assets/obj_icon.png" alt="" width={45} height={44} className="size-12 object-contain opacity-90" />
@@ -709,7 +709,7 @@ export function ModeSelectionScreen({
               <Link
                 key={objective.id}
                 href="/objectives"
-                className="rounded-xl bg-brand-yellow p-3 transition-all hover:bg-brand-yellow-deep"
+                className="rounded-xl bg-raised p-3 transition-colors hover:bg-line"
               >
                 <div className="mb-2 flex items-center justify-center">
                   <Image src="/assets/obj_icon.png" alt="" width={45} height={44} className="size-12 object-contain opacity-90" />

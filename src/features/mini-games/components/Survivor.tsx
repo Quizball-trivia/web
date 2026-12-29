@@ -156,7 +156,7 @@ export function Survivor({ backHref }: { backHref?: string } = {}) {
 
             {/* Timer */}
             <div className="mb-2 h-1 overflow-hidden rounded-full bg-line/50">
-              <div className={`h-full rounded-full transition-[width] duration-100 ${pctBar < 0.25 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${pctBar * 100}%` }} />
+              <div className={`h-full rounded-full transition-[width] duration-100 ${pctBar < 0.25 ? 'bg-tictactoe' : 'bg-brand-yellow'}`} style={{ width: `${pctBar * 100}%` }} />
             </div>
 
             <div className="mb-1 flex items-center justify-between">

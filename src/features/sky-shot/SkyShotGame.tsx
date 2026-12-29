@@ -470,7 +470,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
                 ) : last && lastNote && (
                   <motion.p key={`${last.n}:${lastNote.tone}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, x: lastNote.tone === "checking" ? 0 : [0, -8, 8, -4, 0] }} exit={{ opacity: 0 }} data-sky-shot-note={lastNote.tone}
                     className={cn("mx-auto flex w-fit items-center gap-2 rounded-3xl px-4 py-1 text-sm font-black shadow-lg", lastNote.tone === "bad" ? "bg-brand-red-soft text-play-ink" : lastNote.tone === "checking" ? "bg-white text-black" : "bg-brand-yellow text-black")}>
-                    {lastNote.tone === "checking" && <Loader2 className="size-4 shrink-0 animate-spin text-brand-blue motion-reduce:animate-none" aria-hidden />}{lastNote.text}
+                    {lastNote.tone === "checking" && <Loader2 className="size-4 shrink-0 animate-spin text-info motion-reduce:animate-none" aria-hidden />}{lastNote.text}
                   </motion.p>
                 )}
               </AnimatePresence>

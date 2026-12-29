@@ -334,7 +334,7 @@ export function Auction2TournamentScreen({
               {/* The league as it stands this minute, with both games counted at their current score. */}
               <aside className="flex flex-col gap-2 lg:sticky lg:top-4">
                 <p className="flex items-center gap-2 px-1 text-xs text-white/70" style={poppins}>
-                  <span className="size-2 animate-pulse rounded-full bg-brand-red" aria-hidden="true" />
+                  <span className="size-2 animate-pulse rounded-full bg-tictactoe" aria-hidden="true" />
                   {t('auction2.liveTable')}
                 </p>
                 <LeagueTable state={state} table={liveTable} selfSeatId={self} finalists form={formAfter(tournament, stage.matchday - 1)} />
@@ -400,7 +400,7 @@ export function Auction2TournamentScreen({
             {watchingFinal && (hasSemis ? <WatchSemisNote state={state} semis={semis} /> : <WatchFinalNote state={state} tournament={tournament} />)}
             <div className="mx-auto flex w-full max-w-xs flex-col items-center gap-1.5">
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-line/50">
-                <div className={`h-full rounded-full transition-[width] duration-200 ${stage.remainingMs < 3000 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${Math.min(100, (stage.remainingMs / Math.max(1, changeMsAfter(timeline, stage.matchday, matchdays))) * 100)}%` }} />
+                <div className={`h-full rounded-full transition-[width] duration-200 ${stage.remainingMs < 3000 ? 'bg-tictactoe' : 'bg-brand-yellow'}`} style={{ width: `${Math.min(100, (stage.remainingMs / Math.max(1, changeMsAfter(timeline, stage.matchday, matchdays))) * 100)}%` }} />
               </div>
             </div>
             <div className="grid items-start gap-4 md:grid-cols-2">
@@ -795,8 +795,8 @@ function LeagueTable({
         <span role="columnheader" className="text-center">{t('auction2.goalDifference')}</span>
         <span role="columnheader" className="text-center">{t('auction2.points')}</span>
       </div>
-      <div className="overflow-hidden rounded-lg border-2 border-brand-green">
-        <div className="divide-y divide-brand-green/25">
+      <div className="overflow-hidden rounded-xl bg-surface">
+        <div className="divide-y divide-line">
           {table.map((row) => {
             const seat = seatOf(state, row.seatId);
             const difference = row.goalsFor - row.goalsAgainst;
@@ -810,7 +810,7 @@ function LeagueTable({
                 role="row"
                 layout
                 transition={{ type: 'spring', stiffness: 260, damping: 26 }}
-                className={`relative ${columns} px-3 py-2 ${mine ? 'bg-brand-green' : ''}`}
+                className={`relative ${columns} px-3 py-2 ${mine ? 'bg-raised' : ''}`}
               >
                 {/* Through to the final: a yellow bar on the left. The others' text fades; their figures and form stay clear. */}
                 {through && <span className="absolute inset-y-2 left-1 w-1 rounded-full bg-brand-yellow" aria-hidden="true" />}
@@ -824,7 +824,7 @@ function LeagueTable({
                         {results.map((result, index) => (
                           <span
                             key={index}
-                            className={`size-2.5 shrink-0 rounded-full ${result === 'W' ? 'bg-brand-green' : result === 'D' ? 'bg-white/45' : 'bg-brand-red'}`}
+                            className={`size-2.5 shrink-0 rounded-full ${result === 'W' ? 'bg-brand-green' : result === 'D' ? 'bg-white/45' : 'bg-tictactoe'}`}
                           />
                         ))}
                       </span>

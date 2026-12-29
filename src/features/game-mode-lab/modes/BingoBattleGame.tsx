@@ -223,7 +223,7 @@ function OppMiniBoard({ filled }: { filled: boolean[] }) {
           key={i}
           className={cn(
             "size-2 rounded-[3px]",
-            isFilled ? "bg-brand-red-soft" : "bg-surface-card-tint",
+            isFilled ? "bg-tictactoe" : "bg-surface-card-tint",
           )}
         />
       ))}

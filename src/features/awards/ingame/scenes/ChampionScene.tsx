@@ -26,7 +26,7 @@ export function ChampionScene({ on }: { on: boolean }) {
         {on ? (
           <div className="relative overflow-hidden rounded-3xl border-2 bg-[#14213D] p-4" style={{ borderColor: GOLD.base }} data-daily="beat-the-champion">
             <div className="relative z-10 max-w-[58%]">
-              <span className="inline-flex items-center gap-1 rounded-full bg-brand-red-soft px-2 py-0.5 text-xs font-black">
+              <span className="inline-flex items-center gap-1 rounded-full bg-tictactoe px-2 py-0.5 text-xs font-black">
                 <Swords className="size-3" /> Boss
               </span>
               <p className="mt-2 text-xl font-black leading-[1.05]">Beat the Champion</p>

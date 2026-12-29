@@ -148,7 +148,7 @@ export function getRankStyle(rank: number, palette: RankPalette = 'medals'): {
     case 5:
       return {
         border: 'border-brand-red-soft',
-        pillBg: 'bg-brand-red-soft',
+        pillBg: 'bg-tictactoe',
         glow: '0 1.76px 6.334px 1.32px rgba(255,75,75,0.25)',
         tint: 'bg-brand-red-soft/[0.08]',
         selfGlow: '0 0 18px rgba(255,75,75,0.55), 0 0 36px rgba(255,75,75,0.25)',
