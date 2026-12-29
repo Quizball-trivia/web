@@ -74,6 +74,11 @@ interface PossessionQuestionPanelProps {
   onOpponentSplashComplete?: () => void;
 
   onAnswer: (index: number) => void;
+  /**
+   * Given by a mode that says when a tap counts: answers not open yet look it, they never glide under a finger, and a
+   * press counts even if its answer moved before the release.
+   */
+  answersOpen?: boolean;
 
   /** Little height, whatever the width (a phone held sideways): the sizes of a small phone. */
   compact?: boolean;
@@ -118,6 +123,11 @@ function renderPartyPickChip(
     </motion.span>
   );
 }
+
+/** A press that wandered further than this was a scroll, not a tap. */
+const PRESS_SLOP_PX = 12;
+/** A release's own click comes within this; only without one does the press stand for it. */
+const CLICK_WAIT_MS = 60;
 
 function getButtonState(
   index: number,
@@ -165,6 +175,7 @@ export function PossessionQuestionPanel({
   onPlayerSplashComplete,
   onOpponentSplashComplete,
   onAnswer,
+  answersOpen,
   compact = false,
   partyMatchHeader,
 }: PossessionQuestionPanelProps) {
@@ -179,6 +190,7 @@ export function PossessionQuestionPanel({
   const optionsRef = useRef<HTMLDivElement | null>(null);
   const questionId = question?.id ?? null;
   const autoScrolledQuestionRef = useRef<string | null>(null);
+  const tapsJudged = answersOpen !== undefined;
   useEffect(() => {
     if (!showOptions || !questionId) return;
     if (autoScrolledQuestionRef.current === questionId) return;
@@ -193,14 +205,48 @@ export function PossessionQuestionPanel({
     let raf2 = 0;
     const raf1 = requestAnimationFrame(() => {
       raf2 = requestAnimationFrame(() => {
-        optionsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end', inline: 'nearest' });
+        optionsRef.current?.scrollIntoView({ behavior: tapsJudged ? 'auto' : 'smooth', block: 'end', inline: 'nearest' });
       });
     });
     return () => {
       cancelAnimationFrame(raf1);
       cancelAnimationFrame(raf2);
     };
-  }, [questionId, showOptions]);
+  }, [questionId, showOptions, tapsJudged]);
+
+  // The browser sends no click when the button moved between press and release: the press stands for it.
+  const pressed = useRef<{ pointerId: number; option: string; questionId: string; x: number; y: number } | null>(null);
+  const answerRef = useRef({ onAnswer, options: question?.options });
+  useEffect(() => { answerRef.current = { onAnswer, options: question?.options }; }, [onAnswer, question?.options]);
+  useEffect(() => {
+    if (!tapsJudged) return;
+    let timer = 0;
+    const clicked = (event: MouseEvent) => {
+      if ((event.target as Element | null)?.closest?.('[data-mcq-option-index]')) window.clearTimeout(timer);
+    };
+    const release = (event: PointerEvent) => {
+      const press = pressed.current;
+      if (!press || press.pointerId !== event.pointerId) return;
+      pressed.current = null;
+      if (event.type !== 'pointerup' || press.questionId !== questionId) return;
+      if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > PRESS_SLOP_PX) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        // The answer that was pressed, wherever it stands by now.
+        const index = answerRef.current.options?.indexOf(press.option) ?? -1;
+        if (index >= 0) answerRef.current.onAnswer(index);
+      }, CLICK_WAIT_MS);
+    };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    window.addEventListener('click', clicked, true);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('click', clicked, true);
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+    };
+  }, [tapsJudged, questionId]);
 
   if (phase === 'goal') return null;
   if (!question) return null;
@@ -440,14 +486,18 @@ export function PossessionQuestionPanel({
               type="button"
               data-mcq-option-index={i}
               data-guided-answer={isGuidedTarget ? 'true' : undefined}
-              disabled={!showOptions || !isPlaying || isGuidedBlocked}
+              disabled={!showOptions || !isPlaying || isGuidedBlocked || answersOpen === false}
+              onPointerDown={(event) => {
+                if (!tapsJudged || !event.isPrimary || event.button !== 0 || !showOptions || !isPlaying || !answersOpen) return;
+                pressed.current = { pointerId: event.pointerId, option: opt, questionId: question.id, x: event.clientX, y: event.clientY };
+              }}
               onClick={() => {
                 if (!showOptions || !isPlaying || isGuidedBlocked) return;
                 onAnswer(i);
               }}
               initial={false}
               animate={{
-                opacity: isGuidedBlocked && isPlaying ? 0.38 : 1,
+                opacity: isGuidedBlocked && isPlaying ? 0.38 : answersOpen === false && !showOptions ? 0.45 : 1,
                 scale: isGuidedTarget && isPlaying ? [1, 1.018, 1] : 1,
               }}
               transition={{
@@ -480,7 +530,7 @@ export function PossessionQuestionPanel({
                     : isGuidedTarget && isPlaying
                       ? '0 0 14px 3px rgba(255,229,0,0.48)'
                       : '0 0 6.334px 1.32px rgba(255,229,0,0.25)',
-                cursor: !showOptions || !isPlaying || isGuidedBlocked ? 'default' : 'pointer',
+                cursor: !showOptions || !isPlaying || isGuidedBlocked || answersOpen === false ? 'default' : 'pointer',
               }}
             >
               {/* Player's pick notch (left) */}
