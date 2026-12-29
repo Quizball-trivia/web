@@ -69,8 +69,9 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
         </div>
       </div>
 
-      <ScrollArea className="flex-1 py-2">
-        <nav className="flex flex-col gap-1 px-4">
+      <ScrollArea className="flex-1">
+        {/* The space above is inside the scroll box: outside it, the box cuts the top off the first item's focus outline. */}
+        <nav className="flex flex-col gap-1 px-4 py-2">
           {items.map((item, index) => {
             const isActive = tabs.tapped ? tabs.tapped === item.path : isPathActive(currentPath, item.path);
             const showSocialBadge = item.path === "/social" && socialBadgeCount > 0;
